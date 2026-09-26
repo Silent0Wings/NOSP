@@ -1,0 +1,7 @@
+{
+  "name": "nosp-ignore-scripts",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Internal repository maintenance scripts for NOSP backlog, plans, and git hygiene."
+}
