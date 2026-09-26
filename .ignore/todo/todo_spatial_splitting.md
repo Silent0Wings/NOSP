@@ -54,6 +54,7 @@
     - [ ] `uniform-grid-adapter`: Wrap `sparse_spatial_hash` to index candidate cells and query frustum bounds.
     - [ ] `orthotree-octree-adapter`: Wrap `attcs/Octree` with bounding box storage and frustum traversal.
     - [ ] `bvh-adapter`: Wrap `madmann91/bvh` SAH builder with iterative frustum-versus-node-AABB visitor.
+    - [ ] `indexicon-adapter`: Wrap `Indexicon` single-file templates (`kdtree.hpp`, `quadtree.hpp`, `rtree_mbr.hpp`) with coordinate-transform orientation support.
 
 - [ ] **batch-data-collector**: Automated batch pipeline collecting thousands of `(CameraPose, OptimalSplit)` pairs across orbital samples (Difficulty: Medium, Effort: Medium — `src/spatial/BatchDataCollector.cpp`, `include/nosp/spatial/BatchDataCollector.hpp`) — plan: `.ignore/implementation/plan_batch_data_collector.md` (Stage 1, Item 1)
   - **Targeted Goals:**

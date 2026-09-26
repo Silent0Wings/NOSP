@@ -1,6 +1,6 @@
 # Spatial Partitioning Specifications
 
-This directory contains research, architectural designs, and implementation guidelines for tunable spatial partitioning algorithms, split-orientation control, and learned parameter proposal mechanisms in NOSP.
+This directory contains research, architectural designs, and implementation guidelines for tunable spatial partitioning algorithms, split-orientation control, candidate libraries, and learned parameter proposal mechanisms in NOSP.
 
 ---
 
@@ -20,3 +20,9 @@ This directory contains research, architectural designs, and implementation guid
    - Frustum-specific ray cost function $\mathcal{L}_{\text{view}}$ and view-smoothness regularization $\mathcal{L}_{\text{smooth}}$.
    - Two-stage training: supervised imitation followed by differentiable soft partition relaxation.
    - 5-stage progressive benchmarking protocol (Axis KD $\to$ Median $\to$ PCA $\to$ SAH Grid $\to$ Neural).
+
+3. [candidate_libraries_and_parameter_experiments.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/candidate_libraries_and_parameter_experiments.md)
+   - Comparative evaluation of candidate libraries: `Indexicon`, `attcs/Octree` (OrthoTree), `tinybvh`, `bvh`, and `sparse_spatial_hash`.
+   - Unified `PartitionConfig` (bucket size, max depth, bin count, looseness, leaf cost, split angle).
+   - **Local Coordinate Transform Technique**: Transforming geometry by $\mathbf{R}(-\theta)$ to evaluate oriented partitioning using existing axis-aligned KD-tree/Quadtree libraries.
+   - `ISpatialPartition` adapter pattern and `PartitionResult` telemetry struct.

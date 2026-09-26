@@ -20,9 +20,10 @@
 - [ ] **Item 1:** Implement `BruteForceIndex` testing all objects against 6 frustum planes.
 - [ ] **Item 2:** Implement `UniformGridIndex` wrapping `queelius/sparse_spatial_hash`.
 
-### Stage 2: Octree & BVH Adapters
+### Stage 2: Octree, BVH, and Indexicon Adapters
 - [ ] **Item 3:** Implement `OctreeIndex` wrapping `attcs/Octree` (OrthoTree) with frustum traversal.
 - [ ] **Item 4:** Implement `BVHIndex` wrapping `madmann91/bvh` with custom node-AABB frustum visitor.
+- [ ] **Item 5:** Implement `IndexiconIndex` adapter wrapping single-file header templates from `external/Indexicon-Spatial-Library-main/indexes/`.
 
 ---
 
