@@ -63,3 +63,18 @@
     - Load target mesh (`bunny.obj`), initialize `OrbitRig` with $N$ viewpoints.
     - Execute `OptimalSliceEvaluator` across all viewpoints using multithreaded worker threads (`std::jthread` / OpenMP).
     - Export dataset with validation checksums.
+
+- [ ] **pca-oriented-partitioner**: Implement fast non-neural oriented spatial partitioner using Principal Component Analysis on primitive covariance (Difficulty: Medium, Effort: Medium — `src/spatial/PCAOrientedIndex.cpp`, `include/nosp/spatial/PCAOrientedIndex.hpp`) — plan: `.ignore/implementation/plan_pca_oriented_partitioner.md` (Stage 1, Item 1)
+  - **Targeted Goals:**
+    - Provide a strong, non-axis-aligned benchmark baseline by splitting geometry along dominant eigenvectors.
+    - Validate oriented traversal cost improvements over standard axis-aligned KD-trees on non-orthogonal scenes.
+  - **Behaviors to Implement:**
+    - Calculate $3 \times 3$ centroid covariance matrix $\mathbf{C} = \frac{1}{N} \sum (\mathbf{p}_k - \bar{\mathbf{p}})(\mathbf{p}_k - \bar{\mathbf{p}})^T$.
+    - Extract dominant eigenvector $\mathbf{v}_1$ as splitting plane normal $\mathbf{n} = \mathbf{v}_1$.
+    - Project primitive centroids onto $\mathbf{n}$ and select median offset $d = \mathbf{n} \cdot \bar{\mathbf{p}}$.
+    - Recursively partition primitives into front and back sub-nodes.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `covariance-eigen-solver`: Compute covariance matrix and dominant eigenvector.
+    - [ ] `oriented-halfspace-split`: Classify primitives into oriented half-spaces.
+    - [ ] `pca-spatial-index-adapter`: Wrap under unified `SpatialIndex` interface for benchmark comparison.
+

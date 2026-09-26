@@ -1,11 +1,22 @@
 # Spatial Partitioning Specifications
 
-This directory contains research, architectural designs, and implementation guidelines for tunable spatial partitioning algorithms and split-orientation control in NOSP.
+This directory contains research, architectural designs, and implementation guidelines for tunable spatial partitioning algorithms, split-orientation control, and learned parameter proposal mechanisms in NOSP.
 
-- **Primary Specification**: [parametric_splits_and_bsp_trees.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/parametric_splits_and_bsp_trees.md)
-  - Detailed taxonomy of parametric 2D and 3D partitioners (Quadtrees, KD-trees, SAH-BVH)
-  - Exposed parameters: capacity, depth, loose factors, $C_t/C_i$ ratios, SBVH $\alpha$ blending
-  - Split orientation control: Axis-aligned limitations vs. General BSP trees
-  - PCA-oriented KD-trees as the practical $\mathcal{O}(N)$ compromise
-  - Full C++20 implementation of a 2D parametric BSP tree with PCA and arbitrary angle overrides
-  - Application to NOSP view-dependent slicing as a Learned BSP Split Predictor
+---
+
+### Core Specifications
+
+1. [parametric_splits_and_bsp_trees.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/parametric_splits_and_bsp_trees.md)
+   - Taxonomy of tunable 2D/3D partitioners (Quadtrees, KD-trees, SAH-BVH).
+   - Exposed knobs: capacity, depth, loose factors, $C_t/C_i$ ratios, SBVH $\alpha$ blending.
+   - Split orientation control: Axis-aligned limitations vs. General BSP trees.
+   - PCA-oriented KD-trees as the practical $\mathcal{O}(N)$ compromise.
+   - Full C++20 implementation of a 2D parametric BSP tree with PCA and arbitrary angle overrides.
+
+2. [view_conditioned_parameter_predictor.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/view_conditioned_parameter_predictor.md)
+   - Paradigm: Parameter proposal mechanism wrapped around a deterministic C++ BSP/BVH builder.
+   - Mathematical formulation: Predicting unnormalized normal vectors $(\hat{n}_x, \hat{n}_y, \hat{n}_z)$, offsets $\hat{d}$, and stop probabilities $\hat{p}_{\text{split}}$.
+   - Global tree predictor vs. recursive node-wise predictor using local covariance features.
+   - Frustum-specific ray cost function $\mathcal{L}_{\text{view}}$ and view-smoothness regularization $\mathcal{L}_{\text{smooth}}$.
+   - Two-stage training: supervised imitation followed by differentiable soft partition relaxation.
+   - 5-stage progressive benchmarking protocol (Axis KD $\to$ Median $\to$ PCA $\to$ SAH Grid $\to$ Neural).

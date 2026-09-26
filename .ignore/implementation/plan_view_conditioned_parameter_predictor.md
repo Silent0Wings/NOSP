@@ -1,0 +1,36 @@
+# Implementation Plan: View-Conditioned Parameter Predictor
+> **Component:** `view-conditioned-parameter-predictor` | **Difficulty:** Hard | **Effort:** High  
+> **Source Target:** `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`  
+> **Traceability:**  
+> - **Todo Item:** [view-conditioned-parameter-predictor](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_models_ml.md)  
+> - **Architecture Reference:** [view_conditioned_parameter_predictor.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/view_conditioned_parameter_predictor.md) (§2, §4)  
+> - **Mathematical Specification:** [parametric_splits_and_bsp_trees.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/parametric_splits_and_bsp_trees.md) (§3.1)  
+> **Status:** 🟡 Planned  
+
+---
+
+## 1. Abstracted Goals
+- Implement a view-conditioned parameter proposal model wrapped around a deterministic C++ BSP / BVH builder.
+- Predict split direction normal $(\hat{n}_x, \hat{n}_y, \hat{n}_z)$, plane offset $\hat{d}$, and stop probability $\hat{p}_{\text{split}}$ from camera descriptors and local geometry covariance.
+- Enforce view-smoothness regularization to prevent partition flickering during continuous camera orbits.
+
+---
+
+## 2. Staged Implementation Plan
+
+### Stage 1: Proposal Model Architecture & Multi-Head Outputs
+- [ ] **Item 1:** Build PyTorch feature encoder combining normalized camera vectors, Fourier positional encodings, and geometric covariance features.
+- [ ] **Item 2:** Implement 4-layer MLP backbone (128 units, GELU/SiLU) with multi-head outputs: normalized direction $\mathbf{n}$, sigmoid offset $d$, and split probability $p_{\text{split}}$.
+
+### Stage 2: View-Dependent Training & Smoothness Regularization
+- [ ] **Item 3:** Train with supervised imitation against oracle grid-search labels using multi-task loss $\mathcal{L}_{\text{sup}}$.
+- [ ] **Item 4:** Implement view-smoothness regularizer $\mathcal{L}_{\text{smooth}} = \|\Theta(v_1) - \Theta(v_2)\|^2$ across adjacent orbital viewpoints.
+- [ ] **Item 5:** Export inference graph to ONNX and integrate proposal evaluation inside C++ `ViewParameterPredictor`.
+
+---
+
+## 3. Acceptance Criteria & Verification
+- [ ] Forward inference executes in $< 0.1\text{ ms}$ on CPU/GPU.
+- [ ] Resulting partitions achieve lower camera ray traversal costs than static SAH and PCA baselines.
+- [ ] Continuous camera movement maintains partition stability without rapid oscillation.
+- [ ] Corresponding checkbox in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md) updated upon completion.

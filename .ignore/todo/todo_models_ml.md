@@ -57,3 +57,17 @@
     - [ ] `torch-onnx-export`: Export models with named inputs (`"camera_pose"`) and outputs (`"axis_logits"`, `"split_offset"`).
     - [ ] `graph-validation`: Check graph integrity and operator set compatibility.
     - [ ] `numerical-parity-check`: Run inference on 100 test samples and verify divergence $< 10^{-5}$.
+
+- [ ] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
+  - **Targeted Goals:**
+    - Act as a view-conditioned parameter proposal mechanism predicting $(\hat{\mathbf{n}}, \hat{d}, \hat{p}_{\text{split}})$ rather than attempting to emit arbitrary tree topology.
+    - Ensure zero invalid splits, non-degenerate bounds, and bounded memory consumption through deterministic C++ construction.
+  - **Behaviors to Implement:**
+    - Encode camera descriptor (pos, dir, up, distance, FOV) and geometry covariance features.
+    - Multi-head MLP predicting normal vector $\mathbf{n} = (\hat{n}_x, \hat{n}_y, \hat{n}_z) / \|\hat{\mathbf{n}}\|$, offset $d = \text{sigmoid}(z_d)$, and stop probability $p_{\text{split}} = \sigma(z_{\text{split}})$.
+    - Enforce view-smoothness regularization $\mathcal{L}_{\text{smooth}} = \|\Theta(v_1) - \Theta(v_2)\|^2$ across adjacent camera poses to prevent partition flickering.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `parameter-proposal-mlp`: PyTorch multi-head proposal architecture.
+    - [ ] `view-smoothness-loss`: Implement angular and offset smoothness regularizer.
+    - [ ] `cpp-builder-bridge`: C++ `ViewParameterPredictor` wrapping ONNX inference and driving deterministic oriented split construction.
+
