@@ -1,0 +1,345 @@
+# Neural Optimal Spatial Partitioning (NOSP)
+## Architecture & Engineering Specification (Raylib & C++20 High-Performance Engine)
+
+---
+
+## 1. Executive Summary & Core Concept
+
+Traditional spatial partitioning techniques (such as Bounding Volume Hierarchies (BVH), k-d Trees, Octrees, and Uniform Grids) partition 3D geometry using static geometric heuristics (e.g., Surface Area Heuristic (SAH), spatial median, or bounding box midpoints). While effective for generic scenes, static partitions are **view-agnostic**: a partition that is optimal for a front-facing camera can be severely suboptimal for a top-down or profile camera view.
+
+**NOSP (Neural Optimal Spatial Partitioning)** introduces a data-driven, view-dependent spatial partitioning pipeline built on a lightweight, high-performance C++20 engine powered by **Raylib** for rendering and **ONNX Runtime** for real-time neural inference:
+1. **Multi-View Profiling:** Discretizes the viewing sphere around a 3D target using an orbital Raylib camera rig.
+2. **Ground Truth Slicing:** Evaluates and selects the optimal spatial split ($slice_i$) for each camera viewpoint based on measured view metrics (traversal depth, occlusion, overdraw, and ray intersections).
+3. **Neural Ingestion & Learning:** Trains a lightweight neural network ($NN$) to learn the mapping from camera pose parameters $(\text{Position}, \text{Rotation}, \text{Angle})$ to optimal spatial split parameters.
+4. **Real-time Inference & Caching:** Dynamically predicts optimal partition splits during runtime via ONNX Runtime C++ with sub-millisecond latency.
+5. **System Validation & Fair Comparison:** Directly benchmarks neural-driven partitioning against baseline spatial partition structures (Brute Force baseline, Uniform Grid via `sparse_spatial_hash`, Octree via `attcs/Octree`, and BVH via `madmann91/bvh`) using **Google Benchmark**, **Tracy**, and **RenderDoc**.
+
+---
+
+## 2. End-to-End System Architecture
+
+```mermaid
+flowchart TB
+    subgraph DataGen["1. Viewpoint Sampling & Data Engine (Raylib / C++20)"]
+        Mesh["3D Mesh / Target Geometry (.obj / .gltf)"]
+        Rig["Raylib Spherical Orbit Camera Rig\n(N Camera Viewpoints)"]
+        Metrics["Viewpoint Metric Profiler\n(Overdraw, Ray Intersections, Traversal)"]
+        GroundTruth["N Optimal Slices\n(slice_1, slice_2, ..., slice_n)"]
+        
+        Mesh --> Rig
+        Rig --> Metrics
+        Metrics --> GroundTruth
+    end
+
+    subgraph Baselines["2. Classical Spatial Partition Suite (C++20 Header-Only)"]
+        BF["Brute Force Oracle\n(Full Frustum Test)"]
+        Grid["Uniform Grid\n(queelius/sparse_spatial_hash)"]
+        Octree["Octree\n(attcs/Octree - OrthoTree)"]
+        BVH["Bounding Volume Hierarchy\n(madmann91/bvh)"]
+    end
+
+    subgraph NeuralSol["3. NOSP Neural Pipeline (PyTorch -> ONNX)"]
+        GT_Data["Pose & Slice Pairs\n(Camera Pose -> Optimal Split)"]
+        Train["PyTorch Training Stage"]
+        
+        subgraph Models["Model Architectures"]
+            M1["Model 1: Continuous Generalizer\n(Predicts continuous split plane & offset)"]
+            M2["Model 2: Learned Lookup Table\n(High-capacity memorized/quantized LUT)"]
+        end
+        
+        ONNX["ONNX Export & Validation\n(nosp_model1.onnx / nosp_model2.onnx)"]
+        
+        GT_Data --> Train
+        Train --> M1 & M2
+        M1 & M2 --> ONNX
+    end
+
+    subgraph Runtime["4. Raylib Runtime & Inference Engine"]
+        Camera["Active Raylib Camera3D"]
+        Encoder["Pose Tensor Encoder"]
+        ORT["ONNX Runtime C++ Engine\n(Ort::Session CPU/DirectML)"]
+        Controller["Dynamic Partition Controller"]
+        FrustumExtract["Shared 6-Plane Frustum Extractor"]
+        ExactTest["Common Exact AABB-Frustum Test"]
+        InstancedRender["Raylib DrawMeshInstanced Submission"]
+        
+        Camera --> Encoder
+        Encoder --> ORT
+        ORT --> Controller
+        Controller --> ExactTest
+        Camera --> FrustumExtract
+        FrustumExtract --> ExactTest
+        ExactTest --> InstancedRender
+    end
+
+    subgraph Telemetry["5. Comparative Benchmarking & Profiling"]
+        GBench["Google Benchmark Suite\n(Build, Update, Query microbenchmarks)"]
+        TracyProf["Tracy Frame Profiler\n(CPU/GPU Zones: Query, Submission, GPU Time)"]
+        RDoc["RenderDoc\n(Draw call & instance validation)"]
+        Reporter["Automated CSV/Markdown Report Exporter"]
+    end
+
+    GroundTruth --> GT_Data
+    ONNX --> ORT
+    Baselines --> ExactTest
+    Runtime --> GBench & TracyProf & RDoc
+    GBench & TracyProf --> Reporter
+```
+
+---
+
+## 3. Detailed Component Breakdown
+
+### 3.1. Orbit Camera Rig & Ground Truth Collector (Raylib C++20)
+#### Sampling Geometry
+- **Fibonacci Spiral / Spherical Coordinates:** Distributes camera positions evenly on a bounding sphere of radius $R$ centered at the target object's centroid:
+  $$\theta_i = \arccos\left(1 - \frac{2i + 1}{N}\right), \quad \phi_i = \pi (1 + \sqrt{5}) i$$
+  $$\mathbf{p}_i = \mathbf{c} + R \cdot \begin{pmatrix} \sin\theta_i \cos\phi_i \\ \sin\theta_i \sin\phi_i \\ \cos\theta_i \end{pmatrix}$$
+- **Camera Pose Specification:** Each camera viewpoint is captured as an unconstrained 7D vector:
+  $$\mathbf{v}_{\text{pose}} = [p_x, p_y, p_z, q_w, q_x, q_y, q_z]^T$$
+  along with target view vector $\vec{d}_{\text{view}} = \text{normalize}(\mathbf{c} - \mathbf{p}_i)$ and field of view ($FOV$).
+
+#### Optimal Split Metric Extraction
+For each viewpoint $i$, the engine evaluates candidate planar splits across axes $\{X, Y, Z\}$ at discrete offsets $t \in [0.1, 0.9]$:
+1. **Ray Intersection & Traversal Depth:** Casts a grid of $M \times M$ camera rays through the viewing frustum into the divided bounding volumes. Counts total Ray-AABB intersection tests.
+2. **Overdraw / Fragment Occlusion:** Evaluates front-to-back sorting efficiency. If sub-volume 1 completely occludes sub-volume 2, all geometry in volume 2 is culled immediately.
+3. **Cost Objective Function:**
+   $$C(slice_k \mid pose_i) = w_1 \cdot N_{\text{traversal}} + w_2 \cdot N_{\text{tested\_tris}} + w_3 \cdot A_{\text{overlap}} + w_4 \cdot \text{BalancePen}$$
+   The candidate minimizing $C$ is recorded as the Ground Truth $slice_i^* = (\text{axis}^*, \text{offset}^*)$.
+
+---
+
+### 3.2. Spatial Splitting Mechanics (C++ Mesh Slicing)
+- **Splitting Plane Definition:** An axis-aligned plane defined by unit normal $\vec{n} \in \{ (1,0,0), (0,1,0), (0,0,1) \}$ and world-space scalar offset $d$:
+  $$\vec{n} \cdot \mathbf{x} - d = 0, \quad d = b_{\min,\text{axis}} + t \cdot (b_{\max,\text{axis}} - b_{\min,\text{axis}})$$
+- **Triangle Classification:**
+  - Triangle centroid $\mathbf{c}_\Delta = \frac{1}{3}(\mathbf{v}_1 + \mathbf{v}_2 + \mathbf{v}_3)$.
+  - Signed distance $h = \vec{n} \cdot \mathbf{c}_\Delta - d$.
+  - Assigns triangle to Sub-AABB 1 ($h \ge 0$) or Sub-AABB 2 ($h < 0$).
+  - Recomputes tight child bounding boxes $\mathbf{B}_1 = [\mathbf{b}_{\min}^{(1)}, \mathbf{b}_{\max}^{(1)}]$ and $\mathbf{B}_2 = [\mathbf{b}_{\min}^{(2)}, \mathbf{b}_{\max}^{(2)}]$.
+
+---
+
+### 3.3. Dual Model Exploration (PyTorch -> ONNX)
+
+```
+                       ┌───────────────────────────────┐
+                       │ Camera Pose [p_x..p_z, q_w..] │
+                       └──────────────┬────────────────┘
+                                      │
+              ┌───────────────────────┴───────────────────────┐
+              ▼                                               ▼
+   ┌───────────────────────┐                       ┌───────────────────────┐
+   │ Model 1: Generalizer  │                       │  Model 2: Learned LUT │
+   │ 4-Layer ResMLP (GELU) │                       │ High-Capacity / Hash  │
+   │ Continuous Inference  │                       │ Exact Memorization    │
+   └──────────┬────────────┘                       └──────────┬────────────┘
+              │                                               │
+              ├───────────────┬───────────────┐               │
+              ▼               ▼               ▼               ▼
+        Axis Logits      Offset (t)      Confidence      Axis & Offset
+         [x, y, z]        [0.0, 1.0]      [0.0, 1.0]     (Discrete LUT)
+```
+
+1. **Model 1: Continuous Generalizer (ResMLP)**
+   - Input: 7D normalized camera pose.
+   - Architecture: 4-layer Residual MLP with hidden dimension 128/256 and GELU activations.
+   - Outputs: Multi-task heads for classification (`axis_logits`: 3D softmax) and regression (`split_offset`: Sigmoid $[0, 1]$).
+   - Target: Smooth interpolation over novel camera angles and dynamic orbital paths.
+2. **Model 2: Learned Lookup Table (Memorized LUT)**
+   - Target: Instantaneous, exact lookup of optimal partition parameters for predefined camera orbits (e.g. cinematic tracks or fixed surveillance/game cameras).
+   - Format: Exported to ONNX with minimal operator set for near-zero execution overhead.
+
+---
+
+### 3.4. Spatial Partitioning Comparison Suite
+To ensure a scientific, defensible comparison, all backends implement the unified `SpatialIndex` interface:
+
+```cpp
+namespace nosp::spatial {
+
+struct FrustumPlane {
+    Vector3 normal;
+    float distance;
+};
+
+struct Frustum {
+    FrustumPlane planes[6];
+};
+
+class SpatialIndex {
+public:
+    virtual void Build(std::span<const BoundingBox> objects) = 0;
+    virtual void Update(std::size_t id, const BoundingBox& bounds) = 0;
+    virtual void Query(const Frustum& frustum, std::vector<std::size_t>& visibleOutput) const = 0;
+    virtual std::size_t MemoryUsage() const = 0;
+    virtual const char* Name() const = 0;
+    virtual ~SpatialIndex() = default;
+};
+
+} // namespace nosp::spatial
+```
+
+The comparison includes:
+1. **`BruteForceIndex` (Baseline / Oracle):** Iterates every object and tests against the 6 frustum planes. Serves as ground truth correctness validator.
+2. **`UniformGridIndex` (`sparse_spatial_hash`):** C++20 header-only sparse spatial grid by queelius. Retrieves candidate cells and tests unique object IDs.
+3. **`OctreeIndex` (`attcs/Octree` / OrthoTree):** C++20 header-only bounding-box octree with built-in range queries and frustum traversal.
+4. **`BVHIndex` (`madmann91/bvh`):** C++20 high-performance BVH with SAH builder. Custom iterative frustum-versus-node-AABB visitor.
+5. **`NOSPNeuralIndex`:** Dynamic view-dependent partitioner using ONNX Runtime C++ predictions to position split planes and prune sub-trees based on camera pose.
+
+---
+
+### 3.5. Raylib Rendering & Submission Pipeline
+Raylib provides direct, low-overhead OpenGL rendering without hidden engine culling:
+1. **Camera Frustum Extraction:** Computes 6 clipping planes from Raylib's `Camera3D` view and projection matrices via standard Gribb-Hartmann extraction.
+2. **Standardized AABB-Frustum Test:** Shared across all backends to ensure visibility count differences arise exclusively from partition efficiency, not intersection math:
+   $$d = \vec{n} \cdot \mathbf{c}_{\text{box}} + \sum_{j=1}^3 |n_j| e_j + D \ge 0$$
+3. **Instanced Mesh Drawing:** Visible instance transform matrices are gathered into a contiguous array and submitted in a single call via `DrawMeshInstanced(mesh, material, transforms, count)`, eliminating CPU draw-call bottlenecks.
+4. **Debug Visualization:** Raylib wireframe rendering for bounding boxes (`DrawBoundingBox`), split planes (`DrawCubeWires`), camera frustum wireframes, and live 2D telemetry overlays.
+
+---
+
+## 4. Technical Implementation Plan in C++20 & Raylib
+
+### Directory Structure & Responsibilities
+
+```
+c:/Users/silent/Github/NOSP-/
+├── include/nosp/
+│   ├── camera/
+│   │   ├── OrbitRig.hpp                # Spherical orbit trajectory & sampler
+│   │   └── PoseSerializer.hpp          # Poses <-> JSON/CSV/binary serialization
+│   ├── spatial/
+│   │   ├── SpatialIndex.hpp            # Common interface & Frustum types
+│   │   ├── BruteForceIndex.hpp         # Baseline oracle index
+│   │   ├── UniformGridIndex.hpp        # sparse_spatial_hash adapter
+│   │   ├── OctreeIndex.hpp             # OrthoTree adapter
+│   │   ├── BVHIndex.hpp                # madmann91/bvh adapter
+│   │   ├── MeshSplitter.hpp            # Geometric slicing & child AABB builder
+│   │   └── OptimalSliceEvaluator.hpp   # Ground truth metric evaluator
+│   ├── neural/
+│   │   ├── OnnxRuntimeBridge.hpp       # ONNX Runtime C++ execution engine
+│   │   ├── PoseTensorEncoder.hpp       # Camera3D -> Ort::Value tensor encoder
+│   │   └── DynamicPartitionController.hpp # Inferred split plane manager
+│   ├── render/
+│   │   ├── FrustumExtractor.hpp        # Gribb-Hartmann 6-plane extraction
+│   │   ├── InstancedRenderer.hpp       # Raylib DrawMeshInstanced submission
+│   │   ├── PartitionGizmoVisualizer.hpp# Wireframe 3D bounds & plane rendering
+│   │   └── TelemetryOverlayHud.hpp     # Raylib 2D on-screen metrics HUD
+│   └── benchmark/
+│       ├── ComparisonHarness.hpp       # Unified runner for all spatial backends
+│       ├── MetricsCollector.hpp        # Latency, memory, and traversal telemetry
+│       └── ReportExporter.hpp          # CSV & Markdown automated reports
+├── src/
+│   ├── main.cpp                        # Interactive Raylib visualizer application
+│   ├── camera/                         # Camera rig implementations
+│   ├── spatial/                        # Spatial indices implementations
+│   ├── neural/                         # ONNX bridge & controllers
+│   ├── render/                         # Rendering, frustum, and gizmos
+│   └── benchmark/                      # Harness, telemetry, and Google Benchmark main
+├── tools/training/
+│   ├── dataset_preprocessor.py         # Formats poses & ground-truth slices
+│   ├── model1_generalizer.py           # PyTorch 4-layer ResMLP training script
+│   ├── model2_learned_lut.py           # PyTorch learned LUT training script
+│   └── export_onnx.py                  # ONNX export, shape checker & validator
+├── assets/
+│   ├── models/                         # 3D meshes (bunny.obj, test_scene.obj)
+│   └── neural/                         # nosp_model1.onnx, nosp_model2.onnx
+├── external/                           # Raylib, Octree, sparse_spatial_hash, bvh
+├── .agents/
+│   └── AGENTS.md                       # Raylib C++20 development rules
+├── .ignore/
+│   ├── architectural_solution.md       # This specification
+│   ├── WORKFLOW_PROMPTS.md             # Planning & execution prompt templates
+│   ├── todo/                           # Master & sub-category task trackers
+│   └── implementation/                 # Staged engineering implementation plans
+├── CMakeLists.txt                      # C++20 CMake build configuration
+└── .gitignore                          # C++, CMake, Raylib, Python ignore patterns
+```
+
+### Inference Execution Flow (C++20 with ONNX Runtime)
+
+```cpp
+// Pseudocode: Zero-Allocation Runtime View-Dependent Split
+#include <onnxruntime_cxx_api.h>
+#include "raylib.h"
+#include "nosp/spatial/SpatialIndex.hpp"
+
+class DynamicPartitionController {
+private:
+    Ort::Env env_;
+    Ort::Session session_;
+    Ort::MemoryInfo memoryInfo_;
+    std::array<float, 7> inputPoseBuffer_;
+    std::array<float, 3> outputLogitsBuffer_;
+    float outputOffsetBuffer_[1];
+    
+public:
+    DynamicPartitionController(const wchar_t* modelPath)
+        : env_(ORT_LOGGING_LEVEL_WARNING, "NOSP"),
+          session_(env_, modelPath, Ort::SessionOptions{}),
+          memoryInfo_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)) {}
+
+    nosp::spatial::SpatialSplit PredictSplit(const Camera3D& camera) {
+        // 1. Encode Camera3D to normalized 7D pose buffer (Zero heap allocation)
+        Vector3 pos = camera.position;
+        Vector3 dir = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+        // Compute orientation quaternion from forward/up
+        Quaternion rot = QuaternionFromMatrix(MatrixLookAt(camera.position, camera.target, camera.up));
+        
+        inputPoseBuffer_ = { pos.x, pos.y, pos.z, rot.w, rot.x, rot.y, rot.z };
+        
+        // 2. Create tensor views referencing persistent buffers
+        int64_t inputShape[] = { 1, 7 };
+        Ort::Value inputTensor = Ort::Value::CreateTensor<float>(
+            memoryInfo_, inputPoseBuffer_.data(), inputPoseBuffer_.size(), inputShape, 2);
+
+        // 3. Execute inference forward pass (< 0.05ms on CPU)
+        const char* inputNames[] = { "camera_pose" };
+        const char* outputNames[] = { "axis_logits", "split_offset" };
+        
+        auto outputTensors = session_.Run(
+            Ort::RunOptions{nullptr}, inputNames, &inputTensor, 1, outputNames, 2);
+
+        // 4. Decode optimal split parameters
+        const float* logits = outputTensors[0].GetTensorData<float>();
+        const float* offset = outputTensors[1].GetTensorData<float>();
+        
+        int bestAxis = 0;
+        if (logits[1] > logits[0] && logits[1] > logits[2]) bestAxis = 1;
+        else if (logits[2] > logits[0] && logits[2] > logits[1]) bestAxis = 2;
+        
+        float splitOffset = std::clamp(offset[0], 0.05f, 0.95f);
+        return { bestAxis, splitOffset };
+    }
+};
+```
+
+---
+
+## 5. Development Milestones & Roadmap
+
+1. **Phase 0: C++20 CMake Scaffolding & Dependencies**
+   - Initialize CMake configuration with C++20 standard.
+   - Configure Raylib (source/FetchContent), ONNX Runtime C++, and external spatial libraries (`attcs/Octree`, `queelius/sparse_spatial_hash`, `madmann91/bvh`).
+   - Setup project namespaces and modular directory structure.
+
+2. **Phase 1: Orbit Camera Rig & Viewpoint Sampling Engine**
+   - Implement spherical camera orbit generator and viewpoint sampling.
+   - Build C++ mesh slicing engine and ray-AABB traversal metric profiler.
+   - Extract ground truth optimal splits across camera poses and export dataset (`(pose, slice)` pairs).
+
+3. **Phase 2: Machine Learning & Model Training Pipeline**
+   - Implement PyTorch training scripts for Model 1 (Continuous ResMLP) and Model 2 (Learned LUT).
+   - Export models to ONNX and validate operator compatibility and numerical consistency.
+
+4. **Phase 3: Raylib Runtime Integration & Inference Engine**
+   - Implement ONNX Runtime C++ bridge and pose tensor encoder.
+   - Implement dynamic partition controller and wire into Raylib's `DrawMeshInstanced` pipeline.
+   - Build 3D partition gizmo visualizer and 2D live telemetry HUD.
+
+5. **Phase 4: Comparative Benchmarking & Telemetry**
+   - Integrate Google Benchmark for headless isolated microbenchmarks (Build, Update, Query).
+   - Instrument interactive application with Tracy profiler zones.
+   - Verify draw calls and pipeline states via RenderDoc.
+   - Generate automated CSV/Markdown comparative performance reports.

@@ -1,0 +1,58 @@
+# Repository Rules: NOSP (Neural Optimal Spatial Partitioning - Raylib & C++20 Engine)
+
+## Primary Working Directory Constraints
+- **All production C++ code must reside within `src/` (implementation `.cpp`) and `include/nosp/` (headers `.hpp`).**
+- Never create loose source files at the repository root or in arbitrary ad-hoc directories outside `src/`, `include/nosp/`, and `tools/`.
+
+---
+
+## Directory Roles & Boundaries
+
+1. **`include/nosp/` & `src/` (Primary Target for Production C++ Code)**
+   - `camera/` — Orbit camera rig, spherical viewpoint sampler, camera pose serialization.
+   - `spatial/` — Core `SpatialIndex` interface, `BruteForceIndex` (oracle), `UniformGridIndex` (`sparse_spatial_hash`), `OctreeIndex` (`attcs/Octree`), `BVHIndex` (`madmann91/bvh`), `MeshSplitter`, and `OptimalSliceEvaluator`.
+   - `neural/` — ONNX Runtime C++ engine (`OnnxRuntimeBridge`), camera pose tensor encoder (`PoseTensorEncoder`), and runtime `DynamicPartitionController`.
+   - `render/` — Raylib instanced mesh submission (`DrawMeshInstanced`), camera frustum extraction, exact AABB-Frustum intersection test, 3D partition gizmo visualizer, and 2D telemetry HUD.
+   - `benchmark/` — Google Benchmark microbenchmark suites, Tracy profiler zone hooks, RenderDoc validation captures, and automated CSV/Markdown report exporter.
+
+2. **`tools/training/` (Offline Machine Learning Pipeline)**
+   - Reserved exclusively for Python 3 / PyTorch training scripts, dataset generators, model architectures (Model 1 Generalizer, Model 2 Learned LUT), and ONNX export/validation utilities.
+
+3. **`assets/` (Static & Runtime Assets)**
+   - `assets/models/` — 3D test meshes (`.obj`, `.gltf`, `.msh` e.g., Stanford Bunny, test scene geometries).
+   - `assets/neural/` — Trained and validated `.onnx` inference graph artifacts (`nosp_model1_general.onnx`, `nosp_model2_lut.onnx`).
+
+4. **`external/` (Third-Party Dependencies)**
+   - Vendored or fetched header-only libraries (`Octree`, `sparse_spatial_hash`, `bvh`), Raylib sources/binaries, and ONNX Runtime distribution packages. Managed primarily through `CMakeLists.txt`.
+
+5. **`.ignore/` (Documentation & Scratch Planning)**
+   - Reserved exclusively for local task tracking (`.ignore/todo/`), implementation plans (`.ignore/implementation/`), benchmark result exports (`.ignore/benchmark_results/`), workflow prompts (`.ignore/WORKFLOW_PROMPTS.md`), and system architecture specifications (`.ignore/architectural_solution.md`).
+   - Do not place production C++ code or runtime assets inside `.ignore/`.
+
+---
+
+## C++20 & Raylib Code Quality Standards
+
+1. **Zero-Allocation in Query & Render Loops**
+   - No heap allocations (`new`, `malloc`, dynamically resizing `std::vector::push_back`) inside per-frame updates, spatial partition queries (`SpatialIndex::Query`), or render submission loops.
+   - Reusable buffers (`std::vector<std::size_t> visibleIds`, `std::vector<Matrix> instanceTransforms`, pre-allocated ONNX tensors) must be reserved once during initialization and cleared (`clear()`) each frame without deallocating capacity.
+
+2. **Fairness & Oracle Validation in Benchmarks**
+   - Every spatial partition implementation (`UniformGrid`, `Octree`, `BVH`, `NOSP`) must be verified against `BruteForceIndex` for correctness (exact set of visible candidate IDs).
+   - All spatial backends must use the exact same shared Frustum extraction and exact AABB-Frustum intersection test.
+   - Microbenchmark measurements (Build, Update, Query) via Google Benchmark must run headless without windowing or GPU presentation overhead.
+   - Profiling phases must remain strictly segregated:
+     - Neural inference latency (`OnnxRuntimeBridge::Infer`)
+     - Spatial structure update latency (`SpatialIndex::Update`)
+     - Spatial query latency (`SpatialIndex::Query`)
+     - Instance submission latency (`DrawMeshInstanced`)
+     - Whole-frame GPU/CPU timing (Tracy zones)
+
+3. **RAII & Resource Management**
+   - Strictly encapsulate Raylib resources (`Mesh`, `Model`, `Shader`, `Texture`) and ONNX Runtime sessions (`Ort::Session`, `Ort::Env`) using RAII classes with deterministic destructors.
+   - Clean up Raylib resources via corresponding `Unload*` calls (`UnloadMesh`, `UnloadModel`, `UnloadShader`).
+
+4. **Namespaces & Modern C++ Idioms**
+   - Structure all C++ code under `nosp::*` namespaces:
+     - `nosp::camera`, `nosp::spatial`, `nosp::neural`, `nosp::render`, `nosp::benchmark`.
+   - Adhere to modern C++20 conventions: `std::span` for non-owning array views, `constexpr` math constants, standard library concepts where applicable.

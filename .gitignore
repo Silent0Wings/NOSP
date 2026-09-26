@@ -1,0 +1,92 @@
+# Prerequisites / Build Directories
+build/
+bin/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.ninja
+
+# Visual Studio & MSBuild
+.vs/
+*.user
+*.suo
+*.sln.docstates
+*.vcxproj.user
+x64/
+x86/
+ARM/
+ARM64/
+Debug/
+Release/
+RelWithDebInfo/
+MinSizeRel/
+
+# Compiled Object Files & Libraries
+*.obj
+*.o
+*.lib
+*.a
+*.pdb
+*.ilk
+*.exp
+*.idb
+
+# Executables & Dynamic Libraries
+*.exe
+*.dll
+*.dylib
+*.so
+
+# Large Bundles & Installers
+raylib_installer_v600.exe
+raylib-master.zip
+*.zip
+*.tar.gz
+*.7z
+
+# Third-Party Dependencies (Fetched automatically via scripts/setup_dependencies.ps1 or CMake)
+external/*
+!external/.gitkeep
+
+# Python Cache & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+
+# Profiling & Diagnostics
+*.rdc
+*.tracy
+*.zone
+tracy_captures/
+
+# Scratch & OS Files
+scratch/
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
+
+# Note: .ignore/ folder is tracked for architecture, tasks, and implementation plans.
