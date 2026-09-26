@@ -1,0 +1,150 @@
+cmake_minimum_required(VERSION 3.20)
+project(NOSP LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Options
+option(NOSP_BUILD_BENCHMARKS "Build Google Benchmark test runner" ON)
+option(NOSP_ENABLE_TRACY "Enable Tracy profiler instrumentation" OFF)
+
+# Include directories
+include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+
+# -----------------------------------------------------------------------------
+# Raylib Dependency
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/CMakeLists.txt")
+    message(STATUS "NOSP: Using local Raylib source in external/raylib")
+    set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
+    add_subdirectory(external/raylib EXCLUDE_FROM_ALL)
+else()
+    message(STATUS "NOSP: Fetching Raylib via FetchContent")
+    include(FetchContent)
+    FetchContent_Declare(
+        raylib
+        GIT_REPOSITORY https://github.com/raysan5/raylib.git
+        GIT_TAG master
+    )
+    set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(raylib)
+endif()
+
+# -----------------------------------------------------------------------------
+# ONNX Runtime Dependency (C++ API)
+# -----------------------------------------------------------------------------
+if(NOT DEFINED ONNXRUNTIME_ROOT)
+    set(ONNXRUNTIME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/onnxruntime")
+endif()
+
+if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
+    message(STATUS "NOSP: Found ONNX Runtime at ${ONNXRUNTIME_ROOT}")
+    add_library(onnxruntime SHARED IMPORTED)
+    
+    if(WIN32)
+        if(EXISTS "${ONNXRUNTIME_ROOT}/lib/onnxruntime.lib")
+            set(ONNX_IMPLIB "${ONNXRUNTIME_ROOT}/lib/onnxruntime.lib")
+        else()
+            set(ONNX_IMPLIB "${ONNXRUNTIME_ROOT}/bin/onnxruntime.lib")
+        endif()
+        
+        if(EXISTS "${ONNXRUNTIME_ROOT}/bin/onnxruntime.dll")
+            set(ONNX_DLL "${ONNXRUNTIME_ROOT}/bin/onnxruntime.dll")
+        else()
+            set(ONNX_DLL "${ONNXRUNTIME_ROOT}/lib/onnxruntime.dll")
+        endif()
+
+        set_target_properties(onnxruntime PROPERTIES
+            IMPORTED_IMPLIB "${ONNX_IMPLIB}"
+            IMPORTED_LOCATION "${ONNX_DLL}"
+            INTERFACE_INCLUDE_DIRECTORIES "${ONNXRUNTIME_ROOT}/include"
+        )
+    else()
+        set_target_properties(onnxruntime PROPERTIES
+            IMPORTED_LOCATION "${ONNXRUNTIME_ROOT}/lib/libonnxruntime.so"
+            INTERFACE_INCLUDE_DIRECTORIES "${ONNXRUNTIME_ROOT}/include"
+        )
+    endif()
+    set(NOSP_HAVE_ONNXRUNTIME TRUE)
+else()
+    message(STATUS "NOSP: ONNX Runtime not detected in external/onnxruntime. Neural inference mock fallback enabled.")
+    set(NOSP_HAVE_ONNXRUNTIME FALSE)
+endif()
+
+# -----------------------------------------------------------------------------
+# Source Files Discovery
+# -----------------------------------------------------------------------------
+file(GLOB_RECURSE NOSP_CORE_SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/neural/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/render/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/*.cpp"
+)
+
+# -----------------------------------------------------------------------------
+# Main Interactive Raylib Application Target
+# -----------------------------------------------------------------------------
+add_executable(nosp_app
+    src/main.cpp
+    ${NOSP_CORE_SOURCES}
+)
+
+target_include_directories(nosp_app PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+
+target_link_libraries(nosp_app PRIVATE raylib)
+
+if(NOSP_HAVE_ONNXRUNTIME)
+    target_link_libraries(nosp_app PRIVATE onnxruntime)
+    target_compile_definitions(nosp_app PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+    
+    # Copy DLL to output directory on Windows
+    if(WIN32 AND EXISTS "${ONNX_DLL}")
+        add_custom_command(TARGET nosp_app POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${ONNX_DLL}"
+            "$<TARGET_FILE_DIR:nosp_app>"
+        )
+    endif()
+endif()
+
+if(WIN32)
+    target_link_libraries(nosp_app PRIVATE winmm)
+endif()
+
+# -----------------------------------------------------------------------------
+# Google Benchmark Microbenchmark Target (Optional)
+# -----------------------------------------------------------------------------
+if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkMain.cpp")
+    include(FetchContent)
+    FetchContent_Declare(
+        benchmark
+        GIT_REPOSITORY https://github.com/google/benchmark.git
+        GIT_TAG v1.8.3
+    )
+    set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(benchmark)
+
+    add_executable(nosp_benchmark
+        src/benchmark/BenchmarkMain.cpp
+        ${NOSP_CORE_SOURCES}
+    )
+    target_include_directories(nosp_benchmark PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_benchmark PRIVATE benchmark::benchmark raylib)
+    if(NOSP_HAVE_ONNXRUNTIME)
+        target_link_libraries(nosp_benchmark PRIVATE onnxruntime)
+        target_compile_definitions(nosp_benchmark PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+    endif()
+endif()
