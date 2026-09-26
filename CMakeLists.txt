@@ -99,6 +99,9 @@ add_executable(nosp_app
 target_include_directories(nosp_app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/external
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/single_include
 )
 
 target_link_libraries(nosp_app PRIVATE raylib)
