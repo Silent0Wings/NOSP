@@ -58,17 +58,35 @@ if ($DownloadSpatialLibs) {
     }
 }
 
-# 4. Check ONNX Runtime
+# 4. Check & Download ONNX Runtime
 if ($CheckOnnxRuntime) {
     Write-Host "`n--- ONNX Runtime C++ ---" -ForegroundColor Yellow
     $ortPath = "$ProjectRoot\external\onnxruntime"
     if (Test-Path "$ortPath\include\onnxruntime_cxx_api.h") {
-        Write-Host "  [OK] ONNX Runtime C++ headers found in $ortPath" -ForegroundColor Green
+        Write-Host "  [OK] ONNX Runtime C++ package verified in external/onnxruntime" -ForegroundColor Green
     } else {
-        Write-Host "  [INFO] ONNX Runtime C++ not found in external/onnxruntime." -ForegroundColor Gray
-        Write-Host "         Download pre-compiled Windows zip from:" -ForegroundColor Gray
-        Write-Host "         https://github.com/microsoft/onnxruntime/releases" -ForegroundColor Cyan
-        Write-Host "         Extract into external/onnxruntime (with include/, lib/, bin/)." -ForegroundColor Gray
+        Write-Host "  [DOWNLOADING] Downloading official ONNX Runtime C++ v1.30.0 for Windows x64..." -ForegroundColor Yellow
+        $zipUrl = "https://github.com/microsoft/onnxruntime/releases/download/v1.30.0/onnxruntime-win-x64-1.30.0.zip"
+        $tempZip = "$ProjectRoot\external\onnxruntime_temp.zip"
+        $tempExtract = "$ProjectRoot\external\onnx_temp_extract"
+
+        try {
+            Invoke-WebRequest -Uri $zipUrl -OutFile $tempZip -UseBasicParsing
+            Write-Host "  [EXTRACTING] Extracting into external/onnxruntime..." -ForegroundColor Yellow
+            Expand-Archive -Path $tempZip -DestinationPath $tempExtract -Force
+            
+            $innerFolder = Get-ChildItem -Path $tempExtract -Directory | Select-Object -First 1
+            if (-not (Test-Path $ortPath)) { New-Item -ItemType Directory -Path $ortPath -Force | Out-Null }
+            Move-Item -Path "$($innerFolder.FullName)\*" -Destination $ortPath -Force
+
+            Remove-Item $tempZip -Force -ErrorAction SilentlyContinue
+            Remove-Item $tempExtract -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Host "  [OK] ONNX Runtime C++ successfully installed to external/onnxruntime" -ForegroundColor Green
+        } catch {
+            Write-Host "  [WARN] Failed to automatically download ONNX Runtime: $($_.Exception.Message)" -ForegroundColor Red
+            Write-Host "         Please manually download from https://github.com/microsoft/onnxruntime/releases" -ForegroundColor Gray
+            Write-Host "         and extract into external/onnxruntime." -ForegroundColor Gray
+        }
     }
 }
 
