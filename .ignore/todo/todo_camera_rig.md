@@ -19,8 +19,11 @@
       - [ ] Compute AABB extents and derive circumscribed sphere radius $R = \frac{1}{2} \|\mathbf{b}_{\max} - \mathbf{b}_{\min}\|$.
       - [ ] Allow configurable distance multiplier (default $1.5 \times R$ to ensure full view coverage).
     - [ ] `fibonacci-sphere-sampler`: Discretize camera positions.
-      - [ ] Implement mathematical distribution for $N \in [64, 4096]$ viewpoints.
+      - [ ] Implement mathematical distribution for $N \in [64, 4096]$ viewpoints (ref: [camera_viewpoint_sampling.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Camera%20sampling/camera_viewpoint_sampling.md)).
       - [ ] Validate equidistant point spread with minimum nearest-neighbor distance checks.
+    - [ ] `repulsion-relaxation-optimizer`: Electrostatic annealing (Thomson/Tammes).
+      - [ ] Implement simulated annealing relaxation with inverse-square repulsion forces.
+      - [ ] Cool down step size over 50–100 iterations to converge to near-optimal max-min spacing.
     - [ ] `raylib-camera-builder`: Construct `Camera3D` struct instances.
       - [ ] Set `position`, `target`, `up`, and `fovy` (e.g. $45^\circ$), `projection = CAMERA_PERSPECTIVE`.
       - [ ] Compute rotation quaternion $\mathbf{q} = (q_w, q_x, q_y, q_z)$ from view matrix.
