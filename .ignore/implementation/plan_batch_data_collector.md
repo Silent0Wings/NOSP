@@ -4,13 +4,14 @@
 > **Traceability:**  
 > - **Todo Item:** [batch-data-collector](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_spatial_splitting.md)  
 > - **Architecture Reference:** [architectural_solution.md](file:///c:/Users/silent/Github/NOSP-/.ignore/architectural_solution.md) (§3.1)  
+> - **Pipeline Reference:** [supervised_brute_force_search_pipeline.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/supervised_brute_force_search_pipeline.md)  
 > **Status:** 🟡 Planned  
 
 ---
 
 ## 1. Abstracted Goals
 - Automate offline dataset collection across thousands of camera poses.
-- Produce structured CSV and binary dataset files ready for PyTorch model training.
+- Produce structured CSV and binary dataset files ready for PyTorch model training containing `(cam_pose, best_split, sah_cost, headroom_pct)`.
 
 ---
 
@@ -21,7 +22,7 @@
 - [ ] **Item 2:** Distribute candidate evaluations across CPU cores using `std::jthread`.
 
 ### Stage 2: Streaming Dataset Output & Telemetry
-- [ ] **Item 3:** Stream `(pose, optimal_split)` pairs into CSV and binary files.
+- [ ] **Item 3:** Stream `(pose, optimal_split, sah_cost, headroom)` pairs into CSV and binary files.
 - [ ] **Item 4:** Display terminal progress bar and throughput stats (samples/sec).
 
 ---

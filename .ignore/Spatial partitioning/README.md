@@ -26,3 +26,9 @@ This directory contains research, architectural designs, and implementation guid
    - Unified `PartitionConfig` (bucket size, max depth, bin count, looseness, leaf cost, split angle).
    - **Local Coordinate Transform Technique**: Transforming geometry by $\mathbf{R}(-\theta)$ to evaluate oriented partitioning using existing axis-aligned KD-tree/Quadtree libraries.
    - `ISpatialPartition` adapter pattern and `PartitionResult` telemetry struct.
+
+4. [supervised_brute_force_search_pipeline.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/supervised_brute_force_search_pipeline.md)
+   - 5-step supervised learning pipeline: search space discretization, ray caching, multi-view dataset generation, supervised ResMLP training, and held-out validation.
+   - Ray caching per view to avoid redundant generation across candidate splits.
+   - Ground-truth label extraction via empirical traversal cost minimization ($\text{Cost} = C_t \cdot \text{boxTests} + C_i \cdot \text{triTests}$).
+   - Default SAH baseline logging for headroom quantification ($\Delta_{\text{headroom}} = \text{Cost}_{\text{SAH}} - \text{Cost}_{\text{Best}}$).
