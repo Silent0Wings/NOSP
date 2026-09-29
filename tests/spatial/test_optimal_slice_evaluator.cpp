@@ -159,9 +159,9 @@ void TestDeterministicTieBreakAndNearTie() {
     CHECK(cands[2].axis == 1);
 
     // Check near-tie logic
-    const float bestCost = 100.0f;
-    const float closeCost = 100.5f; // 0.5% difference -> near-tie
-    const float farCost = 105.0f;   // 5% difference -> not near-tie
+    float bestCost = 100.0f;
+    float closeCost = 100.5f; // 0.5% difference -> near-tie
+    float farCost = 105.0f;   // 5% difference -> not near-tie
     CHECK(((closeCost - bestCost) / bestCost) <= 0.01f);
     CHECK(!(((farCost - bestCost) / bestCost) <= 0.01f));
 

@@ -1,7 +1,7 @@
 # Implementation Plan: Plane Validity Radius Heat Map (measured hysteresis for skipping inference)
 
 **Feature Name:** `plane-validity-radius-heatmap`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 In Progress
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, section D (entry `plane-validity-radius-heatmap`); mirrored in `.ignore/todo/todo_raylib_integration.md`
 **Depends on:** `bunny-ground-truth-dataset` (anchor labels); `collection-campaign-runner` (optional: overall-best plane across categories as the anchor plane); `runtime-inference-replay-runner` (path test + model phase); `jitter-label-stability` (noise floor reference)
 **Calibrates:** `pose-delta-hysteresis` (the hand-picked 0.05·R / 2.5° thresholds in `PredictionCache::IsCameraDirty` and the controller's `ShouldRefit`), `split-temporal-stabilizer`
@@ -250,3 +250,51 @@ build\bin\Release\nosp_validity_heatmap.exe --out .ignore\benchmark_results\vali
 tools\training\.venv\Scripts\python tools\training\plot_validity_heatmap.py .ignore\benchmark_results\validity_bunny
 build\bin\Release\nosp_runtime_replay.exe --predictor oracle --path slow-orbit,jitter,revisit --refit-gate radius-map --map .ignore\benchmark_results\validity_bunny\map.nospvrm
 ```
+
+---
+
+## 8. Execution Progress (2026-09-28 / Remediation Pass)
+
+Stages 1-2 completed; Stage 3 partly done.
+Backlog entry remains unchecked pending blocked downstream runner (`runtime-inference-replay-runner`).
+
+### Done (built, warning-free under `/W4 /WX`, CTest green)
+- `NeighborhoodSampler` (`include/nosp/camera/`, `src/camera/`): 252 neighbors, deterministic noise jitter offsets derived from `seed`, out-of-view look shells skipped and not written, `GenerateNeighbors` returns written count. Tests: `nosp_neighborhood_sampler_tests` (982 checks).
+- `OptimalSliceEvaluator::ScoreFixedPlane`: `ScorePlaneOnRays` shared helper used by labeler and `ScoreFixedPlane`. Full regression suite `nosp_evaluator_tests` passing (575 checks).
+- `PlaneRetentionProbe` (`include/nosp/spatial/`, `src/spatial/`):
+  - View-independent tree cache: SAH unconstrained tree and 153 axis candidate BVHs built once at probe construction; $\pi_A$ built once per anchor; neighbors re-trace cached trees and build only 19 view-depth candidates. Bit-identity verified against uncached labeler across 32 neighbors (`TestTreeCacheBitIdentical`).
+  - Allocation-free neighbor loop: `SplitConstrainedBuilder::BuildWithSplit(..., FlatBVH& outBvh)` builds directly into pre-allocated scratch storage; per-neighbor probe loop verified with zero allocations via `NOSP_EXPECT_NO_ALLOC` (`TestProbeNoAlloc`).
+  - Correct float rounding for $c_{held}$ eliminates $\rho > 1$ floating drift.
+  - Tests: `nosp_plane_retention_probe_tests` (108 checks).
+- `ValidityRadiusMap` + `RadiusMapGate` (`include/nosp/neural/`, `src/neural/`):
+  - Version 2 format stores `sampledDeltaR` (0.4·R) with backward compatibility for version 1.
+  - `RadiusMapGate::OutsideBand` widened by `sampledDeltaR`, correctly accepting zoom/orbit variations within tolerance.
+  - Explicit little-endian native byte order assertion (`static_assert(std::endian::native == std::endian::little)`).
+  - Tests: `nosp_validity_radius_map_tests` (50 checks, includes single-orbit gate tests and `NOSP_EXPECT_NO_ALLOC`).
+- `nosp_validity_heatmap` CLI (`src/tools/ValidityHeatmapMain.cpp`):
+  - Accepts `--threads T` for multi-threaded anchor processing with deterministic ordered output.
+  - Accepts `--mesh bunny` alias and resolves mesh paths robustly.
+  - `--seed` correctly alters output deterministically.
+  - `provenance.json` escapes Windows backslashes and quotes; records `directions_per_shell`, `look_bearings`, `noise_jitters`.
+  - `provenanceHash` hashes measurement inputs (independent of `--out` path).
+  - `--held model` exits 2 without model fallback.
+- Visualization & Python tests:
+  - `tools/training/plot_validity_heatmap.py`: decodes `.nospvrm` (CRC32 validation), parses CSVs and JSON, generates `heatmap_radius.png`, `heatmap_look.png`, `retention_vs_distance.png`, and `polar_<anchor>.png`.
+  - `tools/training/tests/test_validity_heatmap.py`: verifies binary parsing, corrupted CRC rejection, provenance reading, plot generation, and 1-vs-4 thread output bit-identity (5 checks pass).
+- CTest registration:
+  - `neighborhood_sampler`: Passed
+  - `plane_retention_probe`: Passed
+  - `validity_radius_map`: Passed
+  - `optimal_slice_evaluator`: Passed
+  - `validity_heatmap_smoke`: Passed
+  - `validity_heatmap_bunny_integration`: Passed (full 252-neighbor run on Stanford Bunny)
+
+### Plan Decisions & Approvals
+1. **Sampler coverage tolerance:** 25° worst-case direction error across 26-direction Fibonacci lattice accepted over ~64 directions to preserve 252 neighbor evaluation budget.
+2. **Mesh content hash:** 64-bit FNV-1a content hash accepted over SHA-256 to avoid crypto dependency.
+3. **Band widening:** Widened by $\pm 0.4\cdot R$ displacement shell in version 2 `.nospvrm` format.
+
+### Blocked Downstream Items
+- `nosp_runtime_replay --refit-gate` and benchmark report (`plane_validity_heatmap_bunny.md`): Blocked on `runtime-inference-replay-runner`.
+- `--held model`: Blocked on ONNX runtime / trained Model 1 integration.
+

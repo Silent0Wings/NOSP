@@ -17,6 +17,39 @@ namespace {
 /// axis-aligned family), so the negative value cannot be read as "axis 0".
 inline constexpr int kViewDepthAxis = -1;
 
+/// The single scorer behind every candidate family and ScoreFixedPlane:
+/// classify, reject degenerate partitions, force the root split through
+/// SplitConstrainedBuilder::BuildWithSplit, then trace `rays` through the
+/// forced tree. Returns false (leaving `outMetrics` untouched) when the split
+/// is rejected; `rejectOut` receives MeshSplitter::ValidateSplit's verdict
+/// (None when scored).
+bool ScorePlaneOnRays(std::span<const Triangle> tris,
+                      const SplitPlane& plane,
+                      std::span<const Ray> rays,
+                      std::span<RayHit> scratchHits,
+                      std::span<std::uint32_t> scratchIndices,
+                      BuildArena& arena,
+                      const EvaluatorConfig& config,
+                      const camera::ViewpointProfilerConfig& profCfg,
+                      camera::ViewpointMetrics& outMetrics,
+                      SplitReject& rejectOut) {
+    std::iota(scratchIndices.begin(), scratchIndices.end(), 0u);
+    std::uint32_t leftCount = 0;
+    MeshSplitter::ClassifyTriangles(plane, tris, scratchIndices, leftCount);
+    const std::uint32_t rightCount = static_cast<std::uint32_t>(tris.size()) - leftCount;
+
+    rejectOut = MeshSplitter::ValidateSplit(leftCount, rightCount, config.minTriangleRatio);
+    if (rejectOut != SplitReject::None) {
+        return false;
+    }
+
+    const FlatBVH candidateBvh = SplitConstrainedBuilder::BuildWithSplit(
+        tris, plane, config.buildConfig, arena);
+    outMetrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
+        candidateBvh, tris, rays, scratchHits, profCfg);
+    return true;
+}
+
 } // namespace
 
 std::vector<CandidateSplit> OptimalSliceEvaluator::GenerateCandidateGrid(std::uint32_t stepCount) {
@@ -153,24 +186,11 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
     // collapsed BuildWithSplit to a single-leaf tree.
     auto scorePlane = [&](const SplitPlane& plane, CandidateSplit& out,
                           SplitReject& rejectOut) -> bool {
-        // Pre-validate partition balance via MeshSplitter classification
-        std::iota(scratchIndices.begin(), scratchIndices.end(), 0u);
-        std::uint32_t leftCount = 0;
-        MeshSplitter::ClassifyTriangles(plane, tris, scratchIndices, leftCount);
-        const std::uint32_t rightCount = static_cast<std::uint32_t>(tris.size()) - leftCount;
-
-        rejectOut = MeshSplitter::ValidateSplit(leftCount, rightCount, config.minTriangleRatio);
-        if (rejectOut != SplitReject::None) {
+        camera::ViewpointMetrics metrics;
+        if (!ScorePlaneOnRays(tris, plane, cachedRays, scratchHits, scratchIndices,
+                              arena, config, profCfg, metrics, rejectOut)) {
             return false;
         }
-
-        // Build BVH forced with candidate root split
-        const FlatBVH candidateBvh = SplitConstrainedBuilder::BuildWithSplit(
-            tris, plane, config.buildConfig, arena);
-
-        // Profile traversal metrics
-        const camera::ViewpointMetrics metrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
-            candidateBvh, tris, cachedRays, scratchHits, profCfg);
 
         out.valid = true;
         out.cost = static_cast<float>(metrics.primaryCost);
@@ -330,6 +350,40 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
     const std::size_t k = std::min<std::size_t>(validCandidates.size(), config.topKCount);
     result.topK.assign(validCandidates.begin(), validCandidates.begin() + k);
 
+    return result;
+}
+
+OptimalSliceEvaluator::FixedPlaneScore OptimalSliceEvaluator::ScoreFixedPlane(
+    std::span<const Triangle> tris,
+    const SplitPlane& plane,
+    std::span<const Ray> rays,
+    std::span<RayHit> scratchHits,
+    std::span<std::uint32_t> scratchIndices,
+    BuildArena& arena,
+    const EvaluatorConfig& config) {
+
+    FixedPlaneScore result{};
+    if (tris.empty() || rays.empty()) {
+        return result;
+    }
+
+    camera::ViewpointProfilerConfig profCfg;
+    profCfg.gridResolution = config.rayGridResolution;
+    profCfg.aspectRatio = config.aspectRatio;
+    profCfg.ct = config.ct;
+    profCfg.ci = config.ci;
+
+    camera::ViewpointMetrics metrics;
+    SplitReject reject = SplitReject::None;
+    if (!ScorePlaneOnRays(tris, plane, rays, scratchHits, scratchIndices,
+                          arena, config, profCfg, metrics, reject)) {
+        return result;
+    }
+
+    result.valid = true;
+    result.composite = metrics.primaryCost;
+    result.boxTests = metrics.boxTests;
+    result.triTests = metrics.triTests;
     return result;
 }
 

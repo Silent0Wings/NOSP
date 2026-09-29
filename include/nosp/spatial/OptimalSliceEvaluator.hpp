@@ -186,6 +186,28 @@ public:
         std::span<std::uint32_t> scratchIndices,
         BuildArena& arena,
         const EvaluatorConfig& config = {});
+
+    /// Result of scoring one world-space plane against a ray grid.
+    struct FixedPlaneScore {
+        std::uint64_t boxTests = 0;
+        std::uint64_t triTests = 0;
+        double composite = 0.0;   ///< Ct * boxTests + Ci * triTests (same measure as candidate costs)
+        bool valid = false;       ///< False when the plane is rejected as degenerate
+    };
+
+    /// Score a single world-space plane against cached rays. Runs the same scorer
+    /// as EvaluateViewpointWithCachedRays (no second implementation), so
+    /// `float(composite)` equals the cost that sweep would record for the same plane.
+    /// `scratchHits` needs rays.size() entries; `scratchIndices` needs tris.size().
+    /// Used by PlaneRetentionProbe to measure a held plane at neighbor poses.
+    [[nodiscard]] static FixedPlaneScore ScoreFixedPlane(
+        std::span<const Triangle> tris,
+        const SplitPlane& plane,
+        std::span<const Ray> rays,
+        std::span<RayHit> scratchHits,
+        std::span<std::uint32_t> scratchIndices,
+        BuildArena& arena,
+        const EvaluatorConfig& config = {});
 };
 
 } // namespace nosp::spatial
