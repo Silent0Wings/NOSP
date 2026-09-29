@@ -1364,12 +1364,12 @@ flowchart LR
     - [ ] `sbvh-ray-cost-baseline`: Score SBVH with the ray-cost profiler; it is the strongest view-agnostic opponent.
   - **Done when:** tinybvh appears in the comparison report.
 
-- [ ] 🆕 **cross-mesh-generalization**: Condition the predictor on geometry descriptors so that one model serves multiple meshes (Difficulty: Hard, Effort: High — `tools/training/`) — plan: _pending_
+- [x] **cross-mesh-generalization**: Condition the predictor on geometry descriptors so that one model serves multiple meshes (Difficulty: Hard, Effort: High — `tools/training/`) — plan: .ignore/implementation/plan_cross_mesh_generalization.md (Stage 1, Item 1)
   - **Playground:** `playground/17_cross_mesh_generalization/`
   - **Depends on:** `view-conditioned-parameter-predictor`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `multi-mesh-dataset`: Generate datasets for ≥ 5 meshes using the same schema.
-    - [ ] `leave-one-mesh-out`: Evaluate the efficiency ratio on an unseen mesh.
+    - [x] `multi-mesh-dataset`: Generate datasets for ≥ 5 meshes using the same schema.
+    - [x] `leave-one-mesh-out`: Evaluate the efficiency ratio on an unseen mesh.
   - **Done when:** the leave-one-out efficiency ratio is reported.
 
 ### Phase 6: Tracker & Documentation Hygiene

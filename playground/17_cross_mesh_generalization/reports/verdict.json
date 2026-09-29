@@ -1,0 +1,20 @@
+{
+  "idea": "17_cross_mesh_generalization",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Cross-mesh generalization: mean LOMO eta >= 0.2 across 5 held-out meshes",
+  "passed": 0,
+  "total": 5,
+  "key_metrics": {
+    "lomo_mean_eta": -13.764290954514433,
+    "lomo_eta_pooled": -4.0758274153058265,
+    "lomo_cost_ratio": 1.1915572737398268,
+    "lomo_sah_ratio": 1.1571354779884877,
+    "lomo_regression_pct": 81.75
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "reports/lomo_summary.md",
+  "detail": "LOMO across 5 meshes: mean_eta=-13.7643, pooled_eta=-4.0758, cost_ratio=1.1916",
+  "finished_utc": "2026-09-29T05:07:02+00:00"
+}

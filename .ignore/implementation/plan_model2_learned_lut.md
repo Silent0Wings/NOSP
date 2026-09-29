@@ -5,7 +5,7 @@
 > **Traceability:**  
 > - **Todo Item:** [model2-learned-lut](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_models_ml.md)  
 > - **Architecture Reference:** [architectural_solution.md](file:///c:/Users/silent/Github/NOSP-/.ignore/architectural_solution.md) (§3.3)  
-> **Status:** 🟡 Planned  
+> **Status:** 🔵 In Progress  
 
 ---
 
