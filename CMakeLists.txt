@@ -741,6 +741,25 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_tensor_encoder_tests PRIVATE raylib)
     add_test(NAME pose_tensor_encoder COMMAND nosp_tensor_encoder_tests)
 
+    # View-Conditioned Parameter Predictor test suite
+    add_executable(nosp_view_parameter_predictor_tests
+        tests/neural/test_view_parameter_predictor.cpp
+        src/neural/ViewParameterPredictor.cpp
+    )
+    target_include_directories(nosp_view_parameter_predictor_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_view_parameter_predictor_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/onnxruntime/include
+    )
+    target_link_libraries(nosp_view_parameter_predictor_tests PRIVATE raylib)
+    if(NOSP_HAVE_ONNXRUNTIME)
+        target_link_libraries(nosp_view_parameter_predictor_tests PRIVATE onnxruntime)
+        target_compile_definitions(nosp_view_parameter_predictor_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+    endif()
+    add_test(NAME view_parameter_predictor COMMAND nosp_view_parameter_predictor_tests)
+
     # Telemetry Overlay HUD test suite
     add_executable(nosp_telemetry_hud_tests
         tests/render/test_telemetry_overlay_hud.cpp

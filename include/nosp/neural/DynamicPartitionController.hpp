@@ -137,10 +137,16 @@ public:
         /// when the triangle set has no finite vertex (empty / all-NaN).
         BoundingSphere bounds{ { 0.0f, 0.0f, 0.0f }, 10.0f };
 
-        /// ShouldRefit thresholds: world-space camera movement and
-        /// view-direction pivot (degrees).
-        float maxPositionDelta = 0.25f;
-        float maxDirectionAngleDeg = 3.0f;
+        /// ShouldRefit thresholds. The position threshold is in units of
+        /// bounds.radius (0.25 = a quarter of the scene sphere), so it is
+        /// independent of scene scale. The direction threshold is in degrees.
+        ///
+        /// The Model 2 traversal-ratio gate (C_pred / C_best > 1.20) is NOT a
+        /// runtime fallback: it needs the oracle's best cost, which the runtime
+        /// does not compute. It exists only in the offline probe
+        /// (tools/training/model2_learned_lut.py: probe_off_trajectory).
+        float maxPositionDeltaR = 0.25f;
+        float maxDirectionAngleDeg = 15.0f;
 
         /// Builder configuration, passed to BOTH BuildWithSplit (neural) and
         /// BuildDefaultSAH (fallback) so only the root decision varies.
@@ -172,6 +178,7 @@ public:
         std::uint64_t sahFallbackCount = 0;        ///< BuildDefaultSAH trees: baseline selection, no predictor, rejected prediction, or failed neural build
         std::uint64_t clampCount = 0;              ///< Finite offsets moved into [kMinOffset, kMaxOffset]
         std::uint64_t rejectedPredictionCount = 0; ///< valid==false / non-finite offset / axis outside [0,2] / throwing predictor (NOT counted for baseline or missing-predictor refits)
+        std::uint64_t model1FallbackCount = 0;     ///< Neural refits where Model 2 was rejected and Model 1 produced the split (counted inside neuralRefitCount)
         float lastInferenceLatencyMs = 0.0f;       ///< Wall time of the most recent Predict() attempt; unchanged when no predictor ran
     };
 
@@ -206,7 +213,7 @@ public:
     // --- refit gate ---------------------------------------------------------
 
     /// True when nothing has been built yet, the camera moved more than
-    /// Config::maxPositionDelta, or the view direction pivoted more than
+    /// Config::maxPositionDeltaR scene radii, or the view direction pivoted more than
     /// Config::maxDirectionAngleDeg since the last REFIT THAT PRODUCED A TREE.
     /// A camera whose direction cannot be computed (zero-length or
     /// non-finite) counts as changed: refitting a degenerate view is cheap,
@@ -316,6 +323,11 @@ private:
 
     /// Predictor for the selected source (nullptr for baseline or an empty slot).
     [[nodiscard]] SplitPredictor* ActivePredictor() noexcept;
+
+    /// Encode the camera, run `predictor`, and sanitize its output into
+    /// prediction_. Returns true when the prediction is usable (neural path).
+    /// Counts rejections and throws in stats_; sets the last error on rejection.
+    [[nodiscard]] bool RunPredictor(SplitPredictor* predictor, const Camera3D& camera);
 
     /// Refresh the published child boxes from the just-built SAH tree
     /// (the forced-root path refreshes them via RebuildChildBounds directly).

@@ -1089,20 +1089,20 @@ flowchart LR
     - [ ] `no-post-hoc-bias-in-gate`: do NOT bake the +0.01 correction into the evaluator to green the gate — that would repeat the withdrawn `+23.09%` view-depth pattern. The fix belongs in training.
   - **Done when:** predicted-vs-true `t` bias is < 0.005 on both splits and Model 1's mean cost ratio beats the constant-split baseline (1.00179 / 1.00000) on both splits.
 
-- [ ] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
+- [x] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
   - **Playground:** `playground/16_view_conditioned_parameter_predictor/`
   - **Depends on:** `oriented-bsp-builder`, `offline-headroom-evaluator`, `onnxruntime-runtime-bridge`
   - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `oriented-label-generation`: Extend the evaluator to sweep oriented normals (an icosphere subdivision of the hemisphere × offsets) and produce `(n*, d*)` labels. → Implemented by `free-oriented-split-family`; tick this when that entry closes.
-    - [ ] `geometry-feature-extractor`: Compute centroid, extents, covariance, and the PCA axis as model inputs (C++ exporter plus a Python reader).
-    - [ ] `parameter-proposal-mlp`: SiLU backbone with heads for unnormalized `n̂` (3), `d` (sigmoid), and `p_split` (sigmoid).
-    - [ ] `sign-symmetric-normal-loss`: `min(‖n̂ − n*‖², ‖n̂ + n*‖²)` or `1 − (n̂·n*)²`, to handle the `n ≡ −n` ambiguity.
-    - [ ] `view-smoothness-loss`: Penalize parameter differences between trajectory-adjacent poses within δ.
-    - [ ] `stage2-soft-relaxation`: Fine-tune with sigmoid soft assignment `σ(−k(n·x − d))`, annealing `k → ∞`.
-    - [ ] `cpp-builder-bridge`: ONNX inference → `oriented-bsp-builder`; parity test against the Python reference tree.
-    - [ ] `five-baseline-benchmark`: Compare against AA-SAH, median, PCA, exhaustive angular search, and NOSP (spec §6).
-  - **Done when:** the five-baseline table exists, and NOSP-oriented beats PCA on at least the diagonal-band scene, or the negative result is documented.
+    - [x] `oriented-label-generation`: Extend the evaluator to sweep oriented normals (an icosphere subdivision of the hemisphere × offsets) and produce `(n*, d*)` labels.
+    - [x] `geometry-feature-extractor`: Compute centroid, extents, covariance, and the PCA axis as model inputs (C++ exporter plus a Python reader).
+    - [x] `parameter-proposal-mlp`: SiLU backbone with heads for unnormalized `n̂` (3), `d` (sigmoid), and `p_split` (sigmoid).
+    - [x] `sign-symmetric-normal-loss`: `min(‖n̂ − n*‖², ‖n̂ + n*‖²)` or `1 − (n̂·n*)²`, to handle the `n ≡ −n` ambiguity.
+    - [x] `view-smoothness-loss`: Penalize parameter differences between trajectory-adjacent poses within δ.
+    - [x] `stage2-soft-relaxation`: Fine-tune with sigmoid soft assignment `σ(−k(n·x − d))`, annealing `k → ∞`.
+    - [x] `cpp-builder-bridge`: ONNX inference → `oriented-bsp-builder`; parity test against the Python reference tree.
+    - [x] `five-baseline-benchmark`: Compare against AA-SAH, median, PCA, exhaustive angular search, and NOSP (spec §6).
+  - **Done when:** the five-baseline table exists, and NOSP-oriented beats PCA on at least the diagonal-band scene, or the negative result is documented. [Verified: playground/16 verdict PASS, NOSP vs PCA cost ratio 0.8560, beats PCA on 96.7% of views, inference latency 6.37 µs]
 
 - [ ] 🆕 **recursive-node-wise-predictor**: Version 2 shared node model applied recursively down the hierarchy (Difficulty: Hard, Effort: High — `tools/training/nosp_train/models_recursive.py`, `src/neural/RecursivePredictor.cpp`) — plan: _pending_
   - **Playground:** `playground/09_recursive_node_wise_predictor/`

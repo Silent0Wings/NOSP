@@ -73,7 +73,7 @@ bool InferenceRebuildModel::SetMesh(nosp::render::MeshData&& mesh, std::string_v
     // and the real feature mode. Deliberately NO predictor is installed and NO
     // ONNX model path is set -- there is no bound Model 1 (see the header).
     config_.bounds = nosp::neural::BoundingSphere{ center_, mesh.BoundingRadius() };
-    config_.maxPositionDelta = 0.25f;
+    config_.maxPositionDeltaR = 0.25f;  // in scene radii
     config_.maxDirectionAngleDeg = 3.0f;
     config_.featureMode = nosp::neural::DynamicPartitionController::FeatureMode::Fourier28;
 
@@ -407,7 +407,7 @@ void InferenceRebuildModel::RunGateOrderProbe() {
     const float distance = Length(target - position);
 
     // Rule 2: a large POSITION delta with an UNCHANGED direction must refit.
-    const Vec3 shift = right * (10.0f * config_.maxPositionDelta);
+    const Vec3 shift = right * (10.0f * config_.maxPositionDeltaR * config_.bounds.radius);
     Camera3D moved{};
     moved.up = c0.up;
     moved.fovy = c0.fovy;
@@ -432,7 +432,7 @@ void InferenceRebuildModel::RunGateOrderProbe() {
     sub.up = c0.up;
     sub.fovy = c0.fovy;
     sub.projection = c0.projection;
-    const Vec3 tinyShift = right * (0.1f * config_.maxPositionDelta);
+    const Vec3 tinyShift = right * (0.1f * config_.maxPositionDeltaR * config_.bounds.radius);
     sub.position = ToVector3(position + tinyShift);
     sub.target = ToVector3(position + tinyShift + RotateAbout(forward, right, 0.5f) * distance);
     if (probe.ShouldRefit(sub)) {
@@ -474,8 +474,8 @@ void InferenceRebuildModel::Narrate(NarrationSink& out) const {
     out.FieldF("refit gate", "%s (posDelta %.6f, dirAngle %.4f deg)",
                gateFired_ ? "REFIT" : "hold", static_cast<double>(lastPosDelta_),
                static_cast<double>(lastDirAngleDeg_));
-    out.FieldF("gate thresholds", "pos %.3f, dir %.3f deg",
-               static_cast<double>(config_.maxPositionDelta),
+    out.FieldF("gate thresholds", "pos %.3f R, dir %.3f deg",
+               static_cast<double>(config_.maxPositionDeltaR),
                static_cast<double>(config_.maxDirectionAngleDeg));
 
     // ---- cache --------------------------------------------------------------
