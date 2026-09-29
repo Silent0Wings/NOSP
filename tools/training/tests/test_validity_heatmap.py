@@ -1,13 +1,16 @@
 """Unit and integration tests for Validity Radius Heatmap reader and plotting."""
 
+import sys
 from pathlib import Path
 import tempfile
 import unittest
 
-import tools.training.plot_validity_heatmap as pvh
-
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
+TRAINING_DIR = REPO_ROOT / "tools" / "training"
+if str(TRAINING_DIR) not in sys.path:
+    sys.path.insert(0, str(TRAINING_DIR))
+
+import plot_validity_heatmap as pvh
 
 
 class TestValidityHeatmapReaderAndPlots(unittest.TestCase):
