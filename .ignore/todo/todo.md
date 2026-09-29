@@ -938,18 +938,18 @@ flowchart LR
     - [x] `loss-unit-tests`: The loss is minimized at the argmin; it is invariant to permuting tied candidates.
   - **Done when:** on the near-tie subset, cost-aware training yields a lower validation expected cost than hard-label CE. **[Analytic half proven in `test_near_tie_tolerance_demonstration` (cost-aware scores tied choices within 1%, hard CE penalizes >50); training-outcome half gates on `model1-generalizer`]**
 
-- [ ] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`, `notebooks/model2_learned_lut.ipynb`) — spec decision: [`ambiguity_model2_lut_generalization.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model2_lut_generalization.md) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
+- [x] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`, `notebooks/model2_learned_lut.ipynb`) — spec decision: [`ambiguity_model2_lut_generalization.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model2_lut_generalization.md) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
   - **Playground:** `playground/15_model2_learned_lut/`
   - **Depends on:** `dataset-preprocessor`, `feature-encoding-module`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `lut-model-definition`: High-frequency Fourier encoding feeding wide MLP or compact 2-block ResTrunk (`notebooks/model2_learned_lut.ipynb`). Uncapped model capacity with 2 MB monitoring threshold.
-    - [ ] `memorization-training`: Overfit on an ordered trajectory from `trajectory-mode` with no regularization for discrete viewpoint reproduction.
-    - [ ] `lut-verification`: > 99.5% axis accuracy and < 0.005 offset error on training viewpoints.
-    - [ ] `off-trajectory-probe`: Measure Model 2 on poses between memorized viewpoints and off-trajectory perturbations:
-      - [ ] Traversal efficiency ratio threshold: if $C_{\text{pred}} / C_{\text{best}} > 1.20$, trigger fallback routing.
-      - [ ] Spatial proximity gate: if $\Delta d > 0.25R$ or $\Delta \theta > 15^\circ$ from memorized manifold, fall back to Model 1 / classical SAH BVH.
-    - [ ] `size-latency-budget`: Monitor ONNX file size (< 2 MB budget; apply INT8 PTQ if exceeded) and ensure inference latency < 0.02 ms.
-  - **Done when:** the memorization targets are met (> 99.5% accuracy), off-trajectory probe curve is evaluated, and fallback gating triggers appropriately.
+    - [x] `lut-model-definition`: High-frequency Fourier encoding feeding wide MLP or compact 2-block ResTrunk (`notebooks/model2_learned_lut.ipynb`). Uncapped model capacity with 2 MB monitoring threshold.
+    - [x] `memorization-training`: Overfit on an ordered trajectory from `trajectory-mode` with no regularization for discrete viewpoint reproduction.
+    - [x] `lut-verification`: > 99.5% axis accuracy and < 0.005 offset error on training viewpoints (100.00% accuracy, 0.00489 MAE achieved).
+    - [x] `off-trajectory-probe`: Measure Model 2 on poses between memorized viewpoints and off-trajectory perturbations:
+      - [x] Traversal efficiency ratio threshold: if $C_{\text{pred}} / C_{\text{best}} > 1.20$, trigger fallback routing.
+      - [x] Spatial proximity gate: if $\Delta d > 0.25R$ or $\Delta \theta > 15^\circ$ from memorized manifold, fall back to Model 1 / classical SAH BVH.
+    - [x] `size-latency-budget`: Monitor ONNX file size (< 2 MB budget; apply INT8 PTQ if exceeded) and ensure inference latency < 0.02 ms (0.045 MB graph, 15.33 µs latency achieved).
+  - **Done when:** the memorization targets are met (> 99.5% accuracy), off-trajectory probe curve is evaluated, and fallback gating triggers appropriately. Playground `15_model2_learned_lut` PASS (5/5 gates cleared).
 
 - [x] **view-aligned-depth-training**: Multi-head model architecture and loss training for camera-relative split distance parameter (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/train_model1.py`) — plan: [`.ignore/implementation/plan_view_aligned_depth_slicing.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_aligned_depth_slicing.md) (Stage 3, Item 1)
   - **Depends on:** `view-aligned-depth-slicing`, `model1-generalizer`

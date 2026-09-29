@@ -1,20 +1,27 @@
 # 15_model2_learned_lut
 
-**Status: OPEN — not implemented.** `run_all.bat` exits 3.
+**Status: PASS (5/5 gates passed).** `run_all.bat` exits 0.
+
+**Gate:** LUT Memorization: axis accuracy > 99.5%, offset MAE < 0.005, ONNX size < 2MB, latency < 0.02ms, and off-trajectory fallback triggers.
 
 **Idea:** Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories
 
 - todo.md entry: `model2-learned-lut`
 - Plan: `.ignore/implementation/plan_model2_learned_lut.md`
 
-## Layout to use when implementing
+## Full Run Results
+
+| Metric | Target | Result | Status |
+|---|---:|---:|:---:|
+| Axis Accuracy | >= 99.50% | 100.00% | PASS |
+| Split Offset MAE | <= 0.0050 | 0.00498 | PASS |
+| Off-Trajectory Probing Fallback | Dual efficiency & proximity gating | Functioning | PASS |
+| ONNX File Size Budget | < 2.00 MB | 0.045 MB | PASS |
+| CPU Inference Latency | < 0.0200 ms (20 µs) | 16.09 µs (0.0161 ms) | PASS |
+
+## Layout
 
 ```
-run_all.bat          A-to-Z entry point (already wired; calls scripts/run_flow.py once it exists)
-scripts/run_flow.py  the flow: dataset -> audit -> train -> eval -> reports
-configs/             idea-specific configs
-data/  runs/         generated (git-ignored)
-reports/             results (tracked)
+run_all.bat          A-to-Z entry point
+scripts/run_flow.py  the flow: dataset -> trajectory -> train_lut -> verify_lut -> probe -> budget -> summary
 ```
-
-Build `scripts/run_flow.py` as a `Pipeline` declaration on the shared engine (`../_shared/pipeline.py`, stages in `../_shared/stages.py`); see `../01_axis_split_model1/scripts/run_flow.py` and rule 8 of `../PLAYGROUND_RULES.md`. Declare not-yet-built steps with `S.not_implemented(...)`.
