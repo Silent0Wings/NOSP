@@ -105,6 +105,13 @@ public:
                                                 const SplitPlane& rootPlane,
                                                 const BuildConfig& cfg,
                                                 BuildArena& arena);
+
+    /// In-place overload writing into caller-owned FlatBVH to reuse capacity.
+    static void BuildWithSplit(std::span<const Triangle> tris,
+                               const SplitPlane& rootPlane,
+                               const BuildConfig& cfg,
+                               BuildArena& arena,
+                               FlatBVH& outBvh);
 };
 
 } // namespace nosp::spatial
