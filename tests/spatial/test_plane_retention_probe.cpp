@@ -352,6 +352,60 @@ void TestProbeNoAlloc() {
     });
 }
 
+// -----------------------------------------------------------------------------
+// U: through ProbeAnchor, a huge epsilon makes every neighbor flat: flatCount equals
+// the written neighbors, rho is NaN, and the flat pass rule applies.
+// -----------------------------------------------------------------------------
+void TestProbeFlatDecisionThroughProbeAnchor() {
+    const std::vector<Triangle> tris = MakeSoup(120, 23u);
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    const SplitPlane held = SplitPlane::AxisAligned(0, bounds, 0.5f);
+
+    ProbeConfig cfg = FastConfig();
+    cfg.epsilonFlat = 1.0f;  // headroom / SAH cost is always below 1, so every neighbor is flat
+    PlaneRetentionProbe probe(tris, cfg);
+    const Camera3D anchor = MakeAnchor({ 0.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f });
+    std::vector<RetentionSample> samples(camera::NeighborCount(cfg.neighborhood));
+    ProbeScratch scratch;
+    const AnchorRetention ret = probe.ProbeAnchor(anchor, held, { 0.0f, 0.0f, 0.0f }, 1.0f, 0u, samples, scratch);
+
+    const std::uint32_t written = camera::NeighborCount(cfg.neighborhood) - ret.outOfViewCount;
+    CHECK(ret.flatCount == written);
+    for (std::uint32_t i = 0; i < written; ++i) {
+        CHECK(samples[i].flat);
+        CHECK(std::isnan(samples[i].rho));
+        // Flat pass rule: cHeld ≤ cOpt·(1+ε). With ε = 1 this allows up to 2× the optimum.
+        CHECK(samples[i].pass == (samples[i].cHeld <= samples[i].cOpt * 2.0));
+    }
+}
+
+// -----------------------------------------------------------------------------
+// U: a held plane that every neighbor rejects (all triangles on one side) gives
+// cHeld = +inf, rho = -inf, pass = false, and a zero validity radius.
+// -----------------------------------------------------------------------------
+void TestRejectedHeldPlaneFailsEverywhere() {
+    const std::vector<Triangle> tris = MakeSoup(120, 23u);
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    // Plane at x = max + 10: every triangle lies on the near side, so ValidateSplit rejects it.
+    SplitPlane held;
+    held.normal = { 1.0f, 0.0f, 0.0f };
+    held.d = bounds.max.x + 10.0f;
+
+    const ProbeConfig cfg = FastConfig();
+    PlaneRetentionProbe probe(tris, cfg);
+    const Camera3D anchor = MakeAnchor({ 0.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f });
+    std::vector<RetentionSample> samples(camera::NeighborCount(cfg.neighborhood));
+    ProbeScratch scratch;
+    const AnchorRetention ret = probe.ProbeAnchor(anchor, held, { 0.0f, 0.0f, 0.0f }, 1.0f, 0u, samples, scratch);
+
+    const std::uint32_t written = camera::NeighborCount(cfg.neighborhood) - ret.outOfViewCount;
+    for (std::uint32_t i = 0; i < written; ++i) {
+        CHECK(!samples[i].pass);
+        CHECK(std::isinf(samples[i].cHeld) && samples[i].cHeld > 0.0);
+    }
+    CHECK(ret.validRadius == 0.0f);
+}
+
 } // namespace
 
 int main() {
@@ -367,6 +421,8 @@ int main() {
     TestNegativeRhoReported();
     TestFlatHandling();
     TestNoiseLimitedFlag();
+    TestProbeFlatDecisionThroughProbeAnchor();
+    TestRejectedHeldPlaneFailsEverywhere();
     TestTreeCacheBitIdentical();
     TestProbeNoAlloc();
 

@@ -285,6 +285,18 @@ float ValidityRadiusMap::KNearestMin(Vector3 dir, std::uint32_t k, bool useLook)
     return result;
 }
 
+float ValidityRadiusMap::NearestDirectionCos(Vector3 dir) const noexcept {
+    if (entries_.empty()) {
+        return -1.0f;
+    }
+    const Vector3 unitDir = SafeNormalize(dir);
+    float best = -1.0f;
+    for (const RadiusMapEntry& e : entries_) {
+        best = std::max(best, Dot(unitDir, e.dir));
+    }
+    return best;
+}
+
 float ValidityRadiusMap::RadiusAt(Vector3 dir, std::uint32_t k) const noexcept {
     return KNearestMin(dir, k, false);
 }
@@ -300,10 +312,18 @@ bool RadiusMapGate::OutsideBand(const Camera3D& cam) const noexcept {
     if (map_->Entries().empty() || map_->SceneRadius() <= 0.0f) {
         return true;
     }
+    // Radial coverage: the orbit radius must lie inside the sampled band.
     const float orbit = Vector3Distance(cam.position, map_->Center()) / map_->SceneRadius();
     const float minAllowed = std::max(0.0f, map_->MinOrbitRadius() - map_->SampledDeltaR());
     const float maxAllowed = map_->MaxOrbitRadius() + map_->SampledDeltaR();
-    return orbit < minAllowed || orbit > maxAllowed;
+    if (orbit < minAllowed || orbit > maxAllowed) {
+        return true;
+    }
+    // Angular coverage: the direction must be near some sampled anchor. A pose at a
+    // valid radius but far from every anchor direction is out of coverage.
+    const Vector3 dir = SafeNormalize(Vector3Subtract(cam.position, map_->Center()));
+    const float minCos = std::cos(fixed_.maxAnchorGapDeg / kRadToDeg);
+    return map_->NearestDirectionCos(dir) < minCos;
 }
 
 bool RadiusMapGate::ShouldInfer(const Camera3D& now) noexcept {

@@ -260,6 +260,12 @@ int main(int argc, char** argv) {
     const std::string resolvedMesh = ResolveMeshPath(args.mesh);
     std::string meshLabel = resolvedMesh;
     if (resolvedMesh == kSoupMesh || (args.smoke && (args.mesh == kDefaultMesh || args.mesh == "bunny"))) {
+        if (resolvedMesh != kSoupMesh) {
+            // --smoke replaces the bunny with the built-in soup for speed. Say so on
+            // stderr; provenance.json records mesh = "soup".
+            std::fprintf(stderr, "nosp_validity_heatmap: --smoke uses the built-in soup instead of %s\n",
+                         args.mesh.c_str());
+        }
         tris = MakeSoup(300, 7u);
         meshLabel = kSoupMesh;
     } else {

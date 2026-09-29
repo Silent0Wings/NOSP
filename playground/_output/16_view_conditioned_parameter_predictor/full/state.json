@@ -1,0 +1,94 @@
+{
+  "fingerprint": "0a7d7d8cc2a2fe98",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "points_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\01_dataset\\points.npy",
+        "point_count": 400
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "geometry_features": {
+      "outputs": {
+        "geometry_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\02_geometry_features\\geometry_descriptors.json",
+        "pca_axis": [
+          -0.5706946849822998,
+          -0.7623116374015808,
+          -0.30526793003082275
+        ],
+        "lambda_max": 9.599066734313965,
+        "lambda_2": 0.02543724700808525
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "pca_lambda_max": 9.5991,
+        "pca_lambda_2": 0.0254
+      }
+    },
+    "train_proposal": {
+      "outputs": {
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\03_train_proposal\\proposal_model.pt",
+        "final_train_loss": 0.2480880618095398,
+        "final_val_loss": 0.9783972501754761
+      },
+      "seconds": 2.5,
+      "metrics": {
+        "final_train_loss": 0.2481,
+        "final_val_loss": 0.9784,
+        "val_loss_normal": 0.4812,
+        "val_loss_offset": 0.0004
+      }
+    },
+    "export_onnx": {
+      "outputs": {
+        "onnx_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\04_export_onnx\\nosp_view_param_predictor.onnx",
+        "onnx_size_bytes": 219838
+      },
+      "seconds": 0.2,
+      "metrics": {
+        "onnx_size_bytes": 219838
+      }
+    },
+    "eval_baselines": {
+      "outputs": {
+        "num_test_views": 30,
+        "mean_cost_aa_sah": 235.72780887881916,
+        "mean_cost_median": 288.05019765632846,
+        "mean_cost_pca": 272.8741570914785,
+        "mean_cost_oracle": 230.01336018939813,
+        "mean_cost_nosp": 233.5868138159315,
+        "nosp_vs_aa_ratio": 0.9909175117137398,
+        "nosp_vs_pca_ratio": 0.8560239500350476,
+        "beats_aa_percent": 66.66666666666666,
+        "beats_pca_percent": 96.66666666666667
+      },
+      "seconds": 0.2,
+      "metrics": {
+        "mean_cost_aa_sah": 235.728,
+        "mean_cost_median": 288.05,
+        "mean_cost_pca": 272.874,
+        "mean_cost_oracle": 230.013,
+        "mean_cost_nosp": 233.587,
+        "nosp_vs_aa_ratio": 0.9909,
+        "nosp_vs_pca_ratio": 0.856,
+        "beats_aa_percent": 66.7,
+        "beats_pca_percent": 96.7,
+        "inference_latency_us": 6.37
+      }
+    },
+    "verdict": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 2,
+          "total": 2,
+          "report": "reports/five_baseline_report.md",
+          "detail": "nosp_vs_pca=0.8560 (pass=True), nosp_vs_aa=0.9909, latency=6.37us (pass=True)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    }
+  }
+}

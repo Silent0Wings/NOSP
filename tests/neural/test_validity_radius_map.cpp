@@ -284,6 +284,37 @@ void TestMeshHashDeterministic() {
     CHECK(ComputeMeshHash(std::vector<spatial::Triangle>{ u }) != ComputeMeshHash(a));
 }
 
+// -----------------------------------------------------------------------------
+// U: a pose inside the radial band but far from every sampled direction is out of
+// coverage (fixed thresholds), while a pose on a sampled direction uses the map rule.
+// -----------------------------------------------------------------------------
+void TestGateFallbackOutsideAngularCoverage() {
+    const ValidityRadiusMap map = GateMap();  // anchors on +z only
+
+    // Orbit 3.0 (inside the band) but along +x: 90° from every anchor.
+    {
+        RadiusMapGate gate(map);
+        const Camera3D offAxis = MakeCamera({ 3.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f });
+        gate.OnInferred(offAxis);
+        CHECK(gate.Telemetry().fallbacks == 0u);
+        // Fixed thresholds: a 0.04 move skips, a 0.06 move infers.
+        CHECK(!gate.ShouldInfer(MakeCamera({ 3.0f, 0.0f, 0.04f }, { 0.0f, 0.0f, 0.0f })));
+        CHECK(gate.ShouldInfer(MakeCamera({ 3.0f, 0.0f, 0.06f }, { 0.0f, 0.0f, 0.0f })));
+        CHECK(gate.Telemetry().fallbacks >= 2u);
+    }
+    // Same radius on a sampled direction: map rule, so a 0.1 move (< r* = 0.2) skips.
+    {
+        RadiusMapGate gate(map);
+        const Camera3D onAxis = MakeCamera({ 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f });
+        gate.OnInferred(onAxis);
+        CHECK(!gate.ShouldInfer(MakeCamera({ 0.1f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f })));
+        CHECK(gate.Telemetry().fallbacks == 0u);
+    }
+    // NearestDirectionCos: exact match is 1; an orthogonal direction is 0.
+    CHECK_NEAR(map.NearestDirectionCos({ 0.0f, 0.0f, 1.0f }), 1.0, 1e-6);
+    CHECK_NEAR(map.NearestDirectionCos({ 1.0f, 0.0f, 0.0f }), 0.0, 1e-6);
+}
+
 } // namespace
 
 int main() {
@@ -295,6 +326,7 @@ int main() {
     TestGateMinOfKNearest();
     TestGateSkipsInsideRadius();
     TestGateFallbackOutsideBand();
+    TestGateFallbackOutsideAngularCoverage();
     TestGateSingleRadiusMap();
     TestGateNoAlloc();
     TestMeshHashDeterministic();

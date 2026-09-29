@@ -60,6 +60,10 @@ public:
     /// Minimum β* over the k nearest entries by direction (same rule as RadiusAt).
     [[nodiscard]] float LookToleranceAt(Vector3 dir, std::uint32_t k = 3) const noexcept;
 
+    /// Cosine of the angle between `dir` and the nearest entry direction (1 = exact match).
+    /// Returns −1 for an empty map. Allocation-free.
+    [[nodiscard]] float NearestDirectionCos(Vector3 dir) const noexcept;
+
     [[nodiscard]] Vector3 Center() const noexcept { return center_; }
     [[nodiscard]] float SceneRadius() const noexcept { return sceneRadius_; }
     [[nodiscard]] float SampledDeltaR() const noexcept { return sampledDeltaR_; }
@@ -89,6 +93,9 @@ private:
 struct FallbackThresholds {
     float positionDeltaR = 0.05f;   ///< Camera displacement, units of R
     float angleDeg = 2.5f;          ///< Look rotation, degrees
+    /// Largest angle (degrees) between the camera's direction from the object center and
+    /// the nearest sampled anchor direction. Beyond it the pose is out of coverage.
+    float maxAnchorGapDeg = 25.0f;
 };
 
 /// Counters for the gate's decisions.
