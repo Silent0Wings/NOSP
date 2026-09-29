@@ -57,15 +57,16 @@ struct Args {
     float epsFlat = 0.005f;
     float retention = 0.97f;
     std::uint32_t threads = 1;
+    std::vector<float> shells;
     bool smoke = false;
     std::string commandLine;
 };
 
 void PrintUsage() {
     std::fprintf(stderr,
-        "usage: nosp_validity_heatmap --out DIR [--mesh PATH|soup] [--anchors N] [--rays M]\n"
+        "usage: nosp_validity_heatmap --out DIR [--mesh PATH|bunny|soup] [--anchors N] [--rays M]\n"
         "                             [--seed S] [--held oracle|model] [--eps-flat E]\n"
-        "                             [--retention R] [--threads T] [--smoke]\n");
+        "                             [--retention R] [--threads T] [--shells S1,S2,...|N] [--smoke] [--help]\n");
 }
 
 bool ParseArgs(int argc, char** argv, Args& a) {
@@ -102,6 +103,27 @@ bool ParseArgs(int argc, char** argv, Args& a) {
         } else if (flag == "--threads") {
             if (!next(value)) return false;
             a.threads = static_cast<std::uint32_t>(std::strtoul(value.c_str(), nullptr, 10));
+        } else if (flag == "--shells") {
+            if (!next(value)) return false;
+            if (value.find(',') != std::string::npos) {
+                std::size_t start = 0;
+                while (start < value.size()) {
+                    auto comma = value.find(',', start);
+                    if (comma == std::string::npos) comma = value.size();
+                    const float s = std::strtof(value.substr(start, comma - start).c_str(), nullptr);
+                    if (s > 0.0f) a.shells.push_back(s);
+                    start = comma + 1;
+                }
+            } else {
+                const int n = std::atoi(value.c_str());
+                if (n > 1) {
+                    for (int s = 0; s < n; ++s) {
+                        a.shells.push_back(1.0f + 0.25f * float(s));
+                    }
+                } else if (n == 1) {
+                    a.shells.push_back(1.0f);
+                }
+            }
         } else if (flag == "--smoke") {
             a.smoke = true;
         } else if (flag == "--help" || flag == "-h") {
@@ -276,6 +298,10 @@ int main(int argc, char** argv) {
 
     camera::OrbitParams orbit{};
     orbit.count = static_cast<int>(args.anchors);
+    if (!args.shells.empty()) {
+        orbit.radiusMode = camera::RadiusMode::Shells;
+        orbit.radiusScales = args.shells;
+    }
     const std::vector<camera::OrbitPose> poses = camera::OrbitRig::Generate(bounds, orbit);
     if (poses.empty()) {
         std::fprintf(stderr, "nosp_validity_heatmap: orbit generation produced no anchors\n");
@@ -413,7 +439,7 @@ int main(int argc, char** argv) {
     const double totalSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart).count();
 
     const std::uint64_t meshHash = neural::ComputeMeshHash(tris);
-    const std::string inputConfigStr = "mesh=" + std::to_string(meshHash) +
+    std::string inputConfigStr = "mesh=" + std::to_string(meshHash) +
         ";anchors=" + std::to_string(poses.size()) +
         ";rays=" + std::to_string(args.rays) +
         ";epsFlat=" + std::to_string(args.epsFlat) +
@@ -423,6 +449,9 @@ int main(int argc, char** argv) {
         ";dirPerShell=" + std::to_string(cfg.neighborhood.directionsPerShell) +
         ";lookBearings=" + std::to_string(cfg.neighborhood.lookBearings) +
         ";noiseJitters=" + std::to_string(cfg.neighborhood.noiseJitters);
+    for (float s : args.shells) {
+        inputConfigStr += ";shell=" + std::to_string(s);
+    }
     const std::uint64_t provenanceHash = Fnv1a64(inputConfigStr);
 
     const float sampledDeltaR = cfg.neighborhood.positionShells.empty()
@@ -439,8 +468,16 @@ int main(int argc, char** argv) {
          << "  \"mesh_hash\": \"" << std::hex << meshHash << std::dec << "\",\n"
          << "  \"triangles\": " << tris.size() << ",\n"
          << "  \"scene_radius_R\": " << Fmt(R) << ",\n"
-         << "  \"anchors\": " << poses.size() << ",\n"
-         << "  \"rays\": " << args.rays << ",\n"
+         << "  \"anchors\": " << poses.size() << ",\n";
+    if (!args.shells.empty()) {
+        prov << "  \"shells\": [";
+        for (std::size_t i = 0; i < args.shells.size(); ++i) {
+            if (i) prov << ", ";
+            prov << Fmt(args.shells[i]);
+        }
+        prov << "],\n  \"anchors_per_shell\": " << args.anchors << ",\n";
+    }
+    prov << "  \"rays\": " << args.rays << ",\n"
          << "  \"neighbors_per_anchor\": " << neighborCount << ",\n"
          << "  \"directions_per_shell\": " << cfg.neighborhood.directionsPerShell << ",\n"
          << "  \"look_bearings\": " << cfg.neighborhood.lookBearings << ",\n"
