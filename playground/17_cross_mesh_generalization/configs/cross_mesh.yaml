@@ -1,0 +1,19 @@
+# Cross-Mesh Generalization Experiment Config
+model:
+  viewpoint_dim: 6
+  descriptor_dim: 8
+  hidden_dim: 128
+  num_blocks: 3
+  offset_min: 0.1
+  offset_max: 0.9
+
+training:
+  batch_size: 64
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  axis_loss_weight: 1.0
+  offset_loss_weight: 2.0
+
+gate:
+  required_eta: 0.20
+  max_cost_ratio: 1.05

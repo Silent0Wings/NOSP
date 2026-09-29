@@ -175,12 +175,74 @@ def build_high_depth_complexity() -> MeshBuilder:
     return mesh
 
 
+def build_curved_torus() -> MeshBuilder:
+    """A closed curved torus with major radius R=0.45 and minor tube radius r=0.15."""
+    mesh = MeshBuilder()
+    R, r = 0.45, 0.15
+    nu, nv = 24, 16
+    grid = []
+    for i in range(nu):
+        u = 2.0 * math.pi * float(i) / float(nu)
+        ring = []
+        for j in range(nv):
+            v = 2.0 * math.pi * float(j) / float(nv)
+            x = (R + r * math.cos(v)) * math.cos(u)
+            y = r * math.sin(v)
+            z = (R + r * math.cos(v)) * math.sin(u)
+            ring.append(mesh.add_vertex(x, y, z))
+        grid.append(ring)
+    for i in range(nu):
+        ni = (i + 1) % nu
+        for j in range(nv):
+            nj = (j + 1) % nv
+            v00 = grid[i][j]
+            v01 = grid[i][nj]
+            v11 = grid[ni][nj]
+            v10 = grid[ni][j]
+            mesh.add_quad(v00, v01, v11, v10)
+    return mesh
+
+
+def build_ellipsoid_cluster() -> MeshBuilder:
+    """An anisotropic triaxial ellipsoid (sx=0.55, sy=0.28, sz=0.20)."""
+    mesh = MeshBuilder()
+    nlat, nlon = 16, 24
+    sx, sy, sz = 0.55, 0.28, 0.20
+    north = mesh.add_vertex(0.0, sy, 0.0)
+    rows = []
+    for i in range(1, nlat):
+        theta = math.pi * float(i) / float(nlat)
+        row = []
+        for j in range(nlon):
+            phi = 2.0 * math.pi * float(j) / float(nlon)
+            x = sx * math.sin(theta) * math.cos(phi)
+            y = sy * math.cos(theta)
+            z = sz * math.sin(theta) * math.sin(phi)
+            row.append(mesh.add_vertex(x, y, z))
+        rows.append(row)
+    south = mesh.add_vertex(0.0, -sy, 0.0)
+
+    for j in range(nlon):
+        nj = (j + 1) % nlon
+        mesh.add_triangle(north, rows[0][j], rows[0][nj])
+    for i in range(len(rows) - 1):
+        for j in range(nlon):
+            nj = (j + 1) % nlon
+            mesh.add_quad(rows[i][j], rows[i + 1][j], rows[i + 1][nj], rows[i][nj])
+    for j in range(nlon):
+        nj = (j + 1) % nlon
+        mesh.add_triangle(south, rows[-1][nj], rows[-1][j])
+    return mesh
+
+
 def main() -> int:
     os.makedirs(OUT_DIR, exist_ok=True)
 
     targets = [
         ("elongated_diagonal.obj.txt", build_elongated_diagonal()),
         ("high_depth_complexity.obj.txt", build_high_depth_complexity()),
+        ("curved_torus.obj.txt", build_curved_torus()),
+        ("ellipsoid_cluster.obj.txt", build_ellipsoid_cluster()),
     ]
 
     for name, mesh in targets:
