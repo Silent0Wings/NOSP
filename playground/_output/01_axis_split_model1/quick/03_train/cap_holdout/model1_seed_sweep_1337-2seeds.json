@@ -4,43 +4,43 @@
     2024
   ],
   "axis_accuracy": {
-    "mean": 0.4,
-    "std": 0.13333333333333333,
+    "mean": 0.26666666666666666,
+    "std": 0.0,
     "min": 0.26666666666666666,
-    "max": 0.5333333333333333
+    "max": 0.26666666666666666
   },
   "offset_mae": {
-    "mean": 0.2434125582377116,
-    "std": 0.029789543151855474,
-    "min": 0.21362301508585613,
-    "max": 0.2732021013895671
+    "mean": 0.20498876571655272,
+    "std": 0.008634233474731454,
+    "min": 0.19635453224182128,
+    "max": 0.2136229991912842
   },
   "expected_cost_ratio": {
-    "mean": 1.0548360188802084,
-    "std": 0.0020276387532551787,
-    "min": 1.0528083801269532,
-    "max": 1.0568636576334636
+    "mean": 1.0546464284261068,
+    "std": 0.0018381118774413174,
+    "min": 1.0528083165486655,
+    "max": 1.056484540303548
   },
   "passing_seeds": 0,
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261009-043321",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20260929-032115",
       "epochs": 3,
-      "best_epoch": 2,
+      "best_epoch": 3,
       "passed": false,
       "failures": [
-        "axis accuracy 0.5333 is not > 0.90",
-        "offset MAE 0.2732 is not < 0.05"
+        "axis accuracy 0.2667 is not > 0.90",
+        "offset MAE 0.1964 is not < 0.05"
       ],
-      "axis_accuracy": 0.5333333333333333,
-      "offset_mae": 0.2732021013895671,
-      "expected_cost_ratio": 1.0568636576334636,
-      "oracle_cost_ratio": 1.0411898295084636
+      "axis_accuracy": 0.26666666666666666,
+      "offset_mae": 0.19635453224182128,
+      "expected_cost_ratio": 1.056484540303548,
+      "oracle_cost_ratio": 1.0343400955200195
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261009-043322",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20260929-032115_2",
       "epochs": 3,
       "best_epoch": 3,
       "passed": false,
@@ -49,8 +49,8 @@
         "offset MAE 0.2136 is not < 0.05"
       ],
       "axis_accuracy": 0.26666666666666666,
-      "offset_mae": 0.21362301508585613,
-      "expected_cost_ratio": 1.0528083801269532,
+      "offset_mae": 0.2136229991912842,
+      "expected_cost_ratio": 1.0528083165486655,
       "oracle_cost_ratio": 1.034791119893392
     }
   ]
