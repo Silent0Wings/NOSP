@@ -143,9 +143,9 @@ def read_provenance(filepath: Path) -> dict:
 
 def plot_heatmap(anchors: list, field: str, title: str, cbar_label: str, out_path: Path):
     """Plot equirectangular map of given field across az/el."""
-    az = [a["az_deg"] for a in anchors]
-    el = [a["el_deg"] for a in anchors]
-    val = [a[field] for a in anchors]
+    az = [float(a["az_deg"]) % 360.0 for a in anchors]
+    el = [float(a["el_deg"]) for a in anchors]
+    val = [float(a[field]) for a in anchors]
     noise_limited = [a["noise_limited"] for a in anchors]
 
     fig, ax = plt.subplots(figsize=(10, 5), dpi=150)
