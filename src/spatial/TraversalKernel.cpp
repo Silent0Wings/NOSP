@@ -30,10 +30,10 @@ float SlabTestInv(const BoundingBox& box, const Ray& ray, const Vector3& invDir,
     if (ez > enter) enter = ez;
     if (xz < exit) exit = xz;
 
-    // Miss: separated slabs, box entirely behind the origin, or entry beyond
-    // the current closest hit (tmax shrink).
+    // Miss: separated slabs, box entirely behind the origin (exit < 0), or entry beyond tMax.
     if (exit < 0.0f || enter > exit || enter > tMax) return -1.0f;
-    return enter;
+    // Origin inside box (enter < 0): entry distance is 0.0f.
+    return (enter < 0.0f) ? 0.0f : enter;
 }
 
 float TriIntersect(const Triangle& tri, const Ray& ray) {
