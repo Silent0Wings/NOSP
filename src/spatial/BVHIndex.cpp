@@ -1,0 +1,309 @@
+// BVH adapter over madmann91/bvh v2 —
+// plan_baseline_static_partitioner.md §3-§4 (`bvh-adapter`, todo L418,
+// `update-semantics`, `memory-accounting`).
+//
+// Build: the library's BinnedSahBuilder over the object boxes with their
+// CENTRES as the binning positions — exactly plan §4's "binned-SAH builder
+// over box centres with box-size bounds" (bboxes + centres are separate
+// spans, so node bounds are unions of the real boxes while bins key on
+// centres, which keeps every node box a superset of its leaves and makes the
+// shared plane test sound at every level). cfg.bucketSize -> min/max leaf
+// size, cfg.binCount -> SAH bins, cfg.traversalCost/intersectionCost -> the
+// SAH cost ratio.
+//
+// Two documented config deviations (library limits, not silent substitutions):
+//   * cfg.binCount: BinCount is a TEMPLATE parameter of BinnedSahBuilder, so
+//     the runtime value is dispatched to the nearest supported power of two
+//     in [2, 256] (PartitionConfigSchema's range). Quality-only effect.
+//   * cfg.maxDepth: bvh v2's TopDownSahBuilder::Config is
+//     {sah, min_leaf_size, max_leaf_size} — it exposes no depth cap, and
+//     leaves do not store prim ranges on inner nodes, so a depth cap cannot
+//     be applied post-hoc without modifying the vendored library (out of
+//     scope). Depth is implicitly bounded by SAH + midpoint fallback
+//     splitting; the traversal stack reserve is sized from the built node
+//     count instead. Also why this class does not store maxDepth_.
+//
+// Query: HAND-ROLLED iterative visitor with an explicit stack (plan L418
+// "iterative frustum-vs-node visitor"; the library's traverse_top_down is
+// bypassed because our shared p-vertex test + generation-stamp bookkeeping
+// needs full control of the walk — the stack is reserved in Build(), so Query
+// allocates nothing). Inner nodes: plane-test both child boxes and push only
+// the accepted ones; leaves: exact-test each primitive box with the same
+// Frustum::Intersects the oracle uses; then the stamp-gated ascending emit.
+//
+// Update semantics (exposed in Name()): REBUILD-ON-DIRTY — every Update
+// rebuilds the BVH from the updated box array inside Update() itself (plan §3
+// explicitly endorses the full rebuild as the KISS choice: "simpler: full
+// rebuild — KISS: document honestly"). Update may allocate; Query stays clean.
+//
+// Degenerate inputs: leaves are clamped to 15 primitives because bvh's leaf
+// index packs prim_count in 4 bits (Index::make_leaf asserts otherwise, and
+// asserts are live in this build), and the binning path tolerates zero-extent
+// boxes (its NaN bin positions are funnelled through robust_max, which lands
+// them in bin 0).
+
+#include "nosp/spatial/SpatialIndex.hpp"
+#include "nosp/spatial/PartitionConfigSchema.hpp"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+// Vendored header last and under a diagnostic shield so its -Wall/-Wextra
+// noise cannot leak into this TU (CMake also marks the include dir SYSTEM).
+// The shield covers only the include; our code and the instantiations it
+// triggers compile under the normal warning set.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wall"
+#pragma GCC diagnostic ignored "-Wextra"
+#include <bvh/v2/binned_sah_builder.h>
+#pragma GCC diagnostic pop
+
+namespace nosp::spatial {
+namespace {
+
+/// Update-semantics tag for T6 (name-metadata): rebuild-on-dirty.
+constexpr const char* kBvhName =
+    "BVHIndex (madmann91/bvh binned-SAH; rebuild-on-dirty in Update)";
+
+/// bvh leaf indices pack prim_count into 4 bits (max 15) and Index::make_leaf
+/// asserts on overflow — assert is live in this build, so clamp the leaf size
+/// derived from cfg.bucketSize (schema allows up to 1024).
+constexpr std::size_t kMaxLeafPrims = 15; // (1u << Node::prim_count_bits) - 1
+
+using NodeT = bvh::v2::Node<float, 3>;
+using BvhT = bvh::v2::Bvh<NodeT>;
+using BBoxT = bvh::v2::BBox<float, 3>;
+using VecT = bvh::v2::Vec<float, 3>;
+using SahConfig = bvh::v2::TopDownSahBuilder<NodeT>::Config;
+
+[[nodiscard]] BBoxT ToBvhBox(const BoundingBox& b) noexcept {
+    return BBoxT(VecT(b.min.x, b.min.y, b.min.z), VecT(b.max.x, b.max.y, b.max.z));
+}
+
+[[nodiscard]] BoundingBox FromBvhBox(const BBoxT& b) noexcept {
+    return { { b.min[0], b.min[1], b.min[2] }, { b.max[0], b.max[1], b.max[2] } };
+}
+
+template <std::size_t BinCount>
+[[nodiscard]] BvhT BuildWithBins(const std::span<const BBoxT>& bboxes,
+                                 const std::span<const VecT>& centers,
+                                 const SahConfig& config) {
+    return bvh::v2::BinnedSahBuilder<NodeT, BinCount>::build(bboxes, centers, config);
+}
+
+/// Dispatch the runtime cfg.binCount to the nearest supported power of two
+/// (see the file header: BinCount is a compile-time parameter of the library
+/// builder). Geometric rounding: lo is the largest power of two <= binCount,
+/// and we step up when binCount >= 1.5 * lo. Deterministic for a given value;
+/// quality-only effect.
+[[nodiscard]] BvhT BuildBinned(std::size_t binCount,
+                               const std::span<const BBoxT>& bboxes,
+                               const std::span<const VecT>& centers,
+                               const SahConfig& config) {
+    std::size_t lo = 2;
+    while (lo <= 128 && lo * 2 <= binCount) {
+        lo *= 2;
+    }
+    const std::size_t nearest = (binCount >= lo + lo / 2) ? std::min(lo * 2, std::size_t{ 256 }) : lo;
+
+    switch (nearest) {
+        case 2:   return BuildWithBins<2>(bboxes, centers, config);
+        case 4:   return BuildWithBins<4>(bboxes, centers, config);
+        case 8:   return BuildWithBins<8>(bboxes, centers, config);
+        case 16:  return BuildWithBins<16>(bboxes, centers, config);
+        case 32:  return BuildWithBins<32>(bboxes, centers, config);
+        case 64:  return BuildWithBins<64>(bboxes, centers, config);
+        case 128: return BuildWithBins<128>(bboxes, centers, config);
+        default:  return BuildWithBins<256>(bboxes, centers, config);
+    }
+}
+
+} // namespace
+
+namespace detail {
+
+struct BvhState {
+    BvhT bvh;
+    std::vector<::BoundingBox> boxes;   // id-ordered copy, exact-tested in Query
+    std::vector<std::uint32_t> tested;  // per-id query generation stamp (dedupe)
+    std::vector<std::uint8_t> visible;  // exact-test result valid when tested[id] == gen
+    std::vector<NodeT::Index> stack;    // explicit traversal stack, reserved in Build
+    std::uint32_t gen = 0;              // current query generation (0 = no query yet)
+
+    /// Memory accounting (todo `memory-accounting`): CAPACITY of every buffer,
+    /// ours as well as the two vectors the library filled inside this state —
+    /// bvh::v2::Bvh exposes nodes/prim_ids directly, so no estimate is needed.
+    /// Stable across Query() because Query() only reads the BVH.
+    [[nodiscard]] std::size_t Bytes() const noexcept {
+        std::size_t bytes = sizeof(BvhState);
+        bytes += boxes.capacity() * sizeof(::BoundingBox);
+        bytes += tested.capacity() * sizeof(std::uint32_t);
+        bytes += visible.capacity() * sizeof(std::uint8_t);
+        bytes += stack.capacity() * sizeof(NodeT::Index);
+        bytes += bvh.nodes.capacity() * sizeof(NodeT);
+        bytes += bvh.prim_ids.capacity() * sizeof(std::size_t);
+        return bytes;
+    }
+};
+
+} // namespace detail
+
+namespace {
+
+/// (Re)build `st.bvh` over `st.boxes` (fresh instance — Bvh is move-only and
+/// build() returns a complete new tree either way).
+void BuildBvhTree(detail::BvhState& st, std::size_t bucketSize, std::size_t binCount,
+                  float traversalCost, float intersectionCost) {
+    st.bvh = BvhT{};
+    st.stack.clear();
+    if (st.boxes.empty()) {
+        st.stack.shrink_to_fit();
+        return;
+    }
+
+    std::vector<BBoxT> bboxes;
+    std::vector<VecT> centers;
+    bboxes.reserve(st.boxes.size());
+    centers.reserve(st.boxes.size());
+    for (const ::BoundingBox& b : st.boxes) {
+        bboxes.push_back(ToBvhBox(b));
+        centers.push_back(VecT(0.5f * (b.min.x + b.max.x),
+                               0.5f * (b.min.y + b.max.y),
+                               0.5f * (b.min.z + b.max.z)));
+    }
+
+    const std::size_t leafSize = std::clamp<std::size_t>(bucketSize, 1, kMaxLeafPrims);
+    SahConfig config;
+    // Library doc: cost_ratio is "the ratio of the cost of intersecting a node
+    // over the cost of intersecting a primitive" -> our traversal/intersection
+    // costs. Guarded because the schema promises intersectionCost > 0 but Build
+    // must stay NaN-free even if a caller bypasses validation.
+    const float ratio = (intersectionCost > 0.0f) ? (traversalCost / intersectionCost) : 1.0f;
+    config.sah = bvh::v2::SplitHeuristic<float>(0, ratio);
+    config.min_leaf_size = leafSize;
+    config.max_leaf_size = leafSize; // keeps leaves <= 15 prims (assert guard)
+
+    const std::span<const BBoxT> bboxSpan(bboxes.data(), bboxes.size());
+    const std::span<const VecT> centerSpan(centers.data(), centers.size());
+    st.bvh = BuildBinned(binCount, bboxSpan, centerSpan, config);
+
+    // Each node is pushed at most once during traversal (one parent), so the
+    // node count bounds the stack exactly; reserved here so Query() never
+    // allocates (also re-run after Update's rebuild).
+    st.stack.reserve(st.bvh.nodes.size());
+}
+
+} // namespace
+
+BVHIndex::BVHIndex() = default;
+
+BVHIndex::BVHIndex(const PartitionConfig& cfg)
+    : bucketSize_(cfg.bucketSize)
+    , binCount_(cfg.binCount)
+    , traversalCost_(cfg.traversalCost)
+    , intersectionCost_(cfg.intersectionCost) {}
+
+void BVHIndex::Build(std::span<const BoundingBox> objects) {
+    // Swap-out first: Build({}) must leave MemoryUsage() == 0 (todo
+    // `memory-accounting`), and a rebuild must not inherit stale scratch.
+    state_.reset();
+    if (objects.empty()) {
+        return;
+    }
+
+    auto st = std::make_shared<detail::BvhState>();
+    st->boxes.assign(objects.begin(), objects.end());
+    st->tested.assign(st->boxes.size(), 0u);
+    st->visible.assign(st->boxes.size(), 0u);
+    BuildBvhTree(*st, bucketSize_, binCount_, traversalCost_, intersectionCost_);
+    state_ = std::move(st);
+}
+
+void BVHIndex::Update(std::size_t id, const BoundingBox& bounds) {
+    // Out-of-range ids are ignored, never an insert (suite contract, T7).
+    if (!state_ || id >= state_->boxes.size()) {
+        return;
+    }
+    detail::BvhState& st = *state_;
+    st.boxes[id] = bounds;
+
+    // Rebuild-on-dirty (documented in Name()): full binned-SAH rebuild inside
+    // Update() so Query() stays allocation-free — plan §3's KISS choice.
+    BuildBvhTree(st, bucketSize_, binCount_, traversalCost_, intersectionCost_);
+}
+
+void BVHIndex::Query(const Frustum& frustum,
+                     std::vector<std::size_t>& visibleOutput) const {
+    // Replace semantics: clear() keeps the caller's capacity (suite contract).
+    visibleOutput.clear();
+    if (!state_) {
+        return;
+    }
+    detail::BvhState& st = *state_;
+
+    // Fresh generation: stamps from older queries stop matching; wrapping
+    // re-clears the stamp array with std::fill — never an allocation.
+    std::uint32_t gen = ++st.gen;
+    if (gen == 0) {
+        std::fill(st.tested.begin(), st.tested.end(), 0u);
+        gen = ++st.gen;
+    }
+
+    // Iterative (explicit-stack) frustum-vs-node visitor, plan L418: an inner
+    // node is accepted only when the shared p-vertex test accepts its child's
+    // box — child boxes are unions of the real primitive boxes, so a rejected
+    // child cannot contain a visible id. Leaves exact-test their primitives.
+    st.stack.clear();
+    if (!st.bvh.nodes.empty()) {
+        st.stack.push_back(st.bvh.nodes[0].index);
+    }
+    while (!st.stack.empty()) {
+        const NodeT::Index index = st.stack.back();
+        st.stack.pop_back();
+
+        if (index.prim_count() == 0) { // inner node: two children at first_id
+            const NodeT& left = st.bvh.nodes[index.first_id()];
+            const NodeT& right = st.bvh.nodes[index.first_id() + 1];
+            if (frustum.Intersects(FromBvhBox(left.get_bbox()))) {
+                st.stack.push_back(left.index);
+            }
+            if (frustum.Intersects(FromBvhBox(right.get_bbox()))) {
+                st.stack.push_back(right.index);
+            }
+            continue;
+        }
+
+        const std::size_t first = index.first_id();
+        const std::size_t last = first + index.prim_count();
+        for (std::size_t i = first; i < last; ++i) {
+            const std::size_t id = st.bvh.prim_ids[i];
+            if (st.tested[id] == gen) {
+                continue; // generation-stamp dedupe (todo L416): no std::set
+            }
+            st.tested[id] = gen;
+            st.visible[id] = frustum.Intersects(st.boxes[id]) ? 1u : 0u;
+        }
+    }
+
+    // Ascending emit gated on the current generation: ids under rejected
+    // subtrees keep old stamps and stay invisible. Output = the oracle set in
+    // ascending order, no sort, independent of traversal order.
+    for (std::size_t id = 0; id < st.boxes.size(); ++id) {
+        if (st.tested[id] == gen && st.visible[id] != 0u) {
+            visibleOutput.push_back(id);
+        }
+    }
+}
+
+std::size_t BVHIndex::MemoryUsage() const {
+    return state_ ? state_->Bytes() : 0u;
+}
+
+const char* BVHIndex::Name() const noexcept {
+    return kBvhName;
+}
+
+} // namespace nosp::spatial

@@ -82,9 +82,12 @@ Camera3D MakeCamera(float px, float py, float pz, float fovy) {
 // the full frustum crossing at z=0 (|x|,|y| < 3 for fovy=45, aspect=1, dist 5).
 // The 100 triangles span +-10 at z=0 so every entering ray also HITS
 // (hitCount precondition, asserted FIRST).
-// NOTE: an origin-INSIDE box would currently be pruned as a miss by the
-// audited traversal kernel (TraversalKernel.hpp: tnear < 0 -> continue);
-// out of this milestone's scope — hence origins stay outside the box.
+// NOTE: origins staying outside the box was required when this suite was
+// written (the kernel then pruned origin-inside boxes as misses); the kernel
+// has since been fixed to return entry 0.0 for origin-inside (audit
+// audit_20261002-140940_Traversal_Kernel_Origin_Inside_Box.md), so this
+// layout is now a preference, not a constraint. The exact-count design
+// (enter front-to-back) is kept because it pins the simplest reasoning.
 // ---------------------------------------------------------------------------
 void TestSingleLeafAnchor() {
     const int kTriCount = 100;

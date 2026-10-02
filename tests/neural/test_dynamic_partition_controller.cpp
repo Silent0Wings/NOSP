@@ -1,0 +1,855 @@
+// Tests for nosp::neural::DynamicPartitionController —
+// .ignore/implementation/plan_dynamic_partition_controller.md (stages 1-2:
+// tensor decoding/clamping, Model1/Model2/baseline toggling, child AABB
+// rebuilding, renderer-facing state).
+//
+// Self-contained house CHECK harness (pattern: tests/camera/
+// test_viewpoint_metric_profiler.cpp for the CHECK macro + process-wide
+// operator new allocation counter, tests/spatial/
+// test_baseline_static_partitioner.cpp for the fixed-seed mt19937 scene
+// generator), own main(), exit 0/1, no GoogleTest.
+//
+// The suite NEVER touches ONNX Runtime: every backend is a stub deriving
+// nosp::neural::SplitPredictor, so it links only the controller,
+// SplitConstrainedBuilder, MeshSplitter, TraversalKernel and
+// PoseTensorEncoder (CMake target nosp_dynamic_partition_tests, built
+// WITHOUT NOSP_ENABLE_ONNXRUNTIME — the controller must degrade to SAH in
+// that configuration, which the fallback tests prove). No raylib/raymath
+// FUNCTION is called: Camera3D values are plain aggregates and every piece
+// of math (orbit pivots, centroids, bounds folds) is local.
+
+#include "nosp/neural/DynamicPartitionController.hpp"
+#include "nosp/spatial/MeshSplitter.hpp"
+#include "nosp/spatial/SplitConstrainedBuilder.hpp"
+#include "nosp/spatial/TraversalKernel.hpp"
+
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <new>
+#include <random>
+#include <stdexcept>
+#include <vector>
+
+using nosp::neural::DynamicPartitionController;
+using nosp::neural::ModelSource;
+using nosp::neural::SplitPrediction;
+using nosp::neural::SplitPredictor;
+using nosp::spatial::BuildArena;
+using nosp::spatial::BvhNode;
+using nosp::spatial::FlatBVH;
+using nosp::spatial::SplitConstrainedBuilder;
+using nosp::spatial::SplitPlane;
+using nosp::spatial::Triangle;
+
+namespace {
+
+int g_failures = 0;
+int g_checks = 0;
+
+#define CHECK(cond)                                                                  \
+    do {                                                                             \
+        ++g_checks;                                                                  \
+        if (!(cond)) {                                                               \
+            ++g_failures;                                                            \
+            std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);     \
+        }                                                                            \
+    } while (0)
+
+// ---- process-wide heap allocation counter -----------------------------------
+// Constant-initialized (valid before any dynamic init).
+static std::size_t g_allocCount = 0;
+
+} // namespace
+
+void* operator new(std::size_t n) {
+    ++g_allocCount;
+    if (void* p = std::malloc(n ? n : 1)) return p;
+    throw std::bad_alloc();
+}
+void* operator new[](std::size_t n) {
+    ++g_allocCount;
+    if (void* p = std::malloc(n ? n : 1)) return p;
+    throw std::bad_alloc();
+}
+// Aligned overloads on top of the house pattern: BvhNode is alignas(32), so
+// vector<BvhNode> allocations go through operator new(size, align_val_t) —
+// without these the counter would silently miss exactly the node-buffer copy
+// the zero-allocation test is supposed to account for.
+void* operator new(std::size_t n, std::align_val_t) {
+    ++g_allocCount;
+    if (void* p = std::malloc(n ? n : 1)) return p;
+    throw std::bad_alloc();
+}
+void* operator new[](std::size_t n, std::align_val_t) {
+    ++g_allocCount;
+    if (void* p = std::malloc(n ? n : 1)) return p;
+    throw std::bad_alloc();
+}
+void operator delete(void* p) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t) noexcept { std::free(p); }
+void operator delete[](void* p) noexcept { std::free(p); }
+void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
+void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
+void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
+
+namespace {
+
+// --- local math (headless: no raylib/raymath functions) ----------------------
+
+Camera3D MakeCamera(float px, float py, float pz, float tx, float ty, float tz) {
+    Camera3D c{};
+    c.position = { px, py, pz };
+    c.target = { tx, ty, tz };
+    c.up = { 0.0f, 1.0f, 0.0f };
+    c.fovy = 50.0f;
+    c.projection = CAMERA_PERSPECTIVE;
+    return c;
+}
+
+/// Triangle centroid with the SAME double fold as MeshSplitter /
+/// SplitConstrainedBuilder — classification expectations below are only
+/// meaningful against the builder's exact predicate.
+Vector3 Centroid(const Triangle& t) {
+    const double x = (double(t.v0.x) + double(t.v1.x) + double(t.v2.x)) / 3.0;
+    const double y = (double(t.v0.y) + double(t.v1.y) + double(t.v2.y)) / 3.0;
+    const double z = (double(t.v0.z) + double(t.v1.z) + double(t.v2.z)) / 3.0;
+    return { float(x), float(y), float(z) };
+}
+
+// --- deterministic scene (fixed literal seed, mt19937 house pattern) ---------
+//
+// Triangles are built AROUND a uniformly distributed centroid c (vertices
+// c+(h,0,0), c+(0,h,0), c+(-h,-h,0) — exact centroid c, non-zero area), so
+// centroids stay uniform over [-10,10]^3. That matters: the clamp test forces
+// a root at t = 0.95, and a scene whose centroids pile up in the middle would
+// leave the 5% tail empty and degenerate the forced root.
+std::vector<Triangle> MakeScene(unsigned seed, int count) {
+    std::mt19937 rng(seed);
+    std::uniform_real_distribution<float> pos(-10.0f, 10.0f);
+    std::uniform_real_distribution<float> sz(0.3f, 1.0f);
+    std::vector<Triangle> tris(static_cast<std::size_t>(count));
+    for (Triangle& t : tris) {
+        const float cx = pos(rng), cy = pos(rng), cz = pos(rng);
+        const float h = 0.5f * sz(rng);
+        t.v0 = { cx + h, cy, cz };
+        t.v1 = { cx, cy + h, cz };
+        t.v2 = { cx - h, cy - h, cz };
+    }
+    return tris;
+}
+
+/// Tight AABB over finite vertices with the SAME v0,v1,v2 fold order as
+/// DynamicPartitionController::ComputeTriangleBounds — must stay in lockstep
+/// with it, since the golden test compares plane `d` bits against it.
+bool TriangleBounds(const std::vector<Triangle>& tris, BoundingBox& out) {
+    out.min = { 0.0f, 0.0f, 0.0f };
+    out.max = { 0.0f, 0.0f, 0.0f };
+    bool seen = false;
+    auto grow = [&out, &seen](const Vector3& v) {
+        if (!std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z)) return;
+        if (!seen) {
+            out.min = v;
+            out.max = v;
+            seen = true;
+            return;
+        }
+        if (v.x < out.min.x) out.min.x = v.x;
+        if (v.x > out.max.x) out.max.x = v.x;
+        if (v.y < out.min.y) out.min.y = v.y;
+        if (v.y > out.max.y) out.max.y = v.y;
+        if (v.z < out.min.z) out.min.z = v.z;
+        if (v.z > out.max.z) out.max.z = v.z;
+    };
+    for (const Triangle& t : tris) {
+        grow(t.v0);
+        grow(t.v1);
+        grow(t.v2);
+    }
+    return seen;
+}
+
+// --- stub predictors (the whole ONNX seam exercised without ONNX) ------------
+
+struct StubPredictor : SplitPredictor {
+    int axis = 1;
+    float offset = 0.5f;
+    bool valid = true;
+    bool throwOnPredict = false;
+    int calls = 0;
+
+    bool Predict(std::span<const float> features, SplitPrediction& out) override {
+        ++calls;
+        if (throwOnPredict) throw std::runtime_error("stub predictor failure");
+        out.axis = axis;
+        out.offset = offset;
+        out.valid = valid;
+        out.axisLogits.assign({ 0.25f, 0.75f, -0.5f }); // warm: capacity reused
+        (void)features;
+        return valid;
+    }
+
+    const char* Name() const noexcept override { return "stub"; }
+};
+
+// --- shared config -----------------------------------------------------------
+
+DynamicPartitionController::Config MakeConfig() {
+    DynamicPartitionController::Config cfg;
+    cfg.bounds = { { 0.0f, 0.0f, 0.0f }, 12.0f };
+    cfg.maxPositionDelta = 0.5f;
+    cfg.maxDirectionAngleDeg = 5.0f;
+    cfg.featureMode = DynamicPartitionController::FeatureMode::Fourier28;
+    // cfg.build left at defaults (leafSize 4, binCount 16, maxDepth 48,
+    // Ct 1.0, Ci 1.2) — the fallback-equality tests reuse cfg.build verbatim.
+    return cfg;
+}
+
+// --- tree comparison / traversal ---------------------------------------------
+
+bool BoxEq(const BoundingBox& a, const BoundingBox& b) {
+    return a.min.x == b.min.x && a.min.y == b.min.y && a.min.z == b.min.z &&
+           a.max.x == b.max.x && a.max.y == b.max.y && a.max.z == b.max.z;
+}
+
+bool SameNode(const BvhNode& a, const BvhNode& b) {
+    return BoxEq(a.box, b.box) && a.leftOrFirst == b.leftOrFirst && a.count == b.count &&
+           a.axis == b.axis;
+}
+
+bool SameTree(const FlatBVH& a, const FlatBVH& b) {
+    if (a.nodes.size() != b.nodes.size()) return false;
+    if (a.primIndices != b.primIndices) return false;
+    for (std::size_t i = 0; i < a.nodes.size(); ++i) {
+        if (!SameNode(a.nodes[i], b.nodes[i])) return false;
+    }
+    return true;
+}
+
+/// Every primitive reachable under `idx` (leaf ranges of the flattened tree).
+void CollectPrims(const FlatBVH& tree, std::uint32_t idx, std::vector<std::uint32_t>& out) {
+    if (idx >= tree.nodes.size()) return;
+    const BvhNode& n = tree.nodes[idx];
+    if (n.count > 0) {
+        for (std::uint16_t k = 0; k < n.count; ++k) {
+            const std::size_t pi = std::size_t(n.leftOrFirst) + k;
+            if (pi < tree.primIndices.size()) out.push_back(tree.primIndices[pi]);
+        }
+    } else {
+        CollectPrims(tree, n.leftOrFirst, out);
+        CollectPrims(tree, n.leftOrFirst + 1, out);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 1 — golden path: valid stub prediction drives the FORCED root split.
+//     The root-split check is a direct argument, not a field echo: every
+//     primitive in the left subtree must classify h >= 0 and every primitive
+//     in the right subtree h < 0 under the requested plane (the same centroid
+//     predicate MeshSplitter::ClassifyTriangles partitions with), and the
+//     left-subtree size must equal the total h >= 0 count of the input.
+// ---------------------------------------------------------------------------
+void TestGoldenPath() {
+    const std::vector<Triangle> tris = MakeScene(20260101u, 512);
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor stub;
+    stub.axis = 1;
+    stub.offset = 0.6f;
+
+    DynamicPartitionController ctrl(MakeConfig());
+    ctrl.SetPredictor(&stub);
+    CHECK(ctrl.FeatureDim() == 28u); // Fourier28 mode matches kFourierFeatureDim
+
+    const bool usedNeural = ctrl.Refit(tris, cam);
+    CHECK(usedNeural == true);
+    CHECK(stub.calls == 1);
+
+    const DynamicPartitionController::ControllerStats& st = ctrl.Stats();
+    CHECK(st.refitCount == 1);
+    CHECK(st.neuralRefitCount == 1);
+    CHECK(st.sahFallbackCount == 0);
+    CHECK(st.clampCount == 0);                 // 0.6 is already in [0.05, 0.95]
+    CHECK(st.rejectedPredictionCount == 0);
+    CHECK(st.lastInferenceLatencyMs >= 0.0f);
+    CHECK(st.refitCount == st.neuralRefitCount + st.sahFallbackCount);
+    CHECK(ctrl.LastError()[0] == '\0');
+
+    // Requested axis reaches LastSplit() as an axis-aligned +Y plane.
+    const SplitPlane& plane = ctrl.LastSplit();
+    CHECK(plane.normal.x == 0.0f && plane.normal.y == 1.0f && plane.normal.z == 0.0f);
+
+    // The plane itself: d must equal AxisAligned(axis, triangleBounds, offset)
+    // bit-for-bit (identical fold + identical factory on both sides).
+    BoundingBox triBox{};
+    CHECK(TriangleBounds(tris, triBox));
+    const SplitPlane expected = SplitPlane::AxisAligned(1, triBox, 0.6f);
+    CHECK(plane.d == expected.d);
+
+    // Root actually split (internal node), and its box is the tight set box.
+    const FlatBVH& tree = ctrl.CurrentTree();
+    CHECK(!tree.nodes.empty());
+    const BvhNode& root = tree.nodes[0];
+    CHECK(root.count == 0);
+    CHECK(BoxEq(root.box, triBox));
+
+    // Direct argument: left subtree == exactly the h >= 0 set of the input.
+    std::vector<std::uint32_t> leftPrims, rightPrims;
+    CollectPrims(tree, root.leftOrFirst, leftPrims);
+    CollectPrims(tree, root.leftOrFirst + 1, rightPrims);
+
+    std::size_t expectedLeft = 0;
+    for (const Triangle& t : tris) {
+        if (expected.SignedDistance(Centroid(t)) >= 0.0f) ++expectedLeft;
+    }
+    bool leftAllNonNeg = true;
+    for (std::uint32_t idx : leftPrims) {
+        if (!(expected.SignedDistance(Centroid(tris[idx])) >= 0.0f)) leftAllNonNeg = false;
+    }
+    bool rightAllNeg = true;
+    for (std::uint32_t idx : rightPrims) {
+        if (!(expected.SignedDistance(Centroid(tris[idx])) < 0.0f)) rightAllNeg = false;
+    }
+    CHECK(leftAllNonNeg);
+    CHECK(rightAllNeg);
+    CHECK(leftPrims.size() == expectedLeft);
+    CHECK(leftPrims.size() + rightPrims.size() == tris.size());
+    CHECK(leftPrims.size() > 0 && rightPrims.size() > 0);
+    CHECK(root.axis == 1); // supplementary hint only — the separation above is the proof
+
+    // Published child boxes are exactly RebuildChildBounds(triBox, plane).
+    CHECK(ctrl.ChildBounds().size() == 2u);
+    BoundingBox c0{}, c1{};
+    DynamicPartitionController::RebuildChildBounds(triBox, plane, c0, c1);
+    CHECK(BoxEq(ctrl.ChildBounds()[0], c0));
+    CHECK(BoxEq(ctrl.ChildBounds()[1], c1));
+
+    CHECK(ctrl.Bounds().radius == 12.0f);
+
+    // Base12 mode reports the encoder's 12-D width and still refits.
+    DynamicPartitionController::Config baseCfg = MakeConfig();
+    baseCfg.featureMode = DynamicPartitionController::FeatureMode::Base12;
+    StubPredictor stub12;
+    DynamicPartitionController base(baseCfg);
+    base.SetPredictor(&stub12);
+    CHECK(base.FeatureDim() == 12u);
+    CHECK(base.Refit(tris, cam) == true);
+    CHECK(base.Stats().neuralRefitCount == 1);
+
+    std::printf("golden-path: forced root splits %zu/%zu prims on the requested "
+                "plane, d bit-exact (PASS)\n", leftPrims.size(), rightPrims.size());
+}
+
+// ---------------------------------------------------------------------------
+// 2 — offset clamping (plan stage 1, item 1): offset 5.0 clamps to EXACTLY
+//     0.95 (Config::kMaxOffset), -3 clamps to EXACTLY 0.05 (kMinOffset),
+//     clampCount increments once per clamped prediction. The clamped value is
+//     asserted through LastSplit().d == AxisAligned(axis, triBox, 0.95f / 0.05f)
+//     — the same factory with the clamped offset, compared bit-for-bit.
+// ---------------------------------------------------------------------------
+void TestOffsetClamping() {
+    const std::vector<Triangle> tris = MakeScene(20260102u, 512);
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+    BoundingBox triBox{};
+    CHECK(TriangleBounds(tris, triBox));
+
+    // offset 5.0 -> 0.95 on axis 1.
+    {
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 5.0f;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.Stats().clampCount == 1);
+        CHECK(ctrl.Stats().neuralRefitCount == 1);
+        const SplitPlane expected = SplitPlane::AxisAligned(1, triBox, 0.95f);
+        CHECK(ctrl.LastSplit().d == expected.d);
+        // The 95% tail of 512 uniform centroids is ~26 triangles: the forced
+        // root must still be a real split, not the degenerate-leaf fallback.
+        CHECK(ctrl.CurrentTree().nodes[0].count == 0);
+    }
+
+    // offset -3 -> 0.05 on axis 2.
+    {
+        StubPredictor stub;
+        stub.axis = 2;
+        stub.offset = -3.0f;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.Stats().clampCount == 1);
+        const SplitPlane expected = SplitPlane::AxisAligned(2, triBox, 0.05f);
+        CHECK(ctrl.LastSplit().d == expected.d);
+        CHECK(ctrl.CurrentTree().nodes[0].count == 0);
+        CHECK(ctrl.LastError()[0] == '\0'); // clamping is not an error
+    }
+
+    std::printf("offset-clamping: 5.0 -> 0.95, -3 -> 0.05 (bit-exact d), "
+                "clampCount 1 each (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 3 — fallback matrix: valid=false, NaN offset, axis out of range, a
+//     THROWING predictor, and SetPredictor(nullptr) each produce a false
+//     return, +1 sahFallbackCount, no escaping exception, and a tree that is
+//     element-wise identical (nodes, per-node boxes, primIndices) to a direct
+//     SplitConstrainedBuilder::BuildDefaultSAH on the same input.
+// ---------------------------------------------------------------------------
+void TestFallbacks() {
+    const std::vector<Triangle> tris = MakeScene(20260103u, 256);
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+    const DynamicPartitionController::Config cfg = MakeConfig();
+
+    BuildArena directArena;
+    const FlatBVH expectedSah = SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg.build,
+                                                                         directArena);
+    CHECK(!expectedSah.nodes.empty());
+
+    // One full acceptance pass over a freshly constructed controller.
+    auto checkSahFallback = [&](DynamicPartitionController& ctrl, const char* what,
+                                bool expectRejected, bool expectError) {
+        const bool usedNeural = ctrl.Refit(tris, cam);
+        CHECK(usedNeural == false);
+        const DynamicPartitionController::ControllerStats& st = ctrl.Stats();
+        CHECK(st.sahFallbackCount == 1);
+        CHECK(st.neuralRefitCount == 0);
+        CHECK(st.refitCount == 1);
+        CHECK(st.rejectedPredictionCount == (expectRejected ? 1ull : 0ull));
+        CHECK(st.clampCount == 0);
+        if (expectError) {
+            CHECK(ctrl.LastError()[0] != '\0');
+        } else {
+            CHECK(ctrl.LastError()[0] == '\0'); // missing predictor: configuration, not error
+        }
+        CHECK(SameTree(ctrl.CurrentTree(), expectedSah));
+        std::printf("fallback[%s]: false return, sah=1, tree == direct SAH (PASS)\n", what);
+    };
+
+    { // (a) valid == false
+        StubPredictor stub;
+        stub.valid = false;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        checkSahFallback(ctrl, "valid=false", true, true);
+        CHECK(stub.calls == 1);
+    }
+    { // (b) NaN offset — rejected before any clamping (clampCount stays 0)
+        StubPredictor stub;
+        stub.offset = std::nanf("");
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        checkSahFallback(ctrl, "NaN offset", true, true);
+        CHECK(std::strstr(ctrl.LastError(), "non-finite") != nullptr);
+    }
+    { // (c) axis 9 with offset 5.0 — structural rejection precedes the offset
+      //     clamp, so the 5.0 never gets counted as clamped.
+        StubPredictor stub;
+        stub.axis = 9;
+        stub.offset = 5.0f;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        checkSahFallback(ctrl, "axis=9 (out of range)", true, true);
+        CHECK(stub.calls == 1);
+        CHECK(std::strstr(ctrl.LastError(), "out of [0, 2]") != nullptr);
+    }
+    { // (d) throwing predictor — exception must be caught inside Refit
+        StubPredictor stub;
+        stub.throwOnPredict = true;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        checkSahFallback(ctrl, "throwing predictor", true, true);
+        CHECK(std::strstr(ctrl.LastError(), "threw") != nullptr);
+        CHECK(stub.calls == 1);
+    }
+    { // (e) SetPredictor(nullptr) — Model 1 selected, slot empty -> SAH only
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(nullptr);
+        checkSahFallback(ctrl, "SetPredictor(nullptr)", false, false);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 4 — ShouldRefit thresholds: fresh -> true; identical camera right after a
+//     refit -> false; move below maxPositionDelta (0.5) -> false; above ->
+//     true; pure in-place pivot above maxDirectionAngleDeg (5 deg) -> true.
+// ---------------------------------------------------------------------------
+void TestRefitThresholds() {
+    const std::vector<Triangle> tris = MakeScene(20260104u, 128);
+    DynamicPartitionController ctrl(MakeConfig());
+    StubPredictor stub;
+    ctrl.SetPredictor(&stub);
+
+    const Camera3D camA = MakeCamera(0.0f, 0.0f, 10.0f, 0.0f, 0.0f, 0.0f);
+    CHECK(ctrl.ShouldRefit(camA) == true); // nothing built yet
+
+    CHECK(ctrl.Refit(tris, camA) == true);
+    CHECK(ctrl.ShouldRefit(camA) == false); // identical camera, no rebuild needed
+
+    Camera3D camB = camA;
+    camB.position.x += 0.1f; // 0.1 < 0.5, direction pivot ~0.57 deg < 5 deg
+    CHECK(ctrl.ShouldRefit(camB) == false);
+
+    Camera3D camC = camA;
+    camC.position.x += 2.0f; // 2.0 > 0.5
+    CHECK(ctrl.ShouldRefit(camC) == true);
+
+    // Pure rotation: position unchanged, direction pivoted 30 deg > 5 deg.
+    // view direction (0,0,-1) rotated around +Y by 30 deg = (sin30, 0, -cos30);
+    // target = position + 10 * direction.
+    Camera3D camD = camA;
+    const double rad = 30.0 * 3.14159265358979323846 / 180.0;
+    const Vector3 dirD = { float(std::sin(rad)), 0.0f, float(-std::cos(rad)) };
+    camD.target = { camA.position.x + 10.0f * dirD.x, camA.position.y,
+                    camA.position.z + 10.0f * dirD.z };
+    CHECK(camD.position.x == camA.position.x && camD.position.y == camA.position.y &&
+          camD.position.z == camA.position.z); // position really is unchanged
+    CHECK(ctrl.ShouldRefit(camD) == true);
+
+    // Degenerate direction (target == position) cannot be compared -> refit.
+    Camera3D camE = camA;
+    camE.target = camE.position;
+    CHECK(ctrl.ShouldRefit(camE) == true);
+
+    std::printf("refit-thresholds: fresh/idle/small/big/pivot/degenerate gate (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 5 — runtime switching (plan stage 1, item 2): baseline selected ignores an
+//     installed predictor entirely (its call count does not move), Model 1
+//     and Model 2 run their own installed predictors, and the counters
+//     prove which path each Refit took. Invariant refit == neural + sah holds.
+// ---------------------------------------------------------------------------
+void TestRuntimeSwitching() {
+    const std::vector<Triangle> tris = MakeScene(20260105u, 256);
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor stub1;
+    stub1.axis = 1;
+    stub1.offset = 0.55f;
+    StubPredictor stub2;
+    stub2.axis = 0;
+    stub2.offset = 0.30f;
+
+    DynamicPartitionController ctrl(MakeConfig());
+    CHECK(ctrl.ModelSource() == ModelSource::Model1); // default
+    ctrl.SetPredictor(&stub1); // default source -> Model 1 slot
+
+    CHECK(ctrl.Refit(tris, cam) == true); // neural via Model 1
+    CHECK(stub1.calls == 1);
+
+    ctrl.SetModelSource(ModelSource::BaselineSAH);
+    CHECK(ctrl.Refit(tris, cam) == false); // SAH despite the installed predictor
+    CHECK(stub1.calls == 1);               // baseline never consulted it
+
+    ctrl.SetModelSource(ModelSource::Model1);
+    CHECK(ctrl.Refit(tris, cam) == true); // back to Model 1
+    CHECK(stub1.calls == 2);
+
+    // Model 2 gets its own slot (install while Model 2 is selected) and stays
+    // independent of Model 1 across further toggles.
+    ctrl.SetModelSource(ModelSource::Model2);
+    ctrl.SetPredictor(&stub2);
+    CHECK(ctrl.Refit(tris, cam) == true);
+    CHECK(stub2.calls == 1);
+    CHECK(stub1.calls == 2);
+
+    ctrl.SetModelSource(ModelSource::Model1);
+    CHECK(ctrl.Refit(tris, cam) == true);
+    CHECK(stub1.calls == 3);
+    CHECK(stub2.calls == 1);
+
+    ctrl.SetModelSource(ModelSource::BaselineSAH);
+    CHECK(ctrl.Refit(tris, cam) == false);
+
+    const DynamicPartitionController::ControllerStats& st = ctrl.Stats();
+    CHECK(st.refitCount == 6);
+    CHECK(st.neuralRefitCount == 4);
+    CHECK(st.sahFallbackCount == 2);
+    CHECK(st.refitCount == st.neuralRefitCount + st.sahFallbackCount);
+
+    std::printf("runtime-switching: Model1/baseline/Model2 toggles, counts "
+                "prove each path (refit=4+2) (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 6 — RebuildChildBounds: for a known parent box and known axis-aligned
+//     splits the two children PARTITION the parent — cut sits at d, both
+//     children inherit the parent extents on the non-split axes, union
+//     covers the parent exactly, neither child leaves it. Oriented normals
+//     and out-of-range d degrade to the documented conservative answers.
+// ---------------------------------------------------------------------------
+void TestChildBounds() {
+    BoundingBox parent;
+    parent.min = { 0.0f, 0.0f, 0.0f };
+    parent.max = { 8.0f, 6.0f, 4.0f };
+
+    // axis 0, t = 0.25 -> d = 2.
+    {
+        const SplitPlane plane = SplitPlane::AxisAligned(0, parent, 0.25f);
+        CHECK(plane.d == 2.0f);
+        BoundingBox c0{}, c1{};
+        DynamicPartitionController::RebuildChildBounds(parent, plane, c0, c1);
+        CHECK(c0.min.x == 2.0f && c0.min.y == 0.0f && c0.min.z == 0.0f);
+        CHECK(c0.max.x == 8.0f && c0.max.y == 6.0f && c0.max.z == 4.0f);
+        CHECK(c1.min.x == 0.0f && c1.min.y == 0.0f && c1.min.z == 0.0f);
+        CHECK(c1.max.x == 2.0f && c1.max.y == 6.0f && c1.max.z == 4.0f);
+    }
+    // axis 1, t = 0.5 -> d = 3.
+    {
+        const SplitPlane plane = SplitPlane::AxisAligned(1, parent, 0.5f);
+        CHECK(plane.d == 3.0f);
+        BoundingBox c0{}, c1{};
+        DynamicPartitionController::RebuildChildBounds(parent, plane, c0, c1);
+        CHECK(c0.min.x == 0.0f && c0.min.y == 3.0f && c0.min.z == 0.0f);
+        CHECK(c0.max.x == 8.0f && c0.max.y == 6.0f && c0.max.z == 4.0f);
+        CHECK(c1.min.x == 0.0f && c1.min.y == 0.0f && c1.min.z == 0.0f);
+        CHECK(c1.max.x == 8.0f && c1.max.y == 3.0f && c1.max.z == 4.0f);
+    }
+    // axis 2, t = 0.75 -> d = 3.
+    {
+        const SplitPlane plane = SplitPlane::AxisAligned(2, parent, 0.75f);
+        CHECK(plane.d == 3.0f);
+        BoundingBox c0{}, c1{};
+        DynamicPartitionController::RebuildChildBounds(parent, plane, c0, c1);
+        CHECK(c0.min.x == 0.0f && c0.min.y == 0.0f && c0.min.z == 3.0f);
+        CHECK(c0.max.x == 8.0f && c0.max.y == 6.0f && c0.max.z == 4.0f);
+        CHECK(c1.min.x == 0.0f && c1.min.y == 0.0f && c1.min.z == 0.0f);
+        CHECK(c1.max.x == 8.0f && c1.max.y == 6.0f && c1.max.z == 3.0f);
+    }
+
+    // Partition invariants in one sweep: union == parent, children subsets,
+    // overlap exactly at the shared cut plane (measure-zero slab).
+    {
+        const SplitPlane plane = SplitPlane::AxisAligned(1, parent, 0.4f);
+        BoundingBox c0{}, c1{};
+        DynamicPartitionController::RebuildChildBounds(parent, plane, c0, c1);
+        CHECK(c0.min.y == plane.d && c1.max.y == plane.d); // cut == d on both sides
+        CHECK(c0.min.x == parent.min.x && c1.min.x == parent.min.x);
+        CHECK(c0.max.x == parent.max.x && c1.max.x == parent.max.x);
+        CHECK(c0.min.z == parent.min.z && c1.min.z == parent.min.z);
+        CHECK(c0.max.z == parent.max.z && c1.max.z == parent.max.z);
+        CHECK(c0.min.y >= parent.min.y && c0.max.y <= parent.max.y);
+        CHECK(c1.min.y >= parent.min.y && c1.max.y <= parent.max.y);
+        CHECK(c0.min.x >= parent.min.x && c0.max.x <= parent.max.x);
+        CHECK(c1.min.x >= parent.min.x && c1.max.x <= parent.max.x);
+    }
+
+    // Oriented (non-axis-aligned) normal: conservative parent/parent answer.
+    {
+        const SplitPlane oriented = SplitPlane::Oriented({ 0.7071f, 0.7071f, 0.0f }, 1.0f);
+        BoundingBox c0{}, c1{};
+        DynamicPartitionController::RebuildChildBounds(parent, oriented, c0, c1);
+        CHECK(BoxEq(c0, parent) && BoxEq(c1, parent));
+    }
+
+    // Out-of-range d (t = 1.3 -> d = 10.4 beyond the box): the cut clamps
+    // into the parent extent so no child ever escapes the parent.
+    {
+        const SplitPlane plane = SplitPlane::AxisAligned(0, parent, 1.3f);
+        BoundingBox c0{}, c1{};
+        DynamicPartitionController::RebuildChildBounds(parent, plane, c0, c1);
+        CHECK(c0.min.x == 8.0f && c0.max.x == 8.0f); // empty upper slab at the wall
+        CHECK(c1.min.x == 0.0f && c1.max.x == 8.0f); // lower slab == parent
+        CHECK(BoxEq(c0, c0) && c0.max.y == 6.0f && c1.max.z == 4.0f);
+    }
+
+    std::printf("child-bounds: 3 axes exact + union/subset invariants + "
+                "oriented & out-of-range guards (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 7 — zero-allocation refit: after one warm-up Refit (arena, tree buffers,
+//     logits, builder thread-local records all sized for THIS triangle
+//     count), a second Refit over the same input must stay inside the
+//     controller's documented allocation budget.
+//
+//     Budget: the controller's own work (encode, predict, sanitize, child
+//     bounds, stats, error buffer) allocates NOTHING; the only permitted
+//     growth is SplitConstrainedBuilder::CopyOut's deliberate copy of the
+//     built tree out of the arena — two fresh vectors (nodes + primIndices)
+//     allocated on EVERY build by the builder's documented design (see the
+//     CopyOut comment in src/spatial/SplitConstrainedBuilder.cpp). The
+//     counter replaces the aligned operator new too (BvhNode is
+//     alignas(32), so the node copy bypasses plain operator new — without
+//     the aligned overloads this window would under-count by one). The
+//     controller cannot reserve for the copy without modifying a file it
+//     does not own. If that builder ever honors its header's stale
+//     "returns a view into arena" contract, the delta drops to 0 and this
+//     bound still holds.
+// ---------------------------------------------------------------------------
+void TestZeroAllocRefit() {
+    const std::vector<Triangle> tris = MakeScene(20260106u, 512);
+    const Camera3D cam = MakeCamera(3.0f, 5.0f, 14.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor stub;
+    stub.axis = 1;
+    stub.offset = 0.55f;
+    DynamicPartitionController ctrl(MakeConfig());
+    ctrl.SetPredictor(&stub);
+
+    // Warm-up: grows arena_/tree_ for 512 triangles, warms the logits buffer
+    // and the builder's thread_local record buffer.
+    CHECK(ctrl.Refit(tris, cam) == true);
+    std::fflush(nullptr); // warm lazily-allocated stdio state before measuring
+
+    const std::size_t before = g_allocCount;
+    const bool usedNeural = ctrl.Refit(tris, cam);
+    const std::size_t delta = g_allocCount - before;
+
+    CHECK(usedNeural == true);
+    CHECK(delta <= 2); // the builder's CopyOut: nodes (aligned) + primIndices
+    CHECK(ctrl.Stats().neuralRefitCount == 2);
+    CHECK(ctrl.Stats().refitCount == 2);
+
+    std::printf("zero-alloc-refit: warm refit #2 -> %zu heap allocations "
+                "(budget <=2: builder CopyOut) (PASS)\n", delta);
+}
+
+// ---------------------------------------------------------------------------
+// 8 — degenerate input: empty span, single triangle — no crash, deterministic
+//     trees, and defined LastError() behavior (cleared on clean refits, set
+//     on rejection, empty when nothing was ever attempted).
+// ---------------------------------------------------------------------------
+void TestDegenerate() {
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+    const std::span<const Triangle> empty{};
+
+    // (a) empty triangle span, neural path: predict runs, the builder yields
+    // an empty tree, no error is recorded, and a fresh instance agrees.
+    {
+        StubPredictor stub;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(empty, cam) == true);
+        CHECK(stub.calls == 1);
+        CHECK(ctrl.CurrentTree().nodes.empty());
+        CHECK(ctrl.ChildBounds().size() == 2u); // halves of the sphere fallback box
+        CHECK(ctrl.LastError()[0] == '\0');
+        CHECK(ctrl.Stats().neuralRefitCount == 1 && ctrl.Stats().refitCount == 1);
+
+        StubPredictor stub2;
+        DynamicPartitionController ctrl2(MakeConfig());
+        ctrl2.SetPredictor(&stub2);
+        CHECK(ctrl2.Refit(empty, cam) == true);
+        CHECK(SameTree(ctrl.CurrentTree(), ctrl2.CurrentTree()));
+    }
+
+    // (b) empty span, SAH (no predictor): false return, empty tree, no error.
+    {
+        DynamicPartitionController ctrl(MakeConfig());
+        CHECK(ctrl.Refit(empty, cam) == false);
+        CHECK(ctrl.CurrentTree().nodes.empty());
+        CHECK(ctrl.Stats().sahFallbackCount == 1);
+        CHECK(ctrl.LastError()[0] == '\0');
+    }
+
+    // (c) single triangle: the forced root always leaves one side empty, so
+    // the builder's documented single-leaf fallback applies — still not a
+    // controller error, and every fresh instance produces the same tree.
+    {
+        const std::vector<Triangle> one = MakeScene(777u, 1);
+        StubPredictor stub;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(one, cam) == true);
+        const FlatBVH& tree = ctrl.CurrentTree();
+        CHECK(tree.nodes.size() == 1u);
+        CHECK(tree.nodes[0].count == 1);
+        CHECK(tree.primIndices.size() == 1u && tree.primIndices[0] == 0u);
+        CHECK(ctrl.LastError()[0] == '\0');
+        CHECK(ctrl.Stats().neuralRefitCount == 1 && ctrl.Stats().sahFallbackCount == 0);
+
+        StubPredictor stub2;
+        DynamicPartitionController ctrl2(MakeConfig());
+        ctrl2.SetPredictor(&stub2);
+        CHECK(ctrl2.Refit(one, cam) == true);
+        CHECK(SameTree(tree, ctrl2.CurrentTree()));
+
+        DynamicPartitionController ctrl3(MakeConfig()); // no predictor -> SAH
+        CHECK(ctrl3.Refit(one, cam) == false);
+        CHECK(ctrl3.CurrentTree().nodes.size() == 1u);
+        CHECK(ctrl3.CurrentTree().primIndices == tree.primIndices);
+    }
+
+    // (d) LastError lifecycle: a rejected prediction writes the fixed buffer,
+    //     the next clean Refit clears it.
+    {
+        const std::vector<Triangle> scene = MakeScene(888u, 64);
+        StubPredictor bad;
+        bad.offset = std::nanf("");
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetPredictor(&bad);
+        CHECK(ctrl.Refit(scene, cam) == false);
+        CHECK(ctrl.LastError()[0] != '\0');
+
+        StubPredictor good;
+        ctrl.SetPredictor(&good); // source is Model1 -> Model 1 slot
+        CHECK(ctrl.Refit(scene, cam) == true);
+        CHECK(ctrl.LastError()[0] == '\0');
+    }
+
+    std::printf("degenerate: empty & 1-triangle inputs deterministic, "
+                "LastError lifecycle defined (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 9 — determinism: identical inputs produce element-wise identical trees
+//     (boxes, node fields, primIndices) across two FRESH controller
+//     instances, on both the neural and the SAH path.
+// ---------------------------------------------------------------------------
+void TestDeterminism() {
+    const std::vector<Triangle> tris = MakeScene(20260109u, 384);
+    const Camera3D cam = MakeCamera(-6.0f, 3.0f, 9.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor stubA;
+    stubA.axis = 0;
+    stubA.offset = 0.35f;
+    StubPredictor stubB = stubA;
+    DynamicPartitionController ctrlA(MakeConfig());
+    DynamicPartitionController ctrlB(MakeConfig());
+    ctrlA.SetPredictor(&stubA);
+    ctrlB.SetPredictor(&stubB);
+    CHECK(ctrlA.Refit(tris, cam) == true);
+    CHECK(ctrlB.Refit(tris, cam) == true);
+    CHECK(SameTree(ctrlA.CurrentTree(), ctrlB.CurrentTree()));
+    CHECK(ctrlA.LastSplit().d == ctrlB.LastSplit().d);
+    CHECK(BoxEq(ctrlA.ChildBounds()[0], ctrlB.ChildBounds()[0]));
+    CHECK(BoxEq(ctrlA.ChildBounds()[1], ctrlB.ChildBounds()[1]));
+
+    // SAH path, two more fresh instances (no predictor installed).
+    DynamicPartitionController ctrlC(MakeConfig());
+    DynamicPartitionController ctrlD(MakeConfig());
+    CHECK(ctrlC.Refit(tris, cam) == false);
+    CHECK(ctrlD.Refit(tris, cam) == false);
+    CHECK(SameTree(ctrlC.CurrentTree(), ctrlD.CurrentTree()));
+
+    std::printf("determinism: neural + SAH trees element-identical across "
+                "fresh instances (%zu nodes) (PASS)\n",
+                ctrlA.CurrentTree().nodes.size());
+}
+
+} // namespace
+
+int main() {
+    std::printf("Running dynamic-partition-controller tests...\n");
+    std::fflush(nullptr); // warm stdio before any allocation-counting test
+
+    TestGoldenPath();      // 1
+    TestOffsetClamping();  // 2
+    TestFallbacks();       // 3
+    TestRefitThresholds(); // 4
+    TestRuntimeSwitching();// 5
+    TestChildBounds();     // 6
+    TestZeroAllocRefit();  // 7
+    TestDegenerate();      // 8
+    TestDeterminism();     // 9
+
+    std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
+    return g_failures == 0 ? 0 : 1;
+}

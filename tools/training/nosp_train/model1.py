@@ -1,0 +1,607 @@
+"""
+Model 1: continuous split generalizer (tracker `model1-generalizer`).
+
+Maps a normalized 7D camera pose to a spatial split decision: a 3-way axis
+distribution plus a continuous offset in (0, 1). This is the "Model 1"
+baseline of the NOSP architecture — the generalizer that must extrapolate to
+camera trajectories it never saw, as opposed to Model 2's memorized LUT.
+
+Architecture (tracker `model1-architecture`, plan_model1_generalizer.md §2.1):
+
+    pose (7) -> Fourier lift -> stem -> 4 residual blocks (GELU, LayerNorm)
+             -> axis_logits (3) + split_offset (sigmoid in (0, 1))
+
+The Fourier lift is an in-graph `nn.Module`, not a preprocessing step, so
+`onnx-exporter-validator` can export it inside the graph and the C++ runtime
+feeds the raw frozen feature vector. Bands are governed by the `encoding`
+config section; `model.fourier_L` is the mirror the C++ encoder is pinned to
+and only warns when it disagrees.
+
+Losses (`loss.kind`, all sharing the `losses.py` primitives so the NumPy and
+torch twins cannot drift):
+
+    hard_ce       CE(axis, bestAxis) + lambda * SmoothL1(t, bestT)
+    soft_ce       CE(axis, axis_marginal(costs, tau))
+                  + lambda * SmoothL1(t, E[t | best axis, tau])
+    expected_cost mean( sum_a p(a) * interp_cost(a, t_hat) / C_best )
+    multi_task    hard_ce + expected_cost
+
+The head is deliberately 3 + 1 rather than a 153-way classifier: the tracker
+fixes that signature, and a full-grid distribution cannot be read off a single
+continuous offset without inventing a bin bandwidth. `soft_ce` therefore
+softens both targets (axis marginal, and the expected offset under the
+per-axis cost distribution) instead of pretending to a 153-way target.
+
+Training is driven by `nosp_train.train.run`, which owns seeding, the run
+directory, per-epoch metric rows, checkpointing and early stopping; this module
+supplies the epoch/payload callables through `TrainingSession` and the
+acceptance gates through `check_acceptance`.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+
+import numpy as np
+
+from dataset_preprocessor import (
+    CANDIDATE_COUNT,
+    PreparedData,
+    normalize_poses,
+    prepare,
+)
+from nosp_train import losses as losses_mod
+from nosp_train.experiment import ExperimentConfig
+
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    from torch.utils.data import DataLoader, Dataset
+
+    TORCH_AVAILABLE = True
+except ImportError:  # pragma: no cover - exercised only in torch-free envs
+    TORCH_AVAILABLE = False
+
+POSE_DIM = 7
+AXIS_COUNT = losses_mod.AXIS_COUNT
+STEPS_PER_AXIS = losses_mod.STEPS_PER_AXIS
+
+# tools/training/nosp_train/model1.py -> repo root (two levels up from the package).
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# Plan acceptance thresholds (plan_model1_generalizer.md §3).
+GATE_AXIS_ACCURACY = 0.90
+GATE_OFFSET_MAE = 0.05
+
+LOSS_KINDS = ("hard_ce", "soft_ce", "expected_cost", "multi_task")
+
+
+def _require_torch() -> None:
+    if not TORCH_AVAILABLE:
+        raise ImportError(
+            "model1 requires torch (pip install torch); the experiment "
+            "infrastructure runs without it via --dry-run")
+
+
+# ---------------------------------------------------------------------------
+# Data (thin wrapper over dataset_preprocessor: adds the raw cost vector)
+# ---------------------------------------------------------------------------
+
+class NospSplitDataset(Dataset):
+    """
+    One split of a prepared dataset, as tensors including the RAW cost vector.
+
+    `dataset_preprocessor.NOSPDataset` deliberately returns only
+    (pose, axis, offset[, soft]) — enough for hard/soft CE, but not for the
+    cost-aware objectives, which need `interpolated_offset_cost` over the
+    153-candidate grid. Reusing the preprocessor's normalization and split
+    definitions while carrying the costs here keeps one source of truth for
+    the splits and one for the tensors.
+    """
+
+    def __init__(self,
+                 records: np.ndarray,
+                 poses: np.ndarray,
+                 costs: np.ndarray,
+                 t_grid: np.ndarray,
+                 indices: Sequence[int],
+                 soft_labels: Optional[np.ndarray] = None):
+        self.indices = np.asarray(indices, dtype=np.int64)
+        self.poses = np.asarray(poses[self.indices], dtype=np.float32)
+        self.costs = np.asarray(costs[self.indices], dtype=np.float32)
+        self.t_grid = np.asarray(t_grid, dtype=np.float32)
+        sub = records[self.indices]
+        self.axes = np.asarray(sub["bestAxis"], dtype=np.int64)
+        self.offsets = np.asarray(sub["bestT"], dtype=np.float32).reshape(-1, 1)
+        self.best_cost = np.asarray(sub["bestCost"], dtype=np.float32).reshape(-1)
+        self.soft = (None if soft_labels is None
+                     else np.asarray(soft_labels[self.indices], dtype=np.float32))
+        if self.costs.shape[1] != CANDIDATE_COUNT:
+            raise ValueError(
+                f"cost vectors must be (N, {CANDIDATE_COUNT}), got {self.costs.shape}")
+
+    def __len__(self) -> int:
+        return len(self.indices)
+
+    def __getitem__(self, i: int) -> Dict[str, Any]:
+        item = {
+            "pose": torch.from_numpy(self.poses[i]),
+            "axis": torch.tensor(int(self.axes[i]), dtype=torch.long),
+            "offset": torch.from_numpy(self.offsets[i]),
+            "costs": torch.from_numpy(self.costs[i]),
+        }
+        if self.soft is not None:
+            item["soft"] = torch.from_numpy(self.soft[i])
+        return item
+
+
+@dataclass
+class DataBundle:
+    """Prepared dataset + per-split datasets + the t grid they index."""
+    prepared: PreparedData
+    t_grid: np.ndarray
+    splits: Dict[str, Sequence[int]]
+    datasets: Dict[str, NospSplitDataset] = field(default_factory=dict)
+    strategy: str = "interleaved"
+
+    def loader(self, name: str, batch_size: int, shuffle: bool,
+               seed: int = 0) -> "DataLoader":
+        gen = torch.Generator()
+        gen.manual_seed(int(seed))
+        return DataLoader(self.datasets[name], batch_size=batch_size,
+                          shuffle=shuffle, generator=gen, drop_last=False)
+
+
+def build_t_grid(header: Any, candidate_count: int = CANDIDATE_COUNT) -> np.ndarray:
+    """
+    The candidate offset grid the C++ labeler swept, reconstructed from the
+    file header (t_min, t_step) — 51 samples per axis, axis-major. Deriving it
+    from the file rather than hard-coding keeps Python and the C++ writer from
+    silently disagreeing about what candidate k means.
+    """
+    per_axis = candidate_count // AXIS_COUNT
+    return (float(header.t_min)
+            + np.arange(per_axis, dtype=np.float64) * float(header.t_step)).astype(np.float32)
+
+
+def build_data(config: ExperimentConfig) -> DataBundle:
+    """Load, verify, normalize and split the dataset named by the config."""
+    data_cfg = config.section("data")
+    raw_path = str(data_cfg["dataset"]).strip()
+    path = Path(raw_path)
+    if raw_path and not path.is_absolute():
+        # Configs carry repo-relative dataset paths (train_models.ps1 runs from
+        # the repo root), but the CLI is equally usable from tools/training;
+        # resolving against the repo root keeps both invocations identical.
+        repo_relative = _REPO_ROOT / path
+        if repo_relative.is_file():
+            path = repo_relative
+    if not raw_path or not path.is_file():
+        raise FileNotFoundError(
+            f"data.dataset must point at an existing .nospds file (got {path})")
+
+    prepared = prepare(path,
+                       distance_multiplier=float(data_cfg["distance_multiplier"]),
+                       tau=float(data_cfg["soft_label_tau"]),
+                       cap_threshold=float(config.section("split")["cap_threshold"]))
+    strategy = str(config.section("split")["strategy"])
+    split = prepared.splits[strategy]
+
+    poses = normalize_poses(prepared.records, prepared.stats)
+
+    costs = np.asarray(prepared.records["costVector"], dtype=np.float32)
+    t_grid = build_t_grid(prepared.header)
+
+    bundle = DataBundle(prepared=prepared, t_grid=t_grid,
+                        splits={"train": split.train, "val": split.val, "test": split.test},
+                        strategy=strategy)
+    for name, idx in bundle.splits.items():
+        bundle.datasets[name] = NospSplitDataset(
+            prepared.records, poses, costs, t_grid, idx, prepared.soft_labels)
+    if len(bundle.datasets["train"]) == 0:
+        raise ValueError("the training split is empty; check the split strategy")
+    return bundle
+
+
+def soft_offset_target(costs: "torch.Tensor",
+                       axis: "torch.Tensor",
+                       t_grid: "torch.Tensor",
+                       tau: float) -> "torch.Tensor":
+    """
+    E[t | best axis] under the per-axis cost distribution softmax(-C/ tau).
+
+    The offset analogue of the axis marginal target: rather than regressing to
+    the single argmin t (which is meaningless for near-ties, and the dataset
+    flags them), regress to the cost-weighted mean offset on the target axis.
+    """
+    _require_torch()
+    c = costs.reshape(-1, AXIS_COUNT, STEPS_PER_AXIS + 1)
+    rows = torch.arange(c.shape[0], device=c.device)
+    per_axis = c[rows, axis.reshape(-1).long()]                      # (N, 51)
+    probs = losses_mod.soft_targets(per_axis, tau=tau)               # (N, 51)
+    return (probs * t_grid.reshape(1, -1)).sum(dim=1, keepdim=True)  # (N, 1)
+
+
+# ---------------------------------------------------------------------------
+# Architecture
+# ---------------------------------------------------------------------------
+
+def _torch_guard():
+    _require_torch()
+
+
+if TORCH_AVAILABLE:
+
+    class PoseFourierEncoder(nn.Module):
+        """
+        In-graph Fourier lift: gamma(x) = [x, sin(2^k pi x), cos(2^k pi x)] for
+        k < bands.
+
+        Same harmonic family as `feature_encoder.py`'s camera encoder (gamma
+        with 2^k frequencies), applied to the normalized pose vector so the
+        periodic structure of an orbit is representable before the MLP. It is
+        a module rather than a preprocessing step so the exported ONNX graph
+        owns it and the runtime contract stays "feed raw features".
+        """
+
+        def __init__(self, bands: int, in_dim: int = POSE_DIM, include_raw: bool = True):
+            super().__init__()
+            if bands < 0:
+                raise ValueError("bands must be >= 0")
+            self.bands = int(bands)
+            self.in_dim = int(in_dim)
+            self.include_raw = bool(include_raw)
+            freq = torch.tensor([float(1 << k) for k in range(self.bands)],
+                                dtype=torch.float32)
+            self.register_buffer("freq", freq, persistent=True)
+
+        @property
+        def out_dim(self) -> int:
+            return self.in_dim * ((1 if self.include_raw else 0) + 2 * self.bands)
+
+        def forward(self, x: "torch.Tensor") -> "torch.Tensor":
+            if self.bands == 0:
+                return x
+            ang = x.unsqueeze(-1) * (math.pi * self.freq.reshape(1, 1, -1))
+            parts = [x] if self.include_raw else []
+            parts.append(torch.sin(ang).reshape(x.shape[0], -1))
+            parts.append(torch.cos(ang).reshape(x.shape[0], -1))
+            return torch.cat(parts, dim=1)
+
+    class ResidualBlock(nn.Module):
+        """Pre-norm residual block: x + W2(GELU(W1(LayerNorm(x))))."""
+
+        def __init__(self, width: int):
+            super().__init__()
+            self.norm = nn.LayerNorm(width)
+            self.fc1 = nn.Linear(width, width)
+            self.fc2 = nn.Linear(width, width)
+
+        def forward(self, x: "torch.Tensor") -> "torch.Tensor":
+            h = self.fc1(self.norm(x))
+            h = F.gelu(h)
+            return x + self.fc2(h)
+
+    class SplitResMLP(nn.Module):
+        """
+        Fourier encoder -> residual MLP trunk -> (axis_logits[3], offset[1]).
+
+        `offset` is a sigmoid, so the head can only emit the interior of the
+        build's split range (0, 1); the runtime additionally clamps to
+        [0.05, 0.95], and a prediction outside that band means a broken head
+        rather than something to silently fix here.
+        """
+
+        def __init__(self,
+                     in_dim: int = POSE_DIM,
+                     hidden_width: int = 128,
+                     depth: int = 4,
+                     bands: int = 6,
+                     include_raw: bool = True):
+            super().__init__()
+            if depth < 1:
+                raise ValueError("depth must be >= 1")
+            self.encoder = PoseFourierEncoder(bands, in_dim=in_dim, include_raw=include_raw)
+            self.stem = nn.Linear(self.encoder.out_dim, hidden_width)
+            self.blocks = nn.ModuleList([ResidualBlock(hidden_width) for _ in range(depth)])
+            self.trunk_norm = nn.LayerNorm(hidden_width)
+            self.axis_head = nn.Linear(hidden_width, AXIS_COUNT)
+            self.offset_head = nn.Linear(hidden_width, 1)
+
+        def forward(self, pose: "torch.Tensor") -> Tuple["torch.Tensor", "torch.Tensor"]:
+            h = self.stem(self.encoder(pose))
+            for block in self.blocks:
+                h = block(h)
+            h = self.trunk_norm(h)
+            return self.axis_head(h), torch.sigmoid(self.offset_head(h))
+
+        @torch.no_grad()
+        def predict(self, pose: "torch.Tensor") -> Dict[str, "torch.Tensor"]:
+            logits, offset = self.forward(pose)
+            return {"axis_logits": logits,
+                    "axis_probs": torch.softmax(logits, dim=1),
+                    "axis": logits.argmax(dim=1),
+                    "offset": offset}
+
+
+def model_from_config(config: ExperimentConfig, in_dim: int = POSE_DIM) -> "nn.Module":
+    """Construct the model described by the config (architecture only)."""
+    _torch_guard()
+    m = config.section("model")
+    enc = config.section("encoding")
+    bands = int(enc["L"]) if bool(enc["enabled"]) and not bool(enc["ablation"]) else 0
+    mirror = int(m.get("fourier_L", bands))
+    if bands > 0 and mirror != bands:
+        print(f"[model1] encoding.L={bands} but model.fourier_L={mirror}; "
+              f"using encoding.L (the C++ encoder mirror must match the graph)")
+    return SplitResMLP(in_dim=in_dim,
+                       hidden_width=int(m["hidden_width"]),
+                       depth=int(m["depth"]),
+                       bands=bands,
+                       include_raw=True)
+
+
+# ---------------------------------------------------------------------------
+# Losses
+# ---------------------------------------------------------------------------
+
+def compute_loss(kind: str,
+                 axis_logits: "torch.Tensor",
+                 offset: "torch.Tensor",
+                 batch: Mapping[str, "torch.Tensor"],
+                 t_grid: "torch.Tensor",
+                 tau: float = 1.0,
+                 lambda_offset: float = 1.0) -> Tuple["torch.Tensor", Dict[str, float]]:
+    """
+    Multi-task objective. Returns (total, parts) where `parts` holds the
+    detached scalars for the epoch log, so a run's metrics.csv records which
+    term moved rather than only the sum.
+    """
+    _torch_guard()
+    if kind not in LOSS_KINDS:
+        raise ValueError(f"unknown loss kind {kind!r}; expected one of {LOSS_KINDS}")
+
+    costs = batch["costs"]
+    axis = batch["axis"].reshape(-1).long()
+    target_offset = batch["offset"].reshape(-1, 1)
+
+    parts: Dict[str, float] = {}
+    if kind in ("hard_ce", "multi_task"):
+        ce = F.cross_entropy(axis_logits, axis)
+        reg = F.smooth_l1_loss(offset, target_offset)
+    elif kind == "soft_ce":
+        axis_target = losses_mod.axis_marginal(costs, tau=tau)
+        ce = -(axis_target * F.log_softmax(axis_logits, dim=1)).sum(dim=1).mean()
+        soft_t = soft_offset_target(costs, axis, t_grid, tau)
+        reg = F.smooth_l1_loss(offset, soft_t)
+    else:  # expected_cost
+        ce = torch.zeros((), dtype=axis_logits.dtype, device=axis_logits.device)
+        reg = F.smooth_l1_loss(offset, target_offset)
+
+    parts["ce"] = float(ce.detach())
+    parts["offset"] = float(reg.detach())
+
+    if kind in ("expected_cost", "multi_task"):
+        probs = torch.softmax(axis_logits, dim=1)
+        per_axis_cost = losses_mod.interpolated_offset_cost(costs, offset, axis=None)
+        best = batch["best_cost"].reshape(-1).clamp_min(1e-6)
+        ec = ((probs * per_axis_cost).sum(dim=1) / best).mean()
+        parts["expected_cost"] = float(ec.detach())
+    else:
+        ec = torch.zeros((), dtype=axis_logits.dtype, device=axis_logits.device)
+
+    total = ce + float(lambda_offset) * reg + ec
+    return total, parts
+
+
+# ---------------------------------------------------------------------------
+# Evaluation + acceptance gates
+# ---------------------------------------------------------------------------
+
+def evaluate(model: "nn.Module",
+             loader: "DataLoader",
+             t_grid: np.ndarray,
+             tau: float = 1.0,
+             lambda_offset: float = 1.0,
+             loss_kind: str = "hard_ce",
+             device: Optional["torch.device"] = None) -> Dict[str, float]:
+    """
+    Split-level metrics. `expected_cost_ratio` is the deployment objective
+    (mean E[C]/C_best at the predicted (axis distribution, t_hat)); the plan's
+    gates read `axis_accuracy` and `offset_mae`.
+    """
+    _torch_guard()
+    device = device or torch.device("cpu")
+    t_tensor = torch.as_tensor(t_grid, dtype=torch.float32, device=device)
+
+    model.eval()
+    n = 0
+    correct = 0
+    abs_err = 0.0
+    ec_sum = 0.0
+    loss_sum = 0.0
+    oracle_sum = 0.0
+
+    with torch.no_grad():
+        for batch in loader:
+            batch = {k: v.to(device) for k, v in batch.items()}
+            logits, offset = model(batch["pose"])
+            total, _ = compute_loss(loss_kind, logits, offset, batch, t_tensor,
+                                    tau=tau, lambda_offset=lambda_offset)
+            b = batch["pose"].shape[0]
+            loss_sum += float(total) * b
+
+            pred_axis = logits.argmax(dim=1)
+            correct += int((pred_axis == batch["axis"].reshape(-1)).sum())
+            abs_err += float((offset - batch["offset"].reshape(-1, 1)).abs().sum())
+
+            probs = torch.softmax(logits, dim=1)
+            per_axis_cost = losses_mod.interpolated_offset_cost(
+                batch["costs"], offset, axis=None)
+            best = batch["best_cost"].reshape(-1).clamp_min(1e-6)
+            ec_sum += float(((probs * per_axis_cost).sum(dim=1) / best).sum())
+            oracle_sum += float((per_axis_cost.min(dim=1).values / best).sum())
+            n += b
+
+    if n == 0:
+        raise ValueError("evaluation loader is empty")
+    return {
+        "loss": loss_sum / n,
+        "axis_accuracy": correct / n,
+        "offset_mae": abs_err / n,
+        "expected_cost_ratio": ec_sum / n,
+        "oracle_cost_ratio": oracle_sum / n,
+        "samples": n,
+    }
+
+
+@dataclass
+class GateResult:
+    """Plan §3 acceptance: axis accuracy > 0.90 and offset MAE < 0.05."""
+    axis_accuracy: float
+    offset_mae: float
+    failures: List[str] = field(default_factory=list)
+
+    @property
+    def passed(self) -> bool:
+        return not self.failures
+
+    def as_dict(self) -> Dict[str, Any]:
+        return {"axis_accuracy": self.axis_accuracy,
+                "offset_mae": self.offset_mae,
+                "axis_accuracy_gate": GATE_AXIS_ACCURACY,
+                "offset_mae_gate": GATE_OFFSET_MAE,
+                "passed": self.passed,
+                "failures": list(self.failures)}
+
+
+def check_acceptance(metrics: Mapping[str, float],
+                     axis_gate: float = GATE_AXIS_ACCURACY,
+                     mae_gate: float = GATE_OFFSET_MAE) -> GateResult:
+    failures: List[str] = []
+    acc = float(metrics["axis_accuracy"])
+    mae = float(metrics["offset_mae"])
+    if not acc > axis_gate:
+        failures.append(f"axis accuracy {acc:.4f} is not > {axis_gate:.2f}")
+    if not mae < mae_gate:
+        failures.append(f"offset MAE {mae:.4f} is not < {mae_gate:.2f}")
+    return GateResult(axis_accuracy=acc, offset_mae=mae, failures=failures)
+
+
+# ---------------------------------------------------------------------------
+# Training session (the epoch/payload callables train.py asks for)
+# ---------------------------------------------------------------------------
+
+class TrainingSession:
+    """
+    Owns model, optimizer, scheduler, data and the test split across epochs.
+
+    `nosp_train.train.run` drives the loop (seeding, metrics.csv, checkpoint
+    hashes, early stopping) and calls back into `epoch_fn`; the session keeps
+    the live model so the caller can run the acceptance gates on the *trained*
+    weights after the run finishes, without reloading a checkpoint.
+    """
+
+    def __init__(self, config: ExperimentConfig, bundle: Optional[DataBundle] = None,
+                 device: Optional["torch.device"] = None):
+        _torch_guard()
+        self.config = config
+        self.bundle = bundle if bundle is not None else build_data(config)
+        self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+        self.model = model_from_config(config).to(self.device)
+        optim_cfg = config.section("optim")
+        self.optimizer = torch.optim.AdamW(self.model.parameters(),
+                                           lr=float(optim_cfg["lr"]),
+                                           weight_decay=float(optim_cfg["weight_decay"]))
+        self.scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            self.optimizer, T_max=max(1, int(optim_cfg["epochs"])))
+
+        data_cfg = config.section("data")
+        self.batch_size = int(data_cfg["batch_size"])
+        seed = int(config.seed)
+        self.train_loader = self.bundle.loader("train", self.batch_size, True, seed)
+        self.val_loader = self.bundle.loader("val", self.batch_size, False, seed)
+        self.test_loader = self.bundle.loader("test", self.batch_size, False, seed)
+
+        loss_cfg = config.section("loss")
+        self.loss_kind = str(loss_cfg["kind"])
+        self.tau = float(loss_cfg["tau"])
+        self.lambda_offset = float(loss_cfg["lambda_offset"])
+        self.t_grid = torch.as_tensor(self.bundle.t_grid, dtype=torch.float32,
+                                      device=self.device)
+
+    # -- epoch callbacks for train.run --------------------------------------
+    def epoch_fn(self, epoch: int, ctx: Mapping[str, Any]) -> Dict[str, float]:
+        metrics = self.train_epoch()
+        val = self.evaluate_split("val")
+        self.scheduler.step()
+        out = {
+            "train_loss": metrics["loss"],
+            "train_ce": metrics["ce"],
+            "train_offset": metrics["offset"],
+            "val_loss": val["loss"],
+            "val_axis_accuracy": val["axis_accuracy"],
+            "val_offset_mae": val["offset_mae"],
+            "val_expected_cost_ratio": val["expected_cost_ratio"],
+            "lr": float(self.optimizer.param_groups[0]["lr"]),
+        }
+        if "expected_cost" in metrics:
+            out["train_expected_cost"] = metrics["expected_cost"]
+        return out
+
+    def payload_fn(self) -> Mapping[str, Any]:
+        return {k: v.detach().cpu() for k, v in self.model.state_dict().items()}
+
+    # -- internals ---------------------------------------------------------
+    def train_epoch(self) -> Dict[str, float]:
+        self.model.train()
+        n = 0
+        agg: Dict[str, float] = {}
+        for batch in self.train_loader:
+            batch = {k: v.to(self.device) for k, v in batch.items()}
+            self.optimizer.zero_grad(set_to_none=True)
+            logits, offset = self.model(batch["pose"])
+            total, parts = compute_loss(self.loss_kind, logits, offset, batch,
+                                        self.t_grid, tau=self.tau,
+                                        lambda_offset=self.lambda_offset)
+            total.backward()
+            self.optimizer.step()
+
+            b = batch["pose"].shape[0]
+            n += b
+            agg["loss"] = agg.get("loss", 0.0) + float(total.detach()) * b
+            for key, value in parts.items():
+                agg[key] = agg.get(key, 0.0) + value * b
+        return {k: v / max(1, n) for k, v in agg.items()}
+
+    def evaluate_split(self, name: str) -> Dict[str, float]:
+        loader = {"train": self.train_loader, "val": self.val_loader,
+                  "test": self.test_loader}[name]
+        return evaluate(self.model, loader, self.bundle.t_grid, tau=self.tau,
+                        lambda_offset=self.lambda_offset,
+                        loss_kind=self.loss_kind, device=self.device)
+
+    def evaluate_test(self) -> Dict[str, float]:
+        return self.evaluate_split("test")
+
+    def acceptance(self) -> GateResult:
+        return check_acceptance(self.evaluate_test())
+
+
+def make_epoch_functions(config: ExperimentConfig,
+                         session: Optional[TrainingSession] = None
+                         ) -> Tuple[Any, Any, TrainingSession]:
+    """
+    (epoch_fn, payload_fn, session) for `nosp_train.train.run`.
+
+    Returned as a triple so a caller that wants the trained weights (the CLI's
+    acceptance gates) gets the session back instead of having to rebuild it.
+    """
+    _torch_guard()
+    session = session or TrainingSession(config)
+    return session.epoch_fn, session.payload_fn, session

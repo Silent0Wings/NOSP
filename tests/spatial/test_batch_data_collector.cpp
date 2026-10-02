@@ -1,0 +1,589 @@
+// Tests for nosp::spatial::BatchDataCollector — plan_batch_data_collector.md
+// section 5 (matrix T1-T7). Self-contained CHECK harness (house pattern),
+// own main(). Target: nosp_collector_tests (CMakeLists.txt already wired).
+//
+// BLIND-DESIGN NOTE: this suite was authored WITHOUT reading
+// src/spatial/BatchDataCollector.cpp or DatagenMain.cpp (both are being
+// written by a parallel agent under the same batch), strictly against the
+// frozen headers (BatchDataCollector.hpp / DatasetSchema.hpp) and plan
+// sections 3/4/5. Assertions whose exact semantics are implementation-defined
+// — especially T4 (sidecar layout) and T5 (how refusal surfaces from a
+// [[nodiscard]] CollectStats with no exceptions by repo style) — carry
+// inline comments stating the assumed contract; adjust them to the
+// implementation's actual refusal/sidecar signal if they trip.
+
+#include "nosp/spatial/BatchDataCollector.hpp"
+#include "nosp/spatial/DatasetSchema.hpp"
+#include "nosp/spatial/TraversalKernel.hpp"
+
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <random>
+#include <string>
+#include <system_error>
+#include <thread>
+#include <vector>
+
+namespace fs = std::filesystem;
+
+using nosp::spatial::BatchDataCollector;
+using nosp::spatial::CollectStats;
+using nosp::spatial::DatasetFile;
+using nosp::spatial::DatasetGenConfig;
+using nosp::spatial::DatasetHeader;
+using nosp::spatial::DatasetRecord;
+using nosp::spatial::Triangle;
+
+namespace {
+
+int g_failures = 0;
+int g_checks = 0;
+
+#define CHECK(cond)                                                                  \
+    do {                                                                             \
+        ++g_checks;                                                                  \
+        if (!(cond)) {                                                               \
+            ++g_failures;                                                            \
+            std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);     \
+        }                                                                            \
+    } while (0)
+
+// ---------------------------------------------------------------------------
+// Temp-artifact helpers. Every run writes under std::filesystem::
+// temp_directory_path() with a "nosp_bdc_" prefix and is removed at the end
+// of its test unless NOSP_KEEP_TEST_FILES=1 (Cleanup mirrors the pattern in
+// tests/camera/test_pose_serializer.cpp).
+// ---------------------------------------------------------------------------
+
+/// Remove a dataset plus BOTH plausible sidecar spellings (plan 4.3 writes
+/// "PATH.ckpt" — append ".ckpt" to the full path — but the exact filename is
+/// not frozen, so we clear "x.nospds.ckpt" and the extension-replaced
+/// "x.ckpt" alike).
+void RemoveQuiet(const fs::path& p) {
+    std::error_code ec;
+    fs::remove(p, ec);
+    fs::remove(fs::path(p.string() + ".ckpt"), ec);
+    fs::remove(fs::path(p).replace_extension(".ckpt"), ec);
+}
+
+/// Delete test artifacts unless NOSP_KEEP_TEST_FILES=1 (prints kept paths).
+void Cleanup(const fs::path& p) {
+    const char* keep = std::getenv("NOSP_KEEP_TEST_FILES");
+    if (keep && keep[0] == '1') {
+        std::printf("kept: %s\n", p.string().c_str());
+        const fs::path sideA(p.string() + ".ckpt");
+        const fs::path sideB = fs::path(p).replace_extension(".ckpt");
+        if (fs::exists(sideA)) std::printf("kept: %s\n", sideA.string().c_str());
+        if (fs::exists(sideB) && sideB != sideA)
+            std::printf("kept: %s\n", sideB.string().c_str());
+        return;
+    }
+    RemoveQuiet(p);
+}
+
+fs::path TempPath(const char* name) {
+    return fs::temp_directory_path() / name;
+}
+
+/// Slurp a file as raw bytes (empty vector == missing/unreadable).
+std::vector<char> ReadBytes(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    if (!in.is_open()) return {};
+    return std::vector<char>(std::istreambuf_iterator<char>(in),
+                             std::istreambuf_iterator<char>());
+}
+
+bool FilesIdentical(const fs::path& a, const fs::path& b) {
+    const std::vector<char> ba = ReadBytes(a);
+    const std::vector<char> bb = ReadBytes(b);
+    if (ba.empty() || ba.size() != bb.size()) return false;
+    return std::memcmp(ba.data(), bb.data(), ba.size()) == 0;
+}
+
+/// True iff DatasetFile::Read accepts the file (magic/version/size/CRC all
+/// pass) — the schema-level "healthy" oracle used by T5.
+bool HealthyDataset(const fs::path& p) {
+    DatasetHeader hdr{};
+    std::vector<DatasetRecord> recs;
+    return DatasetFile::Read(p, hdr, recs, nullptr);
+}
+
+/// Flip one byte in place (xor 0xFF). Returns false if the file could not be
+/// opened/seeked.
+bool CorruptByte(const fs::path& p, std::size_t offset) {
+    std::fstream f(p, std::ios::in | std::ios::out | std::ios::binary);
+    if (!f.is_open()) return false;
+    f.seekg(static_cast<std::streamoff>(offset));
+    char c = 0;
+    f.read(&c, 1);
+    if (f.gcount() != 1) return false;
+    c = static_cast<char>(c ^ 0xFF);
+    f.seekp(static_cast<std::streamoff>(offset));
+    f.write(&c, 1);
+    f.flush();
+    return f.good();
+}
+
+// ---------------------------------------------------------------------------
+// T6 — progress callback capture. Collect takes a PLAIN FUNCTION POINTER
+// (no captures possible), so state lives in file-static storage.
+// ---------------------------------------------------------------------------
+static std::vector<std::uint32_t> g_progDone;
+static std::vector<std::uint32_t> g_progTotal;
+static std::vector<std::thread::id> g_progThread;
+
+static void CaptureProgress(std::uint32_t done, std::uint32_t total) {
+    g_progDone.push_back(done);
+    g_progTotal.push_back(total);
+    g_progThread.push_back(std::this_thread::get_id());
+}
+
+static void ResetProgress() {
+    g_progDone.clear();
+    g_progTotal.clear();
+    g_progThread.clear();
+}
+
+// ---------------------------------------------------------------------------
+// Shared fixtures.
+// ---------------------------------------------------------------------------
+
+/// Deterministic synthetic scene (same generator style as the other spatial
+/// test fixtures — std::mt19937, seed-driven). Small on purpose: T2's 5,000
+/// views must finish inside the suite budget, and per-view cost scales with
+/// scene size.
+std::vector<Triangle> MakeSyntheticScene(unsigned seed) {
+    std::mt19937 rng(seed);
+    std::uniform_real_distribution<float> px(-2.0f, 2.0f);
+    std::uniform_real_distribution<float> py(-1.0f, 1.0f);
+    std::uniform_real_distribution<float> pz(-2.0f, 2.0f);
+    std::uniform_real_distribution<float> off(-0.12f, 0.12f);
+
+    std::vector<Triangle> tris;
+    tris.reserve(60);
+    for (int i = 0; i < 60; ++i) {
+        const float cx = px(rng), cy = py(rng), cz = pz(rng);
+        Triangle t;
+        t.v0 = { cx + off(rng), cy + off(rng), cz + off(rng) };
+        t.v1 = { cx + off(rng), cy + off(rng), cz + off(rng) };
+        t.v2 = { cx + off(rng), cy + off(rng), cz + off(rng) };
+        tris.push_back(t);
+    }
+    return tris;
+}
+
+/// Base config for the fast tests: rayGrid = 16 is the profiler's floor
+/// (clamped [16,128], plan 4.1) and keeps every small run sub-second.
+DatasetGenConfig MakeConfig(const fs::path& out, std::uint32_t views) {
+    DatasetGenConfig cfg;
+    cfg.outputPath = out;
+    cfg.viewCount = views;
+    cfg.rayGrid = 16;
+    cfg.gridSteps = 50; // default -> 3*(50+1) = 153 candidates == kCandidateCount
+    cfg.seed = 1337;
+    return cfg;
+}
+
+// ---------------------------------------------------------------------------
+// T1 — thread-count-invariance (plan matrix row T1; todo L383). THE core
+// property: the state-array ordered writer (plan 4.2) must emit records in
+// strict ascending viewId order regardless of how workers claim them, so the
+// full file bytes are identical for threadCount = 1, 2, 7.
+// ---------------------------------------------------------------------------
+void TestThreadCountInvariance() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const std::uint32_t kViews = 48;
+
+    const fs::path p1 = TempPath("nosp_bdc_t1_t1.nospds");
+    const fs::path p2 = TempPath("nosp_bdc_t1_t2.nospds");
+    const fs::path p7 = TempPath("nosp_bdc_t1_t7.nospds");
+    RemoveQuiet(p1); RemoveQuiet(p2); RemoveQuiet(p7);
+
+    const std::uint32_t threads[3] = { 1, 2, 7 };
+    const fs::path paths[3] = { p1, p2, p7 };
+    CollectStats stats[3];
+
+    for (int i = 0; i < 3; ++i) {
+        DatasetGenConfig cfg = MakeConfig(paths[i], kViews);
+        cfg.threadCount = threads[i];
+        stats[i] = BatchDataCollector::Collect(cfg, scene);
+        CHECK(stats[i].viewsCompleted == kViews);
+        CHECK(stats[i].recordsWritten == kViews);
+    }
+
+    // Full-file byte identity, pairwise across all three thread counts.
+    const std::vector<char> b1 = ReadBytes(p1);
+    const std::vector<char> b2 = ReadBytes(p2);
+    const std::vector<char> b7 = ReadBytes(p7);
+    CHECK(!b1.empty() && !b2.empty() && !b7.empty());
+    CHECK(b1.size() == b2.size() && b2.size() == b7.size());
+    CHECK(FilesIdentical(p1, p2));
+    CHECK(FilesIdentical(p1, p7));
+
+    // CRC over the file bytes AND the CollectStats-reported stream CRC both
+    // equal across thread counts.
+    const std::uint32_t c1 = nosp::spatial::ComputeCRC32(b1.data(), b1.size());
+    const std::uint32_t c2 = nosp::spatial::ComputeCRC32(b2.data(), b2.size());
+    const std::uint32_t c7 = nosp::spatial::ComputeCRC32(b7.data(), b7.size());
+    CHECK(c1 == c2 && c2 == c7);
+    CHECK(stats[0].crc32 == stats[1].crc32 && stats[1].crc32 == stats[2].crc32);
+
+    std::printf("thread-count-invariance: t=1/2/7 byte-identical, %u bytes, "
+                "crc=0x%08X (PASS)\n", static_cast<unsigned>(b1.size()), c1);
+
+    Cleanup(p1); Cleanup(p2); Cleanup(p7);
+}
+
+// ---------------------------------------------------------------------------
+// T2 — record-count-and-validity (M1: >= 5,000 records, plan matrix row T2).
+// One record per VIEW (plan 4.1), so 5,000 records needs viewCount = 5,000.
+// rayGrid is already at its 16 floor and the scene is tiny to keep this run
+// inside the ~20 s sub-budget; elapsed time is printed for the record.
+// ---------------------------------------------------------------------------
+void TestRecordCountAndValidity() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const std::uint32_t kViews = 5000;
+
+    const fs::path p = TempPath("nosp_bdc_t2.nospds");
+    RemoveQuiet(p);
+
+    DatasetGenConfig cfg = MakeConfig(p, kViews);
+    cfg.threadCount = 0; // hardware_concurrency: parallelise the big run
+
+    const auto t0 = std::chrono::steady_clock::now();
+    const CollectStats stats = BatchDataCollector::Collect(cfg, scene);
+    const double elapsedMs = std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - t0).count();
+
+    // M1 acceptance: >= 5,000 records (plan section 7).
+    CHECK(stats.recordsWritten >= 5000);
+    CHECK(stats.viewsCompleted == kViews);
+    CHECK(stats.recordsWritten == kViews); // one record per view
+
+    DatasetHeader hdr{};
+    std::vector<DatasetRecord> recs;
+    std::string err;
+    const bool ok = DatasetFile::Read(p, hdr, recs, &err);
+    if (!ok) std::fprintf(stderr, "DatasetFile::Read failed: %s\n", err.c_str());
+    CHECK(ok);
+    CHECK(hdr.recordCount == recs.size());
+    CHECK(recs.size() >= 5000);
+    CHECK(hdr.recordCount == stats.recordsWritten);
+
+    // viewId (= pose.viewpointId): strictly ascending (implies unique) and
+    // every id in [0, totalViews). With count == 5000 strictly-ascending ids
+    // in range, the id set is exactly {0..4999}.
+    bool ascending = true;
+    bool inRange = true;
+    for (std::size_t i = 0; i < recs.size(); ++i) {
+        const std::uint32_t id = recs[i].pose.viewpointId;
+        if (i > 0 && !(id > recs[i - 1].pose.viewpointId)) ascending = false;
+        if (id >= kViews) inRange = false;
+    }
+    CHECK(ascending);
+    CHECK(inRange);
+
+    if (elapsedMs > 20000.0) {
+        std::printf("record-count: NOTE — big run took %.1f s (>20 s budget); "
+                    "consider lowering gridSteps if this recurs\n",
+                    elapsedMs / 1000.0);
+    }
+    std::printf("record-count: %zu records / %u views, viewIds 0..%u ascending, "
+                "%.1f s (PASS)\n", recs.size(), kViews,
+                recs.empty() ? 0u : recs.back().pose.viewpointId,
+                elapsedMs / 1000.0);
+
+    Cleanup(p);
+}
+
+// ---------------------------------------------------------------------------
+// T3 — determinism-across-runs (plan matrix row T3): identical config,
+// identical seed, two separate runs -> byte-identical files.
+// ---------------------------------------------------------------------------
+void TestDeterminismAcrossRuns() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const std::uint32_t kViews = 48;
+
+    const fs::path pa = TempPath("nosp_bdc_t3_a.nospds");
+    const fs::path pb = TempPath("nosp_bdc_t3_b.nospds");
+    RemoveQuiet(pa); RemoveQuiet(pb);
+
+    const CollectStats sa = BatchDataCollector::Collect(MakeConfig(pa, kViews), scene);
+    const CollectStats sb = BatchDataCollector::Collect(MakeConfig(pb, kViews), scene);
+    CHECK(sa.viewsCompleted == kViews && sb.viewsCompleted == kViews);
+
+    const std::vector<char> ba = ReadBytes(pa);
+    const std::vector<char> bb = ReadBytes(pb);
+    CHECK(!ba.empty() && ba.size() == bb.size());
+    CHECK(FilesIdentical(pa, pb));
+    CHECK(sa.crc32 == sb.crc32);
+
+    std::printf("determinism-across-runs: run A == run B, %u bytes, crc=0x%08X "
+                "(PASS)\n", static_cast<unsigned>(ba.size()), sa.crc32);
+
+    Cleanup(pa); Cleanup(pb);
+}
+
+// ---------------------------------------------------------------------------
+// T4 — checkpoint-resume (plan matrix row T4 / plan 4.3).
+//
+// DESIGN (documented deviation, sanctioned by the orchestrator): plan row T4
+// trims the .ckpt sidecar to a mid-run state and expects viewsSkipped == K+1.
+// The sidecar's BINARY/TEXT LAYOUT is described only as fields
+// { lastContiguousViewId, recordsWritten, crc32 } (plan 4.3) with no frozen
+// encoding, and we may not read the implementation, so trimming is not
+// testable blind. Instead we exercise the SAME resume/skip path end-to-end
+// via the re-run-resume-over-itself form: a full run leaves a FINAL sidecar
+// (plan 4.3: "Final close: rewrite sidecar with total + final CRC"), and a
+// second Collect with resume=true on the SAME output path must skip ALL
+// views, report viewsSkipped == total, and leave the file byte-identical.
+// This proves (a) resume skips checkpointed views, (b) an already-complete
+// dataset is reproduced, not rewritten or appended to.
+// ---------------------------------------------------------------------------
+void TestCheckpointResume() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const std::uint32_t kViews = 48;
+
+    const fs::path p = TempPath("nosp_bdc_t4.nospds");
+    RemoveQuiet(p);
+
+    DatasetGenConfig cfg = MakeConfig(p, kViews);
+    cfg.checkpointEvery = 4; // frequent flushes -> sidecar exercised during run
+    cfg.resume = false;
+
+    const CollectStats full = BatchDataCollector::Collect(cfg, scene);
+    CHECK(full.viewsCompleted == kViews);
+    CHECK(full.recordsWritten == kViews);
+    const std::vector<char> bytesFull = ReadBytes(p);
+    CHECK(!bytesFull.empty());
+
+    // Sidecar must exist after a completed run (plan 4.3 "Final close"), but
+    // the exact filename is not frozen ("PATH.ckpt" read literally =
+    // append ".ckpt"; extension-replace spelling accepted too).
+    const fs::path sideA(p.string() + ".ckpt");
+    const fs::path sideB = fs::path(p).replace_extension(".ckpt");
+    CHECK(fs::exists(sideA) || fs::exists(sideB));
+
+    cfg.resume = true;
+    const CollectStats resumed = BatchDataCollector::Collect(cfg, scene);
+
+    // The complete dataset must be skipped view-for-view...
+    CHECK(resumed.viewsSkipped == kViews);
+    // ...and nothing re-collected (if the implementation instead reports
+    // skipped views inside viewsCompleted, relax this to
+    // resumed.viewsCompleted == 0 || resumed.viewsSkipped == kViews and say
+    // so in the failure output).
+    CHECK(resumed.viewsCompleted == 0);
+    // Final CRC re-reported for the unchanged stream.
+    CHECK(resumed.crc32 == full.crc32);
+    // File byte-identical to the uninterrupted run: no append, no rewrite.
+    const std::vector<char> bytesResume = ReadBytes(p);
+    CHECK(bytesResume.size() == bytesFull.size());
+    CHECK(bytesResume.size() == bytesFull.size() &&
+          std::memcmp(bytesResume.data(), bytesFull.data(),
+                      bytesResume.size()) == 0);
+
+    std::printf("checkpoint-resume: skipped %u/%u views, file unchanged, "
+                "crc=0x%08X (PASS)\n", resumed.viewsSkipped, kViews,
+                resumed.crc32);
+
+    Cleanup(p);
+}
+
+// ---------------------------------------------------------------------------
+// T5 — crc-detection (plan matrix row T5 / plan 4.3 "validate crc by
+// re-reading the file records").
+//
+// BLIND-DESIGN NOTE (orchestrator): Collect is [[nodiscard]] CollectStats,
+// the repo forbids exceptions, and plan 4.3 says corrupt input must be
+// REFUSED "with error" — but refusal has no frozen surface. We assume
+// refusal looks like zero work (recordsWritten == 0 && crc32 == 0) and pin
+// the invariant that IS documented: NO SILENT SUCCESS. If the implementation
+// surfaces refusal differently (e.g. viewsSkipped == total + crc32 == 0) or
+// detects-and-regenerates (viewsCompleted == total but file repaired), the
+// disjunctions below still hold where correct; adjust the printed stats
+// assertions if a failure here is tripped by a legitimate refusal shape.
+// ---------------------------------------------------------------------------
+void TestCrcDetection() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const std::uint32_t kViews = 48;
+
+    const fs::path p = TempPath("nosp_bdc_t5.nospds");
+    RemoveQuiet(p);
+
+    DatasetGenConfig cfg = MakeConfig(p, kViews);
+    cfg.checkpointEvery = 4;
+    const CollectStats full = BatchDataCollector::Collect(cfg, scene);
+    CHECK(full.viewsCompleted == kViews);
+    CHECK(full.recordsWritten == kViews);
+
+    // Corrupt ONE byte inside the first record payload (past the 64-byte
+    // header) so only CRC validation — not magic/size checks — can catch it.
+    CHECK(HealthyDataset(p)); // precondition: pristine file reads clean
+    const bool flipped = CorruptByte(p, sizeof(DatasetHeader) + 8);
+    CHECK(flipped);
+    CHECK(!HealthyDataset(p)); // the flip really landed (T5 is not vacuous)
+
+    cfg.resume = true;
+    const CollectStats stats = BatchDataCollector::Collect(cfg, scene);
+    const bool repaired = HealthyDataset(p);
+
+    // PRIMARY (plan T5 "never silently proceeds"): a full-looking collection
+    // of a corrupt file without repairing it is a failure.
+    CHECK(!(stats.viewsCompleted == kViews) || repaired);
+    // Refusal-or-repair: either the run wrote nothing into the corrupt file
+    // (refused before touching it) or it left a schema-valid file behind.
+    CHECK(stats.recordsWritten == 0 || repaired);
+    // Assumed refusal shape (see BLIND-DESIGN NOTE above — ADJUST this one to
+    // the implementation's actual refusal signal if it trips): zero work AND
+    // zero reported CRC, OR the file is schema-valid again. A run that reports
+    // a nonzero final CRC while the file on disk is still corrupt CLAIMED
+    // SUCCESS without ever validating it — that is the silent-success bug T5
+    // exists to catch.
+    CHECK(stats.crc32 == 0 || repaired);
+
+    std::printf("crc-detection: resume-after-corrupt -> completed=%u skipped=%u "
+                "written=%llu crc=0x%08X fileHealthy=%d\n",
+                stats.viewsCompleted, stats.viewsSkipped,
+                static_cast<unsigned long long>(stats.recordsWritten),
+                stats.crc32, repaired ? 1 : 0);
+
+    Cleanup(p);
+}
+
+// ---------------------------------------------------------------------------
+// T6 — progress-callback (plan matrix row T6 / plan 4.3): invoked with
+// done = 1..total exactly once each, strictly monotone, and from ONE thread
+// (the writer) only.
+// ---------------------------------------------------------------------------
+void TestProgressCallback() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const std::uint32_t kViews = 48;
+
+    const fs::path p = TempPath("nosp_bdc_t6.nospds");
+    RemoveQuiet(p);
+
+    ResetProgress();
+    DatasetGenConfig cfg = MakeConfig(p, kViews);
+    cfg.threadCount = 3; // concurrency below, single-threaded callback above
+    const CollectStats stats =
+        BatchDataCollector::Collect(cfg, scene, &CaptureProgress);
+
+    CHECK(stats.viewsCompleted == kViews);
+    CHECK(g_progDone.size() == kViews); // exactly one callback per view
+    CHECK(g_progTotal.size() == kViews);
+
+    bool exactSequence = true; // done == 1,2,3,...,total in order (=> no dups,
+                               // no gaps, monotone — all three at once)
+    bool totalsOk = true;
+    for (std::size_t i = 0; i < g_progDone.size(); ++i) {
+        if (g_progDone[i] != static_cast<std::uint32_t>(i + 1)) exactSequence = false;
+        if (g_progTotal[i] != kViews) totalsOk = false;
+    }
+    CHECK(exactSequence);
+    CHECK(totalsOk);
+
+    // Single-thread assertion: every callback from the same (writer) thread.
+    bool singleThread = !g_progThread.empty();
+    for (std::size_t i = 1; i < g_progThread.size(); ++i) {
+        if (g_progThread[i] != g_progThread[0]) singleThread = false;
+    }
+    CHECK(singleThread);
+
+    std::printf("progress-callback: %zu callbacks, 1..%u exact, single writer "
+                "thread (PASS)\n", g_progDone.size(), kViews);
+
+    Cleanup(p);
+}
+
+// ---------------------------------------------------------------------------
+// T7 — cli-smoke (plan matrix row T7 / plan section 3 CLI). Runs the built
+// nosp_datagen relative to the CURRENT DIRECTORY (ctest runs the test from
+// the build dir). TOLERANT: if the binary is absent (target not configured —
+// DatagenMain.cpp is conditional in CMake), the step is SKIPPED, not failed.
+// ---------------------------------------------------------------------------
+void TestCliSmoke() {
+    // Locate the executable: bare name first, then "./"-form, .exe and
+    // extension-less spellings for portability across generators.
+    const char* candidates[] = {
+        "nosp_datagen.exe", ".\\nosp_datagen.exe",
+        "nosp_datagen", "./nosp_datagen",
+    };
+    fs::path exe;
+    for (const char* c : candidates) {
+        std::error_code ec;
+        if (fs::exists(c, ec)) { exe = c; break; }
+    }
+    if (exe.empty()) {
+        std::printf("cli-smoke: skipped (nosp_datagen binary not found in cwd)\n");
+        return;
+    }
+
+    auto quote = [](const std::string& s) { return "\"" + s + "\""; };
+    // Windows cmd.exe /c quote-stripping pitfall: a command that BOTH starts
+    // and ends with a quote while containing inner quotes gets the first and
+    // last quote stripped, breaking the exe path. Canonical fix: wrap the
+    // ENTIRE command in one more pair so cmd strips only the outer pair.
+    // (This is why the suite passed from the repo root — where the bare name
+    // was skipped — but failed under ctest's build-dir cwd.)
+    auto shellCmd = [&](const std::string& inner) { return "\"" + inner + "\""; };
+
+    // Happy path: --views 4 --threads 2 --out <temp> -> exit 0, schema-valid.
+    const fs::path out = TempPath("nosp_bdc_t7.nospds");
+    RemoveQuiet(out);
+    std::string cmd = shellCmd(quote(exe.string()) +
+                               " --views 4 --threads 2 --out " +
+                               quote(out.string()));
+    const int rcOk = std::system(cmd.c_str());
+    CHECK(rcOk == 0);
+    CHECK(fs::exists(out));
+
+    DatasetHeader hdr{};
+    std::vector<DatasetRecord> recs;
+    std::string err;
+    const bool ok = DatasetFile::Read(out, hdr, recs, &err);
+    if (!ok) std::fprintf(stderr, "cli output failed DatasetFile::Read: %s\n",
+                          err.c_str());
+    CHECK(ok);
+    CHECK(recs.size() == 4);
+    CHECK(hdr.recordCount == 4);
+
+    // Unknown flag -> nonzero exit (plan section 3: "exit 0 on success,
+    // nonzero + message on validation failure").
+    const fs::path outBad = TempPath("nosp_bdc_t7_bad.nospds");
+    RemoveQuiet(outBad);
+    std::string cmdBad = shellCmd(quote(exe.string()) +
+                                  " --views 4 --definitely-not-a-real-flag --out " +
+                                  quote(outBad.string()));
+    const int rcBad = std::system(cmdBad.c_str());
+    CHECK(rcBad != 0);
+
+    std::printf("cli-smoke: exit=%d (valid run), exit=%d (unknown flag), "
+                "%zu records (PASS)\n", rcOk, rcBad, recs.size());
+
+    Cleanup(out); Cleanup(outBad);
+}
+
+} // namespace
+
+int main() {
+    std::printf("Running batch-data-collector tests...\n");
+    std::fflush(nullptr);
+
+    TestThreadCountInvariance();
+    TestRecordCountAndValidity();
+    TestDeterminismAcrossRuns();
+    TestCheckpointResume();
+    TestCrcDetection();
+    TestProgressCallback();
+    TestCliSmoke();
+
+    std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
+    return g_failures == 0 ? 0 : 1;
+}

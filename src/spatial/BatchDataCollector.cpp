@@ -1,0 +1,504 @@
+#include "nosp/spatial/BatchDataCollector.hpp"
+
+#include "nosp/camera/OrbitRig.hpp"
+#include "nosp/spatial/DatasetSchema.hpp"
+#include "nosp/spatial/OptimalSliceEvaluator.hpp"
+
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <mutex>
+#include <stdexcept>
+#include <thread>
+
+namespace nosp::spatial {
+
+namespace {
+
+using Clock = std::chrono::steady_clock;
+
+/// Camera pose record for view `id`, using the frozen datagen convention
+/// (plan_batch_data_collector §3): dir = normalize(target - position),
+/// yaw = atan2(dir.z, dir.x), pitch = asin(dir.y), quaternion
+/// q = Ry(yaw) * Rx(pitch), canonicalized to qw >= 0. Pure double math;
+/// deterministic across platforms and thread counts.
+CameraPoseRecord MakePoseRecord(const Camera3D& cam, std::uint32_t id) {
+    CameraPoseRecord rec{};
+    rec.posX = cam.position.x;
+    rec.posY = cam.position.y;
+    rec.posZ = cam.position.z;
+    rec.fov = cam.fovy;
+    rec.viewpointId = id;
+
+    const double dx = double(cam.target.x) - double(cam.position.x);
+    const double dy = double(cam.target.y) - double(cam.position.y);
+    const double dz = double(cam.target.z) - double(cam.position.z);
+    const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
+    double ux = 0.0, uy = 0.0, uz = -1.0;
+    if (len > 1e-12) {
+        ux = dx / len;
+        uy = dy / len;
+        uz = dz / len;
+    }
+
+    const double yaw = std::atan2(uz, ux);
+    const double sy = std::max(-1.0, std::min(1.0, uy));
+    const double pitch = std::asin(sy);
+
+    const double cy = std::cos(yaw * 0.5);
+    const double wy = std::sin(yaw * 0.5);
+    const double cp = std::cos(pitch * 0.5);
+    const double sp = std::sin(pitch * 0.5);
+
+    // q = Ry(yaw) * Rx(pitch) = (cy*cp, cy*sp, wy*cp, -wy*sp)
+    double w = cy * cp;
+    double x = cy * sp;
+    double y = wy * cp;
+    double z = -wy * sp;
+    if (w < 0.0) { // canonical hemisphere: qw >= 0
+        w = -w; x = -x; y = -y; z = -z;
+    }
+
+    rec.rotW = float(w);
+    rec.rotX = float(x);
+    rec.rotY = float(y);
+    rec.rotZ = float(z);
+    return rec;
+}
+
+/// Write the final 64-byte header (count, CRC, grid descriptor) at offset 0.
+[[nodiscard]] bool PatchHeader(const std::filesystem::path& path,
+                               std::uint32_t recordCount,
+                               std::uint32_t payloadCrc32) {
+    DatasetHeader hdr{};
+    hdr.recordCount = recordCount;
+    hdr.recordSize = static_cast<std::uint32_t>(sizeof(DatasetRecord));
+    hdr.payloadCrc32 = payloadCrc32;
+
+    std::fstream fh(path, std::ios::in | std::ios::out | std::ios::binary);
+    if (!fh) return false;
+    fh.seekp(0);
+    fh.write(reinterpret_cast<const char*>(&hdr), sizeof(hdr));
+    fh.flush();
+    return fh.good();
+}
+
+/// Write the checkpoint sidecar (truncating any previous one).
+[[nodiscard]] bool WriteSidecar(const std::filesystem::path& path,
+                                std::uint32_t lastViewId,
+                                std::uint64_t recordsWritten,
+                                std::uint32_t crc32) {
+    CheckpointSidecar ck{};
+    ck.magic = BatchDataCollector::kCheckpointMagic;
+    ck.lastViewId = lastViewId;
+    ck.recordsWritten = recordsWritten;
+    ck.crc32 = crc32;
+    ck.reserved = 0;
+
+    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    if (!out) return false;
+    out.write(reinterpret_cast<const char*>(&ck), sizeof(ck));
+    return out.good();
+}
+
+/// CRC32 over the first `recordCount` record bytes of the file (chunked).
+[[nodiscard]] bool CrcFileRecords(const std::filesystem::path& path,
+                                  std::uint64_t recordCount,
+                                  std::uint32_t& outCrc) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return false;
+    in.seekg(static_cast<std::streamoff>(sizeof(DatasetHeader)));
+
+    std::vector<char> buf(64 * 1024);
+    std::uint64_t remaining = recordCount * sizeof(DatasetRecord);
+    std::uint32_t crc = 0;
+    while (remaining > 0) {
+        const std::size_t chunk = static_cast<std::size_t>(
+            std::min<std::uint64_t>(remaining, buf.size()));
+        in.read(buf.data(), static_cast<std::streamsize>(chunk));
+        if (in.gcount() != static_cast<std::streamsize>(chunk)) return false;
+        crc = ComputeCRC32(buf.data(), chunk, crc);
+        remaining -= chunk;
+    }
+    outCrc = crc;
+    return true;
+}
+
+} // namespace
+
+std::vector<Triangle> BatchDataCollector::GenerateSyntheticScene(std::uint64_t seed,
+                                                                 std::uint32_t triangleCount) {
+    std::vector<Triangle> tris;
+    if (triangleCount == 0) return tris;
+    tris.reserve(triangleCount);
+
+    // splitmix64: platform-identical integer arithmetic (no libm, no UB).
+    std::uint64_t s = (seed == 0) ? 0x9E3779B97F4A7C15ull : seed;
+    auto nextUnit = [&s]() {
+        s += 0x9E3779B97F4A7C15ull;
+        std::uint64_t z = s;
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+        z = z ^ (z >> 31);
+        return double(z >> 11) * (1.0 / 9007199254740992.0); // [0,1), 2^53
+    };
+
+    // Two clusters around x = -1.5 / +1.5 so axis-0 splits at t ~ 0.5 are
+    // non-degenerate and the SAH headroom is measurable.
+    for (std::uint32_t i = 0; i < triangleCount; ++i) {
+        const bool rightSide = (i % 2) != 0;
+        const float cx = rightSide ? 1.5f : -1.5f;
+        const float x = cx + float(nextUnit() - 0.5) * 0.8f;
+        const float y = float(nextUnit() - 0.5) * 2.0f;
+        const float z = float(nextUnit() - 0.5) * 2.0f;
+        const float sz = 0.08f + 0.04f * float(nextUnit());
+
+        Triangle t{};
+        t.v0 = { x, y, z };
+        t.v1 = { x + sz, y, z };
+        t.v2 = { x + sz * 0.5f, y + sz, z + sz * 0.3f };
+        tris.push_back(t);
+    }
+    return tris;
+}
+
+CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
+                                         std::span<const Triangle> scene,
+                                         void (*progress)(std::uint32_t, std::uint32_t)) {
+    CollectStats stats;
+    const auto fail = [&stats](std::string msg) {
+        stats.ok = false;
+        stats.errorMessage = std::move(msg);
+        return stats;
+    };
+
+    // --- Validation (plan §3: no silent coercion of impossible configs) ----
+    if (scene.empty()) return fail("scene is empty");
+    if (config.viewCount < 1) return fail("viewCount must be >= 1");
+    if (config.gridSteps != 50) {
+        return fail("schema v1 requires gridSteps = 50 (153 candidates); got " +
+                    std::to_string(config.gridSteps));
+    }
+    if (config.rayGrid < 1) return fail("rayGrid must be >= 1");
+
+    const auto t0 = Clock::now();
+
+    const std::filesystem::path outPath = config.outputPath;
+    const std::filesystem::path ckPath(outPath.string() + ".ckpt");
+    if (outPath.has_parent_path()) {
+        std::error_code ec;
+        std::filesystem::create_directories(outPath.parent_path(), ec);
+        // Non-fatal: the open below reports the real failure if this didn't help.
+    }
+
+    // --- Resume state machine (plan §4.3) ---------------------------------
+    std::uint32_t startView = 0;
+    std::uint32_t resumeCrc = 0;
+    const bool fileExists = std::filesystem::exists(outPath);
+    const bool ckExists = std::filesystem::exists(ckPath);
+
+    if (config.resume) {
+        if (fileExists && ckExists) {
+            CheckpointSidecar ck{};
+            {
+                std::ifstream ckIn(ckPath, std::ios::binary);
+                ckIn.read(reinterpret_cast<char*>(&ck), sizeof(ck));
+                if (!ckIn.good() || ck.magic != kCheckpointMagic) {
+                    return fail("resume: corrupt or incompatible checkpoint sidecar");
+                }
+            }
+            if (ck.recordsWritten != static_cast<std::uint64_t>(ck.lastViewId) + 1) {
+                return fail("resume: checkpoint sidecar record count inconsistent");
+            }
+            if (ck.recordsWritten > config.viewCount) {
+                return fail("resume: checkpoint holds more records than requested viewCount");
+            }
+
+            // Header sanity: the sidecar is authoritative for counts.
+            DatasetHeader hdr{};
+            {
+                std::ifstream in(outPath, std::ios::binary);
+                in.read(reinterpret_cast<char*>(&hdr), sizeof(hdr));
+                if (!in.good()) return fail("resume: dataset file smaller than header");
+                const char expectedMagic[8] = { 'N','O','S','P','D','S','\0','\0' };
+                if (std::memcmp(hdr.magic, expectedMagic, 8) != 0) {
+                    return fail("resume: dataset file has invalid magic identifier");
+                }
+                if (hdr.recordSize != sizeof(DatasetRecord)) {
+                    return fail("resume: dataset record size incompatible with this build");
+                }
+            }
+
+            const auto fileSize = std::filesystem::file_size(outPath);
+            const std::uint64_t expected =
+                sizeof(DatasetHeader) + ck.recordsWritten * sizeof(DatasetRecord);
+            if (fileSize < expected) {
+                return fail("resume: dataset file truncated below the checkpoint");
+            }
+            if (fileSize > expected) {
+                // Uncheckpointed tail from an interrupted run: discard it.
+                std::error_code ec;
+                std::filesystem::resize_file(outPath, expected, ec);
+                if (ec) return fail("resume: cannot trim uncheckpointed tail: " + ec.message());
+            }
+
+            std::uint32_t crc = 0;
+            if (!CrcFileRecords(outPath, ck.recordsWritten, crc)) {
+                return fail("resume: failed to read checkpointed records");
+            }
+            if (crc != ck.crc32) {
+                return fail("resume: CRC32 checksum mismatch (corrupt dataset file)");
+            }
+
+            startView = ck.lastViewId + 1;
+            resumeCrc = ck.crc32;
+        } else if (!fileExists) {
+            // Plan §4.3: refuse missing sidecar UNLESS the dataset file is
+            // absent — then this is a fresh start. A stale sidecar left over
+            // from a deleted/cleaned dataset must not block a fresh run.
+            std::error_code ec;
+            std::filesystem::remove(ckPath, ec);
+        } else {
+            return fail("resume: dataset file exists but checkpoint sidecar is missing");
+        }
+    } else if (ckExists) {
+        std::error_code ec;
+        std::filesystem::remove(ckPath, ec); // stale sidecar from a prior run
+    }
+
+    // --- Deterministic scene + orbit (shared read-only) --------------------
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(scene);
+    camera::OrbitParams params{};
+    params.count = static_cast<int>(config.viewCount);
+    params.radius = config.orbitRadius;
+    params.fovyDeg = config.fovyDeg;
+    const auto poses = camera::OrbitRig::Generate(bounds, params);
+    if (poses.size() != static_cast<std::size_t>(config.viewCount)) {
+        return fail("OrbitRig::Generate returned " + std::to_string(poses.size()) +
+                    " poses for viewCount " + std::to_string(config.viewCount));
+    }
+
+    // --- Output stream: append (resume) or create (fresh) ------------------
+    std::ofstream out;
+    if (startView == 0) {
+        out.open(outPath, std::ios::binary | std::ios::trunc);
+        if (!out) return fail("cannot open output file for writing: " + outPath.string());
+        // Placeholder header so a mid-run crash still leaves a magic-valid file.
+        DatasetHeader hdr{};
+        hdr.recordCount = 0;
+        hdr.recordSize = static_cast<std::uint32_t>(sizeof(DatasetRecord));
+        hdr.payloadCrc32 = 0;
+        out.write(reinterpret_cast<const char*>(&hdr), sizeof(hdr));
+        if (!out.good()) return fail("cannot write dataset header");
+    } else {
+        out.open(outPath, std::ios::binary | std::ios::app);
+        if (!out) return fail("cannot reopen output file for appending: " + outPath.string());
+    }
+
+    // --- Finalize-only fast path (resume of a completed run) ---------------
+    const std::uint32_t totalViews = config.viewCount;
+    if (startView >= totalViews) {
+        out.close();
+        if (!PatchHeader(outPath, totalViews, resumeCrc)) {
+            return fail("failed to finalize dataset header");
+        }
+        if (!WriteSidecar(ckPath, totalViews - 1, totalViews, resumeCrc)) {
+            return fail("failed to write final checkpoint sidecar");
+        }
+        stats.recordsWritten = totalViews;
+        stats.viewsSkipped = startView;
+        stats.crc32 = resumeCrc;
+        stats.elapsedMs =
+            std::chrono::duration<double, std::milli>(Clock::now() - t0).count();
+        return stats;
+    }
+
+    // --- Worker pool (plan §4.1): atomic claim, per-worker arenas ---------
+    const std::uint32_t remaining = totalViews - startView;
+    std::uint32_t threadCount = config.threadCount;
+    if (threadCount == 0) threadCount = std::thread::hardware_concurrency();
+    if (threadCount == 0) threadCount = 1;
+    if (threadCount > remaining) threadCount = remaining;
+
+    EvaluatorConfig evalCfg{};
+    evalCfg.stepCount = config.gridSteps;
+    evalCfg.rayGridResolution = config.rayGrid;
+    evalCfg.aspectRatio = config.aspectRatio;
+
+    std::vector<DatasetRecord> slots(totalViews);
+    std::vector<std::atomic<std::uint8_t>> states(totalViews);
+    for (auto& st : states) st.store(0, std::memory_order_relaxed);
+
+    std::atomic<std::uint32_t> claim{startView};
+    std::atomic<bool> aborted{false};
+    std::mutex errMutex;
+    std::string workerError;
+
+    auto worker = [&]() {
+        // Per-worker scratch: allocated ONCE, reused for every claimed view
+        // (zero-alloc-per-view pattern, profiler rules L1-L4).
+        std::vector<Ray> rays;
+        rays.reserve(128 * 128);
+        std::vector<RayHit> hits;
+        std::vector<std::uint32_t> indices(scene.size());
+        BuildArena arena;
+        arena.Reserve(static_cast<std::uint32_t>(scene.size()));
+
+        try {
+            while (!aborted.load(std::memory_order_relaxed)) {
+                const std::uint32_t idx = claim.fetch_add(1, std::memory_order_relaxed);
+                if (idx >= totalViews) break;
+
+                const camera::OrbitPose& pose = poses[idx];
+
+                rays.clear();
+                camera::ViewpointMetricProfiler::GenerateRayGrid(
+                    pose.camera, config.rayGrid, config.aspectRatio, rays, 0);
+                hits.assign(rays.size(), RayHit{});
+
+                const EvaluationResult result = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+                    scene, bounds, rays, hits, indices, arena, evalCfg);
+
+                if (result.costVector.size() != kCandidateCount) {
+                    throw std::runtime_error("candidate cost vector size " +
+                                             std::to_string(result.costVector.size()) +
+                                             " != " + std::to_string(kCandidateCount));
+                }
+
+                DatasetRecord rec{};
+                rec.pose = MakePoseRecord(pose.camera, idx);
+                rec.bestAxis = static_cast<std::uint32_t>(result.bestSplit.axis);
+                rec.bestT = result.bestSplit.offset;
+                rec.bestCost = result.bestSplit.cost;
+                rec.sahCost = result.sahCost;
+                rec.headroomPct = result.headroomPct;
+                rec.nearTie = result.nearTie ? 1u : 0u;
+                std::memcpy(rec.costVector, result.costVector.data(),
+                            kCandidateCount * sizeof(float));
+
+                slots[idx] = rec;
+                states[idx].store(1, std::memory_order_release);
+            }
+        } catch (const std::exception& e) {
+            {
+                std::lock_guard<std::mutex> lock(errMutex);
+                if (workerError.empty()) workerError = e.what();
+            }
+            aborted.store(true, std::memory_order_release);
+        } catch (...) {
+            {
+                std::lock_guard<std::mutex> lock(errMutex);
+                if (workerError.empty()) workerError = "unknown worker exception";
+            }
+            aborted.store(true, std::memory_order_release);
+        }
+    };
+
+    std::vector<std::jthread> pool;
+    pool.reserve(threadCount);
+    for (std::uint32_t i = 0; i < threadCount; ++i) pool.emplace_back(worker);
+
+    // --- Ordered writer (plan §4.2): ascending viewId, state-array spin ---
+    std::uint32_t crc = startView > 0 ? resumeCrc : 0;
+    std::uint32_t written = startView;
+    std::uint32_t writtenThisRun = 0;
+    const std::uint32_t totalThisRun = remaining;
+    double headroomSum = 0.0;
+    const auto writerStart = Clock::now();
+
+    while (written < totalViews) {
+        if (aborted.load(std::memory_order_acquire)) {
+            out.close();
+            std::string msg;
+            {
+                std::lock_guard<std::mutex> lock(errMutex);
+                msg = workerError;
+            }
+            if (msg.empty()) msg = "evaluation worker aborted";
+            return fail("worker failed at view " + std::to_string(written) + ": " + msg);
+        }
+
+        const std::uint8_t st = states[written].load(std::memory_order_acquire);
+        if (st == 0) {
+            std::this_thread::sleep_for(std::chrono::microseconds(100));
+            continue;
+        }
+        if (st == 2) { // belt & braces; worker stores its message first
+            out.close();
+            std::string msg;
+            {
+                std::lock_guard<std::mutex> lock(errMutex);
+                msg = workerError;
+            }
+            if (msg.empty()) msg = "evaluation failed";
+            return fail("worker failed at view " + std::to_string(written) + ": " + msg);
+        }
+
+        const DatasetRecord& rec = slots[written];
+        out.write(reinterpret_cast<const char*>(&rec), sizeof(rec));
+        if (!out.good()) {
+            aborted.store(true, std::memory_order_release); // unblock workers
+            out.close();
+            return fail("I/O error writing record " + std::to_string(written));
+        }
+        crc = ComputeCRC32(&rec, sizeof(rec), crc);
+        headroomSum += double(rec.headroomPct);
+
+        ++written;
+        ++writtenThisRun;
+
+        // Checkpoint every `checkpointEvery` contiguous records (plan §4.3).
+        if (config.checkpointEvery > 0 && (writtenThisRun % config.checkpointEvery == 0)) {
+            out.flush();
+            if (!out.good()) {
+                aborted.store(true, std::memory_order_release);
+                out.close();
+                return fail("I/O error flushing checkpoint at view " + std::to_string(written));
+            }
+            if (!WriteSidecar(ckPath, written - 1, written, crc)) {
+                aborted.store(true, std::memory_order_release);
+                out.close();
+                return fail("cannot write checkpoint sidecar at view " + std::to_string(written));
+            }
+        }
+
+        if (progress) progress(writtenThisRun, totalThisRun);
+
+        // Telemetry every 16 views and at completion (plan §4.4, writer-only).
+        if ((writtenThisRun % 16 == 0) || (written == totalViews)) {
+            const double elapsedSec = std::chrono::duration<double>(Clock::now() - writerStart).count();
+            const double rate = (elapsedSec > 1e-9) ? double(writtenThisRun) / elapsedSec : 0.0;
+            const double remain = double(totalViews - written);
+            const double eta = (rate > 1e-9) ? remain / rate : 0.0;
+            const double meanHeadroom =
+                (writtenThisRun > 0) ? headroomSum / double(writtenThisRun) : 0.0;
+            std::fprintf(stderr,
+                         "[datagen] %u/%u views, %.1f views/s, ETA %.0fs, mean headroom %.1f%%\n",
+                         written, totalViews, rate, eta, meanHeadroom);
+        }
+    }
+
+    out.close();
+
+    // --- Finalize: header patch + sidecar (plan §4.3 final close) ----------
+    if (!PatchHeader(outPath, totalViews, crc)) {
+        return fail("failed to finalize dataset header");
+    }
+    if (!WriteSidecar(ckPath, totalViews - 1, totalViews, crc)) {
+        return fail("failed to write final checkpoint sidecar");
+    }
+
+    stats.ok = true;
+    stats.viewsCompleted = writtenThisRun;
+    stats.viewsSkipped = startView;
+    stats.recordsWritten = totalViews;
+    stats.crc32 = crc;
+    stats.elapsedMs =
+        std::chrono::duration<double, std::milli>(Clock::now() - t0).count();
+    return stats;
+}
+
+} // namespace nosp::spatial

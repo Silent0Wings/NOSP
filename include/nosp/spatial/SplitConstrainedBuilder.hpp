@@ -27,7 +27,9 @@ struct BuildConfig {
 
 /// Reusable build arena: capacities survive across builds, contents do not.
 /// Reserve once per worker; every Build*() clears and reuses storage, so a
-/// warm arena performs zero heap allocations per build (R3).
+/// warm arena performs zero heap allocations for its own scratch (R3) — but
+/// see the CopyOut note on the Build*() entry points: the returned FlatBVH
+/// owns its two vectors, so each build still allocates them.
 struct BuildArena {
     std::vector<BvhNode> nodes;                ///< Emission buffer (preorder)
     std::vector<std::uint32_t> indices;        ///< Scratch: current primitive set
@@ -60,8 +62,12 @@ struct BuildArena {
 class SplitConstrainedBuilder {
 public:
     /// Unconstrained binned-SAH baseline.
-    /// Returns a view into \p arena (arena owns storage; valid until the
-    /// next Build* call on the same arena).
+    /// Returns a FlatBVH BY VALUE: the arena supplies only the scratch, while
+    /// the result's nodes/primIndices vectors are copied out per call
+    /// (SplitConstrainedBuilder.cpp CopyOut — two allocations per build, the
+    /// documented trade-off for a value-returning API). Both Build*() entry
+    /// points have that cost, so callers measuring per-refit allocations
+    /// should budget for it rather than expect an arena-backed view.
     [[nodiscard]] static FlatBVH BuildDefaultSAH(std::span<const Triangle> tris,
                                                  const BuildConfig& cfg,
                                                  BuildArena& arena);

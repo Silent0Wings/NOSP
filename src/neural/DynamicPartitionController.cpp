@@ -1,0 +1,564 @@
+#include "nosp/neural/DynamicPartitionController.hpp"
+
+#include <chrono>
+#include <cmath>
+#include <cstdarg>
+#include <cstdio>
+#include <exception>
+
+// NOTE on ModelSource: DynamicPartitionController::ModelSource() (the getter)
+// shadows the namespace-scope ModelSource enum for every lookup inside class
+// scope, so this file spells each use fully qualified
+// (nosp::neural::ModelSource::...). See the getter comment in the header.
+
+namespace nosp::neural {
+
+namespace {
+
+constexpr double kPi = 3.14159265358979323846;
+constexpr double kRadToDeg = 180.0 / kPi;
+
+/// Local geometry helpers — repo R6 forbids raylib FUNCTION calls on hot
+/// paths, and these three ops are trivial POD math anyway.
+[[nodiscard]] inline float Dot3(const Vector3& a, const Vector3& b) noexcept {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+[[nodiscard]] inline float Length3(const Vector3& v) noexcept {
+    return std::sqrt(Dot3(v, v));
+}
+
+[[nodiscard]] inline Vector3 Sub3(const Vector3& a, const Vector3& b) noexcept {
+    return { a.x - b.x, a.y - b.y, a.z - b.z };
+}
+
+[[nodiscard]] inline float GetComp(const Vector3& v, int axis) noexcept {
+    switch (axis) {
+        case 0:  return v.x;
+        case 1:  return v.y;
+        default: return v.z;
+    }
+}
+
+inline void SetComp(Vector3& v, int axis, float value) noexcept {
+    switch (axis) {
+        case 0:  v.x = value; break;
+        case 1:  v.y = value; break;
+        default: v.z = value; break;
+    }
+}
+
+/// Name() that tolerates a null predictor (quoted into LastError()).
+[[nodiscard]] inline const char* NameOf(const SplitPredictor* predictor) noexcept {
+    const char* name = (predictor != nullptr) ? predictor->Name() : nullptr;
+    return (name != nullptr && name[0] != '\0') ? name : "<unnamed>";
+}
+
+} // namespace
+
+// --- Construction ------------------------------------------------------------
+
+DynamicPartitionController::DynamicPartitionController()
+    : DynamicPartitionController(Config{}) {}
+
+DynamicPartitionController::DynamicPartitionController(const Config& config)
+    : config_(config) {
+    // Reserve the logits scratch HERE so the first Refit's Predict cannot
+    // allocate (the warm zero-alloc refit then starts from a full set of
+    // controller-owned buffers). Everything else — arena, tree — grows on
+    // the first Refit, where the input size is finally known.
+    prediction_.axisLogits.reserve(3);
+
+#ifdef NOSP_ENABLE_ONNXRUNTIME
+    if (!config_.onnx.modelPath.empty()) {
+        ownedPredictor_ = CreateOnnxPredictor(config_);
+        if (ownedPredictor_ != nullptr) model1_ = ownedPredictor_.get();
+    }
+#else
+    if (!config_.onnx.modelPath.empty()) {
+        std::fprintf(stderr,
+                     "[DynamicPartitionController] onnx.modelPath '%s' ignored: built "
+                     "without NOSP_ENABLE_ONNXRUNTIME; Model 1 stays SAH-only\n",
+                     config_.onnx.modelPath.c_str());
+    }
+#endif
+}
+
+// --- Backend selection (plan stage 1, item 2) --------------------------------
+
+void DynamicPartitionController::SetPredictor(SplitPredictor* predictor) noexcept {
+    // Current-slot install: Model2 selected => Model2 slot; baseline selected
+    // (which has no slot of its own) => Model 1, the default model. Flow for
+    // two live models: SetPredictor(p1) with the default Model1 selected,
+    // SetModelSource(Model2), SetPredictor(p2) — then toggle freely.
+    if (modelSource_ == nosp::neural::ModelSource::Model2) {
+        model2_ = predictor;
+    } else {
+        model1_ = predictor;
+    }
+}
+
+void DynamicPartitionController::SetModelSource(nosp::neural::ModelSource source) noexcept {
+    modelSource_ = source;
+}
+
+SplitPredictor* DynamicPartitionController::ActivePredictor() noexcept {
+    if (modelSource_ == nosp::neural::ModelSource::Model1) return model1_;
+    if (modelSource_ == nosp::neural::ModelSource::Model2) return model2_;
+    return nullptr; // BaselineSAH: never consult a predictor
+}
+
+// --- Refit gate --------------------------------------------------------------
+
+bool DynamicPartitionController::ShouldRefit(const Camera3D& camera) const noexcept {
+    if (!hasRefitCamera_) return true; // nothing built yet
+
+    // Position delta. Written negated: a NaN delta must TRIGGER a refit,
+    // not satisfy the "small enough" comparison by being false everywhere.
+    const Vector3 dp = Sub3(camera.position, lastRefitCamera_.position);
+    const float posDelta = Length3(dp);
+    if (!(posDelta <= config_.maxPositionDelta)) return true;
+
+    // View-direction pivot: d = target - position, angle between the current
+    // and last refit directions. Zero-length or non-finite directions cannot
+    // be compared and count as changed (fail toward refitting).
+    const Vector3 d0 = Sub3(camera.target, camera.position);
+    const Vector3 d1 = Sub3(lastRefitCamera_.target, lastRefitCamera_.position);
+    const float l0 = Length3(d0);
+    const float l1 = Length3(d1);
+    if (!(l0 > 1e-12f) || !(l1 > 1e-12f)) return true;
+
+    const float cosRaw = Dot3(d0, d1) / (l0 * l1);
+    const float cosClamped = (cosRaw < -1.0f) ? -1.0f : ((cosRaw > 1.0f) ? 1.0f : cosRaw);
+    const float angleDeg = static_cast<float>(std::acos(double(cosClamped)) * kRadToDeg);
+    if (!(angleDeg <= config_.maxDirectionAngleDeg)) return true;
+    return false;
+}
+
+// --- Refit -------------------------------------------------------------------
+
+bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> triangles,
+                                       const Camera3D& camera) noexcept {
+    lastError_[0] = '\0'; // a clean Refit must end with LastError() == ""
+    try {
+        // The builder's index space is uint32 and its guard there is an
+        // assert (which aborts — the one failure we cannot catch). Refuse
+        // oversized input here instead.
+        if (triangles.size() > 0xFFFFFFFFull) {
+            SetError("Refit refused: %zu triangles exceeds the uint32 index space",
+                     triangles.size());
+            return false;
+        }
+        // Reserve for the input size BEFORE any measured work. Growth is
+        // allowed here on the first Refit / a new high-water triangle count;
+        // a warm arena for this size allocates nothing. (BuildArena::Reserve
+        // is declared noexcept by the builder — an allocation failure inside
+        // it terminates; see the class comment.)
+        arena_.Reserve(static_cast<std::uint32_t>(triangles.size()));
+
+        // --- prediction (stage 1: argmax decode lives in the predictor) -----
+        SplitPredictor* predictor = ActivePredictor();
+        bool neural = false;
+        if (predictor != nullptr) {
+            const std::size_t dim = FeatureDim();
+            PoseTensorEncoder::Encode(camera, config_.bounds,
+                                      std::span<float>(features_.data(), dim),
+                                      config_.featureMode == FeatureMode::Fourier28);
+
+            // Reset the scalar fields the controller owns BEFORE the call so
+            // a predictor that writes nothing reads as rejected. axisLogits
+            // deliberately keeps its capacity (per-call allocation otherwise).
+            prediction_.valid = false;
+            prediction_.axis = 0;
+            prediction_.offset = 0.5f;
+
+            const auto t0 = std::chrono::steady_clock::now();
+            bool ran = false;
+            bool threw = false;
+            try {
+                ran = predictor->Predict(std::span<const float>(features_.data(), dim),
+                                         prediction_);
+            } catch (const std::exception& e) {
+                threw = true;
+                SetError("predictor '%s' threw: %s", NameOf(predictor), e.what());
+            } catch (...) {
+                threw = true;
+                SetError("predictor '%s' threw (unknown exception)", NameOf(predictor));
+            }
+            const auto t1 = std::chrono::steady_clock::now();
+            stats_.lastInferenceLatencyMs =
+                std::chrono::duration<float, std::milli>(t1 - t0).count();
+
+            // Sanitize, in this order: structural validity first (so a
+            // garbage axis is REJECTED before any offset clamping happens —
+            // clampCount counts only offsets that reached the builder), then
+            // finiteness, then the axis range, then the offset clamp.
+            if (threw) {
+                ++stats_.rejectedPredictionCount;
+            } else if (!ran || !prediction_.valid) {
+                ++stats_.rejectedPredictionCount;
+                SetError("predictor '%s' rejected (returned false or valid == false)",
+                         NameOf(predictor));
+            } else if (!std::isfinite(prediction_.offset)) {
+                ++stats_.rejectedPredictionCount;
+                SetError("predictor '%s' produced a non-finite offset", NameOf(predictor));
+            } else if (prediction_.axis < 0 || prediction_.axis > 2) {
+                // argmax over 3 logits can never legitimately leave [0,2]: an
+                // out-of-range axis means a broken decoder, so the prediction
+                // is REJECTED (SAH fallback), not clamped — routing axis 9
+                // through as axis 2 would trust garbage. The offset clamp is
+                // the only clamp in the sanitize pipeline.
+                ++stats_.rejectedPredictionCount;
+                SetError("predictor '%s' axis %d out of [0, 2]", NameOf(predictor),
+                         prediction_.axis);
+            } else {
+                if (prediction_.offset < Config::kMinOffset) {
+                    prediction_.offset = Config::kMinOffset;
+                    ++stats_.clampCount;
+                } else if (prediction_.offset > Config::kMaxOffset) {
+                    prediction_.offset = Config::kMaxOffset;
+                    ++stats_.clampCount;
+                }
+                neural = true;
+            }
+        }
+
+        // --- root box: triangle-set bounds, sphere fallback (empty / all-NaN)
+        BoundingBox rootBox{};
+        if (!ComputeTriangleBounds(triangles, rootBox)) rootBox = BoundsBox();
+
+        // --- neural path: forced-root split-constrained build ---------------
+        if (neural) {
+            const nosp::spatial::SplitPlane plane = nosp::spatial::SplitPlane::AxisAligned(
+                prediction_.axis, rootBox, prediction_.offset);
+            try {
+                const nosp::spatial::FlatBVH built = nosp::spatial::SplitConstrainedBuilder::
+                    BuildWithSplit(triangles, plane, config_.build, arena_);
+                // Copy into the member tree (warm: no allocation; `built` then
+                // frees the two CopyOut vectors — the builder's documented
+                // per-build cost). Move-assign was rejected to keep tree_'s
+                // buffers stable across equal-sized refits.
+                tree_ = built;
+                lastSplit_ = plane;
+                RebuildChildBounds(rootBox, plane, childBounds_[0], childBounds_[1]);
+                ++stats_.neuralRefitCount;
+                ++stats_.refitCount;
+                lastRefitCamera_ = camera;
+                hasRefitCamera_ = true;
+                return true;
+            } catch (const std::exception& e) {
+                SetError("neural build failed: %s (SAH fallback)", e.what());
+            } catch (...) {
+                SetError("neural build failed (unknown exception; SAH fallback)");
+            }
+            // Fall through to SAH. The failed build already reset arena_, but
+            // tree_ was NOT touched — CurrentTree() still serves the previous
+            // tree until (and unless) the SAH build below succeeds.
+        }
+
+        // --- SAH: the universal fallback (baseline, missing/failed predictor,
+        // --- or a neural build that threw) ------------------------------------
+        try {
+            const nosp::spatial::FlatBVH built = nosp::spatial::SplitConstrainedBuilder::
+                BuildDefaultSAH(triangles, config_.build, arena_);
+            tree_ = built;
+            AdoptTreeChildBounds(rootBox);
+            ++stats_.sahFallbackCount;
+            ++stats_.refitCount;
+            lastRefitCamera_ = camera;
+            hasRefitCamera_ = true;
+            return false;
+        } catch (const std::exception& e) {
+            SetError("SAH build failed: %s", e.what());
+            return false;
+        } catch (...) {
+            SetError("SAH build failed (unknown exception)");
+            return false;
+        }
+    } catch (const std::exception& e) {
+        SetError("Refit aborted: %s", e.what());
+        return false;
+    } catch (...) {
+        SetError("Refit aborted (unknown exception)");
+        return false;
+    }
+}
+
+// --- Accessors ---------------------------------------------------------------
+
+const nosp::spatial::FlatBVH& DynamicPartitionController::CurrentTree() const noexcept {
+    return tree_;
+}
+
+const nosp::spatial::SplitPlane& DynamicPartitionController::LastSplit() const noexcept {
+    return lastSplit_;
+}
+
+const BoundingSphere& DynamicPartitionController::Bounds() const noexcept {
+    return config_.bounds;
+}
+
+const DynamicPartitionController::ControllerStats& DynamicPartitionController::Stats() const
+    noexcept {
+    return stats_;
+}
+
+const char* DynamicPartitionController::LastError() const noexcept {
+    return lastError_.data();
+}
+
+std::span<const BoundingBox> DynamicPartitionController::ChildBounds() const noexcept {
+    return std::span<const BoundingBox>(childBounds_.data(), childBounds_.size());
+}
+
+std::size_t DynamicPartitionController::FeatureDim() const noexcept {
+    return (config_.featureMode == FeatureMode::Base12)
+               ? PoseTensorEncoder::kBaseFeatureDim
+               : PoseTensorEncoder::kFourierFeatureDim;
+}
+
+// --- Child bounds (plan stage 2, item 3) -------------------------------------
+
+void DynamicPartitionController::RebuildChildBounds(const BoundingBox& parent,
+                                                    const nosp::spatial::SplitPlane& split,
+                                                    BoundingBox& child0,
+                                                    BoundingBox& child1) noexcept {
+    // Convention (matches MeshSplitter::ClassifyTriangles and the
+    // SplitConstrainedBuilder forced root): h = n·x - d, h >= 0 -> child 0,
+    // h < 0 -> child 1. Both children copy the parent's extents on the two
+    // non-split axes; the split axis is cut at the plane coordinate
+    // s = d / n_axis, clamped into the parent's extent so the pair is always
+    // a true partition (children ⊆ parent, union == parent) even when a
+    // caller's d lands outside the box.
+    const float nx = split.normal.x;
+    const float ny = split.normal.y;
+    const float nz = split.normal.z;
+
+    int axis = -1;
+    int nonzero = 0;
+    if (nx != 0.0f) { axis = 0; ++nonzero; }
+    if (ny != 0.0f) { axis = 1; ++nonzero; }
+    if (nz != 0.0f) { axis = 2; ++nonzero; }
+    if (nonzero != 1) {
+        // Oriented (non-axis-aligned) normal: extent surgery cannot localize
+        // the cut — the conservative, deterministic answer is both children
+        // == parent. The controller itself only ever emits axis-aligned
+        // planes (SplitPlane::AxisAligned), so this branch is defensive.
+        child0 = parent;
+        child1 = parent;
+        return;
+    }
+
+    const float n = GetComp(split.normal, axis);
+    const float s = split.d / n; // plane coordinate on `axis`
+    if (!std::isfinite(s)) {
+        child0 = parent;
+        child1 = parent;
+        return;
+    }
+
+    float lo = GetComp(parent.min, axis);
+    float hi = GetComp(parent.max, axis);
+    if (lo > hi) { const float t = lo; lo = hi; hi = t; } // tolerate inverted input
+    const float cut = (s < lo) ? lo : ((s > hi) ? hi : s);
+
+    child0 = parent;
+    child1 = parent;
+    if (n > 0.0f) {
+        // h >= 0 <=> x[axis] >= cut: child 0 is the upper slab.
+        SetComp(child0.min, axis, cut);
+        SetComp(child1.max, axis, cut);
+    } else {
+        // n < 0: h >= 0 <=> x[axis] <= cut: child 0 is the lower slab.
+        SetComp(child0.max, axis, cut);
+        SetComp(child1.min, axis, cut);
+    }
+}
+
+// --- Private helpers ---------------------------------------------------------
+
+bool DynamicPartitionController::ComputeTriangleBounds(
+    std::span<const nosp::spatial::Triangle> tris, BoundingBox& out) noexcept {
+    // Same fold as SplitConstrainedBuilder's PrimRec (v0, v1, v2 in index
+    // order, non-finite vertices skipped, first finite vertex seeds the box):
+    // the forced root plane then agrees bit-for-bit with the built root box.
+    // A single NaN vertex must never poison every min/max comparison.
+    out.min = { 0.0f, 0.0f, 0.0f };
+    out.max = { 0.0f, 0.0f, 0.0f };
+    bool seen = false;
+    auto grow = [&out, &seen](const Vector3& v) noexcept {
+        if (!std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z)) return;
+        if (!seen) {
+            out.min = v;
+            out.max = v;
+            seen = true;
+            return;
+        }
+        if (v.x < out.min.x) out.min.x = v.x;
+        if (v.x > out.max.x) out.max.x = v.x;
+        if (v.y < out.min.y) out.min.y = v.y;
+        if (v.y > out.max.y) out.max.y = v.y;
+        if (v.z < out.min.z) out.min.z = v.z;
+        if (v.z > out.max.z) out.max.z = v.z;
+    };
+    for (const nosp::spatial::Triangle& t : tris) {
+        grow(t.v0);
+        grow(t.v1);
+        grow(t.v2);
+    }
+    return seen;
+}
+
+BoundingBox DynamicPartitionController::BoundsBox() const noexcept {
+    const BoundingSphere& s = config_.bounds;
+    BoundingBox box;
+    box.min = { s.center.x - s.radius, s.center.y - s.radius, s.center.z - s.radius };
+    box.max = { s.center.x + s.radius, s.center.y + s.radius, s.center.z + s.radius };
+    return box;
+}
+
+void DynamicPartitionController::AdoptTreeChildBounds(const BoundingBox& fallback) noexcept {
+    const auto& nodes = tree_.nodes;
+    if (nodes.empty()) {
+        childBounds_[0] = fallback;
+        childBounds_[1] = fallback;
+        return;
+    }
+    const nosp::spatial::BvhNode& root = nodes[0];
+    if (root.count == 0) {
+        const std::size_t left = root.leftOrFirst;
+        const std::size_t right = left + 1;
+        if (right < nodes.size()) {
+            childBounds_[0] = nodes[left].box;
+            childBounds_[1] = nodes[right].box;
+            return;
+        }
+    }
+    // Single-leaf tree (or malformed index): there is no split to publish,
+    // so both boxes report the root extent.
+    childBounds_[0] = root.box;
+    childBounds_[1] = root.box;
+}
+
+void DynamicPartitionController::SetError(const char* fmt, ...) noexcept {
+    va_list args;
+    va_start(args, fmt);
+    std::vsnprintf(lastError_.data(), lastError_.size(), fmt, args);
+    va_end(args);
+    // Truncation is silent by design: a fixed buffer keeps error reporting
+    // allocation-free and infallible inside a noexcept function, and any
+    // prefix still identifies the failure.
+}
+
+// --- ONNX-backed predictor (compiled out without NOSP_ENABLE_ONNXRUNTIME) ----
+
+#ifdef NOSP_ENABLE_ONNXRUNTIME
+
+namespace {
+
+// Exported tensor contract this decoder expects (Model 1, matching
+// OnnxRuntimeBridge's CreateModel1Bridge signature validation):
+//   input  "camera_pose"  : float32 [1, dim] — the RAW frozen feature vector
+//                           (12D base or 28D Fourier per Config::featureMode);
+//   output "axis_logits"  : float32 [1, 3]   — argmax decodes the split axis;
+//   output "split_offset" : float32 [1, 1]   — normalized split offset
+//                           (clamped to [0.05, 0.95] by the controller).
+// RunInferenceZeroAllocation copies outputs in SESSION ORDER, so the buffers
+// are bound [0] = axis_logits, [1] = split_offset (the order the exported
+// graph registers them in). Every ORT/tensor-shape failure surfaces as a
+// false return from the bridge and maps to valid = false here, which is the
+// controller's cue to fall back to SAH.
+class OnnxSplitPredictor final : public SplitPredictor {
+public:
+    explicit OnnxSplitPredictor(const DynamicPartitionController::Config& config)
+        : bridge_(config.onnx), name_("onnx:" + config.onnx.modelPath) {
+        featureDim_ = (config.featureMode == DynamicPartitionController::FeatureMode::Base12)
+                          ? PoseTensorEncoder::kBaseFeatureDim
+                          : PoseTensorEncoder::kFourierFeatureDim;
+        inputShape_ = { 1, static_cast<std::int64_t>(featureDim_) };
+
+        // Prebind the zero-allocation output vectors ONCE: capacities are
+        // fixed for the predictor's lifetime, so Predict() never allocates.
+        outs_.clear();
+        outs_.push_back(axisLogits_.data());
+        outs_.push_back(offset_.data());
+        outSizes_.clear();
+        outSizes_.push_back(axisLogits_.size());
+        outSizes_.push_back(offset_.size());
+
+        if (!bridge_.IsInitialized()) {
+            inert_ = true;
+            return;
+        }
+        inert_ = !bridge_.ValidateModelSignature({ "camera_pose" },
+                                                 { "axis_logits", "split_offset" });
+        if (inert_) {
+            std::fprintf(stderr,
+                         "[OnnxSplitPredictor] %s does not expose the axis_logits/"
+                         "split_offset contract; predictor inert (SAH fallback)\n",
+                         name_.c_str());
+        }
+    }
+
+    bool Predict(std::span<const float> features, SplitPrediction& out) override {
+        out.valid = false;
+        if (inert_ || features.size() != featureDim_) return false;
+        if (!bridge_.RunInferenceZeroAllocation("camera_pose", features.data(), inputShape_,
+                                                outs_, outSizes_)) {
+            return false;
+        }
+        // argmax over the 3 axis logits: non-finite logits disqualify the
+        // decode (a poisoned logit set must not pick an axis), ties keep the
+        // LOWEST index (strict '>'), matching argmax's usual convention.
+        int best = -1;
+        for (int i = 0; i < 3; ++i) {
+            const float logit = axisLogits_[static_cast<std::size_t>(i)];
+            if (!std::isfinite(logit)) return false;
+            if (best < 0 || logit > axisLogits_[static_cast<std::size_t>(best)]) best = i;
+        }
+        if (best < 0) return false;
+        out.axis = best;
+        out.offset = offset_[0]; // scalar; finiteness is the controller's sanitize step
+        out.axisLogits.assign(axisLogits_.begin(), axisLogits_.end()); // warm: no allocation
+        out.valid = true;
+        return true;
+    }
+
+    [[nodiscard]] const char* Name() const noexcept override { return name_.c_str(); }
+
+private:
+    OnnxRuntimeBridge bridge_;
+    std::string name_;
+    std::vector<std::int64_t> inputShape_;
+    std::array<float, 3> axisLogits_{};
+    std::array<float, 1> offset_{};
+    std::vector<float*> outs_;      // two entries, built in the ctor
+    std::vector<std::size_t> outSizes_;
+    std::size_t featureDim_ = 0;
+    bool inert_ = false;
+};
+
+} // namespace
+
+std::unique_ptr<SplitPredictor> DynamicPartitionController::CreateOnnxPredictor(
+    const Config& config) {
+    try {
+        if (config.onnx.modelPath.empty()) return nullptr;
+        return std::make_unique<OnnxSplitPredictor>(config);
+    } catch (const std::exception& e) {
+        std::fprintf(stderr,
+                     "[DynamicPartitionController] ONNX predictor for '%s' unavailable: %s\n",
+                     config.onnx.modelPath.c_str(), e.what());
+        return nullptr;
+    } catch (...) {
+        std::fprintf(stderr,
+                     "[DynamicPartitionController] ONNX predictor for '%s' unavailable "
+                     "(unknown error)\n",
+                     config.onnx.modelPath.c_str());
+        return nullptr;
+    }
+}
+
+#endif // NOSP_ENABLE_ONNXRUNTIME
+
+} // namespace nosp::neural
