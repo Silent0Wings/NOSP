@@ -254,12 +254,24 @@ int main() {
         if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_P)) {
             active = (active + int(poses.size()) - 1) % int(poses.size());
         }
+        bool regenerate = false;
+        if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_EQUAL) || IsKeyPressed(KEY_KP_ADD)) {
+            params.count = std::min(2048, params.count < 64 ? params.count + 8 : params.count + 32);
+            regenerate = true;
+        }
+        if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_MINUS) || IsKeyPressed(KEY_KP_SUBTRACT)) {
+            params.count = std::max(4, params.count <= 64 ? params.count - 8 : params.count - 32);
+            regenerate = true;
+        }
         if (IsKeyPressed(KEY_R)) {
             autoRadius = !autoRadius;
             params.radius = autoRadius ? 0.0f : 4.0f; // manual override = 4 units
+            regenerate = true;
+        }
+        if (regenerate) {
             poses = OrbitRig::Generate(bounds, params);
             if (poses.empty()) return 1;
-            if (active >= int(poses.size())) active = 0;
+            if (active >= int(poses.size())) active = int(poses.size()) - 1;
         }
 
         const OrbitPose& pose = poses[active];
@@ -288,7 +300,7 @@ int main() {
 
         // HUD
         DrawRectangle(0, 0, kScreenW, 78, Color{ 0, 0, 0, 160 });
-        DrawText("OrbitRig Demo  |  LEFT/RIGHT: cycle pose   R: toggle auto/manual radius   MOUSE: orbit/zoom   ESC: quit",
+        DrawText("OrbitRig Demo  |  LEFT/RIGHT: cycle pose   UP/DOWN (+/-): density count   R: radius   MOUSE: orbit/zoom",
                  10, 8, 18, WHITE);
         char hud[256];
         std::snprintf(hud, sizeof(hud),
@@ -297,7 +309,7 @@ int main() {
                       double(pose.elevationDeg), double(pose.radius),
                       autoRadius ? "auto-fit" : "manual");
         DrawText(hud, 10, 36, 18, GOLD);
-        DrawText(TextFormat("N=%d  fovy=%.0f  elev=[%.0f, %.0f]", params.count,
+        DrawText(TextFormat("N=%d (density)  fovy=%.0f  elev=[%.0f, %.0f]", params.count,
                             double(params.fovyDeg), double(params.elevMinDeg),
                             double(params.elevMaxDeg)),
                  10, 56, 16, LIGHTGRAY);
