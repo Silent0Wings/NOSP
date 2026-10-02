@@ -1,0 +1,300 @@
+#pragma once
+
+#include "nosp/Core.hpp"
+#include "raylib.h"
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <vector>
+
+namespace nosp::render {
+
+/// Display filter mode for hierarchical tree nodes
+enum class HierarchyFilterMode {
+    ALL_NODES,       ///< Render both internal nodes and leaf nodes
+    INTERNAL_ONLY,   ///< Render only internal partition nodes
+    LEAVES_ONLY      ///< Render only leaf node bounding boxes
+};
+
+/// Preset color palette choices for depth tiers
+enum class TierPalettePreset {
+    DEFAULT_CONTRAST, ///< Vibrant distinct colors for spatial tree depths
+    WARM_TO_COOL,     ///< Crimson -> Orange -> Gold -> Emerald -> Sky -> Violet
+    COOL_TO_WARM,     ///< Violet -> Sky -> Emerald -> Gold -> Orange -> Crimson
+    CYBER_NEON,       ///< Neon Pink -> Cyan -> Lime -> Yellow -> Purple
+    MONOCHROME_FADE   ///< Bright white fading to muted slate by depth
+};
+
+/// Visualization configuration for PartitionGizmo
+struct PartitionGizmoConfig {
+    // Master toggles
+    bool showBoundingBoxes = true;       ///< Toggle spatial partition AABB wireframes
+    bool showHierarchyTiers = true;      ///< Toggle depth-colored hierarchy box tiers
+    bool showOrientedAxes = true;        ///< Toggle oriented coordinate axes
+    bool showOrientedBoxes = true;       ///< Toggle oriented bounding boxes (OBBs)
+    bool showSplitPlanes = true;         ///< Toggle split plane quads and highlights
+    bool showFrustum = true;             ///< Toggle camera viewing frustum wireframe
+    bool showTrajectory = true;          ///< Toggle orbital camera trajectory spline
+
+    // Styling & behavioral options
+    bool colorByVisibility = true;       ///< Color AABBs by visible (green) / culled (red)
+    bool colorByDepth = true;            ///< Color hierarchy boxes by depth tier
+    bool showSplitAxisHints = true;      ///< Draw interior split direction line for internal nodes
+    bool showPlaneNormals = true;        ///< Draw normal arrow on split planes
+    bool highlightActiveSplit = true;    ///< Accented border and indicator for active split plane
+    bool showOriginSpheres = true;       ///< Draw origin sphere for oriented axes frames
+
+    // Depth tier filtering
+    std::uint32_t minDepth = 0;          ///< Minimum depth tier to display (inclusive)
+    std::uint32_t maxDepth = 32;         ///< Maximum depth tier to display (inclusive)
+    HierarchyFilterMode hierarchyFilter = HierarchyFilterMode::ALL_NODES;
+
+    // Geometric parameters
+    float lineThickness = 1.0f;          ///< Wireframe line thickness scale
+    float planeAlpha = 0.35f;            ///< Alpha transparency for passive split planes [0.0, 1.0]
+    float activePlaneAlpha = 0.55f;      ///< Alpha transparency for active split planes [0.0, 1.0]
+    float axisLength = 2.0f;             ///< Length of coordinate axis lines
+    float axisSphereRadius = 0.05f;      ///< Radius of coordinate frame origin marker sphere
+    float normalArrowLength = 0.8f;      ///< Length of normal indicator arrow on split planes
+    float trajectoryPointSize = 0.08f;   ///< Radius of trajectory waypoint markers
+
+    // Colors
+    Color visibleColor = GREEN;          ///< Visible bounding boxes
+    Color culledColor = RED;             ///< Culled bounding boxes
+    Color activePlaneColor = ORANGE;     ///< Active split plane fill
+    Color activeOutlineColor = GOLD;     ///< Active split plane border highlight
+    Color passivePlaneColor = Color{ 100, 180, 255, 255 }; ///< Passive split plane fill
+    Color passiveOutlineColor = Color{ 160, 210, 255, 255 };///< Passive split plane border
+    Color frustumColor = SKYBLUE;        ///< Frustum wireframe
+    Color trajectoryColor = YELLOW;     ///< Trajectory spline and points
+    Color axisXColor = RED;              ///< Local X axis (tangent)
+    Color axisYColor = GREEN;            ///< Local Y axis (bitangent / up)
+    Color axisZColor = BLUE;             ///< Local Z axis (normal / forward)
+};
+
+/// Basic spatial partition bounding box
+struct PartitionBox {
+    BoundingBox box{};
+    bool isVisible = true;
+    Color customColor = BLANK;           ///< If non-BLANK, overrides visibility color
+};
+
+/// Hierarchical partition node box with depth tier
+struct HierarchyTierBox {
+    BoundingBox box{};
+    std::uint32_t depth = 0;             ///< Tree hierarchy depth (0 = root)
+    bool isLeaf = false;                 ///< Leaf node vs internal node
+    bool isVisible = true;               ///< Frustum query visibility status
+    int splitAxis = -1;                  ///< 0=X, 1=Y, 2=Z, -1=none
+    Color customColor = BLANK;           ///< Custom override color (if BLANK, uses tier color)
+};
+
+/// Oriented coordinate frame gizmo
+struct OrientedAxesGizmo {
+    Vector3 origin{ 0.0f, 0.0f, 0.0f };
+    Vector3 axisX{ 1.0f, 0.0f, 0.0f };   ///< Local X axis (tangent)
+    Vector3 axisY{ 0.0f, 1.0f, 0.0f };   ///< Local Y axis (bitangent)
+    Vector3 axisZ{ 0.0f, 0.0f, 1.0f };   ///< Local Z axis (normal)
+    float length = 1.5f;                 ///< Length of axis lines
+    std::string label;                   ///< Frame identifier / label
+    bool drawOriginSphere = true;
+};
+
+/// Oriented bounding box (OBB) gizmo transformed by frame
+struct OrientedBoxGizmo {
+    BoundingBox localBox{};              ///< Extents in local frame space
+    Vector3 origin{ 0.0f, 0.0f, 0.0f };  ///< Frame centroid / origin
+    Vector3 axisX{ 1.0f, 0.0f, 0.0f };   ///< Local X axis direction
+    Vector3 axisY{ 0.0f, 1.0f, 0.0f };   ///< Local Y axis direction
+    Vector3 axisZ{ 0.0f, 0.0f, 1.0f };   ///< Local Z axis direction
+    Color color = YELLOW;
+};
+
+/// Split plane visualization definition
+struct SplitPlaneGizmo {
+    Vector3 center{ 0.0f, 0.0f, 0.0f };
+    Vector3 normal{ 0.0f, 1.0f, 0.0f };
+    float sizeX = 4.0f;
+    float sizeY = 4.0f;
+    Color fillColor = ORANGE;
+    Color outlineColor = GOLD;
+    bool isActive = true;                ///< Whether highlighted as the active split
+    float alpha = 0.5f;
+    bool showNormal = true;
+};
+
+/// Trajectory waypoint for camera orbital paths
+struct TrajectoryWaypoint {
+    Vector3 position{ 0.0f, 0.0f, 0.0f };
+    Color color = YELLOW;
+    float radius = 0.08f;
+};
+
+/// Comprehensive 3D Partition Gizmo Visualizer and Renderer
+///
+/// Implements 3D gizmo rendering for:
+///   1. Spatial partition bounding boxes (AABBs) with visibility status
+///   2. Depth-colored hierarchy wireframe box tiers with level filtering
+///   3. Oriented coordinate axes and rotated OBBs
+///   4. Active split plane highlights with normal indicators
+///   5. Camera viewing frustum and orbital trajectory path splines
+class PartitionGizmo {
+public:
+    /// Constructor with default configuration
+    PartitionGizmo();
+
+    /// Constructor with custom configuration
+    explicit PartitionGizmo(const PartitionGizmoConfig& config);
+
+    // --- Configuration & Toggles ---------------------------------------------
+    void SetConfig(const PartitionGizmoConfig& config);
+    [[nodiscard]] const PartitionGizmoConfig& GetConfig() const noexcept;
+    [[nodiscard]] PartitionGizmoConfig& Config() noexcept;
+
+    void ToggleAll(bool enabled);
+    void ToggleBoundingBoxes(bool enabled);
+    void ToggleHierarchyTiers(bool enabled);
+    void ToggleOrientedAxes(bool enabled);
+    void ToggleOrientedBoxes(bool enabled);
+    void ToggleSplitPlanes(bool enabled);
+    void ToggleFrustum(bool enabled);
+    void ToggleTrajectory(bool enabled);
+
+    void SetDepthRange(std::uint32_t minDepth, std::uint32_t maxDepth);
+    void SetHierarchyFilter(HierarchyFilterMode mode);
+
+    // --- Depth Tier Palette Management ---------------------------------------
+    void SetTierPalettePreset(TierPalettePreset preset);
+    void SetTierColor(std::uint32_t depth, Color color);
+    [[nodiscard]] Color GetTierColor(std::uint32_t depth) const;
+    void SetTierVisible(std::uint32_t depth, bool visible);
+    [[nodiscard]] bool IsTierVisible(std::uint32_t depth) const;
+    void ResetTierVisibility();
+
+    // --- Spatial Partition Bounding Boxes (AABBs) ----------------------------
+    std::size_t AddBoundingBox(const BoundingBox& box, bool isVisible = true, Color customColor = BLANK);
+    void SetBoundingBoxes(std::span<const BoundingBox> boxes, std::span<const std::uint8_t> visibility = {});
+    void SetBoundingBoxes(std::span<const BoundingBox> boxes, const std::vector<bool>& visibility);
+    void UpdateBoundingBox(std::size_t index, const BoundingBox& box, bool isVisible);
+    void UpdateBoundingBoxVisibility(std::size_t index, bool isVisible);
+    void ClearBoundingBoxes();
+    [[nodiscard]] std::size_t GetBoundingBoxCount() const noexcept;
+    [[nodiscard]] const std::vector<PartitionBox>& GetBoundingBoxes() const noexcept;
+
+    // --- Depth-Colored Hierarchy Box Tiers -----------------------------------
+    std::size_t AddHierarchyBox(const BoundingBox& box, std::uint32_t depth,
+                                bool isLeaf = false, int splitAxis = -1,
+                                bool isVisible = true, Color customColor = BLANK);
+    void SetHierarchyBoxes(std::span<const HierarchyTierBox> boxes);
+    void UpdateHierarchyBox(std::size_t index, const BoundingBox& box, std::uint32_t depth,
+                            bool isLeaf = false, int splitAxis = -1, bool isVisible = true);
+    void ClearHierarchy();
+    [[nodiscard]] std::size_t GetHierarchyBoxCount() const noexcept;
+    [[nodiscard]] std::size_t GetHierarchyBoxCountAtDepth(std::uint32_t depth) const;
+    [[nodiscard]] std::uint32_t GetMaxDepth() const noexcept;
+    [[nodiscard]] const std::vector<HierarchyTierBox>& GetHierarchyBoxes() const noexcept;
+
+    // --- Oriented Coordinate Axes & OBBs -------------------------------------
+    std::size_t AddOrientedAxes(const Vector3& origin, const Vector3& axisX,
+                                const Vector3& axisY, const Vector3& axisZ,
+                                float length = 1.5f, const std::string& label = "");
+    void SetMainOrientedAxes(const Vector3& origin, const Vector3& axisX,
+                             const Vector3& axisY, const Vector3& axisZ,
+                             float length = 1.5f, const std::string& label = "");
+    std::size_t AddOrientedBox(const BoundingBox& localBox, const Vector3& origin,
+                               const Vector3& axisX, const Vector3& axisY,
+                               const Vector3& axisZ, Color color = YELLOW);
+    void ClearAxes();
+    void ClearOrientedBoxes();
+    [[nodiscard]] std::size_t GetAxesCount() const noexcept;
+    [[nodiscard]] std::size_t GetOrientedBoxCount() const noexcept;
+    [[nodiscard]] const std::vector<OrientedAxesGizmo>& GetAxes() const noexcept;
+    [[nodiscard]] const std::vector<OrientedBoxGizmo>& GetOrientedBoxes() const noexcept;
+
+    // --- Split Plane Highlights ----------------------------------------------
+    /// Set the active split plane from a parent bounding box and a normalized SpatialSplit
+    void SetActiveSplit(const BoundingBox& parentBounds, const SpatialSplit& split, bool highlight = true);
+    /// Set the active split plane directly by center and normal
+    void SetActiveSplitPlane(const Vector3& center, const Vector3& normal,
+                             float sizeX, float sizeY, bool highlight = true);
+    std::size_t AddSplitPlane(const Vector3& center, const Vector3& normal,
+                              float sizeX, float sizeY, bool isActive = false,
+                              Color fill = ORANGE, Color outline = GOLD);
+    void ClearSplitPlanes();
+    [[nodiscard]] std::size_t GetSplitPlaneCount() const noexcept;
+    [[nodiscard]] const std::vector<SplitPlaneGizmo>& GetSplitPlanes() const noexcept;
+
+    // --- Frustum & Trajectory ------------------------------------------------
+    void SetFrustum(const Camera3D& camera);
+    void SetFrustumPlanes(const Camera3D& camera, float aspect, float nearD, float farD);
+    void AddTrajectoryPoint(const Vector3& position, Color color = YELLOW);
+    void SetTrajectory(const std::vector<Vector3>& points, Color color = YELLOW);
+    void ClearTrajectory();
+    [[nodiscard]] std::size_t GetTrajectoryPointCount() const noexcept;
+
+    // --- Clear All -----------------------------------------------------------
+    void Clear();
+
+    // --- 3D Rendering (Raylib Mode3D context) ---------------------------------
+    /// Renders all active gizmo components. Safe to call headlessly (no-ops if window not ready).
+    void Render(const Camera3D& camera);
+
+    void RenderBoundingBoxes();
+    void RenderHierarchyTiers();
+    void RenderOrientedAxes();
+    void RenderOrientedBoxes();
+    void RenderSplitPlanes();
+    void RenderFrustum();
+    void RenderTrajectory();
+
+    // --- Static Direct Drawing Utilities -------------------------------------
+    /// Draw a 12-edge 3D wireframe bounding box
+    static void DrawWireBoundingBox(const BoundingBox& box, Color color, float thickness = 1.0f);
+
+    /// Draw 3D oriented coordinate axes (RGB = XYZ)
+    static void DrawAxes(const Vector3& origin, const Vector3& x, const Vector3& y,
+                         const Vector3& z, float length = 1.5f,
+                         float sphereRadius = 0.05f, bool drawSphere = true);
+
+    /// Draw a transformed oriented bounding box wireframe
+    static void DrawOrientedWireBox(const BoundingBox& localBox, const Vector3& origin,
+                                    const Vector3& x, const Vector3& y,
+                                    const Vector3& z, Color color);
+
+    /// Draw an oriented quad split plane with border and optional normal arrow
+    static void DrawSplitPlaneQuad(const Vector3& center, const Vector3& normal,
+                                   float sizeX, float sizeY, Color fillColor,
+                                   Color outlineColor, bool highlight = false,
+                                   bool drawNormal = true, float normalLength = 0.8f);
+
+    /// Draw 3D camera viewing frustum wireframe
+    static void DrawCameraFrustum(const Camera3D& camera, Color color,
+                                  float aspect = 16.0f / 9.0f,
+                                  float nearPlane = 0.1f, float farPlane = 100.0f);
+
+private:
+    PartitionGizmoConfig config_;
+
+    std::vector<PartitionBox> boundingBoxes_;
+    std::vector<HierarchyTierBox> hierarchyBoxes_;
+    std::vector<OrientedAxesGizmo> axesList_;
+    std::vector<OrientedBoxGizmo> orientedBoxes_;
+    std::vector<SplitPlaneGizmo> splitPlanes_;
+    std::vector<TrajectoryWaypoint> trajectoryPoints_;
+
+    Camera3D frustumCamera_{};
+    bool hasFrustumCamera_ = false;
+    float frustumAspect_ = 16.0f / 9.0f;
+    float frustumNear_ = 0.1f;
+    float frustumFar_ = 100.0f;
+
+    std::vector<Color> tierPalette_;
+    std::vector<bool> tierVisibilityMask_;
+
+    void InitializeDefaultPalette(TierPalettePreset preset);
+};
+
+} // namespace nosp::render

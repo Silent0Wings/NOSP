@@ -330,6 +330,18 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_telemetry_hud_tests PRIVATE raylib)
     add_test(NAME telemetry_overlay_hud COMMAND nosp_telemetry_hud_tests)
+
+    # Partition Gizmo (3D bounding boxes / hierarchy tiers / axes / split planes)
+    add_executable(nosp_partition_gizmo_tests
+        tests/render/test_partition_gizmo.cpp
+        src/render/PartitionGizmo.cpp
+    )
+    target_include_directories(nosp_partition_gizmo_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_partition_gizmo_tests PRIVATE raylib)
+    add_test(NAME partition_gizmo COMMAND nosp_partition_gizmo_tests)
 endif()
 
 # -----------------------------------------------------------------------------
