@@ -5,7 +5,7 @@
 
 ## Features & Task Specifications
 
-- [ ] **mesh-slicing-engine**: Partition 3D mesh geometry along axis-aligned planes into dual sub-bounding volumes (Difficulty: Hard, Effort: High — `src/spatial/MeshSplitter.cpp`, `include/nosp/spatial/MeshSplitter.hpp`) — plan: `.ignore/implementation/plan_mesh_slicing_engine.md` (Stage 1, Item 1)
+- [x] **mesh-slicing-engine**: Partition 3D mesh geometry along axis-aligned planes into dual sub-bounding volumes (Difficulty: Hard, Effort: High — `src/spatial/MeshSplitter.cpp`, `include/nosp/spatial/MeshSplitter.hpp`) — plan: `.ignore/implementation/plan_mesh_slicing_engine.md` (Stage 1, Item 1)
   - **Targeted Goals:**
     - Provide robust, deterministic geometric decomposition of input meshes across $X, Y, Z$ planes at continuous offsets.
     - Compute tight child Axis-Aligned Bounding Boxes (AABBs) for downstream traversal and culling testing.

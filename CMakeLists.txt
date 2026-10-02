@@ -202,6 +202,19 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_traversal_tests PRIVATE raylib)
 
     add_test(NAME traversal_kernel COMMAND nosp_traversal_tests)
+
+    # Separate executable: each test file owns its own main().
+    add_executable(nosp_slicer_tests
+        tests/spatial/test_mesh_splitter.cpp
+        src/spatial/MeshSplitter.cpp
+    )
+    target_include_directories(nosp_slicer_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_slicer_tests PRIVATE raylib)
+
+    add_test(NAME mesh_splitter COMMAND nosp_slicer_tests)
 endif()
 
 # -----------------------------------------------------------------------------

@@ -304,17 +304,17 @@ flowchart LR
     - [x] `kernel-tests`: Hit results match brute-force triangle iteration on 10k random rays; counts are deterministic across runs.
   - **Done when:** closest-hit parity with brute force is 100%, and identical inputs always produce identical counters.
 
-- [ ] **mesh-slicing-engine**: Partition 3D mesh geometry along axis-aligned planes into dual sub-bounding volumes (Difficulty: Hard, Effort: High — `src/spatial/MeshSplitter.cpp`, `include/nosp/spatial/MeshSplitter.hpp`) — plan: `.ignore/implementation/plan_mesh_slicing_engine.md` (Stage 1, Item 1)
+- [x] **mesh-slicing-engine**: Partition 3D mesh geometry along axis-aligned planes into dual sub-bounding volumes (Difficulty: Hard, Effort: High — `src/spatial/MeshSplitter.cpp`, `include/nosp/spatial/MeshSplitter.hpp`) — plan: `.ignore/implementation/plan_mesh_slicing_engine.md` (Stage 1, Item 1)
   - **Depends on:** `core-geometry-math`, `mesh-asset-pipeline`
   - **Spec:** arch §3.2
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `plane-equation-definition`: Axis normals plus `d = b_min,a + t(b_max,a − b_min,a)`; the oriented-plane overload uses `n·x − d`.
-    - [ ] `triangle-halfspace-classification`: Centroid signed distance `h = n·c_Δ − d`; `h ≥ 0` → child 1.
-      - [ ] Output is an index permutation (in-place partition à la `std::partition`) rather than copied triangles, so no allocation occurs per candidate.
-    - [ ] `sub-aabb-bounds-computation`: Tight child AABBs, child surface areas, and overlap volume.
-    - [ ] `degenerate-split-guard`: Reject splits that leave either child below `minTriangleRatio` (default 5%) and report the reason.
-    - [ ] `polygon-clipping-mode` (optional / stretch): Sutherland–Hodgman clipping of straddling triangles for exact surface decomposition; reports the duplicate count.
-    - [ ] `slicer-tests`: Conservation (`|L| + |R| = |P|`), child boxes ⊆ parent box, and determinism.
+    - [x] `plane-equation-definition`: Axis normals plus `d = b_min,a + t(b_max,a − b_min,a)`; the oriented-plane overload uses `n·x − d`.
+    - [x] `triangle-halfspace-classification`: Centroid signed distance `h = n·c_Δ − d`; `h ≥ 0` → child 1.
+      - [x] Output is an index permutation (in-place partition à la `std::partition`) rather than copied triangles, so no allocation occurs per candidate.
+    - [x] `sub-aabb-bounds-computation`: Tight child AABBs, child surface areas, and overlap volume.
+    - [x] `degenerate-split-guard`: Reject splits that leave either child below `minTriangleRatio` (default 5%) and report the reason.
+    - [x] `polygon-clipping-mode` (optional / stretch): Sutherland–Hodgman clipping of straddling triangles for exact surface decomposition; reports the duplicate count.
+    - [x] `slicer-tests`: Conservation (`|L| + |R| = |P|`), child boxes ⊆ parent box, and determinism.
   - **Done when:** for all 150 candidate splits on the bunny, the conservation and containment invariants hold.
 
 - [ ] 🆕 **split-constrained-bvh-builder**: Binned-SAH BVH builder that can force the root split to a given candidate (`BuildWithSplit`) and also build the unconstrained SAH baseline (Difficulty: Hard, Effort: Medium — `include/nosp/spatial/SplitConstrainedBuilder.hpp`, `src/spatial/SplitConstrainedBuilder.cpp`) — plan: _pending_

@@ -4,7 +4,7 @@
 > **Traceability:**  
 > - **Todo Item:** [mesh-slicing-engine](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_spatial_splitting.md)  
 > - **Architecture Reference:** [architectural_solution.md](file:///c:/Users/silent/Github/NOSP-/.ignore/architectural_solution.md) (§3.2)  
-> **Status:** 🟡 Planned  
+> **Status:** ✅ Implemented (2026-10-01)  
 
 ---
 
@@ -17,16 +17,16 @@
 ## 2. Staged Implementation Plan
 
 ### Stage 1: Splitting Plane Formulation & Centroid Classification
-- [ ] **Item 1:** Define plane equation $ec{n} \cdot \mathbf{x} - d = 0$ for orthogonal normal vectors $ec{n}_X, ec{n}_Y, ec{n}_Z$.
-- [ ] **Item 2:** Classify triangles based on centroid signed distance into positive and negative half-spaces.
+- [x] **Item 1:** Define plane equation $\vec{n} \cdot \mathbf{x} - d = 0$ for orthogonal normal vectors $\vec{n}_X, \vec{n}_Y, \vec{n}_Z$.
+- [x] **Item 2:** Classify triangles based on centroid signed distance into positive and negative half-spaces.
 
 ### Stage 2: Child Bounding Box Computation & Optional Triangle Clipping
-- [ ] **Item 3:** Compute tight minimal and maximal extents $\mathbf{B}_1$ and $\mathbf{B}_2$ from classified vertex sets.
-- [ ] **Item 4:** Implement Sutherland-Hodgman triangle polygon clipping for exact physical mesh decomposition.
+- [x] **Item 3:** Compute tight minimal and maximal extents $\mathbf{B}_1$ and $\mathbf{B}_2$ from classified vertex sets.
+- [x] **Item 4:** Implement Sutherland-Hodgman triangle polygon clipping for exact physical mesh decomposition.
 
 ---
 
 ## 3. Acceptance Criteria & Verification
-- [ ] All triangles are accounted for with zero geometric loss.
-- [ ] Child AABB union covers the original parent bounding box completely.
-- [ ] Corresponding checkbox in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md) updated upon completion.
+- [x] All triangles are accounted for with zero geometric loss.
+- [x] Child AABB union covers the original parent bounding box completely.
+- [x] Corresponding checkbox in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md) updated upon completion.
