@@ -149,8 +149,6 @@ std::vector<Triangle> BuildSyntheticScene() {
     for (int cluster = 0; cluster < 2; ++cluster) {
         const Vector3& c = centers[cluster];
         for (int i = 0; i < kPerCluster; ++i) {
-            // Sample a point in the cluster box, then jitter three vertices
-            // tightly around it so the blob stays compact.
             const Vector3 p = { c.x + jitter(rng) * 0.90f,
                                 c.y + jitter(rng) * 0.70f,
                                 c.z + jitter(rng) * 0.90f };
@@ -162,6 +160,118 @@ std::vector<Triangle> BuildSyntheticScene() {
         }
     }
     return tris;
+}
+
+std::vector<Triangle> LoadBunnyOrSyntheticScene() {
+    const char* paths[] = {
+        "external/3d/bunny.obj.txt",
+        "../external/3d/bunny.obj.txt",
+        "../../external/3d/bunny.obj.txt"
+    };
+    FILE* fp = nullptr;
+    for (const char* p : paths) {
+        fp = std::fopen(p, "r");
+        if (fp) break;
+    }
+    if (!fp) return BuildSyntheticScene();
+
+    std::vector<Vector3> verts;
+    std::vector<Triangle> tris;
+    char line[256];
+    while (std::fgets(line, sizeof(line), fp)) {
+        if (line[0] == 'v' && line[1] == ' ') {
+            float x, y, z;
+            if (std::sscanf(line + 2, "%f %f %f", &x, &y, &z) == 3) {
+                verts.push_back({x, y, z});
+            }
+        } else if (line[0] == 'f' && line[1] == ' ') {
+            int v1, v2, v3;
+            if (std::sscanf(line + 2, "%d %d %d", &v1, &v2, &v3) == 3 &&
+                v1 > 0 && v2 > 0 && v3 > 0 &&
+                static_cast<std::size_t>(v1) <= verts.size() &&
+                static_cast<std::size_t>(v2) <= verts.size() &&
+                static_cast<std::size_t>(v3) <= verts.size()) {
+                tris.push_back({verts[v1 - 1], verts[v2 - 1], verts[v3 - 1]});
+            }
+        }
+    }
+    std::fclose(fp);
+
+    if (tris.empty()) return BuildSyntheticScene();
+
+    Vector3 minP = { 1e9f, 1e9f, 1e9f };
+    Vector3 maxP = { -1e9f, -1e9f, -1e9f };
+    for (const auto& v : verts) {
+        minP.x = std::min(minP.x, v.x); minP.y = std::min(minP.y, v.y); minP.z = std::min(minP.z, v.z);
+        maxP.x = std::max(maxP.x, v.x); maxP.y = std::max(maxP.y, v.y); maxP.z = std::max(maxP.z, v.z);
+    }
+    Vector3 center = { (minP.x + maxP.x) * 0.5f, (minP.y + maxP.y) * 0.5f, (minP.z + maxP.z) * 0.5f };
+    float extent = std::max({ maxP.x - minP.x, maxP.y - minP.y, maxP.z - minP.z });
+    float scale = (extent > 1e-6f) ? (3.0f / extent) : 1.0f;
+
+    for (auto& t : tris) {
+        t.v0 = { (t.v0.x - center.x) * scale, (t.v0.y - center.y) * scale, (t.v0.z - center.z) * scale };
+        t.v1 = { (t.v1.x - center.x) * scale, (t.v1.y - center.y) * scale, (t.v1.z - center.z) * scale };
+        t.v2 = { (t.v2.x - center.x) * scale, (t.v2.y - center.y) * scale, (t.v2.z - center.z) * scale };
+    }
+    return tris;
+}
+
+Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
+    Mesh mesh = { 0 };
+    mesh.vertexCount = static_cast<int>(tris.size() * 3);
+    mesh.triangleCount = static_cast<int>(tris.size());
+
+    mesh.vertices = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+    mesh.normals = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+
+    for (std::size_t i = 0; i < tris.size(); ++i) {
+        const auto& t = tris[i];
+        mesh.vertices[i * 9 + 0] = t.v0.x; mesh.vertices[i * 9 + 1] = t.v0.y; mesh.vertices[i * 9 + 2] = t.v0.z;
+        mesh.vertices[i * 9 + 3] = t.v1.x; mesh.vertices[i * 9 + 4] = t.v1.y; mesh.vertices[i * 9 + 5] = t.v1.z;
+        mesh.vertices[i * 9 + 6] = t.v2.x; mesh.vertices[i * 9 + 7] = t.v2.y; mesh.vertices[i * 9 + 8] = t.v2.z;
+
+        Vector3 edge1 = Vector3Subtract(t.v1, t.v0);
+        Vector3 edge2 = Vector3Subtract(t.v2, t.v0);
+        Vector3 n = Vector3Normalize(Vector3CrossProduct(edge1, edge2));
+
+        for (int k = 0; k < 3; ++k) {
+            mesh.normals[i * 9 + k * 3 + 0] = n.x;
+            mesh.normals[i * 9 + k * 3 + 1] = n.y;
+            mesh.normals[i * 9 + k * 3 + 2] = n.z;
+        }
+    }
+
+    UploadMesh(&mesh, false);
+    return LoadModelFromMesh(mesh);
+}
+
+void HandleMouseOrbit(Camera3D& cam) {
+    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) || IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
+        Vector2 delta = GetMouseDelta();
+        if (delta.x != 0.0f || delta.y != 0.0f) {
+            Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
+            float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+            if (radius < 1e-4f) radius = 1e-4f;
+            float yaw = std::atan2(v.z, v.x) - delta.x * 0.005f;
+            float pitch = std::asin(std::clamp(v.y / radius, -0.999f, 0.999f)) + delta.y * 0.005f;
+            pitch = std::clamp(pitch, -1.4f, 1.4f);
+
+            cam.position = {
+                cam.target.x + radius * std::cos(pitch) * std::cos(yaw),
+                cam.target.y + radius * std::sin(pitch),
+                cam.target.z + radius * std::cos(pitch) * std::sin(yaw)
+            };
+        }
+    }
+    float wheel = GetMouseWheelMove();
+    if (wheel != 0.0f) {
+        Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
+        float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        radius = std::max(0.2f, radius - wheel * 0.4f);
+        Vector3 dir = Vector3Normalize(v);
+        cam.position = { cam.target.x + dir.x * radius, cam.target.y + dir.y * radius, cam.target.z + dir.z * radius };
+    }
 }
 
 // --- draw layers (plan 3.2, in draw order) ---------------------------------
@@ -430,7 +540,7 @@ void DrawControlsHelp() {
 
 int main() {
     // --- Build once (startup): geometry, poses and the shared scratch set ---
-    const std::vector<Triangle> tris = BuildSyntheticScene();
+    const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
     const BoundingBox sceneBounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
     const float sceneRadius = BoundsRadius(sceneBounds);
 
@@ -441,7 +551,7 @@ int main() {
     params.elevMinDeg = kElevMinDeg;
     params.elevMaxDeg = kElevMaxDeg;
 
-    const std::vector<OrbitPose> poses = OrbitRig::Generate(sceneBounds, params);
+    std::vector<OrbitPose> poses = OrbitRig::Generate(sceneBounds, params);
     if (poses.empty()) {
         std::fprintf(stderr, "OptimalSliceEvaluatorDemo: OrbitRig::Generate returned no poses\n");
         return 1;
@@ -475,6 +585,8 @@ int main() {
     InitWindow(kScreenW, kScreenH, "NOSP OptimalSliceEvaluator Demo");
     SetTargetFPS(60);
 
+    Model bunnyModel = BuildModelFromTriangles(tris);
+
     // Plane preview state: child boxes depend on (axis, t) only - never on the
     // pose - so they are recomputed strictly on axis/t changes, not per frame.
     SplitPlane plane{};
@@ -505,6 +617,8 @@ int main() {
     evaluateActivePose(); // startup warm-up so frame 1 already shows numbers
 
     while (!WindowShouldClose()) {
+        HandleMouseOrbit(poses[static_cast<std::size_t>(active)].camera);
+
         bool poseDirty = false;
         bool planeDirty = false;
 
@@ -556,7 +670,10 @@ int main() {
         BeginMode3D(pose.camera);
         DrawGrid(24, 1.0f);
 
-        DrawSceneGeometry(tris);            // 1. geometry
+        // Render solid lit 3D Stanford Bunny model with wireframe overlay
+        DrawModel(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
+        DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
+
         DrawOrbitPath(poses, active);       // 2. orbit path (active pose red)
         if (showRays) {                     // 3. subsampled ray overlay
             DrawRayOverlay(rays, scratchHits, hitsValid, rayLen);
@@ -574,6 +691,7 @@ int main() {
         EndDrawing();
     }
 
+    UnloadModel(bunnyModel);
     CloseWindow();
     return 0;
 }
