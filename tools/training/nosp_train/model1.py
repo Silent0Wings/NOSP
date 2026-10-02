@@ -92,56 +92,64 @@ def _require_torch() -> None:
 # Data (thin wrapper over dataset_preprocessor: adds the raw cost vector)
 # ---------------------------------------------------------------------------
 
-class NospSplitDataset(Dataset):
-    """
-    One split of a prepared dataset, as tensors including the RAW cost vector.
+if TORCH_AVAILABLE:
 
-    `dataset_preprocessor.NOSPDataset` deliberately returns only
-    (pose, axis, offset[, soft]) — enough for hard/soft CE, but not for the
-    cost-aware objectives, which need `interpolated_offset_cost` over the
-    153-candidate grid. Reusing the preprocessor's normalization and split
-    definitions while carrying the costs here keeps one source of truth for
-    the splits and one for the tensors.
-    """
+    class NospSplitDataset(Dataset):
+        """
+        One split of a prepared dataset, as tensors including the RAW cost vector.
 
-    def __init__(self,
-                 records: np.ndarray,
-                 poses: np.ndarray,
-                 costs: np.ndarray,
-                 t_grid: np.ndarray,
-                 indices: Sequence[int],
-                 soft_labels: Optional[np.ndarray] = None):
-        self.indices = np.asarray(indices, dtype=np.int64)
-        self.poses = np.asarray(poses[self.indices], dtype=np.float32)
-        self.costs = np.asarray(costs[self.indices], dtype=np.float32)
-        self.t_grid = np.asarray(t_grid, dtype=np.float32)
-        sub = records[self.indices]
-        self.axes = np.asarray(sub["bestAxis"], dtype=np.int64)
-        self.offsets = np.asarray(sub["bestT"], dtype=np.float32).reshape(-1, 1)
-        self.best_cost = np.asarray(sub["bestCost"], dtype=np.float32).reshape(-1)
-        self.soft = (None if soft_labels is None
-                     else np.asarray(soft_labels[self.indices], dtype=np.float32))
-        if self.costs.shape[1] != CANDIDATE_COUNT:
-            raise ValueError(
-                f"cost vectors must be (N, {CANDIDATE_COUNT}), got {self.costs.shape}")
+        `dataset_preprocessor.NOSPDataset` deliberately returns only
+        (pose, axis, offset[, soft]) — enough for hard/soft CE, but not for the
+        cost-aware objectives, which need `interpolated_offset_cost` over the
+        153-candidate grid. Reusing the preprocessor's normalization and split
+        definitions while carrying the costs here keeps one source of truth for
+        the splits and one for the tensors.
 
-    def __len__(self) -> int:
-        return len(self.indices)
+        Defined only when torch is importable (like `losses.py`'s torch twins):
+        this module must stay importable in a torch-free environment so callers
+        can report "install torch" instead of dying on a NameError. Class-body
+        annotations are strings (`from __future__ import annotations`), so the
+        `DataBundle` annotation below is not evaluated at import time.
+        """
 
-    def __getitem__(self, i: int) -> Dict[str, Any]:
-        item = {
-            "pose": torch.from_numpy(self.poses[i]),
-            "axis": torch.tensor(int(self.axes[i]), dtype=torch.long),
-            "offset": torch.from_numpy(self.offsets[i]),
-            "costs": torch.from_numpy(self.costs[i]),
-            # C_best is the denominator of the expected-cost objective; it comes
-            # from the labeler's own optimum, not from a re-scan of the grid, so
-            # a degenerate/invalid candidate vector cannot silently rescale it.
-            "best_cost": torch.tensor(float(self.best_cost[i]), dtype=torch.float32),
-        }
-        if self.soft is not None:
-            item["soft"] = torch.from_numpy(self.soft[i])
-        return item
+        def __init__(self,
+                     records: np.ndarray,
+                     poses: np.ndarray,
+                     costs: np.ndarray,
+                     t_grid: np.ndarray,
+                     indices: Sequence[int],
+                     soft_labels: Optional[np.ndarray] = None):
+            self.indices = np.asarray(indices, dtype=np.int64)
+            self.poses = np.asarray(poses[self.indices], dtype=np.float32)
+            self.costs = np.asarray(costs[self.indices], dtype=np.float32)
+            self.t_grid = np.asarray(t_grid, dtype=np.float32)
+            sub = records[self.indices]
+            self.axes = np.asarray(sub["bestAxis"], dtype=np.int64)
+            self.offsets = np.asarray(sub["bestT"], dtype=np.float32).reshape(-1, 1)
+            self.best_cost = np.asarray(sub["bestCost"], dtype=np.float32).reshape(-1)
+            self.soft = (None if soft_labels is None
+                         else np.asarray(soft_labels[self.indices], dtype=np.float32))
+            if self.costs.shape[1] != CANDIDATE_COUNT:
+                raise ValueError(
+                    f"cost vectors must be (N, {CANDIDATE_COUNT}), got {self.costs.shape}")
+
+        def __len__(self) -> int:
+            return len(self.indices)
+
+        def __getitem__(self, i: int) -> Dict[str, Any]:
+            item = {
+                "pose": torch.from_numpy(self.poses[i]),
+                "axis": torch.tensor(int(self.axes[i]), dtype=torch.long),
+                "offset": torch.from_numpy(self.offsets[i]),
+                "costs": torch.from_numpy(self.costs[i]),
+                # C_best is the denominator of the expected-cost objective; it comes
+                # from the labeler's own optimum, not from a re-scan of the grid, so
+                # a degenerate/invalid candidate vector cannot silently rescale it.
+                "best_cost": torch.tensor(float(self.best_cost[i]), dtype=torch.float32),
+            }
+            if self.soft is not None:
+                item["soft"] = torch.from_numpy(self.soft[i])
+            return item
 
 
 @dataclass
@@ -175,6 +183,7 @@ def build_t_grid(header: Any, candidate_count: int = CANDIDATE_COUNT) -> np.ndar
 
 def build_data(config: ExperimentConfig) -> DataBundle:
     """Load, verify, normalize and split the dataset named by the config."""
+    _require_torch()  # NospSplitDataset only exists when torch is importable
     data_cfg = config.section("data")
     raw_path = str(data_cfg["dataset"]).strip()
     path = Path(raw_path)
@@ -266,6 +275,11 @@ if TORCH_AVAILABLE:
 
         @property
         def out_dim(self) -> int:
+            if self.bands == 0:
+                # forward() returns the input untouched, so the effective width
+                # is in_dim whatever include_raw says; reporting 0 here would
+                # hand the caller a Linear(0, w) it cannot construct.
+                return self.in_dim
             return self.in_dim * ((1 if self.include_raw else 0) + 2 * self.bands)
 
         def forward(self, x: "torch.Tensor") -> "torch.Tensor":
