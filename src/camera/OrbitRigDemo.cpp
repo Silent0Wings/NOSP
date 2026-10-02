@@ -4,26 +4,169 @@
 //   LEFT / RIGHT arrows : cycle the active camera pose
 //   N / P               : next / previous pose (aliases)
 //   R                   : toggle auto radius (vs manual radius)
+//   MOUSE               : drag orbit / wheel zoom
 //   ESC                 : quit
 //
-// Shows: target bounds (wireframe), pose markers (spheres), lines from every
+// Shows: Stanford Bunny 3D model, pose markers (spheres), lines from every
 // pose to the center, and the active camera's view with frustum edge lines.
 
 #include "nosp/camera/OrbitRig.hpp"
+#include "nosp/spatial/MeshSplitter.hpp"
 
 #include "raylib.h"
 #include "raymath.h"
+#include <cmath>
 #include <cstdio>
+#include <random>
 #include <vector>
 
 using nosp::camera::OrbitParams;
 using nosp::camera::OrbitPose;
 using nosp::camera::OrbitRig;
+using nosp::spatial::Triangle;
 
 namespace {
 
 constexpr int kScreenW = 1280;
 constexpr int kScreenH = 720;
+constexpr std::uint32_t kSeed = 20261001u;
+
+std::vector<Triangle> BuildSyntheticScene() {
+    constexpr int kPerCluster = 300;
+    std::mt19937 rng(kSeed);
+    std::uniform_real_distribution<float> jitter(-0.5f, 0.5f);
+
+    const Vector3 centers[2] = { { -1.45f, 0.0f, 0.0f }, { 1.45f, 0.0f, 0.0f } };
+    std::vector<Triangle> tris;
+    tris.reserve(static_cast<std::size_t>(kPerCluster) * 2);
+
+    for (int cluster = 0; cluster < 2; ++cluster) {
+        const Vector3& c = centers[cluster];
+        for (int i = 0; i < kPerCluster; ++i) {
+            const Vector3 p = { c.x + jitter(rng) * 0.90f,
+                                c.y + jitter(rng) * 0.70f,
+                                c.z + jitter(rng) * 0.90f };
+            Triangle t;
+            t.v0 = { p.x + jitter(rng) * 0.34f, p.y + jitter(rng) * 0.34f, p.z + jitter(rng) * 0.34f };
+            t.v1 = { p.x + jitter(rng) * 0.34f, p.y + jitter(rng) * 0.34f, p.z + jitter(rng) * 0.34f };
+            t.v2 = { p.x + jitter(rng) * 0.34f, p.y + jitter(rng) * 0.34f, p.z + jitter(rng) * 0.34f };
+            tris.push_back(t);
+        }
+    }
+    return tris;
+}
+
+std::vector<Triangle> LoadBunnyOrSyntheticScene() {
+    const char* paths[] = {
+        "external/3d/bunny.obj.txt",
+        "../external/3d/bunny.obj.txt",
+        "../../external/3d/bunny.obj.txt"
+    };
+    FILE* fp = nullptr;
+    for (const char* p : paths) {
+        fp = std::fopen(p, "r");
+        if (fp) break;
+    }
+    if (!fp) return BuildSyntheticScene();
+
+    std::vector<Vector3> verts;
+    std::vector<Triangle> tris;
+    char line[256];
+    while (std::fgets(line, sizeof(line), fp)) {
+        if (line[0] == 'v' && line[1] == ' ') {
+            float x, y, z;
+            if (std::sscanf(line + 2, "%f %f %f", &x, &y, &z) == 3) {
+                verts.push_back({x, y, z});
+            }
+        } else if (line[0] == 'f' && line[1] == ' ') {
+            int v1, v2, v3;
+            if (std::sscanf(line + 2, "%d %d %d", &v1, &v2, &v3) == 3 &&
+                v1 > 0 && v2 > 0 && v3 > 0 &&
+                static_cast<std::size_t>(v1) <= verts.size() &&
+                static_cast<std::size_t>(v2) <= verts.size() &&
+                static_cast<std::size_t>(v3) <= verts.size()) {
+                tris.push_back({verts[v1 - 1], verts[v2 - 1], verts[v3 - 1]});
+            }
+        }
+    }
+    std::fclose(fp);
+
+    if (tris.empty()) return BuildSyntheticScene();
+
+    Vector3 minP = { 1e9f, 1e9f, 1e9f };
+    Vector3 maxP = { -1e9f, -1e9f, -1e9f };
+    for (const auto& v : verts) {
+        minP.x = std::min(minP.x, v.x); minP.y = std::min(minP.y, v.y); minP.z = std::min(minP.z, v.z);
+        maxP.x = std::max(maxP.x, v.x); maxP.y = std::max(maxP.y, v.y); maxP.z = std::max(maxP.z, v.z);
+    }
+    Vector3 center = { (minP.x + maxP.x) * 0.5f, (minP.y + maxP.y) * 0.5f, (minP.z + maxP.z) * 0.5f };
+    float extent = std::max({ maxP.x - minP.x, maxP.y - minP.y, maxP.z - minP.z });
+    float scale = (extent > 1e-6f) ? (3.0f / extent) : 1.0f;
+
+    for (auto& t : tris) {
+        t.v0 = { (t.v0.x - center.x) * scale, (t.v0.y - center.y) * scale, (t.v0.z - center.z) * scale };
+        t.v1 = { (t.v1.x - center.x) * scale, (t.v1.y - center.y) * scale, (t.v1.z - center.z) * scale };
+        t.v2 = { (t.v2.x - center.x) * scale, (t.v2.y - center.y) * scale, (t.v2.z - center.z) * scale };
+    }
+    return tris;
+}
+
+Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
+    Mesh mesh = { 0 };
+    mesh.vertexCount = static_cast<int>(tris.size() * 3);
+    mesh.triangleCount = static_cast<int>(tris.size());
+
+    mesh.vertices = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+    mesh.normals = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+
+    for (std::size_t i = 0; i < tris.size(); ++i) {
+        const auto& t = tris[i];
+        mesh.vertices[i * 9 + 0] = t.v0.x; mesh.vertices[i * 9 + 1] = t.v0.y; mesh.vertices[i * 9 + 2] = t.v0.z;
+        mesh.vertices[i * 9 + 3] = t.v1.x; mesh.vertices[i * 9 + 4] = t.v1.y; mesh.vertices[i * 9 + 5] = t.v1.z;
+        mesh.vertices[i * 9 + 6] = t.v2.x; mesh.vertices[i * 9 + 7] = t.v2.y; mesh.vertices[i * 9 + 8] = t.v2.z;
+
+        Vector3 edge1 = Vector3Subtract(t.v1, t.v0);
+        Vector3 edge2 = Vector3Subtract(t.v2, t.v0);
+        Vector3 n = Vector3Normalize(Vector3CrossProduct(edge1, edge2));
+
+        for (int k = 0; k < 3; ++k) {
+            mesh.normals[i * 9 + k * 3 + 0] = n.x;
+            mesh.normals[i * 9 + k * 3 + 1] = n.y;
+            mesh.normals[i * 9 + k * 3 + 2] = n.z;
+        }
+    }
+
+    UploadMesh(&mesh, false);
+    return LoadModelFromMesh(mesh);
+}
+
+void HandleMouseOrbit(Camera3D& cam) {
+    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) || IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
+        Vector2 delta = GetMouseDelta();
+        if (delta.x != 0.0f || delta.y != 0.0f) {
+            Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
+            float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+            if (radius < 1e-4f) radius = 1e-4f;
+            float yaw = std::atan2(v.z, v.x) - delta.x * 0.005f;
+            float pitch = std::asin(std::clamp(v.y / radius, -0.999f, 0.999f)) + delta.y * 0.005f;
+            pitch = std::clamp(pitch, -1.4f, 1.4f);
+
+            cam.position = {
+                cam.target.x + radius * std::cos(pitch) * std::cos(yaw),
+                cam.target.y + radius * std::sin(pitch),
+                cam.target.z + radius * std::cos(pitch) * std::sin(yaw)
+            };
+        }
+    }
+    float wheel = GetMouseWheelMove();
+    if (wheel != 0.0f) {
+        Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
+        float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        radius = std::max(0.2f, radius - wheel * 0.4f);
+        Vector3 dir = Vector3Normalize(v);
+        cam.position = { cam.target.x + dir.x * radius, cam.target.y + dir.y * radius, cam.target.z + dir.z * radius };
+    }
+}
 
 void DrawFrustumEdges(const OrbitPose& pose, float fovyDeg, Color color) {
     // Four edges from the camera position toward the image-plane corners.
@@ -62,8 +205,23 @@ void DrawFrustumEdges(const OrbitPose& pose, float fovyDeg, Color color) {
 } // namespace
 
 int main() {
-    // Target mesh stand-in: caller-owned bounding box (mesh loading is out of scope).
-    const BoundingBox bounds = { Vector3{ -1.0f, -0.6f, -1.0f }, Vector3{ 1.0f, 0.6f, 1.0f } };
+    const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
+
+    BoundingBox bounds = { Vector3{ -1.5f, -1.5f, -1.5f }, Vector3{ 1.5f, 1.5f, 1.5f } };
+    if (!tris.empty()) {
+        bounds = { tris[0].v0, tris[0].v0 };
+        for (const Triangle& t : tris) {
+            const Vector3 vs[3] = { t.v0, t.v1, t.v2 };
+            for (const Vector3& v : vs) {
+                bounds.min.x = std::min(bounds.min.x, v.x);
+                bounds.min.y = std::min(bounds.min.y, v.y);
+                bounds.min.z = std::min(bounds.min.z, v.z);
+                bounds.max.x = std::max(bounds.max.x, v.x);
+                bounds.max.y = std::max(bounds.max.y, v.y);
+                bounds.max.z = std::max(bounds.max.z, v.z);
+            }
+        }
+    }
 
     OrbitParams params;
     params.count = 64;
@@ -85,14 +243,11 @@ int main() {
     InitWindow(kScreenW, kScreenH, "NOSP OrbitRig Demo");
     SetTargetFPS(60);
 
-    Camera3D overview{};
-    overview.position = Vector3{ 6.0f, 5.0f, 6.0f };
-    overview.target = Vector3{ 0.0f, 0.0f, 0.0f };
-    overview.up = Vector3{ 0.0f, 1.0f, 0.0f };
-    overview.fovy = 45.0f;
-    overview.projection = CAMERA_PERSPECTIVE;
+    Model bunnyModel = BuildModelFromTriangles(tris);
 
     while (!WindowShouldClose()) {
+        HandleMouseOrbit(poses[active].camera);
+
         if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_N)) {
             active = (active + 1) % int(poses.size());
         }
@@ -114,6 +269,8 @@ int main() {
 
         // Active pose view: every camera faces the mesh center.
         BeginMode3D(pose.camera);
+        DrawModel(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
+        DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
         DrawBoundingBox(bounds, DARKGRAY);
         DrawGrid(20, 1.0f);
 
@@ -131,7 +288,7 @@ int main() {
 
         // HUD
         DrawRectangle(0, 0, kScreenW, 78, Color{ 0, 0, 0, 160 });
-        DrawText("OrbitRig Demo  |  LEFT/RIGHT: cycle pose   R: toggle auto/manual radius   ESC: quit",
+        DrawText("OrbitRig Demo  |  LEFT/RIGHT: cycle pose   R: toggle auto/manual radius   MOUSE: orbit/zoom   ESC: quit",
                  10, 8, 18, WHITE);
         char hud[256];
         std::snprintf(hud, sizeof(hud),
@@ -149,6 +306,7 @@ int main() {
         EndDrawing();
     }
 
+    UnloadModel(bunnyModel);
     CloseWindow();
     return 0;
 }
