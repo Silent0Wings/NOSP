@@ -342,6 +342,42 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_partition_gizmo_tests PRIVATE raylib)
     add_test(NAME partition_gizmo COMMAND nosp_partition_gizmo_tests)
+
+    # -----------------------------------------------------------------------------
+    # Binned SAH split evaluator (Task 22). The bin sweep is pure maths over
+    # caller-owned scratch, so this suite asserts optimality against an exact
+    # O(N log N) reference sweep rather than against a golden file.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_binned_sah_splitter.cpp")
+        add_executable(nosp_binned_sah_tests
+            tests/spatial/test_binned_sah_splitter.cpp
+            src/spatial/BinnedSAHSplitter.cpp
+        )
+        target_include_directories(nosp_binned_sah_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_binned_sah_tests PRIVATE raylib)
+        add_test(NAME binned_sah_splitter COMMAND nosp_binned_sah_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Catmull-Rom trajectory smoother (Task 24). Pure-math core: no Raylib
+    # windowing calls, so the whole sampler is testable headlessly.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/camera/test_trajectory_smoother.cpp")
+        add_executable(nosp_trajectory_smoother_tests
+            tests/camera/test_trajectory_smoother.cpp
+            src/camera/TrajectorySmoother.cpp
+            src/camera/OrbitRig.cpp
+        )
+        target_include_directories(nosp_trajectory_smoother_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_trajectory_smoother_tests PRIVATE raylib)
+        add_test(NAME trajectory_smoother COMMAND nosp_trajectory_smoother_tests)
+    endif()
 endif()
 
 # -----------------------------------------------------------------------------
@@ -472,6 +508,77 @@ target_include_directories(nosp_oriented_split_demo PRIVATE
 target_link_libraries(nosp_oriented_split_demo PRIVATE raylib)
 if(WIN32)
     target_link_libraries(nosp_oriented_split_demo PRIVATE winmm)
+endif()
+# -----------------------------------------------------------------------------
+# Viewpoint cost profiling & frustum-ray heatmaps (Task 21). Headless metrics
+# come from ViewpointMetricProfiler (inverse view-projection unprojection);
+# this target only visualizes them.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/ViewpointProfilerDemo.cpp")
+    add_executable(nosp_viewpoint_profiler_demo
+        src/camera/ViewpointProfilerDemo.cpp
+        src/camera/OrbitRig.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+        src/spatial/TraversalKernel.cpp
+    )
+    target_include_directories(nosp_viewpoint_profiler_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_viewpoint_profiler_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_viewpoint_profiler_demo PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# Catmull-Rom trajectory smoother demo (Task 24). Interactive preview of the
+# resampled path; the smoother itself is a pure-math core module.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/TrajectorySmootherDemo.cpp")
+    add_executable(nosp_trajectory_smoother_demo
+        src/camera/TrajectorySmootherDemo.cpp
+        src/camera/TrajectorySmoother.cpp
+        src/camera/OrbitRig.cpp
+    )
+    target_include_directories(nosp_trajectory_smoother_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_trajectory_smoother_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_trajectory_smoother_demo PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# Live side-by-side backend comparison GUI (Task 25). Links every baseline
+# backend so the registry can switch between them at runtime.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkGuiDemo.cpp")
+    add_executable(nosp_benchmark_gui_demo
+        src/benchmark/BenchmarkGuiDemo.cpp
+        src/spatial/BruteForceIndex.cpp
+        src/spatial/UniformGridIndex.cpp
+        src/spatial/OctreeIndex.cpp
+        src/spatial/BVHIndex.cpp
+        src/spatial/PCAOrientedIndex.cpp
+        src/render/TelemetryOverlayHUD.cpp
+        src/render/PartitionGizmo.cpp
+    )
+    target_include_directories(nosp_benchmark_gui_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+    )
+    target_include_directories(nosp_benchmark_gui_demo SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
+    )
+    target_link_libraries(nosp_benchmark_gui_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_benchmark_gui_demo PRIVATE winmm)
+    endif()
 endif()
 
 # -----------------------------------------------------------------------------
