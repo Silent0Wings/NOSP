@@ -54,6 +54,8 @@ struct SessionInfo {
     std::vector<std::string> outputNames;
     std::vector<std::vector<std::int64_t>> inputShapes;
     std::vector<std::vector<std::int64_t>> outputShapes;
+    std::vector<int> inputElementTypes;   ///< ONNX element types per input (1 = float32)
+    std::vector<int> outputElementTypes;  ///< ONNX element types per output (1 = float32)
     bool isValid = false;
 };
 
@@ -140,8 +142,8 @@ public:
         const float* inputData,
         const std::vector<std::int64_t>& inputShape,
         std::vector<float*>& outputBuffers,
-        std::vector<std::size_t>& outputBufferSizes
-    );
+        const std::vector<std::size_t>& outputBufferSizes
+    ) const;
     
     /// Get the expected input shape for a given input name
     /// @param inputName Name of the input tensor
@@ -167,6 +169,41 @@ public:
         const std::vector<std::string>& expectedInputs,
         const std::vector<std::string>& expectedOutputs
     ) const;
+    
+    /// Validate the Model 2 LUT (Learned Lookup Table) signature.
+    /// Checks that the model has exactly one "camera_pose" float32 input with
+    /// shape [1, 28] (Fourier features) and one "axis_offset" float32 output
+    /// with shape [1, 4] (axis_x, axis_y, axis_z, normalized split offset).
+    /// A dynamic batch dimension (-1) is accepted in place of the leading 1.
+    /// @return true if the loaded model matches the Model 2 LUT contract
+    [[nodiscard]] bool ValidateModel2LUTSignature() const;
+    
+    /// Run Model 2 LUT inference and parse the 4D axis_offset output.
+    /// Zero-allocation: the model output is copied into a fixed-size stack
+    /// buffer and unpacked into caller-provided references; no heap memory is
+    /// allocated for tensor data.
+    /// @param cameraPose Pointer to 28 float32 Fourier features (must remain
+    ///        valid during execution)
+    /// @param poseShape Input tensor shape, must be [1, 28]
+    /// @param axisX Receives the axis_x component (0-1, softmax-like)
+    /// @param axisY Receives the axis_y component (0-1, softmax-like)
+    /// @param axisZ Receives the axis_z component (0-1, softmax-like)
+    /// @param offset Receives the normalized split offset (0-1)
+    /// @return true if inference succeeded and all outputs were finite
+    [[nodiscard]] bool RunModel2Inference(
+        const float* cameraPose,
+        const std::vector<std::int64_t>& poseShape,
+        float& axisX, float& axisY, float& axisZ, float& offset
+    ) const;
+    
+    /// Convenience factory for Model 2 LUT models.
+    /// Creates a bridge and validates the strict Model 2 LUT signature
+    /// (names, shapes, and float32 element types).
+    /// @param modelPath Path to the Model 2 LUT ONNX file
+    /// @return Unique pointer to the bridge or nullptr if creation or
+    ///         validation failed
+    [[nodiscard]] static std::unique_ptr<OnnxRuntimeBridge> CreateModel2LUTBridge(
+        const std::string& modelPath);
     
     /// Reset the session with a new model
     /// @param modelPath Path to the new ONNX model file

@@ -87,6 +87,14 @@ public:
     /// (kBaseFeatureDim = 12 / kFourierFeatureDim = 28).
     enum class FeatureMode : std::uint8_t { Base12, Fourier28 };
 
+    /// Which exported tensor contract an auto-wired ONNX predictor must
+    /// satisfy (Config::onnxModelType). Both decode the split axis via argmax
+    /// over three components and leave offset clamping to the controller.
+    enum class OnnxModelType : std::uint8_t {
+        Model1,    ///< Outputs axis_logits[3] + split_offset[1] (OnnxSplitPredictor)
+        Model2LUT, ///< Single axis_offset[4] output: [axis_x, axis_y, axis_z, offset] (Model2LUTPredictor)
+    };
+
     struct Config {
         /// Offset clamp (plan stage 1, item 1): finite predictions outside
         /// [kMinOffset, kMaxOffset] are pulled in and counted in
@@ -110,11 +118,18 @@ public:
 
         FeatureMode featureMode = FeatureMode::Fourier28;
 
+        /// Selects the tensor contract the auto-wired ONNX predictor
+        /// validates against (see OnnxModelType). Defaults to Model1 so
+        /// existing configurations keep their exact behavior; set to
+        /// Model2LUT for a Model 2 learned-lookup-table export.
+        OnnxModelType onnxModelType = OnnxModelType::Model1;
+
         /// Optional ONNX wiring. modelPath is honored ONLY when compiled with
         /// NOSP_ENABLE_ONNXRUNTIME: the constructor then installs an
-        /// OnnxSplitPredictor (Model 1 tensor contract) into the Model 1
-        /// slot. Without the guard the path is ignored with a one-shot
-        /// stderr notice and the controller starts SAH-only.
+        /// OnnxSplitPredictor (Model 1) or Model2LUTPredictor (per
+        /// onnxModelType) into the Model 1 slot. Without the guard the path
+        /// is ignored with a one-shot stderr notice and the controller starts
+        /// SAH-only.
         OnnxSessionConfig onnx{};
     };
 
@@ -245,12 +260,15 @@ public:
     [[nodiscard]] std::size_t FeatureDim() const noexcept;
 
 #ifdef NOSP_ENABLE_ONNXRUNTIME
-    /// Build the ONNX-backed predictor for \p config (Model 1 tensor
-    /// contract: raw frozen features in, axis_logits[3] + split_offset[1]
-    /// out). Returns nullptr with a stderr notice when the session or
-    /// signature cannot be established — callers degrade to SAH. Compiled
-    /// out entirely without the guard so no bridge symbol is referenced
-    /// (the stub-injection test links without OnnxRuntimeBridge.cpp).
+    /// Build the ONNX-backed predictor for \p config. The tensor contract is
+    /// selected by Config::onnxModelType: Model1 (raw frozen features in,
+    /// axis_logits[3] + split_offset[1] out) or Model2LUT (raw frozen
+    /// features in, single axis_offset[4] out decoded via argmax over the
+    /// first three components). Returns nullptr with a stderr notice when
+    /// the session or signature cannot be established — callers degrade to
+    /// SAH. Compiled out entirely without the guard so no bridge symbol is
+    /// referenced (the stub-injection test links without
+    /// OnnxRuntimeBridge.cpp).
     [[nodiscard]] static std::unique_ptr<SplitPredictor> CreateOnnxPredictor(const Config& config);
 #endif
 

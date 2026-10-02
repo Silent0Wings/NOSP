@@ -9,7 +9,9 @@
 #endif
 
 #include <algorithm>
+#include <array>
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <stdexcept>
 #include <vector>
@@ -165,6 +167,8 @@ void OnnxRuntimeBridge::Cleanup() {
     sessionInfo_.outputNames.clear();
     sessionInfo_.inputShapes.clear();
     sessionInfo_.outputShapes.clear();
+    sessionInfo_.inputElementTypes.clear();
+    sessionInfo_.outputElementTypes.clear();
 }
 
 // --- Session Information --------------------------------------------------------
@@ -186,6 +190,7 @@ void OnnxRuntimeBridge::ExtractSessionInfo() {
         auto inputNames = session_->GetInputNames();
         sessionInfo_.inputNames = std::vector<std::string>(inputNames.begin(), inputNames.end());
         sessionInfo_.inputShapes.resize(sessionInfo_.inputCount);
+        sessionInfo_.inputElementTypes.resize(sessionInfo_.inputCount);
         
         for (std::size_t i = 0; i < sessionInfo_.inputCount; ++i) {
             Ort::TypeInfo typeInfo = session_->GetInputTypeInfo(i);
@@ -194,12 +199,14 @@ void OnnxRuntimeBridge::ExtractSessionInfo() {
             // Get shape using GetShape method
             std::vector<int64_t> shape = tensorInfo.GetShape();
             sessionInfo_.inputShapes[i] = std::vector<std::int64_t>(shape.begin(), shape.end());
+            sessionInfo_.inputElementTypes[i] = static_cast<int>(tensorInfo.GetElementType());
         }
         
         // Extract output information using modern API
         auto outputNames = session_->GetOutputNames();
         sessionInfo_.outputNames = std::vector<std::string>(outputNames.begin(), outputNames.end());
         sessionInfo_.outputShapes.resize(sessionInfo_.outputCount);
+        sessionInfo_.outputElementTypes.resize(sessionInfo_.outputCount);
         
         for (std::size_t i = 0; i < sessionInfo_.outputCount; ++i) {
             Ort::TypeInfo typeInfo = session_->GetOutputTypeInfo(i);
@@ -208,6 +215,7 @@ void OnnxRuntimeBridge::ExtractSessionInfo() {
             // Get shape using GetShape method
             std::vector<int64_t> shape = tensorInfo.GetShape();
             sessionInfo_.outputShapes[i] = std::vector<std::int64_t>(shape.begin(), shape.end());
+            sessionInfo_.outputElementTypes[i] = static_cast<int>(tensorInfo.GetElementType());
         }
         
         sessionInfo_.modelPath = config_.modelPath;
@@ -282,6 +290,88 @@ bool OnnxRuntimeBridge::ValidateModelSignature(
                       expectedOutput) == sessionInfo_.outputNames.end()) {
             return false;
         }
+    }
+    
+    return true;
+}
+
+bool OnnxRuntimeBridge::ValidateModel2LUTSignature() const {
+    // Model 2 LUT contract:
+    //   input  "camera_pose"  float32 [1, 28] (Fourier features)
+    //   output "axis_offset"  float32 [1, 4]  (axis_x, axis_y, axis_z, split offset)
+    constexpr std::int64_t kPoseFeatureCount = 28;
+    constexpr std::int64_t kAxisOffsetCount = 4;
+    constexpr int kOnnxFloat32 = 1; // ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT
+    
+    if (!initialized_ || !sessionInfo_.isValid) {
+        std::fprintf(stderr, "[ValidateModel2LUTSignature] Session not initialized\n");
+        return false;
+    }
+    
+    // Check tensor names first
+    if (!ValidateModelSignature({"camera_pose"}, {"axis_offset"})) {
+        std::fprintf(stderr, "[ValidateModel2LUTSignature] Expected input \"camera_pose\" "
+                     "and output \"axis_offset\" for model: %s\n",
+                     sessionInfo_.modelPath.c_str());
+        return false;
+    }
+    
+    const auto findIndex = [](const std::vector<std::string>& names,
+                              const std::string& target) -> std::size_t {
+        for (std::size_t i = 0; i < names.size(); ++i) {
+            if (names[i] == target) return i;
+        }
+        return names.size();
+    };
+    
+    // A dimension matches if it equals the expected value, or if it is the
+    // batch dimension and the model was exported with a dynamic batch (-1).
+    const auto shapeMatches = [](const std::vector<std::int64_t>& shape,
+                                 std::int64_t expectedFeatureCount) {
+        return shape.size() == 2 &&
+               (shape[0] == 1 || shape[0] == -1) &&
+               shape[1] == expectedFeatureCount;
+    };
+    
+    // Validate camera_pose input shape [1, 28]
+    const std::size_t inputIndex = findIndex(sessionInfo_.inputNames, "camera_pose");
+    if (inputIndex >= sessionInfo_.inputShapes.size() ||
+        !shapeMatches(sessionInfo_.inputShapes[inputIndex], kPoseFeatureCount)) {
+        std::fprintf(stderr, "[ValidateModel2LUTSignature] \"camera_pose\" input must have "
+                     "shape [1, %lld] for model: %s\n",
+                     static_cast<long long>(kPoseFeatureCount),
+                     sessionInfo_.modelPath.c_str());
+        return false;
+    }
+    
+    // Validate axis_offset output shape [1, 4]
+    const std::size_t outputIndex = findIndex(sessionInfo_.outputNames, "axis_offset");
+    if (outputIndex >= sessionInfo_.outputShapes.size() ||
+        !shapeMatches(sessionInfo_.outputShapes[outputIndex], kAxisOffsetCount)) {
+        std::fprintf(stderr, "[ValidateModel2LUTSignature] \"axis_offset\" output must have "
+                     "shape [1, %lld] for model: %s\n",
+                     static_cast<long long>(kAxisOffsetCount),
+                     sessionInfo_.modelPath.c_str());
+        return false;
+    }
+    
+    // Validate float32 element types when type information is available
+    if (inputIndex < sessionInfo_.inputElementTypes.size() &&
+        sessionInfo_.inputElementTypes[inputIndex] != kOnnxFloat32) {
+        std::fprintf(stderr, "[ValidateModel2LUTSignature] \"camera_pose\" input must be "
+                     "float32 (element type %d) for model: %s\n",
+                     sessionInfo_.inputElementTypes[inputIndex],
+                     sessionInfo_.modelPath.c_str());
+        return false;
+    }
+    
+    if (outputIndex < sessionInfo_.outputElementTypes.size() &&
+        sessionInfo_.outputElementTypes[outputIndex] != kOnnxFloat32) {
+        std::fprintf(stderr, "[ValidateModel2LUTSignature] \"axis_offset\" output must be "
+                     "float32 (element type %d) for model: %s\n",
+                     sessionInfo_.outputElementTypes[outputIndex],
+                     sessionInfo_.modelPath.c_str());
+        return false;
     }
     
     return true;
@@ -503,7 +593,7 @@ bool OnnxRuntimeBridge::RunInferenceZeroAllocation(
     const float* inputData,
     const std::vector<std::int64_t>& inputShape,
     std::vector<float*>& outputBuffers,
-    std::vector<std::size_t>& outputBufferSizes) {
+    const std::vector<std::size_t>& outputBufferSizes) const {
     
 #if HAS_ONNXRUNTIME
     if (!initialized_ || !session_) {

@@ -279,8 +279,8 @@ void TestHeadlessRenderSafety() {
     // Call all render methods headlessly (without InitWindow).
     // They must safely no-op via IsWindowReady() check without crashing.
     gizmo.Render(cam);
-    gizmo.RenderBoundingBoxes();
-    gizmo.RenderHierarchyTiers();
+    gizmo.RenderBoundingBoxes(cam);
+    gizmo.RenderHierarchyTiers(cam);
     gizmo.RenderOrientedAxes();
     gizmo.RenderOrientedBoxes();
     gizmo.RenderSplitPlanes();
@@ -289,6 +289,7 @@ void TestHeadlessRenderSafety() {
 
     // Static drawing methods must also safely no-op headlessly
     PartitionGizmo::DrawWireBoundingBox(BoundingBox{ { 0, 0, 0 }, { 1, 1, 1 } }, RED);
+    PartitionGizmo::DrawWireBoundingBox(BoundingBox{ { 0, 0, 0 }, { 1, 1, 1 } }, RED, 3.0f, &cam);
     PartitionGizmo::DrawAxes(Vector3{ 0, 0, 0 }, Vector3{ 1, 0, 0 }, Vector3{ 0, 1, 0 }, Vector3{ 0, 0, 1 });
     PartitionGizmo::DrawOrientedWireBox(BoundingBox{ { 0, 0, 0 }, { 1, 1, 1 } }, Vector3{ 0, 0, 0 },
                                         Vector3{ 1, 0, 0 }, Vector3{ 0, 1, 0 }, Vector3{ 0, 0, 1 }, GREEN);

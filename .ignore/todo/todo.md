@@ -687,6 +687,16 @@ flowchart LR
     - [ ] `orbit-sample-points`: Draw the sampled viewpoints, colored by `best_axis`.
   - **Done when:** the predicted vs. ground-truth split is visually comparable at any sampled view.
 
+- [x] **partition-gizmo**: 3D partition gizmo renderer with depth-colored hierarchy box tiers (Difficulty: Low, Effort: Low — `src/render/PartitionGizmo.cpp`, `include/nosp/render/PartitionGizmo.hpp`) — tests: `tests/render/test_partition_gizmo.cpp` (73 checks)
+  - **Depends on:** `partition-gizmo-visualizer`
+  - **Sub-Tasks & Implementation Steps:**
+    - [x] `depth-color-palettes`: Five depth-tier palettes (`DEFAULT_CONTRAST`, `WARM_TO_COOL`, `COOL_TO_WARM`, `CYBER_NEON`, `MONOCHROME_FADE`) plus per-depth color overrides.
+    - [x] `tier-visibility-filter`: Per-depth visibility mask, `[minDepth, maxDepth]` window, and an internal/leaf/all `HierarchyFilterMode`.
+    - [x] `oriented-axes-gizmo`: RGB=X/Y/Z arrowheads, optional origin sphere, and rotated OBB wireframes in a local frame.
+    - [x] `active-split-highlight`: Builds the plane quad from a parent `BoundingBox` + normalized `SpatialSplit`, with an accented border, centre crosshair, and normal arrow for the active split.
+    - [x] `headless-render-safety`: Every draw path early-returns on `IsWindowReady()`, so render calls are safe before `InitWindow()` and in test TUs.
+  - **Done when:** a spatial tree's depth tiers, oriented frames, and the active split plane are inspectable in one 3D pass. ✅
+
 - [x] **telemetry-overlay-hud**: On-screen 2D HUD displaying real-time metrics, active backend, and framerate (Difficulty: Low, Effort: Low — `src/render/TelemetryOverlayHUD.cpp`, `include/nosp/render/TelemetryOverlayHUD.hpp`) — plan: `.ignore/implementation/plan_telemetry_overlay_hud.md` (Stage 1, Item 1)
   - **Depends on:** `interactive-app-shell`
   - **Sub-Tasks & Implementation Steps:**

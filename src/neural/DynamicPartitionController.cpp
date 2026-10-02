@@ -538,12 +538,94 @@ private:
     bool inert_ = false;
 };
 
+// Exported tensor contract this decoder expects (Model 2 LUT — a learned
+// lookup table folding axis logits and offset into one output):
+//   input  "camera_pose"  : float32 [1, dim] — the RAW frozen feature vector
+//                           (12D base or 28D Fourier per Config::featureMode);
+//   output "axis_offset"  : float32 [1, 4]   — [axis_x, axis_y, axis_z,
+//                           offset]; argmax over the first three components
+//                           decodes the split axis, the fourth is the
+//                           normalized split offset (clamped to
+//                           [0.05, 0.95] by the controller).
+// Same failure surface as OnnxSplitPredictor: every ORT/tensor-shape failure
+// returns false from the bridge and maps to valid = false here, which is the
+// controller's cue to fall back to SAH.
+class Model2LUTPredictor final : public SplitPredictor {
+public:
+    explicit Model2LUTPredictor(const DynamicPartitionController::Config& config)
+        : bridge_(config.onnx), name_("onnx_lut:" + config.onnx.modelPath) {
+        featureDim_ = (config.featureMode == DynamicPartitionController::FeatureMode::Base12)
+                          ? PoseTensorEncoder::kBaseFeatureDim
+                          : PoseTensorEncoder::kFourierFeatureDim;
+        inputShape_ = { 1, static_cast<std::int64_t>(featureDim_) };
+
+        // Prebind the zero-allocation output buffer ONCE: capacity is fixed
+        // for the predictor's lifetime, so Predict() never allocates.
+        outs_.clear();
+        outs_.push_back(lutOutput_.data());
+        outSizes_.clear();
+        outSizes_.push_back(lutOutput_.size());
+
+        if (!bridge_.IsInitialized()) {
+            inert_ = true;
+            return;
+        }
+        inert_ = !bridge_.ValidateModelSignature({ "camera_pose" }, { "axis_offset" });
+        if (inert_) {
+            std::fprintf(stderr,
+                         "[Model2LUTPredictor] %s does not expose the axis_offset "
+                         "contract; predictor inert (SAH fallback)\n",
+                         name_.c_str());
+        }
+    }
+
+    bool Predict(std::span<const float> features, SplitPrediction& out) override {
+        out.valid = false;
+        if (inert_ || features.size() != featureDim_) return false;
+        if (!bridge_.RunInferenceZeroAllocation("camera_pose", features.data(), inputShape_,
+                                                outs_, outSizes_)) {
+            return false;
+        }
+        // argmax over the first 3 components [axis_x, axis_y, axis_z]:
+        // non-finite components disqualify the decode (a poisoned output must
+        // not pick an axis), ties keep the LOWEST index (strict '>'),
+        // matching OnnxSplitPredictor's decode convention.
+        int best = -1;
+        for (int i = 0; i < 3; ++i) {
+            const float logit = lutOutput_[static_cast<std::size_t>(i)];
+            if (!std::isfinite(logit)) return false;
+            if (best < 0 || logit > lutOutput_[static_cast<std::size_t>(best)]) best = i;
+        }
+        if (best < 0) return false;
+        out.axis = best;
+        out.offset = lutOutput_[3]; // scalar; finiteness is the controller's sanitize step
+        out.axisLogits.assign(lutOutput_.begin(), lutOutput_.begin() + 3); // warm: no allocation
+        out.valid = true;
+        return true;
+    }
+
+    [[nodiscard]] const char* Name() const noexcept override { return name_.c_str(); }
+
+private:
+    OnnxRuntimeBridge bridge_;
+    std::string name_;
+    std::vector<std::int64_t> inputShape_;
+    std::array<float, 4> lutOutput_{}; // [axis_x, axis_y, axis_z, offset]
+    std::vector<float*> outs_;         // one entry, built in the ctor
+    std::vector<std::size_t> outSizes_;
+    std::size_t featureDim_ = 0;
+    bool inert_ = false;
+};
+
 } // namespace
 
 std::unique_ptr<SplitPredictor> DynamicPartitionController::CreateOnnxPredictor(
     const Config& config) {
     try {
         if (config.onnx.modelPath.empty()) return nullptr;
+        if (config.onnxModelType == OnnxModelType::Model2LUT) {
+            return std::make_unique<Model2LUTPredictor>(config);
+        }
         return std::make_unique<OnnxSplitPredictor>(config);
     } catch (const std::exception& e) {
         std::fprintf(stderr,

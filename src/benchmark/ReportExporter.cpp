@@ -573,42 +573,8 @@ bool ReportExporter::HasBackend(const std::string& backendName) const {
 }
 
 // --- Convenience Functions -----------------------------------------------------
-
-std::string BackendTypeToString(BackendType type) {
-    switch (type) {
-        case BackendType::BRUTE_FORCE: return "Brute Force";
-        case BackendType::UNIFORM_GRID: return "Uniform Grid";
-        case BackendType::OCTREE: return "Octree";
-        case BackendType::BVH: return "BVH";
-        case BackendType::NOSP_MODEL1: return "NOSP Model 1";
-        case BackendType::NOSP_MODEL2: return "NOSP Model 2";
-        case BackendType::UNKNOWN: return "Unknown";
-        default: return "Unknown";
-    }
-}
-
-BackendType StringToBackendType(const std::string& name) {
-    if (name == "Brute Force" || name == "brute_force" || name == "BRUTE_FORCE") {
-        return BackendType::BRUTE_FORCE;
-    } else if (name == "Uniform Grid" || name == "uniform_grid" || name == "UNIFORM_GRID") {
-        return BackendType::UNIFORM_GRID;
-    } else if (name == "Octree" || name == "octree" || name == "OCTREE") {
-        return BackendType::OCTREE;
-    } else if (name == "BVH" || name == "bvh") {
-        return BackendType::BVH;
-    } else if (name == "NOSP Model 1" || name == "nosp_model1" || name == "NOSP_MODEL1") {
-        return BackendType::NOSP_MODEL1;
-    } else if (name == "NOSP Model 2" || name == "nosp_model2" || name == "NOSP_MODEL2") {
-        return BackendType::NOSP_MODEL2;
-    }
-    return BackendType::UNKNOWN;
-}
-
-double CalculateSpeedupFactor(double baselineTime, double testTime) {
-    if (baselineTime <= 0.0 || testTime <= 0.0) {
-        return 1.0;
-    }
-    return baselineTime / testTime;
-}
+// Note: These are defined as inline functions in the header to avoid
+// multiple definition errors when both ReportExporter.cpp and
+// AutomatedReportExporter.cpp are linked together.
 
 } // namespace nosp::benchmark

@@ -69,32 +69,6 @@ constexpr Color kMonochromeFade[8] = {
     {  65,  65,  75, 255 }
 };
 
-/// Draws a 3D line whose on-screen weight rises with \p thickness.
-///
-/// Raylib's own DrawLine3D is always 1px wide, and the OpenGL 3.3 backend
-/// ignores glLineWidth, so a request for a heavier wireframe is honoured by
-/// replicating the segment across a small screen-space perpendicular offset
-/// derived from the camera. thickness <= 1 uses the plain single-segment path.
-void DrawThickLine3D(const Vector3& a, const Vector3& b, Color color, float thickness) {
-    DrawLine3D(a, b, color);
-
-    if (thickness <= 1.0f) {
-        return;
-    }
-
-    // Screen-space direction of the segment, so the offset is perpendicular
-    // to the line as the viewer sees it rather than to some world axis.
-    const Vector2 sa = GetWorldToScreen(a, *reinterpret_cast<const Camera3D*>(nullptr));
-    (void)sa; // placeholder removed below
-
-    const int steps = (thickness >= 4.0f) ? 2 : 1;
-    const float spread = thickness * 0.5f;
-    for (int s = 1; s <= steps; ++s) {
-        const float off = (spread * static_cast<float>(s)) / static_cast<float>(steps);
-        DrawLine3D({ a.x + off * 0.0f, a.y, a.z }, { b.x, b.y, b.z }, color);
-    }
-}
-
 } // namespace
 
 // --- Constructors ------------------------------------------------------------
@@ -581,11 +555,11 @@ void PartitionGizmo::Render(const Camera3D& camera) {
     if (!IsWindowReady()) return;
 
     if (config_.showBoundingBoxes) {
-        RenderBoundingBoxes();
+        RenderBoundingBoxes(camera);
     }
 
     if (config_.showHierarchyTiers) {
-        RenderHierarchyTiers();
+        RenderHierarchyTiers(camera);
     }
 
     if (config_.showOrientedBoxes) {
@@ -609,7 +583,7 @@ void PartitionGizmo::Render(const Camera3D& camera) {
     }
 }
 
-void PartitionGizmo::RenderBoundingBoxes() {
+void PartitionGizmo::RenderBoundingBoxes(const Camera3D& camera) {
     if (!IsWindowReady()) return;
 
     for (const auto& pbox : boundingBoxes_) {
@@ -621,11 +595,11 @@ void PartitionGizmo::RenderBoundingBoxes() {
         } else {
             c = config_.visibleColor;
         }
-        DrawWireBoundingBox(pbox.box, c, config_.lineThickness);
+        DrawWireBoundingBox(pbox.box, c, config_.lineThickness, &camera);
     }
 }
 
-void PartitionGizmo::RenderHierarchyTiers() {
+void PartitionGizmo::RenderHierarchyTiers(const Camera3D& camera) {
     if (!IsWindowReady()) return;
 
     for (const auto& hbox : hierarchyBoxes_) {
@@ -651,7 +625,7 @@ void PartitionGizmo::RenderHierarchyTiers() {
             c = GetTierColor(hbox.depth);
         }
 
-        DrawWireBoundingBox(hbox.box, c, config_.lineThickness);
+        DrawWireBoundingBox(hbox.box, c, config_.lineThickness, &camera);
 
         // Draw internal split direction line hint through node centroid
         if (config_.showSplitAxisHints && !hbox.isLeaf && hbox.splitAxis >= 0 && hbox.splitAxis < 3) {
@@ -738,8 +712,28 @@ void PartitionGizmo::RenderTrajectory() {
 
 // --- Static Direct Drawing Utilities -----------------------------------------
 
-void PartitionGizmo::DrawWireBoundingBox(const BoundingBox& box, Color color, float thickness) {
+void PartitionGizmo::DrawWireBoundingBox(const BoundingBox& box, Color color,
+                                         float thickness, const Camera3D* camera) {
     if (!IsWindowReady()) return;
+
+    // Raylib's DrawLine3D is fixed at 1px and the OpenGL 3.3 backend ignores
+    // glLineWidth, so a heavier stroke is available through DrawCubeWires,
+    // which inflates a cube's edges into view-facing quads. thickness <= 1
+    // keeps the plain 12-segment path (and any camera-less call, since the
+    // caller's existing line width is what a nullptr camera implies).
+    if (camera != nullptr && thickness > 1.0f) {
+        const Vector3 center = {
+            (box.min.x + box.max.x) * 0.5f,
+            (box.min.y + box.max.y) * 0.5f,
+            (box.min.z + box.max.z) * 0.5f
+        };
+        const float dx = box.max.x - box.min.x;
+        const float dy = box.max.y - box.min.y;
+        const float dz = box.max.z - box.min.z;
+
+        DrawCubeWires(center, dx, dy, dz, color);
+        return;
+    }
 
     const Vector3 corners[8] = {
         { box.min.x, box.min.y, box.min.z }, // 0
