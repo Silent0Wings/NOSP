@@ -44,7 +44,7 @@
       - [ ] Export CSV with columns `pos_x,pos_y,pos_z,rot_w,rot_x,rot_y,rot_z,fov`.
       - [ ] JSON export with viewpoint index and bounding sphere metadata.
 
-- [ ] **viewpoint-metric-profiler**: Measure viewpoint-specific rendering metrics including traversal depth, overdraw, and ray intersections (Difficulty: Hard, Effort: High — `src/camera/ViewpointMetricProfiler.cpp`, `include/nosp/camera/ViewpointMetricProfiler.hpp`) — plan: `.ignore/implementation/plan_viewpoint_metric_profiler.md` (Stage 1, Item 1)
+- [x] **viewpoint-metric-profiler**: Measure viewpoint-specific rendering metrics including traversal depth, overdraw, and ray intersections (Difficulty: Hard, Effort: High — `src/camera/ViewpointMetricProfiler.cpp`, `include/nosp/camera/ViewpointMetricProfiler.hpp`) — plan: `.ignore/implementation/plan_viewpoint_metric_profiler.md` (Stage 1, Item 1)
   - **Targeted Goals:**
     - Quantify the spatial partition efficiency of candidate split planes from the exact perspective of a given camera viewpoint.
     - Provide ground truth objective loss metrics driving optimal split selection.
@@ -53,11 +53,11 @@
     - Count total Ray-AABB intersection evaluations and triangle intersection tests.
     - Estimate occlusion potential by measuring front-to-back sub-box overlap along view rays.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `camera-ray-grid-generator`: Generate frustum ray grid.
-      - [ ] Sample $M \times M$ rays (e.g. $32 \times 32$ or $64 \times 64$) across normalized screen coordinates.
-      - [ ] Construct Ray using `GetScreenToWorldRay` or Raylib matrix unprojection.
-    - [ ] `ray-box-traversal-counter`: Count ray traversal steps through candidate sub-volumes.
-      - [ ] Test ray against Sub-AABB 1 and Sub-AABB 2.
-      - [ ] Record early-exit opportunities when front box completely obscures back box.
-    - [ ] `viewpoint-cost-scoring`: Compute compound objective score for candidate partition.
-      - [ ] Score $C = w_1 N_{\text{box\_hits}} + w_2 N_{\text{tri\_tests}} + w_3 A_{\text{overlap}}$.
+    - [x] `camera-ray-grid-generator`: Generate frustum ray grid.
+      - [x] Sample $M \times M$ rays (e.g. $32 \times 32$ or $64 \times 64$) across normalized screen coordinates.
+      - [x] Construct Ray using `GetScreenToWorldRay` or Raylib matrix unprojection.
+    - [x] `ray-box-traversal-counter`: Count ray traversal steps through candidate sub-volumes.
+      - [x] Test ray against Sub-AABB 1 and Sub-AABB 2.
+      - [x] Record early-exit opportunities when front box completely obscures back box.
+    - [x] `viewpoint-cost-scoring`: Compute compound objective score for candidate partition.
+      - [x] Score $C = w_1 N_{\text{box\_hits}} + w_2 N_{\text{tri\_tests}} + w_3 A_{\text{overlap}}$.

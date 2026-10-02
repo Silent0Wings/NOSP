@@ -317,7 +317,7 @@ flowchart LR
     - [x] `slicer-tests`: Conservation (`|L| + |R| = |P|`), child boxes ⊆ parent box, and determinism.
   - **Done when:** for all 150 candidate splits on the bunny, the conservation and containment invariants hold.
 
-- [ ] 🆕 **split-constrained-bvh-builder**: Binned-SAH BVH builder that can force the root split to a given candidate (`BuildWithSplit`) and also build the unconstrained SAH baseline (Difficulty: Hard, Effort: Medium — `include/nosp/spatial/SplitConstrainedBuilder.hpp`, `src/spatial/SplitConstrainedBuilder.cpp`) — plan: _pending_
+- [x] 🆕 **split-constrained-bvh-builder**: Binned-SAH BVH builder that can force the root split to a given candidate (`BuildWithSplit`) and also build the unconstrained SAH baseline (Difficulty: Hard, Effort: Medium — `include/nosp/spatial/SplitConstrainedBuilder.hpp`, `src/spatial/SplitConstrainedBuilder.cpp`) — plan: `.ignore/implementation/plan_split_constrained_bvh_builder.md`
   - **Depends on:** `instrumented-traversal-kernel`, `mesh-slicing-engine`, `partition-config-schema`
   - **Spec:** `.ignore/Spatial partitioning/supervised_brute_force_search_pipeline.md` §2, `.ignore/Spatial partitioning/parametric_splits_and_bsp_trees.md` §2.3
   - **Targeted Goals:**
@@ -326,24 +326,24 @@ flowchart LR
     - `BuildDefaultSAH(tris, PartitionConfig)` and `BuildWithSplit(tris, SpatialSplit, PartitionConfig)` both emit the `FlatBVH` from `instrumented-traversal-kernel`.
     - Respect the `PartitionConfig` parameters `leafSize`, `binCount`, `maxDepth`, and `Ct/Ci`.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `binned-sah-core`: Centroid binning (`binCount` buckets per axis), prefix/suffix sweep, and leaf termination at `C_SAH ≥ Ci·N`.
-    - [ ] `forced-root-split`: The root uses the slicer partition; both children recurse with standard SAH.
-    - [ ] `arena-allocation`: Node and index buffers are reserved once per worker and reused across candidates (`clear()` without freeing).
-    - [ ] `oriented-root-overload`: Accept an oriented plane at the root (children stay axis-aligned SAH) so that oriented candidates can be scored by the same pipeline.
-    - [ ] `builder-tests`: Every triangle is reachable exactly once; the default SAH cost is ≤ the median-split cost on the bunny; builds are deterministic.
+    - [x] `binned-sah-core`: Centroid binning (`binCount` buckets per axis), prefix/suffix sweep, and leaf termination at `C_SAH ≥ Ci·N`.
+    - [x] `forced-root-split`: The root uses the slicer partition; both children recurse with standard SAH.
+    - [x] `arena-allocation`: Node and index buffers are reserved once per worker and reused across candidates (`clear()` without freeing).
+    - [x] `oriented-root-overload`: Accept an oriented plane at the root (children stay axis-aligned SAH) so that oriented candidates can be scored by the same pipeline.
+    - [x] `builder-tests`: Every triangle is reachable exactly once; the default SAH cost is ≤ the median-split cost on the bunny; builds are deterministic.
   - **Done when:** building 150 constrained BVHs over the bunny takes < 150 ms total on one core (budget for ~1 view/second/core).
 
-- [ ] **viewpoint-metric-profiler**: Measure viewpoint-specific rendering metrics including traversal depth, overdraw, and ray intersections (Difficulty: Hard, Effort: High — `src/camera/ViewpointMetricProfiler.cpp`, `include/nosp/camera/ViewpointMetricProfiler.hpp`) — plan: `.ignore/implementation/plan_viewpoint_metric_profiler.md` (Stage 1, Item 1)
+- [x] **viewpoint-metric-profiler**: Measure viewpoint-specific rendering metrics including traversal depth, overdraw, and ray intersections (Difficulty: Hard, Effort: High — `src/camera/ViewpointMetricProfiler.cpp`, `include/nosp/camera/ViewpointMetricProfiler.hpp`) — plan: `.ignore/implementation/plan_viewpoint_metric_profiler.md` (Stage 1, Item 1)
   - **Depends on:** `split-constrained-bvh-builder`, `shared-frustum-extractor`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `camera-ray-grid-generator`: Generate an M×M (32/64) pixel-center ray grid by unprojecting through the frozen view-projection.
-      - [ ] Headless: the unprojection uses matrix math, not `GetScreenToWorldRay` (which depends on window size).
-      - [ ] Optional jitter mode with a seed, to test label sensitivity to ray sampling.
-    - [ ] `ray-grid-cache`: Generate rays once per view and pass them as `std::span<const Ray>` to every candidate evaluation.
-    - [ ] `ray-box-traversal-counter`: Call `TraceRaySet` and collect box tests, triangle tests, and max depth.
-    - [ ] `auxiliary-metrics`: Child overlap along view rays, screen-area ratio of the child boxes, and hit coverage, all logged rather than optimized.
-    - [ ] `viewpoint-cost-scoring`: Primary cost `C = Ct·boxTests + Ci·triTests` per the frozen contract; auxiliary terms are stored alongside.
-    - [ ] `profiler-tests`: The cost of an unsplit single-leaf BVH equals `Ci·rays·triangles`, which acts as a sanity anchor.
+    - [x] `camera-ray-grid-generator`: Generate an M×M (32/64) pixel-center ray grid by unprojecting through the frozen view-projection.
+      - [x] Headless: the unprojection uses matrix math, not `GetScreenToWorldRay` (which depends on window size).
+      - [x] Optional jitter mode with a seed, to test label sensitivity to ray sampling.
+    - [x] `ray-grid-cache`: Generate rays once per view and pass them as `std::span<const Ray>` to every candidate evaluation.
+    - [x] `ray-box-traversal-counter`: Call `TraceRaySet` and collect box tests, triangle tests, and max depth.
+    - [x] `auxiliary-metrics`: Child overlap along view rays, screen-area ratio of the child boxes, and hit coverage, all logged rather than optimized.
+    - [x] `viewpoint-cost-scoring`: Primary cost `C = Ct·boxTests + Ci·triTests` per the frozen contract; auxiliary terms are stored alongside.
+    - [x] `profiler-tests`: The cost of an unsplit single-leaf BVH equals `Ci·rays·triangles`, which acts as a sanity anchor.
   - **Done when:** the profiler produces identical costs for identical inputs, and a 64×64 grid with 150 candidates takes < 1 s per view per core.
 
 - [ ] **optimal-slice-evaluator**: Evaluate candidate partition splits against viewpoint profiler metrics to determine ground truth optimal slices (Difficulty: Hard, Effort: Medium — `src/spatial/OptimalSliceEvaluator.cpp`, `include/nosp/spatial/OptimalSliceEvaluator.hpp`) — plan: `.ignore/implementation/plan_optimal_slice_evaluator.md` (Stage 1, Item 1)
