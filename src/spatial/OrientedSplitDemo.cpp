@@ -248,6 +248,83 @@ void DrawOrientedFrame(const nosp::spatial::detail::OrientedFrame& frame) {
     DrawSphere(c, 0.06f, YELLOW);
 }
 
+void DrawOrientedBox(const BoundingBox& localBox, const nosp::spatial::detail::OrientedFrame& frame, Color color) {
+    const Vector3 c[8] = {
+        nosp::spatial::detail::ToWorldPoint({ localBox.min.x, localBox.min.y, localBox.min.z }, frame),
+        nosp::spatial::detail::ToWorldPoint({ localBox.max.x, localBox.min.y, localBox.min.z }, frame),
+        nosp::spatial::detail::ToWorldPoint({ localBox.max.x, localBox.max.y, localBox.min.z }, frame),
+        nosp::spatial::detail::ToWorldPoint({ localBox.min.x, localBox.max.y, localBox.min.z }, frame),
+        nosp::spatial::detail::ToWorldPoint({ localBox.min.x, localBox.min.y, localBox.max.z }, frame),
+        nosp::spatial::detail::ToWorldPoint({ localBox.max.x, localBox.min.y, localBox.max.z }, frame),
+        nosp::spatial::detail::ToWorldPoint({ localBox.max.x, localBox.max.y, localBox.max.z }, frame),
+        nosp::spatial::detail::ToWorldPoint({ localBox.min.x, localBox.max.y, localBox.max.z }, frame)
+    };
+
+    DrawLine3D(c[0], c[1], color); DrawLine3D(c[1], c[2], color); DrawLine3D(c[2], c[3], color); DrawLine3D(c[3], c[0], color);
+    DrawLine3D(c[4], c[5], color); DrawLine3D(c[5], c[6], color); DrawLine3D(c[6], c[7], color); DrawLine3D(c[7], c[4], color);
+    DrawLine3D(c[0], c[4], color); DrawLine3D(c[1], c[5], color); DrawLine3D(c[2], c[6], color); DrawLine3D(c[3], c[7], color);
+}
+
+struct PartitionLocalBoxes {
+    BoundingBox overall{};
+    BoundingBox leftSide{};   // -Z local side
+    BoundingBox rightSide{};  // +Z local side
+    bool hasLeft = false;
+    bool hasRight = false;
+};
+
+PartitionLocalBoxes ComputePartitionLocalBoxes(const std::vector<BoundingBox>& worldBoxes,
+                                                const nosp::spatial::detail::OrientedFrame& frame) {
+    PartitionLocalBoxes res{};
+    bool firstOverall = true;
+    for (const auto& wbox : worldBoxes) {
+        const BoundingBox lbox = nosp::spatial::detail::ToLocalAabb(wbox, frame);
+        if (firstOverall) {
+            res.overall = lbox;
+            firstOverall = false;
+        } else {
+            res.overall.min.x = std::min(res.overall.min.x, lbox.min.x);
+            res.overall.min.y = std::min(res.overall.min.y, lbox.min.y);
+            res.overall.min.z = std::min(res.overall.min.z, lbox.min.z);
+            res.overall.max.x = std::max(res.overall.max.x, lbox.max.x);
+            res.overall.max.y = std::max(res.overall.max.y, lbox.max.y);
+            res.overall.max.z = std::max(res.overall.max.z, lbox.max.z);
+        }
+
+        if (lbox.min.z <= 0.0f) {
+            BoundingBox leftSub = lbox;
+            leftSub.max.z = std::min(leftSub.max.z, 0.0f);
+            if (!res.hasLeft) {
+                res.leftSide = leftSub;
+                res.hasLeft = true;
+            } else {
+                res.leftSide.min.x = std::min(res.leftSide.min.x, leftSub.min.x);
+                res.leftSide.min.y = std::min(res.leftSide.min.y, leftSub.min.y);
+                res.leftSide.min.z = std::min(res.leftSide.min.z, leftSub.min.z);
+                res.leftSide.max.x = std::max(res.leftSide.max.x, leftSub.max.x);
+                res.leftSide.max.y = std::max(res.leftSide.max.y, leftSub.max.y);
+                res.leftSide.max.z = std::max(res.leftSide.max.z, leftSub.max.z);
+            }
+        }
+        if (lbox.max.z >= 0.0f) {
+            BoundingBox rightSub = lbox;
+            rightSub.min.z = std::max(rightSub.min.z, 0.0f);
+            if (!res.hasRight) {
+                res.rightSide = rightSub;
+                res.hasRight = true;
+            } else {
+                res.rightSide.min.x = std::min(res.rightSide.min.x, rightSub.min.x);
+                res.rightSide.min.y = std::min(res.rightSide.min.y, rightSub.min.y);
+                res.rightSide.min.z = std::min(res.rightSide.min.z, rightSub.min.z);
+                res.rightSide.max.x = std::max(res.rightSide.max.x, rightSub.max.x);
+                res.rightSide.max.y = std::max(res.rightSide.max.y, rightSub.max.y);
+                res.rightSide.max.z = std::max(res.rightSide.max.z, rightSub.max.z);
+            }
+        }
+    }
+    return res;
+}
+
 void DrawBoxes(const std::vector<BoundingBox>& boxes,
                const std::vector<std::uint8_t>& visibleFlag, bool useVisibility) {
     for (std::size_t i = 0; i < boxes.size(); ++i) {
@@ -457,6 +534,12 @@ int main() {
         } else {
             DrawOrientedFrame(frame);
             DrawOrientedSplitPlane(frame);
+
+            // Render live rotating Oriented Bounding Box (OBB) & side-partition bounding boxes
+            PartitionLocalBoxes pboxes = ComputePartitionLocalBoxes(boxes, frame);
+            DrawOrientedBox(pboxes.overall, frame, Color{ 255, 235, 100, 220 }); // Rotated overall OBB
+            if (pboxes.hasLeft) DrawOrientedBox(pboxes.leftSide, frame, Color{ 90, 200, 255, 255 }); // -Z side partition box
+            if (pboxes.hasRight) DrawOrientedBox(pboxes.rightSide, frame, Color{ 255, 160, 60, 255 }); // +Z side partition box
         }
 
         EndMode3D();
@@ -471,4 +554,5 @@ int main() {
     CloseWindow();
     return 0;
 }
+
 
