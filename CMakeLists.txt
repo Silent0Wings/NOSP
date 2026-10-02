@@ -5,6 +5,11 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Default output directory structure under build/
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+
 # Options
 option(NOSP_BUILD_BENCHMARKS "Build Google Benchmark test runner" ON)
 option(NOSP_ENABLE_TRACY "Enable Tracy profiler instrumentation" OFF)
@@ -175,6 +180,10 @@ endif()
 # Unit Tests
 # -----------------------------------------------------------------------------
 if(NOSP_BUILD_TESTS)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/tests")
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/tests")
+
     enable_testing()
 
     add_executable(nosp_tests
@@ -324,8 +333,13 @@ if(NOSP_BUILD_TESTS)
 endif()
 
 # -----------------------------------------------------------------------------
-# Orbit Rig Debug Demo (own main(); excluded from NOSP_CORE_SOURCES above)
+# Interactive Demos & Examples
 # -----------------------------------------------------------------------------
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/examples")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/examples")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/examples")
+
+# Orbit Rig Debug Demo (own main(); excluded from NOSP_CORE_SOURCES above)
 add_executable(nosp_orbit_demo
     src/camera/OrbitRigDemo.cpp
     src/camera/OrbitRig.cpp
@@ -452,6 +466,10 @@ endif()
 # nosp_datagen CLI (own main(); DatagenMain glob filter keeps it out of nosp_app)
 # plan_batch_data_collector.md section 3
 # -----------------------------------------------------------------------------
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
     add_executable(nosp_datagen
         src/spatial/DatagenMain.cpp
@@ -477,6 +495,10 @@ endif()
 # Baseline static partitioner test suite (plan_baseline_static_partitioner.md T1-T7)
 # -----------------------------------------------------------------------------
 if(NOSP_BUILD_TESTS)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/tests")
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/tests")
+
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_baseline_static_partitioner.cpp")
         add_executable(nosp_baseline_tests
             tests/spatial/test_baseline_static_partitioner.cpp
