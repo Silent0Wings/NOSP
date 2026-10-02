@@ -250,7 +250,7 @@ flowchart LR
   - **Targeted Goals:**
     - Make every dataset, model, and benchmark traceable to its exact configuration, seed, and git revision.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `json-dependency`: Vendor a JSON library (`nlohmann/json`); `pose-serializer` reuses it.
+    - [x] `json-dependency`: Vendor a JSON library (`nlohmann/json`); `pose-serializer` reuses it. (done early: `external/nlohmann/json.hpp` v3.11.3 vendored for pose-serializer)
     - [ ] `config-structs`: Add `DatasetGenConfig` (mesh, N, distance multiplier, ray grid M, Ct/Ci, offset step, seed) and `BenchmarkConfig`.
     - [ ] `cli-overrides`: Support `--config file.json` plus `--key=value` overrides.
     - [ ] `provenance-manifest`: Write `manifest.json` next to every output, containing the config echo, git SHA (via a CMake-configured header), timestamp, compiler, and record count.
@@ -277,17 +277,17 @@ flowchart LR
     - [ ] `orbit-tests`: Determinism (same seed → identical poses), unit-length forward vectors, and minimum-spacing regression tests.
   - **Done when:** for N = 1024, the min-NN angle after relaxation ≥ min-NN angle of the raw Fibonacci set, and 0 degenerate cameras are produced.
 
-- [ ] **pose-serializer**: Serialize and deserialize camera viewpoints to JSON, CSV, and contiguous binary buffers for ML pipeline ingestion (Difficulty: Low, Effort: Low — `src/camera/PoseSerializer.cpp`, `include/nosp/camera/PoseSerializer.hpp`) — plan: `.ignore/implementation/plan_pose_serializer.md` (Stage 1, Item 1)
+- [x] **pose-serializer**: Serialize and deserialize camera viewpoints to JSON, CSV, and contiguous binary buffers for ML pipeline ingestion (Difficulty: Low, Effort: Low — `src/camera/PoseSerializer.cpp`, `include/nosp/camera/PoseSerializer.hpp`) — plan: `.ignore/implementation/plan_pose_serializer.md` (Stage 1, Item 1)
   - **Depends on:** `camera-orbit-generator`, `dataset-schema-contract`, `run-config-and-determinism`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `pose-binary-format`: Write the frozen `CameraPoseRecord` (36 or 32 bytes, per the reconciliation decision) with a versioned file header.
-      - [ ] Write via `std::ofstream::write` over a `std::span<const CameraPoseRecord>`; reading validates the magic, version, and record count.
-    - [ ] `pose-csv-json-exporter`: CSV columns `id,pos_x,pos_y,pos_z,rot_w,rot_x,rot_y,rot_z,fov`; JSON includes the bounding-sphere metadata.
-      - [ ] Print floats with `std::to_chars` (shortest round-trip) so that CSV round-trips are bit-exact.
-    - [ ] `round-trip-tests`: binary → read → compare must be bit-exact; CSV → read must be bit-exact; a truncated file must be rejected.
+    - [x] `pose-binary-format`: Write the frozen `CameraPoseRecord` (36 or 32 bytes, per the reconciliation decision) with a versioned file header.
+      - [x] Write via `std::ofstream::write` over a `std::span<const CameraPoseRecord>`; reading validates the magic, version, and record count.
+    - [x] `pose-csv-json-exporter`: CSV columns `id,pos_x,pos_y,pos_z,rot_w,rot_x,rot_y,rot_z,fov`; JSON includes the bounding-sphere metadata.
+      - [x] Print floats with `std::to_chars` (shortest round-trip) so that CSV round-trips are bit-exact.
+    - [x] `round-trip-tests`: binary → read → compare must be bit-exact; CSV → read must be bit-exact; a truncated file must be rejected.
   - **Done when:** round-trips are bit-exact for 4,096 poses in all three formats.
 
-- [ ] 🆕 **instrumented-traversal-kernel**: Flattened BVH node layout plus a ray traversal routine that counts box and triangle tests (Difficulty: Hard, Effort: Medium — `include/nosp/spatial/TraversalKernel.hpp`, `src/spatial/TraversalKernel.cpp`) — plan: _pending_
+- [x] 🆕 **instrumented-traversal-kernel**: Flattened BVH node layout plus a ray traversal routine that counts box and triangle tests (Difficulty: Hard, Effort: Medium — `include/nosp/spatial/TraversalKernel.hpp`, `src/spatial/TraversalKernel.cpp`) — plan: `.ignore/implementation/plan_instrumented_traversal_kernel.md`
   - **Depends on:** `core-geometry-math`
   - **Spec:** `.ignore/Spatial partitioning/supervised_brute_force_search_pipeline.md` §2 (`TraceRaySet`)
   - **Targeted Goals:**
@@ -297,11 +297,11 @@ flowchart LR
     - Iterative stack traversal with near-child-first ordering and closest-hit early termination.
     - A `TraversalStats { uint64 boxTests, triTests; uint32 maxDepth; }` result.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `flat-node-layout`: Node struct plus a primitive index array; `static_assert` on size and alignment.
-    - [ ] `iterative-traversal`: Fixed-size stack (`std::array<uint32_t, 64>`), front-to-back ordering by ray sign, and `tmax` shrinking on hit.
-    - [ ] `counter-instrumentation`: Counters compile in via a template flag `<bool Count>`, so that the uncounted path stays fast for benchmarking.
-    - [ ] `batch-trace`: `TraceRaySet(const FlatBVH&, std::span<const Ray>) → TraversalStats` (summed), with an optional per-ray output for heatmaps.
-    - [ ] `kernel-tests`: Hit results match brute-force triangle iteration on 10k random rays; counts are deterministic across runs.
+    - [x] `flat-node-layout`: Node struct plus a primitive index array; `static_assert` on size and alignment.
+    - [x] `iterative-traversal`: Fixed-size stack (`std::array<uint32_t, 64>`), front-to-back ordering by ray sign, and `tmax` shrinking on hit.
+    - [x] `counter-instrumentation`: Counters compile in via a template flag `<bool Count>`, so that the uncounted path stays fast for benchmarking.
+    - [x] `batch-trace`: `TraceRaySet(const FlatBVH&, std::span<const Ray>) → TraversalStats` (summed), with an optional per-ray output for heatmaps.
+    - [x] `kernel-tests`: Hit results match brute-force triangle iteration on 10k random rays; counts are deterministic across runs.
   - **Done when:** closest-hit parity with brute force is 100%, and identical inputs always produce identical counters.
 
 - [ ] **mesh-slicing-engine**: Partition 3D mesh geometry along axis-aligned planes into dual sub-bounding volumes (Difficulty: Hard, Effort: High — `src/spatial/MeshSplitter.cpp`, `include/nosp/spatial/MeshSplitter.hpp`) — plan: `.ignore/implementation/plan_mesh_slicing_engine.md` (Stage 1, Item 1)

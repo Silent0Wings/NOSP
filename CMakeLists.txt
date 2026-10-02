@@ -175,6 +175,33 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_tests PRIVATE raylib)
 
     add_test(NAME orbit_rig COMMAND nosp_tests)
+
+    # Separate executable: each test file owns its own main().
+    add_executable(nosp_serializer_tests
+        tests/camera/test_pose_serializer.cpp
+        src/camera/OrbitRig.cpp
+        src/camera/PoseSerializer.cpp
+    )
+    target_include_directories(nosp_serializer_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_serializer_tests PRIVATE raylib)
+
+    add_test(NAME pose_serializer COMMAND nosp_serializer_tests)
+
+    # Separate executable: each test file owns its own main().
+    add_executable(nosp_traversal_tests
+        tests/spatial/test_traversal_kernel.cpp
+        src/spatial/TraversalKernel.cpp
+    )
+    target_include_directories(nosp_traversal_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_traversal_tests PRIVATE raylib)
+
+    add_test(NAME traversal_kernel COMMAND nosp_traversal_tests)
 endif()
 
 # -----------------------------------------------------------------------------

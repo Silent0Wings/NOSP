@@ -6,15 +6,15 @@
 
 ## 1. Source of Intent: The Model / View Figure
 
-The author's intentions are captured in the four-panel figure `Untitled.png` and its panel-by-panel descriptions, which live alongside it in the COMP490 repository:
+The author's intentions are captured in the four-panel figure `Untitled.png` and its panel-by-panel descriptions in [.ignore/Model view/](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/README.md). The image itself stays in the COMP490 repository (`COMP490/model view/Untitled.png`).
 
 | Panel | What it fixes as intent | Description document | Status |
 |---|---|---|---|
-| Combined figure | How the four ideas fit together | [00_combined_overview.md](file:///c:/Users/silent/Github/COMP490/model%20view/00_combined_overview.md) | ✅ Authoritative |
-| ① Pipeline | Baseline (one static slice → test) vs. ours (n slices, one per viewpoint → train → inference → test), both feeding one **compare** | [01_pipeline_baseline_vs_solution.md](file:///c:/Users/silent/Github/COMP490/model%20view/01_pipeline_baseline_vs_solution.md) | ✅ Authoritative |
-| ② Orbit camera rig | Cameras on a sphere around the object; **every viewpoint is measured** and gets its own optimal partition | [02_orbit_camera_viewpoint_sampling.md](file:///c:/Users/silent/Github/COMP490/model%20view/02_orbit_camera_viewpoint_sampling.md) | ⚠ **Concept authoritative; sampling layout superseded** (see §2) |
-| ③ Bunny splits | The same mesh with the same algorithm admits different valid splits; which one is best depends on the view | [03_bunny_view_dependent_splits.md](file:///c:/Users/silent/Github/COMP490/model%20view/03_bunny_view_dependent_splits.md) | ✅ Authoritative |
-| ④ Model 2 vs. Model 1 | One pose → split interface, two training goals: memorize (LUT, hopefully filling missing views) vs. generalize | [04_model1_vs_model2.md](file:///c:/Users/silent/Github/COMP490/model%20view/04_model1_vs_model2.md) | ✅ Authoritative |
+| Combined figure | How the four ideas fit together | [00_combined_overview.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/00_combined_overview.md) | ✅ Authoritative |
+| ① Pipeline | Baseline (one static slice → test) vs. ours (n slices, one per viewpoint → train → inference → test), both feeding one **compare** | [01_pipeline_baseline_vs_solution.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/01_pipeline_baseline_vs_solution.md) | ✅ Authoritative |
+| ② Orbit camera rig | Cameras on a sphere around the object; **every viewpoint is measured** and gets its own optimal partition | [02_orbit_camera_viewpoint_sampling.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/02_orbit_camera_viewpoint_sampling.md) | ⚠ **Concept authoritative; sampling layout superseded** (see §2) |
+| ③ Bunny splits | The same mesh with the same algorithm admits different valid splits; which one is best depends on the view | [03_bunny_view_dependent_splits.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/03_bunny_view_dependent_splits.md) | ✅ Authoritative |
+| ④ Model 2 vs. Model 1 | One pose → split interface, two training goals: memorize (LUT, hopefully filling missing views) vs. generalize | [04_model1_vs_model2.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Model%20view/04_model1_vs_model2.md) | ✅ Authoritative |
 
 ### 1.1 Precedence rules
 1. **Intent beats specification.** If a spec, plan, or todo entry contradicts the *concept or flow* of a figure panel, the figure wins and the document must be corrected.
