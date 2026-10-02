@@ -2,9 +2,13 @@
 
 #include <nlohmann/json.hpp>
 
+#include <array>
+#include <bit>
 #include <charconv>
 #include <cmath>
+#include <cstring>
 #include <fstream>
+#include <string_view>
 #include <system_error>
 
 namespace nosp::camera {
@@ -12,6 +16,54 @@ namespace nosp::camera {
 namespace {
 
 using nlohmann::json;
+
+// --- CRC-32 (IEEE 802.3, reflected, matches zlib.crc32) ----------------------
+
+constexpr std::array<std::uint32_t, 256> BuildCrc32Table() {
+    std::array<std::uint32_t, 256> table{};
+    for (std::uint32_t i = 0; i < 256; ++i) {
+        std::uint32_t c = i;
+        for (int bit = 0; bit < 8; ++bit) {
+            c = (c & 1u) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
+        }
+        table[i] = c;
+    }
+    return table;
+}
+
+constexpr std::array<std::uint32_t, 256> kCrc32Table = BuildCrc32Table();
+
+// --- Explicit little-endian scalar codecs ------------------------------------
+
+void StoreU32Le(std::uint8_t* dst, std::uint32_t v) noexcept {
+    dst[0] = static_cast<std::uint8_t>(v & 0xFFu);
+    dst[1] = static_cast<std::uint8_t>((v >> 8) & 0xFFu);
+    dst[2] = static_cast<std::uint8_t>((v >> 16) & 0xFFu);
+    dst[3] = static_cast<std::uint8_t>((v >> 24) & 0xFFu);
+}
+
+std::uint32_t LoadU32Le(const std::uint8_t* src) noexcept {
+    return (static_cast<std::uint32_t>(src[0]) << 0) |
+           (static_cast<std::uint32_t>(src[1]) << 8) |
+           (static_cast<std::uint32_t>(src[2]) << 16) |
+           (static_cast<std::uint32_t>(src[3]) << 24);
+}
+
+void StoreF32Le(std::uint8_t* dst, float v) noexcept {
+    std::uint32_t bits = 0;
+    static_assert(sizeof(bits) == sizeof(v));
+    std::memcpy(&bits, &v, sizeof(bits));
+    StoreU32Le(dst, bits);
+}
+
+float LoadF32Le(const std::uint8_t* src) noexcept {
+    const std::uint32_t bits = LoadU32Le(src);
+    float v = 0.0f;
+    std::memcpy(&v, &bits, sizeof(v));
+    return v;
+}
+
+// --- CSV helpers (shortest round-trip float formatting) ----------------------
 
 /// Shortest round-trip float formatting (bit-exact CSV per spec).
 std::string Ftoa(float v) {
@@ -52,6 +104,44 @@ constexpr const char* kCsvHeader = "id,pos_x,pos_y,pos_z,rot_w,rot_x,rot_y,rot_z
 
 } // namespace
 
+// --- Primitives ---------------------------------------------------------------
+
+std::uint32_t PoseSerializer::Crc32(std::span<const std::uint8_t> data) {
+    std::uint32_t crc = 0xFFFFFFFFu;
+    for (std::uint8_t byte : data) {
+        crc = kCrc32Table[(crc ^ byte) & 0xFFu] ^ (crc >> 8);
+    }
+    return ~crc;
+}
+
+void PoseSerializer::EncodeRecordLe(const CameraPoseRecord& src,
+                                    std::span<std::uint8_t, kRecordSize> dst) {
+    std::uint8_t* p = dst.data();
+    StoreF32Le(p + 0, src.posX);
+    StoreF32Le(p + 4, src.posY);
+    StoreF32Le(p + 8, src.posZ);
+    StoreF32Le(p + 12, src.rotW);
+    StoreF32Le(p + 16, src.rotX);
+    StoreF32Le(p + 20, src.rotY);
+    StoreF32Le(p + 24, src.rotZ);
+    StoreF32Le(p + 28, src.fov);
+    StoreU32Le(p + 32, src.viewpointId);
+}
+
+void PoseSerializer::DecodeRecordLe(std::span<const std::uint8_t, kRecordSize> src,
+                                    CameraPoseRecord& dst) {
+    const std::uint8_t* p = src.data();
+    dst.posX = LoadF32Le(p + 0);
+    dst.posY = LoadF32Le(p + 4);
+    dst.posZ = LoadF32Le(p + 8);
+    dst.rotW = LoadF32Le(p + 12);
+    dst.rotX = LoadF32Le(p + 16);
+    dst.rotY = LoadF32Le(p + 20);
+    dst.rotZ = LoadF32Le(p + 24);
+    dst.fov = LoadF32Le(p + 28);
+    dst.viewpointId = LoadU32Le(p + 32);
+}
+
 // --- Binary -------------------------------------------------------------------
 
 bool PoseSerializer::WriteBinary(const std::filesystem::path& path,
@@ -61,16 +151,43 @@ bool PoseSerializer::WriteBinary(const std::filesystem::path& path,
     std::ofstream out(path, std::ios::binary | std::ios::trunc);
     if (!out) return false;
 
-    BinaryHeader hdr{};
-    for (size_t i = 0; i < 8; ++i) hdr.magic[i] = kBinaryMagic[i];
-    hdr.version = kBinaryVersion;
-    hdr.count = static_cast<std::uint32_t>(poses.size());
+    const std::uint32_t count = static_cast<std::uint32_t>(poses.size());
 
-    out.write(reinterpret_cast<const char*>(&hdr), sizeof(hdr));
-    // Single contiguous write over the packed POD array (spec: zero-copy).
-    if (!poses.empty()) {
-        out.write(reinterpret_cast<const char*>(poses.data()),
-                  std::streamsize(poses.size() * sizeof(CameraPoseRecord)));
+    // Zero-copy byte view of the record array. On little-endian hosts the
+    // packed POD layout already is the LE encoding, so it is viewed in place
+    // with no copy; on big-endian hosts each record is encoded field-by-field
+    // into a scratch buffer. Either way `payload` is the exact LE byte stream
+    // that CRC32 covers and that lands on disk.
+    std::vector<std::uint8_t> scratch;
+    std::span<const std::uint8_t> payload;
+
+    if constexpr (std::endian::native == std::endian::little) {
+        payload = std::span<const std::uint8_t>(
+            reinterpret_cast<const std::uint8_t*>(poses.data()), poses.size_bytes());
+    } else {
+        scratch.resize(poses.size_bytes());
+        for (std::size_t i = 0; i < poses.size(); ++i) {
+            EncodeRecordLe(poses[i],
+                           std::span<std::uint8_t, kRecordSize>(
+                               scratch.data() + i * kRecordSize, kRecordSize));
+        }
+        payload = scratch;
+    }
+
+    const std::uint32_t crc = Crc32(payload);
+
+    // Explicit little-endian header (magic is already a byte string).
+    std::array<std::uint8_t, kHeaderSize> hdr{};
+    std::memcpy(hdr.data(), kBinaryMagic, 8);
+    StoreU32Le(hdr.data() + 8, kBinaryVersion);
+    StoreU32Le(hdr.data() + 12, count);
+    StoreU32Le(hdr.data() + 16, crc);
+
+    out.write(reinterpret_cast<const char*>(hdr.data()),
+              static_cast<std::streamsize>(hdr.size()));
+    if (!payload.empty()) {
+        out.write(reinterpret_cast<const char*>(payload.data()),
+                  static_cast<std::streamsize>(payload.size()));
     }
     return static_cast<bool>(out);
 }
@@ -81,28 +198,45 @@ bool PoseSerializer::ReadBinary(const std::filesystem::path& path,
     if (!in) return false;
 
     const auto fileSize = static_cast<std::uint64_t>(in.tellg());
-    if (fileSize < sizeof(BinaryHeader)) return false;
+    if (fileSize < kHeaderSize) return false;
 
     in.seekg(0);
-    BinaryHeader hdr{};
-    in.read(reinterpret_cast<char*>(&hdr), sizeof(hdr));
+
+    std::array<std::uint8_t, kHeaderSize> hdr{};
+    in.read(reinterpret_cast<char*>(hdr.data()),
+            static_cast<std::streamsize>(hdr.size()));
     if (!in) return false;
 
-    for (size_t i = 0; i < 8; ++i) {
-        if (hdr.magic[i] != kBinaryMagic[i]) return false;
-    }
-    if (hdr.version != kBinaryVersion) return false;
+    if (std::memcmp(hdr.data(), kBinaryMagic, 8) != 0) return false;
+    if (LoadU32Le(hdr.data() + 8) != kBinaryVersion) return false;
 
-    // Truncation / count-vs-size validation before allocating.
-    const std::uint64_t expected =
-        sizeof(BinaryHeader) + std::uint64_t(hdr.count) * sizeof(CameraPoseRecord);
-    if (fileSize != expected) return false;
+    const std::uint32_t count = LoadU32Le(hdr.data() + 12);
+    const std::uint32_t storedCrc = LoadU32Le(hdr.data() + 16);
 
-    std::vector<CameraPoseRecord> records(hdr.count);
-    if (hdr.count > 0) {
-        in.read(reinterpret_cast<char*>(records.data()),
-                std::streamsize(std::uint64_t(hdr.count) * sizeof(CameraPoseRecord)));
+    const std::uint64_t payloadBytes = std::uint64_t(count) * kRecordSize;
+    if (fileSize != kHeaderSize + payloadBytes) return false;
+
+    std::vector<std::uint8_t> payload(static_cast<std::size_t>(payloadBytes));
+    if (!payload.empty()) {
+        in.read(reinterpret_cast<char*>(payload.data()),
+                static_cast<std::streamsize>(payload.size()));
         if (!in) return false;
+    }
+
+    // Integrity: CRC32 must match before trusting any records.
+    if (Crc32(payload) != storedCrc) return false;
+
+    std::vector<CameraPoseRecord> records(count);
+    if constexpr (std::endian::native == std::endian::little) {
+        if (count > 0) {
+            std::memcpy(records.data(), payload.data(), payload.size());
+        }
+    } else {
+        for (std::size_t i = 0; i < count; ++i) {
+            DecodeRecordLe(std::span<const std::uint8_t, kRecordSize>(
+                               payload.data() + i * kRecordSize, kRecordSize),
+                           records[i]);
+        }
     }
 
     out.swap(records);
@@ -171,10 +305,18 @@ bool PoseSerializer::WriteJson(const std::filesystem::path& path,
     root["version"] = kBinaryVersion;
     root["count"] = poses.size();
 
-    // Bounding-sphere metadata (spec stage 2 item 4).
-    const json center = json::array({ bounds.min.x, bounds.min.y, bounds.min.z });
-    const json corner = json::array({ bounds.max.x, bounds.max.y, bounds.max.z });
-    root["boundingSphere"] = { { "min", center }, { "max", corner } };
+    // Bounding-sphere metadata: center + radius of the bounds box.
+    const float cx = (bounds.min.x + bounds.max.x) * 0.5f;
+    const float cy = (bounds.min.y + bounds.max.y) * 0.5f;
+    const float cz = (bounds.min.z + bounds.max.z) * 0.5f;
+    const float hx = (bounds.max.x - bounds.min.x) * 0.5f;
+    const float hy = (bounds.max.y - bounds.min.y) * 0.5f;
+    const float hz = (bounds.max.z - bounds.min.z) * 0.5f;
+    const float radius = std::sqrt(hx * hx + hy * hy + hz * hz);
+    root["boundingSphere"] = {
+        { "center", json::array({ cx, cy, cz }) },
+        { "radius", radius }
+    };
 
     json arr = json::array();
     for (const auto& r : poses) {
@@ -211,8 +353,10 @@ bool PoseSerializer::ReadJson(const std::filesystem::path& path,
 
     try {
         std::vector<CameraPoseRecord> records;
-        records.reserve(root["count"].get<size_t>());
+        records.reserve(root.value("count", std::size_t{0}));
         for (const auto& item : root["poses"]) {
+            if (!item.is_object()) return false;
+
             CameraPoseRecord r{};
             r.viewpointId = item.at("id").get<std::uint32_t>();
             const auto& pos = item.at("pos");

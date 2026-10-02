@@ -676,6 +676,70 @@ bool OnnxRuntimeBridge::RunInferenceZeroAllocation(
 #endif
 }
 
+// --- Model 2 LUT Inference ------------------------------------------------------
+
+bool OnnxRuntimeBridge::RunModel2Inference(
+    const float* cameraPose,
+    const std::vector<std::int64_t>& poseShape,
+    float& axisX, float& axisY, float& axisZ, float& offset) const {
+    
+    constexpr std::int64_t kPoseFeatureCount = 28;
+    
+    if (!initialized_ || !session_) {
+        std::fprintf(stderr, "[RunModel2Inference] Session not initialized\n");
+        return false;
+    }
+    
+    if (cameraPose == nullptr) {
+        std::fprintf(stderr, "[RunModel2Inference] cameraPose must not be null\n");
+        return false;
+    }
+    
+    // Enforce the Model 2 LUT input contract [1, 28]
+    if (poseShape.size() != 2 || poseShape[0] != 1 || poseShape[1] != kPoseFeatureCount) {
+        std::fprintf(stderr, "[RunModel2Inference] poseShape must be [1, %lld]\n",
+                     static_cast<long long>(kPoseFeatureCount));
+        return false;
+    }
+    
+    // Fixed-size stack buffer for the axis_offset [1, 4] output. The tensor
+    // data itself never touches the heap: RunInferenceZeroAllocation copies
+    // the model output directly into this caller-owned buffer.
+    std::array<float, 4> lutOutput{};
+    std::vector<float*> outputBuffers;
+    std::vector<std::size_t> outputBufferSizes;
+    outputBuffers.push_back(lutOutput.data());
+    outputBufferSizes.push_back(lutOutput.size());
+    
+    const bool success = RunInferenceZeroAllocation(
+        "camera_pose",
+        cameraPose,
+        poseShape,
+        outputBuffers,
+        outputBufferSizes);
+    
+    if (!success) {
+        std::fprintf(stderr, "[RunModel2Inference] Zero-allocation inference failed\n");
+        return false;
+    }
+    
+    // Reject non-finite LUT outputs rather than propagating NaN/Inf
+    for (float value : lutOutput) {
+        if (!std::isfinite(value)) {
+            std::fprintf(stderr, "[RunModel2Inference] Non-finite value in axis_offset output\n");
+            return false;
+        }
+    }
+    
+    // Parse the LUT output: [axis_x, axis_y, axis_z, normalized split offset]
+    axisX = lutOutput[0];
+    axisY = lutOutput[1];
+    axisZ = lutOutput[2];
+    offset = lutOutput[3];
+    
+    return true;
+}
+
 // --- Convenience Functions ------------------------------------------------------
 
 std::unique_ptr<OnnxRuntimeBridge> CreateModel1Bridge(const std::string& modelPath) {
@@ -701,17 +765,38 @@ std::unique_ptr<OnnxRuntimeBridge> CreateModel2Bridge(const std::string& modelPa
     try {
         auto bridge = std::make_unique<OnnxRuntimeBridge>(modelPath);
         
-        // Validate Model 2 signature: expects "camera_pose" input, "axis_offset" output
+        // Validate Model 2 signature (supports both original and LUT variants):
+        // expects "camera_pose" input, "axis_offset" output
         if (!bridge->ValidateModelSignature(
                 {"camera_pose"},
                 {"axis_offset"})) {
-            std::fprintf(stderr, "[CreateModel2Bridge] Model signature validation failed for Model 2\n");
+            std::fprintf(stderr, "[CreateModel2Bridge] Model signature validation failed for Model 2: %s\n",
+                         modelPath.c_str());
             return nullptr;
         }
         
         return bridge;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "[CreateModel2Bridge] Failed to create bridge: %s\n", e.what());
+        return nullptr;
+    }
+}
+
+std::unique_ptr<OnnxRuntimeBridge> OnnxRuntimeBridge::CreateModel2LUTBridge(
+    const std::string& modelPath) {
+    try {
+        auto bridge = std::make_unique<OnnxRuntimeBridge>(modelPath);
+        
+        // Strict Model 2 LUT validation: names, [1, 28]/[1, 4] shapes, float32 types
+        if (!bridge->ValidateModel2LUTSignature()) {
+            std::fprintf(stderr, "[CreateModel2LUTBridge] Model 2 LUT signature validation failed for: %s\n",
+                         modelPath.c_str());
+            return nullptr;
+        }
+        
+        return bridge;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "[CreateModel2LUTBridge] Failed to create bridge: %s\n", e.what());
         return nullptr;
     }
 }
