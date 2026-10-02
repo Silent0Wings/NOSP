@@ -361,6 +361,21 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME binned_sah_splitter COMMAND nosp_binned_sah_tests)
     endif()
 
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_indexicon_adapters.cpp")
+        add_executable(nosp_indexicon_tests
+            tests/spatial/test_indexicon_adapters.cpp
+            src/spatial/IndexiconAdapters.cpp
+            src/spatial/BruteForceIndex.cpp
+        )
+        target_include_directories(nosp_indexicon_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
+        )
+        target_link_libraries(nosp_indexicon_tests PRIVATE raylib)
+        add_test(NAME indexicon_adapters COMMAND nosp_indexicon_tests)
+    endif()
+
     # -----------------------------------------------------------------------------
     # Catmull-Rom trajectory smoother (Task 24). Pure-math core: no Raylib
     # windowing calls, so the whole sampler is testable headlessly.
