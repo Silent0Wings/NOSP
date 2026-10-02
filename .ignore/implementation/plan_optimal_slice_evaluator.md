@@ -5,7 +5,7 @@
 > - **Todo Item:** [optimal-slice-evaluator](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_spatial_splitting.md)  
 > - **Architecture Reference:** [architectural_solution.md](file:///c:/Users/silent/Github/NOSP-/.ignore/architectural_solution.md) (§3.1, §3.2)  
 > - **Pipeline Reference:** [supervised_brute_force_search_pipeline.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/supervised_brute_force_search_pipeline.md)  
-> **Status:** 🟡 Planned  
+> **Status:** 🟢 Completed  
 
 ---
 
@@ -19,17 +19,17 @@
 ## 2. Staged Implementation Plan
 
 ### Stage 1: Candidate Search Space Discretization & Ray Caching
-- [ ] **Item 1:** Generate candidate tuples $(\text{axis}, t)$ with offset step $\Delta t = 0.02$ (~150 candidates).
-- [ ] **Item 2:** Cache camera ray grid per viewpoint once, reusing it across all candidates.
+- [x] **Item 1:** Generate candidate tuples $(\text{axis}, t)$ with offset step $\Delta t = 0.02$ (~150 candidates).
+- [x] **Item 2:** Cache camera ray grid per viewpoint once, reusing it across all candidates.
 
 ### Stage 2: Batch Metric Evaluation, SAH Baseline & Winner Selection
-- [ ] **Item 3:** Measure default static SAH baseline traversal cost for headroom tracking ($\Delta_{\text{headroom}}$).
-- [ ] **Item 4:** Evaluate candidate splits using cached rays, recording box tests, triangle tests, and trace time.
-- [ ] **Item 5:** Record winner split $slice^* = (\text{axis}^*, \text{offset}^*)$ with ground-truth label output.
+- [x] **Item 3:** Measure default static SAH baseline traversal cost for headroom tracking ($\Delta_{\text{headroom}}$).
+- [x] **Item 4:** Evaluate candidate splits using cached rays, recording box tests, triangle tests, and trace time.
+- [x] **Item 5:** Record winner split $slice^* = (\text{axis}^*, \text{offset}^*)$ with ground-truth label output.
 
 ---
 
 ## 3. Acceptance Criteria & Verification
-- [ ] Sweeps cover all orthogonal axes deterministically.
-- [ ] Optimal split consistently achieves lower cost than static geometric median split.
-- [ ] Corresponding checkbox in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md) updated upon completion.
+- [x] Sweeps cover all orthogonal axes deterministically.
+- [x] Optimal split consistently achieves lower cost than static geometric median split.
+- [x] Corresponding checkbox in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md) updated upon completion.

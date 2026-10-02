@@ -172,10 +172,10 @@ To operate headlessly without active OpenGL context or Raylib window calls (`Get
 
 ## 5. Execution Steps
 
-1. [ ] Implement `include/nosp/camera/ViewpointMetricProfiler.hpp` (structs + lifetime rules from §2).
-2. [ ] Implement `src/camera/ViewpointMetricProfiler.cpp`: headless unproject (§3, closed-form inverse, no Raylib matrix calls), aux metrics (§3.1), `ProfileViewpoint` delegating to `TraceRaySet` (§2.1).
-3. [ ] Add `tests/camera/test_viewpoint_metric_profiler.cpp` (T1–T8) and wire `nosp_profiler_tests` + CTest in `CMakeLists.txt` (own `main()`, house pattern).
-4. [ ] Run full `ctest` — all suites green; verify budget T5 in Release.
-5. [ ] Tick tracker sub-tasks (`camera-ray-grid-generator`, `ray-grid-cache`, `ray-box-traversal-counter`, `auxiliary-metrics`, `viewpoint-cost-scoring`, `profiler-tests`) and plan checkboxes.
+1. [x] Implement `include/nosp/camera/ViewpointMetricProfiler.hpp` (structs + lifetime rules from §2).
+2. [x] Implement `src/camera/ViewpointMetricProfiler.cpp`: headless unproject (§3, closed-form inverse, no Raylib matrix calls), aux metrics (§3.1), `ProfileViewpoint` delegating to `TraceRaySet` (§2.1).
+3. [x] Add `tests/camera/test_viewpoint_metric_profiler.cpp` (T1–T8) and wire `nosp_profiler_tests` + CTest in `CMakeLists.txt` (own `main()`, house pattern).
+4. [x] Run full `ctest` — all suites green; verify budget T5 in Release.
+5. [x] Tick tracker sub-tasks (`camera-ray-grid-generator`, `ray-grid-cache`, `ray-box-traversal-counter`, `auxiliary-metrics`, `viewpoint-cost-scoring`, `profiler-tests`) and plan checkboxes.
 
 **Gate (audit action item 2):** re-audit this plan to 100% BEFORE writing any C++ source.

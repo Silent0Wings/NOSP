@@ -27,6 +27,7 @@
 
 - **Granularity rule:** every feature breaks down into sub-tasks (`` `kebab-id` ``) that each fit in about one focused session, and each sub-task breaks down into atomic, verifiable steps.
 - **Modularity rule:** every sub-task touches a single module (one header/source pair or one Python file) and leaves the build green.
+- **Runnable Interactive Demo Rule:** Every major stage/module MUST feature a runnable interactive demo executable target in CMake (`nosp_orbit_demo`, `nosp_slice_demo`, `nosp_evaluator_demo`, `nosp_partition_gizmo_demo`, etc.) enabling visual inspection and interactive validation (e.g. 3D camera path & spherical distribution, split plane cutting & triangle classification, frustum ray heatmaps & cost curves).
 - **Query tooling:** `node .ignore/scripts/todo-entries.mjs open --file todo.md --top --stats` · `--plan without` lists the 🆕 entries that still need plans.
 
 ---
@@ -346,28 +347,29 @@ flowchart LR
     - [x] `profiler-tests`: The cost of an unsplit single-leaf BVH equals `Ci·rays·triangles`, which acts as a sanity anchor.
   - **Done when:** the profiler produces identical costs for identical inputs, and a 64×64 grid with 150 candidates takes < 1 s per view per core.
 
-- [ ] **optimal-slice-evaluator**: Evaluate candidate partition splits against viewpoint profiler metrics to determine ground truth optimal slices (Difficulty: Hard, Effort: Medium — `src/spatial/OptimalSliceEvaluator.cpp`, `include/nosp/spatial/OptimalSliceEvaluator.hpp`) — plan: `.ignore/implementation/plan_optimal_slice_evaluator.md` (Stage 1, Item 1)
+- [x] **optimal-slice-evaluator**: Evaluate candidate partition splits against viewpoint profiler metrics to determine ground truth optimal slices (Difficulty: Hard, Effort: Medium — `src/spatial/OptimalSliceEvaluator.cpp`, `include/nosp/spatial/OptimalSliceEvaluator.hpp`) — plan: `.ignore/implementation/plan_optimal_slice_evaluator.md` (Stage 1, Item 1)
   - **Depends on:** `viewpoint-metric-profiler`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `candidate-grid-generator`: Axes {X, Y, Z} × the frozen offset range and step; generated with integer loop counters (not `t += step`, which accumulates float drift and drops the last candidate).
-    - [ ] `sah-baseline-measurement`: Measure the default SAH cost once per view; record `headroom_pct = (C_SAH − C_best)/C_SAH`.
-    - [ ] `viewpoint-cost-evaluator`: Score every candidate; skip the ones that `degenerate-split-guard` rejects, and record them with cost = +∞.
-    - [ ] `full-cost-vector-export`: Store the **entire** cost vector per view, not just the argmin.
-      - [ ] This enables soft labels and cost-aware loss, because the ground truth is often non-unique (`.ignore/Model architecture/model_architecture.md` §4.1).
-    - [ ] `ground-truth-label-selector`: Choose the argmin with a deterministic tie-break (lowest axis, then lowest t); also record top-k and the `near-tie` flag (2nd best within 1%).
-    - [ ] `evaluator-tests`: The best cost is ≤ the median-split cost for every view, and the result does not depend on candidate iteration order.
+    - [x] `candidate-grid-generator`: Axes {X, Y, Z} × the frozen offset range and step; generated with integer loop counters (not `t += step`, which accumulates float drift and drops the last candidate).
+    - [x] `sah-baseline-measurement`: Measure the default SAH cost once per view; record `headroom_pct = (C_SAH − C_best)/C_SAH`.
+    - [x] `viewpoint-cost-evaluator`: Score every candidate; skip the ones that `degenerate-split-guard` rejects, and record them with cost = +∞.
+    - [x] `full-cost-vector-export`: Store the **entire** cost vector per view, not just the argmin.
+      - [x] This enables soft labels and cost-aware loss, because the ground truth is often non-unique (`.ignore/Model architecture/model_architecture.md` §4.1).
+    - [x] `ground-truth-label-selector`: Choose the argmin with a deterministic tie-break (lowest axis, then lowest t); also record top-k and the `near-tie` flag (2nd best within 1%).
+    - [x] `evaluator-tests`: The best cost is ≤ the median-split cost for every view, and the result does not depend on candidate iteration order.
+    - [ ] `runnable-evaluator-demo`: Interactive Raylib visual demo (`nosp_evaluator_demo`) showing 3D camera path, frustum rays, candidate split plane visualization, and real-time candidate cost curve sweeps ($t \in [0, 1]$ across X, Y, Z).
   - **Done when:** labels for 64 views are reproducible, and the fraction of near-tie views is reported (it informs the loss design).
 
-- [ ] 🆕 **dataset-schema-contract**: Versioned binary dataset format shared by C++ writers and Python readers (Difficulty: Low, Effort: Low — `include/nosp/spatial/DatasetSchema.hpp`, `tools/training/nosp_schema.py`) — plan: _pending_
+- [x] **dataset-schema-contract**: Versioned binary dataset format shared by C++ writers and Python readers (Difficulty: Low, Effort: Low — `include/nosp/spatial/DatasetSchema.hpp`, `tools/training/nosp_schema.py`)
   - **Depends on:** `spec-contract-reconciliation`
   - **Targeted Goals:**
     - Make it impossible for the C++ writer and the Python reader to disagree silently about the layout.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `file-header`: Magic `NOSPDS`, `uint16 version`, record count, candidate-grid descriptor (axes, t_min, t_step, count), and Ct/Ci.
-    - [ ] `record-layout`: Pose record + `best_axis`, `best_t`, `best_cost`, `sah_cost`, `headroom_pct`, `near_tie`, followed by a `float cost[K]` vector.
-    - [ ] `python-mirror`: A `numpy` structured dtype generated from the same field list; Python asserts that `itemsize` matches the header.
-    - [ ] `integrity-checksum`: A CRC32 over the payload, verified on load.
-    - [ ] `cross-language-test`: C++ writes a fixture and a Python `pytest` reads it back field-exact.
+    - [x] `file-header`: Magic `NOSPDS`, `uint16 version`, record count, candidate-grid descriptor (axes, t_min, t_step, count), and Ct/Ci.
+    - [x] `record-layout`: Pose record + `best_axis`, `best_t`, `best_cost`, `sah_cost`, `headroom_pct`, `near_tie`, followed by a `float cost[K]` vector.
+    - [x] `python-mirror`: A `numpy` structured dtype generated from the same field list; Python asserts that `itemsize` matches the header.
+    - [x] `integrity-checksum`: A CRC32 over the payload, verified on load.
+    - [x] `cross-language-test`: C++ writes a fixture and a Python `pytest` reads it back field-exact.
   - **Done when:** a version-mismatched or corrupted file fails loudly on both sides.
 
 - [ ] **batch-data-collector**: Automated batch pipeline collecting thousands of `(CameraPose, OptimalSplit)` pairs across orbital samples (Difficulty: Medium, Effort: Medium — `src/spatial/BatchDataCollector.cpp`, `include/nosp/spatial/BatchDataCollector.hpp`) — plan: `.ignore/implementation/plan_batch_data_collector.md` (Stage 1, Item 1)
@@ -395,14 +397,14 @@ flowchart LR
 
 ### Phase 1B: Classical Spatial Baselines
 
-- [ ] 🆕 **partition-config-schema**: `PartitionConfig` / `PartitionResult` structs and a configurable index interface for parametric sweeps (Difficulty: Low, Effort: Low — `include/nosp/spatial/PartitionConfig.hpp`) — plan: _pending_
+- [x] **partition-config-schema**: `PartitionConfig` / `PartitionResult` structs and a configurable index interface for parametric sweeps (Difficulty: Low, Effort: Low — `include/nosp/spatial/PartitionConfigSchema.hpp`, `src/spatial/PartitionConfigSchema.cpp`)
   - **Depends on:** `scripts-specialization-scaffolding`
   - **Spec:** `.ignore/Spatial partitioning/candidate_libraries_and_parameter_experiments.md` §2.1
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `config-struct`: Add `bucketSize`, `maxDepth`, `binCount`, `traversalCost`, `intersectionCost`, `loosenessFactor`, `spatialSplitAlpha`, and `splitAngleRadians`, each with a documented valid range.
-    - [ ] `result-struct`: Add `buildTimeMs`, `queryTimeMs`, `nodeTests`, `primitiveTests`, `memoryBytes`, `duplicateReferences`, and `visibleCount`.
-    - [ ] `configurable-interface`: Add an optional `IConfigurable { Configure(const PartitionConfig&); }` mixin, so that `SpatialIndex` stays minimal.
-    - [ ] `validation`: `Validate(const PartitionConfig&)` → `std::expected`-style error, clamping nothing silently.
+    - [x] `config-struct`: Add `bucketSize`, `maxDepth`, `binCount`, `traversalCost`, `intersectionCost`, `loosenessFactor`, `spatialSplitAlpha`, and `splitAngleRadians`, each with a documented valid range.
+    - [x] `result-struct`: Add `buildTimeMs`, `queryTimeMs`, `nodeTests`, `primitiveTests`, `memoryBytes`, `duplicateReferences`, and `visibleCount`.
+    - [x] `configurable-interface`: Add an optional `IConfigurable { Configure(const PartitionConfig&); }` mixin, so that `SpatialIndex` stays minimal.
+    - [x] `validation`: `Validate(const PartitionConfig&)` → `std::expected`-style error, clamping nothing silently.
   - **Done when:** every baseline adapter and the constrained builder consume this one config type.
 
 - [ ] **baseline-static-partitioner**: Implement standardized C++20 spatial partition adapters behind common `SpatialIndex` interface: Brute Force oracle, Uniform Grid (`sparse_spatial_hash`), Octree (`attcs/Octree`), and BVH (`madmann91/bvh`) (Difficulty: Medium, Effort: Medium — `src/spatial/`) — plan: `.ignore/implementation/plan_baseline_static_partitioner.md` (Stage 1, Item 1)

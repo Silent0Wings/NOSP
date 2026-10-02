@@ -34,12 +34,13 @@
     - Score candidates using the compound cost objective $C(slice \mid pose)$.
     - Record winner split $slice^* = (\text{axis}^*, \text{offset}^*)$ with corresponding cost delta over unpartitioned mesh.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `candidate-grid-generator`: Discretize candidate search space.
-      - [ ] Generate candidate tuples $(\text{axis}, t)$ for axes $X, Y, Z$ with step size $\Delta t = 0.05$ (17 candidate offsets per axis).
-    - [ ] `viewpoint-cost-evaluator`: Run metric evaluation across candidates.
-      - [ ] Profile each candidate using `ViewpointMetricProfiler`.
-      - [ ] Enforce minimum triangle ratio constraint (avoid degenerate partitions with $< 5\%$ triangles).
-    - [ ] `ground-truth-label-selector`: Select and record minimum-cost partition configuration.
+    - [x] `candidate-grid-generator`: Discretize candidate search space.
+      - [x] Generate candidate tuples $(\text{axis}, t)$ for axes $X, Y, Z$ with step size $\Delta t = 0.05$ (17 candidate offsets per axis).
+    - [x] `viewpoint-cost-evaluator`: Run metric evaluation across candidates.
+      - [x] Profile each candidate using `ViewpointMetricProfiler`.
+      - [x] Enforce minimum triangle ratio constraint (avoid degenerate partitions with $< 5\%$ triangles).
+    - [x] `ground-truth-label-selector`: Select and record minimum-cost partition configuration.
+    - [ ] `runnable-evaluator-demo`: Interactive Raylib visual demo (`nosp_evaluator_demo`) showing 3D camera path, frustum rays, candidate split plane visualization, and real-time candidate cost curve sweeps ($t \in [0, 1]$ across X, Y, Z).
 
 - [ ] **baseline-static-partitioner**: Implement standardized C++20 spatial partition adapters behind common `SpatialIndex` interface (Difficulty: Medium, Effort: Medium — `src/spatial/BruteForceIndex.cpp`, `src/spatial/UniformGridIndex.cpp`, `src/spatial/OctreeIndex.cpp`, `src/spatial/BVHIndex.cpp`) — plan: `.ignore/implementation/plan_baseline_static_partitioner.md` (Stage 1, Item 1)
   - **Targeted Goals:**

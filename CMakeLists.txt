@@ -244,6 +244,45 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_profiler_tests PRIVATE raylib)
 
     add_test(NAME viewpoint_metric_profiler COMMAND nosp_profiler_tests)
+
+    # Optimal Slice Evaluator test suite
+    add_executable(nosp_evaluator_tests
+        tests/spatial/test_optimal_slice_evaluator.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+    )
+    target_include_directories(nosp_evaluator_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_evaluator_tests PRIVATE raylib)
+    add_test(NAME optimal_slice_evaluator COMMAND nosp_evaluator_tests)
+
+    # Partition Config Schema test suite
+    add_executable(nosp_partition_config_tests
+        tests/spatial/test_partition_config_schema.cpp
+        src/spatial/PartitionConfigSchema.cpp
+    )
+    target_include_directories(nosp_partition_config_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_partition_config_tests PRIVATE raylib)
+    add_test(NAME partition_config_schema COMMAND nosp_partition_config_tests)
+
+    # Dataset Schema Contract test suite
+    add_executable(nosp_dataset_schema_tests
+        tests/spatial/test_dataset_schema.cpp
+    )
+    target_include_directories(nosp_dataset_schema_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_dataset_schema_tests PRIVATE raylib)
+    add_test(NAME dataset_schema_contract COMMAND nosp_dataset_schema_tests)
 endif()
 
 # -----------------------------------------------------------------------------
