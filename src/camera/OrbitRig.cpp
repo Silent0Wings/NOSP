@@ -63,6 +63,12 @@ float OrbitRig::AutoRadius(const BoundingBox& b, float fovyDeg, float margin) {
         std::fprintf(stderr, "[OrbitRig] AutoRadius: degenerate bounds or invalid fovy; using radius 1\n");
         return 1.0f;
     }
+    if (!std::isfinite(margin) || margin <= 0.0f) {
+        // A non-positive margin would collapse every camera onto the center.
+        std::fprintf(stderr, "[OrbitRig] AutoRadius: invalid margin (%g); using 1.0\n",
+                     double(margin));
+        margin = 1.0f;
+    }
 
     const double halfFovRad = double(fovyDeg) * kDegToRad * 0.5;
     const double r = double(margin) * halfDiag / std::sin(halfFovRad);
@@ -73,6 +79,13 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
     // --- Validation: log and return empty on invalid input (spec section 5.2) ---
     if (p.count < 1) {
         std::fprintf(stderr, "[OrbitRig] Generate: count must be >= 1 (got %d)\n", p.count);
+        return {};
+    }
+    if (!std::isfinite(p.fovyDeg) || !std::isfinite(p.radius) ||
+        !std::isfinite(p.fitMargin) || !std::isfinite(p.elevMinDeg) ||
+        !std::isfinite(p.elevMaxDeg) || !std::isfinite(p.azimuthOffsetDeg)) {
+        // A non-finite parameter would otherwise propagate NaN into every pose.
+        std::fprintf(stderr, "[OrbitRig] Generate: non-finite parameter in OrbitParams\n");
         return {};
     }
     if (!(p.fovyDeg > 1.0f && p.fovyDeg < 179.0f)) {
@@ -86,6 +99,23 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
         return {};
     }
 
+    // Clamp the elevation band into [-90, 90] (R4): sin(elevation) is only
+    // monotonic there, so out-of-range input would silently sample outside
+    // the requested range (e.g. [100, 110] would sample 70..80 deg).
+    const float elevMinDeg = p.elevMinDeg < -90.0f ? -90.0f
+                          : (p.elevMinDeg > 90.0f ? 90.0f : p.elevMinDeg);
+    const float elevMaxDeg = p.elevMaxDeg < -90.0f ? -90.0f
+                          : (p.elevMaxDeg > 90.0f ? 90.0f : p.elevMaxDeg);
+    if (elevMinDeg != p.elevMinDeg || elevMaxDeg != p.elevMaxDeg) {
+        std::fprintf(stderr, "[OrbitRig] Generate: elevation range [%g, %g] clamped to [%g, %g]\n",
+                     double(p.elevMinDeg), double(p.elevMaxDeg),
+                     double(elevMinDeg), double(elevMaxDeg));
+    }
+    if (!(elevMinDeg < elevMaxDeg)) {
+        std::fprintf(stderr, "[OrbitRig] Generate: elevation range empty after clamping\n");
+        return {};
+    }
+
     const Vector3 center = {
         (bounds.min.x + bounds.max.x) * 0.5f,
         (bounds.min.y + bounds.max.y) * 0.5f,
@@ -94,10 +124,24 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
 
     const float R = (p.radius > 0.0f) ? p.radius : AutoRadius(bounds, p.fovyDeg, p.fitMargin);
 
+    // Orthographic projection: fovy means the view height in world units, not
+    // degrees (spec section 8). Fit it to the bounding box so the object is
+    // actually framed; a degree-valued fovy (e.g. 45) would show a sliver.
+    float camFovy = p.fovyDeg;
+    if (p.projection == CAMERA_ORTHOGRAPHIC) {
+        const double dx = double(bounds.max.x) - bounds.min.x;
+        const double dy = double(bounds.max.y) - bounds.min.y;
+        const double dz = double(bounds.max.z) - bounds.min.z;
+        const double halfDiag = 0.5 * std::sqrt(dx * dx + dy * dy + dz * dz);
+        camFovy = (halfDiag > 0.0)
+                      ? float(2.0 * halfDiag * double(p.fitMargin > 0.0f ? p.fitMargin : 1.0f))
+                      : 1.0f;
+    }
+
     // Equal-area band: sample sin(elevation) linearly so points do not cluster
     // at the poles when the elevation range is clamped.
-    const double sinMin = std::sin(double(p.elevMinDeg) * kDegToRad);
-    const double sinMax = std::sin(double(p.elevMaxDeg) * kDegToRad);
+    const double sinMin = std::sin(double(elevMinDeg) * kDegToRad);
+    const double sinMax = std::sin(double(elevMaxDeg) * kDegToRad);
     const double azOffset = double(p.azimuthOffsetDeg) * kDegToRad;
     const double twoPi = 2.0 * kPi;
 
@@ -128,7 +172,7 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
         cam.position = pos;
         cam.target = center;
         cam.up = up;
-        cam.fovy = p.fovyDeg;
+        cam.fovy = camFovy;
         cam.projection = p.projection;
         pose.camera = cam;
 

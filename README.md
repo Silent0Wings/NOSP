@@ -46,6 +46,7 @@ NOSP-/
 ├── scripts/                 # Convenience Build, Run, Setup & Benchmark Scripts
 ├── .ignore/                 # System Architecture, Task Backlogs & Staged Plans
 │   ├── design_intent.md     # Author's intent (model/view figure) & precedence rules
+│   ├── Model view/          # Panel-by-panel figure descriptions (authoritative intent)
 │   ├── architectural_solution.md
 │   ├── todo/                # Sub-task backlogs (camera, spatial, models, render, benchmark)
 │   ├── implementation/      # 23 Staged implementation plans

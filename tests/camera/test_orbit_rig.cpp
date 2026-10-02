@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 #include <vector>
 
 using nosp::camera::OrbitParams;
@@ -249,6 +250,80 @@ void TestEdges() {
     }
 }
 
+void TestRobustness() {
+    // Regression tests for defects found in post-audit adversarial review.
+
+    // D1: non-finite parameters must be rejected, not propagate NaN poses.
+    {
+        OrbitParams p;
+        p.count = 8;
+        p.azimuthOffsetDeg = std::nanf("");
+        CHECK(OrbitRig::Generate(UnitBounds(), p).empty());
+
+        OrbitParams p2;
+        p2.count = 8;
+        p2.radius = std::numeric_limits<float>::infinity();
+        CHECK(OrbitRig::Generate(UnitBounds(), p2).empty());
+
+        OrbitParams p3;
+        p3.count = 8;
+        p3.elevMinDeg = std::nanf("");
+        CHECK(OrbitRig::Generate(UnitBounds(), p3).empty());
+    }
+
+    // D2: elevation band outside [-90, 90] must be clamped (R4), not silently
+    // wrap (sin is non-monotonic there: [100, 110] used to sample 70..80 deg).
+    {
+        OrbitParams p;
+        p.count = 64;
+        p.elevMinDeg = 80.0f;
+        p.elevMaxDeg = 100.0f; // > 90
+        const auto poses = OrbitRig::Generate(UnitBounds(), p);
+        CHECK(poses.size() == 64);
+        for (const auto& pose : poses) {
+            CHECK(pose.elevationDeg >= 80.0f - 1e-3f);
+            CHECK(pose.elevationDeg <= 90.0f + 1e-3f);
+        }
+
+        // Band that is entirely out of range collapses to empty, not wrapped.
+        OrbitParams pe;
+        pe.count = 8;
+        pe.elevMinDeg = 100.0f;
+        pe.elevMaxDeg = 110.0f;
+        CHECK(OrbitRig::Generate(UnitBounds(), pe).empty());
+    }
+
+    // D3: non-positive fitMargin must not collapse cameras onto the center.
+    {
+        OrbitParams p;
+        p.count = 8;
+        p.fitMargin = 0.0f;
+        const auto poses = OrbitRig::Generate(UnitBounds(), p);
+        CHECK(poses.size() == 8);
+        for (const auto& pose : poses) {
+            CHECK(VecLen(VecSub(pose.position, pose.target)) > 0.5f);
+        }
+
+        CHECK(OrbitRig::AutoRadius(UnitBounds(), 45.0f, -2.0f) > 0.0f);
+    }
+
+    // D4: orthographic fovy must be a world-unit view height fitting the
+    // bounds (spec section 8), not a degree value.
+    {
+        OrbitParams p;
+        p.count = 4;
+        p.projection = CAMERA_ORTHOGRAPHIC;
+        p.fitMargin = 1.0f;
+        const auto poses = OrbitRig::Generate(UnitBounds(), p);
+        CHECK(poses.size() == 4);
+        const double halfDiag = 0.5 * std::sqrt(2.0 * 2.0 + 1.0 * 1.0 + 3.0 * 3.0); // UnitBounds
+        for (const auto& pose : poses) {
+            CHECK(pose.camera.projection == CAMERA_ORTHOGRAPHIC);
+            CHECK_NEAR(double(pose.camera.fovy), 2.0 * halfDiag, 1e-3);
+        }
+    }
+}
+
 void TestPerformance() {
     // Acceptance: 10k poses under 5 ms (generous bound to avoid CI flake).
     OrbitParams p;
@@ -274,6 +349,7 @@ int main() {
     TestAutoFitFrustum();
     TestAxesZUp();
     TestEdges();
+    TestRobustness();
     TestPerformance();
 
     if (g_failures == 0) {
