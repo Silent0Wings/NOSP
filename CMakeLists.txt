@@ -92,6 +92,9 @@ file(GLOB_RECURSE NOSP_CORE_SOURCES
 # Exclude standalone demo entry points from core engine sources
 # (they define their own main() and live in their own targets)
 list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*Demo\\.cpp$")
+# Same rule for the nosp_datagen CLI entry point (plan_batch_data_collector
+# section 3: a second main() in the glob would break nosp_app's link).
+list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*DatagenMain\\.cpp$")
 
 # -----------------------------------------------------------------------------
 # Main Interactive Raylib Application Target
@@ -107,6 +110,13 @@ target_include_directories(nosp_app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
     ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
     ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/single_include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/onnxruntime/include
+)
+# Third-party adapter headers (baseline-static-partitioner), SYSTEM so their
+# warnings never enter the repo's warning budget.
+target_include_directories(nosp_app SYSTEM PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
 )
 
 target_link_libraries(nosp_app PRIVATE raylib)
@@ -149,6 +159,10 @@ if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/B
     target_include_directories(nosp_benchmark PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_include_directories(nosp_benchmark SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
     )
     target_link_libraries(nosp_benchmark PRIVATE benchmark::benchmark raylib)
     if(NOSP_HAVE_ONNXRUNTIME)
@@ -283,6 +297,30 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_dataset_schema_tests PRIVATE raylib)
     add_test(NAME dataset_schema_contract COMMAND nosp_dataset_schema_tests)
+
+    # Pose Tensor Encoder test suite
+    add_executable(nosp_tensor_encoder_tests
+        tests/neural/test_pose_tensor_encoder.cpp
+        src/neural/PoseTensorEncoder.cpp
+    )
+    target_include_directories(nosp_tensor_encoder_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_tensor_encoder_tests PRIVATE raylib)
+    add_test(NAME pose_tensor_encoder COMMAND nosp_tensor_encoder_tests)
+
+    # Telemetry Overlay HUD test suite
+    add_executable(nosp_telemetry_hud_tests
+        tests/render/test_telemetry_overlay_hud.cpp
+        src/render/TelemetryOverlayHUD.cpp
+    )
+    target_include_directories(nosp_telemetry_hud_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_telemetry_hud_tests PRIVATE raylib)
+    add_test(NAME telemetry_overlay_hud COMMAND nosp_telemetry_hud_tests)
 endif()
 
 # -----------------------------------------------------------------------------
@@ -299,4 +337,269 @@ target_include_directories(nosp_orbit_demo PRIVATE
 target_link_libraries(nosp_orbit_demo PRIVATE raylib)
 if(WIN32)
     target_link_libraries(nosp_orbit_demo PRIVATE winmm)
+endif()
+
+# -----------------------------------------------------------------------------
+# Evaluator Interactive Demo (own main(); Demo glob filter keeps it out of nosp_app)
+# plan_nosp_evaluator_demo.md
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/OptimalSliceEvaluatorDemo.cpp")
+    add_executable(nosp_evaluator_demo
+        src/spatial/OptimalSliceEvaluatorDemo.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/TraversalKernel.cpp
+        src/camera/OrbitRig.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+    )
+    target_include_directories(nosp_evaluator_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_evaluator_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_evaluator_demo PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# Interactive demos for the remaining major stages (Runnable Interactive Demo
+# Rule). Each owns its main() and is excluded from NOSP_CORE_SOURCES by the
+# *Demo.cpp glob filter above.
+# -----------------------------------------------------------------------------
+
+# Mesh Splitter & Geometry Classification (plan_mesh_slicing_engine.md)
+add_executable(nosp_slice_demo
+    src/spatial/MeshSplitterDemo.cpp
+    src/spatial/MeshSplitter.cpp
+)
+target_include_directories(nosp_slice_demo PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+target_link_libraries(nosp_slice_demo PRIVATE raylib)
+if(WIN32)
+    target_link_libraries(nosp_slice_demo PRIVATE winmm)
+endif()
+
+# Spatial Partition & Frustum Visualizer (plan_partition_gizmo_visualizer.md)
+add_executable(nosp_partition_gizmo_demo
+    src/render/PartitionGizmoDemo.cpp
+    src/render/PartitionGizmoVisualizer.cpp
+)
+target_include_directories(nosp_partition_gizmo_demo PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+target_link_libraries(nosp_partition_gizmo_demo PRIVATE raylib)
+if(WIN32)
+    target_link_libraries(nosp_partition_gizmo_demo PRIVATE winmm)
+endif()
+
+# Neural Runtime & Dynamic Adaptation (stub predictor; no ONNX link)
+add_executable(nosp_neural_runtime_demo
+    src/neural/NeuralRuntimeDemo.cpp
+    src/neural/DynamicPartitionController.cpp
+    src/neural/PoseTensorEncoder.cpp
+    src/spatial/SplitConstrainedBuilder.cpp
+    src/spatial/MeshSplitter.cpp
+    src/spatial/TraversalKernel.cpp
+    src/spatial/OptimalSliceEvaluator.cpp
+    src/camera/OrbitRig.cpp
+    src/camera/ViewpointMetricProfiler.cpp
+)
+target_include_directories(nosp_neural_runtime_demo PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+target_link_libraries(nosp_neural_runtime_demo PRIVATE raylib)
+if(WIN32)
+    target_link_libraries(nosp_neural_runtime_demo PRIVATE winmm)
+endif()
+
+# 2D Telemetry & Profiling Overlay (plan_telemetry_overlay_hud.md)
+add_executable(nosp_telemetry_hud_demo
+    src/render/TelemetryHudDemo.cpp
+    src/render/TelemetryOverlayHUD.cpp
+)
+target_include_directories(nosp_telemetry_hud_demo PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+target_link_libraries(nosp_telemetry_hud_demo PRIVATE raylib)
+if(WIN32)
+    target_link_libraries(nosp_telemetry_hud_demo PRIVATE winmm)
+endif()
+
+# Oriented Coordinate Transforms & PCA Splits (plan_pca_oriented_partitioner.md)
+add_executable(nosp_oriented_split_demo
+    src/spatial/OrientedSplitDemo.cpp
+    src/spatial/PCAOrientedIndex.cpp
+    src/spatial/OrientedTreeWrapper.cpp
+    src/spatial/BruteForceIndex.cpp
+)
+target_include_directories(nosp_oriented_split_demo PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+target_link_libraries(nosp_oriented_split_demo PRIVATE raylib)
+if(WIN32)
+    target_link_libraries(nosp_oriented_split_demo PRIVATE winmm)
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_datagen CLI (own main(); DatagenMain glob filter keeps it out of nosp_app)
+# plan_batch_data_collector.md section 3
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
+    add_executable(nosp_datagen
+        src/spatial/DatagenMain.cpp
+        src/spatial/BatchDataCollector.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/TraversalKernel.cpp
+        src/camera/OrbitRig.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+    )
+    target_include_directories(nosp_datagen PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_datagen PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_datagen PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# Baseline static partitioner test suite (plan_baseline_static_partitioner.md T1-T7)
+# -----------------------------------------------------------------------------
+if(NOSP_BUILD_TESTS)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_baseline_static_partitioner.cpp")
+        add_executable(nosp_baseline_tests
+            tests/spatial/test_baseline_static_partitioner.cpp
+            src/spatial/BruteForceIndex.cpp
+            src/spatial/UniformGridIndex.cpp
+            src/spatial/OctreeIndex.cpp
+            src/spatial/BVHIndex.cpp
+        )
+        target_include_directories(nosp_baseline_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+        )
+        target_include_directories(nosp_baseline_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
+        )
+        target_link_libraries(nosp_baseline_tests PRIVATE raylib)
+        add_test(NAME baseline_static_partitioner COMMAND nosp_baseline_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # PCA oriented partitioner test suite (todo `pca-oriented-partitioner`,
+    # plan_pca_oriented_partitioner.md). Parity is asserted against the
+    # BruteForceIndex oracle, so that TU is linked in explicitly.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_pca_oriented_index.cpp")
+        add_executable(nosp_pca_oriented_tests
+            tests/spatial/test_pca_oriented_index.cpp
+            src/spatial/PCAOrientedIndex.cpp
+            src/spatial/BruteForceIndex.cpp
+        )
+        target_include_directories(nosp_pca_oriented_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_pca_oriented_tests PRIVATE raylib)
+        add_test(NAME pca_oriented_index COMMAND nosp_pca_oriented_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Oriented coordinate transform test suite (todo `oriented-coordinate-transform`).
+    # The wrapper is a template; the suite instantiates it over the oracle and
+    # over a test-local hierarchical index.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_oriented_tree_wrapper.cpp")
+        add_executable(nosp_oriented_wrapper_tests
+            tests/spatial/test_oriented_tree_wrapper.cpp
+            src/spatial/OrientedTreeWrapper.cpp
+            src/spatial/BruteForceIndex.cpp
+        )
+        target_include_directories(nosp_oriented_wrapper_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_oriented_wrapper_tests PRIVATE raylib)
+        add_test(NAME oriented_tree_wrapper COMMAND nosp_oriented_wrapper_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Dynamic partition controller test suite (plan_dynamic_partition_controller.md).
+    # Built WITHOUT NOSP_ENABLE_ONNXRUNTIME on purpose: the suite injects stub
+    # predictors, so the ONNX-backed path is compiled out and no runtime DLL is
+    # required. The controller must degrade to SAH in that configuration.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_dynamic_partition_controller.cpp")
+        add_executable(nosp_dynamic_partition_tests
+            tests/neural/test_dynamic_partition_controller.cpp
+            src/neural/DynamicPartitionController.cpp
+            src/neural/PoseTensorEncoder.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/TraversalKernel.cpp
+        )
+        target_include_directories(nosp_dynamic_partition_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_dynamic_partition_tests PRIVATE raylib)
+        add_test(NAME dynamic_partition_controller COMMAND nosp_dynamic_partition_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Benchmark report exporter test suite (todo `automated-report-exporter`,
+    # plan_automated_report_exporter.md). The exporter lives in
+    # AutomatedReportExporter.{hpp,cpp}; the suite file keeps the plan's name.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmark/test_report_exporter.cpp")
+        add_executable(nosp_report_exporter_tests
+            tests/benchmark/test_report_exporter.cpp
+            src/benchmark/AutomatedReportExporter.cpp
+        )
+        target_include_directories(nosp_report_exporter_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_report_exporter_tests PRIVATE raylib)
+        add_test(NAME report_exporter COMMAND nosp_report_exporter_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Batch data collector test suite (plan_batch_data_collector.md T1-T7)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_batch_data_collector.cpp")
+        add_executable(nosp_collector_tests
+            tests/spatial/test_batch_data_collector.cpp
+            src/spatial/BatchDataCollector.cpp
+            src/spatial/OptimalSliceEvaluator.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/TraversalKernel.cpp
+            src/camera/OrbitRig.cpp
+            src/camera/ViewpointMetricProfiler.cpp
+        )
+        target_include_directories(nosp_collector_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_collector_tests PRIVATE raylib)
+        add_test(NAME batch_data_collector COMMAND nosp_collector_tests)
+        # T7 (cli-smoke) executes nosp_datagen from the build dir.
+        if(TARGET nosp_datagen)
+            add_dependencies(nosp_collector_tests nosp_datagen)
+        endif()
+    endif()
 endif()

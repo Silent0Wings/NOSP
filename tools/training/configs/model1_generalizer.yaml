@@ -1,0 +1,44 @@
+# Model 1: continuous split generalizer (tracker `model1-generalizer`).
+#
+# Interleaved split = interpolation test: every 5th viewpoint is held out, so a
+# good score here means the MLP smooths between neighbouring views. Swap
+# split.strategy to cap_holdout for the extrapolation test (top-down cap).
+name: model1_generalizer
+seed: 1337
+
+model:
+  kind: resmlp
+  hidden_width: 128
+  depth: 4
+  fourier_L: 6          # mirror of encoding.L (must match the exported graph)
+
+loss:
+  kind: multi_task      # CE(axis) + lambda * SmoothL1(t) + E[C]/C_best
+  tau: 0.5
+  lambda_offset: 1.0
+
+encoding:
+  enabled: true
+  L: 6                  # Fourier bands; governs the in-graph encoder
+  ablation: false       # true -> plain MLP (encoding-ablation-hook)
+
+split:
+  strategy: interleaved
+  cap_threshold: 0.7
+
+data:
+  dataset: .ignore/benchmark_results/m1_dataset_5000.nospds
+  batch_size: 64
+  distance_multiplier: 1.0
+  soft_label_tau: 0.5
+
+optim:
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  epochs: 100
+  patience: 20
+  monitor: val_expected_cost_ratio   # early stopping on the deployment objective
+
+logging:
+  out_dir: .ignore/training_runs
+  tensorboard: false

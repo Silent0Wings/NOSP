@@ -302,6 +302,58 @@ void TestDepthCap() {
                 nosp::spatial::kMaxStackDepth);
 }
 
+// ---------------------------------------------------------------------------
+// Origin-INSIDE-box regression (kernel fix audit_20261002-140940):
+// SlabTestInv must return entry 0.0 when the ray ORIGIN already sits inside
+// the node box (enter < 0, exit >= 0), so traversal DESCENDS instead of
+// pruning. Every other test ray starts outside every box (z~5), so this
+// branch had no coverage after the fix — before the fix this ray was
+// classified a miss (triTests == 0) and it must now reach the leaf.
+// ---------------------------------------------------------------------------
+void TestOriginInsideBox() {
+    const TestScene s = MakeScene();
+
+    // Origin strictly inside the root AND left-leaf boxes (z in [-0.01,0.01]),
+    // aimed at prim 0 (x=-1.5, y=-0.5 is interior to that triangle; the
+    // leaves leave a gap at x in (-1,1), which the control test documents):
+    // descends root -> left leaf, hits at t > 0.
+    const Ray ray = MakeRay(-1.5f, -0.5f, 0.005f, 0.0f, 0.0f, -1.0f);
+    TraversalStats st;
+    const RayHit hit = TraverseRay<true>(s.bvh, s.tris, ray, &st);
+    CHECK(hit.t >= 0.0f);
+    CHECK(hit.prim <= 1);
+    CHECK(st.triTests == 2);   // left leaf prims; 0 proves the old pruning bug
+    CHECK(st.boxTests == 3);   // root + left + far sibling (slab-rejected)
+
+    // Control: same ray from OUTSIDE behaves as before (still hits).
+    const Ray out = MakeRay(-1.5f, -0.5f, 5.0f, 0.0f, 0.0f, -1.0f);
+    TraversalStats st2;
+    const RayHit hit2 = TraverseRay<true>(s.bvh, s.tris, out, &st2);
+    CHECK(hit2.t >= 0.0f);
+    CHECK(hit2.prim <= 1);
+
+    // Parity with brute force for inside-origin rays (100 random starts).
+    // Origins bias into the left-prim footprint (x in [-1.9,-1.1]) so the set
+    // mixes hits and misses instead of living entirely in the leaf gap.
+    std::mt19937 rng(77);
+    std::uniform_real_distribution<float> inx(-1.9f, -1.1f);
+    std::uniform_real_distribution<float> iny(-0.9f, 0.9f);
+    std::uniform_real_distribution<float> ind(-1.0f, 1.0f);
+    int mismatches = 0;
+    for (int i = 0; i < 100; ++i) {
+        const Ray r = MakeRay(inx(rng), iny(rng), 0.005f, ind(rng), ind(rng), -3.0f);
+        const RayHit got = TraverseRay<true>(s.bvh, s.tris, r, nullptr);
+        const RayHit ref = BruteForce(s.tris, r);
+        const bool bothMiss = (got.t < 0.0f) && (ref.t < 0.0f);
+        const bool bothHit = (got.t >= 0.0f) && (ref.t >= 0.0f) &&
+                             got.prim == ref.prim &&
+                             std::abs(got.t - ref.t) <= 1e-5f;
+        if (!(bothMiss || bothHit)) ++mismatches;
+    }
+    CHECK(mismatches == 0);
+    std::printf("origin-inside-box: descend+hit, control, 100-ray parity (PASS)\n");
+}
+
 } // namespace
 
 int main() {
@@ -312,6 +364,7 @@ int main() {
     TestBatchSums();
     TestDegenerateRays();
     TestDepthCap();
+    TestOriginInsideBox();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

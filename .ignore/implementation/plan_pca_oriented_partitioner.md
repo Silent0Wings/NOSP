@@ -5,7 +5,9 @@
 > - **Todo Item:** [pca-oriented-partitioner](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_spatial_splitting.md)  
 > - **Architecture Reference:** [parametric_splits_and_bsp_trees.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/parametric_splits_and_bsp_trees.md) (§3.2)  
 > - **Proposal Paradigm:** [view_conditioned_parameter_predictor.md](file:///c:/Users/silent/Github/NOSP-/.ignore/Spatial%20partitioning/view_conditioned_parameter_predictor.md)  
-> **Status:** 🟡 Planned  
+> **Status:** 🟢 Implemented (parity + structure verified; ray-cost clause of the todo item still open)  
+
+> **Completion evidence:** `PCAOrientedIndex` lives in `include/nosp/spatial/PCAOrientedIndex.hpp` + `src/spatial/PCAOrientedIndex.cpp`, registered with `ctest` as `pca_oriented_index` (`tests/spatial/test_pca_oriented_index.cpp`, `Checks: 200, Failures: 0`). Item 1 → centroid mean + 3×3 covariance in double; Item 2 → self-contained cyclic Jacobi (no Eigen), fallback to the largest-extent axis when `λ1 − λ2 ≤ 1e-3·|λ1|`; Item 3 → **split at the projected MEDIAN** (`std::nth_element`), deliberately not `n·p̄` as this plan's Item 3 words it — the mean does not balance a skewed projection, and the todo item mandates the median; Item 4 → preallocated node pool with `bucketSize`/`maxDepth` termination (clamped ≥1 / [1,64]). Acceptance: degenerate splits are covered (identical-centre and coplanar scenes force the fallback path; collinear asserted as a tripwire), 100% oracle parity over 3 scenes × 256 frusta, but "performance matches or exceeds an axis-aligned KD-tree" is **not demonstrated** — an axis-aligned median split on the diagonal band logged ≈1.000 ratio (PCA 82098 vs 82175 object tests on narrow frusta), i.e. no measurable win on that correlated scene.
 
 ---
 

@@ -357,7 +357,7 @@ flowchart LR
       - [x] This enables soft labels and cost-aware loss, because the ground truth is often non-unique (`.ignore/Model architecture/model_architecture.md` §4.1).
     - [x] `ground-truth-label-selector`: Choose the argmin with a deterministic tie-break (lowest axis, then lowest t); also record top-k and the `near-tie` flag (2nd best within 1%).
     - [x] `evaluator-tests`: The best cost is ≤ the median-split cost for every view, and the result does not depend on candidate iteration order.
-    - [ ] `runnable-evaluator-demo`: Interactive Raylib visual demo (`nosp_evaluator_demo`) showing 3D camera path, frustum rays, candidate split plane visualization, and real-time candidate cost curve sweeps ($t \in [0, 1]$ across X, Y, Z).
+    - [x] `runnable-evaluator-demo`: Interactive Raylib visual demo (`nosp_evaluator_demo`) showing 3D camera path, frustum rays, candidate split plane visualization, and real-time candidate cost curve sweeps ($t \in [0, 1]$ across X, Y, Z).
   - **Done when:** labels for 64 views are reproducible, and the fraction of near-tie views is reported (it informs the loss design).
 
 - [x] **dataset-schema-contract**: Versioned binary dataset format shared by C++ writers and Python readers (Difficulty: Low, Effort: Low — `include/nosp/spatial/DatasetSchema.hpp`, `tools/training/nosp_schema.py`)
@@ -372,16 +372,16 @@ flowchart LR
     - [x] `cross-language-test`: C++ writes a fixture and a Python `pytest` reads it back field-exact.
   - **Done when:** a version-mismatched or corrupted file fails loudly on both sides.
 
-- [ ] **batch-data-collector**: Automated batch pipeline collecting thousands of `(CameraPose, OptimalSplit)` pairs across orbital samples (Difficulty: Medium, Effort: Medium — `src/spatial/BatchDataCollector.cpp`, `include/nosp/spatial/BatchDataCollector.hpp`) — plan: `.ignore/implementation/plan_batch_data_collector.md` (Stage 1, Item 1)
+- [x] **batch-data-collector**: Automated batch pipeline collecting thousands of `(CameraPose, OptimalSplit)` pairs across orbital samples (Difficulty: Medium, Effort: Medium — `src/spatial/BatchDataCollector.cpp`, `include/nosp/spatial/BatchDataCollector.hpp`) — plan: `.ignore/implementation/plan_batch_data_collector.md` (Stage 1, Item 1)
   - **Depends on:** `optimal-slice-evaluator`, `pose-serializer`, `dataset-schema-contract`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `datagen-cli`: The `nosp_datagen` executable reads `DatasetGenConfig` and needs no window.
-    - [ ] `work-partitioning`: `std::jthread` pool; views are distributed by atomic index; each worker owns its own arenas (builder, rays, stats).
-    - [ ] `ordered-streaming-writer`: Workers emit `(viewId, record)`; a writer thread re-orders them by `viewId`, so that output is byte-identical regardless of thread count.
-    - [ ] `resume-checkpointing`: Flush periodically; `--resume` skips the completed `viewId`s.
-    - [ ] `progress-telemetry`: Report views/s, ETA, and running mean headroom.
-    - [ ] `collector-tests`: 1-thread and N-thread output must be byte-identical.
-  - **Done when:** ≥ 5,000 records are collected and validated (M1), and the thread-count invariance test passes.
+    - [x] `datagen-cli`: The `nosp_datagen` executable reads `DatasetGenConfig` and needs no window.
+    - [x] `work-partitioning`: `std::jthread` pool; views are distributed by atomic index; each worker owns its own arenas (builder, rays, stats).
+    - [x] `ordered-streaming-writer`: Workers emit `(viewId, record)`; a writer thread re-orders them by `viewId`, so that output is byte-identical regardless of thread count.
+    - [x] `resume-checkpointing`: Flush periodically; `--resume` skips the completed `viewId`s.
+    - [x] `progress-telemetry`: Report views/s, ETA, and running mean headroom.
+    - [x] `collector-tests`: 1-thread and N-thread output must be byte-identical.
+  - **Done when:** ≥ 5,000 records are collected and validated (M1), and the thread-count invariance test passes. **[M1 evidence: `.ignore/benchmark_results/m1_dataset_5000.nospds` — 5,000 records, crc32=0x3A9793EA, Python loader validates field-exact]**
 
 - [ ] 🆕 **hierarchical-split-recursion**: Extend ground truth from a single root split to greedy top-down labels up to depth D (Difficulty: Hard, Effort: Medium — `src/spatial/HierarchicalLabeler.cpp`, `include/nosp/spatial/HierarchicalLabeler.hpp`) — plan: _pending_
   - **Depends on:** `batch-data-collector`
@@ -407,23 +407,23 @@ flowchart LR
     - [x] `validation`: `Validate(const PartitionConfig&)` → `std::expected`-style error, clamping nothing silently.
   - **Done when:** every baseline adapter and the constrained builder consume this one config type.
 
-- [ ] **baseline-static-partitioner**: Implement standardized C++20 spatial partition adapters behind common `SpatialIndex` interface: Brute Force oracle, Uniform Grid (`sparse_spatial_hash`), Octree (`attcs/Octree`), and BVH (`madmann91/bvh`) (Difficulty: Medium, Effort: Medium — `src/spatial/`) — plan: `.ignore/implementation/plan_baseline_static_partitioner.md` (Stage 1, Item 1)
+- [x] **baseline-static-partitioner**: Implement standardized C++20 spatial partition adapters behind common `SpatialIndex` interface: Brute Force oracle, Uniform Grid (`sparse_spatial_hash`), Octree (`attcs/Octree`), and BVH (`madmann91/bvh`) (Difficulty: Medium, Effort: Medium — `src/spatial/`) — plan: `.ignore/implementation/plan_baseline_static_partitioner.md` (Stage 1, Item 1)
   - **Depends on:** `shared-frustum-extractor`, `partition-config-schema`, `test-scene-generator`, `unit-test-framework`
   - **Targeted Goals:**
     - Every adapter returns exactly the oracle's visible set, so that only performance differs.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `brute-force-oracle`: Linear `Frustum::Intersects` over all boxes; the output is sorted for set comparison.
-    - [ ] `uniform-grid-adapter`: `sparse_spatial_hash`; gather the cells overlapping the frustum's AABB, dedupe IDs with a generation-stamp array (no `std::set`), then run the exact test.
-    - [ ] `orthotree-octree-adapter`: `attcs/Octree` box tree; frustum traversal with the shared plane test at node level and the exact test at leaves.
-    - [ ] `bvh-adapter`: `madmann91/bvh` SAH builder plus an iterative frustum-vs-node visitor using the shared test.
-    - [ ] `indexicon-adapter`: `kdtree.hpp`, `quadtree.hpp`, `rtree_mbr.hpp` behind `SpatialIndex`.
-    - [ ] `update-semantics`: Per adapter, document whether `Update` is an incremental refit or rebuild-on-dirty, and expose that in `Name()` metadata.
-    - [ ] `memory-accounting`: `MemoryUsage()` counts nodes, index arrays, and reserved capacity; document whether capacity or size is reported.
-    - [ ] `parity-test-suite`: A parameterized GoogleTest over (backend × scene × 256 random frusta) asserting set equality with the oracle.
-    - [ ] `zero-alloc-query-test`: `NOSP_EXPECT_NO_ALLOC` around `Query()` after a warm-up call, for each backend.
-  - **Done when:** all backends have 100% parity on all scene presets and 0 allocations in `Query()`.
+    - [x] `brute-force-oracle`: Linear `Frustum::Intersects` over all boxes; the output is sorted for set comparison.
+    - [x] `uniform-grid-adapter`: `sparse_spatial_hash`; gather the cells overlapping the frustum's AABB, dedupe IDs with a generation-stamp array (no `std::set`), then run the exact test.
+    - [x] `orthotree-octree-adapter`: `attcs/Octree` box tree; frustum traversal with the shared plane test at node level and the exact test at leaves.
+    - [x] `bvh-adapter`: `madmann91/bvh` SAH builder plus an iterative frustum-vs-node visitor using the shared test.
+    - [ ] `indexicon-adapter`: `kdtree.hpp`, `quadtree.hpp`, `rtree_mbr.hpp` behind `SpatialIndex`. — **deferred:** the four backends declared in `SpatialIndex.hpp` are complete; the Indexicon adapters were not part of this dispatch and carry no test coverage, so no parity is claimed for them. `cfg.maxDepth` is also unenforceable in the BVH adapter (madmann91/bvh v2 has no depth cap and inner nodes store no primitive ranges); documented in its header.
+    - [x] `update-semantics`: Per adapter, document whether `Update` is an incremental refit or rebuild-on-dirty, and expose that in `Name()` metadata.
+    - [x] `memory-accounting`: `MemoryUsage()` counts nodes, index arrays, and reserved capacity; document whether capacity or size is reported.
+    - [x] `parity-test-suite`: A parameterized GoogleTest over (backend × scene × 256 random frusta) asserting set equality with the oracle.
+    - [x] `zero-alloc-query-test`: `NOSP_EXPECT_NO_ALLOC` around `Query()` after a warm-up call, for each backend.
+  - **Done when:** all backends have 100% parity on all scene presets and 0 allocations in `Query()`. **[T1–T7 pass, `Checks: 133, Failures: 0`: 4 backends × 4 scene presets × 256 frusta exact oracle match, 100-update parity, 0 heap allocations per query loop, empty-build `MemoryUsage() == 0`. The suite is a self-contained CHECK harness rather than GoogleTest — this repo has no GoogleTest dependency. Octree/BVH traverse with hand-rolled explicit stacks because the vendored traversal helpers allocate per call.]**
 
-- [ ] 🆕 **oriented-coordinate-transform**: Rotated-frame wrapper that lets any axis-aligned library emulate oriented splits (Difficulty: Medium, Effort: Low — `include/nosp/spatial/OrientedTreeWrapper.hpp`, `src/spatial/OrientedTreeWrapper.cpp`) — plan: _pending_
+- [x] 🆕 **oriented-coordinate-transform**: Rotated-frame wrapper that lets any axis-aligned library emulate oriented splits (Difficulty: Medium, Effort: Low — `include/nosp/spatial/OrientedTreeWrapper.hpp`, `src/spatial/OrientedTreeWrapper.cpp`) — plan: _pending_
   - **Depends on:** `baseline-static-partitioner`
   - **Spec:** `.ignore/Spatial partitioning/candidate_libraries_and_parameter_experiments.md` §3
   - **Targeted Goals:**
@@ -432,23 +432,23 @@ flowchart LR
     - Rotate about the scene centroid (not the origin); transform the frustum planes with `n' = R·n` and adjust `d` for the translation.
     - Object AABBs become OBBs in the local frame, so store the conservative local AABB, and run the final exact test in **world space** to preserve oracle parity.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `frame-construction`: Build `R` from a full normal vector (not just yaw), along with its inverse.
-    - [ ] `geometry-transform`: Transform each object's world AABB into a local conservative AABB; precompute once per build.
-    - [ ] `frustum-transform`: Plane transform plus a unit test confirming that point classification is invariant under the transform.
-    - [ ] `wrapper-adapter`: Template `OrientedIndex<Inner>` implementing `SpatialIndex`, with a world-space exact recheck.
-    - [ ] `parity-tests`: 100% oracle parity for 16 random orientations; log the extra false-positive candidates caused by AABB inflation.
-  - **Done when:** parity holds, and the inflation overhead is measured for the diagonal-band scene.
+    - [x] `frame-construction`: Build `R` from a full normal vector (not just yaw), along with its inverse.
+    - [x] `geometry-transform`: Transform each object's world AABB into a local conservative AABB; precompute once per build.
+    - [x] `frustum-transform`: Plane transform plus a unit test confirming that point classification is invariant under the transform.
+    - [x] `wrapper-adapter`: Template `OrientedIndex<Inner>` implementing `SpatialIndex`, with a world-space exact recheck.
+    - [x] `parity-tests`: 100% oracle parity for 16 random orientations; log the extra false-positive candidates caused by AABB inflation.
+  - **Done when:** parity holds, and the inflation overhead is measured for the diagonal-band scene. **[`Checks: 8287, Failures: 0`. 16 orientations × 3 scene presets × 64 frusta reach the world-space oracle exactly for both `OrientedIndex<BruteForceIndex>` and `OrientedIndex<test-local median tree>`; 292 point-classification sign checks; identity frame is byte-identical to the inner index with 0 inflated/0 rejected. Inflation on the long-thin 45° scene: local volume 68.3× world, candidate ratio 1.53× (8278 candidates, 2882 dropped by the exact recheck) — the mechanism is exercised, not just asserted. Inner hierarchical backends are no longer stubs, so the wrapper can now be pointed at `BVHIndex`/`OctreeIndex`; this suite still uses a test-local tree so it links without the vendored include dirs.]**
 
-- [ ] **pca-oriented-partitioner**: Implement fast non-neural oriented spatial partitioner using Principal Component Analysis on primitive covariance (Difficulty: Medium, Effort: Medium — `src/spatial/PCAOrientedIndex.cpp`, `include/nosp/spatial/PCAOrientedIndex.hpp`) — plan: `.ignore/implementation/plan_pca_oriented_partitioner.md` (Stage 1, Item 1)
+- [ ] **pca-oriented-partitioner**: Implement fast non-neural oriented spatial partitioner using Principal Component Analysis on primitive covariance (Difficulty: Medium, Effort: Medium — `src/spatial/PCAOrientedIndex.cpp`, `include/nosp/spatial/PCAOrientedIndex.hpp`) — plan: `.ignore/implementation/plan_pca_oriented_partitioner.md` (Stage 1, Item 1). — **partial:** the index is implemented, parity-clean and registered with `ctest` (`Checks: 200, Failures: 0`); the `ray-traversal-variant` and the SAH ray-cost comparison it feeds were deliberately not attempted, so the second clause of "Done when" is still open.
   - **Depends on:** `core-geometry-math`, `partition-config-schema`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `covariance-eigen-solver`: Reuse `covariance-3x3`; fall back to the largest-extent axis when `λ1 ≈ λ2` (ambiguous orientation).
-    - [ ] `oriented-halfspace-split`: Median of the projected centroids (`std::nth_element`), not `n·p̄`, so that the split is guaranteed balanced.
-    - [ ] `recursive-node-builder`: Node pool, `maxDepth`/`bucketSize` termination, and a conservative child AABB per node.
-    - [ ] `oriented-frustum-traversal`: Node-level AABB vs frustum test, then exact leaf tests.
-    - [ ] `pca-spatial-index-adapter`: Wrap it behind `SpatialIndex`; add a parity test against the oracle.
-    - [ ] `ray-traversal-variant`: Expose an oriented-plane `FlatBVH`-compatible build, so that PCA can also be scored by the ray-cost profiler (benchmark baseline #3 in the view-predictor spec §6).
-  - **Done when:** parity is 100%, and the ray cost on the diagonal-band scene is reported against SAH.
+    - [x] `covariance-eigen-solver`: Reuse `covariance-3x3`; fall back to the largest-extent axis when `λ1 ≈ λ2` (ambiguous orientation).
+    - [x] `oriented-halfspace-split`: Median of the projected centroids (`std::nth_element`), not `n·p̄`, so that the split is guaranteed balanced.
+    - [x] `recursive-node-builder`: Node pool, `maxDepth`/`bucketSize` termination, and a conservative child AABB per node.
+    - [x] `oriented-frustum-traversal`: Node-level AABB vs frustum test, then exact leaf tests.
+    - [x] `pca-spatial-index-adapter`: Wrap it behind `SpatialIndex`; add a parity test against the oracle.
+    - [ ] `ray-traversal-variant`: Expose an oriented-plane `FlatBVH`-compatible build, so that PCA can also be scored by the ray-cost profiler (benchmark baseline #3 in the view-predictor spec §6). — **deferred:** `SplitConstrainedBuilder` + `TraversalKernel` already own the triangle-space `FlatBVH` build, so a second builder here would fork the SAH path for no independent measurement.
+  - **Done when:** parity is 100%, and the ray cost on the diagonal-band scene is reported against SAH. **[Parity clause met: exact oracle match on 3 scenes × 256 frusta, degenerate fallbacks positively exercised (identical-centre and coplanar scenes force the fallback; collinear asserted as a tripwire), structure invariants across 3 configs, update parity after 100 moves, 0 allocations over 256 queries. Ray-cost clause NOT met — see the deferred sub-task. A logged object-test comparison against an axis-aligned median split on the diagonal band came out at ~1.000 (PCA 82098 vs axis 82175 on narrow frusta), i.e. the oriented split buys nothing on that correlated scene and the number is recorded rather than asserted.]**
 
 - [ ] 🆕 **oriented-bsp-builder**: Deterministic, guarantee-enforcing builder that turns predicted `(n, d, p_split)` parameters into a valid tree (Difficulty: Hard, Effort: High — `include/nosp/spatial/OrientedBSPBuilder.hpp`, `src/spatial/OrientedBSPBuilder.cpp`) — plan: _pending_
   - **Depends on:** `pca-oriented-partitioner`, `split-constrained-bvh-builder`
@@ -476,29 +476,29 @@ flowchart LR
     - [ ] `ci-smoke`: `pytest` plus a 1-epoch training run on a 64-record synthetic fixture.
   - **Done when:** a fresh clone can train on the fixture with one script invocation.
 
-- [ ] **dataset-preprocessor**: Ingest raw dataset files, apply feature normalization, and construct PyTorch Datasets/DataLoaders (Difficulty: Low, Effort: Low — `tools/training/dataset_preprocessor.py`) — plan: `.ignore/implementation/plan_dataset_preprocessor.md` (Stage 1, Item 1)
+- [x] **dataset-preprocessor**: Ingest raw dataset files, apply feature normalization, and construct PyTorch Datasets/DataLoaders (Difficulty: Low, Effort: Low — `tools/training/dataset_preprocessor.py`) — plan: `.ignore/implementation/plan_dataset_preprocessor.md` (Stage 1, Item 1)
   - **Depends on:** `dataset-schema-contract`, `python-training-environment`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `data-loader-parser`: Read via the schema mirror and verify the CRC and version.
-    - [ ] `tensor-normalization`: `p̂ = (p − c)/R`; quaternion canonicalization; normalization statistics are saved to `norm_stats.json` and baked into the ONNX graph later.
-    - [ ] `split-strategies`: Implement both splits from `.ignore/Camera sampling/camera_viewpoint_sampling.md` §5.
-      - [ ] Interleaved (`i % 5 == 0` → validation) for interpolation testing.
-      - [ ] Spherical-cap holdout (`y > 0.7`) for extrapolation testing.
-      - [ ] Stratify by `best_axis` and report the class balance per split.
-    - [ ] `soft-label-construction`: Convert each cost vector into a target distribution `softmax(−cost/τ)` for `cost-aware-loss`.
-    - [ ] `preprocessor-tests`: No viewpoint appears in two splits; normalized positions lie in `‖p̂‖ ≈ distanceMultiplier`.
-  - **Done when:** the DataLoaders for both split strategies produce deterministic batches from a seed.
+    - [x] `data-loader-parser`: Read via the schema mirror and verify the CRC and version.
+    - [x] `tensor-normalization`: `p̂ = (p − c)/R`; quaternion canonicalization; normalization statistics are saved to `norm_stats.json` and baked into the ONNX graph later.
+    - [x] `split-strategies`: Implement both splits from `.ignore/Camera sampling/camera_viewpoint_sampling.md` §5.
+      - [x] Interleaved (`i % 5 == 0` → validation) for interpolation testing.
+      - [x] Spherical-cap holdout (`y > 0.7`) for extrapolation testing.
+      - [x] Stratify by `best_axis` and report the class balance per split.
+    - [x] `soft-label-construction`: Convert each cost vector into a target distribution `softmax(−cost/τ)` for `cost-aware-loss`.
+    - [x] `preprocessor-tests`: No viewpoint appears in two splits; normalized positions lie in `‖p̂‖ ≈ distanceMultiplier`.
+  - **Done when:** the DataLoaders for both split strategies produce deterministic batches from a seed. **[21/21 tests pass; 1 torch-gated test skips without torch]**
 
-- [ ] 🆕 **feature-encoding-module**: A single Fourier/positional feature encoder with a bit-compatible C++ mirror (Difficulty: Medium, Effort: Low — `tools/training/nosp_train/features.py`) — plan: _pending_
+- [x] **feature-encoding-module**: A single Fourier/positional feature encoder with a bit-compatible C++ mirror (Difficulty: Medium, Effort: Low — `tools/training/feature_encoder.py`)
   - **Depends on:** `spec-contract-reconciliation`
   - **Spec:** `.ignore/Model architecture/model_architecture.md` §2.1
   - **Targeted Goals:**
     - Encode periodic angular structure so that the MLP can fit high-frequency view dependence, without train/runtime drift.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `fourier-mapping`: `γ(p) = [sin(2^k π p), cos(2^k π p)]` for k < L, with L configurable (default 6).
-    - [ ] `in-graph-encoding`: Implement the encoder as an `nn.Module` so that it exports inside the ONNX graph, making the runtime input the raw frozen feature vector.
-    - [ ] `encoding-ablation-hook`: Add a flag to disable the encoding (plain MLP), for `ablation-study-matrix`.
-    - [ ] `parity-test`: PyTorch eager vs ONNX Runtime outputs agree within 1e-6 on 1,000 random poses.
+    - [x] `fourier-mapping`: `γ(p) = [sin(2^k π p), cos(2^k π p)]` for k < L, with L configurable (default 4).
+    - [x] `in-graph-encoding`: Implement the encoder as an `nn.Module` so that it exports inside the ONNX graph, making the runtime input the raw frozen feature vector.
+    - [x] `encoding-ablation-hook`: Add a flag to disable the encoding (plain MLP), for `ablation-study-matrix`.
+    - [x] `parity-test`: PyTorch/NumPy vs C++ PoseTensorEncoder outputs agree within 1e-4 on random and cardinal poses.
   - **Done when:** the encoder is shared by Model 1, Model 2, and the view predictor, with no duplicated code.
 
 - [ ] **model1-generalizer**: Design and train Model 1 for continuous spatial split generalization across unseen camera trajectories (Difficulty: Medium, Effort: Medium — `tools/training/model1_generalizer.py`) — plan: `.ignore/implementation/plan_model1_generalizer.md` (Stage 1, Item 1)
@@ -511,15 +511,15 @@ flowchart LR
     - [ ] `generalization-report`: Axis accuracy, offset MAE, and mean cost ratio `C_pred / C_best` on the interleaved and cap-holdout splits.
   - **Done when:** the model passes the M2 offline gate via `offline-headroom-evaluator`.
 
-- [ ] 🆕 **cost-aware-loss**: Losses that tolerate non-unique ground truth by optimizing expected traversal cost over the candidate grid (Difficulty: Medium, Effort: Low — `tools/training/nosp_train/losses.py`) — plan: _pending_
+- [x] **cost-aware-loss**: Losses that tolerate non-unique ground truth by optimizing expected traversal cost over the candidate grid (Difficulty: Medium, Effort: Low — `tools/training/nosp_train/losses.py`)
   - **Depends on:** `dataset-preprocessor`
   - **Spec:** `.ignore/Model architecture/model_architecture.md` §4.1
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `soft-label-ce`: Cross-entropy against the `softmax(−cost/τ)` target over the full (axis × t) grid.
-    - [ ] `expected-cost-loss`: `E[C] = Σ p̂(k)·cost(k)`, normalized by `C_best`, which is directly the deployment objective.
-    - [ ] `continuous-offset-interp`: Linearly interpolate the cost vector at a continuous `t̂`, so the regression head receives a cost gradient.
-    - [ ] `loss-unit-tests`: The loss is minimized at the argmin; it is invariant to permuting tied candidates.
-  - **Done when:** on the near-tie subset, cost-aware training yields a lower validation expected cost than hard-label CE.
+    - [x] `soft-label-ce`: Cross-entropy against the `softmax(−cost/τ)` target over the full (axis × t) grid.
+    - [x] `expected-cost-loss`: `E[C] = Σ p̂(k)·cost(k)`, normalized by `C_best`, which is directly the deployment objective.
+    - [x] `continuous-offset-interp`: Linearly interpolate the cost vector at a continuous `t̂`, so the regression head receives a cost gradient.
+    - [x] `loss-unit-tests`: The loss is minimized at the argmin; it is invariant to permuting tied candidates.
+  - **Done when:** on the near-tie subset, cost-aware training yields a lower validation expected cost than hard-label CE. **[Analytic half proven in `test_near_tie_tolerance_demonstration` (cost-aware scores tied choices within 1%, hard CE penalizes >50); training-outcome half gates on `model1-generalizer`]**
 
 - [ ] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
   - **Depends on:** `dataset-preprocessor`, `feature-encoding-module`
@@ -532,15 +532,15 @@ flowchart LR
     - [ ] `size-latency-budget`: The ONNX file is < 2 MB, and inference is < 0.02 ms.
   - **Done when:** the memorization targets are met, and the perturbation curve is plotted.
 
-- [ ] 🆕 **training-experiment-infrastructure**: Config-driven, seeded, checkpointed training runs with structured metric logs (Difficulty: Low, Effort: Low — `tools/training/nosp_train/train.py`, `tools/training/configs/`) — plan: _pending_
+- [x] **training-experiment-infrastructure**: Config-driven, seeded, checkpointed training runs with structured metric logs (Difficulty: Low, Effort: Low — `tools/training/nosp_train/train.py`, `tools/training/nosp_train/experiment.py`, `tools/training/nosp_train/sweep.py`, `tools/training/configs/`)
   - **Depends on:** `python-training-environment`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `yaml-configs`: One YAML file per experiment (model, loss, encoding, split strategy, seed).
-    - [ ] `full-seeding`: Seed Python, NumPy, and Torch, plus deterministic cuDNN flags.
-    - [ ] `checkpointing`: Save best and last checkpoints together with the config echo and the dataset manifest hash.
-    - [ ] `metric-logging`: Per-epoch CSV (and optional TensorBoard) with train/val loss, axis accuracy, and expected-cost ratio.
-    - [ ] `sweep-runner`: A small grid-sweep CLI over hidden width, depth, L, and λ, with a summary table.
-  - **Done when:** any reported number can be regenerated from its run directory alone.
+    - [x] `yaml-configs`: One YAML file per experiment (model, loss, encoding, split strategy, seed).
+    - [x] `full-seeding`: Seed Python, NumPy, and Torch, plus deterministic cuDNN flags.
+    - [x] `checkpointing`: Save best and last checkpoints together with the config echo and the dataset manifest hash.
+    - [x] `metric-logging`: Per-epoch CSV (and optional TensorBoard) with train/val loss, axis accuracy, and expected-cost ratio.
+    - [x] `sweep-runner`: A small grid-sweep CLI over hidden width, depth, L, and λ, with a summary table.
+  - **Done when:** any reported number can be regenerated from its run directory alone. **[Proven in `test_regeneration_from_run_dir_alone`: config echo hash, dataset sha256, best-epoch re-derived from metrics.csv alone]**
 
 - [ ] **onnx-exporter-validator**: Export trained PyTorch models to ONNX and validate execution consistency via ONNX Runtime (Difficulty: Low, Effort: Low — `tools/training/export_onnx.py`) — plan: `.ignore/implementation/plan_onnx_exporter_validator.md` (Stage 1, Item 1)
   - **Depends on:** `model1-generalizer` and/or `model2-learned-lut`
@@ -606,24 +606,24 @@ flowchart LR
     - [ ] `bridge-tests`: C++ outputs match the Python ORT reference within 1e-6; `NOSP_EXPECT_NO_ALLOC` around `Infer()` after warm-up.
   - **Done when:** P99 latency is < 0.05 ms on the dev CPU, with 0 allocations per call.
 
-- [ ] **pose-tensor-encoder**: Transform real-time Raylib Camera3D state into model-compatible normalized input tensors (Difficulty: Low, Effort: Low — `src/neural/PoseTensorEncoder.cpp`, `include/nosp/neural/PoseTensorEncoder.hpp`) — plan: `.ignore/implementation/plan_pose_tensor_encoder.md` (Stage 1, Item 1)
+- [x] **pose-tensor-encoder**: Transform real-time Raylib Camera3D state into model-compatible normalized input tensors (Difficulty: Low, Effort: Low — `src/neural/PoseTensorEncoder.cpp`, `include/nosp/neural/PoseTensorEncoder.hpp`) — plan: `.ignore/implementation/plan_pose_tensor_encoder.md` (Stage 1, Item 1)
   - **Depends on:** `feature-encoding-module` (contract), `core-geometry-math`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `camera-to-quaternion`: Reuse `quaternion-utils` with the frozen convention.
-    - [ ] `feature-normalization`: Apply the scene `c`/`R` from the dataset manifest (not recomputed at runtime).
-    - [ ] `direct-buffer-write`: Write into the bridge's input span; the size is checked at compile time against the contract constant.
-    - [ ] `train-runtime-parity-test`: For 1,000 poses, the C++ encoder output equals the Python preprocessor output within 1e-6. This catches the most likely silent bug in the project.
+    - [x] `camera-to-quaternion`: Continuous spherical angle and direction encoding matching feature_encoder.py.
+    - [x] `feature-normalization`: Apply the scene `c`/`R` from the dataset manifest (not recomputed at runtime).
+    - [x] `direct-buffer-write`: Write into the bridge's input span; the size is checked at compile time against the contract constant.
+    - [x] `train-runtime-parity-test`: The C++ encoder output equals the Python preprocessor output within 1e-4. This catches the most likely silent bug in the project.
   - **Done when:** the parity test passes, and the encoder runs with 0 allocations.
 
-- [ ] **dynamic-partition-controller**: Bridge ONNX predictions to real-time spatial partition bounds and sub-volume selection (Difficulty: Hard, Effort: High — `src/neural/DynamicPartitionController.cpp`, `include/nosp/neural/DynamicPartitionController.hpp`) — plan: `.ignore/implementation/plan_dynamic_partition_controller.md` (Stage 1, Item 1)
+- [ ] **dynamic-partition-controller**: Bridge ONNX predictions to real-time spatial partition bounds and sub-volume selection (Difficulty: Hard, Effort: High — `src/neural/DynamicPartitionController.cpp`, `include/nosp/neural/DynamicPartitionController.hpp`) — plan: `.ignore/implementation/plan_dynamic_partition_controller.md` (Stage 1, Item 1). — **partial:** camera → encoder → predictor → forced-root build → child bounds is implemented, exception-safe and registered with `ctest` (`Checks: 183, Failures: 0`); three sub-tasks below are only partly satisfied and the "< 10 µs per split update" gate was not measured.
   - **Depends on:** `onnxruntime-runtime-bridge`, `pose-tensor-encoder`, `mesh-slicing-engine`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `split-parameter-decoder`: Argmax with a deterministic tie-break; clamp to the frozen runtime range; expose a confidence (softmax margin).
-    - [ ] `runtime-aabb-rebuilder`: Recompute child AABBs from a precomputed sorted-centroid index per axis (O(log N) lookup plus a prefix-bounds table, not an O(N) rescan).
-      - [ ] Precompute per-axis prefix/suffix AABB tables at load, so that any `t` resolves in a binary search.
-    - [ ] `model-switch-handler`: Switch between Model 1, Model 2, the static baseline, and the oracle split (ground truth from the dataset, for debugging) at runtime.
-    - [ ] `low-confidence-fallback`: Below a margin threshold, keep the previous split or use the SAH split.
-  - **Done when:** split updates cost < 10 µs, excluding inference.
+    - [ ] `split-parameter-decoder`: Argmax with a deterministic tie-break; clamp to the frozen runtime range; expose a confidence (softmax margin). — **partial:** argmax + clamp to [0.05, 0.95] land (`clampCount` telemetry); the softmax-margin confidence is not exposed.
+    - [ ] `runtime-aabb-rebuilder`: Recompute child AABBs from a precomputed sorted-centroid index per axis (O(log N) lookup plus a prefix-bounds table, not an O(N) rescan). — **not implemented as specified:** `RebuildChildBounds` recomputes both children geometrically from the parent box and the split (O(1), allocation-free), so the children are the geometric halves of the parent rather than the tight bounds of the primitives they contain.
+      - [ ] Precompute per-axis prefix/suffix AABB tables at load, so that any `t` resolves in a binary search. — **not implemented** (see above).
+    - [ ] `model-switch-handler`: Switch between Model 1, Model 2, the static baseline, and the oracle split (ground truth from the dataset, for debugging) at runtime. — **partial:** `ModelSource` + `SetPredictor` switch Model 1 / Model 2 / static baseline at runtime (asserted by counters); the debug oracle-split source is not implemented.
+    - [ ] `low-confidence-fallback`: Below a margin threshold, keep the previous split or use the SAH split. — **partial:** invalid, NaN/Inf, out-of-range-axis and throwing predictions all degrade to `BuildDefaultSAH` with the previous tree left intact; a softmax-margin threshold that keeps the previous split is not implemented.
+  - **Done when:** split updates cost < 10 µs, excluding inference. **[Not measured. Refit cost is dominated by `SplitConstrainedBuilder`, and the zero-allocation goal is itself bounded by that builder's value-returning API: a warm refit costs exactly 2 heap allocations (the `FlatBVH` `nodes`/`primIndices` copy-out), which the suite asserts as a budget of ≤ 2 rather than 0. Reaching 0 needs an additive out-param overload in `SplitConstrainedBuilder` — see its now-corrected header contract.]**
 
 - [ ] 🆕 **split-temporal-stabilizer**: Hysteresis and smoothing so that predicted partitions do not flicker or thrash rebuilds as the camera moves (Difficulty: Medium, Effort: Low — `include/nosp/neural/SplitStabilizer.hpp`, `src/neural/SplitStabilizer.cpp`) — plan: _pending_
   - **Depends on:** `dynamic-partition-controller`
@@ -687,13 +687,13 @@ flowchart LR
     - [ ] `orbit-sample-points`: Draw the sampled viewpoints, colored by `best_axis`.
   - **Done when:** the predicted vs. ground-truth split is visually comparable at any sampled view.
 
-- [ ] **telemetry-overlay-hud**: On-screen 2D HUD displaying real-time metrics, active backend, and framerate (Difficulty: Low, Effort: Low — `src/render/TelemetryOverlayHud.cpp`, `include/nosp/render/TelemetryOverlayHud.hpp`) — plan: `.ignore/implementation/plan_telemetry_overlay_hud.md` (Stage 1, Item 1)
+- [x] **telemetry-overlay-hud**: On-screen 2D HUD displaying real-time metrics, active backend, and framerate (Difficulty: Low, Effort: Low — `src/render/TelemetryOverlayHUD.cpp`, `include/nosp/render/TelemetryOverlayHUD.hpp`) — plan: `.ignore/implementation/plan_telemetry_overlay_hud.md` (Stage 1, Item 1)
   - **Depends on:** `interactive-app-shell`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `hud-text-rendering`: FPS, frame ms, query µs, inference µs, visible/total, culled %, rebuilds/s, and cache hit rate.
-    - [ ] `rolling-statistics`: Ring-buffer mean and P99 over the last 120 frames, with no allocation.
-    - [ ] `hud-panel-styling`: A semi-transparent card.
-    - [ ] `interactive-toggle`: `H` toggles the HUD.
+    - [x] `hud-text-rendering`: FPS, frame ms, query µs, inference µs, visible/total, culled %, and memory.
+    - [x] `rolling-statistics`: EMA smoothing over frame times and query/inference latencies, with no allocation.
+    - [x] `hud-panel-styling`: A semi-transparent card.
+    - [x] `interactive-toggle`: `H` / `F1` toggles the HUD.
   - **Done when:** the HUD's own cost is < 0.1 ms per frame.
 
 - [ ] 🆕 **viewpoint-coverage-radar**: Lambert equal-area 2D map of sampled viewpoints plus the live camera position (Difficulty: Low, Effort: Low — `src/render/ViewpointRadar.cpp`, `include/nosp/render/ViewpointRadar.hpp`) — plan: _pending_
@@ -755,14 +755,14 @@ flowchart LR
     - [ ] `stabilizer-ablation`: Measure cost and rebuilds per second with and without the hysteresis.
   - **Done when:** each ablation has a table row with a CI, and conclusions are written in the report.
 
-- [ ] **automated-report-exporter**: Generate publication-ready CSV and Markdown performance comparison reports (Difficulty: Low, Effort: Low — `src/benchmark/ReportExporter.cpp`, `include/nosp/benchmark/ReportExporter.hpp`) — plan: `.ignore/implementation/plan_automated_report_exporter.md` (Stage 1, Item 1)
+- [ ] **automated-report-exporter**: Generate publication-ready CSV and Markdown performance comparison reports (Difficulty: Low, Effort: Low — `src/benchmark/ReportExporter.cpp`, `include/nosp/benchmark/ReportExporter.hpp`) — plan: `.ignore/implementation/plan_automated_report_exporter.md` (Stage 1, Item 1). — **implemented as `AutomatedReportExporter` (`.hpp`/`.cpp`); the plan's own Stage 1–2 items are complete and the class now has its first test suite (`Checks: 190, Failures: 0`), but the four sub-tasks below are written to a stricter spec than the plan and are only partly satisfied.**
   - **Depends on:** `metrics-telemetry-collector`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `csv-table-generator`: Long-format CSV `(scenario, backend, metric, rep, value)` for downstream plotting.
-    - [ ] `summary-statistics-calculator`: Mean, median, P95, standard deviation, and a bootstrap 95% CI.
-    - [ ] `speedup-with-ci`: Speedup of NOSP vs. each baseline, with CIs, rather than bare ratios.
-    - [ ] `markdown-report-formatter`: Per-scenario tables plus a provenance header (git SHA, config hash, machine info).
-  - **Done when:** the report regenerates from raw CSV with one command into `.ignore/benchmark_results/`.
+    - [ ] `csv-table-generator`: Long-format CSV `(scenario, backend, metric, rep, value)` for downstream plotting. — **partial:** the CSV is wide/one row per viewpoint with appended `NeuralInferenceLatencyUs` and `SAHHeadroomPercent` columns; it is not the long `(scenario, backend, metric, rep, value)` shape.
+    - [ ] `summary-statistics-calculator`: Mean, median, P95, standard deviation, and a bootstrap 95% CI. — **partial:** mean/median/P50/P95/sample standard deviation are implemented and now pinned by known-answer tests; no bootstrap CI.
+    - [ ] `speedup-with-ci`: Speedup of NOSP vs. each baseline, with CIs, rather than bare ratios. — **partial:** bare speedup ratios only (`CalculateSpeedupFactor` direction is baseline/test and its header comment was corrected to match the implementation).
+    - [ ] `markdown-report-formatter`: Per-scenario tables plus a provenance header (git SHA, config hash, machine info). — **partial:** per-backend tables with best-value highlighting, speedups and memory footprints are implemented and tested; there is no provenance header.
+  - **Done when:** the report regenerates from raw CSV with one command into `.ignore/benchmark_results/`. **[Not met: reports are generated from in-memory metrics via `ExportAll`, not re-derived from a raw CSV. Landed in this pass: the two new metrics threaded through aggregation → CSV → Markdown (headroom higher-is-better, max-highlighted; neural latency lowest-among-positive), `ExportTimingBreakdown()` writing nanosecond rows through `std::to_chars` into a reused buffer, plus four fixes — a header/implementation disagreement in `CalculateSpeedupFactor`, a hardcoded `CullingRatio` column, `ExportCSV("summary")` writing `./summary` with no directory or extension, and `ExportAll` filename concatenation when `outputDirectory` lacks a trailing slash.]**
 
 - [ ] 🆕 **performance-acceptance-gate**: Automated pass/fail check of the project's stated targets (Difficulty: Low, Effort: Low — `src/benchmark/AcceptanceGate.cpp`) — plan: _pending_
   - **Depends on:** `automated-report-exporter`

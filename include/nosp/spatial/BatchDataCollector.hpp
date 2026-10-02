@@ -1,0 +1,91 @@
+#pragma once
+
+#include "nosp/Core.hpp"
+#include "nosp/spatial/TraversalKernel.hpp" // Triangle
+
+#include <cstdint>
+#include <filesystem>
+#include <span>
+#include <string>
+#include <vector>
+
+namespace nosp::spatial {
+
+/// Everything one collection run needs (plan_batch_data_collector.md §3).
+/// CLI flags map 1:1 onto these fields; no JSON config in this milestone
+/// (run-config-and-determinism is a later task).
+struct DatasetGenConfig {
+    // Scene & orbit
+    std::uint32_t viewCount       = 64;    ///< OrbitRig pose count
+    std::uint32_t gridSteps       = 50;    ///< candidates = 3*(gridSteps+1) = 153 (schema v1: MUST be 50)
+    float         orbitRadius     = 0.0f;  ///< 0 = OrbitRig auto-fit
+    float         fovyDeg         = 45.0f;
+    // Evaluation
+    float         aspectRatio     = 1.0f;
+    std::uint32_t rayGrid         = 64;    ///< M x M rays per view (profiler clamps [16,128])
+    // Execution
+    std::uint32_t threadCount     = 0;     ///< 0 = hardware_concurrency (min 1)
+    std::uint32_t checkpointEvery = 16;    ///< contiguous views per checkpoint flush
+    // Output
+    std::filesystem::path outputPath = "out/dataset.nospds";
+    bool          resume          = false; ///< skip viewIds already checkpointed
+    std::uint64_t seed            = 1337; ///< scene/orbit determinism seed
+};
+
+/// Aggregate result of one Collect() run.
+struct CollectStats {
+    bool          ok            = true;  ///< false = run failed (see errorMessage)
+    std::string   errorMessage;          ///< populated only when ok == false
+    std::uint32_t viewsCompleted = 0;    ///< records written THIS run
+    std::uint32_t viewsSkipped   = 0;    ///< resume skips
+    std::uint64_t recordsWritten = 0;    ///< total records in the output file
+    double        elapsedMs      = 0.0;
+    std::uint32_t crc32          = 0;    ///< CRC32 (IEEE 802.3) of the full record stream
+};
+
+/// Checkpoint sidecar (PATH.ckpt), fixed 24-byte packed layout.
+/// Written every `checkpointEvery` contiguous records and at final close;
+/// `--resume` validates it against the dataset file before continuing.
+#pragma pack(push, 1)
+struct CheckpointSidecar {
+    std::uint32_t magic;          ///< kCheckpointMagic
+    std::uint32_t lastViewId;     ///< highest contiguous viewId in the file
+    std::uint64_t recordsWritten; ///< records present in the file ( == lastViewId + 1 )
+    std::uint32_t crc32;          ///< CRC32 over exactly those record bytes
+    std::uint32_t reserved;       ///< zero
+};
+#pragma pack(pop)
+static_assert(sizeof(CheckpointSidecar) == 24, "CheckpointSidecar must be 24 bytes.");
+
+/// Multi-threaded dataset collector (todo L379-L382):
+///  - std::jthread pool; views claimed via atomic index; each worker owns
+///    its own arenas (BuildArena, ray buffer, scratch) — reused per view;
+///  - a single ordered writer emits records strictly by ascending viewId, so
+///    the output file is byte-identical REGARDLESS OF THREAD COUNT;
+///  - periodic CRC32 checkpoint sidecar (PATH.ckpt) enables --resume.
+///
+/// Determinism contract: same config + same seed -> byte-identical output
+/// file for any threadCount (CollectStats.crc32 equal across runs).
+///
+/// Error contract: never throws for environmental failures (missing/corrupt
+/// resume state, I/O errors); returns ok=false + errorMessage instead.
+class BatchDataCollector {
+public:
+    static constexpr std::uint32_t kCheckpointMagic = 0x544B5043u; // 'CPKT'
+
+    /// Runs the full pipeline headless. progress may be nullptr; otherwise
+    /// it is invoked from the WRITER thread only, monotonically
+    /// (done = 1..total), exactly once per view.
+    [[nodiscard]] static CollectStats Collect(
+        const DatasetGenConfig& config,
+        std::span<const Triangle> scene,
+        void (*progress)(std::uint32_t done, std::uint32_t total) = nullptr);
+
+    /// Deterministic seed-driven synthetic scene (two triangle clusters on
+    /// the ±X side so axis-0 splits are non-trivial). Same (seed, count)
+    /// -> bit-identical triangles on every platform/thread.
+    [[nodiscard]] static std::vector<Triangle> GenerateSyntheticScene(
+        std::uint64_t seed, std::uint32_t triangleCount = 64);
+};
+
+} // namespace nosp::spatial

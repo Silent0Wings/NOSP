@@ -1,0 +1,303 @@
+#pragma once
+
+#include "nosp/Core.hpp"
+#include "nosp/neural/OnnxRuntimeBridge.hpp"        // OnnxSessionConfig (type-only; no link dependency)
+#include "nosp/neural/PoseTensorEncoder.hpp"        // BoundingSphere, feature dimensions
+#include "nosp/spatial/MeshSplitter.hpp"            // SplitPlane
+#include "nosp/spatial/SplitConstrainedBuilder.hpp" // BuildConfig, BuildArena, FlatBVH, Triangle
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <span>
+#include <vector>
+
+namespace nosp::neural {
+
+/// One split decision produced by a SplitPredictor.
+///
+/// axisLogits carries the raw argmax payload for diagnostics/training replay.
+/// The controller never reads it (the predictor has already decoded `axis`),
+/// and its capacity persists across calls so a warm predictor allocates
+/// nothing per refit.
+struct SplitPrediction {
+    int axis = 0;        ///< Decoded split axis; must land in [0, 2]
+    float offset = 0.5f; ///< Normalized offset (controller clamps to [kMinOffset, kMaxOffset])
+    bool valid = false;  ///< false => controller rejects the prediction and evaluates SAH
+    std::vector<float> axisLogits; ///< Decoder payload, reused across calls
+};
+
+/// Seam between the controller and any split-decision source (stub, ONNX, ...).
+///
+/// Deliberately NOT noexcept: Refit() must catch a misbehaving predictor and
+/// degrade to the SAH baseline (acceptance: no exception may escape a refit);
+/// a noexcept virtual would std::terminate instead of falling back. Hot-path
+/// implementations write into the caller-provided SplitPrediction and reuse
+/// their own preallocated output buffers — neither argument allocates.
+class SplitPredictor {
+public:
+    virtual ~SplitPredictor() = default;
+
+    /// Produce one prediction for \p features (length
+    /// DynamicPartitionController::FeatureDim()). Return false OR set
+    /// out.valid = false to reject; out-of-range values are sanitized (and
+    /// counted) by the controller afterwards. May throw — Refit catches.
+    virtual bool Predict(std::span<const float> features, SplitPrediction& out) = 0;
+
+    /// Stable, allocation-free diagnostic name (quoted in LastError()).
+    [[nodiscard]] virtual const char* Name() const noexcept = 0;
+};
+
+/// Which split-decision backend the controller consults on the next Refit.
+///
+/// Namespace-scope on purpose: DynamicPartitionController::ModelSource() is
+/// the required getter, and a member function shadows a type for every later
+/// use in class scope (GCC: "'ModelSource' does not name a type"). The .cpp
+/// fully qualifies every use of this enum; see the getter's comment.
+enum class ModelSource : std::uint8_t {
+    BaselineSAH, ///< Never call a predictor; plain BuildDefaultSAH every refit
+    Model1,      ///< Slot set by SetPredictor while Model1 is selected
+    Model2,      ///< Second live slot, so two exported models can be toggled
+};
+
+/// Runtime orchestrator: camera -> PoseTensorEncoder -> SplitPredictor ->
+/// forced-root split-constrained build, with a non-blocking SAH fallback.
+///
+/// Plan (plan_dynamic_partition_controller.md): stage 1 decodes the axis via
+/// argmax (OnnxSplitPredictor) and clamps the offset to [0.05, 0.95], with
+/// live Model1/Model2/baseline toggling; stage 2 recomputes the child boxes
+/// B1/B2 deterministically and without allocations and publishes them through
+/// ChildBounds() for renderers/gizmos.
+///
+/// THREAD SAFETY: none — one instance per worker thread, like the engine's
+/// BuildArena users. All state (arena, feature buffer, prediction scratch,
+/// stats) is instance-local; nothing synchronizes.
+///
+/// Exception safety: Refit is noexcept and catches everything (including the
+/// builder's std::bad_alloc). A failed build leaves the PREVIOUS tree intact
+/// — CurrentTree() returns a member copy of the build output, never an alias
+/// of the arena that PrepareArena resets at build entry. The one exception is
+/// BuildArena::Reserve, which the builder declares noexcept itself: an
+/// allocation failure inside it terminates (pre-existing builder policy this
+/// class cannot intercept).
+class DynamicPartitionController {
+public:
+    /// Feature tensor width; sizes match PoseTensorEncoder exactly
+    /// (kBaseFeatureDim = 12 / kFourierFeatureDim = 28).
+    enum class FeatureMode : std::uint8_t { Base12, Fourier28 };
+
+    struct Config {
+        /// Offset clamp (plan stage 1, item 1): finite predictions outside
+        /// [kMinOffset, kMaxOffset] are pulled in and counted in
+        /// clampCount. The 5% margin keeps both children of a forced root a
+        /// real volume instead of a sliver against the box wall.
+        static constexpr float kMinOffset = 0.05f;
+        static constexpr float kMaxOffset = 0.95f;
+
+        /// Scene sphere fed to PoseTensorEncoder, and the root-box fallback
+        /// when the triangle set has no finite vertex (empty / all-NaN).
+        BoundingSphere bounds{ { 0.0f, 0.0f, 0.0f }, 10.0f };
+
+        /// ShouldRefit thresholds: world-space camera movement and
+        /// view-direction pivot (degrees).
+        float maxPositionDelta = 0.25f;
+        float maxDirectionAngleDeg = 3.0f;
+
+        /// Builder configuration, passed to BOTH BuildWithSplit (neural) and
+        /// BuildDefaultSAH (fallback) so only the root decision varies.
+        nosp::spatial::BuildConfig build{};
+
+        FeatureMode featureMode = FeatureMode::Fourier28;
+
+        /// Optional ONNX wiring. modelPath is honored ONLY when compiled with
+        /// NOSP_ENABLE_ONNXRUNTIME: the constructor then installs an
+        /// OnnxSplitPredictor (Model 1 tensor contract) into the Model 1
+        /// slot. Without the guard the path is ignored with a one-shot
+        /// stderr notice and the controller starts SAH-only.
+        OnnxSessionConfig onnx{};
+    };
+
+    /// Aggregate counters. Invariant: whenever a Refit produced a tree,
+    /// refitCount == neuralRefitCount + sahFallbackCount. A Refit where BOTH
+    /// builds threw increments nothing (the previous tree stays live).
+    struct ControllerStats {
+        std::uint64_t refitCount = 0;              ///< Trees produced (neural or SAH)
+        std::uint64_t neuralRefitCount = 0;        ///< Forced-root BuildWithSplit trees
+        std::uint64_t sahFallbackCount = 0;        ///< BuildDefaultSAH trees: baseline selection, no predictor, rejected prediction, or failed neural build
+        std::uint64_t clampCount = 0;              ///< Finite offsets moved into [kMinOffset, kMaxOffset]
+        std::uint64_t rejectedPredictionCount = 0; ///< valid==false / non-finite offset / axis outside [0,2] / throwing predictor (NOT counted for baseline or missing-predictor refits)
+        float lastInferenceLatencyMs = 0.0f;       ///< Wall time of the most recent Predict() attempt; unchanged when no predictor ran
+    };
+
+    // Two overloads instead of `= Config{}` on one: a default argument using
+    // Config's default member initializers cannot appear inside the enclosing
+    // class body (GCC: "default member initializer ... required before the end
+    // of its enclosing class"), so the delegation happens out-of-line.
+    DynamicPartitionController();
+    explicit DynamicPartitionController(const Config& config);
+    ~DynamicPartitionController() = default; // Predictor slots are BORROWED; only ownedPredictor_ is deleted
+
+    // Heavy state (arena + tree) is never meant to be duplicated; moves keep
+    // factory-style construction working.
+    DynamicPartitionController(const DynamicPartitionController&) = delete;
+    DynamicPartitionController& operator=(const DynamicPartitionController&) = delete;
+    DynamicPartitionController(DynamicPartitionController&&) = default;
+    DynamicPartitionController& operator=(DynamicPartitionController&&) = default;
+
+    // --- backend selection (plan stage 1, item 2) ---------------------------
+
+    /// Install \p predictor into the CURRENTLY SELECTED model slot; while the
+    /// baseline is selected (it has no slot) the install targets Model 1.
+    /// The pointer is borrowed — the controller never deletes it. nullptr
+    /// clears the slot, making that source SAH-only.
+    void SetPredictor(SplitPredictor* predictor) noexcept;
+
+    /// Switch the backend consulted by the next Refit. Does no work itself:
+    /// no caches depend on the selection, the next Refit simply takes the
+    /// other path.
+    void SetModelSource(ModelSource source) noexcept;
+
+    // --- refit gate ---------------------------------------------------------
+
+    /// True when nothing has been built yet, the camera moved more than
+    /// Config::maxPositionDelta, or the view direction pivoted more than
+    /// Config::maxDirectionAngleDeg since the last REFIT THAT PRODUCED A TREE.
+    /// A camera whose direction cannot be computed (zero-length or
+    /// non-finite) counts as changed: refitting a degenerate view is cheap,
+    /// serving a stale tree is not. Comparisons are written negated so NaN
+    /// metrics also trigger a refit rather than masking one.
+    [[nodiscard]] bool ShouldRefit(const Camera3D& camera) const noexcept;
+
+    /// Encode pose -> predict -> sanitize -> forced-root build, falling back
+    /// to SplitConstrainedBuilder::BuildDefaultSAH for anything that goes
+    /// wrong. Returns true when the neural (forced-root) path produced the
+    /// tree, false when SAH did (or when both builds failed and the previous
+    /// tree still stands — LastError() then explains).
+    ///
+    /// Never rethrows. Failure policy, in order: rejected prediction -> SAH;
+    /// neural build threw -> SAH (previous tree intact until SAH lands);
+    /// SAH threw too -> previous tree intact, no counter moves, return false.
+    ///
+    /// Allocation policy (what the zero-allocation test measures): the
+    /// feature buffer is a member std::array, the prediction scratch is a
+    /// member with its logits reserved in the constructor, and the arena is
+    /// reserved for the input size at entry — growth is allowed only (a) at
+    /// construction, (b) when the triangle count first reaches a new high,
+    /// and (c) inside SplitConstrainedBuilder's CopyOut, which copies the
+    /// built tree out of the arena on EVERY build by its documented design
+    /// (two vectors; see the CopyOut comment in SplitConstrainedBuilder.cpp).
+    /// The error path writes a fixed char buffer and never allocates.
+    bool Refit(std::span<const nosp::spatial::Triangle> triangles, const Camera3D& camera) noexcept;
+
+    // --- state published to renderers/gizmos (plan stage 2, item 4) ---------
+
+    /// Last successfully built tree. This is a member COPY of the build
+    /// output, not an alias of the arena (which PrepareArena resets at build
+    /// entry — aliasing would expose a half-built tree after a failure).
+    /// Content is replaced by every successful Refit; treat references as
+    /// invalidated by any Refit. After a failed Refit it still holds the
+    /// previous tree.
+    [[nodiscard]] const nosp::spatial::FlatBVH& CurrentTree() const noexcept;
+
+    /// Last FORCED root plane (neural path). SAH refits never touch it —
+    /// baseline builds choose their own root internally — so it holds the
+    /// last requested neural split (default-constructed until the first).
+    [[nodiscard]] const nosp::spatial::SplitPlane& LastSplit() const noexcept;
+
+    /// The scene sphere passed to PoseTensorEncoder (Config::bounds).
+    [[nodiscard]] const BoundingSphere& Bounds() const noexcept;
+
+    [[nodiscard]] const ControllerStats& Stats() const noexcept;
+
+    /// Most recent Refit error message, or "" after a clean Refit: the
+    /// buffer is cleared at Refit entry and only written on the error path,
+    /// so a Refit that finished without an error reports empty even if an
+    /// earlier one failed. Fixed-size member buffer written with snprintf —
+    /// chosen over std::string so reporting an error can neither allocate
+    /// nor throw inside a noexcept function (truncation is silent).
+    [[nodiscard]] const char* LastError() const noexcept;
+
+    /// Recompute the two child boxes B1/B2 from the parent bounds and a
+    /// split plane, deterministically and without allocations (plan stage 2,
+    /// item 3). Convention: h = n·x - d, h >= 0 -> child 0, h < 0 -> child 1 —
+    /// matching MeshSplitter::ClassifyTriangles and the forced-root builder.
+    /// Both children inherit the parent's extents on the two non-split axes;
+    /// the split axis is cut at s = d / n_axis, clamped into the parent's
+    /// extent so the pair always partitions the parent (children ⊆ parent,
+    /// union == parent). Non-axis-aligned or non-finite planes yield
+    /// child0 = child1 = parent (conservative over-approximation; the
+    /// controller itself only ever emits axis-aligned planes).
+    static void RebuildChildBounds(const BoundingBox& parent,
+                                   const nosp::spatial::SplitPlane& split, BoundingBox& child0,
+                                   BoundingBox& child1) noexcept;
+
+    /// The two cached child boxes, recomputed once per Refit (never per
+    /// query):
+    ///  - neural refit: RebuildChildBounds(triangle bounds, LastSplit());
+    ///  - SAH refit: the built root's two child boxes, or {root, root} when
+    ///    the tree is a single leaf or empty (no split exists to publish).
+    /// Always exactly two entries; both zeroed before the first Refit.
+    [[nodiscard]] std::span<const BoundingBox> ChildBounds() const noexcept;
+
+    /// Feature width for the configured mode (12 or 28) — the exact span
+    /// handed to PoseTensorEncoder::Encode and SplitPredictor::Predict.
+    [[nodiscard]] std::size_t FeatureDim() const noexcept;
+
+#ifdef NOSP_ENABLE_ONNXRUNTIME
+    /// Build the ONNX-backed predictor for \p config (Model 1 tensor
+    /// contract: raw frozen features in, axis_logits[3] + split_offset[1]
+    /// out). Returns nullptr with a stderr notice when the session or
+    /// signature cannot be established — callers degrade to SAH. Compiled
+    /// out entirely without the guard so no bridge symbol is referenced
+    /// (the stub-injection test links without OnnxRuntimeBridge.cpp).
+    [[nodiscard]] static std::unique_ptr<SplitPredictor> CreateOnnxPredictor(const Config& config);
+#endif
+
+private:
+    /// Tight AABB over finite triangle vertices — the SAME v0,v1,v2 fold
+    /// order SplitConstrainedBuilder uses, so the forced root plane agrees
+    /// bit-for-bit with the built root box. False when nothing was finite.
+    [[nodiscard]] static bool ComputeTriangleBounds(
+        std::span<const nosp::spatial::Triangle> tris, BoundingBox& out) noexcept;
+
+    /// AABB of Config::bounds (fallback root box).
+    [[nodiscard]] BoundingBox BoundsBox() const noexcept;
+
+    /// Predictor for the selected source (nullptr for baseline or an empty slot).
+    [[nodiscard]] SplitPredictor* ActivePredictor() noexcept;
+
+    /// Refresh the published child boxes from the just-built SAH tree
+    /// (the forced-root path refreshes them via RebuildChildBounds directly).
+    void AdoptTreeChildBounds(const BoundingBox& fallback) noexcept;
+
+    /// Fixed-buffer error recording (never allocates, never throws).
+    void SetError(const char* fmt, ...) noexcept;
+
+    Config config_;
+    // 28 floats max; FeatureDim() decides how many are live for this config.
+    std::array<float, PoseTensorEncoder::kFourierFeatureDim> features_{};
+    SplitPrediction prediction_; ///< Predict() scratch; axisLogits reserved in the ctor
+    nosp::spatial::BuildArena arena_;
+    nosp::spatial::FlatBVH tree_;           ///< Copy of the last successful build
+    nosp::spatial::SplitPlane lastSplit_{}; ///< Last forced (neural) root plane
+    std::array<BoundingBox, 2> childBounds_{};
+    SplitPredictor* model1_ = nullptr;               ///< BORROWED
+    SplitPredictor* model2_ = nullptr;               ///< BORROWED
+    std::unique_ptr<SplitPredictor> ownedPredictor_; ///< The only OWNED predictor (ONNX auto-wiring)
+    ControllerStats stats_{};
+    Camera3D lastRefitCamera_{}; ///< Value member (no alloc) behind ShouldRefit
+    bool hasRefitCamera_ = false;
+    std::array<char, 192> lastError_{}; ///< Fixed error buffer — never a std::string
+    ModelSource modelSource_ = ModelSource::Model1; ///< Default: use an injected predictor when present
+
+public:
+    /// Selected backend. Declared LAST on purpose: once a member function
+    /// ModelSource() exists, every later use of that name in class scope
+    /// resolves to the function, not the namespace-scope enum ("'ModelSource'
+    /// does not name a type"). All enum-typed declarations above must
+    /// therefore precede it, and the .cpp fully qualifies its uses.
+    [[nodiscard]] ModelSource ModelSource() const noexcept { return modelSource_; }
+};
+
+} // namespace nosp::neural

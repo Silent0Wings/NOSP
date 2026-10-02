@@ -1,0 +1,7 @@
+# Grid sweep: capacity x encoding x loss weighting (tracker `sweep-runner`)
+# Consumed by: python -m nosp_train.sweep --base configs/model1_soft_ce.yaml \
+#                  --grid configs/sweep_grid.yaml --out sweeps/ [--dry-run]
+model.hidden_width: [64, 128, 256]
+model.depth: [2, 4]
+encoding.L: [4, 6]
+loss.lambda_offset: [0.5, 1.0]
