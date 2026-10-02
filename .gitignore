@@ -92,3 +92,8 @@ Thumbs.db
 .DS_Store
 
 # Note: .ignore/ folder is tracked for architecture, tasks, and implementation plans.
+# Training run directories (config echo, metrics.csv, checkpoints) are regenerable
+# artifacts rather than documentation — tools/training/model1_generalizer.py recreates
+# them, and the 5,000-record dataset they consume is already untracked under
+# .ignore/benchmark_results/.
+.ignore/training_runs/

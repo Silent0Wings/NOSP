@@ -307,6 +307,35 @@ void DrawHud(int axis, int step, int stepCount, const SplitStats& stats,
              690, 58, 14, clipView ? kColClip : GRAY);
 }
 
+Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
+    Mesh mesh = { 0 };
+    mesh.vertexCount = static_cast<int>(tris.size() * 3);
+    mesh.triangleCount = static_cast<int>(tris.size());
+
+    mesh.vertices = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+    mesh.normals = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+
+    for (std::size_t i = 0; i < tris.size(); ++i) {
+        const auto& t = tris[i];
+        mesh.vertices[i * 9 + 0] = t.v0.x; mesh.vertices[i * 9 + 1] = t.v0.y; mesh.vertices[i * 9 + 2] = t.v0.z;
+        mesh.vertices[i * 9 + 3] = t.v1.x; mesh.vertices[i * 9 + 4] = t.v1.y; mesh.vertices[i * 9 + 5] = t.v1.z;
+        mesh.vertices[i * 9 + 6] = t.v2.x; mesh.vertices[i * 9 + 7] = t.v2.y; mesh.vertices[i * 9 + 8] = t.v2.z;
+
+        Vector3 edge1 = Vector3Subtract(t.v1, t.v0);
+        Vector3 edge2 = Vector3Subtract(t.v2, t.v0);
+        Vector3 n = Vector3Normalize(Vector3CrossProduct(edge1, edge2));
+
+        for (int k = 0; k < 3; ++k) {
+            mesh.normals[i * 9 + k * 3 + 0] = n.x;
+            mesh.normals[i * 9 + k * 3 + 1] = n.y;
+            mesh.normals[i * 9 + k * 3 + 2] = n.z;
+        }
+    }
+
+    UploadMesh(&mesh, false);
+    return LoadModelFromMesh(mesh);
+}
+
 void DrawControlsHelp() {
     DrawRectangle(0, kScreenH - 46, 640, 46, Color{ 0, 0, 0, 150 });
     DrawText("1/2/3 axis      , . or - = : t step       TAB: straddler clip view",
@@ -388,6 +417,8 @@ int main() {
     InitWindow(kScreenW, kScreenH, "NOSP MeshSplitter Demo");
     SetTargetFPS(60);
 
+    Model bunnyModel = BuildModelFromTriangles(tris);
+
     while (!WindowShouldClose()) {
         HandleMouseOrbit(cam);
 
@@ -417,6 +448,7 @@ int main() {
         BeginMode3D(cam);
         DrawGrid(24, 1.0f);
         DrawSceneGeometry(tris, triColors);
+        DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
         if (clipView) DrawClippedStraddlers(tris, straddle, plane);
         DrawSplitQuad(plane, sceneBounds, axis);
         DrawBoundingBox(stats.leftBox, kColChildLeft);
@@ -429,6 +461,7 @@ int main() {
         EndDrawing();
     }
 
+    UnloadModel(bunnyModel);
     CloseWindow();
     return 0;
 }
