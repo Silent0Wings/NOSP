@@ -289,8 +289,10 @@ def interpolated_offset_cost(costs: "torch.Tensor",
     rows = torch.arange(c.shape[0], device=c.device)
     if axis is None:
         ax = torch.arange(AXIS_COUNT, device=c.device)
-        c_lo = capped[rows[None, :], ax[None, :], lo[:, None]]
-        c_hi = capped[rows[None, :], ax[None, :], hi[:, None]]
+        # (N,1) x (1,3) x (N,1) -> (N,3). `rows[None, :]` only lines up for a
+        # batch of one; this must stay identical to the NumPy twin above.
+        c_lo = capped[rows[:, None], ax[None, :], lo[:, None]]
+        c_hi = capped[rows[:, None], ax[None, :], hi[:, None]]
         f = frac[:, None]
         return torch.where(f <= 0.0, c_lo, c_lo + f * (c_hi - c_lo))  # (N, 3)
 

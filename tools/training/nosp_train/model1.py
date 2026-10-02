@@ -40,6 +40,7 @@ acceptance gates through `check_acceptance`.
 
 from __future__ import annotations
 
+import csv
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -70,8 +71,8 @@ POSE_DIM = 7
 AXIS_COUNT = losses_mod.AXIS_COUNT
 STEPS_PER_AXIS = losses_mod.STEPS_PER_AXIS
 
-# tools/training/nosp_train/model1.py -> repo root (two levels up from the package).
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+# tools/training/nosp_train/model1.py -> repo root (three levels up from the module).
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 
 # Plan acceptance thresholds (plan_model1_generalizer.md §3).
 GATE_AXIS_ACCURACY = 0.90
@@ -133,6 +134,10 @@ class NospSplitDataset(Dataset):
             "axis": torch.tensor(int(self.axes[i]), dtype=torch.long),
             "offset": torch.from_numpy(self.offsets[i]),
             "costs": torch.from_numpy(self.costs[i]),
+            # C_best is the denominator of the expected-cost objective; it comes
+            # from the labeler's own optimum, not from a re-scan of the grid, so
+            # a degenerate/invalid candidate vector cannot silently rescale it.
+            "best_cost": torch.tensor(float(self.best_cost[i]), dtype=torch.float32),
         }
         if self.soft is not None:
             item["soft"] = torch.from_numpy(self.soft[i])
@@ -492,6 +497,69 @@ def check_acceptance(metrics: Mapping[str, float],
     return GateResult(axis_accuracy=acc, offset_mae=mae, failures=failures)
 
 
+def offset_ambiguity_report(bundle: DataBundle, tau: float = 1.0) -> Dict[str, Any]:
+    """
+    Context for the offset-MAE gate, per split, without torch.
+
+    `bestT` is the argmin of a DISCRETE candidate sweep, so the target is only
+    as meaningful as the cost landscape is peaked. Two references are reported
+    next to the gate:
+
+      soft_expectation_mae : MAE of the cost-weighted expected offset against
+                             bestT. This is a REFERENCE ESTIMATOR (it trades
+                             label fidelity for cost), not a lower bound — a
+                             model that reproduces bestT can beat it, so do not
+                             read it as the floor on achievable MAE.
+      constant_mean_mae    : MAE of the trivial constant predictor (the split's
+                             mean bestT). A gate above this value would be
+                             passed by a model that learned nothing; the gate
+                             is only informative when it sits well below it.
+      near_tie_fraction    : share of views the labeler flagged `nearTie`.
+                             Near-total values mean the flag is not separating
+                             anything on this dataset, not that the labels are
+                             unusable.
+    """
+    records = bundle.prepared.records
+    costs = np.asarray(records["costVector"], dtype=np.float64)
+    best_t = np.asarray(records["bestT"], dtype=np.float64)
+    best_axis = np.asarray(records["bestAxis"], dtype=np.int64)
+    near_tie = np.asarray(records["nearTie"]).astype(bool)
+
+    c = costs.reshape(-1, AXIS_COUNT, STEPS_PER_AXIS + 1)
+    rows = np.arange(c.shape[0])
+    per_axis = c[rows, best_axis]                     # (N, 51) on the target axis
+    # Softmax over ONE axis' 51 candidates. `losses.soft_targets_numpy` validates
+    # the full 153-wide candidate grid, so it cannot take this slice; the
+    # degenerate-row policy (all-invalid -> uniform) mirrors it exactly.
+    logits = -per_axis / float(tau)
+    all_bad = ~np.isfinite(logits).any(axis=1)
+    logits = np.where(all_bad[:, None], 0.0, logits)
+    logits = np.where(np.isnan(logits), -np.inf, logits)
+    logits = logits - logits.max(axis=1, keepdims=True)
+    exp = np.exp(logits)
+    probs = exp / np.maximum(exp.sum(axis=1, keepdims=True), 1e-300)
+    probs[all_bad] = 1.0 / per_axis.shape[1]
+    expected_t = (probs * bundle.t_grid.reshape(1, -1)).sum(axis=1)
+
+    report: Dict[str, Any] = {"tau": float(tau)}
+    for name, idx in bundle.splits.items():
+        idx = np.asarray(idx, dtype=np.int64)
+        if idx.size == 0:
+            continue
+        target = best_t[idx]
+        const_mae = float(np.abs(target.mean() - target).mean())
+        report[name] = {
+            "samples": int(idx.size),
+            "best_t_mean": float(target.mean()),
+            "best_t_std": float(target.std()),
+            "near_tie_fraction": float(near_tie[idx].mean()),
+            "soft_expectation_mae": float(np.abs(expected_t[idx] - target).mean()),
+            "constant_mean_mae": const_mae,
+            "gate_beats_trivial": bool(GATE_OFFSET_MAE < const_mae),
+        }
+    return report
+
+
 # ---------------------------------------------------------------------------
 # Training session (the epoch/payload callables train.py asks for)
 # ---------------------------------------------------------------------------
@@ -537,22 +605,50 @@ class TrainingSession:
 
     # -- epoch callbacks for train.run --------------------------------------
     def epoch_fn(self, epoch: int, ctx: Mapping[str, Any]) -> Dict[str, float]:
-        metrics = self.train_epoch()
+        train = self.train_epoch()
         val = self.evaluate_split("val")
         self.scheduler.step()
-        out = {
-            "train_loss": metrics["loss"],
-            "train_ce": metrics["ce"],
-            "train_offset": metrics["offset"],
+        self._log_details(ctx, epoch, train, val)
+        # MetricsLogger fixes its column set, so metrics.csv carries only the
+        # canonical four; every extra diagnostic that a reviewer would want
+        # (the loss breakdown, val MAE, the oracle ratio, the LR) goes to the
+        # sidecar below, inside the same run directory.
+        return {
+            "train_loss": train["loss"],
             "val_loss": val["loss"],
             "val_axis_accuracy": val["axis_accuracy"],
-            "val_offset_mae": val["offset_mae"],
             "val_expected_cost_ratio": val["expected_cost_ratio"],
-            "lr": float(self.optimizer.param_groups[0]["lr"]),
         }
-        if "expected_cost" in metrics:
-            out["train_expected_cost"] = metrics["expected_cost"]
-        return out
+
+    DETAIL_FIELDS = ("epoch", "lr", "train_loss", "train_ce", "train_offset",
+                     "train_expected_cost", "val_loss", "val_axis_accuracy",
+                     "val_offset_mae", "val_expected_cost_ratio",
+                     "val_oracle_cost_ratio")
+
+    def _log_details(self, ctx: Mapping[str, Any], epoch: int,
+                     train: Mapping[str, float], val: Mapping[str, float]) -> None:
+        run_dir = ctx.get("run_dir")
+        if run_dir is None:
+            return
+        path = Path(run_dir.path) / "model1_details.csv"
+        write_header = not path.exists()
+        with path.open("a", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            if write_header:
+                writer.writerow(self.DETAIL_FIELDS)
+            writer.writerow([
+                epoch,
+                f"{float(self.optimizer.param_groups[0]['lr']):.8g}",
+                f"{train['loss']:.8g}",
+                f"{train.get('ce', float('nan')):.8g}",
+                f"{train.get('offset', float('nan')):.8g}",
+                f"{train.get('expected_cost', float('nan')):.8g}",
+                f"{val['loss']:.8g}",
+                f"{val['axis_accuracy']:.8g}",
+                f"{val['offset_mae']:.8g}",
+                f"{val['expected_cost_ratio']:.8g}",
+                f"{val['oracle_cost_ratio']:.8g}",
+            ])
 
     def payload_fn(self) -> Mapping[str, Any]:
         return {k: v.detach().cpu() for k, v in self.model.state_dict().items()}

@@ -14,6 +14,7 @@
 //   MOUSE: orbit (drag) / zoom (wheel) - free camera
 //   ESC  : quit
 
+#include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/OrientedTreeWrapper.hpp"
 #include "nosp/spatial/PCAOrientedIndex.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
@@ -75,33 +76,102 @@ Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float 
     return fr;
 }
 
-/// Deterministic boxes arranged along a diagonal (non-axis-aligned) direction
-/// so PCA finds genuinely rotated splits.
-std::vector<BoundingBox> BuildScene(BoundingBox& outSceneBounds) {
+using nosp::spatial::Triangle;
+
+std::vector<Triangle> BuildSyntheticScene() {
+    constexpr int kPerCluster = 300;
     std::mt19937 rng(kSeed);
-    std::uniform_real_distribution<float> along(-3.0f, 3.0f);
-    std::uniform_real_distribution<float> spread(-0.6f, 0.6f);
-    std::uniform_real_distribution<float> sz(0.08f, 0.22f);
+    std::uniform_real_distribution<float> jitter(-0.5f, 0.5f);
 
-    const Vector3 dir = Vector3Normalize({ 1.0f, 0.6f, 0.35f });
-    // Build an orthonormal basis around dir.
-    const Vector3 up = { 0.0f, 1.0f, 0.0f };
-    const Vector3 side = Vector3Normalize(Vector3CrossProduct(dir, up));
-    const Vector3 vert = Vector3CrossProduct(side, dir);
+    const Vector3 centers[2] = { { -1.45f, 0.0f, 0.0f }, { 1.45f, 0.0f, 0.0f } };
+    std::vector<Triangle> tris;
+    tris.reserve(static_cast<std::size_t>(kPerCluster) * 2);
 
+    for (int cluster = 0; cluster < 2; ++cluster) {
+        const Vector3& c = centers[cluster];
+        for (int i = 0; i < kPerCluster; ++i) {
+            const Vector3 p = { c.x + jitter(rng) * 0.90f,
+                                c.y + jitter(rng) * 0.70f,
+                                c.z + jitter(rng) * 0.90f };
+            Triangle t;
+            t.v0 = { p.x + jitter(rng) * 0.34f, p.y + jitter(rng) * 0.34f, p.z + jitter(rng) * 0.34f };
+            t.v1 = { p.x + jitter(rng) * 0.34f, p.y + jitter(rng) * 0.34f, p.z + jitter(rng) * 0.34f };
+            t.v2 = { p.x + jitter(rng) * 0.34f, p.y + jitter(rng) * 0.34f, p.z + jitter(rng) * 0.34f };
+            tris.push_back(t);
+        }
+    }
+    return tris;
+}
+
+std::vector<Triangle> LoadBunnyOrSyntheticScene() {
+    const char* paths[] = {
+        "external/3d/bunny.obj.txt",
+        "../external/3d/bunny.obj.txt",
+        "../../external/3d/bunny.obj.txt"
+    };
+    FILE* fp = nullptr;
+    for (const char* p : paths) {
+        fp = std::fopen(p, "r");
+        if (fp) break;
+    }
+    if (!fp) return BuildSyntheticScene();
+
+    std::vector<Vector3> verts;
+    std::vector<Triangle> tris;
+    char line[256];
+    while (std::fgets(line, sizeof(line), fp)) {
+        if (line[0] == 'v' && line[1] == ' ') {
+            float x, y, z;
+            if (std::sscanf(line + 2, "%f %f %f", &x, &y, &z) == 3) {
+                verts.push_back({x, y, z});
+            }
+        } else if (line[0] == 'f' && line[1] == ' ') {
+            int v1, v2, v3;
+            if (std::sscanf(line + 2, "%d %d %d", &v1, &v2, &v3) == 3 &&
+                v1 > 0 && v2 > 0 && v3 > 0 &&
+                static_cast<std::size_t>(v1) <= verts.size() &&
+                static_cast<std::size_t>(v2) <= verts.size() &&
+                static_cast<std::size_t>(v3) <= verts.size()) {
+                tris.push_back({verts[v1 - 1], verts[v2 - 1], verts[v3 - 1]});
+            }
+        }
+    }
+    std::fclose(fp);
+
+    if (tris.empty()) return BuildSyntheticScene();
+
+    Vector3 minP = { 1e9f, 1e9f, 1e9f };
+    Vector3 maxP = { -1e9f, -1e9f, -1e9f };
+    for (const auto& v : verts) {
+        minP.x = std::min(minP.x, v.x); minP.y = std::min(minP.y, v.y); minP.z = std::min(minP.z, v.z);
+        maxP.x = std::max(maxP.x, v.x); maxP.y = std::max(maxP.y, v.y); maxP.z = std::max(maxP.z, v.z);
+    }
+    Vector3 center = { (minP.x + maxP.x) * 0.5f, (minP.y + maxP.y) * 0.5f, (minP.z + maxP.z) * 0.5f };
+    float extent = std::max({ maxP.x - minP.x, maxP.y - minP.y, maxP.z - minP.z });
+    float scale = (extent > 1e-6f) ? (3.0f / extent) : 1.0f;
+
+    for (auto& t : tris) {
+        t.v0 = { (t.v0.x - center.x) * scale, (t.v0.y - center.y) * scale, (t.v0.z - center.z) * scale };
+        t.v1 = { (t.v1.x - center.x) * scale, (t.v1.y - center.y) * scale, (t.v1.z - center.z) * scale };
+        t.v2 = { (t.v2.x - center.x) * scale, (t.v2.y - center.y) * scale, (t.v2.z - center.z) * scale };
+    }
+    return tris;
+}
+
+std::vector<BoundingBox> BuildBoxesFromTriangles(const std::vector<Triangle>& tris, BoundingBox& outSceneBounds) {
     std::vector<BoundingBox> boxes;
-    boxes.reserve(300);
+    boxes.reserve(tris.size());
     bool first = true;
 
-    for (int i = 0; i < 300; ++i) {
-        const float t = along(rng);
-        const Vector3 c = Vector3Add(Vector3Add(
-            Vector3Scale(dir, t),
-            Vector3Scale(side, spread(rng))),
-            Vector3Scale(vert, spread(rng)));
-        const Vector3 e = { sz(rng) * 0.5f, sz(rng) * 0.5f, sz(rng) * 0.5f };
-        const BoundingBox b = { { c.x - e.x, c.y - e.y, c.z - e.z },
-                                { c.x + e.x, c.y + e.y, c.z + e.z } };
+    for (const Triangle& t : tris) {
+        const Vector3 vs[3] = { t.v0, t.v1, t.v2 };
+        Vector3 minP = vs[0];
+        Vector3 maxP = vs[0];
+        for (int i = 1; i < 3; ++i) {
+            minP.x = std::min(minP.x, vs[i].x); minP.y = std::min(minP.y, vs[i].y); minP.z = std::min(minP.z, vs[i].z);
+            maxP.x = std::max(maxP.x, vs[i].x); maxP.y = std::max(maxP.y, vs[i].y); maxP.z = std::max(maxP.z, vs[i].z);
+        }
+        const BoundingBox b = { minP, maxP };
         boxes.push_back(b);
 
         if (first) { outSceneBounds = b; first = false; }
@@ -115,6 +185,35 @@ std::vector<BoundingBox> BuildScene(BoundingBox& outSceneBounds) {
         }
     }
     return boxes;
+}
+
+Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
+    Mesh mesh = { 0 };
+    mesh.vertexCount = static_cast<int>(tris.size() * 3);
+    mesh.triangleCount = static_cast<int>(tris.size());
+
+    mesh.vertices = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+    mesh.normals = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+
+    for (std::size_t i = 0; i < tris.size(); ++i) {
+        const auto& t = tris[i];
+        mesh.vertices[i * 9 + 0] = t.v0.x; mesh.vertices[i * 9 + 1] = t.v0.y; mesh.vertices[i * 9 + 2] = t.v0.z;
+        mesh.vertices[i * 9 + 3] = t.v1.x; mesh.vertices[i * 9 + 4] = t.v1.y; mesh.vertices[i * 9 + 5] = t.v1.z;
+        mesh.vertices[i * 9 + 6] = t.v2.x; mesh.vertices[i * 9 + 7] = t.v2.y; mesh.vertices[i * 9 + 8] = t.v2.z;
+
+        Vector3 edge1 = Vector3Subtract(t.v1, t.v0);
+        Vector3 edge2 = Vector3Subtract(t.v2, t.v0);
+        Vector3 n = Vector3Normalize(Vector3CrossProduct(edge1, edge2));
+
+        for (int k = 0; k < 3; ++k) {
+            mesh.normals[i * 9 + k * 3 + 0] = n.x;
+            mesh.normals[i * 9 + k * 3 + 1] = n.y;
+            mesh.normals[i * 9 + k * 3 + 2] = n.z;
+        }
+    }
+
+    UploadMesh(&mesh, false);
+    return LoadModelFromMesh(mesh);
 }
 
 void DrawOrientedSplitPlane(const nosp::spatial::detail::OrientedFrame& frame) {
@@ -159,7 +258,7 @@ void DrawBoxes(const std::vector<BoundingBox>& boxes,
     }
 }
 
-void DrawHud(bool pcaView, const Vector3& normal, float yawDeg, float pitchDeg,
+void DrawHud(bool pcaView, bool showBoxes, const Vector3& normal, float yawDeg, float pitchDeg,
              const PCAOrientedIndex& pca, const nosp::spatial::WrapperStats& wstats,
              float headroomRad, std::size_t visible, std::size_t total) {
     char line[256];
@@ -187,8 +286,8 @@ void DrawHud(bool pcaView, const Vector3& normal, float yawDeg, float pitchDeg,
         DrawText(line, 10, 32, 16, LIGHTGRAY);
     }
 
-    std::snprintf(line, sizeof(line), "visible %zu / %zu   |   TAB: view   Q/E yaw   W/S pitch   R reset",
-                  visible, total);
+    std::snprintf(line, sizeof(line), "visible %zu / %zu   |   TAB: view   B: boxes (%s)   Q/E: yaw   W/S: pitch   R: reset",
+                  visible, total, showBoxes ? "ON" : "OFF");
     DrawText(line, 10, 56, 15, GOLD);
 }
 
@@ -223,8 +322,9 @@ void HandleMouseOrbit(Camera3D& cam) {
 } // namespace
 
 int main() {
+    const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
     BoundingBox sceneBounds{};
-    const std::vector<BoundingBox> boxes = BuildScene(sceneBounds);
+    const std::vector<BoundingBox> boxes = BuildBoxesFromTriangles(tris, sceneBounds);
 
     PartitionConfig cfg;
 
@@ -241,12 +341,13 @@ int main() {
     auto frame = nosp::spatial::detail::BuildFrame(sceneBounds, normal);
 
     bool pcaView = true;
+    bool showBoxes = false; // default off so 3D Bunny object is clearly visible
     std::vector<std::size_t> visible;
     visible.reserve(boxes.size());
     std::vector<std::uint8_t> visibleFlag(boxes.size());
 
     Camera3D cam{};
-    cam.position = Vector3{ 9.0f, 7.0f, 9.0f };
+    cam.position = Vector3{ 5.0f, 4.0f, 5.0f };
     cam.target = Vector3{ 0.0f, 0.0f, 0.0f };
     cam.up = Vector3{ 0.0f, 1.0f, 0.0f };
     cam.fovy = 45.0f;
@@ -256,10 +357,13 @@ int main() {
     InitWindow(kScreenW, kScreenH, "NOSP OrientedSplit Demo");
     SetTargetFPS(60);
 
+    Model bunnyModel = BuildModelFromTriangles(tris);
+
     while (!WindowShouldClose()) {
         HandleMouseOrbit(cam);
 
         if (IsKeyPressed(KEY_TAB)) pcaView = !pcaView;
+        if (IsKeyPressed(KEY_B)) showBoxes = !showBoxes;
         if (IsKeyPressed(KEY_Q)) yawRad -= 0.10f;
         if (IsKeyPressed(KEY_E)) yawRad += 0.10f;
         if (IsKeyPressed(KEY_W)) pitchRad += 0.10f;
@@ -297,7 +401,13 @@ int main() {
         BeginMode3D(cam);
         DrawGrid(24, 1.0f);
 
-        DrawBoxes(boxes, visibleFlag, /*useVisibility=*/true);
+        // Render solid lit 3D Stanford Bunny model with wireframe overlay
+        DrawModel(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
+        DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
+
+        if (showBoxes) {
+            DrawBoxes(boxes, visibleFlag, /*useVisibility=*/true);
+        }
 
         if (pcaView) {
             // Draw PCA node boxes depth-colored (internal nodes only).
@@ -334,12 +444,14 @@ int main() {
 
         EndMode3D();
 
-        DrawHud(pcaView, normal, yawRad * RAD2DEG, pitchRad * RAD2DEG,
+        DrawHud(pcaView, showBoxes, normal, yawRad * RAD2DEG, pitchRad * RAD2DEG,
                 pca, wstats, frame.rotationHeadroomRadians, visible.size(), boxes.size());
         DrawFPS(kScreenW - 90, 10);
         EndDrawing();
     }
 
+    UnloadModel(bunnyModel);
     CloseWindow();
     return 0;
 }
+

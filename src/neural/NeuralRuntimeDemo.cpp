@@ -245,13 +245,33 @@ void HandleMouseOrbit(Camera3D& cam) {
 
 // --- draw layers ------------------------------------------------------------
 
-void DrawSceneGeometry(const std::vector<Triangle>& tris) {
-    for (const Triangle& t : tris) {
-        const float cx = (t.v0.x + t.v1.x + t.v2.x) * (1.0f / 3.0f);
-        const Color color = (cx < 0.0f) ? kColClusterA : kColClusterB;
-        DrawTriangle3D(t.v0, t.v1, t.v2, color);
-        DrawTriangle3D(t.v0, t.v2, t.v1, color);
+Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
+    Mesh mesh = { 0 };
+    mesh.vertexCount = static_cast<int>(tris.size() * 3);
+    mesh.triangleCount = static_cast<int>(tris.size());
+
+    mesh.vertices = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+    mesh.normals = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
+
+    for (std::size_t i = 0; i < tris.size(); ++i) {
+        const auto& t = tris[i];
+        mesh.vertices[i * 9 + 0] = t.v0.x; mesh.vertices[i * 9 + 1] = t.v0.y; mesh.vertices[i * 9 + 2] = t.v0.z;
+        mesh.vertices[i * 9 + 3] = t.v1.x; mesh.vertices[i * 9 + 4] = t.v1.y; mesh.vertices[i * 9 + 5] = t.v1.z;
+        mesh.vertices[i * 9 + 6] = t.v2.x; mesh.vertices[i * 9 + 7] = t.v2.y; mesh.vertices[i * 9 + 8] = t.v2.z;
+
+        Vector3 edge1 = Vector3Subtract(t.v1, t.v0);
+        Vector3 edge2 = Vector3Subtract(t.v2, t.v0);
+        Vector3 n = Vector3Normalize(Vector3CrossProduct(edge1, edge2));
+
+        for (int k = 0; k < 3; ++k) {
+            mesh.normals[i * 9 + k * 3 + 0] = n.x;
+            mesh.normals[i * 9 + k * 3 + 1] = n.y;
+            mesh.normals[i * 9 + k * 3 + 2] = n.z;
+        }
     }
+
+    UploadMesh(&mesh, false);
+    return LoadModelFromMesh(mesh);
 }
 
 void DrawOrbitPath(const std::vector<OrbitPose>& poses, int active) {
@@ -404,6 +424,8 @@ int main() {
     InitWindow(kScreenW, kScreenH, "NOSP NeuralRuntime Demo");
     SetTargetFPS(60);
 
+    Model bunnyModel = BuildModelFromTriangles(tris);
+
     auto evaluateActivePose = [&]() {
         ViewpointMetricProfiler::GenerateRayGrid(poses[static_cast<std::size_t>(active)].camera,
                                                  kGridRes, kAspect, rays);
@@ -454,7 +476,11 @@ int main() {
 
         BeginMode3D(pose.camera);
         DrawGrid(24, 1.0f);
-        DrawSceneGeometry(tris);
+
+        // Render solid lit 3D Stanford Bunny model with wireframe overlay
+        DrawModel(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
+        DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
+
         DrawOrbitPath(poses, active);
 
         if (result.bestSplit.valid) {
@@ -479,6 +505,7 @@ int main() {
         EndDrawing();
     }
 
+    UnloadModel(bunnyModel);
     CloseWindow();
     return 0;
 }
