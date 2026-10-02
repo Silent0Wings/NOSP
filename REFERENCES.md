@@ -93,5 +93,5 @@
 
 | Model Name | Description & Triangles | Primary Benchmark Use Case | Source |
 |---|---|---|---|
-| **Stanford Bunny** | ~69,451 triangles | Classic non-convex benchmark illustrating multiple valid view-dependent slices (horizontal vs vertical). | Stanford University Computer Graphics Laboratory |
+| **Stanford Bunny** (project target mesh) | Decimated: 2,503 vertices / 4,968 triangles (full-resolution scan: ~69,451 triangles); positions only, +Y up. Local copy: `external/3d/bunny.obj.txt` | Classic non-convex benchmark illustrating multiple valid view-dependent slices (horizontal vs vertical). Canonical NOSP ground-truth mesh. | Stanford University Computer Graphics Laboratory; decimated copy from [Matthew Fisher's mesh collection](https://graphics.stanford.edu/~mdfisher/Data/Meshes/bunny.obj) |
 | **Cornell Box** | Simple interior room with cubes | Occlusion culling and traversal depth verification. | Cornell University Program of Computer Graphics |

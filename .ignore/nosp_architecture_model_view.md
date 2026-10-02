@@ -1,6 +1,8 @@
 # Neural Optimal Spatial Partitioning (NOSP)
 ## Architecture, Model & View Specification
 
+> **Design intent authority:** this document is the specification-level reading of the author's model/view figure. The figure and its panel descriptions are authoritative; see [design_intent.md](file:///c:/Users/silent/Github/NOSP-/.ignore/design_intent.md). **Exception:** the figure's latitude-ring viewpoint layout is superseded by the Fibonacci lattice + repulsion relaxation (§3.1 below and `Camera sampling/camera_viewpoint_sampling.md`).
+
 > **Source Origin:** Abstracted from the core blueprints and specifications in [C:\Users\silent\Github\NOSP](file:///c:/Users/silent/Github/NOSP/.ignore/architectural_solution.md).  
 > **Core Premise:** Traditional spatial partitions (BVH, Octrees, k-d Trees, Uniform Grids) use static geometric heuristics (SAH, spatial median) that are **view-agnostic**. NOSP replaces or augments static splitting with a **data-driven, view-dependent** neural partitioning engine.
 
@@ -125,13 +127,13 @@ $$\text{slice}_i^* = \arg\min_{\text{split}} \text{Cost}(v_i, \text{split})$$
 The core insight of NOSP is that **the same 3D mesh produces entirely different optimal partitions depending on the viewing perspective**:
 
 ```
-        Split A: Horizontal (XY Plane)               Split B: Vertical (YZ Plane)
+     Split A: Horizontal (XZ Plane, normal +Y)     Split B: Vertical (YZ Plane, normal +X)
       Optimal for Vertical Camera View            Optimal for Lateral Camera View
        
               +---------------+                         +-------+-------+
               | Sub-Box 1     |                         | Sub-  | Sub-  |
               | (Top, Orange) |                         | Box 1 | Box 2 |
-       =======|===============|======= [XY Plane]       | (Left)| (Rt)  |
+       =======|===============|======= [XZ Plane]       | (Left)| (Rt)  |
               | Sub-Box 2     |                         | (Blue)| (Org) |
               | (Bottom, Cyan)|                         |       |       |
               +---------------+                         +-------+-------+
@@ -139,7 +141,9 @@ The core insight of NOSP is that **the same 3D mesh produces entirely different 
                                                            [YZ Plane]
 ```
 
-- **Vertical Camera Movement:** Slicing along the horizontal XY plane allows early-out culling of either the top or bottom half of the mesh depending on camera pitch.
+> Axis naming follows Raylib's Y-up frame, which is also the frame of the target mesh `external/3d/bunny.obj.txt` (+Y up; head-to-tail along X). Earlier revisions called the horizontal cut the "XY plane"; that was an error.
+
+- **Vertical Camera Movement:** Slicing along the horizontal XZ plane allows early-out culling of either the top or bottom half of the mesh depending on camera pitch.
 - **Lateral Camera Movement:** Slicing along the vertical YZ plane enables culling of the left or right sub-volume as the camera orbits laterally.
 
 ### 3.4. Real-Time View-Dependent Culling Hook

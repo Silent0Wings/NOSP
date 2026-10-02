@@ -61,7 +61,7 @@
     - Automate offline dataset generation for machine learning training.
     - Stream generated samples into structured CSV and binary files with progress telemetry.
   - **Behaviors to Implement:**
-    - Load target mesh (`bunny.obj`), initialize `OrbitRig` with $N$ viewpoints.
+    - Load target mesh (`external/3d/bunny.obj.txt`), initialize `OrbitRig` with $N$ viewpoints.
     - Execute `OptimalSliceEvaluator` across all viewpoints using multithreaded worker threads (`std::jthread` / OpenMP).
     - Export dataset with validation checksums.
 

@@ -1,6 +1,8 @@
 # Neural Optimal Spatial Partitioning (NOSP)
 ## Architecture & Engineering Specification (Raylib & C++20 High-Performance Engine)
 
+> **Design intent authority:** [design_intent.md](file:///c:/Users/silent/Github/NOSP-/.ignore/design_intent.md). This specification implements the author's model/view figure. Where this document conflicts with the *concept or flow* of a figure panel, the figure wins. **Exception:** viewpoint sampling uses the Fibonacci lattice + repulsion relaxation (§3.1), which supersedes the figure's latitude-ring sketch. Target mesh: Stanford Bunny at `external/3d/bunny.obj.txt` (2,503 vertices / 4,968 triangles, Y-up).
+
 ---
 
 ## 1. Executive Summary & Core Concept
@@ -243,7 +245,7 @@ c:/Users/silent/Github/NOSP-/
 │   ├── model2_learned_lut.py           # PyTorch learned LUT training script
 │   └── export_onnx.py                  # ONNX export, shape checker & validator
 ├── assets/
-│   ├── models/                         # 3D meshes (bunny.obj, test_scene.obj)
+│   ├── models/                         # Additional 3D meshes (test_scene.obj); canonical bunny lives in external/3d/bunny.obj.txt
 │   └── neural/                         # nosp_model1.onnx, nosp_model2.onnx
 ├── external/                           # Raylib, Octree, sparse_spatial_hash, bvh
 ├── .agents/

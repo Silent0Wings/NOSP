@@ -8,6 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Options
 option(NOSP_BUILD_BENCHMARKS "Build Google Benchmark test runner" ON)
 option(NOSP_ENABLE_TRACY "Enable Tracy profiler instrumentation" OFF)
+option(NOSP_BUILD_TESTS "Build unit tests" ON)
 
 # Include directories
 include_directories(
@@ -88,6 +89,10 @@ file(GLOB_RECURSE NOSP_CORE_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/*.cpp"
 )
 
+# Exclude standalone demo entry points from core engine sources
+# (they define their own main() and live in their own targets)
+list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*Demo\\.cpp$")
+
 # -----------------------------------------------------------------------------
 # Main Interactive Raylib Application Target
 # -----------------------------------------------------------------------------
@@ -150,4 +155,40 @@ if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/B
         target_link_libraries(nosp_benchmark PRIVATE onnxruntime)
         target_compile_definitions(nosp_benchmark PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
     endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# Unit Tests
+# -----------------------------------------------------------------------------
+if(NOSP_BUILD_TESTS)
+    enable_testing()
+
+    add_executable(nosp_tests
+        tests/camera/test_orbit_rig.cpp
+        src/camera/OrbitRig.cpp
+    )
+    target_include_directories(nosp_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    # Math core references Raylib data types only, but link raylib for safety.
+    target_link_libraries(nosp_tests PRIVATE raylib)
+
+    add_test(NAME orbit_rig COMMAND nosp_tests)
+endif()
+
+# -----------------------------------------------------------------------------
+# Orbit Rig Debug Demo (own main(); excluded from NOSP_CORE_SOURCES above)
+# -----------------------------------------------------------------------------
+add_executable(nosp_orbit_demo
+    src/camera/OrbitRigDemo.cpp
+    src/camera/OrbitRig.cpp
+)
+target_include_directories(nosp_orbit_demo PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+target_link_libraries(nosp_orbit_demo PRIVATE raylib)
+if(WIN32)
+    target_link_libraries(nosp_orbit_demo PRIVATE winmm)
 endif()

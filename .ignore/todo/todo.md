@@ -1,7 +1,7 @@
 # NOSP Master Task Tracker (`todo.md`)
 ## Neural Optimal Spatial Partitioning Implementation Plan (Raylib & C++20 High-Performance Engine)
 
-> **Traceability Root:** [architectural_solution.md](file:///c:/Users/silent/Github/NOSP-/.ignore/architectural_solution.md) | **Operating Protocols:** [WORKFLOW_PROMPTS.md](file:///c:/Users/silent/Github/NOSP-/.ignore/WORKFLOW_PROMPTS.md)
+> **Design Intent (highest authority):** [design_intent.md](file:///c:/Users/silent/Github/NOSP-/.ignore/design_intent.md): the author's model/view figure; tasks must not contradict it (exception: viewpoint sampling uses Fibonacci + relaxation) | **Traceability Root:** [architectural_solution.md](file:///c:/Users/silent/Github/NOSP-/.ignore/architectural_solution.md) | **Operating Protocols:** [WORKFLOW_PROMPTS.md](file:///c:/Users/silent/Github/NOSP-/.ignore/WORKFLOW_PROMPTS.md)
 
 ---
 
@@ -15,37 +15,817 @@
 
 ---
 
+## How to Read This Tracker
+
+| Marker | Meaning |
+|---|---|
+| `- [ ]` / `- [x]` | Open / completed (feature, sub-task, or atomic step) |
+| 🆕 | Entry added in the 2026-10-01 expansion; not yet mirrored in a sub-category file and has no plan yet (`plan: _pending_`) |
+| **Depends on** | Hard prerequisites: start only when these are complete (or their header contracts are frozen) |
+| **Spec** | Design document that holds the math and rationale |
+| **Done when** | Measurable exit criterion; the feature checkbox may be ticked only when it holds |
+
+- **Granularity rule:** every feature breaks down into sub-tasks (`` `kebab-id` ``) that each fit in about one focused session, and each sub-task breaks down into atomic, verifiable steps.
+- **Modularity rule:** every sub-task touches a single module (one header/source pair or one Python file) and leaves the build green.
+- **Query tooling:** `node .ignore/scripts/todo-entries.mjs open --file todo.md --top --stats` · `--plan without` lists the 🆕 entries that still need plans.
+
+---
+
+## Dependency Graph & Critical Path
+
+```mermaid
+flowchart LR
+    subgraph P0["Phase 0 · Foundations"]
+        spec[spec-contract-reconciliation] --> scaf[scripts-specialization-scaffolding]
+        scaf --> cmake[cmake-target-architecture] --> tests[unit-test-framework]
+        scaf --> math[core-geometry-math]
+        math --> frus[shared-frustum-extractor]
+        math --> mesh[mesh-asset-pipeline]
+        scaf --> cfg[run-config-and-determinism]
+        mesh --> scene[test-scene-generator]
+    end
+    subgraph P1["Phase 1 · Ground Truth"]
+        orbit[camera-orbit-generator] --> ser[pose-serializer]
+        kern[instrumented-traversal-kernel] --> sbvh[split-constrained-bvh-builder]
+        slice[mesh-slicing-engine] --> sbvh
+        sbvh --> prof[viewpoint-metric-profiler] --> eval[optimal-slice-evaluator]
+        schema[dataset-schema-contract] --> batch[batch-data-collector]
+        eval --> batch
+        ser --> batch
+    end
+    subgraph P1B["Phase 1B · Baselines"]
+        pcfg[partition-config-schema] --> base[baseline-static-partitioner]
+        base --> orient[oriented-coordinate-transform]
+        base --> pca[pca-oriented-partitioner]
+        pca --> bsp[oriented-bsp-builder]
+    end
+    subgraph P2["Phase 2 · ML"]
+        pyenv[python-training-environment] --> prep[dataset-preprocessor]
+        prep --> feat[feature-encoding-module] --> m1[model1-generalizer] & m2[model2-learned-lut]
+        m1 & m2 --> onnx[onnx-exporter-validator]
+        m1 --> heval[offline-headroom-evaluator]
+    end
+    subgraph P3["Phase 3 · Runtime"]
+        ort[onnxruntime-runtime-bridge] --> ctrl[dynamic-partition-controller]
+        enc[pose-tensor-encoder] --> ctrl
+        ctrl --> stab[split-temporal-stabilizer] --> nidx[nosp-neural-index]
+        nidx --> render[raylib-instanced-renderer]
+    end
+    subgraph P4["Phase 4 · Compare"]
+        suite[benchmark-scenario-suite] --> harness[comparison-harness] --> report[automated-report-exporter] --> gate[performance-acceptance-gate]
+    end
+    frus --> base & prof & render
+    mesh --> slice & orbit
+    batch --> prep
+    onnx --> ort
+    feat -.C++ mirror.-> enc
+    base --> harness
+    nidx --> harness
+    sbvh --> heval
+    bsp --> vcpp[view-conditioned-parameter-predictor]
+```
+
+**Critical path (longest chain to a first defensible result):**
+`spec-contract-reconciliation` → `scripts-specialization-scaffolding` → `core-geometry-math` → `instrumented-traversal-kernel` → `split-constrained-bvh-builder` → `viewpoint-metric-profiler` → `optimal-slice-evaluator` → `batch-data-collector` → `dataset-preprocessor` → `model1-generalizer` → `offline-headroom-evaluator` (**M2: proves or disproves the core hypothesis offline, before any runtime work**).
+
+### Milestone Exit Gates
+
+| Gate | Exit criterion |
+|---|---|
+| **M0 — Buildable skeleton** | `cmake --build build --config Release` succeeds with 0 warnings on MSVC; `ctest` runs ≥ 1 test per module; all spec conflicts in `spec-contract-reconciliation` resolved |
+| **M1 — Ground-truth dataset** | ≥ 5,000 `(pose, cost-vector, best-split)` records for the Stanford Bunny, reproducible bit-for-bit from a seed; every baseline backend at 100% oracle parity |
+| **M2 — Offline hypothesis check** | On held-out views, Model 1 efficiency ratio ≥ 85% of SAH→optimum headroom (`supervised_brute_force_search_pipeline.md` §5) |
+| **M3 — Real-time integration** | Interactive app switches between all backends live; neural path at 0 per-frame heap allocations; inference < 0.1 ms on CPU |
+| **M4 — Publishable comparison** | Automated report shows the full scenario × backend matrix with confidence intervals; `performance-acceptance-gate` passes or the shortfall is documented |
+
+---
+
 ## Master Feature Roadmap & Implementation Tasks
 
-### Phase 0: Architecture Scaffolding & Specialization Directories
-- [ ] **scripts-specialization-scaffolding**: Establish C++20 directory layout, include guards, namespaces, and core type definitions across `include/nosp/` and `src/` (Difficulty: Low, Effort: Low — `include/nosp/`) — plan: `.ignore/implementation/plan_scripts_specialization_scaffolding.md` (Stage 1, Item 1)
+### Phase 0: Architecture Scaffolding, Contracts & Foundations
 
-### Phase 1: Viewpoint Sampling & Data Engine
-- [ ] **camera-orbit-generator**: Generate spherical camera orbit poses around target 3D meshes using Fibonacci spiral and spherical coordinates with Raylib Camera3D (Difficulty: Medium, Effort: Medium — `src/camera/OrbitRig.cpp`, `include/nosp/camera/OrbitRig.hpp`) — plan: `.ignore/implementation/plan_camera_orbit_generator.md` (Stage 1, Item 1)
+- [ ] 🆕 **spec-contract-reconciliation**: Resolve conflicting definitions across specs, code, and plans before any implementation freezes them into headers (Difficulty: Low, Effort: Low — `.ignore/architectural_solution.md`, `include/nosp/Core.hpp`, `.agents/AGENTS.md`) — plan: _pending_
+  - **Depends on:** none (do this first)
+  - **Targeted Goals:**
+    - Give every cross-module contract (pose record, feature vector, split range, cost function, artifact names) exactly one authoritative definition.
+  - **Behaviors to Implement:**
+    - Record each decision in `architectural_solution.md` (add a new "§6 Frozen Contracts" section) and update every diverging document so they all point to it.
+  - **Sub-Tasks & Implementation Steps:**
+    - [x] `design-intent-precedence`: Establish the author's model/view figure as the top authority, recorded in `.ignore/design_intent.md`.
+      - [x] Rule: figure concept/flow > spec; description-doc corrections > drawing slips; specs own the details the figure leaves open.
+      - [x] Exception recorded: panel ② latitude rings are superseded by Fibonacci + repulsion relaxation.
+      - [x] Horizontal bunny split renamed from "XY plane" to XZ (normal +Y) in `nosp_architecture_model_view.md`.
+    - [ ] `pose-record-size`: Reconcile `CameraPoseRecord` layout.
+      - [ ] Code has a 36-byte packed struct (`pos[3]`, `rot[4]`, `fov`, `viewpointId`); `todo_camera_rig.md` specifies 32 bytes without the ID. Pick one and update the `static_assert`, `todo_camera_rig.md`, and `plan_pose_serializer.md`.
+      - [ ] Decide on explicit endianness (little-endian) and record it.
+    - [ ] `split-offset-range`: Unify the offset domain.
+      - [ ] Arch §3.1 uses `t ∈ [0.1, 0.9]`; `plan_optimal_slice_evaluator.md` uses `[0.0, 1.0]` with step 0.02; `todo_spatial_splitting.md` uses step 0.05 (17 offsets); the runtime clamps to `[0.05, 0.95]`. Freeze the search range, step, and runtime clamp as named `constexpr` constants in `Core.hpp`.
+    - [ ] `feature-vector-contract`: Unify the network input definition.
+      - [ ] Three variants exist: 7D `[p, q]` (arch §3.3), 8D `[p, sin/cos yaw, sin/cos pitch, fov]` (brute-force pipeline §4), and Fourier-encoded `[p, q]` (`.ignore/Model architecture/model_architecture.md`). Choose the raw feature set (recommended: normalized position + view direction + FOV, with Fourier encoding inside the graph).
+      - [ ] Decide whether encoding runs in Python preprocessing or inside the ONNX graph. Inside the graph is recommended, so the C++ encoder stays trivial and cannot drift.
+    - [ ] `quaternion-convention`: Freeze the rotation convention.
+      - [ ] `QuaternionFromMatrix(MatrixLookAt(...))` returns the world→camera rotation, which is the inverse of the camera orientation. Choose camera→world, apply canonicalization `q_w ≥ 0`, and document it in `Core.hpp`.
+      - [ ] Pick the sphere's polar axis consistently with Raylib's Y-up convention (the arch formula places the poles on ±Z).
+    - [ ] `cost-function-contract`: Reconcile the ground-truth cost.
+      - [ ] Arch §3.1 (`w1..w4`, BalancePen), `nosp_architecture_model_view.md` §3.2 (overdraw, screen area), and the brute-force pipeline (`Ct·boxTests + Ci·triTests`) disagree. Freeze the primary label cost (recommended: `Ct·boxTests + Ci·triTests`), and keep the other terms as logged auxiliary metrics.
+    - [ ] `partition-target-clarification`: Separate the two partitioning levels.
+      - [ ] Ground truth partitions the **triangles of one mesh** (ray traversal); runtime culling partitions **instance AABBs** (frustum query). Document how `NOSPNeuralIndex` maps a predicted split onto instances, so that `nosp-neural-index` has an unambiguous target.
+    - [ ] `artifact-names`: Unify the ONNX file names (`nosp_model1.onnx` in the arch doc vs `nosp_model1_general.onnx` / `nosp_model2_lut.onnx` in AGENTS.md) and the tensor names (`camera_pose`, `axis_logits`, `split_offset`).
+    - [ ] `namespace-list`: Add `nosp::math` (geometry utilities) and a `tests/` directory to the sanctioned layout in AGENTS.md.
+  - **Done when:** every item above has one recorded decision, and a `grep` for the superseded variants finds no hits outside history notes.
+
+- [ ] **scripts-specialization-scaffolding**: Establish C++20 directory layout, include guards, namespaces, and core type definitions across `include/nosp/` and `src/` (Difficulty: Low, Effort: Low — `include/nosp/`) — plan: `.ignore/implementation/plan_scripts_specialization_scaffolding.md` (Stage 1, Item 1)
+  - **Depends on:** `spec-contract-reconciliation`
+  - **Targeted Goals:**
+    - Create every header named in arch §4 as a compilable stub, so that downstream features fill in bodies instead of inventing file layout.
+  - **Behaviors to Implement:**
+    - Namespaces `nosp::{math,camera,spatial,neural,render,benchmark}`; shared structs `Frustum`, `FrustumPlane`, `SpatialSplit`, `CameraPoseRecord`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `directory-skeleton`: Create `include/nosp/{math,camera,spatial,neural,render,benchmark}/` and the mirrored `src/` folders.
+      - [ ] Each header gets `#pragma once`, its namespace block, and forward declarations only.
+    - [ ] `core-type-freeze`: Apply the frozen contracts to `Core.hpp`.
+      - [ ] `SpatialSplit` gains `normal`/`offset` support for oriented splits (keep `axis` as a fast path).
+      - [ ] Add `constexpr` split-range constants and the pose-record version tag.
+    - [ ] `interface-header-split`: Move `Frustum`/`FrustumPlane` from `SpatialIndex.hpp` into `include/nosp/math/Frustum.hpp`, so that render and camera code can use them without depending on spatial code.
+    - [ ] `compile-smoke`: Add a translation unit that includes every public header, so a broken stub fails the build.
+  - **Done when:** all headers compile standalone (include-what-you-use check) under `/W4` (MSVC) and `-Wall -Wextra` (Clang).
+
+- [ ] 🆕 **cmake-target-architecture**: Restructure CMake into a reusable core library with consistent dependency wiring for app, benchmark, tools, and tests (Difficulty: Medium, Effort: Low — `CMakeLists.txt`, `cmake/`) — plan: _pending_
+  - **Depends on:** `scripts-specialization-scaffolding`
+  - **Targeted Goals:**
+    - Compile sources once into `nosp_core` (today `NOSP_CORE_SOURCES` compiles separately into every executable).
+    - Fix the include-path drift: `nosp_benchmark` currently lacks the `external/Octree/include` and Indexicon include directories that `nosp_app` has.
+  - **Behaviors to Implement:**
+    - `add_library(nosp_core STATIC)` with `PUBLIC` include dirs; executables link `nosp_core`.
+    - Header-only dependencies (`Octree`, `bvh`, `sparse_spatial_hash`, Indexicon) are exposed as `INTERFACE` targets.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `core-library-target`: Create `nosp_core`; replace the global `include_directories` with target-scoped includes.
+    - [ ] `third-party-interface-targets`: Add a `cmake/ThirdParty.cmake` that defines `nosp::octree`, `nosp::bvh`, `nosp::spatial_hash`, and `nosp::indexicon`.
+      - [ ] Mark third-party includes as `SYSTEM`, so their warnings do not break the 0-warning gate.
+    - [ ] `warning-policy`: Add an `nosp_warnings` interface target (`/W4 /permissive-` on MSVC; `-Wall -Wextra -Wpedantic` elsewhere) and an opt-in `NOSP_WARNINGS_AS_ERRORS` flag.
+    - [ ] `tracy-option-wiring`: When `NOSP_ENABLE_TRACY=ON`, FetchContent Tracy and define `TRACY_ENABLE`; when it is off, macros compile to no-ops.
+    - [ ] `tools-targets`: Reserve executables `nosp_datagen` (batch collector CLI) and `nosp_eval` (headroom evaluator), so offline tools never need a window.
+    - [ ] `pin-raylib-version`: Replace `GIT_TAG master` with a pinned release tag for reproducibility.
+  - **Done when:** a clean configure + build of all targets succeeds, and the build log shows every `.cpp` under `src/` compiled exactly once.
+
+- [ ] 🆕 **unit-test-framework**: Add GoogleTest + CTest with per-module test executables and allocation-tracking utilities (Difficulty: Low, Effort: Low — `tests/`, `CMakeLists.txt`) — plan: _pending_
+  - **Depends on:** `cmake-target-architecture`
+  - **Targeted Goals:**
+    - Give every module a home for unit, parity, and property tests; currently the repository has no test target at all.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `gtest-fetch`: FetchContent GoogleTest; `option(NOSP_BUILD_TESTS ON)`; `enable_testing()` + `gtest_discover_tests`.
+    - [ ] `test-layout`: `tests/{math,camera,spatial,neural,render,benchmark}/` mirroring `src/`.
+    - [ ] `alloc-guard-utility`: Add a test-only global `operator new` counter plus a `NOSP_EXPECT_NO_ALLOC(block)` macro.
+      - [ ] This utility enforces the AGENTS.md zero-allocation rule for `Query()`, the encoder, and the inference path.
+    - [ ] `golden-fixture-loader`: Add a helper that loads small fixture meshes and expected outputs from `tests/fixtures/`.
+    - [ ] `script-integration`: Add a `scripts/run_tests.ps1` / `.bat` pair that matches the existing script conventions.
+  - **Done when:** `ctest --output-on-failure` runs green, including one deliberately allocating snippet that the alloc guard catches.
+
+- [ ] 🆕 **core-geometry-math**: Shared, tested geometry primitives used by slicing, traversal, culling, and PCA (Difficulty: Medium, Effort: Medium — `include/nosp/math/Geometry.hpp`, `src/math/Geometry.cpp`) — plan: _pending_
+  - **Depends on:** `scripts-specialization-scaffolding`
+  - **Targeted Goals:**
+    - Ensure that one implementation of each primitive is used everywhere, so that metric differences between backends can never come from diverging math.
+  - **Behaviors to Implement:**
+    - Everything is `constexpr`/`noexcept` where possible, takes `std::span` views, and never allocates.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `aabb-ops`: Union, expand-by-point, surface area, volume, overlap volume, empty-box sentinel, transform-AABB (Arvo's method).
+    - [ ] `ray-aabb-slab`: Slab test with a precomputed `1/dir`, returning `[tmin, tmax]`.
+      - [ ] Correct for axis-parallel rays (IEEE ±inf handling), verified by tests.
+    - [ ] `ray-triangle`: Möller–Trumbore with an epsilon policy documented in the header.
+    - [ ] `plane-ops`: Signed distance, plane from normal+offset, normalized-offset ↔ world-offset mapping for axis-aligned and oriented planes.
+    - [ ] `quaternion-utils`: Look-at → quaternion following the frozen convention, canonicalization (`q_w ≥ 0`), and round-trip tests (`‖q₁−q₂‖ < 1e-6`).
+    - [ ] `covariance-3x3`: Centroid covariance accumulation plus a symmetric 3×3 eigen solver (Jacobi or analytic).
+      - [ ] Handle degenerate cases: repeated eigenvalues and coplanar or colinear point sets.
+    - [ ] `math-tests`: Property tests with randomized rays/boxes checked against a reference double-precision implementation.
+  - **Done when:** 100% of math functions have tests, including degenerate cases (zero-extent boxes, grazing rays, NaN inputs rejected).
+
+- [ ] 🆕 **shared-frustum-extractor**: Promote Gribb–Hartmann frustum extraction to a headless, shared module (Difficulty: Low, Effort: Low — `include/nosp/render/FrustumExtractor.hpp`, `src/render/FrustumExtractor.cpp`) — plan: _pending_
+  - **Depends on:** `core-geometry-math`
+  - **Spec:** arch §3.5
+  - **Targeted Goals:**
+    - Let baselines, benchmarks, the profiler, and the renderer all use one frustum, computed from `Camera3D` + aspect ratio **without** an active GL context (Google Benchmark must run headless).
+  - **Behaviors to Implement:**
+    - Build the view matrix with `MatrixLookAt` and the projection with `MatrixPerspective(fovy, aspect, near, far)` explicitly. Do not read `rlgl` state.
+    - Normalize all 6 planes; document that `Frustum::Intersects` (p-vertex) is conservative, which is acceptable because every backend shares it.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `matrix-builder`: Pure function `ComputeViewProjection(const Camera3D&, float aspect, float near, float far)`.
+    - [ ] `plane-extraction`: Gribb–Hartmann rows → 6 normalized planes, in the order Left, Right, Bottom, Top, Near, Far.
+      - [ ] Verify against Raylib's column-major `Matrix` layout with a test that places known points inside and outside the frustum.
+    - [ ] `orthographic-support`: Handle `CAMERA_ORTHOGRAPHIC` correctly, or reject it with an assertion.
+  - **Done when:** an inside/outside test on 10k random points agrees 100% with clip-space `|x|,|y|,|z| ≤ w` evaluation.
+
+- [ ] 🆕 **mesh-asset-pipeline**: RAII mesh loading plus CPU-side triangle extraction usable both headless and in-window (Difficulty: Medium, Effort: Medium — `include/nosp/render/MeshAsset.hpp`, `src/render/MeshAsset.cpp`, `assets/models/`) — plan: _pending_
+  - **Depends on:** `core-geometry-math`
+  - **Targeted Goals:**
+    - Make the target mesh available as a triangle soup for slicing and ray traversal without an OpenGL context. Raylib's `LoadModel` uploads to the GPU and needs `InitWindow`.
+    - Load the canonical target mesh, the Stanford Bunny at `external/3d/bunny.obj.txt` (2,503 vertices / 4,968 triangles, positions only, +Y up, R ≈ 0.1247; see `design_intent.md` §3).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `asset-acquisition`: Make the bunny reproducible and add contrasting meshes.
+      - [x] Bunny obtained from <https://graphics.stanford.edu/~mdfisher/Data/Meshes/bunny.obj> → `external/3d/bunny.obj.txt`.
+      - [ ] Have `scripts/setup_dependencies.ps1` download the bunny to that path if it is absent and verify its SHA-256 (prefix `e4bfe098950c61c4`), because `external/*` is git-ignored.
+      - [ ] Add 2 contrasting meshes to `assets/models/` (an elongated/diagonal one and a high-depth-complexity one) with a license note in `assets/models/README`.
+    - [ ] `cpu-triangle-soup`: Extract `std::vector<Triangle>` from a `Mesh`, handling both indexed (`mesh.indices`) and non-indexed layouts.
+    - [ ] `headless-load-path`: Load meshes without a window, either by vendoring `tinyobjloader` or by using `FLAG_WINDOW_HIDDEN` as a fallback. Record which one was chosen.
+      - [ ] The parser must accept `bunny.obj.txt` as OBJ **regardless of extension**. Raylib's `LoadModel` dispatches on `.obj` and will reject it.
+      - [ ] Tolerate CRLF line endings, `#` comments, and faces without `/vt/vn` components; reject non-triangular faces or triangulate them explicitly.
+      - [ ] Load test: exactly 2,503 vertices and 4,968 triangles; AABB matches `design_intent.md` §3 within 1e-6.
+    - [ ] `scale-aware-epsilons`: The bunny's radius is ≈ 0.125, so derive near plane, ray epsilons, and degenerate-box thresholds from `R` (or normalize to a unit sphere at load) instead of fixed absolute constants.
+    - [ ] `raii-model-handle`: Add a move-only `ModelHandle` that calls `UnloadModel` in its destructor; copy is deleted.
+    - [ ] `mesh-normalization`: Optionally recenter the mesh at its centroid and scale it to a unit bounding sphere, recording the transform in the dataset manifest.
+  - **Done when:** `nosp_datagen` loads the bunny and reports the triangle count and bounds with no window created.
+
+- [ ] 🆕 **test-scene-generator**: Deterministic multi-instance scenes for culling baselines, parity tests, and benchmarks (Difficulty: Low, Effort: Low — `include/nosp/benchmark/SceneGenerator.hpp`, `src/benchmark/SceneGenerator.cpp`) — plan: _pending_
+  - **Depends on:** `mesh-asset-pipeline`, `run-config-and-determinism`
+  - **Targeted Goals:**
+    - Provide repeatable instance sets (transforms plus world AABBs) at controllable scales and distributions.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `distribution-modes`: Uniform box, Gaussian clusters, diagonal band (the case where oriented splits should win), and a Y-stacked "tower".
+    - [ ] `scale-presets`: 1k / 10k / 100k instances, all generated from a single `uint64_t` seed.
+    - [ ] `world-aabb-precompute`: Compute each instance's world AABB from the mesh's local AABB and its transform (Arvo).
+    - [ ] `scene-serialization`: Save and load scenes in binary form, so that benchmarks replay identical inputs across runs.
+  - **Done when:** the same seed produces byte-identical scene files on two runs.
+
+- [ ] 🆕 **run-config-and-determinism**: Typed run configuration, seeding, and provenance manifests for every offline tool (Difficulty: Low, Effort: Low — `include/nosp/Config.hpp`, `src/Config.cpp`) — plan: _pending_
+  - **Depends on:** `scripts-specialization-scaffolding`
+  - **Targeted Goals:**
+    - Make every dataset, model, and benchmark traceable to its exact configuration, seed, and git revision.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `json-dependency`: Vendor a JSON library (`nlohmann/json`); `pose-serializer` reuses it.
+    - [ ] `config-structs`: Add `DatasetGenConfig` (mesh, N, distance multiplier, ray grid M, Ct/Ci, offset step, seed) and `BenchmarkConfig`.
+    - [ ] `cli-overrides`: Support `--config file.json` plus `--key=value` overrides.
+    - [ ] `provenance-manifest`: Write `manifest.json` next to every output, containing the config echo, git SHA (via a CMake-configured header), timestamp, compiler, and record count.
+  - **Done when:** any dataset can be regenerated bit-identically from its manifest alone.
+
+### Phase 1: Viewpoint Sampling & Ground-Truth Data Engine
+
+- [x] **camera-orbit-generator**: Generate spherical camera orbit poses around target 3D meshes using Fibonacci spiral and spherical coordinates with Raylib Camera3D (Difficulty: Medium, Effort: Medium — `src/camera/OrbitRig.cpp`, `include/nosp/camera/OrbitRig.hpp`) — plan: `.ignore/implementation/plan_camera_orbit_generator.md` (Stage 1, Item 1)
+  - **Depends on:** `core-geometry-math`, `mesh-asset-pipeline`
+  - **Spec:** `.ignore/Camera sampling/camera_viewpoint_sampling.md`
+  - **Targeted Goals:**
+    - Produce a deterministic, near-uniform viewpoint set with stable orientation at every point on the sphere.
+  - **Behaviors to Implement:**
+    - Fibonacci seed → 50–100 annealed repulsion steps → scale to the orbit radius → build `Camera3D` with a Gram–Schmidt up vector.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `bounding-sphere-fit`: Center `c = ½(b_min + b_max)`, `R = ½‖b_max − b_min‖`; configurable distance multiplier (default 1.5).
+    - [ ] `fibonacci-sphere-sampler`: `θ_i = arccos(1 − (2i+1)/N)`, `φ_i = π(1+√5)i` for `N ∈ [64, 4096]`, with the poles on the frozen Y-up axis. This intentionally supersedes the latitude-ring layout drawn in figure panel ② (`design_intent.md` §2).
+    - [ ] `repulsion-relaxation-optimizer`: Inverse-square repulsion, re-projection onto the sphere after each step, and a cooling step size.
+      - [ ] Use an O(N²) loop for N ≤ 1024; above that, cap the neighborhood with a spatial hash.
+      - [ ] Log `min nearest-neighbor angle` before and after relaxation; it must not decrease.
+    - [ ] `pole-safe-up-vector`: When `|dot(forward, worldUp)| > 0.999`, switch to an alternate reference axis, so that no NaN up vectors are produced.
+    - [ ] `raylib-camera-builder`: Set `position`, `target`, `up`, `fovy`, and `projection`, plus a quaternion in the frozen convention.
+    - [ ] `trajectory-mode`: Also emit **ordered** continuous paths (great-circle orbit, helix) for Model 2 training and the smoothness loss.
+    - [ ] `orbit-tests`: Determinism (same seed → identical poses), unit-length forward vectors, and minimum-spacing regression tests.
+  - **Done when:** for N = 1024, the min-NN angle after relaxation ≥ min-NN angle of the raw Fibonacci set, and 0 degenerate cameras are produced.
+
 - [ ] **pose-serializer**: Serialize and deserialize camera viewpoints to JSON, CSV, and contiguous binary buffers for ML pipeline ingestion (Difficulty: Low, Effort: Low — `src/camera/PoseSerializer.cpp`, `include/nosp/camera/PoseSerializer.hpp`) — plan: `.ignore/implementation/plan_pose_serializer.md` (Stage 1, Item 1)
-- [ ] **viewpoint-metric-profiler**: Measure viewpoint-specific rendering metrics including traversal depth, overdraw, and ray intersections (Difficulty: Hard, Effort: High — `src/camera/ViewpointMetricProfiler.cpp`, `include/nosp/camera/ViewpointMetricProfiler.hpp`) — plan: `.ignore/implementation/plan_viewpoint_metric_profiler.md` (Stage 1, Item 1)
+  - **Depends on:** `camera-orbit-generator`, `dataset-schema-contract`, `run-config-and-determinism`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `pose-binary-format`: Write the frozen `CameraPoseRecord` (36 or 32 bytes, per the reconciliation decision) with a versioned file header.
+      - [ ] Write via `std::ofstream::write` over a `std::span<const CameraPoseRecord>`; reading validates the magic, version, and record count.
+    - [ ] `pose-csv-json-exporter`: CSV columns `id,pos_x,pos_y,pos_z,rot_w,rot_x,rot_y,rot_z,fov`; JSON includes the bounding-sphere metadata.
+      - [ ] Print floats with `std::to_chars` (shortest round-trip) so that CSV round-trips are bit-exact.
+    - [ ] `round-trip-tests`: binary → read → compare must be bit-exact; CSV → read must be bit-exact; a truncated file must be rejected.
+  - **Done when:** round-trips are bit-exact for 4,096 poses in all three formats.
+
+- [ ] 🆕 **instrumented-traversal-kernel**: Flattened BVH node layout plus a ray traversal routine that counts box and triangle tests (Difficulty: Hard, Effort: Medium — `include/nosp/spatial/TraversalKernel.hpp`, `src/spatial/TraversalKernel.cpp`) — plan: _pending_
+  - **Depends on:** `core-geometry-math`
+  - **Spec:** `.ignore/Spatial partitioning/supervised_brute_force_search_pipeline.md` §2 (`TraceRaySet`)
+  - **Targeted Goals:**
+    - Provide the measurement instrument for every ground-truth label: deterministic counts that do not depend on wall-clock time.
+  - **Behaviors to Implement:**
+    - A cache-friendly node array (`struct Node { BoundingBox box; uint32_t leftOrFirst; uint16_t count; uint8_t axis; }`).
+    - Iterative stack traversal with near-child-first ordering and closest-hit early termination.
+    - A `TraversalStats { uint64 boxTests, triTests; uint32 maxDepth; }` result.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `flat-node-layout`: Node struct plus a primitive index array; `static_assert` on size and alignment.
+    - [ ] `iterative-traversal`: Fixed-size stack (`std::array<uint32_t, 64>`), front-to-back ordering by ray sign, and `tmax` shrinking on hit.
+    - [ ] `counter-instrumentation`: Counters compile in via a template flag `<bool Count>`, so that the uncounted path stays fast for benchmarking.
+    - [ ] `batch-trace`: `TraceRaySet(const FlatBVH&, std::span<const Ray>) → TraversalStats` (summed), with an optional per-ray output for heatmaps.
+    - [ ] `kernel-tests`: Hit results match brute-force triangle iteration on 10k random rays; counts are deterministic across runs.
+  - **Done when:** closest-hit parity with brute force is 100%, and identical inputs always produce identical counters.
+
 - [ ] **mesh-slicing-engine**: Partition 3D mesh geometry along axis-aligned planes into dual sub-bounding volumes (Difficulty: Hard, Effort: High — `src/spatial/MeshSplitter.cpp`, `include/nosp/spatial/MeshSplitter.hpp`) — plan: `.ignore/implementation/plan_mesh_slicing_engine.md` (Stage 1, Item 1)
+  - **Depends on:** `core-geometry-math`, `mesh-asset-pipeline`
+  - **Spec:** arch §3.2
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `plane-equation-definition`: Axis normals plus `d = b_min,a + t(b_max,a − b_min,a)`; the oriented-plane overload uses `n·x − d`.
+    - [ ] `triangle-halfspace-classification`: Centroid signed distance `h = n·c_Δ − d`; `h ≥ 0` → child 1.
+      - [ ] Output is an index permutation (in-place partition à la `std::partition`) rather than copied triangles, so no allocation occurs per candidate.
+    - [ ] `sub-aabb-bounds-computation`: Tight child AABBs, child surface areas, and overlap volume.
+    - [ ] `degenerate-split-guard`: Reject splits that leave either child below `minTriangleRatio` (default 5%) and report the reason.
+    - [ ] `polygon-clipping-mode` (optional / stretch): Sutherland–Hodgman clipping of straddling triangles for exact surface decomposition; reports the duplicate count.
+    - [ ] `slicer-tests`: Conservation (`|L| + |R| = |P|`), child boxes ⊆ parent box, and determinism.
+  - **Done when:** for all 150 candidate splits on the bunny, the conservation and containment invariants hold.
+
+- [ ] 🆕 **split-constrained-bvh-builder**: Binned-SAH BVH builder that can force the root split to a given candidate (`BuildWithSplit`) and also build the unconstrained SAH baseline (Difficulty: Hard, Effort: Medium — `include/nosp/spatial/SplitConstrainedBuilder.hpp`, `src/spatial/SplitConstrainedBuilder.cpp`) — plan: _pending_
+  - **Depends on:** `instrumented-traversal-kernel`, `mesh-slicing-engine`, `partition-config-schema`
+  - **Spec:** `.ignore/Spatial partitioning/supervised_brute_force_search_pipeline.md` §2, `.ignore/Spatial partitioning/parametric_splits_and_bsp_trees.md` §2.3
+  - **Targeted Goals:**
+    - Isolate the effect of the root split decision: identical builder, identical subtree heuristic, only the root plane varies.
+  - **Behaviors to Implement:**
+    - `BuildDefaultSAH(tris, PartitionConfig)` and `BuildWithSplit(tris, SpatialSplit, PartitionConfig)` both emit the `FlatBVH` from `instrumented-traversal-kernel`.
+    - Respect the `PartitionConfig` parameters `leafSize`, `binCount`, `maxDepth`, and `Ct/Ci`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `binned-sah-core`: Centroid binning (`binCount` buckets per axis), prefix/suffix sweep, and leaf termination at `C_SAH ≥ Ci·N`.
+    - [ ] `forced-root-split`: The root uses the slicer partition; both children recurse with standard SAH.
+    - [ ] `arena-allocation`: Node and index buffers are reserved once per worker and reused across candidates (`clear()` without freeing).
+    - [ ] `oriented-root-overload`: Accept an oriented plane at the root (children stay axis-aligned SAH) so that oriented candidates can be scored by the same pipeline.
+    - [ ] `builder-tests`: Every triangle is reachable exactly once; the default SAH cost is ≤ the median-split cost on the bunny; builds are deterministic.
+  - **Done when:** building 150 constrained BVHs over the bunny takes < 150 ms total on one core (budget for ~1 view/second/core).
+
+- [ ] **viewpoint-metric-profiler**: Measure viewpoint-specific rendering metrics including traversal depth, overdraw, and ray intersections (Difficulty: Hard, Effort: High — `src/camera/ViewpointMetricProfiler.cpp`, `include/nosp/camera/ViewpointMetricProfiler.hpp`) — plan: `.ignore/implementation/plan_viewpoint_metric_profiler.md` (Stage 1, Item 1)
+  - **Depends on:** `split-constrained-bvh-builder`, `shared-frustum-extractor`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `camera-ray-grid-generator`: Generate an M×M (32/64) pixel-center ray grid by unprojecting through the frozen view-projection.
+      - [ ] Headless: the unprojection uses matrix math, not `GetScreenToWorldRay` (which depends on window size).
+      - [ ] Optional jitter mode with a seed, to test label sensitivity to ray sampling.
+    - [ ] `ray-grid-cache`: Generate rays once per view and pass them as `std::span<const Ray>` to every candidate evaluation.
+    - [ ] `ray-box-traversal-counter`: Call `TraceRaySet` and collect box tests, triangle tests, and max depth.
+    - [ ] `auxiliary-metrics`: Child overlap along view rays, screen-area ratio of the child boxes, and hit coverage, all logged rather than optimized.
+    - [ ] `viewpoint-cost-scoring`: Primary cost `C = Ct·boxTests + Ci·triTests` per the frozen contract; auxiliary terms are stored alongside.
+    - [ ] `profiler-tests`: The cost of an unsplit single-leaf BVH equals `Ci·rays·triangles`, which acts as a sanity anchor.
+  - **Done when:** the profiler produces identical costs for identical inputs, and a 64×64 grid with 150 candidates takes < 1 s per view per core.
+
 - [ ] **optimal-slice-evaluator**: Evaluate candidate partition splits against viewpoint profiler metrics to determine ground truth optimal slices (Difficulty: Hard, Effort: Medium — `src/spatial/OptimalSliceEvaluator.cpp`, `include/nosp/spatial/OptimalSliceEvaluator.hpp`) — plan: `.ignore/implementation/plan_optimal_slice_evaluator.md` (Stage 1, Item 1)
-- [ ] **baseline-static-partitioner**: Implement standardized C++20 spatial partition adapters behind common `SpatialIndex` interface: Brute Force oracle, Uniform Grid (`sparse_spatial_hash`), Octree (`attcs/Octree`), and BVH (`madmann91/bvh`) (Difficulty: Medium, Effort: Medium — `src/spatial/`) — plan: `.ignore/implementation/plan_baseline_static_partitioner.md` (Stage 1, Item 1)
+  - **Depends on:** `viewpoint-metric-profiler`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `candidate-grid-generator`: Axes {X, Y, Z} × the frozen offset range and step; generated with integer loop counters (not `t += step`, which accumulates float drift and drops the last candidate).
+    - [ ] `sah-baseline-measurement`: Measure the default SAH cost once per view; record `headroom_pct = (C_SAH − C_best)/C_SAH`.
+    - [ ] `viewpoint-cost-evaluator`: Score every candidate; skip the ones that `degenerate-split-guard` rejects, and record them with cost = +∞.
+    - [ ] `full-cost-vector-export`: Store the **entire** cost vector per view, not just the argmin.
+      - [ ] This enables soft labels and cost-aware loss, because the ground truth is often non-unique (`.ignore/Model architecture/model_architecture.md` §4.1).
+    - [ ] `ground-truth-label-selector`: Choose the argmin with a deterministic tie-break (lowest axis, then lowest t); also record top-k and the `near-tie` flag (2nd best within 1%).
+    - [ ] `evaluator-tests`: The best cost is ≤ the median-split cost for every view, and the result does not depend on candidate iteration order.
+  - **Done when:** labels for 64 views are reproducible, and the fraction of near-tie views is reported (it informs the loss design).
+
+- [ ] 🆕 **dataset-schema-contract**: Versioned binary dataset format shared by C++ writers and Python readers (Difficulty: Low, Effort: Low — `include/nosp/spatial/DatasetSchema.hpp`, `tools/training/nosp_schema.py`) — plan: _pending_
+  - **Depends on:** `spec-contract-reconciliation`
+  - **Targeted Goals:**
+    - Make it impossible for the C++ writer and the Python reader to disagree silently about the layout.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `file-header`: Magic `NOSPDS`, `uint16 version`, record count, candidate-grid descriptor (axes, t_min, t_step, count), and Ct/Ci.
+    - [ ] `record-layout`: Pose record + `best_axis`, `best_t`, `best_cost`, `sah_cost`, `headroom_pct`, `near_tie`, followed by a `float cost[K]` vector.
+    - [ ] `python-mirror`: A `numpy` structured dtype generated from the same field list; Python asserts that `itemsize` matches the header.
+    - [ ] `integrity-checksum`: A CRC32 over the payload, verified on load.
+    - [ ] `cross-language-test`: C++ writes a fixture and a Python `pytest` reads it back field-exact.
+  - **Done when:** a version-mismatched or corrupted file fails loudly on both sides.
+
 - [ ] **batch-data-collector**: Automated batch pipeline collecting thousands of `(CameraPose, OptimalSplit)` pairs across orbital samples (Difficulty: Medium, Effort: Medium — `src/spatial/BatchDataCollector.cpp`, `include/nosp/spatial/BatchDataCollector.hpp`) — plan: `.ignore/implementation/plan_batch_data_collector.md` (Stage 1, Item 1)
+  - **Depends on:** `optimal-slice-evaluator`, `pose-serializer`, `dataset-schema-contract`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `datagen-cli`: The `nosp_datagen` executable reads `DatasetGenConfig` and needs no window.
+    - [ ] `work-partitioning`: `std::jthread` pool; views are distributed by atomic index; each worker owns its own arenas (builder, rays, stats).
+    - [ ] `ordered-streaming-writer`: Workers emit `(viewId, record)`; a writer thread re-orders them by `viewId`, so that output is byte-identical regardless of thread count.
+    - [ ] `resume-checkpointing`: Flush periodically; `--resume` skips the completed `viewId`s.
+    - [ ] `progress-telemetry`: Report views/s, ETA, and running mean headroom.
+    - [ ] `collector-tests`: 1-thread and N-thread output must be byte-identical.
+  - **Done when:** ≥ 5,000 records are collected and validated (M1), and the thread-count invariance test passes.
+
+- [ ] 🆕 **hierarchical-split-recursion**: Extend ground truth from a single root split to greedy top-down labels up to depth D (Difficulty: Hard, Effort: Medium — `src/spatial/HierarchicalLabeler.cpp`, `include/nosp/spatial/HierarchicalLabeler.hpp`) — plan: _pending_
+  - **Depends on:** `batch-data-collector`
+  - **Spec:** `.ignore/Model architecture/model_architecture.md` §4.2
+  - **Targeted Goals:**
+    - Produce per-node labels `(depth, nodeId, axis, t)` for the recursive predictor, while keeping the single-split pipeline unchanged.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `greedy-recursion`: Fix the parent split, then sweep each child's split against only the rays that enter that child.
+    - [ ] `per-node-ray-filtering`: Restrict each child's evaluation to its ray subset, keeping the cost O(rays × candidates) per level.
+    - [ ] `node-label-schema`: A dataset schema extension (version bump) with heap-indexed node labels.
+    - [ ] `greedy-vs-joint-check`: For D = 2 on 32 views, compare the greedy result with an exhaustive joint search to quantify the greedy gap.
+  - **Done when:** depth-2 labels exist for the full orbit, and the greedy gap is reported.
+
+### Phase 1B: Classical Spatial Baselines
+
+- [ ] 🆕 **partition-config-schema**: `PartitionConfig` / `PartitionResult` structs and a configurable index interface for parametric sweeps (Difficulty: Low, Effort: Low — `include/nosp/spatial/PartitionConfig.hpp`) — plan: _pending_
+  - **Depends on:** `scripts-specialization-scaffolding`
+  - **Spec:** `.ignore/Spatial partitioning/candidate_libraries_and_parameter_experiments.md` §2.1
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `config-struct`: Add `bucketSize`, `maxDepth`, `binCount`, `traversalCost`, `intersectionCost`, `loosenessFactor`, `spatialSplitAlpha`, and `splitAngleRadians`, each with a documented valid range.
+    - [ ] `result-struct`: Add `buildTimeMs`, `queryTimeMs`, `nodeTests`, `primitiveTests`, `memoryBytes`, `duplicateReferences`, and `visibleCount`.
+    - [ ] `configurable-interface`: Add an optional `IConfigurable { Configure(const PartitionConfig&); }` mixin, so that `SpatialIndex` stays minimal.
+    - [ ] `validation`: `Validate(const PartitionConfig&)` → `std::expected`-style error, clamping nothing silently.
+  - **Done when:** every baseline adapter and the constrained builder consume this one config type.
+
+- [ ] **baseline-static-partitioner**: Implement standardized C++20 spatial partition adapters behind common `SpatialIndex` interface: Brute Force oracle, Uniform Grid (`sparse_spatial_hash`), Octree (`attcs/Octree`), and BVH (`madmann91/bvh`) (Difficulty: Medium, Effort: Medium — `src/spatial/`) — plan: `.ignore/implementation/plan_baseline_static_partitioner.md` (Stage 1, Item 1)
+  - **Depends on:** `shared-frustum-extractor`, `partition-config-schema`, `test-scene-generator`, `unit-test-framework`
+  - **Targeted Goals:**
+    - Every adapter returns exactly the oracle's visible set, so that only performance differs.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `brute-force-oracle`: Linear `Frustum::Intersects` over all boxes; the output is sorted for set comparison.
+    - [ ] `uniform-grid-adapter`: `sparse_spatial_hash`; gather the cells overlapping the frustum's AABB, dedupe IDs with a generation-stamp array (no `std::set`), then run the exact test.
+    - [ ] `orthotree-octree-adapter`: `attcs/Octree` box tree; frustum traversal with the shared plane test at node level and the exact test at leaves.
+    - [ ] `bvh-adapter`: `madmann91/bvh` SAH builder plus an iterative frustum-vs-node visitor using the shared test.
+    - [ ] `indexicon-adapter`: `kdtree.hpp`, `quadtree.hpp`, `rtree_mbr.hpp` behind `SpatialIndex`.
+    - [ ] `update-semantics`: Per adapter, document whether `Update` is an incremental refit or rebuild-on-dirty, and expose that in `Name()` metadata.
+    - [ ] `memory-accounting`: `MemoryUsage()` counts nodes, index arrays, and reserved capacity; document whether capacity or size is reported.
+    - [ ] `parity-test-suite`: A parameterized GoogleTest over (backend × scene × 256 random frusta) asserting set equality with the oracle.
+    - [ ] `zero-alloc-query-test`: `NOSP_EXPECT_NO_ALLOC` around `Query()` after a warm-up call, for each backend.
+  - **Done when:** all backends have 100% parity on all scene presets and 0 allocations in `Query()`.
+
+- [ ] 🆕 **oriented-coordinate-transform**: Rotated-frame wrapper that lets any axis-aligned library emulate oriented splits (Difficulty: Medium, Effort: Low — `include/nosp/spatial/OrientedTreeWrapper.hpp`, `src/spatial/OrientedTreeWrapper.cpp`) — plan: _pending_
+  - **Depends on:** `baseline-static-partitioner`
+  - **Spec:** `.ignore/Spatial partitioning/candidate_libraries_and_parameter_experiments.md` §3
+  - **Targeted Goals:**
+    - Run oriented-partition experiments without modifying third-party libraries.
+  - **Behaviors to Implement:**
+    - Rotate about the scene centroid (not the origin); transform the frustum planes with `n' = R·n` and adjust `d` for the translation.
+    - Object AABBs become OBBs in the local frame, so store the conservative local AABB, and run the final exact test in **world space** to preserve oracle parity.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `frame-construction`: Build `R` from a full normal vector (not just yaw), along with its inverse.
+    - [ ] `geometry-transform`: Transform each object's world AABB into a local conservative AABB; precompute once per build.
+    - [ ] `frustum-transform`: Plane transform plus a unit test confirming that point classification is invariant under the transform.
+    - [ ] `wrapper-adapter`: Template `OrientedIndex<Inner>` implementing `SpatialIndex`, with a world-space exact recheck.
+    - [ ] `parity-tests`: 100% oracle parity for 16 random orientations; log the extra false-positive candidates caused by AABB inflation.
+  - **Done when:** parity holds, and the inflation overhead is measured for the diagonal-band scene.
+
 - [ ] **pca-oriented-partitioner**: Implement fast non-neural oriented spatial partitioner using Principal Component Analysis on primitive covariance (Difficulty: Medium, Effort: Medium — `src/spatial/PCAOrientedIndex.cpp`, `include/nosp/spatial/PCAOrientedIndex.hpp`) — plan: `.ignore/implementation/plan_pca_oriented_partitioner.md` (Stage 1, Item 1)
+  - **Depends on:** `core-geometry-math`, `partition-config-schema`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `covariance-eigen-solver`: Reuse `covariance-3x3`; fall back to the largest-extent axis when `λ1 ≈ λ2` (ambiguous orientation).
+    - [ ] `oriented-halfspace-split`: Median of the projected centroids (`std::nth_element`), not `n·p̄`, so that the split is guaranteed balanced.
+    - [ ] `recursive-node-builder`: Node pool, `maxDepth`/`bucketSize` termination, and a conservative child AABB per node.
+    - [ ] `oriented-frustum-traversal`: Node-level AABB vs frustum test, then exact leaf tests.
+    - [ ] `pca-spatial-index-adapter`: Wrap it behind `SpatialIndex`; add a parity test against the oracle.
+    - [ ] `ray-traversal-variant`: Expose an oriented-plane `FlatBVH`-compatible build, so that PCA can also be scored by the ray-cost profiler (benchmark baseline #3 in the view-predictor spec §6).
+  - **Done when:** parity is 100%, and the ray cost on the diagonal-band scene is reported against SAH.
+
+- [ ] 🆕 **oriented-bsp-builder**: Deterministic, guarantee-enforcing builder that turns predicted `(n, d, p_split)` parameters into a valid tree (Difficulty: Hard, Effort: High — `include/nosp/spatial/OrientedBSPBuilder.hpp`, `src/spatial/OrientedBSPBuilder.cpp`) — plan: _pending_
+  - **Depends on:** `pca-oriented-partitioner`, `split-constrained-bvh-builder`
+  - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md` §1–§3
+  - **Targeted Goals:**
+    - Ensure the builder never produces an invalid structure, however bad the network output is.
+  - **Behaviors to Implement:**
+    - Enforce four guarantees: valid split positions, non-empty children, depth and memory caps, and conservative bounds.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `parameter-sanitizer`: Renormalize `n` (with ε), canonicalize the sign `n ≡ −n`, clamp `d` into the node's projected extent, and replace NaN/Inf with the PCA fallback.
+    - [ ] `fixed-node-pool`: Preallocate `2^D − 1` nodes; `p_split < τ_stop` turns the node into a leaf.
+    - [ ] `empty-child-recovery`: If a split leaves a child empty, fall back to the object median along `n`.
+    - [ ] `bsp-vs-obvh-mode`: Choose between BSP mode (space split, duplicates counted) and OBVH mode (primitive split, zero duplication); the default is OBVH.
+    - [ ] `fuzz-tests`: 100k random parameter vectors (including NaN and extremes) must yield valid trees.
+  - **Done when:** the fuzz test passes with 0 invariant violations.
 
 ### Phase 2: Machine Learning & Model Training
+
+- [ ] 🆕 **python-training-environment**: Pinned, reproducible Python environment and package layout for `tools/training/` (Difficulty: Low, Effort: Low — `tools/training/pyproject.toml`, `tools/training/nosp_train/`) — plan: _pending_
+  - **Depends on:** none (can start in parallel with Phase 1)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `dependency-pinning`: Pin `torch`, `onnx`, `onnxruntime`, `numpy`, `pytest`, and `pyyaml` via `pyproject.toml` plus a lock file.
+    - [ ] `package-layout`: `nosp_train/{data,models,losses,train,export,eval}.py`; the existing script names stay as thin CLI entry points.
+    - [ ] `script-wiring`: Update `scripts/train_models.ps1` / `.bat` to create the venv and invoke the CLIs.
+    - [ ] `ci-smoke`: `pytest` plus a 1-epoch training run on a 64-record synthetic fixture.
+  - **Done when:** a fresh clone can train on the fixture with one script invocation.
+
 - [ ] **dataset-preprocessor**: Ingest raw dataset files, apply feature normalization, and construct PyTorch Datasets/DataLoaders (Difficulty: Low, Effort: Low — `tools/training/dataset_preprocessor.py`) — plan: `.ignore/implementation/plan_dataset_preprocessor.md` (Stage 1, Item 1)
+  - **Depends on:** `dataset-schema-contract`, `python-training-environment`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `data-loader-parser`: Read via the schema mirror and verify the CRC and version.
+    - [ ] `tensor-normalization`: `p̂ = (p − c)/R`; quaternion canonicalization; normalization statistics are saved to `norm_stats.json` and baked into the ONNX graph later.
+    - [ ] `split-strategies`: Implement both splits from `.ignore/Camera sampling/camera_viewpoint_sampling.md` §5.
+      - [ ] Interleaved (`i % 5 == 0` → validation) for interpolation testing.
+      - [ ] Spherical-cap holdout (`y > 0.7`) for extrapolation testing.
+      - [ ] Stratify by `best_axis` and report the class balance per split.
+    - [ ] `soft-label-construction`: Convert each cost vector into a target distribution `softmax(−cost/τ)` for `cost-aware-loss`.
+    - [ ] `preprocessor-tests`: No viewpoint appears in two splits; normalized positions lie in `‖p̂‖ ≈ distanceMultiplier`.
+  - **Done when:** the DataLoaders for both split strategies produce deterministic batches from a seed.
+
+- [ ] 🆕 **feature-encoding-module**: A single Fourier/positional feature encoder with a bit-compatible C++ mirror (Difficulty: Medium, Effort: Low — `tools/training/nosp_train/features.py`) — plan: _pending_
+  - **Depends on:** `spec-contract-reconciliation`
+  - **Spec:** `.ignore/Model architecture/model_architecture.md` §2.1
+  - **Targeted Goals:**
+    - Encode periodic angular structure so that the MLP can fit high-frequency view dependence, without train/runtime drift.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `fourier-mapping`: `γ(p) = [sin(2^k π p), cos(2^k π p)]` for k < L, with L configurable (default 6).
+    - [ ] `in-graph-encoding`: Implement the encoder as an `nn.Module` so that it exports inside the ONNX graph, making the runtime input the raw frozen feature vector.
+    - [ ] `encoding-ablation-hook`: Add a flag to disable the encoding (plain MLP), for `ablation-study-matrix`.
+    - [ ] `parity-test`: PyTorch eager vs ONNX Runtime outputs agree within 1e-6 on 1,000 random poses.
+  - **Done when:** the encoder is shared by Model 1, Model 2, and the view predictor, with no duplicated code.
+
 - [ ] **model1-generalizer**: Design and train Model 1 for continuous spatial split generalization across unseen camera trajectories (Difficulty: Medium, Effort: Medium — `tools/training/model1_generalizer.py`) — plan: `.ignore/implementation/plan_model1_generalizer.md` (Stage 1, Item 1)
+  - **Depends on:** `dataset-preprocessor`, `feature-encoding-module`, `cost-aware-loss`, `training-experiment-infrastructure`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `model1-architecture`: Fourier encoder → 4-layer ResMLP (128/256, GELU, LayerNorm) → `axis_logits[3]` and `split_offset` (sigmoid).
+    - [ ] `multi-task-loss`: `CE(axis) + λ·SmoothL1(t)`, with an option to switch to `cost-aware-loss`.
+    - [ ] `training-loop`: AdamW with cosine annealing and early stopping on the validation **expected cost**, not the loss.
+    - [ ] `per-axis-offset-heads`: Optionally predict an offset per axis (3 outputs) so the offset is conditioned on the chosen axis.
+    - [ ] `generalization-report`: Axis accuracy, offset MAE, and mean cost ratio `C_pred / C_best` on the interleaved and cap-holdout splits.
+  - **Done when:** the model passes the M2 offline gate via `offline-headroom-evaluator`.
+
+- [ ] 🆕 **cost-aware-loss**: Losses that tolerate non-unique ground truth by optimizing expected traversal cost over the candidate grid (Difficulty: Medium, Effort: Low — `tools/training/nosp_train/losses.py`) — plan: _pending_
+  - **Depends on:** `dataset-preprocessor`
+  - **Spec:** `.ignore/Model architecture/model_architecture.md` §4.1
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `soft-label-ce`: Cross-entropy against the `softmax(−cost/τ)` target over the full (axis × t) grid.
+    - [ ] `expected-cost-loss`: `E[C] = Σ p̂(k)·cost(k)`, normalized by `C_best`, which is directly the deployment objective.
+    - [ ] `continuous-offset-interp`: Linearly interpolate the cost vector at a continuous `t̂`, so the regression head receives a cost gradient.
+    - [ ] `loss-unit-tests`: The loss is minimized at the argmin; it is invariant to permuting tied candidates.
+  - **Done when:** on the near-tie subset, cost-aware training yields a lower validation expected cost than hard-label CE.
+
 - [ ] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
+  - **Depends on:** `dataset-preprocessor`, `feature-encoding-module`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `lut-model-definition`: A high-frequency Fourier encoding (large L) feeding a wide MLP, or a learned hash-grid embedding.
+    - [ ] `memorization-training`: Overfit on an ordered trajectory from `trajectory-mode` with no regularization.
+    - [ ] `lut-verification`: > 99.5% axis accuracy and < 0.005 offset error on the training viewpoints.
+    - [ ] `off-trajectory-probe`: Measure Model 2 on poses **between** memorized viewpoints and at small perturbations off the trajectory.
+      - [ ] Report gap-filling quality (efficiency ratio on held-out in-between views): the author's figure states Model 2 should "hopefully generalize the missing view", so this is an intended capability to quantify, not just a weakness to document.
+    - [ ] `size-latency-budget`: The ONNX file is < 2 MB, and inference is < 0.02 ms.
+  - **Done when:** the memorization targets are met, and the perturbation curve is plotted.
+
+- [ ] 🆕 **training-experiment-infrastructure**: Config-driven, seeded, checkpointed training runs with structured metric logs (Difficulty: Low, Effort: Low — `tools/training/nosp_train/train.py`, `tools/training/configs/`) — plan: _pending_
+  - **Depends on:** `python-training-environment`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `yaml-configs`: One YAML file per experiment (model, loss, encoding, split strategy, seed).
+    - [ ] `full-seeding`: Seed Python, NumPy, and Torch, plus deterministic cuDNN flags.
+    - [ ] `checkpointing`: Save best and last checkpoints together with the config echo and the dataset manifest hash.
+    - [ ] `metric-logging`: Per-epoch CSV (and optional TensorBoard) with train/val loss, axis accuracy, and expected-cost ratio.
+    - [ ] `sweep-runner`: A small grid-sweep CLI over hidden width, depth, L, and λ, with a summary table.
+  - **Done when:** any reported number can be regenerated from its run directory alone.
+
 - [ ] **onnx-exporter-validator**: Export trained PyTorch models to ONNX and validate execution consistency via ONNX Runtime (Difficulty: Low, Effort: Low — `tools/training/export_onnx.py`) — plan: `.ignore/implementation/plan_onnx_exporter_validator.md` (Stage 1, Item 1)
+  - **Depends on:** `model1-generalizer` and/or `model2-learned-lut`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `torch-onnx-export`: Opset 17; the frozen tensor names; a static batch of 1 plus an optional dynamic batch for benchmarking.
+    - [ ] `bake-normalization`: Embed `norm_stats` and the Fourier encoding in the graph, so the C++ side feeds raw features.
+    - [ ] `graph-validation`: Run `onnx.checker`, take an operator inventory, and reject ops not supported by the target ORT version.
+    - [ ] `numerical-parity-check`: Divergence < 1e-5 on 100 test samples; argmax-axis agreement must be 100%.
+    - [ ] `model-metadata`: Write `metadata_props` (feature contract version, dataset hash, git SHA) and have the C++ bridge verify them on load.
+    - [ ] `artifact-placement`: Copy to `assets/neural/` using the frozen names.
+  - **Done when:** the exported model passes parity, and its metadata matches the runtime's expected contract version.
+
+- [ ] 🆕 **offline-headroom-evaluator**: C++ CLI that re-scores predicted splits with the real traversal cost and computes the efficiency ratio on held-out views (Difficulty: Medium, Effort: Medium — `src/tools/HeadroomEvaluator.cpp` → `nosp_eval`) — plan: _pending_
+  - **Depends on:** `split-constrained-bvh-builder`, `viewpoint-metric-profiler`, `model1-generalizer`
+  - **Spec:** `.ignore/Spatial partitioning/supervised_brute_force_search_pipeline.md` §5
+  - **Targeted Goals:**
+    - Run the decisive experiment of the project: does the predicted split recover ≥ 85% of the SAH→optimum headroom?
+  - **Behaviors to Implement:**
+    - Input: a predictions CSV `(viewId, axis, t)` from Python, which keeps ORT out of the loop. Output: per-view `C_pred`, `C_best`, `C_SAH`, and the efficiency ratio.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `prediction-ingest`: Parse the predictions and join them with the dataset by `viewId`.
+    - [ ] `re-scoring`: `BuildWithSplit` with the predicted (continuous) `t` plus `TraceRaySet` on the cached rays.
+    - [ ] `efficiency-ratio`: Compute `(C_SAH − C_pred)/(C_SAH − C_best)`; exclude views with headroom < 1% and report them separately.
+    - [ ] `baseline-rows`: Score the median split, PCA split, and random split on the same views for context.
+    - [ ] `distribution-report`: Report the mean, median, P10, and fraction of views where `C_pred > C_SAH` (regressions).
+  - **Done when:** the M2 gate is evaluated on both the interleaved and cap-holdout splits, and the result is recorded even if it fails.
+
 - [ ] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
+  - **Depends on:** `oriented-bsp-builder`, `offline-headroom-evaluator`, `onnxruntime-runtime-bridge`
+  - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `oriented-label-generation`: Extend the evaluator to sweep oriented normals (an icosphere subdivision of the hemisphere × offsets) and produce `(n*, d*)` labels.
+    - [ ] `geometry-feature-extractor`: Compute centroid, extents, covariance, and the PCA axis as model inputs (C++ exporter plus a Python reader).
+    - [ ] `parameter-proposal-mlp`: SiLU backbone with heads for unnormalized `n̂` (3), `d` (sigmoid), and `p_split` (sigmoid).
+    - [ ] `sign-symmetric-normal-loss`: `min(‖n̂ − n*‖², ‖n̂ + n*‖²)` or `1 − (n̂·n*)²`, to handle the `n ≡ −n` ambiguity.
+    - [ ] `view-smoothness-loss`: Penalize parameter differences between trajectory-adjacent poses within δ.
+    - [ ] `stage2-soft-relaxation`: Fine-tune with sigmoid soft assignment `σ(−k(n·x − d))`, annealing `k → ∞`.
+    - [ ] `cpp-builder-bridge`: ONNX inference → `oriented-bsp-builder`; parity test against the Python reference tree.
+    - [ ] `five-baseline-benchmark`: Compare against AA-SAH, median, PCA, exhaustive angular search, and NOSP (spec §6).
+  - **Done when:** the five-baseline table exists, and NOSP-oriented beats PCA on at least the diagonal-band scene, or the negative result is documented.
+
+- [ ] 🆕 **recursive-node-wise-predictor**: Version 2 shared node model applied recursively down the hierarchy (Difficulty: Hard, Effort: High — `tools/training/nosp_train/models_recursive.py`, `src/neural/RecursivePredictor.cpp`) — plan: _pending_
+  - **Depends on:** `hierarchical-split-recursion`, `view-conditioned-parameter-predictor`
+  - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md` §4.2
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `node-feature-schema`: Local AABB, primitive count, centroid, covariance, PCA axis, and projected screen size.
+    - [ ] `recurrent-hidden-state`: `h_child = f(h_parent, g_local, v_cam)`, with a fixed max depth for ONNX export (unrolled).
+    - [ ] `batched-node-inference`: Evaluate one batched ORT call per tree level rather than one per node.
+    - [ ] `depth-latency-budget`: Total inference for D = 4 is < 0.2 ms on CPU.
+  - **Done when:** the depth-2 cost is lower than the single-split model on held-out views.
 
 ### Phase 3: Raylib Engine Integration & Runtime Inference
+
 - [ ] **onnxruntime-runtime-bridge**: Configure ONNX Runtime C++ environment and execute low-latency neural forward passes (Difficulty: Medium, Effort: Medium — `src/neural/OnnxRuntimeBridge.cpp`, `include/nosp/neural/OnnxRuntimeBridge.hpp`) — plan: `.ignore/implementation/plan_onnxruntime_runtime_bridge.md` (Stage 1, Item 1)
-- [ ] **pose-tensor-encoder**: Transform real-time Raylib Camera3D state into model-compatible normalized 7D input tensors (Difficulty: Low, Effort: Low — `src/neural/PoseTensorEncoder.cpp`, `include/nosp/neural/PoseTensorEncoder.hpp`) — plan: `.ignore/implementation/plan_pose_tensor_encoder.md` (Stage 1, Item 1)
+  - **Depends on:** `onnx-exporter-validator`, `cmake-target-architecture`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `ort-environment-init`: A single process-wide `Ort::Env`; `ORT_ENABLE_ALL`; `intra_op_num_threads = 1` (the latency path, avoiding thread-pool wake costs).
+    - [ ] `model-loading-and-validation`: Check input/output names, shapes, and `metadata_props` contract version; fail fast with a clear message.
+    - [ ] `zero-alloc-tensor-buffer`: Pre-create **both** input and output `Ort::Value`s over persistent buffers.
+      - [ ] Use the `Run(..., Value* outputs, size_t count)` overload (or `Ort::IoBinding`). The vector-returning `Run()` in the arch pseudocode allocates on every call.
+    - [ ] `inference-execution`: `Infer() → std::span<const float>`; Tracy zone `"Neural Inference"`.
+    - [ ] `mock-backend-fallback`: When `NOSP_HAVE_ONNXRUNTIME` is false, compile a deterministic mock (returns the median split) so that the app and tests still build.
+    - [ ] `bridge-tests`: C++ outputs match the Python ORT reference within 1e-6; `NOSP_EXPECT_NO_ALLOC` around `Infer()` after warm-up.
+  - **Done when:** P99 latency is < 0.05 ms on the dev CPU, with 0 allocations per call.
+
+- [ ] **pose-tensor-encoder**: Transform real-time Raylib Camera3D state into model-compatible normalized input tensors (Difficulty: Low, Effort: Low — `src/neural/PoseTensorEncoder.cpp`, `include/nosp/neural/PoseTensorEncoder.hpp`) — plan: `.ignore/implementation/plan_pose_tensor_encoder.md` (Stage 1, Item 1)
+  - **Depends on:** `feature-encoding-module` (contract), `core-geometry-math`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `camera-to-quaternion`: Reuse `quaternion-utils` with the frozen convention.
+    - [ ] `feature-normalization`: Apply the scene `c`/`R` from the dataset manifest (not recomputed at runtime).
+    - [ ] `direct-buffer-write`: Write into the bridge's input span; the size is checked at compile time against the contract constant.
+    - [ ] `train-runtime-parity-test`: For 1,000 poses, the C++ encoder output equals the Python preprocessor output within 1e-6. This catches the most likely silent bug in the project.
+  - **Done when:** the parity test passes, and the encoder runs with 0 allocations.
+
 - [ ] **dynamic-partition-controller**: Bridge ONNX predictions to real-time spatial partition bounds and sub-volume selection (Difficulty: Hard, Effort: High — `src/neural/DynamicPartitionController.cpp`, `include/nosp/neural/DynamicPartitionController.hpp`) — plan: `.ignore/implementation/plan_dynamic_partition_controller.md` (Stage 1, Item 1)
+  - **Depends on:** `onnxruntime-runtime-bridge`, `pose-tensor-encoder`, `mesh-slicing-engine`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `split-parameter-decoder`: Argmax with a deterministic tie-break; clamp to the frozen runtime range; expose a confidence (softmax margin).
+    - [ ] `runtime-aabb-rebuilder`: Recompute child AABBs from a precomputed sorted-centroid index per axis (O(log N) lookup plus a prefix-bounds table, not an O(N) rescan).
+      - [ ] Precompute per-axis prefix/suffix AABB tables at load, so that any `t` resolves in a binary search.
+    - [ ] `model-switch-handler`: Switch between Model 1, Model 2, the static baseline, and the oracle split (ground truth from the dataset, for debugging) at runtime.
+    - [ ] `low-confidence-fallback`: Below a margin threshold, keep the previous split or use the SAH split.
+  - **Done when:** split updates cost < 10 µs, excluding inference.
+
+- [ ] 🆕 **split-temporal-stabilizer**: Hysteresis and smoothing so that predicted partitions do not flicker or thrash rebuilds as the camera moves (Difficulty: Medium, Effort: Low — `include/nosp/neural/SplitStabilizer.hpp`, `src/neural/SplitStabilizer.cpp`) — plan: _pending_
+  - **Depends on:** `dynamic-partition-controller`
+  - **Targeted Goals:**
+    - Provide the runtime counterpart of the view-smoothness loss, with bounded rebuild frequency.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `axis-hysteresis`: Switch axes only if the new axis wins by margin `m` for `K` consecutive frames.
+    - [ ] `offset-smoothing`: Apply an EMA on `t`, and snap updates below `ε_t` to avoid micro-rebuilds.
+    - [ ] `rebuild-budget`: Allow at most `R` rebuilds per second; count and expose rebuilds to the HUD.
+    - [ ] `stabilizer-tests`: A synthetic oscillating prediction must produce ≤ 1 switch per K frames.
+  - **Done when:** during an orbit replay, rebuilds per second are reported, and the stabilizer costs < 2% of expected cost (measured offline).
+
+- [ ] 🆕 **prediction-cache**: Skip inference when the camera has not moved meaningfully; optionally memoize quantized poses (Difficulty: Low, Effort: Low — `include/nosp/neural/PredictionCache.hpp`) — plan: _pending_
+  - **Depends on:** `dynamic-partition-controller`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `camera-dirty-check`: Compare position and orientation deltas against thresholds and reuse the last prediction.
+    - [ ] `quantized-pose-memo`: A fixed-capacity open-addressing table keyed on quantized (direction, distance), with no allocation after init.
+    - [ ] `hit-rate-telemetry`: Expose the cache hit rate to the HUD and the benchmark.
+  - **Done when:** a static camera triggers 0 inferences per frame.
+
+- [ ] 🆕 **nosp-neural-index**: `SpatialIndex` adapter that applies the predicted split to instance culling, so that NOSP is benchmarkable like every other backend (Difficulty: Hard, Effort: Medium — `include/nosp/spatial/NOSPNeuralIndex.hpp`, `src/spatial/NOSPNeuralIndex.cpp`) — plan: _pending_
+  - **Depends on:** `split-temporal-stabilizer`, `baseline-static-partitioner`, `partition-target-clarification` (in `spec-contract-reconciliation`)
+  - **Targeted Goals:**
+    - Fill the gap in the current plan: the comparison harness lists `NOSPNeuralIndex`, but no task builds it.
+  - **Behaviors to Implement:**
+    - Instances are partitioned into two (or `2^D`) groups by the predicted plane; each group holds an inner index (BVH by default).
+    - `Query`: test each group's AABB against the frustum, skip culled groups entirely, and query the inner index for the rest.
+    - The camera is passed via a `SetView(const Camera3D&)` hook, since the `SpatialIndex::Query` signature carries only the frustum.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `view-hook-interface`: Add an optional `IViewDependent { SetView(...) }` mixin; the harness calls it before `Query`.
+    - [ ] `group-repartition`: Re-partition instances on a split change, using a reserved buffer and an incremental inner rebuild.
+    - [ ] `inference-cost-accounting`: Report inference, repartition, and query time separately (AGENTS.md profiling segregation).
+    - [ ] `parity-test`: 100% oracle parity for every camera of the orbit replay.
+  - **Done when:** the adapter is registered in the harness, passes parity, and has 0 allocations in `Query`.
+
 - [ ] **raylib-instanced-renderer**: High-performance Raylib rendering pipeline using DrawMeshInstanced with controlled submission (Difficulty: Hard, Effort: Medium — `src/render/InstancedRenderer.cpp`, `include/nosp/render/InstancedRenderer.hpp`) — plan: `.ignore/implementation/plan_raylib_instanced_renderer.md` (Stage 1, Item 1)
+  - **Depends on:** `shared-frustum-extractor`, `test-scene-generator`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `instancing-shader`: Load an instancing shader and set `shader.locs[SHADER_LOC_MATRIX_MODEL]` (`instanceTransform` attribute). Without it, `DrawMeshInstanced` draws nothing useful.
+    - [ ] `transform-gather`: Copy visible IDs → `std::vector<Matrix>` with reserved capacity; `clear()` per frame.
+    - [ ] `instanced-mesh-submission`: One `DrawMeshInstanced` per mesh group; chunk at a documented max instance count.
+    - [ ] `submission-timing`: Tracy zone `"Instance Submission"`; CPU time measured separately from GPU time.
+  - **Done when:** 100k instances render with the visible count matching the active backend's query output exactly.
+
+- [ ] 🆕 **interactive-app-shell**: Refactor `src/main.cpp` into a structured app with a backend registry, camera modes, and model switching (Difficulty: Medium, Effort: Medium — `src/main.cpp`, `include/nosp/render/AppState.hpp`, `src/render/AppState.cpp`) — plan: _pending_
+  - **Depends on:** `baseline-static-partitioner`, `raylib-instanced-renderer`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `backend-registry-binding`: Replace the hard-coded `backendNames[]` with registry-driven backends that each show their `Name()`.
+    - [ ] `camera-modes`: Free orbit, recorded trajectory replay, and snap-to-dataset-viewpoint (for inspecting labels).
+    - [ ] `keybinding-map`: A single table of key → action, displayed in the HUD (`Tab` backend, `H` HUD, `G` gizmos, `M` model, `R` replay).
+    - [ ] `resize-handling`: Recompute aspect ratio and frustum when the window is resized.
+  - **Done when:** every backend and model can be toggled live with no restart.
+
 - [ ] **partition-gizmo-visualizer**: Raylib 3D wireframe visualizer for bounding volumes, splitting planes, and frustum lines (Difficulty: Low, Effort: Low — `src/render/PartitionGizmoVisualizer.cpp`, `include/nosp/render/PartitionGizmoVisualizer.hpp`) — plan: `.ignore/implementation/plan_partition_gizmo_visualizer.md` (Stage 1, Item 1)
+  - **Depends on:** `dynamic-partition-controller`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `wireframe-box-drawer`: Visible boxes green, culled boxes red; configurable depth limit for deep trees.
+    - [ ] `slice-plane-drawer`: A semi-transparent quad for axis-aligned and oriented planes (basis built from `n`).
+    - [ ] `ground-truth-overlay`: Draw the dataset's optimal plane next to the predicted plane at the nearest sampled viewpoint.
+    - [ ] `frustum-wireframe-drawer`: Draw the 8 frustum corners and 12 edges from the inverse view-projection.
+    - [ ] `orbit-sample-points`: Draw the sampled viewpoints, colored by `best_axis`.
+  - **Done when:** the predicted vs. ground-truth split is visually comparable at any sampled view.
+
 - [ ] **telemetry-overlay-hud**: On-screen 2D HUD displaying real-time metrics, active backend, and framerate (Difficulty: Low, Effort: Low — `src/render/TelemetryOverlayHud.cpp`, `include/nosp/render/TelemetryOverlayHud.hpp`) — plan: `.ignore/implementation/plan_telemetry_overlay_hud.md` (Stage 1, Item 1)
+  - **Depends on:** `interactive-app-shell`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `hud-text-rendering`: FPS, frame ms, query µs, inference µs, visible/total, culled %, rebuilds/s, and cache hit rate.
+    - [ ] `rolling-statistics`: Ring-buffer mean and P99 over the last 120 frames, with no allocation.
+    - [ ] `hud-panel-styling`: A semi-transparent card.
+    - [ ] `interactive-toggle`: `H` toggles the HUD.
+  - **Done when:** the HUD's own cost is < 0.1 ms per frame.
+
+- [ ] 🆕 **viewpoint-coverage-radar**: Lambert equal-area 2D map of sampled viewpoints plus the live camera position (Difficulty: Low, Effort: Low — `src/render/ViewpointRadar.cpp`, `include/nosp/render/ViewpointRadar.hpp`) — plan: _pending_
+  - **Depends on:** `telemetry-overlay-hud`, `camera-orbit-generator`
+  - **Spec:** `.ignore/Camera sampling/spherical_to_2d_projection.md` §5–§6
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `lambert-projection`: `u = (atan2(z, x) + π)/2π`, `v = (y + 1)/2` (Y-up, consistent with the frozen convention).
+    - [ ] `sample-point-layer`: Draw all training viewpoints; colors encode `best_axis` or per-view cost error.
+    - [ ] `live-camera-marker`: The current camera position plus the held-out cap boundary, which shows when the camera is extrapolating.
+  - **Done when:** coverage gaps and holdout regions are visible at a glance.
 
 ### Phase 4: Comparative Benchmarking (`compare`)
+
+- [ ] 🆕 **benchmark-scenario-suite**: Fixed matrix of scenes × trajectories × scales that every backend runs against (Difficulty: Low, Effort: Low — `include/nosp/benchmark/Scenario.hpp`, `src/benchmark/Scenario.cpp`, `assets/benchmarks/`) — plan: _pending_
+  - **Depends on:** `test-scene-generator`, `camera-orbit-generator`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `trajectory-set`: Full-sphere orbit, equatorial orbit, top-down cap (held-out), dolly zoom, and a random-walk flythrough.
+    - [ ] `scenario-manifest`: A JSON list of `(scene preset, scale, trajectory, frames)` stored with seeds.
+    - [ ] `recorded-trajectory-io`: Binary save and replay of trajectories, so that runs are identical across backends.
+  - **Done when:** the scenario matrix is versioned and replays bit-identically.
+
 - [ ] **comparison-harness**: Unified test harness executing side-by-side benchmarking across all spatial partition backends (Difficulty: Medium, Effort: Medium — `src/benchmark/ComparisonHarness.cpp`, `include/nosp/benchmark/ComparisonHarness.hpp`) — plan: `.ignore/implementation/plan_comparison_harness.md` (Stage 1, Item 1)
+  - **Depends on:** `benchmark-scenario-suite`, `baseline-static-partitioner`, `nosp-neural-index`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `backend-registry`: A factory registry (name → constructor + config); covers baselines, Indexicon, PCA, oriented, and NOSP M1/M2.
+    - [ ] `orbit-playback-runner`: Replay each trajectory; call `SetView` on view-dependent backends; collect per-frame metrics.
+    - [ ] `oracle-parity-checker`: Assert set equality per frame; on failure, dump the frame's camera and both ID sets.
+    - [ ] `fair-run-protocol`: Warm-up frames, randomized backend order per repetition, a pinned thread/affinity, and N repetitions.
+  - **Done when:** the whole matrix runs unattended from one command, with parity enforced.
+
 - [ ] **metrics-telemetry-collector**: Collect isolated CPU/GPU timings using Google Benchmark and Tracy profiler zones (Difficulty: Medium, Effort: Medium — `src/benchmark/MetricsCollector.cpp`, `include/nosp/benchmark/MetricsCollector.hpp`) — plan: `.ignore/implementation/plan_metrics_telemetry_collector.md` (Stage 1, Item 1)
+  - **Depends on:** `comparison-harness`, `cmake-target-architecture` (`BenchmarkMain.cpp` enables the target)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `benchmark-main`: Create `src/benchmark/BenchmarkMain.cpp`. CMake only builds `nosp_benchmark` once this file exists.
+    - [ ] `google-benchmark-cases`: `BENCHMARK_F` fixtures for Build, Update, and Query per backend × scale; `benchmark::DoNotOptimize` on the outputs.
+    - [ ] `traversal-counters`: Report node and primitive tests as `state.counters` alongside time.
+    - [ ] `tracy-profiler-instrumentation`: Zones `"Partition Query"`, `"Neural Inference"`, `"Instance Submission"`, and `"Split Rebuild"`.
+    - [ ] `gpu-timing`: GL timer queries around the draw submission (Tracy GPU zones or a raw `GL_TIME_ELAPSED`).
+    - [ ] `memory-usage-tracker`: `MemoryUsage()` plus peak working set (`GetProcessMemoryInfo` on Windows).
+  - **Done when:** the headless benchmark JSON contains time and counters for every backend × scale.
+
+- [ ] 🆕 **renderdoc-capture-validation**: Verify draw-call counts and instance counts on the GPU side for each backend (Difficulty: Low, Effort: Low — `src/benchmark/RenderDocHook.cpp`, `include/nosp/benchmark/RenderDocHook.hpp`) — plan: _pending_
+  - **Depends on:** `raylib-instanced-renderer`, `interactive-app-shell`
+  - **Spec:** arch §2 (Telemetry: RenderDoc)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `in-app-api-hook`: Load `renderdoc_app.h` when it is present; a hotkey triggers a single-frame capture.
+    - [ ] `capture-checklist`: Document the expected draw calls per frame and the instance count per draw, and verify them for each backend.
+    - [ ] `capture-archive`: Store captures under `.ignore/benchmark_results/captures/` with the scenario ID.
+  - **Done when:** one validated capture per backend is archived.
+
+- [ ] 🆕 **ablation-study-matrix**: Isolate which design choices actually produce the gains (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/ablations.py`, `src/benchmark/`) — plan: _pending_
+  - **Depends on:** `offline-headroom-evaluator`, `comparison-harness`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `encoding-ablation`: Compare Fourier vs. plain MLP input.
+    - [ ] `loss-ablation`: Compare hard CE + SmoothL1 vs. cost-aware loss.
+    - [ ] `dataset-size-curve`: Measure the efficiency ratio at N = 256, 1k, 4k, and 16k viewpoints.
+    - [ ] `ray-grid-sensitivity`: Check label stability at M = 16, 32, and 64 (does the argmin change?).
+    - [ ] `orientation-ablation`: Compare axis-aligned, PCA, and neural-oriented splits.
+    - [ ] `stabilizer-ablation`: Measure cost and rebuilds per second with and without the hysteresis.
+  - **Done when:** each ablation has a table row with a CI, and conclusions are written in the report.
+
 - [ ] **automated-report-exporter**: Generate publication-ready CSV and Markdown performance comparison reports (Difficulty: Low, Effort: Low — `src/benchmark/ReportExporter.cpp`, `include/nosp/benchmark/ReportExporter.hpp`) — plan: `.ignore/implementation/plan_automated_report_exporter.md` (Stage 1, Item 1)
+  - **Depends on:** `metrics-telemetry-collector`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `csv-table-generator`: Long-format CSV `(scenario, backend, metric, rep, value)` for downstream plotting.
+    - [ ] `summary-statistics-calculator`: Mean, median, P95, standard deviation, and a bootstrap 95% CI.
+    - [ ] `speedup-with-ci`: Speedup of NOSP vs. each baseline, with CIs, rather than bare ratios.
+    - [ ] `markdown-report-formatter`: Per-scenario tables plus a provenance header (git SHA, config hash, machine info).
+  - **Done when:** the report regenerates from raw CSV with one command into `.ignore/benchmark_results/`.
+
+- [ ] 🆕 **performance-acceptance-gate**: Automated pass/fail check of the project's stated targets (Difficulty: Low, Effort: Low — `src/benchmark/AcceptanceGate.cpp`) — plan: _pending_
+  - **Depends on:** `automated-report-exporter`
+  - **Spec:** `.ignore/nosp_architecture_model_view.md` §4 (Key Performance Targets)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `traversal-target`: ≥ 20% reduction in ray-box tests vs. static SAH on complex viewpoints.
+    - [ ] `latency-target`: Inference < 0.1 ms on GPU / < 0.5 ms on CPU (P99, not mean).
+    - [ ] `parity-target`: 100% oracle parity across the full scenario matrix.
+    - [ ] `allocation-target`: 0 heap allocations per frame in the steady state (alloc-guard run of the replay).
+    - [ ] `gate-output`: A machine-readable verdict plus a Markdown summary; a non-zero exit code on failure.
+  - **Done when:** the gate runs as the final step of `scripts/run_benchmarks.ps1`.
+
+### Phase 5: Research Extensions (Stretch — start only after M2 passes)
+
+- [ ] 🆕 **model-hot-reload**: Swap ONNX models at runtime when the file changes, without frame hitches (Difficulty: Medium, Effort: Low — `src/neural/ModelHotReload.cpp`) — plan: _pending_
+  - **Depends on:** `onnxruntime-runtime-bridge`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `file-watch`: Poll file timestamps at a fixed cadence.
+    - [ ] `background-session-build`: Build the new `Ort::Session` on a worker thread, validate its metadata, then swap atomically at a frame boundary.
+  - **Done when:** a model swap causes no frame over 2× the median frame time.
+
+- [ ] 🆕 **online-retraining-trigger**: Drift-triggered offline retraining launched from the engine (Difficulty: Medium, Effort: Medium — `src/neural/RetrainTrigger.cpp`) — plan: _pending_
+  - **Depends on:** `model-hot-reload`, `offline-headroom-evaluator`
+  - **Spec:** `.ignore/Model architecture/cpp_training_pipeline.md` §4 (Approach 3: subprocess)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `drift-metric`: Spot-check the predicted vs. brute-force cost on sampled live views in the background.
+    - [ ] `sample-accumulator`: Append newly labeled views to a dataset shard using the schema contract.
+    - [ ] `subprocess-launch`: Launch the trainer non-blockingly (`CreateProcess`, not `std::system`) and hot-reload on completion.
+  - **Done when:** an injected cost regression triggers retraining and recovery end-to-end.
+
+- [ ] 🆕 **tinybvh-backend**: Add `jbikker/tinybvh` (binned SAH, SBVH, CWBVH) as a high-quality BVH baseline (Difficulty: Medium, Effort: Low — `src/spatial/TinyBVHIndex.cpp`) — plan: _pending_
+  - **Depends on:** `baseline-static-partitioner`
+  - **Spec:** `.ignore/Spatial partitioning/candidate_libraries_and_parameter_experiments.md` §1
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `vendor-and-wire`: Vendor the header plus a CMake interface target.
+    - [ ] `adapter-and-parity`: A `SpatialIndex` adapter plus an oracle parity test.
+    - [ ] `sbvh-ray-cost-baseline`: Score SBVH with the ray-cost profiler; it is the strongest view-agnostic opponent.
+  - **Done when:** tinybvh appears in the comparison report.
+
+- [ ] 🆕 **cross-mesh-generalization**: Condition the predictor on geometry descriptors so that one model serves multiple meshes (Difficulty: Hard, Effort: High — `tools/training/`) — plan: _pending_
+  - **Depends on:** `view-conditioned-parameter-predictor`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `multi-mesh-dataset`: Generate datasets for ≥ 5 meshes using the same schema.
+    - [ ] `leave-one-mesh-out`: Evaluate the efficiency ratio on an unseen mesh.
+  - **Done when:** the leave-one-out efficiency ratio is reported.
+
+### Phase 6: Tracker & Documentation Hygiene
+
+- [ ] 🆕 **plan-backfill-for-new-entries**: Draft a `plan_<name>` implementation plan for every 🆕 entry using the Plan Prompt in `WORKFLOW_PROMPTS.md` §1 (Difficulty: Low, Effort: Medium — `.ignore/implementation/`) — plan: _pending_
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `phase0-plans`: Plans for every Phase 0 🆕 entry first, since they block everything else.
+    - [ ] `critical-path-plans`: Plans for `instrumented-traversal-kernel`, `split-constrained-bvh-builder`, `dataset-schema-contract`, and `offline-headroom-evaluator`.
+    - [ ] `relink-entries`: Replace `plan: _pending_` with the real `— plan: ... (Stage 1, Item 1)` link.
+  - **Done when:** `node .ignore/scripts/todo-entries.mjs open --top --plan without` returns only Phase 5/6 entries.
+
+- [ ] 🆕 **subcategory-sync**: Mirror 🆕 entries and expanded sub-tasks into the matching `todo_*.md` files (Difficulty: Low, Effort: Low — `.ignore/todo/`) — plan: _pending_
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `assign-categories`: Assign each entry to a file (Phase 0 → new `todo_foundations.md`; Phase 1B → `todo_spatial_splitting.md`; and so on).
+    - [ ] `move-scaffolding-entry`: `scripts-specialization-scaffolding` currently lives in `todo_raylib_integration.md`; move it to `todo_foundations.md`.
+    - [ ] `index-update`: Add `todo_foundations.md` to the Sub-Category Index above.
+  - **Done when:** every top-level entry here appears in exactly one sub-category file.
+
+- [ ] 🆕 **tracker-validation-routine**: Run the tracker integrity scripts after every tracker edit (Difficulty: Low, Effort: Low — `.ignore/scripts/`) — plan: _pending_
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `orphan-reference-check`: `node .ignore/scripts/check-orphan-references.js` reports 0 broken references.
+    - [ ] `orphan-plan-check`: `node .ignore/scripts/check-orphaned-plans.js` reports 0 orphaned plans.
+    - [ ] `stats-snapshot`: `node .ignore/scripts/todo-entries.mjs both --stats` output is recorded in the commit message.
+  - **Done when:** both checks are clean on the current tracker.

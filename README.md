@@ -41,9 +41,11 @@ NOSP-/
 │   ├── Indexicon-.../       # Indexicon single-file spatial templates
 │   ├── Octree/              # attcs/Octree (OrthoTree)
 │   ├── bvh/                 # madmann91/bvh header-only library
-│   └── sparse_spatial_hash/ # queelius/sparse_spatial_hash
+│   ├── sparse_spatial_hash/ # queelius/sparse_spatial_hash
+│   └── 3d/bunny.obj.txt     # Stanford Bunny target mesh (.txt because *.obj is git-ignored)
 ├── scripts/                 # Convenience Build, Run, Setup & Benchmark Scripts
 ├── .ignore/                 # System Architecture, Task Backlogs & Staged Plans
+│   ├── design_intent.md     # Author's intent (model/view figure) & precedence rules
 │   ├── architectural_solution.md
 │   ├── todo/                # Sub-task backlogs (camera, spatial, models, render, benchmark)
 │   ├── implementation/      # 23 Staged implementation plans

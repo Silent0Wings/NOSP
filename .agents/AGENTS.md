@@ -19,7 +19,8 @@
    - Reserved exclusively for Python 3 / PyTorch training scripts, dataset generators, model architectures (Model 1 Generalizer, Model 2 Learned LUT), and ONNX export/validation utilities.
 
 3. **`assets/` (Static & Runtime Assets)**
-   - `assets/models/` — 3D test meshes (`.obj`, `.gltf`, `.msh` e.g., Stanford Bunny, test scene geometries).
+   - `assets/models/` — Additional 3D test meshes (`.obj`, `.gltf`, `.msh`, test scene geometries).
+   - **Canonical target mesh:** the Stanford Bunny at `external/3d/bunny.obj.txt` (OBJ content, `.txt` extension because `*.obj` is git-ignored). Raylib's `LoadModel` will not recognize the extension, so parse it as OBJ directly. Design intent and precedence rules: `.ignore/design_intent.md`.
    - `assets/neural/` — Trained and validated `.onnx` inference graph artifacts (`nosp_model1_general.onnx`, `nosp_model2_lut.onnx`).
 
 4. **`external/` (Third-Party Dependencies)**
