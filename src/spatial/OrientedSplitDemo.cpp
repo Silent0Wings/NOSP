@@ -319,6 +319,20 @@ void HandleMouseOrbit(Camera3D& cam) {
     }
 }
 
+void DrawSceneGeometry(const std::vector<Triangle>& tris, const nosp::spatial::detail::OrientedFrame& frame) {
+    const Color kColLeft = { 120, 190, 255, 255 };  // -Z local side
+    const Color kColRight = { 255, 170, 90, 255 }; // +Z local side
+    for (const auto& t : tris) {
+        const Vector3 center = { (t.v0.x + t.v1.x + t.v2.x) * (1.0f / 3.0f),
+                                 (t.v0.y + t.v1.y + t.v2.y) * (1.0f / 3.0f),
+                                 (t.v0.z + t.v1.z + t.v2.z) * (1.0f / 3.0f) };
+        const float dot = Vector3DotProduct(Vector3Subtract(center, frame.centroid), frame.normal);
+        const Color col = (dot <= 0.0f) ? kColLeft : kColRight;
+        DrawTriangle3D(t.v0, t.v1, t.v2, col);
+        DrawTriangle3D(t.v0, t.v2, t.v1, col);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -340,8 +354,8 @@ int main() {
 
     auto frame = nosp::spatial::detail::BuildFrame(sceneBounds, normal);
 
-    bool pcaView = true;
-    bool showBoxes = false; // default off so 3D Bunny object is clearly visible
+    bool pcaView = false; // default to Oriented wrapper view so plane & rotated partition are active
+    bool showBoxes = false;
     std::vector<std::size_t> visible;
     visible.reserve(boxes.size());
     std::vector<std::uint8_t> visibleFlag(boxes.size());
@@ -362,12 +376,15 @@ int main() {
     while (!WindowShouldClose()) {
         HandleMouseOrbit(cam);
 
+        const float dt = GetFrameTime();
         if (IsKeyPressed(KEY_TAB)) pcaView = !pcaView;
         if (IsKeyPressed(KEY_B)) showBoxes = !showBoxes;
-        if (IsKeyPressed(KEY_Q)) yawRad -= 0.10f;
-        if (IsKeyPressed(KEY_E)) yawRad += 0.10f;
-        if (IsKeyPressed(KEY_W)) pitchRad += 0.10f;
-        if (IsKeyPressed(KEY_S)) pitchRad -= 0.10f;
+
+        // Continuous smooth rotation while holding keys
+        if (IsKeyDown(KEY_Q)) yawRad -= 1.5f * dt;
+        if (IsKeyDown(KEY_E)) yawRad += 1.5f * dt;
+        if (IsKeyDown(KEY_W)) pitchRad += 1.5f * dt;
+        if (IsKeyDown(KEY_S)) pitchRad -= 1.5f * dt;
         if (IsKeyPressed(KEY_R)) { yawRad = 0.0f; pitchRad = 0.0f; }
         if (IsKeyPressed(KEY_ESCAPE)) break;
 
@@ -401,8 +418,8 @@ int main() {
         BeginMode3D(cam);
         DrawGrid(24, 1.0f);
 
-        // Render solid lit 3D Stanford Bunny model with wireframe overlay
-        DrawModel(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
+        // Render side-classified 3D Stanford Bunny geometry with wireframe overlay
+        DrawSceneGeometry(tris, frame);
         DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
 
         if (showBoxes) {
