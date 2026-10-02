@@ -242,8 +242,8 @@ public:
     /// Renders all active gizmo components. Safe to call headlessly (no-ops if window not ready).
     void Render(const Camera3D& camera);
 
-    void RenderBoundingBoxes();
-    void RenderHierarchyTiers();
+    void RenderBoundingBoxes(const Camera3D& camera);
+    void RenderHierarchyTiers(const Camera3D& camera);
     void RenderOrientedAxes();
     void RenderOrientedBoxes();
     void RenderSplitPlanes();
@@ -251,8 +251,14 @@ public:
     void RenderTrajectory();
 
     // --- Static Direct Drawing Utilities -------------------------------------
-    /// Draw a 12-edge 3D wireframe bounding box
-    static void DrawWireBoundingBox(const BoundingBox& box, Color color, float thickness = 1.0f);
+    /// Draw a 12-edge 3D wireframe bounding box.
+    /// \param thickness Stroke weight; values above 1 switch to a cuboid wire
+    ///        pass because Raylib's DrawLine3D is fixed at 1px.
+    /// \param camera Non-null enables the weighted pass; nullptr always draws
+    ///        the plain 1px 12-segment wireframe.
+    static void DrawWireBoundingBox(const BoundingBox& box, Color color,
+                                    float thickness = 1.0f,
+                                    const Camera3D* camera = nullptr);
 
     /// Draw 3D oriented coordinate axes (RGB = XYZ)
     static void DrawAxes(const Vector3& origin, const Vector3& x, const Vector3& y,
