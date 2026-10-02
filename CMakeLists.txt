@@ -215,6 +215,35 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_slicer_tests PRIVATE raylib)
 
     add_test(NAME mesh_splitter COMMAND nosp_slicer_tests)
+
+    # Separate executable: each test file owns its own main().
+    add_executable(nosp_builder_tests
+        tests/spatial/test_split_constrained_builder.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+    )
+    target_include_directories(nosp_builder_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_builder_tests PRIVATE raylib)
+
+    add_test(NAME split_constrained_builder COMMAND nosp_builder_tests)
+
+    # Separate executable: viewpoint metric profiler test suite.
+    add_executable(nosp_profiler_tests
+        tests/camera/test_viewpoint_metric_profiler.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+        src/spatial/TraversalKernel.cpp
+    )
+    target_include_directories(nosp_profiler_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_profiler_tests PRIVATE raylib)
+
+    add_test(NAME viewpoint_metric_profiler COMMAND nosp_profiler_tests)
 endif()
 
 # -----------------------------------------------------------------------------

@@ -1,0 +1,80 @@
+#pragma once
+
+#include "nosp/Core.hpp"
+#include "nosp/spatial/MeshSplitter.hpp"   // SplitPlane (Triangle via TraversalKernel)
+#include "nosp/spatial/TraversalKernel.hpp" // FlatBVH, BvhNode, kMaxStackDepth
+
+#include <cstdint>
+#include <span>
+#include <vector>
+
+namespace nosp::spatial {
+
+/// Minimal build configuration.
+///
+/// FROZEN LOCAL COPY pending the `partition-config-schema` task (tracker
+/// Depends-on edge deferred; same pattern as `Triangle` in
+/// TraversalKernel.hpp). When PartitionConfig.hpp lands this becomes an
+/// alias and the fields map 1:1. See
+/// plan_split_constrained_bvh_builder.md section 4.1.
+struct BuildConfig {
+    std::uint16_t leafSize = 4;    ///< Max primitives per leaf [1, 64]
+    std::uint16_t binCount = 16;   ///< Centroid buckets per axis [2, 64]
+    std::uint16_t maxDepth = 48;   ///< Hard depth cap (clamped to kMaxStackDepth-1)
+    float traversalCost = 1.0f;    ///< Ct: node traversal cost (spec default 1.0)
+    float intersectionCost = 1.2f; ///< Ci: primitive intersection cost (1.2)
+};
+
+/// Reusable build arena: capacities survive across builds, contents do not.
+/// Reserve once per worker; every Build*() clears and reuses storage, so a
+/// warm arena performs zero heap allocations per build (R3).
+struct BuildArena {
+    std::vector<BvhNode> nodes;                ///< Emission buffer (preorder)
+    std::vector<std::uint32_t> indices;        ///< Scratch: current primitive set
+    std::vector<std::uint32_t> centroidsOrder; ///< Scratch: binning order
+    std::vector<float> centroids;              ///< Scratch: 3N centroid coords
+
+    /// Idempotent growth: reserves enough for a build over \p triangleCount
+    /// triangles. Called once at Build* entry; mid-build growth is a bug
+    /// (asserted in debug).
+    void Reserve(std::uint32_t triangleCount) noexcept;
+
+    /// Drop contents, keep capacity.
+    void Reset() noexcept;
+};
+
+/// Binned-SAH BVH builder with a forced-root-split overload.
+///
+/// One builder, two entry points (spec: supervised_brute_force_search_pipeline
+/// section 2): BuildDefaultSAH is the unconstrained baseline; BuildWithSplit
+/// forces the ROOT plane to a candidate and recurses with identical SAH, so
+/// only the root decision varies between candidates.
+///
+/// Determinism (R6): identical inputs + config produce bit-identical output.
+/// SAH ties break by (axis, binBoundary) ascending; no unordered containers,
+/// no timing, no parallelism.
+///
+/// Output contract (R5): preorder `FlatBVH` consumable by
+/// instrumented-traversal-kernel's TraverseRay/TraceRaySet directly.
+/// Every input triangle appears exactly once across leaf ranges (R7).
+class SplitConstrainedBuilder {
+public:
+    /// Unconstrained binned-SAH baseline.
+    /// Returns a view into \p arena (arena owns storage; valid until the
+    /// next Build* call on the same arena).
+    [[nodiscard]] static FlatBVH BuildDefaultSAH(std::span<const Triangle> tris,
+                                                 const BuildConfig& cfg,
+                                                 BuildArena& arena);
+
+    /// Root split FORCED to \p rootPlane (axis-aligned OR oriented, R2/R4);
+    /// both children recurse with standard binned SAH.
+    /// Degenerate roots (one side empty, e.g. t=0/1 candidates) fall back to
+    /// a single-leaf tree with a one-shot stderr log — never a childless
+    /// internal node, never a silent empty tree.
+    [[nodiscard]] static FlatBVH BuildWithSplit(std::span<const Triangle> tris,
+                                                const SplitPlane& rootPlane,
+                                                const BuildConfig& cfg,
+                                                BuildArena& arena);
+};
+
+} // namespace nosp::spatial
