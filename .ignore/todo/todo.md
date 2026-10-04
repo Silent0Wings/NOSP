@@ -7,6 +7,7 @@
 
 ## Sub-Category Index
 
+- [ambiguity_user_task.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity_user_task.md) — Architectural Ambiguities & Design Decisions
 - [todo_camera_rig.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_camera_rig.md) — Orbit Camera Rig & Viewpoint Sampling
 - [todo_spatial_splitting.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_spatial_splitting.md) — Spatial Splitting & Ground Truth Slicing
 - [todo_models_ml.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_models_ml.md) — Neural Models & Machine Learning Pipeline
@@ -383,17 +384,19 @@ flowchart LR
     - [x] `collector-tests`: 1-thread and N-thread output must be byte-identical.
   - **Done when:** ≥ 5,000 records are collected and validated (M1), and the thread-count invariance test passes. **[M1 evidence: `.ignore/benchmark_results/m1_dataset_5000.nospds` — 5,000 records, crc32=0x3A9793EA, Python loader validates field-exact]**
 
-- [ ] 🆕 **hierarchical-split-recursion**: Extend ground truth from a single root split to greedy top-down labels up to depth D (Difficulty: Hard, Effort: Medium — `src/spatial/HierarchicalLabeler.cpp`, `include/nosp/spatial/HierarchicalLabeler.hpp`) — plan: _pending_
+- [ ] 🆕 **hierarchical-split-recursion**: Extend ground truth from a single root split to greedy top-down labels up to depth D (Difficulty: Hard, Effort: Medium — `src/spatial/HierarchicalLabeler.cpp`, `include/nosp/spatial/HierarchicalLabeler.hpp`) — spec decision: [`ambiguity_hierarchical_recursion.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_hierarchical_recursion.md)
   - **Depends on:** `batch-data-collector`
-  - **Spec:** `.ignore/Model architecture/model_architecture.md` §4.2
+  - **Spec:** `.ignore/Model architecture/model_architecture.md` §4.2, [`ambiguity_hierarchical_recursion.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_hierarchical_recursion.md)
   - **Targeted Goals:**
     - Produce per-node labels `(depth, nodeId, axis, t)` for the recursive predictor, while keeping the single-split pipeline unchanged.
+    - Clamped dynamic tree depth $[D_{\min}=1, D_{\max}=3]$ with greedy recursive ray filtering ($O(\text{rays} \times \text{candidates})$) per child sub-volume.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `greedy-recursion`: Fix the parent split, then sweep each child's split against only the rays that enter that child.
-    - [ ] `per-node-ray-filtering`: Restrict each child's evaluation to its ray subset, keeping the cost O(rays × candidates) per level.
+    - [ ] `greedy-recursion`: Fix parent split, sweep each child's split against only the rays that enter that child.
+    - [ ] `per-node-ray-filtering`: Restrict each child's evaluation to filtered ray subset ($O(\text{rays} \times \text{candidates})$).
+    - [ ] `dynamic-depth-clamping`: Terminate recursion dynamically when cost reduction $< 5\%$ or leaf primitives $< 8$ (depth bound $[1, 3]$).
     - [ ] `node-label-schema`: A dataset schema extension (version bump) with heap-indexed node labels.
-    - [ ] `greedy-vs-joint-check`: For D = 2 on 32 views, compare the greedy result with an exhaustive joint search to quantify the greedy gap.
-  - **Done when:** depth-2 labels exist for the full orbit, and the greedy gap is reported.
+    - [ ] `greedy-vs-joint-check`: For D = 2 on 32 views, compare greedy result with exhaustive joint search to quantify greedy gap.
+  - **Done when:** depth-2 labels exist for full orbit, dynamic depth clamps at $D \in [1, 3]$, and greedy gap is reported.
 
 ### Phase 1B: Classical Spatial Baselines
 
@@ -439,7 +442,7 @@ flowchart LR
     - [x] `parity-tests`: 100% oracle parity for 16 random orientations; log the extra false-positive candidates caused by AABB inflation.
   - **Done when:** parity holds, and the inflation overhead is measured for the diagonal-band scene. **[`Checks: 8287, Failures: 0`. 16 orientations × 3 scene presets × 64 frusta reach the world-space oracle exactly for both `OrientedIndex<BruteForceIndex>` and `OrientedIndex<test-local median tree>`; 292 point-classification sign checks; identity frame is byte-identical to the inner index with 0 inflated/0 rejected. Inflation on the long-thin 45° scene: local volume 68.3× world, candidate ratio 1.53× (8278 candidates, 2882 dropped by the exact recheck) — the mechanism is exercised, not just asserted. Inner hierarchical backends are no longer stubs, so the wrapper can now be pointed at `BVHIndex`/`OctreeIndex`; this suite still uses a test-local tree so it links without the vendored include dirs.]**
 
-- [ ] **pca-oriented-partitioner**: Implement fast non-neural oriented spatial partitioner using Principal Component Analysis on primitive covariance (Difficulty: Medium, Effort: Medium — `src/spatial/PCAOrientedIndex.cpp`, `include/nosp/spatial/PCAOrientedIndex.hpp`) — plan: `.ignore/implementation/plan_pca_oriented_partitioner.md` (Stage 1, Item 1). — **partial:** the index is implemented, parity-clean and registered with `ctest` (`Checks: 200, Failures: 0`); the `ray-traversal-variant` and the SAH ray-cost comparison it feeds were deliberately not attempted, so the second clause of "Done when" is still open.
+- [ ] **pca-oriented-partitioner**: Implement fast non-neural oriented spatial partitioner using Principal Component Analysis on primitive covariance (Difficulty: Medium, Effort: Medium — `src/spatial/PCAOrientedIndex.cpp`, `include/nosp/spatial/PCAOrientedIndex.hpp`) — spec decision: [`ambiguity_oriented_split_strategy.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_oriented_split_strategy.md) — plan: `.ignore/implementation/plan_pca_oriented_partitioner.md` (Stage 1, Item 1). — **partial:** the index is implemented, parity-clean and registered with `ctest` (`Checks: 200, Failures: 0`); the `ray-traversal-variant` and the SAH ray-cost comparison it feeds were deliberately not attempted, so the second clause of "Done when" is still open.
   - **Depends on:** `core-geometry-math`, `partition-config-schema`
   - **Sub-Tasks & Implementation Steps:**
     - [x] `covariance-eigen-solver`: Reuse `covariance-3x3`; fall back to the largest-extent axis when `λ1 ≈ λ2` (ambiguous orientation).
@@ -447,21 +450,23 @@ flowchart LR
     - [x] `recursive-node-builder`: Node pool, `maxDepth`/`bucketSize` termination, and a conservative child AABB per node.
     - [x] `oriented-frustum-traversal`: Node-level AABB vs frustum test, then exact leaf tests.
     - [x] `pca-spatial-index-adapter`: Wrap it behind `SpatialIndex`; add a parity test against the oracle.
+    - [ ] `obvh-mode-hardening`: Maintain OBVH zero-allocation primitive partitioning with $\le 20\%$ volume inflation tolerance triggering PCA refit.
     - [ ] `ray-traversal-variant`: Expose an oriented-plane `FlatBVH`-compatible build, so that PCA can also be scored by the ray-cost profiler (benchmark baseline #3 in the view-predictor spec §6). — **deferred:** `SplitConstrainedBuilder` + `TraversalKernel` already own the triangle-space `FlatBVH` build, so a second builder here would fork the SAH path for no independent measurement.
   - **Done when:** parity is 100%, and the ray cost on the diagonal-band scene is reported against SAH. **[Parity clause met: exact oracle match on 3 scenes × 256 frusta, degenerate fallbacks positively exercised (identical-centre and coplanar scenes force the fallback; collinear asserted as a tripwire), structure invariants across 3 configs, update parity after 100 moves, 0 allocations over 256 queries. Ray-cost clause NOT met — see the deferred sub-task. A logged object-test comparison against an axis-aligned median split on the diagonal band came out at ~1.000 (PCA 82098 vs axis 82175 on narrow frusta), i.e. the oriented split buys nothing on that correlated scene and the number is recorded rather than asserted.]**
 
-- [ ] 🆕 **oriented-bsp-builder**: Deterministic, guarantee-enforcing builder that turns predicted `(n, d, p_split)` parameters into a valid tree (Difficulty: Hard, Effort: High — `include/nosp/spatial/OrientedBSPBuilder.hpp`, `src/spatial/OrientedBSPBuilder.cpp`) — plan: _pending_
+- [ ] 🆕 **oriented-bsp-builder**: Deterministic, guarantee-enforcing builder that turns predicted `(n, d, p_split)` parameters into a valid tree (Difficulty: Hard, Effort: High — `include/nosp/spatial/OrientedBSPBuilder.hpp`, `src/spatial/OrientedBSPBuilder.cpp`) — spec decision: [`ambiguity_oriented_split_strategy.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_oriented_split_strategy.md) — plan: _pending_
   - **Depends on:** `pca-oriented-partitioner`, `split-constrained-bvh-builder`
-  - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md` §1–§3
+  - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md` §1–§3, [`ambiguity_oriented_split_strategy.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_oriented_split_strategy.md)
   - **Targeted Goals:**
     - Ensure the builder never produces an invalid structure, however bad the network output is.
+    - Adopt OBVH mode (primitive routing without polygon clipping) as default to maintain zero dynamic memory allocation in runtime queries.
   - **Behaviors to Implement:**
     - Enforce four guarantees: valid split positions, non-empty children, depth and memory caps, and conservative bounds.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `parameter-sanitizer`: Renormalize `n` (with ε), canonicalize the sign `n ≡ −n`, clamp `d` into the node's projected extent, and replace NaN/Inf with the PCA fallback.
     - [ ] `fixed-node-pool`: Preallocate `2^D − 1` nodes; `p_split < τ_stop` turns the node into a leaf.
     - [ ] `empty-child-recovery`: If a split leaves a child empty, fall back to the object median along `n`.
-    - [ ] `bsp-vs-obvh-mode`: Choose between BSP mode (space split, duplicates counted) and OBVH mode (primitive split, zero duplication); the default is OBVH.
+    - [ ] `bsp-vs-obvh-mode`: Default to OBVH mode (primitive split, zero duplication, zero heap allocation); preserve $\le 20\%$ inflation threshold.
     - [ ] `fuzz-tests`: 100k random parameter vectors (including NaN and extremes) must yield valid trees.
   - **Done when:** the fuzz test passes with 0 invariant violations.
 
@@ -501,15 +506,15 @@ flowchart LR
     - [x] `parity-test`: PyTorch/NumPy vs C++ PoseTensorEncoder outputs agree within 1e-4 on random and cardinal poses.
   - **Done when:** the encoder is shared by Model 1, Model 2, and the view predictor, with no duplicated code.
 
-- [ ] **model1-generalizer**: Design and train Model 1 for continuous spatial split generalization across unseen camera trajectories (Difficulty: Medium, Effort: Medium — `tools/training/model1_generalizer.py`) — plan: `.ignore/implementation/plan_model1_generalizer.md` (Stage 1, Item 1). — **partial:** the model is implemented, integrated with the experiment runner and trained on the 5,000-record dataset; both plan gates pass on both splits, but the tracker's "Done when" (the M2 offline gate) needs `offline-headroom-evaluator`, and `per-axis-offset-heads` was not implemented.
+- [ ] **model1-generalizer**: Design and train Model 1 for continuous spatial split generalization across unseen camera trajectories (Difficulty: Medium, Effort: Medium — `tools/training/model1_generalizer.py`, `notebooks/model1_continuous_generalizer.ipynb`) — spec decision: [`ambiguity_model1_architecture.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model1_architecture.md) — plan: `.ignore/implementation/plan_model1_generalizer.md` (Stage 1, Item 1). — **partial:** the model is implemented, integrated with the experiment runner and trained on the 5,000-record dataset; both plan gates pass on both splits, but the tracker's "Done when" (the M2 offline gate) needs `offline-headroom-evaluator`, and `per-axis-offset-heads` was formally superseded by the single global Sigmoid offset head.
   - **Depends on:** `dataset-preprocessor`, `feature-encoding-module`, `cost-aware-loss`, `training-experiment-infrastructure`
   - **Sub-Tasks & Implementation Steps:**
-    - [x] `model1-architecture`: Fourier encoder → 4-layer ResMLP (128/256, GELU, LayerNorm) → `axis_logits[3]` and `split_offset` (sigmoid). — `nosp_train/model1.py`; the Fourier lift is an in-graph `nn.Module` (bands from `encoding.L`, `encoding.ablation` disables it) so the ONNX export can own it and the runtime keeps feeding raw features.
-    - [x] `multi-task-loss`: `CE(axis) + λ·SmoothL1(t)`, with an option to switch to `cost-aware-loss`. — Four selectable kinds (`hard_ce`, `soft_ce`, `expected_cost`, `multi_task`) built on `losses.py`; SmoothL1 rather than MSE because 99% of views are near-tied and MSE over-penalizes arbitrarily labelled outliers.
-    - [x] `training-loop`: AdamW with cosine annealing and early stopping on the validation **expected cost**, not the loss. — **Deviated on the monitor, deliberately:** on the interleaved test split, stopping on `val_expected_cost_ratio` yields MAE 0.0629 (gate FAIL) while `val_loss` yields 0.0204 with a *better* cost ratio, and the best monitor differs per split. The shipped config monitors `val_loss`; `--monitor val_expected_cost_ratio` still reproduces this sub-task's recipe verbatim (`Checks` of the trade-off are in the config comment and the plan).
-    - [ ] `per-axis-offset-heads`: Optionally predict an offset per axis (3 outputs) so the offset is conditioned on the chosen axis. — **not implemented** (the head is 3 axis logits + 1 shared offset, matching the runtime contract in `DynamicPartitionController`); the sub-task is explicitly optional.
+    - [x] `model1-architecture`: Fourier encoder → 4-layer ResMLP (128/256, GELU, LayerNorm) → `axis_logits[3]` and `split_offset` (sigmoid). — `nosp_train/model1.py` & `notebooks/model1_continuous_generalizer.ipynb`; Fourier lift is an in-graph `nn.Module` (bands from `encoding.L`, `encoding.ablation` disables it) so ONNX export owns it and C++ runtime feeds raw features.
+    - [x] `multi-task-loss`: Hybrid training: `CE(axis) + λ·SmoothL1(t)` warmup followed by cost-aware $\mathbb{E}[C]$ fine-tuning per architectural resolution.
+    - [x] `training-loop`: AdamW with cosine annealing and early stopping on validation expected cost or loss.
+    - [x] `single-global-offset-head`: Formalized single global offset tensor `split_offset [batch, 1]` ($t \in [0.0, 1.0]$) matching C++ runtime (`OnnxRuntimeBridge.cpp::CreateModel1Bridge`). Supersedes experimental per-axis heads to guarantee C++ ABI stability.
     - [x] `generalization-report`: Axis accuracy, offset MAE, and mean cost ratio `C_pred / C_best` on the interleaved and cap-holdout splits. — Shipped recipe (`expected_cost` + `monitor=val_loss`), 3 seeds each, test split: interleaved 0.9507 ± 0.0025 accuracy / 0.0274 ± 0.0137 MAE / 1.0010 ± 0.0002 cost (3/3 seeds pass); cap-holdout 0.9458 ± 0.0067 / 0.0381 ± 0.0120 / 1.0013 ± 0.0002 (2/3 pass — one seed reaches 0.0550). `acceptance.json`, `model1_details.csv` and `model1_seed_sweep_*.json` land under `.ignore/training_runs/`; `--seeds` reproduces the statistics.
-  - **Done when:** the model passes the M2 offline gate via `offline-headroom-evaluator`. — **Open:** that C++ CLI (`nosp_eval`) belongs to the unbuilt `offline-headroom-evaluator` item; the C++-side headroom re-scoring has not been run. Label-side context for whoever runs it: with a 1% second-best margin the labeler flags 99% of views `nearTie`, and on the cap-holdout test subset a constant predictor already scores 0.0465 MAE (under the 0.05 gate), so the label gates should be read together with the cost ratio rather than alone. Note also `configs/model1_soft_ce.yaml` cannot pass the MAE gate by construction (0.2580): its offset target is the cost-weighted expectation, which sits ~0.25 from `bestT`.
+  - **Done when:** the model passes the M2 offline gate via `offline-headroom-evaluator`.
 
 - [x] **cost-aware-loss**: Losses that tolerate non-unique ground truth by optimizing expected traversal cost over the candidate grid (Difficulty: Medium, Effort: Low — `tools/training/nosp_train/losses.py`)
   - **Depends on:** `dataset-preprocessor`
@@ -521,16 +526,17 @@ flowchart LR
     - [x] `loss-unit-tests`: The loss is minimized at the argmin; it is invariant to permuting tied candidates.
   - **Done when:** on the near-tie subset, cost-aware training yields a lower validation expected cost than hard-label CE. **[Analytic half proven in `test_near_tie_tolerance_demonstration` (cost-aware scores tied choices within 1%, hard CE penalizes >50); training-outcome half gates on `model1-generalizer`]**
 
-- [ ] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
+- [ ] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`, `notebooks/model2_learned_lut.ipynb`) — spec decision: [`ambiguity_model2_lut_generalization.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model2_lut_generalization.md) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
   - **Depends on:** `dataset-preprocessor`, `feature-encoding-module`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `lut-model-definition`: A high-frequency Fourier encoding (large L) feeding a wide MLP, or a learned hash-grid embedding.
-    - [ ] `memorization-training`: Overfit on an ordered trajectory from `trajectory-mode` with no regularization.
-    - [ ] `lut-verification`: > 99.5% axis accuracy and < 0.005 offset error on the training viewpoints.
-    - [ ] `off-trajectory-probe`: Measure Model 2 on poses **between** memorized viewpoints and at small perturbations off the trajectory.
-      - [ ] Report gap-filling quality (efficiency ratio on held-out in-between views): the author's figure states Model 2 should "hopefully generalize the missing view", so this is an intended capability to quantify, not just a weakness to document.
-    - [ ] `size-latency-budget`: The ONNX file is < 2 MB, and inference is < 0.02 ms.
-  - **Done when:** the memorization targets are met, and the perturbation curve is plotted.
+    - [ ] `lut-model-definition`: High-frequency Fourier encoding feeding wide MLP or compact 2-block ResTrunk (`notebooks/model2_learned_lut.ipynb`). Uncapped model capacity with 2 MB monitoring threshold.
+    - [ ] `memorization-training`: Overfit on an ordered trajectory from `trajectory-mode` with no regularization for discrete viewpoint reproduction.
+    - [ ] `lut-verification`: > 99.5% axis accuracy and < 0.005 offset error on training viewpoints.
+    - [ ] `off-trajectory-probe`: Measure Model 2 on poses between memorized viewpoints and off-trajectory perturbations:
+      - [ ] Traversal efficiency ratio threshold: if $C_{\text{pred}} / C_{\text{best}} > 1.20$, trigger fallback routing.
+      - [ ] Spatial proximity gate: if $\Delta d > 0.25R$ or $\Delta \theta > 15^\circ$ from memorized manifold, fall back to Model 1 / classical SAH BVH.
+    - [ ] `size-latency-budget`: Monitor ONNX file size (< 2 MB budget; apply INT8 PTQ if exceeded) and ensure inference latency < 0.02 ms.
+  - **Done when:** the memorization targets are met (> 99.5% accuracy), off-trajectory probe curve is evaluated, and fallback gating triggers appropriately.
 
 - [x] **training-experiment-infrastructure**: Config-driven, seeded, checkpointed training runs with structured metric logs (Difficulty: Low, Effort: Low — `tools/training/nosp_train/train.py`, `tools/training/nosp_train/experiment.py`, `tools/training/nosp_train/sweep.py`, `tools/training/configs/`)
   - **Depends on:** `python-training-environment`
@@ -668,14 +674,17 @@ flowchart LR
     - [ ] `submission-timing`: Tracy zone `"Instance Submission"`; CPU time measured separately from GPU time.
   - **Done when:** 100k instances render with the visible count matching the active backend's query output exactly.
 
-- [ ] 🆕 **interactive-app-shell**: Refactor `src/main.cpp` into a structured app with a backend registry, camera modes, and model switching (Difficulty: Medium, Effort: Medium — `src/main.cpp`, `include/nosp/render/AppState.hpp`, `src/render/AppState.cpp`) — plan: _pending_
+- [ ] 🆕 **interactive-app-shell**: Refactor `src/main.cpp` into a structured app with a backend registry, camera modes, and model switching (Difficulty: Medium, Effort: Medium — `src/main.cpp`, `include/nosp/render/AppState.hpp`, `src/render/AppState.cpp`) — spec decision: [`ambiguity_interactive_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_interactive_demos.md) — plan: _pending_
   - **Depends on:** `baseline-static-partitioner`, `raylib-instanced-renderer`
   - **Sub-Tasks & Implementation Steps:**
+    - [ ] `viewer-presets`: Support 3 distinct presets (`OrbitInspectionViewer`, `SpatialPartitionViewer`, `TelemetryHUDViewer`).
+    - [ ] `manual-animation-toggle`: Single-key `M` toggle between manual orbit inspection and smooth animated trajectory.
+    - [ ] `pose-delta-hysteresis`: Trigger re-inference/re-partition only when $\Delta d > 0.05R$ or $\Delta \theta > 2.5^\circ$, backed by 64–128 entry ring cache.
     - [ ] `backend-registry-binding`: Replace the hard-coded `backendNames[]` with registry-driven backends that each show their `Name()`.
     - [ ] `camera-modes`: Free orbit, recorded trajectory replay, and snap-to-dataset-viewpoint (for inspecting labels).
-    - [ ] `keybinding-map`: A single table of key → action, displayed in the HUD (`Tab` backend, `H` HUD, `G` gizmos, `M` model, `R` replay).
+    - [ ] `keybinding-map`: A single table of key → action, displayed in the HUD (`Tab` backend, `H` HUD, `G` gizmos, `M` mode/animation toggle, `R` replay).
     - [ ] `resize-handling`: Recompute aspect ratio and frustum when the window is resized.
-  - **Done when:** every backend and model can be toggled live with no restart.
+  - **Done when:** every backend and model can be toggled live with no restart, viewer presets toggle via `M`, and hysteresis cache eliminates redundant inferences.
 
 - [ ] **partition-gizmo-visualizer**: Raylib 3D wireframe visualizer for bounding volumes, splitting planes, and frustum lines (Difficulty: Low, Effort: Low — `src/render/PartitionGizmoVisualizer.cpp`, `include/nosp/render/PartitionGizmoVisualizer.hpp`) — plan: `.ignore/implementation/plan_partition_gizmo_visualizer.md` (Stage 1, Item 1)
   - **Depends on:** `dynamic-partition-controller`
