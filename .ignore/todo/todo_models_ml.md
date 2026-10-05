@@ -76,3 +76,15 @@
   - **Targeted Goals:**
     - Measure the performance delta between classical view-agnostic SAH and viewpoint-optimal partition splits.
     - Output quantitative proof of view-dependent spatial partitioning advantage across the viewing sphere.
+
+- [ ] **view-aligned-depth-training**: Multi-head model architecture and loss training for camera-relative split distance parameter (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/train_model1.py`) — plan: [`.ignore/implementation/plan_view_aligned_depth_slicing.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_aligned_depth_slicing.md) (Stage 3, Item 1)
+  - **Depends on:** `view-aligned-depth-slicing`, `model1-generalizer`
+  - **Targeted Goals:**
+    - Train neural model to predict not only optimal split configuration but specifically the view-aligned split distance $t_{\text{depth}} \in [0.05, 0.95]$ sliding along the camera viewing axis.
+    - Implement dedicated multi-task depth head and cost-aware loss for front-to-back distance regression.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `depth-head-architecture`: Add continuous depth output head to Model 1 / Model 2 architectures.
+    - [ ] `camera-distance-loss`: Train with composite SmoothL1 + Cost-Aware Loss over evaluated view-depth candidate costs.
+    - [ ] `onnx-depth-export`: Export ONNX graphs with `view_depth_distance` output tensor for runtime ingestion in C++ `OnnxRuntimeBridge`.
+  - **Done when:** predicted split distance recovers $\ge 85\%$ of ground truth depth headroom on unseen test camera viewpoints.
+

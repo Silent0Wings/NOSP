@@ -88,6 +88,23 @@
     - [ ] `child-slice-evaluator`: Evaluate candidate splits on filtered ray subsets.
     - [ ] `hierarchical-dataset-exporter`: Export multi-level tree ground truth records.
 
+- [ ] **view-aligned-depth-slicing**: Camera-aligned slicing plane sliding forward/backward to optimize split distance from viewpoint (Difficulty: Medium, Effort: Medium — `include/nosp/spatial/ViewAlignedSplitter.hpp`, `src/spatial/ViewAlignedSplitter.cpp`) — plan: [`.ignore/implementation/plan_view_aligned_depth_slicing.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_aligned_depth_slicing.md) (Stage 1, Item 1)
+  - **Depends on:** `camera-orbit-generator`, `mesh-slicing-engine`, `optimal-slice-evaluator`
+  - **Spec:** `.ignore/design_intent.md` §1, `.ignore/Model view/03_bunny_view_dependent_splits.md` §3 (Third split: front/back cut along camera view axis)
+  - **Targeted Goals:**
+    - Parameterize a view-aligned slicing plane whose normal aligns with the camera look direction ($\hat{\mathbf{v}} = (\mathbf{tgt} - \mathbf{pos})/\|\mathbf{tgt} - \mathbf{pos}\|$).
+    - Slide the plane forward and backward along the view axis ($d_{\text{split}} \in [z_{\min}, z_{\max}]$) to optimize the split point distance from the camera.
+    - Partition primitives into Near/Front and Far/Back sub-volumes, enabling front-to-back early-Z culling and occlusion optimization.
+    - Expose camera-relative split distance $t_{\text{depth}} \in [0.05, 0.95]$ as a primary training parameter for the neural prediction network.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `view-depth-interval`: Compute $[z_{\min}, z_{\max}]$ extents of bounding volumes projected onto the camera view axis.
+    - [ ] `camera-relative-plane-builder`: Build oriented `SpatialSplit` with $\mathbf{n} = \hat{\mathbf{v}}$ and distance offset $D = \mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}}$.
+    - [ ] `near-far-primitive-partition`: Two-pointer in-place partitioning into Front (near camera) and Back (far camera) subsets with zero heap allocations.
+    - [ ] `depth-candidate-sweeper`: Augment `OptimalSliceEvaluator` to sweep candidate distances along the view ray to score ray traversal cost curves.
+    - [ ] `dataset-schema-depth-head`: Extend dataset schema and training pipeline to record and predict optimal view-depth split distance.
+    - [ ] `gizmo-depth-visualizer`: Render sliding view-aligned plane in Raylib with real-time distance readouts and manual sliding controls.
+  - **Done when:** 100% oracle parity against `BruteForceIndex`, zero allocations in traversal queries, and $\ge 15\%$ traversal reduction on views with high depth complexity.
+
 - [ ] **spatial-feature-example-demos**: Standalone interactive Raylib executables for new spatial features (Difficulty: Medium, Effort: Medium — `src/spatial/*Demo.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md) (Stage 2, Item 1)
   - [ ] `nosp_neural_index_demo`: Visualizer for `NOSPNeuralIndex` demonstrating view-adaptive sub-volumes and 100% oracle parity (`src/spatial/NOSPNeuralIndexDemo.cpp` $\to$ `build/examples/nosp_neural_index_demo.exe`).
   - [ ] `nosp_tinybvh_demo`: Visualizer for `TinyBVHIndex` exploring binned-SAH hierarchy levels and culling (`src/spatial/TinyBVHDemo.cpp` $\to$ `build/examples/nosp_tinybvh_demo.exe`).
