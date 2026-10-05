@@ -1,0 +1,92 @@
+# NOSP Engine Debugging & Diagnostics Guide (`.agents/debug.md`)
+
+> **DIAGNOSTIC DIRECTIVE: ZERO HEAP ALLOCATIONS & BIT-EXACT PARITY**
+> When debugging performance drops, assertion failures, or visual artifacts in the NOSP engine,
+> follow these standardized diagnostic protocols. All debugging notes and logs must be authored in English.
+
+---
+
+## 1. Zero-Allocation Hot Path Debugging
+
+The NOSP engine strictly forbids dynamic heap allocations inside `SpatialIndex::Query`, `InstancedRenderer::Draw`, and per-frame update loops.
+
+### Diagnosing Unintended Allocations
+- Run tests equipped with the test-only global allocation guard:
+  ```cpp
+  #include "nosp/benchmark/AllocGuard.hpp"
+
+  NOSP_EXPECT_NO_ALLOC({
+      spatialIndex->Query(frustum, visibleIds);
+  });
+  ```
+- If an allocation occurs, check for:
+  - Re-allocating `std::vector::push_back` (call `reserve()` during initialization).
+  - Implicit temporary container conversions (e.g. passing `std::vector` by value instead of `std::span`).
+  - Returning heap containers by value instead of writing into caller-provided out-buffers.
+  - Temporary string formatting inside hot loops (use `std::to_chars` with fixed char buffers).
+
+---
+
+## 2. Spatial Parity & Oracle Verification
+
+Every spatial partition backend must return the exact same visible object set as `BruteForceIndex`.
+
+### Debugging Parity Failures
+- Run the dedicated parity test runner:
+  ```powershell
+  ctest --test-dir build -C Release --output-on-failure -R test_baseline_static_partitioner
+  ```
+- When a parity failure occurs:
+  1. Dump the camera pose: `pos[3]`, `rot[4]`, `fov`.
+  2. Print the ID sets returned by Oracle vs Test Backend (`BruteForceCount` vs `BackendCount`).
+  3. Identify missed or false-positive bounding boxes:
+     - Check if the box straddles partition boundaries or octree node boundaries.
+     - Check for conservative AABB inflation or floating-point epsilon grazing in `Frustum::Intersects`.
+
+---
+
+## 3. Headless vs Interactive Raylib Execution
+
+Raylib GPU resources require an initialized window context unless using headless CPU paths.
+
+### Headless Debugging (Google Benchmark & CTest)
+- When executing in headless CI or benchmark runs, ensure windowing is disabled or hidden:
+  ```powershell
+  # Run Google Benchmark headless
+  .\build\bin\Release\nosp_benchmark.exe --benchmark_format=json
+  ```
+- All rendering and gizmo classes must guard native Raylib calls:
+  ```cpp
+  if (!IsWindowReady()) return;
+  ```
+
+### Interactive Visual Debugging
+- Launch the interactive evaluator or partition demo:
+  ```powershell
+  .\build\bin\Release\nosp_evaluator_demo.exe
+  ```
+  - `TAB`: Toggle active backend (Brute Force $\to$ Grid $\to$ Octree $\to$ BVH $\to$ NOSP)
+  - `H` / `F1`: Toggle real-time telemetry HUD
+  - `G`: Toggle wireframe bounding box and split plane gizmos
+  - `SPACE`: Pause/resume camera orbit path
+
+---
+
+## 4. RenderDoc GPU Capture Hook
+
+RenderDoc can be triggered programmatically to inspect instanced mesh draws and shader bindings:
+- Press `F12` during an active interactive session to capture a single frame.
+- Captures are saved to `.ignore/benchmark_results/captures/`.
+- Open `.rdc` captures in the RenderDoc desktop application to verify instance buffer layout.
+
+---
+
+## 5. Tracy CPU/GPU Profiling
+
+When built with `NOSP_ENABLE_TRACY=ON`:
+- Connect the Tracy Profiler GUI (`tracy.exe`) to `localhost:8086`.
+- Inspect isolated zones:
+  - `"Partition Query"` (spatial query time)
+  - `"Neural Inference"` (ONNX Runtime latency)
+  - `"Instance Submission"` (Raylib instancing CPU time)
+  - `"Split Rebuild"` (dynamic partition update time)

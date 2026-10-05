@@ -64,10 +64,15 @@
     - Show current active backend name (`Brute Force`, `Uniform Grid`, `Octree`, `BVH`, `NOSP Model 1`, `NOSP Model 2`).
     - Interactive toggle with keyboard shortcut (`TAB`).
 
-- [ ] **interactive-viewer-templates**: Specialized visualizer templates for interactive Raylib demos (Difficulty: Medium, Effort: Medium)
+- [x] **interactive-viewer-templates**: Specialized visualizer templates for interactive Raylib demos (Difficulty: Medium, Effort: Medium — `include/nosp/render/ViewerPresets.hpp`, `src/render/ViewerPresets.cpp`) — plan: `.ignore/implementation/plan_interactive_viewer_templates.md` (Stage 1, Item 1)
   - **Resolved Decisions ([ambiguity_interactive_demos.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_interactive_demos.md)):**
     - Provide 3 specialized viewer presets:
       1. `OrbitInspectionViewer` — Camera orbit rig, mesh rendering, split plane gizmo toggle, camera pose readout.
       2. `SpatialPartitionViewer` — Multi-backend comparison, wireframe bounding boxes, frustum planes, instance culling visualization.
       3. `TelemetryHUDViewer` — Real-time performance ring-buffers, FPS/frametime graphs, query latency histograms, benchmark export triggers.
-    - Shared baseline controls: `SPACE` (pause), `R` (reset camera), `TAB` (toggle HUD), `ESC` (exit).
+    - Shared baseline controls: `SPACE` (pause), `R` (reset camera), `TAB` (cycle presets), `ESC` (exit).
+
+- [ ] **feature-example-demos**: Standalone interactive Raylib executables for new engine features (Difficulty: Medium, Effort: Medium — `src/render/*Demo.cpp`, `src/spatial/*Demo.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md) (Stage 1, Item 1)
+  - [ ] `nosp_viewpoint_radar_demo`: 2D Lambert equal-area projection radar HUD with live heading cone and OOB warning badge (`src/render/ViewpointRadarDemo.cpp` $\to$ `build/examples/nosp_viewpoint_radar_demo.exe`).
+  - [ ] `nosp_instanced_renderer_demo`: 10,000+ instance mesh submission stress test using chunked `DrawMeshInstanced` (`src/render/InstancedRendererDemo.cpp` $\to$ `build/examples/nosp_instanced_renderer_demo.exe`).
+  - [ ] `nosp_viewer_presets_demo`: Interactive preset switcher demonstrating Orbit Inspection, Spatial Partition, and Telemetry HUD (`src/render/ViewerPresetsDemo.cpp` $\to$ `build/examples/nosp_viewer_presets_demo.exe`).

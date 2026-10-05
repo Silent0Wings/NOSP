@@ -1,0 +1,69 @@
+# NOSP Agent Backlog & Operating Directives (`.agents/todo.md`)
+
+> **CRITICAL ARCHITECTURAL DIRECTIVE: C++20 ZERO-ALLOCATION & ORACLE PARITY**
+> All agents working on the NOSP repository must adhere to the zero-allocation hot path invariant and 100% oracle parity requirement against `BruteForceIndex`. Under no circumstances should an agent create loose source files at the repo root or outside sanctioned directory roles (`src/`, `include/nosp/`, `tools/training/`, `assets/`, `tests/`).
+> All documentation, task breakdowns, implementation plans, and commit messages must be authored in English only.
+
+---
+
+## Active Operational Directives
+
+1. **Four-Way Traceability Lifecycle**:
+   `architectural_solution.md` $\to$ `.ignore/todo/todo_*.md` $\to$ `.ignore/implementation/plan_*.md` $\to$ `src/` & `include/nosp/`.
+   Never implement a feature without an approved plan or a tracked todo entry.
+
+2. **Domain File Ownership**:
+   Always assign new tasks to their designated subcategory backlog file:
+   - [todo_camera_rig.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_camera_rig.md): Viewpoint sampling, Fibonacci spiral, pose serialization.
+   - [todo_spatial_splitting.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_spatial_splitting.md): Mesh slicing, BVH builders, spatial baselines, tree compression.
+   - [todo_models_ml.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_models_ml.md): PyTorch models, ONNX export, training pipelines, ablations.
+   - [todo_raylib_integration.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_raylib_integration.md): Instanced rendering, ONNX runtime bridge, HUD, gizmos, interactive demos.
+   - [todo_benchmarking.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_benchmarking.md): Google Benchmark, comparison harness, Tracy hooks, RenderDoc validation, reports.
+
+3. **Multi-Agent Disjoint Partitioning**:
+   When dispatching parallel tasks to multiple agents, strictly partition file ownership so no two agents edit the same header, source, or test file concurrently.
+
+---
+
+## Active Open Task Tracking (Modular Parallel Slices)
+
+### Benchmark & Telemetry
+- [x] **metrics-telemetry-collector**: Google Benchmark headless suite (`src/benchmark/BenchmarkMain.cpp`, `include/nosp/benchmark/MetricsCollector.hpp`)
+- [x] **benchmark-scenario-suite**: Matrix of scenes × scales × trajectories (`include/nosp/benchmark/Scenario.hpp`, `src/benchmark/Scenario.cpp`)
+- [x] **renderdoc-capture-validation**: In-engine RenderDoc API integration (`include/nosp/benchmark/RenderDocHook.hpp`, `src/benchmark/RenderDocHook.cpp`)
+- [x] **performance-acceptance-gate**: Automated CI/CD gate enforcing performance thresholds (`include/nosp/benchmark/AcceptanceGate.hpp`, `src/benchmark/AcceptanceGate.cpp`)
+
+### Raylib Engine Integration & Runtime
+- [x] **split-temporal-stabilizer**: Hysteresis and offset smoothing (`include/nosp/neural/SplitStabilizer.hpp`, `src/neural/SplitStabilizer.cpp`)
+- [x] **prediction-cache**: Quantized pose spatial hash memoization ring cache (`include/nosp/neural/PredictionCache.hpp`, `src/neural/PredictionCache.cpp`)
+- [x] **model-hot-reload**: Background file-watcher and atomic model swapping (`include/nosp/neural/ModelHotReload.hpp`, `src/neural/ModelHotReload.cpp`)
+- [x] **viewpoint-coverage-radar**: 2D Lambert projection HUD overlay (`include/nosp/render/ViewpointRadar.hpp`, `src/render/ViewpointRadar.cpp`)
+- [x] **raylib-instanced-renderer**: High-performance `DrawMeshInstanced` pipeline (`include/nosp/render/InstancedRenderer.hpp`, `src/render/InstancedRenderer.cpp`)
+- [x] **interactive-viewer-templates**: Specialized visualizer preset templates (`include/nosp/render/ViewerPresets.hpp`, `src/render/ViewerPresets.cpp`)
+
+### Spatial Splitting & Baselines
+- [x] **nosp-neural-index**: View-conditioned `SpatialIndex` adapter for instance culling (`include/nosp/spatial/NOSPNeuralIndex.hpp`, `src/spatial/NOSPNeuralIndex.cpp`)
+- [x] **tinybvh-backend**: Integration of `tinybvh` (binned SAH / SBVH) baseline (`include/nosp/spatial/TinyBVHIndex.hpp`, `src/spatial/TinyBVHIndex.cpp`)
+- [x] **hierarchical-split-recursion**: Multi-level greedy top-down labels (`include/nosp/spatial/HierarchicalSplitter.hpp`, `src/spatial/HierarchicalSplitter.cpp`)
+
+### Machine Learning & Training Pipeline
+- [x] **model1-generalizer-trainer**: Standalone PyTorch training script with hybrid loss (`tools/training/train_model1.py`, `tools/training/nosp_train/loss.py`)
+- [x] **offline-headroom-evaluator**: Headless CLI tool re-scoring predicted splits vs brute-force optimum (`include/nosp/spatial/HeadroomEvaluator.hpp`, `src/spatial/HeadroomEvaluator.cpp`)
+- [x] **ablation-study-matrix**: Systematic ablation matrix runner (`tools/training/nosp_train/ablations.py`, `tools/training/run_ablations.py`)
+
+### Interactive Feature Examples (`build/examples/`)
+- [ ] **feature-example-demos**: Standalone interactive Raylib executables for new engine features (Difficulty: Medium, Effort: Medium — `src/render/*Demo.cpp`, `src/spatial/*Demo.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md) (Stage 1, Item 1)
+  - [ ] `nosp_viewpoint_radar_demo` (`src/render/ViewpointRadarDemo.cpp` $\to$ `build/examples/nosp_viewpoint_radar_demo.exe`)
+  - [ ] `nosp_instanced_renderer_demo` (`src/render/InstancedRendererDemo.cpp` $\to$ `build/examples/nosp_instanced_renderer_demo.exe`)
+  - [ ] `nosp_viewer_presets_demo` (`src/render/ViewerPresetsDemo.cpp` $\to$ `build/examples/nosp_viewer_presets_demo.exe`)
+  - [ ] `nosp_neural_index_demo` (`src/spatial/NOSPNeuralIndexDemo.cpp` $\to$ `build/examples/nosp_neural_index_demo.exe`)
+  - [ ] `nosp_tinybvh_demo` (`src/spatial/TinyBVHDemo.cpp` $\to$ `build/examples/nosp_tinybvh_demo.exe`)
+  - [ ] `nosp_headroom_evaluator_demo` (`src/spatial/HeadroomEvaluatorDemo.cpp` $\to$ `build/examples/nosp_headroom_evaluator_demo.exe`)
+
+---
+
+## Completed Milestones
+
+- [x] **M0: Buildable Skeleton & Foundations** (CMake targets, core geometry math, frustum extractor, headless mesh pipeline)
+- [x] **M1: Ground-Truth Dataset Pipeline** (Stanford Bunny dataset generation, Fibonacci viewpoint sampler, optimal slice evaluator, batch data collector)
+- [x] **Phase 1B Classical Spatial Baselines** (Brute Force oracle, Uniform Grid, Octree, BVH, Indexicon KDTree/Quadtree/RTree, PCA-oriented index)

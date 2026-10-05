@@ -1,0 +1,60 @@
+{
+    "version": 1,
+    "scenarios": [
+        {
+            "id": "bunny_equatorial_1k",
+            "name": "Stanford Bunny Equatorial Orbit (1,000 instances)",
+            "meshPath": "external/3d/bunny.obj.txt",
+            "instanceCount": 1000,
+            "distribution": "UNIFORM_BOX",
+            "trajectory": "EQUATORIAL_ORBIT",
+            "frameCount": 120,
+            "seed": 1337,
+            "sceneExtent": 30.0
+        },
+        {
+            "id": "bunny_equatorial_10k",
+            "name": "Stanford Bunny Equatorial Orbit (10,000 instances)",
+            "meshPath": "external/3d/bunny.obj.txt",
+            "instanceCount": 10000,
+            "distribution": "UNIFORM_BOX",
+            "trajectory": "EQUATORIAL_ORBIT",
+            "frameCount": 180,
+            "seed": 4242,
+            "sceneExtent": 50.0
+        },
+        {
+            "id": "bunny_diagonal_10k",
+            "name": "Stanford Bunny Diagonal Band (10,000 instances)",
+            "meshPath": "external/3d/bunny.obj.txt",
+            "instanceCount": 10000,
+            "distribution": "DIAGONAL_BAND",
+            "trajectory": "FULL_SPHERE_ORBIT",
+            "frameCount": 240,
+            "seed": 9999,
+            "sceneExtent": 60.0
+        },
+        {
+            "id": "bunny_polar_cap_10k",
+            "name": "Stanford Bunny Polar Cap Holdout (10,000 instances)",
+            "meshPath": "external/3d/bunny.obj.txt",
+            "instanceCount": 10000,
+            "distribution": "GAUSSIAN_CLUSTER",
+            "trajectory": "POLAR_CAP_HOLDOUT",
+            "frameCount": 120,
+            "seed": 7777,
+            "sceneExtent": 40.0
+        },
+        {
+            "id": "bunny_stress_100k",
+            "name": "Stanford Bunny High-Scale Stress (100,000 instances)",
+            "meshPath": "external/3d/bunny.obj.txt",
+            "instanceCount": 100000,
+            "distribution": "UNIFORM_BOX",
+            "trajectory": "DOLLY_ZOOM",
+            "frameCount": 180,
+            "seed": 5555,
+            "sceneExtent": 100.0
+        }
+    ]
+}

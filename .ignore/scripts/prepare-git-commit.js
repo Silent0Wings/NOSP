@@ -30,6 +30,9 @@ function cleanBuildResidue(dir) {
   for (const entry of entries) {
     const fullPath = join(dir, entry.name)
     if (entry.isDirectory()) {
+      if (entry.name === '.venv' || entry.name === 'venv' || entry.name === 'node_modules') {
+        continue
+      }
       if (entry.name === '__pycache__' || entry.name === '.pytest_cache') {
         try {
           execSync(`rmdir /s /q "${fullPath}"`, { cwd: ROOT })

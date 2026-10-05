@@ -45,6 +45,26 @@
     - Execute `OptimalSliceEvaluator` across all viewpoints with multithreaded evaluation.
     - Export dataset with validation checksums.
 
+- [x] **compact-bvh-compressor**: Compress FlatBVH 32-byte nodes into 16-byte quantized packed structures (QuantizedAABB16) with 4 nodes per 64-byte cache line, reducing L2 miss latency during traversal (Difficulty: Medium, Effort: Medium — `include/nosp/spatial/CompactBVHCompressor.hpp`, `src/spatial/CompactBVHCompressor.cpp`) — plan: `.ignore/implementation/plan_compact_bvh_compressor.md` (Stage 1, Item 1) **Completed 2026-10-04:** implemented in `include/nosp/spatial/CompactBVHCompressor.hpp` + `src/spatial/CompactBVHCompressor.cpp`; tests in `tests/spatial/test_compact_bvh_compressor.cpp` registered as CTest `compact_bvh_compressor`; full suite 22/22 green, new suite PASS: 158 checks (0 failures); plan marked 🟢 Completed (Stage 3 Item 9 integration test deferred as STRETCH and Stage 2 Item 6 validation utilities deferred — both annotated in the plan).
+  - **Depends on:** `instrumented-traversal-kernel`
+  - **Targeted Goals:**
+    - Reduce BVH node memory footprint by 50% while maintaining conservative AABB containment for correct traversal.
+    - Enable exactly 4 nodes per 64-byte L2 cache line for improved traversal cache efficiency.
+  - **Behaviors to Implement:**
+    - Per-tree quantization domain with 16-bit per-coordinate quantization (0-65535 range).
+    - Conservative decode: decoded AABB fully contains original AABB (floor min, ceil max).
+    - Payload bit packing: isLeaf flag, axis, leftOrFirst index (29 bits), leaf count (8 bits), firstPrim (21 bits).
+    - Explicit overflow status codes (never silent truncation) when values exceed bit budgets.
+  - **Sub-Tasks & Implementation Steps:**
+    - [x] `quantized-aabb-struct`: Define `QuantizedAABB16` with `alignas(16)` and static_asserts for size/alignment.
+    - [x] `quantization-domain`: Compute global domain from input BVH, handle degenerate axes.
+    - [x] `quantization-math`: Implement conservative encode/decode with error bound ≤ extent/65535.
+    - [x] `payload-packing`: Pack/unpack node metadata into 32-bit payload with overflow checks.
+    - [x] `compress-api`: Implement `CompressFlatBVH` with deterministic output and explicit status codes.
+    - [x] `decode-api`: Implement `DecodeNode`/`DecodeNodes` with zero heap allocations.
+    - [x] `compress-tests`: Verify size reduction, conservative containment, determinism, and overflow handling.
+    - [x] `zero-alloc-decode-test`: Verify decode performs zero heap allocations using allocation counter.
+
 - [x] **pca-oriented-partitioner**: Implement fast non-neural oriented spatial partitioner using Principal Component Analysis on primitive covariance (Difficulty: Medium, Effort: Medium — `src/spatial/PCAOrientedIndex.cpp`, `include/nosp/spatial/PCAOrientedIndex.hpp`) — plan: `.ignore/implementation/plan_pca_oriented_partitioner.md` (Stage 1, Item 1)
   - **Targeted Goals:**
     - Provide a strong, non-axis-aligned benchmark baseline by splitting geometry along dominant eigenvectors.
@@ -67,3 +87,8 @@
     - [ ] `recursive-ray-filter`: Filter frustum rays to child bounding boxes.
     - [ ] `child-slice-evaluator`: Evaluate candidate splits on filtered ray subsets.
     - [ ] `hierarchical-dataset-exporter`: Export multi-level tree ground truth records.
+
+- [ ] **spatial-feature-example-demos**: Standalone interactive Raylib executables for new spatial features (Difficulty: Medium, Effort: Medium — `src/spatial/*Demo.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md) (Stage 2, Item 1)
+  - [ ] `nosp_neural_index_demo`: Visualizer for `NOSPNeuralIndex` demonstrating view-adaptive sub-volumes and 100% oracle parity (`src/spatial/NOSPNeuralIndexDemo.cpp` $\to$ `build/examples/nosp_neural_index_demo.exe`).
+  - [ ] `nosp_tinybvh_demo`: Visualizer for `TinyBVHIndex` exploring binned-SAH hierarchy levels and culling (`src/spatial/TinyBVHDemo.cpp` $\to$ `build/examples/nosp_tinybvh_demo.exe`).
+  - [ ] `nosp_headroom_evaluator_demo`: Continuous SAH vs Neural Prediction efficiency ratio ($\eta$) visualizer graphing ray cost curves (`src/spatial/HeadroomEvaluatorDemo.cpp` $\to$ `build/examples/nosp_headroom_evaluator_demo.exe`).

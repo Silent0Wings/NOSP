@@ -52,14 +52,14 @@ endif()
 if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
     message(STATUS "NOSP: Found ONNX Runtime at ${ONNXRUNTIME_ROOT}")
     add_library(onnxruntime SHARED IMPORTED)
-    
+
     if(WIN32)
         if(EXISTS "${ONNXRUNTIME_ROOT}/lib/onnxruntime.lib")
             set(ONNX_IMPLIB "${ONNXRUNTIME_ROOT}/lib/onnxruntime.lib")
         else()
             set(ONNX_IMPLIB "${ONNXRUNTIME_ROOT}/bin/onnxruntime.lib")
         endif()
-        
+
         if(EXISTS "${ONNXRUNTIME_ROOT}/bin/onnxruntime.dll")
             set(ONNX_DLL "${ONNXRUNTIME_ROOT}/bin/onnxruntime.dll")
         else()
@@ -129,7 +129,7 @@ target_link_libraries(nosp_app PRIVATE raylib)
 if(NOSP_HAVE_ONNXRUNTIME)
     target_link_libraries(nosp_app PRIVATE onnxruntime)
     target_compile_definitions(nosp_app PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
-    
+
     # Copy DLL to output directory on Windows
     if(WIN32 AND EXISTS "${ONNX_DLL}")
         add_custom_command(TARGET nosp_app POST_BUILD
@@ -164,6 +164,9 @@ if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/B
     target_include_directories(nosp_benchmark PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${CMAKE_CURRENT_SOURCE_DIR}/external
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/single_include
     )
     target_include_directories(nosp_benchmark SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
@@ -225,6 +228,18 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_traversal_tests PRIVATE raylib)
 
     add_test(NAME traversal_kernel COMMAND nosp_traversal_tests)
+
+    # Separate executable: each test file owns its own main().
+    add_executable(nosp_compact_bvh_compressor_tests
+        tests/spatial/test_compact_bvh_compressor.cpp
+        src/spatial/CompactBVHCompressor.cpp
+    )
+    target_include_directories(nosp_compact_bvh_compressor_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_compact_bvh_compressor_tests PRIVATE raylib)
+    add_test(NAME compact_bvh_compressor COMMAND nosp_compact_bvh_compressor_tests)
 
     # Separate executable: each test file owns its own main().
     add_executable(nosp_slicer_tests
@@ -757,5 +772,223 @@ if(NOSP_BUILD_TESTS)
         if(TARGET nosp_datagen)
             add_dependencies(nosp_collector_tests nosp_datagen)
         endif()
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Scenario suite test suite (benchmark-scenario-suite)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmark/test_scenario.cpp")
+        add_executable(nosp_scenario_tests
+            tests/benchmark/test_scenario.cpp
+            src/benchmark/Scenario.cpp
+        )
+        target_include_directories(nosp_scenario_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_scenario_tests PRIVATE raylib)
+        add_test(NAME scenario COMMAND nosp_scenario_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Metrics telemetry collector test suite (metrics-telemetry-collector)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmark/test_metrics_collector.cpp")
+        add_executable(nosp_metrics_collector_tests
+            tests/benchmark/test_metrics_collector.cpp
+            src/benchmark/MetricsCollector.cpp
+        )
+        target_include_directories(nosp_metrics_collector_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_metrics_collector_tests PRIVATE raylib)
+        add_test(NAME metrics_collector COMMAND nosp_metrics_collector_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # RenderDoc hook test suite (renderdoc-capture-validation)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmark/test_renderdoc_hook.cpp")
+        add_executable(nosp_renderdoc_tests
+            tests/benchmark/test_renderdoc_hook.cpp
+            src/benchmark/RenderDocHook.cpp
+        )
+        target_include_directories(nosp_renderdoc_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_renderdoc_tests PRIVATE raylib)
+        add_test(NAME renderdoc_hook COMMAND nosp_renderdoc_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Performance acceptance gate test suite (performance-acceptance-gate)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmark/test_acceptance_gate.cpp")
+        add_executable(nosp_acceptance_gate_tests
+            tests/benchmark/test_acceptance_gate.cpp
+            src/benchmark/AcceptanceGate.cpp
+        )
+        target_include_directories(nosp_acceptance_gate_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_acceptance_gate_tests PRIVATE raylib)
+        add_test(NAME acceptance_gate COMMAND nosp_acceptance_gate_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Split temporal stabilizer test suite (split-temporal-stabilizer)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_split_stabilizer.cpp")
+        add_executable(nosp_split_stabilizer_tests
+            tests/neural/test_split_stabilizer.cpp
+            src/neural/SplitStabilizer.cpp
+        )
+        target_include_directories(nosp_split_stabilizer_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_split_stabilizer_tests PRIVATE raylib)
+        add_test(NAME split_stabilizer COMMAND nosp_split_stabilizer_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Prediction cache test suite (prediction-cache)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_prediction_cache.cpp")
+        add_executable(nosp_prediction_cache_tests
+            tests/neural/test_prediction_cache.cpp
+            src/neural/PredictionCache.cpp
+        )
+        target_include_directories(nosp_prediction_cache_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_prediction_cache_tests PRIVATE raylib)
+        add_test(NAME prediction_cache COMMAND nosp_prediction_cache_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Model hot reload test suite (model-hot-reload)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_model_hot_reload.cpp")
+        add_executable(nosp_model_hot_reload_tests
+            tests/neural/test_model_hot_reload.cpp
+            src/neural/ModelHotReload.cpp
+            src/neural/OnnxRuntimeBridge.cpp
+        )
+        target_include_directories(nosp_model_hot_reload_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_model_hot_reload_tests PRIVATE raylib)
+        if(NOSP_HAVE_ONNXRUNTIME)
+            target_link_libraries(nosp_model_hot_reload_tests PRIVATE onnxruntime)
+            target_compile_definitions(nosp_model_hot_reload_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+        endif()
+        add_test(NAME model_hot_reload COMMAND nosp_model_hot_reload_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Viewpoint radar test suite (viewpoint-coverage-radar)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/test_viewpoint_radar.cpp")
+        add_executable(nosp_viewpoint_radar_tests
+            tests/render/test_viewpoint_radar.cpp
+            src/render/ViewpointRadar.cpp
+        )
+        target_include_directories(nosp_viewpoint_radar_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_viewpoint_radar_tests PRIVATE raylib)
+        add_test(NAME viewpoint_radar COMMAND nosp_viewpoint_radar_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Instanced renderer test suite (raylib-instanced-renderer)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/test_instanced_renderer.cpp")
+        add_executable(nosp_instanced_renderer_tests
+            tests/render/test_instanced_renderer.cpp
+            src/render/InstancedRenderer.cpp
+        )
+        target_include_directories(nosp_instanced_renderer_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_instanced_renderer_tests PRIVATE raylib)
+        add_test(NAME instanced_renderer COMMAND nosp_instanced_renderer_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Interactive viewer presets test suite (interactive-viewer-templates)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/test_viewer_presets.cpp")
+        add_executable(nosp_viewer_presets_tests
+            tests/render/test_viewer_presets.cpp
+            src/render/ViewerPresets.cpp
+            src/render/ViewpointRadar.cpp
+            src/render/TelemetryOverlayHUD.cpp
+            src/render/PartitionGizmoVisualizer.cpp
+        )
+        target_include_directories(nosp_viewer_presets_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_viewer_presets_tests PRIVATE raylib)
+        add_test(NAME viewer_presets COMMAND nosp_viewer_presets_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # NOSP neural index test suite (nosp-neural-index)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_nosp_neural_index.cpp")
+        add_executable(nosp_neural_index_tests
+            tests/spatial/test_nosp_neural_index.cpp
+            src/spatial/NOSPNeuralIndex.cpp
+            src/spatial/BruteForceIndex.cpp
+        )
+        target_include_directories(nosp_neural_index_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_neural_index_tests PRIVATE raylib)
+        add_test(NAME nosp_neural_index COMMAND nosp_neural_index_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # TinyBVH index test suite (tinybvh-backend)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_tinybvh_index.cpp")
+        add_executable(nosp_tinybvh_index_tests
+            tests/spatial/test_tinybvh_index.cpp
+            src/spatial/TinyBVHIndex.cpp
+            src/spatial/BruteForceIndex.cpp
+        )
+        target_include_directories(nosp_tinybvh_index_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_tinybvh_index_tests PRIVATE raylib)
+        add_test(NAME tinybvh_index COMMAND nosp_tinybvh_index_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Headroom evaluator test suite (offline-headroom-evaluator)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_headroom_evaluator.cpp")
+        add_executable(nosp_headroom_evaluator_tests
+            tests/spatial/test_headroom_evaluator.cpp
+            src/spatial/HeadroomEvaluator.cpp
+        )
+        target_include_directories(nosp_headroom_evaluator_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_headroom_evaluator_tests PRIVATE raylib)
+        add_test(NAME headroom_evaluator COMMAND nosp_headroom_evaluator_tests)
     endif()
 endif()
