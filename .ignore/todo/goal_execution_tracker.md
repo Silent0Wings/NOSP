@@ -28,6 +28,14 @@
 
 > **⚠ 2026-10-06 — "15/15 stages" is NOT "the goal is done."** These are *implementation* stages, not the project's *milestone gates*. Against `todo.md`'s M0–M4: **M0 ✓, M1 🔴 REOPENED, M2 🔴 FAIL — unattributable (evaluated 2026-10-06, mean η −3.3088 interleaved / −0.2889 cap-holdout vs the 0.85 gate), M3 ✗ not started, M4 ✗ not started.** Several stage rows were previously marked green before the backing code existed — see the audit note on Stage 14. Treat this table as build status only.
 
+> **⚠ 2026-10-06 (implementation session), measurement correction:**
+> - **Every forced-root cost label measured before today was biased** (`forced-root-child-order-bias`: the forced root put the upper side in the kernel's near slot; SAH's own partition forced through the builder measured +20.14 % over SAH). This is fixed and pinned by a regression test.
+> - **What the fix invalidates:** the M2 reports (Stage 14), the Model 1 training results (Stage 13 "Loss Validated" was validated against biased labels) and the ablation matrix (Stage 15) all rest on those labels.
+> - **New canonical M1 dataset:** `bunny_dataset_5000.nospds`, real bunny, SHA-verified, fixed builder (CRC `0x07DC831A`).
+> - **Headroom audit on it:** **NOTHING TO LEARN** for the axis-root family. The oracle beats SAH by 0.686 %; the best constant cell (Y, t=0.44) is 1.00013 × SAH.
+> - **Milestones now:** M1 is re-satisfiable on the bunny (pending the `pipeline_e2e` closing check). M2 is **not testable for the axis family on the bunny** at the 1 % threshold; the next step is the split-family audit (`split-family-registry` → `family-comparison-report`).
+
+
 > **⚠ 2026-10-06 (later), investigation:**
 > - **M1 is reopened.** Its gate requires the Stanford Bunny, but every dataset ever collected came from `GenerateSyntheticScene` (`DatagenMain.cpp:223-224`: 600 triangles for the canonical v2 file, 64 for v1).
 > - **The M2 FAIL cannot be attributed to the method.** It was measured on that synthetic scene, and with a checkpoint trained on the v1 file but graded on the v2 file (the run manifest recorded `dataset.exists: false`, so nothing caught it).

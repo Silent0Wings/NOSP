@@ -206,3 +206,126 @@ def write_nosp_dataset(
     with path.open("wb") as f:
         f.write(header_bytes)
         f.write(payload_bytes)
+
+
+# ---------------------------------------------------------------------------
+# Provenance sidecar (PATH.provenance.json) -- bunny-ground-truth-dataset.
+#
+# Python mirror of include/nosp/spatial/DatasetProvenance.hpp. The C++
+# collector writes one flat JSON object per dataset that identifies the scored
+# geometry (scene_geometry_sha256, plus mesh_sha256 when the scene came from a
+# file) and every effective orbit/evaluator parameter. The key set is CLOSED:
+# an unknown or missing key is an error, exactly as in the C++ reader.
+# ---------------------------------------------------------------------------
+
+import json as _json
+
+#: SHA-256 of the canonical Stanford Bunny asset (mirror of
+#: nosp::render::kBunnyAssetSha256 in include/nosp/render/MeshAsset.hpp).
+BUNNY_SHA256 = "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+#: Canonical bunny triangle count (mirror of kBunnyTriangleCount).
+BUNNY_TRIANGLE_COUNT = 4968
+
+PROVENANCE_FORMAT = "nosp-dataset-provenance"
+PROVENANCE_FORMAT_VERSION = 1
+
+#: Exact key order written by ProvenanceToJson (C++). Kept as a tuple so a
+#: test can assert the C++ output carries exactly these keys in this order.
+PROVENANCE_KEYS = (
+    "format", "format_version", "complete", "tool", "build_git_commit",
+    "scene_source", "mesh_path", "mesh_sha256", "scene_geometry_sha256",
+    "triangle_count",
+    "aabb_min_x", "aabb_min_y", "aabb_min_z", "aabb_max_x", "aabb_max_y", "aabb_max_z",
+    "orbit_view_count", "orbit_radius_requested", "orbit_radius_effective",
+    "orbit_fovy_deg", "orbit_relax_steps", "orbit_relax_seed",
+    "orbit_elev_min_deg", "orbit_elev_max_deg", "seed",
+    "grid_steps", "ray_grid", "aspect_ratio", "view_depth_steps",
+    "min_triangle_ratio", "ct", "ci",
+    "schema_version", "record_size", "record_count", "payload_crc32",
+)
+
+
+class ProvenanceError(ValueError):
+    """A dataset's provenance sidecar is missing, malformed, or inconsistent."""
+
+
+def provenance_path(dataset_path: Union[str, Path]) -> Path:
+    """Sidecar path for a dataset: '<dataset>.provenance.json'."""
+    return Path(str(dataset_path) + ".provenance.json")
+
+
+def load_provenance(dataset_path: Union[str, Path],
+                    header: "DatasetHeader | None" = None) -> dict:
+    """
+    Read and validate the provenance sidecar of `dataset_path`.
+
+    Raises ProvenanceError when the sidecar is missing, is not the closed
+    nosp-dataset-provenance v1 format, describes an unfinished collection, or
+    (when `header` is given) disagrees with the dataset header's record count
+    or payload CRC32.
+    """
+    side = provenance_path(dataset_path)
+    if not side.is_file():
+        raise ProvenanceError(
+            f"provenance sidecar missing: {side} -- the dataset's geometry cannot be "
+            f"identified (regenerate it with nosp_datagen)")
+    try:
+        prov = _json.loads(side.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ProvenanceError(f"unreadable provenance sidecar {side}: {exc}") from exc
+    if not isinstance(prov, dict):
+        raise ProvenanceError(f"provenance sidecar {side} is not a JSON object")
+
+    keys = tuple(prov.keys())
+    missing = [k for k in PROVENANCE_KEYS if k not in prov]
+    unknown = [k for k in keys if k not in PROVENANCE_KEYS]
+    if missing:
+        raise ProvenanceError(f"provenance sidecar {side} is missing key(s): {missing}")
+    if unknown:
+        raise ProvenanceError(f"provenance sidecar {side} has unknown key(s): {unknown}")
+    if prov["format"] != PROVENANCE_FORMAT:
+        raise ProvenanceError(f"{side}: not a {PROVENANCE_FORMAT} file (format={prov['format']!r})")
+    if prov["format_version"] != PROVENANCE_FORMAT_VERSION:
+        raise ProvenanceError(f"{side}: unsupported format_version {prov['format_version']}")
+    if prov["complete"] is not True:
+        raise ProvenanceError(f"{side}: collection did not finish (complete=false)")
+
+    crc_text = prov["payload_crc32"]
+    try:
+        crc = int(crc_text, 16)
+    except (TypeError, ValueError) as exc:
+        raise ProvenanceError(f"{side}: bad payload_crc32 {crc_text!r}") from exc
+    prov["payload_crc32_int"] = crc
+
+    if header is not None:
+        if prov["record_count"] != header.record_count:
+            raise ProvenanceError(
+                f"{side}: record_count {prov['record_count']} != dataset header "
+                f"{header.record_count}")
+        if crc != header.payload_crc32:
+            raise ProvenanceError(
+                f"{side}: payload_crc32 {crc:#010x} != dataset header "
+                f"{header.payload_crc32:#010x} (sidecar belongs to a different file)")
+    return prov
+
+
+def load_nosp_dataset_with_provenance(filepath: Union[str, Path]):
+    """load_nosp_dataset + load_provenance cross-checked: (header, records, provenance)."""
+    header, records = load_nosp_dataset(filepath)
+    prov = load_provenance(filepath, header)
+    return header, records, prov
+
+
+def require_canonical_bunny(prov: dict) -> None:
+    """Raise ProvenanceError unless `prov` describes a collection on the canonical bunny."""
+    if prov.get("scene_source") != "file":
+        raise ProvenanceError(
+            f"dataset was collected on an {prov.get('scene_source')!r} scene, not a mesh file")
+    if prov.get("mesh_sha256") != BUNNY_SHA256:
+        raise ProvenanceError(
+            f"dataset mesh sha256 {prov.get('mesh_sha256')!r} is not the canonical bunny "
+            f"({BUNNY_SHA256})")
+    if prov.get("triangle_count") != BUNNY_TRIANGLE_COUNT:
+        raise ProvenanceError(
+            f"dataset scored {prov.get('triangle_count')} triangles, the bunny has "
+            f"{BUNNY_TRIANGLE_COUNT}")

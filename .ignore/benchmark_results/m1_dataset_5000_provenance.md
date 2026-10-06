@@ -86,3 +86,9 @@ Verified state: schema v2, recordSize 684, 5,000 records, viewDepthBestT /
 viewDepthBestDistance / viewDepthHeadroomPct all non-trivial (5,000/5,000 depth
 labels measured), tools/training/tests/test_dataset_regeneration.py 2/2 passing, and
 no schema-v1 file remains anywhere in the repository.
+
+---
+
+## NON-CANONICAL (2026-10-06, bunny-ground-truth-dataset)
+
+This dataset was collected on `BatchDataCollector::GenerateSyntheticScene(seed, 600)`: two clusters of small triangles, **not the Stanford Bunny**. It does not satisfy the M1 gate. The canonical M1 dataset is now `bunny_dataset_5000.nospds` (see `bunny_dataset_5000_provenance.md`). This file is kept for forensics only. It has no provenance sidecar, so `load_nosp_dataset_with_provenance` refuses it.

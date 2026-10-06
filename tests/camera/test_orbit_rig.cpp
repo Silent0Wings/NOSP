@@ -324,10 +324,156 @@ void TestRobustness() {
     }
 }
 
+// --- orbit-repulsion-relaxation (plan_orbit_repulsion_relaxation.md §5) -----
+
+OrbitParams RelaxParams(int n, int steps) {
+    OrbitParams p;
+    p.count = n;
+    p.relaxSteps = steps;
+    return p;
+}
+
+void TestRelaxImprovesSpacing() {
+    for (int n : { 64, 256, 1024 }) {
+        const auto raw = OrbitRig::ComputeSamplingStats(OrbitRig::Generate(UnitBounds(), RelaxParams(n, 0)));
+        const auto rel = OrbitRig::ComputeSamplingStats(OrbitRig::Generate(UnitBounds(), RelaxParams(n, 50)));
+        const double rawRatio = raw.minAngularSpacingDeg / raw.meanNearestNeighbourDeg;
+        const double relRatio = rel.minAngularSpacingDeg / rel.meanNearestNeighbourDeg;
+        std::printf("relax N=%d: min %.3f -> %.3f deg, min/mean %.4f -> %.4f, NN cv %.4f -> %.4f\n", n,
+                    raw.minAngularSpacingDeg, rel.minAngularSpacingDeg, rawRatio, relRatio,
+                    raw.cvNearestNeighbour, rel.cvNearestNeighbour);
+        CHECK(rel.minAngularSpacingDeg >= 1.05 * raw.minAngularSpacingDeg); // relax_improves_min_spacing
+        // relax_raises_min_over_mean: the worst gap moves toward the typical
+        // gap (the Tammes objective). Deliberately NOT the NN coefficient of
+        // variation: the raw spiral already has CV ~0.01, and any
+        // Thomson-relaxed set carries lattice defects that raise it slightly.
+        CHECK(relRatio > rawRatio + 0.02);
+    }
+}
+
+void TestRelaxedOnSphere() {
+    const auto poses = OrbitRig::Generate(UnitBounds(), RelaxParams(512, 50));
+    CHECK(poses.size() == 512);
+    for (const auto& pose : poses) {
+        const double r = VecLen(VecSub(pose.position, pose.target));
+        CHECK_NEAR(r, double(pose.radius), 1e-5 * double(pose.radius));
+    }
+}
+
+void TestRelaxedHemispheresAndPoles() {
+    const auto poses = OrbitRig::Generate(UnitBounds(), RelaxParams(256, 50));
+    int above = 0, below = 0;
+    bool northCap = false, southCap = false;
+    for (const auto& pose : poses) {
+        if (pose.elevationDeg > 0.0f) ++above; else ++below;
+        if (pose.elevationDeg > 80.0f) northCap = true;
+        if (pose.elevationDeg < -80.0f) southCap = true;
+    }
+    CHECK(std::abs(above - below) <= 2);
+    CHECK(northCap);
+    CHECK(southCap);
+}
+
+void TestRelaxedBandRespected() {
+    OrbitParams p = RelaxParams(200, 50);
+    p.elevMinDeg = -30.0f;
+    p.elevMaxDeg = 60.0f;
+    const auto poses = OrbitRig::Generate(UnitBounds(), p);
+    CHECK(poses.size() == 200);
+    for (const auto& pose : poses) {
+        CHECK(pose.elevationDeg >= -30.0f - 1e-3f);
+        CHECK(pose.elevationDeg <= 60.0f + 1e-3f);
+    }
+}
+
+void TestRelaxStepsClamped() {
+    // Out-of-range relaxSteps is clamped (with a stderr notice), never rejected.
+    const auto big = OrbitRig::Generate(UnitBounds(), RelaxParams(64, 1000));
+    const auto max = OrbitRig::Generate(UnitBounds(), RelaxParams(64, OrbitRig::kMaxRelaxSteps));
+    CHECK(big.size() == 64);
+    CHECK(big.size() == max.size());
+    for (size_t i = 0; i < big.size() && i < max.size(); ++i) {
+        CHECK(std::memcmp(&big[i], &max[i], sizeof(OrbitPose)) == 0);
+    }
+    const auto neg = OrbitRig::Generate(UnitBounds(), RelaxParams(64, -5));
+    const auto zero = OrbitRig::Generate(UnitBounds(), RelaxParams(64, 0));
+    CHECK(neg.size() == zero.size());
+    for (size_t i = 0; i < neg.size() && i < zero.size(); ++i) {
+        CHECK(std::memcmp(&neg[i], &zero[i], sizeof(OrbitPose)) == 0);
+    }
+}
+
+void TestRelaxDeterministic() {
+    const auto a = OrbitRig::Generate(UnitBounds(), RelaxParams(1000, 50));
+    const auto b = OrbitRig::Generate(UnitBounds(), RelaxParams(1000, 50));
+    CHECK(a.size() == b.size());
+    for (size_t i = 0; i < a.size() && i < b.size(); ++i) {
+        CHECK(std::memcmp(&a[i], &b[i], sizeof(OrbitPose)) == 0);
+    }
+}
+
+void TestZeroStepsEqualsLegacySpiral() {
+    // Independent re-derivation of the historical golden-angle spiral: with
+    // relaxSteps == 0 the generator must reproduce it exactly.
+    const int n = 48;
+    const auto poses = OrbitRig::Generate(UnitBounds(), RelaxParams(n, 0));
+    CHECK(int(poses.size()) == n);
+    const double golden = 2.39996322972865332547;
+    for (int i = 0; i < n && i < int(poses.size()); ++i) {
+        const double t = (double(i) + 0.5) / double(n);
+        const double s = -1.0 + 2.0 * t;
+        const double el = std::asin(s);
+        double az = std::fmod(golden * double(i), 2.0 * kPi);
+        if (az < 0.0) az += 2.0 * kPi;
+        CHECK(poses[size_t(i)].elevationDeg == float(el * (180.0 / kPi)));
+        CHECK(poses[size_t(i)].azimuthDeg == float(az * (180.0 / kPi)));
+        const Vector3 off = OrbitRig::SphericalToCartesian(poses[size_t(i)].radius, float(az), float(el), true);
+        CHECK(poses[size_t(i)].position.x == poses[size_t(i)].target.x + off.x);
+        CHECK(poses[size_t(i)].position.y == poses[size_t(i)].target.y + off.y);
+        CHECK(poses[size_t(i)].position.z == poses[size_t(i)].target.z + off.z);
+    }
+}
+
+void TestNoRingCollinearity() {
+    // design_intent.md §2 forbids panel-2 ring layouts, where ~sqrt(N) poses
+    // share one latitude. After relaxation no latitude may carry more than
+    // sqrt(N)/2 poses within 0.05 degrees -- a window far tighter than the
+    // mean latitude spacing, so scattered points rarely share it by chance.
+    for (int n : { 256, 1024 }) {
+        const auto poses = OrbitRig::Generate(UnitBounds(), RelaxParams(n, 50));
+        int worst = 0;
+        for (const auto& ref : poses) {
+            int onRing = 0;
+            for (const auto& pose : poses) {
+                if (std::abs(pose.elevationDeg - ref.elevationDeg) <= 0.05f) ++onRing;
+            }
+            if (onRing > worst) worst = onRing;
+        }
+        std::printf("ring collinearity N=%d: max poses within 0.05 deg of a latitude = %d (limit %.1f)\n",
+                    n, worst, std::sqrt(double(n)) / 2.0);
+        CHECK(double(worst) <= std::sqrt(double(n)) / 2.0);
+    }
+}
+
+void TestRelaxPerformance() {
+    // The datagen relaxes a 5,000-view orbit (default 50 steps); the grid-accelerated kernel
+    // must keep that interactive for every viewer that regenerates the orbit.
+    const auto t0 = std::chrono::steady_clock::now();
+    const auto poses = OrbitRig::Generate(UnitBounds(), RelaxParams(5000, 50));
+    const auto t1 = std::chrono::steady_clock::now();
+    const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+    CHECK(poses.size() == 5000);
+    std::printf("perf: 5k relaxed poses (50 steps) in %.1f ms\n", ms);
+    CHECK(ms < 2000.0);
+}
+
 void TestPerformance() {
     // Acceptance: 10k poses under 5 ms (generous bound to avoid CI flake).
+    // Measures the raw spiral generator; relaxation has its own budget in
+    // TestRelaxPerformance.
     OrbitParams p;
     p.count = 10000;
+    p.relaxSteps = 0;
     const auto t0 = std::chrono::steady_clock::now();
     const auto poses = OrbitRig::Generate(UnitBounds(), p);
     const auto t1 = std::chrono::steady_clock::now();
@@ -350,6 +496,15 @@ int main() {
     TestAxesZUp();
     TestEdges();
     TestRobustness();
+    TestRelaxImprovesSpacing();
+    TestRelaxedOnSphere();
+    TestRelaxedHemispheresAndPoles();
+    TestRelaxedBandRespected();
+    TestRelaxStepsClamped();
+    TestRelaxDeterministic();
+    TestZeroStepsEqualsLegacySpiral();
+    TestNoRingCollinearity();
+    TestRelaxPerformance();
     TestPerformance();
 
     if (g_failures == 0) {

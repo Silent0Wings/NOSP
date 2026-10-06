@@ -13,6 +13,8 @@
 // implementation's actual refusal/sidecar signal if they trip.
 
 #include "nosp/spatial/BatchDataCollector.hpp"
+#include "nosp/render/MeshAsset.hpp"
+#include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp" // kMinViewDepthT / kMaxViewDepthT
@@ -39,6 +41,7 @@ using nosp::spatial::CollectStats;
 using nosp::spatial::DatasetFile;
 using nosp::spatial::DatasetGenConfig;
 using nosp::spatial::DatasetHeader;
+using nosp::spatial::DatasetProvenance;
 using nosp::spatial::DatasetRecord;
 using nosp::spatial::Triangle;
 using nosp::spatial::kDatasetSchemaVersion;
@@ -75,6 +78,8 @@ void RemoveQuiet(const fs::path& p) {
     fs::remove(p, ec);
     fs::remove(fs::path(p.string() + ".ckpt"), ec);
     fs::remove(fs::path(p).replace_extension(".ckpt"), ec);
+    fs::remove(nosp::spatial::ProvenancePathFor(p), ec);
+    fs::remove(fs::path(nosp::spatial::ProvenancePathFor(p).string() + ".tmp"), ec);
 }
 
 /// Delete test artifacts unless NOSP_KEEP_TEST_FILES=1 (prints kept paths).
@@ -570,6 +575,10 @@ void TestCliSmoke() {
     const char* candidates[] = {
         "nosp_datagen.exe", ".\\nosp_datagen.exe",
         "nosp_datagen", "./nosp_datagen",
+        // ctest runs this suite from the build dir while the generator places
+        // executables in bin/. Before 2026-10-06 only the cwd was searched,
+        // so under ctest this test SKIPPED every time.
+        "bin/nosp_datagen.exe", "bin/nosp_datagen",
     };
     fs::path exe;
     for (const char* c : candidates) {
@@ -577,7 +586,15 @@ void TestCliSmoke() {
         if (fs::exists(c, ec)) { exe = c; break; }
     }
     if (exe.empty()) {
-        std::printf("cli-smoke: skipped (nosp_datagen binary not found in cwd)\n");
+#ifdef NOSP_DATAGEN_EXPECTED
+        // CMake configured nosp_datagen for this build: a missing binary is a
+        // failure, never a silent skip (HTP: no green-by-skip).
+        std::fprintf(stderr, "cli-smoke: nosp_datagen expected but not found from cwd %s\n",
+                     fs::current_path().string().c_str());
+        CHECK(false);
+#else
+        std::printf("cli-smoke: skipped (nosp_datagen target not configured)\n");
+#endif
         return;
     }
 
@@ -594,7 +611,7 @@ void TestCliSmoke() {
     const fs::path out = TempPath("nosp_bdc_t7.nospds");
     RemoveQuiet(out);
     std::string cmd = shellCmd(quote(exe.string()) +
-                               " --views 4 --threads 2 --out " +
+                               " --views 4 --threads 2 --rays 16 --out " +
                                quote(out.string()));
     const int rcOk = std::system(cmd.c_str());
     CHECK(rcOk == 0);
@@ -623,7 +640,232 @@ void TestCliSmoke() {
     std::printf("cli-smoke: exit=%d (valid run), exit=%d (unknown flag), "
                 "%zu records (PASS)\n", rcOk, rcBad, recs.size());
 
+    // bunny-ground-truth-dataset: the CLI collected on the canonical bunny and
+    // says so in its provenance sidecar.
+    DatasetProvenance prov;
+    std::string perr;
+    CHECK(nosp::spatial::ReadProvenance(nosp::spatial::ProvenancePathFor(out), prov, &perr));
+    CHECK(prov.complete);
+    CHECK(prov.tool == "nosp_datagen");
+    CHECK(prov.sceneSource == "file");
+    CHECK(prov.meshSha256 == nosp::render::kBunnyAssetSha256);
+    CHECK(prov.triangleCount == nosp::render::kBunnyTriangleCount);
+    CHECK(prov.recordCount == 4);
+    CHECK(prov.payloadCrc32 == hdr.payloadCrc32);
+
     Cleanup(out); Cleanup(outBad);
+
+    // --- datagen_missing_mesh_exits_2 (HTP N) --------------------------------
+    {
+        const fs::path outMissing = TempPath("nosp_bdc_t7_missing.nospds");
+        RemoveQuiet(outMissing);
+        const std::string c = shellCmd(quote(fs::absolute(exe).string()) +
+                                       " --mesh does_not_exist_nosp.obj --views 2 --rays 16 --out " +
+                                       quote(outMissing.string()));
+        const int rc = std::system(c.c_str());
+        CHECK(rc == 2);
+        CHECK(!fs::exists(outMissing)); // no dataset created on failure
+        CHECK(!fs::exists(nosp::spatial::ProvenancePathFor(outMissing)));
+        Cleanup(outMissing);
+    }
+
+    // --- datagen_tampered_bunny_rejected (HTP N) -----------------------------
+    // The default mesh is resolved by walking up from the working directory,
+    // so a temp tree holding a one-byte-flipped external/3d/bunny.obj.txt is
+    // what the CLI finds first. It must refuse (exit 2) and write nothing.
+    {
+        const std::string realBunny = nosp::render::ResolveBunnyAssetPath();
+        CHECK(!realBunny.empty());
+        if (!realBunny.empty()) {
+            const fs::path root = TempPath("nosp_bdc_tampered_root");
+            std::error_code ec;
+            fs::remove_all(root, ec);
+            fs::create_directories(root / "external" / "3d", ec);
+            const fs::path fake = root / "external" / "3d" / "bunny.obj.txt";
+            fs::copy_file(realBunny, fake, fs::copy_options::overwrite_existing, ec);
+            CHECK(!ec);
+            CHECK(CorruptByte(fake, 100));
+            const fs::path outTampered = root / "tampered.nospds";
+            const std::string c = shellCmd("cd /d " + quote(root.string()) + " && " +
+                                           quote(fs::absolute(exe).string()) +
+                                           " --views 2 --rays 16 --out " + quote(outTampered.string()));
+            const int rc = std::system(c.c_str());
+            CHECK(rc == 2);
+            CHECK(!fs::exists(outTampered));
+            fs::remove_all(root, ec);
+        }
+    }
+
+    // --- cli_has_no_synthetic_path (HTP G) ------------------------------------
+    {
+        const std::string src = nosp::render::ResolveAssetPath("src/spatial/DatagenMain.cpp");
+        CHECK(!src.empty());
+        const std::vector<char> bytes = ReadBytes(src);
+        const std::string text(bytes.begin(), bytes.end());
+        CHECK(!text.empty());
+        CHECK(text.find("GenerateSyntheticScene") == std::string::npos);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// bunny-ground-truth-dataset (plan_bunny_ground_truth_dataset.md §5).
+// ---------------------------------------------------------------------------
+
+/// The canonical bunny's triangles, loaded the way nosp_datagen loads them.
+/// Empty if the asset is missing -- callers CHECK that, so a missing asset
+/// FAILS these tests rather than skipping them.
+std::vector<Triangle> LoadBunnyTriangles() {
+    const nosp::render::MeshLoadResult r = nosp::render::LoadBunnyMesh();
+    if (!r.ok) return {};
+    return r.mesh.triangles;
+}
+
+DatasetGenConfig MakeBunnyConfig(const fs::path& out, std::uint32_t views) {
+    DatasetGenConfig cfg = MakeConfig(out, views);
+    cfg.meshPath = nosp::render::ResolveBunnyAssetPath();
+    std::string sha;
+    if (!cfg.meshPath.empty()) (void)nosp::spatial::ComputeFileSha256Hex(cfg.meshPath, sha);
+    cfg.meshSha256 = sha;
+    return cfg;
+}
+
+void TestBunnySmallCollection() {
+    const std::vector<Triangle> bunny = LoadBunnyTriangles();
+    CHECK(bunny.size() == nosp::render::kBunnyTriangleCount);
+    if (bunny.empty()) return;
+
+    const fs::path out = TempPath("nosp_bdc_bunny_small.nospds");
+    RemoveQuiet(out);
+    const DatasetGenConfig cfg = MakeBunnyConfig(out, 16);
+    const CollectStats st = BatchDataCollector::Collect(cfg, bunny);
+    if (!st.ok) std::fprintf(stderr, "bunny collect failed: %s\n", st.errorMessage.c_str());
+    CHECK(st.ok);
+    CHECK(st.recordsWritten == 16);
+
+    DatasetHeader hdr{};
+    std::vector<DatasetRecord> recs;
+    CHECK(DatasetFile::Read(out, hdr, recs, nullptr));
+    CHECK(recs.size() == 16);
+
+    DatasetProvenance prov;
+    std::string err;
+    CHECK(nosp::spatial::ReadProvenance(nosp::spatial::ProvenancePathFor(out), prov, &err));
+    CHECK(prov.complete);
+    CHECK(prov.sceneSource == "file");
+    CHECK(prov.meshSha256 == nosp::render::kBunnyAssetSha256);
+    CHECK(prov.triangleCount == nosp::render::kBunnyTriangleCount);
+    CHECK(prov.sceneGeometrySha256.size() == 64);
+    CHECK(prov.recordCount == 16);
+    CHECK(prov.payloadCrc32 == st.crc32);
+    CHECK(prov.payloadCrc32 == hdr.payloadCrc32);
+    CHECK(prov.orbitRelaxSteps > 0); // design_intent §2 sampler is in use
+    CHECK(prov.orbitRadiusEffective > 0.0f);
+
+    // Every record is a real measurement on the bunny: finite SAH cost and a
+    // finite best split.
+    int finite = 0;
+    for (const auto& r : recs) {
+        if (std::isfinite(r.sahCost) && r.sahCost > 0.0f && std::isfinite(r.bestCost)) ++finite;
+    }
+    CHECK(finite == 16);
+    std::printf("bunny-small: 16 views, crc32=0x%08X, geometry sha %s...\n", st.crc32,
+                prov.sceneGeometrySha256.substr(0, 16).c_str());
+    Cleanup(out);
+}
+
+void TestBunnyThreadInvarianceAndRerun() {
+    const std::vector<Triangle> bunny = LoadBunnyTriangles();
+    CHECK(!bunny.empty());
+    if (bunny.empty()) return;
+
+    const fs::path a = TempPath("nosp_bdc_bunny_t1.nospds");
+    const fs::path b = TempPath("nosp_bdc_bunny_tn.nospds");
+    const fs::path c = TempPath("nosp_bdc_bunny_tn_again.nospds");
+    RemoveQuiet(a); RemoveQuiet(b); RemoveQuiet(c);
+
+    DatasetGenConfig ca = MakeBunnyConfig(a, 8);
+    ca.threadCount = 1;
+    DatasetGenConfig cb = MakeBunnyConfig(b, 8);
+    cb.threadCount = 4;
+    DatasetGenConfig cc = MakeBunnyConfig(c, 8);
+    cc.threadCount = 4;
+    const CollectStats sa = BatchDataCollector::Collect(ca, bunny);
+    const CollectStats sb = BatchDataCollector::Collect(cb, bunny);
+    const CollectStats sc = BatchDataCollector::Collect(cc, bunny);
+    CHECK(sa.ok && sb.ok && sc.ok);
+    CHECK(sa.crc32 == sb.crc32);
+    CHECK(FilesIdentical(a, b));       // bunny_thread_invariance
+    CHECK(FilesIdentical(b, c));       // bunny_rerun_identical
+
+    // Sidecars identical too, apart from the output-path-dependent fields
+    // (none: the sidecar records the MESH path, not the output path).
+    CHECK(FilesIdentical(nosp::spatial::ProvenancePathFor(a), nosp::spatial::ProvenancePathFor(b)));
+    CHECK(FilesIdentical(nosp::spatial::ProvenancePathFor(b), nosp::spatial::ProvenancePathFor(c)));
+    Cleanup(a); Cleanup(b); Cleanup(c);
+}
+
+void TestResumeRefusesForeignRun() {
+    const std::vector<Triangle> bunny = LoadBunnyTriangles();
+    CHECK(!bunny.empty());
+    if (bunny.empty()) return;
+    const std::vector<Triangle> other = MakeSyntheticScene(4242);
+
+    // resume_rejects_different_mesh (HTP N): records written for scene A
+    // must not be continued with scene B.
+    const fs::path out = TempPath("nosp_bdc_resume_foreign.nospds");
+    RemoveQuiet(out);
+    DatasetGenConfig cfg = MakeBunnyConfig(out, 4);
+    cfg.checkpointEvery = 1;
+    CHECK(BatchDataCollector::Collect(cfg, bunny).ok);
+
+    DatasetGenConfig resumeCfg = cfg;
+    resumeCfg.resume = true;
+    resumeCfg.meshPath.clear();
+    resumeCfg.meshSha256.clear();
+    const CollectStats bad = BatchDataCollector::Collect(resumeCfg, other);
+    CHECK(!bad.ok);
+    CHECK(bad.errorMessage.find("mesh or config differs") != std::string::npos);
+
+    // Same scene but a different ray grid: also a different run.
+    DatasetGenConfig resumeRays = cfg;
+    resumeRays.resume = true;
+    resumeRays.rayGrid = 32;
+    const CollectStats badRays = BatchDataCollector::Collect(resumeRays, bunny);
+    CHECK(!badRays.ok);
+    CHECK(badRays.errorMessage.find("ray_grid") != std::string::npos);
+
+    // The genuine resume (same scene, same config) still works.
+    DatasetGenConfig resumeOk = cfg;
+    resumeOk.resume = true;
+    const CollectStats good = BatchDataCollector::Collect(resumeOk, bunny);
+    if (!good.ok) std::fprintf(stderr, "genuine resume failed: %s\n", good.errorMessage.c_str());
+    CHECK(good.ok);
+
+    // A checkpointed dataset WITHOUT its provenance sidecar cannot be resumed:
+    // nothing proves which scene its records came from.
+    std::error_code ec;
+    fs::remove(nosp::spatial::ProvenancePathFor(out), ec);
+    const CollectStats orphan = BatchDataCollector::Collect(resumeOk, bunny);
+    CHECK(!orphan.ok);
+    CHECK(orphan.errorMessage.find("provenance") != std::string::npos);
+    Cleanup(out);
+}
+
+void TestInMemorySceneIsMarked() {
+    // Library callers may still collect on an in-memory scene (unit-test
+    // fixtures), but the sidecar must say so -- downstream tooling rejects it
+    // as non-canonical. The geometry hash is always present.
+    const std::vector<Triangle> scene = MakeSyntheticScene(77);
+    const fs::path out = TempPath("nosp_bdc_inmemory.nospds");
+    RemoveQuiet(out);
+    CHECK(BatchDataCollector::Collect(MakeConfig(out, 2), scene).ok);
+    DatasetProvenance prov;
+    CHECK(nosp::spatial::ReadProvenance(nosp::spatial::ProvenancePathFor(out), prov, nullptr));
+    CHECK(prov.sceneSource == "in-memory");
+    CHECK(prov.meshSha256.empty());
+    CHECK(prov.sceneGeometrySha256.size() == 64);
+    CHECK(prov.triangleCount == scene.size());
+    Cleanup(out);
 }
 
 } // namespace
@@ -640,6 +882,10 @@ int main() {
     TestProgressCallback();
     TestViewDepthLabelPopulation();
     TestCliSmoke();
+    TestBunnySmallCollection();
+    TestBunnyThreadInvarianceAndRerun();
+    TestResumeRefusesForeignRun();
+    TestInMemorySceneIsMarked();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

@@ -21,7 +21,9 @@
 //      not writable, or zero matched views (no gate could be computed)
 // -----------------------------------------------------------------------------
 
+#include "nosp/spatial/DatasetProvenance.hpp" // ComputeFileSha256Hex
 #include "nosp/spatial/DatasetSchema.hpp"
+#include "nosp/spatial/HeadroomAudit.hpp"
 #include "nosp/spatial/HeadroomEvaluator.hpp"
 
 #include <algorithm>
@@ -56,7 +58,18 @@ struct Options {
     std::string splitName;
     float requiredEta = kDefaultRequiredEta;
     float minHeadroomPct = kDefaultMinHeadroomPct;
+    bool allowUnboundForensics = false;
 };
+
+// Exit codes. 4 and 6 come from dataset-fingerprint-chain: a gate result is
+// only meaningful when the predictions were made by a checkpoint trained on
+// the very dataset being evaluated.
+constexpr int kExitGatePass = 0;
+constexpr int kExitGateFail = 1;
+constexpr int kExitUsage = 2;
+constexpr int kExitIo = 3;
+constexpr int kExitFingerprintMismatch = 4;
+constexpr int kExitForensic = 6;
 
 void PrintUsage() {
     std::cerr <<
@@ -69,8 +82,18 @@ void PrintUsage() {
         "  --required-eta       gate on mean eta (default 0.85)\n"
         "  --min-headroom-pct   headroom filter for population (b) in percent (default 1.0)\n"
         "  --split-name         free-text label recorded in the report\n"
+        "  --allow-unbound-forensics\n"
+        "                       evaluate even when the predictions are not fingerprint-bound to\n"
+        "                       --dataset; the report is stamped FORENSIC and the exit code is 6,\n"
+        "                       never a gate pass\n"
         "\n"
-        "exit codes: 0 gate pass, 1 gate fail, 2 usage error, 3 I/O or parse failure\n";
+        "The predictions CSV must carry '# train_dataset_sha256=<hex>' and\n"
+        "'# eval_dataset_sha256=<hex>' comment lines (written by export_predictions.py);\n"
+        "both must equal the SHA-256 of --dataset.\n"
+        "\n"
+        "exit codes: 0 gate pass, 1 gate fail, 2 usage error, 3 I/O or parse failure,\n"
+        "            4 fingerprint mismatch (predictions not bound to --dataset),\n"
+        "            6 forensic run (--allow-unbound-forensics; never a gate result)\n";
 }
 
 bool ParseFloatArg(const std::string& text, float& out) {
@@ -111,6 +134,8 @@ int ParseArgs(int argc, char** argv, Options& opts) {
         } else if (arg == "--min-headroom-pct") {
             std::string value;
             if (!takeValue(i, value) || !ParseFloatArg(value, opts.minHeadroomPct)) return 2;
+        } else if (arg == "--allow-unbound-forensics") {
+            opts.allowUnboundForensics = true;
         } else {
             // Unknown flag, stray value, or --help: usage to stderr, exit 2.
             return 2;
@@ -265,6 +290,66 @@ void PrintPopulation(std::ostream& os, const std::string& title, const HeadroomM
        << (m.passesGate ? ">=" : "<") << " requiredEta " << Fixed(requiredEta, 4) << ")\n";
 }
 
+/// Value of a `key=value` token found in the CSV's '#' comment lines, or "".
+std::string CommentValue(const std::string& csv, const std::string& key) {
+    std::istringstream in(csv);
+    std::string line;
+    const std::string needle = key + "=";
+    while (std::getline(in, line)) {
+        if (line.empty() || line[0] != '#') continue;
+        std::istringstream tokens(line.substr(1));
+        std::string tok;
+        while (tokens >> tok) {
+            if (tok.rfind(needle, 0) == 0) return tok.substr(needle.size());
+        }
+    }
+    return {};
+}
+
+/// Fingerprint binding between a predictions file and the evaluated dataset.
+struct Binding {
+    std::string datasetSha;  ///< SHA-256 of --dataset, computed here
+    std::string trainSha;    ///< from '# train_dataset_sha256=' (checkpoint's training data)
+    std::string evalSha;     ///< from '# eval_dataset_sha256=' (what the exporter evaluated on)
+    std::string status;      ///< MATCH | UNBOUND | MISMATCH
+    std::string reason;
+};
+
+Binding CheckBinding(const std::string& datasetSha, const std::string& csv) {
+    Binding b;
+    b.datasetSha = datasetSha;
+    b.trainSha = CommentValue(csv, "train_dataset_sha256");
+    b.evalSha = CommentValue(csv, "eval_dataset_sha256");
+    if (b.trainSha.empty() || b.evalSha.empty()) {
+        b.status = "UNBOUND";
+        b.reason = "predictions CSV carries no train_dataset_sha256 / eval_dataset_sha256 comment "
+                   "lines (exported before dataset-fingerprint-chain, or by another tool)";
+    } else if (b.evalSha != datasetSha) {
+        b.status = "MISMATCH";
+        b.reason = "predictions were exported against a different dataset (eval_dataset_sha256 != "
+                   "SHA-256 of --dataset)";
+    } else if (b.trainSha != datasetSha) {
+        b.status = "MISMATCH";
+        b.reason = "the checkpoint was trained on a different dataset (train_dataset_sha256 != "
+                   "SHA-256 of --dataset)";
+    } else {
+        b.status = "MATCH";
+    }
+    return b;
+}
+
+std::string ProvenanceMarkdown(const Binding& b) {
+    std::ostringstream ss;
+    ss << "## Provenance (dataset-fingerprint-chain)\n\n";
+    ss << "| Field | SHA-256 |\n|---|---|\n";
+    ss << "| evaluated dataset (computed) | `" << b.datasetSha << "` |\n";
+    ss << "| checkpoint training dataset (CSV) | `" << (b.trainSha.empty() ? "(absent)" : b.trainSha) << "` |\n";
+    ss << "| exporter evaluation dataset (CSV) | `" << (b.evalSha.empty() ? "(absent)" : b.evalSha) << "` |\n";
+    ss << "| **fingerprint** | **" << b.status << "** |\n";
+    if (!b.reason.empty()) ss << "\n" << b.reason << "\n";
+    return ss.str();
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -293,6 +378,36 @@ int main(int argc, char** argv) {
     std::ostringstream predBuffer;
     predBuffer << predFile.rdbuf();
     predFile.close();
+
+    // --- Fingerprint binding (dataset-fingerprint-chain). -------------------
+    // Refuse to produce a gate result unless the predictions were made by a
+    // checkpoint trained on, and exported against, THIS dataset file.
+    std::string datasetSha;
+    std::string shaError;
+    if (!nosp::spatial::ComputeFileSha256Hex(opts.dataset, datasetSha, &shaError)) {
+        std::cerr << "nosp_eval: cannot hash dataset: " << shaError << "\n";
+        return kExitIo;
+    }
+    const Binding binding = CheckBinding(datasetSha, predBuffer.str());
+    const bool forensic = binding.status != "MATCH";
+    if (forensic && !opts.allowUnboundForensics) {
+        std::cerr << "nosp_eval: FINGERPRINT " << binding.status << ": " << binding.reason << "\n"
+                  << "nosp_eval:   dataset sha256         " << binding.datasetSha << "\n"
+                  << "nosp_eval:   train_dataset_sha256   "
+                  << (binding.trainSha.empty() ? "(absent)" : binding.trainSha) << "\n"
+                  << "nosp_eval:   eval_dataset_sha256    "
+                  << (binding.evalSha.empty() ? "(absent)" : binding.evalSha) << "\n"
+                  << "nosp_eval: no gate result produced (exit " << kExitFingerprintMismatch
+                  << "); --allow-unbound-forensics evaluates anyway as a FORENSIC run\n";
+        std::ofstream out(opts.out, std::ios::trunc);
+        if (out.is_open()) {
+            out << "# NOSP Offline Headroom Evaluation Report\n\n"
+                << "**Exit Gate Status:** FINGERPRINT " << binding.status
+                << " - no gate result was computed.\n\n"
+                << ProvenanceMarkdown(binding) << "\n";
+        }
+        return kExitFingerprintMismatch;
+    }
 
     std::vector<PredictionRecord> predictions;
     try {
@@ -360,6 +475,34 @@ int main(int argc, char** argv) {
     const std::size_t rejectedHitsA = CountRejectedCandidateHits(populationA, predictions);
     const std::size_t rejectedHitsB = CountRejectedCandidateHits(populationB, predictions);
 
+    // --- Baseline rows on the SAME views (headroom-ceiling-precheck). --------
+    // The model's C/C_SAH next to oracle / best constant / random, so a gate
+    // report can never again hide that a constant split beats the model.
+    std::vector<DatasetRecord> popRecords;
+    popRecords.reserve(matchedIndices.size());
+    for (std::size_t idx : matchedIndices) popRecords.push_back(records[idx]);
+    const nosp::spatial::AuditReport baselines =
+        nosp::spatial::AuditHeadroom(popRecords, nosp::spatial::AuditConfig{});
+    std::vector<double> modelRatios;
+    std::size_t modelNonFinite = 0;
+    {
+        std::unordered_map<std::uint32_t, std::size_t> byId;
+        for (std::size_t idx : matchedIndices) byId[records[idx].pose.viewpointId] = idx;
+        for (const auto& pred : predictions) {
+            const auto it = byId.find(pred.viewId);
+            if (it == byId.end()) continue;
+            const DatasetRecord& r = records[it->second];
+            const int axis = std::clamp(int(pred.axis), 0, 2);
+            const int off = std::clamp(int(std::lround(double(pred.offset) * 50.0)), 0, 50);
+            const float c = r.costVector[axis * 51 + off];
+            if (!std::isfinite(c) || !(r.sahCost > 0.0f)) { ++modelNonFinite; continue; }
+            modelRatios.push_back(double(c) / double(r.sahCost));
+        }
+    }
+    double modelMean = 0.0;
+    for (double v : modelRatios) modelMean += v;
+    if (!modelRatios.empty()) modelMean /= double(modelRatios.size());
+
     // --- Raw headroom distribution over the evaluated views. -----------------
     std::vector<float> headroomPct;
     headroomPct.reserve(populationA.size());
@@ -418,8 +561,14 @@ int main(int argc, char** argv) {
         "Model 1 Generalizer; split=" + splitLabel +
         "; requiredEta=" + Fixed(opts.requiredEta, 4) +
         "; predictions=" + opts.predictions;
+    if (forensic) {
+        md << "> **FORENSIC RUN - NOT A GATE RESULT.** The predictions are not fingerprint-bound "
+              "to the evaluated dataset (" << binding.status << "); every number below describes "
+              "a checkpoint graded on data it was not trained on.\n\n";
+    }
     md << HeadroomEvaluator::FormatMarkdownReport(metricsA, modelName);
     md << "\n\n---\n\n";
+    md << ProvenanceMarkdown(binding) << "\n";
 
     md << "## Run Parameters\n\n";
     md << "| Parameter | Value |\n";
@@ -442,6 +591,32 @@ int main(int argc, char** argv) {
        << " / " << metricsA.totalViews << " |\n";
     md << "| prediction rows on a rejected (+inf) candidate slot, population (b) | " << rejectedHitsB
        << " / " << metricsB.totalViews << " |\n\n";
+
+    md << "## Baselines on the same views (headroom-ceiling-precheck)\n\n";
+    md << "Mean C / C_SAH over population (a) (1.00000 = SAH, lower is better).\n\n";
+    md << "| row | mean C/C_SAH | views |\n|---|---:|---:|\n";
+    md << "| **model predictions** | **" << Fixed(float(modelMean), 5) << "** | " << modelRatios.size()
+       << (modelNonFinite ? " (+" + std::to_string(modelNonFinite) + " on rejected cells)" : std::string())
+       << " |\n";
+    md << "| oracle (per-view best cell) | " << Fixed(float(baselines.oracle.mean), 5) << " | "
+       << baselines.oracle.n << " |\n";
+    if (baselines.bestConstant.valid) {
+        const char* axisName[3] = { "X", "Y", "Z" };
+        md << "| best constant cell (" << axisName[baselines.bestConstant.axis] << ", t="
+           << Fixed(baselines.bestConstant.t, 2) << ") | " << Fixed(float(baselines.bestConstant.stats.mean), 5)
+           << " | " << baselines.bestConstant.stats.n << " |\n";
+    }
+    md << "| random finite cell (seed " << baselines.config.randomSeed << ") | "
+       << Fixed(float(baselines.random.mean), 5) << " | " << baselines.random.n << " |\n";
+    md << "| SAH | 1.00000 | " << popRecords.size() << " |\n\n";
+    if (baselines.bestConstant.valid && !modelRatios.empty()) {
+        const double delta = (modelMean - baselines.bestConstant.stats.mean) * 100.0;
+        md << "**Model vs best constant cell:** " << (delta < 0.0 ? "BETTER" : "WORSE") << " by "
+           << Fixed(float(std::fabs(delta)), 4) << " % of C_SAH. "
+           << (delta < 0.0 ? "The model captures view-dependent headroom a fixed split cannot."
+                           : "A pose-independent split does at least as well as the model.")
+           << "\n\n";
+    }
 
     md << PopulationMarkdown(titleA, metricsA, opts.requiredEta, /*isGatePopulation=*/true) << "\n\n";
     md << PopulationMarkdown(titleB, metricsB, opts.requiredEta, /*isGatePopulation=*/false) << "\n\n";
@@ -515,6 +690,12 @@ int main(int argc, char** argv) {
         return 3;
     }
 
+    if (forensic) {
+        std::cout << "FORENSIC RUN (fingerprint " << binding.status
+                  << ") - not a gate result (exit code " << kExitForensic << ")\n";
+        return kExitForensic;
+    }
+
     const bool passes = metricsA.passesGate;
     std::cout << "M2 GATE (population a, required eta " << Fixed(opts.requiredEta, 4)
               << "): " << (passes ? "PASS" : "FAIL") << "  (exit code " << (passes ? 0 : 1) << ")\n";
@@ -529,5 +710,5 @@ int main(int argc, char** argv) {
                   << " prediction row(s) landed on a rejected (+inf) candidate slot - see the "
                      "rejected-candidate diagnostic above.\n";
     }
-    return passes ? 0 : 1;
+    return passes ? kExitGatePass : kExitGateFail;
 }

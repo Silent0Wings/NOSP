@@ -53,25 +53,25 @@ window instead of the raw AABB sweep, so single-leaf roots fall from 133 of 912 
 
 | Reduction in | Mean | Median | Min | Max |
 | --- | --- | --- | --- | --- |
-| box tests vs median axis | -4.13164% | -5.8277% | -10.7586% | 13.4334% |
-| box tests vs tuned axis | -6.54895% | -6.71209% | -11.4349% | -0.188857% |
-| composite cost vs median axis | -2.92839% | -4.9753% | -8.9675% | 15.9638% |
+| box tests vs median axis | -1.48091% | -1.4436% | -5.05105% | 3.26245% |
+| box tests vs tuned axis | -4.7339% | -4.97368% | -6.92157% | -2.45184% |
+| composite cost vs median axis | -0.860225% | -0.803294% | -3.55807% | 3.29697% |
 
 ## Results -- all poses (n=48)
 
 | Family | n | Mean box red. vs median | Mean composite-cost red. |
 | --- | --- | --- | --- |
-| equatorial | 16 | -6.45356% | -5.64798% |
-| helical | 16 | 5.07474% | 5.8544% |
-| polar | 16 | -6.65495% | -5.53427% |
-| **Overall** | 48 | **-2.67793%** | **-1.77595%** |
+| equatorial | 16 | -2.68021% | -1.8969% |
+| helical | 16 | -2.93052% | -2.3502% |
+| polar | 16 | -0.697051% | -0.222357% |
+| **Overall** | 48 | **-2.1026%** | **-1.48982%** |
 
-Median reduction across all poses: box tests -5.09114%, composite cost -3.8424%.
+Median reduction across all poses: box tests -2.33388%, composite cost -1.91763%.
 
 ## Verdict
 
-**VERDICT: UNMET** -- -4.13164% mean reduction in box traversal tests on the high-depth-complexity subset,
+**VERDICT: UNMET** -- -1.48091% mean reduction in box traversal tests on the high-depth-complexity subset,
 measured against the median world-axis baseline (threshold 15%).
 
 Caveat to read alongside it: against the HARDER best-tuned world-axis baseline
-the figure is -6.54895% (median -6.71209%), and on the composite cost metric it is -2.92839% (median -4.9753%).
+the figure is -4.7339% (median -4.97368%), and on the composite cost metric it is -0.860225% (median -0.803294%).

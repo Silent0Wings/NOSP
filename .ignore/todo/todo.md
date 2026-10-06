@@ -1073,7 +1073,7 @@ flowchart LR
     - **η stays unusable even after the bias fix** (mean η −0.81 / −0.43), confirming ill-conditioning rather than prediction quality is what breaks the gate.
     - **Recommended re-scope:** replace M2's mean-η gate with **mean cost ratio `C_pred / C_SAH` ≤ 1.00** plus the beats-SAH rate, and state the ceiling explicitly (oracle = 0.9972). Under that metric the honest reading is: **Model 1 as trained does not beat a constant split, and the total available headroom (0.28%) is too small to support the project's core hypothesis at this scene scale.** That is a negative result worth writing down, not a metric to shop around.
 
-- [ ] **model1-offset-head-systematic-low-bias**: Model 1's `split_offset` head is biased ~0.019 low (one 0.02 grid step), landing predictions on the wrong side of the axis-0 cost cliff at t=0.20→0.22 (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1_architecture.py`, `tools/training/nosp_train/losses.py`, `tools/training/train_model1.py`)
+- [ ] **model1-offset-head-systematic-low-bias**: ⚠ *Premise invalidated 2026-10-06: the labels this bias was measured against were produced by the forced-root child-order bias (`forced-root-child-order-bias`) on a synthetic scene; re-measure on a fixed-builder dataset before working this.* Model 1's `split_offset` head is biased ~0.019 low (one 0.02 grid step), landing predictions on the wrong side of the axis-0 cost cliff at t=0.20→0.22 (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1_architecture.py`, `tools/training/nosp_train/losses.py`, `tools/training/train_model1.py`)
   - **Found:** during the 2026-10-06 M2 evaluation (`build/m2_gap_decomposition.py`, `build/m2_bias_test.py`). Not a speculative entry — measured.
   - **Evidence:** predicted `t` mean 0.2651 vs ground-truth `bestT` mean 0.2837 (interleaved); 0.2455 vs 0.2232 (cap-holdout). Axis-0 cost is flat ≈1.0018 for t ∈ [0.22, 0.70] but ≈1.08 at t ≤ 0.20, so a one-step-low error costs ~6% mean cost ratio. Offsets explain **91–96%** of the model's total gap to oracle; axis mistakes explain only 0.0059 / 0.0024. When |Δt| < 0.01 the model is at oracle (ratio 0.99915 / 1.00000).
   - **Why it matters:** it is the difference between Model 1 being ~6% *worse* than SAH (1.06083 / 1.06420) and roughly break-even (1.00155 / 1.00286 at +0.01). The model currently loses to a constant split.
@@ -1189,7 +1189,7 @@ flowchart LR
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `viewer-presets`: Support 3 distinct presets (`OrbitInspectionViewer`, `SpatialPartitionViewer`, `TelemetryHUDViewer`).
     - [ ] `manual-animation-toggle`: Single-key `M` toggle between manual orbit inspection and smooth animated trajectory.
-    - [ ] `pose-delta-hysteresis`: Trigger re-inference/re-partition only when $\Delta d > 0.05R$ or $\Delta \theta > 2.5^\circ$, backed by 64–128 entry ring cache.
+    - [ ] `pose-delta-hysteresis`: Trigger re-inference/re-partition only when $\Delta d > 0.05R$ or $\Delta \theta > 2.5^\circ$, backed by 64–128 entry ring cache. **Thresholds are hand-picked; `plane-validity-radius-heatmap` measures them per region.**
     - [ ] `backend-registry-binding`: Replace the hard-coded `backendNames[]` with registry-driven backends that each show their `Name()`.
     - [ ] `camera-modes`: Free orbit, recorded trajectory replay, and snap-to-dataset-viewpoint (for inspecting labels).
     - [ ] `keybinding-map`: A single table of key → action, displayed in the HUD (`Tab` backend, `H` HUD, `G` gizmos, `M` mode/animation toggle, `R` replay).
@@ -1772,44 +1772,62 @@ No entry below may be ticked until **every HTP category in its plan has passing 
 
 ### A. Data integrity (blockers)
 
-- [ ] **bunny-ground-truth-dataset**: Collect the ground-truth dataset on the real Stanford Bunny, with a provenance sidecar that identifies the mesh, and remove the synthetic scene from `nosp_datagen` (Difficulty: Medium, Effort: Medium — `src/spatial/DatagenMain.cpp`, `src/spatial/BatchDataCollector.cpp`, `src/spatial/DatasetProvenance.cpp`, `tools/training/nosp_schema.py`) — plan: [`.ignore/implementation/plan_bunny_ground_truth_dataset.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_bunny_ground_truth_dataset.md)
+- [ ] **bunny-ground-truth-dataset**: ✅ *Implemented 2026-10-06; box stays open until `pipeline_e2e` exists and passes (HTP rule).* Collect the ground-truth dataset on the real Stanford Bunny, with a provenance sidecar that identifies the mesh, and remove the synthetic scene from `nosp_datagen` (Difficulty: Medium, Effort: Medium — `src/spatial/DatagenMain.cpp`, `src/spatial/BatchDataCollector.cpp`, `src/spatial/DatasetProvenance.cpp`, `tools/training/nosp_schema.py`) — plan: [`.ignore/implementation/plan_bunny_ground_truth_dataset.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_bunny_ground_truth_dataset.md)
   - **Depends on:** `orbit-repulsion-relaxation` (land first so the poses are final), `mesh-asset-pipeline` [x]
   - **Owns:** the reopened **M1** gate. **Supersedes:** `datagen-scene-reproducibility`.
   - **Targeted Goals:**
     - `nosp_datagen` can only collect from a real mesh file (default: the bunny, SHA-verified against `kBunnyAssetSha256`), and every dataset names its geometry.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `provenance-sidecar`: `DatasetProvenance` JSON writer/reader (mesh sha256, counts, AABB, radius, every effective `DatasetGenConfig`/`EvaluatorConfig` value, git sha, payload CRC); SHA-256 with FIPS vectors.
-    - [ ] `cli-real-mesh-only`: `--mesh PATH` (default bunny via `LoadBunnyMesh()` + SHA check); delete the `GenerateSyntheticScene(cfg.seed, 600)` call; no `--synthetic` flag exists.
-    - [ ] `resume-mesh-guard`: `--resume` refuses when the mesh or config differs from the checkpointed run.
-    - [ ] `python-provenance-reader`: `load_nosp_dataset(require_provenance=True)` validates the sidecar CRC against the header CRC.
-    - [ ] `regenerate-bunny-5000`: produce `bunny_dataset_5000.nospds` + sidecar + `bunny_dataset_5000_provenance.md` (command, wall time, label statistics, `+inf` fraction per axis); mark `m1_dataset_5000.nospds` **non-canonical** in its provenance md.
+    - [x] `provenance-sidecar`: `DatasetProvenance` JSON writer/reader (mesh sha256, counts, AABB, radius, every effective `DatasetGenConfig`/`EvaluatorConfig` value, git sha, payload CRC); SHA-256 with FIPS vectors.
+    - [x] `cli-real-mesh-only`: `--mesh PATH` (default bunny via `LoadBunnyMesh()` + SHA check); delete the `GenerateSyntheticScene(cfg.seed, 600)` call; no `--synthetic` flag exists.
+    - [x] `resume-mesh-guard`: `--resume` refuses when the mesh or config differs from the checkpointed run.
+    - [x] `python-provenance-reader`: `load_nosp_dataset(require_provenance=True)` validates the sidecar CRC against the header CRC.
+    - [x] `regenerate-bunny-5000`: produce `bunny_dataset_5000.nospds` + sidecar + `bunny_dataset_5000_provenance.md` (command, wall time, label statistics, `+inf` fraction per axis); mark `m1_dataset_5000.nospds` **non-canonical** in its provenance md.
   - **Test Suite (HTP):** `U` SHA FIPS vectors, JSON round-trip · `I` 32-view bunny collection writes the sidecar with `triangle_count == 4968` · `N` missing mesh → exit 2 with no `.nospds` created; tampered bunny → exit 2; loader rejects a missing sidecar or a CRC mismatch; resume with a different mesh refused · `D` 1-vs-N-thread identical CRC; rerun byte-identical · `G` the CLI source contains no `GenerateSyntheticScene`; a canonical dataset present-but-not-bunny **fails** (absent skips) · `V` `--check-mesh` still reports 4968 triangles (folds in `datagen-check-mesh-regression-gate`) · `E` `bunny_dataset_5000_provenance.md`.
   - **Done when:** the CLI cannot produce a dataset except from a recorded real mesh file; the bunny 5,000-view dataset + provenance exist; M1 cites it.
+  - **Result (2026-10-06): IMPLEMENTED (closing check pending).**
+    - **Code:** `include/nosp/spatial/DatasetProvenance.hpp` + `src/spatial/DatasetProvenance.cpp` (self-contained FIPS 180-4 SHA-256; closed-format JSON sidecar with no timestamp and no thread count, so it is byte-deterministic); `DatasetGenConfig::{meshPath, meshSha256, tool, buildGitCommit}`; the collector hashes the scored geometry itself (`scene_geometry_sha256`), writes the sidecar at start (`complete=false`) and at final close, and refuses `--resume` on a foreign/unprovenanced run. `nosp_datagen --mesh` (default bunny, SHA-verified, exit 2 on a missing or tampered mesh); **the `GenerateSyntheticScene` call is gone from the CLI**. Python mirror: `nosp_schema.load_provenance` / `load_nosp_dataset_with_provenance` / `require_canonical_bunny`.
+    - **Canonical artifact:** `.ignore/benchmark_results/bunny_dataset_5000.nospds` (CRC `0x07DC831A`, 432.8 s) + sidecar + `bunny_dataset_5000_provenance.md`. `m1_dataset_5000.nospds` is marked NON-CANONICAL in its provenance md.
+    - **Tests:**
+      - `dataset_provenance` (new CTest: FIPS vectors, round-trip, closed format, run identity);
+      - `batch_data_collector` (+bunny integration, thread/rerun byte-identity incl. sidecar, resume refusals, in-memory marking, CLI missing-mesh / tampered-bunny exit 2, a static no-synthetic check; 166 checks);
+      - pytest `test_dataset_provenance.py` (11 tests, including the C++/Python key-order parity check and `test_canonical_dataset_is_bunny`, which now runs rather than skips).
+    - **Found and fixed on the way:** see `forced-root-child-order-bias`, `mingw-runtime-dll-shadowing` and `cli-smoke-silently-skipped-under-ctest` below.
 
-- [ ] **dataset-fingerprint-chain**: Bind every artifact to its parent's fingerprint (mesh → dataset → training manifest → checkpoint → ONNX → predictions CSV → eval report) and refuse mismatches (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/experiment.py`, `tools/training/export_predictions.py`, `tools/training/train_model1.py`, `src/spatial/HeadroomEvaluator.cpp`) — plan: [`.ignore/implementation/plan_dataset_fingerprint_chain.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_dataset_fingerprint_chain.md)
+- [ ] **dataset-fingerprint-chain**: ✅ *Implemented 2026-10-06; box stays open until `pipeline_e2e` exists and passes (HTP rule).* Bind every artifact to its parent's fingerprint (mesh → dataset → training manifest → checkpoint → ONNX → predictions CSV → eval report) and refuse mismatches (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/experiment.py`, `tools/training/export_predictions.py`, `tools/training/train_model1.py`, `src/spatial/HeadroomEvaluator.cpp`) — plan: [`.ignore/implementation/plan_dataset_fingerprint_chain.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_dataset_fingerprint_chain.md)
   - **Depends on:** `bunny-ground-truth-dataset`
   - **Targeted Goals:**
     - The F3 situation (trained on A, graded on B) becomes impossible to produce silently.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `repo-path-resolution`: one `repo_path()` helper shared by the manifest and the loader (fixes F4); `exists: false` becomes a hard training error.
-    - [ ] `manifest-fingerprints`: the manifest records dataset sha256, crc32, mesh sha256, provenance sha256.
-    - [ ] `onnx-metadata`: exporters write `nosp.checkpoint_sha256`, `nosp.dataset_sha256`, `nosp.mesh_sha256` metadata_props.
-    - [ ] `export-refuses-mismatch`: `export_predictions.py` compares the run manifest's dataset sha with `--dataset` → exit 4; the CSV header carries `train_dataset_sha256=` and `eval_dataset_sha256=`.
-    - [ ] `eval-refuses-mismatch`: `nosp_eval` exit 4 + verdict `FINGERPRINT MISMATCH` on a missing or unequal pair; Provenance table in every report; `--allow-unbound-forensics` forces verdict `FORENSIC`, exit 3.
-    - [ ] `mark-unbound-runs`: `.ignore/training_runs/UNBOUND_RUNS.md` lists the 22 historical runs and why they are unbound.
+    - [x] `repo-path-resolution`: one `repo_path()` helper shared by the manifest and the loader (fixes F4); `exists: false` becomes a hard training error.
+    - [x] `manifest-fingerprints`: the manifest records dataset sha256, crc32, mesh sha256, provenance sha256.
+    - [x] `onnx-metadata`: exporters write `nosp.checkpoint_sha256`, `nosp.dataset_sha256`, `nosp.mesh_sha256` metadata_props.
+    - [x] `export-refuses-mismatch`: `export_predictions.py` compares the run manifest's dataset sha with `--dataset` → exit 4; the CSV header carries `train_dataset_sha256=` and `eval_dataset_sha256=`.
+    - [x] `eval-refuses-mismatch`: `nosp_eval` exit 4 + verdict `FINGERPRINT MISMATCH` on a missing or unequal pair; Provenance table in every report; `--allow-unbound-forensics` forces verdict `FORENSIC`, exit 3.
+    - [x] `mark-unbound-runs`: `.ignore/training_runs/UNBOUND_RUNS.md` lists the 22 historical runs and why they are unbound.
   - **Test Suite (HTP):** `U` cwd-independent path + sha; the manifest records the hash · `N` **reproduce the M2 failure** (train A, export against B) → exit 4; eval with a missing/mismatched fingerprint → exit 4 · `G` the forensic flag can never yield exit 0 · `D` stable header lines on rerun · `I` fixture chain dataset → train → ONNX → predictions → eval ends in `MATCH` · `E` `UNBOUND_RUNS.md`.
   - **Done when:** a mismatched checkpoint/dataset pair fails at both export and eval with exit 4, and every gated report ends in a `MATCH` Provenance table.
+  - **Result (2026-10-06): IMPLEMENTED (closing check pending).**
+    - **Code:** `experiment.resolve_repo_path` (shared by the manifest, `model1.build_data` and `logging.out_dir`); the manifest now carries `resolved_path`, `crc32` and the provenance block; `train.run` raises before creating a run dir when the dataset is missing; `onnx_provenance.py` (`stamp_onnx` / `read_onnx_provenance`) stamps Model 1 exports, with synthetic training stamped `scene_source=synthetic`; `export_predictions.py` exits **4** on UNBOUND/MISMATCH (or `--allow-unbound-forensics`) and writes `train_dataset_sha256= eval_dataset_sha256= binding=` into the CSV; `nosp_eval` hashes `--dataset`, exits **4** on a missing/unequal fingerprint, adds a Provenance table, and exits **6** (FORENSIC, never a gate) under `--allow-unbound-forensics`. **Exit-code deviation from the plan:** FORENSIC is 6, not 3, because 3 already means I/O/parse failure.
+    - **Evidence:** `.ignore/training_runs/UNBOUND_RUNS.md` lists **25** unbound runs (the plan guessed 22).
+    - **Tests:** pytest `test_fingerprint_chain.py` (13 tests): reproduces the M2 failure (train A, export against B → exit 4), unbound run → 4, eval missing/mismatch → 4, forensic → 6, **plus the full real chain** (bunny datagen → train → export `binding=MATCH` → `nosp_eval` `**MATCH**`).
+    - **Gap:** `export_model2_onnx.py` has no dataset in scope, so Model 2 ONNX stays unstamped (UNBOUND); `placeholder-elimination-guard`'s ONNX-provenance check flags it.
 
-- [ ] **headroom-ceiling-precheck**: Measure what is learnable before training. `nosp_headroom_audit` reports oracle / best-constant / random / median / PCA baselines per family and halts the pipeline on `NOTHING TO LEARN`; `nosp_eval` gains baseline rows (Difficulty: Medium, Effort: Medium — `src/tools/HeadroomAudit.cpp`, `src/spatial/HeadroomEvaluator.cpp`) — plan: [`.ignore/implementation/plan_headroom_ceiling_precheck.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_headroom_ceiling_precheck.md)
+- [ ] **headroom-ceiling-precheck**: ✅ *Implemented 2026-10-06; box stays open until `pipeline_e2e` exists and passes (HTP rule).* Measure what is learnable before training. `nosp_headroom_audit` reports oracle / best-constant / random / median / PCA baselines per family and halts the pipeline on `NOTHING TO LEARN`; `nosp_eval` gains baseline rows (Difficulty: Medium, Effort: Medium — `src/tools/HeadroomAudit.cpp`, `src/spatial/HeadroomEvaluator.cpp`) — plan: [`.ignore/implementation/plan_headroom_ceiling_precheck.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_headroom_ceiling_precheck.md)
   - **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`; per-family once `split-family-registry` lands
   - **Closes:** `offline-headroom-evaluator` → `baseline-rows`.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `audit-library`: a pure `AuditHeadroom(dataset, cfg)`: oracle C/C_SAH stats, best constant cell, seeded random, near-tie and `+inf` fractions, verdict `LEARNABLE`/`NOTHING TO LEARN` (exit 5) against `--min-oracle-headroom-pct`.
-    - [ ] `audit-cli`: `nosp_headroom_audit` writes md + csv.
-    - [ ] `eval-baseline-rows`: `nosp_eval` reports const / random / oracle / SAH on the same held-out views, plus "Model vs best-constant: BETTER/WORSE".
+    - [x] `audit-library`: a pure `AuditHeadroom(dataset, cfg)`: oracle C/C_SAH stats, best constant cell, seeded random, near-tie and `+inf` fractions, verdict `LEARNABLE`/`NOTHING TO LEARN` (exit 5) against `--min-oracle-headroom-pct`.
+    - [x] `audit-cli`: `nosp_headroom_audit` writes md + csv.
+    - [x] `eval-baseline-rows`: `nosp_eval` reports const / random / oracle / SAH on the same held-out views, plus "Model vs best-constant: BETTER/WORSE".
     - [ ] `port-and-retire-adhoc-scripts`: port the formulas from `build/m2_*.py`, cross-check against the published numbers, then delete those scripts from `build/`.
   - **Test Suite (HTP):** `U` constant-cell argmin, `+inf` exclusion, oracle lower bound · `N` flat-surface and SAH-optimal fixtures → exit 5 · `I` rotating-best fixture → `LEARNABLE` · `D` **reproduces the synthetic re-scope numbers** (const 1.00179, oracle 0.99720 ± 1e-5); seeded random · `G` every eval report has baseline rows; random-quality predictions are flagged WORSE than constant · `E` `headroom_audit_bunny.md`.
   - **Done when:** the audit exists, matches the published numbers, has run on the bunny with its verdict recorded, and the orchestrator refuses to train on `NOTHING TO LEARN` without a recorded override.
+  - **Result (2026-10-06): IMPLEMENTED (closing check pending; orchestrator gating lives in `pipeline-runner-orchestrator`).**
+    - **Code:** `HeadroomAudit.hpp/.cpp` (oracle, best constant among cells finite on every view, spatial median, seeded random finite cell, near-tie and `+inf` diagnostics, verdict); `nosp_headroom_audit` CLI (exit 0 LEARNABLE / 5 NOTHING TO LEARN); `nosp_eval` "Baselines on the same views" table plus a "Model vs best constant: BETTER/WORSE" line.
+    - **Tests:** CTest `headroom_audit` (184 checks) **reproduces the published re-scope numbers exactly** (const (X,0.50) 1.00179, oracle 0.99720 on the synthetic file) and checks CLI exit codes 5/0; pytest checks baseline rows and the WORSE flag.
+    - **Bunny verdict:** `.ignore/benchmark_results/headroom_audit_bunny.md` says **NOTHING TO LEARN** for the axis-root family. Oracle 0.99314 × SAH (gain **0.686 %**), best constant (Y, t=0.44) 1.00013, spatial median 1.02953, random 1.03358; view-dependence index **0.699 %** < 1 % threshold.
+    - **Still open:** `port-and-retire-adhoc-scripts`. The formulas are ported and verified; deleting `build/m2_*.py` is left for the user to approve.
 
 - [ ] **m2-rerun-on-bunny**: Re-run M2 with every confounder removed: first diagnose the F3 drift, then train three seeds on the bunny and grade with bound predictions and baseline rows (Difficulty: Low, Effort: Medium — `tools/training/configs/*.yaml`, `tools/training/export_predictions.py`, `.ignore/benchmark_results/`) — plan: [`.ignore/implementation/plan_m2_rerun_on_bunny.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_m2_rerun_on_bunny.md)
   - **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck`
@@ -1820,19 +1838,27 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - [ ] `update-records`: `ablation_study.md` (new dated section), `goal_execution_tracker.md` M2.
   - **Test Suite (HTP):** `I` reports exist and are fingerprint-bound to the bunny dataset · `G` baselines present; 3 distinct seeds; no additive offset correction anywhere in the prediction path · `D` re-evaluation reproduces the metrics · `N` exporting with a 2026-10-02 run → exit 4 · `E` summary md + drift note.
   - **Done when:** the drift question is answered with evidence, and a bound, baseline-annotated, three-seed bunny M2 result (or a recorded `NOTHING TO LEARN`) exists.
+  - **Status (2026-10-06): BLOCKED BY MEASUREMENT, as the plan's `bunny-audit-branch` prescribes.** The audit on the canonical bunny dataset returns **NOTHING TO LEARN** for the axis-root family (0.69 % ceiling), so the plan says to record it and hand off to `family-comparison-report`, not to force-train. `drift-diagnosis` is **moot**: every label of the synthetic files was measured with the child-order bias (`forced-root-child-order-bias`), so the "−0.019 offset bias" was learned from biased labels and cannot be attributed to drift or to the model. Next: run the camera-frame, free-oriented, PCA and multi-level families through the audit; train only on a family it calls LEARNABLE (or after an explicit, recorded threshold decision by the author).
 
 ### B. Camera sampling
 
-- [ ] **orbit-repulsion-relaxation**: Implement the design-intent sampler: Fibonacci seed → 50–100 annealed Thomson repulsion steps (default 75), with spacing telemetry (Difficulty: Medium, Effort: Low — `src/camera/OrbitRig.cpp`, `include/nosp/camera/OrbitRig.hpp`, `src/camera/OrbitRigDemo.cpp`) — plan: [`.ignore/implementation/plan_orbit_repulsion_relaxation.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_orbit_repulsion_relaxation.md)
+- [ ] **orbit-repulsion-relaxation**: ✅ *Implemented 2026-10-06; box stays open until `pipeline_e2e` exists and passes (HTP rule).* Implement the design-intent sampler: Fibonacci seed → 50–100 annealed Thomson repulsion steps (default **50**, chosen by measurement), with spacing telemetry (Difficulty: Medium, Effort: Low — `src/camera/OrbitRig.cpp`, `include/nosp/camera/OrbitRig.hpp`, `src/camera/OrbitRigDemo.cpp`) — plan: [`.ignore/implementation/plan_orbit_repulsion_relaxation.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_orbit_repulsion_relaxation.md)
   - **Depends on:** none. **Blocks:** `bunny-ground-truth-dataset` (the poses change).
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `factor-direction-generation`: `GenerateDirections(N, band)` in double precision.
-    - [ ] `annealed-repulsion`: `RelaxDirections(dirs, steps, seed, band)` (Coulomb forces, linear anneal η₀ = 0.5/√N, re-projection, band clamp, fixed iteration order).
-    - [ ] `sampling-stats`: min angular spacing, mean NN distance, CV of NN distance.
-    - [ ] `demo-toggle`: `R` toggles raw/relaxed in `nosp_orbit_demo`, with the stats on the HUD.
+    - [x] `factor-direction-generation`: `GenerateDirections(N, band)` in double precision.
+    - [x] `annealed-repulsion`: `RelaxDirections(dirs, steps, seed, band)` (Coulomb forces, linear anneal η₀ = 0.5/√N, re-projection, band clamp, fixed iteration order).
+    - [x] `sampling-stats`: min angular spacing, mean NN distance, CV of NN distance.
+    - [x] `demo-toggle`: `X` (R was already bound to radius) toggles raw/relaxed in `nosp_orbit_demo`, with the stats on the HUD.
     - [ ] `reconcile-camera-orbit-generator`: tick or annotate that entry's open sub-tasks against the code.
   - **Test Suite (HTP):** `U` min spacing ≥ 1.05× raw (N = 64/256/1024); NN CV reduced; on-sphere; both hemispheres + poles; band respected · `N` relaxSteps out of range is clamped with a notice · `D` bit-identical on rerun; `relaxSteps = 0` reproduces the legacy golden poses · `G` no latitude-ring collinearity (≤ 3 poses within 0.5° of any latitude circle) · `V` `nosp_orbit_demo --smoke` · `E` `orbit_relaxation_stats.md`.
   - **Done when:** the datagen uses the relaxed sampler by default and the stats artifact exists.
+  - **Result (2026-10-06): IMPLEMENTED (closing check pending).**
+    - **Implementation:** `OrbitParams::relaxSteps` (default 50) and `relaxSeed`, `OrbitRig::RelaxAngles` (a truncated-Coulomb grid kernel), `OrbitRig::ComputeSamplingStats`. Every `OrbitRig::Generate` caller, `BatchDataCollector` included, now gets relaxed poses.
+    - **Measured:** min NN spacing +8.4–11.3%, min/mean 0.90–0.93 → 0.96–0.97 for N = 64…5000. 5k poses relax in ≈ 190 ms. `relaxSteps = 0` is bit-identical to the old spiral.
+    - **Evidence:** `.ignore/benchmark_results/orbit_relaxation_stats.md`.
+    - **Tests:** `orbit_rig` gained 9 tests (3520 checks, PASS); the full CTest run is 57/57 green; `nosp_orbit_demo --smoke 5` passes. `pipeline_e2e` does not exist yet (that entry is open), so the e2e closing clause is pending for every entry.
+    - **Corrections:** two of the plan's test expectations were wrong and were replaced with measured criteria (NN CV → min/mean ratio; the 0.5° ring window → 0.05°). Both corrections are recorded in the plan.
+    - **Still open:** `reconcile-camera-orbit-generator` below.
 
 ### C. Split families: try all, measure which is best
 
@@ -1910,7 +1936,33 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Test Suite (HTP):** `U` composite (not box-test) winner; ties marked; deterministic subsample · `G` **budget-bias fixture** (A = B + random extras) wins at full budget but not at equal budget; every verdict number is traceable to a table; an injected sliver candidate → non-zero exit · `N` missing sidecar → exit 2 · `D` identical report on rerun · `I` 16-view bunny, all families · `E` `family_comparison_bunny.md`.
   - **Done when:** one command answers which family is best on the bunny, per view and overall, at equal budget, and the canonical report exists.
 
+- [ ] **per-view-structure-selection**: For every pose, trace the same ray grid through **every partitioning structure** (BVH-SAH ×3, octree, uniform grid, k-d, R-tree, PCA-oriented, NOSP-oracle root, BruteForce oracle) via one shared counted kernel over exported trees, and record which structure is cheapest per view, with a view-dependence index (Difficulty: Hard, Effort: High — `src/spatial/CountedTree.cpp`, `src/spatial/StructureExporters.cpp`, `src/spatial/GridDdaTraversal.cpp`, `src/spatial/StructureSelector.cpp`, `src/spatial/StructureDatasetFile.cpp`, `tools/training/nosp_struct_schema.py`) — plan: [`.ignore/implementation/plan_per_view_structure_selection.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_per_view_structure_selection.md) (Stage 1, Item 1)
+  - **Depends on:** `split-family-registry` (NOSP-oracle entrant); consumed by `collection-campaign-runner` as category `structures`
+  - **Decision (user, 2026-10-06):** "best" = deterministic composite counts (`Ct·nodeTests + Ci·triTests`), not latency.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `counted-tree-kernel`: n-ary `CountedTree` + `TraverseCountedTree`; `FlatBVH` export bit-identical to `TraverseRay<true>` first.
+    - [ ] `backend-exporters`: one read-only exporter per backend; unreachable internals → `Uncounted` with a reason (never patch `external/`).
+    - [ ] `grid-dda`: counted 3D-DDA with per-ray mailboxing; three cell sizes reported.
+    - [ ] `selector-and-sidecar`: build once per mesh, trace per pose; `.nospstruct` with CRC + ordered writer; Python reader.
+  - **Test Suite (HTP):** `G` FlatBVH export bit-identical; 100% BruteForce parity per entrant; structural parity vs each backend's node dump; single counting kernel · `U` near-first n-ary order; DDA fixture counts; argmin + ties · `N` uncounted entrant never wins; bad sidecar raises · `D` thread-invariant sidecar · `I` 32-view bunny with `axis,structures` · `E` `structure_selection_bunny.md` with the view-dependence index.
+  - **Done when:** the per-view best structure is labeled on the bunny under oracle parity, and the report states whether the winner actually changes with the view.
+
 ### D. Pipeline runners and visual demos
+
+- [ ] **collection-campaign-runner**: `nosp_collect` — the single main entry for data collection: pick **meshes** (`all` | names | paths) × **categories** (`all` | `axis`, `pca`, `view_depth` [band|slide], `camera_frame`, `free_oriented`, `structures`; aliases `model_axes`, `algorithms`) over one shared Fibonacci+relaxed pose set; per-mesh datasets + sidecars, a hash-verified `campaign.json`, per-pose `winners.csv` (best per category, overall best, best structure), and an optional quarantined timing pass (median over n repeats) (Difficulty: Medium, Effort: High — `src/tools/CollectMain.cpp`, `src/spatial/CollectionCampaign.cpp`, `src/spatial/MeshCatalog.cpp`, `src/spatial/TimingProbe.cpp`, `tools/training/nosp_campaign.py`) — plan: [`.ignore/implementation/plan_collection_campaign_runner.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_collection_campaign_runner.md) (Stage 1, Item 1)
+  - **Depends on:** `bunny-ground-truth-dataset`, `split-family-registry`; categories activate as C7–C11 and `per-view-structure-selection` land (listed as `unavailable: <entry>` until then, never substituted)
+  - **Feeds:** `pipeline-runner-orchestrator` (`collect` stage), `family-comparison-report`, `cross-mesh-generalization` → `multi-mesh-dataset`
+  - **Decisions (user, 2026-10-06):** try every category and keep the winners; one dataset per mesh + a run manifest; counted labels run **once** (they are deterministic, so stutter cannot change them; a bit-identity test replaces "repeat n and average"); repeats apply to timing only, summarized by the median.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `mesh-catalog`: bunny + `elongated_diagonal` + `high_depth_complexity` with pinned SHA-256; mismatch → exit 3.
+    - [ ] `category-expansion`: `all` + aliases; explicitly naming an unavailable category → exit 2 with the owning entry.
+    - [ ] `shared-pose-set`: one pose set hashed into every provenance file.
+    - [ ] `per-mesh-collect-and-manifest`: calls `BatchDataCollector::Collect`; `campaign.json`; per-mesh resume.
+    - [ ] `winners-table`: derived from the stored sidecars; composite argmin, ties within 0.1%, 5% guard asserted.
+    - [ ] `timing-probe`: single-threaded pass after labeling; median/MAD/min to `*.timing.csv`.
+    - [ ] `cli-list-smoke`: `--list`, `--smoke`, CTest registration.
+  - **Test Suite (HTP):** `G` single-mesh campaign byte-identical to `nosp_datagen`; no synthetic scene; winners pass the guard and the usable-root check; labels unchanged by timing · `U` category expansion + aliases; shared pose directions across meshes; median rejects a spike · `N` unavailable category → 2; hash mismatch → 3; missing dataset in manifest raises · `D` counted pass repeat bit-identical; 1 vs 8 threads identical · `V` `--smoke` · `I` 3-mesh `--categories all` campaign · `E` `collection_campaign_3mesh.md`.
+  - **Done when:** one command collects any subset of meshes × categories on real meshes and writes per-pose winners under a hash-verified manifest.
 
 - [ ] **pipeline-runner-orchestrator**: `scripts\nosp_pipeline.ps1` → `tools/pipeline/run.py`. Ten stages (verify-mesh → orbit → collect → audit-headroom → compare-families → train → export → predict → eval → runtime-replay) with a hash-chained run manifest, resume-by-hash, and `-Visual <stage>` launching the matching viewer (Difficulty: Medium, Effort: High — `tools/pipeline/`, `scripts/nosp_pipeline.ps1`, `scripts/train_models.ps1`) — plan: [`.ignore/implementation/plan_pipeline_runner_orchestrator.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_pipeline_runner_orchestrator.md)
   - **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck`; viewers D14–D16 for `-Visual`
@@ -1959,6 +2011,20 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Test Suite (HTP):** `U` static path → exactly 1 inference; sub-threshold jitter → 1; revisit return-leg cache hit ≥ 0.9; fast orbit rebuilds ≤ 15/s; the gating call order is fixed · `G` every row has `cost_tree` and `cost_sah` on the same rays; no `StubPredictor` symbol in runtime sources · `N` missing model → exit 2 (no fallback); wrong contract → exit 2; unbound ONNX → exit 4 · `D` non-timing CSV deterministic · `V` `--visual --smoke` · `I` all 6 paths on the bunny · `E` `runtime_replay_bunny.md`.
   - **Done when:** inference cadence, cache behaviour and runtime cost vs SAH are measured with the real model on the bunny, and no stub remains in a runtime path.
 
+- [ ] **plane-validity-radius-heatmap**: Measured hysteresis for skipping inference. For each anchor pose, hold its best plane fixed in world space and move the camera around it (orbit + zoom shells 0.0025–0.4·R × 26 directions, look offsets 0.5–8° × 8 bearings); a neighbor passes when the held plane keeps **≥ 97% of the gain over SAH** (`ρ = (C_SAH − C_held)/(C_SAH − C_opt)`); per anchor, the validity radius `r*` and look tolerance `β*` → sphere heat maps + a `.nospvrm` map + a runtime `RadiusMapGate` that skips inference inside the radius; path test vs every-frame and the fixed 0.05·R / 2.5° gate (Difficulty: Hard, Effort: High — `src/camera/NeighborhoodSampler.cpp`, `src/spatial/PlaneRetentionProbe.cpp`, `src/spatial/OptimalSliceEvaluator.cpp`, `src/neural/ValidityRadiusMap.cpp`, `src/tools/ValidityHeatmapMain.cpp`, `src/tools/RuntimeReplay.cpp`, `tools/training/plot_validity_heatmap.py`) — plan: [`.ignore/implementation/plan_plane_validity_radius_heatmap.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_plane_validity_radius_heatmap.md) (Stage 1, Item 1)
+  - **Depends on:** `bunny-ground-truth-dataset`; `runtime-inference-replay-runner` (path test, model phase); optional `collection-campaign-runner` (overall-best anchor plane); noise floor cross-checked with `jitter-label-stability`
+  - **Calibrates:** `pose-delta-hysteresis` and `split-temporal-stabilizer` (replaces the hand-picked thresholds with measured ones, or shows the hand-picked ones were fine)
+  - **Decisions (user, 2026-10-06):** gain retention ≥ 0.97 (not a raw cost ratio, which passes almost everywhere when headroom is small); neighbors = orbit + zoom + look offset; output = per-region radius map; oracle plane first, Model 1 prediction second.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `neighborhood-sampler`: 252 deterministic neighbors per anchor (4 noise + 208 position + 40 look); out-of-view look offsets skipped and counted.
+    - [ ] `score-fixed-plane`: make `scorePlane` public as `ScoreFixedPlane` (bit-identical); view-independent tree cache (bit-identical to the uncached labeler).
+    - [ ] `retention-probe`: ρ, flat-neighbor rule (ε_flat 0.5%), `r*` / `β*` as monotone prefixes, noise floor + `noise_limited` flag.
+    - [ ] `heatmap-tool-and-plots`: `nosp_validity_heatmap` CSVs + `.nospvrm`; `plot_validity_heatmap.py` equirect / curve / polar PNGs; 3D sphere overlay in `nosp_collection_viewer` once it lands.
+    - [ ] `radius-map-gate`: min-of-3-nearest lookup, fallback to fixed thresholds outside the sampled band, allocation-free.
+    - [ ] `path-test`: `nosp_runtime_replay --refit-gate every-frame|fixed|radius-map`, `--predictor oracle` before the model exists, `--held model` after.
+  - **Test Suite (HTP):** `G` `ScoreFixedPlane` + tree cache bit-identical; the held plane is world-fixed · `U` neighbor distances exact; ρ = 1 at the anchor; flat rule; monotone-prefix radius; min-of-k gate; skip inside / infer outside · `N` ρ < 0 kept; missing model → exit 2; map CRC / mesh mismatch refused · `D` thread-invariant outputs · `V` `--smoke` · `I` 32 bunny anchors + oracle replay on 3 paths · `E` `plane_validity_heatmap_bunny.md` (r*/β* distributions, noise floor, heat maps, inferences and % frames with ρ ≥ 0.97 per gate, measured r* vs 0.05·R).
+  - **Done when:** the bunny has a measured validity-radius heat map, the radius-map gate keeps ρ ≥ 0.97 on ≥ 97% of frames on the scripted paths, and its inference savings vs the every-frame and fixed gates are reported (not assumed).
+
 ### E. Placeholder elimination
 
 - [ ] **placeholder-elimination-guard**: Inventory and remove every placeholder from runtime/demo/CLI/script paths (synthetic scenes, private OBJ parsers with synthetic fallback, `StubPredictor`, the "neural" index without a network, `SynthesizeData`, dummy-ONNX scripts, the silent-success training script), and add a CTest lint with an owner-mapped allowlist plus an ONNX-provenance check (Difficulty: Medium, Effort: Medium — `tests/lint/test_no_placeholders.py`, `tests/lint/placeholder_allowlist.txt`, `src/spatial/HeadroomEvaluatorDemo.cpp`, repo-root `*_onnx.py`) — plan: [`.ignore/implementation/plan_placeholder_elimination_guard.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_placeholder_elimination_guard.md)
@@ -1997,3 +2063,40 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - [ ] `cmake-registration-and-docs`.
   - **Test Suite (HTP):** `U` every skip names an open entry; a closed entry cannot skip · `G` no mocks imported · `D` the determinism assertions · `N` the six negative assertions with exact exit codes + message substrings · `E` each A1–E18 entry's evidence line carries "pipeline_e2e PASS at <commit>".
   - **Done when:** all assertions run without skips and pass on the bunny.
+
+### G. Found while implementing A1–A3 (2026-10-06)
+
+- [x] **forced-root-child-order-bias**: Every forced-root candidate cost ever measured traversed its far child first at the root (Difficulty: Hard, Effort: Low — `src/spatial/SplitConstrainedBuilder.cpp`, `include/nosp/spatial/SplitConstrainedBuilder.hpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`, `tests/spatial/test_split_constrained_builder.cpp`, `tests/neural/test_dynamic_partition_controller.cpp`)
+  - **Defect:**
+    - The kernel (`TraversalKernel.hpp`, `nearIsLeft = ray.direction[axis] >= 0`) assumes the left slot holds the **lower** side along `node.axis`. Every SAH node honours this.
+    - `BuildWithSplit` put the `h >= 0` side in the left slot, and for a `+axis` normal that is the **upper** side. Oriented roots were stamped `axis = 3`, which folds to Z.
+    - The builder's comment said "child ordering is an optimization only". That is true for hit correctness and false for the traversal **cost** that the labeler measures.
+  - **Proof:** forcing SAH's own root partition through `BuildWithSplit` cost **+20.14 %** over SAH (24/24 bunny poses, 0 exact). After the fix it is **24/24 exact for either normal orientation**.
+  - **Fix:** `OrderingAxis` (the dominant normal axis); the lower side is rotated into the left slot. The child-slot contract is now documented in the header and pinned by `TestForcedSahRootReproducesSahCost`.
+  - **What it invalidated:**
+    - every `costVector` / `bestSplit` / `headroomPct` / view-depth label in every dataset generated before the fix, including both synthetic files;
+    - both M2 gate reports;
+    - all 25 training runs;
+    - the ablation study;
+    - the published view-depth figures in `view_depth_root_plane_report.md` and in `design_intent.md` §1.3 (−5.52 % / −10.13 % / −7.28 %).
+  - **Re-measured with the fixed builder:**
+    - bunny forced-axis oracle **0.99314 × SAH** (was 1.038);
+    - view-depth −4.4 % mean;
+    - the `bunny_view_depth_headroom` CTest regenerates `bunny_view_depth_headroom.md/.csv` and `view_depth_root_plane_report.csv` on every run, so those files already carry fixed-builder numbers (tuned axis root now beats unconstrained SAH by ≈ 0.9 % composite cost; depth vs tuned axis −3.8 % composite).
+  - **Open follow-ups:**
+    - [ ] `design-intent-1-3-restatement`: `design_intent.md` is author-owned, so it was NOT edited. Its §1.3 table quotes pre-fix numbers and needs restating by the author (or with explicit permission).
+    - [ ] `view-depth-report-md-restatement`: `view_depth_root_plane_report.md` is hand-assembled and still quotes pre-fix numbers; regenerate its prose from the current CSV.
+    - [ ] `oriented-root-ordering-is-approximate`: an oriented root orders its children by the dominant normal axis only. That is exact for axis planes and approximate for oblique planes (rays whose sign on that axis disagrees with `dot(dir, n)` visit the far side first). Measure the residual on the free-oriented family before trusting its labels, or store an exact per-node ordering.
+
+- [x] **mingw-runtime-dll-shadowing**: Every MinGW binary imported `libstdc++-6` / `libgcc_s_seh-1` / `libwinpthread-1` dynamically, and Git's older `C:/Program Files/Git/mingw64/bin/libstdc++-6.dll` wins on a stock PATH, so tools died with `0xC0000139` whenever they were not launched from an MSYS2 UCRT64 shell (e.g. Python `subprocess`, PowerShell) (Difficulty: Medium, Effort: Low — `CMakeLists.txt`)
+  - **Fix:** `if(MINGW) add_link_options(-static) endif()`. Binaries now import only Windows system DLLs, plus `onnxruntime.dll` where linked.
+  - **Verified:** `nosp_datagen` and `nosp_collector_tests` run with `C:/Program Files/Git/mingw64/bin` first on PATH (166/166 checks).
+
+- [x] **cli-smoke-silently-skipped-under-ctest**: `TestCliSmoke` searched only the cwd for `nosp_datagen`, but CTest runs from `build/` while the binary lives in `build/bin/`, so the CLI smoke test had been **skipping green** under CTest (Difficulty: Low, Effort: Low — `tests/spatial/test_batch_data_collector.cpp`, `CMakeLists.txt`)
+  - **Fix:** also search `bin/`; when CMake configured `nosp_datagen`, `NOSP_DATAGEN_EXPECTED` makes a missing binary a **failure**. The same pattern is used for `nosp_headroom_audit_tests`.
+
+- [ ] **train-model1-silent-synthetic-default**: `tools/training/train_model1.py:401` trains on `generate_synthetic_dataset(600)` whenever `--dataset` is omitted (`synthetic=args.synthetic or (args.dataset is None)`), which is a silent placeholder path (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`)
+  - **Fix direction:** require `--dataset` unless `--synthetic` is given explicitly. ONNX exported from synthetic training is now stamped `nosp.scene_source=synthetic` (unbound), but the default itself is still silent. Add it to `placeholder-elimination-guard`'s inventory.
+
+- [ ] **ctest-rewrites-tracked-benchmark-artifacts**: `tests/spatial/test_bunny_view_depth_headroom.cpp:1656-1851` writes `bunny_view_depth_headroom.md/.csv` and `view_depth_root_plane_report.csv` into `.ignore/benchmark_results/` on **every** CTest run, so routine test runs silently rewrite published evidence (Difficulty: Low, Effort: Low — `tests/spatial/test_bunny_view_depth_headroom.cpp`)
+  - **Fix direction:** write into the build tree by default; publish to `.ignore/benchmark_results/` only behind an explicit flag or environment variable, with the command recorded in the artifact.

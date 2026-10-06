@@ -82,6 +82,14 @@ public:
 
     /// Root split FORCED to \p rootPlane (axis-aligned OR oriented, R2/R4);
     /// both children recurse with standard binned SAH.
+    ///
+    /// Child-slot contract (forced-root-child-order, 2026-10-06): the root's
+    /// axis field is the dominant axis of the plane normal, and its LEFT slot
+    /// holds the side with the smaller coordinate along that axis -- the same
+    /// layout every SAH node has, which the kernel's near-first ordering
+    /// assumes. Which side of the plane is h >= 0 therefore does NOT decide
+    /// the slot. Consequence: forcing SAH's own root partition reproduces
+    /// BuildDefaultSAH's traversal cost exactly (pinned by a regression test).
     /// Degenerate roots (one side empty, e.g. t=0/1 candidates) fall back to
     /// a single-leaf tree with a one-shot stderr log — never a childless
     /// internal node, never a silent empty tree.

@@ -182,22 +182,33 @@ struct SahConfig {
 
 // --- Forced-root plane orientation ------------------------------------------
 
-/// Axis field for a FORCED root node: an axis-aligned normal (exactly one
-/// non-zero component — what SplitPlane::AxisAligned produces) yields its
-/// axis 0/1/2; every other normal, i.e. the oriented-root overload (R4),
-/// yields the sentinel 3, which the kernel's "axis & 3" switch folds into
-/// the Z near-child ordering. Child ordering is an optimization only —
-/// correctness is order-independent (plan section 5.1) — and children of an
-/// oriented root are built by plain axis-aligned SAH, so their axis fields
-/// are always 0/1/2.
-[[nodiscard]] inline int PlaneAxis(const SplitPlane& plane) {
-    const bool nx = plane.normal.x != 0.0f;
-    const bool ny = plane.normal.y != 0.0f;
-    const bool nz = plane.normal.z != 0.0f;
-    if (nx && !ny && !nz) return 0;
-    if (!nx && ny && !nz) return 1;
-    if (!nx && !ny && nz) return 2;
-    return 3;
+/// Ordering axis for a FORCED root node: the dominant component of the plane
+/// normal (ties resolve to the lowest axis). For an axis-aligned plane this is
+/// exactly its axis; for an oriented root (R4) it is the axis along which the
+/// kernel orders the two children.
+///
+/// WHY THIS MATTERS (forced-root-child-order, found 2026-10-06): the
+/// traversal kernel visits the LEFT slot first whenever ray.direction[axis]
+/// >= 0, i.e. it assumes the left slot holds the LOWER side along node.axis --
+/// the layout every SAH node has. Child order never changes which triangle a
+/// ray hits, but it changes how many boxes and triangles the ray tests before
+/// the closest hit prunes the far child, and that count IS the labeler's cost.
+/// The forced root used to put the h >= 0 side (the UPPER side for a +axis
+/// normal) in the left slot and stamp oriented roots with axis 3 (folded to
+/// Z), so every forced-root candidate visited its far child first: SAH's own
+/// root partition, forced through this builder, measured +20% over SAH on the
+/// bunny. See EmitSubtree's forced branch for the orientation fix.
+[[nodiscard]] inline int OrderingAxis(const SplitPlane& plane) {
+    const float ax = std::fabs(plane.normal.x);
+    const float ay = std::fabs(plane.normal.y);
+    const float az = std::fabs(plane.normal.z);
+    if (ax >= ay && ax >= az) return 0;
+    if (ay >= az) return 1;
+    return 2;
+}
+
+[[nodiscard]] inline float NormalComponent(const SplitPlane& plane, int axis) {
+    return axis == 0 ? plane.normal.x : (axis == 1 ? plane.normal.y : plane.normal.z);
 }
 
 // --- One-shot diagnostics ----------------------------------------------------
@@ -682,8 +693,10 @@ void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
     if (forced != nullptr) {
         // --- Forced root (R2/R4) -------------------------------------------
         // Partition by the candidate plane with MeshSplitter's exact
-        // classification semantics (h >= 0 -> left, h < 0 -> right; its
-        // SignedDistance decides orientation, NaN routes right), in place on
+        // classification semantics (h >= 0 side vs h < 0 side; its
+        // SignedDistance decides membership, NaN routes to the h < 0 side;
+        // which side then occupies the LEFT slot is decided below by the
+        // kernel's ordering contract, not by the sign of h), in place on
         // this build's index scratch: zero allocation, side assignment
         // byte-identical to every other consumer of SplitPlane. The forced
         // root deliberately bypasses the leafSize/depth cascade — forcing
@@ -700,8 +713,21 @@ void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
             LogEmptyRootFallbackOnce(count, lc);
         } else {
             doSplit = true;
-            leftCount = lc;
-            splitAxis = static_cast<std::uint8_t>(PlaneAxis(*forced));
+            const int axis = OrderingAxis(*forced);
+            splitAxis = static_cast<std::uint8_t>(axis);
+            // ClassifyTriangles put the h >= 0 side first in the range. The
+            // kernel's near-first ordering needs the LOWER side along `axis`
+            // in the left slot: when the normal points toward +axis, h >= 0
+            // is the upper side, so rotate it behind the lower side. Rotation
+            // is deterministic and keeps each side's internal order.
+            if (NormalComponent(*forced, axis) > 0.0f) {
+                const auto beginIt = ctx.arena.indices.begin() + static_cast<std::ptrdiff_t>(first);
+                std::rotate(beginIt, beginIt + static_cast<std::ptrdiff_t>(lc),
+                            beginIt + static_cast<std::ptrdiff_t>(count));
+                leftCount = count - lc;
+            } else {
+                leftCount = lc;
+            }
         }
     } else if (count > ctx.cfg.leafSize && depth < ctx.cfg.maxDepth) {
         // --- Standard cascade (plan 5.1): the size check and depth cap are
@@ -768,8 +794,9 @@ void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
             LogLeafCountClampOnce();
             leafCount = kMaxLeafCount;
         }
-        // Leaves record their dominant box axis: always 0/1/2 — the value 3
-        // is reserved for an oriented FORCED ROOT (see PlaneAxis).
+        // Leaves record their dominant box axis: always 0/1/2 (every node,
+        // forced roots included, now carries a kernel ordering axis 0/1/2;
+        // see OrderingAxis).
         ctx.arena.nodes[slot] = MakeNode(box, first, leafCount,
                                          static_cast<std::uint8_t>(DominantAxis(box)));
         return;

@@ -1,7 +1,7 @@
 # Implementation Plan: Fibonacci + Annealed Repulsion Relaxation for OrbitRig
 
 **Feature Name:** `orbit-repulsion-relaxation`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Implemented 2026-10-06 (default `relaxSteps = 50`, chosen by measurement; see `orbit_relaxation_stats.md`)
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry B5
 **Authority:** `design_intent.md` §2 ("Fibonacci sphere lattice, refined by 50–100 annealed repulsion (Thomson/Tammes) steps"); spec `.ignore/Camera sampling/camera_viewpoint_sampling.md` §2.1–§3
 **Target Files:**
@@ -56,14 +56,14 @@ The design intent explicitly supersedes the drawn layout with Fibonacci + relaxa
 | HTP | Test (file :: name) | Exact assertion |
 |---|---|---|
 | U | `test_orbit_rig.cpp :: relax_improves_min_spacing` | N ∈ {64, 256, 1024}: relaxed min angular spacing ≥ 1.05 × raw min spacing |
-| U | `... :: relax_reduces_nn_cv` | relaxed CV of nearest-neighbour distance < raw CV |
+| U | `... :: relax_raises_min_over_mean` | relaxed min/mean NN ratio > raw ratio + 0.02. **Corrected 2026-10-06:** the original row ("relaxed NN CV < raw CV") was a wrong expectation. The raw spiral already has CV ≈ 0.01, and Thomson-relaxed sets carry lattice defects (see `orbit_relaxation_stats.md`) |
 | U | `... :: relaxed_points_on_sphere` | ‖p‖ = R ± 1e-5·R for every pose |
 | U | `... :: both_hemispheres_and_poles` | N = 256 full band: counts above and below the equator differ by ≤ 2; ∃ pose with elevation > 80° and ∃ one < −80° |
 | U | `... :: band_respected` | elev band [−30, 60]: every relaxed pose stays inside it |
 | N | `... :: relax_steps_out_of_range` | relaxSteps = 1000 → rejected with a stderr notice and clamped to 200 (consistent with the existing param-validation style) |
 | D | `... :: deterministic_bitwise` | two calls with the same params → bit-identical positions |
 | D | `... :: zero_steps_equals_legacy` | relaxSteps = 0 reproduces the pre-change poses bit-for-bit (a frozen 8-pose golden table captured before the change) |
-| G | `... :: no_ring_collinearity` | relaxed N = 256: the max number of poses within 0.5° of any single latitude circle ≤ 3 (rings are exactly what the intent forbids) |
+| G | `... :: no_ring_collinearity` | relaxed N ∈ {256, 1024}: max poses within **±0.05°** of any latitude ≤ √N/2 (a ring layout puts ≈ √N there). **Corrected 2026-10-06:** the original 0.5° window is wider than the mean latitude spacing at N = 256 (≈ 0.7°), so it fails on any well-spread set |
 | V | `nosp_orbit_demo --smoke` | exits 0 |
 | E | `.ignore/benchmark_results/orbit_relaxation_stats.md` | raw vs relaxed stats for N = 64/256/1024/4096 + timing |
 

@@ -268,26 +268,30 @@ void TestGoldenPath() {
     CHECK(root.count == 0);
     CHECK(BoxEq(root.box, triBox));
 
-    // Direct argument: left subtree == exactly the h >= 0 set of the input.
+    // Direct argument: the root separates exactly the h >= 0 set from the
+    // h < 0 set. Slot order follows the kernel's near-first contract
+    // (forced-root-child-order, 2026-10-06): the LEFT slot holds the side that
+    // is LOWER along the ordering axis -- for this +Y normal the h < 0 set --
+    // so forced-root costs are measured with the same child ordering as SAH.
     std::vector<std::uint32_t> leftPrims, rightPrims;
     CollectPrims(tree, root.leftOrFirst, leftPrims);
     CollectPrims(tree, root.leftOrFirst + 1, rightPrims);
 
-    std::size_t expectedLeft = 0;
+    std::size_t expectedNonNeg = 0;
     for (const Triangle& t : tris) {
-        if (expected.SignedDistance(Centroid(t)) >= 0.0f) ++expectedLeft;
+        if (expected.SignedDistance(Centroid(t)) >= 0.0f) ++expectedNonNeg;
     }
-    bool leftAllNonNeg = true;
+    bool leftAllNeg = true;
     for (std::uint32_t idx : leftPrims) {
-        if (!(expected.SignedDistance(Centroid(tris[idx])) >= 0.0f)) leftAllNonNeg = false;
+        if (!(expected.SignedDistance(Centroid(tris[idx])) < 0.0f)) leftAllNeg = false;
     }
-    bool rightAllNeg = true;
+    bool rightAllNonNeg = true;
     for (std::uint32_t idx : rightPrims) {
-        if (!(expected.SignedDistance(Centroid(tris[idx])) < 0.0f)) rightAllNeg = false;
+        if (!(expected.SignedDistance(Centroid(tris[idx])) >= 0.0f)) rightAllNonNeg = false;
     }
-    CHECK(leftAllNonNeg);
-    CHECK(rightAllNeg);
-    CHECK(leftPrims.size() == expectedLeft);
+    CHECK(leftAllNeg);
+    CHECK(rightAllNonNeg);
+    CHECK(rightPrims.size() == expectedNonNeg);
     CHECK(leftPrims.size() + rightPrims.size() == tris.size());
     CHECK(leftPrims.size() > 0 && rightPrims.size() > 0);
     CHECK(root.axis == 1); // supplementary hint only — the separation above is the proof

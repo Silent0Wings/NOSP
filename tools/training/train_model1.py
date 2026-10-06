@@ -225,12 +225,16 @@ class _ExportWrapper(nn.Module):
         return axis_logits, split_offset, view_depth_distance, mode_logits
 
 
-def export_model1_onnx(model: Model1ResMLP, onnx_path) -> Path:
+def export_model1_onnx(model: Model1ResMLP, onnx_path, provenance=None) -> Path:
     """
     Export `model` under the 4-output contract `EXPORT_OUTPUT_NAMES`.
 
     Returns the written path. The graph's output-name set is exactly
     {axis_logits, split_offset, view_depth_distance, mode_logits}.
+
+    `provenance` (dataset-fingerprint-chain): mapping written into the ONNX
+    metadata_props (see onnx_provenance.py); None leaves the model unstamped,
+    i.e. UNBOUND -- runtimes and evaluators refuse unbound models.
     """
     path = Path(onnx_path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -248,6 +252,9 @@ def export_model1_onnx(model: Model1ResMLP, onnx_path) -> Path:
         dynamic_axes=dynamic_axes,
         opset_version=14,
     )
+    if provenance:
+        from onnx_provenance import stamp_onnx
+        stamp_onnx(path, provenance)
     return path
 
 
@@ -378,7 +385,15 @@ def train(
 
     if out_onnx:
         # Contract export: exactly EXPORT_OUTPUT_NAMES, `axis_logits` 3 wide.
-        onnx_path = export_model1_onnx(model, out_onnx)
+        from onnx_provenance import (KEY_CHECKPOINT, KEY_DATASET, KEY_MESH,
+                                     KEY_SCENE_SOURCE, provenance_for_dataset)
+        if synthetic or not dataset_path:
+            # Synthetic smoke training: stamped as such, never bound to data.
+            provenance = {KEY_DATASET: "", KEY_MESH: "", KEY_CHECKPOINT: "",
+                          KEY_SCENE_SOURCE: "synthetic"}
+        else:
+            provenance = provenance_for_dataset(dataset_path, out_pt if out_pt else None)
+        onnx_path = export_model1_onnx(model, out_onnx, provenance=provenance)
         print(f"Exported ONNX model to: {onnx_path}")
 
     return model

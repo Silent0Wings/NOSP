@@ -552,8 +552,8 @@ void TestArenaReuse() {
 // ---------------------------------------------------------------------------
 // 4. forced-root (plan section 7, row "forced-root" / requirement R2):
 //    axis-aligned plane at t = 0.4 of the mesh box. Walk the root's left
-//    subtree leaf ranges -> every primitive centroid SignedDistance >= -1e-5;
-//    right subtree -> <= 1e-5. Root exists, count == 0, children adjacent
+//    subtree leaf ranges -> every primitive centroid on the LOWER side
+//    (SignedDistance <= 1e-5 for the +X normal); right subtree -> >= -1e-5. Root exists, count == 0, children adjacent
 //    (nodes[leftOrFirst], nodes[leftOrFirst + 1]) and in bounds.
 // ---------------------------------------------------------------------------
 void TestForcedRoot() {
@@ -597,16 +597,20 @@ void TestForcedRoot() {
     CHECK(coversAll);
 
     // Side check on CENTROIDS: MeshSplitter::ClassifyTriangles partitions by
-    // centroid SignedDistance (left = h >= 0), so left-subtree centroids must
-    // satisfy h >= -1e-5 and right-subtree centroids h <= 1e-5.
+    // centroid SignedDistance; the builder then places the side that is LOWER
+    // along the ordering axis in the left slot (see below).
     int leftBad = 0;
     int rightBad = 0;
+    // forced-root-child-order: the LEFT slot holds the LOWER side along the
+    // root's ordering axis (the kernel's near-first contract). For a normal
+    // pointing toward +axis that is the h < 0 side.
     for (std::uint32_t p : leftPrims) {
-        if (p >= n || plane.SignedDistance(Centroid(tris[p])) < -1e-5f) ++leftBad;
+        if (p >= n || plane.SignedDistance(Centroid(tris[p])) > 1e-5f) ++leftBad;
     }
     for (std::uint32_t p : rightPrims) {
-        if (p >= n || plane.SignedDistance(Centroid(tris[p])) > 1e-5f) ++rightBad;
+        if (p >= n || plane.SignedDistance(Centroid(tris[p])) < -1e-5f) ++rightBad;
     }
+    CHECK(root.axis == 0); // dominant normal axis (ties -> lowest), never the old sentinel 3
     CHECK(leftBad == 0);
     CHECK(rightBad == 0);
 
@@ -670,19 +674,23 @@ void TestOrientedRoot() {
     // Same side-check as TestForcedRoot, against the DIAGONAL plane.
     int leftBad = 0;
     int rightBad = 0;
+    // forced-root-child-order: the LEFT slot holds the LOWER side along the
+    // root's ordering axis (the kernel's near-first contract). For a normal
+    // pointing toward +axis that is the h < 0 side.
     for (std::uint32_t p : leftPrims) {
-        if (p >= n || plane.SignedDistance(Centroid(tris[p])) < -1e-5f) ++leftBad;
+        if (p >= n || plane.SignedDistance(Centroid(tris[p])) > 1e-5f) ++leftBad;
     }
     for (std::uint32_t p : rightPrims) {
-        if (p >= n || plane.SignedDistance(Centroid(tris[p])) > 1e-5f) ++rightBad;
+        if (p >= n || plane.SignedDistance(Centroid(tris[p])) < -1e-5f) ++rightBad;
     }
+    CHECK(root.axis == 0); // dominant normal axis (ties -> lowest), never the old sentinel 3
     CHECK(leftBad == 0);
     CHECK(rightBad == 0);
 
     VerifyReachability(bvh, n, "oriented-root");
     std::printf("oriented-root: n=(1,1,1)/sqrt(3) d=0.50, left=%zu right=%zu "
-                "prims, side-check violations L=%d R=%d (axis field NOT "
-                "pinned: header specifies no oriented-root axis value)\n",
+                "prims, side-check violations L=%d R=%d (axis field pinned "
+                "to the dominant normal axis: forced-root-child-order)\n",
                 leftPrims.size(), rightPrims.size(), leftBad, rightBad);
 }
 

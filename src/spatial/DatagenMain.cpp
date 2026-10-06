@@ -2,16 +2,23 @@
 // plan_batch_data_collector.md §3. Own main(): excluded from nosp_app via
 // the CMake `.*DatagenMain\.cpp$` glob filter.
 //
-//   nosp_datagen --out PATH [--views N] [--threads N] [--rays M] [--steps K]
-//                [--radius R] [--seed S] [--checkpoint K] [--resume]
+//   nosp_datagen --out PATH [--mesh OBJ] [--views N] [--threads N] [--rays M]
+//                [--steps K] [--radius R] [--seed S] [--checkpoint K] [--resume]
+//                Collects ground truth on a REAL mesh: the canonical Stanford
+//                Bunny (SHA-256 verified) unless --mesh names another OBJ file.
+//                There is deliberately no synthetic-scene option
+//                (bunny-ground-truth-dataset). Writes PATH, PATH.ckpt and
+//                PATH.provenance.json (mesh + geometry SHA-256, parameters).
 //   nosp_datagen --check-mesh
 //                headless mesh-report mode: loads the canonical Stanford Bunny
 //                and prints its triangle count and bounds, then exits. Creates
 //                no window and collects no dataset (mesh-asset-pipeline).
 //
-// Exit codes: 0 = success, 2 = collection/validation failure, 3 = usage error.
+// Exit codes: 0 = success, 2 = collection/validation failure (including a
+// missing, unreadable or hash-mismatched mesh), 3 = usage error.
 
 #include "nosp/spatial/BatchDataCollector.hpp"
+#include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/render/MeshAsset.hpp"
 
 #include <cerrno>
@@ -20,17 +27,25 @@
 #include <cstdlib>
 #include <cstring>
 #include <exception>
+#include <filesystem>
 #include <string>
+
+#ifndef NOSP_BUILD_GIT_COMMIT
+#define NOSP_BUILD_GIT_COMMIT "unknown"
+#endif
 
 namespace {
 
 void PrintUsage() {
     std::fprintf(stderr,
-                 "usage: nosp_datagen --out PATH [--views N] [--threads N] [--rays M]\n"
-                 "                    [--steps K] [--radius R] [--seed S]\n"
+                 "usage: nosp_datagen --out PATH [--mesh OBJ] [--views N] [--threads N]\n"
+                 "                    [--rays M] [--steps K] [--radius R] [--seed S]\n"
                  "                    [--checkpoint K] [--resume]\n"
                  "\n"
-                 "  --out PATH       output .nospds file (required)\n"
+                 "  --out PATH       output .nospds file (required); PATH.provenance.json\n"
+                 "                   is written beside it\n"
+                 "  --mesh OBJ       mesh to collect on (default: the canonical Stanford Bunny,\n"
+                 "                   SHA-256 verified). There is no synthetic-scene option.\n"
                  "  --views N        orbit pose count (default 64)\n"
                  "  --threads N      worker threads, 0 = hardware (default 0)\n"
                  "  --rays M         M x M ray grid per view, clamped [16,128] (default 64)\n"
@@ -87,6 +102,7 @@ int main(int argc, char** argv) {
     nosp::spatial::DatasetGenConfig cfg;
     bool outGiven = false;
     bool checkMeshOnly = false;
+    std::string meshArg; // empty = canonical bunny
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -98,7 +114,11 @@ int main(int argc, char** argv) {
             return argv[++i];
         };
 
-        if (arg == "--out") {
+        if (arg == "--mesh") {
+            const char* v = needValue("--mesh");
+            if (!v) return 3;
+            meshArg = v;
+        } else if (arg == "--out") {
             const char* v = needValue("--out");
             if (!v) return 3;
             cfg.outputPath = v;
@@ -217,11 +237,62 @@ int main(int argc, char** argv) {
         return 3;
     }
 
+    // --- Scene: a real mesh file, identified by SHA-256 ----------------------
+    // No fallback of any kind: a missing, unreadable, empty or (for the
+    // canonical bunny) hash-mismatched mesh is a collection failure (exit 2),
+    // and no dataset file is created.
+    std::string meshPath;
+    if (meshArg.empty()) {
+        meshPath = nosp::render::ResolveBunnyAssetPath();
+        if (meshPath.empty()) {
+            std::fprintf(stderr,
+                         "[datagen] canonical mesh not found: %s\n"
+                         "          run scripts/setup_dependencies.ps1 to fetch it, or pass --mesh\n",
+                         nosp::render::kBunnyAssetRelativePath);
+            return 2;
+        }
+    } else {
+        meshPath = meshArg;
+        std::error_code ec;
+        if (!std::filesystem::is_regular_file(meshPath, ec)) {
+            std::fprintf(stderr, "[datagen] mesh not found: %s\n", meshPath.c_str());
+            return 2;
+        }
+    }
+
+    std::string meshSha;
+    std::string shaErr;
+    if (!nosp::spatial::ComputeFileSha256Hex(meshPath, meshSha, &shaErr)) {
+        std::fprintf(stderr, "[datagen] cannot hash mesh: %s\n", shaErr.c_str());
+        return 2;
+    }
+    if (meshArg.empty() && meshSha != nosp::render::kBunnyAssetSha256) {
+        std::fprintf(stderr,
+                     "[datagen] canonical bunny at %s has SHA-256 %s\n"
+                     "          expected %s -- refusing to collect on an unverified mesh\n",
+                     meshPath.c_str(), meshSha.c_str(), nosp::render::kBunnyAssetSha256);
+        return 2;
+    }
+
+    const nosp::render::MeshLoadResult mesh = nosp::render::LoadObjMesh(meshPath);
+    if (!mesh.ok || mesh.mesh.Empty()) {
+        std::fprintf(stderr, "[datagen] mesh has no usable triangles: %s\n", meshPath.c_str());
+        return 2;
+    }
+
+    cfg.meshPath = mesh.path.empty() ? meshPath : mesh.path;
+    cfg.meshSha256 = meshSha;
+    cfg.tool = "nosp_datagen";
+    cfg.buildGitCommit = NOSP_BUILD_GIT_COMMIT;
+
+    std::fprintf(stderr,
+                 "[datagen] mesh %s\n"
+                 "[datagen]   sha256 %s  triangles %zu  vertices %zu\n",
+                 cfg.meshPath.c_str(), meshSha.c_str(), mesh.mesh.TriangleCount(),
+                 mesh.mesh.VertexCount());
+
     try {
-        // ~600-triangle two-cluster scene per the datagen brief (the header
-        // default of 64 is for quick library callers).
-        const auto scene =
-            nosp::spatial::BatchDataCollector::GenerateSyntheticScene(cfg.seed, 600);
+        const auto& scene = mesh.mesh.triangles;
         const nosp::spatial::CollectStats stats =
             nosp::spatial::BatchDataCollector::Collect(cfg, scene, nullptr);
 
@@ -232,11 +303,13 @@ int main(int argc, char** argv) {
 
         std::fprintf(stderr,
                      "[datagen] ok: file=%s views=%u skipped=%u records=%llu "
-                     "crc32=0x%08X elapsed=%.1f ms\n",
+                     "crc32=0x%08X elapsed=%.1f ms\n"
+                     "[datagen] provenance: %s\n",
                      cfg.outputPath.string().c_str(), stats.viewsCompleted,
                      stats.viewsSkipped,
                      static_cast<unsigned long long>(stats.recordsWritten),
-                     stats.crc32, stats.elapsedMs);
+                     stats.crc32, stats.elapsedMs,
+                     nosp::spatial::ProvenancePathFor(cfg.outputPath).string().c_str());
         return 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "[datagen] EXCEPTION: %s\n", e.what());

@@ -62,10 +62,14 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import dataset_preprocessor as dp
-from nosp_train.experiment import CheckpointStore, ExperimentConfig
+from nosp_train.experiment import CheckpointStore, ExperimentConfig, sha256_file
 from nosp_train.model1 import model_from_config
 
-DEFAULT_DATASET = REPO_ROOT / ".ignore" / "benchmark_results" / "m1_dataset_5000.nospds"
+# Canonical M1 dataset (bunny-ground-truth-dataset). The default run names
+# below predate dataset-fingerprint-chain and are UNBOUND (see
+# .ignore/training_runs/UNBOUND_RUNS.md): exporting them now exits 4 unless
+# --allow-unbound-forensics is given. Pass bound runs explicitly.
+DEFAULT_DATASET = REPO_ROOT / ".ignore" / "benchmark_results" / "bunny_dataset_5000.nospds"
 DEFAULT_CONFIG = HERE / "configs" / "model1_generalizer.yaml"
 RUNS_ROOT = REPO_ROOT / ".ignore" / "training_runs"
 DEFAULT_OUTDIR = REPO_ROOT / ".ignore" / "benchmark_results"
@@ -94,7 +98,31 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                    help="Model 1 YAML config used to rebuild the architecture")
     p.add_argument("--batch-size", type=int, default=512,
                    help="inference batch size (default 512)")
+    p.add_argument("--allow-unbound-forensics", action="store_true",
+                   help="export even when a run's manifest does not prove it was trained on "
+                        "--dataset; the CSV is stamped binding=FORENSIC and nosp_eval will "
+                        "refuse to treat it as a gate result")
     return p.parse_args(argv)
+
+
+#: Exit code for a checkpoint/dataset fingerprint mismatch (dataset-fingerprint-chain).
+EXIT_FINGERPRINT_MISMATCH = 4
+
+
+def training_dataset_sha(run_dir: Path) -> str | None:
+    """SHA-256 of the dataset a run trained on, from its manifest.json (None = unbound)."""
+    manifest = run_dir / "manifest.json"
+    if not manifest.is_file():
+        return None
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    ds = data.get("dataset") or {}
+    if not ds.get("exists"):
+        return None
+    sha = ds.get("sha256")
+    return sha if isinstance(sha, str) and len(sha) == 64 else None
 
 
 def resolve_run(arg: str) -> Path:
@@ -231,8 +259,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     cap = float(config.section("split")["cap_threshold"])
     print(f"dataset: {args.dataset}")
     header, records = dp.read_dataset(args.dataset)  # schema + CRC32 validated
+    eval_sha = sha256_file(args.dataset)
     print(f"  schema v{header.version}, {len(records)} records, "
-          f"crc32=0x{header.payload_crc32:08x}")
+          f"crc32=0x{header.payload_crc32:08x}, sha256={eval_sha}")
 
     # Normalization exactly as training (prepare() does the same two calls
     # with the config's distance_multiplier).
@@ -252,6 +281,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     summary = []
     for strategy, run_arg in plan:
         run_dir = resolve_run(run_arg)
+
+        # dataset-fingerprint-chain: the checkpoint must have been trained on
+        # exactly the dataset its predictions will be graded against.
+        train_sha = training_dataset_sha(run_dir)
+        if train_sha == eval_sha:
+            binding = "MATCH"
+        else:
+            binding = "FORENSIC"
+            why = ("run manifest records no dataset hash (unbound run)" if train_sha is None
+                   else "run was trained on a different dataset")
+            print(f"[{strategy}] FINGERPRINT {'UNBOUND' if train_sha is None else 'MISMATCH'}: {why}",
+                  file=sys.stderr)
+            print(f"[{strategy}]   trained on : {train_sha or '(absent)'}", file=sys.stderr)
+            print(f"[{strategy}]   evaluating : {eval_sha}", file=sys.stderr)
+            if not args.allow_unbound_forensics:
+                print(f"[{strategy}] refusing to export (exit {EXIT_FINGERPRINT_MISMATCH}); "
+                      "--allow-unbound-forensics exports a FORENSIC csv instead", file=sys.stderr)
+                return EXIT_FINGERPRINT_MISMATCH
+
         arrays, meta = load_best_state(run_dir)
         # npz layout: CheckpointStore.save stores payload_fn() (= state_dict)
         # directly, so npz keys ARE the parameter/buffer names; values are
@@ -276,6 +324,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"generated_utc={datetime.now(timezone.utc).isoformat(timespec='seconds')}",
             f"dataset={args.dataset} records={len(records)} "
             f"schema=v{header.version} crc32=0x{header.payload_crc32:08x}",
+            f"train_dataset_sha256={train_sha or ''} eval_dataset_sha256={eval_sha} "
+            f"binding={binding}",
             f"config={args.config} "
             f"hidden_width={config.section('model')['hidden_width']} "
             f"depth={config.section('model')['depth']} fourier_L={config.section('encoding')['L']}",
