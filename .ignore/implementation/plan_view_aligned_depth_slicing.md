@@ -1,7 +1,7 @@
 # Implementation Plan: View-Aligned Depth Slicing & Camera-Relative Split Distance Optimization
 
 **Feature Name:** `view-aligned-depth-slicing`  
-**Plan Status:** 🟢 Completed — all five stages implemented and verified (36/36 CTest suites, 121/121 Python tests). Acceptance criterion 3 of §4 (≥15% traversal reduction on the Stanford Bunny) is the one item not demonstrated and is not evaluable in this repository: the bunny mesh cannot be loaded here, so that measurement is blocked on `mesh-asset-pipeline`.  
+**Plan Status:** 🟢 Completed for stages 1–4; acceptance criterion 3 of §4 (≥15% traversal reduction on the Stanford Bunny) is **MEASURED and UNMET** (38/38 CTest suites, 121 Python tests passing). The earlier statement here — that the criterion was "not evaluable in this repository" because "the bunny mesh cannot be loaded here" — was wrong. The Stanford Bunny is at `external/3d/bunny.obj.txt` (2,503 vertices / 4,968 triangles, SHA-256 `e4bfe098950c61c4…`), eight demo executables load it, and it was present the whole time; what did not exist was a loader reachable from a *test*, because CTest runs suites from the build tree and every suite generated a synthetic stand-in instead. `mesh-asset-pipeline` supplied that loader and `tests/spatial/test_bunny_view_depth_headroom.cpp` now measures the criterion headless: **−4.13%** mean box-test reduction on the high-depth-complexity subset, i.e. the view-aligned family is slightly *worse* than the median world-axis baseline. Report: `.ignore/benchmark_results/bunny_view_depth_headroom.md`. See `view-depth-traversal-optimization` in `.ignore/todo/todo.md`.  
 **Target Files:**  
 - `include/nosp/spatial/ViewAlignedSplitter.hpp` (New Header)  
 - `src/spatial/ViewAlignedSplitter.cpp` (New Implementation)  
@@ -24,7 +24,7 @@
 - [x] **Stage 2 — Ground Truth Depth Sweeps & Schema** (`OptimalSliceEvaluator`, `DatasetSchema` v2, `BatchDataCollector`). Verified by `nosp_evaluator_tests`, `nosp_dataset_schema_tests`, `nosp_collector_tests`. Both candidate families are scored by one shared cost function ($C = c_t\,\text{boxTests} + c_i\,\text{triTests}$), so their costs are directly comparable.
 - [x] **Stage 3 — Neural Model Training with Distance Head** (`nosp_train/model1.py`, `train_model1.py`, `nosp_schema.py`). Both architectures (`SplitResMLP` and `Model1ResMLP`) emit $t_{\text{depth}}$ squashed into $[0.05, 0.95]$, the composite loss carries a MASKED SmoothL1 depth term (unlabelled viewpoints contribute zero gradient rather than teaching a constant), and the exported graph carries `axis_logits`, `split_offset`, `view_depth_distance`. The `nosp_schema.py` mirror is cross-checked byte-exact against the C++ `DatasetRecord` (684 bytes; `viewDepthBestT`/`viewDepthBestDistance`/`viewDepthHeadroomPct` at offsets 672/676/680).
 - [x] **Stage 4 — Runtime Controller & 3D Interactive Visualization** (`NOSPNeuralIndex`, `PartitionGizmo`). Verified by `nosp_neural_index_tests` (near-to-far submission order plus `BruteForceIndex` visible-set parity) and `nosp_partition_gizmo_tests` (readout formatting, key routing, NaN safety).
-- [x] **Stage 5 — Verification, Parity & Benchmarking** (`tests/spatial/test_view_aligned_splitter.cpp`). Note that the `NOSP_EXPECT_NO_ALLOC` macro named in stage 5 below does not exist in this repository; the zero-allocation gate uses the repo's established process-wide `operator new` counter instead.
+- [x] **Stage 5 — Verification, Parity & Benchmarking** (`tests/spatial/test_view_aligned_splitter.cpp`). The zero-allocation gate uses the `NOSP_EXPECT_NO_ALLOC` macro from `tests/NoAllocTestHarness.hpp` (shared zero-allocation harness).
 
 ## 1. Problem Statement & Scope
 
@@ -32,7 +32,7 @@
 In classical spatial partitioning (KD-trees, BVHs), splits are strictly restricted to world-space Cartesian axes ($X, Y, Z$). While effective for static geometry, camera-driven rendering exhibits strong directional asymmetry: rays originate exclusively from the camera viewpoint and propagate forward through the scene along the viewing frustum.
 
 The author's design intent explicitly designates a **view-aligned slicing plane that aligns with the camera view and slides forward and backward (toward and away from the camera viewpoint)**:
-1. **View Orientation Alignment:** The slicing plane normal is collinear with the camera view direction ($\hat{\mathbf{v}} = \frac{\mathbf{target} - \mathbf{position}}{\|\mathbf{target} - \mathbf{position}\|}$), forming an oriented plane orthogonal to the central look ray.
+1. **View Orientation Alignment:** The slicing plane normal is $-\hat{\mathbf{v}}$ (where $\hat{\mathbf{v}} = \frac{\mathbf{target} - \mathbf{position}}{\|\mathbf{target} - \mathbf{position}\|}$), forming an oriented plane orthogonal to the central look ray such that the NEAR side corresponds to $h \ge 0$.
 2. **Camera-Relative Split Distance Parameter:** Rather than splitting at an arbitrary world coordinate, the primary continuous parameter optimized and trained is the **split point distance $d_{\text{split}}$ from the camera view** (or normalized view-depth parameter $t_{\text{depth}} \in [0, 1]$ within the target bounding volume's depth interval $[z_{\min}, z_{\max}]$).
 3. **Front-to-Back Sub-Volume Partitioning:** Geometry is partitioned into a **Near / Front sub-volume** (facing the camera) and a **Far / Back sub-volume** (occluded or further down the view cone). This maximizes early-Z occlusion, shrinks traversal ray intervals $t_{\max}$ earlier, and enables front-to-back early termination.
 
@@ -62,15 +62,15 @@ $$\Delta z = z_{\max} - z_{\min}$$
 Let $t_{\text{depth}} \in [t_{\min}, t_{\max}] \subset [0.05, 0.95]$ represent the normalized split position sliding forward and backward:
 $$d_{\text{split}} = z_{\min} + t_{\text{depth}} \cdot \Delta z$$
 
-The world-space oriented plane equation is:
-$$\hat{\mathbf{v}} \cdot \mathbf{x} - D = 0, \quad \text{where } D = \mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}}$$
+The world-space oriented plane equation follows the $n \cdot x - d = 0$ form with:
+- Normal: $\mathbf{n} = -\hat{\mathbf{v}}$
+- Plane scalar offset: $d = -(\mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}})$
 
-- Normal: $\mathbf{n} = \hat{\mathbf{v}}$
-- Plane scalar offset: $D \in \mathbb{R}$
-- Primitive centroid signed distance:
-  $$h(\mathbf{c}_{\Delta}) = \hat{\mathbf{v}} \cdot \mathbf{c}_{\Delta} - D = z(\mathbf{c}_{\Delta}) - d_{\text{split}}$$
-- **Near Child (Front):** $h(\mathbf{c}_{\Delta}) \le 0 \implies z(\mathbf{c}_{\Delta}) \le d_{\text{split}}$ (closer to camera)
-- **Far Child (Back):** $h(\mathbf{c}_{\Delta}) > 0 \implies z(\mathbf{c}_{\Delta}) > d_{\text{split}}$ (further from camera)
+The signed distance to the plane for a point $x$ is:
+$$h(x) = \mathbf{n} \cdot x - d = -\hat{\mathbf{v}} \cdot x + \mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}} = d_{\text{split}} - (\mathbf{x} - \mathbf{p}_{\text{cam}}) \cdot \hat{\mathbf{v}} = d_{\text{split}} - z(x)$$
+
+- **Near Child (Front):** $h(\mathbf{c}_{\Delta}) \ge 0 \implies z(\mathbf{c}_{\Delta}) \le d_{\text{split}}$ (closer than the plane)
+- **Far Child (Back):** $h(\mathbf{c}_{\Delta}) < 0 \implies z(\mathbf{c}_{\Delta}) > d_{\text{split}}$ (further than the plane)
 
 ---
 
@@ -93,8 +93,8 @@ $$\hat{\mathbf{v}} \cdot \mathbf{x} - D = 0, \quad \text{where } D = \mathbf{p}_
   }
   ```
 - **Stage 1, Item 2: Plane Construction & Parameter Mapping**
-  - Implement `BuildViewDepthSplit(const ViewDepthInterval& interval, float tDepth) -> SpatialSplit`.
-  - Maps normalized $t_{\text{depth}} \in [0.05, 0.95]$ to oriented `SpatialSplit { axis = AXIS_ORIENTED, normal = viewForward, offset = D }`.
+  - Implement `BuildViewDepthSplit(const ViewDepthInterval& interval, float tDepth) -> SplitPlane`.
+  - Maps normalized $t_{\text{depth}} \in [0.05, 0.95]$ to oriented `SplitPlane { normal = -viewForward, d = ... }`.
 - **Stage 1, Item 3: Zero-Allocation Triangle & Instance Partitioning**
   - Implement `PartitionTrianglesViewDepth(std::span<const Triangle> tris, std::span<uint32_t> indices, const ViewDepthInterval& interval, float tDepth, SubAABBResult& outResult)`.
   - Reorders indices in-place using two-pointer partitioning with zero heap allocations.
@@ -146,7 +146,7 @@ $$\hat{\mathbf{v}} \cdot \mathbf{x} - D = 0, \quad \text{where } D = \mathbf{p}_
   - Verify that for any camera pose on the bounding sphere, $z_{\min} < z_{\max}$, and $d_{\text{split}}$ lies strictly within $[z_{\min}, z_{\max}]$.
   - Verify degenerate camera checks (camera inside bounding box, camera at target).
 - **Stage 5, Item 2: Zero-Allocation Verification**
-  - Test `PartitionTrianglesViewDepth` inside `NOSP_EXPECT_NO_ALLOC` harness across 1,000 continuous frames.
+  - Test `PartitionTrianglesViewDepth` using the `NOSP_EXPECT_NO_ALLOC` macro from `tests/NoAllocTestHarness.hpp` across 1,000 continuous frames. This shared harness provides process-wide operator-new counters (including aligned overloads) and a warm-up helper.
 - **Stage 5, Item 3: 100% Oracle Parity Check**
   - Verify that culling query using View-Aligned Near/Far partitioning matches `BruteForceIndex` visible instances bit-for-bit across all 1,024 test orbit viewpoints.
 
@@ -157,5 +157,8 @@ $$\hat{\mathbf{v}} \cdot \mathbf{x} - D = 0, \quad \text{where } D = \mathbf{p}_
 1. **Deterministic Depth Invariant:** Every sampled camera viewpoint produces a strictly valid view-depth interval with monotonic parameterization $t \in [0.05, 0.95]$.
 2. **Zero Allocation:** Zero calls to `malloc`/`new` in steady-state partition updates and frustum query loops.
 3. **Traversal Efficiency:** View-aligned depth partition achieves $\ge 15\%$ fewer box traversal tests on the Stanford Bunny for views with high depth complexity.
+   - **Measured: UNMET.** On the real bunny, over 48 poses across equatorial, helical and polar trajectories, restricted to the 14 poses in the top quartile of depth complexity (mean triangle intersections per ray, computed brute force before any tree exists), the view-aligned root family changes box traversal tests by **−4.13%** (median −5.83%, range [−10.76%, +13.43%]) against the median world-axis baseline — despite choosing from 19 candidates where the baseline is fixed at $t = 0.5$. Against the harder best-tuned world-axis baseline (3 axes × 19 offsets) it is −6.55%, and on the composite cost $C = C_t\,\text{boxTests} + C_i\,\text{triTests}$ it is −2.93%. Evidence: `.ignore/benchmark_results/bunny_view_depth_headroom.md` and `.csv`.
+   - **A withdrawn earlier figure.** A first version of the harness reported **+23.09% MET**. That was an artifact: the depth family minimised box tests by selecting candidates whose forced root left one side empty, which makes `SplitConstrainedBuilder` fall back to a single-leaf tree — one node, hence exactly one box test per ray, the global minimum, while every ray tested all 4,968 triangles. `triTests` was unmeasured and the soundness gate accepted a one-node tree. 133 of 912 depth candidates (≈14.6%) were such fallbacks. The harness now rejects them from both families, measures `triTests` and composite cost alongside `boxTests`, checks oracle parity per ray including misses, and publishes no verdict when its soundness gate fails. See `view-depth-degenerate-split-guard` and `box-test-metric-is-gameable`.
+   - **Caveat on this criterion's own wording.** It is expressed in box tests alone, which is the metric a degenerate tree minimises. Any future revision should be stated in composite cost.
 4. **Oracle Parity:** 100% oracle parity against `BruteForceIndex` across equatorial, helical, and polar holdout trajectories.
 5. **Clean Compilation:** Zero warnings under MSVC `/W4` and Clang `-Wall -Wextra`.

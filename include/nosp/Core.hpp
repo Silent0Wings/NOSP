@@ -13,7 +13,12 @@
 
 namespace nosp {
 
-/// Split plane representation for view-dependent spatial decomposition
+/// Split plane representation for view-dependent spatial decomposition.
+///
+/// NOTE: SpatialSplit is AXIS-ONLY (axis 0/1/2 + normalized offset in parent bounds).
+/// It cannot express an oriented normal. The single oriented-plane type in the
+/// engine is SplitPlane (see nosp/spatial/MeshSplitter.hpp), constructed via
+/// SplitPlane::Oriented(n, d).
 struct SpatialSplit {
     int axis = 0;       ///< 0: X (YZ plane), 1: Y (XZ plane), 2: Z (XY plane)
     float offset = 0.5f; ///< Normalized position within parent bounds [0.0, 1.0]

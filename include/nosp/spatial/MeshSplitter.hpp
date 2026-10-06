@@ -30,6 +30,16 @@ struct SplitPlane {
     [[nodiscard]] static SplitPlane AxisAligned(int axis, const BoundingBox& box, float t);
 
     /// Oriented overload: n.x - d form with an arbitrary unit normal.
+    ///
+    /// AUTHORITATIVE SIGN CONVENTION:
+    /// For view-aligned splits, n = -viewForward.
+    /// Signed distance h(x) = n·x - d = d_split - z(x), where:
+    ///   z(x) = viewForward · (x - cameraPos) is the world depth.
+    ///   h >= 0 is the NEAR (camera-facing) side.
+    ///   h < 0  is the FAR side.
+    ///
+    /// This convention ensures "left" (h >= 0) is always NEAR and "right" (h < 0)
+    /// is always FAR in SplitStats and MeshSplitter routines.
     [[nodiscard]] static SplitPlane Oriented(const Vector3& n, float d);
 
     /// Signed distance h = n.x - d (>= 0 -> child 1, < 0 -> child 2).
