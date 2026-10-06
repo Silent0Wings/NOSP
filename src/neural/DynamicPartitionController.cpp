@@ -1,5 +1,7 @@
 #include "nosp/neural/DynamicPartitionController.hpp"
 
+#include "nosp/benchmark/ProfilingHooks.hpp"
+
 #include <chrono>
 #include <cmath>
 #include <cstdarg>
@@ -323,6 +325,8 @@ void DynamicPartitionController::RebuildChildBounds(const BoundingBox& parent,
                                                     const nosp::spatial::SplitPlane& split,
                                                     BoundingBox& child0,
                                                     BoundingBox& child1) noexcept {
+    NOSP_PROFILE_ZONE("Split Rebuild");
+
     // Convention (matches MeshSplitter::ClassifyTriangles and the
     // SplitConstrainedBuilder forced root): h = n·x - d, h >= 0 -> child 0,
     // h < 0 -> child 1. Both children copy the parent's extents on the two

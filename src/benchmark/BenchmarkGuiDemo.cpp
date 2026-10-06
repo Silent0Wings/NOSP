@@ -23,6 +23,7 @@
 // headless environment can never reach the aspect/width divide-by-zero path
 // that PartitionGizmoVisualizer.cpp documents.
 
+#include "nosp/benchmark/ProfilingHooks.hpp"
 #include "nosp/render/TelemetryOverlayHUD.hpp"
 #include "nosp/spatial/PCAOrientedIndex.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
@@ -884,39 +885,48 @@ int RunGui() {
                 }
             }
 
+            // Query phase: one Tracy zone spans the oracle query and every
+            // enabled backend query, so the whole per-frame partition-query
+            // cost shows up as a single separable region (no per-backend
+            // nesting). The extra scope is only a label carrier: no variable
+            // declared here escapes it.
             {
-                const Clock::time_point t0 = Clock::now();
-                backends[0].index->Query(frustum, oracleVisible);
-                const Clock::time_point t1 = Clock::now();
-                const double us = Micros(t0, t1);
-                if (backends[0].enabled) {
-                    backends[0].lastLatencyUs = us;
-                    backends[0].latencyUs.Push(us);
-                }
-                backends[0].lastVisible = oracleVisible.size();
-                backends[0].memoryBytes = backends[0].index->MemoryUsage();
-                std::fill(visibleMask.begin(), visibleMask.end(), 0u);
-                for (std::size_t id : oracleVisible) visibleMask[id] = 1u;
-            }
+                NOSP_PROFILE_ZONE("Partition Query");
 
-            for (std::size_t i = 1; i < kBackendCount; ++i) {
-                BackendEntry& be = backends[i];
-                if (!be.enabled || !be.built) {
-                    be.lastLatencyUs = 0.0;
-                    continue;
+                {
+                    const Clock::time_point t0 = Clock::now();
+                    backends[0].index->Query(frustum, oracleVisible);
+                    const Clock::time_point t1 = Clock::now();
+                    const double us = Micros(t0, t1);
+                    if (backends[0].enabled) {
+                        backends[0].lastLatencyUs = us;
+                        backends[0].latencyUs.Push(us);
+                    }
+                    backends[0].lastVisible = oracleVisible.size();
+                    backends[0].memoryBytes = backends[0].index->MemoryUsage();
+                    std::fill(visibleMask.begin(), visibleMask.end(), 0u);
+                    for (std::size_t id : oracleVisible) visibleMask[id] = 1u;
                 }
-                const Clock::time_point t0 = Clock::now();
-                be.index->Query(frustum, queryOut);
-                const Clock::time_point t1 = Clock::now();
-                const double us = Micros(t0, t1);
-                be.lastLatencyUs = us;
-                be.latencyUs.Push(us);
-                be.lastVisible = queryOut.size();
-                be.memoryBytes = be.index->MemoryUsage();
-                if (queryOut != oracleVisible) {
-                    ++be.mismatchFrames;
-                    be.lastMismatchDelta = static_cast<std::int64_t>(oracleVisible.size()) -
-                                           static_cast<std::int64_t>(queryOut.size());
+
+                for (std::size_t i = 1; i < kBackendCount; ++i) {
+                    BackendEntry& be = backends[i];
+                    if (!be.enabled || !be.built) {
+                        be.lastLatencyUs = 0.0;
+                        continue;
+                    }
+                    const Clock::time_point t0 = Clock::now();
+                    be.index->Query(frustum, queryOut);
+                    const Clock::time_point t1 = Clock::now();
+                    const double us = Micros(t0, t1);
+                    be.lastLatencyUs = us;
+                    be.latencyUs.Push(us);
+                    be.lastVisible = queryOut.size();
+                    be.memoryBytes = be.index->MemoryUsage();
+                    if (queryOut != oracleVisible) {
+                        ++be.mismatchFrames;
+                        be.lastMismatchDelta = static_cast<std::int64_t>(oracleVisible.size()) -
+                                               static_cast<std::int64_t>(queryOut.size());
+                    }
                 }
             }
 
