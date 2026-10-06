@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 namespace nosp::render {
 
@@ -104,6 +105,7 @@ void PartitionGizmo::ToggleAll(bool enabled) {
     config_.showSplitPlanes = enabled;
     config_.showFrustum = enabled;
     config_.showTrajectory = enabled;
+    config_.showViewDepthPlane = enabled;
 }
 
 void PartitionGizmo::ToggleBoundingBoxes(bool enabled) {
@@ -132,6 +134,10 @@ void PartitionGizmo::ToggleFrustum(bool enabled) {
 
 void PartitionGizmo::ToggleTrajectory(bool enabled) {
     config_.showTrajectory = enabled;
+}
+
+void PartitionGizmo::ToggleViewDepthPlane(bool enabled) {
+    config_.showViewDepthPlane = enabled;
 }
 
 void PartitionGizmo::SetDepthRange(std::uint32_t minDepth, std::uint32_t maxDepth) {
@@ -546,6 +552,10 @@ void PartitionGizmo::Clear() {
     splitPlanes_.clear();
     trajectoryPoints_.clear();
     hasFrustumCamera_ = false;
+    // The depth plane is scene-dependent state too: leaving a plane from the
+    // previous scene behind would misreport its readout after a reload.
+    viewDepthPlane_ = ViewDepthPlaneGizmo{};
+    viewDepthSceneBounds_ = BoundingBox{};
 }
 
 // --- 3D Rendering ------------------------------------------------------------
@@ -580,6 +590,10 @@ void PartitionGizmo::Render(const Camera3D& camera) {
 
     if (config_.showTrajectory) {
         RenderTrajectory();
+    }
+
+    if (config_.showViewDepthPlane) {
+        RenderViewDepthPlane();
     }
 }
 
@@ -708,6 +722,86 @@ void PartitionGizmo::RenderTrajectory() {
     for (const auto& pt : trajectoryPoints_) {
         DrawSphere(pt.position, pt.radius, pt.color);
     }
+}
+
+// --- View-Aligned Depth Plane ------------------------------------------------
+
+std::size_t FormatViewDepthReadout(char* out, std::size_t outCapacity,
+                                   float splitDistance, float tDepth) noexcept {
+    if (out == nullptr || outCapacity == 0) {
+        return 0;
+    }
+
+    // A non-finite value would print as "nan"/"inf" and make the whole readout
+    // unreadable exactly when it matters (a broken prediction). Echo 0.00
+    // instead; the state boundary is where clamping actually happens.
+    const float d = std::isfinite(splitDistance) ? splitDistance : 0.0f;
+    const float t = std::isfinite(tDepth) ? tDepth : 0.0f;
+
+    const int written = std::snprintf(out, outCapacity,
+                                      "Split Distance: d = %.2f m (t = %.2f)",
+                                      static_cast<double>(d), static_cast<double>(t));
+    if (written <= 0) {
+        out[0] = '\0';
+        return 0;
+    }
+    return std::min(static_cast<std::size_t>(written), outCapacity - 1);
+}
+
+void PartitionGizmo::RenderViewDepthPlane() {
+    if (!IsWindowReady()) return;
+
+    const ViewDepthPlaneGizmo& plane = viewDepthPlane_;
+
+    Color fill = config_.viewDepthPlaneColor;
+    fill.a = static_cast<std::uint8_t>(255.0f * std::clamp(config_.viewDepthPlaneAlpha, 0.0f, 1.0f));
+
+    // The quad is built from the frozen builder's normal, so what is drawn is
+    // exactly the plane the index partitions against.
+    DrawSplitPlaneQuad(plane.center, plane.normal, plane.sizeX, plane.sizeY,
+                       fill, config_.viewDepthOutlineColor, /*highlight=*/true,
+                       /*drawNormal=*/config_.showPlaneNormals, config_.normalArrowLength);
+
+    // Distance indicator: a measured segment from the camera position to the
+    // plane, with end ticks so it reads as a ruler rather than a stray edge.
+    const Vector3& from = plane.interval.cameraPos;
+    const Vector3& to = plane.center;
+    DrawLine3D(from, to, config_.viewDepthIndicatorColor);
+
+    const float tick = config_.viewDepthIndicatorTick;
+    if (tick > 0.0f) {
+        // Any two directions orthogonal to the look axis; derived per frame from
+        // the stored forward so no scratch state is needed and nothing allocates.
+        Vector3 up = { 0.0f, 1.0f, 0.0f };
+        const Vector3& f = plane.interval.viewForward;
+        if (std::abs(f.y) > 0.95f) {
+            up = Vector3{ 0.0f, 0.0f, 1.0f };
+        }
+        const Vector3 sideA = Vector3Normalize(Vector3CrossProduct(f, up));
+        const Vector3 sideB = Vector3CrossProduct(f, sideA);
+
+        const Vector3 tickA = Vector3Scale(sideA, tick);
+        const Vector3 tickB = Vector3Scale(sideB, tick);
+        DrawLine3D(Vector3Subtract(from, tickA), Vector3Add(from, tickA), config_.viewDepthIndicatorColor);
+        DrawLine3D(Vector3Subtract(from, tickB), Vector3Add(from, tickB), config_.viewDepthIndicatorColor);
+        DrawLine3D(Vector3Subtract(to, tickA), Vector3Add(to, tickA), config_.viewDepthIndicatorColor);
+        DrawLine3D(Vector3Subtract(to, tickB), Vector3Add(to, tickB), config_.viewDepthIndicatorColor);
+    }
+}
+
+void PartitionGizmo::RenderViewDepthReadout() {
+    if (!IsWindowReady()) return;
+
+    char line[96];
+    // The readout is written in place into a stack buffer: no heap, and the
+    // length is irrelevant here because DrawText stops at the terminator.
+    (void)FormatViewDepthReadout(line, sizeof(line),
+                                 viewDepthPlane_.splitDistance, viewDepthPlane_.tDepth);
+    DrawText(line,
+             static_cast<int>(config_.viewDepthReadoutPos.x),
+             static_cast<int>(config_.viewDepthReadoutPos.y),
+             config_.viewDepthReadoutFontSize,
+             config_.viewDepthReadoutColor);
 }
 
 // --- Static Direct Drawing Utilities -----------------------------------------
