@@ -42,6 +42,7 @@
 
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
 #include "nosp/spatial/SpatialIndex.hpp" // BruteForceIndex oracle
+#include "../NoAllocTestHarness.hpp"     // shared zero-allocation gate
 
 #ifdef NOSP_VIEW_DEPTH_WITH_REPO_BUILDER
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
@@ -82,53 +83,22 @@ int g_checks = 0;
     } while (0)
 
 // ---- process-wide heap allocation counter -----------------------------------
-// Constant-initialized so it is valid before any dynamic init. The aligned
-// overloads are replaced as well: the group-5 repo-builder path holds
-// alignas(32) BvhNode vectors, which bypass the plain operator new.
-static std::size_t g_allocCount = 0;
-
-} // namespace
-
-// Replaceable allocation functions must live at global scope (both MSVC and
-// GCC reject namespace-scope definitions); the counter has internal linkage
-// and stays visible here.
-void* operator new(std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new(std::size_t n, std::align_val_t) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n, std::align_val_t) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-
-namespace {
+// Provided by the shared harness (tests/NoAllocTestHarness.hpp), included at the
+// top of this file. It replaces the plain, array, aligned and sized delete
+// forms, which matters here because the group-5 repo-builder path holds
+// alignas(32) BvhNode vectors that bypass the plain operator new.
 
 // --- test constants ----------------------------------------------------------
 constexpr int    kTriCount      = 1500;  // synthetic bunny stand-in (>= 1500)
 constexpr unsigned kMeshSeed    = 1337u; // fixed seed => byte-identical mesh
 constexpr int    kPoseCount     = 1024;  // group-1 orbit pose count
 constexpr unsigned kPoseSeed    = 4242u;
-constexpr int    kPartPoseCount = 32;    // group-3 poses (x 19 sweep candidates)
+// Group-3 oracle parity runs at the plan's full orbit density (stage 5 item 3).
+// Both this and kTrajectoryPoseCount are 1024 by design.
+constexpr int    kFullOrbitPoseCount = 1024;
+// Group-3b holdout trajectories: the plan's stage-5 item 3 names 1,024 orbit
+// viewpoints, so each holdout family is sampled at the same density.
+constexpr int    kTrajectoryPoseCount = 1024;
 constexpr unsigned kPartPoseSeed = 777u;
 constexpr float  kPi            = 3.14159265358979323846f;
 
@@ -277,8 +247,81 @@ Camera3D MakeOrbitCamera(std::mt19937& rng) {
     return cam;
 }
 
-/// Frustum that rejects nothing inside |coord| < 100: the oracle's visible
-/// set for it is exactly 0..N-1 ascending (the "complete input set" the
+// --- holdout trajectory families (plan acceptance criterion 4) --------------
+//
+// The plan names three holdout trajectories that oracle parity must be proven
+// on SEPARATELY, rather than on one blended sampler: the reasoning is that a
+// single sampler can hide a family-specific defect behind the others' volume.
+// Each family below is a deterministic function of its index only (no RNG), so
+// a failure is reproducible from the family name and index alone, and each
+// sweeps the viewing sphere along a genuinely different path:
+//
+//   Equatorial — a great circle at constant elevation, azimuth advancing.
+//                The classic turntable path; viewForward stays near-horizontal,
+//                so z(x) is dominated by the horizontal offset from the camera.
+//   Helical    — azimuth advancing while elevation ramps monotonically upward.
+//                Depth extent changes continuously, exercising the sweep at
+//                every intermediate elevation rather than two extremes.
+//   Polar      — elevation sweeping through both poles at near-fixed azimuth.
+//                viewForward turns from +Y to -Y, so the depth ordering of the
+//                mesh inverts: the one family where "near" genuinely swaps the
+//                geometry it selects.
+enum class TrajectoryFamily { Equatorial, Helical, Polar };
+
+const char* FamilyName(TrajectoryFamily f) {
+    switch (f) {
+        case TrajectoryFamily::Equatorial: return "equatorial";
+        case TrajectoryFamily::Helical:    return "helical";
+        case TrajectoryFamily::Polar:      return "polar";
+    }
+    return "unknown";
+}
+
+/// Camera pose for \p index on \p family's trajectory. Deterministic and
+/// total: every index in [0, count) yields a well-formed pose. Radius is held
+/// well above the box half-diagonal so position != target (never degenerate).
+Camera3D MakeTrajectoryCamera(TrajectoryFamily family, int index, int count) {
+    const BoundingBox box = GeneratorBox();
+    const Vector3 center{ 0.5f * (box.min.x + box.max.x),
+                          0.5f * (box.min.y + box.max.y),
+                          0.5f * (box.min.z + box.max.z) };
+    const float u = static_cast<float>(index) /
+                    static_cast<float>(count > 0 ? count : 1); // [0, 1)
+    const float r = 8.0f;
+
+    float az = 0.0f;
+    float el = 0.0f;
+    switch (family) {
+        case TrajectoryFamily::Equatorial:
+            // Full turn at constant, slightly-raised elevation.
+            az = 2.0f * kPi * u;
+            el = 0.25f;
+            break;
+        case TrajectoryFamily::Helical:
+            // Several turns while climbing from below to above the equator.
+            az = 2.0f * kPi * 4.0f * u;
+            el = -1.1f + 2.2f * u;
+            break;
+        case TrajectoryFamily::Polar:
+            // Near-fixed azimuth; elevation sweeps pole to pole.
+            az = 0.35f;
+            el = -1.5f + 3.0f * u;
+            break;
+    }
+
+    const float ce = std::cos(el);
+    Camera3D cam{};
+    cam.position = { center.x + r * ce * std::cos(az),
+                     center.y + r * std::sin(el),
+                     center.z + r * ce * std::sin(az) };
+    cam.target = center;
+    cam.up = { 0.0f, 1.0f, 0.0f };
+    cam.fovy = 60.0f;
+    cam.projection = 0; // CAMERA_PROJECTION_PERSPECTIVE
+    return cam;
+}
+
+/// Frustum that rejects nothing inside |coord| < 100: the oracle's visible/// set for it is exactly 0..N-1 ascending (the "complete input set" the
 /// partition's near/far union must reproduce).
 nosp::spatial::Frustum AllEncompassingFrustum() {
     nosp::spatial::Frustum f;
@@ -718,13 +761,18 @@ void TestConservationContainmentDeterminism() {
     std::vector<std::uint32_t> idxB(n);
     std::vector<std::uint32_t> sortedUnion(n);
 
+    // Full-density orbit sweep: the plan's stage-5 item 3 asks for oracle parity
+    // over all 1,024 seeded orbit viewpoints, so this loop runs at kPoseCount
+    // rather than the smaller group-3 pose count. The RNG is re-seeded from
+    // kPartPoseSeed, so the first 32 poses are byte-identical to the historical
+    // group-3 run and the change is purely additive coverage.
     std::mt19937 rng(kPartPoseSeed);
     const BoundingBox box = GeneratorBox();
 
     int degeneratePoses = 0;
     int candidates = 0;
     int bothSidesExercised = 0;
-    for (int pose = 0; pose < kPartPoseCount; ++pose) {
+    for (int pose = 0; pose < kFullOrbitPoseCount; ++pose) {
         const Camera3D cam = MakeOrbitCamera(rng);
         const ViewDepthInterval iv =
             nosp::spatial::ComputeViewDepthInterval(cam, box);
@@ -831,7 +879,7 @@ void TestConservationContainmentDeterminism() {
     }
     CHECK(degeneratePoses == 0);
     CHECK(candidates ==
-          kPartPoseCount *
+          kFullOrbitPoseCount *
               static_cast<int>(nosp::spatial::kDefaultViewDepthSteps));
     // The both-sides invariant must actually be exercised, or the conditional
     // above would pass by never running.
@@ -839,7 +887,110 @@ void TestConservationContainmentDeterminism() {
 
     std::printf("conservation/containment/determinism: %d candidates over %d "
                 "poses (%d cut strictly through the centroid range), oracle "
-                "parity holds\n", candidates, kPartPoseCount, bothSidesExercised);
+                "parity holds\n", candidates, kFullOrbitPoseCount,
+                bothSidesExercised);
+}
+
+// ---------------------------------------------------------------------------
+// 3b. Oracle parity on the three holdout trajectory families, at the full
+//     1,024-viewpoint density the plan's stage-5 item 3 names.
+//
+// Each family is checked on its own so a failure is attributable to a family
+// rather than to a blended sampler, and each family reports its own parity,
+// leak and duplicate counts.
+// ---------------------------------------------------------------------------
+void TestTrajectoryFamilyParity() {
+    const std::vector<Triangle> tris = MakeSyntheticMesh(kMeshSeed);
+    const std::size_t n = tris.size();
+    std::vector<std::uint32_t> idx(n);
+    std::vector<std::uint32_t> sortedUnion(n);
+
+    std::vector<BoundingBox> triBoxes(n);
+    for (std::size_t i = 0; i < n; ++i) triBoxes[i] = TriangleBox(tris[i]);
+    BruteForceIndex oracle;
+    oracle.Build(triBoxes);
+    std::vector<std::size_t> visibleAll;
+    oracle.Query(AllEncompassingFrustum(), visibleAll);
+    CHECK(visibleAll.size() == n); // oracle sanity: the complete input set
+
+    const BoundingBox box = GeneratorBox();
+
+    const TrajectoryFamily families[3] = { TrajectoryFamily::Equatorial,
+                                           TrajectoryFamily::Helical,
+                                           TrajectoryFamily::Polar };
+
+    for (const TrajectoryFamily family : families) {
+        int poses = 0;
+        int candidates = 0;
+        long long leaks = 0;       // primitives missing from the union
+        long long duplicates = 0;  // primitives appearing more than once
+        long long parityFails = 0;
+
+        for (int p = 0; p < kTrajectoryPoseCount; ++p) {
+            const Camera3D cam =
+                MakeTrajectoryCamera(family, p, kTrajectoryPoseCount);
+            const ViewDepthInterval iv =
+                nosp::spatial::ComputeViewDepthInterval(cam, box);
+            // Every family pose is deliberately non-degenerate; a degenerate one
+            // would make the parity claim vacuous.
+            CHECK(!iv.degenerate);
+            if (iv.degenerate) continue;
+            ++poses;
+
+            for (const float t : nosp::spatial::kViewDepthSweep) {
+                ResetIdentity(idx);
+                const ViewDepthPartitionResult res =
+                    nosp::spatial::PartitionTrianglesViewDepth(tris, idx, iv, t);
+                CHECK(!res.degenerate);
+                ++candidates;
+
+                // Conservation: the two child counts cover N exactly.
+                CHECK(res.stats.leftCount + res.stats.rightCount ==
+                      static_cast<std::uint32_t>(n));
+
+                // Leak / duplicate accounting, counted rather than merely
+                // asserted so the per-family report carries real numbers.
+                sortedUnion = idx;
+                std::sort(sortedUnion.begin(), sortedUnion.end());
+                for (std::size_t i = 0; i < n; ++i) {
+                    const std::size_t v = sortedUnion[i];
+                    if (v != i) { ++leaks; break; }
+                }
+                for (std::size_t i = 1; i < n; ++i) {
+                    if (sortedUnion[i] == sortedUnion[i - 1]) {
+                        ++duplicates;
+                        break;
+                    }
+                }
+
+                // Oracle parity: the sorted union is exactly the visible set.
+                bool parity = sortedUnion.size() == visibleAll.size();
+                if (parity) {
+                    for (std::size_t i = 0; i < n; ++i) {
+                        if (static_cast<std::size_t>(sortedUnion[i]) !=
+                            visibleAll[i]) {
+                            parity = false;
+                            break;
+                        }
+                    }
+                }
+                if (!parity) ++parityFails;
+            }
+        }
+
+        CHECK(poses == kTrajectoryPoseCount);
+        CHECK(leaks == 0);
+        CHECK(duplicates == 0);
+        CHECK(parityFails == 0);
+
+        std::printf("trajectory[%-10s]: %d poses x %d candidates, parity %s "
+                    "(leaks=%lld duplicates=%lld, %d/%d candidates matched)\n",
+                    FamilyName(family), poses,
+                    static_cast<int>(nosp::spatial::kDefaultViewDepthSteps),
+                    parityFails == 0 ? "100%" : "FAILED",
+                    leaks, duplicates,
+                    candidates - static_cast<int>(parityFails), candidates);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -858,6 +1009,8 @@ void TestZeroAllocation() {
         nosp::spatial::ComputeViewDepthInterval(cam, box);
     CHECK(!iv.degenerate);
 
+    nosp::test::WarmUpAllocator();
+
     // Warm-up pass (also warms any lazy one-time state in the callee).
     ResetIdentity(idx);
     std::uint64_t checksum = 0;
@@ -869,28 +1022,30 @@ void TestZeroAllocation() {
 
     std::fflush(nullptr); // warm lazily-allocated stdio state before measuring
 
-    const std::size_t beforePartition = g_allocCount;
-    for (int iter = 0; iter < 1000; ++iter) {
-        ResetIdentity(idx); // plain writes: no allocation
-        const ViewDepthPartitionResult res =
-            nosp::spatial::PartitionTrianglesViewDepth(
-                tris, idx, iv, nosp::spatial::kViewDepthSweep[iter % 19]);
-        checksum += res.stats.leftCount + res.stats.rightCount;
-    }
-    CHECK(g_allocCount == beforePartition);
+    NOSP_EXPECT_NO_ALLOC(
+        for (int iter = 0; iter < 1000; ++iter) {
+            ResetIdentity(idx); // plain writes: no allocation
+            const ViewDepthPartitionResult res =
+                nosp::spatial::PartitionTrianglesViewDepth(
+                    tris, idx, iv, nosp::spatial::kViewDepthSweep[iter % 19]);
+            checksum += res.stats.leftCount + res.stats.rightCount;
+        }
+    );
+    CHECK(nosp::test::GetFailureCount() == 0);
 
     // Interval + plane construction path.
     std::fflush(nullptr);
-    const std::size_t beforeInterval = g_allocCount;
-    for (int iter = 0; iter < 1000; ++iter) {
-        const ViewDepthInterval iv2 =
-            nosp::spatial::ComputeViewDepthInterval(cam, box);
-        const SplitPlane sp = nosp::spatial::BuildViewDepthSplit(
-            iv2, nosp::spatial::kViewDepthSweep[iter % 19]);
-        checksum += static_cast<std::uint64_t>(sp.SignedDistance(tris[0].v0) *
-                                               1000.0f + 2000000.0f);
-    }
-    CHECK(g_allocCount == beforeInterval);
+    NOSP_EXPECT_NO_ALLOC(
+        for (int iter = 0; iter < 1000; ++iter) {
+            const ViewDepthInterval iv2 =
+                nosp::spatial::ComputeViewDepthInterval(cam, box);
+            const SplitPlane sp = nosp::spatial::BuildViewDepthSplit(
+                iv2, nosp::spatial::kViewDepthSweep[iter % 19]);
+            checksum += static_cast<std::uint64_t>(sp.SignedDistance(tris[0].v0) *
+                                                   1000.0f + 2000000.0f);
+        }
+    );
+    CHECK(nosp::test::GetFailureCount() == 0);
 
     std::printf("zero-allocation: 1000 partitions + 1000 interval/plane builds, "
                 "0 allocations (checksum=%llu)\n",
@@ -1207,6 +1362,7 @@ int main() {
     TestDepthIntervalMath();
     TestDegenerateHandling();
     TestConservationContainmentDeterminism();
+    TestTrajectoryFamilyParity();
     TestZeroAllocation();
     TestDepthFamilyVsAxisFamily();
 

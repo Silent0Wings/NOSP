@@ -9,17 +9,12 @@
 // by a camera-RELATIVE distance. This header owns the geometry; the training
 // and runtime layers own the choice of distance.
 //
-// SIGN CONVENTION -- the one thing every caller must know. The plane normal is
-// `-viewForward`, so a point's signed distance is
-//
-//     h(x) = d_split - z(x),    z(x) = dot(viewForward, x - cameraPos)
-//
-// and therefore `h >= 0` is the NEAR (camera-facing) side. That is exactly
-// MeshSplitter's "left = h >= 0" convention, so view-depth partitioning is the
-// already-tested axis-aligned partitioner driven with a rotated normal: no
-// second partition implementation, and no second set of invariants to keep in
-// sync. `ViewDepthPartitionResult` names the sides near/far so no caller has
-// to remember which of left/right is which.
+// AUTHORITATIVE CONVENTION: the split-plane sign convention is defined in ONE
+// place -- SplitPlane in nosp/spatial/MeshSplitter.hpp -- and is NOT restated
+// here. Read it there before reasoning about near/far. The only consequence
+// this header relies on: "near" maps to MeshSplitter's "left" and "far" to
+// "right", so the existing partition logic and invariants are reused verbatim
+// rather than duplicated.
 
 #include "nosp/Core.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"    // SplitPlane, SplitStats
@@ -110,12 +105,12 @@ struct ViewDepthInterval {
 /// Result of partitioning a primitive set against a view-depth plane.
 ///
 /// `stats.leftBox`/`stats.leftCount` are the NEAR side; `stats.rightBox`/
-/// `stats.rightCount` are the FAR side. The left/right names leak through from
-/// SplitStats, which is reused verbatim (one bounding-box routine, one area
-/// routine, one overlap routine for every splitter in the repo).
+/// `stats.rightCount` are the FAR side.
+///
+/// See nosp/spatial/MeshSplitter.hpp for the authoritative sign convention.
 struct ViewDepthPartitionResult {
     SplitStats stats{};
-    SplitPlane plane{};          ///< Oriented plane; h >= 0 <=> NEAR
+    SplitPlane plane{};          ///< Oriented plane; h >= 0 <=> NEAR (see SplitPlane)
     float tDepth = 0.5f;         ///< Slider value actually used (clamped/NaN-safe)
     float splitDistance = 0.0f;  ///< Absolute distance from cameraPos to the plane
     bool degenerate = false;     ///< Input interval was degenerate; all prims NEAR
@@ -140,11 +135,9 @@ struct ViewDepthPartitionResult {
     const BoundingBox& bounds) noexcept;
 
 /// Oriented split plane at normalized depth \p tDepth.
-/// Normal is -viewForward (so h >= 0 is NEAR) and the offset is
-/// `d = -(dot(viewForward, cameraPos) + splitDistance)`, which is the n.x - d
-/// form SplitPlane/SplitConstrainedBuilder expect.
-/// \p tDepth is clamped by ClampViewDepthT; the effective value is reported by
-/// PartitionTrianglesViewDepth, never silently swallowed there.
+///
+/// See nosp/spatial/MeshSplitter.hpp for the authoritative sign convention
+/// (h >= 0 is NEAR).
 [[nodiscard]] SplitPlane BuildViewDepthSplit(
     const ViewDepthInterval& interval,
     float tDepth) noexcept;
@@ -156,8 +149,9 @@ enum class ViewDepthSide : std::uint8_t {
 };
 
 /// Classify one world-space point (an instance centroid, say) against the
-/// plane. Points whose depth is exactly on the plane are NEAR, matching the
-/// `h >= 0` convention; NaN depths are FAR, matching MeshSplitter.
+/// plane. Points whose depth is exactly on the plane are NEAR.
+///
+/// See nosp/spatial/MeshSplitter.hpp for the authoritative sign convention.
 [[nodiscard]] ViewDepthSide ClassifyViewDepthPoint(
     const ViewDepthInterval& interval,
     float tDepth,

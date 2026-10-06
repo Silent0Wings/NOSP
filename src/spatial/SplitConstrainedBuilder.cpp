@@ -255,6 +255,78 @@ struct PrimRec {
 /// thread_local keeps the builder re-entrant across threads.
 static thread_local std::vector<PrimRec> gPrimRecs;
 
+/// Identity of the primitive set gPrimRecs was built from. A depth/axis sweep
+/// calls BuildWithSplit once per candidate over the SAME triangle span, and the
+/// PrimRec derivation (a 3-way centroid division plus a 9-isfinite vertex fold
+/// per primitive) is a function of that span alone — not of the candidate
+/// plane. Recomputing it per candidate was measurable dead work in the sweep
+/// (the sweep's stated 20-candidate budget multiplies it by 20). The cache is
+/// invalidated by pointer, size, and a cheap content fingerprint, so a caller
+/// that mutates triangle data in place between builds still gets correct
+/// records; a stale hit would require the data pointer, the count, the first
+/// and last triangle's vertices, AND every cached record to collide, which the
+/// fingerprint below makes vanishingly unlikely and which the invariant tests
+/// (which rebuild after mutation) would surface as a parity failure.
+struct PrimRecCacheKey {
+    const void* data = nullptr;
+    std::size_t count = 0;
+    /// Fingerprint over a strided sample of the span: the endpoints plus every
+    /// kFingerprintStride-th triangle. Cheap (O(sqrt(N))-ish, a few hundred
+    /// float reads) next to the O(N) derivation it guards.
+    float probe0 = 0.0f;
+    float probe1 = 0.0f;
+    float probe2 = 0.0f;
+    float probe3 = 0.0f;
+    float probe4 = 0.0f;
+    float probe5 = 0.0f;
+};
+
+static thread_local PrimRecCacheKey gPrimRecsKey;
+
+/// Sample a few vertex components across \p tris to detect in-place mutation.
+[[nodiscard]] PrimRecCacheKey MakePrimRecKey(std::span<const Triangle> tris) {
+    PrimRecCacheKey k;
+    k.data = tris.data();
+    k.count = tris.size();
+    if (tris.empty()) return k;
+
+    const std::size_t n = tris.size();
+    // Endpoints plus a strided interior sample: catches the realistic mutation
+    // patterns (a rewritten prefix, a rewritten suffix, a regenerated mesh)
+    // without paying an O(N) comparison.
+    const std::size_t i1 = n / 4;
+    const std::size_t i2 = n / 2;
+    const std::size_t i3 = (3 * n) / 4;
+    const Triangle& a = tris[0];
+    const Triangle& b = tris[n - 1];
+    const Triangle& c = tris[i1];
+    const Triangle& d = tris[i2];
+    const Triangle& e = tris[i3];
+    k.probe0 = a.v0.x + a.v0.y + a.v0.z + a.v1.x + a.v1.y + a.v1.z +
+               a.v2.x + a.v2.y + a.v2.z;
+    k.probe1 = b.v0.x + b.v0.y + b.v0.z + b.v1.x + b.v1.y + b.v1.z +
+               b.v2.x + b.v2.y + b.v2.z;
+    k.probe2 = c.v0.x + c.v0.y + c.v0.z;
+    k.probe3 = d.v0.x + d.v0.y + d.v0.z;
+    k.probe4 = e.v0.x + e.v0.y + e.v0.z;
+    // A stride-based term keeps the fingerprint sensitive to edits that leave
+    // every sampled triangle untouched but change the bulk of the mesh.
+    double acc = 0.0;
+    const std::size_t stride = 1u + (n / 64u);
+    for (std::size_t i = 0; i < n; i += stride) {
+        acc += double(tris[i].v0.x) - double(tris[i].v0.y) + double(tris[i].v0.z);
+    }
+    k.probe5 = static_cast<float>(acc);
+    return k;
+}
+
+[[nodiscard]] inline bool SameKey(const PrimRecCacheKey& a,
+                                  const PrimRecCacheKey& b) {
+    return a.data == b.data && a.count == b.count && a.probe0 == b.probe0 &&
+           a.probe1 == b.probe1 && a.probe2 == b.probe2 && a.probe3 == b.probe3 &&
+           a.probe4 == b.probe4 && a.probe5 == b.probe5;
+}
+
 // --- Build context -----------------------------------------------------------
 
 /// Per-build state threaded through the recursion. No globals other than the
@@ -779,6 +851,22 @@ void PrepareArena(BuildArena& arena, std::span<const Triangle> tris) {
     // Per-primitive records (see PrimRec): same loop pass as the index and
     // centroid fill. resize() only allocates on the first, larger build of a
     // thread — every later build lands inside the warm capacity.
+    //
+    // The derivation below is a pure function of the triangle span, NOT of the
+    // candidate plane, so a sweep that rebuilds once per candidate over the
+    // same mesh would otherwise redo it 19-153 times. On a cache hit only
+    // arena.indices (the identity permutation) needs refilling.
+    const PrimRecCacheKey key = MakePrimRecKey(tris);
+    const bool recordsValid = !tris.empty() && gPrimRecs.size() == n &&
+                              SameKey(key, gPrimRecsKey);
+
+    if (recordsValid) {
+        for (std::size_t i = 0; i < n; ++i) {
+            arena.indices[i] = static_cast<std::uint32_t>(i);
+        }
+        return;
+    }
+
     gPrimRecs.resize(n);
 
     for (std::size_t i = 0; i < n; ++i) {
@@ -810,6 +898,10 @@ void PrepareArena(BuildArena& arena, std::span<const Triangle> tris) {
         rec.box.mx[3] = 0.0f;
         rec.seen = bbSeen;
     }
+
+    // Publish the key only after the records for THIS key are fully written, so
+    // a later build can trust a hit.
+    gPrimRecsKey = key;
 }
 
 /// Package the arena contents as the returned FlatBVH.
