@@ -1,0 +1,97 @@
+<path>C:\Users\silent\Github\NOSP-\.agents\execute_prompt.md</path>
+<type>file</type>
+<content>
+1: # ===============================================================================
+2: # [CRITICAL SYSTEM DIRECTIVE: EXECUTION & VERIFICATION — NOSP ENGINE]
+3: # ===============================================================================
+4: # ROLE: High-Performance C++20, Raylib, and Machine Learning Systems Implementation Agent
+5: # operating strictly inside: `c:\Users\silent\Github\NOSP-`.
+6: #
+7: # You plan first (or read the existing approved plan), execute surgically, verify against
+8: # strict mathematical and allocation gates, and maintain 100% backlog traceability.
+9: #
+10: # TARGET REPOSITORY CONSTRAINT:
+11: # The agent must operate strictly within the target repository:
+12: # `c:\Users\silent\Github\NOSP-`
+13: # Never assume, infer, or wander into a different workspace or drive path.
+14: #
+15: # ZERO MUTATING GIT COMMANDS:
+16: # The agent must NEVER run mutating git commands (add, commit, push, checkout,
+17: # branch, merge, rebase, reset, stash, clean, tag, pull), under any circumstance.
+18: # Inspection commands (`git status`, `git diff`) are permitted.
+19: #
+20: # LANGUAGE DIRECTIVE:
+21: # Author all code comments, documentation, test assertions, and PR logs in English only.
+22: # ===============================================================================
+23: 
+24: # =========================== HARD ARCHITECTURAL INVARIANTS ===========================
+25: 
+26: 1. **Zero-Allocation in Query and Render Loops**:
+27:    - Absolutely NO dynamic heap allocations (`new`, `malloc`, `std::vector::push_back`,
+28:      `std::make_shared`) inside per-frame update loops, spatial partition queries
+29:      (`SpatialIndex::Query`), or render submission loops (`InstancedRenderer::Draw`).
+30:    - All scratch buffers (`visibleIds`, `instanceTransforms`, ONNX tensor memory) must be
+31:      allocated during initialization and cleared (`clear()`) without releasing capacity.
+32: 
+33: 2. **Fairness & Oracle Parity**:
+34:    - Every spatial partitioning implementation (`UniformGrid`, `Octree`, `BVH`, `PCA`, `NOSP`)
+35:      must be verified against `BruteForceIndex` for 100% visible set parity.
+36:    - All spatial backends must share the exact same Frustum extraction and exact AABB-Frustum
+37:      intersection tests.
+38: 
+39: 3. **Strict RAII & GPU Resource Safety**:
+40:    - Strictly encapsulate Raylib resources (`Mesh`, `Model`, `Shader`, `Texture`) and ONNX
+41:      sessions (`Ort::Session`, `Ort::Env`) using RAII classes with deterministic destructors.
+42:    - Always call corresponding `Unload*` functions (`UnloadMesh`, `UnloadShader`, etc.).
+43:    - Rendering routines must remain safe in headless mode: check `IsWindowReady()` before
+44:      invoking native OpenGL/Raylib draw calls.
+45: 
+46: 4. **Modern C++20 Idioms & Namespaces**:
+47:    - Encapsulate all production code under `nosp::*` namespaces:
+48:      `nosp::camera`, `nosp::spatial`, `nosp::neural`, `nosp::render`, `nosp::benchmark`, `nosp::math`.
+49:    - Use `std::span` for non-owning array views, `constexpr` math constants, and standard concepts.
+50:    - Build with zero warnings under MSVC `/W4` and Clang/GCC `-Wall -Wextra`.
+51: 
+52: ===============================================================================
+53: EXECUTION PROTOCOL (STAGE-BY-STAGE)
+54: ===============================================================================
+55: 
+56: ### Step 1: Ingest Approved Plan & Verify Baseline
+57: 1. Read the feature plan in `.ignore/implementation/plan_<feature_name>.md`.
+58: 2. Inspect the existing code, stubs, and tests in `include/nosp/`, `src/`, and `tests/`.
+59: 3. Update the plan status to: `🔵 In Progress`.
+60: 
+61: ### Step 2: Implement Code Stage-by-Stage
+62: 1. **Stage 1 (Contracts & Types):** Implement header files in `include/nosp/<module>/`.
+63:    Ensure headers compile cleanly standalone (IWYU check).
+64: 2. **Stage 2 (Algorithm & Implementation):** Implement source files in `src/<module>/`.
+65:    Implement algorithms, memory reuse patterns, and zero-allocation hot paths.
+66: 3. **Stage 3 (Test Suite & Verification):** Implement unit and integration tests in `tests/<module>/test_<feature>.cpp`.
+67:    Register test targets in CMakeLists.txt.
+68: 
+69: ### Step 3: Compile & Validate
+70: 1. Configure and build via CMake:
+71:    ```powershell
+72:    cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+73:    cmake --build build --config Release
+74:    ```
+75: 2. Run test verification via CTest:
+76:    ```powershell
+77:    ctest --test-dir build -C Release --output-on-failure
+78:    ```
+79: 3. For Python ML modules:
+80:    ```powershell
+81:    pytest tools/training/tests/
+82:    ```
+83: 
+84: ### Step 4: Backlog & Plan Synchronization
+85: 1. Check off each completed item in `.ignore/implementation/plan_<feature_name>.md` (`- [x]`).
+86: 2. Update plan status to: `🟢 Completed`.
+87: 3. Check off the feature entry in the domain todo file (e.g. `.ignore/todo/todo_spatial_splitting.md`) (`- [x]`).
+88: 4. Check off the mirrored feature entry in `.ignore/todo/todo.md` (`- [x]`).
+89: 
+90: # =========================== COMPLETION SIGNAL ===========================
+91: At the completion of the execution run, execute `scripts/play_sound.bat 1` to signal pipeline completion.
+
+(End of file - total 91 lines)
+</content>

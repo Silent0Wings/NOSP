@@ -1,0 +1,7 @@
+# Patch overlay: route this headless agent run to the DeepSeek provider.
+# Used by the orchestrator to dispatch work across different providers.
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: deepseek-v4-flash
+    reasoningEffort: max
