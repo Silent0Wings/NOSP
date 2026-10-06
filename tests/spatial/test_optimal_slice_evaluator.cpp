@@ -241,6 +241,13 @@ void TestViewDepthSweepCoverage() {
     CHECK(result.viewDepthCostVector.size() == cfg.viewDepthSteps);
     CHECK(result.viewDepthValid);
 
+    // report-degenerate-count (view-depth-degenerate-split-guard): the
+    // geometry-derived band guarantees every generated candidate passes the
+    // guard, so a healthy pose must report ZERO degenerate candidates -- not
+    // silently drop them. A nonzero value here would mean the band and the
+    // ValidateSplit guard disagree about what "usable" means.
+    CHECK(result.viewDepthDegenerateCount == 0u);
+
     // One scorable candidate per slider position: no rejected (+inf) entry.
     std::size_t finiteCount = 0;
     for (const float cost : result.viewDepthCostVector) {
@@ -265,19 +272,21 @@ void TestViewDepthSweepCoverage() {
     CHECK(result.viewDepthBestT <= kMaxViewDepthT);
     CHECK(result.viewDepthBestT == kViewDepthSweep[result.viewDepthBestIndex]);
 
-    // Distance inside the scene's depth band. The bounds come from the CAMERA
-    // here, while the evaluator recovers the pose from its ray grid, so this
-    // also pins that the two agree: 1e-3 world units is ~1e-4 of the scene
-    // extent, far above float noise and far below any real geometry error.
+    // Distance exact against the camera-derived interval. The depth family
+    // takes the camera pose explicitly -- nothing is recovered from the ray
+    // grid anymore -- so the reported distance must equal DepthAt(best t)
+    // BIT-FOR-BIT. The band checks above are kept as the coarse containment
+    // view of the same fact.
     const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
     const ViewDepthInterval interval = ComputeViewDepthInterval(camera, bounds);
     CHECK(!interval.degenerate);
     CHECK(interval.depthExtent > 0.0f);
     CHECK(result.viewDepthBestDistance >= interval.zNear - 1e-3f);
     CHECK(result.viewDepthBestDistance <= interval.zFar + 1e-3f);
+    CHECK(result.viewDepthBestDistance == interval.DepthAt(result.viewDepthBestT));
+    // Informational only now: the exact check above forces this to 0.
     const float distanceDelta =
         std::abs(result.viewDepthBestDistance - interval.DepthAt(result.viewDepthBestT));
-    CHECK(distanceDelta <= 1e-3f);
 
     // Headroom uses the same definition as the axis family's headroomPct.
     const float expectedHeadroom =
@@ -333,7 +342,7 @@ void TestViewDepthSweepDeterminism() {
     arena.Reserve(static_cast<std::uint32_t>(tris.size()));
 
     const EvaluationResult cached = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
-        tris, bounds, rays, hits, indices, arena, cfg);
+        tris, camera, bounds, rays, hits, indices, arena, cfg);
 
     CHECK(cached.viewDepthValid == first.viewDepthValid);
     const bool pathIdentical =
@@ -352,13 +361,64 @@ void TestViewDepthSweepDeterminism() {
                 first.viewDepthCostVector.size());
 }
 
-/// A ray set that is not a square M x M grid encodes no recoverable camera
-/// pose, so the depth family must report "no label" rather than invent an axis.
-void TestViewDepthUnusableRayGridFallsBack() {
+/// Regression gate for the camera-derived depth interval under ray-grid
+/// jitter: the cached-ray entry point takes the camera pose explicitly, so the
+/// reported distance must be exact for EVERY jitter seed. The old
+/// corner-ray/central-pixel pose recovery was exact only at jitterSeed 0 and
+/// drifted by a sub-pixel fraction on any jittered grid.
+void TestViewDepthJitteredGridExactness() {
     const std::vector<Triangle> tris = MakeVolumetricScene();
+    const Camera3D camera = MakeDepthTestCamera();
+    const EvaluatorConfig cfg = MakeDepthTestConfig();
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+
+    // Camera-derived reference: exact for every seed by construction.
+    const ViewDepthInterval interval = ComputeViewDepthInterval(camera, bounds);
+    CHECK(!interval.degenerate);
+
+    const std::uint32_t kJitterSeeds[] = { 0u, 1u, 0xC0FFEEu };
+    for (const std::uint32_t seed : kJitterSeeds) {
+        std::vector<Ray> rays;
+        rays.reserve(static_cast<std::size_t>(cfg.rayGridResolution) * cfg.rayGridResolution);
+        camera::ViewpointMetricProfiler::GenerateRayGrid(camera, cfg.rayGridResolution,
+                                                         cfg.aspectRatio, rays, seed);
+        std::vector<RayHit> hits(rays.size());
+        std::vector<std::uint32_t> indices(tris.size());
+        BuildArena arena;
+        arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+
+        const EvaluationResult result = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+            tris, camera, bounds, rays, hits, indices, arena, cfg);
+
+        CHECK(result.viewDepthValid);
+        CHECK(result.viewDepthCostVector.size() == cfg.viewDepthSteps);
+        std::size_t finiteCount = 0;
+        for (const float cost : result.viewDepthCostVector) {
+            if (std::isfinite(cost)) ++finiteCount;
+        }
+        CHECK(finiteCount > 0);
+        CHECK(result.viewDepthBestT == kViewDepthSweep[result.viewDepthBestIndex]);
+        CHECK(result.viewDepthBestDistance == interval.DepthAt(result.viewDepthBestT));
+    }
+
+    std::printf("test_view_depth_jittered_grid_exactness: distance bit-exact against the "
+                "camera-derived interval at jitter seeds 0, 1, 0xC0FFEE (PASS)\n");
+}
+
+/// The camera pose is authoritative for the depth family: the cached-ray entry
+/// point takes the pose explicitly, so the ray span's shape no longer gates the
+/// label. A non-square span still yields depth labels; only a degenerate
+/// camera-derived interval (or a disabled family) produces "no label".
+void TestViewDepthFallbackContract() {
+    const std::vector<Triangle> tris = MakeVolumetricScene();
+    const Camera3D camera = MakeDepthTestCamera();
     const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
     const EvaluatorConfig cfg = MakeDepthTestConfig();
 
+    // Part A: a ray span that is not a square M x M grid (5 parallel rays)
+    // STILL gets a depth label now, exact against the camera-derived interval.
+    // There is no recovery from the rays anymore -- the passed camera pose is
+    // the pose, whatever shape the cached span has.
     std::vector<Ray> rays(5); // 5 is not a perfect square
     for (auto& ray : rays) {
         ray.position = { 0.0f, 0.0f, 6.0f };
@@ -370,32 +430,60 @@ void TestViewDepthUnusableRayGridFallsBack() {
     arena.Reserve(static_cast<std::uint32_t>(tris.size()));
 
     const EvaluationResult result = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
-        tris, bounds, rays, hits, indices, arena, cfg);
+        tris, camera, bounds, rays, hits, indices, arena, cfg);
 
     CHECK(result.viewDepthCostVector.size() == cfg.viewDepthSteps);
-    for (const float cost : result.viewDepthCostVector) {
-        CHECK(!std::isfinite(cost));
-    }
-    CHECK(!result.viewDepthValid);
-    CHECK(!std::isfinite(result.viewDepthBestCost));
-    CHECK(result.viewDepthBestIndex == 0);
-    CHECK(result.viewDepthHeadroomPct == 0.0f);
-    // Axis-aligned labelling is untouched by the depth family's fallback, so a
-    // caller that cannot supply a usable ray grid still gets its 33 candidates.
+    CHECK(result.viewDepthValid);
+    const ViewDepthInterval interval = ComputeViewDepthInterval(camera, bounds);
+    CHECK(!interval.degenerate);
+    CHECK(result.viewDepthBestDistance == interval.DepthAt(result.viewDepthBestT));
+    // Axis-aligned labelling is untouched by the depth family, so the caller
+    // still gets its 33 candidates whatever the depth label turns out to be.
     CHECK(result.costVector.size() == 3 * (cfg.stepCount + 1));
 
-    // Disabling the family (viewDepthSteps == 0) is the same "no label" state
-    // with nothing scored at all.
+    // Part B: the remaining no-label fallback is a degenerate camera-derived
+    // interval. A zero-extent bounds box projects to zero depth extent along
+    // the view axis, so the sweep is reported as a full-size run of non-finite
+    // entries with the defaults preserved.
+    const BoundingBox degenerateBounds{ { 0.0f, 0.0f, 0.0f },
+                                        { 0.0f, 0.0f, 0.0f } };
+    const ViewDepthInterval degenerateInterval =
+        ComputeViewDepthInterval(camera, degenerateBounds);
+    CHECK(degenerateInterval.degenerate);
+
+    const EvaluationResult noLabel = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+        tris, camera, degenerateBounds, rays, hits, indices, arena, cfg);
+
+    CHECK(noLabel.viewDepthCostVector.size() == cfg.viewDepthSteps);
+    for (const float cost : noLabel.viewDepthCostVector) {
+        CHECK(!std::isfinite(cost));
+    }
+    CHECK(!noLabel.viewDepthValid);
+    // report-degenerate-count on the no-label path: every candidate WOULD have
+    // been one-sided, so the count says so (viewDepthSteps) instead of
+    // reporting a silent all-infinity sweep with no explanation.
+    CHECK(noLabel.viewDepthDegenerateCount == cfg.viewDepthSteps);
+    CHECK(!std::isfinite(noLabel.viewDepthBestCost));
+    CHECK(noLabel.viewDepthBestIndex == 0);
+    CHECK(noLabel.viewDepthHeadroomPct == 0.0f);
+    // The axis family is intact in this case as well.
+    CHECK(noLabel.costVector.size() == 3 * (cfg.stepCount + 1));
+
+    // Part C (unchanged): disabling the family (viewDepthSteps == 0) is the
+    // same "no label" state with nothing scored at all.
     EvaluatorConfig disabled = cfg;
     disabled.viewDepthSteps = 0;
     const EvaluationResult none = OptimalSliceEvaluator::EvaluateViewpoint(tris,
-                                                                          MakeDepthTestCamera(),
+                                                                          camera,
                                                                           disabled);
     CHECK(none.viewDepthCostVector.empty());
     CHECK(!none.viewDepthValid);
+    // Contract: the count stays 0 when the family never ran at all.
+    CHECK(none.viewDepthDegenerateCount == 0u);
 
-    std::printf("test_view_depth_unusable_ray_grid: non-square ray span yields no depth label, "
-                "axis family intact (PASS)\n");
+    std::printf("test_view_depth_fallback_contract: non-square ray span labels from the "
+                "passed camera pose, degenerate interval and disabled family give no "
+                "label, axis family intact (PASS)\n");
 }
 
 /// Wall-clock cost of one full depth sweep. Two deliberate choices:
@@ -435,7 +523,7 @@ void TestViewDepthSweepBudget() {
         for (int rep = 0; rep < 3; ++rep) {
             const auto start = std::chrono::steady_clock::now();
             const EvaluationResult r = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
-                tris, bounds, rays, hits, indices, arena, cfg);
+                tris, camera, bounds, rays, hits, indices, arena, cfg);
             const double ms = std::chrono::duration<double, std::milli>(
                 std::chrono::steady_clock::now() - start).count();
             if (ms < best) best = ms;
@@ -494,7 +582,8 @@ int main() {
     TestDeterministicTieBreakAndNearTie();
     TestViewDepthSweepCoverage();
     TestViewDepthSweepDeterminism();
-    TestViewDepthUnusableRayGridFallsBack();
+    TestViewDepthJitteredGridExactness();
+    TestViewDepthFallbackContract();
     TestViewDepthSweepBudget();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);

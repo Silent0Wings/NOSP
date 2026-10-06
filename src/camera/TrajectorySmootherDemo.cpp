@@ -10,6 +10,10 @@
 // Shows the raw waypoints (blue spheres), the smoothed path (yellow polyline),
 // the look-at target (red sphere), and a HUD with t, arc length and segment
 // index.
+//
+// Usage: nosp_trajectory_smoother_demo [--smoke <frames>]
+//   --smoke N  run N frames, then take the clean-exit path (CloseWindow)
+//              and print "SMOKE OK" to stdout.
 
 #include "nosp/camera/TrajectorySmoother.hpp"
 #include "nosp/camera/OrbitRig.hpp"
@@ -20,6 +24,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <vector>
 
 using nosp::camera::OrbitParams;
@@ -53,7 +59,15 @@ Camera3D CameraFromPose(const TrajectoryPose& pose) {
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    int smokeFrames = -1;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        }
+    }
+
     const BoundingBox bounds{ Vector3{ -1.5f, -1.5f, -1.5f }, Vector3{ 1.5f, 1.5f, 1.5f } };
 
     OrbitParams op;
@@ -95,6 +109,7 @@ int main() {
     bool paused = false;
     const float speed = 0.06f;  // normalized parameter per second
 
+    int frameIdx = 0;
     while (!WindowShouldClose()) {
         if (IsKeyPressed(KEY_SPACE)) paused = !paused;
         if (IsKeyPressed(KEY_RIGHT)) t += 0.02f;
@@ -140,8 +155,16 @@ int main() {
         DrawText(hud, 10, 36, 18, GOLD);
         DrawFPS(kScreenW - 90, 10);
         EndDrawing();
+
+        ++frameIdx;
+        if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
     CloseWindow();
+
+    if (smokeFrames > 0) {
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
+    }
     return 0;
 }

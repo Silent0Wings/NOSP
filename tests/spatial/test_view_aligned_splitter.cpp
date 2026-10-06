@@ -27,26 +27,42 @@
 //   5. Informational: box-test count of a forced view-depth root split vs the
 //      best axis-aligned root split for one high-depth-complexity pose.
 //
-// GROUP 5 LINK NOTE: the plan asks for SplitConstrainedBuilder::BuildWithSplit
-// + TraceRaySet, but the nosp_view_depth_tests target links only
-// ViewAlignedSplitter.cpp, MeshSplitter.cpp and BruteForceIndex.cpp (see
-// CMakeLists.txt, which this suite must not edit). The repo-builder variant is
-// therefore compiled only when NOSP_VIEW_DEPTH_WITH_REPO_BUILDER is defined
-// (which additionally requires src/spatial/SplitConstrainedBuilder.cpp and
-// src/spatial/TraversalKernel.cpp on the link line); the default build runs a
-// test-local forced-root builder + counted traversal that measures the same
-// quantity. Both print their numbers; neither asserts the 15% dataset claim.
+// GROUP 5 HISTORY (why this comparison once carried its own BVH): the plan
+// (plan_view_aligned_depth_slicing.md stage 2 item 2) called for
+// SplitConstrainedBuilder::BuildWithSplit + TraceRaySet from the start, but
+// the nosp_view_depth_tests target linked only ViewAlignedSplitter.cpp,
+// MeshSplitter.cpp and BruteForceIndex.cpp. Growing that link line was ruled
+// out by a freeze asserted only in this suite's own comment ("see
+// CMakeLists.txt, which this suite must not edit") — no plan, todo or audit
+// restates it, although the plan's Target-Files list omits CMakeLists.txt and
+// the planning-mode write rules name it as protected. The shared kernel needs
+// src/spatial/SplitConstrainedBuilder.cpp + src/spatial/TraversalKernel.cpp
+// on the link line, so the production path could only be compiled under
+// NOSP_VIEW_DEPTH_WITH_REPO_BUILDER — never the default, because the default
+// build would not link — while the default build scored the comparison with a
+// test-local forced-root BVH + counted slab traversal (namespace local_bvh).
+// That instrument silently disagreed with production: its traversal pushed a
+// node's right child as leftOrFirst+1 while its builder appended it at
+// leftOrFirst + subtreeSize(left), so it skipped subtrees and undercounted
+// box tests ~20x. Its "+11.6%" figure is the one the backlog quoted against
+// the 15% target; on production code the bunny benchmark measures -4.13%
+// (`bunny_view_depth_headroom`).
+// NOW: the flag and the test-local BVH are removed. The two extra TUs are on
+// the link line (the same set nosp_bunny_headroom_tests uses) and Group 5 runs
+// on BuildWithSplit + TraceRaySet unconditionally for both families, with
+// degenerate single-leaf roots rejected from both (the bunny suite's gate) so
+// BuildWithSplit's empty-side fallback cannot win on box tests. Group 5 stays
+// informational: it prints counts and asserts nothing about the 15% dataset
+// claim, which is measured on the real Stanford Bunny by
+// `bunny_view_depth_headroom`.
 //
 // Harness: own main(), CHECK macro, g_checks/g_failures counters, exit 0/1 —
 // style copied from tests/spatial/test_mesh_splitter.cpp.
 
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
-#include "nosp/spatial/SpatialIndex.hpp" // BruteForceIndex oracle
-#include "../NoAllocTestHarness.hpp"     // shared zero-allocation gate
-
-#ifdef NOSP_VIEW_DEPTH_WITH_REPO_BUILDER
-#include "nosp/spatial/SplitConstrainedBuilder.hpp"
-#endif
+#include "nosp/spatial/SpatialIndex.hpp"           // BruteForceIndex oracle
+#include "nosp/spatial/SplitConstrainedBuilder.hpp" // BuildWithSplit + TraceRaySet
+#include "../NoAllocTestHarness.hpp"               // shared zero-allocation gate
 
 #include <algorithm>
 #include <array>
@@ -1055,165 +1071,17 @@ void TestZeroAllocation() {
 // ---------------------------------------------------------------------------
 // 5. Depth family vs world-axis family (informational — no hard gate).
 //
-// Default build: test-local forced-root BVH + counted slab traversal (the
-// repo builder/traversal TUs are not linked into this target — see the header
-// comment). With NOSP_VIEW_DEPTH_WITH_REPO_BUILDER defined and the two extra
-// sources linked, the SplitConstrainedBuilder::BuildWithSplit + TraceRaySet
-// variant runs instead. Both print measured box-test counts; neither asserts
-// the 15% improvement (a dataset-level claim, not a per-pose invariant).
+// Every candidate root is built with SplitConstrainedBuilder::BuildWithSplit
+// and scored with the shared TraceRaySet kernel, so these box-test counts come
+// from the same instrument every other benchmark in the repo uses. Degenerate
+// single-leaf fallback roots are rejected from both families (the same gate
+// test_bunny_view_depth_headroom applies) so neither side can win by deleting
+// the hierarchy. It is one synthetic pose and asserts nothing about the 15%
+// dataset claim (that criterion lives in `bunny_view_depth_headroom`). There
+// is no private BVH here anymore — see the header note for why a test-local
+// forced-root builder used to measure this comparison and what blocked the
+// repo builder back then.
 // ---------------------------------------------------------------------------
-#ifndef NOSP_VIEW_DEPTH_WITH_REPO_BUILDER
-namespace local_bvh {
-
-// Minimal deterministic BVH for the informational comparison: forced root
-// plane, then recursive centroid-median splits on the longest axis.
-struct Node {
-    BoundingBox box;
-    std::uint32_t leftOrFirst;
-    std::uint16_t count;
-    std::uint8_t axis;
-};
-
-constexpr std::uint32_t kLeafSize = 8;
-
-void ExpandBox(BoundingBox& b, bool& seen, const Vector3& v) {
-    if (!seen) { b.min = v; b.max = v; seen = true; return; }
-    if (v.x < b.min.x) b.min.x = v.x;
-    if (v.y < b.min.y) b.min.y = v.y;
-    if (v.z < b.min.z) b.min.z = v.z;
-    if (v.x > b.max.x) b.max.x = v.x;
-    if (v.y > b.max.y) b.max.y = v.y;
-    if (v.z > b.max.z) b.max.z = v.z;
-}
-
-float ComponentOf(const Vector3& v, int axis) {
-    return axis == 0 ? v.x : (axis == 1 ? v.y : v.z);
-}
-
-void BuildRecursive(std::span<const Triangle> tris,
-                    std::span<std::uint32_t> indices,
-                    std::vector<Node>& nodes, int depth) {
-    const std::uint32_t nodeIdx = static_cast<std::uint32_t>(nodes.size());
-    nodes.push_back(Node{});
-
-    BoundingBox box{};
-    bool seen = false;
-    for (const std::uint32_t i : indices) {
-        const Triangle& t = tris[i];
-        ExpandBox(box, seen, t.v0);
-        ExpandBox(box, seen, t.v1);
-        ExpandBox(box, seen, t.v2);
-    }
-    nodes[nodeIdx].box = box;
-
-    if (indices.size() <= kLeafSize || depth >= 40) {
-        nodes[nodeIdx].count = static_cast<std::uint16_t>(indices.size());
-        nodes[nodeIdx].leftOrFirst = 0; // unused by the local traversal
-        return;
-    }
-
-    const float ex = box.max.x - box.min.x;
-    const float ey = box.max.y - box.min.y;
-    const float ez = box.max.z - box.min.z;
-    const int axis = (ex >= ey && ex >= ez) ? 0 : (ey >= ez ? 1 : 2);
-    nodes[nodeIdx].axis = static_cast<std::uint8_t>(axis);
-
-    const std::size_t mid = indices.size() / 2;
-    std::nth_element(indices.begin(), indices.begin() + static_cast<std::ptrdiff_t>(mid),
-                     indices.end(), [&](std::uint32_t a, std::uint32_t b) {
-        return ComponentOf(CentroidLocal(tris[a]), axis) <
-               ComponentOf(CentroidLocal(tris[b]), axis);
-    });
-
-    nodes[nodeIdx].count = 0;
-    nodes[nodeIdx].leftOrFirst = static_cast<std::uint32_t>(nodes.size());
-    BuildRecursive(tris, indices.subspan(0, mid), nodes, depth + 1);
-    BuildRecursive(tris, indices.subspan(mid), nodes, depth + 1);
-}
-
-/// Forced-root tree: root split by \p rootPlane (local centroid classify),
-/// children built with the same recursive policy for both families.
-std::vector<Node> BuildForcedRoot(std::span<const Triangle> tris,
-                                  const SplitPlane& rootPlane,
-                                  std::vector<std::uint32_t>& scratch) {
-    std::vector<Node> nodes;
-    nodes.reserve(2 * tris.size() / kLeafSize + 2);
-
-    BoundingBox rootBox{};
-    bool seen = false;
-    for (const Triangle& t : tris) {
-        ExpandBox(rootBox, seen, t.v0);
-        ExpandBox(rootBox, seen, t.v1);
-        ExpandBox(rootBox, seen, t.v2);
-    }
-
-    nodes.push_back(Node{});
-    nodes[0].box = rootBox;
-    nodes[0].count = 0;
-    nodes[0].axis = 0;
-
-    const auto midIt = std::partition(scratch.begin(), scratch.end(),
-                                      [&](std::uint32_t i) {
-        const Vector3 c = CentroidLocal(tris[i]);
-        return Dot3(rootPlane.normal, c) - rootPlane.d >= 0.0f;
-    });
-    const std::size_t nearCount =
-        static_cast<std::size_t>(midIt - scratch.begin());
-
-    nodes[0].leftOrFirst = static_cast<std::uint32_t>(nodes.size());
-    BuildRecursive(tris, std::span<std::uint32_t>(scratch.data(), nearCount),
-                   nodes, 1);
-    BuildRecursive(tris, std::span<std::uint32_t>(scratch.data() + nearCount,
-                                                  scratch.size() - nearCount),
-                   nodes, 1);
-    return nodes;
-}
-
-/// Slab test with precomputed reciprocal direction (inf-safe; the ray set is
-/// jittered so no direction component is exactly zero).
-bool SlabHit(const BoundingBox& b, const Vector3& ro, const Vector3& invDir) {
-    float tnear = -1e30f;
-    float tfar = 1e30f;
-    const float bmin[3] = { b.min.x, b.min.y, b.min.z };
-    const float bmax[3] = { b.max.x, b.max.y, b.max.z };
-    const float o[3] = { ro.x, ro.y, ro.z };
-    const float id[3] = { invDir.x, invDir.y, invDir.z };
-    for (int a = 0; a < 3; ++a) {
-        float t0 = (bmin[a] - o[a]) * id[a];
-        float t1 = (bmax[a] - o[a]) * id[a];
-        if (t0 > t1) { const float tmp = t0; t0 = t1; t1 = tmp; }
-        if (t0 > tnear) tnear = t0;
-        if (t1 < tfar) tfar = t1;
-    }
-    return tnear <= tfar && tfar >= 0.0f;
-}
-
-/// Counted traversal: one box test per visited node (the kernel's convention).
-std::uint64_t CountBoxTests(const std::vector<Node>& nodes,
-                            std::span<const Ray> rays) {
-    std::uint64_t boxTests = 0;
-    std::array<std::uint32_t, 64> stack{};
-    for (const Ray& ray : rays) {
-        const Vector3 invDir{ 1.0f / ray.direction.x,
-                              1.0f / ray.direction.y,
-                              1.0f / ray.direction.z };
-        std::uint32_t sp = 0;
-        stack[sp++] = 0;
-        while (sp > 0) {
-            const Node& node = nodes[stack[--sp]];
-            ++boxTests;
-            if (!SlabHit(node.box, ray.position, invDir)) continue;
-            if (node.count == 0 && sp + 2 <= stack.size()) {
-                stack[sp++] = node.leftOrFirst;
-                stack[sp++] = node.leftOrFirst + 1;
-            }
-        }
-    }
-    return boxTests;
-}
-
-} // namespace local_bvh
-#endif // !NOSP_VIEW_DEPTH_WITH_REPO_BUILDER
 
 void TestDepthFamilyVsAxisFamily() {
     const std::vector<Triangle> tris = MakeSyntheticMesh(kMeshSeed);
@@ -1262,36 +1130,60 @@ void TestDepthFamilyVsAxisFamily() {
         }
     }
 
-#ifdef NOSP_VIEW_DEPTH_WITH_REPO_BUILDER
-    // Repo-builder variant (requires SplitConstrainedBuilder.cpp and
-    // TraversalKernel.cpp on the target's link line).
+    // Shared instruments: SplitConstrainedBuilder::BuildWithSplit builds each
+    // candidate root tree and TraceRaySet counts the traversal — the same
+    // builder and kernel every other benchmark in the repo scores against.
+    // A forced root that leaves one side empty falls back to a SINGLE-LEAF
+    // tree whose box-test count is exactly the ray count (the minimum
+    // possible), so — the same gate as test_bunny_view_depth_headroom's
+    // SweepFamily — such candidates are rejected from BOTH families before
+    // the minimum is taken.
+    const auto usableRoot = [](const nosp::spatial::FlatBVH& bvh) {
+        return bvh.nodes.size() > 1 && bvh.nodes[0].count == 0;
+    };
+
     nosp::spatial::BuildConfig cfg;
     nosp::spatial::BuildArena arena;
     arena.Reserve(static_cast<std::uint32_t>(n));
 
+    // Selection is by boxTests (same criterion as the bunny suite's sweep),
+    // but triTests is recorded and printed too: box tests alone stay gameable
+    // (the withdrawn +23% artifact traded box tests for triangle tests), so a
+    // winner that gets there by testing more triangles is visible in the line.
     std::uint64_t bestView = ~0ull;
+    std::uint64_t bestViewTri = 0;
     float bestViewT = 0.5f;
+    int rejectedView = 0;
     for (const float t : nosp::spatial::kViewDepthSweep) {
         const SplitPlane plane = nosp::spatial::BuildViewDepthSplit(iv, t);
         const nosp::spatial::FlatBVH bvh =
             nosp::spatial::SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena);
+        if (!usableRoot(bvh)) { ++rejectedView; continue; }
         const nosp::spatial::TraversalStats st =
             nosp::spatial::TraceRaySet(bvh, tris, rays);
-        if (st.boxTests < bestView) { bestView = st.boxTests; bestViewT = t; }
+        if (st.boxTests < bestView) {
+            bestView = st.boxTests;
+            bestViewTri = st.triTests;
+            bestViewT = t;
+        }
     }
 
     std::uint64_t bestAxis = ~0ull;
+    std::uint64_t bestAxisTri = 0;
     int bestAxisIdx = 0;
     float bestAxisT = 0.5f;
+    int rejectedAxis = 0;
     for (int axis = 0; axis < 3; ++axis) {
         for (const float t : nosp::spatial::kViewDepthSweep) {
             const SplitPlane plane = SplitPlane::AxisAligned(axis, box, t);
             const nosp::spatial::FlatBVH bvh =
                 nosp::spatial::SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena);
+            if (!usableRoot(bvh)) { ++rejectedAxis; continue; }
             const nosp::spatial::TraversalStats st =
                 nosp::spatial::TraceRaySet(bvh, tris, rays);
             if (st.boxTests < bestAxis) {
                 bestAxis = st.boxTests;
+                bestAxisTri = st.triTests;
                 bestAxisIdx = axis;
                 bestAxisT = t;
             }
@@ -1304,56 +1196,15 @@ void TestDepthFamilyVsAxisFamily() {
         (static_cast<double>(bestAxis) - static_cast<double>(bestView)) /
         static_cast<double>(bestAxis);
     std::printf("depth-vs-axis (BuildWithSplit+TraceRaySet): view-depth root "
-                "%llu box tests (t=%.2f) vs axis root %llu (axis=%d t=%.2f), "
-                "delta=%.1f%% [informational]\n",
-                static_cast<unsigned long long>(bestView), bestViewT,
-                static_cast<unsigned long long>(bestAxis), bestAxisIdx,
-                bestAxisT, delta);
-#else
-    // Test-local variant: same quantity, measured on a local forced-root BVH.
-    std::vector<std::uint32_t> scratch(n);
-
-    std::uint64_t bestView = ~0ull;
-    float bestViewT = 0.5f;
-    for (const float t : nosp::spatial::kViewDepthSweep) {
-        const SplitPlane plane = nosp::spatial::BuildViewDepthSplit(iv, t);
-        ResetIdentity(scratch);
-        const std::vector<local_bvh::Node> nodes =
-            local_bvh::BuildForcedRoot(tris, plane, scratch);
-        const std::uint64_t bt = local_bvh::CountBoxTests(nodes, rays);
-        if (bt < bestView) { bestView = bt; bestViewT = t; }
-    }
-
-    std::uint64_t bestAxis = ~0ull;
-    int bestAxisIdx = 0;
-    float bestAxisT = 0.5f;
-    for (int axis = 0; axis < 3; ++axis) {
-        for (const float t : nosp::spatial::kViewDepthSweep) {
-            const SplitPlane plane = SplitPlane::AxisAligned(axis, box, t);
-            ResetIdentity(scratch);
-            const std::vector<local_bvh::Node> nodes =
-                local_bvh::BuildForcedRoot(tris, plane, scratch);
-            const std::uint64_t bt = local_bvh::CountBoxTests(nodes, rays);
-            if (bt < bestAxis) {
-                bestAxis = bt;
-                bestAxisIdx = axis;
-                bestAxisT = t;
-            }
-        }
-    }
-
-    CHECK(bestView != ~0ull && bestView > 0u);
-    CHECK(bestAxis != ~0ull && bestAxis > 0u);
-    const double delta = 100.0 *
-        (static_cast<double>(bestAxis) - static_cast<double>(bestView)) /
-        static_cast<double>(bestAxis);
-    std::printf("depth-vs-axis (test-local forced root): view-depth root %llu "
-                "box tests (t=%.2f) vs axis root %llu (axis=%d t=%.2f), "
-                "delta=%.1f%% [informational]\n",
-                static_cast<unsigned long long>(bestView), bestViewT,
-                static_cast<unsigned long long>(bestAxis), bestAxisIdx,
-                bestAxisT, delta);
-#endif
+                "%llu box tests / %llu tri tests (t=%.2f) vs axis root "
+                "%llu box tests / %llu tri tests (axis=%d t=%.2f), "
+                "delta=%.1f%% [informational] (degenerate single-leaf roots "
+                "rejected: view=%d, axis=%d)\n",
+                static_cast<unsigned long long>(bestView),
+                static_cast<unsigned long long>(bestViewTri), bestViewT,
+                static_cast<unsigned long long>(bestAxis),
+                static_cast<unsigned long long>(bestAxisTri), bestAxisIdx,
+                bestAxisT, delta, rejectedView, rejectedAxis);
 }
 
 } // namespace

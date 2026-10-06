@@ -1,0 +1,448 @@
+// Tests for nosp::spatial::HierarchicalLabeler — the `hierarchical-split-recursion`
+// entry (todo_spatial_splitting.md L80), test matrix rows 1-8 of
+// .ignore/implementation/plan_hierarchical_split_recursion.md §6.
+//
+// Style follows tests/spatial/test_mesh_splitter.cpp: self-contained CHECK
+// harness, own main(), no raylib FUNCTION calls (POD fields and the
+// CAMERA_PERSPECTIVE constant only). The scene is a deterministic synthetic
+// two-cluster mesh generated in-code with a fixed seed — axis-0 splits are
+// non-trivial, which is what the depth recursion needs to exercise.
+//
+// Depth is FORCED through config (footprint thresholds pushed outside [0,1])
+// rather than inferred from the default bands, so structural assertions
+// never depend on how the synthetic scene happens to project onto the ray
+// grid; ClampDepth itself gets its own dedicated cases.
+
+#include "nosp/spatial/HierarchicalLabeler.hpp"
+
+#include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/spatial/OptimalSliceEvaluator.hpp"
+
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <limits>
+#include <random>
+#include <vector>
+
+using nosp::spatial::EvaluationResult;
+using nosp::spatial::EvaluatorConfig;
+using nosp::spatial::HierarchicalLabel;
+using nosp::spatial::HierarchicalLabeler;
+using nosp::spatial::HierarchicalLabelerConfig;
+using nosp::spatial::LabelNode;
+using nosp::spatial::Triangle;
+// NOTE: BoundingBox / Camera3D / Ray are raylib PODs in the GLOBAL
+// namespace (nosp/Core.hpp pulls them in via raylib.h) — no using needed.
+
+namespace {
+
+int g_failures = 0;
+int g_checks = 0;
+
+#define CHECK(cond)                                                                  \
+    do {                                                                             \
+        ++g_checks;                                                                  \
+        if (!(cond)) {                                                               \
+            ++g_failures;                                                            \
+            std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);     \
+        }                                                                            \
+    } while (0)
+
+// --- fixtures ---------------------------------------------------------------
+
+Camera3D MakeCamera() {
+    Camera3D camera{};
+    camera.position = { 0.0f, 0.0f, 6.0f };
+    camera.target = { 0.0f, 0.0f, 0.0f };
+    camera.up = { 0.0f, 1.0f, 0.0f };
+    camera.fovy = 45.0f;
+    camera.projection = CAMERA_PERSPECTIVE;
+    return camera;
+}
+
+/// Two deterministic triangle clusters on the -X / +X sides so axis-0 splits
+/// are non-trivial and every recursion level has real geometry to part.
+std::vector<Triangle> MakeScene(std::uint32_t seed = 1337u, std::uint32_t count = 1500) {
+    std::mt19937 rng(seed);
+    std::uniform_real_distribution<float> jitter(-0.5f, 0.5f);
+    std::vector<Triangle> tris;
+    tris.reserve(count);
+    for (std::uint32_t i = 0; i < count; ++i) {
+        const float cx = (i % 2u == 0u) ? -1.2f : 1.2f;
+        const Triangle t{
+            { cx + jitter(rng), jitter(rng), jitter(rng) },
+            { cx + jitter(rng), jitter(rng), jitter(rng) },
+            { cx + jitter(rng), jitter(rng), jitter(rng) },
+        };
+        tris.push_back(t);
+    }
+    return tris;
+}
+
+/// Config that forces the clamped depth band regardless of footprint:
+/// thresholds outside [0, 1] make ClampDepth's comparisons constant.
+HierarchicalLabelerConfig CfgForcingDepth(std::uint32_t depth) {
+    HierarchicalLabelerConfig cfg;
+    if (depth <= 1) {          // fp < 2 always -> stays at minDepth
+        cfg.footprintSmallMax = 2.0f;
+        cfg.footprintMediumMax = 2.0f;
+    } else if (depth == 2) {    // fp >= -1 always -> band 2; fp < 2 -> not band 3
+        cfg.footprintSmallMax = -1.0f;
+        cfg.footprintMediumMax = 2.0f;
+    } else {                    // fp >= -1 always -> expands to maxDepth
+        cfg.footprintSmallMax = -1.0f;
+        cfg.footprintMediumMax = -1.0f;
+    }
+    return cfg;
+}
+
+std::vector<Ray> MakeGrid(const Camera3D& camera, std::uint32_t res = 64) {
+    std::vector<Ray> rays;
+    rays.reserve(static_cast<std::size_t>(res) * res);
+    nosp::camera::ViewpointMetricProfiler::GenerateRayGrid(camera, res, 1.0f, rays, 0);
+    return rays;
+}
+
+bool BoxContains(const BoundingBox& child, const BoundingBox& parent, float eps = 1e-4f) {
+    return child.min.x >= parent.min.x - eps && child.max.x <= parent.max.x + eps &&
+           child.min.y >= parent.min.y - eps && child.max.y <= parent.max.y + eps &&
+           child.min.z >= parent.min.z - eps && child.max.z <= parent.max.z + eps;
+}
+
+void CheckTreesEqual(const HierarchicalLabel& a, const HierarchicalLabel& b) {
+    CHECK(a.valid == b.valid);
+    CHECK(a.appliedDepth == b.appliedDepth);
+    CHECK(a.footprint == b.footprint);
+    CHECK(a.nodes.size() == b.nodes.size());
+    if (a.nodes.size() != b.nodes.size()) return;
+    for (std::size_t i = 0; i < a.nodes.size(); ++i) {
+        const LabelNode& x = a.nodes[i];
+        const LabelNode& y = b.nodes[i];
+        CHECK(x.bounds.min.x == y.bounds.min.x && x.bounds.min.y == y.bounds.min.y &&
+              x.bounds.min.z == y.bounds.min.z);
+        CHECK(x.bounds.max.x == y.bounds.max.x && x.bounds.max.y == y.bounds.max.y &&
+              x.bounds.max.z == y.bounds.max.z);
+        CHECK(x.depth == y.depth);
+        CHECK(x.parent == y.parent);
+        CHECK(x.child[0] == y.child[0] && x.child[1] == y.child[1]);
+        CHECK(x.axis == y.axis);
+        CHECK(x.t == y.t);
+        CHECK(x.cost == y.cost);            // exact: identical inputs, identical path
+        CHECK(x.sahCost == y.sahCost);
+        CHECK(x.headroomPct == y.headroomPct);
+        CHECK(x.nearTie == y.nearTie);
+        CHECK(x.triCount == y.triCount);
+        CHECK(x.rayCount == y.rayCount);
+        CHECK(x.isLeaf == y.isLeaf);
+        CHECK(x.costVector.size() == y.costVector.size());
+        if (x.costVector.size() == y.costVector.size()) {
+            for (std::size_t k = 0; k < x.costVector.size(); ++k) {
+                CHECK(x.costVector[k] == y.costVector[k]);
+            }
+        }
+    }
+}
+
+// --- test cases (plan §6 rows 1-8) -----------------------------------------
+
+void TestFilterRaysToBox() {
+    const BoundingBox box{ { -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f } };
+
+    std::vector<Ray> rays;
+    auto makeRay = [](float px, float py, float pz, float dx, float dy, float dz) {
+        Ray r{};
+        r.position = { px, py, pz };
+        r.direction = { dx, dy, dz };
+        return r;
+    };
+    rays.push_back(makeRay(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, -1.0f));  // 0: through box
+    rays.push_back(makeRay(5.0f, 5.0f, 5.0f, 0.0f, 0.0f, -1.0f));  // 1: misses (offset)
+    rays.push_back(makeRay(0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f));   // 2: origin INSIDE
+    rays.push_back(makeRay(0.0f, 0.0f, -5.0f, 0.0f, 0.0f, -1.0f)); // 3: box behind origin
+    rays.push_back(makeRay(-3.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f));  // 4: hits from -X
+    rays.push_back(makeRay(0.0f, 5.0f, 0.9f, 0.0f, -1.0f, 0.0f));  // 5: enters from +Y (x=0,z=0.9 slab)
+
+    const std::vector<std::uint32_t> keep = HierarchicalLabeler::FilterRaysToBox(rays, box);
+    CHECK(keep.size() == 4);
+    if (keep.size() == 4) {
+        // Input order preserved, misses excluded, behind-ray excluded.
+        CHECK(keep[0] == 0u);
+        CHECK(keep[1] == 2u);
+        CHECK(keep[2] == 4u);
+        CHECK(keep[3] == 5u);
+    }
+
+    // Determinism: same inputs -> identical index sequence.
+    const std::vector<std::uint32_t> again = HierarchicalLabeler::FilterRaysToBox(rays, box);
+    CHECK(keep == again);
+
+    // Disjoint box -> empty; zero-extent box inside the frustum still works.
+    const BoundingBox far{ { 100.0f, 100.0f, 100.0f }, { 101.0f, 101.0f, 101.0f } };
+    CHECK(HierarchicalLabeler::FilterRaysToBox(rays, far).empty());
+
+    std::printf("filter: %zu/%zu rays kept, order + inside-origin + determinism OK\n",
+                keep.size(), rays.size());
+}
+
+void TestClampDepth() {
+    HierarchicalLabelerConfig cfg; // defaults: 0.06 / 0.30, [1, 3]
+    CHECK(HierarchicalLabeler::ClampDepth(0.00f, cfg) == 1u);
+    CHECK(HierarchicalLabeler::ClampDepth(0.05f, cfg) == 1u);
+    CHECK(HierarchicalLabeler::ClampDepth(0.10f, cfg) == 2u);
+    CHECK(HierarchicalLabeler::ClampDepth(0.29f, cfg) == 2u);
+    CHECK(HierarchicalLabeler::ClampDepth(0.30f, cfg) == 3u);
+    CHECK(HierarchicalLabeler::ClampDepth(1.00f, cfg) == 3u);
+
+    // Monotone across the whole range (spec: bigger on screen -> never shallower).
+    std::uint32_t prev = 0;
+    bool monotone = true;
+    for (int i = 0; i <= 100; ++i) {
+        const float fp = static_cast<float>(i) / 100.0f;
+        const std::uint32_t d = HierarchicalLabeler::ClampDepth(fp, cfg);
+        if (d < prev) monotone = false;
+        prev = d;
+    }
+    CHECK(monotone);
+
+    // Range clamping: window intersected with the spec's hard [1, 3].
+    HierarchicalLabelerConfig narrow;
+    narrow.minDepth = 2;
+    narrow.maxDepth = 3;
+    CHECK(HierarchicalLabeler::ClampDepth(0.00f, narrow) == 2u);
+    HierarchicalLabelerConfig pinned;
+    pinned.minDepth = 3;
+    pinned.maxDepth = 3;
+    CHECK(HierarchicalLabeler::ClampDepth(0.00f, pinned) == 3u);
+    HierarchicalLabelerConfig inverted; // min > max must sanitize, not wrap
+    inverted.minDepth = 3;
+    inverted.maxDepth = 1;
+    CHECK(HierarchicalLabeler::ClampDepth(1.00f, inverted) >= 1u);
+    CHECK(HierarchicalLabeler::ClampDepth(1.00f, inverted) <= 3u);
+
+    // Degenerate footprints behave like "smallest instance".
+    CHECK(HierarchicalLabeler::ClampDepth(std::numeric_limits<float>::quiet_NaN(), cfg) == 1u);
+    CHECK(HierarchicalLabeler::ClampDepth(-5.0f, cfg) == 1u);
+    CHECK(HierarchicalLabeler::ClampDepth(99.0f, cfg) == 3u);
+
+    std::printf("clamp: bands 1/2/3, monotone, range-clamped, NaN-safe OK\n");
+}
+
+void TestLabelStructureAndInvariants() {
+    const std::vector<Triangle> scene = MakeScene();
+    const Camera3D camera = MakeCamera();
+    const HierarchicalLabelerConfig cfg = CfgForcingDepth(3);
+    const HierarchicalLabel label = HierarchicalLabeler::LabelViewpoint(scene, camera, cfg);
+
+    CHECK(label.valid);
+    CHECK(label.appliedDepth == 3u);
+    CHECK(label.footprint >= 0.0f && label.footprint <= 1.0f);
+    CHECK(!label.nodes.empty());
+    CHECK(label.nodes.size() <= nosp::spatial::kHierMaxTreeNodes);
+    if (!label.valid || label.nodes.empty()) return;
+
+    const std::vector<Ray> grid = MakeGrid(camera);
+    CHECK(label.nodes[0].depth == 0u);
+    CHECK(label.nodes[0].parent == nosp::spatial::kInvalidLabelNode);
+    CHECK(label.nodes[0].triCount == scene.size());
+    CHECK(label.nodes[0].rayCount == grid.size());
+    CHECK(label.nodes.size() >= 3u); // clustered scene must actually recurse at D=3
+
+    // Footprint is exactly what the documented formula says it is.
+    const auto touching =
+        HierarchicalLabeler::FilterRaysToBox(grid, label.nodes[0].bounds).size();
+    const float expectedFp = static_cast<float>(touching) / static_cast<float>(grid.size());
+    CHECK(label.footprint == expectedFp);
+
+    // raysOf[i]: the penetrating set node i was (or would have been) scored
+    // against — parents first (preorder guarantees index order).
+    std::vector<std::vector<Ray>> raysOf(label.nodes.size());
+    raysOf[0] = grid;
+
+    for (std::size_t i = 0; i < label.nodes.size(); ++i) {
+        const LabelNode& node = label.nodes[i];
+        CHECK(node.depth <= label.appliedDepth);
+        CHECK(node.triCount > 0u);
+        CHECK((node.isLeaf == (node.axis == -1)) || (!node.isLeaf && node.axis >= 0));
+        CHECK(node.isLeaf ? (node.axis == -1) : (node.axis >= 0 && node.axis <= 2));
+
+        if (node.isLeaf) {
+            CHECK(node.child[0] == nosp::spatial::kInvalidLabelNode);
+            CHECK(node.child[1] == nosp::spatial::kInvalidLabelNode);
+            CHECK(node.costVector.empty());
+            // A leaf deeper than nothing still carries no label.
+            CHECK(node.axis == -1);
+            continue;
+        }
+
+        // Internal: label sanity + the frozen 153-candidate cost vector.
+        CHECK(node.t >= 0.0f && node.t <= 1.0f);
+        CHECK(std::isfinite(node.cost));
+        CHECK(node.costVector.size() == 153u);
+        CHECK(node.child[0] < label.nodes.size() && node.child[1] < label.nodes.size());
+        CHECK(node.child[0] > i && node.child[1] > i);       // preorder: children after parent
+        CHECK(node.child[1] > node.child[0]);                 // left subtree fully before right
+
+        const LabelNode& lc = label.nodes[node.child[0]];
+        const LabelNode& rc = label.nodes[node.child[1]];
+
+        // Conservation + geometry: counts add up, boxes nest.
+        CHECK(lc.depth == node.depth + 1u && rc.depth == node.depth + 1u);
+        CHECK(lc.parent == i && rc.parent == i);
+        CHECK(lc.triCount + rc.triCount == node.triCount);
+        CHECK(BoxContains(lc.bounds, node.bounds));
+        CHECK(BoxContains(rc.bounds, node.bounds));
+
+        // Greedy filtering invariant (plan §6 row 5): each child's rayCount
+        // equals the filter of the PARENT's penetrating set against that
+        // child's box, computed here from scratch.
+        CHECK(raysOf[i].size() == node.rayCount);
+        const auto leftKeep =
+            HierarchicalLabeler::FilterRaysToBox(raysOf[i], lc.bounds);
+        const auto rightKeep =
+            HierarchicalLabeler::FilterRaysToBox(raysOf[i], rc.bounds);
+        CHECK(leftKeep.size() == lc.rayCount);
+        CHECK(rightKeep.size() == rc.rayCount);
+
+        std::vector<Ray> lRays;
+        lRays.reserve(leftKeep.size());
+        for (const auto idx : leftKeep) lRays.push_back(raysOf[i][idx]);
+        std::vector<Ray> rRays;
+        rRays.reserve(rightKeep.size());
+        for (const auto idx : rightKeep) rRays.push_back(raysOf[i][idx]);
+        raysOf[node.child[0]] = std::move(lRays);
+        raysOf[node.child[1]] = std::move(rRays);
+    }
+
+    std::printf("structure: %zu nodes, depth %u, footprint %.4f, invariants OK\n",
+                label.nodes.size(), label.appliedDepth, label.footprint);
+}
+
+void TestTerminationAndDegenerate() {
+    const std::vector<Triangle> scene = MakeScene();
+    const Camera3D camera = MakeCamera();
+
+    // N_Delta = 64: no node with <= minLeafTriangles children ever exists,
+    // and the depth cap is never exceeded.
+    HierarchicalLabelerConfig cfg = CfgForcingDepth(3);
+    const HierarchicalLabel label = HierarchicalLabeler::LabelViewpoint(scene, camera, cfg);
+    for (const LabelNode& node : label.nodes) {
+        if (node.isLeaf && node.triCount > cfg.minLeafTriangles) {
+            // Allowed only via the other two termination rules.
+            CHECK(node.rayCount == 0u || node.axis == -1u);
+        }
+        if (node.triCount <= cfg.minLeafTriangles) {
+            CHECK(node.isLeaf); // rule 2: small nodes never split
+        }
+    }
+
+    // Forced-degenerate guard: no split can leave both children >= 60%, so
+    // EVERY candidate is rejected -> single unlabelled root, no crash.
+    HierarchicalLabelerConfig degenerate = CfgForcingDepth(3);
+    degenerate.minTriangleRatio = 0.6f;
+    const HierarchicalLabel dlab = HierarchicalLabeler::LabelViewpoint(scene, camera, degenerate);
+    CHECK(dlab.valid);
+    CHECK(dlab.appliedDepth == 3u);       // clamp still computed
+    CHECK(dlab.nodes.size() == 1u);       // ...but nothing was split
+    CHECK(dlab.nodes[0].isLeaf);
+    CHECK(dlab.nodes[0].axis == -1);
+    CHECK(dlab.nodes[0].costVector.empty());
+
+    // Empty scene -> valid == false, no nodes, no crash.
+    const HierarchicalLabel empty = HierarchicalLabeler::LabelViewpoint(
+        std::span<const Triangle>{}, camera, cfg);
+    CHECK(!empty.valid);
+    CHECK(empty.nodes.empty());
+    CHECK(empty.footprint == 0.0f);
+
+    // Empty ray set -> same invalid result (no local evidence to label).
+    const std::vector<Triangle> scene2 = MakeScene();
+    const HierarchicalLabel noRays = HierarchicalLabeler::LabelViewpointWithCachedRays(
+        scene2, camera, nosp::spatial::OptimalSliceEvaluator::ComputeSceneBounds(scene2),
+        std::span<const Ray>{}, cfg);
+    CHECK(!noRays.valid);
+    CHECK(noRays.nodes.empty());
+
+    std::printf("termination: N_Delta leaves, depth cap, degenerate + empty inputs OK\n");
+}
+
+void TestDepthOneParity() {
+    const std::vector<Triangle> scene = MakeScene();
+    const Camera3D camera = MakeCamera();
+
+    // Same sweep, same grid, same guards: the hierarchy's root label at
+    // D = 1 must be BIT-IDENTICAL to the flat evaluator's answer — that
+    // equality is what lets existing root-level training data be treated
+    // as "the depth-1 case" of this labeler.
+    const EvaluatorConfig evalCfg{}; // defaults: 153 candidates, ratio 0.05
+    const EvaluationResult ref =
+        nosp::spatial::OptimalSliceEvaluator::EvaluateViewpoint(scene, camera, evalCfg);
+
+    const HierarchicalLabel label = HierarchicalLabeler::LabelViewpoint(
+        scene, camera, CfgForcingDepth(1));
+    CHECK(label.valid);
+    CHECK(label.appliedDepth == 1u);
+    CHECK(label.nodes.size() == 3u); // root split + exactly 2 leaves
+    if (label.nodes.size() != 3u) return;
+
+    const LabelNode& root = label.nodes[0];
+    CHECK(!root.isLeaf);
+    CHECK(label.nodes[1].isLeaf && label.nodes[2].isLeaf);
+    CHECK(root.axis == ref.bestSplit.axis);
+    CHECK(root.t == ref.bestSplit.offset);
+    CHECK(root.cost == ref.bestSplit.cost);
+    CHECK(root.sahCost == ref.sahCost);
+    CHECK(root.nearTie == ref.nearTie);
+    CHECK(root.costVector.size() == ref.costVector.size());
+    if (root.costVector.size() == ref.costVector.size()) {
+        for (std::size_t k = 0; k < ref.costVector.size(); ++k) {
+            CHECK(root.costVector[k] == ref.costVector[k]);
+        }
+    }
+
+    std::printf("parity: D=1 root matches EvaluateViewpoint bit-for-bit "
+                "(axis=%d t=%.4f cost=%.4f)\n",
+                root.axis, root.t, root.cost);
+}
+
+void TestDeterminism() {
+    const std::vector<Triangle> scene = MakeScene();
+    const Camera3D camera = MakeCamera();
+    const HierarchicalLabelerConfig cfg = CfgForcingDepth(3);
+    const HierarchicalLabel a = HierarchicalLabeler::LabelViewpoint(scene, camera, cfg);
+    const HierarchicalLabel b = HierarchicalLabeler::LabelViewpoint(scene, camera, cfg);
+    CheckTreesEqual(a, b);
+
+    // Cached-ray path determinism: same grid twice -> same tree.
+    const std::vector<Ray> grid = MakeGrid(camera);
+    const BoundingBox bounds = nosp::spatial::OptimalSliceEvaluator::ComputeSceneBounds(scene);
+    const HierarchicalLabel c = HierarchicalLabeler::LabelViewpointWithCachedRays(
+        scene, camera, bounds, grid, cfg);
+    const HierarchicalLabel d = HierarchicalLabeler::LabelViewpointWithCachedRays(
+        scene, camera, bounds, grid, cfg);
+    CheckTreesEqual(c, d);
+    CheckTreesEqual(a, c); // both paths label the same grid -> same tree
+
+    std::printf("determinism: repeated runs bit-identical (both entry points) OK\n");
+}
+
+} // namespace
+
+int main() {
+    const std::vector<Triangle> scene = MakeScene();
+    std::printf("scene: %zu triangles (seed 1337, two clusters)\n", scene.size());
+
+    TestFilterRaysToBox();
+    TestClampDepth();
+    TestLabelStructureAndInvariants();
+    TestTerminationAndDegenerate();
+    TestDepthOneParity();
+    TestDeterminism();
+
+    if (g_failures == 0) {
+        std::printf("PASS: %d checks\n", g_checks);
+        return 0;
+    }
+    std::fprintf(stderr, "FAILED: %d of %d checks\n", g_failures, g_checks);
+    return 1;
+}

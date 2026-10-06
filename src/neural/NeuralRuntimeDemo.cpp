@@ -11,6 +11,11 @@
 //   TAB          : toggle backend Model1 (stub) vs BaselineSAH
 //   ESC          : quit
 //
+// Usage: NeuralRuntimeDemo [--smoke <frames>]
+//   --smoke N  run exactly N frames, then take the clean-teardown path
+//              (unload model, CloseWindow) and print the exact marker
+//              "SMOKE OK" to stdout.
+//
 // Contract notes:
 //   * EvaluateViewpointWithCachedRays and Refit run ONLY on pose change /
 //     backend toggle, never per frame.
@@ -33,6 +38,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <numeric>
 #include <random>
 #include <span>
@@ -371,7 +378,15 @@ void DrawControlsHelp() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    int smokeFrames = -1;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        }
+    }
+
     const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
     const BoundingBox sceneBounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
     const float sceneRadius = BoundsRadius(sceneBounds);
@@ -431,7 +446,8 @@ int main() {
                                                  kGridRes, kAspect, rays);
         const auto t0 = std::chrono::steady_clock::now();
         result = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
-            tris, sceneBounds, rays, scratchHits, scratchIndices, arena, evalCfg);
+            tris, poses[static_cast<std::size_t>(active)].camera, sceneBounds,
+            rays, scratchHits, scratchIndices, arena, evalCfg);
         const auto t1 = std::chrono::steady_clock::now();
         evalMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
         ++evalCount;
@@ -444,6 +460,7 @@ int main() {
     evaluateActivePose(); // startup warm-up
     refitActivePose();
 
+    int frameIdx = 0;
     while (!WindowShouldClose()) {
         HandleMouseOrbit(poses[static_cast<std::size_t>(active)].camera);
         bool dirty = false;
@@ -503,9 +520,17 @@ int main() {
         DrawControlsHelp();
         DrawFPS(kScreenW - 90, 10);
         EndDrawing();
+
+        ++frameIdx;
+        if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
     UnloadModel(bunnyModel);
     CloseWindow();
+
+    if (smokeFrames > 0) {
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
+    }
     return 0;
 }

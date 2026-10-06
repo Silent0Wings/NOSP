@@ -13,6 +13,10 @@
 //   UP / DOWN  : raise / lower the orbit sample-density count
 //   ESC        : quit
 //
+// Usage: nosp_viewpoint_profiler_demo [--smoke <frames>]
+//   --smoke N  run N frames, then take the clean-exit path (unload model,
+//              CloseWindow) and print "SMOKE OK" to stdout.
+//
 // Contract notes:
 //   * The ray grid vector and BOTH RayHit scratch buffers are reserved once
 //     before the frame loop and only resized when the grid resolution grows -
@@ -38,6 +42,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <limits>
 #include <random>
 #include <span>
@@ -717,7 +723,15 @@ void ComputePoseBestAxes(
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    int smokeFrames = -1;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        }
+    }
+
     const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
     const BoundingBox sceneBounds = ComputeSceneBounds(tris);
     const Vector3 sceneCenter = BoxCenter(sceneBounds);
@@ -794,6 +808,7 @@ int main() {
 
     const Model bunnyModel = BuildModelFromTriangles(tris);
 
+    int frameIdx = 0;
     while (!WindowShouldClose()) {
         const float dt = GetFrameTime();
         const bool dragging = IsMouseButtonDown(MOUSE_BUTTON_LEFT) ||
@@ -865,9 +880,17 @@ int main() {
         DrawControlsHelp();
         DrawFPS(kScreenW - 90, 10);
         EndDrawing();
+
+        ++frameIdx;
+        if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
     UnloadModel(bunnyModel);
     CloseWindow();
+
+    if (smokeFrames > 0) {
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
+    }
     return 0;
 }

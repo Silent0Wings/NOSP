@@ -174,7 +174,16 @@ def canonicalize_quaternions(quats: np.ndarray) -> np.ndarray:
 
 def normalize_poses(records: np.ndarray,
                      stats: NormalizationStats) -> np.ndarray:
-    """(N,) dataset records -> (N, 7) float32 [p_hat, canonical quaternion]."""
+    """
+    (N,) dataset records -> (N, 7) float32 [p_hat, canonical quaternion].
+
+    Return contract: a SINGLE feature array (never a tuple). Axis class labels
+    (records["bestAxis"]), split offsets (records["bestT"]) and per-candidate
+    costs (records["costVector"]) are supervision columns that live on the
+    dataset record array; they are NOT produced here. Callers that need those
+    targets must read them straight from the records (see NOSPDataset /
+    prepare for the pattern).
+    """
     positions = np.stack([records["pose"]["posX"],
                           records["pose"]["posY"],
                           records["pose"]["posZ"]], axis=1).astype(np.float64)

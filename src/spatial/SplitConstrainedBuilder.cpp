@@ -9,7 +9,9 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <limits>
+#include <type_traits>
 
 namespace nosp::spatial {
 
@@ -255,84 +257,57 @@ struct PrimRec {
 /// thread_local keeps the builder re-entrant across threads.
 static thread_local std::vector<PrimRec> gPrimRecs;
 
-/// Identity of the primitive set gPrimRecs was built from. A depth/axis sweep
-/// calls BuildWithSplit once per candidate over the SAME triangle span, and the
-/// PrimRec derivation (a 3-way centroid division plus a 9-isfinite vertex fold
-/// per primitive) is a function of that span alone — not of the candidate
-/// plane. Recomputing it per candidate was measurable dead work in the sweep
-/// (the sweep's stated 20-candidate budget multiplies it by 20). The cache is
-/// invalidated by pointer, size, and a cheap content fingerprint, so a caller
-/// that mutates triangle data in place between builds still gets correct
-/// records; a stale hit would require the data pointer, the count, the first
-/// and last triangle's vertices, AND every cached record to collide, which the
-/// fingerprint below makes vanishingly unlikely and which the invariant tests
-/// (which rebuild after mutation) would surface as a parity failure.
-struct PrimRecCacheKey {
-    const void* data = nullptr;
-    std::size_t count = 0;
-    /// Fingerprint over a strided sample of the span: the endpoints plus every
-    /// kFingerprintStride-th triangle. Cheap (O(sqrt(N))-ish, a few hundred
-    /// float reads) next to the O(N) derivation it guards.
-    float probe0 = 0.0f;
-    float probe1 = 0.0f;
-    float probe2 = 0.0f;
-    float probe3 = 0.0f;
-    float probe4 = 0.0f;
-    float probe5 = 0.0f;
-};
-
-static thread_local PrimRecCacheKey gPrimRecsKey;
-
-/// Sample a few vertex components across \p tris to detect in-place mutation.
-[[nodiscard]] PrimRecCacheKey MakePrimRecKey(std::span<const Triangle> tris) {
-    PrimRecCacheKey k;
-    k.data = tris.data();
-    k.count = tris.size();
-    if (tris.empty()) return k;
-
-    const std::size_t n = tris.size();
-    // Endpoints plus a strided interior sample: catches the realistic mutation
-    // patterns (a rewritten prefix, a rewritten suffix, a regenerated mesh)
-    // without paying an O(N) comparison.
-    const std::size_t i1 = n / 4;
-    const std::size_t i2 = n / 2;
-    const std::size_t i3 = (3 * n) / 4;
-    const Triangle& a = tris[0];
-    const Triangle& b = tris[n - 1];
-    const Triangle& c = tris[i1];
-    const Triangle& d = tris[i2];
-    const Triangle& e = tris[i3];
-    k.probe0 = a.v0.x + a.v0.y + a.v0.z + a.v1.x + a.v1.y + a.v1.z +
-               a.v2.x + a.v2.y + a.v2.z;
-    k.probe1 = b.v0.x + b.v0.y + b.v0.z + b.v1.x + b.v1.y + b.v1.z +
-               b.v2.x + b.v2.y + b.v2.z;
-    k.probe2 = c.v0.x + c.v0.y + c.v0.z;
-    k.probe3 = d.v0.x + d.v0.y + d.v0.z;
-    k.probe4 = e.v0.x + e.v0.y + e.v0.z;
-    // A stride-based term keeps the fingerprint sensitive to edits that leave
-    // every sampled triangle untouched but change the bulk of the mesh.
-    double acc = 0.0;
-    const std::size_t stride = 1u + (n / 64u);
-    for (std::size_t i = 0; i < n; i += stride) {
-        acc += double(tris[i].v0.x) - double(tris[i].v0.y) + double(tris[i].v0.z);
-    }
-    k.probe5 = static_cast<float>(acc);
-    return k;
-}
-
-[[nodiscard]] inline bool SameKey(const PrimRecCacheKey& a,
-                                  const PrimRecCacheKey& b) {
-    return a.data == b.data && a.count == b.count && a.probe0 == b.probe0 &&
-           a.probe1 == b.probe1 && a.probe2 == b.probe2 && a.probe3 == b.probe3 &&
-           a.probe4 == b.probe4 && a.probe5 == b.probe5;
-}
+/// Per-thread byte-exact snapshot of the triangle span gPrimRecs was derived
+/// from (Triangle is the 36-byte POD from TraversalKernel.hpp — 3 Vector3, no
+/// padding). Same warm-up policy as gPrimRecs: the resize() below allocates on
+/// the first or a larger build of a thread only — zero heap growth after
+/// warm-up. This snapshot is the cache's ENTIRE validity state; the span's
+/// data pointer is deliberately NOT part of it (the records are a pure
+/// function of span content, so the address the content lives at is
+/// irrelevant).
+///
+/// Cache contract (mirrored in the public header): callers MAY mutate the
+/// triangle span in place between builds. Validity is a byte-exact comparison
+/// of the incoming span against this snapshot, so ANY change — in place or via
+/// a fresh span at any address — misses and the records are recomputed. There
+/// is no silent wrong-tree path for any caller.
+///
+/// Correctness argument (why a hit is provably valid, not merely likely):
+/// identical bytes -> identical floats -> an identical derivation, so on a hit
+/// the cached records are exactly the records this span would produce; any
+/// changed byte (wherever it lives) makes the comparison nonzero -> miss. The
+/// converse direction is conservative in the safe way: a MISS can also come
+/// from bytes the derivation never reads (padding), costing one redundant
+/// re-derivation — never a stale hit.
+///
+/// Trade-off (probe vs exhaustive — decided design): the guarded derivation is
+/// O(N) with a heavy per-element constant (a 3-way double division + 9
+/// isfinite() tests + an AABB fold per primitive), and a depth/axis sweep
+/// re-enters the builder ~20x over the SAME span (the ground-truth sweep up to
+/// 153x), so skipping it is worth guarding. Exact validation adds one O(N)
+/// byte comparison per build — a single SIMD memcmp, a few cycles per element:
+/// 1 heavy derivation + k cheap compares is still far below k heavy
+/// derivations. The old heuristic fingerprint (roughly 64 strided samples per
+/// build — constant-time in N, despite a stale comment calling it
+/// "O(sqrt(N))-ish" — plus four quadrant probes) was cheaper still but only
+/// PROBABLE: a mutation that left every probed triangle identical returned a
+/// STALE hit, and the build silently emitted a tree for data it never saw.
+/// Probability is the wrong currency for tree correctness, so the probe
+/// fields, MakePrimRecKey and SameKey are gone in favour of the byte compare.
+///
+/// Cost: one O(N) byte comparison per build. Memory: one extra 36-byte-per-
+/// triangle thread_local snapshot.
+static_assert(std::is_trivially_copyable_v<Triangle> && sizeof(Triangle) == 36,
+              "gPrimRecsSrc snapshot assumes the 36-byte POD Triangle");
+static thread_local std::vector<Triangle> gPrimRecsSrc;
 
 // --- Build context -----------------------------------------------------------
 
 /// Per-build state threaded through the recursion. No globals other than the
-/// per-thread prim-record buffer above; mutation flows through the arena
-/// reference (a reference member in a const context still designates mutable
-/// storage). \p recs aliases gPrimRecs.data() for the current build.
+/// per-thread prim-record buffer and its content snapshot above; mutation
+/// flows through the arena reference (a reference member in a const context
+/// still designates mutable storage). \p recs aliases gPrimRecs.data() for
+/// the current build.
 struct BuildCtx {
     std::span<const Triangle> tris;
     const SahConfig cfg;
@@ -852,13 +827,16 @@ void PrepareArena(BuildArena& arena, std::span<const Triangle> tris) {
     // centroid fill. resize() only allocates on the first, larger build of a
     // thread — every later build lands inside the warm capacity.
     //
-    // The derivation below is a pure function of the triangle span, NOT of the
-    // candidate plane, so a sweep that rebuilds once per candidate over the
-    // same mesh would otherwise redo it 19-153 times. On a cache hit only
-    // arena.indices (the identity permutation) needs refilling.
-    const PrimRecCacheKey key = MakePrimRecKey(tris);
-    const bool recordsValid = !tris.empty() && gPrimRecs.size() == n &&
-                              SameKey(key, gPrimRecsKey);
+    // The derivation below is a pure function of the triangle span's CONTENT,
+    // NOT of the candidate plane, so a sweep that rebuilds once per candidate
+    // over the same mesh would otherwise redo it 19-153 times. Validity is the
+    // exact byte comparison against the gPrimRecsSrc snapshot (contract above):
+    // on a hit only arena.indices (the identity permutation) needs refilling.
+    // The data pointer is not consulted — records depend on content, not on
+    // where that content happens to live.
+    const bool recordsValid =
+        !tris.empty() && gPrimRecs.size() == n && gPrimRecsSrc.size() == n &&
+        std::memcmp(tris.data(), gPrimRecsSrc.data(), n * sizeof(Triangle)) == 0;
 
     if (recordsValid) {
         for (std::size_t i = 0; i < n; ++i) {
@@ -899,9 +877,15 @@ void PrepareArena(BuildArena& arena, std::span<const Triangle> tris) {
         rec.seen = bbSeen;
     }
 
-    // Publish the key only after the records for THIS key are fully written, so
-    // a later build can trust a hit.
-    gPrimRecsKey = key;
+    // Publish the content snapshot only AFTER the records for THIS content are
+    // fully written (publish-last ordering: a later build may only ever see the
+    // snapshot alongside the records it validates). Raw byte copy so the
+    // comparison sees exactly the bytes this build derived from — padding
+    // included, which at worst costs one conservative miss (see the contract).
+    gPrimRecsSrc.resize(n);
+    if (n > 0) {
+        std::memcpy(gPrimRecsSrc.data(), tris.data(), n * sizeof(Triangle));
+    }
 }
 
 /// Package the arena contents as the returned FlatBVH.

@@ -360,7 +360,7 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                 hits.assign(rays.size(), RayHit{});
 
                 const EvaluationResult result = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
-                    scene, bounds, rays, hits, indices, arena, evalCfg);
+                    scene, pose.camera, bounds, rays, hits, indices, arena, evalCfg);
 
                 if (result.costVector.size() != kCandidateCount) {
                     throw std::runtime_error("candidate cost vector size " +

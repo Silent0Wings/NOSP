@@ -6,6 +6,12 @@ Trains the continuous split generalizer ResMLP using the two-stage curriculum:
   Stage 1: Warmup supervised loss (Axis CE + Offset SmoothL1)
   Stage 2: Cost-aware expected cost optimization over the continuous partition candidate grid.
 
+All four heads train: `axis_logits` (3-wide, frozen contract), `split_offset`,
+`view_depth_distance` and the 4-way split-mode head `mode_logits`
+(plan stage 3, item 1, head A; target = `view_depth_mode_label`). The held-out
+split-mode accuracy and 4x4 confusion matrix print at the end of the run, and
+the ONNX export carries exactly EXPORT_OUTPUT_NAMES.
+
 Usage:
     python tools/training/train_model1.py --dataset path/to/dataset.nospds --epochs 25
     python tools/training/train_model1.py --synthetic --epochs 5 --out-onnx assets/neural/nosp_model1_general.onnx
@@ -30,7 +36,27 @@ for p in (str(TRAINING_DIR), str(REPO_ROOT)):
         sys.path.insert(0, p)
 
 from nosp_train.loss import HybridMultiTaskLoss
-from nosp_train.model1_architecture import Model1ResMLP
+from nosp_train.model1 import view_depth_mode_label
+from nosp_train.model1_architecture import MODE_CLASSES, Model1ResMLP
+
+# Model 1 ONNX export contract. `axis_logits` stays 3 wide and the first three
+# outputs keep their names, semantics and positions (read positionally in
+# SESSION ORDER by src/neural/DynamicPartitionController.cpp); `mode_logits` is
+# appended in the last slot by `view-depth-mode-classification-head`:
+# 0=X, 1=Y, 2=Z, 3=VIEW_DEPTH_MODE (the `view_depth_mode_label` domain).
+EXPORT_OUTPUT_NAMES = ("axis_logits", "split_offset", "view_depth_distance",
+                       "mode_logits")
+# Exported input name. Reconciled by `export-input-name-reconciliation` (backlog
+# `consolidate-loss-and-architecture-duplication`): the C++ bridge binds
+# "camera_pose" for BOTH models (RunModel1Inference / CreateModel1Bridge in
+# src/neural/OnnxRuntimeBridge.cpp, and DynamicPartitionController.cpp feeds
+# "camera_pose"), and Model 2's graph has always used it — so the Model 1
+# export was realigned here from the old `pose_features` name to the canonical
+# `camera_pose`. No C++ change is involved; test_onnx_contract.py pins it.
+EXPORT_INPUT_NAME = "camera_pose"
+
+# Names of the 4 split-mode classes, for human-readable reports.
+MODE_CLASS_NAMES = ("X", "Y", "Z", "VIEW_DEPTH")
 
 
 def generate_synthetic_dataset(count: int = 500):
@@ -52,6 +78,179 @@ def generate_synthetic_dataset(count: int = 500):
     return poses, axes, offsets, costs, depth_t
 
 
+# ---------------------------------------------------------------------------
+# Split-mode reporting (plan stage 3, item 1, head A)
+# ---------------------------------------------------------------------------
+
+def mode_confusion_matrix(pred_mode, target_mode,
+                          num_classes: int = MODE_CLASSES) -> np.ndarray:
+    """
+    4x4 confusion matrix of the learned split-mode head.
+
+    Rows are the ground-truth class (the `view_depth_mode_label` target), the
+    column is the prediction (argmax over `mode_logits`), so the diagonal is
+    correct and reading down a column shows where a predicted mode came from.
+    """
+    pred = np.asarray(pred_mode, dtype=np.int64).reshape(-1)
+    target = np.asarray(target_mode, dtype=np.int64).reshape(-1)
+    if pred.shape != target.shape:
+        raise ValueError(
+            f"pred_mode and target_mode must align, got {pred.shape} vs {target.shape}")
+    for name, arr in (("pred_mode", pred), ("target_mode", target)):
+        if arr.size and (int(arr.min()) < 0 or int(arr.max()) >= num_classes):
+            raise ValueError(
+                f"{name} must live in [0, {num_classes}), got [{arr.min()}, {arr.max()}]")
+    matrix = np.zeros((num_classes, num_classes), dtype=np.int64)
+    np.add.at(matrix, (target, pred), 1)
+    return matrix
+
+
+def format_mode_report(accuracy: float, confusion: np.ndarray) -> str:
+    """Human-readable mode report: accuracy line plus the 4x4 confusion matrix."""
+    confusion = np.asarray(confusion, dtype=np.int64)
+    lines = [f"Mode accuracy (argmax mode_logits vs view_depth_mode_label): "
+             f"{accuracy:.4f}",
+             "Confusion matrix (rows = ground truth, cols = prediction):"]
+    header = "        " + "".join(f"{name:>10}" for name in MODE_CLASS_NAMES)
+    lines.append(header)
+    for i, name in enumerate(MODE_CLASS_NAMES):
+        row = "".join(f"{int(v):>10d}" for v in confusion[i])
+        lines.append(f"{name:>8}{row}")
+    return "\n".join(lines)
+
+
+def evaluate_mode(model: "Model1ResMLP", poses, mode_targets,
+                  batch_size: int = 256, device: Optional["torch.device"] = None
+                  ) -> Tuple[float, np.ndarray]:
+    """
+    (accuracy, 4x4 confusion) of argmax(mode_logits) against the mode labels.
+
+    Pure evaluation: no loss, no targets fed to the model — the mode head is
+    read out and scored against `view_depth_mode_label` only.
+    """
+    device = device or torch.device("cpu")
+    model.eval()
+    preds = []
+    with torch.no_grad():
+        for start in range(0, len(poses), batch_size):
+            chunk = torch.as_tensor(poses[start:start + batch_size],
+                                    dtype=torch.float32, device=device)
+            mode_logits = model(chunk)[3]
+            preds.append(mode_logits.argmax(dim=1).cpu().numpy())
+    pred = np.concatenate(preds) if preds else np.zeros(0, dtype=np.int64)
+    target = np.asarray(mode_targets, dtype=np.int64).reshape(-1)
+    confusion = mode_confusion_matrix(pred, target)
+    accuracy = float(np.trace(confusion)) / max(1, int(confusion.sum()))
+    return accuracy, confusion
+
+
+def _load_dataset_tensors(dataset_path: str):
+    """
+    Schema-verified dataset load as training tensors.
+
+    Returns (poses, axes, offsets, costs, depth_t, mode_t) with `mode_t` from
+    `view_depth_mode_label` — the exact targets the mode head is trained and
+    scored against.
+    """
+    from dataset_preprocessor import read_dataset, compute_norm_stats, normalize_poses
+    _, records = read_dataset(dataset_path)  # (header, records) contract
+    stats = compute_norm_stats(records)
+    # normalize_poses returns a SINGLE (N, 7) pose feature array
+    # [p_hat, canonical quaternion]; it does NOT emit axis/offset/cost
+    # supervision (see dataset_preprocessor.normalize_poses). Those
+    # columns are read straight from the schema record array here.
+    norm_poses = normalize_poses(records, stats)
+    norm_axes = np.array(records["bestAxis"], dtype=np.int64)
+    norm_offsets = np.array(records["bestT"], dtype=np.float32)
+    norm_costs = np.array(records["costVector"], dtype=np.float32)
+    poses = torch.from_numpy(norm_poses).float()
+    axes = torch.from_numpy(norm_axes).long()
+    offsets = torch.from_numpy(norm_offsets).float()
+    costs = torch.from_numpy(norm_costs).float() if norm_costs is not None else torch.zeros(len(poses), 153)
+    # View-aligned split-distance label, straight from the schema column.
+    # Carried raw: rows the labeler could not score arrive as non-finite and
+    # are masked out by the loss, never regressed against a default.
+    depth_t = torch.tensor(records["viewDepthBestT"].tolist(),
+                           dtype=torch.float32)
+    # Split-mode target: 0=X, 1=Y, 2=Z, 3=VIEW_DEPTH_MODE.
+    mode_t = torch.from_numpy(view_depth_mode_label(records)).long()
+    return poses, axes, offsets, costs, depth_t, mode_t
+
+
+def evaluate_mode_on_dataset(model: "Model1ResMLP", dataset_path: str,
+                             val_fraction: float = 0.2,
+                             batch_size: int = 256) -> Tuple[float, np.ndarray, int]:
+    """
+    Held-out split-mode evaluation against `view_depth_mode_label`.
+
+    The held-out split is the LAST `val_fraction` of the records — the same
+    convention `train()` uses for its validation split — so this reproduces the
+    mode report of a training run without retraining. Returns (accuracy,
+    4x4 confusion, held-out sample count).
+    """
+    poses, _axes, _offsets, _costs, _depth_t, mode_t = _load_dataset_tensors(
+        dataset_path)
+    train_size = int((1.0 - val_fraction) * len(poses))
+    heldout_poses = poses[train_size:].numpy()
+    heldout_modes = mode_t[train_size:].numpy()
+    if len(heldout_poses) == 0:
+        raise ValueError("held-out split is empty; lower val_fraction")
+    accuracy, confusion = evaluate_mode(model, heldout_poses, heldout_modes,
+                                        batch_size=batch_size)
+    return accuracy, confusion, len(heldout_poses)
+
+
+# ---------------------------------------------------------------------------
+# ONNX export contract
+# ---------------------------------------------------------------------------
+
+class _ExportWrapper(nn.Module):
+    """
+    ONNX-facing view of Model1ResMLP that pins the export output contract.
+
+    `forward` returns the four contract outputs IN ORDER — (axis_logits,
+    split_offset, view_depth_distance, mode_logits) — so `EXPORT_OUTPUT_NAMES`
+    map positionally and the three historical outputs can never be renamed or
+    reordered by a change to the model's own forward tuple. `axis_logits` stays
+    3 wide; `mode_logits` is 4 wide (0=X, 1=Y, 2=Z, 3=VIEW_DEPTH_MODE).
+    """
+
+    def __init__(self, model: Model1ResMLP):
+        super().__init__()
+        self.model = model
+
+    def forward(self, pose: "torch.Tensor"):
+        axis_logits, split_offset, view_depth_distance, mode_logits = \
+            self.model(pose)
+        return axis_logits, split_offset, view_depth_distance, mode_logits
+
+
+def export_model1_onnx(model: Model1ResMLP, onnx_path) -> Path:
+    """
+    Export `model` under the 4-output contract `EXPORT_OUTPUT_NAMES`.
+
+    Returns the written path. The graph's output-name set is exactly
+    {axis_logits, split_offset, view_depth_distance, mode_logits}.
+    """
+    path = Path(onnx_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wrapper = _ExportWrapper(model)
+    wrapper.eval()
+    dummy_input = torch.randn(1, 7)
+    dynamic_axes = {EXPORT_INPUT_NAME: {0: "batch_size"}}
+    dynamic_axes.update({name: {0: "batch_size"} for name in EXPORT_OUTPUT_NAMES})
+    torch.onnx.export(
+        wrapper,
+        dummy_input,
+        path,
+        input_names=[EXPORT_INPUT_NAME],
+        output_names=list(EXPORT_OUTPUT_NAMES),
+        dynamic_axes=dynamic_axes,
+        opset_version=14,
+    )
+    return path
+
+
 def train(
     dataset_path: Optional[str] = None,
     synthetic: bool = False,
@@ -61,33 +260,34 @@ def train(
     warmup_epochs: int = 3,
     out_pt: Optional[str] = None,
     out_onnx: Optional[str] = None,
+    seed: int = 42,
 ) -> Model1ResMLP:
     """
     Execute full training loop with HybridMultiTaskLoss.
+
+    Trains all four heads, including the split-mode head against the
+    `view_depth_mode_label` target (`mode_t`); after training the held-out
+    (last 20%) split-mode accuracy and 4x4 confusion matrix are printed as the
+    mode report. `seed` makes the whole run deterministic.
     """
+    torch.manual_seed(int(seed))
+    np.random.seed(int(seed) % (1 << 32))
     if synthetic or not dataset_path:
         poses, axes, offsets, costs, depth_t = generate_synthetic_dataset(600)
+        # Synthetic smoke data carries no records to derive a mode label from,
+        # so a deterministic synthetic class draw stands in (0..3).
+        mode_t = torch.randint(0, MODE_CLASSES, (len(poses),))
     else:
-        # Load dataset if provided
-        from dataset_preprocessor import read_dataset, compute_norm_stats, normalize_poses
-        _, records = read_dataset(dataset_path)  # (header, records) contract
-        stats = compute_norm_stats(records)
-        norm_poses, norm_axes, norm_offsets, norm_costs = normalize_poses(records, stats)
-        poses = torch.from_numpy(norm_poses).float()
-        axes = torch.from_numpy(norm_axes).long()
-        offsets = torch.from_numpy(norm_offsets).float()
-        costs = torch.from_numpy(norm_costs).float() if norm_costs is not None else torch.zeros(len(poses), 153)
-        # View-aligned split-distance label, straight from the schema column.
-        # Carried raw: rows the labeler could not score arrive as non-finite and
-        # are masked out by the loss, never regressed against a default.
-        depth_t = torch.tensor(records["viewDepthBestT"].tolist(),
-                               dtype=torch.float32)
+        poses, axes, offsets, costs, depth_t, mode_t = _load_dataset_tensors(
+            dataset_path)
 
     train_size = int(0.8 * len(poses))
     train_ds = TensorDataset(poses[:train_size], axes[:train_size], offsets[:train_size],
-                             costs[:train_size], depth_t[:train_size])
+                             costs[:train_size], depth_t[:train_size],
+                             mode_t[:train_size])
     val_ds = TensorDataset(poses[train_size:], axes[train_size:], offsets[train_size:],
-                           costs[train_size:], depth_t[train_size:])
+                           costs[train_size:], depth_t[train_size:],
+                           mode_t[train_size:])
 
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
@@ -103,12 +303,13 @@ def train(
         model.train()
         total_train_loss = 0.0
 
-        for b_poses, b_axes, b_offsets, b_costs, b_depths in train_loader:
+        for b_poses, b_axes, b_offsets, b_costs, b_depths, b_modes in train_loader:
             optimizer.zero_grad()
-            axis_logits, offset_pred, depth_pred = model(b_poses)
+            axis_logits, offset_pred, depth_pred, mode_logits = model(b_poses)
             loss, _ = criterion(
                 axis_logits, offset_pred, b_axes, b_offsets, b_costs,
                 current_epoch=epoch, depth_pred=depth_pred, target_depth=b_depths,
+                mode_logits=mode_logits, target_mode=b_modes,
             )
             loss.backward()
             optimizer.step()
@@ -120,22 +321,25 @@ def train(
         model.eval()
         total_val_loss = 0.0
         correct_axes = 0
+        correct_modes = 0
         total_samples = 0
         total_offset_mae = 0.0
         total_depth_mae = 0.0
         total_depth_n = 0
 
         with torch.no_grad():
-            for b_poses, b_axes, b_offsets, b_costs, b_depths in val_loader:
-                axis_logits, offset_pred, depth_pred = model(b_poses)
+            for b_poses, b_axes, b_offsets, b_costs, b_depths, b_modes in val_loader:
+                axis_logits, offset_pred, depth_pred, mode_logits = model(b_poses)
                 loss, _ = criterion(
                     axis_logits, offset_pred, b_axes, b_offsets, b_costs,
                     current_epoch=epoch, depth_pred=depth_pred, target_depth=b_depths,
+                    mode_logits=mode_logits, target_mode=b_modes,
                 )
                 total_val_loss += loss.item() * len(b_poses)
 
                 preds = torch.argmax(axis_logits, dim=-1)
                 correct_axes += (preds == b_axes).sum().item()
+                correct_modes += (torch.argmax(mode_logits, dim=-1) == b_modes).sum().item()
                 total_offset_mae += torch.abs(offset_pred.squeeze(-1) - b_offsets).sum().item()
                 # Depth MAE over labelled rows only: an unlabelled row must not
                 # count towards either side of the average.
@@ -148,13 +352,22 @@ def train(
 
         avg_val_loss = total_val_loss / max(1, total_samples)
         acc = correct_axes / max(1, total_samples)
+        mode_acc = correct_modes / max(1, total_samples)
         mae = total_offset_mae / max(1, total_samples)
         depth_mae = total_depth_mae / max(1, total_depth_n)
 
         if avg_val_loss < best_val_loss:
             best_val_loss = avg_val_loss
 
-        print(f"Epoch {epoch:02d}/{epochs:02d} | Val Loss: {avg_val_loss:.4f} | Axis Acc: {acc*100:.1f}% | Offset MAE: {mae:.4f} | Depth MAE: {depth_mae:.4f}")
+        print(f"Epoch {epoch:02d}/{epochs:02d} | Val Loss: {avg_val_loss:.4f} | Axis Acc: {acc*100:.1f}% | Mode Acc: {mode_acc*100:.1f}% | Offset MAE: {mae:.4f} | Depth MAE: {depth_mae:.4f}")
+
+    # Held-out split-mode report (plan stage 3, item 1, head A): argmax over
+    # mode_logits scored against the view_depth_mode_label targets on the val
+    # split. On a --synthetic run the targets are the synthetic class draw.
+    if len(val_ds) > 0:
+        heldout_acc, heldout_conf = evaluate_mode(
+            model, poses[train_size:].numpy(), mode_t[train_size:].numpy())
+        print(format_mode_report(heldout_acc, heldout_conf))
 
     # Export checkpoints if requested
     if out_pt:
@@ -164,18 +377,8 @@ def train(
         print(f"Saved PyTorch weights to: {pt_path}")
 
     if out_onnx:
-        onnx_path = Path(out_onnx)
-        onnx_path.parent.mkdir(parents=True, exist_ok=True)
-        dummy_input = torch.randn(1, 7)
-        torch.onnx.export(
-            model,
-            dummy_input,
-            onnx_path,
-            input_names=["pose_features"],
-            output_names=["axis_logits", "split_offset", "view_depth_distance"],
-            dynamic_axes={"pose_features": {0: "batch_size"}, "axis_logits": {0: "batch_size"}, "split_offset": {0: "batch_size"}, "view_depth_distance": {0: "batch_size"}},
-            opset_version=14,
-        )
+        # Contract export: exactly EXPORT_OUTPUT_NAMES, `axis_logits` 3 wide.
+        onnx_path = export_model1_onnx(model, out_onnx)
         print(f"Exported ONNX model to: {onnx_path}")
 
     return model

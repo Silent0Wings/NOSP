@@ -1,0 +1,18 @@
+{
+  "status": "dry_run",
+  "run_dir": "runs\\model1_soft_ce_20261006-083430",
+  "config_sha256": "d23c147d05ff5a27d40762a1e5922d7064fd970f9fb45382e24cc3bdf434bf7f",
+  "dataset_manifest": {
+    "path": ".ignore\\benchmark_results\\m1_dataset_5000.nospds",
+    "exists": false
+  },
+  "seed": {
+    "seed": 1337,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "monitor": "val_expected_cost_ratio",
+  "epochs_run": 0
+}

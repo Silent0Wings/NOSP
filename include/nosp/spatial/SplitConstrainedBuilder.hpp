@@ -59,6 +59,14 @@ struct BuildArena {
 /// Output contract (R5): preorder `FlatBVH` consumable by
 /// instrumented-traversal-kernel's TraverseRay/TraceRaySet directly.
 /// Every input triangle appears exactly once across leaf ranges (R7).
+///
+/// Triangle-span contract: callers MAY mutate the triangle span in place
+/// between builds. The internal per-primitive record cache validates span
+/// content byte-exactly against a snapshot, so any change — in place or via a
+/// fresh span — invalidates it and the records are recomputed.
+/// There is no silent wrong-tree path for any caller. Cost: one O(N) byte
+/// comparison per build. Memory: one extra 36-byte-per-triangle thread_local
+/// snapshot.
 class SplitConstrainedBuilder {
 public:
     /// Unconstrained binned-SAH baseline.

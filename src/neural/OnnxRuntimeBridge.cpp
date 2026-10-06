@@ -299,10 +299,14 @@ bool OnnxRuntimeBridge::ValidateModelSignature(
 
 bool OnnxRuntimeBridge::ValidateModel2LUTSignature() const {
     // Model 2 LUT contract:
-    //   input  "camera_pose"  float32 [1, 28] (Fourier features)
-    //   output "axis_offset"  float32 [1, 4]  (axis_x, axis_y, axis_z, split offset)
+    //   input  "camera_pose"         float32 [1, 28] (Fourier features)
+    //   output "axis_offset"         float32 [1, 4]  (axis_x, axis_y, axis_z, split offset)
+    //   output "view_depth_distance" float32 [1, 1]  (camera-relative
+    //                                view-aligned split position; the same
+    //                                name/shape Model 1's depth head emits)
     constexpr std::int64_t kPoseFeatureCount = 28;
     constexpr std::int64_t kAxisOffsetCount = 4;
+    constexpr std::int64_t kViewDepthDistanceCount = 1;
     constexpr int kOnnxFloat32 = 1; // ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT
     
     if (!initialized_ || !sessionInfo_.isValid) {
@@ -311,9 +315,10 @@ bool OnnxRuntimeBridge::ValidateModel2LUTSignature() const {
     }
     
     // Check tensor names first
-    if (!ValidateModelSignature({"camera_pose"}, {"axis_offset"})) {
+    if (!ValidateModelSignature({"camera_pose"},
+                                {"axis_offset", "view_depth_distance"})) {
         std::fprintf(stderr, "[ValidateModel2LUTSignature] Expected input \"camera_pose\" "
-                     "and output \"axis_offset\" for model: %s\n",
+                     "and outputs \"axis_offset\" and \"view_depth_distance\" for model: %s\n",
                      sessionInfo_.modelPath.c_str());
         return false;
     }
@@ -346,17 +351,6 @@ bool OnnxRuntimeBridge::ValidateModel2LUTSignature() const {
         return false;
     }
     
-    // Validate axis_offset output shape [1, 4]
-    const std::size_t outputIndex = findIndex(sessionInfo_.outputNames, "axis_offset");
-    if (outputIndex >= sessionInfo_.outputShapes.size() ||
-        !shapeMatches(sessionInfo_.outputShapes[outputIndex], kAxisOffsetCount)) {
-        std::fprintf(stderr, "[ValidateModel2LUTSignature] \"axis_offset\" output must have "
-                     "shape [1, %lld] for model: %s\n",
-                     static_cast<long long>(kAxisOffsetCount),
-                     sessionInfo_.modelPath.c_str());
-        return false;
-    }
-    
     // Validate float32 element types when type information is available
     if (inputIndex < sessionInfo_.inputElementTypes.size() &&
         sessionInfo_.inputElementTypes[inputIndex] != kOnnxFloat32) {
@@ -367,13 +361,37 @@ bool OnnxRuntimeBridge::ValidateModel2LUTSignature() const {
         return false;
     }
     
-    if (outputIndex < sessionInfo_.outputElementTypes.size() &&
-        sessionInfo_.outputElementTypes[outputIndex] != kOnnxFloat32) {
-        std::fprintf(stderr, "[ValidateModel2LUTSignature] \"axis_offset\" output must be "
-                     "float32 (element type %d) for model: %s\n",
-                     sessionInfo_.outputElementTypes[outputIndex],
-                     sessionInfo_.modelPath.c_str());
-        return false;
+    // Validate the two contract outputs: "axis_offset" [1, 4] and
+    // "view_depth_distance" [1, 1], both float32.
+    struct OutputContract {
+        const char* name;
+        std::int64_t featureCount;
+    };
+    constexpr OutputContract kOutputs[] = {
+        {"axis_offset", kAxisOffsetCount},
+        {"view_depth_distance", kViewDepthDistanceCount},
+    };
+    for (const OutputContract& output : kOutputs) {
+        const std::size_t outputIndex = findIndex(sessionInfo_.outputNames, output.name);
+        if (outputIndex >= sessionInfo_.outputShapes.size() ||
+            !shapeMatches(sessionInfo_.outputShapes[outputIndex], output.featureCount)) {
+            std::fprintf(stderr, "[ValidateModel2LUTSignature] \"%s\" output must have "
+                         "shape [1, %lld] for model: %s\n",
+                         output.name,
+                         static_cast<long long>(output.featureCount),
+                         sessionInfo_.modelPath.c_str());
+            return false;
+        }
+        
+        if (outputIndex < sessionInfo_.outputElementTypes.size() &&
+            sessionInfo_.outputElementTypes[outputIndex] != kOnnxFloat32) {
+            std::fprintf(stderr, "[ValidateModel2LUTSignature] \"%s\" output must be "
+                         "float32 (element type %d) for model: %s\n",
+                         output.name,
+                         sessionInfo_.outputElementTypes[outputIndex],
+                         sessionInfo_.modelPath.c_str());
+            return false;
+        }
     }
     
     return true;
@@ -681,12 +699,146 @@ bool OnnxRuntimeBridge::RunInferenceZeroAllocation(
 #endif
 }
 
+// --- Model 1 Inference ----------------------------------------------------------
+
+bool OnnxRuntimeBridge::RunModel1Inference(
+    const float* cameraPose,
+    const std::vector<std::int64_t>& poseShape,
+    float& axisLogitX, float& axisLogitY, float& axisLogitZ,
+    float& splitOffset, float& viewDepthDistance,
+    std::array<float, 4>& modeLogits) const {
+    
+    if (!initialized_ || !session_) {
+        std::fprintf(stderr, "[RunModel1Inference] Session not initialized\n");
+        return false;
+    }
+    
+    if (cameraPose == nullptr) {
+        std::fprintf(stderr, "[RunModel1Inference] cameraPose must not be null\n");
+        return false;
+    }
+    
+    // Enforce the Model 1 input contract [1, feature dim]; Model 1 exports
+    // either the 12D base or 28D Fourier feature vector depending on
+    // Config::featureMode, so the width is checked against the session.
+    if (poseShape.size() != 2 || poseShape[0] != 1 || poseShape[1] < 1) {
+        std::fprintf(stderr, "[RunModel1Inference] poseShape must be [1, feature dim]\n");
+        return false;
+    }
+    const std::vector<std::int64_t> inputShape = GetInputShape("camera_pose");
+    if (inputShape.size() == 2 && inputShape[1] > 0 && inputShape[1] != poseShape[1]) {
+        std::fprintf(stderr, "[RunModel1Inference] pose feature dim %lld does not match "
+                     "the model's %lld\n",
+                     static_cast<long long>(poseShape[1]),
+                     static_cast<long long>(inputShape[1]));
+        return false;
+    }
+    
+    // Fixed-size stack buffers for the contract outputs: "axis_logits" [1, 3],
+    // "split_offset" [1, 1], "view_depth_distance" [1, 1] and "mode_logits"
+    // [1, 4]. The tensor data itself never touches the heap:
+    // RunInferenceZeroAllocation copies each model output directly into these
+    // caller-owned buffers.
+    std::array<float, 3> axisLogits{};
+    std::array<float, 1> splitOffsetOut{};
+    std::array<float, 1> depthOutput{};
+    std::array<float, 4> modeLogitsOut{};
+    
+    // RunInferenceZeroAllocation copies outputs in SESSION ORDER, so the
+    // buffers are arranged BY NAME to match the session's output order instead
+    // of assuming fixed indices. Every contract output (kModel1OutputNames) is
+    // required and decoded; an output outside that list is bound to a discard
+    // slot the copy step skips.
+    const std::size_t outputCount = sessionInfo_.outputNames.size();
+    std::vector<float*> outputBuffers(outputCount, nullptr);
+    std::vector<std::size_t> outputBufferSizes(outputCount, 0);
+    bool boundAxisLogits = false;
+    bool boundSplitOffset = false;
+    bool boundViewDepth = false;
+    bool boundModeLogits = false;
+    for (std::size_t i = 0; i < outputCount; ++i) {
+        const std::string& name = sessionInfo_.outputNames[i];
+        if (name == kModel1OutputNames[0]) {
+            outputBuffers[i] = axisLogits.data();
+            outputBufferSizes[i] = axisLogits.size();
+            boundAxisLogits = true;
+        } else if (name == kModel1OutputNames[1]) {
+            outputBuffers[i] = splitOffsetOut.data();
+            outputBufferSizes[i] = splitOffsetOut.size();
+            boundSplitOffset = true;
+        } else if (name == kModel1OutputNames[2]) {
+            outputBuffers[i] = depthOutput.data();
+            outputBufferSizes[i] = depthOutput.size();
+            boundViewDepth = true;
+        } else if (name == kModel1OutputNames[3]) {
+            outputBuffers[i] = modeLogitsOut.data();
+            outputBufferSizes[i] = modeLogitsOut.size();
+            boundModeLogits = true;
+        }
+    }
+    if (!boundAxisLogits || !boundSplitOffset || !boundViewDepth || !boundModeLogits) {
+        std::fprintf(stderr, "[RunModel1Inference] model must expose the outputs "
+                     "\"axis_logits\", \"split_offset\", \"view_depth_distance\" and "
+                     "\"mode_logits\"\n");
+        return false;
+    }
+    
+    const bool success = RunInferenceZeroAllocation(
+        "camera_pose",
+        cameraPose,
+        poseShape,
+        outputBuffers,
+        outputBufferSizes);
+    
+    if (!success) {
+        std::fprintf(stderr, "[RunModel1Inference] Zero-allocation inference failed\n");
+        return false;
+    }
+    
+    // Reject non-finite outputs rather than propagating NaN/Inf
+    for (float value : axisLogits) {
+        if (!std::isfinite(value)) {
+            std::fprintf(stderr, "[RunModel1Inference] Non-finite value in axis_logits output\n");
+            return false;
+        }
+    }
+    if (!std::isfinite(splitOffsetOut[0])) {
+        std::fprintf(stderr, "[RunModel1Inference] Non-finite value in split_offset output\n");
+        return false;
+    }
+    if (!std::isfinite(depthOutput[0])) {
+        std::fprintf(stderr, "[RunModel1Inference] Non-finite value in view_depth_distance output\n");
+        return false;
+    }
+    for (float value : modeLogitsOut) {
+        if (!std::isfinite(value)) {
+            std::fprintf(stderr, "[RunModel1Inference] Non-finite value in mode_logits output\n");
+            return false;
+        }
+    }
+    
+    // Parse the outputs: raw axis logits (argmax decodes the split axis), the
+    // normalized split offset, the camera-relative view-aligned split position
+    // (squashed into the slider band by the depth head), and the raw mode
+    // logits (argmax decodes the split-mode class 0=X, 1=Y, 2=Z,
+    // 3=VIEW_DEPTH_MODE, ties keep the lowest index).
+    axisLogitX = axisLogits[0];
+    axisLogitY = axisLogits[1];
+    axisLogitZ = axisLogits[2];
+    splitOffset = splitOffsetOut[0];
+    viewDepthDistance = depthOutput[0];
+    modeLogits = modeLogitsOut;
+    
+    return true;
+}
+
 // --- Model 2 LUT Inference ------------------------------------------------------
 
 bool OnnxRuntimeBridge::RunModel2Inference(
     const float* cameraPose,
     const std::vector<std::int64_t>& poseShape,
-    float& axisX, float& axisY, float& axisZ, float& offset) const {
+    float& axisX, float& axisY, float& axisZ, float& offset,
+    float& viewDepthDistance) const {
     
     constexpr std::int64_t kPoseFeatureCount = 28;
     
@@ -707,14 +859,41 @@ bool OnnxRuntimeBridge::RunModel2Inference(
         return false;
     }
     
-    // Fixed-size stack buffer for the axis_offset [1, 4] output. The tensor
-    // data itself never touches the heap: RunInferenceZeroAllocation copies
-    // the model output directly into this caller-owned buffer.
+    // Fixed-size stack buffers for the two contract outputs: "axis_offset"
+    // [1, 4] and "view_depth_distance" [1, 1]. The tensor data itself never
+    // touches the heap: RunInferenceZeroAllocation copies each model output
+    // directly into these caller-owned buffers.
     std::array<float, 4> lutOutput{};
-    std::vector<float*> outputBuffers;
-    std::vector<std::size_t> outputBufferSizes;
-    outputBuffers.push_back(lutOutput.data());
-    outputBufferSizes.push_back(lutOutput.size());
+    std::array<float, 1> depthOutput{};
+    
+    // RunInferenceZeroAllocation copies outputs in SESSION ORDER, so the
+    // buffers are arranged to match the session's output order (the order the
+    // exported graph declares) instead of assuming a fixed index. The model
+    // must expose exactly the two contract outputs.
+    const std::size_t outputCount = sessionInfo_.outputNames.size();
+    const auto findOutput = [this](const char* name) -> std::size_t {
+        for (std::size_t i = 0; i < sessionInfo_.outputNames.size(); ++i) {
+            if (sessionInfo_.outputNames[i] == name) return i;
+        }
+        return sessionInfo_.outputNames.size();
+    };
+    const std::size_t axisIndex = findOutput("axis_offset");
+    const std::size_t depthIndex = findOutput("view_depth_distance");
+    if (outputCount != 2 ||
+        axisIndex >= outputCount ||
+        depthIndex >= outputCount ||
+        axisIndex == depthIndex) {
+        std::fprintf(stderr, "[RunModel2Inference] model must expose exactly the outputs "
+                     "\"axis_offset\" and \"view_depth_distance\"\n");
+        return false;
+    }
+    
+    std::vector<float*> outputBuffers(2, nullptr);
+    std::vector<std::size_t> outputBufferSizes(2, 0);
+    outputBuffers[axisIndex] = lutOutput.data();
+    outputBufferSizes[axisIndex] = lutOutput.size();
+    outputBuffers[depthIndex] = depthOutput.data();
+    outputBufferSizes[depthIndex] = depthOutput.size();
     
     const bool success = RunInferenceZeroAllocation(
         "camera_pose",
@@ -735,12 +914,19 @@ bool OnnxRuntimeBridge::RunModel2Inference(
             return false;
         }
     }
+    if (!std::isfinite(depthOutput[0])) {
+        std::fprintf(stderr, "[RunModel2Inference] Non-finite value in view_depth_distance output\n");
+        return false;
+    }
     
     // Parse the LUT output: [axis_x, axis_y, axis_z, normalized split offset]
     axisX = lutOutput[0];
     axisY = lutOutput[1];
     axisZ = lutOutput[2];
     offset = lutOutput[3];
+    // Camera-relative view-aligned split position, squashed into the slider
+    // band by the head (same contract as Model 1's "view_depth_distance").
+    viewDepthDistance = depthOutput[0];
     
     return true;
 }
@@ -751,10 +937,14 @@ std::unique_ptr<OnnxRuntimeBridge> CreateModel1Bridge(const std::string& modelPa
     try {
         auto bridge = std::make_unique<OnnxRuntimeBridge>(modelPath);
         
-        // Validate Model 1 signature: expects "camera_pose" input, "axis_logits" and "split_offset" outputs
+        // Validate Model 1 signature: "camera_pose" input plus the four
+        // outputs the real train_model1.py export writes — "axis_logits",
+        // "split_offset", "view_depth_distance" and "mode_logits". The frozen
+        // list lives in kModel1OutputNames (OnnxRuntimeBridge.hpp); the exact
+        // count check follows it automatically.
         if (!bridge->ValidateModelSignature(
                 {"camera_pose"},
-                {"axis_logits", "split_offset"})) {
+                Model1ExpectedOutputs())) {
             std::fprintf(stderr, "[CreateModel1Bridge] Model signature validation failed for Model 1\n");
             return nullptr;
         }
@@ -771,10 +961,13 @@ std::unique_ptr<OnnxRuntimeBridge> CreateModel2Bridge(const std::string& modelPa
         auto bridge = std::make_unique<OnnxRuntimeBridge>(modelPath);
         
         // Validate Model 2 signature (supports both original and LUT variants):
-        // expects "camera_pose" input, "axis_offset" output
+        // expects "camera_pose" input plus the "axis_offset" and
+        // "view_depth_distance" outputs (the LUT variant adds the
+        // camera-relative view-aligned split position beside the unchanged
+        // "axis_offset" output; frozen list in kModel2OutputNames)
         if (!bridge->ValidateModelSignature(
                 {"camera_pose"},
-                {"axis_offset"})) {
+                Model2ExpectedOutputs())) {
             std::fprintf(stderr, "[CreateModel2Bridge] Model signature validation failed for Model 2: %s\n",
                          modelPath.c_str());
             return nullptr;
@@ -792,7 +985,8 @@ std::unique_ptr<OnnxRuntimeBridge> OnnxRuntimeBridge::CreateModel2LUTBridge(
     try {
         auto bridge = std::make_unique<OnnxRuntimeBridge>(modelPath);
         
-        // Strict Model 2 LUT validation: names, [1, 28]/[1, 4] shapes, float32 types
+        // Strict Model 2 LUT validation: names, [1, 28]/[1, 4]/[1, 1] shapes,
+        // float32 types ("axis_offset" + "view_depth_distance" outputs)
         if (!bridge->ValidateModel2LUTSignature()) {
             std::fprintf(stderr, "[CreateModel2LUTBridge] Model 2 LUT signature validation failed for: %s\n",
                          modelPath.c_str());

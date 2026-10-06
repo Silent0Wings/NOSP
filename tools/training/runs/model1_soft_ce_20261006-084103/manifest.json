@@ -1,0 +1,14 @@
+{
+  "dataset": {
+    "path": ".ignore\\benchmark_results\\m1_dataset_5000.nospds",
+    "exists": false
+  },
+  "seed": {
+    "seed": 1337,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "created_utc": "2026-10-06T08:41:03.330507+00:00"
+}

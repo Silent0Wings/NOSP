@@ -70,6 +70,7 @@ DynamicPartitionController::DynamicPartitionController(const Config& config)
     // controller-owned buffers). Everything else — arena, tree — grows on
     // the first Refit, where the input size is finally known.
     prediction_.axisLogits.reserve(3);
+    prediction_.modeLogits.reserve(4);
 
 #ifdef NOSP_ENABLE_ONNXRUNTIME
     if (!config_.onnx.modelPath.empty()) {
@@ -461,16 +462,29 @@ void DynamicPartitionController::SetError(const char* fmt, ...) noexcept {
 namespace {
 
 // Exported tensor contract this decoder expects (Model 1, matching
-// OnnxRuntimeBridge's CreateModel1Bridge signature validation):
-//   input  "camera_pose"  : float32 [1, dim] — the RAW frozen feature vector
-//                           (12D base or 28D Fourier per Config::featureMode);
-//   output "axis_logits"  : float32 [1, 3]   — argmax decodes the split axis;
-//   output "split_offset" : float32 [1, 1]   — normalized split offset
-//                           (clamped to [0.05, 0.95] by the controller).
+// OnnxRuntimeBridge's CreateModel1Bridge signature validation and the frozen
+// kModel1OutputNames list):
+//   input  "camera_pose"         : float32 [1, dim] — the RAW frozen feature
+//                                  vector (12D base or 28D Fourier per
+//                                  Config::featureMode);
+//   output "axis_logits"         : float32 [1, 3]   — argmax decodes the split axis;
+//   output "split_offset"        : float32 [1, 1]   — normalized split offset
+//                                  (clamped to [0.05, 0.95] by the controller);
+//   output "view_depth_distance" : float32 [1, 1]   — camera-relative
+//                                  view-aligned split position, decoded and
+//                                  published on SplitPrediction::viewDepthDistance
+//                                  (the axis + offset split decision ignores it);
+//   output "mode_logits"         : float32 [1, 4]   — split-mode logits, argmax
+//                                  decoded and published on
+//                                  SplitPrediction::modeClass (0=X, 1=Y, 2=Z,
+//                                  3=VIEW_DEPTH_MODE) with the raw payload on
+//                                  SplitPrediction::modeLogits (the axis +
+//                                  offset split decision ignores it too).
 // RunInferenceZeroAllocation copies outputs in SESSION ORDER, so the buffers
-// are bound [0] = axis_logits, [1] = split_offset (the order the exported
-// graph registers them in). Every ORT/tensor-shape failure surfaces as a
-// false return from the bridge and maps to valid = false here, which is the
+// are bound BY NAME against the session's output order instead of fixed
+// indices; an output outside the frozen contract list is bound to a discard
+// slot the copy step skips. Every ORT/tensor-shape failure surfaces as a false
+// return from the bridge and maps to valid = false here, which is the
 // controller's cue to fall back to SAH.
 class OnnxSplitPredictor final : public SplitPredictor {
 public:
@@ -481,26 +495,47 @@ public:
                           : PoseTensorEncoder::kFourierFeatureDim;
         inputShape_ = { 1, static_cast<std::int64_t>(featureDim_) };
 
-        // Prebind the zero-allocation output vectors ONCE: capacities are
-        // fixed for the predictor's lifetime, so Predict() never allocates.
-        outs_.clear();
-        outs_.push_back(axisLogits_.data());
-        outs_.push_back(offset_.data());
-        outSizes_.clear();
-        outSizes_.push_back(axisLogits_.size());
-        outSizes_.push_back(offset_.size());
-
         if (!bridge_.IsInitialized()) {
             inert_ = true;
             return;
         }
+        // Signature validation follows the frozen kModel1OutputNames list
+        // (exact-count), so the four-output graph the current export writes is
+        // the accepted Model 1 contract.
         inert_ = !bridge_.ValidateModelSignature({ "camera_pose" },
-                                                 { "axis_logits", "split_offset" });
+                                                 Model1ExpectedOutputs());
         if (inert_) {
             std::fprintf(stderr,
                          "[OnnxSplitPredictor] %s does not expose the axis_logits/"
-                         "split_offset contract; predictor inert (SAH fallback)\n",
+                         "split_offset/view_depth_distance/mode_logits contract; "
+                         "predictor inert (SAH fallback)\n",
                          name_.c_str());
+            return;
+        }
+
+        // Prebind the zero-allocation output vectors ONCE (in SESSION ORDER):
+        // every contract output gets its fixed stack buffer, any output outside
+        // the contract list gets a discard slot, so Predict() never allocates
+        // and graph output order never matters.
+        outs_.clear();
+        outSizes_.clear();
+        for (const std::string& outputName : bridge_.GetOutputNames()) {
+            if (outputName == kModel1OutputNames[0]) {        // "axis_logits"
+                outs_.push_back(axisLogits_.data());
+                outSizes_.push_back(axisLogits_.size());
+            } else if (outputName == kModel1OutputNames[1]) { // "split_offset"
+                outs_.push_back(offset_.data());
+                outSizes_.push_back(offset_.size());
+            } else if (outputName == kModel1OutputNames[2]) { // "view_depth_distance"
+                outs_.push_back(viewDepth_.data());
+                outSizes_.push_back(viewDepth_.size());
+            } else if (outputName == kModel1OutputNames[3]) { // "mode_logits"
+                outs_.push_back(modeLogits_.data());
+                outSizes_.push_back(modeLogits_.size());
+            } else {
+                outs_.push_back(nullptr); // discard slot: the copy step skips it
+                outSizes_.push_back(0);
+            }
         }
     }
 
@@ -523,6 +558,27 @@ public:
         if (best < 0) return false;
         out.axis = best;
         out.offset = offset_[0]; // scalar; finiteness is the controller's sanitize step
+        // "view_depth_distance" is decoded and validated here (a poisoned
+        // depth output disqualifies the whole prediction, like a poisoned logit
+        // set) but does not influence the axis + offset split decision; it is
+        // published for consumers such as the gizmo's view-depth slider.
+        if (!std::isfinite(viewDepth_[0])) return false;
+        out.viewDepthDistance = viewDepth_[0];
+        // "mode_logits" is decoded exactly like the axis logits: non-finite
+        // values disqualify the prediction (a poisoned logit set must not pick
+        // a split-mode class), ties keep the LOWEST index. The decoded class is
+        // published on SplitPrediction::modeClass with the raw payload beside
+        // it; like view_depth_distance it does not influence the axis + offset
+        // split decision yet.
+        int bestMode = -1;
+        for (int i = 0; i < 4; ++i) {
+            const float logit = modeLogits_[static_cast<std::size_t>(i)];
+            if (!std::isfinite(logit)) return false;
+            if (bestMode < 0 || logit > modeLogits_[static_cast<std::size_t>(bestMode)]) bestMode = i;
+        }
+        if (bestMode < 0) return false;
+        out.modeClass = bestMode;
+        out.modeLogits.assign(modeLogits_.begin(), modeLogits_.end()); // warm: no allocation
         out.axisLogits.assign(axisLogits_.begin(), axisLogits_.end()); // warm: no allocation
         out.valid = true;
         return true;
@@ -536,24 +592,33 @@ private:
     std::vector<std::int64_t> inputShape_;
     std::array<float, 3> axisLogits_{};
     std::array<float, 1> offset_{};
-    std::vector<float*> outs_;      // two entries, built in the ctor
+    std::array<float, 1> viewDepth_{}; // "view_depth_distance"
+    std::array<float, 4> modeLogits_{}; // "mode_logits"
+    std::vector<float*> outs_;      // one slot per session output, built in the ctor
     std::vector<std::size_t> outSizes_;
     std::size_t featureDim_ = 0;
     bool inert_ = false;
 };
 
 // Exported tensor contract this decoder expects (Model 2 LUT — a learned
-// lookup table folding axis logits and offset into one output):
-//   input  "camera_pose"  : float32 [1, dim] — the RAW frozen feature vector
-//                           (12D base or 28D Fourier per Config::featureMode);
-//   output "axis_offset"  : float32 [1, 4]   — [axis_x, axis_y, axis_z,
-//                           offset]; argmax over the first three components
-//                           decodes the split axis, the fourth is the
-//                           normalized split offset (clamped to
-//                           [0.05, 0.95] by the controller).
-// Same failure surface as OnnxSplitPredictor: every ORT/tensor-shape failure
-// returns false from the bridge and maps to valid = false here, which is the
-// controller's cue to fall back to SAH.
+// lookup table folding axis logits and offset into one output; matches
+// OnnxRuntimeBridge's CreateModel2Bridge and the frozen kModel2OutputNames):
+//   input  "camera_pose"         : float32 [1, dim] — the RAW frozen feature
+//                                  vector (12D base or 28D Fourier per
+//                                  Config::featureMode);
+//   output "axis_offset"         : float32 [1, 4]   — [axis_x, axis_y, axis_z,
+//                                  offset]; argmax over the first three components
+//                                  decodes the split axis, the fourth is the
+//                                  normalized split offset (clamped to
+//                                  [0.05, 0.95] by the controller);
+//   output "view_depth_distance" : float32 [1, 1]   — camera-relative
+//                                  view-aligned split position, published on
+//                                  SplitPrediction::viewDepthDistance like
+//                                  Model 1's (the split decision ignores it).
+// Same binding and failure surface as OnnxSplitPredictor: outputs bound BY
+// NAME in session order with a discard slot for outputs not consumed yet, and
+// every ORT/tensor-shape failure returns false from the bridge and maps to
+// valid = false here, which is the controller's cue to fall back to SAH.
 class Model2LUTPredictor final : public SplitPredictor {
 public:
     explicit Model2LUTPredictor(const DynamicPartitionController::Config& config)
@@ -563,23 +628,41 @@ public:
                           : PoseTensorEncoder::kFourierFeatureDim;
         inputShape_ = { 1, static_cast<std::int64_t>(featureDim_) };
 
-        // Prebind the zero-allocation output buffer ONCE: capacity is fixed
-        // for the predictor's lifetime, so Predict() never allocates.
-        outs_.clear();
-        outs_.push_back(lutOutput_.data());
-        outSizes_.clear();
-        outSizes_.push_back(lutOutput_.size());
-
         if (!bridge_.IsInitialized()) {
             inert_ = true;
             return;
         }
-        inert_ = !bridge_.ValidateModelSignature({ "camera_pose" }, { "axis_offset" });
+        // The exact two-output set {"axis_offset", "view_depth_distance"}: the
+        // regenerated Model 2 artifact carries the depth output beside the
+        // unchanged axis_offset, and an older single-output graph must NOT
+        // validate here (frozen list in kModel2OutputNames).
+        inert_ = !bridge_.ValidateModelSignature({ "camera_pose" },
+                                                 Model2ExpectedOutputs());
         if (inert_) {
             std::fprintf(stderr,
-                         "[Model2LUTPredictor] %s does not expose the axis_offset "
-                         "contract; predictor inert (SAH fallback)\n",
+                         "[Model2LUTPredictor] %s does not expose the axis_offset/"
+                         "view_depth_distance contract; predictor inert (SAH fallback)\n",
                          name_.c_str());
+            return;
+        }
+
+        // Prebind the zero-allocation output vectors ONCE (in SESSION ORDER):
+        // every contract output gets its fixed stack buffer, any output the
+        // decoder does not consume yet gets a discard slot, so Predict() never
+        // allocates and graph output order never matters.
+        outs_.clear();
+        outSizes_.clear();
+        for (const std::string& outputName : bridge_.GetOutputNames()) {
+            if (outputName == kModel2OutputNames[0]) {        // "axis_offset"
+                outs_.push_back(lutOutput_.data());
+                outSizes_.push_back(lutOutput_.size());
+            } else if (outputName == kModel2OutputNames[1]) { // "view_depth_distance"
+                outs_.push_back(viewDepth_.data());
+                outSizes_.push_back(viewDepth_.size());
+            } else {
+                outs_.push_back(nullptr); // discard slot: the copy step skips it
+                outSizes_.push_back(0);
+            }
         }
     }
 
@@ -603,6 +686,11 @@ public:
         if (best < 0) return false;
         out.axis = best;
         out.offset = lutOutput_[3]; // scalar; finiteness is the controller's sanitize step
+        // "view_depth_distance" is decoded and validated here (a poisoned
+        // depth output disqualifies the whole prediction) but does not
+        // influence the axis + offset split decision; published like Model 1's.
+        if (!std::isfinite(viewDepth_[0])) return false;
+        out.viewDepthDistance = viewDepth_[0];
         out.axisLogits.assign(lutOutput_.begin(), lutOutput_.begin() + 3); // warm: no allocation
         out.valid = true;
         return true;
@@ -615,7 +703,8 @@ private:
     std::string name_;
     std::vector<std::int64_t> inputShape_;
     std::array<float, 4> lutOutput_{}; // [axis_x, axis_y, axis_z, offset]
-    std::vector<float*> outs_;         // one entry, built in the ctor
+    std::array<float, 1> viewDepth_{}; // "view_depth_distance"
+    std::vector<float*> outs_;         // one slot per session output, built in the ctor
     std::vector<std::size_t> outSizes_;
     std::size_t featureDim_ = 0;
     bool inert_ = false;

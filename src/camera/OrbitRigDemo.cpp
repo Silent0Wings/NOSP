@@ -9,6 +9,10 @@
 //
 // Shows: Stanford Bunny 3D model, pose markers (spheres), lines from every
 // pose to the center, and the active camera's view with frustum edge lines.
+//
+// Usage: nosp_orbit_demo [--smoke <frames>]
+//   --smoke N  run N frames, then take the clean-exit path (unload model,
+//              CloseWindow) and print "SMOKE OK" to stdout.
 
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
@@ -17,6 +21,8 @@
 #include "raymath.h"
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <random>
 #include <vector>
 
@@ -204,7 +210,15 @@ void DrawFrustumEdges(const OrbitPose& pose, float fovyDeg, Color color) {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    int smokeFrames = -1;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        }
+    }
+
     const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
 
     BoundingBox bounds = { Vector3{ -1.5f, -1.5f, -1.5f }, Vector3{ 1.5f, 1.5f, 1.5f } };
@@ -245,6 +259,7 @@ int main() {
 
     Model bunnyModel = BuildModelFromTriangles(tris);
 
+    int frameIdx = 0;
     while (!WindowShouldClose()) {
         HandleMouseOrbit(poses[active].camera);
 
@@ -316,9 +331,17 @@ int main() {
 
         DrawFPS(kScreenW - 90, 10);
         EndDrawing();
+
+        ++frameIdx;
+        if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
     UnloadModel(bunnyModel);
     CloseWindow();
+
+    if (smokeFrames > 0) {
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
+    }
     return 0;
 }

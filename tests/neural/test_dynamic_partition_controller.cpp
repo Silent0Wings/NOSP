@@ -30,9 +30,11 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <new>
 #include <random>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 using nosp::neural::DynamicPartitionController;
@@ -802,6 +804,53 @@ void TestDeterminism() {
                 ctrlA.CurrentTree().nodes.size());
 }
 
+// --- ONNX contract pinning (backlog model2-onnx-contract-update) -------------
+//
+// This suite runs WITHOUT ONNX Runtime (every backend is a stub), but the
+// frozen expected-output lists in OnnxRuntimeBridge.hpp ARE the signature the
+// compiled-out ONNX predictors validate against — both predictors pass those
+// exact lists to ValidateModelSignature — so pinning the lists here pins the
+// Model 1 / Model 2 output sets end to end.
+
+void TestOnnxContractConstants() {
+    // Model 1: axis_logits[3] + split_offset[1] + view_depth_distance[1] +
+    // mode_logits[4] — the four outputs train_model1.py actually exports (the
+    // split-mode head of `view-depth-mode-classification-head`). A follow-up
+    // output appends ONE line to kModel1OutputNames; this test then documents
+    // the widened set.
+    CHECK(std::size(nosp::neural::kModel1OutputNames) == 4);
+    CHECK(std::string(nosp::neural::kModel1OutputNames[0]) == "axis_logits");
+    CHECK(std::string(nosp::neural::kModel1OutputNames[1]) == "split_offset");
+    CHECK(std::string(nosp::neural::kModel1OutputNames[2]) == "view_depth_distance");
+    CHECK(std::string(nosp::neural::kModel1OutputNames[3]) == "mode_logits");
+    CHECK(nosp::neural::Model1ExpectedOutputs().size() == 4);
+
+    // Model 2: axis_offset[4] + view_depth_distance[1] — the two outputs of
+    // the regenerated learned-LUT artifact. A single-output Model 2 graph must
+    // NOT satisfy this set.
+    CHECK(std::size(nosp::neural::kModel2OutputNames) == 2);
+    CHECK(std::string(nosp::neural::kModel2OutputNames[0]) == "axis_offset");
+    CHECK(std::string(nosp::neural::kModel2OutputNames[1]) == "view_depth_distance");
+    CHECK(nosp::neural::Model2ExpectedOutputs().size() == 2);
+
+    // A producer that does not emit view_depth_distance leaves the documented
+    // fallback (slider-band midpoint) on the prediction seam; the ONNX
+    // predictors overwrite it with the decoded output.
+    SplitPrediction pred;
+    CHECK(pred.viewDepthDistance == nosp::neural::kViewDepthFallback);
+    CHECK(nosp::neural::kViewDepthFallback == 0.5f);
+
+    // The same convention for the split-mode class: a producer that does not
+    // emit mode_logits leaves kModeClassUnknown on the seam, and a decoded
+    // class is an argmax over the 4 mode_logits values in [0, 3].
+    CHECK(pred.modeClass == nosp::neural::kModeClassUnknown);
+    CHECK(nosp::neural::kModeClassUnknown == -1);
+    CHECK(pred.modeLogits.empty());
+
+    std::printf("onnx_contract_constants: Model1/Model2 expected-output sets and "
+                "the view-depth / mode-class fallbacks pinned (PASS)\n");
+}
+
 } // namespace
 
 int main() {
@@ -817,6 +866,7 @@ int main() {
     TestZeroAllocRefit();  // 7
     TestDegenerate();      // 8
     TestDeterminism();     // 9
+    TestOnnxContractConstants(); // 10
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

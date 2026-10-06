@@ -141,6 +141,26 @@ if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
         )
     endif()
     set(NOSP_HAVE_ONNXRUNTIME TRUE)
+
+    # Windows DLL resolution starts at the EXECUTABLE's directory, then falls
+    # back to the system directory. Test binaries run from ${CMAKE_BINARY_DIR}/tests
+    # and demos from /bin and /examples; without the bundled DLL beside them,
+    # C:\Windows\System32\onnxruntime.dll (1.17.1, API versions up to 17) wins
+    # over external/onnxruntime (headers declare ORT_API_VERSION 30), and the
+    # first Ort::Env construction crashes with an access violation instead of
+    # running. Copy the bundled runtime into every runtime-output directory so
+    # the process loads the DLL the headers were taken from. Re-copied at each
+    # configure; POST_BUILD-free on purpose so it also covers targets that are
+    # up to date.
+    if(WIN32 AND EXISTS "${ONNX_DLL}")
+        foreach(_nosp_dll_dir
+                "${CMAKE_BINARY_DIR}/tests"
+                "${CMAKE_BINARY_DIR}/bin"
+                "${CMAKE_BINARY_DIR}/examples")
+            file(MAKE_DIRECTORY "${_nosp_dll_dir}")
+            file(COPY "${ONNX_DLL}" DESTINATION "${_nosp_dll_dir}")
+        endforeach()
+    endif()
 else()
     message(STATUS "NOSP: ONNX Runtime not detected in external/onnxruntime. Neural inference mock fallback enabled.")
     set(NOSP_HAVE_ONNXRUNTIME FALSE)
@@ -287,6 +307,19 @@ if(NOSP_BUILD_TESTS)
 
     enable_testing()
 
+    # -----------------------------------------------------------------------------
+    # No-allocation harness wiring contract (no-alloc-harness-odr-guard)
+    # Each nosp_*_tests executable owns exactly one main(). The harness header
+    # tests/NoAllocTestHarness.hpp is declarations-only and safe to include from
+    # multiple translation units; its single definition TU
+    # tests/NoAllocTestHarness.cpp (counters + replacement operators + helpers)
+    # must be compiled into every test executable that includes the header,
+    # exactly once. Omitting it fails at link time with an unresolved external
+    # nosp::test::g_allocCount (loud) rather than silently disabling the
+    # zero-allocation gate. The two-TU regression target
+    # nosp_noalloc_harness_tests proves multi-TU inclusion counts correctly.
+    # -----------------------------------------------------------------------------
+
     add_executable(nosp_tests
         tests/camera/test_orbit_rig.cpp
         src/camera/OrbitRig.cpp
@@ -330,6 +363,7 @@ if(NOSP_BUILD_TESTS)
     # Separate executable: each test file owns its own main().
     add_executable(nosp_compact_bvh_compressor_tests
         tests/spatial/test_compact_bvh_compressor.cpp
+        tests/NoAllocTestHarness.cpp
         src/spatial/CompactBVHCompressor.cpp
     )
     target_include_directories(nosp_compact_bvh_compressor_tests PRIVATE
@@ -370,6 +404,7 @@ if(NOSP_BUILD_TESTS)
     # Separate executable: viewpoint metric profiler test suite.
     add_executable(nosp_profiler_tests
         tests/camera/test_viewpoint_metric_profiler.cpp
+        tests/NoAllocTestHarness.cpp
         src/camera/ViewpointMetricProfiler.cpp
         src/spatial/TraversalKernel.cpp
     )
@@ -397,6 +432,45 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_evaluator_tests PRIVATE raylib)
     add_test(NAME optimal_slice_evaluator COMMAND nosp_evaluator_tests)
+
+    # -----------------------------------------------------------------------------
+    # Hierarchical labeler test suite (hierarchical-split-recursion, plan
+    # .ignore/implementation/plan_hierarchical_split_recursion.md stage 6)
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_hierarchical_labeler.cpp")
+        add_executable(nosp_hierarchical_label_tests
+            tests/spatial/test_hierarchical_labeler.cpp
+            src/spatial/HierarchicalLabeler.cpp
+            src/spatial/OptimalSliceEvaluator.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/TraversalKernel.cpp
+            src/spatial/ViewAlignedSplitter.cpp
+            src/camera/ViewpointMetricProfiler.cpp
+        )
+        target_include_directories(nosp_hierarchical_label_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_hierarchical_label_tests PRIVATE raylib)
+        add_test(NAME hierarchical_labeler COMMAND nosp_hierarchical_label_tests)
+    endif()
+
+    # Hierarchical dataset exporter test suite (sub-task
+    # `hierarchical-dataset-exporter`; header-only dependency on
+    # HierarchicalLabeler.hpp — the exporter test hand-builds its trees).
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_hierarchical_dataset_exporter.cpp")
+        add_executable(nosp_hier_export_tests
+            tests/spatial/test_hierarchical_dataset_exporter.cpp
+            src/spatial/HierarchicalDatasetExporter.cpp
+        )
+        target_include_directories(nosp_hier_export_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_hier_export_tests PRIVATE raylib)
+        add_test(NAME hierarchical_dataset_exporter COMMAND nosp_hier_export_tests)
+    endif()
 
     # Partition Config Schema test suite
     add_executable(nosp_partition_config_tests
@@ -468,8 +542,11 @@ if(NOSP_BUILD_TESTS)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_view_aligned_splitter.cpp")
         add_executable(nosp_view_depth_tests
             tests/spatial/test_view_aligned_splitter.cpp
+            tests/NoAllocTestHarness.cpp
             src/spatial/ViewAlignedSplitter.cpp
             src/spatial/MeshSplitter.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/TraversalKernel.cpp
             src/spatial/BruteForceIndex.cpp
         )
         target_include_directories(nosp_view_depth_tests PRIVATE
@@ -575,6 +652,20 @@ if(NOSP_BUILD_TESTS)
         target_link_libraries(nosp_trajectory_smoother_tests PRIVATE raylib)
         add_test(NAME trajectory_smoother COMMAND nosp_trajectory_smoother_tests)
     endif()
+
+    # -----------------------------------------------------------------------------
+    # Two-TU regression test for the no-allocation harness (no-alloc-harness-odr-guard).
+    # Both TUs include tests/NoAllocTestHarness.hpp and the target links the single
+    # definition TU tests/NoAllocTestHarness.cpp exactly once: together they prove
+    # that multi-TU inclusion links cleanly and both TUs observe one shared
+    # allocation counter. Needs only the harness -- no raylib, no other modules.
+    # -----------------------------------------------------------------------------
+    add_executable(nosp_noalloc_harness_tests
+        tests/test_noalloc_harness_multitu.cpp
+        tests/test_noalloc_harness_multitu_helper.cpp
+        tests/NoAllocTestHarness.cpp
+    )
+    add_test(NAME noalloc_harness_multi_tu COMMAND nosp_noalloc_harness_tests)
 endif()
 
 # -----------------------------------------------------------------------------
@@ -764,6 +855,12 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkGuiDemo.cpp")
         src/spatial/PCAOrientedIndex.cpp
         src/render/TelemetryOverlayHUD.cpp
         src/render/PartitionGizmo.cpp
+        # PartitionGizmo.cpp's view-depth code calls into the spatial splitter
+        # (ClampViewDepthT/ComputeViewDepthInterval/BuildViewDepthSplit/DepthAt in
+        # ViewAlignedSplitter.cpp, which needs MeshSplitter.cpp). Both must be
+        # linked here or the whole-object MinGW link leaves unresolved symbols.
+        src/spatial/ViewAlignedSplitter.cpp
+        src/spatial/MeshSplitter.cpp
     )
     target_include_directories(nosp_benchmark_gui_demo PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -903,6 +1000,51 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/HeadroomEvaluatorDemo.cpp")
 endif()
 
 # -----------------------------------------------------------------------------
+# Demo smoke tests (backlog: smoke-flag-coverage-across-demos). Every demo
+# executable supports the shared `--smoke <frames>` convention defined by
+# src/render/ViewpointRadarDemo.cpp: run FRAMES frames, take the clean-exit
+# path, print "SMOKE OK" after teardown. Each demo target gets one CTest entry
+# with a hard timeout and an output gate, so a demo that hangs or crashes on
+# startup fails the suite instead of wedging CI. The "SMOKE OK" marker is
+# printed after resource teardown, so a crash during shutdown fails the gate.
+# -----------------------------------------------------------------------------
+if(NOSP_BUILD_TESTS)
+    set(NOSP_DEMO_SMOKE_TESTS
+        nosp_orbit_demo
+        nosp_evaluator_demo
+        nosp_slice_demo
+        nosp_partition_gizmo_demo
+        nosp_neural_runtime_demo
+        nosp_telemetry_hud_demo
+        nosp_oriented_split_demo
+        nosp_viewpoint_profiler_demo
+        nosp_trajectory_smoother_demo
+        nosp_benchmark_gui_demo
+        nosp_viewpoint_radar_demo
+        nosp_instanced_renderer_demo
+        nosp_viewer_presets_demo
+        nosp_neural_index_demo
+        nosp_tinybvh_demo
+        nosp_headroom_evaluator_demo
+    )
+    foreach(demo_target IN LISTS NOSP_DEMO_SMOKE_TESTS)
+        if(TARGET ${demo_target})
+            set(smoke_test_name "smoke_${demo_target}")
+            # Run from the source root so external/3d/bunny.obj.txt resolves
+            # through the demos' first relative-path candidate.
+            add_test(NAME ${smoke_test_name}
+                COMMAND ${demo_target} --smoke 30
+                WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+            )
+            set_tests_properties(${smoke_test_name} PROPERTIES
+                TIMEOUT 120
+                PASS_REGULAR_EXPRESSION "SMOKE OK"
+            )
+        endif()
+    endforeach()
+endif()
+
+# -----------------------------------------------------------------------------
 # nosp_datagen CLI (own main(); DatagenMain glob filter keeps it out of nosp_app)
 # plan_batch_data_collector.md section 3
 # -----------------------------------------------------------------------------
@@ -952,6 +1094,7 @@ if(NOSP_BUILD_TESTS)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_baseline_static_partitioner.cpp")
         add_executable(nosp_baseline_tests
             tests/spatial/test_baseline_static_partitioner.cpp
+            tests/NoAllocTestHarness.cpp
             src/spatial/BruteForceIndex.cpp
             src/spatial/UniformGridIndex.cpp
             src/spatial/OctreeIndex.cpp
@@ -978,6 +1121,7 @@ if(NOSP_BUILD_TESTS)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_pca_oriented_index.cpp")
         add_executable(nosp_pca_oriented_tests
             tests/spatial/test_pca_oriented_index.cpp
+            tests/NoAllocTestHarness.cpp
             src/spatial/PCAOrientedIndex.cpp
             src/spatial/BruteForceIndex.cpp
         )
@@ -997,6 +1141,7 @@ if(NOSP_BUILD_TESTS)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_oriented_tree_wrapper.cpp")
         add_executable(nosp_oriented_wrapper_tests
             tests/spatial/test_oriented_tree_wrapper.cpp
+            tests/NoAllocTestHarness.cpp
             src/spatial/OrientedTreeWrapper.cpp
             src/spatial/BruteForceIndex.cpp
         )
@@ -1017,6 +1162,7 @@ if(NOSP_BUILD_TESTS)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_dynamic_partition_controller.cpp")
         add_executable(nosp_dynamic_partition_tests
             tests/neural/test_dynamic_partition_controller.cpp
+            tests/NoAllocTestHarness.cpp
             src/neural/DynamicPartitionController.cpp
             src/neural/PoseTensorEncoder.cpp
             src/spatial/SplitConstrainedBuilder.cpp
@@ -1250,6 +1396,7 @@ if(NOSP_BUILD_TESTS)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_nosp_neural_index.cpp")
         add_executable(nosp_neural_index_tests
             tests/spatial/test_nosp_neural_index.cpp
+            tests/NoAllocTestHarness.cpp
             src/spatial/NOSPNeuralIndex.cpp
             src/spatial/BruteForceIndex.cpp
             src/spatial/ViewAlignedSplitter.cpp
@@ -1296,3 +1443,73 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME headroom_evaluator COMMAND nosp_headroom_evaluator_tests)
     endif()
 endif()
+
+# =============================================================================
+# Link-dependency guard (link-dependency-guard)
+# =============================================================================
+# MinGW/CMake link whole object files: when a translation unit calls out-of-line
+# into another module, EVERY target that compiles that TU must also compile the
+# module providing the symbols -- whether or not it calls the offending function.
+# The failure mode this guards against is the one this codebase hit once: keeping
+# such call sites `inline` in a header so the dependency never lands in the TU's
+# object file. That makes the build graph silently wrong and the breakage only
+# surfaces in whichever TU happens to instantiate the inline.
+#
+# NOSP_MODULE_LINK_DEPS records the real module edges as "trigger|required" pairs
+# (basenames; multiple requirements are comma-separated). The loop below fails
+# configuration if any target compiles a trigger without one of its required
+# companions, so a translation unit cannot silently acquire an out-of-line call
+# to a module it does not link. Add a row whenever a new cross-module call is
+# introduced; delete a row only when the call is gone.
+set(NOSP_MODULE_LINK_DEPS
+    # PartitionGizmo.cpp calls ClampViewDepthT / ComputeViewDepthInterval /
+    # BuildViewDepthSplit / ViewDepthInterval::DepthAt (ViewAlignedSplitter.cpp),
+    # which itself calls MeshSplitter::ComputeStats / ClassifyTriangles.
+    "src/render/PartitionGizmo.cpp|src/spatial/ViewAlignedSplitter.cpp,src/spatial/MeshSplitter.cpp"
+    # ViewAlignedSplitter.cpp calls into MeshSplitter.cpp directly.
+    "src/spatial/ViewAlignedSplitter.cpp|src/spatial/MeshSplitter.cpp"
+)
+
+get_property(_nosp_linkguard_targets DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+             PROPERTY BUILDSYSTEM_TARGETS)
+
+foreach(_nosp_rule IN LISTS NOSP_MODULE_LINK_DEPS)
+    string(REPLACE "|" ";" _nosp_rule_parts "${_nosp_rule}")
+    list(GET _nosp_rule_parts 0 _nosp_trigger_path)
+    list(GET _nosp_rule_parts 1 _nosp_requires_csv)
+    string(REPLACE "," ";" _nosp_requires "${_nosp_requires_csv}")
+    get_filename_component(_nosp_trigger "${_nosp_trigger_path}" NAME)
+
+    foreach(_nosp_tgt IN LISTS _nosp_linkguard_targets)
+        get_target_property(_nosp_srcs "${_nosp_tgt}" SOURCES)
+        if(NOT _nosp_srcs)
+            continue()
+        endif()
+
+        # Compare by basename: NOSP_CORE_SOURCES entries are absolute while the
+        # per-target add_executable lists use repo-relative paths.
+        set(_nosp_src_names "")
+        foreach(_nosp_s IN LISTS _nosp_srcs)
+            get_filename_component(_nosp_sn "${_nosp_s}" NAME)
+            list(APPEND _nosp_src_names "${_nosp_sn}")
+        endforeach()
+
+        if(NOT _nosp_trigger IN_LIST _nosp_src_names)
+            continue()
+        endif()
+
+        foreach(_nosp_req_path IN LISTS _nosp_requires)
+            get_filename_component(_nosp_req "${_nosp_req_path}" NAME)
+            if(NOT _nosp_req IN_LIST _nosp_src_names)
+                message(FATAL_ERROR
+                    "NOSP link-dependency-guard: target '${_nosp_tgt}' compiles "
+                    "${_nosp_trigger} but not ${_nosp_req}. A translation unit that "
+                    "calls out-of-line into a module must be linked with that module "
+                    "(MinGW links whole object files, so the call is an unresolved "
+                    "reference even when unused). Add ${_nosp_req_path} to "
+                    "${_nosp_tgt}, or drop the out-of-line call from "
+                    "${_nosp_trigger_path}.")
+            endif()
+        endforeach()
+    endforeach()
+endforeach()

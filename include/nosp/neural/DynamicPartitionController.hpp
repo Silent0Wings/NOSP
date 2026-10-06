@@ -15,17 +15,47 @@
 
 namespace nosp::neural {
 
+/// Fallback for the camera-relative view-aligned split position ("view_depth_distance"):
+/// the midpoint of the slider band [0.05, 0.95] every depth head is squashed
+/// into (VIEW_DEPTH_T_MIN/MAX on the Python side, ClampViewDepthT on the C++
+/// side). Used wherever a producer or consumer does not handle the
+/// `view_depth_distance` ONNX output yet — e.g. stub predictors leave
+/// SplitPrediction::viewDepthDistance at this value while the ONNX predictors
+/// fill in the real decoded output.
+inline constexpr float kViewDepthFallback = 0.5f;
+
+/// Sentinel for SplitPrediction::modeClass: the producer does not emit/decode
+/// the `mode_logits` split-mode output. Real classes are in [0, 3] (0=X, 1=Y,
+/// 2=Z, 3=VIEW_DEPTH_MODE, the view-aligned depth split family).
+inline constexpr int kModeClassUnknown = -1;
+
 /// One split decision produced by a SplitPredictor.
 ///
 /// axisLogits carries the raw argmax payload for diagnostics/training replay.
 /// The controller never reads it (the predictor has already decoded `axis`),
 /// and its capacity persists across calls so a warm predictor allocates
 /// nothing per refit.
+///
+/// viewDepthDistance carries Model 1/Model 2's `view_depth_distance` output,
+/// the camera-relative view-aligned split position. The controller's split
+/// decision (axis + offset) does not read it yet; it is published on this seam
+/// for consumers that do (e.g. the partition gizmo's view-depth slider).
+///
+/// modeClass / modeLogits carry Model 1's `mode_logits` split-mode output the
+/// same way: `modeClass` is the decoded argmax (0=X, 1=Y, 2=Z,
+/// 3=VIEW_DEPTH_MODE, ties keep the lowest index; kModeClassUnknown when the
+/// producer does not emit it) and `modeLogits` is the raw 4-wide payload with
+/// the same reuse-across-calls guarantee as axisLogits. The axis + offset
+/// split decision does not read them yet — the family choice (axis-aligned vs
+/// view-aligned) is published here for the follow-up controller logic.
 struct SplitPrediction {
     int axis = 0;        ///< Decoded split axis; must land in [0, 2]
     float offset = 0.5f; ///< Normalized offset (controller clamps to [kMinOffset, kMaxOffset])
     bool valid = false;  ///< false => controller rejects the prediction and evaluates SAH
     std::vector<float> axisLogits; ///< Decoder payload, reused across calls
+    float viewDepthDistance = kViewDepthFallback; ///< Decoded "view_depth_distance" (band [0.05, 0.95]); kViewDepthFallback when the producer does not emit it
+    int modeClass = kModeClassUnknown; ///< Decoded `mode_logits` argmax in [0, 3] (0=X, 1=Y, 2=Z, 3=VIEW_DEPTH_MODE); kModeClassUnknown when absent
+    std::vector<float> modeLogits; ///< Raw `mode_logits` payload [4], reused across calls like axisLogits
 };
 
 /// Seam between the controller and any split-decision source (stub, ONNX, ...).
@@ -91,8 +121,8 @@ public:
     /// satisfy (Config::onnxModelType). Both decode the split axis via argmax
     /// over three components and leave offset clamping to the controller.
     enum class OnnxModelType : std::uint8_t {
-        Model1,    ///< Outputs axis_logits[3] + split_offset[1] (OnnxSplitPredictor)
-        Model2LUT, ///< Single axis_offset[4] output: [axis_x, axis_y, axis_z, offset] (Model2LUTPredictor)
+        Model1,    ///< Outputs axis_logits[3] + split_offset[1] + view_depth_distance[1] + mode_logits[4] (OnnxSplitPredictor)
+        Model2LUT, ///< Outputs axis_offset[4] ([axis softmax (3) | offset]) + view_depth_distance[1] (Model2LUTPredictor)
     };
 
     struct Config {
@@ -262,9 +292,11 @@ public:
 #ifdef NOSP_ENABLE_ONNXRUNTIME
     /// Build the ONNX-backed predictor for \p config. The tensor contract is
     /// selected by Config::onnxModelType: Model1 (raw frozen features in,
-    /// axis_logits[3] + split_offset[1] out) or Model2LUT (raw frozen
-    /// features in, single axis_offset[4] out decoded via argmax over the
-    /// first three components). Returns nullptr with a stderr notice when
+    /// axis_logits[3] + split_offset[1] + view_depth_distance[1] +
+    /// mode_logits[4] out) or
+    /// Model2LUT (raw frozen features in, axis_offset[4] decoded via argmax
+    /// over the first three components + view_depth_distance[1] out). Returns
+    /// nullptr with a stderr notice when
     /// the session or signature cannot be established — callers degrade to
     /// SAH. Compiled out entirely without the guard so no bridge symbol is
     /// referenced (the stub-injection test links without

@@ -15,6 +15,24 @@ Sub-tasks (tracker `cost-aware-loss`):
   - loss-unit-tests          : minimized at the argmin; invariant to permuting
                                tied candidates.
 
+Composite objective (backlog `consolidate-loss-and-architecture-duplication`):
+  - expected_cost_at_offset  : the ONE expected-cost term at a continuous
+                               t_hat = sum_a p(a) * interp_cost(a, t_hat),
+                               optionally normalized by C_best. Non-finite
+                               (unscoreable) candidates are MASKED out of the
+                               interpolation and its weight normalization —
+                               zero value, zero gradient — exactly like
+                               unlabelled depth rows in masked_smooth_l1.
+  - composite_model1_loss    : THE single composite Model 1 objective. Every
+                               shared term (axis CE, offset SmoothL1, masked
+                               depth SmoothL1, mode CE, expected cost) is
+                               implemented exactly ONCE, here; the three
+                               historical formulations
+                               (`loss.HybridMultiTaskLoss`, `model1.compute_loss`,
+                               `nosp_train.train_model1.compute_loss`) are thin
+                               configuration/curriculum adapters over this
+                               function and must not re-implement any term.
+
 Two backends per loss:
   *_numpy : pure NumPy reference (always available, unit-tested in CI).
   plain names: differentiable torch implementations, defined only when torch
@@ -26,7 +44,7 @@ t_i = i / 50, axis-major (index k = axis * 51 + i).
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Dict, Optional, Tuple
 
 import numpy as np
 
@@ -221,6 +239,60 @@ def masked_smooth_l1_numpy(pred: np.ndarray,
     return float(loss.mean())
 
 
+def expected_cost_at_offset_numpy(pred_axis_probs: np.ndarray,
+                                  costs: np.ndarray,
+                                  t_hat: np.ndarray,
+                                  c_best: Optional[np.ndarray] = None,
+                                  reduction: str = "mean") -> np.ndarray:
+    """
+    NumPy twin of `expected_cost_at_offset` (see its docstring): E[C] at a
+    CONTINUOUS split offset under the MASKED non-finite-candidate rule,
+    optionally normalized per sample by `c_best`.
+    """
+    _check_reduction(reduction)
+    p = np.asarray(pred_axis_probs, dtype=np.float64)
+    costs_v = _validate_costs(costs)
+    if p.shape != (costs_v.shape[0], AXIS_COUNT):
+        raise ValueError(
+            f"pred_axis_probs shape {p.shape} != ({costs_v.shape[0]}, {AXIS_COUNT})")
+
+    c = costs_v.reshape(-1, AXIS_COUNT, STEPS_PER_AXIS + 1)
+    t = np.clip(np.asarray(t_hat, dtype=np.float64).reshape(-1), 0.0, 1.0)
+    if t.shape[0] != c.shape[0]:
+        raise ValueError("t_hat must have one entry per sample")
+
+    finite = np.isfinite(c)
+    safe = np.where(finite, c, 0.0)
+
+    pos = t * STEPS_PER_AXIS
+    lo = np.floor(pos).astype(np.int64).clip(0, STEPS_PER_AXIS)
+    hi = np.minimum(lo + 1, STEPS_PER_AXIS)
+    frac = pos - lo
+
+    rows = np.arange(c.shape[0])[:, None]
+    ax = np.arange(AXIS_COUNT)[None, :]
+    c_lo = safe[rows, ax, lo[:, None]]
+    c_hi = safe[rows, ax, hi[:, None]]
+    m_lo = finite[rows, ax, lo[:, None]]
+    m_hi = finite[rows, ax, hi[:, None]]
+
+    f = frac[:, None]
+    plain = np.where(f <= 0.0, c_lo, c_lo + f * (c_hi - c_lo))
+    one = np.where(m_lo, c_lo, c_hi)
+    per_axis = np.where(m_lo & m_hi, plain, np.where(m_lo | m_hi, one, 0.0))
+
+    e_c = (p * per_axis).sum(axis=1)
+
+    if c_best is not None:
+        best = np.asarray(c_best, dtype=np.float64).reshape(-1)
+        if best.shape[0] != p.shape[0]:
+            raise ValueError("c_best must have one entry per sample")
+        best = np.where((best > 0.0) & np.isfinite(best), best, 1.0)
+        e_c = e_c / best
+
+    return _reduce(e_c, reduction)
+
+
 # ---------------------------------------------------------------------------
 # Torch implementations (differentiable; require torch)
 # ---------------------------------------------------------------------------
@@ -349,3 +421,216 @@ def masked_smooth_l1(pred: "torch.Tensor",
     if not bool(valid.any()):
         return p.sum() * 0.0
     return F.smooth_l1_loss(p[valid], t[valid], beta=beta)
+
+
+def expected_cost_at_offset(pred_axis_probs: "torch.Tensor",
+                            costs: "torch.Tensor",
+                            t_hat: "torch.Tensor",
+                            c_best: Optional["torch.Tensor"] = None,
+                            reduction: str = "mean") -> "torch.Tensor":
+    """
+    The ONE expected-cost term at a CONTINUOUS split offset:
+
+        E[C] = sum_a p(a) * interp_cost(a, t_hat), optionally divided per
+        sample by `c_best` (E[C] / C_best >= 1 when `c_best` is the record's
+        own optimum — the deployment objective).
+
+    NON-FINITE CANDIDATE RULE (backlog
+    `consolidate-loss-and-architecture-duplication`, guarded fix): cost vectors
+    carry candidates the labeler could not score (the regenerated .nospds has
+    19 non-finite of 153 per row — degenerate split positions at the t grid
+    extremes). Those entries are treated EXACTLY like unlabelled depth rows in
+    `masked_smooth_l1`: they are EXCLUDED from the interpolation and its weight
+    normalization, contribute ZERO loss value and ZERO gradient, and can never
+    poison the objective with NaN. Concretely, per axis at the two grid
+    neighbours (lo, hi) around t_hat:
+
+      * both scoreable  -> the ordinary linear interpolation
+        c_lo + frac * (c_hi - c_lo);
+      * exactly one scoreable -> the weights renormalize over it, so the span
+        is FLAT at that neighbour's cost (the degenerate entry contributes no
+        value and no derivative);
+      * neither scoreable -> the span contributes NOTHING (fully masked).
+
+    This replaces the older synthetic-penalty policy (cap +inf at
+    10x max-finite) in this term: a degenerate candidate is "not scored", not
+    "scored as very bad", so the head receives no gradient from it at all. The
+    soft-label side excludes non-finite candidates the same way (softmax(-inf)
+    target probability 0; see `soft_targets`). `interpolated_offset_cost` /
+    `expected_cost_loss` keep their documented capping policy — they are the
+    reference grid primitives — while this term is the single owner of the
+    composite objectives' cost math.
+
+    `c_best=None` keeps the RAW expectation — deliberately different from
+    `expected_cost_loss(..., c_best=None)`, which falls back to a per-sample
+    min-cost normalization over the full grid. `HybridMultiTaskLoss`'s
+    curriculum stage 2 uses the raw form; `model1.compute_loss` passes the
+    labeler's `bestCost` for the normalized form. Grad flows into
+    `pred_axis_probs` and `t_hat`; `costs` is a constant.
+    """
+    _require_torch()
+    _check_reduction(reduction)
+    if costs.ndim != 2 or costs.shape[1] != CANDIDATE_COUNT:
+        raise ValueError(f"costs must be (N, {CANDIDATE_COUNT}), got {tuple(costs.shape)}")
+    p = pred_axis_probs
+    if p.shape != (costs.shape[0], AXIS_COUNT):
+        raise ValueError(
+            f"pred_axis_probs shape {tuple(p.shape)} != ({costs.shape[0]}, {AXIS_COUNT})")
+
+    c = costs.reshape(-1, AXIS_COUNT, STEPS_PER_AXIS + 1)
+    t = t_hat.reshape(-1).clamp(0.0, 1.0).to(dtype=c.dtype, device=c.device)
+    if t.shape[0] != c.shape[0]:
+        raise ValueError("t_hat must have one entry per sample")
+
+    finite = torch.isfinite(c)
+    safe = torch.where(finite, c, torch.zeros_like(c))
+
+    pos = t * STEPS_PER_AXIS
+    lo = pos.floor().long().clamp(0, STEPS_PER_AXIS)
+    hi = (lo + 1).clamp(0, STEPS_PER_AXIS)
+    frac = pos - lo.to(pos.dtype)
+
+    rows = torch.arange(c.shape[0], device=c.device)[:, None].expand(-1, AXIS_COUNT)
+    ax = torch.arange(AXIS_COUNT, device=c.device)[None, :].expand(c.shape[0], -1)
+    lo_idx = lo[:, None].expand(-1, AXIS_COUNT)
+    hi_idx = hi[:, None].expand(-1, AXIS_COUNT)
+    c_lo, m_lo = safe[rows, ax, lo_idx], finite[rows, ax, lo_idx]
+    c_hi, m_hi = safe[rows, ax, hi_idx], finite[rows, ax, hi_idx]
+
+    f = frac[:, None]
+    both = m_lo & m_hi
+    # Ordinary linear interpolation where both neighbours are scoreable — the
+    # same formula (incl. the exact-zero-frac guard) as
+    # `interpolated_offset_cost`, so scoreable-only inputs are bit-identical.
+    plain = torch.where(f <= 0.0, c_lo, c_lo + f * (c_hi - c_lo))
+    # One scoreable neighbour: renormalized weights collapse onto it -> flat.
+    one = torch.where(m_lo, c_lo, c_hi)
+    per_axis = torch.where(both, plain,
+                           torch.where(m_lo | m_hi, one, torch.zeros_like(plain)))
+
+    e_c = (p * per_axis).sum(dim=1)
+
+    if c_best is not None:
+        best = c_best.reshape(-1).to(dtype=e_c.dtype, device=e_c.device)
+        if best.shape[0] != e_c.shape[0]:
+            raise ValueError("c_best must have one entry per sample")
+        best = torch.where(torch.isfinite(best) & (best > 0), best, torch.ones_like(best))
+        e_c = e_c / best
+
+    return e_c.mean() if reduction == "mean" else e_c
+
+
+# ---------------------------------------------------------------------------
+# Composite Model 1 objective — the single owner of the shared terms
+# ---------------------------------------------------------------------------
+
+def composite_model1_loss(axis_logits: "torch.Tensor",
+                          offset: "torch.Tensor",
+                          *,
+                          axis_hard_target: Optional["torch.Tensor"] = None,
+                          axis_soft_target: Optional["torch.Tensor"] = None,
+                          offset_target: Optional["torch.Tensor"] = None,
+                          depth_pred: Optional["torch.Tensor"] = None,
+                          depth_target: Optional["torch.Tensor"] = None,
+                          mode_logits: Optional["torch.Tensor"] = None,
+                          mode_target: Optional["torch.Tensor"] = None,
+                          costs: Optional["torch.Tensor"] = None,
+                          c_best: Optional["torch.Tensor"] = None,
+                          lambda_axis: float = 1.0,
+                          lambda_offset: float = 1.0,
+                          lambda_depth: float = 1.0,
+                          lambda_mode: float = 1.0,
+                          lambda_cost: float = 1.0
+                          ) -> Tuple["torch.Tensor", Dict[str, "torch.Tensor"]]:
+    """
+    THE single composite Model 1 objective (backlog
+    `consolidate-loss-and-architecture-duplication`, sub-task
+    `single-composite-loss`).
+
+    One code path owns every shared term; a change made here lands in every
+    training stack at once. Variants exist only as configuration — which terms
+    are present, their weights, and curriculum state folded into the weights:
+
+        L = lambda_axis  * L_axis_ce
+          + lambda_offset * L_offset_smooth_l1
+          + lambda_cost  * L_expected_cost
+          + lambda_depth * L_depth_masked_smooth_l1
+          + lambda_mode  * L_mode_ce
+
+    Terms (each zero — and skipped — when its inputs are absent):
+      L_axis_ce    cross-entropy of `axis_logits` against a HARD class target
+                   (`axis_hard_target`) or a SOFT distribution target
+                   (`axis_soft_target`, e.g. `axis_marginal`); hard wins when
+                   both are given.
+      L_offset     SmoothL1 of the continuous offset against `offset_target`
+                   (targets are prepared by the caller: raw, band-clamped or
+                   soft-expected — that is per-stack configuration).
+      L_expected   `expected_cost_at_offset`: E[C] at the predicted
+                   (axis distribution, t_hat); `c_best` selects the normalized
+                   deployment objective, None the raw expectation. Non-finite
+                   candidates are masked out of it (zero value, zero gradient)
+                   — see that helper's non-finite-candidate rule.
+      L_depth      `masked_smooth_l1` — rows without a finite depth label drop
+                   out and contribute EXACTLY zero gradient to the depth head.
+      L_mode       cross-entropy of the 4-way `mode_logits` against the
+                   `view_depth_mode_label` target.
+
+    Returns (total, terms): `total` is the weighted sum above and `terms` maps
+    "axis_ce" / "offset" / "expected_cost" / "depth" / "mode" to the RAW
+    (unweighted) 0-dim tensors, so callers can log or rename them into their
+    historical metric keys without recomputing anything.
+
+    The three historical formulations are configuration only:
+      * `loss.HybridMultiTaskLoss` — curriculum weights
+        lambda_axis=lambda_offset'=(1-alpha), lambda_cost=alpha.
+      * `model1.compute_loss` — hard/soft axis CE per `loss.kind`, cost term
+        on for expected_cost/multi_task (normalized by bestCost).
+      * `nosp_train.train_model1.compute_loss` — hard CE + offset pair only
+        (plus optional depth/mode), cost term off.
+    """
+    _require_torch()
+    zero = torch.zeros((), dtype=axis_logits.dtype, device=axis_logits.device)
+
+    # Axis CE. The label is always defined, so no masking is needed here.
+    if axis_hard_target is not None:
+        axis_ce = F.cross_entropy(axis_logits, axis_hard_target.reshape(-1).long())
+    elif axis_soft_target is not None:
+        target = axis_soft_target.to(dtype=axis_logits.dtype, device=axis_logits.device)
+        axis_ce = -(target * F.log_softmax(axis_logits, dim=1)).sum(dim=1).mean()
+    else:
+        axis_ce = zero
+
+    # Offset regression (SmoothL1 over the caller-prepared target).
+    if offset_target is not None:
+        o = offset.reshape(-1)
+        t = offset_target.reshape(-1).to(dtype=o.dtype, device=o.device)
+        reg = F.smooth_l1_loss(o, t)
+    else:
+        reg = zero
+
+    # View-aligned depth term. MASKED, never defaulted: an unlabelled row must
+    # contribute no gradient at all (see masked_smooth_l1).
+    if depth_pred is not None and depth_target is not None:
+        depth = masked_smooth_l1(depth_pred.reshape(-1), depth_target.reshape(-1))
+    else:
+        depth = zero
+
+    # 4-way split-mode CE (0=X, 1=Y, 2=Z, 3=VIEW_DEPTH_MODE).
+    if mode_logits is not None and mode_target is not None:
+        mode = F.cross_entropy(mode_logits, mode_target.reshape(-1).long())
+    else:
+        mode = zero
+
+    # Expected cost at the predicted (axis distribution, t_hat).
+    if costs is not None:
+        cost = expected_cost_at_offset(torch.softmax(axis_logits, dim=1), costs,
+                                       offset, c_best=c_best)
+    else:
+        cost = zero
+
+    total = (float(lambda_axis) * axis_ce + float(lambda_offset) * reg
+             + float(lambda_cost) * cost + float(lambda_depth) * depth
+             + float(lambda_mode) * mode)
+    terms = {"axis_ce": axis_ce, "offset": reg, "expected_cost": cost,
+             "depth": depth, "mode": mode}
+    return total, terms
