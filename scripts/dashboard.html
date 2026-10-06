@@ -608,6 +608,66 @@
                 <span>🚀</span> Launch Demo
             </button>
         </div>
+
+        <!-- Headroom Evaluator -->
+        <div class="card" data-category="Benchmark" data-title="Headroom Evaluator Prediction Accuracy nosp_headroom_evaluator_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">📊</span>
+                        <div class="card-title">Headroom Evaluator</div>
+                    </div>
+                    <span class="badge badge-benchmark">Benchmark</span>
+                </div>
+                <div class="exe-name">nosp_headroom_evaluator_demo.exe</div>
+                <div class="card-summary">
+                    Headroom evaluation HUD. Compares PredictionRecords against GroundTruthViewRecords to quantify accuracy headroom, miss rates, and budget of the current spatial index configuration.
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_headroom_evaluator_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- Neural Index -->
+        <div class="card" data-category="Spatial Indexing" data-title="Neural Spatial Index Learned Visibility nosp_neural_index_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">🧠</span>
+                        <div class="card-title">Neural Spatial Index</div>
+                    </div>
+                    <span class="badge badge-spatial">Spatial</span>
+                </div>
+                <div class="exe-name">nosp_neural_index_demo.exe</div>
+                <div class="card-summary">
+                    NOSPNeuralIndex demo. Learned spatial index that classifies visibility against frustum planes as a drop-in SpatialIndex, compared live against BruteForceIndex ground truth.
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_neural_index_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- TinyBVH -->
+        <div class="card" data-category="Spatial Indexing" data-title="TinyBVH Ray Query Backend nosp_tinybvh_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">📦</span>
+                        <div class="card-title">TinyBVH Backend</div>
+                    </div>
+                    <span class="badge badge-spatial">Spatial</span>
+                </div>
+                <div class="exe-name">nosp_tinybvh_demo.exe</div>
+                <div class="card-summary">
+                    TinyBVH spatial index backend demo. Ray-query traversal powered by tinybvh, benchmarked against the native NOSP partitions for build time and query latency.
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_tinybvh_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
     </div>
 
     <div id="toast"></div>
@@ -618,7 +678,7 @@
             showToast("Launching " + exeName + "...");
 
             // 1. Primary method: Call local server runner
-            // Works when dashboard is opened via scripts\dasjboard.bat or in any browser
+            // Works when dashboard is opened via scripts\dashboard.bat or in any browser
             var serverUrl = "http://127.0.0.1:8123/launch?app=" + encodeURIComponent(exeName);
             
             fetch(serverUrl, { method: "GET", mode: "cors" })
@@ -651,8 +711,8 @@
                         showToast("✅ Launched " + exeName + "!");
                         return;
                     } catch (activeXErr) {
-                        // Neither server nor ActiveX available: inform user to run dasjboard.bat
-                        alert("Browsers block direct .exe execution for security.\n\nPlease run 'scripts\\dasjboard.bat' to enable 1-press direct launching!");
+                        // Neither server nor ActiveX available: inform user to run dashboard.bat
+                        alert("Browsers block direct .exe execution for security.\n\nPlease run 'scripts\\dashboard.bat' to enable 1-press direct launching!");
                     }
                 });
         }

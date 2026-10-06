@@ -203,7 +203,7 @@ flowchart LR
     - [ ] `third-party-interface-targets`: Add a `cmake/ThirdParty.cmake` that defines `nosp::octree`, `nosp::bvh`, `nosp::spatial_hash`, and `nosp::indexicon`.
       - [ ] Mark third-party includes as `SYSTEM`, so their warnings do not break the 0-warning gate.
     - [ ] `warning-policy`: Add an `nosp_warnings` interface target (`/W4 /permissive-` on MSVC; `-Wall -Wextra -Wpedantic` elsewhere) and an opt-in `NOSP_WARNINGS_AS_ERRORS` flag.
-    - [ ] `tracy-option-wiring`: When `NOSP_ENABLE_TRACY=ON`, FetchContent Tracy and define `TRACY_ENABLE`; when it is off, macros compile to no-ops.
+    - [x] `tracy-option-wiring`: When `NOSP_ENABLE_TRACY=ON`, FetchContent Tracy and define `TRACY_ENABLE`; when it is off, macros compile to no-ops. — DONE 2026-10-06 (during `metrics-telemetry-collector`): guarded block at CMakeLists.txt:18-75 fetches Tracy v0.11.1, defines `TRACY_ENABLE NOSP_ENABLE_TRACY=1` directory-scope, links `Tracy::TracyClient`; OFF fetches nothing (no `_deps`, zero defines — offline-safe). Both directions built green; also fixed the never-compilable `TracyCZone`→`TracyCZoneN` call in `ProfilingHooks.hpp`.
     - [ ] `tools-targets`: Reserve executables `nosp_datagen` (batch collector CLI) and `nosp_eval` (headroom evaluator), so offline tools never need a window.
     - [ ] `pin-raylib-version`: Replace `GIT_TAG master` with a pinned release tag for reproducibility.
   - **Done when:** a clean configure + build of all targets succeeds, and the build log shows every `.cpp` under `src/` compiled exactly once.
