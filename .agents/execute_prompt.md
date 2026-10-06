@@ -86,3 +86,6 @@ EXECUTION PROTOCOL (STAGE-BY-STAGE)
 2. Update plan status to: `🟢 Completed`.
 3. Check off the feature entry in the domain todo file (e.g. `.ignore/todo/todo_spatial_splitting.md`) (`- [x]`).
 4. Check off the mirrored feature entry in `.ignore/todo/todo.md` (`- [x]`).
+
+# =========================== COMPLETION SIGNAL ===========================
+At the completion of the execution run, execute `scripts/play_sound.bat 1` to signal pipeline completion.

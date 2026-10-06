@@ -67,3 +67,6 @@ THE 5-STAGE EXECUTION CYCLE (PER ENTRY)
 - Update plan status to: `🟢 Completed`.
 - Mark the feature checkbox in `.ignore/todo/<TODO_FILE>.md` and `.ignore/todo/todo.md` (`- [x]`).
 - Report completion metrics (build time, test results, lines added) before proceeding to the next entry.
+
+# =========================== COMPLETION SIGNAL ===========================
+At the completion of the batch loop, execute `scripts/play_sound.bat 1` to signal pipeline completion.

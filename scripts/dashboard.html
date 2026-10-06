@@ -18,7 +18,8 @@
         NAVIGABLE="yes"
     />
     <style>
-        :root {
+        :root,
+        :root[data-theme="dark"] {
             --bg-base: #0b0f19;
             --bg-card: rgba(18, 24, 38, 0.95);
             --bg-card-hover: rgba(26, 35, 54, 0.98);
@@ -30,8 +31,60 @@
             --accent-amber: #f59e0b;
             --accent-rose: #f43f5e;
             --text-main: #f1f5f9;
+            --text-strong: #ffffff;
             --text-muted: #94a3b8;
             --text-dim: #64748b;
+            --bg-input: rgba(15, 23, 42, 0.8);
+            --bg-chip: rgba(30, 41, 59, 0.6);
+            --border-chip-hover: rgba(255, 255, 255, 0.2);
+            --card-shadow: rgba(0, 0, 0, 0.4);
+            --bg-controls: rgba(0, 0, 0, 0.25);
+            --border-controls: rgba(255, 255, 255, 0.04);
+            --bg-toast: rgba(15, 23, 42, 0.95);
+            --shadow-toast: rgba(0, 0, 0, 0.5);
+            --glow-cyan: rgba(56, 189, 248, 0.4);
+            --grad-cyan: rgba(56, 189, 248, 0.08);
+            --grad-purple: rgba(168, 85, 247, 0.08);
+            --badge-benchmark-fg: #60a5fa;
+            --badge-spatial-fg: #34d399;
+            --badge-render-fg: #fbbf24;
+            --badge-camera-fg: #22d3ee;
+            --badge-neural-fg: #c084fc;
+            color-scheme: dark;
+        }
+
+        :root[data-theme="light"] {
+            --bg-base: #eef2f7;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --bg-card-hover: rgba(255, 255, 255, 1);
+            --border-card: rgba(15, 23, 42, 0.12);
+            --border-hover: rgba(2, 132, 199, 0.45);
+            --accent-cyan: #0369a1;
+            --accent-emerald: #047857;
+            --accent-purple: #7e22ce;
+            --accent-amber: #b45309;
+            --accent-rose: #be123c;
+            --text-main: #0f172a;
+            --text-strong: #0b1220;
+            --text-muted: #475569;
+            --text-dim: #64748b;
+            --bg-input: rgba(255, 255, 255, 0.9);
+            --bg-chip: rgba(255, 255, 255, 0.75);
+            --border-chip-hover: rgba(15, 23, 42, 0.3);
+            --card-shadow: rgba(15, 23, 42, 0.16);
+            --bg-controls: rgba(15, 23, 42, 0.05);
+            --border-controls: rgba(15, 23, 42, 0.07);
+            --bg-toast: rgba(255, 255, 255, 0.97);
+            --shadow-toast: rgba(15, 23, 42, 0.2);
+            --glow-cyan: rgba(3, 105, 161, 0.35);
+            --grad-cyan: rgba(56, 189, 248, 0.16);
+            --grad-purple: rgba(168, 85, 247, 0.14);
+            --badge-benchmark-fg: #1d4ed8;
+            --badge-spatial-fg: #047857;
+            --badge-render-fg: #b45309;
+            --badge-camera-fg: #0e7490;
+            --badge-neural-fg: #7e22ce;
+            color-scheme: light;
         }
 
         * {
@@ -44,8 +97,8 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-base);
             background-image: 
-                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+                radial-gradient(circle at 15% 15%, var(--grad-cyan) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, var(--grad-purple) 0%, transparent 40%);
             background-attachment: fixed;
             color: var(--text-main);
             padding: 24px 32px;
@@ -66,7 +119,7 @@
         .title-group h1 {
             font-size: 24px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--text-strong);
             display: flex;
             align-items: center;
             gap: 10px;
@@ -99,11 +152,11 @@
 
         .search-box input {
             width: 100%;
-            background: rgba(15, 23, 42, 0.8);
+            background: var(--bg-input);
             border: 1px solid var(--border-card);
             border-radius: 8px;
             padding: 8px 14px;
-            color: #ffffff;
+            color: var(--text-strong);
             font-size: 13px;
             outline: none;
             transition: border-color 0.2s;
@@ -120,7 +173,7 @@
         }
 
         .filter-btn {
-            background: rgba(30, 41, 59, 0.6);
+            background: var(--bg-chip);
             border: 1px solid var(--border-card);
             color: var(--text-muted);
             padding: 6px 12px;
@@ -132,8 +185,8 @@
         }
 
         .filter-btn:hover {
-            color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-strong);
+            border-color: var(--border-chip-hover);
         }
 
         .filter-btn.active {
@@ -164,7 +217,7 @@
         .card:hover {
             border-color: var(--border-hover);
             transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 8px 24px var(--card-shadow);
             background: var(--bg-card-hover);
         }
 
@@ -190,7 +243,7 @@
         .card-title {
             font-size: 15px;
             font-weight: 600;
-            color: #ffffff;
+            color: var(--text-strong);
         }
 
         .badge {
@@ -202,11 +255,11 @@
             white-space: nowrap;
         }
 
-        .badge-benchmark { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-        .badge-spatial   { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-        .badge-render    { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-        .badge-camera    { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
-        .badge-neural    { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+        .badge-benchmark { background: rgba(59, 130, 246, 0.2); color: var(--badge-benchmark-fg); border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-spatial   { background: rgba(16, 185, 129, 0.2); color: var(--badge-spatial-fg); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-render    { background: rgba(245, 158, 11, 0.2); color: var(--badge-render-fg); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-camera    { background: rgba(6, 182, 212, 0.2); color: var(--badge-camera-fg); border: 1px solid rgba(6, 182, 212, 0.3); }
+        .badge-neural    { background: rgba(168, 85, 247, 0.2); color: var(--badge-neural-fg); border: 1px solid rgba(168, 85, 247, 0.3); }
 
         .exe-name {
             font-family: Consolas, monospace;
@@ -231,10 +284,10 @@
             font-size: 11px;
             color: var(--text-dim);
             margin-bottom: 12px;
-            background: rgba(0, 0, 0, 0.25);
+            background: var(--bg-controls);
             padding: 6px 10px;
             border-radius: 6px;
-            border: 1px solid rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-controls);
         }
 
         .card-controls strong {
@@ -274,17 +327,55 @@
             position: fixed;
             bottom: 24px;
             right: 24px;
-            background: rgba(15, 23, 42, 0.95);
+            background: var(--bg-toast);
             border: 1px solid var(--accent-cyan);
-            color: #ffffff;
+            color: var(--text-strong);
             padding: 12px 18px;
             border-radius: 8px;
             font-size: 13px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 6px 20px var(--shadow-toast);
             display: none;
             z-index: 1000;
         }
+
+        /* Theme toggle */
+        .theme-toggle {
+            background: var(--bg-chip);
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--border-chip-hover);
+            color: var(--text-strong);
+        }
     </style>
+    <script>
+        // Apply saved theme before first paint (guards for HTA/old engines without storage/matchMedia)
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("nosp-theme"); } catch (e) {}
+            if (theme !== "light" && theme !== "dark") {
+                theme = "dark";
+                try {
+                    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+                        theme = "light";
+                    }
+                } catch (e) {}
+            }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
 </head>
 <body>
 
@@ -293,6 +384,9 @@
             <h1><span>NOSP</span> Demonstrator Launcher</h1>
             <p>1-Press Launcher for all 13 interactive Raylib & spatial partitioning engine demos</p>
         </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Switch between light and dark theme">
+            <span id="themeIcon">☀️</span><span id="themeLabel">Light</span>
+        </button>
     </header>
 
     <div class="controls-bar">
@@ -673,6 +767,35 @@
     <div id="toast"></div>
 
     <script>
+        // ---- Theme (light / dark) toggle ----
+        function getTheme() {
+            return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute("data-theme", theme);
+            try { localStorage.setItem("nosp-theme", theme); } catch (e) {}
+            var icon = document.getElementById("themeIcon");
+            var label = document.getElementById("themeLabel");
+            var toggle = document.getElementById("themeToggle");
+            if (theme === "light") {
+                icon.innerText = "🌙";
+                label.innerText = "Dark";
+                if (toggle) toggle.setAttribute("title", "Switch to dark theme");
+            } else {
+                icon.innerText = "☀️";
+                label.innerText = "Light";
+                if (toggle) toggle.setAttribute("title", "Switch to light theme");
+            }
+        }
+
+        function toggleTheme() {
+            applyTheme(getTheme() === "light" ? "dark" : "light");
+        }
+
+        // Sync the toggle button label with the theme applied in <head>
+        applyTheme(getTheme());
+
         // 1-Press executable launcher (no file downloads!)
         function launchDemo(exeName) {
             showToast("Launching " + exeName + "...");

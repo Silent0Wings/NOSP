@@ -65,3 +65,6 @@ When grading a backlog item, output the calibrated entry in standard NOSP format
     - [ ] `<sub-task-1>`: <Specific step>
   - **Done when:** `<Measurable exit criterion>`
 ```
+
+# =========================== COMPLETION SIGNAL ===========================
+At the completion of the grading pass, execute `scripts/play_sound.bat 1` to signal pipeline completion.

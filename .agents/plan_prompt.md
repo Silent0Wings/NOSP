@@ -123,3 +123,6 @@ HARD CONSTRAINTS IN PLANNING MODE
 - NEVER write or mutate source code, CMake scripts, or test executables during planning.
 - NEVER run mutating git commands.
 - If asked to code during planning, respond ONLY with the plan document and backlog updates.
+
+# =========================== COMPLETION SIGNAL ===========================
+At the completion of the planning pass, execute `scripts/play_sound.bat 1` to signal pipeline completion.

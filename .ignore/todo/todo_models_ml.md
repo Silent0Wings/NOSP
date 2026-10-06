@@ -74,6 +74,8 @@
     - [x] `numerical-parity-check`: Smoke test inference parity with ONNX Runtime.
 
 - [x] **offline-headroom-evaluator**: Evaluate theoretical headroom between standard SAH BVH and neural view-dependent partition (Difficulty: Medium, Effort: Medium — `tools/training/eval_headroom.py`) — plan: `.ignore/implementation/plan_offline_headroom_evaluator.md` (Stage 1, Item 1)
+  - **⚠ Corrected 2026-10-06.** This mirror was ticked with **no backing artifact**: `tools/training/eval_headroom.py` does not exist anywhere in the repo, and `.ignore/implementation/plan_offline_headroom_evaluator.md` does not exist either. The work landed instead as the C++ CLI `src/tools/HeadroomEvaluator.cpp` (`nosp_eval`); canonical entry is `.ignore/todo/todo.md` `offline-headroom-evaluator`.
+  - **⚠ The stated goal is NOT achieved.** It asks for "quantitative proof of view-dependent spatial partitioning advantage." The measurement says the opposite: mean headroom over held-out views is **0.2799%** (median 0.0000%), **0 of 153** fixed splits beat SAH on average, and Model 1 (cost ratio 1.06083 / 1.06420) is **worse than a constant split** (1.00179 / 1.00000). The only per-view oracle manages 0.9972 / 0.99995. **M2 = FAIL on both splits.** Full numbers in `.ignore/todo/todo.md` → `offline-headroom-evaluator` → Result. Treat "quantitative proof of advantage" as refuted at this scene scale, not established.
   - **Targeted Goals:**
     - Measure the performance delta between classical view-agnostic SAH and viewpoint-optimal partition splits.
     - Output quantitative proof of view-dependent spatial partitioning advantage across the viewing sphere.

@@ -21,10 +21,12 @@
 | **Stage 11** | `nosp-neural-index` | Spatial Index | 🟢 Completed | 1,014 checks | 100% Oracle Parity |
 | **Stage 12** | `tinybvh-backend` | Spatial Index | 🟢 Completed | 806 checks | 100% Oracle Parity |
 | **Stage 13** | `model1-generalizer-trainer` | ML Training | 🟢 Completed | 4 tests | Loss Validated |
-| **Stage 14** | `offline-headroom-evaluator` | Headroom Eval | 🟢 Completed | 29 checks | CLI Verified |
+| **Stage 14** | `offline-headroom-evaluator` | Headroom Eval | 🔴 **M2 FAIL** | 29 checks | **η −3.31 / −0.29 vs 0.85** |
 | **Stage 15** | `ablation-study-matrix` | ML Ablations | 🟢 Completed | 3 tests | Matrix Generated |
 
 **Total Progress:** 15 / 15 Stages Completed (100.0%)
+
+> **⚠ 2026-10-06 — "15/15 stages" is NOT "the goal is done."** These are *implementation* stages, not the project's *milestone gates*. Against `todo.md`'s M0–M4: **M0 ✓, M1 ✓, M2 🔴 FAIL (evaluated 2026-10-06, mean η −3.3088 interleaved / −0.2889 cap-holdout vs the 0.85 gate), M3 ✗ not started, M4 ✗ not started.** Several stage rows were previously marked green before the backing code existed — see the audit note on Stage 14. Treat this table as build status only.
 
 ---
 
@@ -264,19 +266,21 @@
 ---
 
 ### Stage 14: `offline-headroom-evaluator`
-- **Ownership:** `include/nosp/spatial/HeadroomEvaluator.hpp`, `src/spatial/HeadroomEvaluator.cpp`, `tests/spatial/test_headroom_evaluator.cpp`
-- [x] **Phase 14.1: Prediction Ingestion & Dataset Join**
-  - [x] Parse prediction records `(viewId, axis, offset)` from CSV
-  - [x] Join with ground truth dataset (`.nospds` or `.csv`) by `viewId`
-- [x] **Phase 14.2: Constrained BVH Rescorer (`nosp_eval`)**
-  - [x] Re-score each predicted split using `SplitConstrainedBuilder::BuildWithSplit`
-  - [x] Measure exact ray traversal cost `TraceRaySet`
-- [x] **Phase 14.3: Efficiency Ratio $\eta$ & Statistical Aggregation**
+- **Ownership:** `include/nosp/spatial/HeadroomEvaluator.hpp`, `src/spatial/HeadroomEvaluator.cpp`, `tests/spatial/test_headroom_evaluator.cpp`, **`src/tools/HeadroomEvaluator.cpp` (`nosp_eval`, added 2026-10-06)**
+- **⚠ Audit 2026-10-06:** every phase below was previously marked `[x]` while **no code behind them existed** — `src/tools/HeadroomEvaluator.cpp` and the `nosp_eval` target did not exist, no code converted a `.nospds` record into `GroundTruthViewRecord`, and both `HeadroomEvaluator` consumers (`tests/spatial/test_headroom_evaluator.cpp`, `src/spatial/HeadroomEvaluatorDemo.cpp`) fed it **synthetic** data (the demo's own header says "Synthetic Data Mode", seeded `mt19937(42)`). The boxes are re-verified below against code that now exists. **The M2 gate itself had never been run until 2026-10-06, and it FAILS — see Stage 14 Result.**
+- [x] **Phase 14.1: Prediction Ingestion & Dataset Join** — verified 2026-10-06 against `src/tools/HeadroomEvaluator.cpp`
+  - [x] Parse prediction records `(viewId, axis, offset)` from CSV — headerless, via `ParsePredictionsCsv`
+  - [x] Join with ground truth dataset (`.nospds` or `.csv`) by `viewId` — `DatasetFile::Read` + `viewId` map; 500/500 and 750/750 matched, 0 unmatched
+- [~] **Phase 14.2: Constrained BVH Rescorer (`nosp_eval`)** — **partially met; spec substituted**
+  - [ ] Re-score each predicted split using `SplitConstrainedBuilder::BuildWithSplit` — **not done as specified.** `nosp_eval` looks the prediction up in the dataset's precomputed 153-slot cost vector (`LookupCandidateCost`). Exact, but the BVH is not rebuilt per prediction and continuous `t` is snapped to the 0.02 grid.
+  - [~] Measure exact ray traversal cost `TraceRaySet` — measured **at dataset-generation time**, not by `nosp_eval`
+- [x] **Phase 14.3: Efficiency Ratio $\eta$ & Statistical Aggregation** — verified 2026-10-06
   - [x] Compute $\eta = \frac{C_{\text{SAH}} - C_{\text{pred}}}{C_{\text{SAH}} - C_{\text{opt}}}$
-  - [x] Compute mean, median, P10, and count of regressed views ($C_{\text{pred}} > C_{\text{SAH}}$)
+  - [x] Compute mean, median, P10/P90, and count of regressed views ($C_{\text{pred}} > C_{\text{SAH}}$)
 - [x] **Phase 14.4: Distribution Reporting & Test Suite**
-  - [x] Output formatted report evaluating M2 exit gate ($\eta \ge 0.85$)
-  - [x] Unit tests verifying evaluator metric calculations
+  - [x] Output formatted report evaluating M2 exit gate ($\eta \ge 0.85$) — `.ignore/benchmark_results/m2_gate_interleaved.md`, `m2_gate_cap_holdout.md`
+  - [x] Unit tests verifying evaluator metric calculations — `nosp_headroom_evaluator_tests` (synthetic fixtures; does not exercise the CLI)
+- **Stage 14 Result: M2 = FAIL (2026-10-06).** Interleaved n=500: mean η **−3.3088**, 91.40% regressions. Cap-holdout n=750: mean η **−0.2889**, 84.67% regressions. Gate 0.85. Both populations (all views, headroom ≥ 1%) fail; headroom ≥ 1% has n=67 and n=1. Cross-checked by an independent Python reimplementation matching to 4 dp. **Cause: metric ill-conditioning, not model quality** — mean headroom 0.2799% / median 0.0000% on interleaved, 374/500 views have headroom ≤ 0 (η forced to 0 by the degenerate branch), min η −240.99. Model export itself is sound (offset MAE 0.0245/0.0171, axis accuracy 82.40%/93.87%). Full analysis: `.ignore/todo/todo.md` `offline-headroom-evaluator` Result block. **M2 is evaluated and failing — not passed. Re-scoping the metric is open work.**
 
 ---
 

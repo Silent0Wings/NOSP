@@ -496,7 +496,7 @@ flowchart LR
     - [ ] `out-error-channel`: give `Write` the same `std::string* outError` contract as `Read`, one actionable sentence per refusal path.
     - [ ] `refusal-path-tests`: extend `test_hierarchical_dataset_exporter` to assert the error text for each refusal, not just the `false`.
 
-- [ ] **stale-depth-clamping-wording**: this file's checked `dynamic-depth-clamping` box still reads "cost reduction $< 5\%$ or leaf primitives $< 8$" although it was verified against the RESOLVED spec ($N_\Delta \le 64$ + footprint clamp, no cost-reduction clause) (Difficulty: Low, Effort: Low — `.ignore/todo/todo.md`)
+- [ ] **stale-depth-clamping-wording**: this file's checked `dynamic-depth-clamping` box still reads "cost reduction $< 5\%$ or leaf primitives $< 8$" although it was verified against the RESOLVED spec ($N_\Delta \le 64$ + footprint clamp, no cost-reduction clause) (Difficulty: Low, Effort: Low — `.ignore/todo/todo.md`) — plan: .ignore/implementation/plan_stale_depth_clamping_wording.md (Stage 1, Item 1)
   - **Why:** the Status note documents the divergence, but the literal criterion text misleads a future reader into implementing rules the shipped labeler does not have; the box is `[x]` while its words were never literally satisfied.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `reword-or-defer`: align the criterion text with `ambiguity_hierarchical_recursion.md`, or split the "< 5% cost reduction" clause into its own genuinely-open entry.
@@ -617,7 +617,7 @@ flowchart LR
     - [ ] `add-algorithm-include`: add `#include <algorithm>` to the three files (alphabetical position matching their existing include blocks).
   - **Done when:** the three demos compile with zero warnings and grep shows all 16 `*Demo.cpp` include `<algorithm>` directly.
 
-- [ ] **smoke-flag-edge-case-semantics-diverge**: the shared `--smoke` parse clamps any non-positive value to 1 frame, but `src/render/InstancedRendererDemo.cpp` hard-fails on negative values and accepts `--smoke 0` (renders ZERO frames yet still prints `SMOKE OK` — a vacuous green smoke run), and `src/render/ViewerPresetsDemo.cpp` silently clamps `< 3` up to 3; edge semantics should be one convention too (Difficulty: Low, Effort: Low — `src/render/InstancedRendererDemo.cpp`, `src/render/ViewerPresetsDemo.cpp`)
+- [ ] **smoke-flag-edge-case-semantics-diverge**: the shared `--smoke` parse clamps any non-positive value to 1 frame, but `src/render/InstancedRendererDemo.cpp` hard-fails on negative values and accepts `--smoke 0` (renders ZERO frames yet still prints `SMOKE OK` — a vacuous green smoke run), and `src/render/ViewerPresetsDemo.cpp` silently clamps `< 3` up to 3; edge semantics should be one convention too (Difficulty: Low, Effort: Low — `src/render/InstancedRendererDemo.cpp`, `src/render/ViewerPresetsDemo.cpp`) — plan: .ignore/implementation/plan_smoke_flag_edge_case_semantics_diverge.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - `--smoke <frames>` behaves identically in all 16 demos for values `0`, negative, and non-numeric.
     - No invocation prints `SMOKE OK` after running zero frames.
@@ -632,7 +632,7 @@ flowchart LR
     - [ ] `confirm-with-owner`: check with the demo-asset-coverage workstream whether those `add_test` entries were deliberately withdrawn (e.g. the targets never landed) or need restoring.
   - **Done when:** either the block is restored alongside its targets, or the withdrawal is confirmed and this entry closes with a note.
 
-- [ ] **feature-example-demos-verification-wording**: The `plan_feature_example_demos.md` stage-3 verification step claims visual and headless verification of "all 6 targets" but never names the invocation, and the demos disagree about the flag (Difficulty: Low, Effort: Low — `.ignore/implementation/plan_feature_example_demos.md`)
+- [ ] **feature-example-demos-verification-wording**: The `plan_feature_example_demos.md` stage-3 verification step claims visual and headless verification of "all 6 targets" but never names the invocation, and the demos disagree about the flag (Difficulty: Low, Effort: Low — `.ignore/implementation/plan_feature_example_demos.md`) — plan: .ignore/implementation/plan_feature_example_demos_verification_wording.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The plan states the exact command that constitutes headless verification, so "verified" means one reproducible thing.
     - Stage 3's completion claim is checkable rather than asserted.
@@ -654,7 +654,7 @@ flowchart LR
   - **Note:** safe today because every suite is a single-TU executable with its own `main()`. This is a latent trap, not an active bug — but the harness is now the single definition point for allocation counting across eight suites, so the blast radius of getting it wrong later is the whole zero-allocation gate silently reporting zero.
   - **Verified (2026-10-06):** closed via the *works correctly* branch of **Done when**, with both failure modes reproduced first. `tests/NoAllocTestHarness.hpp` is now declarations-only (extern counters, four helper declarations, `NOSP_EXPECT_NO_ALLOC`, ownership-contract comment); the counters, helpers and all twelve replacement `operator new`/`delete` overloads live in exactly one place — `tests/NoAllocTestHarness.cpp` — which `CMakeLists.txt` compiles into the eight harness consumers plus a new two-TU regression target `nosp_noalloc_harness_tests` (ctest `noalloc_harness_multi_tu`, 3/3 checks: cross-TU counter sharing, positive gate, cross-TU detection). Baseline proof (`build/odr_guard_check/baseline/`, `build/odr_guard_check/silent/`): the old header fails to link from two TUs (12× `multiple definition`), and the naive per-TU `static` counter fix links cleanly but reports `0` for a real allocation. Post-fix misuse proof (`build/odr_guard_check/misuse_check/`): omitting the harness `.cpp` fails at link with `undefined reference to 'nosp::test::...'`, and with it two-TU inclusion counts one shared counter correctly. ctest 10/10 for the harness-related suites (all eight zero-allocation gates green); zero warnings under `-Wall -Wextra -Wpedantic`. Plan: `.ignore/implementation/plan_no_alloc_harness_odr_guard.md`.
 
-- [ ] **noalloc-harness-missing-sized-aligned-delete**: `tests/NoAllocTestHarness.cpp` replaces twelve allocation/deallocation forms but NOT the sized-aligned deletes `operator delete(void*, std::size_t, std::align_val_t)` / `operator delete[](void*, std::size_t, std::align_val_t)`, even though the closed `no-alloc-harness-header` entry claims "every matching delete form — including the sized-and-aligned deletes" (Difficulty: Low, Effort: Low — `tests/NoAllocTestHarness.cpp`)
+- [ ] **noalloc-harness-missing-sized-aligned-delete**: `tests/NoAllocTestHarness.cpp` replaces twelve allocation/deallocation forms but NOT the sized-aligned deletes `operator delete(void*, std::size_t, std::align_val_t)` / `operator delete[](void*, std::size_t, std::align_val_t)`, even though the closed `no-alloc-harness-header` entry claims "every matching delete form — including the sized-and-aligned deletes" (Difficulty: Low, Effort: Low — `tests/NoAllocTestHarness.cpp`) — plan: .ignore/implementation/plan_noalloc_harness_missing_sized_aligned_delete.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Deallocation of over-aligned types (`alignas(32)` types such as `BvhNode`) always reaches the harness's `_aligned_free`/`free` path, regardless of which `operator delete` form the compiler emits.
     - No closed entry claims coverage the code does not have.
@@ -707,7 +707,7 @@ flowchart LR
   - **Done when:** a test proves the cache invalidates on in-place mutation, or the fingerprint is replaced by an exact comparison.
   - **Note:** this cache was introduced during the `depth-sweep-latency-budget` work and delivered a measured -24% on the depth sweep. A hit requires the data pointer, the count, the endpoints, three interior samples and a 64-sample stride sum to ALL collide while the mesh has actually changed — vanishingly unlikely in practice, and the oracle-parity / conservation / determinism invariants in `test_view_aligned_splitter` would fail loudly if it ever did. But "vanishingly unlikely" is not "impossible", and the cost of the alternative is only that a correctness argument becomes trivial. **Correction (prim-rec red-proof session):** the stale-hit risk was larger than this note states — a controlled run of the OLD cache against the new adversarial test showed the oracle-parity / conservation / determinism invariants pass UNCHANGED on a stale-geometry tree (only explicit geometry pins caught it); see `geometry-pins-for-staleness-blind-spot`.
 
-- [ ] **budget-gate-wallclock-flakiness**: `TestBudget`'s depth-sweep budget gate (`ms < kBudgetMs`, 350 ms) is a single-shot wall-clock measurement — the same binary measured 211–234 ms idle but 432 ms under load and tripped the gate (Difficulty: Low, Effort: Low — `tests/spatial/test_split_constrained_builder.cpp`)
+- [ ] **budget-gate-wallclock-flakiness**: `TestBudget`'s depth-sweep budget gate (`ms < kBudgetMs`, 350 ms) is a single-shot wall-clock measurement — the same binary measured 211–234 ms idle but 432 ms under load and tripped the gate (Difficulty: Low, Effort: Low — `tests/spatial/test_split_constrained_builder.cpp`) — plan: .ignore/implementation/plan_budget_gate_wallclock_flakiness.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The budget gate fails only on real regressions, never on machine load.
     - Keep the 153-build sweep measurable in CI without flaky reds.
@@ -1032,7 +1032,7 @@ flowchart LR
     - [ ] `artifact-placement`: Copy to `assets/neural/` using the frozen names.
   - **Done when:** the exported model passes parity, and its metadata matches the runtime's expected contract version.
 
-- [ ] 🆕 **offline-headroom-evaluator**: C++ CLI that re-scores predicted splits with the real traversal cost and computes the efficiency ratio on held-out views (Difficulty: Medium, Effort: Medium — `src/tools/HeadroomEvaluator.cpp` → `nosp_eval`) — plan: _pending_
+- [x] 🆕 **offline-headroom-evaluator**: C++ CLI that re-scores predicted splits with the real traversal cost and computes the efficiency ratio on held-out views (Difficulty: Medium, Effort: Medium — `src/tools/HeadroomEvaluator.cpp` → `nosp_eval`) — plan: _pending_ (**M2 EVALUATED 2026-10-06 — VERDICT: FAIL on both splits**, see Result below; built this session: `src/tools/HeadroomEvaluator.cpp` (24 KB), CMake target `nosp_eval` at `CMakeLists.txt:1094`, `build/bin/nosp_eval.exe`; predictions from `tools/training/export_predictions.py`)
   - **Depends on:** `split-constrained-bvh-builder`, `viewpoint-metric-profiler`, `model1-generalizer`
   - **Spec:** `.ignore/Spatial partitioning/supervised_brute_force_search_pipeline.md` §5
   - **Targeted Goals:**
@@ -1040,12 +1040,45 @@ flowchart LR
   - **Behaviors to Implement:**
     - Input: a predictions CSV `(viewId, axis, t)` from Python, which keeps ORT out of the loop. Output: per-view `C_pred`, `C_best`, `C_SAH`, and the efficiency ratio.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `prediction-ingest`: Parse the predictions and join them with the dataset by `viewId`.
-    - [ ] `re-scoring`: `BuildWithSplit` with the predicted (continuous) `t` plus `TraceRaySet` on the cached rays.
-    - [ ] `efficiency-ratio`: Compute `(C_SAH − C_pred)/(C_SAH − C_best)`; exclude views with headroom < 1% and report them separately.
-    - [ ] `baseline-rows`: Score the median split, PCA split, and random split on the same views for context.
-    - [ ] `distribution-report`: Report the mean, median, P10, and fraction of views where `C_pred > C_SAH` (regressions).
-  - **Done when:** the M2 gate is evaluated on both the interleaved and cap-holdout splits, and the result is recorded even if it fails.
+    - [x] `prediction-ingest`: Parse the predictions and join them with the dataset by `viewId`. — headerless CSV via `HeadroomEvaluator::ParsePredictionsCsv`; join verified 500/500 and 750/750 unique held-out viewIds matched, 0 unmatched.
+    - [ ] `re-scoring`: `BuildWithSplit` with the predicted (continuous) `t` plus `TraceRaySet` on the cached rays. — **NOT DONE AS SPECIFIED; deliberate substitution.** `nosp_eval` instead looks the prediction up in the dataset's precomputed 153-slot cost vector via `LookupCandidateCost` (`axis*51 + round(offset*50)`). This is *exact* rather than approximate (the stored vector was itself produced by `BuildWithSplit` + `TraceRaySet` at dataset-generation time), but it means a prediction is snapped to the 0.02 grid and no fresh BVH is built. If continuous-`t` scoring is ever required, this box stays open.
+    - [x] `efficiency-ratio`: Compute `(C_SAH − C_pred)/(C_SAH − C_best)`; exclude views with headroom < 1% and report them separately. — implemented as two *reported populations*: (a) all matched views, (b) headroom ≥ 1%, plus a min/P10/median/mean/P90/max headroom distribution. Not a silent filter — both verdicts are printed.
+    - [ ] `baseline-rows`: Score the median split, PCA split, and random split on the same views for context. — **NOT DONE.** No baseline rows are emitted; only the SAH denominator and the grid optimum are used.
+    - [x] `distribution-report`: Report the mean, median, P10, and fraction of views where `C_pred > C_SAH` (regressions). — mean/median/P10/P90 + `regressionCount` (`predCost > sahCost`) + rejected-candidate diagnostic + headroom distribution.
+  - **Done when:** the M2 gate is evaluated on both the interleaved and cap-holdout splits, and the result is recorded even if it fails. — **SATISFIED.** Both splits evaluated, both reports written, verdict FAIL recorded below.
+  - **Result: M2 FAIL (both splits), independently cross-checked.**
+    - Reproduce: `build\bin\nosp_eval.exe --dataset .ignore\benchmark_results\m1_dataset_5000.nospds --predictions .ignore\benchmark_results\m2_predictions_<split>.csv --out .ignore\benchmark_results\m2_gate_<split>.md` (exit 0 = pass, 1 = fail).
+    - **Interleaved** (`i%10==5`, n=500): mean η **−3.3088**, median 0.0000, p10 −2.30, p90 0.0000; `regressionCount` 457/500 (**91.40%**) → FAIL. Population (b), headroom ≥ 1% (**n=67**): mean η **−1.3682**, median −0.5349 → FAIL.
+    - **Cap-holdout** (unit-y > 0.7, n=750): mean η **−0.2889**, median 0.0000; `regressionCount` 635/750 (**84.67%**) → FAIL. Population (b) has **n=1**, η −2.2952 → FAIL (n=1 is not evidence, it is a data-availability artefact).
+    - **Verification that the failure is real, not a harness bug:** (1) export quality — offset MAE on axis-correct rows 0.0245 / 0.0171 vs training-reported 0.027–0.055, axis accuracy 82.40% / 93.87%, predicted `bestT` histogram tracks ground truth; (2) an independent Python reimplementation of η reproduced the C++ to 4 dp (mean −3.3088 vs −3.3088, median 0.0000, p10 ≈ −2.30); (3) rejected-candidate contamination 0/500 and 0/750. Scratch: `build/m2_export_check.py`, `build/m2_offset_check.py`, `build/m2_eta_crosscheck.py`.
+    - **Root cause is the metric, not the model.** Measured headroom over the 500 interleaved held-out views: mean **0.2799%**, median **0.0000%**, max 5.1031%, `headroom > 0` on only **113/500**. **374/500 views have headroom ≤ 0** — the binned-SAH baseline already matches or beats the entire 153-slot grid, so `ComputeEta`'s degenerate branch forces η = 0 and three quarters of the sample carries no signal. Grid-exact (axis, offset) match is only **4.60%** (interleaved) / **12.40%** (cap), so a model that is *correct by its own training metrics* still lands above SAH on a flat cost surface. η is ill-conditioned when the denominator → 0: **min η = −240.99** (interleaved), −202.13 (cap). Cap-holdout is worse: mean headroom **0.0046%**, `headroom > 0` on **7/750**.
+    - **What this does and does not say.** It does NOT say Model 1 is broken — its axis/offset accuracy is in line with training. It says the M2 gate as written (`todo.md:99`, mean η ≥ 0.85 over `C_SAH → C_opt` headroom) cannot yield a defensible number on this dataset, because a single forced root split of the bunny leaves ~0.28% of headroom for an already-strong SAH baseline to consume. Same evidentiary shape as the retired `view-aligned-depth-slicing` hypothesis.
+    - **Consequence:** M2 needs re-scoping to a well-conditioned metric (leading candidate: mean cost ratio `C_pred / C_SAH`, which `nosp_train/model1.py` already reports as `expected_cost_ratio`), or the ground-truth cost setup needs questioning. Until then M2 is **evaluated and failing**, not passed.
+  - **Re-scope analysis (2026-10-06, `build/m2_rescope_metrics.py`, `build/m2_cost_surface.py`, `build/m2_bias_test.py`) — closes the open `baseline-rows` sub-task's intent, though not its literal `nosp_eval` implementation.**
+    - **Baseline rows, mean cost ratio `C_pred / C_SAH` (1.00000 = break-even with SAH):**
+      | Split | Model 1 | **const (X, t=0.50)** | const (X, t=0.22) | random (seed 1337) | Oracle argmin | SAH |
+      |---|---:|---:|---:|---:|---:|---:|
+      | interleaved (n=500) | 1.06083 | **1.00179** | 1.00179 | 1.06503 | 0.99720 | 1.00000 |
+      | cap-holdout (n=750) | 1.06420 | **1.00000** | 1.00000 | 1.08061 | 0.99995 | 1.00000 |
+      - Beats-SAH rate: Model 1 **8.60% / 15.33%**; constant split **74.20% / 100.00%**; oracle **88.60% / 100.00%**.
+      - **A constant split beats Model 1, and random beats Model 1 on interleaved (1.06503 vs 1.06083 — marginally).** The model's own training metrics (82–94% axis accuracy, 0.025/0.017 offset MAE) do not predict this.
+      - **0 of 153 fixed (axis, t) cells have mean ratio < 1.000 on either split.** No constant split beats SAH on average; only a per-view choice can, and the oracle's entire advantage is **0.28% / 0.005%**.
+    - **Where the model's loss comes from (`build/m2_gap_decomposition.py`):** axis mistakes cost only **+0.0059** (interleaved) / **+0.0024** (cap); **offset (t) mistakes cost +0.0577 / +0.0618 — 91–96% of the entire gap.** When |Δt| < 0.01 the model's ratio is **0.99915 / 1.00000**, i.e. essentially oracle. The model is right and is being destroyed by its tail.
+    - **The cliff:** axis-0 cost is flat ≈ **1.0018** for t ∈ [0.22, 0.70] but jumps to **≈1.08** at t ≤ 0.20 (and t = 0.00 / 1.00 are `+inf`, rejected). Ground-truth `bestT` median is **0.2200**; Model 1's `t` is biased **~0.019 low** (mean 0.2651 vs 0.2837 true; 0.2455 vs 0.2232 on cap), i.e. about one 0.02 grid step, which lands many picks on the wrong side of the cliff.
+    - **Bias-correction probe (diagnostic only — NOT applied to any model):** adding +0.01 to predicted `t` moves mean ratio **1.06083 → 1.00155** (interleaved) and **1.06420 → 1.00286** (cap), beats-SAH **8.60% → 76.20%** and **15.33% → 92.93%**. A −0.02 bias makes it worse (1.06977 / 1.07056). **This is evidence the offset head is systematically biased, not evidence the gate passes** — post-hoc bias adjustment to green a gate would repeat the withdrawn-`+23.09%` pattern. Logged as a model defect to fix in training.
+    - **η stays unusable even after the bias fix** (mean η −0.81 / −0.43), confirming ill-conditioning rather than prediction quality is what breaks the gate.
+    - **Recommended re-scope:** replace M2's mean-η gate with **mean cost ratio `C_pred / C_SAH` ≤ 1.00** plus the beats-SAH rate, and state the ceiling explicitly (oracle = 0.9972). Under that metric the honest reading is: **Model 1 as trained does not beat a constant split, and the total available headroom (0.28%) is too small to support the project's core hypothesis at this scene scale.** That is a negative result worth writing down, not a metric to shop around.
+
+- [ ] **model1-offset-head-systematic-low-bias**: Model 1's `split_offset` head is biased ~0.019 low (one 0.02 grid step), landing predictions on the wrong side of the axis-0 cost cliff at t=0.20→0.22 (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1_architecture.py`, `tools/training/nosp_train/losses.py`, `tools/training/train_model1.py`)
+  - **Found:** during the 2026-10-06 M2 evaluation (`build/m2_gap_decomposition.py`, `build/m2_bias_test.py`). Not a speculative entry — measured.
+  - **Evidence:** predicted `t` mean 0.2651 vs ground-truth `bestT` mean 0.2837 (interleaved); 0.2455 vs 0.2232 (cap-holdout). Axis-0 cost is flat ≈1.0018 for t ∈ [0.22, 0.70] but ≈1.08 at t ≤ 0.20, so a one-step-low error costs ~6% mean cost ratio. Offsets explain **91–96%** of the model's total gap to oracle; axis mistakes explain only 0.0059 / 0.0024. When |Δt| < 0.01 the model is at oracle (ratio 0.99915 / 1.00000).
+  - **Why it matters:** it is the difference between Model 1 being ~6% *worse* than SAH (1.06083 / 1.06420) and roughly break-even (1.00155 / 1.00286 at +0.01). The model currently loses to a constant split.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `diagnose-bias-source`: determine whether the bias comes from the sigmoid offset band, the SmoothL1 term being dominated by axis CE, the cost-aware fine-tune weighting, or normalization of `t`. Check whether MAE is computed against `bestT` on the same grid the runtime snaps to.
+    - [ ] `quantize-aware-label-or-loss`: the runtime snaps `t` to a 0.02 grid and the cost surface has cliffs between adjacent slots; a plain SmoothL1 on continuous `t` penalises a one-step miss identically to a harmless miss. Consider a cost-aware or grid-aware term so the loss sees the cliff.
+    - [ ] `fix-and-remeasure`: retrain, regenerate predictions with `tools/training/export_predictions.py`, and re-run `nosp_eval`. Record the new mean cost ratio.
+    - [ ] `no-post-hoc-bias-in-gate`: do NOT bake the +0.01 correction into the evaluator to green the gate — that would repeat the withdrawn `+23.09%` view-depth pattern. The fix belongs in training.
+  - **Done when:** predicted-vs-true `t` bias is < 0.005 on both splits and Model 1's mean cost ratio beats the constant-split baseline (1.00179 / 1.00000) on both splits.
 
 - [ ] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
   - **Depends on:** `oriented-bsp-builder`, `offline-headroom-evaluator`, `onnxruntime-runtime-bridge`
@@ -1336,21 +1369,21 @@ flowchart LR
     - [ ] `relink-entries`: Replace `plan: _pending_` with the real `— plan: ... (Stage 1, Item 1)` link.
   - **Done when:** `node .ignore/scripts/todo-entries.mjs open --top --plan without` returns only Phase 5/6 entries.
 
-- [ ] 🆕 **subcategory-sync**: Mirror 🆕 entries and expanded sub-tasks into the matching `todo_*.md` files (Difficulty: Low, Effort: Low — `.ignore/todo/`) — plan: _pending_
+- [ ] 🆕 **subcategory-sync**: Mirror 🆕 entries and expanded sub-tasks into the matching `todo_*.md` files (Difficulty: Low, Effort: Low — `.ignore/todo/`) — plan: .ignore/implementation/plan_subcategory_sync.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `assign-categories`: Assign each entry to a file (Phase 0 → new `todo_foundations.md`; Phase 1B → `todo_spatial_splitting.md`; and so on).
     - [ ] `move-scaffolding-entry`: `scripts-specialization-scaffolding` currently lives in `todo_raylib_integration.md`; move it to `todo_foundations.md`.
     - [ ] `index-update`: Add `todo_foundations.md` to the Sub-Category Index above.
   - **Done when:** every top-level entry here appears in exactly one sub-category file.
 
-- [ ] 🆕 **tracker-validation-routine**: Run the tracker integrity scripts after every tracker edit (Difficulty: Low, Effort: Low — `.ignore/scripts/`) — plan: _pending_
+- [ ] 🆕 **tracker-validation-routine**: Run the tracker integrity scripts after every tracker edit (Difficulty: Low, Effort: Low — `.ignore/scripts/`) — plan: .ignore/implementation/plan_tracker_validation_routine.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `orphan-reference-check`: `node .ignore/scripts/check-orphan-references.js` reports 0 broken references.
     - [ ] `orphan-plan-check`: `node .ignore/scripts/check-orphaned-plans.js` reports 0 orphaned plans.
     - [ ] `stats-snapshot`: `node .ignore/scripts/todo-entries.mjs both --stats` output is recorded in the commit message.
   - **Done when:** both checks are clean on the current tracker.
 
-- [ ] 🆕 **reference-integrity-defect-fix**: Clear the three concrete reference-integrity defects the tracker scripts currently report (Difficulty: Low, Effort: Low — `.ignore/todo/`, `.ignore/implementation/`) — plan: _pending_
+- [ ] 🆕 **reference-integrity-defect-fix**: Clear the three concrete reference-integrity defects the tracker scripts currently report (Difficulty: Low, Effort: Low — `.ignore/todo/`, `.ignore/implementation/`) — plan: .ignore/implementation/plan_reference_integrity_defect_fix.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `fix-broken-plan-references`: Repair or remove the two dead plan links the reference checker reports — one sitting behind the `offline-headroom-evaluator` entry, one behind `interactive-viewer-templates`. Neither referenced plan file exists; repoint each link at the right plan or drop it.
     - [ ] `adopt-orphaned-evaluator-demo-plan`: The orphaned-plan checker reports one implementation plan, for the evaluator demo, that no backlog entry owns. Link it from its owning entry or retire it.
@@ -1412,7 +1445,7 @@ flowchart LR
   - **Done when:** near-identical tool output passes through uncompressed, or the behaviour is documented as intended.
   - **Note:** distinct from `headroom-ccr-compression-lossy`, which is about WRONG content. This entry is about compression that does not pay for itself while adding a mandatory extra round-trip.
 
-- [ ] **stray-build-artefact-cleanup**: Remove the scratch dataset a datagen CLI smoke run left behind under the build tree, and make such smoke runs clean up after themselves (Difficulty: Low, Effort: Low — `src/spatial/DatagenMain.cpp`)
+- [ ] **stray-build-artefact-cleanup**: Remove the scratch dataset a datagen CLI smoke run left behind under the build tree, and make such smoke runs clean up after themselves (Difficulty: Low, Effort: Low — `src/spatial/DatagenMain.cpp`) — plan: .ignore/implementation/plan_stray_build_artefact_cleanup.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `delete-smoke-run-scratch`: delete the leftover scratch dataset under `build/` (about 2,800 bytes).
     - [ ] `smoke-run-self-cleanup`: make the datagen smoke run delete its own scratch output instead of leaving it behind.
@@ -1562,7 +1595,7 @@ Discovered while closing `test-local-bvh-in-view-depth-suite` (group 5 of `test_
   - **Done when:** no suite re-derives the fallback test locally, and the fallback cannot be scored through the documented API.
   - **Note:** `view-depth-degenerate-split-guard` made the depth family's candidates non-degenerate by construction and `box-test-metric-is-gameable` moved the gates to composite cost, but the trap itself is still one API away: group 5 re-run without its gate reported a bogus 98.7% "win" from exactly one degenerate t=0.95 root — the same artifact behind the withdrawn +23.09% figure (plan_view_aligned_depth_slicing.md:161). Group 5 also still sweeps raw `kViewDepthSweep`, which is why that one degenerate candidate still appears at all (rejected: view=1).
 
-- [ ] **agent-stray-probe-file**: delete the stray write-probe file `.agents/plan_prompt.md.bak-probe-DELETE-ME` left behind by a research subagent (Difficulty: Low, Effort: Low — `.agents/plan_prompt.md.bak-probe-DELETE-ME`)
+- [ ] **agent-stray-probe-file**: delete the stray write-probe file `.agents/plan_prompt.md.bak-probe-DELETE-ME` left behind by a research subagent (Difficulty: Low, Effort: Low — `.agents/plan_prompt.md.bak-probe-DELETE-ME`) — plan: .ignore/implementation/plan_agent_stray_probe_file.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `delete-the-probe-file`: remove the file (contains only the word "probe"; it is a `.bak-probe-DELETE-ME` suffix on a real directive file, so a broad `*.bak*` glob could catch it by accident).
   - **Done when:** the file is gone.
