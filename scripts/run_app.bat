@@ -6,7 +6,7 @@ echo ===================================================
 echo [NOSP] Launching Neural Optimal Spatial Partitioning
 echo ===================================================
 
-if not exist "build\nosp_app.exe" (
+if not exist "build\bin\nosp_app.exe" (
     echo [NOSP] Executable not found. Running build first...
     call "scripts\build.bat"
     if errorlevel 1 (
@@ -16,6 +16,6 @@ if not exist "build\nosp_app.exe" (
     )
 )
 
-echo [NOSP] Running build\nosp_app.exe...
-start "" "build\nosp_app.exe"
+echo [NOSP] Running build\bin\nosp_app.exe...
+start "" "build\bin\nosp_app.exe"
 endlocal

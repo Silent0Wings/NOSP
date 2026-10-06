@@ -6,7 +6,7 @@ Write-Host "===================================================" -ForegroundColo
 Write-Host "[NOSP] Launching Neural Optimal Spatial Partitioning" -ForegroundColor Cyan
 Write-Host "===================================================" -ForegroundColor Cyan
 
-$ExePath = Join-Path $ProjectRoot "build\nosp_app.exe"
+$ExePath = Join-Path $ProjectRoot "build\bin\nosp_app.exe"
 
 if (-not (Test-Path $ExePath)) {
     Write-Host "[NOSP] Executable not found. Running build first..." -ForegroundColor Yellow

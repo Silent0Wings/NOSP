@@ -25,5 +25,5 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [NOSP] Build succeeded. Output: build\nosp_app.exe
+echo [NOSP] Build succeeded. Output: build\bin\nosp_app.exe
 endlocal
