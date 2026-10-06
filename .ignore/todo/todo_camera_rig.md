@@ -34,3 +34,9 @@
     - Count total Ray-AABB intersection evaluations and triangle intersection tests.
     - Estimate occlusion potential by measuring front-to-back sub-box overlap along view rays.
     - Verified by `tests/camera/test_viewpoint_metric_profiler.cpp`.
+
+## Real-Data Pipeline Runners & Architectural Remediation (2026-10-06): mirrors of `todo.md`
+
+> Master entries, the Heightened Test Protocol (HTP) and the verified findings live in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md) under *Real-Data Pipeline Runners & Architectural Remediation (2026-10-06 investigation)*. Tick here only when the master entry is ticked.
+
+- [ ] **orbit-repulsion-relaxation**: Fibonacci + 50–100 annealed Thomson repulsion steps (design_intent §2), with spacing telemetry; `camera-orbit-generator` shipped without it — plan: [`.ignore/implementation/plan_orbit_repulsion_relaxation.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_orbit_repulsion_relaxation.md) — mirror of `todo.md`

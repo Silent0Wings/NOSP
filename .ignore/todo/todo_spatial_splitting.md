@@ -96,20 +96,20 @@
     - [ ] `resume-checkpoint-parity`: the hierarchical sidecar honours `--resume`/checkpoint semantics the same way the flat file does.
     - [ ] `determinism-contract`: same seed/config produces byte-identical `.hier` output regardless of thread count, mirroring the flat collector's contract.
 
-- [ ] **hierarchical-dataset-python-reader**: Python/numpy mirror of the `NOSPHIE` v1 hierarchical format so the training pipeline can consume multi-level records (Difficulty: Low, Effort: Low — `tools/training/`)
+- [ ] **hierarchical-dataset-python-reader**: Python/numpy mirror of the `NOSPHIE` v1 hierarchical format so the training pipeline can consume multi-level records (Difficulty: Low, Effort: Low — `tools/training/`) — plan: .ignore/implementation/plan_hierarchical_dataset_python_reader.md (Stage 1, Item 1)
   - **Why:** `HierarchicalDatasetFile` is C++-only today; the flat format has a numpy structured dtype with an `itemsize` assert (`dataset-schema-contract`), and `recursive-node-wise-predictor` cannot train until the hierarchical records are readable from Python.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `numpy-dtype-mirror`: structured dtypes for the 64-byte header, 52-byte view and 684-byte node records with an `itemsize` assert, generated from the same field list.
     - [ ] `crc-and-structure-validation`: reader rejects bit-flips, wrong version/recordSize/candidateCount and malformed parent links with actionable messages, in the C++ reader's validation order.
     - [ ] `cross-language-round-trip`: pytest reads a fixture written by `HierarchicalDatasetFile::Write` field-exact (incl. +inf leaf costs).
 
-- [ ] **hierarchical-footprint-threshold-tuning**: The depth-clamp bands `footprintSmallMax = 0.06` / `footprintMediumMax = 0.30` are unvalidated defaults (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalLabeler.hpp`, `tests/spatial/test_hierarchical_labeler.cpp`)
+- [ ] **hierarchical-footprint-threshold-tuning**: The depth-clamp bands `footprintSmallMax = 0.06` / `footprintMediumMax = 0.30` are unvalidated defaults (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalLabeler.hpp`, `tests/spatial/test_hierarchical_labeler.cpp`) — plan: .ignore/implementation/plan_hierarchical_footprint_threshold_tuning.md (Stage 1, Item 1)
   - **Why:** the suite forces each band synthetically instead of exercising the defaults, and the only real number ever measured was one synthetic scene at footprint 0.1641 (band D=2). Whether real bunny-orbit poses ever land in the D=1 or D=3 bands under these defaults is unknown — yet the resolved spec requires small/distant -> D=1 and large/near -> D=3, so the defaults are load-bearing for the spec's qualitative behavior.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `measure-orbit-footprints`: record the footprint distribution across the real bunny orbit (48 poses, `rayGrid = 64`).
     - [ ] `band-calibration`: re-tune the two thresholds so near/far poses land in the intended D bands, or document the measured distribution as the justification for keeping them.
 
-- [ ] **hierarchical-export-write-diagnostics**: `HierarchicalDatasetFile::Write` returns a bare `bool`, so a refused write is indistinguishable from an I/O failure (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalDatasetExporter.hpp`, `src/spatial/HierarchicalDatasetExporter.cpp`)
+- [ ] **hierarchical-export-write-diagnostics**: `HierarchicalDatasetFile::Write` returns a bare `bool`, so a refused write is indistinguishable from an I/O failure (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalDatasetExporter.hpp`, `src/spatial/HierarchicalDatasetExporter.cpp`) — plan: .ignore/implementation/plan_hierarchical_export_write_diagnostics.md (Stage 1, Item 1)
   - **Why:** `Read` has a full actionable-`outError` contract while `Write` silently refuses (wrong cost-vector size, unopenable path) — a caller cannot tell "your data is malformed" from "the disk is full".
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `out-error-channel`: give `Write` the same `std::string* outError` contract as `Read`, one actionable sentence per refusal path.
@@ -229,7 +229,7 @@
   - **Done when:** every demo executable has a `--smoke <frames>` path and a CTest entry that runs it under a timeout.
   - **Note:** this was found by accident. `src/spatial/TinyBVHDemo.cpp` had a `--smoke` flag whose loop condition was `while (smokeMode || !WindowShouldClose())` — an unconditional infinite loop under smoke mode that also ignored any frame count. It hung until killed. Any hand-rolled smoke flag is a candidate for the same defect, which is exactly why the convention should be one shared shape and every target should be covered by a timeout-bounded test.
 
-- [ ] **smoke-flag-coverage-plan-wording**: The `plan_feature_example_demos.md` stage-3 verification step claims visual and headless verification of "all 6 targets" but never specifies the invocation, and the demos disagree about the flag (Difficulty: Low, Effort: Low — `.ignore/implementation/plan_feature_example_demos.md`)
+- [ ] **smoke-flag-coverage-plan-wording**: The `plan_feature_example_demos.md` stage-3 verification step claims visual and headless verification of "all 6 targets" but never specifies the invocation, and the demos disagree about the flag (Difficulty: Low, Effort: Low — `.ignore/implementation/plan_feature_example_demos.md`) — plan: .ignore/implementation/plan_smoke_flag_coverage_plan_wording.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The plan states the exact command that constitutes headless verification, so "verified" means one reproducible thing.
     - Stage 3's completion claim is checkable rather than asserted.
@@ -262,7 +262,7 @@
   - **Done when:** every deallocation form a compiler can emit for over-aligned `new`/`new[]` allocations resolves to a harness replacement, and no closed entry overstates the replaced set.
   - **Note:** no active failure observed — all suites pass on MinGW g++ 16.1.0 — so this is latent and toolchain-dependent: if an emitted sized-aligned delete resolves to a runtime default that frees with plain `free()`, memory from the harness's `_aligned_malloc`-backed aligned `new` goes through the wrong deallocation API on Windows (heap corruption/leak) instead of the harness's `_aligned_free`. Found while auditing the twelve moved definitions during `no-alloc-harness-odr-guard`.
 
-- [ ] **noalloc-guard-comment-names-wrong-symbol**: the ownership-contract comment (`tests/NoAllocTestHarness.hpp`) and the CMake wiring banner promise that forgetting `tests/NoAllocTestHarness.cpp` fails with "unresolved external naming `nosp::test::g_allocCount`", but the reproduced failure names `nosp::test::ResetAllocCounters()`, `nosp::test::CaptureAllocSnapshot()` and `nosp::test::g_failureCount` — `g_allocCount` itself is only touched through the helpers (Difficulty: Low, Effort: Low — `tests/NoAllocTestHarness.hpp`, `CMakeLists.txt`)
+- [ ] **noalloc-guard-comment-names-wrong-symbol**: the ownership-contract comment (`tests/NoAllocTestHarness.hpp`) and the CMake wiring banner promise that forgetting `tests/NoAllocTestHarness.cpp` fails with "unresolved external naming `nosp::test::g_allocCount`", but the reproduced failure names `nosp::test::ResetAllocCounters()`, `nosp::test::CaptureAllocSnapshot()` and `nosp::test::g_failureCount` — `g_allocCount` itself is only touched through the helpers (Difficulty: Low, Effort: Low — `tests/NoAllocTestHarness.hpp`, `CMakeLists.txt`) — plan: .ignore/implementation/plan_noalloc_guard_comment_names_wrong_symbol.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The documented misuse diagnostic is exactly what a mis-wired target actually produces.
     - The guard's promise stays true as the macro evolves.
@@ -272,7 +272,7 @@
   - **Done when:** the diagnostic described in the comments and an actually reproduced link failure agree verbatim on the named symbols.
   - **Note:** loudness is unaffected — any unresolved `nosp::test::` symbol is unmissable — but this guard's entire product is its failure message, and a comment naming a symbol the linker never prints is the kind of detail that later erodes trust in the contract. Recorded from the `no-alloc-harness-odr-guard` verification pass (the fixer chose to document `g_allocCount` while ld prints the helpers).
 
-- [ ] **expected-violation-pollutes-gate-signature**: `nosp_noalloc_harness_tests` prints `ALLOCATION VIOLATION at ...` on every GREEN run (check (c) deliberately trips `NOSP_EXPECT_NO_ALLOC`), so the one string that must mean "the zero-allocation gate tripped" now also appears in healthy output (Difficulty: Low, Effort: Low — `tests/test_noalloc_harness_multitu.cpp`)
+- [ ] **expected-violation-pollutes-gate-signature**: `nosp_noalloc_harness_tests` prints `ALLOCATION VIOLATION at ...` on every GREEN run (check (c) deliberately trips `NOSP_EXPECT_NO_ALLOC`), so the one string that must mean "the zero-allocation gate tripped" now also appears in healthy output (Difficulty: Low, Effort: Low — `tests/test_noalloc_harness_multitu.cpp`) — plan: .ignore/implementation/plan_expected_violation_pollutes_gate_signature.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - A human scanning `ctest -V` output, or any log/CI grep for `ALLOCATION VIOLATION`, cannot mistake this test's expected line for a real gate trip.
     - The gate's failure signature stays unambiguous across the suite.
@@ -314,7 +314,7 @@
   - **Done when:** repeated runs under artificial load cannot flip the gate; a real 2x regression still can.
   - **Note:** observed during `prim-rec-cache-fingerprint-robustness`: run 1 of a red-proof matrix failed `ms < kBudgetMs` at 432.49 ms while runs 2–3 of the SAME binary measured 269.84/251.63 ms. Related Windows hazard: relinking a test exe while a previous run's process is still exiting fails with `Permission denied` and self-heals on retry — driver scripts should retry once.
 
-- [ ] **depth-sweep-cache-perf-recheck**: the "-24% on the depth sweep" figure credited to the per-primitive record cache — and the "exact compare is unmeasurable" conclusion that justified replacing the fingerprint — rest on single-run samples with ~2x observed run-to-run spread (Difficulty: Low, Effort: Low — `tests/spatial/test_bunny_view_depth_headroom.cpp`, `tests/spatial/test_view_aligned_splitter.cpp`, `.ignore/benchmark_results/`)
+- [ ] **depth-sweep-cache-perf-recheck**: the "-24% on the depth sweep" figure credited to the per-primitive record cache — and the "exact compare is unmeasurable" conclusion that justified replacing the fingerprint — rest on single-run samples with ~2x observed run-to-run spread (Difficulty: Low, Effort: Low — `tests/spatial/test_bunny_view_depth_headroom.cpp`, `tests/spatial/test_view_aligned_splitter.cpp`, `.ignore/benchmark_results/`) — plan: .ignore/implementation/plan_depth_sweep_cache_perf_recheck.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Performance figures cited in tracker notes carry a sample count and a spread, not a single number.
     - Confirm or restate the record cache's depth-sweep win with statistically sound sampling (feeds the open `depth-sweep-latency-budget` goal).
@@ -334,7 +334,7 @@
     - [ ] `stale-hit-tests`: one adversarial invalidation test per cache, in the style of TestAdversarialMutation.
   - **Done when:** each cache carries either a written exactness argument or a passing adversarial invalidation test.
 
-- [ ] **geometry-pins-for-staleness-blind-spot**: structural invariants (reachability, permutation, conservation) pass on a tree built from STALE geometry — the stale-probe cache produced zero structural failures and was exposed only by explicit geometry pins (Difficulty: Low, Effort: Medium — `tests/spatial/`)
+- [ ] **geometry-pins-for-staleness-blind-spot**: structural invariants (reachability, permutation, conservation) pass on a tree built from STALE geometry — the stale-probe cache produced zero structural failures and was exposed only by explicit geometry pins (Difficulty: Low, Effort: Medium — `tests/spatial/`) — plan: .ignore/implementation/plan_geometry_pins_for_staleness_blind_spot.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Suites that rebuild over mutated input assert on geometry that depends on the mutation, not only on structure.
     - Latent cache/derivation staleness becomes visible to existing invariant suites.
@@ -344,7 +344,7 @@
   - **Done when:** every rebuild-after-mutation test asserts at least one geometry value derived from the mutated data.
   - **Note:** demonstrated in the prim-rec red-proof run (old cache, new test): `FAILED: 7 of 463 checks` — all 7 in the new group's identity/geometry pins; VerifyReachability and the permutation checks stayed green on the stale tree.
 
-- [ ] **nested-build-threadlocal-precondition**: `BuildCtx::recs` aliases `gPrimRecs.data()` while `PrepareArena` can `resize()` that thread_local buffer — a nested `Build*` call on the SAME thread (unreachable today: the build path has no callbacks) would dangle the alias and corrupt silently (Difficulty: Low, Effort: Low — `src/spatial/SplitConstrainedBuilder.cpp`)
+- [ ] **nested-build-threadlocal-precondition**: `BuildCtx::recs` aliases `gPrimRecs.data()` while `PrepareArena` can `resize()` that thread_local buffer — a nested `Build*` call on the SAME thread (unreachable today: the build path has no callbacks) would dangle the alias and corrupt silently (Difficulty: Low, Effort: Low — `src/spatial/SplitConstrainedBuilder.cpp`) — plan: .ignore/implementation/plan_nested_build_threadlocal_precondition.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The re-entrancy claim is precise: per-thread buffers make builds safe ACROSS threads, not re-entrant on one thread.
     - A future refactor that introduces same-thread nesting trips a loud assert instead of silent UB.
@@ -378,7 +378,7 @@
   - **Note:** the recovery reconstructs the camera as the intersection of two opposite corner rays and the view axis as the sum of the two point-symmetric central pixels. That is exact only for `jitterSeed == 0`; anything else silently shifts the axis, which shifts the whole depth interval rather than failing loudly.
   - **Status:** All three sub-tasks implemented and verified — 55/55 CTest suites green (plan: `.ignore/implementation/plan_view_depth_pose_recovery_heuristic.md`). The cached-ray overload now takes `const Camera3D& camera` as its second parameter, the depth family computes `ComputeViewDepthInterval(camera, sceneBounds)`, and `RecoverViewPose` plus its `Dot3` helper are deleted. Exactness is asserted BIT-EXACT — `viewDepthBestDistance == interval.DepthAt(viewDepthBestT)`, suite-reported delta `0.00e+00` — in `TestViewDepthSweepCoverage` and in the new `TestViewDepthJitteredGridExactness` at jitter seeds 0, 1, and 0xC0FFEE. Deliberate behavior change: the ray span's shape no longer gates the depth label (the old "non-square span => no depth label" rule existed only because pose recovery needed central pixels); `TestViewDepthUnusableRayGridFallsBack` was replaced by `TestViewDepthFallbackContract`, where the remaining no-label fallback is a degenerate camera-derived interval. Two follow-ups this work surfaced are tracked below: `camera-ray-grid-coherence-guard` and `jitter-label-stability`.
 
-- [ ] **camera-ray-grid-coherence-guard**: Tripwire for the new caller precondition that `EvaluateViewpointWithCachedRays`'s `camera` must be the pose that framed its `cachedRays` (Difficulty: Low, Effort: Low — `src/spatial/OptimalSliceEvaluator.cpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`)
+- [ ] **camera-ray-grid-coherence-guard**: Tripwire for the new caller precondition that `EvaluateViewpointWithCachedRays`'s `camera` must be the pose that framed its `cachedRays` (Difficulty: Low, Effort: Low — `src/spatial/OptimalSliceEvaluator.cpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`) — plan: .ignore/implementation/plan_camera_ray_grid_coherence_guard.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - A stale camera paired with a reused ray buffer is caught loudly in developer builds instead of silently producing a wrong depth label.
     - The precondition is enforced or tripped, not only documented on the overload.
@@ -389,7 +389,7 @@
   - **Done when:** a mismatched (camera, rays) pair is caught in at least debug builds, with a test demonstrating it.
   - **Note:** the pre-change design recovered the pose FROM the rays precisely so the two could never disagree (its code comment called a stale-camera label "silently wrong geometry -- worse than no label at all"). `view-depth-pose-recovery-heuristic` moved that responsibility to the caller because the recovery was jitter-incorrect. Every current call site passes the framing camera today, but `BatchDataCollector` reuses ONE ray buffer across poses, so the stale-camera path is a plausible future mistake with no tripwire.
 
-- [ ] **jitter-label-stability**: Measure how much the winning split label itself moves under sub-pixel ray-grid jitter now that the depth interval is exact for every seed (Difficulty: Low, Effort: Medium — `tests/spatial/test_optimal_slice_evaluator.cpp`, `.ignore/benchmark_results/`)
+- [ ] **jitter-label-stability**: Measure how much the winning split label itself moves under sub-pixel ray-grid jitter now that the depth interval is exact for every seed (Difficulty: Low, Effort: Medium — `tests/spatial/test_optimal_slice_evaluator.cpp`, `.ignore/benchmark_results/`) — plan: .ignore/implementation/plan_jitter_label_stability.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The argmin label (`viewDepthBestT`, `bestAxis`) is either proven stable across jitter seeds or explicitly documented as sampling-noise-sensitive.
     - The dataset-generation policy (single unjittered grid, `jitterSeed = 0`) is a recorded decision rather than an accident.
@@ -410,3 +410,15 @@
     - [ ] `tight-child-box-audit`: Confirm the recomputed tight child boxes still satisfy oracle parity after the classification change.
   - **Done when:** instance classification is extent-aware, the straddle policy is documented, and oracle parity against `BruteForceIndex` still holds.
   - **Note:** the proxy feeds `PartitionTrianglesViewDepth` one degenerate triangle per object at its box centre, so the splitter classifies a point rather than a box. Oracle parity is unaffected because the visible set is preserved, but partition QUALITY is — a box straddling the plane lands entirely on one side. The cull boxes are safe: they are separately recomputed tight from the real boxes. Only the Near/Far split is coarse.
+
+## Real-Data Pipeline Runners & Architectural Remediation (2026-10-06): mirrors of `todo.md`
+
+> Master entries, the Heightened Test Protocol (HTP) and the verified findings live in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md) under *Real-Data Pipeline Runners & Architectural Remediation (2026-10-06 investigation)*. Tick here only when the master entry is ticked.
+
+- [ ] **split-family-registry**: One `ISplitFamily` interface + shared scorer + `.nospfam` sidecar; axis and view-depth families moved behind it bit-identically — plan: [`.ignore/implementation/plan_split_family_registry.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_split_family_registry.md) — mirror of `todo.md`
+- [ ] **camera-frame-split-family**: Planes with camera right / up / forward normals (screen left|right, top|bottom, depth); equivariance-tested — plan: [`.ignore/implementation/plan_camera_frame_split_family.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_camera_frame_split_family.md) — mirror of `todo.md`
+- [ ] **view-depth-camera-to-object-slide**: Forward-axis plane slid over the full camera-to-object range at 64 stations; cost curve with the degenerate camera-side zone labeled — plan: [`.ignore/implementation/plan_view_depth_camera_to_object_slide.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_depth_camera_to_object_slide.md) — mirror of `todo.md`
+- [ ] **free-oriented-split-family**: Icosphere normals (+ world axes) × offsets with angle diagnostics; implements `oriented-label-generation` — plan: [`.ignore/implementation/plan_free_oriented_split_family.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_free_oriented_split_family.md) — mirror of `todo.md`
+- [ ] **pca-split-family**: Planes along the mesh's principal axes under the shared metric, with a frame-stability flag — plan: [`.ignore/implementation/plan_pca_split_family.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_pca_split_family.md) — mirror of `todo.md`
+- [ ] **multi-level-mixed-family-labels**: Depth 1–3 label trees where each node picks the best candidate across all families — plan: [`.ignore/implementation/plan_multi_level_mixed_family_labels.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_multi_level_mixed_family_labels.md) — mirror of `todo.md`
+- [ ] **neural-index-real-predictor**: `NOSPNeuralIndex` requires an injected predictor; heuristic renamed `DominantAxisIndex`; instance culling-cost labels + oracle benchmarked on bunny instances — plan: [`.ignore/implementation/plan_neural_index_real_predictor.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_neural_index_real_predictor.md) — mirror of `todo.md`

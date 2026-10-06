@@ -18,7 +18,7 @@
 | **Stage 8** | `viewpoint-coverage-radar` | Render HUD | 🟢 Completed | 94 checks | Passed |
 | **Stage 9** | `raylib-instanced-renderer` | Render Engine | 🟢 Completed | 220 checks | Zero-Alloc |
 | **Stage 10** | `interactive-viewer-templates` | Render Presets | 🟢 Completed | 15 checks | Presets Ready |
-| **Stage 11** | `nosp-neural-index` | Spatial Index | 🟢 Completed | 1,014 checks | 100% Oracle Parity |
+| **Stage 11** | `nosp-neural-index` | Spatial Index | 🟡 Parity only: **no network inside** | 1,014 checks | 100% Oracle Parity (dominant-axis heuristic; see `neural-index-real-predictor`) |
 | **Stage 12** | `tinybvh-backend` | Spatial Index | 🟢 Completed | 806 checks | 100% Oracle Parity |
 | **Stage 13** | `model1-generalizer-trainer` | ML Training | 🟢 Completed | 4 tests | Loss Validated |
 | **Stage 14** | `offline-headroom-evaluator` | Headroom Eval | 🔴 **M2 FAIL** | 29 checks | **η −3.31 / −0.29 vs 0.85** |
@@ -26,7 +26,13 @@
 
 **Total Progress:** 15 / 15 Stages Completed (100.0%)
 
-> **⚠ 2026-10-06 — "15/15 stages" is NOT "the goal is done."** These are *implementation* stages, not the project's *milestone gates*. Against `todo.md`'s M0–M4: **M0 ✓, M1 ✓, M2 🔴 FAIL (evaluated 2026-10-06, mean η −3.3088 interleaved / −0.2889 cap-holdout vs the 0.85 gate), M3 ✗ not started, M4 ✗ not started.** Several stage rows were previously marked green before the backing code existed — see the audit note on Stage 14. Treat this table as build status only.
+> **⚠ 2026-10-06 — "15/15 stages" is NOT "the goal is done."** These are *implementation* stages, not the project's *milestone gates*. Against `todo.md`'s M0–M4: **M0 ✓, M1 🔴 REOPENED, M2 🔴 FAIL — unattributable (evaluated 2026-10-06, mean η −3.3088 interleaved / −0.2889 cap-holdout vs the 0.85 gate), M3 ✗ not started, M4 ✗ not started.** Several stage rows were previously marked green before the backing code existed — see the audit note on Stage 14. Treat this table as build status only.
+
+> **⚠ 2026-10-06 (later), investigation:**
+> - **M1 is reopened.** Its gate requires the Stanford Bunny, but every dataset ever collected came from `GenerateSyntheticScene` (`DatagenMain.cpp:223-224`: 600 triangles for the canonical v2 file, 64 for v1).
+> - **The M2 FAIL cannot be attributed to the method.** It was measured on that synthetic scene, and with a checkpoint trained on the v1 file but graded on the v2 file (the run manifest recorded `dataset.exists: false`, so nothing caught it).
+> - **No Stage 1–15 result has exercised a trained model at runtime.** `NeuralRuntimeDemo` uses a `StubPredictor`, `NOSPNeuralIndex` has no network, and `PredictionCache`/`SplitStabilizer`/`ShouldRefit` are wired into nothing.
+> - **Remediation plan:** `todo.md` → *Real-Data Pipeline Runners & Architectural Remediation (2026-10-06 investigation)*, 19 entries, all with plans. Critical path: `orbit-repulsion-relaxation` → `bunny-ground-truth-dataset` → `dataset-fingerprint-chain` → `headroom-ceiling-precheck` → `m2-rerun-on-bunny`.
 
 ---
 

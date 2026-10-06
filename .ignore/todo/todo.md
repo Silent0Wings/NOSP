@@ -90,12 +90,14 @@ flowchart LR
 **Critical path (longest chain to a first defensible result):**
 `spec-contract-reconciliation` → `scripts-specialization-scaffolding` → `core-geometry-math` → `instrumented-traversal-kernel` → `split-constrained-bvh-builder` → `viewpoint-metric-profiler` → `optimal-slice-evaluator` → `batch-data-collector` → `dataset-preprocessor` → `model1-generalizer` → `offline-headroom-evaluator` (**M2: proves or disproves the core hypothesis offline, before any runtime work**).
 
+> **2026-10-06 re-route:** the chain above ran on a synthetic scene and a train/eval-mismatched checkpoint, so M1 is reopened and M2's FAIL is unattributable. The current critical path is `orbit-repulsion-relaxation` → `bunny-ground-truth-dataset` → `dataset-fingerprint-chain` → `headroom-ceiling-precheck` → `m2-rerun-on-bunny`, with `split-family-registry` → split families → `family-comparison-report` in parallel. See the section *Real-Data Pipeline Runners & Architectural Remediation (2026-10-06 investigation)* at the end of this file.
+
 ### Milestone Exit Gates
 
 | Gate | Exit criterion |
 |---|---|
 | **M0 — Buildable skeleton** | `cmake --build build --config Release` succeeds with 0 warnings on MSVC; `ctest` runs ≥ 1 test per module; all spec conflicts in `spec-contract-reconciliation` resolved |
-| **M1 — Ground-truth dataset** | ≥ 5,000 `(pose, cost-vector, best-split)` records for the Stanford Bunny, reproducible bit-for-bit from a seed; every baseline backend at 100% oracle parity |
+| **M1 — Ground-truth dataset** | ≥ 5,000 `(pose, cost-vector, best-split)` records for the Stanford Bunny, reproducible bit-for-bit from a seed; every baseline backend at 100% oracle parity. **🔴 REOPENED 2026-10-06:** the dataset that satisfied this gate (`m1_dataset_5000.nospds`) was collected on a 600-triangle synthetic scene (`DatagenMain.cpp:223-224`), not the bunny. Owner: `bunny-ground-truth-dataset`. |
 | **M2 — Offline hypothesis check** | On held-out views, Model 1 efficiency ratio ≥ 85% of SAH→optimum headroom (`supervised_brute_force_search_pipeline.md` §5) |
 | **M3 — Real-time integration** | Interactive app switches between all backends live; neural path at 0 per-frame heap allocations; inference < 0.1 ms on CPU |
 | **M4 — Publishable comparison** | Automated report shows the full scenario × backend matrix with confidence intervals; `performance-acceptance-gate` passes or the shortfall is documented |
@@ -106,7 +108,7 @@ flowchart LR
 
 ### Phase 0: Architecture Scaffolding, Contracts & Foundations
 
-- [ ] 🆕 **spec-contract-reconciliation**: Resolve conflicting definitions across specs, code, and plans before any implementation freezes them into headers (Difficulty: Low, Effort: Low — `.ignore/architectural_solution.md`, `include/nosp/Core.hpp`, `.agents/AGENTS.md`) — plan: _pending_
+- [ ] 🆕 **spec-contract-reconciliation**: Resolve conflicting definitions across specs, code, and plans before any implementation freezes them into headers (Difficulty: Low, Effort: Low — `.ignore/architectural_solution.md`, `include/nosp/Core.hpp`, `.agents/AGENTS.md`) — plan: .ignore/implementation/plan_spec_contract_reconciliation.md (Stage 1, Item 1)
   - **Depends on:** none (do this first)
   - **Targeted Goals:**
     - Give every cross-module contract (pose record, feature vector, split range, cost function, artifact names) exactly one authoritative definition.
@@ -152,7 +154,7 @@ flowchart LR
     - [ ] `compile-smoke`: Add a translation unit that includes every public header, so a broken stub fails the build.
   - **Done when:** all headers compile standalone (include-what-you-use check) under `/W4` (MSVC) and `-Wall -Wextra` (Clang).
 
-- [ ] **scripts-modular-folder-restructure**: Restructure loose root scripts in `scripts/` into specialized, focused sub-directories grouped by operational domain (Difficulty: Low, Effort: Low — `scripts/`)
+- [ ] **scripts-modular-folder-restructure**: Restructure loose root scripts in `scripts/` into specialized, focused sub-directories grouped by operational domain (Difficulty: Low, Effort: Low — `scripts/`) — plan: .ignore/implementation/plan_scripts_modular_folder_restructure.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Organize 20+ root script files into domain-focused subdirectories (`build/`, `setup/`, `run/`, `dashboard/`, `ml/`).
     - Provide thin delegation wrappers at `scripts/` root to maintain backwards compatibility with existing CI/developer habits.
@@ -172,7 +174,7 @@ flowchart LR
     - [ ] `scripts-index-documentation`: Update `scripts/README.md` index and add root delegation wrappers for backwards compatibility.
   - **Done when:** all scripts are organized into focused subfolders, root wrappers forward correctly, and all scripts execute cleanly from repo root.
 
-- [ ] **root-directory-hygiene-cleanup**: Relocate loose scratch scripts, third-party vendor zips/installers, and misplaced task docs out of repository root (Difficulty: Low, Effort: Low — root directory)
+- [ ] **root-directory-hygiene-cleanup**: Relocate loose scratch scripts, third-party vendor zips/installers, and misplaced task docs out of repository root (Difficulty: Low, Effort: Low — root directory) — plan: .ignore/implementation/plan_root_directory_hygiene_cleanup.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Clean repository root of loose files that violate architectural working directory constraints (.agents/AGENTS.md).
     - Move files to their sanctioned domain directories while preserving canonical project root files (`.gitignore`, `CMakeLists.txt`, `README.md`, `REFERENCES.md`).
@@ -208,7 +210,7 @@ flowchart LR
     - [ ] `pin-raylib-version`: Replace `GIT_TAG master` with a pinned release tag for reproducibility.
   - **Done when:** a clean configure + build of all targets succeeds, and the build log shows every `.cpp` under `src/` compiled exactly once.
 
-- [ ] 🆕 **unit-test-framework**: Add GoogleTest + CTest with per-module test executables and allocation-tracking utilities (Difficulty: Low, Effort: Low — `tests/`, `CMakeLists.txt`) — plan: _pending_
+- [ ] 🆕 **unit-test-framework**: Add GoogleTest + CTest with per-module test executables and allocation-tracking utilities (Difficulty: Low, Effort: Low — `tests/`, `CMakeLists.txt`) — plan: .ignore/implementation/plan_unit_test_framework.md (Stage 1, Item 1)
   - **Depends on:** `cmake-target-architecture`
   - **Targeted Goals:**
     - Give every module a home for unit, parity, and property tests; currently the repository has no test target at all.
@@ -239,7 +241,7 @@ flowchart LR
     - [ ] `math-tests`: Property tests with randomized rays/boxes checked against a reference double-precision implementation.
   - **Done when:** 100% of math functions have tests, including degenerate cases (zero-extent boxes, grazing rays, NaN inputs rejected).
 
-- [ ] 🆕 **shared-frustum-extractor**: Promote Gribb–Hartmann frustum extraction to a headless, shared module (Difficulty: Low, Effort: Low — `include/nosp/render/FrustumExtractor.hpp`, `src/render/FrustumExtractor.cpp`) — plan: _pending_
+- [ ] 🆕 **shared-frustum-extractor**: Promote Gribb–Hartmann frustum extraction to a headless, shared module (Difficulty: Low, Effort: Low — `include/nosp/render/FrustumExtractor.hpp`, `src/render/FrustumExtractor.cpp`) — plan: .ignore/implementation/plan_shared_frustum_extractor.md (Stage 1, Item 1)
   - **Depends on:** `core-geometry-math`
   - **Spec:** arch §3.5
   - **Targeted Goals:**
@@ -275,7 +277,7 @@ flowchart LR
   - **Done when:** `nosp_datagen` loads the bunny and reports the triangle count and bounds with no window created.
   - **Status:** **DONE and verified.** `nosp_datagen --check-mesh` loads the resolved bunny and prints `vertices 2503`, `triangles 4968`, `rejectedFaces 0`, the AABB min/max/centre and `radius 0.124688`, then exits 0 **before** any `--out` requirement, any `OrbitRig`, any collection work and any chance of a window. `nosp_mesh_asset_tests` passes 62 checks; full CTest is 38/38 green.
 
-- [ ] 🆕 **test-scene-generator**: Deterministic multi-instance scenes for culling baselines, parity tests, and benchmarks (Difficulty: Low, Effort: Low — `include/nosp/benchmark/SceneGenerator.hpp`, `src/benchmark/SceneGenerator.cpp`) — plan: _pending_
+- [ ] 🆕 **test-scene-generator**: Deterministic multi-instance scenes for culling baselines, parity tests, and benchmarks (Difficulty: Low, Effort: Low — `include/nosp/benchmark/SceneGenerator.hpp`, `src/benchmark/SceneGenerator.cpp`) — plan: .ignore/implementation/plan_test_scene_generator.md (Stage 1, Item 1)
   - **Depends on:** `mesh-asset-pipeline`, `run-config-and-determinism`
   - **Targeted Goals:**
     - Provide repeatable instance sets (transforms plus world AABBs) at controllable scales and distributions.
@@ -286,7 +288,7 @@ flowchart LR
     - [ ] `scene-serialization`: Save and load scenes in binary form, so that benchmarks replay identical inputs across runs.
   - **Done when:** the same seed produces byte-identical scene files on two runs.
 
-- [ ] 🆕 **run-config-and-determinism**: Typed run configuration, seeding, and provenance manifests for every offline tool (Difficulty: Low, Effort: Low — `include/nosp/Config.hpp`, `src/Config.cpp`) — plan: _pending_
+- [ ] 🆕 **run-config-and-determinism**: Typed run configuration, seeding, and provenance manifests for every offline tool (Difficulty: Low, Effort: Low — `include/nosp/Config.hpp`, `src/Config.cpp`) — plan: .ignore/implementation/plan_run_config_and_determinism.md (Stage 1, Item 1)
   - **Depends on:** `scripts-specialization-scaffolding`
   - **Targeted Goals:**
     - Make every dataset, model, and benchmark traceable to its exact configuration, seed, and git revision.
@@ -297,7 +299,7 @@ flowchart LR
     - [ ] `provenance-manifest`: Write `manifest.json` next to every output, containing the config echo, git SHA (via a CMake-configured header), timestamp, compiler, and record count.
   - **Done when:** any dataset can be regenerated bit-identically from its manifest alone.
 
-- [ ] 🆕 **strict-warning-flags-enforcement**: Enforce the `plan_view_aligned_depth_slicing` plan's clean-compilation acceptance criterion — zero warnings under MSVC `/W4` and Clang `-Wall -Wextra` — because the build currently sets no warning flags at all, so the criterion is neither enforced nor verified (Difficulty: Low, Effort: Low — `CMakeLists.txt`) — plan: _pending_
+- [ ] 🆕 **strict-warning-flags-enforcement**: Enforce the `plan_view_aligned_depth_slicing` plan's clean-compilation acceptance criterion — zero warnings under MSVC `/W4` and Clang `-Wall -Wextra` — because the build currently sets no warning flags at all, so the criterion is neither enforced nor verified (Difficulty: Low, Effort: Low — `CMakeLists.txt`) — plan: .ignore/implementation/plan_strict_warning_flags_enforcement.md (Stage 1, Item 1)
   - **Depends on:** `cmake-target-architecture`
   - **Targeted Goals:**
     - Apply warning flags to first-party code and promote them to errors where the toolchain allows.
@@ -312,6 +314,7 @@ flowchart LR
 ### Phase 1: Viewpoint Sampling & Ground-Truth Data Engine
 
 - [x] **camera-orbit-generator**: Generate spherical camera orbit poses around target 3D meshes using Fibonacci spiral and spherical coordinates with Raylib Camera3D (Difficulty: Medium, Effort: Medium — `src/camera/OrbitRig.cpp`, `include/nosp/camera/OrbitRig.hpp`) — plan: `.ignore/implementation/plan_camera_orbit_generator.md` (Stage 1, Item 1)
+  - **⚠ Behaviour gap (2026-10-06):** the "50–100 annealed repulsion steps" below are **not implemented**. `OrbitRig.cpp:141-160` is a raw golden-angle spiral, and a grep for `repuls|relax|thomson|tammes` finds nothing. This violates `design_intent.md` §2. Owned by `orbit-repulsion-relaxation`.
   - **Depends on:** `core-geometry-math`, `mesh-asset-pipeline`
   - **Spec:** `.ignore/Camera sampling/camera_viewpoint_sampling.md`
   - **Targeted Goals:**
@@ -454,6 +457,7 @@ flowchart LR
     - [x] `progress-telemetry`: Report views/s, ETA, and running mean headroom.
     - [x] `collector-tests`: 1-thread and N-thread output must be byte-identical.
   - **Done when:** ≥ 5,000 records are collected and validated (M1), and the thread-count invariance test passes. **[M1 evidence: `.ignore/benchmark_results/m1_dataset_5000.nospds` — 5,000 records, crc32=0x3A9793EA, Python loader validates field-exact]**
+  - **⚠ Evidence invalid for M1 (2026-10-06):** the collector code is sound and stays ticked, but every dataset it has produced came from `GenerateSyntheticScene` (64 triangles for v1, 600 triangles for the current v2 `0xA184FB77`), never the bunny. The evidence above does not satisfy M1's "for the Stanford Bunny". Re-collection on the bunny is owned by `bunny-ground-truth-dataset`.
 
 - [x] 🆕 **hierarchical-split-recursion**: Extend ground truth from a single root split to greedy top-down labels up to depth D (Difficulty: Hard, Effort: Medium — `src/spatial/HierarchicalLabeler.cpp`, `include/nosp/spatial/HierarchicalLabeler.hpp`) — spec decision: [`ambiguity_hierarchical_recursion.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_hierarchical_recursion.md) — plan: `.ignore/implementation/plan_hierarchical_split_recursion.md`
   - **Depends on:** `batch-data-collector`
@@ -477,20 +481,20 @@ flowchart LR
     - [ ] `resume-checkpoint-parity`: the hierarchical sidecar honours `--resume`/checkpoint semantics the same way the flat file does.
     - [ ] `determinism-contract`: same seed/config produces byte-identical `.hier` output regardless of thread count, mirroring the flat collector's contract.
 
-- [ ] **hierarchical-dataset-python-reader**: Python/numpy mirror of the `NOSPHIE` v1 hierarchical format so the training pipeline can consume multi-level records (Difficulty: Low, Effort: Low — `tools/training/`)
+- [ ] **hierarchical-dataset-python-reader**: Python/numpy mirror of the `NOSPHIE` v1 hierarchical format so the training pipeline can consume multi-level records (Difficulty: Low, Effort: Low — `tools/training/`) — plan: .ignore/implementation/plan_hierarchical_dataset_python_reader.md (Stage 1, Item 1)
   - **Why:** `HierarchicalDatasetFile` is C++-only today; the flat format has a numpy structured dtype with an `itemsize` assert (`dataset-schema-contract`), and `recursive-node-wise-predictor` cannot train until the hierarchical records are readable from Python.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `numpy-dtype-mirror`: structured dtypes for the 64-byte header, 52-byte view and 684-byte node records with an `itemsize` assert, generated from the same field list.
     - [ ] `crc-and-structure-validation`: reader rejects bit-flips, wrong version/recordSize/candidateCount and malformed parent links with actionable messages, in the C++ reader's validation order.
     - [ ] `cross-language-round-trip`: pytest reads a fixture written by `HierarchicalDatasetFile::Write` field-exact (incl. +inf leaf costs).
 
-- [ ] **hierarchical-footprint-threshold-tuning**: The depth-clamp bands `footprintSmallMax = 0.06` / `footprintMediumMax = 0.30` are unvalidated defaults (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalLabeler.hpp`, `tests/spatial/test_hierarchical_labeler.cpp`)
+- [ ] **hierarchical-footprint-threshold-tuning**: The depth-clamp bands `footprintSmallMax = 0.06` / `footprintMediumMax = 0.30` are unvalidated defaults (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalLabeler.hpp`, `tests/spatial/test_hierarchical_labeler.cpp`) — plan: .ignore/implementation/plan_hierarchical_footprint_threshold_tuning.md (Stage 1, Item 1)
   - **Why:** the suite forces each band synthetically instead of exercising the defaults, and the only real number ever measured was one synthetic scene at footprint 0.1641 (band D=2). Whether real bunny-orbit poses ever land in the D=1 or D=3 bands under these defaults is unknown — yet the resolved spec requires small/distant -> D=1 and large/near -> D=3, so the defaults are load-bearing for the spec's qualitative behavior.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `measure-orbit-footprints`: record the footprint distribution across the real bunny orbit (48 poses, `rayGrid = 64`).
     - [ ] `band-calibration`: re-tune the two thresholds so near/far poses land in the intended D bands, or document the measured distribution as the justification for keeping them.
 
-- [ ] **hierarchical-export-write-diagnostics**: `HierarchicalDatasetFile::Write` returns a bare `bool`, so a refused write is indistinguishable from an I/O failure (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalDatasetExporter.hpp`, `src/spatial/HierarchicalDatasetExporter.cpp`)
+- [ ] **hierarchical-export-write-diagnostics**: `HierarchicalDatasetFile::Write` returns a bare `bool`, so a refused write is indistinguishable from an I/O failure (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalDatasetExporter.hpp`, `src/spatial/HierarchicalDatasetExporter.cpp`) — plan: .ignore/implementation/plan_hierarchical_export_write_diagnostics.md (Stage 1, Item 1)
   - **Why:** `Read` has a full actionable-`outError` contract while `Write` silently refuses (wrong cost-vector size, unopenable path) — a caller cannot tell "your data is malformed" from "the disk is full".
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `out-error-channel`: give `Write` the same `std::string* outError` contract as `Read`, one actionable sentence per refusal path.
@@ -593,7 +597,7 @@ flowchart LR
   - **Done when:** every demo executable has a `--smoke <frames>` path and a CTest entry that runs it under a timeout.
   - **Note:** found by accident. `src/spatial/TinyBVHDemo.cpp` had a `--smoke` flag whose loop condition was `while (smokeMode || !WindowShouldClose())` — an unconditional infinite loop under smoke mode, which also ignored any frame count. It hung until killed. Any hand-rolled smoke flag is a candidate for the same defect, which is exactly why the convention should be one shared shape and every target covered by a timeout-bounded test.
 
-- [ ] **orbit-rig-demo-early-return-skips-teardown**: `src/camera/OrbitRigDemo.cpp` returns `1` from INSIDE the frame loop when pose regeneration yields no poses (`if (poses.empty()) return 1;`), skipping `UnloadModel(bunnyModel)` and `CloseWindow()` — the smoke path can never reach it (smoke mode presses no keys), so it is an untested clean-shutdown hole violating the strict-RAII invariant (Difficulty: Low, Effort: Low — `src/camera/OrbitRigDemo.cpp`)
+- [ ] **orbit-rig-demo-early-return-skips-teardown**: `src/camera/OrbitRigDemo.cpp` returns `1` from INSIDE the frame loop when pose regeneration yields no poses (`if (poses.empty()) return 1;`), skipping `UnloadModel(bunnyModel)` and `CloseWindow()` — the smoke path can never reach it (smoke mode presses no keys), so it is an untested clean-shutdown hole violating the strict-RAII invariant (Difficulty: Low, Effort: Low — `src/camera/OrbitRigDemo.cpp`) — plan: .ignore/implementation/plan_orbit_rig_demo_early_return_skips_teardown.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Every exit path after `InitWindow` runs the full `UnloadModel`/`CloseWindow` teardown before returning.
     - The failure is signalled without leaking GPU/window resources.
@@ -601,7 +605,7 @@ flowchart LR
     - [ ] `route-failure-through-teardown`: replace the in-loop `return 1` with a failure flag + `break`, then `return 1` after the normal teardown block (and suppress the `SMOKE OK` marker on that path).
   - **Done when:** no `return` statement exists between `InitWindow` and `CloseWindow`, and the degenerate-pose path still exits non-zero without printing `SMOKE OK`.
 
-- [ ] **oriented-split-demo-rebuilds-index-every-frame**: `src/spatial/OrientedSplitDemo.cpp` calls `BuildFrame(...)` + `oriented.SetOrientation(normal)` + `oriented.Build(boxes)` unconditionally at the top of EVERY render frame although its own comment says "Rebuild the oriented frame + index whenever the normal changed" — a full per-frame index rebuild (heap allocations in the render loop, violating the zero-allocation invariant) even when no key changed the normal (Difficulty: Low, Effort: Low — `src/spatial/OrientedSplitDemo.cpp`)
+- [ ] **oriented-split-demo-rebuilds-index-every-frame**: `src/spatial/OrientedSplitDemo.cpp` calls `BuildFrame(...)` + `oriented.SetOrientation(normal)` + `oriented.Build(boxes)` unconditionally at the top of EVERY render frame although its own comment says "Rebuild the oriented frame + index whenever the normal changed" — a full per-frame index rebuild (heap allocations in the render loop, violating the zero-allocation invariant) even when no key changed the normal (Difficulty: Low, Effort: Low — `src/spatial/OrientedSplitDemo.cpp`) — plan: .ignore/implementation/plan_oriented_split_demo_rebuilds_index_every_frame.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The rebuild happens only when `yawRad`/`pitchRad` actually changed this frame (or the state is dirty).
     - Steady-state frames perform zero heap allocations in the loop.
@@ -610,7 +614,7 @@ flowchart LR
     - [ ] `reserve-query-buffers`: confirm `visible`/`visibleFlag` are reserved once outside the loop (they appear to be; keep it that way).
   - **Done when:** an idle smoke run rebuilds the index exactly once (first frame), and rotating with Q/E/W/S still updates the visualization correctly.
 
-- [ ] **demo-missing-algorithm-includes**: `src/camera/OrbitRigDemo.cpp`, `src/spatial/OrientedSplitDemo.cpp` and `src/render/PartitionGizmoDemo.cpp` use `std::clamp`/`std::fill`/`std::min`/`std::max` but never `#include <algorithm>` — they compile only through transitive includes pulled in by raylib/std headers, so a header cleanup anywhere breaks them (the other 13 `*Demo.cpp` files include it directly) (Difficulty: Low, Effort: Low — `src/camera/OrbitRigDemo.cpp`, `src/spatial/OrientedSplitDemo.cpp`, `src/render/PartitionGizmoDemo.cpp`)
+- [ ] **demo-missing-algorithm-includes**: `src/camera/OrbitRigDemo.cpp`, `src/spatial/OrientedSplitDemo.cpp` and `src/render/PartitionGizmoDemo.cpp` use `std::clamp`/`std::fill`/`std::min`/`std::max` but never `#include <algorithm>` — they compile only through transitive includes pulled in by raylib/std headers, so a header cleanup anywhere breaks them (the other 13 `*Demo.cpp` files include it directly) (Difficulty: Low, Effort: Low — `src/camera/OrbitRigDemo.cpp`, `src/spatial/OrientedSplitDemo.cpp`, `src/render/PartitionGizmoDemo.cpp`) — plan: .ignore/implementation/plan_demo_missing_algorithm_includes.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Every demo TU includes what it uses (IWYU); no reliance on transitive `<algorithm>`.
   - **Sub-Tasks & Implementation Steps:**
@@ -625,7 +629,7 @@ flowchart LR
     - [ ] `unify-edge-parse`: decide one rule (recommend: non-positive/non-numeric → 1 frame, matching the shared convention) and apply it to `InstancedRendererDemo`'s `Options::ok` path; keep `ViewerPresetsDemo`'s min-3 clamp but document it as a deliberate specialization in its usage comment.
   - **Done when:** `--smoke 0`, `--smoke -5`, `--smoke abc` all run at least 1 frame in every demo and the audit note in the plan file records the rule.
 
-- [ ] **verify-cmake-smoke-block-not-lost**: mid-session a `demo-asset-coverage-across-demos` CTest block (`smoke_nosp_bunny_meshtest`, `smoke_nosp_bunny_procedural` with `--smoke 3`/`--smoke 2`) was appended to `CMakeLists.txt` by a concurrent workstream, and it is now absent from the file with no matching targets anywhere in the tree — confirm that removal was intentional and not a lost concurrent edit (Difficulty: Low, Effort: Low — `CMakeLists.txt`)
+- [ ] **verify-cmake-smoke-block-not-lost**: mid-session a `demo-asset-coverage-across-demos` CTest block (`smoke_nosp_bunny_meshtest`, `smoke_nosp_bunny_procedural` with `--smoke 3`/`--smoke 2`) was appended to `CMakeLists.txt` by a concurrent workstream, and it is now absent from the file with no matching targets anywhere in the tree — confirm that removal was intentional and not a lost concurrent edit (Difficulty: Low, Effort: Low — `CMakeLists.txt`) — plan: .ignore/implementation/plan_verify_cmake_smoke_block_not_lost.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - No concurrent workstream's test registrations are silently dropped from `CMakeLists.txt`.
   - **Sub-Tasks & Implementation Steps:**
@@ -665,7 +669,7 @@ flowchart LR
   - **Done when:** every deallocation form a compiler can emit for over-aligned `new`/`new[]` allocations resolves to a harness replacement, and no closed entry overstates the replaced set.
   - **Note:** no active failure observed — all suites pass on MinGW g++ 16.1.0 — so this is latent and toolchain-dependent: if an emitted sized-aligned delete resolves to a runtime default that frees with plain `free()`, memory from the harness's `_aligned_malloc`-backed aligned `new` goes through the wrong deallocation API on Windows (heap corruption/leak) instead of the harness's `_aligned_free`. Found while auditing the twelve moved definitions during `no-alloc-harness-odr-guard`.
 
-- [ ] **noalloc-guard-comment-names-wrong-symbol**: the ownership-contract comment (`tests/NoAllocTestHarness.hpp`) and the CMake wiring banner promise that forgetting `tests/NoAllocTestHarness.cpp` fails with "unresolved external naming `nosp::test::g_allocCount`", but the reproduced failure names `nosp::test::ResetAllocCounters()`, `nosp::test::CaptureAllocSnapshot()` and `nosp::test::g_failureCount` — `g_allocCount` itself is only touched through the helpers (Difficulty: Low, Effort: Low — `tests/NoAllocTestHarness.hpp`, `CMakeLists.txt`)
+- [ ] **noalloc-guard-comment-names-wrong-symbol**: the ownership-contract comment (`tests/NoAllocTestHarness.hpp`) and the CMake wiring banner promise that forgetting `tests/NoAllocTestHarness.cpp` fails with "unresolved external naming `nosp::test::g_allocCount`", but the reproduced failure names `nosp::test::ResetAllocCounters()`, `nosp::test::CaptureAllocSnapshot()` and `nosp::test::g_failureCount` — `g_allocCount` itself is only touched through the helpers (Difficulty: Low, Effort: Low — `tests/NoAllocTestHarness.hpp`, `CMakeLists.txt`) — plan: .ignore/implementation/plan_noalloc_guard_comment_names_wrong_symbol.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The documented misuse diagnostic is exactly what a mis-wired target actually produces.
     - The guard's promise stays true as the macro evolves.
@@ -675,7 +679,7 @@ flowchart LR
   - **Done when:** the diagnostic described in the comments and an actually reproduced link failure agree verbatim on the named symbols.
   - **Note:** loudness is unaffected — any unresolved `nosp::test::` symbol is unmissable — but this guard's entire product is its failure message, and a comment naming a symbol the linker never prints is the kind of detail that later erodes trust in the contract. Recorded from the `no-alloc-harness-odr-guard` verification pass (the fixer chose to document `g_allocCount` while ld prints the helpers).
 
-- [ ] **expected-violation-pollutes-gate-signature**: `nosp_noalloc_harness_tests` prints `ALLOCATION VIOLATION at ...` on every GREEN run (check (c) deliberately trips `NOSP_EXPECT_NO_ALLOC`), so the one string that must mean "the zero-allocation gate tripped" now also appears in healthy output (Difficulty: Low, Effort: Low — `tests/test_noalloc_harness_multitu.cpp`)
+- [ ] **expected-violation-pollutes-gate-signature**: `nosp_noalloc_harness_tests` prints `ALLOCATION VIOLATION at ...` on every GREEN run (check (c) deliberately trips `NOSP_EXPECT_NO_ALLOC`), so the one string that must mean "the zero-allocation gate tripped" now also appears in healthy output (Difficulty: Low, Effort: Low — `tests/test_noalloc_harness_multitu.cpp`) — plan: .ignore/implementation/plan_expected_violation_pollutes_gate_signature.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - A human scanning `ctest -V` output, or any log/CI grep for `ALLOCATION VIOLATION`, cannot mistake this test's expected line for a real gate trip.
     - The gate's failure signature stays unambiguous across the suite.
@@ -717,7 +721,7 @@ flowchart LR
   - **Done when:** repeated runs under artificial load cannot flip the gate; a real 2x regression still can.
   - **Note:** observed during `prim-rec-cache-fingerprint-robustness`: run 1 of a red-proof matrix failed `ms < kBudgetMs` at 432.49 ms while runs 2–3 of the SAME binary measured 269.84/251.63 ms. Related Windows hazard: relinking a test exe while a previous run's process is still exiting fails with `Permission denied` and self-heals on retry — driver scripts should retry once.
 
-- [ ] **depth-sweep-cache-perf-recheck**: the "-24% on the depth sweep" figure credited to the per-primitive record cache — and the "exact compare is unmeasurable" conclusion that justified replacing the fingerprint — rest on single-run samples with ~2x observed run-to-run spread (Difficulty: Low, Effort: Low — `tests/spatial/test_bunny_view_depth_headroom.cpp`, `tests/spatial/test_view_aligned_splitter.cpp`, `.ignore/benchmark_results/`)
+- [ ] **depth-sweep-cache-perf-recheck**: the "-24% on the depth sweep" figure credited to the per-primitive record cache — and the "exact compare is unmeasurable" conclusion that justified replacing the fingerprint — rest on single-run samples with ~2x observed run-to-run spread (Difficulty: Low, Effort: Low — `tests/spatial/test_bunny_view_depth_headroom.cpp`, `tests/spatial/test_view_aligned_splitter.cpp`, `.ignore/benchmark_results/`) — plan: .ignore/implementation/plan_depth_sweep_cache_perf_recheck.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Performance figures cited in tracker notes carry a sample count and a spread, not a single number.
     - Confirm or restate the record cache's depth-sweep win with statistically sound sampling (feeds the open `depth-sweep-latency-budget` goal).
@@ -737,7 +741,7 @@ flowchart LR
     - [ ] `stale-hit-tests`: one adversarial invalidation test per cache, in the style of TestAdversarialMutation.
   - **Done when:** each cache carries either a written exactness argument or a passing adversarial invalidation test.
 
-- [ ] **geometry-pins-for-staleness-blind-spot**: structural invariants (reachability, permutation, conservation) pass on a tree built from STALE geometry — the stale-probe cache produced zero structural failures and was exposed only by explicit geometry pins (Difficulty: Low, Effort: Medium — `tests/spatial/`)
+- [ ] **geometry-pins-for-staleness-blind-spot**: structural invariants (reachability, permutation, conservation) pass on a tree built from STALE geometry — the stale-probe cache produced zero structural failures and was exposed only by explicit geometry pins (Difficulty: Low, Effort: Medium — `tests/spatial/`) — plan: .ignore/implementation/plan_geometry_pins_for_staleness_blind_spot.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Suites that rebuild over mutated input assert on geometry that depends on the mutation, not only on structure.
     - Latent cache/derivation staleness becomes visible to existing invariant suites.
@@ -747,7 +751,7 @@ flowchart LR
   - **Done when:** every rebuild-after-mutation test asserts at least one geometry value derived from the mutated data.
   - **Note:** demonstrated in the prim-rec red-proof run (old cache, new test): `FAILED: 7 of 463 checks` — all 7 in the new group's identity/geometry pins; VerifyReachability and the permutation checks stayed green on the stale tree.
 
-- [ ] **nested-build-threadlocal-precondition**: `BuildCtx::recs` aliases `gPrimRecs.data()` while `PrepareArena` can `resize()` that thread_local buffer — a nested `Build*` call on the SAME thread (unreachable today: the build path has no callbacks) would dangle the alias and corrupt silently (Difficulty: Low, Effort: Low — `src/spatial/SplitConstrainedBuilder.cpp`)
+- [ ] **nested-build-threadlocal-precondition**: `BuildCtx::recs` aliases `gPrimRecs.data()` while `PrepareArena` can `resize()` that thread_local buffer — a nested `Build*` call on the SAME thread (unreachable today: the build path has no callbacks) would dangle the alias and corrupt silently (Difficulty: Low, Effort: Low — `src/spatial/SplitConstrainedBuilder.cpp`) — plan: .ignore/implementation/plan_nested_build_threadlocal_precondition.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The re-entrancy claim is precise: per-thread buffers make builds safe ACROSS threads, not re-entrant on one thread.
     - A future refactor that introduces same-thread nesting trips a loud assert instead of silent UB.
@@ -780,7 +784,7 @@ flowchart LR
   - **Done when:** the view-depth family derives `zNear` and `zFar` from a passed camera pose and is exact for every jitter seed. — **Done:** 55/55 CTest suites green. Deliberate behavior change: the ray span's shape no longer gates the depth label (the old "non-square span => no depth label" rule existed only because pose recovery needed central pixels); `TestViewDepthUnusableRayGridFallsBack` became `TestViewDepthFallbackContract`, where the remaining no-label fallback is a degenerate camera-derived interval. All three call sites (`BatchDataCollector`, `NeuralRuntimeDemo`, `OptimalSliceEvaluatorDemo`) pass the same camera their ray grid was generated from.
   - **Note:** the pre-change design recovered the pose FROM the rays precisely so the two could never disagree; that recovery was exact only at `jitterSeed == 0`. Two follow-ups this work surfaced are tracked below: `camera-ray-grid-coherence-guard` and `jitter-label-stability`.
 
-- [ ] **camera-ray-grid-coherence-guard**: Tripwire for the new caller precondition that `EvaluateViewpointWithCachedRays`'s `camera` must be the pose that framed its `cachedRays` (Difficulty: Low, Effort: Low — `src/spatial/OptimalSliceEvaluator.cpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`)
+- [ ] **camera-ray-grid-coherence-guard**: Tripwire for the new caller precondition that `EvaluateViewpointWithCachedRays`'s `camera` must be the pose that framed its `cachedRays` (Difficulty: Low, Effort: Low — `src/spatial/OptimalSliceEvaluator.cpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`) — plan: .ignore/implementation/plan_camera_ray_grid_coherence_guard.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - A stale camera paired with a reused ray buffer is caught loudly in developer builds instead of silently producing a wrong depth label.
     - The precondition is enforced or tripped, not only documented on the overload.
@@ -791,7 +795,7 @@ flowchart LR
   - **Done when:** a mismatched (camera, rays) pair is caught in at least debug builds, with a test demonstrating it.
   - **Note:** the old code comment called a stale-camera label "silently wrong geometry -- worse than no label at all". `BatchDataCollector` reuses ONE ray buffer across poses, so the stale-camera path is a plausible future mistake with no tripwire today.
 
-- [ ] **jitter-label-stability**: Measure how much the winning split label itself moves under sub-pixel ray-grid jitter now that the depth interval is exact for every seed (Difficulty: Low, Effort: Medium — `tests/spatial/test_optimal_slice_evaluator.cpp`, `.ignore/benchmark_results/`)
+- [ ] **jitter-label-stability**: Measure how much the winning split label itself moves under sub-pixel ray-grid jitter now that the depth interval is exact for every seed (Difficulty: Low, Effort: Medium — `tests/spatial/test_optimal_slice_evaluator.cpp`, `.ignore/benchmark_results/`) — plan: .ignore/implementation/plan_jitter_label_stability.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The argmin label (`viewDepthBestT`, `bestAxis`) is either proven stable across jitter seeds or explicitly documented as sampling-noise-sensitive.
     - The dataset-generation policy (single unjittered grid, `jitterSeed = 0`) is a recorded decision rather than an accident.
@@ -876,7 +880,7 @@ flowchart LR
 
 ### Phase 2: Machine Learning & Model Training
 
-- [ ] 🆕 **python-training-environment**: Pinned, reproducible Python environment and package layout for `tools/training/` (Difficulty: Low, Effort: Low — `tools/training/pyproject.toml`, `tools/training/nosp_train/`) — plan: _pending_
+- [ ] 🆕 **python-training-environment**: Pinned, reproducible Python environment and package layout for `tools/training/` (Difficulty: Low, Effort: Low — `tools/training/pyproject.toml`, `tools/training/nosp_train/`) — plan: .ignore/implementation/plan_python_training_environment.md (Stage 1, Item 1)
   - **Depends on:** none (can start in parallel with Phase 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `dependency-pinning`: Pin `torch`, `onnx`, `onnxruntime`, `numpy`, `pytest`, and `pyyaml` via `pyproject.toml` plus a lock file.
@@ -1043,7 +1047,7 @@ flowchart LR
     - [x] `prediction-ingest`: Parse the predictions and join them with the dataset by `viewId`. — headerless CSV via `HeadroomEvaluator::ParsePredictionsCsv`; join verified 500/500 and 750/750 unique held-out viewIds matched, 0 unmatched.
     - [ ] `re-scoring`: `BuildWithSplit` with the predicted (continuous) `t` plus `TraceRaySet` on the cached rays. — **NOT DONE AS SPECIFIED; deliberate substitution.** `nosp_eval` instead looks the prediction up in the dataset's precomputed 153-slot cost vector via `LookupCandidateCost` (`axis*51 + round(offset*50)`). This is *exact* rather than approximate (the stored vector was itself produced by `BuildWithSplit` + `TraceRaySet` at dataset-generation time), but it means a prediction is snapped to the 0.02 grid and no fresh BVH is built. If continuous-`t` scoring is ever required, this box stays open.
     - [x] `efficiency-ratio`: Compute `(C_SAH − C_pred)/(C_SAH − C_best)`; exclude views with headroom < 1% and report them separately. — implemented as two *reported populations*: (a) all matched views, (b) headroom ≥ 1%, plus a min/P10/median/mean/P90/max headroom distribution. Not a silent filter — both verdicts are printed.
-    - [ ] `baseline-rows`: Score the median split, PCA split, and random split on the same views for context. — **NOT DONE.** No baseline rows are emitted; only the SAH denominator and the grid optimum are used.
+    - [ ] `baseline-rows`: Score the median split, PCA split, and random split on the same views for context. — **NOT DONE.** No baseline rows are emitted; only the SAH denominator and the grid optimum are used. → Now owned by `headroom-ceiling-precheck` (`eval-baseline-rows`).
     - [x] `distribution-report`: Report the mean, median, P10, and fraction of views where `C_pred > C_SAH` (regressions). — mean/median/P10/P90 + `regressionCount` (`predCost > sahCost`) + rejected-candidate diagnostic + headroom distribution.
   - **Done when:** the M2 gate is evaluated on both the interleaved and cap-holdout splits, and the result is recorded even if it fails. — **SATISFIED.** Both splits evaluated, both reports written, verdict FAIL recorded below.
   - **Result: M2 FAIL (both splits), independently cross-checked.**
@@ -1074,7 +1078,7 @@ flowchart LR
   - **Evidence:** predicted `t` mean 0.2651 vs ground-truth `bestT` mean 0.2837 (interleaved); 0.2455 vs 0.2232 (cap-holdout). Axis-0 cost is flat ≈1.0018 for t ∈ [0.22, 0.70] but ≈1.08 at t ≤ 0.20, so a one-step-low error costs ~6% mean cost ratio. Offsets explain **91–96%** of the model's total gap to oracle; axis mistakes explain only 0.0059 / 0.0024. When |Δt| < 0.01 the model is at oracle (ratio 0.99915 / 1.00000).
   - **Why it matters:** it is the difference between Model 1 being ~6% *worse* than SAH (1.06083 / 1.06420) and roughly break-even (1.00155 / 1.00286 at +0.01). The model currently loses to a constant split.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `diagnose-bias-source`: determine whether the bias comes from the sigmoid offset band, the SmoothL1 term being dominated by axis CE, the cost-aware fine-tune weighting, or normalization of `t`. Check whether MAE is computed against `bestT` on the same grid the runtime snaps to.
+    - [ ] `diagnose-bias-source`: **check train/eval dataset drift first.** The evaluated checkpoint (2026-10-02) was trained on the v1 64-triangle file but graded against the v2 600-triangle file, and the cluster gap's position in normalized t differs between them. `m2-rerun-on-bunny` → `drift-diagnosis` runs this check. Only then determine whether the bias comes from the sigmoid offset band, the SmoothL1 term being dominated by axis CE, the cost-aware fine-tune weighting, or normalization of `t`. Check whether MAE is computed against `bestT` on the same grid the runtime snaps to.
     - [ ] `quantize-aware-label-or-loss`: the runtime snaps `t` to a 0.02 grid and the cost surface has cliffs between adjacent slots; a plain SmoothL1 on continuous `t` penalises a one-step miss identically to a harmless miss. Consider a cost-aware or grid-aware term so the loss sees the cliff.
     - [ ] `fix-and-remeasure`: retrain, regenerate predictions with `tools/training/export_predictions.py`, and re-run `nosp_eval`. Record the new mean cost ratio.
     - [ ] `no-post-hoc-bias-in-gate`: do NOT bake the +0.01 correction into the evaluator to green the gate — that would repeat the withdrawn `+23.09%` view-depth pattern. The fix belongs in training.
@@ -1084,7 +1088,7 @@ flowchart LR
   - **Depends on:** `oriented-bsp-builder`, `offline-headroom-evaluator`, `onnxruntime-runtime-bridge`
   - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `oriented-label-generation`: Extend the evaluator to sweep oriented normals (an icosphere subdivision of the hemisphere × offsets) and produce `(n*, d*)` labels.
+    - [ ] `oriented-label-generation`: Extend the evaluator to sweep oriented normals (an icosphere subdivision of the hemisphere × offsets) and produce `(n*, d*)` labels. → Implemented by `free-oriented-split-family`; tick this when that entry closes.
     - [ ] `geometry-feature-extractor`: Compute centroid, extents, covariance, and the PCA axis as model inputs (C++ exporter plus a Python reader).
     - [ ] `parameter-proposal-mlp`: SiLU backbone with heads for unnormalized `n̂` (3), `d` (sigmoid), and `p_split` (sigmoid).
     - [ ] `sign-symmetric-normal-loss`: `min(‖n̂ − n*‖², ‖n̂ + n*‖²)` or `1 − (n̂·n*)²`, to handle the `n ≡ −n` ambiguity.
@@ -1148,7 +1152,7 @@ flowchart LR
     - [ ] `stabilizer-tests`: A synthetic oscillating prediction must produce ≤ 1 switch per K frames.
   - **Done when:** during an orbit replay, rebuilds per second are reported, and the stabilizer costs < 2% of expected cost (measured offline).
 
-- [ ] 🆕 **prediction-cache**: Skip inference when the camera has not moved meaningfully; optionally memoize quantized poses (Difficulty: Low, Effort: Low — `include/nosp/neural/PredictionCache.hpp`) — plan: _pending_
+- [ ] 🆕 **prediction-cache**: Skip inference when the camera has not moved meaningfully; optionally memoize quantized poses (Difficulty: Low, Effort: Low — `include/nosp/neural/PredictionCache.hpp`) — plan: .ignore/implementation/plan_prediction_cache.md (Stage 1, Item 1)
   - **Depends on:** `dynamic-partition-controller`
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `camera-dirty-check`: Compare position and orientation deltas against thresholds and reuse the last prediction.
@@ -1221,7 +1225,7 @@ flowchart LR
     - [x] `interactive-toggle`: `H` / `F1` toggles the HUD.
   - **Done when:** the HUD's own cost is < 0.1 ms per frame.
 
-- [ ] 🆕 **viewpoint-coverage-radar**: Lambert equal-area 2D map of sampled viewpoints plus the live camera position (Difficulty: Low, Effort: Low — `src/render/ViewpointRadar.cpp`, `include/nosp/render/ViewpointRadar.hpp`) — plan: _pending_
+- [ ] 🆕 **viewpoint-coverage-radar**: Lambert equal-area 2D map of sampled viewpoints plus the live camera position (Difficulty: Low, Effort: Low — `src/render/ViewpointRadar.cpp`, `include/nosp/render/ViewpointRadar.hpp`) — plan: .ignore/implementation/plan_viewpoint_coverage_radar.md (Stage 1, Item 1)
   - **Depends on:** `telemetry-overlay-hud`, `camera-orbit-generator`
   - **Spec:** `.ignore/Camera sampling/spherical_to_2d_projection.md` §5–§6
   - **Sub-Tasks & Implementation Steps:**
@@ -1258,7 +1262,7 @@ flowchart LR
 
 ### Phase 4: Comparative Benchmarking (`compare`)
 
-- [ ] 🆕 **benchmark-scenario-suite**: Fixed matrix of scenes × trajectories × scales that every backend runs against (Difficulty: Low, Effort: Low — `include/nosp/benchmark/Scenario.hpp`, `src/benchmark/Scenario.cpp`, `assets/benchmarks/`) — plan: _pending_
+- [ ] 🆕 **benchmark-scenario-suite**: Fixed matrix of scenes × trajectories × scales that every backend runs against (Difficulty: Low, Effort: Low — `include/nosp/benchmark/Scenario.hpp`, `src/benchmark/Scenario.cpp`, `assets/benchmarks/`) — plan: .ignore/implementation/plan_benchmark_scenario_suite.md (Stage 1, Item 1)
   - **Depends on:** `test-scene-generator`, `camera-orbit-generator`
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `trajectory-set`: Full-sphere orbit, equatorial orbit, top-down cap (held-out), dolly zoom, and a random-walk flythrough.
@@ -1286,7 +1290,7 @@ flowchart LR
     - [x] `memory-usage-tracker`: `MemoryUsage()` plus peak working set (`GetProcessMemoryInfo` on Windows). — `BackendMemoryRecord`/`RecordBackendMemory` on `MetricsCollector` + `MemoryMB`/`BytesPerObject` counters; also adds the `C_pred/C_best ≤ 1.20` efficiency-ratio tracking (`kMaxOffTrajectoryRatio`).
   - **Done when:** the headless benchmark JSON contains time and counters for every backend × scale. — **Met:** `--benchmark_format=json` emits time plus all counters per case (verified on `TinyBvhFixture/Query/{1000,10000}`: `NodesVisited`, `LeavesVisited`, `ObjectsTested`, `VisibleCount`, `MemoryMB`; `VisibleCount` parity across backends = 419 @1000 / 4128 @10000).
 
-- [ ] 🆕 **renderdoc-capture-validation**: Verify draw-call counts and instance counts on the GPU side for each backend (Difficulty: Low, Effort: Low — `src/benchmark/RenderDocHook.cpp`, `include/nosp/benchmark/RenderDocHook.hpp`) — plan: _pending_
+- [ ] 🆕 **renderdoc-capture-validation**: Verify draw-call counts and instance counts on the GPU side for each backend (Difficulty: Low, Effort: Low — `src/benchmark/RenderDocHook.cpp`, `include/nosp/benchmark/RenderDocHook.hpp`) — plan: .ignore/implementation/plan_renderdoc_capture_validation.md (Stage 1, Item 1)
   - **Depends on:** `raylib-instanced-renderer`, `interactive-app-shell`
   - **Spec:** arch §2 (Telemetry: RenderDoc)
   - **Sub-Tasks & Implementation Steps:**
@@ -1315,7 +1319,7 @@ flowchart LR
     - [ ] `markdown-report-formatter`: Per-scenario tables plus a provenance header (git SHA, config hash, machine info). — **partial:** per-backend tables with best-value highlighting, speedups and memory footprints are implemented and tested; there is no provenance header.
   - **Done when:** the report regenerates from raw CSV with one command into `.ignore/benchmark_results/`. **[Not met: reports are generated from in-memory metrics via `ExportAll`, not re-derived from a raw CSV. Landed in this pass: the two new metrics threaded through aggregation → CSV → Markdown (headroom higher-is-better, max-highlighted; neural latency lowest-among-positive), `ExportTimingBreakdown()` writing nanosecond rows through `std::to_chars` into a reused buffer, plus four fixes — a header/implementation disagreement in `CalculateSpeedupFactor`, a hardcoded `CullingRatio` column, `ExportCSV("summary")` writing `./summary` with no directory or extension, and `ExportAll` filename concatenation when `outputDirectory` lacks a trailing slash.]**
 
-- [ ] 🆕 **performance-acceptance-gate**: Automated pass/fail check of the project's stated targets (Difficulty: Low, Effort: Low — `src/benchmark/AcceptanceGate.cpp`) — plan: _pending_
+- [ ] 🆕 **performance-acceptance-gate**: Automated pass/fail check of the project's stated targets (Difficulty: Low, Effort: Low — `src/benchmark/AcceptanceGate.cpp`) — plan: .ignore/implementation/plan_performance_acceptance_gate.md (Stage 1, Item 1)
   - **Depends on:** `automated-report-exporter`
   - **Spec:** `.ignore/nosp_architecture_model_view.md` §4 (Key Performance Targets)
   - **Sub-Tasks & Implementation Steps:**
@@ -1362,7 +1366,7 @@ flowchart LR
 
 ### Phase 6: Tracker & Documentation Hygiene
 
-- [ ] 🆕 **plan-backfill-for-new-entries**: Draft a `plan_<name>` implementation plan for every 🆕 entry using the Plan Prompt in `WORKFLOW_PROMPTS.md` §1 (Difficulty: Low, Effort: Medium — `.ignore/implementation/`) — plan: _pending_
+- [ ] 🆕 **plan-backfill-for-new-entries**: Draft a `plan_<name>` implementation plan for every 🆕 entry using the Plan Prompt in `WORKFLOW_PROMPTS.md` §1 (Difficulty: Low, Effort: Medium — `.ignore/implementation/`) — plan: .ignore/implementation/plan_plan_backfill_for_new_entries.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `phase0-plans`: Plans for every Phase 0 🆕 entry first, since they block everything else.
     - [ ] `critical-path-plans`: Plans for `instrumented-traversal-kernel`, `split-constrained-bvh-builder`, `dataset-schema-contract`, and `offline-headroom-evaluator`.
@@ -1396,7 +1400,7 @@ flowchart LR
     - [x] `delete-stray-obj`: Remove the leftover object file from the repository root. It was created by an extra `c++.exe -c` codegen warning check while verifying `src/render/InstancedRendererDemo.cpp` and could not be removed in that session because shell file-deletion commands were permission-gated (approval prompts disabled).
   - **Done when:** the repository root contains no loose build artifacts.
 
-- [ ] **viewer-presets-api-defects**: Two API/contract defects in `ViewerPresets` found while building `nosp_viewer_presets_demo` (Difficulty: Low, Effort: Low — `src/render/ViewerPresets.cpp`, `include/nosp/render/ViewerPresets.hpp`) — mirrored from `.ignore/todo/todo_raylib_integration.md`
+- [ ] **viewer-presets-api-defects**: Two API/contract defects in `ViewerPresets` found while building `nosp_viewer_presets_demo` (Difficulty: Low, Effort: Low — `src/render/ViewerPresets.cpp`, `include/nosp/render/ViewerPresets.hpp`) — mirrored from `.ignore/todo/todo_raylib_integration.md` — plan: .ignore/implementation/plan_viewer_presets_api_defects.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `viewer-controller-input-double-run`: `ViewerController::Update()` internally calls `HandleGlobalInput()` (`src/render/ViewerPresets.cpp:264-269`), so any "HandleGlobalInput() then Update()" frame recipe double-fires every hotkey (SPACE/H/G toggle twice = no-ops, TAB cycles twice, R bumps capture twice). Split the input pass out of `Update()` or document "call `Update()` alone" in `ViewerPresets.hpp`.
     - [ ] `viewer-presets-m-hotkey-doc-mismatch`: `include/nosp/render/ViewerPresets.hpp:134` documents hotkeys "(TAB, 1-3, SPACE, H, G, M, R)" but `HandleGlobalInput()` has no `KEY_M` branch in `src/render/ViewerPresets.cpp` — implement `M` or fix the doc comment.
@@ -1417,7 +1421,7 @@ flowchart LR
     - [ ] `smoke-rerun-cross-toolchain`: re-run `--smoke` on each binary produced by the alternate toolchain.
   - **Done when:** all three demos build with zero warnings and pass `--smoke` on MSVC and MinGW, matching the GCC results.
 
-- [ ] **headroom-ccr-compression-lossy**: Harness-side finding (DeepSeek Harness tooling, outside NOSP code): `headroom_retrieve()` returned fabricated content for `src/render/ViewerPresets.cpp` (nonexistent symbols `SplitPlaneFromContext`, `m_context.model`, `decompositionMode`, `captureHotkey`) and a compressed grep dropped matches during `nosp_viewer_presets_demo` development (Difficulty: Low, Effort: Low — harness tooling; tracked here per "all findings recorded in tracker")
+- [ ] **headroom-ccr-compression-lossy**: Harness-side finding (DeepSeek Harness tooling, outside NOSP code): `headroom_retrieve()` returned fabricated content for `src/render/ViewerPresets.cpp` (nonexistent symbols `SplitPlaneFromContext`, `m_context.model`, `decompositionMode`, `captureHotkey`) and a compressed grep dropped matches during `nosp_viewer_presets_demo` development (Difficulty: Low, Effort: Low — harness tooling; tracked here per "all findings recorded in tracker") — plan: .ignore/implementation/plan_headroom_ccr_compression_lossy.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `report-harness-defect`: file the lossy-CCR reproduction (content id + fabricated-symbol diff) to the DeepSeek Harness maintainers.
     - [ ] `keep-verification-workaround`: until fixed, re-verify retrieved/compressed content with small fresh reads/greps before relying on it (workaround used successfully throughout this session).
@@ -1438,7 +1442,7 @@ flowchart LR
   - **Done when:** no type name is declared twice within one namespace, and every same-named cross-module class is either renamed or explicitly documented as distinct.
   - **Note:** the two report-exporter headers are the sharpest case — same namespace, same four struct names, two different definitions. Any translation unit including both is either a compile error or an ODR violation waiting to happen. Discovered while auditing module boundaries for the view-aligned depth work.
 
-- [ ] **headroom-compression-roundtrip-overhead**: Harness-side finding (outside NOSP code): Headroom compresses tool output at ratios of roughly 0.98 to 1.00 — effectively no saving — which forces a `headroom_retrieve()` round-trip on almost every read and costs a turn per retrieval (Difficulty: Low, Effort: Low — harness tooling; tracked here per "all findings recorded in tracker")
+- [ ] **headroom-compression-roundtrip-overhead**: Harness-side finding (outside NOSP code): Headroom compresses tool output at ratios of roughly 0.98 to 1.00 — effectively no saving — which forces a `headroom_retrieve()` round-trip on almost every read and costs a turn per retrieval (Difficulty: Low, Effort: Low — harness tooling; tracked here per "all findings recorded in tracker") — plan: .ignore/implementation/plan_headroom_compression_roundtrip_overhead.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `compression-threshold-review`: compress only when the ratio falls below a useful threshold instead of compressing near-incompressible output.
     - [ ] `report-harness-observation`: file alongside the existing lossy-CCR report so both CCR behaviours are triaged together.
@@ -1498,7 +1502,8 @@ These were discovered while closing `mesh-asset-pipeline` and `measure-view-dept
   - **Log band (sub-task 3):** `t_k = tMin·(tMax/tMin)^(k/18)` inside `ComputeViewDepthBand`, 80 poses, 0 degenerate bands, 0 single-leaf log candidates. It eliminates the empty-AABB waste (133/912, 76/304, 24/304 → 0) and helps the elongated beam (+2.744% mean composite cost vs uniform; +12.033% top quartile) but hurts the bunny (−12.503%) and plates (−24.967%) because those families' winning positions sit *outside* the band; **net: not a fix** — it never turns any mesh's verdict vs the best world-axis root positive.
   - **Design intent updated:** `.ignore/design_intent.md` §1.3 now records the measurement (panel ③'s *view-dependent, non-unique optima* claim stands; the stronger *view-aligned root beats world-axis roots on traversal cost* reading is retired, with early-Z/front-to-back named as the un-measured grounds a view-aligned cut would still need).
 
-- [ ] **bunny-loader-duplication-in-demos**: Eight demo executables carry a private copy of `LoadBunnyOrSyntheticScene()` that silently falls back to synthetic geometry (Difficulty: Low, Effort: Low — `src/spatial/*Demo.cpp`, `src/camera/*Demo.cpp`, `src/render/*Demo.cpp`, `src/neural/*Demo.cpp`)
+- [ ] **bunny-loader-duplication-in-demos**: Eight demo executables carry a private copy of `LoadBunnyOrSyntheticScene()` that silently falls back to synthetic geometry (Difficulty: Low, Effort: Low — `src/spatial/*Demo.cpp`, `src/camera/*Demo.cpp`, `src/render/*Demo.cpp`, `src/neural/*Demo.cpp`) — plan: .ignore/implementation/plan_bunny_loader_duplication_in_demos.md (Stage 1, Item 1)
+  - **Blocks (2026-10-06):** `placeholder-elimination-guard`, `collection-flow-viewer`. The lint's allowlist row for these eight loaders is owned by this entry.
   - **Targeted Goals:**
     - One loader, so a demo cannot silently render different geometry from the asset it names.
     - A missing asset is reported, not papered over by a synthetic stand-in.
@@ -1508,31 +1513,31 @@ These were discovered while closing `mesh-asset-pipeline` and `measure-view-dept
   - **Done when:** no demo defines its own OBJ parser or synthetic fallback, and a missing `external/3d/bunny.obj.txt` produces a clear message rather than a different scene.
   - **Note:** this duplication is what made the false "no `.obj` asset" claim survive review. The asset was present and being loaded the whole time; only the tests could not reach it.
 
-- [ ] **scale-aware-epsilons-unwired**: `MakeScaleAwareEpsilons` is implemented and tested but nothing consumes it (Difficulty: Low, Effort: Medium — `include/nosp/render/MeshAsset.hpp`, `src/camera/`, `src/spatial/`)
+- [ ] **scale-aware-epsilons-unwired**: `MakeScaleAwareEpsilons` is implemented and tested but nothing consumes it (Difficulty: Low, Effort: Medium — `include/nosp/render/MeshAsset.hpp`, `src/camera/`, `src/spatial/`) — plan: .ignore/implementation/plan_scale_aware_epsilons_unwired.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `wire-near-plane-and-ray-epsilons`: derive the camera near plane and the ray self-intersection epsilon from the mesh's `R` instead of fixed absolute constants. The bunny's `R` is ≈0.125, so tolerances tuned for unit-scale scenes are roughly 8× too large for it.
     - [ ] `degenerate-box-threshold`: replace absolute thin-box thresholds with `degenerateBoxExtent`.
   - **Done when:** the scale-derived epsilons are read by the camera and traversal code paths rather than only by their own unit test.
 
-- [ ] **superseded-informational-box-test-comparison**: The old informational depth-vs-axis delta in `test_view_aligned_splitter.cpp` is now superseded by a real measured benchmark and should be retired (Difficulty: Low, Effort: Low — `tests/spatial/test_view_aligned_splitter.cpp`)
+- [ ] **superseded-informational-box-test-comparison**: The old informational depth-vs-axis delta in `test_view_aligned_splitter.cpp` is now superseded by a real measured benchmark and should be retired (Difficulty: Low, Effort: Low — `tests/spatial/test_view_aligned_splitter.cpp`) — plan: .ignore/implementation/plan_superseded_informational_box_test_comparison.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `remove-informational-comparison`: delete the `TestDepthFamilyVsAxisFamily` block. The `NOSP_VIEW_DEPTH_WITH_REPO_BUILDER` conditional it once carried is already gone and the block now scores through the shared kernel (see `test-local-bvh-in-view-depth-suite`); what remains measures a single synthetic pose, asserts nothing, and its presence still invites the weaker number to be quoted.
     - [x] `point-readers-at-the-real-benchmark`: reference `bunny_view_depth_headroom` from the suite header. — **Done** as part of `test-local-bvh-in-view-depth-suite`: the rewritten GROUP 5 HISTORY note names `bunny_view_depth_headroom` as the home of the 15% criterion.
   - **Done when:** exactly one traversal-reduction measurement exists in the repository and it runs on the real bunny.
   - **Note:** the "single synthetic pose gives 11.6%" figure that the backlog quoted for months came from this block. It was never a measurement of the criterion.
 
-- [ ] **datagen-check-mesh-regression-gate**: The `mesh-asset-pipeline` Done-when is checkable by hand but asserted by no test (Difficulty: Low, Effort: Low — `tests/spatial/test_batch_data_collector.cpp`, `CMakeLists.txt`)
+- [ ] **datagen-check-mesh-regression-gate**: The `mesh-asset-pipeline` Done-when is checkable by hand but asserted by no test (Difficulty: Low, Effort: Low — `tests/spatial/test_batch_data_collector.cpp`, `CMakeLists.txt`) — plan: .ignore/implementation/plan_datagen_check_mesh_regression_gate.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `assert-check-mesh-output`: extend the existing datagen CLI smoke coverage to run `nosp_datagen --check-mesh` and assert the reported vertex count, triangle count and bounds, and that it exits 0 with no window.
   - **Done when:** a CTest suite fails if `--check-mesh` stops reporting the canonical geometry.
 
-- [ ] **unverified-backlog-blocker-claims**: Backlog entries asserted a blocker that did not exist, and it survived long enough to be quoted as fact (Difficulty: Low, Effort: Low — `.ignore/todo/*.md`, `.ignore/implementation/*.md`)
+- [ ] **unverified-backlog-blocker-claims**: Backlog entries asserted a blocker that did not exist, and it survived long enough to be quoted as fact (Difficulty: Low, Effort: Low — `.ignore/todo/*.md`, `.ignore/implementation/*.md`) — plan: .ignore/implementation/plan_unverified_backlog_blocker_claims.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `audit-blocked-notes`: check every remaining `Blocked:` / "not evaluable" note against the filesystem the way the bunny claim should have been. Two entries asserted "there is no `.obj` asset" while eight demo binaries loaded that exact file.
     - [ ] `require-the-probe-command`: a `Blocked:` note must record the command that demonstrated the blocker, so the next reader can re-run it instead of trusting it.
   - **Done when:** every `Blocked:` note in the backlog cites a reproducible command, or is removed.
 
-- [ ] **python-tests-need-venv-interpreter**: The documented Python test command fails on the system interpreter (Difficulty: Low, Effort: Low — `.agents/execute_prompt.md`, `tools/training/README`)
+- [ ] **python-tests-need-venv-interpreter**: The documented Python test command fails on the system interpreter (Difficulty: Low, Effort: Low — `.agents/execute_prompt.md`, `tools/training/README`) — plan: .ignore/implementation/plan_python_tests_need_venv_interpreter.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `document-the-venv`: `pytest tools/training/tests/` fails with `ModuleNotFoundError: No module named 'torch'` because `torch` is installed only in `tools/training/.venv`. The working invocation is `tools\training\.venv\Scripts\python.exe -m pytest tools/training/tests/`, which passes 121 with 3 skipped.
     - [ ] `fix-the-directive`: update the verification step in `.agents/execute_prompt.md` so it points at the interpreter that actually has the dependencies.
@@ -1563,7 +1568,7 @@ These were discovered while closing `mesh-asset-pipeline` and `measure-view-dept
 
 Discovered while closing `test-local-bvh-in-view-depth-suite` (group 5 of `test_view_aligned_splitter.cpp` moved onto `SplitConstrainedBuilder::BuildWithSplit` + `TraceRaySet`, `local_bvh` deleted). Each is open work, not a completed item. Metric/criterion-level findings are already covered by `box-test-metric-is-gameable` and `view-depth-degenerate-split-guard`; concurrency/oversight ones by `concurrent-unattributed-writes-to-backlog` and `subagent-writes-outside-its-brief`.
 
-- [ ] **viewpoint-profiler-demo-private-bvh**: `ViewpointProfilerDemo.cpp` carries a second, unverified `FlatBvhBuilder` (median split) that can silently disagree with the production `SplitConstrainedBuilder` (Difficulty: Low, Effort: Medium — `src/camera/ViewpointProfilerDemo.cpp`, `CMakeLists.txt`)
+- [ ] **viewpoint-profiler-demo-private-bvh**: `ViewpointProfilerDemo.cpp` carries a second, unverified `FlatBvhBuilder` (median split) that can silently disagree with the production `SplitConstrainedBuilder` (Difficulty: Low, Effort: Medium — `src/camera/ViewpointProfilerDemo.cpp`, `CMakeLists.txt`) — plan: .ignore/implementation/plan_viewpoint_profiler_demo_private_bvh.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The viewpoint profiler demo scores poses on the same builder the rest of the repo uses, or its local tree is proven equivalent in traversal behaviour.
     - No unverified BVH construction remains outside `SplitConstrainedBuilder`.
@@ -1573,7 +1578,7 @@ Discovered while closing `test-local-bvh-in-view-depth-suite` (group 5 of `test_
   - **Done when:** the demo contains no private BVH construction, or its output is test-gated against `SplitConstrainedBuilder`.
   - **Note:** the same pattern just retired from `tests/spatial/test_view_aligned_splitter.cpp`: a demo/test-local builder justified by a frozen link line. `FlatBvhBuilder` does honour the kernel's sibling-adjacent child layout (it allocates both child slots before recursing, unlike the retired `local_bvh`), so it is probably correct — "probably" is the problem: nothing asserts it, and its policy (object median, leaf 4) still differs from production binned SAH.
 
-- [ ] **flatbvh-layout-contract-validator**: the `FlatBVH` "right child at `leftOrFirst + 1`" contract lives only in comments, and a builder that violates it silently undercounts instead of failing (Difficulty: Low, Effort: Low — `include/nosp/spatial/TraversalKernel.hpp`, `tests/spatial/`)
+- [ ] **flatbvh-layout-contract-validator**: the `FlatBVH` "right child at `leftOrFirst + 1`" contract lives only in comments, and a builder that violates it silently undercounts instead of failing (Difficulty: Low, Effort: Low — `include/nosp/spatial/TraversalKernel.hpp`, `tests/spatial/`) — plan: .ignore/implementation/plan_flatbvh_layout_contract_validator.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Any `FlatBVH` whose node indices violate the documented layout fails loudly in a test.
     - One shared validator instead of per-suite reachability helpers.
@@ -1584,7 +1589,7 @@ Discovered while closing `test-local-bvh-in-view-depth-suite` (group 5 of `test_
   - **Done when:** the mis-indexing class that produced the historical "+11.6%" figure is caught by a shared check before it can publish a number.
   - **Note:** the `local_bvh` builder retired in `test-local-bvh-in-view-depth-suite` appended the right subtree after the whole left subtree while its traversal assumed `leftOrFirst + 1`; whole subtrees were skipped, box tests were undercounted ~20x (900 vs 19142 on the same 256 rays), and the sign of the depth-vs-axis comparison flipped (+11.6% → -0.5%) — with no failure anywhere in the suite.
 
-- [ ] **degenerate-fallback-outcome-surface**: `BuildWithSplit`'s empty-side single-leaf fallback is indistinguishable from a real two-sided root at the call site, so any sweep that minimises box tests selects it; two suites carry private copies of the same gate (Difficulty: Low, Effort: Low — `include/nosp/spatial/SplitConstrainedBuilder.hpp`, `include/nosp/spatial/TraversalKernel.hpp`)
+- [ ] **degenerate-fallback-outcome-surface**: `BuildWithSplit`'s empty-side single-leaf fallback is indistinguishable from a real two-sided root at the call site, so any sweep that minimises box tests selects it; two suites carry private copies of the same gate (Difficulty: Low, Effort: Low — `include/nosp/spatial/SplitConstrainedBuilder.hpp`, `include/nosp/spatial/TraversalKernel.hpp`) — plan: .ignore/implementation/plan_degenerate_fallback_outcome_surface.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - A caller can tell "forced root collapsed" from "forced root built" through the production API.
     - One shared predicate replaces the per-suite copies.
@@ -1604,11 +1609,11 @@ Discovered while closing `test-local-bvh-in-view-depth-suite` (group 5 of `test_
 
 ## Follow-ups surfaced by the 2026-10-06 workstream (model2 depth output / dataset regen / mode head / consolidation) — mirrors todo_models_ml.md (+ metrics flake from todo_benchmarking.md)
 
-- [ ] **hybrid-curriculum-raw-cost-objective**: Decide the scale of the cost-aware stage objective — `HybridMultiTaskLoss` stage 2 trains on RAW unnormalized E[C] (~31k magnitude; val loss scales exactly with alpha: 10344 / 20679 / 31016 at alpha = 1/3, 2/3, 1) and at full cost weight the offset head trades bestT fidelity (MAE rises to ~0.32) for cost (Difficulty: Low, Effort: Low — `tools/training/nosp_train/loss.py`, `tools/training/nosp_train/losses.py`)
+- [ ] **hybrid-curriculum-raw-cost-objective**: Decide the scale of the cost-aware stage objective — `HybridMultiTaskLoss` stage 2 trains on RAW unnormalized E[C] (~31k magnitude; val loss scales exactly with alpha: 10344 / 20679 / 31016 at alpha = 1/3, 2/3, 1) and at full cost weight the offset head trades bestT fidelity (MAE rises to ~0.32) for cost (Difficulty: Low, Effort: Low — `tools/training/nosp_train/loss.py`, `tools/training/nosp_train/losses.py`) — plan: .ignore/implementation/plan_hybrid_curriculum_raw_cost_objective.md (Stage 1, Item 1)
   - **Note:** pre-existing semantics, only observable since the NaN poisoning was fixed in `consolidate-loss-and-architecture-duplication`; the shared `expected_cost_at_offset` already supports both raw and C_best-normalized configurations (`model1.compute_loss` uses the normalized one).
   - **Done when:** the stage-2 objective scale is chosen deliberately and documented, and a normalized cost metric is reported beside the raw loss so training health is readable at alpha > 0.
 
-- [ ] **mode-head-eval-split-unbalanced**: Make the mode-head evaluation statistically trustworthy — the fixed "last 20%" held-out split carries ZERO class-Y rows and 96.6% class X, so the reported 4-way accuracy (0.9180) sits below the trivial all-X baseline (0.966) (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`, `tools/training/tests/test_mode_head.py`)
+- [ ] **mode-head-eval-split-unbalanced**: Make the mode-head evaluation statistically trustworthy — the fixed "last 20%" held-out split carries ZERO class-Y rows and 96.6% class X, so the reported 4-way accuracy (0.9180) sits below the trivial all-X baseline (0.966) (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`, `tools/training/tests/test_mode_head.py`) — plan: .ignore/implementation/plan_mode_head_eval_split_unbalanced.md (Stage 1, Item 1)
   - **Note:** the reported numbers are honest but weak evidence on that tail (VIEW_DEPTH recall 81.8% = 9/11, Z recall 91.3% = 21/23); the family-level axis-vs-view-aligned decision already scores 99.6%.
   - **Done when:** the held-out report uses a stratified (or repeated k-fold) split covering all four classes and reports per-class recall/precision + macro-F1 beside raw accuracy.
 
@@ -1616,27 +1621,27 @@ Discovered while closing `test-local-bvh-in-view-depth-suite` (group 5 of `test_
   - **Note:** tied to the measured-unmet >=15% traversal-reduction acceptance criterion (the view-aligned family measured slightly WORSE than the world-axis baseline; see `.ignore/benchmark_results/bunny_view_depth_headroom.md` and open entry `view-depth-traversal-optimization`). Do not silently retune the threshold to force class balance.
   - **Done when:** the headroom definition and its class-balance consequences are documented, and the threshold rule is chosen against measured data (with a class-balance table under threshold variations).
 
-- [ ] **cost-vector-degenerate-candidates-policy**: Align the policy for the 19 non-finite candidates every dataset row carries at the t-grid extremes (k = 0,1,49,50 | 51-54 | 97-101 | 102-104 | 150-152 of 153) (Difficulty: Low, Effort: Low — `tools/training/nosp_train/losses.py`, `src/spatial/OptimalSliceEvaluator.cpp`)
+- [ ] **cost-vector-degenerate-candidates-policy**: Align the policy for the 19 non-finite candidates every dataset row carries at the t-grid extremes (k = 0,1,49,50 | 51-54 | 97-101 | 102-104 | 150-152 of 153) (Difficulty: Low, Effort: Low — `tools/training/nosp_train/losses.py`, `src/spatial/OptimalSliceEvaluator.cpp`) — plan: .ignore/implementation/plan_cost_vector_degenerate_candidates_policy.md (Stage 1, Item 1)
   - **Note:** the composite training term now MASKES them (zero value/gradient) while the frozen metrics primitives (`interpolated_offset_cost`, `expected_cost_loss`) still cap at 10x max-finite — two policies coexist; surfaced while fixing the pre-existing NaN poisoning.
   - **Done when:** training and metrics use one documented policy (or the split is documented at both sites), and the labeler's +/-inf sentinel choice is written down (consider an explicit candidate-validity mask for a future schema).
 
-- [ ] **onnx-test-dll-shadowing**: Stop `C:\WINDOWS\system32\onnxruntime.dll` (1.17.1) from shadowing the bundled `external/onnxruntime` 1.30.0 for ONNX-linked test binaries (Difficulty: Low, Effort: Low — `CMakeLists.txt`, `tests/neural/`)
+- [ ] **onnx-test-dll-shadowing**: Stop `C:\WINDOWS\system32\onnxruntime.dll` (1.17.1) from shadowing the bundled `external/onnxruntime` 1.30.0 for ONNX-linked test binaries (Difficulty: Low, Effort: Low — `CMakeLists.txt`, `tests/neural/`) — plan: .ignore/implementation/plan_onnx_test_dll_shadowing.md (Stage 1, Item 1)
   - **Note:** without the bundled DLL beside the test exe, real ORT session creation fails and `OrtApiUsable()` skips the contract checks silently (check counts drop; e.g. bridge binary 57 -> fewer). Workaround was manual DLL copies in `build-w1-bridge/tests/`. CMakeLists.txt was owned by a concurrent workstream when this surfaced.
   - **Done when:** a clean build tree runs the ONNX-linked tests with real sessions and zero manual DLL placement, and a skipped run is visibly flagged rather than quietly green.
 
-- [ ] **train-model1-export-console-utf8**: Harden `tools/training/train_model1.py`'s ONNX export path for cp1252 consoles (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`)
+- [ ] **train-model1-export-console-utf8**: Harden `tools/training/train_model1.py`'s ONNX export path for cp1252 consoles (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`) — plan: .ignore/implementation/plan_train_model1_export_console_utf8.md (Stage 1, Item 1)
   - **Note:** torch 2.14's exporter prints non-encodable glyphs and crashes cp1252 consoles unless `PYTHONIOENCODING=utf-8` is set; `export_model2_onnx.py` received UTF-8 console hardening during `model2-lut-view-depth-output`, the Model 1 path did not.
   - **Done when:** `python tools/training/train_model1.py --synthetic --epochs 1 --out-onnx <tmp>` succeeds on a default Windows console with no environment variables set.
 
-- [ ] **int8-model2-artifacts-stale**: Refresh or remove `assets/neural/int8/*` — the quantized derivatives were produced from the OLD 1-output Model 2 graph and are stale vs the regenerated 2-output fp32 artifact (Difficulty: Low, Effort: Low — `assets/neural/int8/`, `tools/training/quantize_onnx.py`)
+- [ ] **int8-model2-artifacts-stale**: Refresh or remove `assets/neural/int8/*` — the quantized derivatives were produced from the OLD 1-output Model 2 graph and are stale vs the regenerated 2-output fp32 artifact (Difficulty: Low, Effort: Low — `assets/neural/int8/`, `tools/training/quantize_onnx.py`) — plan: .ignore/implementation/plan_int8_model2_artifacts_stale.md (Stage 1, Item 1)
   - **Note:** nothing loads the int8 artifacts at runtime today (only `quantize_onnx.py`'s report references them), so this is contract hygiene, not a runtime defect.
   - **Done when:** `assets/neural/int8/` matches the current fp32 graphs (with a fresh accuracy report) or is deleted.
 
-- [ ] **datagen-scene-reproducibility**: Expose the dataset scene parameters in `nosp_datagen` so datasets are byte-reproducible from recorded parameters (Difficulty: Low, Effort: Low — `src/spatial/DatagenMain.cpp`)
+- [ ] **datagen-scene-reproducibility**: ⤳ **SUPERSEDED (2026-10-06) by `bunny-ground-truth-dataset`**, which removes the synthetic scene from the CLI and records every effective parameter plus the mesh SHA-256 in a provenance sidecar. Close this entry when that one closes; do not implement it separately (adding a `--triangles` knob to the synthetic scene would entrench the placeholder). Original: Expose the dataset scene parameters in `nosp_datagen` so datasets are byte-reproducible from recorded parameters (Difficulty: Low, Effort: Low — `src/spatial/DatagenMain.cpp`) — plan: .ignore/implementation/plan_datagen_scene_reproducibility.md (Stage 1, Item 1)
   - **Note:** surfaced by `regenerate-dataset-schema-v2`: the CLI hardcodes the 600-triangle scene while the historical v1 dataset came from a 64-triangle pre-commit tree (orbit auto-fit drifted, R 7.19 -> 7.33); the current canonical dataset (CRC 0xA184FB77) is valid but not byte-reproducible across code eras, and M1 baseline numbers measured on the old file are not directly comparable.
   - **Done when:** scene parameters (triangle count, seed, rays, steps, radius) are CLI-controllable and recorded in the header or provenance output, and the cross-era comparability caveat is documented.
 
-- [ ] **metrics-collector-order-flake**: `tests/benchmark/test_metrics_collector.cpp` failed once in a full parallel `ctest --test-dir build -C Release` sweep (2026-10-06 ~04:0x) but passed standalone immediately afterwards and in the full re-run (57/57) — an order- or shared-state-dependent flake (Difficulty: Low, Effort: Low — `tests/benchmark/test_metrics_collector.cpp`)
+- [ ] **metrics-collector-order-flake**: `tests/benchmark/test_metrics_collector.cpp` failed once in a full parallel `ctest --test-dir build -C Release` sweep (2026-10-06 ~04:0x) but passed standalone immediately afterwards and in the full re-run (57/57) — an order- or shared-state-dependent flake (Difficulty: Low, Effort: Low — `tests/benchmark/test_metrics_collector.cpp`) — plan: .ignore/implementation/plan_metrics_collector_order_flake.md (Stage 1, Item 1)
   - **Note:** the benchmark area was under active concurrent modification when this surfaced, so verify against the current tree before working it — it may already be resolved. Mirrored from `todo_benchmarking.md`.
   - **Done when:** repeated full `ctest` sweeps pass deterministically with the test enabled.
 
@@ -1661,25 +1666,25 @@ Discovered while closing `view-depth-degenerate-split-guard`, `box-test-metric-i
   - **Done when:** the benchmark's depth family is byte-identical to what `OptimalSliceEvaluator` scores for a label, and the criterion artifact states which production configuration it measures.
   - **Note:** the two candidate sets genuinely differ per pose — the bunny's band has a mean ceiling of t ≈ 0.69 (report §4) while uniform-outer winners sit at t ≥ 0.85 on 19/48 poses. This is a known, reasoned gap (kept for comparability), not an oversight; but as written the criterion claims to measure a configuration production no longer runs. Distinct from `degenerate-fallback-outcome-surface`'s group-5 note (that is group 5 of `test_view_aligned_splitter.cpp`; this is the criterion benchmark).
 
-- [ ] **winner-selection-convention-diverges-from-labeler**: The criterion report selects the depth winner by `boxTests`, but the production labeler minimizes composite cost (Difficulty: Low, Effort: Medium — `tests/spatial/test_bunny_view_depth_headroom.cpp`, `.ignore/benchmark_results/bunny_view_depth_headroom.md`)
+- [ ] **winner-selection-convention-diverges-from-labeler**: The criterion report selects the depth winner by `boxTests`, but the production labeler minimizes composite cost (Difficulty: Low, Effort: Medium — `tests/spatial/test_bunny_view_depth_headroom.cpp`, `.ignore/benchmark_results/bunny_view_depth_headroom.md`) — plan: .ignore/implementation/plan_winner_selection_convention_diverges_from_labeler.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `align-selection-with-labeler`: `SweepFamily` keeps `stats.boxTests < score.boxTests`; `OptimalSliceEvaluator::scorePlane` keeps the candidate with lowest `Ct*box + Ci*tri`. Only one of them is what production does. Select the criterion winner the way the labeler does, or state the convention explicitly in the artifact's methodology section.
     - [ ] `reconcile-the-two-published-cost-figures`: the same bunny subset reads **−2.93%** in `bunny_view_depth_headroom.md` (cost of the BOX winner) and **−2.951%** in `view_depth_root_plane_report.md` (cost of the COST winner). Both are internally documented, but two conventions two decimals apart invites "which number is real?" — pick one and label it in both.
   - **Done when:** the benchmark's winner, the evaluator's label and both reports' cost columns follow one selection rule, and each artifact names it.
 
-- [ ] **python-tests-order-dependent-import**: `tools/training/tests/` has no `conftest.py`, so some test files fail when run standalone (Difficulty: Low, Effort: Low — `tools/training/tests/`)
+- [ ] **python-tests-order-dependent-import**: `tools/training/tests/` has no `conftest.py`, so some test files fail when run standalone (Difficulty: Low, Effort: Low — `tools/training/tests/`) — plan: .ignore/implementation/plan_python_tests_order_dependent_import.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `add-conftest-bootstrap`: `pytest tools/training/tests/test_view_depth_head.py` FAILS standalone with `ModuleNotFoundError: No module named 'nosp_schema'` (reproduced 2026-10-06) but passes inside the full suite because an earlier file — `test_mode_head.py`, which carries its own `sys.path` bootstrap at lines 35–39 — has already inserted `tools/training` into `sys.path`. A `conftest.py` doing that insertion once removes both the duplication and the order dependence.
     - [ ] `sweep-remaining-files`: check every test file under `tools/training/tests/` for a private bootstrap and delete the per-file copies once conftest owns it.
   - **Done when:** `pytest tools/training/tests/<any-single-file>.py` passes standalone for every file in the directory.
 
-- [ ] **comparison-harness-dead-declarations**: `ComparisonHarness.hpp` declares `Run()` (twice) and `FormatReportSummary()` with NO implementation anywhere in the repository (Difficulty: Low, Effort: Low — `include/nosp/benchmark/ComparisonHarness.hpp`)
+- [ ] **comparison-harness-dead-declarations**: `ComparisonHarness.hpp` declares `Run()` (twice) and `FormatReportSummary()` with NO implementation anywhere in the repository (Difficulty: Low, Effort: Low — `include/nosp/benchmark/ComparisonHarness.hpp`) — plan: .ignore/implementation/plan_comparison_harness_dead_declarations.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `implement-or-remove`: a grep over `src/`, `tests/`, `include/`, `examples/` finds **0 definitions** of `HarnessReport Run(...)` / `FormatReportSummary(...)` (verified 2026-10-06). Any caller gets an unresolved external at link time. Either build the comparison harness — it is the "one shared harness, identical views, and identical metrics" of `design_intent.md` §1.2 `Fair comparison (①)` — or delete the declarations so the header stops advertising a facility that does not exist.
   - **Done when:** every function declared in `include/nosp/benchmark/` either links or is gone.
   - **Note:** surfaced by the entry-2 audit (child B), which also correctly established that no box-test claims exist in `ReportExporter`/`AutomatedReportExporter` (`sahHeadroomPercent` is already cost-based), so `box-test-metric-is-gameable` needed no changes there — that negative result is recorded here so nobody re-audits it.
 
-- [ ] **dataset-version-mismatch-skips-instead-of-failing**: The schema-v2 artifact test treats a WRONG-VERSION file as a skip (Difficulty: Low, Effort: Low — `tools/training/tests/test_dataset_regeneration.py`)
+- [ ] **dataset-version-mismatch-skips-instead-of-failing**: The schema-v2 artifact test treats a WRONG-VERSION file as a skip (Difficulty: Low, Effort: Low — `tools/training/tests/test_dataset_regeneration.py`) — plan: .ignore/implementation/plan_dataset_version_mismatch_skips_instead_of_failing.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `tighten-to-failure`: the header peek added during this session `pytest.skip`s when `m1_dataset_5000.nospds` exists with `version != 2` or bad magic handling — correct while `regenerate-dataset-schema-v2` was OPEN (a v1 file was the expected state), but that entry is now closed and v2 is canonical: a v1 or corrupt file means **regression** and would today skip GREEN, hiding exactly the "nothing can train" condition the entry was opened for. Keep the skip only for an ABSENT artifact (the gitignored-CI case); FAIL when the file is present with the wrong version.
   - **Done when:** writing a v1 header into the artifact path makes pytest fail, while deleting the file still skips.
@@ -1692,7 +1697,7 @@ Discovered while closing `view-depth-degenerate-split-guard`, `box-test-metric-i
     - [ ] `re-verify-index-consumers`: no current consumer maps a depth INDEX back through `kViewDepthSweep` (the dataset records `viewDepthBestT` directly; `NOSPNeuralIndex` clamps `t`; `test_batch_data_collector` asserts only the band bounds) — re-check after any new consumer lands, because index→t via the frozen table is wrong on band-narrow poses.
   - **Done when:** the assertions check the sweep the evaluator actually ran, the header states the band condition once, and a repo-wide search shows no unconditioned index→`kViewDepthSweep` mapping.
 
-- [ ] **session-scratch-and-build-tree-cleanup**: Two 2026-10-06 sessions left a misplaced report and three extra build trees at the repository root (Difficulty: Low, Effort: Low — `.ignore/`, repository root)
+- [ ] **session-scratch-and-build-tree-cleanup**: Two 2026-10-06 sessions left a misplaced report and three extra build trees at the repository root (Difficulty: Low, Effort: Low — `.ignore/`, repository root) — plan: .ignore/implementation/plan_session_scratch_and_build_tree_cleanup.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `adopt-or-relocate-models-ml-report`: `.ignore/models_ml.txt` (11 KB — completion reports for `model2-lut-view-depth-output`, `train-model1-dataset-branch-fix`, `regenerate-dataset-schema-v2` plus an addendum) sits at the `.ignore/` root, which AGENTS.md reserves for `todo/`, `implementation/`, `benchmark_results/`, `WORKFLOW_PROMPTS.md` and `architectural_solution.md`. Move it under `implementation/` (or `benchmark_results/`), or fold its evidence into the three entries it documents and delete it — but its contents are the ONLY self-contained record of those sessions' commands and verification, so do not delete it unreferenced.
     - [ ] `remove-session-build-trees`: `build-metric/` (this session's delegated gate work), `build-w1-bridge/` and `build-w1-datagen/` (the concurrent session's trees) were created this session and are referenced by no script (verified: only `scripts/build.*` trees and the root `build/` are documented). Audit the pre-existing `build-bench/`, `build-guardtest/`, `build-tracy/`, `build_bench/`, `build_meshtest/`, `build_test/` the same way and keep only what the scripts configure.
@@ -1703,17 +1708,17 @@ Discovered while closing `view-depth-degenerate-split-guard`, `box-test-metric-i
 
 Found while closing `test-local-bvh-in-view-depth-suite` (switching the view-depth suite's Group 5 comparison from a test-local BVH to `SplitConstrainedBuilder::BuildWithSplit` + `TraceRaySet`). Each is open work, not a completed item.
 
-- [ ] **usable-root-gate-duplicated-across-suites**: The "usable two-sided root" predicate now exists in three places that can silently disagree — `HasUsableRoot` in `tests/spatial/test_bunny_view_depth_headroom.cpp`, a `usableRoot` lambda in `tests/spatial/test_view_aligned_splitter.cpp`, and single-leaf handling in `DynamicPartitionController::AdoptTreeChildBounds` (Difficulty: Low, Effort: Low — `include/nosp/spatial/TraversalKernel.hpp`, `tests/spatial/test_bunny_view_depth_headroom.cpp`, `tests/spatial/test_view_aligned_splitter.cpp`)
+- [ ] **usable-root-gate-duplicated-across-suites**: The "usable two-sided root" predicate now exists in three places that can silently disagree — `HasUsableRoot` in `tests/spatial/test_bunny_view_depth_headroom.cpp`, a `usableRoot` lambda in `tests/spatial/test_view_aligned_splitter.cpp`, and single-leaf handling in `DynamicPartitionController::AdoptTreeChildBounds` (Difficulty: Low, Effort: Low — `include/nosp/spatial/TraversalKernel.hpp`, `tests/spatial/test_bunny_view_depth_headroom.cpp`, `tests/spatial/test_view_aligned_splitter.cpp`) — plan: .ignore/implementation/plan_usable_root_gate_duplicated_across_suites.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `hoist-shared-predicate`: all three encode `nodes.size() > 1 && nodes[0].count == 0` (or its negation) by hand. `box-test-metric-is-gameable` closed on the principle that a one-node tree must be excluded from scored comparisons; if one copy drifts, two suites measure different things while both pass. Add one shared helper (e.g. `HasUsableRoot(const FlatBVH&)` beside `FlatBVH` in `TraversalKernel.hpp`) and have all call sites cite it.
   - **Done when:** a single definition serves every call site and no suite re-derives the predicate.
 
-- [ ] **stale-11-6-citation-in-execution-audit**: `audits/audit_20261005-224709_View_Aligned_Depth_Slicing_Execution.md` records R19 ("Traversal Efficiency ≥ 15%") as `PARTIAL` with the evidence "Synthetic test mesh yields 11.6%" — a figure produced by the retired test-local instrument, which the shared kernel now contradicts (Difficulty: Low, Effort: Low — `audits/audit_20261005-224709_View_Aligned_Depth_Slicing_Execution.md`)
+- [ ] **stale-11-6-citation-in-execution-audit**: `audits/audit_20261005-224709_View_Aligned_Depth_Slicing_Execution.md` records R19 ("Traversal Efficiency ≥ 15%") as `PARTIAL` with the evidence "Synthetic test mesh yields 11.6%" — a figure produced by the retired test-local instrument, which the shared kernel now contradicts (Difficulty: Low, Effort: Low — `audits/audit_20261005-224709_View_Aligned_Depth_Slicing_Execution.md`) — plan: .ignore/implementation/plan_stale_11_6_citation_in_execution_audit.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `annotate-superseded-figure`: same pose, same ray set, shared kernel: **-0.5%** (19142 vs 19050 box tests; triTests 5016 vs 4839), consistent with the real-bunny benchmark's **-4.13%**. The audit's 11.6% came from an instrument nothing else in the repo shares. Annotate the row (do not rewrite — it is a timestamped record) to mark the figure as retired-instrument and superseded.
   - **Done when:** a reader of the audit cannot mistake 11.6% for a production-kernel measurement.
 
-- [ ] **group5-candidate-budget-asymmetry**: The informational depth-vs-axis comparison sweeps 19 view-depth candidates against **57** axis candidates (3 axes × 19 t), so "best axis" is a minimum over three times as many trees as "best view-depth" (Difficulty: Low, Effort: Low — `tests/spatial/test_view_aligned_splitter.cpp`)
+- [ ] **group5-candidate-budget-asymmetry**: The informational depth-vs-axis comparison sweeps 19 view-depth candidates against **57** axis candidates (3 axes × 19 t), so "best axis" is a minimum over three times as many trees as "best view-depth" (Difficulty: Low, Effort: Low — `tests/spatial/test_view_aligned_splitter.cpp`) — plan: .ignore/implementation/plan_group5_candidate_budget_asymmetry.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `name-the-budget-in-output`: the comparison is still "forced view-depth root vs best axis-aligned root" as the plan asks, but the printed delta carries the search-budget asymmetry and is easy to misquote — `test_bunny_view_depth_headroom` labels its equivalent baseline "best-tuned" for exactly this reason. Have the Group 5 output name the candidate budget per family (or also report per-axis minima).
   - **Done when:** no reader can mistake the 19-vs-57 minima for an equal-budget comparison.
@@ -1724,3 +1729,271 @@ Found while closing `test-local-bvh-in-view-depth-suite` (switching the view-dep
     - [ ] `pin-the-behavior-in-tests`: a controller test must drive a degenerate predicted plane and assert the chosen policy.
   - **Done when:** degenerate forced roots are observable in `Stats` and a test pins the controller's response.
   - **Note:** surfaced by the switch session's own run: on the synthetic scene, t=0.95 forced-root candidates put all 1500 triangles on one side (`[SplitConstrainedBuilder] forced root leaves an empty side`), which is exactly the input `AdoptTreeChildBounds` silently absorbs.
+
+---
+
+## Real-Data Pipeline Runners & Architectural Remediation (2026-10-06 investigation)
+
+Opened after a read-only investigation of the M2 FAIL. The current system is a **research skeleton**: every unit suite is green, but the seams between components were never exercised on real data. This section turns it into a real pipeline. It uses **only the Stanford Bunny** (no synthetic data or placeholders), it has **dedicated runners and visual viewers** that let the camera/collection flow and the splits be confirmed by eye, and it tries **every split family** (world axis, view-depth forward slide, camera-frame, free-oriented, PCA, multi-level), so the best orientation is decided by measurement.
+
+### Verified findings (each re-checked against the working tree on 2026-10-06)
+
+| # | Finding | Evidence |
+|---|---|---|
+| F1 | The canonical "M1" dataset is **not the bunny**: `nosp_datagen` hard-codes a 600-triangle two-cluster synthetic scene | `src/spatial/DatagenMain.cpp:223-224`; `src/spatial/BatchDataCollector.cpp:149-164` |
+| F2 | `bestT ≈ 0.22` is the left edge of the empty gap between the synthetic clusters; a constant split ties the oracle and SAH already finds the gap. The **0.28% ceiling is a property of the toy scene**, not of the method | `m2_gate_*.md`; M2 re-scope table in `offline-headroom-evaluator` |
+| F3 | The M2 checkpoint (2026-10-02) was trained on the **v1 64-triangle** file but graded on the **v2 600-triangle** file (regenerated 2026-10-06). Nothing compared the two | `.ignore/training_runs/model1_generalizer_20261002-211128/manifest.json` (`"exists": false`); `m1_dataset_5000_provenance.md` |
+| F4 | The manifest bug: `experiment.py:224-235` resolves the dataset path against the **cwd** (training ran from `tools/training`), while the loader resolves it against the repo root | `acceptance.json` `run_dir: "..\\..\\.ignore\\..."` |
+| F5 | Only the 7-D camera pose is fed to the model, and only the axis + offset heads are trained; the **depth and mode heads are never trained** | `tools/training/nosp_train/train_model1.py:189-193,430-432`; `export_predictions.py:165` |
+| F6 | **The trained model has never run in the engine.** `NeuralRuntimeDemo` uses a sin/hash `StubPredictor`; there is no Model 1 ONNX under `assets/neural/` | `src/neural/NeuralRuntimeDemo.cpp:92-115,427-429` |
+| F7 | Refit happens only on key press; `ShouldRefit`, `PredictionCache` and `SplitStabilizer` have **no caller outside their unit tests**. Nothing caches a split per camera region | grep `ShouldRefit\|PredictionCache\|SplitStabilizer` over `src/` |
+| F8 | `NOSPNeuralIndex` contains **no network**: `SetView` picks the dominant view axis at offset 0.5. Its demo uses 500 random boxes, and the benchmark excludes it | `src/spatial/NOSPNeuralIndex.cpp:135-163`; `NOSPNeuralIndexDemo.cpp:34-50`; `BenchmarkMain.cpp:18-19` |
+| F9 | Only world-axis planes are learned. The view-depth family is labeled but never learned; camera-frame (right/up), free-oriented and PCA root families are **never scored** | `OptimalSliceEvaluator.cpp:167-266` |
+| F10 | `OrbitRig` has **no repulsion relaxation**, which violates `design_intent.md` §2, although `camera-orbit-generator` is ticked | `src/camera/OrbitRig.cpp:141-160`; grep `repuls\|relax` → none |
+| F11 | `scripts/train_models.ps1` **exits 0 without training** (`export_onnx.py` and `model2_learned_lut.py` do not exist) | `scripts/train_models.ps1:14-18` |
+| F12 | Dummy-ONNX generators sit at the repo root; nothing proves `assets/neural/nosp_model2_lut.onnx` is a trained model | `generate_dummy_onnx.py`, `create_*_onnx.py` |
+| F13 | Every result to date is a **single root split** with SAH below it; multi-level labels are never collected | `SplitConstrainedBuilder.hpp:51-53`; `hierarchical-collector-integration` open |
+
+### Heightened Test Protocol (HTP): mandatory for every entry in this section
+
+No entry below may be ticked until **every HTP category in its plan has passing tests and recorded evidence**, and `pipeline-e2e-acceptance-suite` passes on the closing commit.
+
+| Code | Category | What it must prove |
+|---|---|---|
+| `U` | Unit | Each new function's contract, including exact numeric expectations on hand-built fixtures |
+| `I` | Integration | The component works inside the real chain on the **bunny** (not a fixture scene) |
+| `N` | Negative / adversarial | Bad input **fails loudly** with a specific exit code + message (missing mesh, tampered bytes, mismatched fingerprints, degenerate geometry) |
+| `D` | Determinism | Byte-identical output across reruns and thread counts (timing columns excluded and isolated) |
+| `G` | Anti-gaming | The check cannot be satisfied by a fallback, a degenerate/single-leaf split, a guard-refused sliver, a post-hoc bias, a bigger search budget, or synthetic data |
+| `V` | Visual / headless smoke | Every viewer or runner has `--smoke` (no window, exit 0) registered in CTest |
+| `E` | Evidence artifact | A file under `.ignore/benchmark_results/` that states the exact command that produced it |
+
+**Critical path:** `orbit-repulsion-relaxation` → `bunny-ground-truth-dataset` → `dataset-fingerprint-chain` → `headroom-ceiling-precheck` → `m2-rerun-on-bunny`. In parallel after the dataset: `split-family-registry` → families C7–C11 → `family-comparison-report`. Runners D13–D16 and E17–E18 can start as soon as their listed dependencies land.
+
+### A. Data integrity (blockers)
+
+- [ ] **bunny-ground-truth-dataset**: Collect the ground-truth dataset on the real Stanford Bunny, with a provenance sidecar that identifies the mesh, and remove the synthetic scene from `nosp_datagen` (Difficulty: Medium, Effort: Medium — `src/spatial/DatagenMain.cpp`, `src/spatial/BatchDataCollector.cpp`, `src/spatial/DatasetProvenance.cpp`, `tools/training/nosp_schema.py`) — plan: [`.ignore/implementation/plan_bunny_ground_truth_dataset.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_bunny_ground_truth_dataset.md)
+  - **Depends on:** `orbit-repulsion-relaxation` (land first so the poses are final), `mesh-asset-pipeline` [x]
+  - **Owns:** the reopened **M1** gate. **Supersedes:** `datagen-scene-reproducibility`.
+  - **Targeted Goals:**
+    - `nosp_datagen` can only collect from a real mesh file (default: the bunny, SHA-verified against `kBunnyAssetSha256`), and every dataset names its geometry.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `provenance-sidecar`: `DatasetProvenance` JSON writer/reader (mesh sha256, counts, AABB, radius, every effective `DatasetGenConfig`/`EvaluatorConfig` value, git sha, payload CRC); SHA-256 with FIPS vectors.
+    - [ ] `cli-real-mesh-only`: `--mesh PATH` (default bunny via `LoadBunnyMesh()` + SHA check); delete the `GenerateSyntheticScene(cfg.seed, 600)` call; no `--synthetic` flag exists.
+    - [ ] `resume-mesh-guard`: `--resume` refuses when the mesh or config differs from the checkpointed run.
+    - [ ] `python-provenance-reader`: `load_nosp_dataset(require_provenance=True)` validates the sidecar CRC against the header CRC.
+    - [ ] `regenerate-bunny-5000`: produce `bunny_dataset_5000.nospds` + sidecar + `bunny_dataset_5000_provenance.md` (command, wall time, label statistics, `+inf` fraction per axis); mark `m1_dataset_5000.nospds` **non-canonical** in its provenance md.
+  - **Test Suite (HTP):** `U` SHA FIPS vectors, JSON round-trip · `I` 32-view bunny collection writes the sidecar with `triangle_count == 4968` · `N` missing mesh → exit 2 with no `.nospds` created; tampered bunny → exit 2; loader rejects a missing sidecar or a CRC mismatch; resume with a different mesh refused · `D` 1-vs-N-thread identical CRC; rerun byte-identical · `G` the CLI source contains no `GenerateSyntheticScene`; a canonical dataset present-but-not-bunny **fails** (absent skips) · `V` `--check-mesh` still reports 4968 triangles (folds in `datagen-check-mesh-regression-gate`) · `E` `bunny_dataset_5000_provenance.md`.
+  - **Done when:** the CLI cannot produce a dataset except from a recorded real mesh file; the bunny 5,000-view dataset + provenance exist; M1 cites it.
+
+- [ ] **dataset-fingerprint-chain**: Bind every artifact to its parent's fingerprint (mesh → dataset → training manifest → checkpoint → ONNX → predictions CSV → eval report) and refuse mismatches (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/experiment.py`, `tools/training/export_predictions.py`, `tools/training/train_model1.py`, `src/spatial/HeadroomEvaluator.cpp`) — plan: [`.ignore/implementation/plan_dataset_fingerprint_chain.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_dataset_fingerprint_chain.md)
+  - **Depends on:** `bunny-ground-truth-dataset`
+  - **Targeted Goals:**
+    - The F3 situation (trained on A, graded on B) becomes impossible to produce silently.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `repo-path-resolution`: one `repo_path()` helper shared by the manifest and the loader (fixes F4); `exists: false` becomes a hard training error.
+    - [ ] `manifest-fingerprints`: the manifest records dataset sha256, crc32, mesh sha256, provenance sha256.
+    - [ ] `onnx-metadata`: exporters write `nosp.checkpoint_sha256`, `nosp.dataset_sha256`, `nosp.mesh_sha256` metadata_props.
+    - [ ] `export-refuses-mismatch`: `export_predictions.py` compares the run manifest's dataset sha with `--dataset` → exit 4; the CSV header carries `train_dataset_sha256=` and `eval_dataset_sha256=`.
+    - [ ] `eval-refuses-mismatch`: `nosp_eval` exit 4 + verdict `FINGERPRINT MISMATCH` on a missing or unequal pair; Provenance table in every report; `--allow-unbound-forensics` forces verdict `FORENSIC`, exit 3.
+    - [ ] `mark-unbound-runs`: `.ignore/training_runs/UNBOUND_RUNS.md` lists the 22 historical runs and why they are unbound.
+  - **Test Suite (HTP):** `U` cwd-independent path + sha; the manifest records the hash · `N` **reproduce the M2 failure** (train A, export against B) → exit 4; eval with a missing/mismatched fingerprint → exit 4 · `G` the forensic flag can never yield exit 0 · `D` stable header lines on rerun · `I` fixture chain dataset → train → ONNX → predictions → eval ends in `MATCH` · `E` `UNBOUND_RUNS.md`.
+  - **Done when:** a mismatched checkpoint/dataset pair fails at both export and eval with exit 4, and every gated report ends in a `MATCH` Provenance table.
+
+- [ ] **headroom-ceiling-precheck**: Measure what is learnable before training. `nosp_headroom_audit` reports oracle / best-constant / random / median / PCA baselines per family and halts the pipeline on `NOTHING TO LEARN`; `nosp_eval` gains baseline rows (Difficulty: Medium, Effort: Medium — `src/tools/HeadroomAudit.cpp`, `src/spatial/HeadroomEvaluator.cpp`) — plan: [`.ignore/implementation/plan_headroom_ceiling_precheck.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_headroom_ceiling_precheck.md)
+  - **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`; per-family once `split-family-registry` lands
+  - **Closes:** `offline-headroom-evaluator` → `baseline-rows`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `audit-library`: a pure `AuditHeadroom(dataset, cfg)`: oracle C/C_SAH stats, best constant cell, seeded random, near-tie and `+inf` fractions, verdict `LEARNABLE`/`NOTHING TO LEARN` (exit 5) against `--min-oracle-headroom-pct`.
+    - [ ] `audit-cli`: `nosp_headroom_audit` writes md + csv.
+    - [ ] `eval-baseline-rows`: `nosp_eval` reports const / random / oracle / SAH on the same held-out views, plus "Model vs best-constant: BETTER/WORSE".
+    - [ ] `port-and-retire-adhoc-scripts`: port the formulas from `build/m2_*.py`, cross-check against the published numbers, then delete those scripts from `build/`.
+  - **Test Suite (HTP):** `U` constant-cell argmin, `+inf` exclusion, oracle lower bound · `N` flat-surface and SAH-optimal fixtures → exit 5 · `I` rotating-best fixture → `LEARNABLE` · `D` **reproduces the synthetic re-scope numbers** (const 1.00179, oracle 0.99720 ± 1e-5); seeded random · `G` every eval report has baseline rows; random-quality predictions are flagged WORSE than constant · `E` `headroom_audit_bunny.md`.
+  - **Done when:** the audit exists, matches the published numbers, has run on the bunny with its verdict recorded, and the orchestrator refuses to train on `NOTHING TO LEARN` without a recorded override.
+
+- [ ] **m2-rerun-on-bunny**: Re-run M2 with every confounder removed: first diagnose the F3 drift, then train three seeds on the bunny and grade with bound predictions and baseline rows (Difficulty: Low, Effort: Medium — `tools/training/configs/*.yaml`, `tools/training/export_predictions.py`, `.ignore/benchmark_results/`) — plan: [`.ignore/implementation/plan_m2_rerun_on_bunny.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_m2_rerun_on_bunny.md)
+  - **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `drift-diagnosis`: retrain the same config on the current v2 synthetic file and re-evaluate; if the −0.019 bias vanishes, record it in `model1-offset-head-systematic-low-bias` as train/eval drift.
+    - [ ] `bunny-audit-branch`: run the audit on the bunny; on `NOTHING TO LEARN`, record the verdict, stop, and hand off to `family-comparison-report`.
+    - [ ] `three-seed-bunny-m2`: seeds 1337/2024/7 on both splits; `m2_gate_bunny_*.md` + `m2_gate_bunny_summary.md` (mean ± std of η, C/C_SAH, beats-SAH %, beats-const %).
+    - [ ] `update-records`: `ablation_study.md` (new dated section), `goal_execution_tracker.md` M2.
+  - **Test Suite (HTP):** `I` reports exist and are fingerprint-bound to the bunny dataset · `G` baselines present; 3 distinct seeds; no additive offset correction anywhere in the prediction path · `D` re-evaluation reproduces the metrics · `N` exporting with a 2026-10-02 run → exit 4 · `E` summary md + drift note.
+  - **Done when:** the drift question is answered with evidence, and a bound, baseline-annotated, three-seed bunny M2 result (or a recorded `NOTHING TO LEARN`) exists.
+
+### B. Camera sampling
+
+- [ ] **orbit-repulsion-relaxation**: Implement the design-intent sampler: Fibonacci seed → 50–100 annealed Thomson repulsion steps (default 75), with spacing telemetry (Difficulty: Medium, Effort: Low — `src/camera/OrbitRig.cpp`, `include/nosp/camera/OrbitRig.hpp`, `src/camera/OrbitRigDemo.cpp`) — plan: [`.ignore/implementation/plan_orbit_repulsion_relaxation.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_orbit_repulsion_relaxation.md)
+  - **Depends on:** none. **Blocks:** `bunny-ground-truth-dataset` (the poses change).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `factor-direction-generation`: `GenerateDirections(N, band)` in double precision.
+    - [ ] `annealed-repulsion`: `RelaxDirections(dirs, steps, seed, band)` (Coulomb forces, linear anneal η₀ = 0.5/√N, re-projection, band clamp, fixed iteration order).
+    - [ ] `sampling-stats`: min angular spacing, mean NN distance, CV of NN distance.
+    - [ ] `demo-toggle`: `R` toggles raw/relaxed in `nosp_orbit_demo`, with the stats on the HUD.
+    - [ ] `reconcile-camera-orbit-generator`: tick or annotate that entry's open sub-tasks against the code.
+  - **Test Suite (HTP):** `U` min spacing ≥ 1.05× raw (N = 64/256/1024); NN CV reduced; on-sphere; both hemispheres + poles; band respected · `N` relaxSteps out of range is clamped with a notice · `D` bit-identical on rerun; `relaxSteps = 0` reproduces the legacy golden poses · `G` no latitude-ring collinearity (≤ 3 poses within 0.5° of any latitude circle) · `V` `nosp_orbit_demo --smoke` · `E` `orbit_relaxation_stats.md`.
+  - **Done when:** the datagen uses the relaxed sampler by default and the stats artifact exists.
+
+### C. Split families: try all, measure which is best
+
+- [ ] **split-family-registry**: One `ISplitFamily` interface + registry: families only emit planes, one shared scorer, and per-family cost vectors in a `.nospfam` sidecar; axis and view-depth move behind it **bit-identically** (Difficulty: Hard, Effort: High — `include/nosp/spatial/SplitFamily.hpp`, `src/spatial/OptimalSliceEvaluator.cpp`, `src/spatial/FamilyDatasetFile.cpp`, `src/spatial/BatchDataCollector.cpp`, `tools/training/nosp_family_schema.py`) — plan: [`.ignore/implementation/plan_split_family_registry.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_split_family_registry.md)
+  - **Depends on:** `bunny-ground-truth-dataset`
+  - **Why:** the scorer (`scorePlane`, `OptimalSliceEvaluator.cpp:136-162`) and `BuildWithSplit` already accept any oriented plane; only candidate generation and storage are hard-coded. Adding families the current way means a schema bump per family.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `interface-and-registry`: frozen ids 0 = axis, 1 = view_depth, 2 = camera_frame, 3 = free_oriented, 4 = pca; a fixed candidate count per (family, config).
+    - [ ] `wrap-existing-families`: `AxisFamily`, `ViewDepthFamily`; the legacy v2 fields become derived values and are asserted equal.
+    - [ ] `nospfam-sidecar`: family table header + per-view family blocks; ordered writer, CRC, checkpoint, resume parity; `--families` CLI; provenance lists the families.
+    - [ ] `python-family-reader`: `itemsize`-asserted numpy reader.
+    - [ ] `hoist-pca-frame`: `ComputePcaFrame` shared helper (used by `pca-split-family`).
+  - **Test Suite (HTP):** `U` ids frozen; candidate counts fixed; degenerate → `+inf` and counted · `G` **axis and view-depth families bit-identical** to legacy vectors on the bunny + both contrasting meshes; a static check that no family source calls the profiler (single scorer) · `I` 32-view bunny collection writes a valid `.nospfam` · `N` the reader rejects unknown ids and count mismatches · `D` thread-invariant sidecar bytes · `E` `split_family_registry_parity.md`.
+  - **Done when:** a new family needs only one interface implementation, and families 0/1 are bit-identical to today's labels on all three meshes.
+
+- [ ] **camera-frame-split-family**: Score planes whose normals are the camera's **right** (screen left|right), **up** (screen top|bottom) and **forward** (depth) vectors, 3 × 25 offsets over the centroid range (Difficulty: Medium, Effort: Medium — `src/spatial/families/CameraFrameFamily.cpp`) — plan: [`.ignore/implementation/plan_camera_frame_split_family.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_camera_frame_split_family.md)
+  - **Depends on:** `split-family-registry`
+  - **Why:** the right/up planes contain the view ray, so each primary ray lands almost entirely on one side. This is the camera-aligned cut most likely to help ray traversal, and it has never been measured (view-depth, measured at −5.52% on the bunny, is the opposite case: every ray crosses both halves).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `camera-basis`: `ComputeCameraBasis(camera)` with `OrbitRig::SafeUp`'s pole fallback; exported for the viewers.
+    - [ ] `family-generate`: centroid projection, 25 offsets in t ∈ [0.02, 0.98], `SplitPlane::Oriented`.
+    - [ ] `register-and-cli`: id 2, `--families ...,camera_frame`.
+  - **Test Suite (HTP):** `U` orthonormal basis incl. poles; the right plane contains the view ray (n·f = 0); 75 candidates · `G` **equivariance**: rotating the mesh and the camera together → per-candidate costs equal within 1e-4 rel for 5 random rotations; the 5% guard holds · `N` degenerate camera → all `+inf`, no NaN · `D` deterministic · `I` in the collector on the bunny · `E` row in the family comparison report.
+  - **Done when:** family 2 is labeled on the bunny, passes equivariance, and appears in the comparison report.
+
+- [ ] **view-depth-camera-to-object-slide**: Slide the forward-axis plane over the **full range from the camera to the far side of the object** at 64 world-distance stations, recording the cost curve and labeling the degenerate camera-side zone instead of hiding it (Difficulty: Medium, Effort: Medium — `src/spatial/ViewAlignedSplitter.cpp`, `src/spatial/families/ViewDepthFamily.cpp`) — plan: [`.ignore/implementation/plan_view_depth_camera_to_object_slide.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_depth_camera_to_object_slide.md)
+  - **Depends on:** `split-family-registry`
+  - **Why:** user request: find the optimal slide value of a plane perpendicular to the camera ray, moved between the camera and the object. Today only 19 candidates inside a geometry-derived band are swept (`kDefaultViewDepthSteps`, `ComputeViewDepthBand`), so the camera-side stretch is invisible.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `slide-profile`: `ProfileViewDepthSlide(...)` → per station: distance, tObject, left/right counts, degenerate reason (`CameraSideEmpty`/`FarSideEmpty`/`Guard5pct`), cost; summary: best distance/tObject/cost, first/last valid distance.
+    - [ ] `dense-family-mode`: `--view-depth-steps 64 --view-depth-range camera_to_far` (opt-in; the 19-step default stays bit-identical).
+    - [ ] `csv-export`: `WriteSlideProfileCsv` for the viewers and the report.
+  - **Test Suite (HTP):** `U` stations monotone; the camera-side zone is degenerate with the correct reason; near-side count monotone; stations on legacy t values score bit-identically · `G` the best station always lies inside the object's valid depth range (48 bunny poses); no single-leaf tree is ever scored · `N` degenerate camera → invalid profile, no NaN · `D` deterministic · `I` dense collection loads in Python · `E` `view_depth_slide_bunny.md`.
+  - **Done when:** the full camera-to-object slide curve exists per pose (dataset, viewers, report), with degenerate zones labeled.
+
+- [ ] **free-oriented-split-family**: Score icosphere normals (L1: 21 hemisphere normals + the 3 world axes = 24) × 25 offsets, with angle diagnostics from the best normal to the world axes / camera forward / camera right-up / PCA axes (Difficulty: Hard, Effort: Medium — `src/spatial/families/FreeOrientedFamily.cpp`, `src/spatial/Icosphere.cpp`) — plan: [`.ignore/implementation/plan_free_oriented_split_family.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_free_oriented_split_family.md)
+  - **Depends on:** `split-family-registry`
+  - **Closes when done:** `view-conditioned-parameter-predictor` → `oriented-label-generation` (this is that sub-task's label generator).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `icosphere-normals`: deterministic, sign-canonical, antipode-deduplicated, axis-augmented, sorted; levels 0/1/2.
+    - [ ] `family-generate`: per-normal centroid projection + 25 offsets.
+    - [ ] `angle-diagnostics`: four angles of the best normal, stored in the family block.
+    - [ ] `register-and-cli`: id 3, `--free-level`.
+  - **Test Suite (HTP):** `U` normal counts per level; no antipodal duplicates; golden L1 table; angles ∈ [0°, 90°] · `G` the world axes are present; on axis normals the costs are bit-identical to family 0 at coinciding offsets (free can never "beat" axis by missing it) · `N` planar mesh → counted degenerates, no NaN · `D` deterministic/thread-invariant · `I` 600-wide vectors on the bunny · `E` comparison report row + angle histograms.
+  - **Done when:** free-oriented labels with diagnostics exist on the bunny, and `oriented-label-generation` is ticked with a pointer here.
+
+- [ ] **pca-split-family**: Score planes along the mesh's principal axes (3 × 25 offsets) under the shared metric, with a frame-stability flag (Difficulty: Low, Effort: Low — `src/spatial/PcaFrame.cpp`, `src/spatial/families/PcaFamily.cpp`, `src/spatial/PCAOrientedIndex.cpp`) — plan: [`.ignore/implementation/plan_pca_split_family.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_pca_split_family.md)
+  - **Depends on:** `split-family-registry`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `hoist-pca-frame`: move `CentroidCovariance` + `SymmetricEigen3` out of `PCAOrientedIndex.cpp` into `PcaFrame`, with behaviour preserved.
+    - [ ] `family-generate`: view-independent planes; frame cached once per mesh.
+    - [ ] `register-and-cli`: id 4.
+  - **Test Suite (HTP):** `U` orthonormal, descending eigenvalues; the elongated-beam principal axis matches the beam direction (> 0.99); the frame rotates with the mesh · `G` `test_pca_oriented_index.cpp` passes unchanged after the hoist; planes identical across poses · `N` isotropic cloud → `stable == false`, no NaN · `D` deterministic · `I` collector on the bunny · `E` comparison report row.
+  - **Done when:** PCA planes are scored on the bunny with the frame stability recorded.
+
+- [ ] **multi-level-mixed-family-labels**: Depth 1–3 greedy label trees in which **each node picks the best candidate across all enabled families**, recording per-family bests per node (Difficulty: Hard, Effort: High — `src/spatial/HierarchicalLabeler.cpp`, `src/spatial/HierarchicalDatasetExporter.cpp`) — plan: [`.ignore/implementation/plan_multi_level_mixed_family_labels.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_multi_level_mixed_family_labels.md)
+  - **Depends on:** `split-family-registry`, `hierarchical-collector-integration`, `hierarchical-dataset-python-reader`
+  - **Why:** every result so far is a single root split with SAH below it (F13), and `design_intent.md` §1.3 notes that root identity is "largely washed out by SAH recursion". View-dependence may live below the root. `HierarchicalLabeler` today knows only the axis family and disables view-depth (`HierarchicalLabeler.hpp:22-36`).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `per-node-family-loop`: `HierarchicalLabelerConfig::families` (default `{axis}` = bit-identical).
+    - [ ] `nosphie-v2`: per node `familyId`, `params[4]`, `perFamilyBestCost[5]`; the v1 reader rejects v2 clearly.
+    - [ ] `per-level-win-table`: feeds `family-comparison-report`.
+  - **Test Suite (HTP):** `G` the default config is bit-identical to today's labeler · `U` a hand-built scene where the root and depth-1 winners differ in family; per-family bests equal independent runs; depth ≤ 3 · `N` degenerate node stops with a flag and its cost never counts as a win; v1 reader rejects v2 · `D` thread-invariant `.hier` · `I` 16 bunny views, all 5 families · `E` `hierarchical_family_wins_bunny.md`.
+  - **Done when:** mixed-family hierarchical labels and per-level family-win counts exist on the bunny.
+
+- [ ] **family-comparison-report**: `nosp_family_compare` answers "which split orientation is best" on the bunny: per-family oracle stats, head-to-head per-view winners, an **equal-budget** table, orientation-angle histograms, a view-dependence index, per-level hierarchical wins, and computed verdict lines (Difficulty: Medium, Effort: Medium — `src/tools/FamilyCompare.cpp`, `src/spatial/HeadroomEvaluator.cpp`) — plan: [`.ignore/implementation/plan_family_comparison_report.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_family_comparison_report.md)
+  - **Depends on:** `split-family-registry`; families C7–C11 as they land; shares its library with `headroom-ceiling-precheck`
+  - **Absorbs the intent of:** `winner-selection-convention-diverges-from-labeler`, `benchmark-gate-weaker-than-production-guard` and `group5-candidate-budget-asymmetry`, **for this report** (those entries still own their own test files).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `compare-library`: composite-cost winner selection, ties within 0.1%, guard assertion.
+    - [ ] `equal-budget-subsampler`: deterministic subsampling of every family to the smallest family's count.
+    - [ ] `view-dependence-index`: oracle gain over the family's best constant candidate (the number that says whether a view-conditioned *model* could help).
+    - [ ] `verdict-generator`: sentences built only from numbers printed in the tables.
+    - [ ] `cli-and-stage`: `nosp_family_compare`; orchestrator stage `compare-families`.
+  - **Test Suite (HTP):** `U` composite (not box-test) winner; ties marked; deterministic subsample · `G` **budget-bias fixture** (A = B + random extras) wins at full budget but not at equal budget; every verdict number is traceable to a table; an injected sliver candidate → non-zero exit · `N` missing sidecar → exit 2 · `D` identical report on rerun · `I` 16-view bunny, all families · `E` `family_comparison_bunny.md`.
+  - **Done when:** one command answers which family is best on the bunny, per view and overall, at equal budget, and the canonical report exists.
+
+### D. Pipeline runners and visual demos
+
+- [ ] **pipeline-runner-orchestrator**: `scripts\nosp_pipeline.ps1` → `tools/pipeline/run.py`. Ten stages (verify-mesh → orbit → collect → audit-headroom → compare-families → train → export → predict → eval → runtime-replay) with a hash-chained run manifest, resume-by-hash, and `-Visual <stage>` launching the matching viewer (Difficulty: Medium, Effort: High — `tools/pipeline/`, `scripts/nosp_pipeline.ps1`, `scripts/train_models.ps1`) — plan: [`.ignore/implementation/plan_pipeline_runner_orchestrator.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_pipeline_runner_orchestrator.md)
+  - **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck`; viewers D14–D16 for `-Visual`
+  - **Why:** there is no end-to-end runner; M2 was assembled by hand plus four ad-hoc scripts in `build/`, and `scripts/train_models.ps1` reports success without training (F11).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `manifest-module`: sha256 helpers, stage records, atomic writes; run dir `.ignore/pipeline_runs/<UTC stamp>/`.
+    - [ ] `stage-classes`: `inputs()/outputs()/command()/verify()` per stage; independent fingerprint verification between stages.
+    - [ ] `runner-cli`: `-Stages`, `-Views`, `-Rays`, `-Families`, `-Resume`, `-ForceTrain` (recorded), `-Visual`.
+    - [ ] `ps1-bat-wrappers` + `scripts/README.md`.
+    - [ ] `retire-train-models-script`: a deprecation shim that forwards to the orchestrator and **exits non-zero** when tools are missing.
+  - **Test Suite (HTP):** `U` manifest round-trip + atomic write; missing upstream stage named · `N` missing tool → non-zero; a tampered artifact on resume invalidates downstream; a swapped dataset between stages → exit 4; the legacy script is no longer silent · `G` the headroom gate blocks training unless forced+recorded; an eval FAIL is recorded as data (pipeline exit 0) · `D` resume is a no-op when unchanged · `I` tiny bunny pipeline (stages 1–9) · `V` `-Visual collect` smoke · `E` `scripts/README.md`.
+  - **Done when:** one command runs the full pipeline on the bunny with a hash-chained manifest, any stage can be opened visually, and no script can report false success.
+
+- [ ] **collection-flow-viewer**: `nosp_collection_viewer`. **Live mode** steps through the orbit on the bunny, showing the frustum, the ray grid, the 3×51 cost heatmap, per-family best planes vs the SAH root, side-colored triangles and the forward-slide curve. **Replay mode** reads a `.nospds` and shows a per-pose **parity badge** against a fresh evaluation; `--verify-all` audits the whole file headless (Difficulty: Medium, Effort: High — `src/tools/CollectionViewer.cpp`, `src/render/CollectionViewerModel.cpp`, `src/spatial/BatchDataCollector.cpp`) — plan: [`.ignore/implementation/plan_collection_flow_viewer.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_collection_flow_viewer.md)
+  - **Depends on:** `bunny-ground-truth-dataset`, `split-family-registry` (family overlays), `bunny-loader-duplication-in-demos`
+  - **Why:** no demo reads a dataset file, so nobody could see that the "bunny" dataset contained no bunny.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `shared-eval-path`: hoist `MakePoseRecord` (`BatchDataCollector.cpp:28-70`) and add `EvaluatePoseForDataset` used by both the collector and the viewer (collector bytes unchanged).
+    - [ ] `viewer-model`: window-free `CollectionViewerModel` (pose stepping, evaluation, parity, panel data).
+    - [ ] `raylib-frontend`: panels + controls (←/→, Space autoplay, F family, R rays, S screenshot).
+    - [ ] `replay-and-verify-all`: pose reconstruction from provenance, with a parity badge; `--verify-all` exits 1 on any mismatch.
+    - [ ] `ctest-and-orchestrator`: `--smoke` + `--verify-all` CTests; `-Visual collect`.
+  - **Test Suite (HTP):** `G` collector CRC unchanged after the hoist · `U` the live record `memcmp`-equals the collector record; pose reconstruction within 1e-6; the outlined cell == the labeler argmin · `N` a tampered cost (CRC fixed up) → MISMATCH at that record, exit 1; missing mesh → exit 2; provenance mesh mismatch refused · `D` `--verify-all` deterministic · `V` `--smoke` · `I` `--verify-all` on a 32-view bunny file: all MATCH · `E` 4 screenshots under `collection_viewer/`.
+  - **Done when:** every collected bunny pose can be inspected visually across all families, and `--verify-all` proves the file equals a fresh evaluation.
+
+- [ ] **split-gallery-viewer**: `nosp_split_gallery`. Small multiples of the bunny cut by every family for the active pose (axis, view-depth + slider, camera-frame, free-oriented, PCA, hierarchical depth-3 tree, SAH root), with a ranking bar, a focus mode with a candidate scrubber, and a camera-to-object forward-slide panel (Difficulty: Medium, Effort: High — `src/tools/SplitGallery.cpp`, `src/render/SplitGalleryModel.cpp`) — plan: [`.ignore/implementation/plan_split_gallery_viewer.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_split_gallery_viewer.md)
+  - **Depends on:** `split-family-registry`; tiles for C7–C11 activate as those land (shown as "unavailable" until then, never substituted)
+  - **Replaces:** `nosp_oriented_split_demo` once parity is shown (its `oriented-split-demo-rebuilds-index-every-frame` defect retires with it).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `hoist-draw-helpers`: one plane-quad (AABB-clipped), side-colored mesh and child-box helper in `include/nosp/render/`; delete the per-demo copies.
+    - [ ] `gallery-model`: per-pose family results, ranking with ties, scrubber, slide profile.
+    - [ ] `raylib-grid-and-focus`: tiles, focus mode, scrubber, slide panel.
+    - [ ] `export-png-and-smoke`: `--export-png <dir>` (with per-tile JSON metadata), `--smoke`; orchestrator `-Visual compare-families`.
+  - **Test Suite (HTP):** `U` tile costs bit-equal to the registry; ranking sorted with ties; quad vertices on the plane and in the AABB; side colors equal `ClassifyTriangles`; scrubber index → `Generate()[k]`; the slide-panel zone equals the `CameraSideEmpty` stations · `N` an unavailable family shows as unavailable; a sidecar/live mismatch shows a badge · `D` per-tile metadata deterministic · `V` `--smoke` · `E` PNGs for 6 poses under `split_gallery/`.
+  - **Done when:** for any orbit pose the bunny is shown cut by every family side by side, candidates can be scrubbed and the forward plane slid, and the displayed costs are provably the labeler's.
+
+- [ ] **runtime-inference-replay-runner**: `nosp_runtime_replay` runs the **real bound Model 1 ONNX** along scripted camera paths (static, slow/fast orbit, jitter, revisit, teleport) through refit gate → `PredictionCache` → inference → `SplitStabilizer` → rebuild, logging per-frame inference/cache/rebuild counts **and the traversal cost vs SAH on identical rays**; `NeuralRuntimeDemo` drops `StubPredictor` (Difficulty: Hard, Effort: High — `src/tools/RuntimeReplay.cpp`, `src/neural/DynamicPartitionController.cpp`, `src/neural/NeuralRuntimeDemo.cpp`, `src/camera/CameraPathScript.cpp`) — plan: [`.ignore/implementation/plan_runtime_inference_replay_runner.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_runtime_inference_replay_runner.md)
+  - **Depends on:** `m2-rerun-on-bunny`, `dataset-fingerprint-chain`; integrates `prediction-cache`, `split-temporal-stabilizer`, `dynamic-partition-controller`
+  - **Why:** "how many inferences per frame / per camera position, and is the split cached per region?" has no measured answer (F6, F7).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `camera-path-script`: six deterministic seeded paths.
+    - [ ] `controller-hooks`: optional cache + stabilizer pointers (null = bit-identical behaviour); per-frame `FrameTelemetry`; documented gating order.
+    - [ ] `replay-cli`: headless CSV (+ a separate timing file) and summary md.
+    - [ ] `visual-mode`: raylib replay with the HUD counters.
+    - [ ] `demo-migration`: `NeuralRuntimeDemo` loads the ONNX model and refits via `ShouldRefit` every frame (mouse orbit included).
+  - **Test Suite (HTP):** `U` static path → exactly 1 inference; sub-threshold jitter → 1; revisit return-leg cache hit ≥ 0.9; fast orbit rebuilds ≤ 15/s; the gating call order is fixed · `G` every row has `cost_tree` and `cost_sah` on the same rays; no `StubPredictor` symbol in runtime sources · `N` missing model → exit 2 (no fallback); wrong contract → exit 2; unbound ONNX → exit 4 · `D` non-timing CSV deterministic · `V` `--visual --smoke` · `I` all 6 paths on the bunny · `E` `runtime_replay_bunny.md`.
+  - **Done when:** inference cadence, cache behaviour and runtime cost vs SAH are measured with the real model on the bunny, and no stub remains in a runtime path.
+
+### E. Placeholder elimination
+
+- [ ] **placeholder-elimination-guard**: Inventory and remove every placeholder from runtime/demo/CLI/script paths (synthetic scenes, private OBJ parsers with synthetic fallback, `StubPredictor`, the "neural" index without a network, `SynthesizeData`, dummy-ONNX scripts, the silent-success training script), and add a CTest lint with an owner-mapped allowlist plus an ONNX-provenance check (Difficulty: Medium, Effort: Medium — `tests/lint/test_no_placeholders.py`, `tests/lint/placeholder_allowlist.txt`, `src/spatial/HeadroomEvaluatorDemo.cpp`, repo-root `*_onnx.py`) — plan: [`.ignore/implementation/plan_placeholder_elimination_guard.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_placeholder_elimination_guard.md)
+  - **Depends on:** `bunny-loader-duplication-in-demos` (the eight private loaders), `bunny-ground-truth-dataset`, `runtime-inference-replay-runner`, `neural-index-real-predictor` (each owns its row)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `lint-and-allowlist`: scan `src/ include/ scripts/ tools/` (excluding `tests/`, `.venv`, `external/`) for placeholder identifiers and strings and for private OBJ parsers; every hit is either allowlisted as `path:identifier — justification — owning entry` or fails; stale allowlist lines fail.
+    - [ ] `headroom-demo-real-data`: replace `SynthesizeData` with `--dataset` + `--predictions`; without them → error screen, exit 2.
+    - [ ] `onnx-provenance-check`: every `assets/neural/**/*.onnx` carries the fingerprint metadata or a legacy allowlist line.
+    - [ ] `retire-root-onnx-scripts`: determine which script (if any) produced `nosp_model2_lut.onnx` and record it; move the scripts to `tools/training/legacy/` with a README, or delete them.
+    - [ ] `burn-down-to-fixtures`: at closure, the allowlist holds only the justified unit-test fixture line(s) (`GenerateSyntheticScene`, test-only).
+  - **Test Suite (HTP):** `U` a seeded violation is detected; `tests/` is ignored · `N` an unlisted hit fails with file:line; a stale allowlist line fails; an allowlist line without an owner fails; `HeadroomEvaluatorDemo --smoke` without a dataset → exit 2 · `G` `GenerateSyntheticScene` has no caller outside `tests/`; the OBJ `sscanf` pattern appears only in `MeshAsset.cpp`; ONNX assets have provenance · `V` `--smoke` for every demo touched · `E` allowlist size at open vs close + the `nosp_model2_lut.onnx` provenance finding.
+  - **Done when:** no runtime, demo, CLI or script path uses synthetic geometry, a stub model or silent success, and the lint enforces it.
+
+- [ ] **neural-index-real-predictor**: Rename the dominant-axis heuristic to `DominantAxisIndex` (an honest baseline); make `NOSPNeuralIndex` require an injected `SplitPredictor` (throw if absent, no silent heuristic); add an instance culling-cost labeler (`.nospinst`) + oracle predictor; benchmark both on **bunny-instance** scenes (Difficulty: Hard, Effort: High — `src/spatial/NOSPNeuralIndex.cpp`, `src/spatial/DominantAxisIndex.cpp`, `src/spatial/NOSPNeuralIndexDemo.cpp`, `src/benchmark/BenchmarkMain.cpp`) — plan: [`.ignore/implementation/plan_neural_index_real_predictor.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_neural_index_real_predictor.md)
+  - **Depends on:** `test-scene-generator`, `runtime-inference-replay-runner`, `partition-target-clarification`
+  - **Why:** instance frustum culling, the runtime's actual workload, has never been measured with a learned (or oracle) split, or on the bunny (F8). The M2 0.28% ceiling concerns triangle ray traversal and does not transfer.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `extract-dominant-axis-baseline`: bit-identical to today's `SetView`.
+    - [ ] `predictor-injection`: borrowed `SplitPredictor*` + optional cache/stabilizer; `Query` without a predictor throws `std::logic_error`.
+    - [ ] `instance-culling-labeler`: per pose × candidate: AABB-frustum tests + returned instances → `.nospinst`.
+    - [ ] `oracle-predictor-and-benchmark`: register DominantAxis, NOSP-oracle (later NOSP-model) and the baselines on 1k/10k bunny instances.
+    - [ ] `demo-on-bunny-instances`: replace the 500 random boxes; switch oracle/model/dominant-axis live.
+  - **Test Suite (HTP):** `G` `DominantAxisIndex` identical to the legacy `SetView` over 64 poses; BruteForce parity for every predictor (1k instances × 64 frusta) · `U` the injected predictor is used; exact culling counts on an 8-instance fixture; oracle ≤ all candidates · `N` no predictor → throws · `D` `.nospinst` thread-invariant · `I` benchmark scenario `bunny_instances_10k` · `E` `instance_culling_headroom_bunny.md`.
+  - **Done when:** `NOSPNeuralIndex` runs a predictor or refuses to run, the heuristic is a named baseline, and the instance-culling oracle headroom on bunny instances is published.
+
+### F. End-to-end acceptance
+
+- [ ] **pipeline-e2e-acceptance-suite**: The CTest label `pipeline_e2e` (opt-in `-DNOSP_E2E=ON`) runs the orchestrator on the **real bunny** at tiny scale (32 views, 16×16 rays, 3 families, 1 seed, 3 epochs) and asserts the whole fingerprint chain, determinism, 6 negative cases and the anti-gaming checks, with no mocks. It is the **required closing check for every entry in this section** (Difficulty: Medium, Effort: Medium — `tools/pipeline/tests/test_e2e.py`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_pipeline_e2e_acceptance_suite.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_pipeline_e2e_acceptance_suite.md)
+  - **Depends on:** `pipeline-runner-orchestrator`; grows as A1–E18 land
+  - **Why:** every 2026-10-06 failure sat between components while all 57 unit suites were green.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `harness`: temp run dirs, orchestrator helper, artifact hashing.
+    - [ ] `positive-chain`: the mesh sha is identical at every stage; record counts; `--verify-all` MATCH; baseline rows + MATCH in the eval report; static replay = 1 inference. Each assertion skips **only with its open owning entry id**.
+    - [ ] `determinism`: two runs → byte-identical dataset, `.nospfam`, audit CSV, family CSV; training metrics within tolerance.
+    - [ ] `negative-and-anti-gaming`: missing mesh, a tampered dataset, a cross-run checkpoint/dataset, `NOTHING TO LEARN`, a wrong ONNX contract, an injected `StubPredictor`; no FORENSIC verdict, no additive offset correction.
+    - [ ] `cmake-registration-and-docs`.
+  - **Test Suite (HTP):** `U` every skip names an open entry; a closed entry cannot skip · `G` no mocks imported · `D` the determinism assertions · `N` the six negative assertions with exact exit codes + message substrings · `E` each A1–E18 entry's evidence line carries "pipeline_e2e PASS at <commit>".
+  - **Done when:** all assertions run without skips and pass on the bunny.
