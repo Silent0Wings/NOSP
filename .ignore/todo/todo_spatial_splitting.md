@@ -144,3 +144,24 @@
     - [ ] `document-zero-alloc-invariant`: Note the harness wherever the zero-allocation invariant is documented, so future plans stop naming a non-existent macro.
   - **Done when:** no test file defines its own `operator new` counter and the zero-allocation gate is one shared facility.
   - **Note:** at least seven suites duplicate this counter today — `test_mesh_splitter`, `test_baseline_static_partitioner`, `test_compact_bvh_compressor`, `test_oriented_tree_wrapper`, `test_pca_oriented_index`, `test_dynamic_partition_controller`, `test_viewpoint_metric_profiler` and the new `test_view_aligned_splitter`.
+
+- [ ] **oracle-parity-trajectory-families**: Complete the `plan_view_aligned_depth_slicing` plan's acceptance-criterion-4 oracle parity across the full 1,024 orbit viewpoints and the equatorial, helical and polar holdout trajectories it names — the parity sweep today covers 32 fixed-seed orbit poses times 19 depth candidates (Difficulty: Medium, Effort: Medium — `tests/spatial/test_view_aligned_splitter.cpp`)
+  - **Targeted Goals:**
+    - 100% visible-set parity against `BruteForceIndex` over all 1,024 orbit viewpoints named in plan stage 5 item 3.
+    - Parity proven SEPARATELY on equatorial, helical and polar holdout trajectories rather than one blended sampler.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `full-orbit-parity-sweep`: Extend the conservation and oracle-parity loop from 32 poses to the 1,024 viewpoints stage 5 item 3 names.
+    - [ ] `trajectory-family-fixtures`: Add equatorial, helical and polar holdout samplers alongside the existing orbit sampler.
+    - [ ] `per-family-parity-report`: Report parity and leak counts per trajectory family so a failure is attributable to a family.
+  - **Done when:** each of the three trajectory families and the full 1,024-viewpoint sweep reports 100% parity with `BruteForceIndex` and zero dropped or duplicated primitives.
+
+- [ ] **depth-sweep-latency-budget**: Meet the `plan_view_aligned_depth_slicing` plan's performance goal of evaluating a full 20-position depth sweep in under 50 microseconds — today 19 candidates take roughly 0.4 to 1.0 milliseconds, about 20x over budget (Difficulty: Medium, Effort: Medium — `src/spatial/OptimalSliceEvaluator.cpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`)
+  - **Targeted Goals:**
+    - A full depth sweep on a bunny-scale scene completes inside the 50 microsecond budget.
+    - A regression gate so the budget cannot silently erode.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `sweep-cost-profile`: Profile where the 0.4 to 1.0 ms goes across the 19 candidates — the current figures are 22 to 54 microseconds PER candidate.
+    - [ ] `sweep-latency-optimisation`: Cut per-candidate work, since the sweep currently rebuilds and rescans per candidate.
+    - [ ] `latency-budget-gate`: Assert the budget in the evaluator suite with a bound generous enough not to be flaky, and report the measured figure.
+  - **Done when:** a full depth sweep measures under 50 microseconds on a bunny-scale scene and the evaluator suite enforces it.
+  - **Note:** the in-suite assertion today is deliberately loose (under 5 ms) to avoid flakiness on loaded machines, while the plan's real budget is 50 microseconds — this entry closes that gap.
