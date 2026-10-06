@@ -35,8 +35,8 @@ The repository root carries 13 loose files that violate the AGENTS.md working-di
 ## 3. Already-Implemented / Baseline State
 - All 13 named loose files verified present at the repository root (all six `create_*`/`generate_dummy`/`test_onnx_validation` scripts, all three zips, `raylib_installer_v600.exe`, `ambiguity_user_task.md`, `monitor_subagents.ps1`, `dashboard.html`).
 - Canonical root files verified present: `.gitignore`, `CMakeLists.txt`, `README.md`, `REFERENCES.md`.
-- None of the three new destinations exists yet: `tools/training/scratch/`, `external/archive/`, `.ignore/todo/ambiguity/`.
-- `.ignore/todo/ambiguity_user_task.md` already exists — a pre-existing copy of the ambiguity doc, so the move target collides with an existing file (diff required).
+- None of the two new binary/scratch destinations exists yet: `tools/training/scratch/`, `external/archive/`.
+- `.ignore/todo/ambiguity/` ALREADY exists (it holds five sibling documents such as `ambiguity_oriented_split_strategy.md`), but `ambiguity_user_task.md` is not yet among them — while `.ignore/todo/ambiguity_user_task.md` sits directly in `.ignore/todo/`, a pre-existing copy of the root file (diff required).
 - `scripts/dashboard.html` already exists — the root `dashboard.html` is the duplicate the entry calls a redirector; `scripts/dashboard_server.ps1` loads its sibling `dashboard.html`, so the root copy must not silently displace it.
 - Grep across `*.md`, `*.ps1`, `*.bat`, `*.txt`, `*.js`, `*.mjs`, `*.hpp`, `*.cpp` finds zero inbound references to `ambiguity_user_task` or `monitor_subagents` — both moves are link-safe today.
 
@@ -50,7 +50,7 @@ The repository root carries 13 loose files that violate the AGENTS.md working-di
 ### Stage 2: Relocations
 - **Stage 2, Item 1 (`move-root-onnx-scratch-scripts`):** Create `tools/training/scratch/` and move the six ONNX scripts there (`move-root-onnx-scratch-scripts`).
 - **Stage 2, Item 2 (`relocate-downloaded-archives`):** Create `external/archive/` and move the three zips plus `raylib_installer_v600.exe` there — archives live under `external/`, never at the root (`relocate-downloaded-archives`).
-- **Stage 2, Item 3 (`relocate-root-ambiguity-doc`):** Create `.ignore/todo/ambiguity/` and place the canonical ambiguity document at `.ignore/todo/ambiguity/ambiguity_user_task.md`, merging/reconciling the pre-existing `.ignore/todo/ambiguity_user_task.md` copy so exactly one file remains; verify inbound links (there are none today) (`relocate-root-ambiguity-doc`).
+- **Stage 2, Item 3 (`relocate-root-ambiguity-doc`):** Place the canonical ambiguity document at `.ignore/todo/ambiguity/ambiguity_user_task.md` (the directory already exists with its five siblings), reconciling the pre-existing `.ignore/todo/ambiguity_user_task.md` copy so exactly one copy remains under `ambiguity/`; verify inbound links (there are none today) (`relocate-root-ambiguity-doc`).
 - **Stage 2, Item 4 (`relocate-root-agent-scripts`):** Move `monitor_subagents.ps1` into `scripts/` alongside the other developer PowerShell utilities (`relocate-root-agent-scripts`).
 - **Stage 2, Item 5:** Reconcile `dashboard.html`: keep the copy that `scripts/dashboard_server.ps1` loads and route the root duplicate into `scripts/dashboard/` or remove it if the diff shows it is only a redirector (entry's Proposed Categorized Relocations).
 
@@ -61,7 +61,7 @@ The repository root carries 13 loose files that violate the AGENTS.md working-di
 
 ## 5. Definite Acceptance Criteria
 1. Repository root contains zero loose scratch scripts, zips, or installer executables (its `Done when`).
-2. Root contains only the four canonical files plus sanctioned directories; `tools/training/scratch/`, `external/archive/`, and `.ignore/todo/ambiguity/` each exist and hold their moved files.
+2. Root contains only the four canonical files plus sanctioned directories; `tools/training/scratch/` and `external/archive/` exist and hold their moved files, and `.ignore/todo/ambiguity/ambiguity_user_task.md` exists as the single canonical copy of the ambiguity document.
 3. Exactly one copy of the ambiguity document and one working `dashboard.html` remain; no confirmed duplicate is deleted before a content diff.
 4. Both reference-integrity scripts report 0 problems.
 5. No production code, CMake, or tracker-entry content changed — moves only.
