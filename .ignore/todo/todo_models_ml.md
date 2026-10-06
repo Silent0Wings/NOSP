@@ -112,3 +112,27 @@
   - **Done when:** `train(synthetic=False, dataset_path=...)` completes on a real dataset and a test covers that path.
   - **Note:** `dataset_preprocessor.normalize_poses` returns a single array while the caller unpacks four values (`norm_poses, norm_axes, norm_offsets, norm_costs`), so the branch raises before training starts. The `read_dataset` tuple unpack in that same branch was already corrected as a drive-by while stage 3 landed. The synthetic path — the one `test_model1_trainer.py` exercises — is healthy.
 
+- [ ] **regenerate-dataset-schema-v2**: Regenerate the on-disk training dataset for schema v2 — the existing 5,000-record `m1_dataset_5000` file under `.ignore/benchmark_results/` is still schema v1 and the v2 reader now rejects it, so nothing can train until it is re-labelled (Difficulty: Low, Effort: Medium — `src/spatial/DatagenMain.cpp`, `.ignore/benchmark_results/`)
+  - **Depends on:** `view-aligned-depth-slicing`
+  - **Targeted Goals:**
+    - The dataset on disk matches the v2 record layout (684 bytes with the three view-depth fields populated).
+    - Proven end-to-end that the datagen CLI writes a v2 file the PyTorch loader reads.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `datagen-v2-regeneration-run`: Run the datagen CLI over the same 5,000 viewpoints and confirm it emits a v2 file with the view-depth labels populated.
+    - [ ] `v2-loader-roundtrip-check`: Read the regenerated file through `nosp_schema.load_nosp_dataset` and assert the three new columns are non-trivial.
+    - [ ] `stale-v1-artefact-disposal`: Delete or archive the v1 file so it cannot be picked up by accident.
+  - **Done when:** a v2 dataset sits in the benchmark results directory, loads through the Python reader with populated `viewDepthBestT`, `viewDepthBestDistance` and `viewDepthHeadroomPct`, and no v1 file remains to confuse tooling.
+  - **Note:** this is a consequence of the deliberate schema bump (v1 to v2, 672 to 684 bytes) rather than a defect — the v2 reader rejects v1 by design so an old payload can never be silently reinterpreted.
+
+- [ ] **view-depth-mode-classification-head**: Implement plan stage 3 item 1's Head A — a split-mode classifier over Axis-aligned X/Y/Z versus View-Aligned Depth Split — which is currently DERIVED post hoc instead of learned (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/nosp_train/model1_architecture.py`)
+  - **Depends on:** `view-aligned-depth-training`, `regenerate-dataset-schema-v2`
+  - **Targeted Goals:**
+    - The model learns when to pick the view-aligned family rather than having the decision computed after the fact.
+    - The existing 3-wide axis head and its ONNX contract stay intact.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `mode-head-architecture`: Add a 4-way mode head beside the existing 3-wide axis head, using `view_depth_mode_label` with `VIEW_DEPTH_MODE = 3` as its target.
+    - [ ] `mode-loss-term`: Add a cross-entropy mode term to the composite objective.
+    - [ ] `mode-head-onnx-export`: Expose the mode output in the exported graph without changing `axis_logits`.
+  - **Done when:** the exported graph carries a mode output and the model's mode predictions are reported against `view_depth_mode_label` on held-out viewpoints.
+  - **Note:** the mode label is derived today — `view_depth_mode_label` returns 3 when `viewDepthHeadroomPct > headroomPct`, else `bestAxis` — precisely because widening `bestAxis` would break its consumers and the 3-wide axis head's ONNX contract. The derivation is a stand-in target, not the delivered behaviour the plan asks for.
+

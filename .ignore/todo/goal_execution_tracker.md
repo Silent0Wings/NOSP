@@ -300,13 +300,13 @@
 
 ## Upcoming Work: Interactive Feature Example Demos (`build/examples/`)
 - **Plan Reference:** [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md)
-- **Status:** 🟡 Planned (Adheres strictly to [`.agents/plan_prompt.md`](file:///c:/Users/silent/Github/NOSP-/.agents/plan_prompt.md) zero-mutation planning phase)
+- **Status:** 🔵 In Progress — Stage 1 render demonstrators completed 2026-10-05 (radar, instanced renderer, viewer presets built to `build/examples/` and smoke-verified); Stage 2 spatial demonstrators pending (Adheres strictly to [`.agents/plan_prompt.md`](file:///c:/Users/silent/Github/NOSP-/.agents/plan_prompt.md) zero-mutation planning phase)
 
 | Demo Binary Target | Source File | Feature Demonstrated | Status |
 |---|---|---|:---:|
-| `build/examples/nosp_viewpoint_radar_demo.exe` | `src/render/ViewpointRadarDemo.cpp` | Viewpoint Coverage Radar (2D Lambert HUD) | 🟡 Planned |
-| `build/examples/nosp_instanced_renderer_demo.exe` | `src/render/InstancedRendererDemo.cpp` | Instanced Renderer (10k+ instances stress test) | 🟡 Planned |
-| `build/examples/nosp_viewer_presets_demo.exe` | `src/render/ViewerPresetsDemo.cpp` | Interactive Viewer Presets switcher | 🟡 Planned |
+| `build/examples/nosp_viewpoint_radar_demo.exe` | `src/render/ViewpointRadarDemo.cpp` | Viewpoint Coverage Radar (2D Lambert HUD) | 🟢 Completed |
+| `build/examples/nosp_instanced_renderer_demo.exe` | `src/render/InstancedRendererDemo.cpp` | Instanced Renderer (10k+ instances stress test) | 🟢 Completed |
+| `build/examples/nosp_viewer_presets_demo.exe` | `src/render/ViewerPresetsDemo.cpp` | Interactive Viewer Presets switcher | 🟢 Completed |
 | `build/examples/nosp_neural_index_demo.exe` | `src/spatial/NOSPNeuralIndexDemo.cpp` | NOSP Neural Index (View-conditioned culling) | 🟡 Planned |
 | `build/examples/nosp_tinybvh_demo.exe` | `src/spatial/TinyBVHDemo.cpp` | TinyBVH Index baseline visualizer | 🟡 Planned |
 | `build/examples/nosp_headroom_evaluator_demo.exe` | `src/spatial/HeadroomEvaluatorDemo.cpp` | Headroom Evaluator (Real-time efficiency curve) | 🟡 Planned |

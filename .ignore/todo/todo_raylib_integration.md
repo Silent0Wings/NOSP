@@ -72,7 +72,21 @@
       3. `TelemetryHUDViewer` — Real-time performance ring-buffers, FPS/frametime graphs, query latency histograms, benchmark export triggers.
     - Shared baseline controls: `SPACE` (pause), `R` (reset camera), `TAB` (cycle presets), `ESC` (exit).
 
-- [ ] **feature-example-demos**: Standalone interactive Raylib executables for new engine features (Difficulty: Medium, Effort: Medium — `src/render/*Demo.cpp`, `src/spatial/*Demo.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md) (Stage 1, Item 1)
-  - [ ] `nosp_viewpoint_radar_demo`: 2D Lambert equal-area projection radar HUD with live heading cone and OOB warning badge (`src/render/ViewpointRadarDemo.cpp` $\to$ `build/examples/nosp_viewpoint_radar_demo.exe`).
-  - [ ] `nosp_instanced_renderer_demo`: 10,000+ instance mesh submission stress test using chunked `DrawMeshInstanced` (`src/render/InstancedRendererDemo.cpp` $\to$ `build/examples/nosp_instanced_renderer_demo.exe`).
-  - [ ] `nosp_viewer_presets_demo`: Interactive preset switcher demonstrating Orbit Inspection, Spatial Partition, and Telemetry HUD (`src/render/ViewerPresetsDemo.cpp` $\to$ `build/examples/nosp_viewer_presets_demo.exe`).
+- [x] **feature-example-demos**: Standalone interactive Raylib executables for new engine features (Difficulty: Medium, Effort: Medium — `src/render/*Demo.cpp`, `src/spatial/*Demo.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md) (Stage 1, Item 1)
+  - [x] `nosp_viewpoint_radar_demo`: 2D Lambert equal-area projection radar HUD with live heading cone and OOB warning badge (`src/render/ViewpointRadarDemo.cpp` $\to$ `build/examples/nosp_viewpoint_radar_demo.exe`).
+  - [x] `nosp_instanced_renderer_demo`: 10,000+ instance mesh submission stress test using chunked `DrawMeshInstanced` (`src/render/InstancedRendererDemo.cpp` $\to$ `build/examples/nosp_instanced_renderer_demo.exe`).
+  - [x] `nosp_viewer_presets_demo`: Interactive preset switcher demonstrating Orbit Inspection, Spatial Partition, and Telemetry HUD (`src/render/ViewerPresetsDemo.cpp` $\to$ `build/examples/nosp_viewer_presets_demo.exe`).
+
+- [ ] **viewer-presets-api-defects**: Two API/contract defects in `ViewerPresets` found while building `nosp_viewer_presets_demo` (Difficulty: Low, Effort: Low — `src/render/ViewerPresets.cpp`, `include/nosp/render/ViewerPresets.hpp`)
+  - [ ] `viewer-controller-input-double-run`: `ViewerController::Update()` internally calls `HandleGlobalInput()` (`src/render/ViewerPresets.cpp:264-269`), so any "HandleGlobalInput() then Update()" frame recipe double-fires every hotkey (SPACE/H/G toggle twice = no-ops, TAB cycles twice, R bumps capture twice). Split the input pass out of `Update()` or document "call `Update()` alone" in `ViewerPresets.hpp`.
+  - [ ] `viewer-presets-m-hotkey-doc-mismatch`: `include/nosp/render/ViewerPresets.hpp:134` documents hotkeys "(TAB, 1-3, SPACE, H, G, M, R)" but `HandleGlobalInput()` has no `KEY_M` branch — implement `M` or fix the doc comment.
+
+- [ ] **gizmo-depth-plane-visual-verification**: Verify the view-aligned depth-plane gizmo in a real window — the sliding plane, distance indicator, readout and the `[`, `]` and SPACE keys are implemented but only their headless no-op safety is tested (Difficulty: Low, Effort: Low — `src/render/PartitionGizmo.cpp`, `tests/render/test_partition_gizmo.cpp`)
+  - **Targeted Goals:**
+    - Confirm in a running window that the translucent plane is perpendicular to the camera look vector and sits at the split distance.
+    - Confirm the readout renders correctly and that the three controls behave as documented.
+  - [ ] `windowed-gizmo-run`: run the partition gizmo demo or the viewer and eyeball the plane, the camera-to-plane distance indicator and the readout.
+  - [ ] `readout-placement-check`: confirm `RenderViewDepthReadout` is called outside `BeginMode3D` — inside it the perspective matrix skews the glyphs.
+  - [ ] `interactive-key-check`: verify `[` slides toward the camera, `]` slides away, and SPACE snaps to the predicted distance, with both band ends clamping.
+  - **Done when:** the plane, indicator, readout and all three controls are confirmed working in a real window and that confirmation is recorded in this entry.
+  - **Note:** the pure logic — readout formatting, key routing, NaN safety and band clamping — is already covered by headless tests; what is missing is any human-visible confirmation.

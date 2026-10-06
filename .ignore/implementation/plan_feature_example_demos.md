@@ -54,18 +54,18 @@ This plan specifies the architecture, controls, and build targets for **6 dedica
 
 ## 4. Staged Implementation Breakdown
 
-### Stage 1: Render Subsystem Demonstrators
-- **Item 1.1 (`nosp_viewpoint_radar_demo`):**
+### Stage 1: Render Subsystem Demonstrators — ✅ Completed (verified 2026-10-05: all three targets build to `build/examples/`, zero warnings, `--smoke` clean-shutdown pass)
+- [x] **Item 1.1 (`nosp_viewpoint_radar_demo`):**
   - Synthesize synthetic Fibonacci spherical training samples color-coded by best split axis (X = Red, Y = Green, Z = Blue).
   - Setup 3D orbit camera rig around target mesh.
   - Ingest live camera heading and FOV into `ViewpointRadar`.
   - Draw 2D Lambert projection disc in corner with live camera blip and OOB warning badge.
-- **Item 1.2 (`nosp_instanced_renderer_demo`):**
+- [x] **Item 1.2 (`nosp_instanced_renderer_demo`):**
   - Spawn 10,000 randomized instance matrices in a $100 \times 100 \times 100$ world volume.
   - Frustum cull instances against camera viewing planes using `Frustum::Intersects`.
   - Gather visible instances into `InstancedRenderer` and dispatch via `DrawMeshInstanced` chunked by 8,192.
   - Display live telemetry HUD with draw call counts and CPU submission latency ($\mu$s).
-- **Item 1.3 (`nosp_viewer_presets_demo`):**
+- [x] **Item 1.3 (`nosp_viewer_presets_demo`):**
   - Instantiate `ViewerController` managing `OrbitInspectionPreset`, `SpatialPartitionPreset`, and `TelemetryHUDPreset`.
   - Provide live hotkey transitions (`1`, `2`, `3`, `TAB`) with on-screen control guides.
 

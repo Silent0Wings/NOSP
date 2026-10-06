@@ -258,6 +258,18 @@ flowchart LR
     - [ ] `provenance-manifest`: Write `manifest.json` next to every output, containing the config echo, git SHA (via a CMake-configured header), timestamp, compiler, and record count.
   - **Done when:** any dataset can be regenerated bit-identically from its manifest alone.
 
+- [ ] 🆕 **strict-warning-flags-enforcement**: Enforce the `plan_view_aligned_depth_slicing` plan's clean-compilation acceptance criterion — zero warnings under MSVC `/W4` and Clang `-Wall -Wextra` — because the build currently sets no warning flags at all, so the criterion is neither enforced nor verified (Difficulty: Low, Effort: Low — `CMakeLists.txt`) — plan: _pending_
+  - **Depends on:** `cmake-target-architecture`
+  - **Targeted Goals:**
+    - Apply warning flags to first-party code and promote them to errors where the toolchain allows.
+    - Exclude third-party headers, so vendored warnings never enter the repo's budget.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `warning-flags-per-toolchain`: Add `/W4` for MSVC and `-Wall -Wextra` for Clang and GCC, scoped to first-party sources.
+    - [ ] `warning-clean-sweep`: Fix whatever the flags surface across `src/`, `include/nosp/`, and `tests/`.
+    - [ ] `warnings-as-errors-gate`: Promote to `-Werror` (Clang/GCC) or `/WX` (MSVC) once clean, so the criterion cannot regress.
+  - **Done when:** the project builds with zero warnings under the plan's named flag sets, and those flags are enforced in the build.
+  - **Note:** Third-party includes are already marked `SYSTEM` in `CMakeLists.txt` (for example `sparse_spatial_hash` and `bvh`), so their diagnostics stay out of the budget — the gap is only that first-party code compiles silently today. This is distinct from `unit-test-framework` (test harness) and `cmake-target-architecture` (target structure).
+
 ### Phase 1: Viewpoint Sampling & Ground-Truth Data Engine
 
 - [x] **camera-orbit-generator**: Generate spherical camera orbit poses around target 3D meshes using Fibonacci spiral and spherical coordinates with Raylib Camera3D (Difficulty: Medium, Effort: Medium — `src/camera/OrbitRig.cpp`, `include/nosp/camera/OrbitRig.hpp`) — plan: `.ignore/implementation/plan_camera_orbit_generator.md` (Stage 1, Item 1)
@@ -767,9 +779,9 @@ flowchart LR
   - **Targeted Goals:**
     - Provide standalone, interactive Raylib executables in `build/examples/` for each major newly implemented feature to enable immediate visual and algorithmic inspection.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `nosp-viewpoint-radar-demo`: 2D Lambert projection radar HUD overlay with live camera heading cone and OOB warning badge (`src/render/ViewpointRadarDemo.cpp` $\to$ `build/examples/nosp_viewpoint_radar_demo.exe`).
-    - [ ] `nosp-instanced-renderer-demo`: 10,000+ instance mesh submission stress test using chunked `DrawMeshInstanced` (`src/render/InstancedRendererDemo.cpp` $\to$ `build/examples/nosp_instanced_renderer_demo.exe`).
-    - [ ] `nosp-viewer-presets-demo`: Interactive preset switcher demonstrating Orbit Inspection, Spatial Partition, and Telemetry HUD (`src/render/ViewerPresetsDemo.cpp` $\to$ `build/examples/nosp_viewer_presets_demo.exe`).
+    - [x] `nosp-viewpoint-radar-demo`: 2D Lambert projection radar HUD overlay with live camera heading cone and OOB warning badge (`src/render/ViewpointRadarDemo.cpp` $\to$ `build/examples/nosp_viewpoint_radar_demo.exe`).
+    - [x] `nosp-instanced-renderer-demo`: 10,000+ instance mesh submission stress test using chunked `DrawMeshInstanced` (`src/render/InstancedRendererDemo.cpp` $\to$ `build/examples/nosp_instanced_renderer_demo.exe`).
+    - [x] `nosp-viewer-presets-demo`: Interactive preset switcher demonstrating Orbit Inspection, Spatial Partition, and Telemetry HUD (`src/render/ViewerPresetsDemo.cpp` $\to$ `build/examples/nosp_viewer_presets_demo.exe`).
     - [ ] `nosp-neural-index-demo`: Visualizer for `NOSPNeuralIndex` demonstrating view-adaptive sub-volumes and 100% oracle parity (`src/spatial/NOSPNeuralIndexDemo.cpp` $\to$ `build/examples/nosp_neural_index_demo.exe`).
     - [ ] `nosp-tinybvh-demo`: Visualizer for `TinyBVHIndex` exploring binned-SAH hierarchy levels and culling (`src/spatial/TinyBVHDemo.cpp` $\to$ `build/examples/nosp_tinybvh_demo.exe`).
     - [ ] `nosp-headroom-evaluator-demo`: Continuous SAH vs Neural Prediction efficiency ratio ($\eta$) visualizer graphing ray cost curves (`src/spatial/HeadroomEvaluatorDemo.cpp` $\to$ `build/examples/nosp_headroom_evaluator_demo.exe`).
@@ -909,3 +921,41 @@ flowchart LR
     - [ ] `verify-against-validation-routine`: Re-run the two checks owned by `tracker-validation-routine` above and confirm they come back clean.
   - **Done when:** `node .ignore/scripts/check-orphan-references.js` reports 0 missing/broken target references and `node .ignore/scripts/check-orphaned-plans.js` reports 0 orphaned plans.
   - **Note:** all three defects pre-date the `view-aligned-depth-slicing` work — they are the currently-open findings, not ones it introduced. Get the exact offending paths by running the two scripts; they are deliberately NOT spelled out here, because writing a non-existent path into a backlog entry makes the reference checker count it as a fresh broken reference, and writing an orphaned plan's path makes the orphan checker count it as adopted.
+
+- [x] **repo-root-artifact-cleanup**: Delete the stray build artifact `.dsh_tmp_check.obj` sitting at the repository root (Difficulty: Low, Effort: Low — `.dsh_tmp_check.obj`)
+  - **Sub-Tasks & Implementation Steps:**
+    - [x] `delete-stray-obj`: Remove the leftover object file from the repository root. It was created by an extra `c++.exe -c` codegen warning check while verifying `src/render/InstancedRendererDemo.cpp` and could not be removed in that session because shell file-deletion commands were permission-gated (approval prompts disabled).
+  - **Done when:** the repository root contains no loose build artifacts.
+
+- [ ] **viewer-presets-api-defects**: Two API/contract defects in `ViewerPresets` found while building `nosp_viewer_presets_demo` (Difficulty: Low, Effort: Low — `src/render/ViewerPresets.cpp`, `include/nosp/render/ViewerPresets.hpp`) — mirrored from `.ignore/todo/todo_raylib_integration.md`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `viewer-controller-input-double-run`: `ViewerController::Update()` internally calls `HandleGlobalInput()` (`src/render/ViewerPresets.cpp:264-269`), so any "HandleGlobalInput() then Update()" frame recipe double-fires every hotkey (SPACE/H/G toggle twice = no-ops, TAB cycles twice, R bumps capture twice). Split the input pass out of `Update()` or document "call `Update()` alone" in `ViewerPresets.hpp`.
+    - [ ] `viewer-presets-m-hotkey-doc-mismatch`: `include/nosp/render/ViewerPresets.hpp:134` documents hotkeys "(TAB, 1-3, SPACE, H, G, M, R)" but `HandleGlobalInput()` has no `KEY_M` branch in `src/render/ViewerPresets.cpp` — implement `M` or fix the doc comment.
+    - [ ] `viewer-presets-demo-input-revert`: after the double-run is fixed, switch `src/render/ViewerPresetsDemo.cpp` from its split-call workaround (`HandleGlobalInput()` + `GetActivePreset()->Update()`, needed to fire each hotkey exactly once) back to the public `controller.Update(dt, camera)` recipe.
+  - **Done when:** a single documented frame recipe fires each hotkey exactly once, the header matches the implemented key set, and `nosp_viewer_presets_demo` uses the public API directly.
+
+- [ ] **strict-warning-vendored-header-noise**: Vendored Raylib headers flood `-Wall -Wextra` verification with ~200 `-Wmissing-field-initializers` warnings (`raymath.h` `= { 0 }` inits), forcing per-file diagnostic shields in new translation units (Difficulty: Low, Effort: Low — `CMakeLists.txt`, `src/render/*Demo.cpp`) — plan: [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `system-include-vendored-deps`: mark vendored `external/` include roots (Raylib `src`, `raymath.h`) as SYSTEM includes in `CMakeLists.txt` so third-party warning noise is suppressed project-wide.
+    - [ ] `remove-demo-pragma-shields`: delete the `-Wmissing-field-initializers` pragma shield blocks from `src/render/ViewpointRadarDemo.cpp`, `src/render/InstancedRendererDemo.cpp`, and `src/render/ViewerPresetsDemo.cpp`.
+    - [ ] `verify-wall-wextra-clean`: re-run strict syntax checks (`-Wall -Wextra`) on the demo translation units and confirm zero warnings without shields. Note: GCC group pragmas (`-Wall`/`-Wextra`) do NOT suppress this warning — only the explicit warning name or SYSTEM includes do.
+  - **Done when:** demo translation units compile warning-free under `-Wall -Wextra` with no local diagnostic pragmas.
+  - **Note:** prerequisite companion to `strict-warning-flags-enforcement` (Phase 0) — once warning flags are set project-wide, vendored-header noise lands everywhere; SYSTEM includes must land first or alongside it.
+
+- [ ] **msvc-mingw-demo-compile-verification**: The three Stage 1 demos were verified only under GCC (MSYS2 UCRT64, `-Wall -Wextra`); execute_prompt invariant 4 also requires zero warnings under MSVC `/W4` and Clang/GCC (Difficulty: Low, Effort: Low — `src/render/*Demo.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md) (Stage 3, Item 3.2)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `msvc-w4-check`: configure and build `nosp_viewpoint_radar_demo`, `nosp_instanced_renderer_demo`, `nosp_viewer_presets_demo` with MSVC `/W4` and fix any warnings.
+    - [ ] `smoke-rerun-cross-toolchain`: re-run `--smoke` on each binary produced by the alternate toolchain.
+  - **Done when:** all three demos build with zero warnings and pass `--smoke` on MSVC and MinGW, matching the GCC results.
+
+- [ ] **headroom-ccr-compression-lossy**: Harness-side finding (DeepSeek Harness tooling, outside NOSP code): `headroom_retrieve()` returned fabricated content for `src/render/ViewerPresets.cpp` (nonexistent symbols `SplitPlaneFromContext`, `m_context.model`, `decompositionMode`, `captureHotkey`) and a compressed grep dropped matches during `nosp_viewer_presets_demo` development (Difficulty: Low, Effort: Low — harness tooling; tracked here per "all findings recorded in tracker")
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `report-harness-defect`: file the lossy-CCR reproduction (content id + fabricated-symbol diff) to the DeepSeek Harness maintainers.
+    - [ ] `keep-verification-workaround`: until fixed, re-verify retrieved/compressed content with small fresh reads/greps before relying on it (workaround used successfully throughout this session).
+  - **Done when:** `headroom_retrieve()` round-trips content faithfully or the defect is formally acknowledged upstream; no NOSP code depends on it.
+
+- [x] **feature-example-demos-spec-deviations**: Resolved design decisions taken while building the Stage 1 demos, recorded for traceability (Difficulty: Low, Effort: Low — `src/render/*Demo.cpp`)
+  - **Sub-Tasks & Implementation Steps:**
+    - [x] `smoke-min-frames-clamp`: `ViewerPresetsDemo` `--smoke N` clamps `N < 3` to 3 frames — the spec required both "exactly N frames" and "every preset runs at least once" (one preset per frame); resolved with a 3-frame floor and an in-file comment.
+    - [x] `getcameramatrix-single-arg`: vendored Raylib 6.1-dev `GetCameraMatrix()` takes one argument (view matrix only), so `InstancedRendererDemo` composes the projection with `MatrixPerspective` explicitly for the Gribb-Hartmann frustum extraction.
+    - [x] `instanced-tab-modes-bounded-wireframe`: `InstancedRenderer` exposes no per-instance tint and this Raylib has no wireframe-instanced draw, so TAB render modes overlay bounded 256-instance wireframe/culling-debug passes instead of a full-mesh wireframe mode.
