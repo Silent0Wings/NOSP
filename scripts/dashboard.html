@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOSP Demonstrator Launcher</title>
+    <!-- HTA Header: Enables full 1-press native executable launch on Windows without a server -->
+    <HTA:APPLICATION 
+        ID="NOSPLauncherApp"
+        APPLICATIONNAME="NOSP Demonstrator Dashboard"
+        BORDER="normal"
+        CAPTION="yes"
+        SHOWINTASKBAR="yes"
+        SINGLEINSTANCE="yes"
+        SYSMENU="yes"
+        WINDOWSTATE="normal"
+        NAVIGABLE="yes"
+    />
+    <style>
+        :root {
+            --bg-base: #0b0f19;
+            --bg-card: rgba(18, 24, 38, 0.95);
+            --bg-card-hover: rgba(26, 35, 54, 0.98);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(56, 189, 248, 0.4);
+            --accent-cyan: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-purple: #a855f7;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            padding: 24px 32px;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .title-group h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-group h1 span {
+            color: var(--accent-cyan);
+        }
+
+        .title-group p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 240px;
+            max-width: 380px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 8px 14px;
+            color: #ffffff;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--border-card);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .filter-btn.active {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        /* Card List Grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            position: relative;
+        }
+
+        .card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            background: var(--bg-card-hover);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .card-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-icon {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 3px 7px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .badge-benchmark { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-spatial   { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-render    { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-camera    { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+        .badge-neural    { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+
+        .exe-name {
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .card-summary {
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            flex-grow: 1;
+        }
+
+        .card-controls {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .card-controls strong {
+            color: var(--text-muted);
+        }
+
+        .launch-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: #ffffff;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 6px;
+            padding: 9px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .launch-btn:hover {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+        }
+
+        .launch-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--accent-cyan);
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="title-group">
+            <h1><span>NOSP</span> Demonstrator Launcher</h1>
+            <p>1-Press Launcher for all 13 interactive Raylib & spatial partitioning engine demos</p>
+        </div>
+    </header>
+
+    <div class="controls-bar">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search demos, keys, or features..." onkeyup="filterCards()">
+        </div>
+        <div class="filter-group">
+            <button class="filter-btn active" onclick="setFilter('all', this)">All (13)</button>
+            <button class="filter-btn" onclick="setFilter('Benchmark', this)">Benchmark (1)</button>
+            <button class="filter-btn" onclick="setFilter('Spatial Indexing', this)">Spatial (3)</button>
+            <button class="filter-btn" onclick="setFilter('Render Engine', this)">Render (4)</button>
+            <button class="filter-btn" onclick="setFilter('Camera & Rig', this)">Camera (4)</button>
+            <button class="filter-btn" onclick="setFilter('Neural Runtime', this)">Neural (1)</button>
+        </div>
+    </div>
+
+    <div class="card-grid" id="cardGrid">
+        <!-- 1: Benchmark GUI -->
+        <div class="card" data-category="Benchmark" data-title="Benchmark GUI Comparison nosp_benchmark_gui_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">⚡</span>
+                        <div class="card-title">Benchmark GUI Comparison</div>
+                    </div>
+                    <span class="badge badge-benchmark">Benchmark</span>
+                </div>
+                <div class="exe-name">nosp_benchmark_gui_demo.exe</div>
+                <div class="card-summary">
+                    Live side-by-side performance comparison of the 5 spatial-partitioning backends (BruteForce, UniformGrid, Octree, BVH, PCAOriented) on dynamic boxes with rolling latency graphs, memory bars, culling meter, and interactive toggle UI.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> 1..5 Backends, TAB Orbit Mode, +/- Instance Count (500..20k), P Pause, R Reset, H HUD
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_benchmark_gui_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 2: Optimal Slice Evaluator -->
+        <div class="card" data-category="Spatial Indexing" data-title="Optimal Slice Evaluator nosp_evaluator_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">📐</span>
+                        <div class="card-title">Optimal Slice Evaluator</div>
+                    </div>
+                    <span class="badge badge-spatial">Spatial</span>
+                </div>
+                <div class="exe-name">nosp_evaluator_demo.exe</div>
+                <div class="card-summary">
+                    Interactive ground-truth slice optimizer making the SAH evaluation loop visible. Renders orbital camera poses, cached frustum ray grids, candidate split-plane quads cutting geometry, and live cost-curve sweeps across X/Y/Z axes.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> LEFT/RIGHT Orbit Pose, 1/2/3 Select Axis X/Y/Z, ,/. Offset t, SPACE Jump to Best, TAB Ray Grid
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_evaluator_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 3: Instanced Renderer Stress Test -->
+        <div class="card" data-category="Render Engine" data-title="Instanced Renderer Stress Test nosp_instanced_renderer_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">🚀</span>
+                        <div class="card-title">Instanced Renderer Stress Test</div>
+                    </div>
+                    <span class="badge badge-render">Render</span>
+                </div>
+                <div class="exe-name">nosp_instanced_renderer_demo.exe</div>
+                <div class="card-summary">
+                    High-throughput hardware-instanced mesh submission stress test. Spawns 10,000+ instances in a 100x100x100 volume, evaluates frustum culling against camera, and submits chunks via DrawMeshInstanced (up to 8,192/batch) with zero heap allocations.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> SPACE Pause Auto-sweep, H Telemetry HUD, G Toggle Gizmos, TAB Render Mode, WASD Pan Rig
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_instanced_renderer_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 4: Neural Runtime & Dynamic Controller -->
+        <div class="card" data-category="Neural Runtime" data-title="Neural Runtime Dynamic Controller nosp_neural_runtime_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">🧠</span>
+                        <div class="card-title">Neural Runtime & Dynamic Controller</div>
+                    </div>
+                    <span class="badge badge-neural">Neural</span>
+                </div>
+                <div class="exe-name">nosp_neural_runtime_demo.exe</div>
+                <div class="card-summary">
+                    End-to-end neural spatial partition pipeline. Encodes 7D camera poses into Fourier features via PoseTensorEncoder, infers optimal split axis and continuous offset, and performs split-constrained BVH builds vs baseline SAH ground truth.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> LEFT/RIGHT Cycle Orbit Pose, TAB Toggle Model1 vs BaselineSAH, ESC Clean Exit
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_neural_runtime_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 5: Camera Orbit Rig -->
+        <div class="card" data-category="Camera & Rig" data-title="Camera Orbit Rig Pose Sampler nosp_orbit_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">🛰️</span>
+                        <div class="card-title">Camera Orbit Rig & Pose Sampler</div>
+                    </div>
+                    <span class="badge badge-camera">Camera</span>
+                </div>
+                <div class="exe-name">nosp_orbit_demo.exe</div>
+                <div class="card-summary">
+                    3D orbital camera rig visualizer rendering generated viewpoints on spherical shells around the Stanford Bunny. Displays camera pose markers, orientation lines to the target centroid, and active camera frustum viewing edges.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> LEFT/RIGHT or N/P Cycle Pose, R Auto/Manual Radius, Mouse Drag Orbit, Mouse Wheel Zoom
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_orbit_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 6: Oriented Split & PCA Partition -->
+        <div class="card" data-category="Spatial Indexing" data-title="Oriented Split PCA Partition nosp_oriented_split_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">🧭</span>
+                        <div class="card-title">Oriented Split & PCA Partition</div>
+                    </div>
+                    <span class="badge badge-spatial">Spatial</span>
+                </div>
+                <div class="exe-name">nosp_oriented_split_demo.exe</div>
+                <div class="card-summary">
+                    Non-axis-aligned spatial partitioning demonstrator comparing PCA-oriented hierarchical bounding boxes (depth-colored with split hints) against an arbitrary rotated local coordinate frame with interactive pitch/yaw controls and live frustum culling.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> TAB Toggle PCA vs Oriented, Q/E Yaw Normal (Y), W/S Pitch Normal (X), R Reset to +Z
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_oriented_split_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 7: Spatial Partition 3D Gizmo -->
+        <div class="card" data-category="Render Engine" data-title="Spatial Partition 3D Gizmo nosp_partition_gizmo_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">📦</span>
+                        <div class="card-title">Spatial Partition 3D Gizmo</div>
+                    </div>
+                    <span class="badge badge-render">Render</span>
+                </div>
+                <div class="exe-name">nosp_partition_gizmo_demo.exe</div>
+                <div class="card-summary">
+                    Comprehensive 3D spatial partitioning visualizer rendering wireframe AABBs, oriented split planes, camera trajectory splines, and camera viewing frustum with live green (visible) vs red (culled) classification.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> B Toggle Boxes, P Split Planes, F Frustum Wireframe, T Trajectory Spline, Mouse Orbit
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_partition_gizmo_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 8: Mesh Slicing & Polygon Clipping -->
+        <div class="card" data-category="Spatial Indexing" data-title="Mesh Slicing Polygon Clipping nosp_slice_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">✂️</span>
+                        <div class="card-title">Mesh Slicing & Polygon Clipping</div>
+                    </div>
+                    <span class="badge badge-spatial">Spatial</span>
+                </div>
+                <div class="exe-name">nosp_slice_demo.exe</div>
+                <div class="card-summary">
+                    Interactive mesh splitter demonstrator. A movable cutting plane cuts a two-cluster triangle scene, coloring primitives by centroid side, calculating child AABBs and SAH surface areas, and running Sutherland-Hodgman polygon clipping on straddling triangles.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> 1/2/3 Select Split Axis X/Y/Z, ,/. Offset t in [0,1], TAB Toggle Straddler Clipping View
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_slice_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 9: Telemetry Overlay HUD -->
+        <div class="card" data-category="Render Engine" data-title="Telemetry Overlay HUD Profiling nosp_telemetry_hud_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">📊</span>
+                        <div class="card-title">Telemetry Overlay HUD & Profiling</div>
+                    </div>
+                    <span class="badge badge-render">Render</span>
+                </div>
+                <div class="exe-name">nosp_telemetry_hud_demo.exe</div>
+                <div class="card-summary">
+                    Real-time engine telemetry dashboard displaying live FPS, frame times, synthesized query latencies, neural inference times, and rolling performance graphs (FPS, query latency histogram, headroom % tracking).
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> F1/H Toggle Telemetry Card, G Toggle Graph Panel, TAB Cycle Backend Name, Mouse Orbit
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_telemetry_hud_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 10: Trajectory Smoother -->
+        <div class="card" data-category="Camera & Rig" data-title="Catmull-Rom Trajectory Smoother nosp_trajectory_smoother_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">〰️</span>
+                        <div class="card-title">Catmull-Rom Trajectory Smoother</div>
+                    </div>
+                    <span class="badge badge-camera">Camera</span>
+                </div>
+                <div class="exe-name">nosp_trajectory_smoother_demo.exe</div>
+                <div class="card-summary">
+                    Camera trajectory interpolation demonstrator. Generates discrete OrbitPose samples, fits a continuous Catmull-Rom spline curve with arc-length reparameterization, and animates a smooth camera fly-through along the path.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> SPACE Pause/Resume Animation, LEFT/RIGHT Scrub Parameter t Along Path, ESC Quit
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_trajectory_smoother_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 11: Interactive Viewer Presets -->
+        <div class="card" data-category="Render Engine" data-title="Interactive Viewer Presets Switcher nosp_viewer_presets_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">🎛️</span>
+                        <div class="card-title">Interactive Viewer Presets Switcher</div>
+                    </div>
+                    <span class="badge badge-render">Render</span>
+                </div>
+                <div class="exe-name">nosp_viewer_presets_demo.exe</div>
+                <div class="card-summary">
+                    Unified interactive preset switcher cycling between Orbit Inspection, Spatial Partition, and Telemetry HUD modes behind one ViewerController, driven by synthetic telemetry and hotkey overlay guide.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> 1/2/3 Switch Preset, TAB Cycle Presets, SPACE Pause Evolution, H Help Guide, G Gizmos
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_viewer_presets_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 12: Viewpoint Metric Profiler -->
+        <div class="card" data-category="Camera & Rig" data-title="Viewpoint Metric Profiler Heatmap nosp_viewpoint_profiler_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">🎯</span>
+                        <div class="card-title">Viewpoint Metric Profiler & Heatmap</div>
+                    </div>
+                    <span class="badge badge-camera">Camera</span>
+                </div>
+                <div class="exe-name">nosp_viewpoint_profiler_demo.exe</div>
+                <div class="card-summary">
+                    Frustum ray grid profiler displaying in real time an M x M ray grid, depth/hit heatmaps over the grid, continuous split-plane cost curves per axis with best-split markers, and spherical viewpoint hit statistics.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> R Resample Jitter Seed, SPACE Pause Orbit, G Cycle Grid (16->32->64), UP/DOWN Density
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_viewpoint_profiler_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+
+        <!-- 13: Viewpoint Coverage Radar -->
+        <div class="card" data-category="Camera & Rig" data-title="2D Lambert Viewpoint Coverage Radar nosp_viewpoint_radar_demo">
+            <div>
+                <div class="card-header">
+                    <div class="card-title-wrap">
+                        <span class="card-icon">🌐</span>
+                        <div class="card-title">2D Lambert Viewpoint Coverage Radar</div>
+                    </div>
+                    <span class="badge badge-camera">Camera</span>
+                </div>
+                <div class="exe-name">nosp_viewpoint_radar_demo.exe</div>
+                <div class="card-summary">
+                    2D Lambert azimuthal equal-area projection radar HUD. Displays 256 Fibonacci-sphere training viewpoints on a circular unit disc with live camera heading cone, FOV blip, and out-of-bounds trajectory warnings.
+                </div>
+                <div class="card-controls">
+                    <strong>Keys:</strong> SPACE Pause Orbit, H Toggle Radar HUD, G Toggle Orbit Rings, TAB Cycle Layers, R Reset
+                </div>
+            </div>
+            <button class="launch-btn" onclick="launchDemo('nosp_viewpoint_radar_demo.exe')">
+                <span>🚀</span> Launch Demo
+            </button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // 1-Press executable launcher (no file downloads!)
+        function launchDemo(exeName) {
+            showToast("Launching " + exeName + "...");
+
+            // 1. Primary method: Call local server runner
+            // Works when dashboard is opened via scripts\dasjboard.bat or in any browser
+            var serverUrl = "http://127.0.0.1:8123/launch?app=" + encodeURIComponent(exeName);
+            
+            fetch(serverUrl, { method: "GET", mode: "cors" })
+                .then(function(res) {
+                    if (res.ok) {
+                        showToast("✅ Launched " + exeName + "!");
+                    } else {
+                        throw new Error("HTTP " + res.status);
+                    }
+                })
+                .catch(function(fetchErr) {
+                    // 2. Secondary method: Native ActiveXObject if opened in mshta / HTA
+                    try {
+                        var shell = new ActiveXObject("WScript.Shell");
+                        var fso = new ActiveXObject("Scripting.FileSystemObject");
+                        
+                        var pathname = window.location.pathname;
+                        if (pathname.charAt(0) === '/' || pathname.charAt(0) === '\\') {
+                            pathname = pathname.substring(1);
+                        }
+                        var currentDir = fso.GetParentFolderName(decodeURIComponent(pathname.replace(/\//g, '\\')));
+                        var fullPath = fso.BuildPath(currentDir, "..\\build\\examples\\" + exeName);
+                        if (!fso.FileExists(fullPath)) {
+                            var projectRoot = fso.GetParentFolderName(currentDir);
+                            fullPath = fso.BuildPath(projectRoot, "build\\examples\\" + exeName);
+                        }
+                        
+                        shell.CurrentDirectory = fso.GetParentFolderName(fullPath);
+                        shell.Run('"' + fullPath + '"');
+                        showToast("✅ Launched " + exeName + "!");
+                        return;
+                    } catch (activeXErr) {
+                        // Neither server nor ActiveX available: inform user to run dasjboard.bat
+                        alert("Browsers block direct .exe execution for security.\n\nPlease run 'scripts\\dasjboard.bat' to enable 1-press direct launching!");
+                    }
+                });
+        }
+
+        function showToast(msg) {
+            var toast = document.getElementById("toast");
+            toast.innerText = msg;
+            toast.style.display = "block";
+            setTimeout(function() {
+                toast.style.display = "none";
+            }, 3000);
+        }
+
+        var currentFilter = "all";
+
+        function setFilter(category, btn) {
+            currentFilter = category;
+            var buttons = document.querySelectorAll(".filter-btn");
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].className = "filter-btn";
+            }
+            btn.className = "filter-btn active";
+            filterCards();
+        }
+
+        function filterCards() {
+            var search = document.getElementById("searchInput").value.toLowerCase();
+            var cards = document.querySelectorAll(".card");
+            
+            for (var i = 0; i < cards.length; i++) {
+                var card = cards[i];
+                var category = card.getAttribute("data-category");
+                var searchData = card.getAttribute("data-title").toLowerCase();
+                var textContent = card.innerText.toLowerCase();
+                
+                var matchesCategory = (currentFilter === "all" || category === currentFilter);
+                var matchesSearch = (search === "" || searchData.indexOf(search) !== -1 || textContent.indexOf(search) !== -1);
+                
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = "flex";
+                } else {
+                    card.style.display = "none";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
