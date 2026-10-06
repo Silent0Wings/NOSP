@@ -1860,6 +1860,42 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - **Corrections:** two of the plan's test expectations were wrong and were replaced with measured criteria (NN CV → min/mean ratio; the 0.5° ring window → 0.05°). Both corrections are recorded in the plan.
     - **Still open:** `reconcile-camera-orbit-generator` below.
 
+- [ ] **multi-distance-orbit-sampling**: The Fibonacci (+ relaxation) camera rig must sample **many camera distances**, not one. The fixed auto-fit radius (0.3747 on the bunny) was a bootstrap value to get the project running, not the intended system (Difficulty: Medium, Effort: High — `src/camera/OrbitRig.cpp`, `src/spatial/DatagenMain.cpp`, `src/spatial/DatasetProvenance.cpp`, `src/spatial/HeadroomAudit.cpp`, `tools/training/dataset_preprocessor.py`, `src/neural/PoseTensorEncoder.cpp`) — plan: [`.ignore/implementation/plan_multi_distance_orbit_sampling.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_multi_distance_orbit_sampling.md)
+  - **Depends on:** `orbit-repulsion-relaxation` (implemented), `bunny-ground-truth-dataset` (implemented), `headroom-ceiling-precheck` (implemented). **Blocks:** `m2-rerun-on-bunny` (train on multi-distance data, not the single-radius file).
+  - **Evidence (measured 2026-10-06, `.ignore/benchmark_results/radius_sweep/RADIUS_SWEEP_REPORT.md`):** the same 1,000 Fibonacci directions at 6 distances.
+    - Oracle gain over the best fixed split: 0.4× **2.27 %**, 0.6× 0.85 %, **1× (the bootstrap value) 0.69 %**, 2× 1.02 %, 4× **1.58 %**, 8× 1.07 %, so 4 of 6 shells are LEARNABLE.
+    - The per-view best cell matches the 1× choice on only 3–39 % of views.
+    - Pooled over all distances, the oracle beats the best fixed split by **1.25 %**.
+    - The single fixed radius was the worst shell measured.
+  - **Targeted Goals:**
+    - Every dataset, audit, training split and runtime encoder handles a range of camera distances, with directions still Fibonacci + relaxation.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `orbit-distance-modes`: `OrbitParams` radius modes:
+      - `fixed` (today's behaviour, bit-identical);
+      - `shells` (a list of scales; **every shell reuses the identical relaxed direction set**, so shells differ only in distance);
+      - `log-uniform` (a seeded, decade-stratified radius per pose).
+      Scales are relative to the auto-fit radius.
+    - [ ] `datagen-distance-flags`: `nosp_datagen --radius-scales 0.4,0.6,1,2,4,8` / `--radius-range 0.4:8 --radius-dist log-uniform`; `--views` = directions per shell. A camera within 1.05 × the mesh bounding radius → exit 3 naming the scale; never clamped silently.
+    - [ ] `provenance-v2-distance`: the sidecar records the radius mode, the scales or range, the auto-fit radius and the min/max effective radius. Format version 2; the C++ and Python readers accept v1 (= `fixed`) and v2, and the key set stays closed.
+    - [ ] `audit-group-by-radius`: `nosp_headroom_audit --group-by-radius` prints per-shell (or per-log-bin) and pooled rows, the best constant per shell vs pooled, and the cross-shell best-cell agreement. This promotes the radius-sweep analysis into the tool.
+    - [ ] `training-distance-awareness`:
+      - pin with tests that `normalize_poses` preserves distance (‖p̂‖ ∝ camera distance; read from code 2026-10-06, **not yet tested**);
+      - restrict the single-radius `‖p̂‖ ≈ distanceMultiplier` assertion of `preprocessor-tests` to single-shell data;
+      - add a `distance_holdout` split (hold out a whole shell = extrapolation) and stratify `interleaved` / `cap_holdout` across shells.
+    - [ ] `runtime-encoder-parity`: prove **by test** that the C++ `PoseTensorEncoder` normalizes multi-distance poses exactly like training's `normalize_poses` with the dataset's stats. It currently normalizes by `Config::bounds` (a scene sphere), which may not match; fix it if the test fails.
+    - [ ] `canonical-multidistance-dataset`: regenerate `bunny_dataset_multidist.nospds` (≥ 6 shells × ≥ 1,000 directions, or log-uniform ≥ 6,000 views), plus provenance md and per-distance audit. It becomes the M1/M2 canonical input; `bunny_dataset_5000` stays as the 1× reference.
+    - [ ] `viewer-shells`: `collection-flow-viewer` draws every shell and can filter by shell.
+  - **Test Suite (HTP, exhaustive parameterization per the user's standing "test, never assume" preference):**
+    - `U` shells_share_directions (N ∈ {16, 64, 256, 1024} × 3 shell lists, bit-identical directions); shell_radii_exact (1e-5 rel); log_uniform_coverage (per-decade share ≥ 0.8 × expected, KS < 0.05 at N = 4096); relaxation unaffected by distance mode.
+    - `N` camera inside geometry refused (Generate empty, CLI exit 3); bad scale lists (empty / 0 / negative / NaN / duplicate / min ≥ max) rejected with a message.
+    - `D` every mode × N ∈ {16, 256} bit-identical on rerun; `fixed` == pre-change golden.
+    - `I` a 3-shell × 8-direction bunny collection (24 records, provenance v2, per-record radii match, thread-invariant); `group_by_radius` reproduces `RADIUS_SWEEP_REPORT.md` per shell and pooled (oracle 0.98769, constant 1.00015) to 1e-5.
+    - `U` (py) normalization preserves distance ratios to 1e-6; `distance_holdout` holds out exactly one shell for every shell; splits stratified across shells ± 1.
+    - `G` C++ encoder == Python normalization on 100 multi-distance poses (1e-6); v1 sidecars read as `fixed`, unknown mode → error.
+    - `E` `bunny_dataset_multidist_provenance.md` + `headroom_audit_bunny_multidist.md` with exact commands.
+  - **Done when:** generator, datagen, provenance, audit and training splits all handle many distances with every HTP row green; the runtime encoder is proven to match training normalization; the canonical multi-distance dataset and its per-distance audit exist and are the M1/M2 inputs.
+  - **Follow-up (separate dimensions, same rule):** `orbit-target-fov-roll-sweeps`. The camera target (always the bounds centre), field of view (always 45°) and roll (always 0) are also still single values. Each needs its own measured sweep before any claim about it.
+
 ### C. Split families: try all, measure which is best
 
 - [ ] **split-family-registry**: One `ISplitFamily` interface + registry: families only emit planes, one shared scorer, and per-family cost vectors in a `.nospfam` sidecar; axis and view-depth move behind it **bit-identically** (Difficulty: Hard, Effort: High — `include/nosp/spatial/SplitFamily.hpp`, `src/spatial/OptimalSliceEvaluator.cpp`, `src/spatial/FamilyDatasetFile.cpp`, `src/spatial/BatchDataCollector.cpp`, `tools/training/nosp_family_schema.py`) — plan: [`.ignore/implementation/plan_split_family_registry.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_split_family_registry.md)
@@ -2024,6 +2060,19 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - [ ] `path-test`: `nosp_runtime_replay --refit-gate every-frame|fixed|radius-map`, `--predictor oracle` before the model exists, `--held model` after.
   - **Test Suite (HTP):** `G` `ScoreFixedPlane` + tree cache bit-identical; the held plane is world-fixed · `U` neighbor distances exact; ρ = 1 at the anchor; flat rule; monotone-prefix radius; min-of-k gate; skip inside / infer outside · `N` ρ < 0 kept; missing model → exit 2; map CRC / mesh mismatch refused · `D` thread-invariant outputs · `V` `--smoke` · `I` 32 bunny anchors + oracle replay on 3 paths · `E` `plane_validity_heatmap_bunny.md` (r*/β* distributions, noise floor, heat maps, inferences and % frames with ρ ≥ 0.97 per gate, measured r* vs 0.05·R).
   - **Done when:** the bunny has a measured validity-radius heat map, the radius-map gate keeps ρ ≥ 0.97 on ≥ 97% of frames on the scripted paths, and its inference savings vs the every-frame and fixed gates are reported (not assumed).
+
+- [ ] **cached-partition-buckets**: Suggest the optimal number **n** of cached splits and flip between them by camera region with **no inference**. Build a pose × candidate gain-retention matrix on the bunny (3,072 poses × per-pose winners + 153 axis planes; a plane covers a pose when it keeps **≥ 90% of the gain over SAH**), select buckets by greedy max coverage + 1-swap refinement, report the coverage curve with the **knee** and the **smallest full-coverage n**, draw the region map and the peak/valley landscape, and run a `BucketPartitionCache` (n prebuilt trees, O(1) cube-map lookup, boundary hysteresis, flip = index swap) on the scripted paths against Model 1, Model 2, the every-frame oracle, static SAH and the radius-map gate (Difficulty: Hard, Effort: High — `src/spatial/RetentionMatrix.cpp`, `src/spatial/BucketSelector.cpp`, `src/neural/BucketPartitionCache.cpp`, `src/tools/BucketSuggestMain.cpp`, `src/tools/RuntimeReplay.cpp`, `tools/training/plot_buckets.py`) — plan: [`.ignore/implementation/plan_cached_partition_buckets.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_cached_partition_buckets.md) (Stage 1, Item 1)
+  - **Depends on:** `plane-validity-radius-heatmap` (shared scorer, retention formula, flat rule, tree cache); `bunny-ground-truth-dataset`; `collection-campaign-runner` (cross-category winner pool; dataset labels until then); `runtime-inference-replay-runner` (paths)
+  - **Baseline for:** `model2-learned-lut`: a lookup of n planes is the non-neural version of Model 2's promise, so Model 2 must beat it on held-out poses.
+  - **Decisions (user, 2026-10-06):** gain retention ≥ 0.90 (same formula as the heat map); n = coverage curve + knee + smallest full-coverage n, overridable with `--buckets n`; a separate runtime mode compared next to the models.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `retention-matrix`: pool dedupe, one tree per candidate, one ray grid per pose, `C_opt` from the full labeler; `.nosprm` with CRC.
+    - [ ] `bucket-selector`: greedy cover + 1-swap; curve n = 1..32; Kneedle knee; n_full; honest (1 − 1/e) bound; valley list.
+    - [ ] `regions-and-plots`: region map, landscape `L(p)` with the 0.90 contour, coverage curve; 3D overlay in `nosp_collection_viewer` once it lands.
+    - [ ] `bucket-partition-cache`: `.nospbkt` with a 6×64×64×3 cube-map; prebuilt trees; hysteresis (K = 3 frames or 1 cell inside); allocation-free `Update`.
+    - [ ] `heldout-and-paths`: held-out `P'` (other seed + look offsets); `nosp_runtime_replay --predictor buckets`; comparison table incl. Model 2.
+  - **Test Suite (HTP):** `G` ρ bit-equal to the validity probe; own winner ρ = 1; held-out separate from selection; active tree equal to a fresh build · `U` ρ ≤ 1; dedupe; greedy fixture + 1-swap; monotone curve; knee on a known curve; lookup = assignment; no flicker on an oscillating border; flip allocation-free · `N` uncoverable pose reported (no fake full coverage); CRC / mesh mismatch refused; out-of-band counted · `D` thread-invariant matrix · `V` `--smoke` · `I` bunny suggest + 5-path replay with 7 entrants · `E` `cached_buckets_bunny.md`.
+  - **Done when:** the bunny has a coverage curve with a suggested n, a region map, and a measured path comparison showing what n cached splits lose (or not) against per-frame inference and against Model 2, on held-out poses.
 
 ### E. Placeholder elimination
 
