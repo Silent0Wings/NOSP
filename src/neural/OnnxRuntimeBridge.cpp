@@ -1,5 +1,7 @@
 #include "nosp/neural/OnnxRuntimeBridge.hpp"
 
+#include "nosp/benchmark/ProfilingHooks.hpp"
+
 // Check if ONNX Runtime is available
 #ifdef NOSP_ENABLE_ONNXRUNTIME
 #include <onnxruntime_cxx_api.h>
@@ -398,7 +400,8 @@ InferenceResult OnnxRuntimeBridge::RunInference(
     const float* inputData,
     const std::vector<std::int64_t>& inputShape,
     const std::vector<std::string>& outputNames) {
-    
+    NOSP_PROFILE_ZONE("Neural Inference");
+
     InferenceResult result;
     result.success = false;
     
@@ -488,7 +491,8 @@ InferenceResult OnnxRuntimeBridge::RunInference(
     const std::vector<std::pair<std::string, const float*>>& inputs,
     const std::vector<std::vector<std::int64_t>>& inputShapes,
     const std::vector<std::string>& outputNames) {
-    
+    NOSP_PROFILE_ZONE("Neural Inference");
+
     InferenceResult result;
     result.success = false;
     
@@ -594,6 +598,7 @@ bool OnnxRuntimeBridge::RunInferenceZeroAllocation(
     const std::vector<std::int64_t>& inputShape,
     std::vector<float*>& outputBuffers,
     const std::vector<std::size_t>& outputBufferSizes) const {
+    NOSP_PROFILE_ZONE("Neural Inference");
     
 #if HAS_ONNXRUNTIME
     if (!initialized_ || !session_) {

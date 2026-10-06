@@ -18,6 +18,8 @@ void MetricsCollector::Reset() noexcept {
     counters_ = TraversalCounters{};
     queryLatenciesUs_.clear();
     inferenceLatenciesUs_.clear();
+    backendMemoryRecords_.clear();
+    efficiencyRatios_.clear();
 }
 
 void MetricsCollector::RecordQueryLatencyUs(double us) {
@@ -34,6 +36,30 @@ void MetricsCollector::RecordInferenceLatencyUs(double us) {
 
 StatisticalSummary MetricsCollector::ComputeQueryStatistics() const {
     return ComputeStatistics(queryLatenciesUs_);
+}
+
+void MetricsCollector::RecordBackendMemory(const BackendMemoryRecord& record) {
+    backendMemoryRecords_.push_back(record);
+}
+
+void MetricsCollector::RecordEfficiencyRatio(double cPred, double cBest) {
+    // Ignore non-finite inputs and a non-positive ground-truth best cost:
+    // no meaningful ratio can be derived from them.
+    if (!std::isfinite(cPred) || !std::isfinite(cBest) || cBest <= 0.0) {
+        return;
+    }
+
+    efficiencyRatios_.push_back(cPred / cBest);
+}
+
+std::size_t MetricsCollector::EfficiencyThresholdViolationCount() const noexcept {
+    return static_cast<std::size_t>(std::count_if(
+        efficiencyRatios_.begin(), efficiencyRatios_.end(),
+        [](double ratio) { return ratio > kMaxOffTrajectoryRatio; }));
+}
+
+StatisticalSummary MetricsCollector::ComputeEfficiencyStatistics() const {
+    return ComputeStatistics(efficiencyRatios_);
 }
 
 StatisticalSummary MetricsCollector::ComputeInferenceStatistics() const {

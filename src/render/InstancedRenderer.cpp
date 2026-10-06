@@ -1,5 +1,7 @@
 #include "nosp/render/InstancedRenderer.hpp"
 
+#include "nosp/benchmark/ProfilingHooks.hpp"
+
 #include <algorithm>
 #include <chrono>
 
@@ -153,6 +155,8 @@ void InstancedRenderer::SetTransforms(std::span<const Matrix> transforms) {
 }
 
 void InstancedRenderer::Submit(const Mesh& mesh) {
+    NOSP_PROFILE_ZONE("Instance Submission");
+
     const auto startTime = std::chrono::high_resolution_clock::now();
 
     m_lastStats.gatheredInstances = m_gatherBuffer.size();

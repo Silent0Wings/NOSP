@@ -99,7 +99,7 @@ void SetThreadName(const char* name) noexcept;
 /// scope exits. `name` must be a string literal (or a string with static
 /// storage duration). Usage: place at the top of a function or block.
 #define NOSP_PROFILE_ZONE(name)                                             \
-    TracyCZone(NOSP_CONCAT(nosp_zone_ctx_, __LINE__), name, 1);             \
+    TracyCZoneN(NOSP_CONCAT(nosp_zone_ctx_, __LINE__), name, 1);            \
     ::nosp::benchmark::ScopedZone NOSP_CONCAT(nosp_zone_guard_, __LINE__)(  \
         NOSP_CONCAT(nosp_zone_ctx_, __LINE__))
 
