@@ -12,6 +12,8 @@
 - Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories.
 - Achieve exact memorization ($> 99.5\%$ accuracy) with minimal forward inference latency.
 
+> **Update (2026-10-06 — backlog `model2-lut-view-depth-output`, plan status unchanged):** The reference `Model2LUT` in `tools/training/export_model2_onnx.py` now carries the camera-relative view-aligned split distance: `assets/neural/nosp_model2_lut.onnx` exports `{axis_offset, view_depth_distance}` and the C++ runtime (`CreateModel2Bridge`/`RunModel2Inference`, `DynamicPartitionController::Model2LUTPredictor`) reads it (previously a 0.5 fallback). The training objective `Model2LUTLoss` (`nosp_train/loss.py`) uses the shared masked SmoothL1 depth term — unlabelled viewpoints contribute zero gradient. The full learned-LUT trainer (`model2_learned_lut.py`) and its memorization targets remain to be implemented.
+
 ---
 
 ## 2. Staged Implementation Plan

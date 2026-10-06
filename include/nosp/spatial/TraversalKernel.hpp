@@ -52,6 +52,29 @@ struct TraversalStats {
     std::uint32_t maxDepth = 0; ///< Peak stack depth reached by any ray
 };
 
+/// Composite traversal cost C = Ct*boxTests + Ci*triTests (spec section 2) —
+/// the ground-truth quality figure for EVERY traversal comparison. Box tests
+/// alone are gameable: a single-leaf tree performs exactly ONE box test per
+/// ray (the global minimum) while still testing every triangle, so a
+/// box-test-only reduction can reward deleting the hierarchy instead of
+/// improving it. Any published box-test figure must carry its triTests and
+/// this composite beside it (backlog `box-test-metric-is-gameable`).
+///
+/// Defaults match PartitionConfigSchema: Ct = 1.0, Ci = 1.2.
+[[nodiscard]] inline double CompositeTraversalCost(std::uint64_t boxTests,
+                                                   std::uint64_t triTests,
+                                                   double ct = 1.0,
+                                                   double ci = 1.2) {
+    return ct * static_cast<double>(boxTests) + ci * static_cast<double>(triTests);
+}
+
+/// Convenience overload for accumulated counters (same formula, same defaults).
+[[nodiscard]] inline double CompositeTraversalCost(const TraversalStats& stats,
+                                                   double ct = 1.0,
+                                                   double ci = 1.2) {
+    return CompositeTraversalCost(stats.boxTests, stats.triTests, ct, ci);
+}
+
 /// Maximum traversal stack depth. Builders must emit BVHs no deeper than this;
 /// the kernel stops descending at the cap and never writes past the array.
 inline constexpr std::uint32_t kMaxStackDepth = 64;

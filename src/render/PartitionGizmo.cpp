@@ -725,6 +725,90 @@ void PartitionGizmo::RenderTrajectory() {
 }
 
 // --- View-Aligned Depth Plane ------------------------------------------------
+//
+// The view-depth call sites below (ClampViewDepthT / ComputeViewDepthInterval /
+// BuildViewDepthSplit / ViewDepthInterval::DepthAt) live in
+// src/spatial/ViewAlignedSplitter.cpp, which in turn needs MeshSplitter.cpp.
+// They are defined out of line here -- NOT kept inline in the header -- so the
+// dependency on the spatial module is explicit and enforced by the linker and by
+// the CMake link-dependency-guard. Every target that compiles this file must
+// also compile those two spatial sources (see NOSP_MODULE_LINK_DEPS).
+
+namespace detail {
+
+/// Half-diagonal of a box: a rotation-independent quad size that always covers
+/// the scene seen from anywhere on the orbit, and a stable one (it does not
+/// flicker as the camera turns, unlike a projected extent).
+[[nodiscard]] float SceneHalfExtent(const BoundingBox& bounds) noexcept {
+    const float dx = bounds.max.x - bounds.min.x;
+    const float dy = bounds.max.y - bounds.min.y;
+    const float dz = bounds.max.z - bounds.min.z;
+    if (!(dx >= 0.0f) || !(dy >= 0.0f) || !(dz >= 0.0f)) {
+        return 0.0f; // inverted or non-finite box: let the caller's floor win
+    }
+    return 0.5f * std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+} // namespace detail
+
+float ApplyViewDepthKeyInput(float currentT, int key, float predictedT) noexcept {
+    const float base = spatial::ClampViewDepthT(currentT);
+    switch (key) {
+        case KEY_LEFT_BRACKET:
+            return spatial::ClampViewDepthT(base - kViewDepthKeyStep);
+        case KEY_RIGHT_BRACKET:
+            return spatial::ClampViewDepthT(base + kViewDepthKeyStep);
+        case KEY_SPACE:
+            return spatial::ClampViewDepthT(predictedT);
+        default:
+            return base;
+    }
+}
+
+void PartitionGizmo::SetViewDepthPlane(const Camera3D& camera, const BoundingBox& sceneBounds,
+                                       float tDepth, float predictedT) {
+    viewDepthSceneBounds_ = sceneBounds;
+    viewDepthPlane_.interval = spatial::ComputeViewDepthInterval(camera, sceneBounds);
+    viewDepthPlane_.predictedT = spatial::ClampViewDepthT(predictedT);
+    PlaceViewDepthPlane(spatial::ClampViewDepthT(tDepth));
+}
+
+void PartitionGizmo::SetViewDepthT(float tDepth) {
+    PlaceViewDepthPlane(spatial::ClampViewDepthT(tDepth));
+}
+
+void PartitionGizmo::SetViewDepthPredictedT(float predictedT) {
+    viewDepthPlane_.predictedT = spatial::ClampViewDepthT(predictedT);
+}
+
+float PartitionGizmo::HandleViewDepthKey(int key) {
+    const float next = ApplyViewDepthKeyInput(viewDepthPlane_.tDepth, key, viewDepthPlane_.predictedT);
+    PlaceViewDepthPlane(next);
+    return viewDepthPlane_.tDepth;
+}
+
+void PartitionGizmo::PlaceViewDepthPlane(float tClamped) noexcept {
+    ViewDepthPlaneGizmo& plane = viewDepthPlane_;
+    plane.tDepth = tClamped;
+    plane.splitDistance = plane.interval.DepthAt(tClamped);
+
+    // Normal and plane offset come straight from the frozen builder, so the
+    // drawn quad is the same plane the index partitions against -- including the
+    // -viewForward sign convention that makes h >= 0 the NEAR side.
+    const spatial::SplitPlane split = spatial::BuildViewDepthSplit(plane.interval, tClamped);
+    plane.normal = split.normal;
+
+    plane.center = Vector3{
+        plane.interval.cameraPos.x + plane.interval.viewForward.x * plane.splitDistance,
+        plane.interval.cameraPos.y + plane.interval.viewForward.y * plane.splitDistance,
+        plane.interval.cameraPos.z + plane.interval.viewForward.z * plane.splitDistance
+    };
+
+    const float half = std::max(detail::SceneHalfExtent(viewDepthSceneBounds_),
+                                config_.viewDepthMinHalfExtent);
+    plane.sizeX = 2.0f * half;
+    plane.sizeY = 2.0f * half;
+}
 
 std::size_t FormatViewDepthReadout(char* out, std::size_t outCapacity,
                                    float splitDistance, float tDepth) noexcept {

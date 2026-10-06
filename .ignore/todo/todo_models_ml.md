@@ -90,60 +90,94 @@
   - **Done when:** predicted split distance recovers $\ge 85\%$ of ground truth depth headroom on unseen test camera viewpoints.
   - **Status:** All three sub-tasks implemented and tested (121 passing Python tests). `SplitResMLP` and `Model1ResMLP` each emit $t_{\text{depth}} \in [0.05, 0.95]$ from a sigmoid squashed into the band, the depth term is a MASKED SmoothL1 (`nosp_train/losses.masked_smooth_l1`, so unlabelled viewpoints contribute zero gradient instead of teaching a constant), and the exported graph carries `axis_logits`, `split_offset`, `view_depth_distance`. The axis head is deliberately left 3-wide and the mode label is DERIVED by `view_depth_mode_label` ($3$ = view-aligned wins), so its ONNX contract is unchanged. Two things remain, neither of which is code: the $\ge 85\%$ figure is an empirical training result that needs a regenerated dataset (the on-disk one is still schema v1 and must be re-labelled), and Model 2's learned LUT was NOT extended — it sits outside this plan's stage 3 target-file list.
 
-- [ ] **model2-lut-view-depth-output**: Extend Model 2's learned LUT with the camera-relative view-aligned split distance — plan stage 3 added the depth head to Model 1 only (Difficulty: Medium, Effort: Medium — `tools/training/export_model2_onnx.py`, `tools/training/nosp_train/`)
+- [x] **model2-lut-view-depth-output**: Extend Model 2's learned LUT with the camera-relative view-aligned split distance — plan stage 3 added the depth head to Model 1 only (Difficulty: Medium, Effort: Medium — `tools/training/export_model2_onnx.py`, `tools/training/nosp_train/`)
   - **Depends on:** `view-aligned-depth-training`
   - **Targeted Goals:**
     - Model 2 emits the view-aligned split distance alongside its existing LUT outputs.
     - The ONNX contract for `assets/neural/nosp_model2_lut.onnx` gains `view_depth_distance`, consistent with Model 1's graph.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `model2-depth-output`: Add the depth output to the LUT model and its ONNX export.
-    - [ ] `model2-depth-loss`: Train it with the same MASKED SmoothL1 depth term Model 1 uses (`nosp_train/losses.masked_smooth_l1`), so unlabelled viewpoints contribute zero gradient instead of teaching a constant.
-    - [ ] `model2-onnx-contract-update`: Update the C++ `OnnxRuntimeBridge` binding expectations for the new output tensor.
+    - [x] `model2-depth-output`: Add the depth output to the LUT model and its ONNX export.
+    - [x] `model2-depth-loss`: Train it with the same MASKED SmoothL1 depth term Model 1 uses (`nosp_train/losses.masked_smooth_l1`), so unlabelled viewpoints contribute zero gradient instead of teaching a constant.
+    - [x] `model2-onnx-contract-update`: Update the C++ `OnnxRuntimeBridge` binding expectations for the new output tensor.
   - **Done when:** `nosp_model2_lut.onnx` carries `view_depth_distance` and the C++ runtime reads it.
   - **Scope note:** plan stage 3's target files are `nosp_train/model1.py` and `train_model1.py` only, which is precisely why Model 2 was left untouched — this entry is what closes that gap.
 
-- [ ] **train-model1-dataset-branch-fix**: Fix the non-synthetic dataset branch of `tools/training/train_model1.py`, which has pre-existing arity defects and cannot run (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`, `tools/training/dataset_preprocessor.py`)
+- [x] **train-model1-dataset-branch-fix**: Fix the non-synthetic dataset branch of `tools/training/train_model1.py`, which has pre-existing arity defects and cannot run (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`, `tools/training/dataset_preprocessor.py`)
   - **Targeted Goals:**
     - `train_model1.py` pointed at a real `.nospds` dataset actually completes.
     - One documented return contract for `normalize_poses`, agreed by both sides.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `normalize-poses-contract`: Decide whether `normalize_poses` returns a single feature array or the 4-tuple its caller expects, then make both sides agree.
-    - [ ] `dataset-branch-smoke-test`: Add a test that drives `train()` through the non-synthetic path so this cannot rot silently again.
+    - [x] `normalize-poses-contract`: Decide whether `normalize_poses` returns a single feature array or the 4-tuple its caller expects, then make both sides agree.
+    - [x] `dataset-branch-smoke-test`: Add a test that drives `train()` through the non-synthetic path so this cannot rot silently again.
   - **Done when:** `train(synthetic=False, dataset_path=...)` completes on a real dataset and a test covers that path.
   - **Note:** `dataset_preprocessor.normalize_poses` returns a single array while the caller unpacks four values (`norm_poses, norm_axes, norm_offsets, norm_costs`), so the branch raises before training starts. The `read_dataset` tuple unpack in that same branch was already corrected as a drive-by while stage 3 landed. The synthetic path — the one `test_model1_trainer.py` exercises — is healthy.
 
-- [ ] **regenerate-dataset-schema-v2**: Regenerate the on-disk training dataset for schema v2 — the existing 5,000-record `m1_dataset_5000` file under `.ignore/benchmark_results/` is still schema v1 and the v2 reader now rejects it, so nothing can train until it is re-labelled (Difficulty: Low, Effort: Medium — `src/spatial/DatagenMain.cpp`, `.ignore/benchmark_results/`)
+- [x] **regenerate-dataset-schema-v2**: Regenerate the on-disk training dataset for schema v2 — the existing 5,000-record `m1_dataset_5000` file under `.ignore/benchmark_results/` is still schema v1 and the v2 reader now rejects it, so nothing can train until it is re-labelled (Difficulty: Low, Effort: Medium — `src/spatial/DatagenMain.cpp`, `.ignore/benchmark_results/`)
   - **Depends on:** `view-aligned-depth-slicing`
   - **Targeted Goals:**
     - The dataset on disk matches the v2 record layout (684 bytes with the three view-depth fields populated).
     - Proven end-to-end that the datagen CLI writes a v2 file the PyTorch loader reads.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `datagen-v2-regeneration-run`: Run the datagen CLI over the same 5,000 viewpoints and confirm it emits a v2 file with the view-depth labels populated.
-    - [ ] `v2-loader-roundtrip-check`: Read the regenerated file through `nosp_schema.load_nosp_dataset` and assert the three new columns are non-trivial.
-    - [ ] `stale-v1-artefact-disposal`: Delete or archive the v1 file so it cannot be picked up by accident.
+    - [x] `datagen-v2-regeneration-run`: Run the datagen CLI over the same 5,000 viewpoints and confirm it emits a v2 file with the view-depth labels populated.
+    - [x] `v2-loader-roundtrip-check`: Read the regenerated file through `nosp_schema.load_nosp_dataset` and assert the three new columns are non-trivial.
+    - [x] `stale-v1-artefact-disposal`: Delete or archive the v1 file so it cannot be picked up by accident.
   - **Done when:** a v2 dataset sits in the benchmark results directory, loads through the Python reader with populated `viewDepthBestT`, `viewDepthBestDistance` and `viewDepthHeadroomPct`, and no v1 file remains to confuse tooling.
   - **Note:** this is a consequence of the deliberate schema bump (v1 to v2, 672 to 684 bytes) rather than a defect — the v2 reader rejects v1 by design so an old payload can never be silently reinterpreted.
 
-- [ ] **view-depth-mode-classification-head**: Implement plan stage 3 item 1's Head A — a split-mode classifier over Axis-aligned X/Y/Z versus View-Aligned Depth Split — which is currently DERIVED post hoc instead of learned (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/nosp_train/model1_architecture.py`)
+- [x] **view-depth-mode-classification-head**: Implement plan stage 3 item 1's Head A — a split-mode classifier over Axis-aligned X/Y/Z versus View-Aligned Depth Split — which is currently DERIVED post hoc instead of learned (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/nosp_train/model1_architecture.py`)
   - **Depends on:** `view-aligned-depth-training`, `regenerate-dataset-schema-v2`
   - **Targeted Goals:**
     - The model learns when to pick the view-aligned family rather than having the decision computed after the fact.
     - The existing 3-wide axis head and its ONNX contract stay intact.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `mode-head-architecture`: Add a 4-way mode head beside the existing 3-wide axis head, using `view_depth_mode_label` with `VIEW_DEPTH_MODE = 3` as its target.
-    - [ ] `mode-loss-term`: Add a cross-entropy mode term to the composite objective.
-    - [ ] `mode-head-onnx-export`: Expose the mode output in the exported graph without changing `axis_logits`.
+    - [x] `mode-head-architecture`: Add a 4-way mode head beside the existing 3-wide axis head, using `view_depth_mode_label` with `VIEW_DEPTH_MODE = 3` as its target.
+    - [x] `mode-loss-term`: Add a cross-entropy mode term to the composite objective.
+    - [x] `mode-head-onnx-export`: Expose the mode output in the exported graph without changing `axis_logits`.
   - **Done when:** the exported graph carries a mode output and the model's mode predictions are reported against `view_depth_mode_label` on held-out viewpoints.
   - **Note:** the mode label is derived today — `view_depth_mode_label` returns 3 when `viewDepthHeadroomPct > headroomPct`, else `bestAxis` — precisely because widening `bestAxis` would break its consumers and the 3-wide axis head's ONNX contract. The derivation is a stand-in target, not the delivered behaviour the plan asks for.
 
-- [ ] **consolidate-loss-and-architecture-duplication**: Consolidate the parallel loss and model definitions in `tools/training/` — three composite loss formulations and two near-identical architectures now coexist (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/nosp_train/model1_architecture.py`, `tools/training/nosp_train/loss.py`)
+- [x] **consolidate-loss-and-architecture-duplication**: Consolidate the parallel loss and model definitions in `tools/training/` — three composite loss formulations and two near-identical architectures now coexist (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/nosp_train/model1_architecture.py`, `tools/training/nosp_train/loss.py`)
   - **Targeted Goals:**
     - One composite objective definition, so a change to the loss cannot land in one training stack and miss the others.
     - One Model 1 architecture, so the depth head added in stage 3 does not have to be implemented twice.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `single-composite-loss`: Fold `nosp_train/loss.py` `HybridMultiTaskLoss`, `nosp_train/train_model1.py` `compute_loss` and `nosp_train/model1.py` `compute_loss` into one formulation over the shared `nosp_train/losses.py` primitives.
-    - [ ] `single-model1-architecture`: Decide whether `SplitResMLP` or `Model1ResMLP` is canonical, then alias or retire the other.
-    - [ ] `onnx-contract-guard`: Pin the exported output names in a test so consolidation cannot silently change the C++ bridge contract.
+    - [x] `single-composite-loss`: Fold `nosp_train/loss.py` `HybridMultiTaskLoss`, `nosp_train/train_model1.py` `compute_loss` and `nosp_train/model1.py` `compute_loss` into one formulation over the shared `nosp_train/losses.py` primitives.
+    - [x] `single-model1-architecture`: Decide whether `SplitResMLP` or `Model1ResMLP` is canonical, then alias or retire the other.
+    - [x] `onnx-contract-guard`: Pin the exported output names in a test so consolidation cannot silently change the C++ bridge contract.
   - **Done when:** one composite loss and one Model 1 architecture serve both training entry points, and the ONNX output names are pinned by a test.
   - **Note:** the stage 3 depth head had to be added to BOTH `SplitResMLP` and `Model1ResMLP`, and the masked SmoothL1 depth term to more than one composite loss, purely because the two stacks had drifted apart. The shared primitives in `nosp_train/losses.py` are fine — the duplication is in the composite objectives layered on top of them.
 
+
+## Follow-ups surfaced by the 2026-10-06 workstream (model2 depth output / dataset regen / mode head / consolidation)
+
+- [ ] **hybrid-curriculum-raw-cost-objective**: Decide the scale of the cost-aware stage objective — `HybridMultiTaskLoss` stage 2 trains on RAW unnormalized E[C] (~31k magnitude; val loss scales exactly with alpha: 10344 / 20679 / 31016 at alpha = 1/3, 2/3, 1) and at full cost weight the offset head trades bestT fidelity (MAE rises to ~0.32) for cost (Difficulty: Low, Effort: Low — `tools/training/nosp_train/loss.py`, `tools/training/nosp_train/losses.py`)
+  - **Note:** pre-existing semantics, only observable since the NaN poisoning was fixed in `consolidate-loss-and-architecture-duplication`; the shared `expected_cost_at_offset` already supports both raw and C_best-normalized configurations (`model1.compute_loss` uses the normalized one).
+  - **Done when:** the stage-2 objective scale is chosen deliberately and documented, and a normalized cost metric is reported beside the raw loss so training health is readable at alpha > 0.
+
+- [ ] **mode-head-eval-split-unbalanced**: Make the mode-head evaluation statistically trustworthy — the fixed "last 20%" held-out split carries ZERO class-Y rows and 96.6% class X, so the reported 4-way accuracy (0.9180) sits below the trivial all-X baseline (0.966) (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`, `tools/training/tests/test_mode_head.py`)
+  - **Note:** the reported numbers are honest but weak evidence on that tail (VIEW_DEPTH recall 81.8% = 9/11, Z recall 91.3% = 21/23); the family-level axis-vs-view-aligned decision already scores 99.6%.
+  - **Done when:** the held-out report uses a stratified (or repeated k-fold) split covering all four classes and reports per-class recall/precision + macro-F1 beside raw accuracy.
+
+- [ ] **view-depth-mode-label-skew**: Investigate the headroom semantics behind `view_depth_mode_label` — `viewDepthHeadroomPct` is <= 0 on ALL 5,000 records of the current dataset (max 0.0, mean -6.7), so the VIEW_DEPTH branch (headroomPct > threshold) fires for only ~5.6% of rows (Difficulty: Medium, Effort: Medium — `src/spatial/OptimalSliceEvaluator.cpp`, `tools/training/nosp_train/model1.py`)
+  - **Note:** tied to the measured-unmet >=15% traversal-reduction acceptance criterion (the view-aligned family measured slightly WORSE than the world-axis baseline; see `.ignore/benchmark_results/bunny_view_depth_headroom.md` and open entry `view-depth-traversal-optimization`). Do not silently retune the threshold to force class balance.
+  - **Done when:** the headroom definition and its class-balance consequences are documented, and the threshold rule is chosen against measured data (with a class-balance table under threshold variations).
+
+- [ ] **cost-vector-degenerate-candidates-policy**: Align the policy for the 19 non-finite candidates every dataset row carries at the t-grid extremes (k = 0,1,49,50 | 51-54 | 97-101 | 102-104 | 150-152 of 153) (Difficulty: Low, Effort: Low — `tools/training/nosp_train/losses.py`, `src/spatial/OptimalSliceEvaluator.cpp`)
+  - **Note:** the composite training term now MASKES them (zero value/gradient) while the frozen metrics primitives (`interpolated_offset_cost`, `expected_cost_loss`) still cap at 10x max-finite — two policies coexist; surfaced while fixing the pre-existing NaN poisoning.
+  - **Done when:** training and metrics use one documented policy (or the split is documented at both sites), and the labeler's +/-inf sentinel choice is written down (consider an explicit candidate-validity mask for a future schema).
+
+- [ ] **onnx-test-dll-shadowing**: Stop `C:\WINDOWS\system32\onnxruntime.dll` (1.17.1) from shadowing the bundled `external/onnxruntime` 1.30.0 for ONNX-linked test binaries (Difficulty: Low, Effort: Low — `CMakeLists.txt`, `tests/neural/`)
+  - **Note:** without the bundled DLL beside the test exe, real ORT session creation fails and `OrtApiUsable()` skips the contract checks silently (check counts drop; e.g. bridge binary 57 -> fewer). Workaround was manual DLL copies in `build-w1-bridge/tests/`. CMakeLists.txt was owned by a concurrent workstream when this surfaced.
+  - **Done when:** a clean build tree runs the ONNX-linked tests with real sessions and zero manual DLL placement, and a skipped run is visibly flagged rather than quietly green.
+
+- [ ] **train-model1-export-console-utf8**: Harden `tools/training/train_model1.py`'s ONNX export path for cp1252 consoles (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`)
+  - **Note:** torch 2.14's exporter prints non-encodable glyphs and crashes cp1252 consoles unless `PYTHONIOENCODING=utf-8` is set; `export_model2_onnx.py` received UTF-8 console hardening during `model2-lut-view-depth-output`, the Model 1 path did not.
+  - **Done when:** `python tools/training/train_model1.py --synthetic --epochs 1 --out-onnx <tmp>` succeeds on a default Windows console with no environment variables set.
+
+- [ ] **int8-model2-artifacts-stale**: Refresh or remove `assets/neural/int8/*` — the quantized derivatives were produced from the OLD 1-output Model 2 graph and are stale vs the regenerated 2-output fp32 artifact (Difficulty: Low, Effort: Low — `assets/neural/int8/`, `tools/training/quantize_onnx.py`)
+  - **Note:** nothing loads the int8 artifacts at runtime today (only `quantize_onnx.py`'s report references them), so this is contract hygiene, not a runtime defect.
+  - **Done when:** `assets/neural/int8/` matches the current fp32 graphs (with a fresh accuracy report) or is deleted.
+
+- [ ] **datagen-scene-reproducibility**: Expose the dataset scene parameters in `nosp_datagen` so datasets are byte-reproducible from recorded parameters (Difficulty: Low, Effort: Low — `src/spatial/DatagenMain.cpp`)
+  - **Note:** surfaced by `regenerate-dataset-schema-v2`: the CLI hardcodes the 600-triangle scene while the historical v1 dataset came from a 64-triangle pre-commit tree (orbit auto-fit drifted, R 7.19 -> 7.33); the current canonical dataset (CRC 0xA184FB77) is valid but not byte-reproducible across code eras, and M1 baseline numbers measured on the old file are not directly comparable.
+  - **Done when:** scene parameters (triangle count, seed, rays, steps, radius) are CLI-controllable and recorded in the header or provenance output, and the cross-era comparability caveat is documented.

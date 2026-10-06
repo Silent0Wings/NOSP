@@ -67,6 +67,54 @@ inline constexpr auto kViewDepthSweep = [] {
 /// Returns the number of samples written.
 std::uint32_t BuildViewDepthSweep(std::span<float> out, std::uint32_t numSteps) noexcept;
 
+/// Inset applied to each end of the geometry depth range when deriving a
+/// ViewDepthBand: this fraction of the range is kept clear of the endpoints so
+/// a candidate plane cannot land ON a centroid depth through floating-point
+/// round-trip error. 2% is orders of magnitude above the ~1e-7 relative error
+/// of the DepthAt(NormalizedDepth(.)) round trip at any scene scale, while
+/// leaving the band at 96% of the usable range.
+inline constexpr float kViewDepthBandMargin = 0.02f;
+
+/// Usable sub-band of the normalized view-depth slider for ONE pose: the range
+/// of t values whose plane provably cuts the geometry into two non-empty sides.
+///
+/// WHY THIS EXISTS (backlog `view-depth-degenerate-split-guard`): the outer
+/// clamp [kMinViewDepthT, kMaxViewDepthT] is applied against the AABB-projected
+/// interval, and the AABB is routinely much wider than the actual geometry
+/// along a thin view axis -- a plane at t = 0.05 of the AABB can sit entirely
+/// outside the mesh, which makes `SplitConstrainedBuilder::BuildWithSplit`
+/// silently fall back to a single-leaf tree (the artifact behind the withdrawn
+/// +23.09% box-test "win"). A band derived from the TRIANGLE CENTROID DEPTHS --
+/// the exact quantity MeshSplitter::ClassifyTriangles partitions on -- makes
+/// every candidate two-sided by construction.
+///
+/// Invariants when `degenerate == false`:
+///   * kMinViewDepthT <= tMin < tMax <= kMaxViewDepthT (the outer clamp from
+///     ClampViewDepthT is never widened; consumers that only know the clamp
+///     constants keep working unchanged);
+///   * for EVERY t in [tMin, tMax], BuildViewDepthSplit(interval, t) leaves at
+///     least one triangle on each side (verified against the real signed-
+///     distance arithmetic at both endpoints, then held inward by monotonicity
+///     of the centroid classification).
+///
+/// When `degenerate == true` no such t exists inside the outer clamp (empty
+/// input, no centroid depth range, or the usable window collapsed); tMin/tMax
+/// then hold the band midpoint and no sweep should be generated.
+struct ViewDepthBand {
+    float tMin = kMinViewDepthT;
+    float tMax = kMaxViewDepthT;
+    bool degenerate = false;
+};
+
+/// Fill \p out with \p numSteps uniform samples of t in
+/// [band.tMin, band.tMax], endpoints pinned to the band exactly. Same
+/// arithmetic as the outer-clamp overload, so a band equal to the outer clamp
+/// reproduces kViewDepthSweep bit-for-bit.
+/// Returns 0 (writing nothing) when \p band is degenerate or \p numSteps is 0;
+/// a degenerate band must never yield candidate planes.
+std::uint32_t BuildViewDepthSweep(std::span<float> out, std::uint32_t numSteps,
+                                  const ViewDepthBand& band) noexcept;
+
 /// View-depth interval of a world bounding box measured from a camera pose.
 ///
 /// zNear/zFar are the extremes of the box's 8 corners projected onto the
@@ -101,6 +149,21 @@ struct ViewDepthInterval {
     /// Returns 0.5 when the extent is degenerate (nothing to invert).
     [[nodiscard]] float NormalizedDepth(float distance) const noexcept;
 };
+
+/// Derive the usable slider band of \p tris under \p interval: the sub-band of
+/// [kMinViewDepthT, kMaxViewDepthT] whose planes provably partition \p tris
+/// two-sided with each side holding at least \p minRatio of the triangles (see
+/// ViewDepthBand for the full contract and rationale). The default ratio is
+/// MeshSplitter::kDefaultMinTriangleRatio, i.e. the SAME threshold
+/// MeshSplitter::ValidateSplit enforces, so every band candidate passes the
+/// evaluator's pre-scoring guard rather than only its non-emptiness half.
+///
+/// Allocation-free (two scalar extrema plus a bounded verification loop over
+/// the triangle span), so it is safe on the evaluator's per-pose hot path.
+[[nodiscard]] ViewDepthBand ComputeViewDepthBand(
+    const ViewDepthInterval& interval,
+    std::span<const Triangle> tris,
+    float minRatio = MeshSplitter::kDefaultMinTriangleRatio) noexcept;
 
 /// Result of partitioning a primitive set against a view-depth plane.
 ///

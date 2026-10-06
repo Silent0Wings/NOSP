@@ -67,6 +67,43 @@ struct InferenceResult {
     std::string errorMessage;
 };
 
+// --- Frozen ONNX output-name contracts (single source of truth) --------------
+//
+// These lists are the Model 1 / Model 2 expected-output sets consumed by the
+// bridge factories (CreateModel1Bridge / CreateModel2Bridge) and the
+// controller's ONNX predictors (DynamicPartitionController.cpp). They are
+// declared in EXPORT ORDER to mirror the graphs train_model1.py /
+// export_model2_onnx.py write, but every consumer binds outputs BY NAME in
+// session order, so graph order is never load-bearing.
+//
+// EXTENDING: a Model 1 output is ONE line appended to `kModel1OutputNames`
+// below. Signature validation follows the list automatically (it is
+// exact-count), and every binding loop already maps outputs it does not
+// consume to a discard slot, so nothing else changes until a decoder wants to
+// READ the new output. `mode_logits` was added exactly that way by the
+// `view-depth-mode-classification-head` entry and IS decoded (not discarded):
+// see RunModel1Inference and DynamicPartitionController's OnnxSplitPredictor.
+inline constexpr const char* kModel1OutputNames[] = {
+    "axis_logits",         ///< [1, 3] argmax -> split axis
+    "split_offset",        ///< [1, 1] normalized split offset
+    "view_depth_distance", ///< [1, 1] camera-relative view-aligned split position
+    "mode_logits",         ///< [1, 4] split-mode logits, argmax -> class (0=X, 1=Y, 2=Z, 3=VIEW_DEPTH_MODE)
+};
+inline constexpr const char* kModel2OutputNames[] = {
+    "axis_offset",         ///< [1, 4] [axis softmax (3) | normalized split offset]
+    "view_depth_distance", ///< [1, 1] camera-relative view-aligned split position
+};
+
+/// Expected-output list helpers (cold path: bridge/predictor construction only).
+[[nodiscard]] inline std::vector<std::string> Model1ExpectedOutputs() {
+    return std::vector<std::string>(kModel1OutputNames,
+                                    kModel1OutputNames + sizeof(kModel1OutputNames) / sizeof(kModel1OutputNames[0]));
+}
+[[nodiscard]] inline std::vector<std::string> Model2ExpectedOutputs() {
+    return std::vector<std::string>(kModel2OutputNames,
+                                    kModel2OutputNames + sizeof(kModel2OutputNames) / sizeof(kModel2OutputNames[0]));
+}
+
 /// ONNX Runtime C++ bridge for neural inference
 /// 
 /// Provides zero-allocation C++ interface for executing ONNX models
@@ -172,15 +209,46 @@ public:
     
     /// Validate the Model 2 LUT (Learned Lookup Table) signature.
     /// Checks that the model has exactly one "camera_pose" float32 input with
-    /// shape [1, 28] (Fourier features) and one "axis_offset" float32 output
-    /// with shape [1, 4] (axis_x, axis_y, axis_z, normalized split offset).
+    /// shape [1, 28] (Fourier features) and two float32 outputs: "axis_offset"
+    /// with shape [1, 4] (axis_x, axis_y, axis_z, normalized split offset) and
+    /// "view_depth_distance" with shape [1, 1] (camera-relative view-aligned
+    /// split position, the same name Model 1's depth head emits).
     /// A dynamic batch dimension (-1) is accepted in place of the leading 1.
     /// @return true if the loaded model matches the Model 2 LUT contract
     [[nodiscard]] bool ValidateModel2LUTSignature() const;
     
-    /// Run Model 2 LUT inference and parse the 4D axis_offset output.
-    /// Zero-allocation: the model output is copied into a fixed-size stack
-    /// buffer and unpacked into caller-provided references; no heap memory is
+    /// Run Model 1 inference and parse the axis_logits / split_offset /
+    /// view_depth_distance / mode_logits outputs.
+    /// Zero-allocation: the model outputs are copied into fixed-size stack
+    /// buffers and unpacked into caller-provided references; no heap memory is
+    /// allocated for tensor data. Outputs are bound BY NAME in session order;
+    /// every contract output (kModel1OutputNames) is REQUIRED and decoded, and
+    /// any output outside that list is discarded here.
+    /// @param cameraPose Pointer to the frozen pose features (must remain
+    ///        valid during execution)
+    /// @param poseShape Input tensor shape, must be [1, feature dim]
+    /// @param axisLogitX Receives the axis_logits x component (raw logit)
+    /// @param axisLogitY Receives the axis_logits y component (raw logit)
+    /// @param axisLogitZ Receives the axis_logits z component (raw logit)
+    /// @param splitOffset Receives the normalized split offset (0-1)
+    /// @param viewDepthDistance Receives the camera-relative view-aligned split
+    ///        position (inside the slider band [0.05, 0.95])
+    /// @param modeLogits Receives the 4 raw `mode_logits` values; argmax decodes
+    ///        the split-mode class (0=X, 1=Y, 2=Z, 3=VIEW_DEPTH_MODE), ties keep
+    ///        the lowest index — the same raw-logit convention as axis_logits
+    /// @return true if inference succeeded and all outputs were finite
+    [[nodiscard]] bool RunModel1Inference(
+        const float* cameraPose,
+        const std::vector<std::int64_t>& poseShape,
+        float& axisLogitX, float& axisLogitY, float& axisLogitZ,
+        float& splitOffset, float& viewDepthDistance,
+        std::array<float, 4>& modeLogits
+    ) const;
+
+    /// Run Model 2 LUT inference and parse the axis_offset / view_depth_distance
+    /// outputs.
+    /// Zero-allocation: the model outputs are copied into fixed-size stack
+    /// buffers and unpacked into caller-provided references; no heap memory is
     /// allocated for tensor data.
     /// @param cameraPose Pointer to 28 float32 Fourier features (must remain
     ///        valid during execution)
@@ -189,11 +257,14 @@ public:
     /// @param axisY Receives the axis_y component (0-1, softmax-like)
     /// @param axisZ Receives the axis_z component (0-1, softmax-like)
     /// @param offset Receives the normalized split offset (0-1)
+    /// @param viewDepthDistance Receives the camera-relative view-aligned split
+    ///        position (inside the slider band [0.05, 0.95])
     /// @return true if inference succeeded and all outputs were finite
     [[nodiscard]] bool RunModel2Inference(
         const float* cameraPose,
         const std::vector<std::int64_t>& poseShape,
-        float& axisX, float& axisY, float& axisZ, float& offset
+        float& axisX, float& axisY, float& axisZ, float& offset,
+        float& viewDepthDistance
     ) const;
     
     /// Convenience factory for Model 2 LUT models.

@@ -10,10 +10,10 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <random>
 #include <vector>
 #include <algorithm>
-#include <string>
 
 using nosp::spatial::TinyBVHIndex;
 using nosp::spatial::BruteForceIndex;
@@ -104,18 +104,18 @@ void HandleMouseOrbit(Camera3D& cam) {
 } // namespace
 
 int main(int argc, char** argv) {
-    // --smoke N: run N frames with no window, then take the clean-exit path and
-    // print SMOKE OK. Matches the convention of the other demos in this repo
-    // (see src/render/ViewpointRadarDemo.cpp), so the plan's headless
-    // verification step can drive every target the same way.
-    int smokeFrames = 0;
+    // Shared smoke convention (see src/render/ViewpointRadarDemo.cpp):
+    //   --smoke N  value REQUIRED (std::strtol); runs exactly N frames, then
+    //              takes the clean-teardown path and prints the exact marker
+    //              "SMOKE OK" to stdout.
+    // In smoke mode this demo stays deliberately WINDOWLESS (InitWindow and all
+    // draw calls are skipped) so CI needs no display; the bounded loop
+    // condition drives frame termination instead of WindowShouldClose().
+    int smokeFrames = -1;
     for (int i = 1; i < argc; ++i) {
-        if (std::string(argv[i]) == "--smoke") {
-            smokeFrames = 1;
-            if (i + 1 < argc && argv[i + 1][0] != '-') {
-                smokeFrames = std::atoi(argv[i + 1]);
-                if (smokeFrames <= 0) smokeFrames = 1;
-            }
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
         }
     }
     const bool smokeMode = (smokeFrames > 0);
@@ -224,8 +224,13 @@ int main(int argc, char** argv) {
 
     if (!smokeMode) CloseWindow();
     if (smokeMode) {
-        std::printf("SMOKE OK: %d frames, depth levels=%zu, last query parity=%s\n",
+        // Diagnostic line (data unchanged), printed before the marker. Its
+        // prefix must NOT start with "SMOKE OK": only the exact marker line
+        // below may match that convention.
+        std::printf("tinybvh smoke: %d frames, depth levels=%zu, last query parity=%s\n",
                     smokeFrames, maxDepth, lastParity ? "OK" : "FAIL");
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
     }
     return 0;
 }

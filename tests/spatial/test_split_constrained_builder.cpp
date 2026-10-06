@@ -8,6 +8,16 @@
 //   parity-with-traversal | sah-quality | leaf-termination | budget
 //   config-edge
 //
+// Plus ONE additional behavioral regression group beyond the normative
+// matrix, called last from main():
+//
+//   adversarial-mutation — in-place mutation of triangle data (same data
+//   pointer, same span size) must invalidate the builder's internal
+//   per-primitive record cache so the rebuilt tree reflects the mutation.
+//   Backlog entry `prim-rec-cache-fingerprint-robustness`, sub-task
+//   `adversarial-mutation-test`; see TestAdversarialMutation for the
+//   probe-defeating mutation rationale.
+//
 // ---------------------------------------------------------------------------
 // NOTE ON TEST DATA — synthetic mesh substituting for the tracker's bunny:
 // the tracker's done-when references the bunny, but mesh-asset-pipeline is
@@ -79,6 +89,7 @@ constexpr int kSahRays         = 2000;   // sah-quality measurement rays
 constexpr int kClusterTris     = 300;    // per cluster in the two-cluster mesh
 constexpr int kIdenticalTris   = 600;    // all-identical-centroid degenerate mesh
 constexpr double kBudgetMs     = 350.0;  // tracker done-when: 153 builds budget (relaxed for CI load)
+constexpr int kMutTriCount     = 201;    // adversarial-mutation mesh size (odd: n/4=50, n/2=100, 3n/4=150)
 
 // --- small local math (tests must not call raylib/raymath functions) -------
 /// Triangle centroid c = (v0 + v1 + v2) / 3 — same formula as
@@ -180,6 +191,31 @@ std::vector<Triangle> MakeIdenticalMesh() {
     proto.v1 = { 0.75f, -0.5f, 0.25f };
     proto.v2 = { 0.50f, -0.5f, 0.75f };
     return std::vector<Triangle>(static_cast<std::size_t>(kIdenticalTris), proto);
+}
+
+/// Adversarial-mutation mesh (backlog `prim-rec-cache-fingerprint-robustness`):
+/// 201 triangles whose vertices are finite and stay inside [-10, 10]
+/// (centroids in [-9, 9], vertex offsets +/-0.5 -> every |vertex| <= 9.5).
+/// The ODD count 201 is chosen to pin the builder's per-primitive record
+/// cache probe indices exactly: n/4 = 50, n/2 = 100, 3n/4 = 150, and the
+/// strided-probe stride 1 + n/64 = 4. Same fixed seed => byte-identical
+/// regeneration, like every other generator in this file.
+std::vector<Triangle> MakeMutationMesh() {
+    std::mt19937 rng(kMeshSeed);
+    std::uniform_real_distribution<float> p(-9.0f, 9.0f);
+    std::uniform_real_distribution<float> off(-0.5f, 0.5f);
+
+    std::vector<Triangle> tris;
+    tris.reserve(static_cast<std::size_t>(kMutTriCount));
+    for (int i = 0; i < kMutTriCount; ++i) {
+        const Vector3 c{ p(rng), p(rng), p(rng) }; // centroid in [-9, 9]^3
+        Triangle t;
+        t.v0 = { c.x + off(rng), c.y + off(rng), c.z + off(rng) };
+        t.v1 = { c.x + off(rng), c.y + off(rng), c.z + off(rng) };
+        t.v2 = { c.x + off(rng), c.y + off(rng), c.z + off(rng) };
+        tris.push_back(t);
+    }
+    return tris;
 }
 
 /// Mirrors tests/spatial/test_traversal_kernel.cpp's MakeRay exactly: raylib
@@ -342,6 +378,19 @@ void SameOutput(const Snap& a, const Snap& b) {
               std::memcmp(a.idx.data(), b.idx.data(),
                           a.idx.size() * sizeof(std::uint32_t)) == 0);
     }
+}
+
+/// The complement of SameOutput for "must DIFFER" assertions: true iff both
+/// node arrays AND both index arrays are bit-identical. Pure predicate — the
+/// caller CHECKs the verdict so the expected-difference pin stays visible.
+bool SnapEqual(const Snap& a, const Snap& b) {
+    return a.nodes.size() == b.nodes.size() && a.idx.size() == b.idx.size() &&
+           (a.nodes.empty() ||
+            std::memcmp(a.nodes.data(), b.nodes.data(),
+                        a.nodes.size() * sizeof(BvhNode)) == 0) &&
+           (a.idx.empty() ||
+            std::memcmp(a.idx.data(), b.idx.data(),
+                        a.idx.size() * sizeof(std::uint32_t)) == 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -971,6 +1020,197 @@ void TestConfigEdge() {
                 "trees have finite node boxes\n");
 }
 
+// ---------------------------------------------------------------------------
+// 11. adversarial-mutation (backlog `prim-rec-cache-fingerprint-robustness`,
+//     sub-task `adversarial-mutation-test`) — NOT a plan-matrix row: a
+//     BEHAVIORAL regression guard for the builder's internal per-primitive
+//     record cache (a thread_local PrimRec buffer keyed by data pointer +
+//     count + a cheap probe fingerprint). It mutates triangle data IN PLACE
+//     — without changing the data pointer or the span size — and asserts the
+//     rebuilt tree reflects the mutation.
+//
+//     THE ADVERSARIAL MUTATION — why no probe can see it. The old
+//     fingerprint scheme computes these probes over n = 201:
+//       probe0    = sum of all 9 float components of tris[0]   -> untouched
+//       probe1    = sum of all 9 float components of tris[200] -> untouched
+//       probe2..4 = sums of v0.xyz of tris[50], tris[100],
+//                   tris[150]                                  -> untouched
+//       probe5    = strided sum over i = 0, 4, 8, ... of
+//                   (v0.x - v0.y + v0.z), stride = 1 + 201/64 = 4
+//                                                        -> 7 not a multiple of 4
+//     The edit writes ONLY tris[7].v1.x = 500. Index 7 is not 0, not
+//     n-1 = 200, not n/4 = 50, not n/2 = 100, not 3n/4 = 150, and not a
+//     stride-4 sample; and it touches NO v0 component, so every sampled
+//     (v0.x - v0.y + v0.z) term is bit-identical as well. The data pointer
+//     and the count do not change. EVERY probe is therefore bit-identical
+//     after the mutation while the geometry actually changed — the old
+//     scheme is GUARANTEED a stale cache hit on the post-mutation rebuild
+//     (not a probabilistic collision), and that rebuild silently reflects
+//     the PRE-mutation geometry.
+//
+//     EXPECTED against the stale-probe scheme: step 4a's SameOutput and
+//     step 4b's root-AABB pins are RED (T_mut is the pre-mutation tree,
+//     while the fresh-pointer reference rebuild is correct). Against any
+//     implementation that invalidates on CONTENT, every check is green.
+//
+//     ORDERING IS LOAD-BEARING for adversariality: the T_mut build must run
+//     BEFORE the fresh-pointer reference build. The record cache holds a
+//     single slot; a reference-first order would re-prime that slot with
+//     correct records under a fresh key, turning the T_mut build into a
+//     cache MISS and hiding the bug entirely.
+// ---------------------------------------------------------------------------
+void TestAdversarialMutation() {
+    std::vector<Triangle> tris = MakeMutationMesh();
+    const std::size_t n = tris.size();
+    CHECK(n == static_cast<std::size_t>(kMutTriCount));
+
+    BuildConfig cfg; // default config, like the other groups
+    const Triangle* const spanPtr = tris.data();
+    const std::size_t spanLen = tris.size();
+
+    // -- 1. pre-mutation build over span S, snapshotted --------------------
+    Snap pre;
+    {
+        BuildArena arena;
+        pre = Take(SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, arena));
+    }
+    CHECK(!pre.nodes.empty());
+    CHECK(pre.nodes.size() > 1); // non-vacuous: a real tree, not one leaf
+
+    // -- 2. in-place mutation, adversarial against every probe -------------
+    // Only tris[7].v1.x moves (to 500): index 7 dodges probe0's tris[0],
+    // probe1's tris[200], probe2..4's tris[50/100/150] and the stride-4
+    // probe5 samples; v1 is invisible to probe5, which reads v0 components
+    // only. See the group header for the full bit-identity argument.
+    const Triangle saved = tris[7]; // restored byte-for-byte in steps 5 and 7
+    tris[7].v1.x = 500.0f;
+    CHECK(tris.data() == spanPtr); // in place: same data pointer ...
+    CHECK(tris.size() == spanLen); // ... same span size
+
+    // -- 3. rebuild over the SAME span (same pointer, same size) -----------
+    Snap mut;
+    {
+        BuildArena arena;
+        const FlatBVH bvh =
+            SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, arena);
+        VerifyReachability(bvh, n, "adversarial-mut"); // 4c, same build
+        mut = Take(bvh);
+    }
+
+    // -- 4a. must equal a FRESH-pointer reference of the mutated data ------
+    // The copy holds the mutated content at a DIFFERENT data pointer, so a
+    // content-correct cache rebuilds (or correctly re-hits) it either way.
+    // Against the stale-probe scheme T_mut is the pre-mutation tree while
+    // the reference is right -> this check is the red one.
+    std::vector<Triangle> copy = tris;
+    CHECK(copy.data() != tris.data()); // distinct buffers: load-bearing
+    Snap ref;
+    {
+        BuildArena arena;
+        ref = Take(SplitConstrainedBuilder::BuildDefaultSAH(copy, cfg, arena));
+    }
+    CHECK(!ref.nodes.empty());
+    SameOutput(mut, ref);
+
+    if (pre.nodes.empty() || mut.nodes.empty()) return;
+    const BvhNode& preRoot = pre.nodes[0];
+    const BvhNode& mutRoot = mut.nodes[0];
+
+    // -- 4b. the difference is the RIGHT difference, not "somehow" ---------
+    // The moved vertex (500, _, _) must be enclosed by T_mut's root box and
+    // NOTHING else may move. MakeMutationMesh keeps every vertex inside
+    // [-10, 10] (|v| <= 9.5), so T_pre's root.max.x <= 11; the min corner
+    // and max.y/max.z are order-independent min/max folds over UNCHANGED
+    // vertex values, hence bit-identical between the two trees. Against the
+    // stale-probe scheme T_mut's root is still the pre box -> red.
+    CHECK(!SnapEqual(pre, mut)); // the rebuild must differ at all
+    CHECK(preRoot.box.max.x <= 11.0f);
+    CHECK(std::fabs(mutRoot.box.max.x - 500.0f) <= 1e-2f);
+    CHECK(mutRoot.box.min.x == preRoot.box.min.x);
+    CHECK(mutRoot.box.min.y == preRoot.box.min.y);
+    CHECK(mutRoot.box.min.z == preRoot.box.min.z);
+    CHECK(mutRoot.box.max.y == preRoot.box.max.y);
+    CHECK(mutRoot.box.max.z == preRoot.box.max.z);
+
+    // -- 5. restore the original bytes; rebuild over the SAME span ---------
+    // Bidirectional invalidation: validity tracks CONTENT — moving the
+    // vertex away AND back must each produce the matching tree, so the
+    // rebuild must equal T_pre again (never "some earlier state").
+    tris[7] = saved;
+    CHECK(tris.data() == spanPtr);
+    CHECK(tris.size() == spanLen);
+    Snap restored;
+    {
+        BuildArena arena;
+        restored =
+            Take(SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, arena));
+    }
+    CHECK(!restored.nodes.empty());
+    SameOutput(restored, pre);
+
+    // -- 6. hit-path determinism over unchanged data -----------------------
+    // Two more rebuilds of unchanged bytes must agree with each other AND
+    // with T_pre: a cache hit may only reproduce the content's tree.
+    Snap hit1;
+    Snap hit2;
+    {
+        BuildArena a1;
+        hit1 = Take(SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, a1));
+        BuildArena a2;
+        hit2 = Take(SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, a2));
+    }
+    CHECK(!hit1.nodes.empty());
+    SameOutput(hit1, hit2);
+    SameOutput(hit1, pre);
+
+    // -- 7. compact repeat through BuildWithSplit --------------------------
+    // The sweep's calling pattern: ONE fixed root plane reused across the
+    // pre/mut/reference/restore builds. Same adversarial core as steps 1-5.
+    const SplitPlane plane =
+        SplitPlane::AxisAligned(0, MeshBounds(tris), 0.5f);
+    Snap fpre;
+    {
+        BuildArena arena;
+        fpre = Take(
+            SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena));
+    }
+    CHECK(!fpre.nodes.empty());
+    tris[7].v1.x = 500.0f; // the same probe-invisible edit as step 2
+    Snap fmut;
+    {
+        BuildArena arena;
+        const FlatBVH bvh =
+            SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena);
+        VerifyReachability(bvh, n, "adversarial-mut-forced");
+        fmut = Take(bvh);
+    }
+    std::vector<Triangle> fcopy = tris;
+    Snap fref;
+    {
+        BuildArena arena;
+        fref = Take(
+            SplitConstrainedBuilder::BuildWithSplit(fcopy, plane, cfg, arena));
+    }
+    CHECK(!fref.nodes.empty());
+    SameOutput(fmut, fref); // red under the stale-probe scheme
+    if (!fmut.nodes.empty()) {
+        CHECK(std::fabs(fmut.nodes[0].box.max.x - 500.0f) <= 1e-2f);
+    }
+    tris[7] = saved;
+    Snap frestore;
+    {
+        BuildArena arena;
+        frestore = Take(
+            SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena));
+    }
+    SameOutput(frestore, fpre);
+
+    std::printf("adversarial-mutation: in-place tris[7].v1.x=500 edit is "
+                "invisible to every probe; both entry points rebuilt over "
+                "the SAME span must track CONTENT (root.max.x -> 500, "
+                "restore == pre)\n");
+}
+
 } // namespace
 
 int main() {
@@ -984,6 +1224,7 @@ int main() {
     TestLeafTermination();
     TestBudget();
     TestConfigEdge();
+    TestAdversarialMutation();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

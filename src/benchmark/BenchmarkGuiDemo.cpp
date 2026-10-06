@@ -5,7 +5,8 @@
 // and draws rolling frame-time / per-backend-latency graphs, memory bars, a
 // culling meter and an interactive backend toggle UI. A --selftest mode runs
 // the whole comparison headlessly (no window) so it can be verified without a
-// GPU/display.
+// GPU/display. A --smoke <frames> flag bounds the interactive loop to exactly
+// N frames before the clean-teardown path prints the "SMOKE OK" marker.
 //
 // Controls:
 //   mouse drag = orbit            wheel = zoom
@@ -38,6 +39,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <random>
@@ -730,7 +732,7 @@ int RunSelfTest() {
 // ---------------------------------------------------------------------------
 // Interactive raylib application.
 // ---------------------------------------------------------------------------
-int RunGui() {
+int RunGui(int smokeFrames) {
     // PartitionConfig defaults are valid by construction. Clamp against the
     // schema's header-only bounds defensively. Note the schema's Validate()
     // lives in PartitionConfigSchema.cpp, which this demo target deliberately
@@ -785,6 +787,7 @@ int RunGui() {
     InitWindow(kScreenW, kScreenH, "NOSP Backend Comparison (Task 25)");
     SetTargetFPS(60);
 
+    int frameIdx = 0;
     while (!WindowShouldClose()) {
         // ---- input -------------------------------------------------------
         if (!autoOrbit) HandleMouseOrbit(cam);
@@ -976,19 +979,35 @@ int RunGui() {
             DrawFPS(kScreenW - 90, 10);
             EndDrawing();
         }
+
+        ++frameIdx;
+        if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
     CloseWindow();
+
+    if (smokeFrames > 0) {
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
+    }
     return 0;
 }
 
 } // namespace
 
 int main(int argc, char** argv) {
+    int smokeFrames = -1;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        }
+    }
+
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--selftest") == 0) {
             return RunSelfTest();
         }
     }
-    return RunGui();
+    return RunGui(smokeFrames);
 }

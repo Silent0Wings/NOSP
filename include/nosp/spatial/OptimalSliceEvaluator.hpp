@@ -45,13 +45,16 @@ struct EvaluationResult {
     /// @name View-aligned depth family
     /// Costs of the candidates produced by sweeping the oriented root plane
     /// along the camera's view axis. Entry k is the cost of
-    /// BuildViewDepthSplit(interval, sweep[k]) and is +infinity where that
-    /// candidate was rejected as degenerate, which is the SAME convention
+    /// BuildViewDepthSplit(interval, sweep[k]) -- where `sweep` is generated
+    /// inside the pose's geometry-derived ViewDepthBand (ComputeViewDepthBand),
+    /// so candidate k of the DEFAULT count is bit-identical to kViewDepthSweep[k]
+    /// only when that band equals the outer clamp -- and is +infinity where
+    /// that candidate was rejected as degenerate, which is the SAME convention
     /// `costVector` uses for rejected axis candidates. Size is
     /// EvaluatorConfig::viewDepthSteps; it is empty only when no candidate
     /// sweep ran at all (an empty triangle or ray set, or the family disabled
     /// with viewDepthSteps == 0), and all +infinity when the viewpoint has no
-    /// usable depth interval.
+    /// usable depth interval or no usable geometry band.
     /// @{
     std::vector<float> viewDepthCostVector;
 
@@ -79,23 +82,42 @@ struct EvaluationResult {
     std::uint32_t viewDepthBestIndex = 0;
 
     /// True iff the depth sweep scored at least one finite candidate. False
-    /// means "no depth label exists for this viewpoint" (degenerate depth
-    /// interval, unusable cached ray grid, or every candidate rejected); the
-    /// depth fields above then keep their defaults and a dataset writer must
-    /// leave the record's depth fields at their defaults too, rather than
-    /// encode a zero-cost split as if it had been measured.
+    /// means "no depth label exists for this viewpoint": empty input, the
+    /// family disabled (viewDepthSteps == 0), a degenerate camera-derived
+    /// depth interval, a degenerate geometry band (no two-sided plane exists
+    /// inside the outer clamp), or every candidate rejected. The depth fields
+    /// above then keep their defaults and a dataset writer must leave the
+    /// record's depth fields at their defaults too, rather than encode a
+    /// zero-cost split as if it had been measured.
     bool viewDepthValid = false;
+
+    /// How many view-depth candidates were (or would have been) one-sided:
+    /// rejected by MeshSplitter::ValidateSplit as LeftEmpty/RightEmpty while
+    /// scoring, or counted before scoring when the depth interval or the
+    /// geometry-derived band cannot host a two-sided plane at all (in which
+    /// case every candidate of this sweep would have been one-sided).
+    ///
+    /// WHY IT IS SURFACED (backlog `view-depth-degenerate-split-guard`): a
+    /// one-sided forced root makes SplitConstrainedBuilder::BuildWithSplit
+    /// fall back to a SINGLE-LEAF tree -- the minimum possible box-test count,
+    /// bought by deleting the hierarchy -- so a sweep that mostly degenerates
+    /// measures missing candidates, not a good partition. Zero means every
+    /// candidate was (or could have been) two-sided; the field stays 0 when
+    /// the family never ran (empty input, viewDepthSteps == 0).
+    std::uint32_t viewDepthDegenerateCount = 0;
     /// @}
 };
 
 /// Configuration for optimal slice evaluation sweeps.
 struct EvaluatorConfig {
     std::uint32_t stepCount = 50;     ///< Offsets = stepCount + 1 (50 -> 51 samples, dt = 0.02)
-    /// View-aligned depth candidates to sweep: 19 is kDefaultViewDepthSteps, i.e.
-    /// t = 0.05, 0.10, ... 0.95. The default is taken from the frozen
-    /// ViewAlignedSplitter table rather than spelled out again so the labeler and
-    /// the runtime controller can never disagree about what "depth candidate k"
-    /// means. 0 disables the depth family (viewDepthCostVector stays empty).
+    /// View-aligned depth candidates to sweep: 19 is kDefaultViewDepthSteps.
+    /// The default is taken from the frozen ViewAlignedSplitter table rather
+    /// than spelled out again; the candidates themselves are generated inside
+    /// the pose's geometry-derived ViewDepthBand (a sub-band of
+    /// [kMinViewDepthT, kMaxViewDepthT]), so candidate k is kViewDepthSweep[k]
+    /// exactly when that band is the full outer clamp. 0 disables the depth
+    /// family (viewDepthCostVector stays empty).
     std::uint32_t viewDepthSteps = kDefaultViewDepthSteps;
     float minTriangleRatio = MeshSplitter::kDefaultMinTriangleRatio; ///< Degenerate threshold (0.05)
     std::uint32_t rayGridResolution = 64; ///< Ray grid resolution (64x64 = 4096 rays)
@@ -111,7 +133,8 @@ struct EvaluatorConfig {
 /// Sweeps 153 candidate split planes (3 axes x 51 offsets t in [0.0, 1.0]) per camera pose
 /// using ViewpointMetricProfiler to find the empirical optimal split slice* and compute
 /// SAH headroom, and additionally sweeps EvaluatorConfig::viewDepthSteps oriented
-/// depth planes (default 19, t = 0.05 .. 0.95) to label the view-aligned family.
+/// depth planes (default 19, sampled inside the pose's geometry-derived band
+/// within t in [0.05, 0.95]) to label the view-aligned family.
 class OptimalSliceEvaluator {
 public:
     /// Generate deterministic grid of candidates: 3 axes * (stepCount + 1) offsets.
@@ -129,15 +152,27 @@ public:
 
     /// Overload with pre-cached ray grid and reusable arenas to achieve zero runtime heap allocations.
     ///
-    /// `cachedRays` must be an M x M grid in ViewpointMetricProfiler::GenerateRayGrid
-    /// order (row-major, pixel (i, j) at index j * M + i). That grid is the only
-    /// source of the viewpoint here: the view axis and camera position the depth
-    /// family needs are recovered from it, because the rays -- not a separately
-    /// passed camera -- are what the traversal was actually measured against, and
-    /// callers reuse this buffer across poses. A span that is not a square grid
-    /// therefore yields no depth label rather than an invented axis.
+    /// `camera` MUST be the pose that framed `cachedRays`: the same Camera3D
+    /// that was passed to ViewpointMetricProfiler::GenerateRayGrid. The two
+    /// inputs have strictly separated authority -- the rays are the sole source
+    /// of truth for traversal measurement (every candidate is scored by tracing
+    /// exactly these rays), while the camera is the sole source of truth for the
+    /// view-depth interval, which is ComputeViewDepthInterval(camera,
+    /// sceneBounds). Because the interval is derived from the camera instead of
+    /// being recovered from the ray grid, it is exact for EVERY jitterSeed; the
+    /// former corner-ray-intersection / central-pixel-sum recovery was exact
+    /// only for jitterSeed == 0 and silently shifted the interval by up to a
+    /// pixel under sub-pixel jitter.
+    ///
+    /// Deliberate behavior change: the ray span's shape no longer gates the
+    /// depth label. The old "non-square span => no depth label" rule existed
+    /// only because pose recovery needed the central pixels of a square M x M
+    /// grid. With the camera passed explicitly, the depth family runs whenever
+    /// viewDepthSteps > 0 and the camera-derived interval is non-degenerate,
+    /// regardless of the ray span's shape.
     [[nodiscard]] static EvaluationResult EvaluateViewpointWithCachedRays(
         std::span<const Triangle> tris,
+        const Camera3D& camera,
         const BoundingBox& sceneBounds,
         std::span<const Ray> cachedRays,
         std::span<RayHit> scratchHits,

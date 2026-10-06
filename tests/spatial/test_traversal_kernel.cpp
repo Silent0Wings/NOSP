@@ -134,6 +134,39 @@ void TestCountersAreReal() {
     CHECK(est.boxTests == 0);
 }
 
+// ---------------------------------------------------------------------------
+// Composite cost helper (backlog `box-test-metric-is-gameable`): the shared
+// C = Ct*boxTests + Ci*triTests figure that every traversal-quality claim must
+// publish beside its box-test count. Defaults must match the repo contract
+// (Ct = 1.0, Ci = 1.2, PartitionConfigSchema).
+// ---------------------------------------------------------------------------
+void TestCompositeTraversalCost() {
+    // Defaults: Ct = 1.0, Ci = 1.2.
+    const double c1 = nosp::spatial::CompositeTraversalCost(10, 100);
+    CHECK(std::abs(c1 - (10.0 + 1.2 * 100.0)) < 1e-6);
+
+    // The gameable anchor: a single-leaf tree records the global box-test
+    // minimum (1 per ray) while testing every triangle (4,968 bunny tris per
+    // ray). The composite must expose the cost the box count hides.
+    TraversalStats st;
+    st.boxTests = 1;
+    st.triTests = 4968;
+    const double composite = nosp::spatial::CompositeTraversalCost(st);
+    CHECK(std::abs(composite - (1.0 + 1.2 * 4968.0)) < 1e-6);
+    CHECK(composite > static_cast<double>(st.boxTests)); // box count alone hides the cost
+
+    // Explicit Ct/Ci override (same as the headroom benchmark uses).
+    const double c2 = nosp::spatial::CompositeTraversalCost(st, 2.0, 3.0);
+    CHECK(std::abs(c2 - (2.0 * 1.0 + 3.0 * 4968.0)) < 1e-6);
+
+    // Zero counters -> zero cost (both overloads agree).
+    CHECK(nosp::spatial::CompositeTraversalCost(TraversalStats{}) == 0.0);
+    CHECK(nosp::spatial::CompositeTraversalCost(0, 0, 1.5, 4.0) == 0.0);
+
+    std::printf("composite cost: boxTests=1 triTests=4968 -> %.2f (Ct=1, Ci=1.2)\n",
+                composite);
+}
+
 void TestCountedVsUncounted() {
     // Counters must not perturb the traversal path (R4 equivalence).
     const TestScene s = MakeScene();
@@ -359,6 +392,7 @@ void TestOriginInsideBox() {
 int main() {
     TestLayout();
     TestCountersAreReal();
+    TestCompositeTraversalCost();
     TestCountedVsUncounted();
     TestParityAndDeterminism();
     TestBatchSums();

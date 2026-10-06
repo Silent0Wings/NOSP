@@ -17,103 +17,6 @@ namespace {
 /// axis-aligned family), so the negative value cannot be read as "axis 0".
 inline constexpr int kViewDepthAxis = -1;
 
-[[nodiscard]] float Dot3(const Vector3& a, const Vector3& b) noexcept {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
-/// Camera pose encoded by a cached M x M ray grid; false when the span is not a
-/// square grid of usable rays, in which case the caller must report "no depth
-/// label" instead of inventing an axis.
-///
-/// WHY the cached entry point reconstructs a pose instead of being handed one:
-/// its contract is "rays, not a camera", and its callers deliberately reuse ONE
-/// ray buffer across poses. Accepting a camera parameter alongside that buffer
-/// would let the two disagree, and a label built from a stale camera is
-/// silently wrong geometry -- worse than no label at all. The rays that were
-/// actually traced are the single source of truth for the viewpoint, and the
-/// convenience path reaches the depth family only through this same function,
-/// so the two entry points cannot disagree about which plane candidate t means.
-///
-/// Both halves of the recovery are exact for the un-jittered grids the labeler
-/// generates (ViewpointMetricProfiler::GenerateRayGrid with jitterSeed == 0):
-///   * the grid is row-major, so pixel (i, j) lives at index j * M + i;
-///   * every ray starts on the near plane and runs through the camera, so any
-///     two rays intersect exactly at the camera position;
-///   * the two central pixels are point-symmetric about the view axis --
-///     (+1/M, -1/M) and (-1/M, +1/M) in NDC for even M, the exact centre for
-///     odd M -- so their direction sum cancels laterally and what survives is
-///     parallel to the view axis.
-/// Sub-pixel jitter moves those two samples by up to a pixel, leaving the axis
-/// within that fraction of a pixel of the true one; the labeler never jitters.
-[[nodiscard]] bool RecoverViewPose(std::span<const Ray> rays, Camera3D& outPose) noexcept {
-    const std::size_t count = rays.size();
-    if (count < 4) return false;
-
-    const auto side = static_cast<std::uint32_t>(
-        std::lround(std::sqrt(static_cast<double>(count))));
-    if (side < 2 || static_cast<std::size_t>(side) * side != count) return false;
-
-    // Column/row of the two central pixels; for odd M both name the same exact
-    // centre pixel, whose direction already IS the view axis.
-    const std::size_t centreHi = side / 2;
-    const std::size_t centreLo = (side + 1) / 2 - 1;
-    const Ray& a = rays[centreHi * side + centreHi];
-    const Ray& b = rays[centreLo * side + centreLo];
-
-    const Vector3 axisSum{ a.direction.x + b.direction.x,
-                           a.direction.y + b.direction.y,
-                           a.direction.z + b.direction.z };
-    const float axisLenSq = Dot3(axisSum, axisSum);
-    if (!std::isfinite(axisLenSq) || !(axisLenSq > kMinViewDepthExtent * kMinViewDepthExtent)) {
-        return false;
-    }
-
-    // Camera position: closest approach of the two opposite corner rays. Their
-    // directions are far from parallel for a perspective grid; an orthographic
-    // grid has parallel rays that never meet, but there the near-plane origins
-    // are offset laterally only, so the depth projection (which reads just the
-    // along-axis component) is already correct with any of them.
-    const Ray& c = rays[0];
-    const Ray& d = rays[count - 1];
-    const float dirDot = Dot3(c.direction, d.direction);
-    const float denom = 1.0f - dirDot * dirDot;
-
-    Vector3 position{};
-    if (denom > 1e-6f) {
-        const Vector3 w{ c.position.x - d.position.x,
-                         c.position.y - d.position.y,
-                         c.position.z - d.position.z };
-        const float alongC = (dirDot * Dot3(d.direction, w) - Dot3(c.direction, w)) / denom;
-        const float alongD = (Dot3(d.direction, w) - dirDot * Dot3(c.direction, w)) / denom;
-        // Midpoint of the two closest points: symmetric in the two rays, so the
-        // result does not favour whichever corner happens to be listed first.
-        position = { 0.5f * (c.position.x + alongC * c.direction.x +
-                             d.position.x + alongD * d.direction.x),
-                     0.5f * (c.position.y + alongC * c.direction.y +
-                             d.position.y + alongD * d.direction.y),
-                     0.5f * (c.position.z + alongC * c.direction.z +
-                             d.position.z + alongD * d.direction.z) };
-    } else {
-        position = c.position;
-    }
-    if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z)) {
-        return false;
-    }
-
-    const float invAxisLen = 1.0f / std::sqrt(axisLenSq);
-    outPose = Camera3D{};
-    outPose.position = position;
-    // Any point one axis-length ahead is enough: ComputeViewDepthInterval reads
-    // only position/target (via ComputeViewForward), never up/fovy/projection.
-    outPose.target = { position.x + axisSum.x * invAxisLen,
-                       position.y + axisSum.y * invAxisLen,
-                       position.z + axisSum.z * invAxisLen };
-    outPose.up = { 0.0f, 1.0f, 0.0f };
-    outPose.fovy = 45.0f;
-    outPose.projection = CAMERA_PERSPECTIVE;
-    return true;
-}
-
 } // namespace
 
 std::vector<CandidateSplit> OptimalSliceEvaluator::GenerateCandidateGrid(std::uint32_t stepCount) {
@@ -185,11 +88,12 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpoint(
     arena.Reserve(static_cast<std::uint32_t>(tris.size()));
 
     return EvaluateViewpointWithCachedRays(
-        tris, sceneBounds, cachedRays, scratchHits, scratchIndices, arena, config);
+        tris, camera, sceneBounds, cachedRays, scratchHits, scratchIndices, arena, config);
 }
 
 EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
     std::span<const Triangle> tris,
+    const Camera3D& camera,
     const BoundingBox& sceneBounds,
     std::span<const Ray> cachedRays,
     std::span<RayHit> scratchHits,
@@ -224,16 +128,21 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
     // split through SplitConstrainedBuilder::BuildWithSplit, then score the
     // forced tree with TraceRaySet via the profiler (cost = Ct * boxTests +
     // Ci * triTests, with Ct/Ci taken from this config). Returns false when the
-    // candidate is rejected, leaving `out` untouched.
-    auto scorePlane = [&](const SplitPlane& plane, CandidateSplit& out) -> bool {
+    // candidate is rejected, leaving `out` untouched; `rejectOut` receives
+    // MeshSplitter::ValidateSplit's verdict (set to None when scored), which is
+    // how the depth sweep counts one-sided candidates -- a reject of LeftEmpty/
+    // RightEmpty here is exactly the candidate that would otherwise have
+    // collapsed BuildWithSplit to a single-leaf tree.
+    auto scorePlane = [&](const SplitPlane& plane, CandidateSplit& out,
+                          SplitReject& rejectOut) -> bool {
         // Pre-validate partition balance via MeshSplitter classification
         std::iota(scratchIndices.begin(), scratchIndices.end(), 0u);
         std::uint32_t leftCount = 0;
         MeshSplitter::ClassifyTriangles(plane, tris, scratchIndices, leftCount);
         const std::uint32_t rightCount = static_cast<std::uint32_t>(tris.size()) - leftCount;
 
-        if (MeshSplitter::ValidateSplit(leftCount, rightCount, config.minTriangleRatio) !=
-            SplitReject::None) {
+        rejectOut = MeshSplitter::ValidateSplit(leftCount, rightCount, config.minTriangleRatio);
+        if (rejectOut != SplitReject::None) {
             return false;
         }
 
@@ -259,7 +168,8 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
         auto& cand = candidates[i];
         const SplitPlane plane = SplitPlane::AxisAligned(cand.axis, sceneBounds, cand.offset);
 
-        if (!scorePlane(plane, cand)) {
+        SplitReject reject = SplitReject::None;
+        if (!scorePlane(plane, cand, reject)) {
             cand.valid = false;
             cand.cost = std::numeric_limits<float>::infinity();
             result.costVector[i] = cand.cost;
@@ -277,54 +187,81 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
     result.viewDepthCostVector.assign(config.viewDepthSteps,
                                       std::numeric_limits<float>::infinity());
     if (config.viewDepthSteps > 0) {
-        Camera3D rayPose{};
-        if (RecoverViewPose(cachedRays, rayPose)) {
-            const ViewDepthInterval interval = ComputeViewDepthInterval(rayPose, sceneBounds);
-            if (!interval.degenerate) {
-                // Candidate sliders: the frozen compile-time table for the
-                // default count (so the labeler and the runtime controller cannot
-                // drift apart about candidate k), the frozen generator for any
-                // other count (bit-identical to the table when the counts match).
-                std::vector<float> generatedSweep;
-                std::span<const float> sweep{};
-                if (config.viewDepthSteps == kDefaultViewDepthSteps) {
-                    sweep = std::span<const float>(kViewDepthSweep.data(), kViewDepthSweep.size());
-                } else {
-                    generatedSweep.resize(config.viewDepthSteps);
-                    const std::uint32_t written =
-                        BuildViewDepthSweep(generatedSweep, config.viewDepthSteps);
-                    sweep = std::span<const float>(generatedSweep.data(), written);
-                }
+        const ViewDepthInterval interval = ComputeViewDepthInterval(camera, sceneBounds);
+        if (interval.degenerate) {
+            // A collapsed interval has no plane at all: every candidate of
+            // this sweep would be one-sided, so count them here rather than
+            // reporting a silent run of infinities (the field's contract says
+            // interval- OR band-degenerate counts every candidate).
+            result.viewDepthDegenerateCount = config.viewDepthSteps;
+        } else {
+            // Geometry-derived band (view-depth-degenerate-split-guard): the
+            // outer [kMinViewDepthT, kMaxViewDepthT] clamp is applied against
+            // the AABB-projected interval, which is routinely far wider than
+            // the geometry along a thin view axis. Sourcing the candidates
+            // from the centroid-depth band makes every scored plane two-sided
+            // BY CONSTRUCTION, so no candidate can collapse BuildWithSplit to
+            // the single-leaf fallback the withdrawn +23.09% figure exploited.
+            // The SAME minTriangleRatio the guard below enforces is passed in,
+            // so band membership and ValidateSplit cannot disagree.
+            const ViewDepthBand band =
+                ComputeViewDepthBand(interval, tris, config.minTriangleRatio);
+            if (band.degenerate) {
+                // No two-sided plane exists inside the outer clamp: every
+                // candidate WOULD have been one-sided, so say so up front
+                // rather than publishing a sweep of silent infinities.
+                result.viewDepthDegenerateCount = config.viewDepthSteps;
+            } else {
+            // Candidate sliders: generated across the band (bit-identical to
+            // the frozen compile-time table when the band equals the outer
+            // clamp, so the labeler and the runtime controller still cannot
+            // drift apart about candidate k).
+            std::vector<float> generatedSweep;
+            generatedSweep.resize(config.viewDepthSteps);
+            const std::uint32_t written =
+                BuildViewDepthSweep(generatedSweep, config.viewDepthSteps, band);
+            const std::span<const float> sweep(generatedSweep.data(), written);
 
-                for (std::size_t k = 0; k < sweep.size(); ++k) {
-                    // Clamp before scoring so the recorded slider is exactly the
-                    // one the plane was built from (BuildViewDepthSplit clamps
-                    // internally) and so the [kMinViewDepthT, kMaxViewDepthT]
-                    // invariant holds by construction, not by luck of the sweep.
-                    const float tDepth = ClampViewDepthT(sweep[k]);
-                    CandidateSplit cand;      // stack: no per-candidate allocation
-                    cand.axis = kViewDepthAxis; // no world axis; the view direction orients it
-                    cand.offset = tDepth;
-                    if (!scorePlane(BuildViewDepthSplit(interval, tDepth), cand)) continue; // stays +inf
-
-                    result.viewDepthCostVector[k] = cand.cost;
-                    // Strict less-than: the FIRST minimum wins, i.e. the lowest
-                    // slider on a tie. Cheap, and it makes the recorded label
-                    // independent of floating-point comparison orderings.
-                    if (std::isfinite(cand.cost) && cand.cost < result.viewDepthBestCost) {
-                        result.viewDepthBestCost = cand.cost;
-                        result.viewDepthBestIndex = static_cast<std::uint32_t>(k);
-                        result.viewDepthBestT = tDepth;
-                        result.viewDepthBestDistance = interval.DepthAt(tDepth);
-                        result.viewDepthValid = true;
+            for (std::size_t k = 0; k < sweep.size(); ++k) {
+                // Clamp before scoring so the recorded slider is exactly the
+                // one the plane was built from (BuildViewDepthSplit clamps
+                // internally) and so the [kMinViewDepthT, kMaxViewDepthT]
+                // invariant holds by construction, not by luck of the sweep.
+                const float tDepth = ClampViewDepthT(sweep[k]);
+                CandidateSplit cand;      // stack: no per-candidate allocation
+                cand.axis = kViewDepthAxis; // no world axis; the view direction orients it
+                cand.offset = tDepth;
+                SplitReject reject = SplitReject::None;
+                if (!scorePlane(BuildViewDepthSplit(interval, tDepth), cand, reject)) {
+                    // Rejected candidates stay +infinity in the cost vector, and
+                    // a LeftEmpty/RightEmpty verdict -- the candidate that would
+                    // otherwise collapse BuildWithSplit to a single-leaf tree --
+                    // is surfaced through viewDepthDegenerateCount rather than
+                    // passing silently (view-depth-degenerate-split-guard).
+                    if (reject == SplitReject::LeftEmpty || reject == SplitReject::RightEmpty) {
+                        ++result.viewDepthDegenerateCount;
                     }
+                    continue;
                 }
 
-                if (result.viewDepthValid && result.sahCost > 0.0f) {
-                    result.viewDepthHeadroomPct =
-                        ((result.sahCost - result.viewDepthBestCost) / result.sahCost) * 100.0f;
+                result.viewDepthCostVector[k] = cand.cost;
+                // Strict less-than: the FIRST minimum wins, i.e. the lowest
+                // slider on a tie. Cheap, and it makes the recorded label
+                // independent of floating-point comparison orderings.
+                if (std::isfinite(cand.cost) && cand.cost < result.viewDepthBestCost) {
+                    result.viewDepthBestCost = cand.cost;
+                    result.viewDepthBestIndex = static_cast<std::uint32_t>(k);
+                    result.viewDepthBestT = tDepth;
+                    result.viewDepthBestDistance = interval.DepthAt(tDepth);
+                    result.viewDepthValid = true;
                 }
             }
+
+            if (result.viewDepthValid && result.sahCost > 0.0f) {
+                result.viewDepthHeadroomPct =
+                    ((result.sahCost - result.viewDepthBestCost) / result.sahCost) * 100.0f;
+            }
+            } // else: geometry-derived band sweep
         }
     }
 

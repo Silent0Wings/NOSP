@@ -45,6 +45,10 @@ rejected from BOTH families:
 | View-depth | 133 |
 | World-axis | 0 |
 
+Geometry-derived band (view-depth-degenerate-split-guard): the depth
+candidates are now sampled from ComputeViewDepthBand's centroid-depth
+window instead of the raw AABB sweep, so single-leaf roots fall from 133 of 912 candidates (pre-fix, raw sweep on this ring) to 0 of 912.
+
 ## Results -- high-depth-complexity subset (n=14)
 
 | Reduction in | Mean | Median | Min | Max |

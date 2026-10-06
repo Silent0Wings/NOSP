@@ -12,6 +12,12 @@ Three properties are pinned here because each fails SILENTLY if it breaks:
   3. view_depth_mode_label() derives the axis-vs-view-aligned winner WITHOUT
      ever widening bestAxis past 0/1/2, which is the axis head's ONNX contract.
 
+Extended by `view-depth-mode-classification-head` (plan stage 3, item 1,
+head A): the mode head's class domain is pinned to that derived label's range
+(0..3) and `forward_with_mode` is pinned to extend — never alter — the frozen
+3-tuple forward. Mode-head loss/export/evaluation coverage lives in
+test_mode_head.py.
+
 Kept deliberately separate from test_model1_generalizer.py so these can be
 read and run in isolation from that file's dataset fixtures.
 """
@@ -221,3 +227,36 @@ def test_view_depth_mode_label_never_widens_best_axis():
     not_winner = out != model1.VIEW_DEPTH_MODE
     assert np.array_equal(out[not_winner], records["bestAxis"][not_winner])
     assert model1.VIEW_DEPTH_MODE == 3
+
+
+# ---------------------------------------------------------------------------
+# 4. The mode head extends (never alters) the frozen forward contract
+# ---------------------------------------------------------------------------
+
+def test_forward_with_mode_adds_mode_head_beside_frozen_three_tuple():
+    m = _model()
+    pose = torch.randn(5, model1.POSE_DIM)
+    with torch.no_grad():
+        frozen = m(pose)
+        extended = m.forward_with_mode(pose)
+    # forward keeps its historical 3-tuple: existing callers unpack 3 values.
+    assert len(frozen) == 3
+    assert len(extended) == 4
+    for frozen_out, extended_out in zip(frozen, extended[:3]):
+        assert torch.equal(frozen_out, extended_out)
+    mode_logits = extended[3]
+    assert mode_logits.shape == (5, model1.MODE_CLASS_COUNT)
+    assert model1.MODE_CLASS_COUNT == 4 == model1.VIEW_DEPTH_MODE + 1
+
+
+def test_mode_head_class_domain_is_the_mode_label_range():
+    """The 4-way head must cover exactly the derived target's range (0..3)."""
+    records = np.zeros(4, dtype=DATASET_RECORD_DTYPE)
+    records["bestAxis"] = [0, 1, 2, 2]
+    records["headroomPct"] = 5.0
+    records["viewDepthHeadroomPct"] = [1.0, 9.0, 5.0, 12.0]
+    target = model1.view_depth_mode_label(records)
+    assert target.tolist() == [0, model1.VIEW_DEPTH_MODE, 2,
+                               model1.VIEW_DEPTH_MODE]
+    assert int(target.min()) >= 0
+    assert int(target.max()) < model1.MODE_CLASS_COUNT

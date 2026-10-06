@@ -13,6 +13,10 @@
 //   R    : reset the normal to +Z
 //   MOUSE: orbit (drag) / zoom (wheel) - free camera
 //   ESC  : quit
+//
+// Usage: nosp_oriented_split_demo [--smoke <frames>]
+//   --smoke N  run N frames, then take the clean-exit path and
+//              print "SMOKE OK" to stdout.
 
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/OrientedTreeWrapper.hpp"
@@ -27,6 +31,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <functional>
 #include <random>
 #include <vector>
@@ -412,7 +418,15 @@ void DrawSceneGeometry(const std::vector<Triangle>& tris, const nosp::spatial::d
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    int smokeFrames = -1;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        }
+    }
+
     const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
     BoundingBox sceneBounds{};
     const std::vector<BoundingBox> boxes = BuildBoxesFromTriangles(tris, sceneBounds);
@@ -433,6 +447,7 @@ int main() {
 
     bool pcaView = false; // default to Oriented wrapper view so plane & rotated partition are active
     bool showBoxes = false;
+    int frameIdx = 0;
     std::vector<std::size_t> visible;
     visible.reserve(boxes.size());
     std::vector<std::uint8_t> visibleFlag(boxes.size());
@@ -548,10 +563,18 @@ int main() {
                 pca, wstats, frame.rotationHeadroomRadians, visible.size(), boxes.size());
         DrawFPS(kScreenW - 90, 10);
         EndDrawing();
+
+        ++frameIdx;
+        if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
     UnloadModel(bunnyModel);
     CloseWindow();
+
+    if (smokeFrames > 0) {
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
+    }
     return 0;
 }
 

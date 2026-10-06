@@ -48,7 +48,6 @@ for _extra in (str(_TRAINING_DIR), str(_REPO_ROOT)):
         sys.path.insert(0, _extra)
 
 import torch
-import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
 from dataset_preprocessor import (
@@ -168,34 +167,55 @@ def compute_loss(axis_logits: "torch.Tensor",
                  offset_max: float = OFFSET_MAX,
                  depth: "Optional[torch.Tensor]" = None,
                  target_depth: "Optional[torch.Tensor]" = None,
-                 lambda_depth: float = 1.0) -> Tuple["torch.Tensor", Dict[str, float]]:
+                 lambda_depth: float = 1.0,
+                 mode_logits: "Optional[torch.Tensor]" = None,
+                 target_mode: "Optional[torch.Tensor]" = None,
+                 lambda_mode: float = 1.0) -> Tuple["torch.Tensor", Dict[str, float]]:
     """
     Multi-task objective: cross-entropy over the 3 split axes plus
     lambda * SmoothL1 over the (band-clamped) offset, plus the view-aligned
-    depth term when the caller has labels for it.
+    depth term when the caller has labels for it, plus the 4-way split-mode
+    cross-entropy (L_mode, plan stage 3, item 1, head A) when the caller
+    supplies the mode head's logits and its `view_depth_mode_label` targets.
+
+    CONSOLIDATION (backlog `consolidate-loss-and-architecture-duplication`,
+    sub-task `single-composite-loss`): the terms are NOT implemented here.
+    This function configures the single shared definition
+    `nosp_train.losses.composite_model1_loss` — hard axis CE + band-clamped
+    offset target, cost term off — and renames its terms into this trainer's
+    historical metric keys. The shared term math therefore cannot drift from
+    `model1.compute_loss` or `loss.HybridMultiTaskLoss`.
 
     Returns (total, parts) where `parts` holds the detached per-term scalars for
-    the epoch log. Both depth arguments are optional: this trainer's loaders
-    carry no depth label today, so the term contributes exactly zero here and
-    the depth head stays untrained rather than being taught a constant.
+    the epoch log. Both depth and mode arguments are optional: this trainer's
+    loaders carry no depth or mode label today, so those terms contribute
+    exactly zero here and the heads stay untrained rather than being taught a
+    constant.
 
     The depth term is MASKED, not defaulted - an unlabelled row must contribute
-    no gradient at all.
+    no gradient at all. The mode label is always defined, so L_mode needs no
+    masking, only the same opt-in convention.
     """
-    ce = F.cross_entropy(axis_logits, axis.reshape(-1).long())
-    reg = F.smooth_l1_loss(offset, _clamp_target(target_offset, offset_min, offset_max))
-    if depth is not None and target_depth is not None:
-        from nosp_train.losses import masked_smooth_l1
-        dreg = masked_smooth_l1(depth.reshape(-1), target_depth.reshape(-1))
-        parts = {"ce": float(ce.detach()), "offset": float(reg.detach()),
-                 "depth": float(dreg.detach())}
-    else:
-        dreg = None
-        parts = {"ce": float(ce.detach()), "offset": float(reg.detach()),
-                 "depth": 0.0}
-    total = ce + float(lambda_offset) * reg
-    if dreg is not None:
-        total = total + float(lambda_depth) * dreg
+    from nosp_train.losses import composite_model1_loss
+
+    total, terms = composite_model1_loss(
+        axis_logits, offset,
+        axis_hard_target=axis.reshape(-1).long(),
+        # Targets are clamped into the head's [0.1, 0.9] output domain so
+        # prediction and label always live in one domain (Task 14).
+        offset_target=_clamp_target(target_offset, offset_min, offset_max),
+        depth_pred=depth,
+        depth_target=target_depth,
+        mode_logits=mode_logits,
+        mode_target=target_mode,
+        lambda_offset=float(lambda_offset),
+        lambda_depth=float(lambda_depth),
+        lambda_mode=float(lambda_mode),
+    )
+    parts = {"ce": float(terms["axis_ce"].detach()),
+             "offset": float(terms["offset"].detach()),
+             "depth": float(terms["depth"].detach()),
+             "mode": float(terms["mode"].detach())}
     return total, parts
 
 
@@ -217,9 +237,10 @@ def evaluate(model: "Model1ResMLP",
             pose = pose.to(device)
             axis = axis.to(device)
             target = target.to(device)
-            # depth_t is unused here: this loader carries no depth label, so the
-            # depth head is simply not trained by this path.
-            logits, offset, _depth_t = model(pose)
+            # depth_t and mode_logits are unused here: this loader carries no
+            # depth or mode label, so those heads are simply not trained by
+            # this path.
+            logits, offset, _depth_t, _mode_logits = model(pose)
             total, parts = compute_loss(logits, offset, axis, target,
                                         lambda_offset=lambda_offset,
                                         offset_min=offset_min, offset_max=offset_max)
@@ -406,9 +427,10 @@ def train(args: TrainArgs) -> Dict[str, Any]:
             axis = axis.to(device)
             target = target.to(device)
             optimizer.zero_grad(set_to_none=True)
-            # depth_t is unused here: this loader carries no depth label, so the
-            # depth head is simply not trained by this path.
-            logits, offset, _depth_t = model(pose)
+            # depth_t and mode_logits are unused here: this loader carries no
+            # depth or mode label, so those heads are simply not trained by
+            # this path.
+            logits, offset, _depth_t, _mode_logits = model(pose)
             total, parts = compute_loss(logits, offset, axis, target,
                                         lambda_offset=args.lambda_offset,
                                         offset_min=args.offset_min,

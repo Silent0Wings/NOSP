@@ -10,11 +10,28 @@ Exports the PyTorch Model 2 to ONNX so the C++ `OnnxRuntimeBridge`
 (`CreateModel2Bridge`, src/neural/OnnxRuntimeBridge.cpp) can execute it. The
 frozen contract the C++ side validates is:
 
-    input  "camera_pose" : float32 [batch, 28]  (Fourier features from
-                                                 PoseTensorEncoder, L=4 bands)
-    output "axis_offset" : float32 [batch, 4]   (axis_x, axis_y, axis_z
-                                                 softmax-like in [0, 1], plus
-                                                 the normalized split offset)
+    input  "camera_pose"        : float32 [batch, 28]  (Fourier features from
+                                                        PoseTensorEncoder,
+                                                        L=4 bands)
+    output "axis_offset"        : float32 [batch, 4]   (axis_x, axis_y, axis_z
+                                                        softmax-like in [0, 1],
+                                                        plus the normalized
+                                                        split offset)
+    output "view_depth_distance": float32 [batch, 1]   (camera-relative
+                                                        view-aligned split
+                                                        position, squashed into
+                                                        [VIEW_DEPTH_T_MIN,
+                                                        VIEW_DEPTH_T_MAX] —
+                                                        the same band and name
+                                                        as Model 1's depth
+                                                        head output)
+
+`view_depth_distance` is added by backlog entry `model2-lut-view-depth-output`
+(`model2-depth-output`); the two pre-existing contract values above are
+unchanged. Model 1's graph carries the same output name so the C++ runtime
+reads both models' depth predictions through one binding. Model 2's training
+objective — including the masked SmoothL1 depth term that trains
+`view_depth_distance` (`model2-depth-loss`) — is `nosp_train.loss.Model2LUTLoss`.
 
 Until `model2_learned_lut.py` (tracker `model2-learned-lut`) lands, this module
 carries a reference `Model2LUT` architecture that matches the contract, so the
@@ -74,6 +91,14 @@ INPUT_NAME = "camera_pose"
 INPUT_FEATURE_DIM = 28   # 12 base + 4 * 4 Fourier harmonics (PoseTensorEncoder)
 OUTPUT_NAME = "axis_offset"
 OUTPUT_DIM = 4           # axis_x, axis_y, axis_z, normalized split offset
+DEPTH_OUTPUT_NAME = "view_depth_distance"
+DEPTH_OUTPUT_DIM = 1     # camera-relative view-aligned split position
+# Depth band: the view-aligned split collapses to one side at both ends, so the
+# head predicts the interior of the slider band only. MUST stay in lockstep with
+# model1.VIEW_DEPTH_T_MIN / VIEW_DEPTH_T_MAX (the C++ ClampViewDepthT band);
+# test_model2_lut_export.py pins the three values together.
+VIEW_DEPTH_T_MIN = 0.05
+VIEW_DEPTH_T_MAX = 0.95
 OPSET_VERSION = 14
 DUMMY_SEED = 20261003  # deterministic weights for the --dummy reference export
 
@@ -91,11 +116,20 @@ if TORCH_AVAILABLE:
         The trained Model 2 memorizes per-orbit split decisions; architecturally
         that is a high-capacity table lookup with a small interpolation trunk.
         This reference net keeps the same *signature* — 28 Fourier features in,
-        a concatenated [axis softmax (3) | sigmoid offset (1)] vector out — so
-        the exported graph is a drop-in stand-in for the real checkpoint.
+        a concatenated [axis softmax (3) | sigmoid offset (1)] vector plus the
+        squashed view-depth position beside it — so the exported graph is a
+        drop-in stand-in for the real checkpoint.
 
-        forward returns a single [batch, 4] tensor so the ONNX graph has exactly
-        one output named "axis_offset", as `CreateModel2Bridge` requires.
+        forward returns a 2-tuple ([batch, 4], [batch, 1]) so the ONNX graph
+        has exactly the two outputs `CreateModel2Bridge` requires:
+        "axis_offset" and "view_depth_distance".
+
+        The depth head mirrors Model 1's depth head (nosp_train.model1
+        SplitResMLP): the raw logit is squashed through a sigmoid scaled into
+        [VIEW_DEPTH_T_MIN, VIEW_DEPTH_T_MAX], so the head can never leave the
+        admissible slider band. It is a SEPARATE output rather than a fifth
+        axis_offset column because the 4-wide "axis_offset" shape is an
+        existing contract other code reads.
         """
 
         def __init__(self,
@@ -111,15 +145,20 @@ if TORCH_AVAILABLE:
                 nn.Sequential(nn.Linear(hidden_width, hidden_width), nn.GELU())
                 for _ in range(depth))
             self.head = nn.Linear(hidden_width, OUTPUT_DIM)
+            self.depth_head = nn.Linear(hidden_width, DEPTH_OUTPUT_DIM)
 
-        def forward(self, camera_pose: "torch.Tensor") -> "torch.Tensor":
+        def forward(self, camera_pose: "torch.Tensor"
+                    ) -> Tuple["torch.Tensor", "torch.Tensor"]:
             h = self.stem(camera_pose)
             for block in self.blocks:
                 h = h + block(h)
             raw = self.head(h)
             axis = torch.softmax(raw[:, :3], dim=1)
             offset = torch.sigmoid(raw[:, 3:4])
-            return torch.cat([axis, offset], dim=1)
+            span = float(VIEW_DEPTH_T_MAX - VIEW_DEPTH_T_MIN)
+            depth = (float(VIEW_DEPTH_T_MIN)
+                     + span * torch.sigmoid(self.depth_head(h)))
+            return torch.cat([axis, offset], dim=1), depth
 
 
 def _require_torch() -> None:
@@ -154,6 +193,13 @@ class Model2LUTExporter:
     EXPECTED_INPUT_SHAPE = [1, INPUT_FEATURE_DIM]   # batch dim may be dynamic
     EXPECTED_OUTPUT_NAME = OUTPUT_NAME
     EXPECTED_OUTPUT_SHAPE = [1, OUTPUT_DIM]
+    EXPECTED_DEPTH_OUTPUT_NAME = DEPTH_OUTPUT_NAME
+    EXPECTED_DEPTH_OUTPUT_SHAPE = [1, DEPTH_OUTPUT_DIM]
+    # Every contract output, in export order (== ONNX graph output order).
+    EXPECTED_OUTPUTS: Tuple[Tuple[str, List[int]], ...] = (
+        (OUTPUT_NAME, [1, OUTPUT_DIM]),
+        (DEPTH_OUTPUT_NAME, [1, DEPTH_OUTPUT_DIM]),
+    )
 
     def __init__(self, model_path: str, output_path: str):
         self.model_path = Path(model_path)
@@ -224,11 +270,18 @@ class Model2LUTExporter:
         shapes so checkpoints produced by the reference Model2LUT round-trip
         without a sidecar config. Raises ValueError when the keys do not match
         the reference architecture — the real model2_learned_lut trainer should
-        then be imported here instead.
+        then be imported here instead. A checkpoint without `depth_head`
+        predates the `view_depth_distance` output and must be retrained: an
+        exporter that silently dropped the depth output would break the frozen
+        two-output contract.
         """
         if "stem.weight" not in state_dict or "head.weight" not in state_dict:
             raise ValueError("state dict does not match the reference Model2LUT "
                              "layout (missing stem.weight/head.weight)")
+        if "depth_head.weight" not in state_dict:
+            raise ValueError("state dict predates the view_depth_distance "
+                             "depth head (missing depth_head.weight); retrain "
+                             "and re-export against the current contract")
         hidden = int(state_dict["stem.weight"].shape[0])
         in_dim = int(state_dict["stem.weight"].shape[1])
         depth = 0
@@ -256,18 +309,22 @@ class Model2LUTExporter:
         except Exception as exc:
             return False, f"forward pass failed: {exc}"
 
-        if isinstance(output, (list, tuple)):
-            if len(output) != 1:
-                return False, (f"expected exactly 1 output "
-                               f"('{self.EXPECTED_OUTPUT_NAME}'), got {len(output)}")
-            output = output[0]
-        if not isinstance(output, torch.Tensor):
-            return False, f"unexpected output type {type(output)!r}"
-        if list(output.shape) != self.EXPECTED_OUTPUT_SHAPE:
-            return False, (f"output shape mismatch: expected "
-                           f"{self.EXPECTED_OUTPUT_SHAPE}, got {list(output.shape)}")
-        if output.dtype != torch.float32:
-            return False, f"output dtype mismatch: expected float32, got {output.dtype}"
+        outputs = output if isinstance(output, (list, tuple)) else (output,)
+        expected = self.EXPECTED_OUTPUTS
+        if len(outputs) != len(expected):
+            return False, (f"expected exactly {len(expected)} outputs "
+                           f"({', '.join(name for name, _ in expected)}), "
+                           f"got {len(outputs)}")
+        for (name, shape), tensor in zip(expected, outputs):
+            if not isinstance(tensor, torch.Tensor):
+                return False, (f"output '{name}' has unexpected type "
+                               f"{type(tensor)!r}")
+            if list(tensor.shape) != shape:
+                return False, (f"output '{name}' shape mismatch: expected "
+                               f"{shape}, got {list(tensor.shape)}")
+            if tensor.dtype != torch.float32:
+                return False, (f"output '{name}' dtype mismatch: expected "
+                               f"float32, got {tensor.dtype}")
         return True, ""
 
     # -- export ----------------------------------------------------------------
@@ -284,10 +341,11 @@ class Model2LUTExporter:
         try:
             self.output_path.parent.mkdir(parents=True, exist_ok=True)
             dummy = torch.randn(self.EXPECTED_INPUT_SHAPE, dtype=torch.float32)
-            dynamic_axes = ({
-                self.EXPECTED_INPUT_NAME: {0: "batch_size"},
-                self.EXPECTED_OUTPUT_NAME: {0: "batch_size"},
-            } if dynamic_batch else None)
+            output_names = [name for name, _ in self.EXPECTED_OUTPUTS]
+            dynamic_axes = ({name: {0: "batch_size"} for name in output_names}
+                            if dynamic_batch else None)
+            if dynamic_axes is not None:
+                dynamic_axes[self.EXPECTED_INPUT_NAME] = {0: "batch_size"}
 
             with torch.no_grad():
                 torch.onnx.export(
@@ -295,12 +353,19 @@ class Model2LUTExporter:
                     dummy,
                     str(self.output_path),
                     input_names=[self.EXPECTED_INPUT_NAME],
-                    output_names=[self.EXPECTED_OUTPUT_NAME],
+                    output_names=output_names,
                     dynamic_axes=dynamic_axes,
                     opset_version=opset_version,
                     do_constant_folding=optimize,
                     export_params=True,
                     keep_initializers_as_inputs=False,
+                    # torch >= 2.9 defaults to the dynamo exporter, which
+                    # deprecates `dynamic_axes`/`do_constant_folding` and saves
+                    # external-data sidecars. This module's contract checks are
+                    # written against the TorchScript exporter's semantics
+                    # (stable output_names order, inlined weights, opset 14),
+                    # so pin that path explicitly.
+                    dynamo=False,
                 )
             print(f"{LOG} exported {self.output_path} "
                   f"(opset={opset_version}, "
@@ -342,14 +407,15 @@ class Model2LUTExporter:
             print(f"{LOG} missing input '{self.EXPECTED_INPUT_NAME}'",
                   file=sys.stderr)
             return False
-        if self.EXPECTED_OUTPUT_NAME not in outputs:
-            print(f"{LOG} missing output '{self.EXPECTED_OUTPUT_NAME}'",
-                  file=sys.stderr)
-            return False
+        for name, _ in self.EXPECTED_OUTPUTS:
+            if name not in outputs:
+                print(f"{LOG} missing output '{name}'", file=sys.stderr)
+                return False
 
-        for label, value_info, feature_dim in (
-                ("input", inputs[self.EXPECTED_INPUT_NAME], INPUT_FEATURE_DIM),
-                ("output", outputs[self.EXPECTED_OUTPUT_NAME], OUTPUT_DIM)):
+        specs = [("input", inputs[self.EXPECTED_INPUT_NAME], INPUT_FEATURE_DIM)]
+        specs += [("output", outputs[name], shape[1])
+                  for name, shape in self.EXPECTED_OUTPUTS]
+        for label, value_info, feature_dim in specs:
             tensor_type = value_info.type.tensor_type
             if tensor_type.elem_type != onnx.TensorProto.FLOAT:
                 print(f"{LOG} {label} '{value_info.name}' is not float32",
@@ -377,7 +443,8 @@ class Model2LUTExporter:
     def test_onnx_inference(self, onnx_path: str,
                             batches: Tuple[int, ...] = (1, 4)) -> bool:
         """ONNX Runtime smoke test over the given batch sizes (batch 4 proves
-        a dynamic batch axis round-trips through the runtime)."""
+        a dynamic batch axis round-trips through the runtime). Both contract
+        outputs are executed and range-checked."""
         _require_ort()
         try:
             session_options = ort.SessionOptions()
@@ -386,38 +453,69 @@ class Model2LUTExporter:
             session = ort.InferenceSession(onnx_path, session_options,
                                            providers=["CPUExecutionProvider"])
             input_name = session.get_inputs()[0].name
-            output_name = session.get_outputs()[0].name
+            output_names = [o.name for o in session.get_outputs()]
 
             rng = np.random.default_rng(DUMMY_SEED)
             for batch in batches:
                 sample = rng.standard_normal(
                     (batch, INPUT_FEATURE_DIM), dtype=np.float32)
-                result = session.run([output_name], {input_name: sample})[0]
+                results = session.run(output_names, {input_name: sample})
+                by_name = dict(zip(output_names, results))
+
+                axis_offset = by_name[OUTPUT_NAME]
                 expected = (batch, OUTPUT_DIM)
-                if result.shape != expected:
+                if axis_offset.shape != expected:
                     print(f"{LOG} inference shape mismatch at batch={batch}: "
-                          f"expected {expected}, got {result.shape}",
+                          f"expected {expected}, got {axis_offset.shape}",
                           file=sys.stderr)
                     return False
-                if result.dtype != np.float32:
-                    print(f"{LOG} inference dtype mismatch: {result.dtype}",
+                if axis_offset.dtype != np.float32:
+                    print(f"{LOG} inference dtype mismatch: {axis_offset.dtype}",
                           file=sys.stderr)
                     return False
-                if not np.all(np.isfinite(result)):
-                    print(f"{LOG} non-finite values in output at batch={batch}",
-                          file=sys.stderr)
+                if not np.all(np.isfinite(axis_offset)):
+                    print(f"{LOG} non-finite values in '{OUTPUT_NAME}' at "
+                          f"batch={batch}", file=sys.stderr)
                     return False
                 # Contract spot-check: axis components softmax-like in [0, 1],
                 # offset in [0, 1].
-                if result.min() < -1e-5 or result.max() > 1.0 + 1e-5:
-                    print(f"{LOG} output outside [0, 1] contract at "
-                          f"batch={batch}: min={result.min():.6f} "
-                          f"max={result.max():.6f}", file=sys.stderr)
+                if axis_offset.min() < -1e-5 or axis_offset.max() > 1.0 + 1e-5:
+                    print(f"{LOG} '{OUTPUT_NAME}' outside [0, 1] contract at "
+                          f"batch={batch}: min={axis_offset.min():.6f} "
+                          f"max={axis_offset.max():.6f}", file=sys.stderr)
                     return False
-                axis_sum = float(result[:, :3].sum(axis=1).mean())
+
+                depth = by_name[DEPTH_OUTPUT_NAME]
+                expected_depth = (batch, DEPTH_OUTPUT_DIM)
+                if depth.shape != expected_depth:
+                    print(f"{LOG} inference shape mismatch for "
+                          f"'{DEPTH_OUTPUT_NAME}' at batch={batch}: expected "
+                          f"{expected_depth}, got {depth.shape}", file=sys.stderr)
+                    return False
+                if depth.dtype != np.float32:
+                    print(f"{LOG} inference dtype mismatch for "
+                          f"'{DEPTH_OUTPUT_NAME}': {depth.dtype}",
+                          file=sys.stderr)
+                    return False
+                if not np.all(np.isfinite(depth)):
+                    print(f"{LOG} non-finite values in '{DEPTH_OUTPUT_NAME}' "
+                          f"at batch={batch}", file=sys.stderr)
+                    return False
+                # Contract spot-check: the depth head is squashed into the
+                # slider band and must never leave it.
+                if (depth.min() < VIEW_DEPTH_T_MIN - 1e-5
+                        or depth.max() > VIEW_DEPTH_T_MAX + 1e-5):
+                    print(f"{LOG} '{DEPTH_OUTPUT_NAME}' outside "
+                          f"[{VIEW_DEPTH_T_MIN}, {VIEW_DEPTH_T_MAX}] contract "
+                          f"at batch={batch}: min={depth.min():.6f} "
+                          f"max={depth.max():.6f}", file=sys.stderr)
+                    return False
+
+                axis_sum = float(axis_offset[:, :3].sum(axis=1).mean())
                 print(f"{LOG} inference batch={batch} ok "
                       f"(axis softmax sum={axis_sum:.4f}, "
-                      f"row0={np.round(result[0], 4).tolist()})")
+                      f"row0={np.round(axis_offset[0], 4).tolist()}, "
+                      f"depth0={float(depth.reshape(-1)[0]):.4f})")
             return True
         except Exception as exc:
             print(f"{LOG} ONNX Runtime inference failed: {exc}", file=sys.stderr)
@@ -433,6 +531,8 @@ class Model2LUTExporter:
             "input_shape": self.EXPECTED_INPUT_SHAPE,
             "output_name": self.EXPECTED_OUTPUT_NAME,
             "output_shape": self.EXPECTED_OUTPUT_SHAPE,
+            "depth_output_name": self.EXPECTED_DEPTH_OUTPUT_NAME,
+            "depth_output_shape": self.EXPECTED_DEPTH_OUTPUT_SHAPE,
         }
         if self.model is None:
             info["error"] = "model not loaded"
@@ -481,6 +581,17 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    # Windows consoles default to a legacy code page; a library print of a
+    # non-ASCII character (torch's ONNX export report uses emoji) would
+    # otherwise abort the run with UnicodeEncodeError. Replace, never crash.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):  # pragma: no cover - closed streams
+                pass
+
     args = build_parser().parse_args(argv)
 
     # --validate-only needs neither torch nor a checkpoint.
@@ -533,7 +644,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
     print(f"{LOG} signature validated: "
           f"{INPUT_NAME} [batch, {INPUT_FEATURE_DIM}] -> "
-          f"{OUTPUT_NAME} [batch, {OUTPUT_DIM}]")
+          f"{', '.join(f'{name} [batch, {dims[1]}]' for name, dims in Model2LUTExporter.EXPECTED_OUTPUTS)}")
 
     ok = exporter.export_to_onnx(dynamic_batch=not args.static_batch,
                                  optimize=not args.no_optimize,

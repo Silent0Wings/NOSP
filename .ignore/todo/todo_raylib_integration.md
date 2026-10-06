@@ -102,13 +102,48 @@
     - [x] `build-script-echo-fix`: Update `scripts/build.bat` and `scripts/build.ps1` status message to report `build\bin\nosp_app.exe`.
   - **Done when:** `scripts\run_app.bat` and `scripts\run_app.ps1` launch `nosp_app.exe` cleanly without path errors after building.
 
-- [ ] **gizmo-splitter-link-dependency-workaround**: Investigate the header-inline workaround that is hiding a missing link dependency between `PartitionGizmo` and the view-aligned splitter (Difficulty: Low, Effort: Low — `include/nosp/render/PartitionGizmo.hpp`, `src/render/PartitionGizmo.cpp`, `CMakeLists.txt`)
+- [x] **gizmo-splitter-link-dependency-workaround**: Investigate the header-inline workaround that is hiding a missing link dependency between `PartitionGizmo` and the view-aligned splitter (Difficulty: Low, Effort: Low — `include/nosp/render/PartitionGizmo.hpp`, `src/render/PartitionGizmo.cpp`, `CMakeLists.txt`)
   - **Targeted Goals:**
     - `PartitionGizmo.cpp` can call `ViewAlignedSplitter` symbols normally, without keeping call sites inline in the header to dodge unresolved references.
     - Every target that compiles `PartitionGizmo.cpp` links the spatial sources it actually uses.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `demo-target-link-audit`: `nosp_benchmark_gui_demo` and `nosp_partition_gizmo_demo` compile `PartitionGizmo.cpp` but do not link `src/spatial/ViewAlignedSplitter.cpp` or `src/spatial/MeshSplitter.cpp` — add the missing sources or drop the dependency.
-    - [ ] `remove-inline-workaround`: once the targets link correctly, move the header-inline `ClampViewDepthT` and `BuildViewDepthSplit` call sites back into the `.cpp`.
-    - [ ] `link-dependency-guard`: add a build check so a translation unit cannot silently acquire an out-of-line call to a module it does not link.
+    - [x] `demo-target-link-audit`: `nosp_benchmark_gui_demo` and `nosp_partition_gizmo_demo` compile `PartitionGizmo.cpp` but do not link `src/spatial/ViewAlignedSplitter.cpp` or `src/spatial/MeshSplitter.cpp` — add the missing sources or drop the dependency. **Verified correction: only `nosp_benchmark_gui_demo` had the defect (now links `ViewAlignedSplitter.cpp` + `MeshSplitter.cpp`). `nosp_partition_gizmo_demo` does NOT compile `PartitionGizmo.cpp` at all — it uses the separate self-contained `PartitionGizmoVisualizer` and was never affected. See `partition-gizmo-vs-visualizer-name-collision`.**
+    - [x] `remove-inline-workaround`: once the targets link correctly, move the header-inline `ClampViewDepthT` and `BuildViewDepthSplit` call sites back into the `.cpp`. **Done: all view-depth call sites (`ApplyViewDepthKeyInput`, `SetViewDepthPlane`, `SetViewDepthT`, `SetViewDepthPredictedT`, `HandleViewDepthKey`, `PlaceViewDepthPlane`, `detail::SceneHalfExtent`) moved into `PartitionGizmo.cpp`; the header now holds declarations only.**
+    - [x] `link-dependency-guard`: add a build check so a translation unit cannot silently acquire an out-of-line call to a module it does not link. **Done: `NOSP_MODULE_LINK_DEPS` + configure-time loop in `CMakeLists.txt`; proven to fire (FATAL_ERROR) when the spatial sources are withheld from `nosp_benchmark_gui_demo`.**
   - **Done when:** the gizmo has no link-avoidance indirection and every target compiling it links its real dependencies.
   - **Note:** the view-depth call sites were deliberately kept `inline` in the header specifically because those two demo targets would otherwise fail to link. It works, but it encodes a build-graph defect in the source instead of fixing the build.
+  - **Status (2026-10-06): DONE.** The inline workaround is removed (call sites moved into `PartitionGizmo.cpp`), `nosp_benchmark_gui_demo` now links `ViewAlignedSplitter.cpp` + `MeshSplitter.cpp`, and a configure-time `link-dependency-guard` (`NOSP_MODULE_LINK_DEPS`) enforces the module edges. Verified: full build links, `ctest` 39/39 green (539-check gizmo suite included), and the guard was proven to fire when the sources are withheld. Caveats found while closing it are recorded as the `[ ]` entries immediately below.
+
+## Caveats / findings from closing `gizmo-splitter-link-dependency-workaround`
+
+Open items discovered during the investigation (the four below are cross-cutting; the last two were also mirrored conceptually to `.ignore/todo/todo.md`'s findings sections). Left open deliberately — each is a possible bug or a latent risk, not a completed item.
+
+- [ ] **render-demo-link-graph-latent-gap**: The render/demo targets that compile `PartitionGizmoVisualizer.cpp` (`nosp_partition_gizmo_demo`, `nosp_viewer_presets_demo`, `nosp_viewer_presets_tests`) link no `PartitionGizmo.cpp` and no spatial sources, and `nosp_partition_gizmo_demo`'s `PartitionGizmoDemo.cpp` includes `MeshSplitter.hpp` while linking no `MeshSplitter.cpp`. This links today ONLY because `PartitionGizmoVisualizer` is fully self-contained and the demo touches just header-only `Triangle`/`Frustum`. Any future out-of-line call from `PartitionGizmoVisualizer.cpp` or `PartitionGizmoDemo.cpp` into `MeshSplitter`/`PartitionGizmo`/`ViewAlignedSplitter` recreates the exact silent-link bug just fixed — and the new `link-dependency-guard` will NOT catch it unless a `NOSP_MODULE_LINK_DEPS` row is added (Difficulty: Low, Effort: Low — `CMakeLists.txt`, `src/render/PartitionGizmoVisualizer.cpp`, `src/render/PartitionGizmoDemo.cpp`)
+  - **Targeted Goals:**
+    - The invariant "these targets are render-only and link no spatial/gizmo module" is enforced by the build check, not assumed.
+    - `link-dependency-guard` covers the render-layer edges, not only the `PartitionGizmo.cpp` -> spatial edge.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `guard-rows-for-visualizer-edges`: add `NOSP_MODULE_LINK_DEPS` rows (or a documented exemption) for `PartitionGizmoVisualizer.cpp` and `PartitionGizmoDemo.cpp` so a new out-of-line call fails at configure instead of at link in one target.
+    - [ ] `demo-meshsplitter-include-audit`: decide whether `PartitionGizmoDemo.cpp` should link `MeshSplitter.cpp` (it includes the header) or drop the include; it compiles today only because it never calls an out-of-line `MeshSplitter` symbol.
+  - **Done when:** the render-only link surface is either guarded by the build check or explicitly documented as intentional.
+
+- [ ] **test-suite-load-flakiness**: A full `ctest` run immediately after a full `ninja` build failed 5/38 — `compact_bvh_compressor`, `viewpoint_metric_profiler`, `dynamic_partition_controller` reported **Not Run**, and `split_constrained_builder`, `batch_data_collector` **Failed** — yet all five pass in isolation and in a calm full run (39/39 green). `split_constrained_builder` asserts a wall-clock budget (~350 ms) and `batch_data_collector` spawns the `nosp_datagen` subprocess, so both are load/timing-sensitive; the "Not Run" trio suggests cold-start/contention under load (Difficulty: Medium, Effort: Medium — `tests/spatial/test_split_constrained_builder.cpp`, `tests/spatial/test_batch_data_collector.cpp`, `CMakeLists.txt`)
+  - **Targeted Goals:**
+    - Timing-budget assertions cannot fail purely because the machine is busy (generous bound, or report-not-assert).
+    - The "Not Run" cold-start failures are diagnosed rather than dismissed as flaky noise.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `timing-budget-robustness`: for wall-clock budgets like `split_constrained_builder`'s, assert a much looser bound, assert a machine-independent metric, or report the figure without failing under load.
+    - [ ] `not-run-diagnosis`: reproduce the "Not Run" trio under induced load and capture whether it is a startup timeout, a crash, or the executable being momentarily locked (AV/Defender scan right after a build).
+  - **Done when:** a full `ctest` run right after a full build is green, or any remaining variance is a diagnosed, documented non-flake.
+
+- [ ] **partition-gizmo-vs-visualizer-name-collision**: `PartitionGizmo` (`include/nosp/render/PartitionGizmo.hpp`, `src/render/PartitionGizmo.cpp`) and `PartitionGizmoVisualizer` (`include/nosp/render/PartitionGizmoVisualizer.hpp`, `src/render/PartitionGizmoVisualizer.cpp`) are two DISTINCT classes with overlapping roles. The `demo-target-link-audit` sub-task above asserted that `nosp_partition_gizmo_demo` "compiles `PartitionGizmo.cpp`", which is false — that target compiles the standalone `PartitionGizmoVisualizer` and never touches `PartitionGizmo`, so it was never affected; the real defect was confined to `nosp_benchmark_gui_demo`. The mis-identification nearly caused adding spatial sources to a target that does not need them (Difficulty: Low, Effort: Low — `include/nosp/render/`, `src/render/`, this file)
+  - **Targeted Goals:**
+    - The two classes' roles/ownership are unambiguous from their names or header docs.
+    - Backlog claims about which target compiles which TU are verified against `CMakeLists.txt` before being quoted (a concrete instance of `unverified-backlog-blocker-claims`).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `document-or-rename`: rename one class (e.g. the lighter `PartitionGizmoVisualizer`) or add header doc-comments stating which is the full-featured `PartitionGizmo` vs the standalone demo visualizer.
+    - [ ] `correct-demo-target-link-audit`: annotate the `demo-target-link-audit` note above with the verified finding that only `nosp_benchmark_gui_demo` had the link defect.
+  - **Done when:** a reader cannot mistake which class `nosp_partition_gizmo_demo` uses, and the backlog claim is corrected.
+
+- [ ] **headroom-grep-misattribution**: Harness-side finding (DeepSeek Harness tooling, outside NOSP code; same class as `headroom-ccr-compression-lossy`): the `grep` tool returned matches attributed to `src/render/PartitionGizmoVisualizer.cpp` at line numbers beyond that file's length (268-382 for a 340-line file) containing symbols that exist nowhere in the repo (`gizmo_.SetViewDepthPlane`, `gizmo_.AddBoundingBox`); a subsequent clean grep and a `read` of the file found none of it. This nearly led to the wrong conclusion that `PartitionGizmoVisualizer` uses `PartitionGizmo` and depends on the spatial splitter (Difficulty: Low, Effort: Low — harness tooling; tracked here per "all findings recorded in tracker")
+  - **Note:** the misattribution surfaced only because a `read` of the same file contradicted it (line numbers past EOF are a strong tell). Confirm a surprising grep result with `read` before drawing a dependency conclusion.

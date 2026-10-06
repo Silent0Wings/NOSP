@@ -12,6 +12,10 @@
 //   MOUSE        : orbit (drag) / zoom (wheel) - free camera
 //   ESC          : quit
 //
+// Usage: nosp_slice_demo [--smoke <frames>]
+//   --smoke N  run N frames, then take the clean-exit path and
+//              print "SMOKE OK" to stdout.
+//
 // Contract notes:
 //   * Reclassification (ClassifyTriangles + ComputeStats) runs ONLY on axis/t
 //     change, never per frame. The indices / color / straddle buffers are
@@ -28,6 +32,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <numeric>
 #include <random>
 #include <vector>
@@ -346,7 +352,15 @@ void DrawControlsHelp() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    int smokeFrames = -1;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        }
+    }
+
     const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
     if (tris.empty()) {
         std::fprintf(stderr, "MeshSplitterDemo: empty scene\n");
@@ -378,6 +392,7 @@ int main() {
     int step = kStepCount / 2;
     bool clipView = false;
     bool dirty = true; // first classification happens at startup
+    int frameIdx = 0;
 
     SplitPlane plane{};
     SplitStats stats{};
@@ -459,9 +474,17 @@ int main() {
         DrawControlsHelp();
         DrawFPS(kScreenW - 90, 10);
         EndDrawing();
+
+        ++frameIdx;
+        if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
     UnloadModel(bunnyModel);
     CloseWindow();
+
+    if (smokeFrames > 0) {
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
+    }
     return 0;
 }

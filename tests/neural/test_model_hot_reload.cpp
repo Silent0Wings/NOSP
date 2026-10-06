@@ -1,10 +1,17 @@
 #include "nosp/neural/ModelHotReload.hpp"
+#include "nosp/neural/OnnxRuntimeBridge.hpp"
 
+#include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <string>
 #include <thread>
+#include <vector>
 
 using nosp::neural::HotReloadConfig;
 using nosp::neural::ModelHotReload;
@@ -55,8 +62,14 @@ void TestLifecycleAndManualTrigger() {
     // Trigger immediate reload
     reloader.TriggerReloadNow();
 
-    // Wait a brief moment for worker thread to process
-    std::this_thread::sleep_for(std::chrono::milliseconds(120));
+    // Bounded poll instead of a single fixed sleep: the worker thread only
+    // needs to observe the trigger, and a loaded machine can take longer than
+    // one 120 ms window, which made this check fail intermittently. Poll up to
+    // 2 s, then report the real state (a reloader that never invokes the
+    // factory is a genuine failure, not a scheduling artifact).
+    for (int waitedMs = 0; waitedMs < 2000 && factoryCallCount < 1; waitedMs += 5) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
     CHECK(factoryCallCount >= 1);
 
     reloader.Stop();
@@ -113,12 +126,357 @@ void TestFileModificationDetection() {
     std::filesystem::remove_all(tempDir);
 }
 
+// --- Model 2 LUT ONNX contract (backlog model2-onnx-contract-update) --------
+//
+// This target compiles src/neural/OnnxRuntimeBridge.cpp, so it is where the
+// Model 2 output contract is pinned: the checked-in dummy artifact
+// assets/neural/nosp_model2_lut.onnx must carry BOTH "axis_offset" (pre-existing)
+// and "view_depth_distance" (added by model2-depth-output), and the runtime
+// must actually read the new output through RunModel2Inference. Only runs when
+// the build links ONNX Runtime; without it the bridge is a stub and the
+// session-dependent checks are compiled out.
+
+#ifdef NOSP_ENABLE_ONNXRUNTIME
+
+#include <onnxruntime_c_api.h>
+
+std::filesystem::path FindRepoRoot() {
+    std::error_code ec;
+    std::filesystem::path cur = std::filesystem::current_path(ec);
+    for (int depth = 0; depth < 12 && !cur.empty(); ++depth) {
+        if (std::filesystem::exists(cur / "CMakeLists.txt", ec) &&
+            std::filesystem::exists(cur / "assets" / "neural" / "nosp_model2_lut.onnx", ec)) {
+            return cur;
+        }
+        const std::filesystem::path parent = cur.parent_path();
+        if (parent.empty() || parent == cur) break;
+        cur = parent;
+    }
+    return {};
+}
+
+// Probe the DLL's advertised API version BEFORE constructing any Ort::Env or
+// Ort::Session. The headers shipped in external/onnxruntime declare
+// ORT_API_VERSION 30 while an older runtime DLL (e.g. ORT 1.17.1 from
+// C:\Windows\system32, which shadows the bundled DLL unless a copy sits next
+// to the test executable) only provides API versions up to 17;
+// OrtGetApiBase()->GetApi(30) then returns null and the first session
+// construction dereferences it (access violation). This header/DLL skew is an
+// environment property, so probe it honestly and SKIP with a reason instead of
+// crashing the whole CTest run.
+bool OrtApiUsable(const char* testName) {
+    const OrtApiBase* apiBase = OrtGetApiBase();
+    const OrtApi* api = (apiBase != nullptr) ? apiBase->GetApi(ORT_API_VERSION) : nullptr;
+    if (api == nullptr) {
+        std::printf(
+            "%s: SKIPPED -- onnxruntime DLL does not provide "
+            "ORT_API_VERSION %d (headers/DLL skew; DLL advertises API versions up to "
+            "the one reported by OrtGetApiBase::GetVersionString). Contract checks are "
+            "environment-dependent and are re-enabled automatically once the headers "
+            "and DLL match.\n",
+            testName, ORT_API_VERSION);
+        return false;
+    }
+    return true;
+}
+
+void TestModel2LUTOnnxContract() {
+    if (!OrtApiUsable("TestModel2LUTOnnxContract")) return;
+
+    // The frozen expected-output list (single source of truth in
+    // OnnxRuntimeBridge.hpp) pins Model 2's exact output set: "axis_offset"
+    // (pre-existing) + "view_depth_distance".
+    CHECK(std::size(nosp::neural::kModel2OutputNames) == 2);
+    CHECK(std::string(nosp::neural::kModel2OutputNames[0]) == "axis_offset");
+    CHECK(std::string(nosp::neural::kModel2OutputNames[1]) == "view_depth_distance");
+
+    const std::filesystem::path root = FindRepoRoot();
+    CHECK(!root.empty());
+    if (root.empty()) {
+        std::fprintf(stderr, "FAIL: repo root with assets/neural/nosp_model2_lut.onnx not found\n");
+        return;
+    }
+    const std::string modelPath = (root / "assets" / "neural" / "nosp_model2_lut.onnx").string();
+
+    // The strict factory validates names + [1, 28]/[1, 4]/[1, 1] shapes + types.
+    auto bridge = nosp::neural::CreateModel2Bridge(modelPath);
+    CHECK(bridge != nullptr);
+    if (bridge == nullptr) return;
+
+    // Output set pinned: "axis_offset" (pre-existing) + "view_depth_distance"
+    // (new) and nothing else. The old single-output expectation must no longer
+    // match: a Model 2 graph without the depth output is a contract violation.
+    CHECK(bridge->ValidateModelSignature(
+        { "camera_pose" }, { "axis_offset", "view_depth_distance" }));
+    CHECK(!bridge->ValidateModelSignature({ "camera_pose" }, { "axis_offset" }));
+    CHECK(bridge->ValidateModel2LUTSignature());
+    CHECK(bridge->GetOutputNames().size() == 2);
+
+    const std::vector<std::int64_t> axisShape = bridge->GetOutputShape("axis_offset");
+    CHECK(axisShape.size() == 2 && axisShape[1] == 4);
+    const std::vector<std::int64_t> depthShape = bridge->GetOutputShape("view_depth_distance");
+    CHECK(depthShape.size() == 2 && depthShape[1] == 1);
+
+    // The runtime must READ the new output, not merely accept its name:
+    // RunModel2Inference binds both outputs and unpacks the depth value.
+    std::array<float, 28> pose{};
+    const std::vector<std::int64_t> poseShape{ 1, 28 };
+    float axisX = -1.0f;
+    float axisY = -1.0f;
+    float axisZ = -1.0f;
+    float offset = -1.0f;
+    float viewDepthDistance = -1.0f;
+    CHECK(bridge->RunModel2Inference(pose.data(), poseShape,
+                                     axisX, axisY, axisZ, offset, viewDepthDistance));
+
+    CHECK(std::isfinite(axisX) && std::isfinite(axisY) && std::isfinite(axisZ));
+    CHECK(std::isfinite(offset) && std::isfinite(viewDepthDistance));
+    CHECK(axisX >= 0.0f && axisX <= 1.0f);
+    CHECK(axisY >= 0.0f && axisY <= 1.0f);
+    CHECK(axisZ >= 0.0f && axisZ <= 1.0f);
+    CHECK(offset >= 0.0f && offset <= 1.0f);
+    CHECK(std::fabs((axisX + axisY + axisZ) - 1.0f) < 1e-4f); // softmax row
+    // The depth head is squashed into the slider band [0.05, 0.95]
+    // (VIEW_DEPTH_T_MIN/MAX in tools/training/export_model2_onnx.py and
+    // nosp_train.model1; spatial::ClampViewDepthT band on the C++ side).
+    CHECK(viewDepthDistance >= 0.05f && viewDepthDistance <= 0.95f);
+
+    // Session order matches export order (axis_offset first). The bindings are
+    // name-based, so this is informational and never load-bearing.
+    CHECK(bridge->GetOutputNames()[0] == "axis_offset");
+    CHECK(bridge->GetOutputNames()[1] == "view_depth_distance");
+
+    // The input contract is enforced: a wrong-width pose vector is refused.
+    CHECK(!bridge->RunModel2Inference(pose.data(), { 1, 27 },
+                                      axisX, axisY, axisZ, offset, viewDepthDistance));
+
+    // The frozen list is exactly the set the factory validated (one source).
+    CHECK(bridge->ValidateModelSignature(
+        { "camera_pose" }, nosp::neural::Model2ExpectedOutputs()));
+
+    // The strict LUT factory accepts the same two-output artifact.
+    auto lutBridge = OnnxRuntimeBridge::CreateModel2LUTBridge(modelPath);
+    CHECK(lutBridge != nullptr);
+}
+
+void TestModel1ContractEnforcement() {
+    if (!OrtApiUsable("TestModel1ContractEnforcement")) return;
+
+    // Model 1's expected-output set is pinned against the shared frozen list:
+    // the real train_model1.py export writes all four tensors (axis_logits /
+    // split_offset / view_depth_distance / mode_logits — the split-mode head of
+    // `view-depth-mode-classification-head`).
+    const std::vector<std::string> model1Outputs = nosp::neural::Model1ExpectedOutputs();
+    CHECK(model1Outputs.size() == 4);
+    CHECK(model1Outputs[0] == "axis_logits");
+    CHECK(model1Outputs[1] == "split_offset");
+    CHECK(model1Outputs[2] == "view_depth_distance");
+    CHECK(model1Outputs[3] == "mode_logits");
+
+    const std::filesystem::path root = FindRepoRoot();
+    CHECK(!root.empty());
+    if (root.empty()) return;
+    const std::string modelPath = (root / "assets" / "neural" / "nosp_model2_lut.onnx").string();
+
+    // The checked-in artifact is Model 2's two-output graph: it must NOT
+    // satisfy Model 1's four-output contract (negative pin of the exact-count
+    // validation CreateModel1Bridge performs).
+    CHECK(nosp::neural::CreateModel1Bridge(modelPath) == nullptr);
+
+    try {
+        OnnxRuntimeBridge bridge(modelPath);
+        CHECK(!bridge.ValidateModelSignature(
+            { "camera_pose" }, nosp::neural::Model1ExpectedOutputs()));
+
+        // RunModel1Inference binds the four Model 1 outputs BY NAME; a graph
+        // without them must be refused rather than decoded from wrong slots.
+        std::array<float, 28> pose{};
+        const std::vector<std::int64_t> poseShape{ 1, 28 };
+        float axisLogitX = -1.0f;
+        float axisLogitY = -1.0f;
+        float axisLogitZ = -1.0f;
+        float splitOffset = -1.0f;
+        float viewDepthDistance = -1.0f;
+        std::array<float, 4> modeLogits{};
+        CHECK(!bridge.RunModel1Inference(pose.data(), poseShape,
+                                         axisLogitX, axisLogitY, axisLogitZ,
+                                         splitOffset, viewDepthDistance,
+                                         modeLogits));
+    } catch (const std::exception& e) {
+        std::fprintf(stderr,
+                     "FAIL TestModel1ContractEnforcement: bridge construction threw: %s\n",
+                     e.what());
+        CHECK(false);
+    }
+}
+
+// Positive binding of the four-output Model 1 contract, `mode_logits` included.
+// No Model 1 artifact is checked in (assets/neural ships Model 2 only), so one
+// is probed, first hit wins:
+//   1. $NOSP_MODEL1_ONNX (verification override),
+//   2. <repo>/build-w1-bridge/nosp_model1_mode_smoke.onnx (generated via
+//      tools/training/train_model1.py --synthetic --epochs 1 --out-onnx),
+//   3. <repo>/assets/neural/nosp_model1_general.onnx (a future checked-in one).
+// The test adapts to the artifact's INPUT name and binds outputs BY NAME, so it
+// stays green before and after the `pose_features` -> `camera_pose` input-name
+// reconciliation. RunModel1Inference's full decode additionally runs when the
+// artifact's input is "camera_pose" (that API feeds exactly that name).
+void TestModel1ModeBinding() {
+    if (!OrtApiUsable("TestModel1ModeBinding")) return;
+
+    const std::filesystem::path root = FindRepoRoot();
+    CHECK(!root.empty());
+    if (root.empty()) return;
+
+    std::filesystem::path modelPath;
+    if (const char* overridePath = std::getenv("NOSP_MODEL1_ONNX")) {
+        modelPath = overridePath;
+    }
+    const std::filesystem::path candidates[] = {
+        root / "build-w1-bridge" / "nosp_model1_mode_smoke.onnx",
+        root / "assets" / "neural" / "nosp_model1_general.onnx",
+    };
+    for (const auto& candidate : candidates) {
+        if (modelPath.empty() && std::filesystem::exists(candidate)) {
+            modelPath = candidate;
+        }
+    }
+    if (modelPath.empty() || !std::filesystem::exists(modelPath)) {
+        std::printf("TestModel1ModeBinding: skipped (no Model 1 artifact; generate with "
+                    "tools/training/train_model1.py --synthetic --epochs 1 "
+                    "--out-onnx build-w1-bridge/nosp_model1_mode_smoke.onnx)\n");
+        return;
+    }
+
+    try {
+        OnnxRuntimeBridge bridge(modelPath.string());
+        if (!bridge.IsInitialized()) {
+            std::fprintf(stderr,
+                         "FAIL TestModel1ModeBinding: bridge failed to load %s\n",
+                         modelPath.string().c_str());
+            CHECK(false);
+            return;
+        }
+
+        // The frozen four-output list must validate EXACTLY against the graph
+        // (exact-count), whatever the graph's input is called.
+        const std::vector<std::string>& inputNames = bridge.GetInputNames();
+        CHECK(inputNames.size() == 1);
+        CHECK(bridge.ValidateModelSignature({ inputNames[0] },
+                                            nosp::neural::Model1ExpectedOutputs()));
+        const std::vector<std::string>& outputNames = bridge.GetOutputNames();
+        CHECK(outputNames.size() == 4);
+
+        // Bind BY NAME in session order, exactly like RunModel1Inference and
+        // OnnxSplitPredictor do: "mode_logits" must land in its own fixed
+        // stack buffer, never in a discard slot.
+        std::array<float, 3> axisLogits{};
+        std::array<float, 1> splitOffset{};
+        std::array<float, 1> viewDepth{};
+        std::array<float, 4> modeLogits{};
+        std::vector<float*> buffers;
+        std::vector<std::size_t> sizes;
+        for (const std::string& name : outputNames) {
+            if (name == nosp::neural::kModel1OutputNames[0]) {
+                buffers.push_back(axisLogits.data()); sizes.push_back(axisLogits.size());
+            } else if (name == nosp::neural::kModel1OutputNames[1]) {
+                buffers.push_back(splitOffset.data()); sizes.push_back(splitOffset.size());
+            } else if (name == nosp::neural::kModel1OutputNames[2]) {
+                buffers.push_back(viewDepth.data()); sizes.push_back(viewDepth.size());
+            } else if (name == nosp::neural::kModel1OutputNames[3]) {
+                buffers.push_back(modeLogits.data()); sizes.push_back(modeLogits.size());
+            } else {
+                buffers.push_back(nullptr); sizes.push_back(0);
+            }
+        }
+
+        // The pose width comes from the graph's own input shape ([1, dim]; a
+        // dynamic batch dim reads back as -1 and is pinned to 1 for the run).
+        const std::vector<std::int64_t> inputShape = bridge.GetInputShape(inputNames[0]);
+        CHECK(inputShape.size() == 2);
+        CHECK(inputShape.size() != 2 || inputShape[0] == 1 || inputShape[0] == -1);
+        CHECK(inputShape.size() != 2 || inputShape[1] > 0);
+        if (inputShape.size() != 2 || inputShape[1] <= 0) return;
+        std::vector<float> pose(static_cast<std::size_t>(inputShape[1]), 0.0f);
+        const std::vector<std::int64_t> poseShape{ 1, inputShape[1] };
+
+        CHECK(bridge.RunInferenceZeroAllocation(inputNames[0], pose.data(),
+                                                poseShape, buffers, sizes));
+        for (float value : modeLogits) {
+            CHECK(std::isfinite(value));
+        }
+        CHECK(std::isfinite(splitOffset[0]));
+        CHECK(std::isfinite(viewDepth[0]));
+
+        // Decode contract: argmax over the 4 raw logits, ties keep the lowest
+        // index, so the class always lands in [0, 3].
+        int bestMode = -1;
+        for (int i = 0; i < 4; ++i) {
+            if (bestMode < 0 ||
+                modeLogits[static_cast<std::size_t>(i)] >
+                    modeLogits[static_cast<std::size_t>(bestMode)]) {
+                bestMode = i;
+            }
+        }
+        CHECK(bestMode >= 0 && bestMode <= 3);
+
+        // RunModel1Inference feeds exactly "camera_pose", so its full decode
+        // (including the new mode out-param) only succeeds once the export
+        // input name is reconciled to that (owned by a sibling entry). Run it
+        // when the artifact already matches; otherwise pin the refusal.
+        float axisLogitX = -1.0f;
+        float axisLogitY = -1.0f;
+        float axisLogitZ = -1.0f;
+        float splitOffsetOut = -1.0f;
+        float viewDepthDistance = -1.0f;
+        std::array<float, 4> modeOut{};
+        const bool fullDecode = bridge.RunModel1Inference(
+            pose.data(), poseShape, axisLogitX, axisLogitY, axisLogitZ,
+            splitOffsetOut, viewDepthDistance, modeOut);
+        if (inputNames[0] == "camera_pose") {
+            CHECK(fullDecode);
+            CHECK(modeOut == modeLogits);
+            std::printf("TestModel1ModeBinding: RunModel1Inference full decode incl. "
+                        "mode_logits (PASS)\n");
+        } else {
+            CHECK(!fullDecode);
+            std::printf("TestModel1ModeBinding: RunModel1Inference full decode deferred "
+                        "(artifact input is \"%s\"; the API feeds \"camera_pose\")\n",
+                        inputNames[0].c_str());
+        }
+        std::printf("TestModel1ModeBinding: 4-output by-name binding + mode argmax "
+                    "decode over %s (PASS)\n", modelPath.string().c_str());
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "FAIL TestModel1ModeBinding: threw: %s\n", e.what());
+        CHECK(false);
+    }
+}
+
+#else // !NOSP_ENABLE_ONNXRUNTIME
+
+void TestModel2LUTOnnxContract() {
+    std::printf("TestModel2LUTOnnxContract: skipped (ONNX Runtime not linked in this build)\n");
+}
+
+void TestModel1ContractEnforcement() {
+    std::printf("TestModel1ContractEnforcement: skipped (ONNX Runtime not linked in this build)\n");
+}
+
+void TestModel1ModeBinding() {
+    std::printf("TestModel1ModeBinding: skipped (ONNX Runtime not linked in this build)\n");
+}
+
+#endif // NOSP_ENABLE_ONNXRUNTIME
+
 } // namespace
 
 int main() {
     std::printf("=== ModelHotReload Unit Tests ===\n");
     TestLifecycleAndManualTrigger();
     TestFileModificationDetection();
+    TestModel2LUTOnnxContract();
+    TestModel1ContractEnforcement();
+    TestModel1ModeBinding();
 
     std::printf("Summary: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

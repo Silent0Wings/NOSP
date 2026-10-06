@@ -1,0 +1,350 @@
+NOSP backlog completion reports (self-contained; absolute paths; exact commands)
+================================================================================
+
+Entry: model2-lut-view-depth-output
+Date: 2026-10-06
+Status: COMPLETE (Done-when met: C:\Users\silent\Github\NOSP-\assets\neural\nosp_model2_lut.onnx
+        carries `view_depth_distance` and the C++ runtime reads it via RunModel2Inference)
+
+Files changed
+-------------
+- C:\Users\silent\Github\NOSP-\tools\training\export_model2_onnx.py
+    Model2LUT gains depth_head (sigmoid squashed into [0.05, 0.95], mirroring Model 1);
+    forward returns (axis_offset [B,4], view_depth_distance [B,1]); exporter validates,
+    exports and smoke-tests both outputs; state-dict reconstruction rejects pre-depth
+    checkpoints. Export flow fixed for torch 2.14 (dynamo=False legacy TorchScript
+    exporter; UTF-8 console reconfigure in main()).
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\loss.py
+    New Model2LUTLoss: CE(axis) + lambda_offset*SmoothL1(offset)
+    + lambda_depth*masked_smooth_l1(depth) over the shared nosp_train.losses primitive.
+- C:\Users\silent\Github\NOSP-\src\neural\OnnxRuntimeBridge.cpp
+    CreateModel2Bridge / ValidateModel2LUTSignature require the 2-output set;
+    RunModel2Inference binds both outputs by name into fixed stack buffers (zero tensor
+    heap copies) and returns the depth value.
+- C:\Users\silent\Github\NOSP-\include\nosp\neural\OnnxRuntimeBridge.hpp
+    Contract docs + RunModel2Inference(..., float& viewDepthDistance).
+- C:\Users\silent\Github\NOSP-\tests\neural\test_model_hot_reload.cpp
+    New TestModel2LUTOnnxContract (only test target compiling OnnxRuntimeBridge.cpp).
+- C:\Users\silent\Github\NOSP-\tools\training\tests\test_model2_lut_export.py
+    NEW, 13 tests (export contract, depth band, masked-depth-loss gradient proofs).
+- C:\Users\silent\Github\NOSP-\assets\neural\nosp_model2_lut.onnx
+    Regenerated via the documented flow:
+    python tools/training/export_model2_onnx.py --dummy <out>
+
+ONNX contract (pinned)
+----------------------
+input  camera_pose        float32 [B,28]
+output axis_offset        float32 [B,4]   (unchanged name/shape/semantics)
+output view_depth_distance float32 [B,1]  (in [0.05, 0.95]; same name/band as Model 1)
+Graph output order ["axis_offset", "view_depth_distance"]; C++ binds by NAME in session
+order, so order is not load-bearing. Old 1-output graphs are rejected by design.
+
+Masked depth loss (sub-task model2-depth-loss)
+---------------------------------------------
+Model2LUTLoss trains depth with nosp_train.losses.masked_smooth_l1 so unlabelled
+viewpoints contribute zero gradient. Proven by:
+  test_model2_depth_loss_gives_masked_rows_exactly_zero_gradient
+    (NaN-target row grad == 0.0 exactly; labelled rows != 0)
+  test_model2_depth_loss_all_masked_leaves_depth_head_untouched
+    (all-unlabelled batch: loss_depth == 0.0, depth-head grads exactly zero, SGD step
+     leaves the head bit-for-bit unchanged while other heads still train)
+
+Verification (commands run from C:\Users\silent\Github\NOSP-)
+------------------------------------------------------------
+tools\training\.venv\Scripts\python.exe -m pytest tools/training/tests/ -q
+    -> 161 passed (13/13 new; no skips)
+cmake -B build-w1-bridge -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build-w1-bridge --config Release --target <neural test targets>
+    -> zero warnings on touched files (forced recompile verified)
+ctest --test-dir build-w1-bridge -C Release --output-on-failure
+       -R "model_hot_reload|dynamic_partition_controller|pose_tensor_encoder|split_stabilizer|prediction_cache"
+    -> 5/5 passed; bridge binary 37 checks / 0 failures loading the real artifact and
+       reading view_depth_distance (0.5 at zero pose features, inside [0.05, 0.95]).
+
+Coordinator-verified additions
+------------------------------
+- Stale sidecar C:\Users\silent\Github\NOSP-\assets\neural\nosp_model2_lut.onnx.data
+  deleted after proof the pinned artifact loads standalone (13/13 tests green with the
+  sidecar moved away; the pinned legacy exporter inlines weights).
+
+Open follow-ups (tracked)
+-------------------------
+- Regression being fixed in a follow-up turn: src/neural/DynamicPartitionController.cpp
+  validated Model 2 at exactly {"axis_offset"} and would go inert (SAH fallback) against
+  the 2-output artifact; being updated to {"axis_offset", "view_depth_distance"} along
+  with the pre-existing Model 1 mismatch (CreateModel1Bridge / OnnxSplitPredictor expect
+  2 outputs while tools/training/train_model1.py exports 3).
+- assets/neural/int8/* quantized derivatives are stale vs the regenerated fp32 graph
+  (no runtime consumer); refresh via quantize_onnx.py if consistency is desired.
+- Windows ORT pitfall: C:\WINDOWS\system32\onnxruntime.dll (1.17.1) shadows the bundled
+  external\onnxruntime 1.30.0 for test binaries; workaround applied in build-w1-bridge
+  (DLLs copied next to the test exe). A CMake copy step for ONNX-linked test targets is
+  advisable (CMakeLists.txt owned by a concurrent workstream at the time of writing).
+- Model 2 has NO real trainer yet (reference Model2LUT only); when `model2_learned_lut`
+  lands its training loop must call nosp_train.loss.Model2LUTLoss.
+
+================================================================================
+
+Entry: train-model1-dataset-branch-fix
+Date: 2026-10-06
+Status: COMPLETE (Done-when met: train(synthetic=False, dataset_path=...) completes on
+        a real dataset produced by the schema-v2 regeneration; test covers the path)
+
+Files changed
+-------------
+- C:\Users\silent\Github\NOSP-\tools\training\train_model1.py
+    Non-synthetic branch arity defect fixed (single ValueError raise before training):
+    
+orm_poses, norm_axes, norm_offsets, norm_costs = normalize_poses(...) unpacked 4
+    values from a single-array return. Now: norm_poses = normalize_poses(records, stats)
+    (single (N,7)); supervision read from schema columns bestAxis / bestT / costVector,
+    reproducing the synthetic-path shapes the shared train() loop expects.
+- C:\Users\silent\Github\NOSP-\tools\training\dataset_preprocessor.py
+    normalize_poses return contract documented in the docstring (behavior unchanged):
+    returns a SINGLE (N,7) float32 [p_hat(3), canonical_quat(4)] feature array, never a
+    tuple. Decision basis: every other call site (NOSPDataset.__init__, prepare(),
+    test_preprocessor.py, both nosp_train callers) already consumes the single array.
+- C:\Users\silent\Github\NOSP-\tools\training\tests\test_dataset_branch.py (NEW)
+    Drives train(synthetic=False, dataset_path=...) over a self-generated schema-v2
+    fixture (nosp_schema.write_nosp_dataset, record size 684) in tmp_path; no dependency
+    on any checked-in dataset artefact.
+
+Arity defects found: exactly one (the normalize_poses unpack). The read_dataset
+2-tuple unpack in the same branch was verified already correct.
+
+Verification (from C:\Users\silent\Github\NOSP-)
+-----------------------------------------------
+Before fix: pytest tools/training/tests/test_dataset_branch.py -q -> 1 failed
+    (ValueError: too many values to unpack (expected 4) at train_model1.py:75)
+After fix:  same command -> 1 passed
+Full suite: pytest tools/training/tests/ -q -> 122 passed, 3 skipped at entry time
+Real-dataset smoke (coordinator, after regenerate-dataset-schema-v2 landed):
+    python -c "import train_model1 as t; t.train(dataset_path='.ignore\benchmark_results\m1_dataset_5000.nospds', synthetic=False, epochs=1, batch_size=64, seed=42)"
+    -> completed: 'REAL-DATASET SMOKE OK: Model1ResMLP'
+    (epoch 1: Val Loss 0.5666, Axis Acc 90.1%, Offset MAE 0.0731, Depth MAE 0.2008)
+pytest tools/training/tests/test_dataset_branch.py -> 1 passed
+
+================================================================================
+
+Entry: regenerate-dataset-schema-v2
+Date: 2026-10-06
+Status: COMPLETE (Done-when met: v2 dataset in .ignore/benchmark_results/ loads through
+        the Python reader with populated view-depth columns; no v1 file remains)
+
+Files changed
+-------------
+- C:\Users\silent\Github\NOSP-\.ignore\benchmark_results\m1_dataset_5000.nospds
+    Regenerated via the nosp_datagen CLI (built from src/spatial/DatagenMain.cpp in
+    C:\Users\silent\Github\NOSP-\build-w1-datagen): 5,000 viewpoints, schema v2,
+    3,420,064 bytes = 64-byte header + 5000 x 684-byte records. Companion .ckpt coherent.
+- C:\Users\silent\Github\NOSP-\.ignore\benchmark_results\m1_dataset_5000_provenance.md
+    Regeneration provenance (exact invocation, seed/scene identification, comparison
+    notes against the v1 payload).
+- C:\Users\silent\Github\NOSP-\tools\training\tests\test_dataset_regeneration.py (NEW)
+    Loader roundtrip check; skips gracefully when the artefact is absent.
+- v1 artefacts (3,360,064-byte m1_dataset_5000.nospds + .ckpt) DELETED after the v2
+    file passed verification, per sub-task stale-v1-artefact-disposal.
+
+Verification (coordinator, independent roundtrip)
+-------------------------------------------------
+python -c "from nosp_schema import load_nosp_dataset; ..." on
+    .ignore\benchmark_results\m1_dataset_5000.nospds:
+    header: magic=NOSPDS, version=2, record_count=5000, candidate_count=153,
+            record_size=684, payload_crc32 valid
+    viewDepthBestT        min=0.116355 max=0.900824 mean=0.537138 nonzero=100.0%
+    viewDepthBestDistance min=5.675944 max=8.963477 mean=7.425151 nonzero=100.0%
+    viewDepthHeadroomPct  min=-17.922285 max=0.000000 mean=-5.718690 nonzero=83.8%
+pytest tools/training/tests/test_dataset_regeneration.py -> passed
+Directory state: only m1_dataset_5000.nospds (+.ckpt) remain; no schema-v1 file exists.
+
+================================================================================
+ADDENDUM (2026-10-06 03:59) — regenerate-dataset-schema-v2 artifact refresh
+================================================================================
+After entry closure, the entry-3 agent's parked re-plan turn rebuilt nosp_datagen over
+the concurrent workstream's newer evaluator sources (OptimalSliceEvaluator /
+BatchDataCollector edits landing 03:00-03:48) and regenerated the canonical file once
+more before being stopped. Coordinator verification of the refreshed artifact:
+    .ignore/benchmark_results/m1_dataset_5000.nospds @ 03:55:06
+    header: version=2, record_count=5000, record_size=684, payload_crc32=0xa184fb77
+    viewDepthBestT        min=0.250000 max=0.734269 mean=0.605472
+    viewDepthBestDistance min=6.306275 max=8.371019 mean=7.716356
+    viewDepthHeadroomPct  min=-18.940201 max=0.000000 mean=-6.678320
+    (previous CRC 0xE843A0A1 stats: BestT mean 0.537138 / BestDistance mean 7.425151
+     / HeadroomPct mean -5.718690)
+DECISION: refreshed labels are ACCEPTED as canonical - they reflect the current
+evaluator implementation in the working tree. The done-when holds verbatim (v2 schema,
+loads via nosp_schema.load_nosp_dataset, three view-depth columns non-trivial, no v1
+file remains). pytest tools/training/tests/test_dataset_regeneration.py -> 2 passed.
+CAVEAT carried into entry 4: its held-out mode evaluation (accuracy 0.9190, family
+decision 99.6%) was measured against the earlier refresh (CRC 0xE843A0A1); the C++
+phase of entry 4 re-runs the evaluation against the current artifact (CRC 0xa184fb77).
+
+================================================================================
+
+Entry: view-depth-mode-classification-head
+Date: 2026-10-06
+Status: COMPLETE (Done-when met: exported graph carries a mode output with axis_logits
+        unchanged at 3-wide; mode predictions reported against view_depth_mode_label
+        on held-out viewpoints)
+
+Files changed
+-------------
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\model1.py
+    SplitResMLP gains mode_head = Linear(hidden, 4) beside the untouched 3-wide
+    axis_head; L_mode (weighted CE, lambda_mode) in compute_loss; mode metrics in
+    evaluate/TrainingSession; ModeLabelledDataset loader view; MODE_CLASS_COUNT=4.
+    FROZEN contracts kept: forward stays a 3-tuple, predict keeps its exact 5 keys;
+    mode head exposed via forward_with_mode.
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\model1_architecture.py
+    Model1ResMLP gains the same mode head; forward returns the 4-tuple
+    (axis_logits, split_offset, view_depth_distance, mode_logits) (documented).
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\loss.py
+    HybridMultiTaskLoss: +lambda_mode, +mode CE term outside the alpha blend.
+    Model2LUTLoss untouched.
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\train_model1.py
+    4-tuple unpacks + optional mode term in compute_loss.
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\ablations.py
+    4-tuple unpack updates (2 sites).
+- C:\Users\silent\Github\NOSP-\tools\training\train_model1.py
+    _ExportWrapper + EXPORT_OUTPUT_NAMES + export_model1_onnx(); train() trains and
+    reports the mode head; mode_confusion_matrix / format_mode_report / evaluate_mode*
+    helpers; seed parameter.
+- C:\Users\silent\Github\NOSP-\tools\training\tests\test_mode_head.py (NEW, 10 tests)
+- C:\Users\silent\Github\NOSP-\tools\training\tests\test_view_depth_head.py (+2 tests)
+- C++ phase (Phase 2): include/nosp/neural/OnnxRuntimeBridge.hpp (+"mode_logits" to
+    kModel1OutputNames; RunModel1Inference out-param), src/neural/OnnxRuntimeBridge.cpp
+    (stack-buffer decode arm), include/nosp/neural/DynamicPartitionController.hpp +
+    src/neural/DynamicPartitionController.cpp (SplitPrediction::modeClass + raw
+    modeLogits, kModeClassUnknown=-1, zero-alloc reserved warm),
+    tests/neural/test_model_hot_reload.cpp + tests/neural/test_dynamic_partition_controller.cpp
+    (count pins 3->4, TestModel1ModeBinding).
+
+Design
+------
+Mode head: Linear(hidden, 4); classes 0=X, 1=Y, 2=Z, 3=VIEW_DEPTH_MODE - exactly
+view_depth_mode_label(records)' range (function unchanged, used as the training
+target). L_mode = F.cross_entropy(mode_logits, target_mode), weighted by lambda_mode
+(default 1.0 per the plan formula), wired into all three composite objectives
+(model1.compute_loss, HybridMultiTaskLoss, nosp_train/train_model1.compute_loss).
+C++ decoding: raw logits out of the bridge (same convention as axis_logits);
+argmax -> class, ties keep the lowest index; non-finite values reject the prediction.
+
+Export contract (sub-task mode-head-onnx-export)
+------------------------------------------------
+Model 1 exported graph: inputs pose_features (pre-existing name; reconciliation
+delegated to the consolidation entry -> camera_pose), outputs EXACTLY
+{axis_logits [B,3], split_offset [B,1], view_depth_distance [B,1], mode_logits [B,4]}.
+axis_logits unchanged at 3-wide. Verified via onnx graph inspection + onnxruntime run
+(test_mode_head.py::test_exported_graph_outputs_are_exactly_the_contract).
+
+Held-out evaluation (sub-task mode predictions vs view_depth_mode_label)
+-----------------------------------------------------------------------
+Dataset: C:\Users\silent\Github\NOSP-\.ignore\benchmark_results\m1_dataset_5000.nospds
+(schema v2, 5,000 records). Protocol: train_model1.py --dataset ... --epochs 8
+--batch-size 64 --lr 1e-3 --warmup-epochs 8, CPU, seed 42, held-out = last 1,000
+viewpoints. Label distribution overall {X:3566, Y:664, Z:492, VIEW_DEPTH:278};
+held-out tail [X=966, Y=0, Z=23, VIEW_DEPTH=11].
+FINAL numbers (current artifact, CRC 0xa184fb77): mode accuracy 0.9180; confusion
+(rows=gt, cols=pred):
+                 X     Y     Z  VIEW_DEPTH
+       X       888     5    71           2
+       Y         0     0     0           0
+       Z         2     0    21           0
+VIEW_DEPTH        0     0     2           9
+Family-level decision (axis-aligned vs view-aligned): 99.6% (996/1000). Z recall
+91.3%, VIEW_DEPTH recall 81.8%. Depth MAE 0.07 on refreshed labels.
+Honest caveats: held-out tail is 96.6% class X, so 4-way accuracy sits below the
+trivial majority baseline (72 X->Z confusions); zero class-Y rows in the tail. Cost-
+aware phase was avoided in this run due to the pre-existing non-finite-cost NaN issue
+(sanctioned fix lands with the consolidation entry).
+
+Verification
+------------
+Phase 1: pytest tools/training/tests/ -q -> 149 passed, 3 pre-existing skipped, 0 failed.
+Phase 2: build-w1-bridge only, zero warnings on touched TUs; ctest -R
+"model_hot_reload|dynamic_partition_controller|pose_tensor_encoder|split_stabilizer|prediction_cache"
+-> 5/5 (twice); bridge binary vs real artifacts -> 57 checks, 0 failures (58 with a
+camera_pose-input scratch variant including RunModel1Inference full decode).
+Note: sanctioned train_model1.py CLI needs PYTHONIOENCODING=utf-8 on cp1252 consoles
+(torch exporter prints non-encodable glyphs).
+
+================================================================================
+
+Entry: consolidate-loss-and-architecture-duplication
+Date: 2026-10-06
+Status: COMPLETE (Done-when met: one composite loss and one Model 1 architecture serve
+        both training entry points; ONNX output names pinned by test_onnx_contract.py)
+
+Files changed
+-------------
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\losses.py
+    Single home for every shared term: composite_model1_loss + expected_cost_at_offset
+    (axis CE, offset SmoothL1, masked depth SmoothL1, mode CE, expected cost each
+    implemented exactly ONCE; NumPy twins mirrored).
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\loss.py
+    HybridMultiTaskLoss reduced to a CURRICULUM ADAPTER over the single definition
+    (owns only the alpha schedule + term weights, never the math). Model2LUTLoss
+    survives independently (delegating to shared primitives).
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\model1_architecture.py
+    Model1ResMLP is the CANONICAL and only Model 1 network body (parameterized
+    offset/depth bands + axis count, 4-tuple forward = the ONNX export contract,
+    forward_with_mode for the full head set).
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\model1.py
+    SplitResMLP retired as an implementation and survives as a thin compatibility
+    facade (subclass, no architecture code) keeping its frozen surface: forward
+    3-tuple + predict's exact five keys. Both names build the SAME module tree and
+    state-dict keys; checkpoints move freely. model1.compute_loss routes to the
+    shared composite.
+- C:\Users\silent\Github\NOSP-\tools\training\nosp_train\train_model1.py
+    compute_loss routes to the shared composite; 4-tuple consumers aligned.
+- C:\Users\silent\Github\NOSP-\tools\training\train_model1.py
+    EXPORT_INPUT_NAME = "camera_pose" (single constant; was pose_features, which
+    the C++ bridge never accepted - pre-existing mismatch). Loss routes to the
+    shared composite.
+- C:\Users\silent\Github\NOSP-\tools\training\tests\test_onnx_contract.py (NEW, 7 tests)
+- C:\Users\silent\Github\NOSP-\tools\training\tests\test_composite_loss.py (NEW, 7 tests)
+
+ONNX contract guard (sub-task onnx-contract-guard)
+--------------------------------------------------
+test_onnx_contract.py pins: Model 1 export inputs == [camera_pose] and outputs ==
+exactly {axis_logits [B,3], split_offset, view_depth_distance, mode_logits [B,4]};
+Model 2 --dummy CLI export inputs == [camera_pose], outputs == exactly {axis_offset,
+view_depth_distance}; read-only cross-checks that the C++ frozen lists
+(kModel1OutputNames / kModel2OutputNames, OnnxRuntimeBridge.hpp) agree and that the
+C++ bridge binds camera_pose and never mentions pose_features. Pin proven to bite:
+a deliberate temporary rename produced exactly one failure (reverted).
+
+Guarded fix (sanctioned scope addition): non-finite cost candidates
+------------------------------------------------------------------
+Root cause verified on the real dataset: every row carries 19 non-finite of 153
+candidates (degenerate t-grid extremes); the pre-consolidation cost term multiplied
+the grid distribution by raw costs -> 0*inf = NaN -> poisoned loss/weights.
+Fix in the single expected_cost_at_offset term (structural analogue of
+masked_smooth_l1): per axis at the two grid neighbours around t_hat - both scoreable
+=> ordinary interpolation (bit-identical on scoreable inputs); exactly one =>
+renormalized (span flat, degenerate entry contributes no value, no derivative);
+neither => span contributes nothing. NumPy twin mirrors it.
+End-to-end proof: train_model1.py --dataset <v2 file> --epochs 5 --warmup-epochs 2
+(all epochs finite; the failing scenario previously produced Val Loss: nan).
+
+Verification (from C:\Users\silent\Github\NOSP-)
+------------------------------------------------
+python -m pytest tools/training/tests/ -q -> 163 passed, 3 skipped, 0 failed.
+python -m pytest test_onnx_contract.py test_composite_loss.py -v -> 14/14 passed.
+Entry point 1: python tools/training/train_model1.py --synthetic --epochs 1 -> exit 0.
+Entry point 2: python -m nosp_train.train --config configs/model1_soft_ce.yaml
+               --dry-run -> exit 0.
+C++: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release; cmake --build build -> exit 0;
+ctest --test-dir build -C Release -> 57/57 passed (one order-flake of metrics_collector
+in the first sweep; passes standalone and in the full re-run).
+
+Behavior deltas
+---------------
+1. Non-finite cost candidates are MASKED (zero value/gradient) in the shared cost
+   term - sanctioned fix replacing the earlier poisoning (and the 10x-max-finite cap
+   policy of the frozen reference primitives, which retain their documented policy).
+2. At full cost weight the offset head trades bestT fidelity for cost on near-tie
+   landscapes (intended cost-aware behavior, now visible because the term no longer
+   NaNs). HybridMultiTaskLoss stage-2 raw unnormalized E[C] scaling preserved.
+3. Export input renamed pose_features -> camera_pose (aligns Python to the C++
+   contract; auto-activates TestModel1ModeBinding full-decode assertions).

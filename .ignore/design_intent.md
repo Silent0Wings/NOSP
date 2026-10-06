@@ -1,5 +1,5 @@
 # NOSP Design Intent (`design_intent.md`)
-> **Status:** Authoritative · **Owner:** project author · **Last updated:** 2026-10-01
+> **Status:** Authoritative · **Owner:** project author · **Last updated:** 2026-10-06
 > **Purpose:** Records *what the project is meant to be*. The specs, plans, and todo entries describe *how* to build it, and must stay consistent with this file.
 
 ---
@@ -27,6 +27,22 @@ The author's intentions are captured in the four-panel figure `Untitled.png` and
 - **One slice per viewpoint (①, ②):** ground truth is generated per view, by measurement, not by heuristic.
 - **Non-unique optima are expected (③):** several splits can be valid for a view, so training and evaluation must tolerate near-ties (`cost-aware-loss`, `full-cost-vector-export`).
 - **Model 2 gap-filling is a stated hope (④):** Model 2's accuracy on *unseen* views between memorized ones must be **measured and reported** (`model2-learned-lut` → `off-trajectory-probe`), not assumed to be poor.
+
+### 1.3 Measured status of the view-aligned root-split hypothesis (2026-10-06)
+
+> Evidence: `.ignore/benchmark_results/view_depth_root_plane_report.md` (CTest `bunny_view_depth_headroom`, 137,057 checks, 0 failures; three real meshes, per-mesh oracle parity, degenerate roots excluded from both families).
+
+Panel ③'s third cut — a front/back plane orthogonal to the view axis — was carried as a *hypothesis that a view-aligned root split can beat a world-axis root split*. **Measured on all three real meshes in this repository, the hypothesis is NOT supported:**
+
+| Mesh (root family vs best world-axis root, 3 axes × 19 offsets) | box tests (mean) | composite cost (mean) |
+|---|---|---|
+| Stanford Bunny (48 poses) | **−5.52%** | −4.64% |
+| Elongated diagonal beam (16 poses) — the mesh built for oriented splits | **−10.13%** | −12.50% |
+| Stacked plates, high depth complexity (16 poses) | **−7.28%** | −0.94% (median +8.22%) |
+
+- **The plane itself is the dominant cause.** On the elongated beam the view family's own 19 candidates span only 13.7% yet its best trails the axis family by 11.8% composite cost, while the axis family matches the *unconstrained* SAH root within 0.3%. The deficit survives a log-spaced in-band sweep fix (76→0 degenerate candidates), so it is not the sweep's empty-AABB waste.
+- **The one positive cell is guard-tainted:** stacked-plates top quartile, +8.65% mean composite cost (4/4 poses) — but all four winners are sliver planes that the production `ValidateSplit` 5% guard would refuse (worst-side 2.1–3.1%); under the guard-respecting log sweep the cell disappears (−8.93%).
+- **What stays authoritative:** panel ③'s core claim — *which split is best depends on the view, and optima are non-unique* — is untouched by this measurement; the bunny's own candidate spread (41%) versus the ≤6% family gap confirms root identity is largely washed out by SAH recursion. What is retired is the stronger reading that the view-aligned **root** plane should beat world-axis roots on traversal cost. If a view-aligned cut is ever to win, it must be justified on grounds other than root-level traversal reduction (e.g. front-to-back ordering, early-Z), which this harness does not measure.
 
 ---
 

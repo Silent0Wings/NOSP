@@ -9,6 +9,10 @@
 //   TAB    : cycle active backend name
 //   MOUSE  : orbit (drag) / zoom (wheel) - free camera
 //   ESC    : quit
+//
+// Usage: nosp_telemetry_hud_demo [--smoke <frames>]
+//   --smoke N  run N frames, then take the clean-exit path and print
+//              "SMOKE OK" to stdout.
 
 #include "nosp/render/TelemetryOverlayHUD.hpp"
 
@@ -19,6 +23,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <random>
 #include <vector>
 
@@ -201,7 +207,15 @@ Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    int smokeFrames = -1;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        }
+    }
+
     constexpr int kBoxCount = 60;
     std::mt19937 rng(kSeed);
     std::uniform_real_distribution<float> pos(-2.5f, 2.5f);
@@ -229,6 +243,7 @@ int main() {
     bool showHud = true;
     bool showGraphs = true;
     std::size_t backendIdx = 0;
+    int frameIdx = 0;
 
     Ring fpsHist(kHistCap), frameHist(kHistCap), queryHist(kHistCap),
         neuralHist(kHistCap), headroomHist(kHistCap);
@@ -309,9 +324,17 @@ int main() {
         DrawHudHint(showHud, showGraphs, backendIdx);
         DrawFPS(kScreenW - 90, 10);
         EndDrawing();
+
+        ++frameIdx;
+        if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
     if (bunnyModel.meshCount > 0) UnloadModel(bunnyModel);
     CloseWindow();
+
+    if (smokeFrames > 0) {
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
+    }
     return 0;
 }

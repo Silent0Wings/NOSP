@@ -11,6 +11,10 @@
 //   TAB          : toggle the subsampled ray-grid overlay
 //   ESC          : quit
 //
+// Usage: nosp_evaluator_demo [--smoke <frames>]
+//   --smoke N  run N frames, then take the clean-exit path and
+//              print "SMOKE OK" to stdout.
+//
 // Contract notes:
 //   * EvaluateViewpointWithCachedRays runs ONLY on pose change (and once as a
 //     startup warm-up) - never per frame. axis/t changes are pure preview: the
@@ -34,6 +38,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <limits>
 #include <numeric>
 #include <random>
@@ -538,7 +544,15 @@ void DrawControlsHelp() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    int smokeFrames = -1;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+            const long v = std::strtol(argv[++i], nullptr, 10);
+            smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        }
+    }
+
     // --- Build once (startup): geometry, poses and the shared scratch set ---
     const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
     const BoundingBox sceneBounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
@@ -580,6 +594,7 @@ int main() {
     EvaluationResult result{};
     int evalCount = 0;
     double evalMs = 0.0;
+    int frameIdx = 0;
 
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
     InitWindow(kScreenW, kScreenH, "NOSP OptimalSliceEvaluator Demo");
@@ -609,7 +624,8 @@ int main() {
                                                  kGridRes, kAspect, rays);
         const auto t0 = std::chrono::steady_clock::now();
         result = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
-            tris, sceneBounds, rays, scratchHits, scratchIndices, arena, evalCfg);
+            tris, poses[static_cast<std::size_t>(active)].camera, sceneBounds,
+            rays, scratchHits, scratchIndices, arena, evalCfg);
         const auto t1 = std::chrono::steady_clock::now();
         evalMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
         ++evalCount;
@@ -689,9 +705,17 @@ int main() {
 
         DrawFPS(kScreenW - 90, 10);
         EndDrawing();
+
+        ++frameIdx;
+        if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
     UnloadModel(bunnyModel);
     CloseWindow();
+
+    if (smokeFrames > 0) {
+        std::printf("SMOKE OK\n");
+        std::fflush(stdout);
+    }
     return 0;
 }
