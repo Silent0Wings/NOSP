@@ -1084,6 +1084,28 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
 endif()
 
 # -----------------------------------------------------------------------------
+# nosp_eval CLI: M2 offline hypothesis check (mean eta gate over held-out views)
+# Mirrors nosp_datagen / nosp_headroom_evaluator_tests: own main() in
+# src/tools/ (outside the NOSP_CORE_SOURCES glob, so nosp_app is unaffected),
+# plus the tested HeadroomEvaluator library TU. Guarded by if(EXISTS) so a
+# missing source file never breaks configuration.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomEvaluator.cpp")
+    add_executable(nosp_eval
+        src/tools/HeadroomEvaluator.cpp
+        src/spatial/HeadroomEvaluator.cpp
+    )
+    target_include_directories(nosp_eval PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_eval PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_eval PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
 # Baseline static partitioner test suite (plan_baseline_static_partitioner.md T1-T7)
 # -----------------------------------------------------------------------------
 if(NOSP_BUILD_TESTS)
