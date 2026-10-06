@@ -1,0 +1,75 @@
+NOSP Test Meshes
+================
+
+Provenance, licence, and measured geometry for every mesh in this directory.
+
+Why these files are named `*.obj.txt`
+------------------------------------
+The repository `.gitignore` excludes `*.obj` because those are MSVC object
+files. The `.txt` suffix keeps real Wavefront OBJ content visible to git and is
+the same convention the canonical bunny uses. Raylib's `LoadModel` dispatches
+on the file extension and will NOT recognize `.obj.txt`, which is why the
+repository parses these files directly through
+`nosp::render::LoadObjMesh` (`include/nosp/render/MeshAsset.hpp`) instead of
+using Raylib's loader.
+
+The canonical asset (not stored here)
+-------------------------------------
+The Stanford Bunny is the canonical target mesh, but it lives at
+`external/3d/bunny.obj.txt` rather than in this directory, because `external/*`
+is not version-controlled. `scripts/setup_dependencies.ps1` downloads it on
+demand and verifies its SHA-256 before use.
+
+  Source URL : https://graphics.stanford.edu/~mdfisher/Data/Meshes/bunny.obj
+  Origin     : a decimated variant of the Stanford 3D Scanning Repository
+               bunny, distributed in Matthew Fisher's mesh collection
+  Licence    : the Stanford 3D Scanning Repository meshes are distributed for
+               research use; retain this attribution when redistributing
+  SHA-256    : e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c
+  Format     : ASCII OBJ, CRLF, `v` and `f` records only, 1-based triangular faces
+
+Generated meshes in this directory
+----------------------------------
+Both meshes here are generated in-repo by `scripts/generate_test_meshes.py` and
+carry no third-party licence. Re-running that script reproduces them byte for
+byte (no randomness, no clock, no environment input).
+
+They exist so benchmarks can CONTRAST against the bunny rather than only
+measuring it:
+
+  elongated_diagonal.obj.txt
+      A long thin beam lying along the (1, 0, 1) diagonal. Its long axis is
+      aligned with no world axis, so a world-axis root split cuts it obliquely
+      and separates it poorly by depth. This is the case where an oriented
+      (view-aligned) split is supposed to win.
+
+  high_depth_complexity.obj.txt
+      A stack of 16 thin parallel plates. A ray down the stacking axis crosses
+      every plate, so the view direction has genuinely high depth complexity --
+      the condition the >= 15% traversal-reduction criterion is scoped to.
+
+Verified geometry
+-----------------
+Every figure below was measured by independently parsing the committed files
+(not by trusting the generator), and each mesh was confirmed to be a closed
+manifold: every undirected edge has exactly two incident triangles, every face
+has exactly three corners, every index is within `1..vertexCount`, no triangle
+is degenerate, and line endings are LF.
+
+  File                            Vertices  Triangles  AABB extents (x, y, z)          Bounding radius
+  ------------------------------  --------  ---------  ------------------------------  ---------------
+  elongated_diagonal.obj.txt           132        260  0.763676 x 0.080000 x 0.763676         0.541480
+  high_depth_complexity.obj.txt        128        192  0.500000 x 0.760000 x 0.500000         0.519038
+
+AABB min/max
+------------
+  elongated_diagonal.obj.txt     min (-0.381838, -0.040000, -0.381838)
+                                 max ( 0.381838,  0.040000,  0.381838)
+  high_depth_complexity.obj.txt  min (-0.250000, -0.380000, -0.250000)
+                                 max ( 0.250000,  0.380000,  0.250000)
+
+For comparison, the Stanford Bunny has 2,503 vertices, 4,968 triangles and a
+bounding radius of 0.124688 -- roughly a quarter of the scale of these two.
+Note that the bunny is a REAL scan and is not a closed manifold; these two are
+synthetic closed solids, so they are not substitutes for it in any test that
+depends on scan-specific geometry.
