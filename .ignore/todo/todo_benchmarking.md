@@ -36,3 +36,13 @@
     - Calculate speedup factors: NOSP vs Brute Force, NOSP vs Uniform Grid, NOSP vs Octree, NOSP vs BVH.
     - Output structured CSV and formatted Markdown report.
     - Verified by `tests/benchmark/test_report_exporter.cpp`.
+
+- [ ] **benchmark-build-path-verification**: Verify the `NOSP_BUILD_BENCHMARKS=ON` build path — `src/benchmark/BenchmarkMain.cpp` was globbed into the core sources and broke `nosp_app` even with benchmarks off (Difficulty: Low, Effort: Low — `CMakeLists.txt`, `src/benchmark/BenchmarkMain.cpp`)
+  - **Targeted Goals:**
+    - `NOSP_BUILD_BENCHMARKS=ON` configures, builds and runs on a clean checkout.
+    - The core source glob can no longer swallow a CLI entry point unnoticed.
+  - **Behaviors to Implement:**
+    - [ ] `benchmark-on-build-verification`: Configure and build with `NOSP_BUILD_BENCHMARKS=ON`, run the benchmark target headlessly, and record the result.
+    - [ ] `glob-entrypoint-guard`: Add a CMake check so a future `main()`-bearing source file cannot re-enter the core glob and break `nosp_app` again.
+  - **Done when:** a benchmarks-ON build is green and either wired into CI or documented as verified, and the core glob has a guard against entry-point files.
+  - **Note:** the immediate break is ALREADY fixed — `BenchmarkMain.cpp` is now excluded from `NOSP_CORE_SOURCES` alongside `DatagenMain.cpp`, because it both defines its own `main()` and includes `<benchmark/benchmark.h>`, which only the optional `nosp_benchmark` target provides (FetchContent, google/benchmark v1.8.3). What remains unverified is the ON path itself.

@@ -97,15 +97,50 @@
     - Partition primitives into Near/Front and Far/Back sub-volumes, enabling front-to-back early-Z culling and occlusion optimization.
     - Expose camera-relative split distance $t_{\text{depth}} \in [0.05, 0.95]$ as a primary training parameter for the neural prediction network.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `view-depth-interval`: Compute $[z_{\min}, z_{\max}]$ extents of bounding volumes projected onto the camera view axis.
-    - [ ] `camera-relative-plane-builder`: Build oriented `SpatialSplit` with $\mathbf{n} = \hat{\mathbf{v}}$ and distance offset $D = \mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}}$.
-    - [ ] `near-far-primitive-partition`: Two-pointer in-place partitioning into Front (near camera) and Back (far camera) subsets with zero heap allocations.
-    - [ ] `depth-candidate-sweeper`: Augment `OptimalSliceEvaluator` to sweep candidate distances along the view ray to score ray traversal cost curves.
-    - [ ] `dataset-schema-depth-head`: Extend dataset schema and training pipeline to record and predict optimal view-depth split distance.
-    - [ ] `gizmo-depth-visualizer`: Render sliding view-aligned plane in Raylib with real-time distance readouts and manual sliding controls.
+    - [x] `view-depth-interval`: Compute $[z_{\min}, z_{\max}]$ extents of bounding volumes projected onto the camera view axis.
+    - [x] `camera-relative-plane-builder`: Build oriented `SpatialSplit` with $\mathbf{n} = \hat{\mathbf{v}}$ and distance offset $D = \mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}}$.
+    - [x] `near-far-primitive-partition`: Two-pointer in-place partitioning into Front (near camera) and Back (far camera) subsets with zero heap allocations.
+    - [x] `depth-candidate-sweeper`: Augment `OptimalSliceEvaluator` to sweep candidate distances along the view ray to score ray traversal cost curves.
+    - [x] `dataset-schema-depth-head`: Extend dataset schema and training pipeline to record and predict optimal view-depth split distance.
+    - [x] `gizmo-depth-visualizer`: Render sliding view-aligned plane in Raylib with real-time distance readouts and manual sliding controls.
   - **Done when:** 100% oracle parity against `BruteForceIndex`, zero allocations in traversal queries, and $\ge 15\%$ traversal reduction on views with high depth complexity.
+  - **Status:** All six sub-tasks are implemented and verified — 36/36 CTest suites green (`view_aligned_depth_slicing` alone running 103032 checks) plus 121/121 Python tests passing. Two deviations from this entry's wording, both deliberate: the plane is built as `SplitPlane::Oriented` with $\mathbf{n} = -\hat{\mathbf{v}}$ (same plane, sign chosen so the NEAR side is the `h >= 0` side `MeshSplitter` already defines — no second partition implementation), and `SpatialSplit` stays axis-only since it cannot express an oriented normal. The $\ge 15\%$ criterion is the one item left open and is not currently EVALUABLE: the Stanford Bunny it names is not loadable in this repo (no `.obj` asset; every suite generates a deterministic synthetic mesh instead), and the single synthetic pose measured in-suite gives $11.6\%$. Measuring it properly is blocked on `mesh-asset-pipeline`.
 
 - [ ] **spatial-feature-example-demos**: Standalone interactive Raylib executables for new spatial features (Difficulty: Medium, Effort: Medium — `src/spatial/*Demo.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_feature_example_demos.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_feature_example_demos.md) (Stage 2, Item 1)
   - [ ] `nosp_neural_index_demo`: Visualizer for `NOSPNeuralIndex` demonstrating view-adaptive sub-volumes and 100% oracle parity (`src/spatial/NOSPNeuralIndexDemo.cpp` $\to$ `build/examples/nosp_neural_index_demo.exe`).
   - [ ] `nosp_tinybvh_demo`: Visualizer for `TinyBVHIndex` exploring binned-SAH hierarchy levels and culling (`src/spatial/TinyBVHDemo.cpp` $\to$ `build/examples/nosp_tinybvh_demo.exe`).
   - [ ] `nosp_headroom_evaluator_demo`: Continuous SAH vs Neural Prediction efficiency ratio ($\eta$) visualizer graphing ray cost curves (`src/spatial/HeadroomEvaluatorDemo.cpp` $\to$ `build/examples/nosp_headroom_evaluator_demo.exe`).
+
+- [ ] **oriented-split-plane-contract**: Formalize the oriented split-plane contract — `SpatialSplit` is axis-only and cannot express an oriented normal, so view-aligned slicing builds `SplitPlane::Oriented` with $\mathbf{n} = -\hat{\mathbf{v}}$ (Difficulty: Low, Effort: Low — `include/nosp/Core.hpp`, `include/nosp/spatial/MeshSplitter.hpp`)
+  - **Targeted Goals:**
+    - One documented, authoritative way to express an oriented split plane, so no reader has to guess which struct to reach for.
+    - State the sign convention ($h \ge 0$ is the NEAR side) in exactly one place and reference it from every consumer.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `spatial-split-oriented-capability`: Decide and document whether `SpatialSplit` gains an oriented mode or `SplitPlane` is declared the single oriented-plane type, with `SpatialSplit` restricted to axis-aligned use.
+    - [ ] `sign-convention-doc`: Record the $\mathbf{n} = -\hat{\mathbf{v}}$ / $h \ge 0$ is NEAR convention in a header and cross-reference it from `include/nosp/spatial/ViewAlignedSplitter.hpp`.
+    - [ ] `plan-wording-correction`: Correct the plane equation in `.ignore/implementation/plan_view_aligned_depth_slicing.md` §2.2 and in the `camera-relative-plane-builder` sub-task of `view-aligned-depth-slicing` — both currently state $\mathbf{n} = \hat{\mathbf{v}}$ and $D = \mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}}$, which does not match the code.
+  - **Done when:** a reader can tell from the headers alone which struct expresses an oriented plane and which side is NEAR, and no plan or backlog text states a plane formula that contradicts the implementation.
+
+- [ ] **measure-view-depth-traversal-headroom**: Measure the $\ge 15\%$ traversal-reduction acceptance criterion for view-aligned depth splits against median world-axis splits (Difficulty: Medium, Effort: Medium — `tests/spatial/test_view_aligned_splitter.cpp`, `.ignore/benchmark_results/`)
+  - **Depends on:** `mesh-asset-pipeline`
+  - **Targeted Goals:**
+    - A measured traversal-reduction figure on a real high-depth-complexity mesh across the full viewing sphere.
+    - Replace the informational in-suite delta with a reported benchmark artefact under `.ignore/benchmark_results/`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `real-mesh-traversal-benchmark`: Run the depth-family vs axis-family box-test comparison over an imported mesh once `mesh-asset-pipeline` lands.
+    - [ ] `viewing-sphere-sweep`: Report the distribution of traversal reduction over equatorial, helical and polar trajectories rather than a single pose.
+    - [ ] `acceptance-criterion-verdict`: Record pass or fail against the $15\%$ threshold as a benchmark result.
+  - **Done when:** a benchmark report states the traversal-reduction percentage on a real mesh and the criterion is marked met or unmet on evidence.
+  - **Blocked:** the Stanford Bunny this criterion names cannot be loaded in this repository — there is no `.obj` asset, and every suite generates a deterministic synthetic mesh instead. The single synthetic pose measurable today gives $11.6\%$.
+
+- [ ] **shared-no-alloc-test-harness**: Extract one shared zero-allocation test harness — `NOSP_EXPECT_NO_ALLOC` is named by the view-aligned plan but does not exist anywhere in this repo (Difficulty: Low, Effort: Medium — `tests/` shared header, `tests/spatial/*.cpp`, `tests/render/*.cpp`, `tests/neural/*.cpp`)
+  - **Targeted Goals:**
+    - One shared allocation-counting fixture replacing the duplicated counters, so the zero-allocation invariant is declared once rather than restated per suite.
+    - Consistent handling of the aligned `operator new` overloads, which matter for `alignas(32)` types such as `BvhNode`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `no-alloc-harness-header`: Provide a shared header carrying the process-wide counters, a warm-up helper and an assertion macro.
+    - [ ] `migrate-spatial-suites`: Replace the hand-rolled counters in `tests/spatial/`.
+    - [ ] `migrate-render-neural-suites`: Replace them in `tests/render/` and `tests/neural/`.
+    - [ ] `document-zero-alloc-invariant`: Note the harness wherever the zero-allocation invariant is documented, so future plans stop naming a non-existent macro.
+  - **Done when:** no test file defines its own `operator new` counter and the zero-allocation gate is one shared facility.
+  - **Note:** at least seven suites duplicate this counter today — `test_mesh_splitter`, `test_baseline_static_partitioner`, `test_compact_bvh_compressor`, `test_oriented_tree_wrapper`, `test_pca_oriented_index`, `test_dynamic_partition_controller`, `test_viewpoint_metric_profiler` and the new `test_view_aligned_splitter`.

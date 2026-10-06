@@ -1,7 +1,7 @@
 # Implementation Plan: View-Aligned Depth Slicing & Camera-Relative Split Distance Optimization
 
 **Feature Name:** `view-aligned-depth-slicing`  
-**Plan Status:** 🟡 Planned  
+**Plan Status:** 🟢 Completed — all five stages implemented and verified (36/36 CTest suites, 121/121 Python tests). Acceptance criterion 3 of §4 (≥15% traversal reduction on the Stanford Bunny) is the one item not demonstrated and is not evaluable in this repository: the bunny mesh cannot be loaded here, so that measurement is blocked on `mesh-asset-pipeline`.  
 **Target Files:**  
 - `include/nosp/spatial/ViewAlignedSplitter.hpp` (New Header)  
 - `src/spatial/ViewAlignedSplitter.cpp` (New Implementation)  
@@ -17,6 +17,14 @@
 - Operating Protocols: [`.agents/plan_prompt.md`](file:///c:/Users/silent/Github/NOSP-/.agents/plan_prompt.md)  
 
 ---
+
+## Execution Status
+
+- [x] **Stage 1 — Core View-Depth Math & Slicing** (`include/nosp/spatial/ViewAlignedSplitter.hpp`, `src/spatial/ViewAlignedSplitter.cpp`). Verified by `tests/spatial/test_view_aligned_splitter.cpp` (103032 checks): depth-interval math over 1024 orbit poses, degenerate-pose handling, conservation/containment/determinism over 608 candidate splits, and a zero-allocation gate (1000 partitions + 1000 interval/plane builds, 0 allocations).
+- [x] **Stage 2 — Ground Truth Depth Sweeps & Schema** (`OptimalSliceEvaluator`, `DatasetSchema` v2, `BatchDataCollector`). Verified by `nosp_evaluator_tests`, `nosp_dataset_schema_tests`, `nosp_collector_tests`. Both candidate families are scored by one shared cost function ($C = c_t\,\text{boxTests} + c_i\,\text{triTests}$), so their costs are directly comparable.
+- [x] **Stage 3 — Neural Model Training with Distance Head** (`nosp_train/model1.py`, `train_model1.py`, `nosp_schema.py`). Both architectures (`SplitResMLP` and `Model1ResMLP`) emit $t_{\text{depth}}$ squashed into $[0.05, 0.95]$, the composite loss carries a MASKED SmoothL1 depth term (unlabelled viewpoints contribute zero gradient rather than teaching a constant), and the exported graph carries `axis_logits`, `split_offset`, `view_depth_distance`. The `nosp_schema.py` mirror is cross-checked byte-exact against the C++ `DatasetRecord` (684 bytes; `viewDepthBestT`/`viewDepthBestDistance`/`viewDepthHeadroomPct` at offsets 672/676/680).
+- [x] **Stage 4 — Runtime Controller & 3D Interactive Visualization** (`NOSPNeuralIndex`, `PartitionGizmo`). Verified by `nosp_neural_index_tests` (near-to-far submission order plus `BruteForceIndex` visible-set parity) and `nosp_partition_gizmo_tests` (readout formatting, key routing, NaN safety).
+- [x] **Stage 5 — Verification, Parity & Benchmarking** (`tests/spatial/test_view_aligned_splitter.cpp`). Note that the `NOSP_EXPECT_NO_ALLOC` macro named in stage 5 below does not exist in this repository; the zero-allocation gate uses the repo's established process-wide `operator new` counter instead.
 
 ## 1. Problem Statement & Scope
 

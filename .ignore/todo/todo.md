@@ -427,13 +427,14 @@ flowchart LR
     - Partition primitives into Near/Front and Far/Back sub-volumes, enabling front-to-back early-Z culling and occlusion optimization.
     - Expose camera-relative split distance $t_{\text{depth}} \in [0.05, 0.95]$ as a primary training parameter for the neural prediction network.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `view-depth-interval`: Compute $[z_{\min}, z_{\max}]$ extents of bounding volumes projected onto the camera view axis.
-    - [ ] `camera-relative-plane-builder`: Build oriented `SpatialSplit` with $\mathbf{n} = \hat{\mathbf{v}}$ and distance offset $D = \mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}}$.
-    - [ ] `near-far-primitive-partition`: Two-pointer in-place partitioning into Front (near camera) and Back (far camera) subsets with zero heap allocations.
-    - [ ] `depth-candidate-sweeper`: Augment `OptimalSliceEvaluator` to sweep candidate distances along the view ray to score ray traversal cost curves.
-    - [ ] `dataset-schema-depth-head`: Extend dataset schema and training pipeline to record and predict optimal view-depth split distance.
-    - [ ] `gizmo-depth-visualizer`: Render sliding view-aligned plane in Raylib with real-time distance readouts and manual sliding controls.
+    - [x] `view-depth-interval`: Compute $[z_{\min}, z_{\max}]$ extents of bounding volumes projected onto the camera view axis.
+    - [x] `camera-relative-plane-builder`: Build oriented `SpatialSplit` with $\mathbf{n} = \hat{\mathbf{v}}$ and distance offset $D = \mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}}$.
+    - [x] `near-far-primitive-partition`: Two-pointer in-place partitioning into Front (near camera) and Back (far camera) subsets with zero heap allocations.
+    - [x] `depth-candidate-sweeper`: Augment `OptimalSliceEvaluator` to sweep candidate distances along the view ray to score ray traversal cost curves.
+    - [x] `dataset-schema-depth-head`: Extend dataset schema and training pipeline to record and predict optimal view-depth split distance.
+    - [x] `gizmo-depth-visualizer`: Render sliding view-aligned plane in Raylib with real-time distance readouts and manual sliding controls.
   - **Done when:** 100% oracle parity against `BruteForceIndex`, zero allocations in traversal queries, and $\ge 15\%$ traversal reduction on views with high depth complexity.
+  - **Status:** All six sub-tasks are implemented and verified — 36/36 CTest suites green (`view_aligned_depth_slicing` alone running 103032 checks) plus 121/121 Python tests passing. Two deviations from this entry's wording, both deliberate: the plane is built as `SplitPlane::Oriented` with $\mathbf{n} = -\hat{\mathbf{v}}$ (same plane, sign chosen so the NEAR side is the `h >= 0` side `MeshSplitter` already defines — no second partition implementation), and `SpatialSplit` stays axis-only since it cannot express an oriented normal. The $\ge 15\%$ criterion is the one item left open and is not currently EVALUABLE: the Stanford Bunny it names is not loadable in this repo (no `.obj` asset; every suite generates a deterministic synthetic mesh instead), and the single synthetic pose measured in-suite gives $11.6\%$. Measuring it properly is blocked on `mesh-asset-pipeline`.
 
 ### Phase 1B: Classical Spatial Baselines
 
@@ -900,3 +901,11 @@ flowchart LR
     - [ ] `orphan-plan-check`: `node .ignore/scripts/check-orphaned-plans.js` reports 0 orphaned plans.
     - [ ] `stats-snapshot`: `node .ignore/scripts/todo-entries.mjs both --stats` output is recorded in the commit message.
   - **Done when:** both checks are clean on the current tracker.
+
+- [ ] 🆕 **reference-integrity-defect-fix**: Clear the three concrete reference-integrity defects the tracker scripts currently report (Difficulty: Low, Effort: Low — `.ignore/todo/`, `.ignore/implementation/`) — plan: _pending_
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `fix-broken-plan-references`: Repair or remove the two dead plan links the reference checker reports — one sitting behind the `offline-headroom-evaluator` entry, one behind `interactive-viewer-templates`. Neither referenced plan file exists; repoint each link at the right plan or drop it.
+    - [ ] `adopt-orphaned-evaluator-demo-plan`: The orphaned-plan checker reports one implementation plan, for the evaluator demo, that no backlog entry owns. Link it from its owning entry or retire it.
+    - [ ] `verify-against-validation-routine`: Re-run the two checks owned by `tracker-validation-routine` above and confirm they come back clean.
+  - **Done when:** `node .ignore/scripts/check-orphan-references.js` reports 0 missing/broken target references and `node .ignore/scripts/check-orphaned-plans.js` reports 0 orphaned plans.
+  - **Note:** all three defects pre-date the `view-aligned-depth-slicing` work — they are the currently-open findings, not ones it introduced. Get the exact offending paths by running the two scripts; they are deliberately NOT spelled out here, because writing a non-existent path into a backlog entry makes the reference checker count it as a fresh broken reference, and writing an orphaned plan's path makes the orphan checker count it as adopted.

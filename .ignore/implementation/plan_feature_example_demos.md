@@ -1,6 +1,6 @@
 # NOSP Implementation Plan: Interactive Example Demos for Advanced Engine Features (`plan_feature_example_demos.md`)
 
-> **Plan Status:** `🟡 Planned`
+> **Plan Status:** `🔵 In Progress`
 > **Traceability Anchor:** [.ignore/architectural_solution.md §4.3](file:///c:/Users/silent/Github/NOSP-/.ignore/architectural_solution.md#4-technical-implementation-plan-in-c20--raylib) | [.agents/plan_prompt.md](file:///c:/Users/silent/Github/NOSP-/.agents/plan_prompt.md)
 > **Output Directory:** `build/examples/` (per CMake `CMAKE_RUNTIME_OUTPUT_DIRECTORY`)
 
