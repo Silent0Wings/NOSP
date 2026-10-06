@@ -10,6 +10,7 @@
 
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
+#include "../NoAllocTestHarness.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -41,27 +42,9 @@ int g_checks = 0;
     } while (0)
 
 // ---- T4/T8: process-wide heap allocation counter ---------------------------
-// Constant-initialized (valid before any dynamic init).
-static std::size_t g_allocCount = 0;
-
-} // namespace
-
-void* operator new(std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-
-namespace {
+// Provided by the shared harness (tests/NoAllocTestHarness.hpp): one counter for
+// the whole repo instead of a per-suite copy of the operator new/delete set.
+using nosp::test::g_allocCount;
 
 Camera3D MakeCamera(float px, float py, float pz, float fovy) {
     Camera3D c{};

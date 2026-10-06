@@ -19,6 +19,7 @@
 // of math (orbit pivots, centroids, bounds folds) is local.
 
 #include "nosp/neural/DynamicPartitionController.hpp"
+#include "../NoAllocTestHarness.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
@@ -60,45 +61,12 @@ int g_checks = 0;
     } while (0)
 
 // ---- process-wide heap allocation counter -----------------------------------
-// Constant-initialized (valid before any dynamic init).
-static std::size_t g_allocCount = 0;
-
-} // namespace
-
-void* operator new(std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-// Aligned overloads on top of the house pattern: BvhNode is alignas(32), so
-// vector<BvhNode> allocations go through operator new(size, align_val_t) —
-// without these the counter would silently miss exactly the node-buffer copy
-// the zero-allocation test is supposed to account for.
-void* operator new(std::size_t n, std::align_val_t) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n, std::align_val_t) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-
-namespace {
+// Provided by the shared harness (tests/NoAllocTestHarness.hpp). Its aligned
+// operator new/delete overloads are load-bearing here: BvhNode is alignas(32),
+// so vector<BvhNode> allocations go through operator new(size, align_val_t) —
+// without them the counter would silently miss exactly the node-buffer copy the
+// zero-allocation test is supposed to account for.
+using nosp::test::g_allocCount;
 
 // --- local math (headless: no raylib/raymath functions) ----------------------
 

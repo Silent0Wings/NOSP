@@ -1,4 +1,5 @@
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "../NoAllocTestHarness.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
 
 #include <algorithm>
@@ -32,48 +33,14 @@ int g_checks = 0;
     } while (0)
 
 // ---- process-wide heap allocation counter ------------------------------------
-// Same pattern as tests/spatial/test_baseline_static_partitioner.cpp: constant-
-// initialized so it is valid before any dynamic initialization runs.
-static std::size_t g_allocCount = 0;
+// Provided by the shared harness (tests/NoAllocTestHarness.hpp). Its aligned
+// operator new/delete overloads matter as much as the plain ones: a std::vector
+// of an over-aligned type bypasses operator new(std::size_t) entirely and would
+// otherwise go uncounted, so a zero-allocation claim measured without them would
+// be vacuous.
+using nosp::test::g_allocCount;
 
 constexpr float kNaN = std::numeric_limits<float>::quiet_NaN();
-
-} // namespace
-
-// Replaceable allocation functions must be declared at global scope. The
-// ALIGNED overloads matter as much as the plain ones: a std::vector of an
-// over-aligned type (or any aligned allocation a future revision adds) bypasses
-// operator new(std::size_t) entirely and would otherwise go uncounted, so a
-// zero-allocation claim measured without them would be vacuous.
-void* operator new(std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new(std::size_t n, std::align_val_t) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n, std::align_val_t) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-
-namespace {
 
 // Frustum plane helper
 Frustum MakeBoxFrustum(Vector3 center, float halfExt) {

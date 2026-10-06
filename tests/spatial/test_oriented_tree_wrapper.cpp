@@ -19,6 +19,7 @@
 #include "nosp/spatial/OrientedTreeWrapper.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "../NoAllocTestHarness.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -57,26 +58,10 @@ int g_checks = 0;
         }                                                                            \
     } while (0)
 
-// ---- process-wide heap allocation counter (profiler/baseline-suite copy) -----
-// Constant-initialized (valid before any dynamic init).
-static std::size_t g_allocCount = 0;
-
-} // namespace
-
-void* operator new(std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
+// ---- process-wide heap allocation counter -----------------------------------
+// Provided by the shared harness (tests/NoAllocTestHarness.hpp): one counter for
+// the whole repo instead of a per-suite copy of the operator new/delete set.
+using nosp::test::g_allocCount;
 
 // ---------------------------------------------------------------------------
 // Test-local hierarchical SpatialIndex: a median-split AABB tree over the
@@ -240,8 +225,6 @@ private:
     std::vector<std::uint32_t> order_;
     std::vector<Node> nodes_;
 };
-
-namespace {
 
 // --- test constants ----------------------------------------------------------
 constexpr int kFrusta = 128;      // seeded frusta per parity sweep

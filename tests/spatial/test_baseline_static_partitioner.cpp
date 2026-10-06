@@ -18,6 +18,7 @@
 // meaningful if the oracle and the backends see byte-equal inputs.
 
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "../NoAllocTestHarness.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -51,27 +52,10 @@ int g_checks = 0;
     } while (0)
 
 // ---- T4: process-wide heap allocation counter --------------------------------
-// Constant-initialized (valid before any dynamic init) — profiler-suite copy.
-static std::size_t g_allocCount = 0;
-
-} // namespace
-
-void* operator new(std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-
-namespace {
+// Provided by the shared harness (tests/NoAllocTestHarness.hpp): one counter
+// definition for the whole repo instead of a per-suite copy of the global
+// operator new/delete replacements.
+using nosp::test::g_allocCount;
 
 // --- test constants ----------------------------------------------------------
 constexpr int   kFrusta       = 256;   // seeded frusta per scene (plan §5 T2)

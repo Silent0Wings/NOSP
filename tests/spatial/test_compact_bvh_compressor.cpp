@@ -2,6 +2,7 @@
 // Plan: .ignore/implementation/plan_compact_bvh_compressor.md Stage 3
 
 #include "nosp/spatial/CompactBVHCompressor.hpp"
+#include "../NoAllocTestHarness.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -18,6 +19,10 @@ using nosp::spatial::DecodeNodes;
 using nosp::spatial::FlatBVH;
 using nosp::spatial::QuantizedAABB16;
 
+// Allocation counter provided by the shared harness (tests/NoAllocTestHarness.hpp):
+// one process-wide counter shared by every suite instead of a per-file copy.
+using nosp::test::g_allocCount;
+
 namespace {
 
 int g_failures = 0;
@@ -32,41 +37,7 @@ int g_checks = 0;
         }                                                                            \
     } while (0)
 
-// Allocation counter pattern from test_dynamic_partition_controller.cpp lines 64-95
-static std::size_t g_allocCount = 0;
-
 } // namespace
-
-// Replaceable allocation functions must be declared at global scope; both GCC
-// and MSVC reject them inside an anonymous namespace. The counter above has
-// internal linkage and is still visible to these definitions.
-void* operator new(std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new(std::size_t n, std::align_val_t) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n, std::align_val_t) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
 
 // ============================================================================
 // Static Assertion Tests

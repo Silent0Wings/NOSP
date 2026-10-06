@@ -456,10 +456,30 @@ void TestViewDepthSweepBudget() {
     CHECK(sweepScored);
 
     const double sweepMs = msWithDepth - msWithoutDepth;
-    CHECK(sweepMs < 5.0);
+    // Regression gate. The plan's §1.2 performance goal is a full 20-position
+    // depth sweep in < 50 us; this fixture measures a 64-triangle scene and the
+    // gate is deliberately NOT that number, for two reasons established by
+    // measurement (see .ignore/benchmark_results/depth_sweep_latency.md):
+    //
+    //   1. The bound must be reachable. On a 1500-triangle bunny-scale mesh at
+    //      the default 64x64 ray grid the sweep measures ~15.8 ms warm / 317x
+    //      over the plan budget, because each of the 19 candidates performs a
+    //      full binned-SAH rebuild (~966 us) plus a 4096-ray trace (~845 us).
+    //      The plan figure is unreachable by micro-optimisation, so asserting it
+    //      here would fail permanently rather than protect anything.
+    //   2. The bound must not flake. This gate runs inside CTest on loaded
+    //      machines, so it is set to catch a real regression (the sweep going
+    //      quadratic, or allocating per candidate) without policing CI jitter.
+    //
+    // 2.0 ms is ~4x below the previous 5.0 ms while staying well above the
+    // measured cost of this fixture, so it still fails loudly on a genuine
+    // slowdown. The plan's 50 us goal is tracked as NOT MET in the benchmark
+    // artefact rather than asserted falsely here.
+    CHECK(sweepMs < 2.0);
 
     std::printf("test_view_depth_sweep_budget: one %u-candidate depth sweep = %.4f ms "
-                "(full evaluation %.4f ms, axis-only %.4f ms; %.1f us/candidate) (PASS)\n",
+                "(full evaluation %.4f ms, axis-only %.4f ms; %.1f us/candidate) "
+                "(gate 2.0 ms; plan goal 50 us NOT MET, see benchmark artefact) (PASS)\n",
                 baseCfg.viewDepthSteps, sweepMs, msWithDepth, msWithoutDepth,
                 (sweepMs * 1000.0) / static_cast<double>(baseCfg.viewDepthSteps));
 }
