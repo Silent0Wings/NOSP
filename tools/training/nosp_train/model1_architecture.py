@@ -113,13 +113,27 @@ if TORCH_AVAILABLE:
 
     class Model1ResMLP(nn.Module):
         """
-        Fourier encoder -> residual MLP trunk -> (axis_logits[3], offset[1]).
+        Fourier encoder -> residual MLP trunk
+        -> (axis_logits[3], offset[1], depth_t[1]).
 
         `offset` is a scaled sigmoid, so the head can only emit the interior of
         the build's split range (OFFSET_MIN, OFFSET_MAX); the training script
         clamps its targets to the same band so prediction and label always live
         in the same domain.
+
+        `depth_t` is the camera-relative view-aligned split position, squashed
+        into [VIEW_DEPTH_T_MIN, VIEW_DEPTH_T_MAX] on the same principle. It is a
+        THIRD output rather than a wider axis head so the exported ONNX graph
+        can keep `axis_logits` at 3 wide and add `view_depth_distance` beside
+        `split_offset`.
         """
+
+        # Mirrors kMinViewDepthT/kMaxViewDepthT from
+        # include/nosp/spatial/ViewAlignedSplitter.hpp: a split at either band
+        # end collapses the partition to one side, so the head must not be able
+        # to reach them.
+        VIEW_DEPTH_T_MIN = 0.05
+        VIEW_DEPTH_T_MAX = 0.95
 
         def __init__(self,
                      input_dim: int = POSE_DIM,
@@ -129,7 +143,9 @@ if TORCH_AVAILABLE:
                      include_raw: bool = True,
                      num_axes: int = AXIS_CLASSES,
                      offset_min: float = OFFSET_MIN,
-                     offset_max: float = OFFSET_MAX):
+                     offset_max: float = OFFSET_MAX,
+                     depth_min: float = VIEW_DEPTH_T_MIN,
+                     depth_max: float = VIEW_DEPTH_T_MAX):
             super().__init__()
             if depth < 1:
                 raise ValueError("depth must be >= 1")
@@ -141,6 +157,8 @@ if TORCH_AVAILABLE:
                 raise ValueError("num_axes must be >= 2")
             if not (0.0 <= offset_min < offset_max <= 1.0):
                 raise ValueError("need 0 <= offset_min < offset_max <= 1")
+            if not (0.0 <= depth_min < depth_max <= 1.0):
+                raise ValueError("need 0 <= depth_min < depth_max <= 1")
 
             self.input_dim = int(input_dim)
             self.hidden_width = int(hidden_width)
@@ -150,6 +168,9 @@ if TORCH_AVAILABLE:
             self.offset_min = float(offset_min)
             self.offset_max = float(offset_max)
             self.offset_span = self.offset_max - self.offset_min
+            self.depth_min = float(depth_min)
+            self.depth_max = float(depth_max)
+            self.depth_span = self.depth_max - self.depth_min
 
             self.encoder = PoseFourierEncoder(fourier_bands, self.input_dim,
                                               include_raw)
@@ -159,9 +180,11 @@ if TORCH_AVAILABLE:
             self.trunk_norm = nn.LayerNorm(self.hidden_width)
             self.axis_head = nn.Linear(self.hidden_width, self.num_axes)
             self.offset_head = nn.Linear(self.hidden_width, 1)
+            self.depth_head = nn.Linear(self.hidden_width, 1)
 
-        def forward(self, pose: "torch.Tensor"
-                    ) -> Tuple["torch.Tensor", "torch.Tensor"]:
+        def forward(self, pose: "torch.Tensor") -> Tuple["torch.Tensor",
+                                                         "torch.Tensor",
+                                                         "torch.Tensor"]:
             h = self.stem(self.encoder(pose))
             for block in self.blocks:
                 h = block(h)
@@ -169,15 +192,18 @@ if TORCH_AVAILABLE:
             axis_logits = self.axis_head(h)
             offset = self.offset_min + self.offset_span * torch.sigmoid(
                 self.offset_head(h))
-            return axis_logits, offset
+            depth_t = self.depth_min + self.depth_span * torch.sigmoid(
+                self.depth_head(h))
+            return axis_logits, offset, depth_t
 
         @torch.no_grad()
         def predict(self, pose: "torch.Tensor") -> Dict[str, "torch.Tensor"]:
-            logits, offset = self.forward(pose)
+            logits, offset, depth_t = self.forward(pose)
             return {"axis_logits": logits,
                     "axis_probs": torch.softmax(logits, dim=1),
                     "axis": logits.argmax(dim=1),
-                    "offset": offset}
+                    "offset": offset,
+                    "depth_t": depth_t}
 
 
 def build_model(input_dim: int = POSE_DIM,

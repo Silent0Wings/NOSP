@@ -328,17 +328,22 @@ def test_split_resmlp_forward_shapes_and_offset_open_interval(config):
     model = model1.model_from_config(config)
     pose = torch.randn(8, POSE_DIM)
 
-    logits, offset = model(pose)
+    logits, offset, depth_t = model(pose)
     assert logits.shape == (8, AXIS_COUNT)
     assert offset.shape == (8, 1)
     assert float(offset.detach().min()) > 0.0
     assert float(offset.detach().max()) < 1.0
+    # View-aligned depth head: one slider value per pose, inside its band.
+    assert depth_t.shape == (8, 1)
+    assert float(depth_t.detach().min()) >= model1.VIEW_DEPTH_T_MIN
+    assert float(depth_t.detach().max()) <= model1.VIEW_DEPTH_T_MAX
 
     pred = model.predict(pose)
-    assert set(pred) == {"axis_logits", "axis_probs", "axis", "offset"}
+    assert set(pred) == {"axis_logits", "axis_probs", "axis", "offset", "depth_t"}
     assert torch.equal(pred["axis"], pred["axis_logits"].argmax(dim=1))
     assert torch.allclose(pred["axis_probs"].sum(dim=1), torch.ones(8), atol=1e-5)
     assert torch.equal(pred["offset"], offset)
+    assert torch.equal(pred["depth_t"], depth_t)
 
 
 def test_model_from_config_honours_encoding_ablation(tmp_path, dataset_file):
@@ -355,11 +360,11 @@ def test_model_from_config_honours_encoding_ablation(tmp_path, dataset_file):
     assert ablated.stem.in_features == POSE_DIM
     assert ablated.stem.in_features != enabled.stem.in_features
 
-    # The ablated model still propagates and trains.
+    # The ablated model still propagates and trains across all three heads.
     pose = torch.randn(4, POSE_DIM, requires_grad=True)
-    logits, offset = disabled(pose)
+    logits, offset, depth_t = disabled(pose)
     assert logits.shape == (4, AXIS_COUNT)
-    (logits.sum() + offset.sum()).backward()
+    (logits.sum() + offset.sum() + depth_t.sum()).backward()
     assert disabled.stem.weight.grad is not None
     assert pose.grad is not None
 
@@ -485,12 +490,15 @@ def test_build_data_and_split_dataset_contract(config):
     assert len(train) == len(bundle.splits["train"])
 
     item = train[0]
-    assert set(item) == {"pose", "axis", "offset", "costs", "best_cost", "soft"}
+    assert set(item) == {"pose", "axis", "offset", "costs", "best_cost", "soft",
+                         "depth"}
     assert item["pose"].shape == (POSE_DIM,)
     assert item["axis"].dim() == 0 and item["axis"].dtype == torch.int64
     assert item["offset"].shape == (1,)
     assert item["costs"].shape == (CANDIDATE_COUNT,)
     assert item["soft"].shape == (CANDIDATE_COUNT,)
+    # Scalar view-aligned slider label, carried raw (masking is the loss's job).
+    assert item["depth"].dim() == 0 and item["depth"].dtype == torch.float32
     assert int(item["axis"]) == int(bundle.prepared.records["bestAxis"]
                                     [bundle.splits["train"][0]])
 

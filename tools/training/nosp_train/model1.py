@@ -78,6 +78,25 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 GATE_AXIS_ACCURACY = 0.90
 GATE_OFFSET_MAE = 0.05
 
+# View-aligned depth slider band. Mirrors kMinViewDepthT/kMaxViewDepthT from
+# include/nosp/spatial/ViewAlignedSplitter.hpp; the depth head is squashed into
+# this band so it can only emit physically admissible split positions (a split
+# at either extreme degenerates to "everything on one side").
+VIEW_DEPTH_T_MIN = 0.05
+VIEW_DEPTH_T_MAX = 0.95
+
+# Mode label for the view-aligned family. `bestAxis` keeps 0/1/2 for the
+# axis-aligned family because its ONNX output is a 3-wide head and that contract
+# must not move, so the fourth class is derived here instead: the view-aligned
+# family wins a viewpoint when its headroom beats the axis family's.
+VIEW_DEPTH_MODE = 3
+
+# REPORTING threshold for the depth-mae metric only. Deliberately generous: the
+# label is new and its cost landscape is not characterised across real datasets
+# yet, so it must never fail a run. It exists to put the metric beside the axis
+# and offset gates that do gate.
+GATE_DEPTH_MAE_REPORT = 0.35
+
 LOSS_KINDS = ("hard_ce", "soft_ce", "expected_cost", "multi_task")
 
 
@@ -127,6 +146,10 @@ if TORCH_AVAILABLE:
             self.axes = np.asarray(sub["bestAxis"], dtype=np.int64)
             self.offsets = np.asarray(sub["bestT"], dtype=np.float32).reshape(-1, 1)
             self.best_cost = np.asarray(sub["bestCost"], dtype=np.float32).reshape(-1)
+            # View-aligned depth target, carried RAW. A non-finite value is a
+            # legitimately unlabelled viewpoint and must reach the loss intact so
+            # masked_smooth_l1 can drop that row instead of regressing against 0.
+            self.depths = np.asarray(sub["viewDepthBestT"], dtype=np.float32).reshape(-1)
             self.soft = (None if soft_labels is None
                          else np.asarray(soft_labels[self.indices], dtype=np.float32))
             if self.costs.shape[1] != CANDIDATE_COUNT:
@@ -146,6 +169,9 @@ if TORCH_AVAILABLE:
                 # from the labeler's own optimum, not from a re-scan of the grid, so
                 # a degenerate/invalid candidate vector cannot silently rescale it.
                 "best_cost": torch.tensor(float(self.best_cost[i]), dtype=torch.float32),
+                # View-aligned depth target, unmasked here: the masking decision
+                # belongs to the loss (losses.masked_smooth_l1), not the loader.
+                "depth": torch.tensor(float(self.depths[i]), dtype=torch.float32),
             }
             if self.soft is not None:
                 item["soft"] = torch.from_numpy(self.soft[i])
@@ -307,12 +333,22 @@ if TORCH_AVAILABLE:
 
     class SplitResMLP(nn.Module):
         """
-        Fourier encoder -> residual MLP trunk -> (axis_logits[3], offset[1]).
+        Fourier encoder -> residual MLP trunk
+        -> (axis_logits[3], offset[1], depth_t[1]).
 
         `offset` is a sigmoid, so the head can only emit the interior of the
         build's split range (0, 1); the runtime additionally clamps to
         [0.05, 0.95], and a prediction outside that band means a broken head
         rather than something to silently fix here.
+
+        `depth_t` is the camera-relative view-aligned split position, squashed
+        into [VIEW_DEPTH_T_MIN, VIEW_DEPTH_T_MAX] instead of (0, 1): both band
+        ends are known a priori to collapse the split to one side, so the head
+        should never have to learn to avoid them.
+
+        `depth_t` is a THIRD return value rather than a wider axis head because
+        the exported ONNX graph keeps `axis_logits` at 3 wide (an existing
+        contract other code reads) and adds `view_depth_distance` beside it.
         """
 
         def __init__(self,
@@ -330,21 +366,27 @@ if TORCH_AVAILABLE:
             self.trunk_norm = nn.LayerNorm(hidden_width)
             self.axis_head = nn.Linear(hidden_width, AXIS_COUNT)
             self.offset_head = nn.Linear(hidden_width, 1)
+            self.depth_head = nn.Linear(hidden_width, 1)
 
-        def forward(self, pose: "torch.Tensor") -> Tuple["torch.Tensor", "torch.Tensor"]:
+        def forward(self, pose: "torch.Tensor"
+                    ) -> Tuple["torch.Tensor", "torch.Tensor", "torch.Tensor"]:
             h = self.stem(self.encoder(pose))
             for block in self.blocks:
                 h = block(h)
             h = self.trunk_norm(h)
-            return self.axis_head(h), torch.sigmoid(self.offset_head(h))
+            span = float(VIEW_DEPTH_T_MAX - VIEW_DEPTH_T_MIN)
+            return (self.axis_head(h),
+                    torch.sigmoid(self.offset_head(h)),
+                    float(VIEW_DEPTH_T_MIN) + span * torch.sigmoid(self.depth_head(h)))
 
         @torch.no_grad()
         def predict(self, pose: "torch.Tensor") -> Dict[str, "torch.Tensor"]:
-            logits, offset = self.forward(pose)
+            logits, offset, depth_t = self.forward(pose)
             return {"axis_logits": logits,
                     "axis_probs": torch.softmax(logits, dim=1),
                     "axis": logits.argmax(dim=1),
-                    "offset": offset}
+                    "offset": offset,
+                    "depth_t": depth_t}
 
 
 def model_from_config(config: ExperimentConfig, in_dim: int = POSE_DIM) -> "nn.Module":
@@ -374,11 +416,21 @@ def compute_loss(kind: str,
                  batch: Mapping[str, "torch.Tensor"],
                  t_grid: "torch.Tensor",
                  tau: float = 1.0,
-                 lambda_offset: float = 1.0) -> Tuple["torch.Tensor", Dict[str, float]]:
+                 lambda_offset: float = 1.0,
+                 depth: Optional["torch.Tensor"] = None,
+                 lambda_depth: float = 1.0) -> Tuple["torch.Tensor", Dict[str, float]]:
     """
-    Multi-task objective. Returns (total, parts) where `parts` holds the
-    detached scalars for the epoch log, so a run's metrics.csv records which
-    term moved rather than only the sum.
+    Multi-task objective
+
+        L = L_mode + lambda_offset * L_axis_offset
+            + lambda_depth * SmoothL1(t_depth_pred, t_depth_gt) + L_cost
+
+    Returns (total, parts) where `parts` holds the detached scalars for the
+    epoch log, so a run's metrics.csv records which term moved rather than only
+    the sum.
+
+    `depth` is OPTIONAL: callers that drive only the axis/offset pair keep
+    working untouched, and the depth term then contributes exactly zero.
     """
     _torch_guard()
     if kind not in LOSS_KINDS:
@@ -404,6 +456,17 @@ def compute_loss(kind: str,
     parts["ce"] = float(ce.detach())
     parts["offset"] = float(reg.detach())
 
+    # View-aligned depth term. MASKED, never defaulted: a viewpoint with no
+    # usable depth label has to contribute zero gradient to the depth head
+    # rather than teach it to emit the field's zero default. An all-masked batch
+    # returns a graph-connected zero, so backward() stays safe.
+    if depth is not None:
+        target_depth = batch["depth"].reshape(-1)
+        dreg = losses_mod.masked_smooth_l1(depth.reshape(-1), target_depth)
+    else:
+        dreg = torch.zeros((), dtype=axis_logits.dtype, device=axis_logits.device)
+    parts["depth"] = float(dreg.detach())
+
     if kind in ("expected_cost", "multi_task"):
         probs = torch.softmax(axis_logits, dim=1)
         per_axis_cost = losses_mod.interpolated_offset_cost(costs, offset, axis=None)
@@ -413,8 +476,34 @@ def compute_loss(kind: str,
     else:
         ec = torch.zeros((), dtype=axis_logits.dtype, device=axis_logits.device)
 
-    total = ce + float(lambda_offset) * reg + ec
+    total = ce + float(lambda_offset) * reg + ec + float(lambda_depth) * dreg
     return total, parts
+
+
+# ---------------------------------------------------------------------------
+# Derived mode label (axis-aligned family vs view-aligned family)
+# ---------------------------------------------------------------------------
+
+def view_depth_mode_label(records: np.ndarray) -> np.ndarray:
+    """
+    Which family won each viewpoint: VIEW_DEPTH_MODE (3) when the view-aligned
+    family's headroom beats the axis-aligned family's, else `bestAxis`.
+
+    Derived rather than stored: the on-disk record already carries both
+    headrooms, and widening `bestAxis` past 0/1/2 would break its existing
+    consumers and the 3-wide axis head's ONNX contract. This is the target for
+    a future mode-classification head (plan stage 3, item 1, head A).
+    """
+    axis = np.asarray(records["bestAxis"], dtype=np.int64)
+    view_headroom = np.asarray(records["viewDepthHeadroomPct"], dtype=np.float64)
+    axis_headroom = np.asarray(records["headroomPct"], dtype=np.float64)
+    out = axis.copy()
+    # Non-finite headrooms never win: an unusable label must not silently
+    # promote the view-aligned family.
+    wins = (np.isfinite(view_headroom) & np.isfinite(axis_headroom)
+            & (view_headroom > axis_headroom))
+    out[wins] = VIEW_DEPTH_MODE
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -427,11 +516,17 @@ def evaluate(model: "nn.Module",
              tau: float = 1.0,
              lambda_offset: float = 1.0,
              loss_kind: str = "hard_ce",
-             device: Optional["torch.device"] = None) -> Dict[str, float]:
+             device: Optional["torch.device"] = None,
+             lambda_depth: float = 1.0) -> Dict[str, float]:
     """
     Split-level metrics. `expected_cost_ratio` is the deployment objective
     (mean E[C]/C_best at the predicted (axis distribution, t_hat)); the plan's
     gates read `axis_accuracy` and `offset_mae`.
+
+    `depth_mae` is the view-aligned split-position error, averaged over the
+    rows that actually carry a label — unlabelled rows are excluded from BOTH
+    the numerator and the denominator, so a sparse label cannot look better
+    (or worse) than it is.
     """
     _torch_guard()
     device = device or torch.device("cpu")
@@ -444,19 +539,30 @@ def evaluate(model: "nn.Module",
     ec_sum = 0.0
     loss_sum = 0.0
     oracle_sum = 0.0
+    depth_abs_err = 0.0
+    depth_n = 0
 
     with torch.no_grad():
         for batch in loader:
             batch = {k: v.to(device) for k, v in batch.items()}
-            logits, offset = model(batch["pose"])
+            logits, offset, depth_t = model(batch["pose"])
             total, _ = compute_loss(loss_kind, logits, offset, batch, t_tensor,
-                                    tau=tau, lambda_offset=lambda_offset)
+                                    tau=tau, lambda_offset=lambda_offset,
+                                    depth=depth_t, lambda_depth=lambda_depth)
             b = batch["pose"].shape[0]
             loss_sum += float(total) * b
 
             pred_axis = logits.argmax(dim=1)
             correct += int((pred_axis == batch["axis"].reshape(-1)).sum())
             abs_err += float((offset - batch["offset"].reshape(-1, 1)).abs().sum())
+
+            target_depth = batch["depth"].reshape(-1)
+            valid_depth = torch.isfinite(target_depth)
+            if bool(valid_depth.any()):
+                depth_abs_err += float(
+                    (depth_t.reshape(-1)[valid_depth]
+                     - target_depth[valid_depth]).abs().sum())
+                depth_n += int(valid_depth.sum())
 
             probs = torch.softmax(logits, dim=1)
             per_axis_cost = losses_mod.interpolated_offset_cost(
@@ -472,6 +578,10 @@ def evaluate(model: "nn.Module",
         "loss": loss_sum / n,
         "axis_accuracy": correct / n,
         "offset_mae": abs_err / n,
+        # NaN when no row carried a depth label, which is the honest signal
+        # here rather than a 0.0 that would read as "perfect".
+        "depth_mae": (depth_abs_err / depth_n) if depth_n > 0 else float("nan"),
+        "depth_labeled": depth_n,
         "expected_cost_ratio": ec_sum / n,
         "oracle_cost_ratio": oracle_sum / n,
         "samples": n,
@@ -480,9 +590,17 @@ def evaluate(model: "nn.Module",
 
 @dataclass
 class GateResult:
-    """Plan §3 acceptance: axis accuracy > 0.90 and offset MAE < 0.05."""
+    """
+    Plan §3 acceptance: axis accuracy > 0.90 and offset MAE < 0.05.
+
+    `depth_mae` is REPORTED alongside the gates but never gates: the
+    view-aligned label is too new for a hard threshold to mean anything (see
+    GATE_DEPTH_MAE_REPORT). It is NaN when the evaluation set carried no depth
+    labels at all, which is the honest signal rather than a flattering 0.0.
+    """
     axis_accuracy: float
     offset_mae: float
+    depth_mae: float = float("nan")
     failures: List[str] = field(default_factory=list)
 
     @property
@@ -492,8 +610,10 @@ class GateResult:
     def as_dict(self) -> Dict[str, Any]:
         return {"axis_accuracy": self.axis_accuracy,
                 "offset_mae": self.offset_mae,
+                "depth_mae": self.depth_mae,
                 "axis_accuracy_gate": GATE_AXIS_ACCURACY,
                 "offset_mae_gate": GATE_OFFSET_MAE,
+                "depth_mae_report_gate": GATE_DEPTH_MAE_REPORT,
                 "passed": self.passed,
                 "failures": list(self.failures)}
 
@@ -508,7 +628,11 @@ def check_acceptance(metrics: Mapping[str, float],
         failures.append(f"axis accuracy {acc:.4f} is not > {axis_gate:.2f}")
     if not mae < mae_gate:
         failures.append(f"offset MAE {mae:.4f} is not < {mae_gate:.2f}")
-    return GateResult(axis_accuracy=acc, offset_mae=mae, failures=failures)
+    # Reported only, deliberately NOT a gate: a dataset with no depth labels at
+    # all yields NaN here and must not fail the run.
+    depth_mae = float(metrics.get("depth_mae", float("nan")))
+    return GateResult(axis_accuracy=acc, offset_mae=mae, depth_mae=depth_mae,
+                      failures=failures)
 
 
 def offset_ambiguity_report(bundle: DataBundle, tau: float = 1.0) -> Dict[str, Any]:
@@ -614,6 +738,8 @@ class TrainingSession:
         self.loss_kind = str(loss_cfg["kind"])
         self.tau = float(loss_cfg["tau"])
         self.lambda_offset = float(loss_cfg["lambda_offset"])
+        # Absent from older configs, so it must default rather than KeyError.
+        self.lambda_depth = float(loss_cfg.get("lambda_depth", 1.0))
         self.t_grid = torch.as_tensor(self.bundle.t_grid, dtype=torch.float32,
                                       device=self.device)
 
@@ -635,9 +761,9 @@ class TrainingSession:
         }
 
     DETAIL_FIELDS = ("epoch", "lr", "train_loss", "train_ce", "train_offset",
-                     "train_expected_cost", "val_loss", "val_axis_accuracy",
-                     "val_offset_mae", "val_expected_cost_ratio",
-                     "val_oracle_cost_ratio")
+                     "train_depth", "train_expected_cost", "val_loss",
+                     "val_axis_accuracy", "val_offset_mae", "val_depth_mae",
+                     "val_expected_cost_ratio", "val_oracle_cost_ratio")
 
     def _log_details(self, ctx: Mapping[str, Any], epoch: int,
                      train: Mapping[str, float], val: Mapping[str, float]) -> None:
@@ -656,10 +782,12 @@ class TrainingSession:
                 f"{train['loss']:.8g}",
                 f"{train.get('ce', float('nan')):.8g}",
                 f"{train.get('offset', float('nan')):.8g}",
+                f"{train.get('depth', float('nan')):.8g}",
                 f"{train.get('expected_cost', float('nan')):.8g}",
                 f"{val['loss']:.8g}",
                 f"{val['axis_accuracy']:.8g}",
                 f"{val['offset_mae']:.8g}",
+                f"{val['depth_mae']:.8g}",
                 f"{val['expected_cost_ratio']:.8g}",
                 f"{val['oracle_cost_ratio']:.8g}",
             ])
@@ -675,10 +803,12 @@ class TrainingSession:
         for batch in self.train_loader:
             batch = {k: v.to(self.device) for k, v in batch.items()}
             self.optimizer.zero_grad(set_to_none=True)
-            logits, offset = self.model(batch["pose"])
+            logits, offset, depth_t = self.model(batch["pose"])
             total, parts = compute_loss(self.loss_kind, logits, offset, batch,
                                         self.t_grid, tau=self.tau,
-                                        lambda_offset=self.lambda_offset)
+                                        lambda_offset=self.lambda_offset,
+                                        depth=depth_t,
+                                        lambda_depth=self.lambda_depth)
             total.backward()
             self.optimizer.step()
 
@@ -694,7 +824,8 @@ class TrainingSession:
                   "test": self.test_loader}[name]
         return evaluate(self.model, loader, self.bundle.t_grid, tau=self.tau,
                         lambda_offset=self.lambda_offset,
-                        loss_kind=self.loss_kind, device=self.device)
+                        loss_kind=self.loss_kind, device=self.device,
+                        lambda_depth=self.lambda_depth)
 
     def evaluate_test(self) -> Dict[str, float]:
         return self.evaluate_split("test")

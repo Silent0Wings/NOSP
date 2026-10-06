@@ -106,7 +106,7 @@ def dataset_file(tmp_path):
 def test_read_dataset_roundtrip(dataset_file):
     path, records, _, _ = dataset_file
     header, loaded = read_dataset(path)
-    assert header.version == 1
+    assert header.version == 2
     assert header.record_count == N_VIEWS
     assert len(loaded) == N_VIEWS
     assert loaded.dtype == DATASET_RECORD_DTYPE

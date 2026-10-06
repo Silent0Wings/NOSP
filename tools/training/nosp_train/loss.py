@@ -37,12 +37,14 @@ class HybridMultiTaskLoss(nn.Module):
         warmup_epochs: int = 5,
         total_epochs: int = 30,
         temperature: float = 1.0,
+        lambda_depth: float = 1.0,
     ) -> None:
         super().__init__()
         self.lambda_offset = float(lambda_offset)
         self.warmup_epochs = int(warmup_epochs)
         self.total_epochs = int(total_epochs)
         self.temperature = float(temperature)
+        self.lambda_depth = float(lambda_depth)
 
     def get_alpha(self, current_epoch: int) -> float:
         """
@@ -109,9 +111,17 @@ class HybridMultiTaskLoss(nn.Module):
         target_offset: torch.Tensor,
         candidate_costs: Optional[torch.Tensor] = None,
         current_epoch: int = 0,
+        depth_pred: Optional[torch.Tensor] = None,
+        target_depth: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, dict]:
         """
         Compute total loss with dynamic curriculum blending.
+
+        The view-aligned depth term is ADDED to the blended total rather than
+        folded into it: it is a supervised label with no cost-aware analogue on
+        this grid, so it must keep training through the cost-aware phase at a
+        weight that does not move with `alpha`. Both depth arguments are
+        optional, so the axis/offset-only callers keep working unchanged.
         """
         warmup_loss, ce_loss, l1_loss = self.compute_warmup_loss(
             axis_logits, offset_pred, target_axis, target_offset
@@ -126,11 +136,22 @@ class HybridMultiTaskLoss(nn.Module):
             cost_loss = torch.tensor(0.0, device=axis_logits.device)
             total_loss = warmup_loss
 
+        # Imported lazily: `losses` is the shared primitive module and must not
+        # form an import cycle with this older loss class.
+        if depth_pred is not None and target_depth is not None:
+            from nosp_train.losses import masked_smooth_l1
+            depth_loss = masked_smooth_l1(depth_pred.reshape(-1),
+                                          target_depth.reshape(-1))
+            total_loss = total_loss + self.lambda_depth * depth_loss
+        else:
+            depth_loss = torch.tensor(0.0, device=axis_logits.device)
+
         metrics = {
             "loss_total": total_loss.item(),
             "loss_ce": ce_loss.item(),
             "loss_smooth_l1": l1_loss.item(),
             "loss_cost": cost_loss.item() if isinstance(cost_loss, torch.Tensor) else 0.0,
+            "loss_depth": depth_loss.item() if isinstance(depth_loss, torch.Tensor) else 0.0,
             "alpha": alpha,
         }
         return total_loss, metrics

@@ -165,16 +165,38 @@ def compute_loss(axis_logits: "torch.Tensor",
                  target_offset: "torch.Tensor",
                  lambda_offset: float = 1.0,
                  offset_min: float = OFFSET_MIN,
-                 offset_max: float = OFFSET_MAX) -> Tuple["torch.Tensor", Dict[str, float]]:
+                 offset_max: float = OFFSET_MAX,
+                 depth: "Optional[torch.Tensor]" = None,
+                 target_depth: "Optional[torch.Tensor]" = None,
+                 lambda_depth: float = 1.0) -> Tuple["torch.Tensor", Dict[str, float]]:
     """
     Multi-task objective: cross-entropy over the 3 split axes plus
-    lambda * SmoothL1 over the (band-clamped) offset. Returns (total, parts)
-    where `parts` holds the detached per-term scalars for the epoch log.
+    lambda * SmoothL1 over the (band-clamped) offset, plus the view-aligned
+    depth term when the caller has labels for it.
+
+    Returns (total, parts) where `parts` holds the detached per-term scalars for
+    the epoch log. Both depth arguments are optional: this trainer's loaders
+    carry no depth label today, so the term contributes exactly zero here and
+    the depth head stays untrained rather than being taught a constant.
+
+    The depth term is MASKED, not defaulted - an unlabelled row must contribute
+    no gradient at all.
     """
     ce = F.cross_entropy(axis_logits, axis.reshape(-1).long())
     reg = F.smooth_l1_loss(offset, _clamp_target(target_offset, offset_min, offset_max))
+    if depth is not None and target_depth is not None:
+        from nosp_train.losses import masked_smooth_l1
+        dreg = masked_smooth_l1(depth.reshape(-1), target_depth.reshape(-1))
+        parts = {"ce": float(ce.detach()), "offset": float(reg.detach()),
+                 "depth": float(dreg.detach())}
+    else:
+        dreg = None
+        parts = {"ce": float(ce.detach()), "offset": float(reg.detach()),
+                 "depth": 0.0}
     total = ce + float(lambda_offset) * reg
-    return total, {"ce": float(ce.detach()), "offset": float(reg.detach())}
+    if dreg is not None:
+        total = total + float(lambda_depth) * dreg
+    return total, parts
 
 
 def evaluate(model: "Model1ResMLP",
@@ -195,7 +217,9 @@ def evaluate(model: "Model1ResMLP",
             pose = pose.to(device)
             axis = axis.to(device)
             target = target.to(device)
-            logits, offset = model(pose)
+            # depth_t is unused here: this loader carries no depth label, so the
+            # depth head is simply not trained by this path.
+            logits, offset, _depth_t = model(pose)
             total, parts = compute_loss(logits, offset, axis, target,
                                         lambda_offset=lambda_offset,
                                         offset_min=offset_min, offset_max=offset_max)
@@ -382,7 +406,9 @@ def train(args: TrainArgs) -> Dict[str, Any]:
             axis = axis.to(device)
             target = target.to(device)
             optimizer.zero_grad(set_to_none=True)
-            logits, offset = model(pose)
+            # depth_t is unused here: this loader carries no depth label, so the
+            # depth head is simply not trained by this path.
+            logits, offset, _depth_t = model(pose)
             total, parts = compute_loss(logits, offset, axis, target,
                                         lambda_offset=args.lambda_offset,
                                         offset_min=args.offset_min,
