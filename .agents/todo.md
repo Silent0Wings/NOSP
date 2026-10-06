@@ -57,7 +57,7 @@
 - [x] **model1-generalizer-trainer**: Standalone PyTorch training script with hybrid loss (`tools/training/train_model1.py`, `tools/training/nosp_train/loss.py`)
 - [x] **offline-headroom-evaluator**: Headless CLI tool re-scoring predicted splits vs brute-force optimum (`include/nosp/spatial/HeadroomEvaluator.hpp`, `src/spatial/HeadroomEvaluator.cpp`)
 - [x] **ablation-study-matrix**: Systematic ablation matrix runner (`tools/training/nosp_train/ablations.py`, `tools/training/run_ablations.py`)
-- [ ] **view-aligned-depth-training**: Multi-head model architecture and loss training for camera-relative split distance (`tools/training/nosp_train/model1.py`, `tools/training/train_model1.py`)
+- [x] **view-aligned-depth-training**: Multi-head model architecture and loss training for camera-relative split distance (`tools/training/nosp_train/model1.py`, `tools/training/train_model1.py`)
 - [ ] **regenerate-dataset-schema-v2**: Re-run `DatagenMain.cpp` to emit 5,000-record v2 dataset with populated `viewDepthBestT`/`Distance`/`HeadroomPct` (`src/spatial/DatagenMain.cpp`)
 - [ ] **view-depth-mode-classification-head**: Add 4-way learned split mode classification head alongside 3-wide axis head (`tools/training/nosp_train/model1.py`)
 - [ ] **model2-lut-view-depth-output**: Extend Model 2's learned LUT with continuous camera-relative view-aligned split distance (`tools/training/export_model2_onnx.py`)

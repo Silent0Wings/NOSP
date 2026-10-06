@@ -78,7 +78,7 @@
     - Measure the performance delta between classical view-agnostic SAH and viewpoint-optimal partition splits.
     - Output quantitative proof of view-dependent spatial partitioning advantage across the viewing sphere.
 
-- [ ] **view-aligned-depth-training**: Multi-head model architecture and loss training for camera-relative split distance parameter (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/train_model1.py`) — plan: [`.ignore/implementation/plan_view_aligned_depth_slicing.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_aligned_depth_slicing.md) (Stage 3, Item 1)
+- [x] **view-aligned-depth-training**: Multi-head model architecture and loss training for camera-relative split distance parameter (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/train_model1.py`) — plan: [`.ignore/implementation/plan_view_aligned_depth_slicing.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_aligned_depth_slicing.md) (Stage 3, Item 1)
   - **Depends on:** `view-aligned-depth-slicing`, `model1-generalizer`
   - **Targeted Goals:**
     - Train neural model to predict not only optimal split configuration but specifically the view-aligned split distance $t_{\text{depth}} \in [0.05, 0.95]$ sliding along the camera viewing axis.
@@ -135,4 +135,15 @@
     - [ ] `mode-head-onnx-export`: Expose the mode output in the exported graph without changing `axis_logits`.
   - **Done when:** the exported graph carries a mode output and the model's mode predictions are reported against `view_depth_mode_label` on held-out viewpoints.
   - **Note:** the mode label is derived today — `view_depth_mode_label` returns 3 when `viewDepthHeadroomPct > headroomPct`, else `bestAxis` — precisely because widening `bestAxis` would break its consumers and the 3-wide axis head's ONNX contract. The derivation is a stand-in target, not the delivered behaviour the plan asks for.
+
+- [ ] **consolidate-loss-and-architecture-duplication**: Consolidate the parallel loss and model definitions in `tools/training/` — three composite loss formulations and two near-identical architectures now coexist (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/nosp_train/model1_architecture.py`, `tools/training/nosp_train/loss.py`)
+  - **Targeted Goals:**
+    - One composite objective definition, so a change to the loss cannot land in one training stack and miss the others.
+    - One Model 1 architecture, so the depth head added in stage 3 does not have to be implemented twice.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `single-composite-loss`: Fold `nosp_train/loss.py` `HybridMultiTaskLoss`, `nosp_train/train_model1.py` `compute_loss` and `nosp_train/model1.py` `compute_loss` into one formulation over the shared `nosp_train/losses.py` primitives.
+    - [ ] `single-model1-architecture`: Decide whether `SplitResMLP` or `Model1ResMLP` is canonical, then alias or retire the other.
+    - [ ] `onnx-contract-guard`: Pin the exported output names in a test so consolidation cannot silently change the C++ bridge contract.
+  - **Done when:** one composite loss and one Model 1 architecture serve both training entry points, and the ONNX output names are pinned by a test.
+  - **Note:** the stage 3 depth head had to be added to BOTH `SplitResMLP` and `Model1ResMLP`, and the masked SmoothL1 depth term to more than one composite loss, purely because the two stacks had drifted apart. The shared primitives in `nosp_train/losses.py` are fine — the duplication is in the composite objectives layered on top of them.
 

@@ -91,13 +91,24 @@
   - **Done when:** the plane, indicator, readout and all three controls are confirmed working in a real window and that confirmation is recorded in this entry.
   - **Note:** the pure logic — readout formatting, key routing, NaN safety and band clamping — is already covered by headless tests; what is missing is any human-visible confirmation.
 
-- [ ] **run-app-launcher-path-defect**: Fix executable launch path in `scripts/run_app.bat` and `scripts/run_app.ps1` — engine builds to `build/bin/nosp_app.exe` but scripts look for `build/nosp_app.exe` (Difficulty: Low, Effort: Low — `scripts/run_app.bat`, `scripts/run_app.ps1`, `scripts/build.bat`)
+- [x] **run-app-launcher-path-defect**: Fix executable launch path in `scripts/run_app.bat` and `scripts/run_app.ps1` — engine builds to `build/bin/nosp_app.exe` but scripts look for `build/nosp_app.exe` (Difficulty: Low, Effort: Low — `scripts/run_app.bat`, `scripts/run_app.ps1`, `scripts/build.bat`) — DONE: all four paths updated to `build\bin\nosp_app.exe` (`run_app.bat` check+start, `run_app.ps1` `$ExePath`, success echoes in `build.bat`/`build.ps1`); verified by running `scripts\run_app.bat`, which launched cleanly (exit 0, no path errors).
   - **Symptom:** Running `scripts\run_app.bat` outputs `The system cannot find the file build\nosp_app.exe.` after a successful build because CMake outputs the main binary to `build\bin\nosp_app.exe`.
   - **Targeted Goals:**
     - Correct the target executable path to `build\bin\nosp_app.exe` in both batch and PowerShell launchers.
     - Synchronize the success message in `scripts/build.bat` and `scripts/build.ps1` to accurately report `build\bin\nosp_app.exe`.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `run-app-bat-path-fix`: Update `scripts/run_app.bat` check and start target from `build\nosp_app.exe` to `build\bin\nosp_app.exe`.
-    - [ ] `run-app-ps1-path-fix`: Update `scripts/run_app.ps1` `$ExePath` from `build\nosp_app.exe` to `build\bin\nosp_app.exe`.
-    - [ ] `build-script-echo-fix`: Update `scripts/build.bat` and `scripts/build.ps1` status message to report `build\bin\nosp_app.exe`.
+    - [x] `run-app-bat-path-fix`: Update `scripts/run_app.bat` check and start target from `build\nosp_app.exe` to `build\bin\nosp_app.exe`.
+    - [x] `run-app-ps1-path-fix`: Update `scripts/run_app.ps1` `$ExePath` from `build\nosp_app.exe` to `build\bin\nosp_app.exe`.
+    - [x] `build-script-echo-fix`: Update `scripts/build.bat` and `scripts/build.ps1` status message to report `build\bin\nosp_app.exe`.
   - **Done when:** `scripts\run_app.bat` and `scripts\run_app.ps1` launch `nosp_app.exe` cleanly without path errors after building.
+
+- [ ] **gizmo-splitter-link-dependency-workaround**: Investigate the header-inline workaround that is hiding a missing link dependency between `PartitionGizmo` and the view-aligned splitter (Difficulty: Low, Effort: Low — `include/nosp/render/PartitionGizmo.hpp`, `src/render/PartitionGizmo.cpp`, `CMakeLists.txt`)
+  - **Targeted Goals:**
+    - `PartitionGizmo.cpp` can call `ViewAlignedSplitter` symbols normally, without keeping call sites inline in the header to dodge unresolved references.
+    - Every target that compiles `PartitionGizmo.cpp` links the spatial sources it actually uses.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `demo-target-link-audit`: `nosp_benchmark_gui_demo` and `nosp_partition_gizmo_demo` compile `PartitionGizmo.cpp` but do not link `src/spatial/ViewAlignedSplitter.cpp` or `src/spatial/MeshSplitter.cpp` — add the missing sources or drop the dependency.
+    - [ ] `remove-inline-workaround`: once the targets link correctly, move the header-inline `ClampViewDepthT` and `BuildViewDepthSplit` call sites back into the `.cpp`.
+    - [ ] `link-dependency-guard`: add a build check so a translation unit cannot silently acquire an out-of-line call to a module it does not link.
+  - **Done when:** the gizmo has no link-avoidance indirection and every target compiling it links its real dependencies.
+  - **Note:** the view-depth call sites were deliberately kept `inline` in the header specifically because those two demo targets would otherwise fail to link. It works, but it encodes a build-graph defect in the source instead of fixing the build.
