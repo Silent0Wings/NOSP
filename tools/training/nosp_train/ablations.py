@@ -134,7 +134,10 @@ class AblationRunner:
             for epoch in range(1, config.epochs + 1):
                 model.train()
                 optimizer.zero_grad()
-                axis_logits, offset_pred = model(poses)
+                # The ablation matrix sweeps axis/offset settings and carries no
+                # depth label, so the depth head's output is discarded rather
+                # than fed a synthetic target.
+                axis_logits, offset_pred, _depth_pred = model(poses)
                 loss, _ = criterion(
                     axis_logits, offset_pred, axes, offsets, costs, current_epoch=epoch
                 )
@@ -143,7 +146,7 @@ class AblationRunner:
 
             model.eval()
             with torch.no_grad():
-                val_logits, val_offsets = model(poses[:256])
+                val_logits, val_offsets, _val_depths = model(poses[:256])
                 preds = torch.argmax(val_logits, dim=-1)
                 axis_acc = float((preds == axes[:256]).float().mean().item())
                 offset_mae = float(torch.abs(val_offsets.squeeze(-1) - offsets[:256]).mean().item())

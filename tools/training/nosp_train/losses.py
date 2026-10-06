@@ -198,6 +198,29 @@ def axis_marginal_numpy(costs: np.ndarray, tau: float = 1.0) -> np.ndarray:
     return target.reshape(-1, AXIS_COUNT, STEPS_PER_AXIS + 1).sum(axis=2)
 
 
+def masked_smooth_l1_numpy(pred: np.ndarray,
+                           target: np.ndarray,
+                           beta: float = 1.0) -> float:
+    """
+    Mean SmoothL1 (Huber, same beta convention as F.smooth_l1_loss) over the
+    rows whose TARGET is finite; rows with a non-finite target are dropped, not
+    regressed against a default. Returns 0.0 when every row is masked, so an
+    unlabelled batch contributes no gradient signal anywhere downstream.
+    """
+    p = np.asarray(pred, dtype=np.float64).reshape(-1)
+    t = np.asarray(target, dtype=np.float64).reshape(-1)
+    if p.shape != t.shape:
+        raise ValueError(f"pred shape {p.shape} != target shape {t.shape}")
+    if beta <= 0.0:
+        raise ValueError("beta must be > 0")
+    valid = np.isfinite(t)
+    if not bool(valid.any()):
+        return 0.0
+    d = np.abs(p[valid] - t[valid])
+    loss = np.where(d < beta, 0.5 * d * d / beta, d - 0.5 * beta)
+    return float(loss.mean())
+
+
 # ---------------------------------------------------------------------------
 # Torch implementations (differentiable; require torch)
 # ---------------------------------------------------------------------------
@@ -306,3 +329,23 @@ def axis_marginal(costs: "torch.Tensor", tau: float = 1.0) -> "torch.Tensor":
     """(N, 153) soft target marginalized over t -> (N, 3) axis probabilities."""
     _require_torch()
     return soft_targets(costs.detach(), tau=tau).reshape(-1, AXIS_COUNT, STEPS_PER_AXIS + 1).sum(dim=2)
+
+
+def masked_smooth_l1(pred: "torch.Tensor",
+                     target: "torch.Tensor",
+                     beta: float = 1.0) -> "torch.Tensor":
+    """
+    Differentiable twin of masked_smooth_l1_numpy: mean SmoothL1 over the rows
+    with a finite target (grad flows into `pred` on those rows only). An
+    all-masked batch returns a graph-connected zero so backward() stays safe
+    and no default label is ever regressed against.
+    """
+    _require_torch()
+    p = pred.reshape(-1)
+    t = target.reshape(-1).to(dtype=p.dtype, device=p.device)
+    if p.shape != t.shape:
+        raise ValueError(f"pred shape {tuple(p.shape)} != target shape {tuple(t.shape)}")
+    valid = torch.isfinite(t)
+    if not bool(valid.any()):
+        return p.sum() * 0.0
+    return F.smooth_l1_loss(p[valid], t[valid], beta=beta)

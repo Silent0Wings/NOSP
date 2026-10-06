@@ -28,10 +28,18 @@ from nosp_schema import (
 
 def test_schema_sizes():
     assert HEADER_SIZE == 64
-    assert RECORD_SIZE == 672
+    # Schema v2: the 672-byte v1 record plus three trailing view-depth float32
+    # fields. Both sizes are pinned by the C++ DatasetRecord static_asserts.
+    assert RECORD_SIZE == 684
     assert CANDIDATE_COUNT == 153
     assert CAMERA_POSE_DTYPE.itemsize == 36
-    assert DATASET_RECORD_DTYPE.itemsize == 672
+    assert DATASET_RECORD_DTYPE.itemsize == 684
+    # Byte offsets must match the C++ field order exactly, or a C++-written
+    # dataset would be read back shifted by one field.
+    for name, expected in (("viewDepthBestT", 672),
+                           ("viewDepthBestDistance", 676),
+                           ("viewDepthHeadroomPct", 680)):
+        assert DATASET_RECORD_DTYPE.fields[name][1] == expected
 
 
 def test_write_and_load_roundtrip(tmp_path):
@@ -58,6 +66,9 @@ def test_write_and_load_roundtrip(tmp_path):
         records[i]["headroomPct"] = 25.0
         records[i]["nearTie"] = 1 if i % 2 == 0 else 0
         records[i]["costVector"][:] = np.linspace(100.0, 500.0, CANDIDATE_COUNT, dtype=np.float32)
+        records[i]["viewDepthBestT"] = 0.05 + 0.01 * i
+        records[i]["viewDepthBestDistance"] = 10.0 + float(i)
+        records[i]["viewDepthHeadroomPct"] = -2.5 + 0.5 * i
 
     write_nosp_dataset(filepath, records, ct=1.0, ci=1.2)
 
@@ -79,6 +90,10 @@ def test_write_and_load_roundtrip(tmp_path):
         assert loaded_records[i]["bestCost"] == pytest.approx(150.0 + i)
         assert loaded_records[i]["nearTie"] == (1 if i % 2 == 0 else 0)
         assert np.allclose(loaded_records[i]["costVector"], records[i]["costVector"])
+        # Schema v2 trailing fields round-trip bit-exact.
+        assert loaded_records[i]["viewDepthBestT"] == pytest.approx(0.05 + 0.01 * i)
+        assert loaded_records[i]["viewDepthBestDistance"] == pytest.approx(10.0 + float(i))
+        assert loaded_records[i]["viewDepthHeadroomPct"] == pytest.approx(-2.5 + 0.5 * i)
 
 
 def test_corrupted_crc_rejected(tmp_path):

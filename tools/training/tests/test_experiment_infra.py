@@ -151,7 +151,7 @@ def test_dataset_manifest_hash(small_dataset):
     assert info["exists"] is True
     assert info["sha256"] == hashlib.sha256(small_dataset.read_bytes()).hexdigest()
     assert info["record_count"] == 3
-    assert info["version"] == 1
+    assert info["version"] == 2
     assert sha256_file(small_dataset) == info["sha256"]
 
     missing = dataset_manifest(small_dataset.parent / "nope.nospds")

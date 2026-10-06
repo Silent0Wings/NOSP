@@ -3,7 +3,7 @@ NOSP Dataset Schema Contract & Binary Parser (tools/training/nosp_schema.py)
 
 Shared binary dataset format between C++ writers and PyTorch ML dataset loaders.
 Header: 64 bytes.
-Record: 672 bytes.
+Record: 684 bytes (schema v2: 672 + three trailing view-depth float32 fields).
 """
 
 from __future__ import annotations
@@ -16,9 +16,9 @@ from typing import NamedTuple, Tuple, Union
 import numpy as np
 
 MAGIC = b"NOSPDS\x00\x00"
-CURRENT_VERSION = 1
+CURRENT_VERSION = 2
 HEADER_SIZE = 64
-RECORD_SIZE = 672
+RECORD_SIZE = 684
 CANDIDATE_COUNT = 153
 
 # Header struct format:
@@ -63,6 +63,13 @@ DATASET_RECORD_DTYPE = np.dtype([
     ("nearTie", "u1"),
     ("_reserved8", "3u1"),
     ("costVector", f"<{CANDIDATE_COUNT}f4"),
+    # Schema v2 trailing view-depth label, appended AFTER costVector so every
+    # pre-existing field keeps its byte offset (frozen contract with the C++
+    # DatasetRecord; viewDepthHeadroomPct > headroomPct means the view-aligned
+    # family won for this viewpoint).
+    ("viewDepthBestT", "<f4"),
+    ("viewDepthBestDistance", "<f4"),
+    ("viewDepthHeadroomPct", "<f4"),
 ], align=False)
 assert DATASET_RECORD_DTYPE.itemsize == RECORD_SIZE, f"DatasetRecord size {DATASET_RECORD_DTYPE.itemsize} != {RECORD_SIZE}"
 
