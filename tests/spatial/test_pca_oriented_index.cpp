@@ -16,6 +16,7 @@
 
 #include "nosp/spatial/PCAOrientedIndex.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "../NoAllocTestHarness.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -52,28 +53,10 @@ int g_checks = 0;
         }                                                                        \
     } while (0)
 
-// ---- process-wide heap allocation counter (profiler-suite pattern) ----------
-// Constant-initialized so it is valid before any dynamic initialization.
-static std::size_t g_allocCount = 0;
-
-} // namespace
-
-void* operator new(std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void* operator new[](std::size_t n) {
-    ++g_allocCount;
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    throw std::bad_alloc();
-}
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-
-namespace {
+// ---- process-wide heap allocation counter ----------------------------------
+// Provided by the shared harness (tests/NoAllocTestHarness.hpp): one counter for
+// the whole repo instead of a per-suite copy of the operator new/delete set.
+using nosp::test::g_allocCount;
 
 // --- test constants ----------------------------------------------------------
 constexpr int kFrusta = 256;          // seeded orbit frusta per scene
