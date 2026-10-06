@@ -356,6 +356,8 @@ if(NOSP_BUILD_TESTS)
     add_executable(nosp_partition_gizmo_tests
         tests/render/test_partition_gizmo.cpp
         src/render/PartitionGizmo.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/spatial/MeshSplitter.cpp
     )
     target_include_directories(nosp_partition_gizmo_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -640,6 +642,65 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkGuiDemo.cpp")
     endif()
 endif()
 
+# -----------------------------------------------------------------------------
+# Feature Example Demos, Stage 1 (plan_feature_example_demos.md). Standalone
+# interactive Raylib demonstrators; each owns its main() and is excluded from
+# NOSP_CORE_SOURCES by the *Demo.cpp glob filter above.
+# -----------------------------------------------------------------------------
+
+# 2D Lambert equal-area viewpoint radar HUD (Item 1.1)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/ViewpointRadarDemo.cpp")
+    add_executable(nosp_viewpoint_radar_demo
+        src/render/ViewpointRadarDemo.cpp
+        src/render/ViewpointRadar.cpp
+        src/camera/OrbitRig.cpp
+    )
+    target_include_directories(nosp_viewpoint_radar_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_viewpoint_radar_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_viewpoint_radar_demo PRIVATE winmm)
+    endif()
+endif()
+
+# DrawMeshInstanced 10,000+ instance stress demo (Item 1.2)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/InstancedRendererDemo.cpp")
+    add_executable(nosp_instanced_renderer_demo
+        src/render/InstancedRendererDemo.cpp
+        src/render/InstancedRenderer.cpp
+        src/camera/OrbitRig.cpp
+    )
+    target_include_directories(nosp_instanced_renderer_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_instanced_renderer_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_instanced_renderer_demo PRIVATE winmm)
+    endif()
+endif()
+
+# Interactive preset switcher showcase (Item 1.3)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/ViewerPresetsDemo.cpp")
+    add_executable(nosp_viewer_presets_demo
+        src/render/ViewerPresetsDemo.cpp
+        src/render/ViewerPresets.cpp
+        src/render/ViewpointRadar.cpp
+        src/render/TelemetryOverlayHUD.cpp
+        src/render/PartitionGizmoVisualizer.cpp
+        src/camera/OrbitRig.cpp
+    )
+    target_include_directories(nosp_viewer_presets_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_viewer_presets_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_viewer_presets_demo PRIVATE winmm)
+    endif()
+endif()
 
 # -----------------------------------------------------------------------------
 # nosp_datagen CLI (own main(); DatagenMain glob filter keeps it out of nosp_app)

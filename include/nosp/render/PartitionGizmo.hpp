@@ -1,9 +1,11 @@
 #pragma once
 
 #include "nosp/Core.hpp"
+#include "nosp/spatial/ViewAlignedSplitter.hpp"
 #include "raylib.h"
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -38,6 +40,7 @@ struct PartitionGizmoConfig {
     bool showSplitPlanes = true;         ///< Toggle split plane quads and highlights
     bool showFrustum = true;             ///< Toggle camera viewing frustum wireframe
     bool showTrajectory = true;          ///< Toggle orbital camera trajectory spline
+    bool showViewDepthPlane = false;     ///< Toggle the view-aligned depth split plane + readout
 
     // Styling & behavioral options
     bool colorByVisibility = true;       ///< Color AABBs by visible (green) / culled (red)
@@ -60,6 +63,9 @@ struct PartitionGizmoConfig {
     float axisSphereRadius = 0.05f;      ///< Radius of coordinate frame origin marker sphere
     float normalArrowLength = 0.8f;      ///< Length of normal indicator arrow on split planes
     float trajectoryPointSize = 0.08f;   ///< Radius of trajectory waypoint markers
+    float viewDepthPlaneAlpha = 0.30f;   ///< Alpha of the view-depth plane fill [0.0, 1.0]
+    float viewDepthMinHalfExtent = 6.0f; ///< Floor for the view-depth quad half-size (world units)
+    float viewDepthIndicatorTick = 0.25f;///< Tick length on the camera-to-plane distance indicator
 
     // Colors
     Color visibleColor = GREEN;          ///< Visible bounding boxes
@@ -73,6 +79,14 @@ struct PartitionGizmoConfig {
     Color axisXColor = RED;              ///< Local X axis (tangent)
     Color axisYColor = GREEN;            ///< Local Y axis (bitangent / up)
     Color axisZColor = BLUE;             ///< Local Z axis (normal / forward)
+    Color viewDepthPlaneColor = Color{ 120, 220, 255, 255 };   ///< View-depth plane fill
+    Color viewDepthOutlineColor = Color{ 225, 250, 255, 255 }; ///< View-depth plane border
+    Color viewDepthIndicatorColor = Color{ 255, 205, 80, 255 };///< Camera-to-plane distance indicator
+    Color viewDepthReadoutColor = RAYWHITE;                    ///< Distance readout text
+
+    // View-depth readout placement (screen space, drawn outside BeginMode3D)
+    Vector2 viewDepthReadoutPos = Vector2{ 12.0f, 92.0f };
+    int viewDepthReadoutFontSize = 16;
 };
 
 /// Basic spatial partition bounding box
@@ -133,6 +147,62 @@ struct TrajectoryWaypoint {
     float radius = 0.08f;
 };
 
+/// Slider step applied by one '[' or ']' key press.
+inline constexpr float kViewDepthKeyStep = 0.02f;
+
+/// View-aligned depth split plane state.
+///
+/// `normal` is `-viewForward` and `center` sits at `splitDistance` along the
+/// look axis, both taken straight from the frozen splitter so the drawn plane
+/// and the plane the index partitions against cannot drift apart. The slider
+/// (`tDepth`) is the normalized position inside `interval`, not a world
+/// coordinate, so it survives camera motion.
+struct ViewDepthPlaneGizmo {
+    spatial::ViewDepthInterval interval{}; ///< Camera-relative depth band (frozen contract)
+    float tDepth = 0.5f;                   ///< Normalized slider, clamped into the band
+    float predictedT = 0.5f;               ///< Neural-predicted optimum; SPACE snaps to this
+    float splitDistance = 0.0f;            ///< Absolute distance from cameraPos to the plane
+    Vector3 center{};                      ///< Plane center = cameraPos + viewForward * splitDistance
+    Vector3 normal{ 0.0f, 0.0f, 1.0f };    ///< -viewForward, so h >= 0 is the NEAR side
+    float sizeX = 8.0f;                    ///< Drawn quad width (world units)
+    float sizeY = 8.0f;                    ///< Drawn quad height (world units)
+};
+
+/// Pure key routing for the view-depth slider: no window, no gizmo instance and
+/// no global state, so the interactive behaviour is unit-testable headlessly.
+///
+/// '[' slides the plane toward the camera (smaller depth), ']' slides it away,
+/// SPACE snaps to \p predictedT, any other key leaves the slider alone. Every
+/// return value passes through ClampViewDepthT, which is what makes a NaN
+/// \p currentT or a NaN \p predictedT land on the band midpoint instead of
+/// entering the state: a NaN slider would make every signed-distance comparison
+/// false and silently collapse the partition to one side.
+[[nodiscard]] inline float ApplyViewDepthKeyInput(float currentT, int key, float predictedT) noexcept {
+    const float base = spatial::ClampViewDepthT(currentT);
+    switch (key) {
+        case KEY_LEFT_BRACKET:
+            return spatial::ClampViewDepthT(base - kViewDepthKeyStep);
+        case KEY_RIGHT_BRACKET:
+            return spatial::ClampViewDepthT(base + kViewDepthKeyStep);
+        case KEY_SPACE:
+            return spatial::ClampViewDepthT(predictedT);
+        default:
+            return base;
+    }
+}
+
+/// Write the exact readout line `Split Distance: d = %.2f m (t = %.2f)` into
+/// \p out (NUL-terminated). Returns the number of characters written, excluding
+/// the terminator; 0 when \p out is null or \p outCapacity is 0.
+///
+/// Non-finite inputs are printed as 0.00 rather than "nan": the readout is a
+/// debug echo of live state and must stay printable. The value is deliberately
+/// NOT re-clamped here -- clamping belongs to the slider update path
+/// (ApplyViewDepthKeyInput / SetViewDepthT), so a caller inspecting an
+/// out-of-band snapshot sees what it actually holds.
+[[nodiscard]] std::size_t FormatViewDepthReadout(char* out, std::size_t outCapacity,
+                                                 float splitDistance, float tDepth) noexcept;
+
 /// Comprehensive 3D Partition Gizmo Visualizer and Renderer
 ///
 /// Implements 3D gizmo rendering for:
@@ -141,6 +211,9 @@ struct TrajectoryWaypoint {
 ///   3. Oriented coordinate axes and rotated OBBs
 ///   4. Active split plane highlights with normal indicators
 ///   5. Camera viewing frustum and orbital trajectory path splines
+///   6. View-aligned depth split plane (normal = -viewForward) with a
+///      camera-to-plane distance indicator and a split-distance readout,
+///      slid interactively with '[' / ']' and snapped with SPACE
 class PartitionGizmo {
 public:
     /// Constructor with default configuration
@@ -162,6 +235,7 @@ public:
     void ToggleSplitPlanes(bool enabled);
     void ToggleFrustum(bool enabled);
     void ToggleTrajectory(bool enabled);
+    void ToggleViewDepthPlane(bool enabled);
 
     void SetDepthRange(std::uint32_t minDepth, std::uint32_t maxDepth);
     void SetHierarchyFilter(HierarchyFilterMode mode);
@@ -227,6 +301,24 @@ public:
     [[nodiscard]] std::size_t GetSplitPlaneCount() const noexcept;
     [[nodiscard]] const std::vector<SplitPlaneGizmo>& GetSplitPlanes() const noexcept;
 
+    // --- View-Aligned Depth Split Plane ---------------------------------------
+    /// Install / refresh the interactive depth plane from a camera pose and the
+    /// scene bounds. \p tDepth selects the split inside the camera-relative depth
+    /// band; \p predictedT is the neural-predicted optimum that SPACE snaps to.
+    /// Both are clamped through ClampViewDepthT.
+    void SetViewDepthPlane(const Camera3D& camera, const BoundingBox& sceneBounds,
+                           float tDepth, float predictedT = 0.5f);
+    /// Re-place the plane at a new slider value, reusing the stored camera pose
+    /// and scene bounds (the '[' / ']' / SPACE path).
+    void SetViewDepthT(float tDepth);
+    /// Update the neural-predicted optimum without moving the plane.
+    void SetViewDepthPredictedT(float predictedT);
+    /// Apply one key event to the slider and re-place the plane. Returns the
+    /// resulting (clamped) slider value. Safe with no window: it touches no
+    /// Raylib state.
+    float HandleViewDepthKey(int key);
+    [[nodiscard]] const ViewDepthPlaneGizmo& GetViewDepthPlane() const noexcept { return viewDepthPlane_; }
+
     // --- Frustum & Trajectory ------------------------------------------------
     void SetFrustum(const Camera3D& camera);
     void SetFrustumPlanes(const Camera3D& camera, float aspect, float nearD, float farD);
@@ -249,6 +341,14 @@ public:
     void RenderSplitPlanes();
     void RenderFrustum();
     void RenderTrajectory();
+    /// Draw the view-depth plane quad and the camera-to-plane distance
+    /// indicator. 3D geometry only, so it belongs inside BeginMode3D alongside
+    /// the other Render* methods.
+    void RenderViewDepthPlane();
+    /// Draw the split-distance text readout. 2D only, so it must be called
+    /// OUTSIDE BeginMode3D (inside it the perspective matrix would skew the
+    /// glyphs).
+    void RenderViewDepthReadout();
 
     // --- Static Direct Drawing Utilities -------------------------------------
     /// Draw a 12-edge 3D wireframe bounding box.
@@ -300,7 +400,91 @@ private:
     std::vector<Color> tierPalette_;
     std::vector<bool> tierVisibilityMask_;
 
+    ViewDepthPlaneGizmo viewDepthPlane_{};
+    /// Scene bounds of the most recent SetViewDepthPlane call. Retained so a
+    /// slider-only update can resize the quad without the caller passing the
+    /// scene again on every key press.
+    BoundingBox viewDepthSceneBounds_{};
+
     void InitializeDefaultPalette(TierPalettePreset preset);
+
+    /// Re-derive splitDistance, center, normal and quad size from the stored
+    /// interval at an already-clamped slider value.
+    void PlaceViewDepthPlane(float tClamped) noexcept;
 };
+
+// ---------------------------------------------------------------------------
+// View-depth helpers, defined inline on purpose.
+//
+// PartitionGizmo.cpp is also compiled into render-only targets that do not link
+// the spatial splitter (nosp_benchmark_gui_demo, nosp_partition_gizmo_demo), and
+// the MinGW driver links a whole object file: an out-of-line call to
+// ClampViewDepthT/BuildViewDepthSplit/DepthAt here would leave every one of those
+// targets with an unresolved symbol. Inline definitions emit code only into the
+// translation units that actually drive the plane, which keeps the render
+// layer's existing link surface exactly as it was.
+// ---------------------------------------------------------------------------
+
+namespace detail {
+
+/// Half-diagonal of a box: a rotation-independent quad size that always covers
+/// the scene seen from anywhere on the orbit, and a stable one (it does not
+/// flicker as the camera turns, unlike a projected extent).
+[[nodiscard]] inline float SceneHalfExtent(const BoundingBox& bounds) noexcept {
+    const float dx = bounds.max.x - bounds.min.x;
+    const float dy = bounds.max.y - bounds.min.y;
+    const float dz = bounds.max.z - bounds.min.z;
+    if (!(dx >= 0.0f) || !(dy >= 0.0f) || !(dz >= 0.0f)) {
+        return 0.0f; // inverted or non-finite box: let the caller's floor win
+    }
+    return 0.5f * std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+} // namespace detail
+
+inline void PartitionGizmo::SetViewDepthPlane(const Camera3D& camera, const BoundingBox& sceneBounds,
+                                              float tDepth, float predictedT) {
+    viewDepthSceneBounds_ = sceneBounds;
+    viewDepthPlane_.interval = spatial::ComputeViewDepthInterval(camera, sceneBounds);
+    viewDepthPlane_.predictedT = spatial::ClampViewDepthT(predictedT);
+    PlaceViewDepthPlane(spatial::ClampViewDepthT(tDepth));
+}
+
+inline void PartitionGizmo::SetViewDepthT(float tDepth) {
+    PlaceViewDepthPlane(spatial::ClampViewDepthT(tDepth));
+}
+
+inline void PartitionGizmo::SetViewDepthPredictedT(float predictedT) {
+    viewDepthPlane_.predictedT = spatial::ClampViewDepthT(predictedT);
+}
+
+inline float PartitionGizmo::HandleViewDepthKey(int key) {
+    const float next = ApplyViewDepthKeyInput(viewDepthPlane_.tDepth, key, viewDepthPlane_.predictedT);
+    PlaceViewDepthPlane(next);
+    return viewDepthPlane_.tDepth;
+}
+
+inline void PartitionGizmo::PlaceViewDepthPlane(float tClamped) noexcept {
+    ViewDepthPlaneGizmo& plane = viewDepthPlane_;
+    plane.tDepth = tClamped;
+    plane.splitDistance = plane.interval.DepthAt(tClamped);
+
+    // Normal and plane offset come straight from the frozen builder, so the
+    // drawn quad is the same plane the index partitions against -- including the
+    // -viewForward sign convention that makes h >= 0 the NEAR side.
+    const spatial::SplitPlane split = spatial::BuildViewDepthSplit(plane.interval, tClamped);
+    plane.normal = split.normal;
+
+    plane.center = Vector3{
+        plane.interval.cameraPos.x + plane.interval.viewForward.x * plane.splitDistance,
+        plane.interval.cameraPos.y + plane.interval.viewForward.y * plane.splitDistance,
+        plane.interval.cameraPos.z + plane.interval.viewForward.z * plane.splitDistance
+    };
+
+    const float half = std::max(detail::SceneHalfExtent(viewDepthSceneBounds_),
+                                config_.viewDepthMinHalfExtent);
+    plane.sizeX = 2.0f * half;
+    plane.sizeY = 2.0f * half;
+}
 
 } // namespace nosp::render
