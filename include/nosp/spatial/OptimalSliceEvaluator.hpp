@@ -4,6 +4,7 @@
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
+#include "nosp/spatial/ViewAlignedSplitter.hpp" // depth sweep contract (kViewDepthSweep et al.)
 
 #include <cstdint>
 #include <limits>
@@ -23,6 +24,16 @@ struct CandidateSplit {
 };
 
 /// Ground truth evaluation result across all candidate split planes for a viewpoint.
+///
+/// Two candidate FAMILIES are reported side by side: the axis-aligned sweep
+/// (bestSplit / costVector / topK) and the view-aligned depth sweep
+/// (viewDepth*). Their fields stay separate rather than being merged into one
+/// ranking because the two families are consumed by different things -- the
+/// axis family is the frozen 153-entry training cost vector, the depth family
+/// is a camera-relative slider label -- and merging them would silently change
+/// what `bestAxis` means for every existing reader. Both families are scored by
+/// the same code path with the same Ct*boxTests + Ci*triTests measure, so the
+/// two are directly comparable.
 struct EvaluationResult {
     CandidateSplit bestSplit;         ///< Optimal split minimizing viewpoint traversal cost
     float sahCost = 0.0f;             ///< Viewpoint traversal cost of standard unconstrained SAH BVH
@@ -30,11 +41,62 @@ struct EvaluationResult {
     bool nearTie = false;             ///< True if 2nd best candidate cost is within 1% of bestSplit.cost
     std::vector<float> costVector;    ///< Full cost vector for all candidates (size = 3 * (stepCount + 1))
     std::vector<CandidateSplit> topK; ///< Top-K valid candidates sorted ascending by cost
+
+    /// @name View-aligned depth family
+    /// Costs of the candidates produced by sweeping the oriented root plane
+    /// along the camera's view axis. Entry k is the cost of
+    /// BuildViewDepthSplit(interval, sweep[k]) and is +infinity where that
+    /// candidate was rejected as degenerate, which is the SAME convention
+    /// `costVector` uses for rejected axis candidates. Size is
+    /// EvaluatorConfig::viewDepthSteps; it is empty only when no candidate
+    /// sweep ran at all (an empty triangle or ray set, or the family disabled
+    /// with viewDepthSteps == 0), and all +infinity when the viewpoint has no
+    /// usable depth interval.
+    /// @{
+    std::vector<float> viewDepthCostVector;
+
+    /// Normalized depth slider of the cheapest depth candidate, i.e. the value
+    /// in [kMinViewDepthT, kMaxViewDepthT] that a runtime controller would
+    /// drive. Ties resolve to the LOWEST slider value, so this field is stable
+    /// across builds rather than dependent on comparison order.
+    float viewDepthBestT = 0.5f;
+
+    /// Camera-to-plane distance of that candidate in world units, i.e.
+    /// ViewDepthInterval::DepthAt(viewDepthBestT): the absolute quantity to
+    /// reproduce once the network has predicted the slider.
+    float viewDepthBestDistance = 0.0f;
+
+    /// Minimum of viewDepthCostVector (+infinity when nothing was valid).
+    float viewDepthBestCost = std::numeric_limits<float>::infinity();
+
+    /// How much cheaper the best depth split is than the unconstrained SAH
+    /// baseline: (sahCost - viewDepthBestCost) / sahCost * 100. Zero when
+    /// sahCost <= 0 or when the sweep produced no valid candidate, matching the
+    /// guard `headroomPct` uses so the two are read the same way.
+    float viewDepthHeadroomPct = 0.0f;
+
+    /// Index into viewDepthCostVector holding viewDepthBestCost.
+    std::uint32_t viewDepthBestIndex = 0;
+
+    /// True iff the depth sweep scored at least one finite candidate. False
+    /// means "no depth label exists for this viewpoint" (degenerate depth
+    /// interval, unusable cached ray grid, or every candidate rejected); the
+    /// depth fields above then keep their defaults and a dataset writer must
+    /// leave the record's depth fields at their defaults too, rather than
+    /// encode a zero-cost split as if it had been measured.
+    bool viewDepthValid = false;
+    /// @}
 };
 
 /// Configuration for optimal slice evaluation sweeps.
 struct EvaluatorConfig {
     std::uint32_t stepCount = 50;     ///< Offsets = stepCount + 1 (50 -> 51 samples, dt = 0.02)
+    /// View-aligned depth candidates to sweep: 19 is kDefaultViewDepthSteps, i.e.
+    /// t = 0.05, 0.10, ... 0.95. The default is taken from the frozen
+    /// ViewAlignedSplitter table rather than spelled out again so the labeler and
+    /// the runtime controller can never disagree about what "depth candidate k"
+    /// means. 0 disables the depth family (viewDepthCostVector stays empty).
+    std::uint32_t viewDepthSteps = kDefaultViewDepthSteps;
     float minTriangleRatio = MeshSplitter::kDefaultMinTriangleRatio; ///< Degenerate threshold (0.05)
     std::uint32_t rayGridResolution = 64; ///< Ray grid resolution (64x64 = 4096 rays)
     float aspectRatio = 1.0f;         ///< Viewport aspect ratio
@@ -48,7 +110,8 @@ struct EvaluatorConfig {
 ///
 /// Sweeps 153 candidate split planes (3 axes x 51 offsets t in [0.0, 1.0]) per camera pose
 /// using ViewpointMetricProfiler to find the empirical optimal split slice* and compute
-/// SAH headroom.
+/// SAH headroom, and additionally sweeps EvaluatorConfig::viewDepthSteps oriented
+/// depth planes (default 19, t = 0.05 .. 0.95) to label the view-aligned family.
 class OptimalSliceEvaluator {
 public:
     /// Generate deterministic grid of candidates: 3 axes * (stepCount + 1) offsets.
@@ -65,6 +128,14 @@ public:
         const EvaluatorConfig& config = {});
 
     /// Overload with pre-cached ray grid and reusable arenas to achieve zero runtime heap allocations.
+    ///
+    /// `cachedRays` must be an M x M grid in ViewpointMetricProfiler::GenerateRayGrid
+    /// order (row-major, pixel (i, j) at index j * M + i). That grid is the only
+    /// source of the viewpoint here: the view axis and camera position the depth
+    /// family needs are recovered from it, because the rays -- not a separately
+    /// passed camera -- are what the traversal was actually measured against, and
+    /// callers reuse this buffer across poses. A span that is not a square grid
+    /// therefore yields no depth label rather than an invented axis.
     [[nodiscard]] static EvaluationResult EvaluateViewpointWithCachedRays(
         std::span<const Triangle> tris,
         const BoundingBox& sceneBounds,

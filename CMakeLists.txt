@@ -100,6 +100,11 @@ list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*Demo\\.cpp$")
 # Same rule for the nosp_datagen CLI entry point (plan_batch_data_collector
 # section 3: a second main() in the glob would break nosp_app's link).
 list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*DatagenMain\\.cpp$")
+# Same rule, same reason, for the nosp_benchmark CLI entry point: it defines its
+# own main() AND includes <benchmark/benchmark.h>, which only the optional
+# nosp_benchmark target provides. Leaving it in the glob breaks nosp_app's build
+# even with NOSP_BUILD_BENCHMARKS=OFF.
+list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*BenchmarkMain\\.cpp$")
 
 # -----------------------------------------------------------------------------
 # Main Interactive Raylib Application Target
@@ -290,6 +295,7 @@ if(NOSP_BUILD_TESTS)
         src/spatial/SplitConstrainedBuilder.cpp
         src/spatial/MeshSplitter.cpp
         src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
         src/camera/ViewpointMetricProfiler.cpp
     )
     target_include_directories(nosp_evaluator_tests PRIVATE
@@ -357,6 +363,27 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_partition_gizmo_tests PRIVATE raylib)
     add_test(NAME partition_gizmo COMMAND nosp_partition_gizmo_tests)
+
+    # -----------------------------------------------------------------------------
+    # View-aligned depth slicing test suite (view-aligned-depth-slicing)
+    # Pure geometry over Triangle/SplitPlane plus the reused MeshSplitter
+    # partition and bounding routines, with BruteForceIndex linked so the
+    # visible-set parity check has a real oracle. Needs no windowing or GPU.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_view_aligned_splitter.cpp")
+        add_executable(nosp_view_depth_tests
+            tests/spatial/test_view_aligned_splitter.cpp
+            src/spatial/ViewAlignedSplitter.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/BruteForceIndex.cpp
+        )
+        target_include_directories(nosp_view_depth_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_view_depth_tests PRIVATE raylib)
+        add_test(NAME view_aligned_depth_slicing COMMAND nosp_view_depth_tests)
+    endif()
 
     # -----------------------------------------------------------------------------
     # Binned SAH split evaluator (Task 22). The bin sweep is pure maths over
@@ -442,6 +469,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/OptimalSliceEvaluatorDemo.cpp
         src/spatial/MeshSplitter.cpp
         src/spatial/SplitConstrainedBuilder.cpp
         src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
         src/camera/OrbitRig.cpp
         src/camera/ViewpointMetricProfiler.cpp
     )
@@ -498,6 +526,7 @@ add_executable(nosp_neural_runtime_demo
     src/spatial/MeshSplitter.cpp
     src/spatial/TraversalKernel.cpp
     src/spatial/OptimalSliceEvaluator.cpp
+    src/spatial/ViewAlignedSplitter.cpp
     src/camera/OrbitRig.cpp
     src/camera/ViewpointMetricProfiler.cpp
 )
@@ -611,6 +640,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkGuiDemo.cpp")
     endif()
 endif()
 
+
 # -----------------------------------------------------------------------------
 # nosp_datagen CLI (own main(); DatagenMain glob filter keeps it out of nosp_app)
 # plan_batch_data_collector.md section 3
@@ -627,6 +657,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
         src/spatial/MeshSplitter.cpp
         src/spatial/SplitConstrainedBuilder.cpp
         src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
         src/camera/OrbitRig.cpp
         src/camera/ViewpointMetricProfiler.cpp
     )
@@ -759,6 +790,7 @@ if(NOSP_BUILD_TESTS)
             src/spatial/MeshSplitter.cpp
             src/spatial/SplitConstrainedBuilder.cpp
             src/spatial/TraversalKernel.cpp
+            src/spatial/ViewAlignedSplitter.cpp
             src/camera/OrbitRig.cpp
             src/camera/ViewpointMetricProfiler.cpp
         )
@@ -950,6 +982,8 @@ if(NOSP_BUILD_TESTS)
             tests/spatial/test_nosp_neural_index.cpp
             src/spatial/NOSPNeuralIndex.cpp
             src/spatial/BruteForceIndex.cpp
+            src/spatial/ViewAlignedSplitter.cpp
+            src/spatial/MeshSplitter.cpp
         )
         target_include_directories(nosp_neural_index_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include

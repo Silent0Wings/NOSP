@@ -17,7 +17,7 @@ namespace nosp::spatial {
 struct DatasetGenConfig {
     // Scene & orbit
     std::uint32_t viewCount       = 64;    ///< OrbitRig pose count
-    std::uint32_t gridSteps       = 50;    ///< candidates = 3*(gridSteps+1) = 153 (schema v1: MUST be 50)
+    std::uint32_t gridSteps       = 50;    ///< candidates = 3*(gridSteps+1) = 153 (schema v2: MUST be 50)
     float         orbitRadius     = 0.0f;  ///< 0 = OrbitRig auto-fit
     float         fovyDeg         = 45.0f;
     // Evaluation

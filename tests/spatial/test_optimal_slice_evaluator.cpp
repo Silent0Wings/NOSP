@@ -1,7 +1,15 @@
+#include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
+#include "nosp/spatial/ViewAlignedSplitter.hpp"
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <cstring>
+#include <limits>
+#include <random>
 #include <vector>
 
 using namespace nosp;
@@ -158,6 +166,304 @@ void TestDeterministicTieBreakAndNearTie() {
     std::printf("test_deterministic_tie_break: tie-break & near-tie verified (PASS)\n");
 }
 
+// ---------------------------------------------------------------------------
+// View-aligned depth family (EvaluatorConfig::viewDepthSteps / EvaluationResult
+// viewDepth*). The synthetic scene below stands in for the tracker's bunny:
+// there is no loadable mesh in this repo (see the note in
+// tests/spatial/test_mesh_splitter.cpp), so it is generated in-code from a
+// fixed-seed mt19937.
+// ---------------------------------------------------------------------------
+
+/// Camera used by every depth test: on +Z looking at the origin, so the view
+/// axis is world -Z and the depth slider slides through the scene's Z extent.
+Camera3D MakeDepthTestCamera() {
+    Camera3D camera{};
+    camera.position = { 0.0f, 0.0f, 6.0f };
+    camera.target   = { 0.0f, 0.0f, 0.0f };
+    camera.up       = { 0.0f, 1.0f, 0.0f };
+    camera.fovy     = 45.0f;
+    camera.projection = CAMERA_PERSPECTIVE;
+    return camera;
+}
+
+/// Volumetric synthetic scene: triangle CENTROIDS drawn uniformly from a
+/// 2x2x2 cube, each vertex jittered by at most 0.02 around its centroid.
+/// A depth plane at any slider position therefore has geometry on both sides --
+/// which is what the depth family needs, since every candidate has to be
+/// scorable for the "one finite cost per candidate" contract to mean anything.
+/// The tiny jitter matters: the depth interval is measured on the vertex AABB,
+/// and fat triangles would inflate that interval until the extreme slider
+/// positions (t = 0.05) degenerated to a one-sided partition.
+std::vector<Triangle> MakeVolumetricScene(int triangleCount = 600) {
+    constexpr unsigned kSceneSeed = 1337u;
+
+    std::mt19937 rng(kSceneSeed);
+    std::uniform_real_distribution<float> pos(-1.0f, 1.0f);
+    std::uniform_real_distribution<float> jitter(-0.02f, 0.02f);
+
+    std::vector<Triangle> tris;
+    tris.reserve(static_cast<std::size_t>(triangleCount));
+    for (int i = 0; i < triangleCount; ++i) {
+        const Vector3 c{ pos(rng), pos(rng), pos(rng) };
+        Triangle t{};
+        t.v0 = { c.x + jitter(rng), c.y + jitter(rng), c.z + jitter(rng) };
+        t.v1 = { c.x + jitter(rng), c.y + jitter(rng), c.z + jitter(rng) };
+        t.v2 = { c.x + jitter(rng), c.y + jitter(rng), c.z + jitter(rng) };
+        tris.push_back(t);
+    }
+    return tris;
+}
+
+/// Config for the depth tests. rayGridResolution 16 is the profiler's floor and
+/// stepCount 10 keeps the axis family (33 candidates) from dominating runtime,
+/// since the axis family is not what these tests label.
+EvaluatorConfig MakeDepthTestConfig() {
+    EvaluatorConfig cfg{};
+    cfg.rayGridResolution = 16;
+    cfg.stepCount = 10;
+    // The default 5% balance guard would reject the extreme depth sliders here:
+    // on a uniformly filled scene t = 0.05 legitimately leaves ~4% of the
+    // triangles on the thin side, which is a lopsided-but-real split rather
+    // than a degenerate one. Relaxing the guard keeps all 19 candidates
+    // scorable, so the coverage assertions below are not vacuous.
+    cfg.minTriangleRatio = 0.01f;
+    return cfg;
+}
+
+void TestViewDepthSweepCoverage() {
+    const std::vector<Triangle> tris = MakeVolumetricScene();
+    const Camera3D camera = MakeDepthTestCamera();
+    const EvaluatorConfig cfg = MakeDepthTestConfig();
+
+    const EvaluationResult result = OptimalSliceEvaluator::EvaluateViewpoint(tris, camera, cfg);
+
+    CHECK(cfg.viewDepthSteps == 19); // kDefaultViewDepthSteps: t = 0.05 .. 0.95
+    CHECK(result.viewDepthCostVector.size() == cfg.viewDepthSteps);
+    CHECK(result.viewDepthValid);
+
+    // One scorable candidate per slider position: no rejected (+inf) entry.
+    std::size_t finiteCount = 0;
+    for (const float cost : result.viewDepthCostVector) {
+        if (std::isfinite(cost)) ++finiteCount;
+    }
+    CHECK(finiteCount == cfg.viewDepthSteps);
+
+    // The reported best is the minimum of the sweep, at the index where that
+    // minimum first occurs (a tie resolves to the lowest slider).
+    const auto minIt = std::min_element(result.viewDepthCostVector.begin(),
+                                        result.viewDepthCostVector.end());
+    const auto minIndex = static_cast<std::uint32_t>(
+        minIt - result.viewDepthCostVector.begin());
+    CHECK(result.viewDepthBestCost == *minIt);
+    CHECK(result.viewDepthBestIndex == minIndex);
+    CHECK(result.viewDepthCostVector[result.viewDepthBestIndex] == result.viewDepthBestCost);
+
+    // Slider inside the band, and exactly the candidate the index names: the
+    // sweep is the frozen kViewDepthSweep table, so candidate k means the same
+    // t here as it does in the runtime controller.
+    CHECK(result.viewDepthBestT >= kMinViewDepthT);
+    CHECK(result.viewDepthBestT <= kMaxViewDepthT);
+    CHECK(result.viewDepthBestT == kViewDepthSweep[result.viewDepthBestIndex]);
+
+    // Distance inside the scene's depth band. The bounds come from the CAMERA
+    // here, while the evaluator recovers the pose from its ray grid, so this
+    // also pins that the two agree: 1e-3 world units is ~1e-4 of the scene
+    // extent, far above float noise and far below any real geometry error.
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    const ViewDepthInterval interval = ComputeViewDepthInterval(camera, bounds);
+    CHECK(!interval.degenerate);
+    CHECK(interval.depthExtent > 0.0f);
+    CHECK(result.viewDepthBestDistance >= interval.zNear - 1e-3f);
+    CHECK(result.viewDepthBestDistance <= interval.zFar + 1e-3f);
+    const float distanceDelta =
+        std::abs(result.viewDepthBestDistance - interval.DepthAt(result.viewDepthBestT));
+    CHECK(distanceDelta <= 1e-3f);
+
+    // Headroom uses the same definition as the axis family's headroomPct.
+    const float expectedHeadroom =
+        ((result.sahCost - result.viewDepthBestCost) / result.sahCost) * 100.0f;
+    CHECK(std::abs(result.viewDepthHeadroomPct - expectedHeadroom) <= 1e-3f);
+
+    std::printf("test_view_depth_sweep_coverage: %zu candidates, best t=%.2f at "
+                "distance %.4f (band [%.4f, %.4f], delta %.2e), cost %.1f, "
+                "headroom %.2f%% (PASS)\n",
+                result.viewDepthCostVector.size(),
+                static_cast<double>(result.viewDepthBestT),
+                static_cast<double>(result.viewDepthBestDistance),
+                static_cast<double>(interval.zNear), static_cast<double>(interval.zFar),
+                static_cast<double>(distanceDelta),
+                static_cast<double>(result.viewDepthBestCost),
+                static_cast<double>(result.viewDepthHeadroomPct));
+}
+
+void TestViewDepthSweepDeterminism() {
+    const std::vector<Triangle> tris = MakeVolumetricScene();
+    const Camera3D camera = MakeDepthTestCamera();
+    const EvaluatorConfig cfg = MakeDepthTestConfig();
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+
+    const EvaluationResult first = OptimalSliceEvaluator::EvaluateViewpoint(tris, camera, cfg);
+    const EvaluationResult second = OptimalSliceEvaluator::EvaluateViewpoint(tris, camera, cfg);
+
+    CHECK(first.viewDepthValid && second.viewDepthValid);
+    // Bit-identical, not merely close: the dataset CRC and the training target
+    // both depend on a repeated evaluation producing the same bytes.
+    const bool repeatIdentical =
+        first.viewDepthCostVector.size() == second.viewDepthCostVector.size() &&
+        std::memcmp(first.viewDepthCostVector.data(), second.viewDepthCostVector.data(),
+                    first.viewDepthCostVector.size() * sizeof(float)) == 0;
+    CHECK(repeatIdentical);
+    CHECK(first.viewDepthBestT == second.viewDepthBestT);
+    CHECK(first.viewDepthBestDistance == second.viewDepthBestDistance);
+    CHECK(first.viewDepthBestCost == second.viewDepthBestCost);
+    CHECK(first.viewDepthBestIndex == second.viewDepthBestIndex);
+    CHECK(first.viewDepthHeadroomPct == second.viewDepthHeadroomPct);
+
+    // The zero-allocation path must score the SAME sweep: feeding it the ray
+    // grid the convenience path generates internally has to reproduce the depth
+    // family bit-for-bit, or a batch collection and a one-off evaluation would
+    // label the same pose differently.
+    std::vector<Ray> rays;
+    rays.reserve(static_cast<std::size_t>(cfg.rayGridResolution) * cfg.rayGridResolution);
+    camera::ViewpointMetricProfiler::GenerateRayGrid(camera, cfg.rayGridResolution,
+                                                     cfg.aspectRatio, rays);
+    std::vector<RayHit> hits(rays.size());
+    std::vector<std::uint32_t> indices(tris.size());
+    BuildArena arena;
+    arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+
+    const EvaluationResult cached = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+        tris, bounds, rays, hits, indices, arena, cfg);
+
+    CHECK(cached.viewDepthValid == first.viewDepthValid);
+    const bool pathIdentical =
+        cached.viewDepthCostVector.size() == first.viewDepthCostVector.size() &&
+        std::memcmp(cached.viewDepthCostVector.data(), first.viewDepthCostVector.data(),
+                    first.viewDepthCostVector.size() * sizeof(float)) == 0;
+    CHECK(pathIdentical);
+    CHECK(cached.viewDepthBestT == first.viewDepthBestT);
+    CHECK(cached.viewDepthBestDistance == first.viewDepthBestDistance);
+    CHECK(cached.viewDepthBestCost == first.viewDepthBestCost);
+    CHECK(cached.viewDepthBestIndex == first.viewDepthBestIndex);
+    CHECK(cached.viewDepthHeadroomPct == first.viewDepthHeadroomPct);
+
+    std::printf("test_view_depth_sweep_determinism: repeated evaluation and the cached-ray "
+                "path both bit-identical over %zu candidates (PASS)\n",
+                first.viewDepthCostVector.size());
+}
+
+/// A ray set that is not a square M x M grid encodes no recoverable camera
+/// pose, so the depth family must report "no label" rather than invent an axis.
+void TestViewDepthUnusableRayGridFallsBack() {
+    const std::vector<Triangle> tris = MakeVolumetricScene();
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    const EvaluatorConfig cfg = MakeDepthTestConfig();
+
+    std::vector<Ray> rays(5); // 5 is not a perfect square
+    for (auto& ray : rays) {
+        ray.position = { 0.0f, 0.0f, 6.0f };
+        ray.direction = { 0.0f, 0.0f, -1.0f };
+    }
+    std::vector<RayHit> hits(rays.size());
+    std::vector<std::uint32_t> indices(tris.size());
+    BuildArena arena;
+    arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+
+    const EvaluationResult result = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+        tris, bounds, rays, hits, indices, arena, cfg);
+
+    CHECK(result.viewDepthCostVector.size() == cfg.viewDepthSteps);
+    for (const float cost : result.viewDepthCostVector) {
+        CHECK(!std::isfinite(cost));
+    }
+    CHECK(!result.viewDepthValid);
+    CHECK(!std::isfinite(result.viewDepthBestCost));
+    CHECK(result.viewDepthBestIndex == 0);
+    CHECK(result.viewDepthHeadroomPct == 0.0f);
+    // Axis-aligned labelling is untouched by the depth family's fallback, so a
+    // caller that cannot supply a usable ray grid still gets its 33 candidates.
+    CHECK(result.costVector.size() == 3 * (cfg.stepCount + 1));
+
+    // Disabling the family (viewDepthSteps == 0) is the same "no label" state
+    // with nothing scored at all.
+    EvaluatorConfig disabled = cfg;
+    disabled.viewDepthSteps = 0;
+    const EvaluationResult none = OptimalSliceEvaluator::EvaluateViewpoint(tris,
+                                                                          MakeDepthTestCamera(),
+                                                                          disabled);
+    CHECK(none.viewDepthCostVector.empty());
+    CHECK(!none.viewDepthValid);
+
+    std::printf("test_view_depth_unusable_ray_grid: non-square ray span yields no depth label, "
+                "axis family intact (PASS)\n");
+}
+
+/// Wall-clock cost of one full depth sweep. Two deliberate choices:
+///
+///  * Differential timing. Every candidate forces a full root-split BVH
+///    rebuild, and the axis family is the larger half of a full evaluation (33
+///    candidates here against 19 depth candidates), so timing the whole call
+///    would mostly measure the axis family. The same evaluation is therefore
+///    timed once with the depth family disabled and once enabled, and the
+///    difference isolates the sweep. Best-of-three absorbs scheduler noise.
+///  * A scene at the scale the labeler actually runs at: this is a scene-bound
+///    cost (binned-SAH rebuild per candidate), and the batch collector evaluates
+///    64-triangle scenes, so the asserted bound is measured there instead of on
+///    the 600-triangle coverage fixture. The assertion stays generous -- under
+///    5 ms -- because it exists to catch the sweep becoming accidentally
+///    quadratic or allocating per candidate, not to police a loaded machine.
+void TestViewDepthSweepBudget() {
+    const std::vector<Triangle> tris = MakeVolumetricScene(64);
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    const Camera3D camera = MakeDepthTestCamera();
+    const EvaluatorConfig baseCfg = MakeDepthTestConfig();
+
+    std::vector<Ray> rays;
+    rays.reserve(static_cast<std::size_t>(baseCfg.rayGridResolution) * baseCfg.rayGridResolution);
+    camera::ViewpointMetricProfiler::GenerateRayGrid(camera, baseCfg.rayGridResolution,
+                                                     baseCfg.aspectRatio, rays);
+    std::vector<RayHit> hits(rays.size());
+    std::vector<std::uint32_t> indices(tris.size());
+    BuildArena arena; // one arena, reused: the collector's per-worker pattern
+    arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+
+    bool sweepScored = false;
+    auto bestOfThree = [&](std::uint32_t depthSteps) {
+        EvaluatorConfig cfg = baseCfg;
+        cfg.viewDepthSteps = depthSteps;
+        double best = std::numeric_limits<double>::infinity();
+        for (int rep = 0; rep < 3; ++rep) {
+            const auto start = std::chrono::steady_clock::now();
+            const EvaluationResult r = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+                tris, bounds, rays, hits, indices, arena, cfg);
+            const double ms = std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - start).count();
+            if (ms < best) best = ms;
+            if (r.viewDepthCostVector.size() != depthSteps) {
+                best = std::numeric_limits<double>::quiet_NaN(); // wrong family shape
+            }
+            if (depthSteps > 0) sweepScored = r.viewDepthValid;
+        }
+        return best;
+    };
+
+    const double msWithoutDepth = bestOfThree(0);
+    const double msWithDepth = bestOfThree(baseCfg.viewDepthSteps);
+    CHECK(std::isfinite(msWithoutDepth));
+    CHECK(std::isfinite(msWithDepth));
+    // Guard against a vacuous measurement: if the sweep had been skipped the
+    // differential would be ~0 and the bound below would pass trivially.
+    CHECK(sweepScored);
+
+    const double sweepMs = msWithDepth - msWithoutDepth;
+    CHECK(sweepMs < 5.0);
+
+    std::printf("test_view_depth_sweep_budget: one %u-candidate depth sweep = %.4f ms "
+                "(full evaluation %.4f ms, axis-only %.4f ms; %.1f us/candidate) (PASS)\n",
+                baseCfg.viewDepthSteps, sweepMs, msWithDepth, msWithoutDepth,
+                (sweepMs * 1000.0) / static_cast<double>(baseCfg.viewDepthSteps));
+}
+
 } // namespace
 
 int main() {
@@ -166,6 +472,10 @@ int main() {
     TestSceneBounds();
     TestOptimalEvaluationAndHeadroom();
     TestDeterministicTieBreakAndNearTie();
+    TestViewDepthSweepCoverage();
+    TestViewDepthSweepDeterminism();
+    TestViewDepthUnusableRayGridFallsBack();
+    TestViewDepthSweepBudget();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

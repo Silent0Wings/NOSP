@@ -15,8 +15,10 @@
 #include "nosp/spatial/BatchDataCollector.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
+#include "nosp/spatial/ViewAlignedSplitter.hpp" // kMinViewDepthT / kMaxViewDepthT
 
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -39,6 +41,9 @@ using nosp::spatial::DatasetGenConfig;
 using nosp::spatial::DatasetHeader;
 using nosp::spatial::DatasetRecord;
 using nosp::spatial::Triangle;
+using nosp::spatial::kDatasetSchemaVersion;
+using nosp::spatial::kMaxViewDepthT;
+using nosp::spatial::kMinViewDepthT;
 
 namespace {
 
@@ -503,6 +508,57 @@ void TestProgressCallback() {
 }
 
 // ---------------------------------------------------------------------------
+// T8 — view-depth label population (schema v2). The view-aligned depth sweep is
+// only worth running if its result reaches the FILE, so this asserts on records
+// read back from disk rather than on the in-memory evaluation: every record
+// must carry a slider inside the frozen band, a finite non-negative camera
+// distance and a finite headroom, and at least one record must hold a real
+// measurement instead of the "no label" defaults (distance 0).
+// ---------------------------------------------------------------------------
+void TestViewDepthLabelPopulation() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const std::uint32_t kViews = 12;
+
+    const fs::path p = TempPath("nosp_bdc_t8.nospds");
+    RemoveQuiet(p);
+
+    DatasetGenConfig cfg = MakeConfig(p, kViews);
+    cfg.threadCount = 2;
+    const CollectStats stats = BatchDataCollector::Collect(cfg, scene);
+    CHECK(stats.viewsCompleted == kViews);
+
+    DatasetHeader hdr{};
+    std::vector<DatasetRecord> recs;
+    std::string err;
+    const bool ok = DatasetFile::Read(p, hdr, recs, &err);
+    if (!ok) std::fprintf(stderr, "DatasetFile::Read failed: %s\n", err.c_str());
+    CHECK(ok);
+    CHECK(recs.size() == kViews);
+    CHECK(hdr.version == kDatasetSchemaVersion);
+    CHECK(hdr.recordSize == sizeof(DatasetRecord));
+
+    std::size_t labelled = 0;
+    double headroomSum = 0.0;
+    for (const DatasetRecord& rec : recs) {
+        CHECK(rec.viewDepthBestT >= kMinViewDepthT);
+        CHECK(rec.viewDepthBestT <= kMaxViewDepthT);
+        CHECK(std::isfinite(rec.viewDepthBestDistance) && rec.viewDepthBestDistance >= 0.0f);
+        CHECK(std::isfinite(rec.viewDepthHeadroomPct));
+        if (rec.viewDepthBestDistance > 0.0f) ++labelled;
+        headroomSum += double(rec.viewDepthHeadroomPct);
+    }
+    // The orbit rig never views this scene exactly edge-on, so every pose has a
+    // usable depth interval; requiring at least one is the anti-vacuity floor.
+    CHECK(labelled >= 1);
+
+    std::printf("view-depth-label: %zu/%zu records carry a depth label, mean headroom "
+                "%.2f%% (PASS)\n", labelled, recs.size(),
+                recs.empty() ? 0.0 : headroomSum / double(recs.size()));
+
+    Cleanup(p);
+}
+
+// ---------------------------------------------------------------------------
 // T7 — cli-smoke (plan matrix row T7 / plan section 3 CLI). Runs the built
 // nosp_datagen relative to the CURRENT DIRECTORY (ctest runs the test from
 // the build dir). TOLERANT: if the binary is absent (target not configured —
@@ -582,6 +638,7 @@ int main() {
     TestCheckpointResume();
     TestCrcDetection();
     TestProgressCallback();
+    TestViewDepthLabelPopulation();
     TestCliSmoke();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
