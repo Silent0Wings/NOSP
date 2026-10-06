@@ -152,6 +152,44 @@ flowchart LR
     - [ ] `compile-smoke`: Add a translation unit that includes every public header, so a broken stub fails the build.
   - **Done when:** all headers compile standalone (include-what-you-use check) under `/W4` (MSVC) and `-Wall -Wextra` (Clang).
 
+- [ ] **scripts-modular-folder-restructure**: Restructure loose root scripts in `scripts/` into specialized, focused sub-directories grouped by operational domain (Difficulty: Low, Effort: Low — `scripts/`)
+  - **Targeted Goals:**
+    - Organize 20+ root script files into domain-focused subdirectories (`build/`, `setup/`, `run/`, `dashboard/`, `ml/`).
+    - Provide thin delegation wrappers at `scripts/` root to maintain backwards compatibility with existing CI/developer habits.
+    - Update `scripts/README.md` with complete directory index and usage guidelines.
+  - **Proposed Subdirectory Layout:**
+    - `scripts/build/`: `build.bat`, `build.ps1`, `clean.bat`, `clean.ps1` (Lifecycle & compilation)
+    - `scripts/setup/`: `setup_dependencies.bat`, `setup_dependencies.ps1` (Dependency management & toolchain bootstrapping)
+    - `scripts/run/`: `run_app.bat`, `run_app.ps1`, `run_benchmarks.bat`, `run_benchmarks.ps1` (Engine & benchmark execution)
+    - `scripts/dashboard/`: `dashboard.html`, `dashboard.hta`, `dashboard.bat`, `dashboard.ps1`, `dasjboard.bat`, `dasjboard.ps1`, `dashboard_server.ps1` (Demonstrator GUI launcher)
+    - `scripts/ml/`: `train_models.bat`, `train_models.ps1`, `verify_pose_import.py` (Machine learning pipelines & verification)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `build-lifecycle-scripts`: Move build and clean scripts to `scripts/build/` with path adjustments.
+    - [ ] `environment-setup-scripts`: Move dependency scripts to `scripts/setup/`.
+    - [ ] `application-runner-scripts`: Move runtime app and benchmark runners to `scripts/run/`.
+    - [ ] `demonstrator-dashboard-scripts`: Move HTML launcher, server, and wrappers to `scripts/dashboard/`.
+    - [ ] `ml-training-scripts`: Move ML training and pose verification scripts to `scripts/ml/`.
+    - [ ] `scripts-index-documentation`: Update `scripts/README.md` index and add root delegation wrappers for backwards compatibility.
+  - **Done when:** all scripts are organized into focused subfolders, root wrappers forward correctly, and all scripts execute cleanly from repo root.
+
+- [ ] **root-directory-hygiene-cleanup**: Relocate loose scratch scripts, third-party vendor zips/installers, and misplaced task docs out of repository root (Difficulty: Low, Effort: Low — root directory)
+  - **Targeted Goals:**
+    - Clean repository root of loose files that violate architectural working directory constraints (.agents/AGENTS.md).
+    - Move files to their sanctioned domain directories while preserving canonical project root files (`.gitignore`, `CMakeLists.txt`, `README.md`, `REFERENCES.md`).
+  - **Proposed Categorized Relocations:**
+    - `tools/training/scratch/`: `create_correct_onnx.py`, `create_simple_onnx.py`, `create_torch_onnx.py`, `create_valid_onnx.py`, `generate_dummy_onnx.py`, `test_onnx_validation.py` (Temporary/exploratory ONNX scripts).
+    - `external/archive/` (or `.ignore/downloads/`): `Indexicon-Spatial-Library-main.zip`, `Octree-master.zip`, `raylib-master.zip`, `raylib_installer_v600.exe` (Downloaded zip archives & installer binaries).
+    - `.ignore/todo/ambiguity/`: `ambiguity_user_task.md` (Misplaced ambiguity document).
+    - `scripts/`: `monitor_subagents.ps1` (Developer utility script).
+    - `scripts/dashboard/`: `dashboard.html` (Relocate or remove duplicate redirector once dashboard folder is unified).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `move-root-onnx-scratch-scripts`: Move loose ONNX Python scripts into `tools/training/scratch/`.
+    - [ ] `relocate-downloaded-archives`: Move vendor zip files and installer executables into `external/archive/`.
+    - [ ] `relocate-root-ambiguity-doc`: Move `ambiguity_user_task.md` to `.ignore/todo/ambiguity/ambiguity_user_task.md` and verify inbound links.
+    - [ ] `relocate-root-agent-scripts`: Move `monitor_subagents.ps1` to `scripts/` or `.agents/scripts/`.
+    - [ ] `verify-root-sanctioned-files`: Ensure repository root contains only canonical files (`.gitignore`, `CMakeLists.txt`, `README.md`, `REFERENCES.md`).
+  - **Done when:** repository root contains zero loose scratch scripts, zips, or installer executables.
+
 - [ ] 🆕 **cmake-target-architecture**: Restructure CMake into a reusable core library with consistent dependency wiring for app, benchmark, tools, and tests (Difficulty: Medium, Effort: Low — `CMakeLists.txt`, `cmake/`) — plan: _pending_
   - **Depends on:** `scripts-specialization-scaffolding`
   - **Targeted Goals:**
@@ -448,6 +486,61 @@ flowchart LR
   - **Done when:** 100% oracle parity against `BruteForceIndex`, zero allocations in traversal queries, and $\ge 15\%$ traversal reduction on views with high depth complexity.
   - **Status:** All six sub-tasks are implemented and verified — 36/36 CTest suites green (`view_aligned_depth_slicing` alone running 103032 checks) plus 121/121 Python tests passing. Two deviations from this entry's wording, both deliberate: the plane is built as `SplitPlane::Oriented` with $\mathbf{n} = -\hat{\mathbf{v}}$ (same plane, sign chosen so the NEAR side is the `h >= 0` side `MeshSplitter` already defines — no second partition implementation), and `SpatialSplit` stays axis-only since it cannot express an oriented normal. The $\ge 15\%$ criterion is the one item left open and is not currently EVALUABLE: the Stanford Bunny it names is not loadable in this repo (no `.obj` asset; every suite generates a deterministic synthetic mesh instead), and the single synthetic pose measured in-suite gives $11.6\%$. Measuring it properly is blocked on `mesh-asset-pipeline`.
 
+- [ ] **oriented-split-plane-contract**: Formalize the oriented split-plane contract — `SpatialSplit` is axis-only and cannot express an oriented normal, so view-aligned slicing builds `SplitPlane::Oriented` with $\mathbf{n} = -\hat{\mathbf{v}}$ (Difficulty: Low, Effort: Low — `include/nosp/Core.hpp`, `include/nosp/spatial/MeshSplitter.hpp`)
+  - **Targeted Goals:**
+    - One documented, authoritative way to express an oriented split plane, so no reader has to guess which struct to reach for.
+    - State the sign convention ($h \ge 0$ is the NEAR side) in exactly one place and reference it from every consumer.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `spatial-split-oriented-capability`: Decide and document whether `SpatialSplit` gains an oriented mode or `SplitPlane` is declared the single oriented-plane type, with `SpatialSplit` restricted to axis-aligned use.
+    - [ ] `sign-convention-doc`: Record the $\mathbf{n} = -\hat{\mathbf{v}}$ / $h \ge 0$ is NEAR convention in a header and cross-reference it from `include/nosp/spatial/ViewAlignedSplitter.hpp`.
+    - [ ] `plan-wording-correction`: Correct the plane equation in `.ignore/implementation/plan_view_aligned_depth_slicing.md` §2.2 and in the `camera-relative-plane-builder` sub-task of `view-aligned-depth-slicing` — both currently state $\mathbf{n} = \hat{\mathbf{v}}$ and $D = \mathbf{p}_{\text{cam}} \cdot \hat{\mathbf{v}} + d_{\text{split}}$, which does not match the code.
+  - **Done when:** a reader can tell from the headers alone which struct expresses an oriented plane and which side is NEAR, and no plan or backlog text states a plane formula that contradicts the implementation.
+
+- [ ] **measure-view-depth-traversal-headroom**: Measure the $\ge 15\%$ traversal-reduction acceptance criterion for view-aligned depth splits against median world-axis splits (Difficulty: Medium, Effort: Medium — `tests/spatial/test_view_aligned_splitter.cpp`, `.ignore/benchmark_results/`)
+  - **Depends on:** `mesh-asset-pipeline`
+  - **Targeted Goals:**
+    - A measured traversal-reduction figure on a real high-depth-complexity mesh across the full viewing sphere.
+    - Replace the informational in-suite delta with a reported benchmark artefact under `.ignore/benchmark_results/`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `real-mesh-traversal-benchmark`: Run the depth-family vs axis-family box-test comparison over an imported mesh once `mesh-asset-pipeline` lands.
+    - [ ] `viewing-sphere-sweep`: Report the distribution of traversal reduction over equatorial, helical and polar trajectories rather than a single pose.
+    - [ ] `acceptance-criterion-verdict`: Record pass or fail against the $15\%$ threshold as a benchmark result.
+  - **Done when:** a benchmark report states the traversal-reduction percentage on a real mesh and the criterion is marked met or unmet on evidence.
+  - **Blocked:** the Stanford Bunny this criterion names cannot be loaded in this repository — there is no `.obj` asset, and every suite generates a deterministic synthetic mesh instead. The single synthetic pose measurable today gives $11.6\%$.
+
+- [ ] **shared-no-alloc-test-harness**: Extract one shared zero-allocation test harness — `NOSP_EXPECT_NO_ALLOC` is named by the view-aligned plan but does not exist anywhere in this repo (Difficulty: Low, Effort: Medium — `tests/` shared header, `tests/spatial/*.cpp`, `tests/render/*.cpp`, `tests/neural/*.cpp`)
+  - **Targeted Goals:**
+    - One shared allocation-counting fixture replacing the duplicated counters, so the zero-allocation invariant is declared once rather than restated per suite.
+    - Consistent handling of the aligned `operator new` overloads, which matter for `alignas(32)` types such as `BvhNode`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `no-alloc-harness-header`: Provide a shared header carrying the process-wide counters, a warm-up helper and an assertion macro.
+    - [ ] `migrate-spatial-suites`: Replace the hand-rolled counters in `tests/spatial/`.
+    - [ ] `migrate-render-neural-suites`: Replace them in `tests/render/` and `tests/neural/`.
+    - [ ] `document-zero-alloc-invariant`: Note the harness wherever the zero-allocation invariant is documented, so future plans stop naming a non-existent macro.
+  - **Done when:** no test file defines its own `operator new` counter and the zero-allocation gate is one shared facility.
+  - **Note:** at least seven suites duplicate this counter today — `test_mesh_splitter`, `test_baseline_static_partitioner`, `test_compact_bvh_compressor`, `test_oriented_tree_wrapper`, `test_pca_oriented_index`, `test_dynamic_partition_controller`, `test_viewpoint_metric_profiler` and the new `test_view_aligned_splitter`.
+
+- [ ] **oracle-parity-trajectory-families**: Complete the `plan_view_aligned_depth_slicing` plan's acceptance-criterion-4 oracle parity across the full 1,024 orbit viewpoints and the equatorial, helical and polar holdout trajectories it names — the parity sweep today covers 32 fixed-seed orbit poses times 19 depth candidates (Difficulty: Medium, Effort: Medium — `tests/spatial/test_view_aligned_splitter.cpp`)
+  - **Targeted Goals:**
+    - 100% visible-set parity against `BruteForceIndex` over all 1,024 orbit viewpoints named in plan stage 5 item 3.
+    - Parity proven SEPARATELY on equatorial, helical and polar holdout trajectories rather than one blended sampler.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `full-orbit-parity-sweep`: Extend the conservation and oracle-parity loop from 32 poses to the 1,024 viewpoints stage 5 item 3 names.
+    - [ ] `trajectory-family-fixtures`: Add equatorial, helical and polar holdout samplers alongside the existing orbit sampler.
+    - [ ] `per-family-parity-report`: Report parity and leak counts per trajectory family so a failure is attributable to a family.
+  - **Done when:** each of the three trajectory families and the full 1,024-viewpoint sweep reports 100% parity with `BruteForceIndex` and zero dropped or duplicated primitives.
+
+- [ ] **depth-sweep-latency-budget**: Meet the `plan_view_aligned_depth_slicing` plan's performance goal of evaluating a full 20-position depth sweep in under 50 microseconds — today 19 candidates take roughly 0.4 to 1.0 milliseconds, about 20x over budget (Difficulty: Medium, Effort: Medium — `src/spatial/OptimalSliceEvaluator.cpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`)
+  - **Targeted Goals:**
+    - A full depth sweep on a bunny-scale scene completes inside the 50 microsecond budget.
+    - A regression gate so the budget cannot silently erode.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `sweep-cost-profile`: Profile where the 0.4 to 1.0 ms goes across the 19 candidates — the current figures are 22 to 54 microseconds PER candidate.
+    - [ ] `sweep-latency-optimisation`: Cut per-candidate work, since the sweep currently rebuilds and rescans per candidate.
+    - [ ] `latency-budget-gate`: Assert the budget in the evaluator suite with a bound generous enough not to be flaky, and report the measured figure.
+  - **Done when:** a full depth sweep measures under 50 microseconds on a bunny-scale scene and the evaluator suite enforces it.
+  - **Note:** the in-suite assertion today is deliberately loose (under 5 ms) to avoid flakiness on loaded machines, while the plan's real budget is 50 microseconds — this entry closes that gap.
+
 ### Phase 1B: Classical Spatial Baselines
 
 - [x] **partition-config-schema**: `PartitionConfig` / `PartitionResult` structs and a configurable index interface for parametric sweeps (Difficulty: Low, Effort: Low — `include/nosp/spatial/PartitionConfigSchema.hpp`, `src/spatial/PartitionConfigSchema.cpp`)
@@ -587,6 +680,64 @@ flowchart LR
       - [ ] Spatial proximity gate: if $\Delta d > 0.25R$ or $\Delta \theta > 15^\circ$ from memorized manifold, fall back to Model 1 / classical SAH BVH.
     - [ ] `size-latency-budget`: Monitor ONNX file size (< 2 MB budget; apply INT8 PTQ if exceeded) and ensure inference latency < 0.02 ms.
   - **Done when:** the memorization targets are met (> 99.5% accuracy), off-trajectory probe curve is evaluated, and fallback gating triggers appropriately.
+
+- [ ] **view-aligned-depth-training**: Multi-head model architecture and loss training for camera-relative split distance parameter (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/train_model1.py`) — plan: [`.ignore/implementation/plan_view_aligned_depth_slicing.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_aligned_depth_slicing.md) (Stage 3, Item 1)
+  - **Depends on:** `view-aligned-depth-slicing`, `model1-generalizer`
+  - **Targeted Goals:**
+    - Train neural model to predict not only optimal split configuration but specifically the view-aligned split distance $t_{\text{depth}} \in [0.05, 0.95]$ sliding along the camera viewing axis.
+    - Implement dedicated multi-task depth head and cost-aware loss for front-to-back distance regression.
+  - **Sub-Tasks & Implementation Steps:**
+    - [x] `depth-head-architecture`: Add continuous depth output head to Model 1 / Model 2 architectures.
+    - [x] `camera-distance-loss`: Train with composite SmoothL1 + Cost-Aware Loss over evaluated view-depth candidate costs.
+    - [x] `onnx-depth-export`: Export ONNX graphs with `view_depth_distance` output tensor for runtime ingestion in C++ `OnnxRuntimeBridge`.
+  - **Done when:** predicted split distance recovers $\ge 85\%$ of ground truth depth headroom on unseen test camera viewpoints.
+  - **Status:** All three sub-tasks implemented and tested (121 passing Python tests). `SplitResMLP` and `Model1ResMLP` each emit $t_{\text{depth}} \in [0.05, 0.95]$ from a sigmoid squashed into the band, the depth term is a MASKED SmoothL1 (`nosp_train/losses.masked_smooth_l1`, so unlabelled viewpoints contribute zero gradient instead of teaching a constant), and the exported graph carries `axis_logits`, `split_offset`, `view_depth_distance`. The axis head is deliberately left 3-wide and the mode label is DERIVED by `view_depth_mode_label` ($3$ = view-aligned wins), so its ONNX contract is unchanged. Two things remain, neither of which is code: the $\ge 85\%$ figure is an empirical training result that needs a regenerated dataset (the on-disk one is still schema v1 and must be re-labelled), and Model 2's learned LUT was NOT extended — it sits outside this plan's stage 3 target-file list.
+
+- [ ] **model2-lut-view-depth-output**: Extend Model 2's learned LUT with the camera-relative view-aligned split distance — plan stage 3 added the depth head to Model 1 only (Difficulty: Medium, Effort: Medium — `tools/training/export_model2_onnx.py`, `tools/training/nosp_train/`)
+  - **Depends on:** `view-aligned-depth-training`
+  - **Targeted Goals:**
+    - Model 2 emits the view-aligned split distance alongside its existing LUT outputs.
+    - The ONNX contract for `assets/neural/nosp_model2_lut.onnx` gains `view_depth_distance`, consistent with Model 1's graph.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `model2-depth-output`: Add the depth output to the LUT model and its ONNX export.
+    - [ ] `model2-depth-loss`: Train it with the same MASKED SmoothL1 depth term Model 1 uses (`nosp_train/losses.masked_smooth_l1`), so unlabelled viewpoints contribute zero gradient instead of teaching a constant.
+    - [ ] `model2-onnx-contract-update`: Update the C++ `OnnxRuntimeBridge` binding expectations for the new output tensor.
+  - **Done when:** `nosp_model2_lut.onnx` carries `view_depth_distance` and the C++ runtime reads it.
+  - **Scope note:** plan stage 3's target files are `nosp_train/model1.py` and `train_model1.py` only, which is precisely why Model 2 was left untouched — this entry is what closes that gap.
+
+- [ ] **train-model1-dataset-branch-fix**: Fix the non-synthetic dataset branch of `tools/training/train_model1.py`, which has pre-existing arity defects and cannot run (Difficulty: Low, Effort: Low — `tools/training/train_model1.py`, `tools/training/dataset_preprocessor.py`)
+  - **Targeted Goals:**
+    - `train_model1.py` pointed at a real `.nospds` dataset actually completes.
+    - One documented return contract for `normalize_poses`, agreed by both sides.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `normalize-poses-contract`: Decide whether `normalize_poses` returns a single feature array or the 4-tuple its caller expects, then make both sides agree.
+    - [ ] `dataset-branch-smoke-test`: Add a test that drives `train()` through the non-synthetic path so this cannot rot silently again.
+  - **Done when:** `train(synthetic=False, dataset_path=...)` completes on a real dataset and a test covers that path.
+  - **Note:** `dataset_preprocessor.normalize_poses` returns a single array while the caller unpacks four values (`norm_poses, norm_axes, norm_offsets, norm_costs`), so the branch raises before training starts. The `read_dataset` tuple unpack in that same branch was already corrected as a drive-by while stage 3 landed. The synthetic path — the one `test_model1_trainer.py` exercises — is healthy.
+
+- [ ] **regenerate-dataset-schema-v2**: Regenerate the on-disk training dataset for schema v2 — the existing 5,000-record `m1_dataset_5000` file under `.ignore/benchmark_results/` is still schema v1 and the v2 reader now rejects it, so nothing can train until it is re-labelled (Difficulty: Low, Effort: Medium — `src/spatial/DatagenMain.cpp`, `.ignore/benchmark_results/`)
+  - **Depends on:** `view-aligned-depth-slicing`
+  - **Targeted Goals:**
+    - The dataset on disk matches the v2 record layout (684 bytes with the three view-depth fields populated).
+    - Proven end-to-end that the datagen CLI writes a v2 file the PyTorch loader reads.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `datagen-v2-regeneration-run`: Run the datagen CLI over the same 5,000 viewpoints and confirm it emits a v2 file with the view-depth labels populated.
+    - [ ] `v2-loader-roundtrip-check`: Read the regenerated file through `nosp_schema.load_nosp_dataset` and assert the three new columns are non-trivial.
+    - [ ] `stale-v1-artefact-disposal`: Delete or archive the v1 file so it cannot be picked up by accident.
+  - **Done when:** a v2 dataset sits in the benchmark results directory, loads through the Python reader with populated `viewDepthBestT`, `viewDepthBestDistance` and `viewDepthHeadroomPct`, and no v1 file remains to confuse tooling.
+  - **Note:** this is a consequence of the deliberate schema bump (v1 to v2, 672 to 684 bytes) rather than a defect — the v2 reader rejects v1 by design so an old payload can never be silently reinterpreted.
+
+- [ ] **view-depth-mode-classification-head**: Implement plan stage 3 item 1's Head A — a split-mode classifier over Axis-aligned X/Y/Z versus View-Aligned Depth Split — which is currently DERIVED post hoc instead of learned (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/nosp_train/model1_architecture.py`)
+  - **Depends on:** `view-aligned-depth-training`, `regenerate-dataset-schema-v2`
+  - **Targeted Goals:**
+    - The model learns when to pick the view-aligned family rather than having the decision computed after the fact.
+    - The existing 3-wide axis head and its ONNX contract stay intact.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `mode-head-architecture`: Add a 4-way mode head beside the existing 3-wide axis head, using `view_depth_mode_label` with `VIEW_DEPTH_MODE = 3` as its target.
+    - [ ] `mode-loss-term`: Add a cross-entropy mode term to the composite objective.
+    - [ ] `mode-head-onnx-export`: Expose the mode output in the exported graph without changing `axis_logits`.
+  - **Done when:** the exported graph carries a mode output and the model's mode predictions are reported against `view_depth_mode_label` on held-out viewpoints.
+  - **Note:** the mode label is derived today — `view_depth_mode_label` returns 3 when `viewDepthHeadroomPct > headroomPct`, else `bestAxis` — precisely because widening `bestAxis` would break its consumers and the 3-wide axis head's ONNX contract. The derivation is a stand-in target, not the delivered behaviour the plan asks for.
 
 - [x] **training-experiment-infrastructure**: Config-driven, seeded, checkpointed training runs with structured metric logs (Difficulty: Low, Effort: Low — `tools/training/nosp_train/train.py`, `tools/training/nosp_train/experiment.py`, `tools/training/nosp_train/sweep.py`, `tools/training/configs/`)
   - **Depends on:** `python-training-environment`
@@ -786,6 +937,17 @@ flowchart LR
     - [ ] `nosp-tinybvh-demo`: Visualizer for `TinyBVHIndex` exploring binned-SAH hierarchy levels and culling (`src/spatial/TinyBVHDemo.cpp` $\to$ `build/examples/nosp_tinybvh_demo.exe`).
     - [ ] `nosp-headroom-evaluator-demo`: Continuous SAH vs Neural Prediction efficiency ratio ($\eta$) visualizer graphing ray cost curves (`src/spatial/HeadroomEvaluatorDemo.cpp` $\to$ `build/examples/nosp_headroom_evaluator_demo.exe`).
   - **Done when:** all 6 demo executables build cleanly via `cmake --build build --config Release`, place their `.exe` binaries into `build/examples/`, launch an interactive 60 FPS window without crashes, and exhibit zero heap allocations in their render loops.
+
+- [ ] **run-app-launcher-path-defect**: Fix executable launch path in `scripts/run_app.bat` and `scripts/run_app.ps1` — engine builds to `build/bin/nosp_app.exe` but scripts look for `build/nosp_app.exe` (Difficulty: Low, Effort: Low — `scripts/run_app.bat`, `scripts/run_app.ps1`, `scripts/build.bat`)
+  - **Symptom:** Running `scripts\run_app.bat` outputs `The system cannot find the file build\nosp_app.exe.` after a successful build because CMake outputs the main binary to `build\bin\nosp_app.exe`.
+  - **Targeted Goals:**
+    - Correct the target executable path to `build\bin\nosp_app.exe` in both batch and PowerShell launchers.
+    - Synchronize the success message in `scripts/build.bat` and `scripts/build.ps1` to accurately report `build\bin\nosp_app.exe`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `run-app-bat-path-fix`: Update `scripts/run_app.bat` check and start target from `build\nosp_app.exe` to `build\bin\nosp_app.exe`.
+    - [ ] `run-app-ps1-path-fix`: Update `scripts/run_app.ps1` `$ExePath` from `build\nosp_app.exe` to `build\bin\nosp_app.exe`.
+    - [ ] `build-script-echo-fix`: Update `scripts/build.bat` and `scripts/build.ps1` status message to report `build\bin\nosp_app.exe`.
+  - **Done when:** `scripts\run_app.bat` and `scripts\run_app.ps1` launch `nosp_app.exe` cleanly without path errors after building.
 
 ### Phase 4: Comparative Benchmarking (`compare`)
 

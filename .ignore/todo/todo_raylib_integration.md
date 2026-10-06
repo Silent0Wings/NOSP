@@ -90,3 +90,14 @@
   - [ ] `interactive-key-check`: verify `[` slides toward the camera, `]` slides away, and SPACE snaps to the predicted distance, with both band ends clamping.
   - **Done when:** the plane, indicator, readout and all three controls are confirmed working in a real window and that confirmation is recorded in this entry.
   - **Note:** the pure logic — readout formatting, key routing, NaN safety and band clamping — is already covered by headless tests; what is missing is any human-visible confirmation.
+
+- [ ] **run-app-launcher-path-defect**: Fix executable launch path in `scripts/run_app.bat` and `scripts/run_app.ps1` — engine builds to `build/bin/nosp_app.exe` but scripts look for `build/nosp_app.exe` (Difficulty: Low, Effort: Low — `scripts/run_app.bat`, `scripts/run_app.ps1`, `scripts/build.bat`)
+  - **Symptom:** Running `scripts\run_app.bat` outputs `The system cannot find the file build\nosp_app.exe.` after a successful build because CMake outputs the main binary to `build\bin\nosp_app.exe`.
+  - **Targeted Goals:**
+    - Correct the target executable path to `build\bin\nosp_app.exe` in both batch and PowerShell launchers.
+    - Synchronize the success message in `scripts/build.bat` and `scripts/build.ps1` to accurately report `build\bin\nosp_app.exe`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `run-app-bat-path-fix`: Update `scripts/run_app.bat` check and start target from `build\nosp_app.exe` to `build\bin\nosp_app.exe`.
+    - [ ] `run-app-ps1-path-fix`: Update `scripts/run_app.ps1` `$ExePath` from `build\nosp_app.exe` to `build\bin\nosp_app.exe`.
+    - [ ] `build-script-echo-fix`: Update `scripts/build.bat` and `scripts/build.ps1` status message to report `build\bin\nosp_app.exe`.
+  - **Done when:** `scripts\run_app.bat` and `scripts\run_app.ps1` launch `nosp_app.exe` cleanly without path errors after building.
