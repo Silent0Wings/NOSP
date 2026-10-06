@@ -179,6 +179,17 @@ else()
 endif()
 
 # -----------------------------------------------------------------------------
+# Example target helper, category folders and the generated examples manifest
+# (plan_examples_category_folders.md). Included here -- after raylib and ONNX
+# Runtime exist, before any example is declared -- so both the demo block below
+# and the cmake/examples/*.cmake fragments at the end of this file can call
+# nosp_add_example(). The interface is documented at the top of that file and is
+# frozen: the folder, the smoke test, the DLL copy and the manifest row all
+# derive from the CATEGORY passed there.
+# -----------------------------------------------------------------------------
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/NospExamples.cmake")
+
+# -----------------------------------------------------------------------------
 # Source Files Discovery
 # -----------------------------------------------------------------------------
 # mesh-asset-pipeline: nosp_datagen must load the canonical Stanford Bunny
@@ -208,6 +219,12 @@ list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*DatagenMain\\.cpp$")
 # nosp_benchmark target provides. Leaving it in the glob breaks nosp_app's build
 # even with NOSP_BUILD_BENCHMARKS=OFF.
 list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*BenchmarkMain\\.cpp$")
+# Same rule, same reason, for the example step-player framework and the
+# pipeline-stage example models (plan_example_step_player_framework.md,
+# plan_pipeline_stage_examples.md): they live under src/render/example/** but are
+# compiled into their own library / example targets, never into the nosp_app
+# core glob.
+list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX "src/render/example/")
 
 # Entry-point guard: fail configuration loudly if a main()-bearing file ever
 # re-enters the core glob (this happened with BenchmarkMain.cpp and broke
@@ -742,6 +759,23 @@ endif()
 # *Demo.cpp glob filter above.
 # -----------------------------------------------------------------------------
 
+# General quick-look mesh viewer: any catalog mesh (external/3d, assets/models)
+# or OBJ path via --mesh, loaded through the shared MeshAsset CPU loader.
+if(NOSP_MESH_ASSET_SOURCES)
+    add_executable(nosp_mesh_viewer
+        src/render/MeshViewerDemo.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    target_include_directories(nosp_mesh_viewer PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_mesh_viewer PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_mesh_viewer PRIVATE winmm)
+    endif()
+endif()
+
 # Mesh Splitter & Geometry Classification (plan_mesh_slicing_engine.md)
 add_executable(nosp_slice_demo
     src/spatial/MeshSplitterDemo.cpp
@@ -1048,6 +1082,7 @@ if(NOSP_BUILD_TESTS)
         nosp_neural_index_demo
         nosp_tinybvh_demo
         nosp_headroom_evaluator_demo
+        nosp_mesh_viewer
     )
     foreach(demo_target IN LISTS NOSP_DEMO_SMOKE_TESTS)
         if(TARGET ${demo_target})
@@ -1548,6 +1583,22 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME headroom_evaluator COMMAND nosp_headroom_evaluator_tests)
     endif()
 endif()
+
+# =============================================================================
+# Additive example fragments (plan_example_step_player_framework.md,
+# plan_pipeline_stage_examples.md)
+# =============================================================================
+# Each file in cmake/examples/ is an independent, optional fragment that
+# registers its own targets and tests. Fragments are included by glob so a new
+# example never has to edit this file, and a fragment that does not exist yet
+# simply contributes nothing. They are included here -- after the demo block
+# (which defines nosp_add_example), after the test block, and before the
+# link-dependency guard below, so the guard scans their targets too.
+file(GLOB _nosp_example_fragments CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/examples/*.cmake")
+foreach(_nosp_fragment IN LISTS _nosp_example_fragments)
+    include("${_nosp_fragment}")
+endforeach()
 
 # =============================================================================
 # Link-dependency guard (link-dependency-guard)
