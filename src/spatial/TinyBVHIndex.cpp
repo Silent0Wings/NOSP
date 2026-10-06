@@ -19,6 +19,9 @@ struct TinyBVHState {
     mutable std::vector<std::uint32_t> traversalStack;
     mutable std::vector<std::uint32_t> stamps;
     mutable std::uint32_t currentStamp = 1;
+
+    // Stats from last query
+    mutable TinyBVHStats lastStats;
 };
 
 } // namespace detail
@@ -66,6 +69,8 @@ void TinyBVHIndex::Update(std::size_t id, const BoundingBox& bounds) {
 
 void TinyBVHIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visibleOutput) const {
     visibleOutput.clear();
+    state_->lastStats = {};
+
     if (state_->originalBoxes.empty() || state_->bvh.nodes.empty()) {
         return;
     }
@@ -82,6 +87,7 @@ void TinyBVHIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visib
     while (!state_->traversalStack.empty()) {
         const std::uint32_t nodeIdx = state_->traversalStack.back();
         state_->traversalStack.pop_back();
+        state_->lastStats.nodesVisited++;
 
         const auto& node = state_->bvh.nodes[nodeIdx];
         const BoundingBox nodeBox{
@@ -94,11 +100,13 @@ void TinyBVHIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visib
         }
 
         if (node.is_leaf()) {
+            state_->lastStats.leavesVisited++;
             const std::uint32_t first = node.leftFirst;
             const std::uint32_t last = first + node.count;
             for (std::uint32_t i = first; i < last; ++i) {
                 const std::uint32_t primId = state_->bvh.primIndices[i];
                 if (state_->stamps[primId] != state_->currentStamp) {
+                    state_->lastStats.objectsTested++;
                     if (frustum.Intersects(state_->originalBoxes[primId])) {
                         state_->stamps[primId] = state_->currentStamp;
                         visibleOutput.push_back(primId);
@@ -114,6 +122,41 @@ void TinyBVHIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visib
 
     // Maintain 100% oracle parity contract with BruteForceIndex (strictly ascending order)
     std::sort(visibleOutput.begin(), visibleOutput.end());
+}
+
+std::size_t TinyBVHIndex::MaxDepth() const {
+    if (state_->bvh.nodes.empty()) return 0;
+    
+    std::function<std::size_t(std::uint32_t)> getDepth = [&](std::uint32_t nodeIdx) -> std::size_t {
+        const auto& node = state_->bvh.nodes[nodeIdx];
+        if (node.is_leaf()) return 1;
+        return 1 + std::max(getDepth(node.leftFirst), getDepth(node.leftFirst + 1));
+    };
+    return getDepth(0);
+}
+
+void TinyBVHIndex::ForEachNodeAtDepth(std::size_t targetDepth, std::function<void(const BoundingBox&, bool isLeaf)> callback) const {
+    if (state_->bvh.nodes.empty()) return;
+
+    std::function<void(std::uint32_t, std::size_t)> traverse = [&](std::uint32_t nodeIdx, std::size_t currentDepth) {
+        const auto& node = state_->bvh.nodes[nodeIdx];
+        if (currentDepth == targetDepth) {
+            callback(BoundingBox{
+                Vector3{ node.aabbMin.x, node.aabbMin.y, node.aabbMin.z },
+                Vector3{ node.aabbMax.x, node.aabbMax.y, node.aabbMax.z }
+            }, node.is_leaf());
+            return;
+        }
+        if (!node.is_leaf()) {
+            traverse(node.leftFirst, currentDepth + 1);
+            traverse(node.leftFirst + 1, currentDepth + 1);
+        }
+    };
+    traverse(0, 0);
+}
+
+TinyBVHStats TinyBVHIndex::LastQueryStats() const {
+    return state_->lastStats;
 }
 
 std::size_t TinyBVHIndex::MemoryUsage() const {

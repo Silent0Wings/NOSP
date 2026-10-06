@@ -4,10 +4,15 @@
 //
 //   nosp_datagen --out PATH [--views N] [--threads N] [--rays M] [--steps K]
 //                [--radius R] [--seed S] [--checkpoint K] [--resume]
+//   nosp_datagen --check-mesh
+//                headless mesh-report mode: loads the canonical Stanford Bunny
+//                and prints its triangle count and bounds, then exits. Creates
+//                no window and collects no dataset (mesh-asset-pipeline).
 //
 // Exit codes: 0 = success, 2 = collection/validation failure, 3 = usage error.
 
 #include "nosp/spatial/BatchDataCollector.hpp"
+#include "nosp/render/MeshAsset.hpp"
 
 #include <cerrno>
 #include <cmath>
@@ -33,6 +38,9 @@ void PrintUsage() {
                  "  --radius R       orbit radius, 0 = auto-fit (default 0)\n"
                  "  --seed S         scene/orbit determinism seed (default 1337)\n"
                  "  --checkpoint K   records per checkpoint flush (default 16)\n"
+                 "  --check-mesh     load the canonical Stanford Bunny, print its vertex and\n"
+                 "                   triangle counts and its bounds, then exit 0. Creates no\n"
+                 "                   window and collects no dataset; ignores --out.\n"
                  "  --resume         continue from an existing checkpoint\n");
 }
 
@@ -78,6 +86,7 @@ void PrintUsage() {
 int main(int argc, char** argv) {
     nosp::spatial::DatasetGenConfig cfg;
     bool outGiven = false;
+    bool checkMeshOnly = false;
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -143,6 +152,8 @@ int main(int argc, char** argv) {
                 std::fprintf(stderr, "[datagen] invalid --checkpoint value: %s\n", v);
                 return 3;
             }
+        } else if (arg == "--check-mesh") {
+            checkMeshOnly = true;
         } else if (arg == "--resume") {
             cfg.resume = true;
         } else if (arg == "--help" || arg == "-h") {
@@ -153,6 +164,43 @@ int main(int argc, char** argv) {
             PrintUsage();
             return 3;
         }
+    }
+
+    // mesh-asset-pipeline Done-when: "nosp_datagen loads the bunny and reports
+    // the triangle count and bounds with no window created." This exits BEFORE
+    // the --out requirement, before any OrbitRig or collection work, and before
+    // any window could be created, so the claim is checkable by running it.
+    if (checkMeshOnly) {
+        const std::string resolved = nosp::render::ResolveBunnyAssetPath();
+        if (resolved.empty()) {
+            std::fprintf(stderr,
+                         "[datagen] mesh asset not found: %s\n"
+                         "          run scripts/setup_dependencies.ps1 to fetch it\n",
+                         nosp::render::kBunnyAssetRelativePath);
+            return 2;
+        }
+        const nosp::render::MeshLoadResult mesh = nosp::render::LoadObjMesh(resolved);
+        if (!mesh.ok) {
+            std::fprintf(stderr, "[datagen] could not read mesh: %s\n", resolved.c_str());
+            return 2;
+        }
+        if (mesh.mesh.Empty()) {
+            std::fprintf(stderr, "[datagen] mesh has no triangles: %s\n", resolved.c_str());
+            return 2;
+        }
+
+        const BoundingBox& b = mesh.mesh.bounds;
+        const Vector3 c = mesh.mesh.Center();
+        std::printf("mesh          %s\n", mesh.path.c_str());
+        std::printf("vertices      %zu\n", mesh.mesh.VertexCount());
+        std::printf("triangles     %zu\n", mesh.mesh.TriangleCount());
+        std::printf("rejectedFaces %zu\n", mesh.mesh.stats.rejectedFaces);
+        std::printf("aabb min      (%.6f, %.6f, %.6f)\n", double(b.min.x), double(b.min.y), double(b.min.z));
+        std::printf("aabb max      (%.6f, %.6f, %.6f)\n", double(b.max.x), double(b.max.y), double(b.max.z));
+        std::printf("aabb center   (%.6f, %.6f, %.6f)\n", double(c.x), double(c.y), double(c.z));
+        std::printf("radius        %.6f\n", double(mesh.mesh.BoundingRadius()));
+        std::printf("window        none (headless)\n");
+        return 0;
     }
 
     // Plan §3 synopsis: --out is the only mandatory flag.
