@@ -90,4 +90,61 @@ if ($CheckOnnxRuntime) {
     }
 }
 
+# 5. Canonical Target Mesh (Stanford Bunny)
+#    `external/*` is git-ignored, so the bunny has to be re-downloadable. It is
+#    the asset every "measured on the bunny" claim depends on, so a digest
+#    mismatch is a HARD FAILURE rather than a warning: a wrong mesh left on disk
+#    would silently invalidate downstream training data and benchmark artefacts.
+if ($DownloadSpatialLibs) {
+    Write-Host "`n--- Canonical Target Mesh (Stanford Bunny) ---" -ForegroundColor Yellow
+    $bunnyPath = "$ProjectRoot\external\3d\bunny.obj.txt"
+    $bunnyUrl  = "https://graphics.stanford.edu/~mdfisher/Data/Meshes/bunny.obj"
+    $bunnySha  = "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+
+    $needsDownload = $true
+    if (Test-Path $bunnyPath) {
+        $actual = (Get-FileHash -Algorithm SHA256 $bunnyPath).Hash.ToLower()
+        if ($actual -eq $bunnySha) {
+            Write-Host "  [OK] bunny.obj.txt present and verified (SHA-256 $($actual.Substring(0,16))...)" -ForegroundColor Green
+            $needsDownload = $false
+        } else {
+            Write-Host "  [WARN] bunny.obj.txt SHA-256 MISMATCH" -ForegroundColor Red
+            Write-Host "         expected $bunnySha" -ForegroundColor Red
+            Write-Host "         actual   $actual" -ForegroundColor Red
+            Remove-Item $bunnyPath -Force -ErrorAction SilentlyContinue
+            Write-Host "         Removed the corrupt file so it cannot silently feed downstream training." -ForegroundColor Red
+            exit 1
+        }
+    }
+
+    if ($needsDownload) {
+        Write-Host "  [DOWNLOADING] $bunnyUrl" -ForegroundColor Yellow
+        Write-Host "                -> external/3d/bunny.obj.txt" -ForegroundColor Yellow
+        New-Item -ItemType Directory -Path (Split-Path -Parent $bunnyPath) -Force | Out-Null
+        try {
+            Invoke-WebRequest -Uri $bunnyUrl -OutFile $bunnyPath -UseBasicParsing
+        } catch {
+            Write-Host "  [WARN] Download failed: $($_.Exception.Message)" -ForegroundColor Red
+            Write-Host "         Fetch it manually from $bunnyUrl" -ForegroundColor Gray
+            Write-Host "         and place it at external/3d/bunny.obj.txt" -ForegroundColor Gray
+            exit 1
+        }
+
+        $actual = (Get-FileHash -Algorithm SHA256 $bunnyPath).Hash.ToLower()
+        if ($actual -eq $bunnySha) {
+            Write-Host "  [OK] Downloaded and verified (SHA-256 $($actual.Substring(0,16))...)" -ForegroundColor Green
+        } else {
+            Write-Host "  [WARN] Downloaded file FAILED SHA-256 verification" -ForegroundColor Red
+            Write-Host "         expected $bunnySha" -ForegroundColor Red
+            Write-Host "         actual   $actual" -ForegroundColor Red
+            Remove-Item $bunnyPath -Force -ErrorAction SilentlyContinue
+            Write-Host "         Removed the bad file; the mesh is NOT usable." -ForegroundColor Red
+            exit 1
+        }
+    }
+
+    Write-Host "  [OK] Expected geometry: 2,503 vertices / 4,968 triangles." -ForegroundColor Gray
+    Write-Host "       Verify headless with: .\build\bin\nosp_datagen.exe --check-mesh" -ForegroundColor Gray
+}
+
 Write-Host "`n[NOSP] Dependency setup check complete." -ForegroundColor Green
