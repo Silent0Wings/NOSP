@@ -1,6 +1,9 @@
 #include "nosp/spatial/DatasetSchema.hpp"
 
+#include <cstddef>
 #include <cstdio>
+#include <fstream>
+#include <string>
 #include <vector>
 
 using namespace nosp;
@@ -20,10 +23,27 @@ int g_checks = 0;
         }                                                                            \
     } while (0)
 
+// The three schema-v2 view-depth floats are pinned by OFFSET, not just by
+// total size: the Python reader mirrors this layout field by field, so an
+// accidental reorder inside the 684 bytes (which a size check alone cannot
+// see) would silently swap two columns of the training data.
+constexpr std::size_t kCostVectorOffset = 60;
+constexpr std::size_t kViewDepthTOffset = kCostVectorOffset + kCandidateCount * sizeof(float);
+static_assert(kViewDepthTOffset == 672, "costVector must end at byte 672 in schema v2.");
+
 void TestStructSizes() {
     CHECK(sizeof(DatasetHeader) == 64);
-    CHECK(sizeof(DatasetRecord) == 672);
-    std::printf("test_struct_sizes: Header=64 bytes, Record=672 bytes (PASS)\n");
+    CHECK(sizeof(DatasetRecord) == 684);
+    CHECK(kDatasetSchemaVersion == 2);
+    CHECK(kCandidateCount == 153);
+
+    CHECK(offsetof(DatasetRecord, costVector) == kCostVectorOffset);
+    CHECK(offsetof(DatasetRecord, viewDepthBestT) == kViewDepthTOffset);
+    CHECK(offsetof(DatasetRecord, viewDepthBestDistance) == kViewDepthTOffset + 4);
+    CHECK(offsetof(DatasetRecord, viewDepthHeadroomPct) == kViewDepthTOffset + 8);
+
+    std::printf("test_struct_sizes: Header=64 bytes, Record=684 bytes, view-depth floats at "
+                "672/676/680 (PASS)\n");
 }
 
 void TestWriteAndReadRoundTrip() {
@@ -52,6 +72,12 @@ void TestWriteAndReadRoundTrip() {
         for (std::size_t k = 0; k < kCandidateCount; ++k) {
             r.costVector[k] = static_cast<float>(i * 1000 + k);
         }
+
+        // Distinct, non-default values per record: a round-trip that silently
+        // dropped the v2 tail would still pass if these stayed at the defaults.
+        r.viewDepthBestT = 0.05f + 0.1f * static_cast<float>(i);
+        r.viewDepthBestDistance = 3.5f + static_cast<float>(i);
+        r.viewDepthHeadroomPct = 12.5f * static_cast<float>(i + 1);
     }
 
     CHECK(DatasetFile::Write(testFile, records, 1.0f, 1.2f));
@@ -77,10 +103,53 @@ void TestWriteAndReadRoundTrip() {
         CHECK(recordsRead[i].nearTie == records[i].nearTie);
         CHECK(recordsRead[i].costVector[0] == records[i].costVector[0]);
         CHECK(recordsRead[i].costVector[152] == records[i].costVector[152]);
+        CHECK(recordsRead[i].viewDepthBestT == records[i].viewDepthBestT);
+        CHECK(recordsRead[i].viewDepthBestDistance == records[i].viewDepthBestDistance);
+        CHECK(recordsRead[i].viewDepthHeadroomPct == records[i].viewDepthHeadroomPct);
     }
 
     std::filesystem::remove(testFile);
-    std::printf("test_write_read_roundtrip: 5 records round-trip bit-identical (PASS)\n");
+    std::printf("test_write_read_roundtrip: 5 records round-trip bit-identical, including the "
+                "3 view-depth floats (PASS)\n");
+}
+
+/// A v1 payload must be refused loudly. Reinterpreting it would either misalign
+/// every record (672 vs 684 bytes) or invent a view-depth label, so the reader
+/// has to name both versions and tell the caller to regenerate.
+void TestVersion1Rejection() {
+    const std::filesystem::path testFile = "test_version1.bin";
+
+    std::vector<DatasetRecord> records(2);
+    records[0].viewDepthBestT = 0.4f;
+    records[1].viewDepthBestT = 0.6f;
+    CHECK(DatasetFile::Write(testFile, records));
+
+    // Downgrade the version field in place: magic occupies bytes 0..7, so the
+    // uint16 version sits at offset 8. The payload CRC does not cover the
+    // header, which is what lets this file reach the version check at all.
+    {
+        std::fstream file(testFile, std::ios::in | std::ios::out | std::ios::binary);
+        const std::uint16_t v1 = 1;
+        file.seekp(8);
+        file.write(reinterpret_cast<const char*>(&v1), sizeof(v1));
+        file.flush();
+        CHECK(file.good());
+    }
+
+    DatasetHeader headerRead{};
+    std::vector<DatasetRecord> recordsRead;
+    std::string errorMsg;
+    const bool success = DatasetFile::Read(testFile, headerRead, recordsRead, &errorMsg);
+    CHECK(!success);
+    CHECK(recordsRead.empty());
+    // Names the found and the expected version...
+    CHECK(errorMsg.find("1 (found)") != std::string::npos);
+    CHECK(errorMsg.find("2 (expected") != std::string::npos);
+    // ...and states the remedy rather than leaving the caller guessing.
+    CHECK(errorMsg.find("regenerate") != std::string::npos);
+    std::printf("test_version1_rejection: v1 file rejected with \"%s\" (PASS)\n", errorMsg.c_str());
+
+    std::filesystem::remove(testFile);
 }
 
 void TestCorruptedPayloadRejection() {
@@ -142,6 +211,7 @@ int main() {
     std::printf("Running dataset-schema-contract tests...\n");
     TestStructSizes();
     TestWriteAndReadRoundTrip();
+    TestVersion1Rejection();
     TestCorruptedPayloadRejection();
     TestInvalidMagicRejection();
 

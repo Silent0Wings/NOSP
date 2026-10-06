@@ -179,7 +179,7 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     if (scene.empty()) return fail("scene is empty");
     if (config.viewCount < 1) return fail("viewCount must be >= 1");
     if (config.gridSteps != 50) {
-        return fail("schema v1 requires gridSteps = 50 (153 candidates); got " +
+        return fail("schema v2 requires gridSteps = 50 (153 axis-aligned candidates); got " +
                     std::to_string(config.gridSteps));
     }
     if (config.rayGrid < 1) return fail("rayGrid must be >= 1");
@@ -378,6 +378,19 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                 rec.nearTie = result.nearTie ? 1u : 0u;
                 std::memcpy(rec.costVector, result.costVector.data(),
                             kCandidateCount * sizeof(float));
+
+                // View-aligned depth label (schema v2). Left at the record
+                // defaults when the sweep found no valid candidate -- e.g. a
+                // pose whose scene depth interval is degenerate, or one where
+                // every candidate split failed the balance guard. Writing a
+                // default-distance label in that case would teach the network
+                // that "split at 0.5 / distance 0" was measured, so the
+                // unlabelled state is kept distinguishable instead.
+                if (result.viewDepthValid) {
+                    rec.viewDepthBestT = result.viewDepthBestT;
+                    rec.viewDepthBestDistance = result.viewDepthBestDistance;
+                    rec.viewDepthHeadroomPct = result.viewDepthHeadroomPct;
+                }
 
                 slots[idx] = rec;
                 states[idx].store(1, std::memory_order_release);

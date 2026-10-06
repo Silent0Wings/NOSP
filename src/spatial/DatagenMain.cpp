@@ -29,7 +29,7 @@ void PrintUsage() {
                  "  --views N        orbit pose count (default 64)\n"
                  "  --threads N      worker threads, 0 = hardware (default 0)\n"
                  "  --rays M         M x M ray grid per view, clamped [16,128] (default 64)\n"
-                 "  --steps K        candidate offset steps; schema v1 requires 50 (default 50)\n"
+                 "  --steps K        candidate offset steps; schema v2 requires 50 (default 50)\n"
                  "  --radius R       orbit radius, 0 = auto-fit (default 0)\n"
                  "  --seed S         scene/orbit determinism seed (default 1337)\n"
                  "  --checkpoint K   records per checkpoint flush (default 16)\n"

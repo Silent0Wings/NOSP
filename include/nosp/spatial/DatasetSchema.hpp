@@ -12,7 +12,10 @@
 
 namespace nosp::spatial {
 
-constexpr std::uint16_t kDatasetSchemaVersion = 1;
+/// Binary layout version. Bumped to 2 when the view-aligned depth label was
+/// appended to DatasetRecord: a v1 payload has no room for those three floats,
+/// so it is REJECTED rather than reinterpreted (see DatasetFile::Read).
+constexpr std::uint16_t kDatasetSchemaVersion = 2;
 constexpr std::size_t kCandidateCount = 153;
 
 /// IEEE 802.3 CRC32 calculation matching Python zlib.crc32.
@@ -33,7 +36,7 @@ inline std::uint32_t ComputeCRC32(const void* data, std::size_t size, std::uint3
 /// Binary header preceding training dataset records (exactly 64 bytes).
 struct DatasetHeader {
     char magic[8] = { 'N', 'O', 'S', 'P', 'D', 'S', '\0', '\0' }; ///< File identifier "NOSPDS\0\0"
-    std::uint16_t version = kDatasetSchemaVersion;                ///< Schema version (1)
+    std::uint16_t version = kDatasetSchemaVersion;                ///< Schema version (2)
     std::uint16_t reserved16 = 0;                                 ///< Alignment padding
     std::uint32_t recordCount = 0;                                ///< Number of DatasetRecord elements
     std::uint32_t candidateCount = static_cast<std::uint32_t>(kCandidateCount); ///< Default 153
@@ -50,6 +53,11 @@ struct DatasetHeader {
 static_assert(sizeof(DatasetHeader) == 64, "DatasetHeader must be exactly 64 bytes.");
 
 /// Single camera viewpoint training record with ground-truth split label and cost vector.
+///
+/// Field order is a FROZEN CONTRACT mirrored byte-for-byte by the Python reader:
+/// the three view-depth floats are appended AFTER costVector, never inserted
+/// before it, so every pre-existing field keeps its offset and the layout stays
+/// trivially inspectable from either language.
 struct DatasetRecord {
     CameraPoseRecord pose{};            ///< 36 bytes: position, orientation quaternion, fov, id
     std::uint32_t bestAxis = 0;         ///< Optimal axis (0: X, 1: Y, 2: Z)
@@ -60,8 +68,20 @@ struct DatasetRecord {
     std::uint8_t nearTie = 0;           ///< 1 if 2nd candidate is within 1% of best, 0 otherwise
     std::uint8_t reserved8[3] = { 0 };  ///< Alignment padding to 4 bytes
     float costVector[kCandidateCount] = { 0.0f }; ///< Full sweep cost vector (153 floats)
+
+    /// @name View-aligned depth label (schema v2, trailing floats)
+    /// Filled from EvaluationResult's viewDepth* fields. All three keep their
+    /// defaults when that evaluation reported no valid depth candidate, so a
+    /// default-distance record means "unlabelled" and never a measured split.
+    /// @{
+    float viewDepthBestT = 0.5f;         ///< Normalized view-depth slider, [0.05, 0.95]
+    float viewDepthBestDistance = 0.0f;  ///< Absolute distance from the camera to the split plane
+    float viewDepthHeadroomPct = 0.0f;   ///< (sahCost - viewDepthBestCost) / sahCost * 100
+    /// @}
 };
-static_assert(sizeof(DatasetRecord) == 672, "DatasetRecord must be exactly 672 bytes.");
+static_assert(sizeof(DatasetRecord) == 684, "DatasetRecord must be exactly 684 bytes.");
+static_assert(kDatasetSchemaVersion == 2,
+              "DatasetRecord carries three schema-v2 view-depth floats; bump both together.");
 
 #pragma pack(pop)
 
@@ -134,10 +154,15 @@ public:
             return false;
         }
 
-        // Validate version
+        // Validate version. A mismatch is NOT recoverable by guessing: v1
+        // records are 672 bytes and simply have no slot for the v2 view-depth
+        // label, so a lenient reader would either misalign every record or
+        // fabricate a zero-cost split. Refuse, and say exactly what to do.
         if (header.version != kDatasetSchemaVersion) {
-            setError("Unsupported schema version (" + std::to_string(header.version) +
-                     "), expected " + std::to_string(kDatasetSchemaVersion));
+            setError("Unsupported dataset schema version " + std::to_string(header.version) +
+                     " (found) vs " + std::to_string(kDatasetSchemaVersion) +
+                     " (expected by this build); the record layout changed, so regenerate the "
+                     "dataset with the current collector instead of reinterpreting this file");
             return false;
         }
 
