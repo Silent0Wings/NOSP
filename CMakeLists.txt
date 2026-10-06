@@ -15,6 +15,69 @@ option(NOSP_BUILD_BENCHMARKS "Build Google Benchmark test runner" ON)
 option(NOSP_ENABLE_TRACY "Enable Tracy profiler instrumentation" OFF)
 option(NOSP_BUILD_TESTS "Build unit tests" ON)
 
+# -----------------------------------------------------------------------------
+# Tracy Profiler Wiring (NOSP_ENABLE_TRACY)
+# -----------------------------------------------------------------------------
+# The switch above only names the feature; this block is what makes it real.
+#
+# ON  — fetch the Tracy client at a pinned tag, define TRACY_ENABLE and
+#       NOSP_ENABLE_TRACY=1 for every target in this directory, and link the
+#       Tracy client. `NOSP_ENABLE_TRACY=1` is what
+#       include/nosp/benchmark/ProfilingHooks.hpp tests before including
+#       <tracy/TracyC.h>; `TRACY_ENABLE` is what that header asserts is present
+#       (without it the header #errors, by design). Both are defined at
+#       DIRECTORY scope rather than per target: ProfilingHooks.hpp is compiled
+#       into every target, and a target that observed a different TRACY_ENABLE
+#       value than the one Tracy's client library was built with would disagree
+#       about the TracyC ABI.
+#
+# OFF — the default. Nothing in this block runs: no FetchContent declaration,
+#       no download, no network access during configure, no extra definitions,
+#       and every NOSP_PROFILE_* macro stays `((void)0)` (see ProfilingHooks.hpp).
+#       The guard is therefore safe for offline configuration.
+if(NOSP_ENABLE_TRACY)
+    # Self-sufficient include: the benchmark and raylib blocks below also pull in
+    # FetchContent, but only inside their own conditionals, so this block must
+    # not depend on them having run.
+    include(FetchContent)
+
+    FetchContent_Declare(
+        tracy
+        GIT_REPOSITORY https://github.com/wolfpld/tracy.git
+        GIT_TAG v0.11.1
+    )
+    # Tracy's own switch must be ON or the fetched client compiles without
+    # instrumentation while our call sites believe it is enabled. Pinned here so
+    # the two sides can never disagree.
+    set(TRACY_ENABLE ON CACHE BOOL "Tracy client instrumentation" FORCE)
+    FetchContent_MakeAvailable(tracy)
+
+    # Tracy exports the client as Tracy::TracyClient (alias of the TracyClient
+    # target) in current revisions; keep a fallback for older ones instead of
+    # hard-coding one spelling.
+    if(TARGET Tracy::TracyClient)
+        set(NOSP_TRACY_CLIENT_TARGET Tracy::TracyClient)
+    elseif(TARGET TracyClient)
+        set(NOSP_TRACY_CLIENT_TARGET TracyClient)
+    else()
+        message(FATAL_ERROR
+            "NOSP: NOSP_ENABLE_TRACY=ON, but the fetched Tracy project exported "
+            "neither 'Tracy::TracyClient' nor 'TracyClient'.")
+    endif()
+
+    add_compile_definitions(TRACY_ENABLE NOSP_ENABLE_TRACY=1)
+
+    # Directory-scope link so every target created below — nosp_app, the
+    # benchmarks, the demos — resolves the TracyC symbols emitted by
+    # NOSP_PROFILE_ZONE / ProfilingHooks.cpp. Linking the target also delivers
+    # its public include directory, which is how <tracy/TracyC.h> is found.
+    link_libraries(${NOSP_TRACY_CLIENT_TARGET})
+
+    message(STATUS "NOSP: Tracy profiling ENABLED (TRACY_ENABLE, target ${NOSP_TRACY_CLIENT_TARGET})")
+else()
+    message(STATUS "NOSP: Tracy profiling disabled (NOSP_PROFILE_ZONE compiles to no-ops)")
+endif()
+
 # Include directories
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -106,6 +169,31 @@ list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*DatagenMain\\.cpp$")
 # even with NOSP_BUILD_BENCHMARKS=OFF.
 list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*BenchmarkMain\\.cpp$")
 
+# Entry-point guard: fail configuration loudly if a main()-bearing file ever
+# re-enters the core glob (this happened with BenchmarkMain.cpp and broke
+# nosp_app's link). Matches `int main(` / `auto main(` / `wmain(` definitions —
+# GLSL `void main()` inside shader string literals never matches because the
+# `int|auto` prefix is required. Also flags <benchmark/benchmark.h> includes,
+# which only the optional nosp_benchmark target can satisfy.
+set(NOSP_CORE_ENTRYPOINT_OFFENDERS "")
+foreach(_core_src IN LISTS NOSP_CORE_SOURCES)
+    file(READ "${_core_src}" _core_src_text)
+    set(_core_src_text "\n${_core_src_text}")
+    if(_core_src_text MATCHES "[ \t\r\n](int|auto)[ \t\r\n]+(w)?main[ \t\r\n]*\\("
+       OR _core_src_text MATCHES "#[ \t]*include[ \t]*<benchmark/benchmark\\.h>")
+        list(APPEND NOSP_CORE_ENTRYPOINT_OFFENDERS "${_core_src}")
+    endif()
+endforeach()
+if(NOSP_CORE_ENTRYPOINT_OFFENDERS)
+    string(REPLACE ";" "\n  " _core_offenders_pretty "${NOSP_CORE_ENTRYPOINT_OFFENDERS}")
+    message(FATAL_ERROR
+        "NOSP: entry-point file(s) found in NOSP_CORE_SOURCES:\n"
+        "  ${_core_offenders_pretty}\n"
+        "These files define main() (or require <benchmark/benchmark.h>) and would "
+        "break nosp_app's link. Exclude them via list(FILTER NOSP_CORE_SOURCES "
+        "EXCLUDE ...) above and give each one its own add_executable target.")
+endif()
+
 # -----------------------------------------------------------------------------
 # Main Interactive Raylib Application Target
 # -----------------------------------------------------------------------------
@@ -160,6 +248,11 @@ if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/B
         GIT_TAG v1.8.3
     )
     set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+    # google/benchmark defaults BENCHMARK_ENABLE_WERROR=ON, building the FETCHED
+    # upstream sources with -Werror. Newer compilers then break the ON path on
+    # warnings in upstream code itself (observed: GCC 16 -Werror=switch on
+    # `CacheUnknown` in sysinfo.cc). Upstream warnings must not be errors.
+    set(BENCHMARK_ENABLE_WERROR OFF CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(benchmark)
 
     add_executable(nosp_benchmark
@@ -385,6 +478,51 @@ if(NOSP_BUILD_TESTS)
         )
         target_link_libraries(nosp_view_depth_tests PRIVATE raylib)
         add_test(NAME view_aligned_depth_slicing COMMAND nosp_view_depth_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Mesh asset pipeline (mesh-asset-pipeline): extension-agnostic OBJ parsing,
+    # CPU triangle-soup extraction, build-tree-safe asset resolution, scale-aware
+    # epsilons and the move-only ModelHandle. Headless: never creates a window.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/test_mesh_asset.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/MeshAsset.cpp")
+        add_executable(nosp_mesh_asset_tests
+            tests/render/test_mesh_asset.cpp
+            src/render/MeshAsset.cpp
+        )
+        target_include_directories(nosp_mesh_asset_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_mesh_asset_tests PRIVATE raylib)
+        add_test(NAME mesh_asset_pipeline COMMAND nosp_mesh_asset_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
+    # Real-mesh view-depth traversal headroom (measure-view-depth-traversal-headroom):
+    # the >= 15% acceptance criterion of plan_view_aligned_depth_slicing section 4.3,
+    # measured on the ACTUAL Stanford Bunny with the production builder and the
+    # production traversal kernel -- one builder, one kernel, only the root split
+    # plane differs between the depth family and the world-axis family.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_bunny_view_depth_headroom.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/MeshAsset.cpp")
+        add_executable(nosp_bunny_headroom_tests
+            tests/spatial/test_bunny_view_depth_headroom.cpp
+            src/render/MeshAsset.cpp
+            src/spatial/ViewAlignedSplitter.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/TraversalKernel.cpp
+            src/spatial/BruteForceIndex.cpp
+        )
+        target_include_directories(nosp_bunny_headroom_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_bunny_headroom_tests PRIVATE raylib)
+        add_test(NAME bunny_view_depth_headroom COMMAND nosp_bunny_headroom_tests)
     endif()
 
     # -----------------------------------------------------------------------------
@@ -703,12 +841,82 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/ViewerPresetsDemo.cpp")
 endif()
 
 # -----------------------------------------------------------------------------
+# Feature Example Demos, Stage 2 (plan_feature_example_demos.md). Standalone
+# interactive Raylib demonstrators for the spatial partitioning features; each
+# owns its main() and is excluded from NOSP_CORE_SOURCES by the *Demo.cpp glob
+# filter above.
+# -----------------------------------------------------------------------------
+
+# View-adaptive dual sub-volume + oracle parity visualizer (Item 2.1)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
+    add_executable(nosp_neural_index_demo
+        src/spatial/NOSPNeuralIndexDemo.cpp
+        src/spatial/NOSPNeuralIndex.cpp
+        src/spatial/BruteForceIndex.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/PartitionConfigSchema.cpp
+        src/camera/OrbitRig.cpp
+    )
+    target_include_directories(nosp_neural_index_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_neural_index_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_neural_index_demo PRIVATE winmm)
+    endif()
+endif()
+
+# Binned-SAH BVH hierarchy / level-of-detail wireframe visualizer (Item 2.2)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/TinyBVHDemo.cpp")
+    add_executable(nosp_tinybvh_demo
+        src/spatial/TinyBVHDemo.cpp
+        src/spatial/TinyBVHIndex.cpp
+        src/spatial/BruteForceIndex.cpp
+        src/spatial/PartitionConfigSchema.cpp
+    )
+    target_include_directories(nosp_tinybvh_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_tinybvh_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_tinybvh_demo PRIVATE winmm)
+    endif()
+endif()
+
+# Continuous SAH vs neural-prediction efficiency ratio (eta) visualizer (Item 2.3)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/HeadroomEvaluatorDemo.cpp")
+    add_executable(nosp_headroom_evaluator_demo
+        src/spatial/HeadroomEvaluatorDemo.cpp
+        src/spatial/HeadroomEvaluator.cpp
+    )
+    target_include_directories(nosp_headroom_evaluator_demo PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_headroom_evaluator_demo PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_headroom_evaluator_demo PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
 # nosp_datagen CLI (own main(); DatagenMain glob filter keeps it out of nosp_app)
 # plan_batch_data_collector.md section 3
 # -----------------------------------------------------------------------------
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+
+# mesh-asset-pipeline: nosp_datagen must load the canonical Stanford Bunny
+# headless and report its triangle count and bounds (the backlog entry's
+# Done-when). Guarded so configuration stays valid before the loader lands.
+set(NOSP_MESH_ASSET_SOURCES "")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/MeshAsset.cpp")
+    list(APPEND NOSP_MESH_ASSET_SOURCES src/render/MeshAsset.cpp)
+endif()
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
     add_executable(nosp_datagen
@@ -721,6 +929,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
         src/spatial/ViewAlignedSplitter.cpp
         src/camera/OrbitRig.cpp
         src/camera/ViewpointMetricProfiler.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
     )
     target_include_directories(nosp_datagen PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include

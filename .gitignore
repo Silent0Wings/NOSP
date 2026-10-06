@@ -1,5 +1,7 @@
 # Prerequisites / Build Directories
 build/
+build*/
+build-*/
 build_test/
 temp/
 bin/

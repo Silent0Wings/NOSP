@@ -31,4 +31,4 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Write-Host "[NOSP] Build succeeded. Binary: build\nosp_app.exe" -ForegroundColor Green
+Write-Host "[NOSP] Build succeeded. Binary: build\bin\nosp_app.exe" -ForegroundColor Green
