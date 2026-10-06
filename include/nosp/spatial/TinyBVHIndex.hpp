@@ -1,12 +1,18 @@
 #pragma once
 
 #include "nosp/spatial/SpatialIndex.hpp"
-#include <memory>
-#include <span>
+#include <functional>
 #include <vector>
 #include <cstddef>
+#include <cstdint>
 
 namespace nosp::spatial {
+
+struct TinyBVHStats {
+    std::size_t nodesVisited = 0;
+    std::size_t leavesVisited = 0;
+    std::size_t objectsTested = 0;
+};
 
 namespace detail {
 struct TinyBVHState;
@@ -30,6 +36,13 @@ public:
     void Query(const Frustum& frustum, std::vector<std::size_t>& visibleOutput) const override;
     [[nodiscard]] std::size_t MemoryUsage() const override;
     [[nodiscard]] const char* Name() const noexcept override;
+
+    // Hierarchy inspection (Additive API for demo)
+    [[nodiscard]] std::size_t MaxDepth() const;
+    void ForEachNodeAtDepth(std::size_t depth, std::function<void(const BoundingBox&, bool isLeaf)> callback) const;
+    
+    // Telemetry from last Query()
+    [[nodiscard]] TinyBVHStats LastQueryStats() const;
 
 private:
     std::shared_ptr<detail::TinyBVHState> state_;
