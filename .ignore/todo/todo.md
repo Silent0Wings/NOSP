@@ -2012,7 +2012,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Test Suite (HTP):** `U` manifest round-trip + atomic write; missing upstream stage named · `N` missing tool → non-zero; a tampered artifact on resume invalidates downstream; a swapped dataset between stages → exit 4; the legacy script is no longer silent · `G` the headroom gate blocks training unless forced+recorded; an eval FAIL is recorded as data (pipeline exit 0) · `D` resume is a no-op when unchanged · `I` tiny bunny pipeline (stages 1–9) · `V` `-Visual collect` smoke · `E` `scripts/README.md`.
   - **Done when:** one command runs the full pipeline on the bunny with a hash-chained manifest, any stage can be opened visually, and no script can report false success.
 
-- [ ] **collection-flow-viewer**: `nosp_collection_viewer`. **Live mode** steps through the orbit on the bunny, showing the frustum, the ray grid, the 3×51 cost heatmap, per-family best planes vs the SAH root, side-colored triangles and the forward-slide curve. **Replay mode** reads a `.nospds` and shows a per-pose **parity badge** against a fresh evaluation; `--verify-all` audits the whole file headless (Difficulty: Medium, Effort: High — `src/tools/CollectionViewer.cpp`, `src/render/CollectionViewerModel.cpp`, `src/spatial/BatchDataCollector.cpp`) — plan: [`.ignore/implementation/plan_collection_flow_viewer.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_collection_flow_viewer.md)
+- [ ] **collection-flow-viewer**: *(Ships as example **E06** of `pipeline-stage-examples`, built on `example-step-player-framework`, in its category folder.)* `nosp_collection_viewer`. **Live mode** steps through the orbit on the bunny, showing the frustum, the ray grid, the 3×51 cost heatmap, per-family best planes vs the SAH root, side-colored triangles and the forward-slide curve. **Replay mode** reads a `.nospds` and shows a per-pose **parity badge** against a fresh evaluation; `--verify-all` audits the whole file headless (Difficulty: Medium, Effort: High — `src/tools/CollectionViewer.cpp`, `src/render/CollectionViewerModel.cpp`, `src/spatial/BatchDataCollector.cpp`) — plan: [`.ignore/implementation/plan_collection_flow_viewer.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_collection_flow_viewer.md)
   - **Depends on:** `bunny-ground-truth-dataset`, `split-family-registry` (family overlays), `bunny-loader-duplication-in-demos`
   - **Why:** no demo reads a dataset file, so nobody could see that the "bunny" dataset contained no bunny.
   - **Sub-Tasks & Implementation Steps:**
@@ -2024,7 +2024,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Test Suite (HTP):** `G` collector CRC unchanged after the hoist · `U` the live record `memcmp`-equals the collector record; pose reconstruction within 1e-6; the outlined cell == the labeler argmin · `N` a tampered cost (CRC fixed up) → MISMATCH at that record, exit 1; missing mesh → exit 2; provenance mesh mismatch refused · `D` `--verify-all` deterministic · `V` `--smoke` · `I` `--verify-all` on a 32-view bunny file: all MATCH · `E` 4 screenshots under `collection_viewer/`.
   - **Done when:** every collected bunny pose can be inspected visually across all families, and `--verify-all` proves the file equals a fresh evaluation.
 
-- [ ] **split-gallery-viewer**: `nosp_split_gallery`. Small multiples of the bunny cut by every family for the active pose (axis, view-depth + slider, camera-frame, free-oriented, PCA, hierarchical depth-3 tree, SAH root), with a ranking bar, a focus mode with a candidate scrubber, and a camera-to-object forward-slide panel (Difficulty: Medium, Effort: High — `src/tools/SplitGallery.cpp`, `src/render/SplitGalleryModel.cpp`) — plan: [`.ignore/implementation/plan_split_gallery_viewer.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_split_gallery_viewer.md)
+- [ ] **split-gallery-viewer**: *(Ships as example **E07** of `pipeline-stage-examples`, built on `example-step-player-framework`, in its category folder.)* `nosp_split_gallery`. Small multiples of the bunny cut by every family for the active pose (axis, view-depth + slider, camera-frame, free-oriented, PCA, hierarchical depth-3 tree, SAH root), with a ranking bar, a focus mode with a candidate scrubber, and a camera-to-object forward-slide panel (Difficulty: Medium, Effort: High — `src/tools/SplitGallery.cpp`, `src/render/SplitGalleryModel.cpp`) — plan: [`.ignore/implementation/plan_split_gallery_viewer.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_split_gallery_viewer.md)
   - **Depends on:** `split-family-registry`; tiles for C7–C11 activate as those land (shown as "unavailable" until then, never substituted)
   - **Replaces:** `nosp_oriented_split_demo` once parity is shown (its `oriented-split-demo-rebuilds-index-every-frame` defect retires with it).
   - **Sub-Tasks & Implementation Steps:**
@@ -2035,7 +2035,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Test Suite (HTP):** `U` tile costs bit-equal to the registry; ranking sorted with ties; quad vertices on the plane and in the AABB; side colors equal `ClassifyTriangles`; scrubber index → `Generate()[k]`; the slide-panel zone equals the `CameraSideEmpty` stations · `N` an unavailable family shows as unavailable; a sidecar/live mismatch shows a badge · `D` per-tile metadata deterministic · `V` `--smoke` · `E` PNGs for 6 poses under `split_gallery/`.
   - **Done when:** for any orbit pose the bunny is shown cut by every family side by side, candidates can be scrubbed and the forward plane slid, and the displayed costs are provably the labeler's.
 
-- [ ] **runtime-inference-replay-runner**: `nosp_runtime_replay` runs the **real bound Model 1 ONNX** along scripted camera paths (static, slow/fast orbit, jitter, revisit, teleport) through refit gate → `PredictionCache` → inference → `SplitStabilizer` → rebuild, logging per-frame inference/cache/rebuild counts **and the traversal cost vs SAH on identical rays**; `NeuralRuntimeDemo` drops `StubPredictor` (Difficulty: Hard, Effort: High — `src/tools/RuntimeReplay.cpp`, `src/neural/DynamicPartitionController.cpp`, `src/neural/NeuralRuntimeDemo.cpp`, `src/camera/CameraPathScript.cpp`) — plan: [`.ignore/implementation/plan_runtime_inference_replay_runner.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_runtime_inference_replay_runner.md)
+- [ ] **runtime-inference-replay-runner**: *(Ships as example **E10** of `pipeline-stage-examples`, built on `example-step-player-framework`, in its category folder.)* `nosp_runtime_replay` runs the **real bound Model 1 ONNX** along scripted camera paths (static, slow/fast orbit, jitter, revisit, teleport) through refit gate → `PredictionCache` → inference → `SplitStabilizer` → rebuild, logging per-frame inference/cache/rebuild counts **and the traversal cost vs SAH on identical rays**; `NeuralRuntimeDemo` drops `StubPredictor` (Difficulty: Hard, Effort: High — `src/tools/RuntimeReplay.cpp`, `src/neural/DynamicPartitionController.cpp`, `src/neural/NeuralRuntimeDemo.cpp`, `src/camera/CameraPathScript.cpp`) — plan: [`.ignore/implementation/plan_runtime_inference_replay_runner.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_runtime_inference_replay_runner.md)
   - **Depends on:** `m2-rerun-on-bunny`, `dataset-fingerprint-chain`; integrates `prediction-cache`, `split-temporal-stabilizer`, `dynamic-partition-controller`
   - **Why:** "how many inferences per frame / per camera position, and is the split cached per region?" has no measured answer (F6, F7).
   - **Sub-Tasks & Implementation Steps:**
@@ -2149,3 +2149,135 @@ No entry below may be ticked until **every HTP category in its plan has passing 
 
 - [ ] **ctest-rewrites-tracked-benchmark-artifacts**: `tests/spatial/test_bunny_view_depth_headroom.cpp:1656-1851` writes `bunny_view_depth_headroom.md/.csv` and `view_depth_root_plane_report.csv` into `.ignore/benchmark_results/` on **every** CTest run, so routine test runs silently rewrite published evidence (Difficulty: Low, Effort: Low — `tests/spatial/test_bunny_view_depth_headroom.cpp`)
   - **Fix direction:** write into the build tree by default; publish to `.ignore/benchmark_results/` only behind an explicit flag or environment variable, with the command recorded in the artifact.
+
+### H. Split depth: test before deciding (2026-10-06)
+
+Opened from the user's question: *should the region near the camera be split to a different depth than the region behind the object, and could a model predict the depth together with the planes?*
+
+Verified code state before writing these entries:
+- **Main pipeline:** one forced root plane, then identical SAH on both sides (`BuildConfig` leafSize 4 / maxDepth 48).
+- **`HierarchicalLabeler`:** depth 1–3 with ONE footprint-derived budget per view for both sides; asymmetry occurs only incidentally (no rays enter a branch, too few triangles, or every candidate degenerate).
+
+Neither idea has been measured. Both entries below decide by test, with exhaustive sweeps, before any adoption.
+
+- [ ] **asymmetric-split-depth-experiment**: Measure whether refining the near-camera side and the far side to different depths beats symmetric refinement at equal budget. Two meanings of depth are swept: (A) view-optimized plane levels per side, dNear × dFar ∈ {0..3}²; (B) SAH granularity per side, leafSize {1..32}² and maxDepth {4..48}². Swept over 6 distance shells × ≥ 256 directions × 3 meshes × every available root family, with a computed go/no-go verdict (Difficulty: Hard, Effort: High — `src/spatial/HierarchicalLabeler.cpp`, `src/spatial/SideBudgetBuilder.cpp`, `src/spatial/DepthBudgetSweep.cpp`, `src/tools/DepthBudgetSweepMain.cpp`, `tests/spatial/test_side_budget_builder.cpp`, `tests/spatial/test_depth_budget_sweep.cpp`) — plan: [`.ignore/implementation/plan_asymmetric_split_depth_experiment.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_asymmetric_split_depth_experiment.md) (Stage 1, Item 1)
+  - **Depends on:** `forced-root-child-order-bias` (fixed; the forced-SAH-root parity is a hard precondition), `bunny-ground-truth-dataset`. **Uses when available:** `multi-distance-orbit-sampling` (until then `--radius` per shell, as in `radius_sweep/`), `split-family-registry` (other root families; listed `unavailable: <entry>` until then, never substituted).
+  - **Blocks:** `depth-and-plane-predictor` (supplies its label space and the asymmetric-vs-symmetric decision).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `per-side-labeler-budget`: `HierarchicalLabelerConfig::{nearDepth, farDepth}` (default = today's single footprint budget, bit-identical). Near child = the smaller AABB entry distance along the camera forward axis.
+    - [ ] `sided-sah-builder`: `BuildWithSplitSided`, which forces the root, then builds the near and far children with separate `BuildConfig`s.
+    - [ ] `sweep-engine-and-cli`: `nosp_depth_budget_sweep`. Every combination is scored on the same rays, with plane/node counts, build time, and **mandatory equal-budget symmetric references**; output `rows.csv` + `REPORT.md` (per-shell heat maps over dNear × dFar, computed verdict).
+    - [ ] `full-grid-run`: bunny + `elongated_diagonal` + `high_depth_complexity`, 6 shells, ≥ 256 directions each.
+  - **Test Suite (HTP):**
+    - `G`: default config bit-identical; forced-SAH-root parity precondition enforced; every row carries an equal-budget reference; closest hits identical to brute force for every budget.
+    - `U`: near/far classification on a hand-built scene for 6 camera directions; each side's budget respected for all 16 (A) pairs and all (B) grid points; a symmetric budget reduces to today's builder byte-for-byte.
+    - `N`: invalid budgets rejected; a degenerate side becomes a leaf with a recorded reason.
+    - `D`: thread-invariant CSV.
+    - `I`: smoke grid of 2 shells × 16 directions.
+    - `E`: `depth_budget_sweep/REPORT.md`.
+  - **Done when:** the full grid has run and the computed gate is recorded. Asymmetry is declared useful **only if** at equal budget it beats the best symmetric setting by ≥ 1 % mean C/C_SAH on ≥ 2 of 6 shells for the bunny **and** one contrasting mesh, with the build-time cost reported. Otherwise the negative result closes the idea.
+
+- [ ] **depth-and-plane-predictor**: Alternative research approach ("Model 3"): per camera view, predict the **split depth budget** (symmetric D ∈ {0..3}, or per-side if the asymmetry experiment says so) **and the split plane at every node of that budget**, instead of one root plane. New ONNX contract `nosp_model3_depth_plane.onnx` (`depth_logits`, `node_axis_logits [7×3]`, `node_offset [7]`, `node_present [7]`) on the same 7-D pose input; Model 1/2 contracts untouched (Difficulty: Hard, Effort: High — `src/spatial/DepthPlaneLabeler.cpp`, `src/spatial/DepthPlaneDatasetFile.cpp`, `src/spatial/SplitConstrainedBuilder.cpp`, `src/neural/DepthPlanePredictor.cpp`, `tools/training/nosp_train/model3_depth_plane.py`, `tools/training/train_model3.py`, `tools/training/export_model3_onnx.py`, `tools/training/nosp_depthplane_schema.py`) — plan: [`.ignore/implementation/plan_depth_and_plane_predictor.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_depth_and_plane_predictor.md) (Stage 1, Item 1)
+  - **Depends on:** `asymmetric-split-depth-experiment` (label space + gate), `multi-distance-orbit-sampling` (depth needs may differ with distance), `hierarchical-collector-integration`, `dataset-fingerprint-chain` (implemented), `headroom-ceiling-precheck` (implemented). **Compared against:** `recursive-node-wise-predictor` (the shared recursive alternative) and Model 1 root-only.
+  - **Labels:** cost of every budget C(D) per view, so the label `D* = argmin C(D)/C_SAH + λ·planes(D)` uses a rebuild-cost price λ that is **swept** ({0, 0.0005, 0.001, 0.002, 0.005}), not guessed.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `depthplane-labeler`: all budgets from one max-budget labelling pass (budget trees are preorder prefixes).
+    - [ ] `nospdp-dataset`: C++ writer (thread pool, ordered writer, checkpoint, provenance) + Python reader with `itemsize` assert.
+    - [ ] `depthplane-audit`: `nosp_headroom_audit --depthplane`: oracle (D*, planes) vs best fixed depth vs best fixed (depth, planes) vs root-only vs SAH, per shell and pooled, per λ; exit 5 = NOTHING TO LEARN.
+    - [ ] `model3-train`: shared ResMLP trunk; expected-cost depth loss + masked cost-aware node losses; 3 seeds × {interleaved, cap_holdout, distance_holdout}.
+    - [ ] `model3-export-and-runtime`: ONNX export with contract validation + provenance; `DepthPlanePredictor` + `BuildWithSplitTree` (forced planes per node, SAH below, near-first slots) as a new controller slot (root-only path bit-identical).
+    - [ ] `model3-eval-and-replay`: `nosp_eval --depthplane` rows (Model 3, oracle, best fixed depth, best fixed (depth, planes), Model 1, SAH, random) per shell; runtime replay vs SAH including inference + rebuild time.
+  - **Test Suite (HTP):**
+    - `U`: budget prefix property; argmin-with-λ labels match a brute recomputation; `BuildWithSplitTree` slot contract (equals `BuildWithSplit` when only the root is present); head shapes and masks; expected-cost loss analytic check.
+    - `G`: budget 0 == C_SAH and budget 1 == the root-only best, exactly; training refuses on a NOTHING-TO-LEARN audit unless forced and recorded; predicted trees match brute-force closest hits.
+    - `N`: ONNX contract violations refused with the tensor named; an unbound model refused (no fallback).
+    - `D`: deterministic training metrics and ONNX graph hash.
+    - `I`: full chain on bunny 3 shells × 32 views ends in a provenance MATCH.
+    - `E`: `depth_plane_eval/REPORT.md`.
+  - **Done when:** gate 1 (the per-view depth choice gains ≥ 1 % over the best fixed depth on ≥ 2 shells for some λ, else a recorded negative result with no training) and, if trained, the success criterion is met or its failure recorded with numbers. Success means: on held-out views, 3 seeds, Model 3 beats SAH, the best fixed (depth, planes) and Model 1 root-only by ≥ 0.5 % pooled, and its replayed per-frame cost including inference + rebuild is below SAH's.
+
+### I. Examples: categorized, delay-stepped pipeline snapshots (2026-10-06)
+
+Opened at the user's request:
+- **Categories:** move the examples into category sub-folders using the dashboard's categories, plus two new ones by user decision: **Data Collection** and **Training & Evaluation**.
+- **Pipeline as examples:** split the pipeline into sub-pieces and make each an interactive example that iterates with a delay (e.g. the camera visibly moving over the Fibonacci positions), so the user can examine it and confirm that the implementation behaves correctly.
+
+Verified state before writing (2026-10-06):
+- 16 demos are built flat into `build/examples/` (`CMakeLists.txt:696-698`);
+- categories exist only in hand-written `scripts/dashboard.html`, whose counts are stale ("All (13)" for 16 cards);
+- `dashboard_server.ps1` launches from the flat folder;
+- about 10 demos copy-paste the same draw/orbit helpers;
+- demos free-run or key-step, and none checks its own behaviour.
+
+- [ ] **examples-category-folders**: Build every example into `build/examples/<category>/` (`camera_rig`, `spatial_indexing`, `render_engine`, `neural_runtime`, `benchmark`, `data_collection`, `training_evaluation`) through one CMake helper `nosp_add_example(<target> CATEGORY ... TITLE ... SUMMARY ... KEYS ...)`, which also writes `examples_manifest.json`, copies `onnxruntime.dll` per folder and registers the smoke test. The dashboard cards, filters and counts plus the launcher's exe path are all driven by the manifest (Difficulty: Medium, Effort: Medium — `CMakeLists.txt`, `cmake/NospExamples.cmake`, `scripts/dashboard.html`, `scripts/dashboard_server.ps1`, `tests/lint/test_examples_manifest.py`) — plan: [`.ignore/implementation/plan_examples_category_folders.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_examples_category_folders.md) (Stage 1, Item 1)
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `cmake-example-helper`: `nosp_add_example` + a closed category → folder table (an unknown category is a `FATAL_ERROR`) + manifest writer.
+    - [ ] `migrate-16-demos`: every existing demo moves to its dashboard category; `headroom_evaluator` → Training & Evaluation, recorded in `moved_from`. The hand list `NOSP_DEMO_SMOKE_TESTS` is removed (smoke tests come from the helper).
+    - [ ] `dll-per-folder`: extend the ORT DLL copy loop to all 7 folders.
+    - [ ] `manifest-driven-dashboard`: `/manifest` endpoint; `/launch` resolves via the manifest (unknown → 404); cwd = repo root, like the smoke tests; cards / filters / counts rendered from the manifest.
+    - [ ] `relocation-readme`: a generated `build/examples/README.txt` mapping old flat paths → new paths.
+  - **Test Suite (HTP):**
+    - `U`: unknown category fails configure.
+    - `I`: manifest ↔ binaries (no orphan, nothing left in the flat root); dashboard card and per-category counts == manifest.
+    - `N`: `/launch` of an unknown app → 404.
+    - `G`: no `add_executable(nosp_*_demo` outside the helper; every example has a smoke test.
+    - `V`: all `smoke_*` pass from the new folders.
+    - `D`: deterministic manifest.
+    - `E`: README.
+  - **Done when:** `build/examples/` holds only the 7 category folders + manifest + README, every demo launches by category from the dashboard, all smoke tests and the lint pass.
+
+- [ ] **example-step-player-framework**: Shared machinery that turns any pipeline piece into an **architectural snapshot example**. Behaviour:
+  - **Stepping:** a window-free `IStepModel` driven by a `StepPlayer`: auto-advance with `--delay-ms` (default 500), `Space` pause, `N` / `B` step forward/back (back = deterministic replay), `+` / `−` delay, `[` / `]` step granularity (per-ray → per-candidate → per-pose).
+  - **Panels:** a `NarrationPanel` printing the real function + live values of the current step; an `InvariantPanel` of named behaviour checks (red auto-pauses); a `PipelineStrip` showing where the example sits in the full pipeline.
+  - **`ExampleShell`:** `--smoke`, `--verify` (all steps, all invariants, headless, exit 1 on failure), `--snapshot-dir` + `S` (PNG + JSON per step), `--mesh` (bunny default, no synthetic fallback), `--seed`.
+  - **`SceneDraw`:** the hoisted helpers (mesh model, mouse orbit, AABB-clipped plane quad, frustum, ray fan).
+  (Difficulty: Hard, Effort: High — `include/nosp/render/example/*.hpp`, `src/render/example/*.cpp`, `tests/render/test_step_player.cpp`, `tests/render/test_invariant_panel.cpp`, `tests/render/test_scene_draw_math.cpp`) — plan: [`.ignore/implementation/plan_example_step_player_framework.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_example_step_player_framework.md) (Stage 1, Item 1)
+  - **Depends on:** `examples-category-folders` (registration), `bunny-ground-truth-dataset` (mesh SHA check). Reuses `ViewerPresets`, `TelemetryOverlayHUD`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `step-model-contract`: `IStepModel` (levels, StepCount, Apply, Narrate, RegisterInvariants, WriteSnapshotJson, Rewindable).
+    - [ ] `step-player`: delay accumulator, pause / step / back / levels, frame-time budget at delay 0.
+    - [ ] `panels`: narration, invariants (red → auto-pause), pipeline strip, help overlay.
+    - [ ] `example-shell`: common CLI, `--smoke`, `--verify`, snapshots, mesh loading without fallback.
+    - [ ] `scene-draw-hoist`: one implementation of the helpers duplicated across about 10 demos.
+    - [ ] `framework-selftest-example`: a toy model proving smoke / verify / snapshot end to end.
+  - **Test Suite (HTP):**
+    - `U`: delays {0, 50, 500, 2000} ms × 10 s → exact step counts; step-back == fresh replay (snapshot JSON byte-compare) at k ∈ {1, 7, 63, 64, 65, 500}; level switches keep the position; plane-quad clip math on 200 random planes × boxes.
+    - `G`: an injected red invariant auto-pauses and makes `--verify` exit 1 naming it and the step; a missing mesh → exit 2, no window, no fallback.
+    - `D`: snapshot JSON byte-identical across runs.
+    - `N`: bad CLI values → exit 3.
+    - `V`: self-test smoke.
+    - Allocation guard over 300 frames after warm-up.
+  - **Done when:** the self-test example steps with delay / pause / back / levels, narrates, verifies live and headless, and writes snapshots; all HTP rows green.
+
+- [ ] **pipeline-stage-examples**: One delay-stepped, self-verifying example per pipeline piece, in pipeline order:
+  - **E01 mesh asset** (Data Collection): SHA badge, counts, bounds, bounding sphere;
+  - **E02 Fibonacci orbit** (Camera & Rig): golden-angle points appear one by one, then relaxation iterations animate with force arrows, then **the camera tours every final pose in order with the delay**, viewed through the camera in an inset; distance shells once multi-distance lands;
+  - **E03 camera rays** (Camera & Rig): basis, frustum, rays emitted row by row, hit/miss;
+  - **E04 candidate sweep** (Spatial Indexing): the plane slides through all 153 + 19 candidates for one pose, side-coloured triangles, guard flashes, the cost curve growing vs SAH;
+  - **E05 forced build + traversal** (Spatial Indexing): the tree builds level by level; one ray's traversal step by step showing the near-first slot contract;
+  - **E06 collection loop** (Data Collection; = `collection-flow-viewer`): pose by pose across the orbit, the record filling in, running CRC, replay parity badge;
+  - **E07 split gallery** (Spatial Indexing; = `split-gallery-viewer`);
+  - **E08 headroom audit** (Training & Evaluation): per-view bars accumulating to the verdict;
+  - **E09 training replay** (Training & Evaluation): epochs, predictions vs labels on the viewpoint radar, fingerprint MATCH badge;
+  - **E10 inference + rebuild** (Neural Runtime; = `runtime-inference-replay-runner --visual`);
+  - **E11 instance culling on bunny instances** (Spatial Indexing);
+  - **E12 backend comparison** (Benchmark).
+  Every example calls the real code path, and every visual claim is a live invariant also checked headless by `verify_<example>` (Difficulty: Hard, Effort: High — `src/examples/<category>/*.cpp`, `src/render/example/models/*.cpp`, `tests/render/examples/*.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_pipeline_stage_examples.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_pipeline_stage_examples.md) (Stage 1, Item 1)
+  - **Depends on:** `example-step-player-framework`, `examples-category-folders`. **Absorbs as examples (logic stays in their entries):** `collection-flow-viewer` → E06, `split-gallery-viewer` → E07, `runtime-inference-replay-runner` → E10. **Parts wait on** `split-family-registry` (E04 families, E07), `multi-distance-orbit-sampling` (E02 shells), a bound Model 1 ONNX (E10), `neural-index-real-predictor` + `test-scene-generator` (E11), the comparison harness (E12); until then those parts show "unavailable: <entry>" and are never substituted.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `e01-e03-camera-and-rays`: mesh, Fibonacci orbit (points → relaxation → camera tour), rays. Shippable now: only existing code is needed.
+    - [ ] `e04-e05-candidates-and-build`: candidate sweep (costs bit-equal to dataset records) and forced build + traversal (slot contract, SAH-root parity).
+    - [ ] `e06-e08-collection-and-audit`: collection loop (live record == collector record, running CRC) and audit (== `nosp_headroom_audit` CSV).
+    - [ ] `e09-training-replay`: metrics replay + radar + fingerprint badge (an unbound run turns red).
+    - [ ] `e07-e10-e11-e12-as-dependencies-land`: gallery, inference/rebuild, instance culling, backend comparison.
+    - [ ] `migrate-existing-demos-to-scenedraw`: remove the duplicated helpers from the 16 demos (with `bunny-loader-duplication-in-demos`).
+    - [ ] `snapshot-set`: 3 snapshots (PNG + JSON) per example → `.ignore/benchmark_results/example_snapshots/`.
+  - **Test Suite (HTP):**
+    - `G`: lint that no example re-implements the scorer / builder / collector or parses OBJ privately; unavailable features shown as unavailable, never substituted.
+    - `I`: `verify_<example>` for all 12 (every level-0 step, every invariant green).
+    - `V`: `smoke_<example>` for all 12.
+    - `U`: E02 tour order + timing (500 ms × 10 s → 20 poses); E04 costs bit-equal to `.nospds` records on 16 bunny poses; E05 near child == lower side at every forced node + SAH-root parity 24/24; E06 live record memcmp == collector; E08 == audit CSV (1e-9).
+    - `N`: E09 with an unbound run → red invariant, `--verify` exit 1.
+    - `D`: snapshot JSON deterministic.
+    - `E`: `example_snapshots/`.
+  - **Done when:** E01–E06 and E08–E09 ship with every HTP row green; E07 and E10–E12 ship as their dependencies land with honest "unavailable" panels until then. Every example lives in its category folder and on the dashboard, steps with a delay, can be paused / stepped / rewound, narrates real values, verifies itself live and headless, and writes snapshots.
