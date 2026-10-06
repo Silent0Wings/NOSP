@@ -1,6 +1,8 @@
 #include "nosp/camera/OrbitRig.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 
 namespace nosp::camera {
@@ -30,6 +32,166 @@ inline Vector3 SafeUp(Vector3 offset, bool yUp) {
     const double d = (double(offset.x) * worldUp.x + double(offset.y) * worldUp.y +
                       double(offset.z) * worldUp.z) / len;
     return std::abs(d) > kPoleThreshold ? altUp : worldUp;
+}
+
+/// splitmix64 -> uniform double in [0, 1): platform-identical integer math.
+inline double NextUnit(std::uint64_t& state) {
+    state += 0x9E3779B97F4A7C15ull;
+    std::uint64_t z = state;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z = z ^ (z >> 31);
+    return double(z >> 11) * (1.0 / 9007199254740992.0);
+}
+
+struct DVec3 {
+    double x, y, z;
+};
+
+/// Clamp a unit direction into the elevation band sin(el) in [sinMin, sinMax]
+/// (local frame: y = sin(elevation)), keeping its azimuth.
+inline void ClampToBand(DVec3& v, double sinMin, double sinMax) {
+    if (v.y >= sinMin && v.y <= sinMax) return;
+    const double y = v.y < sinMin ? sinMin : sinMax;
+    const double h = std::sqrt(std::max(0.0, 1.0 - y * y));
+    const double hl = std::sqrt(v.x * v.x + v.z * v.z);
+    if (hl > 1e-15) {
+        v.x = v.x / hl * h;
+        v.z = v.z / hl * h;
+    } else {
+        v.x = h;
+        v.z = 0.0;
+    }
+    v.y = y;
+}
+
+/// Annealed short-range repulsion on the unit sphere (design_intent.md §2).
+///
+/// Works in the generator's local frame (x = cos el cos az, y = sin el,
+/// z = cos el sin az) and writes the relaxed angles back. Forces use a
+/// truncated Coulomb kernel w(d) = 1/d^2 - 1/rc^2 for d < rc = 3 s, where
+/// s = sqrt(4 pi / N) is the ideal spacing. Neighbours come from a uniform 3D
+/// grid, so a 5,000-view orbit relaxes in milliseconds rather than the
+/// seconds an all-pairs sum would take. Each step moves points along their
+/// tangential force, normalized by the step's largest force and scaled by a
+/// linearly annealed step length, then re-projects onto the sphere and back
+/// into the elevation band.
+///
+/// Determinism: double precision, Jacobi updates (forces read only the
+/// previous positions) and a fixed iteration order (cells ascending, points
+/// ascending inside a cell). No threads, no unordered containers.
+void RelaxAngles(std::vector<double>& azs, std::vector<double>& els,
+                 double sinMin, double sinMax, int steps, std::uint64_t seed) {
+    const size_t n = azs.size();
+    const double spacing = std::sqrt(4.0 * kPi / double(n));
+    const double rc = std::min(2.0, 3.0 * spacing);
+    const double rc2 = rc * rc;
+    const double invRc2 = 1.0 / rc2;
+
+    std::vector<DVec3> pts(n);
+    for (size_t i = 0; i < n; ++i) {
+        const double ce = std::cos(els[i]);
+        pts[i] = { ce * std::cos(azs[i]), std::sin(els[i]), ce * std::sin(azs[i]) };
+    }
+
+    // Symmetry-breaking jitter: 1e-3 of the ideal spacing, seeded.
+    std::uint64_t state = seed;
+    for (auto& v : pts) {
+        v.x += (NextUnit(state) - 0.5) * 1e-3 * spacing;
+        v.y += (NextUnit(state) - 0.5) * 1e-3 * spacing;
+        v.z += (NextUnit(state) - 0.5) * 1e-3 * spacing;
+        const double len = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        v.x /= len; v.y /= len; v.z /= len;
+        ClampToBand(v, sinMin, sinMax);
+    }
+
+    // Uniform grid over [-1, 1]^3 with cell edge >= rc: every neighbour of a
+    // point lies in its own cell or one of the 26 adjacent ones.
+    const int cellsPerAxis = std::max(1, int(std::floor(2.0 / rc)));
+    const double cellSize = 2.0 / double(cellsPerAxis);
+    const size_t cpa = size_t(cellsPerAxis);
+    const size_t cellCount = cpa * cpa * cpa;
+    auto cellCoord = [&](double c) {
+        const int k = int(std::floor((c + 1.0) / cellSize));
+        return k < 0 ? 0 : (k >= cellsPerAxis ? cellsPerAxis - 1 : k);
+    };
+
+    std::vector<size_t> cellStart(cellCount + 1);
+    std::vector<size_t> cellFill(cellCount);
+    std::vector<size_t> cellItems(n);
+    std::vector<size_t> pointCell(n);
+    std::vector<DVec3> force(n);
+
+    const double step0 = 0.5 * spacing;
+    for (int k = 0; k < steps; ++k) {
+        // Counting sort of points into cells (deterministic order).
+        std::fill(cellStart.begin(), cellStart.end(), size_t(0));
+        for (size_t i = 0; i < n; ++i) {
+            const size_t c = (size_t(cellCoord(pts[i].x)) * cpa + size_t(cellCoord(pts[i].y))) * cpa +
+                             size_t(cellCoord(pts[i].z));
+            pointCell[i] = c;
+            ++cellStart[c + 1];
+        }
+        for (size_t c = 0; c < cellCount; ++c) cellStart[c + 1] += cellStart[c];
+        std::copy(cellStart.begin(), cellStart.end() - 1, cellFill.begin());
+        for (size_t i = 0; i < n; ++i) cellItems[cellFill[pointCell[i]]++] = i;
+
+        double maxForce = 0.0;
+        for (size_t i = 0; i < n; ++i) {
+            const DVec3 pi = pts[i];
+            const int cx = cellCoord(pi.x), cy = cellCoord(pi.y), cz = cellCoord(pi.z);
+            double fx = 0.0, fy = 0.0, fz = 0.0;
+            for (int x = std::max(0, cx - 1); x <= std::min(cellsPerAxis - 1, cx + 1); ++x) {
+                for (int y = std::max(0, cy - 1); y <= std::min(cellsPerAxis - 1, cy + 1); ++y) {
+                    for (int z = std::max(0, cz - 1); z <= std::min(cellsPerAxis - 1, cz + 1); ++z) {
+                        const size_t c = (size_t(x) * cpa + size_t(y)) * cpa + size_t(z);
+                        for (size_t e = cellStart[c]; e < cellStart[c + 1]; ++e) {
+                            const size_t j = cellItems[e];
+                            if (j == i) continue;
+                            const double ux = pi.x - pts[j].x;
+                            const double uy = pi.y - pts[j].y;
+                            const double uz = pi.z - pts[j].z;
+                            const double d2 = ux * ux + uy * uy + uz * uz;
+                            if (d2 >= rc2 || d2 <= 0.0) continue;
+                            const double w = (1.0 / d2 - invRc2) / std::sqrt(d2);
+                            fx += ux * w;
+                            fy += uy * w;
+                            fz += uz * w;
+                        }
+                    }
+                }
+            }
+            // Tangential component only: radial force is undone by re-projection.
+            const double radial = fx * pi.x + fy * pi.y + fz * pi.z;
+            fx -= radial * pi.x;
+            fy -= radial * pi.y;
+            fz -= radial * pi.z;
+            force[i] = { fx, fy, fz };
+            const double mag = std::sqrt(fx * fx + fy * fy + fz * fz);
+            if (mag > maxForce) maxForce = mag;
+        }
+
+        if (!(maxForce > 0.0)) break;
+        const double scale = step0 * (1.0 - double(k) / double(steps)) / maxForce;
+        for (size_t i = 0; i < n; ++i) {
+            DVec3& v = pts[i];
+            v.x += force[i].x * scale;
+            v.y += force[i].y * scale;
+            v.z += force[i].z * scale;
+            const double len = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+            v.x /= len; v.y /= len; v.z /= len;
+            ClampToBand(v, sinMin, sinMax);
+        }
+    }
+
+    for (size_t i = 0; i < n; ++i) {
+        const DVec3& v = pts[i];
+        const double y = v.y > 1.0 ? 1.0 : (v.y < -1.0 ? -1.0 : v.y);
+        els[i] = std::asin(y);
+        double az = std::atan2(v.z, v.x);
+        if (az < 0.0) az += 2.0 * kPi;
+        azs[i] = az;
+    }
 }
 
 } // namespace
@@ -145,15 +307,37 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
     const double azOffset = double(p.azimuthOffsetDeg) * kDegToRad;
     const double twoPi = 2.0 * kPi;
 
+    // Fibonacci seed: exactly the historical golden-angle spiral. With
+    // relaxSteps == 0 these angles are used as-is, so the output is
+    // bit-identical to the pre-relaxation generator.
+    std::vector<double> azs(size_t(p.count));
+    std::vector<double> els(size_t(p.count));
+    for (int i = 0; i < p.count; ++i) {
+        const double t = (double(i) + 0.5) / double(p.count);
+        const double s = sinMin + (sinMax - sinMin) * t; // lerp in sin(elevation) space
+        els[size_t(i)] = std::asin(s);
+        double az = std::fmod(kGoldenAngle * double(i) + azOffset, twoPi);
+        if (az < 0.0) az += twoPi;
+        azs[size_t(i)] = az;
+    }
+
+    int relaxSteps = p.relaxSteps;
+    if (relaxSteps < 0 || relaxSteps > kMaxRelaxSteps) {
+        const int clamped = relaxSteps < 0 ? 0 : kMaxRelaxSteps;
+        std::fprintf(stderr, "[OrbitRig] Generate: relaxSteps %d clamped to %d\n",
+                     relaxSteps, clamped);
+        relaxSteps = clamped;
+    }
+    if (relaxSteps > 0 && p.count >= 2) {
+        RelaxAngles(azs, els, sinMin, sinMax, relaxSteps, p.relaxSeed);
+    }
+
     std::vector<OrbitPose> poses;
     poses.reserve(size_t(p.count));
 
     for (int i = 0; i < p.count; ++i) {
-        const double t = (double(i) + 0.5) / double(p.count);
-        const double s = sinMin + (sinMax - sinMin) * t; // lerp in sin(elevation) space
-        const double el = std::asin(s);
-        double az = std::fmod(kGoldenAngle * double(i) + azOffset, twoPi);
-        if (az < 0.0) az += twoPi;
+        const double el = els[size_t(i)];
+        const double az = azs[size_t(i)];
 
         const Vector3 offset = SphericalToCartesian(R, float(az), float(el), p.yUp);
         const Vector3 pos = { center.x + offset.x, center.y + offset.y, center.z + offset.z };
@@ -180,6 +364,42 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
     }
 
     return poses;
+}
+
+SamplingStats OrbitRig::ComputeSamplingStats(const std::vector<OrbitPose>& poses) {
+    SamplingStats st;
+    const size_t n = poses.size();
+    if (n < 2) return st;
+
+    std::vector<DVec3> dirs(n);
+    for (size_t i = 0; i < n; ++i) {
+        const double x = double(poses[i].position.x) - poses[i].target.x;
+        const double y = double(poses[i].position.y) - poses[i].target.y;
+        const double z = double(poses[i].position.z) - poses[i].target.z;
+        const double len = std::sqrt(x * x + y * y + z * z);
+        dirs[i] = len > 0.0 ? DVec3{ x / len, y / len, z / len } : DVec3{ 0.0, 0.0, 0.0 };
+    }
+
+    double sum = 0.0, sumSq = 0.0, minAng = 1e300;
+    for (size_t i = 0; i < n; ++i) {
+        double bestDot = -2.0;
+        for (size_t j = 0; j < n; ++j) {
+            if (j == i) continue;
+            const double d = dirs[i].x * dirs[j].x + dirs[i].y * dirs[j].y + dirs[i].z * dirs[j].z;
+            if (d > bestDot) bestDot = d;
+        }
+        const double c = bestDot > 1.0 ? 1.0 : (bestDot < -1.0 ? -1.0 : bestDot);
+        const double ang = std::acos(c) * kRadToDeg;
+        sum += ang;
+        sumSq += ang * ang;
+        if (ang < minAng) minAng = ang;
+    }
+    const double mean = sum / double(n);
+    const double var = std::max(0.0, sumSq / double(n) - mean * mean);
+    st.minAngularSpacingDeg = minAng;
+    st.meanNearestNeighbourDeg = mean;
+    st.cvNearestNeighbour = mean > 0.0 ? std::sqrt(var) / mean : 0.0;
+    return st;
 }
 
 } // namespace nosp::camera

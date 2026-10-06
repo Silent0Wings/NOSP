@@ -30,6 +30,13 @@ struct DatasetGenConfig {
     std::filesystem::path outputPath = "out/dataset.nospds";
     bool          resume          = false; ///< skip viewIds already checkpointed
     std::uint64_t seed            = 1337; ///< scene/orbit determinism seed
+    // Provenance (PATH.provenance.json; see DatasetProvenance.hpp). The
+    // collector always writes the sidecar and always hashes the scored
+    // geometry itself; these fields only add what it cannot know.
+    std::string   meshPath;               ///< file the scene was loaded from ("" = in-memory scene)
+    std::string   meshSha256;             ///< SHA-256 of that file ("" = in-memory scene)
+    std::string   tool            = "BatchDataCollector"; ///< producing tool name
+    std::string   buildGitCommit  = "unknown";            ///< configure-time commit of the producing build
 };
 
 /// Aggregate result of one Collect() run.
@@ -62,7 +69,11 @@ static_assert(sizeof(CheckpointSidecar) == 24, "CheckpointSidecar must be 24 byt
 ///    its own arenas (BuildArena, ray buffer, scratch) — reused per view;
 ///  - a single ordered writer emits records strictly by ascending viewId, so
 ///    the output file is byte-identical REGARDLESS OF THREAD COUNT;
-///  - periodic CRC32 checkpoint sidecar (PATH.ckpt) enables --resume.
+///  - periodic CRC32 checkpoint sidecar (PATH.ckpt) enables --resume;
+///  - provenance sidecar (PATH.provenance.json) written at start
+///    (complete=false) and at final close: identifies the scored geometry by
+///    SHA-256, plus every effective orbit/evaluator parameter. --resume is
+///    refused unless the current run's provenance matches it.
 ///
 /// Determinism contract: same config + same seed -> byte-identical output
 /// file for any threadCount (CollectStats.crc32 equal across runs).

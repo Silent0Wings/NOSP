@@ -257,14 +257,11 @@ def build_data(config: ExperimentConfig) -> DataBundle:
     _require_torch()  # NospSplitDataset only exists when torch is importable
     data_cfg = config.section("data")
     raw_path = str(data_cfg["dataset"]).strip()
-    path = Path(raw_path)
-    if raw_path and not path.is_absolute():
-        # Configs carry repo-relative dataset paths (train_models.ps1 runs from
-        # the repo root), but the CLI is equally usable from tools/training;
-        # resolving against the repo root keeps both invocations identical.
-        repo_relative = _REPO_ROOT / path
-        if repo_relative.is_file():
-            path = repo_relative
+    # One resolver shared with experiment.dataset_manifest (dataset-
+    # fingerprint-chain): the file trained on and the file hashed into the run
+    # manifest can no longer differ by the working directory.
+    from nosp_train.experiment import resolve_repo_path
+    path = resolve_repo_path(raw_path) if raw_path else Path(raw_path)
     if not raw_path or not path.is_file():
         raise FileNotFoundError(
             f"data.dataset must point at an existing .nospds file (got {path})")

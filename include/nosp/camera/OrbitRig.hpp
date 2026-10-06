@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nosp/Core.hpp"
+#include <cstdint>
 #include <vector>
 
 namespace nosp::camera {
@@ -17,6 +18,24 @@ struct OrbitParams {
     float azimuthOffsetDeg = 0.0f; ///< Global azimuth rotation applied to every pose
     bool  yUp             = true;  ///< true = Y-up (Raylib default), false = Z-up
     int   projection      = CAMERA_PERSPECTIVE; ///< CAMERA_PERSPECTIVE or CAMERA_ORTHOGRAPHIC
+    /// Annealed repulsion steps applied to the Fibonacci seed (design_intent.md
+    /// §2: "Fibonacci sphere lattice, refined by 50-100 annealed repulsion
+    /// steps"). 0 = the raw golden-angle spiral, bit-identical to the
+    /// pre-relaxation generator. Clamped to [0, kMaxRelaxSteps] with a notice.
+    /// Default 50: measured best min-spacing and min/mean spacing ratio for
+    /// N = 64..5000 (more steps slowly re-roughen the lattice; see
+    /// .ignore/benchmark_results/orbit_relaxation_stats.md).
+    int   relaxSteps      = 50;
+    /// Seed of the symmetry-breaking jitter applied before the first step.
+    std::uint64_t relaxSeed = 1337;
+};
+
+/// Spacing statistics of a pose set, measured as great-circle angles between
+/// the unit view-from-center directions (radius-independent).
+struct SamplingStats {
+    double minAngularSpacingDeg = 0.0;   ///< Smallest nearest-neighbour angle
+    double meanNearestNeighbourDeg = 0.0;///< Mean nearest-neighbour angle
+    double cvNearestNeighbour = 0.0;     ///< Coefficient of variation (std / mean) of the NN angle
 };
 
 /// One generated camera viewpoint: spherical metadata plus a ready-to-use camera.
@@ -33,11 +52,15 @@ struct OrbitPose {
 
 /// Deterministic spherical camera-orbit generator.
 ///
-/// Produces N evenly distributed (Fibonacci spiral) poses on a sphere around
-/// a bounding box. Pure math core: only Raylib data types are referenced,
+/// Produces N evenly distributed poses on a sphere around a bounding box:
+/// a Fibonacci (golden-angle) seed refined by OrbitParams::relaxSteps
+/// annealed short-range repulsion steps (design_intent.md §2). Pure math core: only Raylib data types are referenced,
 /// never Raylib functions, so generation is testable without a window.
 class OrbitRig {
 public:
+    /// Upper clamp on OrbitParams::relaxSteps.
+    static constexpr int kMaxRelaxSteps = 200;
+
     /// Generate `count` poses around `bounds`.
     /// Returns an empty vector (and logs) on invalid parameters:
     /// count < 1, fovy outside (1, 179), or elevMin >= elevMax.
@@ -53,6 +76,10 @@ public:
     /// az/el in radians; Z-up mode swaps the Y and Z axes.
     [[nodiscard]] static Vector3 SphericalToCartesian(float radius, float azRad, float elRad,
                                                       bool yUp);
+
+    /// Nearest-neighbour spacing statistics of `poses` (O(N^2); offline use).
+    /// Returns zeros for fewer than two poses.
+    [[nodiscard]] static SamplingStats ComputeSamplingStats(const std::vector<OrbitPose>& poses);
 };
 
 } // namespace nosp::camera

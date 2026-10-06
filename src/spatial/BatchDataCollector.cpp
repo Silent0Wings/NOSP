@@ -1,6 +1,7 @@
 #include "nosp/spatial/BatchDataCollector.hpp"
 
 #include "nosp/camera/OrbitRig.hpp"
+#include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
@@ -281,6 +282,69 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                     " poses for viewCount " + std::to_string(config.viewCount));
     }
 
+    EvaluatorConfig evalCfg{};
+    evalCfg.stepCount = config.gridSteps;
+    evalCfg.rayGridResolution = config.rayGrid;
+    evalCfg.aspectRatio = config.aspectRatio;
+
+    // --- Provenance sidecar (bunny-ground-truth-dataset) --------------------
+    // Identity of the scored geometry + every effective parameter. Written
+    // now with complete=false (so a crashed run still says what it was) and
+    // again at final close. A resumed run must describe the SAME collection.
+    const std::filesystem::path provPath = ProvenancePathFor(outPath);
+    DatasetProvenance prov;
+    prov.tool = config.tool;
+    prov.buildGitCommit = config.buildGitCommit;
+    prov.sceneSource = config.meshPath.empty() ? "in-memory" : "file";
+    prov.meshPath = config.meshPath;
+    prov.meshSha256 = config.meshSha256;
+    prov.sceneGeometrySha256 = ComputeSha256Hex(std::span<const std::uint8_t>(
+        reinterpret_cast<const std::uint8_t*>(scene.data()), scene.size_bytes()));
+    prov.triangleCount = static_cast<std::uint32_t>(scene.size());
+    prov.sceneBounds = bounds;
+    prov.orbitViewCount = config.viewCount;
+    prov.orbitRadiusRequested = config.orbitRadius;
+    prov.orbitRadiusEffective = poses.front().radius;
+    prov.orbitFovyDeg = params.fovyDeg;
+    prov.orbitRelaxSteps = params.relaxSteps;
+    prov.orbitRelaxSeed = params.relaxSeed;
+    prov.orbitElevMinDeg = params.elevMinDeg;
+    prov.orbitElevMaxDeg = params.elevMaxDeg;
+    prov.seed = config.seed;
+    prov.gridSteps = config.gridSteps;
+    prov.rayGrid = config.rayGrid;
+    prov.aspectRatio = config.aspectRatio;
+    prov.viewDepthSteps = evalCfg.viewDepthSteps;
+    prov.minTriangleRatio = evalCfg.minTriangleRatio;
+    prov.ct = evalCfg.ct;
+    prov.ci = evalCfg.ci;
+    prov.schemaVersion = kDatasetSchemaVersion;
+    prov.recordSize = static_cast<std::uint32_t>(sizeof(DatasetRecord));
+
+    if (startView > 0) {
+        DatasetProvenance prior;
+        std::string perr;
+        if (!ReadProvenance(provPath, prior, &perr)) {
+            return fail("resume: provenance sidecar missing or unreadable (" + perr +
+                        "); cannot prove the checkpointed records came from this scene");
+        }
+        std::string why;
+        if (!SameCollectionRun(prior, prov, &why)) {
+            return fail("resume: mesh or config differs from the checkpointed run: " + why);
+        }
+    } else {
+        std::string perr;
+        if (!WriteProvenance(provPath, prov, &perr)) {
+            return fail("cannot write provenance sidecar: " + perr);
+        }
+    }
+    auto finalizeProvenance = [&](std::uint32_t count, std::uint32_t crc) -> bool {
+        prov.complete = true;
+        prov.recordCount = count;
+        prov.payloadCrc32 = crc;
+        return WriteProvenance(provPath, prov, nullptr);
+    };
+
     // --- Output stream: append (resume) or create (fresh) ------------------
     std::ofstream out;
     if (startView == 0) {
@@ -308,6 +372,9 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
         if (!WriteSidecar(ckPath, totalViews - 1, totalViews, resumeCrc)) {
             return fail("failed to write final checkpoint sidecar");
         }
+        if (!finalizeProvenance(totalViews, resumeCrc)) {
+            return fail("failed to finalize provenance sidecar");
+        }
         stats.recordsWritten = totalViews;
         stats.viewsSkipped = startView;
         stats.crc32 = resumeCrc;
@@ -322,11 +389,6 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     if (threadCount == 0) threadCount = std::thread::hardware_concurrency();
     if (threadCount == 0) threadCount = 1;
     if (threadCount > remaining) threadCount = remaining;
-
-    EvaluatorConfig evalCfg{};
-    evalCfg.stepCount = config.gridSteps;
-    evalCfg.rayGridResolution = config.rayGrid;
-    evalCfg.aspectRatio = config.aspectRatio;
 
     std::vector<DatasetRecord> slots(totalViews);
     std::vector<std::atomic<std::uint8_t>> states(totalViews);
@@ -502,6 +564,9 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     }
     if (!WriteSidecar(ckPath, totalViews - 1, totalViews, crc)) {
         return fail("failed to write final checkpoint sidecar");
+    }
+    if (!finalizeProvenance(totalViews, crc)) {
+        return fail("failed to finalize provenance sidecar");
     }
 
     stats.ok = true;

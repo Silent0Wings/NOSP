@@ -1,6 +1,18 @@
 cmake_minimum_required(VERSION 3.20)
 project(NOSP LANGUAGES C CXX)
 
+# MinGW runtime linkage (found 2026-10-06 while wiring bunny-ground-truth-
+# dataset): every executable imported libstdc++-6 / libgcc_s_seh-1 /
+# libwinpthread-1 dynamically, and on a stock Windows PATH Git's older
+# C:/Program Files/Git/mingw64/bin/libstdc++-6.dll is found first, so the
+# tools died with 0xC0000139 (entry point not found) whenever they were not
+# launched from an MSYS2 UCRT64 shell -- e.g. from Python subprocess or
+# PowerShell. Linking the GCC runtime statically makes every binary depend
+# only on Windows system DLLs (plus onnxruntime.dll, an imported target).
+if(MINGW)
+    add_link_options(-static)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -169,6 +181,14 @@ endif()
 # -----------------------------------------------------------------------------
 # Source Files Discovery
 # -----------------------------------------------------------------------------
+# mesh-asset-pipeline: nosp_datagen must load the canonical Stanford Bunny
+# headless and report its triangle count and bounds (the backlog entry's
+# Done-when). Guarded so configuration stays valid before the loader lands.
+set(NOSP_MESH_ASSET_SOURCES "")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/MeshAsset.cpp")
+    list(APPEND NOSP_MESH_ASSET_SOURCES src/render/MeshAsset.cpp)
+endif()
+
 file(GLOB_RECURSE NOSP_CORE_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/*.cpp"
@@ -420,6 +440,8 @@ if(NOSP_BUILD_TESTS)
     add_executable(nosp_evaluator_tests
         tests/spatial/test_optimal_slice_evaluator.cpp
         src/spatial/OptimalSliceEvaluator.cpp
+        src/camera/OrbitRig.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
         src/spatial/SplitConstrainedBuilder.cpp
         src/spatial/MeshSplitter.cpp
         src/spatial/TraversalKernel.cpp
@@ -1052,18 +1074,12 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
 
-# mesh-asset-pipeline: nosp_datagen must load the canonical Stanford Bunny
-# headless and report its triangle count and bounds (the backlog entry's
-# Done-when). Guarded so configuration stays valid before the loader lands.
-set(NOSP_MESH_ASSET_SOURCES "")
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/MeshAsset.cpp")
-    list(APPEND NOSP_MESH_ASSET_SOURCES src/render/MeshAsset.cpp)
-endif()
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
     add_executable(nosp_datagen
         src/spatial/DatagenMain.cpp
         src/spatial/BatchDataCollector.cpp
+        src/spatial/DatasetProvenance.cpp
         src/spatial/OptimalSliceEvaluator.cpp
         src/spatial/MeshSplitter.cpp
         src/spatial/SplitConstrainedBuilder.cpp
@@ -1078,8 +1094,59 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_datagen PRIVATE raylib)
+    # Provenance: the commit the build was CONFIGURED at (bunny-ground-truth-
+    # dataset). Recorded as build_git_commit in PATH.provenance.json; it is a
+    # configure-time value, so re-run CMake after switching commits.
+    find_package(Git QUIET)
+    set(NOSP_BUILD_GIT_COMMIT "unknown")
+    if(GIT_FOUND)
+        execute_process(
+            COMMAND ${GIT_EXECUTABLE} rev-parse HEAD
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+            OUTPUT_VARIABLE _nosp_git_head
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            RESULT_VARIABLE _nosp_git_rc
+            ERROR_QUIET)
+        if(_nosp_git_rc EQUAL 0 AND _nosp_git_head)
+            set(NOSP_BUILD_GIT_COMMIT "${_nosp_git_head}")
+        endif()
+    endif()
+    target_compile_definitions(nosp_datagen PRIVATE NOSP_BUILD_GIT_COMMIT="${NOSP_BUILD_GIT_COMMIT}")
     if(WIN32)
         target_link_libraries(nosp_datagen PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_headroom_audit CLI (headroom-ceiling-precheck): measure the learnable
+# headroom of a dataset before any training. Exit 0 LEARNABLE, 5 NOTHING TO
+# LEARN. Own main() in src/tools/ (outside the core glob).
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomAuditMain.cpp")
+    add_executable(nosp_headroom_audit
+        src/tools/HeadroomAuditMain.cpp
+        src/spatial/HeadroomAudit.cpp
+        src/spatial/DatasetProvenance.cpp
+    )
+    target_include_directories(nosp_headroom_audit PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_headroom_audit PRIVATE raylib)
+    if(NOSP_BUILD_TESTS)
+        add_executable(nosp_headroom_audit_tests
+            tests/spatial/test_headroom_audit.cpp
+            src/spatial/HeadroomAudit.cpp
+            ${NOSP_MESH_ASSET_SOURCES}
+        )
+        target_include_directories(nosp_headroom_audit_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_headroom_audit_tests PRIVATE raylib)
+        add_dependencies(nosp_headroom_audit_tests nosp_headroom_audit)
+        target_compile_definitions(nosp_headroom_audit_tests PRIVATE NOSP_HEADROOM_AUDIT_EXPECTED=1)
+        add_test(NAME headroom_audit COMMAND nosp_headroom_audit_tests)
     endif()
 endif()
 
@@ -1094,6 +1161,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomEvaluator.cpp")
     add_executable(nosp_eval
         src/tools/HeadroomEvaluator.cpp
         src/spatial/HeadroomEvaluator.cpp
+        src/spatial/DatasetProvenance.cpp
+        src/spatial/HeadroomAudit.cpp
     )
     target_include_directories(nosp_eval PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -1224,6 +1293,8 @@ if(NOSP_BUILD_TESTS)
         add_executable(nosp_collector_tests
             tests/spatial/test_batch_data_collector.cpp
             src/spatial/BatchDataCollector.cpp
+            src/spatial/DatasetProvenance.cpp
+            ${NOSP_MESH_ASSET_SOURCES}
             src/spatial/OptimalSliceEvaluator.cpp
             src/spatial/MeshSplitter.cpp
             src/spatial/SplitConstrainedBuilder.cpp
@@ -1238,9 +1309,21 @@ if(NOSP_BUILD_TESTS)
         )
         target_link_libraries(nosp_collector_tests PRIVATE raylib)
         add_test(NAME batch_data_collector COMMAND nosp_collector_tests)
+        # bunny-ground-truth-dataset: SHA-256 + provenance sidecar format.
+        add_executable(nosp_provenance_tests
+            tests/spatial/test_dataset_provenance.cpp
+            src/spatial/DatasetProvenance.cpp
+        )
+        target_include_directories(nosp_provenance_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_provenance_tests PRIVATE raylib)
+        add_test(NAME dataset_provenance COMMAND nosp_provenance_tests)
         # T7 (cli-smoke) executes nosp_datagen from the build dir.
         if(TARGET nosp_datagen)
             add_dependencies(nosp_collector_tests nosp_datagen)
+            target_compile_definitions(nosp_collector_tests PRIVATE NOSP_DATAGEN_EXPECTED=1)
         endif()
     endif()
 

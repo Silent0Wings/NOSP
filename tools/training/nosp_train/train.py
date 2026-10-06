@@ -31,6 +31,7 @@ from nosp_train.experiment import (
     RunDirectory,
     TORCH_AVAILABLE,
     dataset_manifest,
+    resolve_repo_path,
     seed_everything,
     sha256_file,
 )
@@ -58,11 +59,21 @@ def run(config: ExperimentConfig,
 
     # -- dataset manifest (hash) ------------------------------------------
     manifest = dataset_manifest(config.section("data")["dataset"])
+    if not dry_run and not manifest.get("exists"):
+        # dataset-fingerprint-chain: a training run must record the hash of
+        # the data it trains on. Refuse BEFORE creating a run directory, so no
+        # unbound checkpoint can ever be produced.
+        raise FileNotFoundError(
+            f"dataset not found at resolved path {manifest.get('resolved_path')} "
+            f"(data.dataset={manifest.get('path')!r}); refusing to train an unbound run")
 
     # -- run directory: config echo + manifest ----------------------------
     if run_dir is None:
+        # Same resolver as the dataset path (dataset-fingerprint-chain): a
+        # repo-relative out_dir lands under the repo root whatever the cwd,
+        # instead of a stray tools/training/<out_dir>/ tree.
         run_dir = RunDirectory.create(
-            config.section("logging")["out_dir"], config.name, config,
+            resolve_repo_path(config.section("logging")["out_dir"]), config.name, config,
             manifest, seed_report)
     config_sha = sha256_file(run_dir.config_path)
     manifest_sha = (manifest.get("sha256")

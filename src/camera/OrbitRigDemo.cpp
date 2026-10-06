@@ -245,11 +245,13 @@ int main(int argc, char** argv) {
     params.elevMaxDeg = 75.0f;
 
     bool autoRadius = true;
+    const int relaxedSteps = params.relaxSteps; // library default (annealed repulsion)
     std::vector<OrbitPose> poses = OrbitRig::Generate(bounds, params);
     if (poses.empty()) {
         std::fprintf(stderr, "OrbitRigDemo: Generate returned no poses\n");
         return 1;
     }
+    nosp::camera::SamplingStats stats = OrbitRig::ComputeSamplingStats(poses);
 
     int active = 0;
 
@@ -283,10 +285,17 @@ int main(int argc, char** argv) {
             params.radius = autoRadius ? 0.0f : 4.0f; // manual override = 4 units
             regenerate = true;
         }
+        if (IsKeyPressed(KEY_X)) {
+            // Raw golden-angle spiral vs the annealed-repulsion layout the
+            // datagen uses (design_intent.md §2).
+            params.relaxSteps = (params.relaxSteps > 0) ? 0 : relaxedSteps;
+            regenerate = true;
+        }
         if (regenerate) {
             poses = OrbitRig::Generate(bounds, params);
             if (poses.empty()) return 1;
             if (active >= int(poses.size())) active = int(poses.size()) - 1;
+            stats = OrbitRig::ComputeSamplingStats(poses);
         }
 
         const OrbitPose& pose = poses[active];
@@ -314,9 +323,17 @@ int main(int argc, char** argv) {
         EndMode3D();
 
         // HUD
-        DrawRectangle(0, 0, kScreenW, 78, Color{ 0, 0, 0, 160 });
-        DrawText("OrbitRig Demo  |  LEFT/RIGHT: cycle pose   UP/DOWN (+/-): density count   R: radius   MOUSE: orbit/zoom",
+        DrawRectangle(0, 0, kScreenW, 100, Color{ 0, 0, 0, 160 });
+        DrawText("OrbitRig Demo  |  LEFT/RIGHT: pose   UP/DOWN (+/-): count   R: radius   X: raw/relaxed   MOUSE: orbit/zoom",
                  10, 8, 18, WHITE);
+        DrawText(TextFormat("layout: %s   min spacing %.2f deg   mean NN %.2f deg   min/mean %.3f",
+                            params.relaxSteps > 0 ? TextFormat("relaxed (%d steps)", params.relaxSteps)
+                                                  : "raw Fibonacci spiral",
+                            stats.minAngularSpacingDeg, stats.meanNearestNeighbourDeg,
+                            stats.meanNearestNeighbourDeg > 0.0
+                                ? stats.minAngularSpacingDeg / stats.meanNearestNeighbourDeg
+                                : 0.0),
+                 10, 78, 16, SKYBLUE);
         char hud[256];
         std::snprintf(hud, sizeof(hud),
                       "pose %d / %d   azimuth %.1f deg   elevation %.1f deg   radius %.2f   %s",

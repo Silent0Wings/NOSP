@@ -219,13 +219,42 @@ def seed_everything(seed: int, deterministic: bool = True) -> Dict[str, Any]:
 # Dataset manifest (hash)
 # ---------------------------------------------------------------------------
 
-def dataset_manifest(path: Union_str) -> Dict[str, Any]:
+#: Repository root (tools/training/nosp_train/experiment.py -> parents[3]).
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def resolve_repo_path(path: Union_str) -> Path:
     """
-    Dataset manifest: sha256 + byte size + record count parsed from the
-    64-byte .nospds header. Missing files are reported, not raised.
+    Resolve a config/CLI path the ONE way every training component must agree on
+    (dataset-fingerprint-chain): absolute paths as given; relative paths against
+    the repository root first, then the current directory.
+
+    Before this helper, the data loader resolved `data.dataset` against the repo
+    root while the manifest resolved it against the cwd -- so a run launched from
+    tools/training trained on the dataset but recorded `"exists": false` and no
+    hash, which is how a checkpoint trained on one dataset was graded on another.
     """
     p = Path(path)
-    info: Dict[str, Any] = {"path": str(p), "exists": p.is_file()}
+    if p.is_absolute():
+        return p
+    repo_relative = REPO_ROOT / p
+    if repo_relative.exists():
+        return repo_relative
+    cwd_relative = Path.cwd() / p
+    if cwd_relative.exists():
+        return cwd_relative
+    return repo_relative  # canonical spelling for the "not found" report
+
+
+def dataset_manifest(path: Union_str) -> Dict[str, Any]:
+    """
+    Dataset manifest: sha256 + byte size + record count + payload crc32 parsed
+    from the 64-byte .nospds header, plus the provenance sidecar's identity
+    fields when one exists (mesh_sha256, scene_geometry_sha256, scene_source).
+    Missing files are reported, not raised -- `run()` refuses to TRAIN on one.
+    """
+    p = resolve_repo_path(path)
+    info: Dict[str, Any] = {"path": str(path), "resolved_path": str(p), "exists": p.is_file()}
     if not info["exists"]:
         return info
     h = hashlib.sha256()
@@ -241,8 +270,29 @@ def dataset_manifest(path: Union_str) -> Dict[str, Any]:
             version, _reserved, count = struct.unpack_from("<HHI", header, 8)
             info["version"] = version
             info["record_count"] = count
+            (crc,) = struct.unpack_from("<I", header, 48)
+            info["crc32"] = f"0x{crc:08X}"
     except OSError:
         pass
+
+    # Provenance sidecar (bunny-ground-truth-dataset): geometry identity.
+    side = Path(str(p) + ".provenance.json")
+    if side.is_file():
+        try:
+            prov = json.loads(side.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            prov = None
+        info["provenance"] = {
+            "present": True,
+            "sha256": sha256_file(side),
+            "mesh_sha256": (prov or {}).get("mesh_sha256"),
+            "scene_geometry_sha256": (prov or {}).get("scene_geometry_sha256"),
+            "scene_source": (prov or {}).get("scene_source"),
+            "triangle_count": (prov or {}).get("triangle_count"),
+            "parse_ok": prov is not None,
+        }
+    else:
+        info["provenance"] = {"present": False}
     return info
 
 

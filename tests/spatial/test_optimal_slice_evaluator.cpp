@@ -1,4 +1,6 @@
+#include "nosp/camera/OrbitRig.hpp"
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
 
@@ -574,6 +576,90 @@ void TestViewDepthSweepBudget() {
 
 } // namespace
 
+// ---------------------------------------------------------------------------
+// forced-root-child-order (2026-10-06): the labeler's whole cost vector is
+// "SAH below a forced root". Forcing SAH's OWN root partition must therefore
+// reproduce BuildDefaultSAH's traversal cost EXACTLY -- otherwise every label
+// carries a builder bias rather than a property of the split. Before the fix
+// the forced root put the upper side in the kernel's near slot, and this
+// measured +20.14% on the bunny (24 poses, 0/24 exact).
+// Also pins orientation independence: the same partition with the plane
+// normal negated must cost the same.
+// ---------------------------------------------------------------------------
+float CentroidAxis(const Triangle& t, int a) {
+    const double s = (a == 0) ? double(t.v0.x) + t.v1.x + t.v2.x
+                   : (a == 1) ? double(t.v0.y) + t.v1.y + t.v2.y
+                              : double(t.v0.z) + t.v1.z + t.v2.z;
+    return float(s / 3.0);
+}
+
+void TestForcedSahRootReproducesSahCost() {
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    CHECK(mesh.ok); // a missing canonical asset FAILS this test, never skips it
+    if (!mesh.ok) return;
+    const std::vector<Triangle>& tris = mesh.mesh.triangles;
+
+    BuildArena arena;
+    arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+    const BuildConfig bc{};
+    const FlatBVH sah = SplitConstrainedBuilder::BuildDefaultSAH(tris, bc, arena);
+    CHECK(sah.nodes.size() > 1 && sah.nodes[0].count == 0);
+    if (sah.nodes.size() <= 1) return;
+
+    // Recover SAH's root partition and a plane that reproduces it.
+    const BvhNode root = sah.nodes[0];
+    const int axis = root.axis;
+    std::vector<char> inLeft(tris.size(), 0);
+    std::vector<std::uint32_t> stack{ root.leftOrFirst };
+    while (!stack.empty()) {
+        const BvhNode& n = sah.nodes[stack.back()];
+        stack.pop_back();
+        if (n.count > 0) {
+            for (std::uint32_t k = 0; k < n.count; ++k) inLeft[sah.primIndices[n.leftOrFirst + k]] = 1;
+        } else {
+            stack.push_back(n.leftOrFirst);
+            stack.push_back(n.leftOrFirst + 1);
+        }
+    }
+    float maxLeft = -1e30f, minRight = 1e30f;
+    for (std::size_t i = 0; i < tris.size(); ++i) {
+        const float c = CentroidAxis(tris[i], axis);
+        if (inLeft[i]) maxLeft = std::max(maxLeft, c); else minRight = std::min(minRight, c);
+    }
+    CHECK(maxLeft < minRight); // SAH bins on centroids: the root partition is plane-separable
+    const float d = 0.5f * (maxLeft + minRight);
+    Vector3 n{ 0.0f, 0.0f, 0.0f };
+    (axis == 0 ? n.x : axis == 1 ? n.y : n.z) = 1.0f;
+    const SplitPlane plus = SplitPlane::Oriented(n, d);
+    const SplitPlane minus = SplitPlane::Oriented(Vector3{ -n.x, -n.y, -n.z }, -d);
+    const FlatBVH fPlus = SplitConstrainedBuilder::BuildWithSplit(tris, plus, bc, arena);
+    const FlatBVH fMinus = SplitConstrainedBuilder::BuildWithSplit(tris, minus, bc, arena);
+
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    camera::OrbitParams op;
+    op.count = 24;
+    const auto poses = camera::OrbitRig::Generate(bounds, op);
+    camera::ViewpointProfilerConfig pc;
+    pc.gridResolution = 32;
+    int exactPlus = 0, exactMinus = 0;
+    double sumSah = 0.0, sumPlus = 0.0;
+    for (const auto& pose : poses) {
+        std::vector<Ray> rays;
+        camera::ViewpointMetricProfiler::GenerateRayGrid(pose.camera, 32, 1.0f, rays);
+        const double cs = camera::ViewpointMetricProfiler::ProfileViewpoint(sah, tris, rays, pc).primaryCost;
+        const double cp = camera::ViewpointMetricProfiler::ProfileViewpoint(fPlus, tris, rays, pc).primaryCost;
+        const double cm = camera::ViewpointMetricProfiler::ProfileViewpoint(fMinus, tris, rays, pc).primaryCost;
+        exactPlus += (cp == cs);
+        exactMinus += (cm == cs);
+        sumSah += cs;
+        sumPlus += cp;
+    }
+    std::printf("forced-sah-root parity: %d/24 (+n) and %d/24 (-n) poses reproduce SAH exactly "
+                "(sum %.1f vs %.1f)\n", exactPlus, exactMinus, sumPlus, sumSah);
+    CHECK(exactPlus == 24);
+    CHECK(exactMinus == 24);
+}
+
 int main() {
     std::printf("Running optimal-slice-evaluator tests...\n");
     TestCandidateGridGeneration();
@@ -585,6 +671,7 @@ int main() {
     TestViewDepthJitteredGridExactness();
     TestViewDepthFallbackContract();
     TestViewDepthSweepBudget();
+    TestForcedSahRootReproducesSahCost();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
