@@ -1,0 +1,284 @@
+// E02 -- `nosp_ex_fibonacci_orbit` (Camera & Rig, ORDER 200).
+//
+// Pipeline piece: ORBIT SAMPLING. The thin Raylib half: it draws the real pose
+// sets the model obtained from `OrbitRig::Generate` -- the raw golden-angle
+// spiral appearing one pose at a time, the annealed relaxation iteration by
+// iteration together with the displacement the sampler applied and a growing
+// minimum-spacing graph, and a camera tour of the final poses with an inset
+// rendered through the tour pose's own camera.
+//
+// `multi-distance-orbit-sampling` has not landed, so this example draws an
+// explicit "unavailable: multi-distance-orbit-sampling" panel and NO shell
+// geometry of any kind (see FibonacciOrbitModel::MultiDistanceShellsAvailable).
+//
+// The draw loop allocates nothing: every buffer is a stack array or a member, the
+// render texture is created once, and the mesh model is built once.
+
+#include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
+#include "nosp/render/example/models/FibonacciOrbitModel.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <string_view>
+
+namespace {
+
+using nosp::camera::OrbitPose;
+using nosp::render::example::ApplyOrbitCamera;
+using nosp::render::example::BuildTriangleModel;
+using nosp::render::example::Box3;
+using nosp::render::example::DrawFrustumWireframe;
+using nosp::render::example::ExampleShell;
+using nosp::render::example::ExampleShellConfig;
+using nosp::render::example::FitOrbitToBox;
+using nosp::render::example::FibonacciOrbitModel;
+using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::IStepModel;
+using nosp::render::example::IStepView;
+using nosp::render::example::OrbitCameraState;
+using nosp::render::example::Vec3;
+
+constexpr int kInsetWidth = 512;
+constexpr int kInsetHeight = 288;
+constexpr std::size_t kGraphPoints = 64;
+
+class FibonacciOrbitView final : public IStepView {
+public:
+    explicit FibonacciOrbitView(FibonacciOrbitModel& model) : model_(&model) {
+        orbit_.yawRad = 0.9f;
+        orbit_.pitchRad = 0.32f;
+        orbit_.fovyDeg = 45.0f;
+    }
+
+    void OnResize(int width, int height) override {
+        width_ = (width > 0) ? width : 1;
+        height_ = (height > 0) ? height : 1;
+    }
+
+    void Draw(const IStepModel&, const nosp::render::example::StepPlayer&,
+              const nosp::render::example::NarrationSink&,
+              const nosp::render::example::InvariantRegistry&) override {
+        if (!IsWindowReady()) return;
+
+        if (!meshModel_.Valid() && !model_->Triangles().empty()) {
+            meshModel_ = BuildTriangleModel(model_->Triangles(), Color{ 96, 104, 126, 255 });
+            // The observer must see the whole orbit sphere, not just the bunny.
+            const Vec3 center{ model_->Center().x, model_->Center().y, model_->Center().z };
+            const float r = model_->Radius() * 1.05f;
+            const Box3 sphereBox{ Vec3{ center.x - r, center.y - r, center.z - r },
+                                  Vec3{ center.x + r, center.y + r, center.z + r } };
+            FitOrbitToBox(orbit_, sphereBox, 1.35f);
+            ApplyOrbitCamera(orbit_, camera_);
+        }
+        if (HandleMouseOrbit(orbit_)) {
+            ApplyOrbitCamera(orbit_, camera_);
+        }
+
+        const std::uint32_t level = model_->CurrentLevel();
+        const std::span<const OrbitPose> active = model_->ActivePoses();
+        const std::span<const OrbitPose> previous = model_->PreviousIterationPoses();
+        const float markerRadius = std::max(0.004f, model_->Radius() * 0.016f);
+
+        BeginMode3D(camera_);
+        DrawGrid(16, 0.05f);
+        if (meshModel_.Valid()) {
+            DrawModel(meshModel_.Get(), Vector3{ 0.0f, 0.0f, 0.0f }, 1.0f, WHITE);
+        }
+
+        // The orbit sphere the real sampler places its poses on.
+        DrawSphereWires(model_->Center(), model_->Radius(), 16, 32, Color{ 70, 96, 130, 200 });
+        DrawSphereWires(model_->Center(), model_->Radius() * 0.999f, 16, 32,
+                        Color{ 40, 56, 78, 120 });
+
+        // The raw golden-angle poses stay visible as the reference lattice.
+        if (level != FibonacciOrbitModel::kLevelPerPose) {
+            for (const OrbitPose& pose : model_->RawPoses()) {
+                DrawSphere(pose.position, markerRadius * 0.55f, Color{ 150, 110, 90, 200 });
+            }
+        }
+
+        // The current-step pose set.
+        const Color activeColor = (level == FibonacciOrbitModel::kLevelPerPose)
+                                      ? Color{ 255, 176, 96, 255 }
+                                      : Color{ 120, 220, 255, 255 };
+        for (const OrbitPose& pose : active) {
+            DrawLine3D(model_->Center(), pose.position, Color{ 60, 90, 120, 130 });
+            DrawSphere(pose.position, markerRadius, activeColor);
+        }
+
+        // Level 1: the displacement the real sampler applied this iteration.
+        if (!previous.empty()) {
+            const std::size_t count = std::min(previous.size(), active.size());
+            for (std::size_t i = 0; i < count; ++i) {
+                DrawLine3D(previous[i].position, active[i].position, Color{ 255, 226, 120, 230 });
+                DrawSphere(previous[i].position, markerRadius * 0.6f, Color{ 120, 130, 150, 200 });
+            }
+        }
+
+        // Level 2: the current tour pose, highlighted, with a frustum.
+        if (level == FibonacciOrbitModel::kLevelPerPoseTour) {
+            const Camera3D& tour = model_->TourCamera();
+            DrawSphere(tour.position, markerRadius * 1.9f, Color{ 255, 120, 160, 255 });
+            DrawLine3D(tour.position, tour.target, Color{ 255, 120, 160, 220 });
+            DrawFrustumWireframe(tour, static_cast<float>(width_) / static_cast<float>(height_),
+                                 0.01f, 1.2f, Color{ 255, 140, 170, 200 });
+        }
+        EndMode3D();
+
+        DrawOverlays(level);
+    }
+
+    void OnShutdown() override {
+        meshModel_.Reset();
+        if (insetLoaded_) {
+            UnloadRenderTexture(inset_);
+            insetLoaded_ = false;
+        }
+    }
+
+private:
+    /// Renders the tour pose's own camera into the inset render texture.
+    void RenderInset() {
+        if (!insetLoaded_) {
+            inset_ = LoadRenderTexture(kInsetWidth, kInsetHeight);
+            insetLoaded_ = (inset_.texture.id != 0);
+            if (!insetLoaded_) return;
+        }
+        const Camera3D& tour = model_->TourCamera();
+        BeginTextureMode(inset_);
+        ClearBackground(Color{ 12, 14, 20, 255 });
+        BeginMode3D(tour);
+        if (meshModel_.Valid()) {
+            DrawModel(meshModel_.Get(), Vector3{ 0.0f, 0.0f, 0.0f }, 1.0f, WHITE);
+        }
+        DrawSphereWires(model_->Center(), model_->Radius(), 8, 16, Color{ 60, 90, 130, 160 });
+        EndMode3D();
+        EndTextureMode();
+    }
+
+    void DrawOverlays(std::uint32_t level) {
+        // 1. The honest "unavailable" panel for the shell feature that has not
+        //    landed. No stand-in geometry is drawn anywhere in this file.
+        if (!FibonacciOrbitModel::MultiDistanceShellsAvailable()) {
+            const Rectangle area{ 12.0f, 34.0f, 330.0f, 22.0f };
+            DrawRectangleRec(area, Color{ 48, 20, 24, 225 });
+            DrawRectangleLinesEx(area, 1.0f, Color{ 220, 110, 110, 255 });
+            DrawText("unavailable: multi-distance-orbit-sampling", 18, 38, 13,
+                     Color{ 255, 168, 160, 255 });
+        }
+
+        // 2. Minimum-spacing graph: one real OrbitRig::ComputeSamplingStats point
+        //    per relaxation iteration, with the raw golden-angle level marked.
+        DrawSpacingGraph(level);
+
+        // 3. The tour inset.
+        if (level == FibonacciOrbitModel::kLevelPerPoseTour) {
+            RenderInset();
+            if (insetLoaded_) {
+                const float insetW = 420.0f;
+                const float insetH = insetW * static_cast<float>(kInsetHeight) /
+                                     static_cast<float>(kInsetWidth);
+                const Rectangle src{ 0.0f, 0.0f, static_cast<float>(kInsetWidth),
+                                     -static_cast<float>(kInsetHeight) };
+                const Rectangle dst{ static_cast<float>(width_) * 0.5f - insetW * 0.5f, 32.0f,
+                                     insetW, insetH };
+                DrawTexturePro(inset_.texture, src, dst, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+                DrawRectangleLinesEx(dst, 1.0f, Color{ 255, 140, 170, 255 });
+                DrawText("inset: view through tour pose", static_cast<int>(dst.x + 4.0f),
+                         static_cast<int>(dst.y + dst.height - 16.0f), 12,
+                         Color{ 255, 200, 214, 235 });
+            }
+        }
+
+        // 4. Level readout in the free band.
+        const std::string_view levelName = model_->LevelName(model_->CurrentLevel());
+        char line[256];
+        std::snprintf(line, sizeof(line), "level '%.*s'  R %.4f  poses %zu  relaxSeed %llu",
+                      static_cast<int>(levelName.size()), levelName.data(),
+                      static_cast<double>(model_->Radius()), model_->ActivePoses().size(),
+                      static_cast<unsigned long long>(model_->RelaxSeed()));
+        DrawText(line, static_cast<int>(width_) - 470, 100, 13, Color{ 200, 208, 224, 235 });
+    }
+
+    void DrawSpacingGraph(std::uint32_t level) {
+        const float gx = static_cast<float>(width_) - 348.0f;
+        const float gy = 34.0f;
+        const float gw = 336.0f;
+        const float gh = 66.0f;
+        const Rectangle area{ gx, gy, gw, gh };
+        DrawRectangleRec(area, Color{ 14, 17, 23, 215 });
+        DrawRectangleLinesEx(area, 1.0f, Color{ 70, 80, 100, 255 });
+        DrawText("min nearest-neighbour spacing (deg) vs relaxation iteration", gx + 4.0f, gy + 3.0f,
+                 11, Color{ 150, 200, 255, 255 });
+
+        const std::span<const double> values = model_->IterationMinSpacing();
+        if (values.size() < 2) return;
+
+        double maxValue = model_->RawMinSpacingDeg();
+        for (const double value : values) maxValue = std::max(maxValue, value);
+        if (!(maxValue > 0.0)) return;
+        const double scale = 1.06 * maxValue;
+
+        const float plotX = gx + 6.0f;
+        const float plotY = gy + 18.0f;
+        const float plotW = gw - 12.0f;
+        const float plotH = gh - 24.0f;
+
+        std::array<Vector2, kGraphPoints> points{};
+        const std::size_t shown = std::min(values.size(), kGraphPoints);
+        for (std::size_t i = 0; i < shown; ++i) {
+            const float tx = static_cast<float>(i) / static_cast<float>(shown - 1);
+            const float ty = static_cast<float>(values[i] / scale);
+            points[i] = Vector2{ plotX + tx * plotW, plotY + (1.0f - ty) * plotH };
+        }
+        for (std::size_t i = 1; i < shown; ++i) {
+            DrawLineEx(points[i - 1], points[i], 1.6f, Color{ 120, 220, 255, 235 });
+        }
+
+        // The raw golden-angle spacing: the relaxation must stay above it.
+        const float rawY = plotY +
+                           (1.0f - static_cast<float>(model_->RawMinSpacingDeg() / scale)) * plotH;
+        for (float x = plotX; x < plotX + plotW; x += 8.0f) {
+            DrawLineEx(Vector2{ x, rawY }, Vector2{ std::min(x + 4.0f, plotX + plotW), rawY },
+                       1.0f, Color{ 255, 150, 110, 200 });
+        }
+
+        if (level == FibonacciOrbitModel::kLevelPerRelaxIteration) {
+            const std::size_t current =
+                std::min<std::size_t>(model_->CurrentIteration(), shown - 1);
+            DrawCircleV(points[current], 3.0f, Color{ 255, 226, 120, 255 });
+        }
+
+        char label[128];
+        std::snprintf(label, sizeof(label), "shown %.4f  raw %.4f  relaxed %.4f",
+                      model_->CurrentMinSpacingDeg(), model_->RawMinSpacingDeg(),
+                      model_->RelaxedMinSpacingDeg());
+        DrawText(label, static_cast<int>(gx + 4.0f), static_cast<int>(gy + gh - 12.0f), 11,
+                 Color{ 200, 208, 224, 235 });
+    }
+
+    FibonacciOrbitModel* model_ = nullptr;
+    nosp::render::ModelHandle meshModel_{};
+    RenderTexture2D inset_{};
+    bool insetLoaded_ = false;
+    OrbitCameraState orbit_{};
+    Camera3D camera_{};
+    int width_ = 1280;
+    int height_ = 720;
+};
+
+} // namespace
+
+int main(int argc, char** argv) {
+    FibonacciOrbitModel model;
+    FibonacciOrbitView view(model);
+
+    ExampleShellConfig config{};
+    config.title = "E02 Fibonacci Orbit - golden-angle seed, annealed relaxation, camera tour";
+    config.exampleId = "e02_fibonacci_orbit";
+
+    return ExampleShell::Run(argc, argv, model, view, config, &model);
+}

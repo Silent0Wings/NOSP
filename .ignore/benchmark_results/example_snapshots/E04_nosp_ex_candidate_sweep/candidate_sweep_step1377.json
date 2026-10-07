@@ -1,0 +1,43 @@
+{
+  "schema": "nosp.example.snapshot",
+  "version": 1,
+  "example": "candidate_sweep",
+  "step": 1377,
+  "step_count": 2752,
+  "level": 0,
+  "level_name": "per-candidate",
+  "stage": "candidate scoring",
+  "function": "EvaluateViewpointWithCachedRays (one candidate)",
+  "delay_ms": 0,
+  "paused": false,
+  "failed_step": null,
+  "model": {"mesh_file": "bunny.obj.txt", "mesh_triangles": 4968, "seed": 0, "level": 0, "step": 1377, "pose": 8, "pose_count": 16, "applied_candidates": 2, "candidate_index": 1, "candidate_axis": 0, "candidate_offset": 0.0199999996, "candidate_is_depth": false, "guard_rejected": true, "cost": null, "sah_cost": 35983.1992, "headroom_pct": 1.20611846, "valid_candidates": 140, "rejected_candidates": 32, "best_seen_index": -1, "best_seen_cost": null, "dataset_loaded": true, "dataset_active": true, "dataset_poses_compared": 2, "dataset_poses_matched": 16, "dataset_cost_matched_poses": 2, "dataset_costs_compared": 306, "dataset_cost_mismatches": 0, "unavailable": "unavailable: split-family-registry"},
+  "narration": [
+    "stage = candidate scoring",
+    "function = EvaluateViewpointWithCachedRays (one candidate)",
+    "pose = 8 / 16",
+    "candidate = 2 / 172",
+    "axis = 0",
+    "offset t = 0.0200",
+    "family = axis-aligned",
+    "guard rejected = yes (+inf)",
+    "cost = inf",
+    "sah cost = 35983.20",
+    "valid / rejected = 140 / 32",
+    "best so far = none (no finite cost yet)",
+    "camera = (0.0098, -0.2636, 0.0045)",
+    "mesh triangles = 4968",
+    "unavailable = unavailable: split-family-registry",
+    "dataset poses = 16 / 16 reproduce",
+    "dataset cost poses = 2 / 2 fully bit-equal",
+    "dataset costs = 306 compared, 0 mismatched",
+    "dataset status = matched"
+  ],
+  "invariants": [
+    { "name": "candidate count matches provider", "ok": true, "detail": "2 applied of 172 provider candidates", "step": 1377 },
+    { "name": "infinity exactly when the guard rejects", "ok": true, "detail": "all 2 applied candidates: +inf <=> guard rejects", "step": 1377 },
+    { "name": "best is the argmin so far", "ok": true, "detail": "no finite cost among 2 candidates", "step": 1377 },
+    { "name": "recomputed cost == dataset costVector[k]", "ok": true, "detail": "pose 8: 2 axis costs bit-equal (2 poses, 306 costs total, 0 mismatches)", "step": 1377 },
+    { "name": "split-family-registry is unavailable", "ok": true, "detail": "unavailable: split-family-registry; only the 153 axis + 19 view-depth candidates of OptimalSliceEvaluator are scored", "step": 1377 }
+  ]
+}

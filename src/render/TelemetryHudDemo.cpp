@@ -14,6 +14,7 @@
 //   --smoke N  run N frames, then take the clean-exit path and print
 //              "SMOKE OK" to stdout.
 
+#include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/TelemetryOverlayHUD.hpp"
 
 #include "raylib.h"
@@ -118,62 +119,9 @@ void HandleMouseOrbit(Camera3D& cam) {
     }
 }
 
-struct Triangle { Vector3 v0, v1, v2; };
-
-std::vector<Triangle> LoadBunnyOrSyntheticScene() {
-    const char* paths[] = {
-        "external/3d/bunny.obj.txt",
-        "../external/3d/bunny.obj.txt",
-        "../../external/3d/bunny.obj.txt"
-    };
-    FILE* fp = nullptr;
-    for (const char* p : paths) {
-        fp = std::fopen(p, "r");
-        if (fp) break;
-    }
-    if (!fp) return {};
-
-    std::vector<Vector3> verts;
-    std::vector<Triangle> tris;
-    char line[256];
-    while (std::fgets(line, sizeof(line), fp)) {
-        if (line[0] == 'v' && line[1] == ' ') {
-            float x, y, z;
-            if (std::sscanf(line + 2, "%f %f %f", &x, &y, &z) == 3) {
-                verts.push_back({x, y, z});
-            }
-        } else if (line[0] == 'f' && line[1] == ' ') {
-            int v1, v2, v3;
-            if (std::sscanf(line + 2, "%d %d %d", &v1, &v2, &v3) == 3 &&
-                v1 > 0 && v2 > 0 && v3 > 0 &&
-                static_cast<std::size_t>(v1) <= verts.size() &&
-                static_cast<std::size_t>(v2) <= verts.size() &&
-                static_cast<std::size_t>(v3) <= verts.size()) {
-                tris.push_back({verts[v1 - 1], verts[v2 - 1], verts[v3 - 1]});
-            }
-        }
-    }
-    std::fclose(fp);
-
-    if (tris.empty()) return {};
-
-    Vector3 minP = { 1e9f, 1e9f, 1e9f };
-    Vector3 maxP = { -1e9f, -1e9f, -1e9f };
-    for (const auto& v : verts) {
-        minP.x = std::min(minP.x, v.x); minP.y = std::min(minP.y, v.y); minP.z = std::min(minP.z, v.z);
-        maxP.x = std::max(maxP.x, v.x); maxP.y = std::max(maxP.y, v.y); maxP.z = std::max(maxP.z, v.z);
-    }
-    Vector3 center = { (minP.x + maxP.x) * 0.5f, (minP.y + maxP.y) * 0.5f, (minP.z + maxP.z) * 0.5f };
-    float extent = std::max({ maxP.x - minP.x, maxP.y - minP.y, maxP.z - minP.z });
-    float scale = (extent > 1e-6f) ? (3.0f / extent) : 1.0f;
-
-    for (auto& t : tris) {
-        t.v0 = { (t.v0.x - center.x) * scale, (t.v0.y - center.y) * scale, (t.v0.z - center.z) * scale };
-        t.v1 = { (t.v1.x - center.x) * scale, (t.v1.y - center.y) * scale, (t.v1.z - center.z) * scale };
-        t.v2 = { (t.v2.x - center.x) * scale, (t.v2.y - center.y) * scale, (t.v2.z - center.z) * scale };
-    }
-    return tris;
-}
+// The canonical triangle type (same v0/v1/v2 layout the demo used locally), so
+// the shared loader feeds it directly (audit_20261006-182259 W4).
+using Triangle = nosp::spatial::Triangle;
 
 Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
     if (tris.empty()) return { 0 };
@@ -256,7 +204,14 @@ int main(int argc, char** argv) {
     InitWindow(kScreenW, kScreenH, "NOSP TelemetryHud Demo");
     SetTargetFPS(60);
 
-    const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
+    const std::vector<Triangle> tris = nosp::render::LoadDemoBunnyNormalized();
+    if (tris.empty()) {
+        // No synthetic fallback (audit_20261006-182259 W4): a missing
+        // canonical mesh is an error, never different geometry.
+        std::fprintf(stderr, "TelemetryHudDemo: canonical bunny unavailable\n");
+        CloseWindow();
+        return 2;
+    }
     Model bunnyModel = BuildModelFromTriangles(tris);
 
     while (!WindowShouldClose()) {

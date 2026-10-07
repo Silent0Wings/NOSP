@@ -1,0 +1,7 @@
+# Patch overlay: route this headless agent run to the Xiaomi MiMo flash model.
+# Used by the orchestrator to dispatch work across different providers.
+- id: agent-default-model
+  config:
+    provider: xiaomi
+    model: mimo-v2.6-flash
+    reasoningEffort: high

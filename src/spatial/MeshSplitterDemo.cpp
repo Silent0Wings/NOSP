@@ -23,6 +23,7 @@
 //   * ClipTriangle is called only in clip mode, only for vertex-straddling
 //     triangles, and uses stack scratch - zero heap allocation per frame.
 
+#include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 
 #include "raylib.h"
@@ -76,88 +77,6 @@ void SetComp(Vector3& v, int axis, float value) {
 }
 
 // --- scene & model loader --------------------------------------------------
-
-std::vector<Triangle> BuildSyntheticScene() {
-    constexpr int kPerCluster = 300;
-    std::mt19937 rng(kSceneSeed);
-    std::uniform_real_distribution<float> jitter(-0.5f, 0.5f);
-
-    const Vector3 centers[2] = { { -1.45f, 0.0f, 0.0f }, { 1.45f, 0.0f, 0.0f } };
-    std::vector<Triangle> tris;
-    tris.reserve(static_cast<std::size_t>(kPerCluster) * 2);
-
-    for (int cluster = 0; cluster < 2; ++cluster) {
-        const Vector3& c = centers[cluster];
-        for (int i = 0; i < kPerCluster; ++i) {
-            const Vector3 p = { c.x + jitter(rng) * 0.90f,
-                                c.y + jitter(rng) * 0.70f,
-                                c.z + jitter(rng) * 0.90f };
-            Triangle t;
-            t.v0 = { p.x + jitter(rng) * 0.34f, p.y + jitter(rng) * 0.34f, p.z + jitter(rng) * 0.34f };
-            t.v1 = { p.x + jitter(rng) * 0.34f, p.y + jitter(rng) * 0.34f, p.z + jitter(rng) * 0.34f };
-            t.v2 = { p.x + jitter(rng) * 0.34f, p.y + jitter(rng) * 0.34f, p.z + jitter(rng) * 0.34f };
-            tris.push_back(t);
-        }
-    }
-    return tris;
-}
-
-/// Tries to load the canonical Stanford Bunny at external/3d/bunny.obj.txt;
-/// centers and scales it, falling back to BuildSyntheticScene if absent.
-std::vector<Triangle> LoadBunnyOrSyntheticScene() {
-    const char* paths[] = {
-        "external/3d/bunny.obj.txt",
-        "../external/3d/bunny.obj.txt",
-        "../../external/3d/bunny.obj.txt"
-    };
-    FILE* fp = nullptr;
-    for (const char* p : paths) {
-        fp = std::fopen(p, "r");
-        if (fp) break;
-    }
-    if (!fp) return BuildSyntheticScene();
-
-    std::vector<Vector3> verts;
-    std::vector<Triangle> tris;
-    char line[256];
-    while (std::fgets(line, sizeof(line), fp)) {
-        if (line[0] == 'v' && line[1] == ' ') {
-            float x, y, z;
-            if (std::sscanf(line + 2, "%f %f %f", &x, &y, &z) == 3) {
-                verts.push_back({x, y, z});
-            }
-        } else if (line[0] == 'f' && line[1] == ' ') {
-            int v1, v2, v3;
-            if (std::sscanf(line + 2, "%d %d %d", &v1, &v2, &v3) == 3 &&
-                v1 > 0 && v2 > 0 && v3 > 0 &&
-                static_cast<std::size_t>(v1) <= verts.size() &&
-                static_cast<std::size_t>(v2) <= verts.size() &&
-                static_cast<std::size_t>(v3) <= verts.size()) {
-                tris.push_back({verts[v1 - 1], verts[v2 - 1], verts[v3 - 1]});
-            }
-        }
-    }
-    std::fclose(fp);
-
-    if (tris.empty()) return BuildSyntheticScene();
-
-    Vector3 minP = { 1e9f, 1e9f, 1e9f };
-    Vector3 maxP = { -1e9f, -1e9f, -1e9f };
-    for (const auto& v : verts) {
-        minP.x = std::min(minP.x, v.x); minP.y = std::min(minP.y, v.y); minP.z = std::min(minP.z, v.z);
-        maxP.x = std::max(maxP.x, v.x); maxP.y = std::max(maxP.y, v.y); maxP.z = std::max(maxP.z, v.z);
-    }
-    Vector3 center = { (minP.x + maxP.x) * 0.5f, (minP.y + maxP.y) * 0.5f, (minP.z + maxP.z) * 0.5f };
-    float extent = std::max({ maxP.x - minP.x, maxP.y - minP.y, maxP.z - minP.z });
-    float scale = (extent > 1e-6f) ? (3.0f / extent) : 1.0f;
-
-    for (auto& t : tris) {
-        t.v0 = { (t.v0.x - center.x) * scale, (t.v0.y - center.y) * scale, (t.v0.z - center.z) * scale };
-        t.v1 = { (t.v1.x - center.x) * scale, (t.v1.y - center.y) * scale, (t.v1.z - center.z) * scale };
-        t.v2 = { (t.v2.x - center.x) * scale, (t.v2.y - center.y) * scale, (t.v2.z - center.z) * scale };
-    }
-    return tris;
-}
 
 void HandleMouseOrbit(Camera3D& cam) {
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) || IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
@@ -361,7 +280,7 @@ int main(int argc, char** argv) {
         }
     }
 
-    const std::vector<Triangle> tris = LoadBunnyOrSyntheticScene();
+    const std::vector<Triangle> tris = nosp::render::LoadDemoBunnyNormalized();
     if (tris.empty()) {
         std::fprintf(stderr, "MeshSplitterDemo: empty scene\n");
         return 1;

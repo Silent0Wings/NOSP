@@ -1,0 +1,805 @@
+// InferenceRebuildModel -- see
+// include/nosp/render/example/models/InferenceRebuildModel.hpp for the contract
+// and for the explicit list of what is real and what is unavailable.
+//
+// This translation unit makes no Raylib call and opens no window: it uses Raylib
+// DATA TYPES (Camera3D, Vector3, BoundingBox) plus the pure math in
+// `SceneDrawMath.hpp`, and drives only real headless modules
+// (DynamicPartitionController, PredictionCache, ViewpointMetricProfiler,
+// OrbitRig).
+
+#include "nosp/render/example/models/InferenceRebuildModel.hpp"
+
+#include "nosp/camera/OrbitRig.hpp"
+#include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/render/example/SceneDrawMath.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <ostream>
+#include <string>
+
+namespace nosp::render::example {
+
+namespace {
+
+/// Fixed-precision formatting keeps the snapshot bytes unambiguous and
+/// independent of any stream state.
+std::string FormatFloat(double value) {
+    char buffer[64];
+    std::snprintf(buffer, sizeof(buffer), "%.9g", value);
+    return buffer;
+}
+
+Vec3 ToVec3(const Vector3& v) noexcept { return Vec3{ v.x, v.y, v.z }; }
+Vector3 ToVector3(const Vec3& v) noexcept { return Vector3{ v.x, v.y, v.z }; }
+
+/// Rotate `v` about the unit axis `axis` by `degrees` (Rodrigues). Used only to
+/// build the gate-order probe's cameras.
+Vec3 RotateAbout(const Vec3& v, const Vec3& axis, float degrees) noexcept {
+    const float radians = degrees * kDegToRad;
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
+    return v * c + Cross(axis, v) * s + axis * (Dot(axis, v) * (1.0f - c));
+}
+
+} // namespace
+
+// ---------------------------------------------------------------------------
+// Construction / host wiring
+// ---------------------------------------------------------------------------
+
+InferenceRebuildModel::InferenceRebuildModel() {
+    rayScratch_.reserve(kRayCount);
+    hitScratch_.reserve(kRayCount);
+    controller_ = std::make_unique<nosp::neural::DynamicPartitionController>(config_);
+}
+
+InferenceRebuildModel::~InferenceRebuildModel() = default;
+
+bool InferenceRebuildModel::SetMesh(nosp::render::MeshData&& mesh, std::string_view resolvedPath) {
+    if (mesh.Empty()) return false;
+    triangles_ = std::move(mesh.triangles);
+    meshFile_ = std::string(resolvedPath);
+    bounds_ = mesh.bounds;
+    center_ = mesh.Center();
+
+    // The orbit radius is the real `OrbitRig::AutoRadius` fit, so the scripted
+    // path frames the whole bunny the same way every other camera example does.
+    orbitRadius_ = nosp::camera::OrbitRig::AutoRadius(bounds_, kFovyDeg, 1.3f);
+
+    // Controller configuration: the real scene sphere, the real pinched offsets
+    // and the real feature mode. Deliberately NO predictor is installed and NO
+    // ONNX model path is set -- there is no bound Model 1 (see the header).
+    config_.bounds = nosp::neural::BoundingSphere{ center_, mesh.BoundingRadius() };
+    config_.maxPositionDelta = 0.25f;
+    config_.maxDirectionAngleDeg = 3.0f;
+    config_.featureMode = nosp::neural::DynamicPartitionController::FeatureMode::Fourier28;
+
+    // Cache quantization is scaled to the real scene radius (the default is a
+    // unit scene), so the revisit phase really does revisit cache keys.
+    quantization_.positionVoxelSize = 0.05f * mesh.BoundingRadius();
+    quantization_.angularStepDeg = 2.5f;
+    quantization_.sceneRadius = mesh.BoundingRadius();
+    cache_.SetConfig(quantization_);
+
+    RunGateOrderProbe();
+    Reset();
+    return true;
+}
+
+void InferenceRebuildModel::SetSeed(std::uint64_t seed) {
+    seed_ = seed;
+    if (!triangles_.empty()) Reset();
+}
+
+// ---------------------------------------------------------------------------
+// IStepModel -- shape
+// ---------------------------------------------------------------------------
+
+std::size_t InferenceRebuildModel::StepCount(std::uint32_t level) const {
+    if (level == kLevelPerPhase) return kPhaseCount;
+    return kFrameCount;
+}
+
+std::string_view InferenceRebuildModel::LevelName(std::uint32_t level) const {
+    return (level == kLevelPerPhase) ? std::string_view("per-phase")
+                                     : std::string_view("per-frame");
+}
+
+std::int64_t InferenceRebuildModel::CanonicalIndexOf(std::uint32_t level,
+                                                     std::size_t k) const noexcept {
+    if (level == kLevelPerPhase) return static_cast<std::int64_t>(k);
+    return static_cast<std::int64_t>(k / kFramesPerPhase);
+}
+
+StepInfo InferenceRebuildModel::Describe(std::uint32_t level, std::size_t k) const {
+    if (level == kLevelPerPhase) {
+        // Per phase the example reports the state of the whole runtime chain; the
+        // inference half of that chain has no model to run.
+        return StepInfo{ "infer", "runtime chain: gate -> cache -> inference -> stabilizer -> rebuild",
+                         level };
+    }
+    (void)k;
+    const bool gated = gateFired_;
+    return StepInfo{ "rebuild",
+                     gated ? "DynamicPartitionController::Refit"
+                           : "DynamicPartitionController::ShouldRefit",
+                     level };
+}
+
+const char* InferenceRebuildModel::PhaseName() const noexcept {
+    static const char* const kNames[kPhaseCount] = { "static",    "slow orbit", "fast orbit",
+                                                     "jitter",    "revisit",    "teleport" };
+    return (phase_ < kPhaseCount) ? kNames[phase_] : "unknown";
+}
+
+// ---------------------------------------------------------------------------
+// Scripted camera path -- a pure function of (seed, frame)
+// ---------------------------------------------------------------------------
+
+float InferenceRebuildModel::Jitter(std::size_t f, std::uint32_t channel) const noexcept {
+    // splitmix64: deterministic, seed-driven, no state carried between frames.
+    std::uint64_t x = seed_ + 0x9E3779B97F4A7C15ull * (static_cast<std::uint64_t>(f) + 1ull) +
+                      0xBF58476D1CE4E5B9ull * (static_cast<std::uint64_t>(channel) + 1ull);
+    x += 0x9E3779B97F4A7C15ull;
+    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
+    x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
+    x = x ^ (x >> 31);
+    const double unit = static_cast<double>(x >> 11) * (1.0 / 9007199254740992.0); // [0, 1)
+    return static_cast<float>(unit * 2.0 - 1.0);
+}
+
+ScriptedPose InferenceRebuildModel::PoseForFrame(std::size_t f) const noexcept {
+    if (f >= kFrameCount) f = kFrameCount - 1;
+    const std::size_t phase = f / kFramesPerPhase;
+    const std::size_t inPhase = f % kFramesPerPhase;
+
+    ScriptedPose pose{};
+    pose.radius = orbitRadius_;
+    switch (phase) {
+        case 0: // static: six identical frames -> the gate fires exactly once
+            pose.azimuthDeg = 0.0f;
+            pose.elevationDeg = 20.0f;
+            break;
+        case 1: // slow orbit: +1.2 deg per frame, under both gate thresholds
+            pose.azimuthDeg = 10.0f + 1.2f * static_cast<float>(inPhase);
+            pose.elevationDeg = 20.0f;
+            break;
+        case 2: // fast orbit: +45 deg per frame, over both gate thresholds
+            pose.azimuthDeg = 30.0f + 45.0f * static_cast<float>(inPhase);
+            pose.elevationDeg = 20.0f;
+            break;
+        case 3: // jitter: sub-threshold wobble around the last fast-orbit pose
+            // Bounded so the WORST-CASE pairwise deviation stays well under the
+            // gate thresholds: |delta elevation| <= 2.0 deg and
+            // |delta azimuth| <= 0.6 deg combine to < 2.1 deg (< 3.0 deg), and
+            // the radius wobble keeps the position delta <= 0.06 (< 0.25).
+            pose.azimuthDeg = 30.0f + 45.0f * static_cast<float>(kFramesPerPhase - 1) +
+                              0.30f * Jitter(f, 0);
+            pose.elevationDeg = 20.0f + 1.00f * Jitter(f, 1);
+            pose.radius = orbitRadius_ + 0.03f * Jitter(f, 2);
+            break;
+        case 4: { // revisit: the EXACT slow-orbit poses, so cache keys recur
+            const ScriptedPose revisited = PoseForFrame(kFramesPerPhase + inPhase);
+            pose.azimuthDeg = revisited.azimuthDeg;
+            pose.elevationDeg = revisited.elevationDeg;
+            pose.radius = revisited.radius;
+            break;
+        }
+        case 5: // teleport: large azimuth jump and a large elevation sweep
+            pose.azimuthDeg = 180.0f + 30.0f * static_cast<float>(inPhase);
+            pose.elevationDeg = -60.0f + 24.0f * static_cast<float>(inPhase);
+            break;
+        default:
+            break;
+    }
+    return pose;
+}
+
+Camera3D InferenceRebuildModel::CameraFromPose(const ScriptedPose& pose) const noexcept {
+    // `OrbitRig::SphericalToCartesian` is the real production spherical->camera
+    // conversion; only the (phase, frame) schedule above belongs to this example.
+    const Vector3 offset = nosp::camera::OrbitRig::SphericalToCartesian(
+        pose.radius, pose.azimuthDeg * kDegToRad, pose.elevationDeg * kDegToRad, true);
+    Camera3D camera{};
+    camera.position = Vector3{ center_.x + offset.x, center_.y + offset.y, center_.z + offset.z };
+    camera.target = center_;
+    camera.up = Vector3{ 0.0f, 1.0f, 0.0f };
+    camera.fovy = kFovyDeg;
+    camera.projection = CAMERA_PERSPECTIVE;
+    return camera;
+}
+
+// ---------------------------------------------------------------------------
+// Reset / apply
+// ---------------------------------------------------------------------------
+
+void InferenceRebuildModel::InternalReset() {
+    controller_ = std::make_unique<nosp::neural::DynamicPartitionController>(config_);
+    cache_.Clear();
+    cache_.SetConfig(quantization_);
+
+    level_ = kLevelPerFrame;
+    step_ = 0;
+    appliedFrames_ = 0;
+    refitsPerformed_ = 0;
+    gateTrueFrames_ = 0;
+    staticPhaseGateCount_ = 0;
+    staticPhaseRefitCount_ = 0;
+    jitterPhaseGateCount_ = 0;
+    jitterPhaseFrames_ = 0;
+    teleportPhaseGateCount_ = 0;
+    teleportPhaseFrames_ = 0;
+    hasLastRefitPose_ = false;
+    costMeasured_ = false;
+    costPrimary_ = 0.0;
+    costBoxTests_ = 0;
+    costTriTests_ = 0;
+    costHits_ = 0;
+    costRays_ = 0;
+    gateFired_ = false;
+    refitRan_ = false;
+    refitNeural_ = false;
+    cacheHit_ = false;
+    cameraDirty_ = false;
+    cacheKey_ = 0;
+    lastPosDelta_ = 0.0f;
+    lastDirAngleDeg_ = 0.0f;
+
+    frame_ = 0;
+    phase_ = 0;
+    frameInPhase_ = 0;
+    camera_ = CameraFromPose(PoseForFrame(0));
+}
+
+void InferenceRebuildModel::Reset() { InternalReset(); }
+
+void InferenceRebuildModel::Apply(std::uint32_t level, std::size_t k) {
+    level_ = level;
+    step_ = k;
+
+    std::size_t first = k;
+    std::size_t last = k;
+    if (level == kLevelPerPhase) {
+        first = k * kFramesPerPhase;
+        last = first + kFramesPerPhase - 1;
+    }
+    if (first >= kFrameCount) {
+        first = kFrameCount - 1;
+        last = kFrameCount - 1;
+    }
+    if (last >= kFrameCount) last = kFrameCount - 1;
+
+    // The model accumulates, so the player replays from `Reset()` for a
+    // back-step. This guard also makes a direct `Apply(level, k)` after a seek
+    // land on a clean state instead of continuing from the wrong frame.
+    if (appliedFrames_ != first) InternalReset();
+
+    for (std::size_t f = first; f <= last; ++f) ApplyFrame(f);
+}
+
+void InferenceRebuildModel::ApplyFrame(std::size_t f) {
+    ++appliedFrames_;
+    frame_ = f;
+    phase_ = f / kFramesPerPhase;
+    frameInPhase_ = f % kFramesPerPhase;
+
+    camera_ = CameraFromPose(PoseForFrame(f));
+
+    // Deltas relative to the camera that produced the live tree. They describe
+    // what the gate is looking at; they are narration, not the decision itself.
+    if (hasLastRefitPose_) {
+        lastPosDelta_ = Length(ToVec3(camera_.position) - ToVec3(lastRefitCamera_.position));
+        const Vec3 d0 = Normalize(ToVec3(camera_.target) - ToVec3(camera_.position));
+        const Vec3 d1 = Normalize(ToVec3(lastRefitCamera_.target) - ToVec3(lastRefitCamera_.position));
+        const float cosAngle = std::clamp(Dot(d0, d1), -1.0f, 1.0f);
+        lastDirAngleDeg_ = static_cast<float>(std::acos(static_cast<double>(cosAngle))) / kDegToRad;
+    } else {
+        lastPosDelta_ = 0.0f;
+        lastDirAngleDeg_ = 0.0f;
+    }
+
+    // ---- 1. refit gate (the real decision, in the real order) --------------
+    gateFired_ = controller_->ShouldRefit(camera_);
+    if (gateFired_) {
+        ++gateTrueFrames_;
+        if (phase_ == 0) ++staticPhaseGateCount_;
+        if (phase_ == 3) ++jitterPhaseGateCount_;
+        if (phase_ == 5) ++teleportPhaseGateCount_;
+    }
+    if (phase_ == 3) ++jitterPhaseFrames_;
+    if (phase_ == 5) ++teleportPhaseFrames_;
+
+    // ---- 2. prediction cache (the real quantized viewpoint cache) ----------
+    cacheKey_ = cache_.ComputeHashKey(camera_);
+    cameraDirty_ = cache_.IsCameraDirty(camera_);
+    nosp::SpatialSplit cachedSplit{};
+    float cachedConfidence = 0.0f;
+    cacheHit_ = cache_.Lookup(camera_, cachedSplit, cachedConfidence);
+    (void)cachedSplit;
+    (void)cachedConfidence;
+
+    // ---- 3./4. inference and stabilizer: NOT BUILT, NEVER FAKED -------------
+    // There is no bound Model 1 ONNX, so there is no SplitPrediction to submit to
+    // `SplitStabilizer` and no ONNX output to report. Nothing is called here and
+    // nothing is invented: the narration names the blocking entry instead.
+
+    // ---- 5. rebuild (real; SAH fallback because no predictor is installed) --
+    refitRan_ = false;
+    refitNeural_ = false;
+    if (gateFired_) {
+        const std::uint64_t before = controller_->Stats().refitCount;
+        refitNeural_ = controller_->Refit(triangles_, camera_);
+        refitRan_ = controller_->Stats().refitCount > before;
+        if (refitRan_) {
+            ++refitsPerformed_;
+            if (phase_ == 0) ++staticPhaseRefitCount_;
+            lastRefitCamera_ = camera_;
+            hasLastRefitPose_ = true;
+            MeasureCost();
+        }
+    }
+
+    cache_.UpdateLastCamera(camera_);
+}
+
+void InferenceRebuildModel::MeasureCost() {
+    // Real rays from the very camera the rebuild was framed with, then the real
+    // composite traversal cost through the instrumented kernel. The tree is the
+    // one the controller just published (the SAH baseline, today).
+    nosp::camera::ViewpointMetricProfiler::GenerateRayGrid(camera_, kRayGridSide, kAspect,
+                                                           rayScratch_);
+    if (hitScratch_.size() < rayScratch_.size()) hitScratch_.resize(rayScratch_.size());
+    const nosp::camera::ViewpointMetrics metrics =
+        nosp::camera::ViewpointMetricProfiler::ProfileViewpoint(
+            controller_->CurrentTree(), triangles_, rayScratch_,
+            std::span<nosp::spatial::RayHit>(hitScratch_.data(), rayScratch_.size()));
+
+    costPrimary_ = metrics.primaryCost;
+    costBoxTests_ = metrics.boxTests;
+    costTriTests_ = metrics.triTests;
+    costHits_ = metrics.hitCount;
+    costRays_ = rayScratch_.size();
+    costCamera_ = camera_;
+    costMeasured_ = true;
+}
+
+// ---------------------------------------------------------------------------
+// Gate-order probe: a differential check of the REAL gate on a probe controller
+// ---------------------------------------------------------------------------
+
+void InferenceRebuildModel::RunGateOrderProbe() {
+    gateOrderOk_ = false;
+    gateOrderDetail_[0] = '\0';
+    const auto setDetail = [&](const char* message) {
+        std::snprintf(gateOrderDetail_, sizeof(gateOrderDetail_), "%s", message);
+    };
+
+    if (triangles_.empty()) {
+        setDetail("no mesh: probe not run");
+        return;
+    }
+
+    // A SEPARATE controller, so the probe never perturbs the live loop.
+    nosp::neural::DynamicPartitionController probe(config_);
+    const Camera3D c0 = CameraFromPose(PoseForFrame(0));
+
+    // Rule 1: nothing built yet -> refit, whatever the camera says.
+    if (!probe.ShouldRefit(c0)) {
+        setDetail("fresh controller did not request the first refit");
+        return;
+    }
+    probe.Refit(triangles_, c0);
+
+    // Rule 1 again: an unchanged camera must not refit once a tree exists.
+    if (probe.ShouldRefit(c0)) {
+        setDetail("an unchanged camera still requested a refit");
+        return;
+    }
+
+    const Vec3 position = ToVec3(c0.position);
+    const Vec3 target = ToVec3(c0.target);
+    const Vec3 forward = Normalize(target - position);
+    const Vec3 up = ToVec3(c0.up);
+    const Vec3 right = Normalize(Cross(forward, up));
+    const float distance = Length(target - position);
+
+    // Rule 2: a large POSITION delta with an UNCHANGED direction must refit.
+    const Vec3 shift = right * (10.0f * config_.maxPositionDelta);
+    Camera3D moved{};
+    moved.up = c0.up;
+    moved.fovy = c0.fovy;
+    moved.projection = c0.projection;
+    moved.position = ToVector3(position + shift);
+    moved.target = ToVector3(target + shift);
+    if (!probe.ShouldRefit(moved)) {
+        setDetail("a 10x position move with no pivot did not request a refit");
+        return;
+    }
+
+    // Rule 3: a large DIRECTION pivot with an unchanged position must refit.
+    Camera3D pivoted = c0;
+    pivoted.target = ToVector3(position + RotateAbout(forward, right, 20.0f) * distance);
+    if (!probe.ShouldRefit(pivoted)) {
+        setDetail("a 20 deg pivot with no translation did not request a refit");
+        return;
+    }
+
+    // Rule 4: both metrics under their thresholds -> no refit.
+    Camera3D sub{};
+    sub.up = c0.up;
+    sub.fovy = c0.fovy;
+    sub.projection = c0.projection;
+    const Vec3 tinyShift = right * (0.1f * config_.maxPositionDelta);
+    sub.position = ToVector3(position + tinyShift);
+    sub.target = ToVector3(position + tinyShift + RotateAbout(forward, right, 0.5f) * distance);
+    if (probe.ShouldRefit(sub)) {
+        setDetail("a sub-threshold move+pivot requested a refit");
+        return;
+    }
+
+    // Rule 5: a direction that cannot be computed counts as changed.
+    Camera3D degenerate = c0;
+    degenerate.target = degenerate.position;
+    if (!probe.ShouldRefit(degenerate)) {
+        setDetail("a degenerate view direction did not request a refit");
+        return;
+    }
+
+    gateOrderOk_ = true;
+    setDetail("order holds: never-built -> position -> direction -> unchanged; "
+         "degenerate direction refits");
+}
+
+// ---------------------------------------------------------------------------
+// Narration
+// ---------------------------------------------------------------------------
+
+void InferenceRebuildModel::Narrate(NarrationSink& out) const {
+    const StepInfo info = Describe(level_, step_);
+    out.Field("stage", info.stage);
+    out.Field("function", info.function);
+    out.FieldF("frame", "%zu / %zu (level %u)", frame_, kFrameCount - 1, level_);
+    out.FieldF("phase", "%zu '%s' frame %zu / %zu", phase_, PhaseName(), frameInPhase_,
+               kFramesPerPhase - 1);
+    out.FieldF("seed", "%llu", static_cast<unsigned long long>(seed_));
+    out.FieldF("camera position", "%.6f %.6f %.6f", static_cast<double>(camera_.position.x),
+               static_cast<double>(camera_.position.y), static_cast<double>(camera_.position.z));
+    out.FieldF("orbit radius / fovy", "%.6f / %.1f deg", static_cast<double>(orbitRadius_),
+               static_cast<double>(kFovyDeg));
+
+    // ---- gate ---------------------------------------------------------------
+    out.FieldF("refit gate", "%s (posDelta %.6f, dirAngle %.4f deg)",
+               gateFired_ ? "REFIT" : "hold", static_cast<double>(lastPosDelta_),
+               static_cast<double>(lastDirAngleDeg_));
+    out.FieldF("gate thresholds", "pos %.3f, dir %.3f deg",
+               static_cast<double>(config_.maxPositionDelta),
+               static_cast<double>(config_.maxDirectionAngleDeg));
+
+    // ---- cache --------------------------------------------------------------
+    out.FieldF("cache lookup", "%s (key %016llx, dirty %s)", cacheHit_ ? "hit" : "miss",
+               static_cast<unsigned long long>(cacheKey_), cameraDirty_ ? "yes" : "no");
+    const nosp::neural::CacheTelemetry& telemetry = cache_.GetTelemetry();
+    out.FieldF("cache telemetry", "lookups %llu hits %llu misses %llu inserts %llu",
+               static_cast<unsigned long long>(telemetry.lookups),
+               static_cast<unsigned long long>(telemetry.hits),
+               static_cast<unsigned long long>(telemetry.misses),
+               static_cast<unsigned long long>(telemetry.insertions));
+
+    // ---- rebuild ------------------------------------------------------------
+    const nosp::neural::DynamicPartitionController::ControllerStats& stats = controller_->Stats();
+    out.FieldF("rebuild", "%s", refitRan_ ? (refitNeural_ ? "neural forced root" : "SAH baseline")
+                                         : "not run (gate held)");
+    out.FieldF("refits (total / neural / sah)", "%llu / %llu / %llu",
+               static_cast<unsigned long long>(stats.refitCount),
+               static_cast<unsigned long long>(stats.neuralRefitCount),
+               static_cast<unsigned long long>(stats.sahFallbackCount));
+    out.FieldF("controller error", "%s", controller_->LastError());
+    out.FieldF("tree nodes / prims", "%zu / %zu", controller_->CurrentTree().nodes.size(),
+               controller_->CurrentTree().primIndices.size());
+
+    // ---- cost ---------------------------------------------------------------
+    if (costMeasured_) {
+        out.FieldF("cost (Ct*box + Ci*tri)", "%.3f  [box %llu, tri %llu, %zu rays, %u hits]",
+                   costPrimary_, static_cast<unsigned long long>(costBoxTests_),
+                   static_cast<unsigned long long>(costTriTests_), costRays_,
+                   static_cast<unsigned>(costHits_));
+    } else {
+        out.Field("cost (Ct*box + Ci*tri)", "not measured yet (no rebuild)");
+    }
+
+    // ---- the unavailable half: named, never substituted ---------------------
+    out.Line("unavailable: runtime-inference-replay-runner");
+    out.Line("  reason: no bound Model 1 ONNX under assets/neural/");
+    out.Line("  not produced: axis logits, split offset, view depth");
+    out.Line("  not produced: stabilizer accept/reject (needs a prediction)");
+    out.Line("  not produced: cost_tree vs cost_sah (needs the neural tree)");
+    out.Line("  produced instead: nothing -- the SAH baseline above is real");
+}
+
+// ---------------------------------------------------------------------------
+// Invariants -- every one is a property of real state, none of a substitute
+// ---------------------------------------------------------------------------
+
+void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
+    reg.Add("no bound model is substituted", [this]() -> CheckResult {
+        const nosp::neural::DynamicPartitionController::ControllerStats& stats =
+            controller_->Stats();
+        const nosp::neural::CacheTelemetry& telemetry = cache_.GetTelemetry();
+        if (BoundModelAvailable() || NeuralTreeAvailable()) {
+            return CheckResult::Fail("the model claims a bound Model 1 / neural tree");
+        }
+        if (stats.neuralRefitCount != 0) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail),
+                          "neuralRefitCount %llu with no predictor installed",
+                          static_cast<unsigned long long>(stats.neuralRefitCount));
+            return CheckResult::Fail(detail);
+        }
+        if (telemetry.insertions != 0) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail),
+                          "cache insertions %llu with no prediction source",
+                          static_cast<unsigned long long>(telemetry.insertions));
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail),
+                      "entry '%s' reported; neuralRefits 0, cache inserts 0",
+                      kInferenceRebuildBlockingEntry);
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("static path gates exactly once", [this]() -> CheckResult {
+        if (staticPhaseGateCount_ != 1 || staticPhaseRefitCount_ != 1) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "static phase gates %zu, rebuilds %zu",
+                          staticPhaseGateCount_, staticPhaseRefitCount_);
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail),
+                      "6 identical frames: %zu gate, %zu rebuild (plan wants 1 inference)",
+                      staticPhaseGateCount_, staticPhaseRefitCount_);
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("sub-threshold motion never refits", [this]() -> CheckResult {
+        if (jitterPhaseGateCount_ != 0) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "jitter phase gated %zu of %zu frames",
+                          jitterPhaseGateCount_, jitterPhaseFrames_);
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail), "jitter: %zu frames, 0 gate (all under threshold)",
+                      jitterPhaseFrames_);
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("large motion always refits", [this]() -> CheckResult {
+        if (teleportPhaseGateCount_ != teleportPhaseFrames_) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "teleport gated %zu of %zu frames",
+                          teleportPhaseGateCount_, teleportPhaseFrames_);
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail), "teleport: %zu of %zu frames gate",
+                      teleportPhaseGateCount_, teleportPhaseFrames_);
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("gate order is fixed (live probe)", [this]() -> CheckResult {
+        if (!gateOrderOk_) return CheckResult::Fail(gateOrderDetail_);
+        return CheckResult::Pass(gateOrderDetail_);
+    });
+
+    reg.Add("rebuild only after a gate, cache every frame", [this]() -> CheckResult {
+        const nosp::neural::CacheTelemetry& telemetry = cache_.GetTelemetry();
+        if (refitsPerformed_ != gateTrueFrames_) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "rebuilds %zu != gated frames %zu",
+                          refitsPerformed_, gateTrueFrames_);
+            return CheckResult::Fail(detail);
+        }
+        if (telemetry.lookups != appliedFrames_) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "cache lookups %llu != frames %zu",
+                          static_cast<unsigned long long>(telemetry.lookups), appliedFrames_);
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail), "%zu frames: %zu gated, %zu rebuilt, %llu lookups",
+                      appliedFrames_, gateTrueFrames_, refitsPerformed_,
+                      static_cast<unsigned long long>(telemetry.lookups));
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("no cache hit without a prediction", [this]() -> CheckResult {
+        const nosp::neural::CacheTelemetry& telemetry = cache_.GetTelemetry();
+        if (telemetry.hits != 0 || cacheHit_) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "hits %llu",
+                          static_cast<unsigned long long>(telemetry.hits));
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail), "0 hits in %llu lookups (nothing to retrieve)",
+                      static_cast<unsigned long long>(telemetry.lookups));
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("refit accounting is consistent", [this]() -> CheckResult {
+        const nosp::neural::DynamicPartitionController::ControllerStats& stats =
+            controller_->Stats();
+        if (stats.refitCount != stats.neuralRefitCount + stats.sahFallbackCount) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "refit %llu != neural %llu + sah %llu",
+                          static_cast<unsigned long long>(stats.refitCount),
+                          static_cast<unsigned long long>(stats.neuralRefitCount),
+                          static_cast<unsigned long long>(stats.sahFallbackCount));
+            return CheckResult::Fail(detail);
+        }
+        if (stats.refitCount != refitsPerformed_) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "controller refits %llu != observed %zu",
+                          static_cast<unsigned long long>(stats.refitCount), refitsPerformed_);
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail), "refit %llu == neural %llu + sah %llu",
+                      static_cast<unsigned long long>(stats.refitCount),
+                      static_cast<unsigned long long>(stats.neuralRefitCount),
+                      static_cast<unsigned long long>(stats.sahFallbackCount));
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("the tree covers every triangle once", [this]() -> CheckResult {
+        const nosp::spatial::FlatBVH& tree = controller_->CurrentTree();
+        if (!HasTree()) return CheckResult::Fail("no tree has been built yet");
+        if (tree.primIndices.size() != triangles_.size()) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "primIndices %zu != triangles %zu",
+                          tree.primIndices.size(), triangles_.size());
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail), "%zu nodes, %zu prims for %zu triangles",
+                      tree.nodes.size(), tree.primIndices.size(), triangles_.size());
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("cost rays belong to the rebuild camera", [this]() -> CheckResult {
+        if (!costMeasured_) {
+            return CheckResult::Pass("no cost measurement yet (no rebuild)");
+        }
+        if (rayScratch_.empty()) return CheckResult::Fail("cost ray set is empty");
+        // `ViewpointMetricProfiler::GenerateRayGrid` unprojects a NEAR-PLANE grid,
+        // so a correct ray set is: every origin on the rebuild camera's near
+        // plane, every direction a unit vector pointing forward. Checked here so
+        // "the cost was measured on this camera's rays" is a real assertion.
+        const Vec3 forward = Normalize(ToVec3(costCamera_.target) - ToVec3(costCamera_.position));
+        const float planeTolerance = 1e-3f * kNearDist + 1e-5f * orbitRadius_;
+        std::size_t offPlane = 0;
+        std::size_t notUnit = 0;
+        std::size_t backwards = 0;
+        for (const Ray& ray : rayScratch_) {
+            const float depth = Dot(forward, ToVec3(ray.position) - ToVec3(costCamera_.position));
+            if (std::fabs(depth - kNearDist) > planeTolerance) ++offPlane;
+            if (std::fabs(Length(ToVec3(ray.direction)) - 1.0f) > 1e-4f) ++notUnit;
+            if (Dot(forward, ToVec3(ray.direction)) <= 0.0f) ++backwards;
+        }
+        if (offPlane != 0 || notUnit != 0 || backwards != 0) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail),
+                          "%zu off the near plane, %zu non-unit, %zu backwards (of %zu rays)",
+                          offPlane, notUnit, backwards, rayScratch_.size());
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail), "%zu rays on the rebuild camera's near plane",
+                      rayScratch_.size());
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("cost is finite and non-negative", [this]() -> CheckResult {
+        if (!costMeasured_) return CheckResult::Pass("no cost measurement yet (no rebuild)");
+        if (!std::isfinite(costPrimary_) || costPrimary_ < 0.0) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "cost %s", FormatFloat(costPrimary_).c_str());
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail), "cost %.3f = 1.0*%llu + 1.2*%llu", costPrimary_,
+                      static_cast<unsigned long long>(costBoxTests_),
+                      static_cast<unsigned long long>(costTriTests_));
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("revisit reproduces the slow-orbit poses", [this]() -> CheckResult {
+        if (phase_ != 4) {
+            return CheckResult::Pass("not in the revisit phase");
+        }
+        const ScriptedPose expected = PoseForFrame(kFramesPerPhase + frameInPhase_);
+        const Camera3D expectedCamera = CameraFromPose(expected);
+        const Vec3 dp = ToVec3(camera_.position) - ToVec3(expectedCamera.position);
+        const Vec3 dt = ToVec3(camera_.target) - ToVec3(expectedCamera.target);
+        if (Length(dp) != 0.0f || Length(dt) != 0.0f) {
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "revisit frame %zu differs from slow-orbit frame",
+                          frameInPhase_);
+            return CheckResult::Fail(detail);
+        }
+        char detail[192];
+        std::snprintf(detail, sizeof(detail), "revisit frame %zu == slow-orbit frame %zu exactly",
+                      frameInPhase_, frameInPhase_);
+        return CheckResult::Pass(detail);
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Snapshot
+// ---------------------------------------------------------------------------
+
+void InferenceRebuildModel::WriteSnapshotJson(std::ostream& os) const {
+    const nosp::neural::DynamicPartitionController::ControllerStats& stats = controller_->Stats();
+    const nosp::neural::CacheTelemetry& telemetry = cache_.GetTelemetry();
+
+    os << "{";
+    os << "\"blocking_entry\": \"" << kInferenceRebuildBlockingEntry << "\", ";
+    os << "\"bound_model_available\": " << (BoundModelAvailable() ? "true" : "false") << ", ";
+    os << "\"neural_tree_available\": " << (NeuralTreeAvailable() ? "true" : "false") << ", ";
+    os << "\"mesh_file\": \"" << meshFile_ << "\", ";
+    os << "\"mesh_triangles\": " << triangles_.size() << ", ";
+    os << "\"seed\": " << seed_ << ", ";
+    os << "\"level\": " << level_ << ", ";
+    os << "\"step\": " << step_ << ", ";
+    os << "\"applied_frames\": " << appliedFrames_ << ", ";
+    os << "\"frame\": " << frame_ << ", ";
+    os << "\"phase\": " << phase_ << ", ";
+    os << "\"phase_name\": \"" << PhaseName() << "\", ";
+    os << "\"frame_in_phase\": " << frameInPhase_ << ", ";
+    os << "\"camera_position\": [" << FormatFloat(camera_.position.x) << ", "
+       << FormatFloat(camera_.position.y) << ", " << FormatFloat(camera_.position.z) << "], ";
+    os << "\"camera_target\": [" << FormatFloat(camera_.target.x) << ", "
+       << FormatFloat(camera_.target.y) << ", " << FormatFloat(camera_.target.z) << "], ";
+    os << "\"orbit_radius\": " << FormatFloat(orbitRadius_) << ", ";
+    os << "\"gate_fired\": " << (gateFired_ ? "true" : "false") << ", ";
+    os << "\"gate_true_frames\": " << gateTrueFrames_ << ", ";
+    os << "\"static_phase_gates\": " << staticPhaseGateCount_ << ", ";
+    os << "\"static_phase_refits\": " << staticPhaseRefitCount_ << ", ";
+    os << "\"jitter_phase_gates\": " << jitterPhaseGateCount_ << ", ";
+    os << "\"teleport_phase_gates\": " << teleportPhaseGateCount_ << ", ";
+    os << "\"refit_ran\": " << (refitRan_ ? "true" : "false") << ", ";
+    os << "\"refit_neural\": " << (refitNeural_ ? "true" : "false") << ", ";
+    os << "\"refits_performed\": " << refitsPerformed_ << ", ";
+    os << "\"controller_refit_count\": " << stats.refitCount << ", ";
+    os << "\"controller_neural_refit_count\": " << stats.neuralRefitCount << ", ";
+    os << "\"controller_sah_fallback_count\": " << stats.sahFallbackCount << ", ";
+    os << "\"controller_clamp_count\": " << stats.clampCount << ", ";
+    os << "\"controller_rejected_predictions\": " << stats.rejectedPredictionCount << ", ";
+    os << "\"cache_key\": " << cacheKey_ << ", ";
+    os << "\"cache_lookups\": " << telemetry.lookups << ", ";
+    os << "\"cache_hits\": " << telemetry.hits << ", ";
+    os << "\"cache_misses\": " << telemetry.misses << ", ";
+    os << "\"cache_insertions\": " << telemetry.insertions << ", ";
+    os << "\"cache_hit\": " << (cacheHit_ ? "true" : "false") << ", ";
+    os << "\"tree_nodes\": " << controller_->CurrentTree().nodes.size() << ", ";
+    os << "\"cost_measured\": " << (costMeasured_ ? "true" : "false") << ", ";
+    os << "\"cost_primary\": " << FormatFloat(costPrimary_) << ", ";
+    os << "\"cost_box_tests\": " << costBoxTests_ << ", ";
+    os << "\"cost_tri_tests\": " << costTriTests_ << ", ";
+    os << "\"cost_rays\": " << costRays_ << ", ";
+    os << "\"cost_hits\": " << costHits_ << ", ";
+    os << "\"gate_order_probe_passed\": " << (gateOrderOk_ ? "true" : "false");
+    os << "}";
+}
+
+bool InferenceRebuildModel::HasTree() const noexcept {
+    return controller_ != nullptr && !controller_->CurrentTree().nodes.empty();
+}
+
+} // namespace nosp::render::example

@@ -1,0 +1,41 @@
+{
+  "schema": "nosp.example.snapshot",
+  "version": 1,
+  "example": "split_gallery",
+  "step": 9,
+  "step_count": 16,
+  "level": 0,
+  "level_name": "per-pose",
+  "stage": "split families",
+  "function": "OptimalSliceEvaluator::EvaluateViewpointWithCachedRays (one pose)",
+  "delay_ms": 0,
+  "paused": false,
+  "failed_step": null,
+  "model": {"mesh_file": "bunny.obj.txt", "mesh_triangles": 4968, "seed": 0, "level": 0, "step": 9, "pose": 9, "pose_count": 16, "candidate_count": 172, "best_candidate": 33, "best_axis": 0, "best_t": 0.660000026, "best_cost": 35970, "scrub_candidate": 33, "sah_cost": 36422.3984, "headroom_pct": 1.24208856, "valid_candidates": 140, "rejected_candidates": 32, "view_depth_family_scored": true, "families_available": false, "families_registered": 0, "family_tiles_drawn": 0, "unavailable": "unavailable: split-family-registry", "camera_position": [-0.0431648381, -0.263363361, 0.0123092942], "candidates": [null, null, null, 38253.6016, 38498, 38304.8008, 38095.6016, 38332.8008, 38562, 38484.3984, 38074.8008, 37492.3984, 37301.6016, 37289.6016, 37087.1992, 36871.6016, 36188.8008, 36200.8008, 36135.1992, 36711.1992, 36858, 36824.3984, 36910.8008, 36302.3984, 36840.8008, 36610.8008, 36791.6016, 36589.1992, 36395.6016, 36966.3984, 36966, 36569.6016, 36212.3984, 35970, 36795.6016, 36684.3984, 37150, 36668.8008, 36803.1992, 37289.6016, 36656.8008, 37262.8008, 37047.1992, 37933.6016, 37996, null, null, null, null, null, null, null, 39615.1992, 37546, 37169.6016, 36391.6016, 36478.3984, 36104.8008, 36261.1992, 36692.3984, 36436.8008, 36653.1992, 36174.3984, 36610.3984, 36975.6016, 36978.3984, 36332.8008, 36614.8008, 36617.1992, 36416.8008, 36373.6016, 36585.6016, 36420, 36298.3984, 36779.1992, 36718.8008, 36988, 37133.6016, 36752.3984, 36896.3984, 37195.6016, 37530.3984, 37500.3984, 37149.1992, 37390.8008, 37197.6016, 37281.1992, 37100, 37606.8008, 37712.8008, 38761.1992, 38832, 38133.1992, 38735.1992, 38650.3984, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 38218, 38372, 38136, 37626.8008, 37712.3984, 37522.3984, 37464.8008, 37562.8008, 37121.6016, 37406.3984, 37448.3984, 37212.8008, 36988, 37196.8008, 37439.6016, 37366.3984, 37548.3984, 38090.3984, 37882.3984, 38244, 37529.1992, 37884.8008, 37700.3984, 38452.3984, 38350.8008, 38160, 38428, 37358, 37191.1992, 37672.8008, 37659.1992, 38001.1992, 37858.3984, 38320.3984, 38014, 38726.8008, null, null, null, 37328.3984, 37436.3984, 37382, 37134, 37345.6016, 37160, 37044, 37295.6016, 37221.6016, 37389.6016, 37368.3984, 37253.6016, 37298.8008, 37101.6016, 37189.6016, 37635.1992, 37371.1992, 37534.8008, 37914.8008]},
+  "narration": [
+    "stage = split families",
+    "function = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays (one pose)",
+    "pose = 9 / 16",
+    "ray grid = 64x64",
+    "candidates = 172 (153 axis + 19 view-depth)",
+    "valid / rejected = 140 / 32",
+    "sah cost = 36422.40",
+    "headroom = 1.2421 %",
+    "best candidate = #33 X t=0.6600 cost 35970",
+    "scrubber = #33 rank of 172",
+    "scrubber plane = X t=0.6600 cost 35970",
+    "view-depth family = scored (19 slides)",
+    "view-depth t range = 0.4935 .. 0.7152",
+    "families registered = 0",
+    "family tiles drawn = 0",
+    "unavailable = unavailable: split-family-registry",
+    "mesh triangles = 4968",
+    "mesh file = bunny.obj.txt"
+  ],
+  "invariants": [
+    { "name": "no substitute family is drawn", "ok": true, "detail": "0 families registered, 0 tiles drawn; unavailable: split-family-regist named", "step": 9 },
+    { "name": "candidate ranking is sorted ascending", "ok": true, "detail": "172 candidates sorted, best #33 cost 35970", "step": 9 },
+    { "name": "best candidate is the argmin", "ok": true, "detail": "#33 X t=0.6600 cost 35970", "step": 9 },
+    { "name": "candidate quad vertices lie on the plane", "ok": true, "detail": "best #33 -> 4 vertices on the plane and inside the box", "step": 9 }
+  ]
+}

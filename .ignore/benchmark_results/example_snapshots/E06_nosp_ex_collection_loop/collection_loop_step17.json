@@ -1,0 +1,41 @@
+{
+  "schema": "nosp.example.snapshot",
+  "version": 1,
+  "example": "collection_loop",
+  "step": 17,
+  "step_count": 32,
+  "level": 0,
+  "level_name": "per-sub-step",
+  "stage": "collection loop",
+  "function": "BatchDataCollector::Collect <-> EvaluateViewpointWithCachedRays",
+  "delay_ms": 0,
+  "paused": false,
+  "failed_step": null,
+  "model": {"mesh_file": "bunny.obj.txt", "mesh_triangles": 4968, "seed": 0, "level": 0, "step": 17, "pose": 4, "pose_count": 8, "sub_step": 1, "rays": 4096, "sah_cost": 35452.3984, "valid_candidates": 140, "candidate_count": 153, "collector_ok": true, "records_compared": 0, "records_identical": 0, "poses_completed": 0, "running_crc": 0, "file_payload_crc": 2705590620, "max_reconstruction_error": 5.96046448e-08, "replay_dataset_loaded": true, "replay_dataset_records": 5000, "replay_dataset_crc": 131891994, "pose_parity": [false, false, false, false, false, false, false, false]},
+  "narration": [
+    "stage = collection loop",
+    "function = BatchDataCollector::Collect <-> EvaluateViewpointWithCachedRays",
+    "pose = 4 / 8",
+    "sub-step = sah baseline (2/4)",
+    "rays = 4096 (64x64)",
+    "state = evaluated",
+    "sah cost = 35452.398",
+    "valid candidates = 140 / 153",
+    "record fields = not written yet",
+    "record parity = 0 / 0 byte-identical",
+    "running crc = 0x00000000",
+    "file payload crc = 0xA144095C",
+    "poses completed = 0 / 8",
+    "pose reconstruction error = 5.96e-08",
+    "collector = ok (BatchDataCollector::Collect)",
+    "output = build-d/e06_live/collection_loop.nospds",
+    "replay source = replay 5000 records, payload CRC 0x07DC831A verified"
+  ],
+  "invariants": [
+    { "name": "collector produced the records", "ok": true, "detail": "8 records, payload CRC 0xA144095C", "step": 17 },
+    { "name": "live record memcmp-equals collector record", "ok": true, "detail": "0/0 poses byte-identical (684 bytes each)", "step": 17 },
+    { "name": "pose reconstruction round-trips within 1e-6", "ok": true, "detail": "max error 5.96e-08 over 8 poses <= 1e-6", "step": 17 },
+    { "name": "running CRC equals the file CRC", "ok": true, "detail": "0/8 records chained, running CRC 0x00000000 (file 0xA144095C)", "step": 17 },
+    { "name": "existing dataset verifies", "ok": true, "detail": "replay 5000 records, payload CRC 0x07DC831A verified", "step": 17 }
+  ]
+}

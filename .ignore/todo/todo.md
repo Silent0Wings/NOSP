@@ -1502,16 +1502,26 @@ These were discovered while closing `mesh-asset-pipeline` and `measure-view-dept
   - **Log band (sub-task 3):** `t_k = tMin·(tMax/tMin)^(k/18)` inside `ComputeViewDepthBand`, 80 poses, 0 degenerate bands, 0 single-leaf log candidates. It eliminates the empty-AABB waste (133/912, 76/304, 24/304 → 0) and helps the elongated beam (+2.744% mean composite cost vs uniform; +12.033% top quartile) but hurts the bunny (−12.503%) and plates (−24.967%) because those families' winning positions sit *outside* the band; **net: not a fix** — it never turns any mesh's verdict vs the best world-axis root positive.
   - **Design intent updated:** `.ignore/design_intent.md` §1.3 now records the measurement (panel ③'s *view-dependent, non-unique optima* claim stands; the stronger *view-aligned root beats world-axis roots on traversal cost* reading is retired, with early-Z/front-to-back named as the un-measured grounds a view-aligned cut would still need).
 
-- [ ] **bunny-loader-duplication-in-demos**: Eight demo executables carry a private copy of `LoadBunnyOrSyntheticScene()` that silently falls back to synthetic geometry (Difficulty: Low, Effort: Low — `src/spatial/*Demo.cpp`, `src/camera/*Demo.cpp`, `src/render/*Demo.cpp`, `src/neural/*Demo.cpp`) — plan: .ignore/implementation/plan_bunny_loader_duplication_in_demos.md (Stage 1, Item 1)
+- [x] **bunny-loader-duplication-in-demos**: Eight demo executables carry a private copy of `LoadBunnyOrSyntheticScene()` that silently falls back to synthetic geometry (Difficulty: Low, Effort: Low — `src/spatial/*Demo.cpp`, `src/camera/*Demo.cpp`, `src/render/*Demo.cpp`, `src/neural/*Demo.cpp`) — plan: .ignore/implementation/plan_bunny_loader_duplication_in_demos.md (Stage 1, Item 1)
   - **Blocks (2026-10-06):** `placeholder-elimination-guard`, `collection-flow-viewer`. The lint's allowlist row for these eight loaders is owned by this entry.
   - **Targeted Goals:**
     - One loader, so a demo cannot silently render different geometry from the asset it names.
     - A missing asset is reported, not papered over by a synthetic stand-in.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `migrate-demos-to-meshasset`: replace all eight private copies (`MeshSplitterDemo`, `OrientedSplitDemo`, `OptimalSliceEvaluatorDemo`, `NeuralRuntimeDemo`, `OrbitRigDemo`, `PartitionGizmoDemo`, `TelemetryHudDemo`, `ViewpointProfilerDemo`) with `nosp::render::LoadBunnyMesh()`.
-    - [ ] `remove-silent-fallback`: the fallback is the reason the backlog could claim the bunny was "not loadable" while eight binaries were loading it. Replace it with an explicit error path.
+    - [x] `migrate-demos-to-meshasset`: replace all eight private copies (`MeshSplitterDemo`, `OrientedSplitDemo`, `OptimalSliceEvaluatorDemo`, `NeuralRuntimeDemo`, `OrbitRigDemo`, `PartitionGizmoDemo`, `TelemetryHudDemo`, `ViewpointProfilerDemo`) with `nosp::render::LoadBunnyMesh()`.
+    - [x] `remove-silent-fallback`: the fallback is the reason the backlog could claim the bunny was "not loadable" while eight binaries were loading it. Replace it with an explicit error path.
   - **Done when:** no demo defines its own OBJ parser or synthetic fallback, and a missing `external/3d/bunny.obj.txt` produces a clear message rather than a different scene.
   - **Note:** this duplication is what made the false "no `.obj` asset" claim survive review. The asset was present and being loaded the whole time; only the tests could not reach it.
+  - **Result (2026-10-07, via audit `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md` W4):**
+    - What changed:
+      - new `nosp::render::LoadDemoBunnyNormalized(targetExtent = 3)` in `MeshAsset.hpp/.cpp`, which loads through `LoadBunnyMesh`, recentres and scales, and returns empty plus a stderr message when the asset is missing;
+      - the private `LoadBunnyOrSyntheticScene` / `BuildSyntheticScene` were removed from all eight demos (−635 lines);
+      - `MeshAsset.cpp` was added to the eight targets' sources.
+    - Verified:
+      - all eight `smoke_*` CTests pass (108/108);
+      - run from a directory with no `external/3d/bunny.obj.txt` above it, seven demos print `<Demo>: canonical bunny unavailable` and exit 2, and `nosp_slice_demo` prints the loader's "refusing to substitute synthetic geometry" and exits 1 (its own guard);
+      - `grep` finds no `sscanf` / `ifstream` / fallback in `src/*/*Demo.cpp`.
+    - Out of scope: `NOSPNeuralIndexDemo`'s 500 random boxes, which belong to `neural-index-real-predictor`.
 
 - [ ] **scale-aware-epsilons-unwired**: `MakeScaleAwareEpsilons` is implemented and tested but nothing consumes it (Difficulty: Low, Effort: Medium — `include/nosp/render/MeshAsset.hpp`, `src/camera/`, `src/spatial/`) — plan: .ignore/implementation/plan_scale_aware_epsilons_unwired.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
@@ -2225,6 +2235,13 @@ Verified state before writing (2026-10-06):
     - `D`: deterministic manifest.
     - `E`: README.
   - **Done when:** `build/examples/` holds only the 7 category folders + manifest + README, every demo launches by category from the dashboard, all smoke tests and the lint pass.
+  - **Result (2026-10-07, after audit `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md`):** implemented: `nosp_add_example` + closed category table, 30 examples in 7 folders, `examples_manifest.json`, `README.txt`, per-folder ORT DLL, manifest-driven dashboard/launcher. Fixes from the audit:
+    - B5: `/launch` is POST-only + `X-NOSP-Launch: 1` + same-origin check, with no CORS header; `args` is an allowlist of integer-valued pairs.
+    - W1: new `dashboard_launcher` CTest (15 assertions: 405/403/403/400/404/200, no CORS, real launch).
+    - W2: new `examples_manifest_deterministic` CTest (two configures → identical 24,838-byte manifest).
+    - W7: the stale flat `build/examples/onnxruntime.dll` was deleted, and the copy loop no longer targets the flat root (`build/examples/` now holds only the 7 folders + manifest + README).
+    - Verified: build exit 0, `ctest -j 8` → 108/108 pass.
+    - Still open before ticking: `G` "no `add_executable(nosp_*_demo` outside the helper" is checked by the manifest lint only for registered targets; `nosp_mesh_viewer` (audit M2) is awaiting the user's decision.
 
 - [ ] **example-step-player-framework**: Shared machinery that turns any pipeline piece into an **architectural snapshot example**. Behaviour:
   - **Stepping:** a window-free `IStepModel` driven by a `StepPlayer`: auto-advance with `--delay-ms` (default 500), `Space` pause, `N` / `B` step forward/back (back = deterministic replay), `+` / `−` delay, `[` / `]` step granularity (per-ray → per-candidate → per-pose).
@@ -2248,6 +2265,15 @@ Verified state before writing (2026-10-06):
     - `V`: self-test smoke.
     - Allocation guard over 300 frames after warm-up.
   - **Done when:** the self-test example steps with delay / pause / back / levels, narrates, verifies live and headless, and writes snapshots; all HTP rows green.
+  - **Result (2026-10-07, after audit `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md`):** implemented: `IStepModel`, `StepPlayer`, `NarrationPanel`, `InvariantPanel`, `PipelineStrip`, `ExampleShell`, `SceneDraw`, self-test example. Fixes from the audit:
+    - B2: `--verify` now honours `--step-level`, and the new `--verify-all-levels` (used by every `verify_*` CTest) walks every level, with the level named in each FAIL line.
+    - HUD: narration in the left column and invariants in the right one (clipped, TAB hides both, help off by default), so the 3D scene is no longer covered; checked visually on the snapshot set.
+    - Shared `include/nosp/render/example/FileUtil.hpp` (`ReadTextFile`, `StripCarriageReturns`).
+    - Verified: self-test `VERIFY OK (28 steps, 140 checks, 0 red, 2 levels)`; `invariant_panel` 56 checks pass.
+    - Still open before ticking:
+      - not-applicable invariants are still counted as ok rather than shown as `n/a` (E02: 115 such rows at the non-tour levels);
+      - `scene-draw-hoist` is not applied to the old demos (see `pipeline-stage-examples`);
+      - the `bunny-ground-truth-dataset` mesh-SHA dependency is not re-checked here.
 
 - [ ] **pipeline-stage-examples**: One delay-stepped, self-verifying example per pipeline piece, in pipeline order:
   - **E01 mesh asset** (Data Collection): SHA badge, counts, bounds, bounding sphere;
@@ -2281,3 +2307,110 @@ Verified state before writing (2026-10-06):
     - `D`: snapshot JSON deterministic.
     - `E`: `example_snapshots/`.
   - **Done when:** E01–E06 and E08–E09 ship with every HTP row green; E07 and E10–E12 ship as their dependencies land with honest "unavailable" panels until then. Every example lives in its category folder and on the dashboard, steps with a delay, can be paused / stepped / rewound, narrates real values, verifies itself live and headless, and writes snapshots.
+  - **Result (2026-10-07, after audit `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md`):** E01–E12 all build, smoke-test and `--verify-all-levels` green. Steps / checks, 0 red each:
+    - self-test 28/140; E01 6/30; E02 179/1,074 (3 levels); E03 272/2,720; E04 2,768/13,840; E05 60/240; E06 40/200; E07 17/68; E08 5,006/30,036; E09 4/24 on a bound run; E10 42/504; E11 36/432; E12 60/600.
+  - Fixes from the audit:
+    - B1 + B3: E08 compiles, and its CSV check strips CR before the byte compare; E08 verify and `headroom_audit_model` pass.
+    - B4: an unbound run (no recorded dataset hash) is `UNBOUND` and red; only `MATCH_RECORDED` is green, and `MATCH_LIVE` was removed. `verify_nosp_ex_training_replay` now runs on a bound run produced by the CTest fixture `e09_bound_run_fixture` (`tools/training/make_bound_run_fixture.py`: 40-view bunny dataset, 3 epochs, manifest SHA checked).
+    - M1: E11/E12 are labelled STAND-IN (per-triangle AABBs, placed instances unavailable: `test-scene-generator`), with an invariant that instances are reported unavailable.
+    - W3: new `examples_real_code_path` lint over 54 sources, with an empty owner-annotated allowlist; a seeded violation is caught.
+    - W4 (partial): the eight private bunny loaders are replaced by `nosp::render::LoadDemoBunnyNormalized()` (see `bunny-loader-duplication-in-demos`).
+    - W5: `.ignore/benchmark_results/example_snapshots/` (PNG + JSON per example, with the command in its README).
+    - Verified: build exit 0, `ctest -j 8` → 108/108.
+  - Still open before ticking:
+    - `migrate-existing-demos-to-scenedraw`: the duplicated `DrawPlaneQuad` / `HandleMouseOrbit` / `BuildModelFromTriangles` remain in the old demos (signatures differ, so it is a separate rewrite);
+    - E07/E10/E11/E12 parts wait on their dependency entries;
+    - E09's ONNX stamp is a fixed asset, not produced by the fixture run;
+    - small HUD overlaps (E02 top-left text, E04 "unavailable" box under the narration column);
+    - `pipeline_e2e` does not exist yet.
+
+### J. Partitioner gradient: learn which cached structure (and depth) to use per view (2026-10-06)
+
+Opened from the user's request: keep a bucket of spatial partitioning structures `[x_00 … x_0n]`, each built once and cached; for every bunny view, measure which one is cheapest; train a model on `[camera position, orientation, depth level] → x_0V` that tells the runtime **when to switch** cached structure. The "city map" in the request was an analogy for the grid-shaped dataset; the scene is the Stanford Bunny.
+
+Decisions (user, 2026-10-06):
+- bucket = **structure types**;
+- cost = **both** ray traversal and frustum culling, labeled separately and narrowed later;
+- the meaning of a dataset cell is tested as **three competing variants**, and the worst is dropped by measurement;
+- **Phase 2** (a separate linked entry) predicts the algorithm **and** that algorithm's build depth.
+
+- [ ] **partitioner-gradient**: Umbrella (Phase 1). Includes:
+  - a cached per-domain bucket of structure types (the `per-view-structure-selection` entrants, built once);
+  - a counted frustum-culling kernel next to the counted ray kernel, and a cell-layout interface;
+  - the `.nospgrad` dataset over 6 depth levels (distance shells) × relaxed directions × look offsets, with gradient maps per depth level;
+  - **Gate 1 tournament** of variants A/B/C × 2 workloads on net oracle gain vs the single global-best structure: NOTHING TO LEARN if < 1 % on every level; the worst variant per workload is dropped; the workload recommendation is recorded for the user;
+  - Model 4 (`camera_pose` + `depth_level` → `structure_logits [B, C, n]`, expected-cost loss, 3 seeds × 3 splits);
+  - `StructureSwitchController` (hysteresis, switch = index swap, zero allocation) and `GradientSwitchIndex : SpatialIndex`;
+  - **Gate 2** on held-out poses + replay vs global best, oracle and the lookup baseline.
+
+  (Difficulty: Hard, Effort: High — `src/spatial/PartitionerBucket.cpp`, `src/spatial/CountedFrustumQuery.cpp`, `src/spatial/GradientCellLayout.cpp`, `src/spatial/PartitionerGradientLabeler.cpp`, `src/spatial/PartitionerGradientDatasetFile.cpp`, `src/spatial/GradientTournament.cpp`, `src/tools/PartitionerGradientMain.cpp`, `src/neural/StructureSwitchController.cpp`, `src/spatial/GradientSwitchIndex.cpp`, `tools/training/nosp_train/model4_structure_selector.py`, `tools/training/train_model4.py`, `tools/training/export_model4_onnx.py`) — plan: [`.ignore/implementation/plan_partitioner_gradient.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient.md) (Stage 1, Item 1)
+  - **Depends on:** `per-view-structure-selection` (CountedTree, exporters, entrant ids, ray kernel), `multi-distance-orbit-sampling` (depth levels), `runtime-inference-replay-runner` (Gate 2 paths), `dataset-fingerprint-chain` (implemented), `headroom-ceiling-precheck` (implemented). Stage 1 Items 2–3 (frustum kernel, layout interface) may start in parallel.
+  - **Lifts** the "no structure-class model" non-goal of `per-view-structure-selection` under the same evidence condition (Gate 1).
+  - **Linked Phase 2:** `partitioner-gradient-algorithm-depth` (below).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `counted-frustum-kernel`: `QueryCountedTree` / `QueryCountedGrid` using `Frustum::Intersects` only; BruteForce parity first.
+    - [ ] `partitioner-bucket`: per-domain build-once bucket, frozen slot table, 3 labeled grid cell sizes, memory recorded.
+    - [ ] `layout-interface-and-labeler`: `GradientCellLayout`, `PartitionerGradientLabeler` (both workloads, overhead counted separately), ordered writer + checkpoint.
+    - [ ] `nospgrad-dataset`: C++ writer + Python reader (`itemsize` assert); raw counts are stored so the weights can be swept later.
+    - [ ] `gradient-maps`: per-level winner / boundary / margin maps + the `|x_06||x_02|…` text table.
+    - [ ] `gate1-tournament`: computed drops + workload recommendation; if every pair fails → negative result, no training.
+    - [ ] `model4-train-export`: expected-cost loss, 3 seeds × {interleaved, cap_holdout, distance_holdout}, ablations (no depth input, no look offsets, weight ratios); refuses on NOTHING TO LEARN unless forced + recorded.
+    - [ ] `switch-controller-and-index`: ONNX + lookup predictors, hysteresis, `GradientSwitchIndex` in `ComparisonHarness`, `nosp_runtime_replay --predictor gradient`.
+    - [ ] `gate2-pick-variant`: held-out + 5 paths, 3 seeds, per level and pooled.
+  - **Test Suite (HTP):**
+    - `G`: BruteForce parity for every slot × variant × workload; variant A W_ray bit-equal to `StructureSelector`; separability exhaustive per variant; single-counter static check; switch-index parity on paths.
+    - `U`: hand-count fixtures; grid mailbox; argmin + ties; tournament rules on a hand table; hysteresis no-flicker; switch is an index swap.
+    - `N`: CRC / unknown entrant / ONNX contract violation / unbound model → refused.
+    - `D`: thread-invariant `.nospgrad`; deterministic training + ONNX hash.
+    - `V`: `--smoke`.
+    - `I`: full chain on 3 levels × 32 directions.
+    - `E`: `partitioner_gradient/REPORT.md`.
+  - **Done when:** Gate 1 is recorded (a full negative result closes the entry) and, if trained, Gate 2 is met:
+    - the winning variant beats global best by ≥ 0.5 % pooled realized cost on held-out poses (3 seeds);
+    - its result vs the lookup baseline is stated either way;
+    - the jitter path shows ≤ 1 switch per cell;
+    - inference < 0.1 ms.
+
+- [ ] **partitioner-gradient-whole-view**: Variant A: cell = the whole view; one structure per (pose, orientation, depth level), the user's literal contract; no overhead, n structures in memory (Difficulty: Easy, Effort: Low — `src/spatial/GradientCellLayout.cpp`, `tests/spatial/test_layout_whole_view.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_whole_view.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_whole_view.md) (Stage 1, Item 1)
+  - **Depends on:** `partitioner-gradient` Stage 1.
+  - **HTP:** `U` trivial layout · `G` W_ray bit-equal to `StructureSelector`; W_cull equal to the plain query · `E` tournament column A.
+  - **Done when:** Gate 1 rows are complete for both workloads; keep/drop is decided by the computed rules.
+
+- [ ] **partitioner-gradient-mesh-chunks**: Variant B: cell = a K×K×K centroid chunk of the bunny with its own bucket; K ∈ {2,3,4} swept; chunk-box tests charged as overhead (Difficulty: Medium, Effort: Medium — `src/spatial/MeshChunkLayout.cpp`, `tests/spatial/test_mesh_chunk_layout.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) (Stage 1, Item 1)
+  - **Depends on:** `partitioner-gradient` Stage 1.
+  - **HTP:** `U` centroid assignment, empty chunks dropped, overhead counts · `G` ray + cull union parity; separability over 3⁸ assignments · `D` chunk order · `E` tournament column B per K.
+  - **Done when:** Gate 1 rows are complete for every K and both workloads; keep/drop is decided by the computed rules.
+
+- [ ] **partitioner-gradient-frustum-cells**: Variant C: cell = screen tile × view-depth slice (T ∈ {2,4}, S ∈ {2,3,4}, uniform/log spacing); one global bucket; per-slice restarts and duplicate object tests charged as overhead; the union-vs-full-frustum difference is measured (Difficulty: Hard, Effort: Medium — `src/spatial/FrustumCellLayout.cpp`, `tests/spatial/test_frustum_cell_layout.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_frustum_cells.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) (Stage 1, Item 1)
+  - **Depends on:** `partitioner-gradient` Stage 1.
+  - **HTP:** `U` cell indexing, slice boundaries, sub-frustum tiling · `G` ray parity; per-cell cull parity; separability · `E` union-vs-full report; tournament column C.
+  - **Done when:** Gate 1 rows are complete for every (T, S, spacing) and both workloads (W_cull flagged on union misses); keep/drop is decided by the computed rules.
+
+- [ ] **partitioner-gradient-algorithm-depth**: Phase 2 (a separate entry, linked to `partitioner-gradient`). Includes:
+  - collection over many (algorithm × build-depth rung) picks, with one depth knob + ladder per entrant (BVH/kd/PCA maxDepth, octree depth, R-tree fan-out, grid level); the default rung is bit-equal to Phase 1, and a boundary rule extends ladders;
+  - the optimal depth of **every** algorithm, recorded per cell;
+  - **Gate D** depth audit: pair oracle vs per-algorithm best fixed rung must gain ≥ 1 % on ≥ 2 levels, else the verdict is "fixed rungs suffice";
+  - pair pruning by coverage vs memory;
+  - Model 5 `[position, orientation, camera distance level] → [x_0V, optimal split depth of x_0V]`; split depth is a **label only**, never an input (confirmed by the user, 2026-10-06). Heads: `algorithm_logits [B,C,n]`, `rung_logits [B,C,n,R]`, joint expected-cost loss.
+
+  (Difficulty: Hard, Effort: High — `src/spatial/DepthLadder.cpp`, `src/spatial/PairPruner.cpp`, `src/spatial/PartitionerBucket.cpp`, `src/spatial/PartitionerGradientLabeler.cpp`, `tools/training/nosp_train/model5_algorithm_depth.py`, `tools/training/train_model5.py`, `tools/training/export_model5_onnx.py`, `src/neural/StructureSwitchController.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_algorithm_depth.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_algorithm_depth.md) (Stage 1, Item 1)
+  - **Depends on:** `partitioner-gradient` (all contracts; starts after its Gate 1 and runs on the surviving variant(s) / workload(s)).
+  - **Open confirmation:** the per-entrant depth knob table (plan §1.2) is a scoped decision awaiting user confirmation.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `depth-ladders`: knob per entrant, measured effective depth, collapses, no-knob reasons.
+    - [ ] `pair-collection`: `.nospgrad` v2 (pair slots, `bestRungPerEntrant`); v1 still readable.
+    - [ ] `gate-d-depth-audit`: rows (a)–(e), computed verdict.
+    - [ ] `pair-pruner`: coverage curve vs memory, knee, fit on the training split only.
+    - [ ] `model5-train-export-runtime`: joint loss, per-algorithm rung auxiliaries, pair decode with cached fallback.
+    - [ ] `phase2-eval`: vs Phase 1 Model 4, Model 4 at best fixed rungs, pair oracle (full / pruned), best fixed pair, lookup, random.
+  - **Test Suite (HTP):**
+    - `G`: default rung == Phase 1; pair parity; separability over pairs; pruner fit on train only.
+    - `U`: effective depth monotone; best rung brute check; Gate D rules; pruner greedy fixture; pair decode + fallback.
+    - `N`: no-knob entrant reported.
+    - `D`: v2 thread-invariant; deterministic training.
+    - `V`: `--smoke --pairs`.
+    - `I`: full chain.
+    - `E`: `PHASE2_REPORT.md`.
+  - **Done when:** Gate D is recorded ("fixed rungs suffice" is a valid outcome and hands improved rungs to Phase 1) and, if Model 5 is trained, one of these holds:
+    - Model 5 beats Phase 1 Model 4 and Model 4 at best fixed rungs by ≥ 0.5 % pooled on held-out poses (3 seeds), with the pruned subset's memory stated;
+    - the failure is recorded with numbers.

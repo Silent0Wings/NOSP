@@ -1,0 +1,71 @@
+# Implementation Plan: Partitioner Gradient — Variant C, Frustum Cells (screen tile × view-depth slice picks its own structure)
+
+**Feature Name:** `partitioner-gradient-frustum-cells`
+**Plan Status:** 🟡 Planned
+**Parent:** `partitioner-gradient` ([plan_partitioner_gradient.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient.md)). Shared contracts live there.
+**Competes with:** variant A (`partitioner-gradient-whole-view`), variant B (`partitioner-gradient-mesh-chunks`).
+**Backlog entry:** `.ignore/todo/todo.md` → section J; mirrored in `todo_spatial_splitting.md`.
+**Target Files:** `include/nosp/spatial/FrustumCellLayout.hpp`, `src/spatial/FrustumCellLayout.cpp`, `tests/spatial/test_frustum_cell_layout.cpp`
+**Architectural References:** `architectural_solution.md` §3.1 (M × M ray grid), §3.5 (Gribb-Hartmann frustum, shared exact AABB-frustum test); `design_intent.md` §1.2.
+
+---
+
+## 1. Problem Statement & Scope
+**Cell = a frustum cell of the current view**: the screen is cut into T × T tiles and the view depth into S slices. Each (tile, slice) cell queries the bunny with its own structure. All cells share **one** global bucket of n structures over the whole bunny, built once, so memory = n structures (as in A), while the choice can still vary across the screen and with distance from the camera.
+
+- Slices span `[nearT, farT]` = the bunny bounding sphere's entry and exit distance along the view axis. Spacing is a sweep: {uniform, log}. T ∈ {2, 4}, S ∈ {2, 3, 4}; each combination is a separate dataset; the tournament uses the best (T, S, spacing) for C and reports all.
+- Cells are view-relative, so a cell id means "the same place on screen at the same relative depth" in every view. The model needs no extra input.
+- **Layout overhead:** W_ray: each slice restarts traversal from the structure's root for its segment (repeat node tests are counted, charged to C). W_cull: an object overlapping several cells is tested in each of them (counted), then deduplicated in the union.
+- **Non-goals:** no per-pixel cells; no adaptive slicing; no change to frustum extraction.
+
+## 2. Golden Rules
+Inherited. In addition:
+1. **Separability, tested.** Tiles are independent (a ray belongs to exactly one tile). Within a tile, slices are traversed front to back and the ray stops at the slice of its first hit. Whether a ray reaches slice s depends only on geometry, so per-cell costs are independent of the other cells' slots.
+2. **Culling correctness is checked two ways.** (a) Per-cell parity: each cell's visible set == BruteForce on that cell's sub-frustum (gated, 100%). (b) Union vs full frustum: the union of cells is compared with BruteForce on the full frustum. The plane-based AABB test is conservative, so the two sets can differ at cell borders. The difference (extra and missing objects) is **measured and reported**. Any object that BruteForce on the full frustum returns but the union misses is listed; if such misses exist, W_cull for C is marked `conservative-test mismatch` in the tournament and not ranked until resolved (Risk §6).
+
+## 3. Baseline State (verified 2026-10-06)
+The shared frustum extraction exists (Gribb-Hartmann; `Frustum` in `include/nosp/spatial/SpatialIndex.hpp`). No sub-frustum builder exists. The ray grid comes from `ViewpointMetricProfiler::GenerateRayGrid`; each ray's pixel gives its tile directly.
+
+## 4. Staged Implementation Breakdown
+### Stage 1: Header Contracts
+- **Stage 1, Item 1:**
+```cpp
+enum class SliceSpacing : std::uint8_t { Uniform, Log };
+struct FrustumCellConfig { std::uint32_t tiles = 2; std::uint32_t slices = 2; SliceSpacing spacing = SliceSpacing::Uniform; };
+class FrustumCellLayout final : public GradientCellLayout {
+public:
+    explicit FrustumCellLayout(const FrustumCellConfig&);
+    [[nodiscard]] std::uint32_t CellOf(std::uint32_t tileX, std::uint32_t tileY, std::uint32_t slice) const noexcept;
+    [[nodiscard]] float SliceBoundary(const LayoutFrame&, std::uint32_t s) const noexcept;   // s = 0..S
+    // GradientCellLayout overrides: CellCount == T*T*S; DomainCount == 1; ViewDependentCells == true
+};
+```
+The ray → tile mapping needs the ray's pixel; `Ray` gets no new field. `SegmentRay` receives the tile through `LayoutFrame`'s per-ray index (the ray grid is row-major M × M, so tile = (i·T/M, j·T/M)).
+
+### Stage 2: Core Algorithm
+- **Stage 2, Item 1:** slice boundaries `t_s` (uniform: `nearT + s·(farT − nearT)/S`; log: geometric between `max(nearT, ε·R)` and `farT`). `SegmentRay` emits S segments `[t_s, t_{s+1}]` for the ray's tile, clipped to `[tMin, tMax]`.
+- **Stage 2, Item 2:** `CellFrusta`: each tile's 4 side planes are built from the camera basis and the tile's NDC rectangle (the same Gribb-Hartmann convention as the full frustum, applied to a sub-rectangle of the projection); slice near/far planes are perpendicular to the view axis at `t_s`, `t_{s+1}`. Plane normalization identical to the shared extractor.
+- **Stage 2, Item 3:** union dedup with the parent's `CullScratch::stamp`/`epoch` (no allocation).
+- **Stage 2, Item 4:** collection for every (T, S, spacing), both workloads; per-cell gradient maps as a T × T × S small multiple per level.
+
+### Stage 3: Verification
+| HTP | Test (file :: name) | Exact assertion |
+|---|---|---|
+| U | `test_frustum_cell_layout.cpp :: cell_indexing` | `CellOf` is a bijection onto 0..T²S−1 |
+| U | `... :: slice_boundaries` | uniform and log boundaries match closed forms; monotone; `t_0 = nearT`, `t_S = farT` |
+| U | `... :: subfrustum_tiling` | for T = 1, S = 1 the cell frustum equals the shared full frustum (plane-by-plane, 1e-6); for T = 2, sample points inside the full frustum fall in exactly one tile frustum |
+| G | `... :: ray_parity` | closest hit per ray, segments traversed front to back with any slot assignment (32 random assignments), == BruteForce on 48 poses |
+| G | `... :: per_cell_cull_parity` | each cell's visible set == BruteForce on that sub-frustum, 100% |
+| E/G | `... :: union_vs_full_frustum` | extra / missing object counts vs full-frustum BruteForce, reported per pose; missing objects listed |
+| G | `... :: separability_exhaustive` | T = 2, S = 2 (8 cells), n = 3: sum of per-cell argmins == min over 3⁸ assignments, both workloads |
+| U | `... :: overhead_counted` | repeated root tests per slice and duplicate object tests are counted and appear in the overhead fields |
+| U | `... :: no_alloc` | `NOSP_EXPECT_NO_ALLOC` around `SegmentRay`, `CellFrusta` and the union |
+| E | parent `REPORT.md`, column C | net oracle gain per (T, S, spacing), per level, pooled |
+
+## 5. Acceptance Criteria
+- All gated rows pass; ray parity 100%; per-cell cull parity 100%; separability exhaustive; union-vs-full difference reported; 0 warnings `/W4 /WX`.
+- Complete tournament rows for every (T, S, spacing) and both workloads (W_cull flagged if the union misses objects). Keep or drop is decided by the parent's Gate 1 rules.
+
+## 6. Risks & Mitigations
+- **Conservative AABB test at cell borders** can make the union differ from the full-frustum result. Measured and listed. If misses occur, the mitigation is to query each cell with the full frustum's planes added to the cell's planes (cell ∩ full), re-checked with the same test. That fix is a separately named rule, not a silent change.
+- **Per-slice restarts may cost more than any structure choice saves.** Charged to C, so the tournament sees it.

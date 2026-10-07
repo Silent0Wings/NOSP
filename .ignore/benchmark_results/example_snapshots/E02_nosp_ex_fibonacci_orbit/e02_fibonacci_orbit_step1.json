@@ -1,0 +1,43 @@
+{
+  "schema": "nosp.example.snapshot",
+  "version": 1,
+  "example": "e02_fibonacci_orbit",
+  "step": 1,
+  "step_count": 64,
+  "level": 0,
+  "level_name": "per-pose",
+  "stage": "orbit",
+  "function": "OrbitRig::Generate(relaxSteps=0) golden-angle spiral",
+  "delay_ms": 0,
+  "paused": false,
+  "failed_step": null,
+  "model": {"level": 0, "step": 1, "pose_count": 64, "relax_steps": 50, "relax_seed": 1337, "revealed": 2, "iteration": 50, "tour_index": 0, "radius": 0.374699503, "center": [-0.0168008115, 0.11015296, -0.00148226507], "elev_min_deg": -80, "elev_max_deg": 80, "raw_min_spacing_deg": 22.7809809, "raw_mean_spacing_deg": 23.8455799, "relaxed_min_spacing_deg": 24.4856354, "relaxed_mean_spacing_deg": 25.5691166, "shown_min_spacing_deg": 24.4856354, "shown_mean_spacing_deg": 25.5691166, "max_displacement": 0.00335320283, "deterministic_replay": true, "multi_distance_shells": false},
+  "narration": [
+    "stage = orbit",
+    "level = per-pose",
+    "seed (relax) = 1337",
+    "poses = 64",
+    "relax steps = 50",
+    "radius R = 0.374700",
+    "sphere center = -0.016801 0.110153 -0.001482",
+    "elevation band = [-80, 80] deg",
+    "raw pose = 2 / 64",
+    "pose az/el =  137.51 /  -69.83 deg",
+    "pose radius = 0.374700",
+    "pose position = -0.112090 -0.241557 0.085810",
+    "raw min spacing = 22.780981 deg",
+    "relaxed min spacing = 24.485635 deg",
+    "shown min spacing = 24.485635 deg",
+    "shown mean spacing = 25.569117 deg",
+    "deterministic replay = yes (same seed -> bit-identical)",
+    "multi-distance shells = unavailable: multi-distance-orbit-sampling"
+  ],
+  "invariants": [
+    { "name": "every relaxed pose lies on the sphere", "ok": true, "detail": "worst |dist - R| = 2.140e-08 < 3.747e-06 (R = 0.374700)", "step": 1 },
+    { "name": "every shown pose lies on the sphere", "ok": true, "detail": "shown 2 poses, worst |dist - R| = 1.447e-08", "step": 1 },
+    { "name": "every pose is inside the elevation band", "ok": true, "detail": "elevation [-80.0000, 80.0000] within [-80, 80]", "step": 1 },
+    { "name": "min spacing after relax >= raw", "ok": true, "detail": "relaxed 24.485635 deg >= raw 22.780981 deg", "step": 1 },
+    { "name": "same seed reproduces the same poses", "ok": true, "detail": "re-Generate with relaxSeed 1337 is bit-identical", "step": 1 },
+    { "name": "tour visits the final poses in order", "ok": true, "detail": "n/a at level 'per-pose'", "step": 1 }
+  ]
+}
