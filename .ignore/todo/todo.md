@@ -2105,7 +2105,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - [ ] `predictor-injection`: borrowed `SplitPredictor*` + optional cache/stabilizer; `Query` without a predictor throws `std::logic_error`.
     - [ ] `instance-culling-labeler`: per pose × candidate: AABB-frustum tests + returned instances → `.nospinst`.
     - [ ] `oracle-predictor-and-benchmark`: register DominantAxis, NOSP-oracle (later NOSP-model) and the baselines on 1k/10k bunny instances.
-    - [ ] `demo-on-bunny-instances`: replace the 500 random boxes; switch oracle/model/dominant-axis live.
+    - [ ] `demo-on-bunny-instances`: replace the 500 random boxes; switch oracle/model/dominant-axis live. → the scene half is split out as **neural-index-demo-bunny-instances** (2026-10-07); the live predictor switch stays here.
   - **Test Suite (HTP):** `G` `DominantAxisIndex` identical to the legacy `SetView` over 64 poses; BruteForce parity for every predictor (1k instances × 64 frusta) · `U` the injected predictor is used; exact culling counts on an 8-instance fixture; oracle ≤ all candidates · `N` no predictor → throws · `D` `.nospinst` thread-invariant · `I` benchmark scenario `bunny_instances_10k` · `E` `instance_culling_headroom_bunny.md`.
   - **Done when:** `NOSPNeuralIndex` runs a predictor or refuses to run, the heuristic is a named baseline, and the instance-culling oracle headroom on bunny instances is published.
 
@@ -2296,7 +2296,7 @@ Verified state before writing (2026-10-06):
     - [ ] `e06-e08-collection-and-audit`: collection loop (live record == collector record, running CRC) and audit (== `nosp_headroom_audit` CSV).
     - [ ] `e09-training-replay`: metrics replay + radar + fingerprint badge (an unbound run turns red).
     - [ ] `e07-e10-e11-e12-as-dependencies-land`: gallery, inference/rebuild, instance culling, backend comparison.
-    - [ ] `migrate-existing-demos-to-scenedraw`: remove the duplicated helpers from the 16 demos (with `bunny-loader-duplication-in-demos`).
+    - [ ] `migrate-existing-demos-to-scenedraw`: remove the duplicated helpers from the 16 demos (with `bunny-loader-duplication-in-demos`). → tracked by **demo-scenedraw-helper-migration** (2026-10-07; the bunny-loader half closed with `bunny-loader-duplication-in-demos`).
     - [ ] `snapshot-set`: 3 snapshots (PNG + JSON) per example → `.ignore/benchmark_results/example_snapshots/`.
   - **Test Suite (HTP):**
     - `G`: lint that no example re-implements the scorer / builder / collector or parses OBJ privately; unavailable features shown as unavailable, never substituted.
@@ -2323,6 +2323,101 @@ Verified state before writing (2026-10-06):
     - E09's ONNX stamp is a fixed asset, not produced by the fixture run;
     - small HUD overlaps (E02 top-left text, E04 "unavailable" box under the narration column);
     - `pipeline_e2e` does not exist yet.
+
+#### Follow-ups from the 2026-10-07 audit remediation
+
+Opened by the user on 2026-10-07 from the remediation's "not fixed yet" list for `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md`. Every fact below was re-read from source or measured on 2026-10-07.
+
+- [ ] **demo-scenedraw-helper-migration**: Migrate the legacy demos' private `HandleMouseOrbit` (12 demos), `BuildModelFromTriangles` (8), `DrawPlaneQuad` (1, `NeuralRuntimeDemo`) and frustum wireframes (3) onto `SceneDraw`, **preserving the legacy feel**. Legacy behaviour: any mouse button, 0.005 rad/px, pitch ±1.4 rad, yaw from +X, additive dolly 0.4 with a 0.2 floor. `SceneDraw` behaviour: left button only, 0.008 rad/px, ±85°, yaw from +Z, multiplicative dolly. To keep the legacy feel, add a pure `ApplyOrbitInput` + `OrbitInputProfile` (`kLegacyDemoProfile`), a Camera3D bridge, and `ModelHandle` instead of manual `UnloadModel`, plus a lint so the helpers are never redefined (Difficulty: Medium, Effort: Medium — `include/nosp/render/example/SceneDraw*.hpp`, `src/render/example/SceneDraw*.cpp`, `src/*/*Demo.cpp` ×12, `tests/render/test_scene_draw_math.cpp`, `tests/lint/test_demo_helper_duplication.py`) — plan: [`.ignore/implementation/plan_demo_scenedraw_helper_migration.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_demo_scenedraw_helper_migration.md) (Stage 1, Item 1)
+  - **Depends on:** `example-step-player-framework` (SceneDraw exists). **Closes:** audit W4 remainder, and `pipeline-stage-examples` → `migrate-existing-demos-to-scenedraw`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `smoke-shot-baseline`: add `--smoke-shot <png>` to the 12 demos and capture baseline PNGs **before** migrating.
+    - [ ] `orbit-input-profile`: pure `ApplyOrbitInput`, `kLegacyDemoProfile` / `kExampleProfile`, `OrbitStateFromCamera`, Camera3D `HandleMouseOrbit`.
+    - [ ] `drifted-overloads`: filled-plus-edge `DrawPlaneQuad`, `DrawFrustumWireframe(OrbitPose, ...)`, `ToPlane3(SplitPlane)`.
+    - [ ] `migrate-12-demos`: one demo per change (smoke + pixel check each); InstancedRenderer / ViewerPresets map onto `OrbitCameraState` or keep an allowlisted adapter, with a reason.
+    - [ ] `helper-duplication-lint`: CTest lint with an owner-annotated allowlist; a seeded violation is caught.
+  - **Test Suite (HTP):**
+    - `U`: legacy-parity grid (64 cameras × 7 dx × 7 dy × 5 wheel × 8 button masks): max position error ≤ 1e-5·r against a verbatim legacy oracle; Camera3D round-trip over 10,000 cameras.
+    - `I`: pixel parity on 12/12 demos (byte-identical PNG, or each diff root-caused).
+    - `G`: 0 private helper definitions in `src/**/*Demo.cpp`.
+    - `N`: no window → returns false and leaves the camera unchanged.
+    - `D`: smoke shots byte-identical across two runs.
+    - `V`: all `smoke_*` pass.
+    - `E`: `.ignore/benchmark_results/demo_scenedraw_parity.md`.
+  - **Done when:** each helper is defined once, in SceneDraw; all 12 demos use it with unchanged pixels and feel; the lint is green; the full CTest is green.
+  - **Note:** whether the legacy demos should switch to the examples' feel instead is the user's call. This plan defaults to preserving behaviour.
+
+- [ ] **invariant-not-applicable-status**: A check that does not apply is reported as `n/a`, never counted as a pass. Add a tri-state `CheckResult` (`Pass` / `Fail` / `NotApplicable(reason)`); report P / F / A in `--verify` and in the panel (`[n/a]` grey); add a **vacuity rule** (under `--verify-all-levels`, an invariant that is never applicable fails verify); add `"status"` to the snapshot JSON. Today E02 counts **115** n/a rows as passes (179 steps − 64 tour steps), and a regex scan found 9 vacuous-pass sites across E02/E03/E09/E10 (Difficulty: Low, Effort: Medium — `include/nosp/render/example/InvariantPanel.hpp`, `src/render/example/{InvariantPanel,StepPlayer,ExampleShell}.cpp`, `src/render/example/models/*.cpp`, `tests/render/test_invariant_panel.cpp`) — plan: [`.ignore/implementation/plan_invariant_not_applicable_status.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_invariant_not_applicable_status.md) (Stage 1, Item 1)
+  - **Depends on:** `example-step-player-framework`. **Closes:** audit B2 remainder.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `tri-state-result`: `CheckStatus`, `ok()` accessor (compiler-found call sites), counters; an empty-reason n/a becomes a Fail.
+    - [ ] `vacuous-pass-inventory`: classify every `Pass` return in every model as genuine or vacuous; record the table **before** editing (the regex list is a lower bound).
+    - [ ] `migrate-vacuous-passes`: change every vacuous `Pass` to `NotApplicable`.
+    - [ ] `verify-output-and-vacuity-rule`: `P pass, F red, A n/a`; never-applicable → FAIL under all-levels, WARN at a single level.
+    - [ ] `panel-and-snapshot`: `[n/a]` row, header counts, JSON `"status"`, regenerate `example_snapshots/`.
+  - **Test Suite (HTP):**
+    - `U`: Pass/Fail/n/a counts 1/1/1; n/a does not auto-pause; E02 tour invariant n/a == 115.
+    - `G`: an always-n/a test invariant fails `--verify-all-levels`; 0 vacuous passes left.
+    - `I`: 14/14 `verify_*` green with P/F/A pinned per example.
+    - `D`: snapshot JSON deterministic.
+    - `N`: `example_noalloc` 0 allocations.
+    - `E`: regenerated snapshots + the P/F/A table.
+  - **Done when:** no unevaluated check is counted as a pass anywhere (panel, verify, JSON), the vacuity rule is enforced, and all CTests are green.
+
+- [ ] **example-hud-overlay-layout**: The shell owns the HUD layout. A pure `ComputeHudLayout(W, H, panelsHidden)` gives the reserved rects (strip, function line, status, banner, both columns, hint, footer) and named free slots; views receive it via `IStepView::OnLayout` and declare their overlays via a pure `OverlayRects`, so collisions are checked without a GPU. Long lines are ellipsised or wrapped instead of being cut mid-glyph. Fixes the E02 collisions (the "unavailable" box at `{12,34}` over the function line; the level readout at `(W-470, 100)` under the invariant column) and the E04 ones (guard banner at `(16,108)` and the bottom-left "unavailable" panel under the narration column). The other 10 examples have not been checked yet; the test checks them (Difficulty: Medium, Effort: Medium — `include/nosp/render/example/HudLayout.hpp`, `src/render/example/HudLayout.cpp`, `src/render/example/ExampleShell.cpp`, `src/examples/*/*Example.cpp`, `tests/render/test_hud_layout.cpp`) — plan: [`.ignore/implementation/plan_example_hud_overlay_layout.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_example_hud_overlay_layout.md) (Stage 1, Item 1)
+  - **Depends on:** `example-step-player-framework`. Coordinate the snapshot regeneration with `invariant-not-applicable-status`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `hud-layout-contract`: `Rect`, `HudLayout`, `ComputeHudLayout` reproducing today's literals at 1280×720.
+    - [ ] `font-width-calibration`: measure the default-font max advance at sizes 11–18 (hidden window, `smoke` label), freeze it as `TextWidthUpperBound`, add `FitText`.
+    - [ ] `view-overlay-migration`: `OnLayout` + `OverlayRects` for 12 examples + the self-test; no literal HUD coordinates left.
+    - [ ] `panel-text-fitting`: ellipsis or two-line wrap, plus "+N more" instead of silent clipping.
+    - [ ] `layout-review`: regenerate snapshots, view them, and write `LAYOUT_REVIEW.md`.
+  - **Test Suite (HTP):**
+    - `U`: 50 resolutions × 2 panel states: no reserved/slot intersection; the 1280×720 literals are pinned.
+    - `G`: 13 views × steps × resolutions: 0 overlay/reserved and 0 overlay/overlay intersections; the seeded old E02 box is caught.
+    - `U`: `FitText` edge cases.
+    - `V`: font calibration.
+    - `D`: snapshots deterministic.
+    - `N`: 0 allocations with TAB toggles.
+    - `E`: `LAYOUT_REVIEW.md`.
+  - **Done when:** no overlay collides with the shell or with another overlay at any tested resolution, no literal HUD coordinates remain in `src/examples/**`, no text is cut mid-glyph, and the reviewed snapshots confirm it.
+
+- [ ] **neural-index-demo-bunny-instances**: Replace `NOSPNeuralIndexDemo`'s 500 `mt19937` random boxes (`NOSPNeuralIndexDemo.cpp:35-50`, the last `BuildSyntheticScene` in `src/`) with bunny instances from `test-scene-generator` (4 distributions, 1k / 10k). Draw the actual bunny per visible instance (capped and labelled). Label the HUD honestly ("dominant-axis heuristic, no network"). Replace the element-wise parity loop, which undercounts shifted mismatches, with a set-exact `|A △ B|` against `BruteForceIndex`. A missing mesh exits 2 (Difficulty: Low, Effort: Medium — `src/spatial/NOSPNeuralIndexDemo.cpp`, `src/spatial/NeuralIndexDemoScene.hpp`, `tests/spatial/test_neural_index_demo_scene.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_neural_index_demo_bunny_instances.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_neural_index_demo_bunny_instances.md) (Stage 1, Item 1)
+  - **Depends on:** `test-scene-generator` (not implemented as of 2026-10-07: no `SceneGenerator.hpp`). **Split out of** `neural-index-real-predictor` → `demo-on-bunny-instances`, so the scene lands without waiting for the predictor; the predictor switch stays in that entry.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `window-free-scene-builder`: `BuildBunnyInstanceScene(SceneSpec, error)` and `CompareVisibleSets`.
+    - [ ] `demo-migration`: delete `BuildSyntheticScene`; `D` / `C` keys; capped bunny draws; honest HUD; exit 2 on a missing mesh.
+    - [ ] `allowlist-cleanup`: remove this demo's placeholder allowlist row, if one exists.
+  - **Test Suite (HTP):**
+    - `U`: 4 distributions × 2 sizes × 3 seeds: counts, AABB containment (64 instances each), same-seed byte equality; `CompareVisibleSets` on 4 crafted cases, including the shifted element.
+    - `I`: oracle parity `|A△B| == 0` on 2 sizes × 64 frusta × view-depth on/off.
+    - `N`: missing mesh → empty + error, exit 2.
+    - `G`: 0 `BuildSyntheticScene` in `src/`.
+    - `D`: deterministic `worldBounds`.
+    - `V`: `smoke_nosp_neural_index_demo`.
+    - `E`: `neural_index_demo_bunny_instances.md` with measured frame times at 1k / 10k.
+  - **Done when:** the demo shows real bunny instances, states that its partitioner is a heuristic, holds set-exact oracle parity on every tested frustum, and fails loudly without the asset.
+
+- [ ] **section-i-examples-closure-gate**: Turn "section I stays unticked until `pipeline_e2e` exists" into a checklist.
+  - A closure table maps each of the 18 section-I sub-tasks to the CTests or artifacts that tick it, or to its blocking entry. Each tick needs a fresh, dated, cited Evidence line.
+  - E06 and E08 gain `--dataset` / `--audit-csv` overrides, matching E09's `--run-dir`, so the examples can verify a run's **own** artifacts. Today they read fixed `.ignore/benchmark_results/` files.
+  - `pipeline_e2e` gains stage 11: E06 / E08 / E09 `--verify-all-levels` on the run's artifacts, plus a tamper case that must turn red.
+  - Parents tick only after that.
+
+  (Difficulty: Low, Effort: Medium — `.ignore/todo/todo.md` section I, `src/render/example/models/{CollectionLoop,HeadroomAudit}Model.cpp`, `src/examples/{data_collection,training_evaluation}/*.cpp`, `tools/pipeline/tests/test_e2e.py`) — plan: [`.ignore/implementation/plan_section_i_examples_closure_gate.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_section_i_examples_closure_gate.md) (Stage 1, Item 1)
+  - **Depends on:** `pipeline-e2e-acceptance-suite` (stage 11), `pipeline-runner-orchestrator` (run directory layout); per-row blockers: `invariant-not-applicable-status`, `example-hud-overlay-layout`, `demo-scenedraw-helper-migration`, `split-family-registry`, `neural-index-real-predictor`, `test-scene-generator`, `dataset-fingerprint-chain`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `closure-table`: the row-by-row table in the plan, with every named test confirmed by `ctest -N`.
+    - [ ] `artifact-overrides`: `--dataset` / `--audit-csv` for E06 / E08; a missing or corrupt file → exit 2, never a fallback.
+    - [ ] `e2e-stage-11`: positive run plus the 1-byte tamper case.
+    - [ ] `tick-pass`: run whenever a blocker closes; tick only rows that are green on a fresh build, and mirror the ticks.
+  - **Test Suite (HTP):**
+    - `I`: stage 11 exits 0 for E06 / E08 / E09 on the run's artifacts.
+    - `N`: the tamper case turns E06 red; missing or truncated overrides → exit 2.
+    - `D`: without overrides, E06 stays at 40 / 200 and E08 at 5,006 / 30,036.
+    - `G`: every ticked box has a dated, cited Evidence line.
+    - `E`: Result blocks updated at each tick pass.
+  - **Done when:** every section-I sub-task is ticked with evidence or names its blocker, stage 11 is green with the tamper case red, and then the three section-I entries are ticked.
 
 ### J. Partitioner gradient: learn which cached structure (and depth) to use per view (2026-10-06)
 
