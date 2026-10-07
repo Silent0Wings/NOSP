@@ -142,6 +142,15 @@ struct MeshLoadResult {
 /// should treat that as an error, not fall back to a synthetic mesh.
 [[nodiscard]] MeshLoadResult LoadBunnyMesh(const std::string& startDir = {});
 
+/// The canonical bunny for interactive demos: loaded through LoadBunnyMesh,
+/// centred on its vertex AABB and uniformly scaled so the largest extent equals
+/// \p targetExtent (the framing every demo's former private loader applied).
+/// Returns an EMPTY vector -- and prints why to stderr -- when the asset is
+/// missing or unreadable: there is no synthetic fallback (audit_20261006-182259,
+/// W4: this replaces eight private OBJ parsers, seven of which silently
+/// substituted synthetic geometry).
+[[nodiscard]] std::vector<spatial::Triangle> LoadDemoBunnyNormalized(float targetExtent = 3.0f);
+
 // ---------------------------------------------------------------------------
 // Normalization
 // ---------------------------------------------------------------------------

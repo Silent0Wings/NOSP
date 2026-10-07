@@ -1,0 +1,5 @@
+# Exceptions to tests/lint/test_examples_real_code_path.py.
+# One per line:  relative/path:IDENTIFIER -- justification -- owner (backlog entry)
+# A hit not listed here fails the lint; a listed line with no matching hit
+# fails too (stale exception). Empty on purpose: no example currently
+# re-implements or substitutes pipeline code (audit_20261006-182259, W3).

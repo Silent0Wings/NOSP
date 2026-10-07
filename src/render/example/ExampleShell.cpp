@@ -1,0 +1,734 @@
+// ExampleShell -- see include/nosp/render/example/ExampleShell.hpp.
+//
+// Order of operations that the CLI contract depends on:
+//   1. parse the flags (a bad value exits 3 before anything else happens),
+//   2. resolve and load the mesh (a bad mesh exits 2 with NO window and NO
+//      synthetic fallback),
+//   3. validate the model-dependent values (unknown level / start-step past the
+//      end exit 3),
+//   4. only then create a window (or, for --verify, never create one).
+
+#include "nosp/render/example/ExampleShell.hpp"
+
+#include "nosp/render/example/InvariantPanel.hpp"
+#include "nosp/render/example/NarrationPanel.hpp"
+#include "nosp/render/example/PipelineStrip.hpp"
+
+#include "raylib.h"
+#include "rlgl.h" // rlDrawRenderBatchActive: flush the batched frame before reading pixels
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <system_error>
+#include <vector>
+
+namespace nosp::render::example {
+
+namespace {
+
+// ---------------------------------------------------------------------------
+// Flags
+// ---------------------------------------------------------------------------
+
+bool ParseDoubleValue(const char* text, double& out) noexcept {
+    if (text == nullptr || *text == '\0') return false;
+    char* end = nullptr;
+    const double value = std::strtod(text, &end);
+    if (end == text || end == nullptr || *end != '\0') return false;
+    out = value;
+    return true;
+}
+
+bool ParseUnsignedValue(const char* text, unsigned long long& out) noexcept {
+    if (text == nullptr || *text == '\0') return false;
+    if (text[0] == '-') return false; // strtoull would wrap a negative value
+    char* end = nullptr;
+    const unsigned long long value = std::strtoull(text, &end, 10);
+    if (end == text || end == nullptr || *end != '\0') return false;
+    out = value;
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// Snapshot writing
+// ---------------------------------------------------------------------------
+
+void WriteJsonString(std::ostream& os, std::string_view text) {
+    os << '"';
+    for (const char raw : text) {
+        const unsigned char c = static_cast<unsigned char>(raw);
+        switch (c) {
+            case '"': os << "\\\""; break;
+            case '\\': os << "\\\\"; break;
+            case '\b': os << "\\b"; break;
+            case '\f': os << "\\f"; break;
+            case '\n': os << "\\n"; break;
+            case '\r': os << "\\r"; break;
+            case '\t': os << "\\t"; break;
+            default:
+                if (c < 0x20) {
+                    char escape[8];
+                    std::snprintf(escape, sizeof(escape), "\\u%04x", static_cast<unsigned>(c));
+                    os << escape;
+                } else {
+                    os << raw;
+                }
+                break;
+        }
+    }
+    os << '"';
+}
+
+std::string FormatDouble(double value) {
+    char buffer[64];
+    std::snprintf(buffer, sizeof(buffer), "%.9g", value);
+    return buffer;
+}
+
+/// The snapshot envelope. Deterministic by construction: fixed key order, no
+/// timestamp, no pointer, no unordered iteration and a fixed float format, so
+/// the same step serialises byte-identically across runs.
+void WriteSnapshotJson(std::ostream& os, const ExampleShellConfig& config,
+                       const IStepModel& model, const StepPlayer& player,
+                       const NarrationSink& narration, const InvariantRegistry& invariants) {
+    const StepInfo info = model.Describe(player.Level(), player.StepIndex());
+
+    os << "{\n";
+    os << "  \"schema\": \"nosp.example.snapshot\",\n";
+    os << "  \"version\": 1,\n";
+    os << "  \"example\": ";
+    WriteJsonString(os, config.exampleId);
+    os << ",\n";
+    os << "  \"step\": " << player.StepIndex() << ",\n";
+    os << "  \"step_count\": " << player.StepCount() << ",\n";
+    os << "  \"level\": " << player.Level() << ",\n";
+    os << "  \"level_name\": ";
+    WriteJsonString(os, model.LevelName(player.Level()));
+    os << ",\n";
+    os << "  \"stage\": ";
+    WriteJsonString(os, info.stage);
+    os << ",\n";
+    os << "  \"function\": ";
+    WriteJsonString(os, info.function);
+    os << ",\n";
+    os << "  \"delay_ms\": " << FormatDouble(player.DelayMs()) << ",\n";
+    os << "  \"paused\": " << (player.Paused() ? "true" : "false") << ",\n";
+    os << "  \"failed_step\": ";
+    if (player.FailedStep() == StepPlayer::kNoStep) {
+        os << "null";
+    } else {
+        os << player.FailedStep();
+    }
+    os << ",\n";
+    os << "  \"model\": ";
+    model.WriteSnapshotJson(os);
+    os << ",\n";
+    os << "  \"narration\": ";
+    narration.WriteJsonArray(os);
+    os << ",\n";
+    os << "  \"invariants\": [";
+    for (std::size_t i = 0; i < invariants.ResultCount(); ++i) {
+        const InvariantResult& result = invariants.Result(i);
+        os << (i == 0 ? "\n    { " : ",\n    { ");
+        os << "\"name\": ";
+        WriteJsonString(os, result.name);
+        os << ", \"ok\": " << (result.ok ? "true" : "false") << ", \"detail\": ";
+        WriteJsonString(os, result.detail);
+        os << ", \"step\": " << result.step << " }";
+    }
+    os << (invariants.ResultCount() == 0 ? "]\n}\n" : "\n  ]\n}\n");
+}
+
+struct ShellRuntime {
+    const ExampleShellConfig* config = nullptr;
+    const ExampleShell::Options* options = nullptr;
+    IStepModel* model = nullptr;
+    IStepView* view = nullptr;
+    StepPlayer* player = nullptr;
+    InvariantRegistry* invariants = nullptr;
+    NarrationSink* narration = nullptr;
+    std::ostream* out = nullptr;
+    std::ostream* err = nullptr;
+    /// TAB toggles the side panels so the 3D scene can be seen unobstructed.
+    mutable bool hidePanels = false;
+};
+
+bool WriteSnapshot(const ShellRuntime& rt, std::string& jsonPath, std::string& pngPath) {
+    if (rt.options->snapshotDir.empty()) return false;
+
+    std::error_code ec;
+    std::filesystem::create_directories(rt.options->snapshotDir, ec);
+    if (ec) {
+        *rt.err << rt.config->exampleId << ": cannot create snapshot directory '"
+                << rt.options->snapshotDir << "': " << ec.message() << "\n";
+        return false;
+    }
+
+    const std::string base = rt.options->snapshotDir + "/" + rt.config->exampleId + "_step" +
+                             std::to_string(rt.player->StepIndex());
+    jsonPath = base + ".json";
+    pngPath = base + ".png";
+
+    std::ofstream json(jsonPath, std::ios::binary | std::ios::trunc);
+    if (!json) {
+        *rt.err << rt.config->exampleId << ": cannot write snapshot '" << jsonPath << "'\n";
+        return false;
+    }
+    WriteSnapshotJson(json, *rt.config, *rt.model, *rt.player, *rt.narration, *rt.invariants);
+    json.flush();
+    json.close();
+
+    // Report where the snapshot went on stdout rather than in the panel footer:
+    // the footer is part of the rendered frame, and a footer that names the output
+    // directory would make two captures of the same step in different directories
+    // differ in pixels for a reason that has nothing to do with the simulation.
+    *rt.out << rt.config->exampleId << ": wrote snapshot " << jsonPath;
+    if (IsWindowReady()) *rt.out << " (+ .png)";
+    *rt.out << "\n";
+    rt.out->flush();
+
+    if (IsWindowReady()) {
+        // Inside the frame, before EndDrawing swaps buffers: the screenshot must
+        // read the framebuffer that was just drawn. Every `Draw*` call is still
+        // queued in rlgl's render batch at this point and `TakeScreenshot` does a
+        // raw `glReadPixels`, so the batch has to be flushed first or the PNG
+        // would contain only the cleared background.
+        rlDrawRenderBatchActive();
+        TakeScreenshot(pngPath.c_str());
+    }
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// Panels
+// ---------------------------------------------------------------------------
+
+void DrawHelpOverlay(const ExampleShellConfig& config, int width, int height) {
+    const float panelWidth = 560.0f;
+    const float panelHeight = 168.0f;
+    const Rectangle area{ (static_cast<float>(width) - panelWidth) * 0.5f,
+                          static_cast<float>(height) - panelHeight - 12.0f, panelWidth,
+                          panelHeight };
+    DrawRectangleRec(area, Color{ 14, 16, 22, 235 });
+    DrawRectangleLinesEx(area, 1.0f, Color{ 90, 100, 120, 255 });
+
+    DrawText("keys", static_cast<int>(area.x + 10.0f), static_cast<int>(area.y + 8.0f), 15,
+             Color{ 150, 200, 255, 255 });
+    const char* lines[] = {
+        "Space pause/resume        N or -> step forward        B or <- step back",
+        "+ / -   halve / double the delay        [ / ]  step level",
+        "Home restart        End run to completion        S snapshot",
+        "H toggle this help        TAB hide panels      ESC quit",
+    };
+    float y = area.y + 28.0f;
+    for (const char* line : lines) {
+        DrawText(line, static_cast<int>(area.x + 12.0f), static_cast<int>(y), 13,
+                 Color{ 214, 220, 232, 255 });
+        y += 18.0f;
+    }
+    DrawText(config.title, static_cast<int>(area.x + 12.0f), static_cast<int>(y + 8.0f), 13,
+             Color{ 140, 146, 160, 255 });
+}
+
+void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
+    if (!IsWindowReady()) return;
+
+    const int width = GetScreenWidth();
+    const int height = GetScreenHeight();
+    const StepInfo info = rt.model->Describe(rt.player->Level(), rt.player->StepIndex());
+
+    // Pipeline strip across the top; it labels the stage the model is running.
+    PipelineStrip::Draw(info.stage, info.function, Rectangle{ 8.0f, 6.0f,
+                                                              static_cast<float>(width) - 16.0f,
+                                                              26.0f });
+
+    // The step index and the total are always on screen.
+    const std::string_view levelName = rt.model->LevelName(rt.player->Level());
+    char status[320];
+    std::snprintf(status, sizeof(status),
+                  "step %zu / %zu   level %u '%.*s'   delay %.0f ms   %s   stage '%.*s'",
+                  rt.player->StepIndex() + 1, rt.player->StepCount(), rt.player->Level(),
+                  static_cast<int>(levelName.size()), levelName.data(), rt.player->DelayMs(),
+                  rt.player->Paused() ? "PAUSED" : "running",
+                  static_cast<int>(info.stage.size()), info.stage.data());
+    DrawText(status, 12, 62, 16, Color{ 226, 232, 244, 255 });
+
+    if (const InvariantResult* failure = rt.player->Failure()) {
+        char banner[320];
+        std::snprintf(banner, sizeof(banner),
+                      "RED INVARIANT '%.*s' at step %zu -- auto-advance paused: %.*s",
+                      static_cast<int>(failure->name.size()), failure->name.data(),
+                      rt.player->FailedStep(), static_cast<int>(failure->detail.size()),
+                      failure->detail.data());
+        DrawText(banner, 12, 84, 16, Color{ 255, 120, 120, 255 });
+    }
+
+    // Layout (snapshot review 2026-10-07): the 3D scene is what the user came to
+    // watch, so the panels are two NARROW side columns -- narration on the left,
+    // invariants on the right, the latter only over the upper part so the
+    // examples' own bottom-right plots (cost curves etc.) stay visible -- and
+    // the centre is left free. Text is clipped to its column; TAB hides both.
+    if (!rt.hidePanels) {
+        const float panelTop = 106.0f;
+        const float fullHeight = std::max(40.0f, static_cast<float>(height) - panelTop - 26.0f);
+        const float colWidth =
+            std::clamp(static_cast<float>(width) * 0.26f, 260.0f, 440.0f);
+        const Rectangle narrationArea{ 8.0f, panelTop, colWidth, fullHeight };
+        const Rectangle invariantArea{ static_cast<float>(width) - 8.0f - colWidth, panelTop,
+                                       colWidth, std::max(40.0f, fullHeight * 0.55f) };
+        const bool flash = std::fmod(GetTime(), 0.8) < 0.4;
+        BeginScissorMode(static_cast<int>(narrationArea.x), static_cast<int>(narrationArea.y),
+                         static_cast<int>(narrationArea.width), static_cast<int>(narrationArea.height));
+        NarrationPanel::Draw(*rt.narration, narrationArea);
+        EndScissorMode();
+        BeginScissorMode(static_cast<int>(invariantArea.x), static_cast<int>(invariantArea.y),
+                         static_cast<int>(invariantArea.width), static_cast<int>(invariantArea.height));
+        InvariantPanel::Draw(*rt.invariants, invariantArea, rt.player->FailedStep(), flash);
+        EndScissorMode();
+    }
+    DrawText("H keys   TAB panels", 12, height - 38, 13, Color{ 150, 156, 170, 255 });
+
+    // Bottom status: which files `S` writes. Deliberately does NOT name the
+    // output directory -- that path is echoed on stdout when a snapshot is
+    // written, and keeping it out of the frame keeps the rendered pixels a
+    // function of the simulation alone, so two captures of the same step in two
+    // different directories are byte-identical.
+    if (!rt.options->snapshotDir.empty()) {
+        char footer[320];
+        std::snprintf(footer, sizeof(footer), "S -> %s_step<k>.json + .png",
+                      rt.config->exampleId);
+        DrawText(footer, 12, height - 20, 13, Color{ 150, 156, 170, 255 });
+    }
+
+    if (showHelp) DrawHelpOverlay(*rt.config, width, height);
+}
+
+// ---------------------------------------------------------------------------
+// --verify (headless: no window is created on this path)
+// ---------------------------------------------------------------------------
+
+int RunVerify(const ShellRuntime& rt) {
+    // Levels to walk (audit_20261006-182259, B2): --step-level N is honoured,
+    // and --verify-all-levels walks every level the model declares -- the old
+    // code silently ran level 0 whatever was asked.
+    const std::uint32_t levelCount = std::max<std::uint32_t>(1u, rt.model->LevelCount());
+    std::vector<std::uint32_t> levels;
+    if (rt.options->verifyAllLevels) {
+        for (std::uint32_t lv = 0; lv < levelCount; ++lv) levels.push_back(lv);
+    } else {
+        levels.push_back(rt.options->level);
+    }
+
+    std::ostream& out = *rt.out;
+    char line[768];
+    std::size_t totalSteps = 0;
+    std::size_t checks = 0;
+    std::size_t failures = 0;
+    std::string failureReport;
+
+    for (const std::uint32_t level : levels) {
+        if (rt.player->Level() != level) rt.player->SetLevel(level);
+        const std::size_t steps = rt.model->StepCount(level);
+        const std::string_view levelName = rt.model->LevelName(level);
+        if (steps == 0) {
+            *rt.err << rt.config->exampleId << ": --verify: level " << level << " '"
+                    << levelName << "' has no steps\n";
+            return ExampleShell::kExitVerifyFailed;
+        }
+        std::snprintf(line, sizeof(line), "verify %s: level %u '%.*s', %zu steps x %zu invariants\n",
+                      rt.config->exampleId, level, static_cast<int>(levelName.size()),
+                      levelName.data(), steps, rt.invariants->Count());
+        out << line;
+        out << "  step invariant                            result detail\n";
+
+        for (std::size_t k = 0; k < steps; ++k) {
+            // The player evaluates exactly the registry the on-screen panel draws.
+            rt.player->SeekTo(k);
+            for (std::size_t r = 0; r < rt.invariants->ResultCount(); ++r) {
+                const InvariantResult& result = rt.invariants->Result(r);
+                ++checks;
+                std::snprintf(line, sizeof(line), "  %6zu %-36.*s %-6s %.*s\n", k,
+                              static_cast<int>(result.name.size()), result.name.data(),
+                              result.ok ? "ok" : "RED",
+                              static_cast<int>(result.detail.size()), result.detail.data());
+                out << line;
+                if (!result.ok) {
+                    ++failures;
+                    std::snprintf(line, sizeof(line),
+                                  "FAIL invariant '%.*s' at level %u step %zu: %.*s\n",
+                                  static_cast<int>(result.name.size()), result.name.data(), level,
+                                  k, static_cast<int>(result.detail.size()), result.detail.data());
+                    failureReport += line;
+                }
+            }
+        }
+        totalSteps += steps;
+    }
+
+    if (failures == 0) {
+        std::snprintf(line, sizeof(line), "VERIFY OK (%zu steps, %zu checks, 0 red, %zu level(s))\n",
+                      totalSteps, checks, levels.size());
+        out << line;
+        out.flush();
+        return ExampleShell::kExitOk;
+    }
+
+    out << failureReport;
+    std::snprintf(line, sizeof(line),
+                  "VERIFY FAILED: %zu red invariant(s) in %zu checks over %zu steps\n", failures,
+                  checks, totalSteps);
+    out << line;
+    out.flush();
+    return ExampleShell::kExitVerifyFailed;
+}
+
+// ---------------------------------------------------------------------------
+// Interactive / --smoke window loop
+// ---------------------------------------------------------------------------
+
+int RunWindowed(const ShellRuntime& rt) {
+    const ExampleShellConfig& config = *rt.config;
+    const ExampleShell::Options& options = *rt.options;
+    StepPlayer& player = *rt.player;
+
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
+    InitWindow(config.width, config.height, config.title);
+    if (!IsWindowReady()) {
+        *rt.err << config.exampleId << ": could not create a window\n";
+        return ExampleShell::kExitMeshUnavailable;
+    }
+    SetTargetFPS(60);
+    rt.view->OnResize(GetScreenWidth(), GetScreenHeight());
+
+    const bool smoke = options.smokeSteps >= 0;
+    const int smokeFrames = smoke ? std::max(options.smokeSteps, 1) : 0;
+
+    // Help starts CLOSED (snapshot review 2026-10-07): it covered the scene.
+    bool showHelp = false;
+    bool capturePending = false;
+    std::size_t shownStep = StepPlayer::kNoStep;
+    std::uint32_t shownLevel = 0xFFFFFFFFu;
+    bool narrationDirty = true;
+    std::string snapshotJson;
+    std::string snapshotPng;
+    int frame = 0;
+
+    while (true) {
+        if (smoke) {
+            if (frame >= smokeFrames) break;
+        } else if (WindowShouldClose()) {
+            break;
+        }
+
+        if (!smoke && IsKeyPressed(KEY_ESCAPE)) break;
+
+        // ---- input ----
+        if (IsKeyPressed(KEY_SPACE)) player.TogglePaused();
+        if (IsKeyPressed(KEY_N) || IsKeyPressed(KEY_RIGHT)) player.StepForward();
+        if (IsKeyPressed(KEY_B) || IsKeyPressed(KEY_LEFT)) player.StepBack();
+        if (IsKeyPressed(KEY_EQUAL) || IsKeyPressed(KEY_KP_ADD)) player.NudgeDelay(+1);
+        if (IsKeyPressed(KEY_MINUS) || IsKeyPressed(KEY_KP_SUBTRACT)) player.NudgeDelay(-1);
+        if (IsKeyPressed(KEY_LEFT_BRACKET) || IsKeyPressed(KEY_RIGHT_BRACKET)) {
+            const std::uint32_t levelCount = std::max<std::uint32_t>(1u, player.LevelCount());
+            const std::uint32_t delta = IsKeyPressed(KEY_RIGHT_BRACKET) ? 1u : levelCount - 1u;
+            player.SetLevel((player.Level() + delta) % levelCount);
+        }
+        if (IsKeyPressed(KEY_HOME)) player.Restart();
+        if (IsKeyPressed(KEY_END) && player.StepCount() > 0) {
+            player.SeekTo(player.StepCount() - 1);
+        }
+        if (IsKeyPressed(KEY_H)) showHelp = !showHelp;
+        if (IsKeyPressed(KEY_TAB)) rt.hidePanels = !rt.hidePanels;
+        if (IsKeyPressed(KEY_S) && !options.snapshotDir.empty()) capturePending = true;
+
+        // ---- advance ----
+        if (smoke) {
+            // One step per frame: a deterministic walk through the whole example
+            // with no dependence on frame timing.
+            if (!player.Finished()) player.StepForward();
+        } else {
+            player.Tick(static_cast<double>(GetFrameTime()) * 1000.0);
+        }
+
+        if (player.StepIndex() != shownStep || player.Level() != shownLevel) {
+            shownStep = player.StepIndex();
+            shownLevel = player.Level();
+            narrationDirty = true;
+        }
+        if (narrationDirty) {
+            rt.player->Narrate(*rt.narration);
+            narrationDirty = false;
+        }
+
+        if (smoke && frame + 1 >= smokeFrames && !options.snapshotDir.empty()) {
+            capturePending = true;
+        }
+
+        // ---- draw ----
+        BeginDrawing();
+        ClearBackground(Color{ 22, 24, 30, 255 });
+        rt.view->Draw(*rt.model, player, *rt.narration, *rt.invariants);
+        DrawShellHud(rt, showHelp);
+        if (capturePending) {
+            capturePending = false;
+            if (WriteSnapshot(rt, snapshotJson, snapshotPng)) {
+                rt.view->OnSnapshot(*rt.model, player);
+            }
+        }
+        EndDrawing();
+
+        ++frame;
+    }
+
+    // Deterministic teardown, in order: the view releases GPU resources while
+    // the GL context still exists, then the window closes. "SMOKE OK" is printed
+    // only after both, so a crash while unloading a Model/Mesh fails the gate.
+    rt.view->OnShutdown();
+    CloseWindow();
+
+    if (smoke) {
+        *rt.out << "SMOKE OK\n";
+        rt.out->flush();
+    }
+    return ExampleShell::kExitOk;
+}
+
+} // namespace
+
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+
+int ExampleShell::ParseArgs(int argc, char** argv, Options& out, std::string& error) {
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view flag(argv[i]);
+        const auto missingValue = [&](const char* what) {
+            error = std::string(flag) + ": missing value for " + what;
+            return kExitBadCli;
+        };
+
+        if (flag == "--smoke") {
+            if (i + 1 >= argc) return missingValue("--smoke");
+            unsigned long long steps = 0;
+            if (!ParseUnsignedValue(argv[++i], steps)) {
+                error = "--smoke " + std::string(argv[i]) + ": expected a non-negative step count";
+                return kExitBadCli;
+            }
+            out.smokeSteps = static_cast<int>(std::min<unsigned long long>(steps, 1000000ull));
+        } else if (flag == "--verify") {
+            out.verify = true;
+        } else if (flag == "--verify-all-levels") {
+            out.verify = true;
+            out.verifyAllLevels = true;
+        } else if (flag == "--help" || flag == "-h") {
+            out.help = true;
+        } else if (flag == "--delay-ms") {
+            if (i + 1 >= argc) return missingValue("--delay-ms");
+            const char* text = argv[++i];
+            double value = 0.0;
+            if (!ParseDoubleValue(text, value) || value < StepPlayer::kMinDelayMs ||
+                value > StepPlayer::kMaxDelayMs) {
+                error = "--delay-ms " + std::string(text) + ": expected a value in [0, 10000]";
+                return kExitBadCli;
+            }
+            out.delayMs = value;
+        } else if (flag == "--step-level") {
+            if (i + 1 >= argc) return missingValue("--step-level");
+            const char* text = argv[++i];
+            unsigned long long value = 0;
+            if (!ParseUnsignedValue(text, value) || value > 0xFFFFFFFFull) {
+                error = "--step-level " + std::string(text) + ": expected a non-negative level index";
+                return kExitBadCli;
+            }
+            out.level = static_cast<std::uint32_t>(value);
+        } else if (flag == "--start-step") {
+            if (i + 1 >= argc) return missingValue("--start-step");
+            const char* text = argv[++i];
+            unsigned long long value = 0;
+            if (!ParseUnsignedValue(text, value)) {
+                error = "--start-step " + std::string(text) + ": expected a non-negative step index";
+                return kExitBadCli;
+            }
+            out.startStep = static_cast<std::size_t>(value);
+        } else if (flag == "--seed") {
+            if (i + 1 >= argc) return missingValue("--seed");
+            const char* text = argv[++i];
+            unsigned long long value = 0;
+            if (!ParseUnsignedValue(text, value)) {
+                error = "--seed " + std::string(text) + ": expected a non-negative integer";
+                return kExitBadCli;
+            }
+            out.seed = static_cast<std::uint64_t>(value);
+        } else if (flag == "--snapshot-dir") {
+            if (i + 1 >= argc) return missingValue("--snapshot-dir");
+            out.snapshotDir = argv[++i];
+        } else if (flag == "--mesh") {
+            if (i + 1 >= argc) return missingValue("--mesh");
+            out.mesh = argv[++i];
+        } else {
+            error = "unknown flag '" + std::string(flag) + "'";
+            return kExitBadCli;
+        }
+    }
+    return kExitOk;
+}
+
+nosp::render::MeshLoadResult ExampleShell::LoadRequestedMesh(const std::string& spec) {
+    using namespace nosp::render;
+    if (spec.empty()) {
+        return LoadBunnyMesh();
+    }
+    // Absolute, working-directory-relative or repository-relative path.
+    const std::string resolved = ResolveAssetPath(spec);
+    if (!resolved.empty()) {
+        return LoadObjMesh(resolved);
+    }
+    // A bare catalog name resolves under external/3d/.
+    if (spec.find_first_of("/\\") == std::string::npos) {
+        const std::string catalog = ResolveAssetPath(std::string("external/3d/") + spec);
+        if (!catalog.empty()) {
+            return LoadObjMesh(catalog);
+        }
+    }
+    return MeshLoadResult{};
+}
+
+void ExampleShell::PrintUsage(const ExampleShellConfig& config, std::ostream& out) {
+    out << config.title << " (" << config.exampleId << ")\n"
+        << "  --smoke N          run N frames, one step each, then print SMOKE OK (exit 0)\n"
+        << "  --verify           headless: every step of --step-level (default 0), every invariant,\n"
+        << "                     exit 1 on red\n"
+        << "  --verify-all-levels  headless: like --verify, but walks every step of EVERY level\n"
+        << "  --delay-ms N       auto-advance delay in ms, 0..10000 (default 500)\n"
+        << "  --step-level N     step granularity level (default 0)\n"
+        << "  --start-step N     first step shown (default 0)\n"
+        << "  --seed N           model seed (default 0)\n"
+        << "  --snapshot-dir D   write D/" << config.exampleId
+        << "_step<k>.{json,png} on S, and at the end of --smoke\n"
+        << "  --mesh NAME|PATH   OBJ path or catalog name; default: the canonical bunny\n"
+        << "  --help             this message\n"
+        << "keys: SPACE pause  N/RIGHT step  B/LEFT back  +/- delay  [/] level  "
+           "Home restart  End finish  S snapshot  H help  ESC quit\n";
+}
+
+int ExampleShell::Run(int argc, char** argv, IStepModel& model, IStepView& view) {
+    const ExampleShellConfig config{};
+    return Run(argc, argv, model, view, config, nullptr);
+}
+
+int ExampleShell::Run(int argc, char** argv, IStepModel& model, IStepView& view,
+                      const ExampleShellConfig& config, IExampleHost* host) {
+    return RunWithStreams(argc, argv, model, view, config, host, std::cout, std::cerr);
+}
+
+int ExampleShell::RunWithStreams(int argc, char** argv, IStepModel& model, IStepView& view,
+                                 const ExampleShellConfig& config, IExampleHost* host,
+                                 std::ostream& out, std::ostream& err) {
+    Options options;
+    std::string parseError;
+    const int parseRc = ParseArgs(argc, argv, options, parseError);
+    if (parseRc != kExitOk) {
+        err << config.exampleId << ": " << parseError << "\n";
+        PrintUsage(config, err);
+        return parseRc;
+    }
+    if (options.help) {
+        PrintUsage(config, out);
+        return kExitOk;
+    }
+
+    // --- 1. Real geometry only, resolved before any window exists. ---
+    const std::string requested =
+        options.mesh.empty() ? std::string(nosp::render::kBunnyAssetRelativePath) : options.mesh;
+    nosp::render::MeshLoadResult mesh = LoadRequestedMesh(options.mesh);
+    if (!mesh.ok || mesh.mesh.Empty()) {
+        err << config.exampleId << ": cannot load mesh '" << requested
+            << "': not found, unreadable, or it contains no triangles.\n"
+            << config.exampleId
+            << ": refusing to open a window and refusing to substitute synthetic geometry "
+               "(exit "
+            << kExitMeshUnavailable << ").\n";
+        return kExitMeshUnavailable;
+    }
+    if (options.mesh.empty() &&
+        mesh.mesh.TriangleCount() != nosp::render::kBunnyTriangleCount) {
+        err << config.exampleId << ": the canonical bunny at '" << mesh.path << "' has "
+            << mesh.mesh.TriangleCount() << " triangles, but the pinned identity is "
+            << nosp::render::kBunnyTriangleCount
+            << "; refusing to render a drifted asset (exit " << kExitMeshUnavailable << ").\n";
+        return kExitMeshUnavailable;
+    }
+    if (host != nullptr) {
+        host->SetSeed(options.seed);
+        if (!host->SetMesh(std::move(mesh.mesh), mesh.path)) {
+            err << config.exampleId << ": the model rejected mesh '" << mesh.path << "' (exit "
+                << kExitMeshUnavailable << ").\n";
+            return kExitMeshUnavailable;
+        }
+    }
+
+    // --- 2. Model-dependent CLI values. ---
+    const std::uint32_t levelCount = model.LevelCount();
+    if (levelCount == 0) {
+        err << config.exampleId << ": the model declares no step levels\n";
+        return kExitBadCli;
+    }
+    if (options.level >= levelCount) {
+        err << config.exampleId << ": --step-level " << options.level
+            << ": unknown level (the model has " << levelCount << " levels, 0.."
+            << (levelCount - 1) << ")\n";
+        return kExitBadCli;
+    }
+    const std::size_t stepCount = model.StepCount(options.level);
+    if (options.startStep >= stepCount) {
+        err << config.exampleId << ": --start-step " << options.startStep
+            << ": past the end of level " << options.level << " (" << stepCount
+            << " steps, indices ";
+        if (stepCount == 0) {
+            err << "none)\n";
+        } else {
+            err << "0.." << (stepCount - 1) << ")\n";
+        }
+        return kExitBadCli;
+    }
+
+    // --- 3. Wire the player, the panels and the invariants. ---
+    InvariantRegistry invariants;
+    model.RegisterInvariants(invariants);
+
+    StepPlayer player(model);
+    player.BindInvariants(invariants);
+    player.SetDelayMs(options.delayMs);
+    if (options.level != player.Level()) player.SetLevel(options.level);
+    player.SetPaused(config.startPaused);
+    player.Restart();
+    if (options.startStep != 0) player.SeekTo(options.startStep);
+
+    NarrationSink narration;
+    player.Narrate(narration);
+
+    ShellRuntime runtime{};
+    runtime.config = &config;
+    runtime.options = &options;
+    runtime.model = &model;
+    runtime.view = &view;
+    runtime.player = &player;
+    runtime.invariants = &invariants;
+    runtime.narration = &narration;
+    runtime.out = &out;
+    runtime.err = &err;
+
+    if (options.verify) {
+        return RunVerify(runtime);
+    }
+    return RunWindowed(runtime);
+}
+
+} // namespace nosp::render::example

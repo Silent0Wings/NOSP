@@ -15,15 +15,18 @@
 
 #include "nosp/render/MeshAsset.hpp"
 
+#include <algorithm>
 #include <array>
 #include <charconv>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <utility>
 #include <system_error>
 #include <vector>
 
@@ -310,6 +313,35 @@ MeshLoadResult LoadBunnyMesh(const std::string& startDir) {
     const std::string resolved = ResolveBunnyAssetPath(startDir);
     if (resolved.empty()) return MeshLoadResult{};
     return LoadObjMesh(resolved);
+}
+
+std::vector<spatial::Triangle> LoadDemoBunnyNormalized(float targetExtent) {
+    MeshLoadResult loaded = LoadBunnyMesh();
+    if (!loaded.ok || loaded.mesh.triangles.empty() || loaded.mesh.positions.empty()) {
+        std::fprintf(stderr,
+                     "canonical mesh unavailable: %s (run scripts/setup_dependencies.ps1); "
+                     "refusing to substitute synthetic geometry\n",
+                     kBunnyAssetRelativePath);
+        return {};
+    }
+    // Same framing the demos' former private loaders computed: the AABB of ALL
+    // `v` records, centred at the origin, largest extent -> targetExtent.
+    Vector3 minP{ 1e9f, 1e9f, 1e9f };
+    Vector3 maxP{ -1e9f, -1e9f, -1e9f };
+    for (const Vector3& v : loaded.mesh.positions) {
+        minP.x = std::min(minP.x, v.x); minP.y = std::min(minP.y, v.y); minP.z = std::min(minP.z, v.z);
+        maxP.x = std::max(maxP.x, v.x); maxP.y = std::max(maxP.y, v.y); maxP.z = std::max(maxP.z, v.z);
+    }
+    const Vector3 c{ (minP.x + maxP.x) * 0.5f, (minP.y + maxP.y) * 0.5f, (minP.z + maxP.z) * 0.5f };
+    const float extent = std::max({ maxP.x - minP.x, maxP.y - minP.y, maxP.z - minP.z });
+    const float scale = (extent > 1e-6f) ? (targetExtent / extent) : 1.0f;
+    std::vector<spatial::Triangle> tris = std::move(loaded.mesh.triangles);
+    for (auto& t : tris) {
+        t.v0 = { (t.v0.x - c.x) * scale, (t.v0.y - c.y) * scale, (t.v0.z - c.z) * scale };
+        t.v1 = { (t.v1.x - c.x) * scale, (t.v1.y - c.y) * scale, (t.v1.z - c.z) * scale };
+        t.v2 = { (t.v2.x - c.x) * scale, (t.v2.y - c.y) * scale, (t.v2.z - c.z) * scale };
+    }
+    return tris;
 }
 
 // ---------------------------------------------------------------------------

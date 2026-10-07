@@ -165,10 +165,12 @@ if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
     # configure; POST_BUILD-free on purpose so it also covers targets that are
     # up to date.
     if(WIN32 AND EXISTS "${ONNX_DLL}")
+        # build/examples/ itself holds no executable any more: examples live in
+        # category sub-folders, which cmake/NospExamples.cmake supplies with the
+        # DLL (audit_20261006-182259, W7: the flat copy was a stale leftover).
         foreach(_nosp_dll_dir
                 "${CMAKE_BINARY_DIR}/tests"
-                "${CMAKE_BINARY_DIR}/bin"
-                "${CMAKE_BINARY_DIR}/examples")
+                "${CMAKE_BINARY_DIR}/bin")
             file(MAKE_DIRECTORY "${_nosp_dll_dir}")
             file(COPY "${ONNX_DLL}" DESTINATION "${_nosp_dll_dir}")
         endforeach()
@@ -710,47 +712,53 @@ endif()
 # -----------------------------------------------------------------------------
 # Interactive Demos & Examples
 # -----------------------------------------------------------------------------
+# Every target below is declared through nosp_add_example() (plan_examples_
+# category_folders.md stage 2 item 1), so its category, output folder, smoke test
+# and manifest row come from one place. Sources, INCLUDE_DIRS and
+# SYSTEM_INCLUDE_DIRS are byte-for-byte what each add_executable() had before;
+# LIBS is omitted everywhere because every one of these demos linked exactly
+# raylib (+ winmm on Windows), which is the helper's documented default.
+# -----------------------------------------------------------------------------
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/examples")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/examples")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/examples")
 
 # Orbit Rig Debug Demo (own main(); excluded from NOSP_CORE_SOURCES above)
-add_executable(nosp_orbit_demo
-    src/camera/OrbitRigDemo.cpp
-    src/camera/OrbitRig.cpp
+# TITLE/SUMMARY/KEYS are the text of the dashboard.html card this target already
+# had; they move here so the category, the folder, the smoke test and the card
+# are all declared once (plan_examples_category_folders.md section 2, rule 1).
+nosp_add_example(nosp_orbit_demo
+    CATEGORY "Camera & Rig"
+    TITLE "Camera Orbit Rig & Pose Sampler"
+    SUMMARY "3D orbital camera rig visualizer rendering generated viewpoints on spherical shells around the Stanford Bunny. Displays camera pose markers, orientation lines to the target centroid, and active camera frustum viewing edges."
+    KEYS "LEFT/RIGHT or N/P Cycle Pose, R Auto/Manual Radius, Mouse Drag Orbit, Mouse Wheel Zoom"
+    SOURCES
+        src/camera/OrbitRigDemo.cpp
+        src/camera/OrbitRig.cpp
+        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
-target_include_directories(nosp_orbit_demo PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/external
-)
-target_link_libraries(nosp_orbit_demo PRIVATE raylib)
-if(WIN32)
-    target_link_libraries(nosp_orbit_demo PRIVATE winmm)
-endif()
 
 # -----------------------------------------------------------------------------
 # Evaluator Interactive Demo (own main(); Demo glob filter keeps it out of nosp_app)
 # plan_nosp_evaluator_demo.md
 # -----------------------------------------------------------------------------
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/OptimalSliceEvaluatorDemo.cpp")
-    add_executable(nosp_evaluator_demo
-        src/spatial/OptimalSliceEvaluatorDemo.cpp
-        src/spatial/OptimalSliceEvaluator.cpp
-        src/spatial/MeshSplitter.cpp
-        src/spatial/SplitConstrainedBuilder.cpp
-        src/spatial/TraversalKernel.cpp
-        src/spatial/ViewAlignedSplitter.cpp
-        src/camera/OrbitRig.cpp
-        src/camera/ViewpointMetricProfiler.cpp
+    nosp_add_example(nosp_evaluator_demo
+        CATEGORY "Spatial Indexing"
+        TITLE "Optimal Slice Evaluator"
+        SUMMARY "Interactive ground-truth slice optimizer making the SAH evaluation loop visible. Renders orbital camera poses, cached frustum ray grids, candidate split-plane quads cutting geometry, and live cost-curve sweeps across X/Y/Z axes."
+        KEYS "LEFT/RIGHT Orbit Pose, 1/2/3 Select Axis X/Y/Z, ,/. Offset t, SPACE Jump to Best, TAB Ray Grid"
+        SOURCES
+            src/spatial/OptimalSliceEvaluatorDemo.cpp
+            src/spatial/OptimalSliceEvaluator.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/TraversalKernel.cpp
+            src/spatial/ViewAlignedSplitter.cpp
+            src/camera/OrbitRig.cpp
+            src/camera/ViewpointMetricProfiler.cpp
+            src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
     )
-    target_include_directories(nosp_evaluator_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_evaluator_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_evaluator_demo PRIVATE winmm)
-    endif()
 endif()
 
 # -----------------------------------------------------------------------------
@@ -762,119 +770,104 @@ endif()
 # General quick-look mesh viewer: any catalog mesh (external/3d, assets/models)
 # or OBJ path via --mesh, loaded through the shared MeshAsset CPU loader.
 if(NOSP_MESH_ASSET_SOURCES)
-    add_executable(nosp_mesh_viewer
-        src/render/MeshViewerDemo.cpp
-        ${NOSP_MESH_ASSET_SOURCES}
+    nosp_add_example(nosp_mesh_viewer
+        CATEGORY "Render Engine"
+        TITLE "Mesh Viewer"
+        SUMMARY "General quick-look viewer for any repository mesh. Loads external/3d and assets/models geometry through the shared MeshAsset CPU loader (extension-agnostic, so *.obj.txt works), with flat shading baked from face normals and no synthetic fallback: an unloadable mesh is an error."
+        KEYS "Mouse Drag Orbit, Mouse Wheel Zoom, N/P Next/Previous Mesh, W Wireframe, B Bounding Box, SPACE Pause, ESC Quit"
+        SOURCES
+            src/render/MeshViewerDemo.cpp
+            ${NOSP_MESH_ASSET_SOURCES}
     )
-    target_include_directories(nosp_mesh_viewer PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_mesh_viewer PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_mesh_viewer PRIVATE winmm)
-    endif()
 endif()
 
 # Mesh Splitter & Geometry Classification (plan_mesh_slicing_engine.md)
-add_executable(nosp_slice_demo
-    src/spatial/MeshSplitterDemo.cpp
-    src/spatial/MeshSplitter.cpp
+nosp_add_example(nosp_slice_demo
+    CATEGORY "Spatial Indexing"
+    TITLE "Mesh Slicing & Polygon Clipping"
+    SUMMARY "Interactive mesh splitter demonstrator. A movable cutting plane cuts a two-cluster triangle scene, coloring primitives by centroid side, calculating child AABBs and SAH surface areas, and running Sutherland-Hodgman polygon clipping on straddling triangles."
+    KEYS "1/2/3 Select Split Axis X/Y/Z, ,/. Offset t in [0,1], TAB Toggle Straddler Clipping View"
+    SOURCES
+        src/spatial/MeshSplitterDemo.cpp
+        src/spatial/MeshSplitter.cpp
+        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
-target_include_directories(nosp_slice_demo PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/external
-)
-target_link_libraries(nosp_slice_demo PRIVATE raylib)
-if(WIN32)
-    target_link_libraries(nosp_slice_demo PRIVATE winmm)
-endif()
 
 # Spatial Partition & Frustum Visualizer (plan_partition_gizmo_visualizer.md)
-add_executable(nosp_partition_gizmo_demo
-    src/render/PartitionGizmoDemo.cpp
-    src/render/PartitionGizmoVisualizer.cpp
+nosp_add_example(nosp_partition_gizmo_demo
+    CATEGORY "Render Engine"
+    TITLE "Spatial Partition 3D Gizmo"
+    SUMMARY "Comprehensive 3D spatial partitioning visualizer rendering wireframe AABBs, oriented split planes, camera trajectory splines, and camera viewing frustum with live green (visible) vs red (culled) classification."
+    KEYS "B Toggle Boxes, P Split Planes, F Frustum Wireframe, T Trajectory Spline, Mouse Orbit"
+    SOURCES
+        src/render/PartitionGizmoDemo.cpp
+        src/render/PartitionGizmoVisualizer.cpp
+        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
-target_include_directories(nosp_partition_gizmo_demo PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/external
-)
-target_link_libraries(nosp_partition_gizmo_demo PRIVATE raylib)
-if(WIN32)
-    target_link_libraries(nosp_partition_gizmo_demo PRIVATE winmm)
-endif()
 
 # Neural Runtime & Dynamic Adaptation (stub predictor; no ONNX link)
-add_executable(nosp_neural_runtime_demo
-    src/neural/NeuralRuntimeDemo.cpp
-    src/neural/DynamicPartitionController.cpp
-    src/neural/PoseTensorEncoder.cpp
-    src/spatial/SplitConstrainedBuilder.cpp
-    src/spatial/MeshSplitter.cpp
-    src/spatial/TraversalKernel.cpp
-    src/spatial/OptimalSliceEvaluator.cpp
-    src/spatial/ViewAlignedSplitter.cpp
-    src/camera/OrbitRig.cpp
-    src/camera/ViewpointMetricProfiler.cpp
+nosp_add_example(nosp_neural_runtime_demo
+    CATEGORY "Neural Runtime"
+    TITLE "Neural Runtime & Dynamic Controller"
+    SUMMARY "End-to-end neural spatial partition pipeline. Encodes 7D camera poses into Fourier features via PoseTensorEncoder, infers optimal split axis and continuous offset, and performs split-constrained BVH builds vs baseline SAH ground truth."
+    KEYS "LEFT/RIGHT Cycle Orbit Pose, TAB Toggle Model1 vs BaselineSAH, ESC Clean Exit"
+    SOURCES
+        src/neural/NeuralRuntimeDemo.cpp
+        src/neural/DynamicPartitionController.cpp
+        src/neural/PoseTensorEncoder.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/camera/OrbitRig.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
-target_include_directories(nosp_neural_runtime_demo PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/external
-)
-target_link_libraries(nosp_neural_runtime_demo PRIVATE raylib)
-if(WIN32)
-    target_link_libraries(nosp_neural_runtime_demo PRIVATE winmm)
-endif()
 
 # 2D Telemetry & Profiling Overlay (plan_telemetry_overlay_hud.md)
-add_executable(nosp_telemetry_hud_demo
-    src/render/TelemetryHudDemo.cpp
-    src/render/TelemetryOverlayHUD.cpp
+nosp_add_example(nosp_telemetry_hud_demo
+    CATEGORY "Render Engine"
+    TITLE "Telemetry Overlay HUD & Profiling"
+    SUMMARY "Real-time engine telemetry dashboard displaying live FPS, frame times, synthesized query latencies, neural inference times, and rolling performance graphs (FPS, query latency histogram, headroom % tracking)."
+    KEYS "F1/H Toggle Telemetry Card, G Toggle Graph Panel, TAB Cycle Backend Name, Mouse Orbit"
+    SOURCES
+        src/render/TelemetryHudDemo.cpp
+        src/render/TelemetryOverlayHUD.cpp
+        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
-target_include_directories(nosp_telemetry_hud_demo PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/external
-)
-target_link_libraries(nosp_telemetry_hud_demo PRIVATE raylib)
-if(WIN32)
-    target_link_libraries(nosp_telemetry_hud_demo PRIVATE winmm)
-endif()
 
 # Oriented Coordinate Transforms & PCA Splits (plan_pca_oriented_partitioner.md)
-add_executable(nosp_oriented_split_demo
-    src/spatial/OrientedSplitDemo.cpp
-    src/spatial/PCAOrientedIndex.cpp
-    src/spatial/OrientedTreeWrapper.cpp
-    src/spatial/BruteForceIndex.cpp
+nosp_add_example(nosp_oriented_split_demo
+    CATEGORY "Spatial Indexing"
+    TITLE "Oriented Split & PCA Partition"
+    SUMMARY "Non-axis-aligned spatial partitioning demonstrator comparing PCA-oriented hierarchical bounding boxes (depth-colored with split hints) against an arbitrary rotated local coordinate frame with interactive pitch/yaw controls and live frustum culling."
+    KEYS "TAB Toggle PCA vs Oriented, Q/E Yaw Normal (Y), W/S Pitch Normal (X), R Reset to +Z"
+    SOURCES
+        src/spatial/OrientedSplitDemo.cpp
+        src/spatial/PCAOrientedIndex.cpp
+        src/spatial/OrientedTreeWrapper.cpp
+        src/spatial/BruteForceIndex.cpp
+        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
-target_include_directories(nosp_oriented_split_demo PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/external
-)
-target_link_libraries(nosp_oriented_split_demo PRIVATE raylib)
-if(WIN32)
-    target_link_libraries(nosp_oriented_split_demo PRIVATE winmm)
-endif()
 # -----------------------------------------------------------------------------
 # Viewpoint cost profiling & frustum-ray heatmaps (Task 21). Headless metrics
 # come from ViewpointMetricProfiler (inverse view-projection unprojection);
 # this target only visualizes them.
 # -----------------------------------------------------------------------------
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/ViewpointProfilerDemo.cpp")
-    add_executable(nosp_viewpoint_profiler_demo
-        src/camera/ViewpointProfilerDemo.cpp
-        src/camera/OrbitRig.cpp
-        src/camera/ViewpointMetricProfiler.cpp
-        src/spatial/TraversalKernel.cpp
+    nosp_add_example(nosp_viewpoint_profiler_demo
+        CATEGORY "Camera & Rig"
+        TITLE "Viewpoint Metric Profiler & Heatmap"
+        SUMMARY "Frustum ray grid profiler displaying in real time an M x M ray grid, depth/hit heatmaps over the grid, continuous split-plane cost curves per axis with best-split markers, and spherical viewpoint hit statistics."
+        KEYS "R Resample Jitter Seed, SPACE Pause Orbit, G Cycle Grid (16->32->64), UP/DOWN Density"
+        SOURCES
+            src/camera/ViewpointProfilerDemo.cpp
+            src/camera/OrbitRig.cpp
+            src/camera/ViewpointMetricProfiler.cpp
+            src/spatial/TraversalKernel.cpp
+            src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
     )
-    target_include_directories(nosp_viewpoint_profiler_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_viewpoint_profiler_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_viewpoint_profiler_demo PRIVATE winmm)
-    endif()
 endif()
 
 # -----------------------------------------------------------------------------
@@ -882,19 +875,16 @@ endif()
 # resampled path; the smoother itself is a pure-math core module.
 # -----------------------------------------------------------------------------
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/TrajectorySmootherDemo.cpp")
-    add_executable(nosp_trajectory_smoother_demo
-        src/camera/TrajectorySmootherDemo.cpp
-        src/camera/TrajectorySmoother.cpp
-        src/camera/OrbitRig.cpp
+    nosp_add_example(nosp_trajectory_smoother_demo
+        CATEGORY "Camera & Rig"
+        TITLE "Catmull-Rom Trajectory Smoother"
+        SUMMARY "Camera trajectory interpolation demonstrator. Generates discrete OrbitPose samples, fits a continuous Catmull-Rom spline curve with arc-length reparameterization, and animates a smooth camera fly-through along the path."
+        KEYS "SPACE Pause/Resume Animation, LEFT/RIGHT Scrub Parameter t Along Path, ESC Quit"
+        SOURCES
+            src/camera/TrajectorySmootherDemo.cpp
+            src/camera/TrajectorySmoother.cpp
+            src/camera/OrbitRig.cpp
     )
-    target_include_directories(nosp_trajectory_smoother_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_trajectory_smoother_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_trajectory_smoother_demo PRIVATE winmm)
-    endif()
 endif()
 
 # -----------------------------------------------------------------------------
@@ -902,35 +892,35 @@ endif()
 # backend so the registry can switch between them at runtime.
 # -----------------------------------------------------------------------------
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkGuiDemo.cpp")
-    add_executable(nosp_benchmark_gui_demo
-        src/benchmark/BenchmarkGuiDemo.cpp
-        src/spatial/BruteForceIndex.cpp
-        src/spatial/UniformGridIndex.cpp
-        src/spatial/OctreeIndex.cpp
-        src/spatial/BVHIndex.cpp
-        src/spatial/PCAOrientedIndex.cpp
-        src/render/TelemetryOverlayHUD.cpp
-        src/render/PartitionGizmo.cpp
-        # PartitionGizmo.cpp's view-depth code calls into the spatial splitter
-        # (ClampViewDepthT/ComputeViewDepthInterval/BuildViewDepthSplit/DepthAt in
-        # ViewAlignedSplitter.cpp, which needs MeshSplitter.cpp). Both must be
-        # linked here or the whole-object MinGW link leaves unresolved symbols.
-        src/spatial/ViewAlignedSplitter.cpp
-        src/spatial/MeshSplitter.cpp
+    # INCLUDE_DIRS / SYSTEM_INCLUDE_DIRS are exactly the ones this target used
+    # before the migration: external/Octree/include is a normal include dir,
+    # while the sparse_spatial_hash and bvh headers are third-party (-isystem).
+    nosp_add_example(nosp_benchmark_gui_demo
+        CATEGORY "Benchmark"
+        TITLE "Benchmark GUI Comparison"
+        SUMMARY "Live side-by-side performance comparison of the 5 spatial-partitioning backends (BruteForce, UniformGrid, Octree, BVH, PCAOriented) on dynamic boxes with rolling latency graphs, memory bars, culling meter, and interactive toggle UI."
+        KEYS "1..5 Backends, TAB Orbit Mode, +/- Instance Count (500..20k), P Pause, R Reset, H HUD"
+        INCLUDE_DIRS
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+        SYSTEM_INCLUDE_DIRS
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
+        SOURCES
+            src/benchmark/BenchmarkGuiDemo.cpp
+            src/spatial/BruteForceIndex.cpp
+            src/spatial/UniformGridIndex.cpp
+            src/spatial/OctreeIndex.cpp
+            src/spatial/BVHIndex.cpp
+            src/spatial/PCAOrientedIndex.cpp
+            src/render/TelemetryOverlayHUD.cpp
+            src/render/PartitionGizmo.cpp
+            # PartitionGizmo.cpp's view-depth code calls into the spatial splitter
+            # (ClampViewDepthT/ComputeViewDepthInterval/BuildViewDepthSplit/DepthAt in
+            # ViewAlignedSplitter.cpp, which needs MeshSplitter.cpp). Both must be
+            # linked here or the whole-object MinGW link leaves unresolved symbols.
+            src/spatial/ViewAlignedSplitter.cpp
+            src/spatial/MeshSplitter.cpp
     )
-    target_include_directories(nosp_benchmark_gui_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
-    )
-    target_include_directories(nosp_benchmark_gui_demo SYSTEM PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
-    )
-    target_link_libraries(nosp_benchmark_gui_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_benchmark_gui_demo PRIVATE winmm)
-    endif()
 endif()
 
 # -----------------------------------------------------------------------------
@@ -941,56 +931,47 @@ endif()
 
 # 2D Lambert equal-area viewpoint radar HUD (Item 1.1)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/ViewpointRadarDemo.cpp")
-    add_executable(nosp_viewpoint_radar_demo
-        src/render/ViewpointRadarDemo.cpp
-        src/render/ViewpointRadar.cpp
-        src/camera/OrbitRig.cpp
+    nosp_add_example(nosp_viewpoint_radar_demo
+        CATEGORY "Camera & Rig"
+        TITLE "2D Lambert Viewpoint Coverage Radar"
+        SUMMARY "2D Lambert azimuthal equal-area projection radar HUD. Displays 256 Fibonacci-sphere training viewpoints on a circular unit disc with live camera heading cone, FOV blip, and out-of-bounds trajectory warnings."
+        KEYS "SPACE Pause Orbit, H Toggle Radar HUD, G Toggle Orbit Rings, TAB Cycle Layers, R Reset"
+        SOURCES
+            src/render/ViewpointRadarDemo.cpp
+            src/render/ViewpointRadar.cpp
+            src/camera/OrbitRig.cpp
     )
-    target_include_directories(nosp_viewpoint_radar_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_viewpoint_radar_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_viewpoint_radar_demo PRIVATE winmm)
-    endif()
 endif()
 
 # DrawMeshInstanced 10,000+ instance stress demo (Item 1.2)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/InstancedRendererDemo.cpp")
-    add_executable(nosp_instanced_renderer_demo
-        src/render/InstancedRendererDemo.cpp
-        src/render/InstancedRenderer.cpp
-        src/camera/OrbitRig.cpp
+    nosp_add_example(nosp_instanced_renderer_demo
+        CATEGORY "Render Engine"
+        TITLE "Instanced Renderer Stress Test"
+        SUMMARY "High-throughput hardware-instanced mesh submission stress test. Spawns 10,000+ instances in a 100x100x100 volume, evaluates frustum culling against camera, and submits chunks via DrawMeshInstanced (up to 8,192/batch) with zero heap allocations."
+        KEYS "SPACE Pause Auto-sweep, H Telemetry HUD, G Toggle Gizmos, TAB Render Mode, WASD Pan Rig"
+        SOURCES
+            src/render/InstancedRendererDemo.cpp
+            src/render/InstancedRenderer.cpp
+            src/camera/OrbitRig.cpp
     )
-    target_include_directories(nosp_instanced_renderer_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_instanced_renderer_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_instanced_renderer_demo PRIVATE winmm)
-    endif()
 endif()
 
 # Interactive preset switcher showcase (Item 1.3)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/ViewerPresetsDemo.cpp")
-    add_executable(nosp_viewer_presets_demo
-        src/render/ViewerPresetsDemo.cpp
-        src/render/ViewerPresets.cpp
-        src/render/ViewpointRadar.cpp
-        src/render/TelemetryOverlayHUD.cpp
-        src/render/PartitionGizmoVisualizer.cpp
-        src/camera/OrbitRig.cpp
+    nosp_add_example(nosp_viewer_presets_demo
+        CATEGORY "Render Engine"
+        TITLE "Interactive Viewer Presets Switcher"
+        SUMMARY "Unified interactive preset switcher cycling between Orbit Inspection, Spatial Partition, and Telemetry HUD modes behind one ViewerController, driven by synthetic telemetry and hotkey overlay guide."
+        KEYS "1/2/3 Switch Preset, TAB Cycle Presets, SPACE Pause Evolution, H Help Guide, G Gizmos"
+        SOURCES
+            src/render/ViewerPresetsDemo.cpp
+            src/render/ViewerPresets.cpp
+            src/render/ViewpointRadar.cpp
+            src/render/TelemetryOverlayHUD.cpp
+            src/render/PartitionGizmoVisualizer.cpp
+            src/camera/OrbitRig.cpp
     )
-    target_include_directories(nosp_viewer_presets_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_viewer_presets_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_viewer_presets_demo PRIVATE winmm)
-    endif()
 endif()
 
 # -----------------------------------------------------------------------------
@@ -1002,103 +983,114 @@ endif()
 
 # View-adaptive dual sub-volume + oracle parity visualizer (Item 2.1)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
-    add_executable(nosp_neural_index_demo
-        src/spatial/NOSPNeuralIndexDemo.cpp
-        src/spatial/NOSPNeuralIndex.cpp
-        src/spatial/BruteForceIndex.cpp
-        src/spatial/ViewAlignedSplitter.cpp
-        src/spatial/MeshSplitter.cpp
-        src/spatial/PartitionConfigSchema.cpp
-        src/camera/OrbitRig.cpp
+    nosp_add_example(nosp_neural_index_demo
+        CATEGORY "Spatial Indexing"
+        TITLE "Neural Spatial Index"
+        SUMMARY "NOSPNeuralIndex demo. Learned spatial index that classifies visibility against frustum planes as a drop-in SpatialIndex, compared live against BruteForceIndex ground truth."
+        KEYS "SPACE Pause Orbit, H Help, G Toggle Wireframe, TAB Toggle Mode, [ / ] View-Depth Offset, R Reset Camera"
+        SOURCES
+            src/spatial/NOSPNeuralIndexDemo.cpp
+            src/spatial/NOSPNeuralIndex.cpp
+            src/spatial/BruteForceIndex.cpp
+            src/spatial/ViewAlignedSplitter.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/PartitionConfigSchema.cpp
+            src/camera/OrbitRig.cpp
     )
-    target_include_directories(nosp_neural_index_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_neural_index_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_neural_index_demo PRIVATE winmm)
-    endif()
 endif()
 
 # Binned-SAH BVH hierarchy / level-of-detail wireframe visualizer (Item 2.2)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/TinyBVHDemo.cpp")
-    add_executable(nosp_tinybvh_demo
-        src/spatial/TinyBVHDemo.cpp
-        src/spatial/TinyBVHIndex.cpp
-        src/spatial/BruteForceIndex.cpp
-        src/spatial/PartitionConfigSchema.cpp
+    nosp_add_example(nosp_tinybvh_demo
+        CATEGORY "Spatial Indexing"
+        TITLE "TinyBVH Backend"
+        SUMMARY "TinyBVH spatial index backend demo. Ray-query traversal powered by tinybvh, benchmarked against the native NOSP partitions for build time and query latency."
+        KEYS "UP/DOWN Depth Level, R Reset, Mouse Drag Orbit, ESC Quit"
+        SOURCES
+            src/spatial/TinyBVHDemo.cpp
+            src/spatial/TinyBVHIndex.cpp
+            src/spatial/BruteForceIndex.cpp
+            src/spatial/PartitionConfigSchema.cpp
     )
-    target_include_directories(nosp_tinybvh_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_tinybvh_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_tinybvh_demo PRIVATE winmm)
-    endif()
 endif()
 
 # Continuous SAH vs neural-prediction efficiency ratio (eta) visualizer (Item 2.3)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/HeadroomEvaluatorDemo.cpp")
-    add_executable(nosp_headroom_evaluator_demo
-        src/spatial/HeadroomEvaluatorDemo.cpp
-        src/spatial/HeadroomEvaluator.cpp
+    # The one recategorization the plan sanctions (plan_examples_category_folders
+    # section 1.2 item 2): this demo scores PredictionRecords against
+    # GroundTruthViewRecords, i.e. it evaluates, it does not benchmark. The old
+    # "Benchmark" category is recorded in the manifest as moved_from so the
+    # dashboard can show where the card came from.
+    nosp_add_example(nosp_headroom_evaluator_demo
+        CATEGORY "Training & Evaluation"
+        MOVED_FROM "Benchmark"
+        TITLE "Headroom Evaluator"
+        SUMMARY "Headroom evaluation HUD. Compares PredictionRecords against GroundTruthViewRecords to quantify accuracy headroom, miss rates, and budget of the current spatial index configuration."
+        KEYS "SPACE Next View, TAB Cycle Axis Plot, R Re-seed (Jitter), H Toggle Help, ESC Quit"
+        SOURCES
+            src/spatial/HeadroomEvaluatorDemo.cpp
+            src/spatial/HeadroomEvaluator.cpp
     )
-    target_include_directories(nosp_headroom_evaluator_demo PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/external
-    )
-    target_link_libraries(nosp_headroom_evaluator_demo PRIVATE raylib)
-    if(WIN32)
-        target_link_libraries(nosp_headroom_evaluator_demo PRIVATE winmm)
-    endif()
 endif()
 
 # -----------------------------------------------------------------------------
-# Demo smoke tests (backlog: smoke-flag-coverage-across-demos). Every demo
-# executable supports the shared `--smoke <frames>` convention defined by
-# src/render/ViewpointRadarDemo.cpp: run FRAMES frames, take the clean-exit
-# path, print "SMOKE OK" after teardown. Each demo target gets one CTest entry
-# with a hard timeout and an output gate, so a demo that hangs or crashes on
-# startup fails the suite instead of wedging CI. The "SMOKE OK" marker is
-# printed after resource teardown, so a crash during shutdown fails the gate.
+# Demo smoke tests are registered by nosp_add_example() itself (see
+# cmake/NospExamples.cmake), so there is no hand-maintained list here any more.
+# Every example declared through the helper gets a smoke_<target> CTest running
+# `--smoke 30` from the source root with a "SMOKE OK" output gate; an example
+# added without the helper therefore cannot be smoked and fails
+# tests/lint/test_examples_manifest.py. The old NOSP_DEMO_SMOKE_TESTS variable
+# and its foreach loop were removed by plan_examples_category_folders.md
+# (stage 2 item 1).
+# -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# Example manifest lint (plan_examples_category_folders.md stage 3 item 1).
+# tests/lint/test_examples_manifest.py folds the three views of the examples --
+# the generated manifest, the executables on disk, and scripts/dashboard.html --
+# into one pass/fail check. Registered only when a Python 3 interpreter exists:
+# a missing interpreter is a SKIP, not a configure error, because every other
+# target in this project is C++ and must stay buildable without Python.
 # -----------------------------------------------------------------------------
 if(NOSP_BUILD_TESTS)
-    set(NOSP_DEMO_SMOKE_TESTS
-        nosp_orbit_demo
-        nosp_evaluator_demo
-        nosp_slice_demo
-        nosp_partition_gizmo_demo
-        nosp_neural_runtime_demo
-        nosp_telemetry_hud_demo
-        nosp_oriented_split_demo
-        nosp_viewpoint_profiler_demo
-        nosp_trajectory_smoother_demo
-        nosp_benchmark_gui_demo
-        nosp_viewpoint_radar_demo
-        nosp_instanced_renderer_demo
-        nosp_viewer_presets_demo
-        nosp_neural_index_demo
-        nosp_tinybvh_demo
-        nosp_headroom_evaluator_demo
-        nosp_mesh_viewer
-    )
-    foreach(demo_target IN LISTS NOSP_DEMO_SMOKE_TESTS)
-        if(TARGET ${demo_target})
-            set(smoke_test_name "smoke_${demo_target}")
-            # Run from the source root so external/3d/bunny.obj.txt resolves
-            # through the demos' first relative-path candidate.
-            add_test(NAME ${smoke_test_name}
-                COMMAND ${demo_target} --smoke 30
-                WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-            )
-            set_tests_properties(${smoke_test_name} PROPERTIES
-                TIMEOUT 120
-                PASS_REGULAR_EXPRESSION "SMOKE OK"
-            )
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME examples_manifest_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_examples_manifest.py"
+                    "${CMAKE_BINARY_DIR}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}"
+        )
+        set_tests_properties(examples_manifest_lint PROPERTIES
+            LABELS "lint"
+            TIMEOUT 120
+        )
+        message(STATUS "NOSP: examples_manifest_lint registered (Python3: ${Python3_EXECUTABLE})")
+
+        # audit_20261006-182259 W1/B5: the launcher contract + hardening, against
+        # the real server on a free localhost port.
+        if(WIN32)
+            add_test(NAME dashboard_launcher
+                COMMAND "${Python3_EXECUTABLE}"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_dashboard_launcher.py"
+                        "${CMAKE_CURRENT_SOURCE_DIR}")
+            set_tests_properties(dashboard_launcher PROPERTIES LABELS "lint" TIMEOUT 120)
         endif()
-    endforeach()
+        # audit_20261006-182259 W3: examples call the real pipeline code.
+        add_test(NAME examples_real_code_path
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_examples_real_code_path.py"
+                    "${CMAKE_CURRENT_SOURCE_DIR}")
+        set_tests_properties(examples_real_code_path PROPERTIES LABELS "lint" TIMEOUT 60)
+        # audit_20261006-182259 W2: manifest determinism across two configures.
+        add_test(NAME examples_manifest_deterministic
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_manifest_determinism.py"
+                    "${CMAKE_BINARY_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
+        set_tests_properties(examples_manifest_deterministic PROPERTIES LABELS "lint" TIMEOUT 600)
+    else()
+        message(STATUS "NOSP: Python3 interpreter not found -- examples_manifest_lint not registered")
+    endif()
 endif()
 
 # -----------------------------------------------------------------------------
