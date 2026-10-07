@@ -16,6 +16,7 @@
 
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/TelemetryOverlayHUD.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 
 #include "raylib.h"
 #include "raymath.h"
@@ -29,9 +30,12 @@
 #include <random>
 #include <vector>
 
+using nosp::render::ModelHandle;
 using nosp::render::TelemetryMetrics;
 using nosp::render::TelemetryOverlayConfig;
 using nosp::render::TelemetryOverlayHUD;
+using nosp::render::example::BuildTriangleModel;
+using nosp::render::example::HandleMouseOrbit;
 
 namespace {
 
@@ -91,76 +95,21 @@ void DrawHudHint(bool showHud, bool showGraphs, std::size_t backendIdx) {
              10, kScreenH - 22, 14, GOLD);
 }
 
-void HandleMouseOrbit(Camera3D& cam) {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) || IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
-        Vector2 delta = GetMouseDelta();
-        if (delta.x != 0.0f || delta.y != 0.0f) {
-            Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
-            float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-            if (radius < 1e-4f) radius = 1e-4f;
-            float yaw = std::atan2(v.z, v.x) - delta.x * 0.005f;
-            float pitch = std::asin(std::clamp(v.y / radius, -0.999f, 0.999f)) + delta.y * 0.005f;
-            pitch = std::clamp(pitch, -1.4f, 1.4f);
-
-            cam.position = {
-                cam.target.x + radius * std::cos(pitch) * std::cos(yaw),
-                cam.target.y + radius * std::sin(pitch),
-                cam.target.z + radius * std::cos(pitch) * std::sin(yaw)
-            };
-        }
-    }
-    float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) {
-        Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
-        float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-        radius = std::max(0.2f, radius - wheel * 0.4f);
-        Vector3 dir = Vector3Normalize(v);
-        cam.position = { cam.target.x + dir.x * radius, cam.target.y + dir.y * radius, cam.target.z + dir.z * radius };
-    }
-}
-
 // The canonical triangle type (same v0/v1/v2 layout the demo used locally), so
 // the shared loader feeds it directly (audit_20261006-182259 W4).
 using Triangle = nosp::spatial::Triangle;
-
-Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
-    if (tris.empty()) return { 0 };
-    Mesh mesh = { 0 };
-    mesh.vertexCount = static_cast<int>(tris.size() * 3);
-    mesh.triangleCount = static_cast<int>(tris.size());
-
-    mesh.vertices = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
-    mesh.normals = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
-
-    for (std::size_t i = 0; i < tris.size(); ++i) {
-        const auto& t = tris[i];
-        mesh.vertices[i * 9 + 0] = t.v0.x; mesh.vertices[i * 9 + 1] = t.v0.y; mesh.vertices[i * 9 + 2] = t.v0.z;
-        mesh.vertices[i * 9 + 3] = t.v1.x; mesh.vertices[i * 9 + 4] = t.v1.y; mesh.vertices[i * 9 + 5] = t.v1.z;
-        mesh.vertices[i * 9 + 6] = t.v2.x; mesh.vertices[i * 9 + 7] = t.v2.y; mesh.vertices[i * 9 + 8] = t.v2.z;
-
-        Vector3 edge1 = Vector3Subtract(t.v1, t.v0);
-        Vector3 edge2 = Vector3Subtract(t.v2, t.v0);
-        Vector3 n = Vector3Normalize(Vector3CrossProduct(edge1, edge2));
-
-        for (int k = 0; k < 3; ++k) {
-            mesh.normals[i * 9 + k * 3 + 0] = n.x;
-            mesh.normals[i * 9 + k * 3 + 1] = n.y;
-            mesh.normals[i * 9 + k * 3 + 2] = n.z;
-        }
-    }
-
-    UploadMesh(&mesh, false);
-    return LoadModelFromMesh(mesh);
-}
 
 } // namespace
 
 int main(int argc, char** argv) {
     int smokeFrames = -1;
+    const char* smokeShotPath = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
+            smokeShotPath = argv[++i];
         }
     }
 
@@ -212,7 +161,7 @@ int main(int argc, char** argv) {
         CloseWindow();
         return 2;
     }
-    Model bunnyModel = BuildModelFromTriangles(tris);
+    ModelHandle bunnyModel = BuildTriangleModel(tris, WHITE);
 
     while (!WindowShouldClose()) {
         HandleMouseOrbit(cam);
@@ -222,7 +171,7 @@ int main(int argc, char** argv) {
         if (IsKeyPressed(KEY_TAB)) backendIdx = (backendIdx + 1) % kBackendCount;
         if (IsKeyPressed(KEY_ESCAPE)) break;
 
-        const float dt = GetFrameTime();
+        const float dt = (smokeShotPath != nullptr) ? (1.0f / 60.0f) : GetFrameTime();
         time += dt;
 
         const double queryUs = 9.0 + 4.0 * sinf(time * 1.7f) + jitter(jit);
@@ -230,8 +179,10 @@ int main(int argc, char** argv) {
         const std::size_t visible = static_cast<std::size_t>(120.0 + 40.0 * sinf(time * 0.6f) + 0.5);
 
         TelemetryMetrics m;
-        m.fps = static_cast<float>(GetFPS());
-        m.frameTimeMs = double(GetFrameTime()) * 1000.0;
+        m.fps = (smokeShotPath != nullptr) ? 60.0f : static_cast<float>(GetFPS());
+        m.frameTimeMs = (smokeShotPath != nullptr)
+                            ? (1000.0 / 60.0)
+                            : double(GetFrameTime()) * 1000.0;
         m.queryLatencyUs = queryUs;
         m.neuralInferenceLatencyUs = neuralUs;
         m.boxTests = static_cast<std::uint64_t>(time * 12000.0);
@@ -255,9 +206,9 @@ int main(int argc, char** argv) {
 
         BeginMode3D(cam);
         DrawGrid(24, 1.0f);
-        if (bunnyModel.meshCount > 0) {
-            DrawModel(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
-            DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
+        if (bunnyModel.Valid()) {
+            DrawModel(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
+            DrawModelWires(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
         }
         for (const BoundingBox& b : boxes) {
             DrawBoundingBox(b, Color{ 60, 70, 90, 120 });
@@ -277,14 +228,18 @@ int main(int argc, char** argv) {
         }
 
         DrawHudHint(showHud, showGraphs, backendIdx);
-        DrawFPS(kScreenW - 90, 10);
+        if (smokeShotPath != nullptr) {
+            DrawText("60 FPS", kScreenW - 90, 10, 20, LIME);
+        } else {
+            DrawFPS(kScreenW - 90, 10);
+        }
         EndDrawing();
 
         ++frameIdx;
         if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
-    if (bunnyModel.meshCount > 0) UnloadModel(bunnyModel);
+    if (smokeFrames > 0 && smokeShotPath != nullptr) TakeScreenshot(smokeShotPath);
     CloseWindow();
 
     if (smokeFrames > 0) {

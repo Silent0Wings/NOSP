@@ -193,4 +193,63 @@ struct OrbitCameraState {
     return state.target + direction * state.distance;
 }
 
+// ---------------------------------------------------------------------------
+// Mouse-orbit input (pure, allocation-free, deterministic)
+// ---------------------------------------------------------------------------
+
+/// How the mouse wheel changes the orbit distance.
+enum class DollyMode : std::uint8_t {
+    Additive,        ///< `distance = max(minDistance, distance - wheel * dollyStep)`
+    Multiplicative,  ///< `distance = clamp(distance * (1 - wheel * dollyStep), ...)`
+};
+
+/// The tunables that make two otherwise-identical orbit handlers feel
+/// different. A "profile" is the whole set, so a demo switches feel by
+/// swapping one constant, never by re-pasting the handler.
+struct OrbitInputProfile {
+    std::uint8_t buttonMask = 0; ///< bit0 left, bit1 right, bit2 middle
+    float radiansPerPixel = 0.008f;
+    float pitchLimitRad = 85.0f * kDegToRad; ///< symmetric pitch clamp
+    DollyMode dolly = DollyMode::Multiplicative;
+    float dollyStep = 0.12f; ///< additive: distance per wheel step; multiplicative: fraction
+    float minDistance = 1.0e-3f;
+    float maxDistance = 1.0e6f;
+    /// Sign of the yaw drag, pinned by the parity test against the legacy demos'
+    /// verbatim handler. `OrbitCameraState::yawRad` is always measured from +Z,
+    /// but the legacy demos measure yaw from +X (`atan2(v.z, v.x)`). The two
+    /// conventions are `yawFromPlusZ = pi/2 - yawFromPlusX`, so a positive
+    /// `dx` (drag right) that DECREASES the +X yaw INCREASES the +Z yaw:
+    ///   * `+1.0f` -> legacy demos (yaw measured from +X);
+    ///   * `-1.0f` -> example framework (yaw measured from +Z).
+    float yawSign = -1.0f;
+};
+
+/// The legacy demos' exact mouse feel: left/right/middle all drag, 0.005 rad/px,
+/// pitch clamped to +-1.4 rad, additive dolly of 0.4/wheel-step floored at 0.2.
+inline constexpr OrbitInputProfile kLegacyDemoProfile{
+    0b111, 0.005f, 1.4f, DollyMode::Additive, 0.4f, 0.2f, 1.0e6f, +1.0f };
+
+/// The example framework's feel: left-drag only, 0.008 rad/px, pitch clamped to
+/// +-85 deg, multiplicative dolly of 0.12/wheel-step clamped to [1e-3, 1e6].
+inline constexpr OrbitInputProfile kExampleProfile{
+    0b001, 0.008f, 85.0f * kDegToRad, DollyMode::Multiplicative, 0.12f, 1.0e-3f, 1.0e6f, -1.0f };
+
+/// One frame of orbit input, decoupled from any window or mouse API so the
+/// transform is pure and testable.
+struct OrbitInput {
+    float dx = 0.0f;          ///< Mouse delta X in pixels this frame.
+    float dy = 0.0f;          ///< Mouse delta Y in pixels this frame.
+    float wheel = 0.0f;       ///< Mouse wheel movement this frame.
+    std::uint8_t buttonsDown = 0; ///< bit0 left, bit1 right, bit2 middle.
+};
+
+/// Apply one frame of mouse input to an orbit state under `profile`.
+///
+/// Pure: no Raylib call, no window, no allocation. Returns true when the state
+/// changed. `state.yawRad`/`pitchRad`/`distance` are mutated in place; the
+/// rotation runs before the dolly so a frame that both drags and dollies ends at
+/// the same state the legacy handler reaches (drag, then wheel on the result).
+[[nodiscard]] bool ApplyOrbitInput(OrbitCameraState& state, const OrbitInput& input,
+                                   const OrbitInputProfile& profile) noexcept;
+
 } // namespace nosp::render::example

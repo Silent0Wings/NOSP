@@ -275,7 +275,7 @@ void TestEveryStepIsGreen(CameraRaysModel& model) {
             player.SeekTo(k);
             for (std::size_t r = 0; r < invariants.ResultCount(); ++r) {
                 const InvariantResult& result = invariants.Result(r);
-                if (!result.ok) {
+                if (result.status == nosp::render::example::CheckStatus::Fail) {
                     std::fprintf(stderr, "FAIL level %u step %zu invariant '%.*s': %.*s\n", level,
                                  k, static_cast<int>(result.name.size()), result.name.data(),
                                  static_cast<int>(result.detail.size()), result.detail.data());

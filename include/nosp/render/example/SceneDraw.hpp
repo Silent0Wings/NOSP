@@ -20,8 +20,10 @@
 // `nosp::render::ModelHandle`, which calls `UnloadModel` exactly once in its
 // destructor, so no example has to remember the unload.
 
+#include "nosp/camera/OrbitRig.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/SceneDrawMath.hpp"
+#include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 
 #include <cstddef>
@@ -42,6 +44,9 @@ namespace nosp::render::example {
 }
 [[nodiscard]] inline BoundingBox ToBoundingBox(const Box3& box) noexcept {
     return BoundingBox{ ToVector3(box.min), ToVector3(box.max) };
+}
+[[nodiscard]] inline Plane3 ToPlane3(const nosp::spatial::SplitPlane& plane) noexcept {
+    return Plane3{ ToVec3(plane.normal), plane.d };
 }
 
 /// Unit forward vector of a Raylib camera: `normalize(target - position)`.
@@ -81,6 +86,24 @@ void ApplyOrbitCamera(const OrbitCameraState& state, Camera3D& camera) noexcept;
 /// ready. Rotation speed is in radians per pixel.
 bool HandleMouseOrbit(OrbitCameraState& state, float radiansPerPixel = 0.008f,
                       float dollyPerWheelStep = 0.12f) noexcept;
+
+/// Exact inverse of `ApplyOrbitCamera`: recovers an orbit state from a camera
+/// the way the legacy demos do. The distance is floored at 1e-4 and the pitch
+/// is read with the legacy `asin(clamp(v.y / r, -0.999, 0.999))` guard, so a
+/// `OrbitStateFromCamera` -> `ApplyOrbitInput(kLegacyDemoProfile)` ->
+/// `ApplyOrbitCamera` round-trip reproduces the legacy handler bit for bit.
+[[nodiscard]] OrbitCameraState OrbitStateFromCamera(const Camera3D& camera) noexcept;
+
+/// Profile-aware mouse orbit over a `Camera3D`, the shape the legacy demos used.
+/// Re-derives the state from the camera every call (never cached) so a demo that
+/// moves `cam.position` elsewhere (keyboard pose cycling) cannot desync. Requires
+/// a window; returns false (and leaves the camera untouched) when none is ready
+/// or when nothing changed.
+bool HandleMouseOrbit(Camera3D& camera,
+                      const OrbitInputProfile& profile = kLegacyDemoProfile) noexcept;
+
+/// Profile-aware mouse orbit over an `OrbitCameraState`. Requires a window.
+bool HandleMouseOrbit(OrbitCameraState& state, const OrbitInputProfile& profile) noexcept;
 
 // ---------------------------------------------------------------------------
 // Mesh -> Model
@@ -125,9 +148,22 @@ void SplitTrianglesByPlane(std::span<const nosp::spatial::Triangle> triangles,
 /// polyline. `thickness` widens the polyline.
 void DrawPlaneQuad(const Plane3& plane, const Box3& box, Color color, float thickness = 1.0f);
 
+/// Draw the `plane ∩ box` cross-section as a filled triangle fan (both windings,
+/// so it is visible from either side) plus a closed outline. This is the legacy
+/// demos' semi-transparent split-plane quad, hoisted.
+void DrawPlaneQuad(const Plane3& plane, const Box3& box, Color fill, Color edge,
+                   float thickness = 1.0f);
+
 /// Draw the 12 edges of a perspective frustum.
 void DrawFrustumWireframe(const Camera3D& camera, float aspect, float nearDist,
                           float farDist, Color color);
+
+/// Draw the legacy demos' camera "viewing cone" for an orbit pose: the four
+/// edges from `pose.position` to the corners of a plane `distFraction` of the
+/// way toward `pose.target`, plus that plane's four edges (8 lines total -- the
+/// legacy `DrawFrustumEdges` idiom). `aspect` is the plane width/height ratio.
+void DrawFrustumWireframe(const nosp::camera::OrbitPose& pose, float fovyDeg,
+                          float aspect, float distFraction, Color color);
 
 /// Draw a fan of rays from the camera through the near plane.
 void DrawRayFan(const Camera3D& camera, float aspect, float nearDist,

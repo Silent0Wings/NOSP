@@ -21,6 +21,7 @@
 #include <vector>
 
 using nosp::render::example::CheckResult;
+using nosp::render::example::CheckStatus;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::IExampleHost;
@@ -126,6 +127,57 @@ public:
               const InvariantRegistry&) override {}
 };
 
+/// A model whose registry holds one Pass and one n/a: the player must never
+/// auto-pause on the n/a result (plan §4 Stage 1).
+class NaModel final : public IStepModel, public IExampleHost {
+public:
+    [[nodiscard]] std::size_t StepCount(std::uint32_t) const override { return 8; }
+    [[nodiscard]] std::uint32_t LevelCount() const override { return 1; }
+    [[nodiscard]] std::string_view LevelName(std::uint32_t) const override { return "per-step"; }
+    void Reset() override {}
+    void Apply(std::uint32_t, std::size_t k) override { step_ = k; }
+    [[nodiscard]] bool Rewindable() const noexcept override { return true; }
+    void Narrate(NarrationSink& out) const override { out.FieldF("step", "%zu", step_ + 1); }
+    void RegisterInvariants(InvariantRegistry& reg) override {
+        reg.Add("passes", []() { return CheckResult::Pass("holds"); });
+        reg.Add("not applicable", []() { return CheckResult::NotApplicable("no data"); });
+    }
+    void WriteSnapshotJson(std::ostream& os) const override {
+        os << "{\"step\": " << step_ << "}";
+    }
+    [[nodiscard]] StepInfo Describe(std::uint32_t level, std::size_t) const override {
+        return StepInfo{ "na", "NaModel::Apply", level };
+    }
+    bool SetMesh(nosp::render::MeshData&&, std::string_view) override { return true; }
+
+private:
+    std::size_t step_ = 0;
+};
+
+/// A model with an invariant that is n/a on every step of every level, to pin
+/// the vacuity rule (plan §4 Stage 2 Item 3 / HTP `G`).
+class VacuityModel final : public IStepModel, public IExampleHost {
+public:
+    [[nodiscard]] std::size_t StepCount(std::uint32_t) const override { return 4; }
+    [[nodiscard]] std::uint32_t LevelCount() const override { return 2; }
+    [[nodiscard]] std::string_view LevelName(std::uint32_t level) const override {
+        return (level == 0) ? std::string_view("level-a") : std::string_view("level-b");
+    }
+    void Reset() override {}
+    void Apply(std::uint32_t, std::size_t) override {}
+    [[nodiscard]] bool Rewindable() const noexcept override { return true; }
+    void Narrate(NarrationSink& out) const override { out.Field("stage", "vacuity"); }
+    void RegisterInvariants(InvariantRegistry& reg) override {
+        reg.Add("always passes", []() { return CheckResult::Pass("holds"); });
+        reg.Add("always n/a", []() { return CheckResult::NotApplicable("never applies"); });
+    }
+    void WriteSnapshotJson(std::ostream& os) const override { os << "{}"; }
+    [[nodiscard]] StepInfo Describe(std::uint32_t level, std::size_t) const override {
+        return StepInfo{ "vacuity", "VacuityModel::Apply", level };
+    }
+    bool SetMesh(nosp::render::MeshData&&, std::string_view) override { return true; }
+};
+
 /// `argv` needs `char*`, and every literal here is read-only: build the vector
 /// once instead of const_cast-ing a `const char*[]` in place.
 int RunShell(std::initializer_list<const char*> args, IStepModel& model, IStepView& view,
@@ -194,7 +246,7 @@ void TestRedInvariantAutoPausesAtTheBreakingStep() {
     CHECK(failure != nullptr);
     if (failure != nullptr) {
         CHECK(failure->name == kInjectedName);
-        CHECK(!failure->ok);
+        CHECK(!failure->ok());
         CHECK_EQ(failure->step, kInjectedFailureStep);
         CHECK(failure->detail.find("candidate 14") != std::string_view::npos);
     }
@@ -342,6 +394,90 @@ void TestMissingMeshExitsTwoWithoutFallback() {
     CHECK(ExampleShell::LoadRequestedMesh("").ok); // the canonical bunny is present
 }
 
+void TestTriStateCounts() {
+    InvariantRegistry registry;
+    registry.Add("passes", []() { return CheckResult::Pass("holds"); });
+    registry.Add("fails", []() { return CheckResult::Fail("does not hold"); });
+    registry.Add("not applicable", []() { return CheckResult::NotApplicable("no data"); });
+    registry.EvaluateAll(0);
+
+    CHECK_EQ(registry.PassCount(), 1u);
+    CHECK_EQ(registry.FailureCount(), 1u);
+    CHECK_EQ(registry.NotApplicableCount(), 1u);
+    CHECK(!registry.AllPass()); // the Fail is a failure, the n/a is not
+    const InvariantResult* failure = registry.FirstFailure();
+    CHECK(failure != nullptr);
+    if (failure != nullptr) CHECK(failure->name == "fails");
+    CHECK_EQ(registry.Result(2).status, CheckStatus::NotApplicable);
+    CHECK(registry.Result(0).ok());
+    CHECK(!registry.Result(1).ok());
+    CHECK(!registry.Result(2).ok()); // n/a is not a pass
+}
+
+void TestEmptyReasonNaBecomesFail() {
+    const CheckResult empty = CheckResult::NotApplicable("");
+    CHECK_EQ(empty.status, CheckStatus::Fail);
+    CHECK(empty.detail == "n/a without a reason");
+
+    const CheckResult real = CheckResult::NotApplicable("level 0 only");
+    CHECK_EQ(real.status, CheckStatus::NotApplicable);
+    CHECK(real.detail == "level 0 only");
+}
+
+void TestNaDoesNotAutoPause() {
+    NaModel model;
+    InvariantRegistry invariants;
+    model.RegisterInvariants(invariants);
+
+    StepPlayer player(model);
+    player.BindInvariants(invariants);
+    player.SetDelayMs(0.0);
+    player.SetPaused(false);
+    player.Restart();
+
+    for (int i = 0; i < 16; ++i) player.Tick(16.0);
+    CHECK(!player.Paused());
+    CHECK_EQ(player.FailedStep(), StepPlayer::kNoStep);
+    CHECK(player.Failure() == nullptr);
+    CHECK(invariants.AllPass());
+    CHECK_EQ(invariants.PassCount(), 1u);
+    CHECK_EQ(invariants.NotApplicableCount(), 1u);
+    CHECK_EQ(invariants.FailureCount(), 0u);
+}
+
+void TestVacuityRuleAllLevels() {
+    VacuityModel model;
+    NullView view;
+    ExampleShellConfig config{};
+    config.exampleId = "vacuity_test";
+
+    std::ostringstream out;
+    std::ostringstream err;
+    const int rc = RunShell({ "vacuity_test", "--verify-all-levels" }, model, view, config, &model,
+                            out, err);
+    CHECK_EQ(rc, ExampleShell::kExitVerifyFailed);
+    CHECK(out.str().find("never applicable") != std::string::npos);
+    CHECK(out.str().find("always n/a") != std::string::npos);
+    CHECK(out.str().find("VERIFY OK") == std::string::npos);
+    CHECK(out.str().find("VERIFY FAILED") != std::string::npos);
+}
+
+void TestVacuityRuleSingleLevelWarns() {
+    VacuityModel model;
+    NullView view;
+    ExampleShellConfig config{};
+    config.exampleId = "vacuity_test";
+
+    std::ostringstream out;
+    std::ostringstream err;
+    const int rc = RunShell({ "vacuity_test", "--verify", "--step-level", "0" }, model, view,
+                            config, &model, out, err);
+    CHECK_EQ(rc, ExampleShell::kExitOk);
+    CHECK(out.str().find("WARN invariant") != std::string::npos);
+    CHECK(out.str().find("not applicable at level 0") != std::string::npos);
+    CHECK(out.str().find("VERIFY OK") != std::string::npos);
+}
+
 } // namespace
 
 int main() {
@@ -353,6 +489,11 @@ int main() {
     TestStartStepPastTheEndExitsThree();
     TestUnknownLevelExitsThree();
     TestMissingMeshExitsTwoWithoutFallback();
+    TestTriStateCounts();
+    TestEmptyReasonNaBecomesFail();
+    TestNaDoesNotAutoPause();
+    TestVacuityRuleAllLevels();
+    TestVacuityRuleSingleLevelWarns();
 
     std::printf("invariant_panel: %d checks, %d failures\n", g_checks, g_failures);
     return (g_failures == 0) ? 0 : 1;

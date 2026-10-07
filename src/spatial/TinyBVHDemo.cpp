@@ -1,4 +1,5 @@
 #include "nosp/spatial/TinyBVHIndex.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 
@@ -15,6 +16,9 @@
 #include <vector>
 #include <algorithm>
 
+using nosp::render::example::DollyMode;
+using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::OrbitInputProfile;
 using nosp::spatial::TinyBVHIndex;
 using nosp::spatial::BruteForceIndex;
 using nosp::spatial::PartitionConfig;
@@ -28,6 +32,11 @@ constexpr int kScreenW = 1280;
 constexpr int kScreenH = 720;
 constexpr std::uint32_t kSeed = 42u;
 constexpr int kObjectCount = 1000;
+
+// This demo's private handler was a distinct variant: left/right drag, +-1.5 rad
+// pitch clamp, additive dolly of 2.0/wheel-step floored at 0.5, yaw from +X.
+constexpr OrbitInputProfile kOrbitProfile{
+    0b011, 0.005f, 1.5f, DollyMode::Additive, 2.0f, 0.5f, 1.0e6f, +1.0f };
 
 Color GetDepthColor(std::size_t depth) {
     constexpr Color kColors[] = {
@@ -80,27 +89,6 @@ std::vector<BoundingBox> GenerateScene(int count, std::uint32_t seed) {
     return boxes;
 }
 
-void HandleMouseOrbit(Camera3D& cam) {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
-        Vector2 delta = GetMouseDelta();
-        Vector3 v = Vector3Subtract(cam.position, cam.target);
-        float radius = Vector3Length(v);
-        float yaw = atan2f(v.z, v.x) - delta.x * 0.005f;
-        float pitch = asinf(std::clamp(v.y / radius, -0.999f, 0.999f)) + delta.y * 0.005f;
-        pitch = std::clamp(pitch, -1.5f, 1.5f);
-        cam.position.x = cam.target.x + radius * cosf(pitch) * cosf(yaw);
-        cam.position.y = cam.target.y + radius * sinf(pitch);
-        cam.position.z = cam.target.z + radius * cosf(pitch) * sinf(yaw);
-    }
-    float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) {
-        Vector3 v = Vector3Subtract(cam.position, cam.target);
-        float radius = Vector3Length(v);
-        radius = std::max(0.5f, radius - wheel * 2.0f);
-        cam.position = Vector3Add(cam.target, Vector3Scale(Vector3Normalize(v), radius));
-    }
-}
-
 } // namespace
 
 int main(int argc, char** argv) {
@@ -112,13 +100,19 @@ int main(int argc, char** argv) {
     // draw calls are skipped) so CI needs no display; the bounded loop
     // condition drives frame termination instead of WindowShouldClose().
     int smokeFrames = -1;
+    const char* smokeShotPath = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
+            smokeShotPath = argv[++i];
         }
     }
-    const bool smokeMode = (smokeFrames > 0);
+    // Headless smoke stays windowless; a `--smoke-shot` run needs a window (and
+    // the frame budget) so a screenshot can actually be taken.
+    const bool smokeMode = (smokeFrames > 0) && (smokeShotPath == nullptr);
+    const bool smokeShotMode = (smokeFrames > 0) && (smokeShotPath != nullptr);
 
     auto boxes = GenerateScene(kObjectCount, kSeed);
 
@@ -154,10 +148,11 @@ int main(int argc, char** argv) {
 
     int frame = 0;
     bool lastParity = true;
-    while (smokeMode ? (frame < smokeFrames) : !WindowShouldClose()) {
+    while (smokeShotMode ? (frame < smokeFrames)
+                         : (smokeMode ? (frame < smokeFrames) : !WindowShouldClose())) {
         ++frame;
         if (!smokeMode) {
-            HandleMouseOrbit(cam);
+            HandleMouseOrbit(cam, kOrbitProfile);
             if (IsKeyPressed(KEY_UP)) {
                 if (targetDepth < maxDepth - 1) targetDepth++;
             }
@@ -217,18 +212,25 @@ int main(int argc, char** argv) {
         DrawText(parity ? "ORACLE PARITY: OK" : "ORACLE PARITY: FAIL", 20, 150, 18, parityCol);
 
         DrawText("UP/DOWN: Depth Level | R: Reset | ESC: Quit", 10, kScreenH - 30, 18, GRAY);
-        DrawFPS(kScreenW - 100, 10);
+        if (smokeShotMode) {
+            DrawText("60 FPS", kScreenW - 100, 10, 20, LIME);
+        } else {
+            DrawFPS(kScreenW - 100, 10);
+        }
 
         EndDrawing();
     }
 
+    if (smokeShotMode) TakeScreenshot(smokeShotPath);
     if (!smokeMode) CloseWindow();
-    if (smokeMode) {
-        // Diagnostic line (data unchanged), printed before the marker. Its
-        // prefix must NOT start with "SMOKE OK": only the exact marker line
-        // below may match that convention.
-        std::printf("tinybvh smoke: %d frames, depth levels=%zu, last query parity=%s\n",
-                    smokeFrames, maxDepth, lastParity ? "OK" : "FAIL");
+    if (smokeFrames > 0) {
+        if (smokeMode) {
+            // Diagnostic line (data unchanged), printed before the marker. Its
+            // prefix must NOT start with "SMOKE OK": only the exact marker line
+            // below may match that convention.
+            std::printf("tinybvh smoke: %d frames, depth levels=%zu, last query parity=%s\n",
+                        smokeFrames, maxDepth, lastParity ? "OK" : "FAIL");
+        }
         std::printf("SMOKE OK\n");
         std::fflush(stdout);
     }

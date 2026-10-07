@@ -33,6 +33,7 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 
 #include "raylib.h"
@@ -74,6 +75,10 @@ using nosp::camera::OrbitRig;
 using nosp::camera::ViewpointMetricProfiler;
 using nosp::camera::ViewpointMetrics;
 using nosp::camera::ViewpointProfilerConfig;
+using nosp::render::ModelHandle;
+using nosp::render::example::BuildTriangleModel;
+using nosp::render::example::DrawFrustumWireframe;
+using nosp::render::example::HandleMouseOrbit;
 using nosp::spatial::BvhNode;
 using nosp::spatial::FlatBVH;
 using nosp::spatial::RayHit;
@@ -291,61 +296,6 @@ struct FlatBvhBuilder {
 // ---------------------------------------------------------------------------
 // Rendering helpers (raylib draw calls; each guards on IsWindowReady()).
 // ---------------------------------------------------------------------------
-[[nodiscard]] Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
-    Mesh mesh{}; // value-init zeroes every member (pointers null, counts 0)
-    mesh.vertexCount = static_cast<int>(tris.size() * 3);
-    mesh.triangleCount = static_cast<int>(tris.size());
-
-    mesh.vertices = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
-    mesh.normals = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
-
-    for (std::size_t i = 0; i < tris.size(); ++i) {
-        const Triangle& t = tris[i];
-        mesh.vertices[i * 9 + 0] = t.v0.x; mesh.vertices[i * 9 + 1] = t.v0.y; mesh.vertices[i * 9 + 2] = t.v0.z;
-        mesh.vertices[i * 9 + 3] = t.v1.x; mesh.vertices[i * 9 + 4] = t.v1.y; mesh.vertices[i * 9 + 5] = t.v1.z;
-        mesh.vertices[i * 9 + 6] = t.v2.x; mesh.vertices[i * 9 + 7] = t.v2.y; mesh.vertices[i * 9 + 8] = t.v2.z;
-
-        const Vector3 n = Vector3Normalize(Vector3CrossProduct(
-            Vector3Subtract(t.v1, t.v0), Vector3Subtract(t.v2, t.v0)));
-        for (int k = 0; k < 3; ++k) {
-            mesh.normals[i * 9 + k * 3 + 0] = n.x;
-            mesh.normals[i * 9 + k * 3 + 1] = n.y;
-            mesh.normals[i * 9 + k * 3 + 2] = n.z;
-        }
-    }
-
-    UploadMesh(&mesh, false);
-    return LoadModelFromMesh(mesh);
-}
-
-void HandleMouseOrbit(Camera3D& cam) {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ||
-        IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
-        const Vector2 delta = GetMouseDelta();
-        if (delta.x != 0.0f || delta.y != 0.0f) {
-            Vector3 v = Vector3Subtract(cam.position, cam.target);
-            float radius = Vector3Length(v);
-            if (radius < 1e-4f) radius = 1e-4f;
-            float yaw = std::atan2(v.z, v.x) - delta.x * 0.005f;
-            float pitch = std::asin(std::clamp(v.y / radius, -0.999f, 0.999f)) + delta.y * 0.005f;
-            pitch = std::clamp(pitch, -1.4f, 1.4f);
-            cam.position = {
-                cam.target.x + radius * std::cos(pitch) * std::cos(yaw),
-                cam.target.y + radius * std::sin(pitch),
-                cam.target.z + radius * std::cos(pitch) * std::sin(yaw),
-            };
-        }
-    }
-    const float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) {
-        Vector3 v = Vector3Subtract(cam.position, cam.target);
-        float radius = Vector3Length(v);
-        radius = std::max(0.2f, radius - wheel * 0.4f);
-        const Vector3 dir = Vector3Normalize(v);
-        cam.position = Vector3Add(cam.target, Vector3Scale(dir, radius));
-    }
-}
-
 [[nodiscard]] bool CameraEqual(const Camera3D& a, const Camera3D& b) {
     return a.position.x == b.position.x && a.position.y == b.position.y && a.position.z == b.position.z &&
            a.target.x == b.target.x && a.target.y == b.target.y && a.target.z == b.target.z &&
@@ -354,41 +304,6 @@ void HandleMouseOrbit(Camera3D& cam) {
 }
 
 // --- 3D overlays ------------------------------------------------------------
-
-void DrawFrustumWireframe(const Camera3D& cam, float aspect, float nearD, float farD, Color color) {
-    if (!IsWindowReady()) return;
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = std::tan(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    const Vector3 nC = Vector3Add(cam.position, Vector3Scale(f, nearD));
-    const Vector3 fC = Vector3Add(cam.position, Vector3Scale(f, farD));
-    const Vector3 rN = Vector3Scale(r, tanHalfH * nearD);
-    const Vector3 uN = Vector3Scale(u, tanHalfV * nearD);
-    const Vector3 rF = Vector3Scale(r, tanHalfH * farD);
-    const Vector3 uF = Vector3Scale(u, tanHalfV * farD);
-
-    Vector3 n[4] = {
-        Vector3Add(Vector3Add(nC, rN), uN),
-        Vector3Add(Vector3Subtract(nC, rN), uN),
-        Vector3Subtract(Vector3Subtract(nC, rN), uN),
-        Vector3Subtract(Vector3Add(nC, rN), uN),
-    };
-    Vector3 fr[4] = {
-        Vector3Add(Vector3Add(fC, rF), uF),
-        Vector3Add(Vector3Subtract(fC, rF), uF),
-        Vector3Subtract(Vector3Subtract(fC, rF), uF),
-        Vector3Subtract(Vector3Add(fC, rF), uF),
-    };
-
-    for (int i = 0; i < 4; ++i) {
-        DrawLine3D(n[i], n[(i + 1) % 4], color);
-        DrawLine3D(fr[i], fr[(i + 1) % 4], color);
-        DrawLine3D(n[i], fr[i], color);
-    }
-}
 
 void DrawRayGridLines(std::span<const Ray> rays, std::span<const RayHit> hits,
                       std::uint32_t gridRes, float rayLen) {
@@ -642,10 +557,13 @@ void ComputePoseBestAxes(
 
 int main(int argc, char** argv) {
     int smokeFrames = -1;
+    const char* smokeShotPath = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
+            smokeShotPath = argv[++i];
         }
     }
 
@@ -729,11 +647,11 @@ int main(int argc, char** argv) {
     InitWindow(kScreenW, kScreenH, "NOSP Viewpoint Profiler Demo");
     SetTargetFPS(60);
 
-    const Model bunnyModel = BuildModelFromTriangles(tris);
+    const ModelHandle bunnyModel = BuildTriangleModel(tris, WHITE);
 
     int frameIdx = 0;
     while (!WindowShouldClose()) {
-        const float dt = GetFrameTime();
+        const float dt = (smokeShotPath != nullptr) ? (1.0f / 60.0f) : GetFrameTime();
         const bool dragging = IsMouseButtonDown(MOUSE_BUTTON_LEFT) ||
                               IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ||
                               IsMouseButtonDown(MOUSE_BUTTON_MIDDLE);
@@ -790,8 +708,8 @@ int main(int argc, char** argv) {
 
         BeginMode3D(cam);
         DrawGrid(24, 1.0f);
-        DrawModel(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 150, 180, 220, 255 });
-        DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 90, 140 });
+        DrawModel(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 150, 180, 220, 255 });
+        DrawModelWires(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 90, 140 });
         DrawFrustumWireframe(cam, aspect, kNearD, kFarD, Color{ 220, 200, 90, 200 });
         DrawRayGridLines(rayGrid, hitsScratch, gridRes, 3.0f);
         DrawOrbitPoints(poses, poseBestAxis);
@@ -801,14 +719,18 @@ int main(int argc, char** argv) {
         DrawHeatMap(hitsScratch, gridRes, 880, 520, 216, 216, sceneDiagonal);
         DrawHud(metrics, gridRes, curve, sampleDensity, jitterSeed, autoOrbit, tris.size());
         DrawControlsHelp();
-        DrawFPS(kScreenW - 90, 10);
+        if (smokeShotPath != nullptr) {
+            DrawText("60 FPS", kScreenW - 90, 10, 20, LIME);
+        } else {
+            DrawFPS(kScreenW - 90, 10);
+        }
         EndDrawing();
 
         ++frameIdx;
         if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
-    UnloadModel(bunnyModel);
+    if (smokeFrames > 0 && smokeShotPath != nullptr) TakeScreenshot(smokeShotPath);
     CloseWindow();
 
     if (smokeFrames > 0) {

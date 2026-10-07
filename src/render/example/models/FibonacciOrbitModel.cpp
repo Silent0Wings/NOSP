@@ -421,7 +421,7 @@ void FibonacciOrbitModel::RegisterInvariants(InvariantRegistry& reg) {
         char detail[192];
         if (active.empty()) {
             std::snprintf(detail, sizeof(detail), "no pose shown yet (before step 0)");
-            return CheckResult::Pass(detail);
+            return CheckResult::NotApplicable(detail);
         }
         const double tolerance = 1e-5 * static_cast<double>(radius_);
         double worst = 0.0;
@@ -523,7 +523,7 @@ void FibonacciOrbitModel::RegisterInvariants(InvariantRegistry& reg) {
             const std::string_view name = LevelName(level_);
             std::snprintf(detail, sizeof(detail), "n/a at level '%.*s'",
                           static_cast<int>(name.size()), name.data());
-            return CheckResult::Pass(detail);
+            return CheckResult::NotApplicable(detail);
         }
         if (relaxedPoses_.empty()) {
             std::snprintf(detail, sizeof(detail), "no relaxed pose set");

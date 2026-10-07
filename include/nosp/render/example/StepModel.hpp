@@ -17,6 +17,7 @@
 // additive methods at the end have defaulted implementations and only exist so a
 // model can opt into replay checkpoints and exact level mapping.
 
+#include "nosp/render/example/HudLayout.hpp"
 #include "nosp/render/example/InvariantPanel.hpp"
 #include "nosp/render/example/NarrationPanel.hpp"
 #include "nosp/render/example/StepInfo.hpp"
@@ -24,6 +25,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iosfwd>
+#include <span>
 #include <string_view>
 
 namespace nosp::render::example {
@@ -127,6 +129,13 @@ public:
         (void)height;
     }
 
+    /// The shell recomputed the HUD layout (on resize or on the TAB panels
+    /// toggle) and delivers it here. A view stores the layout and places every
+    /// HUD overlay inside one of its named free slots, never at a literal
+    /// screen coordinate. The default ignores it (a view that draws no HUD text
+    /// does not need the layout).
+    virtual void OnLayout(const HudLayout& layout) { (void)layout; }
+
     /// The user asked for a snapshot (`S`). The shell writes the JSON and the
     /// PNG itself; this hook is for view-specific extras (camera state).
     virtual void OnSnapshot(const IStepModel& model, const StepPlayer& player) {
@@ -139,6 +148,26 @@ public:
     /// `ModelHandle` reset is enough). RAII destructors remain the backstop; a
     /// view that owns no GPU resource may ignore this.
     virtual void OnShutdown() {}
+
+    /// Every HUD overlay this view would draw for the current model state, in
+    /// screen pixels, placed inside the shell's free slots. Pure: no Raylib
+    /// call, no window, no allocation. `out[0..capacity)` is a caller-owned
+    /// buffer; the return value is the number of rects written (it never writes
+    /// past `out.size()`). The default (0) is valid only for views that draw no
+    /// HUD text.
+    ///
+    /// The collision test (`tests/render/examples/test_example_overlay_layout.cpp`)
+    /// checks, over a resolution x visibility grid, that every declared rect lies
+    /// inside the screen and intersects no reserved shell region and no other
+    /// declared rect, so the on-screen layout and the headless claim cannot
+    /// disagree.
+    virtual std::size_t OverlayRects(const IStepModel& model, const HudLayout& layout,
+                                     std::span<NamedRect> out) const {
+        (void)model;
+        (void)layout;
+        (void)out;
+        return 0;
+    }
 };
 
 } // namespace nosp::render::example

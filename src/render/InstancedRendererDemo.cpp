@@ -29,6 +29,7 @@
 
 #include "nosp/Core.hpp"
 #include "nosp/render/InstancedRenderer.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
 
 #include "raylib.h"
@@ -50,6 +51,12 @@
 using nosp::render::InstancedRenderer;
 using nosp::render::InstancedRendererConfig;
 using nosp::render::InstancedSubmissionStats;
+using nosp::render::example::DollyMode;
+using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::OrbitCameraState;
+using nosp::render::example::OrbitInputProfile;
+using nosp::render::example::ToVector3;
+using nosp::render::example::Vec3;
 using nosp::spatial::Frustum;
 using nosp::spatial::FrustumPlane;
 
@@ -195,85 +202,71 @@ void DrawInstanceWireframe(const Matrix& transform, Color color) {
     }
 }
 
-struct OrbitRig {
-    Vector3 target = kCamTarget;
-    float yaw = kCamYaw;
-    float pitch = kCamPitch;
-    float radius = kCamRadius;
-};
+// The camera rig is the shared `OrbitCameraState` (yaw from +Z, pitch, distance
+// around a target). Its mouse feel is the demo's old private handler, expressed
+// as an input profile: left-drag only, +-1.4 rad pitch clamp, additive dolly of
+// 6.0/wheel-step clamped to [15, 600].
+constexpr OrbitInputProfile kOrbitProfile{
+    0b001, 0.005f, 1.4f, DollyMode::Additive, 6.0f, 15.0f, 600.0f, -1.0f };
+
+using OrbitRig = OrbitCameraState;
+
+/// The demo's original starting rig (yaw 0.45, pitch 0.35, radius 165 around the
+/// origin), expressed in the shared `OrbitCameraState` fields.
+OrbitRig MakeDefaultRig() {
+    return OrbitRig{ Vec3{ kCamTarget.x, kCamTarget.y, kCamTarget.z },
+                     kCamRadius, kCamYaw, kCamPitch, 45.0f };
+}
 
 /// Resolve the rig plus sweep offsets into the active Camera3D (stack-only).
 Camera3D ResolveCamera(const OrbitRig& rig, float sweepPhase) {
-    const float yaw = rig.yaw + kSweepYawAmp * std::sin(sweepPhase * kSweepYawFreq);
+    const float yaw = rig.yawRad + kSweepYawAmp * std::sin(sweepPhase * kSweepYawFreq);
     const float pitch = std::clamp(
-        rig.pitch + kSweepPitchAmp * std::sin(sweepPhase * kSweepPitchFreq), -1.4f, 1.4f);
+        rig.pitchRad + kSweepPitchAmp * std::sin(sweepPhase * kSweepPitchFreq), -1.4f, 1.4f);
     const float zoom = kSweepZoomMin
         + (1.0f - kSweepZoomMin) * (0.5f + 0.5f * std::cos(sweepPhase * kSweepZoomFreq));
 
-    const float r = rig.radius * zoom;
+    const float r = rig.distance * zoom;
     Camera3D cam{};
     cam.position = {
         rig.target.x + r * std::cos(pitch) * std::sin(yaw),
         rig.target.y + r * std::sin(pitch),
         rig.target.z + r * std::cos(pitch) * std::cos(yaw)
     };
-    cam.target = rig.target;
+    cam.target = ToVector3(rig.target);
     cam.up = { 0.0f, 1.0f, 0.0f };
     cam.fovy = 45.0f;
     cam.projection = CAMERA_PERSPECTIVE;
     return cam;
 }
 
-/// Mouse drag orbit + wheel zoom (all math on the stack).
-void HandleMouseOrbit(OrbitRig& rig) {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-        const Vector2 delta = GetMouseDelta();
-        if (delta.x != 0.0f || delta.y != 0.0f) {
-            rig.yaw -= delta.x * 0.005f;
-            rig.pitch = std::clamp(rig.pitch + delta.y * 0.005f, -1.4f, 1.4f);
-        }
-    }
-    const float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) {
-        rig.radius = std::clamp(rig.radius - wheel * 6.0f, 15.0f, 600.0f);
-    }
-}
-
 /// WASD pans the rig along the view plane; arrow keys rotate.
 void HandleKeyboardMove(OrbitRig& rig, float dt) {
-    const float moveSpeed = std::max(20.0f, rig.radius * 0.6f) * dt;
+    const float moveSpeed = std::max(20.0f, rig.distance * 0.6f) * dt;
     const float rotSpeed = 1.2f * dt;
 
-    if (IsKeyDown(KEY_LEFT)) rig.yaw += rotSpeed;
-    if (IsKeyDown(KEY_RIGHT)) rig.yaw -= rotSpeed;
-    if (IsKeyDown(KEY_UP)) rig.pitch = std::clamp(rig.pitch + rotSpeed, -1.4f, 1.4f);
-    if (IsKeyDown(KEY_DOWN)) rig.pitch = std::clamp(rig.pitch - rotSpeed, -1.4f, 1.4f);
+    if (IsKeyDown(KEY_LEFT)) rig.yawRad += rotSpeed;
+    if (IsKeyDown(KEY_RIGHT)) rig.yawRad -= rotSpeed;
+    if (IsKeyDown(KEY_UP)) rig.pitchRad = std::clamp(rig.pitchRad + rotSpeed, -1.4f, 1.4f);
+    if (IsKeyDown(KEY_DOWN)) rig.pitchRad = std::clamp(rig.pitchRad - rotSpeed, -1.4f, 1.4f);
 
-    const Vector3 forward = {
-        std::cos(rig.pitch) * std::sin(rig.yaw),
-        std::sin(rig.pitch),
-        std::cos(rig.pitch) * std::cos(rig.yaw)
+    const Vec3 forward{
+        std::cos(rig.pitchRad) * std::sin(rig.yawRad),
+        std::sin(rig.pitchRad),
+        std::cos(rig.pitchRad) * std::cos(rig.yawRad)
     };
-    const Vector3 right = { std::cos(rig.yaw), 0.0f, -std::sin(rig.yaw) };
+    const Vec3 right{ std::cos(rig.yawRad), 0.0f, -std::sin(rig.yawRad) };
 
-    if (IsKeyDown(KEY_W)) {
-        rig.target = Vector3Add(rig.target, Vector3Scale(forward, moveSpeed));
-    }
-    if (IsKeyDown(KEY_S)) {
-        rig.target = Vector3Subtract(rig.target, Vector3Scale(forward, moveSpeed));
-    }
-    if (IsKeyDown(KEY_D)) {
-        rig.target = Vector3Add(rig.target, Vector3Scale(right, moveSpeed));
-    }
-    if (IsKeyDown(KEY_A)) {
-        rig.target = Vector3Subtract(rig.target, Vector3Scale(right, moveSpeed));
-    }
+    if (IsKeyDown(KEY_W)) rig.target = rig.target + forward * moveSpeed;
+    if (IsKeyDown(KEY_S)) rig.target = rig.target - forward * moveSpeed;
+    if (IsKeyDown(KEY_D)) rig.target = rig.target + right * moveSpeed;
+    if (IsKeyDown(KEY_A)) rig.target = rig.target - right * moveSpeed;
 }
 
 /// 2D telemetry HUD + help card. TextFormat() uses raylib's static buffers, so
 /// no dynamic text is built here.
 void DrawHud(const InstancedSubmissionStats& stats, std::size_t totalInstances,
-             std::size_t visibleCount, int renderMode) {
+             std::size_t visibleCount, int renderMode, int fps, float submitUs) {
     const float visiblePct = (totalInstances > 0)
         ? (100.0f * static_cast<float>(visibleCount) / static_cast<float>(totalInstances))
         : 0.0f;
@@ -287,7 +280,7 @@ void DrawHud(const InstancedSubmissionStats& stats, std::size_t totalInstances,
              20, 96, 18, SKYBLUE);
     DrawText(TextFormat("GPU batches: %d", static_cast<int>(stats.batchCount)),
              20, 120, 18, YELLOW);
-    DrawText(TextFormat("CPU submit:  %.1f us", stats.submissionCpuTimeUs),
+    DrawText(TextFormat("CPU submit:  %.1f us", submitUs),
              20, 144, 18, ORANGE);
     DrawText(TextFormat("Mode: %s", kModeNames[renderMode]), 20, 168, 18, GOLD);
 
@@ -299,12 +292,13 @@ void DrawHud(const InstancedSubmissionStats& stats, std::size_t totalInstances,
              20, kScreenH - 86, 16, RAYWHITE);
     DrawText("Gizmos/wires cover only the first 256 instances (bounded subset).",
              20, kScreenH - 56, 14, LIGHTGRAY);
-    DrawText(TextFormat("FPS: %d", GetFPS()), 20, kScreenH - 32, 16, LIME);
+    DrawText(TextFormat("FPS: %d", fps), 20, kScreenH - 32, 16, LIME);
 }
 
 struct Options {
     std::size_t instanceCount = kDefaultInstances;
     long smokeFrames = -1;  // >= 0: render that many frames, then clean exit + "SMOKE OK"
+    const char* smokeShot = nullptr;  // --smoke-shot <png>: screenshot after the last frame
     bool ok = true;
 };
 
@@ -326,6 +320,8 @@ Options ParseOptions(int argc, char** argv) {
             } else {
                 opts.smokeFrames = v;
             }
+        } else if (hasNext && std::strcmp(argv[i], "--smoke-shot") == 0) {
+            opts.smokeShot = argv[++i];
         } else {
             opts.ok = false;
         }
@@ -364,7 +360,7 @@ int main(int argc, char** argv) {
     renderer.Reserve(opts.instanceCount);
     renderer.InitializeGpuResources();
 
-    OrbitRig rig;
+    OrbitRig rig = MakeDefaultRig();
     bool paused = false;
     bool showHud = true;
     bool showGizmos = false;
@@ -381,12 +377,12 @@ int main(int argc, char** argv) {
         if (IsKeyPressed(KEY_G)) showGizmos = !showGizmos;
         if (IsKeyPressed(KEY_TAB)) renderMode = (renderMode + 1) % 3;
         if (IsKeyPressed(KEY_R)) {
-            rig = OrbitRig{};
+            rig = MakeDefaultRig();
             sweepPhase = 0.0f;
         }
 
-        const float dt = GetFrameTime();
-        HandleMouseOrbit(rig);
+        const float dt = (opts.smokeShot != nullptr) ? (1.0f / 60.0f) : GetFrameTime();
+        HandleMouseOrbit(rig, kOrbitProfile);
         HandleKeyboardMove(rig, dt);
         if (!paused) sweepPhase += dt;
 
@@ -440,7 +436,11 @@ int main(int argc, char** argv) {
 
         if (showHud) {
             const InstancedSubmissionStats& stats = renderer.GetLastStats();
-            DrawHud(stats, opts.instanceCount, visibleIds.size(), renderMode);
+            DrawHud(stats, opts.instanceCount, visibleIds.size(), renderMode,
+                    (opts.smokeShot != nullptr) ? 60 : GetFPS(),
+                    (opts.smokeShot != nullptr)
+                        ? 0.0f
+                        : static_cast<float>(stats.submissionCpuTimeUs));
         }
         EndDrawing();
 
@@ -448,6 +448,7 @@ int main(int argc, char** argv) {
     }
 
     // --- Deterministic shutdown (same path for ESC and --smoke) ------------
+    if (opts.smokeFrames >= 0 && opts.smokeShot != nullptr) TakeScreenshot(opts.smokeShot);
     renderer.UnloadGpuResources();
     UnloadMesh(cubeMesh);
     CloseWindow();

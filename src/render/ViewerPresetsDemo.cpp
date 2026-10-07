@@ -43,6 +43,7 @@
 #pragma GCC diagnostic ignored "-Wextra"
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 #include "nosp/render/ViewerPresets.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 #include "raylib.h"
 #include "raymath.h"
 #pragma GCC diagnostic pop
@@ -52,6 +53,11 @@ using nosp::render::TelemetryMetrics;
 using nosp::render::ViewerController;
 using nosp::render::ViewerPresetType;
 using nosp::render::ViewerSharedContext;
+using nosp::render::example::DollyMode;
+using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::OrbitCameraState;
+using nosp::render::example::OrbitInputProfile;
+using nosp::render::example::ToVector3;
 
 namespace {
 
@@ -103,58 +109,43 @@ float LcgUnit(std::uint32_t& state) {
     return static_cast<float>(NextLcg(state) >> 8) * (1.0f / 16777216.0f);
 }
 
-struct OrbitState {
-    float yaw = kDefaultYaw;
-    float pitch = kDefaultPitch;
-    float dist = kDefaultDist;
-};
+// This demo's old camera used a +X-yaw convention: position =
+// dist*(cos(pitch)*cos(yaw), sin(pitch), cos(pitch)*sin(yaw)). The shared
+// `OrbitCameraState` measures yaw from +Z, and converting `yawRad = pi/2 - yaw`
+// in `float` is not bit-exact, which made raylib's lit shader amplify a ~5e-7
+// camera difference into a visible pixel diff. To keep the pixels byte-identical
+// we therefore keep the +X yaw IN the `yawRad` field (a thin, local convention)
+// and write the position with the same `float` evaluation order the old code
+// used. The mouse feel (left-drag only, +-1.4 rad pitch, additive dolly
+// 0.8/wheel-step clamped to [2.5, 30]) is the profile below; `yawSign = -1`
+// makes `ApplyOrbitInput` do `yaw -= dx*rpp` exactly like the old handler.
+constexpr OrbitInputProfile kOrbitProfile{
+    0b001, 0.005f, 1.4f, DollyMode::Additive, 0.8f, kMinCamDist, kMaxCamDist, -1.0f };
 
+using OrbitState = OrbitCameraState;
+
+OrbitState MakeDefaultOrbit() {
+    OrbitState o{};
+    o.target = nosp::render::example::Vec3{ 0.0f, 0.0f, 0.0f };
+    o.distance = kDefaultDist;
+    o.yawRad = kDefaultYaw;   // stored +X (this demo's legacy convention)
+    o.pitchRad = kDefaultPitch;
+    o.fovyDeg = 45.0f;
+    return o;
+}
+
+/// Local +X-yaw camera write, matching the legacy float evaluation order exactly.
 void ApplyOrbit(const OrbitState& o, Camera3D& cam) {
-    cam.target = Vector3Zero();
+    cam.target = ToVector3(o.target);
     cam.position = {
-        o.dist * std::cos(o.pitch) * std::cos(o.yaw),
-        o.dist * std::sin(o.pitch),
-        o.dist * std::cos(o.pitch) * std::sin(o.yaw)
+        o.distance * std::cos(o.pitchRad) * std::cos(o.yawRad),
+        o.distance * std::sin(o.pitchRad),
+        o.distance * std::cos(o.pitchRad) * std::sin(o.yawRad)
     };
     cam.up = { 0.0f, 1.0f, 0.0f };
-    cam.fovy = 45.0f;
+    cam.fovy = o.fovyDeg;
     cam.projection = CAMERA_PERSPECTIVE;
 }
-
-void HandleMouseOrbit(OrbitState& o) {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-        const Vector2 d = GetMouseDelta();
-        o.yaw -= d.x * 0.005f;
-        o.pitch += d.y * 0.005f;
-        o.pitch = std::clamp(o.pitch, -1.4f, 1.4f);
-    }
-    const float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) {
-        o.dist = std::clamp(o.dist - wheel * 0.8f, kMinCamDist, kMaxCamDist);
-    }
-}
-
-// Deterministic RAII owner of the target mesh model: UnloadModel runs at scope
-// exit, before CloseWindow tears down the GL context.
-class TargetModel {
-public:
-    explicit TargetModel(Mesh mesh) : m_model(LoadModelFromMesh(mesh)) {}
-
-    ~TargetModel() {
-        if (m_model.meshCount > 0) {
-            UnloadModel(m_model);
-        }
-    }
-
-    TargetModel(const TargetModel&) = delete;
-    TargetModel& operator=(const TargetModel&) = delete;
-
-    void DrawSolid(Color tint) const { DrawModel(m_model, Vector3Zero(), 1.0f, tint); }
-    void DrawWires(Color tint) const { DrawModelWires(m_model, Vector3Zero(), 1.0f, tint); }
-
-private:
-    Model m_model;
-};
 
 // Synthetic-evolution state (advances only while the controller is unpaused).
 struct SynthState {
@@ -168,14 +159,14 @@ struct SynthState {
 
 // Feed the shared context with synthetic-but-plausible telemetry. Everything
 // comes from static tables and scalar math - zero heap allocations per frame.
+// `frameMs` is passed in so a smoke-shot run can freeze the clock.
 void FeedSharedContext(ViewerSharedContext& ctx, float simTime, std::size_t backendIdx,
-                       nosp::SpatialSplit split, std::uint32_t& lcg) {
+                       nosp::SpatialSplit split, std::uint32_t& lcg, double frameMs) {
     ctx.activeSplit = split;
     ctx.activeBackend = kBackends[backendIdx];
 
     const float waveA = std::sin(simTime * 1.7f);
     const float waveB = std::sin(simTime * 0.6f);
-    const double frameMs = static_cast<double>(GetFrameTime()) * 1000.0;
 
     TelemetryMetrics& m = ctx.metrics;
     m.fps = (frameMs > 0.0) ? static_cast<float>(1000.0 / frameMs) : 0.0f;
@@ -265,10 +256,13 @@ void DrawControlGuide(const ViewerController& controller, const ViewerSharedCont
 
 int main(int argc, char** argv) {
     int smokeFrames = -1;
+    const char* smokeShotPath = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
+            smokeShotPath = argv[++i];
         }
     }
     // A smoke run must reach every preset at least once: the round-robin below
@@ -285,10 +279,10 @@ int main(int argc, char** argv) {
         // Target mesh at the origin + ground grid; both RAII objects destruct
         // at scope exit, so the controller teardown and the model unload run
         // before CloseWindow.
-        TargetModel target(GenMeshSphere(1.25f, 32, 16));
+        nosp::render::ModelHandle target(LoadModelFromMesh(GenMeshSphere(1.25f, 32, 16)));
         ViewerController controller;
 
-        OrbitState orbit;
+        OrbitState orbit = MakeDefaultOrbit();
         Camera3D camera{};
         ApplyOrbit(orbit, camera);
 
@@ -302,16 +296,16 @@ int main(int argc, char** argv) {
             // ViewerController::HandleGlobalInput() further below - no keys are
             // double-handled here. R is split on purpose: the controller bumps
             // captureRequestedCount, the demo resets the camera.
-            HandleMouseOrbit(orbit);
+            HandleMouseOrbit(orbit, kOrbitProfile);
             if (IsKeyPressed(KEY_R)) {
-                orbit = OrbitState{};
+                orbit = MakeDefaultOrbit();
             }
             if (IsKeyPressed(KEY_ESCAPE)) {
                 break;
             }
             ApplyOrbit(orbit, camera);
 
-            const float dt = GetFrameTime();
+            const float dt = (smokeShotPath != nullptr) ? (1.0f / 60.0f) : GetFrameTime();
             ViewerSharedContext& ctx = controller.GetContext();
 
             // Smoke mode: round-robin all three presets via SetPreset().
@@ -335,7 +329,10 @@ int main(int argc, char** argv) {
             }
             const float splitT = 0.5f + 0.45f * std::sin(synth.simTime * 0.35f);
             FeedSharedContext(ctx, synth.simTime, synth.backendIdx,
-                              nosp::SpatialSplit{ synth.splitAxis, splitT }, synth.lcg);
+                              nosp::SpatialSplit{ synth.splitAxis, splitT }, synth.lcg,
+                              (smokeShotPath != nullptr)
+                                  ? (1000.0 / 60.0)
+                                  : static_cast<double>(GetFrameTime()) * 1000.0);
 
             // ---- Input pass + preset update, exactly once each per frame ----
             // ViewerController::Update() is documented as "update active preset
@@ -357,9 +354,9 @@ int main(int argc, char** argv) {
 
             BeginMode3D(camera);
             DrawGrid(20, 1.0f);
-            target.DrawSolid(Color{ 140, 180, 240, 255 });
+            DrawModel(target.Get(), Vector3Zero(), 1.0f, Color{ 140, 180, 240, 255 });
             if (ctx.showGizmos) {
-                target.DrawWires(Color{ 40, 60, 100, 180 });
+                DrawModelWires(target.Get(), Vector3Zero(), 1.0f, Color{ 40, 60, 100, 180 });
             }
             controller.Draw3D(camera);
             EndMode3D();
@@ -377,6 +374,7 @@ int main(int argc, char** argv) {
     } // controller + target model destroyed here (RAII), before CloseWindow
 
     // ---- Clean teardown (same path for ESC and --smoke) ----
+    if (smokeFrames > 0 && smokeShotPath != nullptr) TakeScreenshot(smokeShotPath);
     CloseWindow();
 
     if (smokeFrames > 0) {

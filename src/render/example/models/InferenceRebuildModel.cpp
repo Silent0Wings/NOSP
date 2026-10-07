@@ -674,7 +674,7 @@ void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
 
     reg.Add("cost rays belong to the rebuild camera", [this]() -> CheckResult {
         if (!costMeasured_) {
-            return CheckResult::Pass("no cost measurement yet (no rebuild)");
+            return CheckResult::NotApplicable("no cost measurement yet (no rebuild)");
         }
         if (rayScratch_.empty()) return CheckResult::Fail("cost ray set is empty");
         // `ViewpointMetricProfiler::GenerateRayGrid` unprojects a NEAR-PLANE grid,
@@ -721,7 +721,7 @@ void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
 
     reg.Add("revisit reproduces the slow-orbit poses", [this]() -> CheckResult {
         if (phase_ != 4) {
-            return CheckResult::Pass("not in the revisit phase");
+            return CheckResult::NotApplicable("not in the revisit phase");
         }
         const ScriptedPose expected = PoseForFrame(kFramesPerPhase + frameInPhase_);
         const Camera3D expectedCamera = CameraFromPose(expected);

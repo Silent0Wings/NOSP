@@ -83,7 +83,7 @@ std::size_t WalkAllSteps(InferenceRebuildModel& model, InvariantRegistry& regist
         ++failures;
         for (std::size_t r = 0; r < registry.ResultCount(); ++r) {
             const auto& result = registry.Result(r);
-            if (!result.ok) {
+            if (result.status == nosp::render::example::CheckStatus::Fail) {
                 std::fprintf(stderr, "FAIL step %zu invariant '%.*s': %.*s\n", k,
                              static_cast<int>(result.name.size()), result.name.data(),
                              static_cast<int>(result.detail.size()), result.detail.data());
@@ -204,6 +204,25 @@ void TestGateOrderProbeAndFullSweep() {
     const std::size_t failures = WalkAllSteps(model, registry, player);
     CHECK_EQ(failures, 0u);
     CHECK_EQ(player.FailedStep(), StepPlayer::kNoStep);
+
+    // Pinned P/F/A (plan §3.3): the two cost-measurement invariants are n/a
+    // before the first rebuild and the revisit invariant is n/a outside the
+    // revisit phase (35 n/a across the two levels); everything else is green.
+    std::size_t pass = 0;
+    std::size_t na = 0;
+    for (std::uint32_t level = 0; level < model.LevelCount(); ++level) {
+        player.SetLevel(level);
+        for (std::size_t k = 0; k < model.StepCount(level); ++k) {
+            player.SeekTo(k);
+            for (std::size_t r = 0; r < registry.ResultCount(); ++r) {
+                const nosp::render::example::InvariantResult& res = registry.Result(r);
+                if (res.status == nosp::render::example::CheckStatus::Pass) ++pass;
+                else if (res.status == nosp::render::example::CheckStatus::NotApplicable) ++na;
+            }
+        }
+    }
+    CHECK(pass == 469);
+    CHECK(na == 35);
 
     // The REAL half: the gate, the rebuild and the cost measurement ran.
     CHECK_EQ(model.AppliedFrames(), InferenceRebuildModel::kFrameCount);

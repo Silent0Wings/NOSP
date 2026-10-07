@@ -181,6 +181,35 @@ std::size_t FrustumCorners(float fovyDeg, float aspect, float nearDist, float fa
     return 8;
 }
 
+bool ApplyOrbitInput(OrbitCameraState& state, const OrbitInput& input,
+                     const OrbitInputProfile& profile) noexcept {
+    bool changed = false;
+
+    // Rotation first (drag), then dolly (wheel), matching the legacy handler's
+    // order. The yaw sign is the +X vs +Z origin conversion pinned by the parity
+    // test; see OrbitInputProfile::yawSign.
+    if ((input.buttonsDown & profile.buttonMask) != 0 &&
+        (input.dx != 0.0f || input.dy != 0.0f)) {
+        state.yawRad += profile.yawSign * input.dx * profile.radiansPerPixel;
+        state.pitchRad = std::clamp(state.pitchRad + input.dy * profile.radiansPerPixel,
+                                    -profile.pitchLimitRad, profile.pitchLimitRad);
+        changed = true;
+    }
+
+    if (input.wheel != 0.0f) {
+        if (profile.dolly == DollyMode::Additive) {
+            state.distance = std::clamp(state.distance - input.wheel * profile.dollyStep,
+                                        profile.minDistance, profile.maxDistance);
+        } else {
+            state.distance = std::clamp(state.distance * (1.0f - input.wheel * profile.dollyStep),
+                                        profile.minDistance, profile.maxDistance);
+        }
+        changed = true;
+    }
+
+    return changed;
+}
+
 std::size_t BuildRayFan(float fovyDeg, float aspect, float nearDist, const Vec3& position,
                         const Vec3& target, const Vec3& up, std::uint32_t gridSide,
                         std::span<RayFanRay> out) noexcept {

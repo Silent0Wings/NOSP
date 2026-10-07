@@ -1,0 +1,9 @@
+# demo_helper_allowlist.txt — exceptions for tests/lint/test_demo_helper_duplication.py
+#
+# One line per exception in the form:
+#   relative/path:IDENTIFIER -- justification -- owner
+#
+# The demo-scenedraw-helper-migration goal is ZERO private definitions of
+# HandleMouseOrbit / BuildModelFromTriangles / DrawPlaneQuad / DrawFrustum* in
+# any src/**/*Demo.cpp, so this file is intentionally empty. A stale line here
+# fails the lint.

@@ -12,20 +12,27 @@
 //   * at level 1, the real camera-distance shells with their own reference CSVs.
 
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/models/HeadroomAuditModel.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <span>
 #include <string>
 
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
+using nosp::render::example::FitText;
 using nosp::render::example::HeadroomAuditModel;
+using nosp::render::example::HeadroomAuditOverlayRects;
+using nosp::render::example::HudLayout;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::StepPlayer;
 
@@ -70,21 +77,39 @@ public:
     void OnResize(int width, int height) override {
         width_ = (width > 0) ? width : 1;
         height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        return HeadroomAuditOverlayRects(model_->ShellCount() > 0, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
               const InvariantRegistry&) override {
         if (!IsWindowReady()) return;
 
-        const float left = 24.0f;
-        float y = 120.0f;
-        const float barWidth = static_cast<float>(width_) - 400.0f;
+        const float left = layout_.sceneRect.x + 8.0f;
+        float y = layout_.sceneRect.y + 40.0f;
+        const float barWidth = std::max(10.0f, layout_.sceneRect.w - 90.0f);
         const float barHeight = 22.0f;
         const float rowPitch = 62.0f;
 
         DrawText("headroom audit: C / C_SAH per row (1.000000 = SAH, lower is better)",
                  static_cast<int>(left), static_cast<int>(y) - 30, 15,
                  Color{ 150, 200, 255, 255 });
+
+        // Long report lines are ellipsised to the scene column, never cut
+        // mid-glyph or drawn over the invariant column.
+        char fitBuf[512];
+        const float textMaxW = std::max(0.0f, layout_.sceneRect.w - 16.0f);
+        const auto drawFitted = [&](const char* text, float x, float yy, int size, Color c) {
+            const std::string_view fitted =
+                FitText(text, size, textMaxW, std::span<char>(fitBuf, sizeof(fitBuf)));
+            DrawText(fitted.data(), static_cast<int>(x), static_cast<int>(yy), size, c);
+        };
 
         // A window around 1.0 wide enough to show the audit's verdict margins.
         const double worstRow = std::max({ 1.0, model_->RunningOracleMean(),
@@ -132,8 +157,7 @@ public:
             std::snprintf(verdict, sizeof(verdict), "VERDICT: %s -- %s",
                           model_->FullReport().learnable ? "LEARNABLE" : "NOTHING TO LEARN",
                           model_->VerdictReason().c_str());
-            DrawText(verdict, static_cast<int>(left), static_cast<int>(y), 14,
-                     Color{ 255, 226, 120, 255 });
+            drawFitted(verdict, left, y, 14, Color{ 255, 226, 120, 255 });
         } else {
             std::snprintf(verdict, sizeof(verdict),
                           "running: oracle gain vs SAH %.4f %%   vs best constant %.4f %%   "
@@ -141,8 +165,7 @@ public:
                           model_->RunningOracleGainVsSahPct(),
                           model_->RunningOracleGainVsConstPct(),
                           model_->RunningLearnable() ? "LEARNABLE" : "NOTHING TO LEARN");
-            DrawText(verdict, static_cast<int>(left), static_cast<int>(y), 14,
-                     Color{ 200, 214, 240, 255 });
+            drawFitted(verdict, left, y, 14, Color{ 200, 214, 240, 255 });
         }
         y += 26.0f;
 
@@ -155,13 +178,16 @@ public:
                       "equal at printed precision: %s",
                       model_->CanonicalReference().status.c_str(), model_->CanonicalMaxAbsDiff(),
                       model_->CanonicalRoundedExact() ? "YES" : "NO");
-        DrawText(csv, static_cast<int>(left), static_cast<int>(y), 13,
-                 model_->CanonicalRoundedExact() ? Color{ 120, 220, 160, 255 }
-                                                 : Color{ 255, 120, 120, 255 });
+        drawFitted(csv, left, y, 13,
+                   model_->CanonicalRoundedExact() ? Color{ 120, 220, 160, 255 }
+                                                   : Color{ 255, 120, 120, 255 });
         y += 22.0f;
 
-        // Level 1: the real camera-distance shells.
-        if (model_->ShellCount() > 0) {
+        // Level 1: the real camera-distance shells. Dropped when they no longer
+        // fit the scene column (plan Risk 2: drop, never overlap).
+        const float sceneBottom = layout_.sceneRect.y + layout_.sceneRect.h;
+        if (model_->ShellCount() > 0 &&
+            y + 20.0f + static_cast<float>(model_->ShellCount()) * 18.0f <= sceneBottom) {
             DrawText("camera-distance shells (radius_sweep): oracle mean / verdict / max |diff|",
                      static_cast<int>(left), static_cast<int>(y), 13,
                      Color{ 150, 200, 255, 255 });
@@ -173,8 +199,7 @@ public:
                               model_->ShellLearnable(i) ? "LEARNABLE" : "NOTHING TO LEARN",
                               model_->ShellMaxAbsDiff(i),
                               model_->ShellRoundedExact(i) ? "exact" : "DIFFERS");
-                DrawText(line, static_cast<int>(left), static_cast<int>(y), 13,
-                         Color{ 205, 212, 226, 255 });
+                drawFitted(line, left, y, 13, Color{ 205, 212, 226, 255 });
                 y += 18.0f;
             }
         }
@@ -182,6 +207,7 @@ public:
 
 private:
     HeadroomAuditModel* model_ = nullptr;
+    HudLayout layout_{};
     int width_ = 1280;
     int height_ = 720;
 };

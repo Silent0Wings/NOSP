@@ -11,6 +11,7 @@
 // "unavailable: split-family-registry" and draws NO substitute family.
 
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/render/example/models/CandidateSweepModel.hpp"
 
@@ -27,18 +28,26 @@ using nosp::render::example::Box3;
 using nosp::render::example::BuildSideColoredModel;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::CandidateSweepModel;
+using nosp::render::example::CandidateSweepOverlayRects;
+using nosp::render::example::ClampInto;
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawChildBoxes;
 using nosp::render::example::DrawPlaneQuad;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
+using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::HudLayout;
+using nosp::render::example::Inset;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Plane3;
+using nosp::render::example::Rect;
 using nosp::render::example::StepPlayer;
 using nosp::render::example::ToBoundingBox;
 
@@ -144,6 +153,17 @@ public:
     void OnResize(int width, int height) override {
         width_ = (width > 0) ? width : 1;
         height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        const bool rejected = model_->CandidateGuardRejected(model_->CandidateIndex());
+        const char* banner =
+            "guard rejected: +infinity (child below the 5% balance threshold)";
+        return CandidateSweepOverlayRects(rejected, banner, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer& player, const NarrationSink&,
@@ -217,21 +237,34 @@ public:
                                                     Color{ 120, 140, 190, 140 });
         EndMode3D();
 
-        // Guard-rejection flash: a rejected candidate pulses red.
+        // Guard-rejection flash: a rejected candidate pulses red. The banner text
+        // lives in the top band (free while no red invariant is showing).
         if (model_->CandidateGuardRejected(model_->CandidateIndex())) {
             const bool on = std::fmod(GetTime(), 0.6) < 0.3;
             if (on) {
                 DrawRectangle(0, 0, width_, height_, Color{ 220, 40, 40, 46 });
-                DrawText("guard rejected: +infinity (child below the 5% balance threshold)",
-                         16, 108, 18, Color{ 255, 120, 120, 255 });
+                const char* banner =
+                    "guard rejected: +infinity (child below the 5% balance threshold)";
+                char fitted[256];
+                const float maxW = std::max(0.0f, layout_.topBand.w - 8.0f);
+                const std::string_view text =
+                    FitText(banner, 18, maxW, std::span<char>(fitted, sizeof(fitted)));
+                DrawText(text.data(), static_cast<int>(layout_.topBand.x + 4.0f),
+                         static_cast<int>(layout_.topBand.y), 18, Color{ 255, 120, 120, 255 });
             }
         }
 
-        const Rectangle curveArea{ static_cast<float>(width_) - kCurveWidth - 16.0f,
-                                   static_cast<float>(height_) - kCurveHeight - 40.0f,
-                                   kCurveWidth, kCurveHeight };
+        const Rect br = Inset(layout_.bottomRight, 4.0f);
+        const Rect curve = ClampInto(Rect{ br.x + br.w - kCurveWidth, br.y, kCurveWidth,
+                                           kCurveHeight + 16.0f },
+                                     br);
+        const Rectangle curveArea{ curve.x, curve.y + 16.0f, curve.w, curve.h - 16.0f };
         DrawCostCurve(*model_, curveArea);
-        DrawUnavailablePanel(Rectangle{ 8.0f, static_cast<float>(height_) - 74.0f, 420.0f, 44.0f });
+
+        const Rect scene = Inset(layout_.sceneRect, 8.0f);
+        const Rect unavailable = ClampInto(Rect{ scene.x, scene.y, 420.0f, 44.0f }, scene);
+        DrawUnavailablePanel(
+            Rectangle{ unavailable.x, unavailable.y, unavailable.w, unavailable.h });
 
         (void)player;
     }
@@ -249,6 +282,7 @@ private:
     OrbitCameraState orbit_{};
     Camera3D camera_{};
     Plane3 currentPlane_{};
+    HudLayout layout_{};
     std::size_t lastIndex_ = static_cast<std::size_t>(-1);
     std::size_t lastPose_ = static_cast<std::size_t>(-1);
     int width_ = 1280;
