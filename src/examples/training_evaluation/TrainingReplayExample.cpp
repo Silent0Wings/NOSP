@@ -16,23 +16,31 @@
 
 #include "nosp/render/ViewpointRadar.hpp"
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/models/TrainingReplayModel.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <span>
 #include <string>
 #include <vector>
 
 using nosp::render::ViewpointRadar;
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
+using nosp::render::example::FitText;
+using nosp::render::example::HudLayout;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::StepPlayer;
 using nosp::render::example::TrainingReplayModel;
+using nosp::render::example::TrainingReplayOverlayRects;
 
 namespace {
 
@@ -42,7 +50,7 @@ void DrawCurve(const TrainingReplayModel& model, Rectangle area) {
     DrawRectangleLinesEx(area, 1.0f, Color{ 80, 92, 112, 255 });
 
     char title[192];
-    std::snprintf(title, sizeof(title), "%s over %zu epochs (metrics.csv)", 
+    std::snprintf(title, sizeof(title), "%s over %zu epochs (metrics.csv)",
                   model.Monitor().empty() ? "val_expected_cost_ratio" : model.Monitor().c_str(),
                   model.Epochs().size());
     DrawText(title, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 5.0f), 13,
@@ -141,41 +149,52 @@ public:
     void OnResize(int width, int height) override {
         width_ = (width > 0) ? width : 1;
         height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        return TrainingReplayOverlayRects(model_->EpochSeriesAvailable(),
+                                          model_->HeldOutAvailable(), layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
               const InvariantRegistry&) override {
         if (!IsWindowReady()) return;
 
-        const float margin = 24.0f;
-        const float halfWidth = (static_cast<float>(width_) - margin * 3.0f) * 0.5f;
-        const float top = 118.0f;
+        const HudLayout& L = layout_;
+        const float halfWidth = std::max(10.0f, (L.sceneRect.w - 24.0f) * 0.5f);
+        const float top = L.sceneRect.y + 8.0f;
+        const float badgeH = 62.0f;
+        const float panelH = std::max(10.0f, L.sceneRect.h - badgeH - 24.0f);
+        const float left = L.sceneRect.x + 8.0f;
+        const float right = L.sceneRect.x + 16.0f + halfWidth;
 
         if (model_->EpochSeriesAvailable()) {
-            DrawCurve(*model_, Rectangle{ margin, top, halfWidth,
-                                          static_cast<float>(height_) - top - 150.0f });
+            DrawCurve(*model_, Rectangle{ left, top, halfWidth, panelH });
         } else {
-            DrawRectangleRec(Rectangle{ margin, top, halfWidth, 110.0f },
+            DrawRectangleRec(Rectangle{ left, top, halfWidth, 110.0f },
                              Color{ 40, 22, 22, 230 });
-            DrawRectangleLinesEx(Rectangle{ margin, top, halfWidth, 110.0f }, 1.0f,
+            DrawRectangleLinesEx(Rectangle{ left, top, halfWidth, 110.0f }, 1.0f,
                                  Color{ 200, 110, 110, 255 });
-            DrawText(TrainingReplayModel::kEpochUnavailable, static_cast<int>(margin + 8.0f),
+            DrawText(TrainingReplayModel::kEpochUnavailable, static_cast<int>(left + 8.0f),
                      static_cast<int>(top + 8.0f), 14, Color{ 255, 150, 150, 255 });
-            DrawText("no curve is drawn: the run has no per-epoch metrics", 
-                     static_cast<int>(margin + 8.0f), static_cast<int>(top + 30.0f), 12,
+            DrawText("no curve is drawn: the run has no per-epoch metrics",
+                     static_cast<int>(left + 8.0f), static_cast<int>(top + 30.0f), 12,
                      Color{ 220, 190, 190, 255 });
             char status[256];
             std::snprintf(status, sizeof(status), "run status '%s', epochs_run %zu",
                           model_->SummaryStatus().c_str(), model_->SummaryEpochsRun());
-            DrawText(status, static_cast<int>(margin + 8.0f), static_cast<int>(top + 50.0f), 12,
+            DrawText(status, static_cast<int>(left + 8.0f), static_cast<int>(top + 50.0f), 12,
                      Color{ 200, 208, 224, 255 });
         }
 
         if (model_->HeldOutAvailable()) {
-            DrawRadar(*model_, Rectangle{ margin * 2.0f + halfWidth, top, halfWidth,
-                                          static_cast<float>(height_) - top - 150.0f });
+            DrawRadar(*model_, Rectangle{ right, top, halfWidth, panelH });
         } else {
-            const Rectangle panel{ margin * 2.0f + halfWidth, top, halfWidth, 110.0f };
+            const Rectangle panel{ right, top, halfWidth, 110.0f };
             DrawRectangleRec(panel, Color{ 40, 22, 22, 230 });
             DrawRectangleLinesEx(panel, 1.0f, Color{ 200, 110, 110, 255 });
             DrawText(TrainingReplayModel::kHeldOutUnavailable, static_cast<int>(panel.x + 8.0f),
@@ -188,31 +207,37 @@ public:
         // --- provenance badge ------------------------------------------------
         // Only a dataset hash RECORDED by the run binds it (audit B4).
         const bool green = model_->Status() == TrainingReplayModel::ChainStatus::MatchRecorded;
-        const Rectangle badge{ margin, static_cast<float>(height_) - 138.0f,
-                               static_cast<float>(width_) - margin * 2.0f, 62.0f };
+        const Rectangle badge{ L.sceneRect.x, L.sceneRect.y + L.sceneRect.h - badgeH,
+                               L.sceneRect.w, badgeH };
         DrawRectangleRec(badge, green ? Color{ 18, 40, 26, 235 } : Color{ 44, 18, 18, 235 });
         DrawRectangleLinesEx(badge, 2.0f,
                              green ? Color{ 110, 220, 160, 255 } : Color{ 255, 110, 110, 255 });
+        char fitBuf[512];
+        const float textMaxW = std::max(0.0f, badge.width - 20.0f);
+        const auto drawFitted = [&](const char* text, float x, float y, int size, Color c) {
+            const std::string_view fitted =
+                FitText(text, size, textMaxW, std::span<char>(fitBuf, sizeof(fitBuf)));
+            DrawText(fitted.data(), static_cast<int>(x), static_cast<int>(y), size, c);
+        };
         char chain[256];
         std::snprintf(chain, sizeof(chain), "PROVENANCE %s   dataset -> run -> ONNX",
                       model_->StatusName());
-        DrawText(chain, static_cast<int>(badge.x + 10.0f), static_cast<int>(badge.y + 6.0f), 16,
-                 green ? Color{ 150, 255, 190, 255 } : Color{ 255, 150, 150, 255 });
-        DrawText(model_->ChainReason().c_str(), static_cast<int>(badge.x + 10.0f),
-                 static_cast<int>(badge.y + 28.0f), 12,
-                 green ? Color{ 200, 240, 215, 255 } : Color{ 240, 200, 200, 255 });
+        drawFitted(chain, badge.x + 10.0f, badge.y + 6.0f, 16,
+                   green ? Color{ 150, 255, 190, 255 } : Color{ 255, 150, 150, 255 });
+        drawFitted(model_->ChainReason().c_str(), badge.x + 10.0f, badge.y + 28.0f, 12,
+                   green ? Color{ 200, 240, 215, 255 } : Color{ 240, 200, 200, 255 });
         char shas[512];
         std::snprintf(shas, sizeof(shas), "dataset %.12s   run echo %.12s   onnx %.12s",
                       model_->DatasetSha256().empty() ? "(unresolved)" : model_->DatasetSha256().c_str(),
                       model_->ConfigEchoSha256().empty() ? "(unresolved)"
-                                                         : model_->ConfigEchoSha256().c_str(),
+                                                          : model_->ConfigEchoSha256().c_str(),
                       model_->OnnxSha256().empty() ? "(unresolved)" : model_->OnnxSha256().c_str());
-        DrawText(shas, static_cast<int>(badge.x + 10.0f), static_cast<int>(badge.y + 44.0f), 11,
-                 Color{ 190, 200, 216, 255 });
+        drawFitted(shas, badge.x + 10.0f, badge.y + 44.0f, 11, Color{ 190, 200, 216, 255 });
     }
 
 private:
     TrainingReplayModel* model_ = nullptr;
+    HudLayout layout_{};
     int width_ = 1280;
     int height_ = 720;
 };

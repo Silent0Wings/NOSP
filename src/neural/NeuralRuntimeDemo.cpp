@@ -26,6 +26,7 @@
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/neural/DynamicPartitionController.hpp"
 #include "nosp/neural/PoseTensorEncoder.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
@@ -54,6 +55,12 @@ using nosp::neural::DynamicPartitionController;
 using nosp::neural::ModelSource;
 using nosp::neural::SplitPrediction;
 using nosp::neural::SplitPredictor;
+using nosp::render::ModelHandle;
+using nosp::render::example::BuildTriangleModel;
+using nosp::render::example::DrawPlaneQuad;
+using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::ToBox3;
+using nosp::render::example::ToPlane3;
 using nosp::spatial::BuildArena;
 using nosp::spatial::EvaluationResult;
 using nosp::spatial::EvaluatorConfig;
@@ -117,22 +124,6 @@ public:
 
 // --- tiny math helpers ------------------------------------------------------
 
-float Comp(const Vector3& v, int axis) {
-    return (axis == 0) ? v.x : ((axis == 1) ? v.y : v.z);
-}
-
-void SetComp(Vector3& v, int axis, float value) {
-    if (axis == 0) v.x = value;
-    else if (axis == 1) v.y = value;
-    else v.z = value;
-}
-
-int PlaneAxis(const SplitPlane& p) {
-    if (p.normal.x != 0.0f) return 0;
-    if (p.normal.y != 0.0f) return 1;
-    return 2;
-}
-
 float BoundsRadius(const BoundingBox& box) {
     const float dx = box.max.x - box.min.x;
     const float dy = box.max.y - box.min.y;
@@ -140,66 +131,7 @@ float BoundsRadius(const BoundingBox& box) {
     return 0.5f * std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
-// --- scene & model loader --------------------------------------------------
-
-void HandleMouseOrbit(Camera3D& cam) {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) || IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
-        Vector2 delta = GetMouseDelta();
-        if (delta.x != 0.0f || delta.y != 0.0f) {
-            Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
-            float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-            if (radius < 1e-4f) radius = 1e-4f;
-            float yaw = std::atan2(v.z, v.x) - delta.x * 0.005f;
-            float pitch = std::asin(std::clamp(v.y / radius, -0.999f, 0.999f)) + delta.y * 0.005f;
-            pitch = std::clamp(pitch, -1.4f, 1.4f);
-
-            cam.position = {
-                cam.target.x + radius * std::cos(pitch) * std::cos(yaw),
-                cam.target.y + radius * std::sin(pitch),
-                cam.target.z + radius * std::cos(pitch) * std::sin(yaw)
-            };
-        }
-    }
-    float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) {
-        Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
-        float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-        radius = std::max(0.2f, radius - wheel * 0.4f);
-        Vector3 dir = Vector3Normalize(v);
-        cam.position = { cam.target.x + dir.x * radius, cam.target.y + dir.y * radius, cam.target.z + dir.z * radius };
-    }
-}
-
 // --- draw layers ------------------------------------------------------------
-
-Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
-    Mesh mesh = { 0 };
-    mesh.vertexCount = static_cast<int>(tris.size() * 3);
-    mesh.triangleCount = static_cast<int>(tris.size());
-
-    mesh.vertices = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
-    mesh.normals = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
-
-    for (std::size_t i = 0; i < tris.size(); ++i) {
-        const auto& t = tris[i];
-        mesh.vertices[i * 9 + 0] = t.v0.x; mesh.vertices[i * 9 + 1] = t.v0.y; mesh.vertices[i * 9 + 2] = t.v0.z;
-        mesh.vertices[i * 9 + 3] = t.v1.x; mesh.vertices[i * 9 + 4] = t.v1.y; mesh.vertices[i * 9 + 5] = t.v1.z;
-        mesh.vertices[i * 9 + 6] = t.v2.x; mesh.vertices[i * 9 + 7] = t.v2.y; mesh.vertices[i * 9 + 8] = t.v2.z;
-
-        Vector3 edge1 = Vector3Subtract(t.v1, t.v0);
-        Vector3 edge2 = Vector3Subtract(t.v2, t.v0);
-        Vector3 n = Vector3Normalize(Vector3CrossProduct(edge1, edge2));
-
-        for (int k = 0; k < 3; ++k) {
-            mesh.normals[i * 9 + k * 3 + 0] = n.x;
-            mesh.normals[i * 9 + k * 3 + 1] = n.y;
-            mesh.normals[i * 9 + k * 3 + 2] = n.z;
-        }
-    }
-
-    UploadMesh(&mesh, false);
-    return LoadModelFromMesh(mesh);
-}
 
 void DrawOrbitPath(const std::vector<OrbitPose>& poses, int active) {
     const Color idle = { 170, 170, 170, 110 };
@@ -214,41 +146,10 @@ void DrawOrbitPath(const std::vector<OrbitPose>& poses, int active) {
     }
 }
 
-/// Semi-transparent plane quad spanning the scene bounds, from a SplitPlane.
-void DrawPlaneQuad(const SplitPlane& plane, const BoundingBox& box,
-                   Color fill, Color edge) {
-    const int axis = PlaneAxis(plane);
-    const int u = (axis + 1) % 3;
-    const int v = (axis + 2) % 3;
-
-    auto corner = [&](float alongU, float alongV) {
-        Vector3 p = { 0.0f, 0.0f, 0.0f };
-        SetComp(p, axis, plane.d);
-        SetComp(p, u, alongU);
-        SetComp(p, v, alongV);
-        return p;
-    };
-
-    const Vector3 p00 = corner(Comp(box.min, u), Comp(box.min, v));
-    const Vector3 p10 = corner(Comp(box.max, u), Comp(box.min, v));
-    const Vector3 p11 = corner(Comp(box.max, u), Comp(box.max, v));
-    const Vector3 p01 = corner(Comp(box.min, u), Comp(box.max, v));
-
-    DrawTriangle3D(p00, p10, p11, fill);
-    DrawTriangle3D(p00, p11, p01, fill);
-    DrawTriangle3D(p00, p11, p10, fill);
-    DrawTriangle3D(p00, p01, p11, fill);
-
-    DrawLine3D(p00, p10, edge);
-    DrawLine3D(p10, p11, edge);
-    DrawLine3D(p11, p01, edge);
-    DrawLine3D(p01, p00, edge);
-}
-
 void DrawHud(const std::vector<OrbitPose>& poses, int active,
              const EvaluationResult& res, const StubPredictor& stub,
              const DynamicPartitionController& ctrl, bool neuralMode,
-             double evalMs, int evalCount) {
+             double evalMs, int evalCount, bool frozen) {
     char line[256];
     DrawRectangle(0, 0, kScreenW, 96, kColHudBar);
     const OrbitPose& pose = poses[static_cast<std::size_t>(active)];
@@ -272,6 +173,7 @@ void DrawHud(const std::vector<OrbitPose>& poses, int active,
     DrawText(line, 10, 32, 16, LIGHTGRAY);
 
     const auto s = ctrl.Stats();
+    const double inferMs = frozen ? 0.0 : static_cast<double>(s.lastInferenceLatencyMs);
     std::snprintf(line, sizeof(line),
                   "eval #%d %.3f ms   |   refits %llu  neural %llu  sahFallback %llu  clamp %llu  infer %.3f ms",
                   evalCount, evalMs,
@@ -279,7 +181,7 @@ void DrawHud(const std::vector<OrbitPose>& poses, int active,
                   static_cast<unsigned long long>(s.neuralRefitCount),
                   static_cast<unsigned long long>(s.sahFallbackCount),
                   static_cast<unsigned long long>(s.clampCount),
-                  static_cast<double>(s.lastInferenceLatencyMs));
+                  inferMs);
     DrawText(line, 10, 56, 16, LIGHTGRAY);
 
     const char* err = ctrl.LastError();
@@ -300,10 +202,13 @@ void DrawControlsHelp() {
 
 int main(int argc, char** argv) {
     int smokeFrames = -1;
+    const char* smokeShotPath = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
+            smokeShotPath = argv[++i];
         }
     }
 
@@ -365,7 +270,7 @@ int main(int argc, char** argv) {
     InitWindow(kScreenW, kScreenH, "NOSP NeuralRuntime Demo");
     SetTargetFPS(60);
 
-    Model bunnyModel = BuildModelFromTriangles(tris);
+    ModelHandle bunnyModel = BuildTriangleModel(tris, WHITE);
 
     auto evaluateActivePose = [&]() {
         ViewpointMetricProfiler::GenerateRayGrid(poses[static_cast<std::size_t>(active)].camera,
@@ -421,19 +326,19 @@ int main(int argc, char** argv) {
         DrawGrid(24, 1.0f);
 
         // Render solid lit 3D Stanford Bunny model with wireframe overlay
-        DrawModel(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
-        DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
+        DrawModel(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
+        DrawModelWires(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
 
         DrawOrbitPath(poses, active);
 
         if (result.bestSplit.valid) {
             const SplitPlane sahPlane = SplitPlane::AxisAligned(
                 result.bestSplit.axis, sceneBounds, result.bestSplit.offset);
-            DrawPlaneQuad(sahPlane, sceneBounds, kColSahFill, kColSahEdge);
+            DrawPlaneQuad(ToPlane3(sahPlane), ToBox3(sceneBounds), kColSahFill, kColSahEdge);
         }
         if (neuralMode) {
             const SplitPlane neuralPlane = ctrl.LastSplit();
-            DrawPlaneQuad(neuralPlane, sceneBounds, kColNeuralFill, kColNeuralEdge);
+            DrawPlaneQuad(ToPlane3(neuralPlane), ToBox3(sceneBounds), kColNeuralFill, kColNeuralEdge);
             const auto childBounds = ctrl.ChildBounds();
             if (childBounds.size() == 2) {
                 DrawBoundingBox(childBounds[0], Color{ 90, 230, 140, 255 });
@@ -442,16 +347,22 @@ int main(int argc, char** argv) {
         }
         EndMode3D();
 
-        DrawHud(poses, active, result, stub, ctrl, neuralMode, evalMs, evalCount);
+        DrawHud(poses, active, result, stub, ctrl, neuralMode,
+                (smokeShotPath != nullptr) ? 0.0 : evalMs, evalCount,
+                smokeShotPath != nullptr);
         DrawControlsHelp();
-        DrawFPS(kScreenW - 90, 10);
+        if (smokeShotPath != nullptr) {
+            DrawText("60 FPS", kScreenW - 90, 10, 20, LIME);
+        } else {
+            DrawFPS(kScreenW - 90, 10);
+        }
         EndDrawing();
 
         ++frameIdx;
         if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
-    UnloadModel(bunnyModel);
+    if (smokeFrames > 0 && smokeShotPath != nullptr) TakeScreenshot(smokeShotPath);
     CloseWindow();
 
     if (smokeFrames > 0) {

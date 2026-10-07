@@ -252,6 +252,16 @@ public:
                                   appliedCandidates_, kCandidateSteps);
                     return CheckResult::Pass(detail);
                 });
+
+        // Test-only vacuity probe (plan §3.2): an invariant that never applies,
+        // so `--verify-all-levels` must fail naming it and a single-level
+        // `--verify` must only warn. Registered only with --vacuity-probe.
+        if (vacuityProbe_) {
+            reg.Add("vacuity probe (always n/a)", [this]() -> CheckResult {
+                (void)this;
+                return CheckResult::NotApplicable("never applicable by construction");
+            });
+        }
     }
 
     void WriteSnapshotJson(std::ostream& os) const override {
@@ -320,6 +330,11 @@ public:
     [[nodiscard]] float SplitX() const noexcept { return splitX_; }
     [[nodiscard]] float SplitT() const noexcept { return t_; }
     [[nodiscard]] std::size_t AppliedCandidates() const noexcept { return appliedCandidates_; }
+
+    /// Test-only: when set, RegisterInvariants adds one invariant that always
+    /// returns `NotApplicable`, so the `--verify` vacuity rule can be exercised
+    /// end to end (plan §3.2). Never set in the shipped example.
+    void SetVacuityProbe(bool on) noexcept { vacuityProbe_ = on; }
 
 private:
     [[nodiscard]] std::size_t CandidateCount() const noexcept {
@@ -401,6 +416,7 @@ private:
     std::size_t straddlingTriangles_ = 0;
     std::size_t childBoxTests_ = 0;
     float cost_ = 0.0f;
+    bool vacuityProbe_ = false;
 };
 
 class SelftestView final : public IStepView {
@@ -500,9 +516,24 @@ int main(int argc, char** argv) {
     SelftestModel model;
     SelftestView view(model);
 
+    // Test-only probe: --vacuity-probe registers an always-n/a invariant so the
+    // vacuity rule can be exercised end to end. It is stripped before the shell
+    // parses argv (the shell rejects unknown flags).
+    std::vector<char*> forwarded;
+    forwarded.reserve(static_cast<std::size_t>(argc));
+    forwarded.push_back(argv[0]);
+    for (int i = 1; i < argc; ++i) {
+        if (std::string_view(argv[i]) == "--vacuity-probe") {
+            model.SetVacuityProbe(true);
+        } else {
+            forwarded.push_back(argv[i]);
+        }
+    }
+
     ExampleShellConfig config{};
     config.title = "NOSP Example Framework Self-Test";
     config.exampleId = "selftest";
 
-    return ExampleShell::Run(argc, argv, model, view, config, &model);
+    return ExampleShell::Run(static_cast<int>(forwarded.size()), forwarded.data(), model, view,
+                             config, &model);
 }

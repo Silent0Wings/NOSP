@@ -19,10 +19,12 @@
 #include "nosp/render/example/models/CompareBackendsModel.hpp"
 
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 
 #include <algorithm>
 #include <cstdio>
+#include <span>
 #include <vector>
 
 namespace {
@@ -30,15 +32,20 @@ namespace {
 using nosp::render::example::ApplyOrbitCamera;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::CompareBackendsModel;
+using nosp::render::example::CompareBackendsOverlayRects;
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawChildBoxes;
 using nosp::render::example::DrawFrustumWireframe;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
+using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::HudLayout;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::StepPlayer;
@@ -62,6 +69,19 @@ public:
     void OnResize(int width, int height) override {
         width_ = (width > 0) ? width : 1;
         height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        const char* entry = model_->ScenarioEntry();
+        char text[192];
+        const bool shown = entry != nullptr && entry[0] != '\0' && !model_->ScenarioCatalogueAvailable();
+        std::snprintf(text, sizeof(text), "unavailable: %s (no scenario catalogue)",
+                      shown ? entry : "");
+        return CompareBackendsOverlayRects(shown, text, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
@@ -137,11 +157,13 @@ private:
             maxMicros = std::max(maxMicros, model_->MeanQueryMicros(b));
         }
 
-        const float left = 16.0f;
-        float top = 132.0f;
+        const float left = layout_.sceneRect.x + 8.0f;
+        float top = layout_.sceneRect.y + 30.0f;
         const float rowHeight = 22.0f;
-        const float barWidth = 180.0f;
+        const float barWidth = 90.0f;
         char line[220];
+        char fitted[220];
+        const float textMaxW = std::max(0.0f, layout_.sceneRect.w - 16.0f);
 
         DrawText("backend                visible  mismatches  memory        mean query",
                  static_cast<int>(left), static_cast<int>(top - 18.0f), 13,
@@ -159,12 +181,12 @@ private:
             // Deterministic memory bar.
             const float memoryFraction =
                 static_cast<float>(model_->MemoryUsage(b)) / static_cast<float>(maxMemory);
-            DrawRectangleRec(Rectangle{ left + 260.0f, top + 1.0f, barWidth * memoryFraction, 11.0f },
+            DrawRectangleRec(Rectangle{ left + 200.0f, top + 1.0f, barWidth * memoryFraction, 11.0f },
                              Color{ 70, 110, 170, 220 });
             // LIVE latency bar: wall-clock, never narrated, never snapshotted.
             const float latencyFraction =
                 static_cast<float>(model_->MeanQueryMicros(b) / maxMicros);
-            DrawRectangleRec(Rectangle{ left + 450.0f, top + 1.0f, barWidth * latencyFraction, 11.0f },
+            DrawRectangleRec(Rectangle{ left + 300.0f, top + 1.0f, barWidth * latencyFraction, 11.0f },
                              Color{ 200, 160, 70, 220 });
 
             top += rowHeight;
@@ -174,7 +196,9 @@ private:
                       "view %zu/%zu   instances %zu   oracle visible %zu   frustum fed %zu times",
                       model_->ViewIndex(), model_->ViewCount() - 1, model_->InstanceCount(),
                       model_->OracleVisible().size(), model_->FrustumUseCount(model_->ViewIndex()));
-        DrawText(line, static_cast<int>(left), static_cast<int>(top + 4.0f), 14,
+        const std::string_view summary = FitText(line, 14, textMaxW,
+                                                 std::span<char>(fitted, sizeof(fitted)));
+        DrawText(summary.data(), static_cast<int>(left), static_cast<int>(top + 4.0f), 14,
                  Color{ 226, 232, 244, 255 });
 
         bool allExact = true;
@@ -183,7 +207,9 @@ private:
         }
         std::snprintf(line, sizeof(line), "oracle parity over every view so far: %s",
                       allExact ? "EXACT" : "BROKEN");
-        DrawText(line, static_cast<int>(left), static_cast<int>(top + 24.0f), 14,
+        const std::string_view parityText = FitText(line, 14, textMaxW,
+                                                    std::span<char>(fitted, sizeof(fitted)));
+        DrawText(parityText.data(), static_cast<int>(left), static_cast<int>(top + 24.0f), 14,
                  allExact ? Color{ 130, 240, 160, 255 } : Color{ 255, 120, 120, 255 });
     }
 
@@ -196,8 +222,8 @@ private:
         std::snprintf(text, sizeof(text), "unavailable: %s (no scenario catalogue)", entry);
         const int fontSize = 14;
         const int textWidth = MeasureText(text, fontSize);
-        const Rectangle area{ static_cast<float>(width_ - textWidth - 28), 96.0f,
-                              static_cast<float>(textWidth) + 16.0f, 24.0f };
+        const Rectangle area{ layout_.topBand.x + layout_.topBand.w - static_cast<float>(textWidth) - 28.0f,
+                              layout_.topBand.y, static_cast<float>(textWidth) + 16.0f, 24.0f };
         DrawRectangleRec(area, Color{ 60, 26, 26, 225 });
         DrawRectangleLinesEx(area, 1.0f, Color{ 220, 120, 120, 255 });
         DrawText(text, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 5.0f), fontSize,
@@ -208,6 +234,7 @@ private:
     nosp::render::ModelHandle meshModel_{};
     OrbitCameraState orbit_{};
     Camera3D camera_{};
+    HudLayout layout_{};
     std::vector<BoundingBox> displayScratch_{};
     std::vector<BoundingBox> visibleScratch_{};
     std::vector<std::size_t> displayIds_{};

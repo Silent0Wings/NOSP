@@ -564,7 +564,7 @@ void CollectionLoopModel::RegisterInvariants(InvariantRegistry& reg) {
                     std::snprintf(detail, sizeof(detail),
                                   "%zu/%zu records chained, running CRC 0x%08X (file 0x%08X)",
                                   posesCompleted_, kPoseCount, runningCrc_, filePayloadCrc_);
-                    return CheckResult::Pass(detail);
+                    return CheckResult::NotApplicable(detail);
                 }
                 if (runningCrc_ != filePayloadCrc_) {
                     std::snprintf(detail, sizeof(detail), "running 0x%08X != file 0x%08X",

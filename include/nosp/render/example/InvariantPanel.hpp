@@ -17,24 +17,44 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <string_view>
 
 namespace nosp::render::example {
 
+/// Tri-state status of one invariant check. `Pass` means the property was
+/// evaluated and holds, `Fail` means it was evaluated and does not, and
+/// `NotApplicable` means the property could not be evaluated at this step/level
+/// (so it must never be counted as a pass). Stored as a `std::uint8_t` so the
+/// fixed `InvariantResult` storage keeps its exact size.
+enum class CheckStatus : std::uint8_t { Pass, Fail, NotApplicable };
+
 /// Outcome of one invariant check. `detail` is what the user reads when the
 /// check is red: it must name the offending value, e.g.
 /// "left 2,311 + right 2,657 != 4,968 triangles".
 struct CheckResult {
-    bool ok = false;
+    CheckStatus status = CheckStatus::Fail;
     std::string detail;
 
+    /// Kept for callers that only care about the green/red split: true only for
+    /// an evaluated property that holds, so a n/a check is never a pass.
+    [[nodiscard]] bool ok() const noexcept { return status == CheckStatus::Pass; }
+
     [[nodiscard]] static CheckResult Pass(std::string detail = {}) {
-        return CheckResult{ true, std::move(detail) };
+        return CheckResult{ CheckStatus::Pass, std::move(detail) };
     }
     [[nodiscard]] static CheckResult Fail(std::string detail) {
-        return CheckResult{ false, std::move(detail) };
+        return CheckResult{ CheckStatus::Fail, std::move(detail) };
+    }
+    /// `reason` is required and non-empty: a caller that cannot say why a check
+    /// did not apply is reporting a failure, not an n/a (plan §4 Stage 1 Item 2).
+    [[nodiscard]] static CheckResult NotApplicable(std::string reason) {
+        if (reason.empty()) {
+            return CheckResult{ CheckStatus::Fail, std::string("n/a without a reason") };
+        }
+        return CheckResult{ CheckStatus::NotApplicable, std::move(reason) };
     }
 };
 
@@ -45,8 +65,11 @@ using InvariantCheck = std::function<CheckResult()>;
 struct InvariantResult {
     std::string_view name{};
     std::string_view detail{};
-    bool ok = false;
+    CheckStatus status = CheckStatus::Fail;
     std::size_t step = 0;
+
+    /// True only for an evaluated property that holds; n/a is not a pass.
+    [[nodiscard]] bool ok() const noexcept { return status == CheckStatus::Pass; }
 };
 
 /// Registration-order, fixed-capacity registry of named invariants.
@@ -76,8 +99,15 @@ public:
 
     [[nodiscard]] std::size_t ResultCount() const noexcept { return resultCount_; }
     [[nodiscard]] const InvariantResult& Result(std::size_t index) const noexcept;
+    /// True when no result is `Fail`. A n/a result is not a failure, so a
+    /// registry with only n/a results still reports AllPass (plan §4 Stage 1).
     [[nodiscard]] bool AllPass() const noexcept;
+    /// Count of results that evaluated and held.
+    [[nodiscard]] std::size_t PassCount() const noexcept;
+    /// Count of results that evaluated and did not hold.
     [[nodiscard]] std::size_t FailureCount() const noexcept;
+    /// Count of results that could not be evaluated at this step.
+    [[nodiscard]] std::size_t NotApplicableCount() const noexcept;
     /// The first red result in registration order, or nullptr when all are green.
     [[nodiscard]] const InvariantResult* FirstFailure() const noexcept;
     [[nodiscard]] std::size_t EvaluatedStep() const noexcept { return evaluatedStep_; }

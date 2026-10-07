@@ -842,7 +842,7 @@ void HeadroomAuditModel::RegisterInvariants(InvariantRegistry& reg) {
                                   "%zu views accumulated; next prefix audit at %zu views", views,
                                   next);
                 }
-                return CheckResult::Pass(detail);
+                return CheckResult::NotApplicable(detail);
             });
 
     reg.Add("e08_running_means_reach_full_audit",
@@ -856,7 +856,7 @@ void HeadroomAuditModel::RegisterInvariants(InvariantRegistry& reg) {
                                   "%zu of %zu views accumulated; equality is checked at the last "
                                   "view",
                                   viewsApplied_, records_.size());
-                    return CheckResult::Pass(detail);
+                    return CheckResult::NotApplicable(detail);
                 }
                 const double oracleDiff = std::fabs(fullReport_.oracle.mean - RunningOracleMean());
                 const double constantDiff =
@@ -890,7 +890,7 @@ void HeadroomAuditModel::RegisterInvariants(InvariantRegistry& reg) {
                                   "provisional: oracle %s %% vs SAH, %s %% vs the constant cell",
                                   FormatPercent(RunningOracleGainVsSahPct()).c_str(),
                                   FormatPercent(RunningOracleGainVsConstPct()).c_str());
-                    return CheckResult::Pass(detail);
+                    return CheckResult::NotApplicable(detail);
                 }
                 const double gainSahDiff =
                     std::fabs(fullReport_.oracleGainVsSahPct - RunningOracleGainVsSahPct());

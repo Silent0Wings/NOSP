@@ -38,17 +38,17 @@
     "  produced instead: nothing -- the oracle comparison above is real"
   ],
   "invariants": [
-    { "name": "placed instances reported unavailable", "ok": true, "detail": "0 placed instances; culling runs on a per-triangle AABB stand-in, labelled 'unavailable: test-scene-generator'", "step": 1 },
-    { "name": "visible set == oracle (axis sub-volumes)", "ok": true, "detail": "view 0: 4396 ids identical to the oracle", "step": 1 },
-    { "name": "visible set == oracle (view-depth)", "ok": true, "detail": "view 0: 4396 ids identical to the oracle", "step": 1 },
-    { "name": "oracle parity holds for every view so far", "ok": true, "detail": "views 0..0: 0 mismatches in both modes", "step": 1 },
-    { "name": "the oracle output is ascending and unique", "ok": true, "detail": "4396 ascending unique ids", "step": 1 },
-    { "name": "the view-depth partition keeps every instance", "ok": true, "detail": "near 2778 + far 2190 = 4968 instances", "step": 1 },
-    { "name": "the axis partition covers every instance", "ok": true, "detail": "left 3209 + right 1899 = 4968 + 140 straddling", "step": 1 },
-    { "name": "a rejected sub-volume hides nothing", "ok": true, "detail": "the sub-volume was accepted; nothing to hide", "step": 1 },
-    { "name": "every view sees the identical instance set", "ok": true, "detail": "4968 instances, hash 884d5231e5dbb852 unchanged", "step": 1 },
-    { "name": "the frustum planes contain the framework corners", "ok": true, "detail": "view 0: all 8 framework corners inside all 6 planes", "step": 1 },
-    { "name": "the frustum culls a proper non-empty subset", "ok": true, "detail": "view 0: 4396 visible of 4968 (572 culled)", "step": 1 },
-    { "name": "missing dependencies are reported, never substituted", "ok": true, "detail": "entries 'test-scene-generator' and 'neural-index-real-predictor'; 0 placed instances", "step": 1 }
+    { "name": "placed instances reported unavailable", "ok": true, "status": "pass", "detail": "0 placed instances; culling runs on a per-triangle AABB stand-in, labelled 'unavailable: test-scene-generator'", "step": 1 },
+    { "name": "visible set == oracle (axis sub-volumes)", "ok": true, "status": "pass", "detail": "view 0: 4396 ids identical to the oracle", "step": 1 },
+    { "name": "visible set == oracle (view-depth)", "ok": true, "status": "pass", "detail": "view 0: 4396 ids identical to the oracle", "step": 1 },
+    { "name": "oracle parity holds for every view so far", "ok": true, "status": "pass", "detail": "views 0..0: 0 mismatches in both modes", "step": 1 },
+    { "name": "the oracle output is ascending and unique", "ok": true, "status": "pass", "detail": "4396 ascending unique ids", "step": 1 },
+    { "name": "the view-depth partition keeps every instance", "ok": true, "status": "pass", "detail": "near 2778 + far 2190 = 4968 instances", "step": 1 },
+    { "name": "the axis partition covers every instance", "ok": true, "status": "pass", "detail": "left 3209 + right 1899 = 4968 + 140 straddling", "step": 1 },
+    { "name": "a rejected sub-volume hides nothing", "ok": true, "status": "pass", "detail": "the sub-volume was accepted; nothing to hide", "step": 1 },
+    { "name": "every view sees the identical instance set", "ok": true, "status": "pass", "detail": "4968 instances, hash 884d5231e5dbb852 unchanged", "step": 1 },
+    { "name": "the frustum planes contain the framework corners", "ok": true, "status": "pass", "detail": "view 0: all 8 framework corners inside all 6 planes", "step": 1 },
+    { "name": "the frustum culls a proper non-empty subset", "ok": true, "status": "pass", "detail": "view 0: 4396 visible of 4968 (572 culled)", "step": 1 },
+    { "name": "missing dependencies are reported, never substituted", "ok": true, "status": "pass", "detail": "entries 'test-scene-generator' and 'neural-index-real-predictor'; 0 placed instances", "step": 1 }
   ]
 }

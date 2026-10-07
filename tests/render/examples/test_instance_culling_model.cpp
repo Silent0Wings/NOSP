@@ -74,7 +74,7 @@ std::size_t WalkAllSteps(InstanceCullingModel& model, InvariantRegistry& registr
         ++failures;
         for (std::size_t r = 0; r < registry.ResultCount(); ++r) {
             const auto& result = registry.Result(r);
-            if (!result.ok) {
+            if (result.status == nosp::render::example::CheckStatus::Fail) {
                 std::fprintf(stderr, "FAIL step %zu invariant '%.*s': %.*s\n", k,
                              static_cast<int>(result.name.size()), result.name.data(),
                              static_cast<int>(result.detail.size()), result.detail.data());

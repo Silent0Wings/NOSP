@@ -32,10 +32,10 @@
     "aabb max = 0.060779 0.186996 0.058715"
   ],
   "invariants": [
-    { "name": "sha256 == kBunnyAssetSha256", "ok": true, "detail": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c == pinned digest", "step": 3 },
-    { "name": "counts == the loader's bunny pin", "ok": true, "detail": "2503 vertices / 4968 triangles == the loader pin", "step": 3 },
-    { "name": "aabb == recomputed from triangles", "ok": true, "detail": "[-0.094380 0.033310 -0.061679]-[0.060779 0.186996 0.058715]", "step": 3 },
-    { "name": "staged load == shell-loaded mesh", "ok": true, "detail": "re-parsed 4968 triangles byte-identically", "step": 3 },
-    { "name": "bounding sphere contains every vertex", "ok": true, "detail": "max excess 0.000e+00 over radius 0.124688", "step": 3 }
+    { "name": "sha256 == kBunnyAssetSha256", "ok": true, "status": "pass", "detail": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c == pinned digest", "step": 3 },
+    { "name": "counts == the loader's bunny pin", "ok": true, "status": "pass", "detail": "2503 vertices / 4968 triangles == the loader pin", "step": 3 },
+    { "name": "aabb == recomputed from triangles", "ok": true, "status": "pass", "detail": "[-0.094380 0.033310 -0.061679]-[0.060779 0.186996 0.058715]", "step": 3 },
+    { "name": "staged load == shell-loaded mesh", "ok": true, "status": "pass", "detail": "re-parsed 4968 triangles byte-identically", "step": 3 },
+    { "name": "bounding sphere contains every vertex", "ok": true, "status": "pass", "detail": "max excess 0.000e+00 over radius 0.124688", "step": 3 }
   ]
 }

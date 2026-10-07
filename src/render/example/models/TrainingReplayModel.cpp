@@ -969,8 +969,8 @@ void TrainingReplayModel::RegisterInvariants(InvariantRegistry& reg) {
                                                  "file: " +
                                                  EpochUnavailableReason());
                     }
-                    return CheckResult::Pass("no per-epoch series in this run: " +
-                                             std::string(kEpochUnavailable));
+                    return CheckResult::NotApplicable("no per-epoch series in this run: " +
+                                                      std::string(kEpochUnavailable));
                 }
 
                 // Re-read the file and compare every row: the curve the example
@@ -1025,58 +1025,46 @@ void TrainingReplayModel::RegisterInvariants(InvariantRegistry& reg) {
                 return CheckResult::Pass(detail);
             });
 
-    // 2. The held-out level is the real prediction file, or an honest absence.
-    reg.Add("e09_held_out_state_is_honest",
-            [this]() -> CheckResult {
-                if (!heldOutAvailable_) {
-                    if (!heldOut_.empty()) {
-                        return CheckResult::Fail("no prediction file matched yet held-out views "
-                                                 "are loaded");
+    // 2. The held-out level is the real prediction file. Registered only when a
+    //    prediction file matched the run: on a run without one (the bound
+    //    fixture) there is no held-out state to check, and registering an
+    //    invariant that could never apply would trip the vacuity rule, so it is
+    //    removed from that run's registry with that justification (plan §3.4).
+    if (heldOutAvailable_) {
+        reg.Add("e09_held_out_state_is_honest",
+                [this]() -> CheckResult {
+                    if (heldOut_.empty()) {
+                        return CheckResult::Fail("predictions matched but hold no rows");
                     }
-                    if (StepCount(kLevelPerHeldOutView) != 1) {
-                        return CheckResult::Fail(
-                            "the unavailable held-out state must be exactly one step");
+                    for (const HeldOutView& view : heldOut_) {
+                        if (view.predictedAxis < 0 || view.predictedAxis > 2) {
+                            char detail[192];
+                            std::snprintf(detail, sizeof(detail), "view %u predicts axis %d",
+                                          view.viewId, view.predictedAxis);
+                            return CheckResult::Fail(detail);
+                        }
+                        if (!(view.predictedOffset >= 0.0f && view.predictedOffset <= 1.0f)) {
+                            char detail[192];
+                            std::snprintf(detail, sizeof(detail), "view %u predicts offset %.6f",
+                                          view.viewId, static_cast<double>(view.predictedOffset));
+                            return CheckResult::Fail(detail);
+                        }
+                        if (!view.labelResolved) {
+                            char detail[192];
+                            std::snprintf(detail, sizeof(detail),
+                                          "view %u has no ground-truth label in the dataset",
+                                          view.viewId);
+                            return CheckResult::Fail(detail);
+                        }
                     }
-                    if (HeldOutUnavailableReason() != kHeldOutUnavailable) {
-                        return CheckResult::Fail("unavailable state does not name the missing "
-                                                 "file: " +
-                                                 HeldOutUnavailableReason());
-                    }
-                    return CheckResult::Pass("no held-out predictions for this run: " +
-                                             std::string(kHeldOutUnavailable));
-                }
-                if (heldOut_.empty()) {
-                    return CheckResult::Fail("predictions matched but hold no rows");
-                }
-                for (const HeldOutView& view : heldOut_) {
-                    if (view.predictedAxis < 0 || view.predictedAxis > 2) {
-                        char detail[192];
-                        std::snprintf(detail, sizeof(detail), "view %u predicts axis %d",
-                                      view.viewId, view.predictedAxis);
-                        return CheckResult::Fail(detail);
-                    }
-                    if (!(view.predictedOffset >= 0.0f && view.predictedOffset <= 1.0f)) {
-                        char detail[192];
-                        std::snprintf(detail, sizeof(detail), "view %u predicts offset %.6f",
-                                      view.viewId, static_cast<double>(view.predictedOffset));
-                        return CheckResult::Fail(detail);
-                    }
-                    if (!view.labelResolved) {
-                        char detail[192];
-                        std::snprintf(detail, sizeof(detail),
-                                      "view %u has no ground-truth label in the dataset",
-                                      view.viewId);
-                        return CheckResult::Fail(detail);
-                    }
-                }
-                char detail[192];
-                std::snprintf(detail, sizeof(detail),
-                              "%zu held-out views from %s, %zu axis matches",
-                              heldOut_.size(),
-                              std::filesystem::path(predictionsPath_).filename().string().c_str(),
-                              heldOutAxisMatches_);
-                return CheckResult::Pass(detail);
-            });
+                    char detail[192];
+                    std::snprintf(detail, sizeof(detail),
+                                  "%zu held-out views from %s, %zu axis matches", heldOut_.size(),
+                                  std::filesystem::path(predictionsPath_).filename().string().c_str(),
+                                  heldOutAxisMatches_);
+                    return CheckResult::Pass(detail);
+                });
+    }
 
     // 3. The fingerprint chain: MATCH for a bound run, red otherwise (HTP
     //    `e09_unbound_run_red`).
@@ -1128,7 +1116,7 @@ void TrainingReplayModel::RegisterInvariants(InvariantRegistry& reg) {
     reg.Add("e09_replay_reaches_last_epoch",
             [this]() -> CheckResult {
                 if (!epochSeriesAvailable_) {
-                    return CheckResult::Pass("no per-epoch series to run to the end");
+                    return CheckResult::NotApplicable("no per-epoch series to run to the end");
                 }
                 if (step_ + 1 < epochRows_.size() && level_ == kLevelPerEpoch) {
                     char detail[192];

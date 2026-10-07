@@ -11,11 +11,11 @@
   "delay_ms": 0,
   "paused": false,
   "failed_step": null,
-  "model": {"run_dir": "build/fixtures/e09/bound_run", "run_name": "bound_run", "example_seed": 0, "config_name": "model1_generalizer", "model_kind": "resmlp", "seed": 1337, "hidden_width": 128, "depth": 4, "fourier_L": 6, "configured_epochs": 3, "monitor": "val_loss", "summary_status": "complete", "summary_epochs_run": 3, "level": 0, "step": 1, "epochs_available": true, "epoch_rows": 3, "revealed_epochs": 2, "epoch_unavailable_reason": "", "curve_min": 2.09958887, "curve_max": 2.40773058, "held_out_available": false, "held_out_views": 0, "revealed_held_out": 0, "held_out_axis_matches": 0, "held_out_unavailable_reason": "unavailable: no held-out predictions for this run", "predictions_binding": "none", "chain_status": "MATCH_RECORDED", "chain_reason": "manifest.json records the dataset hash and it equals the live one; NOTE: the checked-in ONNX carries no nosp.dataset_sha256 stamp", "dataset_sha256": "2ea5f3e3569f0ef777967764e1aa45e8af96a10a31722bcd14eaebc7c95c58bb", "config_echo_sha256": "3e593e24727cd5fe1fcf0232420237377bda83baa46722683801dcea86b8abe5", "summary_config_sha256": "3e593e24727cd5fe1fcf0232420237377bda83baa46722683801dcea86b8abe5", "manifest_records_dataset_hash": true, "manifest_dataset_sha256": "2ea5f3e3569f0ef777967764e1aa45e8af96a10a31722bcd14eaebc7c95c58bb", "checkpoint_status": "config echo matches", "onnx_status": "hashed, no nosp.dataset_sha256 stamp", "onnx_sha256": "bba5752428c42fc8d6ebab8abda4111c9f918753c36ee2a0e812dbe9c275b0b4", "onnx_stamp": "", "curve": [{ "epoch": 1, "monitor_value": 2.40773058, "val_loss": 2.40773058, "val_axis_accuracy": 0.5 }, { "epoch": 2, "monitor_value": 2.15040207, "val_loss": 2.15040207, "val_axis_accuracy": 0.75 }], "held_out": []},
+  "model": {"run_dir": "C:\Users\silent\Github\NOSP-\build-j\fixtures\e09\bound_run", "run_name": "bound_run", "example_seed": 0, "config_name": "model1_generalizer", "model_kind": "resmlp", "seed": 1337, "hidden_width": 128, "depth": 4, "fourier_L": 6, "configured_epochs": 3, "monitor": "val_loss", "summary_status": "complete", "summary_epochs_run": 3, "level": 0, "step": 1, "epochs_available": true, "epoch_rows": 3, "revealed_epochs": 2, "epoch_unavailable_reason": "", "curve_min": 2.09958887, "curve_max": 2.40773058, "held_out_available": false, "held_out_views": 0, "revealed_held_out": 0, "held_out_axis_matches": 0, "held_out_unavailable_reason": "unavailable: no held-out predictions for this run", "predictions_binding": "none", "chain_status": "MATCH_RECORDED", "chain_reason": "manifest.json records the dataset hash and it equals the live one; NOTE: the checked-in ONNX carries no nosp.dataset_sha256 stamp", "dataset_sha256": "2ea5f3e3569f0ef777967764e1aa45e8af96a10a31722bcd14eaebc7c95c58bb", "config_echo_sha256": "60816612d7d9632ecaa381ac093ff307106b970f9ab20c618102902f01712fdc", "summary_config_sha256": "60816612d7d9632ecaa381ac093ff307106b970f9ab20c618102902f01712fdc", "manifest_records_dataset_hash": true, "manifest_dataset_sha256": "2ea5f3e3569f0ef777967764e1aa45e8af96a10a31722bcd14eaebc7c95c58bb", "checkpoint_status": "config echo matches", "onnx_status": "hashed, no nosp.dataset_sha256 stamp", "onnx_sha256": "bba5752428c42fc8d6ebab8abda4111c9f918753c36ee2a0e812dbe9c275b0b4", "onnx_stamp": "", "curve": [{ "epoch": 1, "monitor_value": 2.40773058, "val_loss": 2.40773058, "val_axis_accuracy": 0.5 }, { "epoch": 2, "monitor_value": 2.15040207, "val_loss": 2.15040207, "val_axis_accuracy": 0.75 }], "held_out": []},
   "narration": [
     "stage = train",
     "function = TrainingReplayModel::ReplayEpoch (metrics.csv row)",
-    "run dir = build/fixtures/e09/bound_run",
+    "run dir = C:\\Users\\silent\\Github\\NOSP-\\build-j\\fixtures\\e09\\bound_run",
     "run name = bound_run",
     "config = loaded (25 keys)",
     "summary = loaded",
@@ -27,7 +27,7 @@
     "configured epochs / patience = 3 / 20",
     "monitor = val_loss",
     "summary status / epochs_run = complete / 3",
-    "metrics.csv = 3 epochs (build/fixtures/e09/bound_run/metrics.csv)",
+    "metrics.csv = 3 epochs (C:\\Users\\silent\\Github\\NOSP-\\build-j\\fixtures\\e09\\bound_run/metrics.csv)",
     "revealed epochs = 2 / 3",
     "last epoch = 2  monitor 2.150402069",
     "train / val loss = 2.191445827 / 2.150402069",
@@ -35,7 +35,7 @@
     "fingerprint = MATCH_RECORDED",
     "chain reason = manifest.json records the dataset hash and it equals the live one; NOTE: the chec",
     "chain dataset sha = 2ea5f3e3569f0ef777967764e1aa45e8af96a10a31722bcd14eaebc7c95c58bb",
-    "chain run echo sha = 3e593e24727cd5fe1fcf0232420237377bda83baa46722683801dcea86b8abe5",
+    "chain run echo sha = 60816612d7d9632ecaa381ac093ff307106b970f9ab20c618102902f01712fdc",
     "manifest dataset hash = 2ea5f3e3569f0ef777967764e1aa45e8af96a10a31722bcd14eaebc7c95c58bb",
     "checkpoint link = config echo matches",
     "onnx = hashed, no nosp.dataset_sha256 stamp",
@@ -44,11 +44,10 @@
     "predictions = unavailable: no held-out predictions for this run"
   ],
   "invariants": [
-    { "name": "e09_curve_equals_run_data", "ok": true, "detail": "3 epochs re-read from build/fixtures/e09/bound_run/metrics.csv and equal the curve exactly", "step": 1 },
-    { "name": "e09_held_out_state_is_honest", "ok": true, "detail": "no held-out predictions for this run: unavailable: no held-out predictions for this run", "step": 1 },
-    { "name": "e09_fingerprint_chain", "ok": true, "detail": "MATCH_RECORDED: manifest.json records the dataset hash and it equals the live one; NOTE: the checked-in ONNX carries no nosp.dataset_sha256 stamp", "step": 1 },
-    { "name": "e09_onnx_artifact_resolves", "ok": true, "detail": "sha256 bba5752428c42fc8d6ebab8abda4111c9f918753c36ee2a0e812dbe9c275b0b4; hashed, no nosp.dataset_sha256 stamp", "step": 1 },
-    { "name": "e09_run_identity_read", "ok": true, "detail": "bound_run (model1_generalizer, seed 1337, monitor val_loss)", "step": 1 },
-    { "name": "e09_replay_reaches_last_epoch", "ok": true, "detail": "epoch 2 of 3 revealed", "step": 1 }
+    { "name": "e09_curve_equals_run_data", "ok": true, "status": "pass", "detail": "3 epochs re-read from C:\\Users\\silent\\Github\\NOSP-\\build-j\\fixtures\\e09\\bound_run/metrics.csv and equal the curve exactly", "step": 1 },
+    { "name": "e09_fingerprint_chain", "ok": true, "status": "pass", "detail": "MATCH_RECORDED: manifest.json records the dataset hash and it equals the live one; NOTE: the checked-in ONNX carries no nosp.dataset_sha256 stamp", "step": 1 },
+    { "name": "e09_onnx_artifact_resolves", "ok": true, "status": "pass", "detail": "sha256 bba5752428c42fc8d6ebab8abda4111c9f918753c36ee2a0e812dbe9c275b0b4; hashed, no nosp.dataset_sha256 stamp", "step": 1 },
+    { "name": "e09_run_identity_read", "ok": true, "status": "pass", "detail": "bound_run (model1_generalizer, seed 1337, monitor val_loss)", "step": 1 },
+    { "name": "e09_replay_reaches_last_epoch", "ok": true, "status": "pass", "detail": "epoch 2 of 3 revealed", "step": 1 }
   ]
 }

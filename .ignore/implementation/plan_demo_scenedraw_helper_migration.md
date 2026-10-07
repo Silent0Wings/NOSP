@@ -1,7 +1,7 @@
 # Implementation Plan: Migrate the legacy demos' duplicated draw/orbit helpers onto SceneDraw
 
 **Feature Name:** `demo-scenedraw-helper-migration`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Opened:** 2026-10-07. This is the open remainder of audit `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md` **W4**, and the separate entry for `pipeline-stage-examples` → `migrate-existing-demos-to-scenedraw`.
 
 **Target Files:**

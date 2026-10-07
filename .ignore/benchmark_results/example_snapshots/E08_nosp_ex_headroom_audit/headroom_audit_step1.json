@@ -38,11 +38,11 @@
     "shells applied = 0"
   ],
   "invariants": [
-    { "name": "e08_matches_audit_csv", "ok": true, "detail": "byte-identical to nosp_headroom_audit's CSV; all 4 means equal the CSV at its printed precision (<= 1e-09), raw |diff| 4.246e-07 = the CSV's own 6-decimal round", "step": 1 },
-    { "name": "e08_shell_rows_match_reference_csv", "ok": true, "detail": "6 shells are byte-identical to their nosp_headroom_audit CSVs; worst raw |diff| 4.405e-07", "step": 1 },
-    { "name": "e08_running_means_match_prefix_audit", "ok": true, "detail": "2 views accumulated; next prefix audit at 1000 views", "step": 1 },
-    { "name": "e08_running_means_reach_full_audit", "ok": true, "detail": "2 of 5000 views accumulated; equality is checked at the last view", "step": 1 },
-    { "name": "e08_verdict_matches_audit", "ok": true, "detail": "provisional: oracle 1.5069 % vs SAH, 1.2522 % vs the constant cell", "step": 1 },
-    { "name": "e08_view_and_row_counts", "ok": true, "detail": "5000 views, report covers all of them", "step": 1 }
+    { "name": "e08_matches_audit_csv", "ok": true, "status": "pass", "detail": "byte-identical to nosp_headroom_audit's CSV; all 4 means equal the CSV at its printed precision (<= 1e-09), raw |diff| 4.246e-07 = the CSV's own 6-decimal round", "step": 1 },
+    { "name": "e08_shell_rows_match_reference_csv", "ok": true, "status": "pass", "detail": "6 shells are byte-identical to their nosp_headroom_audit CSVs; worst raw |diff| 4.405e-07", "step": 1 },
+    { "name": "e08_running_means_match_prefix_audit", "ok": false, "status": "n/a", "detail": "2 views accumulated; next prefix audit at 1000 views", "step": 1 },
+    { "name": "e08_running_means_reach_full_audit", "ok": false, "status": "n/a", "detail": "2 of 5000 views accumulated; equality is checked at the last view", "step": 1 },
+    { "name": "e08_verdict_matches_audit", "ok": false, "status": "n/a", "detail": "provisional: oracle 1.5069 % vs SAH, 1.2522 % vs the constant cell", "step": 1 },
+    { "name": "e08_view_and_row_counts", "ok": true, "status": "pass", "detail": "5000 views, report covers all of them", "step": 1 }
   ]
 }

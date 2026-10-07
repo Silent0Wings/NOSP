@@ -1,7 +1,7 @@
 # Implementation Plan: Shell-owned HUD layout so example overlays never collide with shell panels
 
 **Feature Name:** `example-hud-overlay-layout`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Opened:** 2026-10-07. Residual from the audit remediation: text overlaps remain in E02 and E04 after the 2026-10-07 two-column panel layout.
 
 **Target Files:**

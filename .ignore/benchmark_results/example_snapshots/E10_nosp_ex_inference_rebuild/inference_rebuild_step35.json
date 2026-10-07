@@ -37,17 +37,17 @@
     "  produced instead: nothing -- the SAH baseline above is real"
   ],
   "invariants": [
-    { "name": "no bound model is substituted", "ok": true, "detail": "entry 'runtime-inference-replay-runner' reported; neuralRefits 0, cache inserts 0", "step": 35 },
-    { "name": "static path gates exactly once", "ok": true, "detail": "6 identical frames: 1 gate, 1 rebuild (plan wants 1 inference)", "step": 35 },
-    { "name": "sub-threshold motion never refits", "ok": true, "detail": "jitter: 6 frames, 0 gate (all under threshold)", "step": 35 },
-    { "name": "large motion always refits", "ok": true, "detail": "teleport: 6 of 6 frames gate", "step": 35 },
-    { "name": "gate order is fixed (live probe)", "ok": true, "detail": "order holds: never-built -> position -> direction -> unchanged; degenerate direction refits", "step": 35 },
-    { "name": "rebuild only after a gate, cache every frame", "ok": true, "detail": "36 frames: 17 gated, 17 rebuilt, 36 lookups", "step": 35 },
-    { "name": "no cache hit without a prediction", "ok": true, "detail": "0 hits in 36 lookups (nothing to retrieve)", "step": 35 },
-    { "name": "refit accounting is consistent", "ok": true, "detail": "refit 17 == neural 0 + sah 17", "step": 35 },
-    { "name": "the tree covers every triangle once", "ok": true, "detail": "3265 nodes, 4968 prims for 4968 triangles", "step": 35 },
-    { "name": "cost rays belong to the rebuild camera", "ok": true, "detail": "256 rays on the rebuild camera's near plane", "step": 35 },
-    { "name": "cost is finite and non-negative", "ok": true, "detail": "cost 1120.400 = 1.0*986 + 1.2*112", "step": 35 },
-    { "name": "revisit reproduces the slow-orbit poses", "ok": true, "detail": "not in the revisit phase", "step": 35 }
+    { "name": "no bound model is substituted", "ok": true, "status": "pass", "detail": "entry 'runtime-inference-replay-runner' reported; neuralRefits 0, cache inserts 0", "step": 35 },
+    { "name": "static path gates exactly once", "ok": true, "status": "pass", "detail": "6 identical frames: 1 gate, 1 rebuild (plan wants 1 inference)", "step": 35 },
+    { "name": "sub-threshold motion never refits", "ok": true, "status": "pass", "detail": "jitter: 6 frames, 0 gate (all under threshold)", "step": 35 },
+    { "name": "large motion always refits", "ok": true, "status": "pass", "detail": "teleport: 6 of 6 frames gate", "step": 35 },
+    { "name": "gate order is fixed (live probe)", "ok": true, "status": "pass", "detail": "order holds: never-built -> position -> direction -> unchanged; degenerate direction refits", "step": 35 },
+    { "name": "rebuild only after a gate, cache every frame", "ok": true, "status": "pass", "detail": "36 frames: 17 gated, 17 rebuilt, 36 lookups", "step": 35 },
+    { "name": "no cache hit without a prediction", "ok": true, "status": "pass", "detail": "0 hits in 36 lookups (nothing to retrieve)", "step": 35 },
+    { "name": "refit accounting is consistent", "ok": true, "status": "pass", "detail": "refit 17 == neural 0 + sah 17", "step": 35 },
+    { "name": "the tree covers every triangle once", "ok": true, "status": "pass", "detail": "3265 nodes, 4968 prims for 4968 triangles", "step": 35 },
+    { "name": "cost rays belong to the rebuild camera", "ok": true, "status": "pass", "detail": "256 rays on the rebuild camera's near plane", "step": 35 },
+    { "name": "cost is finite and non-negative", "ok": true, "status": "pass", "detail": "cost 1120.400 = 1.0*986 + 1.2*112", "step": 35 },
+    { "name": "revisit reproduces the slow-orbit poses", "ok": false, "status": "n/a", "detail": "not in the revisit phase", "step": 35 }
   ]
 }

@@ -24,6 +24,7 @@
 //     triangles, and uses stack scratch - zero heap allocation per frame.
 
 #include "nosp/render/MeshAsset.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 
 #include "raylib.h"
@@ -39,6 +40,9 @@
 #include <random>
 #include <vector>
 
+using nosp::render::ModelHandle;
+using nosp::render::example::BuildTriangleModel;
+using nosp::render::example::HandleMouseOrbit;
 using nosp::spatial::MeshSplitter;
 using nosp::spatial::SplitPlane;
 using nosp::spatial::SplitReject;
@@ -77,34 +81,6 @@ void SetComp(Vector3& v, int axis, float value) {
 }
 
 // --- scene & model loader --------------------------------------------------
-
-void HandleMouseOrbit(Camera3D& cam) {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) || IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
-        Vector2 delta = GetMouseDelta();
-        if (delta.x != 0.0f || delta.y != 0.0f) {
-            Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
-            float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-            if (radius < 1e-4f) radius = 1e-4f;
-            float yaw = std::atan2(v.z, v.x) - delta.x * 0.005f;
-            float pitch = std::asin(std::clamp(v.y / radius, -0.999f, 0.999f)) + delta.y * 0.005f;
-            pitch = std::clamp(pitch, -1.4f, 1.4f);
-
-            cam.position = {
-                cam.target.x + radius * std::cos(pitch) * std::cos(yaw),
-                cam.target.y + radius * std::sin(pitch),
-                cam.target.z + radius * std::cos(pitch) * std::sin(yaw)
-            };
-        }
-    }
-    float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) {
-        Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y, cam.position.z - cam.target.z };
-        float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-        radius = std::max(0.2f, radius - wheel * 0.4f);
-        Vector3 dir = Vector3Normalize(v);
-        cam.position = { cam.target.x + dir.x * radius, cam.target.y + dir.y * radius, cam.target.z + dir.z * radius };
-    }
-}
 
 /// True when a triangle has vertices clearly on BOTH sides of the plane
 /// (vertex-based straddle test, independent of the centroid classification).
@@ -232,35 +208,6 @@ void DrawHud(int axis, int step, int stepCount, const SplitStats& stats,
              690, 58, 14, clipView ? kColClip : GRAY);
 }
 
-Model BuildModelFromTriangles(const std::vector<Triangle>& tris) {
-    Mesh mesh = { 0 };
-    mesh.vertexCount = static_cast<int>(tris.size() * 3);
-    mesh.triangleCount = static_cast<int>(tris.size());
-
-    mesh.vertices = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
-    mesh.normals = static_cast<float*>(RL_MALLOC(mesh.vertexCount * 3 * sizeof(float)));
-
-    for (std::size_t i = 0; i < tris.size(); ++i) {
-        const auto& t = tris[i];
-        mesh.vertices[i * 9 + 0] = t.v0.x; mesh.vertices[i * 9 + 1] = t.v0.y; mesh.vertices[i * 9 + 2] = t.v0.z;
-        mesh.vertices[i * 9 + 3] = t.v1.x; mesh.vertices[i * 9 + 4] = t.v1.y; mesh.vertices[i * 9 + 5] = t.v1.z;
-        mesh.vertices[i * 9 + 6] = t.v2.x; mesh.vertices[i * 9 + 7] = t.v2.y; mesh.vertices[i * 9 + 8] = t.v2.z;
-
-        Vector3 edge1 = Vector3Subtract(t.v1, t.v0);
-        Vector3 edge2 = Vector3Subtract(t.v2, t.v0);
-        Vector3 n = Vector3Normalize(Vector3CrossProduct(edge1, edge2));
-
-        for (int k = 0; k < 3; ++k) {
-            mesh.normals[i * 9 + k * 3 + 0] = n.x;
-            mesh.normals[i * 9 + k * 3 + 1] = n.y;
-            mesh.normals[i * 9 + k * 3 + 2] = n.z;
-        }
-    }
-
-    UploadMesh(&mesh, false);
-    return LoadModelFromMesh(mesh);
-}
-
 void DrawControlsHelp() {
     DrawRectangle(0, kScreenH - 46, 640, 46, Color{ 0, 0, 0, 150 });
     DrawText("1/2/3 axis      , . or - = : t step       TAB: straddler clip view",
@@ -273,10 +220,13 @@ void DrawControlsHelp() {
 
 int main(int argc, char** argv) {
     int smokeFrames = -1;
+    const char* smokeShotPath = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
+            smokeShotPath = argv[++i];
         }
     }
 
@@ -351,7 +301,7 @@ int main(int argc, char** argv) {
     InitWindow(kScreenW, kScreenH, "NOSP MeshSplitter Demo");
     SetTargetFPS(60);
 
-    Model bunnyModel = BuildModelFromTriangles(tris);
+    ModelHandle bunnyModel = BuildTriangleModel(tris, WHITE);
 
     while (!WindowShouldClose()) {
         HandleMouseOrbit(cam);
@@ -382,7 +332,7 @@ int main(int argc, char** argv) {
         BeginMode3D(cam);
         DrawGrid(24, 1.0f);
         DrawSceneGeometry(tris, triColors);
-        DrawModelWires(bunnyModel, Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
+        DrawModelWires(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
         if (clipView) DrawClippedStraddlers(tris, straddle, plane);
         DrawSplitQuad(plane, sceneBounds, axis);
         DrawBoundingBox(stats.leftBox, kColChildLeft);
@@ -391,14 +341,18 @@ int main(int argc, char** argv) {
 
         DrawHud(axis, step, kStepCount, stats, straddleCount, reject, clipView);
         DrawControlsHelp();
-        DrawFPS(kScreenW - 90, 10);
+        if (smokeShotPath != nullptr) {
+            DrawText("60 FPS", kScreenW - 90, 10, 20, LIME);
+        } else {
+            DrawFPS(kScreenW - 90, 10);
+        }
         EndDrawing();
 
         ++frameIdx;
         if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
-    UnloadModel(bunnyModel);
+    if (smokeFrames > 0 && smokeShotPath != nullptr) TakeScreenshot(smokeShotPath);
     CloseWindow();
 
     if (smokeFrames > 0) {

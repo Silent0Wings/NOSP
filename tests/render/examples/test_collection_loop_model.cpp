@@ -71,6 +71,8 @@ int main() {
 
     // --- level 0: every sub-step of every pose (the `--verify` walk) -------
     std::size_t red0 = 0;
+    std::size_t pass = 0;
+    std::size_t na = 0;
     for (std::size_t k = 0; k < model.StepCount(0); ++k) {
         player.SeekTo(k);
         if (!invariants.AllPass()) {
@@ -81,6 +83,11 @@ int main() {
                              failure ? std::string(failure->detail).c_str() : "?");
             }
             ++red0;
+        }
+        for (std::size_t r = 0; r < invariants.ResultCount(); ++r) {
+            const nosp::render::example::InvariantResult& res = invariants.Result(r);
+            if (res.status == nosp::render::example::CheckStatus::Pass) ++pass;
+            else if (res.status == nosp::render::example::CheckStatus::NotApplicable) ++na;
         }
     }
     CHECK(red0 == 0);
@@ -115,8 +122,18 @@ int main() {
     for (std::size_t p = 0; p < model.StepCount(1); ++p) {
         player.SeekTo(p);
         if (!invariants.AllPass()) ++red1;
+        for (std::size_t r = 0; r < invariants.ResultCount(); ++r) {
+            const nosp::render::example::InvariantResult& res = invariants.Result(r);
+            if (res.status == nosp::render::example::CheckStatus::Pass) ++pass;
+            else if (res.status == nosp::render::example::CheckStatus::NotApplicable) ++na;
+        }
     }
     CHECK(red1 == 0);
+    // Pinned P/F/A (plan §3.3): the running-CRC invariant is n/a on every step
+    // before the chain completes (31 across the two levels); everything else
+    // evaluates green.
+    CHECK(pass == 169);
+    CHECK(na == 31);
 
     // --- snapshot determinism ---------------------------------------------
     player.SetLevel(0);

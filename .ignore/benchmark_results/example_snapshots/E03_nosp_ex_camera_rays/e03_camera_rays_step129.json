@@ -39,15 +39,15 @@
     "grid deterministic = yes"
   ],
   "invariants": [
-    { "name": "ray count == M*M", "ok": true, "detail": "256 rays == 16 x 16", "step": 129 },
-    { "name": "every ray origin == the camera position", "ok": true, "detail": "all 256 origins == camera (0.357899 0.110153 -0.001482)", "step": 129 },
-    { "name": "every generated origin is on the near plane", "ok": true, "detail": "origin axial 0.010000 (error 9.3e-09), in-plane 0.00388/0.00388 within 0.00414/0.00414", "step": 129 },
-    { "name": "every ray direction lies inside the frustum", "ok": true, "detail": "130 rays: worst |x|/z 0.3883 <= 0.4147, |y|/z 0.3883 <= 0.4147, unit to 1.2e-07", "step": 129 },
-    { "name": "hit set == brute-force oracle", "ok": true, "detail": "130 revealed rays: 10 hits, worst |dt| = 0.00e+00", "step": 129 },
-    { "name": "camera-origin rays hit the same set", "ok": true, "detail": "130 revealed rays agree (10 hits, hit points within 5.96e-08)", "step": 129 },
-    { "name": "every hit triangle is frustum-visible", "ok": true, "detail": "10 revealed hits all inside the frustum (4968 visible triangles)", "step": 129 },
-    { "name": "revealed prefix matches the step", "ok": true, "detail": "level '0' step 129 reveals 130 of 256 rays", "step": 129 },
-    { "name": "profiler hit count == traversal hits", "ok": true, "detail": "ProfileViewpoint: 28 hits, primary cost 1888.4", "step": 129 },
-    { "name": "ray grid is deterministic", "ok": true, "detail": "two GenerateRayGrid calls are bit-identical", "step": 129 }
+    { "name": "ray count == M*M", "ok": true, "status": "pass", "detail": "256 rays == 16 x 16", "step": 129 },
+    { "name": "every ray origin == the camera position", "ok": true, "status": "pass", "detail": "all 256 origins == camera (0.357899 0.110153 -0.001482)", "step": 129 },
+    { "name": "every generated origin is on the near plane", "ok": true, "status": "pass", "detail": "origin axial 0.010000 (error 9.3e-09), in-plane 0.00388/0.00388 within 0.00414/0.00414", "step": 129 },
+    { "name": "every ray direction lies inside the frustum", "ok": true, "status": "pass", "detail": "130 rays: worst |x|/z 0.3883 <= 0.4147, |y|/z 0.3883 <= 0.4147, unit to 1.2e-07", "step": 129 },
+    { "name": "hit set == brute-force oracle", "ok": true, "status": "pass", "detail": "130 revealed rays: 10 hits, worst |dt| = 0.00e+00", "step": 129 },
+    { "name": "camera-origin rays hit the same set", "ok": true, "status": "pass", "detail": "130 revealed rays agree (10 hits, hit points within 5.96e-08)", "step": 129 },
+    { "name": "every hit triangle is frustum-visible", "ok": true, "status": "pass", "detail": "10 revealed hits all inside the frustum (4968 visible triangles)", "step": 129 },
+    { "name": "revealed prefix matches the step", "ok": true, "status": "pass", "detail": "level '0' step 129 reveals 130 of 256 rays", "step": 129 },
+    { "name": "profiler hit count == traversal hits", "ok": true, "status": "pass", "detail": "ProfileViewpoint: 28 hits, primary cost 1888.4", "step": 129 },
+    { "name": "ray grid is deterministic", "ok": true, "status": "pass", "detail": "two GenerateRayGrid calls are bit-identical", "step": 129 }
   ]
 }

@@ -6,6 +6,7 @@
 // from the model.
 
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/render/example/models/CollectionLoopModel.hpp"
 
@@ -13,18 +14,27 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <span>
 
 using nosp::render::example::BuildTriangleModel;
+using nosp::render::example::ClampInto;
 using nosp::render::example::CollectionLoopModel;
+using nosp::render::example::CollectionLoopOverlayRects;
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
+using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::HudLayout;
+using nosp::render::example::Inset;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
+using nosp::render::example::Rect;
 using nosp::render::example::StepPlayer;
 
 namespace {
@@ -34,10 +44,14 @@ void DrawRecordPanel(const CollectionLoopModel& model, Rectangle area) {
     DrawRectangleLinesEx(area, 1.0f, Color{ 80, 92, 112, 255 });
 
     char line[220];
+    char fitted[220];
+    const float maxW = std::max(0.0f, area.width - 20.0f);
     int y = static_cast<int>(area.y) + 8;
     const auto row = [&](Color color, const char* format, auto... args) {
         std::snprintf(line, sizeof(line), format, args...);
-        DrawText(line, static_cast<int>(area.x) + 10, y, 14, color);
+        const std::string_view t =
+            FitText(line, 14, maxW, std::span<char>(fitted, sizeof(fitted)));
+        DrawText(t.data(), static_cast<int>(area.x) + 10, y, 14, color);
         y += 18;
     };
 
@@ -109,6 +123,19 @@ public:
         orbit_.fovyDeg = 45.0f;
     }
 
+    void OnResize(int width, int height) override {
+        width_ = (width > 0) ? width : 1;
+        height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        return CollectionLoopOverlayRects(model_->PoseCount(), layout, out);
+    }
+
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
               const InvariantRegistry&) override {
         if (!IsWindowReady()) return;
@@ -153,8 +180,10 @@ public:
         }
         EndMode3D();
 
-        DrawRecordPanel(*model_, Rectangle{ 8.0f, 106.0f, 520.0f, 208.0f });
-        DrawParityBadges(*model_, 8.0f, static_cast<float>(GetScreenHeight()) - 46.0f);
+        const Rect scene = Inset(layout_.sceneRect, 8.0f);
+        const Rect record = ClampInto(Rect{ scene.x, scene.y, 520.0f, 208.0f }, scene);
+        DrawRecordPanel(*model_, Rectangle{ record.x, record.y, record.w, record.h });
+        DrawParityBadges(*model_, layout_.bottomCentre.x + 4.0f, layout_.bottomCentre.y + 6.0f);
     }
 
     void OnShutdown() override { meshModel_.Reset(); }
@@ -164,6 +193,9 @@ private:
     nosp::render::ModelHandle meshModel_{};
     OrbitCameraState orbit_{};
     Camera3D camera_{};
+    HudLayout layout_{};
+    int width_ = 1280;
+    int height_ = 720;
 };
 
 int main(int argc, char** argv) {

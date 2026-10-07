@@ -61,7 +61,7 @@ void InvariantRegistry::EvaluateAll(std::size_t step) {
         InvariantResult& out = results_[i];
         out.name = std::string_view(entry.name.data(), entry.nameLength);
         out.detail = std::string_view(details_[i].data(), detailLength);
-        out.ok = result.ok;
+        out.status = result.status;
         out.step = step;
     }
 }
@@ -72,23 +72,36 @@ const InvariantResult& InvariantRegistry::Result(std::size_t index) const noexce
 }
 
 bool InvariantRegistry::AllPass() const noexcept {
+    return FailureCount() == 0;
+}
+
+std::size_t InvariantRegistry::PassCount() const noexcept {
+    std::size_t passes = 0;
     for (std::size_t i = 0; i < resultCount_; ++i) {
-        if (!results_[i].ok) return false;
+        if (results_[i].status == CheckStatus::Pass) ++passes;
     }
-    return true;
+    return passes;
 }
 
 std::size_t InvariantRegistry::FailureCount() const noexcept {
     std::size_t failures = 0;
     for (std::size_t i = 0; i < resultCount_; ++i) {
-        if (!results_[i].ok) ++failures;
+        if (results_[i].status == CheckStatus::Fail) ++failures;
     }
     return failures;
 }
 
+std::size_t InvariantRegistry::NotApplicableCount() const noexcept {
+    std::size_t n = 0;
+    for (std::size_t i = 0; i < resultCount_; ++i) {
+        if (results_[i].status == CheckStatus::NotApplicable) ++n;
+    }
+    return n;
+}
+
 const InvariantResult* InvariantRegistry::FirstFailure() const noexcept {
     for (std::size_t i = 0; i < resultCount_; ++i) {
-        if (!results_[i].ok) return &results_[i];
+        if (results_[i].status == CheckStatus::Fail) return &results_[i];
     }
     return nullptr;
 }
@@ -102,6 +115,7 @@ void InvariantPanel::Draw(const InvariantRegistry& registry, Rectangle area,
     const Color titleColor{ 150, 200, 255, 255 };
     const Color passColor{ 120, 230, 150, 255 };
     const Color failColor{ 255, 110, 110, 255 };
+    const Color naColor{ 150, 150, 160, 255 };
     const Color detailColor{ 190, 196, 208, 255 };
     const int titleSize = 15;
     const int rowSize = 13;
@@ -110,9 +124,10 @@ void InvariantPanel::Draw(const InvariantRegistry& registry, Rectangle area,
     DrawRectangleRec(area, background);
     DrawRectangleLinesEx(area, 1.0f, border);
 
-    char header[96];
-    std::snprintf(header, sizeof(header), "invariants (%zu, %zu red)", registry.ResultCount(),
-                  registry.FailureCount());
+    char header[128];
+    std::snprintf(header, sizeof(header), "invariants (%zu: %zu ok, %zu red, %zu n/a)",
+                  registry.ResultCount(), registry.PassCount(), registry.FailureCount(),
+                  registry.NotApplicableCount());
     DrawText(header, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 6.0f),
              titleSize, registry.FailureCount() == 0 ? titleColor : failColor);
 
@@ -129,19 +144,23 @@ void InvariantPanel::Draw(const InvariantRegistry& registry, Rectangle area,
     const float bottom = area.y + area.height - 4.0f;
     for (std::size_t i = 0; i < registry.ResultCount() && y + rowHeight <= bottom; ++i) {
         const InvariantResult& result = registry.Result(i);
-        if (!result.ok) {
+        const bool red = result.status == CheckStatus::Fail;
+        const bool na = result.status == CheckStatus::NotApplicable;
+        if (red || na) {
             const unsigned char alpha = flash ? 120 : 70;
             DrawRectangle(static_cast<int>(area.x + 2.0f), static_cast<int>(y - 2.0f),
                           static_cast<int>(area.width - 4.0f), static_cast<int>(rowHeight - 2.0f),
-                          Color{ 180, 40, 40, alpha });
+                          red ? Color{ 180, 40, 40, alpha } : Color{ 70, 72, 82, alpha });
         }
-        DrawText(result.ok ? "[ok]" : "[RED]", static_cast<int>(area.x + 8.0f),
-                 static_cast<int>(y), rowSize, result.ok ? passColor : failColor);
+        const char* tag = red ? "[RED]" : (na ? "[n/a]" : "[ok]");
+        const Color tagColor = red ? failColor : (na ? naColor : passColor);
+        DrawText(tag, static_cast<int>(area.x + 8.0f), static_cast<int>(y), rowSize, tagColor);
         DrawText(result.name.data(), static_cast<int>(area.x + 46.0f), static_cast<int>(y),
-                 rowSize, result.ok ? detailColor : Color{ 255, 220, 220, 255 });
+                 rowSize, red ? Color{ 255, 220, 220, 255 } : (na ? naColor : detailColor));
         if (!result.detail.empty()) {
             DrawText(result.detail.data(), static_cast<int>(area.x + 52.0f),
-                     static_cast<int>(y + 14.0f), rowSize, detailColor);
+                     static_cast<int>(y + 14.0f), rowSize,
+                     red ? Color{ 255, 210, 210, 255 } : (na ? naColor : detailColor));
         }
         y += rowHeight;
     }

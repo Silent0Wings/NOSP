@@ -16,6 +16,8 @@
 #include <span>
 #include <vector>
 
+using nosp::render::example::ApplyOrbitCamera;
+using nosp::render::example::ApplyOrbitInput;
 using nosp::render::example::Box3;
 using nosp::render::example::BuildRayFan;
 using nosp::render::example::ClipPlaneQuadToAabb;
@@ -23,17 +25,24 @@ using nosp::render::example::Cross;
 using nosp::render::example::Dot;
 using nosp::render::example::FrustumCorners;
 using nosp::render::example::kDegToRad;
+using nosp::render::example::kExampleProfile;
+using nosp::render::example::kLegacyDemoProfile;
 using nosp::render::example::kMaxPlaneQuadVertices;
+using nosp::render::example::kPi;
 using nosp::render::example::Length;
 using nosp::render::example::MakeAxisPlane;
 using nosp::render::example::MakePlane;
 using nosp::render::example::Normalize;
 using nosp::render::example::OrbitCameraPosition;
 using nosp::render::example::OrbitCameraState;
+using nosp::render::example::OrbitInput;
+using nosp::render::example::OrbitInputProfile;
+using nosp::render::example::OrbitStateFromCamera;
 using nosp::render::example::Plane3;
 using nosp::render::example::RayFanRay;
 using nosp::render::example::SignedDistance;
 using nosp::render::example::SplitTrianglesByPlane;
+using nosp::render::example::ToVector3;
 using nosp::render::example::Vec3;
 
 namespace {
@@ -364,6 +373,197 @@ void TestOrbitCameraPosition() {
     CHECK(std::fabs(onAxis.z - 2.0f) < 1e-5f);
 }
 
+// ---------------------------------------------------------------------------
+// Legacy-orbit parity: the hoisted `OrbitStateFromCamera` -> `ApplyOrbitInput`
+// -> `ApplyOrbitCamera` pipeline must reproduce the legacy demos' verbatim
+// `HandleMouseOrbit(Camera3D&)` bit-for-bit.
+// ---------------------------------------------------------------------------
+
+/// Verbatim copy of the legacy demos' `HandleMouseOrbit(Camera3D&)`, refactored
+/// ONLY to take the mouse input as arguments so it can serve as the oracle.
+void LegacyHandleMouseOrbit(Camera3D& cam, float dx, float dy, float wheel, int buttons) {
+    if ((buttons & 0b111) != 0) {
+        if (dx != 0.0f || dy != 0.0f) {
+            Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y,
+                          cam.position.z - cam.target.z };
+            float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+            if (radius < 1e-4f) radius = 1e-4f;
+            float yaw = std::atan2(v.z, v.x) - dx * 0.005f;
+            float pitch = std::asin(std::clamp(v.y / radius, -0.999f, 0.999f)) + dy * 0.005f;
+            pitch = std::clamp(pitch, -1.4f, 1.4f);
+            cam.position = { cam.target.x + radius * std::cos(pitch) * std::cos(yaw),
+                             cam.target.y + radius * std::sin(pitch),
+                             cam.target.z + radius * std::cos(pitch) * std::sin(yaw) };
+        }
+    }
+    if (wheel != 0.0f) {
+        Vector3 v = { cam.position.x - cam.target.x, cam.position.y - cam.target.y,
+                      cam.position.z - cam.target.z };
+        float radius = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        radius = std::max(0.2f, radius - wheel * 0.4f);
+        Vector3 dir = Vector3Normalize(v);
+        cam.position = { cam.target.x + dir.x * radius, cam.target.y + dir.y * radius,
+                         cam.target.z + dir.z * radius };
+    }
+}
+
+/// The hoisted pipeline (no window, no cache) applied to a camera.
+void ApplyHoistedOrbit(Camera3D& cam, float dx, float dy, float wheel, int buttons) {
+    OrbitCameraState state = OrbitStateFromCamera(cam);
+    OrbitInput input{ dx, dy, wheel, static_cast<std::uint8_t>(buttons) };
+    (void)ApplyOrbitInput(state, input, kLegacyDemoProfile);
+    ApplyOrbitCamera(state, cam);
+}
+
+/// A golden-angle Fibonacci direction on the unit sphere (y-up), never exactly
+/// at a pole so the pitch stays clear of the +-85 deg clamp.
+Vec3 FibonacciDirection(int i, int n) {
+    const float y = 1.0f - 2.0f * (static_cast<float>(i) + 0.5f) / static_cast<float>(n);
+    const float r = std::sqrt(std::max(0.0f, 1.0f - y * y));
+    const float phi = static_cast<float>(i) * 2.399963229728653f; // golden angle
+    return Vec3{ r * std::cos(phi), y, r * std::sin(phi) };
+}
+
+void TestLegacyOrbitParity() {
+    constexpr float kRadii[5] = { 0.05f, 0.3f, 1.0f, 3.0f, 10.0f };
+    constexpr float kDxDy[7] = { -300.0f, -17.0f, -1.0f, 0.0f, 1.0f, 17.0f, 300.0f };
+    constexpr float kWheel[5] = { -3.0f, -1.0f, 0.0f, 1.0f, 3.0f };
+    constexpr int kDirectionCount = 64;
+    const Vec3 target{ 0.0f, 0.0f, 0.0f };
+
+    std::size_t cases = 0;
+    float maxErr = 0.0f;
+
+    for (int d = 0; d < kDirectionCount; ++d) {
+        const Vec3 direction = FibonacciDirection(d, kDirectionCount);
+        for (float radius : kRadii) {
+            Camera3D base{};
+            base.target = ToVector3(target);
+            base.position = ToVector3(target + direction * radius);
+            base.up = Vector3{ 0.0f, 1.0f, 0.0f };
+            base.fovy = 45.0f;
+            base.projection = CAMERA_PERSPECTIVE;
+
+            for (float dx : kDxDy) {
+                for (float dy : kDxDy) {
+                    for (float wheel : kWheel) {
+                        for (int buttons = 0; buttons < 8; ++buttons) {
+                            Camera3D expected = base;
+                            Camera3D actual = base;
+                            LegacyHandleMouseOrbit(expected, dx, dy, wheel, buttons);
+                            ApplyHoistedOrbit(actual, dx, dy, wheel, buttons);
+
+                            const float dxp = expected.position.x - actual.position.x;
+                            const float dyp = expected.position.y - actual.position.y;
+                            const float dzp = expected.position.z - actual.position.z;
+                            const float err = std::sqrt(dxp * dxp + dyp * dyp + dzp * dzp);
+                            maxErr = std::max(maxErr, err);
+                            ++cases;
+
+                            const float tol = 1.0e-5f * std::max(radius, 1.0e-4f);
+                            CHECK(err <= tol);
+                            CHECK(actual.target.x == expected.target.x &&
+                                  actual.target.y == expected.target.y &&
+                                  actual.target.z == expected.target.z);
+                            CHECK(actual.up.x == expected.up.x && actual.up.y == expected.up.y &&
+                                  actual.up.z == expected.up.z);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Edge rows: the pitch-clamp boundary, the 1e-4 radius floor, and the 0.2
+    // dolly floor, each compared the same way.
+    {
+        // Pitch clamp: a camera pitched well past +-1.4 rad must clamp on drag.
+        Camera3D steep{};
+        steep.target = Vector3{ 0.0f, 0.0f, 0.0f };
+        steep.position = Vector3{ std::cos(1.5f) * 3.0f, std::sin(1.5f) * 3.0f, 0.0f };
+        steep.up = Vector3{ 0.0f, 1.0f, 0.0f };
+        steep.fovy = 45.0f;
+        steep.projection = CAMERA_PERSPECTIVE;
+        Camera3D expected = steep;
+        Camera3D actual = steep;
+        LegacyHandleMouseOrbit(expected, 0.0f, 1.0f, 0.0f, 0b001);
+        ApplyHoistedOrbit(actual, 0.0f, 1.0f, 0.0f, 0b001);
+        CHECK(std::fabs(expected.position.x - actual.position.x) <= 1.0e-5f);
+        CHECK(std::fabs(expected.position.y - actual.position.y) <= 1.0e-5f);
+        CHECK(std::fabs(expected.position.z - actual.position.z) <= 1.0e-5f);
+
+        // Radius below the 1e-4 floor: both must rebuild at radius 1e-4.
+        Camera3D tiny{};
+        tiny.target = Vector3{ 0.0f, 0.0f, 0.0f };
+        tiny.position = Vector3{ 1.0e-6f, 0.0f, 0.0f };
+        tiny.up = Vector3{ 0.0f, 1.0f, 0.0f };
+        tiny.fovy = 45.0f;
+        tiny.projection = CAMERA_PERSPECTIVE;
+        Camera3D te = tiny;
+        Camera3D ta = tiny;
+        LegacyHandleMouseOrbit(te, 17.0f, 0.0f, 0.0f, 0b001);
+        ApplyHoistedOrbit(ta, 17.0f, 0.0f, 0.0f, 0b001);
+        CHECK(std::fabs(te.position.x - ta.position.x) <= 1.0e-5f);
+        CHECK(std::fabs(te.position.y - ta.position.y) <= 1.0e-5f);
+        CHECK(std::fabs(te.position.z - ta.position.z) <= 1.0e-5f);
+
+        // Dolly to the 0.2 floor.
+        Camera3D near{};
+        near.target = Vector3{ 0.0f, 0.0f, 0.0f };
+        near.position = Vector3{ 0.0f, 0.0f, 0.05f };
+        near.up = Vector3{ 0.0f, 1.0f, 0.0f };
+        near.fovy = 45.0f;
+        near.projection = CAMERA_PERSPECTIVE;
+        Camera3D ne = near;
+        Camera3D na = near;
+        LegacyHandleMouseOrbit(ne, 0.0f, 0.0f, 3.0f, 0);
+        ApplyHoistedOrbit(na, 0.0f, 0.0f, 3.0f, 0);
+        CHECK(std::fabs(ne.position.x - na.position.x) <= 1.0e-5f);
+        CHECK(std::fabs(ne.position.y - na.position.y) <= 1.0e-5f);
+        CHECK(std::fabs(ne.position.z - na.position.z) <= 1.0e-5f);
+    }
+
+    std::printf("legacy_orbit_parity: %zu cases, max position error %.3g (tolerance 1e-5*r)\n",
+                cases, static_cast<double>(maxErr));
+}
+
+void TestOrbitRoundTrip() {
+    Rng rng{ 0x0B17C0DEULL };
+    float maxErr = 0.0f;
+    for (int i = 0; i < 10000; ++i) {
+        const Vec3 target{ static_cast<float>(rng.Range(-5.0, 5.0)),
+                           static_cast<float>(rng.Range(-5.0, 5.0)),
+                           static_cast<float>(rng.Range(-5.0, 5.0)) };
+        const float yaw = static_cast<float>(rng.Range(0.0, 2.0 * kPi));
+        const float pitch = static_cast<float>(rng.Range(-1.4, 1.4));
+        const float dist = static_cast<float>(rng.Range(0.01, 100.0));
+        const Vec3 direction{ std::cos(pitch) * std::sin(yaw), std::sin(pitch),
+                              std::cos(pitch) * std::cos(yaw) };
+
+        Camera3D cam{};
+        cam.position = ToVector3(target + direction * dist);
+        cam.target = ToVector3(target);
+        cam.up = Vector3{ 0.0f, 1.0f, 0.0f };
+        cam.fovy = static_cast<float>(rng.Range(1.0, 179.0));
+        cam.projection = CAMERA_PERSPECTIVE;
+
+        Camera3D out{};
+        ApplyOrbitCamera(OrbitStateFromCamera(cam), out);
+
+        const float dxp = out.position.x - cam.position.x;
+        const float dyp = out.position.y - cam.position.y;
+        const float dzp = out.position.z - cam.position.z;
+        const float err = std::sqrt(dxp * dxp + dyp * dyp + dzp * dzp);
+        maxErr = std::max(maxErr, err);
+        CHECK(err <= 1.0e-6f * dist);
+        CHECK(out.target.x == cam.target.x && out.target.y == cam.target.y &&
+              out.target.z == cam.target.z);
+        CHECK(out.fovy == cam.fovy);
+    }
+    std::printf("orbit_round_trip: 10000 cameras, max position error %.3g (tolerance 1e-6*r)\n",
+                static_cast<double>(maxErr));
+}
+
 void TestSplitTrianglesByPlane() {
     std::vector<nosp::spatial::Triangle> triangles(6);
     for (std::size_t i = 0; i < triangles.size(); ++i) {
@@ -399,6 +599,8 @@ int main() {
     TestRaylibCameraOverloadMatches();
     TestRayFanSamplesTheNearPlane();
     TestOrbitCameraPosition();
+    TestLegacyOrbitParity();
+    TestOrbitRoundTrip();
     TestSplitTrianglesByPlane();
 
     std::printf("scene_draw_math: %d checks, %d failures\n", g_checks, g_failures);

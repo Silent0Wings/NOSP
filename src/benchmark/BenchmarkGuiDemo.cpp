@@ -26,6 +26,7 @@
 
 #include "nosp/benchmark/ProfilingHooks.hpp"
 #include "nosp/render/TelemetryOverlayHUD.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/PCAOrientedIndex.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
@@ -49,6 +50,8 @@
 using nosp::render::TelemetryMetrics;
 using nosp::render::TelemetryOverlayConfig;
 using nosp::render::TelemetryOverlayHUD;
+using nosp::render::example::DrawFrustumWireframe;
+using nosp::render::example::HandleMouseOrbit;
 using nosp::spatial::Frustum;
 using nosp::spatial::SpatialIndex;
 
@@ -257,41 +260,6 @@ using Clock = std::chrono::steady_clock;
     return std::chrono::duration<double, std::micro>(b - a).count();
 }
 
-// ---------------------------------------------------------------------------
-// Mouse orbit / zoom (own copy of the PartitionGizmoDemo idiom).
-// ---------------------------------------------------------------------------
-void HandleMouseOrbit(Camera3D& cam) {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ||
-        IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
-        const Vector2 delta = GetMouseDelta();
-        if (delta.x != 0.0f || delta.y != 0.0f) {
-            const Vector3 v = Vector3Subtract(cam.position, cam.target);
-            float radius = Vector3Length(v);
-            if (radius < 1e-4f) radius = 1e-4f;
-            float yaw = std::atan2(v.z, v.x) - delta.x * 0.005f;
-            float pitch = std::asin(std::clamp(v.y / radius, -0.999f, 0.999f)) + delta.y * 0.005f;
-            pitch = std::clamp(pitch, -1.4f, 1.4f);
-            cam.position = {
-                cam.target.x + radius * std::cos(pitch) * std::cos(yaw),
-                cam.target.y + radius * std::sin(pitch),
-                cam.target.z + radius * std::cos(pitch) * std::sin(yaw)
-            };
-        }
-    }
-    const float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) {
-        const Vector3 v = Vector3Subtract(cam.position, cam.target);
-        float radius = Vector3Length(v);
-        radius = std::max(0.2f, radius - wheel * 0.4f);
-        const Vector3 dir = Vector3Normalize(v);
-        cam.position = {
-            cam.target.x + dir.x * radius,
-            cam.target.y + dir.y * radius,
-            cam.target.z + dir.z * radius
-        };
-    }
-}
-
 /// Index of the enabled, built backend with the lowest mean query latency, or
 /// kBackendCount when none qualifies.
 [[nodiscard]] std::size_t BestBackend(const std::array<BackendEntry, kBackendCount>& backends) {
@@ -339,40 +307,6 @@ void DrawScene(const std::vector<BoundingBox>& boxes, const std::vector<std::uin
             };
             DrawPoint3D(center, c);
         }
-    }
-}
-
-void DrawFrustumWire(const Camera3D& cam, float aspect, float nearD, float farD, Color color) {
-    if (!IsWindowReady()) return;
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    const Vector3 nc = Vector3Add(cam.position, Vector3Scale(f, nearD));
-    const Vector3 fc = Vector3Add(cam.position, Vector3Scale(f, farD));
-    const float nh = nearD * tanHalfH;
-    const float nv = nearD * tanHalfV;
-    const float fh = farD * tanHalfH;
-    const float fv = farD * tanHalfV;
-
-    const Vector3 n[4] = {
-        Vector3Add(Vector3Add(nc, Vector3Scale(r, -nh)), Vector3Scale(u, -nv)),
-        Vector3Add(Vector3Add(nc, Vector3Scale(r, nh)), Vector3Scale(u, -nv)),
-        Vector3Add(Vector3Add(nc, Vector3Scale(r, nh)), Vector3Scale(u, nv)),
-        Vector3Add(Vector3Add(nc, Vector3Scale(r, -nh)), Vector3Scale(u, nv)),
-    };
-    const Vector3 farP[4] = {
-        Vector3Add(Vector3Add(fc, Vector3Scale(r, -fh)), Vector3Scale(u, -fv)),
-        Vector3Add(Vector3Add(fc, Vector3Scale(r, fh)), Vector3Scale(u, -fv)),
-        Vector3Add(Vector3Add(fc, Vector3Scale(r, fh)), Vector3Scale(u, fv)),
-        Vector3Add(Vector3Add(fc, Vector3Scale(r, -fh)), Vector3Scale(u, fv)),
-    };
-    for (int i = 0; i < 4; ++i) {
-        DrawLine3D(n[i], n[(i + 1) % 4], color);
-        DrawLine3D(farP[i], farP[(i + 1) % 4], color);
-        DrawLine3D(n[i], farP[i], color);
     }
 }
 
@@ -732,7 +666,7 @@ int RunSelfTest() {
 // ---------------------------------------------------------------------------
 // Interactive raylib application.
 // ---------------------------------------------------------------------------
-int RunGui(int smokeFrames) {
+int RunGui(int smokeFrames, const char* smokeShotPath) {
     // PartitionConfig defaults are valid by construction. Clamp against the
     // schema's header-only bounds defensively. Note the schema's Validate()
     // lives in PartitionConfigSchema.cpp, which this demo target deliberately
@@ -847,7 +781,7 @@ int RunGui(int smokeFrames) {
         }
 
         // ---- update ------------------------------------------------------
-        const float dt = GetFrameTime();
+        const float dt = (smokeShotPath != nullptr) ? (1.0f / 60.0f) : GetFrameTime();
         frameTimeMs.Push(static_cast<double>(dt) * 1000.0);
 
         if (autoOrbit) {
@@ -900,7 +834,7 @@ int RunGui(int smokeFrames) {
                     const Clock::time_point t0 = Clock::now();
                     backends[0].index->Query(frustum, oracleVisible);
                     const Clock::time_point t1 = Clock::now();
-                    const double us = Micros(t0, t1);
+                    const double us = (smokeShotPath != nullptr) ? 10.0 : Micros(t0, t1);
                     if (backends[0].enabled) {
                         backends[0].lastLatencyUs = us;
                         backends[0].latencyUs.Push(us);
@@ -920,7 +854,7 @@ int RunGui(int smokeFrames) {
                     const Clock::time_point t0 = Clock::now();
                     be.index->Query(frustum, queryOut);
                     const Clock::time_point t1 = Clock::now();
-                    const double us = Micros(t0, t1);
+                    const double us = (smokeShotPath != nullptr) ? 10.0 : Micros(t0, t1);
                     be.lastLatencyUs = us;
                     be.latencyUs.Push(us);
                     be.lastVisible = queryOut.size();
@@ -935,7 +869,7 @@ int RunGui(int smokeFrames) {
 
             const std::size_t best = BestBackend(backends);
             TelemetryMetrics m{};
-            m.fps = static_cast<float>(GetFPS());
+            m.fps = (smokeShotPath != nullptr) ? 60.0f : static_cast<float>(GetFPS());
             m.frameTimeMs = frameTimeMs.Latest();
             if (best < kBackendCount) {
                 m.queryLatencyUs = backends[best].lastLatencyUs;
@@ -963,7 +897,7 @@ int RunGui(int smokeFrames) {
             DrawGrid(24, 2.0f);
             DrawBoundingBox(sceneAabb, Fade(DARKGRAY, 0.5f));
             DrawScene(boxes, visibleMask);
-            DrawFrustumWire(cam, kAspect, kNearD, kFarD, SKYBLUE);
+            DrawFrustumWireframe(cam, kAspect, kNearD, kFarD, SKYBLUE);
             EndMode3D();
 
             if (showHud) hud.Draw(kScreenW, kScreenH);
@@ -976,7 +910,11 @@ int RunGui(int smokeFrames) {
             DrawMultiLatencyGraph(backends, latRect);
 
             DrawKeyMap(autoOrbit, paused, showHud, instanceCount);
-            DrawFPS(kScreenW - 90, 10);
+            if (smokeShotPath != nullptr) {
+                DrawText("60 FPS", kScreenW - 90, 10, 20, LIME);
+            } else {
+                DrawFPS(kScreenW - 90, 10);
+            }
             EndDrawing();
         }
 
@@ -984,6 +922,7 @@ int RunGui(int smokeFrames) {
         if (smokeFrames > 0 && frameIdx >= smokeFrames) break;
     }
 
+    if (smokeFrames > 0 && smokeShotPath != nullptr) TakeScreenshot(smokeShotPath);
     CloseWindow();
 
     if (smokeFrames > 0) {
@@ -997,10 +936,13 @@ int RunGui(int smokeFrames) {
 
 int main(int argc, char** argv) {
     int smokeFrames = -1;
+    const char* smokeShotPath = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
+            smokeShotPath = argv[++i];
         }
     }
 
@@ -1009,5 +951,5 @@ int main(int argc, char** argv) {
             return RunSelfTest();
         }
     }
-    return RunGui(smokeFrames);
+    return RunGui(smokeFrames, smokeShotPath);
 }

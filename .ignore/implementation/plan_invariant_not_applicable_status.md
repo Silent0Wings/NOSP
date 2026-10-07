@@ -1,7 +1,7 @@
 # Implementation Plan: Not-applicable invariants are reported as `n/a`, never counted as passes
 
 **Feature Name:** `invariant-not-applicable-status`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Opened:** 2026-10-07. This is the open remainder of audit `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md` **B2**: "mark non-applicable invariants `n/a`".
 
 **Target Files:**

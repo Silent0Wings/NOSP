@@ -33,9 +33,9 @@
     "mesh file = bunny.obj.txt"
   ],
   "invariants": [
-    { "name": "no substitute family is drawn", "ok": true, "detail": "0 families registered, 0 tiles drawn; unavailable: split-family-regist named", "step": 9 },
-    { "name": "candidate ranking is sorted ascending", "ok": true, "detail": "172 candidates sorted, best #33 cost 35970", "step": 9 },
-    { "name": "best candidate is the argmin", "ok": true, "detail": "#33 X t=0.6600 cost 35970", "step": 9 },
-    { "name": "candidate quad vertices lie on the plane", "ok": true, "detail": "best #33 -> 4 vertices on the plane and inside the box", "step": 9 }
+    { "name": "no substitute family is drawn", "ok": true, "status": "pass", "detail": "0 families registered, 0 tiles drawn; unavailable: split-family-regist named", "step": 9 },
+    { "name": "candidate ranking is sorted ascending", "ok": true, "status": "pass", "detail": "172 candidates sorted, best #33 cost 35970", "step": 9 },
+    { "name": "best candidate is the argmin", "ok": true, "status": "pass", "detail": "#33 X t=0.6600 cost 35970", "step": 9 },
+    { "name": "candidate quad vertices lie on the plane", "ok": true, "status": "pass", "detail": "best #33 -> 4 vertices on the plane and inside the box", "step": 9 }
   ]
 }

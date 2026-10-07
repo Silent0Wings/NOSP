@@ -34,10 +34,10 @@
     "dataset status = matched"
   ],
   "invariants": [
-    { "name": "candidate count matches provider", "ok": true, "detail": "172 applied of 172 provider candidates", "step": 2751 },
-    { "name": "infinity exactly when the guard rejects", "ok": true, "detail": "all 172 applied candidates: +inf <=> guard rejects", "step": 2751 },
-    { "name": "best is the argmin so far", "ok": true, "detail": "best #58 of 172 at cost 36181.6", "step": 2751 },
-    { "name": "recomputed cost == dataset costVector[k]", "ok": true, "detail": "pose 15: 153 axis costs bit-equal (2 poses, 306 costs total, 0 mismatches)", "step": 2751 },
-    { "name": "split-family-registry is unavailable", "ok": true, "detail": "unavailable: split-family-registry; only the 153 axis + 19 view-depth candidates of OptimalSliceEvaluator are scored", "step": 2751 }
+    { "name": "candidate count matches provider", "ok": true, "status": "pass", "detail": "172 applied of 172 provider candidates", "step": 2751 },
+    { "name": "infinity exactly when the guard rejects", "ok": true, "status": "pass", "detail": "all 172 applied candidates: +inf <=> guard rejects", "step": 2751 },
+    { "name": "best is the argmin so far", "ok": true, "status": "pass", "detail": "best #58 of 172 at cost 36181.6", "step": 2751 },
+    { "name": "recomputed cost == dataset costVector[k]", "ok": true, "status": "pass", "detail": "pose 15: 153 axis costs bit-equal (2 poses, 306 costs total, 0 mismatches)", "step": 2751 },
+    { "name": "split-family-registry is unavailable", "ok": true, "status": "pass", "detail": "unavailable: split-family-registry; only the 153 axis + 19 view-depth candidates of OptimalSliceEvaluator are scored", "step": 2751 }
   ]
 }

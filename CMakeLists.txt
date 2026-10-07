@@ -732,10 +732,10 @@ nosp_add_example(nosp_orbit_demo
     TITLE "Camera Orbit Rig & Pose Sampler"
     SUMMARY "3D orbital camera rig visualizer rendering generated viewpoints on spherical shells around the Stanford Bunny. Displays camera pose markers, orientation lines to the target centroid, and active camera frustum viewing edges."
     KEYS "LEFT/RIGHT or N/P Cycle Pose, R Auto/Manual Radius, Mouse Drag Orbit, Mouse Wheel Zoom"
+    LIBS nosp_example_framework raylib
     SOURCES
         src/camera/OrbitRigDemo.cpp
         src/camera/OrbitRig.cpp
-        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
 
 # -----------------------------------------------------------------------------
@@ -748,6 +748,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/OptimalSliceEvaluatorDemo.cpp
         TITLE "Optimal Slice Evaluator"
         SUMMARY "Interactive ground-truth slice optimizer making the SAH evaluation loop visible. Renders orbital camera poses, cached frustum ray grids, candidate split-plane quads cutting geometry, and live cost-curve sweeps across X/Y/Z axes."
         KEYS "LEFT/RIGHT Orbit Pose, 1/2/3 Select Axis X/Y/Z, ,/. Offset t, SPACE Jump to Best, TAB Ray Grid"
+        LIBS nosp_example_framework raylib
         SOURCES
             src/spatial/OptimalSliceEvaluatorDemo.cpp
             src/spatial/OptimalSliceEvaluator.cpp
@@ -757,7 +758,6 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/OptimalSliceEvaluatorDemo.cpp
             src/spatial/ViewAlignedSplitter.cpp
             src/camera/OrbitRig.cpp
             src/camera/ViewpointMetricProfiler.cpp
-            src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
     )
 endif()
 
@@ -787,10 +787,10 @@ nosp_add_example(nosp_slice_demo
     TITLE "Mesh Slicing & Polygon Clipping"
     SUMMARY "Interactive mesh splitter demonstrator. A movable cutting plane cuts a two-cluster triangle scene, coloring primitives by centroid side, calculating child AABBs and SAH surface areas, and running Sutherland-Hodgman polygon clipping on straddling triangles."
     KEYS "1/2/3 Select Split Axis X/Y/Z, ,/. Offset t in [0,1], TAB Toggle Straddler Clipping View"
+    LIBS nosp_example_framework raylib
     SOURCES
         src/spatial/MeshSplitterDemo.cpp
         src/spatial/MeshSplitter.cpp
-        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
 
 # Spatial Partition & Frustum Visualizer (plan_partition_gizmo_visualizer.md)
@@ -799,10 +799,10 @@ nosp_add_example(nosp_partition_gizmo_demo
     TITLE "Spatial Partition 3D Gizmo"
     SUMMARY "Comprehensive 3D spatial partitioning visualizer rendering wireframe AABBs, oriented split planes, camera trajectory splines, and camera viewing frustum with live green (visible) vs red (culled) classification."
     KEYS "B Toggle Boxes, P Split Planes, F Frustum Wireframe, T Trajectory Spline, Mouse Orbit"
+    LIBS nosp_example_framework raylib
     SOURCES
         src/render/PartitionGizmoDemo.cpp
         src/render/PartitionGizmoVisualizer.cpp
-        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
 
 # Neural Runtime & Dynamic Adaptation (stub predictor; no ONNX link)
@@ -811,6 +811,7 @@ nosp_add_example(nosp_neural_runtime_demo
     TITLE "Neural Runtime & Dynamic Controller"
     SUMMARY "End-to-end neural spatial partition pipeline. Encodes 7D camera poses into Fourier features via PoseTensorEncoder, infers optimal split axis and continuous offset, and performs split-constrained BVH builds vs baseline SAH ground truth."
     KEYS "LEFT/RIGHT Cycle Orbit Pose, TAB Toggle Model1 vs BaselineSAH, ESC Clean Exit"
+    LIBS nosp_example_framework raylib
     SOURCES
         src/neural/NeuralRuntimeDemo.cpp
         src/neural/DynamicPartitionController.cpp
@@ -822,7 +823,6 @@ nosp_add_example(nosp_neural_runtime_demo
         src/spatial/ViewAlignedSplitter.cpp
         src/camera/OrbitRig.cpp
         src/camera/ViewpointMetricProfiler.cpp
-        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
 
 # 2D Telemetry & Profiling Overlay (plan_telemetry_overlay_hud.md)
@@ -831,10 +831,10 @@ nosp_add_example(nosp_telemetry_hud_demo
     TITLE "Telemetry Overlay HUD & Profiling"
     SUMMARY "Real-time engine telemetry dashboard displaying live FPS, frame times, synthesized query latencies, neural inference times, and rolling performance graphs (FPS, query latency histogram, headroom % tracking)."
     KEYS "F1/H Toggle Telemetry Card, G Toggle Graph Panel, TAB Cycle Backend Name, Mouse Orbit"
+    LIBS nosp_example_framework raylib
     SOURCES
         src/render/TelemetryHudDemo.cpp
         src/render/TelemetryOverlayHUD.cpp
-        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
 
 # Oriented Coordinate Transforms & PCA Splits (plan_pca_oriented_partitioner.md)
@@ -843,12 +843,12 @@ nosp_add_example(nosp_oriented_split_demo
     TITLE "Oriented Split & PCA Partition"
     SUMMARY "Non-axis-aligned spatial partitioning demonstrator comparing PCA-oriented hierarchical bounding boxes (depth-colored with split hints) against an arbitrary rotated local coordinate frame with interactive pitch/yaw controls and live frustum culling."
     KEYS "TAB Toggle PCA vs Oriented, Q/E Yaw Normal (Y), W/S Pitch Normal (X), R Reset to +Z"
+    LIBS nosp_example_framework raylib
     SOURCES
         src/spatial/OrientedSplitDemo.cpp
         src/spatial/PCAOrientedIndex.cpp
         src/spatial/OrientedTreeWrapper.cpp
         src/spatial/BruteForceIndex.cpp
-        src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
 )
 # -----------------------------------------------------------------------------
 # Viewpoint cost profiling & frustum-ray heatmaps (Task 21). Headless metrics
@@ -861,12 +861,12 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/ViewpointProfilerDemo.cpp")
         TITLE "Viewpoint Metric Profiler & Heatmap"
         SUMMARY "Frustum ray grid profiler displaying in real time an M x M ray grid, depth/hit heatmaps over the grid, continuous split-plane cost curves per axis with best-split markers, and spherical viewpoint hit statistics."
         KEYS "R Resample Jitter Seed, SPACE Pause Orbit, G Cycle Grid (16->32->64), UP/DOWN Density"
+        LIBS nosp_example_framework raylib
         SOURCES
             src/camera/ViewpointProfilerDemo.cpp
             src/camera/OrbitRig.cpp
             src/camera/ViewpointMetricProfiler.cpp
             src/spatial/TraversalKernel.cpp
-            src/render/MeshAsset.cpp   # LoadDemoBunnyNormalized (audit W4)
     )
 endif()
 
@@ -900,6 +900,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkGuiDemo.cpp")
         TITLE "Benchmark GUI Comparison"
         SUMMARY "Live side-by-side performance comparison of the 5 spatial-partitioning backends (BruteForce, UniformGrid, Octree, BVH, PCAOriented) on dynamic boxes with rolling latency graphs, memory bars, culling meter, and interactive toggle UI."
         KEYS "1..5 Backends, TAB Orbit Mode, +/- Instance Count (500..20k), P Pause, R Reset, H HUD"
+        LIBS nosp_example_framework raylib
         INCLUDE_DIRS
             ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
         SYSTEM_INCLUDE_DIRS
@@ -950,6 +951,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/InstancedRendererDemo.cpp")
         TITLE "Instanced Renderer Stress Test"
         SUMMARY "High-throughput hardware-instanced mesh submission stress test. Spawns 10,000+ instances in a 100x100x100 volume, evaluates frustum culling against camera, and submits chunks via DrawMeshInstanced (up to 8,192/batch) with zero heap allocations."
         KEYS "SPACE Pause Auto-sweep, H Telemetry HUD, G Toggle Gizmos, TAB Render Mode, WASD Pan Rig"
+        LIBS nosp_example_framework raylib
         SOURCES
             src/render/InstancedRendererDemo.cpp
             src/render/InstancedRenderer.cpp
@@ -964,6 +966,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/ViewerPresetsDemo.cpp")
         TITLE "Interactive Viewer Presets Switcher"
         SUMMARY "Unified interactive preset switcher cycling between Orbit Inspection, Spatial Partition, and Telemetry HUD modes behind one ViewerController, driven by synthetic telemetry and hotkey overlay guide."
         KEYS "1/2/3 Switch Preset, TAB Cycle Presets, SPACE Pause Evolution, H Help Guide, G Gizmos"
+        LIBS nosp_example_framework raylib
         SOURCES
             src/render/ViewerPresetsDemo.cpp
             src/render/ViewerPresets.cpp
@@ -996,6 +999,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
             src/spatial/MeshSplitter.cpp
             src/spatial/PartitionConfigSchema.cpp
             src/camera/OrbitRig.cpp
+            src/benchmark/SceneGenerator.cpp
+            src/render/MeshAsset.cpp
     )
 endif()
 
@@ -1006,6 +1011,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/TinyBVHDemo.cpp")
         TITLE "TinyBVH Backend"
         SUMMARY "TinyBVH spatial index backend demo. Ray-query traversal powered by tinybvh, benchmarked against the native NOSP partitions for build time and query latency."
         KEYS "UP/DOWN Depth Level, R Reset, Mouse Drag Orbit, ESC Quit"
+        LIBS nosp_example_framework raylib
         SOURCES
             src/spatial/TinyBVHDemo.cpp
             src/spatial/TinyBVHIndex.cpp
@@ -1082,6 +1088,18 @@ if(NOSP_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_examples_real_code_path.py"
                     "${CMAKE_CURRENT_SOURCE_DIR}")
         set_tests_properties(examples_real_code_path PROPERTIES LABELS "lint" TIMEOUT 60)
+        # demo-scenedraw-helper-migration: no duplicated draw/orbit helpers in
+        # any src/**/*Demo.cpp, plus a seeded-violation self-check.
+        add_test(NAME demo_helper_duplication
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_demo_helper_duplication.py"
+                    "${CMAKE_CURRENT_SOURCE_DIR}")
+        set_tests_properties(demo_helper_duplication PROPERTIES LABELS "lint" TIMEOUT 60)
+        add_test(NAME demo_helper_duplication_selftest
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_demo_helper_duplication.py"
+                    "${CMAKE_CURRENT_SOURCE_DIR}" --selftest)
+        set_tests_properties(demo_helper_duplication_selftest PROPERTIES LABELS "lint" TIMEOUT 60)
         # audit_20261006-182259 W2: manifest determinism across two configures.
         add_test(NAME examples_manifest_deterministic
             COMMAND "${Python3_EXECUTABLE}"

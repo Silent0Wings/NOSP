@@ -33,11 +33,11 @@
     "multi-distance shells = unavailable: multi-distance-orbit-sampling"
   ],
   "invariants": [
-    { "name": "every relaxed pose lies on the sphere", "ok": true, "detail": "worst |dist - R| = 2.140e-08 < 3.747e-06 (R = 0.374700)", "step": 33 },
-    { "name": "every shown pose lies on the sphere", "ok": true, "detail": "shown 34 poses, worst |dist - R| = 1.447e-08", "step": 33 },
-    { "name": "every pose is inside the elevation band", "ok": true, "detail": "elevation [-80.0000, 80.0000] within [-80, 80]", "step": 33 },
-    { "name": "min spacing after relax >= raw", "ok": true, "detail": "relaxed 24.485635 deg >= raw 22.780981 deg", "step": 33 },
-    { "name": "same seed reproduces the same poses", "ok": true, "detail": "re-Generate with relaxSeed 1337 is bit-identical", "step": 33 },
-    { "name": "tour visits the final poses in order", "ok": true, "detail": "n/a at level 'per-pose'", "step": 33 }
+    { "name": "every relaxed pose lies on the sphere", "ok": true, "status": "pass", "detail": "worst |dist - R| = 2.140e-08 < 3.747e-06 (R = 0.374700)", "step": 33 },
+    { "name": "every shown pose lies on the sphere", "ok": true, "status": "pass", "detail": "shown 34 poses, worst |dist - R| = 1.447e-08", "step": 33 },
+    { "name": "every pose is inside the elevation band", "ok": true, "status": "pass", "detail": "elevation [-80.0000, 80.0000] within [-80, 80]", "step": 33 },
+    { "name": "min spacing after relax >= raw", "ok": true, "status": "pass", "detail": "relaxed 24.485635 deg >= raw 22.780981 deg", "step": 33 },
+    { "name": "same seed reproduces the same poses", "ok": true, "status": "pass", "detail": "re-Generate with relaxSeed 1337 is bit-identical", "step": 33 },
+    { "name": "tour visits the final poses in order", "ok": false, "status": "n/a", "detail": "n/a at level 'per-pose'", "step": 33 }
   ]
 }

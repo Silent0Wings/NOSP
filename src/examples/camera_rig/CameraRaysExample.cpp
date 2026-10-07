@@ -14,6 +14,7 @@
 // once.
 
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/render/example/models/CameraRaysModel.hpp"
 
@@ -27,13 +28,17 @@ using nosp::render::example::ApplyOrbitCamera;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::Box3;
 using nosp::render::example::CameraRaysModel;
+using nosp::render::example::CameraRaysOverlayRects;
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawFrustumWireframe;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
 using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::HudLayout;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::NamedRect;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::ToVec3;
 using nosp::render::example::ToVector3;
@@ -59,6 +64,14 @@ public:
     void OnResize(int width, int height) override {
         width_ = (width > 0) ? width : 1;
         height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        return CameraRaysOverlayRects(layout, out);
     }
 
     void Draw(const IStepModel&, const nosp::render::example::StepPlayer&,
@@ -140,9 +153,22 @@ public:
 
 private:
     void DrawOverlay() const {
-        const Rectangle area{ 12.0f, 34.0f, 470.0f, 68.0f };
+        const nosp::render::example::Rect slot =
+            nosp::render::example::Inset(layout_.sceneRect, 8.0f);
+        const nosp::render::example::Rect clamped =
+            nosp::render::example::ClampInto(nosp::render::example::Rect{ slot.x, slot.y, 470.0f, 68.0f },
+                                             slot);
+        const Rectangle area{ clamped.x, clamped.y, clamped.w, clamped.h };
         DrawRectangleRec(area, Color{ 14, 17, 23, 220 });
         DrawRectangleLinesEx(area, 1.0f, Color{ 70, 80, 100, 255 });
+
+        char fitted[256];
+        const float maxW = std::max(0.0f, area.width - 16.0f);
+        const auto drawLine = [&](const char* text, float y, Color color) {
+            const std::string_view t =
+                nosp::render::example::FitText(text, 13, maxW, std::span<char>(fitted, sizeof(fitted)));
+            DrawText(t.data(), static_cast<int>(area.x + 8.0f), static_cast<int>(y), 13, color);
+        };
 
         const std::size_t revealed = std::min(model_->RevealedRays(), model_->Rays().size());
         const std::size_t shownHits = model_->RevealedHitCount();
@@ -151,32 +177,30 @@ private:
         std::snprintf(line, sizeof(line), "M x M = %u x %u = %zu rays   revealed %zu (row %zu)",
                       CameraRaysModel::kGridResolution, CameraRaysModel::kGridResolution,
                       model_->Rays().size(), revealed, model_->CurrentRow());
-        DrawText(line, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 5.0f), 13,
-                 Color{ 214, 220, 232, 255 });
+        drawLine(line, area.y + 5.0f, Color{ 214, 220, 232, 255 });
 
         std::snprintf(line, sizeof(line), "revealed hits %zu   total hits %zu / misses %zu",
                       shownHits, model_->HitCount(), model_->MissCount());
-        DrawText(line, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 22.0f), 13,
-                 Color{ 120, 235, 150, 255 });
+        drawLine(line, area.y + 22.0f, Color{ 120, 235, 150, 255 });
 
         std::snprintf(line, sizeof(line), "hit set == brute-force oracle: %s   == camera-origin rays: %s",
                       model_->HitSetMatchesOracle() ? "yes" : "NO",
                       model_->HitSetMatchesCameraOrigin() ? "yes" : "NO");
-        DrawText(line, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 39.0f), 13,
+        drawLine(line, area.y + 39.0f,
                  model_->HitSetMatchesOracle() ? Color{ 190, 230, 200, 255 }
                                                : Color{ 255, 120, 120, 255 });
 
         std::snprintf(line, sizeof(line), "BVH %zu nodes   cost %.1f   oracle-visible triangles %zu",
                       model_->BvhNodeCount(), model_->Metrics().primaryCost,
                       model_->VisibleTriangles().size());
-        DrawText(line, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 53.0f), 12,
-                 Color{ 170, 190, 215, 235 });
+        drawLine(line, area.y + 53.0f, Color{ 170, 190, 215, 235 });
     }
 
     CameraRaysModel* model_ = nullptr;
     nosp::render::ModelHandle meshModel_{};
     OrbitCameraState orbit_{};
     Camera3D camera_{};
+    HudLayout layout_{};
     int width_ = 1280;
     int height_ = 720;
 };

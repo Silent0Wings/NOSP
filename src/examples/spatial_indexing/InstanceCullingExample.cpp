@@ -20,26 +20,33 @@
 #include "nosp/render/example/models/InstanceCullingModel.hpp"
 
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 
 #include <algorithm>
 #include <cstdio>
+#include <span>
 #include <vector>
 
 namespace {
 
 using nosp::render::example::ApplyOrbitCamera;
 using nosp::render::example::BuildTriangleModel;
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawChildBoxes;
 using nosp::render::example::DrawFrustumWireframe;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
+using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::HudLayout;
 using nosp::render::example::InstanceCullingModel;
+using nosp::render::example::InstanceCullingOverlayRects;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::StepPlayer;
@@ -63,6 +70,37 @@ public:
     void OnResize(int width, int height) override {
         width_ = (width > 0) ? width : 1;
         height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        char l1[220];
+        char l2[220];
+        char l3[220];
+        char badge[220];
+        const std::size_t visible = model_->OracleVisible().size();
+        std::snprintf(l1, sizeof(l1),
+                      "instances %zu   visible %zu   culled %zu   axis mismatches %zu   "
+                      "view-depth mismatches %zu",
+                      model_->InstanceCount(), visible, model_->InstanceCount() - visible,
+                      model_->AxisMismatches(), model_->DepthMismatches());
+        std::snprintf(l2, sizeof(l2),
+                      "view %zu/%zu   sub-volume %s   frustum corners outside planes %zu",
+                      model_->ViewIndex(), InstanceCullingModel::kViewCount - 1,
+                      model_->SubVolumeAccepted() ? "accepted" : "rejected",
+                      model_->FrustumCornerFailures());
+        const bool parity = (model_->AxisMismatches() == 0) && (model_->DepthMismatches() == 0);
+        std::snprintf(l3, sizeof(l3), "oracle parity (BruteForceIndex): %s  [%zu / %zu views]",
+                      parity ? "EXACT" : "BROKEN", model_->TotalAxisMismatches(),
+                      model_->TotalDepthMismatches());
+        std::snprintf(badge, sizeof(badge), "unavailable: %s   unavailable: %s",
+                      model_->SceneEntry(), model_->PredictorEntry());
+        const bool badgeShown =
+            model_->SceneEntry()[0] != '\0' || model_->PredictorEntry()[0] != '\0';
+        return InstanceCullingOverlayRects(l1, l2, l3, badgeShown, badge, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
@@ -145,27 +183,37 @@ private:
     }
 
     void DrawHud() {
+        const HudLayout& L = layout_;
+        const float maxW = std::max(0.0f, L.bottomRight.w - 8.0f);
         char line[220];
+        char fitted[220];
+
         const std::size_t visible = model_->OracleVisible().size();
         std::snprintf(line, sizeof(line),
                       "instances %zu   visible %zu   culled %zu   axis mismatches %zu   "
                       "view-depth mismatches %zu",
                       model_->InstanceCount(), visible, model_->InstanceCount() - visible,
                       model_->AxisMismatches(), model_->DepthMismatches());
-        DrawText(line, 16, static_cast<int>(height_) - 96, 15, Color{ 226, 232, 244, 255 });
+        const std::string_view l1 = FitText(line, 15, maxW, std::span<char>(fitted, sizeof(fitted)));
+        DrawText(l1.data(), static_cast<int>(L.bottomRight.x + 4.0f),
+                 static_cast<int>(L.bottomRight.y + 4.0f), 15, Color{ 226, 232, 244, 255 });
 
         std::snprintf(line, sizeof(line),
                       "view %zu/%zu   sub-volume %s   frustum corners outside planes %zu",
                       model_->ViewIndex(), InstanceCullingModel::kViewCount - 1,
                       model_->SubVolumeAccepted() ? "accepted" : "rejected",
                       model_->FrustumCornerFailures());
-        DrawText(line, 16, static_cast<int>(height_) - 76, 15, Color{ 200, 208, 224, 255 });
+        const std::string_view l2 = FitText(line, 15, maxW, std::span<char>(fitted, sizeof(fitted)));
+        DrawText(l2.data(), static_cast<int>(L.bottomRight.x + 4.0f),
+                 static_cast<int>(L.bottomRight.y + 26.0f), 15, Color{ 200, 208, 224, 255 });
 
         const bool parity = (model_->AxisMismatches() == 0) && (model_->DepthMismatches() == 0);
         std::snprintf(line, sizeof(line), "oracle parity (BruteForceIndex): %s  [%zu / %zu views]",
                       parity ? "EXACT" : "BROKEN", model_->TotalAxisMismatches(),
                       model_->TotalDepthMismatches());
-        DrawText(line, 16, static_cast<int>(height_) - 56, 15,
+        const std::string_view l3 = FitText(line, 15, maxW, std::span<char>(fitted, sizeof(fitted)));
+        DrawText(l3.data(), static_cast<int>(L.bottomRight.x + 4.0f),
+                 static_cast<int>(L.bottomRight.y + 48.0f), 15,
                  parity ? Color{ 130, 240, 160, 255 } : Color{ 255, 120, 120, 255 });
 
         // The two blocked dependencies, named on screen as well as in the
@@ -173,8 +221,8 @@ private:
         std::snprintf(line, sizeof(line), "unavailable: %s   unavailable: %s",
                       model_->SceneEntry(), model_->PredictorEntry());
         const int textWidth = MeasureText(line, 13);
-        const Rectangle area{ static_cast<float>(width_ - textWidth - 28), 96.0f,
-                              static_cast<float>(textWidth) + 16.0f, 22.0f };
+        const Rectangle area{ L.topBand.x + L.topBand.w - static_cast<float>(textWidth) - 28.0f,
+                              L.topBand.y, static_cast<float>(textWidth) + 16.0f, 22.0f };
         DrawRectangleRec(area, Color{ 60, 26, 26, 225 });
         DrawRectangleLinesEx(area, 1.0f, Color{ 220, 120, 120, 255 });
         DrawText(line, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 4.0f), 13,
@@ -185,6 +233,7 @@ private:
     nosp::render::ModelHandle meshModel_{};
     OrbitCameraState orbit_{};
     Camera3D camera_{};
+    HudLayout layout_{};
     std::vector<std::size_t> displayIds_{};
     std::vector<BoundingBox> visibleScratch_{};
     std::vector<BoundingBox> culledScratch_{};

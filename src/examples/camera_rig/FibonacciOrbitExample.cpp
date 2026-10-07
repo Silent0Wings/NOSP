@@ -15,6 +15,7 @@
 // render texture is created once, and the mesh model is built once.
 
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/render/example/models/FibonacciOrbitModel.hpp"
 
@@ -22,6 +23,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <span>
 #include <string_view>
 
 namespace {
@@ -30,14 +32,19 @@ using nosp::camera::OrbitPose;
 using nosp::render::example::ApplyOrbitCamera;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::Box3;
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawFrustumWireframe;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
+using nosp::render::example::FibonacciOrbitOverlayRects;
 using nosp::render::example::FitOrbitToBox;
+using nosp::render::example::FitText;
 using nosp::render::example::FibonacciOrbitModel;
 using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::HudLayout;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::NamedRect;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Vec3;
 
@@ -56,6 +63,20 @@ public:
     void OnResize(int width, int height) override {
         width_ = (width > 0) ? width : 1;
         height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        char line[256];
+        const std::string_view levelName = model_->LevelName(model_->CurrentLevel());
+        std::snprintf(line, sizeof(line), "level '%.*s'  R %.4f  poses %zu  relaxSeed %llu",
+                      static_cast<int>(levelName.size()), levelName.data(),
+                      static_cast<double>(model_->Radius()), model_->ActivePoses().size(),
+                      static_cast<unsigned long long>(model_->RelaxSeed()));
+        return FibonacciOrbitOverlayRects(model_->CurrentLevel(), line, layout, out);
     }
 
     void Draw(const IStepModel&, const nosp::render::example::StepPlayer&,
@@ -160,19 +181,22 @@ private:
     }
 
     void DrawOverlays(std::uint32_t level) {
+        const HudLayout& L = layout_;
+
         // 1. The honest "unavailable" panel for the shell feature that has not
         //    landed. No stand-in geometry is drawn anywhere in this file.
         if (!FibonacciOrbitModel::MultiDistanceShellsAvailable()) {
-            const Rectangle area{ 12.0f, 34.0f, 330.0f, 22.0f };
+            const Rectangle area{ L.topBand.x + 4.0f, L.topBand.y, 330.0f, 20.0f };
             DrawRectangleRec(area, Color{ 48, 20, 24, 225 });
             DrawRectangleLinesEx(area, 1.0f, Color{ 220, 110, 110, 255 });
-            DrawText("unavailable: multi-distance-orbit-sampling", 18, 38, 13,
+            DrawText("unavailable: multi-distance-orbit-sampling",
+                     static_cast<int>(area.x + 6.0f), static_cast<int>(area.y + 4.0f), 13,
                      Color{ 255, 168, 160, 255 });
         }
 
         // 2. Minimum-spacing graph: one real OrbitRig::ComputeSamplingStats point
         //    per relaxation iteration, with the raw golden-angle level marked.
-        DrawSpacingGraph(level);
+        DrawSpacingGraph(level, L);
 
         // 3. The tour inset.
         if (level == FibonacciOrbitModel::kLevelPerPoseTour) {
@@ -183,8 +207,8 @@ private:
                                      static_cast<float>(kInsetWidth);
                 const Rectangle src{ 0.0f, 0.0f, static_cast<float>(kInsetWidth),
                                      -static_cast<float>(kInsetHeight) };
-                const Rectangle dst{ static_cast<float>(width_) * 0.5f - insetW * 0.5f, 32.0f,
-                                     insetW, insetH };
+                const Rectangle dst{ L.sceneRect.x + (L.sceneRect.w - insetW) * 0.5f,
+                                     L.sceneRect.y + 84.0f, insetW, insetH };
                 DrawTexturePro(inset_.texture, src, dst, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
                 DrawRectangleLinesEx(dst, 1.0f, Color{ 255, 140, 170, 255 });
                 DrawText("inset: view through tour pose", static_cast<int>(dst.x + 4.0f),
@@ -193,21 +217,26 @@ private:
             }
         }
 
-        // 4. Level readout in the free band.
+        // 4. Level readout in the bottom centre band, ellipsised to the slot.
         const std::string_view levelName = model_->LevelName(model_->CurrentLevel());
         char line[256];
         std::snprintf(line, sizeof(line), "level '%.*s'  R %.4f  poses %zu  relaxSeed %llu",
                       static_cast<int>(levelName.size()), levelName.data(),
                       static_cast<double>(model_->Radius()), model_->ActivePoses().size(),
                       static_cast<unsigned long long>(model_->RelaxSeed()));
-        DrawText(line, static_cast<int>(width_) - 470, 100, 13, Color{ 200, 208, 224, 235 });
+        char fitted[256];
+        const float maxW = std::max(0.0f, L.bottomCentre.w - 8.0f);
+        const std::string_view text =
+            FitText(line, 13, maxW, std::span<char>(fitted, sizeof(fitted)));
+        DrawText(text.data(), static_cast<int>(L.bottomCentre.x + 4.0f),
+                 static_cast<int>(L.bottomCentre.y + 4.0f), 13, Color{ 200, 208, 224, 235 });
     }
 
-    void DrawSpacingGraph(std::uint32_t level) {
-        const float gx = static_cast<float>(width_) - 348.0f;
-        const float gy = 34.0f;
+    void DrawSpacingGraph(std::uint32_t level, const HudLayout& L) {
         const float gw = 336.0f;
         const float gh = 66.0f;
+        const float gx = L.sceneRect.x + L.sceneRect.w - gw - 8.0f;
+        const float gy = L.sceneRect.y + 8.0f;
         const Rectangle area{ gx, gy, gw, gh };
         DrawRectangleRec(area, Color{ 14, 17, 23, 215 });
         DrawRectangleLinesEx(area, 1.0f, Color{ 70, 80, 100, 255 });
@@ -266,6 +295,7 @@ private:
     bool insetLoaded_ = false;
     OrbitCameraState orbit_{};
     Camera3D camera_{};
+    HudLayout layout_{};
     int width_ = 1280;
     int height_ = 720;
 };

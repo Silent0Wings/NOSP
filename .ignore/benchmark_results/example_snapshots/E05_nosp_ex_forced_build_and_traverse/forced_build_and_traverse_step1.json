@@ -37,9 +37,9 @@
     "box test = pass (tnear 0.282691)"
   ],
   "invariants": [
-    { "name": "forced SAH-root reproduces SAH cost", "ok": true, "detail": "256/256 rays identical counters, 3265/3265 nodes", "step": 1 },
-    { "name": "near child is the lower side on the node axis", "ok": true, "detail": "0 violations over 1632 internal nodes", "step": 1 },
-    { "name": "closest hit equals brute force", "ok": true, "detail": "walk and brute force agree (prim 41, t=0.352077)", "step": 1 },
-    { "name": "counters match the production kernel", "ok": true, "detail": "45 visits, 45 box + 7 tri tests match kernel", "step": 1 }
+    { "name": "forced SAH-root reproduces SAH cost", "ok": true, "status": "pass", "detail": "256/256 rays identical counters, 3265/3265 nodes", "step": 1 },
+    { "name": "near child is the lower side on the node axis", "ok": true, "status": "pass", "detail": "0 violations over 1632 internal nodes", "step": 1 },
+    { "name": "closest hit equals brute force", "ok": true, "status": "pass", "detail": "walk and brute force agree (prim 41, t=0.352077)", "step": 1 },
+    { "name": "counters match the production kernel", "ok": true, "status": "pass", "detail": "45 visits, 45 box + 7 tri tests match kernel", "step": 1 }
   ]
 }

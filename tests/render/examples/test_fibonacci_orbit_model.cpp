@@ -172,7 +172,7 @@ void TestEveryStepIsGreen(FibonacciOrbitModel& model) {
             player.SeekTo(k);
             for (std::size_t r = 0; r < invariants.ResultCount(); ++r) {
                 const InvariantResult& result = invariants.Result(r);
-                if (!result.ok) {
+                if (result.status == nosp::render::example::CheckStatus::Fail) {
                     std::fprintf(stderr, "FAIL level %u step %zu invariant '%.*s': %.*s\n", level,
                                  k, static_cast<int>(result.name.size()), result.name.data(),
                                  static_cast<int>(result.detail.size()), result.detail.data());
@@ -301,13 +301,18 @@ void TestVerifyCliContract() {
     config.title = "E02 Fibonacci Orbit";
     config.exampleId = "e02_fibonacci_orbit";
     char arg0[] = "nosp_ex_fibonacci_orbit";
-    char arg1[] = "--verify";
+    char arg1[] = "--verify-all-levels";
     char* argv[] = { arg0, arg1 };
     std::ostringstream out;
     std::ostringstream err;
     const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
     CHECK_EQ(rc, ExampleShell::kExitOk);
     CHECK(out.str().find("VERIFY OK") != std::string::npos);
+    // Pinned P/F/A counts (plan §3.3): the tour invariant is n/a on every
+    // non-tour step -- 179 steps minus the 64 tour steps = 115 -- and everything
+    // else evaluates green.
+    CHECK(out.str().find("179 steps, 1074 checks: 959 pass, 0 red, 115 n/a") !=
+          std::string::npos);
     if (rc != ExampleShell::kExitOk) {
         std::fprintf(stderr, "verify stdout:\n%s\nverify stderr:\n%s\n", out.str().c_str(),
                      err.str().c_str());

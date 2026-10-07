@@ -16,6 +16,7 @@
 //     cost, i.e. the split sliding forward from the camera.
 
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/render/example/models/SplitGalleryModel.hpp"
 
@@ -23,26 +24,35 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <span>
 #include <vector>
 
 using nosp::render::example::ApplyOrbitCamera;
 using nosp::render::example::Box3;
 using nosp::render::example::BuildSideColoredModel;
 using nosp::render::example::BuildTriangleModel;
+using nosp::render::example::ClampInto;
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawChildBoxes;
 using nosp::render::example::DrawFrustumWireframe;
 using nosp::render::example::DrawPlaneQuad;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
+using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::HudLayout;
+using nosp::render::example::Inset;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Plane3;
+using nosp::render::example::Rect;
 using nosp::render::example::SplitGalleryModel;
+using nosp::render::example::SplitGalleryOverlayRects;
 using nosp::render::example::StepPlayer;
 using nosp::render::example::ToBoundingBox;
 
@@ -73,9 +83,15 @@ void DrawRankingBar(const SplitGalleryModel& model, Rectangle area, std::size_t 
              static_cast<int>(area.y + 4.0f), 13, Color{ 150, 200, 255, 255 });
 
     const float rowHeight = 15.0f;
+    // Cap the rows to the (possibly clamped) panel height so a short slot shows
+    // fewer rows instead of spilling into the shell chrome.
+    const std::size_t maxRows = (area.height > 28.0f)
+                                    ? static_cast<std::size_t>((area.height - 28.0f) / rowHeight)
+                                    : 0;
     std::size_t row = 0;
     char line[160];
-    for (std::size_t rank = 0; rank < model.RankingSize() && row < kRankingRows; ++rank) {
+    for (std::size_t rank = 0;
+         rank < model.RankingSize() && row < kRankingRows && row < maxRows; ++rank) {
         const std::size_t candidate = model.RankedCandidate(rank);
         const float cost = model.CandidateCost(candidate);
         if (!std::isfinite(cost)) break; // rejected candidates are listed last
@@ -135,6 +151,17 @@ public:
     void OnResize(int width, int height) override {
         width_ = (width > 0) ? width : 1;
         height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        char footer[200];
+        std::snprintf(footer, sizeof(footer), "pose %zu/%zu   candidate #%zu   ',' / '.' scrub",
+                      model_->PoseIndex() + 1, model_->PoseCount(), model_->ScrubIndex());
+        return SplitGalleryOverlayRects(footer, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer& player, const NarrationSink&,
@@ -204,20 +231,33 @@ public:
                              Color{ 120, 220, 190, 170 });
         EndMode3D();
 
-        // The gallery: unavailable, and nothing drawn in a family's place.
-        DrawUnavailablePanel(Rectangle{ 8.0f, static_cast<float>(height_) - 130.0f, 430.0f, 60.0f });
-        DrawRankingBar(*model_, Rectangle{ static_cast<float>(width_) - 330.0f, 108.0f, 322.0f,
-                                           245.0f },
-                       scrub);
-        DrawForwardSlidePanel(*model_,
-                              scrub,
-                              Rectangle{ static_cast<float>(width_) - 330.0f, 360.0f, 322.0f, 155.0f });
+        // The gallery: unavailable, and nothing drawn in a family's place. The
+        // fixed-size panels are clamped into their slots exactly as OverlayRects
+        // declares, so the drawn pixels match the collision test.
+        const Rect scene = Inset(layout_.sceneRect, 8.0f);
+        const Rect unavailable = ClampInto(Rect{ scene.x, scene.y, 430.0f, 60.0f }, scene);
+        DrawUnavailablePanel(Rectangle{ unavailable.x, unavailable.y, unavailable.w, unavailable.h });
+
+        const Rect br = Inset(layout_.bottomRight, 4.0f);
+        const Rect ranking = ClampInto(
+            Rect{ br.x + br.w - 322.0f, br.y, 322.0f, 245.0f }, br);
+        const Rect forward =
+            ClampInto(Rect{ br.x, br.y, 322.0f, 155.0f }, br);
+        DrawRankingBar(*model_, Rectangle{ ranking.x, ranking.y, ranking.w, ranking.h }, scrub);
+        DrawForwardSlidePanel(*model_, scrub,
+                              Rectangle{ forward.x, forward.y, forward.w, forward.h });
 
         char footer[200];
         std::snprintf(footer, sizeof(footer),
                       "pose %zu/%zu   candidate #%zu   ',' / '.' scrub the ranking",
                       model_->PoseIndex() + 1, model_->PoseCount(), scrub);
-        DrawText(footer, 12, height_ - 62, 13, Color{ 200, 208, 224, 255 });
+        char fitted[200];
+        const float maxW = std::max(0.0f, layout_.topBand.w - 8.0f);
+        const std::string_view footerText =
+            FitText(footer, 13, maxW, std::span<char>(fitted, sizeof(fitted)));
+        DrawText(footerText.data(), static_cast<int>(layout_.topBand.x + 4.0f),
+                 static_cast<int>(layout_.topBand.y + 4.0f), 13,
+                 Color{ 200, 208, 224, 255 });
     }
 
     void OnShutdown() override {
@@ -249,6 +289,7 @@ private:
     OrbitCameraState orbit_{};
     Camera3D camera_{};
     Plane3 currentPlane_{};
+    HudLayout layout_{};
     std::size_t lastScrub_ = static_cast<std::size_t>(-1);
     int width_ = 1280;
     int height_ = 720;

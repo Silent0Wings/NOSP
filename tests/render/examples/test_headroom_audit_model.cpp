@@ -160,6 +160,26 @@ int main() {
     model.WriteSnapshotJson(b);
     CHECK(a.str() == b.str());
 
+    // --- pinned P/F/A (plan §3.3) ------------------------------------------
+    // Three invariants (prefix means, full-audit reach, verdict) are n/a on
+    // every non-final accumulated step (15000 across the two levels); the rest
+    // evaluate green.
+    std::size_t pass = 0;
+    std::size_t na = 0;
+    for (std::uint32_t level = 0; level < model.LevelCount(); ++level) {
+        player.SetLevel(level);
+        for (std::size_t k = 0; k < model.StepCount(level); ++k) {
+            player.SeekTo(k);
+            for (std::size_t r = 0; r < invariants.ResultCount(); ++r) {
+                const nosp::render::example::InvariantResult& res = invariants.Result(r);
+                if (res.status == nosp::render::example::CheckStatus::Pass) ++pass;
+                else if (res.status == nosp::render::example::CheckStatus::NotApplicable) ++na;
+            }
+        }
+    }
+    CHECK(pass == 15036);
+    CHECK(na == 15000);
+
     std::printf("headroom_audit_model: %d checks, %d failures, %zu view steps walked\n",
                 g_checks, g_failures, steps);
     return (g_failures == 0) ? 0 : 1;

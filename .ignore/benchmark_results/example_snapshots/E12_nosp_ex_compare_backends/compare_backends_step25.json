@@ -31,15 +31,15 @@
     "  produced instead: nothing -- the parity table above is real"
   ],
   "invariants": [
-    { "name": "every backend returns the oracle's set", "ok": true, "detail": "view 6: UniformGrid, Octree, BVH all set-equal to BruteForce", "step": 25 },
-    { "name": "oracle parity holds for every view so far", "ok": true, "detail": "views 0..6: 0 mismatches for all 3 backends", "step": 25 },
-    { "name": "one shared frustum per view", "ok": true, "detail": "views 0..6 each fed once per backend (4)", "step": 25 },
-    { "name": "every backend sees the identical object set", "ok": true, "detail": "4968 boxes, hash 884d5231e5dbb852, all 4 backends sized", "step": 25 },
-    { "name": "the oracle is the brute-force backend", "ok": true, "detail": "backend 0 is 'brute-force(direct)'", "step": 25 },
-    { "name": "the view set is the real orbit generator's", "ok": true, "detail": "12 views on one radius 0.162913", "step": 25 },
-    { "name": "the frustum planes contain the framework corners", "ok": true, "detail": "view 6: all 8 framework corners inside all 6 planes", "step": 25 },
-    { "name": "the oracle output is ascending and unique", "ok": true, "detail": "4286 ascending unique ids", "step": 25 },
-    { "name": "the view set culls a proper non-empty subset", "ok": true, "detail": "view 6: 4286 visible of 4968 (682 culled)", "step": 25 },
-    { "name": "the missing scenario catalogue is reported", "ok": true, "detail": "entry 'comparison-harness' reported; 0 scenarios invented", "step": 25 }
+    { "name": "every backend returns the oracle's set", "ok": true, "status": "pass", "detail": "view 6: UniformGrid, Octree, BVH all set-equal to BruteForce", "step": 25 },
+    { "name": "oracle parity holds for every view so far", "ok": true, "status": "pass", "detail": "views 0..6: 0 mismatches for all 3 backends", "step": 25 },
+    { "name": "one shared frustum per view", "ok": true, "status": "pass", "detail": "views 0..6 each fed once per backend (4)", "step": 25 },
+    { "name": "every backend sees the identical object set", "ok": true, "status": "pass", "detail": "4968 boxes, hash 884d5231e5dbb852, all 4 backends sized", "step": 25 },
+    { "name": "the oracle is the brute-force backend", "ok": true, "status": "pass", "detail": "backend 0 is 'brute-force(direct)'", "step": 25 },
+    { "name": "the view set is the real orbit generator's", "ok": true, "status": "pass", "detail": "12 views on one radius 0.162913", "step": 25 },
+    { "name": "the frustum planes contain the framework corners", "ok": true, "status": "pass", "detail": "view 6: all 8 framework corners inside all 6 planes", "step": 25 },
+    { "name": "the oracle output is ascending and unique", "ok": true, "status": "pass", "detail": "4286 ascending unique ids", "step": 25 },
+    { "name": "the view set culls a proper non-empty subset", "ok": true, "status": "pass", "detail": "view 6: 4286 visible of 4968 (682 culled)", "step": 25 },
+    { "name": "the missing scenario catalogue is reported", "ok": true, "status": "pass", "detail": "entry 'comparison-harness' reported; 0 scenarios invented", "step": 25 }
   ]
 }

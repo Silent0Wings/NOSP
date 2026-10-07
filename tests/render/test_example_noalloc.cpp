@@ -106,6 +106,14 @@ public:
             if (step_ >= kSteps) return CheckResult::Fail("step out of range");
             return CheckResult::Pass("ok");
         });
+        // A n/a result present on every step: the fixed `InvariantResult`
+        // storage must carry it without allocating (plan §3.5). The reason is
+        // short enough for the small-string optimisation so the check stays
+        // allocation-free on the per-frame path.
+        reg.Add("n/a probe (not applicable here)", [this]() -> CheckResult {
+            (void)this;
+            return CheckResult::NotApplicable("no data");
+        });
     }
 
     void WriteSnapshotJson(std::ostream& os) const override {
@@ -148,7 +156,7 @@ public:
         }
         for (std::size_t i = 0; i < invariants.ResultCount(); ++i) {
             const nosp::render::example::InvariantResult& result = invariants.Result(i);
-            if (!result.ok) ++redRows_;
+            if (result.status == nosp::render::example::CheckStatus::Fail) ++redRows_;
             checksum_ += static_cast<float>(result.name.size() + result.detail.size());
         }
     }

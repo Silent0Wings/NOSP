@@ -546,7 +546,7 @@ void CameraRaysModel::RegisterInvariants(InvariantRegistry& reg) {
         const std::size_t limit = std::min(revealed_, rays_.size());
         if (limit == 0) {
             std::snprintf(detail, sizeof(detail), "no ray revealed yet");
-            return CheckResult::Pass(detail);
+            return CheckResult::NotApplicable(detail);
         }
         const float tanHalfFovy = std::tan(camera_.fovy * 0.5f * 0.017453292519943295f);
         const float limitX = kAspectRatio * tanHalfFovy * 1.001f + 1e-4f;

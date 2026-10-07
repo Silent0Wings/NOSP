@@ -139,7 +139,11 @@ void WriteSnapshotJson(std::ostream& os, const ExampleShellConfig& config,
         os << (i == 0 ? "\n    { " : ",\n    { ");
         os << "\"name\": ";
         WriteJsonString(os, result.name);
-        os << ", \"ok\": " << (result.ok ? "true" : "false") << ", \"detail\": ";
+        os << ", \"ok\": " << (result.ok() ? "true" : "false") << ", \"status\": ";
+        WriteJsonString(os, result.status == CheckStatus::Pass
+                                 ? "pass"
+                                 : (result.status == CheckStatus::Fail ? "fail" : "n/a"));
+        os << ", \"detail\": ";
         WriteJsonString(os, result.detail);
         os << ", \"step\": " << result.step << " }";
     }
@@ -158,6 +162,10 @@ struct ShellRuntime {
     std::ostream* err = nullptr;
     /// TAB toggles the side panels so the 3D scene can be seen unobstructed.
     mutable bool hidePanels = false;
+    /// The shell-owned HUD layout, recomputed on resize and on the TAB toggle and
+    /// delivered to the view through `IStepView::OnLayout`. The per-frame draw
+    /// path reads it and never recomputes it.
+    mutable HudLayout hudLayout{};
 };
 
 bool WriteSnapshot(const ShellRuntime& rt, std::string& jsonPath, std::string& pngPath) {
@@ -244,10 +252,18 @@ void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
     const int height = GetScreenHeight();
     const StepInfo info = rt.model->Describe(rt.player->Level(), rt.player->StepIndex());
 
+    // The shell draws from the layout it computed on resize/TAB. The fallback
+    // only matters if DrawShellHud is somehow reached before the layout is set.
+    HudLayout layout = rt.hudLayout;
+    if (layout.width <= 0.0f) {
+        layout = ComputeHudLayout(static_cast<float>(width), static_cast<float>(height),
+                                  rt.hidePanels);
+    }
+
     // Pipeline strip across the top; it labels the stage the model is running.
-    PipelineStrip::Draw(info.stage, info.function, Rectangle{ 8.0f, 6.0f,
-                                                              static_cast<float>(width) - 16.0f,
-                                                              26.0f });
+    PipelineStrip::Draw(info.stage, info.function,
+                        Rectangle{ layout.pipelineStrip.x, layout.pipelineStrip.y,
+                                   layout.pipelineStrip.w, layout.pipelineStrip.h });
 
     // The step index and the total are always on screen.
     const std::string_view levelName = rt.model->LevelName(rt.player->Level());
@@ -258,7 +274,8 @@ void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
                   static_cast<int>(levelName.size()), levelName.data(), rt.player->DelayMs(),
                   rt.player->Paused() ? "PAUSED" : "running",
                   static_cast<int>(info.stage.size()), info.stage.data());
-    DrawText(status, 12, 62, 16, Color{ 226, 232, 244, 255 });
+    DrawText(status, static_cast<int>(layout.statusLine.x + 4.0f),
+             static_cast<int>(layout.statusLine.y), 16, Color{ 226, 232, 244, 255 });
 
     if (const InvariantResult* failure = rt.player->Failure()) {
         char banner[320];
@@ -267,7 +284,8 @@ void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
                       static_cast<int>(failure->name.size()), failure->name.data(),
                       rt.player->FailedStep(), static_cast<int>(failure->detail.size()),
                       failure->detail.data());
-        DrawText(banner, 12, 84, 16, Color{ 255, 120, 120, 255 });
+        DrawText(banner, static_cast<int>(layout.redBanner.x + 4.0f),
+                 static_cast<int>(layout.redBanner.y), 16, Color{ 255, 120, 120, 255 });
     }
 
     // Layout (snapshot review 2026-10-07): the 3D scene is what the user came to
@@ -276,13 +294,10 @@ void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
     // examples' own bottom-right plots (cost curves etc.) stay visible -- and
     // the centre is left free. Text is clipped to its column; TAB hides both.
     if (!rt.hidePanels) {
-        const float panelTop = 106.0f;
-        const float fullHeight = std::max(40.0f, static_cast<float>(height) - panelTop - 26.0f);
-        const float colWidth =
-            std::clamp(static_cast<float>(width) * 0.26f, 260.0f, 440.0f);
-        const Rectangle narrationArea{ 8.0f, panelTop, colWidth, fullHeight };
-        const Rectangle invariantArea{ static_cast<float>(width) - 8.0f - colWidth, panelTop,
-                                       colWidth, std::max(40.0f, fullHeight * 0.55f) };
+        const Rectangle narrationArea{ layout.narration.x, layout.narration.y,
+                                       layout.narration.w, layout.narration.h };
+        const Rectangle invariantArea{ layout.invariants.x, layout.invariants.y,
+                                       layout.invariants.w, layout.invariants.h };
         const bool flash = std::fmod(GetTime(), 0.8) < 0.4;
         BeginScissorMode(static_cast<int>(narrationArea.x), static_cast<int>(narrationArea.y),
                          static_cast<int>(narrationArea.width), static_cast<int>(narrationArea.height));
@@ -293,7 +308,8 @@ void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
         InvariantPanel::Draw(*rt.invariants, invariantArea, rt.player->FailedStep(), flash);
         EndScissorMode();
     }
-    DrawText("H keys   TAB panels", 12, height - 38, 13, Color{ 150, 156, 170, 255 });
+    DrawText("H keys   TAB panels", static_cast<int>(layout.keyHint.x + 4.0f), height - 38, 13,
+             Color{ 150, 156, 170, 255 });
 
     // Bottom status: which files `S` writes. Deliberately does NOT name the
     // output directory -- that path is echoed on stdout when a snapshot is
@@ -304,7 +320,8 @@ void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
         char footer[320];
         std::snprintf(footer, sizeof(footer), "S -> %s_step<k>.json + .png",
                       rt.config->exampleId);
-        DrawText(footer, 12, height - 20, 13, Color{ 150, 156, 170, 255 });
+        DrawText(footer, static_cast<int>(layout.footer.x + 4.0f), height - 20, 13,
+                 Color{ 150, 156, 170, 255 });
     }
 
     if (showHelp) DrawHelpOverlay(*rt.config, width, height);
@@ -330,8 +347,15 @@ int RunVerify(const ShellRuntime& rt) {
     char line[768];
     std::size_t totalSteps = 0;
     std::size_t checks = 0;
-    std::size_t failures = 0;
+    std::size_t passCount = 0;
+    std::size_t failureCount = 0;
+    std::size_t notApplicableCount = 0;
     std::string failureReport;
+
+    // Per-invariant applicability counters (plan §4 Stage 1 Item 3): the shell
+    // owns these, not the registry, so the panel path stays unchanged. A slot is
+    // "applicable" when the invariant returned Pass or Fail at least once.
+    std::vector<std::uint32_t> applicableSteps(rt.invariants->Count(), 0u);
 
     for (const std::uint32_t level : levels) {
         if (rt.player->Level() != level) rt.player->SetLevel(level);
@@ -354,27 +378,63 @@ int RunVerify(const ShellRuntime& rt) {
             for (std::size_t r = 0; r < rt.invariants->ResultCount(); ++r) {
                 const InvariantResult& result = rt.invariants->Result(r);
                 ++checks;
+                const char* tag = "n/a";
+                if (result.status == CheckStatus::Pass) {
+                    tag = "ok";
+                } else if (result.status == CheckStatus::Fail) {
+                    tag = "RED";
+                }
                 std::snprintf(line, sizeof(line), "  %6zu %-36.*s %-6s %.*s\n", k,
-                              static_cast<int>(result.name.size()), result.name.data(),
-                              result.ok ? "ok" : "RED",
+                              static_cast<int>(result.name.size()), result.name.data(), tag,
                               static_cast<int>(result.detail.size()), result.detail.data());
                 out << line;
-                if (!result.ok) {
-                    ++failures;
+                if (result.status == CheckStatus::Pass) {
+                    ++passCount;
+                    if (r < applicableSteps.size()) ++applicableSteps[r];
+                } else if (result.status == CheckStatus::Fail) {
+                    ++failureCount;
+                    if (r < applicableSteps.size()) ++applicableSteps[r];
                     std::snprintf(line, sizeof(line),
                                   "FAIL invariant '%.*s' at level %u step %zu: %.*s\n",
                                   static_cast<int>(result.name.size()), result.name.data(), level,
                                   k, static_cast<int>(result.detail.size()), result.detail.data());
                     failureReport += line;
+                } else {
+                    ++notApplicableCount;
                 }
             }
         }
         totalSteps += steps;
     }
 
-    if (failures == 0) {
-        std::snprintf(line, sizeof(line), "VERIFY OK (%zu steps, %zu checks, 0 red, %zu level(s))\n",
-                      totalSteps, checks, levels.size());
+    // Vacuity rule (plan §2 item 3): an invariant that never applied -- returned
+    // neither Pass nor Fail on any step -- is a defect under --verify-all-levels,
+    // and only a warning at a single level (a single level legitimately excludes
+    // some checks).
+    std::size_t vacuityFailures = 0;
+    for (std::size_t r = 0; r < rt.invariants->ResultCount(); ++r) {
+        if (applicableSteps[r] != 0) continue;
+        if (rt.options->verifyAllLevels) {
+            std::snprintf(line, sizeof(line),
+                          "FAIL invariant '%.*s' never applicable in %zu steps over %zu levels\n",
+                          static_cast<int>(rt.invariants->Result(r).name.size()),
+                          rt.invariants->Result(r).name.data(), totalSteps, levels.size());
+            failureReport += line;
+            ++vacuityFailures;
+        } else {
+            std::snprintf(line, sizeof(line),
+                          "WARN invariant '%.*s' not applicable at level %u\n",
+                          static_cast<int>(rt.invariants->Result(r).name.size()),
+                          rt.invariants->Result(r).name.data(), rt.options->level);
+            out << line;
+        }
+    }
+
+    const std::size_t totalFailures = failureCount + vacuityFailures;
+    if (totalFailures == 0) {
+        std::snprintf(line, sizeof(line),
+                      "VERIFY OK (%zu steps, %zu checks: %zu pass, 0 red, %zu n/a, %zu level(s))\n",
+                      totalSteps, checks, passCount, notApplicableCount, levels.size());
         out << line;
         out.flush();
         return ExampleShell::kExitOk;
@@ -382,7 +442,7 @@ int RunVerify(const ShellRuntime& rt) {
 
     out << failureReport;
     std::snprintf(line, sizeof(line),
-                  "VERIFY FAILED: %zu red invariant(s) in %zu checks over %zu steps\n", failures,
+                  "VERIFY FAILED: %zu red invariant(s) in %zu checks over %zu steps\n", totalFailures,
                   checks, totalSteps);
     out << line;
     out.flush();
@@ -406,6 +466,9 @@ int RunWindowed(const ShellRuntime& rt) {
     }
     SetTargetFPS(60);
     rt.view->OnResize(GetScreenWidth(), GetScreenHeight());
+    rt.hudLayout = ComputeHudLayout(static_cast<float>(GetScreenWidth()),
+                                    static_cast<float>(GetScreenHeight()), rt.hidePanels);
+    rt.view->OnLayout(rt.hudLayout);
 
     const bool smoke = options.smokeSteps >= 0;
     const int smokeFrames = smoke ? std::max(options.smokeSteps, 1) : 0;
@@ -445,8 +508,21 @@ int RunWindowed(const ShellRuntime& rt) {
             player.SeekTo(player.StepCount() - 1);
         }
         if (IsKeyPressed(KEY_H)) showHelp = !showHelp;
-        if (IsKeyPressed(KEY_TAB)) rt.hidePanels = !rt.hidePanels;
+        if (IsKeyPressed(KEY_TAB)) {
+            rt.hidePanels = !rt.hidePanels;
+            rt.hudLayout = ComputeHudLayout(static_cast<float>(GetScreenWidth()),
+                                            static_cast<float>(GetScreenHeight()), rt.hidePanels);
+            rt.view->OnLayout(rt.hudLayout);
+        }
         if (IsKeyPressed(KEY_S) && !options.snapshotDir.empty()) capturePending = true;
+
+        // ---- resize ----
+        if (IsWindowResized()) {
+            rt.view->OnResize(GetScreenWidth(), GetScreenHeight());
+            rt.hudLayout = ComputeHudLayout(static_cast<float>(GetScreenWidth()),
+                                            static_cast<float>(GetScreenHeight()), rt.hidePanels);
+            rt.view->OnLayout(rt.hudLayout);
+        }
 
         // ---- advance ----
         if (smoke) {

@@ -32,10 +32,10 @@
     "replay source = replay 5000 records, payload CRC 0x07DC831A verified"
   ],
   "invariants": [
-    { "name": "collector produced the records", "ok": true, "detail": "8 records, payload CRC 0xA144095C", "step": 1 },
-    { "name": "live record memcmp-equals collector record", "ok": true, "detail": "0/0 poses byte-identical (684 bytes each)", "step": 1 },
-    { "name": "pose reconstruction round-trips within 1e-6", "ok": true, "detail": "max error 5.96e-08 over 8 poses <= 1e-6", "step": 1 },
-    { "name": "running CRC equals the file CRC", "ok": true, "detail": "0/8 records chained, running CRC 0x00000000 (file 0xA144095C)", "step": 1 },
-    { "name": "existing dataset verifies", "ok": true, "detail": "replay 5000 records, payload CRC 0x07DC831A verified", "step": 1 }
+    { "name": "collector produced the records", "ok": true, "status": "pass", "detail": "8 records, payload CRC 0xA144095C", "step": 1 },
+    { "name": "live record memcmp-equals collector record", "ok": true, "status": "pass", "detail": "0/0 poses byte-identical (684 bytes each)", "step": 1 },
+    { "name": "pose reconstruction round-trips within 1e-6", "ok": true, "status": "pass", "detail": "max error 5.96e-08 over 8 poses <= 1e-6", "step": 1 },
+    { "name": "running CRC equals the file CRC", "ok": false, "status": "n/a", "detail": "0/8 records chained, running CRC 0x00000000 (file 0xA144095C)", "step": 1 },
+    { "name": "existing dataset verifies", "ok": true, "status": "pass", "detail": "replay 5000 records, payload CRC 0x07DC831A verified", "step": 1 }
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "schema": "nosp.default-font-advance",
+  "note": "measured max single-character advance of the default font; the frozen bound lives in HudLayout.cpp",
+  "advance": {
+    "11": 7,
+    "12": 8,
+    "13": 9,
+    "14": 9,
+    "15": 10,
+    "16": 11,
+    "17": 11,
+    "18": 12
+  }
+}

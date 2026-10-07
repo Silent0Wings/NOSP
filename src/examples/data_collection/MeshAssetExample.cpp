@@ -10,6 +10,7 @@
 // badge text goes into stack buffers, and no container is created per frame.
 
 #include "nosp/render/example/ExampleShell.hpp"
+#include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/render/example/models/MeshAssetModel.hpp"
 
@@ -21,13 +22,17 @@ namespace {
 
 using nosp::render::example::ApplyOrbitCamera;
 using nosp::render::example::BuildTriangleModel;
+using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
 using nosp::render::example::HandleMouseOrbit;
+using nosp::render::example::HudLayout;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::MeshAssetModel;
+using nosp::render::example::MeshAssetOverlayRects;
+using nosp::render::example::NamedRect;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::ToBox3;
 
@@ -42,6 +47,14 @@ public:
     void OnResize(int width, int height) override {
         width_ = (width > 0) ? width : 1;
         height_ = (height > 0) ? height : 1;
+        layout_ = ComputeHudLayout(static_cast<float>(width_), static_cast<float>(height_), false);
+    }
+
+    void OnLayout(const HudLayout& layout) override { layout_ = layout; }
+
+    std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
+                             std::span<NamedRect> out) const override {
+        return MeshAssetOverlayRects(layout, out);
     }
 
     void Draw(const IStepModel&, const nosp::render::example::StepPlayer&,
@@ -86,8 +99,8 @@ private:
     void DrawBadge() const {
         const float panelWidth = 336.0f;
         const float panelHeight = 108.0f;
-        const Rectangle area{ static_cast<float>(width_) - panelWidth - 12.0f, 58.0f, panelWidth,
-                              panelHeight };
+        const Rectangle area{ layout_.bottomRight.x + layout_.bottomRight.w - panelWidth - 4.0f,
+                              layout_.bottomRight.y + 4.0f, panelWidth, panelHeight };
         DrawRectangleRec(area, Color{ 16, 19, 25, 225 });
         DrawRectangleLinesEx(area, 1.0f, Color{ 74, 84, 104, 255 });
 
@@ -125,6 +138,7 @@ private:
     nosp::render::ModelHandle meshModel_{};
     OrbitCameraState orbit_{};
     Camera3D camera_{};
+    HudLayout layout_{};
     int width_ = 1280;
     int height_ = 720;
 };

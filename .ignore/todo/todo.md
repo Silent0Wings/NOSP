@@ -2328,7 +2328,8 @@ Verified state before writing (2026-10-06):
 
 Opened by the user on 2026-10-07 from the remediation's "not fixed yet" list for `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md`. Every fact below was re-read from source or measured on 2026-10-07.
 
-- [ ] **demo-scenedraw-helper-migration**: Migrate the legacy demos' private `HandleMouseOrbit` (12 demos), `BuildModelFromTriangles` (8), `DrawPlaneQuad` (1, `NeuralRuntimeDemo`) and frustum wireframes (3) onto `SceneDraw`, **preserving the legacy feel**. Legacy behaviour: any mouse button, 0.005 rad/px, pitch ±1.4 rad, yaw from +X, additive dolly 0.4 with a 0.2 floor. `SceneDraw` behaviour: left button only, 0.008 rad/px, ±85°, yaw from +Z, multiplicative dolly. To keep the legacy feel, add a pure `ApplyOrbitInput` + `OrbitInputProfile` (`kLegacyDemoProfile`), a Camera3D bridge, and `ModelHandle` instead of manual `UnloadModel`, plus a lint so the helpers are never redefined (Difficulty: Medium, Effort: Medium — `include/nosp/render/example/SceneDraw*.hpp`, `src/render/example/SceneDraw*.cpp`, `src/*/*Demo.cpp` ×12, `tests/render/test_scene_draw_math.cpp`, `tests/lint/test_demo_helper_duplication.py`) — plan: [`.ignore/implementation/plan_demo_scenedraw_helper_migration.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_demo_scenedraw_helper_migration.md) (Stage 1, Item 1)
+- [x] **demo-scenedraw-helper-migration**: Migrate the legacy demos' private `HandleMouseOrbit` (12 demos), `BuildModelFromTriangles` (8), `DrawPlaneQuad` (1, `NeuralRuntimeDemo`) and frustum wireframes (3) onto `SceneDraw`, **preserving the legacy feel**. Legacy behaviour: any mouse button, 0.005 rad/px, pitch ±1.4 rad, yaw from +X, additive dolly 0.4 with a 0.2 floor. `SceneDraw` behaviour: left button only, 0.008 rad/px, ±85°, yaw from +Z, multiplicative dolly. To keep the legacy feel, add a pure `ApplyOrbitInput` + `OrbitInputProfile` (`kLegacyDemoProfile`), a Camera3D bridge, and `ModelHandle` instead of manual `UnloadModel`, plus a lint so the helpers are never redefined (Difficulty: Medium, Effort: Medium — `include/nosp/render/example/SceneDraw*.hpp`, `src/render/example/SceneDraw*.cpp`, `src/*/*Demo.cpp` ×12, `tests/render/test_scene_draw_math.cpp`, `tests/lint/test_demo_helper_duplication.py`) — plan: [`.ignore/implementation/plan_demo_scenedraw_helper_migration.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_demo_scenedraw_helper_migration.md) (Stage 1, Item 1)
+  - **⚠ Audit 2026-10-07 (`audits/audit_20261007-123036_Remediation_Followups_SceneDraw_NA_HudLayout_BunnyInstances.md`):** ticked without sub-task ticks or dated evidence; tick to be re-derived by `followup-backlog-tick-correction`. Open findings: `scenedraw-parity-evidence-correction`, `viewerpresets-orbit-adapter-unification`.
   - **Depends on:** `example-step-player-framework` (SceneDraw exists). **Closes:** audit W4 remainder, and `pipeline-stage-examples` → `migrate-existing-demos-to-scenedraw`.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `smoke-shot-baseline`: add `--smoke-shot <png>` to the 12 demos and capture baseline PNGs **before** migrating.
@@ -2347,7 +2348,8 @@ Opened by the user on 2026-10-07 from the remediation's "not fixed yet" list for
   - **Done when:** each helper is defined once, in SceneDraw; all 12 demos use it with unchanged pixels and feel; the lint is green; the full CTest is green.
   - **Note:** whether the legacy demos should switch to the examples' feel instead is the user's call. This plan defaults to preserving behaviour.
 
-- [ ] **invariant-not-applicable-status**: A check that does not apply is reported as `n/a`, never counted as a pass. Add a tri-state `CheckResult` (`Pass` / `Fail` / `NotApplicable(reason)`); report P / F / A in `--verify` and in the panel (`[n/a]` grey); add a **vacuity rule** (under `--verify-all-levels`, an invariant that is never applicable fails verify); add `"status"` to the snapshot JSON. Today E02 counts **115** n/a rows as passes (179 steps − 64 tour steps), and a regex scan found 9 vacuous-pass sites across E02/E03/E09/E10 (Difficulty: Low, Effort: Medium — `include/nosp/render/example/InvariantPanel.hpp`, `src/render/example/{InvariantPanel,StepPlayer,ExampleShell}.cpp`, `src/render/example/models/*.cpp`, `tests/render/test_invariant_panel.cpp`) — plan: [`.ignore/implementation/plan_invariant_not_applicable_status.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_invariant_not_applicable_status.md) (Stage 1, Item 1)
+- [x] **invariant-not-applicable-status**: A check that does not apply is reported as `n/a`, never counted as a pass. Add a tri-state `CheckResult` (`Pass` / `Fail` / `NotApplicable(reason)`); report P / F / A in `--verify` and in the panel (`[n/a]` grey); add a **vacuity rule** (under `--verify-all-levels`, an invariant that is never applicable fails verify); add `"status"` to the snapshot JSON. Today E02 counts **115** n/a rows as passes (179 steps − 64 tour steps), and a regex scan found 9 vacuous-pass sites across E02/E03/E09/E10 (Difficulty: Low, Effort: Medium — `include/nosp/render/example/InvariantPanel.hpp`, `src/render/example/{InvariantPanel,StepPlayer,ExampleShell}.cpp`, `src/render/example/models/*.cpp`, `tests/render/test_invariant_panel.cpp`) — plan: [`.ignore/implementation/plan_invariant_not_applicable_status.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_invariant_not_applicable_status.md) (Stage 1, Item 1)
+  - **⚠ Audit 2026-10-07 (`audits/audit_20261007-123036_Remediation_Followups_SceneDraw_NA_HudLayout_BunnyInstances.md`):** ticked without sub-task ticks or dated evidence; tick to be re-derived by `followup-backlog-tick-correction`. Open findings: `e09-held-out-absence-invariant`, `example-pfa-counts-pinned-all`.
   - **Depends on:** `example-step-player-framework`. **Closes:** audit B2 remainder.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `tri-state-result`: `CheckStatus`, `ok()` accessor (compiler-found call sites), counters; an empty-reason n/a becomes a Fail.
@@ -2364,7 +2366,8 @@ Opened by the user on 2026-10-07 from the remediation's "not fixed yet" list for
     - `E`: regenerated snapshots + the P/F/A table.
   - **Done when:** no unevaluated check is counted as a pass anywhere (panel, verify, JSON), the vacuity rule is enforced, and all CTests are green.
 
-- [ ] **example-hud-overlay-layout**: The shell owns the HUD layout. A pure `ComputeHudLayout(W, H, panelsHidden)` gives the reserved rects (strip, function line, status, banner, both columns, hint, footer) and named free slots; views receive it via `IStepView::OnLayout` and declare their overlays via a pure `OverlayRects`, so collisions are checked without a GPU. Long lines are ellipsised or wrapped instead of being cut mid-glyph. Fixes the E02 collisions (the "unavailable" box at `{12,34}` over the function line; the level readout at `(W-470, 100)` under the invariant column) and the E04 ones (guard banner at `(16,108)` and the bottom-left "unavailable" panel under the narration column). The other 10 examples have not been checked yet; the test checks them (Difficulty: Medium, Effort: Medium — `include/nosp/render/example/HudLayout.hpp`, `src/render/example/HudLayout.cpp`, `src/render/example/ExampleShell.cpp`, `src/examples/*/*Example.cpp`, `tests/render/test_hud_layout.cpp`) — plan: [`.ignore/implementation/plan_example_hud_overlay_layout.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_example_hud_overlay_layout.md) (Stage 1, Item 1)
+- [x] **example-hud-overlay-layout**: The shell owns the HUD layout. A pure `ComputeHudLayout(W, H, panelsHidden)` gives the reserved rects (strip, function line, status, banner, both columns, hint, footer) and named free slots; views receive it via `IStepView::OnLayout` and declare their overlays via a pure `OverlayRects`, so collisions are checked without a GPU. Long lines are ellipsised or wrapped instead of being cut mid-glyph. Fixes the E02 collisions (the "unavailable" box at `{12,34}` over the function line; the level readout at `(W-470, 100)` under the invariant column) and the E04 ones (guard banner at `(16,108)` and the bottom-left "unavailable" panel under the narration column). The other 10 examples have not been checked yet; the test checks them (Difficulty: Medium, Effort: Medium — `include/nosp/render/example/HudLayout.hpp`, `src/render/example/HudLayout.cpp`, `src/render/example/ExampleShell.cpp`, `src/examples/*/*Example.cpp`, `tests/render/test_hud_layout.cpp`) — plan: [`.ignore/implementation/plan_example_hud_overlay_layout.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_example_hud_overlay_layout.md) (Stage 1, Item 1)
+  - **⚠ Audit 2026-10-07 (`audits/audit_20261007-123036_Remediation_Followups_SceneDraw_NA_HudLayout_BunnyInstances.md`):** ticked without sub-task ticks or dated evidence; tick to be re-derived by `followup-backlog-tick-correction`. Open findings: `hud-overlay-rects-single-source`, `example-panel-text-fitting`, `e12-backend-table-column-layout`; **its Done-when is not met**.
   - **Depends on:** `example-step-player-framework`. Coordinate the snapshot regeneration with `invariant-not-applicable-status`.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `hud-layout-contract`: `Rect`, `HudLayout`, `ComputeHudLayout` reproducing today's literals at 1280×720.
@@ -2382,7 +2385,8 @@ Opened by the user on 2026-10-07 from the remediation's "not fixed yet" list for
     - `E`: `LAYOUT_REVIEW.md`.
   - **Done when:** no overlay collides with the shell or with another overlay at any tested resolution, no literal HUD coordinates remain in `src/examples/**`, no text is cut mid-glyph, and the reviewed snapshots confirm it.
 
-- [ ] **neural-index-demo-bunny-instances**: Replace `NOSPNeuralIndexDemo`'s 500 `mt19937` random boxes (`NOSPNeuralIndexDemo.cpp:35-50`, the last `BuildSyntheticScene` in `src/`) with bunny instances from `test-scene-generator` (4 distributions, 1k / 10k). Draw the actual bunny per visible instance (capped and labelled). Label the HUD honestly ("dominant-axis heuristic, no network"). Replace the element-wise parity loop, which undercounts shifted mismatches, with a set-exact `|A △ B|` against `BruteForceIndex`. A missing mesh exits 2 (Difficulty: Low, Effort: Medium — `src/spatial/NOSPNeuralIndexDemo.cpp`, `src/spatial/NeuralIndexDemoScene.hpp`, `tests/spatial/test_neural_index_demo_scene.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_neural_index_demo_bunny_instances.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_neural_index_demo_bunny_instances.md) (Stage 1, Item 1)
+- [x] **neural-index-demo-bunny-instances**: Replace `NOSPNeuralIndexDemo`'s 500 `mt19937` random boxes (`NOSPNeuralIndexDemo.cpp:35-50`, the last `BuildSyntheticScene` in `src/`) with bunny instances from `test-scene-generator` (4 distributions, 1k / 10k). Draw the actual bunny per visible instance (capped and labelled). Label the HUD honestly ("dominant-axis heuristic, no network"). Replace the element-wise parity loop, which undercounts shifted mismatches, with a set-exact `|A △ B|` against `BruteForceIndex`. A missing mesh exits 2 (Difficulty: Low, Effort: Medium — `src/spatial/NOSPNeuralIndexDemo.cpp`, `src/spatial/NeuralIndexDemoScene.hpp`, `tests/spatial/test_neural_index_demo_scene.cpp`, `CMakeLists.txt`) — plan: [`.ignore/implementation/plan_neural_index_demo_bunny_instances.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_neural_index_demo_bunny_instances.md) (Stage 1, Item 1)
+  - **⚠ Audit 2026-10-07 (`audits/audit_20261007-123036_Remediation_Followups_SceneDraw_NA_HudLayout_BunnyInstances.md`):** ticked without sub-task ticks or dated evidence; tick to be re-derived by `followup-backlog-tick-correction`. Open findings: `neural-index-demo-frame-time-evidence`.
   - **Depends on:** `test-scene-generator` (not implemented as of 2026-10-07: no `SceneGenerator.hpp`). **Split out of** `neural-index-real-predictor` → `demo-on-bunny-instances`, so the scene lands without waiting for the predictor; the predictor switch stays in that entry.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `window-free-scene-builder`: `BuildBunnyInstanceScene(SceneSpec, error)` and `CompareVisibleSets`.
@@ -2418,6 +2422,154 @@ Opened by the user on 2026-10-07 from the remediation's "not fixed yet" list for
     - `G`: every ticked box has a dated, cited Evidence line.
     - `E`: Result blocks updated at each tick pass.
   - **Done when:** every section-I sub-task is ticked with evidence or names its blocker, stage 11 is green with the tamper case red, and then the three section-I entries are ticked.
+
+#### Follow-ups from audit `audits/audit_20261007-123036_Remediation_Followups_SceneDraw_NA_HudLayout_BunnyInstances.md` (2026-10-07)
+
+Opened by the user from that audit's findings. Every fact below was measured or read in that audit; the audit IDs are given per entry.
+
+- [ ] **scenedraw-parity-evidence-correction**: `demo_scenedraw_parity.md` reports 472,500 / 591,369 / 69,665 differing pixels (neuralruntime / instancedrenderer / tinybvh) and blames "Raylib's default lit shader". Measured on 2026-10-07: **222 / 373 / 460 px**, confined to the bboxes of the live timing text ("infer", "CPU submit", FPS). No demo loads a shader, and the same false claim sits in a comment at `ViewerPresetsDemo.cpp:112-117`. Add a re-runnable `png_parity.py`, re-capture the 3 baselines with the timing freeze, rewrite the report from measured output only, and delete the lit-shader wording (Difficulty: Low, Effort: Low — `.ignore/benchmark_results/demo_scenedraw_parity.md`, `tools/lint/png_parity.py`, `src/render/ViewerPresetsDemo.cpp`) — plan: [`.ignore/implementation/plan_scenedraw_parity_evidence_correction.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_scenedraw_parity_evidence_correction.md) (Stage 1, Item 1)
+  - **Audit:** B3.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `png-parity-script`: per-pair identical, px count, max delta, bbox; `--mask` option.
+    - [ ] `masked-check`: the 3 DIFF pairs are identical outside the text bbox.
+    - [ ] `recapture-baselines`: with the freeze applied; target 12/12 byte-identical.
+    - [ ] `rewrite-report-and-comment`: measured numbers + commands; no "lit shader" anywhere.
+  - **Test Suite (HTP):**
+    - `E`: report numbers == script JSON.
+    - `G`: masked remainder identical; `grep "lit shader"` → 0.
+    - `D`: script output identical twice.
+  - **Done when:** every number and cause in the parity evidence is measured and cited, and no unfounded explanation remains in code or evidence.
+
+- [ ] **viewerpresets-orbit-adapter-unification**: `ViewerPresetsDemo.cpp:138` keeps a private `ApplyOrbit` camera writer and stores yaw measured from **+X** in `OrbitCameraState::yawRad`, which is documented as measured from **+Z** (`SceneDrawMath.hpp:173`); any shared helper applied to that state is wrong. It escapes the duplication lint (the name list lacks `ApplyOrbit*`; the allowlist is empty). Add `YawOrigin {PlusZ, PlusX}` to the shared camera write, with the +X branch bit-exact in the legacy float order; migrate the demo; extend the lint (Difficulty: Low, Effort: Low — `include/nosp/render/example/SceneDraw*.hpp`, `src/render/example/SceneDraw.cpp`, `src/render/ViewerPresetsDemo.cpp`, `tests/lint/test_demo_helper_duplication.py`, `tests/render/test_scene_draw_math.cpp`) — plan: [`.ignore/implementation/plan_viewerpresets_orbit_adapter_unification.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_viewerpresets_orbit_adapter_unification.md) (Stage 1, Item 1)
+  - **Audit:** M1.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `yaw-origin`: enum + member; `OrbitCameraPosition` / `OrbitStateFromCamera` honour it.
+    - [ ] `migrate-viewerpresets`: delete `ApplyOrbit`; use `ApplyOrbitCamera`.
+    - [ ] `lint-names`: add `ApplyOrbit\w*` / `ApplyOrbitCamera`, with a seeded violation.
+  - **Test Suite (HTP):**
+    - `U`: +X branch `==` a verbatim legacy writer over 10,000 states.
+    - `I`: ViewerPresets smoke-shot byte-identical to its baseline.
+    - `G`: lint catches `ApplyOrbit*`.
+    - `V`: smoke.
+  - **Done when:** no private camera writer remains in a demo, `yawRad` always has a declared origin, and pixels are unchanged.
+
+- [ ] **e09-held-out-absence-invariant**: Restore E09's three honest-absence checks, which were deleted while silencing a vacuous registration. HEAD's `e09_held_out_state_is_honest` checked, on runs without predictions: `heldOut_` empty, the held-out level exactly 1 step, and the reason naming the missing file. The invariant is now registered only `if (heldOutAvailable_)` (`TrainingReplayModel.cpp:1027-1068`), so none of this runs on such runs, the CTest bound fixture included. Add an always-applicable `e09_held_out_absence_is_honest`, registered when `!heldOutAvailable_` (Difficulty: Low, Effort: Low — `src/render/example/models/TrainingReplayModel.cpp`, `tests/render/examples/test_training_replay_model.cpp`) — plan: [`.ignore/implementation/plan_e09_held_out_absence_invariant.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_e09_held_out_absence_invariant.md) (Stage 1, Item 1)
+  - **Audit:** B2.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `absence-invariant`: the HEAD branch, verbatim, as its own invariant (Pass / Fail every step; it never trips the vacuity rule).
+    - [ ] `negative-injections`: stray held-out row, 2 held-out steps, altered reason → each Fails and verify exits 1.
+  - **Test Suite (HTP):**
+    - `U`: bound fixture: Pass on all steps, 6 invariants.
+    - `N`: 3 injections red.
+    - `I`: `verify_nosp_ex_training_replay` green.
+    - `D`: snapshot JSON deterministic.
+  - **Done when:** all three absence checks run on every predictions-free run and each provably fails when violated.
+
+- [ ] **hud-overlay-rects-single-source**: The overlay collision test checks a **parallel copy** of each view's geometry. No view draws from its `*OverlayRects` output, and they already disagree: the E02 tour inset is declared at y = raw + 92, clamped (`OverlayLayout.hpp:85-110`), but drawn at raw + 84, unclamped (`FibonacciOrbitExample.cpp:200-215`). Text extents are not checked: in `training_replay_step2.png` the red E09 "unavailable" text overflows its box into the invariant column, yet `example_overlay_layout` passes. Each view draws from the declared rects (one computation per frame, fixed arrays); every overlay text line becomes a declared text rect contained in its box; the E09 overflow is fitted; a lint bans geometry literals in view draw code (Difficulty: Medium, Effort: Medium — `include/nosp/render/example/OverlayLayout.hpp`, `src/examples/*/*Example.cpp` ×12, `tests/render/examples/test_example_overlay_layout.cpp`) — plan: [`.ignore/implementation/plan_hud_overlay_rects_single_source.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_hud_overlay_rects_single_source.md) (Stage 1, Item 1)
+  - **Audit:** W1 + B1. **Blocks:** `example-hud-overlay-layout` → `view-overlay-migration`, `layout-review`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `draw-from-declared-rects`: 12 views; E09 and E02 first.
+    - [ ] `text-rects`: every overlay label declared via `TextWidthUpperBound`; `FitText` where it overflows.
+    - [ ] `agreement-lint`: no layout literals in view `Draw*`; a seeded violation is caught.
+    - [ ] `view-all-snapshots`: regenerate, **view** all 36, and record them in `LAYOUT_REVIEW.md`.
+  - **Test Suite (HTP):**
+    - `U`: text-in-box containment over 13 views × steps × resolutions.
+    - `G`: the seeded E09 overflow and a seeded literal are caught.
+    - `V`: 36/36 viewed, 0 overlaps.
+    - `N`: `example_noalloc` 0 allocations.
+  - **Done when:** each view's overlay geometry exists in one place, the test covers text, and the E09 overflow is gone in the viewed snapshot.
+
+- [ ] **example-panel-text-fitting**: The narration and invariant panels still cut text mid-glyph through the scissor ("bit-identica" and "multi-distance-or" in E02; "guard rejec" and "only the 15" in E04; several E10 values). `NarrationPanel.cpp` is unchanged; `example-hud-overlay-layout` → `panel-text-fitting` was never implemented. Add pure line layout (`FitText` per narration value, 2-line word wrap for invariant details, "+N more" for hidden rows), then draw from it (Difficulty: Low, Effort: Medium — `src/render/example/NarrationPanel.cpp`, `src/render/example/InvariantPanel.cpp`, `tests/render/test_panel_text_fitting.cpp`) — plan: [`.ignore/implementation/plan_example_panel_text_fitting.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_example_panel_text_fitting.md) (Stage 1, Item 1)
+  - **Audit:** W2. **Blocks:** `example-hud-overlay-layout` → `panel-text-fitting`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `pure-panel-layout`: `LayoutNarrationLines`, `LayoutInvariantRows`, `WrapText`.
+    - [ ] `draw-from-layout`: both panels; fixed buffers.
+    - [ ] `fitting-tests-and-snapshots`: real content of the 12 examples at 3 steps; regenerate and view.
+  - **Test Suite (HTP):**
+    - `U`: 3 widths × 3 font sizes × 12 examples × 3 steps: no line over width; ellipsis iff truncated; details ≤ 2 lines.
+    - `G`: `+N more` == hidden.
+    - `N`: 0 allocations.
+    - `V`: no mid-glyph cut in the 36 viewed snapshots.
+  - **Done when:** no panel text is cut mid-glyph at any tested width, and hidden rows are counted on screen.
+
+- [ ] **followup-backlog-tick-correction**: `demo-scenedraw-helper-migration`, `invariant-not-applicable-status`, `example-hud-overlay-layout` and `neural-index-demo-bunny-instances` were ticked `[x]` (todo.md and mirror) while **all** their sub-task boxes are `[ ]` and no dated Result or Evidence exists. The HUD entry was ticked against its own Done-when. `test-scene-generator` was implemented but its entry is untouched, two cross-link sub-tasks were not updated, and the vacuous-pass inventory and P/F/A table live only in a UTF-16 agent log. Re-derive every tick from a fresh run, untick what is blocked, and add Result blocks (Difficulty: Low, Effort: Low — `.ignore/todo/todo.md`, `.ignore/todo/todo_raylib_integration.md`, 4 plan status lines) — plan: [`.ignore/implementation/plan_followup_backlog_tick_correction.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_followup_backlog_tick_correction.md) (Stage 1, Item 1)
+  - **Audit:** W3.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `evidence-table`: per sub-task, the evidence or the blocking entry (table in the plan).
+    - [ ] `untick-and-reopen`: `example-hud-overlay-layout` → `[ ]`, plan status `🟡 In progress`; any other parent with blocked rows likewise.
+    - [ ] `result-blocks`: dated, with commands, counts, the corrected parity table, the inventory and the P/F/A table.
+    - [ ] `dependency-and-crosslinks`: `test-scene-generator` Result; `migrate-existing-demos-to-scenedraw` and `demo-on-bunny-instances` updated.
+  - **Test Suite (HTP):**
+    - `G`: every `[x]` in the follow-ups block has a dated Evidence line with a command.
+    - `I`: `todo-entries.mjs` parses.
+    - `E`: 5 Result blocks.
+  - **Done when:** no box is ticked without fresh, cited evidence, and the mirrors and plan statuses agree.
+
+- [ ] **e12-backend-table-column-layout**: E12's backend table draws its rows as one formatted line (`CompareBackendsExample.cpp:179`) and its bars at fixed `left + 200` / `left + 300` (`:184`, `:189`), so the bars paint over the "mismatches" digits (`compare_backends_step25.png`; introduced in this change set). Lay out the table by columns sized from `TextWidthUpperBound`, declare cell and bar rects, and add an intra-overlay non-overlap test (Difficulty: Low, Effort: Low — `src/examples/benchmark/CompareBackendsExample.cpp`, `include/nosp/render/example/OverlayLayout.hpp`, `tests/render/examples/test_example_overlay_layout.cpp`) — plan: [`.ignore/implementation/plan_e12_backend_table_column_layout.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_e12_backend_table_column_layout.md) (Stage 1, Item 1)
+  - **Audit:** B4.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `column-layout`: per-column x/width from the text bound; per-cell drawing.
+    - [ ] `intra-overlay-test`: cells and bars pairwise disjoint; the seeded old layout is caught.
+  - **Test Suite (HTP):**
+    - `U`: 0 cell/bar intersections over 5 widths × 4 backends × 3 steps.
+    - `G`: seeded `left + 200` caught.
+    - `V`: snapshot viewed, digits visible.
+    - `I`: E12 verify counts unchanged.
+  - **Done when:** no bar covers a number at any tested width.
+
+- [ ] **example-pfa-counts-pinned-all**: Exact `--verify-all-levels` pass / fail / n/a counts are pinned only for E02 (959/0/115), E06 (169/0/31), E08 (15036/0/15000) and E10 (469/0/35). The self-test, E01, E03, E04, E05, E07, E09, E11 and E12 rely on "0 red", so an invariant silently turning n/a or vanishing goes unnoticed. Measure the counts, pin the exact strings in the 9 model tests, and prove it with a mutation check (Difficulty: Low, Effort: Low — `tests/render/examples/test_*_model.cpp` ×8, `tests/render/test_invariant_panel.cpp`) — plan: [`.ignore/implementation/plan_example_pfa_counts_pinned_all.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_example_pfa_counts_pinned_all.md) (Stage 1, Item 1)
+  - **Audit:** W4. Coordinate the E09 pin with `e09-held-out-absence-invariant`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `measure-13`: script + `.ignore/benchmark_results/example_pfa_counts.md`.
+    - [ ] `pin-9`: exact summary strings.
+    - [ ] `mutation-check`: in a scratch build, an E04 invariant forced to n/a fails its pin.
+  - **Test Suite (HTP):**
+    - `I`: 13 exact pins.
+    - `G`: the mutation is caught.
+    - `E`: counts table with commands.
+  - **Done when:** every example's P/F/A is pinned and the mutation check is demonstrated.
+
+- [ ] **neural-index-demo-frame-time-evidence**: `neural-index-demo-bunny-instances` HTP `E` and Risk 1 (measure frame time at 1k and 10k instances) were not delivered. No `neural_index_demo_bunny_instances.md` exists, and the 10k configuration (draw cap `kDrawCap = 2000`, `NOSPNeuralIndexDemo.cpp:59`) is untimed. Add `--bench-frames N` and `--instances 1000|10000`; record per-phase mean / p50 / p95 / max for 1k and 10k × view-depth on/off, 3 repeats, with machine and commands (Difficulty: Low, Effort: Low — `src/spatial/NOSPNeuralIndexDemo.cpp`, `.ignore/benchmark_results/neural_index_demo_bunny_instances.md`) — plan: [`.ignore/implementation/plan_neural_index_demo_frame_time_evidence.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_neural_index_demo_frame_time_evidence.md) (Stage 1, Item 1)
+  - **Audit:** W6.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `bench-flags`: bad values → exit 3; `--smoke` unchanged.
+    - [ ] `phase-timing`: steady_clock around query / compare / draw / frame; no allocation.
+    - [ ] `evidence-file`: 4 configurations × 3 repeats.
+  - **Test Suite (HTP):**
+    - `E`: evidence file complete.
+    - `N`: bad flags → exit 3.
+    - `V`: bench smoke exits 0.
+    - `D`: screenshot identical with and without the bench flag.
+  - **Done when:** measured frame-time distributions for 1k and 10k are recorded with commands.
+
+- [ ] **perf-budget-tests-serial**: Wall-clock budgets inside correctness tests flake under `ctest -j 8`. In 3 clean full runs on 2026-10-07: `orbit_rig` failed `test_orbit_rig.cpp:483` `ms < 5.0` (5.896 ms) once, and `optimal_slice_evaluator` (budget at `test_optimal_slice_evaluator.cpp:568`) failed once; both pass alone. The code under test is unchanged, and the suite grew from 108 to 115 tests. Inventory every wall-clock assertion, move each into a `perf`-labelled `RUN_SERIAL` test with best-of-5 timing, and set the budgets from 20 recorded serial runs (Difficulty: Low, Effort: Low — `CMakeLists.txt`, `tests/camera/test_orbit_rig.cpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`) — plan: [`.ignore/implementation/plan_perf_budget_tests_serial.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_perf_budget_tests_serial.md) (Stage 1, Item 1)
+  - **Audit:** W7 (pre-existing; not caused by the audited work).
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `inventory`: every `CHECK(ms < …)`-style assertion in `tests/`.
+    - [ ] `split-perf-tests`: `<name>_perf`, `LABELS perf`, `RUN_SERIAL TRUE`, best-of-5.
+    - [ ] `measured-budgets`: 20 serial runs each, recorded.
+  - **Test Suite (HTP):**
+    - `D`: 10 consecutive full `ctest -j 8` runs with 0 failures.
+    - `E`: perf distributions recorded.
+    - `G`: no wall-clock assertion left outside `perf`.
+  - **Done when:** the default parallel suite is load-independent (10/10) and every budget is backed by data.
+
+- [ ] **dispatch-debris-cleanup**: Remove the 2026-10-07 dispatch debris:
+  - **Build trees:** `build-g`, `build-h`, `build-i`, `build-j`, `build-final` (≈ 2.0 GB).
+  - **Root logs:** 7 `build-h_*.log` files, **not** gitignored.
+  - **Probe files:** the re-created `deepseek_probe.txt` and `logs/probe_deepseek.log`, plus 4 new Xiaomi probe files.
+  - **Parity debug images:** 9 files (`new/instanced_dbg.png`, `new/vp_dbg.png`, `new/vp_oldcam.png`, `new/viewerpresets_rawmodel.png`, `base/meshsplitter_again.png`, `base/meshsplitter_test.png`, `base/telemetryhud_again.png`, `neuralruntime_diff.png`, `viewerpresets_diff.png`).
+
+  Add `build-*.log` to `.gitignore`, and point the probes in `dispatch.ps1` at the scratchpad (Difficulty: Low, Effort: Low — deletions, `.gitignore`, `.ignore/agent_patches/dispatch.ps1`) — plan: [`.ignore/implementation/plan_dispatch_debris_cleanup.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_dispatch_debris_cleanup.md) (Stage 1, Item 1)
+  - **Audit:** M2. **Keep:** the parity `base/<demo>.png`, `new/<demo>.png` and `*_r1/_r2.png` (evidence); `logs/agent_*.log` and `tasks/agent_*.md`; `build/`. The older build trees are out of scope; ask the user first.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `inspect-then-delete`: list each target, match it against the plan's table, then delete.
+    - [ ] `ignore-and-redirect`: `.gitignore` line; probe output path.
+  - **Test Suite (HTP):**
+    - `G`: `git status` shows none of the listed paths.
+    - `I`: `build/` still builds and ctest is green.
+    - `E`: freed size + deleted list in the Result.
+  - **Done when:** the debris is gone and root build logs can no longer show up as untracked.
 
 ### J. Partitioner gradient: learn which cached structure (and depth) to use per view (2026-10-06)
 
