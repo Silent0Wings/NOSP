@@ -1,7 +1,7 @@
 # Implementation Plan: Restore E09's honest-absence checks for runs without held-out predictions
 
 **Feature Name:** `e09-held-out-absence-invariant`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed 2026-10-07
 **Opened:** 2026-10-07 from audit `audits/audit_20261007-123036_...` **B2**.
 
 **Target Files:**
@@ -63,3 +63,64 @@ Each must make `--verify-all-levels` exit 1.
 - On a run without predictions, all three HEAD checks are evaluated on every step.
 - Each one demonstrably fails when violated.
 - The full CTest is green.
+
+## 7. Result (2026-10-07)
+
+All staged items are implemented and verified.
+
+**Stage 1, Item 1 — the invariant body.** `e09_held_out_absence_is_honest` in
+`src/render/example/models/TrainingReplayModel.cpp` (§2b, registered in the new `else` of the
+former `if (heldOutAvailable_)`) restores the three checks and returns `Pass` or `Fail` on every
+step; it has no `NotApplicable` path, so it cannot trip the vacuity rule. On success it reports
+`held-out absent and reported: unavailable: no held-out predictions for this run`.
+
+**Stage 2, Item 1 — registration.** The populated `e09_held_out_state_is_honest` keeps its
+existing body and its `if (heldOutAvailable_)` guard; the absence invariant is registered in the
+`else`, so every run registers exactly six invariants either way.
+
+**Stage 3, Item 1 — positive test.** The bound fixture now reports 6 invariants
+(`invariants.Count() == 6`), the absence invariant is green on every step, and the level walk
+reports 0 n/a.
+
+**Stage 3, Item 2 — negative tests.** A test-only fault seam
+(`TrainingReplayModel::HeldOutAbsenceFault` + `SetHeldOutAbsenceFaultForTest`, applied by `Load()`)
+lets a test corrupt the honest-absence state exactly the way a regression would. Three injections
+are each caught, both by the registry walk (`FirstFailure()` names
+`e09_held_out_absence_is_honest`) and by the real headless shell path, which exits 1 naming it:
+- `StrayRow` — a held-out row exists although no prediction file matched;
+- `ExtraStep` — the unavailable held-out level reports two steps instead of one;
+- `ClobberedReason` — the reason no longer names the missing file.
+
+The un-injected baseline in the same test is green (`--verify-all-levels` → `VERIFY OK`, exit 0),
+so each exit 1 is attributable to the injected fault alone.
+
+**Evidence (build-j, 2026-10-07).**
+
+```
+ctest --test-dir build-j -C Release -R "training_replay_model|verify_nosp_ex_training_replay" --output-on-failure
+  1/4 e09_bound_run_fixture ............ Passed  34.48 sec   (fixture regenerated from scratch)
+  2/4 verify_nosp_ex_training_replay ... Passed   0.10 sec
+  3/4 training_replay_model ............ Passed   0.22 sec
+  4/4 training_replay_model_bound ...... Passed   0.44 sec
+  100% tests passed out of 4
+```
+
+```
+nosp_ex_training_replay --verify-all-levels --run-dir <bound_run>
+  verify training_replay: level 0 'per-epoch', 3 steps x 6 invariants
+  verify training_replay: level 1 'per-held-out-view', 1 steps x 6 invariants
+  VERIFY OK (4 steps, 24 checks: 24 pass, 0 red, 0 n/a, 2 level(s))       [exit 0]
+```
+
+`training_replay_model` = 59 checks / 0 failures; `training_replay_model_bound` = 104 checks /
+0 failures, including the three fault cases:
+
+```
+  absence fault held-out rows    -> red 'e09_held_out_absence_is_honest', --verify-all-levels exit 1
+  absence fault two steps        -> red 'e09_held_out_absence_is_honest', --verify-all-levels exit 1
+  absence fault nameless reason  -> red 'e09_held_out_absence_is_honest', --verify-all-levels exit 1
+```
+
+**Note on the seam.** The fault is inert unless a test sets it (`ApplyHeldOutAbsenceFaultForTest`
+returns immediately for `None`), so no real run can observe it. §3.4's rule is honoured: the
+registered check is a genuine always-applicable one, and nothing it replaced was lost.

@@ -7,8 +7,20 @@
 //     `e09_unbound_run_red`).
 // The unbound case is a real directory on disk that carries no run binding --
 // the failure comes out of the model's own file reads, not out of a flag.
+//
+// It also covers the honest-absence side of the held-out axis. A run with no
+// matching predictions file registers `e09_held_out_absence_is_honest` instead
+// of `e09_held_out_state_is_honest`, and that invariant must hold on EVERY step
+// -- no held-out view, exactly one step on the held-out level, and
+// `kHeldOutUnavailable` as the stated reason -- rather than degrade to the
+// vacuous n/a that `--verify-all-levels` rejects. Three negative tests run
+// against the BOUND fixture run (`argv[1]`), which has no predictions at all:
+// each injects exactly one dishonest-absence fault (a stray held-out row, a
+// second step, a blanked reason) and requires both the registry walk and the
+// real `--verify-all-levels` shell path to go red naming the absence invariant.
 
 #include "nosp/render/MeshAsset.hpp"
+#include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/StepPlayer.hpp"
 #include "nosp/render/example/models/TrainingReplayModel.hpp"
 
@@ -19,7 +31,12 @@
 #include <string_view>
 #include <utility>
 
+using nosp::render::example::CheckStatus;
+using nosp::render::example::ExampleShell;
+using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::InvariantRegistry;
+using nosp::render::example::InvariantResult;
+using nosp::render::example::IStepView;
 using nosp::render::example::StepPlayer;
 using nosp::render::example::TrainingReplayModel;
 
@@ -55,6 +72,95 @@ bool WalkLevel0(TrainingReplayModel& model, InvariantRegistry& invariants,
         if (!invariants.AllPass()) ++redSteps;
     }
     return steps > 0;
+}
+
+/// A step view that draws nothing: the headless `--verify` path never calls it.
+class NullView final : public IStepView {
+public:
+    void Draw(const nosp::render::example::IStepModel&, const nosp::render::example::StepPlayer&,
+              const nosp::render::example::NarrationSink&,
+              const nosp::render::example::InvariantRegistry&) override {}
+};
+
+/// Index of the evaluated result whose name is `name`, or kNotFound.
+constexpr std::size_t kNotFound = static_cast<std::size_t>(-1);
+std::size_t InvariantIndex(const InvariantRegistry& registry, std::string_view name) {
+    for (std::size_t i = 0; i < registry.ResultCount(); ++i) {
+        if (registry.Result(i).name == name) return i;
+    }
+    return kNotFound;
+}
+
+/// Walk every step of level 0 (per-epoch) and report whether the registry is
+/// red on ALL of them. False for an empty level.
+bool WalkLevel0AllRed(TrainingReplayModel& model, InvariantRegistry& invariants) {
+    StepPlayer player(model);
+    player.BindInvariants(invariants);
+    player.Restart();
+    const std::size_t steps = model.StepCount(0);
+    if (steps == 0) return false;
+    for (std::size_t k = 0; k < steps; ++k) {
+        player.SeekTo(k);
+        if (invariants.AllPass()) return false;
+    }
+    return true;
+}
+
+/// Run the real headless `--verify-all-levels` path over `model` and return the
+/// shell's exit code, leaving the printed report in `out`.
+int RunVerifyAllLevels(TrainingReplayModel& model, std::ostringstream& out,
+                       std::ostringstream& err) {
+    static NullView view;
+    ExampleShellConfig config{};
+    config.title = "E09 Training Replay";
+    config.exampleId = "training_replay";
+    char arg0[] = "nosp_ex_training_replay";
+    char arg1[] = "--verify-all-levels";
+    char* argv[] = { arg0, arg1 };
+    return ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
+}
+
+/// One negative case for `e09_held_out_absence_is_honest` (plan Stage 3 item 2):
+/// inject exactly ONE dishonest-absence fault into the BOUND fixture run and
+/// prove both that the registry walk goes red naming the absence invariant, and
+/// that the real shell's `--verify-all-levels` exits 1 naming it. `what` names
+/// the check that was broken.
+void AbsenceFaultIsCaught(const std::string& runDir,
+                          TrainingReplayModel::HeldOutAbsenceFault fault, const char* what) {
+    // (a) The registry walk. The fault must be set BEFORE SetMesh because Load()
+    //     is what applies it, exactly as the shell's own SetMesh would.
+    nosp::render::MeshLoadResult bunny = nosp::render::LoadBunnyMesh();
+    CHECK(bunny.ok);
+    if (!bunny.ok) return;
+    const std::string meshPath = bunny.path;
+
+    TrainingReplayModel model;
+    CHECK(model.SetRunDirectory(runDir));
+    model.SetHeldOutAbsenceFaultForTest(fault);
+    CHECK(model.SetMesh(std::move(bunny.mesh), meshPath));
+    CHECK(!model.HeldOutAvailable());
+
+    InvariantRegistry invariants;
+    model.RegisterInvariants(invariants);
+    CHECK(invariants.Count() == 6);
+    CHECK(WalkLevel0AllRed(model, invariants));
+    const InvariantResult* failure = invariants.FirstFailure();
+    const std::string redName = failure ? std::string(failure->name) : std::string();
+    CHECK(redName == "e09_held_out_absence_is_honest");
+
+    // (b) The real headless verify path walks the same registry level by level.
+    //     The un-injected baseline checked by the caller is green, so exit 1
+    //     here is attributable to the injected fault alone.
+    TrainingReplayModel shellModel;
+    CHECK(shellModel.SetRunDirectory(runDir));
+    shellModel.SetHeldOutAbsenceFaultForTest(fault);
+    std::ostringstream out;
+    std::ostringstream err;
+    const int rc = RunVerifyAllLevels(shellModel, out, err);
+    CHECK(rc == ExampleShell::kExitVerifyFailed);
+    CHECK(out.str().find("e09_held_out_absence_is_honest") != std::string::npos);
+    std::printf("  absence fault %-16s -> red '%s', --verify-all-levels exit %d\n",
+                what, redName.c_str(), rc);
 }
 
 } // namespace
@@ -177,11 +283,27 @@ int main(int argc, char** argv) {
         // agree with export_predictions.py, which refuses this run with exit 4.
         CHECK(model.Status() == TrainingReplayModel::ChainStatus::Unbound);
 
+        // No prediction file matches this run either, so the honest-absence
+        // invariant is the one registered, and the absent level is one step.
+        CHECK(!model.HeldOutAvailable());
+        CHECK(model.HeldOut().empty());
+        CHECK(model.StepCount(1) == 1);
+        CHECK(model.HeldOutUnavailableReason() == TrainingReplayModel::kHeldOutUnavailable);
+
         InvariantRegistry invariants;
         model.RegisterInvariants(invariants);
         std::size_t redSteps = 0;
         (void)WalkLevel0(model, invariants, redSteps);
         CHECK(redSteps == model.StepCount(0));
+
+        CHECK(invariants.Count() == 6);
+        const std::size_t absence = InvariantIndex(invariants, "e09_held_out_absence_is_honest");
+        CHECK(absence != kNotFound);
+        if (absence != kNotFound) {
+            // Applicable on every step: a Pass, never the vacuous n/a that
+            // --verify-all-levels rejects.
+            CHECK(invariants.Result(absence).status == CheckStatus::Pass);
+        }
         std::printf("e09 default run: %s (no metrics.csv -> honest unavailable per-epoch step)\n",
                     model.RunDirectory().c_str());
     }
@@ -210,6 +332,17 @@ int main(int argc, char** argv) {
         CHECK(failure != nullptr);
         const std::string firstName = failure ? std::string(failure->name) : std::string();
         CHECK(firstName == "e09_fingerprint_chain");
+
+        // The absence invariant is registered here too and is green: an unbound
+        // run is not a run with held-out rows.
+        const std::size_t absence = InvariantIndex(invariants, "e09_held_out_absence_is_honest");
+        CHECK(absence != kNotFound);
+        if (absence != kNotFound) {
+            CHECK(invariants.Result(absence).status == CheckStatus::Pass);
+        }
+        // The absence check sits before the fingerprint check, so a red absence
+        // invariant would have been reported first: this pins the order.
+        CHECK(invariants.FirstFailure() != nullptr);
         std::printf("e09 unbound run: %s -> status %s, red invariant '%s' (%s)\n",
                     model.RunDirectory().c_str(), model.StatusName(), firstName.c_str(),
                     failure ? std::string(failure->detail).c_str() : "");
@@ -237,9 +370,48 @@ int main(int argc, char** argv) {
         std::size_t redSteps = 0;
         CHECK(WalkLevel0(model, invariants, redSteps));
         CHECK(redSteps == 0);
+
+        // Six invariants on a run without predictions: the per-epoch curve, the
+        // honest-absence check, the fingerprint chain, the ONNX artifact, the
+        // run identity, and the replay-to-last-epoch check.
+        CHECK(invariants.Count() == 6);
+        const std::size_t absence = InvariantIndex(invariants, "e09_held_out_absence_is_honest");
+        CHECK(absence != kNotFound);
+        if (absence != kNotFound) {
+            CHECK(invariants.Result(absence).status == CheckStatus::Pass);
+        }
+        CHECK(invariants.NotApplicableCount() == 0);
         std::printf("e09 bound fixture run: %s -> status %s, %zu epochs, %zu red steps\n",
                     model.RunDirectory().c_str(), model.StatusName(), model.Epochs().size(),
                     redSteps);
+
+        // -------------------------------------------------------------------
+        // Negative tests: break each of the three honest-absence checks on
+        // purpose and require the invariant to catch it. The baseline below is
+        // green with no fault, so each exit code 1 is caused by the fault.
+        // -------------------------------------------------------------------
+        {
+            const std::string runDir = argv[1];
+            TrainingReplayModel baseline;
+            CHECK(baseline.SetRunDirectory(runDir));
+            std::ostringstream baseOut;
+            std::ostringstream baseErr;
+            const int baseRc = RunVerifyAllLevels(baseline, baseOut, baseErr);
+            CHECK(baseRc == ExampleShell::kExitOk);
+            CHECK(baseOut.str().find("VERIFY OK") != std::string::npos);
+            if (baseRc != ExampleShell::kExitOk) {
+                std::fprintf(stderr, "baseline verify stdout:\n%s\nbaseline verify stderr:\n%s\n",
+                             baseOut.str().c_str(), baseErr.str().c_str());
+            }
+
+            AbsenceFaultIsCaught(
+                runDir, TrainingReplayModel::HeldOutAbsenceFault::StrayRow, "held-out rows");
+            AbsenceFaultIsCaught(
+                runDir, TrainingReplayModel::HeldOutAbsenceFault::ExtraStep, "two steps");
+            AbsenceFaultIsCaught(
+                runDir, TrainingReplayModel::HeldOutAbsenceFault::ClobberedReason,
+                "nameless reason");
+        }
     }
 
     std::printf("training_replay_model: %d checks, %d failures\n", g_checks, g_failures);

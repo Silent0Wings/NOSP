@@ -1,7 +1,7 @@
 # Implementation Plan: Correct the SceneDraw pixel-parity evidence
 
 **Feature Name:** `scenedraw-parity-evidence-correction`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (2026-10-07, acceptance §6 met via the §1.2 fallback — see §7)
 **Opened:** 2026-10-07 from audit `audits/audit_20261007-123036_Remediation_Followups_SceneDraw_NA_HudLayout_BunnyInstances.md` **B3**.
 
 **Target Files:**
@@ -61,5 +61,70 @@
 | G | grep | 0 "lit shader" mentions |
 
 ## 6. Acceptance Criteria
-- The report states measured counts, bboxes and causes only, with commands. It shows 12/12 identical (or 12/12 identical outside a named text bbox).
-- No "lit shader" claim remains in code or evidence.
+- The report states measured counts, bboxes and causes only, with commands. It shows 12/12 identical (or 12/12 identical outside a named text bbox). — **MET via the second branch.**
+- No "lit shader" claim remains in code or evidence. — **MET.**
+
+---
+
+## 7. Result (2026-10-07)
+
+**Delivered artifacts**
+
+| Artifact | State |
+|---|---|
+| `tools/lint/png_parity.py` | new, 205 lines, stdlib + Pillow only, deterministic |
+| `.ignore/benchmark_results/demo_scenedraw_parity.md` | rewritten from measured output only |
+| `src/render/ViewerPresetsDemo.cpp:112-121` | comment rewritten; no shader wording; no code change |
+
+**Stage disposition**
+
+- **Stage 1, Item 1 — DONE.** `png_parity.py <base_dir> <new_dir> [--mask x0,y0,x1,y1]... [--json]` emits one JSON object per pair with keys `demo, base_bytes, new_bytes, identical, diff_pixels, max_delta, bbox, mask`. Pairs are the intersection of the two directories (exactly 12 here); `identical` is byte-for-byte; `max_delta` is always measured over the whole image, so masking only moves `diff_pixels`/`bbox`.
+- **Stage 2, Item 1 — DONE.** Masked run over the three text rectangles.
+- **Stage 2, Item 2 — NOT PERFORMED (fallback taken).** See below.
+- **Stage 2, Item 3 — DONE.**
+- **Stage 3, Item 1 — DONE.** 0 matches.
+
+**Measured numbers (unmasked, `--json`)**
+
+| Demo | `identical` | `diff_pixels` | `max_delta` | `bbox` (inclusive) |
+|---|---|---|---|---|
+| instancedrenderer | false | 373 | 246 | `[128, 146, 205, 157]` |
+| neuralruntime | false | 222 | 192 | `[552, 58, 591, 68]` |
+| tinybvh | false | 460 | 255 | `[1180, 12, 1257, 25]` |
+| other 9 demos | true | 0 | 0 | — |
+
+9 of 12 byte-identical. The old report's 472,500 / 591,369 / 69,665 were wrong.
+
+**Masked run (the confinement proof)**
+
+With `--mask 552,58,592,69 --mask 128,146,206,158 --mask 1180,12,1258,26`, **all 12** pairs report
+`diff_pixels: 0` and `bbox: null`, while the three differing demos keep `identical: false` and their
+whole-image `max_delta` (246 / 192 / 255). The residual is therefore confined to the three live-text
+rectangles; the cause is the `--smoke-shot` timing freeze being added *after* the baselines were
+captured.
+
+**Determinism**
+
+Two runs of the unmasked command produce identical stdout (137 lines each); hashing the two captures
+gives `5D20642FE9FF750A4126902D4ECD68754FF8BA634B78E003FD17D22F1F733F3D` for both.
+
+**HTP matrix**
+
+| Cat | Check | Result |
+|---|---|---|
+| E | `png_parity.py` output in the report | PASS — report counts equal the script JSON |
+| G | masked comparison | PASS — 3 DIFF pairs identical outside the text bbox |
+| D | re-run | PASS — identical stdout twice |
+| G | grep | PASS — 0 "lit shader" matches in `src/` and `.ignore/benchmark_results/` |
+
+**Deviation, stated explicitly**
+
+Stage 2, Item 2 (re-capture the 3 baselines with the freeze applied) was **not performed**. Reproducing
+it needs the pre-migration demo sources rebuilt in a scratch tree together with the freeze, which is a
+separate build effort outside this correction's scope. This is the §1.2 branch this plan explicitly
+provides ("If that is not possible, keep the current baselines and report the text-box-only diff with
+its bbox"), and §6 accepts the "12/12 identical outside a named text bbox" form of the criterion.
+
+**Consequence for downstream readers:** this entry is complete, but it does **not** license a claim that
+all 12 demos are byte-identical. The three pairs are still `identical: false`. If a 12/12 byte-identical
+result is ever required, `recapture-baselines` in `todo.md` remains open.

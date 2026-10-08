@@ -53,11 +53,13 @@ using nosp::render::TelemetryMetrics;
 using nosp::render::ViewerController;
 using nosp::render::ViewerPresetType;
 using nosp::render::ViewerSharedContext;
+using nosp::render::example::ApplyOrbitCamera;
 using nosp::render::example::DollyMode;
 using nosp::render::example::HandleMouseOrbit;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::OrbitInputProfile;
 using nosp::render::example::ToVector3;
+using nosp::render::example::YawOrigin;
 
 namespace {
 
@@ -109,16 +111,18 @@ float LcgUnit(std::uint32_t& state) {
     return static_cast<float>(NextLcg(state) >> 8) * (1.0f / 16777216.0f);
 }
 
-// This demo's old camera used a +X-yaw convention: position =
-// dist*(cos(pitch)*cos(yaw), sin(pitch), cos(pitch)*sin(yaw)). The shared
-// `OrbitCameraState` measures yaw from +Z, and converting `yawRad = pi/2 - yaw`
-// in `float` is not bit-exact, which made raylib's lit shader amplify a ~5e-7
-// camera difference into a visible pixel diff. To keep the pixels byte-identical
-// we therefore keep the +X yaw IN the `yawRad` field (a thin, local convention)
-// and write the position with the same `float` evaluation order the old code
-// used. The mouse feel (left-drag only, +-1.4 rad pitch, additive dolly
-// 0.8/wheel-step clamped to [2.5, 30]) is the profile below; `yawSign = -1`
-// makes `ApplyOrbitInput` do `yaw -= dx*rpp` exactly like the old handler.
+// This demo's legacy camera measured yaw from +X:
+//   position = dist*(cos(pitch)*cos(yaw), sin(pitch), cos(pitch)*sin(yaw)).
+// That origin is now DECLARED, not converted: `MakeDefaultOrbit()` sets
+// `yawOrigin = YawOrigin::PlusX` on the shared `OrbitCameraState`, and the
+// shared camera write (`ApplyOrbitCamera` -> `OrbitCameraPosition`) honours it
+// by evaluating the legacy float expression in its original operand order
+// (`distance * cos(pitch) * cos(yaw)`, multiplied left to right), so there is
+// no `pi/2 - yaw` float conversion anywhere and the camera stays bit-identical
+// to the old private writer -- pixels byte-for-byte unchanged. The mouse feel
+// (left-drag only, +-1.4 rad pitch, additive dolly 0.8/wheel-step clamped to
+// [2.5, 30]) is the profile below; `yawSign = -1` makes `ApplyOrbitInput` do
+// `yaw -= dx*rpp` exactly like the old handler.
 constexpr OrbitInputProfile kOrbitProfile{
     0b001, 0.005f, 1.4f, DollyMode::Additive, 0.8f, kMinCamDist, kMaxCamDist, -1.0f };
 
@@ -131,20 +135,11 @@ OrbitState MakeDefaultOrbit() {
     o.yawRad = kDefaultYaw;   // stored +X (this demo's legacy convention)
     o.pitchRad = kDefaultPitch;
     o.fovyDeg = 45.0f;
+    // Declare the convention `yawRad` is written in (see the comment block
+    // above): the shared writer measures yaw from +X for this state and keeps
+    // the legacy float evaluation order, so the pixels stay byte-identical.
+    o.yawOrigin = YawOrigin::PlusX;
     return o;
-}
-
-/// Local +X-yaw camera write, matching the legacy float evaluation order exactly.
-void ApplyOrbit(const OrbitState& o, Camera3D& cam) {
-    cam.target = ToVector3(o.target);
-    cam.position = {
-        o.distance * std::cos(o.pitchRad) * std::cos(o.yawRad),
-        o.distance * std::sin(o.pitchRad),
-        o.distance * std::cos(o.pitchRad) * std::sin(o.yawRad)
-    };
-    cam.up = { 0.0f, 1.0f, 0.0f };
-    cam.fovy = o.fovyDeg;
-    cam.projection = CAMERA_PERSPECTIVE;
 }
 
 // Synthetic-evolution state (advances only while the controller is unpaused).
@@ -284,7 +279,7 @@ int main(int argc, char** argv) {
 
         OrbitState orbit = MakeDefaultOrbit();
         Camera3D camera{};
-        ApplyOrbit(orbit, camera);
+        ApplyOrbitCamera(orbit, camera);
 
         SynthState synth;
         int frameIdx = 0;
@@ -303,7 +298,7 @@ int main(int argc, char** argv) {
             if (IsKeyPressed(KEY_ESCAPE)) {
                 break;
             }
-            ApplyOrbit(orbit, camera);
+            ApplyOrbitCamera(orbit, camera);
 
             const float dt = (smokeShotPath != nullptr) ? (1.0f / 60.0f) : GetFrameTime();
             ViewerSharedContext& ctx = controller.GetContext();

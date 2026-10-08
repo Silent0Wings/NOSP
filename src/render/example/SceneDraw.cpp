@@ -124,15 +124,10 @@ void FitOrbitToBox(OrbitCameraState& state, const Box3& box, float margin) noexc
     state.distance = radius * std::max(margin, 1.0f) / denominator;
 }
 
-void ApplyOrbitCamera(const OrbitCameraState& state, Camera3D& camera) noexcept {
-    camera.position = ToVector3(OrbitCameraPosition(state));
-    camera.target = ToVector3(state.target);
-    camera.up = Vector3{ 0.0f, 1.0f, 0.0f };
-    camera.fovy = state.fovyDeg;
-    camera.projection = CAMERA_PERSPECTIVE;
-}
+// `ApplyOrbitCamera` is defined inline in SceneDraw.hpp (single shared
+// implementation reachable from demo TUs that link only raylib).
 
-OrbitCameraState OrbitStateFromCamera(const Camera3D& camera) noexcept {
+OrbitCameraState OrbitStateFromCamera(const Camera3D& camera, YawOrigin origin) noexcept {
     OrbitCameraState state{};
     state.target = ToVec3(camera.target);
     const Vec3 v = ToVec3(camera.position) - state.target;
@@ -142,8 +137,13 @@ OrbitCameraState OrbitStateFromCamera(const Camera3D& camera) noexcept {
     if (!(radius > 1.0e-4f)) radius = 1.0e-4f;
     state.distance = radius;
     state.pitchRad = std::asin(std::clamp(v.y / radius, -0.999f, 0.999f));
-    state.yawRad = std::atan2(v.x, v.z); // from +Z, the inverse of ApplyOrbitCamera
+    // Yaw is inverted in the origin it was written in: from +Z the inverse is
+    // atan2(v.x, v.z) (the +Z writer above), from +X it is atan2(v.z, v.x)
+    // (the legacy demos' +X writer). The chosen origin travels with the state.
+    state.yawRad = (origin == YawOrigin::PlusX) ? std::atan2(v.z, v.x)
+                                                : std::atan2(v.x, v.z);
     state.fovyDeg = camera.fovy;
+    state.yawOrigin = origin;
     return state;
 }
 

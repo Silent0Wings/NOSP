@@ -344,6 +344,10 @@ std::size_t TrainingReplayModel::StepCount(std::uint32_t level) const {
         return epochSeriesAvailable_ ? std::max<std::size_t>(1, epochRows_.size()) : 1;
     }
     if (level == kLevelPerHeldOutView) {
+        // Test seam (`HeldOutAbsenceFault::ExtraStep`): the unavailable level
+        // lies about its step count, which `e09_held_out_absence_is_honest`
+        // must catch.
+        if (!heldOutAvailable_ && absenceFault_ == HeldOutAbsenceFault::ExtraStep) return 2;
         return heldOutAvailable_ ? std::max<std::size_t>(1, heldOut_.size()) : 1;
     }
     return 0;
@@ -432,6 +436,7 @@ void TrainingReplayModel::Load() {
     LoadEpochSeries();
     LoadFingerprintChain();
     LoadHeldOutPredictions();
+    ApplyHeldOutAbsenceFaultForTest();
     ComputeCurveRange();
     loaded_ = true;
     Reset();
@@ -840,6 +845,33 @@ void TrainingReplayModel::LoadHeldOutPredictions() {
     }
 }
 
+void TrainingReplayModel::ApplyHeldOutAbsenceFaultForTest() {
+    // The seam for `e09_held_out_absence_is_honest`. With no fault set - which
+    // is every real run - this does nothing at all, so the honest state the
+    // model loaded from disk is left untouched.
+    if (heldOutAvailable_ || absenceFault_ == HeldOutAbsenceFault::None) return;
+    switch (absenceFault_) {
+    case HeldOutAbsenceFault::None:
+        break;
+    case HeldOutAbsenceFault::StrayRow: {
+        // A regression that keeps a held-out row although no prediction file
+        // matched the run.
+        HeldOutView stray;
+        stray.viewId = 0;
+        stray.labelResolved = true;
+        heldOut_.push_back(stray);
+        break;
+    }
+    case HeldOutAbsenceFault::ExtraStep:
+        // `StepCount` reports the extra step; see the override there.
+        break;
+    case HeldOutAbsenceFault::ClobberedReason:
+        // A regression that stops naming the missing file.
+        heldOutUnavailableReason_ = "held-out predictions: none";
+        break;
+    }
+}
+
 void TrainingReplayModel::ComputeCurveRange() {
     curveMin_ = 0.0;
     curveMax_ = 0.0;
@@ -1025,11 +1057,7 @@ void TrainingReplayModel::RegisterInvariants(InvariantRegistry& reg) {
                 return CheckResult::Pass(detail);
             });
 
-    // 2. The held-out level is the real prediction file. Registered only when a
-    //    prediction file matched the run: on a run without one (the bound
-    //    fixture) there is no held-out state to check, and registering an
-    //    invariant that could never apply would trip the vacuity rule, so it is
-    //    removed from that run's registry with that justification (plan §3.4).
+    // 2a. With predictions: the held-out level is the real prediction file.
     if (heldOutAvailable_) {
         reg.Add("e09_held_out_state_is_honest",
                 [this]() -> CheckResult {
@@ -1063,6 +1091,39 @@ void TrainingReplayModel::RegisterInvariants(InvariantRegistry& reg) {
                                   std::filesystem::path(predictionsPath_).filename().string().c_str(),
                                   heldOutAxisMatches_);
                     return CheckResult::Pass(detail);
+                });
+    } else {
+        // 2b. Without predictions: the absent state is itself a real state, so
+        //     this is a genuine always-applicable check and not a vacuous one.
+        //     It restores the three honest-absence checks that were lost when
+        //     the populated invariant was made conditional
+        //     (plan_invariant_not_applicable_status.md §3.4): the absent state
+        //     must hold no rows, be exactly one step, and name the missing file.
+        reg.Add("e09_held_out_absence_is_honest",
+                [this]() -> CheckResult {
+                    if (!heldOut_.empty()) {
+                        char detail[192];
+                        std::snprintf(detail, sizeof(detail),
+                                      "no prediction file matched yet %zu held-out view(s) are "
+                                      "loaded",
+                                      heldOut_.size());
+                        return CheckResult::Fail(detail);
+                    }
+                    if (StepCount(kLevelPerHeldOutView) != 1) {
+                        char detail[192];
+                        std::snprintf(detail, sizeof(detail),
+                                      "the unavailable held-out level must be exactly one step, "
+                                      "not %zu",
+                                      StepCount(kLevelPerHeldOutView));
+                        return CheckResult::Fail(detail);
+                    }
+                    if (HeldOutUnavailableReason() != kHeldOutUnavailable) {
+                        return CheckResult::Fail(
+                            "the unavailable held-out state does not name the missing file: " +
+                            HeldOutUnavailableReason());
+                    }
+                    return CheckResult::Pass(std::string("held-out absent and reported: ") +
+                                             kHeldOutUnavailable);
                 });
     }
 

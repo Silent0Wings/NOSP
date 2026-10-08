@@ -140,4 +140,66 @@ std::string_view FitText(std::string_view text, int fontSize, float maxWidth,
     return std::string_view{ out.data(), total };
 }
 
+std::span<char> PanelScratch::Reserve(std::size_t maxLength) noexcept {
+    // The NUL lands in the byte after the text, so a caller may hand the whole
+    // span to FitText and use the result as a C string.
+    const std::size_t need = maxLength + 1;
+    if (need > kCapacity - used_) return std::span<char>{};
+    char* const out = bytes_.data() + used_;
+    used_ += need;
+    out[0] = '\0';
+    return std::span<char>(out, need);
+}
+
+std::size_t WrapText(std::string_view text, int fontSize, float maxWidth,
+                     std::size_t maxLines, PanelScratch& scratch,
+                     std::span<std::string_view> outLines) noexcept {
+    const std::size_t lineSlots = std::min(maxLines, outLines.size());
+    if (lineSlots == 0 || text.empty()) return 0;
+
+    const float advance = FontAdvanceUpperBound(fontSize);
+    const std::size_t fitChars =
+        (advance > 0.0f)
+            ? static_cast<std::size_t>(std::max(0.0f, maxWidth) / advance)
+            : 0;
+
+    std::size_t line = 0;
+    std::size_t pos = 0;
+    while (pos < text.size() && line < lineSlots) {
+        // A wrapped line never starts with the space it broke on.
+        while (pos < text.size() && text[pos] == ' ') ++pos;
+        if (pos >= text.size()) break;
+
+        const std::string_view rest = text.substr(pos);
+
+        // The last available line absorbs the remainder, visibly shortened with
+        // "..." when it still does not fit: that is the only place text is lost.
+        if (line + 1 == lineSlots || fitChars == 0) {
+            std::span<char> buffer = scratch.Reserve(rest.size());
+            if (buffer.empty()) break;
+            outLines[line] = FitText(rest, fontSize, maxWidth, buffer);
+            ++line;
+            break;
+        }
+
+        // A full line holds whole words only, so nothing is dropped: the longest
+        // prefix that fits, cut back to the last space when there is one. A
+        // single word wider than the line is split at a character boundary.
+        std::size_t take = std::min(rest.size(), fitChars);
+        if (take < rest.size()) {
+            const std::size_t space = rest.rfind(' ', take);
+            if (space != std::string_view::npos && space > 0) take = space;
+        }
+
+        std::span<char> buffer = scratch.Reserve(take);
+        if (buffer.empty()) break;
+        std::memcpy(buffer.data(), rest.data(), take);
+        buffer[take] = '\0';
+        outLines[line] = std::string_view(buffer.data(), take);
+        ++line;
+        pos += take;
+    }
+    return line;
+}
+
 } // namespace nosp::render::example

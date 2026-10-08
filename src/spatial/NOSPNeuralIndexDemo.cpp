@@ -16,8 +16,25 @@
 //   [ / ]  : decrease / increase view-depth split t
 //   R      : reset camera
 //
-// CLI:
-//   --smoke FRAMES  render FRAMES frames, then clean-exit and print "SMOKE OK".
+// CLI (every flag takes exactly one value; an unknown flag, a missing value or
+// a value with trailing junk such as "12abc" exits 3 before any window opens):
+//   --smoke FRAMES        render FRAMES frames, then clean-exit and print "SMOKE OK".
+//   --bench-frames N      60 warm-up frames, then time N frames with vsync off and
+//                         print the phase report after the window closes:
+//                         set-view, index query, oracle query, compare, draw
+//                         submit, [gpu draw], present, total frame.
+//   --instances 1000|10000   scene size at start-up (default 1000).
+//   --view-depth on|off   view-depth slicing at start-up (default off).
+//   --draw-cap N|all      max bunny DrawMesh calls per frame (default 2000).
+//   --bench-gpu on|off    bench only: flush the batch and glFinish() before and
+//                         after the bunny draws so "gpu draw" is the GPU time of
+//                         those draws. Adds two sync points, so total frame time
+//                         is not comparable with a --bench-gpu off run.
+//   --shot-frame K --shot PATH   after drawing frame K (0-based), write the frame
+//                         to PATH (full path honoured). The FPS counter is not
+//                         drawn on that frame so a --smoke shot and a
+//                         --bench-frames shot of the same frame can be compared.
+// Exit codes: 0 ok, 2 canonical bunny unavailable, 3 bad CLI.
 
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
@@ -32,16 +49,32 @@
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 #include "raylib.h"
 #include "raymath.h"
+#include "rlgl.h"
 #pragma GCC diagnostic pop
 
 #include <algorithm>
+#include <charconv>
+#include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <numeric>
 #include <span>
 #include <string>
+#include <string_view>
+#include <system_error>
 #include <vector>
+
+// glFinish is OpenGL 1.1, exported by the system GL library raylib already links
+// (opengl32 on Windows). Declared here rather than through <GL/gl.h> so the
+// Windows headers (which collide with raylib's CloseWindow/Rectangle) stay out.
+#if defined(_WIN32)
+extern "C" __declspec(dllimport) void __stdcall glFinish(void);
+#else
+extern "C" void glFinish(void);
+#endif
 
 using namespace nosp::spatial;
 using namespace nosp::camera;
@@ -50,13 +83,119 @@ using nosp::benchmark::SceneSpec;
 
 namespace {
 
+/// Per-frame phase samples, one vector per phase, each reserved to the bench
+/// frame count before the loop so recording never allocates.
+enum class Phase : std::size_t {
+    SetView,      ///< neuralIndex.SetView: the per-frame view-dependent re-partition
+    IndexQuery,   ///< NOSPNeuralIndex::Query only
+    OracleQuery,  ///< BruteForceIndex::Query only (the parity oracle, not the index)
+    Compare,      ///< sort both visible sets + set-exact comparison
+    DrawSubmit,   ///< CPU time of the capped bunny DrawMesh loop (GPU time excluded)
+    GpuDraw,      ///< --bench-gpu on: flush + glFinish after the draws (GPU time of the draws)
+    Present,      ///< EndDrawing: swap / present / compositor wait
+    Total,        ///< top of the loop body to after EndDrawing
+    Count
+};
+
+constexpr const char* kPhaseNames[] = {
+    "Set View", "Index Query", "Oracle Query", "Compare",
+    "Draw Submit", "GPU Draw", "Present", "Total Frame",
+};
+static_assert(sizeof(kPhaseNames) / sizeof(kPhaseNames[0]) ==
+              static_cast<std::size_t>(Phase::Count));
+
+struct BenchResults {
+    std::vector<double> samples[static_cast<std::size_t>(Phase::Count)];
+    // Per recorded frame, summed: how many instances the index returned and how
+    // many were actually drawn -- whether the draw cap binds is read from these.
+    std::uint64_t visibleSum = 0;
+    std::uint64_t drawnSum = 0;
+    std::uint64_t cappedFrames = 0;
+
+    void Reserve(std::size_t n) {
+        for (auto& v : samples) v.reserve(n);
+    }
+    std::vector<double>& operator[](Phase p) { return samples[static_cast<std::size_t>(p)]; }
+};
+
+struct Stats {
+    double mean, p50, p95, max;
+};
+
+/// Nearest-rank percentile on a sorted sample: the value at rank ceil(q * n)
+/// (1-based), so p95 of 120 samples is the 114th value and p95 of 20 samples
+/// is the 19th, not the maximum.
+double NearestRank(const std::vector<double>& sorted, double q) {
+    const std::size_t n = sorted.size();
+    std::size_t rank = static_cast<std::size_t>(std::ceil(q * static_cast<double>(n)));
+    rank = std::clamp<std::size_t>(rank, 1, n);
+    return sorted[rank - 1];
+}
+
+Stats CalculateStats(std::vector<double>& values) {
+    if (values.empty()) return { 0, 0, 0, 0 };
+    std::sort(values.begin(), values.end());
+    const double sum = std::accumulate(values.begin(), values.end(), 0.0);
+    Stats s;
+    s.mean = sum / static_cast<double>(values.size());
+    s.p50 = NearestRank(values, 0.50);
+    s.p95 = NearestRank(values, 0.95);
+    s.max = values.back();
+    return s;
+}
+
+struct BenchConfig {
+    std::uint64_t instances = 0;
+    bool viewDepth = false;
+    std::size_t drawCap = 0; ///< SIZE_MAX = all
+    bool gpu = false;
+    int frames = 0;
+};
+
+void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
+    // The configuration is echoed so a pasted report is self-describing.
+    char cap[32];
+    if (cfg.drawCap == SIZE_MAX) std::snprintf(cap, sizeof(cap), "all");
+    else std::snprintf(cap, sizeof(cap), "%zu", cfg.drawCap);
+    std::printf("\n--- BENCHMARK REPORT ---\n");
+    std::printf("config: instances=%llu view-depth=%s draw-cap=%s bench-gpu=%s frames=%d\n",
+                static_cast<unsigned long long>(cfg.instances), cfg.viewDepth ? "on" : "off",
+                cap, cfg.gpu ? "on" : "off", cfg.frames);
+    const double frames = static_cast<double>(res.samples[0].size());
+    if (frames > 0.0) {
+        std::printf("per frame: visible %.1f  drawn %.1f  (cap bound on %llu of %.0f frames)\n",
+                    static_cast<double>(res.visibleSum) / frames,
+                    static_cast<double>(res.drawnSum) / frames,
+                    static_cast<unsigned long long>(res.cappedFrames), frames);
+    }
+    std::printf("Phase        | Mean (ms) | P50 (ms)  | P95 (ms)  | Max (ms)\n");
+    std::printf("-------------|-----------|-----------|-----------|-----------\n");
+    for (std::size_t i = 0; i < static_cast<std::size_t>(Phase::Count); ++i) {
+        if (static_cast<Phase>(i) == Phase::GpuDraw && !cfg.gpu) continue;
+        const Stats s = CalculateStats(res.samples[i]);
+        std::printf("%-12s | %9.4f | %9.4f | %9.4f | %9.4f\n", kPhaseNames[i], s.mean, s.p50,
+                    s.p95, s.max);
+    }
+    std::printf("------------------------\n");
+}
+
+/// Whole-string unsigned parse: "12abc", "", "-3" and overflow are rejected.
+bool ParseUnsigned(std::string_view text, std::uint64_t& out) {
+    if (text.empty()) return false;
+    const char* first = text.data();
+    const char* last = first + text.size();
+    const auto [ptr, ec] = std::from_chars(first, last, out);
+    return ec == std::errc() && ptr == last;
+}
+
 constexpr int kScreenW = 1280;
 constexpr int kScreenH = 720;
 constexpr std::uint32_t kSeed = 20261006u;
 constexpr float kExtent = 20.0f;
 constexpr std::uint64_t kSmallInstances = 1000;
 constexpr std::uint64_t kLargeInstances = 10000;
-constexpr std::size_t kDrawCap = 2000; // bunny DrawMesh calls per frame
+constexpr std::size_t kDefaultDrawCap = 2000; // bunny DrawMesh calls per frame (--draw-cap)
+constexpr int kBenchWarmupFrames = 60;
 
 // raylib defines MAGENTA but not CYAN in this version; the plan names the NEAR
 // sub-volume Cyan and the FAR sub-volume Magenta, so pin Cyan explicitly here.
@@ -212,14 +351,88 @@ void DrawHUD(const nosp::spatial::demo::DemoScene& scene, SceneDistribution dist
 
 int main(int argc, char** argv) {
     int smokeFrames = -1;
+    int benchFrames = -1;
+    std::uint64_t instanceCountArg = kSmallInstances;
+    bool viewDepthArg = false;
+    std::size_t drawCap = kDefaultDrawCap;
+    bool benchGpu = false;
+    long long shotFrame = -1;
+    std::string shotPath;
+
+    // Every flag takes one value; the whole value must parse (no "12abc").
+    const auto badCli = [](const char* message, const char* value) {
+        std::fprintf(stderr, "Error: %s (got '%s')\n", message, value ? value : "<missing>");
+        return 3;
+    };
+    const auto onOff = [](const char* value, bool& out) {
+        if (std::strcmp(value, "on") == 0) { out = true; return true; }
+        if (std::strcmp(value, "off") == 0) { out = false; return true; }
+        return false;
+    };
     for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
-            smokeFrames = std::atoi(argv[++i]);
+        const char* flag = argv[i];
+        const bool known = std::strcmp(flag, "--smoke") == 0 ||
+                           std::strcmp(flag, "--bench-frames") == 0 ||
+                           std::strcmp(flag, "--instances") == 0 ||
+                           std::strcmp(flag, "--view-depth") == 0 ||
+                           std::strcmp(flag, "--draw-cap") == 0 ||
+                           std::strcmp(flag, "--bench-gpu") == 0 ||
+                           std::strcmp(flag, "--shot-frame") == 0 ||
+                           std::strcmp(flag, "--shot") == 0;
+        if (!known) return badCli("unknown flag", flag);
+        if (i + 1 >= argc) return badCli("flag needs a value", nullptr);
+        const char* val = argv[++i];
+        std::uint64_t n = 0;
+        if (std::strcmp(flag, "--smoke") == 0) {
+            if (!ParseUnsigned(val, n) || n == 0 || n > 1000000) {
+                return badCli("--smoke needs a positive frame count", val);
+            }
+            smokeFrames = static_cast<int>(n);
+        } else if (std::strcmp(flag, "--bench-frames") == 0) {
+            if (!ParseUnsigned(val, n) || n == 0 || n > 1000000) {
+                return badCli("--bench-frames needs a positive frame count", val);
+            }
+            benchFrames = static_cast<int>(n);
+        } else if (std::strcmp(flag, "--instances") == 0) {
+            if (!ParseUnsigned(val, n) || (n != kSmallInstances && n != kLargeInstances)) {
+                return badCli("--instances must be 1000 or 10000", val);
+            }
+            instanceCountArg = n;
+        } else if (std::strcmp(flag, "--view-depth") == 0) {
+            if (!onOff(val, viewDepthArg)) return badCli("--view-depth must be on or off", val);
+        } else if (std::strcmp(flag, "--draw-cap") == 0) {
+            if (std::strcmp(val, "all") == 0) {
+                drawCap = SIZE_MAX;
+            } else if (!ParseUnsigned(val, n) || n == 0 || n > kLargeInstances) {
+                return badCli("--draw-cap must be 1..10000 or 'all'", val);
+            } else {
+                drawCap = static_cast<std::size_t>(n);
+            }
+        } else if (std::strcmp(flag, "--bench-gpu") == 0) {
+            if (!onOff(val, benchGpu)) return badCli("--bench-gpu must be on or off", val);
+        } else if (std::strcmp(flag, "--shot-frame") == 0) {
+            if (!ParseUnsigned(val, n) || n > 1000000) {
+                return badCli("--shot-frame needs a frame index", val);
+            }
+            shotFrame = static_cast<long long>(n);
+        } else { // --shot
+            if (val[0] == '\0') return badCli("--shot needs a path", val);
+            shotPath = val;
         }
+    }
+    if ((shotFrame >= 0) != !shotPath.empty()) {
+        return badCli("--shot-frame and --shot must be given together", nullptr);
+    }
+    if (benchGpu && benchFrames <= 0) {
+        return badCli("--bench-gpu only applies with --bench-frames", nullptr);
     }
 
     InitWindow(kScreenW, kScreenH, "NOSP Neural Index Demo");
-    SetTargetFPS(60);
+    if (benchFrames > 0) {
+        SetTargetFPS(0);
+    } else {
+        SetTargetFPS(60);
+    }
 
     // --- Load the canonical bunny once; no synthetic fallback --------------
     std::string error;
@@ -234,7 +447,7 @@ int main(int argc, char** argv) {
 
     // --- Scene state and the tested window-free builder ---------------------
     SceneDistribution distribution = SceneDistribution::GAUSSIAN_CLUSTER;
-    std::uint64_t instanceCount = kSmallInstances;
+    std::uint64_t instanceCount = instanceCountArg;
 
     NOSPNeuralIndex neuralIndex;
     BruteForceIndex bruteIndex;
@@ -268,7 +481,8 @@ int main(int argc, char** argv) {
     bool paused = false;
     bool showHelp = false;
     bool wireframe = false;
-    bool viewDepthMode = false;
+    bool viewDepthMode = viewDepthArg;
+    neuralIndex.SetViewDepthEnabled(viewDepthMode);
     float viewDepthT = 0.5f;
 
     // Every per-frame buffer is reserved once to the largest scene so the query,
@@ -280,59 +494,99 @@ int main(int argc, char** argv) {
     visibleBrute.reserve(kLargeInstances);
     visibleFlags.resize(kLargeInstances, 0);
 
+    BenchResults benchResults;
+    if (benchFrames > 0) benchResults.Reserve(static_cast<std::size_t>(benchFrames));
+
+    using Clock = std::chrono::steady_clock;
+    const auto toMs = [](Clock::duration d) {
+        return std::chrono::duration<double, std::milli>(d).count();
+    };
+    // --bench-gpu: drain everything queued so far, so the next interval holds
+    // only the work issued inside it.
+    const auto gpuSync = []() {
+        rlDrawRenderBatchActive();
+        glFinish();
+    };
+
     int frameCount = 0;
+    bool shotWritten = false;
+    const bool interactive = smokeFrames <= 0 && benchFrames <= 0 && shotPath.empty();
+
     while (!WindowShouldClose()) {
-        if (IsKeyPressed(KEY_SPACE)) paused = !paused;
-        if (IsKeyPressed(KEY_H)) showHelp = !showHelp;
-        if (IsKeyPressed(KEY_G)) wireframe = !wireframe;
-        if (IsKeyPressed(KEY_TAB)) {
-            viewDepthMode = !viewDepthMode;
-            neuralIndex.SetViewDepthEnabled(viewDepthMode);
-        }
-        if (IsKeyPressed(KEY_D)) {
-            distribution = static_cast<SceneDistribution>(
-                (static_cast<int>(distribution) + 1) % 4);
-            if (!rebuildScene()) { CloseWindow(); return 2; }
-            currentPoseIdx = 0;
-        }
-        if (IsKeyPressed(KEY_C)) {
-            instanceCount = (instanceCount == kSmallInstances) ? kLargeInstances : kSmallInstances;
-            if (!rebuildScene()) { CloseWindow(); return 2; }
-            currentPoseIdx = 0;
-        }
-        if (IsKeyPressed(KEY_R)) {
-            currentPoseIdx = 0;
-            viewDepthT = 0.5f;
-            neuralIndex.SetViewDepthT(viewDepthT);
-        }
-        if (IsKeyDown(KEY_LEFT_BRACKET)) {
-            viewDepthT = std::max(0.0f, viewDepthT - 0.01f);
-            neuralIndex.SetViewDepthT(viewDepthT);
-        }
-        if (IsKeyDown(KEY_RIGHT_BRACKET)) {
-            viewDepthT = std::min(1.0f, viewDepthT + 0.01f);
-            neuralIndex.SetViewDepthT(viewDepthT);
+        // Total Frame starts here, before input and the per-frame index update,
+        // so it covers everything the frame does.
+        const auto tFrameStart = Clock::now();
+
+        // Smoke, bench and shot runs ignore the keyboard: each run opens a window
+        // that takes focus, and a stray key (SPACE pauses, C switches the scene
+        // size, D the distribution) would silently change what is measured.
+        if (interactive) {
+            if (IsKeyPressed(KEY_SPACE)) paused = !paused;
+            if (IsKeyPressed(KEY_H)) showHelp = !showHelp;
+            if (IsKeyPressed(KEY_G)) wireframe = !wireframe;
+            if (IsKeyPressed(KEY_TAB)) {
+                viewDepthMode = !viewDepthMode;
+                neuralIndex.SetViewDepthEnabled(viewDepthMode);
+            }
+            if (IsKeyPressed(KEY_D)) {
+                distribution = static_cast<SceneDistribution>(
+                    (static_cast<int>(distribution) + 1) % 4);
+                if (!rebuildScene()) { CloseWindow(); return 2; }
+                currentPoseIdx = 0;
+            }
+            if (IsKeyPressed(KEY_C)) {
+                instanceCount = (instanceCount == kSmallInstances) ? kLargeInstances : kSmallInstances;
+                if (!rebuildScene()) { CloseWindow(); return 2; }
+                currentPoseIdx = 0;
+            }
+            if (IsKeyPressed(KEY_R)) {
+                currentPoseIdx = 0;
+                viewDepthT = 0.5f;
+                neuralIndex.SetViewDepthT(viewDepthT);
+            }
+            if (IsKeyDown(KEY_LEFT_BRACKET)) {
+                viewDepthT = std::max(0.0f, viewDepthT - 0.01f);
+                neuralIndex.SetViewDepthT(viewDepthT);
+            }
+            if (IsKeyDown(KEY_RIGHT_BRACKET)) {
+                viewDepthT = std::min(1.0f, viewDepthT + 0.01f);
+                neuralIndex.SetViewDepthT(viewDepthT);
+            }
         }
 
+        // The pose advances once per frame, never by wall-clock time, so frame k
+        // shows the same pose in --smoke and --bench-frames runs.
         if (!paused && !poses.empty()) {
             currentPoseIdx = (currentPoseIdx + 1) % static_cast<int>(poses.size());
         }
 
         const Camera3D cam = poses[static_cast<std::size_t>(currentPoseIdx)].camera;
+        const auto tSetViewStart = Clock::now();
         neuralIndex.SetView(cam);
+        const auto tSetViewEnd = Clock::now();
 
         const Frustum frustum = FrustumFromCamera(cam, static_cast<float>(kScreenW) / kScreenH,
                                                   0.1f, 1000.0f);
 
+        const bool recording = (benchFrames > 0 && frameCount >= kBenchWarmupFrames);
+
         visibleNeural.clear();
         visibleBrute.clear();
-        neuralIndex.Query(frustum, visibleNeural);
-        bruteIndex.Query(frustum, visibleBrute);
 
+        // The index and the oracle are timed separately: the oracle is the parity
+        // reference, not part of the index's cost.
+        const auto tIndexStart = Clock::now();
+        neuralIndex.Query(frustum, visibleNeural);
+        const auto tIndexEnd = Clock::now();
+        bruteIndex.Query(frustum, visibleBrute);
+        const auto tOracleEnd = Clock::now();
+
+        const auto tCompareStart = Clock::now();
         std::sort(visibleNeural.begin(), visibleNeural.end());
         std::sort(visibleBrute.begin(), visibleBrute.end());
         const nosp::spatial::demo::ParityResult parity =
             nosp::spatial::demo::CompareVisibleSets(visibleNeural, visibleBrute);
+        const auto tCompareEnd = Clock::now();
 
         // Wireframe overlay: mark the visible ids so culled instances can be
         // drawn as dim AABBs (opt-in, so the frame cost is off by default).
@@ -352,12 +606,17 @@ int main(int argc, char** argv) {
         // Draw the real bunny for every visible instance, capped for
         // interactivity. The exact stored transform maps the unit-sphere bunny
         // to world, so the drawn mesh and the culled AABB are the same object.
-        const std::size_t drawnCount = std::min(visibleNeural.size(), kDrawCap);
+        if (benchGpu) gpuSync();
+        const auto tDrawStart = Clock::now();
+        const std::size_t drawnCount = std::min(visibleNeural.size(), drawCap);
         for (std::size_t i = 0; i < drawnCount; ++i) {
             const std::size_t id = visibleNeural[i];
             DrawMesh(bunnyModel.Get().meshes[0], bunnyModel.Get().materials[0],
                      scene.instances[id].transform);
         }
+        const auto tDrawEnd = Clock::now();
+        if (benchGpu) gpuSync();
+        const auto tGpuEnd = Clock::now();
 
         if (wireframe) {
             for (std::size_t id = 0; id < scene.instances.size(); ++id) {
@@ -379,17 +638,58 @@ int main(int argc, char** argv) {
         DrawHUD(scene, distribution, showHelp, viewDepthMode, neuralIndex.GetViewDepthT(),
                 neuralIndex.GetViewDepthPartition().splitDistance, parity, visibleNeural.size(),
                 visibleBrute.size(), drawnCount,
-                (visibleNeural.size() > kDrawCap) ? visibleNeural.size() : 0);
+                (visibleNeural.size() > drawCap) ? visibleNeural.size() : 0);
 
-        DrawFPS(kScreenW - 80, kScreenH - 30);
+        // The live FPS counter is the one thing that depends on wall-clock time,
+        // so it is left off the frame a --shot captures.
+        const bool shotThisFrame = !shotPath.empty() && frameCount == shotFrame;
+        if (!shotThisFrame) DrawFPS(kScreenW - 80, kScreenH - 30);
+        if (shotThisFrame) {
+            rlDrawRenderBatchActive();
+            Image frame = LoadImageFromScreen();
+            shotWritten = ExportImage(frame, shotPath.c_str());
+            UnloadImage(frame);
+            if (!shotWritten) std::fprintf(stderr, "Error: could not write %s\n", shotPath.c_str());
+        }
+
+        const auto tPresentStart = Clock::now();
         EndDrawing();
+        const auto tFrameEnd = Clock::now();
+
+        if (recording) {
+            benchResults[Phase::SetView].push_back(toMs(tSetViewEnd - tSetViewStart));
+            benchResults[Phase::IndexQuery].push_back(toMs(tIndexEnd - tIndexStart));
+            benchResults[Phase::OracleQuery].push_back(toMs(tOracleEnd - tIndexEnd));
+            benchResults[Phase::Compare].push_back(toMs(tCompareEnd - tCompareStart));
+            benchResults[Phase::DrawSubmit].push_back(toMs(tDrawEnd - tDrawStart));
+            benchResults[Phase::GpuDraw].push_back(toMs(tGpuEnd - tDrawStart));
+            benchResults[Phase::Present].push_back(toMs(tFrameEnd - tPresentStart));
+            benchResults[Phase::Total].push_back(toMs(tFrameEnd - tFrameStart));
+            benchResults.visibleSum += visibleNeural.size();
+            benchResults.drawnSum += drawnCount;
+            if (drawnCount < visibleNeural.size()) ++benchResults.cappedFrames;
+        }
 
         frameCount++;
+        if (benchFrames > 0 &&
+            static_cast<int>(benchResults[Phase::Total].size()) >= benchFrames) break;
         if (smokeFrames > 0 && frameCount >= smokeFrames) break;
     }
 
     CloseWindow();
     if (smokeFrames > 0) std::printf("SMOKE OK\n");
+    if (benchFrames > 0) {
+        PrintBenchReport(benchResults,
+                         BenchConfig{ instanceCountArg, viewDepthArg, drawCap, benchGpu, benchFrames });
+    }
+    if (!shotPath.empty()) {
+        if (!shotWritten) {
+            std::fprintf(stderr, "Error: frame %lld was never drawn or not written; no shot\n",
+                         shotFrame);
+            return 1;
+        }
+        std::printf("SHOT %s (frame %lld)\n", shotPath.c_str(), shotFrame);
+    }
 
     return 0;
 }

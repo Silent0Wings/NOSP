@@ -166,6 +166,24 @@ public:
         return predictionsBinding_;
     }
 
+    /// Test-only fault seam for `e09_held_out_absence_is_honest`: the shell
+    /// never calls it, and `None` is the honest state. Setting a fault makes
+    /// `Load()` corrupt the honest-absence state exactly the way a regression
+    /// would, so the negative tests can break each of the three checks on
+    /// purpose and prove the invariant goes red.
+    enum class HeldOutAbsenceFault : std::uint8_t {
+        None,            ///< the honest state
+        StrayRow,        ///< held-out rows exist although no prediction file matched
+        ExtraStep,       ///< the unavailable held-out level reports two steps, not one
+        ClobberedReason, ///< the reason no longer names the missing file
+    };
+    void SetHeldOutAbsenceFaultForTest(HeldOutAbsenceFault fault) noexcept {
+        absenceFault_ = fault;
+    }
+    [[nodiscard]] HeldOutAbsenceFault HeldOutAbsenceFaultForTest() const noexcept {
+        return absenceFault_;
+    }
+
     // --- the fingerprint chain (dataset -> run -> ONNX) -------------------
     enum class ChainStatus { MatchRecorded, Unbound, Mismatch };
     [[nodiscard]] ChainStatus Status() const noexcept { return chainStatus_; }
@@ -203,6 +221,7 @@ private:
     void LoadFingerprintChain();
     void LoadHeldOutPredictions();
     void ComputeCurveRange();
+    void ApplyHeldOutAbsenceFaultForTest();
 
     std::string runDir_{};
     std::string runName_{};
@@ -270,6 +289,8 @@ private:
     std::vector<nosp::spatial::DatasetRecord> labelRecords_{};
     std::vector<std::int32_t> labelIndexByViewId_{};
     std::uint32_t labelMaxViewId_ = 0;
+    /// Test-only fault state; see `SetHeldOutAbsenceFaultForTest`.
+    HeldOutAbsenceFault absenceFault_ = HeldOutAbsenceFault::None;
 
     // step state
     std::uint32_t level_ = kLevelPerEpoch;

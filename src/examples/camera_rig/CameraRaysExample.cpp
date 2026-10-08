@@ -19,8 +19,10 @@
 #include "nosp/render/example/models/CameraRaysModel.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <span>
+#include <string_view>
 
 namespace {
 
@@ -28,21 +30,27 @@ using nosp::render::example::ApplyOrbitCamera;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::Box3;
 using nosp::render::example::CameraRaysModel;
+using nosp::render::example::CameraRaysOverlayLines;
 using nosp::render::example::CameraRaysOverlayRects;
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawFrustumWireframe;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
+using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
 using nosp::render::example::HudLayout;
+using nosp::render::example::Inset;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::kCameraRaysOverlayW;
 using nosp::render::example::NamedRect;
 using nosp::render::example::OrbitCameraState;
+using nosp::render::example::Rect;
 using nosp::render::example::ToVec3;
 using nosp::render::example::ToVector3;
 using nosp::render::example::Vec3;
+using namespace nosp::render::example::camera_rays_overlay;
 
 /// Draw an arrow from `origin` along `direction * length`, with a small head.
 void DrawArrow(const Vec3& origin, const Vec3& direction, float length, Color color) {
@@ -71,13 +79,16 @@ public:
 
     std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
                              std::span<NamedRect> out) const override {
-        return CameraRaysOverlayRects(layout, out);
+        // Forwards to the SAME geometry function with the SAME arguments
+        // `RefreshOverlays` uses per frame (golden rule 1).
+        return CameraRaysOverlayRects(lines_, layout, out);
     }
 
     void Draw(const IStepModel&, const nosp::render::example::StepPlayer&,
               const nosp::render::example::NarrationSink&,
               const nosp::render::example::InvariantRegistry&) override {
         if (!IsWindowReady()) return;
+        RefreshOverlays();
 
         if (!meshModel_.Valid() && !model_->Triangles().empty()) {
             meshModel_ = BuildTriangleModel(model_->Triangles(), Color{ 104, 112, 132, 255 });
@@ -152,48 +163,81 @@ public:
     void OnShutdown() override { meshModel_.Reset(); }
 
 private:
-    void DrawOverlay() const {
-        const nosp::render::example::Rect slot =
-            nosp::render::example::Inset(layout_.sceneRect, 8.0f);
-        const nosp::render::example::Rect clamped =
-            nosp::render::example::ClampInto(nosp::render::example::Rect{ slot.x, slot.y, 470.0f, 68.0f },
-                                             slot);
-        const Rectangle area{ clamped.x, clamped.y, clamped.w, clamped.h };
-        DrawRectangleRec(area, Color{ 14, 17, 23, 220 });
-        DrawRectangleLinesEx(area, 1.0f, Color{ 70, 80, 100, 255 });
-
-        char fitted[256];
-        const float maxW = std::max(0.0f, area.width - 16.0f);
-        const auto drawLine = [&](const char* text, float y, Color color) {
-            const std::string_view t =
-                nosp::render::example::FitText(text, 13, maxW, std::span<char>(fitted, sizeof(fitted)));
-            DrawText(t.data(), static_cast<int>(area.x + 8.0f), static_cast<int>(y), 13, color);
-        };
+    /// Format the four stats lines into fixed member buffers, fit each to the
+    /// panel's inner text width, then declare the overlay rects ONCE per frame.
+    /// Zero allocation: fixed `char` buffers and `string_view` members only.
+    void RefreshOverlays() {
+        // The declared panel is `ClampInto({..., kCameraRaysOverlayW, ...},
+        // Inset(sceneRect, 8))`, so its width is `min(kCameraRaysOverlayW,
+        // slot.w)`. The fit budget mirrors that width minus the lines' 8 px
+        // left and right margins, because `TextExtent` does NOT clamp: an
+        // unfitted line would be DECLARED wider than its parent box, and the
+        // declaration runs once per frame, after this fit.
+        const float textW = std::max(
+            0.0f, std::min(kCameraRaysOverlayW, Inset(layout_.sceneRect, 8.0f).w) - 8.0f - 8.0f);
 
         const std::size_t revealed = std::min(model_->RevealedRays(), model_->Rays().size());
         const std::size_t shownHits = model_->RevealedHitCount();
 
-        char line[256];
-        std::snprintf(line, sizeof(line), "M x M = %u x %u = %zu rays   revealed %zu (row %zu)",
+        char raw[256];
+        std::snprintf(raw, sizeof(raw), "M x M = %u x %u = %zu rays   revealed %zu (row %zu)",
                       CameraRaysModel::kGridResolution, CameraRaysModel::kGridResolution,
                       model_->Rays().size(), revealed, model_->CurrentRow());
-        drawLine(line, area.y + 5.0f, Color{ 214, 220, 232, 255 });
+        lines_.rays = FitText(raw, 13, textW, std::span<char>(raysBuf_, sizeof(raysBuf_)));
 
-        std::snprintf(line, sizeof(line), "revealed hits %zu   total hits %zu / misses %zu",
+        std::snprintf(raw, sizeof(raw), "revealed hits %zu   total hits %zu / misses %zu",
                       shownHits, model_->HitCount(), model_->MissCount());
-        drawLine(line, area.y + 22.0f, Color{ 120, 235, 150, 255 });
+        lines_.hits = FitText(raw, 13, textW, std::span<char>(hitsBuf_, sizeof(hitsBuf_)));
 
-        std::snprintf(line, sizeof(line), "hit set == brute-force oracle: %s   == camera-origin rays: %s",
+        std::snprintf(raw, sizeof(raw),
+                      "hit set == brute-force oracle: %s   == camera-origin rays: %s",
                       model_->HitSetMatchesOracle() ? "yes" : "NO",
                       model_->HitSetMatchesCameraOrigin() ? "yes" : "NO");
-        drawLine(line, area.y + 39.0f,
+        lines_.parity = FitText(raw, 13, textW, std::span<char>(parityBuf_, sizeof(parityBuf_)));
+
+        std::snprintf(raw, sizeof(raw), "BVH %zu nodes   cost %.1f   oracle-visible triangles %zu",
+                      model_->BvhNodeCount(), model_->Metrics().primaryCost,
+                      model_->VisibleTriangles().size());
+        lines_.bvh = FitText(raw, 13, textW, std::span<char>(bvhBuf_, sizeof(bvhBuf_)));
+
+        overlayCount_ = CameraRaysOverlayRects(lines_, layout_, overlays_);
+    }
+
+    /// The rect `RefreshOverlays` declared for `name` this frame, or a shared
+    /// zero rect when the name is absent (e.g. before the first frame).
+    [[nodiscard]] const Rect& Overlay(std::string_view name) const {
+        for (std::size_t i = 0; i < overlayCount_; ++i) {
+            if (overlays_[i].name == name) return overlays_[i].rect;
+        }
+        static const Rect kNone{};
+        return kNone;
+    }
+
+    void DrawOverlay() const {
+        // Every rect below comes from this frame's declaration -- the collision
+        // test checks exactly the rectangles that are drawn here. The panel is
+        // 72 px tall (not the natural 68) so its own fourth line fits inside it.
+        const Rect& box = Overlay(kOverlay);
+        const Rectangle area{ box.x, box.y, box.w, box.h };
+        DrawRectangleRec(area, Color{ 14, 17, 23, 220 });
+        DrawRectangleLinesEx(area, 1.0f, Color{ 70, 80, 100, 255 });
+
+        const Rect& rays = Overlay(kOverlayRays);
+        DrawText(lines_.rays.data(), static_cast<int>(rays.x), static_cast<int>(rays.y), 13,
+                 Color{ 214, 220, 232, 255 });
+
+        const Rect& hits = Overlay(kOverlayHits);
+        DrawText(lines_.hits.data(), static_cast<int>(hits.x), static_cast<int>(hits.y), 13,
+                 Color{ 120, 235, 150, 255 });
+
+        const Rect& parity = Overlay(kOverlayParity);
+        DrawText(lines_.parity.data(), static_cast<int>(parity.x), static_cast<int>(parity.y), 13,
                  model_->HitSetMatchesOracle() ? Color{ 190, 230, 200, 255 }
                                                : Color{ 255, 120, 120, 255 });
 
-        std::snprintf(line, sizeof(line), "BVH %zu nodes   cost %.1f   oracle-visible triangles %zu",
-                      model_->BvhNodeCount(), model_->Metrics().primaryCost,
-                      model_->VisibleTriangles().size());
-        drawLine(line, area.y + 53.0f, Color{ 170, 190, 215, 235 });
+        const Rect& bvh = Overlay(kOverlayBvh);
+        DrawText(lines_.bvh.data(), static_cast<int>(bvh.x), static_cast<int>(bvh.y), 13,
+                 Color{ 170, 190, 215, 235 });
     }
 
     CameraRaysModel* model_ = nullptr;
@@ -203,6 +247,15 @@ private:
     HudLayout layout_{};
     int width_ = 1280;
     int height_ = 720;
+
+    // -- per-frame overlay state: fixed buffers only, zero allocation ----------
+    CameraRaysOverlayLines lines_{};
+    char raysBuf_[256]{};
+    char hitsBuf_[256]{};
+    char parityBuf_[256]{};
+    char bvhBuf_[256]{};
+    std::array<NamedRect, 32> overlays_{};
+    std::size_t overlayCount_ = 0;
 };
 
 } // namespace

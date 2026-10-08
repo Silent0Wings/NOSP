@@ -21,6 +21,7 @@
 #include "nosp/render/example/models/SplitGalleryModel.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
@@ -52,7 +53,10 @@ using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Plane3;
 using nosp::render::example::Rect;
 using nosp::render::example::SplitGalleryModel;
+using nosp::render::example::SplitGalleryForwardSlideLines;
 using nosp::render::example::SplitGalleryOverlayRects;
+using nosp::render::example::SplitGalleryRankingLines;
+using nosp::render::example::SplitGalleryUnavailableLines;
 using nosp::render::example::StepPlayer;
 using nosp::render::example::ToBoundingBox;
 
@@ -158,15 +162,16 @@ public:
 
     std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
                              std::span<NamedRect> out) const override {
-        char footer[200];
-        std::snprintf(footer, sizeof(footer), "pose %zu/%zu   candidate #%zu   ',' / '.' scrub",
-                      model_->PoseIndex() + 1, model_->PoseCount(), model_->ScrubIndex());
-        return SplitGalleryOverlayRects(footer, layout, out);
+        // Forward to the shared overlay rects function with the same arguments.
+        return SplitGalleryOverlayRects(unavailableLines_, rankingLines_, forwardSlideLines_,
+                                        footerText_, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer& player, const NarrationSink&,
               const InvariantRegistry&) override {
         if (!IsWindowReady()) return;
+
+        RefreshOverlays();
 
         if (!meshModel_.Valid()) {
             meshModel_ = BuildTriangleModel(model_->Triangles(), Color{ 150, 172, 205, 255 });
@@ -234,29 +239,19 @@ public:
         // The gallery: unavailable, and nothing drawn in a family's place. The
         // fixed-size panels are clamped into their slots exactly as OverlayRects
         // declares, so the drawn pixels match the collision test.
-        const Rect scene = Inset(layout_.sceneRect, 8.0f);
-        const Rect unavailable = ClampInto(Rect{ scene.x, scene.y, 430.0f, 60.0f }, scene);
+        const Rect& unavailable = Overlay("e07.unavailable");
         DrawUnavailablePanel(Rectangle{ unavailable.x, unavailable.y, unavailable.w, unavailable.h });
 
-        const Rect br = Inset(layout_.bottomRight, 4.0f);
-        const Rect ranking = ClampInto(
-            Rect{ br.x + br.w - 322.0f, br.y, 322.0f, 245.0f }, br);
-        const Rect forward =
-            ClampInto(Rect{ br.x, br.y, 322.0f, 155.0f }, br);
+        const Rect& ranking = Overlay("e07.ranking");
         DrawRankingBar(*model_, Rectangle{ ranking.x, ranking.y, ranking.w, ranking.h }, scrub);
+
+        const Rect& forward = Overlay("e07.forward-slide");
         DrawForwardSlidePanel(*model_, scrub,
                               Rectangle{ forward.x, forward.y, forward.w, forward.h });
 
-        char footer[200];
-        std::snprintf(footer, sizeof(footer),
-                      "pose %zu/%zu   candidate #%zu   ',' / '.' scrub the ranking",
-                      model_->PoseIndex() + 1, model_->PoseCount(), scrub);
-        char fitted[200];
-        const float maxW = std::max(0.0f, layout_.topBand.w - 8.0f);
-        const std::string_view footerText =
-            FitText(footer, 13, maxW, std::span<char>(fitted, sizeof(fitted)));
-        DrawText(footerText.data(), static_cast<int>(layout_.topBand.x + 4.0f),
-                 static_cast<int>(layout_.topBand.y + 4.0f), 13,
+        const Rect& footer = Overlay("e07.footer");
+        DrawText(footerText_.data(), static_cast<int>(footer.x),
+                 static_cast<int>(footer.y), 13,
                  Color{ 200, 208, 224, 255 });
     }
 
@@ -266,6 +261,97 @@ public:
     }
 
 private:
+    void RefreshOverlays() {
+        // Format and fit the unavailable panel's three literal text lines.
+        const float unavailW = std::max(0.0f, 430.0f - 16.0f);
+        unavailableLines_.title =
+            FitText("unavailable: split-family-registry", 14, unavailW,
+                    std::span<char>(unavailTitleBuf_, sizeof(unavailTitleBuf_)));
+        unavailableLines_.detail1 =
+            FitText("family gallery: 0 families registered", 12, unavailW,
+                    std::span<char>(unavailDetail1Buf_, sizeof(unavailDetail1Buf_)));
+        unavailableLines_.detail2 =
+            FitText("no substitute family is drawn or scored", 12, unavailW,
+                    std::span<char>(unavailDetail2Buf_, sizeof(unavailDetail2Buf_)));
+
+        // Format and fit the ranking panel's title and rows.
+        const float rankW = std::max(0.0f, 322.0f - 16.0f);
+        rankingLines_.title =
+            FitText("candidate ranking (cost, ascending)", 13, rankW,
+                    std::span<char>(rankTitleBuf_, sizeof(rankTitleBuf_)));
+        std::size_t row = 0;
+        for (std::size_t rank = 0; rank < model_->RankingSize() && row < kRankingRows; ++rank) {
+            const std::size_t candidate = model_->RankedCandidate(rank);
+            const float cost = model_->CandidateCost(candidate);
+            if (!std::isfinite(cost)) break;
+            const bool selected = candidate == model_->ScrubIndex();
+            std::snprintf(rankRowRawBufs_[row], sizeof(rankRowRawBufs_[row]),
+                          "%2zu. #%3zu %-10s t=%.3f  %10.1f%s", rank + 1, candidate,
+                          model_->CandidateIsDepth(candidate) ? "view-depth" : "axis",
+                          static_cast<double>(model_->CandidateOffsetT(candidate)),
+                          static_cast<double>(cost), selected ? "  <- scrub" : "");
+            rankingRowViews_[row] =
+                FitText(rankRowRawBufs_[row], 12, rankW,
+                        std::span<char>(rankRowBufs_[row], sizeof(rankRowBufs_[row])));
+            ++row;
+        }
+        rankingRowsSpan_ = std::span<const std::string_view>(&rankingRowViews_[0], row);
+        rankingLines_.rows = rankingRowsSpan_;
+
+        // Format and fit the forward-slide panel's title and rows.
+        const float slideW = std::max(0.0f, 322.0f - 16.0f);
+        forwardSlideLines_.title =
+            FitText("view-depth forward slide", 13, slideW,
+                    std::span<char>(slideTitleBuf_, sizeof(slideTitleBuf_)));
+        const std::size_t slideRows = std::min<std::size_t>(kDepthRows, 8);
+        const std::size_t first = SplitGalleryModel::kAxisCandidates;
+        const std::size_t last = first + SplitGalleryModel::kDepthCandidates;
+        std::size_t slideRow = 0;
+        for (std::size_t i = 0; i < slideRows; ++i) {
+            const std::size_t candidate = first + i;
+            if (candidate >= last) break;
+            const float cost = model_->CandidateCost(candidate);
+            const bool selected = candidate == model_->ScrubIndex();
+            if (std::isfinite(cost)) {
+                std::snprintf(slideRowRawBufs_[slideRow], sizeof(slideRowRawBufs_[slideRow]),
+                              "slide %2zu  t=%.3f  cost %10.1f%s", i,
+                              static_cast<double>(model_->CandidateOffsetT(candidate)),
+                              static_cast<double>(cost), selected ? "  <- scrub" : "");
+            } else {
+                std::snprintf(slideRowRawBufs_[slideRow], sizeof(slideRowRawBufs_[slideRow]),
+                              "slide %2zu  t=%.3f  rejected (+inf)%s", i,
+                              static_cast<double>(model_->CandidateOffsetT(candidate)),
+                              selected ? "  <- scrub" : "");
+            }
+            forwardSlideRowViews_[slideRow] =
+                FitText(slideRowRawBufs_[slideRow], 12, slideW,
+                        std::span<char>(slideRowBufs_[slideRow], sizeof(slideRowBufs_[slideRow])));
+            ++slideRow;
+        }
+        forwardSlideRowsSpan_ = std::span<const std::string_view>(&forwardSlideRowViews_[0], slideRow);
+        forwardSlideLines_.rows = forwardSlideRowsSpan_;
+
+        // Format and fit the footer text.
+        std::snprintf(footerRawBuf_, sizeof(footerRawBuf_),
+                      "pose %zu/%zu   candidate #%zu   ',' / '.' scrub",
+                      model_->PoseIndex() + 1, model_->PoseCount(), model_->ScrubIndex());
+        const float maxW = std::max(0.0f, layout_.topBand.w - 8.0f);
+        footerText_ = FitText(footerRawBuf_, 13, maxW, std::span<char>(footerBuf_, sizeof(footerBuf_)));
+
+        // Call the overlay rects function ONCE per frame.
+        overlayCount_ = SplitGalleryOverlayRects(unavailableLines_, rankingLines_,
+                                                  forwardSlideLines_, footerText_,
+                                                  layout_, overlays_);
+    }
+
+    [[nodiscard]] const Rect& Overlay(std::string_view name) const {
+        for (std::size_t i = 0; i < overlayCount_; ++i) {
+            if (overlays_[i].name == name) return overlays_[i].rect;
+        }
+        static const Rect kNone{};
+        return kNone;
+    }
+
     void ScrubBy(int delta) {
         const std::size_t size = model_->RankingSize();
         if (size == 0) return;
@@ -293,6 +379,33 @@ private:
     std::size_t lastScrub_ = static_cast<std::size_t>(-1);
     int width_ = 1280;
     int height_ = 720;
+
+    // Fixed overlay storage: zero per-frame heap allocation.
+    std::array<NamedRect, 32> overlays_{};
+    std::size_t overlayCount_ = 0;
+
+    // Pre-fitted text lines for the overlay rects function.
+    SplitGalleryUnavailableLines unavailableLines_{};
+    SplitGalleryRankingLines rankingLines_{};
+    SplitGalleryForwardSlideLines forwardSlideLines_{};
+    std::string_view footerText_{};
+
+    // Fixed buffers for the fitted strings.
+    char footerRawBuf_[200]{};
+    char footerBuf_[200]{};
+    char unavailTitleBuf_[64]{};
+    char unavailDetail1Buf_[64]{};
+    char unavailDetail2Buf_[64]{};
+    char rankTitleBuf_[64]{};
+    char slideTitleBuf_[64]{};
+    std::string_view rankingRowViews_[kRankingRows]{};
+    std::string_view forwardSlideRowViews_[kDepthRows]{};
+    char rankRowRawBufs_[kRankingRows][160]{};
+    char rankRowBufs_[kRankingRows][160]{};
+    char slideRowRawBufs_[kDepthRows][160]{};
+    char slideRowBufs_[kDepthRows][160]{};
+    std::span<const std::string_view> rankingRowsSpan_{};
+    std::span<const std::string_view> forwardSlideRowsSpan_{};
 };
 
 } // namespace

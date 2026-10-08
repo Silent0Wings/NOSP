@@ -44,6 +44,7 @@ using nosp::render::example::SignedDistance;
 using nosp::render::example::SplitTrianglesByPlane;
 using nosp::render::example::ToVector3;
 using nosp::render::example::Vec3;
+using nosp::render::example::YawOrigin;
 
 namespace {
 
@@ -374,6 +375,112 @@ void TestOrbitCameraPosition() {
 }
 
 // ---------------------------------------------------------------------------
+// +X-origin parity: a state that DECLARES `YawOrigin::PlusX` must reproduce the
+// legacy demos' deleted private `ApplyOrbit` camera writer BIT FOR BIT, so the
+// migration changes no pixel.
+// ---------------------------------------------------------------------------
+
+/// VERBATIM copy of the position write in the deleted
+/// `void ApplyOrbit(const OrbitState&, Camera3D&)`: yaw measured from +X, in
+/// the legacy float operand order. Kept unrefactored on purpose -- the parity
+/// claim is about this exact expression, so it must not be tidied up here.
+Vector3 LegacyApplyOrbitPosition(const OrbitCameraState& o) {
+    return Vector3{
+        o.distance * std::cos(o.pitchRad) * std::cos(o.yawRad),
+        o.distance * std::sin(o.pitchRad),
+        o.distance * std::cos(o.pitchRad) * std::sin(o.yawRad)
+    };
+}
+
+void TestYawOriginPlusXParity() {
+    // Deterministic LCG in the demo's own shape (state*1664525 + 1013904223,
+    // unit in [0,1) from the top 24 bits) so a failure is reproducible.
+    std::uint32_t lcg = 20261005u;
+    const auto unit = [&lcg]() {
+        lcg = lcg * 1664525u + 1013904223u;
+        return static_cast<float>(lcg >> 8) * (1.0f / 16777216.0f);
+    };
+
+    constexpr int kStates = 10000;
+    int mismatches = 0;
+    float maxYawErr = 0.0f;
+
+    for (int i = 0; i < kStates; ++i) {
+        OrbitCameraState state{};
+        state.target = Vec3{ 0.0f, 0.0f, 0.0f }; // the demo always orbits the origin
+        state.yawRad = -kPi + unit() * (2.0f * kPi); // [-pi, pi]
+        // The demo's pitch is clamped to +-1.4 rad (its own profile limit, well
+        // inside the +-85 deg ClampOrbitPitch), so the shared clamp is the
+        // identity on this range and both sides see the same operand.
+        state.pitchRad = -1.4f + unit() * 2.8f;
+        state.distance = 2.5f + unit() * 27.5f; // [2.5, 30]: the demo's dolly range
+        state.yawOrigin = YawOrigin::PlusX;
+
+        // Bit-for-bit: shared writer vs. the verbatim legacy +X writer.
+        const Vector3 legacy = LegacyApplyOrbitPosition(state);
+        const Vec3 shared = OrbitCameraPosition(state);
+        const bool identical =
+            shared.x == legacy.x && shared.y == legacy.y && shared.z == legacy.z;
+        CHECK(identical);
+        if (!identical && mismatches < 3) {
+            std::printf("  +X mismatch #%d: shared {%.9g, %.9g, %.9g} legacy {%.9g, %.9g, %.9g}"
+                        " (yaw %.9g pitch %.9g dist %.9g)\n",
+                        mismatches + 1, static_cast<double>(shared.x),
+                        static_cast<double>(shared.y), static_cast<double>(shared.z),
+                        static_cast<double>(legacy.x), static_cast<double>(legacy.y),
+                        static_cast<double>(legacy.z), static_cast<double>(state.yawRad),
+                        static_cast<double>(state.pitchRad),
+                        static_cast<double>(state.distance));
+        }
+        if (!identical) ++mismatches;
+
+        // Round-trip: the +X inverse recovers yaw in the atan2 domain.
+        Camera3D cam{};
+        cam.target = ToVector3(state.target);
+        cam.position = Vector3{ state.target.x + legacy.x, state.target.y + legacy.y,
+                                state.target.z + legacy.z };
+        cam.up = Vector3{ 0.0f, 1.0f, 0.0f };
+        cam.fovy = 45.0f;
+        cam.projection = CAMERA_PERSPECTIVE;
+
+        const OrbitCameraState back = OrbitStateFromCamera(cam, YawOrigin::PlusX);
+        CHECK(back.yawOrigin == YawOrigin::PlusX);
+        float dyaw = back.yawRad - state.yawRad;
+        if (dyaw > kPi) dyaw -= 2.0f * kPi;
+        if (dyaw < -kPi) dyaw += 2.0f * kPi;
+        dyaw = std::fabs(dyaw);
+        maxYawErr = std::max(maxYawErr, dyaw);
+        CHECK(dyaw < 1.0e-5f);
+    }
+
+    // Non-origin targets: `position == target + legacyOffset`, the offset
+    // taken verbatim from the oracle and added in the shared writer's order.
+    const Vec3 targets[] = { Vec3{ 1.5f, -2.25f, 0.75f },
+                             Vec3{ -10.0f, 3.5f, 7.25f },
+                             Vec3{ 0.0f, 0.0f, 0.0f } };
+    for (const Vec3& target : targets) {
+        for (int i = 0; i < 64; ++i) {
+            OrbitCameraState state{};
+            state.target = target;
+            state.yawRad = -kPi + unit() * (2.0f * kPi);
+            state.pitchRad = -1.4f + unit() * 2.8f;
+            state.distance = 2.5f + unit() * 27.5f;
+            state.yawOrigin = YawOrigin::PlusX;
+
+            const Vector3 offset = LegacyApplyOrbitPosition(state);
+            const Vec3 shared = OrbitCameraPosition(state);
+            CHECK(shared.x == target.x + offset.x && shared.y == target.y + offset.y &&
+                  shared.z == target.z + offset.z);
+        }
+    }
+
+    std::printf("yaw_origin_plusx_parity: %d states, %d mismatch(es), "
+                "max yaw round-trip error %.3g\n",
+                kStates, mismatches, static_cast<double>(maxYawErr));
+    CHECK(mismatches == 0);
+}
+
+// ---------------------------------------------------------------------------
 // Legacy-orbit parity: the hoisted `OrbitStateFromCamera` -> `ApplyOrbitInput`
 // -> `ApplyOrbitCamera` pipeline must reproduce the legacy demos' verbatim
 // `HandleMouseOrbit(Camera3D&)` bit-for-bit.
@@ -599,6 +706,7 @@ int main() {
     TestRaylibCameraOverloadMatches();
     TestRayFanSamplesTheNearPlane();
     TestOrbitCameraPosition();
+    TestYawOriginPlusXParity();
     TestLegacyOrbitParity();
     TestOrbitRoundTrip();
     TestSplitTrianglesByPlane();

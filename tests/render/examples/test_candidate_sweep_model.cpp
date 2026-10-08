@@ -9,6 +9,7 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/StepPlayer.hpp"
 #include "nosp/render/example/models/CandidateSweepModel.hpp"
+#include "nosp/render/example/ExampleShell.hpp"
 
 #include <cstdio>
 #include <limits>
@@ -21,6 +22,8 @@ using nosp::render::example::CandidateSweepModel;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::StepPlayer;
 
+class NullView final : public nosp::render::example::IStepView { public: void Draw(const nosp::render::example::IStepModel&, const nosp::render::example::StepPlayer&, const nosp::render::example::NarrationSink&, const nosp::render::example::InvariantRegistry&) override {} };
+
 namespace {
 
 int g_failures = 0;
@@ -31,7 +34,7 @@ int g_checks = 0;
         ++g_checks;                                                              \
         if (!(cond)) {                                                           \
             ++g_failures;                                                        \
-            std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); \
+            std::fprintf(stderr, "CHECK %s:%d: %s\n", __FILE__, __LINE__, #cond); \
         }                                                                        \
     } while (0)
 
@@ -163,5 +166,22 @@ int main() {
 
     std::printf("candidate_sweep_model: %d checks, %d failures, %zu level-0 steps walked\n",
                 g_checks, g_failures, steps0);
+    {
+        using nosp::render::example::ExampleShell;
+        using nosp::render::example::ExampleShellConfig;
+        NullView view;
+        ExampleShellConfig config{};
+        config.title = "E04 Candidate Sweep";
+        config.exampleId = "e04_candidate_sweep";
+        char arg0[] = "nosp_ex_candidate_sweep";
+        char arg1[] = "--verify-all-levels";
+        char* argv[] = { arg0, arg1 };
+        std::ostringstream out;
+        std::ostringstream err;
+        const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
+        CHECK(rc == ExampleShell::kExitOk);
+        CHECK(out.str().find("VERIFY OK") != std::string::npos);
+        CHECK(out.str().find("VERIFY OK (2768 steps, 13840 checks: 13840 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
+    }
     return (g_failures == 0) ? 0 : 1;
 }

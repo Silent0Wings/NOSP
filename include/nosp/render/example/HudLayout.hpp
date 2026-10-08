@@ -102,6 +102,7 @@ private:
 struct NamedRect {
     std::string_view name{};
     Rect rect{};
+    std::string_view parent{};  ///< box this rect must stay inside (empty = free-standing)
 };
 
 /// Frozen per-size maximum single-character advance (pixels) of Raylib's default
@@ -121,5 +122,82 @@ struct NamedRect {
 /// allocation, no Raylib call.
 [[nodiscard]] std::string_view FitText(std::string_view text, int fontSize,
                                        float maxWidth, std::span<char> out) noexcept;
+
+// ---------------------------------------------------------------------------
+// Panel text fitting (plan_example_panel_text_fitting.md)
+// ---------------------------------------------------------------------------
+// The narration and invariant panels must never cut a glyph: every line they draw
+// is fitted to its column first, and rows that do not fit vertically are counted
+// on screen instead of being dropped silently. The pieces below are the pure,
+// Raylib-free half of that: an allocation-free arena for the fitted strings, the
+// laid-out line record both panels hand to their draw loop, the shared geometry
+// numbers, and the word-wrap helper. All of it is testable without a window, a
+// GPU or Raylib (tests/render/test_panel_text_fitting.cpp), and the panels draw
+// ONLY from what these functions produce, so the on-screen text and the headless
+// claim cannot disagree.
+
+/// A fixed, allocation-free arena of NUL-terminated string storage. The panel
+/// layout functions copy every fitted (or wrapped) string here, so a laid-out
+/// line stays valid until the next `Reset()`. It is a plain stack object: no
+/// heap, no `std::string`, nothing to release.
+class PanelScratch {
+public:
+    /// Total string storage in one arena, in bytes.
+    static constexpr std::size_t kCapacity = 16384;
+
+    /// Return the arena to empty. The same bytes are handed out again.
+    void Reset() noexcept { used_ = 0; }
+
+    /// Reserve `maxLength + 1` bytes (the extra byte holds the NUL) and return
+    /// them, or an empty span when the arena has no room left. The returned span
+    /// starts NUL-terminated, so it is safe to hand straight to `FitText`.
+    [[nodiscard]] std::span<char> Reserve(std::size_t maxLength) noexcept;
+
+    [[nodiscard]] std::size_t Used() const noexcept { return used_; }
+    [[nodiscard]] std::size_t Remaining() const noexcept { return kCapacity - used_; }
+
+private:
+    std::array<char, kCapacity> bytes_{};
+    std::size_t used_ = 0;
+};
+
+/// One laid-out panel line: the text to draw and the row it occupies, in screen
+/// pixels. `text` is NUL-terminated (it points either at the source storage, which
+/// the panels already keep NUL-terminated, or into the layout's `PanelScratch`),
+/// so `text.data()` is safe to hand to `DrawText`.
+struct PanelLine {
+    std::string_view text{};
+    Rect rect{};
+};
+
+/// What one panel's pure layout produced.
+struct PanelLayout {
+    /// Entries written into the caller's span, INCLUDING the "+N more" row.
+    std::size_t rows = 0;
+    /// Source rows that did not fit vertically. `Shown() + hidden` is always the
+    /// panel's total source row count.
+    std::size_t hidden = 0;
+    /// True when a "+N more" row was written as the last entry.
+    bool more = false;
+    /// Valid only when `more`: the "+N more" row (its `text` is "hidden"-derived).
+    PanelLine moreRow{};
+
+    /// Source rows actually on screen (the "+N more" row is not a source row).
+    [[nodiscard]] std::size_t Shown() const noexcept { return rows - (more ? 1u : 0u); }
+};
+
+/// Word-wrap `text` into at most `maxLines` lines, each at most `maxWidth` pixels
+/// wide by `TextWidthUpperBound`. Breaks on spaces; a single word wider than the
+/// line is split at a character boundary, never left over-width. Each line is
+/// copied into `scratch` (NUL-terminated) and published through `outLines[i]`; the
+/// return value is the number of lines written.
+///
+/// Only the LAST available line may be shortened, and then it is ellipsised with
+/// `FitText`, so wrapping never silently drops text: everything that does not fit
+/// on a full line moves to the next one, and a text that outgrows `maxLines` ends
+/// visibly with "...".
+[[nodiscard]] std::size_t WrapText(std::string_view text, int fontSize, float maxWidth,
+                                   std::size_t maxLines, PanelScratch& scratch,
+                                   std::span<std::string_view> outLines) noexcept;
 
 } // namespace nosp::render::example

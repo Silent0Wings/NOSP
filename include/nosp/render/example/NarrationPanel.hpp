@@ -14,9 +14,12 @@
 
 #include "raylib.h"
 
+#include "nosp/render/example/HudLayout.hpp"
+
 #include <array>
 #include <cstddef>
 #include <iosfwd>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -106,10 +109,42 @@ struct NarrationPanelStyle {
     int titleFontSize = 15;
     int textFontSize = 13;
     float lineHeight = 17.0f;
+
+    // --- geometry, shared by Draw and LayoutNarrationLines -------------------
+    // Both read these fields, so the pure layout and the drawn panel cannot
+    // disagree about where a row goes or how wide the text column is.
+    float padding = 8.0f;       // inner padding, left and right
+    float headerTop = 6.0f;     // y of the title, relative to `area.y`
+    float headerGap = 6.0f;     // gap between the title box and the first row
+    float bottomPadding = 4.0f; // left below the last row
 };
 
+/// The narration panel's pure layout: every sink line fitted to the text column
+/// (the `key` is kept, the value ellipsised), placed in reading order, and rows
+/// that do not fit vertically counted into a trailing `+N more` row.
+///
+/// `out` and `scratch` are caller-owned fixed storage, so this allocates nothing,
+/// calls no Raylib function and needs no window. A line that did not have to be
+/// shortened points straight at the sink's own (NUL-terminated) storage.
+[[nodiscard]] PanelLayout LayoutNarrationLines(const NarrationSink& sink, Rect area,
+                                               const NarrationPanelStyle& style,
+                                               std::span<PanelLine> out,
+                                               PanelScratch& scratch) noexcept;
+
+/// Fit one `key = value` narration line into `maxWidth`: the key is kept whole and
+/// the value is ellipsised into the width that is left. When even that cannot be
+/// done (the key alone overflows the column) the whole line is fitted with
+/// `FitText`, which keeps the start of the key and ends in "...". Returns the
+/// original view when nothing had to be shortened -- no copy in the common case --
+/// and otherwise a view into `scratch`, or an empty view when the scratch is
+/// exhausted. Never allocates, never calls Raylib.
+[[nodiscard]] std::string_view FitNarrationLine(std::string_view line, int fontSize,
+                                                float maxWidth,
+                                                PanelScratch& scratch) noexcept;
+
 /// Draws a `NarrationSink` inside `area`. No-op when no window is ready, so it
-/// is safe to call from a headless path.
+/// is safe to call from a headless path. Every line it draws comes from
+/// `LayoutNarrationLines`, so no glyph is ever cut by the column edge.
 class NarrationPanel {
 public:
     static void Draw(const NarrationSink& sink, Rectangle area,

@@ -1,7 +1,7 @@
 # Implementation Plan: Not-applicable invariants are reported as `n/a`, never counted as passes
 
 **Feature Name:** `invariant-not-applicable-status`
-**Plan Status:** 🟢 Completed
+**Plan Status:** 🟡 In progress — reopened 2026-10-07 by `followup-backlog-tick-correction` (tick re-derived `[ ]`: all sub-tasks green on the final run — `invariant_panel` 1/1, `verify_*` 13/14, E02 n/a = 115 — but "all CTests are green" fails at finalization (114/118 on the concurrently-edited tree) and HTP `I` remains open via `example-pfa-counts-pinned-all` — see the todo.md Result)
 **Opened:** 2026-10-07. This is the open remainder of audit `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md` **B2**: "mark non-applicable invariants `n/a`".
 
 **Target Files:**

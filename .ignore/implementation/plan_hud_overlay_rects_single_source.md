@@ -1,7 +1,7 @@
 # Implementation Plan: One source of truth for overlay geometry (draw what the collision test checks)
 
 **Feature Name:** `hud-overlay-rects-single-source`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 In Progress
 **Opened:** 2026-10-07 from audit `audits/audit_20261007-123036_...` **W1 + B1**.
 
 **Target Files:**

@@ -1,7 +1,7 @@
 # Implementation Plan: NOSPNeuralIndexDemo on bunny instances (retire the 500 random boxes)
 
 **Feature Name:** `neural-index-demo-bunny-instances`
-**Plan Status:** 🟢 Completed
+**Plan Status:** 🟢 Completed (tick re-derived 2026-10-07 by `followup-backlog-tick-correction`: all rows re-run green, HTP `E` closed by `neural-index-demo-frame-time-evidence` — see the todo.md Result)
 **Opened:** 2026-10-07. This is a residual from the audit remediation: `NOSPNeuralIndexDemo` is the last demo that builds its scene from synthetic geometry. It is split out of `neural-index-real-predictor` → `demo-on-bunny-instances`, so the scene fix can land as soon as `test-scene-generator` exists, without waiting for the predictor, the instance labeler or `runtime-inference-replay-runner`.
 
 **Target Files:**

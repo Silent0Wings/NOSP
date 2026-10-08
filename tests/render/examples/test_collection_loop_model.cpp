@@ -8,6 +8,7 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/StepPlayer.hpp"
 #include "nosp/render/example/models/CollectionLoopModel.hpp"
+#include "nosp/render/example/ExampleShell.hpp"
 
 #include <cstdio>
 #include <sstream>
@@ -18,6 +19,8 @@
 using nosp::render::example::CollectionLoopModel;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::StepPlayer;
+
+class NullView final : public nosp::render::example::IStepView { public: void Draw(const nosp::render::example::IStepModel&, const nosp::render::example::StepPlayer&, const nosp::render::example::NarrationSink&, const nosp::render::example::InvariantRegistry&) override {} };
 
 namespace {
 
@@ -176,5 +179,21 @@ int main() {
 
     std::printf("collection_loop_model: %d checks, %d failures, %zu level-0 steps walked\n",
                 g_checks, g_failures, model.StepCount(0));
+    {
+        using nosp::render::example::ExampleShell;
+        using nosp::render::example::ExampleShellConfig;
+        NullView view;
+        ExampleShellConfig config{};
+        config.title = "E06 Collection Loop";
+        config.exampleId = "e06_collection_loop";
+        char arg0[] = "nosp_ex_collection_loop";
+        char arg1[] = "--verify-all-levels";
+        char* argv[] = { arg0, arg1 };
+        std::ostringstream out;
+        std::ostringstream err;
+        const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
+        CHECK(rc == ExampleShell::kExitOk);
+        CHECK(out.str().find("VERIFY OK (40 steps, 200 checks: 169 pass, 0 red, 31 n/a, 2 level(s))") != std::string::npos);
+    }
     return (g_failures == 0) ? 0 : 1;
 }

@@ -11,6 +11,8 @@
 //     and the blocking backlog entry is named.
 
 #include "nosp/render/example/models/InferenceRebuildModel.hpp"
+#include <sstream>
+#include "nosp/render/example/ExampleShell.hpp"
 
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/InvariantPanel.hpp"
@@ -27,6 +29,8 @@ using nosp::render::example::InferenceRebuildModel;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::ScriptedPose;
 using nosp::render::example::StepPlayer;
+
+class NullView final : public nosp::render::example::IStepView { public: void Draw(const nosp::render::example::IStepModel&, const nosp::render::example::StepPlayer&, const nosp::render::example::NarrationSink&, const nosp::render::example::InvariantRegistry&) override {} };
 
 namespace {
 
@@ -305,5 +309,21 @@ int main() {
     TestLevelMapping();
 
     std::printf("inference_rebuild_model: %d checks, %d failures\n", g_checks, g_failures);
+    {
+        using nosp::render::example::ExampleShell;
+        using nosp::render::example::ExampleShellConfig;
+        NullView view;
+        ExampleShellConfig config{};
+        config.title = "E10 Inference Rebuild";
+        config.exampleId = "e10_inference_rebuild";
+        char arg0[] = "nosp_ex_inference_rebuild";
+        char arg1[] = "--verify-all-levels";
+        char* argv[] = { arg0, arg1 };
+        std::ostringstream out;
+        std::ostringstream err;
+        InferenceRebuildModel Model; const int rc = ExampleShell::RunWithStreams(2, argv, Model, view, config, &Model, out, err);
+        CHECK(rc == ExampleShell::kExitOk);
+        CHECK(out.str().find("VERIFY OK (42 steps, 504 checks: 469 pass, 0 red, 35 n/a, 2 level(s))") != std::string::npos);
+    }
     return (g_failures == 0) ? 0 : 1;
 }

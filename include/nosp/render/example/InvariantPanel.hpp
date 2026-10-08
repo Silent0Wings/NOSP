@@ -15,10 +15,13 @@
 
 #include "raylib.h"
 
+#include "nosp/render/example/HudLayout.hpp"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -131,14 +134,60 @@ private:
     bool overflow_ = false;
 };
 
+/// Geometry and colours of the invariant panel. `Draw` and `LayoutInvariantRows`
+/// read exactly the same fields, so the pure layout and the drawn panel cannot
+/// disagree about where a row goes or how wide the name and detail columns are.
+struct InvariantPanelStyle {
+    int titleFontSize = 15;
+    int rowFontSize = 13;
+    float padding = 8.0f;       // inner padding, left and right
+    float headerTop = 6.0f;     // y of the title, relative to `area.y`
+    float headerGap = 26.0f;    // gap under the title: reserves the auto-pause line
+    float bottomPadding = 4.0f; // left below the last row
+    float tagWidth = 38.0f;     // "[RED]" column; the name starts after it
+    float detailIndent = 44.0f; // the detail line is indented by this much
+    float nameLineHeight = 14.0f;   // name row to its first detail line
+    float detailLineHeight = 14.0f; // detail line to the next detail line
+    float rowGap = 2.0f;            // between two rows
+};
+
+/// Most detail lines one invariant row may occupy. A detail that outgrows them is
+/// ellipsised on the last line, so a long offending value is always visibly
+/// shortened rather than clipped.
+inline constexpr std::size_t kInvariantDetailMaxLines = 2;
+
+/// One laid-out invariant row: the fitted name, the wrapped detail lines (0 to
+/// `kInvariantDetailMaxLines`), the status the row is coloured by, and the row
+/// rectangle. `rect.h` grows with the number of detail lines.
+struct InvariantRowLayout {
+    std::string_view name{};
+    std::array<std::string_view, kInvariantDetailMaxLines> detail{};
+    std::size_t detailLines = 0;
+    CheckStatus status = CheckStatus::Fail;
+    Rect rect{};
+};
+
+/// The invariant panel's pure layout: names fitted to the name column, details
+/// word-wrapped to at most `kInvariantDetailMaxLines` lines, row heights growing
+/// with the wrap, and rows that do not fit vertically counted into a trailing
+/// `+N more` row. `out` and `scratch` are caller-owned fixed storage: no
+/// allocation, no Raylib call, no window.
+[[nodiscard]] PanelLayout LayoutInvariantRows(const InvariantRegistry& registry, Rect area,
+                                              const InvariantPanelStyle& style,
+                                              std::span<InvariantRowLayout> out,
+                                              PanelScratch& scratch) noexcept;
+
 /// Draws every result in registration order: green when it holds, red with the
 /// offending value when it does not. `failedStep` is the step the player
 /// auto-paused on (`StepPlayer::kNoStep` when nothing is red) and `flash` drives
-/// the attention pulse on the failing row. No-op without a window.
+/// the attention pulse on the failing row. No-op without a window. Every row it
+/// draws is one `LayoutInvariantRows` produced, so no name or detail is cut
+/// mid-glyph by the column edge.
 class InvariantPanel {
 public:
     static void Draw(const InvariantRegistry& registry, Rectangle area,
-                     std::size_t failedStep, bool flash);
+                     std::size_t failedStep, bool flash,
+                     const InvariantPanelStyle& style = {});
 };
 
 } // namespace nosp::render::example

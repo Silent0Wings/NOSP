@@ -1,7 +1,7 @@
 # Implementation Plan: Remove ViewerPresets' private camera writer and its inverted yaw convention
 
 **Feature Name:** `viewerpresets-orbit-adapter-unification`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Opened:** 2026-10-07 from audit `audits/audit_20261007-123036_...` **M1**.
 
 **Target Files:**
@@ -60,3 +60,48 @@
 - `yawRad` has a declared origin wherever it is used.
 - ViewerPresets pixels are unchanged.
 - The lint covers the name and is green.
+
+---
+
+## 7. Coordinator Addendum (2026-10-07, during Stage 2 execution)
+
+**Discovery:** extending the lint to `ApplyOrbit*` (per §4 Stage 2 Item 2) flags a SECOND
+pre-existing private +X writer the audit did not cover: `src/render/ViewpointRadarDemo.cpp:132-139`
+(`void ApplyOrbit(const OrbitState&, Camera3D&)`, demo-local `OrbitState {yaw, pitch, dist}`,
+own `HandleCameraInput`). It escaped audit M1 and the earlier migration because the lint's
+name list had no `ApplyOrbit*` entry.
+
+**Decision (coordinator):** migrate this writer too, under this plan, with the edit boundary
+temporarily expanded to include `src/render/ViewpointRadarDemo.cpp`. The two alternatives were
+rejected because §5 HTP row G requires **allowlist empty** and §6 requires **no private camera
+writer in any `*Demo.cpp`** — an allowlisted adapter fails both, and leaving the lint red fails G.
+
+**Verified safety facts (coordinator, before steering):**
+1. Its writer emits the same expression/operand order as the shared `YawOrigin::PlusX` branch,
+   with `cam.target = {0,0,0}` only.
+2. `cam.up`/`cam.fovy`/`cam.projection` are set once at `:268-271` (`{0,1,0}`, `45.0f`,
+   `CAMERA_PERSPECTIVE`) and never rewritten, so `ApplyOrbitCamera` writes identical values.
+3. `kPitchClamp = 1.45f` rad < 85° ⇒ `ClampOrbitPitch` is the identity in its reachable range.
+4. The demo has `--smoke` (registered `smoke_nosp_viewpoint_radar_demo`, no `NO_SMOKE`) but
+   **no** `--smoke-shot`, so its parity evidence is camera-field identity + smoke pass
+   before/after + the 10,000-state bit-exact oracle (no screenshot baseline exists).
+
+## 8. Completion Record (2026-10-07)
+
+- **Status: 🟢 Completed.** All §4 stages and §5 HTP rows executed; the coordinator
+  re-ran every gate independently: **7/7 CTests green** (`scene_draw_math`,
+  `demo_helper_duplication`, `demo_helper_duplication_selftest`, `viewer_presets`,
+  `viewpoint_radar`, `smoke_nosp_viewer_presets_demo`, `smoke_nosp_viewpoint_radar_demo`);
+  lint **exit 0, 0 hits, 0 allowlisted** with `demo_helper_allowlist.txt` untouched;
+  seeded violation → exit 1 naming exactly the seed; `yaw_origin_plusx_parity`
+  **10,000 states, 0 mismatches** (`==` per float vs. the verbatim legacy oracle,
+  suite total 1,954,194 checks / 0 failures); ViewerPresets smoke-shots
+  `vp_base_r1 == vp_base_r2 == vp_new == vp_final`, 172339 bytes, SHA256
+  `FBB514B4028528FBEB2EC60D5A443679EBE1F870B1AB9A93D3376A751C9F506B`; grep shows
+  **0 `ApplyOrbit*` definitions** under `src/**/*Demo.cpp`.
+- **Deviation D2 (approved):** `ApplyOrbitCamera` is a single **header-inline**
+  definition in `SceneDraw.hpp` (body removed from `SceneDraw.cpp`) instead of adding
+  `LIBS nosp_example_framework raylib` at `CMakeLists.txt:935`, because
+  `nosp_viewpoint_radar_demo` links raylib only and `CMakeLists.txt` is concurrently
+  modified by another task. One implementation, no behaviour change (all targets build
+  with zero warnings).

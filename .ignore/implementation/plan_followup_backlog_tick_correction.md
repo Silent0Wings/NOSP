@@ -1,7 +1,7 @@
 # Implementation Plan: Correct the premature ticks on the 2026-10-07 follow-up entries
 
 **Feature Name:** `followup-backlog-tick-correction`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (2026-10-07 — Stages 1–3 applied; see the todo.md Result)
 **Opened:** 2026-10-07 from audit `audits/audit_20261007-123036_...` **W3**.
 
 **Target Files:** `.ignore/todo/todo.md` (follow-ups block + `test-scene-generator` + two cross-links), `.ignore/todo/todo_raylib_integration.md` (mirrors), the four `plan_*.md` status lines.

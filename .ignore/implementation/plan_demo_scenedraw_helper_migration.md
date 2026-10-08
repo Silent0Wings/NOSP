@@ -1,7 +1,7 @@
 # Implementation Plan: Migrate the legacy demos' duplicated draw/orbit helpers onto SceneDraw
 
 **Feature Name:** `demo-scenedraw-helper-migration`
-**Plan Status:** 🟢 Completed
+**Plan Status:** 🟡 In progress — reopened 2026-10-07 by `followup-backlog-tick-correction` (tick re-derived `[ ]`: the Done-when's "full CTest is green" fails on the concurrently-edited tree and `smoke-shot-baseline` awaits a fresh capture run; `migrate-12-demos` was ticked after `viewerpresets-orbit-adapter-unification` closed — see the todo.md Result)
 **Opened:** 2026-10-07. This is the open remainder of audit `audits/audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md` **W4**, and the separate entry for `pipeline-stage-examples` → `migrate-existing-demos-to-scenedraw`.
 
 **Target Files:**

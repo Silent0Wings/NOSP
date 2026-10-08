@@ -1,16 +1,37 @@
 // test_example_overlay_layout.cpp -- the per-example overlay collision test.
 //
-// plan_example_hud_overlay_layout.md Stage 3 Item 2 / HTP row G. Headless and
-// Raylib-free: it drives the SAME pure overlay functions the example views call
-// (via `IStepView::OverlayRects`, see `include/nosp/render/example/OverlayLayout.hpp`)
-// over a resolution x panel-visibility grid and asserts, for all 12 pipeline
-// examples, that every declared overlay rectangle:
+// plan_example_hud_overlay_layout.md Stage 3 Item 2 / HTP row G, extended by
+// plan_hud_overlay_rects_single_source.md Stage 3 (ticket
+// `hud-overlay-rects-single-source`).
+//
+// Headless and Raylib-free: it drives the SAME pure overlay functions the example
+// views call (via `IStepView::OverlayRects`, see
+// `include/nosp/render/example/OverlayLayout.hpp`) over a resolution grid and
+// asserts, for all 12 pipeline examples, that every declared overlay rectangle:
 //   * lies inside the screen;
 //   * intersects no reserved shell region (except `redBanner`, which the shell
 //     draws AFTER the view, covering any topBand overlay while a banner shows);
-//   * intersects no other overlay rectangle of the same example.
-// It also pins the seeded regression: E02's OLD `{12, 34, 330, 22}` box overlaps
-// the shell's function line, while the new slot-placed box does not.
+//   * intersects no other overlay rectangle of the same example, EXCEPT its own
+//     parent box -- a text rect is inside the box it names by construction;
+//   * TEXT: when it names a `parent`, lies entirely inside that parent's rect.
+//
+// That last check is the one this ticket adds. The E09 "unavailable" panel
+// declared a box but drew text far wider than it -- running under the invariant
+// column -- and the old test still passed, because it only ever compared box
+// geometry and the box itself was fine. `TestSeededE09Overflow` pins the fix by
+// showing the same check REJECTS the unfitted string, so the assertion has teeth
+// rather than being satisfied by a clamp inside the declaration helper.
+//
+// Seeded regressions carried by this file:
+//   * E02's OLD `{12, 34, 330, 22}` box overlaps the shell's function line,
+//     while the new slot-placed box does not;
+//   * E02's tour inset must be inside the scene column it is declared in (it used
+//     to be declared inset-and-clamped but drawn at the raw column, unclamped);
+//   * E12's OLD `left + 200` fixed-offset memory bar lands inside the
+//     "mismatches" cell (plan_e12_backend_table_column_layout.md Stage 3), so the
+//     old layout FAILS the intra-overlay "no cell intersects a bar" assertion the
+//     new column layout passes;
+//   * E09's unfitted "unavailable" line must FAIL text containment.
 
 #include "nosp/render/example/HudLayout.hpp"
 #include "nosp/render/example/OverlayLayout.hpp"
@@ -20,23 +41,48 @@
 #include <span>
 #include <string_view>
 
+using nosp::render::example::CameraRaysOverlayLines;
 using nosp::render::example::CameraRaysOverlayRects;
+using nosp::render::example::CandidateSweepLines;
 using nosp::render::example::CandidateSweepOverlayRects;
 using nosp::render::example::CollectionLoopOverlayRects;
+using nosp::render::example::CollectionLoopParityLines;
+using nosp::render::example::CollectionLoopRecordLines;
+using nosp::render::example::CompareBackendsLines;
 using nosp::render::example::CompareBackendsOverlayRects;
+using nosp::render::example::CompareBackendsRow;
 using nosp::render::example::ComputeHudLayout;
+using nosp::render::example::Contains;
+using nosp::render::example::FibonacciOrbitOverlayLines;
 using nosp::render::example::FibonacciOrbitOverlayRects;
+using nosp::render::example::FitText;
+using nosp::render::example::ForcedBuildTraverseLines;
 using nosp::render::example::ForcedBuildTraverseOverlayRects;
+using nosp::render::example::HeadroomAuditBarLine;
+using nosp::render::example::HeadroomAuditCsvLine;
 using nosp::render::example::HeadroomAuditOverlayRects;
+using nosp::render::example::HeadroomAuditProgressLine;
+using nosp::render::example::HeadroomAuditShellLines;
+using nosp::render::example::HeadroomAuditTitleLine;
+using nosp::render::example::HeadroomAuditVerdictLine;
 using nosp::render::example::HudLayout;
+using nosp::render::example::InferenceRebuildLines;
 using nosp::render::example::InferenceRebuildOverlayRects;
+using nosp::render::example::Inset;
+using nosp::render::example::InstanceCullingLines;
 using nosp::render::example::InstanceCullingOverlayRects;
 using nosp::render::example::Intersects;
+using nosp::render::example::MeshAssetBadgeLines;
 using nosp::render::example::MeshAssetOverlayRects;
 using nosp::render::example::NamedRect;
 using nosp::render::example::Rect;
+using nosp::render::example::SplitGalleryForwardSlideLines;
 using nosp::render::example::SplitGalleryOverlayRects;
+using nosp::render::example::SplitGalleryRankingLines;
+using nosp::render::example::SplitGalleryUnavailableLines;
 using nosp::render::example::TrainingReplayOverlayRects;
+using nosp::render::example::TrainingReplayPanelLines;
+using nosp::render::example::TrainingReplayProvenanceLines;
 
 namespace {
 
@@ -60,7 +106,26 @@ bool ZeroRect(const Rect& r) {
     return r.w <= 0.0f || r.h <= 0.0f;
 }
 
-// Check one example's declared overlay set against the layout.
+/// The declared rect named `name`, or nullptr.
+const Rect* FindRect(std::span<const NamedRect> rects, std::string_view name) {
+    for (const NamedRect& r : rects) {
+        if (r.name == name) return &r.rect;
+    }
+    return nullptr;
+}
+
+/// True when some text rect escapes the box it names. The E09 regression is
+/// seeded against this exact predicate.
+bool AnyTextEscapesBox(std::span<const NamedRect> rects) {
+    for (const NamedRect& r : rects) {
+        if (r.parent.empty()) continue;
+        const Rect* box = FindRect(rects, r.parent);
+        if (box == nullptr || !Contains(*box, r.rect)) return true;
+    }
+    return false;
+}
+
+/// Check one example's declared overlay set against the layout and itself.
 void CheckOverlays(const char* example, std::span<const NamedRect> rects, const HudLayout& l) {
     const std::span<const Rect> reserved = l.Reserved();
     for (std::size_t i = 0; i < rects.size(); ++i) {
@@ -85,23 +150,142 @@ void CheckOverlays(const char* example, std::span<const NamedRect> rects, const 
             }
         }
 
-        // No intersection with another overlay of the same example.
+        // TEXT: a declared text rect must stay inside the box it names.
+        if (!a.parent.empty()) {
+            const Rect* box = FindRect(rects, a.parent);
+            if (box == nullptr) {
+                ++g_failures;
+                std::fprintf(stderr, "FAIL %s: text '%s' names an undeclared box '%.*s'\n",
+                             example, a.name.data(), static_cast<int>(a.parent.size()),
+                             a.parent.data());
+            } else if (!Contains(*box, a.rect)) {
+                ++g_failures;
+                std::fprintf(stderr,
+                             "FAIL %s: TEXT OVERFLOW '%s' {%.1f,%.1f,%.1f,%.1f} escapes its box "
+                             "'%.*s' {%.1f,%.1f,%.1f,%.1f} at %gx%g\n",
+                             example, a.name.data(), a.rect.x, a.rect.y, a.rect.w, a.rect.h,
+                             static_cast<int>(a.parent.size()), a.parent.data(), box->x, box->y,
+                             box->w, box->h, static_cast<double>(l.width),
+                             static_cast<double>(l.height));
+            }
+        }
+
+        // No intersection with another overlay of the same example -- except the
+        // parent/child pair, which is nested by design.
         for (std::size_t j = i + 1; j < rects.size(); ++j) {
-            if (Intersects(a.rect, rects[j].rect)) {
+            const NamedRect& b = rects[j];
+            if (a.parent == b.name || b.parent == a.name) continue;
+            if (Intersects(a.rect, b.rect)) {
                 ++g_failures;
                 std::fprintf(stderr, "FAIL %s: overlays '%s' and '%s' intersect at %gx%g\n",
-                             example, a.name.data(), rects[j].name.data(),
+                             example, a.name.data(), b.name.data(),
                              static_cast<double>(l.width), static_cast<double>(l.height));
             }
         }
     }
 }
 
+// --- fixtures ---------------------------------------------------------------
+// The grid drives short, representative strings: a frame in which every line is
+// comfortably inside its box. The overflow case is covered by
+// TestSeededE09Overflow, which proves the containment check rejects a line the
+// view failed to fit.
+
+constexpr std::string_view kLevelShort = "level 'per-pose'  R 1.23  poses 64";
+
+/// Fixed, non-overlapping string storage so several fitted lines can coexist.
+struct FitArena {
+    std::array<std::array<char, 256>, 12> rows{};
+    std::size_t next = 0;
+    std::span<char> Take() {
+        const std::size_t i = next % rows.size();
+        ++next;
+        return std::span<char>(rows[i]);
+    }
+};
+
+constexpr CompareBackendsRow kE12Steps[3][4] = {
+    { { "BruteForce", "4286", "0", 0.25f, 0.10f },
+      { "UniformGrid", "4286", "0", 0.55f, 0.35f },
+      { "Octree", "4286", "0", 0.40f, 0.20f },
+      { "BVH", "4286", "0", 0.30f, 0.15f } },
+    { { "BruteForce", "4286", "0", 1.00f, 1.00f },
+      { "UniformGrid", "4286", "0", 1.00f, 1.00f },
+      { "Octree", "4286", "0", 1.00f, 1.00f },
+      { "BVH", "4286", "0", 1.00f, 1.00f } },
+    { { "BruteForce", "4286", "0", 1.00f, 1.00f },
+      { "UniformGrid", "4286", "42", 0.62f, 0.44f },
+      { "Octree", "4286", "12345", 0.51f, 0.37f },
+      { "BVH", "4286", "7", 0.33f, 0.29f } },
+};
+
+constexpr std::string_view kE12Summary = "view 6/11   instances 4968";
+constexpr std::string_view kE12Parity = "oracle parity: EXACT";
+
+/// True for the E12 rects the intra-overlay cell/bar assertion governs.
+bool IsE12CellOrBar(std::string_view name) {
+    return name.starts_with("e12.cell.") || name.starts_with("e12.bar.");
+}
+
+CompareBackendsLines E12LinesFixture() {
+    return CompareBackendsLines{
+        std::array<std::string_view, 5>{ "backend", "visible", "mismatches", "memory",
+                                         "mean query" },
+        kE12Summary, kE12Parity, "unavailable: comparison-harness"
+    };
+}
+
+/// The E09 panel lines, `FitText`-ed against the boxes they will be declared in.
+///
+/// Two passes: the first call publishes the boxes (with empty text), then each
+/// line is fitted to ITS OWN declared box width -- exactly what the view does --
+/// and the function is called again. Fitting against the declared width rather
+/// than a number copied into the test is the point: the test holds no second copy
+/// of the geometry.
+std::size_t TrainingReplayFitted(bool curveAvailable, bool radarAvailable,
+                                 const TrainingReplayPanelLines& curveRaw,
+                                 const TrainingReplayPanelLines& radarRaw,
+                                 const HudLayout& layout, std::span<NamedRect> out,
+                                 FitArena& arena) {
+    using nosp::render::example::training_replay_overlay::kCurve;
+    using nosp::render::example::training_replay_overlay::kCurveUnavailable;
+    using nosp::render::example::training_replay_overlay::kProvenance;
+    using nosp::render::example::training_replay_overlay::kRadar;
+    using nosp::render::example::training_replay_overlay::kRadarUnavailable;
+
+    const TrainingReplayProvenanceLines prov{ "PROVENANCE MATCH", "chain resolves",
+                                              "dataset 0123abcd" };
+    std::array<NamedRect, 16> probe{};
+    TrainingReplayOverlayRects(curveAvailable, radarAvailable, TrainingReplayPanelLines{},
+                               TrainingReplayPanelLines{}, prov, layout, probe);
+
+    const std::string_view curveName = curveAvailable ? kCurve : kCurveUnavailable;
+    const std::string_view radarName = radarAvailable ? kRadar : kRadarUnavailable;
+    const Rect* cb = FindRect(probe, curveName);
+    const Rect* rb = FindRect(probe, radarName);
+    if (cb == nullptr || rb == nullptr) return 0;
+
+    TrainingReplayPanelLines curve{};
+    const float cw = cb->w - 16.0f;
+    curve.title = FitText(curveRaw.title, curveAvailable ? 13 : 14, cw, arena.Take());
+    curve.detail = FitText(curveRaw.detail, curveAvailable ? 11 : 12, cw, arena.Take());
+    curve.status = FitText(curveRaw.status, curveAvailable ? 11 : 12, cw, arena.Take());
+
+    TrainingReplayPanelLines radar{};
+    const float rw = rb->w - 16.0f;
+    radar.title = FitText(radarRaw.title, radarAvailable ? 13 : 14, rw, arena.Take());
+    radar.detail = FitText(radarRaw.detail, radarAvailable ? 12 : 12, rw, arena.Take());
+    radar.status = FitText(radarRaw.status, 12, rw, arena.Take());
+
+    return TrainingReplayOverlayRects(curveAvailable, radarAvailable, curve, radar, prov, layout,
+                                      out);
+}
+
 void TestGrid() {
     const float widths[] = { 960.0f, 1280.0f, 1600.0f, 1920.0f, 2560.0f };
     const float heights[] = { 540.0f, 720.0f, 900.0f, 1080.0f, 1440.0f };
 
-    std::array<NamedRect, 16> out;
+    std::array<NamedRect, 80> out;
 
     for (const float W : widths) {
         for (const float H : heights) {
@@ -109,103 +293,307 @@ void TestGrid() {
             // configuration where an overlay can collide with a shell panel. The
             // slot geometry for both visibility states is covered by test_hud_layout.
             const HudLayout l = ComputeHudLayout(W, H, false);
+            const auto spanOf = [&](std::size_t n) {
+                return std::span<const NamedRect>(out.data(), n);
+            };
 
-                const auto spanOf = [&](std::size_t n) {
-                    return std::span<const NamedRect>(out.data(), n);
-                };
+            const MeshAssetBadgeLines e01{ "SHA-256 verified", "stage 5/5  hashed",
+                                           "sha256 0123abcd", "4968 vertices / 9936 tris",
+                                           "radius 1.00" };
+            CheckOverlays("e01", spanOf(MeshAssetOverlayRects(e01, l, out)), l);
 
-                CheckOverlays("e01", spanOf(MeshAssetOverlayRects(l, out)), l);
+            const FibonacciOrbitOverlayLines e02{ "unavailable: orbit-sampling",
+                                                  "min nearest-neighbour spacing (deg)",
+                                                  "iter 12  min 41.2 deg",
+                                                  "inset: view through tour pose", kLevelShort };
+            CheckOverlays("e02", spanOf(FibonacciOrbitOverlayRects(0u, e02, l, out)), l);
+            // The tour inset only appears at level 2.
+            CheckOverlays("e02-tour", spanOf(FibonacciOrbitOverlayRects(2u, e02, l, out)), l);
 
-                CheckOverlays("e02", spanOf(FibonacciOrbitOverlayRects(
-                                         0u,
-                                         "level 'per-pose'  R 1.2345  poses 64  relaxSeed 1337",
-                                         l, out)),
-                              l);
-                // The tour inset only appears at level 2.
-                CheckOverlays("e02-tour", spanOf(FibonacciOrbitOverlayRects(
-                                              2u,
-                                              "level 'per-pose-tour'  R 1.2345  poses 64  relaxSeed 1337",
-                                              l, out)),
-                              l);
+            const CameraRaysOverlayLines e03{ "8 x 8 = 64 rays", "revealed hits 41",
+                                              "hit set == oracle EXACT", "BVH 15 nodes" };
+            CheckOverlays("e03", spanOf(CameraRaysOverlayRects(e03, l, out)), l);
 
-                CheckOverlays("e03", spanOf(CameraRaysOverlayRects(l, out)), l);
+            const CandidateSweepLines e04{ "guard rejected: +infinity (below threshold)",
+                                           "cost curve: 16/16 candidates",
+                                           "unavailable: split-family-registry",
+                                           "no substitute family is drawn or scored" };
+            CheckOverlays("e04", spanOf(CandidateSweepOverlayRects(true, e04, l, out)), l);
 
-                CheckOverlays(
-                    "e04", spanOf(CandidateSweepOverlayRects(
-                               true,
-                               "guard rejected: +infinity (child below the 5% balance threshold)",
-                               l, out)),
-                    l);
+            ForcedBuildTraverseLines e05{};
+            e05.rows[0] = "sah root plane: axis 0 d=0.5";
+            e05.rows[1] = "SAH-root parity: 15/15 nodes";
+            e05.rows[2] = "slot contract: 0 violations";
+            e05.rows[3] = "build level 2 / 3, revealed 15";
+            e05.rows[4] = "walk 120 box + 40 tri tests";
+            e05.rows[5] = "real path: BuildDefaultSAH";
+            CheckOverlays("e05", spanOf(ForcedBuildTraverseOverlayRects(e05, l, out)), l);
 
-                CheckOverlays("e05", spanOf(ForcedBuildTraverseOverlayRects(l, out)), l);
-                CheckOverlays("e06", spanOf(CollectionLoopOverlayRects(16, l, out)), l);
+            const std::array<std::string_view, 4> recordRows{ "pose 1/8   sub-step 1/4",
+                                                              "rays 64",
+                                                              "sah baseline 0.512",
+                                                              "candidates 16 / 16 valid" };
+            const std::array<std::string_view, 8> digits{ "4", "2", "8", "6",
+                                                          "1", "2", "3", "4" };
+            const CollectionLoopRecordLines e06r{ recordRows };
+            const CollectionLoopParityLines e06p{ "parity", digits };
+            CheckOverlays("e06", spanOf(CollectionLoopOverlayRects(e06r, e06p, l, out)), l);
 
-                CheckOverlays("e07",
-                              spanOf(SplitGalleryOverlayRects(
-                                  "pose 16/16   candidate #172   ',' / '.' scrub the ranking", l,
-                                  out)),
-                              l);
+            const std::array<std::string_view, 3> rankRows{ " 1. #  1 axis       t=0.500",
+                                                            " 2. #  2 axis       t=0.250",
+                                                            " 3. #  3 view-depth t=0.750" };
+            const std::array<std::string_view, 2> slideRows{ "slide  1  t=0.500  cost  120.0",
+                                                             "slide  2  t=0.250  cost  130.0" };
+            const SplitGalleryUnavailableLines e07u{ "unavailable: split-family-registry",
+                                                     "family gallery: 0 families registered",
+                                                     "no substitute family is drawn or scored" };
+            const SplitGalleryRankingLines e07r{ "candidate ranking (cost, ascending)", rankRows };
+            const SplitGalleryForwardSlideLines e07f{ "view-depth forward slide", slideRows };
+            CheckOverlays("e07",
+                          spanOf(SplitGalleryOverlayRects(
+                              e07u, e07r, e07f, "pose 1/16   candidate #1   ',' / '.' scrub", l,
+                              out)),
+                          l);
 
-                CheckOverlays("e08", spanOf(HeadroomAuditOverlayRects(true, l, out)), l);
+            std::array<HeadroomAuditBarLine, 4> bars{};
+            bars[0] = HeadroomAuditBarLine{ "oracle (per-view best cell)", "0.999876", 0.5f };
+            bars[1] = HeadroomAuditBarLine{ "best constant cell", "0.999901", 0.6f };
+            bars[2] = HeadroomAuditBarLine{ "spatial median", "0.999912", 0.7f };
+            bars[3] = HeadroomAuditBarLine{ "random finite cell", "1.000000", 0.8f };
+            std::array<std::string_view, 6> shellRows{};
+            for (std::string_view& r : shellRows) r = "  shell  oracle 0.999  LEARNABLE";
+            const HeadroomAuditTitleLine e08t{ "headroom audit: C / C_SAH per row" };
+            const HeadroomAuditProgressLine e08p{ "views accumulated 8 / 16", 0.5f };
+            const HeadroomAuditVerdictLine e08v{ "VERDICT: LEARNABLE -- gain 4.1 %" };
+            const HeadroomAuditCsvLine e08c{ "reference ok   raw |diff| 1.0e-09" };
+            const HeadroomAuditShellLines e08s{ "camera-distance shells:", shellRows };
+            CheckOverlays("e08",
+                          spanOf(HeadroomAuditOverlayRects(e08t, bars, e08p, e08v, e08c, &e08s, l,
+                                                           out)),
+                          l);
+            CheckOverlays("e08-noshells",
+                          spanOf(HeadroomAuditOverlayRects(e08t, bars, e08p, e08v, e08c, nullptr,
+                                                           l, out)),
+                          l);
 
-                CheckOverlays("e09", spanOf(TrainingReplayOverlayRects(true, true, l, out)), l);
-                CheckOverlays("e09-unavailable",
-                              spanOf(TrainingReplayOverlayRects(false, false, l, out)), l);
+            // E09 -- the real, long "unavailable" strings, fitted to their boxes.
+            FitArena arena{};
+            const TrainingReplayPanelLines curveRaw{
+                "epoch series unavailable for this run",
+                "no curve is drawn: the run has no per-epoch metrics rows",
+                "run status 'partial', epochs_run 0"
+            };
+            const TrainingReplayPanelLines radarRaw{
+                "held-out predictions unavailable",
+                "no predictions are drawn: no exported CSV names this run's checkpoint", "-"
+            };
+            CheckOverlays("e09-unavailable",
+                          spanOf(TrainingReplayFitted(false, false, curveRaw, radarRaw, l, out,
+                                                      arena)),
+                          l);
+            CheckOverlays("e09",
+                          spanOf(TrainingReplayFitted(true, true, curveRaw, radarRaw, l, out,
+                                                      arena)),
+                          l);
 
-                CheckOverlays(
-                    "e10", spanOf(InferenceRebuildOverlayRects(
-                               true,
-                               "unavailable: runtime-inference-replay-runner (no bound Model 1 ONNX)",
-                               l, out)),
-                    l);
+            const InferenceRebuildLines e10{
+                "scripted path: static | slow orbit | fast orbit",
+                "frame 12 / 95   phase 'fast orbit'   gate hold",
+                "unavailable: runtime-inference-replay-runner"
+            };
+            CheckOverlays("e10", spanOf(InferenceRebuildOverlayRects(true, e10, l, out)), l);
 
-                CheckOverlays(
-                    "e11",
-                    spanOf(InstanceCullingOverlayRects(
-                        "instances 4968   visible 812   culled 4156   axis mismatches 0   "
-                        "view-depth mismatches 0",
-                        "view 13/23   sub-volume accepted   frustum corners outside planes 0",
-                        "oracle parity (BruteForceIndex): EXACT  [0 / 23 views]", true,
-                        "unavailable: test-scene-generator   unavailable: neural-index-real-predictor",
-                        l, out)),
-                    l);
+            const InstanceCullingLines e11{ "instances 4968   visible 812   culled 4156",
+                                            "view 13/23   sub-volume accepted",
+                                            "oracle parity (BruteForceIndex): EXACT",
+                                            "unavailable: test-scene-generator" };
+            CheckOverlays("e11", spanOf(InstanceCullingOverlayRects(true, e11, l, out)), l);
 
-                CheckOverlays(
-                    "e12", spanOf(CompareBackendsOverlayRects(
-                               true, "unavailable: comparison-harness (no scenario catalogue)", l,
-                               out)),
-                    l);
+            const CompareBackendsLines e12 = E12LinesFixture();
+            CheckOverlays("e12",
+                          spanOf(CompareBackendsOverlayRects(true, e12, kE12Steps[1], l, out)), l);
         }
     }
 }
 
+/// The seeded regression this ticket exists for.
+///
+/// `TrainingReplayOverlayRects` measures whatever string it is handed. When the
+/// view handed it the RAW, unfitted "unavailable" line -- what the shipped E09 did
+/// before this change -- the declared text rect ran far past its panel, under the
+/// invariant column, and the old test still passed. The check must reject that; if
+/// it accepts it, the containment assertion is vacuous and the defect could return
+/// unnoticed.
+void TestSeededE09Overflow() {
+    const HudLayout l = ComputeHudLayout(1280.0f, 720.0f, false);
+    std::array<NamedRect, 32> out{};
+    const TrainingReplayProvenanceLines prov{ "PROVENANCE MATCH", "chain resolves",
+                                              "dataset 0123abcd" };
+
+    // (a) UNFITTED: the raw strings, passed straight through as the bug did.
+    const TrainingReplayPanelLines rawCurve{
+        "epoch series unavailable for this run",
+        "no curve is drawn: the run has no per-epoch metrics rows, so this panel explains why "
+        "and reports the run summary instead of drawing a substitute curve",
+        "run status 'partial', epochs_run 0"
+    };
+    const TrainingReplayPanelLines rawRadar{ "held-out predictions unavailable",
+                                             "no predictions are drawn: no exported CSV names "
+                                             "this run's checkpoint",
+                                             "-" };
+    const std::size_t rawN = TrainingReplayOverlayRects(false, false, rawCurve, rawRadar, prov, l,
+                                                        out);
+    CHECK(rawN > 0);
+    CHECK(AnyTextEscapesBox(std::span<const NamedRect>(out.data(), rawN)));
+
+    // (b) FITTED: the same lines through the view's own pipeline. Every text rect
+    //     is now inside its box, so the check passes.
+    FitArena arena{};
+    const std::size_t fitN =
+        TrainingReplayFitted(false, false, rawCurve, rawRadar, l, out, arena);
+    CHECK(fitN > 0);
+    CHECK(!AnyTextEscapesBox(std::span<const NamedRect>(out.data(), fitN)));
+}
+
+/// plan_example_hud_overlay_layout.md: the OLD hardcoded E02 box sat on the shell's
+/// function line. Kept as the standing regression for that fix.
 void TestSeededE02Regression() {
     const HudLayout l = ComputeHudLayout(1280.0f, 720.0f, false);
 
-    // The OLD hardcoded box sat on the shell's function line.
     const Rect oldBox{ 12.0f, 34.0f, 330.0f, 22.0f };
     CHECK(Intersects(oldBox, l.functionLine));
 
-    // The new topBand box does not.
-    std::array<NamedRect, 8> out;
-    const std::size_t n = FibonacciOrbitOverlayRects(
-        0u, "level 'per-pose'  R 1.2345  poses 64  relaxSeed 1337", l, out);
-    bool foundUnavailable = false;
-    for (std::size_t i = 0; i < n; ++i) {
-        if (out[i].name == "e02.unavailable") {
-            foundUnavailable = true;
-            CHECK(!Intersects(out[i].rect, l.functionLine));
-            CHECK(!Intersects(out[i].rect, l.statusLine));
+    std::array<NamedRect, 32> out{};
+    const FibonacciOrbitOverlayLines e02{ "unavailable: orbit-sampling",
+                                          "min nearest-neighbour spacing (deg)",
+                                          "iter 12  min 41.2 deg", "inset: view through tour pose",
+                                          kLevelShort };
+    const std::size_t n = FibonacciOrbitOverlayRects(0u, e02, l, out);
+    const Rect* box = FindRect(std::span<const NamedRect>(out.data(), n), "e02.unavailable");
+    CHECK(box != nullptr);
+    if (box != nullptr) {
+        CHECK(!Intersects(*box, l.functionLine));
+        CHECK(!Intersects(*box, l.statusLine));
+    }
+}
+
+/// The E02 tour inset is the OTHER half of this ticket: it used to be DECLARED
+/// inset-by-8 and clamped but DRAWN at the raw scene column, unclamped, with a
+/// different height. There is now exactly one rect; assert it stays inside the
+/// scene column it claims, so the drawn rect cannot leave the slot.
+void TestE02TourInsetContained() {
+    for (const float W : { 960.0f, 1280.0f, 1920.0f }) {
+        const HudLayout l = ComputeHudLayout(W, 720.0f, false);
+        std::array<NamedRect, 32> out{};
+        const FibonacciOrbitOverlayLines e02{ "unavailable: orbit-sampling",
+                                              "min nearest-neighbour spacing (deg)",
+                                              "iter 12  min 41.2 deg",
+                                              "inset: view through tour pose", kLevelShort };
+        const std::size_t n = FibonacciOrbitOverlayRects(2u, e02, l, out);
+        const Rect* inset = FindRect(std::span<const NamedRect>(out.data(), n), "e02.tour-inset");
+        CHECK(inset != nullptr);
+        if (inset != nullptr) {
+            const Rect scene = Inset(l.sceneRect, 8.0f);
+            CHECK(Contains(scene, *inset));
         }
     }
-    CHECK(foundUnavailable);
+}
+
+// Stage 3 Item 1 (plan_e12_backend_table_column_layout.md): intra-overlay
+// non-overlap for E12's cells and bars -- no cell may intersect another cell or a
+// bar (bars pairwise too), over a grid of 5 widths x 4 backends x 3 steps.
+// Failure lines name both rects.
+void CheckE12CellBarOverlap(const HudLayout& l, std::span<const CompareBackendsRow> rows,
+                            int step) {
+    std::array<NamedRect, 48> out;
+    const CompareBackendsLines lines = E12LinesFixture();
+    const std::size_t n = CompareBackendsOverlayRects(false, lines, rows, l, out);
+    for (std::size_t i = 0; i < n; ++i) {
+        if (!IsE12CellOrBar(out[i].name)) continue;
+        CHECK(InsideScreen(out[i].rect, l));
+        for (std::size_t j = i + 1; j < n; ++j) {
+            if (!IsE12CellOrBar(out[j].name)) continue;
+            ++g_checks;
+            if (Intersects(out[i].rect, out[j].rect)) {
+                ++g_failures;
+                std::fprintf(stderr,
+                             "FAIL e12 intra-overlay step %d: '%s' {%.1f,%.1f,%.1f,%.1f} "
+                             "intersects '%s' {%.1f,%.1f,%.1f,%.1f} at %gx%g\n",
+                             step, out[i].name.data(), out[i].rect.x, out[i].rect.y,
+                             out[i].rect.w, out[i].rect.h, out[j].name.data(), out[j].rect.x,
+                             out[j].rect.y, out[j].rect.w, out[j].rect.h,
+                             static_cast<double>(l.width), static_cast<double>(l.height));
+            }
+        }
+    }
+}
+
+void TestE12IntraOverlayCells() {
+    const float widths[] = { 960.0f, 1280.0f, 1600.0f, 1920.0f, 2560.0f };
+    const float heights[] = { 540.0f, 720.0f, 900.0f, 1080.0f, 1440.0f };
+    for (const float W : widths) {
+        for (const float H : heights) {
+            const HudLayout l = ComputeHudLayout(W, H, false);
+            for (int step = 0; step < 3; ++step) {
+                CheckE12CellBarOverlap(l, kE12Steps[step], step);
+            }
+        }
+    }
+}
+
+void TestSeededE12Regression() {
+    // The OLD E12 layout drew each row as ONE formatted text line at `left =
+    // slot.x` and placed the memory bar at the fixed offset `left + 200` (and the
+    // latency bar at `left + 300`). At 1280x720 the new column layout puts the
+    // row-0 "mismatches" cell at [slot.x + 200, slot.x + 300), so the OLD bar lands
+    // on the digits.
+    //
+    // The seeded assertion below IS the new rule evaluated on the old bar: "no cell
+    // rect intersects a bar rect". It must report a violation for the old placement
+    // (so re-applying the old layout FAILS this test), while the new column-derived
+    // bar passes the same rule.
+    const HudLayout l = ComputeHudLayout(1280.0f, 720.0f, false);
+    const Rect slot = Inset(l.sceneRect, 8.0f);
+    std::array<NamedRect, 48> out;
+    const CompareBackendsLines lines = E12LinesFixture();
+    const std::size_t n = CompareBackendsOverlayRects(false, lines, kE12Steps[1], l, out);
+
+    Rect mismatchesCell{};
+    Rect memoryBar{};
+    Rect latencyBar{};
+    for (std::size_t i = 0; i < n; ++i) {
+        if (out[i].name == "e12.cell.r0.mismatches") mismatchesCell = out[i].rect;
+        if (out[i].name == "e12.bar.r0.memory") memoryBar = out[i].rect;
+        if (out[i].name == "e12.bar.r0.latency") latencyBar = out[i].rect;
+    }
+    CHECK(mismatchesCell.w > 0.0f);
+    CHECK(memoryBar.w > 0.0f);
+    CHECK(latencyBar.w > 0.0f);
+
+    // Row 0 is drawn at slot.y + 22 (the header band), bar y = row + 1, bar height
+    // 11 -- exactly the literals the old code used.
+    const float rowY0 = slot.y + 22.0f;
+    const Rect oldMemoryBar{ slot.x + 200.0f, rowY0 + 1.0f, 90.0f, 11.0f };
+    const Rect oldLatencyBar{ slot.x + 300.0f, rowY0 + 1.0f, 90.0f, 11.0f };
+
+    // OLD layout FAILS the new intra-overlay rule (a cell intersects a bar):
+    CHECK(Intersects(oldMemoryBar, mismatchesCell));
+    // The old `left + 300` latency bar fails bar-vs-bar in the new layout too:
+    CHECK(Intersects(oldLatencyBar, memoryBar));
+    // The new column-derived bars pass the same rule:
+    CHECK(!Intersects(memoryBar, mismatchesCell));
+    CHECK(!Intersects(latencyBar, mismatchesCell));
 }
 
 } // namespace
 
 int main() {
     TestGrid();
+    TestSeededE09Overflow();
     TestSeededE02Regression();
+    TestE02TourInsetContained();
+    TestE12IntraOverlayCells();
+    TestSeededE12Regression();
 
     std::printf("example_overlay_layout: %d checks, %d failures\n", g_checks, g_failures);
     return (g_failures == 0) ? 0 : 1;
