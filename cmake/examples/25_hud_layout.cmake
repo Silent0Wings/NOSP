@@ -64,4 +64,7 @@ if(TARGET nosp_example_framework AND NOSP_BUILD_TESTS)
     if(TARGET nosp_font_calibration_tests)
         set_tests_properties(font_calibration PROPERTIES LABELS "smoke")
     endif()
+
+    _nosp_hud_add_test(nosp_panel_text_fitting_tests panel_text_fitting
+        "${_nosp_hud_tests}/test_panel_text_fitting.cpp")
 endif()

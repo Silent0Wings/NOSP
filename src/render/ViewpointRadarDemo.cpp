@@ -37,6 +37,7 @@
 #pragma GCC diagnostic ignored "-Wextra"
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 #include "nosp/render/ViewpointRadar.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 #include "raylib.h"
 #include "raymath.h"
 #pragma GCC diagnostic pop
@@ -44,6 +45,9 @@
 using nosp::render::RadarSample;
 using nosp::render::ViewpointRadar;
 using nosp::render::ViewpointRadarConfig;
+using nosp::render::example::ApplyOrbitCamera;
+using nosp::render::example::OrbitCameraState;
+using nosp::render::example::YawOrigin;
 
 namespace {
 
@@ -116,39 +120,35 @@ std::vector<RadarSample> BuildTrainingSamples() {
     return samples;
 }
 
-/// Spherical orbit state around the world origin.
-struct OrbitState {
-    float yaw = kDefaultYaw;
-    float pitch = kDefaultPitch;
-    float dist = kDefaultDist;
+// The demo's orbit state is the shared `OrbitCameraState`: this demo's legacy
+// camera measured yaw from +X, so the origin is DECLARED (`yawOrigin =
+// YawOrigin::PlusX`) instead of being re-derived, and the shared camera write
+// evaluates the legacy float expression in its original operand order -- the
+// camera stays bit-identical to the private writer this file used to keep.
+using OrbitState = OrbitCameraState;
 
-    void Reset() noexcept {
-        yaw = kDefaultYaw;
-        pitch = kDefaultPitch;
-        dist = kDefaultDist;
-    }
-};
-
-void ApplyOrbit(const OrbitState& orbit, Camera3D& cam) {
-    cam.target = { 0.0f, 0.0f, 0.0f };
-    cam.position = {
-        orbit.dist * std::cos(orbit.pitch) * std::cos(orbit.yaw),
-        orbit.dist * std::sin(orbit.pitch),
-        orbit.dist * std::cos(orbit.pitch) * std::sin(orbit.yaw)
-    };
+OrbitState MakeDefaultOrbit() {
+    OrbitState o{};
+    o.target = nosp::render::example::Vec3{ 0.0f, 0.0f, 0.0f };
+    o.distance = kDefaultDist;
+    o.yawRad = kDefaultYaw;
+    o.pitchRad = kDefaultPitch;
+    o.fovyDeg = 45.0f; // matches the camera's one-time init below
+    o.yawOrigin = YawOrigin::PlusX;
+    return o;
 }
 
 void HandleCameraInput(OrbitState& orbit) {
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ||
         IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
         const Vector2 delta = GetMouseDelta();
-        orbit.yaw -= delta.x * kDragSensitivity;
-        orbit.pitch += delta.y * kDragSensitivity;
-        orbit.pitch = std::clamp(orbit.pitch, -kPitchClamp, kPitchClamp);
+        orbit.yawRad -= delta.x * kDragSensitivity;
+        orbit.pitchRad += delta.y * kDragSensitivity;
+        orbit.pitchRad = std::clamp(orbit.pitchRad, -kPitchClamp, kPitchClamp);
     }
     const float wheel = GetMouseWheelMove();
     if (wheel != 0.0f) {
-        orbit.dist = std::clamp(orbit.dist - wheel * kZoomStep, kMinCamDist, kMaxCamDist);
+        orbit.distance = std::clamp(orbit.distance - wheel * kZoomStep, kMinCamDist, kMaxCamDist);
     }
 }
 
@@ -270,8 +270,8 @@ int main(int argc, char** argv) {
     cam.fovy = 45.0f;
     cam.projection = CAMERA_PERSPECTIVE;
 
-    OrbitState orbit;
-    ApplyOrbit(orbit, cam);
+    OrbitState orbit = MakeDefaultOrbit();
+    ApplyOrbitCamera(orbit, cam);
 
     bool paused = false;
     bool showHud = true;
@@ -304,13 +304,13 @@ int main(int argc, char** argv) {
                 cfg.showGrid = (layer == 0 || layer == 2);
                 radar.SetConfig(cfg);
             }
-            if (IsKeyPressed(KEY_R)) orbit.Reset();
+            if (IsKeyPressed(KEY_R)) orbit = MakeDefaultOrbit();
             if (IsKeyPressed(KEY_ESCAPE)) break;
 
             // ---- Simulation ----
             const float dt = GetFrameTime();
-            if (!paused) orbit.yaw += kAutoOrbitSpeed * dt;
-            ApplyOrbit(orbit, cam);
+            if (!paused) orbit.yawRad += kAutoOrbitSpeed * dt;
+            ApplyOrbitCamera(orbit, cam);
 
             radar.UpdateCamera(cam, cam.target);
 

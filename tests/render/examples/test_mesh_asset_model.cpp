@@ -193,7 +193,7 @@ void TestVerifyCliContract() {
     const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
     CHECK_EQ(rc, ExampleShell::kExitOk);
     CHECK(out.str().find("VERIFY OK") != std::string::npos);
-    CHECK(out.str().find("0 red") != std::string::npos);
+    CHECK(out.str().find("VERIFY OK (5 steps, 25 checks: 25 pass, 0 red, 0 n/a, 1 level(s))") != std::string::npos);
     if (rc != ExampleShell::kExitOk) {
         std::fprintf(stderr, "verify stdout:\n%s\nverify stderr:\n%s\n", out.str().c_str(),
                      err.str().c_str());

@@ -10,6 +10,7 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/StepPlayer.hpp"
 #include "nosp/render/example/models/SplitGalleryModel.hpp"
+#include "nosp/render/example/ExampleShell.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -22,6 +23,8 @@
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::SplitGalleryModel;
 using nosp::render::example::StepPlayer;
+
+class NullView final : public nosp::render::example::IStepView { public: void Draw(const nosp::render::example::IStepModel&, const nosp::render::example::StepPlayer&, const nosp::render::example::NarrationSink&, const nosp::render::example::InvariantRegistry&) override {} };
 
 namespace {
 
@@ -149,5 +152,21 @@ int main() {
 
     std::printf("split_gallery_model: %d checks, %d failures, %zu pose steps + 1 family step\n",
                 g_checks, g_failures, steps0);
+    {
+        using nosp::render::example::ExampleShell;
+        using nosp::render::example::ExampleShellConfig;
+        NullView view;
+        ExampleShellConfig config{};
+        config.title = "E09 Split Gallery";
+        config.exampleId = "e09_split_gallery";
+        char arg0[] = "nosp_ex_split_gallery";
+        char arg1[] = "--verify-all-levels";
+        char* argv[] = { arg0, arg1 };
+        std::ostringstream out;
+        std::ostringstream err;
+        const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
+        CHECK(rc == ExampleShell::kExitOk);
+        CHECK(out.str().find("VERIFY OK (17 steps, 68 checks: 68 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
+    }
     return (g_failures == 0) ? 0 : 1;
 }

@@ -106,8 +106,129 @@ const InvariantResult* InvariantRegistry::FirstFailure() const noexcept {
     return nullptr;
 }
 
+PanelLayout LayoutInvariantRows(const InvariantRegistry& registry, Rect area,
+                                const InvariantPanelStyle& style,
+                                std::span<InvariantRowLayout> out,
+                                PanelScratch& scratch) noexcept {
+    PanelLayout layout{};
+    const std::size_t total = registry.ResultCount();
+
+    // The full width available inside the panel, and the column geometry every
+    // row is laid out against. The style is the single source for these, so the
+    // pure layout and Draw can never disagree.
+    const float left = area.x + style.padding;
+    const float width = area.w - 2.0f * style.padding;
+    const float nameWidth = width - style.tagWidth;
+    const float detailWidth = width - style.detailIndent;
+    const float top = area.y + style.headerTop +
+                      static_cast<float>(style.titleFontSize) + style.headerGap;
+    const float bottom = area.y + area.h - style.bottomPadding;
+
+    // Geometry that does not make sense yields an empty, fully-hidden layout:
+    // never a clipped name, never a clipped detail.
+    if (width <= 0.0f || nameWidth <= 0.0f || detailWidth <= 0.0f) {
+        layout.hidden = total;
+        layout.rows = 0;
+        layout.more = false;
+        return layout;
+    }
+
+    // Row height of source row i, from the wrapped detail line count (1 or 2).
+    const auto detailLineCount = [&](std::string_view detail) noexcept -> std::size_t {
+        if (detail.empty()) return 1;
+        const std::size_t lines = (TextWidthUpperBound(detail, style.rowFontSize) > detailWidth)
+                                      ? 2u
+                                      : 1u;
+        return std::min<std::size_t>(lines, kInvariantDetailMaxLines);
+    };
+    const auto rowHeight = [&](std::size_t i) noexcept -> float {
+        return style.nameLineHeight +
+               style.detailLineHeight *
+                   static_cast<float>(detailLineCount(registry.Result(i).detail)) +
+               style.rowGap;
+    };
+    const float moreRowHeight = style.nameLineHeight + style.detailLineHeight + style.rowGap;
+
+    // Greedy vertical fit from the top, using each source row's true height.
+    std::size_t shown = 0;
+    float y = top;
+    while (shown < total && y + rowHeight(shown) <= bottom) {
+        y += rowHeight(shown);
+        ++shown;
+    }
+    bool more = (shown < total);
+    if (more) {
+        // The "+N more" row must fit after the last drawn row and costs one
+        // entry of `out`.
+        const std::size_t capacity = (out.size() >= 1) ? out.size() - 1 : 0;
+        std::size_t k = 0;
+        float yy = top;
+        while (k < total && k < capacity &&
+               yy + rowHeight(k) + moreRowHeight <= bottom) {
+            yy += rowHeight(k);
+            ++k;
+        }
+        shown = k;
+        y = yy;
+        more = (shown < total) && (out.size() >= 1);
+    }
+
+    // Write the shown rows into `out`: every string is fitted (names) or wrapped
+    // (details) into the caller-owned scratch arena first, so the drawn text is
+    // never cut mid-glyph by a column edge. `y` restarts at `top`: the fit loops
+    // above only decided HOW MANY rows fit, they did not place any.
+    y = top;
+    const std::size_t rowSlots = std::min(shown, out.size());
+    for (std::size_t i = 0; i < rowSlots; ++i) {
+        const InvariantResult& result = registry.Result(i);
+        InvariantRowLayout& row = out[i];
+
+        std::span<char> nameBuffer = scratch.Reserve(result.name.size());
+        row.name = FitText(result.name, style.rowFontSize, nameWidth, nameBuffer);
+
+        std::array<std::string_view, kInvariantDetailMaxLines> lines{};
+        row.detailLines = WrapText(result.detail, style.rowFontSize, detailWidth,
+                                   kInvariantDetailMaxLines, scratch, lines);
+        row.detail = lines;
+        row.status = result.status;
+        row.rect = Rect{ left, y, width, rowHeight(i) };
+        y += rowHeight(i);
+    }
+
+    layout.rows = rowSlots;
+    layout.hidden = total - rowSlots;
+    // The header contract is Shown() + hidden == total, and `Shown()` subtracts
+    // the "+N more" row from `rows`. So `more` is true ONLY when that row is
+    // really about to be written as out[layout.rows] AND it fits inside the
+    // panel: a degenerate `out` span or a panel too short for one more row then
+    // reports hidden rows with `more == false` instead of lying about a row that
+    // is not on screen (or drawing one outside the panel).
+    layout.more = more && (layout.rows < out.size()) && (y + moreRowHeight <= bottom);
+
+    if (layout.more) {
+        // The "+N more" row is a normal row drawn in the n/a colours: its text
+        // is built into a local buffer, then fitted into the scratch arena.
+        char text[32];
+        const int n = std::snprintf(text, sizeof(text), "+%zu more", layout.hidden);
+        InvariantRowLayout& row = out[layout.rows];
+        if (n > 0) {
+            const std::size_t length = static_cast<std::size_t>(n);
+            std::span<char> buffer = scratch.Reserve(31);
+            row.name = FitText(std::string_view(text, length), style.rowFontSize, nameWidth,
+                               buffer);
+        }
+        row.detailLines = 0;
+        row.status = CheckStatus::NotApplicable;
+        row.rect = Rect{ left, y, width, moreRowHeight };
+        layout.moreRow = PanelLine{ row.name, row.rect };
+        ++layout.rows;
+    }
+    return layout;
+}
+
 void InvariantPanel::Draw(const InvariantRegistry& registry, Rectangle area,
-                          std::size_t failedStep, bool flash) {
+                          std::size_t failedStep, bool flash,
+                          const InvariantPanelStyle& style) {
     if (!IsWindowReady() || area.width <= 0.0f || area.height <= 0.0f) return;
 
     const Color background{ 18, 20, 26, 235 };
@@ -117,9 +238,6 @@ void InvariantPanel::Draw(const InvariantRegistry& registry, Rectangle area,
     const Color failColor{ 255, 110, 110, 255 };
     const Color naColor{ 150, 150, 160, 255 };
     const Color detailColor{ 190, 196, 208, 255 };
-    const int titleSize = 15;
-    const int rowSize = 13;
-    const float rowHeight = 30.0f;
 
     DrawRectangleRec(area, background);
     DrawRectangleLinesEx(area, 1.0f, border);
@@ -128,41 +246,64 @@ void InvariantPanel::Draw(const InvariantRegistry& registry, Rectangle area,
     std::snprintf(header, sizeof(header), "invariants (%zu: %zu ok, %zu red, %zu n/a)",
                   registry.ResultCount(), registry.PassCount(), registry.FailureCount(),
                   registry.NotApplicableCount());
-    DrawText(header, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 6.0f),
-             titleSize, registry.FailureCount() == 0 ? titleColor : failColor);
+    DrawText(header, static_cast<int>(area.x + style.padding),
+             static_cast<int>(area.y + style.headerTop),
+             style.titleFontSize, registry.FailureCount() == 0 ? titleColor : failColor);
 
     if (failedStep != StepPlayer::kNoStep) {
         char banner[96];
         std::snprintf(banner, sizeof(banner), "AUTO-PAUSED at step %zu", failedStep);
         const Color bannerColor = flash ? Color{ 255, 90, 90, 255 } : Color{ 230, 140, 90, 255 };
-        DrawText(banner, static_cast<int>(area.x + 8.0f),
-                 static_cast<int>(area.y + 6.0f + static_cast<float>(titleSize) + 4.0f),
-                 titleSize, bannerColor);
+        DrawText(banner, static_cast<int>(area.x + style.padding),
+                 static_cast<int>(area.y + style.headerTop +
+                                  static_cast<float>(style.titleFontSize) + 4.0f),
+                 style.titleFontSize, bannerColor);
     }
 
-    float y = area.y + 6.0f + static_cast<float>(titleSize) + 26.0f;
-    const float bottom = area.y + area.height - 4.0f;
-    for (std::size_t i = 0; i < registry.ResultCount() && y + rowHeight <= bottom; ++i) {
-        const InvariantResult& result = registry.Result(i);
-        const bool red = result.status == CheckStatus::Fail;
-        const bool na = result.status == CheckStatus::NotApplicable;
+    // The look is unchanged, but every row it draws comes from the pure layout,
+    // so a name or detail is never cut mid-glyph by a column edge.
+    PanelScratch scratch;
+    std::array<InvariantRowLayout, InvariantRegistry::kMaxInvariants + 1> rows{};
+    const Rect rect{ area.x, area.y, area.width, area.height };
+    const PanelLayout layout = LayoutInvariantRows(registry, rect, style, rows, scratch);
+
+    for (std::size_t i = 0; i < layout.rows; ++i) {
+        const InvariantRowLayout& row = rows[i];
+        const bool red = row.status == CheckStatus::Fail;
+        const bool na = row.status == CheckStatus::NotApplicable;
+
         if (red || na) {
             const unsigned char alpha = flash ? 120 : 70;
-            DrawRectangle(static_cast<int>(area.x + 2.0f), static_cast<int>(y - 2.0f),
-                          static_cast<int>(area.width - 4.0f), static_cast<int>(rowHeight - 2.0f),
+            DrawRectangle(static_cast<int>(area.x + 2.0f), static_cast<int>(row.rect.y - 2.0f),
+                          static_cast<int>(area.width - 4.0f),
+                          static_cast<int>(row.rect.h - 2.0f),
                           red ? Color{ 180, 40, 40, alpha } : Color{ 70, 72, 82, alpha });
         }
+
         const char* tag = red ? "[RED]" : (na ? "[n/a]" : "[ok]");
         const Color tagColor = red ? failColor : (na ? naColor : passColor);
-        DrawText(tag, static_cast<int>(area.x + 8.0f), static_cast<int>(y), rowSize, tagColor);
-        DrawText(result.name.data(), static_cast<int>(area.x + 46.0f), static_cast<int>(y),
-                 rowSize, red ? Color{ 255, 220, 220, 255 } : (na ? naColor : detailColor));
-        if (!result.detail.empty()) {
-            DrawText(result.detail.data(), static_cast<int>(area.x + 52.0f),
-                     static_cast<int>(y + 14.0f), rowSize,
-                     red ? Color{ 255, 210, 210, 255 } : (na ? naColor : detailColor));
+        DrawText(tag, static_cast<int>(area.x + 8.0f), static_cast<int>(row.rect.y),
+                 style.rowFontSize, tagColor);
+
+        const float nameX = area.x + style.padding + style.tagWidth;
+        if (!row.name.empty()) {
+            DrawText(row.name.data(), static_cast<int>(nameX), static_cast<int>(row.rect.y),
+                     style.rowFontSize, red ? Color{ 255, 220, 220, 255 }
+                                            : (na ? naColor : detailColor));
         }
-        y += rowHeight;
+
+        const float detailX = area.x + style.padding + style.detailIndent;
+        const Color detailTextColor =
+            red ? Color{ 255, 210, 210, 255 } : (na ? naColor : detailColor);
+        for (std::size_t k = 0; k < row.detailLines; ++k) {
+            const std::string_view line = row.detail[k];
+            if (line.empty()) continue;
+            const float lineY = row.rect.y +
+                                style.nameLineHeight +
+                                static_cast<float>(k) * style.detailLineHeight;
+            DrawText(line.data(), static_cast<int>(detailX), static_cast<int>(lineY),
+                     style.rowFontSize, detailTextColor);
+        }
     }
 }
 

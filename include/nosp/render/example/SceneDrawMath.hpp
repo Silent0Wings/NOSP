@@ -166,13 +166,36 @@ struct RayFanRay {
                                       const Vec3& up, std::uint32_t gridSide,
                                       std::span<RayFanRay> out) noexcept;
 
+/// Which world axis `OrbitCameraState::yawRad` is measured from: the zero
+/// point of the yaw angle in the XZ plane is declared, never guessed, so a
+/// state always carries the origin its yaw was written in.
+///
+///   * `PlusZ` -- the framework default: yaw 0 looks down +Z and grows toward
+///     +X (`direction = {cosP*sin(yaw), sinP, cosP*cos(yaw)}`).
+///   * `PlusX` -- the legacy demos' convention: yaw 0 looks down +X and grows
+///     toward +Z (`direction = {cosP*cos(yaw), sinP, cosP*sin(yaw)}`), written
+///     in the legacy float operand order by `OrbitCameraPosition` so a demo
+///     that declares `PlusX` keeps byte-identical pixels.
+///
+/// The two are related by `yawFromPlusZ = pi/2 - yawFromPlusX`; converting in
+/// `float` is not bit-exact, which is exactly why the origin is stored instead
+/// of derived. The default `PlusZ` leaves every existing state's behaviour
+/// bit-for-bit unchanged.
+enum class YawOrigin : std::uint8_t {
+    PlusZ, ///< yaw measured from +Z (framework default).
+    PlusX, ///< yaw measured from +X (legacy demos).
+};
+
 /// Orbit-camera state: a distance, two angles and a fovy around a target.
 struct OrbitCameraState {
     Vec3 target{ 0.0f, 0.0f, 0.0f };
     float distance = 2.0f;
-    float yawRad = 0.6f;   ///< Rotation about +Y, measured from +Z.
+    float yawRad = 0.6f;   ///< Rotation about +Y, measured from `yawOrigin`.
     float pitchRad = 0.3f; ///< Elevation above the XZ plane, clamped to +-85 deg.
     float fovyDeg = 45.0f;
+    /// Axis `yawRad` is measured from (see `YawOrigin`). Defaults to `PlusZ`,
+    /// so a state that never mentions it keeps the framework convention.
+    YawOrigin yawOrigin = YawOrigin::PlusZ;
 };
 
 /// Clamp an orbit pitch to +-85 degrees so the camera never hits the pole.
@@ -184,9 +207,21 @@ struct OrbitCameraState {
 }
 
 /// World-space position of the orbit camera: `target + distance * direction`.
+/// The direction is built from `state.yawOrigin` (see `YawOrigin`); both
+/// branches keep their exact float operand order, so neither convention pays a
+/// rounding cost when it is migrated here.
 [[nodiscard]] inline Vec3 OrbitCameraPosition(const OrbitCameraState& state) noexcept {
     const float pitch = ClampOrbitPitch(state.pitchRad);
     const float cosPitch = std::cos(pitch);
+    if (state.yawOrigin == YawOrigin::PlusX) {
+        // Legacy +X writer, operand order preserved verbatim so a migrated demo
+        // stays bit-identical: `distance * cos(pitch) * cos(yaw)` evaluated
+        // left-to-right is exactly `(distance * cosPitch) * cosYaw`.
+        const Vec3 offset{ state.distance * cosPitch * std::cos(state.yawRad),
+                           state.distance * std::sin(pitch),
+                           state.distance * cosPitch * std::sin(state.yawRad) };
+        return state.target + offset;
+    }
     const Vec3 direction{ cosPitch * std::sin(state.yawRad),
                           std::sin(pitch),
                           cosPitch * std::cos(state.yawRad) };
@@ -215,8 +250,9 @@ struct OrbitInputProfile {
     float minDistance = 1.0e-3f;
     float maxDistance = 1.0e6f;
     /// Sign of the yaw drag, pinned by the parity test against the legacy demos'
-    /// verbatim handler. `OrbitCameraState::yawRad` is always measured from +Z,
-    /// but the legacy demos measure yaw from +X (`atan2(v.z, v.x)`). The two
+    /// verbatim handler. `OrbitCameraState::yawRad` declares its axis in
+    /// `yawOrigin` (default +Z, the framework convention), while the legacy
+    /// demos measure yaw from +X (`atan2(v.z, v.x)`). The two
     /// conventions are `yawFromPlusZ = pi/2 - yawFromPlusX`, so a positive
     /// `dx` (drag right) that DECREASES the +X yaw INCREASES the +Z yaw:
     ///   * `+1.0f` -> legacy demos (yaw measured from +X);

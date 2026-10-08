@@ -5,9 +5,11 @@ No duplicated draw/orbit helpers in the legacy demos (demo-scenedraw-helper-migr
     python tests/lint/test_demo_helper_duplication.py <repo_root> --selftest
 
 Scans every ``src/**/*Demo.cpp`` for a private DEFINITION (not a call) of one of
-the four helpers the migration hoisted onto ``SceneDraw`` / ``SceneDrawMath``:
+the helpers the migration hoisted onto ``SceneDraw`` / ``SceneDrawMath``:
 
   * ``HandleMouseOrbit``
+  * ``ApplyOrbit*``  (``ApplyOrbit`` / ``ApplyOrbitCamera`` -- private camera
+    writers, e.g. the +X-yaw one ViewerPresetsDemo used to keep for itself)
   * ``BuildModelFromTriangles``
   * ``DrawPlaneQuad``
   * ``DrawFrustum*``  (``DrawFrustumEdges`` / ``DrawFrustumWire`` / ``DrawFrustumWireframe``)
@@ -35,6 +37,9 @@ import tempfile
 from pathlib import Path
 
 FUNCS = ("HandleMouseOrbit", "BuildModelFromTriangles", "DrawPlaneQuad")
+# Private camera writers: the bare ``ApplyOrbit`` a demo keeps next to its
+# orbit state, and the shared name it would shadow (``ApplyOrbitCamera``).
+ORBIT = r"ApplyOrbit[A-Za-z]*"
 FRUSTUM = r"DrawFrustum[A-Za-z]*"
 
 DEF_RE = re.compile(
@@ -42,7 +47,7 @@ DEF_RE = re.compile(
     # a parameter list with no nested ')' (a wrapped `f(x)) {` inside an `if` is
     # a call), then the body brace.
     r"^[ \t]*(?:static\s+|inline\s+|constexpr\s+|\[\[nodiscard\]\]\s*)*[\w:<>,\s\*&]+?(?<!::)\b(" +
-    "|".join(FUNCS) + "|" + FRUSTUM + r")\s*\([^;{}()]*\)\s*(?:const\s*)?(?:noexcept\s*)?\{",
+    "|".join(FUNCS) + "|" + ORBIT + "|" + FRUSTUM + r")\s*\([^;{}()]*\)\s*(?:const\s*)?(?:noexcept\s*)?\{",
     re.MULTILINE,
 )
 
@@ -92,6 +97,8 @@ def selftest() -> int:
         "DrawFrustumEdges": "void DrawFrustumEdges(const OrbitPose& pose, float fovy, Color c) {\n}\n",
         "DrawFrustumWire": "void DrawFrustumWire(const Camera3D& cam, float a, float n, float f, Color c) {\n}\n",
         "DrawFrustumWireframe": "void DrawFrustumWireframe(const Camera3D& cam, float a, float n, float f, Color c) {\n}\n",
+        "ApplyOrbit": "void ApplyOrbit(const OrbitState& o, Camera3D& cam) {\n    cam.position.x = 0.0f;\n}\n",
+        "ApplyOrbitCamera": "void ApplyOrbitCamera(const OrbitState& o, Camera3D& cam) {\n}\n",
     }
     failures = 0
     for name, code in cases.items():
@@ -108,6 +115,8 @@ def selftest() -> int:
         "qualified-call": "        nosp::render::example::DrawFrustumWireframe(cam, 1.0f, 0.1f, 10.0f, GREEN);\n",
         "using": "using nosp::render::example::DrawPlaneQuad;\n",
         "wrapped-call": "        if (HandleMouseOrbit(cam)) break;\n",
+        "orbit-camera-call": "        ApplyOrbitCamera(orbit, cam);\n",
+        "orbit-camera-using": "using nosp::render::example::ApplyOrbitCamera;\n",
     }
     for name, code in non_defs.items():
         found = hits_in(code)

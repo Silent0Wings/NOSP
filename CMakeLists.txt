@@ -1002,6 +1002,31 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
             src/benchmark/SceneGenerator.cpp
             src/render/MeshAsset.cpp
     )
+    if(NOSP_BUILD_TESTS)
+        # Exit code AND report content: every phase row present with a positive
+        # mean (audit_20261007-222345 W4).
+        add_test(NAME neural_index_demo_bench_smoke
+            COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:nosp_neural_index_demo> -DMODE=report
+                    -P ${CMAKE_SOURCE_DIR}/cmake/scripts/neural_index_demo_check.cmake
+        )
+        set_tests_properties(neural_index_demo_bench_smoke PROPERTIES
+            LABELS "bench;smoke"
+            TIMEOUT 60
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        )
+        # HTP row D: the same frame captured with and without --bench-frames is
+        # byte-identical (audit_20261007-222345 W2).
+        add_test(NAME neural_index_demo_bench_shot_parity
+            COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:nosp_neural_index_demo> -DMODE=shot
+                    -DOUT_DIR=${CMAKE_BINARY_DIR}/neural_index_demo_shots
+                    -P ${CMAKE_SOURCE_DIR}/cmake/scripts/neural_index_demo_check.cmake
+        )
+        set_tests_properties(neural_index_demo_bench_shot_parity PROPERTIES
+            LABELS "bench;smoke"
+            TIMEOUT 120
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        )
+    endif()
 endif()
 
 # Binned-SAH BVH hierarchy / level-of-detail wireframe visualizer (Item 2.2)
@@ -1100,6 +1125,14 @@ if(NOSP_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_demo_helper_duplication.py"
                     "${CMAKE_CURRENT_SOURCE_DIR}" --selftest)
         set_tests_properties(demo_helper_duplication_selftest PROPERTIES LABELS "lint" TIMEOUT 60)
+        # hud-overlay-rects-single-source Stage 3 Item 2: no example view draw
+        # path may read a shell layout slot -- overlay geometry must come from the
+        # rects the collision test checks. Carries its own seeded self-check.
+        add_test(NAME overlay_geometry_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_overlay_geometry.py"
+                    "${CMAKE_CURRENT_SOURCE_DIR}")
+        set_tests_properties(overlay_geometry_lint PROPERTIES LABELS "lint" TIMEOUT 60)
         # audit_20261006-182259 W2: manifest determinism across two configures.
         add_test(NAME examples_manifest_deterministic
             COMMAND "${Python3_EXECUTABLE}"

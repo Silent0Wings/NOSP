@@ -36,21 +36,36 @@ using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawFrustumWireframe;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
+using nosp::render::example::FibonacciOrbitModel;
+using nosp::render::example::FibonacciOrbitOverlayLines;
 using nosp::render::example::FibonacciOrbitOverlayRects;
 using nosp::render::example::FitOrbitToBox;
 using nosp::render::example::FitText;
-using nosp::render::example::FibonacciOrbitModel;
 using nosp::render::example::HandleMouseOrbit;
 using nosp::render::example::HudLayout;
+using nosp::render::example::Inset;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
+using nosp::render::example::kFibonacciOrbitGraphW;
+using nosp::render::example::kFibonacciOrbitTourW;
+using nosp::render::example::kFibonacciOrbitUnavailableW;
 using nosp::render::example::NamedRect;
 using nosp::render::example::OrbitCameraState;
+using nosp::render::example::Rect;
 using nosp::render::example::Vec3;
+using namespace nosp::render::example::fibonacci_orbit_overlay;
 
 constexpr int kInsetWidth = 512;
 constexpr int kInsetHeight = 288;
 constexpr std::size_t kGraphPoints = 64;
+
+// The literal overlay lines. They still pass through `FitText` every frame --
+// the SAME fitted string is declared and drawn -- so wording that outgrows its
+// box ellipsises inside the box instead of leaking past it (golden rule 2).
+constexpr std::string_view kUnavailableMessage = "unavailable: multi-distance-orbit-sampling";
+constexpr std::string_view kSpacingTitleText =
+    "min nearest-neighbour spacing (deg) vs relaxation iteration";
+constexpr std::string_view kTourCaptionText = "inset: view through tour pose";
 
 class FibonacciOrbitView final : public IStepView {
 public:
@@ -70,19 +85,18 @@ public:
 
     std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
                              std::span<NamedRect> out) const override {
-        char line[256];
-        const std::string_view levelName = model_->LevelName(model_->CurrentLevel());
-        std::snprintf(line, sizeof(line), "level '%.*s'  R %.4f  poses %zu  relaxSeed %llu",
-                      static_cast<int>(levelName.size()), levelName.data(),
-                      static_cast<double>(model_->Radius()), model_->ActivePoses().size(),
-                      static_cast<unsigned long long>(model_->RelaxSeed()));
-        return FibonacciOrbitOverlayRects(model_->CurrentLevel(), line, layout, out);
+        // Forwards to the SAME geometry function with the SAME arguments
+        // `RefreshOverlays` uses per frame (golden rule 1). The old override's
+        // duplicate formatting of the level line is gone: the fitted member
+        // strings are the single source for what is declared and drawn.
+        return FibonacciOrbitOverlayRects(model_->CurrentLevel(), lines_, layout, out);
     }
 
     void Draw(const IStepModel&, const nosp::render::example::StepPlayer&,
               const nosp::render::example::NarrationSink&,
               const nosp::render::example::InvariantRegistry&) override {
         if (!IsWindowReady()) return;
+        RefreshOverlays();
 
         if (!meshModel_.Valid() && !model_->Triangles().empty()) {
             meshModel_ = BuildTriangleModel(model_->Triangles(), Color{ 96, 104, 126, 255 });
@@ -180,67 +194,116 @@ private:
         EndTextureMode();
     }
 
+    /// Format every overlay line into fixed member buffers, fit each to the
+    /// width of the box it is declared into, then declare the overlay rects
+    /// ONCE per frame. Zero allocation: fixed `char` buffers and `string_view`
+    /// members only.
+    void RefreshOverlays() {
+        // A clamped box is `min(natural, slot.w)` wide, so each fit budget
+        // below mirrors the inner text width `FibonacciOrbitOverlayRects`
+        // declares for that box -- `TextExtent` does NOT clamp, and the
+        // declaration runs once per frame, AFTER this fit. Fitting to anything
+        // wider would declare a text rect outside its parent box.
+        const float sceneW = Inset(layout_.sceneRect, 8.0f).w;
+        const float graphTextW =
+            std::max(0.0f, std::min(kFibonacciOrbitGraphW, sceneW) - 4.0f - 4.0f);
+        const float tourTextW =
+            std::max(0.0f, std::min(kFibonacciOrbitTourW, sceneW) - 4.0f - 4.0f);
+
+        // The fixed banner box is never clamped (330 px < topBand at every
+        // supported width), so its budget is a plain constant: 6 px margins.
+        lines_.unavailable =
+            FitText(kUnavailableMessage, 13, kFibonacciOrbitUnavailableW - 6.0f - 6.0f,
+                    std::span<char>(messageBuf_, sizeof(messageBuf_)));
+        lines_.spacingTitle = FitText(kSpacingTitleText, 11, graphTextW,
+                                      std::span<char>(graphTitleBuf_, sizeof(graphTitleBuf_)));
+        lines_.tourCaption = FitText(kTourCaptionText, 12, tourTextW,
+                                     std::span<char>(tourCaptionBuf_, sizeof(tourCaptionBuf_)));
+
+        char raw[256];
+        const std::string_view levelName = model_->LevelName(model_->CurrentLevel());
+        std::snprintf(raw, sizeof(raw), "level '%.*s'  R %.4f  poses %zu  relaxSeed %llu",
+                      static_cast<int>(levelName.size()), levelName.data(),
+                      static_cast<double>(model_->Radius()), model_->ActivePoses().size(),
+                      static_cast<unsigned long long>(model_->RelaxSeed()));
+        lines_.levelReadout =
+            FitText(raw, 13, std::max(0.0f, layout_.bottomCentre.w - 8.0f),
+                    std::span<char>(readoutBuf_, sizeof(readoutBuf_)));
+
+        std::snprintf(raw, sizeof(raw), "shown %.4f  raw %.4f  relaxed %.4f",
+                      model_->CurrentMinSpacingDeg(), model_->RawMinSpacingDeg(),
+                      model_->RelaxedMinSpacingDeg());
+        lines_.spacingLabel = FitText(raw, 11, graphTextW,
+                                      std::span<char>(graphLabelBuf_, sizeof(graphLabelBuf_)));
+
+        overlayCount_ =
+            FibonacciOrbitOverlayRects(model_->CurrentLevel(), lines_, layout_, overlays_);
+    }
+
+    /// The rect `RefreshOverlays` declared for `name` this frame, or a shared
+    /// zero rect when the name is absent (e.g. the tour inset outside level 2).
+    [[nodiscard]] const Rect& Overlay(std::string_view name) const {
+        for (std::size_t i = 0; i < overlayCount_; ++i) {
+            if (overlays_[i].name == name) return overlays_[i].rect;
+        }
+        static const Rect kNone{};
+        return kNone;
+    }
+
     void DrawOverlays(std::uint32_t level) {
-        const HudLayout& L = layout_;
+        // Every overlay rect below comes from this frame's declaration -- the
+        // collision test checks exactly the rectangles that are drawn here.
 
         // 1. The honest "unavailable" panel for the shell feature that has not
         //    landed. No stand-in geometry is drawn anywhere in this file.
         if (!FibonacciOrbitModel::MultiDistanceShellsAvailable()) {
-            const Rectangle area{ L.topBand.x + 4.0f, L.topBand.y, 330.0f, 20.0f };
+            const Rect& box = Overlay(kUnavailable);
+            const Rectangle area{ box.x, box.y, box.w, box.h };
             DrawRectangleRec(area, Color{ 48, 20, 24, 225 });
             DrawRectangleLinesEx(area, 1.0f, Color{ 220, 110, 110, 255 });
-            DrawText("unavailable: multi-distance-orbit-sampling",
-                     static_cast<int>(area.x + 6.0f), static_cast<int>(area.y + 4.0f), 13,
-                     Color{ 255, 168, 160, 255 });
+            const Rect& text = Overlay(kUnavailableText);
+            DrawText(lines_.unavailable.data(), static_cast<int>(text.x),
+                     static_cast<int>(text.y), 13, Color{ 255, 168, 160, 255 });
         }
 
         // 2. Minimum-spacing graph: one real OrbitRig::ComputeSamplingStats point
         //    per relaxation iteration, with the raw golden-angle level marked.
-        DrawSpacingGraph(level, L);
+        DrawSpacingGraph(level);
 
-        // 3. The tour inset.
+        // 3. The tour inset, drawn at the DECLARED rect (8 px into the scene
+        //    column, clamped, 420x236). The old code drew the raw sceneRect at
+        //    a 240 px tall dst -- the declared-vs-drawn drift this plan fixes.
         if (level == FibonacciOrbitModel::kLevelPerPoseTour) {
             RenderInset();
             if (insetLoaded_) {
-                const float insetW = 420.0f;
-                const float insetH = insetW * static_cast<float>(kInsetHeight) /
-                                     static_cast<float>(kInsetWidth);
+                const Rect& dst = Overlay(kTourInset);
                 const Rectangle src{ 0.0f, 0.0f, static_cast<float>(kInsetWidth),
                                      -static_cast<float>(kInsetHeight) };
-                const Rectangle dst{ L.sceneRect.x + (L.sceneRect.w - insetW) * 0.5f,
-                                     L.sceneRect.y + 84.0f, insetW, insetH };
-                DrawTexturePro(inset_.texture, src, dst, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
-                DrawRectangleLinesEx(dst, 1.0f, Color{ 255, 140, 170, 255 });
-                DrawText("inset: view through tour pose", static_cast<int>(dst.x + 4.0f),
-                         static_cast<int>(dst.y + dst.height - 16.0f), 12,
-                         Color{ 255, 200, 214, 235 });
+                const Rectangle target{ dst.x, dst.y, dst.w, dst.h };
+                DrawTexturePro(inset_.texture, src, target, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+                DrawRectangleLinesEx(target, 1.0f, Color{ 255, 140, 170, 255 });
+                const Rect& caption = Overlay(kTourCaption);
+                DrawText(lines_.tourCaption.data(), static_cast<int>(caption.x),
+                         static_cast<int>(caption.y), 12, Color{ 255, 200, 214, 235 });
             }
         }
 
-        // 4. Level readout in the bottom centre band, ellipsised to the slot.
-        const std::string_view levelName = model_->LevelName(model_->CurrentLevel());
-        char line[256];
-        std::snprintf(line, sizeof(line), "level '%.*s'  R %.4f  poses %zu  relaxSeed %llu",
-                      static_cast<int>(levelName.size()), levelName.data(),
-                      static_cast<double>(model_->Radius()), model_->ActivePoses().size(),
-                      static_cast<unsigned long long>(model_->RelaxSeed()));
-        char fitted[256];
-        const float maxW = std::max(0.0f, L.bottomCentre.w - 8.0f);
-        const std::string_view text =
-            FitText(line, 13, maxW, std::span<char>(fitted, sizeof(fitted)));
-        DrawText(text.data(), static_cast<int>(L.bottomCentre.x + 4.0f),
-                 static_cast<int>(L.bottomCentre.y + 4.0f), 13, Color{ 200, 208, 224, 235 });
+        // 4. Level readout in the bottom centre band, fitted to the slot.
+        const Rect& readout = Overlay(kLevelReadout);
+        DrawText(lines_.levelReadout.data(), static_cast<int>(readout.x),
+                 static_cast<int>(readout.y), 13, Color{ 200, 208, 224, 235 });
     }
 
-    void DrawSpacingGraph(std::uint32_t level, const HudLayout& L) {
-        const float gw = 336.0f;
-        const float gh = 66.0f;
-        const float gx = L.sceneRect.x + L.sceneRect.w - gw - 8.0f;
-        const float gy = L.sceneRect.y + 8.0f;
-        const Rectangle area{ gx, gy, gw, gh };
+    void DrawSpacingGraph(std::uint32_t level) {
+        // The panel box and both text lines come from the declaration; only the
+        // plot geometry below is an offset INSIDE the declared rect.
+        const Rect& box = Overlay(kSpacingGraph);
+        const Rectangle area{ box.x, box.y, box.w, box.h };
         DrawRectangleRec(area, Color{ 14, 17, 23, 215 });
         DrawRectangleLinesEx(area, 1.0f, Color{ 70, 80, 100, 255 });
-        DrawText("min nearest-neighbour spacing (deg) vs relaxation iteration", gx + 4.0f, gy + 3.0f,
+
+        const Rect& title = Overlay(kSpacingTitle);
+        DrawText(lines_.spacingTitle.data(), static_cast<int>(title.x), static_cast<int>(title.y),
                  11, Color{ 150, 200, 255, 255 });
 
         const std::span<const double> values = model_->IterationMinSpacing();
@@ -251,10 +314,10 @@ private:
         if (!(maxValue > 0.0)) return;
         const double scale = 1.06 * maxValue;
 
-        const float plotX = gx + 6.0f;
-        const float plotY = gy + 18.0f;
-        const float plotW = gw - 12.0f;
-        const float plotH = gh - 24.0f;
+        const float plotX = box.x + 6.0f;
+        const float plotY = box.y + 18.0f;
+        const float plotW = box.w - 12.0f;
+        const float plotH = box.h - 24.0f;
 
         std::array<Vector2, kGraphPoints> points{};
         const std::size_t shown = std::min(values.size(), kGraphPoints);
@@ -281,12 +344,11 @@ private:
             DrawCircleV(points[current], 3.0f, Color{ 255, 226, 120, 255 });
         }
 
-        char label[128];
-        std::snprintf(label, sizeof(label), "shown %.4f  raw %.4f  relaxed %.4f",
-                      model_->CurrentMinSpacingDeg(), model_->RawMinSpacingDeg(),
-                      model_->RelaxedMinSpacingDeg());
-        DrawText(label, static_cast<int>(gx + 4.0f), static_cast<int>(gy + gh - 12.0f), 11,
-                 Color{ 200, 208, 224, 235 });
+        // Still drawn only when the plot is (the old early-return behaviour),
+        // but positioned from the declared label rect, never from literals.
+        const Rect& label = Overlay(kSpacingLabel);
+        DrawText(lines_.spacingLabel.data(), static_cast<int>(label.x), static_cast<int>(label.y),
+                 11, Color{ 200, 208, 224, 235 });
     }
 
     FibonacciOrbitModel* model_ = nullptr;
@@ -298,6 +360,16 @@ private:
     HudLayout layout_{};
     int width_ = 1280;
     int height_ = 720;
+
+    // -- per-frame overlay state: fixed buffers only, zero allocation ----------
+    FibonacciOrbitOverlayLines lines_{};
+    char messageBuf_[256]{};
+    char graphTitleBuf_[256]{};
+    char graphLabelBuf_[256]{};
+    char tourCaptionBuf_[256]{};
+    char readoutBuf_[256]{};
+    std::array<NamedRect, 32> overlays_{};
+    std::size_t overlayCount_ = 0;
 };
 
 } // namespace

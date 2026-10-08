@@ -79,7 +79,17 @@ namespace nosp::render::example {
 void FitOrbitToBox(OrbitCameraState& state, const Box3& box, float margin = 1.6f) noexcept;
 
 /// Write an orbit state into a Raylib camera (position, target, up, fovy).
-void ApplyOrbitCamera(const OrbitCameraState& state, Camera3D& camera) noexcept;
+/// Defined inline in this header rather than in `SceneDraw.cpp` so that every
+/// demo TU sharing this header gets the one implementation even when its CMake
+/// target links only raylib (e.g. `nosp_viewpoint_radar_demo`); there is
+/// deliberately no second, differently-linked copy anywhere.
+inline void ApplyOrbitCamera(const OrbitCameraState& state, Camera3D& camera) noexcept {
+    camera.position = ToVector3(OrbitCameraPosition(state));
+    camera.target = ToVector3(state.target);
+    camera.up = Vector3{ 0.0f, 1.0f, 0.0f };
+    camera.fovy = state.fovyDeg;
+    camera.projection = CAMERA_PERSPECTIVE;
+}
 
 /// Mouse orbit: left-drag yaws/pitches, the wheel dollies, and the target is
 /// kept. Requires a window; returns false (and changes nothing) when none is
@@ -88,11 +98,15 @@ bool HandleMouseOrbit(OrbitCameraState& state, float radiansPerPixel = 0.008f,
                       float dollyPerWheelStep = 0.12f) noexcept;
 
 /// Exact inverse of `ApplyOrbitCamera`: recovers an orbit state from a camera
-/// the way the legacy demos do. The distance is floored at 1e-4 and the pitch
+/// the way the legacy demos do. `origin` declares which axis the camera's yaw
+/// was measured from and is copied into the returned state: `PlusZ` (the
+/// default, `atan2(v.x, v.z)`) or `PlusX` (`atan2(v.z, v.x)`, the inverse of
+/// the legacy demos' +X writer). The distance is floored at 1e-4 and the pitch
 /// is read with the legacy `asin(clamp(v.y / r, -0.999, 0.999))` guard, so a
 /// `OrbitStateFromCamera` -> `ApplyOrbitInput(kLegacyDemoProfile)` ->
 /// `ApplyOrbitCamera` round-trip reproduces the legacy handler bit for bit.
-[[nodiscard]] OrbitCameraState OrbitStateFromCamera(const Camera3D& camera) noexcept;
+[[nodiscard]] OrbitCameraState OrbitStateFromCamera(
+    const Camera3D& camera, YawOrigin origin = YawOrigin::PlusZ) noexcept;
 
 /// Profile-aware mouse orbit over a `Camera3D`, the shape the legacy demos used.
 /// Re-derives the state from the camera every call (never cached) so a demo that

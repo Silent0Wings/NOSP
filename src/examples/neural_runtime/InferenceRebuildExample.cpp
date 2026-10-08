@@ -22,13 +22,17 @@
 #include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 
+#include <algorithm>
+#include <array>
 #include <cstdio>
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace {
 
 using nosp::render::example::ApplyOrbitCamera;
+using nosp::render::example::BadgeWidth;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawChildBoxes;
@@ -37,22 +41,36 @@ using nosp::render::example::DrawRayFan;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
+using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
 using nosp::render::example::HudLayout;
+using nosp::render::example::inference_rebuild_overlay::kPhaseBar;
+using nosp::render::example::inference_rebuild_overlay::kPhaseCaption;
+using nosp::render::example::inference_rebuild_overlay::kPhaseFrame;
+using nosp::render::example::inference_rebuild_overlay::kUnavailable;
+using nosp::render::example::inference_rebuild_overlay::kUnavailableText;
+using nosp::render::example::InferenceRebuildLines;
 using nosp::render::example::InferenceRebuildModel;
 using nosp::render::example::InferenceRebuildOverlayRects;
+using nosp::render::example::Inset;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
+using nosp::render::example::Rect;
 using nosp::render::example::StepPlayer;
 using nosp::render::example::ToBox3;
 
 /// How many of the real tree's nodes are drawn. Fixed and preallocated: the
 /// per-frame path never allocates.
 constexpr std::size_t kDrawnTreeNodes = 48;
+
+/// The phase bar's caption: the six scripted phases, in order. Literal-backed so
+/// `.data()` is NUL-terminated for Raylib's DrawText.
+constexpr std::string_view kPhaseCaptionText =
+    "scripted path: static | slow orbit | fast orbit | jitter | revisit | teleport";
 
 class InferenceRebuildView final : public IStepView {
 public:
@@ -73,17 +91,24 @@ public:
 
     std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
                              std::span<NamedRect> out) const override {
-        const char* entry = model_->BlockingEntry();
-        char text[192];
-        const bool shown = entry != nullptr && entry[0] != '\0' && !model_->BoundModelAvailable();
-        std::snprintf(text, sizeof(text), "unavailable: %s (no bound Model 1 ONNX)",
-                      shown ? entry : "");
-        return InferenceRebuildOverlayRects(shown, text, layout, out);
+        // The headless half of the SAME declaration the frame draws from: the
+        // local storage is fixed-size stack memory, and this fits and forwards
+        // exactly what `RefreshOverlays` forwards for the same layout and model
+        // state, so the rects the collision test checks are the drawn ones.
+        OverlayText text;
+        FitOverlayText(layout, text);
+        return InferenceRebuildOverlayRects(text.badgeShown, text.lines, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
               const InvariantRegistry&) override {
         if (!IsWindowReady()) return;
+
+        // Declare this frame's overlay geometry FIRST. Everything the two
+        // overlay helpers below paint is looked up from that declaration by
+        // name, so the rectangles the collision test checks and the rectangles
+        // on screen are the same ones by construction.
+        RefreshOverlays();
 
         if (!meshModel_.Valid()) {
             meshModel_ = BuildTriangleModel(model_->Triangles(), Color{ 150, 172, 205, 255 });
@@ -143,55 +168,114 @@ public:
 private:
     [[nodiscard]] std::vector<BoundingBox>& NodeBoxes() noexcept { return nodeBoxes_; }
 
-    void DrawPhaseBar() {
-        constexpr int kSegments = 6;
-        const float margin = layout_.bottomRight.x + 4.0f;
-        const float barTop = layout_.bottomRight.y + layout_.bottomRight.h - 52.0f;
-        const float barHeight = 12.0f;
-        const float barWidth = layout_.bottomRight.w - 8.0f;
-        const float cell = barWidth / static_cast<float>(kSegments);
+    /// The overlay text of one frame: fixed-size char buffers plus the views of
+    /// the fitted strings that are BOTH declared and drawn. A plain stack object
+    /// (no heap), so the headless `OverlayRects` path can hold one locally and
+    /// the per-frame path one as a member.
+    struct OverlayText {
+        char captionFit[96]{};
+        char frame[192]{};
+        char frameFit[192]{};
+        char badge[192]{};
+        char badgeFit[192]{};
+        InferenceRebuildLines lines{};
+        bool badgeShown = false;
+    };
 
-        DrawText("scripted path: static | slow orbit | fast orbit | jitter | revisit | teleport",
-                 static_cast<int>(margin), static_cast<int>(barTop - 18.0f), 13,
-                 Color{ 190, 196, 210, 255 });
-        for (int i = 0; i < kSegments; ++i) {
-            const bool current = (static_cast<std::size_t>(i) == model_->Phase());
-            const Rectangle rect{ margin + cell * static_cast<float>(i), barTop, cell - 2.0f,
-                                  barHeight };
-            DrawRectangleRec(rect, current ? Color{ 60, 120, 190, 255 } : Color{ 40, 44, 54, 255 });
-            DrawRectangleLinesEx(rect, 1.0f, Color{ 90, 100, 120, 255 });
-        }
+    /// Format every overlay line and fit it to the width of the box it will be
+    /// declared in. The fit widths are those boxes' widths -- the phase bar is
+    /// the bottom-right slot inset by 4 px, the badge is `BadgeWidth` of its own
+    /// text -- and they are needed here because the text has to be fitted BEFORE
+    /// the declaration measures it. No rectangle is computed here: the ones that
+    /// are painted come from `Overlay(name)`.
+    void FitOverlayText(const HudLayout& layout, OverlayText& text) const {
+        const float barW = Inset(layout.bottomRight, 4.0f).w;
+        text.lines.caption = FitText(kPhaseCaptionText, 13, barW,
+                                     std::span<char>(text.captionFit, sizeof(text.captionFit)));
 
-        char line[160];
-        std::snprintf(line, sizeof(line),
+        std::snprintf(text.frame, sizeof(text.frame),
                       "frame %zu / %zu   phase '%s' %zu/%zu   gate %s   refits %zu   cost %.1f",
                       model_->Frame(), InferenceRebuildModel::kFrameCount - 1,
                       model_->PhaseName(), model_->FrameInPhase(),
                       InferenceRebuildModel::kFramesPerPhase - 1,
                       model_->GateFired() ? "REFIT" : "hold", model_->RefitsPerformed(),
                       model_->CostSah());
-        DrawText(line, static_cast<int>(margin), static_cast<int>(barTop + 20.0f), 14,
-                 Color{ 226, 232, 244, 255 });
+        text.lines.frame = FitText(text.frame, 14, barW,
+                                   std::span<char>(text.frameFit, sizeof(text.frameFit)));
+
+        // The badge exists only while the stage is blocked; when it does not, the
+        // declaration skips it and the helper below draws nothing at all.
+        const char* entry = model_->BlockingEntry();
+        text.badgeShown = entry != nullptr && entry[0] != '\0' && !model_->BoundModelAvailable();
+        std::snprintf(text.badge, sizeof(text.badge), "unavailable: %s (no bound Model 1 ONNX)",
+                      text.badgeShown ? entry : "");
+        const float badgeW = BadgeWidth(text.badge, 14, std::max(0.0f, layout.topBand.w - 8.0f));
+        text.lines.badge = FitText(text.badge, 14, std::max(0.0f, badgeW - 16.0f),
+                                   std::span<char>(text.badgeFit, sizeof(text.badgeFit)));
+    }
+
+    /// Declare this frame's overlay geometry: format and fit the text once, then
+    /// call `InferenceRebuildOverlayRects` ONCE into the fixed member array. This
+    /// is the only place the view's overlay geometry is computed.
+    void RefreshOverlays() {
+        FitOverlayText(layout_, overlayText_);
+        overlayCount_ = InferenceRebuildOverlayRects(overlayText_.badgeShown, overlayText_.lines,
+                                                    layout_, overlays_);
+    }
+
+    /// The rectangle this frame's declaration gave `name`, or a shared zero rect
+    /// when the overlay is not part of this frame's state (an absent badge). A
+    /// zero rect paints nothing, so looking up an absent name is harmless -- but
+    /// the text drawers guard on the same flag that gated the declaration,
+    /// because `DrawText` has no zero-size.
+    [[nodiscard]] const Rect& Overlay(std::string_view name) const {
+        for (std::size_t i = 0; i < overlayCount_; ++i) {
+            if (overlays_[i].name == name) return overlays_[i].rect;
+        }
+        static const Rect kNone{};
+        return kNone;
+    }
+
+    void DrawPhaseBar() {
+        constexpr int kSegments = 6;
+        // Offsets INSIDE the declared bar: the caption row the declaration put at
+        // its top, then the 12 px segment row and the frame line below it. The
+        // box itself, and the two text rects, come from the declaration.
+        constexpr float kStripTop = 18.0f;
+        constexpr float kStripHeight = 12.0f;
+        const Rect& bar = Overlay(kPhaseBar);
+        const Rect& caption = Overlay(kPhaseCaption);
+        const Rect& frame = Overlay(kPhaseFrame);
+
+        DrawText(overlayText_.lines.caption.data(), static_cast<int>(caption.x),
+                 static_cast<int>(caption.y), 13, Color{ 190, 196, 210, 255 });
+
+        const float cell = bar.w / static_cast<float>(kSegments);
+        for (int i = 0; i < kSegments; ++i) {
+            const bool current = (static_cast<std::size_t>(i) == model_->Phase());
+            const Rectangle rect{ bar.x + cell * static_cast<float>(i), bar.y + kStripTop,
+                                  cell - 2.0f, kStripHeight };
+            DrawRectangleRec(rect, current ? Color{ 60, 120, 190, 255 } : Color{ 40, 44, 54, 255 });
+            DrawRectangleLinesEx(rect, 1.0f, Color{ 90, 100, 120, 255 });
+        }
+
+        DrawText(overlayText_.lines.frame.data(), static_cast<int>(frame.x),
+                 static_cast<int>(frame.y), 14, Color{ 226, 232, 244, 255 });
     }
 
     /// One screen-visible statement of the blocked stage. The narration panel
     /// carries the same slug; this badge exists so the honesty claim is visible
     /// even with the narration panel scrolled.
     void DrawUnavailableBadge() {
-        const char* entry = model_->BlockingEntry();
-        if (entry == nullptr || entry[0] == '\0') return;
-        if (model_->BoundModelAvailable()) return;
+        if (!overlayText_.badgeShown) return; // the declaration skipped it too
 
-        char text[192];
-        std::snprintf(text, sizeof(text), "unavailable: %s (no bound Model 1 ONNX)", entry);
-        const int fontSize = 14;
-        const int textWidth = MeasureText(text, fontSize);
-        const Rectangle area{ layout_.topBand.x + layout_.topBand.w - static_cast<float>(textWidth) - 28.0f,
-                              layout_.topBand.y, static_cast<float>(textWidth) + 16.0f, 24.0f };
+        const Rect& badge = Overlay(kUnavailable);
+        const Rect& text = Overlay(kUnavailableText);
+        const Rectangle area{ badge.x, badge.y, badge.w, badge.h };
         DrawRectangleRec(area, Color{ 60, 26, 26, 225 });
         DrawRectangleLinesEx(area, 1.0f, Color{ 220, 120, 120, 255 });
-        DrawText(text, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 5.0f), fontSize,
-                 Color{ 255, 190, 190, 255 });
+        DrawText(overlayText_.lines.badge.data(), static_cast<int>(text.x),
+                 static_cast<int>(text.y), 14, Color{ 255, 190, 190, 255 });
     }
 
     InferenceRebuildModel* model_ = nullptr;
@@ -199,6 +283,11 @@ private:
     OrbitCameraState orbit_{};
     Camera3D camera_{};
     HudLayout layout_{};
+    /// The per-frame overlay state: the fitted strings, the declared rectangles
+    /// and their count. All fixed-size members -- `Draw` allocates nothing.
+    OverlayText overlayText_{};
+    std::array<NamedRect, 32> overlays_{};
+    std::size_t overlayCount_ = 0;
     std::vector<BoundingBox> nodeBoxes_{};
     std::size_t drawnRefits_ = static_cast<std::size_t>(-1);
     int width_ = 1280;

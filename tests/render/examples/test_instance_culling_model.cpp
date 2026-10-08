@@ -7,10 +7,12 @@
 // the two missing dependencies are named and nothing stands in for them.
 
 #include "nosp/render/example/models/InstanceCullingModel.hpp"
+#include "nosp/render/example/ExampleShell.hpp"
 
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/InvariantPanel.hpp"
 #include "nosp/render/example/StepModel.hpp"
+#include <sstream>
 #include "nosp/render/example/StepPlayer.hpp"
 
 #include <algorithm>
@@ -22,6 +24,8 @@ using nosp::render::MeshLoadResult;
 using nosp::render::example::InstanceCullingModel;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::StepPlayer;
+
+class NullView final : public nosp::render::example::IStepView { public: void Draw(const nosp::render::example::IStepModel&, const nosp::render::example::StepPlayer&, const nosp::render::example::NarrationSink&, const nosp::render::example::InvariantRegistry&) override {} };
 
 namespace {
 
@@ -208,5 +212,21 @@ int main() {
     TestLevelMappingAndSubVolumeTests();
 
     std::printf("instance_culling_model: %d checks, %d failures\n", g_checks, g_failures);
+    {
+        using nosp::render::example::ExampleShell;
+        using nosp::render::example::ExampleShellConfig;
+        NullView view;
+        ExampleShellConfig config{};
+        config.title = "E07 Instance Culling";
+        config.exampleId = "e07_instance_culling";
+        char arg0[] = "nosp_ex_instance_culling";
+        char arg1[] = "--verify-all-levels";
+        char* argv[] = { arg0, arg1 };
+        std::ostringstream out;
+        std::ostringstream err;
+        InstanceCullingModel Model; const int rc = ExampleShell::RunWithStreams(2, argv, Model, view, config, &Model, out, err);
+        CHECK(rc == ExampleShell::kExitOk);
+        CHECK(out.str().find("VERIFY OK (36 steps, 432 checks: 432 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
+    }
     return (g_failures == 0) ? 0 : 1;
 }

@@ -24,13 +24,16 @@
 #include "nosp/render/example/SceneDraw.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace {
 
 using nosp::render::example::ApplyOrbitCamera;
+using nosp::render::example::BadgeWidth;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawChildBoxes;
@@ -41,14 +44,23 @@ using nosp::render::example::FitOrbitToBox;
 using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
 using nosp::render::example::HudLayout;
+using nosp::render::example::instance_culling_overlay::kHud;
+using nosp::render::example::instance_culling_overlay::kLine1;
+using nosp::render::example::instance_culling_overlay::kLine2;
+using nosp::render::example::instance_culling_overlay::kLine3;
+using nosp::render::example::instance_culling_overlay::kUnavailable;
+using nosp::render::example::instance_culling_overlay::kUnavailableText;
+using nosp::render::example::InstanceCullingLines;
 using nosp::render::example::InstanceCullingModel;
 using nosp::render::example::InstanceCullingOverlayRects;
+using nosp::render::example::Inset;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
+using nosp::render::example::Rect;
 using nosp::render::example::StepPlayer;
 using nosp::render::example::ToBox3;
 
@@ -77,35 +89,23 @@ public:
 
     std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
                              std::span<NamedRect> out) const override {
-        char l1[220];
-        char l2[220];
-        char l3[220];
-        char badge[220];
-        const std::size_t visible = model_->OracleVisible().size();
-        std::snprintf(l1, sizeof(l1),
-                      "instances %zu   visible %zu   culled %zu   axis mismatches %zu   "
-                      "view-depth mismatches %zu",
-                      model_->InstanceCount(), visible, model_->InstanceCount() - visible,
-                      model_->AxisMismatches(), model_->DepthMismatches());
-        std::snprintf(l2, sizeof(l2),
-                      "view %zu/%zu   sub-volume %s   frustum corners outside planes %zu",
-                      model_->ViewIndex(), InstanceCullingModel::kViewCount - 1,
-                      model_->SubVolumeAccepted() ? "accepted" : "rejected",
-                      model_->FrustumCornerFailures());
-        const bool parity = (model_->AxisMismatches() == 0) && (model_->DepthMismatches() == 0);
-        std::snprintf(l3, sizeof(l3), "oracle parity (BruteForceIndex): %s  [%zu / %zu views]",
-                      parity ? "EXACT" : "BROKEN", model_->TotalAxisMismatches(),
-                      model_->TotalDepthMismatches());
-        std::snprintf(badge, sizeof(badge), "unavailable: %s   unavailable: %s",
-                      model_->SceneEntry(), model_->PredictorEntry());
-        const bool badgeShown =
-            model_->SceneEntry()[0] != '\0' || model_->PredictorEntry()[0] != '\0';
-        return InstanceCullingOverlayRects(l1, l2, l3, badgeShown, badge, layout, out);
+        // The headless half of the SAME declaration the frame draws from. The
+        // local storage is fixed-size stack memory, and this fits and forwards
+        // exactly what `RefreshOverlays` forwards for the same layout and model
+        // state, so the rects the collision test checks are the drawn ones.
+        OverlayText text;
+        FitOverlayText(layout, text);
+        return InstanceCullingOverlayRects(text.badgeShown, text.lines, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
               const InvariantRegistry&) override {
         if (!IsWindowReady()) return;
+
+        // Declare this frame's overlay geometry FIRST: the HUD helper below
+        // paints only the rectangles this declares, looked up by name, so the
+        // rectangles the collision test checks are the ones on screen.
+        RefreshOverlays();
 
         if (!meshModel_.Valid()) {
             meshModel_ = BuildTriangleModel(model_->Triangles(), Color{ 120, 132, 156, 255 });
@@ -182,51 +182,118 @@ private:
         }
     }
 
-    void DrawHud() {
-        const HudLayout& L = layout_;
-        const float maxW = std::max(0.0f, L.bottomRight.w - 8.0f);
-        char line[220];
-        char fitted[220];
+    /// The overlay text of one frame: fixed-size char buffers plus the views of
+    /// the fitted strings that are BOTH declared and drawn. A plain stack object
+    /// (no heap), so the headless `OverlayRects` path can hold one locally and
+    /// the per-frame path one as a member.
+    struct OverlayText {
+        char line1[220]{};
+        char line1Fit[220]{};
+        char line2[220]{};
+        char line2Fit[220]{};
+        char line3[220]{};
+        char line3Fit[220]{};
+        char badge[220]{};
+        char badgeFit[220]{};
+        InstanceCullingLines lines{};
+        bool badgeShown = false;
+    };
 
+    /// Format every overlay line and fit it to the width of the box it will be
+    /// declared in -- the bottom-right slot inset by 4 px for the three readout
+    /// lines, `BadgeWidth` of its own text for the badge. Fitting has to happen
+    /// BEFORE the declaration measures the text, which is why the widths live
+    /// here; no rectangle is computed here, the painted ones come from
+    /// `Overlay(name)`. Each line gets its OWN buffer: the old code fitted all
+    /// three through one `fitted` array, so a stored view stayed valid only
+    /// until the next line was fitted.
+    void FitOverlayText(const HudLayout& layout, OverlayText& text) const {
+        const float hudW = Inset(layout.bottomRight, 4.0f).w;
         const std::size_t visible = model_->OracleVisible().size();
-        std::snprintf(line, sizeof(line),
+
+        std::snprintf(text.line1, sizeof(text.line1),
                       "instances %zu   visible %zu   culled %zu   axis mismatches %zu   "
                       "view-depth mismatches %zu",
                       model_->InstanceCount(), visible, model_->InstanceCount() - visible,
                       model_->AxisMismatches(), model_->DepthMismatches());
-        const std::string_view l1 = FitText(line, 15, maxW, std::span<char>(fitted, sizeof(fitted)));
-        DrawText(l1.data(), static_cast<int>(L.bottomRight.x + 4.0f),
-                 static_cast<int>(L.bottomRight.y + 4.0f), 15, Color{ 226, 232, 244, 255 });
+        text.lines.line1 = FitText(text.line1, 15, hudW,
+                                   std::span<char>(text.line1Fit, sizeof(text.line1Fit)));
 
-        std::snprintf(line, sizeof(line),
+        std::snprintf(text.line2, sizeof(text.line2),
                       "view %zu/%zu   sub-volume %s   frustum corners outside planes %zu",
                       model_->ViewIndex(), InstanceCullingModel::kViewCount - 1,
                       model_->SubVolumeAccepted() ? "accepted" : "rejected",
                       model_->FrustumCornerFailures());
-        const std::string_view l2 = FitText(line, 15, maxW, std::span<char>(fitted, sizeof(fitted)));
-        DrawText(l2.data(), static_cast<int>(L.bottomRight.x + 4.0f),
-                 static_cast<int>(L.bottomRight.y + 26.0f), 15, Color{ 200, 208, 224, 255 });
+        text.lines.line2 = FitText(text.line2, 15, hudW,
+                                   std::span<char>(text.line2Fit, sizeof(text.line2Fit)));
 
         const bool parity = (model_->AxisMismatches() == 0) && (model_->DepthMismatches() == 0);
-        std::snprintf(line, sizeof(line), "oracle parity (BruteForceIndex): %s  [%zu / %zu views]",
+        std::snprintf(text.line3, sizeof(text.line3),
+                      "oracle parity (BruteForceIndex): %s  [%zu / %zu views]",
                       parity ? "EXACT" : "BROKEN", model_->TotalAxisMismatches(),
                       model_->TotalDepthMismatches());
-        const std::string_view l3 = FitText(line, 15, maxW, std::span<char>(fitted, sizeof(fitted)));
-        DrawText(l3.data(), static_cast<int>(L.bottomRight.x + 4.0f),
-                 static_cast<int>(L.bottomRight.y + 48.0f), 15,
-                 parity ? Color{ 130, 240, 160, 255 } : Color{ 255, 120, 120, 255 });
+        text.lines.line3 = FitText(text.line3, 15, hudW,
+                                   std::span<char>(text.line3Fit, sizeof(text.line3Fit)));
+
+        // The badge names both blocked dependencies, and is declared only while at
+        // least one of them is unresolved; when neither is, nothing is drawn.
+        text.badgeShown = model_->SceneEntry()[0] != '\0' || model_->PredictorEntry()[0] != '\0';
+        std::snprintf(text.badge, sizeof(text.badge), "unavailable: %s   unavailable: %s",
+                      model_->SceneEntry(), model_->PredictorEntry());
+        const float badgeW = BadgeWidth(text.badge, 13, std::max(0.0f, layout.topBand.w - 8.0f));
+        text.lines.badge = FitText(text.badge, 13, std::max(0.0f, badgeW - 16.0f),
+                                   std::span<char>(text.badgeFit, sizeof(text.badgeFit)));
+    }
+
+    /// Declare this frame's overlay geometry: format and fit the text once, then
+    /// call `InstanceCullingOverlayRects` ONCE into the fixed member array. This
+    /// is the only place the view's overlay geometry is computed.
+    void RefreshOverlays() {
+        FitOverlayText(layout_, overlayText_);
+        overlayCount_ = InstanceCullingOverlayRects(overlayText_.badgeShown, overlayText_.lines,
+                                                    layout_, overlays_);
+    }
+
+    /// The rectangle this frame's declaration gave `name`, or a shared zero rect
+    /// when the overlay is not part of this frame's state. A zero rect paints
+    /// nothing, so looking up an absent name is harmless -- but the text drawers
+    /// guard on the same flag that gated the declaration, because `DrawText` has
+    /// no zero-size.
+    [[nodiscard]] const Rect& Overlay(std::string_view name) const {
+        for (std::size_t i = 0; i < overlayCount_; ++i) {
+            if (overlays_[i].name == name) return overlays_[i].rect;
+        }
+        static const Rect kNone{};
+        return kNone;
+    }
+
+    /// Paint the three readout lines and the blocked-dependency badge. Every
+    /// position comes from the declaration: nothing here recomputes the slot.
+    void DrawHud() {
+        const Rect& l1 = Overlay(kLine1);
+        const Rect& l2 = Overlay(kLine2);
+        const Rect& l3 = Overlay(kLine3);
+
+        DrawText(overlayText_.lines.line1.data(), static_cast<int>(l1.x), static_cast<int>(l1.y),
+                 15, Color{ 226, 232, 244, 255 });
+        DrawText(overlayText_.lines.line2.data(), static_cast<int>(l2.x), static_cast<int>(l2.y),
+                 15, Color{ 200, 208, 224, 255 });
+        // The parity line is the same number the invariant and `--verify` check:
+        // green only while it is EXACT.
+        const bool parity = (model_->AxisMismatches() == 0) && (model_->DepthMismatches() == 0);
+        DrawText(overlayText_.lines.line3.data(), static_cast<int>(l3.x), static_cast<int>(l3.y),
+                 15, parity ? Color{ 130, 240, 160, 255 } : Color{ 255, 120, 120, 255 });
 
         // The two blocked dependencies, named on screen as well as in the
         // narration panel.
-        std::snprintf(line, sizeof(line), "unavailable: %s   unavailable: %s",
-                      model_->SceneEntry(), model_->PredictorEntry());
-        const int textWidth = MeasureText(line, 13);
-        const Rectangle area{ L.topBand.x + L.topBand.w - static_cast<float>(textWidth) - 28.0f,
-                              L.topBand.y, static_cast<float>(textWidth) + 16.0f, 22.0f };
+        if (!overlayText_.badgeShown) return; // the declaration skipped it too
+        const Rect& badge = Overlay(kUnavailable);
+        const Rect& badgeText = Overlay(kUnavailableText);
+        const Rectangle area{ badge.x, badge.y, badge.w, badge.h };
         DrawRectangleRec(area, Color{ 60, 26, 26, 225 });
         DrawRectangleLinesEx(area, 1.0f, Color{ 220, 120, 120, 255 });
-        DrawText(line, static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 4.0f), 13,
-                 Color{ 255, 190, 190, 255 });
+        DrawText(overlayText_.lines.badge.data(), static_cast<int>(badgeText.x),
+                 static_cast<int>(badgeText.y), 13, Color{ 255, 190, 190, 255 });
     }
 
     InstanceCullingModel* model_ = nullptr;
@@ -234,6 +301,11 @@ private:
     OrbitCameraState orbit_{};
     Camera3D camera_{};
     HudLayout layout_{};
+    /// The per-frame overlay state: the fitted strings, the declared rectangles
+    /// and their count. All fixed-size members -- `Draw` allocates nothing.
+    OverlayText overlayText_{};
+    std::array<NamedRect, 32> overlays_{};
+    std::size_t overlayCount_ = 0;
     std::vector<std::size_t> displayIds_{};
     std::vector<BoundingBox> visibleScratch_{};
     std::vector<BoundingBox> culledScratch_{};

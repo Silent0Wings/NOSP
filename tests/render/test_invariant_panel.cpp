@@ -309,7 +309,7 @@ void TestVerifyPassesWhenGreen() {
     const VerifyRun run = RunVerifyOn(model, view);
 
     CHECK_EQ(run.exitCode, ExampleShell::kExitOk);
-    CHECK(run.output.find("VERIFY OK") != std::string::npos);
+    CHECK(run.output.find("VERIFY OK (24 steps, 48 checks: 48 pass, 0 red, 0 n/a, 1 level(s))") != std::string::npos);
     CHECK(run.output.find("FAIL invariant") == std::string::npos);
     // Every registered invariant is in the table: the headless check and the
     // on-screen panel read one registry.

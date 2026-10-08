@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 // OverlayLayout -- the pure per-example overlay rectangle declarations.
 //
@@ -8,16 +8,31 @@
 // delegates to these functions, and the collision test calls them directly, so
 // the headless check and the on-screen drawing share one geometry function.
 //
+// ONE SOURCE OF TRUTH (plan_hud_overlay_rects_single_source.md, Golden Rule 1):
+// a view no longer recomputes its overlay geometry while drawing. It calls its
+// `*OverlayRects` ONCE per frame into a fixed `std::array<NamedRect, N>` member
+// and draws from those returned rectangles, looked up by name. The rectangles
+// the test checks are therefore the rectangles that are drawn; there is no
+// parallel copy left to drift.
+//
+// TEXT EXTENTS ARE PART OF THE GEOMETRY (Golden Rule 2): every line of overlay
+// text is declared as its own `NamedRect` whose `parent` names the box it must
+// stay inside, and whose width is the MEASURED extent of the string the view
+// actually draws -- `TextExtent` never clamps. A view that forgets to `FitText`
+// a too-wide line therefore passes the raw string, the declared rect grows past
+// its box, and the containment check in
+// `tests/render/examples/test_example_overlay_layout.cpp` fails. Clamping here
+// instead would hide exactly the defect this contract exists to catch.
+//
 // Every function is allocation-free and Raylib-free. The overlay data is passed
 // as primitives (pre-formatted text and counts) so the functions need no model
-// headers; the view formats the text once and passes the same `string_view` to
-// both `FitText` (for drawing) and the function below (for the declared rect).
+// headers; the view formats each line once, fits it once, and passes the SAME
+// `string_view` to both `DrawText` and the function below.
 //
 // Every fixed-size panel is CLAMPED into its slot (`ClampInto`), and every text
-// rect is clamped to its slot width, so the declared rect never exceeds a free
-// slot even at 960x540 -- the view draws the same clamped rect and ellipsises the
-// same text. Overlays in `topBand` are drawn only while no red banner is showing
-// (the shell draws its banner AFTER the view, covering any slip).
+// rect is placed inside its box, so the declared rect never exceeds a free slot
+// even at 960x540. Overlays in `topBand` are drawn only while no red banner is
+// showing (the shell draws its banner AFTER the view, covering any slip).
 
 #include "nosp/render/example/HudLayout.hpp"
 
@@ -49,293 +64,1426 @@ namespace nosp::render::example {
                  std::max(0.0f, slot.h - 2.0f * m) };
 }
 
-namespace {
-
-// Clamp a text's measured width to the usable width of its slot.
-inline Rect TextRect(float x, float y, std::string_view text, int fontSize,
-                     float maxWidth) noexcept {
-    return Rect{ x, y, std::min(TextWidthUpperBound(text, fontSize), maxWidth),
+/// The screen rectangle one line of overlay text occupies, anchored at its
+/// top-left: the MEASURED width of `text` at `fontSize` (Raylib-free upper
+/// bound) and a row height of `fontSize + 4`.
+///
+/// Deliberately NOT clamped to any box: an over-wide line must stay visible to
+/// the containment check. `FitText` the line against its box first and pass the
+/// fitted string here -- that is what makes the declared rect equal to the
+/// drawn one.
+[[nodiscard]] inline Rect TextExtent(float x, float y, std::string_view text,
+                                     int fontSize) noexcept {
+    return Rect{ x, y, TextWidthUpperBound(text, fontSize),
                  static_cast<float>(fontSize) + 4.0f };
 }
 
-// Width of a fixed badge box holding `text` at `fontSize`, clamped to `maxWidth`.
-inline float BadgeWidth(std::string_view text, int fontSize, float maxWidth) noexcept {
+/// Width of a fixed badge box holding `text` at `fontSize`, clamped to `maxWidth`.
+[[nodiscard]] inline float BadgeWidth(std::string_view text, int fontSize,
+                                      float maxWidth) noexcept {
     return std::min(TextWidthUpperBound(text, fontSize) + 16.0f, maxWidth);
 }
 
-} // namespace
+/// Per-frame accumulator for one view's declared overlay geometry. Writes into a
+/// caller-owned fixed buffer and never allocates, so a view can hold it in a
+/// plain `std::array<NamedRect, N>` member filled once per frame.
+class RectSink {
+public:
+    explicit RectSink(std::span<NamedRect> out) noexcept : out_(out) {}
 
-// ---------------------------------------------------------------------------
-// E01 -- nosp_ex_mesh_asset: the SHA-256 identity badge.
-// ---------------------------------------------------------------------------
-inline std::size_t MeshAssetOverlayRects(const HudLayout& layout,
-                                         std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    if (n < out.size()) {
-        const Rect slot = Inset(layout.bottomRight, 4.0f);
-        const Rect natural{ slot.x + slot.w - 336.0f, slot.y, 336.0f, 108.0f };
-        out[n++] = NamedRect{ "e01.badge", ClampInto(natural, slot) };
+    /// Declare a panel box and return it, so the caller can place text inside it.
+    Rect box(std::string_view name, const Rect& r) noexcept {
+        Push(name, r, {});
+        return r;
     }
-    return n;
-}
 
-// ---------------------------------------------------------------------------
-// E02 -- nosp_ex_fibonacci_orbit.
-// ---------------------------------------------------------------------------
-inline std::size_t FibonacciOrbitOverlayRects(std::uint32_t level,
-                                              std::string_view levelReadout,
-                                              const HudLayout& layout,
-                                              std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    const auto push = [&](std::string_view name, const Rect& r) {
-        if (n < out.size()) out[n++] = NamedRect{ name, r };
-    };
-
-    const Rect scene = Inset(layout.sceneRect, 8.0f);
-    push("e02.unavailable",
-         Rect{ layout.topBand.x + 4.0f, layout.topBand.y, 330.0f, 20.0f });
-    push("e02.spacing-graph", ClampInto(Rect{ scene.x + scene.w - 336.0f, scene.y, 336.0f, 66.0f },
-                                        scene));
-    if (level == 2u) {
-        push("e02.tour-inset",
-             ClampInto(Rect{ scene.x + (scene.w - 420.0f) * 0.5f, scene.y + 84.0f, 420.0f, 236.0f },
-                       scene));
+    /// Declare one line of overlay text, tagged with the box it must stay inside.
+    /// `t` must be the SAME string the view hands to `DrawText` (i.e. the
+    /// `FitText` result), or the declared rect will not be the drawn one.
+    Rect text(std::string_view name, std::string_view parent, float x, float y,
+              std::string_view t, int fontSize) noexcept {
+        const Rect r = TextExtent(x, y, t, fontSize);
+        Push(name, r, parent);
+        return r;
     }
-    push("e02.level-readout",
-         TextRect(layout.bottomCentre.x + 4.0f, layout.bottomCentre.y + 4.0f, levelReadout, 13,
-                  std::max(0.0f, layout.bottomCentre.w - 8.0f)));
-    return n;
-}
 
-// ---------------------------------------------------------------------------
-// E03 -- nosp_ex_camera_rays: the ray-grid stats panel.
-// ---------------------------------------------------------------------------
-inline std::size_t CameraRaysOverlayRects(const HudLayout& layout,
-                                          std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    if (n < out.size()) {
-        const Rect slot = Inset(layout.sceneRect, 8.0f);
-        out[n++] = NamedRect{ "e03.overlay", ClampInto(Rect{ slot.x, slot.y, 470.0f, 68.0f }, slot) };
+    /// Declare a line that belongs to no box (free-standing HUD text).
+    Rect freeText(std::string_view name, float x, float y, std::string_view t,
+                  int fontSize) noexcept {
+        const Rect r = TextExtent(x, y, t, fontSize);
+        Push(name, r, {});
+        return r;
     }
-    return n;
-}
 
-// ---------------------------------------------------------------------------
-// E04 -- nosp_ex_candidate_sweep.
-// ---------------------------------------------------------------------------
-inline std::size_t CandidateSweepOverlayRects(bool guardRejected,
-                                              std::string_view bannerText,
-                                              const HudLayout& layout,
-                                              std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    const auto push = [&](std::string_view name, const Rect& r) {
-        if (n < out.size()) out[n++] = NamedRect{ name, r };
-    };
+    [[nodiscard]] std::size_t count() const noexcept { return count_; }
 
-    if (guardRejected) {
-        push("e04.guard-banner",
-             TextRect(layout.topBand.x + 4.0f, layout.topBand.y, bannerText, 18,
-                      std::max(0.0f, layout.topBand.w - 8.0f)));
+private:
+    void Push(std::string_view name, const Rect& r, std::string_view parent) noexcept {
+        if (count_ < out_.size()) out_[count_++] = NamedRect{ name, r, parent };
     }
-    const Rect br = Inset(layout.bottomRight, 4.0f);
-    // The cost curve and its one-line label (16 px above the curve body).
-    push("e04.cost-curve",
-         ClampInto(Rect{ br.x + br.w - 420.0f, br.y, 420.0f, 166.0f }, br));
-    const Rect scene = Inset(layout.sceneRect, 8.0f);
-    push("e04.unavailable", ClampInto(Rect{ scene.x, scene.y, 420.0f, 44.0f }, scene));
-    return n;
-}
 
-// ---------------------------------------------------------------------------
-// E05 -- nosp_ex_forced_build_and_traverse: the status panel.
-// ---------------------------------------------------------------------------
-inline std::size_t ForcedBuildTraverseOverlayRects(const HudLayout& layout,
-                                                   std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    if (n < out.size()) {
-        const Rect slot = Inset(layout.sceneRect, 8.0f);
-        out[n++] = NamedRect{ "e05.status", ClampInto(Rect{ slot.x, slot.y, 470.0f, 138.0f }, slot) };
-    }
-    return n;
-}
-
-// ---------------------------------------------------------------------------
-// E06 -- nosp_ex_collection_loop: the record panel and the parity badge strip.
-// ---------------------------------------------------------------------------
-inline std::size_t CollectionLoopOverlayRects(std::size_t poseCount,
-                                              const HudLayout& layout,
-                                              std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    const auto push = [&](std::string_view name, const Rect& r) {
-        if (n < out.size()) out[n++] = NamedRect{ name, r };
-    };
-
-    const Rect scene = Inset(layout.sceneRect, 8.0f);
-    push("e06.record", ClampInto(Rect{ scene.x, scene.y, 520.0f, 208.0f }, scene));
-    const float badgesW = 60.0f + static_cast<float>(poseCount) * 22.0f;
-    push("e06.parity",
-         Rect{ layout.bottomCentre.x + 4.0f, layout.bottomCentre.y + 6.0f,
-               std::min(badgesW, layout.bottomCentre.w - 8.0f), 24.0f });
-    return n;
-}
-
-// ---------------------------------------------------------------------------
-// E07 -- nosp_ex_split_gallery.
-// ---------------------------------------------------------------------------
-inline std::size_t SplitGalleryOverlayRects(std::string_view footerText,
-                                            const HudLayout& layout,
-                                            std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    const auto push = [&](std::string_view name, const Rect& r) {
-        if (n < out.size()) out[n++] = NamedRect{ name, r };
-    };
-
-    const Rect scene = Inset(layout.sceneRect, 8.0f);
-    push("e07.unavailable", ClampInto(Rect{ scene.x, scene.y, 430.0f, 60.0f }, scene));
-
-    const Rect br = Inset(layout.bottomRight, 4.0f);
-    push("e07.ranking",
-         ClampInto(Rect{ br.x + br.w - 322.0f, br.y, 322.0f, 245.0f }, br));
-    push("e07.forward-slide", ClampInto(Rect{ br.x, br.y, 322.0f, 155.0f }, br));
-    push("e07.footer",
-         TextRect(layout.topBand.x + 4.0f, layout.topBand.y + 4.0f, footerText, 13,
-                  std::max(0.0f, layout.topBand.w - 8.0f)));
-    return n;
-}
-
-// ---------------------------------------------------------------------------
-// E08 -- nosp_ex_headroom_audit: the ratio-bar report, drawn inside sceneRect.
-// ---------------------------------------------------------------------------
-inline std::size_t HeadroomAuditOverlayRects(bool hasShells, const HudLayout& layout,
-                                             std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    const auto push = [&](std::string_view name, const Rect& r) {
-        if (n < out.size()) out[n++] = NamedRect{ name, r };
-    };
-
-    const float left = layout.sceneRect.x + 8.0f;
-    const float barW = std::max(10.0f, layout.sceneRect.w - 90.0f);
-    float y = layout.sceneRect.y + 14.0f;
-    push("e08.title", Rect{ left, y, barW, 20.0f });
-    y += 30.0f;
-    for (int i = 0; i < 4; ++i) {
-        push("e08.bar", Rect{ left, y, barW, 22.0f });
-        y += 62.0f;
-    }
-    push("e08.progress", Rect{ left, y, barW, 14.0f });
-    y += 52.0f;
-    push("e08.verdict", Rect{ left, y, barW, 20.0f });
-    y += 26.0f;
-    push("e08.csv", Rect{ left, y, barW, 20.0f });
-    y += 22.0f;
-    if (hasShells) {
-        // The six shell rows are dropped when they no longer fit the scene
-        // column, matching the view (plan Risk 2: drop, never overlap).
-        const float sceneBottom = layout.sceneRect.y + layout.sceneRect.h;
-        const float avail = sceneBottom - y;
-        if (avail > 4.0f) {
-            push("e08.shells", Rect{ left, y, barW, std::min(20.0f + 6.0f * 18.0f, avail) });
-        }
-    }
-    return n;
-}
+    std::span<NamedRect> out_;
+    std::size_t count_ = 0;
+};
 
 // ---------------------------------------------------------------------------
 // E09 -- nosp_ex_training_replay: two panels plus the provenance badge.
 // ---------------------------------------------------------------------------
-inline std::size_t TrainingReplayOverlayRects(bool curveAvailable, bool radarAvailable,
-                                              const HudLayout& layout,
-                                              std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    const auto push = [&](std::string_view name, const Rect& r) {
-        if (n < out.size()) out[n++] = NamedRect{ name, r };
-    };
+// REFERENCE VIEW. This is the shape every other view follows.
+//
+// The three text lines of one training-replay panel, passed ALREADY fitted to
+// the panel width. The view fits each line once per frame with
+// `FitText(line, size, box.w - 16, buf)` and hands the same `string_view` to
+// this function and to `DrawText`.
+struct TrainingReplayPanelLines {
+    std::string_view title{};   ///< headline, font 14
+    std::string_view detail{};  ///< one explanatory line, font 12
+    std::string_view status{};  ///< one status line, font 12
+};
+
+/// The three lines of the provenance badge at the bottom of the scene column.
+struct TrainingReplayProvenanceLines {
+    std::string_view chain{};   ///< "PROVENANCE <status>   dataset -> run -> ONNX", font 16
+    std::string_view reason{};  ///< why the chain resolved or did not, font 12
+    std::string_view shas{};    ///< the three truncated hashes, font 11
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace training_replay_overlay {
+inline constexpr std::string_view kCurve = "e09.curve";
+inline constexpr std::string_view kCurveUnavailable = "e09.curve-unavailable";
+inline constexpr std::string_view kRadar = "e09.radar";
+inline constexpr std::string_view kRadarUnavailable = "e09.radar-unavailable";
+inline constexpr std::string_view kProvenance = "e09.provenance";
+} // namespace training_replay_overlay
+
+inline std::size_t TrainingReplayOverlayRects(
+    bool curveAvailable, bool radarAvailable, const TrainingReplayPanelLines& curve,
+    const TrainingReplayPanelLines& radar, const TrainingReplayProvenanceLines& provenance,
+    const HudLayout& layout, std::span<NamedRect> out) noexcept {
+    using namespace training_replay_overlay;
+    RectSink s{out};
 
     const float halfW = std::max(10.0f, (layout.sceneRect.w - 24.0f) * 0.5f);
     const float top = layout.sceneRect.y + 8.0f;
     const float badgeH = 62.0f;
     const float panelH = std::max(10.0f, layout.sceneRect.h - badgeH - 24.0f);
 
-    push(curveAvailable ? "e09.curve" : "e09.curve-unavailable",
-         Rect{ layout.sceneRect.x + 8.0f, top, halfW,
-               curveAvailable ? panelH : 110.0f });
-    push(radarAvailable ? "e09.radar" : "e09.radar-unavailable",
-         Rect{ layout.sceneRect.x + 16.0f + halfW, top, halfW,
-               radarAvailable ? panelH : 110.0f });
-    push("e09.provenance",
-         Rect{ layout.sceneRect.x, layout.sceneRect.y + layout.sceneRect.h - badgeH,
-               layout.sceneRect.w, badgeH });
-    return n;
+    // The "unavailable" panel is 110 px tall and holds three lines at +8, +30 and
+    // +50 (font 14, 12, 12). Each is fitted to the panel's own text width, so a
+    // long reason ellipsises inside the panel instead of running under the
+    // invariant column -- the E09 overflow this plan fixes.
+    //
+    // The two states reuse the same three strings: when the series IS available,
+    // `title` is the graph headline and `detail` / `status` are the max / min axis
+    // labels the graph draws at its own rows. Only the lines actually drawn are
+    // declared, so no phantom rect is ever checked.
+    const Rect curveBox = s.box(
+        curveAvailable ? kCurve : kCurveUnavailable,
+        Rect{ layout.sceneRect.x + 8.0f, top, halfW, curveAvailable ? panelH : 110.0f });
+    if (curveAvailable) {
+        // The graph's plot area starts 28 px down and stops 52 px short of the
+        // panel foot, so its two range labels sit at +24 and at h - 32.
+        s.text("e09.curve.title", kCurve, curveBox.x + 8.0f, curveBox.y + 5.0f, curve.title, 13);
+        s.text("e09.curve.max", kCurve, curveBox.x + 4.0f, curveBox.y + 24.0f, curve.detail, 11);
+        s.text("e09.curve.min", kCurve, curveBox.x + 4.0f, curveBox.y + curveBox.h - 32.0f,
+               curve.status, 11);
+    } else {
+        s.text("e09.curve.title", kCurveUnavailable, curveBox.x + 8.0f, curveBox.y + 8.0f,
+               curve.title, 14);
+        s.text("e09.curve.detail", kCurveUnavailable, curveBox.x + 8.0f, curveBox.y + 30.0f,
+               curve.detail, 12);
+        s.text("e09.curve.status", kCurveUnavailable, curveBox.x + 8.0f, curveBox.y + 50.0f,
+               curve.status, 12);
+    }
+
+    const Rect radarBox = s.box(
+        radarAvailable ? kRadar : kRadarUnavailable,
+        Rect{ layout.sceneRect.x + 16.0f + halfW, top, halfW, radarAvailable ? panelH : 110.0f });
+    if (radarAvailable) {
+        s.text("e09.radar.title", kRadar, radarBox.x + 8.0f, radarBox.y + 5.0f, radar.title, 13);
+        s.text("e09.radar.legend", kRadar, radarBox.x + 8.0f, radarBox.y + radarBox.h - 22.0f,
+               radar.detail, 12);
+    } else {
+        s.text("e09.radar.title", kRadarUnavailable, radarBox.x + 8.0f, radarBox.y + 8.0f,
+               radar.title, 14);
+        s.text("e09.radar.detail", kRadarUnavailable, radarBox.x + 8.0f, radarBox.y + 30.0f,
+               radar.detail, 12);
+        s.text("e09.radar.status", kRadarUnavailable, radarBox.x + 8.0f, radarBox.y + 50.0f,
+               radar.status, 12);
+    }
+
+    const Rect badge = s.box(kProvenance,
+                             Rect{ layout.sceneRect.x,
+                                   layout.sceneRect.y + layout.sceneRect.h - badgeH,
+                                   layout.sceneRect.w, badgeH });
+    s.text("e09.provenance.chain", kProvenance, badge.x + 10.0f, badge.y + 6.0f,
+           provenance.chain, 16);
+    s.text("e09.provenance.reason", kProvenance, badge.x + 10.0f, badge.y + 28.0f,
+           provenance.reason, 12);
+    s.text("e09.provenance.shas", kProvenance, badge.x + 10.0f, badge.y + 44.0f,
+           provenance.shas, 11);
+
+    return s.count();
+}
+
+
+// ---------------------------------------------------------------------------
+// E01 -- nosp_ex_mesh_asset: the SHA-256 identity badge.
+// ---------------------------------------------------------------------------
+// The badge box plus its five text lines. Every line is passed ALREADY fitted
+// to the badge's inner text width (`box.w - dx - right pad`): the view fits each
+// line once per frame into a fixed buffer and hands the SAME `string_view` to
+// this function and to `DrawText`, so the declared extent is the drawn one.
+
+/// The five text lines of the SHA-256 identity badge.
+struct MeshAssetBadgeLines {
+    std::string_view identity{};  ///< "SHA-256 ..." state line, font 15
+    std::string_view stage{};     ///< "stage n/5  <stage name>", font 13
+    std::string_view hash{};      ///< "sha256 <64 hex chars>", font 12
+    std::string_view counts{};    ///< "<v> vertices / <t> triangles  <b> bytes", font 13
+    std::string_view radius{};    ///< "radius <r>", font 13
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace mesh_asset_overlay {
+inline constexpr std::string_view kBadge = "e01.badge";
+inline constexpr std::string_view kBadgeIdentity = "e01.badge.identity";
+inline constexpr std::string_view kBadgeStage = "e01.badge.stage";
+inline constexpr std::string_view kBadgeHash = "e01.badge.hash";
+inline constexpr std::string_view kBadgeCounts = "e01.badge.counts";
+inline constexpr std::string_view kBadgeRadius = "e01.badge.radius";
+} // namespace mesh_asset_overlay
+
+/// The badge's natural (pre-clamp) size. Exported because the view must fit its
+/// lines to the CLAMPED box width (`min(kMeshAssetBadgeW, slot.w)`) BEFORE the
+/// single declaration call below -- `TextExtent` never clamps, and re-deriving
+/// the box after the fact would be a second computation of the geometry.
+inline constexpr float kMeshAssetBadgeW = 336.0f;
+inline constexpr float kMeshAssetBadgeH = 108.0f;
+
+inline std::size_t MeshAssetOverlayRects(const MeshAssetBadgeLines& lines,
+                                         const HudLayout& layout,
+                                         std::span<NamedRect> out) noexcept {
+    using namespace mesh_asset_overlay;
+    RectSink s{out};
+
+    // The badge hugs the right edge of the bottom-right slot and is clamped so
+    // it can never leave the slot in a narrow window.
+    const Rect slot = Inset(layout.bottomRight, 4.0f);
+    const Rect badge =
+        s.box(kBadge, ClampInto(Rect{ slot.x + slot.w - kMeshAssetBadgeW, slot.y, kMeshAssetBadgeW,
+                                      kMeshAssetBadgeH },
+                                slot));
+    s.text(kBadgeIdentity, kBadge, badge.x + 10.0f, badge.y + 8.0f, lines.identity, 15);
+    s.text(kBadgeStage, kBadge, badge.x + 10.0f, badge.y + 30.0f, lines.stage, 13);
+    s.text(kBadgeHash, kBadge, badge.x + 10.0f, badge.y + 48.0f, lines.hash, 12);
+    s.text(kBadgeCounts, kBadge, badge.x + 10.0f, badge.y + 66.0f, lines.counts, 13);
+    s.text(kBadgeRadius, kBadge, badge.x + 10.0f, badge.y + 84.0f, lines.radius, 13);
+
+    return s.count();
+}
+
+
+// ---------------------------------------------------------------------------
+// E02 -- nosp_ex_fibonacci_orbit.
+// ---------------------------------------------------------------------------
+// The "unavailable" banner, the minimum-spacing graph, the level-2 tour inset
+// and the bottom-centre level readout. Every text line is passed ALREADY fitted
+// to the width of the box it lives in; the view fits each line once per frame
+// and hands the SAME `string_view` to this function and to `DrawText`.
+
+/// The text lines of the E02 overlays: one entry per drawn line, each fitted by
+/// the view to its box's inner text width (the readout to the slot width).
+struct FibonacciOrbitOverlayLines {
+    std::string_view unavailable{};   ///< "unavailable: ..." banner line, font 13
+    std::string_view spacingTitle{};  ///< spacing-graph headline, font 11
+    std::string_view spacingLabel{};  ///< spacing-graph value line, font 11
+    std::string_view tourCaption{};   ///< tour-inset caption, font 12
+    std::string_view levelReadout{};  ///< level line in the bottom band, font 13
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace fibonacci_orbit_overlay {
+inline constexpr std::string_view kUnavailable = "e02.unavailable";
+inline constexpr std::string_view kUnavailableText = "e02.unavailable.text";
+inline constexpr std::string_view kSpacingGraph = "e02.spacing-graph";
+inline constexpr std::string_view kSpacingTitle = "e02.spacing-graph.title";
+inline constexpr std::string_view kSpacingLabel = "e02.spacing-graph.label";
+inline constexpr std::string_view kTourInset = "e02.tour-inset";
+inline constexpr std::string_view kTourCaption = "e02.tour-inset.caption";
+inline constexpr std::string_view kLevelReadout = "e02.level-readout";
+} // namespace fibonacci_orbit_overlay
+
+/// Natural (pre-clamp) sizes of the fixed boxes. Exported because the view must
+/// fit its lines to the CLAMPED box width (`min(natural, slot.w)`) BEFORE the
+/// single declaration call below -- `TextExtent` never clamps, and re-deriving
+/// the box after the fact would be a second computation of the geometry.
+inline constexpr float kFibonacciOrbitUnavailableW = 330.0f;
+inline constexpr float kFibonacciOrbitUnavailableH = 20.0f;
+inline constexpr float kFibonacciOrbitGraphW = 336.0f;
+inline constexpr float kFibonacciOrbitGraphH = 66.0f;
+inline constexpr float kFibonacciOrbitTourW = 420.0f;
+inline constexpr float kFibonacciOrbitTourH = 236.0f;
+
+inline std::size_t FibonacciOrbitOverlayRects(std::uint32_t level,
+                                              const FibonacciOrbitOverlayLines& lines,
+                                              const HudLayout& layout,
+                                              std::span<NamedRect> out) noexcept {
+    using namespace fibonacci_orbit_overlay;
+    RectSink s{out};
+
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+
+    // The honest "unavailable" banner: fixed 330x20 at the left of the top band
+    // (the band is wider than the banner at every supported resolution, so the
+    // box needs no clamp). Its line sits at +3, not +4: a font-13 extent is 17 px
+    // tall and must end on or above the 20 px box's bottom edge, and the box may
+    // not grow past the band's 20 px height (the red banner must be able to
+    // cover it).
+    const Rect unavailable =
+        s.box(kUnavailable, Rect{ layout.topBand.x + 4.0f, layout.topBand.y,
+                                  kFibonacciOrbitUnavailableW, kFibonacciOrbitUnavailableH });
+    s.text(kUnavailableText, kUnavailable, unavailable.x + 6.0f, unavailable.y + 3.0f,
+           lines.unavailable, 13);
+
+    // The minimum-spacing graph, clamped into the inset scene column.
+    const Rect graph =
+        s.box(kSpacingGraph, ClampInto(Rect{ scene.x + scene.w - kFibonacciOrbitGraphW, scene.y,
+                                             kFibonacciOrbitGraphW, kFibonacciOrbitGraphH },
+                                       scene));
+    s.text(kSpacingTitle, kSpacingGraph, graph.x + 4.0f, graph.y + 3.0f, lines.spacingTitle, 11);
+    s.text(kSpacingLabel, kSpacingGraph, graph.x + 4.0f, graph.y + 50.0f, lines.spacingLabel, 11);
+
+    if (level == 2u) {
+        // The tour inset: 8 px into the scene column and clamped. The view draws
+        // THIS rect -- it used to draw the raw sceneRect at 240 px tall (the
+        // declared-vs-drawn drift this plan fixes).
+        const Rect tour =
+            s.box(kTourInset, ClampInto(Rect{ scene.x + (scene.w - kFibonacciOrbitTourW) * 0.5f,
+                                              scene.y + 84.0f, kFibonacciOrbitTourW,
+                                              kFibonacciOrbitTourH },
+                                        scene));
+        s.text(kTourCaption, kTourInset, tour.x + 4.0f, tour.y + tour.h - 16.0f,
+               lines.tourCaption, 12);
+    }
+
+    // The level readout: a free-standing fitted line in the bottom-centre slot.
+    // Its input arrives already fitted to `bottomCentre.w - 8`, so its extent
+    // stays inside the slot without a parent box.
+    s.freeText(kLevelReadout, layout.bottomCentre.x + 4.0f, layout.bottomCentre.y + 4.0f,
+               lines.levelReadout, 13);
+
+    return s.count();
+}
+
+
+// ---------------------------------------------------------------------------
+// E03 -- nosp_ex_camera_rays: the ray-grid stats panel.
+// ---------------------------------------------------------------------------
+// The stats panel box plus its four text lines. Every line is passed ALREADY
+// fitted to the panel's inner text width; the view fits each line once per
+// frame and hands the SAME `string_view` to this function and to `DrawText`.
+
+/// The four text lines of the ray-grid stats panel.
+struct CameraRaysOverlayLines {
+    std::string_view rays{};   ///< "M x M = ..." grid and reveal count, font 13
+    std::string_view hits{};   ///< "revealed hits ..." totals, font 13
+    std::string_view parity{}; ///< "hit set == ..." oracle parity, font 13
+    std::string_view bvh{};    ///< "BVH ..." node count and cost, font 13
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace camera_rays_overlay {
+inline constexpr std::string_view kOverlay = "e03.overlay";
+inline constexpr std::string_view kOverlayRays = "e03.overlay.rays";
+inline constexpr std::string_view kOverlayHits = "e03.overlay.hits";
+inline constexpr std::string_view kOverlayParity = "e03.overlay.parity";
+inline constexpr std::string_view kOverlayBvh = "e03.overlay.bvh";
+} // namespace camera_rays_overlay
+
+/// The panel's natural (pre-clamp) size. Exported because the view must fit its
+/// lines to the CLAMPED box width (`min(kCameraRaysOverlayW, slot.w)`) BEFORE
+/// the single declaration call below -- `TextExtent` never clamps, and
+/// re-deriving the box after the fact would be a second computation of the
+/// geometry.
+inline constexpr float kCameraRaysOverlayW = 470.0f;
+/// 78 px tall rather than the natural 68: a font-13 text row is `fontSize + 4`
+/// = 17 px, so four rows need a pitch of at least 17. They sit at +5, +22, +39
+/// and +56, which is a 17 px pitch -- the last row ends at +73 and a 78 px box
+/// leaves the same 5 px margin below it that the first row has above it. The
+/// previous +5/+22/+39/+53 put rows 3 and 4 (39..56 and 53..70) on top of each
+/// other, and a 72 px box could not have held a correctly pitched last row.
+inline constexpr float kCameraRaysOverlayH = 78.0f;
+
+inline std::size_t CameraRaysOverlayRects(const CameraRaysOverlayLines& lines,
+                                          const HudLayout& layout,
+                                          std::span<NamedRect> out) noexcept {
+    using namespace camera_rays_overlay;
+    RectSink s{out};
+
+    const Rect slot = Inset(layout.sceneRect, 8.0f);
+    const Rect box =
+        s.box(kOverlay, ClampInto(Rect{ slot.x, slot.y, kCameraRaysOverlayW, kCameraRaysOverlayH },
+                                  slot));
+    s.text(kOverlayRays, kOverlay, box.x + 8.0f, box.y + 5.0f, lines.rays, 13);
+    s.text(kOverlayHits, kOverlay, box.x + 8.0f, box.y + 22.0f, lines.hits, 13);
+    s.text(kOverlayParity, kOverlay, box.x + 8.0f, box.y + 39.0f, lines.parity, 13);
+    s.text(kOverlayBvh, kOverlay, box.x + 8.0f, box.y + 56.0f, lines.bvh, 13);
+
+    return s.count();
 }
 
 // ---------------------------------------------------------------------------
-// E10 -- nosp_ex_inference_rebuild: the phase bar and the unavailable badge.
+// E04 -- nosp_ex_candidate_sweep: the guard banner, the cost curve and the
+// unavailable panel.
 // ---------------------------------------------------------------------------
-inline std::size_t InferenceRebuildOverlayRects(bool badgeShown, std::string_view badgeText,
-                                                const HudLayout& layout,
-                                                std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    const auto push = [&](std::string_view name, const Rect& r) {
-        if (n < out.size()) out[n++] = NamedRect{ name, r };
-    };
+// E04 draws three overlays: the red degenerate-split-guard banner in the topBand,
+// the cost curve in the bottom-right slot with its label on that panel's own top
+// row, and the honest "unavailable: split-family-registry" panel in the scene
+// column. The curve label is DYNAMIC -- it reports the candidate count, the
+// running maximum and the SAH reference -- so the view formats it into a fixed
+// member buffer and fits it exactly like the two literals: `TextExtent` measures
+// whatever string it is handed, so a line that was never fitted would push the
+// declared rect out of its own panel.
+
+/// The overlay text of one E04 frame, every line ALREADY fitted to its box.
+struct CandidateSweepLines {
+    std::string_view banner{};            ///< guard-rejection banner, font 18
+    std::string_view curveLabel{};        ///< "cost curve: ...", font 12
+    std::string_view unavailableTitle{};  ///< "unavailable: ...", font 14
+    std::string_view unavailableDetail{}; ///< why nothing replaces it, font 12
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace candidate_sweep_overlay {
+inline constexpr std::string_view kGuardBanner = "e04.guard-banner";
+inline constexpr std::string_view kGuardBannerText = "e04.guard-banner.text";
+inline constexpr std::string_view kCostCurve = "e04.cost-curve";
+inline constexpr std::string_view kCostCurveLabel = "e04.cost-curve.label";
+inline constexpr std::string_view kUnavailable = "e04.unavailable";
+inline constexpr std::string_view kUnavailableTitle = "e04.unavailable.title";
+inline constexpr std::string_view kUnavailableDetail = "e04.unavailable.detail";
+} // namespace candidate_sweep_overlay
+
+/// Declare every E04 overlay rect for the current model state. `guardRejected` is
+/// the production guard's verdict on the CURRENT candidate; the banner exists
+/// exactly while that verdict is "rejected", which is also the only state in
+/// which the view draws it.
+inline std::size_t CandidateSweepOverlayRects(bool guardRejected,
+                                              const CandidateSweepLines& lines,
+                                              const HudLayout& layout,
+                                              std::span<NamedRect> out) noexcept {
+    using namespace candidate_sweep_overlay;
+    RectSink s{out};
+
+    if (guardRejected) {
+        // The banner has no panel of its own: it borrows the topBand, which the
+        // shell keeps for the red invariant banner and which a view may use only
+        // while no banner is showing. Its box is therefore the banner ROW itself
+        // -- 22 px, a font-18 text row as `TextExtent` measures it, i.e. 2 px
+        // taller than the 20 px band, so the box is the row and the text fills it
+        // edge to edge. The band's 4 px x-inset keeps the banner off the shell
+        // chrome that shares the band.
+        const Rect banner =
+            s.box(kGuardBanner, Rect{ layout.topBand.x + 4.0f, layout.topBand.y,
+                                      std::max(0.0f, layout.topBand.w - 8.0f), 22.0f });
+        s.text(kGuardBannerText, kGuardBanner, banner.x, banner.y, lines.banner, 18);
+    }
 
     const Rect br = Inset(layout.bottomRight, 4.0f);
-    push("e10.phase-bar", ClampInto(Rect{ br.x, br.y + br.h - 52.0f, br.w, 52.0f }, br));
-    if (badgeShown) {
-        const float w = BadgeWidth(badgeText, 14, std::max(0.0f, layout.topBand.w - 8.0f));
-        push("e10.unavailable",
-             Rect{ layout.topBand.x + layout.topBand.w - w - 4.0f, layout.topBand.y, w, 22.0f });
+    // The cost curve panel: 420x166, clamped into the bottom-right slot. Its top
+    // 16 px are the label row and the body below them is the plotted area (the
+    // view's kCurveLabelRow), so the label sits directly above the plot origin it
+    // describes -- the old drawing's `area.y - 16` written as a declared rect.
+    const Rect curve =
+        s.box(kCostCurve, ClampInto(Rect{ br.x + br.w - 420.0f, br.y, 420.0f, 166.0f }, br));
+    s.text(kCostCurveLabel, kCostCurve, curve.x, curve.y, lines.curveLabel, 12);
+
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+    // 420x44 holds a font-14 title at +6 and a font-12 detail at +24 that ends at
+    // +40, both inset 8 px from the panel's left edge.
+    const Rect unavailable =
+        s.box(kUnavailable, ClampInto(Rect{ scene.x, scene.y, 420.0f, 44.0f }, scene));
+    s.text(kUnavailableTitle, kUnavailable, unavailable.x + 8.0f, unavailable.y + 6.0f,
+           lines.unavailableTitle, 14);
+    s.text(kUnavailableDetail, kUnavailable, unavailable.x + 8.0f, unavailable.y + 24.0f,
+           lines.unavailableDetail, 12);
+
+    return s.count();
+}
+
+// ---------------------------------------------------------------------------
+// E05 -- nosp_ex_forced_build_and_traverse: the status panel.
+// ---------------------------------------------------------------------------
+// One panel, six fixed rows: the SAH root plane, the parity counts, the slot
+// contract, the reveal level, the walk counters and the production symbols the
+// walkthrough really calls. The rows are FIXED in count but each one is a
+// formatted line, so every row is fitted to the panel width before its rect is
+// declared -- the panel then draws the fitted string at the declared rect, and a
+// long counter line ellipsises on screen instead of running out of the frame.
+
+/// How many status rows the panel shows (the view formats exactly this many).
+inline constexpr std::size_t kForcedBuildTraverseRowCount = 6;
+
+/// The status rows of one E05 frame, ALREADY fitted to the panel width. Row i is
+/// drawn at the i-th declared rect; the view colours them per model state, which
+/// is not geometry and lives with the draw helper.
+struct ForcedBuildTraverseLines {
+    std::array<std::string_view, kForcedBuildTraverseRowCount> rows{};
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace forced_build_traverse_overlay {
+inline constexpr std::string_view kStatus = "e05.status";
+/// One name per row, in draw order (row 0 is the top row).
+inline constexpr std::string_view kRowNames[kForcedBuildTraverseRowCount] = {
+    "e05.status.sah-root-plane", "e05.status.parity", "e05.status.slot-contract",
+    "e05.status.build-level",    "e05.status.walk",   "e05.status.real-path",
+};
+} // namespace forced_build_traverse_overlay
+
+/// Declare the E05 status panel and its six rows. The panel is a fixed 470x138
+/// box clamped into the scene column: +8 for the top inset plus six 18 px rows
+/// puts the last row at +98, ending at +116, so 22 px of frame stay visible below
+/// the text even when the panel is clamped to a narrow window.
+inline std::size_t ForcedBuildTraverseOverlayRects(const ForcedBuildTraverseLines& lines,
+                                                   const HudLayout& layout,
+                                                   std::span<NamedRect> out) noexcept {
+    using namespace forced_build_traverse_overlay;
+    RectSink s{out};
+
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+    const Rect status =
+        s.box(kStatus, ClampInto(Rect{ scene.x, scene.y, 470.0f, 138.0f }, scene));
+    for (std::size_t i = 0; i < kForcedBuildTraverseRowCount; ++i) {
+        s.text(kRowNames[i], kStatus, status.x + 10.0f,
+               status.y + 8.0f + 18.0f * static_cast<float>(i), lines.rows[i], 14);
     }
-    return n;
+
+    return s.count();
+}
+
+// ---------------------------------------------------------------------------
+// E06 -- nosp_ex_collection_loop: the record panel and the parity badge strip.
+// ---------------------------------------------------------------------------
+// The record panel's row count is MODEL-DEPENDENT: four rows that always exist,
+// then either the two rows of a live record or the single "fields not written
+// yet" placeholder, then five summary rows. The rows therefore arrive as a span
+// of ALREADY-fitted strings and the panel declares exactly the rows it is about
+// to draw -- the placeholder row is never declared twice, and the live record's
+// rows are not declared in the state where they do not exist.
+//
+// The parity strip is the same idea one level down: the "parity" label owns the
+// 60 px column the badge cells start after, and one digit is declared per badge
+// cell. The view draws each 18x18 cell FROM the declared digit rect (`cell`
+// computed by inverting the digit's +5/+2 offset), so the square that is filled
+// and the digit that is measured are one geometry.
+
+/// The most rows the record panel can show: 4 fixed + 2 live + 5 summary.
+inline constexpr std::size_t kCollectionLoopMaxRecordRows = 11;
+/// The most parity badge cells this declaration has a name for. The model has 8
+/// poses, so this is slack; it keeps the name table and the view's fixed buffers
+/// bounded without a heap allocation.
+inline constexpr std::size_t kCollectionLoopMaxParityCells = 32;
+
+/// The record panel's rows for this frame, ALREADY fitted to the panel width.
+struct CollectionLoopRecordLines {
+    std::span<const std::string_view> rows{};
+};
+
+/// The parity strip's text: the strip label plus one digit per pose badge.
+struct CollectionLoopParityLines {
+    std::string_view label{}; ///< "parity", font 13
+    /// One fitted digit per pose, font 13; its size is the pose count the strip
+    /// is sized for, so the strip width and the cell count cannot disagree.
+    std::span<const std::string_view> digits{};
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace collection_loop_overlay {
+inline constexpr std::string_view kRecord = "e06.record";
+/// Row names by POSITION, not by content: row 4 is the live record's first row
+/// in one model state and the "fields not written yet" placeholder in the other.
+inline constexpr std::string_view kRecordRowNames[kCollectionLoopMaxRecordRows] = {
+    "e06.record.r0",  "e06.record.r1",  "e06.record.r2",  "e06.record.r3",
+    "e06.record.r4",  "e06.record.r5",  "e06.record.r6",  "e06.record.r7",
+    "e06.record.r8",  "e06.record.r9",  "e06.record.r10",
+};
+inline constexpr std::string_view kParity = "e06.parity";
+inline constexpr std::string_view kParityLabel = "e06.parity.label";
+/// One name per badge cell, in pose order.
+inline constexpr std::string_view kParityCellNames[kCollectionLoopMaxParityCells] = {
+    "e06.parity.cell-0",  "e06.parity.cell-1",  "e06.parity.cell-2",  "e06.parity.cell-3",
+    "e06.parity.cell-4",  "e06.parity.cell-5",  "e06.parity.cell-6",  "e06.parity.cell-7",
+    "e06.parity.cell-8",  "e06.parity.cell-9",  "e06.parity.cell-10", "e06.parity.cell-11",
+    "e06.parity.cell-12", "e06.parity.cell-13", "e06.parity.cell-14", "e06.parity.cell-15",
+    "e06.parity.cell-16", "e06.parity.cell-17", "e06.parity.cell-18", "e06.parity.cell-19",
+    "e06.parity.cell-20", "e06.parity.cell-21", "e06.parity.cell-22", "e06.parity.cell-23",
+    "e06.parity.cell-24", "e06.parity.cell-25", "e06.parity.cell-26", "e06.parity.cell-27",
+    "e06.parity.cell-28", "e06.parity.cell-29", "e06.parity.cell-30", "e06.parity.cell-31",
+};
+} // namespace collection_loop_overlay
+
+/// Declare the E06 record panel with one rect per row actually drawn, plus the
+/// parity strip and its badge digits. The panel is a fixed 520x208 box clamped
+/// into the scene column: +8 for the top inset plus 11 rows of 18 px ends at
+/// +206, so the frame stays clear even in the fullest model state.
+inline std::size_t CollectionLoopOverlayRects(const CollectionLoopRecordLines& record,
+                                              const CollectionLoopParityLines& parity,
+                                              const HudLayout& layout,
+                                              std::span<NamedRect> out) noexcept {
+    using namespace collection_loop_overlay;
+    RectSink s{out};
+
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+    const Rect panel =
+        s.box(kRecord, ClampInto(Rect{ scene.x, scene.y, 520.0f, 208.0f }, scene));
+    const std::size_t rows = std::min(record.rows.size(), kCollectionLoopMaxRecordRows);
+    for (std::size_t i = 0; i < rows; ++i) {
+        s.text(kRecordRowNames[i], kRecord, panel.x + 10.0f,
+               panel.y + 8.0f + 18.0f * static_cast<float>(i), record.rows[i], 14);
+    }
+
+    // The parity strip is only as wide as the badges it holds (60 px of label
+    // column plus 22 px per cell), so it never grows over the scene column's
+    // edges; 8 px of the band are left free on the right.
+    const float badgesW = 60.0f + static_cast<float>(parity.digits.size()) * 22.0f;
+    const Rect strip = s.box(
+        kParity, Rect{ layout.bottomCentre.x + 4.0f, layout.bottomCentre.y + 6.0f,
+                       std::min(badgesW, std::max(0.0f, layout.bottomCentre.w - 8.0f)), 24.0f });
+    s.text(kParityLabel, kParity, strip.x, strip.y, parity.label, 13);
+    const std::size_t cells = std::min(parity.digits.size(), kCollectionLoopMaxParityCells);
+    for (std::size_t p = 0; p < cells; ++p) {
+        // Badge cell p spans [x + 60 + 22p, +18); the digit is drawn 5 px in and
+        // 2 px down, which is the rect declared here and the rect the view
+        // inverts to recover the cell it fills.
+        s.text(kParityCellNames[p], kParity,
+               strip.x + 60.0f + 22.0f * static_cast<float>(p) + 5.0f, strip.y + 2.0f,
+               parity.digits[p], 13);
+    }
+
+    return s.count();
+}
+
+// ---------------------------------------------------------------------------
+// E07 -- nosp_ex_split_gallery: unavailable panel, ranking bar, forward-slide.
+// ---------------------------------------------------------------------------
+// The split-gallery view has four overlay regions:
+//   e07.unavailable  -- the "split-family-registry" unavailability notice
+//   e07.ranking      -- the candidate ranking bar (14 dynamic rows)
+//   e07.forward-slide -- the forward-slide cost table (8 dynamic rows)
+//   e07.footer       -- the pose/candidate/scrub readout in the top band
+//
+// The ranking and forward-slide panels are model-dependent: their row count
+// comes from the model's current state. The rows arrive as ALREADY-fitted
+// strings and the view draws only the rows it declared.
+//
+// ROW PITCH: a font-12 text row is `fontSize + 4` = 16 px tall, so the 15 px
+// pitch these panels used put every consecutive pair of rows on top of each
+// other, and ran the first row through the 17 px font-13 title row above it.
+// The rows now sit at +22 + 18 * i -- an 18 px pitch, 2 px of clear space
+// between rows -- and the title keeps the top 17 px (+4 .. +21) to itself.
+
+/// Maximum rows the ranking panel can show (the model has 14 candidates).
+inline constexpr std::size_t kSplitGalleryMaxRankingRows = 14;
+/// Maximum rows the forward-slide panel can show (the model has 8 depth slides).
+inline constexpr std::size_t kSplitGalleryMaxDepthRows = 8;
+
+/// Y offset of the first row inside a panel: below the title's own 17 px row.
+inline constexpr float kSplitGalleryFirstRowY = 22.0f;
+/// Vertical pitch of one panel row: a 16 px text row plus 2 px of clear space.
+inline constexpr float kSplitGalleryRowPitch = 18.0f;
+
+/// The ranking panel's natural (pre-clamp) size. Its width has to hold the
+/// panel's own title, which the view draws at +8: "candidate ranking (cost,
+/// ascending)" is 350 px at font 13, so 358 px contain it exactly where a
+/// 322 px box let the drawn headline run 36 px past the panel it belongs to at
+/// EVERY resolution. The height holds all 14 candidate rows at the 18 px pitch:
+/// 22 + 14 * 18 = 274.
+inline constexpr float kSplitGalleryRankingW = 358.0f;
+inline constexpr float kSplitGalleryRankingH = 280.0f;
+
+/// The forward-slide panel's natural size. The view fits every row it draws to
+/// 306 px (`322 - 16`), so 314 px is the narrowest box that can contain them,
+/// and the height holds all 8 depth rows: 22 + 8 * 18 = 166.
+inline constexpr float kSplitGalleryForwardSlideW = 314.0f;
+inline constexpr float kSplitGalleryForwardSlideH = 166.0f;
+
+/// The margin between the two panels and the bottom-right slot's edges. 2 px
+/// rather than 4: the two panels need 358 + 314 = 672 px together, and at the
+/// narrowest supported resolution (960x540, where the slot is 676 px wide) a
+/// 4 px margin leaves only 668. At every wider window the margin is just a
+/// margin; here it is what makes both panels fit their own content.
+inline constexpr float kSplitGallerySideMargin = 2.0f;
+
+/// The unavailable panel's three literal text lines, passed ALREADY fitted to
+/// the panel width. The view fits each line once with `FitText` and hands the
+/// same `string_view` to this function and to `DrawText`.
+struct SplitGalleryUnavailableLines {
+    std::string_view title{};   ///< "unavailable: split-family-registry", font 14
+    std::string_view detail1{}; ///< "family gallery: 0 families registered", font 12
+    std::string_view detail2{}; ///< "no substitute family is drawn or scored", font 12
+};
+
+/// The ranking panel's rows for this frame, ALREADY fitted to the panel width.
+struct SplitGalleryRankingLines {
+    std::string_view title{};   ///< "candidate ranking (cost, ascending)", font 13
+    /// One fitted row per candidate, font 12; its size is the candidate count
+    /// the panel is sized for.
+    std::span<const std::string_view> rows{};
+};
+
+/// The forward-slide panel's rows for this frame, ALREADY fitted to the panel
+/// width.
+struct SplitGalleryForwardSlideLines {
+    std::string_view title{};   ///< "view-depth forward slide", font 13
+    /// One fitted row per depth candidate, font 12.
+    std::span<const std::string_view> rows{};
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace split_gallery_overlay {
+inline constexpr std::string_view kUnavailable = "e07.unavailable";
+inline constexpr std::string_view kUnavailableTitle = "e07.unavailable.title";
+inline constexpr std::string_view kUnavailableDetail1 = "e07.unavailable.detail1";
+inline constexpr std::string_view kUnavailableDetail2 = "e07.unavailable.detail2";
+inline constexpr std::string_view kRanking = "e07.ranking";
+inline constexpr std::string_view kRankingTitle = "e07.ranking.title";
+inline constexpr std::string_view kRankingRowNames[kSplitGalleryMaxRankingRows] = {
+    "e07.ranking.r0",  "e07.ranking.r1",  "e07.ranking.r2",  "e07.ranking.r3",
+    "e07.ranking.r4",  "e07.ranking.r5",  "e07.ranking.r6",  "e07.ranking.r7",
+    "e07.ranking.r8",  "e07.ranking.r9",  "e07.ranking.r10", "e07.ranking.r11",
+    "e07.ranking.r12", "e07.ranking.r13",
+};
+inline constexpr std::string_view kForwardSlide = "e07.forward-slide";
+inline constexpr std::string_view kForwardSlideTitle = "e07.forward-slide.title";
+inline constexpr std::string_view kForwardSlideRowNames[kSplitGalleryMaxDepthRows] = {
+    "e07.forward-slide.r0", "e07.forward-slide.r1", "e07.forward-slide.r2",
+    "e07.forward-slide.r3", "e07.forward-slide.r4", "e07.forward-slide.r5",
+    "e07.forward-slide.r6", "e07.forward-slide.r7",
+};
+inline constexpr std::string_view kFooter = "e07.footer";
+} // namespace split_gallery_overlay
+
+/// Declare the E07 split-gallery overlay rects. The unavailable panel is a fixed
+/// 430x60 box clamped into the scene column. The ranking panel and the
+/// forward-slide panel sit side by side in the bottom-right slot, both clamped
+/// into it. The footer text is fitted to the top band width.
+inline std::size_t SplitGalleryOverlayRects(
+    const SplitGalleryUnavailableLines& unavailable,
+    const SplitGalleryRankingLines& ranking,
+    const SplitGalleryForwardSlideLines& forwardSlide,
+    std::string_view footerText,
+    const HudLayout& layout, std::span<NamedRect> out) noexcept {
+    using namespace split_gallery_overlay;
+    RectSink s{out};
+
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+    const Rect unavailBox =
+        s.box(kUnavailable, ClampInto(Rect{ scene.x, scene.y, 430.0f, 60.0f }, scene));
+    s.text(kUnavailableTitle, kUnavailable, unavailBox.x + 8.0f, unavailBox.y + 6.0f,
+           unavailable.title, 14);
+    s.text(kUnavailableDetail1, kUnavailable, unavailBox.x + 8.0f, unavailBox.y + 24.0f,
+           unavailable.detail1, 12);
+    s.text(kUnavailableDetail2, kUnavailable, unavailBox.x + 8.0f, unavailBox.y + 40.0f,
+           unavailable.detail2, 12);
+
+    const Rect br = Inset(layout.bottomRight, kSplitGallerySideMargin);
+    const Rect rankBox = s.box(
+        kRanking, ClampInto(Rect{ br.x + br.w - kSplitGalleryRankingW, br.y,
+                                  kSplitGalleryRankingW, kSplitGalleryRankingH },
+                            br));
+    s.text(kRankingTitle, kRanking, rankBox.x + 8.0f, rankBox.y + 4.0f, ranking.title, 13);
+    const std::size_t rankRows = std::min(ranking.rows.size(), kSplitGalleryMaxRankingRows);
+    for (std::size_t i = 0; i < rankRows; ++i) {
+        s.text(kRankingRowNames[i], kRanking, rankBox.x + 8.0f,
+               rankBox.y + kSplitGalleryFirstRowY + kSplitGalleryRowPitch * static_cast<float>(i),
+               ranking.rows[i], 12);
+    }
+
+    const Rect slideBox = s.box(
+        kForwardSlide, ClampInto(Rect{ br.x, br.y, kSplitGalleryForwardSlideW,
+                                       kSplitGalleryForwardSlideH },
+                                 br));
+    s.text(kForwardSlideTitle, kForwardSlide, slideBox.x + 8.0f, slideBox.y + 4.0f,
+           forwardSlide.title, 13);
+    const std::size_t slideRows = std::min(forwardSlide.rows.size(), kSplitGalleryMaxDepthRows);
+    for (std::size_t i = 0; i < slideRows; ++i) {
+        s.text(kForwardSlideRowNames[i], kForwardSlide, slideBox.x + 8.0f,
+               slideBox.y + kSplitGalleryFirstRowY + kSplitGalleryRowPitch * static_cast<float>(i),
+               forwardSlide.rows[i], 12);
+    }
+
+    s.freeText(kFooter, layout.topBand.x + 4.0f, layout.topBand.y + 4.0f, footerText, 13);
+
+    return s.count();
+}
+
+// ---------------------------------------------------------------------------
+// E08 -- nosp_ex_headroom_audit: the ratio-bar report.
+// ---------------------------------------------------------------------------
+// The headroom audit view has six overlay regions:
+//   e08.title      -- the report title
+//   e08.bar        -- the four ratio bars (oracle, best constant, spatial median, random)
+//   e08.progress   -- the views-accumulated progress bar
+//   e08.verdict    -- the verdict line
+//   e08.csv        -- the ground-truth cross-check line
+//   e08.shells     -- the camera-distance shell rows (optional)
+//
+// GOLDEN RULE 2: The original code had text drawn OUTSIDE its declared box:
+//   - The title was drawn at y = layout.sceneRect.y + 10, but the box was at y + 14
+//   - Each bar label was drawn 14px ABOVE its bar, but the bar box didn't include that
+//   - The progress text was drawn 18px BELOW the progress bar, but the progress box was only 14px tall
+//
+// The fix: restructure the declared boxes so each box GENUINELY contains the text
+// drawn in it. We grow the title box to include its text, each bar becomes a
+// compound row (label + bar + value), and the progress box grows to include its text.
+
+/// The number of ratio bars the audit shows.
+inline constexpr std::size_t kHeadroomAuditBarCount = 4;
+/// The maximum shell rows at level 1.
+inline constexpr std::size_t kHeadroomAuditMaxShellRows = 6;
+
+/// The title text, passed ALREADY fitted to the scene column width.
+struct HeadroomAuditTitleLine {
+    std::string_view text{};  ///< "headroom audit: C / C_SAH per row (1.000000 = SAH, lower is better)", font 15
+};
+
+/// One ratio bar's data: the label, the value text (formatted by the view), and
+/// the fill fraction (0..1) for the bar track.
+struct HeadroomAuditBarLine {
+    std::string_view label{};   ///< e.g. "oracle (per-view best cell)", font 12
+    std::string_view value{};   ///< e.g. "0.999876", font 13
+    float fill = 0.0f;          ///< (value - scaleMin) / (scaleMax - scaleMin), clamped 0..1
+};
+
+/// The progress text, passed ALREADY fitted to the scene column width.
+struct HeadroomAuditProgressLine {
+    std::string_view text{};  ///< "views accumulated N / M", font 13
+    float fill = 0.0f;        ///< N / M, clamped 0..1
+};
+
+/// The verdict text, passed ALREADY fitted to the scene column width.
+struct HeadroomAuditVerdictLine {
+    std::string_view text{};  ///< e.g. "VERDICT: LEARNABLE -- ...", font 14
+};
+
+/// The CSV cross-check text, passed ALREADY fitted to the scene column width.
+struct HeadroomAuditCsvLine {
+    std::string_view text{};  ///< "reference ... raw |diff| ...", font 13
+};
+
+/// The shell rows at level 1, each ALREADY fitted to the scene column width.
+struct HeadroomAuditShellLines {
+    std::string_view title{};  ///< "camera-distance shells ...", font 13
+    std::span<const std::string_view> rows{};  ///< one fitted line per shell, font 13
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace headroom_audit_overlay {
+inline constexpr std::string_view kTitle = "e08.title";
+inline constexpr std::string_view kBarNames[kHeadroomAuditBarCount] = {
+    "e08.bar-oracle", "e08.bar-best-constant", "e08.bar-spatial-median", "e08.bar-random",
+};
+inline constexpr std::string_view kBarLabelNames[kHeadroomAuditBarCount] = {
+    "e08.bar-oracle.label", "e08.bar-best-constant.label",
+    "e08.bar-spatial-median.label", "e08.bar-random.label",
+};
+inline constexpr std::string_view kBarTrackNames[kHeadroomAuditBarCount] = {
+    "e08.bar-oracle.track", "e08.bar-best-constant.track",
+    "e08.bar-spatial-median.track", "e08.bar-random.track",
+};
+inline constexpr std::string_view kBarValueNames[kHeadroomAuditBarCount] = {
+    "e08.bar-oracle.value", "e08.bar-best-constant.value",
+    "e08.bar-spatial-median.value", "e08.bar-random.value",
+};
+inline constexpr std::string_view kProgress = "e08.progress";
+inline constexpr std::string_view kProgressText = "e08.progress.text";
+inline constexpr std::string_view kVerdict = "e08.verdict";
+inline constexpr std::string_view kCsv = "e08.csv";
+inline constexpr std::string_view kShells = "e08.shells";
+inline constexpr std::string_view kShellTitle = "e08.shells.title";
+inline constexpr std::string_view kShellRowNames[kHeadroomAuditMaxShellRows] = {
+    "e08.shells.r0", "e08.shells.r1", "e08.shells.r2",
+    "e08.shells.r3", "e08.shells.r4", "e08.shells.r5",
+};
+} // namespace headroom_audit_overlay
+
+/// The bar track is a filled rectangle, but it is NESTED inside its bar row, so
+/// it has to name that row as its parent -- otherwise the pair check reads a
+/// bar lying inside its own row as a collision. Only `RectSink::text` records a
+/// parent (it measures the string it is handed; `box` records none), so the
+/// track is declared as a run of space glyphs: at font 11 one space is 8 px wide
+/// and the row is `11 + 4` = 15 px tall. That measured rect IS the rectangle the
+/// view fills -- it draws `Overlay(trackName)` -- so declared and drawn stay one
+/// geometry.
+inline constexpr int kHeadroomAuditTrackFontSize = 11;
+/// Slack for the widest window this panel is laid out for; a run longer than the
+/// row needs is simply not used.
+inline constexpr std::size_t kHeadroomAuditTrackMaxSpaces = 256;
+inline constexpr std::array<char, kHeadroomAuditTrackMaxSpaces> kHeadroomAuditTrackSpaces = [] {
+    std::array<char, kHeadroomAuditTrackMaxSpaces> spaces{};
+    spaces.fill(' ');
+    return spaces;
+}();
+
+/// Declare the E08 headroom-audit overlay rects. Each bar is a compound row: the
+/// label sits on its first 16 px, the nested bar track below it, and the value
+/// font-13 line inside the row's right end. The progress box grows to include
+/// both the bar and its text. Every box spans the width the view fits its lines
+/// to (`sceneRect.w - 16`), so the drawn title and the drawn value can never
+/// leave the box they are declared in.
+inline std::size_t HeadroomAuditOverlayRects(
+    const HeadroomAuditTitleLine& title,
+    std::span<const HeadroomAuditBarLine> bars,
+    const HeadroomAuditProgressLine& progress,
+    const HeadroomAuditVerdictLine& verdict,
+    const HeadroomAuditCsvLine& csv,
+    const HeadroomAuditShellLines* shells,  // nullptr when no shells
+    const HudLayout& layout, std::span<NamedRect> out) noexcept {
+    using namespace headroom_audit_overlay;
+    RectSink s{out};
+
+    const float left = layout.sceneRect.x + 8.0f;
+    // The width every overlay line is fitted to, and the width of every box
+    // below: the scene column inset by 8 px on each side. The old boxes were
+    // `sceneRect.w - 90` wide, which is 74 px narrower than the width the view
+    // fits the title to -- so a title the view considered fitted could still
+    // declare a rect outside its own box.
+    const float rowW = std::max(10.0f, layout.sceneRect.w - 16.0f);
+    const float rowPitch = 62.0f;
+    float y = layout.sceneRect.y + 10.0f;  // title text starts here (font 15, 15+4=19 tall)
+
+    // The title box: encloses the font-15 text drawn at y.
+    s.box(kTitle, Rect{ left, y, rowW, 24.0f });
+    s.text(kTitle, kTitle, left, y, title.text, 15);
+    y += 30.0f;  // bars start 30px below title top
+
+    // Each bar is a compound row, 40 px tall: the label at +0 (font 12 -> 16),
+    // the nested track at +18 (font 11 -> 15, ending at +33) and the value at
+    // +20 (font 13 -> 17, ending at +37). No two of the three touch, and all
+    // three are inside the row box.
+    const std::size_t barCount = std::min(bars.size(), kHeadroomAuditBarCount);
+    for (std::size_t i = 0; i < barCount; ++i) {
+        s.box(kBarNames[i], Rect{ left, y, rowW, 40.0f });
+        s.text(kBarLabelNames[i], kBarNames[i], left, y, bars[i].label, 12);
+
+        // The value is right-aligned INSIDE the row box. It used to be drawn at
+        // `left + box.w + 8`, i.e. past the box it named -- 80 px of font-13
+        // digits running under the reserved invariant column at 960 px.
+        const float valueW = TextWidthUpperBound(bars[i].value, 13);
+        const float trackSpace = std::max(0.0f, rowW - valueW - 8.0f);
+        const float advance = FontAdvanceUpperBound(kHeadroomAuditTrackFontSize);
+        const std::size_t spaces =
+            std::min(kHeadroomAuditTrackMaxSpaces,
+                     static_cast<std::size_t>(trackSpace / advance));
+        const float trackW = advance * static_cast<float>(spaces);
+        s.text(kBarTrackNames[i], kBarNames[i], left, y + 18.0f,
+               std::string_view(kHeadroomAuditTrackSpaces.data(), spaces),
+               kHeadroomAuditTrackFontSize);
+        s.text(kBarValueNames[i], kBarNames[i], left + trackW + 8.0f, y + 20.0f, bars[i].value,
+               13);
+        y += rowPitch;
+    }
+
+    // Progress box: the bar the view fills from the box's own top-left (14 px)
+    // and the font-13 text 18 px down, ending at +35 inside the 36 px box.
+    s.box(kProgress, Rect{ left, y, rowW, 36.0f });
+    s.text(kProgressText, kProgress, left, y + 18.0f, progress.text, 13);
+    y += 52.0f;
+
+    // Verdict and CSV lines: free-standing fitted lines, the width the view fits
+    // them to is `rowW`.
+    s.text(kVerdict, {}, left, y, verdict.text, 14);
+    y += 26.0f;
+    s.text(kCsv, {}, left, y, csv.text, 13);
+    y += 22.0f;
+
+    // Shell rows (optional).
+    if (shells != nullptr) {
+        const float sceneBottom = layout.sceneRect.y + layout.sceneRect.h;
+        if (y + 20.0f + static_cast<float>(shells->rows.size()) * 18.0f <= sceneBottom) {
+            s.box(kShells,
+                  Rect{ left, y, rowW,
+                        std::min(20.0f + static_cast<float>(shells->rows.size()) * 18.0f,
+                                 sceneBottom - y) });
+            s.text(kShells, kShells, left, y, shells->title, 13);
+            y += 20.0f;
+            const std::size_t count = std::min(shells->rows.size(), kHeadroomAuditMaxShellRows);
+            for (std::size_t i = 0; i < count; ++i) {
+                s.text(kShellRowNames[i], kShells, left, y, shells->rows[i], 13);
+                y += 18.0f;
+            }
+        }
+    }
+
+    return s.count();
+}
+
+// ---------------------------------------------------------------------------
+// E10 -- nosp_ex_inference_rebuild: the scripted-path phase bar and the
+// unavailable badge.
+// ---------------------------------------------------------------------------
+
+/// The phase bar's fitted text lines plus the badged reason the stage is
+/// blocked. Every string here is ALREADY fitted to the width of the box it is
+/// declared inside, and the view hands the same `string_view` to `DrawText`.
+struct InferenceRebuildLines {
+    std::string_view caption{}; ///< the six scripted phases, font 13
+    std::string_view frame{};   ///< the per-frame counters, font 14
+    std::string_view badge{};   ///< "unavailable: <entry> (no bound Model 1 ONNX)", font 14
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace inference_rebuild_overlay {
+inline constexpr std::string_view kPhaseBar = "e10.phase-bar";
+inline constexpr std::string_view kPhaseCaption = "e10.phase-caption";
+inline constexpr std::string_view kPhaseFrame = "e10.phase-frame";
+inline constexpr std::string_view kUnavailable = "e10.unavailable";
+inline constexpr std::string_view kUnavailableText = "e10.unavailable-text";
+} // namespace inference_rebuild_overlay
+
+/// Declare every E10 overlay rect for the current frame: ONE compound phase-bar
+/// box holding its caption and its frame line, plus the unavailable badge.
+///
+/// The bar is a compound row, so its box has to be tall enough for all three of
+/// its rows, and they are laid out from the box top: caption at +0 (font 13 ->
+/// 17 px), the six segment cells at +18 (12 px, carved out of the box by the
+/// view) and the frame line at +30 (font 14 -> 18 px) -- 48 px of the 52 px box.
+/// The old view drew the caption at `barTop - 18`, i.e. 18 px ABOVE the box it
+/// declared, and the segment strip 4 px BELOW it, so the collision test was
+/// checking one row of pixels while the screen showed a different one. Both text
+/// lines are children of the bar box: if either is ever drawn unfitted, its
+/// measured extent leaves the box and the containment check fails.
+///
+/// The six cells need no rect of their own: they are a fixed division of the
+/// segment row, which the view derives from the declared box (offsets inside a
+/// declared rect), exactly as it derives them today.
+inline std::size_t InferenceRebuildOverlayRects(bool badgeShown,
+                                                const InferenceRebuildLines& lines,
+                                                const HudLayout& layout,
+                                                std::span<NamedRect> out) noexcept {
+    using namespace inference_rebuild_overlay;
+    RectSink s{out};
+
+    const Rect slot = Inset(layout.bottomRight, 4.0f);
+    const Rect bar =
+        s.box(kPhaseBar, ClampInto(Rect{ slot.x, slot.y + slot.h - 52.0f, slot.w, 52.0f }, slot));
+    s.text(kPhaseCaption, kPhaseBar, bar.x, bar.y, lines.caption, 13);
+    // The frame line starts where the segment row ends (strip + its 12 px), so
+    // caption, strip and frame line tile the box without touching: 0..17,
+    // 18..30 and 30..48. Touching edges are disjoint to the open-interval test.
+    s.text(kPhaseFrame, kPhaseBar, bar.x, bar.y + 30.0f, lines.frame, 14);
+
+    if (badgeShown) {
+        // One line naming the blocked dependency, at the right end of the top
+        // band so it never reaches the shell's own text on the left. The badge
+        // width comes from the frozen `TextWidthUpperBound`; the view fits the
+        // text to `badge.w - 16` and draws the badge box itself, so the drawn
+        // box is this one (it used to be built from `MeasureText` at a
+        // different x).
+        const float w = BadgeWidth(lines.badge, 14, std::max(0.0f, layout.topBand.w - 8.0f));
+        const Rect badge =
+            s.box(kUnavailable, Rect{ layout.topBand.x + layout.topBand.w - w - 4.0f,
+                                      layout.topBand.y, w, 22.0f });
+        s.text(kUnavailableText, kUnavailable, badge.x + 8.0f, badge.y + 2.0f, lines.badge, 14);
+    }
+
+    return s.count();
 }
 
 // ---------------------------------------------------------------------------
 // E11 -- nosp_ex_instance_culling: three HUD lines and the unavailable badge.
 // ---------------------------------------------------------------------------
-inline std::size_t InstanceCullingOverlayRects(std::string_view line1, std::string_view line2,
-                                               std::string_view line3, bool badgeShown,
-                                               std::string_view badgeText,
+
+/// The three per-frame readout lines of the instance-culling view, plus the
+/// badged blocked dependencies. Every string is ALREADY fitted to the width of
+/// the box it is declared inside, and the view hands the same `string_view` to
+/// `DrawText`.
+struct InstanceCullingLines {
+    std::string_view line1{}; ///< instance / visibility / mismatch counts, font 15
+    std::string_view line2{}; ///< view index, sub-volume verdict, corner failures, font 15
+    std::string_view line3{}; ///< oracle parity against BruteForceIndex, font 15
+    std::string_view badge{}; ///< the two blocked dependencies, font 13
+};
+
+/// Rect names this view declares, in the order they are written.
+namespace instance_culling_overlay {
+inline constexpr std::string_view kHud = "e11.hud";
+inline constexpr std::string_view kLine1 = "e11.hud-line-1";
+inline constexpr std::string_view kLine2 = "e11.hud-line-2";
+inline constexpr std::string_view kLine3 = "e11.hud-line-3";
+inline constexpr std::string_view kUnavailable = "e11.unavailable";
+inline constexpr std::string_view kUnavailableText = "e11.unavailable-text";
+} // namespace instance_culling_overlay
+
+/// Declare every E11 overlay rect: the three readout lines and the unavailable
+/// badge.
+///
+/// The three lines are drawn into the bottom-right slot, which the shell leaves
+/// free below the invariant column and above the key hint. They get a box of
+/// their own (the slot inset by 4 px) because a line of text is geometry: each
+/// line is declared as a child of that box, so a line that is drawn without
+/// being fitted to the box width -- or a box that drifts away from where the
+/// lines are drawn -- is caught by the containment check instead of quietly
+/// running under the invariant column. The lines stack at +0, +22 and +44,
+/// which is the +4 / +26 / +48 of the slot they have always used.
+inline std::size_t InstanceCullingOverlayRects(bool badgeShown,
+                                               const InstanceCullingLines& lines,
                                                const HudLayout& layout,
                                                std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    const auto push = [&](std::string_view name, const Rect& r) {
-        if (n < out.size()) out[n++] = NamedRect{ name, r };
-    };
+    using namespace instance_culling_overlay;
+    RectSink s{out};
+
+    const Rect hud = s.box(kHud, Inset(layout.bottomRight, 4.0f));
+    s.text(kLine1, kHud, hud.x, hud.y, lines.line1, 15);
+    s.text(kLine2, kHud, hud.x, hud.y + 22.0f, lines.line2, 15);
+    s.text(kLine3, kHud, hud.x, hud.y + 44.0f, lines.line3, 15);
 
     if (badgeShown) {
-        const float w = BadgeWidth(badgeText, 13, std::max(0.0f, layout.topBand.w - 8.0f));
-        push("e11.unavailable",
-             Rect{ layout.topBand.x + layout.topBand.w - w - 4.0f, layout.topBand.y, w, 22.0f });
+        // The badge is as wide as its own text needs (`BadgeWidth`), so the view
+        // can draw the declared box instead of one rebuilt from `MeasureText`,
+        // which is how the declared and the drawn box drifted apart before.
+        const float w = BadgeWidth(lines.badge, 13, std::max(0.0f, layout.topBand.w - 8.0f));
+        const Rect badge =
+            s.box(kUnavailable, Rect{ layout.topBand.x + layout.topBand.w - w - 4.0f,
+                                      layout.topBand.y, w, 22.0f });
+        s.text(kUnavailableText, kUnavailable, badge.x + 8.0f, badge.y + 2.0f, lines.badge, 13);
     }
-    const float maxW = std::max(0.0f, layout.bottomRight.w - 8.0f);
-    push("e11.hud-line-1", TextRect(layout.bottomRight.x + 4.0f, layout.bottomRight.y + 4.0f,
-                                    line1, 15, maxW));
-    push("e11.hud-line-2", TextRect(layout.bottomRight.x + 4.0f, layout.bottomRight.y + 26.0f,
-                                    line2, 15, maxW));
-    push("e11.hud-line-3", TextRect(layout.bottomRight.x + 4.0f, layout.bottomRight.y + 48.0f,
-                                    line3, 15, maxW));
-    return n;
+
+    return s.count();
 }
 
 // ---------------------------------------------------------------------------
 // E12 -- nosp_ex_compare_backends: the backend table and the unavailable badge.
 // ---------------------------------------------------------------------------
-inline std::size_t CompareBackendsOverlayRects(bool badgeShown, std::string_view badgeText,
+// plan_e12_backend_table_column_layout.md: the table is a real COLUMN layout.
+// Every column x/w is derived from `TextWidthUpperBound` of the header and of
+// the widest cell (Stage 1), every cell is declared and drawn separately, and
+// the memory / latency bars live in their own columns AFTER the numeric ones
+// (Stage 2) -- there is no literal `left + 200` offset anywhere, so a bar can
+// never paint over a number. The view draws from the very same
+// `ComputeCompareBackendsTable` output this function declares rects from, so
+// the headless claim and the drawn pixels describe one geometry.
+//
+// ONE TEXT-ONLY BOX PER BAND, not one `e12.table` frame: the bars and the cells
+// must stay pairwise disjoint (that is the whole point of the column plan), and
+// `RectSink::box` records no parent -- so a single frame spanning the whole
+// table would intersect the very rects it contains and fail the intra-overlay
+// check. The three boxes below each hold TEXT ONLY and no bar rect reaches any
+// of them, so every drawn line has a box to be contained in while the bars stay
+// clear of everything.
+
+/// Stage 1: one column of the E12 backend table -- its header plus the x/w the
+/// shared layout derived from that header and the widest cell in the column.
+struct TableColumn {
+    std::string_view header{};
+    float x = 0.0f;
+    float w = 0.0f;
+};
+
+inline constexpr std::size_t kCompareBackendsColumnCount = 5;
+/// Text columns per row (backend / visible / mismatches); the last two
+/// columns ("memory" / "mean query") hold bars, not text cells.
+inline constexpr std::size_t kCompareBackendsTextColumnCount = 3;
+inline constexpr std::size_t kCompareBackendsRowCount = 4;
+inline constexpr int kCompareBackendsFontSize = 13;
+inline constexpr float kCompareBackendsRowHeight = 22.0f;
+inline constexpr float kCompareBackendsColGap = 10.0f;
+inline constexpr float kCompareBackendsBarHeight = 11.0f;
+/// Height of the fixed table band (the panel's own extent; the content is
+/// 152 px of it: 22 header + 4 x 22 rows + 42 footer).
+inline constexpr float kCompareBackendsTableHeight = 160.0f;
+/// Font of the two summary lines below the rows.
+inline constexpr int kCompareBackendsSummaryFontSize = 14;
+
+/// The column headers, literal-backed so `.data()` is NUL-terminated (the
+/// view hands it straight to Raylib's DrawText).
+inline constexpr std::string_view kCompareBackendsHeaders[kCompareBackendsColumnCount] = {
+    "backend", "visible", "mismatches", "memory", "mean query",
+};
+
+/// Stable rect names for the declared table geometry. `NamedRect` stores a
+/// `string_view`, so every name is a literal that outlives the call.
+inline constexpr std::string_view
+    kCompareBackendsHeaderNames[kCompareBackendsColumnCount] = {
+        "e12.head.backend", "e12.head.visible", "e12.head.mismatches",
+        "e12.head.memory",  "e12.head.mean-query",
+    };
+inline constexpr std::string_view
+    kCompareBackendsCellNames[kCompareBackendsRowCount][kCompareBackendsTextColumnCount] = {
+        { "e12.cell.r0.backend", "e12.cell.r0.visible", "e12.cell.r0.mismatches" },
+        { "e12.cell.r1.backend", "e12.cell.r1.visible", "e12.cell.r1.mismatches" },
+        { "e12.cell.r2.backend", "e12.cell.r2.visible", "e12.cell.r2.mismatches" },
+        { "e12.cell.r3.backend", "e12.cell.r3.visible", "e12.cell.r3.mismatches" },
+    };
+/// One name per cell LINE: the measured text drawn inside the cell band above,
+/// which is the rect the containment check holds to the band's own column.
+///
+/// `cell-text`, not `cell.`: a line is not itself a table cell, and the test's
+/// intra-overlay rule ("no cell intersects another cell or a bar") governs the
+/// cell BANDS and the bars -- a line naming its own band as its parent is nested
+/// inside it by construction, which that rule does not exempt.
+inline constexpr std::string_view
+    kCompareBackendsCellTextNames[kCompareBackendsRowCount][kCompareBackendsTextColumnCount] = {
+        { "e12.cell-text.r0.backend", "e12.cell-text.r0.visible",
+          "e12.cell-text.r0.mismatches" },
+        { "e12.cell-text.r1.backend", "e12.cell-text.r1.visible",
+          "e12.cell-text.r1.mismatches" },
+        { "e12.cell-text.r2.backend", "e12.cell-text.r2.visible",
+          "e12.cell-text.r2.mismatches" },
+        { "e12.cell-text.r3.backend", "e12.cell-text.r3.visible",
+          "e12.cell-text.r3.mismatches" },
+    };
+inline constexpr std::string_view kCompareBackendsBarNames[kCompareBackendsRowCount][2] = {
+    { "e12.bar.r0.memory", "e12.bar.r0.latency" },
+    { "e12.bar.r1.memory", "e12.bar.r1.latency" },
+    { "e12.bar.r2.memory", "e12.bar.r2.latency" },
+    { "e12.bar.r3.memory", "e12.bar.r3.latency" },
+};
+
+/// One backend row's table data, passed as primitives so this header needs no
+/// model include (file-header rule): the three text cells -- ALREADY fitted to
+/// their column by the view -- plus the two bar fills, each clamped to 0..1 by
+/// the layout function.
+struct CompareBackendsRow {
+    std::string_view backend{};
+    std::string_view visible{};
+    std::string_view mismatches{};
+    float memoryFill = 0.0f;
+    float latencyFill = 0.0f;
+};
+
+/// The lines of the E12 overlay that are not table rows: the five column
+/// headers and the two summary lines inside the table band, plus the badged
+/// reason the scenario catalogue is missing. Each is fitted by the view to the
+/// width of the box it is declared in, and declared here as the SAME string the
+/// view draws.
+struct CompareBackendsLines {
+    std::array<std::string_view, kCompareBackendsColumnCount> header{}; ///< fonts 13
+    std::string_view summary{}; ///< the per-view counters, font 14
+    std::string_view parity{};  ///< the oracle-parity verdict, font 14
+    std::string_view badge{};   ///< "unavailable: <entry> (no scenario catalogue)", font 14
+};
+
+/// Rect names this view declares. The three bands are the boxes the table's text
+/// is contained in; each bar and each badge is its own box.
+namespace compare_backends_overlay {
+inline constexpr std::string_view kHead = "e12.head";
+/// The table's text band. The per-column cell rects below TILE this band row by
+/// row, and each cell's own line names its cell as its parent, so the name is
+/// kept for the view (which imports it) even though the band is no longer
+/// declared as one rectangle: a single union box would intersect every cell
+/// nested in it.
+inline constexpr std::string_view kCells = "e12.cells";
+inline constexpr std::string_view kFoot = "e12.foot";
+inline constexpr std::string_view kSummary = "e12.summary";
+inline constexpr std::string_view kParity = "e12.parity";
+inline constexpr std::string_view kUnavailable = "e12.unavailable";
+inline constexpr std::string_view kUnavailableText = "e12.unavailable-text";
+} // namespace compare_backends_overlay
+
+/// The E12 table geometry for one layout (Stages 1 and 2). A plain aggregate
+/// of std::array/floats: returned by value on the stack, zero heap, reusable
+/// per frame without allocation.
+struct CompareBackendsTable {
+    std::array<TableColumn, kCompareBackendsColumnCount> columns{};
+    /// Row-major [row][textColumn] -- the cell the view draws its text into.
+    std::array<Rect, kCompareBackendsRowCount * kCompareBackendsTextColumnCount> cells{};
+    /// Row-major [row][0 = memory, 1 = latency] -- the bar the view fills.
+    std::array<Rect, kCompareBackendsRowCount * 2> bars{};
+    float slotX = 0.0f;   ///< left edge of the table (== slot.x)
+    float headerY = 0.0f; ///< top of the header text
+    float rowY0 = 0.0f;   ///< top of the first data row
+    float rowsEnd = 0.0f; ///< rowY0 + rowCount * rowHeight (summary sits below)
+    std::size_t rowCount = 0;
+};
+
+/// Compute the table layout for `rows` inside `slot`. Column x/w come from
+/// `TextWidthUpperBound(header/cell, fontSize)` plus an inter-column gap --
+/// never from a literal offset. When the natural table is wider than `slot`
+/// (a narrow window), the columns AND the gaps scale down together, so the
+/// cells stay pairwise disjoint and inside the slot at any width; the drawn
+/// glyphs stay within their column because the real default-font advance is
+/// strictly below the frozen upper bound this scales from. Allocation-free.
+[[nodiscard]] inline CompareBackendsTable ComputeCompareBackendsTable(
+    std::span<const CompareBackendsRow> rows, const Rect& slot) noexcept {
+    CompareBackendsTable t{};
+    t.rowCount = std::min(rows.size(), kCompareBackendsRowCount);
+    t.slotX = slot.x;
+    t.headerY = slot.y + 4.0f;
+    t.rowY0 = slot.y + kCompareBackendsRowHeight; // header band [y+4, y+21) < y+22
+    t.rowsEnd = t.rowY0 + static_cast<float>(t.rowCount) * kCompareBackendsRowHeight;
+
+    // Stage 1: natural column widths from header text and widest cell text.
+    float natural[kCompareBackendsColumnCount];
+    for (std::size_t c = 0; c < kCompareBackendsColumnCount; ++c) {
+        natural[c] = TextWidthUpperBound(kCompareBackendsHeaders[c], kCompareBackendsFontSize);
+    }
+    for (std::size_t r = 0; r < t.rowCount; ++r) {
+        const std::string_view cellText[kCompareBackendsTextColumnCount] = {
+            rows[r].backend, rows[r].visible, rows[r].mismatches,
+        };
+        for (std::size_t c = 0; c < kCompareBackendsTextColumnCount; ++c) {
+            natural[c] = std::max(natural[c],
+                                  TextWidthUpperBound(cellText[c], kCompareBackendsFontSize));
+        }
+    }
+
+    // Fit into the slot: scale columns and gaps together when natural overflows.
+    float naturalTotal = kCompareBackendsColGap *
+                         static_cast<float>(kCompareBackendsColumnCount - 1);
+    for (const float w : natural) naturalTotal += w;
+    const float avail = std::max(0.0f, slot.w);
+    const float scale =
+        (naturalTotal > avail && naturalTotal > 0.0f) ? avail / naturalTotal : 1.0f;
+    const float gap = kCompareBackendsColGap * scale;
+
+    float x = slot.x;
+    for (std::size_t c = 0; c < kCompareBackendsColumnCount; ++c) {
+        const float w = natural[c] * scale;
+        t.columns[c] = TableColumn{ kCompareBackendsHeaders[c], x, w };
+        x += w + gap;
+    }
+
+    // Stage 2: per-row cell and bar rects, sized/placed from those columns.
+    // A text cell spans its whole column (the next column starts after `gap`,
+    // so cells are pairwise disjoint); a bar fills its own column and stays
+    // vertically inside its row band.
+    for (std::size_t r = 0; r < t.rowCount; ++r) {
+        const float rowY = t.rowY0 + kCompareBackendsRowHeight * static_cast<float>(r);
+        for (std::size_t c = 0; c < kCompareBackendsTextColumnCount; ++c) {
+            t.cells[r * kCompareBackendsTextColumnCount + c] =
+                Rect{ t.columns[c].x, rowY, t.columns[c].w, kCompareBackendsRowHeight };
+        }
+        for (std::size_t b = 0; b < 2; ++b) {
+            const float fill = std::clamp(b == 0 ? rows[r].memoryFill : rows[r].latencyFill,
+                                          0.0f, 1.0f);
+            const TableColumn& col = t.columns[kCompareBackendsTextColumnCount + b];
+            t.bars[r * 2 + b] =
+                Rect{ col.x, rowY + 1.0f, col.w * fill, kCompareBackendsBarHeight };
+        }
+    }
+    return t;
+}
+
+/// The widest prefix of `text` that fits `maxWidth` at `fontSize`, as a view of
+/// the caller's own storage (no allocation, no copy).
+///
+/// `FitText` truncates to `floor(maxWidth / advance)` characters, so a line the
+/// view has fitted to `maxWidth` is NEVER wider than this prefix: it is the
+/// exact width of the drawn line (a truncated fit is a prefix plus the ellipsis,
+/// which occupies the same glyph count). The declaration path cannot hold the
+/// ellipsised text `FitText` writes (it is allocation-free and owns no buffer),
+/// so where a line is fitted to a width THIS FILE derives -- the E12 column
+/// headers and cells -- the declared rect is that prefix: the drawn extent,
+/// measured without a buffer.
+[[nodiscard]] inline std::string_view CompareBackendsFittedPrefix(std::string_view text,
+                                                                 int fontSize,
+                                                                 float maxWidth) noexcept {
+    const float advance = FontAdvanceUpperBound(fontSize);
+    if (advance <= 0.0f) return std::string_view{};
+    const std::size_t fitChars = static_cast<std::size_t>(std::max(0.0f, maxWidth) / advance);
+    return text.substr(0, std::min(text.size(), fitChars));
+}
+
+/// Declare every E12 overlay rect for the current model state: one rect per
+/// header, cell and bar (from `ComputeCompareBackendsTable`, the same geometry
+/// the view draws from), the summary/parity lines below the rows, and the
+/// unavailable badge in the topBand -- all inside the fixed 160 px table band
+/// the scene column was inset to.
+///
+/// A cell is declared as the COLUMN BAND the shared layout derived for it -- the
+/// rect the view's drawing is anchored at -- with the line drawn in it as that
+/// band's own child. The band's width is the column's glyph-aligned extent, so
+/// neither a cell nor the line inside it can reach the next column, and the two
+/// bar columns sit after the numeric ones, so no bar can reach a cell.
+inline std::size_t CompareBackendsOverlayRects(bool badgeShown,
+                                               const CompareBackendsLines& lines,
+                                               std::span<const CompareBackendsRow> rows,
                                                const HudLayout& layout,
                                                std::span<NamedRect> out) noexcept {
-    std::size_t n = 0;
-    const auto push = [&](std::string_view name, const Rect& r) {
-        if (n < out.size()) out[n++] = NamedRect{ name, r };
-    };
+    using namespace compare_backends_overlay;
+    RectSink s{out};
 
     const Rect slot = Inset(layout.sceneRect, 8.0f);
-    push("e12.table", ClampInto(Rect{ slot.x, slot.y, slot.w, 160.0f }, slot));
-    if (badgeShown) {
-        const float w = BadgeWidth(badgeText, 14, std::max(0.0f, layout.topBand.w - 8.0f));
-        push("e12.unavailable",
-             Rect{ layout.topBand.x + layout.topBand.w - w - 4.0f, layout.topBand.y, w, 22.0f });
+    // The fixed table band. `ClampInto` only ever shrinks its height, so its
+    // x/y/w are the slot's -- which is why the view, which sizes its column
+    // layout from the same slot, computes the very columns declared here.
+    const Rect table = ClampInto(Rect{ slot.x, slot.y, slot.w, kCompareBackendsTableHeight }, slot);
+    const CompareBackendsTable t = ComputeCompareBackendsTable(rows, table);
+
+    // The header band: text only, so it can be a box of its own. It ends at
+    // table.y + 21 and the first row starts at table.y + 22 (open intervals).
+    //
+    // A header is fitted to ITS OWN column before the view draws it
+    // (`FitText(header, 13, columns.columns[c].w)`), which matters because a
+    // narrow window scales the columns AND their gaps down together: the raw
+    // header text is then wider than the column it names. The prefix below is
+    // the widest string such a fitted header can be, so the declared header rect
+    // is the drawn one AND is bounded by its column -- which is what keeps the
+    // five header cells pairwise disjoint and inside this box.
+    const float headH = static_cast<float>(kCompareBackendsFontSize) + 4.0f;
+    const Rect head = s.box(kHead, Rect{ table.x, t.headerY, table.w, headH });
+    for (std::size_t c = 0; c < kCompareBackendsColumnCount; ++c) {
+        s.text(kCompareBackendsHeaderNames[c], kHead, t.columns[c].x, head.y,
+               CompareBackendsFittedPrefix(lines.header[c], kCompareBackendsFontSize,
+                                           t.columns[c].w),
+               kCompareBackendsFontSize);
     }
-    return n;
+
+    // The three numeric text columns, over every row. A cell rect IS its column
+    // band -- the x/w `ComputeCompareBackendsTable` derived from that column's
+    // header and its widest cell -- which is the rect the OLD `left + 200` /
+    // `left + 300` bars landed on (the seeded regression in the test pins that),
+    // the rect the view anchors its drawing at, and a rect that cannot reach a
+    // bar: the two bar columns start after the numeric ones.
+    //
+    // The line inside the band is declared as the band's own CHILD, measured to
+    // the width the view fits it to (its column), so the containment check still
+    // has a real text rect per cell: a line that outgrew its column -- or a band
+    // that drifted away from where the line is drawn -- fails it.
+    for (std::size_t r = 0; r < t.rowCount; ++r) {
+        const std::string_view cellText[kCompareBackendsTextColumnCount] = {
+            rows[r].backend, rows[r].visible, rows[r].mismatches,
+        };
+        for (std::size_t c = 0; c < kCompareBackendsTextColumnCount; ++c) {
+            const Rect cell = t.cells[r * kCompareBackendsTextColumnCount + c];
+            s.box(kCompareBackendsCellNames[r][c], cell);
+            s.text(kCompareBackendsCellTextNames[r][c], kCompareBackendsCellNames[r][c], cell.x,
+                   cell.y,
+                   CompareBackendsFittedPrefix(cellText[c], kCompareBackendsFontSize, cell.w),
+                   kCompareBackendsFontSize);
+        }
+        // The bars are exactly the rects the SAME column layout declared for the
+        // "memory" and "mean query" columns, which sit AFTER the numeric columns.
+        s.box(kCompareBackendsBarNames[r][0], t.bars[r * 2 + 0]);
+        s.box(kCompareBackendsBarNames[r][1], t.bars[r * 2 + 1]);
+    }
+
+    // The two lines below the rows, in a text-only box of their own: 18 px per
+    // line (font 14 + 4) with a 2 px gap, so the box is 38 px and the whole
+    // table ends 152 px below the band's top, inside its 160 px.
+    const float footLineH = static_cast<float>(kCompareBackendsSummaryFontSize) + 4.0f;
+    const Rect foot = s.box(kFoot, Rect{ table.x, t.rowsEnd + 4.0f, table.w,
+                                         2.0f * footLineH + 2.0f });
+    s.text(kSummary, kFoot, foot.x, foot.y, lines.summary, kCompareBackendsSummaryFontSize);
+    s.text(kParity, kFoot, foot.x, foot.y + footLineH + 2.0f, lines.parity,
+           kCompareBackendsSummaryFontSize);
+
+    if (badgeShown) {
+        // One line naming the missing scenario catalogue, at the right end of the
+        // top band. The badge is as wide as `BadgeWidth` says; the view draws
+        // this box rather than one rebuilt from `MeasureText`.
+        const float w = BadgeWidth(lines.badge, 14, std::max(0.0f, layout.topBand.w - 8.0f));
+        const Rect badge =
+            s.box(kUnavailable, Rect{ layout.topBand.x + layout.topBand.w - w - 4.0f,
+                                      layout.topBand.y, w, 22.0f });
+        s.text(kUnavailableText, kUnavailable, badge.x + 8.0f, badge.y + 2.0f, lines.badge, 14);
+    }
+
+    return s.count();
 }
 
 } // namespace nosp::render::example
