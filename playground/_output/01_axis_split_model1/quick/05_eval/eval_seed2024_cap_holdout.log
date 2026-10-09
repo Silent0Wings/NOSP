@@ -1,0 +1,40 @@
+nosp_eval - M2 offline hypothesis check
+  dataset       : C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds
+  predictions   : C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\quick\04_export\seed2024\m2_predictions_cap_holdout.csv  (headerless CSV: viewId,axis,offset)
+  report        : C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\quick\05_eval\seed2024_cap_holdout.md
+  split label   : cap_holdout seed=2024
+  required eta  : 0.8500
+  min headroom  : 1.000 %
+dataset: 240 records read (schema v2, record size 684 bytes)
+predictions: 30 rows parsed
+matched: 30 unique held-out viewIds shared by both inputs (30 prediction rows evaluated)
+population (b) filter: headroom >= 1.000 % -> 23 views
+
+Population (a) - ALL matched held-out views, no exclusion (n = 30)
+  totalViews     : 30
+  meanEta        : -0.6372
+  medianEta      : -0.1053
+  p10Eta         : -1.7010
+  p90Eta         : 1.0000
+  regressionCount: 18 (60.00 %)
+  verdict        : FAIL (meanEta < requiredEta 0.8500)
+
+Population (b) - only views with headroom >= 1.000 % (n = 23)
+  totalViews     : 23
+  meanEta        : -0.5670
+  medianEta      : -0.2188
+  p10Eta         : -1.5099
+  p90Eta         : 0.5000
+  regressionCount: 14 (60.87 %)
+  verdict        : FAIL (meanEta < requiredEta 0.8500)
+
+Rejected-candidate diagnostic: 0 / 30 prediction rows in population (a) and 0 / 23 in population (b) landed on a grid slot whose stored cost is +inf (rejected candidate); each of those rows scores eta = -inf and drags meanEta to -inf.
+
+Headroom distribution over the evaluated views (population (a), n = 30)
+  min / P10 / median / mean / P90 / max (%): -0.3841 / 0.0000 / 3.1477 / 3.3054 / 6.5146 / 7.9167
+  headroom > 0  : 26 / 30
+  headroom >= 1%: 23 / 30
+
+report written: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\quick\05_eval\seed2024_cap_holdout.md
+M2 GATE (population a, required eta 0.8500): FAIL  (exit code 1)
+NOTE: population (b) mean eta = -0.5670 over 23 views with headroom >= 1.000 %
