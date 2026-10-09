@@ -260,16 +260,24 @@ std::string PopulationMarkdown(const std::string& title, const HeadroomMetrics& 
     ss << "| Metric | Value |\n";
     ss << "|---|---:|\n";
     ss << "| totalViews | " << m.totalViews << " |\n";
+    ss << "| etaPooled | " << Fixed(static_cast<float>(m.etaPooled), 4) << " |\n";
+    ss << "| costRatio | " << Fixed(static_cast<float>(m.costRatio), 5) << " |\n";
+    ss << "| oracleCostRatio | " << Fixed(static_cast<float>(m.oracleCostRatio), 5) << " |\n";
     ss << "| meanEta | " << Fixed(m.meanEta, 4) << " |\n";
     ss << "| medianEta | " << Fixed(m.medianEta, 4) << " |\n";
     ss << "| p10Eta | " << Fixed(m.p10Eta, 4) << " |\n";
     ss << "| p90Eta | " << Fixed(m.p90Eta, 4) << " |\n";
+    ss << "| fractionNegativeEta | " << Fixed(m.fractionNegativeEta * 100.0f, 2) << " % |\n";
     ss << "| regressionCount | " << m.regressionCount << " |\n";
     ss << "| regressionPct | " << Fixed(m.regressionPct, 2) << " % |\n";
     ss << "| meanCostReductionPct | " << Fixed(m.meanCostReductionPct, 4) << " % |\n";
+    if (m.negativeHeadroomCount > 0) {
+        ss << "| negativeHeadroomCount | " << m.negativeHeadroomCount << " |\n";
+    }
     ss << "| requiredEta | " << Fixed(requiredEta, 4) << " |\n";
-    ss << "| verdict | " << (m.passesGate ? "PASS" : "FAIL") << " (meanEta "
-       << (m.passesGate ? ">=" : "<") << " requiredEta) |\n";
+    ss << "| verdict | " << (m.passesGate ? "PASS" : "FAIL") << " (etaPooled "
+       << (m.etaPooled >= static_cast<double>(requiredEta) ? ">=" : "<") << " requiredEta && costRatio "
+       << (m.costRatio < 1.0 ? "<" : ">=") << " 1.0) |\n";
     return ss.str();
 }
 
@@ -280,14 +288,20 @@ void PrintPopulation(std::ostream& os, const std::string& title, const HeadroomM
         os << "  (0 views - no eta reported; averaging over zero views would be meaningless)\n";
         return;
     }
-    os << "  totalViews     : " << m.totalViews << "\n"
-       << "  meanEta        : " << Fixed(m.meanEta, 4) << "\n"
-       << "  medianEta      : " << Fixed(m.medianEta, 4) << "\n"
-       << "  p10Eta         : " << Fixed(m.p10Eta, 4) << "\n"
-       << "  p90Eta         : " << Fixed(m.p90Eta, 4) << "\n"
-       << "  regressionCount: " << m.regressionCount << " (" << Fixed(m.regressionPct, 2) << " %)\n"
-       << "  verdict        : " << (m.passesGate ? "PASS" : "FAIL") << " (meanEta "
-       << (m.passesGate ? ">=" : "<") << " requiredEta " << Fixed(requiredEta, 4) << ")\n";
+    os << "  totalViews          : " << m.totalViews << "\n"
+       << "  etaPooled (GATE)    : " << Fixed(static_cast<float>(m.etaPooled), 4)
+       << " (required >= " << Fixed(requiredEta, 4) << ")\n"
+       << "  costRatio (GATE)    : " << Fixed(static_cast<float>(m.costRatio), 5)
+       << " (required < 1.00000)\n"
+       << "  oracleCostRatio     : " << Fixed(static_cast<float>(m.oracleCostRatio), 5) << "\n"
+       << "  meanEta (diagnostic): " << Fixed(m.meanEta, 4) << "\n"
+       << "  medianEta (diag)    : " << Fixed(m.medianEta, 4) << "\n"
+       << "  p10Eta (diag)       : " << Fixed(m.p10Eta, 4) << "\n"
+       << "  fractionNegEta(diag): " << Fixed(m.fractionNegativeEta * 100.0f, 2) << " %\n"
+       << "  regressionCount     : " << m.regressionCount << " (" << Fixed(m.regressionPct, 2) << " %)\n"
+       << "  verdict             : " << (m.passesGate ? "PASS" : "FAIL") << " (etaPooled "
+       << (m.etaPooled >= static_cast<double>(requiredEta) ? ">=" : "<") << " requiredEta && costRatio "
+       << (m.costRatio < 1.0 ? "<" : ">=") << " 1.0)\n";
 }
 
 /// Value of a `key=value` token found in the CSV's '#' comment lines, or "".
@@ -483,8 +497,23 @@ int main(int argc, char** argv) {
     for (std::size_t idx : matchedIndices) popRecords.push_back(records[idx]);
     const nosp::spatial::AuditReport baselines =
         nosp::spatial::AuditHeadroom(popRecords, nosp::spatial::AuditConfig{});
+
     std::vector<double> modelRatios;
     std::size_t modelNonFinite = 0;
+    double modelMean = 0.0;
+
+    // --- Outlier & degenerate view diagnostic (per-view eta symptom analysis) ---
+    struct OutlierView {
+        std::uint32_t viewId = 0;
+        float sahCost = 0.0f;
+        float optCost = 0.0f;
+        float predCost = 0.0f;
+        float headroom = 0.0f;
+        float eta = 0.0f;
+    };
+    std::vector<OutlierView> outliers;
+    std::size_t negativeHeadroomViews = 0;
+
     {
         std::unordered_map<std::uint32_t, std::size_t> byId;
         for (std::size_t idx : matchedIndices) byId[records[idx].pose.viewpointId] = idx;
@@ -497,11 +526,29 @@ int main(int argc, char** argv) {
             const float c = r.costVector[axis * 51 + off];
             if (!std::isfinite(c) || !(r.sahCost > 0.0f)) { ++modelNonFinite; continue; }
             modelRatios.push_back(double(c) / double(r.sahCost));
+
+            const float head = r.sahCost - r.bestCost;
+            if (head < -1e-5f) {
+                ++negativeHeadroomViews;
+            }
+            const float eta = HeadroomEvaluator::ComputeEta(r.sahCost, r.bestCost, c);
+            if (eta < -10.0f || (head <= 1e-4f && c > r.sahCost + 1e-4f)) {
+                outliers.push_back({r.pose.viewpointId, r.sahCost, r.bestCost, c, head, eta});
+            }
         }
     }
-    double modelMean = 0.0;
+    modelMean = 0.0;
     for (double v : modelRatios) modelMean += v;
     if (!modelRatios.empty()) modelMean /= double(modelRatios.size());
+
+    std::sort(outliers.begin(), outliers.end(), [](const OutlierView& a, const OutlierView& b) {
+        return a.eta < b.eta;
+    });
+
+    if (negativeHeadroomViews > 0) {
+        std::cerr << "nosp_eval WARNING: " << negativeHeadroomViews
+                  << " views have C_SAH < C_opt (negative headroom)!\n";
+    }
 
     // --- Raw headroom distribution over the evaluated views. -----------------
     std::vector<float> headroomPct;
@@ -538,6 +585,19 @@ int main(int argc, char** argv) {
     PrintPopulation(std::cout, titleA, metricsA, opts.requiredEta);
     std::cout << "\n";
     PrintPopulation(std::cout, titleB, metricsB, opts.requiredEta);
+
+    if (!outliers.empty()) {
+        std::cout << "\nOutlier / Degenerate Views Diagnostic (top "
+                  << std::min<std::size_t>(outliers.size(), 5) << "):\n";
+        for (std::size_t i = 0; i < std::min<std::size_t>(outliers.size(), 5); ++i) {
+            const auto& o = outliers[i];
+            std::cout << "  viewId " << o.viewId << ": C_SAH=" << Fixed(o.sahCost, 4)
+                      << ", C_opt=" << Fixed(o.optCost, 4)
+                      << ", C_pred=" << Fixed(o.predCost, 4)
+                      << ", headroom=" << Fixed(o.headroom, 6)
+                      << ", per-view eta=" << Fixed(o.eta, 2) << "\n";
+        }
+    }
 
     std::cout << "\nRejected-candidate diagnostic: " << rejectedHitsA << " / " << metricsA.totalViews
               << " prediction rows in population (a) and " << rejectedHitsB << " / "
@@ -621,6 +681,20 @@ int main(int argc, char** argv) {
     md << PopulationMarkdown(titleA, metricsA, opts.requiredEta, /*isGatePopulation=*/true) << "\n\n";
     md << PopulationMarkdown(titleB, metricsB, opts.requiredEta, /*isGatePopulation=*/false) << "\n\n";
 
+    if (!outliers.empty()) {
+        md << "### Outlier / Degenerate Views Diagnostic\n\n";
+        md << "Top views with severe negative eta or degenerate near-zero headroom causing arithmetic per-view mean instability:\n\n";
+        md << "| viewId | C_SAH | C_opt | C_pred | headroom (C_SAH - C_opt) | per-view eta |\n";
+        md << "|---|---:|---:|---:|---:|---:|\n";
+        for (std::size_t i = 0; i < std::min<std::size_t>(outliers.size(), 10); ++i) {
+            const auto& o = outliers[i];
+            md << "| " << o.viewId << " | " << Fixed(o.sahCost, 4) << " | " << Fixed(o.optCost, 4)
+               << " | " << Fixed(o.predCost, 4) << " | " << Fixed(o.headroom, 6) << " | "
+               << Fixed(o.eta, 2) << " |\n";
+        }
+        md << "\n";
+    }
+
     md << "## Headroom distribution over the evaluated views (population (a))\n\n";
     md << "Headroom in percent: (C_SAH - C_opt) / C_SAH * 100, computed from the record costs.\n\n";
     md << "| Statistic | Value (%) |\n";
@@ -637,37 +711,23 @@ int main(int argc, char** argv) {
        << " |\n\n";
 
     md << "## Notes and caveats\n\n";
-    md << "1. Efficiency ratio: eta = (C_SAH - C_pred) / (C_SAH - C_opt). C_pred is looked up on the "
-          "153-entry candidate grid (3 axes x 51 offsets, step 0.02) via "
-          "HeadroomEvaluator::LookupCandidateCost.\n";
-    md << "2. Degenerate denominator: when C_SAH - C_opt <= 1e-6 (no measurable headroom) the "
-          "evaluator defines eta = 1.0 if C_pred <= C_SAH, else 0.0. In this run "
-       << (headroom.count - headroom.positiveCount) << " of " << headroom.count
-       << " evaluated views have headroom <= 0 and therefore vote eta 1.0 whenever the prediction "
-          "does not regress, which pulls the mean upward. Read population (b) alongside population "
-          "(a) for that reason.\n";
-    md << "3. The headroom table above is the raw data behind that caveat: " << headroom.positiveCount
-       << " / " << headroom.count << " views have any headroom at all and "
-       << headroom.atLeast1PctCount << " / " << headroom.count << " clear 1%.\n";
+    md << "1. Gate metric: Pooled efficiency ratio etaPooled = sum(C_SAH - C_pred) / sum(C_SAH - C_opt) "
+          "and costRatio = sum(C_pred) / sum(C_SAH) < 1.0. This aggregates total work across views, "
+          "avoiding Cauchy-like distortion from thin denominators in per-view ratios.\n";
+    md << "2. Diagnostic per-view eta: Evaluated on population (b) (headroom >= "
+       << Fixed(opts.minHeadroomPct, 3) << "%). Reported as median and P10 worst-decile rather than "
+          "unclamped arithmetic mean.\n";
+    md << "3. Degenerate views: Views where C_SAH - C_opt <= 1e-6 have virtually zero headroom; a tiny "
+          "prediction offset can create extreme per-view ratios (e.g. -84,000). The outlier table above logs these cases.\n";
     md << "4. Rejected candidates: the dataset stores rejected grid candidates as +inf, and the "
           "evaluator's grid lookup returns them unchanged, so a prediction that lands on one scores "
-          "eta = -inf and makes meanEta non-finite. This run: " << rejectedHitsA << " / "
+          "eta = -inf and makes costRatio = +inf. This run: " << rejectedHitsA << " / "
        << metricsA.totalViews << " rows in population (a), " << rejectedHitsB << " / "
-       << metricsB.totalViews << " in population (b). A non-finite meanEta is reported as-is, never "
-          "silently clipped.\n";
-    if (headroom.min < 0.0f) {
-        md << "5. The minimum is negative (" << Fixed(headroom.min, 4)
-           << " %), i.e. some records carry C_opt > C_SAH in the raw dataset; those views are kept, "
-              "not clamped.\n";
+       << metricsB.totalViews << " in population (b).\n";
+    if (negativeHeadroomViews > 0) {
+        md << "5. Negative headroom: " << negativeHeadroomViews << " views have C_SAH < C_opt in the raw dataset.\n";
     }
     md << "\n";
-    md << "Reference: on this dataset population (b) is expected to be small - on the order of ~67 "
-          "views for an interleaved test split and ~1 for a cap-holdout test split at a 1% "
-          "threshold. A small count is a property of the data, not a bug in this tool.\n";
-    md << "\n";
-    md << "The gate table emitted by HeadroomEvaluator::FormatMarkdownReport hardcodes its reference "
-          "targets (0.85 / 0.80 / 0.50) inside the library; the authoritative M2 gate for this run "
-          "is the required eta in Run Parameters above.\n";
 
     std::ofstream out(opts.out, std::ios::trunc);
     if (!out.is_open()) {
@@ -699,9 +759,16 @@ int main(int argc, char** argv) {
     const bool passes = metricsA.passesGate;
     std::cout << "M2 GATE (population a, required eta " << Fixed(opts.requiredEta, 4)
               << "): " << (passes ? "PASS" : "FAIL") << "  (exit code " << (passes ? 0 : 1) << ")\n";
+    std::cout << "  etaPooled = " << Fixed(static_cast<float>(metricsA.etaPooled), 4)
+              << " (required >= " << Fixed(opts.requiredEta, 4) << ")\n";
+    std::cout << "  costRatio = " << Fixed(static_cast<float>(metricsA.costRatio), 5)
+              << " (required < 1.00000)\n";
+    std::cout << "  oracleCostRatio = " << Fixed(static_cast<float>(metricsA.oracleCostRatio), 5) << "\n";
     if (!passes) {
-        std::cout << "NOTE: population (b) mean eta = "
-                  << (metricsB.totalViews > 0 ? Fixed(metricsB.meanEta, 4) : std::string("n/a"))
+        std::cout << "NOTE: population (b) median eta = "
+                  << (metricsB.totalViews > 0 ? Fixed(metricsB.medianEta, 4) : std::string("n/a"))
+                  << ", P10 = "
+                  << (metricsB.totalViews > 0 ? Fixed(metricsB.p10Eta, 4) : std::string("n/a"))
                   << " over " << metricsB.totalViews
                   << " views with headroom >= " << Fixed(opts.minHeadroomPct, 3) << " %\n";
     }

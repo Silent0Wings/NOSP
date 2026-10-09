@@ -16,6 +16,7 @@ in playground/_cache/datasets/ instead of regenerating (~16 min each, full).
 """
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 from statistics import mean, pstdev
@@ -28,6 +29,7 @@ CACHE = fc.PLAYGROUND / "_cache" / "datasets"
 
 
 # -- data ----------------------------------------------------------------------
+
 
 def datagen(name: str = "dataset") -> Stage:
     def fn(ctx: Context):
@@ -105,13 +107,31 @@ def _md_float(text: str, pattern: str) -> float:
 
 def parse_eval_report(report: Path) -> Dict[str, float]:
     t = report.read_text(encoding="utf-8")
-    a = t.split("## Population (b)")[0].split("## Population (a)")[-1]
-    b = t.split("## Population (b)")[-1]
-    eta = r"\| meanEta \| (-?[\d.]+|nan|-?inf) \|"
-    return {"eta_a": _md_float(a, eta), "eta_b": _md_float(b, eta),
-            "model": _md_float(t, r"\*\*model predictions\*\* \| \*\*([\d.]+)\*\*"),
-            "const": _md_float(t, r"best constant cell \([^)]*\) \| ([\d.]+)"),
-            "oracle": _md_float(t, r"oracle \(per-view best cell\) \| ([\d.]+)")}
+    a = t.split("## Population (b)")[0].split("## Population (a)")[-1] if "## Population (b)" in t and "## Population (a)" in t else t
+    b = t.split("## Population (b)")[-1] if "## Population (b)" in t else ""
+    eta_pooled_pat = r"\| etaPooled \| (-?[\d.]+|nan|-?inf) \|"
+    cost_ratio_pat = r"\| costRatio \| (-?[\d.]+|nan|-?inf) \|"
+    mean_eta_pat = r"\| meanEta \| (-?[\d.]+|nan|-?inf) \|"
+    median_eta_pat = r"\| medianEta \| (-?[\d.]+|nan|-?inf) \|"
+    p10_eta_pat = r"\| p10Eta \| (-?[\d.]+|nan|-?inf) \|"
+    
+    pooled = _md_float(a, eta_pooled_pat)
+    cost = _md_float(a, cost_ratio_pat)
+    mean_a = _md_float(a, mean_eta_pat)
+    median_b = _md_float(b, median_eta_pat)
+    p10_b = _md_float(b, p10_eta_pat)
+
+    return {
+        "eta_pooled": pooled,
+        "cost_ratio": cost,
+        "eta_a": pooled if not math.isnan(pooled) else mean_a,
+        "eta_b": median_b if not math.isnan(median_b) else _md_float(b, mean_eta_pat),
+        "median_b": median_b,
+        "p10_b": p10_b,
+        "model": cost if not math.isnan(cost) else _md_float(t, r"\*\*model predictions\*\* \| \*\*([\d.]+)\*\*"),
+        "const": _md_float(t, r"best constant cell \([^)]*\) \| ([\d.]+)"),
+        "oracle": _md_float(t, r"oracle \(per-view best cell\) \| ([\d.]+)")
+    }
 
 
 def nosp_eval(required_eta: float, splits: List[str], name: str = "eval") -> Stage:
@@ -130,7 +150,7 @@ def nosp_eval(required_eta: float, splits: List[str], name: str = "eval") -> Sta
                 row.update(seed=seed, split=split, passed=proc.returncode == 0)
                 rows.append(row)
         return {"eval_results": rows}
-    return Stage(name, fn, f"nosp_eval per seed x split (eta >= {required_eta})")
+    return Stage(name, fn, f"nosp_eval per seed x split (pooled eta >= {required_eta})")
 
 
 def _fmt(values) -> str:
@@ -145,26 +165,27 @@ def m2_summary(required_eta: float, splits: List[str], name: str = "summary") ->
         passed = sum(bool(r["passed"]) for r in rs)
         lines = [f"# {ctx.idea.name} — M2 gate summary ({ctx.mode} run)", "",
                  f"dataset: `{ctx.out['dataset']}`  ", f"seeds: {ctx.p['seeds']}  ",
-                 f"required eta: {required_eta}", "",
+                 f"required eta: {required_eta} (pooled), costRatio < 1.0", "",
                  f"**Verdict: {'PASS' if passed == len(rs) else 'FAIL'} — {passed}/{len(rs)} runs pass**", "",
-                 "| split | seed | meanEta (a) | meanEta (b, headroom>=1%) | model C/C_SAH | best const | oracle | pass |",
-                 "|---|---:|---:|---:|---:|---:|---:|---|"]
-        lines += [f"| {r['split']} | {r['seed']} | {r['eta_a']:.4f} | {r['eta_b']:.4f} | {r['model']:.5f} | "
-                  f"{r['const']:.5f} | {r['oracle']:.5f} | {'yes' if r['passed'] else 'no'} |" for r in rs]
+                 "| split | seed | etaPooled (GATE) | costRatio (GATE) | medianEta (b) | p10Eta (b) | best const | oracle | pass |",
+                 "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
+        lines += [f"| {r['split']} | {r['seed']} | {r['eta_pooled']:.4f} | {r['cost_ratio']:.5f} | "
+                  f"{r['median_b']:.4f} | {r['p10_b']:.4f} | {r['const']:.5f} | {r['oracle']:.5f} | "
+                  f"{'yes' if r['passed'] else 'no'} |" for r in rs]
         lines.append("")
         for split in splits:
             sr = [r for r in rs if r["split"] == split]
-            lines.append(f"- **{split}**: meanEta(a) {_fmt([r['eta_a'] for r in sr])}, "
-                         f"meanEta(b) {_fmt([r['eta_b'] for r in sr])}, "
-                         f"model C/C_SAH {_fmt([r['model'] for r in sr])}")
-            ctx.metrics[f"meanEta_{split}"] = round(mean([r["eta_a"] for r in sr]), 4)
-            ctx.metrics[f"modelC_over_CSAH_{split}"] = round(mean([r["model"] for r in sr]), 5)
+            lines.append(f"- **{split}**: etaPooled {_fmt([r['eta_pooled'] for r in sr])}, "
+                         f"costRatio {_fmt([r['cost_ratio'] for r in sr])}, "
+                         f"medianEta(b) {_fmt([r['median_b'] for r in sr])}")
+            ctx.metrics[f"etaPooled_{split}"] = round(mean([r["eta_pooled"] for r in sr]), 4)
+            ctx.metrics[f"costRatio_{split}"] = round(mean([r["cost_ratio"] for r in sr]), 5)
         report = ctx.stage_dir / "m2_gate_summary.md"
         report.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines))
         return ctx.decide("PASS" if passed == len(rs) else "FAIL", passed=passed, total=len(rs),
                           report=report.relative_to(ctx.root).as_posix(),
-                          detail=f"every seed x split must clear eta >= {required_eta}")
+                          detail=f"every seed x split must clear pooled eta >= {required_eta} and costRatio < 1.0")
     return Stage(name, fn, "m2_gate_summary.md + PASS/FAIL decision")
 
 

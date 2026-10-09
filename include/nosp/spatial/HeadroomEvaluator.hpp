@@ -30,14 +30,27 @@ struct GroundTruthViewRecord {
 /// Aggregated headroom efficiency metrics and exit-gate verdict.
 struct HeadroomMetrics {
     std::size_t totalViews = 0;
+
+    // Gate metrics
+    double etaPooled = 0.0;        ///< sum(C_SAH - C_pred) / sum(C_SAH - C_opt)
+    double costRatio = 0.0;        ///< sum(C_pred) / sum(C_SAH)
+    double oracleCostRatio = 0.0;  ///< sum(C_opt) / sum(C_SAH)
+    float requiredEta = 0.85f;
+
+    // Diagnostic metrics
     float meanEta = 0.0f;
     float medianEta = 0.0f;
     float p10Eta = 0.0f;
     float p90Eta = 0.0f;
-    std::size_t regressionCount = 0;
+    float fractionNegativeEta = 0.0f; ///< Fraction of views with per-view eta < 0
+
+    std::size_t regressionCount = 0;   ///< Views with C_pred > C_SAH * 1.001
     float regressionPct = 0.0f;
     float meanCostReductionPct = 0.0f;
-    bool passesGate = false;
+
+    std::size_t negativeHeadroomCount = 0; ///< Views where C_SAH < C_opt
+
+    bool passesGate = false;       ///< Gate: etaPooled >= requiredEta && costRatio < 1.0
 };
 
 /// Offline Headroom Evaluator for scoring neural spatial split predictions.

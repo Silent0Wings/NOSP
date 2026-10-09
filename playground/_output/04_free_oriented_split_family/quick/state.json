@@ -48,45 +48,61 @@
           {
             "seed": 1337,
             "split": "interleaved",
-            "eta_a": -114999.10711924767,
-            "eta_b": -114999.10711924767,
-            "model": 0.9696903465227388,
+            "eta_pooled": 0.8695165633427885,
+            "cost_ratio": 0.9718885849891106,
+            "eta_a": 0.8695165633427885,
+            "eta_b": 0.8777836313564001,
+            "median_b": 0.8777836313564001,
+            "p10_b": 0.7658358967323546,
+            "model": 0.9718885849891106,
             "const": 0.9749547839164734,
-            "oracle": 0.9653016924858093,
-            "passed": false,
+            "oracle": 0.9676701040798774,
+            "passed": true,
             "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_eval\\seed1337_interleaved.md"
           },
           {
             "seed": 1337,
             "split": "cap_holdout",
-            "eta_a": -114999.11307010839,
-            "eta_b": -114999.11307010839,
-            "model": 0.9691427457600268,
+            "eta_pooled": 0.878899586371119,
+            "cost_ratio": 0.9715852324002094,
+            "eta_a": 0.878899586371119,
+            "eta_b": 0.8842790690683964,
+            "median_b": 0.8842790690683964,
+            "p10_b": 0.7666866268507369,
+            "model": 0.9715852324002094,
             "const": 0.9749547839164734,
-            "oracle": 0.9653016924858093,
-            "passed": false,
+            "oracle": 0.9676701040798774,
+            "passed": true,
             "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_eval\\seed1337_cap_holdout.md"
           },
           {
             "seed": 2024,
             "split": "interleaved",
-            "eta_a": -54165.67059799008,
-            "eta_b": -54165.67059799008,
-            "model": 0.9726339439872267,
+            "eta_pooled": 0.8688732532236983,
+            "cost_ratio": 0.9783171808492801,
+            "eta_a": 0.8688732532236983,
+            "eta_b": 0.865781876974296,
+            "median_b": 0.865781876974296,
+            "p10_b": 0.7621413335138593,
+            "model": 0.9783171808492801,
             "const": 0.9780662059783936,
-            "oracle": 0.9683823585510254,
-            "passed": false,
+            "oracle": 0.9750448993710091,
+            "passed": true,
             "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_eval\\seed2024_interleaved.md"
           },
           {
             "seed": 2024,
             "split": "cap_holdout",
-            "eta_a": -54165.65605460521,
-            "eta_b": -54165.65605460521,
-            "model": 0.9720845951852644,
+            "eta_pooled": 0.8630517865760672,
+            "cost_ratio": 0.9784624564367853,
+            "eta_a": 0.8630517865760672,
+            "eta_b": 0.8685057140049576,
+            "median_b": 0.8685057140049576,
+            "p10_b": 0.7797672125437759,
+            "model": 0.9784624564367853,
             "const": 0.9780662059783936,
-            "oracle": 0.9683823585510254,
-            "passed": false,
+            "oracle": 0.9750448993710091,
+            "passed": true,
             "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_eval\\seed2024_cap_holdout.md"
           }
         ]
@@ -97,19 +113,19 @@
     "summary": {
       "outputs": {
         "_decision": {
-          "verdict": "FAIL",
-          "passed": 0,
+          "verdict": "PASS",
+          "passed": 4,
           "total": 4,
           "report": "06_summary/m2_gate_summary.md",
-          "detail": "every seed x split must clear eta >= 0.85"
+          "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0"
         }
       },
       "seconds": 0.0,
       "metrics": {
-        "meanEta_interleaved": -84582.3889,
-        "modelC_over_CSAH_interleaved": 0.97116,
-        "meanEta_cap_holdout": -84582.3846,
-        "modelC_over_CSAH_cap_holdout": 0.97061
+        "etaPooled_interleaved": 0.8692,
+        "costRatio_interleaved": 0.9751,
+        "etaPooled_cap_holdout": 0.871,
+        "costRatio_cap_holdout": 0.97502
       }
     }
   }

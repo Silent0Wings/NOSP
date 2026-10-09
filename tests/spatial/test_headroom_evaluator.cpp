@@ -99,6 +99,9 @@ void TestStatisticalAggregationAndGate() {
     CHECK(goodMetrics.totalViews == 10);
     CHECK_NEAR(goodMetrics.meanEta, 0.90f, 1e-4f);
     CHECK_NEAR(goodMetrics.medianEta, 0.90f, 1e-4f);
+    CHECK_NEAR(static_cast<float>(goodMetrics.etaPooled), 0.90f, 1e-4f);
+    CHECK_NEAR(static_cast<float>(goodMetrics.costRatio), 0.55f, 1e-4f);
+    CHECK_NEAR(static_cast<float>(goodMetrics.oracleCostRatio), 0.50f, 1e-4f);
     CHECK(goodMetrics.regressionCount == 0);
     CHECK(goodMetrics.passesGate);
 
@@ -110,6 +113,8 @@ void TestStatisticalAggregationAndGate() {
 
     auto poorMetrics = eval.Evaluate(poorPreds);
     CHECK_NEAR(poorMetrics.meanEta, 0.0f, 1e-4f);
+    CHECK_NEAR(static_cast<float>(poorMetrics.etaPooled), 0.0f, 1e-4f);
+    CHECK_NEAR(static_cast<float>(poorMetrics.costRatio), 1.0f, 1e-4f);
     CHECK(!poorMetrics.passesGate);
 }
 
@@ -140,6 +145,9 @@ void TestCsvParsing() {
 void TestMarkdownReportFormatting() {
     HeadroomMetrics m{};
     m.totalViews = 100;
+    m.etaPooled = 0.88;
+    m.costRatio = 0.95;
+    m.oracleCostRatio = 0.85;
     m.meanEta = 0.88f;
     m.medianEta = 0.86f;
     m.p10Eta = 0.60f;
