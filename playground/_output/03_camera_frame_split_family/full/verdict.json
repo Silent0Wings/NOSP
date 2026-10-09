@@ -16,5 +16,5 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "06_summary/m2_gate_summary.md",
   "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0",
-  "finished_utc": "2026-10-09T05:36:30+00:00"
+  "finished_utc": "2026-10-09T05:43:35+00:00"
 }
