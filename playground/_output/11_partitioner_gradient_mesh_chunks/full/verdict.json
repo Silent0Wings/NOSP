@@ -1,0 +1,32 @@
+{
+  "idea": "11_partitioner_gradient_mesh_chunks",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "Gate 1 (variant B rows): for every K in {2,3,4} and both workloads, net oracle gain with the chunk-box dispatch overhead charged >= 1 % on at least one depth level",
+  "passed": 3,
+  "total": 6,
+  "key_metrics": {
+    "layout_checks": 317446,
+    "layout_failures": 0,
+    "netGainPct_pooled_k2_W_ray": 0.004486,
+    "viewDepIndex_pooled_k2_W_ray": 0.084635,
+    "memoryBytes_k2": 538276,
+    "netGainPct_pooled_k2_W_cull": 0.826249,
+    "viewDepIndex_pooled_k2_W_cull": 0.101562,
+    "netGainPct_pooled_k3_W_ray": 0.011972,
+    "viewDepIndex_pooled_k3_W_ray": 0.200521,
+    "memoryBytes_k3": 538848,
+    "netGainPct_pooled_k3_W_cull": 0.800381,
+    "viewDepIndex_pooled_k3_W_cull": 0.098505,
+    "netGainPct_pooled_k4_W_ray": 0.017909,
+    "viewDepIndex_pooled_k4_W_ray": 0.215046,
+    "memoryBytes_k4": 539760,
+    "netGainPct_pooled_k4_W_cull": 0.802994,
+    "viewDepIndex_pooled_k4_W_cull": 0.099826
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
+  "report": "04_gate1_decision/gate1_decision.md",
+  "detail": "Gate 1 passed: 3/6 pairs survive (cleared >= 1% net gain); recommended W_cull",
+  "finished_utc": "2026-10-09T19:40:18+00:00"
+}

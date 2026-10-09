@@ -607,6 +607,164 @@ if(NOSP_BUILD_TESTS)
     add_test(NAME optimal_slice_evaluator COMMAND nosp_evaluator_tests)
 
     # -----------------------------------------------------------------------------
+    # Partitioner-gradient / per-view structure selection suite
+    # (plan_per_view_structure_selection.md, plan_partitioner_gradient.md,
+    #  plan_partitioner_gradient_whole_view.md)
+    #
+    # Guarded on the shared sources existing so a partially landed checkout still
+    # configures. NOSP_COUNTED_SOURCES is the one counted kernel path every
+    # target below measures with: the counted tree, the counted frustum query,
+    # the exporters, the SAH builder that produces the label baseline FlatBVH,
+    # and the ONE shared frustum extractor.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/StructureExporters.cpp")
+        set(NOSP_COUNTED_SOURCES
+            src/spatial/TraversalKernel.cpp
+            src/spatial/CountedTree.cpp
+            src/spatial/CountedFrustumQuery.cpp
+            src/spatial/StructureExporters.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/BruteForceIndex.cpp
+            src/spatial/PCAOrientedIndex.cpp
+            src/spatial/PartitionConfigSchema.cpp
+            src/render/FrustumExtractor.cpp
+            ${NOSP_MESH_ASSET_SOURCES}
+        )
+
+        # Every counted-kernel test links the no-allocation harness: the zero
+        # allocation rule binds the per-pose trace, the per-frustum query and
+        # the layout dispatch, not only the existing index backends.
+        add_executable(nosp_counted_tree_tests
+            tests/spatial/test_counted_tree.cpp
+            tests/NoAllocTestHarness.cpp
+            ${NOSP_COUNTED_SOURCES}
+        )
+        target_include_directories(nosp_counted_tree_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_counted_tree_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_counted_tree_tests PRIVATE raylib)
+        add_test(NAME counted_tree COMMAND nosp_counted_tree_tests)
+
+        add_executable(nosp_counted_frustum_query_tests
+            tests/spatial/test_counted_frustum_query.cpp
+            tests/NoAllocTestHarness.cpp
+            ${NOSP_COUNTED_SOURCES}
+        )
+        target_include_directories(nosp_counted_frustum_query_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_counted_frustum_query_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_counted_frustum_query_tests PRIVATE raylib)
+        add_test(NAME counted_frustum_query COMMAND nosp_counted_frustum_query_tests)
+    endif()
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/StructureSelector.cpp")
+        add_executable(nosp_structure_selector_tests
+            tests/spatial/test_structure_selector.cpp
+            tests/NoAllocTestHarness.cpp
+            ${NOSP_COUNTED_SOURCES}
+            src/spatial/StructureSelector.cpp
+        )
+        target_include_directories(nosp_structure_selector_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_structure_selector_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_structure_selector_tests PRIVATE raylib)
+        add_test(NAME structure_selector COMMAND nosp_structure_selector_tests)
+    endif()
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/StructureSelector.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/PartitionerBucket.cpp")
+        # Variant A's own gate suite (plan_partitioner_gradient_whole_view.md
+        # Stage 3): trivial layout, bit-parity with StructureSelector, culling
+        # parity with a plain QueryCountedTree, and the separability control.
+        add_executable(nosp_layout_whole_view_tests
+            tests/spatial/test_layout_whole_view.cpp
+            tests/NoAllocTestHarness.cpp
+            ${NOSP_COUNTED_SOURCES}
+            src/spatial/StructureSelector.cpp
+            src/spatial/PartitionerBucket.cpp
+            src/spatial/PartitionerGradientLabeler.cpp
+            src/spatial/GradientCellLayout.cpp
+            src/camera/OrbitRig.cpp
+        )
+        target_include_directories(nosp_layout_whole_view_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_layout_whole_view_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_layout_whole_view_tests PRIVATE raylib)
+        add_test(NAME layout_whole_view COMMAND nosp_layout_whole_view_tests)
+    endif()
+
+    # Variant B of partitioner-gradient (plan_partitioner_gradient_mesh_chunks.md)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_mesh_chunk_layout.cpp")
+        add_executable(nosp_mesh_chunk_layout_tests
+            tests/spatial/test_mesh_chunk_layout.cpp
+            tests/NoAllocTestHarness.cpp
+            src/spatial/MeshChunkLayout.cpp
+            src/spatial/GradientCellLayout.cpp
+            src/spatial/CountedTree.cpp
+            src/spatial/CountedFrustumQuery.cpp
+            src/spatial/TraversalKernel.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/BruteForceIndex.cpp
+            src/spatial/PartitionConfigSchema.cpp
+            ${NOSP_MESH_ASSET_SOURCES}
+            src/render/FrustumExtractor.cpp
+            src/camera/OrbitRig.cpp
+        )
+        target_include_directories(nosp_mesh_chunk_layout_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        )
+        target_include_directories(nosp_mesh_chunk_layout_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/src
+        )
+        target_link_libraries(nosp_mesh_chunk_layout_tests PRIVATE raylib)
+        add_test(NAME mesh_chunk_layout COMMAND nosp_mesh_chunk_layout_tests)
+    endif()
+
+    # Variant C of partitioner-gradient (plan_partitioner_gradient_frustum_cells.md
+    # Stage 3): screen tile x view-depth slice cells over one shared bucket.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_frustum_cell_layout.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/PartitionerBucket.cpp"
+       AND DEFINED NOSP_COUNTED_SOURCES)
+        add_executable(nosp_frustum_cell_layout_tests
+            tests/spatial/test_frustum_cell_layout.cpp
+            tests/NoAllocTestHarness.cpp
+            ${NOSP_COUNTED_SOURCES}
+            src/spatial/FrustumCellLayout.cpp
+            src/spatial/GradientCellLayout.cpp
+            src/spatial/PartitionerBucket.cpp
+            src/spatial/PartitionerGradientLabeler.cpp
+            src/camera/OrbitRig.cpp
+        )
+        target_include_directories(nosp_frustum_cell_layout_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        )
+        target_include_directories(nosp_frustum_cell_layout_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/src
+        )
+        target_link_libraries(nosp_frustum_cell_layout_tests PRIVATE raylib)
+        add_test(NAME frustum_cell_layout COMMAND nosp_frustum_cell_layout_tests)
+    endif()
+
+
+    # -----------------------------------------------------------------------------
     # Hierarchical labeler test suite (hierarchical-split-recursion, plan
     # .ignore/implementation/plan_hierarchical_split_recursion.md stage 6)
     # -----------------------------------------------------------------------------
@@ -1372,6 +1530,114 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
 endif()
 
 # -----------------------------------------------------------------------------
+# nosp_hier_datagen CLI (recursive-node-wise-predictor, CONTRACT.md §2.3): build
+# NOSPHIE v1 label trees headless and single-threaded, plus the committed
+# cross-language fixture. Own main() in tools/bench/, outside the core glob.
+# Guarded on its source existing so a partially landed checkout still configures.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/hier_datagen.cpp")
+    add_executable(nosp_hier_datagen
+        tools/bench/hier_datagen.cpp
+        src/spatial/HierarchicalLabeler.cpp
+        src/spatial/HierarchicalDatasetExporter.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/DatasetProvenance.cpp
+        src/camera/OrbitRig.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    target_include_directories(nosp_hier_datagen PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_hier_datagen SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_hier_datagen PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_hier_datagen PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_recursive_eval CLI (recursive-node-wise-predictor, CONTRACT.md §3.6):
+# per-view measured depth-L vs depth-B costs, one JSON object per line. Adds the
+# recursive predictor TU and, when available, links ONNX Runtime.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/recursive_eval.cpp")
+    add_executable(nosp_recursive_eval
+        tools/bench/recursive_eval.cpp
+        src/neural/RecursivePredictor.cpp
+        src/spatial/HierarchicalDatasetExporter.cpp
+        src/spatial/HierarchicalLabeler.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    target_include_directories(nosp_recursive_eval PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_recursive_eval SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_recursive_eval PRIVATE raylib)
+    if(NOSP_HAVE_ONNXRUNTIME)
+        target_link_libraries(nosp_recursive_eval PRIVATE onnxruntime)
+        target_compile_definitions(nosp_recursive_eval PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+    endif()
+    if(WIN32)
+        target_link_libraries(nosp_recursive_eval PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_partitioner_gradient CLI (partitioner-gradient, Gate 1): collect the
+# per-(pose, cell, slot) counts for one cell-layout variant and run the Gate 1
+# tournament over collected directories. Own main() in src/tools/, outside the
+# core glob. Guarded on its sources existing so a partially landed checkout
+# still configures.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/PartitionerGradientMain.cpp"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/PartitionerGradientLabeler.cpp"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/GradientTournament.cpp")
+    add_executable(nosp_partitioner_gradient
+        src/tools/PartitionerGradientMain.cpp
+        src/spatial/PartitionerGradientLabeler.cpp
+        src/spatial/GradientTournament.cpp
+        src/spatial/PartitionerBucket.cpp
+        src/spatial/GradientCellLayout.cpp
+        src/spatial/MeshChunkLayout.cpp
+        src/spatial/FrustumCellLayout.cpp
+        src/spatial/StructureExporters.cpp
+        src/spatial/CountedTree.cpp
+        src/spatial/CountedFrustumQuery.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/PartitionConfigSchema.cpp
+        src/spatial/BruteForceIndex.cpp
+        src/spatial/PCAOrientedIndex.cpp
+        src/camera/OrbitRig.cpp
+        src/render/FrustumExtractor.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    target_include_directories(nosp_partitioner_gradient PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_partitioner_gradient SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_partitioner_gradient PRIVATE raylib)
+endif()
+
+# -----------------------------------------------------------------------------
 # nosp_headroom_audit CLI (headroom-ceiling-precheck): measure the learnable
 # headroom of a dataset before any training. Exit 0 LEARNABLE, 5 NOTHING TO
 # LEARN. Own main() in src/tools/ (outside the core glob).
@@ -1381,6 +1647,13 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomAuditMain.cpp")
         src/tools/HeadroomAuditMain.cpp
         src/spatial/HeadroomAudit.cpp
         src/spatial/DatasetProvenance.cpp
+        # `--depthplane` branch (idea 08, Model 3): the depth-BUDGET audit. Added
+        # here rather than as a separate CLI because the flat and depth-plane
+        # audits answer sibling questions and share the same exit-code contract
+        # (0 LEARNABLE / 5 NOTHING TO LEARN) that the pipeline orchestrator
+        # already understands. The flat path is untouched and stays bit-identical.
+        src/spatial/DepthPlaneAudit.cpp
+        src/spatial/DepthPlaneDatasetFile.cpp
     )
     target_include_directories(nosp_headroom_audit PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -1405,6 +1678,109 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomAuditMain.cpp")
         add_dependencies(nosp_headroom_audit_tests nosp_headroom_audit)
         target_compile_definitions(nosp_headroom_audit_tests PRIVATE NOSP_HEADROOM_AUDIT_EXPECTED=1)
         add_test(NAME headroom_audit COMMAND nosp_headroom_audit_tests)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# depth-and-plane-predictor (idea 08, "Model 3"): per-view split-depth budget +
+# per-node split planes.
+#
+# The library TUs (src/spatial/DepthPlaneLabeler.cpp, DepthPlaneDatasetFile.cpp,
+# DepthPlaneAudit.cpp, src/neural/DepthPlanePredictor.cpp) need no registration:
+# the file(GLOB_RECURSE NOSP_CORE_SOURCES ...) above picks them up automatically,
+# so nosp_app and the rest of the engine build them without a line here. Only the
+# separate entry points and the per-target test executables are declared, and
+# every block is guarded so a partially-landed workstream cannot break
+# configuration for the whole repository.
+#
+# NOSP_DEPTHPLANE_SOURCES is an EXPLICIT TU list, deliberately, rather than
+# ${NOSP_CORE_SOURCES}. These targets need a closed, minimal dependency set (the
+# labeler, the evaluator it delegates to, the splitter, the traversal kernel, the
+# orbit rig and the mesh asset loader). Linking the whole core glob would make
+# their buildability depend on every UNRELATED translation unit in src/camera,
+# src/spatial, src/neural, src/render and src/benchmark -- so a half-finished TU
+# in any other workstream (several are developed in parallel in this repository)
+# would break them for reasons that have nothing to do with Model 3. That is an
+# OBSERVED failure mode here, not a hypothetical: an in-flight
+# src/neural/RecursivePredictor.cpp broke this tool's build until this list
+# replaced the glob.
+#
+# The cost is that a new dependency must be added here by hand. That is the
+# intended trade: an unrelated in-flight edit causing a build break is silent and
+# confusing, while a missing TU is a link error that names the symbol.
+# -----------------------------------------------------------------------------
+set(NOSP_DEPTHPLANE_SOURCES
+    src/spatial/DepthPlaneLabeler.cpp
+    src/spatial/DepthPlaneDatasetFile.cpp
+    src/spatial/DepthPlaneAudit.cpp
+    src/spatial/HierarchicalLabeler.cpp
+    src/spatial/OptimalSliceEvaluator.cpp
+    src/spatial/ViewAlignedSplitter.cpp
+    src/spatial/SplitConstrainedBuilder.cpp
+    src/spatial/MeshSplitter.cpp
+    src/spatial/TraversalKernel.cpp
+    src/spatial/DatasetProvenance.cpp
+    src/camera/OrbitRig.cpp
+    src/camera/ViewpointMetricProfiler.cpp
+    src/render/MeshAsset.cpp
+)
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/DepthPlaneDatagenMain.cpp")
+    add_executable(nosp_depthplane_datagen
+        src/tools/DepthPlaneDatagenMain.cpp
+        ${NOSP_DEPTHPLANE_SOURCES}
+    )
+    target_include_directories(nosp_depthplane_datagen PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_depthplane_datagen SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/src
+    )
+    target_link_libraries(nosp_depthplane_datagen PRIVATE raylib nosp_warnings)
+    if(WIN32)
+        target_link_libraries(nosp_depthplane_datagen PRIVATE winmm)
+    endif()
+endif()
+
+if(NOSP_BUILD_TESTS)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_depth_plane_labeler.cpp")
+        add_executable(nosp_depthplane_label_tests
+            tests/spatial/test_depth_plane_labeler.cpp
+            ${NOSP_DEPTHPLANE_SOURCES}
+        )
+        target_include_directories(nosp_depthplane_label_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_depthplane_label_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_include_directories(nosp_depthplane_label_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/src
+        )
+        target_link_libraries(nosp_depthplane_label_tests PRIVATE raylib)
+        add_test(NAME depth_plane_labeler COMMAND nosp_depthplane_label_tests)
+    endif()
+
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_depth_plane_predictor.cpp")
+        add_executable(nosp_depthplane_predictor_tests
+            tests/neural/test_depth_plane_predictor.cpp
+        )
+        target_include_directories(nosp_depthplane_predictor_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_depthplane_predictor_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_include_directories(nosp_depthplane_predictor_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/src
+        )
+        target_link_libraries(nosp_depthplane_predictor_tests PRIVATE raylib)
+        # Deliberately built WITHOUT NOSP_ENABLE_ONNXRUNTIME, mirroring
+        # nosp_dynamic_partition_tests: the decode/refusal logic must be
+        # exercisable on a machine with no ONNX Runtime distribution, so the
+        # suite guards its ORT-dependent rows instead of requiring it.
+        add_test(NAME depth_plane_predictor COMMAND nosp_depthplane_predictor_tests)
     endif()
 endif()
 
@@ -1731,6 +2107,43 @@ if(NOSP_BUILD_TESTS)
         endif()
         add_test(NAME model_hot_reload COMMAND nosp_model_hot_reload_tests)
     endif()
+
+
+    # -----------------------------------------------------------------------------
+    # Recursive node-wise predictor test suite (recursive-node-wise-predictor):
+    # cost-kernel parity against the shipped profiler, the frozen feature order,
+    # the predictor/ONNX contract and the D = 4 latency budget. Links
+    # tests/NoAllocTestHarness.cpp -- exactly one definition TU per executable,
+    # per that header's ownership contract.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_recursive_predictor.cpp")
+        add_executable(nosp_recursive_predictor_tests
+            tests/neural/test_recursive_predictor.cpp
+            tests/NoAllocTestHarness.cpp
+            src/neural/RecursivePredictor.cpp
+            src/spatial/HierarchicalLabeler.cpp
+            src/spatial/HierarchicalDatasetExporter.cpp
+            src/spatial/OptimalSliceEvaluator.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/ViewAlignedSplitter.cpp
+            src/spatial/TraversalKernel.cpp
+            src/camera/ViewpointMetricProfiler.cpp
+        )
+        target_include_directories(nosp_recursive_predictor_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_recursive_predictor_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_recursive_predictor_tests PRIVATE raylib)
+        if(NOSP_HAVE_ONNXRUNTIME)
+            target_link_libraries(nosp_recursive_predictor_tests PRIVATE onnxruntime)
+            target_compile_definitions(nosp_recursive_predictor_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+        endif()
+        add_test(NAME recursive_predictor COMMAND nosp_recursive_predictor_tests)
+    endif()
+
 
     # -----------------------------------------------------------------------------
     # Viewpoint radar test suite (viewpoint-coverage-radar)

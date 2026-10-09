@@ -1,0 +1,19 @@
+{
+  "idea": "08_depth_and_plane_predictor",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "G1: per-view depth choice gains >= 1.0 % mean C/C_SAH over the best fixed depth on >= 2 shells for some lambda (nosp_headroom_audit --depthplane, exit 5 = NOTHING TO LEARN). G2: Model 3 beats SAH, the best fixed (depth, planes) and Model 1 root-only by >= 0.5 % pooled on held-out views, with replayed frame time below SAH.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "audit_pooled_gain_pct": 0.658092,
+    "audit_passing_shells": 0.0,
+    "audit_best_lambda": 0.005,
+    "audit_best_fixed_depth": 3.0
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\depthplane_lv2_v8_r16_seed1337_maxD3_shells0.4-0.6-1-2-4-8.nospdp",
+  "report": null,
+  "detail": "stopped early: G1 failed: per-view depth choice gains 0.658 % over the best fixed depth (D=3) on only 0 shell(s) (need 2) for any lambda; verdict: NOTHING_TO_LEARN",
+  "finished_utc": "2026-10-09T19:42:11+00:00"
+}

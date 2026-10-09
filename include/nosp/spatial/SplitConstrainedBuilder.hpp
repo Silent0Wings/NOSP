@@ -23,6 +23,12 @@ struct BuildConfig {
     std::uint16_t maxDepth = 48;   ///< Hard depth cap (clamped to kMaxStackDepth-1)
     float traversalCost = 1.0f;    ///< Ct: node traversal cost (spec default 1.0)
     float intersectionCost = 1.2f; ///< Ci: primitive intersection cost (1.2)
+    /// Degenerate-split threshold shared with MeshSplitter::ValidateSplit. Only
+    /// consulted by BuildWithSplitTree's forced nodes, which must reject the
+    /// same skewed planes the labeler rejected; the SAH cascade has its own
+    /// profitability guard and never reads it. Defaults to the frozen 0.05 the
+    /// labeler uses, so a default-configured label and build always agree.
+    float minTriangleRatio = MeshSplitter::kDefaultMinTriangleRatio;
 };
 
 /// Reusable build arena: capacities survive across builds, contents do not.
@@ -105,6 +111,57 @@ public:
                                                 const SplitPlane& rootPlane,
                                                 const BuildConfig& cfg,
                                                 BuildArena& arena);
+
+    /// One forced internal node of a depth-`D` tree, addressed by PREORDER index
+    /// of a full binary tree: node \p i has children 2i+1 (the LOWER side of
+    /// node i's plane along its axis) and 2i+2 (the UPPER side). Budget `D`
+    /// forces nodes [0, 2^D - 1); budget 3 forces [0, 7).
+    ///
+    /// The plane is NODE-LOCAL: `(axis, t)` is resolved against the node's own
+    /// tight AABB by the builder (`SplitPlane::AxisAligned(axis, nodeBox, t)`),
+    /// which is the same convention `DatasetRecord::bestT` and
+    /// `DepthPlaneNode::t` use. Storing (axis, t) rather than a world-space
+    /// `SplitPlane` is what makes a label replayable at runtime without
+    /// shipping world-space bounds: the builder re-derives the node's box by
+    /// walking the same forced splits, and the plane follows.
+    struct PlaneNode {
+        int axis = -1;          ///< -1 => absent; else 0/1/2
+        float t = 0.5f;         ///< normalized offset within the node's own AABB, clamped [0.05, 0.95]
+        bool present = false;   ///< false => this subtree recurses with pure binned SAH
+
+        [[nodiscard]] bool Active() const noexcept { return present && axis >= 0; }
+    };
+
+    /// Multi-level forced-split build (backlog `depth-and-plane-predictor`,
+    /// idea 08, plan Stage 1 Item 5).
+    ///
+    /// For every preorder node i in \p preorderPlanes with `Active()`, the split
+    /// at that node is FORCED to `SplitPlane::AxisAligned(axis, nodeBox, t)`
+    /// where `nodeBox` is that node's own tight AABB; every subtree below an
+    /// absent node, and every node past the end of the span, recurses with
+    /// standard binned SAH.
+    ///
+    /// CONTRACT (pinned by `build_with_split_tree_contract`):
+    ///   * `preorderPlanes.empty()` or all-inactive   -> identical to BuildDefaultSAH.
+    ///   * exactly node 0 active                      -> identical to BuildWithSplit
+    ///                                                   with that root plane.
+    ///   * A forced node whose triangle set cannot host a two-sided split
+    ///     (one side empty, or below minTriangleRatio) falls back to the
+    ///     standard SAH cascade AT THAT NODE -- never a childless internal
+    ///     node, never a silently deleted hierarchy. This is deliberate and
+    ///     differs from BuildWithSplit's root-only fallback (a single leaf),
+    ///     because a mid-tree leaf would delete the whole subtree beneath it.
+    ///   * `t` is clamped to [0.05, 0.95] before derivation.
+    ///
+    /// Determinism (R6) and the child-slot / near-first ordering contract are
+    /// inherited unchanged from BuildWithSplit.
+    ///
+    /// Precondition: MUST NOT be called re-entrantly on the same thread (same
+    /// thread_local prim-record cache as the other Build*() entries).
+    [[nodiscard]] static FlatBVH BuildWithSplitTree(std::span<const Triangle> tris,
+                                                    std::span<const PlaneNode> preorderPlanes,
+                                                    const BuildConfig& cfg,
+                                                    BuildArena& arena);
 };
 
 } // namespace nosp::spatial

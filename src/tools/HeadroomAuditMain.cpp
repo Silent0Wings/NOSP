@@ -14,6 +14,8 @@
 
 #include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
+#include "nosp/spatial/DepthPlaneAudit.hpp"
+#include "nosp/spatial/DepthPlaneDatasetFile.hpp"
 #include "nosp/spatial/HeadroomAudit.hpp"
 
 #include <cstdio>
@@ -50,9 +52,94 @@ std::string Fx(double v, int p) {
     return ss.str();
 }
 
+/// `nosp_headroom_audit --depthplane` -- the depth-BUDGET audit for a `.nospdp`
+/// dataset (idea 08, Model 3). See DepthPlaneAudit.hpp for what it measures and,
+/// importantly, for the row it deliberately does NOT report.
+///
+/// Same exit-code contract as the flat audit so the pipeline orchestrator needs
+/// no special case: 0 LEARNABLE, 5 NOTHING TO LEARN, 2 usage, 3 I/O.
+/// Writes PREFIX.md (human) and PREFIX.json (machine, so the flow reads the gate
+/// verdict instead of regex-scraping markdown).
+int RunDepthPlaneAudit(int argc, char** argv) {
+    std::string dataset, out;
+    AuditConfig cfg;
+    bool groupByRadius = false;
+
+    for (int i = 1; i < argc; ++i) {
+        const std::string a = argv[i];
+        auto next = [&]() -> const char* { return (i + 1 < argc) ? argv[++i] : nullptr; };
+        if (a == "--depthplane") { continue; }
+        else if (a == "--dataset") { const char* v = next(); if (!v) { PrintUsage(); return kExitUsage; } dataset = v; }
+        else if (a == "--out") { const char* v = next(); if (!v) { PrintUsage(); return kExitUsage; } out = v; }
+        else if (a == "--group-by-radius") { groupByRadius = true; }
+        else if (a == "--min-headroom-pct") {
+            const char* v = next();
+            char* end = nullptr;
+            const double d = v ? std::strtod(v, &end) : 0.0;
+            if (!v || end == v || *end != '\0' || !(d >= 0.0)) { PrintUsage(); return kExitUsage; }
+            cfg.minHeadroomPct = float(d);
+        } else if (a == "--seed") {
+            const char* v = next();
+            char* end = nullptr;
+            const unsigned long long s = v ? std::strtoull(v, &end, 10) : 0ull;
+            if (!v || end == v || *end != '\0') { PrintUsage(); return kExitUsage; }
+            cfg.randomSeed = s;
+        } else {
+            std::cerr << "nosp_headroom_audit --depthplane: unknown argument " << a << "\n";
+            PrintUsage();
+            return kExitUsage;
+        }
+    }
+    if (dataset.empty() || out.empty()) {
+        std::cerr << "nosp_headroom_audit --depthplane: --dataset and --out are required\n";
+        PrintUsage();
+        return kExitUsage;
+    }
+
+    DepthPlaneHeader header{};
+    std::vector<DepthPlaneRecord> records;
+    std::string readError;
+    if (!DepthPlaneDatasetFile::Read(dataset, header, records, &readError)) {
+        std::cerr << "nosp_headroom_audit --depthplane: dataset refused: " << readError << "\n"
+                  << "nosp_headroom_audit --depthplane: file: " << dataset << "\n";
+        return kExitIo;
+    }
+
+    const DepthPlaneAuditReport rep = AuditDepthPlanes(records, cfg, groupByRadius);
+
+    const std::string md = FormatDepthPlaneAuditMarkdown(rep);
+    std::ofstream mdOut(out + ".md", std::ios::trunc);
+    if (!mdOut.is_open()) {
+        std::cerr << "nosp_headroom_audit --depthplane: cannot write " << out << ".md\n";
+        return kExitIo;
+    }
+    mdOut << md;
+    mdOut.close();
+
+    std::ofstream jsonOut(out + ".json", std::ios::trunc);
+    if (!jsonOut.is_open()) {
+        std::cerr << "nosp_headroom_audit --depthplane: cannot write " << out << ".json\n";
+        return kExitIo;
+    }
+    jsonOut << FormatDepthPlaneAuditJson(rep);
+    jsonOut.close();
+
+    std::cout << md;
+    std::cout << "\nnosp_headroom_audit --depthplane: " << (rep.gatePassed ? "LEARNABLE" : "NOTHING TO LEARN")
+              << " -> " << out << ".md / " << out << ".json\n";
+    return rep.gatePassed ? kExitLearnable : kExitNothingToLearn;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
+    // `--depthplane` selects the depth-BUDGET audit (idea 08, Model 3) and is
+    // handled before any of the flat path's state is touched, so the flat audit's
+    // behaviour is bit-identical with or without this branch present.
+    for (int i = 1; i < argc; ++i) {
+        if (std::string(argv[i]) == "--depthplane") return RunDepthPlaneAudit(argc, argv);
+    }
+
     std::string dataset, out;
     AuditConfig cfg;
     bool groupByRadius = false;

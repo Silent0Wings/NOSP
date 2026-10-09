@@ -1,0 +1,25 @@
+{
+  "idea": "10_partitioner_gradient_whole_view",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR",
+  "passed": 1,
+  "total": 2,
+  "key_metrics": {
+    "netGainPct_pooled_W_ray": 0.0,
+    "netGainPct_pooled_W_cull": 0.836207,
+    "netGainPct_bestLevel_W_ray": 0.0,
+    "netGainPct_bestLevel_W_cull": 5.01724,
+    "viewDependence_pooled_W_ray": 0.0,
+    "viewDependence_pooled_W_cull": 0.104329,
+    "flatShare_pooled_W_ray": 1.0,
+    "flatShare_pooled_W_cull": 0.899089,
+    "survivingWorkloads": 1,
+    "bucketMemoryBytes": 314608
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+  "report": "04_gate1_decision/gate1_summary.md",
+  "detail": "variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; survives Gate 1 on 1/2 workloads (W_cull), rows complete for both; recommended workload W_cull; rules from tournament.json; C++ tournament agreement match",
+  "finished_utc": "2026-10-09T19:19:24+00:00"
+}

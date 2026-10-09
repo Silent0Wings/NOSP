@@ -1,0 +1,28 @@
+{
+  "gate": "Gate 1",
+  "rows": [
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": -1, "poses": 6144, "cells": 6144, "oracleCost": 335679268.000000, "globalBestCost": 335679268.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": 0, "poses": 1024, "cells": 1024, "oracleCost": 160127010.000000, "globalBestCost": 160127010.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": 1, "poses": 1024, "cells": 1024, "oracleCost": 110849235.600000, "globalBestCost": 110849235.600000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": 2, "poses": 1024, "cells": 1024, "oracleCost": 40682970.400000, "globalBestCost": 40682970.400000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": 3, "poses": 1024, "cells": 1024, "oracleCost": 12940613.600000, "globalBestCost": 12940613.600000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": 4, "poses": 1024, "cells": 1024, "oracleCost": 6343874.000000, "globalBestCost": 6343874.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": 5, "poses": 1024, "cells": 1024, "oracleCost": 4735564.400000, "globalBestCost": 4735564.400000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": -1, "poses": 6144, "cells": 6144, "oracleCost": 30274246.000000, "globalBestCost": 30529536.000000, "netGainPct": 0.836207, "grossGainPct": 0.836207, "viewDependenceIndex": 0.104329, "flatShare": 0.899089, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": 0, "poses": 1024, "cells": 1024, "oracleCost": 4832966.000000, "globalBestCost": 5088256.000000, "netGainPct": 5.017240, "grossGainPct": 5.017240, "viewDependenceIndex": 0.625977, "flatShare": 0.394531, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": 1, "poses": 1024, "cells": 1024, "oracleCost": 5088256.000000, "globalBestCost": 5088256.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": 2, "poses": 1024, "cells": 1024, "oracleCost": 5088256.000000, "globalBestCost": 5088256.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": 3, "poses": 1024, "cells": 1024, "oracleCost": 5088256.000000, "globalBestCost": 5088256.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": 4, "poses": 1024, "cells": 1024, "oracleCost": 5088256.000000, "globalBestCost": 5088256.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": 5, "poses": 1024, "cells": 1024, "oracleCost": 5088256.000000, "globalBestCost": 5088256.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.000000, "flatShare": 1.000000, "globalBestSlot": 0, "memoryBytes": 314608}
+  ],
+  "outcomes": [
+    {"variant": "whole-view_both", "workload": "W_ray", "pooledNetGainPct": 0.000000, "nothingToLearn": true, "dropped": false},
+    {"variant": "whole-view_both", "workload": "W_cull", "pooledNetGainPct": 0.836207, "nothingToLearn": false, "dropped": false}
+  ],
+  "recommendation": "W_cull",
+  "allNothingToLearn": false,
+  "variantSlotLabels": {
+    "whole-view_both": ["bruteforce", "flatbvh-sah-leaf4", "flatbvh-sah-leaf8", "flatbvh-sah-leaf16"]
+  }
+}

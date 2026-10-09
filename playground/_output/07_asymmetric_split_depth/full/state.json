@@ -1,0 +1,168 @@
+{
+  "fingerprint": "5bb98a04c7267c6e",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\02_audit\\asymmetric_depth_audit.md",
+        "asymmetric_headroom_mean": 3.4643715036631133,
+        "gain_over_sym_mean": 1.2283333333333333
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "asymmetric_mean_headroom_pct": 3.464,
+        "asymmetric_gain_over_sym_pct": 1.228
+      }
+    },
+    "reaudit": {
+      "outputs": {
+        "reaudit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\03_reaudit\\reaudit_report.md",
+        "learnable": true
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "train": {
+      "outputs": {
+        "predictions": {
+          "1337": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\04_train\\seed1337\\asymmetric_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\04_train\\seed1337\\asymmetric_predictions_cap_holdout.csv"
+          },
+          "2024": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\04_train\\seed2024\\asymmetric_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\04_train\\seed2024\\asymmetric_predictions_cap_holdout.csv"
+          },
+          "7": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\04_train\\seed7\\asymmetric_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\04_train\\seed7\\asymmetric_predictions_cap_holdout.csv"
+          }
+        }
+      },
+      "seconds": 44.6,
+      "metrics": {}
+    },
+    "eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "seed": 1337,
+            "split": "interleaved",
+            "eta_pooled": 0.9277710633796464,
+            "cost_ratio": 0.9871464703844465,
+            "eta_a": 0.9277710633796464,
+            "eta_b": 0.9080385782860595,
+            "median_b": 0.9080385782860595,
+            "p10_b": 0.8476900598931267,
+            "model": 0.9871464703844465,
+            "const": 0.9978094696998596,
+            "oracle": 0.9861458011825461,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\05_eval\\seed1337_interleaved.md"
+          },
+          {
+            "seed": 1337,
+            "split": "cap_holdout",
+            "eta_pooled": 0.9304959505486696,
+            "cost_ratio": 0.9871087191671133,
+            "eta_a": 0.9304959505486696,
+            "eta_b": 0.9107966286239169,
+            "median_b": 0.9107966286239169,
+            "p10_b": 0.8483261578865555,
+            "model": 0.9871087191671133,
+            "const": 0.9978094696998596,
+            "oracle": 0.9861458011825461,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\05_eval\\seed1337_cap_holdout.md"
+          },
+          {
+            "seed": 2024,
+            "split": "interleaved",
+            "eta_pooled": 0.9279189006245993,
+            "cost_ratio": 0.9844108806312211,
+            "eta_a": 0.9279189006245993,
+            "eta_b": 0.9107425895685234,
+            "median_b": 0.9107425895685234,
+            "p10_b": 0.8428992436661209,
+            "model": 0.9844108806312211,
+            "const": 0.9974464178085327,
+            "oracle": 0.9831999615262216,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\05_eval\\seed2024_interleaved.md"
+          },
+          {
+            "seed": 2024,
+            "split": "cap_holdout",
+            "eta_pooled": 0.9296376459311593,
+            "cost_ratio": 0.9843820055865428,
+            "eta_a": 0.9296376459311593,
+            "eta_b": 0.9092653616980236,
+            "median_b": 0.9092653616980236,
+            "p10_b": 0.8466786941357306,
+            "model": 0.9843820055865428,
+            "const": 0.9974464178085327,
+            "oracle": 0.9831999615262216,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\05_eval\\seed2024_cap_holdout.md"
+          },
+          {
+            "seed": 7,
+            "split": "interleaved",
+            "eta_pooled": 0.9341500649391519,
+            "cost_ratio": 0.9858971310682753,
+            "eta_a": 0.9341500649391519,
+            "eta_b": 0.9119049121824768,
+            "median_b": 0.9119049121824768,
+            "p10_b": 0.8502158202871716,
+            "model": 0.9858971310682753,
+            "const": 0.9976114630699158,
+            "oracle": 0.9849029875202628,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\05_eval\\seed7_interleaved.md"
+          },
+          {
+            "seed": 7,
+            "split": "cap_holdout",
+            "eta_pooled": 0.9227074460480525,
+            "cost_ratio": 0.9860698802780725,
+            "eta_a": 0.9227074460480525,
+            "eta_b": 0.9061981205962953,
+            "median_b": 0.9061981205962953,
+            "p10_b": 0.8365473137853877,
+            "model": 0.9860698802780725,
+            "const": 0.9976114630699158,
+            "oracle": 0.9849029875202628,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\full\\05_eval\\seed7_cap_holdout.md"
+          }
+        ]
+      },
+      "seconds": 1.3,
+      "metrics": {}
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 6,
+          "total": 6,
+          "report": "06_summary/m2_gate_summary.md",
+          "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "etaPooled_interleaved": 0.9299,
+        "costRatio_interleaved": 0.98582,
+        "etaPooled_cap_holdout": 0.9276,
+        "costRatio_cap_holdout": 0.98585
+      }
+    }
+  }
+}

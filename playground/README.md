@@ -42,7 +42,7 @@ runs and reports.
 | `06_multi_level_mixed_family_labels` | open, empty | `multi-level-mixed-family-labels` |
 | `07_asymmetric_split_depth` | open, empty | `asymmetric-split-depth-experiment` |
 | `08_depth_and_plane_predictor` | open, empty | `depth-and-plane-predictor` |
-| `09_recursive_node_wise_predictor` | open, empty | `recursive-node-wise-predictor` |
+| `09_recursive_node_wise_predictor` | **CLOSED** — full run PASS (cost ratio 0.6138, 12/12 held-out, autoregressive eval; model/heuristic 0.972); `depth-latency-budget` sub-task NOT met (p99 988.9 µs) and documented | `recursive-node-wise-predictor` |
 | `10_partitioner_gradient_whole_view` | open, empty | `partitioner-gradient-whole-view` |
 | `11_partitioner_gradient_mesh_chunks` | open, empty | `partitioner-gradient-mesh-chunks` |
 | `12_partitioner_gradient_frustum_cells` | open, empty | `partitioner-gradient-frustum-cells` |

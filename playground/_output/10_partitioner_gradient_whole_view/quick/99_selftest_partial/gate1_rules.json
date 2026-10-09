@@ -1,0 +1,76 @@
+{
+  "gate": "Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR",
+  "variant": "whole-view",
+  "directory": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\_selftest\\partial",
+  "thresholds": {
+    "netGainMin": 0.01,
+    "flatTolerance": 0.005
+  },
+  "rowsComplete": false,
+  "rules": {
+    "nothingToLearn": {
+      "W_ray": false
+    },
+    "survivingWorkloads": [
+      "W_ray"
+    ],
+    "droppedByLowestPooledGain": [],
+    "recommendedWorkload": "W_ray",
+    "allNothingToLearn": false
+  },
+  "nothingToLearn": {
+    "W_ray": false
+  },
+  "crossCheck": {
+    "status": "not_available",
+    "note": "no per-(workload, depthLevel) net oracle gain found in tournament.json; the decision uses the measured tables"
+  },
+  "pooled": {
+    "W_ray": {
+      "workload": "W_ray",
+      "levels": 2,
+      "cells": 16,
+      "netOracleGain": 0.07499999999999996,
+      "viewDependenceIndex": 0.5,
+      "flatShare": 0.5,
+      "globalBestSlot": 0,
+      "netOracleGainPct": 7.499999999999996
+    }
+  },
+  "perLevel": [
+    {
+      "workload": "W_ray",
+      "level": 0,
+      "cells": 8,
+      "oracleCost": 680.0,
+      "overheadCost": 0.0,
+      "globalBestCost": 800.0,
+      "netOracleGain": 0.15000000000000002,
+      "netOracleGainPct": 15.000000000000002,
+      "viewDependenceIndex": 1.0,
+      "flatShare": 0.0,
+      "globalBestSlot": 0,
+      "winnerSlots": [
+        1
+      ]
+    },
+    {
+      "workload": "W_ray",
+      "level": 1,
+      "cells": 8,
+      "oracleCost": 800.0,
+      "overheadCost": 0.0,
+      "globalBestCost": 800.0,
+      "netOracleGain": 0.0,
+      "netOracleGainPct": 0.0,
+      "viewDependenceIndex": 0.0,
+      "flatShare": 1.0,
+      "globalBestSlot": 0,
+      "winnerSlots": [
+        0
+      ]
+    }
+  ],
+  "memoryBytes": 10485760,
+  "warnings": []
+}

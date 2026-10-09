@@ -1,0 +1,172 @@
+{
+  "gate": "Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR",
+  "variant": "whole-view",
+  "directory": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\quick\\01_collect\\whole-view_both",
+  "rulesSource": "tournament.json",
+  "thresholds": {
+    "netGainMin": 0.01,
+    "flatTolerance": 0.005
+  },
+  "rowsComplete": true,
+  "incompleteReasons": [],
+  "survivingWorkloads": [
+    "W_cull"
+  ],
+  "recommendedWorkload": "W_cull",
+  "allNothingToLearn": false,
+  "toolRules": {
+    "available": true,
+    "outcomes": [
+      {
+        "variant": "whole-view_both",
+        "workload": "W_ray",
+        "pooledNetGain": 0.0,
+        "nothingToLearn": true,
+        "dropped": false
+      },
+      {
+        "variant": "whole-view_both",
+        "workload": "W_cull",
+        "pooledNetGain": 0.02545784,
+        "nothingToLearn": false,
+        "dropped": false
+      }
+    ],
+    "recommendation": "W_cull",
+    "allNothingToLearn": false,
+    "pooledNetGain": {
+      "W_ray": 0.0,
+      "W_cull": 0.02545784
+    }
+  },
+  "recomputedRules": {
+    "nothingToLearn": {
+      "W_cull": false,
+      "W_ray": true
+    },
+    "droppedByLowestPooledGain": [],
+    "survivingWorkloads": [
+      "W_cull"
+    ],
+    "recommendedWorkload": "W_cull",
+    "allNothingToLearn": false
+  },
+  "pooled": {
+    "W_cull": {
+      "workload": "W_cull",
+      "levels": 2,
+      "cells": 32,
+      "netOracleGain": 0.02545783859931572,
+      "viewDependenceIndex": 0.3125,
+      "flatShare": 0.6875,
+      "globalBestSlot": 0,
+      "netOracleGainPct": 2.545783859931572
+    },
+    "W_ray": {
+      "workload": "W_ray",
+      "levels": 2,
+      "cells": 32,
+      "netOracleGain": 0.0,
+      "viewDependenceIndex": 0.15625,
+      "flatShare": 1.0,
+      "globalBestSlot": 1,
+      "netOracleGainPct": 0.0
+    }
+  },
+  "perLevel": [
+    {
+      "workload": "W_cull",
+      "level": 0,
+      "cells": 16,
+      "oracleCost": 75456.0,
+      "overheadCost": 0.0,
+      "globalBestCost": 79504.0,
+      "netOracleGain": 0.05091567719863155,
+      "netOracleGainPct": 5.091567719863155,
+      "viewDependenceIndex": 0.625,
+      "flatShare": 0.375,
+      "globalBestSlot": 0,
+      "winnerSlots": [
+        0,
+        3
+      ]
+    },
+    {
+      "workload": "W_cull",
+      "level": 1,
+      "cells": 16,
+      "oracleCost": 79504.0,
+      "overheadCost": 0.0,
+      "globalBestCost": 79504.0,
+      "netOracleGain": 0.0,
+      "netOracleGainPct": 0.0,
+      "viewDependenceIndex": 0.0,
+      "flatShare": 1.0,
+      "globalBestSlot": 0,
+      "winnerSlots": [
+        0
+      ]
+    },
+    {
+      "workload": "W_ray",
+      "level": 0,
+      "cells": 16,
+      "oracleCost": 156007.19999999998,
+      "overheadCost": 0.0,
+      "globalBestCost": 156007.19999999998,
+      "netOracleGain": 0.0,
+      "netOracleGainPct": 0.0,
+      "viewDependenceIndex": 0.0,
+      "flatShare": 1.0,
+      "globalBestSlot": 1,
+      "winnerSlots": [
+        1
+      ]
+    },
+    {
+      "workload": "W_ray",
+      "level": 1,
+      "cells": 16,
+      "oracleCost": 4202.0,
+      "overheadCost": 0.0,
+      "globalBestCost": 4202.0,
+      "netOracleGain": 0.0,
+      "netOracleGainPct": 0.0,
+      "viewDependenceIndex": 0.3125,
+      "flatShare": 1.0,
+      "globalBestSlot": 1,
+      "winnerSlots": [
+        0,
+        1
+      ]
+    }
+  ],
+  "crossCheck": {
+    "status": "match",
+    "pairs": 16,
+    "maxAbsDiff": 3e-09,
+    "worst": "W_cull d0 netgainpct",
+    "note": "per-level rows are compared on net gain and global-best slot; the tool repeats the workload-wide view-dependence index and flat share in every level row, so those are compared on the pooled row",
+    "perPairDiff": {
+      "W_cull d0 globalbestslot": 0.0,
+      "W_cull d0 netgainpct": 3e-09,
+      "W_cull d1 globalbestslot": 0.0,
+      "W_cull d1 netgainpct": 0.0,
+      "W_cull pooled flatshare": 0.0,
+      "W_cull pooled memorybytes": 0.0,
+      "W_cull pooled netgainpct": 1e-09,
+      "W_cull pooled viewdependenceindex": 0.0,
+      "W_ray d0 globalbestslot": 0.0,
+      "W_ray d0 netgainpct": 0.0,
+      "W_ray d1 globalbestslot": 0.0,
+      "W_ray d1 netgainpct": 0.0,
+      "W_ray pooled flatshare": 0.0,
+      "W_ray pooled memorybytes": 0.0,
+      "W_ray pooled netgainpct": 0.0,
+      "W_ray pooled viewdependenceindex": 0.0
+    }
+  },
+  "agreement": true,
+  "memoryBytes": 314608,
+  "warnings": []
+}

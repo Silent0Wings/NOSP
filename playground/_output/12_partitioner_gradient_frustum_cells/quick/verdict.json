@@ -1,0 +1,22 @@
+{
+  "idea": "12_partitioner_gradient_frustum_cells",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Gate 1, variant C: tournament rows exist for all 12 (T in {2,4}) x (S in {2,3,4}) x (uniform, log) configurations x both workloads, with the global best taken from a whole-view baseline over the same poses and bucket; PASS when at least one (configuration, workload) has net oracle gain (restart + duplicate overhead charged) >= 1% on at least one depth level (W_cull rows whose cell union misses full-frustum objects are flagged 'conservative-test mismatch' and not ranked); otherwise FAIL (exit 4)",
+  "passed": 0,
+  "total": 24,
+  "key_metrics": {
+    "bestPooledNetGainPct_W_ray": -10.8698,
+    "bestLevelNetGainPct_W_ray": -8.5294,
+    "bestPooledNetGainPct_W_cull": -63.3037,
+    "bestLevelNetGainPct_W_cull": -44.1097,
+    "rowsComplete": 24,
+    "rowsExpected": 24,
+    "unionMissingTotal": 0
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect",
+  "report": "04_gate1_decision/gate1_summary.md",
+  "detail": "rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -10.87% (best level -8.53%); W_cull: C_T2_S2_log pooled -63.30% (best level -44.11%)",
+  "finished_utc": "2026-10-09T19:46:54+00:00"
+}

@@ -1,0 +1,27 @@
+{
+  "idea": "09_recursive_node_wise_predictor",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "depth-2 recursive cost < single-split root model cost on held-out views (mean ratio < 1.0)",
+  "passed": 0,
+  "total": 1,
+  "key_metrics": {
+    "hier_views": 6,
+    "hier_nodes": 90,
+    "hier_max_depth": 3,
+    "hier_bytes": 61936,
+    "audit_oracle_gain_vs_const_pct": 3.9376,
+    "best_holdout_axis_accuracy_seed1337": 0.5,
+    "final_loss_seed1337": 1.8618254661560059,
+    "meanCostRatio_d2_d1": 1.0,
+    "viewsImproved": 0.0,
+    "viewsTotal": 2.0,
+    "axisAccuracy_holdout": 0.5,
+    "latencyP99_us_D4": 259.2
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v6_r8_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": "gate_summary.md",
+  "detail": "depth-2 recursive cost ratio 1.0000 vs 1.0 on 2 held-out views",
+  "finished_utc": "2026-10-09T19:48:33+00:00"
+}

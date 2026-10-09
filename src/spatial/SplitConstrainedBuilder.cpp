@@ -155,6 +155,7 @@ struct SahConfig {
     std::uint32_t maxDepth = 48; ///< clamped to <= kMaxDepthHard (63)
     double ct = 1.0;             ///< traversal cost (finite)
     double ci = 1.2;             ///< intersection cost (finite and > 0)
+    float minTriangleRatio = MeshSplitter::kDefaultMinTriangleRatio; ///< forced-tree degenerate guard
 };
 
 [[nodiscard]] inline SahConfig NormalizeConfig(const BuildConfig& cfg) {
@@ -177,11 +178,27 @@ struct SahConfig {
     c.ci = (std::isfinite(cfg.intersectionCost) && cfg.intersectionCost > 0.0f)
                ? double(cfg.intersectionCost)
                : 1.2;
+    // Degenerate-split threshold: must stay a usable fraction in (0, 0.5]. A
+    // non-finite or out-of-range value falls back to the frozen default rather
+    // than disabling the guard (0 would accept a one-triangle child as a
+    // "valid" split and reintroduce the degenerate trees the guard exists to
+    // prevent). Only BuildWithSplitTree's forced nodes read this.
+    c.minTriangleRatio = (std::isfinite(cfg.minTriangleRatio) &&
+                          cfg.minTriangleRatio > 0.0f && cfg.minTriangleRatio <= 0.5f)
+                             ? cfg.minTriangleRatio
+                             : MeshSplitter::kDefaultMinTriangleRatio;
     return c;
 }
 
 // --- Forced-root plane orientation ------------------------------------------
 
+/// Bounds a forced node's NODE-LOCAL normalized offset is clamped into before
+/// the plane is derived. Shared with the labeler, the .nospdp writer and the
+/// ONNX decoder (contract: node offsets live in [0.05, 0.95]), so a t = 0 or
+/// t = 1 prediction is pulled back to a plane that can still divide a node
+/// instead of producing a guaranteed one-sided split.
+inline constexpr float kMinForcedPlaneT = 0.05f;
+inline constexpr float kMaxForcedPlaneT = 0.95f;
 /// Ordering axis for a FORCED root node: the dominant component of the plane
 /// normal (ties resolve to the lowest axis). For an axis-aligned plane this is
 /// exactly its axis; for an oriented root (R4) it is the axis along which the
@@ -673,7 +690,9 @@ struct SahSplit {
 /// R7 holds by construction. No post-pass or fixup list is needed.
 void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
                  std::uint32_t count, std::uint32_t depth, const SplitPlane* forced,
-                 const PadBox* inherited = nullptr, bool inheritedSeen = false) {
+                 const PadBox* inherited = nullptr, bool inheritedSeen = false,
+                 const SplitConstrainedBuilder::PlaneNode* treePlanes = nullptr,
+                 std::uint32_t treePlaneCount = 0, std::uint32_t treeIndex = 0) {
     assert(count > 0 && "empty range must never reach the emitter");
     assert(slot < ctx.arena.nodes.size() && "slot must be pushed before emission");
     assert((forced == nullptr || depth == 0) && "split plane is forced at the ROOT only (R2)");
@@ -693,6 +712,25 @@ void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
         box = TightBox(ctx, first, count);
     }
 
+    // --- Forced TREE node (depth-and-plane-predictor, Model 3) --------------
+    // A node-local (axis, t) is resolved against THIS node's OWN tight box,
+    // never the parent's inherited SAH box: that is the convention the labeler
+    // used to produce `t`, so resolving against anything else would replay the
+    // label at the wrong world position. (The inherited box IS the tight box of
+    // the same range for SAH parents, but recomputing makes the guarantee
+    // unconditional rather than contingent on that coincidence.)
+    SplitPlane treePlane{};
+    const SplitPlane* effectiveForced = forced;
+    bool forcedByTree = false;
+    if (forced == nullptr && treePlanes != nullptr && treeIndex < treePlaneCount &&
+        treePlanes[treeIndex].Active()) {
+        box = TightBox(ctx, first, count);
+        const float t = std::clamp(treePlanes[treeIndex].t, kMinForcedPlaneT, kMaxForcedPlaneT);
+        treePlane = SplitPlane::AxisAligned(treePlanes[treeIndex].axis, box, t);
+        effectiveForced = &treePlane;
+        forcedByTree = true;
+    }
+
     bool doSplit = false;
     std::uint32_t leftCount = 0;
     std::uint8_t splitAxis = 0;
@@ -704,8 +742,56 @@ void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
     PadBox childRightBox{};
     bool childRightSeen = false;
 
-    if (forced != nullptr) {
-        // --- Forced root (R2/R4) -------------------------------------------
+    // The standard binned-SAH cascade. Extracted so a FORCED TREE node whose
+    // plane degenerates can fall back to it in place rather than being demoted
+    // to a leaf (which would delete the entire subtree beneath it). For every
+    // pre-existing caller this lambda is the same code, reached by the same
+    // path, with identical results.
+    auto runSahCascade = [&]() {
+        if (count > ctx.cfg.leafSize && depth < ctx.cfg.maxDepth) {
+            // --- Standard cascade (plan 5.1): the size check and depth cap
+            // --- are evaluated first; an unprofitable or degenerate sweep
+            // --- falls out as !valid below (no valid boundary /
+            // --- C_SAH >= Ci*N / all centroids identical on every axis).
+            const SahSplit best = FindBestSplit(ctx, first, count, box);
+            if (best.valid) {
+                const auto beginIt = ctx.arena.indices.begin() + static_cast<std::ptrdiff_t>(first);
+                const auto endIt = beginIt + static_cast<std::ptrdiff_t>(count);
+                const std::uint32_t boundary = best.boundary;
+                const std::uint32_t shift = 6u * best.axis;
+                // In-place, zero-alloc partition: left = centroid bin < boundary.
+                // The bin index comes from the sweep's packed cache in
+                // centroidsOrder — written moments ago by the SAME clamped
+                // expression on the SAME record centroids and parent box, so it
+                // equals a recomputation bit for bit while saving a division per
+                // primitive (phase profile: "partition"). Deterministic (R6):
+                // identical predicate values => identical std::partition output
+                // as recomputing.
+                const auto mid = std::partition(beginIt, endIt,
+                                                [&](std::uint32_t idx) -> bool {
+                    if (static_cast<std::size_t>(idx) >= ctx.tris.size()) return false; // caller-bug guard
+                    return ((ctx.arena.centroidsOrder[idx] >> shift) & 0x3Fu) < boundary;
+                });
+                const std::uint32_t lc = static_cast<std::uint32_t>(mid - beginIt);
+                // The sweep guarantees a non-empty side on each; the demotion
+                // is defense in depth so a mismatch could NEVER emit a
+                // count==0 leaf (the kernel reads count==0 as an internal node).
+                if (lc > 0 && lc < count) {
+                    doSplit = true;
+                    leftCount = lc;
+                    splitAxis = static_cast<std::uint8_t>(best.axis);
+                    bestValidForChildren = best.valid;
+                    childLeftBox = best.leftBox;
+                    childLeftSeen = best.leftSeen;
+                    childRightBox = best.rightBox;
+                    childRightSeen = best.rightSeen;
+                }
+            }
+        }
+    };
+
+    if (effectiveForced != nullptr) {
+        // --- Forced split (R2/R4 at the root; any level on the tree path) ---
         // Partition by the candidate plane with MeshSplitter's exact
         // classification semantics (h >= 0 side vs h < 0 side; its
         // SignedDistance decides membership, NaN routes to the h < 0 side;
@@ -713,28 +799,40 @@ void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
         // kernel's ordering contract, not by the sign of h), in place on
         // this build's index scratch: zero allocation, side assignment
         // byte-identical to every other consumer of SplitPlane. The forced
-        // root deliberately bypasses the leafSize/depth cascade — forcing
-        // the root IS the contract; children pass nullptr below and run the
+        // split deliberately bypasses the leafSize/depth cascade — forcing
+        // it IS the contract; children pass nullptr below and run the
         // standard SAH cascade.
         std::uint32_t lc = 0;
-        MeshSplitter::ClassifyTriangles(*forced, ctx.tris,
+        MeshSplitter::ClassifyTriangles(*effectiveForced, ctx.tris,
                                         std::span<std::uint32_t>(
                                             ctx.arena.indices.data() + first, count),
                                         lc);
-        if (lc == 0 || lc == count) {
-            // Empty side (e.g. a t=0/1 candidate): fall through to the leaf
-            // path rather than emitting a childless internal node (plan 8).
-            LogEmptyRootFallbackOnce(count, lc);
+        const bool oneSided = (lc == 0 || lc == count);
+        // A tree-path node additionally honours the degenerate-ratio guard,
+        // exactly as the labeler did when it chose (or refused) this plane.
+        const bool tooSkewed =
+            forcedByTree && !oneSided &&
+            MeshSplitter::ValidateSplit(lc, count - lc,
+                                        ctx.cfg.minTriangleRatio) != SplitReject::None;
+        if (oneSided || tooSkewed) {
+            if (forcedByTree) {
+                // Advisory forcing: fall back to SAH HERE, keeping the subtree.
+                runSahCascade();
+            } else {
+                // Empty side (e.g. a t=0/1 candidate): fall through to the leaf
+                // path rather than emitting a childless internal node (plan 8).
+                LogEmptyRootFallbackOnce(count, lc);
+            }
         } else {
             doSplit = true;
-            const int axis = OrderingAxis(*forced);
+            const int axis = OrderingAxis(*effectiveForced);
             splitAxis = static_cast<std::uint8_t>(axis);
             // ClassifyTriangles put the h >= 0 side first in the range. The
             // kernel's near-first ordering needs the LOWER side along `axis`
             // in the left slot: when the normal points toward +axis, h >= 0
             // is the upper side, so rotate it behind the lower side. Rotation
             // is deterministic and keeps each side's internal order.
-            if (NormalComponent(*forced, axis) > 0.0f) {
+            if (NormalComponent(*effectiveForced, axis) > 0.0f) {
                 const auto beginIt = ctx.arena.indices.begin() + static_cast<std::ptrdiff_t>(first);
                 std::rotate(beginIt, beginIt + static_cast<std::ptrdiff_t>(lc),
                             beginIt + static_cast<std::ptrdiff_t>(count));
@@ -743,45 +841,8 @@ void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
                 leftCount = lc;
             }
         }
-    } else if (count > ctx.cfg.leafSize && depth < ctx.cfg.maxDepth) {
-        // --- Standard cascade (plan 5.1): the size check and depth cap are
-        // --- evaluated first; an unprofitable or degenerate sweep falls out
-        // --- as !valid below (no valid boundary / C_SAH >= Ci*N / all
-        // --- centroids identical on every axis).
-        const SahSplit best = FindBestSplit(ctx, first, count, box);
-        if (best.valid) {
-            const auto beginIt = ctx.arena.indices.begin() + static_cast<std::ptrdiff_t>(first);
-            const auto endIt = beginIt + static_cast<std::ptrdiff_t>(count);
-            const std::uint32_t boundary = best.boundary;
-            const std::uint32_t shift = 6u * best.axis;
-            // In-place, zero-alloc partition: left = centroid bin < boundary.
-            // The bin index comes from the sweep's packed cache in
-            // centroidsOrder — written moments ago by the SAME clamped
-            // expression on the SAME record centroids and parent box, so it
-            // equals a recomputation bit for bit while saving a division per
-            // primitive (phase profile: "partition"). Deterministic (R6):
-            // identical predicate values => identical std::partition output
-            // as recomputing.
-            const auto mid = std::partition(beginIt, endIt,
-                                            [&](std::uint32_t idx) -> bool {
-                if (static_cast<std::size_t>(idx) >= ctx.tris.size()) return false; // caller-bug guard
-                return ((ctx.arena.centroidsOrder[idx] >> shift) & 0x3Fu) < boundary;
-            });
-            const std::uint32_t lc = static_cast<std::uint32_t>(mid - beginIt);
-            // The sweep guarantees a non-empty side on each; the demotion is
-            // defense in depth so a mismatch could NEVER emit a count==0
-            // leaf (the kernel reads count==0 as an internal node).
-            if (lc > 0 && lc < count) {
-                doSplit = true;
-                leftCount = lc;
-                splitAxis = static_cast<std::uint8_t>(best.axis);
-                bestValidForChildren = best.valid;
-                childLeftBox = best.leftBox;
-                childLeftSeen = best.leftSeen;
-                childRightBox = best.rightBox;
-                childRightSeen = best.rightSeen;
-            }
-        }
+    } else {
+        runSahCascade();
     }
 
     // BvhNode::count is uint16: a leaf can hold at most 65535 primitives.
@@ -825,13 +886,17 @@ void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
     ctx.arena.nodes.push_back(BvhNode{});
     ctx.arena.nodes[slot] = MakeNode(box, leftSlot, 0, splitAxis);
 
-    // SAH children inherit their exact boxes from the sweep; the forced-root
+    // SAH children inherit their exact boxes from the sweep; the forced-split
     // and uint16-halving paths pass nullptr (no sweep produced boxes there).
-    const bool haveBoxes = (forced == nullptr) && bestValidForChildren;
+    // A forced TREE parent must NOT hand its children inherited boxes either:
+    // its children are resolved against their own tight boxes.
+    const bool haveBoxes = (effectiveForced == nullptr) && bestValidForChildren;
     EmitSubtree(ctx, leftSlot, first, leftCount, depth + 1, nullptr,
-                haveBoxes ? &childLeftBox : nullptr, childLeftSeen);
+                haveBoxes ? &childLeftBox : nullptr, childLeftSeen,
+                treePlanes, treePlaneCount, treeIndex * 2u + 1u);
     EmitSubtree(ctx, leftSlot + 1, first + leftCount, count - leftCount, depth + 1, nullptr,
-                haveBoxes ? &childRightBox : nullptr, childRightSeen);
+                haveBoxes ? &childRightBox : nullptr, childRightSeen,
+                treePlanes, treePlaneCount, treeIndex * 2u + 2u);
 }
 
 // --- Entry-point prologue ----------------------------------------------------
@@ -1018,6 +1083,45 @@ FlatBVH SplitConstrainedBuilder::BuildWithSplit(std::span<const Triangle> tris,
         // one-shot-logged single leaf if either side comes back empty.
         // Children receive nullptr and recurse with plain binned SAH.
         EmitSubtree(ctx, 0, 0, static_cast<std::uint32_t>(tris.size()), 0, &rootPlane);
+    }
+
+    return CopyOut(arena);
+}
+
+FlatBVH SplitConstrainedBuilder::BuildWithSplitTree(std::span<const Triangle> tris,
+                                                    std::span<const PlaneNode> preorderPlanes,
+                                                    const BuildConfig& cfg,
+                                                    BuildArena& arena) {
+#ifndef NDEBUG
+    NestingScopeGuard nestingGuard;
+#endif
+    // Fast exit for the documented "no forcing" case: an empty or all-inactive
+    // table must be indistinguishable from BuildDefaultSAH, and skipping the
+    // tree bookkeeping entirely is the most direct way to guarantee that
+    // (rather than relying on every node independently deciding not to force).
+    bool anyActive = false;
+    for (const PlaneNode& p : preorderPlanes) {
+        if (p.Active()) { anyActive = true; break; }
+    }
+    if (!anyActive) {
+        return BuildDefaultSAH(tris, cfg, arena);
+    }
+
+    const SahConfig config = NormalizeConfig(cfg);
+    PrepareArena(arena, tris);
+
+    if (!tris.empty()) {
+        const BuildCtx ctx{ tris, config, arena, gPrimRecs.data() };
+        assert(arena.nodes.size() + 1 <= arena.nodes.capacity() &&
+               "mid-build allocation: BuildArena::Reserve node bound (2N-1) violated");
+        arena.nodes.push_back(BvhNode{}); // root slot, filled by EmitSubtree
+        // Root-only forcing is expressed through the SAME tree table (index 0)
+        // as every deeper level, so `forced` stays nullptr here and the
+        // root-forced parity with BuildWithSplit is structural, not a special
+        // case. Inactive nodes recurse with plain binned SAH.
+        EmitSubtree(ctx, 0, 0, static_cast<std::uint32_t>(tris.size()), 0, nullptr,
+                    nullptr, false,
+                    preorderPlanes.data(), static_cast<std::uint32_t>(preorderPlanes.size()), 0u);
     }
 
     return CopyOut(arena);

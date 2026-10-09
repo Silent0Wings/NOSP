@@ -1,0 +1,25 @@
+{
+  "views": 24,
+  "validViews": 24,
+  "gateThresholdPct": 1,
+  "gatePassed": false,
+  "passingShells": 0,
+  "bestLambda": 0,
+  "bestGainPct": 0.239633,
+  "bestFixedDepthPooled": 1,
+  "shellCount": 3,
+  "verdict": "NOTHING_TO_LEARN",
+  "reason": "NOTHING TO LEARN: the best lambda (0.00000) clears 1.0 % over the best fixed depth on only 0 shell(s) (need 2); pooled gain 0.240 %. The depth head is not worth training on this dataset.",
+  "pooled": [
+    {"lambda": 0, "bestFixedDepth": 1, "fixedMean": 0.960361, "oracleMean": 0.957965, "rootOnlyMean": 0.960361, "randomMean": 0.995094, "gainPct": 0.239633, "passed": false, "views": 24},
+    {"lambda": 0.0005, "bestFixedDepth": 1, "fixedMean": 0.960361, "oracleMean": 0.958611, "rootOnlyMean": 0.960361, "randomMean": 0.997724, "gainPct": 0.17505, "passed": false, "views": 24},
+    {"lambda": 0.001, "bestFixedDepth": 1, "fixedMean": 0.960361, "oracleMean": 0.959252, "rootOnlyMean": 0.960361, "randomMean": 0.988606, "gainPct": 0.110911, "passed": false, "views": 24},
+    {"lambda": 0.002, "bestFixedDepth": 1, "fixedMean": 0.960361, "oracleMean": 0.960457, "rootOnlyMean": 0.960361, "randomMean": 0.995869, "gainPct": -0.00951442, "passed": false, "views": 24},
+    {"lambda": 0.005, "bestFixedDepth": 1, "fixedMean": 0.960361, "oracleMean": 0.963857, "rootOnlyMean": 0.960361, "randomMean": 0.998841, "gainPct": -0.349546, "passed": false, "views": 24}
+  ],
+  "shells": [
+    {"radius": 0.22482, "views": 8, "rows": [{"lambda": 0, "bestFixedDepth": 1, "fixedMean": 0.977576, "oracleMean": 0.974736, "rootOnlyMean": 0.977576, "randomMean": 1.003165, "gainPct": 0.283944, "passed": false, "views": 8}, {"lambda": 0.0005, "bestFixedDepth": 1, "fixedMean": 0.977576, "oracleMean": 0.975486, "rootOnlyMean": 0.977576, "randomMean": 1.002689, "gainPct": 0.208944, "passed": false, "views": 8}, {"lambda": 0.001, "bestFixedDepth": 1, "fixedMean": 0.977576, "oracleMean": 0.976223, "rootOnlyMean": 0.977576, "randomMean": 0.988877, "gainPct": 0.135277, "passed": false, "views": 8}, {"lambda": 0.002, "bestFixedDepth": 1, "fixedMean": 0.977576, "oracleMean": 0.977461, "rootOnlyMean": 0.977576, "randomMean": 0.995803, "gainPct": 0.0115008, "passed": false, "views": 8}, {"lambda": 0.005, "bestFixedDepth": 1, "fixedMean": 0.977576, "oracleMean": 0.980692, "rootOnlyMean": 0.977576, "randomMean": 1.006360, "gainPct": -0.311597, "passed": false, "views": 8}]},
+    {"radius": 0.374699, "views": 8, "rows": [{"lambda": 0, "bestFixedDepth": 1, "fixedMean": 0.966411, "oracleMean": 0.962062, "rootOnlyMean": 0.966411, "randomMean": 1.009202, "gainPct": 0.434956, "passed": false, "views": 8}, {"lambda": 0.0005, "bestFixedDepth": 1, "fixedMean": 0.966411, "oracleMean": 0.962749, "rootOnlyMean": 0.966411, "randomMean": 1.015779, "gainPct": 0.366206, "passed": false, "views": 8}, {"lambda": 0.001, "bestFixedDepth": 1, "fixedMean": 0.966411, "oracleMean": 0.963437, "rootOnlyMean": 0.966411, "randomMean": 0.996169, "gainPct": 0.297456, "passed": false, "views": 8}, {"lambda": 0.002, "bestFixedDepth": 1, "fixedMean": 0.966411, "oracleMean": 0.964812, "rootOnlyMean": 0.966411, "randomMean": 1.020082, "gainPct": 0.159956, "passed": false, "views": 8}, {"lambda": 0.005, "bestFixedDepth": 1, "fixedMean": 0.966411, "oracleMean": 0.968782, "rootOnlyMean": 0.966411, "randomMean": 1.020252, "gainPct": -0.237042, "passed": false, "views": 8}]},
+    {"radius": 0.749399, "views": 8, "rows": [{"lambda": 0, "bestFixedDepth": 1, "fixedMean": 0.937097, "oracleMean": 0.937097, "rootOnlyMean": 0.937097, "randomMean": 0.978959, "gainPct": 0, "passed": false, "views": 8}, {"lambda": 0.0005, "bestFixedDepth": 1, "fixedMean": 0.937097, "oracleMean": 0.937597, "rootOnlyMean": 0.937097, "randomMean": 0.992173, "gainPct": -0.05, "passed": false, "views": 8}, {"lambda": 0.001, "bestFixedDepth": 1, "fixedMean": 0.937097, "oracleMean": 0.938097, "rootOnlyMean": 0.937097, "randomMean": 0.979774, "gainPct": -0.1, "passed": false, "views": 8}, {"lambda": 0.002, "bestFixedDepth": 1, "fixedMean": 0.937097, "oracleMean": 0.939097, "rootOnlyMean": 0.937097, "randomMean": 0.985825, "gainPct": -0.2, "passed": false, "views": 8}, {"lambda": 0.005, "bestFixedDepth": 1, "fixedMean": 0.937097, "oracleMean": 0.942097, "rootOnlyMean": 0.937097, "randomMean": 1.004060, "gainPct": -0.5, "passed": false, "views": 8}]}
+  ]
+}
