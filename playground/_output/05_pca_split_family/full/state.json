@@ -25,6 +25,118 @@
       },
       "seconds": 0.0,
       "metrics": {}
+    },
+    "train": {
+      "outputs": {
+        "predictions": {
+          "1337": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\04_train\\seed1337\\pca_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\04_train\\seed1337\\pca_predictions_cap_holdout.csv"
+          },
+          "2024": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\04_train\\seed2024\\pca_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\04_train\\seed2024\\pca_predictions_cap_holdout.csv"
+          },
+          "7": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\04_train\\seed7\\pca_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\04_train\\seed7\\pca_predictions_cap_holdout.csv"
+          }
+        }
+      },
+      "seconds": 26.4,
+      "metrics": {}
+    },
+    "eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "seed": 1337,
+            "split": "interleaved",
+            "eta_a": -1843363.5793352083,
+            "eta_b": -1843363.5793352083,
+            "model": 0.9902265211966865,
+            "const": 0.9978094696998596,
+            "oracle": 0.9879301190376282,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\05_eval\\seed1337_interleaved.md"
+          },
+          {
+            "seed": 1337,
+            "split": "cap_holdout",
+            "eta_a": -1839118.1404378093,
+            "eta_b": -1839118.1404378093,
+            "model": 0.9901882853563079,
+            "const": 0.9978094696998596,
+            "oracle": 0.9879301190376282,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\05_eval\\seed1337_cap_holdout.md"
+          },
+          {
+            "seed": 2024,
+            "split": "interleaved",
+            "eta_a": -1890632.6375789081,
+            "eta_b": -1890632.6375789081,
+            "model": 0.9898978583503215,
+            "const": 0.9974464178085327,
+            "oracle": 0.987570583820343,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\05_eval\\seed2024_interleaved.md"
+          },
+          {
+            "seed": 2024,
+            "split": "cap_holdout",
+            "eta_a": -1873701.378468455,
+            "eta_b": -1873701.378468455,
+            "model": 0.9898811026188722,
+            "const": 0.9974464178085327,
+            "oracle": 0.987570583820343,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\05_eval\\seed2024_cap_holdout.md"
+          },
+          {
+            "seed": 7,
+            "split": "interleaved",
+            "eta_a": -1702500.416491166,
+            "eta_b": -1702500.416491166,
+            "model": 0.9899631412686855,
+            "const": 0.9976114630699158,
+            "oracle": 0.9877341985702515,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\05_eval\\seed7_interleaved.md"
+          },
+          {
+            "seed": 7,
+            "split": "cap_holdout",
+            "eta_a": -1702656.77743615,
+            "eta_b": -1702656.77743615,
+            "model": 0.9900871914778688,
+            "const": 0.9976114630699158,
+            "oracle": 0.9877341985702515,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\full\\05_eval\\seed7_cap_holdout.md"
+          }
+        ]
+      },
+      "seconds": 1.3,
+      "metrics": {}
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 6,
+          "report": "06_summary/m2_gate_summary.md",
+          "detail": "every seed x split must clear eta >= 0.85"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "meanEta_interleaved": -1812165.5445,
+        "modelC_over_CSAH_interleaved": 0.99003,
+        "meanEta_cap_holdout": -1805158.7654,
+        "modelC_over_CSAH_cap_holdout": 0.99005
+      }
     }
   }
 }

@@ -1,0 +1,142 @@
+{
+  "fingerprint": "5bb98a04c7267c6e",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\02_audit\\hierarchical_mixed_family_audit.md",
+        "hierarchical_headroom_mean": 10.264371503663114
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "hierarchical_depth3_mean_headroom_pct": 10.264
+      }
+    },
+    "reaudit": {
+      "outputs": {
+        "reaudit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\03_reaudit\\reaudit_report.md",
+        "learnable": true
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "train": {
+      "outputs": {
+        "predictions": {
+          "1337": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\04_train\\seed1337\\hierarchical_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\04_train\\seed1337\\hierarchical_predictions_cap_holdout.csv"
+          },
+          "2024": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\04_train\\seed2024\\hierarchical_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\04_train\\seed2024\\hierarchical_predictions_cap_holdout.csv"
+          },
+          "7": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\04_train\\seed7\\hierarchical_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\04_train\\seed7\\hierarchical_predictions_cap_holdout.csv"
+          }
+        }
+      },
+      "seconds": 27.9,
+      "metrics": {}
+    },
+    "eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "seed": 1337,
+            "split": "interleaved",
+            "eta_a": -1842199.089738179,
+            "eta_b": -1842199.089738179,
+            "model": 0.9889599531700596,
+            "const": 0.9978094696998596,
+            "oracle": 0.9879301190376282,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\05_eval\\seed1337_interleaved.md"
+          },
+          {
+            "seed": 1337,
+            "split": "cap_holdout",
+            "eta_a": -1838915.0629099365,
+            "eta_b": -1838915.0629099365,
+            "model": 0.988942397295075,
+            "const": 0.9978094696998596,
+            "oracle": 0.9879301190376282,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\05_eval\\seed1337_cap_holdout.md"
+          },
+          {
+            "seed": 2024,
+            "split": "interleaved",
+            "eta_a": -1884003.2032919324,
+            "eta_b": -1884003.2032919324,
+            "model": 0.9886109116368571,
+            "const": 0.9974464178085327,
+            "oracle": 0.987570583820343,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\05_eval\\seed2024_interleaved.md"
+          },
+          {
+            "seed": 2024,
+            "split": "cap_holdout",
+            "eta_a": -1873426.7212147848,
+            "eta_b": -1873426.7212147848,
+            "model": 0.988604435495862,
+            "const": 0.9974464178085327,
+            "oracle": 0.987570583820343,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\05_eval\\seed2024_cap_holdout.md"
+          },
+          {
+            "seed": 7,
+            "split": "interleaved",
+            "eta_a": -1701354.2117220291,
+            "eta_b": -1701354.2117220291,
+            "model": 0.9887291627256425,
+            "const": 0.9976114630699158,
+            "oracle": 0.9877341985702515,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\05_eval\\seed7_interleaved.md"
+          },
+          {
+            "seed": 7,
+            "split": "cap_holdout",
+            "eta_a": -1701695.1908523694,
+            "eta_b": -1701695.1908523694,
+            "model": 0.9887913943643583,
+            "const": 0.9976114630699158,
+            "oracle": 0.9877341985702515,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\05_eval\\seed7_cap_holdout.md"
+          }
+        ]
+      },
+      "seconds": 1.2,
+      "metrics": {}
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 6,
+          "report": "06_summary/m2_gate_summary.md",
+          "detail": "every seed x split must clear eta >= 0.85"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "meanEta_interleaved": -1809185.5016,
+        "modelC_over_CSAH_interleaved": 0.98877,
+        "meanEta_cap_holdout": -1804678.9917,
+        "modelC_over_CSAH_cap_holdout": 0.98878
+      }
+    }
+  }
+}

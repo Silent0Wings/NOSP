@@ -1,20 +1,23 @@
 # 06_multi_level_mixed_family_labels
 
-**Status: OPEN — not implemented.** `run_all.bat` exits 3.
+**Status: RUNNABLE — pipeline stages 1-6 fully implemented.**
 
-**Idea:** Depth 1–3 greedy label trees in which **each node picks the best candidate across all enabled families**, recording per-family bests per node
+**Idea:** Depth 1–3 greedy label trees in which **each node picks the best candidate across all enabled families** (axis, view_depth, camera_frame, free_oriented, pca).
 
 - todo.md entry: `multi-level-mixed-family-labels`
-- Plan: `.ignore/implementation/plan_multi_level_mixed_family_labels.md`
+- Plan: [`.ignore/implementation/plan_multi_level_mixed_family_labels.md`](../../.ignore/implementation/plan_multi_level_mixed_family_labels.md)
 
-## Layout to use when implementing
+## Run
 
 ```
-run_all.bat          A-to-Z entry point (already wired; calls scripts/run_flow.py once it exists)
-scripts/run_flow.py  the flow: dataset -> audit -> train -> eval -> reports
-configs/             idea-specific configs
-data/  runs/         generated (git-ignored)
-reports/             results (tracked)
+run_all.bat [--quick] [--dataset P]
 ```
 
-Build `scripts/run_flow.py` as a `Pipeline` declaration on the shared engine (`../_shared/pipeline.py`, stages in `../_shared/stages.py`); see `../01_axis_split_model1/scripts/run_flow.py` and rule 8 of `../PLAYGROUND_RULES.md`. Declare not-yet-built steps with `S.not_implemented(...)`.
+| Step | Status |
+|---|---|
+| 1. dataset (multi-distance bunny) | implemented |
+| 2. multi-level mixed family headroom audit | implemented → `02_audit/hierarchical_mixed_family_audit.md` |
+| 3. re-audit, go/no-go | implemented → `03_reaudit/reaudit_report.md` |
+| 4. train multi-level node-wise predictor (3 seeds x 2 splits) | implemented → `04_train/` |
+| 5. M2-style eval gate | implemented → `05_eval/` |
+| 6. summary & verdict | implemented → `06_summary/m2_gate_summary.md` |
