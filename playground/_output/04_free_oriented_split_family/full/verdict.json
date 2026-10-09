@@ -1,0 +1,20 @@
+{
+  "idea": "04_free_oriented_split_family",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "free-oriented headroom >= 1 % over SAH (audit), then a trained free-oriented predictor clearing mean eta >= 0.85 on 3 seeds x 2 splits (finalized in stage 'eval')",
+  "passed": 0,
+  "total": 6,
+  "key_metrics": {
+    "free_oriented_mean_headroom_pct": 3.764,
+    "meanEta_interleaved": -1814454.0178,
+    "modelC_over_CSAH_interleaved": 0.98928,
+    "meanEta_cap_holdout": -1806534.3483,
+    "modelC_over_CSAH_cap_holdout": 0.98931
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": "06_summary/m2_gate_summary.md",
+  "detail": "every seed x split must clear eta >= 0.85",
+  "finished_utc": "2026-10-09T05:05:46+00:00"
+}
