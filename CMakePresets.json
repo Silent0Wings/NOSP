@@ -1,0 +1,55 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "NOSP_BUILD_TESTS": "ON",
+        "NOSP_BUILD_BENCHMARKS": "ON",
+        "NOSP_WARNINGS_AS_ERRORS": "ON"
+      }
+    },
+    {
+      "name": "release",
+      "inherits": "base",
+      "displayName": "Release (canonical: build/)",
+      "description": "The one standard build. Tools, tests and playground flows read build/bin.",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "debug",
+      "inherits": "base",
+      "displayName": "Debug",
+      "binaryDir": "${sourceDir}/build-variants/debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "tracy",
+      "inherits": "base",
+      "displayName": "Release + Tracy profiling",
+      "binaryDir": "${sourceDir}/build-variants/tracy",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "NOSP_ENABLE_TRACY": "ON" }
+    },
+    {
+      "name": "warnings-noerror",
+      "inherits": "base",
+      "displayName": "Release, warnings not fatal (to list every warning at once)",
+      "binaryDir": "${sourceDir}/build-variants/warnings-noerror",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "NOSP_WARNINGS_AS_ERRORS": "OFF" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "release" },
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "tracy", "configurePreset": "tracy" },
+    { "name": "warnings-noerror", "configurePreset": "warnings-noerror" }
+  ],
+  "testPresets": [
+    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
+    { "name": "debug", "configurePreset": "debug", "output": { "outputOnFailure": true } }
+  ]
+}
