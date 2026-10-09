@@ -1,7 +1,6 @@
 @echo off
-rem Idea 04_free_oriented_split_family - NOT IMPLEMENTED YET. Exits 3 so it is never mistaken for a finished flow.
-rem When implementing: put scripts in scripts\, configs in configs\, and have
-rem scripts\run_flow.py write data\, runs\, reports\ inside this folder (see 01_axis_split_model1).
+rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
+rem Until scripts\run_flow.py exists this writes a NOT_IMPLEMENTED reports\verdict.json and exits 3.
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%
@@ -9,5 +8,5 @@ if exist "%~dp0scripts\run_flow.py" (
     "%NOSP_PY%" "%~dp0scripts\run_flow.py" %*
     exit /b %errorlevel%
 )
-echo [04_free_oriented_split_family] flow not implemented yet - see README.md and todo.md entry free-oriented-split-family
-exit /b 3
+"%NOSP_PY%" "%~dp0..\_shared\stub_verdict.py" "%~dp0."
+exit /b %errorlevel%

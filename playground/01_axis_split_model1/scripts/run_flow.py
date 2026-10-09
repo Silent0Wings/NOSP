@@ -160,12 +160,20 @@ def main() -> int:
             encoding="utf-8")
 
     print(f"\nFLOW COMPLETE. Results: {reports}")
-    return 0
+    metrics = {}
+    for split, _ in SPLITS:
+        rs = [r for r in results if r["split"] == split]
+        metrics[f"meanEta_{split}"] = round(mean([r["eta_a"] for r in rs]), 4)
+        metrics[f"modelC_over_CSAH_{split}"] = round(mean([r["model"] for r in rs]), 5)
+    return fc.write_verdict(
+        IDEA, "PASS" if passed == len(results) else "FAIL", gate=GATE,
+        passed=passed, total=len(results), key_metrics=metrics,
+        mode="quick" if a.quick else "full", dataset=dataset,
+        report="reports/m2_gate_summary.md",
+        detail=f"seeds {seeds}; every seed x split must clear eta >= {REQUIRED_ETA}")
 
+
+GATE = f"M2: mean eta >= {REQUIRED_ETA} (nosp_eval) on every seed x split"
 
 if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except fc.StepFailed as exc:
-        print(f"\nFLOW FAILED: {exc}", file=sys.stderr)
-        raise SystemExit(1)
+    fc.run_main(IDEA, GATE, main)

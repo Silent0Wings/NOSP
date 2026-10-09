@@ -9,11 +9,13 @@ A flow's scripts/run_flow.py imports this via:
 """
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Optional, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 
 PLAYGROUND = Path(__file__).resolve().parents[1]
 REPO = PLAYGROUND.parent
@@ -27,6 +29,43 @@ if str(TRAINING) not in sys.path:
 
 class StepFailed(RuntimeError):
     pass
+
+
+# Exit codes / verdicts -- PLAYGROUND_RULES.md section 2. Exit 0 means PASS only.
+EXIT_PASS, EXIT_ERROR, EXIT_ENV, EXIT_INCOMPLETE, EXIT_FAIL = 0, 1, 2, 3, 4
+VERDICT_EXIT = {"PASS": EXIT_PASS, "FAIL": EXIT_FAIL, "INCOMPLETE": EXIT_INCOMPLETE,
+                "NOT_IMPLEMENTED": EXIT_INCOMPLETE, "ERROR": EXIT_ERROR}
+
+
+def write_verdict(idea_dir: Path, verdict: str, *, gate: str, passed: Optional[int] = None,
+                  total: Optional[int] = None, key_metrics: Optional[Dict[str, float]] = None,
+                  mode: Optional[str] = None, dataset: Optional[Path] = None,
+                  report: Optional[str] = None, detail: str = "") -> int:
+    """Write reports/verdict.json (PLAYGROUND_RULES.md section 3) and return the
+    exit code run_all.bat must return for this verdict."""
+    if verdict not in VERDICT_EXIT:
+        raise ValueError(f"unknown verdict {verdict!r}")
+    code = VERDICT_EXIT[verdict]
+    out = Path(idea_dir) / "reports" / "verdict.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({
+        "idea": Path(idea_dir).name, "verdict": verdict, "exit_code": code, "gate": gate,
+        "passed": passed, "total": total, "key_metrics": key_metrics or {}, "mode": mode,
+        "dataset": str(dataset) if dataset else None, "report": report, "detail": detail,
+        "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }, indent=2), encoding="utf-8")
+    print(f"\nVERDICT: {verdict} (exit {code}) -> {out}", flush=True)
+    return code
+
+
+def run_main(idea_dir: Path, gate: str, main: Callable[[], int]) -> None:
+    """Run a flow's main(); a crashed step still leaves an ERROR verdict.json."""
+    try:
+        code = main()
+    except StepFailed as exc:
+        print(f"\nFLOW FAILED: {exc}", file=sys.stderr)
+        code = write_verdict(idea_dir, "ERROR", gate=gate, detail=str(exc))
+    raise SystemExit(code)
 
 
 def banner(text: str) -> None:
