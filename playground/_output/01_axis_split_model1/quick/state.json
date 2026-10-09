@@ -48,9 +48,13 @@
       "outputs": {
         "eval_results": [
           {
-            "eta_a": -0.3856,
-            "eta_b": -0.2345,
-            "model": 1.01273,
+            "eta_pooled": -0.5459,
+            "cost_ratio": 1.01845,
+            "eta_a": -0.5459,
+            "eta_b": -0.0448,
+            "median_b": -0.0448,
+            "p10_b": -1.3514,
+            "model": 1.01845,
             "const": 0.99524,
             "oracle": 0.9546,
             "seed": 1337,
@@ -58,9 +62,13 @@
             "passed": false
           },
           {
-            "eta_a": -1.1325,
-            "eta_b": -0.8645,
-            "model": 1.02011,
+            "eta_pooled": -1.1387,
+            "cost_ratio": 1.02913,
+            "eta_a": -1.1387,
+            "eta_b": -0.8198,
+            "median_b": -0.8198,
+            "p10_b": -1.7544,
+            "model": 1.02913,
             "const": 0.99557,
             "oracle": 0.96695,
             "seed": 1337,
@@ -68,9 +76,13 @@
             "passed": false
           },
           {
-            "eta_a": -0.3017,
-            "eta_b": -0.3969,
-            "model": 1.00752,
+            "eta_pooled": -0.3882,
+            "cost_ratio": 1.01312,
+            "eta_a": -0.3882,
+            "eta_b": -0.1688,
+            "median_b": -0.1688,
+            "p10_b": -2.5747,
+            "model": 1.01312,
             "const": 0.99524,
             "oracle": 0.9546,
             "seed": 2024,
@@ -78,9 +90,13 @@
             "passed": false
           },
           {
-            "eta_a": -0.6372,
-            "eta_b": -0.567,
-            "model": 1.01367,
+            "eta_pooled": -0.7683,
+            "cost_ratio": 1.01966,
+            "eta_a": -0.7683,
+            "eta_b": -0.2188,
+            "median_b": -0.2188,
+            "p10_b": -1.5099,
+            "model": 1.01966,
             "const": 0.99557,
             "oracle": 0.96695,
             "seed": 2024,
@@ -99,15 +115,15 @@
           "passed": 0,
           "total": 4,
           "report": "06_summary/m2_gate_summary.md",
-          "detail": "every seed x split must clear eta >= 0.85"
+          "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0"
         }
       },
       "seconds": 0.0,
       "metrics": {
-        "meanEta_interleaved": -0.3437,
-        "modelC_over_CSAH_interleaved": 1.01012,
-        "meanEta_cap_holdout": -0.8849,
-        "modelC_over_CSAH_cap_holdout": 1.01689
+        "etaPooled_interleaved": -0.4671,
+        "costRatio_interleaved": 1.01579,
+        "etaPooled_cap_holdout": -0.9535,
+        "costRatio_cap_holdout": 1.0244
       }
     },
     "knn_baseline": {
@@ -121,7 +137,7 @@
       "outputs": {
         "direction_encoding_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\08_direction_encoding\\direction_encoding.md"
       },
-      "seconds": 4.0,
+      "seconds": 4.7,
       "metrics": {}
     }
   }

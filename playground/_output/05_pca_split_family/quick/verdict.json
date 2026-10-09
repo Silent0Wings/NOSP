@@ -3,18 +3,18 @@
   "verdict": "FAIL",
   "exit_code": 4,
   "gate": "PCA headroom >= 1 % over SAH (audit), then a trained PCA predictor clearing mean eta >= 0.85 on 3 seeds x 2 splits (finalized in stage 'eval')",
-  "passed": 0,
+  "passed": 2,
   "total": 4,
   "key_metrics": {
     "pca_mean_headroom_pct": 5.789,
-    "meanEta_interleaved": -84582.4395,
-    "modelC_over_CSAH_interleaved": 0.97319,
-    "meanEta_cap_holdout": -84582.4347,
-    "modelC_over_CSAH_cap_holdout": 0.97249
+    "etaPooled_interleaved": 0.8615,
+    "costRatio_interleaved": 0.97529,
+    "etaPooled_cap_holdout": 0.7857,
+    "costRatio_cap_holdout": 0.97748
   },
   "mode": "quick",
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "06_summary/m2_gate_summary.md",
-  "detail": "every seed x split must clear eta >= 0.85",
-  "finished_utc": "2026-10-09T05:07:14+00:00"
+  "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0",
+  "finished_utc": "2026-10-09T05:28:46+00:00"
 }

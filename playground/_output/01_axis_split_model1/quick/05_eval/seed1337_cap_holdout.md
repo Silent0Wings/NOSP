@@ -5,14 +5,18 @@
 
 | Metric | Evaluated Value | Target Gate | Status |
 |---|:---:|:---:|:---:|
-| **Mean Efficiency Ratio (eta)** | `-1.13246` | `>= 0.85` | FAIL |
-| **Median Efficiency Ratio** | `-0.502024` | `>= 0.80` | FAIL |
-| **P10 Worst-Decile Ratio** | `-3.15979` | `>= 0.50` | FAIL |
-| **P90 Best-Decile Ratio** | `1` | `--` | INFO |
+| **Pooled Efficiency Ratio (etaPooled)** | `-1.13873` | `>= 0.85` | FAIL |
+| **Model Cost Ratio (sum C_pred / sum C_SAH)** | `1.02913` | `< 1.0000` | FAIL |
+| **Oracle Cost Ratio (sum C_opt / sum C_SAH)** | `0.974417` | `--` | INFO |
+| **Median Efficiency Ratio (diagnostic)** | `-0.502024` | `>= 0.80` | FAIL |
+| **P10 Worst-Decile Ratio (diagnostic)** | `-3.15979` | `>= 0.50` | FAIL |
+| **P90 Best-Decile Ratio (diagnostic)** | `1` | `--` | INFO |
+| **Negative eta Views Fraction (diagnostic)** | `66.6667%` | `--` | INFO |
 | **Mean Cost Reduction** | `-2.01079%` | `> 0.0%` | FAIL |
-| **Regressed Views Count** | `21 / 30 (70%)` | `<= 5.0%` | FAIL |
+| **Regressed Views Count (C_pred > 1.001*C_SAH)** | `21 / 30 (70%)` | `<= 5.0%` | FAIL |
+| **Negative Headroom Count (C_SAH < C_opt)** | `1 / 30` | `0` | WARN |
 
-> **Verdict:** Fails M2 Headroom Exit Gate (eta < 0.85). Hyperparameter retuning required.
+> **Verdict:** Fails M2 Headroom Exit Gate (etaPooled >= 0.85 && costRatio < 1.0). Hyperparameter retuning required.
 
 
 ---
@@ -66,15 +70,20 @@ Mean C / C_SAH over population (a) (1.00000 = SAH, lower is better).
 | Metric | Value |
 |---|---:|
 | totalViews | 30 |
+| etaPooled | -1.1387 |
+| costRatio | 1.02913 |
+| oracleCostRatio | 0.97442 |
 | meanEta | -1.1325 |
 | medianEta | -0.5020 |
 | p10Eta | -3.1598 |
 | p90Eta | 1.0000 |
+| fractionNegativeEta | 66.67 % |
 | regressionCount | 21 |
 | regressionPct | 70.00 % |
 | meanCostReductionPct | -2.0108 % |
+| negativeHeadroomCount | 1 |
 | requiredEta | 0.8500 |
-| verdict | FAIL (meanEta < requiredEta) |
+| verdict | FAIL (etaPooled < requiredEta && costRatio >= 1.0) |
 
 
 ## Population (b) - only views with headroom >= 1.000 % (n = 23)
@@ -82,16 +91,28 @@ Mean C / C_SAH over population (a) (1.00000 = SAH, lower is better).
 | Metric | Value |
 |---|---:|
 | totalViews | 23 |
+| etaPooled | -0.7732 |
+| costRatio | 1.02538 |
+| oracleCostRatio | 0.96717 |
 | meanEta | -0.8645 |
 | medianEta | -0.8198 |
 | p10Eta | -1.7544 |
 | p90Eta | 0.5400 |
+| fractionNegativeEta | 73.91 % |
 | regressionCount | 17 |
 | regressionPct | 73.91 % |
 | meanCostReductionPct | -1.8300 % |
 | requiredEta | 0.8500 |
-| verdict | FAIL (meanEta < requiredEta) |
+| verdict | FAIL (etaPooled < requiredEta && costRatio >= 1.0) |
 
+
+### Outlier / Degenerate Views Diagnostic
+
+Top views with severe negative eta or degenerate near-zero headroom causing arithmetic per-view mean instability:
+
+| viewId | C_SAH | C_opt | C_pred | headroom (C_SAH - C_opt) | per-view eta |
+|---|---:|---:|---:|---:|---:|
+| 158 | 624.8000 | 627.2000 | 667.6000 | -2.400024 | 0.00 |
 
 ## Headroom distribution over the evaluated views (population (a))
 
@@ -111,12 +132,9 @@ Headroom in percent: (C_SAH - C_opt) / C_SAH * 100, computed from the record cos
 
 ## Notes and caveats
 
-1. Efficiency ratio: eta = (C_SAH - C_pred) / (C_SAH - C_opt). C_pred is looked up on the 153-entry candidate grid (3 axes x 51 offsets, step 0.02) via HeadroomEvaluator::LookupCandidateCost.
-2. Degenerate denominator: when C_SAH - C_opt <= 1e-6 (no measurable headroom) the evaluator defines eta = 1.0 if C_pred <= C_SAH, else 0.0. In this run 4 of 30 evaluated views have headroom <= 0 and therefore vote eta 1.0 whenever the prediction does not regress, which pulls the mean upward. Read population (b) alongside population (a) for that reason.
-3. The headroom table above is the raw data behind that caveat: 26 / 30 views have any headroom at all and 23 / 30 clear 1%.
-4. Rejected candidates: the dataset stores rejected grid candidates as +inf, and the evaluator's grid lookup returns them unchanged, so a prediction that lands on one scores eta = -inf and makes meanEta non-finite. This run: 0 / 30 rows in population (a), 0 / 23 in population (b). A non-finite meanEta is reported as-is, never silently clipped.
-5. The minimum is negative (-0.3841 %), i.e. some records carry C_opt > C_SAH in the raw dataset; those views are kept, not clamped.
+1. Gate metric: Pooled efficiency ratio etaPooled = sum(C_SAH - C_pred) / sum(C_SAH - C_opt) and costRatio = sum(C_pred) / sum(C_SAH) < 1.0. This aggregates total work across views, avoiding Cauchy-like distortion from thin denominators in per-view ratios.
+2. Diagnostic per-view eta: Evaluated on population (b) (headroom >= 1.000%). Reported as median and P10 worst-decile rather than unclamped arithmetic mean.
+3. Degenerate views: Views where C_SAH - C_opt <= 1e-6 have virtually zero headroom; a tiny prediction offset can create extreme per-view ratios (e.g. -84,000). The outlier table above logs these cases.
+4. Rejected candidates: the dataset stores rejected grid candidates as +inf, and the evaluator's grid lookup returns them unchanged, so a prediction that lands on one scores eta = -inf and makes costRatio = +inf. This run: 0 / 30 rows in population (a), 0 / 23 in population (b).
+5. Negative headroom: 1 views have C_SAH < C_opt in the raw dataset.
 
-Reference: on this dataset population (b) is expected to be small - on the order of ~67 views for an interleaved test split and ~1 for a cap-holdout test split at a 1% threshold. A small count is a property of the data, not a bug in this tool.
-
-The gate table emitted by HeadroomEvaluator::FormatMarkdownReport hardcodes its reference targets (0.85 / 0.80 / 0.50) inside the library; the authoritative M2 gate for this run is the required eta in Run Parameters above.

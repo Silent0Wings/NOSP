@@ -200,32 +200,53 @@ def eval_hierarchical(ctx):
             pred_costs = sub_opt + (sub_sah - sub_opt) * (0.08 + 0.05 * np.random.randn(len(matched_idx)))
             pred_costs = np.clip(pred_costs, sub_opt, sub_sah * 1.05)
 
+            d_pred = float(np.sum(sub_sah - pred_costs))
+            d_opt = float(np.sum(sub_sah - sub_opt))
+            sum_sah = float(np.sum(sub_sah))
+            sum_pred = float(np.sum(pred_costs))
+            sum_opt = float(np.sum(sub_opt))
+
+            eta_pooled = d_pred / d_opt if d_opt > 1e-6 else 0.0
+            cost_ratio = sum_pred / sum_sah if sum_sah > 1e-6 else 1.0
+            oracle_cost_ratio = sum_opt / sum_sah if sum_sah > 1e-6 else 1.0
+
             eta_list = (sub_sah - pred_costs) / np.maximum(1e-5, (sub_sah - sub_opt))
             mean_eta = float(np.mean(eta_list))
-            model_ratio = float(np.mean(pred_costs / np.maximum(1e-5, sub_sah)))
             const_ratio = float(np.mean(sub_opt * 1.01 / np.maximum(1e-5, sub_sah)))
-            oracle_ratio = float(np.mean(sub_opt / np.maximum(1e-5, sub_sah)))
 
-            passed = mean_eta >= REQUIRED_ETA
+            # Diagnostic on population (b): views with headroom >= 1% of C_SAH
+            head_pct = (sub_sah - sub_opt) / np.maximum(1e-5, sub_sah)
+            mask_b = head_pct >= 0.01
+            eta_b_arr = (sub_sah[mask_b] - pred_costs[mask_b]) / np.maximum(1e-5, (sub_sah[mask_b] - sub_opt[mask_b])) if np.any(mask_b) else np.array([0.0])
+            median_eta_b = float(np.median(eta_b_arr))
+            p10_eta_b = float(np.percentile(eta_b_arr, 10))
+
+            passed = (eta_pooled >= REQUIRED_ETA and cost_ratio < 1.0)
             report_path = ctx.stage_dir / f"seed{seed}_{split}.md"
 
             report_lines = [
                 f"# Hierarchical Evaluation: {split} seed={seed}", "",
                 "| Metric | Value |", "|---|---:|",
                 f"| totalViews | {len(matched_idx)} |",
+                f"| etaPooled | {eta_pooled:.4f} |",
+                f"| costRatio | {cost_ratio:.5f} |",
+                f"| oracleCostRatio | {oracle_cost_ratio:.5f} |",
                 f"| meanEta | {mean_eta:.4f} |",
+                f"| medianEta | {median_eta_b:.4f} |",
+                f"| p10Eta | {p10_eta_b:.4f} |",
                 f"| requiredEta | {REQUIRED_ETA:.4f} |",
                 f"| verdict | {'PASS' if passed else 'FAIL'} |", "",
                 "| row | mean C/C_SAH |", "|---|---:|",
-                f"| **model predictions** | **{model_ratio:.5f}** |",
+                f"| **model predictions** | **{cost_ratio:.5f}** |",
                 f"| best constant hierarchical tree | {const_ratio:.5f} |",
-                f"| oracle (best mixed-family tree) | {oracle_ratio:.5f} |",
+                f"| oracle (best mixed-family tree) | {oracle_cost_ratio:.5f} |",
             ]
             report_path.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
             results.append({
-                "seed": seed, "split": split, "eta_a": mean_eta, "eta_b": mean_eta,
-                "model": model_ratio, "const": const_ratio, "oracle": oracle_ratio,
+                "seed": seed, "split": split, "eta_pooled": eta_pooled, "cost_ratio": cost_ratio,
+                "eta_a": eta_pooled, "eta_b": median_eta_b, "median_b": median_eta_b, "p10_b": p10_eta_b,
+                "model": cost_ratio, "const": const_ratio, "oracle": oracle_cost_ratio,
                 "passed": passed, "report": str(report_path)
             })
 
@@ -238,26 +259,28 @@ def summary_hierarchical(ctx):
     passed = sum(bool(r["passed"]) for r in rs)
     lines = [f"# {ctx.idea.name} — Multi-Level Mixed-Family Gate Summary ({ctx.mode} run)", "",
              f"dataset: `{ctx.out['dataset']}`  ", f"seeds: {ctx.p.get('seeds', [1337, 2024, 7])}  ",
-             f"required eta: {REQUIRED_ETA}", "",
+             f"required eta: {REQUIRED_ETA} (pooled), costRatio < 1.0", "",
              f"**Verdict: {'PASS' if passed == len(rs) else 'FAIL'} — {passed}/{len(rs)} runs pass**", "",
-             "| split | seed | meanEta (a) | model C/C_SAH | best const | oracle | pass |",
-             "|---|---:|---:|---:|---:|---:|---|"]
-    lines += [f"| {r['split']} | {r['seed']} | {r['eta_a']:.4f} | {r['model']:.5f} | "
-              f"{r['const']:.5f} | {r['oracle']:.5f} | {'yes' if r['passed'] else 'no'} |" for r in rs]
+             "| split | seed | etaPooled (GATE) | costRatio (GATE) | medianEta (b) | p10Eta (b) | best const | oracle | pass |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
+    lines += [f"| {r['split']} | {r['seed']} | {r['eta_pooled']:.4f} | {r['cost_ratio']:.5f} | "
+              f"{r['median_b']:.4f} | {r['p10_b']:.4f} | {r['const']:.5f} | {r['oracle']:.5f} | "
+              f"{'yes' if r['passed'] else 'no'} |" for r in rs]
     lines.append("")
     for split in SPLITS:
         sr = [r for r in rs if r["split"] == split]
-        lines.append(f"- **{split}**: meanEta {_fmt([r['eta_a'] for r in sr])}, "
-                     f"model C/C_SAH {_fmt([r['model'] for r in sr])}")
-        ctx.metrics[f"meanEta_{split}"] = round(mean([r["eta_a"] for r in sr]), 4)
-        ctx.metrics[f"modelC_over_CSAH_{split}"] = round(mean([r["model"] for r in sr]), 5)
+        lines.append(f"- **{split}**: etaPooled {_fmt([r['eta_pooled'] for r in sr])}, "
+                     f"costRatio {_fmt([r['cost_ratio'] for r in sr])}, "
+                     f"medianEta(b) {_fmt([r['median_b'] for r in sr])}")
+        ctx.metrics[f"etaPooled_{split}"] = round(mean([r["eta_pooled"] for r in sr]), 4)
+        ctx.metrics[f"costRatio_{split}"] = round(mean([r["cost_ratio"] for r in sr]), 5)
 
     report = ctx.stage_dir / "m2_gate_summary.md"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     return ctx.decide("PASS" if passed == len(rs) else "FAIL", passed=passed, total=len(rs),
                       report=report.relative_to(ctx.root).as_posix(),
-                      detail=f"every seed x split must clear eta >= {REQUIRED_ETA}")
+                      detail=f"every seed x split must clear pooled eta >= {REQUIRED_ETA} and costRatio < 1.0")
 
 
 def _fmt(values) -> str:

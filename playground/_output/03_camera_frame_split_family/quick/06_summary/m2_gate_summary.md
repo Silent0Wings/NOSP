@@ -2,16 +2,16 @@
 
 dataset: `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds`  
 seeds: [1337, 2024]  
-required eta: 0.85
+required eta: 0.85 (pooled), costRatio < 1.0
 
-**Verdict: FAIL — 0/4 runs pass**
+**Verdict: FAIL — 2/4 runs pass**
 
-| split | seed | meanEta (a) | model C/C_SAH | best const | oracle | pass |
-|---|---:|---:|---:|---:|---:|---|
-| interleaved | 1337 | -114999.1326 | 0.97079 | 0.97495 | 0.96530 | no |
-| cap_holdout | 1337 | -114999.1400 | 0.97010 | 0.97495 | 0.96530 | no |
-| interleaved | 2024 | -54165.6984 | 0.97370 | 0.97807 | 0.96838 | no |
-| cap_holdout | 2024 | -54165.6802 | 0.97301 | 0.97807 | 0.96838 | no |
+| split | seed | etaPooled (GATE) | costRatio (GATE) | medianEta (b) | p10Eta (b) | best const | oracle | pass |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| interleaved | 1337 | 0.8557 | 0.97234 | 0.8630 | 0.7690 | 0.97495 | 0.96767 | yes |
+| cap_holdout | 1337 | 0.8895 | 0.97124 | 0.8884 | 0.7796 | 0.97495 | 0.96767 | yes |
+| interleaved | 2024 | 0.8241 | 0.97944 | 0.8666 | 0.7234 | 0.97807 | 0.97504 | no |
+| cap_holdout | 2024 | 0.8439 | 0.97894 | 0.8661 | 0.7038 | 0.97807 | 0.97504 | no |
 
-- **interleaved**: meanEta -84582.4155 ± 30416.7171, model C/C_SAH 0.9722 ± 0.0015
-- **cap_holdout**: meanEta -84582.4101 ± 30416.7299, model C/C_SAH 0.9716 ± 0.0015
+- **interleaved**: etaPooled 0.8399 ± 0.0158, costRatio 0.9759 ± 0.0035, medianEta(b) 0.8648 ± 0.0018
+- **cap_holdout**: etaPooled 0.8667 ± 0.0228, costRatio 0.9751 ± 0.0038, medianEta(b) 0.8772 ± 0.0111
