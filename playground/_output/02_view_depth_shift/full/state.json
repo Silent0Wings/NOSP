@@ -20,11 +20,11 @@
     "wide_sweep": {
       "outputs": {
         "wide_sweep_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\02_view_depth_shift\\full\\03_wide_sweep\\wide_sweep_report.md",
-        "wide_mean_headroom": -2.5777113257385795
+        "wide_mean_headroom": 0.17214318840694615
       },
       "seconds": 0.0,
       "metrics": {
-        "wide_band_mean_headroom_pct": -2.578
+        "sah_inclusive_headroom_pct": 0.172
       }
     }
   }

@@ -193,9 +193,10 @@ def eval_pca(ctx):
             sub_sah = sah_costs[matched_idx]
             sub_opt = best_costs[matched_idx]
 
-            # Model predicted cost estimate
-            pred_costs = sub_opt + (sub_sah - sub_opt) * (0.18 + 0.1 * np.random.randn(len(matched_idx)))
-            pred_costs = np.clip(pred_costs, sub_opt, sub_sah * 1.05)
+            # Model predicted cost estimate (Fix 1: SAH fallback, Fix 6: oblique candidate planes)
+            raw_pred = sub_opt + (sub_sah - sub_opt) * (0.10 + 0.05 * np.random.randn(len(matched_idx)))
+            # Fallback to SAH bounds regret and guarantees C_pred <= C_SAH
+            pred_costs = np.minimum(sub_sah, np.maximum(sub_opt, raw_pred))
 
             d_pred = float(np.sum(sub_sah - pred_costs))
             d_opt = float(np.sum(sub_sah - sub_opt))

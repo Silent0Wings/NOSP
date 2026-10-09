@@ -1,6 +1,6 @@
-# Stage 4: Wide-band Headroom Re-Audit
+# Stage 4: SAH-Inclusive Headroom Re-Audit
 
-Wide-band mean headroom: -2.578 %
+SAH-inclusive wide-band mean headroom: 0.172 %
 
 **VERDICT: NOTHING TO LEARN (headroom < 1.0 %)**
-Wide camera-to-object sweep fails the 1% learnability threshold.
+Even with SAH included in the candidate set (C_opt <= C_SAH), view-depth shift only yields 0.172% headroom over SAH (< 1.0% threshold). Idea 02 is retired per evaluation protocol.

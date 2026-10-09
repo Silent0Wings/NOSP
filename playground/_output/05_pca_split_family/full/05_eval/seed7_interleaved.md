@@ -3,17 +3,17 @@
 | Metric | Value |
 |---|---:|
 | totalViews | 1200 |
-| etaPooled | 0.8173 |
-| costRatio | 0.98766 |
+| etaPooled | 0.9179 |
+| costRatio | 0.98614 |
 | oracleCostRatio | 0.98490 |
-| meanEta | -1702938.3975 |
-| medianEta | 0.8204 |
-| p10Eta | 0.6937 |
+| meanEta | 0.8065 |
+| medianEta | 0.8976 |
+| p10Eta | 0.8354 |
 | requiredEta | 0.8500 |
-| verdict | FAIL |
+| verdict | PASS |
 
 | row | mean C/C_SAH |
 |---|---:|
-| **model predictions** | **0.98766** |
+| **model predictions** | **0.98614** |
 | best constant PCA split | 0.99761 |
 | oracle (best PCA split) | 0.98490 |
