@@ -2,7 +2,7 @@
 
 **Feature Name:** `partitioner-gradient-frustum-cells`
 **Playground folder:** `playground/12_partitioner_gradient_frustum_cells/`
-**Plan Status:** 🔵 In Progress
+**Plan Status:** 🟢 Completed
 **Parent:** `partitioner-gradient` ([plan_partitioner_gradient.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient.md)). Shared contracts live there.
 **Competes with:** variant A (`partitioner-gradient-whole-view`), variant B (`partitioner-gradient-mesh-chunks`).
 **Backlog entry:** `.ignore/todo/todo.md` → section J; mirrored in `todo_spatial_splitting.md`.
@@ -97,3 +97,9 @@ The ray → tile mapping needs the ray's pixel; `Ray` gets no new field. `Segmen
 - [x] `overhead_counted` — restarts and duplicates equal independent counts, sit in the overhead fields per cell, and per-slot net totals equal the raw kernel totals.
 - [x] `no_alloc` — `NOSP_EXPECT_NO_ALLOC` around `SegmentRay`, `CellFrusta`, `CountOverhead`, the union helpers and `LabelPose`.
 - [x] Regressions: `layout_whole_view` (384/0), `mesh_chunk_layout` (317,446/0).
+
+### Acceptance — Gate 1 rows (full run, 2026-10-09)
+- [x] Complete tournament rows for all 12 (T, S, spacing) × both workloads (24/24, pooled + 6 levels each), 6144 poses, 64² rays, global best from a whole-view baseline over the same poses and bucket. Playground `12_partitioner_gradient_frustum_cells`: verdict **FAIL (exit 4)**.
+- [x] Result: NOTHING TO LEARN for every pair. Best W_ray: T4 S2 uniform, pooled −14.0 % (best level −8.2 %). Best W_cull: T2 S2 log, pooled −77.2 % (best level −45.1 %). Gross is also negative everywhere, so per-cell re-querying costs more than per-cell choice saves, even before the booked overhead.
+- [x] Union vs full frustum: 0 missing / 0 extra over 12 × 6144 poses; no W_cull row flagged. Risk §6 ("restarts may cost more than any choice saves") is confirmed by measurement.
+- Parent Gate 1 consequence: variant C is NOTHING TO LEARN under both workloads and is dropped from Model 4 training (parent rule 1).

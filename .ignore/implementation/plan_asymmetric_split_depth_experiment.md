@@ -2,7 +2,7 @@
 
 **Feature Name:** `asymmetric-split-depth-experiment`
 **Playground folder:** `playground/07_asymmetric_split_depth/`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 In Progress
 **Type:** research experiment with a decision gate. It measures an idea before anything is adopted; it does not ship a runtime feature.
 **Target Files:**
 - `include/nosp/spatial/HierarchicalLabeler.hpp`, `src/spatial/HierarchicalLabeler.cpp` (per-side budget config)

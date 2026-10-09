@@ -207,3 +207,32 @@ Not implemented, and named here so their absence is visible rather than inferred
 - **Orientation (look-offset) ablation** and **cost-weight-ratio sweeps** — the look-offset dimension is wired (`--look-offsets`, `--look-azimuths`, and `ApplyLookOffset` keeps the eye fixed so the offset cannot change the depth level) but only the canonical `{0}` set was collected.
 - **`.nospgrad` container framing** — the identical raw counts ship in `records.bin` (magic + fixed-layout POD + CRC32); the container is parent Stage 1 Item 5.
 - **Gate 2** — no training happened, so there is nothing to replay.
+
+## Variant C — frustum cells (screen tile × view-depth slice), Gate 1 rows
+
+Source: `playground/12_partitioner_gradient_frustum_cells` full run, 2026-10-09
+(`playground/_output/12_partitioner_gradient_frustum_cells/full/04_gate1_decision/gate1_summary.md`).
+6144 poses (6 shells × 1024 directions), 64² rays, 6-slot bucket. Net gain is against a
+**whole-view baseline over the same poses and bucket** (`--baseline`): one structure, whole
+bunny, no layout overhead (parent §1.3). Restart root tests and duplicate visible-object
+tests are booked as C's overhead; net cost is unchanged by the bookkeeping.
+
+| configuration | W_ray pooled net % | W_ray best level % | W_cull pooled net % | W_cull best level % |
+|---|---:|---:|---:|---:|
+| T2 S2 uniform | −14.10 | −8.27 | −78.94 | −53.59 |
+| T2 S2 log | −19.22 | −14.65 | **−77.16** | **−45.06** |
+| T2 S3 uniform | −28.83 | −17.76 | −96.74 | −69.12 |
+| T2 S3 log | −34.15 | −25.48 | −94.77 | −60.34 |
+| T2 S4 uniform | −41.89 | −25.78 | −112.38 | −82.30 |
+| T2 S4 log | −47.34 | −33.46 | −110.44 | −73.93 |
+| T4 S2 uniform | **−14.00** | **−8.20** | −112.67 | −84.52 |
+| T4 S2 log | −19.03 | −14.43 | −110.48 | −84.55 |
+| T4 S3 uniform | −28.61 | −17.55 | −134.34 | −103.02 |
+| T4 S3 log | −33.88 | −25.21 | −131.89 | −102.97 |
+| T4 S4 uniform | −41.56 | −25.40 | −153.79 | −119.40 |
+| T4 S4 log | −46.95 | −33.00 | −151.20 | −119.43 |
+
+- **All 24 pairs NOTHING TO LEARN** (no level ≥ 1 %). Gross gain (booked overhead removed) is
+  also negative everywhere, so re-querying per cell costs more than per-cell choice saves.
+- Union vs full frustum: 0 missing, 0 extra objects over all 12 × 6144 poses (no W_cull flag).
+- Gate 1 consequence (parent rule 1): variant C is dropped for both workloads.
