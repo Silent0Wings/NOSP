@@ -22,7 +22,8 @@ Prerequisites: a Release build (`build/bin/`) and the training venv
 **Rules: [`PLAYGROUND_RULES.md`](PLAYGROUND_RULES.md)** (binding for every folder).
 In short, `run_all.bat` returns the decision as its exit code: **0 PASS**,
 **4 FAIL**, **3 INCOMPLETE / NOT_IMPLEMENTED**, **1 ERROR**, **2 environment
-missing**, and every run writes `reports/verdict.json`.
+missing**, and every run writes `_output/<idea>/<mode>/verdict.json`. All generated
+outputs live under `playground/_output/<idea_name>/<mode>/` (`full/` or `quick/`) in numbered stage directories.
 
 Compare all ideas: `compare_all.bat` (read verdicts) or
 `compare_all.bat --run [--quick]` (run every flow first).

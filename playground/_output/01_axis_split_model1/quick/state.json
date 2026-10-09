@@ -1,0 +1,128 @@
+{
+  "fingerprint": "d33883ac1e5c3cec",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\02_audit\\headroom_audit.md",
+        "learnable": true
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "audit_oracle_gain_vs_const_pct": 3.6866
+      }
+    },
+    "train": {
+      "outputs": {
+        "run_dirs": {
+          "interleaved": [
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\interleaved\\model1_generalizer_20261009-043317",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\interleaved\\model1_generalizer_20261009-043318"
+          ],
+          "cap_holdout": [
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261009-043321",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261009-043322"
+          ]
+        }
+      },
+      "seconds": 8.7,
+      "metrics": {}
+    },
+    "export": {
+      "outputs": {
+        "predictions": {
+          "1337": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\04_export\\seed1337",
+          "2024": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\04_export\\seed2024"
+        }
+      },
+      "seconds": 4.4,
+      "metrics": {}
+    },
+    "eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "eta_a": -0.3856,
+            "eta_b": -0.2345,
+            "model": 1.01273,
+            "const": 0.99524,
+            "oracle": 0.9546,
+            "seed": 1337,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_a": -1.1325,
+            "eta_b": -0.8645,
+            "model": 1.02011,
+            "const": 0.99557,
+            "oracle": 0.96695,
+            "seed": 1337,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_a": -0.3017,
+            "eta_b": -0.3969,
+            "model": 1.00752,
+            "const": 0.99524,
+            "oracle": 0.9546,
+            "seed": 2024,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_a": -0.6372,
+            "eta_b": -0.567,
+            "model": 1.01367,
+            "const": 0.99557,
+            "oracle": 0.96695,
+            "seed": 2024,
+            "split": "cap_holdout",
+            "passed": false
+          }
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {}
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 4,
+          "report": "06_summary/m2_gate_summary.md",
+          "detail": "every seed x split must clear eta >= 0.85"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "meanEta_interleaved": -0.3437,
+        "modelC_over_CSAH_interleaved": 1.01012,
+        "meanEta_cap_holdout": -0.8849,
+        "modelC_over_CSAH_cap_holdout": 1.01689
+      }
+    },
+    "knn_baseline": {
+      "outputs": {
+        "knn_baseline_report": null
+      },
+      "seconds": 2.1,
+      "metrics": {}
+    },
+    "direction_encoding": {
+      "outputs": {
+        "direction_encoding_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\08_direction_encoding\\direction_encoding.md"
+      },
+      "seconds": 4.0,
+      "metrics": {}
+    }
+  }
+}

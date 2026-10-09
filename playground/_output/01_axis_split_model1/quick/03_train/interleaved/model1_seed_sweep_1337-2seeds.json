@@ -1,0 +1,57 @@
+{
+  "seeds": [
+    1337,
+    2024
+  ],
+  "axis_accuracy": {
+    "mean": 0.3541666666666667,
+    "std": 0.0625,
+    "min": 0.2916666666666667,
+    "max": 0.4166666666666667
+  },
+  "offset_mae": {
+    "mean": 0.16548428932825726,
+    "std": 0.0053762594858805385,
+    "min": 0.1601080298423767,
+    "max": 0.17086054881413779
+  },
+  "expected_cost_ratio": {
+    "mean": 1.0578301350275676,
+    "std": 0.0010019540786743164,
+    "min": 1.0568281809488933,
+    "max": 1.058832089106242
+  },
+  "passing_seeds": 0,
+  "runs": [
+    {
+      "seed": 1337,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\interleaved\\model1_generalizer_20261009-043317",
+      "epochs": 3,
+      "best_epoch": 1,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.4167 is not > 0.90",
+        "offset MAE 0.1601 is not < 0.05"
+      ],
+      "axis_accuracy": 0.4166666666666667,
+      "offset_mae": 0.1601080298423767,
+      "expected_cost_ratio": 1.058832089106242,
+      "oracle_cost_ratio": 1.0392642815907795
+    },
+    {
+      "seed": 2024,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\interleaved\\model1_generalizer_20261009-043318",
+      "epochs": 3,
+      "best_epoch": 3,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.2917 is not > 0.90",
+        "offset MAE 0.1709 is not < 0.05"
+      ],
+      "axis_accuracy": 0.2916666666666667,
+      "offset_mae": 0.17086054881413779,
+      "expected_cost_ratio": 1.0568281809488933,
+      "oracle_cost_ratio": 1.039999008178711
+    }
+  ]
+}

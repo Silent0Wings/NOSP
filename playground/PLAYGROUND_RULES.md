@@ -12,9 +12,9 @@ run_all.bat            the only entry point
 README.md              idea, status, latest result
 scripts/run_flow.py    a Pipeline declaration (rule 8)
 configs/               idea-specific configs
-data/  runs/           generated, git-ignored
-reports/               results; always contains verdict.json after a run
 ```
+
+Outputs live outside the code folder under `playground/_output/<idea_name>/<mode>/` (`full/` or `quick/`), with one numbered folder per stage (`01_dataset/`, `02_audit/`, `03_train/`, `04_export/`, `05_eval/`, `06_summary/`, ...), plus `verdict.json` and `state.json` at the `<mode>/` root.
 
 Shared engine code (`src/`, `include/nosp/`, `tools/training/`, `build/bin`)
 is used in place, never copied in. Shared flow helpers live in `_shared/`.
@@ -33,8 +33,8 @@ Never exit 0 just because the flow ran to the end. Exit 0 means PASS, nothing el
 
 ## 3. Every run writes `verdict.json`
 
-Full runs write `reports/verdict.json`; quick runs write
-`reports/quick/verdict.json` (so a smoke run never overwrites a result).
+Full runs write `_output/<idea>/full/verdict.json`; quick runs write
+`_output/<idea>/quick/verdict.json` (so a smoke run never overwrites a result).
 Written for exits 0, 1, 3 and 4 (exit 2 happens before the flow starts).
 Flows built on the pipeline engine (rule 8) get this for free, including an
 `ERROR` verdict when a stage crashes.

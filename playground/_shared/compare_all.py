@@ -57,8 +57,10 @@ def main(argv):
             print(f"######## {d.name}: exit {proc.returncode}", flush=True)
 
     rows = []
+    out_dir = PLAYGROUND / "_output"
     for d in ideas():
-        files = [f for f in (d / "reports" / "verdict.json", d / "reports" / "quick" / "verdict.json")
+        idea_out = out_dir / d.name
+        files = [f for f in (idea_out / "full" / "verdict.json", idea_out / "quick" / "verdict.json")
                  if f.is_file()]
         if not files:
             rows.append((d.name, "NO VERDICT (not run)", "-", "-", "-", "-"))
