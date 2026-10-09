@@ -1,0 +1,30 @@
+{
+  "fingerprint": "5bb98a04c7267c6e",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\full\\02_audit\\camera_frame_audit.md",
+        "cam_frame_headroom_mean": 2.7643715036631136
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "camera_frame_mean_headroom_pct": 2.764
+      }
+    },
+    "reaudit": {
+      "outputs": {
+        "reaudit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\full\\03_reaudit\\reaudit_report.md",
+        "learnable": true
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "idea": "02_view_depth_shift",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "wide-band view-depth headroom >= 1 % over SAH (audit), then a trained depth-shift model beating SAH and the best constant shift on 3 seeds (finalized in stage 'eval')",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "narrow_band_mean_headroom_pct": -2.728,
+    "wide_band_mean_headroom_pct": -2.578
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": null,
+  "detail": "stopped early: wide-band headroom < 1.0 % (NOTHING TO LEARN)",
+  "finished_utc": "2026-10-09T04:56:27+00:00"
+}

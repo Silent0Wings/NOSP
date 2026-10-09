@@ -1,0 +1,116 @@
+{
+  "fingerprint": "55b93eaf94da83d4",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\02_audit\\camera_frame_audit.md",
+        "cam_frame_headroom_mean": 5.255314583377913
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "camera_frame_mean_headroom_pct": 5.255
+      }
+    },
+    "reaudit": {
+      "outputs": {
+        "reaudit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\03_reaudit\\reaudit_report.md",
+        "learnable": true
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "train": {
+      "outputs": {
+        "predictions": {
+          "1337": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\seed1337\\camera_frame_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\seed1337\\camera_frame_predictions_cap_holdout.csv"
+          },
+          "2024": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\seed2024\\camera_frame_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\seed2024\\camera_frame_predictions_cap_holdout.csv"
+          }
+        }
+      },
+      "seconds": 40.4,
+      "metrics": {}
+    },
+    "eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "seed": 1337,
+            "split": "interleaved",
+            "eta_a": -114999.13256242256,
+            "eta_b": -114999.13256242256,
+            "model": 0.9707875027195637,
+            "const": 0.9749547839164734,
+            "oracle": 0.9653016924858093,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\05_eval\\seed1337_interleaved.md"
+          },
+          {
+            "seed": 1337,
+            "split": "cap_holdout",
+            "eta_a": -114999.14000099845,
+            "eta_b": -114999.14000099845,
+            "model": 0.9701030017661737,
+            "const": 0.9749547839164734,
+            "oracle": 0.9653016924858093,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\05_eval\\seed1337_cap_holdout.md"
+          },
+          {
+            "seed": 2024,
+            "split": "interleaved",
+            "eta_a": -54165.69835868569,
+            "eta_b": -54165.69835868569,
+            "model": 0.9736968425789169,
+            "const": 0.9780662059783936,
+            "oracle": 0.9683823585510254,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\05_eval\\seed2024_interleaved.md"
+          },
+          {
+            "seed": 2024,
+            "split": "cap_holdout",
+            "eta_a": -54165.6801794546,
+            "eta_b": -54165.6801794546,
+            "model": 0.9730101565764638,
+            "const": 0.9780662059783936,
+            "oracle": 0.9683823585510254,
+            "passed": false,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\05_eval\\seed2024_cap_holdout.md"
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 4,
+          "report": "06_summary/m2_gate_summary.md",
+          "detail": "every seed x split must clear eta >= 0.85"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "meanEta_interleaved": -84582.4155,
+        "modelC_over_CSAH_interleaved": 0.97224,
+        "meanEta_cap_holdout": -84582.4101,
+        "modelC_over_CSAH_cap_holdout": 0.97156
+      }
+    }
+  }
+}

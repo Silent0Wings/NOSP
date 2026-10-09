@@ -12,11 +12,17 @@ from statistics import mean, pstdev
 import numpy as np
 
 IDEA = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(IDEA.parent / "_shared"))
-import stages as S  # noqa: E402
-import flow_common as fc  # noqa: E402
-from pipeline import GateFailed, Params, Pipeline, Stage  # noqa: E402
-import dataset_preprocessor as dp  # noqa: E402  (tools/training, on sys.path via flow_common)
+_shared = IDEA.parent / "_shared"
+_training = IDEA.parents[1] / "tools" / "training"
+if str(_shared) not in sys.path:
+    sys.path.insert(0, str(_shared))
+if str(_training) not in sys.path:
+    sys.path.insert(0, str(_training))
+
+import stages as S  # type: ignore # noqa: E402
+import flow_common as fc  # type: ignore # noqa: E402
+from pipeline import GateFailed, Params, Pipeline, Stage  # type: ignore # noqa: E402
+import dataset_preprocessor as dp  # type: ignore # noqa: E402
 
 try:
     import torch
