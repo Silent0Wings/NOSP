@@ -67,10 +67,12 @@ EXECUTION PROTOCOL (STAGE-BY-STAGE)
    Register test targets in CMakeLists.txt.
 
 ### Step 3: Compile & Validate
-1. Configure and build via CMake:
+1. Configure and build via CMake presets (`CMakePresets.json`). `release` builds into the canonical `build/`;
+   any other or isolated build goes under `build-variants/<name>/` — never a new root-level `build-*` folder:
    ```powershell
-   cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
-   cmake --build build --config Release
+   cmake --preset release
+   cmake --build --preset release
+   # isolated build for a task:  cmake --preset release -B build-variants/<task-name>
    ```
 2. Run test verification via CTest:
    ```powershell

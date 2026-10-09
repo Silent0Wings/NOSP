@@ -7,7 +7,7 @@
 
 ## Sub-Category Index
 
-- [ambiguity_user_task.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity_user_task.md) — Architectural Ambiguities & Design Decisions
+- [ambiguity_user_task.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_user_task.md) — Architectural Ambiguities & Design Decisions
 - [todo_camera_rig.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_camera_rig.md) — Orbit Camera Rig & Viewpoint Sampling
 - [todo_spatial_splitting.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_spatial_splitting.md) — Spatial Splitting & Ground Truth Slicing
 - [todo_models_ml.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_models_ml.md) — Neural Models & Machine Learning Pipeline
@@ -185,10 +185,10 @@ flowchart LR
     - `scripts/`: `monitor_subagents.ps1` (Developer utility script).
     - `scripts/dashboard/`: `dashboard.html` (Relocate or remove duplicate redirector once dashboard folder is unified).
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `move-root-onnx-scratch-scripts`: Move loose ONNX Python scripts into `tools/training/scratch/`.
+    - [x] `move-root-onnx-scratch-scripts`: Move loose ONNX Python scripts into `tools/training/scratch/`. **Resolved by deletion instead (user decision 2026-10-09):** the five dummy-Model-2-ONNX generators (`create_{correct,simple,torch,valid}_onnx.py`, `generate_dummy_onnx.py`) were superseded by `tools/training/export_model2_onnx.py`; recoverable from git history. `test_onnx_validation.py` was not in that request and is still at the root.
     - [ ] `relocate-downloaded-archives`: Move vendor zip files and installer executables into `external/archive/`.
-    - [ ] `relocate-root-ambiguity-doc`: Move `ambiguity_user_task.md` to `.ignore/todo/ambiguity/ambiguity_user_task.md` and verify inbound links.
-    - [ ] `relocate-root-agent-scripts`: Move `monitor_subagents.ps1` to `scripts/` or `.agents/scripts/`.
+    - [x] `relocate-root-ambiguity-doc`: (done 2026-10-09: root copy was byte-identical to the .ignore/todo/ one; duplicate deleted, survivor moved here) Move `ambiguity_user_task.md` to `.ignore/todo/ambiguity/ambiguity_user_task.md` and verify inbound links.
+    - [x] `relocate-root-agent-scripts`: Move `monitor_subagents.ps1` to `scripts/` or `.agents/scripts/`. **Resolved by deletion (user decision 2026-10-09):** it hard-coded three agent IDs from a finished run and had no reuse value.
     - [ ] `verify-root-sanctioned-files`: Ensure repository root contains only canonical files (`.gitignore`, `CMakeLists.txt`, `README.md`, `REFERENCES.md`).
   - **Done when:** repository root contains zero loose scratch scripts, zips, or installer executables.
 

@@ -3,6 +3,10 @@ build/
 build*/
 build-*/
 build_test/
+# build-variants/ holds every non-canonical build tree; only its README is tracked.
+!build-variants/
+build-variants/*
+!build-variants/README.md
 temp/
 bin/
 out/
@@ -103,3 +107,7 @@ Thumbs.db
 # Agent-harness session caches (raw tool-output dumps written by the harness;
 # never project artifacts). audit_20261006-182259, M3.
 .dsh/sessions/
+
+# Stray console captures / build logs at the repo root
+/*_out.txt
+/build-*_*.log

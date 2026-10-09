@@ -31,7 +31,12 @@
    - New experimental flows go here, not into `tools/training/` or `.ignore/`. Shared engine code (`src/`, `include/nosp/`, `tools/training/`) is reused in place, never copied into an idea folder.
    - A backlog entry that is an idea carries a `**Playground:**` line in `todo.md` naming its folder; work for that entry happens there.
 
-6. **`.ignore/` (Documentation & Scratch Planning)**
+6. **`build/` and `build-variants/` (Build Trees)**
+   - `build/` is the ONE canonical build (`cmake --preset release`); tools, tests and playground flows read `build/bin`.
+   - Every other build tree goes under `build-variants/<name>/`: a named preset (`debug`, `tracy`, `warnings-noerror` in `CMakePresets.json`) or a one-off isolated build via `cmake --preset release -B build-variants/<task-name>`, deleted when the task ends.
+   - **Never create `build-*` / `build_*` folders at the repository root.**
+
+7. **`.ignore/` (Documentation & Scratch Planning)**
    - Reserved exclusively for local task tracking (`.ignore/todo/`), implementation plans (`.ignore/implementation/`), benchmark result exports (`.ignore/benchmark_results/`), workflow prompts (`.ignore/WORKFLOW_PROMPTS.md`), and system architecture specifications (`.ignore/architectural_solution.md`).
    - Do not place production C++ code or runtime assets inside `.ignore/`.
 
