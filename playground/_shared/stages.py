@@ -37,7 +37,7 @@ def datagen(name: str = "dataset") -> Stage:
               (("shells" + shells.replace(",", "-")) if shells else "fixed")
         path = fc.ensure_dataset(CACHE / f"{tag}.nospds", views=p["views"], radius_scales=shells,
                                  rays=p["rays"], seed=p["datagen_seed"],
-                                 existing=ctx.dataset_override, log_dir=ctx.logs)
+                                 existing=ctx.dataset_override, log_dir=ctx.stage_dir)
         return {"dataset": str(path)}
     return Stage(name, fn, "multi-distance bunny dataset (shared cache)")
 
@@ -45,11 +45,11 @@ def datagen(name: str = "dataset") -> Stage:
 def headroom_audit(name: str = "audit", *, group_by_radius: bool = True,
                    stop_if_nothing_to_learn: bool = False) -> Stage:
     def fn(ctx: Context):
-        prefix = ctx.reports / "headroom_audit"
+        prefix = ctx.stage_dir / "headroom_audit"
         cmd = [fc.BIN / "nosp_headroom_audit.exe", "--dataset", ctx.out["dataset"], "--out", prefix]
         if group_by_radius:
             cmd.append("--group-by-radius")
-        proc = fc.run(cmd, log=ctx.logs / "audit.log", ok_codes=(0, 5))
+        proc = fc.run(cmd, log=ctx.stage_dir / "audit.log", ok_codes=(0, 5))
         md = Path(str(prefix) + ".md").read_text(encoding="utf-8")
         m = re.search(r"oracle gain vs best constant cell[^|]*\| (-?[\d.]+) %", md)
         if m:
@@ -71,10 +71,10 @@ def train_model1(splits: Dict[str, str], name: str = "train") -> Stage:
         for split, cfg in splits.items():
             cmd = [fc.PY, fc.TRAINING / "model1_generalizer.py", "--config", ctx.idea / cfg,
                    "--dataset", ctx.out["dataset"], "--seeds", seeds, "--strategy", split,
-                   "--out-dir", ctx.runs / "train" / split]
+                   "--out-dir", ctx.stage_dir / split]
             if ctx.p.get("epochs"):
                 cmd += ["--epochs", str(ctx.p["epochs"])]
-            proc = fc.run(cmd, cwd=fc.TRAINING, log=ctx.logs / f"train_{split}.log")
+            proc = fc.run(cmd, cwd=fc.TRAINING, log=ctx.stage_dir / f"train_{split}.log")
             dirs = re.findall(r"\[model1\] run dir: (.+)", proc.stdout)
             if len(dirs) != len(ctx.p["seeds"]):
                 raise fc.StepFailed(f"{split}: expected {len(ctx.p['seeds'])} run dirs, found {len(dirs)}")
@@ -87,12 +87,12 @@ def export_predictions(config: str, name: str = "export") -> Stage:
     def fn(ctx: Context):
         preds = {}
         for i, seed in enumerate(ctx.p["seeds"]):
-            out = ctx.runs / "predictions" / f"seed{seed}"
+            out = ctx.stage_dir / f"seed{seed}"
             fc.run([fc.PY, fc.TRAINING / "export_predictions.py", "--dataset", ctx.out["dataset"],
                     "--run-interleaved", ctx.out["run_dirs"]["interleaved"][i],
                     "--run-cap", ctx.out["run_dirs"]["cap_holdout"][i],
                     "--config", ctx.idea / config, "--outdir", out],
-                   cwd=fc.TRAINING, log=ctx.logs / f"export_seed{seed}.log")
+                   cwd=fc.TRAINING, log=ctx.stage_dir / f"export_seed{seed}.log")
             preds[str(seed)] = str(out)
         return {"predictions": preds}
     return Stage(name, fn, "export_predictions.py per seed")
@@ -119,13 +119,13 @@ def nosp_eval(required_eta: float, splits: List[str], name: str = "eval") -> Sta
         rows = []
         for seed in ctx.p["seeds"]:
             for split in splits:
-                report = ctx.reports / "eval" / f"seed{seed}_{split}.md"
+                report = ctx.stage_dir / f"seed{seed}_{split}.md"
                 report.parent.mkdir(parents=True, exist_ok=True)
                 proc = fc.run([fc.BIN / "nosp_eval.exe", "--dataset", ctx.out["dataset"],
                                "--predictions", Path(ctx.out["predictions"][str(seed)]) / f"m2_predictions_{split}.csv",
                                "--out", report, "--split-name", f"{split} seed={seed}",
                                "--required-eta", str(required_eta)],
-                              log=ctx.logs / f"eval_seed{seed}_{split}.log", ok_codes=(0, 1))
+                              log=ctx.stage_dir / f"eval_seed{seed}_{split}.log", ok_codes=(0, 1))
                 row = parse_eval_report(report)
                 row.update(seed=seed, split=split, passed=proc.returncode == 0)
                 rows.append(row)
@@ -159,11 +159,11 @@ def m2_summary(required_eta: float, splits: List[str], name: str = "summary") ->
                          f"model C/C_SAH {_fmt([r['model'] for r in sr])}")
             ctx.metrics[f"meanEta_{split}"] = round(mean([r["eta_a"] for r in sr]), 4)
             ctx.metrics[f"modelC_over_CSAH_{split}"] = round(mean([r["model"] for r in sr]), 5)
-        report = ctx.reports / "m2_gate_summary.md"
+        report = ctx.stage_dir / "m2_gate_summary.md"
         report.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines))
         return ctx.decide("PASS" if passed == len(rs) else "FAIL", passed=passed, total=len(rs),
-                          report=str(report.relative_to(ctx.idea)),
+                          report=report.relative_to(ctx.root).as_posix(),
                           detail=f"every seed x split must clear eta >= {required_eta}")
     return Stage(name, fn, "m2_gate_summary.md + PASS/FAIL decision")
 
@@ -175,10 +175,10 @@ def run_script(name: str, script: str, args: Callable[[Context], List], *,
     """Run an idea-local python script (path relative to the idea folder);
     if `report` is given, its stdout is saved to reports/<report>."""
     def fn(ctx: Context):
-        proc = fc.run([fc.PY, ctx.idea / script, *args(ctx)], log=ctx.logs / f"{name}.log")
+        proc = fc.run([fc.PY, ctx.idea / script, *args(ctx)], log=ctx.stage_dir / f"{name}.log")
         if report:
-            (ctx.reports / report).write_text(f"# {name}\n\n```\n{proc.stdout}```\n", encoding="utf-8")
-        return {f"{name}_report": str(ctx.reports / report) if report else None}
+            (ctx.stage_dir / report).write_text(f"# {name}\n\n```\n{proc.stdout}```\n", encoding="utf-8")
+        return {f"{name}_report": str(ctx.stage_dir / report) if report else None}
     return Stage(name, fn, doc or f"python {script}")
 
 
