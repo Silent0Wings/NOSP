@@ -1,0 +1,27 @@
+{
+  "label": "component-plugin-graph",
+  "title": "Component diagram: plugin graph",
+  "description": "Packages of components with solid (mounts) and dotted (registers) dependencies; suits architecture and dependency overviews.",
+  "tags": [
+    "component",
+    "architecture",
+    "dependency",
+    "package",
+    "plugin"
+  ],
+  "kind": "artifact",
+  "files": [
+    "diagram.puml"
+  ],
+  "command": [
+    "java",
+    "-jar",
+    "{skill}/plantuml-mit-1.2026.5.jar",
+    "-checkonly",
+    "{skill}/examples/component-plugin-graph/diagram.puml"
+  ],
+  "expected": {
+    "stdout": ""
+  },
+  "notes": "Give components aliases ([Name] as x) so the arrows stay short. skinparam componentStyle rectangle avoids the UML-2 icon clutter."
+}

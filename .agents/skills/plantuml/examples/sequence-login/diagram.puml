@@ -1,0 +1,23 @@
+@startuml
+title Login flow
+actor User
+participant "Web App" as Web
+participant "Auth Service" as Auth
+database "User DB" as DB
+
+User -> Web : submit credentials
+activate Web
+Web -> Auth : POST /login
+activate Auth
+Auth -> DB : find user by email
+DB --> Auth : user record
+alt password matches
+  Auth --> Web : 200 + session token
+  Web --> User : show dashboard
+else password wrong
+  Auth --> Web : 401
+  Web --> User : show error
+end
+deactivate Auth
+deactivate Web
+@enduml

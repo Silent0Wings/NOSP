@@ -1,0 +1,36 @@
+{
+  "directory": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\quick\\01_collect\\whole-view_both",
+  "out": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\quick\\03_plots",
+  "python": "C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\.venv\\Scripts\\python.exe",
+  "matplotlib": null,
+  "png": false,
+  "png_skipped_reason": "matplotlib unavailable in C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\.venv\\Scripts\\python.exe: No module named 'matplotlib'; PNG maps skipped, text tables/CSV/Markdown written instead",
+  "cellRows": 64,
+  "workloads": [
+    "W_cull",
+    "W_ray"
+  ],
+  "cells": [
+    0
+  ],
+  "slots": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "geometry": [
+    "cells.csv posX/posY/posZ (look direction towards the sampled-position centroid)"
+  ],
+  "files": [
+    "gradient_W_cull_d0.txt",
+    "gradient_W_cull_d1.txt",
+    "gradient_W_ray_d0.txt",
+    "gradient_W_ray_d1.txt",
+    "gradient_summary.md",
+    "win_share.csv"
+  ],
+  "notes": [
+    "matplotlib unavailable in C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\.venv\\Scripts\\python.exe: No module named 'matplotlib'; PNG maps skipped, text tables/CSV/Markdown written instead"
+  ]
+}

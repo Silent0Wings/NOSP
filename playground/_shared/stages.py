@@ -4,11 +4,16 @@ that differ between quick and full runs come from ctx.p (the flow's Params).
 
   datagen()                     dataset          (ctx.p: views, rays, shells, datagen_seed)
   headroom_audit()              audit_report, learnable
+  partitioner_gradient(variant, workload)  dataset, <name>_dir
+                                nosp_partitioner_gradient collection mode; ctx.p:
+                                radius_scales, directions, rays, look_offsets,
+                                look_azimuths, seed, smoke
   train_model1(splits)          run_dirs         (ctx.p: seeds, epochs)
   export_predictions(config)    predictions
   nosp_eval(required_eta, ...)  eval_results
   m2_summary(required_eta, ...) decides PASS/FAIL from eval_results
   run_script(name, script, ...) any idea-local python script, stdout -> report
+  repo_script(name, script, ...) any `tools/training/` script, stdout -> report
   not_implemented(name, doc)    ends the flow with INCOMPLETE
 
 Datasets are shared across ideas: identical datagen parameters reuse one file
@@ -20,7 +25,7 @@ import math
 import re
 from pathlib import Path
 from statistics import mean, pstdev
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Sequence
 
 import flow_common as fc
 from pipeline import Context, GateFailed, Incomplete, Stage
@@ -191,6 +196,26 @@ def m2_summary(required_eta: float, splits: List[str], name: str = "summary") ->
 
 # -- generic ---------------------------------------------------------------------
 
+def repo_script(name: str, script: str, args: Callable[[Context], List], *,
+                report: Optional[str] = None, doc: str = "",
+                ok_codes: Sequence[int] = (0,)) -> Stage:
+    """Run a script that lives in the SHARED training pipeline (`tools/training/`),
+    not in the idea folder. Same contract as `run_script`, but `script` is
+    resolved against `flow_common.TRAINING`, and `ok_codes` can admit a
+    non-zero exit that carries a decision (e.g. an eval script exiting 1 for a
+    measured gate FAIL) without aborting the flow with ERROR."""
+    def fn(ctx: Context):
+        proc = fc.run([fc.PY, fc.TRAINING / script, *args(ctx)],
+                      log=ctx.stage_dir / f"{name}.log", ok_codes=tuple(ok_codes))
+        (ctx.stage_dir / f"{name}_stdout.txt").write_text(proc.stdout or "", encoding="utf-8")
+        if report:
+            (ctx.stage_dir / report).write_text(f"# {name}\n\n```\n{proc.stdout}```\n",
+                                                encoding="utf-8")
+        return {f"{name}_report": str(ctx.stage_dir / report) if report else None,
+                f"{name}_exit": int(proc.returncode)}
+    return Stage(name, fn, doc or f"python tools/training/{script}")
+
+
 def run_script(name: str, script: str, args: Callable[[Context], List], *,
                report: Optional[str] = None, doc: str = "") -> Stage:
     """Run an idea-local python script (path relative to the idea folder);
@@ -207,3 +232,134 @@ def not_implemented(name: str, doc: str) -> Stage:
     def fn(ctx: Context):
         raise Incomplete(f"stage '{name}' not implemented yet: {doc}")
     return Stage(name, fn, f"NOT IMPLEMENTED: {doc}")
+
+
+# -- partitioner gradient (ideas 10-13) ------------------------------------------
+
+GRADIENT_BIN = "nosp_partitioner_gradient.exe"
+
+# Long options the collection call uses. They are reconciled against the tool's
+# --help before the run starts, so interface drift fails with the flag named
+# instead of the tool's "unknown argument" message.
+GRADIENT_COLLECT_FLAGS = ("--variant", "--workload", "--out", "--radius-scales", "--directions",
+                          "--rays", "--look-offsets", "--look-azimuths", "--seed", "--smoke")
+
+# A tool may document a "nothing to learn" exit code (the playground convention,
+# e.g. nosp_headroom_audit exits 5). It is admitted as a non-crash exit and the flow
+# turns it into a FAIL verdict instead of an ERROR.
+_NOTHING_TO_LEARN_PHRASE = r"nothing to learn"
+_NOTHING_TO_LEARN_WINDOW = 200
+
+
+def nothing_to_learn_codes(text: str) -> set:
+    """Exit codes `text` documents for a "nothing to learn" result.
+
+    Both orderings are accepted - "Exit codes: 0 ok, 5 nothing to learn" and
+    "nothing to learn: exit code 5" - and the number is only read when an "exit"
+    mention is nearby, so a success code on the same line is never mistaken for it.
+    """
+    codes = set()
+    for phrase in re.finditer(_NOTHING_TO_LEARN_PHRASE, text, re.IGNORECASE):
+        window = text[max(0, phrase.start() - _NOTHING_TO_LEARN_WINDOW):phrase.start()]
+        numbers = re.findall(r"\b(\d{1,3})\b", window)
+        if numbers and re.search(r"exit", window, re.IGNORECASE):
+            codes.add(int(numbers[-1]))
+            continue
+        tail = text[phrase.end():phrase.end() + 100]
+        after = re.search(r"exit\w*\s*(?:code)?\s*[:=]?\s*(\d{1,3})", tail, re.IGNORECASE)
+        if after:
+            codes.add(int(after.group(1)))
+    return codes
+
+
+def gradient_preflight(ctx: Context, name: str, flags: Sequence[str] = GRADIENT_COLLECT_FLAGS,
+                       exe: Optional[Path] = None) -> set:
+    """Check the partitioner-gradient tool before it is driven.
+
+    1. A missing binary is a loud `StepFailed` naming the binary and the command.
+    2. `--help` is captured into `<stage_dir>/<name>_help.txt` and every long option
+       in `flags` must appear there; a flag the tool does not document is a
+       `StepFailed` that lists the flags it does document.
+    3. Returns the exit codes `--help` documents for a "nothing to learn" result
+       (empty set when the tool documents none), so a flow can admit that code in
+       `ok_codes` and decide FAIL rather than aborting with ERROR.
+    """
+    exe = Path(exe) if exe is not None else fc.BIN / GRADIENT_BIN
+    if not exe.is_file():
+        raise fc.StepFailed(
+            f"{name}: the tool binary is missing: {exe} (expected after a Release build of "
+            f"nosp_partitioner_gradient). The flow tried to drive: {exe} {' '.join(flags)}")
+    help_log = ctx.stage_dir / f"{name}_help.txt"
+    try:
+        proc = fc.run([exe, "--help"], log=help_log, ok_codes=(0, 1, 2))
+    except fc.StepFailed as exc:
+        print(f"  [warning] {exe.name} --help failed ({exc}); flag reconciliation skipped",
+              flush=True)
+        return set()
+    text = (proc.stdout or "") + (proc.stderr or "")
+    if not text.strip():
+        print(f"  [warning] {exe.name} --help printed nothing; flag reconciliation skipped",
+              flush=True)
+        return set()
+    missing = [f for f in flags if f not in text]
+    if missing:
+        documented = sorted(set(re.findall(r"--[a-z0-9][a-z0-9-]*", text)))
+        raise fc.StepFailed(
+            f"{name}: {exe.name} --help does not document {missing}; this flow programs against "
+            f"the documented interface. Help text: {help_log}. Documented options: {documented}")
+    codes = nothing_to_learn_codes(text)
+    if codes:
+        print(f"  {exe.name} --help documents 'nothing to learn' exit code(s) {sorted(codes)}",
+              flush=True)
+    return codes
+
+
+def partitioner_gradient(variant: str, workload: str, name: str = "collect") -> Stage:
+    """Run `nosp_partitioner_gradient` in collection mode for one (variant, workload).
+
+    Sibling ideas 11 (mesh-chunks) and 12 (frustum-cells) reuse this unchanged: the
+    variant string is the only thing that differs, nothing here is whole-view specific.
+
+    Params (ctx.p): radius_scales ("0.4,0.6,1,2,4,8"), directions, rays, look_offsets
+    ("0" or "0,5,10"), look_azimuths, seed, smoke (True adds --smoke).
+
+    Outputs: `dataset` and `<name>_dir` (the collection directory holding
+    manifest.json, bucket_table.json, cells.csv, costs.csv and the .nospgrad
+    payload), `<name>_nothing_to_learn` (the tool used its documented "nothing to
+    learn" exit code) and `<name>_exit`.
+
+    `dataset` is set so verdict.json records the collection directory; a flow that
+    collects several variants reads the per-stage `<name>_dir` key instead and can
+    override `dataset` in the stage that decides.
+    """
+    def fn(ctx: Context):
+        p = ctx.p
+        smoke = bool(p.get("smoke"))
+        flags = list(GRADIENT_COLLECT_FLAGS)
+        if not smoke:
+            flags.remove("--smoke")
+        exe = fc.BIN / GRADIENT_BIN
+        ok_codes = gradient_preflight(ctx, name, flags, exe)
+        slug = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{variant}_{workload}")
+        out = ctx.stage_dir / slug
+        cmd: List = [exe, "--variant", variant, "--workload", workload, "--out", out]
+        for flag, key in (("--radius-scales", "radius_scales"), ("--directions", "directions"),
+                          ("--rays", "rays"), ("--look-offsets", "look_offsets"),
+                          ("--look-azimuths", "look_azimuths"), ("--seed", "seed")):
+            if p.get(key) is not None:
+                cmd += [flag, str(p[key])]
+        if smoke:
+            cmd.append("--smoke")
+        proc = fc.run(cmd, log=ctx.stage_dir / f"{name}.log",
+                      ok_codes=tuple(sorted({0, *ok_codes})))
+        nothing_to_learn = proc.returncode in ok_codes
+        expected = ("manifest.json", "bucket_table.json", "cells.csv", "costs.csv")
+        missing = [f for f in expected if not (out / f).is_file()]
+        if missing:
+            raise fc.StepFailed(
+                f"{name}: {exe.name} exited {proc.returncode} but {out} is missing {missing}; "
+                f"command: {' '.join(str(c) for c in cmd)}")
+        return {"dataset": str(out), f"{name}_dir": str(out),
+                f"{name}_nothing_to_learn": nothing_to_learn,
+                f"{name}_exit": int(proc.returncode)}
+    return Stage(name, fn, f"nosp_partitioner_gradient --variant {variant} --workload {workload}")

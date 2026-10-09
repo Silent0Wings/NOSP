@@ -1,0 +1,20 @@
+@startuml
+title Plugin dependency graph
+skinparam componentStyle rectangle
+
+package "Host" {
+  [Loader] as loader
+  [Commands] as commands
+  [Tools] as tools
+}
+package "Plugins" {
+  [Plan mode] as plan
+  [Compaction] as compaction
+}
+
+loader --> commands : mounts
+loader --> tools : mounts
+plan ..> commands : registers /plan
+plan ..> tools : registers exit_plan_mode
+compaction ..> commands : registers /compact
+@enduml

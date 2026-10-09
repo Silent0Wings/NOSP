@@ -1,0 +1,27 @@
+{
+  "variant": "frustum-cells",
+  "tiles": 4, "slices": 4, "spacing": "uniform",
+  "domain": "whole mesh (Stanford Bunny)",
+  "mesh": "C:/Users/silent/Github/NOSP-/external/3d/bunny.obj.txt",
+  "triangles": 4968,
+  "domainBounds": {"min": [-0.0943804, 0.0333099, -0.0616792], "max": [0.0607788, 0.186996, 0.0587146]},
+  "totalMemoryBytes": 518112,
+  "slots": [
+    {"slot": 0, "label": "bruteforce", "entrantId": 0},
+    {"slot": 1, "label": "flatbvh-sah-leaf4", "entrantId": 3},
+    {"slot": 2, "label": "flatbvh-sah-leaf8", "entrantId": 3},
+    {"slot": 3, "label": "flatbvh-sah-leaf16", "entrantId": 3},
+    {"slot": 4, "label": "pca-oriented", "entrantId": 8},
+    {"slot": 5, "label": "pca-oriented", "entrantId": 8}
+  ],
+  "excluded": [
+    {"label": "bvh-index", "entrantId": 1, "status": "uncounted", "reason": "vendored node set has no read-only accessor yet (plan_per_view_structure_selection.md Stage 1 Item 3); not substituted, not scored"},
+    {"label": "tinybvh", "entrantId": 2, "status": "uncounted", "reason": "vendored node set has no read-only accessor yet (plan_per_view_structure_selection.md Stage 1 Item 3); not substituted, not scored"},
+    {"label": "octree", "entrantId": 4, "status": "uncounted", "reason": "attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have"},
+    {"label": "uniform-grid", "entrantId": 5, "status": "uncounted", "reason": "the sparse hash stores no per-cell box (it is derived, and the adapter pads it at query time) and exposes no root, so there is nothing to count cells against"},
+    {"label": "kdtree", "entrantId": 6, "status": "uncounted", "reason": "indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable"},
+    {"label": "rtree", "entrantId": 7, "status": "uncounted", "reason": "vendored node set has no read-only accessor yet (plan_per_view_structure_selection.md Stage 1 Item 3); not substituted, not scored"},
+    {"label": "nosp-oracle", "entrantId": 9, "status": "uncounted", "reason": "view-dependent: built per pose, never cacheable, so never a label"},
+    {"label": "quadtree", "entrantId": 10, "status": "not_applicable", "reason": "2-D structure; neither W_ray nor W_cull is 2-D"}
+  ]
+}

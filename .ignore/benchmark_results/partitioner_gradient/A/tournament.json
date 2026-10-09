@@ -1,0 +1,28 @@
+{
+  "gate": "Gate 1",
+  "rows": [
+    {"variant": "A", "workload": "W_ray", "depthLevel": -1, "poses": 3072, "cells": 3072, "oracleCost": 41951766.400000, "globalBestCost": 41951836.000000, "netGainPct": 0.000166, "grossGainPct": 0.000166, "viewDependenceIndex": 0.011068, "flatShare": 0.999674, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_ray", "depthLevel": 0, "poses": 512, "cells": 0, "oracleCost": 20016792.400000, "globalBestCost": 20016792.400000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.011068, "flatShare": 0.999674, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_ray", "depthLevel": 1, "poses": 512, "cells": 0, "oracleCost": 13863482.400000, "globalBestCost": 13863482.400000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.011068, "flatShare": 0.999674, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_ray", "depthLevel": 2, "poses": 512, "cells": 0, "oracleCost": 5072387.600000, "globalBestCost": 5072387.600000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.011068, "flatShare": 0.999674, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_ray", "depthLevel": 3, "poses": 512, "cells": 0, "oracleCost": 1608492.800000, "globalBestCost": 1608492.800000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.011068, "flatShare": 0.999674, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_ray", "depthLevel": 4, "poses": 512, "cells": 0, "oracleCost": 797035.600000, "globalBestCost": 797035.600000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.011068, "flatShare": 0.999674, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_ray", "depthLevel": 5, "poses": 512, "cells": 0, "oracleCost": 593575.600000, "globalBestCost": 593645.200000, "netGainPct": 0.011724, "grossGainPct": 0.011724, "viewDependenceIndex": 0.011068, "flatShare": 0.999674, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_cull", "depthLevel": -1, "poses": 3072, "cells": 3072, "oracleCost": 15136828.000000, "globalBestCost": 15264768.000000, "netGainPct": 0.838139, "grossGainPct": 0.838139, "viewDependenceIndex": 0.104492, "flatShare": 0.898438, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_cull", "depthLevel": 0, "poses": 512, "cells": 0, "oracleCost": 2416188.000000, "globalBestCost": 2544128.000000, "netGainPct": 5.028835, "grossGainPct": 5.028835, "viewDependenceIndex": 0.104492, "flatShare": 0.898438, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_cull", "depthLevel": 1, "poses": 512, "cells": 0, "oracleCost": 2544128.000000, "globalBestCost": 2544128.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.104492, "flatShare": 0.898438, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_cull", "depthLevel": 2, "poses": 512, "cells": 0, "oracleCost": 2544128.000000, "globalBestCost": 2544128.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.104492, "flatShare": 0.898438, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_cull", "depthLevel": 3, "poses": 512, "cells": 0, "oracleCost": 2544128.000000, "globalBestCost": 2544128.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.104492, "flatShare": 0.898438, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_cull", "depthLevel": 4, "poses": 512, "cells": 0, "oracleCost": 2544128.000000, "globalBestCost": 2544128.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.104492, "flatShare": 0.898438, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "A", "workload": "W_cull", "depthLevel": 5, "poses": 512, "cells": 0, "oracleCost": 2544128.000000, "globalBestCost": 2544128.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.104492, "flatShare": 0.898438, "globalBestSlot": 0, "memoryBytes": 314608}
+  ],
+  "outcomes": [
+    {"variant": "A", "workload": "W_ray", "pooledNetGainPct": 0.000166, "nothingToLearn": true, "dropped": false},
+    {"variant": "A", "workload": "W_cull", "pooledNetGainPct": 0.838139, "nothingToLearn": false, "dropped": false}
+  ],
+  "recommendation": "W_cull",
+  "allNothingToLearn": false,
+  "variantSlotLabels": {
+    "A": ["bruteforce", "flatbvh-sah-leaf4", "flatbvh-sah-leaf8", "flatbvh-sah-leaf16"]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "variant": "whole-view",
+  "slots": [
+    {
+      "slot": 0,
+      "entrantId": 0,
+      "name": "BVHIndex",
+      "status": "Ok",
+      "reason": "",
+      "memoryBytes": 1048576
+    },
+    {
+      "slot": 1,
+      "entrantId": 3,
+      "name": "OctreeIndex",
+      "status": "Ok",
+      "reason": "",
+      "memoryBytes": 2097152
+    },
+    {
+      "slot": 2,
+      "entrantId": 5,
+      "name": "UniformGridIndex",
+      "status": "Ok",
+      "reason": "",
+      "memoryBytes": 3145728
+    },
+    {
+      "slot": 3,
+      "entrantId": 9,
+      "name": "BruteForceIndex",
+      "status": "Ok",
+      "reason": "",
+      "memoryBytes": 4194304
+    }
+  ],
+  "excluded": [
+    {
+      "entrantId": 99,
+      "name": "NospOracle",
+      "status": "Uncounted",
+      "reason": "view-dependent, built per pose"
+    },
+    {
+      "entrantId": 50,
+      "name": "GridCoarse",
+      "status": "NotApplicable",
+      "reason": "degenerate cell size"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "label": "state-lifecycle",
+  "title": "State diagram: session lifecycle",
+  "description": "Initial/final pseudo-states, a composite state with its own inner flow, and guarded transitions.",
+  "tags": [
+    "state",
+    "lifecycle",
+    "statechart",
+    "transition",
+    "composite"
+  ],
+  "kind": "artifact",
+  "files": [
+    "diagram.puml"
+  ],
+  "command": [
+    "java",
+    "-jar",
+    "{skill}/plantuml-mit-1.2026.5.jar",
+    "-checkonly",
+    "{skill}/examples/state-lifecycle/diagram.puml"
+  ],
+  "expected": {
+    "stdout": ""
+  },
+  "notes": "A composite state is state Name { ... } with its own [*] entry. For a state machine you also want to simulate, see the fsm skill."
+}

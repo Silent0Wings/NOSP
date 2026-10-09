@@ -1,0 +1,12 @@
+{
+  "fingerprint": "5a0e7e3ff544677c",
+  "stages": {
+    "layout_tests": {
+      "outputs": {
+        "layout_tests_summary": "frustum_cell_layout: 444400 checks, 0 failures"
+      },
+      "seconds": 20.8,
+      "metrics": {}
+    }
+  }
+}

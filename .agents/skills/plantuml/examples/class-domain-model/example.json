@@ -1,0 +1,27 @@
+{
+  "label": "class-domain-model",
+  "title": "Class diagram: domain model",
+  "description": "Classes with members and visibility, an enum, and the four relationship arrows (association with multiplicity, composition, reference).",
+  "tags": [
+    "class",
+    "domain",
+    "uml",
+    "enum",
+    "multiplicity"
+  ],
+  "kind": "artifact",
+  "files": [
+    "diagram.puml"
+  ],
+  "command": [
+    "java",
+    "-jar",
+    "{skill}/plantuml-mit-1.2026.5.jar",
+    "-checkonly",
+    "{skill}/examples/class-domain-model/diagram.puml"
+  ],
+  "expected": {
+    "stdout": ""
+  },
+  "notes": "*-- is composition (the part dies with the whole), --> is a plain association. Put multiplicities in quotes next to the class name."
+}

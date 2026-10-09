@@ -1,0 +1,4 @@
+﻿  collect                  pending  nosp_partitioner_gradient --variant whole-view --workload both
+  tournament               pending  nosp_partitioner_gradient --tournament -> tournament.md/json
+  plots                    pending  scripts/plot_partitioner_gradient.py -> gradient maps + tables
+  gate1_decision           pending  applies the Gate 1 rules to the measurements and decides

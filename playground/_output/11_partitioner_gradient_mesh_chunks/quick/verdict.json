@@ -1,0 +1,32 @@
+{
+  "idea": "11_partitioner_gradient_mesh_chunks",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Gate 1 (variant B rows): for every K in {2,3,4} and both workloads, net oracle gain with the chunk-box dispatch overhead charged >= 1 % on at least one depth level",
+  "passed": 0,
+  "total": 6,
+  "key_metrics": {
+    "layout_checks": 317446,
+    "layout_failures": 0,
+    "netGainPct_pooled_k2_W_ray": 0.00901,
+    "viewDepIndex_pooled_k2_W_ray": 0.050781,
+    "memoryBytes_k2": 538276,
+    "netGainPct_pooled_k2_W_cull": 0.0,
+    "viewDepIndex_pooled_k2_W_cull": 0.0,
+    "netGainPct_pooled_k3_W_ray": 0.071115,
+    "viewDepIndex_pooled_k3_W_ray": 0.183424,
+    "memoryBytes_k3": 538848,
+    "netGainPct_pooled_k3_W_cull": 0.0,
+    "viewDepIndex_pooled_k3_W_cull": 0.0,
+    "netGainPct_pooled_k4_W_ray": 0.097734,
+    "viewDepIndex_pooled_k4_W_ray": 0.205556,
+    "memoryBytes_k4": 539760,
+    "netGainPct_pooled_k4_W_cull": 0.0,
+    "viewDepIndex_pooled_k4_W_cull": 0.0
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\quick\\02_collection",
+  "report": "04_gate1_decision/gate1_decision.md",
+  "detail": "Gate 1 evaluated: every pair is NOTHING TO LEARN (net gain < 1% on every depth level); valid negative closing result per PLAYGROUND_RULES",
+  "finished_utc": "2026-10-09T19:37:15+00:00"
+}

@@ -1,0 +1,17 @@
+workload,depthLevel,cell,slot,entrantId,name,winCount,winShare,cellCount
+W_cull,0,0,0,0,bruteforce,6,0.375,16
+W_cull,0,0,1,3,flatbvh-sah-leaf4,0,0.0,16
+W_cull,0,0,2,3,flatbvh-sah-leaf8,0,0.0,16
+W_cull,0,0,3,3,flatbvh-sah-leaf16,10,0.625,16
+W_cull,1,0,0,0,bruteforce,16,1.0,16
+W_cull,1,0,1,3,flatbvh-sah-leaf4,0,0.0,16
+W_cull,1,0,2,3,flatbvh-sah-leaf8,0,0.0,16
+W_cull,1,0,3,3,flatbvh-sah-leaf16,0,0.0,16
+W_ray,0,0,0,0,bruteforce,0,0.0,16
+W_ray,0,0,1,3,flatbvh-sah-leaf4,16,1.0,16
+W_ray,0,0,2,3,flatbvh-sah-leaf8,0,0.0,16
+W_ray,0,0,3,3,flatbvh-sah-leaf16,0,0.0,16
+W_ray,1,0,0,0,bruteforce,5,0.3125,16
+W_ray,1,0,1,3,flatbvh-sah-leaf4,11,0.6875,16
+W_ray,1,0,2,3,flatbvh-sah-leaf8,0,0.0,16
+W_ray,1,0,3,3,flatbvh-sah-leaf16,0,0.0,16

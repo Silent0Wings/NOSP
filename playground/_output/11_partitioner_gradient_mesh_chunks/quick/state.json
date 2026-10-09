@@ -1,0 +1,413 @@
+{
+  "fingerprint": "91b332ce88d8cb19",
+  "stages": {
+    "layout_tests": {
+      "outputs": {
+        "layout_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\quick\\01_layout_tests\\layout_tests.md",
+        "layout_checks": 317446,
+        "layout_failures": 0
+      },
+      "seconds": 9.2,
+      "metrics": {
+        "layout_checks": 317446,
+        "layout_failures": 0
+      }
+    },
+    "collection": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\quick\\02_collection",
+        "collection_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\quick\\02_collection",
+        "collection_exit": 0
+      },
+      "seconds": 16.1,
+      "metrics": {}
+    },
+    "tournament": {
+      "outputs": {
+        "tournament_json": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\quick\\03_tournament\\tournament.json",
+        "tournament_md": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\quick\\03_tournament\\tournament.md",
+        "tournament": {
+          "gate": "Gate 1",
+          "rows": [
+            {
+              "variant": "k2",
+              "workload": "W_ray",
+              "depthLevel": -1,
+              "poses": 32,
+              "cells": 256,
+              "oracleCost": 239700.6,
+              "globalBestCost": 239722.2,
+              "netGainPct": 0.00901,
+              "grossGainPct": 0.009088,
+              "viewDependenceIndex": 0.050781,
+              "flatShare": 0.960938,
+              "globalBestSlot": 1,
+              "memoryBytes": 538276
+            },
+            {
+              "variant": "k2",
+              "workload": "W_ray",
+              "depthLevel": 0,
+              "poses": 16,
+              "cells": 128,
+              "oracleCost": 220498.6,
+              "globalBestCost": 220498.6,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 1,
+              "memoryBytes": 538276
+            },
+            {
+              "variant": "k2",
+              "workload": "W_ray",
+              "depthLevel": 1,
+              "poses": 16,
+              "cells": 128,
+              "oracleCost": 19202.0,
+              "globalBestCost": 19223.6,
+              "netGainPct": 0.112362,
+              "grossGainPct": 0.118684,
+              "viewDependenceIndex": 0.101562,
+              "flatShare": 0.921875,
+              "globalBestSlot": 1,
+              "memoryBytes": 538276
+            },
+            {
+              "variant": "k2",
+              "workload": "W_cull",
+              "depthLevel": -1,
+              "poses": 32,
+              "cells": 256,
+              "oracleCost": 1274112.0,
+              "globalBestCost": 1274112.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 538276
+            },
+            {
+              "variant": "k2",
+              "workload": "W_cull",
+              "depthLevel": 0,
+              "poses": 16,
+              "cells": 128,
+              "oracleCost": 637056.0,
+              "globalBestCost": 637056.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 538276
+            },
+            {
+              "variant": "k2",
+              "workload": "W_cull",
+              "depthLevel": 1,
+              "poses": 16,
+              "cells": 128,
+              "oracleCost": 637056.0,
+              "globalBestCost": 637056.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 538276
+            },
+            {
+              "variant": "k3",
+              "workload": "W_ray",
+              "depthLevel": -1,
+              "poses": 32,
+              "cells": 736,
+              "oracleCost": 315321.8,
+              "globalBestCost": 315546.2,
+              "netGainPct": 0.071115,
+              "grossGainPct": 0.075146,
+              "viewDependenceIndex": 0.183424,
+              "flatShare": 0.915761,
+              "globalBestSlot": 1,
+              "memoryBytes": 538848
+            },
+            {
+              "variant": "k3",
+              "workload": "W_ray",
+              "depthLevel": 0,
+              "poses": 16,
+              "cells": 368,
+              "oracleCost": 283675.4,
+              "globalBestCost": 283739.0,
+              "netGainPct": 0.022415,
+              "grossGainPct": 0.023104,
+              "viewDependenceIndex": 0.065217,
+              "flatShare": 0.964674,
+              "globalBestSlot": 1,
+              "memoryBytes": 538848
+            },
+            {
+              "variant": "k3",
+              "workload": "W_ray",
+              "depthLevel": 1,
+              "poses": 16,
+              "cells": 368,
+              "oracleCost": 31646.4,
+              "globalBestCost": 31807.2,
+              "netGainPct": 0.505546,
+              "grossGainPct": 0.688852,
+              "viewDependenceIndex": 0.30163,
+              "flatShare": 0.866848,
+              "globalBestSlot": 1,
+              "memoryBytes": 538848
+            },
+            {
+              "variant": "k3",
+              "workload": "W_cull",
+              "depthLevel": -1,
+              "poses": 32,
+              "cells": 736,
+              "oracleCost": 3674112.0,
+              "globalBestCost": 3674112.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 538848
+            },
+            {
+              "variant": "k3",
+              "workload": "W_cull",
+              "depthLevel": 0,
+              "poses": 16,
+              "cells": 368,
+              "oracleCost": 1837056.0,
+              "globalBestCost": 1837056.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 538848
+            },
+            {
+              "variant": "k3",
+              "workload": "W_cull",
+              "depthLevel": 1,
+              "poses": 16,
+              "cells": 368,
+              "oracleCost": 1837056.0,
+              "globalBestCost": 1837056.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 538848
+            },
+            {
+              "variant": "k4",
+              "workload": "W_ray",
+              "depthLevel": -1,
+              "poses": 32,
+              "cells": 1440,
+              "oracleCost": 392517.8,
+              "globalBestCost": 392901.8,
+              "netGainPct": 0.097734,
+              "grossGainPct": 0.117037,
+              "viewDependenceIndex": 0.205556,
+              "flatShare": 0.914583,
+              "globalBestSlot": 1,
+              "memoryBytes": 539760
+            },
+            {
+              "variant": "k4",
+              "workload": "W_ray",
+              "depthLevel": 0,
+              "poses": 16,
+              "cells": 720,
+              "oracleCost": 335794.0,
+              "globalBestCost": 335878.8,
+              "netGainPct": 0.025247,
+              "grossGainPct": 0.027943,
+              "viewDependenceIndex": 0.043056,
+              "flatShare": 0.961111,
+              "globalBestSlot": 1,
+              "memoryBytes": 539760
+            },
+            {
+              "variant": "k4",
+              "workload": "W_ray",
+              "depthLevel": 1,
+              "poses": 16,
+              "cells": 720,
+              "oracleCost": 56723.8,
+              "globalBestCost": 57023.0,
+              "netGainPct": 0.524701,
+              "grossGainPct": 1.215124,
+              "viewDependenceIndex": 0.368056,
+              "flatShare": 0.868056,
+              "globalBestSlot": 1,
+              "memoryBytes": 539760
+            },
+            {
+              "variant": "k4",
+              "workload": "W_cull",
+              "depthLevel": -1,
+              "poses": 32,
+              "cells": 1440,
+              "oracleCost": 7220160.0,
+              "globalBestCost": 7220160.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 539760
+            },
+            {
+              "variant": "k4",
+              "workload": "W_cull",
+              "depthLevel": 0,
+              "poses": 16,
+              "cells": 720,
+              "oracleCost": 3610080.0,
+              "globalBestCost": 3610080.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 539760
+            },
+            {
+              "variant": "k4",
+              "workload": "W_cull",
+              "depthLevel": 1,
+              "poses": 16,
+              "cells": 720,
+              "oracleCost": 3610080.0,
+              "globalBestCost": 3610080.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 539760
+            }
+          ],
+          "outcomes": [
+            {
+              "variant": "k2",
+              "workload": "W_ray",
+              "pooledNetGainPct": 0.00901,
+              "nothingToLearn": true,
+              "dropped": false
+            },
+            {
+              "variant": "k2",
+              "workload": "W_cull",
+              "pooledNetGainPct": 0.0,
+              "nothingToLearn": true,
+              "dropped": false
+            },
+            {
+              "variant": "k3",
+              "workload": "W_ray",
+              "pooledNetGainPct": 0.071115,
+              "nothingToLearn": true,
+              "dropped": false
+            },
+            {
+              "variant": "k3",
+              "workload": "W_cull",
+              "pooledNetGainPct": 0.0,
+              "nothingToLearn": true,
+              "dropped": false
+            },
+            {
+              "variant": "k4",
+              "workload": "W_ray",
+              "pooledNetGainPct": 0.097734,
+              "nothingToLearn": true,
+              "dropped": false
+            },
+            {
+              "variant": "k4",
+              "workload": "W_cull",
+              "pooledNetGainPct": 0.0,
+              "nothingToLearn": true,
+              "dropped": false
+            }
+          ],
+          "recommendation": "none",
+          "allNothingToLearn": true,
+          "variantSlotLabels": {
+            "k2": [
+              "bruteforce",
+              "flatbvh-sah-leaf4",
+              "flatbvh-sah-leaf8",
+              "flatbvh-sah-leaf16",
+              "pca-oriented",
+              "pca-oriented"
+            ],
+            "k3": [
+              "bruteforce",
+              "flatbvh-sah-leaf4",
+              "flatbvh-sah-leaf8",
+              "flatbvh-sah-leaf16",
+              "pca-oriented",
+              "pca-oriented"
+            ],
+            "k4": [
+              "bruteforce",
+              "flatbvh-sah-leaf4",
+              "flatbvh-sah-leaf8",
+              "flatbvh-sah-leaf16",
+              "pca-oriented",
+              "pca-oriented"
+            ]
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {}
+    },
+    "gate1_decision": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 6,
+          "report": "04_gate1_decision/gate1_decision.md",
+          "detail": "Gate 1 evaluated: every pair is NOTHING TO LEARN (net gain < 1% on every depth level); valid negative closing result per PLAYGROUND_RULES"
+        },
+        "gate1_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\quick\\04_gate1_decision\\gate1_decision.md",
+        "rowsComplete": true,
+        "allNothingToLearn": true
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "netGainPct_pooled_k2_W_ray": 0.00901,
+        "viewDepIndex_pooled_k2_W_ray": 0.050781,
+        "memoryBytes_k2": 538276,
+        "netGainPct_pooled_k2_W_cull": 0.0,
+        "viewDepIndex_pooled_k2_W_cull": 0.0,
+        "netGainPct_pooled_k3_W_ray": 0.071115,
+        "viewDepIndex_pooled_k3_W_ray": 0.183424,
+        "memoryBytes_k3": 538848,
+        "netGainPct_pooled_k3_W_cull": 0.0,
+        "viewDepIndex_pooled_k3_W_cull": 0.0,
+        "netGainPct_pooled_k4_W_ray": 0.097734,
+        "viewDepIndex_pooled_k4_W_ray": 0.205556,
+        "memoryBytes_k4": 539760,
+        "netGainPct_pooled_k4_W_cull": 0.0,
+        "viewDepIndex_pooled_k4_W_cull": 0.0
+      }
+    }
+  }
+}

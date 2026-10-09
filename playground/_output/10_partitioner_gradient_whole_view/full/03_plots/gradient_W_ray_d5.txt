@@ -1,0 +1,10 @@
+# whole-view_both — gradient map, workload W_ray, depth level 5, cell 0
+# 1024 pose cells | equirectangular (longitude x latitude) | geometry: cells.csv posX/posY/posZ (look direction towards the sampled-position centroid)
+# legend: x_00 = slot 0 (bruteforce) | x_01 = slot 1 (flatbvh-sah-leaf4) | x_02 = slot 2 (flatbvh-sah-leaf8) | x_03 = slot 3 (flatbvh-sah-leaf16)
+|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|
+|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|
+|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|
+|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|
+|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|
+|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|x_01|
+# bins with no strict majority: 0/72

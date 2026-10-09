@@ -1,0 +1,20 @@
+{
+  "gate": "Gate 1",
+  "rows": [
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": -1, "poses": 32, "cells": 32, "oracleCost": 160209.200000, "globalBestCost": 160209.200000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.156250, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": 0, "poses": 16, "cells": 0, "oracleCost": 156007.200000, "globalBestCost": 156007.200000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.156250, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_ray", "depthLevel": 1, "poses": 16, "cells": 0, "oracleCost": 4202.000000, "globalBestCost": 4202.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.156250, "flatShare": 1.000000, "globalBestSlot": 1, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": -1, "poses": 32, "cells": 32, "oracleCost": 154960.000000, "globalBestCost": 159008.000000, "netGainPct": 2.545784, "grossGainPct": 2.545784, "viewDependenceIndex": 0.312500, "flatShare": 0.687500, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": 0, "poses": 16, "cells": 0, "oracleCost": 75456.000000, "globalBestCost": 79504.000000, "netGainPct": 5.091568, "grossGainPct": 5.091568, "viewDependenceIndex": 0.312500, "flatShare": 0.687500, "globalBestSlot": 0, "memoryBytes": 314608},
+    {"variant": "whole-view_both", "workload": "W_cull", "depthLevel": 1, "poses": 16, "cells": 0, "oracleCost": 79504.000000, "globalBestCost": 79504.000000, "netGainPct": 0.000000, "grossGainPct": 0.000000, "viewDependenceIndex": 0.312500, "flatShare": 0.687500, "globalBestSlot": 0, "memoryBytes": 314608}
+  ],
+  "outcomes": [
+    {"variant": "whole-view_both", "workload": "W_ray", "pooledNetGainPct": 0.000000, "nothingToLearn": true, "dropped": false},
+    {"variant": "whole-view_both", "workload": "W_cull", "pooledNetGainPct": 2.545784, "nothingToLearn": false, "dropped": false}
+  ],
+  "recommendation": "W_cull",
+  "allNothingToLearn": false,
+  "variantSlotLabels": {
+    "whole-view_both": ["bruteforce", "flatbvh-sah-leaf4", "flatbvh-sah-leaf8", "flatbvh-sah-leaf16"]
+  }
+}

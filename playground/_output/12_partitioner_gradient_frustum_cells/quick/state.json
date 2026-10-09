@@ -1,0 +1,63 @@
+{
+  "fingerprint": "a64be4901d119d14",
+  "stages": {
+    "layout_tests": {
+      "outputs": {
+        "layout_tests_summary": "frustum_cell_layout: 444400 checks, 0 failures"
+      },
+      "seconds": 24.0,
+      "metrics": {}
+    },
+    "collect": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect",
+        "baseline_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\baseline_whole-view",
+        "config_dirs": {
+          "C_T2_S2_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T2_S2_uniform",
+          "C_T2_S2_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T2_S2_log",
+          "C_T2_S3_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T2_S3_uniform",
+          "C_T2_S3_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T2_S3_log",
+          "C_T2_S4_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T2_S4_uniform",
+          "C_T2_S4_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T2_S4_log",
+          "C_T4_S2_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T4_S2_uniform",
+          "C_T4_S2_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T4_S2_log",
+          "C_T4_S3_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T4_S3_uniform",
+          "C_T4_S3_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T4_S3_log",
+          "C_T4_S4_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T4_S4_uniform",
+          "C_T4_S4_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\02_collect\\C_T4_S4_log"
+        }
+      },
+      "seconds": 4.0,
+      "metrics": {}
+    },
+    "tournament": {
+      "outputs": {
+        "tournament_json": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\03_tournament\\tournament.json",
+        "tournament_md": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\quick\\03_tournament\\tournament.md"
+      },
+      "seconds": 0.1,
+      "metrics": {}
+    },
+    "gate1_decision": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 24,
+          "report": "04_gate1_decision/gate1_summary.md",
+          "detail": "rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -10.87% (best level -8.53%); W_cull: C_T2_S2_log pooled -63.30% (best level -44.11%)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "bestPooledNetGainPct_W_ray": -10.8698,
+        "bestLevelNetGainPct_W_ray": -8.5294,
+        "bestPooledNetGainPct_W_cull": -63.3037,
+        "bestLevelNetGainPct_W_cull": -44.1097,
+        "rowsComplete": 24,
+        "rowsExpected": 24,
+        "unionMissingTotal": 0
+      }
+    }
+  }
+}

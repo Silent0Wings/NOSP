@@ -1,0 +1,300 @@
+{
+  "fingerprint": "14c1c32b4a5ed7ab",
+  "stages": {
+    "collect": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+        "collect_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+        "collect_nothing_to_learn": false,
+        "collect_exit": 0
+      },
+      "seconds": 3184.3,
+      "metrics": {}
+    },
+    "tournament": {
+      "outputs": {
+        "tournament_json": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\02_tournament\\tournament.json",
+        "tournament_md": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\02_tournament\\tournament.md",
+        "tournament": {
+          "gate": "Gate 1",
+          "rows": [
+            {
+              "variant": "whole-view_both",
+              "workload": "W_ray",
+              "depthLevel": -1,
+              "poses": 6144,
+              "cells": 6144,
+              "oracleCost": 335679268.0,
+              "globalBestCost": 335679268.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 1,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_ray",
+              "depthLevel": 0,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 160127010.0,
+              "globalBestCost": 160127010.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 1,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_ray",
+              "depthLevel": 1,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 110849235.6,
+              "globalBestCost": 110849235.6,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 1,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_ray",
+              "depthLevel": 2,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 40682970.4,
+              "globalBestCost": 40682970.4,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 1,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_ray",
+              "depthLevel": 3,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 12940613.6,
+              "globalBestCost": 12940613.6,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 1,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_ray",
+              "depthLevel": 4,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 6343874.0,
+              "globalBestCost": 6343874.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 1,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_ray",
+              "depthLevel": 5,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 4735564.4,
+              "globalBestCost": 4735564.4,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 1,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_cull",
+              "depthLevel": -1,
+              "poses": 6144,
+              "cells": 6144,
+              "oracleCost": 30274246.0,
+              "globalBestCost": 30529536.0,
+              "netGainPct": 0.836207,
+              "grossGainPct": 0.836207,
+              "viewDependenceIndex": 0.104329,
+              "flatShare": 0.899089,
+              "globalBestSlot": 0,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_cull",
+              "depthLevel": 0,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 4832966.0,
+              "globalBestCost": 5088256.0,
+              "netGainPct": 5.01724,
+              "grossGainPct": 5.01724,
+              "viewDependenceIndex": 0.625977,
+              "flatShare": 0.394531,
+              "globalBestSlot": 0,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_cull",
+              "depthLevel": 1,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 5088256.0,
+              "globalBestCost": 5088256.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_cull",
+              "depthLevel": 2,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 5088256.0,
+              "globalBestCost": 5088256.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_cull",
+              "depthLevel": 3,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 5088256.0,
+              "globalBestCost": 5088256.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_cull",
+              "depthLevel": 4,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 5088256.0,
+              "globalBestCost": 5088256.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 314608
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_cull",
+              "depthLevel": 5,
+              "poses": 1024,
+              "cells": 1024,
+              "oracleCost": 5088256.0,
+              "globalBestCost": 5088256.0,
+              "netGainPct": 0.0,
+              "grossGainPct": 0.0,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
+              "globalBestSlot": 0,
+              "memoryBytes": 314608
+            }
+          ],
+          "outcomes": [
+            {
+              "variant": "whole-view_both",
+              "workload": "W_ray",
+              "pooledNetGainPct": 0.0,
+              "nothingToLearn": true,
+              "dropped": false
+            },
+            {
+              "variant": "whole-view_both",
+              "workload": "W_cull",
+              "pooledNetGainPct": 0.836207,
+              "nothingToLearn": false,
+              "dropped": false
+            }
+          ],
+          "recommendation": "W_cull",
+          "allNothingToLearn": false,
+          "variantSlotLabels": {
+            "whole-view_both": [
+              "bruteforce",
+              "flatbvh-sah-leaf4",
+              "flatbvh-sah-leaf8",
+              "flatbvh-sah-leaf16"
+            ]
+          }
+        }
+      },
+      "seconds": 0.7,
+      "metrics": {}
+    },
+    "plots": {
+      "outputs": {
+        "plots_status": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots\\plots_status.json",
+        "plots_png": true,
+        "plots_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots\\gradient_summary.md"
+      },
+      "seconds": 65.6,
+      "metrics": {}
+    },
+    "gate1_decision": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 2,
+          "report": "04_gate1_decision/gate1_summary.md",
+          "detail": "variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; survives Gate 1 on 1/2 workloads (W_cull), rows complete for both; recommended workload W_cull; rules from tournament.json; C++ tournament agreement match"
+        },
+        "gate1_summary": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\04_gate1_decision\\gate1_summary.md",
+        "gate1_rules": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\04_gate1_decision\\gate1_rules.json",
+        "gate1_rules_source": "tournament.json"
+      },
+      "seconds": 4.1,
+      "metrics": {
+        "netGainPct_pooled_W_ray": 0.0,
+        "netGainPct_pooled_W_cull": 0.836207,
+        "netGainPct_bestLevel_W_ray": 0.0,
+        "netGainPct_bestLevel_W_cull": 5.01724,
+        "viewDependence_pooled_W_ray": 0.0,
+        "viewDependence_pooled_W_cull": 0.104329,
+        "flatShare_pooled_W_ray": 1.0,
+        "flatShare_pooled_W_cull": 0.899089,
+        "survivingWorkloads": 1,
+        "bucketMemoryBytes": 314608
+      }
+    }
+  }
+}

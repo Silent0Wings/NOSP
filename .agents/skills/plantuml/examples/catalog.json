@@ -1,0 +1,58 @@
+{
+  "version": "1.0",
+  "skill": "plantuml",
+  "examples": {
+    "class-domain-model": {
+      "title": "Class diagram: domain model",
+      "description": "Classes with members and visibility, an enum, and the four relationship arrows (association with multiplicity, composition, reference).",
+      "tags": [
+        "class",
+        "domain",
+        "uml",
+        "enum",
+        "multiplicity"
+      ],
+      "kind": "artifact",
+      "path": "class-domain-model"
+    },
+    "component-plugin-graph": {
+      "title": "Component diagram: plugin graph",
+      "description": "Packages of components with solid (mounts) and dotted (registers) dependencies; suits architecture and dependency overviews.",
+      "tags": [
+        "component",
+        "architecture",
+        "dependency",
+        "package",
+        "plugin"
+      ],
+      "kind": "artifact",
+      "path": "component-plugin-graph"
+    },
+    "sequence-login": {
+      "title": "Sequence diagram: login flow",
+      "description": "Participants, actor and database, activation bars, and an alt/else branch. The fastest correct starting point for any request/response interaction.",
+      "tags": [
+        "sequence",
+        "interaction",
+        "login",
+        "alt",
+        "actor"
+      ],
+      "kind": "artifact",
+      "path": "sequence-login"
+    },
+    "state-lifecycle": {
+      "title": "State diagram: session lifecycle",
+      "description": "Initial/final pseudo-states, a composite state with its own inner flow, and guarded transitions.",
+      "tags": [
+        "state",
+        "lifecycle",
+        "statechart",
+        "transition",
+        "composite"
+      ],
+      "kind": "artifact",
+      "path": "state-lifecycle"
+    }
+  }
+}

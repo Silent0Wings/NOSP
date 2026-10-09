@@ -2,7 +2,8 @@
 
 **Feature Name:** `depth-and-plane-predictor`
 **Playground folder:** `playground/08_depth_and_plane_predictor/`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟡 In Progress — **Stage 1 complete; Stage 2 Items 1–3 complete. G1 is NOT decided:** the earlier "FAILED" result was measured with D ≥ 2 child planes replayed on the wrong sibling, and is withdrawn (audit `audits/audit_20261009-152922_Depth_And_Plane_Predictor_Idea_08.md`, B1; fixed 2026-10-09). A `full` run is pending. Items 4–7 (training, ONNX export, runtime predictor, eval CLI) are not implemented.
+**Frozen contract:** `.ignore/implementation/depthplane_frozen_contract.md` (authoritative for every interface below).
 **Type:** an alternative research approach. A new model ("Model 3") that, for each camera view, predicts **how deep to apply view-optimized splitting** (optionally per side) **and the split plane at every node of that budget**. It sits alongside Model 1 (root plane only) and Model 2 (memorized LUT); it does not replace them.
 **Target Files:**
 - `include/nosp/spatial/DepthPlaneLabeler.hpp`, `src/spatial/DepthPlaneLabeler.cpp` (new: label = argmin over budgets of tree cost + plane penalty)
@@ -84,26 +85,25 @@ If view-dependence matters, it may live in **how deep** to apply view-optimized 
 ## 4. Staged Implementation Breakdown
 
 ### Stage 1: Header Contracts & Data Structures
-- **Stage 1, Item 1:** `struct DepthBudget { std::uint8_t nearDepth, farDepth; };` (symmetric when equal) and `struct DepthPlaneLabel { DepthBudget best; std::array<float, 16> costByBudget; std::array<std::uint8_t, 16> planesByBudget; std::array<LabelNode, 7> nodes; std::uint8_t nodeCount; };`
-- **Stage 1, Item 2:** `DepthPlaneLabeler::Label(std::span<const Triangle>, const Camera3D&, std::span<const Ray>, const DepthPlaneConfig&) -> DepthPlaneLabel`.
-- **Stage 1, Item 3:** `.nospdp` v1: header (magic `NOSPDP\0\0`, version, budget mode, K, max nodes 7, Ct/Ci, CRC) + fixed-size records; Python mirror with an `itemsize` assert; provenance sidecar (reusing `DatasetProvenance` fields plus budget mode and λ grid).
-- **Stage 1, Item 4:** ONNX contract `assets/neural/nosp_model3_depth_plane.onnx`: input `camera_pose [B, 7]`; outputs `depth_logits [B, K]`, `node_axis_logits [B, 7, 3]`, `node_offset [B, 7]`, `node_present [B, 7]`; metadata `nosp.dataset_sha256`, `nosp.mesh_sha256`, `nosp.checkpoint_sha256`, `nosp.scene_source`, `nosp.budget_mode`.
-- **Stage 1, Item 5:** `FlatBVH SplitConstrainedBuilder::BuildWithSplitTree(std::span<const Triangle>, std::span<const PlaneNode> preorderPlanes, const BuildConfig&, BuildArena&)`, where `PlaneNode{ SplitPlane plane; bool present; }` uses the same child-slot contract as `BuildWithSplit` at every forced node.
+- **Stage 1, Item 1:** ✅ DONE. `DepthBudget` is folded into `DepthPlaneLabel` (`costByBudget[4]` + `planesByBudget[4]` + `bestBudgetByLambda[5]`); `LabelNode` became `DepthPlaneNode` with a fixed 153-entry `std::array` cost vector. Symmetric mode only (K = 4): the per-side alternative was dropped because idea 07 (`asymmetric-split-depth-experiment`), its only evidence, is a stub whose `run_flow.py` FABRICATES its numbers (`near_advantage = np.where(...)` is a hand-written constant, not a measurement). Claiming asymmetry from that would violate plan §1.3/§5. `budgetMode` is in the header so per-side can land later without a format break.
+- **Stage 1, Item 2:** ✅ DONE. `DepthPlaneLabeler::{LabelViewpoint, LabelViewpointWithCachedRays, BestBudget, RecomputeBestBudgets, PlanesForBudget}` in `include/nosp/spatial/DepthPlaneLabeler.hpp` + `src/spatial/DepthPlaneLabeler.cpp`.
+- **Stage 1, Item 3:** ✅ DONE. `.nospdp` v1 in `include/nosp/spatial/DepthPlaneDatasetFile.hpp` + `src/spatial/DepthPlaneDatasetFile.cpp`: 64-byte header, 628-byte node record, 4468-byte record, CRC32, strict read validation, provenance sidecar with `"complete": true` last. Python mirror: `tools/training/nosp_depthplane_schema.py` (asserts the same sizes).
+- **Stage 1, Item 4:** 🔴 NOT IMPLEMENTED. ONNX contract frozen in the contract doc §4 (`camera_pose [B,7]` → `depth_logits [B,4]`, `node_axis_logits [B,7,3]`, `node_offset [B,7]`, `node_present [B,7]`); no exporter exists yet.
+- **Stage 1, Item 5:** ✅ DONE. `SplitConstrainedBuilder::BuildWithSplitTree` + `PlaneNode` (node-local `{axis, t, present}`, so a label replays at runtime without world-space bounds). The `EmitSubtree` SAH cascade was extracted into a lambda so a degenerate FORCED node falls back to SAH **in place** (keeping the subtree) instead of being demoted to a leaf — the root-only path's single-leaf fallback is unchanged and still pinned by `BuildWithSplit`'s own tests. `BuildConfig` gained `minTriangleRatio` so the builder rejects the same skewed planes the labeler rejected.
 
 ### Stage 2: Core Algorithm & Implementation
-- **Stage 2, Item 1:** the labeler enumerates budgets, reusing the per-side `HierarchicalLabeler` from `asymmetric-split-depth-experiment`. One labelling pass at the max budget yields every smaller budget's tree as a prefix, so cost is O(1 label pass + K builds).
-- **Stage 2, Item 2:** collector integration (`--emit-depthplane`): thread pool + ordered writer + checkpoint/resume + provenance, the same contracts as `.nospds`.
-- **Stage 2, Item 3:** `nosp_headroom_audit --depthplane`: oracle vs best-fixed-depth vs best-fixed-(depth, planes) vs root-only vs SAH, per shell and pooled, for every λ in the grid; exit 5 when NOTHING TO LEARN for every λ.
-- **Stage 2, Item 4:** Model 3 + losses + training CLI (multi-seed: 1337 / 2024 / 7; splits `interleaved`, `cap_holdout`, `distance_holdout`), with early stopping on validation expected cost.
-- **Stage 2, Item 5:** ONNX export + contract validator + provenance stamping.
-- **Stage 2, Item 6:** `DepthPlanePredictor` (decode: depth = argmax or expected-cost argmin; nodes masked by depth; offsets clamped to [0.05, 0.95]) + `BuildWithSplitTree` + a controller slot.
-- **Stage 2, Item 7:** evaluation CLI (`nosp_eval --depthplane`): rows (a)–(g) of §1.2, fingerprint-bound, per shell and pooled.
+- **Stage 2, Item 1:** ✅ DONE. One greedy pass at `maxBudget` (via the existing `HierarchicalLabeler` machinery, with `minDepth = maxDepth = maxBudget` so the FOOTPRINT CLAMP cannot pre-decide the very choice the model is meant to learn), then the tree is remapped from the labeler's DFS-preorder into the FULL-BINARY-TREE slot table (node `s` → children `2s+1`, `2s+2`), which is what makes budget `D`'s forced set the prefix `{0 .. 2^D-2}`. Then **K independent builds and K measurements** — mandatory, not an optimization: a depth-3 tree with a forced prefix does not cost the same as a tree whose levels above `D` are untouched pure SAH.
+- **Stage 2, Item 2:** ✅ DONE (as `nosp_depthplane_datagen`, not `--emit-depthplane` on the flat collector: the depth label's record type, threads and file format are distinct enough that bolting it onto the `.nospds` writer would have meant two formats in one tool). `std::thread` pool + view-ordered emission so the output is byte-identical regardless of thread count; provenance sidecar; `--mesh`/`--views`/`--rays`/`--seed`/`--radius-scales`/`--max-budget`/`--threads`.
+- **Stage 2, Item 3:** ✅ DONE. `nosp_headroom_audit --depthplane` (`src/spatial/DepthPlaneAudit.cpp`), writing `.md` **and** `.json`, per shell and pooled, for every λ in the grid; exit 5 = NOTHING TO LEARN. **Result: pending a `full` run.** The first G1 numbers are withdrawn (B1 slot-side bug). The λ > 0 baseline (B2) and the shell-grouping tolerance were also fixed. The quick smoke run after the fixes is not a verdict: best fixed D = 3 at 0.936 × SAH; per-view gain ≤ 0.66 %.
+- **Stage 2, Item 4:** 🔴 NOT IMPLEMENTED (`train_model3.py`, `model3_depth_plane.py`, configs).
+- **Stage 2, Item 5:** 🔴 NOT IMPLEMENTED (`export_model3_onnx.py`).
+- **Stage 2, Item 6:** 🔴 NOT IMPLEMENTED (`DepthPlanePredictor`).
+- **Stage 2, Item 7:** 🔴 NOT IMPLEMENTED (`nosp_eval --depthplane`).
 
 ### Stage 3: Verification, Parity & Benchmarking
-- **Stage 3, Item 1:** C++ tests `tests/spatial/test_depth_plane_labeler.cpp`, `tests/neural/test_depth_plane_predictor.cpp` (CTest `depth_plane_labeler`, `depth_plane_predictor`); Python `tools/training/tests/test_model3_depth_plane.py`.
-- **Stage 3, Item 2:** allocation guard on predictor decode + `BuildWithSplitTree` after warm-up (`NOSP_EXPECT_NO_ALLOC`, with the documented copy-out budget).
-- **Stage 3, Item 3:** oracle parity vs brute force for predicted trees.
-- **Stage 3, Item 4:** runtime replay on scripted camera paths (`runtime-inference-replay-runner`): Model 3 vs Model 1 vs SAH, per frame, on identical rays, including inference and rebuild time.
+- **Stage 3, Item 1:** 🟡 PARTIAL. `tests/spatial/test_depth_plane_labeler.cpp` exists and PASSES (**3696 checks, 0 failures** after the 2026-10-09 B1 fix, registered as CTest `depth_plane_labeler`). New rows: replay (D = 2 children own exactly the triangles the labeler measured — this row fails 244 checks against the old mapping); prefix on 64 real bunny labels; argmin on 64 real bunny labels; bit-exact D = 1; audit λ consistency. It covers `budget_prefix_property`, `label_argmin_with_lambda`, `depth0_equals_sah`, `depth1_equals_root_only`, `build_with_split_tree_contract` (4 sub-cases incl. the R7 every-triangle-once sweep over all four budgets) and a bit-exact `dataset_roundtrip` including +infinity and CRC-corruption refusal. `tests/neural/test_depth_plane_predictor.cpp` and `tools/training/tests/test_model3_depth_plane.py` do not exist (their subjects are unimplemented).
+  - Regression evidence for the builder change: `nosp_builder_tests` PASS 466 checks, `nosp_hierarchical_label_tests` PASS 4455 checks, `nosp_evaluator_tests` PASS 575 checks — including "forced-sah-root parity: 24/24 (+n) and 24/24 (-n) poses reproduce SAH exactly".
+- **Stage 3, Items 2–4:** 🔴 NOT IMPLEMENTED (no predictor to guard, no predicted trees to check parity for, no replay runner).
 
 #### Heightened Test Protocol
 | HTP | Test | Exact assertion |

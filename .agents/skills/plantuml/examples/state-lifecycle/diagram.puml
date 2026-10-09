@@ -1,0 +1,19 @@
+@startuml
+title Session lifecycle
+[*] --> Idle
+
+state Idle
+state Running {
+  [*] --> Streaming
+  Streaming --> ToolCall : tool requested
+  ToolCall --> Streaming : result returned
+}
+state WaitingApproval
+
+Idle --> Running : user message
+Running --> WaitingApproval : approval needed
+WaitingApproval --> Running : approved
+WaitingApproval --> Idle : rejected
+Running --> Idle : turn ends
+Idle --> [*] : session closed
+@enduml

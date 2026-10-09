@@ -1,0 +1,21 @@
+[recursive-eval] run C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed1337: held-out views [2, 5, 10, 12, 20, 28, 36, 37, 38, 41, 43, 47] axisAccuracy_holdout=0.5714
+[recursive-eval]   evaluator reported 48 view(s)
+[recursive-eval]   view 2: cost_depth2=2822735.750000 cost_depth1=5509431.000000 ratio=0.512346
+[recursive-eval]   view 5: cost_depth2=3231315.000000 cost_depth1=5260313.500000 ratio=0.614282
+[recursive-eval]   view 10: cost_depth2=2772486.000000 cost_depth1=5081114.000000 ratio=0.545645
+[recursive-eval]   view 12: cost_depth2=3045579.250000 cost_depth1=4829409.500000 ratio=0.630632
+[recursive-eval]   view 20: cost_depth2=2236687.500000 cost_depth1=4314374.000000 ratio=0.518427
+[recursive-eval]   view 28: cost_depth2=2520668.500000 cost_depth1=4374330.500000 ratio=0.576241
+[recursive-eval]   view 36: cost_depth2=2883036.000000 cost_depth1=4672764.000000 ratio=0.616987
+[recursive-eval]   view 37: cost_depth2=3242189.750000 cost_depth1=5420792.500000 ratio=0.598103
+[recursive-eval]   view 38: cost_depth2=3399508.500000 cost_depth1=4766453.000000 ratio=0.713216
+[recursive-eval]   view 41: cost_depth2=3494525.000000 cost_depth1=5158034.000000 ratio=0.677492
+[recursive-eval]   view 43: cost_depth2=3496077.750000 cost_depth1=4989417.500000 ratio=0.700699
+[recursive-eval]   view 47: cost_depth2=2978360.000000 cost_depth1=4504441.500000 ratio=0.661205
+[recursive-eval] latency (levels=4, --latency-repeats=200): {"level": 4, "p99_us": 988.9, "mean_us": 616.674, "p50_us": 591.7, "samples": 200, "runtime": "onnx", "runtime_source": "reported by nosp_recursive_eval"}
+[recursive-eval] viewsImproved=12/12 meanRatio=0.613773 ratioOfSums=0.613496
+[recursive-eval] mean_ratio_vs_heuristic=0.971729 (reference, not gating)
+[recursive-eval] mean_ratio_vs_label=0.995358 (reference, not gating)
+[recursive-eval] axisAccuracy_holdout=0.571429 (mean over 1 run dir(s))
+[recursive-eval] report: C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\05_eval\recursive_gate_summary.md
+GATE: PASS — mean ratio 0.6138 (< 1.0 required)

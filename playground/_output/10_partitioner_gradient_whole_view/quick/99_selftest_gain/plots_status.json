@@ -1,0 +1,39 @@
+{
+  "directory": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\_selftest\\gain",
+  "out": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\quick\\99_selftest_gain",
+  "python": "C:\\Users\\silent\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+  "matplotlib": "3.11.1",
+  "png": true,
+  "png_skipped_reason": null,
+  "cellRows": 32,
+  "workloads": [
+    "W_cull",
+    "W_ray"
+  ],
+  "slots": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "geometry": [
+    "manifest.json:poses (matched by poseId)"
+  ],
+  "files": [
+    "gradient_W_cull_d0.png",
+    "gradient_W_cull_d0.txt",
+    "gradient_W_cull_d1.png",
+    "gradient_W_cull_d1.txt",
+    "gradient_W_ray_d0.png",
+    "gradient_W_ray_d0.txt",
+    "gradient_W_ray_d1.png",
+    "gradient_W_ray_d1.txt",
+    "gradient_summary.md",
+    "margin_W_cull_d0.png",
+    "margin_W_cull_d1.png",
+    "margin_W_ray_d0.png",
+    "margin_W_ray_d1.png",
+    "win_share.csv"
+  ],
+  "notes": []
+}

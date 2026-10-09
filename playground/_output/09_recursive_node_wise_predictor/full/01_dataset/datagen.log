@@ -1,0 +1,22 @@
+[datagen] mesh C:\Users\silent\Github\NOSP-\external/3d/bunny.obj.txt
+[datagen]   sha256 e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c  triangles 4968  vertices 2503
+[datagen] 16/288 views, 4.2 views/s, ETA 65s, mean headroom 2.5%
+[datagen] 32/288 views, 5.1 views/s, ETA 50s, mean headroom 2.2%
+[datagen] 48/288 views, 5.3 views/s, ETA 45s, mean headroom 1.9%
+[datagen] 64/288 views, 5.6 views/s, ETA 40s, mean headroom 1.7%
+[datagen] 80/288 views, 5.7 views/s, ETA 36s, mean headroom 1.5%
+[datagen] 96/288 views, 5.6 views/s, ETA 35s, mean headroom 1.4%
+[datagen] 112/288 views, 6.1 views/s, ETA 29s, mean headroom 1.3%
+[datagen] 128/288 views, 6.3 views/s, ETA 25s, mean headroom 1.2%
+[datagen] 144/288 views, 6.5 views/s, ETA 22s, mean headroom 1.2%
+[datagen] 160/288 views, 6.8 views/s, ETA 19s, mean headroom 1.2%
+[datagen] 176/288 views, 6.9 views/s, ETA 16s, mean headroom 1.1%
+[datagen] 192/288 views, 7.1 views/s, ETA 14s, mean headroom 1.1%
+[datagen] 208/288 views, 7.3 views/s, ETA 11s, mean headroom 1.1%
+[datagen] 224/288 views, 7.4 views/s, ETA 9s, mean headroom 1.2%
+[datagen] 240/288 views, 7.5 views/s, ETA 6s, mean headroom 1.2%
+[datagen] 256/288 views, 7.6 views/s, ETA 4s, mean headroom 1.2%
+[datagen] 272/288 views, 7.7 views/s, ETA 2s, mean headroom 1.2%
+[datagen] 288/288 views, 7.9 views/s, ETA 0s, mean headroom 1.2%
+[datagen] ok: file=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v48_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds views=288 skipped=0 records=288 crc32=0x7C04149F elapsed=36520.9 ms
+[datagen] provenance: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v48_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds.provenance.json

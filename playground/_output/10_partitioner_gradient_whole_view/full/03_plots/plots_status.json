@@ -1,0 +1,66 @@
+{
+  "directory": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+  "out": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots",
+  "python": "C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\.venv\\Scripts\\python.exe",
+  "matplotlib": "3.11.2",
+  "png": true,
+  "png_skipped_reason": null,
+  "cellRows": 12288,
+  "workloads": [
+    "W_cull",
+    "W_ray"
+  ],
+  "cells": [
+    0
+  ],
+  "slots": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "geometry": [
+    "cells.csv posX/posY/posZ (look direction towards the sampled-position centroid)"
+  ],
+  "files": [
+    "gradient_W_cull_d0.png",
+    "gradient_W_cull_d0.txt",
+    "gradient_W_cull_d1.png",
+    "gradient_W_cull_d1.txt",
+    "gradient_W_cull_d2.png",
+    "gradient_W_cull_d2.txt",
+    "gradient_W_cull_d3.png",
+    "gradient_W_cull_d3.txt",
+    "gradient_W_cull_d4.png",
+    "gradient_W_cull_d4.txt",
+    "gradient_W_cull_d5.png",
+    "gradient_W_cull_d5.txt",
+    "gradient_W_ray_d0.png",
+    "gradient_W_ray_d0.txt",
+    "gradient_W_ray_d1.png",
+    "gradient_W_ray_d1.txt",
+    "gradient_W_ray_d2.png",
+    "gradient_W_ray_d2.txt",
+    "gradient_W_ray_d3.png",
+    "gradient_W_ray_d3.txt",
+    "gradient_W_ray_d4.png",
+    "gradient_W_ray_d4.txt",
+    "gradient_W_ray_d5.png",
+    "gradient_W_ray_d5.txt",
+    "gradient_summary.md",
+    "margin_W_cull_d0.png",
+    "margin_W_cull_d1.png",
+    "margin_W_cull_d2.png",
+    "margin_W_cull_d3.png",
+    "margin_W_cull_d4.png",
+    "margin_W_cull_d5.png",
+    "margin_W_ray_d0.png",
+    "margin_W_ray_d1.png",
+    "margin_W_ray_d2.png",
+    "margin_W_ray_d3.png",
+    "margin_W_ray_d4.png",
+    "margin_W_ray_d5.png",
+    "win_share.csv"
+  ],
+  "notes": []
+}

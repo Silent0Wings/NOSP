@@ -1,0 +1,27 @@
+{
+  "label": "sequence-login",
+  "title": "Sequence diagram: login flow",
+  "description": "Participants, actor and database, activation bars, and an alt/else branch. The fastest correct starting point for any request/response interaction.",
+  "tags": [
+    "sequence",
+    "interaction",
+    "login",
+    "alt",
+    "actor"
+  ],
+  "kind": "artifact",
+  "files": [
+    "diagram.puml"
+  ],
+  "command": [
+    "java",
+    "-jar",
+    "{skill}/plantuml-mit-1.2026.5.jar",
+    "-checkonly",
+    "{skill}/examples/sequence-login/diagram.puml"
+  ],
+  "expected": {
+    "stdout": ""
+  },
+  "notes": "Declare participants first with aliases (as X), then use the alias in messages. Use --> for replies and alt/else/end for branches."
+}

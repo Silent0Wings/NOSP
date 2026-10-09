@@ -1,0 +1,32 @@
+@startuml
+title Order domain model
+skinparam classAttributeIconSize 0
+
+class Customer {
+  +id : UUID
+  +name : String
+  +placeOrder(items : List<Item>) : Order
+}
+class Order {
+  +id : UUID
+  +status : OrderStatus
+  +total() : Money
+}
+class OrderLine {
+  +quantity : int
+}
+class Item {
+  +sku : String
+  +price : Money
+}
+enum OrderStatus {
+  DRAFT
+  PLACED
+  SHIPPED
+}
+
+Customer "1" --> "0..*" Order : places
+Order "1" *-- "1..*" OrderLine : contains
+OrderLine "*" --> "1" Item : refers to
+Order --> OrderStatus
+@enduml

@@ -1,0 +1,73 @@
+{
+  "fingerprint": "0fb1513aba921f3b",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v48_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "hier-datagen": {
+      "outputs": {
+        "hier": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\02_hier-datagen\\trees.hier"
+      },
+      "seconds": 193.3,
+      "metrics": {
+        "hier_views": 48,
+        "hier_nodes": 720,
+        "hier_max_depth": 3,
+        "hier_bytes": 495040
+      }
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\03_audit\\headroom_audit.md",
+        "learnable": true
+      },
+      "seconds": 0.7,
+      "metrics": {
+        "audit_oracle_gain_vs_const_pct": 1.2236
+      }
+    },
+    "train": {
+      "outputs": {
+        "run_dirs": {
+          "1337": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\04_train\\seed1337"
+        }
+      },
+      "seconds": 23.6,
+      "metrics": {
+        "best_holdout_axis_accuracy_seed1337": 0.5714285714285714,
+        "final_loss_seed1337": 0.7985984683036804
+      }
+    },
+    "eval": {
+      "outputs": {
+        "eval_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\05_eval\\recursive_gate_summary.md",
+        "eval_text": "# Recursive node-wise predictor \u2014 depth gate report\n\nGate: **depth-2 recursive cost < depth-1 single-split root cost on held-out views** (mean ratio < 1.0 required).\n\n- hierarchical dataset: `C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\02_hier-datagen\\trees.hier`\n- mesh: `C:\\Users\\silent\\Github\\NOSP-\\external\\3d\\bunny.obj.txt`\n- run dirs: `C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\04_train\\seed1337`\n- measurer: `build/bin/nosp_recursive_eval.exe` (the cost is measured by the C++ `RecursiveTreeCost` on autoregressively predicted trees; this report only aggregates)\n\n## Per-view measured costs\n\n| run | view | cost_depth2 | cost_depth1 | ratio | improved | heuristic d2 (ref) | label d2 (ref) |\n|---|---|---|---|---|---|---|---|\n| `seed1337` | 2 | 2822735.750000 | 5509431.000000 | 0.512346 | yes | 3027510.000000 | 2852432.000000 |\n| `seed1337` | 5 | 3231315.000000 | 5260313.500000 | 0.614282 | yes | 3426733.500000 | 3679183.000000 |\n| `seed1337` | 10 | 2772486.000000 | 5081114.000000 | 0.545645 | yes | 2973864.000000 | 3213141.250000 |\n| `seed1337` | 12 | 3045579.250000 | 4829409.500000 | 0.630632 | yes | 3523057.750000 | 3125545.000000 |\n| `seed1337` | 20 | 2236687.500000 | 4314374.000000 | 0.518427 | yes | 3126255.750000 | 3032284.250000 |\n| `seed1337` | 28 | 2520668.500000 | 4374330.500000 | 0.576241 | yes | 2732958.000000 | 2542326.000000 |\n| `seed1337` | 36 | 2883036.000000 | 4672764.000000 | 0.616987 | yes | 2668353.000000 | 2372141.500000 |\n| `seed1337` | 37 | 3242189.750000 | 5420792.500000 | 0.598103 | yes | 3213001.750000 | 2970769.750000 |\n| `seed1337` | 38 | 3399508.500000 | 4766453.000000 | 0.713216 | yes | 3344598.500000 | 3513493.500000 |\n| `seed1337` | 41 | 3494525.000000 | 5158034.000000 | 0.677492 | yes | 3179472.750000 | 3474102.250000 |\n| `seed1337` | 43 | 3496077.750000 | 4989417.500000 | 0.700699 | yes | 3193264.000000 | 3586725.000000 |\n| `seed1337` | 47 | 2978360.000000 | 4504441.500000 | 0.661205 | yes | 2833806.000000 | 2372887.500000 |\n\n## Gate columns\n\n- `cost_depth2` (sum): 36123169.000000\n- `cost_depth1` (sum): 58880875.000000\n- mean of the per-view ratios: 0.613773\n- `ratioOfSums` (depth-2 sum / depth-1 sum): 0.613496\n- views improved over the baseline: 12\n- views compared: 12\n- per-view ratio range: 0.512346 .. 0.713216\n\n## Reference comparisons (not part of the gate)\n\nA depth-2 tree beats a depth-1 tree for almost any non-degenerate split, so the gate alone cannot tell a learned model from a trivial rule. These ratios put the model's depth-2 cost against two references measured the same way:\n\n- model / heuristic (longest axis, t = 0.5), mean per-view ratio: 0.971729\n- model / label tree (the labeler's own splits), mean per-view ratio: 0.995358\n\n## Held-out accuracy\n\n- held-out axis accuracy: 0.571429\n\n## Depth-latency budget\n\n- runtime: onnx (reported by nosp_recursive_eval)\n- D=4 inference P99: 988.900000 us (mean 616.674000 us; four Runs, one per level)\n- latency samples: 200\n\nBudget reference: `P99 < 0.2 ms` (`200 us`) for `levels = 4` is the measured target of the `depth-latency-budget` sub-task; the measurement is taken at depth 4 regardless of the gate's depth.\n\n## Verdict\n\n```\nGATE: PASS \u2014 mean ratio 0.6138 (< 1.0 required)\n```\n\n<!-- machine-readable; these six spellings appear nowhere else in this file, and the order is leak-proof for a newline-spanning numeric scan -->\nlatencyP99_us_D4: 988.9000\nmeanRatio: 0.6138\nviewsImproved: 12\nviewsTotal: 12\naxisAccuracy_holdout: 0.5714\nlatencyRuntime: onnx\n"
+      },
+      "seconds": 1.0,
+      "metrics": {}
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 1,
+          "total": 1,
+          "report": "gate_summary.md",
+          "detail": "depth-2 recursive cost ratio 0.6138 vs 1.0 on 12 held-out views"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "meanCostRatio_d2_d1": 0.6138,
+        "viewsImproved": 12.0,
+        "viewsTotal": 12.0,
+        "axisAccuracy_holdout": 0.5714,
+        "latencyP99_us_D4": 988.9
+      }
+    }
+  }
+}

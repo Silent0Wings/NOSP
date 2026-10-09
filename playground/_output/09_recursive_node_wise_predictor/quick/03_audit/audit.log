@@ -1,0 +1,3 @@
+nosp_headroom_audit: 36 views, oracle 0.95687 x SAH, best constant 0.99624 x SAH, random 1.01254 x SAH
+VERDICT: LEARNABLE -- the per-view oracle beats SAH by 4.313% and the best constant cell by 3.938% (>= 1.000% threshold)
+report: C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\quick\03_audit\headroom_audit.md / C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\quick\03_audit\headroom_audit.csv
