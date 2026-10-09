@@ -17,6 +17,159 @@
       "metrics": {
         "audit_oracle_gain_vs_const_pct": 1.2461
       }
+    },
+    "train": {
+      "outputs": {
+        "run_dirs": {
+          "interleaved": [
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\interleaved\\model1_generalizer_20261009-053747",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\interleaved\\model1_generalizer_20261009-053806",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\interleaved\\model1_generalizer_20261009-053823"
+          ],
+          "cap_holdout": [
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261009-053843",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261009-053956",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261009-054058"
+          ]
+        }
+      },
+      "seconds": 286.8,
+      "metrics": {}
+    },
+    "export": {
+      "outputs": {
+        "predictions": {
+          "1337": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\04_export\\seed1337",
+          "2024": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\04_export\\seed2024",
+          "7": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\04_export\\seed7"
+        }
+      },
+      "seconds": 6.6,
+      "metrics": {}
+    },
+    "eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "eta_pooled": -0.4112,
+            "cost_ratio": 1.00596,
+            "eta_a": -0.4112,
+            "eta_b": -0.0032,
+            "median_b": -0.0032,
+            "p10_b": -0.9802,
+            "model": 1.00596,
+            "const": 1.00019,
+            "oracle": 0.98791,
+            "seed": 1337,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.8727,
+            "cost_ratio": 1.01181,
+            "eta_a": -0.8727,
+            "eta_b": -0.2504,
+            "median_b": -0.2504,
+            "p10_b": -1.4493,
+            "model": 1.01181,
+            "const": 0.99525,
+            "oracle": 0.98704,
+            "seed": 1337,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.4002,
+            "cost_ratio": 1.0058,
+            "eta_a": -0.4002,
+            "eta_b": -0.0268,
+            "median_b": -0.0268,
+            "p10_b": -1.1401,
+            "model": 1.0058,
+            "const": 1.00019,
+            "oracle": 0.98791,
+            "seed": 2024,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.8769,
+            "cost_ratio": 1.01186,
+            "eta_a": -0.8769,
+            "eta_b": -0.2113,
+            "median_b": -0.2113,
+            "p10_b": -1.5,
+            "model": 1.01186,
+            "const": 0.99525,
+            "oracle": 0.98704,
+            "seed": 2024,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.502,
+            "cost_ratio": 1.00728,
+            "eta_a": -0.502,
+            "eta_b": -0.1132,
+            "median_b": -0.1132,
+            "p10_b": -1.3049,
+            "model": 1.00728,
+            "const": 1.00019,
+            "oracle": 0.98791,
+            "seed": 7,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_pooled": -1.2452,
+            "cost_ratio": 1.01685,
+            "eta_a": -1.2452,
+            "eta_b": -0.3333,
+            "median_b": -0.3333,
+            "p10_b": -1.8224,
+            "model": 1.01685,
+            "const": 0.99525,
+            "oracle": 0.98704,
+            "seed": 7,
+            "split": "cap_holdout",
+            "passed": false
+          }
+        ]
+      },
+      "seconds": 0.6,
+      "metrics": {}
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 6,
+          "report": "06_summary/m2_gate_summary.md",
+          "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "etaPooled_interleaved": -0.4378,
+        "costRatio_interleaved": 1.00635,
+        "etaPooled_cap_holdout": -0.9983,
+        "costRatio_cap_holdout": 1.01351
+      }
+    },
+    "knn_baseline": {
+      "outputs": {
+        "knn_baseline_report": null
+      },
+      "seconds": 3.0,
+      "metrics": {}
+    },
+    "direction_encoding": {
+      "outputs": {
+        "direction_encoding_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\08_direction_encoding\\direction_encoding.md"
+      },
+      "seconds": 32.6,
+      "metrics": {}
     }
   }
 }
