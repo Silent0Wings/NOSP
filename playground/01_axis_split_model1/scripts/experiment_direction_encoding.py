@@ -24,9 +24,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
+TRAINING = Path(__file__).resolve().parents[3] / "tools" / "training"
+if str(TRAINING) not in sys.path:
+    sys.path.insert(0, str(TRAINING))
 
 import dataset_preprocessor as dp
 from nosp_train.model1_architecture import Model1ResMLP
@@ -131,14 +131,16 @@ def train_one(records, stats, splits, seed: int) -> dict:
 
 
 def main() -> int:
-    global PATIENCE
+    global PATIENCE, EPOCHS
     p = argparse.ArgumentParser()
     p.add_argument("--dataset", required=True)
     p.add_argument("--seeds", default="1337,2024,7")
     p.add_argument("--strategy", default="interleaved", choices=("interleaved", "cap_holdout"))
     p.add_argument("--patience", type=int, default=PATIENCE)
+    p.add_argument("--epochs", type=int, default=EPOCHS)
     args = p.parse_args()
     PATIENCE = args.patience
+    EPOCHS = args.epochs
 
     header, records = dp.read_dataset(args.dataset)
     stats = dp.compute_norm_stats(records)

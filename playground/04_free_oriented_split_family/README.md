@@ -1,0 +1,20 @@
+# 04_free_oriented_split_family
+
+**Status: OPEN — not implemented.** `run_all.bat` exits 3.
+
+**Idea:** Score icosphere normals (L1: 21 hemisphere normals + the 3 world axes = 24) × 25 offsets, with angle diagnostics from the best normal to the world axes / camera forward / camera right-up / PCA axes
+
+- todo.md entry: `free-oriented-split-family`
+- Plan: `.ignore/implementation/plan_free_oriented_split_family.md`
+
+## Layout to use when implementing
+
+```
+run_all.bat          A-to-Z entry point (already wired; calls scripts/run_flow.py once it exists)
+scripts/run_flow.py  the flow: dataset -> audit -> train -> eval -> reports
+configs/             idea-specific configs
+data/  runs/         generated (git-ignored)
+reports/             results (tracked)
+```
+
+Reference implementation: `../01_axis_split_model1/`. Shared helpers: `../_shared/`.

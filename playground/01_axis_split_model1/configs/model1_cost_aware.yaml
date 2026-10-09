@@ -1,0 +1,40 @@
+# Experiment: Model 1 with the cost-aware loss (spec section 4.1)
+name: model1_cost_aware
+seed: 1337
+
+model:
+  kind: resmlp
+  hidden_width: 128
+  depth: 4
+  fourier_L: 6
+
+loss:
+  kind: expected_cost   # E[C]/C_best over the 153-candidate grid
+  tau: 0.5
+  lambda_offset: 1.0
+
+encoding:
+  enabled: true
+  L: 6
+  ablation: false
+
+split:
+  strategy: cap_holdout  # extrapolation testing (y > 0.7 cone)
+  cap_threshold: 0.7
+
+data:
+  dataset: .ignore/benchmark_results/m1_dataset_5000.nospds
+  batch_size: 64
+  distance_multiplier: 1.0
+  soft_label_tau: 0.5
+
+optim:
+  lr: 0.001
+  weight_decay: 0.0001
+  epochs: 200
+  patience: 30
+  monitor: val_expected_cost_ratio
+
+logging:
+  out_dir: runs
+  tensorboard: false

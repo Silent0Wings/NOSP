@@ -1,0 +1,51 @@
+# Playground — one folder per idea
+
+Each folder is one end-to-end idea we are testing. Its `run_all.bat` runs the
+whole flow A to Z (dataset → audit → train → eval → report) and writes
+everything inside that folder.
+
+```
+playground/
+  _shared/                  env.bat (paths + build/venv checks), flow_common.py (helpers)
+  NN_idea_name/
+    run_all.bat             A-to-Z entry point
+    README.md               idea, status, results
+    scripts/run_flow.py     the flow
+    configs/                idea-specific configs
+    data/  runs/            generated, git-ignored
+    reports/                results
+```
+
+Prerequisites: a Release build (`build/bin/`) and the training venv
+(`tools/training/.venv`). `_shared/env.bat` checks both and exits 2 if missing.
+
+Exit codes of `run_all.bat`: **0** flow complete, **1** a step failed,
+**2** environment missing, **3** flow not (fully) implemented yet.
+
+Shared engine code (C++ tools, `tools/training/`) is used in place, not
+copied into each folder. Idea folders own their scripts, configs, data,
+runs and reports.
+
+| Folder | Status | todo.md entry |
+|---|---|---|
+| `01_axis_split_model1` | **CLOSED** — M2 FAIL, frozen, runnable | `m2-rerun-on-bunny`, `model1-multidistance-accuracy-collapse` |
+| `02_view_depth_shift` | **OPEN** — steps 1-2 of 6 | `view-depth-shift-predictor`, `view-depth-camera-to-object-slide` |
+| `03_camera_frame_split_family` | open, empty | `camera-frame-split-family` |
+| `04_free_oriented_split_family` | open, empty | `free-oriented-split-family` |
+| `05_pca_split_family` | open, empty | `pca-split-family` |
+| `06_multi_level_mixed_family_labels` | open, empty | `multi-level-mixed-family-labels` |
+| `07_asymmetric_split_depth` | open, empty | `asymmetric-split-depth-experiment` |
+| `08_depth_and_plane_predictor` | open, empty | `depth-and-plane-predictor` |
+| `09_recursive_node_wise_predictor` | open, empty | `recursive-node-wise-predictor` |
+| `10_partitioner_gradient_whole_view` | open, empty | `partitioner-gradient-whole-view` |
+| `11_partitioner_gradient_mesh_chunks` | open, empty | `partitioner-gradient-mesh-chunks` |
+| `12_partitioner_gradient_frustum_cells` | open, empty | `partitioner-gradient-frustum-cells` |
+| `13_partitioner_gradient_algorithm_depth` | open, empty | `partitioner-gradient-algorithm-depth` |
+| `14_per_view_structure_selection` | open, empty | `per-view-structure-selection` |
+| `15_model2_learned_lut` | open, empty | `model2-learned-lut` |
+| `16_view_conditioned_parameter_predictor` | open, empty | `view-conditioned-parameter-predictor` |
+| `17_cross_mesh_generalization` | open, empty | `cross-mesh-generalization` |
+
+Not given folders (infrastructure or reporting, not a testable idea on its
+own): `split-family-registry`, `family-comparison-report`, the
+inference-cache entries (section K), engine/runtime entries.
