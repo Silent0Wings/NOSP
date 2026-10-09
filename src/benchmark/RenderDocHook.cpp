@@ -83,7 +83,7 @@ bool RenderDocHook::Initialize(const std::filesystem::path& captureDirectory) {
     }
 
     if (mod) {
-        auto getApi = reinterpret_cast<pRENDERDOC_GetAPI>(GetProcAddress(mod, "RENDERDOC_GetAPI"));
+        auto getApi = reinterpret_cast<pRENDERDOC_GetAPI>(reinterpret_cast<void*>(GetProcAddress(mod, "RENDERDOC_GetAPI")));
         if (getApi) {
             void* rdocApi = nullptr;
             if (getApi(eRENDERDOC_API_Version_1_5_0, &rdocApi) == 1 && rdocApi) {

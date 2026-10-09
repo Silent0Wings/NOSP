@@ -39,9 +39,12 @@
 //
 // Every test executable that includes this header must compile and link
 // tests/NoAllocTestHarness.cpp EXACTLY ONCE (the CMake test targets wire
-// this). Forgetting it fails at link time with an unresolved external naming
-// nosp::test::g_allocCount -- loud, not silent -- instead of silently
-// disabling allocation counting.
+// this). Forgetting it fails at link time with unresolved externals -- loud,
+// not silent -- instead of silently disabling allocation counting. With the
+// NOSP_EXPECT_NO_ALLOC helper set as it stands today, the linker names
+// nosp::test::ResetAllocCounters(), nosp::test::CaptureAllocSnapshot() and
+// nosp::test::g_failureCount; helpers added to the macro later would show up
+// in that diagnostic too.
 //
 // Each test executable owns exactly one main().
 //

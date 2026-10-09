@@ -129,7 +129,7 @@ int main(int argc, char** argv) {
     std::size_t targetDepth = 0;
     std::size_t maxDepth = bvh.MaxDepth();
 
-    Camera3D cam = { 0 };
+    Camera3D cam{};
     cam.position = { 80.0f, 60.0f, 80.0f };
     cam.target = { 0.0f, 0.0f, 0.0f };
     cam.up = { 0.0f, 1.0f, 0.0f };

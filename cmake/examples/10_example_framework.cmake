@@ -41,9 +41,15 @@ if(EXISTS "${_nosp_fw_dir}/StepPlayer.cpp"
 
     # `external` is on the include path because raylib is vendored/fetched there
     # and examples include <raylib.h> the same way the rest of the repository
-    # does.
+    # does. It is third-party and therefore SYSTEM (Stage 1 SYSTEM audit of
+    # plan_strict_warning_flags_enforcement): PUBLIC, so every consumer of this
+    # library also consumes it as SYSTEM and upstream diagnostics never enter
+    # the first-party warning budget. The repository's own include/ stays a
+    # normal include dir.
     target_include_directories(nosp_example_framework PUBLIC
         "${CMAKE_SOURCE_DIR}/include"
+    )
+    target_include_directories(nosp_example_framework SYSTEM PUBLIC
         "${CMAKE_SOURCE_DIR}/external"
     )
     target_link_libraries(nosp_example_framework PUBLIC raylib)

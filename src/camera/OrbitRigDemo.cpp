@@ -21,6 +21,7 @@
 
 #include "raylib.h"
 #include "raymath.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -106,6 +107,8 @@ int main(int argc, char** argv) {
     ModelHandle bunnyModel = BuildTriangleModel(tris, WHITE);
 
     int frameIdx = 0;
+    bool failed = false; // set in-loop; the exit code is decided AFTER teardown.
+
     while (!WindowShouldClose()) {
         HandleMouseOrbit(poses[active].camera);
 
@@ -137,7 +140,12 @@ int main(int argc, char** argv) {
         }
         if (regenerate) {
             poses = OrbitRig::Generate(bounds, params);
-            if (poses.empty()) return 1;
+            if (poses.empty()) {
+                // Never return from inside the windowed region: flag the
+                // failure and break so UnloadModel/CloseWindow still run.
+                failed = true;
+                break;
+            }
             if (active >= int(poses.size())) active = int(poses.size()) - 1;
             stats = OrbitRig::ComputeSamplingStats(poses);
         }
@@ -204,9 +212,14 @@ int main(int argc, char** argv) {
     }
 
     if (smokeFrames > 0 && smokeShotPath != nullptr) TakeScreenshot(smokeShotPath);
+    bunnyModel.Reset(); // explicit UnloadModel (RAII destructor becomes a no-op)
     CloseWindow();
 
-    if (smokeFrames > 0) {
+    // Single exit funnel: every in-loop failure leaves through the teardown
+    // above and only then reports non-zero.
+    if (failed) return 1;
+
+    if (!failed && smokeFrames > 0) {
         std::printf("SMOKE OK\n");
         std::fflush(stdout);
     }

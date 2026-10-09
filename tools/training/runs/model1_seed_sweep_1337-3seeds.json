@@ -1,0 +1,73 @@
+{
+  "seeds": [
+    1337,
+    2024,
+    7
+  ],
+  "axis_accuracy": {
+    "mean": 0.3844444444444444,
+    "std": 0.027591971158798773,
+    "min": 0.34555555555555556,
+    "max": 0.4066666666666667
+  },
+  "offset_mae": {
+    "mean": 0.14134019719229804,
+    "std": 0.007729142262837181,
+    "min": 0.13530048337247635,
+    "max": 0.15224997507201302
+  },
+  "expected_cost_ratio": {
+    "mean": 1.0570414534321537,
+    "std": 0.04834309326384126,
+    "min": 1.0215750980377196,
+    "max": 1.1253926637437608
+  },
+  "passing_seeds": 0,
+  "runs": [
+    {
+      "seed": 1337,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\runs\\model1_cost_aware_20261009-014154",
+      "epochs": 154,
+      "best_epoch": 124,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.4067 is not > 0.90",
+        "offset MAE 0.1353 is not < 0.05"
+      ],
+      "axis_accuracy": 0.4066666666666667,
+      "offset_mae": 0.13530048337247635,
+      "expected_cost_ratio": 1.0215750980377196,
+      "oracle_cost_ratio": 1.0144872257444593
+    },
+    {
+      "seed": 2024,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\runs\\model1_cost_aware_20261009-015127",
+      "epochs": 82,
+      "best_epoch": 52,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.4011 is not > 0.90",
+        "offset MAE 0.1365 is not < 0.05"
+      ],
+      "axis_accuracy": 0.4011111111111111,
+      "offset_mae": 0.13647013313240475,
+      "expected_cost_ratio": 1.1253926637437608,
+      "oracle_cost_ratio": 1.0154179382324218
+    },
+    {
+      "seed": 7,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\runs\\model1_cost_aware_20261009-015439",
+      "epochs": 124,
+      "best_epoch": 94,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.3456 is not > 0.90",
+        "offset MAE 0.1522 is not < 0.05"
+      ],
+      "axis_accuracy": 0.34555555555555556,
+      "offset_mae": 0.15224997507201302,
+      "expected_cost_ratio": 1.0241565985149808,
+      "oracle_cost_ratio": 1.0180123435126411
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "status": "complete",
+  "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\runs\\model1_cost_aware_20261009-015127",
+  "config_sha256": "0752ed576ec3070b79c8d4ce240adfc86e4201f00aa5adc8b504aab046bf995c",
+  "dataset_manifest": {
+    "path": "../../.ignore/benchmark_results/bunny_dataset_multidist.nospds",
+    "resolved_path": "C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\..\\..\\.ignore\\benchmark_results\\bunny_dataset_multidist.nospds",
+    "exists": true,
+    "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+    "bytes": 4104064,
+    "version": 2,
+    "record_count": 6000,
+    "crc32": "0xD3AD773E",
+    "provenance": {
+      "present": true,
+      "sha256": "0e1a858408b7de338095042bf8b8b6557030070cdd77f213c28fb49307109816",
+      "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+      "scene_geometry_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+      "scene_source": "file",
+      "triangle_count": 4968,
+      "parse_ok": true
+    }
+  },
+  "seed": {
+    "seed": 2024,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "monitor": "val_expected_cost_ratio",
+  "early_stopped": true,
+  "epochs_run": 82,
+  "best_epoch": 52,
+  "best_monitor_value": 1.015601401235543
+}

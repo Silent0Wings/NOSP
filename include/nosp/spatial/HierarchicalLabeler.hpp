@@ -61,19 +61,28 @@ inline constexpr std::uint32_t kInvalidLabelNode     = 0xFFFFFFFFu;
 /// The footprint thresholds are CONFIG FIELDS, not spec constants: the
 /// ambiguity decision fixes only the [1, 3] structure and the qualitative
 /// "small -> 1, large -> 3" mapping, while the ideal cut-offs in coverage
-/// space depend on fovy and orbit radius. Defaults below assume the
-/// standard 45-degree orbit rig; ClampDepth guarantees monotonicity and
-/// range-clamping regardless of their values.
+/// space depend on fovy and orbit radius. Defaults below are calibrated
+/// against the canonical Stanford Bunny 48-pose orbit rig (r = 0.30,
+/// rayGrid = 64, fovy = 45 deg; min = 0.540039, median = 0.579834,
+/// max = 0.610352). Under these defaults, 100% of the inspection orbit
+/// views land in D = 3 (footprint >= 0.30), properly treating the near-camera
+/// mesh as large instances, while reserving D = 1 (< 0.06) and D = 2 (< 0.30)
+/// for distant/small instances in scenes with variable camera distances.
+/// TestClampDepth asserts exact boundaries: 0.05 -> 1, 0.10 -> 2, 0.29 -> 2,
+/// 0.30 -> 3. ClampDepth guarantees monotonicity and range-clamping
+/// regardless of their values.
 struct HierarchicalLabelerConfig {
     std::uint32_t minDepth = kHierMinDepth;          ///< lower clamp (>= 1)
     std::uint32_t maxDepth = kHierMaxDepth;          ///< upper clamp (<= 3)
     std::uint32_t minLeafTriangles = kHierMinLeafTriangles; ///< N_Delta termination
     /// Root screen coverage (fraction of frustum rays penetrating the root
-    /// AABB) below which the tree clamps to D = minDepth.
+    /// AABB) below which the tree clamps to D = minDepth. TestClampDepth
+    /// asserts boundary: fp < 0.06 -> D=1, fp >= 0.06 -> D=2.
     float footprintSmallMax  = 0.06f;
     /// Coverage below which the tree uses minDepth + 1; at/above it expands
     /// to maxDepth. Small/distant instances land in the first band, large
-    /// near-camera instances in the last, per the spec decision.
+    /// near-camera instances in the last, per the spec decision. TestClampDepth
+    /// asserts boundary: fp < 0.30 -> D=2, fp >= 0.30 -> D=3.
     float footprintMediumMax = 0.30f;
     /// Degenerate-split-guard ratio, checked at EVERY level (a child that
     /// would starve its sibling becomes a leaf instead of a forced split).

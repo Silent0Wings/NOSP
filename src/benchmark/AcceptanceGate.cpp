@@ -5,6 +5,8 @@
 #include <iomanip>
 #include <sstream>
 
+#include <nlohmann/json.hpp>
+
 namespace nosp::benchmark {
 namespace {
 
@@ -176,6 +178,49 @@ std::string GateVerdict::GenerateMarkdownSummary() const {
     }
 
     return ss.str();
+}
+
+bool AcceptanceGate::ExportVerdictJson(const std::filesystem::path& path,
+                                        const GateVerdict& verdict) {
+    if (path.has_parent_path()) {
+        std::error_code ec;
+        std::filesystem::create_directories(path.parent_path(), ec);
+    }
+
+    nlohmann::json j;
+    j["backendName"] = verdict.backendName;
+    j["passed"] = verdict.passed;
+    j["status"] = verdict.passed ? "PASS" : "FAIL";
+
+    nlohmann::json jTrav;
+    jTrav["present"] = verdict.traversal.present;
+    jTrav["boxTests"] = verdict.traversal.boxTests;
+    jTrav["triTests"] = verdict.traversal.triTests;
+    jTrav["ct"] = verdict.traversal.ct;
+    jTrav["ci"] = verdict.traversal.ci;
+    jTrav["compositeCost"] = verdict.traversal.compositeCost;
+    jTrav["boxReductionPct"] = verdict.traversal.boxReductionPct;
+    jTrav["compositeReductionPct"] = verdict.traversal.compositeReductionPct;
+    jTrav["measuredMetric"] = verdict.traversal.measuredMetric;
+    j["traversal"] = jTrav;
+
+    nlohmann::json jRules = nlohmann::json::array();
+    for (const auto& r : verdict.ruleVerdicts) {
+        nlohmann::json jr;
+        jr["ruleName"] = r.ruleName;
+        jr["passed"] = r.passed;
+        jr["actualValue"] = r.actualValue;
+        jr["thresholdValue"] = r.thresholdValue;
+        jr["message"] = r.message;
+        jr["measuredOn"] = r.measuredOn;
+        jRules.push_back(jr);
+    }
+    j["rules"] = jRules;
+
+    std::ofstream out(path);
+    if (!out) return false;
+    out << j.dump(4);
+    return out.good();
 }
 
 bool AcceptanceGate::ExportVerdictMarkdown(const std::filesystem::path& path,

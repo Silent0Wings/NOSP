@@ -40,17 +40,32 @@ void PrintUsage() {
     std::fprintf(stderr,
                  "usage: nosp_datagen --out PATH [--mesh OBJ] [--views N] [--threads N]\n"
                  "                    [--rays M] [--steps K] [--radius R] [--seed S]\n"
-                 "                    [--checkpoint K] [--resume]\n"
+                 "                    [--radius-scales S1,S2,...] [--radius-range MIN:MAX\n"
+                 "                    --radius-dist log-uniform] [--radius-absolute]\n"
+                 "                    [--radius-seed S] [--checkpoint K] [--resume]\n"
                  "\n"
                  "  --out PATH       output .nospds file (required); PATH.provenance.json\n"
                  "                   is written beside it\n"
                  "  --mesh OBJ       mesh to collect on (default: the canonical Stanford Bunny,\n"
                  "                   SHA-256 verified). There is no synthetic-scene option.\n"
-                 "  --views N        orbit pose count (default 64)\n"
+                 "  --views N        orbit direction count (default 64): the pose count in\n"
+                 "                   Fixed/LogUniform mode, directions PER SHELL in Shells mode\n"
                  "  --threads N      worker threads, 0 = hardware (default 0)\n"
                  "  --rays M         M x M ray grid per view, clamped [16,128] (default 64)\n"
                  "  --steps K        candidate offset steps; schema v2 requires 50 (default 50)\n"
-                 "  --radius R       orbit radius, 0 = auto-fit (default 0)\n"
+                 "  --radius R       Fixed mode orbit radius, 0 = auto-fit (default 0); mutually\n"
+                 "                   exclusive with --radius-scales / --radius-range\n"
+                 "  --radius-scales S1,S2,...\n"
+                 "                   Shells mode: one shell per scale (of the auto-fit radius\n"
+                 "                   unless --radius-absolute); pose index = shell*views+direction\n"
+                 "  --radius-range MIN:MAX --radius-dist log-uniform\n"
+                 "                   LogUniform mode: --views poses, each at its own stratified\n"
+                 "                   log-uniform radius in [MIN, MAX] (scale units unless\n"
+                 "                   --radius-absolute)\n"
+                 "  --radius-absolute\n"
+                 "                   --radius-scales / --radius-range are absolute world-unit\n"
+                 "                   radii, not multiples of the auto-fit radius\n"
+                 "  --radius-seed S  LogUniform per-pose stratified-jitter seed (default 2027)\n"
                  "  --seed S         scene/orbit determinism seed (default 1337)\n"
                  "  --checkpoint K   records per checkpoint flush (default 16)\n"
                  "  --check-mesh     load the canonical Stanford Bunny, print its vertex and\n"
@@ -96,6 +111,36 @@ void PrintUsage() {
     return true;
 }
 
+/// "0.4,0.6,1,2,4,8" -> {0.4f, 0.6f, 1.0f, 2.0f, 4.0f, 8.0f}. Empty entries
+/// (e.g. a trailing comma) are rejected, never silently skipped.
+[[nodiscard]] bool ParseFloatList(const char* text, std::vector<float>& out) {
+    if (text == nullptr || *text == '\0') return false;
+    out.clear();
+    std::string s(text);
+    std::size_t start = 0;
+    while (start <= s.size()) {
+        const std::size_t comma = s.find(',', start);
+        const std::string tok = s.substr(start, comma == std::string::npos ? std::string::npos
+                                                                            : comma - start);
+        float v = 0.0f;
+        if (!ParseFloat(tok.c_str(), v)) return false;
+        out.push_back(v);
+        if (comma == std::string::npos) break;
+        start = comma + 1;
+    }
+    return !out.empty();
+}
+
+/// "0.4:8" -> (0.4f, 8.0f).
+[[nodiscard]] bool ParseFloatRange(const char* text, float& lo, float& hi) {
+    if (text == nullptr || *text == '\0') return false;
+    const std::string s(text);
+    const std::size_t colon = s.find(':');
+    if (colon == std::string::npos) return false;
+    return ParseFloat(s.substr(0, colon).c_str(), lo) &&
+           ParseFloat(s.substr(colon + 1).c_str(), hi);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -103,6 +148,9 @@ int main(int argc, char** argv) {
     bool outGiven = false;
     bool checkMeshOnly = false;
     std::string meshArg; // empty = canonical bunny
+    bool radiusScalesGiven = false;
+    bool radiusRangeGiven = false;
+    std::string radiusDistArg; // "" or "log-uniform"
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -156,6 +204,35 @@ int main(int argc, char** argv) {
             if (!v) return 3;
             if (!ParseFloat(v, cfg.orbitRadius)) {
                 std::fprintf(stderr, "[datagen] invalid --radius value: %s\n", v);
+                return 3;
+            }
+        } else if (arg == "--radius-scales") {
+            const char* v = needValue("--radius-scales");
+            if (!v) return 3;
+            if (!ParseFloatList(v, cfg.radiusScales)) {
+                std::fprintf(stderr, "[datagen] invalid --radius-scales value: %s\n", v);
+                return 3;
+            }
+            radiusScalesGiven = true;
+        } else if (arg == "--radius-range") {
+            const char* v = needValue("--radius-range");
+            if (!v) return 3;
+            if (!ParseFloatRange(v, cfg.radiusMin, cfg.radiusMax)) {
+                std::fprintf(stderr, "[datagen] invalid --radius-range value: %s (want MIN:MAX)\n", v);
+                return 3;
+            }
+            radiusRangeGiven = true;
+        } else if (arg == "--radius-dist") {
+            const char* v = needValue("--radius-dist");
+            if (!v) return 3;
+            radiusDistArg = v;
+        } else if (arg == "--radius-absolute") {
+            cfg.radiusAbsolute = true;
+        } else if (arg == "--radius-seed") {
+            const char* v = needValue("--radius-seed");
+            if (!v) return 3;
+            if (!ParseU64(v, cfg.radiusSeed)) {
+                std::fprintf(stderr, "[datagen] invalid --radius-seed value: %s\n", v);
                 return 3;
             }
         } else if (arg == "--seed") {
@@ -235,6 +312,36 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "[datagen] invalid --radius value: %g (must be >= 0)\n",
                      double(cfg.orbitRadius));
         return 3;
+    }
+
+    // --- Radius mode resolution (multi-distance-orbit-sampling.md §1.2) ----
+    // Exactly one of {--radius, --radius-scales, --radius-range} may select
+    // the distance-sampling mode; mixing them is a usage error, never a
+    // silent "last flag wins".
+    if (radiusScalesGiven && radiusRangeGiven) {
+        std::fprintf(stderr, "[datagen] --radius-scales and --radius-range are mutually exclusive\n");
+        return 3;
+    }
+    if (cfg.orbitRadius > 0.0f && (radiusScalesGiven || radiusRangeGiven)) {
+        std::fprintf(stderr, "[datagen] --radius cannot be combined with --radius-scales/--radius-range\n");
+        return 3;
+    }
+    if (radiusRangeGiven && radiusDistArg != "log-uniform") {
+        std::fprintf(stderr,
+                     "[datagen] --radius-range requires --radius-dist log-uniform (got %s)\n",
+                     radiusDistArg.empty() ? "nothing" : radiusDistArg.c_str());
+        return 3;
+    }
+    if (!radiusRangeGiven && !radiusDistArg.empty()) {
+        std::fprintf(stderr, "[datagen] --radius-dist requires --radius-range\n");
+        return 3;
+    }
+    if (radiusScalesGiven) {
+        cfg.radiusMode = nosp::camera::RadiusMode::Shells;
+    } else if (radiusRangeGiven) {
+        cfg.radiusMode = nosp::camera::RadiusMode::LogUniform;
+    } else {
+        cfg.radiusMode = nosp::camera::RadiusMode::Fixed;
     }
 
     // --- Scene: a real mesh file, identified by SHA-256 ----------------------

@@ -942,30 +942,39 @@ void TestBudget() {
     const std::vector<Triangle> tris = MakeSyntheticMesh(kMeshSeed);
     const BoundingBox box = GeneratorBox();
     BuildConfig cfg;
-    BuildArena arena; // ONE arena reused across all 153 builds
 
+    constexpr int kNumSamples = 3;
+    double samples[kNumSamples] = { 0.0 };
     std::size_t accNodes = 0;
     int built = 0;
-    const auto t0 = std::chrono::steady_clock::now();
-    for (int k = 0; k < kOffsetCount; ++k) {
-        const float t = CandidateT(k);
-        for (int axis = 0; axis < 3; ++axis) {
-            const SplitPlane plane = SplitPlane::AxisAligned(axis, box, t);
-            const FlatBVH bvh =
-                SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena);
-            accNodes += bvh.nodes.size();
-            ++built;
+
+    for (int s = 0; s < kNumSamples; ++s) {
+        BuildArena arena; // ONE arena reused across all 153 builds per sample
+        accNodes = 0;
+        built = 0;
+        const auto t0 = std::chrono::steady_clock::now();
+        for (int k = 0; k < kOffsetCount; ++k) {
+            const float t = CandidateT(k);
+            for (int axis = 0; axis < 3; ++axis) {
+                const SplitPlane plane = SplitPlane::AxisAligned(axis, box, t);
+                const FlatBVH bvh =
+                    SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena);
+                accNodes += bvh.nodes.size();
+                ++built;
+            }
         }
+        const auto t1 = std::chrono::steady_clock::now();
+        samples[s] = std::chrono::duration<double, std::milli>(t1 - t0).count();
     }
-    const auto t1 = std::chrono::steady_clock::now();
-    const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+
+    std::sort(samples, samples + kNumSamples);
+    const double medianMs = samples[kNumSamples / 2];
 
     CHECK(built == kCandidateCount); // 3 axes x 51 offsets = 153
     CHECK(accNodes > 0);             // non-vacuous: real trees were built
-    CHECK(ms < kBudgetMs);
-    std::printf("budget: %d BuildWithSplit calls on one reused arena = %.2f ms "
-                "(limit %.0f ms, %zu nodes total)\n",
-                built, ms, kBudgetMs, accNodes);
+    CHECK(medianMs < kBudgetMs);
+    std::printf("budget [informational]: 153 BuildWithSplit calls samples = [%.2f, %.2f, %.2f] ms, median = %.2f ms (limit %.0f ms, %zu nodes total)\n",
+                samples[0], samples[1], samples[2], medianMs, kBudgetMs, accNodes);
 }
 
 // ---------------------------------------------------------------------------

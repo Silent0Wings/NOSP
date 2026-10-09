@@ -315,11 +315,7 @@ Options ParseOptions(int argc, char** argv) {
             }
         } else if (hasNext && std::strcmp(argv[i], "--smoke") == 0) {
             const long v = std::strtol(argv[++i], nullptr, 10);
-            if (v < 0) {
-                opts.ok = false;
-            } else {
-                opts.smokeFrames = v;
-            }
+            opts.smokeFrames = (v > 0) ? v : 1;
         } else if (hasNext && std::strcmp(argv[i], "--smoke-shot") == 0) {
             opts.smokeShot = argv[++i];
         } else {

@@ -202,7 +202,7 @@ void TestTriangleExtraction() {
     };
     
     // Non-indexed mesh (2 triangles)
-    Mesh m1 = {0};
+    Mesh m1{};
     m1.vertexCount = 6;
     m1.triangleCount = 2; // Explicitly set triangleCount
     float v_soup[18] = { 
@@ -215,7 +215,7 @@ void TestTriangleExtraction() {
     CHECK(tris1.size() == 2);
 
     // Indexed mesh
-    Mesh m2 = {0};
+    Mesh m2{};
     m2.vertexCount = 4;
     m2.triangleCount = 2;
     m2.vertices = vertices;
@@ -249,7 +249,7 @@ void TestTriangleExtraction() {
     }
 
     // Trailing vertices (5 vertices -> 1 triangle if triangleCount=0)
-    Mesh m3 = {0};
+    Mesh m3{};
     m3.vertexCount = 5;
     m3.triangleCount = 0;
     m3.vertices = vertices; // just use the same buffer
@@ -271,7 +271,8 @@ void TestModelHandle() {
 
     // 2. Move construction
     {
-        Model m = {0};
+        Model m{};
+        (void)m;
         m.meshCount = 1;
         // In a real environment, Model would have a valid mesh pointer if meshCount > 0
         // and UnloadModel would try to free it. 
@@ -282,7 +283,7 @@ void TestModelHandle() {
         // or accept that we can't test ownership destruction safely without a window.
         // HOWEVER, the requirement says: "assert the observable handle state".
         
-        Model m0 = {0}; // meshCount = 0
+        Model m0{}; // meshCount = 0
         ModelHandle h1(m0);
         CHECK(h1.Owns());
         CHECK(!h1.Valid()); // Valid() checks meshCount > 0
@@ -294,7 +295,7 @@ void TestModelHandle() {
 
     // 3. Move assignment
     {
-        Model m0 = {0};
+        Model m0{};
         ModelHandle h1(m0);
         ModelHandle h2;
         h2 = std::move(h1);
@@ -304,15 +305,16 @@ void TestModelHandle() {
 
     // 4. Release
     {
-        Model m0 = {0};
+        Model m0{};
         ModelHandle h(m0);
         Model r = h.Release();
+        (void)r;
         CHECK(!h.Owns());
     }
 
     // 5. Reset
     {
-        Model m0 = {0};
+        Model m0{};
         ModelHandle h(m0);
         // Note: Reset() calls UnloadModel. For meshCount=0, this should be a no-op or safe.
         h.Reset();

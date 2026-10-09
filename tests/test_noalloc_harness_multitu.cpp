@@ -64,9 +64,15 @@ int main() {
 
     // (c) Cross-TU detection: an allocation made in TU B must trip the gate
     // run in this TU. The macro's "ALLOCATION VIOLATION at ..." stderr line is
-    // EXPECTED here (see the file header comment).
+    // EXPECTED here (see the file header comment) and wrapped in a banner.
     const int fb = nosp::test::GetFailureCount();
+    std::fflush(stdout);
+    std::fprintf(stderr, "=== EXPECTED ALLOCATION VIOLATION BEGIN (check c) ===\n");
+    std::fflush(stderr);
     NOSP_EXPECT_NO_ALLOC(NospMultituAllocateOnce());
+    std::fflush(stdout);
+    std::fprintf(stderr, "=== EXPECTED ALLOCATION VIOLATION END ===\n");
+    std::fflush(stderr);
     if (nosp::test::GetFailureCount() == fb + 1) {
         std::printf("[PASS] (c) cross-TU detection: gate counted exactly one new violation\n");
     } else {

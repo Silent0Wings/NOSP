@@ -33,6 +33,9 @@ from nosp_schema import (  # noqa: E402
     BUNNY_TRIANGLE_COUNT,
     DATASET_RECORD_DTYPE,
     PROVENANCE_KEYS,
+    PROVENANCE_KEYS_BY_VERSION,
+    PROVENANCE_KEYS_V1,
+    PROVENANCE_KEYS_V2,
     ProvenanceError,
     load_nosp_dataset,
     load_nosp_dataset_with_provenance,
@@ -79,12 +82,15 @@ def _fixture_dataset(tmp_path: Path, n: int = 3) -> Path:
     return path
 
 
-def _sidecar_for(path: Path, **overrides) -> dict:
+def _sidecar_for(path: Path, format_version: int = 1, **overrides) -> dict:
+    """A minimal valid sidecar for `format_version` (1 or 2): exactly that
+    version's closed key set, so it round-trips through load_provenance
+    without spurious "unknown key" errors from the OTHER version's keys."""
     header, _ = load_nosp_dataset(path)
-    prov = {k: 0 for k in PROVENANCE_KEYS}
+    prov = {k: 0 for k in PROVENANCE_KEYS_BY_VERSION[format_version]}
     prov.update({
         "format": "nosp-dataset-provenance",
-        "format_version": 1,
+        "format_version": format_version,
         "complete": True,
         "tool": "test",
         "build_git_commit": "unknown",
@@ -96,6 +102,10 @@ def _sidecar_for(path: Path, **overrides) -> dict:
         "record_count": header.record_count,
         "payload_crc32": f"0x{header.payload_crc32:08X}",
     })
+    if format_version >= 2:
+        prov.update({"radius_mode": "fixed", "radius_absolute": False,
+                     "radius_scales_csv": "", "radius_min": 0.0, "radius_max": 0.0,
+                     "radius_seed": 0})
     prov.update(overrides)
     return prov
 
@@ -118,7 +128,38 @@ def test_loader_reads_sidecar(cxx_dataset):
 
 def test_cxx_key_order_matches_mirror(cxx_dataset):
     raw = json.loads(provenance_path(cxx_dataset).read_text(encoding="utf-8"))
-    assert tuple(raw.keys()) == PROVENANCE_KEYS
+    assert tuple(raw.keys()) == PROVENANCE_KEYS_V2  # nosp_datagen now writes v2
+    assert PROVENANCE_KEYS == PROVENANCE_KEYS_V2     # the "current version" alias agrees
+
+
+def test_v1_sidecar_still_loads_as_fixed(tmp_path):
+    # multi-distance-orbit-sampling.md §1.2: a v1 sidecar (no radius_* keys)
+    # must still load; downstream code treats a missing radius_mode as fixed.
+    path = _fixture_dataset(tmp_path)
+    _write_sidecar(path, _sidecar_for(path, format_version=1))
+    prov = load_provenance(path)
+    assert prov["format_version"] == 1
+    assert "radius_mode" not in prov
+    assert prov.get("radius_mode", "fixed") == "fixed"
+
+
+def test_v2_sidecar_with_radius_mode_loads(tmp_path):
+    path = _fixture_dataset(tmp_path)
+    _write_sidecar(path, _sidecar_for(path, format_version=2, radius_mode="shells",
+                                      radius_scales_csv="0.5,1,2"))
+    prov = load_provenance(path)
+    assert prov["format_version"] == 2
+    assert prov["radius_mode"] == "shells"
+    assert prov["radius_scales_csv"] == "0.5,1,2"
+
+
+def test_v1_sidecar_rejects_v2_keys(tmp_path):
+    path = _fixture_dataset(tmp_path)
+    prov = _sidecar_for(path, format_version=1)
+    prov["radius_mode"] = "fixed"  # a v2-only key smuggled into a v1 file
+    _write_sidecar(path, prov)
+    with pytest.raises(ProvenanceError, match="unknown"):
+        load_provenance(path)
 
 
 # --- negative -----------------------------------------------------------------

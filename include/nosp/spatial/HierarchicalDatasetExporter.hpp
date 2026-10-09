@@ -110,7 +110,8 @@ public:
     /// Invalid/empty labels are allowed and contribute nodeCount 0.
     [[nodiscard]] static bool Write(const std::filesystem::path& path,
                                     std::span<const HierarchicalExportView> views,
-                                    float ct = 1.0f, float ci = 1.2f);
+                                    float ct = 1.0f, float ci = 1.2f,
+                                    std::string* outError = nullptr);
 
     /// Strict reader mirroring DatasetFile::Read: validates magic, version,
     /// nodeRecordSize, candidateCount, exact file size, payload CRC32, THEN

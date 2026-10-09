@@ -10,6 +10,10 @@
 //     element the old element-wise loop miscounted.
 //   * NOSPNeuralIndex vs BruteForceIndex set-exact parity on 1k and 10k
 //     instances x 64 Fibonacci orbit frusta x view-depth on/off.
+//   * Camera paths (culling-camera-paths): byte-identical poses for the same
+//     seed, the fly-through actually culls on the 10k scene (mean visible
+//     fraction <= 0.5 with min < max), the orbit baseline stays ~fully
+//     visible, and set-exact parity holds on every frame of every path.
 //   * Zero allocation in the query + sort + compare + draw-list hot path.
 
 #include "../../src/spatial/NeuralIndexDemoScene.hpp"
@@ -27,6 +31,8 @@
 using nosp::benchmark::SceneDistribution;
 using nosp::benchmark::SceneSpec;
 using nosp::spatial::demo::BuildBunnyInstanceScene;
+using nosp::spatial::demo::BuildFlythroughPath;
+using nosp::spatial::demo::BuildNarrowPanPath;
 using nosp::spatial::demo::CompareVisibleSets;
 using nosp::spatial::demo::DemoScene;
 using nosp::spatial::demo::LoadBunnyInstanceMesh;
@@ -343,6 +349,197 @@ void TestNoAllocationHotPath() {
     std::printf("  query+sort+compare x300 -> %zu heap allocations (PASS)\n", delta);
 }
 
+// ---------------------------------------------------------------------------
+// Camera paths that exercise culling (culling-camera-paths).
+// ---------------------------------------------------------------------------
+
+/// Byte-for-byte equality of two camera lists (the determinism contract).
+[[nodiscard]] bool CamerasByteIdentical(const std::vector<Camera3D>& a,
+                                        const std::vector<Camera3D>& b) {
+    if (a.size() != b.size()) return false;
+    if (a.empty()) return true;
+    return std::memcmp(a.data(), b.data(), a.size() * sizeof(Camera3D)) == 0;
+}
+
+void TestCameraPathDeterminism() {
+    std::printf("Testing camera path determinism (same seed -> identical poses)...\n");
+    std::string error;
+    const auto mesh = LoadBunnyInstanceMesh(error);
+    CHECK(mesh.ok);
+
+    const SceneSpec spec{ SceneDistribution::GAUSSIAN_CLUSTER, 10000ULL, kSeed, kExtent,
+                          mesh.localBounds };
+    const DemoScene scene = BuildBunnyInstanceScene(spec, error);
+    CHECK(error.empty());
+    CHECK(scene.instances.size() == 10000);
+
+    // Fly-through: same seed -> byte-identical, different seed -> different.
+    const auto fly1 = BuildFlythroughPath(scene, 42ULL, 10.0f, 30.0f);
+    const auto fly2 = BuildFlythroughPath(scene, 42ULL, 10.0f, 30.0f);
+    const auto fly3 = BuildFlythroughPath(scene, 43ULL, 10.0f, 30.0f);
+    CHECK(fly1.cameras.size() == 300); // 10 s @ 30 fps
+    CHECK(fly1.cameras.size() == fly2.cameras.size());
+    CHECK(fly1.cameras.size() == fly3.cameras.size());
+    CHECK(CamerasByteIdentical(fly1.cameras, fly2.cameras));
+    CHECK(!CamerasByteIdentical(fly1.cameras, fly3.cameras));
+
+    // Near/far derive from the scene radius: 0.01*R / 2*R.
+    const float radius = nosp::spatial::demo::SceneBoundingRadius(scene.sceneBounds);
+    CHECK(std::fabs(fly1.nearPlane - 0.01f * radius) < 1e-6f);
+    CHECK(std::fabs(fly1.farPlane - 2.0f * radius) < 1e-4f);
+
+    // Pan: no random input at all, so two builds must agree byte-for-byte.
+    const auto pan1 = BuildNarrowPanPath(scene, 30.0f, 60.0f);
+    const auto pan2 = BuildNarrowPanPath(scene, 30.0f, 60.0f);
+    CHECK(pan1.cameras.size() == 512);
+    CHECK(CamerasByteIdentical(pan1.cameras, pan2.cameras));
+    // A different sweep must change the poses.
+    const auto pan3 = BuildNarrowPanPath(scene, 30.0f, 90.0f);
+    CHECK(!CamerasByteIdentical(pan1.cameras, pan3.cameras));
+}
+
+/// Runs one path frame-by-frame against the index and the oracle, requiring
+/// set-exact parity on every frame and accumulating the visible fraction.
+/// Returns the mean visible fraction; fills min/max.
+double RunPathFractionStats(const DemoScene& scene, nosp::spatial::NOSPNeuralIndex& nospIndex,
+                            nosp::spatial::BruteForceIndex& oracle,
+                            const nosp::spatial::demo::CameraPath& path,
+                            std::size_t stride, double& outMin, double& outMax) {
+    std::vector<std::size_t> nospVisible;
+    std::vector<std::size_t> oracleVisible;
+    nospVisible.reserve(scene.worldBounds.size());
+    oracleVisible.reserve(scene.worldBounds.size());
+
+    double sum = 0.0;
+    std::size_t count = 0;
+    outMin = 1.0;
+    outMax = 0.0;
+    const double total = static_cast<double>(scene.worldBounds.size());
+    stride = std::max<std::size_t>(stride, 1);
+
+    for (std::size_t i = 0; i < path.cameras.size(); i += stride) {
+        const Camera3D& cam = path.cameras[i];
+        nospIndex.SetView(cam);
+
+        const nosp::spatial::Frustum frustum =
+            FrustumFromCamera(cam, 1280.0f / 720.0f, path.nearPlane, path.farPlane);
+
+        nospVisible.clear();
+        oracleVisible.clear();
+        nospIndex.Query(frustum, nospVisible);
+        oracle.Query(frustum, oracleVisible);
+        std::sort(nospVisible.begin(), nospVisible.end());
+        std::sort(oracleVisible.begin(), oracleVisible.end());
+
+        const ParityResult parity = CompareVisibleSets(nospVisible, oracleVisible);
+        if (!parity.Exact()) {
+            std::fprintf(stderr, "path parity failure: path=%s frame=%zu |A\\B|=%zu |B\\A|=%zu\n",
+                         path.name, i, parity.onlyIndex, parity.onlyOracle);
+        }
+        CHECK(parity.Exact());
+
+        const double frac = static_cast<double>(nospVisible.size()) / total;
+        sum += frac;
+        outMin = std::min(outMin, frac);
+        outMax = std::max(outMax, frac);
+        ++count;
+    }
+    return count > 0 ? sum / static_cast<double>(count) : 0.0;
+}
+
+void TestFlythroughExercisesCulling() {
+    std::printf("Testing fly-through culling on the 10k scene (mean <= 0.5, min < max)...\n");
+    std::string error;
+    const auto mesh = LoadBunnyInstanceMesh(error);
+    CHECK(mesh.ok);
+
+    const SceneSpec spec{ SceneDistribution::GAUSSIAN_CLUSTER, 10000ULL, kSeed, kExtent,
+                          mesh.localBounds };
+    const DemoScene scene = BuildBunnyInstanceScene(spec, error);
+    CHECK(error.empty());
+
+    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::BruteForceIndex oracle;
+    nospIndex.Build(scene.worldBounds);
+    oracle.Build(scene.worldBounds);
+    nospIndex.SetViewDepthEnabled(false);
+
+    const auto path = BuildFlythroughPath(scene, kSeed, 10.0f, 30.0f);
+    CHECK(!path.cameras.empty());
+
+    double minFrac = 0.0, maxFrac = 0.0;
+    const double mean =
+        RunPathFractionStats(scene, nospIndex, oracle, path, 1, minFrac, maxFrac);
+    std::printf("  fly-through visible fraction: mean %.3f min %.3f max %.3f over %zu frames\n",
+                mean, minFrac, maxFrac, path.cameras.size());
+    CHECK(mean <= 0.5);
+    CHECK(minFrac < maxFrac);
+}
+
+void TestOrbitBaselineVisibleFraction() {
+    std::printf("Testing orbit baseline visible fraction (~1.0 on the 10k scene)...\n");
+    std::string error;
+    const auto mesh = LoadBunnyInstanceMesh(error);
+    CHECK(mesh.ok);
+
+    const SceneSpec spec{ SceneDistribution::GAUSSIAN_CLUSTER, 10000ULL, kSeed, kExtent,
+                          mesh.localBounds };
+    const DemoScene scene = BuildBunnyInstanceScene(spec, error);
+    CHECK(error.empty());
+
+    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::BruteForceIndex oracle;
+    nospIndex.Build(scene.worldBounds);
+    oracle.Build(scene.worldBounds);
+    nospIndex.SetViewDepthEnabled(false);
+
+    nosp::camera::OrbitParams orbit;
+    orbit.count = 64;
+    orbit.radius = 0.0f; // auto-fit: the see-everything baseline
+    const std::vector<nosp::camera::OrbitPose> poses =
+        nosp::camera::OrbitRig::Generate(scene.sceneBounds, orbit);
+    CHECK(poses.size() == 64);
+
+    nosp::spatial::demo::CameraPath path;
+    path.name = "orbit";
+    path.cameras.reserve(poses.size());
+    for (const nosp::camera::OrbitPose& pose : poses) path.cameras.push_back(pose.camera);
+
+    double minFrac = 0.0, maxFrac = 0.0;
+    const double mean = RunPathFractionStats(scene, nospIndex, oracle, path, 1, minFrac, maxFrac);
+    std::printf("  orbit visible fraction: mean %.3f min %.3f max %.3f over %zu frames\n",
+                mean, minFrac, maxFrac, path.cameras.size());
+    CHECK(mean >= 0.99);
+}
+
+void TestPanPathParity() {
+    std::printf("Testing narrow-pan parity on the 10k scene...\n");
+    std::string error;
+    const auto mesh = LoadBunnyInstanceMesh(error);
+    CHECK(mesh.ok);
+
+    const SceneSpec spec{ SceneDistribution::GAUSSIAN_CLUSTER, 10000ULL, kSeed, kExtent,
+                          mesh.localBounds };
+    const DemoScene scene = BuildBunnyInstanceScene(spec, error);
+    CHECK(error.empty());
+
+    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::BruteForceIndex oracle;
+    nospIndex.Build(scene.worldBounds);
+    oracle.Build(scene.worldBounds);
+    nospIndex.SetViewDepthEnabled(false);
+
+    const auto path = BuildNarrowPanPath(scene, 30.0f, 60.0f);
+    CHECK(!path.cameras.empty());
+
+    double minFrac = 0.0, maxFrac = 0.0;
+    const double mean =
+        RunPathFractionStats(scene, nospIndex, oracle, path, 8, minFrac, maxFrac);
+    std::printf("  pan visible fraction: mean %.3f min %.3f max %.3f over %zu frames (every 8th)\n",
+                mean, minFrac, maxFrac, path.cameras.size() / 8);
+    CHECK(minFrac < maxFrac); // a sweep must actually change what is visible
+}
+
 } // namespace
 
 int main() {
@@ -353,6 +550,10 @@ int main() {
     TestCompareVisibleSets();
     TestOracleParity();
     TestNoAllocationHotPath();
+    TestCameraPathDeterminism();
+    TestFlythroughExercisesCulling();
+    TestOrbitBaselineVisibleFraction();
+    TestPanPathParity();
 
     std::printf("Summary: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

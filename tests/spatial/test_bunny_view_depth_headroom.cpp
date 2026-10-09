@@ -1624,8 +1624,11 @@ int main() {
     const ReductionStats highTuned = Summarize(highBoxTuned);
     const ReductionStats highCost = Summarize(highCostMedian);
     const ReductionStats allMedian = Summarize(allBoxMedian);
-    const ReductionStats allTuned = Summarize(allBoxTuned);
     const ReductionStats allCost = Summarize(allCostMedian);
+    (void)highTuned;
+    (void)highCost;
+    (void)allMedian;
+    (void)allCost;
 
     const bool criterionMet = highMedian.mean >= 15.0;
 

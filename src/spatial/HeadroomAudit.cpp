@@ -253,4 +253,59 @@ std::string FormatAuditMarkdown(const AuditReport& rep) {
     return md.str();
 }
 
+std::vector<RadiusGroup> GroupByRadius(std::span<const DatasetRecord> records, Vector3 center,
+                                       const AuditConfig& config, const BoundingBox* sceneBounds,
+                                       double relTol) {
+    std::vector<std::pair<double, std::size_t>> byRadius;
+    byRadius.reserve(records.size());
+    for (std::size_t i = 0; i < records.size(); ++i) {
+        const auto& r = records[i];
+        const double dx = double(r.pose.posX) - double(center.x);
+        const double dy = double(r.pose.posY) - double(center.y);
+        const double dz = double(r.pose.posZ) - double(center.z);
+        byRadius.push_back({ std::sqrt(dx * dx + dy * dy + dz * dz), i });
+    }
+    std::sort(byRadius.begin(), byRadius.end(),
+             [](const auto& a, const auto& b) { return a.first < b.first; });
+
+    std::vector<RadiusGroup> groups;
+    std::size_t start = 0;
+    while (start < byRadius.size()) {
+        std::size_t end = start + 1;
+        double sum = byRadius[start].first;
+        while (end < byRadius.size() &&
+              byRadius[end].first <= byRadius[end - 1].first * (1.0 + relTol)) {
+            sum += byRadius[end].first;
+            ++end;
+        }
+        std::vector<DatasetRecord> group;
+        group.reserve(end - start);
+        for (std::size_t k = start; k < end; ++k) group.push_back(records[byRadius[k].second]);
+
+        RadiusGroup g;
+        g.radius = sum / double(end - start);
+        g.report = AuditHeadroom(group, config, sceneBounds);
+        groups.push_back(std::move(g));
+        start = end;
+    }
+    return groups;
+}
+
+std::string FormatRadiusGroupsMarkdown(const std::vector<RadiusGroup>& groups, const AuditReport& pooled) {
+    std::ostringstream md;
+    md << "## Per-distance breakdown (" << groups.size() << " shells)\n\n";
+    md << "| shell radius | views | oracle x SAH | oracle gain vs SAH | oracle gain vs best constant | verdict |\n";
+    md << "|---:|---:|---:|---:|---:|---|\n";
+    for (const auto& g : groups) {
+        md << "| " << F(g.radius, 5) << " | " << g.report.views << " | " << F(g.report.oracle.mean, 5)
+           << " | " << F(g.report.oracleGainVsSahPct, 3) << " % | "
+           << F(g.report.oracleGainVsConstPct, 3) << " % | "
+           << (g.report.learnable ? "LEARNABLE" : "nothing to learn") << " |\n";
+    }
+    md << "| **pooled (all shells)** | " << pooled.views << " | " << F(pooled.oracle.mean, 5) << " | "
+       << F(pooled.oracleGainVsSahPct, 3) << " % | " << F(pooled.oracleGainVsConstPct, 3) << " % | "
+       << (pooled.learnable ? "LEARNABLE" : "nothing to learn") << " |\n\n";
+    return md.str();
+}
+
 } // namespace nosp::spatial

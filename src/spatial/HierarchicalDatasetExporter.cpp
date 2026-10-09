@@ -32,27 +32,38 @@ bool ReadPod(std::ifstream& in, T& out) {
 
 bool HierarchicalDatasetFile::Write(const std::filesystem::path& path,
                                     std::span<const HierarchicalExportView> views,
-                                    float ct, float ci) {
+                                    float ct, float ci,
+                                    std::string* outError) {
+    if (outError) outError->clear();
+    auto fail = [&](const std::string& msg) -> bool {
+        if (outError) *outError = msg;
+        return false;
+    };
+
     // --- Phase 1: validate EVERYTHING before the file is touched -----------
-    // Contract (header): a rejected write must leave no partial file, so
-    // all conditions that can fail are checked here, while serialization
-    // below is total (packed PODs only, no allocation-failure exits).
     std::uint64_t totalNodes = 0;
+    std::size_t vIdx = 0;
     for (const HierarchicalExportView& view : views) {
+        std::size_t nIdx = 0;
         for (const LabelNode& node : view.label.nodes) {
-            // Layout is pinned to the frozen 153-candidate axis sweep —
-            // exactly the rule DatasetGenConfig states as "schema v2: MUST
-            // be 50". A scored node MUST carry the full vector; an
-            // unlabelled node carries none.
             if (node.axis >= 0) {
-                if (node.costVector.size() != kExpectedCandidateCount) return false;
+                if (node.costVector.size() != kExpectedCandidateCount) {
+                    return fail("View " + std::to_string(vIdx) + " node " + std::to_string(nIdx) +
+                                " costVector size mismatch (expected " + std::to_string(kExpectedCandidateCount) +
+                                ", got " + std::to_string(node.costVector.size()) + ")");
+                }
             } else if (!node.costVector.empty()) {
-                return false;
+                return fail("View " + std::to_string(vIdx) + " node " + std::to_string(nIdx) +
+                            " is unlabelled but carries a non-empty costVector");
             }
+            ++nIdx;
         }
         totalNodes += view.label.nodes.size();
+        ++vIdx;
     }
-    if (totalNodes > std::numeric_limits<std::uint32_t>::max()) return false;
+    if (totalNodes > std::numeric_limits<std::uint32_t>::max()) {
+        return fail("Total node count (" + std::to_string(totalNodes) + ") exceeds maximum uint32 capacity");
+    }
 
     // --- Phase 2: serialize the payload (deterministic, bit-for-bit) -------
     std::string payload;
@@ -120,10 +131,11 @@ bool HierarchicalDatasetFile::Write(const std::filesystem::path& path,
         : ComputeCRC32(payload.data(), payload.size());
 
     std::ofstream out(path, std::ios::binary | std::ios::trunc);
-    if (!out.is_open()) return false;
+    if (!out.is_open()) return fail("Failed to open file for writing: " + path.string());
     out.write(reinterpret_cast<const char*>(&header), kHeaderSize);
     if (!payload.empty()) out.write(payload.data(), static_cast<std::streamsize>(payload.size()));
-    return out.good();
+    if (!out.good()) return fail("Write I/O failure for file: " + path.string());
+    return true;
 }
 
 bool HierarchicalDatasetFile::Read(const std::filesystem::path& path,

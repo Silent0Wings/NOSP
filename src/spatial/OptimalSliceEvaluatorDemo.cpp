@@ -145,7 +145,7 @@ float ActiveCost(const EvaluationResult& res, int axis, int step) {
 
 /// Layer 1: flat-shaded cluster geometry. rlgl back-face culls, so every
 /// triangle is emitted in both windings to stay visible while orbiting.
-void DrawSceneGeometry(const std::vector<Triangle>& tris) {
+[[maybe_unused]] void DrawSceneGeometry(const std::vector<Triangle>& tris) {
     for (const Triangle& t : tris) {
         const float cx = (t.v0.x + t.v1.x + t.v2.x) * (1.0f / 3.0f);
         const Color color = (cx < 0.0f) ? kColClusterA : kColClusterB;

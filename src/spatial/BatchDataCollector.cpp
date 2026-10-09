@@ -195,6 +195,29 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
         // Non-fatal: the open below reports the real failure if this didn't help.
     }
 
+    // --- Deterministic scene + orbit (shared read-only) --------------------
+    // Generated up front (not after the resume check below) so totalViews --
+    // which differs from config.viewCount in Shells mode (viewCount directions
+    // PER SHELL, totalViews = viewCount * radiusScales.size()) -- is known
+    // before any size validation against a checkpoint.
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(scene);
+    camera::OrbitParams params{};
+    params.count = static_cast<int>(config.viewCount);
+    params.radius = config.orbitRadius;
+    params.fovyDeg = config.fovyDeg;
+    params.radiusMode = config.radiusMode;
+    params.radiusScales = config.radiusScales;
+    params.radiusMin = config.radiusMin;
+    params.radiusMax = config.radiusMax;
+    params.radiusAbsolute = config.radiusAbsolute;
+    params.radiusSeed = config.radiusSeed;
+    const auto poses = camera::OrbitRig::Generate(bounds, params);
+    if (poses.empty()) {
+        return fail("OrbitRig::Generate produced 0 poses (invalid orbit/radius configuration; "
+                    "see stderr for the specific rejection)");
+    }
+    const std::uint32_t totalViews = static_cast<std::uint32_t>(poses.size());
+
     // --- Resume state machine (plan §4.3) ---------------------------------
     std::uint32_t startView = 0;
     std::uint32_t resumeCrc = 0;
@@ -214,7 +237,7 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
             if (ck.recordsWritten != static_cast<std::uint64_t>(ck.lastViewId) + 1) {
                 return fail("resume: checkpoint sidecar record count inconsistent");
             }
-            if (ck.recordsWritten > config.viewCount) {
+            if (ck.recordsWritten > totalViews) {
                 return fail("resume: checkpoint holds more records than requested viewCount");
             }
 
@@ -270,18 +293,6 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
         std::filesystem::remove(ckPath, ec); // stale sidecar from a prior run
     }
 
-    // --- Deterministic scene + orbit (shared read-only) --------------------
-    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(scene);
-    camera::OrbitParams params{};
-    params.count = static_cast<int>(config.viewCount);
-    params.radius = config.orbitRadius;
-    params.fovyDeg = config.fovyDeg;
-    const auto poses = camera::OrbitRig::Generate(bounds, params);
-    if (poses.size() != static_cast<std::size_t>(config.viewCount)) {
-        return fail("OrbitRig::Generate returned " + std::to_string(poses.size()) +
-                    " poses for viewCount " + std::to_string(config.viewCount));
-    }
-
     EvaluatorConfig evalCfg{};
     evalCfg.stepCount = config.gridSteps;
     evalCfg.rayGridResolution = config.rayGrid;
@@ -304,13 +315,37 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     prov.sceneBounds = bounds;
     prov.orbitViewCount = config.viewCount;
     prov.orbitRadiusRequested = config.orbitRadius;
-    prov.orbitRadiusEffective = poses.front().radius;
+    // Fixed mode: every pose shares one radius, recorded as-is. Multi-distance
+    // modes have no single "effective radius" -- 0 here signals "see radius_*
+    // fields below" (radius_mode discriminates; never silently misleading).
+    prov.orbitRadiusEffective = (params.radiusMode == camera::RadiusMode::Fixed)
+                                    ? poses.front().radius
+                                    : 0.0f;
     prov.orbitFovyDeg = params.fovyDeg;
     prov.orbitRelaxSteps = params.relaxSteps;
     prov.orbitRelaxSeed = params.relaxSeed;
     prov.orbitElevMinDeg = params.elevMinDeg;
     prov.orbitElevMaxDeg = params.elevMaxDeg;
     prov.seed = config.seed;
+    switch (params.radiusMode) {
+        case camera::RadiusMode::Fixed: prov.radiusMode = "fixed"; break;
+        case camera::RadiusMode::Shells: prov.radiusMode = "shells"; break;
+        case camera::RadiusMode::LogUniform: prov.radiusMode = "log_uniform"; break;
+    }
+    prov.radiusAbsolute = params.radiusAbsolute;
+    {
+        std::string csv;
+        for (std::size_t i = 0; i < params.radiusScales.size(); ++i) {
+            if (i) csv += ",";
+            char buf[32];
+            std::snprintf(buf, sizeof(buf), "%.9g", double(params.radiusScales[i]));
+            csv += buf;
+        }
+        prov.radiusScalesCsv = csv;
+    }
+    prov.radiusMin = params.radiusMin;
+    prov.radiusMax = params.radiusMax;
+    prov.radiusSeedValue = params.radiusSeed;
     prov.gridSteps = config.gridSteps;
     prov.rayGrid = config.rayGrid;
     prov.aspectRatio = config.aspectRatio;
@@ -363,7 +398,6 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     }
 
     // --- Finalize-only fast path (resume of a completed run) ---------------
-    const std::uint32_t totalViews = config.viewCount;
     if (startView >= totalViews) {
         out.close();
         if (!PatchHeader(outPath, totalViews, resumeCrc)) {
@@ -417,6 +451,8 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                 const camera::OrbitPose& pose = poses[idx];
 
                 rays.clear();
+                // Single unjittered grid policy (jitterSeed = 0): per plan_jitter_label_stability.md,
+                // sub-pixel jitter argmin drift has negligible cost regret; fixed seed 0 guarantees bit-identical datasets.
                 camera::ViewpointMetricProfiler::GenerateRayGrid(
                     pose.camera, config.rayGrid, config.aspectRatio, rays, 0);
                 hits.assign(rays.size(), RayHit{});

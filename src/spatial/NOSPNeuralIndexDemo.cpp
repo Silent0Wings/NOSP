@@ -25,6 +25,13 @@
 //                         submit, [gpu draw], present, total frame.
 //   --instances 1000|10000   scene size at start-up (default 1000).
 //   --view-depth on|off   view-depth slicing at start-up (default off).
+//   --path orbit|flythrough|pan   camera path (default orbit; flythrough is an
+//                         interior spline through the densest k-means cells,
+//                         pan a fixed narrow-FOV sweep; both cull, orbit is the
+//                         see-everything baseline).
+//   --fov DEG             camera FOV in degrees (1..179); defaults per path:
+//                         orbit 45, flythrough 35 (clamped to the designed
+//                         30-45 band), pan 30.
 //   --draw-cap N|all      max bunny DrawMesh calls per frame (default 2000).
 //   --bench-gpu on|off    bench only: flush the batch and glFinish() before and
 //                         after the bunny draws so "gpu draw" is the GPU time of
@@ -91,6 +98,7 @@ enum class Phase : std::size_t {
     OracleQuery,  ///< BruteForceIndex::Query only (the parity oracle, not the index)
     Compare,      ///< sort both visible sets + set-exact comparison
     DrawSubmit,   ///< CPU time of the capped bunny DrawMesh loop (GPU time excluded)
+    DrawAll,      ///< bench only: CPU time of drawing min(instances, cap) bunnies (no culling)
     GpuDraw,      ///< --bench-gpu on: flush + glFinish after the draws (GPU time of the draws)
     Present,      ///< EndDrawing: swap / present / compositor wait
     Total,        ///< top of the loop body to after EndDrawing
@@ -99,7 +107,7 @@ enum class Phase : std::size_t {
 
 constexpr const char* kPhaseNames[] = {
     "Set View", "Index Query", "Oracle Query", "Compare",
-    "Draw Submit", "GPU Draw", "Present", "Total Frame",
+    "Draw Submit", "Draw All", "GPU Draw", "Present", "Total Frame",
 };
 static_assert(sizeof(kPhaseNames) / sizeof(kPhaseNames[0]) ==
               static_cast<std::size_t>(Phase::Count));
@@ -111,6 +119,18 @@ struct BenchResults {
     std::uint64_t visibleSum = 0;
     std::uint64_t drawnSum = 0;
     std::uint64_t cappedFrames = 0;
+
+    // Culling metrics (plan_culling_camera_paths.md Stage 2, Item 2): the
+    // visible fraction per recorded frame and the index's precision/recall
+    // against the oracle. Precision/recall are 1.0 by construction while
+    // parity is exact; they are reported anyway and become meaningful with
+    // the learned predictor.
+    double visibleFracSum = 0.0;
+    double visibleFracMin = 1.0;
+    double visibleFracMax = 0.0;
+    std::uint64_t visibleFracCount = 0;
+    double precisionSum = 0.0;
+    double recallSum = 0.0;
 
     void Reserve(std::size_t n) {
         for (auto& v : samples) v.reserve(n);
@@ -150,6 +170,8 @@ struct BenchConfig {
     std::size_t drawCap = 0; ///< SIZE_MAX = all
     bool gpu = false;
     int frames = 0;
+    const char* path = "orbit"; ///< camera path (--path)
+    float fovDeg = 45.0f;       ///< effective camera FOV after per-path defaults
 };
 
 void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
@@ -158,9 +180,9 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
     if (cfg.drawCap == SIZE_MAX) std::snprintf(cap, sizeof(cap), "all");
     else std::snprintf(cap, sizeof(cap), "%zu", cfg.drawCap);
     std::printf("\n--- BENCHMARK REPORT ---\n");
-    std::printf("config: instances=%llu view-depth=%s draw-cap=%s bench-gpu=%s frames=%d\n",
+    std::printf("config: instances=%llu view-depth=%s draw-cap=%s bench-gpu=%s frames=%d path=%s fov=%.1f\n",
                 static_cast<unsigned long long>(cfg.instances), cfg.viewDepth ? "on" : "off",
-                cap, cfg.gpu ? "on" : "off", cfg.frames);
+                cap, cfg.gpu ? "on" : "off", cfg.frames, cfg.path, (double)cfg.fovDeg);
     const double frames = static_cast<double>(res.samples[0].size());
     if (frames > 0.0) {
         std::printf("per frame: visible %.1f  drawn %.1f  (cap bound on %llu of %.0f frames)\n",
@@ -177,6 +199,26 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
                     s.p95, s.max);
     }
     std::printf("------------------------\n");
+
+    // Culling summary (plan Stage 2, Item 2): visible fraction, no-cull vs
+    // with-cull submission, and index precision/recall against the oracle.
+    if (res.visibleFracCount > 0) {
+        const double n = static_cast<double>(res.visibleFracCount);
+        const double mean = res.visibleFracSum / n;
+        std::printf("culling: visible fraction mean %.3f min %.3f max %.3f over %llu frames\n",
+                    mean, res.visibleFracMin, res.visibleFracMax,
+                    static_cast<unsigned long long>(res.visibleFracCount));
+        std::printf("index vs oracle: precision %.4f recall %.4f (mean per frame)\n",
+                    res.precisionSum / n, res.recallSum / n);
+    }
+    if (!res.samples[static_cast<std::size_t>(Phase::DrawAll)].empty()) {
+        const Stats sAll = CalculateStats(res.samples[static_cast<std::size_t>(Phase::DrawAll)]);
+        const Stats sCull = CalculateStats(res.samples[static_cast<std::size_t>(Phase::DrawSubmit)]);
+        const double speedup = sCull.mean > 0.0 ? sAll.mean / sCull.mean : 0.0;
+        std::printf("draw no-cull vs with-cull: %.4f vs %.4f ms (speedup %.2fx, same cap)\n",
+                    sAll.mean, sCull.mean, speedup);
+    }
+    std::printf("------------------------\n");
 }
 
 /// Whole-string unsigned parse: "12abc", "", "-3" and overflow are rejected.
@@ -186,6 +228,19 @@ bool ParseUnsigned(std::string_view text, std::uint64_t& out) {
     const char* last = first + text.size();
     const auto [ptr, ec] = std::from_chars(first, last, out);
     return ec == std::errc() && ptr == last;
+}
+
+/// Whole-string float parse (strtof, so all finite formats are accepted) with
+/// the same no-trailing-junk rule as ParseUnsigned; NaN/Inf are rejected.
+bool ParseFloat(std::string_view text, float& out) {
+    if (text.empty()) return false;
+    const std::string tmp(text);
+    char* end = nullptr;
+    const float value = std::strtof(tmp.c_str(), &end);
+    if (end != tmp.c_str() + tmp.size()) return false;
+    if (!std::isfinite(value)) return false;
+    out = value;
+    return true;
 }
 
 constexpr int kScreenW = 1280;
@@ -358,6 +413,8 @@ int main(int argc, char** argv) {
     bool benchGpu = false;
     long long shotFrame = -1;
     std::string shotPath;
+    std::string pathArg = "orbit"; ///< orbit | flythrough | pan
+    float fovArg = 0.0f;           ///< 0 = unset: each path keeps its designed default
 
     // Every flag takes one value; the whole value must parse (no "12abc").
     const auto badCli = [](const char* message, const char* value) {
@@ -377,12 +434,15 @@ int main(int argc, char** argv) {
                            std::strcmp(flag, "--view-depth") == 0 ||
                            std::strcmp(flag, "--draw-cap") == 0 ||
                            std::strcmp(flag, "--bench-gpu") == 0 ||
+                           std::strcmp(flag, "--path") == 0 ||
+                           std::strcmp(flag, "--fov") == 0 ||
                            std::strcmp(flag, "--shot-frame") == 0 ||
                            std::strcmp(flag, "--shot") == 0;
         if (!known) return badCli("unknown flag", flag);
         if (i + 1 >= argc) return badCli("flag needs a value", nullptr);
         const char* val = argv[++i];
         std::uint64_t n = 0;
+        float f = 0.0f;
         if (std::strcmp(flag, "--smoke") == 0) {
             if (!ParseUnsigned(val, n) || n == 0 || n > 1000000) {
                 return badCli("--smoke needs a positive frame count", val);
@@ -410,6 +470,17 @@ int main(int argc, char** argv) {
             }
         } else if (std::strcmp(flag, "--bench-gpu") == 0) {
             if (!onOff(val, benchGpu)) return badCli("--bench-gpu must be on or off", val);
+        } else if (std::strcmp(flag, "--path") == 0) {
+            if (std::strcmp(val, "orbit") != 0 && std::strcmp(val, "flythrough") != 0 &&
+                std::strcmp(val, "pan") != 0) {
+                return badCli("--path must be orbit, flythrough or pan", val);
+            }
+            pathArg = val;
+        } else if (std::strcmp(flag, "--fov") == 0) {
+            if (!ParseFloat(val, f) || f <= 1.0f || f >= 179.0f) {
+                return badCli("--fov needs a degree value in (1, 179)", val);
+            }
+            fovArg = f;
         } else if (std::strcmp(flag, "--shot-frame") == 0) {
             if (!ParseUnsigned(val, n) || n > 1000000) {
                 return badCli("--shot-frame needs a frame index", val);
@@ -452,8 +523,26 @@ int main(int argc, char** argv) {
     NOSPNeuralIndex neuralIndex;
     BruteForceIndex bruteIndex;
 
-    std::vector<OrbitPose> poses;
+    // The camera path: built window-free by NeuralIndexDemoScene.hpp so the
+    // unit test checks the exact same poses. Orbit is the see-everything
+    // baseline; flythrough and pan actually exercise frustum culling. Near/far
+    // come from the path itself: the derived 0.01R/2R planes for the culling
+    // paths, the legacy 0.1/1000 for the orbit baseline (an auto-fit orbit
+    // sits ~3R out, so far = 2R would clip the very scene the baseline must
+    // keep fully visible).
+    std::vector<Camera3D> pathCameras;
+    float pathNear = 0.1f;
+    float pathFar = 1000.0f;
     nosp::spatial::demo::DemoScene scene;
+
+    // --fov overrides the path's designed default (orbit 45, flythrough 35,
+    // pan 30); the flythrough clamps anything into its 30-45 deg band.
+    const auto FovFor = [&]() {
+        if (fovArg > 0.0f) return fovArg;
+        if (pathArg == "flythrough") return nosp::spatial::demo::kFlythroughFovDeg;
+        if (pathArg == "pan") return 30.0f;
+        return 45.0f;
+    };
 
     auto rebuildScene = [&]() -> bool {
         const SceneSpec spec{ distribution, instanceCount, kSeed, kExtent, bunnyMesh.localBounds };
@@ -465,10 +554,36 @@ int main(int argc, char** argv) {
         neuralIndex.Build(scene.worldBounds);
         bruteIndex.Build(scene.worldBounds);
 
-        OrbitParams orbitParams;
-        orbitParams.count = 512;
-        orbitParams.radius = 0.0f; // auto-fit from the scene bounds
-        poses = OrbitRig::Generate(scene.sceneBounds, orbitParams);
+        pathCameras.clear();
+        pathNear = 0.1f;
+        pathFar = 1000.0f;
+        const float fov = FovFor();
+        if (pathArg == "flythrough") {
+            const nosp::spatial::demo::CameraPath path =
+                nosp::spatial::demo::BuildFlythroughPath(scene, kSeed, 20.0f, 30.0f, fov);
+            pathCameras = path.cameras;
+            pathNear = path.nearPlane;
+            pathFar = path.farPlane;
+        } else if (pathArg == "pan") {
+            const nosp::spatial::demo::CameraPath path =
+                nosp::spatial::demo::BuildNarrowPanPath(scene, fov, 60.0f);
+            pathCameras = path.cameras;
+            pathNear = path.nearPlane;
+            pathFar = path.farPlane;
+        } else {
+            OrbitParams orbitParams;
+            orbitParams.count = 512;
+            orbitParams.radius = 0.0f; // auto-fit from the scene bounds
+            orbitParams.fovyDeg = fov;
+            const std::vector<OrbitPose> poses = OrbitRig::Generate(scene.sceneBounds, orbitParams);
+            pathCameras.reserve(poses.size());
+            for (const OrbitPose& pose : poses) pathCameras.push_back(pose.camera);
+        }
+        if (pathCameras.empty()) {
+            std::fprintf(stderr, "NOSP Neural Index Demo: camera path '%s' produced no poses\n",
+                         pathArg.c_str());
+            return false;
+        }
         return true;
     };
 
@@ -556,17 +671,17 @@ int main(int argc, char** argv) {
 
         // The pose advances once per frame, never by wall-clock time, so frame k
         // shows the same pose in --smoke and --bench-frames runs.
-        if (!paused && !poses.empty()) {
-            currentPoseIdx = (currentPoseIdx + 1) % static_cast<int>(poses.size());
+        if (!paused && !pathCameras.empty()) {
+            currentPoseIdx = (currentPoseIdx + 1) % static_cast<int>(pathCameras.size());
         }
 
-        const Camera3D cam = poses[static_cast<std::size_t>(currentPoseIdx)].camera;
+        const Camera3D cam = pathCameras[static_cast<std::size_t>(currentPoseIdx)];
         const auto tSetViewStart = Clock::now();
         neuralIndex.SetView(cam);
         const auto tSetViewEnd = Clock::now();
 
         const Frustum frustum = FrustumFromCamera(cam, static_cast<float>(kScreenW) / kScreenH,
-                                                  0.1f, 1000.0f);
+                                                  pathNear, pathFar);
 
         const bool recording = (benchFrames > 0 && frameCount >= kBenchWarmupFrames);
 
@@ -615,6 +730,21 @@ int main(int argc, char** argv) {
                      scene.instances[id].transform);
         }
         const auto tDrawEnd = Clock::now();
+
+        // T_no-cull: bench only, so interactive frames never pay for it. The
+        // same draw cap applies; only the candidate list differs (everything
+        // instead of the frustum-visible set). Runs after the visible draws so
+        // the on-screen result of a bench frame still shows the culled set.
+        const auto tDrawAllStart = Clock::now();
+        if (benchFrames > 0) {
+            const std::size_t allCount = std::min(scene.instances.size(), drawCap);
+            for (std::size_t i = 0; i < allCount; ++i) {
+                DrawMesh(bunnyModel.Get().meshes[0], bunnyModel.Get().materials[0],
+                         scene.instances[i].transform);
+            }
+        }
+        const auto tDrawAllEnd = Clock::now();
+
         if (benchGpu) gpuSync();
         const auto tGpuEnd = Clock::now();
 
@@ -662,12 +792,29 @@ int main(int argc, char** argv) {
             benchResults[Phase::OracleQuery].push_back(toMs(tOracleEnd - tIndexEnd));
             benchResults[Phase::Compare].push_back(toMs(tCompareEnd - tCompareStart));
             benchResults[Phase::DrawSubmit].push_back(toMs(tDrawEnd - tDrawStart));
+            benchResults[Phase::DrawAll].push_back(toMs(tDrawAllEnd - tDrawAllStart));
             benchResults[Phase::GpuDraw].push_back(toMs(tGpuEnd - tDrawStart));
             benchResults[Phase::Present].push_back(toMs(tFrameEnd - tPresentStart));
             benchResults[Phase::Total].push_back(toMs(tFrameEnd - tFrameStart));
             benchResults.visibleSum += visibleNeural.size();
             benchResults.drawnSum += drawnCount;
             if (drawnCount < visibleNeural.size()) ++benchResults.cappedFrames;
+
+            // Culling metrics: visible fraction and oracle precision/recall.
+            const double totalInstances = static_cast<double>(scene.instances.size());
+            if (totalInstances > 0.0) {
+                const double frac = static_cast<double>(visibleNeural.size()) / totalInstances;
+                benchResults.visibleFracSum += frac;
+                benchResults.visibleFracMin = std::min(benchResults.visibleFracMin, frac);
+                benchResults.visibleFracMax = std::max(benchResults.visibleFracMax, frac);
+                ++benchResults.visibleFracCount;
+            }
+            const std::size_t intersection =
+                (visibleNeural.size() + visibleBrute.size() - parity.SymmetricDifference()) / 2;
+            benchResults.precisionSum += visibleNeural.empty()
+                ? 1.0 : static_cast<double>(intersection) / static_cast<double>(visibleNeural.size());
+            benchResults.recallSum += visibleBrute.empty()
+                ? 1.0 : static_cast<double>(intersection) / static_cast<double>(visibleBrute.size());
         }
 
         frameCount++;
@@ -680,7 +827,8 @@ int main(int argc, char** argv) {
     if (smokeFrames > 0) std::printf("SMOKE OK\n");
     if (benchFrames > 0) {
         PrintBenchReport(benchResults,
-                         BenchConfig{ instanceCountArg, viewDepthArg, drawCap, benchGpu, benchFrames });
+                         BenchConfig{ instanceCountArg, viewDepthArg, drawCap, benchGpu, benchFrames,
+                                      pathArg.c_str(), FovFor() });
     }
     if (!shotPath.empty()) {
         if (!shotWritten) {

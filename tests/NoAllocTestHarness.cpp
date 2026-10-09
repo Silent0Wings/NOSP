@@ -121,6 +121,15 @@ void operator delete[](void* p, std::align_val_t) noexcept {
 #endif
 }
 
+// Sized aligned delete (C++17)
+void operator delete(void* p, std::size_t, std::align_val_t al) noexcept {
+    ::operator delete(p, al);
+}
+
+void operator delete[](void* p, std::size_t, std::align_val_t al) noexcept {
+    ::operator delete[](p, al);
+}
+
 // Nothrow variants
 void* operator new(std::size_t size, const std::nothrow_t&) noexcept {
     nosp::test::g_allocCount.fetch_add(1, std::memory_order_relaxed);

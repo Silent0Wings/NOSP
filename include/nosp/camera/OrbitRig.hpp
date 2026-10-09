@@ -6,11 +6,21 @@
 
 namespace nosp::camera {
 
+/// Camera-distance sampling mode (multi-distance-orbit-sampling.md §1.2).
+enum class RadiusMode : int {
+    Fixed      = 0, ///< Today's behaviour: one radius for every pose (bit-identical default).
+    Shells     = 1, ///< `radiusScales.size()` shells, each sharing the same relaxed direction
+                    ///< set; pose index = shell * count + direction.
+    LogUniform = 2, ///< `count` poses, each paired with its own radius drawn log-uniformly
+                    ///< (stratified) from [radiusMin, radiusMax].
+};
+
 /// Parameters controlling orbit pose generation.
 /// All angles are degrees; the generator converts internally.
 struct OrbitParams {
-    int   count           = 64;    ///< Number of poses to generate (>= 1)
-    float radius          = 0.0f;  ///< Orbit radius in world units; 0 = auto-fit from bounds
+    int   count           = 64;    ///< Directions to generate (>= 1); see RadiusMode for how
+                                    ///< this maps to the total pose count.
+    float radius          = 0.0f;  ///< Fixed mode only: orbit radius in world units; 0 = auto-fit
     float fovyDeg         = 45.0f; ///< Vertical field of view in degrees (0, 179)
     float fitMargin       = 1.15f; ///< Safety margin applied to the auto-fit radius
     float elevMinDeg      = -90.0f;///< Lower elevation clamp in degrees [-90, 90]
@@ -28,6 +38,22 @@ struct OrbitParams {
     int   relaxSteps      = 50;
     /// Seed of the symmetry-breaking jitter applied before the first step.
     std::uint64_t relaxSeed = 1337;
+
+    /// Distance-sampling mode; see RadiusMode. Default Fixed keeps `Generate`
+    /// bit-identical to the pre-multi-distance generator.
+    RadiusMode radiusMode = RadiusMode::Fixed;
+    /// Shells mode: one entry per shell, in units of the auto-fit radius
+    /// unless `radiusAbsolute`. Must be non-empty, finite, > 0, no duplicates.
+    std::vector<float> radiusScales;
+    /// LogUniform mode: inclusive bounds (radiusMin < radiusMax, both finite,
+    /// > 0), in units of the auto-fit radius unless `radiusAbsolute`.
+    float radiusMin = 0.0f;
+    float radiusMax = 0.0f;
+    /// true: radiusScales / radiusMin / radiusMax are absolute world-unit
+    /// radii. false (default): multiples of AutoRadius(bounds, fovyDeg, fitMargin).
+    bool  radiusAbsolute = false;
+    /// Seed for the LogUniform per-pose stratified jitter (independent of relaxSeed).
+    std::uint64_t radiusSeed = 2027;
 };
 
 /// Spacing statistics of a pose set, measured as great-circle angles between

@@ -133,6 +133,10 @@ public:
     [[nodiscard]] static GateVerdict Evaluate(const GateInputMetrics& metrics,
                                               const AcceptanceThresholds& thresholds = {});
 
+    /// Export verdict report to a machine-readable JSON file.
+    [[nodiscard]] static bool ExportVerdictJson(const std::filesystem::path& path,
+                                                const GateVerdict& verdict);
+
     /// Export verdict report (multi-metric summary included) to a Markdown file.
     [[nodiscard]] static bool ExportVerdictMarkdown(const std::filesystem::path& path,
                                                     const GateVerdict& verdict);

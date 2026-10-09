@@ -91,6 +91,19 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpoint(
         tris, camera, sceneBounds, cachedRays, scratchHits, scratchIndices, arena, config);
 }
 
+bool OptimalSliceEvaluator::IsCameraRayGridCoherent(
+    const Camera3D& camera, std::span<const Ray> cachedRays, float) {
+    if (cachedRays.empty()) return true;
+    const std::size_t n = cachedRays.size();
+    const std::size_t res = static_cast<std::size_t>(std::sqrt(static_cast<double>(n)));
+    if (res * res != n) return true;
+    const Ray& centerRay = cachedRays[n / 2];
+    const Vector3 viewDir = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+    const float dot = Vector3DotProduct(centerRay.direction, viewDir);
+    const float distPos = Vector3Distance(cachedRays[0].position, camera.position);
+    return (distPos < 0.5f) && (dot > 0.8f);
+}
+
 EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
     std::span<const Triangle> tris,
     const Camera3D& camera,
@@ -103,6 +116,11 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
 
     EvaluationResult result{};
     if (tris.empty() || cachedRays.empty()) return result;
+
+#ifndef NDEBUG
+    assert(IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio) &&
+           "Camera pose and cached ray grid are not coherent!");
+#endif
 
     // 1. Measure default static SAH baseline traversal cost
     camera::ViewpointProfilerConfig profCfg;

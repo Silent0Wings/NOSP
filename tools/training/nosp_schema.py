@@ -227,11 +227,17 @@ BUNNY_SHA256 = "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c
 BUNNY_TRIANGLE_COUNT = 4968
 
 PROVENANCE_FORMAT = "nosp-dataset-provenance"
-PROVENANCE_FORMAT_VERSION = 1
+#: Format version this reader prefers / the C++ writer currently emits.
+#: Both version 1 (no radius_* keys; multi-distance-orbit-sampling.md's
+#: "v1 implies fixed") and version 2 are accepted -- see
+#: PROVENANCE_KEYS_BY_VERSION / load_provenance.
+PROVENANCE_FORMAT_VERSION = 2
+SUPPORTED_PROVENANCE_FORMAT_VERSIONS = (1, 2)
 
-#: Exact key order written by ProvenanceToJson (C++). Kept as a tuple so a
-#: test can assert the C++ output carries exactly these keys in this order.
-PROVENANCE_KEYS = (
+#: Exact key order written by ProvenanceToJson (C++) for format_version 1.
+#: Kept as a tuple so a test can assert the C++ output carries exactly these
+#: keys in this order.
+PROVENANCE_KEYS_V1 = (
     "format", "format_version", "complete", "tool", "build_git_commit",
     "scene_source", "mesh_path", "mesh_sha256", "scene_geometry_sha256",
     "triangle_count",
@@ -243,6 +249,22 @@ PROVENANCE_KEYS = (
     "min_triangle_ratio", "ct", "ci",
     "schema_version", "record_size", "record_count", "payload_crc32",
 )
+
+#: format_version 2 (multi-distance-orbit-sampling.md §1.2's "Provenance v2")
+#: inserts six radius_* keys right after "seed", before "grid_steps" -- the
+#: exact position DatasetProvenance.cpp's VisitFields writes them at.
+_SEED_INDEX = PROVENANCE_KEYS_V1.index("seed")
+PROVENANCE_KEYS_V2 = (
+    PROVENANCE_KEYS_V1[:_SEED_INDEX + 1] +
+    ("radius_mode", "radius_absolute", "radius_scales_csv", "radius_min", "radius_max", "radius_seed") +
+    PROVENANCE_KEYS_V1[_SEED_INDEX + 1:]
+)
+
+PROVENANCE_KEYS_BY_VERSION = { 1: PROVENANCE_KEYS_V1, 2: PROVENANCE_KEYS_V2 }
+
+#: Backward-compatible alias: existing callers that assumed a single closed
+#: key set get the CURRENT (v2) set, matching what nosp_datagen now writes.
+PROVENANCE_KEYS = PROVENANCE_KEYS_V2
 
 
 class ProvenanceError(ValueError):
@@ -260,9 +282,12 @@ def load_provenance(dataset_path: Union[str, Path],
     Read and validate the provenance sidecar of `dataset_path`.
 
     Raises ProvenanceError when the sidecar is missing, is not the closed
-    nosp-dataset-provenance v1 format, describes an unfinished collection, or
-    (when `header` is given) disagrees with the dataset header's record count
-    or payload CRC32.
+    nosp-dataset-provenance format (version 1 or 2 -- see
+    SUPPORTED_PROVENANCE_FORMAT_VERSIONS), describes an unfinished collection,
+    or (when `header` is given) disagrees with the dataset header's record
+    count or payload CRC32. Version 1 has no radius_* keys; downstream code
+    should treat an absent "radius_mode" as "fixed" (prov.get("radius_mode",
+    "fixed")), exactly like the C++ reader's DatasetProvenance defaults.
     """
     side = provenance_path(dataset_path)
     if not side.is_file():
@@ -276,17 +301,20 @@ def load_provenance(dataset_path: Union[str, Path],
     if not isinstance(prov, dict):
         raise ProvenanceError(f"provenance sidecar {side} is not a JSON object")
 
+    version = prov.get("format_version")
+    if version not in SUPPORTED_PROVENANCE_FORMAT_VERSIONS:
+        raise ProvenanceError(f"{side}: unsupported format_version {version!r}")
+    expected_keys = PROVENANCE_KEYS_BY_VERSION[version]
+
     keys = tuple(prov.keys())
-    missing = [k for k in PROVENANCE_KEYS if k not in prov]
-    unknown = [k for k in keys if k not in PROVENANCE_KEYS]
+    missing = [k for k in expected_keys if k not in prov]
+    unknown = [k for k in keys if k not in expected_keys]
     if missing:
         raise ProvenanceError(f"provenance sidecar {side} is missing key(s): {missing}")
     if unknown:
         raise ProvenanceError(f"provenance sidecar {side} has unknown key(s): {unknown}")
     if prov["format"] != PROVENANCE_FORMAT:
         raise ProvenanceError(f"{side}: not a {PROVENANCE_FORMAT} file (format={prov['format']!r})")
-    if prov["format_version"] != PROVENANCE_FORMAT_VERSION:
-        raise ProvenanceError(f"{side}: unsupported format_version {prov['format_version']}")
     if prov["complete"] is not True:
         raise ProvenanceError(f"{side}: collection did not finish (complete=false)")
 

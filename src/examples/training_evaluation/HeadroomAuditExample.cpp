@@ -78,6 +78,11 @@ public:
         const float barWidth = std::max(10.0f, layout_.sceneRect.w - 90.0f);
         const float barHeight = 22.0f;
         const float rowPitch = 62.0f;
+        static_cast<void>(left);
+        static_cast<void>(y);
+        static_cast<void>(barWidth);
+        static_cast<void>(barHeight);
+        static_cast<void>(rowPitch);
 
         // The title box: encloses the text drawn at y.
         const Rect& titleBox = Overlay("e08.title");

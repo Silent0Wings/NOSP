@@ -27,8 +27,8 @@ enum class TrajectoryType : std::uint8_t {
 
 /// Parameters defining a reproducible benchmark scenario.
 struct ScenarioConfig {
-    std::string id;
-    std::string name;
+    std::string id = "";
+    std::string name = "";
     std::string meshPath = "external/3d/bunny.obj.txt";
     std::size_t instanceCount = 1000;
     DistributionType distribution = DistributionType::UNIFORM_BOX;

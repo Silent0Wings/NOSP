@@ -26,6 +26,62 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
 option(NOSP_BUILD_BENCHMARKS "Build Google Benchmark test runner" ON)
 option(NOSP_ENABLE_TRACY "Enable Tracy profiler instrumentation" OFF)
 option(NOSP_BUILD_TESTS "Build unit tests" ON)
+# Stage 3 warnings-as-errors gate (plan_strict_warning_flags_enforcement).
+# ON by default so the "zero warnings under MSVC /W4 and Clang -Wall -Wextra"
+# criterion cannot regress silently. Escape hatch for local bring-up:
+#   cmake -B <dir> -S . -DNOSP_WARNINGS_AS_ERRORS=OFF
+# which keeps the warning level but downgrades diagnostics from errors to
+# warnings. Only first-party targets are affected (see the policy block below).
+option(NOSP_WARNINGS_AS_ERRORS "Treat first-party warnings as errors (/WX, -Werror)" ON)
+
+# =============================================================================
+# First-party warning policy (plan_strict_warning_flags_enforcement)
+# =============================================================================
+# FLAGS:  MSVC        -> /W4 /permissive-   (+ /WX   when NOSP_WARNINGS_AS_ERRORS=ON)
+#         GCC/Clang   -> -Wall -Wextra      (+ -Werror when NOSP_WARNINGS_AS_ERRORS=ON)
+#
+# SCOPE:  first-party targets ONLY (nosp_app, nosp_benchmark, every nosp_*_tests
+#         executable, every tool, every example). The flags live on the
+#         nosp_warnings INTERFACE target and are attached PER TARGET -- either
+#         explicitly via `target_link_libraries(<t> PRIVATE nosp_warnings)`,
+#         inside nosp_add_example() (so every example declared through it
+#         inherits them for free), or via the first-party attachment sweep at
+#         the end of this file that links the policy into every remaining
+#         first-party target automatically, so none can escape the budget.
+#         There is deliberately NO directory-scope add_compile_options(): directory
+#         flags would leak into every FetchContent / add_subdirectory project
+#         (raylib, Google Benchmark, Tracy, GoogleTest) and turn upstream
+#         warnings into our errors.
+#
+# THIRD-PARTY IS EXEMPT: vendored/fetched code has no warning budget in this
+#         repository. Every third-party include path is attached with SYSTEM
+#         (target_include_directories(<t> SYSTEM ...) for the vendored
+#         `external/...` trees, and the SYSTEM target property on raylib so its
+#         interface includes are -isystem / /external:I for every consumer), so
+#         upstream diagnostics never enter the budget. Fetched subprojects never
+#         see nosp_warnings at all: it is only ever linked PRIVATE into
+#         first-party targets, so it cannot propagate into them.
+#
+# GATE TOGGLE: NOSP_WARNINGS_AS_ERRORS (default ON) adds /WX (MSVC) or -Werror
+#         (GCC/Clang) to nosp_warnings. Turning it OFF keeps /W4 or
+#         -Wall -Wextra but stops promoting warnings to errors -- the
+#         documented escape hatch for toolchain bring-up. The gate lives in
+#         nosp_warnings, so flipping the option reconfigures every first-party
+#         target at once and never touches third-party targets.
+# =============================================================================
+add_library(nosp_warnings INTERFACE)
+if(MSVC)
+    target_compile_options(nosp_warnings INTERFACE /W4 /permissive-)
+else()
+    target_compile_options(nosp_warnings INTERFACE -Wall -Wextra)
+endif()
+if(NOSP_WARNINGS_AS_ERRORS)
+    if(MSVC)
+        target_compile_options(nosp_warnings INTERFACE /WX)
+    else()
+        target_compile_options(nosp_warnings INTERFACE -Werror)
+    endif()
+endif()
 
 # -----------------------------------------------------------------------------
 # Tracy Profiler Wiring (NOSP_ENABLE_TRACY)
@@ -90,9 +146,13 @@ else()
     message(STATUS "NOSP: Tracy profiling disabled (NOSP_PROFILE_ZONE compiles to no-ops)")
 endif()
 
-# Include directories
+# Include directories. The vendored `external` tree is third-party and is
+# attached SYSTEM (Stage 1 SYSTEM audit of plan_strict_warning_flags_
+# enforcement): its diagnostics must never enter the first-party warning budget.
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+include_directories(SYSTEM
     ${CMAKE_CURRENT_SOURCE_DIR}/external
 )
 
@@ -116,6 +176,16 @@ else()
     set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(raylib)
 endif()
+
+# Stage 1 SYSTEM audit (plan_strict_warning_flags_enforcement): raylib is
+# third-party, so every consumer must see its interface include directories
+# (raylib.h, raymath.h, ...) as SYSTEM. Without this, raylib header diagnostics
+# -- e.g. -Wmissing-field-initializers from raymath.h reached through
+# nosp/Core.hpp -- would enter the first-party warning budget and fail the
+# -Werror gate. The SYSTEM target property is what makes CMake emit
+# -isystem / /external:I for the raylib interface includes of every consumer;
+# fetched subprojects are unaffected (they do not link nosp_warnings at all).
+set_property(TARGET raylib PROPERTY SYSTEM TRUE)
 
 # -----------------------------------------------------------------------------
 # ONNX Runtime Dependency (C++ API)
@@ -263,6 +333,8 @@ add_executable(nosp_app
 
 target_include_directories(nosp_app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_include_directories(nosp_app SYSTEM PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/external
     ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
     ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
@@ -320,6 +392,8 @@ if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/B
     )
     target_include_directories(nosp_benchmark PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_benchmark SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
         ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
         ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
@@ -334,6 +408,45 @@ if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/B
         target_link_libraries(nosp_benchmark PRIVATE onnxruntime)
         target_compile_definitions(nosp_benchmark PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
     endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# Headless View-Depth A/B Micro-Harness (view-depth-headless-ab-benchmark)
+# -----------------------------------------------------------------------------
+# `nosp_view_depth_ab` answers the A4 question of
+# .ignore/todo/todo_benchmarking.md: with set-exact BruteForceIndex parity in
+# both modes, is NOSPNeuralIndex view-depth mode a net cost? It times
+# SetView vs Query, view-depth OFF vs ON, over the same seeded poses,
+# headlessly (tools/bench/view_depth_ab.cpp never calls InitWindow), writing
+# per-call rows to CSV; tools/bench/view_depth_ab_analyze.py turns the CSV
+# into .ignore/benchmark_results/view_depth_ab.md.
+#
+# Deliberately NOT gated on NOSP_BUILD_BENCHMARKS: this is a plain
+# std::chrono harness with no google/benchmark dependency, so the target and
+# its CTest smoke must configure/build/pass with -DNOSP_BUILD_BENCHMARKS=OFF.
+# tools/ is outside the NOSP_CORE_SOURCES glob, so this entry point can never
+# trip the entry-point guard above (same rationale as nosp_benchmark).
+add_executable(nosp_view_depth_ab
+    tools/bench/view_depth_ab.cpp
+    ${NOSP_CORE_SOURCES}
+)
+target_include_directories(nosp_view_depth_ab PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_include_directories(nosp_view_depth_ab SYSTEM PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/single_include
+)
+target_include_directories(nosp_view_depth_ab SYSTEM PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
+)
+target_link_libraries(nosp_view_depth_ab PRIVATE raylib nosp_warnings)
+if(NOSP_HAVE_ONNXRUNTIME)
+    target_link_libraries(nosp_view_depth_ab PRIVATE onnxruntime)
+    target_compile_definitions(nosp_view_depth_ab PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
 endif()
 
 # -----------------------------------------------------------------------------
@@ -353,9 +466,12 @@ if(NOSP_BUILD_TESTS)
     # multiple translation units; its single definition TU
     # tests/NoAllocTestHarness.cpp (counters + replacement operators + helpers)
     # must be compiled into every test executable that includes the header,
-    # exactly once. Omitting it fails at link time with an unresolved external
-    # nosp::test::g_allocCount (loud) rather than silently disabling the
-    # zero-allocation gate. The two-TU regression target
+    # exactly once. Omitting it fails at link time with unresolved externals
+    # (loud) rather than silently disabling the zero-allocation gate. With the
+    # NOSP_EXPECT_NO_ALLOC helper set as it stands today, the linker names
+    # nosp::test::ResetAllocCounters(), nosp::test::CaptureAllocSnapshot() and
+    # nosp::test::g_failureCount; helpers added to the macro later would show
+    # up in that diagnostic too. The two-TU regression target
     # nosp_noalloc_harness_tests proves multi-TU inclusion counts correctly.
     # -----------------------------------------------------------------------------
 
@@ -365,6 +481,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     # Math core references Raylib data types only, but link raylib for safety.
@@ -380,6 +498,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_serializer_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_serializer_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_serializer_tests PRIVATE raylib)
@@ -393,6 +513,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_traversal_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_traversal_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_traversal_tests PRIVATE raylib)
@@ -407,6 +529,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_compact_bvh_compressor_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_compact_bvh_compressor_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_compact_bvh_compressor_tests PRIVATE raylib)
@@ -419,6 +543,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_slicer_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_slicer_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_slicer_tests PRIVATE raylib)
@@ -434,6 +560,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_builder_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_builder_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_builder_tests PRIVATE raylib)
@@ -449,6 +577,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_profiler_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_profiler_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_profiler_tests PRIVATE raylib)
@@ -469,6 +599,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_evaluator_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_evaluator_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_evaluator_tests PRIVATE raylib)
@@ -478,9 +610,11 @@ if(NOSP_BUILD_TESTS)
     # Hierarchical labeler test suite (hierarchical-split-recursion, plan
     # .ignore/implementation/plan_hierarchical_split_recursion.md stage 6)
     # -----------------------------------------------------------------------------
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_hierarchical_labeler.cpp")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_hierarchical_labeler.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/MeshAsset.cpp")
         add_executable(nosp_hierarchical_label_tests
             tests/spatial/test_hierarchical_labeler.cpp
+            src/render/MeshAsset.cpp
             src/spatial/HierarchicalLabeler.cpp
             src/spatial/OptimalSliceEvaluator.cpp
             src/spatial/MeshSplitter.cpp
@@ -491,6 +625,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_hierarchical_label_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_hierarchical_label_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_hierarchical_label_tests PRIVATE raylib)
@@ -507,6 +643,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_hier_export_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_hier_export_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_hier_export_tests PRIVATE raylib)
@@ -520,6 +658,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_partition_config_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_partition_config_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_partition_config_tests PRIVATE raylib)
@@ -531,6 +671,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_dataset_schema_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_dataset_schema_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_dataset_schema_tests PRIVATE raylib)
@@ -543,6 +685,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_tensor_encoder_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_tensor_encoder_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_tensor_encoder_tests PRIVATE raylib)
@@ -555,6 +699,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_telemetry_hud_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_telemetry_hud_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_telemetry_hud_tests PRIVATE raylib)
@@ -569,6 +715,8 @@ if(NOSP_BUILD_TESTS)
     )
     target_include_directories(nosp_partition_gizmo_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_partition_gizmo_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_partition_gizmo_tests PRIVATE raylib)
@@ -592,11 +740,27 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_view_depth_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_view_depth_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_view_depth_tests PRIVATE raylib)
         add_test(NAME view_aligned_depth_slicing COMMAND nosp_view_depth_tests)
     endif()
+
+    # -----------------------------------------------------------------------------
+    # Headless view-depth A/B smoke (view-depth-headless-ab-benchmark)
+    # Tiny run of nosp_view_depth_ab: exits 0 only when the set-exact parity
+    # and determinism HTP checks held AND a valid per-call CSV was written to
+    # the build dir. Deliberately independent of NOSP_BUILD_BENCHMARKS -- the
+    # harness is plain std::chrono, no google/benchmark dependency.
+    # -----------------------------------------------------------------------------
+    add_test(NAME view_depth_ab_smoke
+        COMMAND $<TARGET_FILE:nosp_view_depth_ab>
+                --repeats 2
+                --poses 16
+                --out "${CMAKE_BINARY_DIR}/view_depth_ab_smoke.csv"
+    )
 
     # -----------------------------------------------------------------------------
     # Mesh asset pipeline (mesh-asset-pipeline): extension-agnostic OBJ parsing,
@@ -611,6 +775,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_mesh_asset_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_mesh_asset_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_mesh_asset_tests PRIVATE raylib)
@@ -637,6 +803,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_bunny_headroom_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_bunny_headroom_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_bunny_headroom_tests PRIVATE raylib)
@@ -655,6 +823,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_binned_sah_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_binned_sah_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_binned_sah_tests PRIVATE raylib)
@@ -669,6 +839,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_indexicon_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_indexicon_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
             ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
         )
@@ -688,6 +860,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_trajectory_smoother_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_trajectory_smoother_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_trajectory_smoother_tests PRIVATE raylib)
@@ -901,9 +1075,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkGuiDemo.cpp")
         SUMMARY "Live side-by-side performance comparison of the 5 spatial-partitioning backends (BruteForce, UniformGrid, Octree, BVH, PCAOriented) on dynamic boxes with rolling latency graphs, memory bars, culling meter, and interactive toggle UI."
         KEYS "1..5 Backends, TAB Orbit Mode, +/- Instance Count (500..20k), P Pause, R Reset, H HUD"
         LIBS nosp_example_framework raylib
-        INCLUDE_DIRS
-            ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
         SYSTEM_INCLUDE_DIRS
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
             ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
             ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
         SOURCES
@@ -999,6 +1172,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
             src/spatial/MeshSplitter.cpp
             src/spatial/PartitionConfigSchema.cpp
             src/camera/OrbitRig.cpp
+            src/camera/TrajectorySmoother.cpp
             src/benchmark/SceneGenerator.cpp
             src/render/MeshAsset.cpp
     )
@@ -1169,6 +1343,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
     )
     target_include_directories(nosp_datagen PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_datagen SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_datagen PRIVATE raylib)
@@ -1208,6 +1384,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomAuditMain.cpp")
     )
     target_include_directories(nosp_headroom_audit PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_headroom_audit SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_headroom_audit PRIVATE raylib)
@@ -1219,6 +1397,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomAuditMain.cpp")
         )
         target_include_directories(nosp_headroom_audit_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_headroom_audit_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_headroom_audit_tests PRIVATE raylib)
@@ -1244,6 +1424,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomEvaluator.cpp")
     )
     target_include_directories(nosp_eval PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_eval SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_eval PRIVATE raylib)
@@ -1271,6 +1453,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_baseline_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_baseline_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
             ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
         )
@@ -1296,6 +1480,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_pca_oriented_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_pca_oriented_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_pca_oriented_tests PRIVATE raylib)
@@ -1316,6 +1502,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_oriented_wrapper_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_oriented_wrapper_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_oriented_wrapper_tests PRIVATE raylib)
@@ -1340,6 +1528,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_dynamic_partition_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_dynamic_partition_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_dynamic_partition_tests PRIVATE raylib)
@@ -1358,6 +1548,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_report_exporter_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_report_exporter_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_report_exporter_tests PRIVATE raylib)
@@ -1383,6 +1575,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_collector_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_collector_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_collector_tests PRIVATE raylib)
@@ -1394,6 +1588,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_provenance_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_provenance_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_provenance_tests PRIVATE raylib)
@@ -1415,6 +1611,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_scenario_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_scenario_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_scenario_tests PRIVATE raylib)
@@ -1431,6 +1629,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_metrics_collector_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_metrics_collector_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_metrics_collector_tests PRIVATE raylib)
@@ -1447,6 +1647,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_renderdoc_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_renderdoc_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_renderdoc_tests PRIVATE raylib)
@@ -1463,6 +1665,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_acceptance_gate_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_acceptance_gate_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_acceptance_gate_tests PRIVATE raylib)
@@ -1479,6 +1683,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_split_stabilizer_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_split_stabilizer_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_split_stabilizer_tests PRIVATE raylib)
@@ -1495,6 +1701,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_prediction_cache_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_prediction_cache_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_prediction_cache_tests PRIVATE raylib)
@@ -1512,6 +1720,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_model_hot_reload_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_model_hot_reload_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_model_hot_reload_tests PRIVATE raylib)
@@ -1532,6 +1742,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_viewpoint_radar_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_viewpoint_radar_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_viewpoint_radar_tests PRIVATE raylib)
@@ -1548,6 +1760,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_instanced_renderer_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_instanced_renderer_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_instanced_renderer_tests PRIVATE raylib)
@@ -1567,6 +1781,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_viewer_presets_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_viewer_presets_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_viewer_presets_tests PRIVATE raylib)
@@ -1587,6 +1803,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_neural_index_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_neural_index_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_neural_index_tests PRIVATE raylib)
@@ -1604,6 +1822,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_tinybvh_index_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_tinybvh_index_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_tinybvh_index_tests PRIVATE raylib)
@@ -1620,6 +1840,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_headroom_evaluator_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_headroom_evaluator_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_headroom_evaluator_tests PRIVATE raylib)
@@ -1642,6 +1864,92 @@ file(GLOB _nosp_example_fragments CONFIGURE_DEPENDS
 foreach(_nosp_fragment IN LISTS _nosp_example_fragments)
     include("${_nosp_fragment}")
 endforeach()
+
+# =============================================================================
+# First-party warning-flags attachment sweep + guard
+# (strict-warning-flags-enforcement)
+# =============================================================================
+# Every first-party target in THIS directory scope must link nosp_warnings
+# PRIVATE. Targets created through nosp_add_example() already attach it inside
+# the helper (cmake/NospExamples.cmake); this sweep catches everything else --
+# nosp_app, nosp_benchmark, every nosp_*_tests executable, the tool CLIs and any
+# raw add_executable()/add_library() in the cmake/examples/*.cmake fragments --
+# so no first-party target can silently compile without the policy documented
+# above. It runs after the fragment glob, so fragment targets are covered too,
+# and it prints the complete attachment list at configure time (audit trail).
+#
+# The sweep only ever enumerates targets declared in THIS directory scope:
+# fetched subprojects (raylib, Google Benchmark, Tracy) live in their own
+# directory scopes and are never listed here, which is exactly what keeps the
+# first-party flags out of third-party builds.
+get_property(_nosp_first_party_targets DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+             PROPERTY BUILDSYSTEM_TARGETS)
+
+set(_nosp_warn_attached "")
+foreach(_nosp_fp_tgt IN LISTS _nosp_first_party_targets)
+    if(_nosp_fp_tgt STREQUAL "nosp_warnings")
+        continue()
+    endif()
+    get_target_property(_nosp_fp_type "${_nosp_fp_tgt}" TYPE)
+    if(NOT _nosp_fp_type STREQUAL "EXECUTABLE"
+       AND NOT _nosp_fp_type STREQUAL "STATIC_LIBRARY"
+       AND NOT _nosp_fp_type STREQUAL "SHARED_LIBRARY"
+       AND NOT _nosp_fp_type STREQUAL "MODULE_LIBRARY"
+       AND NOT _nosp_fp_type STREQUAL "OBJECT_LIBRARY")
+        continue()
+    endif()
+    get_target_property(_nosp_fp_links "${_nosp_fp_tgt}" LINK_LIBRARIES)
+    if(NOT _nosp_fp_links OR NOT "nosp_warnings" IN_LIST _nosp_fp_links)
+        target_link_libraries("${_nosp_fp_tgt}" PRIVATE nosp_warnings)
+    endif()
+    list(APPEND _nosp_warn_attached "${_nosp_fp_tgt}")
+endforeach()
+list(SORT _nosp_warn_attached)
+list(REMOVE_DUPLICATES _nosp_warn_attached)
+list(LENGTH _nosp_warn_attached _nosp_warn_count)
+string(REPLACE ";" " " _nosp_warn_attached_pretty "${_nosp_warn_attached}")
+message(STATUS
+    "NOSP: nosp_warnings attached to ${_nosp_warn_count} first-party targets: "
+    "${_nosp_warn_attached_pretty}")
+
+# Guard, evaluated at the END of this directory's processing (after every
+# fragment and every deferred call has run): any first-party target that exists
+# by then without nosp_warnings is a configuration error -- the same
+# fail-loudly philosophy as the entry-point and link-dependency guards above.
+function(_nosp_warning_flags_guard)
+    get_property(_nosp_guard_targets DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+                 PROPERTY BUILDSYSTEM_TARGETS)
+    set(_nosp_guard_missing "")
+    foreach(_nosp_guard_tgt IN LISTS _nosp_guard_targets)
+        if(_nosp_guard_tgt STREQUAL "nosp_warnings")
+            continue()
+        endif()
+        get_target_property(_nosp_guard_type "${_nosp_guard_tgt}" TYPE)
+        if(NOT _nosp_guard_type STREQUAL "EXECUTABLE"
+           AND NOT _nosp_guard_type STREQUAL "STATIC_LIBRARY"
+           AND NOT _nosp_guard_type STREQUAL "SHARED_LIBRARY"
+           AND NOT _nosp_guard_type STREQUAL "MODULE_LIBRARY"
+           AND NOT _nosp_guard_type STREQUAL "OBJECT_LIBRARY")
+            continue()
+        endif()
+        get_target_property(_nosp_guard_links "${_nosp_guard_tgt}" LINK_LIBRARIES)
+        if(NOT _nosp_guard_links OR NOT "nosp_warnings" IN_LIST _nosp_guard_links)
+            list(APPEND _nosp_guard_missing "${_nosp_guard_tgt}")
+        endif()
+    endforeach()
+    if(_nosp_guard_missing)
+        string(REPLACE ";" ", " _nosp_guard_missing_pretty "${_nosp_guard_missing}")
+        message(FATAL_ERROR
+            "NOSP warning-flags guard: first-party target(s) compiled without "
+            "nosp_warnings: ${_nosp_guard_missing_pretty}. Every first-party "
+            "target must link nosp_warnings PRIVATE (see the warning-policy "
+            "block near the options in CMakeLists.txt) so the "
+            "'zero warnings under MSVC /W4 and Clang -Wall -Wextra' criterion "
+            "is enforced on it.")
+    endif()
+endfunction()
+cmake_language(DEFER DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+               CALL _nosp_warning_flags_guard)
 
 # =============================================================================
 # Link-dependency guard (link-dependency-guard)
@@ -1711,4 +2019,29 @@ foreach(_nosp_rule IN LISTS NOSP_MODULE_LINK_DEPS)
             endif()
         endforeach()
     endforeach()
+endforeach()
+
+# =============================================================================
+# First-party attachment sweep (plan_strict_warning_flags_enforcement)
+# =============================================================================
+# Every first-party target defined in this directory must consume the
+# nosp_warnings policy: examples already link it inside nosp_add_example(),
+# and this sweep attaches it to every remaining first-party executable and
+# library after all targets (including the cmake/examples fragments) exist,
+# so no future target can escape the warning budget by accident. Fetched
+# subprojects (raylib, Google Benchmark, Tracy, GoogleTest) define their
+# targets in their own directories and are never enumerated here, and
+# INTERFACE/UTILITY/imported targets carry no first-party sources, so the
+# sweep cannot leak the policy into third-party code.
+get_property(_nosp_warn_sweep_targets DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+             PROPERTY BUILDSYSTEM_TARGETS)
+foreach(_nosp_tgt IN LISTS _nosp_warn_sweep_targets)
+    # Namespaced names are imported/alias targets; they never have sources.
+    if(_nosp_tgt MATCHES "::")
+        continue()
+    endif()
+    get_target_property(_nosp_tgt_type "${_nosp_tgt}" TYPE)
+    if(_nosp_tgt_type MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY|OBJECT_LIBRARY)$")
+        target_link_libraries("${_nosp_tgt}" PRIVATE nosp_warnings)
+    endif()
 endforeach()

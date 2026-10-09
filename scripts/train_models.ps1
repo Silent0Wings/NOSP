@@ -11,22 +11,23 @@ if (-not $Python) {
     exit 1
 }
 
-$ExportScript = Join-Path $ProjectRoot "tools\training\export_onnx.py"
-if (-not (Test-Path $ExportScript)) {
-    Write-Host "[NOSP] Training scripts in tools/training/ not yet scaffolded. Run when scripts are ready." -ForegroundColor Yellow
-    exit 0
+$VenvPath = Join-Path $ProjectRoot "tools\training\.venv"
+$VenvPy = Join-Path $VenvPath "Scripts\python.exe"
+
+if (-not (Test-Path $VenvPy)) {
+    Write-Host "[NOSP] Creating Python virtual environment in tools/training/.venv..." -ForegroundColor Yellow
+    python -m venv $VenvPath
+    & $VenvPy -m pip install --upgrade pip
+    & $VenvPy -m pip install -e tools/training
 }
 
-Write-Host "`n[1/4] Preprocessing dataset..." -ForegroundColor Yellow
-python tools\training\dataset_preprocessor.py
+Write-Host "`n[1/3] Preprocessing dataset..." -ForegroundColor Yellow
+& $VenvPy tools\training\dataset_preprocessor.py
 
-Write-Host "`n[2/4] Training Model 1: Continuous Generalizer..." -ForegroundColor Yellow
-python tools\training\model1_generalizer.py
+Write-Host "`n[2/3] Training Model 1: Continuous Generalizer..." -ForegroundColor Yellow
+& $VenvPy tools\training\train_model1.py
 
-Write-Host "`n[3/4] Training Model 2: Learned Lookup Table (LUT)..." -ForegroundColor Yellow
-python tools\training\model2_learned_lut.py
-
-Write-Host "`n[4/4] Exporting and validating ONNX artifacts..." -ForegroundColor Yellow
-python tools\training\export_onnx.py
+Write-Host "`n[3/3] Exporting and validating ONNX artifacts..." -ForegroundColor Yellow
+& $VenvPy tools\training\export_model2_onnx.py
 
 Write-Host "`n[NOSP] Training pipeline finished. Artifacts saved to assets/neural/" -ForegroundColor Green

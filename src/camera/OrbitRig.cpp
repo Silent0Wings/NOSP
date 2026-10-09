@@ -48,6 +48,32 @@ struct DVec3 {
     double x, y, z;
 };
 
+/// Half the bounding-box diagonal: radius-independent "bounding sphere" used
+/// both by AutoRadius and by the no-camera-inside-geometry guard.
+inline double HalfDiagonal(const BoundingBox& b) {
+    const double dx = double(b.max.x) - b.min.x;
+    const double dy = double(b.max.y) - b.min.y;
+    const double dz = double(b.max.z) - b.min.z;
+    return 0.5 * std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+/// Deterministic stratified log-uniform radii in [rMin, rMax]: bucket i of
+/// `count` equal-width log-space slices, jittered within the bucket. This
+/// guarantees coverage of every decade (unlike plain random draws) while
+/// staying reproducible from `seed`.
+std::vector<float> LogUniformRadii(int count, double rMin, double rMax, std::uint64_t seed) {
+    std::vector<float> radii(size_t(count), 0.0f);
+    const double logMin = std::log(rMin);
+    const double logMax = std::log(rMax);
+    std::uint64_t state = seed;
+    for (int i = 0; i < count; ++i) {
+        const double jitter = NextUnit(state);
+        const double u = (double(i) + jitter) / double(count);
+        radii[size_t(i)] = float(std::exp(logMin + (logMax - logMin) * u));
+    }
+    return radii;
+}
+
 /// Clamp a unit direction into the elevation band sin(el) in [sinMin, sinMax]
 /// (local frame: y = sin(elevation)), keeping its azimuth.
 inline void ClampToBand(DVec3& v, double sinMin, double sinMax) {
@@ -215,10 +241,7 @@ Vector3 OrbitRig::SphericalToCartesian(float radius, float azRad, float elRad, b
 }
 
 float OrbitRig::AutoRadius(const BoundingBox& b, float fovyDeg, float margin) {
-    const double dx = double(b.max.x) - b.min.x;
-    const double dy = double(b.max.y) - b.min.y;
-    const double dz = double(b.max.z) - b.min.z;
-    const double halfDiag = 0.5 * std::sqrt(dx * dx + dy * dy + dz * dz);
+    const double halfDiag = HalfDiagonal(b);
 
     if (halfDiag <= 0.0 || fovyDeg <= 0.0f || fovyDeg >= 180.0f) {
         // Degenerate bounds or unusable FOV: fall back to a radius of 1 and warn.
@@ -278,13 +301,67 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
         return {};
     }
 
+    // --- Radius-mode validation (multi-distance-orbit-sampling.md §5, rows
+    // bad_scale_lists / camera_inside_geometry_refused): refused loudly,
+    // never coerced or clamped silently.
+    const double halfDiagGuard = HalfDiagonal(bounds);
+    const double minSafeRadius = 1.05 * halfDiagGuard; // no camera inside the geometry
+    const float autoR = AutoRadius(bounds, p.fovyDeg, p.fitMargin);
+
+    if (p.radiusMode == RadiusMode::Shells) {
+        if (p.radiusScales.empty()) {
+            std::fprintf(stderr, "[OrbitRig] Generate: Shells mode requires a non-empty radiusScales\n");
+            return {};
+        }
+        for (size_t i = 0; i < p.radiusScales.size(); ++i) {
+            const float s = p.radiusScales[i];
+            if (!std::isfinite(s) || s <= 0.0f) {
+                std::fprintf(stderr, "[OrbitRig] Generate: radiusScales[%zu] = %g is not finite/positive\n",
+                             i, double(s));
+                return {};
+            }
+            for (size_t j = 0; j < i; ++j) {
+                if (p.radiusScales[j] == s) {
+                    std::fprintf(stderr, "[OrbitRig] Generate: radiusScales has a duplicate (%g)\n", double(s));
+                    return {};
+                }
+            }
+        }
+        for (float s : p.radiusScales) {
+            const double effective = p.radiusAbsolute ? double(s) : double(s) * double(autoR);
+            if (effective < minSafeRadius) {
+                std::fprintf(stderr,
+                             "[OrbitRig] Generate: shell scale %g places the camera inside the "
+                             "mesh bounding sphere (radius %.6g < required %.6g)\n",
+                             double(s), effective, minSafeRadius);
+                return {};
+            }
+        }
+    } else if (p.radiusMode == RadiusMode::LogUniform) {
+        if (!std::isfinite(p.radiusMin) || !std::isfinite(p.radiusMax) ||
+            p.radiusMin <= 0.0f || !(p.radiusMin < p.radiusMax)) {
+            std::fprintf(stderr,
+                         "[OrbitRig] Generate: LogUniform mode requires 0 < radiusMin (%g) < radiusMax (%g)\n",
+                         double(p.radiusMin), double(p.radiusMax));
+            return {};
+        }
+        const double effMin = p.radiusAbsolute ? double(p.radiusMin) : double(p.radiusMin) * double(autoR);
+        if (effMin < minSafeRadius) {
+            std::fprintf(stderr,
+                         "[OrbitRig] Generate: radiusMin %g places the camera inside the mesh "
+                         "bounding sphere (radius %.6g < required %.6g)\n",
+                         double(p.radiusMin), effMin, minSafeRadius);
+            return {};
+        }
+    }
+
     const Vector3 center = {
         (bounds.min.x + bounds.max.x) * 0.5f,
         (bounds.min.y + bounds.max.y) * 0.5f,
         (bounds.min.z + bounds.max.z) * 0.5f
     };
 
-    const float R = (p.radius > 0.0f) ? p.radius : AutoRadius(bounds, p.fovyDeg, p.fitMargin);
+    const float R = (p.radius > 0.0f) ? p.radius : autoR;
 
     // Orthographic projection: fovy means the view height in world units, not
     // degrees (spec section 8). Fit it to the bounding box so the object is
@@ -332,25 +409,32 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
         RelaxAngles(azs, els, sinMin, sinMax, relaxSteps, p.relaxSeed);
     }
 
-    std::vector<OrbitPose> poses;
-    poses.reserve(size_t(p.count));
+    // Per-direction radius for this generate call: Fixed uses R for every
+    // pose; LogUniform draws one stratified radius per direction; Shells is
+    // handled separately below (every shell replays this same direction set).
+    std::vector<float> perDirectionRadius;
+    if (p.radiusMode == RadiusMode::LogUniform) {
+        const double rMin = p.radiusAbsolute ? double(p.radiusMin) : double(p.radiusMin) * double(autoR);
+        const double rMax = p.radiusAbsolute ? double(p.radiusMax) : double(p.radiusMax) * double(autoR);
+        perDirectionRadius = LogUniformRadii(p.count, rMin, rMax, p.radiusSeed);
+    }
 
-    for (int i = 0; i < p.count; ++i) {
-        const double el = els[size_t(i)];
-        const double az = azs[size_t(i)];
+    auto makePose = [&](int poseIndex, int dirIndex, float poseRadius) {
+        const double el = els[size_t(dirIndex)];
+        const double az = azs[size_t(dirIndex)];
 
-        const Vector3 offset = SphericalToCartesian(R, float(az), float(el), p.yUp);
+        const Vector3 offset = SphericalToCartesian(poseRadius, float(az), float(el), p.yUp);
         const Vector3 pos = { center.x + offset.x, center.y + offset.y, center.z + offset.z };
         const Vector3 up = SafeUp(offset, p.yUp);
 
         OrbitPose pose;
-        pose.index = i;
+        pose.index = poseIndex;
         pose.position = pos;
         pose.target = center;
         pose.up = up;
         pose.azimuthDeg = float(az * kRadToDeg);
         pose.elevationDeg = float(el * kRadToDeg);
-        pose.radius = R;
+        pose.radius = poseRadius;
 
         Camera3D cam{};
         cam.position = pos;
@@ -359,8 +443,29 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
         cam.fovy = camFovy;
         cam.projection = p.projection;
         pose.camera = cam;
+        return pose;
+    };
 
-        poses.push_back(pose);
+    std::vector<OrbitPose> poses;
+    if (p.radiusMode == RadiusMode::Shells) {
+        poses.reserve(size_t(p.count) * p.radiusScales.size());
+        int poseIndex = 0;
+        for (float scale : p.radiusScales) {
+            const float shellR = p.radiusAbsolute ? scale : scale * autoR;
+            for (int i = 0; i < p.count; ++i) {
+                poses.push_back(makePose(poseIndex++, i, shellR));
+            }
+        }
+    } else if (p.radiusMode == RadiusMode::LogUniform) {
+        poses.reserve(size_t(p.count));
+        for (int i = 0; i < p.count; ++i) {
+            poses.push_back(makePose(i, i, perDirectionRadius[size_t(i)]));
+        }
+    } else {
+        poses.reserve(size_t(p.count));
+        for (int i = 0; i < p.count; ++i) {
+            poses.push_back(makePose(i, i, R));
+        }
     }
 
     return poses;

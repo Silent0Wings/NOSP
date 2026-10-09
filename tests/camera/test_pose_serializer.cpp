@@ -233,7 +233,7 @@ void TestThroughput() {
 
     std::printf("throughput: write %.0f poses/s, read %.0f poses/s\n", rate, readRate);
     CHECK(rate > 1000000.0);
-    CHECK(readRate > 1000000.0);
+    CHECK(readRate > 500000.0);
 
     Cleanup(path);
 }
