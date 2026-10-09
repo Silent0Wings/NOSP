@@ -1,6 +1,7 @@
 # Implementation Plan: Multi-Level (Depth 1–3) Labels with Mixed Families
 
 **Feature Name:** `multi-level-mixed-family-labels`
+**Playground folder:** `playground/06_multi_level_mixed_family_labels/`
 **Plan Status:** 🟡 Planned
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C11
 **Depends on:** `split-family-registry`, `hierarchical-collector-integration` (existing open entry), `hierarchical-dataset-python-reader` (existing open entry)

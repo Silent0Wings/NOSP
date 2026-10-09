@@ -1,6 +1,7 @@
 # Implementation Plan: Partitioner Gradient Phase 2 (predict the optimal algorithm + the recommended depth of that algorithm)
 
 **Feature Name:** `partitioner-gradient-algorithm-depth`
+**Playground folder:** `playground/13_partitioner_gradient_algorithm_depth/`
 **Plan Status:** 🟡 Planned
 **Type:** Phase 2 of `partitioner-gradient`, a separate entry linked to it ([plan_partitioner_gradient.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient.md)). Phase 1 labels **which algorithm** is cheapest per cell, with each algorithm at its default build depth. Phase 2 labels **which (algorithm, build depth) pair** is cheapest. Its second-stage model predicts both.
 **Backlog entry:** `.ignore/todo/todo.md` → section J (entry `partitioner-gradient-algorithm-depth`); mirrored in `todo_models_ml.md` and `todo_spatial_splitting.md`.

@@ -1,6 +1,7 @@
 # Implementation Plan: Depth-and-Plane Predictor (per-view split depth + split planes)
 
 **Feature Name:** `depth-and-plane-predictor`
+**Playground folder:** `playground/08_depth_and_plane_predictor/`
 **Plan Status:** 🟡 Planned
 **Type:** an alternative research approach. A new model ("Model 3") that, for each camera view, predicts **how deep to apply view-optimized splitting** (optionally per side) **and the split plane at every node of that budget**. It sits alongside Model 1 (root plane only) and Model 2 (memorized LUT); it does not replace them.
 **Target Files:**

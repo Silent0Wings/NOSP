@@ -1,6 +1,7 @@
 # Implementation Plan: Forward-Axis Plane Slide from Camera to Object (full-range, dense, visualized)
 
 **Feature Name:** `view-depth-camera-to-object-slide`
+**Playground folder:** `playground/02_view_depth_shift/`
 **Plan Status:** 🟡 Planned
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C8
 **Family id:** 1 (`view_depth`): extends the existing family; it does not add a new id

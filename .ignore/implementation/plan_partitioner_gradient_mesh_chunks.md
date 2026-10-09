@@ -1,6 +1,7 @@
 # Implementation Plan: Partitioner Gradient — Variant B, Mesh Chunks (each chunk of the bunny picks its own structure per view)
 
 **Feature Name:** `partitioner-gradient-mesh-chunks`
+**Playground folder:** `playground/11_partitioner_gradient_mesh_chunks/`
 **Plan Status:** 🟡 Planned
 **Parent:** `partitioner-gradient` ([plan_partitioner_gradient.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient.md)). Shared contracts live there.
 **Competes with:** variant A (`partitioner-gradient-whole-view`), variant C (`partitioner-gradient-frustum-cells`).

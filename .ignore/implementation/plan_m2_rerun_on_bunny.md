@@ -1,6 +1,7 @@
 # Implementation Plan: Re-run M2 on the Bunny with a Bound Checkpoint
 
 **Feature Name:** `m2-rerun-on-bunny`
+**Playground folder:** `playground/01_axis_split_model1/`
 **Plan Status:** 🟢 Completed (2026-10-09) — measured, unconfounded result: **M2 FAIL**. See `.ignore/benchmark_results/m2_gate_bunny_summary.md`.
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry A4
 **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck`

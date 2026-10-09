@@ -1,6 +1,7 @@
 # Implementation Plan: Camera-Frame Split Family (right / up / forward normals)
 
 **Feature Name:** `camera-frame-split-family`
+**Playground folder:** `playground/03_camera_frame_split_family/`
 **Plan Status:** 🟡 Planned
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C7
 **Family id:** 2 (`camera_frame`)

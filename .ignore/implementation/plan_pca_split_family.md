@@ -1,6 +1,7 @@
 # Implementation Plan: PCA-Oriented Split Family
 
 **Feature Name:** `pca-split-family`
+**Playground folder:** `playground/05_pca_split_family/`
 **Plan Status:** 🟡 Planned
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C10
 **Family id:** 4 (`pca`)

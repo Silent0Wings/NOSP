@@ -1,6 +1,7 @@
 # Implementation Plan: Partitioner Gradient — Variant C, Frustum Cells (screen tile × view-depth slice picks its own structure)
 
 **Feature Name:** `partitioner-gradient-frustum-cells`
+**Playground folder:** `playground/12_partitioner_gradient_frustum_cells/`
 **Plan Status:** 🟡 Planned
 **Parent:** `partitioner-gradient` ([plan_partitioner_gradient.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient.md)). Shared contracts live there.
 **Competes with:** variant A (`partitioner-gradient-whole-view`), variant B (`partitioner-gradient-mesh-chunks`).

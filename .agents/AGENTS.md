@@ -26,7 +26,12 @@
 4. **`external/` (Third-Party Dependencies)**
    - Vendored or fetched header-only libraries (`Octree`, `sparse_spatial_hash`, `bvh`), Raylib sources/binaries, and ONNX Runtime distribution packages. Managed primarily through `CMakeLists.txt`.
 
-5. **`.ignore/` (Documentation & Scratch Planning)**
+5. **`playground/` (One Folder per Research Idea)**
+   - Each `playground/NN_idea_name/` holds one end-to-end idea: its own `run_all.bat` (runs the whole flow A to Z), `scripts/`, `configs/`, generated `data/` + `runs/` (git-ignored) and `reports/`. See `playground/README.md`.
+   - New experimental flows go here, not into `tools/training/` or `.ignore/`. Shared engine code (`src/`, `include/nosp/`, `tools/training/`) is reused in place, never copied into an idea folder.
+   - A backlog entry that is an idea carries a `**Playground:**` line in `todo.md` naming its folder; work for that entry happens there.
+
+6. **`.ignore/` (Documentation & Scratch Planning)**
    - Reserved exclusively for local task tracking (`.ignore/todo/`), implementation plans (`.ignore/implementation/`), benchmark result exports (`.ignore/benchmark_results/`), workflow prompts (`.ignore/WORKFLOW_PROMPTS.md`), and system architecture specifications (`.ignore/architectural_solution.md`).
    - Do not place production C++ code or runtime assets inside `.ignore/`.
 

@@ -1,6 +1,7 @@
 # Implementation Plan: Asymmetric Split-Depth Experiment (near side vs far side)
 
 **Feature Name:** `asymmetric-split-depth-experiment`
+**Playground folder:** `playground/07_asymmetric_split_depth/`
 **Plan Status:** 🟡 Planned
 **Type:** research experiment with a decision gate. It measures an idea before anything is adopted; it does not ship a runtime feature.
 **Target Files:**

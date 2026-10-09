@@ -939,6 +939,7 @@ flowchart LR
   - **Done when:** on the near-tie subset, cost-aware training yields a lower validation expected cost than hard-label CE. **[Analytic half proven in `test_near_tie_tolerance_demonstration` (cost-aware scores tied choices within 1%, hard CE penalizes >50); training-outcome half gates on `model1-generalizer`]**
 
 - [ ] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`, `notebooks/model2_learned_lut.ipynb`) — spec decision: [`ambiguity_model2_lut_generalization.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model2_lut_generalization.md) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
+  - **Playground:** `playground/15_model2_learned_lut/`
   - **Depends on:** `dataset-preprocessor`, `feature-encoding-module`
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `lut-model-definition`: High-frequency Fourier encoding feeding wide MLP or compact 2-block ResTrunk (`notebooks/model2_learned_lut.ipynb`). Uncapped model capacity with 2 MB monitoring threshold.
@@ -1089,6 +1090,7 @@ flowchart LR
   - **Done when:** predicted-vs-true `t` bias is < 0.005 on both splits and Model 1's mean cost ratio beats the constant-split baseline (1.00179 / 1.00000) on both splits.
 
 - [ ] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
+  - **Playground:** `playground/16_view_conditioned_parameter_predictor/`
   - **Depends on:** `oriented-bsp-builder`, `offline-headroom-evaluator`, `onnxruntime-runtime-bridge`
   - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md`
   - **Sub-Tasks & Implementation Steps:**
@@ -1103,6 +1105,7 @@ flowchart LR
   - **Done when:** the five-baseline table exists, and NOSP-oriented beats PCA on at least the diagonal-band scene, or the negative result is documented.
 
 - [ ] 🆕 **recursive-node-wise-predictor**: Version 2 shared node model applied recursively down the hierarchy (Difficulty: Hard, Effort: High — `tools/training/nosp_train/models_recursive.py`, `src/neural/RecursivePredictor.cpp`) — plan: _pending_
+  - **Playground:** `playground/09_recursive_node_wise_predictor/`
   - **Depends on:** `hierarchical-split-recursion`, `view-conditioned-parameter-predictor`
   - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md` §4.2
   - **Sub-Tasks & Implementation Steps:**
@@ -1362,6 +1365,7 @@ flowchart LR
   - **Done when:** tinybvh appears in the comparison report.
 
 - [ ] 🆕 **cross-mesh-generalization**: Condition the predictor on geometry descriptors so that one model serves multiple meshes (Difficulty: Hard, Effort: High — `tools/training/`) — plan: _pending_
+  - **Playground:** `playground/17_cross_mesh_generalization/`
   - **Depends on:** `view-conditioned-parameter-predictor`
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `multi-mesh-dataset`: Generate datasets for ≥ 5 meshes using the same schema.
@@ -1844,6 +1848,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - **Still open:** `port-and-retire-adhoc-scripts`. The formulas are ported and verified; deleting `build/m2_*.py` is left for the user to approve.
 
 - [x] **m2-rerun-on-bunny**: Re-run M2 with every confounder removed: first diagnose the F3 drift, then train three seeds on the bunny and grade with bound predictions and baseline rows (Difficulty: Low, Effort: Medium — `tools/training/configs/*.yaml`, `tools/training/export_predictions.py`, `.ignore/benchmark_results/`) — plan: [`.ignore/implementation/plan_m2_rerun_on_bunny.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_m2_rerun_on_bunny.md)
+  - **Playground:** `playground/01_axis_split_model1/`
   - **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck`
   - **Sub-Tasks & Implementation Steps:**
     - [x] `drift-diagnosis`: **superseded, not performed** — both M1 and this M2 run measure the canonical bunny from the start (now via `bunny_dataset_multidist.nospds`), so there is no synthetic-scene drift path left to diagnose.
@@ -1855,7 +1860,8 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Status (2026-10-09): MEASURED, FAIL, ATTRIBUTABLE.** Unlike the 2026-10-06 FAIL, this one cannot be blamed on synthetic geometry, an unbound checkpoint, or a non-learnable label family: the headroom audit on the multi-distance dataset says LEARNABLE, the checkpoints are fingerprint-bound, and three seeds agree tightly. Model 1's axis-classification accuracy collapses (0.35–0.69 vs. gate 0.90, vs. ~0.95 on the single-radius dataset) once camera distance varies 20× across the dataset — most likely `compute_norm_stats`'s single global normalization radius squashing the near shells' position features (flagged as a risk in `multi-distance-orbit-sampling` §6 before training; now confirmed). Fixing that is new, unopened work → **`model1-multidistance-accuracy-collapse`, immediately below.**
 
 - [x] **model1-multidistance-accuracy-collapse**: **CLOSED 2026-10-09 — diagnosed, not fixed; axis-split Model 1 is frozen, not adopted.** Diagnose and fix why Model 1 collapses to 0.35–0.69 axis accuracy (vs. gate 0.90, vs. ~0.95 historically) the moment camera distance varies across the dataset, even though `nosp_headroom_audit` proves the labels are learnable (Difficulty: Medium, Effort: Medium — `tools/training/dataset_preprocessor.py`, `nosp_train/model1_architecture.py`, `nosp_train/model1.py`, `nosp_train/losses.py`, `configs/model1_*.yaml`) — plan: [`.ignore/implementation/plan_model1_multidistance_accuracy_collapse.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_model1_multidistance_accuracy_collapse.md)
-  - **By user decision, axis-split Model 1 work stops here** (6 interventions tried, none closed the gap — see the plan's §8). Snapshot archived at [`.ignore/archive/model1_axis_split_2026-10-09/`](file:///c:/Users/silent/Github/NOSP-/.ignore/archive/model1_axis_split_2026-10-09/README.md): frozen configs, the M2 result, the full diagnostic trace, and a run-directory manifest, so it can be revisited without re-deriving anything. **Next:** the view-aligned depth-shift model (single camera-facing plane, predict the forward/backward shift only) — see the new backlog entry below.
+  - **Playground:** `playground/01_axis_split_model1/`
+  - **By user decision, axis-split Model 1 work stops here** (6 interventions tried, none closed the gap — see the plan's §8). Frozen and runnable in `playground/01_axis_split_model1/` (`run_all.bat` reproduces the whole flow A to Z): frozen configs, the M2 result and diagnostic trace under `docs/`, and a run-directory manifest, so it can be revisited without re-deriving anything. **Next:** the view-aligned depth-shift model (single camera-facing plane, predict the forward/backward shift only) — see the new backlog entry below.
   - **Depends on:** `m2-rerun-on-bunny` (done — produced the FAIL this plan follows up on), `multi-distance-orbit-sampling` (done — provides `bunny_dataset_multidist.nospds`)
   - **Why opened:** `m2-rerun-on-bunny`'s FAIL was attributed (hypothesis only) to the single global normalization radius in `compute_norm_stats`. An external second-opinion review of that report (2026-10-09, no code read — ranking is a hypothesis set to test, not a conclusion) ranked several OTHER causes as more likely and proposed a cheaper diagnostic ordering; this entry carries that ranking forward instead of discarding it.
   - **Sub-Tasks & Implementation Steps (ordered by diagnostic value, not by this session's original guess):**
@@ -1877,6 +1883,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - Artifacts: `tools/training/dataset_preprocessor.py` (`encode_pose_direction_logdist_rot6d`, `quat_to_rot6d`, unit-tested), `tools/training/experiment_direction_encoding.py` (standalone diagnostic trainer), `.ignore/benchmark_results/bunny_dataset_singleshell_1x.nospds`. Full writeup: `plan_model1_multidistance_accuracy_collapse.md` §8.
 
 - [ ] **view-depth-shift-predictor**: By user decision (2026-10-09), the next model family: a single plane whose normal always faces the camera (the existing `view_depth` family, `ViewAlignedSplitter.hpp`), predicting ONE scalar — how far it shifts toward/away from the camera along the view axis — instead of axis-split Model 1, which is now closed (Difficulty: Medium, Effort: Medium-High — `include/nosp/spatial/ViewAlignedSplitter.{hpp,cpp}`, `tools/training/nosp_train/model1_architecture.py` (`depth_head` already exists), new training/eval scripts) — plan: not yet written; see pre-check finding below first.
+  - **Playground:** `playground/02_view_depth_shift/`
   - **Depends on:** `multi-distance-orbit-sampling` (done), `bunny-ground-truth-dataset` (done). **Related, not duplicated:** `plan_view_depth_camera_to_object_slide.md` (C++ dense-sweep data collection, already planned, not yet implemented), `plan_depth_and_plane_predictor.md` ("Model 3" — a much bigger multi-level-tree idea; this entry is the simple single-plane version the user actually asked for, not that one).
   - **Pre-check run BEFORE any training code, per this session's own "audit before training" discipline:** both canonical datasets already carry `viewDepthHeadroomPct`/`viewDepthBestT` labels (collected incidentally alongside the axis-split labels). Checked directly:
     - `bunny_dataset_5000.nospds`: mean view-depth headroom **-4.43%** vs SAH (median -4.68%), positive on only 2.8% of views, beats the axis family on 0.1% of views.
@@ -1964,6 +1971,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Done when:** a new family needs only one interface implementation, and families 0/1 are bit-identical to today's labels on all three meshes.
 
 - [ ] **camera-frame-split-family**: Score planes whose normals are the camera's **right** (screen left|right), **up** (screen top|bottom) and **forward** (depth) vectors, 3 × 25 offsets over the centroid range (Difficulty: Medium, Effort: Medium — `src/spatial/families/CameraFrameFamily.cpp`) — plan: [`.ignore/implementation/plan_camera_frame_split_family.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_camera_frame_split_family.md)
+  - **Playground:** `playground/03_camera_frame_split_family/`
   - **Depends on:** `split-family-registry`
   - **Why:** the right/up planes contain the view ray, so each primary ray lands almost entirely on one side. This is the camera-aligned cut most likely to help ray traversal, and it has never been measured (view-depth, measured at −5.52% on the bunny, is the opposite case: every ray crosses both halves).
   - **Sub-Tasks & Implementation Steps:**
@@ -1974,6 +1982,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Done when:** family 2 is labeled on the bunny, passes equivariance, and appears in the comparison report.
 
 - [ ] **view-depth-camera-to-object-slide**: Slide the forward-axis plane over the **full range from the camera to the far side of the object** at 64 world-distance stations, recording the cost curve and labeling the degenerate camera-side zone instead of hiding it (Difficulty: Medium, Effort: Medium — `src/spatial/ViewAlignedSplitter.cpp`, `src/spatial/families/ViewDepthFamily.cpp`) — plan: [`.ignore/implementation/plan_view_depth_camera_to_object_slide.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_depth_camera_to_object_slide.md)
+  - **Playground:** `playground/02_view_depth_shift/`
   - **Depends on:** `split-family-registry`
   - **Why:** user request: find the optimal slide value of a plane perpendicular to the camera ray, moved between the camera and the object. Today only 19 candidates inside a geometry-derived band are swept (`kDefaultViewDepthSteps`, `ComputeViewDepthBand`), so the camera-side stretch is invisible.
   - **Sub-Tasks & Implementation Steps:**
@@ -1984,6 +1993,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Done when:** the full camera-to-object slide curve exists per pose (dataset, viewers, report), with degenerate zones labeled.
 
 - [ ] **free-oriented-split-family**: Score icosphere normals (L1: 21 hemisphere normals + the 3 world axes = 24) × 25 offsets, with angle diagnostics from the best normal to the world axes / camera forward / camera right-up / PCA axes (Difficulty: Hard, Effort: Medium — `src/spatial/families/FreeOrientedFamily.cpp`, `src/spatial/Icosphere.cpp`) — plan: [`.ignore/implementation/plan_free_oriented_split_family.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_free_oriented_split_family.md)
+  - **Playground:** `playground/04_free_oriented_split_family/`
   - **Depends on:** `split-family-registry`
   - **Closes when done:** `view-conditioned-parameter-predictor` → `oriented-label-generation` (this is that sub-task's label generator).
   - **Sub-Tasks & Implementation Steps:**
@@ -1995,6 +2005,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Done when:** free-oriented labels with diagnostics exist on the bunny, and `oriented-label-generation` is ticked with a pointer here.
 
 - [ ] **pca-split-family**: Score planes along the mesh's principal axes (3 × 25 offsets) under the shared metric, with a frame-stability flag (Difficulty: Low, Effort: Low — `src/spatial/PcaFrame.cpp`, `src/spatial/families/PcaFamily.cpp`, `src/spatial/PCAOrientedIndex.cpp`) — plan: [`.ignore/implementation/plan_pca_split_family.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_pca_split_family.md)
+  - **Playground:** `playground/05_pca_split_family/`
   - **Depends on:** `split-family-registry`
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `hoist-pca-frame`: move `CentroidCovariance` + `SymmetricEigen3` out of `PCAOrientedIndex.cpp` into `PcaFrame`, with behaviour preserved.
@@ -2004,6 +2015,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Done when:** PCA planes are scored on the bunny with the frame stability recorded.
 
 - [ ] **multi-level-mixed-family-labels**: Depth 1–3 greedy label trees in which **each node picks the best candidate across all enabled families**, recording per-family bests per node (Difficulty: Hard, Effort: High — `src/spatial/HierarchicalLabeler.cpp`, `src/spatial/HierarchicalDatasetExporter.cpp`) — plan: [`.ignore/implementation/plan_multi_level_mixed_family_labels.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_multi_level_mixed_family_labels.md)
+  - **Playground:** `playground/06_multi_level_mixed_family_labels/`
   - **Depends on:** `split-family-registry`, `hierarchical-collector-integration`, `hierarchical-dataset-python-reader`
   - **Why:** every result so far is a single root split with SAH below it (F13), and `design_intent.md` §1.3 notes that root identity is "largely washed out by SAH recursion". View-dependence may live below the root. `HierarchicalLabeler` today knows only the axis family and disables view-depth (`HierarchicalLabeler.hpp:22-36`).
   - **Sub-Tasks & Implementation Steps:**
@@ -2026,6 +2038,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Done when:** one command answers which family is best on the bunny, per view and overall, at equal budget, and the canonical report exists.
 
 - [ ] **per-view-structure-selection**: For every pose, trace the same ray grid through **every partitioning structure** (BVH-SAH ×3, octree, uniform grid, k-d, R-tree, PCA-oriented, NOSP-oracle root, BruteForce oracle) via one shared counted kernel over exported trees, and record which structure is cheapest per view, with a view-dependence index (Difficulty: Hard, Effort: High — `src/spatial/CountedTree.cpp`, `src/spatial/StructureExporters.cpp`, `src/spatial/GridDdaTraversal.cpp`, `src/spatial/StructureSelector.cpp`, `src/spatial/StructureDatasetFile.cpp`, `tools/training/nosp_struct_schema.py`) — plan: [`.ignore/implementation/plan_per_view_structure_selection.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_per_view_structure_selection.md) (Stage 1, Item 1)
+  - **Playground:** `playground/14_per_view_structure_selection/`
   - **Depends on:** `split-family-registry` (NOSP-oracle entrant); consumed by `collection-campaign-runner` as category `structures`
   - **Decision (user, 2026-10-06):** "best" = deterministic composite counts (`Ct·nodeTests + Ci·triTests`), not latency.
   - **Sub-Tasks & Implementation Steps:**
@@ -2214,6 +2227,7 @@ Verified code state before writing these entries:
 Neither idea has been measured. Both entries below decide by test, with exhaustive sweeps, before any adoption.
 
 - [ ] **asymmetric-split-depth-experiment**: Measure whether refining the near-camera side and the far side to different depths beats symmetric refinement at equal budget. Two meanings of depth are swept: (A) view-optimized plane levels per side, dNear × dFar ∈ {0..3}²; (B) SAH granularity per side, leafSize {1..32}² and maxDepth {4..48}². Swept over 6 distance shells × ≥ 256 directions × 3 meshes × every available root family, with a computed go/no-go verdict (Difficulty: Hard, Effort: High — `src/spatial/HierarchicalLabeler.cpp`, `src/spatial/SideBudgetBuilder.cpp`, `src/spatial/DepthBudgetSweep.cpp`, `src/tools/DepthBudgetSweepMain.cpp`, `tests/spatial/test_side_budget_builder.cpp`, `tests/spatial/test_depth_budget_sweep.cpp`) — plan: [`.ignore/implementation/plan_asymmetric_split_depth_experiment.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_asymmetric_split_depth_experiment.md) (Stage 1, Item 1)
+  - **Playground:** `playground/07_asymmetric_split_depth/`
   - **Depends on:** `forced-root-child-order-bias` (fixed; the forced-SAH-root parity is a hard precondition), `bunny-ground-truth-dataset`. **Uses when available:** `multi-distance-orbit-sampling` (until then `--radius` per shell, as in `radius_sweep/`), `split-family-registry` (other root families; listed `unavailable: <entry>` until then, never substituted).
   - **Blocks:** `depth-and-plane-predictor` (supplies its label space and the asymmetric-vs-symmetric decision).
   - **Sub-Tasks & Implementation Steps:**
@@ -2231,6 +2245,7 @@ Neither idea has been measured. Both entries below decide by test, with exhausti
   - **Done when:** the full grid has run and the computed gate is recorded. Asymmetry is declared useful **only if** at equal budget it beats the best symmetric setting by ≥ 1 % mean C/C_SAH on ≥ 2 of 6 shells for the bunny **and** one contrasting mesh, with the build-time cost reported. Otherwise the negative result closes the idea.
 
 - [ ] **depth-and-plane-predictor**: Alternative research approach ("Model 3"): per camera view, predict the **split depth budget** (symmetric D ∈ {0..3}, or per-side if the asymmetry experiment says so) **and the split plane at every node of that budget**, instead of one root plane. New ONNX contract `nosp_model3_depth_plane.onnx` (`depth_logits`, `node_axis_logits [7×3]`, `node_offset [7]`, `node_present [7]`) on the same 7-D pose input; Model 1/2 contracts untouched (Difficulty: Hard, Effort: High — `src/spatial/DepthPlaneLabeler.cpp`, `src/spatial/DepthPlaneDatasetFile.cpp`, `src/spatial/SplitConstrainedBuilder.cpp`, `src/neural/DepthPlanePredictor.cpp`, `tools/training/nosp_train/model3_depth_plane.py`, `tools/training/train_model3.py`, `tools/training/export_model3_onnx.py`, `tools/training/nosp_depthplane_schema.py`) — plan: [`.ignore/implementation/plan_depth_and_plane_predictor.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_depth_and_plane_predictor.md) (Stage 1, Item 1)
+  - **Playground:** `playground/08_depth_and_plane_predictor/`
   - **Depends on:** `asymmetric-split-depth-experiment` (label space + gate), `multi-distance-orbit-sampling` (depth needs may differ with distance), `hierarchical-collector-integration`, `dataset-fingerprint-chain` (implemented), `headroom-ceiling-precheck` (implemented). **Compared against:** `recursive-node-wise-predictor` (the shared recursive alternative) and Model 1 root-only.
   - **Labels:** cost of every budget C(D) per view, so the label `D* = argmin C(D)/C_SAH + λ·planes(D)` uses a rebuild-cost price λ that is **swept** ({0, 0.0005, 0.001, 0.002, 0.005}), not guessed.
   - **Sub-Tasks & Implementation Steps:**
@@ -2761,21 +2776,25 @@ Decisions (user, 2026-10-06):
     - inference < 0.1 ms.
 
 - [ ] **partitioner-gradient-whole-view**: Variant A: cell = the whole view; one structure per (pose, orientation, depth level), the user's literal contract; no overhead, n structures in memory (Difficulty: Easy, Effort: Low — `src/spatial/GradientCellLayout.cpp`, `tests/spatial/test_layout_whole_view.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_whole_view.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_whole_view.md) (Stage 1, Item 1)
+  - **Playground:** `playground/10_partitioner_gradient_whole_view/`
   - **Depends on:** `partitioner-gradient` Stage 1.
   - **HTP:** `U` trivial layout · `G` W_ray bit-equal to `StructureSelector`; W_cull equal to the plain query · `E` tournament column A.
   - **Done when:** Gate 1 rows are complete for both workloads; keep/drop is decided by the computed rules.
 
 - [ ] **partitioner-gradient-mesh-chunks**: Variant B: cell = a K×K×K centroid chunk of the bunny with its own bucket; K ∈ {2,3,4} swept; chunk-box tests charged as overhead (Difficulty: Medium, Effort: Medium — `src/spatial/MeshChunkLayout.cpp`, `tests/spatial/test_mesh_chunk_layout.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) (Stage 1, Item 1)
+  - **Playground:** `playground/11_partitioner_gradient_mesh_chunks/`
   - **Depends on:** `partitioner-gradient` Stage 1.
   - **HTP:** `U` centroid assignment, empty chunks dropped, overhead counts · `G` ray + cull union parity; separability over 3⁸ assignments · `D` chunk order · `E` tournament column B per K.
   - **Done when:** Gate 1 rows are complete for every K and both workloads; keep/drop is decided by the computed rules.
 
 - [ ] **partitioner-gradient-frustum-cells**: Variant C: cell = screen tile × view-depth slice (T ∈ {2,4}, S ∈ {2,3,4}, uniform/log spacing); one global bucket; per-slice restarts and duplicate object tests charged as overhead; the union-vs-full-frustum difference is measured (Difficulty: Hard, Effort: Medium — `src/spatial/FrustumCellLayout.cpp`, `tests/spatial/test_frustum_cell_layout.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_frustum_cells.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) (Stage 1, Item 1)
+  - **Playground:** `playground/12_partitioner_gradient_frustum_cells/`
   - **Depends on:** `partitioner-gradient` Stage 1.
   - **HTP:** `U` cell indexing, slice boundaries, sub-frustum tiling · `G` ray parity; per-cell cull parity; separability · `E` union-vs-full report; tournament column C.
   - **Done when:** Gate 1 rows are complete for every (T, S, spacing) and both workloads (W_cull flagged on union misses); keep/drop is decided by the computed rules.
 
 - [ ] **partitioner-gradient-algorithm-depth**: Phase 2 (a separate entry, linked to `partitioner-gradient`). Includes:
+  - **Playground:** `playground/13_partitioner_gradient_algorithm_depth/`
   - collection over many (algorithm × build-depth rung) picks, with one depth knob + ladder per entrant (BVH/kd/PCA maxDepth, octree depth, R-tree fan-out, grid level); the default rung is bit-equal to Phase 1, and a boundary rule extends ladders;
   - the optimal depth of **every** algorithm, recorded per cell;
   - **Gate D** depth audit: pair oracle vs per-algorithm best fixed rung must gain ≥ 1 % on ≥ 2 levels, else the verdict is "fixed rungs suffice";

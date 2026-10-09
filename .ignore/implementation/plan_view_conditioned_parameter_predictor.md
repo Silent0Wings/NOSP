@@ -1,4 +1,5 @@
 # Implementation Plan: View-Conditioned Parameter Predictor
+**Playground folder:** `playground/16_view_conditioned_parameter_predictor/`
 > **Component:** `view-conditioned-parameter-predictor` | **Difficulty:** Hard | **Effort:** High  
 > **Source Target:** `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`  
 > **Traceability:**  

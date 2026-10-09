@@ -1,4 +1,5 @@
 # Implementation Plan: Model 2: Learned Lookup Table (LUT)
+**Playground folder:** `playground/15_model2_learned_lut/`
 > **Component:** `model2-learned-lut` | **Difficulty:** Medium | **Effort:** Low  
 > **Source Target:** `tools/training/model2_learned_lut.py`  
 > **Traceability:**  

@@ -1,6 +1,7 @@
 # Implementation Plan: Partitioner Gradient — Variant A, Whole View (one structure per camera pose × depth level)
 
 **Feature Name:** `partitioner-gradient-whole-view`
+**Playground folder:** `playground/10_partitioner_gradient_whole_view/`
 **Plan Status:** 🟡 Planned
 **Parent:** `partitioner-gradient` ([plan_partitioner_gradient.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient.md)). All shared contracts (bucket, kernels, `.nospgrad`, tournament, Model 4, controller) live there; this file defines only the cell layout and its tests.
 **Competes with:** `partitioner-gradient-mesh-chunks` (B), `partitioner-gradient-frustum-cells` (C) in the parent's Gate 1 tournament.

@@ -1,6 +1,7 @@
 # Implementation Plan: Free-Oriented Split Family (icosphere normals × offsets)
 
 **Feature Name:** `free-oriented-split-family`
+**Playground folder:** `playground/04_free_oriented_split_family/`
 **Plan Status:** 🟡 Planned
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C9
 **Family id:** 3 (`free_oriented`)

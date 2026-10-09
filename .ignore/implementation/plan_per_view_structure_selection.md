@@ -1,6 +1,7 @@
 # Implementation Plan: Per-View Structure Selection (which partitioning algorithm is best for this view)
 
 **Feature Name:** `per-view-structure-selection`
+**Playground folder:** `playground/14_per_view_structure_selection/`
 **Plan Status:** 🟡 Planned
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, section C (entry `per-view-structure-selection`); mirrored in `.ignore/todo/todo_spatial_splitting.md`
 **Category name in `nosp_collect`:** `structures` (alias `algorithms`); see `plan_collection_campaign_runner.md`

@@ -1,6 +1,7 @@
 # Implementation Plan: Diagnose & Fix Model 1's Axis-Accuracy Collapse Under Multi-Distance Sampling
 
 **Feature Name:** `model1-multidistance-accuracy-collapse`
+**Playground folder:** `playground/01_axis_split_model1/`
 **Plan Status:** 🔵 In Progress (2026-10-09) — 5 of 6 diagnostic stages executed; root cause for the single-radius ceiling (~0.82-0.85) fully resolved (stale pre-bias-fix historical claim). Multi-distance ceiling (~0.69-0.74) confirmed real and distinct, cause still open. See §8 Progress Note.
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry A5
 **Depends on:** `m2-rerun-on-bunny` (done — this plan exists because of its FAIL result), `multi-distance-orbit-sampling` (done — provides `bunny_dataset_multidist.nospds`)
