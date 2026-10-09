@@ -114,3 +114,30 @@ if __name__ == "__main__":
 - **Datasets are shared:** `S.datagen()` caches by parameters in
   `playground/_cache/datasets/`, so ideas with the same datagen settings
   generate once.
+
+## 9. Fake data is FORBIDDEN
+
+Every number that reaches a gate, a report, `verdict.json`, a README or
+`todo.md` must be **measured**: produced by building the real structure and
+tracing real rays (the C++ tools in `build/bin`), or by running the real
+trained model. No exceptions.
+
+Forbidden, whatever the comment says it "models":
+- **Invented costs or gains**: hard-coded constants or formulas standing in
+  for a measurement (e.g. `near_advantage = np.where(..., 2.8, 1.1)`).
+- **Simulated model output**: deriving "model cost" from the oracle plus
+  noise (e.g. `opt + (sah - opt) * (0.09 + 0.05 * np.random.randn(n))`)
+  instead of evaluating the model's own predictions.
+- **Formula labels**: training targets computed from a rule (e.g.
+  `clip(radius * 2)`) instead of measured optima.
+- **Random fallbacks**: `np.random` predictions when a dependency (torch,
+  a binary) is missing. A missing dependency is exit 2 or `Incomplete`
+  (exit 3), never a result.
+- **Decorative training**: training a model whose predictions are never fed
+  into the evaluation.
+
+If a step cannot be measured yet, declare it with `S.not_implemented(...)`
+and let the flow end INCOMPLETE (exit 3). An honest INCOMPLETE is always
+better than a PASS or FAIL built on fake data. A flow that breaks this rule
+is invalid: its verdict is void and must be marked as such in its README and
+`todo.md` until the flow is rebuilt on measured data.

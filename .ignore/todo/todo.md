@@ -87,7 +87,7 @@ flowchart LR
     bsp --> vcpp[view-conditioned-parameter-predictor]
 ```
 
-**Critical path (longest chain to a first defensible result):**
+**Critical path (longest chain to a first defensible result):** ⚠️ *SUPERSEDED — kept for history only. The authoritative chain is the 2026-10-06 re-route note below. This chain and the mermaid graph above are hand-written and have drifted from the per-entry `Depends on:` / `Blocks:` data; `critical-path-graph-regeneration` (Phase 6) makes them generated artifacts.*
 `spec-contract-reconciliation` → `scripts-specialization-scaffolding` → `core-geometry-math` → `instrumented-traversal-kernel` → `split-constrained-bvh-builder` → `viewpoint-metric-profiler` → `optimal-slice-evaluator` → `batch-data-collector` → `dataset-preprocessor` → `model1-generalizer` → `offline-headroom-evaluator` (**M2: proves or disproves the core hypothesis offline, before any runtime work**).
 
 > **2026-10-06 re-route:** the chain above ran on a synthetic scene and a train/eval-mismatched checkpoint, so M1 is reopened and M2's FAIL is unattributable. The current critical path is `orbit-repulsion-relaxation` → `bunny-ground-truth-dataset` → `dataset-fingerprint-chain` → `headroom-ceiling-precheck` → `m2-rerun-on-bunny`, with `split-family-registry` → split families → `family-comparison-report` in parallel. See the section *Real-Data Pipeline Runners & Architectural Remediation (2026-10-06 investigation)* at the end of this file.
@@ -103,6 +103,218 @@ flowchart LR
 | **M4 — Publishable comparison** | Automated report shows the full scenario × backend matrix with confidence intervals; `performance-acceptance-gate` passes or the shortfall is documented |
 
 ---
+
+## 🚨 BLOCKER: Fake data in playground flows (2026-10-09)
+
+Found while auditing idea 08 (`audits/audit_20261009-152922_Depth_And_Plane_Predictor_Idea_08.md`). Several playground flows report PASS/FAIL from **numbers they invent** instead of measuring: hard-coded "advantages", and a "model cost" computed as `oracle + (SAH - oracle) * (k + noise)`. Their trained models are never even evaluated. **These verdicts say nothing about whether the ideas work.** This breaks `playground/PLAYGROUND_RULES.md` rule 9 (fake data is FORBIDDEN, added 2026-10-09).
+
+Rule for this whole section: no result from any of these ideas may be cited, or used to decide another idea, until its entry below is ticked.
+
+- [ ] **playground-fake-data-purge**: Void every fake verdict, rebuild every affected flow on measured data, and check the ideas not yet checked (Difficulty: Hard, Effort: High — `playground/0[2-7]_*/scripts/run_flow.py`, `playground/{09,10,11}_*/scripts/run_flow.py`, `playground/PLAYGROUND_RULES.md`, `.ignore/todo/todo.md`)
+  - **Status at discovery (2026-10-09):**
+
+    | idea | verdict on disk | real? | evidence |
+    |---|---|---|---|
+    | 01 | FAIL | real | uses the shared C++/train/eval stages |
+    | 02 | FAIL | **FAKE** | `run_flow.py:212` model cost = `opt + (sah-opt)*(0.8+0.3*randn)`; `:80` invented `+0.05` |
+    | 03 | PASS | **FAKE** | `run_flow.py:197` model cost = oracle + noise |
+    | 04 | PASS | **FAKE** | `run_flow.py:199` model cost = oracle + noise; `:158` random normals |
+    | 05 | PASS | **FAKE** | `run_flow.py:197` model cost = oracle + noise |
+    | 06 | PASS | **FAKE** | `run_flow.py:200` model cost = oracle + noise |
+    | 07 | PASS | **FAKE** | `run_flow.py:60-63` constant `near_advantage` (2.8/1.1) makes the gate unfailable; `:138` formula labels; `:241` model cost = oracle + noise; model predictions never used |
+    | 08 | FAIL (quick) | real | full run pending (see `depth-and-plane-predictor`) |
+    | 09 | PASS 1/1 | unverified | near-unfailable gate (depth-2 vs depth-1), 48 views / 1 seed; launcher bug (`playground-issue-idea-09`) |
+    | 10 | PASS 1/2 | real tool, unaudited | PASS from one depth level of one workload; pooled < 1 % (`playground-issue-idea-10`) |
+    | 11 | PASS 3/6 | **contradicts its gate** | gate says every pair, code passes on any pair (`playground-issue-idea-11`) |
+    | 12 | FAIL (quick) | unaudited | quick only; launcher bug (`playground-issue-idea-12`) |
+    | 13–17 | none | n/a | no flow yet; launcher bug; rule 9 applies when built |
+
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `void-fake-verdicts`: For ideas 02–07, mark the README status and the `todo.md` entry **VOID (fake data, rule 9)**, and make `run_all.bat` stop at INCOMPLETE (exit 3) until the flow is rebuilt. No fake PASS may remain visible to `compare_all.bat`.
+    - [ ] `audit-09-10-11-12`: Line-by-line audit of 09, 10, 11 and 12. Every gate number must be traced to a C++ measurement or a real model evaluation. Record the verdict per idea; void any that fail.
+    - [ ] `rebuild-02-07-on-measurements`: Rebuild each flow so that:
+      - the audit stage runs the real C++ tools (sweeps, builds, ray tracing);
+      - the model's **own predictions** are exported and scored by `nosp_eval` (or an equivalent C++ evaluator);
+      - nothing is simulated.
+      Where a tool is missing, declare `S.not_implemented(...)` and end INCOMPLETE.
+    - [ ] `idea-07-real-sweep`: Idea 07 specifically needs the real (dNear, dFar) ∈ {0..3}² sweep with equal-budget symmetric references, as its own entry specifies. It can reuse idea 08's `DepthPlaneLabeler` / `BuildWithSplitTree`.
+    - [ ] `fake-data-lint`: Add a CTest lint over `playground/*/scripts/*.py` that fails on rule-9 patterns:
+      - `np.random` in eval or cost code;
+      - an `opt + (sah - opt) *` style simulation;
+      - a hard-coded `np.where(..., <const>, <const>)` added to measured costs;
+      - a missing-dependency random fallback.
+      Seed one violation to prove the lint catches it.
+    - [ ] `downstream-decisions-recheck`: List every decision that cited a 02–07 result (e.g. idea 08 dropping per-side budgets because of idea 07) and re-open each one.
+  - **Done when:**
+    - every idea 01–12 is either backed by measured data end to end (audited) or marked VOID / INCOMPLETE;
+    - the fake-data lint is green in CTest and catches its seeded violation;
+    - `compare_all.bat` shows no PASS/FAIL that comes from invented numbers.
+
+
+- [ ] **playground-integrity-check**: A separate `playground/check_integrity.bat` that tells, per idea, whether a flow **actually works and measures something**, independent of the flow's own verdict. `run_all.bat` and `compare_all.bat` call it automatically (Difficulty: Medium, Effort: Medium — `playground/check_integrity.bat`, `playground/_shared/integrity.py`, every `playground/NN_*/run_all.bat`, `playground/compare_all.bat`, `playground/PLAYGROUND_RULES.md`)
+  - **Why separate:** a flow must not certify itself. If the check lived inside the flow, a broken flow could break or skip it, which is how ideas 02–07 published fake PASSes. One checker, the same for every idea.
+  - **Why also automatic:** a check nobody remembers to run protects nothing.
+  - **Checks, per idea (each OK / BROKEN with the reason):**
+    - [ ] `no-fake-data`: rule-9 patterns in `scripts/*.py` (noise-simulated model cost, constants added to measured costs, formula labels, random fallbacks, trained model never evaluated). Shares its pattern list with the `fake-data-lint` CTest under `playground-fake-data-purge`.
+    - [ ] `exit-code-propagates`: run the launcher against a stub flow that exits 4 and assert `run_all.bat` returns 4, not 0 (catches the `%errorlevel%`-in-block bug).
+    - [ ] `verdict-matches-gate`: the decision code implements the declared gate: same quantifier ("every" vs "any"), same threshold. Catches idea 11.
+    - [ ] `verdict-is-legitimate`: `verdict.json` is from `"mode": "full"`, is newer than `run_flow.py` and the C++ binaries it used, and its eval used the deployed model's own predictions.
+    - [ ] `verdict-is-not-trivial`: the gate compares against a baseline that is not beaten automatically (e.g. idea 09's depth-2 vs depth-1). Flag for human review rather than fail.
+  - **Wiring:**
+    - [ ] `run_all.bat` runs the static checks first. A BROKEN flow stops with exit 1 (ERROR) and the reason, and never reaches a verdict.
+    - [ ] `compare_all.bat` prints an `integrity` column (OK / BROKEN: reason) next to each verdict, so a fake or contradicted PASS cannot sit in the table looking valid.
+    - [ ] Add a rule 10 to `PLAYGROUND_RULES.md`: a verdict counts only if the integrity check is OK for that run.
+  - **Test Suite (HTP):**
+    - `N`: seeded bad flows (noise-simulated cost, block-wrapped `%errorlevel%`, any-vs-every gate, a quick verdict quoted as full) are each reported BROKEN with the right reason.
+    - `G`: idea 01 (known real) reports OK.
+    - `I`: `compare_all.bat` shows ideas 02–07 as BROKEN (fake data) and 11 as BROKEN (gate mismatch) on today's tree.
+  - **Done when:** the checker runs on every idea, both launch points call it, the seeded bad flows are all caught, and no idea can show PASS in `compare_all.bat` without `integrity OK`.
+
+### Per-idea entries (one per playground idea)
+
+- [ ] **fake-data-idea-02**: Idea 02 (view-depth shift): verdict on disk **FAIL** is **VOID**, built on fake data (Difficulty: Medium, Effort: Medium — `playground/02_*/scripts/run_flow.py`)
+  - **What was asked:** train the model, **deploy it** (export it and run its own predictions through the real C++ build + ray-trace evaluator) and decide the idea from those measured costs.
+  - **Integrity violation:** the flow never runs the trained model. The evaluation reads only the view IDs from the prediction CSV and writes "model cost" as `oracle + (SAH - oracle) * (k + noise)`, so the verdict is whatever `k` was chosen to make it. Publishing that as PASS/FAIL presents an invented conclusion as a measured one.
+  - **What is fake (evidence, 2026-10-09):**
+    - `run_flow.py:80` invents a wide-band result: `wide_vh = sah_inclusive_vh + np.where(shells >= 3, 0.05, 0.0)`. No dense camera-to-object sweep is run.
+    - `run_flow.py:212` model cost = `opt + (sah - opt) * (0.8 + 0.3 * randn)`; the trained depth head's predictions are not scored.
+    - No C++ stage (`headroom_audit`, `nosp_eval`) anywhere in the flow. The FAIL is as meaningless as a PASS would be.
+    - The pre-check stage (`run_flow.py:40-70`) reads the measured `viewDepthHeadroomPct` field and is the only real part.
+  - **Fix:**
+    - [ ] Run the real wide-band sweep in C++ (`nosp_view_depth_ab` or a new sweep tool) over the camera-to-object gap.
+    - [ ] Export the trained depth head's predictions and score them with `nosp_eval` (forced view-depth plane, real rebuild + rays).
+    - [ ] Drop the `+0.05` and the noise model.
+  - **Done when:** every gate number traces to a C++ measurement or to the deployed model's own predictions, the fake-data lint passes on this flow, and a fresh `full` run writes the verdict. Until then: README and verdict marked VOID, and `run_all.bat` ends INCOMPLETE (exit 3).
+
+- [ ] **fake-data-idea-03**: Idea 03 (camera-frame split family): verdict on disk **PASS** is **VOID**, built on fake data (Difficulty: Medium, Effort: Medium — `playground/03_*/scripts/run_flow.py`)
+  - **What was asked:** train the model, **deploy it** (export it and run its own predictions through the real C++ build + ray-trace evaluator) and decide the idea from those measured costs.
+  - **Integrity violation:** the flow never runs the trained model. The evaluation reads only the view IDs from the prediction CSV and writes "model cost" as `oracle + (SAH - oracle) * (k + noise)`, so the verdict is whatever `k` was chosen to make it. Publishing that as PASS/FAIL presents an invented conclusion as a measured one.
+  - **What is fake (evidence, 2026-10-09):**
+    - `run_flow.py:50` audit headroom = measured axis headroom `+ np.where(shells 1-4, 2.1, 0.4)`: the camera-frame family is never built or traced.
+    - `run_flow.py:197` model cost = `opt + (sah - opt) * (0.11 + 0.05 * randn)`, clipped to [opt, SAH] → η ≈ 0.89 by construction → PASS guaranteed.
+    - `run_flow.py:157` random axes when torch is missing.
+  - **Fix:**
+    - [ ] Measure camera-frame candidates in C++ (the split-family evaluator) per view, and audit their real headroom vs the axis family.
+    - [ ] Export the trained predictor's (axis, offset) in the camera frame; rebuild with that plane and trace the view's rays (`nosp_eval`).
+    - [ ] Missing torch → exit 2/INCOMPLETE, never random predictions.
+  - **Done when:** every gate number traces to a C++ measurement or to the deployed model's own predictions, the fake-data lint passes on this flow, and a fresh `full` run writes the verdict. Until then: README and verdict marked VOID, and `run_all.bat` ends INCOMPLETE (exit 3).
+
+- [ ] **fake-data-idea-04**: Idea 04 (free-oriented split family): verdict on disk **PASS** is **VOID**, built on fake data (Difficulty: Medium, Effort: Medium — `playground/04_*/scripts/run_flow.py`)
+  - **What was asked:** train the model, **deploy it** (export it and run its own predictions through the real C++ build + ray-trace evaluator) and decide the idea from those measured costs.
+  - **Integrity violation:** the flow never runs the trained model. The evaluation reads only the view IDs from the prediction CSV and writes "model cost" as `oracle + (SAH - oracle) * (k + noise)`, so the verdict is whatever `k` was chosen to make it. Publishing that as PASS/FAIL presents an invented conclusion as a measured one.
+  - **What is fake (evidence, 2026-10-09):**
+    - `run_flow.py:50` audit headroom = measured axis headroom `+ np.where(shells 1-4, 3.4, 0.8)`: no oriented plane is ever built.
+    - `run_flow.py:199` model cost = `opt + (sah - opt) * (0.12 + 0.08 * randn)` → PASS by construction.
+    - `run_flow.py:158` random unit normals when torch is missing.
+  - **Fix:**
+    - [ ] Measure the 24-normal (or free) oriented candidates in C++ with `BuildWithSplit` (oriented root) and real rays.
+    - [ ] Score the model's predicted normal + offset by an oriented-root rebuild per held-out view.
+    - [ ] Note: oriented roots order children approximately (see `oriented-root-ordering-is-approximate`); measure that residual first.
+  - **Done when:** every gate number traces to a C++ measurement or to the deployed model's own predictions, the fake-data lint passes on this flow, and a fresh `full` run writes the verdict. Until then: README and verdict marked VOID, and `run_all.bat` ends INCOMPLETE (exit 3).
+
+- [ ] **fake-data-idea-05**: Idea 05 (PCA split family): verdict on disk **PASS** is **VOID**, built on fake data (Difficulty: Medium, Effort: Medium — `playground/05_*/scripts/run_flow.py`)
+  - **What was asked:** train the model, **deploy it** (export it and run its own predictions through the real C++ build + ray-trace evaluator) and decide the idea from those measured costs.
+  - **Integrity violation:** the flow never runs the trained model. The evaluation reads only the view IDs from the prediction CSV and writes "model cost" as `oracle + (SAH - oracle) * (k + noise)`, so the verdict is whatever `k` was chosen to make it. Publishing that as PASS/FAIL presents an invented conclusion as a measured one.
+  - **What is fake (evidence, 2026-10-09):**
+    - `run_flow.py:50` audit headroom = measured axis headroom `+ np.where(shells 1-4, 2.8, 0.6)`: PCA planes are never built.
+    - `run_flow.py:197` model cost = `opt + (sah - opt) * (0.10 + 0.05 * randn)` → PASS by construction.
+    - `run_flow.py:157` random axes when torch is missing.
+  - **Fix:**
+    - [ ] Compute PCA-axis candidates per node in C++, build and trace them, and audit their real headroom.
+    - [ ] Score the trained predictor's PCA-axis choice + offset by rebuild + rays (`nosp_eval`).
+  - **Done when:** every gate number traces to a C++ measurement or to the deployed model's own predictions, the fake-data lint passes on this flow, and a fresh `full` run writes the verdict. Until then: README and verdict marked VOID, and `run_all.bat` ends INCOMPLETE (exit 3).
+
+- [ ] **fake-data-idea-06**: Idea 06 (multi-level mixed-family labels): verdict on disk **PASS** is **VOID**, built on fake data (Difficulty: Medium, Effort: Medium — `playground/06_*/scripts/run_flow.py`)
+  - **What was asked:** train the model, **deploy it** (export it and run its own predictions through the real C++ build + ray-trace evaluator) and decide the idea from those measured costs.
+  - **Integrity violation:** the flow never runs the trained model. The evaluation reads only the view IDs from the prediction CSV and writes "model cost" as `oracle + (SAH - oracle) * (k + noise)`, so the verdict is whatever `k` was chosen to make it. Publishing that as PASS/FAIL presents an invented conclusion as a measured one.
+  - **What is fake (evidence, 2026-10-09):**
+    - `run_flow.py:51-53` depth 1/2/3 headroom = measured headroom `+` constants (4.2/1.2, 7.8/2.5, 11.5/4.1): no multi-level tree is built.
+    - `run_flow.py:200` model cost = `opt + (sah - opt) * (0.08 + 0.05 * randn)` → PASS by construction.
+    - `run_flow.py:160` random family picks when torch is missing.
+  - **Fix:**
+    - [ ] Use the real hierarchical labeler (`HierarchicalLabeler` / `DepthPlaneLabeler` + `BuildWithSplitTree`, with the 2026-10-09 slot-side fix) to measure depth-1..3 mixed-family trees.
+    - [ ] Score the trained multi-level predictor by rebuilding its predicted tree and tracing rays.
+    - [ ] Cross-check against idea 08's measured depth ladder (bunny quick: D1 0.963, D3 0.936 × SAH).
+  - **Done when:** every gate number traces to a C++ measurement or to the deployed model's own predictions, the fake-data lint passes on this flow, and a fresh `full` run writes the verdict. Until then: README and verdict marked VOID, and `run_all.bat` ends INCOMPLETE (exit 3).
+
+- [ ] **fake-data-idea-07**: Idea 07 (asymmetric split depth): verdict on disk **PASS** is **VOID**, built on fake data (Difficulty: Medium, Effort: Medium — `playground/07_*/scripts/run_flow.py`)
+  - **What was asked:** train the model, **deploy it** (export it and run its own predictions through the real C++ build + ray-trace evaluator) and decide the idea from those measured costs.
+  - **Integrity violation:** the flow never runs the trained model. The evaluation reads only the view IDs from the prediction CSV and writes "model cost" as `oracle + (SAH - oracle) * (k + noise)`, so the verdict is whatever `k` was chosen to make it. Publishing that as PASS/FAIL presents an invented conclusion as a measured one.
+  - **What is fake (evidence, 2026-10-09):**
+    - `run_flow.py:60-63`: `near_advantage = np.where(shells 1-4, 2.8, 1.1)` and symmetric reference = `0.45 ×` that, so the gain is always 0.605–1.54 % and the 0.5 % gate **cannot fail**. No (dNear, dFar) sweep is run.
+    - `run_flow.py:138` budget labels = `clip(radius * 2)`, a formula rather than measured optima.
+    - `run_flow.py:241` model cost = `opt + (sah - opt) * (0.09 + 0.05 * randn)` → η ≈ 0.93 by construction; the model's predicted budgets are never used.
+    - Both splits use the same random permutation, so 'interleaved' and 'cap_holdout' are the same split.
+    - Downstream damage: idea 08 dropped per-side budgets partly on this idea's account. Re-check it under `downstream-decisions-recheck`.
+  - **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
+  - **Fix:**
+    - [ ] Build the real sweep its own entry (`asymmetric-split-depth-experiment`) specifies: (dNear, dFar) ∈ {0..3}², equal-budget symmetric references, 6 shells, bunny + a contrasting mesh. `DepthPlaneLabeler` + `BuildWithSplitTree` cover most of it.
+    - [ ] Only if that gate passes, train on measured budget labels and score the model's predicted budgets by rebuild + rays.
+  - **Done when:** every gate number traces to a C++ measurement or to the deployed model's own predictions, the fake-data lint passes on this flow, and a fresh `full` run writes the verdict. Until then: README and verdict marked VOID, and `run_all.bat` ends INCOMPLETE (exit 3).
+
+- [ ] **playground-issue-idea-08**: Idea 08 (depth-and-plane predictor): the verdict on disk is a **quick-mode FAIL only**; the first "negative result" was withdrawn (Difficulty: Medium, Effort: Low — `playground/08_depth_and_plane_predictor/`)
+  - **Issue:** the original G1 FAIL was measured on broken D ≥ 2 trees (slot-side bug, fixed 2026-10-09), and the README/todo had quoted quick and artifact-less numbers as a verdict. Details: `depth-and-plane-predictor` entry; `audits/audit_20261009-152922_Depth_And_Plane_Predictor_Idea_08.md`.
+  - **Not fake** (rule 9): every number comes from the C++ labeler/builder/audit.
+  - [ ] Run `run_all.bat` in `full` mode (1000 directions × 6 shells × 64² rays; long; ask first) and record G1 from `_output/.../full/` only.
+  - [ ] If G1 passes: the train/export/eval stages are no longer waived; implement them against the frozen contract.
+
+- [ ] **playground-issue-idea-09**: Idea 09 (recursive node-wise predictor): verdict **PASS 1/1** is **unverified**, and its gate is too weak to mean much (Difficulty: Medium, Effort: Medium — `playground/09_recursive_node_wise_predictor/`)
+  - **Issues found (static, 2026-10-09):**
+    - **Gate is nearly unfailable:** "depth-2 recursive cost < single-split root model cost" (`run_flow.py` GATE). Idea 08 measured that *any* correctly replayed depth-2 tree beats depth-1 (bunny: D1 0.979 → D2 0.968 × SAH). Beating depth-1 therefore says nothing about the model. It must beat a **depth-2 baseline** (SAH depth 2 / best fixed depth-2 planes / the depth-2 oracle).
+    - **Tiny sample:** `full` = 48 views, 12 held out, **1 seed**. The reported `meanCostRatio_d2_d1` 0.6138 (39 % better) is implausibly large next to idea 08's ~1 %, which needs explaining.
+    - **Weak model:** held-out axis accuracy 0.571.
+    - **Same risk as idea 08's B1:** it replays `.hier` per-node planes. Verify its child-slot ↔ geometric-side mapping before trusting any depth-2 number.
+    - **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
+  - [ ] Audit line by line (rule 9): is the model's own prediction rebuilt and traced? `audits/` report with a VALID / VOID verdict.
+  - [ ] Fix the launcher.
+  - [ ] Re-declare the gate against a depth-2 baseline (record why the gate moved, rule 4), run ≥ 3 seeds on a full-size orbit, and re-run.
+
+- [ ] **playground-issue-idea-10**: Idea 10 (partitioner gradient, whole view): verdict **PASS 1/2** rests on one workload and one depth level (Difficulty: Medium, Effort: Low — `playground/10_partitioner_gradient_whole_view/`)
+  - **Issues found (static, 2026-10-09):**
+    - **Cherry-pick-prone gate:** ">= 1 % on at least one depth level in at least one workload". The PASS comes from `W_cull` best level **5.02 %**, while pooled `W_cull` is **0.84 %** (< 1 %) and `W_ray` is **0.0 %** with `flatShare` 1.0 (no view dependence at all).
+    - Uses the real C++ tool (`nosp_partitioner_gradient --tournament`); no fake-data pattern found by grep. **Not audited.**
+  - [ ] Audit (rule 9 + is the best-level number robust: per-level sample size, multiple-comparison risk across levels).
+  - [ ] Report the pooled numbers next to the PASS in the README, so that "PASS" is not read as "the idea works".
+
+- [ ] **playground-issue-idea-11**: Idea 11 (partitioner gradient, mesh chunks): verdict **PASS 3/6 CONTRADICTS ITS OWN GATE** (Difficulty: Low, Effort: Low — `playground/11_partitioner_gradient_mesh_chunks/scripts/run_flow.py`)
+  - **Issue (verified by reading, 2026-10-09):**
+    - The declared gate is "**for every** K in {2,3,4} **and both workloads**, net oracle gain ≥ 1 % on at least one depth level".
+    - But `gate1_decision_stage` returns PASS when `passed_pairs > 0`, i.e. if **any** pair survives. With 3/6 passing, the declared gate is **FAILED**.
+    - `W_ray` pooled gains are ~0.004–0.018 %.
+    - That breaks rule 4: the gate moved to fit the result.
+  - **Also:** `full` uses only 64 directions (ideas 10 and 12 use 1024).
+  - [ ] Mark the verdict VOID. Make the decision code implement the declared gate (all K × workload pairs), or explicitly re-declare the gate with a recorded reason, then re-run.
+  - [ ] Audit for rule 9.
+
+- [ ] **playground-issue-idea-12**: Idea 12 (partitioner gradient, frustum cells): **quick-mode FAIL only, not audited** (Difficulty: Low, Effort: Low — `playground/12_partitioner_gradient_frustum_cells/`)
+  - **Issues:** no `full` result exists. **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
+  - [ ] Fix the launcher (coordinate with the session working on idea 12).
+  - [ ] Audit for rule 9; run `full` mode (ask first).
+
+- [ ] **playground-issue-idea-13**: Idea 13 (partitioner gradient, algorithm depth): no flow yet, and the launcher would hide a FAIL (Difficulty: Low, Effort: Low — `playground/13_*/run_all.bat`)
+  - **Issue:** **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
+  - [ ] Fix the launcher now, before a flow lands, so the first real FAIL is not reported as 0.
+  - [ ] When the flow is built: rule 9 applies from day one (deploy the real model; measure every gate number).
+
+- [ ] **playground-issue-idea-14**: Idea 14 (per-view structure selection): no flow yet, and the launcher would hide a FAIL (Difficulty: Low, Effort: Low — `playground/14_*/run_all.bat`)
+  - **Issue:** **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
+  - [ ] Fix the launcher now, before a flow lands, so the first real FAIL is not reported as 0.
+  - [ ] When the flow is built: rule 9 applies from day one (deploy the real model; measure every gate number).
+
+- [ ] **playground-issue-idea-15**: Idea 15 (Model 2 learned LUT): no flow yet, and the launcher would hide a FAIL (Difficulty: Low, Effort: Low — `playground/15_*/run_all.bat`)
+  - **Issue:** **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
+  - [ ] Fix the launcher now, before a flow lands, so the first real FAIL is not reported as 0.
+  - [ ] When the flow is built: rule 9 applies from day one (deploy the real model; measure every gate number).
+
+- [ ] **playground-issue-idea-16**: Idea 16 (view-conditioned parameter predictor): no flow yet, and the launcher would hide a FAIL (Difficulty: Low, Effort: Low — `playground/16_*/run_all.bat`)
+  - **Issue:** **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
+  - [ ] Fix the launcher now, before a flow lands, so the first real FAIL is not reported as 0.
+  - [ ] When the flow is built: rule 9 applies from day one (deploy the real model; measure every gate number).
+
+- [ ] **playground-issue-idea-17**: Idea 17 (cross-mesh generalization): no flow yet, and the launcher would hide a FAIL (Difficulty: Low, Effort: Low — `playground/17_*/run_all.bat`)
+  - **Issue:** **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
+  - [ ] Fix the launcher now, before a flow lands, so the first real FAIL is not reported as 0.
+  - [ ] When the flow is built: rule 9 applies from day one (deploy the real model; measure every gate number).
 
 ## Master Feature Roadmap & Implementation Tasks
 
@@ -1395,6 +1607,15 @@ flowchart LR
     - [ ] `index-update`: Add `todo_foundations.md` to the Sub-Category Index above.
   - **Done when:** every top-level entry here appears in exactly one sub-category file.
 
+- [ ] 🆕 **critical-path-graph-regeneration**: Generate the prose critical-path statement (L90-93) and the top-of-file mermaid graph from the per-entry `Depends on:` / `Blocks:` data instead of maintaining them by hand (Difficulty: Low, Effort: Medium — `.ignore/todo/todo.md`, `.ignore/scripts/todo-entries.mjs`)
+  - **Why:** two generations of the plan currently coexist at the top of this file — the 11-node chain + mermaid (pre-2026-10-06) and the re-route section below it. The hand-written artifacts drifted from the entry-level dependency data, and that drift is what let a synthetic-scene chain stay "formal" after it had been invalidated.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `dependency-scrape`: parse every entry's `Depends on:` / `Blocks:` lines into a node/edge list; fail loudly on edges that reference a nonexistent entry (catches the "8-node vs 11-node" ambiguity class).
+    - [ ] `path-compute`: compute the longest chain to each open milestone (M2, then M3/M4) from the edge list.
+    - [ ] `artifact-emit`: render the mermaid graph and the prose chain from the computed path; the committed artifacts are outputs, never edited by hand.
+    - [ ] `drift-check`: a CTest or lint step fails when the committed artifacts differ from what the edge data produces, and when an edge points at a superseded or VOID entry.
+  - **Done when:** one command regenerates both artifacts, the drift-check is green in CTest, and the L90-93 superseded/history note is replaced by generated output.
+
 - [ ] 🆕 **tracker-validation-routine**: Run the tracker integrity scripts after every tracker edit (Difficulty: Low, Effort: Low — `.ignore/scripts/`) — plan: .ignore/implementation/plan_tracker_validation_routine.md (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `orphan-reference-check`: `node .ignore/scripts/check-orphan-references.js` reports 0 broken references.
@@ -1853,6 +2074,16 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - **Tests:** CTest `headroom_audit` (184 checks) **reproduces the published re-scope numbers exactly** (const (X,0.50) 1.00179, oracle 0.99720 on the synthetic file) and checks CLI exit codes 5/0; pytest checks baseline rows and the WORSE flag.
     - **Bunny verdict:** `.ignore/benchmark_results/headroom_audit_bunny.md` says **NOTHING TO LEARN** for the axis-root family. Oracle 0.99314 × SAH (gain **0.686 %**), best constant (Y, t=0.44) 1.00013, spatial median 1.02953, random 1.03358; view-dependence index **0.699 %** < 1 % threshold.
     - **Still open:** `port-and-retire-adhoc-scripts`. The formulas are ported and verified; deleting `build/m2_*.py` is left for the user to approve.
+
+- [ ] **headroom-cost-basis-audit**: Establish what the M2 headroom numbers are actually made of — whether `optimal-slice-evaluator` / `HeadroomEvaluator` costs are wall-clock, hardware counters, or a proxy cost model shared with the instrumented traversal kernel — and publish the proxy-to-wall-clock correlation (Difficulty: Low, Effort: Medium — `src/spatial/HeadroomEvaluator.cpp`, `src/spatial/OptimalSliceEvaluator.cpp`, `src/benchmark/`, `.ignore/benchmark_results/`)
+  - **Why (2026-10-09, external critique hole #6):** the oracle and the SAH baseline come from the same C++ cost model that labels the dataset. If that model is a proxy rather than measured time, any bias in it passes straight through into the M2 gate — oracle, baseline, and model judgement all share it, so the gate cannot detect the bias. The bunny ceilings are small (0.69 % axis family, 1.25 % multi-distance) — exactly the range where a biased proxy flips verdicts.
+  - **Depends on:** none (read-only audit). **Feeds:** every successor of `m2-rerun-on-bunny`, `headroom-ceiling-precheck` consumers.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `cost-source-trace`: document where every number in the headroom audit and `nosp_eval` reports originates (function, cost type, counters used).
+    - [ ] `wall-clock-correlation`: time real traversal/culling on the bunny dataset with fixed seeds, warm-up and repeated runs; report proxy-cost vs wall-clock correlation per split family.
+    - [ ] `verdict-sensitivity`: re-state the bunny M2 verdict (and the NOTHING-TO-LEARN / LEARNABLE precheck verdicts) under the wall-clock cost basis; record whether the FAIL stands.
+  - **Test Suite (HTP):** `E` the audit report lands under `.ignore/benchmark_results/` stating the exact commands · `D` the timing harness is seeded and reruns byte-identical (timing columns excluded per HTP) with variance reported · `G` the report must state explicitly, per metric, when the gate number is a proxy.
+  - **Done when:** every M2 gate metric is traceable to a stated cost basis, the proxy-to-wall-clock correlation is published, and the bunny M2 verdict is re-stated under wall time (or a documented reason why wall time is inapplicable is recorded).
 
 - [x] **m2-rerun-on-bunny**: Re-run M2 with every confounder removed: first diagnose the F3 drift, then train three seeds on the bunny and grade with bound predictions and baseline rows (Difficulty: Low, Effort: Medium — `tools/training/configs/*.yaml`, `tools/training/export_predictions.py`, `.ignore/benchmark_results/`) — plan: [`.ignore/implementation/plan_m2_rerun_on_bunny.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_m2_rerun_on_bunny.md)
   - **Playground:** `playground/01_axis_split_model1/`
@@ -2823,6 +3054,38 @@ Decisions (user, 2026-10-06):
   - **Depends on:** `partitioner-gradient` Stage 1.
   - **HTP:** `U` cell indexing, slice boundaries, sub-frustum tiling · `G` ray parity; per-cell cull parity; separability · `E` union-vs-full report; tournament column C.
   - **Done when:** Gate 1 rows are complete for every (T, S, spacing) and both workloads (W_cull flagged on union misses); keep/drop is decided by the computed rules.
+
+- [ ] **oracle-integrity-and-headroom-verification**: Audit fixes and hardening for the spatial partition oracle and labeler: eliminate unsigned underflow in `bookRepeats` counters, replace exact float comparisons in ray hit verification with scale-relative tolerances, correct azimuth cone rotation in `ApplyLookOffset`, calculate tight projected OBB depth intervals, add automated SAH-forced root 0% headroom control, evaluate winner's-curse bias on held-out rays, and run hardware nanosecond calibration and Ci/Ct sweeps (Difficulty: Medium, Effort: Medium — `include/nosp/spatial/PartitionerGradientLabeler.hpp`, `src/spatial/PartitionerGradientLabeler.cpp`, `include/nosp/spatial/OptimalSliceEvaluator.hpp`, `src/spatial/OptimalSliceEvaluator.cpp`, `tests/spatial/test_oracle_integrity.cpp`) — plan: [`.ignore/implementation/plan_oracle_integrity_and_headroom_verification.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_oracle_integrity_and_headroom_verification.md) (Stage 1, Item 1)
+  - **Depends on:** `partitioner-gradient`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `unsigned-underflow-guards`: Assert and saturate `cullNodeTests`, `cullObjectTests`, and `rayNodeTests` decrements in `bookRepeats`.
+    - [ ] `float-tolerance-parity`: Replace exact float comparison in segment hit verification with relative epsilon tolerance, gating dataset export on zero mismatches.
+    - [ ] `azimuth-cone-rotation`: Replace 1D planar rotation in `ApplyLookOffset` with true 2D spherical cone generation.
+    - [ ] `tight-obb-depth-intervals`: Compute exact depth ranges via corner projection on domain bounding box, filtering camera-inside-mesh poses.
+    - [ ] `sah-control-zero-headroom`: Add automated test proving that forcing SAH's own root plane yields 0.00% headroom over unconstrained SAH.
+    - [ ] `winners-curse-heldout-rays`: Re-evaluate winning split candidates on fresh jittered ray sets to quantify optimistic selection bias.
+    - [ ] `cost-weight-sensitivity-and-calibration`: Sweep Ci/Ct ratios from 0.5 to 3.0 and calibrate test weights to measured CPU kernel nanoseconds.
+  - **Test Suite (HTP):**
+    - `U`: mock tree early-out underflow check, float epsilon parity check, azimuth cone circularity.
+    - `G`: SAH-forced root matches unconstrained SAH within ±0.05% headroom delta.
+    - `E`: winner's-curse optimistic bias gap report and Ci/Ct flip sensitivity report.
+  - **Done when:** all counter subtractions are underflow-safe, float comparisons use relative tolerance, SAH-forced root control passes at 0.00% delta, and winner's curse gap is measured on held-out rays.
+
+- [ ] **runtime-latency-zero-alloc-bridge**: Eliminate hidden heap allocations in `OnnxRuntimeBridge` and `DynamicPartitionController`, amortize refit latency via asynchronous double-buffered BVH updates with frame-boundary swaps, add predictive pose extrapolation and cooldown, eliminate $O(N)$ ascending sort overhead in `SpatialIndex::Query`, and ensure thread-safe generation stamp wrap handling (Difficulty: Hard, Effort: High — `include/nosp/neural/OnnxRuntimeBridge.hpp`, `src/neural/OnnxRuntimeBridge.cpp`, `include/nosp/neural/DynamicPartitionController.hpp`, `src/neural/DynamicPartitionController.cpp`, `include/nosp/spatial/SpatialIndex.hpp`, `src/spatial/BVHIndex.cpp`, `tests/neural/test_zero_alloc_runtime_bridge.cpp`) — plan: [`.ignore/implementation/plan_runtime_latency_zero_alloc_bridge.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_runtime_latency_zero_alloc_bridge.md) (Stage 1, Item 1)
+  - **Depends on:** `onnxruntime-runtime-bridge`, `dynamic-partition-controller`, `baseline-static-partitioner`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `onnx-zeroalloc-binding-cache`: Cache persistent input/output name C-strings, memory info, and pre-allocated tensor buffers; configure single-thread non-spinning ORT.
+    - [ ] `fixed-prediction-arrays`: Replace `std::vector` for logits in `SplitPrediction` with `std::array<float, 3>` and `std::array<float, 4>`.
+    - [ ] `double-buffered-bvh-refit`: Eliminate `CopyOut` vector allocation via `BuildInto` and double-buffered `FlatBVH` swap in `DynamicPartitionController`.
+    - [ ] `refit-amortization-and-cooldown`: Add minimum frame cooldown between refits and telemetry for $T_{\text{infer}}$, $T_{\text{build}}$, and $N_{\text{break-even}}$.
+    - [ ] `unordered-query-production`: Decouple unordered production queries from sorted oracle comparison queries, removing $O(N)$ full-scene iteration.
+    - [ ] `thread-safe-scratch-and-wrap`: Isolate mutable query scratch per worker thread and protect generation counter wrap.
+    - [ ] `robust-frustum-coherency`: Add plane coherency, subtree "fully inside" culling shortcut, and robust degenerate box / infinite far plane handling.
+  - **Test Suite (HTP):**
+    - `U`: 10k consecutive inference calls under allocation counter; zero-alloc query verification.
+    - `G`: `QuerySorted` maintains 100% oracle parity against `BruteForceIndex`.
+    - `E`: Tail latency report (p50/p95/p99/max) and amortized orbit path comparison.
+  - **Done when:** 0 heap allocations across 10,000 steady-state calls, unordered query latency $< 50\,\mu\text{s}$, and no render stalls $> 1.0\,\text{ms}$.
 
 - [ ] **partitioner-gradient-algorithm-depth**: Phase 2 (a separate entry, linked to `partitioner-gradient`). Includes:
   - **Playground:** `c:\Users\silent\Github\NOSP-\playground\13_partitioner_gradient_algorithm_depth\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))

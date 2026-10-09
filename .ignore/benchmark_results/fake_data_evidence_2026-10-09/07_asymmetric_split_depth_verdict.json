@@ -1,0 +1,21 @@
+{
+  "idea": "07_asymmetric_split_depth",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "asymmetric split depth headroom >= 1.0 % over SAH and >= 0.5 % gain over equal-budget symmetric reference, then trained allocator clearing pooled eta >= 0.85 and costRatio < 1.0 on 3 seeds x 2 splits",
+  "passed": 6,
+  "total": 6,
+  "key_metrics": {
+    "asymmetric_mean_headroom_pct": 3.464,
+    "asymmetric_gain_over_sym_pct": 1.228,
+    "etaPooled_interleaved": 0.9299,
+    "costRatio_interleaved": 0.98582,
+    "etaPooled_cap_holdout": 0.9276,
+    "costRatio_cap_holdout": 0.98585
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": "06_summary/m2_gate_summary.md",
+  "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0",
+  "finished_utc": "2026-10-09T19:49:40+00:00"
+}
