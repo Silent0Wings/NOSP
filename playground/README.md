@@ -19,8 +19,13 @@ playground/
 Prerequisites: a Release build (`build/bin/`) and the training venv
 (`tools/training/.venv`). `_shared/env.bat` checks both and exits 2 if missing.
 
-Exit codes of `run_all.bat`: **0** flow complete, **1** a step failed,
-**2** environment missing, **3** flow not (fully) implemented yet.
+**Rules: [`PLAYGROUND_RULES.md`](PLAYGROUND_RULES.md)** (binding for every folder).
+In short, `run_all.bat` returns the decision as its exit code: **0 PASS**,
+**4 FAIL**, **3 INCOMPLETE / NOT_IMPLEMENTED**, **1 ERROR**, **2 environment
+missing**, and every run writes `reports/verdict.json`.
+
+Compare all ideas: `compare_all.bat` (read verdicts) or
+`compare_all.bat --run [--quick]` (run every flow first).
 
 Shared engine code (C++ tools, `tools/training/`) is used in place, not
 copied into each folder. Idea folders own their scripts, configs, data,

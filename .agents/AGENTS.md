@@ -30,6 +30,7 @@
    - Each `playground/NN_idea_name/` holds one end-to-end idea: its own `run_all.bat` (runs the whole flow A to Z), `scripts/`, `configs/`, generated `data/` + `runs/` (git-ignored) and `reports/`. See `playground/README.md`.
    - New experimental flows go here, not into `tools/training/` or `.ignore/`. Shared engine code (`src/`, `include/nosp/`, `tools/training/`) is reused in place, never copied into an idea folder.
    - A backlog entry that is an idea carries a `**Playground:**` line in `todo.md` naming its folder; work for that entry happens there.
+   - **Every flow obeys `playground/PLAYGROUND_RULES.md`:** `run_all.bat` exits 0 PASS / 4 FAIL / 3 INCOMPLETE / 1 ERROR / 2 env, and writes `reports/verdict.json` via `_shared/flow_common.write_verdict`. Exit 0 means PASS, never "it ran".
 
 6. **`build/` and `build-variants/` (Build Trees)**
    - `build/` is the ONE canonical build (`cmake --preset release`); tools, tests and playground flows read `build/bin`.

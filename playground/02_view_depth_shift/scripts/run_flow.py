@@ -83,12 +83,17 @@ def main() -> int:
     for step in NOT_IMPLEMENTED:
         print(f"  - {step}")
     print("See .ignore/todo/todo.md -> view-depth-shift-predictor")
-    return 3
+    _, rec = dp.read_dataset(dataset)
+    vh = np.asarray(rec["viewDepthHeadroomPct"], dtype=np.float64)
+    return fc.write_verdict(
+        IDEA, "INCOMPLETE", gate=GATE, mode="quick" if a.quick else "full", dataset=dataset,
+        key_metrics={"narrow_band_mean_headroom_pct": round(float(vh.mean()), 3)},
+        report="reports/precheck_narrow_band.md",
+        detail="steps 1-2 of 6 implemented; missing: " + ", ".join(NOT_IMPLEMENTED))
 
+
+GATE = ("wide-band view-depth headroom >= 1 % over SAH (audit), then a trained depth-shift "
+        "model beating SAH and the best constant shift, 3 seeds (gate to be finalized in step 6)")
 
 if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except fc.StepFailed as exc:
-        print(f"\nFLOW FAILED: {exc}", file=sys.stderr)
-        raise SystemExit(1)
+    fc.run_main(IDEA, GATE, main)

@@ -16,7 +16,11 @@ run_all.bat --dataset P     skip generation, use an existing .nospds
 
 Steps: dataset → headroom audit → train → export predictions → `nosp_eval`
 (M2 gate) → summary → diagnostics (kNN baseline, alternative encoding).
-Results: `reports/m2_gate_summary.md`. Everything is written inside this folder.
+Results: `reports/m2_gate_summary.md` and `reports/verdict.json`. Everything is written inside this folder.
+
+**Gate:** M2, mean eta >= 0.85 (`nosp_eval`) on every seed x split.
+Exit code: **0 PASS / 4 FAIL / 1 ERROR** (see `../PLAYGROUND_RULES.md`). The
+2026-10-09 full run would exit 4.
 
 ## Result (full run, 2026-10-09)
 
