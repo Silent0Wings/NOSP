@@ -17,4 +17,4 @@ data/  runs/         generated (git-ignored)
 reports/             results (tracked)
 ```
 
-Reference implementation: `../01_axis_split_model1/`. Shared helpers: `../_shared/`.
+Build `scripts/run_flow.py` as a `Pipeline` declaration on the shared engine (`../_shared/pipeline.py`, stages in `../_shared/stages.py`); see `../01_axis_split_model1/scripts/run_flow.py` and rule 8 of `../PLAYGROUND_RULES.md`. Declare not-yet-built steps with `S.not_implemented(...)`.

@@ -1,0 +1,186 @@
+"""
+Reusable playground pipeline engine (PLAYGROUND_RULES.md).
+
+An idea's whole flow is a declaration:
+
+    PIPE = Pipeline(IDEA, gate="...",
+                    params=Params(full={...}, quick={...}),
+                    stages=[S.datagen(), S.headroom_audit(), ..., S.m2_summary()])
+    if __name__ == "__main__":
+        PIPE.main()
+
+The engine owns everything flows used to repeat:
+  * stage order, banners, timing, logs under runs/<mode>/logs/
+  * resume: a stage that finished in an earlier run with the SAME parameters is
+    skipped and its outputs are restored from runs/<mode>/state.json
+  * --quick / --from STAGE / --only STAGE / --force / --list / --dataset PATH
+  * verdict.json + the exit code (0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR)
+
+A stage is any callable `fn(ctx) -> dict` wrapped in `Stage(name, fn)`. The
+dict holds JSON-serializable outputs that later stages read via `ctx.out[key]`.
+A stage decides the verdict by returning `ctx.decide(...)` merged into its
+outputs, or ends the flow early by raising `GateFailed` / `Incomplete`.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import flow_common as fc  # noqa: E402
+
+
+class GateFailed(Exception):
+    """End the flow early with FAIL (e.g. an audit says nothing to learn)."""
+
+    def __init__(self, detail: str, key_metrics: Optional[Dict[str, float]] = None):
+        super().__init__(detail)
+        self.detail, self.key_metrics = detail, key_metrics or {}
+
+
+class Incomplete(Exception):
+    """End the flow early with INCOMPLETE (a stage is not implemented yet)."""
+
+
+@dataclass
+class Params:
+    full: Dict[str, Any]
+    quick: Dict[str, Any] = field(default_factory=dict)
+    common: Dict[str, Any] = field(default_factory=dict)
+
+    def resolve(self, quick: bool) -> Dict[str, Any]:
+        return {**self.common, **self.full, **(self.quick if quick else {})}
+
+
+@dataclass
+class Stage:
+    name: str
+    fn: Callable[["Context"], Optional[Dict[str, Any]]]
+    doc: str = ""
+
+
+class Context:
+    def __init__(self, idea: Path, mode: str, p: Dict[str, Any], dataset_override: Optional[Path]):
+        self.idea, self.mode, self.p = idea, mode, p
+        self.dataset_override = dataset_override
+        self.data = idea / "data"
+        self.runs = idea / "runs" / mode
+        # quick (smoke) runs never overwrite full results (PLAYGROUND_RULES.md rule 5)
+        self.reports = idea / "reports" if mode == "full" else idea / "reports" / "quick"
+        self.logs = self.runs / "logs"
+        self.out: Dict[str, Any] = {}           # merged outputs of every finished stage
+        self.metrics: Dict[str, float] = {}     # key metrics accumulated for verdict.json
+        for d in (self.data, self.runs, self.reports, self.logs):
+            d.mkdir(parents=True, exist_ok=True)
+
+    @staticmethod
+    def decide(verdict: str, *, passed: Optional[int] = None, total: Optional[int] = None,
+               report: Optional[str] = None, detail: str = "") -> Dict[str, Any]:
+        """Return as (part of) a stage's outputs to set the flow's verdict."""
+        return {"_decision": {"verdict": verdict, "passed": passed, "total": total,
+                              "report": report, "detail": detail}}
+
+
+class Pipeline:
+    def __init__(self, idea: Path, *, gate: str, params: Params, stages: List[Stage]):
+        names = [s.name for s in stages]
+        if len(set(names)) != len(names):
+            raise ValueError(f"duplicate stage names: {names}")
+        self.idea, self.gate, self.params, self.stages = Path(idea), gate, params, stages
+
+    # -- CLI ---------------------------------------------------------------
+    def main(self, argv: Optional[List[str]] = None) -> None:
+        names = [s.name for s in self.stages]
+        ap = argparse.ArgumentParser(description=f"{self.idea.name} flow ({' -> '.join(names)})")
+        ap.add_argument("--quick", action="store_true", help="smoke run (never a result)")
+        ap.add_argument("--dataset", type=Path, help="use this .nospds instead of generating one")
+        ap.add_argument("--from", dest="from_stage", choices=names, help="re-run from this stage on")
+        ap.add_argument("--only", choices=names, help="run just this stage (developer mode; verdict.json untouched)")
+        ap.add_argument("--force", action="store_true", help="ignore resume state, re-run everything")
+        ap.add_argument("--list", action="store_true", help="list stages and their resume status")
+        a = ap.parse_args(argv)
+        raise SystemExit(self.run(a))
+
+    # -- engine ------------------------------------------------------------
+    def run(self, a: argparse.Namespace) -> int:
+        mode = "quick" if a.quick else "full"
+        p = self.params.resolve(a.quick)
+        ctx = Context(self.idea, mode, p, a.dataset.resolve() if a.dataset else None)
+        state_file = ctx.runs / "state.json"
+        fingerprint = hashlib.sha256(json.dumps(
+            {"params": p, "dataset": str(ctx.dataset_override), "stages": [s.name for s in self.stages]},
+            sort_keys=True, default=str).encode()).hexdigest()[:16]
+        state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.is_file() else {}
+        if state.get("fingerprint") != fingerprint or a.force:
+            state = {"fingerprint": fingerprint, "stages": {}}
+        names = [s.name for s in self.stages]
+
+        if a.list:
+            for s in self.stages:
+                done = "done" if s.name in state["stages"] else "pending"
+                print(f"  {s.name:24s} {done:8s} {s.doc}")
+            return 0
+
+        start = names.index(a.from_stage) if a.from_stage else 0
+        decision: Optional[Dict[str, Any]] = None
+        try:
+            for i, s in enumerate(self.stages):
+                rec = state["stages"].get(s.name)
+                if a.only:
+                    run_it = s.name == a.only
+                else:
+                    run_it = rec is None or (a.from_stage is not None and i >= start)
+                if not run_it:
+                    if rec:  # restore outputs so later stages can read them
+                        if not a.only:
+                            print(f"\n==== [{i + 1}/{len(names)}] {s.name}: skipped (done, resumed) ====")
+                        ctx.out.update(rec["outputs"])
+                        ctx.metrics.update(rec.get("metrics", {}))
+                        decision = rec["outputs"].get("_decision", decision)
+                    continue
+                fc.banner(f"[{i + 1}/{len(names)}] {s.name}")
+                t0 = time.time()
+                before = dict(ctx.metrics)
+                outputs = s.fn(ctx) or {}
+                ctx.out.update(outputs)
+                decision = outputs.get("_decision", decision)
+                state["stages"][s.name] = {
+                    "outputs": outputs, "seconds": round(time.time() - t0, 1),
+                    "metrics": {k: v for k, v in ctx.metrics.items() if before.get(k) != v}}
+                # later stages depend on this one: drop their stale records
+                for later in names[i + 1:]:
+                    state["stages"].pop(later, None)
+                state_file.write_text(json.dumps(state, indent=2, default=str), encoding="utf-8")
+        except GateFailed as exc:
+            return self._verdict(ctx, a, "FAIL", detail=f"stopped early: {exc.detail}",
+                                 extra_metrics=exc.key_metrics)
+        except Incomplete as exc:
+            return self._verdict(ctx, a, "INCOMPLETE", detail=str(exc))
+        except fc.StepFailed as exc:
+            print(f"\nFLOW FAILED: {exc}", file=sys.stderr)
+            return self._verdict(ctx, a, "ERROR", detail=str(exc))
+
+        if a.only:
+            print(f"\n--only {a.only}: done (developer mode, verdict.json untouched)")
+            return 0
+        if decision is None:
+            return self._verdict(ctx, a, "ERROR", detail="no stage decided a verdict")
+        return self._verdict(ctx, a, decision["verdict"], passed=decision["passed"],
+                             total=decision["total"], report=decision["report"],
+                             detail=decision["detail"])
+
+    def _verdict(self, ctx: Context, a, verdict: str, *, passed=None, total=None, report=None,
+                 detail: str = "", extra_metrics=None) -> int:
+        if a.only:
+            print(f"\n--only {a.only}: {verdict} ({detail}); verdict.json untouched")
+            return fc.EXIT_ERROR if verdict == "ERROR" else 0
+        return fc.write_verdict(ctx.idea, verdict, gate=self.gate, passed=passed, total=total,
+                                key_metrics={**ctx.metrics, **(extra_metrics or {})}, mode=ctx.mode,
+                                dataset=ctx.out.get("dataset"), report=report, detail=detail,
+                                reports_dir=ctx.reports)
