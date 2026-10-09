@@ -1,0 +1,20 @@
+{
+  "idea": "03_camera_frame_split_family",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "camera-frame headroom >= 1 % over SAH (audit), then a trained camera-frame predictor clearing mean eta >= 0.85 on 3 seeds x 2 splits (finalized in stage 'eval')",
+  "passed": 0,
+  "total": 6,
+  "key_metrics": {
+    "camera_frame_mean_headroom_pct": 2.764,
+    "meanEta_interleaved": -1817348.4154,
+    "modelC_over_CSAH_interleaved": 0.98967,
+    "meanEta_cap_holdout": -1807448.8285,
+    "modelC_over_CSAH_cap_holdout": 0.9897
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": "06_summary/m2_gate_summary.md",
+  "detail": "every seed x split must clear eta >= 0.85",
+  "finished_utc": "2026-10-09T05:01:50+00:00"
+}
