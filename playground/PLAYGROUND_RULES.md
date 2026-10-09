@@ -10,7 +10,7 @@ finished, whatever its numbers say.
 ```
 run_all.bat            the only entry point
 README.md              idea, status, latest result
-scripts/run_flow.py    the flow (dataset -> audit -> train -> eval -> verdict)
+scripts/run_flow.py    a Pipeline declaration (rule 8)
 configs/               idea-specific configs
 data/  runs/           generated, git-ignored
 reports/               results; always contains verdict.json after a run
@@ -31,11 +31,13 @@ is used in place, never copied in. Shared flow helpers live in `_shared/`.
 
 Never exit 0 just because the flow ran to the end. Exit 0 means PASS, nothing else.
 
-## 3. Every run writes `reports/verdict.json`
+## 3. Every run writes `verdict.json`
 
+Full runs write `reports/verdict.json`; quick runs write
+`reports/quick/verdict.json` (so a smoke run never overwrites a result).
 Written for exits 0, 1, 3 and 4 (exit 2 happens before the flow starts).
-Write it through `flow_common.write_verdict(...)` and run `main` through
-`flow_common.run_main(...)`, which also writes `ERROR` when a step crashes.
+Flows built on the pipeline engine (rule 8) get this for free, including an
+`ERROR` verdict when a stage crashes.
 
 ```json
 {
@@ -80,3 +82,35 @@ else 0.
 
 Each idea's `todo.md` entry carries `**Playground:** \`playground/NN_.../\``;
 work for that entry happens in that folder.
+
+## 8. Build flows on the shared pipeline engine
+
+`scripts/run_flow.py` declares a `pipeline.Pipeline` (see
+`01_axis_split_model1/scripts/run_flow.py`); do not hand-write a flow loop.
+
+```python
+PIPE = Pipeline(IDEA, gate="...",
+                params=Params(common={...}, full={...}, quick={...}),
+                stages=[S.datagen(), S.headroom_audit(), ..., S.m2_summary(0.85, splits)])
+if __name__ == "__main__":
+    PIPE.main()
+```
+
+- **Reuse stages from `_shared/stages.py`** (`datagen`, `headroom_audit`,
+  `train_model1`, `export_predictions`, `nosp_eval`, `m2_summary`,
+  `run_script`, `not_implemented`). A new stage is a function
+  `fn(ctx) -> dict` wrapped in `Stage(name, fn)`; if it is useful to more
+  than one idea, add it to `stages.py` instead of the idea folder.
+- **Exactly one stage decides** the verdict by returning `ctx.decide(...)`.
+  A stage may end the flow early with `raise GateFailed(...)` (FAIL, e.g.
+  nothing to learn) or `raise Incomplete(...)` (INCOMPLETE).
+- **Unimplemented steps are declared**, as `S.not_implemented(name, what)`,
+  so the flow shows its full shape and stops with INCOMPLETE where it ends.
+- **Resume is automatic:** a stage that finished in an earlier run with the
+  same parameters is skipped (`runs/<mode>/state.json`); changing any
+  parameter re-runs everything. Flags every flow gets:
+  `--quick`, `--dataset P`, `--from STAGE`, `--only STAGE` (developer mode,
+  leaves verdict.json untouched), `--force`, `--list`.
+- **Datasets are shared:** `S.datagen()` caches by parameters in
+  `playground/_cache/datasets/`, so ideas with the same datagen settings
+  generate once.

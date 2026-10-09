@@ -15,7 +15,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence
 
 PLAYGROUND = Path(__file__).resolve().parents[1]
 REPO = PLAYGROUND.parent
@@ -40,13 +40,15 @@ VERDICT_EXIT = {"PASS": EXIT_PASS, "FAIL": EXIT_FAIL, "INCOMPLETE": EXIT_INCOMPL
 def write_verdict(idea_dir: Path, verdict: str, *, gate: str, passed: Optional[int] = None,
                   total: Optional[int] = None, key_metrics: Optional[Dict[str, float]] = None,
                   mode: Optional[str] = None, dataset: Optional[Path] = None,
-                  report: Optional[str] = None, detail: str = "") -> int:
-    """Write reports/verdict.json (PLAYGROUND_RULES.md section 3) and return the
-    exit code run_all.bat must return for this verdict."""
+                  report: Optional[str] = None, detail: str = "",
+                  reports_dir: Optional[Path] = None) -> int:
+    """Write <reports_dir>/verdict.json (default <idea>/reports; quick runs use
+    reports/quick) per PLAYGROUND_RULES.md section 3, and return the exit code
+    run_all.bat must return for this verdict."""
     if verdict not in VERDICT_EXIT:
         raise ValueError(f"unknown verdict {verdict!r}")
     code = VERDICT_EXIT[verdict]
-    out = Path(idea_dir) / "reports" / "verdict.json"
+    out = Path(reports_dir or Path(idea_dir) / "reports") / "verdict.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({
         "idea": Path(idea_dir).name, "verdict": verdict, "exit_code": code, "gate": gate,
@@ -58,14 +60,6 @@ def write_verdict(idea_dir: Path, verdict: str, *, gate: str, passed: Optional[i
     return code
 
 
-def run_main(idea_dir: Path, gate: str, main: Callable[[], int]) -> None:
-    """Run a flow's main(); a crashed step still leaves an ERROR verdict.json."""
-    try:
-        code = main()
-    except StepFailed as exc:
-        print(f"\nFLOW FAILED: {exc}", file=sys.stderr)
-        code = write_verdict(idea_dir, "ERROR", gate=gate, detail=str(exc))
-    raise SystemExit(code)
 
 
 def banner(text: str) -> None:
