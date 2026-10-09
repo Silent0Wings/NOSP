@@ -939,7 +939,7 @@ flowchart LR
   - **Done when:** on the near-tie subset, cost-aware training yields a lower validation expected cost than hard-label CE. **[Analytic half proven in `test_near_tie_tolerance_demonstration` (cost-aware scores tied choices within 1%, hard CE penalizes >50); training-outcome half gates on `model1-generalizer`]**
 
 - [ ] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`, `notebooks/model2_learned_lut.ipynb`) — spec decision: [`ambiguity_model2_lut_generalization.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model2_lut_generalization.md) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
-  - **Playground:** `playground/15_model2_learned_lut/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\15_model2_learned_lut\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `dataset-preprocessor`, `feature-encoding-module`
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `lut-model-definition`: High-frequency Fourier encoding feeding wide MLP or compact 2-block ResTrunk (`notebooks/model2_learned_lut.ipynb`). Uncapped model capacity with 2 MB monitoring threshold.
@@ -1090,7 +1090,7 @@ flowchart LR
   - **Done when:** predicted-vs-true `t` bias is < 0.005 on both splits and Model 1's mean cost ratio beats the constant-split baseline (1.00179 / 1.00000) on both splits.
 
 - [ ] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
-  - **Playground:** `playground/16_view_conditioned_parameter_predictor/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\16_view_conditioned_parameter_predictor\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `oriented-bsp-builder`, `offline-headroom-evaluator`, `onnxruntime-runtime-bridge`
   - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md`
   - **Sub-Tasks & Implementation Steps:**
@@ -1105,7 +1105,7 @@ flowchart LR
   - **Done when:** the five-baseline table exists, and NOSP-oriented beats PCA on at least the diagonal-band scene, or the negative result is documented.
 
 - [ ] 🆕 **recursive-node-wise-predictor**: Version 2 shared node model applied recursively down the hierarchy (Difficulty: Hard, Effort: High — `tools/training/nosp_train/models_recursive.py`, `src/neural/RecursivePredictor.cpp`) — plan: _pending_
-  - **Playground:** `playground/09_recursive_node_wise_predictor/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\09_recursive_node_wise_predictor\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `hierarchical-split-recursion`, `view-conditioned-parameter-predictor`
   - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md` §4.2
   - **Sub-Tasks & Implementation Steps:**
@@ -1365,7 +1365,7 @@ flowchart LR
   - **Done when:** tinybvh appears in the comparison report.
 
 - [ ] 🆕 **cross-mesh-generalization**: Condition the predictor on geometry descriptors so that one model serves multiple meshes (Difficulty: Hard, Effort: High — `tools/training/`) — plan: _pending_
-  - **Playground:** `playground/17_cross_mesh_generalization/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\17_cross_mesh_generalization\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `view-conditioned-parameter-predictor`
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `multi-mesh-dataset`: Generate datasets for ≥ 5 meshes using the same schema.
@@ -2038,7 +2038,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Done when:** one command answers which family is best on the bunny, per view and overall, at equal budget, and the canonical report exists.
 
 - [ ] **per-view-structure-selection**: For every pose, trace the same ray grid through **every partitioning structure** (BVH-SAH ×3, octree, uniform grid, k-d, R-tree, PCA-oriented, NOSP-oracle root, BruteForce oracle) via one shared counted kernel over exported trees, and record which structure is cheapest per view, with a view-dependence index (Difficulty: Hard, Effort: High — `src/spatial/CountedTree.cpp`, `src/spatial/StructureExporters.cpp`, `src/spatial/GridDdaTraversal.cpp`, `src/spatial/StructureSelector.cpp`, `src/spatial/StructureDatasetFile.cpp`, `tools/training/nosp_struct_schema.py`) — plan: [`.ignore/implementation/plan_per_view_structure_selection.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_per_view_structure_selection.md) (Stage 1, Item 1)
-  - **Playground:** `playground/14_per_view_structure_selection/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\14_per_view_structure_selection\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `split-family-registry` (NOSP-oracle entrant); consumed by `collection-campaign-runner` as category `structures`
   - **Decision (user, 2026-10-06):** "best" = deterministic composite counts (`Ct·nodeTests + Ci·triTests`), not latency.
   - **Sub-Tasks & Implementation Steps:**
@@ -2227,7 +2227,7 @@ Verified code state before writing these entries:
 Neither idea has been measured. Both entries below decide by test, with exhaustive sweeps, before any adoption.
 
 - [ ] **asymmetric-split-depth-experiment**: Measure whether refining the near-camera side and the far side to different depths beats symmetric refinement at equal budget. Two meanings of depth are swept: (A) view-optimized plane levels per side, dNear × dFar ∈ {0..3}²; (B) SAH granularity per side, leafSize {1..32}² and maxDepth {4..48}². Swept over 6 distance shells × ≥ 256 directions × 3 meshes × every available root family, with a computed go/no-go verdict (Difficulty: Hard, Effort: High — `src/spatial/HierarchicalLabeler.cpp`, `src/spatial/SideBudgetBuilder.cpp`, `src/spatial/DepthBudgetSweep.cpp`, `src/tools/DepthBudgetSweepMain.cpp`, `tests/spatial/test_side_budget_builder.cpp`, `tests/spatial/test_depth_budget_sweep.cpp`) — plan: [`.ignore/implementation/plan_asymmetric_split_depth_experiment.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_asymmetric_split_depth_experiment.md) (Stage 1, Item 1)
-  - **Playground:** `playground/07_asymmetric_split_depth/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\07_asymmetric_split_depth\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `forced-root-child-order-bias` (fixed; the forced-SAH-root parity is a hard precondition), `bunny-ground-truth-dataset`. **Uses when available:** `multi-distance-orbit-sampling` (until then `--radius` per shell, as in `radius_sweep/`), `split-family-registry` (other root families; listed `unavailable: <entry>` until then, never substituted).
   - **Blocks:** `depth-and-plane-predictor` (supplies its label space and the asymmetric-vs-symmetric decision).
   - **Sub-Tasks & Implementation Steps:**
@@ -2245,7 +2245,7 @@ Neither idea has been measured. Both entries below decide by test, with exhausti
   - **Done when:** the full grid has run and the computed gate is recorded. Asymmetry is declared useful **only if** at equal budget it beats the best symmetric setting by ≥ 1 % mean C/C_SAH on ≥ 2 of 6 shells for the bunny **and** one contrasting mesh, with the build-time cost reported. Otherwise the negative result closes the idea.
 
 - [ ] **depth-and-plane-predictor**: Alternative research approach ("Model 3"): per camera view, predict the **split depth budget** (symmetric D ∈ {0..3}, or per-side if the asymmetry experiment says so) **and the split plane at every node of that budget**, instead of one root plane. New ONNX contract `nosp_model3_depth_plane.onnx` (`depth_logits`, `node_axis_logits [7×3]`, `node_offset [7]`, `node_present [7]`) on the same 7-D pose input; Model 1/2 contracts untouched (Difficulty: Hard, Effort: High — `src/spatial/DepthPlaneLabeler.cpp`, `src/spatial/DepthPlaneDatasetFile.cpp`, `src/spatial/SplitConstrainedBuilder.cpp`, `src/neural/DepthPlanePredictor.cpp`, `tools/training/nosp_train/model3_depth_plane.py`, `tools/training/train_model3.py`, `tools/training/export_model3_onnx.py`, `tools/training/nosp_depthplane_schema.py`) — plan: [`.ignore/implementation/plan_depth_and_plane_predictor.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_depth_and_plane_predictor.md) (Stage 1, Item 1)
-  - **Playground:** `playground/08_depth_and_plane_predictor/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\08_depth_and_plane_predictor\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `asymmetric-split-depth-experiment` (label space + gate), `multi-distance-orbit-sampling` (depth needs may differ with distance), `hierarchical-collector-integration`, `dataset-fingerprint-chain` (implemented), `headroom-ceiling-precheck` (implemented). **Compared against:** `recursive-node-wise-predictor` (the shared recursive alternative) and Model 1 root-only.
   - **Labels:** cost of every budget C(D) per view, so the label `D* = argmin C(D)/C_SAH + λ·planes(D)` uses a rebuild-cost price λ that is **swept** ({0, 0.0005, 0.001, 0.002, 0.005}), not guessed.
   - **Sub-Tasks & Implementation Steps:**
@@ -2776,25 +2776,25 @@ Decisions (user, 2026-10-06):
     - inference < 0.1 ms.
 
 - [ ] **partitioner-gradient-whole-view**: Variant A: cell = the whole view; one structure per (pose, orientation, depth level), the user's literal contract; no overhead, n structures in memory (Difficulty: Easy, Effort: Low — `src/spatial/GradientCellLayout.cpp`, `tests/spatial/test_layout_whole_view.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_whole_view.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_whole_view.md) (Stage 1, Item 1)
-  - **Playground:** `playground/10_partitioner_gradient_whole_view/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\10_partitioner_gradient_whole_view\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `partitioner-gradient` Stage 1.
   - **HTP:** `U` trivial layout · `G` W_ray bit-equal to `StructureSelector`; W_cull equal to the plain query · `E` tournament column A.
   - **Done when:** Gate 1 rows are complete for both workloads; keep/drop is decided by the computed rules.
 
 - [ ] **partitioner-gradient-mesh-chunks**: Variant B: cell = a K×K×K centroid chunk of the bunny with its own bucket; K ∈ {2,3,4} swept; chunk-box tests charged as overhead (Difficulty: Medium, Effort: Medium — `src/spatial/MeshChunkLayout.cpp`, `tests/spatial/test_mesh_chunk_layout.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) (Stage 1, Item 1)
-  - **Playground:** `playground/11_partitioner_gradient_mesh_chunks/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\11_partitioner_gradient_mesh_chunks\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `partitioner-gradient` Stage 1.
   - **HTP:** `U` centroid assignment, empty chunks dropped, overhead counts · `G` ray + cull union parity; separability over 3⁸ assignments · `D` chunk order · `E` tournament column B per K.
   - **Done when:** Gate 1 rows are complete for every K and both workloads; keep/drop is decided by the computed rules.
 
 - [ ] **partitioner-gradient-frustum-cells**: Variant C: cell = screen tile × view-depth slice (T ∈ {2,4}, S ∈ {2,3,4}, uniform/log spacing); one global bucket; per-slice restarts and duplicate object tests charged as overhead; the union-vs-full-frustum difference is measured (Difficulty: Hard, Effort: Medium — `src/spatial/FrustumCellLayout.cpp`, `tests/spatial/test_frustum_cell_layout.cpp`) — plan: [`.ignore/implementation/plan_partitioner_gradient_frustum_cells.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) (Stage 1, Item 1)
-  - **Playground:** `playground/12_partitioner_gradient_frustum_cells/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\12_partitioner_gradient_frustum_cells\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `partitioner-gradient` Stage 1.
   - **HTP:** `U` cell indexing, slice boundaries, sub-frustum tiling · `G` ray parity; per-cell cull parity; separability · `E` union-vs-full report; tournament column C.
   - **Done when:** Gate 1 rows are complete for every (T, S, spacing) and both workloads (W_cull flagged on union misses); keep/drop is decided by the computed rules.
 
 - [ ] **partitioner-gradient-algorithm-depth**: Phase 2 (a separate entry, linked to `partitioner-gradient`). Includes:
-  - **Playground:** `playground/13_partitioner_gradient_algorithm_depth/`
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\13_partitioner_gradient_algorithm_depth\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - collection over many (algorithm × build-depth rung) picks, with one depth knob + ladder per entrant (BVH/kd/PCA maxDepth, octree depth, R-tree fan-out, grid level); the default rung is bit-equal to Phase 1, and a boundary rule extends ladders;
   - the optimal depth of **every** algorithm, recorded per cell;
   - **Gate D** depth audit: pair oracle vs per-algorithm best fixed rung must gain ≥ 1 % on ≥ 2 levels, else the verdict is "fixed rungs suffice";
