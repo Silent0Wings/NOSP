@@ -39,7 +39,7 @@ PIPE = Pipeline(
         S.m2_summary(REQUIRED_ETA, list(SPLITS)),
         # diagnostics: run after the decision, never change it
         S.run_script("knn_baseline", "scripts/knn_baseline.py",
-                     lambda c: ["--dataset", c.out["dataset"], "--out", c.reports / "knn_baseline.md"],
+                     lambda c: ["--dataset", c.out["dataset"], "--out", c.stage_dir / "knn_baseline.md"],
                      doc="kNN / constant learnability baseline"),
         S.run_script("direction_encoding", "scripts/experiment_direction_encoding.py",
                      lambda c: ["--dataset", c.out["dataset"], "--seeds", seeds_arg(c),

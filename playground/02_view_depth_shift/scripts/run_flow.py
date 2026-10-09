@@ -41,7 +41,7 @@ def precheck(ctx):
     lines.append(row("**pooled**", np.ones(len(rec), bool)))
     lines += ["", f"**Narrow-band verdict: {'NEGATIVE' if vh.mean() < 0 else 'POSITIVE'}.** "
               "Training waits for the wide sweep (stage 3).", ""]
-    report = ctx.reports / "precheck_narrow_band.md"
+    report = ctx.stage_dir / "precheck_narrow_band.md"
     report.write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
     ctx.metrics["narrow_band_mean_headroom_pct"] = round(float(vh.mean()), 3)

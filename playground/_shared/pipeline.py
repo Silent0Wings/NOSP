@@ -10,9 +10,10 @@ An idea's whole flow is a declaration:
         PIPE.main()
 
 The engine owns everything flows used to repeat:
-  * stage order, banners, timing, logs under runs/<mode>/logs/
+  * stage order, banners, timing; all output under playground/_output/<idea>/<mode>/,
+    one numbered folder per stage (NN_<stage>/), verdict.json at <mode>/
   * resume: a stage that finished in an earlier run with the SAME parameters is
-    skipped and its outputs are restored from runs/<mode>/state.json
+    skipped and its outputs are restored from _output/<idea>/<mode>/state.json
   * --quick / --from STAGE / --only STAGE / --force / --list / --dataset PATH
   * verdict.json + the exit code (0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR)
 
@@ -69,15 +70,18 @@ class Context:
     def __init__(self, idea: Path, mode: str, p: Dict[str, Any], dataset_override: Optional[Path]):
         self.idea, self.mode, self.p = idea, mode, p
         self.dataset_override = dataset_override
-        self.data = idea / "data"
-        self.runs = idea / "runs" / mode
-        # quick (smoke) runs never overwrite full results (PLAYGROUND_RULES.md rule 5)
-        self.reports = idea / "reports" if mode == "full" else idea / "reports" / "quick"
-        self.logs = self.runs / "logs"
+        # All output lives in playground/_output/<idea folder name>/<mode>/, never in the
+        # idea's code folder. quick and full are separate (PLAYGROUND_RULES.md rule 5).
+        self.root = fc.output_root(idea, mode)
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.stage_dir = self.root               # set to <root>/NN_<stage> while a stage runs
         self.out: Dict[str, Any] = {}           # merged outputs of every finished stage
         self.metrics: Dict[str, float] = {}     # key metrics accumulated for verdict.json
-        for d in (self.data, self.runs, self.reports, self.logs):
-            d.mkdir(parents=True, exist_ok=True)
+
+    def enter_stage(self, index: int, name: str) -> Path:
+        self.stage_dir = self.root / f"{index:02d}_{name}"
+        self.stage_dir.mkdir(parents=True, exist_ok=True)
+        return self.stage_dir
 
     @staticmethod
     def decide(verdict: str, *, passed: Optional[int] = None, total: Optional[int] = None,
@@ -112,7 +116,7 @@ class Pipeline:
         mode = "quick" if a.quick else "full"
         p = self.params.resolve(a.quick)
         ctx = Context(self.idea, mode, p, a.dataset.resolve() if a.dataset else None)
-        state_file = ctx.runs / "state.json"
+        state_file = ctx.root / "state.json"
         fingerprint = hashlib.sha256(json.dumps(
             {"params": p, "dataset": str(ctx.dataset_override), "stages": [s.name for s in self.stages]},
             sort_keys=True, default=str).encode()).hexdigest()[:16]
@@ -145,6 +149,7 @@ class Pipeline:
                         decision = rec["outputs"].get("_decision", decision)
                     continue
                 fc.banner(f"[{i + 1}/{len(names)}] {s.name}")
+                ctx.enter_stage(i + 1, s.name)
                 t0 = time.time()
                 before = dict(ctx.metrics)
                 outputs = s.fn(ctx) or {}
@@ -183,4 +188,4 @@ class Pipeline:
         return fc.write_verdict(ctx.idea, verdict, gate=self.gate, passed=passed, total=total,
                                 key_metrics={**ctx.metrics, **(extra_metrics or {})}, mode=ctx.mode,
                                 dataset=ctx.out.get("dataset"), report=report, detail=detail,
-                                reports_dir=ctx.reports)
+                                reports_dir=ctx.root)

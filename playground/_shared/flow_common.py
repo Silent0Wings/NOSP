@@ -27,6 +27,15 @@ if str(TRAINING) not in sys.path:
     sys.path.insert(0, str(TRAINING))
 
 
+OUTPUT = PLAYGROUND / "_output"
+
+
+def output_root(idea_dir: Path, mode: str) -> Path:
+    """playground/_output/<idea folder name>/<mode>/ -- every file a flow writes
+    lives here (mirrors the idea folder's name; never inside the code folder)."""
+    return OUTPUT / Path(idea_dir).name / mode
+
+
 class StepFailed(RuntimeError):
     pass
 
@@ -42,13 +51,13 @@ def write_verdict(idea_dir: Path, verdict: str, *, gate: str, passed: Optional[i
                   mode: Optional[str] = None, dataset: Optional[Path] = None,
                   report: Optional[str] = None, detail: str = "",
                   reports_dir: Optional[Path] = None) -> int:
-    """Write <reports_dir>/verdict.json (default <idea>/reports; quick runs use
-    reports/quick) per PLAYGROUND_RULES.md section 3, and return the exit code
-    run_all.bat must return for this verdict."""
+    """Write <reports_dir>/verdict.json (default _output/<idea>/<mode or full>/)
+    per PLAYGROUND_RULES.md section 3, and return the exit code run_all.bat must
+    return for this verdict."""
     if verdict not in VERDICT_EXIT:
         raise ValueError(f"unknown verdict {verdict!r}")
     code = VERDICT_EXIT[verdict]
-    out = Path(reports_dir or Path(idea_dir) / "reports") / "verdict.json"
+    out = Path(reports_dir or output_root(idea_dir, mode or "full")) / "verdict.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({
         "idea": Path(idea_dir).name, "verdict": verdict, "exit_code": code, "gate": gate,
