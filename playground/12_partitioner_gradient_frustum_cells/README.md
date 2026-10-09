@@ -1,8 +1,9 @@
 # 12_partitioner_gradient_frustum_cells
 
-**Status: IMPLEMENTED — awaiting the full run.** `run_all.bat` runs the whole flow;
-the verdict below is filled in from the first `full` run only (quick runs are wiring
-checks, never results).
+**Status: DONE — Gate 1 rows complete (24/24); verdict FAIL (exit 4), NOTHING TO LEARN.**
+Full run 2026-10-09: no (T, S, spacing) configuration reaches +1 % net oracle gain on any
+depth level of either workload. The decomposition's restarts and per-cell re-queries cost
+more than per-cell structure choice saves.
 
 **Idea:** Variant C of the partitioner gradient. A cell is a piece of the current view:
 the screen is cut into T × T tiles and the view depth into S slices (T ∈ {2, 4},
@@ -53,6 +54,32 @@ supplies C's rows.
 
 Outputs: `playground/_output/12_partitioner_gradient_frustum_cells/<mode>/`.
 
-## Latest result
+## Latest result (full, 2026-10-09)
 
-(none yet from a full run)
+Parameters: radius scales 0.4, 0.6, 1, 2, 4, 8 × 1024 directions = 6144 poses, 64 × 64 rays,
+look offset 0, bucket of 6 slots (bruteforce, flatbvh-sah-leaf4/8/16, pca-oriented ×2 — the
+duplicate pca row comes from the shared default spec table). Whole-view baseline over the same
+poses. Collection: ~1 h wall on 12 threads (Σ 3388 s over the 12 configurations + baseline).
+
+**FAIL (exit 4): 0 / 24 (configuration, workload) rows clear 1 % on any level.**
+
+| | best configuration | pooled net gain | best level net gain |
+|---|---|---:|---:|
+| W_ray | T4 S2 uniform | −14.0 % | −8.2 % (level 0) |
+| W_cull | T2 S2 log | −77.2 % | −45.1 % (level 0) |
+
+- Every configuration is negative at every level, and gain worsens monotonically with S and
+  with distance (W_ray at the farthest shell: −90 % at S = 2, −269 % at S = 4). More
+  slices mean more restarts; far shells mean more rays that cross every slice and miss.
+- Gross gain (the booked restart and duplicate tests removed) is also negative everywhere
+  (best −8.0 % / −62.4 %). Overhead is not the only cost: each cell query re-walks the
+  tree and re-tests boxes that a single whole-view query tests once.
+- The cell choice IS view-dependent (W_ray view-dependence index up to 0.58 at T = 4;
+  `cell_maps.md` shows sah-leaf4 in the screen centre and bruteforce at the edges and in
+  empty slices), but the per-cell gain is far smaller than the decomposition's price.
+- Union vs full frustum: **0 missing, 0 extra** objects over all 12 × 6144 poses, so no
+  W_cull row is flagged. Slots never disagreed on a closest hit (0 mismatches).
+- Layout suite: 444,400 checks, 0 failures.
+
+Report: `playground/_output/12_partitioner_gradient_frustum_cells/full/04_gate1_decision/gate1_summary.md`
+(+ `gate1_rows.json`, `cell_maps.md`, `03_tournament/tournament.md`).

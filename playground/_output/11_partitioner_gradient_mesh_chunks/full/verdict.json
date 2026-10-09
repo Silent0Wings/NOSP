@@ -28,5 +28,5 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
   "report": "04_gate1_decision/gate1_decision.md",
   "detail": "Gate 1 passed: 3/6 pairs survive (cleared >= 1% net gain); recommended W_cull",
-  "finished_utc": "2026-10-09T19:40:18+00:00"
+  "finished_utc": "2026-10-09T20:26:53+00:00"
 }
