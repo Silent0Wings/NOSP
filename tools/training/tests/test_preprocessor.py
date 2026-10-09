@@ -21,6 +21,7 @@ if str(TRAINING_DIR) not in sys.path:
 
 from dataset_preprocessor import (
     CANDIDATE_COUNT,
+    DIRECTION_ROT6D_DIM,
     NOSPDataset,
     NumpyDataLoader,
     NormalizationStats,
@@ -31,10 +32,12 @@ from dataset_preprocessor import (
     compute_radii,
     compute_unit_directions,
     detect_shells,
+    encode_pose_direction_logdist_rot6d,
     make_dataloader,
     make_splits,
     normalize_poses,
     prepare,
+    quat_to_rot6d,
     read_dataset,
 )
 from nosp_schema import DATASET_RECORD_DTYPE, write_nosp_dataset
@@ -165,6 +168,66 @@ def test_quaternion_canonicalization(dataset_file):
 
     # Alternating-sign inputs collapsed to a single canonical representative.
     assert np.allclose(q[0], q[1], atol=1e-6)
+
+
+def test_quat_to_rot6d_columns_are_orthonormal(dataset_file):
+    _, records, _, _ = dataset_file
+    quats = np.stack([records["pose"]["rotW"], records["pose"]["rotX"],
+                      records["pose"]["rotY"], records["pose"]["rotZ"]], axis=1)
+    q = canonicalize_quaternions(quats)
+    rot6d = quat_to_rot6d(q)
+    assert rot6d.shape == (len(records), 6)
+
+    col0 = rot6d[:, 0:3]
+    col1 = rot6d[:, 3:6]
+    # A genuine rotation matrix's first two columns are unit length and
+    # mutually orthogonal -- this is what makes the 6D representation
+    # recoverable into a real rotation (Zhou et al. 2019).
+    assert np.allclose(np.linalg.norm(col0, axis=1), 1.0, atol=1e-5)
+    assert np.allclose(np.linalg.norm(col1, axis=1), 1.0, atol=1e-5)
+    assert np.allclose(np.sum(col0 * col1, axis=1), 0.0, atol=1e-5)
+
+    # Continuity: unlike qw>=0 canonicalization, negating the quaternion (the
+    # same physical rotation) must give the SAME 6D output, not a flipped one.
+    flipped = quat_to_rot6d(-q)
+    assert np.allclose(flipped, rot6d, atol=1e-6)
+
+
+def test_encode_pose_direction_logdist_rot6d_shape_and_properties(dataset_file):
+    _, records, _, _ = dataset_file
+    stats = compute_norm_stats(records)
+    feats = encode_pose_direction_logdist_rot6d(records, stats)
+    assert feats.shape == (len(records), DIRECTION_ROT6D_DIM)
+
+    direction = feats[:, 0:3]
+    log_dist = feats[:, 3]
+    rot6d = feats[:, 4:10]
+
+    assert np.allclose(np.linalg.norm(direction, axis=1), 1.0, atol=1e-5)
+    # log_dist must invert back to the true normalized distance exactly.
+    pos = np.stack([records["pose"]["posX"], records["pose"]["posY"],
+                    records["pose"]["posZ"]], axis=1).astype(np.float64)
+    true_dist = np.linalg.norm(pos - stats.center, axis=1)
+    assert np.allclose(np.exp(log_dist) * stats.radius, true_dist, rtol=1e-5)
+    # Reuses quat_to_rot6d -- orthonormal columns, same as the direct test.
+    assert np.allclose(np.linalg.norm(rot6d[:, 0:3], axis=1), 1.0, atol=1e-5)
+    assert np.allclose(np.linalg.norm(rot6d[:, 3:6], axis=1), 1.0, atol=1e-5)
+
+
+def test_encode_direction_logdist_preserves_distance_ratio_across_shells(tmp_path):
+    # Same multi-distance fixture as test_normalization_preserves_distance_
+    # across_shells, but checking THIS encoding instead: log_dist differences
+    # between shells must equal log(scale_ratio) exactly (it's the whole
+    # point of separating distance from direction).
+    _, records, shell_of, scales = _make_multidistance_records(tmp_path)
+    stats = compute_norm_stats(records)
+    feats = encode_pose_direction_logdist_rot6d(records, stats)
+    log_dist = feats[:, 3]
+
+    mean_log_dist_per_shell = np.array([log_dist[shell_of == s].mean() for s in range(len(scales))])
+    measured_ratio = np.exp(mean_log_dist_per_shell - mean_log_dist_per_shell[0])
+    true_ratio = scales / scales[0]
+    assert np.allclose(measured_ratio, true_ratio, rtol=1e-4)
 
 
 def test_unit_directions_are_unit(dataset_file):

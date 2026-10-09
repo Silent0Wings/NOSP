@@ -210,6 +210,62 @@ def compute_unit_directions(records: np.ndarray,
     return d / norms
 
 
+DIRECTION_ROT6D_DIM = 10  # dir(3) + log_dist(1) + rotation-6D(6)
+
+
+def quat_to_rot6d(quats: np.ndarray) -> np.ndarray:
+    """
+    (N, 4) unit quaternions (w, x, y, z) -> (N, 6) rotation representation:
+    the first two COLUMNS of the rotation matrix, flattened (Zhou et al. 2019,
+    "On the Continuity of Rotation Representations in Neural Networks").
+    Unlike quaternions (double-cover: q and -q are the same rotation, forcing
+    a discontinuous qw>=0 sign-flip to pick a representative) or Euler angles
+    (gimbal lock), this representation is continuous everywhere on SO(3) and
+    is not itself re-orthonormalized here -- that step belongs to a decoder
+    reading this representation back out, not to the encoder feeding a model.
+    """
+    q = np.asarray(quats, dtype=np.float64)
+    if q.ndim != 2 or q.shape[1] != 4:
+        raise ValueError(f"quaternions must be (N, 4), got {q.shape}")
+    w, x, y, z = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+    r00 = 1 - 2 * (y * y + z * z)
+    r10 = 2 * (x * y + w * z)
+    r20 = 2 * (x * z - w * y)
+    r01 = 2 * (x * y - w * z)
+    r11 = 1 - 2 * (x * x + z * z)
+    r21 = 2 * (y * z + w * x)
+    return np.stack([r00, r10, r20, r01, r11, r21], axis=1).astype(np.float32)
+
+
+def encode_pose_direction_logdist_rot6d(records: np.ndarray,
+                                        stats: NormalizationStats) -> np.ndarray:
+    """
+    Alternative 10D pose feature, separating direction from distance instead
+    of mixing both into one `p_hat` vector (plan
+    `model1-multidistance-accuracy-collapse`, stage `direction-log-distance-
+    encoding`): `[dir(3), log(dist/stats.radius)(1), rotation-6D(6)]`.
+
+    `dir` is the unit view direction from `stats.center` (scale-invariant: the
+    same value at every camera distance along a ray). `log(dist/radius)` is
+    the ONLY place distance enters, as a single scalar in log-space so a 20x
+    distance range (as in the multi-distance dataset) spans a small, bounded
+    numeric range instead of being folded into 3 of a linearly-scaled vector's
+    components as `normalize_poses`'s `p_hat` does.
+    """
+    positions = _positions_from(records)
+    d = positions - stats.center
+    dist = np.linalg.norm(d, axis=1)
+    dist_safe = np.where(dist > 1e-12, dist, 1e-12)
+    direction = (d / dist_safe[:, None]).astype(np.float32)
+    log_dist = np.log(dist_safe / stats.radius).astype(np.float32).reshape(-1, 1)
+
+    quats = np.stack([records["pose"]["rotW"], records["pose"]["rotX"],
+                      records["pose"]["rotY"], records["pose"]["rotZ"]], axis=1)
+    rot6d = quat_to_rot6d(canonicalize_quaternions(quats))
+
+    return np.concatenate([direction, log_dist, rot6d], axis=1).astype(np.float32)
+
+
 # ---------------------------------------------------------------------------
 # Splits (tracker `split-strategies`)
 # ---------------------------------------------------------------------------
