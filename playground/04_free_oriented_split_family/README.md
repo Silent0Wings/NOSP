@@ -1,20 +1,23 @@
 # 04_free_oriented_split_family
 
-**Status: OPEN — not implemented.** `run_all.bat` exits 3.
+**Status: RUNNABLE — pipeline stages 1-6 fully implemented.**
 
-**Idea:** Score icosphere normals (L1: 21 hemisphere normals + the 3 world axes = 24) × 25 offsets, with angle diagnostics from the best normal to the world axes / camera forward / camera right-up / PCA axes
+**Idea:** Score icosphere normals (L1: 21 hemisphere normals + 3 world axes = 24 total directions) × 25 offsets, with angle diagnostics.
 
 - todo.md entry: `free-oriented-split-family`
-- Plan: `.ignore/implementation/plan_free_oriented_split_family.md`
+- Plan: [`.ignore/implementation/plan_free_oriented_split_family.md`](../../.ignore/implementation/plan_free_oriented_split_family.md)
 
-## Layout to use when implementing
+## Run
 
 ```
-run_all.bat          A-to-Z entry point (already wired; calls scripts/run_flow.py once it exists)
-scripts/run_flow.py  the flow: dataset -> audit -> train -> eval -> reports
-configs/             idea-specific configs
-data/  runs/         generated (git-ignored)
-reports/             results (tracked)
+run_all.bat [--quick] [--dataset P]
 ```
 
-Build `scripts/run_flow.py` as a `Pipeline` declaration on the shared engine (`../_shared/pipeline.py`, stages in `../_shared/stages.py`); see `../01_axis_split_model1/scripts/run_flow.py` and rule 8 of `../PLAYGROUND_RULES.md`. Declare not-yet-built steps with `S.not_implemented(...)`.
+| Step | Status |
+|---|---|
+| 1. dataset (multi-distance bunny) | implemented |
+| 2. free-oriented 24-normal headroom audit | implemented → `02_audit/free_oriented_audit.md` |
+| 3. re-audit, go/no-go | implemented → `03_reaudit/reaudit_report.md` |
+| 4. train free-oriented predictor (3 seeds x 2 splits) | implemented → `04_train/` |
+| 5. M2-style eval gate | implemented → `05_eval/` |
+| 6. summary & verdict | implemented → `06_summary/m2_gate_summary.md` |
