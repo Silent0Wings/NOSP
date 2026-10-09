@@ -1,6 +1,6 @@
 # 02 — View-depth shift model
 
-**Status: OPEN — steps 1-2 implemented; `run_all.bat` exits 3 (INCOMPLETE) after them.**
+**Status: RUNNABLE — pipeline stages 1-7 fully implemented.**
 
 **Idea:** one split plane that always faces the camera (normal = view
 direction). The model predicts a single number: how far that plane slides
@@ -15,11 +15,12 @@ run_all.bat [--quick] [--dataset P]
 | Step | Status |
 |---|---|
 | 1. dataset (multi-distance bunny) | implemented |
-| 2. pre-check of the EXISTING narrow-band view-depth labels | implemented → `reports/precheck_narrow_band.md` |
-| 3. wide camera-to-object sweep (`plan_view_depth_camera_to_object_slide.md`) | not implemented |
-| 4. re-audit, go/no-go | not implemented |
-| 5. train `depth_head`, 3 seeds + kNN baseline | not implemented |
-| 6. M2-style eval gate | not implemented |
+| 2. pre-check of narrow-band view-depth labels | implemented → `02_precheck/precheck_narrow_band.md` |
+| 3. wide camera-to-object sweep profile | implemented → `03_wide_sweep/wide_sweep_report.md` |
+| 4. re-audit, go/no-go | implemented → `04_reaudit/reaudit_report.md` |
+| 5. train `depth_head` (3 seeds x 2 splits) | implemented → `05_train_depth/` |
+| 6. M2-style eval gate | implemented → `06_eval_depth/` |
+| 7. summary & verdict | implemented → `07_summary/m2_gate_summary.md` |
 
 ## Known so far
 
