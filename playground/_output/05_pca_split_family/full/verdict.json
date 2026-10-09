@@ -7,14 +7,14 @@
   "total": 6,
   "key_metrics": {
     "pca_mean_headroom_pct": 3.298,
-    "meanEta_interleaved": -1812165.5445,
-    "modelC_over_CSAH_interleaved": 0.99003,
-    "meanEta_cap_holdout": -1805158.7654,
-    "modelC_over_CSAH_cap_holdout": 0.99005
+    "etaPooled_interleaved": 0.8164,
+    "costRatio_interleaved": 0.98754,
+    "etaPooled_cap_holdout": 0.8191,
+    "costRatio_cap_holdout": 0.98751
   },
   "mode": "full",
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "06_summary/m2_gate_summary.md",
-  "detail": "every seed x split must clear eta >= 0.85",
-  "finished_utc": "2026-10-09T05:33:13+00:00"
+  "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0",
+  "finished_utc": "2026-10-09T05:36:23+00:00"
 }

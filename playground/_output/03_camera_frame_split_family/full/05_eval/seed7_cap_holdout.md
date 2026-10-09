@@ -3,12 +3,17 @@
 | Metric | Value |
 |---|---:|
 | totalViews | 1200 |
-| meanEta | -1705332.2476 |
+| etaPooled | 0.8301 |
+| costRatio | 0.98747 |
+| oracleCostRatio | 0.98490 |
+| meanEta | -1705448.2634 |
+| medianEta | 0.8419 |
+| p10Eta | 0.7026 |
 | requiredEta | 0.8500 |
 | verdict | FAIL |
 
 | row | mean C/C_SAH |
 |---|---:|
-| **model predictions** | **0.98973** |
+| **model predictions** | **0.98747** |
 | best constant camera-frame split | 0.99761 |
-| oracle (best camera-frame split) | 0.98773 |
+| oracle (best camera-frame split) | 0.98490 |
