@@ -158,7 +158,7 @@ void TestBinaryTrajectoryRoundTrip() {
 
     std::vector<Camera3D> original;
     for (int i = 0; i < 32; ++i) {
-        Camera3D c = { 0 };
+        Camera3D c{};
         c.position = Vector3{ static_cast<float>(i), 2.5f, static_cast<float>(i * 2) };
         c.target = Vector3{ 0.0f, 1.0f, 0.0f };
         c.up = Vector3{ 0.0f, 1.0f, 0.0f };

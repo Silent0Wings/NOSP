@@ -1,7 +1,7 @@
 # Implementation Plan: Same-Thread Nesting Precondition for the Split-Constrained Builder
 
 **Feature Name:** `nested-build-threadlocal-precondition`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `src/spatial/SplitConstrainedBuilder.cpp` (prim-record cache, `PrepareArena`, both `Build*` entry points)
 - `include/nosp/spatial/SplitConstrainedBuilder.hpp` (entry-point precondition documentation)

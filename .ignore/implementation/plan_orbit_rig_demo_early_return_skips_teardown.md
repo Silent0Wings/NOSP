@@ -1,7 +1,7 @@
 # Implementation Plan: Route OrbitRigDemo Failure Through Full Teardown
 
 **Feature Name:** `orbit-rig-demo-early-return-skips-teardown`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `src/camera/OrbitRigDemo.cpp`
 **Architectural References:**
@@ -56,3 +56,14 @@
 2. The degenerate-pose path exits non-zero AFTER `UnloadModel` + `CloseWindow` and prints no `SMOKE OK` — Done-when clause 2, satisfied by the single success-gated exit point.
 3. `smoke_nosp_orbit_demo` CTest passes (exit 0, `SMOKE OK` within timeout) and the demo compiles with zero warnings.
 4. The pre-`InitWindow` empty-poses return remains (no teardown needed before resources exist) and no other behavior of the demo changes.
+
+---
+
+## 5.1 Execution Status (verified)
+
+- **Stage 1:** `bool failed = false;` declared next to `int frameIdx = 0;` before the loop; the pre-`InitWindow` empty-poses `return 1` confirmed outside the windowed region and left as-is.
+- **Stage 2:** In-loop `if (poses.empty()) return 1;` replaced with `failed = true; break;` (inside the `regenerate` branch, before any `BeginDrawing`). After the loop: `bunnyModel.Reset()` (explicit `UnloadModel`; the RAII destructor then no-ops) → `CloseWindow()` → `if (failed) return 1;` → `SMOKE OK` gated by `!failed && smokeFrames > 0`.
+- **Stage 3, Item 1 (grep gate): PASS** — the only `return`s before `CloseWindow` are the two pre-`InitWindow` ones (bunny-unavailable `return 2`, empty-poses `return 1`); no `return` exists between `InitWindow` and `CloseWindow`.
+- **Stage 3, Item 2:** PASS — `cmake --build build --target nosp_orbit_demo` compiles with zero warnings (Ninja/Release); `ctest -R smoke_nosp_orbit_demo` passed 1/1 in 2.25 s (limit 120 s), `SMOKE OK` matched.
+- **Stage 3, Item 3 (failure-path inspection, unreachable via smoke): PASS** — regenerate key → `poses.empty()` → `failed = true` → `break` exits the loop before `BeginDrawing` (no unbalanced draw state) → `bunnyModel.Reset()` runs `UnloadModel` exactly once → `CloseWindow()` → `if (failed) return 1;` exits non-zero *before* the `SMOKE OK` block, so no marker prints on the failure path.
+

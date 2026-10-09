@@ -21,7 +21,7 @@
 | **Stage 11** | `nosp-neural-index` | Spatial Index | 🟡 Parity only: **no network inside** | 1,014 checks | 100% Oracle Parity (dominant-axis heuristic; see `neural-index-real-predictor`) |
 | **Stage 12** | `tinybvh-backend` | Spatial Index | 🟢 Completed | 806 checks | 100% Oracle Parity |
 | **Stage 13** | `model1-generalizer-trainer` | ML Training | 🟢 Completed | 4 tests | Loss Validated |
-| **Stage 14** | `offline-headroom-evaluator` | Headroom Eval | 🔴 **M2 FAIL** | 29 checks | **η −3.31 / −0.29 vs 0.85** |
+| **Stage 14** | `offline-headroom-evaluator` | Headroom Eval | 🔴 **M2 FAIL (re-measured 2026-10-09, unconfounded)** | 29 checks | **η −3.88±1.78 / −2.84±0.56 vs 0.85 (3 seeds, multi-distance bunny)** |
 | **Stage 15** | `ablation-study-matrix` | ML Ablations | 🟢 Completed | 3 tests | Matrix Generated |
 
 **Total Progress:** 15 / 15 Stages Completed (100.0%)
@@ -36,6 +36,11 @@
 > - **Milestones now:** M1 is re-satisfiable on the bunny (pending the `pipeline_e2e` closing check). M2 is **not testable for the axis family on the bunny** at the 1 % threshold; the next step is the split-family audit (`split-family-registry` → `family-comparison-report`).
 
 
+> **⚠ 2026-10-09 — M2 re-measured, unconfounded, FAIL stands (and is now attributable).** `m2-rerun-on-bunny` executed in full on the real bunny with every 2026-10-06 confounder removed: real geometry, bound checkpoints (`fingerprint: MATCH` on every report), baseline rows, and — new this session — a genuine **multi-distance** camera dataset (`bunny_dataset_multidist.nospds`: 6 shells × 1,000 views = 6,000 records, via the new `OrbitRig` Shells mode and `nosp_datagen --radius-scales`), because the single-radius bunny dataset's own headroom audit said NOTHING TO LEARN (0.69 %) while a 2026-10-08 radius sweep showed multi-distance sampling unlocks 1.25 % headroom. Full detail: `.ignore/benchmark_results/m2_gate_bunny_summary.md`.
+> - **Headroom audit on the multi-distance dataset: LEARNABLE** (oracle beats SAH by 1.231 %, best-constant by 1.246 %; `--group-by-radius` reproduces the ad-hoc sweep's pooled numbers exactly).
+> - **Model 1 (3 seeds × {interleaved, cap_holdout}) FAILS both the training gates and the M2 η gate on every one of 6 runs.** Axis accuracy collapsed to 0.35–0.69 (gate > 0.90; ~0.95 on the single-radius dataset) the moment camera distance varies 20× across the dataset. Mean η: interleaved −3.88 ± 1.78, cap_holdout −2.84 ± 0.56 (population a, all held-out views; gate >= 0.85). **The trained model is worse than a fixed pose-independent split on 6/6 runs.**
+> - **This is now an attributable, publishable negative result**, not an artifact of the measurement pipeline: the labels are provably learnable (headroom audit), the checkpoints are provably bound to the right dataset (fingerprint chain), and three seeds agree tightly (std << the gap to the gate). The leading hypothesis (not yet tested) is that `compute_norm_stats`'s single global position-normalization radius squashes the innermost camera shell (0.4×) to ~1/20th the feature scale of the outermost (8×) in the same 3 input dimensions the axis head reads — flagged as a risk in `plan_multi_distance_orbit_sampling.md` §6 before training, now confirmed by measurement.
+> - **M2 verdict: 🔴 FAIL**, unconfounded. Closing this gate requires a feature/normalization fix for Model 1 (new work, not opened here) and a re-run against the same dataset and seeds.
 > **⚠ 2026-10-06 (later), investigation:**
 > - **M1 is reopened.** Its gate requires the Stanford Bunny, but every dataset ever collected came from `GenerateSyntheticScene` (`DatagenMain.cpp:223-224`: 600 triangles for the canonical v2 file, 64 for v1).
 > - **The M2 FAIL cannot be attributed to the method.** It was measured on that synthetic scene, and with a checkpoint trained on the v1 file but graded on the v2 file (the run manifest recorded `dataset.exists: false`, so nothing caught it).

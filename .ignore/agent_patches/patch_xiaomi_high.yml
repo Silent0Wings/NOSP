@@ -1,0 +1,7 @@
+- id: agent-default-model
+  config:
+    provider: xiaomi
+    model: mimo-v2.6-flash
+    reasoningEffort: high
+- id: session-title-llm
+  disabled: true

@@ -44,7 +44,7 @@ BoundingBox TransformAABB(const BoundingBox& localBox, const Matrix& m) {
 }
 
 Matrix CreateTranslationMatrix(float x, float y, float z) {
-    Matrix m = { 0 };
+    Matrix m{};
     m.m0 = 1.0f; m.m5 = 1.0f; m.m10 = 1.0f; m.m15 = 1.0f;
     m.m12 = x; m.m13 = y; m.m14 = z;
     return m;
@@ -182,7 +182,7 @@ std::vector<Camera3D> Scenario::GenerateTrajectory(const BoundingBox& sceneBound
 
     for (std::uint32_t f = 0; f < frames; ++f) {
         float t = static_cast<float>(f) / static_cast<float>(frames);
-        Camera3D cam = { 0 };
+        Camera3D cam{};
         cam.target = center;
         cam.up = Vector3{ 0.0f, 1.0f, 0.0f };
         cam.fovy = 45.0f;
@@ -313,7 +313,7 @@ bool Scenario::LoadTrajectoryBinary(const std::filesystem::path& path,
 
         if (!in) return false;
 
-        Camera3D cam = { 0 };
+        Camera3D cam{};
         cam.position = Vector3{ buf[0], buf[1], buf[2] };
         cam.target   = Vector3{ buf[3], buf[4], buf[5] };
         cam.up       = Vector3{ buf[6], buf[7], buf[8] };

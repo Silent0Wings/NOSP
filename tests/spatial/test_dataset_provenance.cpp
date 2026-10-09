@@ -179,9 +179,11 @@ void TestClosedFormat() {
     err.clear();
     CHECK(!ProvenanceFromJson(wrongFmt, out, &err));
 
-    // Unsupported version -> rejected.
+    // Unsupported version -> rejected. (This build writes v2.)
     std::string wrongVer = good;
-    wrongVer.replace(wrongVer.find("\"format_version\": 1"), 19, "\"format_version\": 9");
+    const auto fvPos = wrongVer.find("\"format_version\": 2");
+    CHECK(fvPos != std::string::npos);
+    wrongVer.replace(fvPos, 19, "\"format_version\": 9");
     err.clear();
     CHECK(!ProvenanceFromJson(wrongVer, out, &err));
     CHECK(err.find("format_version") != std::string::npos);
@@ -196,6 +198,45 @@ void TestClosedFormat() {
     neg.replace(neg.find("\"triangle_count\": 4968"), 22, "\"triangle_count\": -496");
     err.clear();
     CHECK(!ProvenanceFromJson(neg, out, &err));
+}
+
+void TestV1StillReadsAsFixed() {
+    // multi-distance-orbit-sampling.md §1.2: a v1 sidecar (no radius_* keys)
+    // must still load, with radius_mode defaulting to "fixed".
+    std::string v1 = ProvenanceToJson(Sample());
+    const auto verPos = v1.find("\"format_version\": 2");
+    CHECK(verPos != std::string::npos);
+    v1.replace(verPos, 19, "\"format_version\": 1");
+    for (const char* key : { "radius_mode", "radius_absolute", "radius_scales_csv",
+                             "radius_min", "radius_max", "radius_seed" }) {
+        const std::string needle = std::string("  \"") + key + "\"";
+        const auto pos = v1.find(needle);
+        CHECK(pos != std::string::npos);
+        if (pos == std::string::npos) continue;
+        const auto lineEnd = v1.find('\n', pos);
+        v1.erase(pos, lineEnd - pos + 1);
+    }
+
+    DatasetProvenance out;
+    std::string err;
+    CHECK(ProvenanceFromJson(v1, out, &err));
+    if (!err.empty()) std::fprintf(stderr, "v1 parse error: %s\n", err.c_str());
+    CHECK(out.radiusMode == "fixed");
+    CHECK(out.radiusAbsolute == false);
+    CHECK(out.radiusScalesCsv.empty());
+    CHECK(out.radiusMin == 0.0f);
+    CHECK(out.radiusMax == 0.0f);
+    CHECK(out.radiusSeedValue == 0);
+
+    // A v1 file carrying a v2-only key is NOT v1 -- rejected as unknown (the
+    // version discriminates the expected key set; no partial mixing).
+    std::string v1WithV2Key = v1;
+    const auto insertAt = v1WithV2Key.find("\n}\n");
+    CHECK(insertAt != std::string::npos);
+    v1WithV2Key.insert(insertAt, ",\n  \"radius_mode\": \"fixed\"");
+    err.clear();
+    CHECK(!ProvenanceFromJson(v1WithV2Key, out, &err));
+    CHECK(err.find("unknown key") != std::string::npos);
 }
 
 void TestSameCollectionRun() {
@@ -232,6 +273,7 @@ int main() {
     TestJsonRoundtrip();
     TestFileRoundtrip();
     TestClosedFormat();
+    TestV1StillReadsAsFixed();
     TestSameCollectionRun();
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

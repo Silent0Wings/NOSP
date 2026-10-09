@@ -1,7 +1,7 @@
 # Implementation Plan: Bunny-Orbit Footprint Measurement & Depth-Band Threshold Calibration
 
 **Feature Name:** `hierarchical-footprint-threshold-tuning`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `include/nosp/spatial/HierarchicalLabeler.hpp` (`footprintSmallMax` / `footprintMediumMax` defaults + doc comment)
 - `tests/spatial/test_hierarchical_labeler.cpp` (orbit measurement case + `TestClampDepth` boundary updates)

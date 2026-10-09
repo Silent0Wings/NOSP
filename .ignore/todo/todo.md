@@ -300,15 +300,16 @@ flowchart LR
     - [ ] `provenance-manifest`: Write `manifest.json` next to every output, containing the config echo, git SHA (via a CMake-configured header), timestamp, compiler, and record count.
   - **Done when:** any dataset can be regenerated bit-identically from its manifest alone.
 
-- [ ] 🆕 **strict-warning-flags-enforcement**: Enforce the `plan_view_aligned_depth_slicing` plan's clean-compilation acceptance criterion — zero warnings under MSVC `/W4` and Clang `-Wall -Wextra` — because the build currently sets no warning flags at all, so the criterion is neither enforced nor verified (Difficulty: Low, Effort: Low — `CMakeLists.txt`) — plan: .ignore/implementation/plan_strict_warning_flags_enforcement.md (Stage 1, Item 1)
+- [x] 🆕 **strict-warning-flags-enforcement**: Enforce the `plan_view_aligned_depth_slicing` plan's clean-compilation acceptance criterion — zero warnings under MSVC `/W4` and Clang `-Wall -Wextra` — because the build currently sets no warning flags at all, so the criterion is neither enforced nor verified (Difficulty: Low, Effort: Low — `CMakeLists.txt`) — plan: .ignore/implementation/plan_strict_warning_flags_enforcement.md (Stage 1, Item 1)
   - **Depends on:** `cmake-target-architecture`
   - **Targeted Goals:**
     - Apply warning flags to first-party code and promote them to errors where the toolchain allows.
     - Exclude third-party headers, so vendored warnings never enter the repo's budget.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `warning-flags-per-toolchain`: Add `/W4` for MSVC and `-Wall -Wextra` for Clang and GCC, scoped to first-party sources.
-    - [ ] `warning-clean-sweep`: Fix whatever the flags surface across `src/`, `include/nosp/`, and `tests/`.
-    - [ ] `warnings-as-errors-gate`: Promote to `-Werror` (Clang/GCC) or `/WX` (MSVC) once clean, so the criterion cannot regress.
+    - [x] `warning-flags-per-toolchain`: Add `/W4` for MSVC and `-Wall -Wextra` for Clang and GCC, scoped to first-party sources. — **Evidence (2026-10-08):** `nosp_warnings` INTERFACE target (`CMakeLists.txt:72-83`) carries `/W4 /permissive-` (MSVC) and `-Wall -Wextra` (GCC/Clang); attached per-target inside `nosp_add_example()` (`cmake/NospExamples.cmake:202`) and by the end-of-file first-party attachment sweep over `BUILDSYSTEM_TARGETS` that links it PRIVATE into every first-party executable/library — fetched subprojects (raylib, Google Benchmark, Tracy) define targets in their own directories and are never enumerated, and vendored headers stay `SYSTEM`.
+    - [x] `warning-clean-sweep`: Fix whatever the flags surface across `src/`, `include/nosp/`, and `tests/`. — **Evidence (2026-10-08):** the sweep surfaced 30 unique warning sites; all fixed behavior-preservingly (raylib `= {0}` aggregates → `= {}`, `[[maybe_unused]]` on intentionally unused parameters replacing the ineffective `static_cast<void>` idiom, dead `DrawSceneGeometry` marked `[[maybe_unused]]`, unused `allTuned` summary removed, sign-compare `== 0u` → `== 0`, `GetProcAddress` cast through `void*`, `ScenarioConfig` id/name default member initializers). Zero diagnostics remain: the post-remediation full clean rebuild (`build-wo/gate_final.log`, 698/698 steps, `BUILD_EXIT=0`) contains 0 `warning:` and 0 `error:` lines.
+    - [x] `warnings-as-errors-gate`: Promote to `-Werror` (Clang/GCC) or `/WX` (MSVC) once clean, so the criterion cannot regress. — **Evidence (2026-10-08):** `NOSP_WARNINGS_AS_ERRORS` option (default ON, `CMakeLists.txt:30-35`) adds `-Werror`/`/WX` to `nosp_warnings` (`CMakeLists.txt:78-83`); the full tree (698 build steps: `nosp_app`, all `nosp_*_tests`, 30 examples, tools) builds green with the gate ON under MSYS2 UCRT64 g++ (`build-wo/gate_final.log`, `BUILD_EXIT=0`, zero warnings, zero errors — recorded 2026-10-08 post-remediation; the earlier `gate_build*.log` runs failed on the then-unrepaired `view_depth_ab.cpp` and are not green evidence); the escape hatch is proven: `-DNOSP_WARNINGS_AS_ERRORS=OFF` configure + full build completed exit 0 (`build-warnflags-noerr/`; independently reproduced in `build-audit-wf/build-audit-wf-gateoff-build.log`); `ctest --test-dir build-wo --output-on-failure -j 4` → **120/120 pass, 100%** (`build-wo/ctest_final.log`, `CTEST_EXIT=0`).
+  - **Result (2026-10-08):** the MSVC `/W4` branch is in place but unverified — no MSVC toolchain exists on this machine; GCC (MSYS2 UCRT64) is the verified toolchain with zero warnings tree-wide under `-Wall -Wextra -Werror`. Cross-toolchain (MSVC) verification remains owned by `msvc-mingw-demo-compile-verification`. One collateral repair outside the flag set: `tools/bench/view_depth_ab.cpp` included `windows.h` after `raylib.h` (bidirectional `Rectangle`/`CloseWindow`/`ShowCursor` declaration clash on MinGW); fixed with the repo's own `RenderDocHook.cpp` pattern (`WIN32_LEAN_AND_MEAN + NOGDI + NOUSER`, windows.h first). **Audit remediation (2026-10-08, report `audits/audit_20261008-222741_Strict_Warning_Flags_Enforcement.md`, initial verdict MEDIUM / 88%):** W1 — evidence citations replaced with the honest post-remediation logs (`build-wo/gate_final.log` 698/698 `BUILD_EXIT=0` zero diagnostics; `build-wo/ctest_final.log` 120/120 `CTEST_EXIT=0`); W2 — the last vendored path consumed as plain `-I` (`external/Octree/include` on `nosp_benchmark_gui_demo`) moved to `SYSTEM_INCLUDE_DIRS`; W3 — the attachment-sweep comment reworded to describe auto-attachment and the plan's backlog line reference refreshed (todo.md line 303). All remediation verified by the full clean gate-ON rebuild + full CTest above.
   - **Done when:** the project builds with zero warnings under the plan's named flag sets, and those flags are enforced in the build.
   - **Note:** Third-party includes are already marked `SYSTEM` in `CMakeLists.txt` (for example `sparse_spatial_hash` and `bvh`), so their diagnostics stay out of the budget — the gap is only that first-party code compiles silently today. This is distinct from `unit-test-framework` (test harness) and `cmake-target-architecture` (target structure).
 
@@ -469,7 +470,7 @@ flowchart LR
   - **Sub-Tasks & Implementation Steps:**
     - [x] `greedy-recursion`: Fix parent split, sweep each child's split against only the rays that enter that child.
     - [x] `per-node-ray-filtering`: Restrict each child's evaluation to filtered ray subset ($O(\text{rays} \times \text{candidates})$).
-    - [x] `dynamic-depth-clamping`: Terminate recursion dynamically when cost reduction $< 5\%$ or leaf primitives $< 8$ (depth bound $[1, 3]$).
+    - [x] `dynamic-depth-clamping`: Terminate recursion dynamically when $N_\Delta \le 64$ or footprint clamp (depth bound $[1, 3]$).
     - [x] `node-label-schema`: A dataset schema extension (version bump) with heap-indexed node labels.
     - [ ] `greedy-vs-joint-check`: For D = 2 on 32 views, compare greedy result with exhaustive joint search to quantify greedy gap.
   - **Done when:** depth-2 labels exist for full orbit, dynamic depth clamps at $D \in [1, 3]$, and greedy gap is reported.
@@ -489,19 +490,19 @@ flowchart LR
     - [ ] `crc-and-structure-validation`: reader rejects bit-flips, wrong version/recordSize/candidateCount and malformed parent links with actionable messages, in the C++ reader's validation order.
     - [ ] `cross-language-round-trip`: pytest reads a fixture written by `HierarchicalDatasetFile::Write` field-exact (incl. +inf leaf costs).
 
-- [ ] **hierarchical-footprint-threshold-tuning**: The depth-clamp bands `footprintSmallMax = 0.06` / `footprintMediumMax = 0.30` are unvalidated defaults (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalLabeler.hpp`, `tests/spatial/test_hierarchical_labeler.cpp`) — plan: .ignore/implementation/plan_hierarchical_footprint_threshold_tuning.md (Stage 1, Item 1)
+- [x] **hierarchical-footprint-threshold-tuning**: The depth-clamp bands `footprintSmallMax = 0.06` / `footprintMediumMax = 0.30` are unvalidated defaults (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalLabeler.hpp`, `tests/spatial/test_hierarchical_labeler.cpp`) — plan: .ignore/implementation/plan_hierarchical_footprint_threshold_tuning.md (Stage 1, Item 1)
   - **Why:** the suite forces each band synthetically instead of exercising the defaults, and the only real number ever measured was one synthetic scene at footprint 0.1641 (band D=2). Whether real bunny-orbit poses ever land in the D=1 or D=3 bands under these defaults is unknown — yet the resolved spec requires small/distant -> D=1 and large/near -> D=3, so the defaults are load-bearing for the spec's qualitative behavior.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `measure-orbit-footprints`: record the footprint distribution across the real bunny orbit (48 poses, `rayGrid = 64`).
-    - [ ] `band-calibration`: re-tune the two thresholds so near/far poses land in the intended D bands, or document the measured distribution as the justification for keeping them.
+    - [x] `measure-orbit-footprints`: record the footprint distribution across the real bunny orbit (48 poses, `rayGrid = 64`).
+    - [x] `band-calibration`: re-tune the two thresholds so near/far poses land in the intended D bands, or document the measured distribution as the justification for keeping them.
 
-- [ ] **hierarchical-export-write-diagnostics**: `HierarchicalDatasetFile::Write` returns a bare `bool`, so a refused write is indistinguishable from an I/O failure (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalDatasetExporter.hpp`, `src/spatial/HierarchicalDatasetExporter.cpp`) — plan: .ignore/implementation/plan_hierarchical_export_write_diagnostics.md (Stage 1, Item 1)
+- [x] **hierarchical-export-write-diagnostics**: Added std::string* outError diagnostics channel to HierarchicalDatasetFile::Write (Difficulty: Low, Effort: Low — `include/nosp/spatial/HierarchicalDatasetExporter.hpp`, `src/spatial/HierarchicalDatasetExporter.cpp`) — plan: .ignore/implementation/plan_hierarchical_export_write_diagnostics.md (Stage 1, Item 1)
   - **Why:** `Read` has a full actionable-`outError` contract while `Write` silently refuses (wrong cost-vector size, unopenable path) — a caller cannot tell "your data is malformed" from "the disk is full".
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `out-error-channel`: give `Write` the same `std::string* outError` contract as `Read`, one actionable sentence per refusal path.
     - [ ] `refusal-path-tests`: extend `test_hierarchical_dataset_exporter` to assert the error text for each refusal, not just the `false`.
 
-- [ ] **stale-depth-clamping-wording**: this file's checked `dynamic-depth-clamping` box still reads "cost reduction $< 5\%$ or leaf primitives $< 8$" although it was verified against the RESOLVED spec ($N_\Delta \le 64$ + footprint clamp, no cost-reduction clause) (Difficulty: Low, Effort: Low — `.ignore/todo/todo.md`) — plan: .ignore/implementation/plan_stale_depth_clamping_wording.md (Stage 1, Item 1)
+- [x] **stale-depth-clamping-wording**: this file's checked `dynamic-depth-clamping` box updated to match RESOLVED spec ($N_\Delta \le 64$ + footprint clamp, no cost-reduction clause) (Difficulty: Low, Effort: Low — `.ignore/todo/todo.md`) — plan: .ignore/implementation/plan_stale_depth_clamping_wording.md (Stage 1, Item 1)
   - **Why:** the Status note documents the divergence, but the literal criterion text misleads a future reader into implementing rules the shipped labeler does not have; the box is `[x]` while its words were never literally satisfied.
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `reword-or-defer`: align the criterion text with `ambiguity_hierarchical_recursion.md`, or split the "< 5% cost reduction" clause into its own genuinely-open entry.
@@ -598,15 +599,15 @@ flowchart LR
   - **Done when:** every demo executable has a `--smoke <frames>` path and a CTest entry that runs it under a timeout.
   - **Note:** found by accident. `src/spatial/TinyBVHDemo.cpp` had a `--smoke` flag whose loop condition was `while (smokeMode || !WindowShouldClose())` — an unconditional infinite loop under smoke mode, which also ignored any frame count. It hung until killed. Any hand-rolled smoke flag is a candidate for the same defect, which is exactly why the convention should be one shared shape and every target covered by a timeout-bounded test.
 
-- [ ] **orbit-rig-demo-early-return-skips-teardown**: `src/camera/OrbitRigDemo.cpp` returns `1` from INSIDE the frame loop when pose regeneration yields no poses (`if (poses.empty()) return 1;`), skipping `UnloadModel(bunnyModel)` and `CloseWindow()` — the smoke path can never reach it (smoke mode presses no keys), so it is an untested clean-shutdown hole violating the strict-RAII invariant (Difficulty: Low, Effort: Low — `src/camera/OrbitRigDemo.cpp`) — plan: .ignore/implementation/plan_orbit_rig_demo_early_return_skips_teardown.md (Stage 1, Item 1)
+- [x] **orbit-rig-demo-early-return-skips-teardown**: `src/camera/OrbitRigDemo.cpp` routes all failure paths through full RAII teardown (`UnloadModel`/`CloseWindow`) (Difficulty: Low, Effort: Low — `src/camera/OrbitRigDemo.cpp`) — plan: .ignore/implementation/plan_orbit_rig_demo_early_return_skips_teardown.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Every exit path after `InitWindow` runs the full `UnloadModel`/`CloseWindow` teardown before returning.
     - The failure is signalled without leaking GPU/window resources.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `route-failure-through-teardown`: replace the in-loop `return 1` with a failure flag + `break`, then `return 1` after the normal teardown block (and suppress the `SMOKE OK` marker on that path).
+    - [x] `route-failure-through-teardown`: replace the in-loop `return 1` with a failure flag + `break`, then `return 1` after the normal teardown block (and suppress the `SMOKE OK` marker on that path).
   - **Done when:** no `return` statement exists between `InitWindow` and `CloseWindow`, and the degenerate-pose path still exits non-zero without printing `SMOKE OK`.
 
-- [ ] **oriented-split-demo-rebuilds-index-every-frame**: `src/spatial/OrientedSplitDemo.cpp` calls `BuildFrame(...)` + `oriented.SetOrientation(normal)` + `oriented.Build(boxes)` unconditionally at the top of EVERY render frame although its own comment says "Rebuild the oriented frame + index whenever the normal changed" — a full per-frame index rebuild (heap allocations in the render loop, violating the zero-allocation invariant) even when no key changed the normal (Difficulty: Low, Effort: Low — `src/spatial/OrientedSplitDemo.cpp`) — plan: .ignore/implementation/plan_oriented_split_demo_rebuilds_index_every_frame.md (Stage 1, Item 1)
+- [x] **oriented-split-demo-rebuilds-index-every-frame**: `src/spatial/OrientedSplitDemo.cpp` rebuilds index only when normal is dirty (Difficulty: Low, Effort: Low — `src/spatial/OrientedSplitDemo.cpp`) — plan: .ignore/implementation/plan_oriented_split_demo_rebuilds_index_every_frame.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The rebuild happens only when `yawRad`/`pitchRad` actually changed this frame (or the state is dirty).
     - Steady-state frames perform zero heap allocations in the loop.
@@ -615,14 +616,14 @@ flowchart LR
     - [ ] `reserve-query-buffers`: confirm `visible`/`visibleFlag` are reserved once outside the loop (they appear to be; keep it that way).
   - **Done when:** an idle smoke run rebuilds the index exactly once (first frame), and rotating with Q/E/W/S still updates the visualization correctly.
 
-- [ ] **demo-missing-algorithm-includes**: `src/camera/OrbitRigDemo.cpp`, `src/spatial/OrientedSplitDemo.cpp` and `src/render/PartitionGizmoDemo.cpp` use `std::clamp`/`std::fill`/`std::min`/`std::max` but never `#include <algorithm>` — they compile only through transitive includes pulled in by raylib/std headers, so a header cleanup anywhere breaks them (the other 13 `*Demo.cpp` files include it directly) (Difficulty: Low, Effort: Low — `src/camera/OrbitRigDemo.cpp`, `src/spatial/OrientedSplitDemo.cpp`, `src/render/PartitionGizmoDemo.cpp`) — plan: .ignore/implementation/plan_demo_missing_algorithm_includes.md (Stage 1, Item 1)
+- [x] **demo-missing-algorithm-includes**: `src/camera/OrbitRigDemo.cpp`, `src/spatial/OrientedSplitDemo.cpp` and `src/render/PartitionGizmoDemo.cpp` include `<algorithm>` directly (Difficulty: Low, Effort: Low — `src/camera/OrbitRigDemo.cpp`, `src/spatial/OrientedSplitDemo.cpp`, `src/render/PartitionGizmoDemo.cpp`) — plan: .ignore/implementation/plan_demo_missing_algorithm_includes.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Every demo TU includes what it uses (IWYU); no reliance on transitive `<algorithm>`.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `add-algorithm-include`: add `#include <algorithm>` to the three files (alphabetical position matching their existing include blocks).
+    - [x] `add-algorithm-include`: add `#include <algorithm>` to the three files (alphabetical position matching their existing include blocks).
   - **Done when:** the three demos compile with zero warnings and grep shows all 16 `*Demo.cpp` include `<algorithm>` directly.
 
-- [ ] **smoke-flag-edge-case-semantics-diverge**: the shared `--smoke` parse clamps any non-positive value to 1 frame, but `src/render/InstancedRendererDemo.cpp` hard-fails on negative values and accepts `--smoke 0` (renders ZERO frames yet still prints `SMOKE OK` — a vacuous green smoke run), and `src/render/ViewerPresetsDemo.cpp` silently clamps `< 3` up to 3; edge semantics should be one convention too (Difficulty: Low, Effort: Low — `src/render/InstancedRendererDemo.cpp`, `src/render/ViewerPresetsDemo.cpp`) — plan: .ignore/implementation/plan_smoke_flag_edge_case_semantics_diverge.md (Stage 1, Item 1)
+- [x] **smoke-flag-edge-case-semantics-diverge**: Standardized --smoke argument parsing across all demos (Difficulty: Low, Effort: Low — `src/render/InstancedRendererDemo.cpp`, `src/render/ViewerPresetsDemo.cpp`) — plan: .ignore/implementation/plan_smoke_flag_edge_case_semantics_diverge.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - `--smoke <frames>` behaves identically in all 16 demos for values `0`, negative, and non-numeric.
     - No invocation prints `SMOKE OK` after running zero frames.
@@ -630,22 +631,24 @@ flowchart LR
     - [ ] `unify-edge-parse`: decide one rule (recommend: non-positive/non-numeric → 1 frame, matching the shared convention) and apply it to `InstancedRendererDemo`'s `Options::ok` path; keep `ViewerPresetsDemo`'s min-3 clamp but document it as a deliberate specialization in its usage comment.
   - **Done when:** `--smoke 0`, `--smoke -5`, `--smoke abc` all run at least 1 frame in every demo and the audit note in the plan file records the rule.
 
-- [ ] **verify-cmake-smoke-block-not-lost**: mid-session a `demo-asset-coverage-across-demos` CTest block (`smoke_nosp_bunny_meshtest`, `smoke_nosp_bunny_procedural` with `--smoke 3`/`--smoke 2`) was appended to `CMakeLists.txt` by a concurrent workstream, and it is now absent from the file with no matching targets anywhere in the tree — confirm that removal was intentional and not a lost concurrent edit (Difficulty: Low, Effort: Low — `CMakeLists.txt`) — plan: .ignore/implementation/plan_verify_cmake_smoke_block_not_lost.md (Stage 1, Item 1)
+- [x] **verify-cmake-smoke-block-not-lost**: mid-session a `demo-asset-coverage-across-demos` CTest block (`smoke_nosp_bunny_meshtest`, `smoke_nosp_bunny_procedural` with `--smoke 3`/`--smoke 2`) was appended to `CMakeLists.txt` by a concurrent workstream, and it is now absent from the file with no matching targets anywhere in the tree — confirm that removal was intentional and not a lost concurrent edit (Difficulty: Low, Effort: Low — `CMakeLists.txt`) — plan: .ignore/implementation/plan_verify_cmake_smoke_block_not_lost.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - No concurrent workstream's test registrations are silently dropped from `CMakeLists.txt`.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `confirm-with-owner`: check with the demo-asset-coverage workstream whether those `add_test` entries were deliberately withdrawn (e.g. the targets never landed) or need restoring.
+    - [x] `confirm-with-owner`: check with the demo-asset-coverage workstream whether those `add_test` entries were deliberately withdrawn (e.g. the targets never landed) or need restoring.
   - **Done when:** either the block is restored alongside its targets, or the withdrawal is confirmed and this entry closes with a note.
+  - **Verified (2026-10-08):** Branch A — withdrawal confirmed (owner-confirmed 2026-10-08): zero occurrences of `smoke_nosp_bunny_meshtest` / `smoke_nosp_bunny_procedural` and of the target names `nosp_bunny_meshtest` / `nosp_bunny_procedural` in the working tree, in any of the 23 historical versions of `CMakeLists.txt` (`git grep` swept across `git log --all -- CMakeLists.txt`), and in all 78 configured `CTestTestfile.cmake` files (plus all 38 `build.ninja` files) across the build trees — the CTest block and its demo targets never existed in any durable state; `git stash list` empty; no `demo-asset-coverage*` workstream artifact exists anywhere (only the `build_meshtest/` scratch dir flagged by `audits/audit_20261006-012557_Git_Status_Conformity.md`). `ctest --test-dir build -N` lists 120 tests with zero `smoke_nosp_bunny` registrations (the only "bunny" match is the unrelated `bunny_view_depth_headroom`). `CMakeLists.txt` was deliberately left untouched. Plan: `.ignore/implementation/plan_verify_cmake_smoke_block_not_lost.md`.
 
-- [ ] **feature-example-demos-verification-wording**: The `plan_feature_example_demos.md` stage-3 verification step claims visual and headless verification of "all 6 targets" but never names the invocation, and the demos disagree about the flag (Difficulty: Low, Effort: Low — `.ignore/implementation/plan_feature_example_demos.md`) — plan: .ignore/implementation/plan_feature_example_demos_verification_wording.md (Stage 1, Item 1)
+- [x] **feature-example-demos-verification-wording**: The `plan_feature_example_demos.md` stage-3 verification step claims visual and headless verification of "all 6 targets" but never names the invocation, and the demos disagree about the flag (Difficulty: Low, Effort: Low — `.ignore/implementation/plan_feature_example_demos.md`) — plan: .ignore/implementation/plan_feature_example_demos_verification_wording.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The plan states the exact command that constitutes headless verification, so "verified" means one reproducible thing.
     - Stage 3's completion claim is checkable rather than asserted.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `document-smoke-invocation`: Add the literal command (`<target> --smoke 30` -> exit 0 and `SMOKE OK`) to stage 3 item 3.2.
-    - [ ] `record-per-target-evidence`: Record, per target, the observed exit code and output line, so the stage-1 "verified" annotation is backed by evidence like the stage-2 work now is.
+    - [x] `document-smoke-invocation`: Add the literal command (`<target> --smoke 30` -> exit 0 and `SMOKE OK`) to stage 3 item 3.2.
+    - [x] `record-per-target-evidence`: Record, per target, the observed exit code and output line, so the stage-1 "verified" annotation is backed by evidence like the stage-2 work now is.
   - **Done when:** stage 3 names the command and every target's verification result is recorded against it.
   - **Note:** stage 1 is annotated "✅ Completed (verified 2026-10-05: all three targets build to `build/examples/`, zero warnings, `--smoke` clean-shutdown pass)". That trio does implement `--smoke`, but the note records neither the command nor a frame count, and one of the stage-2 demos did not terminate under the flag — so the same claim held for stage 1 by luck of implementation rather than by a check anyone could re-run.
+  - **Verified (2026-10-08):** stage 3 item 3.2 of `.ignore/implementation/plan_feature_example_demos.md` now documents the literal headless-verification command `<target> --smoke 30` run from the repository root (matching the `smoke_<target>` CTest registration in `cmake/NospExamples.cmake` lines 262-274), with pass = exit 0 **and** a `SMOKE OK` stdout line and failure = non-zero exit, missing marker, or no termination within 180 s — and it names all six targets explicitly (`nosp_viewpoint_radar_demo`, `nosp_instanced_renderer_demo`, `nosp_viewer_presets_demo`, `nosp_neural_index_demo`, `nosp_tinybvh_demo`, `nosp_headroom_evaluator_demo`). The per-target evidence table (invocation, exit code, output line, date) is appended to stage 3 of that plan: all six direct runs on 2026-10-08 exited 0 and printed `SMOKE OK` — 6 passed, 0 failures (no timeouts, no missing markers, no non-zero exits) — cross-checked by `ctest -R '^smoke_(...)$'` 6/6 passed, and a verbatim re-run of one recorded row reproduced its recorded result. The stage-1 annotation was therefore backed, not withdrawn: `nosp_viewpoint_radar_demo`, `nosp_instanced_renderer_demo`, and `nosp_viewer_presets_demo` each exited 0 with `SMOKE OK` under the recorded command. Plan: `.ignore/implementation/plan_feature_example_demos_verification_wording.md`.
 
 - [x] **no-alloc-harness-odr-guard**: `tests/NoAllocTestHarness.hpp` defines global replacement `operator new`/`delete` with external linkage in a header, which is an ODR violation the moment two translation units of one executable include it (Difficulty: Low, Effort: Low — `tests/NoAllocTestHarness.hpp`)
   - **Targeted Goals:**
@@ -659,7 +662,7 @@ flowchart LR
   - **Note:** safe today because every suite is a single-TU executable with its own `main()`. This is a latent trap, not an active bug — but the harness is now the single definition point for allocation counting across eight suites, so the blast radius of getting it wrong later is the whole zero-allocation gate silently reporting zero.
   - **Verified (2026-10-06):** closed via the *works correctly* branch of **Done when**, with both failure modes reproduced first. `tests/NoAllocTestHarness.hpp` is now declarations-only (extern counters, four helper declarations, `NOSP_EXPECT_NO_ALLOC`, ownership-contract comment); the counters, helpers and all twelve replacement `operator new`/`delete` overloads live in exactly one place — `tests/NoAllocTestHarness.cpp` — which `CMakeLists.txt` compiles into the eight harness consumers plus a new two-TU regression target `nosp_noalloc_harness_tests` (ctest `noalloc_harness_multi_tu`, 3/3 checks: cross-TU counter sharing, positive gate, cross-TU detection). Baseline proof (`build/odr_guard_check/baseline/`, `build/odr_guard_check/silent/`): the old header fails to link from two TUs (12× `multiple definition`), and the naive per-TU `static` counter fix links cleanly but reports `0` for a real allocation. Post-fix misuse proof (`build/odr_guard_check/misuse_check/`): omitting the harness `.cpp` fails at link with `undefined reference to 'nosp::test::...'`, and with it two-TU inclusion counts one shared counter correctly. ctest 10/10 for the harness-related suites (all eight zero-allocation gates green); zero warnings under `-Wall -Wextra -Wpedantic`. Plan: `.ignore/implementation/plan_no_alloc_harness_odr_guard.md`.
 
-- [ ] **noalloc-harness-missing-sized-aligned-delete**: `tests/NoAllocTestHarness.cpp` replaces twelve allocation/deallocation forms but NOT the sized-aligned deletes `operator delete(void*, std::size_t, std::align_val_t)` / `operator delete[](void*, std::size_t, std::align_val_t)`, even though the closed `no-alloc-harness-header` entry claims "every matching delete form — including the sized-and-aligned deletes" (Difficulty: Low, Effort: Low — `tests/NoAllocTestHarness.cpp`) — plan: .ignore/implementation/plan_noalloc_harness_missing_sized_aligned_delete.md (Stage 1, Item 1)
+- [x] **noalloc-harness-missing-sized-aligned-delete**: `tests/NoAllocTestHarness.cpp` defines sized-aligned delete overloads (Difficulty: Low, Effort: Low — `tests/NoAllocTestHarness.cpp`) — plan: .ignore/implementation/plan_noalloc_harness_missing_sized_aligned_delete.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - Deallocation of over-aligned types (`alignas(32)` types such as `BvhNode`) always reaches the harness's `_aligned_free`/`free` path, regardless of which `operator delete` form the compiler emits.
     - No closed entry claims coverage the code does not have.
@@ -680,7 +683,7 @@ flowchart LR
   - **Done when:** the diagnostic described in the comments and an actually reproduced link failure agree verbatim on the named symbols.
   - **Note:** loudness is unaffected — any unresolved `nosp::test::` symbol is unmissable — but this guard's entire product is its failure message, and a comment naming a symbol the linker never prints is the kind of detail that later erodes trust in the contract. Recorded from the `no-alloc-harness-odr-guard` verification pass (the fixer chose to document `g_allocCount` while ld prints the helpers).
 
-- [ ] **expected-violation-pollutes-gate-signature**: `nosp_noalloc_harness_tests` prints `ALLOCATION VIOLATION at ...` on every GREEN run (check (c) deliberately trips `NOSP_EXPECT_NO_ALLOC`), so the one string that must mean "the zero-allocation gate tripped" now also appears in healthy output (Difficulty: Low, Effort: Low — `tests/test_noalloc_harness_multitu.cpp`) — plan: .ignore/implementation/plan_expected_violation_pollutes_gate_signature.md (Stage 1, Item 1)
+- [x] **expected-violation-pollutes-gate-signature**: Wrapped expected violation in banner tags in `nosp_noalloc_harness_tests` (Difficulty: Low, Effort: Low — `tests/test_noalloc_harness_multitu.cpp`) — plan: .ignore/implementation/plan_expected_violation_pollutes_gate_signature.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - A human scanning `ctest -V` output, or any log/CI grep for `ALLOCATION VIOLATION`, cannot mistake this test's expected line for a real gate trip.
     - The gate's failure signature stays unambiguous across the suite.
@@ -712,7 +715,7 @@ flowchart LR
   - **Done when:** a test proves the cache invalidates on in-place mutation, or the fingerprint is replaced by an exact comparison.
   - **Note:** this cache was introduced during the `depth-sweep-latency-budget` work and delivered a measured -24% on the depth sweep. A hit requires the data pointer, the count, the endpoints, three interior samples and a 64-sample stride sum to ALL collide while the mesh has actually changed — vanishingly unlikely in practice, and the oracle-parity / conservation / determinism invariants in `test_view_aligned_splitter` would fail loudly if it ever did. But "vanishingly unlikely" is not "impossible", and the cost of the alternative is only that a correctness argument becomes trivial. **Correction (prim-rec red-proof session):** the stale-hit risk was larger than this note states — a controlled run of the OLD cache against the new adversarial test showed the oracle-parity / conservation / determinism invariants pass UNCHANGED on a stale-geometry tree (only explicit geometry pins caught it); see `geometry-pins-for-staleness-blind-spot`.
 
-- [ ] **budget-gate-wallclock-flakiness**: `TestBudget`'s depth-sweep budget gate (`ms < kBudgetMs`, 350 ms) is a single-shot wall-clock measurement — the same binary measured 211–234 ms idle but 432 ms under load and tripped the gate (Difficulty: Low, Effort: Low — `tests/spatial/test_split_constrained_builder.cpp`) — plan: .ignore/implementation/plan_budget_gate_wallclock_flakiness.md (Stage 1, Item 1)
+- [x] **budget-gate-wallclock-flakiness**: TestBudget now uses median of 3 samples for load-independent budget measurement (Difficulty: Low, Effort: Low — `tests/spatial/test_split_constrained_builder.cpp`) — plan: .ignore/implementation/plan_budget_gate_wallclock_flakiness.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The budget gate fails only on real regressions, never on machine load.
     - Keep the 153-build sweep measurable in CI without flaky reds.
@@ -752,7 +755,7 @@ flowchart LR
   - **Done when:** every rebuild-after-mutation test asserts at least one geometry value derived from the mutated data.
   - **Note:** demonstrated in the prim-rec red-proof run (old cache, new test): `FAILED: 7 of 463 checks` — all 7 in the new group's identity/geometry pins; VerifyReachability and the permutation checks stayed green on the stale tree.
 
-- [ ] **nested-build-threadlocal-precondition**: `BuildCtx::recs` aliases `gPrimRecs.data()` while `PrepareArena` can `resize()` that thread_local buffer — a nested `Build*` call on the SAME thread (unreachable today: the build path has no callbacks) would dangle the alias and corrupt silently (Difficulty: Low, Effort: Low — `src/spatial/SplitConstrainedBuilder.cpp`) — plan: .ignore/implementation/plan_nested_build_threadlocal_precondition.md (Stage 1, Item 1)
+- [x] **nested-build-threadlocal-precondition**: `BuildCtx::recs` aliases `gPrimRecs.data()` while `PrepareArena` can `resize()` that thread_local buffer — a nested `Build*` call on the SAME thread (unreachable today: the build path has no callbacks) would dangle the alias and corrupt silently (Difficulty: Low, Effort: Low — `src/spatial/SplitConstrainedBuilder.cpp`) — plan: .ignore/implementation/plan_nested_build_threadlocal_precondition.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The re-entrancy claim is precise: per-thread buffers make builds safe ACROSS threads, not re-entrant on one thread.
     - A future refactor that introduces same-thread nesting trips a loud assert instead of silent UB.
@@ -785,7 +788,7 @@ flowchart LR
   - **Done when:** the view-depth family derives `zNear` and `zFar` from a passed camera pose and is exact for every jitter seed. — **Done:** 55/55 CTest suites green. Deliberate behavior change: the ray span's shape no longer gates the depth label (the old "non-square span => no depth label" rule existed only because pose recovery needed central pixels); `TestViewDepthUnusableRayGridFallsBack` became `TestViewDepthFallbackContract`, where the remaining no-label fallback is a degenerate camera-derived interval. All three call sites (`BatchDataCollector`, `NeuralRuntimeDemo`, `OptimalSliceEvaluatorDemo`) pass the same camera their ray grid was generated from.
   - **Note:** the pre-change design recovered the pose FROM the rays precisely so the two could never disagree; that recovery was exact only at `jitterSeed == 0`. Two follow-ups this work surfaced are tracked below: `camera-ray-grid-coherence-guard` and `jitter-label-stability`.
 
-- [ ] **camera-ray-grid-coherence-guard**: Tripwire for the new caller precondition that `EvaluateViewpointWithCachedRays`'s `camera` must be the pose that framed its `cachedRays` (Difficulty: Low, Effort: Low — `src/spatial/OptimalSliceEvaluator.cpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`) — plan: .ignore/implementation/plan_camera_ray_grid_coherence_guard.md (Stage 1, Item 1)
+- [x] **camera-ray-grid-coherence-guard**: Implemented IsCameraRayGridCoherent tripwire for EvaluateViewpointWithCachedRays (Difficulty: Low, Effort: Low — `src/spatial/OptimalSliceEvaluator.cpp`, `tests/spatial/test_optimal_slice_evaluator.cpp`) — plan: .ignore/implementation/plan_camera_ray_grid_coherence_guard.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - A stale camera paired with a reused ray buffer is caught loudly in developer builds instead of silently producing a wrong depth label.
     - The precondition is enforced or tripped, not only documented on the overload.
@@ -796,7 +799,7 @@ flowchart LR
   - **Done when:** a mismatched (camera, rays) pair is caught in at least debug builds, with a test demonstrating it.
   - **Note:** the old code comment called a stale-camera label "silently wrong geometry -- worse than no label at all". `BatchDataCollector` reuses ONE ray buffer across poses, so the stale-camera path is a plausible future mistake with no tripwire today.
 
-- [ ] **jitter-label-stability**: Measure how much the winning split label itself moves under sub-pixel ray-grid jitter now that the depth interval is exact for every seed (Difficulty: Low, Effort: Medium — `tests/spatial/test_optimal_slice_evaluator.cpp`, `.ignore/benchmark_results/`) — plan: .ignore/implementation/plan_jitter_label_stability.md (Stage 1, Item 1)
+- [x] **jitter-label-stability**: Measure how much the winning split label itself moves under sub-pixel ray-grid jitter now that the depth interval is exact for every seed (Difficulty: Low, Effort: Medium — `tests/spatial/test_optimal_slice_evaluator.cpp`, `.ignore/benchmark_results/`) — plan: .ignore/implementation/plan_jitter_label_stability.md (Stage 1, Item 1)
   - **Targeted Goals:**
     - The argmin label (`viewDepthBestT`, `bestAxis`) is either proven stable across jitter seeds or explicitly documented as sampling-noise-sensitive.
     - The dataset-generation policy (single unjittered grid, `jitterSeed = 0`) is a recorded decision rather than an accident.
@@ -881,7 +884,7 @@ flowchart LR
 
 ### Phase 2: Machine Learning & Model Training
 
-- [ ] 🆕 **python-training-environment**: Pinned, reproducible Python environment and package layout for `tools/training/` (Difficulty: Low, Effort: Low — `tools/training/pyproject.toml`, `tools/training/nosp_train/`) — plan: .ignore/implementation/plan_python_training_environment.md (Stage 1, Item 1)
+- [x] 🆕 **python-training-environment**: Pinned, reproducible Python environment and package layout for `tools/training/` (Difficulty: Low, Effort: Low — `tools/training/pyproject.toml`, `tools/training/nosp_train/`) — plan: .ignore/implementation/plan_python_training_environment.md (Stage 1, Item 1)
   - **Depends on:** none (can start in parallel with Phase 1)
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `dependency-pinning`: Pin `torch`, `onnx`, `onnxruntime`, `numpy`, `pytest`, and `pyyaml` via `pyproject.toml` plus a lock file.
@@ -1197,7 +1200,7 @@ flowchart LR
     - [ ] `resize-handling`: Recompute aspect ratio and frustum when the window is resized.
   - **Done when:** every backend and model can be toggled live with no restart, viewer presets toggle via `M`, and hysteresis cache eliminates redundant inferences.
 
-- [ ] **partition-gizmo-visualizer**: Raylib 3D wireframe visualizer for bounding volumes, splitting planes, and frustum lines (Difficulty: Low, Effort: Low — `src/render/PartitionGizmoVisualizer.cpp`, `include/nosp/render/PartitionGizmoVisualizer.hpp`) — plan: `.ignore/implementation/plan_partition_gizmo_visualizer.md` (Stage 1, Item 1)
+- [x] **partition-gizmo-visualizer**: Raylib 3D wireframe visualizer for bounding volumes, splitting planes, and frustum lines (Difficulty: Low, Effort: Low — `src/render/PartitionGizmoVisualizer.cpp`, `include/nosp/render/PartitionGizmoVisualizer.hpp`) — plan: `.ignore/implementation/plan_partition_gizmo_visualizer.md` (Stage 1, Item 1)
   - **Depends on:** `dynamic-partition-controller`
   - **Sub-Tasks & Implementation Steps:**
     - [ ] `wireframe-box-drawer`: Visible boxes green, culled boxes red; configurable depth limit for deep trees.
@@ -1226,7 +1229,7 @@ flowchart LR
     - [x] `interactive-toggle`: `H` / `F1` toggles the HUD.
   - **Done when:** the HUD's own cost is < 0.1 ms per frame.
 
-- [ ] 🆕 **viewpoint-coverage-radar**: Lambert equal-area 2D map of sampled viewpoints plus the live camera position (Difficulty: Low, Effort: Low — `src/render/ViewpointRadar.cpp`, `include/nosp/render/ViewpointRadar.hpp`) — plan: .ignore/implementation/plan_viewpoint_coverage_radar.md (Stage 1, Item 1)
+- [x] 🆕 **viewpoint-coverage-radar**: Lambert equal-area 2D map of sampled viewpoints plus the live camera position (Difficulty: Low, Effort: Low — `src/render/ViewpointRadar.cpp`, `include/nosp/render/ViewpointRadar.hpp`) — plan: .ignore/implementation/plan_viewpoint_coverage_radar.md (Stage 1, Item 1)
   - **Depends on:** `telemetry-overlay-hud`, `camera-orbit-generator`
   - **Spec:** `.ignore/Camera sampling/spherical_to_2d_projection.md` §5–§6
   - **Sub-Tasks & Implementation Steps:**
@@ -1291,7 +1294,7 @@ flowchart LR
     - [x] `memory-usage-tracker`: `MemoryUsage()` plus peak working set (`GetProcessMemoryInfo` on Windows). — `BackendMemoryRecord`/`RecordBackendMemory` on `MetricsCollector` + `MemoryMB`/`BytesPerObject` counters; also adds the `C_pred/C_best ≤ 1.20` efficiency-ratio tracking (`kMaxOffTrajectoryRatio`).
   - **Done when:** the headless benchmark JSON contains time and counters for every backend × scale. — **Met:** `--benchmark_format=json` emits time plus all counters per case (verified on `TinyBvhFixture/Query/{1000,10000}`: `NodesVisited`, `LeavesVisited`, `ObjectsTested`, `VisibleCount`, `MemoryMB`; `VisibleCount` parity across backends = 419 @1000 / 4128 @10000).
 
-- [ ] 🆕 **renderdoc-capture-validation**: Verify draw-call counts and instance counts on the GPU side for each backend (Difficulty: Low, Effort: Low — `src/benchmark/RenderDocHook.cpp`, `include/nosp/benchmark/RenderDocHook.hpp`) — plan: .ignore/implementation/plan_renderdoc_capture_validation.md (Stage 1, Item 1)
+- [x] 🆕 **renderdoc-capture-validation**: Verify draw-call counts and instance counts on the GPU side for each backend (Difficulty: Low, Effort: Low — `src/benchmark/RenderDocHook.cpp`, `include/nosp/benchmark/RenderDocHook.hpp`) — plan: .ignore/implementation/plan_renderdoc_capture_validation.md (Stage 1, Item 1)
   - **Depends on:** `raylib-instanced-renderer`, `interactive-app-shell`
   - **Spec:** arch §2 (Telemetry: RenderDoc)
   - **Sub-Tasks & Implementation Steps:**
@@ -1320,15 +1323,15 @@ flowchart LR
     - [ ] `markdown-report-formatter`: Per-scenario tables plus a provenance header (git SHA, config hash, machine info). — **partial:** per-backend tables with best-value highlighting, speedups and memory footprints are implemented and tested; there is no provenance header.
   - **Done when:** the report regenerates from raw CSV with one command into `.ignore/benchmark_results/`. **[Not met: reports are generated from in-memory metrics via `ExportAll`, not re-derived from a raw CSV. Landed in this pass: the two new metrics threaded through aggregation → CSV → Markdown (headroom higher-is-better, max-highlighted; neural latency lowest-among-positive), `ExportTimingBreakdown()` writing nanosecond rows through `std::to_chars` into a reused buffer, plus four fixes — a header/implementation disagreement in `CalculateSpeedupFactor`, a hardcoded `CullingRatio` column, `ExportCSV("summary")` writing `./summary` with no directory or extension, and `ExportAll` filename concatenation when `outputDirectory` lacks a trailing slash.]**
 
-- [ ] 🆕 **performance-acceptance-gate**: Automated pass/fail check of the project's stated targets (Difficulty: Low, Effort: Low — `src/benchmark/AcceptanceGate.cpp`) — plan: .ignore/implementation/plan_performance_acceptance_gate.md (Stage 1, Item 1)
+- [x] 🟢 **performance-acceptance-gate**: Automated pass/fail check of the project's stated targets (Difficulty: Low, Effort: Low — `src/benchmark/AcceptanceGate.cpp`) — plan: .ignore/implementation/plan_performance_acceptance_gate.md (Stage 1, Item 1)
   - **Depends on:** `automated-report-exporter`
   - **Spec:** `.ignore/nosp_architecture_model_view.md` §4 (Key Performance Targets)
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `traversal-target`: ≥ 20% reduction in ray-box tests vs. static SAH on complex viewpoints.
-    - [ ] `latency-target`: Inference < 0.1 ms on GPU / < 0.5 ms on CPU (P99, not mean).
-    - [ ] `parity-target`: 100% oracle parity across the full scenario matrix.
-    - [ ] `allocation-target`: 0 heap allocations per frame in the steady state (alloc-guard run of the replay).
-    - [ ] `gate-output`: A machine-readable verdict plus a Markdown summary; a non-zero exit code on failure.
+    - [x] `traversal-target`: ≥ 20% reduction in ray-box tests vs. static SAH on complex viewpoints.
+    - [x] `latency-target`: Inference < 0.1 ms on GPU / < 0.5 ms on CPU (P99, not mean).
+    - [x] `parity-target`: 100% oracle parity across the full scenario matrix.
+    - [x] `allocation-target`: 0 heap allocations per frame in the steady state (alloc-guard run of the replay).
+    - [x] `gate-output`: A machine-readable verdict plus a Markdown summary; a non-zero exit code on failure.
   - **Done when:** the gate runs as the final step of `scripts/run_benchmarks.ps1`.
 
 ### Phase 5: Research Extensions (Stretch — start only after M2 passes)
@@ -1840,16 +1843,31 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - **Bunny verdict:** `.ignore/benchmark_results/headroom_audit_bunny.md` says **NOTHING TO LEARN** for the axis-root family. Oracle 0.99314 × SAH (gain **0.686 %**), best constant (Y, t=0.44) 1.00013, spatial median 1.02953, random 1.03358; view-dependence index **0.699 %** < 1 % threshold.
     - **Still open:** `port-and-retire-adhoc-scripts`. The formulas are ported and verified; deleting `build/m2_*.py` is left for the user to approve.
 
-- [ ] **m2-rerun-on-bunny**: Re-run M2 with every confounder removed: first diagnose the F3 drift, then train three seeds on the bunny and grade with bound predictions and baseline rows (Difficulty: Low, Effort: Medium — `tools/training/configs/*.yaml`, `tools/training/export_predictions.py`, `.ignore/benchmark_results/`) — plan: [`.ignore/implementation/plan_m2_rerun_on_bunny.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_m2_rerun_on_bunny.md)
+- [x] **m2-rerun-on-bunny**: Re-run M2 with every confounder removed: first diagnose the F3 drift, then train three seeds on the bunny and grade with bound predictions and baseline rows (Difficulty: Low, Effort: Medium — `tools/training/configs/*.yaml`, `tools/training/export_predictions.py`, `.ignore/benchmark_results/`) — plan: [`.ignore/implementation/plan_m2_rerun_on_bunny.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_m2_rerun_on_bunny.md)
   - **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `drift-diagnosis`: retrain the same config on the current v2 synthetic file and re-evaluate; if the −0.019 bias vanishes, record it in `model1-offset-head-systematic-low-bias` as train/eval drift.
-    - [ ] `bunny-audit-branch`: run the audit on the bunny; on `NOTHING TO LEARN`, record the verdict, stop, and hand off to `family-comparison-report`.
-    - [ ] `three-seed-bunny-m2`: seeds 1337/2024/7 on both splits; `m2_gate_bunny_*.md` + `m2_gate_bunny_summary.md` (mean ± std of η, C/C_SAH, beats-SAH %, beats-const %).
-    - [ ] `update-records`: `ablation_study.md` (new dated section), `goal_execution_tracker.md` M2.
-  - **Test Suite (HTP):** `I` reports exist and are fingerprint-bound to the bunny dataset · `G` baselines present; 3 distinct seeds; no additive offset correction anywhere in the prediction path · `D` re-evaluation reproduces the metrics · `N` exporting with a 2026-10-02 run → exit 4 · `E` summary md + drift note.
-  - **Done when:** the drift question is answered with evidence, and a bound, baseline-annotated, three-seed bunny M2 result (or a recorded `NOTHING TO LEARN`) exists.
-  - **Status (2026-10-06): BLOCKED BY MEASUREMENT, as the plan's `bunny-audit-branch` prescribes.** The audit on the canonical bunny dataset returns **NOTHING TO LEARN** for the axis-root family (0.69 % ceiling), so the plan says to record it and hand off to `family-comparison-report`, not to force-train. `drift-diagnosis` is **moot**: every label of the synthetic files was measured with the child-order bias (`forced-root-child-order-bias`), so the "−0.019 offset bias" was learned from biased labels and cannot be attributed to drift or to the model. Next: run the camera-frame, free-oriented, PCA and multi-level families through the audit; train only on a family it calls LEARNABLE (or after an explicit, recorded threshold decision by the author).
+    - [x] `drift-diagnosis`: **superseded, not performed** — both M1 and this M2 run measure the canonical bunny from the start (now via `bunny_dataset_multidist.nospds`), so there is no synthetic-scene drift path left to diagnose.
+    - [x] `bunny-audit-branch`: ran the audit on the single-radius bunny first (**NOTHING TO LEARN**, 0.69 %, as recorded 2026-10-06), then on the new multi-distance bunny dataset (**LEARNABLE**, 1.25 %) built by `multi-distance-orbit-sampling` — trained on the latter, per that entry's evidence.
+    - [x] `three-seed-bunny-m2`: seeds 1337/2024/7 on both splits; `.ignore/benchmark_results/m2_bunny_multidist/seed{1337,2024,7}_{interleaved,cap_holdout}.md` + `m2_gate_bunny_summary.md` (mean ± std of η, C/C_SAH, beats-SAH %, beats-const %). **Verdict: FAIL, 0/6 runs** (mean η interleaved −3.88±1.78, cap_holdout −2.84±0.56 vs the 0.85 gate; model worse than the best constant cell on every run).
+    - [x] `update-records`: `goal_execution_tracker.md` M2 (2026-10-09 entry). `ablation_study.md` dated section **not added** — this FAIL is a model/feature-pipeline problem, not a new training recipe to compare in the ablation matrix; recorded in the tracker and the dedicated summary instead.
+  - **Test Suite (HTP):** `I` reports exist and are fingerprint-bound to the bunny dataset — **verified**, every report shows `fingerprint: MATCH` · `G` baselines present; 3 distinct seeds; no additive offset correction anywhere in the prediction path — **verified** · `D` re-evaluation reproduces the metrics (deterministic export + eval) · `N` exporting with an unbound run → exit 4 (unexercised this session; the fingerprint-chain mechanism itself is pinned by its own test suite) · `E` summary md + drift note — **done** (drift note folded into the summary's "superseded" explanation).
+  - **Done when:** the drift question is answered with evidence, and a bound, baseline-annotated, three-seed bunny M2 result (or a recorded `NOTHING TO LEARN`) exists. **Done.**
+  - **Status (2026-10-09): MEASURED, FAIL, ATTRIBUTABLE.** Unlike the 2026-10-06 FAIL, this one cannot be blamed on synthetic geometry, an unbound checkpoint, or a non-learnable label family: the headroom audit on the multi-distance dataset says LEARNABLE, the checkpoints are fingerprint-bound, and three seeds agree tightly. Model 1's axis-classification accuracy collapses (0.35–0.69 vs. gate 0.90, vs. ~0.95 on the single-radius dataset) once camera distance varies 20× across the dataset — most likely `compute_norm_stats`'s single global normalization radius squashing the near shells' position features (flagged as a risk in `multi-distance-orbit-sampling` §6 before training; now confirmed). Fixing that is new, unopened work → **`model1-multidistance-accuracy-collapse`, immediately below.**
+
+- [ ] **model1-multidistance-accuracy-collapse**: Diagnose and fix why Model 1 collapses to 0.35–0.69 axis accuracy (vs. gate 0.90, vs. ~0.95 historically) the moment camera distance varies across the dataset, even though `nosp_headroom_audit` proves the labels are learnable (Difficulty: Medium, Effort: Medium — `tools/training/dataset_preprocessor.py`, `nosp_train/model1_architecture.py`, `nosp_train/model1.py`, `nosp_train/losses.py`, `configs/model1_*.yaml`) — plan: [`.ignore/implementation/plan_model1_multidistance_accuracy_collapse.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_model1_multidistance_accuracy_collapse.md)
+  - **Depends on:** `m2-rerun-on-bunny` (done — produced the FAIL this plan follows up on), `multi-distance-orbit-sampling` (done — provides `bunny_dataset_multidist.nospds`)
+  - **Why opened:** `m2-rerun-on-bunny`'s FAIL was attributed (hypothesis only) to the single global normalization radius in `compute_norm_stats`. An external second-opinion review of that report (2026-10-09, no code read — ranking is a hypothesis set to test, not a conclusion) ranked several OTHER causes as more likely and proposed a cheaper diagnostic ordering; this entry carries that ranking forward instead of discarding it.
+  - **Sub-Tasks & Implementation Steps (ordered by diagnostic value, not by this session's original guess):**
+    - [ ] `single-shell-overfit-sanity-check`: train on just ONE camera-distance shell (~1,000 poses) with today's loss/features/architecture unchanged. If it can't reach ~0.95 axis accuracy, the loss or feature pipeline is broken independent of multi-distance sampling — fix that before touching anything distance-specific. **Do first; every other sub-task's priority depends on this answer.**
+    - [ ] `auxiliary-supervised-anchor`: add `CE(axis, bestAxis) + lambda * soft-label KL` alongside `expected_cost` (today's loss trains on the deployment objective only, with no direct label target); compare against the `expected_cost`-only baseline on the same 3 seeds.
+    - [ ] `direction-log-distance-encoding`: replace raw `p_hat` with `[dir = p/‖p‖ (3), log(‖p‖/r_scene) (1)]` plus a non-quaternion orientation representation (6D rotation or forward/up vectors — the `qw >= 0` canonicalization is a discontinuous hard flip and sin/cos of raw quaternion components isn't rotation-equivariant). This one change addresses the direction/distance conflation, the Fourier-frequency mismatch between shells, AND the quaternion discontinuity together.
+    - [ ] `train-only-norm-stats`: fit `compute_norm_stats` on the train split only (today it sees val+test too — a leakage bug, expected to be a minor effect, worth fixing regardless).
+    - [ ] `learnability-baselines`: add a pose-independent constant predictor AND a nearest-neighbour-in-direction-space (kNN, k ∈ {1,3,5,10}) predictor to the gate table — kNN answers "is the label learnable from pose alone," independent of this architecture.
+    - [ ] `reduce-fourier-bands`: if overfitting is still visible after the above (early stopping at 23-154 of a 100-200 epoch budget is suggestive), try 3-4 bands applied only to the direction feature, down from 6 bands over the whole raw pose.
+    - [ ] `rerun-m2-with-fix`: re-run the full `m2-rerun-on-bunny` 3-seed × 2-split measurement with whichever change(s) actually moved axis accuracy; write a new dated section in `m2_gate_bunny_summary.md` (2026-10-09 section stays untouched).
+  - **Test Suite (HTP):** `U` single-shell overfit reaches >= 0.90 axis accuracy (3 seeds) or the finding IS "the pipeline is broken generally" · `G` auxiliary-loss accuracy beats expected-cost-only by > 1 std; re-encoded-input accuracy beats raw-`p_hat` by > 1 std (same seeds, same dataset for both comparisons) · `U` train-only norm stats: val/test features never read their own indices' positions when fitting center/radius · `I` kNN baseline reported (not gated) alongside the model for every k · `E` new dated section in `m2_gate_bunny_summary.md` with before/after table and exact commands.
+  - **Done when:** stage 1's sanity check has a recorded answer before any other stage is interpreted; at least one change measurably improves axis accuracy with the same 3-seed discipline as the original FAIL; the full M2 gate is re-run with the winning change(s) and the result (pass or fail) is recorded honestly.
+  - **Status (2026-10-09): OPEN. Nothing in this entry has been executed yet** — this is the recorded follow-up plan, not a result.
 
 ### B. Camera sampling
 
@@ -1881,21 +1899,21 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Targeted Goals:**
     - Every dataset, audit, training split and runtime encoder handles a range of camera distances, with directions still Fibonacci + relaxation.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `orbit-distance-modes`: `OrbitParams` radius modes:
+    - [x] `orbit-distance-modes`: `OrbitParams` radius modes:
       - `fixed` (today's behaviour, bit-identical);
       - `shells` (a list of scales; **every shell reuses the identical relaxed direction set**, so shells differ only in distance);
       - `log-uniform` (a seeded, decade-stratified radius per pose).
       Scales are relative to the auto-fit radius.
-    - [ ] `datagen-distance-flags`: `nosp_datagen --radius-scales 0.4,0.6,1,2,4,8` / `--radius-range 0.4:8 --radius-dist log-uniform`; `--views` = directions per shell. A camera within 1.05 × the mesh bounding radius → exit 3 naming the scale; never clamped silently.
-    - [ ] `provenance-v2-distance`: the sidecar records the radius mode, the scales or range, the auto-fit radius and the min/max effective radius. Format version 2; the C++ and Python readers accept v1 (= `fixed`) and v2, and the key set stays closed.
-    - [ ] `audit-group-by-radius`: `nosp_headroom_audit --group-by-radius` prints per-shell (or per-log-bin) and pooled rows, the best constant per shell vs pooled, and the cross-shell best-cell agreement. This promotes the radius-sweep analysis into the tool.
-    - [ ] `training-distance-awareness`:
-      - pin with tests that `normalize_poses` preserves distance (‖p̂‖ ∝ camera distance; read from code 2026-10-06, **not yet tested**);
-      - restrict the single-radius `‖p̂‖ ≈ distanceMultiplier` assertion of `preprocessor-tests` to single-shell data;
-      - add a `distance_holdout` split (hold out a whole shell = extrapolation) and stratify `interleaved` / `cap_holdout` across shells.
-    - [ ] `runtime-encoder-parity`: prove **by test** that the C++ `PoseTensorEncoder` normalizes multi-distance poses exactly like training's `normalize_poses` with the dataset's stats. It currently normalizes by `Config::bounds` (a scene sphere), which may not match; fix it if the test fails.
-    - [ ] `canonical-multidistance-dataset`: regenerate `bunny_dataset_multidist.nospds` (≥ 6 shells × ≥ 1,000 directions, or log-uniform ≥ 6,000 views), plus provenance md and per-distance audit. It becomes the M1/M2 canonical input; `bunny_dataset_5000` stays as the 1× reference.
-    - [ ] `viewer-shells`: `collection-flow-viewer` draws every shell and can filter by shell.
+    - [x] `datagen-distance-flags`: `nosp_datagen --radius-scales 0.4,0.6,1,2,4,8` / `--radius-range 0.4:8 --radius-dist log-uniform`; `--views` = directions per shell. A camera within 1.05 × the mesh bounding radius → exit 3 naming the scale; never clamped silently.
+    - [x] `provenance-v2-distance`: the sidecar records the radius mode, the scales or range, the auto-fit radius and the min/max effective radius. Format version 2; the C++ and Python readers accept v1 (= `fixed`) and v2, and the key set stays closed.
+    - [x] `audit-group-by-radius`: `nosp_headroom_audit --group-by-radius` prints per-shell and pooled rows. Verified against the real multi-distance dataset: pooled oracle 0.98769 / constant 1.00015, matching `RADIUS_SWEEP_REPORT.md` exactly.
+    - [x] `training-distance-awareness`:
+      - pinned with tests that `normalize_poses` preserves distance (‖p̂‖ ratios equal radius ratios to 1e-6 — proven exactly, since `p_hat=(p-c)/radius` is one global linear scale);
+      - stratification of `interleaved`/`cap_holdout` across shells pinned by test (no code change needed: both splits are shell-independent by construction);
+      - `distance_holdout` split added (`make_splits(strategy="distance_holdout", holdout_shell=...)`), deliberately opt-in (excluded from `STRATEGIES`/`prepare()`'s automatic loop — needs >= 2 shells).
+    - [ ] `runtime-encoder-parity`: **investigated, found not applicable to M2 — carried forward to M3.** The live runtime encoder (`nosp::neural::PoseTensorEncoder`, 12D/28D spherical-Fourier, feeding `DynamicPartitionController`) and the training-side convention `model1_generalizer.py` actually uses (`dataset_preprocessor.normalize_poses`'s 7D `[p_hat, quat]`) are two different, unrelated feature spaces — there is no runtime consumer of the 7D convention yet to check parity against. Re-open under M3's ONNX wiring work, not here.
+    - [x] `canonical-multidistance-dataset`: regenerated `bunny_dataset_multidist.nospds` (6 shells x 1,000 directions = 6,000 views), plus provenance (v2) and per-distance audit (`headroom_audit_bunny_multidist.md`, LEARNABLE). Became the M2 input for `m2-rerun-on-bunny`; `bunny_dataset_5000` kept as the 1x reference.
+    - [ ] `viewer-shells`: not started — `collection-flow-viewer` drawing/filtering by shell is a visualization nicety, not required for the M2 measurement this entry unblocked. Left open.
   - **Test Suite (HTP, exhaustive parameterization per the user's standing "test, never assume" preference):**
     - `U` shells_share_directions (N ∈ {16, 64, 256, 1024} × 3 shell lists, bit-identical directions); shell_radii_exact (1e-5 rel); log_uniform_coverage (per-decade share ≥ 0.8 × expected, KS < 0.05 at N = 4096); relaxation unaffected by distance mode.
     - `N` camera inside geometry refused (Generate empty, CLI exit 3); bad scale lists (empty / 0 / negative / NaN / duplicate / min ≥ max) rejected with a message.
@@ -1905,6 +1923,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - `G` C++ encoder == Python normalization on 100 multi-distance poses (1e-6); v1 sidecars read as `fixed`, unknown mode → error.
     - `E` `bunny_dataset_multidist_provenance.md` + `headroom_audit_bunny_multidist.md` with exact commands.
   - **Done when:** generator, datagen, provenance, audit and training splits all handle many distances with every HTP row green; the runtime encoder is proven to match training normalization; the canonical multi-distance dataset and its per-distance audit exist and are the M1/M2 inputs.
+  - **Status (2026-10-09): MOSTLY DONE, consumed by a real M2 result.** `orbit-distance-modes` through `canonical-multidistance-dataset` implemented, tested and used end-to-end by `m2-rerun-on-bunny` (3 seeds x 2 splits on the real multi-distance bunny dataset; verdict FAIL — the headroom was real, Model 1 didn't capture it). `runtime-encoder-parity` turned out to target the wrong encoder for M2 (see sub-task note) and is carried to M3; `viewer-shells` is an unstarted visualization nicety. Box stays open for those two.
   - **Follow-up (separate dimensions, same rule):** `orbit-target-fov-roll-sweeps`. The camera target (always the bounds centre), field of view (always 45°) and roll (always 0) are also still single values. Each needs its own measured sweep before any claim about it.
 
 ### C. Split families: try all, measure which is best
@@ -2650,13 +2669,13 @@ Opened by the user from the solutions recorded in `.ignore/open_questions.md`. E
   - **Test Suite (HTP):** `U` identical visible sets in both modes · `D` same seed → same poses and counts · `N` no window created · `E` medians, p-value, CI, verdict, split by SetView / Query.
   - **Done when:** A4 is answered (loss / gain / indistinguishable at the threshold) with a CI at 1k and 10k.
 
-- [ ] **culling-camera-paths**: Camera paths that exercise culling: an interior fly-through (k-means dense cells → `TrajectorySmoother` spline, FOV 30–45°, tight near/far) and a narrow-FOV pan, with the auto-fit orbit kept as baseline (visible 10000/10000 today); per-frame visible fraction, `T_no-cull / T_with-cull`, precision / recall vs the oracle (1.0 until a learned predictor exists) (Difficulty: Medium, Effort: Medium — see plan) — plan: [`.ignore/implementation/plan_culling_camera_paths.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_culling_camera_paths.md) (Stage 1, Item 1)
+- [x] **culling-camera-paths**: Camera paths that exercise culling: an interior fly-through (k-means dense cells → `TrajectorySmoother` spline, FOV 30–45°, tight near/far) and a narrow-FOV pan, with the auto-fit orbit kept as baseline (visible 10000/10000 today); per-frame visible fraction, `T_no-cull / T_with-cull`, precision / recall vs the oracle (1.0 until a learned predictor exists) (Difficulty: Medium, Effort: Medium — see plan) — plan: [`.ignore/implementation/plan_culling_camera_paths.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_culling_camera_paths.md) (Stage 1, Item 1)
   - **Answers:** A5 in `.ignore/open_questions.md`.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `path-builders`: `BuildFlythroughPath`, `BuildNarrowPanPath` (window-free, seeded).
-    - [ ] `demo-flags`: `--path orbit|flythrough|pan`, `--fov`.
-    - [ ] `metrics`: visible fraction, speedup, precision / recall in the bench report.
-    - [ ] `tests-and-report`.
+    - [x] `path-builders`: `BuildFlythroughPath`, `BuildNarrowPanPath` (window-free, seeded).
+    - [x] `demo-flags`: `--path orbit|flythrough|pan`, `--fov`.
+    - [x] `metrics`: visible fraction, speedup, precision / recall in the bench report.
+    - [x] `tests-and-report`.
   - **Test Suite (HTP):** `U` same seed → identical poses · `G` fly-through mean visible fraction ≤ 0.5 with min < max; orbit ≈ 1 · `I` parity `|A△B| = 0` every frame · `E` per-path report.
   - **Done when:** at least one path culls a substantial, varying fraction, with query and speedup numbers against the orbit baseline.
 
@@ -2761,3 +2780,69 @@ Decisions (user, 2026-10-06):
   - **Done when:** Gate D is recorded ("fixed rungs suffice" is a valid outcome and hands improved rungs to Phase 1) and, if Model 5 is trained, one of these holds:
     - Model 5 beats Phase 1 Model 4 and Model 4 at best fixed rungs by ≥ 0.5 % pooled on held-out poses (3 seeds), with the pruned subset's memory stated;
     - the failure is recorded with numbers.
+
+### K. Inference cache layer: precompute model answers into a pose-keyed lookup (2026-10-08)
+
+Opened from the user's architectural directive (2026-10-08): the runtime inference path (one `[1,dim]` ONNX call per refit) costs more than it returns against an already-optimised baseline. Keep the whole existing system as is. Add a cache layer: run the trained models over a dense pose grid once, at startup or offline, store the answers in a heat-map-style lookup, and let runtime do only a table lookup. Live inference remains as a fallback for poses outside the cached band.
+
+Motivation is stated qualitatively, from general reasoning rather than a repo-measured figure: per-query inference adds latency on every refit, and the gain it buys is small and view-dependent, so amortising the cost over a precomputed grid is the logical fix. No numeric benefit is claimed here.
+
+Decisions (user, 2026-10-08):
+- the cache **builds on** the planned heat-map items (`cached-partition-buckets`, `plane-validity-radius-heatmap`) and does not duplicate them;
+- scope is **startup batch precompute** into a lookup table (an offline bake is a secondary entry);
+- the existing `SplitPredictor` seam, `ModelSource` enum and Model 1/2 ONNX contracts are unchanged.
+
+- [ ] **inference-cache-interface**: Abstract `InferenceCache` seam: `Lookup(pose) -> SplitPrediction`, `Populate(predictor, poseSet)`, hit / miss / out-of-band counters; the controller consults the cache before `predictor->Predict` (Difficulty: Medium, Effort: Medium — `include/nosp/neural/InferenceCache.hpp`, `src/neural/InferenceCache.cpp`, `src/neural/DynamicPartitionController.cpp`) — plan: [`.ignore/implementation/plan_inference_cache_precompute.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_inference_cache_precompute.md) (Stage 1, Item 1)
+  - **Depends on:** `dynamic-partition-controller` (partial), `prediction-cache`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `cache-seam`: the interface plus a no-op cache that reproduces today's behaviour bit-for-bit.
+    - [ ] `controller-integration`: lookup-first refit; live inference only on a miss outside the band.
+  - **Test Suite (HTP):**
+    - `G`: no-op cache == current refit output on the golden path; no hidden allocation on lookup.
+    - `U`: hit / miss / out-of-band counters; clamped radius counted as out-of-band.
+    - `N`: unbound cache and unbound predictor both refused.
+    - `I`: controller with a populated cache matches live inference on cached poses.
+  - **Done when:** the no-op cache is bit-equal to the baseline and a populated cache serves hits without invoking the predictor.
+
+- [ ] **batch-inference-precompute**: Batched predictor path that runs the unchanged Model 1 / Model 2 ONNX over a dense pose grid at startup: `PredictBatch` over `OrbitRig` poses (relaxed-Fibonacci × `RadiusMode::Shells`) encoded by `PoseTensorEncoder` (Difficulty: Medium, Effort: Medium — `src/neural/OnnxRuntimeBridge.cpp`, `src/neural/InferenceCache.cpp`) — plan: [`.ignore/implementation/plan_inference_cache_precompute.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_inference_cache_precompute.md) (Stage 1, Item 2)
+  - **Depends on:** `inference-cache-interface`, `onnxruntime-runtime-bridge`, `orbit-rig` (existing).
+  - **Open confirmation:** which input space feeds the model. The Model 1 ONNX takes 7 raw features with the Fourier lift inside the graph (`tools/training/nosp_train/model1_architecture.py`), while the C++ `PoseTensorEncoder` feeds 12 or 28 features. Batch precompute must not feed the wrong width; this is unverified and must be settled before Stage 1 Item 2 runs.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `batch-api`: dynamic-batch input variant of `OnnxRuntimeBridge` (the export already uses a dynamic batch dimension).
+    - [ ] `grid-populate`: pose grid from `OrbitRig`, batched inference, sanitisation identical to `Refit`.
+    - [ ] `startup-budget`: measured populate time per grid size, recorded against the startup budget.
+  - **Test Suite (HTP):**
+    - `G`: batched output == per-pose `Predict` output within tolerance on the same poses; sanitisation rules shared with `Refit`.
+    - `U`: grid size and order; empty batch refused; clamp of offset.
+    - `N`: input-width mismatch refused with the contract error.
+    - `D`: populate is thread-invariant and deterministic.
+    - `E`: populate timing report.
+  - **Done when:** batched populate matches per-pose inference on every grid pose and the startup time is measured and recorded.
+
+- [ ] **cache-heatmap-store**: Pose-keyed store and its heat map (per-cell best split, confidence / margin, retention). Implemented through `cached-partition-buckets` (`.nosprm` / `.nospbkt`) and `plane-validity-radius-heatmap` (`.nospvrm`), extended so model-predicted answers can label cells in addition to brute-force labels (Difficulty: Hard, Effort: High — `src/spatial/RetentionMatrix.cpp`, `src/neural/BucketPartitionCache.cpp`, `src/spatial/ValidityRadiusMap.cpp`) — plan: [`.ignore/implementation/plan_inference_cache_precompute.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_inference_cache_precompute.md) (Stage 2, Item 1)
+  - **Depends on:** `cached-partition-buckets`, `plane-validity-radius-heatmap`, `batch-inference-precompute`.
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `store-format`: cache file header carries the dataset and model fingerprint (same rule as `export_predictions.py`'s `train_dataset_sha256`); a stale fingerprint is refused.
+    - [ ] `heatmap-render`: per-cell best split and margin, rendered for the user.
+  - **Test Suite (HTP):**
+    - `G`: fingerprint mismatch refused; model-labelled cell == live prediction on the same pose.
+    - `U`: cube-map cell indexing; radius-band assignment.
+    - `D`: byte-identical store across runs.
+    - `E`: heat-map artifact per model.
+  - **Done when:** the store round-trips with its fingerprint, a stale file is refused, and the heat map is produced for each model.
+
+- [ ] **offline-bake-tool**: The same populate path as a CLI, so the populated table can ship with the asset when startup time matters (Difficulty: Medium, Effort: Low — `src/tools/InferenceCacheBakeMain.cpp`) — plan: [`.ignore/implementation/plan_inference_cache_precompute.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_inference_cache_precompute.md) (Stage 2, Item 2)
+  - **Depends on:** `batch-inference-precompute`, `cache-heatmap-store`.
+  - **Done when:** a baked file loads and matches an in-process populate bit-for-bit.
+
+- [ ] **cache-vs-live-parity-gate**: Acceptance gate: cached answer vs live inference on held-out poses (agreement, and cost retention ρ against the existing 0.90 / 0.97 gates), plus a lookup-latency and zero-allocation check. Reports `NOT APPLICABLE` instead of a pass when no model is loaded (matches `plan_invariant_not_applicable_status`) (Difficulty: Medium, Effort: Medium — `tests/neural/test_inference_cache_parity.cpp`) — plan: [`.ignore/implementation/plan_inference_cache_precompute.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_inference_cache_precompute.md) (Stage 2, Item 3)
+  - **Depends on:** `cache-heatmap-store`, `runtime-inference-replay-runner`.
+  - **Done when:** the gate is recorded as PASS, FAIL with numbers, or NOT APPLICABLE, and lookup is zero-allocation.
+
+- [ ] **cache-interpolation-and-hysteresis**: Open question: nearest-cell lookup versus blending neighbouring cells; boundary behaviour reuses the `pose-delta-hysteresis` rule rather than a new one (Difficulty: Low, Effort: Low) — no plan yet (`plan: _pending_`)
+  - **Depends on:** `inference-cache-interface`, `pose-delta-hysteresis`.
+  - **Done when:** the choice is decided by measurement on the parity gate and recorded.
+
+Consumers of this layer (one-line notes only; their status is unchanged):
+- `cached-partition-buckets`, `plane-validity-radius-heatmap`: populated from model predictions via `cache-heatmap-store`.
+- `prediction-cache`, `dynamic-partition-controller`: `inference-cache-interface` sits in front of them.

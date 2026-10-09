@@ -225,16 +225,65 @@ class SplitIndices:
         return {"train": self.train, "val": self.val, "test": self.test}
 
 
+#: Strategies accepted by make_splits(). STRATEGIES (prepare()'s default set)
+#: deliberately excludes "distance_holdout": it needs >= 2 camera-distance
+#: shells to mean anything, so it is opt-in, not run automatically over every
+#: (including single-radius) dataset.
+ALL_STRATEGIES = STRATEGIES + ("distance_holdout",)
+
+
+def compute_radii(records: np.ndarray, stats: NormalizationStats) -> np.ndarray:
+    """(N,) camera distance from the scene center for each record."""
+    positions = _positions_from(records)
+    return np.linalg.norm(positions - stats.center, axis=1)
+
+
+def detect_shells(radii: np.ndarray, rel_tol: float = 1e-3) -> np.ndarray:
+    """
+    Cluster radii into discrete camera-distance shells (multi-distance-orbit-
+    sampling.md §1.2's Shells mode: every shell shares one exact radius).
+
+    Sorts radii ascending and starts a new shell wherever the next radius
+    exceeds the previous one scaled by (1 + rel_tol) -- mirrors
+    nosp::spatial::GroupByRadius (HeadroomAudit.cpp) so C++ and Python agree
+    on what a "shell" is. Returns a 0-based shell id per record, ascending by
+    radius (shell 0 = innermost).
+    """
+    radii = np.asarray(radii, dtype=np.float64)
+    n = len(radii)
+    shell_of = np.zeros(n, dtype=np.int64)
+    if n == 0:
+        return shell_of
+    order = np.argsort(radii)
+    sid = 0
+    shell_of[order[0]] = 0
+    for k in range(1, n):
+        prev_r = radii[order[k - 1]]
+        cur_r = radii[order[k]]
+        if cur_r > prev_r * (1.0 + rel_tol):
+            sid += 1
+        shell_of[order[k]] = sid
+    return shell_of
+
+
 def make_splits(records: np.ndarray,
                 strategy: str = "interleaved",
                 stats: Optional[NormalizationStats] = None,
-                cap_threshold: float = CAP_DEFAULT) -> SplitIndices:
+                cap_threshold: float = CAP_DEFAULT,
+                holdout_shell: int = -1,
+                shell_rel_tol: float = 1e-3) -> SplitIndices:
     """
     Deterministic train/val/test index sets. Disjoint by construction and the
     union is the full dataset (tested).
+
+    strategy="distance_holdout": test = every record in camera-distance shell
+    `holdout_shell` (0-based, ascending by radius; -1 = the outermost shell --
+    the natural extrapolation test); val/train are an interleaved 80/20 split
+    of everything else. Requires >= 2 shells (ValueError otherwise: a single-
+    shell dataset has no "other distance" to extrapolate to).
     """
-    if strategy not in STRATEGIES:
-        raise ValueError(f"unknown strategy {strategy!r}; expected one of {STRATEGIES}")
+    if strategy not in ALL_STRATEGIES:
+        raise ValueError(f"unknown strategy {strategy!r}; expected one of {ALL_STRATEGIES}")
     n = len(records)
     idx = np.arange(n, dtype=np.int64)
 
@@ -245,7 +294,7 @@ def make_splits(records: np.ndarray,
         test = idx[idx % 10 == 5]
         train_mask = (idx % 5) != 0
         train = idx[train_mask]
-    else:  # cap_holdout
+    elif strategy == "cap_holdout":
         if stats is None:
             stats = compute_norm_stats(_positions_from(records))
         dirs = compute_unit_directions(records, stats)
@@ -254,6 +303,25 @@ def make_splits(records: np.ndarray,
         in_test[test] = True
         val = idx[(idx % 5 == 0) & ~in_test]
         train = idx[~in_test & (idx % 5 != 0)]
+    else:  # distance_holdout
+        if stats is None:
+            stats = compute_norm_stats(_positions_from(records))
+        radii = compute_radii(records, stats)
+        shells = detect_shells(radii, rel_tol=shell_rel_tol)
+        n_shells = int(shells.max()) + 1 if n else 0
+        if n_shells < 2:
+            raise ValueError(
+                f"distance_holdout requires >= 2 camera-distance shells, found {n_shells} "
+                f"(this dataset was collected in RadiusMode::Fixed, or with too tight "
+                f"shell_rel_tol={shell_rel_tol})")
+        s = n_shells - 1 if holdout_shell < 0 else holdout_shell
+        if not (0 <= s < n_shells):
+            raise ValueError(f"holdout_shell {holdout_shell} out of range [0, {n_shells})")
+        in_test = shells == s
+        test = idx[in_test]
+        remaining = idx[~in_test]
+        val = remaining[remaining % 5 == 0]
+        train = remaining[remaining % 5 != 0]
 
     return SplitIndices(strategy=strategy, train=train, val=val, test=test)
 

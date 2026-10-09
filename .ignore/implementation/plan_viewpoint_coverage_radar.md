@@ -1,7 +1,7 @@
 # Implementation Plan: Viewpoint Coverage Radar (Spec-Conformant Lambert Map, Hold-Out Boundary)
 
 **Feature Name:** `viewpoint-coverage-radar`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `include/nosp/render/ViewpointRadar.hpp`, `src/render/ViewpointRadar.cpp`
 - `src/render/ViewpointRadarDemo.cpp`

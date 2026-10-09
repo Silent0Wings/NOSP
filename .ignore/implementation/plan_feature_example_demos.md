@@ -54,7 +54,7 @@ This plan specifies the architecture, controls, and build targets for **6 dedica
 
 ## 4. Staged Implementation Breakdown
 
-### Stage 1: Render Subsystem Demonstrators — ✅ Completed (verified 2026-10-05: all three targets build to `build/examples/`, zero warnings, `--smoke` clean-shutdown pass)
+### Stage 1: Render Subsystem Demonstrators — ✅ Completed (verified 2026-10-08: `nosp_viewpoint_radar_demo`, `nosp_instanced_renderer_demo`, and `nosp_viewer_presets_demo` each run from the repository root as `<target> --smoke 30` exited 0 and printed a `SMOKE OK` line — recorded per target in the Stage 3 evidence table below; build note from 2026-10-05: the three targets named above build to `build/examples/`, zero warnings)
 - [x] **Item 1.1 (`nosp_viewpoint_radar_demo`):**
   - Synthesize synthetic Fibonacci spherical training samples color-coded by best split axis (X = Red, Y = Green, Z = Blue).
   - Setup 3D orbit camera rig around target mesh.
@@ -89,8 +89,24 @@ This plan specifies the architecture, controls, and build targets for **6 dedica
   - Add target-scoped `add_executable()` blocks in `CMakeLists.txt` for each demo target.
   - Configure output directory to `${CMAKE_BINARY_DIR}/examples/`.
 - **Item 3.2 (Visual & Headless Verification):**
-  - Verify clean compilation on MSVC / MinGW.
-  - Verify non-crashing initialization and clean RAII shutdown across all 6 targets.
+  - Verify clean compilation on MSVC / MinGW (compiled without errors: the six binaries verified below were built 2026-10-08 at 8:36-8:43 PM; warning counts were not re-checked in this pass — the zero-warnings observation is the 2026-10-05 build note in the stage-1 annotation).
+  - **Headless verification command:** `<target> --smoke 30`, run from the repository root (`C:\Users\silent\Github\NOSP-`, so that `external/3d/bunny.obj.txt` resolves) — the same command, working directory, and criteria as the `smoke_<target>` registration created by `nosp_add_example()` in `cmake/NospExamples.cmake` (`add_test(NAME smoke_${target} COMMAND ${target} --smoke 30 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")`, `TIMEOUT 180`, `PASS_REGULAR_EXPRESSION "SMOKE OK"`).
+  - **Pass** = the process exits with code 0 **and** prints a `SMOKE OK` line to stdout. **Failure** = a non-zero exit, a missing `SMOKE OK` line, or the process not terminating within 180 seconds (the CTest timeout). A timeout or a missing marker is a failure, never a pass.
+  - The six targets covered by this command, named explicitly: `nosp_viewpoint_radar_demo`, `nosp_instanced_renderer_demo`, `nosp_viewer_presets_demo`, `nosp_neural_index_demo`, `nosp_tinybvh_demo`, `nosp_headroom_evaluator_demo`.
+  - Verify non-crashing initialization and clean RAII shutdown for each of those six targets under that command; the per-target results are recorded in the evidence table below.
+
+**Stage 3 Per-Target Verification Evidence** — direct runs of `<target> --smoke 30` from the repository root on 2026-10-08 (cross-checked with `ctest --test-dir build -R '^smoke_<target>$'`, 6/6 passed; raw run artifacts: `build/smoke_evidence_2026-10-08/evidence.json` with the per-target `.stdout.txt` files beside it). These rows were re-established on 2026-10-08 against the binaries as they were on disk at that time (relinked 8:36-8:43 PM), superseding any earlier run captured before that relink:
+
+| Target | Invocation (from repository root) | Exit code | Output line (or failure) | Date |
+|---|---|---|---|---|
+| `nosp_viewpoint_radar_demo` | `build\examples\camera_rig\nosp_viewpoint_radar_demo.exe --smoke 30` | 0 | `SMOKE OK` | 2026-10-08 |
+| `nosp_instanced_renderer_demo` | `build\examples\render_engine\nosp_instanced_renderer_demo.exe --smoke 30` | 0 | `SMOKE OK` | 2026-10-08 |
+| `nosp_viewer_presets_demo` | `build\examples\render_engine\nosp_viewer_presets_demo.exe --smoke 30` | 0 | `SMOKE OK` | 2026-10-08 |
+| `nosp_neural_index_demo` | `build\examples\spatial_indexing\nosp_neural_index_demo.exe --smoke 30` | 0 | `SMOKE OK` | 2026-10-08 |
+| `nosp_tinybvh_demo` | `build\examples\spatial_indexing\nosp_tinybvh_demo.exe --smoke 30` | 0 | `SMOKE OK` | 2026-10-08 |
+| `nosp_headroom_evaluator_demo` | `build\examples\training_evaluation\nosp_headroom_evaluator_demo.exe --smoke 30` | 0 | `SMOKE OK` | 2026-10-08 |
+
+All six targets passed (exit code 0 with a `SMOKE OK` stdout line). No failures were observed on 2026-10-08: no timeouts, no missing markers, no non-zero exits.
 
 ---
 

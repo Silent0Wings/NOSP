@@ -1,7 +1,7 @@
 # Implementation Plan: Camera paths that actually exercise culling
 
 **Feature Name:** `culling-camera-paths`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 > [!NOTE]
 > Source: solutions supplied by the user on 2026-10-07 and recorded in `.ignore/open_questions.md` (A5). Facts marked *verified* were checked in this repository; everything else is the received method, not yet measured.
 

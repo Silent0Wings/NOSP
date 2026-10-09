@@ -61,6 +61,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_scene_generator_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_scene_generator_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_scene_generator_tests PRIVATE raylib)
@@ -84,9 +86,12 @@ if(NOSP_BUILD_TESTS)
             src/spatial/ViewAlignedSplitter.cpp
             src/spatial/MeshSplitter.cpp
             src/camera/OrbitRig.cpp
+            src/camera/TrajectorySmoother.cpp
         )
         target_include_directories(nosp_neural_index_demo_scene_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_neural_index_demo_scene_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
         )
         target_link_libraries(nosp_neural_index_demo_scene_tests PRIVATE raylib)

@@ -137,8 +137,9 @@ endif()
 # E12 -- nosp_ex_compare_backends
 # -----------------------------------------------------------------------------
 # `UniformGridIndex` / `BVHIndex` consume third-party headers, so their include
-# dirs are wired exactly as the existing benchmark GUI demo wires them:
-# external/Octree/include is a normal include dir, sparse_spatial_hash and bvh are
+# dirs are wired exactly as the existing benchmark GUI demo wires them, with the
+# Stage 1 SYSTEM audit of plan_strict_warning_flags_enforcement applied:
+# external/Octree/include, sparse_spatial_hash and bvh are all third-party and
 # SYSTEM (their warnings have no budget here).
 if(EXISTS "${_nosp_ex_e12_view}" AND EXISTS "${_nosp_ex_e12_model}")
     nosp_add_example(nosp_ex_compare_backends
@@ -148,9 +149,8 @@ if(EXISTS "${_nosp_ex_e12_view}" AND EXISTS "${_nosp_ex_e12_model}")
         TITLE "Backend Comparison (identical views, oracle parity)"
         SUMMARY "STAND-IN object set: one AABB per bunny triangle (placed instances unavailable: test-scene-generator). The same shared view set pushed through BruteForceIndex, UniformGridIndex, OctreeIndex and BVHIndex, with per-backend visible counts, memory, live query latency and oracle-parity results. One Frustum per view is fed unchanged to every backend, and every backend must return exactly the BruteForceIndex visible set. The comparison-harness scenario catalogue has not landed, so it is reported as 'unavailable: comparison-harness'."
         KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
-        INCLUDE_DIRS
-            ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
         SYSTEM_INCLUDE_DIRS
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
             ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
             ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
         SOURCES
@@ -213,9 +213,10 @@ if(NOSP_BUILD_TESTS)
         src/render/example/models/CompareBackendsModel.cpp
         ${_nosp_ex_e12_modules})
     if(TARGET nosp_compare_backends_model_tests)
-        target_include_directories(nosp_compare_backends_model_tests PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include)
+        # Stage 1 SYSTEM audit: Octree is third-party, so it joins the SYSTEM
+        # block (was a non-SYSTEM include dir).
         target_include_directories(nosp_compare_backends_model_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
             ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
             ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src)
     endif()

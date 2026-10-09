@@ -38,7 +38,11 @@ namespace nosp::spatial {
 /// Everything recorded about one dataset collection. Field names mirror the
 /// JSON keys (snake_case there).
 struct DatasetProvenance {
-    static constexpr int kFormatVersion = 1;
+    /// Format version this build WRITES. v2 adds the radius_* fields below
+    /// (multi-distance-orbit-sampling.md §1.2's "Provenance v2"); v1 sidecars
+    /// (no radius_* keys) still READ, with radius_mode defaulting to "fixed".
+    static constexpr int kFormatVersion = 2;
+    static constexpr int kMinSupportedFormatVersion = 1;
 
     bool complete = false;            ///< false while the collection is still running
 
@@ -63,6 +67,14 @@ struct DatasetProvenance {
     float orbitElevMinDeg = 0.0f;
     float orbitElevMaxDeg = 0.0f;
     std::uint64_t seed = 0;
+
+    // --- distance sampling (format v2; absent in v1 => "fixed") -------------
+    std::string radiusMode = "fixed";    ///< "fixed" | "shells" | "log_uniform"
+    bool radiusAbsolute = false;         ///< true: radius_scales/min/max are world units
+    std::string radiusScalesCsv;         ///< "shells" mode: comma-joined scale list ("" otherwise)
+    float radiusMin = 0.0f;              ///< "log_uniform" mode: lower bound ("" modes: 0)
+    float radiusMax = 0.0f;              ///< "log_uniform" mode: upper bound
+    std::uint64_t radiusSeedValue = 0;   ///< "log_uniform" mode: stratified-jitter seed
 
     // --- evaluator ----------------------------------------------------------
     std::uint32_t gridSteps = 0;

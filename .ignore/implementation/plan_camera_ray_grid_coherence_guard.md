@@ -1,7 +1,7 @@
 # Implementation Plan: Camera / Ray-Grid Coherence Tripwire for the Cached-Rays Overload
 
 **Feature Name:** `camera-ray-grid-coherence-guard`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `src/spatial/OptimalSliceEvaluator.cpp` (fingerprint helper + debug guard in `EvaluateViewpointWithCachedRays`)
 - `tests/spatial/test_optimal_slice_evaluator.cpp` (stale-camera test)

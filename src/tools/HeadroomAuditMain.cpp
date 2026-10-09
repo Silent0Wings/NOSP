@@ -37,7 +37,10 @@ constexpr int kExitNothingToLearn = 5;
 void PrintUsage() {
     std::cerr << "usage: nosp_headroom_audit --dataset PATH.nospds --out PREFIX\n"
                  "                           [--min-headroom-pct F] [--seed S]\n"
+                 "                           [--group-by-radius]\n"
                  "  writes PREFIX.md and PREFIX.csv\n"
+                 "  --group-by-radius  also break the audit down per camera-distance shell\n"
+                 "                     (multi-distance-orbit-sampling.md); requires provenance\n"
                  "exit codes: 0 LEARNABLE, 5 NOTHING TO LEARN, 2 usage, 3 I/O\n";
 }
 
@@ -52,11 +55,13 @@ std::string Fx(double v, int p) {
 int main(int argc, char** argv) {
     std::string dataset, out;
     AuditConfig cfg;
+    bool groupByRadius = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto next = [&]() -> const char* { return (i + 1 < argc) ? argv[++i] : nullptr; };
         if (a == "--dataset") { const char* v = next(); if (!v) { PrintUsage(); return kExitUsage; } dataset = v; }
         else if (a == "--out") { const char* v = next(); if (!v) { PrintUsage(); return kExitUsage; } out = v; }
+        else if (a == "--group-by-radius") { groupByRadius = true; }
         else if (a == "--min-headroom-pct") {
             const char* v = next();
             char* end = nullptr;
@@ -106,8 +111,25 @@ int main(int argc, char** argv) {
         md << "| provenance | **absent** (" << perr << "): scene identity unknown, spatial-median row omitted |\n";
     }
     md << "| command | `nosp_headroom_audit --dataset " << dataset << " --out " << out
-       << " --min-headroom-pct " << Fx(cfg.minHeadroomPct, 3) << " --seed " << cfg.randomSeed << "` |\n\n";
+       << " --min-headroom-pct " << Fx(cfg.minHeadroomPct, 3) << " --seed " << cfg.randomSeed
+       << (groupByRadius ? " --group-by-radius" : "") << "` |\n\n";
     md << FormatAuditMarkdown(rep);
+
+    if (groupByRadius) {
+        if (!haveProv) {
+            md << "## Per-distance breakdown\n\n**skipped**: --group-by-radius requires the "
+                  "provenance sidecar (for scene bounds / center), which is absent (" << perr << ").\n\n";
+            std::cerr << "nosp_headroom_audit: --group-by-radius requires provenance; skipping breakdown\n";
+        } else {
+            const Vector3 center = {
+                (prov.sceneBounds.min.x + prov.sceneBounds.max.x) * 0.5f,
+                (prov.sceneBounds.min.y + prov.sceneBounds.max.y) * 0.5f,
+                (prov.sceneBounds.min.z + prov.sceneBounds.max.z) * 0.5f
+            };
+            const auto groups = GroupByRadius(records, center, cfg, &prov.sceneBounds);
+            md << FormatRadiusGroupsMarkdown(groups, rep);
+        }
+    }
 
     {
         std::ofstream f(out + ".md", std::ios::trunc);

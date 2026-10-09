@@ -1,7 +1,7 @@
 # Implementation Plan: Unified `--smoke` Edge-Case Semantics Across All Demos
 
 **Feature Name:** `smoke-flag-edge-case-semantics-diverge`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `src/render/InstancedRendererDemo.cpp` (hard-fails on negative values; accepts `--smoke 0` → zero frames yet prints `SMOKE OK`)
 - `src/render/ViewerPresetsDemo.cpp` (silently clamps `< 3` up to 3)

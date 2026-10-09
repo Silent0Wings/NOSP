@@ -1,7 +1,7 @@
 # Implementation Plan: Jitter Label Stability (Argmin Flip-Rate Under Sub-Pixel Ray-Grid Jitter)
 
 **Feature Name:** `jitter-label-stability`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `tests/spatial/test_optimal_slice_evaluator.cpp` (flip-rate measurement routines)
 - `CMakeLists.txt` (`nosp_evaluator_tests` link line gains `src/render/MeshAsset.cpp`, `src/camera/OrbitRig.cpp`)

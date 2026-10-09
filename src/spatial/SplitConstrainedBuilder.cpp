@@ -264,9 +264,23 @@ struct PrimRec {
 };
 
 /// Per-thread record buffer: allocated on the first build (warm-up), then
-/// reused — the "no heap after warm-up" promise extends to it, and
-/// thread_local keeps the builder re-entrant across threads.
+/// reused — the "no heap after warm-up" promise extends to it. Per-thread
+/// buffers make concurrent builds on DIFFERENT threads safe; same-thread
+/// nesting is forbidden and asserted in debug builds.
 static thread_local std::vector<PrimRec> gPrimRecs;
+
+#ifndef NDEBUG
+static thread_local int gBuildDepth = 0;
+struct NestingScopeGuard {
+    NestingScopeGuard() {
+        assert(gBuildDepth == 0 && "SplitConstrainedBuilder must not be called re-entrantly on the same thread!");
+        ++gBuildDepth;
+    }
+    ~NestingScopeGuard() {
+        --gBuildDepth;
+    }
+};
+#endif
 
 /// Per-thread byte-exact snapshot of the triangle span gPrimRecs was derived
 /// from (Triangle is the 36-byte POD from TraversalKernel.hpp — 3 Vector3, no
@@ -964,6 +978,9 @@ void BuildArena::Reset() noexcept {
 FlatBVH SplitConstrainedBuilder::BuildDefaultSAH(std::span<const Triangle> tris,
                                                  const BuildConfig& cfg,
                                                  BuildArena& arena) {
+#ifndef NDEBUG
+    NestingScopeGuard nestingGuard;
+#endif
     const SahConfig config = NormalizeConfig(cfg);
     PrepareArena(arena, tris);
 
@@ -985,6 +1002,9 @@ FlatBVH SplitConstrainedBuilder::BuildWithSplit(std::span<const Triangle> tris,
                                                 const SplitPlane& rootPlane,
                                                 const BuildConfig& cfg,
                                                 BuildArena& arena) {
+#ifndef NDEBUG
+    NestingScopeGuard nestingGuard;
+#endif
     const SahConfig config = NormalizeConfig(cfg);
     PrepareArena(arena, tris);
 

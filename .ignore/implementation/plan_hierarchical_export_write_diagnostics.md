@@ -1,7 +1,7 @@
 # Implementation Plan: Actionable `outError` Diagnostics for `HierarchicalDatasetFile::Write`
 
 **Feature Name:** `hierarchical-export-write-diagnostics`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `include/nosp/spatial/HierarchicalDatasetExporter.hpp` (`Write` declaration + contract comment)
 - `src/spatial/HierarchicalDatasetExporter.cpp` (refusal-path error messages)

@@ -1,7 +1,7 @@
 # Implementation Plan: Stale Depth-Clamping Wording Correction (Checked Entry vs RESOLVED Spec)
 
 **Feature Name:** `stale-depth-clamping-wording`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `.ignore/todo/todo.md` (checked `dynamic-depth-clamping` entry text; entry: `stale-depth-clamping-wording`)
 - `.ignore/todo/todo_spatial_splitting.md` (mirrored copy of the same entry, if the mirrored wording carries the stale criterion)

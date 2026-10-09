@@ -1,7 +1,7 @@
 # Implementation Plan: Pinned, Reproducible Python Training Environment
 
 **Feature Name:** `python-training-environment`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `tools/training/pyproject.toml` (planned — does not exist yet)
 - `tools/training/requirements.lock` (planned — lock file, does not exist yet)

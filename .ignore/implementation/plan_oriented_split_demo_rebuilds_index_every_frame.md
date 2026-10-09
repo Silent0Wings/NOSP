@@ -1,7 +1,7 @@
 # Implementation Plan: Dirty-Flag Guard for OrientedSplitDemo's Per-Frame Index Rebuild
 
 **Feature Name:** `oriented-split-demo-rebuilds-index-every-frame`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `src/spatial/OrientedSplitDemo.cpp`
 **Architectural References:**

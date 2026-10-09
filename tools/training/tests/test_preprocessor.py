@@ -28,7 +28,9 @@ from dataset_preprocessor import (
     build_soft_labels,
     canonicalize_quaternions,
     compute_norm_stats,
+    compute_radii,
     compute_unit_directions,
+    detect_shells,
     make_dataloader,
     make_splits,
     normalize_poses,
@@ -226,6 +228,144 @@ def test_cap_holdout_puts_cap_in_test_only(dataset_file):
     assert not np.any(cap_mask[splits.val])
     assert np.all(splits.val % 5 == 0)
     assert len(splits.test) >= 1  # the fixture really exercises the cap path
+
+
+# ---------------------------------------------------------------------------
+# Multi-distance orbit sampling (plan_multi_distance_orbit_sampling.md §5):
+# distance_holdout split, shell detection, distance-preserving normalization.
+# ---------------------------------------------------------------------------
+
+def _make_multidistance_records(tmp_path: Path, n_dirs: int = 20,
+                                scales=(0.5, 1.0, 2.0, 4.0, 8.0)) -> tuple:
+    """
+    A Shells-mode-shaped fixture: `n_dirs` directions replicated at every
+    scale (pose index = shell * n_dirs + direction), mirroring
+    nosp::camera::OrbitRig's Shells layout so shell detection and the
+    distance_holdout split can be exercised the way the real multi-distance
+    dataset is laid out.
+    """
+    # Antipodal pairs: the direction set sums to exactly zero (to float
+    # rounding) regardless of how asymmetric the base spiral is at small N, so
+    # compute_norm_stats' data-driven center lands at the true geometric
+    # center and shell radii cluster cleanly. n_dirs must be even.
+    assert n_dirs % 2 == 0
+    half = _orbit_positions(n_dirs // 2, radius=1.0)
+    dirs = np.concatenate([half, -half], axis=0)
+    n = n_dirs * len(scales)
+    records = np.zeros(n, dtype=DATASET_RECORD_DTYPE)
+    shell_of = np.repeat(np.arange(len(scales)), n_dirs)
+    pos = np.concatenate([dirs * s for s in scales], axis=0)
+
+    records["pose"]["posX"] = pos[:, 0]
+    records["pose"]["posY"] = pos[:, 1]
+    records["pose"]["posZ"] = pos[:, 2]
+    records["pose"]["rotW"] = 1.0
+    records["pose"]["fov"] = 45.0
+    records["pose"]["viewpointId"] = np.arange(n)
+    records["bestAxis"] = np.arange(n) % 3
+    records["bestT"] = 0.5
+    records["sahCost"] = 150.0
+    k = np.arange(CANDIDATE_COUNT, dtype=np.float64)
+    winners = (np.arange(n) % 152) + 1
+    costs = np.abs(k[None, :] - winners[:, None]) * 0.5
+    costs[:, 0] = np.inf
+    records["costVector"] = costs
+
+    path = tmp_path / "multidist_fixture.nospds"
+    write_nosp_dataset(path, records)
+    return path, records, shell_of, np.asarray(scales)
+
+
+def test_detect_shells_matches_construction(tmp_path):
+    _, records, shell_of, scales = _make_multidistance_records(tmp_path)
+    stats = compute_norm_stats(records)  # center ~ origin (symmetric directions)
+    radii = compute_radii(records, stats)
+    detected = detect_shells(radii)
+
+    assert detected.max() + 1 == len(scales)
+    # Detected shell ids are consistent with construction's shell_of, modulo
+    # the (arbitrary) ascending-by-radius numbering: group membership must
+    # match exactly even if the numeric id differs.
+    for true_shell in range(len(scales)):
+        true_members = set(np.nonzero(shell_of == true_shell)[0].tolist())
+        detected_id = detected[next(iter(true_members))]
+        detected_members = set(np.nonzero(detected == detected_id)[0].tolist())
+        assert true_members == detected_members
+
+
+def test_normalization_preserves_distance_across_shells(tmp_path):
+    _, records, shell_of, scales = _make_multidistance_records(tmp_path)
+    stats = compute_norm_stats(records)
+    feats = normalize_poses(records, stats)
+    p_hat_norm = np.linalg.norm(feats[:, :3], axis=1)
+
+    # p_hat = (p - center) / radius is a single uniform scaling, so ||p_hat||
+    # ratios between shells must equal the true radius-scale ratios exactly
+    # (to float precision): a single global `radius` cannot distort relative
+    # distance.
+    mean_norm_per_shell = np.array([p_hat_norm[shell_of == s].mean() for s in range(len(scales))])
+    ratio_measured = mean_norm_per_shell / mean_norm_per_shell[0]
+    ratio_true = scales / scales[0]
+    assert np.allclose(ratio_measured, ratio_true, rtol=1e-6)
+
+
+@pytest.mark.parametrize("s", [0, 1, 2, 3, 4])
+def test_distance_holdout_split_every_shell(tmp_path, s):
+    _, records, shell_of, scales = _make_multidistance_records(tmp_path)
+    stats = compute_norm_stats(records)
+    splits = make_splits(records, strategy="distance_holdout", stats=stats, holdout_shell=s)
+
+    assert set(splits.test.tolist()) == set(np.nonzero(shell_of == s)[0].tolist())
+    assert not np.any(shell_of[splits.train] == s)
+    assert not np.any(shell_of[splits.val] == s)
+    total = len(splits.train) + len(splits.val) + len(splits.test)
+    assert total == len(records)
+    assert len(np.unique(np.concatenate([splits.train, splits.val, splits.test]))) == len(records)
+
+
+def test_distance_holdout_default_is_outermost_shell(tmp_path):
+    _, records, shell_of, scales = _make_multidistance_records(tmp_path)
+    stats = compute_norm_stats(records)
+    splits = make_splits(records, strategy="distance_holdout", stats=stats)
+    outermost = len(scales) - 1
+    assert set(splits.test.tolist()) == set(np.nonzero(shell_of == outermost)[0].tolist())
+
+
+def test_distance_holdout_rejects_single_shell(dataset_file):
+    # dataset_file is single-radius (all records at the same orbit radius):
+    # there is no "other distance" to extrapolate to.
+    _, records, _, _ = dataset_file
+    stats = compute_norm_stats(records)
+    with pytest.raises(ValueError, match="shell"):
+        make_splits(records, strategy="distance_holdout", stats=stats)
+
+
+def test_distance_holdout_rejects_out_of_range_shell(tmp_path):
+    _, records, _, scales = _make_multidistance_records(tmp_path)
+    stats = compute_norm_stats(records)
+    with pytest.raises(ValueError, match="out of range"):
+        make_splits(records, strategy="distance_holdout", stats=stats, holdout_shell=len(scales))
+
+
+@pytest.mark.parametrize("strategy", ["interleaved", "cap_holdout"])
+def test_splits_stratified_across_shells(tmp_path, strategy):
+    # interleaved (index-based) and cap_holdout (direction-based, and every
+    # shell shares the same direction set) both select val/test independent
+    # of shell, so each shell contributes to val/test in the same proportion
+    # as the whole dataset (+/- 1 record from integer rounding).
+    _, records, shell_of, scales = _make_multidistance_records(tmp_path, n_dirs=40)
+    stats = compute_norm_stats(records)
+    splits = make_splits(records, strategy=strategy, stats=stats, cap_threshold=0.0)
+
+    overall_val_frac = len(splits.val) / len(records)
+    overall_test_frac = len(splits.test) / len(records)
+    for s in range(len(scales)):
+        shell_mask = shell_of == s
+        n_shell = int(shell_mask.sum())
+        n_val = int(np.sum(shell_mask[splits.val])) if len(splits.val) else 0
+        n_test = int(np.sum(shell_mask[splits.test])) if len(splits.test) else 0
+        assert abs(n_val - overall_val_frac * n_shell) <= 1.0 + 1e-6
+        assert abs(n_test - overall_test_frac * n_shell) <= 1.0 + 1e-6
 
 
 def test_axis_balance_report(dataset_file):

@@ -1,7 +1,7 @@
 # Implementation Plan: Expected Violation Pollutes the Zero-Allocation Gate Signature
 
 **Feature Name:** `expected-violation-pollutes-gate-signature`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `tests/test_noalloc_harness_multitu.cpp` (check (c) and the file-header contract comment, lines 15-20)
 - `tests/NoAllocTestHarness.hpp` (macro wording — read-only unless capture approach is chosen; must NOT change real-violation wording)

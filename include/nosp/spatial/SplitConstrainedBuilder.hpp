@@ -76,12 +76,20 @@ public:
     /// documented trade-off for a value-returning API). Both Build*() entry
     /// points have that cost, so callers measuring per-refit allocations
     /// should budget for it rather than expect an arena-backed view.
+    ///
+    /// Precondition: MUST NOT be called re-entrantly on the same thread. A nested
+    /// call would resize the shared thread_local prim-record buffers and dangle
+    /// the outer BuildCtx::recs alias (asserted in debug builds).
     [[nodiscard]] static FlatBVH BuildDefaultSAH(std::span<const Triangle> tris,
                                                  const BuildConfig& cfg,
                                                  BuildArena& arena);
 
     /// Root split FORCED to \p rootPlane (axis-aligned OR oriented, R2/R4);
     /// both children recurse with standard binned SAH.
+    ///
+    /// Precondition: MUST NOT be called re-entrantly on the same thread. A nested
+    /// call would resize the shared thread_local prim-record buffers and dangle
+    /// the outer BuildCtx::recs alias (asserted in debug builds).
     ///
     /// Child-slot contract (forced-root-child-order, 2026-10-06): the root's
     /// axis field is the dominant axis of the plane normal, and its LEFT slot

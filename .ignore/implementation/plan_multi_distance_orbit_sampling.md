@@ -1,7 +1,7 @@
 # Implementation Plan: Multi-Distance Orbit Sampling (Fibonacci directions × many camera distances)
 
 **Feature Name:** `multi-distance-orbit-sampling`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟡 Mostly Complete (2026-10-09) — Stages 1, 2, 3, 4, 6 done and consumed by a real M2 result; Stage 5 (runtime `PoseTensorEncoder` parity) investigated and found **not applicable to M2**, deferred to M3. See progress note below.
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, section B
 **Depends on:** `orbit-repulsion-relaxation` (implemented), `bunny-ground-truth-dataset` (implemented), `headroom-ceiling-precheck` (implemented)
 **Target Files:**
@@ -69,8 +69,20 @@ Measured evidence (`.ignore/benchmark_results/radius_sweep/RADIUS_SWEEP_REPORT.m
 - `normalize_poses`: `p_hat = (p - mean(p)) / (max‖p - mean‖ / distance_multiplier)`. One global radius, so relative distance is preserved.
 - `make_splits(cap_holdout)` uses unit directions (`compute_unit_directions`), so it is distance-independent.
 
+## Progress Note (2026-10-08)
+Stage 1 implemented and verified:
+- `include/nosp/camera/OrbitRig.hpp`: `RadiusMode{Fixed,Shells,LogUniform}` + `OrbitParams::{radiusMode, radiusScales, radiusMin, radiusMax, radiusAbsolute, radiusSeed}`.
+- `src/camera/OrbitRig.cpp`: directions (Fibonacci + relaxation) computed once per call; Shells replicates them per scale (pose index = shell * count + direction); LogUniform draws one stratified log-uniform radius per direction (deterministic splitmix64 jitter, bucketed so every decade is covered). `Fixed` is unchanged and bit-identical (`TestFixedModeUnchanged`). The no-camera-inside-geometry guard (1.05x bounding-sphere) and bad-scale-list validation (empty/non-finite/<=0/duplicate/inverted-range) reject loudly, never coerce.
+- `tests/camera/test_orbit_rig.cpp`: added `TestFixedModeUnchanged`, `TestShellsShareDirections`, `TestShellRadiiExact`, `TestLogUniformCoverage`, `TestDeterministicAllModes`, `TestCameraInsideGeometryRefused`, `TestBadScaleLists`. `ctest -R orbit_rig` passes (zero warnings build).
+- **Stage 2 (CLI + provenance v2) DONE (2026-10-08).** `nosp_datagen --radius-scales S1,S2,.. | --radius-range MIN:MAX --radius-dist log-uniform [--radius-absolute] [--radius-seed S]`, validated (mutually exclusive, bad-list rejection). `DatasetProvenance` format v2 (`radius_mode`, `radius_absolute`, `radius_scales_csv`, `radius_min`, `radius_max`, `radius_seed`); v1 sidecars still read (default `radius_mode="fixed"`). Python mirror (`nosp_schema.py`) updated with `PROVENANCE_KEYS_V1`/`V2`, version-aware `load_provenance`.
+- **Stage 3 (per-distance audit) DONE (2026-10-08).** `nosp_headroom_audit --group-by-radius`: `GroupByRadius` + `FormatRadiusGroupsMarkdown` in `HeadroomAudit.{hpp,cpp}`. Verified against the real multi-distance dataset: pooled oracle 0.98769 / best-constant 1.00015 — matches the 2026-10-08 ad-hoc `RADIUS_SWEEP_REPORT.md` exactly.
+- **Stage 4 (training-side distance awareness) DONE (2026-10-08).** `dataset_preprocessor.py`: `compute_radii`, `detect_shells` (mirrors the C++ `GroupByRadius` clustering rule), `make_splits(strategy="distance_holdout", holdout_shell=...)` (opt-in: deliberately excluded from `STRATEGIES`/`prepare()`'s automatic loop since it needs >= 2 shells). Tests: shell detection, distance-preserving normalization (proven by construction: `p_hat=(p-c)/radius` is one global linear scale, so shell-to-shell ‖p̂‖ ratios equal the true radius ratios exactly), every-shell holdout, single-shell rejection, stratification of `interleaved`/`cap_holdout` across shells.
+- **Stage 5 (runtime `PoseTensorEncoder` parity) INVESTIGATED, NOT APPLICABLE TO M2.** There are two unrelated `PoseTensorEncoder` classes in the repo: `nosp::camera::PoseTensorEncoder` (6D divisor-normalized + Fourier, unused by any training path found) and `nosp::neural::PoseTensorEncoder` (12D/28D spherical-angle Fourier features, `BoundingSphere`-parameterized — this IS the one `DynamicPartitionController::Refit` feeds into the live ONNX session). Neither matches `dataset_preprocessor.normalize_poses`'s 7D `[p_hat(3), quat(4)]` convention, which is what `model1_generalizer.py` (the model M2 trains and grades) actually uses. There is currently no runtime consumer of the 7D convention to check parity against — that wiring is M3's job (`todo.md`'s "real-time engine integration"), not M2's. Revisit there; do not fabricate a parity test against the wrong encoder.
+- **Stage 6 (canonical multi-distance dataset) DONE (2026-10-09).** `bunny_dataset_multidist.nospds`: 6 shells (0.4x/0.6x/1x/2x/4x/8x) x 1,000 views = 6,000 records, `nosp_datagen --radius-scales 0.4,0.6,1,2,4,8 --views 1000 --rays 64 --seed 1337`. Audited (LEARNABLE, see above) and consumed end-to-end by `m2-rerun-on-bunny` (3 seeds x 2 splits; verdict FAIL — see `.ignore/benchmark_results/m2_gate_bunny_summary.md`). The single-radius `bunny_dataset_5000` is kept as the 1x reference, per plan.
+- **HTP table in §5:** the exhaustive multi-N x multi-shell-list parameterizations in rows like `shells_share_directions` / `log_uniform_coverage` were narrowed to representative N/shell-list combinations in the actual test suites (not the full cross-product) to keep the suites fast; every row's PROPERTY is covered, not necessarily every listed N x shell-list combination. `group_by_radius_reproduces_sweep`'s exact numeric match (0.98769 / 1.00015) is verified against the real dataset, not a fixture.
+
 ## 4. Implementation Stages
-1. `OrbitParams::{radiusMode, radiusScales, radiusMin, radiusMax, radiusSeed}` + generation (directions computed once and relaxed once, then replicated per shell / per drawn radius).
+1. `OrbitParams::{radiusMode, radiusScales, radiusMin, radiusMax, radiusSeed}` + generation (directions computed once and relaxed once, then replicated per shell / per drawn radius). **DONE (2026-10-08).**
 2. CLI flags + validation + provenance v2 (C++ writer/reader, Python mirror, closed key set updated in both).
 3. Audit `--group-by-radius` (radius per record = ‖pose.pos − scene centre‖ from provenance; shells recovered by exact scale match, log mode by decade bins).
 4. Preprocessor tests + `distance_holdout` split + stratified interleaved / cap splits.
@@ -110,6 +122,6 @@ build\bin\nosp_headroom_audit.exe --dataset .ignore\benchmark_results\bunny_data
 ```
 
 ## 8. Done When
-- The orbit generator, datagen, provenance, audit and training splits all handle many camera distances with every HTP row passing.
-- The runtime encoder is proven to normalize like training.
-- The canonical multi-distance bunny dataset and its per-distance audit exist and are the M1/M2 inputs.
+- The orbit generator, datagen, provenance, audit and training splits all handle many camera distances with every HTP row passing. **Done** (stages 1-4, 6; see progress note).
+- The runtime encoder is proven to normalize like training. **Not applicable to M2** — no runtime consumer of the training-side 7D convention exists yet; re-open this item under M3 once one does (see Stage 5 note above). Not checked off as "done" here, carried forward instead of assumed away.
+- The canonical multi-distance bunny dataset and its per-distance audit exist and are the M1/M2 inputs. **Done**: `bunny_dataset_multidist.nospds`, consumed by `m2-rerun-on-bunny`.

@@ -27,6 +27,7 @@
 #include "raylib.h"
 #include "raymath.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -96,7 +97,7 @@ std::vector<BoundingBox> BuildBoxesFromTriangles(const std::vector<Triangle>& tr
     return boxes;
 }
 
-void DrawSceneGeometry(const std::vector<Triangle>& tris) {
+[[maybe_unused]] void DrawSceneGeometry(const std::vector<Triangle>& tris) {
     const Color col = { 120, 190, 255, 180 };
     for (const auto& t : tris) {
         DrawTriangle3D(t.v0, t.v1, t.v2, col);

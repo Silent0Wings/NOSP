@@ -165,15 +165,23 @@ function(nosp_add_example target)
 
     set(_inc_dirs
         "${CMAKE_SOURCE_DIR}/include"
+    )
+    # Stage 1 SYSTEM audit (plan_strict_warning_flags_enforcement): the vendored
+    # `external` tree and the ONNX Runtime distribution are third-party, so they
+    # are consumed as SYSTEM includes and their diagnostics never enter the
+    # first-party warning budget. Only the repository's own include/ stays a
+    # normal include dir.
+    set(_sys_inc_dirs
         "${CMAKE_SOURCE_DIR}/external"
     )
     if(EXISTS "${CMAKE_SOURCE_DIR}/external/onnxruntime/include")
-        list(APPEND _inc_dirs "${CMAKE_SOURCE_DIR}/external/onnxruntime/include")
+        list(APPEND _sys_inc_dirs "${CMAKE_SOURCE_DIR}/external/onnxruntime/include")
     endif()
     list(APPEND _inc_dirs ${ARG_INCLUDE_DIRS})
+    list(APPEND _sys_inc_dirs ${ARG_SYSTEM_INCLUDE_DIRS})
     target_include_directories(${target} PRIVATE ${_inc_dirs})
-    if(ARG_SYSTEM_INCLUDE_DIRS)
-        target_include_directories(${target} SYSTEM PRIVATE ${ARG_SYSTEM_INCLUDE_DIRS})
+    if(_sys_inc_dirs)
+        target_include_directories(${target} SYSTEM PRIVATE ${_sys_inc_dirs})
     endif()
 
     set(_libs ${ARG_LIBS})
@@ -184,6 +192,14 @@ function(nosp_add_example target)
         endif()
     endif()
     target_link_libraries(${target} PRIVATE ${_libs})
+
+    # First-party warning flags (plan_strict_warning_flags_enforcement): every
+    # example compiles under the shared nosp_warnings policy (/W4 /permissive-
+    # or -Wall -Wextra, plus the NOSP_WARNINGS_AS_ERRORS gate). Attached inside
+    # this helper so every caller -- including the cmake/examples/*.cmake
+    # fragments -- inherits it for free; the parameter interface above stays
+    # frozen. PRIVATE: the flags must never propagate to third-party targets.
+    target_link_libraries(${target} PRIVATE nosp_warnings)
 
     if(ARG_DEFINES)
         target_compile_definitions(${target} PRIVATE ${ARG_DEFINES})

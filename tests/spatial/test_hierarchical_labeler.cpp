@@ -16,13 +16,16 @@
 #include "nosp/spatial/HierarchicalLabeler.hpp"
 
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <limits>
 #include <random>
+#include <string>
 #include <vector>
 
 using nosp::spatial::EvaluationResult;
@@ -329,7 +332,7 @@ void TestTerminationAndDegenerate() {
     for (const LabelNode& node : label.nodes) {
         if (node.isLeaf && node.triCount > cfg.minLeafTriangles) {
             // Allowed only via the other two termination rules.
-            CHECK(node.rayCount == 0u || node.axis == -1u);
+            CHECK(node.rayCount == 0 || node.axis == -1);
         }
         if (node.triCount <= cfg.minLeafTriangles) {
             CHECK(node.isLeaf); // rule 2: small nodes never split
@@ -426,9 +429,165 @@ void TestDeterminism() {
     std::printf("determinism: repeated runs bit-identical (both entry points) OK\n");
 }
 
+struct OrbitPose {
+    std::string family;
+    int index = 0;
+    Vector3 camPos{ 0.0f, 0.0f, 0.0f };
+};
+
+Vector3 BoxCenter(const BoundingBox& b) {
+    return Vector3{ (b.min.x + b.max.x) * 0.5f,
+                    (b.min.y + b.max.y) * 0.5f,
+                    (b.min.z + b.max.z) * 0.5f };
+}
+
+std::vector<OrbitPose> GenerateOrbitPoses(const BoundingBox& box) {
+    const Vector3 c = BoxCenter(box);
+    constexpr float r = 0.30f;
+    constexpr float twoPi = 6.28318530717958647692f;
+    constexpr float pi = 3.14159265358979323846f;
+    constexpr int kPosesPerFamily = 16;
+
+    std::vector<OrbitPose> poses;
+    poses.reserve(3 * kPosesPerFamily);
+
+    // Equatorial: constant elevation, azimuth swept over a full turn.
+    for (int i = 0; i < kPosesPerFamily; ++i) {
+        const float az = twoPi * static_cast<float>(i) / static_cast<float>(kPosesPerFamily);
+        poses.push_back(OrbitPose{ "equatorial", i,
+                                   Vector3{ c.x + r * std::cos(az), c.y, c.z + r * std::sin(az) } });
+    }
+
+    // Helical: azimuth swept while elevation ramps low to high.
+    for (int i = 0; i < kPosesPerFamily; ++i) {
+        const float az = twoPi * static_cast<float>(i) / static_cast<float>(kPosesPerFamily);
+        const float el = -pi / 4.0f + (pi / 2.0f) * static_cast<float>(i) /
+                                       static_cast<float>(kPosesPerFamily - 1);
+        poses.push_back(OrbitPose{ "helical", i,
+                                   Vector3{ c.x + r * std::cos(el) * std::cos(az),
+                                            c.y + r * std::sin(el),
+                                            c.z + r * std::cos(el) * std::sin(az) } });
+    }
+
+    // Polar: elevation swept pole to pole in the YZ plane.
+    for (int i = 0; i < kPosesPerFamily; ++i) {
+        const float el = -pi / 2.0f + 0.10f +
+                         (pi - 0.20f) * static_cast<float>(i) /
+                             static_cast<float>(kPosesPerFamily - 1);
+        poses.push_back(OrbitPose{ "polar", i,
+                                   Vector3{ c.x,
+                                            c.y + r * std::sin(el),
+                                            c.z + r * std::cos(el) } });
+    }
+    return poses;
+}
+
+void MeasureOrbitFootprints() {
+    const nosp::render::MeshLoadResult meshResult = nosp::render::LoadBunnyMesh();
+    if (!meshResult.ok || meshResult.mesh.triangles.empty()) {
+        std::fprintf(stderr,
+                     "FATAL: could not load the Stanford Bunny at %s.\n"
+                     "Run scripts/setup_dependencies.ps1 to fetch it.\n",
+                     nosp::render::kBunnyAssetRelativePath);
+        CHECK(meshResult.ok && !meshResult.mesh.triangles.empty());
+        return;
+    }
+
+    const std::span<const Triangle> tris(meshResult.mesh.triangles);
+    CHECK(tris.size() == nosp::render::kBunnyTriangleCount);
+    CHECK(meshResult.mesh.VertexCount() == nosp::render::kBunnyVertexCount);
+    if (tris.empty()) return;
+
+    const BoundingBox& bounds = meshResult.mesh.bounds;
+    const std::vector<OrbitPose> poses = GenerateOrbitPoses(bounds);
+    CHECK(poses.size() == 48u);
+
+    struct PoseStat {
+        std::string family;
+        int index = 0;
+        Vector3 camPos{};
+        float footprint = 0.0f;
+        std::uint32_t appliedDepth = 0u;
+    };
+
+    std::vector<PoseStat> stats;
+    stats.reserve(poses.size());
+    std::vector<float> footprints;
+    footprints.reserve(poses.size());
+
+    int countD1 = 0;
+    int countD2 = 0;
+    int countD3 = 0;
+
+    const HierarchicalLabelerConfig defaultCfg{};
+
+    for (const OrbitPose& p : poses) {
+        Camera3D cam{};
+        cam.position = p.camPos;
+        cam.target = BoxCenter(bounds);
+        cam.up = Vector3{ 0.0f, 1.0f, 0.0f };
+        cam.fovy = 45.0f;
+        cam.projection = CAMERA_PERSPECTIVE;
+
+        const std::vector<Ray> rays = MakeGrid(cam, 64);
+        const HierarchicalLabel label =
+            HierarchicalLabeler::LabelViewpointWithCachedRays(tris, cam, bounds, rays, defaultCfg);
+
+        CHECK(label.valid);
+        CHECK(label.footprint >= 0.0f && label.footprint <= 1.0f);
+        CHECK(label.appliedDepth >= 1u && label.appliedDepth <= 3u);
+
+        if (label.appliedDepth == 1u) ++countD1;
+        else if (label.appliedDepth == 2u) ++countD2;
+        else if (label.appliedDepth == 3u) ++countD3;
+
+        stats.push_back(PoseStat{ p.family, p.index, p.camPos, label.footprint, label.appliedDepth });
+        footprints.push_back(label.footprint);
+    }
+
+    std::vector<float> sortedFp = footprints;
+    std::sort(sortedFp.begin(), sortedFp.end());
+
+    const float minFp = sortedFp.front();
+    const float maxFp = sortedFp.back();
+    const float medianFp = (sortedFp.size() % 2 == 0)
+        ? 0.5f * (sortedFp[sortedFp.size() / 2 - 1] + sortedFp[sortedFp.size() / 2])
+        : sortedFp[sortedFp.size() / 2];
+
+    // Verification assertions for the measured orbit footprint distribution
+    CHECK(minFp >= 0.50f && minFp <= 0.60f);
+    CHECK(maxFp >= 0.55f && maxFp <= 0.65f);
+    CHECK(countD3 == 48); // Under standard orbit rig (r=0.30), 100% of poses land in D=3 (fp >= 0.30)
+
+    std::printf("\n=== Orbit Footprint Measurement (48 poses, rayGrid=64) ===\n");
+    std::printf("Mesh: %s (tris=%zu, bounds=[(%.4f,%.4f,%.4f)..(%.4f,%.4f,%.4f)])\n",
+                nosp::render::kBunnyAssetRelativePath, tris.size(),
+                bounds.min.x, bounds.min.y, bounds.min.z,
+                bounds.max.x, bounds.max.y, bounds.max.z);
+    std::printf("Config thresholds: smallMax=%.4f, mediumMax=%.4f\n",
+                defaultCfg.footprintSmallMax, defaultCfg.footprintMediumMax);
+    std::printf("Per-pose measurements:\n");
+    for (std::size_t i = 0; i < stats.size(); ++i) {
+        const PoseStat& s = stats[i];
+        std::printf("  [%02zu] %-10s #%02d cam=(%+.4f, %+.4f, %+.4f) footprint=%.6f appliedDepth=%u\n",
+                    i, s.family.c_str(), s.index, s.camPos.x, s.camPos.y, s.camPos.z,
+                    s.footprint, s.appliedDepth);
+    }
+    std::printf("\nDistribution Summary:\n");
+    std::printf("  Poses: %zu\n", stats.size());
+    std::printf("  Min footprint:    %.6f\n", minFp);
+    std::printf("  Median footprint: %.6f\n", medianFp);
+    std::printf("  Max footprint:    %.6f\n", maxFp);
+    std::printf("  Band counts: D=1: %d, D=2: %d, D=3: %d\n", countD1, countD2, countD3);
+    std::printf("=========================================================\n\n");
+}
+
 } // namespace
 
 int main() {
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    std::setvbuf(stderr, nullptr, _IONBF, 0);
+
     const std::vector<Triangle> scene = MakeScene();
     std::printf("scene: %zu triangles (seed 1337, two clusters)\n", scene.size());
 
@@ -438,6 +597,7 @@ int main() {
     TestTerminationAndDegenerate();
     TestDepthOneParity();
     TestDeterminism();
+    MeasureOrbitFootprints();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

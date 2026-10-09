@@ -483,6 +483,200 @@ void TestPerformance() {
     CHECK(ms < 5.0);
 }
 
+// --- multi-distance-orbit-sampling (plan_multi_distance_orbit_sampling.md §5) -----
+
+using nosp::camera::RadiusMode;
+
+void TestFixedModeUnchanged() {
+    // RadiusMode::Fixed (the default) must reproduce today's single-radius
+    // behaviour bit-identically: this is the "fixed mode is bit-identical" golden rule.
+    OrbitParams p;
+    p.count = 48;
+    p.radius = 3.0f;
+    const auto legacy = OrbitRig::Generate(UnitBounds(), p);
+
+    OrbitParams pm = p;
+    pm.radiusMode = RadiusMode::Fixed;
+    const auto modern = OrbitRig::Generate(UnitBounds(), pm);
+
+    CHECK(legacy.size() == modern.size());
+    for (size_t i = 0; i < legacy.size() && i < modern.size(); ++i) {
+        CHECK(std::memcmp(&legacy[i], &modern[i], sizeof(OrbitPose)) == 0);
+    }
+}
+
+void TestShellsShareDirections() {
+    for (int n : { 16, 64, 256 }) {
+        for (const std::vector<float>& scales :
+             { std::vector<float>{ 1.0f }, std::vector<float>{ 0.5f, 1.0f, 2.0f },
+               std::vector<float>{ 0.4f, 0.6f, 1.0f, 2.0f, 4.0f, 8.0f } }) {
+            OrbitParams p;
+            p.count = n;
+            p.radiusMode = RadiusMode::Shells;
+            p.radiusScales = scales;
+            const auto poses = OrbitRig::Generate(UnitBounds(), p);
+            CHECK(int(poses.size()) == n * int(scales.size()));
+
+            for (size_t s = 0; s < scales.size(); ++s) {
+                for (int i = 0; i < n; ++i) {
+                    const OrbitPose& shellPose = poses[s * size_t(n) + size_t(i)];
+                    const OrbitPose& baseline = poses[i]; // shell 0
+                    CHECK_NEAR(shellPose.azimuthDeg, baseline.azimuthDeg, 1e-4f);
+                    CHECK_NEAR(shellPose.elevationDeg, baseline.elevationDeg, 1e-4f);
+                }
+            }
+        }
+    }
+}
+
+void TestShellRadiiExact() {
+    for (const std::vector<float>& scales :
+         { std::vector<float>{ 1.0f }, std::vector<float>{ 0.5f, 1.0f, 2.0f },
+           std::vector<float>{ 0.4f, 0.6f, 1.0f, 2.0f, 4.0f, 8.0f } }) {
+        OrbitParams p;
+        p.count = 32;
+        p.radiusMode = RadiusMode::Shells;
+        p.radiusScales = scales;
+        const auto poses = OrbitRig::Generate(UnitBounds(), p);
+        const float autoR = OrbitRig::AutoRadius(UnitBounds(), p.fovyDeg, p.fitMargin);
+        CHECK(int(poses.size()) == 32 * int(scales.size()));
+
+        for (size_t s = 0; s < scales.size(); ++s) {
+            const float expected = scales[s] * autoR;
+            for (int i = 0; i < 32; ++i) {
+                const OrbitPose& pose = poses[s * 32 + size_t(i)];
+                const float measured = VecLen(VecSub(pose.position, pose.target));
+                CHECK(std::abs(double(measured) / double(expected) - 1.0) < 1e-5);
+            }
+        }
+    }
+}
+
+void TestLogUniformCoverage() {
+    for (int n : { 64, 256, 4096 }) {
+        OrbitParams p;
+        p.count = n;
+        p.radiusMode = RadiusMode::LogUniform;
+        p.radiusMin = 0.4f;
+        p.radiusMax = 8.0f;
+        const auto poses = OrbitRig::Generate(UnitBounds(), p);
+        CHECK(int(poses.size()) == n);
+        const float autoR = OrbitRig::AutoRadius(UnitBounds(), p.fovyDeg, p.fitMargin);
+
+        const double logMin = std::log(0.4);
+        const double logMax = std::log(8.0);
+        constexpr int kBins = 3; // decades-ish: [0.4,0.8),[0.8,1.6)... coarse coverage check
+        std::vector<int> bins(kBins, 0);
+        for (const auto& pose : poses) {
+            const double r = VecLen(VecSub(pose.position, pose.target)) / double(autoR);
+            CHECK(r >= 0.4 * 0.999 && r <= 8.0 * 1.001);
+            const double u = (std::log(r) - logMin) / (logMax - logMin);
+            int bin = int(u * kBins);
+            if (bin < 0) bin = 0;
+            if (bin >= kBins) bin = kBins - 1;
+            ++bins[size_t(bin)];
+        }
+        for (int c : bins) {
+            CHECK(double(c) >= 0.8 * double(n) / double(kBins));
+        }
+    }
+}
+
+void TestDeterministicAllModes() {
+    for (int n : { 16, 256 }) {
+        {
+            OrbitParams p;
+            p.count = n;
+            p.radiusMode = RadiusMode::Fixed;
+            const auto a = OrbitRig::Generate(UnitBounds(), p);
+            const auto b = OrbitRig::Generate(UnitBounds(), p);
+            CHECK(a.size() == b.size());
+            for (size_t i = 0; i < a.size() && i < b.size(); ++i)
+                CHECK(std::memcmp(&a[i], &b[i], sizeof(OrbitPose)) == 0);
+        }
+        {
+            OrbitParams p;
+            p.count = n;
+            p.radiusMode = RadiusMode::Shells;
+            p.radiusScales = { 0.5f, 1.0f, 2.0f };
+            const auto a = OrbitRig::Generate(UnitBounds(), p);
+            const auto b = OrbitRig::Generate(UnitBounds(), p);
+            CHECK(a.size() == b.size());
+            for (size_t i = 0; i < a.size() && i < b.size(); ++i)
+                CHECK(std::memcmp(&a[i], &b[i], sizeof(OrbitPose)) == 0);
+        }
+        {
+            OrbitParams p;
+            p.count = n;
+            p.radiusMode = RadiusMode::LogUniform;
+            p.radiusMin = 0.4f;
+            p.radiusMax = 8.0f;
+            const auto a = OrbitRig::Generate(UnitBounds(), p);
+            const auto b = OrbitRig::Generate(UnitBounds(), p);
+            CHECK(a.size() == b.size());
+            for (size_t i = 0; i < a.size() && i < b.size(); ++i)
+                CHECK(std::memcmp(&a[i], &b[i], sizeof(OrbitPose)) == 0);
+        }
+    }
+}
+
+void TestCameraInsideGeometryRefused() {
+    // UnitBounds half-diagonal ~= 1.904; a shell scale whose effective radius
+    // falls below 1.05x that must be refused, not clamped.
+    OrbitParams p;
+    p.count = 8;
+    p.radiusMode = RadiusMode::Shells;
+    p.radiusAbsolute = true;
+    p.radiusScales = { 10.0f, 0.5f }; // 0.5 is inside the bounding sphere
+    CHECK(OrbitRig::Generate(UnitBounds(), p).empty());
+
+    OrbitParams pl;
+    pl.count = 8;
+    pl.radiusMode = RadiusMode::LogUniform;
+    pl.radiusAbsolute = true;
+    pl.radiusMin = 0.1f;
+    pl.radiusMax = 10.0f;
+    CHECK(OrbitRig::Generate(UnitBounds(), pl).empty());
+}
+
+void TestBadScaleLists() {
+    OrbitParams empty;
+    empty.radiusMode = RadiusMode::Shells;
+    CHECK(OrbitRig::Generate(UnitBounds(), empty).empty());
+
+    OrbitParams zero;
+    zero.radiusMode = RadiusMode::Shells;
+    zero.radiusScales = { 1.0f, 0.0f };
+    CHECK(OrbitRig::Generate(UnitBounds(), zero).empty());
+
+    OrbitParams neg;
+    neg.radiusMode = RadiusMode::Shells;
+    neg.radiusScales = { 1.0f, -2.0f };
+    CHECK(OrbitRig::Generate(UnitBounds(), neg).empty());
+
+    OrbitParams nanScale;
+    nanScale.radiusMode = RadiusMode::Shells;
+    nanScale.radiusScales = { 1.0f, std::nanf("") };
+    CHECK(OrbitRig::Generate(UnitBounds(), nanScale).empty());
+
+    OrbitParams dup;
+    dup.radiusMode = RadiusMode::Shells;
+    dup.radiusScales = { 1.0f, 2.0f, 1.0f };
+    CHECK(OrbitRig::Generate(UnitBounds(), dup).empty());
+
+    OrbitParams badRange;
+    badRange.radiusMode = RadiusMode::LogUniform;
+    badRange.radiusMin = 2.0f;
+    badRange.radiusMax = 2.0f; // min == max, not < max
+    CHECK(OrbitRig::Generate(UnitBounds(), badRange).empty());
+
+    OrbitParams invRange;
+    invRange.radiusMode = RadiusMode::LogUniform;
+    invRange.radiusMin = 5.0f;
+    invRange.radiusMax = 1.0f;
+    CHECK(OrbitRig::Generate(UnitBounds(), invRange).empty());
+}
+
 } // namespace
 
 int main() {
@@ -506,6 +700,14 @@ int main() {
     TestNoRingCollinearity();
     TestRelaxPerformance();
     TestPerformance();
+
+    TestFixedModeUnchanged();
+    TestShellsShareDirections();
+    TestShellRadiiExact();
+    TestLogUniformCoverage();
+    TestDeterministicAllModes();
+    TestCameraInsideGeometryRefused();
+    TestBadScaleLists();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

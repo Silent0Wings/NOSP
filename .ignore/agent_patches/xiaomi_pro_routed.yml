@@ -1,0 +1,13 @@
+# Patch overlay: route this headless agent run to the Xiaomi MiMo provider,
+# reading the settings user layer from an agent-owned file so the desktop
+# application's global settings.yaml (whose agent-default-model currently
+# selects an out-of-budget Mistral endpoint) is not mutated.
+- id: settings
+  config:
+    path: C:/Users/silent/Github/NOSP-/.ignore/agent_patches/headless_settings.yaml
+    dshHome: C:/Users/silent/AppData/Roaming/com.deepseek.harness
+- id: agent-default-model
+  config:
+    provider: xiaomi
+    model: mimo-v2.6-pro
+    reasoningEffort: high

@@ -1,7 +1,7 @@
 # Implementation Plan: Re-run M2 on the Bunny with a Bound Checkpoint
 
 **Feature Name:** `m2-rerun-on-bunny`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (2026-10-09) — measured, unconfounded result: **M2 FAIL**. See `.ignore/benchmark_results/m2_gate_bunny_summary.md`.
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry A4
 **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck`
 **Interacts with:** `model1-offset-head-systematic-low-bias` (this plan decides whether that bias was dataset drift)
@@ -73,5 +73,6 @@ tools\training\.venv\Scripts\python -m pytest tools/training/tests/test_m2_bunny
 ```
 
 ## 8. Done When
-- The drift question is answered with evidence.
-- A bound, baseline-annotated, three-seed M2 result on the bunny exists (or a recorded `NOTHING TO LEARN` audit verdict does), and the tracker reflects it.
+- The drift question is answered with evidence. **Superseded, not skipped:** M1 and this M2 run both measure the canonical bunny from the start (the multi-distance dataset), so there is no synthetic-scene drift path to diagnose; the only "drift" question left is single-radius vs multi-radius, answered by the headroom audit (0.69 % -> 1.25 %).
+- A bound, baseline-annotated, three-seed M2 result on the bunny exists (or a recorded `NOTHING TO LEARN` audit verdict does), and the tracker reflects it. **Done:** `NOTHING TO LEARN` on the single-radius dataset is superseded by `LEARNABLE` on the multi-distance dataset; the 3-seed x 2-split M2 result is **FAIL** (0/6 runs), fully bound and baseline-annotated — see `.ignore/benchmark_results/m2_gate_bunny_summary.md` and `goal_execution_tracker.md`'s 2026-10-09 entry.
+- **Not done (opened as new follow-up work, not assumed away):** a root-cause fix for the axis-accuracy collapse under multi-distance sampling (leading hypothesis: single global position-normalization radius in `compute_norm_stats`).

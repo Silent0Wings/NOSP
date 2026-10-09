@@ -29,6 +29,7 @@
 #include "raylib.h"
 #include "raymath.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -342,6 +343,9 @@ int main(int argc, char** argv) {
 
     ModelHandle bunnyModel = BuildTriangleModel(tris, WHITE);
 
+    bool normalDirty = true;
+    int rebuildCount = 0;
+
     while (!WindowShouldClose()) {
         HandleMouseOrbit(cam);
 
@@ -350,20 +354,24 @@ int main(int argc, char** argv) {
         if (IsKeyPressed(KEY_B)) showBoxes = !showBoxes;
 
         // Continuous smooth rotation while holding keys
-        if (IsKeyDown(KEY_Q)) yawRad -= 1.5f * dt;
-        if (IsKeyDown(KEY_E)) yawRad += 1.5f * dt;
-        if (IsKeyDown(KEY_W)) pitchRad += 1.5f * dt;
-        if (IsKeyDown(KEY_S)) pitchRad -= 1.5f * dt;
-        if (IsKeyPressed(KEY_R)) { yawRad = 0.0f; pitchRad = 0.0f; }
+        if (IsKeyDown(KEY_Q)) { yawRad -= 1.5f * dt; normalDirty = true; }
+        if (IsKeyDown(KEY_E)) { yawRad += 1.5f * dt; normalDirty = true; }
+        if (IsKeyDown(KEY_W)) { pitchRad += 1.5f * dt; normalDirty = true; }
+        if (IsKeyDown(KEY_S)) { pitchRad -= 1.5f * dt; normalDirty = true; }
+        if (IsKeyPressed(KEY_R)) { yawRad = 0.0f; pitchRad = 0.0f; normalDirty = true; }
         if (IsKeyPressed(KEY_ESCAPE)) break;
 
         // Rebuild the oriented frame + index whenever the normal changed.
-        normal = { cosf(pitchRad) * sinf(yawRad),
-                   sinf(pitchRad),
-                   cosf(pitchRad) * cosf(yawRad) };
-        frame = nosp::spatial::detail::BuildFrame(sceneBounds, normal);
-        oriented.SetOrientation(normal);
-        oriented.Build(boxes);
+        if (normalDirty) {
+            normal = { cosf(pitchRad) * sinf(yawRad),
+                       sinf(pitchRad),
+                       cosf(pitchRad) * cosf(yawRad) };
+            frame = nosp::spatial::detail::BuildFrame(sceneBounds, normal);
+            oriented.SetOrientation(normal);
+            oriented.Build(boxes);
+            ++rebuildCount;
+            normalDirty = false;
+        }
 
         const float aspect = static_cast<float>(kScreenW) / static_cast<float>(kScreenH);
         const Frustum fr = FrustumFromCamera(cam, aspect, kNearD, kFarD);
@@ -453,7 +461,7 @@ int main(int argc, char** argv) {
     CloseWindow();
 
     if (smokeFrames > 0) {
-        std::printf("SMOKE OK\n");
+        std::printf("rebuilds=%d\nSMOKE OK\n", rebuildCount);
         std::fflush(stdout);
     }
     return 0;

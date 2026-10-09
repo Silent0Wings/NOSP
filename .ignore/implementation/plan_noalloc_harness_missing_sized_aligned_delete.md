@@ -1,7 +1,7 @@
 # Implementation Plan: Sized-Aligned Delete Overloads for the No-Allocation Test Harness
 
 **Feature Name:** `noalloc-harness-missing-sized-aligned-delete`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `tests/NoAllocTestHarness.cpp` (add `operator delete(void*, std::size_t, std::align_val_t)` and `operator delete[](void*, std::size_t, std::align_val_t)`)
 - `tests/NoAllocTestHarness.hpp` (contract comment, if the replaced-forms list is mentioned there)

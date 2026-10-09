@@ -172,6 +172,14 @@ void VisitFields(DatasetProvenance& p, V&& v) {
     v.F32("orbit_elev_min_deg", p.orbitElevMinDeg);
     v.F32("orbit_elev_max_deg", p.orbitElevMaxDeg);
     v.U64("seed", p.seed);
+    if (v.IncludeV2Fields()) {
+        v.Str("radius_mode", &p.radiusMode);
+        v.Bool("radius_absolute", p.radiusAbsolute);
+        v.Str("radius_scales_csv", &p.radiusScalesCsv);
+        v.F32("radius_min", p.radiusMin);
+        v.F32("radius_max", p.radiusMax);
+        v.U64("radius_seed", p.radiusSeedValue);
+    }
     v.U32("grid_steps", p.gridSteps);
     v.U32("ray_grid", p.rayGrid);
     v.F32("aspect_ratio", p.aspectRatio);
@@ -222,6 +230,7 @@ struct Writer {
         os << '"' << Escape(v ? *v : std::string(kFormatName)) << '"';
     }
     void Int(const char* k, int*) { Key(k); os << DatasetProvenance::kFormatVersion; }
+    [[nodiscard]] bool IncludeV2Fields() const { return true; } // this build always writes v2
     void Bool(const char* k, bool& v) { Key(k); os << (v ? "true" : "false"); }
     void U32(const char* k, std::uint32_t& v) { Key(k); os << v; }
     void I32(const char* k, int& v) { Key(k); os << v; }
@@ -327,6 +336,9 @@ struct Reader {
     std::map<std::string, bool>& isString;
     std::string error;
     std::size_t consumed = 0;
+    int version = 0; // set by Int("format_version", ...) before any v2-gated field is visited
+
+    [[nodiscard]] bool IncludeV2Fields() const { return version == 2; }
 
     const std::string* Take(const char* k, bool wantString) {
         if (!error.empty()) return nullptr;
@@ -368,11 +380,14 @@ struct Reader {
         *v = *s;
     }
     void Int(const char* k, int*) {
-        int version = 0;
-        Number(k, version, false, false);
-        if (error.empty() && version != DatasetProvenance::kFormatVersion) {
-            error = "unsupported provenance format_version " + std::to_string(version);
+        int v = 0;
+        Number(k, v, false, false);
+        if (error.empty() &&
+            (v < DatasetProvenance::kMinSupportedFormatVersion || v > DatasetProvenance::kFormatVersion)) {
+            error = "unsupported provenance format_version " + std::to_string(v);
+            return;
         }
+        if (error.empty()) version = v;
     }
     void Bool(const char* k, bool& v) {
         const std::string* s = Take(k, false);

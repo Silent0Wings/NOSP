@@ -1,7 +1,7 @@
 # Implementation Plan: Direct `<algorithm>` Includes in the Three Demos That Lack Them
 
 **Feature Name:** `demo-missing-algorithm-includes`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `src/camera/OrbitRigDemo.cpp`
 - `src/spatial/OrientedSplitDemo.cpp`
@@ -56,3 +56,12 @@
 2. Grep shows all 16 `*Demo.cpp` files include `<algorithm>` directly (16/16 census, up from 13/16) — Done-when clause 2.
 3. Each addition sits alphabetically at the head of its standard-header block; no other line in the three files changes.
 4. The three demos' smoke CTests pass unchanged.
+
+---
+
+## 5. Completion Record (2026-10-08)
+
+- **Census:** 17/17 `src/**/*Demo.cpp` files contain a direct `#include <algorithm>` (plan census of 16 plus `MeshViewerDemo.cpp`, added after planning).
+- **Warning-free compile:** all three TUs compiled with the exact `build/compile_commands.json` flags — exit 0, zero diagnostics from `src/`/`include/nosp/`. A stricter `-Wall -Wextra` probe shows only pre-existing `external/raymath.h` `-Wmissing-field-initializers` diagnostics plus one pre-existing `-Wunused-function` (`DrawSceneGeometry`, `PartitionGizmoDemo.cpp:100`), which acceptance criterion 3 explicitly leaves untouched.
+- **Smoke CTests:** `smoke_nosp_orbit_demo`, `smoke_nosp_partition_gizmo_demo`, `smoke_nosp_oriented_split_demo` — 3/3 passed (100%).
+- **Diff:** exactly one added `#include <algorithm>` line per target file; no other line changed by this task.

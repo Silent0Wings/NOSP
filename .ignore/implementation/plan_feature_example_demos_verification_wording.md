@@ -1,7 +1,7 @@
 # Implementation Plan: Verifiable Stage-3 Verification Wording for the Feature/Example Demos Plan
 
 **Feature Name:** `feature-example-demos-verification-wording`
-**Plan Status:** 🟡 Planned
+**Plan Status:** ✅ Done (2026-10-08)
 **Target Files:**
 - `.ignore/implementation/plan_feature_example_demos.md` (stage 3 item 3.2; stage 1 "✅ Completed (verified …)" annotation)
 - The six example/demo CTest targets the plan claims to verify (evidence collection only — build/run, no source edits)
@@ -40,18 +40,20 @@
 ## 4. Staged Implementation Breakdown
 
 ### Stage 1: Define the Verification Contract
-- **Stage 1, Item 1 (`document-smoke-invocation`):** Rewrite stage 3 item 3.2 to name the literal command: `<target> --smoke 30` → exit code 0 and an `SMOKE OK` output line; state that a timeout or missing `SMOKE OK` is a failure, not a pass.
-- **Stage 1, Item 2:** Enumerate the six targets explicitly in stage 3 (target names, not the number "6"), so adding/removing a target forces the wording to change.
+- ✅ **Stage 1, Item 1 (`document-smoke-invocation`):** Rewrite stage 3 item 3.2 to name the literal command: `<target> --smoke 30` → exit code 0 and an `SMOKE OK` output line; state that a timeout or missing `SMOKE OK` is a failure, not a pass.
+- ✅ **Stage 1, Item 2:** Enumerate the six targets explicitly in stage 3 (target names, not the number "6"), so adding/removing a target forces the wording to change.
 
 ### Stage 2: Collect Per-Target Evidence
-- **Stage 2, Item 1 (`record-per-target-evidence`):** Run the stage-3 command against each of the six targets; record per target: exact invocation, exit code, observed `SMOKE OK` line (or the failure), and date.
-- **Stage 2, Item 2:** Re-run the stage-1 trio under the same recorded command and replace the unspecific 2026-10-05 annotation with the concrete command + results — or, if a target cannot be made to terminate under the flag, withdraw the claim and note why (the entry's Note explicitly allows either).
-- **Stage 2, Item 3:** Append the evidence table to stage 3 of `plan_feature_example_demos.md` in the same style as its stage-2 evidence.
+- ✅ **Stage 2, Item 1 (`record-per-target-evidence`):** Run the stage-3 command against each of the six targets; record per target: exact invocation, exit code, observed `SMOKE OK` line (or the failure), and date.
+- ✅ **Stage 2, Item 2:** Re-run the stage-1 trio under the same recorded command and replace the unspecific 2026-10-05 annotation with the concrete command + results — or, if a target cannot be made to terminate under the flag, withdraw the claim and note why (the entry's Note explicitly allows either).
+- ✅ **Stage 2, Item 3:** Append the evidence table to stage 3 of `plan_feature_example_demos.md` in the same style as its stage-2 evidence.
 
 ### Stage 3: Verification of the Wording Itself
-- **Stage 3, Item 1:** Pick one recorded evidence row at random and re-run it verbatim — the outcome must match the recorded exit code and output line (the wording is executable).
-- **Stage 3, Item 2:** Grep `plan_feature_example_demos.md` for remaining bare claims ("all 6 targets", "verified" without a command) — none remain in stage 3 or the stage 1 annotation.
-- **Stage 3, Item 3:** Confirm the entry's `Done when`: stage 3 names the command and every target's verification result is recorded against it.
+- ✅ **Stage 3, Item 1:** Pick one recorded evidence row at random and re-run it verbatim — the outcome must match the recorded exit code and output line (the wording is executable).
+- ✅ **Stage 3, Item 2:** Grep `plan_feature_example_demos.md` for remaining bare claims ("all 6 targets", "verified" without a command) — none remain in stage 3 or the stage 1 annotation.
+- ✅ **Stage 3, Item 3:** Confirm the entry's `Done when`: stage 3 names the command and every target's verification result is recorded against it.
+
+**Completion note (2026-10-08):** all stages done. The six direct runs of `<target> --smoke 30` from the repository root all exited 0 with a `SMOKE OK` stdout line (no failures), cross-checked by `ctest -R '^smoke_(...)$'` (6/6 passed); one recorded row (`nosp_viewer_presets_demo`) was re-run verbatim and reproduced exit 0 + `SMOKE OK`; the grep for bare claims found none in stage 1/stage 3. Evidence table lives in stage 3 of `.ignore/implementation/plan_feature_example_demos.md`.
 
 ## 5. Definite Acceptance Criteria
 1. Stage 3 contains the literal command `<target> --smoke 30` with its pass conditions (exit 0 + `SMOKE OK`).

@@ -1,7 +1,7 @@
 # Implementation Plan: Load-Independent Budget Gate for the Depth-Sweep Test
 
 **Feature Name:** `budget-gate-wallclock-flakiness`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `tests/spatial/test_split_constrained_builder.cpp` (`TestBudget`, the `ms < kBudgetMs` 350 ms gate)
 - `tests/spatial/test_view_aligned_splitter.cpp` (reference pattern: `depth-vs-axis [informational]` reporting style)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nosp/Core.hpp"
+#include "nosp/camera/OrbitRig.hpp" // RadiusMode
 #include "nosp/spatial/TraversalKernel.hpp" // Triangle
 
 #include <cstdint>
@@ -16,10 +17,22 @@ namespace nosp::spatial {
 /// (run-config-and-determinism is a later task).
 struct DatasetGenConfig {
     // Scene & orbit
-    std::uint32_t viewCount       = 64;    ///< OrbitRig pose count
+    std::uint32_t viewCount       = 64;    ///< direction count (multi-distance-orbit-sampling.md
+                                            ///< §1.2): OrbitRig pose count in Fixed/LogUniform
+                                            ///< mode; directions PER SHELL in Shells mode (the
+                                            ///< dataset then holds viewCount * radiusScales.size()
+                                            ///< records -- see CollectStats.recordsWritten)
     std::uint32_t gridSteps       = 50;    ///< candidates = 3*(gridSteps+1) = 153 (schema v2: MUST be 50)
-    float         orbitRadius     = 0.0f;  ///< 0 = OrbitRig auto-fit
+    float         orbitRadius     = 0.0f;  ///< Fixed mode only: 0 = OrbitRig auto-fit
     float         fovyDeg         = 45.0f;
+    /// Camera-distance sampling mode; see nosp::camera::RadiusMode. Default
+    /// Fixed keeps every existing single-radius dataset bit-identical.
+    camera::RadiusMode radiusMode = camera::RadiusMode::Fixed;
+    std::vector<float> radiusScales;        ///< Shells mode: see OrbitParams::radiusScales
+    float         radiusMin       = 0.0f;   ///< LogUniform mode: see OrbitParams::radiusMin
+    float         radiusMax       = 0.0f;   ///< LogUniform mode: see OrbitParams::radiusMax
+    bool          radiusAbsolute  = false;  ///< see OrbitParams::radiusAbsolute
+    std::uint64_t radiusSeed      = 2027;   ///< LogUniform mode: see OrbitParams::radiusSeed
     // Evaluation
     float         aspectRatio     = 1.0f;
     std::uint32_t rayGrid         = 64;    ///< M x M rays per view (profiler clamps [16,128])

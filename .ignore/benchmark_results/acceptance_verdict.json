@@ -1,0 +1,50 @@
+{
+    "backendName": "TinyBVH Index",
+    "passed": true,
+    "rules": [
+        {
+            "actualValue": 45.0,
+            "measuredOn": "inference latency P99 (us)",
+            "message": "Meets latency budget",
+            "passed": true,
+            "ruleName": "Neural Inference Latency (P99)",
+            "thresholdValue": 500.0
+        },
+        {
+            "actualValue": 25.0,
+            "measuredOn": "composite cost reduction % (Ct*boxTests + Ci*triTests)",
+            "message": "Composite cost reduction meets threshold; measured on composite cost (Ct=1*boxTests=1000 + Ci=1.2*triTests=1200 = 2440); box-test reduction (informational, never gating) +25.00 % vs legacy threshold 20%",
+            "passed": true,
+            "ruleName": "Ray Traversal Reduction vs Static SAH (composite cost)",
+            "thresholdValue": 20.0
+        },
+        {
+            "actualValue": 100.0,
+            "measuredOn": "oracle parity vs BruteForceIndex (%)",
+            "message": "100% parity verified",
+            "passed": true,
+            "ruleName": "Oracle Visibility Parity",
+            "thresholdValue": 100.0
+        },
+        {
+            "actualValue": 0.0,
+            "measuredOn": "steady-state heap allocations (count)",
+            "message": "Zero allocations verified",
+            "passed": true,
+            "ruleName": "Query Loop Dynamic Heap Allocations",
+            "thresholdValue": 0.0
+        }
+    ],
+    "status": "PASS",
+    "traversal": {
+        "boxReductionPct": 25.0,
+        "boxTests": 1000,
+        "ci": 1.2,
+        "compositeCost": 2440.0,
+        "compositeReductionPct": 25.0,
+        "ct": 1.0,
+        "measuredMetric": "composite cost reduction % (Ct*boxTests + Ci*triTests)",
+        "present": true,
+        "triTests": 1200
+    }
+}

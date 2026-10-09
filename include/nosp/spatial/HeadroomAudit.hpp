@@ -25,6 +25,7 @@
 #include <cstdint>
 #include <span>
 #include <string>
+#include <vector>
 
 namespace nosp::spatial {
 
@@ -82,5 +83,30 @@ struct AuditReport {
 
 /// Markdown body (tables + computed verdict) for a report.
 [[nodiscard]] std::string FormatAuditMarkdown(const AuditReport& report);
+
+/// One camera-distance shell's audit (multi-distance-orbit-sampling.md §1.2,
+/// "per-distance audit"): the group's mean radius from `center` and a full
+/// AuditReport over just its records.
+struct RadiusGroup {
+    double radius = 0.0;   ///< mean distance from `center` of this group's records
+    AuditReport report;
+};
+
+/// Groups \p records by camera distance from \p center and runs AuditHeadroom
+/// on each group, sorted by ascending radius. Records are sorted by distance,
+/// then a new group starts wherever consecutive sorted radii differ by more
+/// than \p relTol (relative): well-separated shells (Shells-mode datasets)
+/// split cleanly; a continuous (LogUniform) distribution degenerates to one
+/// or few groups, which is an acceptable fallback (grouping is meant for
+/// discrete shells; use the pooled, ungrouped report for continuous data).
+[[nodiscard]] std::vector<RadiusGroup> GroupByRadius(std::span<const DatasetRecord> records,
+                                                     Vector3 center,
+                                                     const AuditConfig& config,
+                                                     const BoundingBox* sceneBounds = nullptr,
+                                                     double relTol = 1e-3);
+
+/// Markdown table of one row per RadiusGroup plus a pooled summary row.
+[[nodiscard]] std::string FormatRadiusGroupsMarkdown(const std::vector<RadiusGroup>& groups,
+                                                     const AuditReport& pooled);
 
 } // namespace nosp::spatial

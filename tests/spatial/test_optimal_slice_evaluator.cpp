@@ -660,6 +660,86 @@ void TestForcedSahRootReproducesSahCost() {
     CHECK(exactMinus == 24);
 }
 
+void TestCameraRayGridCoherenceGuard() {
+    const std::vector<Triangle> tris = MakeVolumetricScene();
+    const Camera3D cameraA = MakeDepthTestCamera();
+    Camera3D cameraB = cameraA;
+    cameraB.position.x += 5.0f; // Perturb camera position
+
+    std::vector<Ray> raysA;
+    camera::ViewpointMetricProfiler::GenerateRayGrid(cameraA, 16, 1.0f, raysA);
+
+    CHECK(OptimalSliceEvaluator::IsCameraRayGridCoherent(cameraA, raysA, 1.0f));
+    CHECK(!OptimalSliceEvaluator::IsCameraRayGridCoherent(cameraB, raysA, 1.0f));
+
+    std::printf("test_camera_ray_grid_coherence_guard: coherent pair accepted, perturbed pair rejected (PASS)\n");
+}
+
+void TestArgminFlipRate() {
+    // Stage 1 & 2: Sub-pixel ray-grid jitter flip-rate measurement
+    const std::vector<Triangle> syntheticTris = MakeVolumetricScene();
+    const BoundingBox bounds{ { -2.0f, -2.0f, -2.0f }, { 2.0f, 2.0f, 2.0f } };
+    camera::OrbitParams op;
+    op.radius = 6.0f;
+    op.count = 16;
+    const auto poses = camera::OrbitRig::Generate(bounds, op);
+    
+    constexpr std::uint32_t seeds[] = { 0, 1, 2, 3, 4, 5, 6, 7, 0xC0FFEE };
+    constexpr std::size_t numSeeds = sizeof(seeds) / sizeof(seeds[0]);
+    
+    std::size_t totalPairs = 0;
+    std::size_t axisFlips = 0;
+    std::size_t tFlips = 0;
+    double totalRegretPct = 0.0;
+    double maxRegretPct = 0.0;
+
+    EvaluatorConfig cfg = MakeDepthTestConfig();
+
+    for (const auto& pose : poses) {
+        std::vector<Ray> baseRays;
+        camera::ViewpointMetricProfiler::GenerateRayGrid(pose.camera, cfg.rayGridResolution, 1.0f, baseRays, 0);
+        std::vector<RayHit> baseHits(baseRays.size());
+        std::vector<std::uint32_t> baseIndices(syntheticTris.size());
+        BuildArena baseArena;
+        EvaluationResult baseRes = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+            syntheticTris, pose.camera, bounds, baseRays, baseHits, baseIndices, baseArena, cfg);
+
+        CHECK(baseRes.bestSplit.cost > 0.0f);
+
+        for (std::size_t s = 1; s < numSeeds; ++s) {
+            std::vector<Ray> jRays;
+            camera::ViewpointMetricProfiler::GenerateRayGrid(pose.camera, cfg.rayGridResolution, 1.0f, jRays, seeds[s]);
+            std::vector<RayHit> jHits(jRays.size());
+            std::vector<std::uint32_t> jIndices(syntheticTris.size());
+            BuildArena jArena;
+            EvaluationResult jRes = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+                syntheticTris, pose.camera, bounds, jRays, jHits, jIndices, jArena, cfg);
+
+            CHECK(jRes.bestSplit.cost > 0.0f);
+            totalPairs++;
+
+            if (jRes.bestSplit.axis != baseRes.bestSplit.axis) {
+                axisFlips++;
+            }
+            if (std::abs(jRes.viewDepthBestT - baseRes.viewDepthBestT) > 0.06f) {
+                tFlips++;
+            }
+
+            double regret = static_cast<double>(baseRes.bestSplit.cost - jRes.bestSplit.cost) / static_cast<double>(jRes.bestSplit.cost) * 100.0;
+            if (regret < 0.0) regret = 0.0;
+            totalRegretPct += regret;
+            if (regret > maxRegretPct) maxRegretPct = regret;
+        }
+    }
+
+    double meanRegret = totalPairs > 0 ? (totalRegretPct / totalPairs) : 0.0;
+    double axisFlipRate = totalPairs > 0 ? (double(axisFlips) / totalPairs * 100.0) : 0.0;
+    double tFlipRate = totalPairs > 0 ? (double(tFlips) / totalPairs * 100.0) : 0.0;
+
+    std::printf("test_argmin_flip_rate: %zu pairs, axisFlips=%zu (%.1f%%), tFlips=%zu (%.1f%%), meanRegret=%.2f%%, maxRegret=%.2f%% (PASS)\n",
+                totalPairs, axisFlips, axisFlipRate, tFlips, tFlipRate, meanRegret, maxRegretPct);
+}
+
 int main() {
     std::printf("Running optimal-slice-evaluator tests...\n");
     TestCandidateGridGeneration();
@@ -672,6 +752,8 @@ int main() {
     TestViewDepthFallbackContract();
     TestViewDepthSweepBudget();
     TestForcedSahRootReproducesSahCost();
+    TestCameraRayGridCoherenceGuard();
+    TestArgminFlipRate();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

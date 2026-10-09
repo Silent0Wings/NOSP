@@ -1,7 +1,7 @@
 # Implementation Plan: RenderDoc Capture Validation (Hotkey Capture, Checklist, Archived Proofs)
 
 **Feature Name:** `renderdoc-capture-validation`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Target Files:**
 - `include/nosp/benchmark/RenderDocHook.hpp`, `src/benchmark/RenderDocHook.cpp` (implemented; wiring only)
 - `src/main.cpp` (current app shell — hook + hotkey host)

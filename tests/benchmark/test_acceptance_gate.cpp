@@ -305,6 +305,29 @@ void TestMarkdownExport() {
     std::filesystem::remove_all(tempDir);
 }
 
+void TestJsonExport() {
+    GateInputMetrics metrics = NominalMetrics();
+    GateVerdict verdict = AcceptanceGate::Evaluate(metrics);
+
+    std::filesystem::path tempDir = std::filesystem::temp_directory_path() / "nosp_gate_test_json";
+    std::filesystem::path reportPath = tempDir / "acceptance_verdict.json";
+
+    CHECK(AcceptanceGate::ExportVerdictJson(reportPath, verdict));
+    CHECK(std::filesystem::exists(reportPath));
+    CHECK(std::filesystem::file_size(reportPath) > 50);
+
+    std::string exported;
+    {
+        std::ifstream in(reportPath);
+        exported.assign((std::istreambuf_iterator<char>(in)),
+                        std::istreambuf_iterator<char>());
+    }
+    CHECK(exported.find("\"status\": \"PASS\"") != std::string::npos);
+    CHECK(exported.find("\"compositeReductionPct\"") != std::string::npos);
+
+    std::filesystem::remove_all(tempDir);
+}
+
 } // namespace
 
 int main() {
@@ -316,6 +339,7 @@ int main() {
     TestCompositeIsTheOnlyGatingMetric();
     TestHandBuiltVerdictStillReportsCounterparts();
     TestMarkdownExport();
+    TestJsonExport();
 
     std::printf("Summary: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

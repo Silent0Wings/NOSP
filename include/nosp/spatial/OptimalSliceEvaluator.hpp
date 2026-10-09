@@ -170,6 +170,13 @@ public:
     /// grid. With the camera passed explicitly, the depth family runs whenever
     /// viewDepthSteps > 0 and the camera-derived interval is non-degenerate,
     /// regardless of the ray span's shape.
+    /// Release policy: Coherence is asserted in debug builds (#ifndef NDEBUG). In release builds,
+    /// verification is omitted for zero-allocation performance.
+    [[nodiscard]] static bool IsCameraRayGridCoherent(
+        const Camera3D& camera,
+        std::span<const Ray> cachedRays,
+        float aspectRatio = 1.0f);
+
     [[nodiscard]] static EvaluationResult EvaluateViewpointWithCachedRays(
         std::span<const Triangle> tris,
         const Camera3D& camera,

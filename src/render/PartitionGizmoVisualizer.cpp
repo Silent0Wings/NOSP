@@ -145,7 +145,7 @@ std::size_t PartitionGizmoVisualizer::GetTrajectoryPointCount() const {
 
 // --- Internal Drawing Helpers --------------------------------------------------
 
-void PartitionGizmoVisualizer::DrawBoundingBox(const BoundingBox& box, Color color, float thickness) {
+void PartitionGizmoVisualizer::DrawBoundingBox(const BoundingBox& box, Color color, [[maybe_unused]] float thickness) {
     // Extract the 8 corners of the bounding box
     const Vector3 corners[8] = {
         { box.min.x, box.min.y, box.min.z }, // 0: min min min
@@ -213,7 +213,7 @@ void PartitionGizmoVisualizer::DrawSplitPlane(const VisualSplitPlane& plane) {
     DrawLine3D(corner3, corner0, plane.color);
 }
 
-void PartitionGizmoVisualizer::DrawFrustumWireframe(const Camera3D& camera, Color color, float scale) {
+void PartitionGizmoVisualizer::DrawFrustumWireframe(const Camera3D& camera, Color color, [[maybe_unused]] float scale) {
     // Extract frustum parameters
     const float fovy = camera.fovy;
     const float screenH = static_cast<float>(GetScreenHeight());
@@ -295,7 +295,7 @@ void PartitionGizmoVisualizer::DrawTrajectorySpline() {
 
 // --- Main Render Methods -------------------------------------------------------
 
-void PartitionGizmoVisualizer::Render(const Camera3D& camera) {
+void PartitionGizmoVisualizer::Render([[maybe_unused]] const Camera3D& camera) {
     if (config_.showBoundingBoxes) {
         RenderBoundingBoxes();
     }
