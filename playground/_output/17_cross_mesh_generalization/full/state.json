@@ -1,0 +1,193 @@
+{
+  "fingerprint": "4cbac2ab458fcf7e",
+  "stages": {
+    "assets_and_descriptors": {
+      "outputs": {
+        "descriptors": {
+          "bunny": [
+            0.9905058145523071,
+            0.7759371995925903,
+            0.3535516858100891,
+            0.5588801503181458,
+            0.2699834108352661,
+            0.171136274933815,
+            0.7392538189888,
+            1.1524066925048828
+          ],
+          "elongated_diagonal": [
+            0.10475646704435349,
+            1.0,
+            0.0701572522521019,
+            0.9651196599006653,
+            0.017440252006053925,
+            0.017440080642700195,
+            0.48332810401916504,
+            0.56696617603302
+          ],
+          "high_depth_complexity": [
+            1.5199999809265137,
+            1.0,
+            0.32439085841178894,
+            0.3508279621601105,
+            0.3508279621601105,
+            0.29834404587745667,
+            0.4571114480495453,
+            0.49562379717826843
+          ],
+          "curved_torus": [
+            0.25,
+            1.0,
+            0.1611945927143097,
+            0.4749999940395355,
+            0.47499993443489075,
+            0.05000009015202522,
+            0.5771852731704712,
+            0.5630784034729004
+          ],
+          "ellipsoid_cluster": [
+            0.5090909004211426,
+            0.3636363744735718,
+            0.21541884541511536,
+            0.6284628510475159,
+            0.28843453526496887,
+            0.08310262113809586,
+            0.5715870261192322,
+            0.6126585006713867
+          ]
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "datasets": {
+      "outputs": {
+        "dataset_paths": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v80_r32_seed1337.nospds",
+          "elongated_diagonal": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\elongated_diagonal_v80_r32_seed1337.nospds",
+          "high_depth_complexity": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\high_depth_complexity_v80_r32_seed1337.nospds",
+          "curved_torus": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\curved_torus_v80_r32_seed1337.nospds",
+          "ellipsoid_cluster": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\ellipsoid_cluster_v80_r32_seed1337.nospds"
+        }
+      },
+      "seconds": 4.3,
+      "metrics": {}
+    },
+    "audit": {
+      "outputs": {
+        "audits": {
+          "bunny": {
+            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\03_audit\\audit_bunny.md",
+            "learnable": true
+          },
+          "elongated_diagonal": {
+            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\03_audit\\audit_elongated_diagonal.md",
+            "learnable": true
+          },
+          "high_depth_complexity": {
+            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\03_audit\\audit_high_depth_complexity.md",
+            "learnable": true
+          },
+          "curved_torus": {
+            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\03_audit\\audit_curved_torus.md",
+            "learnable": true
+          },
+          "ellipsoid_cluster": {
+            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\03_audit\\audit_ellipsoid_cluster.md",
+            "learnable": true
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {}
+    },
+    "lomo_eval": {
+      "outputs": {
+        "fold_metrics": [
+          {
+            "held_out_mesh": "bunny",
+            "num_views": 80,
+            "eta_pooled": -1.494999426155091,
+            "mean_eta": -2.8151265502756284,
+            "median_eta": -0.801733949279015,
+            "cost_ratio": 1.032826387428007,
+            "sah_ratio": 1.0194140870402983,
+            "regression_pct": 90.0,
+            "mean_cost_reduction_pct": -1.941408704029835
+          },
+          {
+            "held_out_mesh": "elongated_diagonal",
+            "num_views": 80,
+            "eta_pooled": -2.401689073430011,
+            "mean_eta": -6.973615472112799,
+            "median_eta": -0.4055428697857708,
+            "cost_ratio": 1.0570503390190467,
+            "sah_ratio": 1.0396147727592184,
+            "regression_pct": 80.0,
+            "mean_cost_reduction_pct": -3.961477275921853
+          },
+          {
+            "held_out_mesh": "high_depth_complexity",
+            "num_views": 80,
+            "eta_pooled": -13.515783472798182,
+            "mean_eta": -44.457017112364504,
+            "median_eta": -23.09409845479157,
+            "cost_ratio": 1.7562383892742475,
+            "sah_ratio": 1.6692731594781367,
+            "regression_pct": 71.25,
+            "mean_cost_reduction_pct": -66.92731594781367
+          },
+          {
+            "held_out_mesh": "curved_torus",
+            "num_views": 80,
+            "eta_pooled": -2.3063364760168765,
+            "mean_eta": -13.85603400338442,
+            "median_eta": -0.9609175484865333,
+            "cost_ratio": 1.047950248275825,
+            "sah_ratio": 1.0329695746734113,
+            "regression_pct": 90.0,
+            "mean_cost_reduction_pct": -3.2969574673411266
+          },
+          {
+            "held_out_mesh": "ellipsoid_cluster",
+            "num_views": 80,
+            "eta_pooled": -0.6603286281289727,
+            "mean_eta": -0.7196616344348167,
+            "median_eta": -0.6830513347217377,
+            "cost_ratio": 1.0637210047020076,
+            "sah_ratio": 1.0244057959913742,
+            "regression_pct": 77.5,
+            "mean_cost_reduction_pct": -2.440579599137423
+          }
+        ],
+        "lomo_summary": {
+          "mean_lomo_eta_pooled": -4.0758274153058265,
+          "mean_lomo_mean_eta": -13.764290954514433,
+          "mean_lomo_cost_ratio": 1.1915572737398268,
+          "mean_lomo_sah_ratio": 1.1571354779884877,
+          "mean_lomo_regression_pct": 81.75
+        }
+      },
+      "seconds": 3.8,
+      "metrics": {
+        "lomo_mean_eta": -13.764290954514433,
+        "lomo_eta_pooled": -4.0758274153058265,
+        "lomo_cost_ratio": 1.1915572737398268,
+        "lomo_sah_ratio": 1.1571354779884877,
+        "lomo_regression_pct": 81.75
+      }
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 5,
+          "report": "reports/lomo_summary.md",
+          "detail": "LOMO across 5 meshes: mean_eta=-13.7643, pooled_eta=-4.0758, cost_ratio=1.1916"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    }
+  }
+}

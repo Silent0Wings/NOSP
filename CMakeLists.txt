@@ -763,6 +763,54 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME frustum_cell_layout COMMAND nosp_frustum_cell_layout_tests)
     endif()
 
+    # Plane validity radius (plan .ignore/implementation/plan_plane_validity_radius_heatmap.md)
+    # -----------------------------------------------------------------------------
+    add_executable(nosp_neighborhood_sampler_tests
+        tests/camera/test_neighborhood_sampler.cpp
+        src/camera/NeighborhoodSampler.cpp
+    )
+    target_include_directories(nosp_neighborhood_sampler_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_link_libraries(nosp_neighborhood_sampler_tests PRIVATE raylib)
+    add_test(NAME neighborhood_sampler COMMAND nosp_neighborhood_sampler_tests)
+
+    add_executable(nosp_plane_retention_probe_tests
+        tests/spatial/test_plane_retention_probe.cpp
+        tests/NoAllocTestHarness.cpp
+        src/spatial/PlaneRetentionProbe.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/camera/NeighborhoodSampler.cpp
+        src/camera/OrbitRig.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+    )
+    target_include_directories(nosp_plane_retention_probe_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_plane_retention_probe_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_plane_retention_probe_tests PRIVATE raylib)
+    add_test(NAME plane_retention_probe COMMAND nosp_plane_retention_probe_tests)
+
+    add_executable(nosp_validity_radius_map_tests
+        tests/neural/test_validity_radius_map.cpp
+        tests/NoAllocTestHarness.cpp
+        src/neural/ValidityRadiusMap.cpp
+    )
+    target_include_directories(nosp_validity_radius_map_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_validity_radius_map_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_validity_radius_map_tests PRIVATE raylib)
+    add_test(NAME validity_radius_map COMMAND nosp_validity_radius_map_tests)
+
 
     # -----------------------------------------------------------------------------
     # Hierarchical labeler test suite (hierarchical-split-recursion, plan
@@ -849,6 +897,25 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_tensor_encoder_tests PRIVATE raylib)
     add_test(NAME pose_tensor_encoder COMMAND nosp_tensor_encoder_tests)
+
+    # View-Conditioned Parameter Predictor test suite
+    add_executable(nosp_view_parameter_predictor_tests
+        tests/neural/test_view_parameter_predictor.cpp
+        src/neural/ViewParameterPredictor.cpp
+    )
+    target_include_directories(nosp_view_parameter_predictor_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_view_parameter_predictor_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/onnxruntime/include
+    )
+    target_link_libraries(nosp_view_parameter_predictor_tests PRIVATE raylib)
+    if(NOSP_HAVE_ONNXRUNTIME)
+        target_link_libraries(nosp_view_parameter_predictor_tests PRIVATE onnxruntime)
+        target_compile_definitions(nosp_view_parameter_predictor_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+    endif()
+    add_test(NAME view_parameter_predictor COMMAND nosp_view_parameter_predictor_tests)
 
     # Telemetry Overlay HUD test suite
     add_executable(nosp_telemetry_hud_tests
@@ -1635,6 +1702,50 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/PartitionerGradientMain.cpp"
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_partitioner_gradient PRIVATE raylib)
+endif()
+
+# nosp_validity_heatmap CLI (plan plane-validity-radius-heatmap, Stage 2 item 3)
+# Output directory is bin/ (set above). Measures per-anchor validity radii and
+# writes the .nospvrm map. Not part of the core glob (src/tools/ is not globbed).
+# -----------------------------------------------------------------------------
+add_executable(nosp_validity_heatmap
+    src/tools/ValidityHeatmapMain.cpp
+    src/spatial/PlaneRetentionProbe.cpp
+    src/spatial/OptimalSliceEvaluator.cpp
+    src/camera/NeighborhoodSampler.cpp
+    src/camera/OrbitRig.cpp
+    src/neural/ValidityRadiusMap.cpp
+    src/spatial/SplitConstrainedBuilder.cpp
+    src/spatial/MeshSplitter.cpp
+    src/spatial/TraversalKernel.cpp
+    src/spatial/ViewAlignedSplitter.cpp
+    src/camera/ViewpointMetricProfiler.cpp
+    ${NOSP_MESH_ASSET_SOURCES}
+)
+target_include_directories(nosp_validity_heatmap PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_include_directories(nosp_validity_heatmap SYSTEM PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+target_link_libraries(nosp_validity_heatmap PRIVATE raylib)
+if(WIN32)
+    target_link_libraries(nosp_validity_heatmap PRIVATE winmm)
+endif()
+if(NOSP_BUILD_TESTS)
+    add_test(NAME validity_heatmap_smoke
+        COMMAND nosp_validity_heatmap --out ${CMAKE_BINARY_DIR}/validity_heatmap_smoke
+                --smoke --anchors 4 --rays 16)
+    set_tests_properties(validity_heatmap_smoke PROPERTIES LABELS smoke)
+
+    # Full neighborhood on Stanford Bunny (1 anchor, 252 neighbors, with view-depth)
+    add_test(NAME validity_heatmap_bunny_integration
+        COMMAND nosp_validity_heatmap --out ${CMAKE_BINARY_DIR}/validity_heatmap_bunny
+                --mesh bunny --anchors 1 --rays 16 --threads 4)
+    set_tests_properties(validity_heatmap_bunny_integration PROPERTIES LABELS verify)
+endif()
+
+# -----------------------------------------------------------------------------
 endif()
 
 # -----------------------------------------------------------------------------

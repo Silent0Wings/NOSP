@@ -1063,10 +1063,11 @@ FlatBVH SplitConstrainedBuilder::BuildDefaultSAH(std::span<const Triangle> tris,
     return CopyOut(arena);
 }
 
-FlatBVH SplitConstrainedBuilder::BuildWithSplit(std::span<const Triangle> tris,
-                                                const SplitPlane& rootPlane,
-                                                const BuildConfig& cfg,
-                                                BuildArena& arena) {
+void SplitConstrainedBuilder::BuildWithSplit(std::span<const Triangle> tris,
+                                             const SplitPlane& rootPlane,
+                                             const BuildConfig& cfg,
+                                             BuildArena& arena,
+                                             FlatBVH& outBvh) {
 #ifndef NDEBUG
     NestingScopeGuard nestingGuard;
 #endif
@@ -1085,7 +1086,17 @@ FlatBVH SplitConstrainedBuilder::BuildWithSplit(std::span<const Triangle> tris,
         EmitSubtree(ctx, 0, 0, static_cast<std::uint32_t>(tris.size()), 0, &rootPlane);
     }
 
-    return CopyOut(arena);
+    outBvh.nodes.assign(arena.nodes.begin(), arena.nodes.end());
+    outBvh.primIndices.assign(arena.indices.begin(), arena.indices.end());
+}
+
+FlatBVH SplitConstrainedBuilder::BuildWithSplit(std::span<const Triangle> tris,
+                                                const SplitPlane& rootPlane,
+                                                const BuildConfig& cfg,
+                                                BuildArena& arena) {
+    FlatBVH out;
+    BuildWithSplit(tris, rootPlane, cfg, arena, out);
+    return out;
 }
 
 FlatBVH SplitConstrainedBuilder::BuildWithSplitTree(std::span<const Triangle> tris,

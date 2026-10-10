@@ -172,7 +172,8 @@ struct StubPredictor : SplitPredictor {
 DynamicPartitionController::Config MakeConfig() {
     DynamicPartitionController::Config cfg;
     cfg.bounds = { { 0.0f, 0.0f, 0.0f }, 12.0f };
-    cfg.maxPositionDelta = 0.5f;
+    // 0.5 world units at the scene radius of 12, expressed in scene radii.
+    cfg.maxPositionDeltaR = 0.5f / 12.0f;
     cfg.maxDirectionAngleDeg = 5.0f;
     cfg.featureMode = DynamicPartitionController::FeatureMode::Fourier28;
     // cfg.build left at defaults (leafSize 4, binCount 16, maxDepth 48,
@@ -450,7 +451,7 @@ void TestFallbacks() {
 
 // ---------------------------------------------------------------------------
 // 4 — ShouldRefit thresholds: fresh -> true; identical camera right after a
-//     refit -> false; move below maxPositionDelta (0.5) -> false; above ->
+//     refit -> false; move below maxPositionDeltaR (0.5 world units) -> false; above ->
 //     true; pure in-place pivot above maxDirectionAngleDeg (5 deg) -> true.
 // ---------------------------------------------------------------------------
 void TestRefitThresholds() {
@@ -816,13 +817,18 @@ void TestDeterminism() {
 // exact lists to ValidateModelSignature — so pinning the lists here pins the
 // Model 1 / Model 2 output sets end to end.
 
+// Runtime comparison helper: keeps constant-valued contract checks out of
+// MSVC's C4127 (constant condition), which /WX treats as an error.
+template <class A, class B>
+bool Same(A a, B b) noexcept { return a == b; }
+
 void TestOnnxContractConstants() {
     // Model 1: axis_logits[3] + split_offset[1] + view_depth_distance[1] +
     // mode_logits[4] — the four outputs train_model1.py actually exports (the
     // split-mode head of `view-depth-mode-classification-head`). A follow-up
     // output appends ONE line to kModel1OutputNames; this test then documents
     // the widened set.
-    CHECK(std::size(nosp::neural::kModel1OutputNames) == 4);
+    CHECK(Same(std::size(nosp::neural::kModel1OutputNames), std::size_t{4}));
     CHECK(std::string(nosp::neural::kModel1OutputNames[0]) == "axis_logits");
     CHECK(std::string(nosp::neural::kModel1OutputNames[1]) == "split_offset");
     CHECK(std::string(nosp::neural::kModel1OutputNames[2]) == "view_depth_distance");
@@ -832,7 +838,7 @@ void TestOnnxContractConstants() {
     // Model 2: axis_offset[4] + view_depth_distance[1] — the two outputs of
     // the regenerated learned-LUT artifact. A single-output Model 2 graph must
     // NOT satisfy this set.
-    CHECK(std::size(nosp::neural::kModel2OutputNames) == 2);
+    CHECK(Same(std::size(nosp::neural::kModel2OutputNames), std::size_t{2}));
     CHECK(std::string(nosp::neural::kModel2OutputNames[0]) == "axis_offset");
     CHECK(std::string(nosp::neural::kModel2OutputNames[1]) == "view_depth_distance");
     CHECK(nosp::neural::Model2ExpectedOutputs().size() == 2);
@@ -842,13 +848,13 @@ void TestOnnxContractConstants() {
     // predictors overwrite it with the decoded output.
     SplitPrediction pred;
     CHECK(pred.viewDepthDistance == nosp::neural::kViewDepthFallback);
-    CHECK(nosp::neural::kViewDepthFallback == 0.5f);
+    CHECK(Same(nosp::neural::kViewDepthFallback, 0.5f));
 
     // The same convention for the split-mode class: a producer that does not
     // emit mode_logits leaves kModeClassUnknown on the seam, and a decoded
     // class is an argmax over the 4 mode_logits values in [0, 3].
     CHECK(pred.modeClass == nosp::neural::kModeClassUnknown);
-    CHECK(nosp::neural::kModeClassUnknown == -1);
+    CHECK(Same(nosp::neural::kModeClassUnknown, -1));
     CHECK(pred.modeLogits.empty());
 
     std::printf("onnx_contract_constants: Model1/Model2 expected-output sets and "
@@ -856,6 +862,88 @@ void TestOnnxContractConstants() {
 }
 
 } // namespace
+
+// ---------------------------------------------------------------------------
+// 11 — Fallback order and position units.
+//   * A rejected Model 2 prediction is retried with Model 1 before SAH, and the
+//     retry is counted in model1FallbackCount.
+//   * A rejected Model 1 prediction goes straight to SAH (no Model 2 retry).
+//   * The position gate is measured in scene radii (bounds.radius = 12 here):
+//     0.25 R = 3 world units.
+// ---------------------------------------------------------------------------
+void TestModel1FallbackAndPositionUnits() {
+    const std::vector<Triangle> tris = MakeScene(20260111u, 128);
+
+    // Model 2 rejects, Model 1 accepts: the Model 1 split is used.
+    {
+        StubPredictor stub1;
+        StubPredictor stub2;
+        stub2.valid = false;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetModelSource(ModelSource::Model1);
+        ctrl.SetPredictor(&stub1);
+        ctrl.SetModelSource(ModelSource::Model2);
+        ctrl.SetPredictor(&stub2);
+
+        Camera3D cam{};
+        cam.position = { 0.0f, 0.0f, 30.0f };
+        cam.target = { 0.0f, 0.0f, 0.0f };
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(stub2.calls == 1);
+        CHECK(stub1.calls == 1);
+        const auto& st = ctrl.Stats();
+        CHECK(st.model1FallbackCount == 1u);
+        CHECK(st.neuralRefitCount == 1u);
+        CHECK(st.sahFallbackCount == 0u);
+    }
+
+    // Model 1 rejects: no Model 2 retry, straight to SAH.
+    {
+        StubPredictor stub1;
+        stub1.valid = false;
+        StubPredictor stub2;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetModelSource(ModelSource::Model1);
+        ctrl.SetPredictor(&stub1);
+        ctrl.SetModelSource(ModelSource::Model2);
+        ctrl.SetPredictor(&stub2);
+        ctrl.SetModelSource(ModelSource::Model1);
+
+        Camera3D cam{};
+        cam.position = { 0.0f, 0.0f, 30.0f };
+        cam.target = { 0.0f, 0.0f, 0.0f };
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(stub1.calls == 1);
+        CHECK(stub2.calls == 0);
+        CHECK(ctrl.Stats().sahFallbackCount == 1u);
+        CHECK(ctrl.Stats().model1FallbackCount == 0u);
+    }
+
+    // Position gate in scene radii: 0.25 * 12 = 3 world units.
+    {
+        StubPredictor stub1;
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.maxPositionDeltaR = 0.25f;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetModelSource(ModelSource::Model1);
+        ctrl.SetPredictor(&stub1);
+
+        Camera3D cam{};
+        cam.position = { 0.0f, 0.0f, 30.0f };
+        cam.target = { 0.0f, 0.0f, 0.0f };
+        CHECK(ctrl.Refit(tris, cam) == true);
+
+        Camera3D nearby = cam;
+        nearby.position.x += 2.99f;   // below 3 world units, same direction-ish
+        nearby.target.x += 2.99f;
+        CHECK(!ctrl.ShouldRefit(nearby));
+
+        Camera3D far = cam;
+        far.position.x += 3.01f;
+        far.target.x += 3.01f;
+        CHECK(ctrl.ShouldRefit(far));
+    }
+}
 
 int main() {
     std::printf("Running dynamic-partition-controller tests...\n");
@@ -871,6 +959,7 @@ int main() {
     TestDegenerate();      // 8
     TestDeterminism();     // 9
     TestOnnxContractConstants(); // 10
+    TestModel1FallbackAndPositionUnits(); // 11
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

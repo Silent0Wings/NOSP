@@ -1,0 +1,26 @@
+{
+  "idea": "15_model2_learned_lut",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "LUT Memorization: axis accuracy > 99.5%, offset MAE < 0.005, ONNX size < 2MB, latency < 0.02ms, and off-trajectory fallback triggers",
+  "passed": 5,
+  "total": 5,
+  "key_metrics": {
+    "lut_train_epochs": 90.0,
+    "lut_train_loss": 0.00023173079534899443,
+    "lut_train_acc": 1.0,
+    "lut_train_mae": 0.004906006157398224,
+    "axis_accuracy": 1.0,
+    "offset_mae": 0.00491,
+    "misclassifications": 0.0,
+    "probe_passed": 1.0,
+    "onnx_size_mb": 0.0446,
+    "cpu_latency_us": 16.61,
+    "cpu_latency_ms": 0.0166
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\bunny_dataset_singleshell_1x.nospds",
+  "report": "07_summary/lut_gate_summary.md",
+  "detail": "5/5 gates cleared",
+  "finished_utc": "2026-09-29T05:21:08+00:00"
+}

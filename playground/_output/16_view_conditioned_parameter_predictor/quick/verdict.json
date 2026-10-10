@@ -1,0 +1,32 @@
+{
+  "idea": "16_view_conditioned_parameter_predictor",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "NOSP-oriented beats AA-SAH and PCA (cost ratio <= 1.00), inference latency < 0.1 ms, and view-smoothness regularized.",
+  "passed": 2,
+  "total": 2,
+  "key_metrics": {
+    "pca_lambda_max": 9.5991,
+    "pca_lambda_2": 0.0254,
+    "final_train_loss": 0.9175,
+    "final_val_loss": 1.8628,
+    "val_loss_normal": 0.8364,
+    "val_loss_offset": 0.0609,
+    "onnx_size_bytes": 219838,
+    "mean_cost_aa_sah": 235.547,
+    "mean_cost_median": 288.05,
+    "mean_cost_pca": 273.085,
+    "mean_cost_oracle": 230.835,
+    "mean_cost_nosp": 248.338,
+    "nosp_vs_aa_ratio": 1.0543,
+    "nosp_vs_pca_ratio": 0.9094,
+    "beats_aa_percent": 50.0,
+    "beats_pca_percent": 90.0,
+    "inference_latency_us": 5.09
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "reports/five_baseline_report.md",
+  "detail": "nosp_vs_pca=0.9094 (pass=True), nosp_vs_aa=1.0543, latency=5.09us (pass=True)",
+  "finished_utc": "2026-09-29T06:11:44+00:00"
+}

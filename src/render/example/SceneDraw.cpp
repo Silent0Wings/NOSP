@@ -49,10 +49,10 @@ nosp::render::ModelHandle BuildTriangleModelImpl(
     Mesh mesh{};
     mesh.vertexCount = static_cast<int>(vertexCount);
     mesh.triangleCount = static_cast<int>(triangles.size());
-    mesh.vertices = static_cast<float*>(MemAlloc(VertexFloatCount(triangles.size()) *
-                                                 sizeof(float)));
-    mesh.colors = static_cast<unsigned char*>(
-        MemAlloc(VertexColorCount(triangles.size()) * sizeof(unsigned char)));
+    mesh.vertices = static_cast<float*>(MemAlloc(
+        static_cast<unsigned int>(VertexFloatCount(triangles.size()) * sizeof(float))));
+    mesh.colors = static_cast<unsigned char*>(MemAlloc(
+        static_cast<unsigned int>(VertexColorCount(triangles.size()) * sizeof(unsigned char))));
     if (mesh.vertices == nullptr || mesh.colors == nullptr) {
         if (mesh.vertices != nullptr) MemFree(mesh.vertices);
         if (mesh.colors != nullptr) MemFree(mesh.colors);
