@@ -797,6 +797,23 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_plane_retention_probe_tests PRIVATE raylib)
     add_test(NAME plane_retention_probe COMMAND nosp_plane_retention_probe_tests)
 
+    # Onion operational inference layer, Phase 0 (plan
+    # .ignore/implementation/plan_onion_operational_inference_layer.md): scripted pose paths.
+    add_executable(nosp_camera_path_script_tests
+        tests/camera/test_camera_path_script.cpp
+        tests/NoAllocTestHarness.cpp
+        src/camera/CameraPathScript.cpp
+        src/camera/OrbitRig.cpp
+    )
+    target_include_directories(nosp_camera_path_script_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_camera_path_script_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_camera_path_script_tests PRIVATE raylib)
+    add_test(NAME camera_path_script COMMAND nosp_camera_path_script_tests)
+
     add_executable(nosp_validity_radius_map_tests
         tests/neural/test_validity_radius_map.cpp
         tests/NoAllocTestHarness.cpp
@@ -1497,6 +1514,30 @@ if(NOSP_BUILD_TESTS)
         )
         message(STATUS "NOSP: examples_manifest_lint registered (Python3: ${Python3_EXECUTABLE})")
 
+        # plan_playground_fake_data_purge Stage 2 Item 4: no fake data in playground flows
+        # (PLAYGROUND_RULES.md rule 9). The script's own seeded self-test runs first.
+        add_test(NAME playground_rule9_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_playground_rule9.py"
+                    "${CMAKE_CURRENT_SOURCE_DIR}"
+        )
+        set_tests_properties(playground_rule9_lint PROPERTIES LABELS "lint" TIMEOUT 120)
+
+        # plan_playground_integrity_check Stage 3 (PLAYGROUND_RULES.md rule 10): the external
+        # integrity checker must catch its seeded bad flows, pass the good one, keep the
+        # stale-resume fix, and hold on the real tree. It imports flows (--describe-gate), so
+        # it runs under the interpreter the launchers use (_shared/env.bat) when present.
+        set(NOSP_PLAYGROUND_PY "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
+        if(NOT EXISTS "${NOSP_PLAYGROUND_PY}")
+            set(NOSP_PLAYGROUND_PY "${Python3_EXECUTABLE}")
+        endif()
+        add_test(NAME playground_integrity_selftest
+            COMMAND "${NOSP_PLAYGROUND_PY}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_playground_integrity.py"
+                    "${CMAKE_CURRENT_SOURCE_DIR}"
+        )
+        set_tests_properties(playground_integrity_selftest PROPERTIES LABELS "lint" TIMEOUT 300)
+
         # audit_20261006-182259 W1/B5: the launcher contract + hardening, against
         # the real server on a free localhost port.
         if(WIN32)
@@ -1708,6 +1749,7 @@ endif()
 # Output directory is bin/ (set above). Measures per-anchor validity radii and
 # writes the .nospvrm map. Not part of the core glob (src/tools/ is not globbed).
 # -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/ValidityHeatmapMain.cpp")
 add_executable(nosp_validity_heatmap
     src/tools/ValidityHeatmapMain.cpp
     src/spatial/PlaneRetentionProbe.cpp
@@ -1746,6 +1788,46 @@ if(NOSP_BUILD_TESTS)
 endif()
 
 # -----------------------------------------------------------------------------
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_operational_benchmark CLI (plan onion-operational-inference-layer, Phase 0):
+# replays scripted camera paths, scores every frame against the oracle, and
+# reports per-gate rho / skip / switch telemetry. Own main() in src/tools/.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/OperationalLayerBenchmark.cpp")
+    add_executable(nosp_operational_benchmark
+        src/tools/OperationalLayerBenchmark.cpp
+        src/camera/CameraPathScript.cpp
+        src/neural/PredictionCache.cpp
+        src/spatial/PlaneRetentionProbe.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/camera/NeighborhoodSampler.cpp
+        src/camera/OrbitRig.cpp
+        src/neural/ValidityRadiusMap.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    target_include_directories(nosp_operational_benchmark PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_operational_benchmark SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_operational_benchmark PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_operational_benchmark PRIVATE winmm)
+    endif()
+    if(NOSP_BUILD_TESTS)
+        add_test(NAME operational_benchmark_smoke
+            COMMAND nosp_operational_benchmark --out ${CMAKE_BINARY_DIR}/operational_benchmark_smoke
+                    --smoke --rays 16 --duration 1)
+        set_tests_properties(operational_benchmark_smoke PROPERTIES LABELS smoke)
+    endif()
 endif()
 
 # -----------------------------------------------------------------------------

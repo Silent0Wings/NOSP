@@ -66,32 +66,69 @@ struct CachedAxisSplit {
     bool valid = false;
 };
 
-/// Reusable scratch for ProbeAnchor. Buffers grow on first use and keep capacity.
-struct ProbeScratch {
-    std::vector<camera::NeighborPose> neighbors;
+/// Shared retention rules for one (cHeld, cOptRaw, cSah) cost triple.
+///
+/// This is THE definition of flat / rho / pass used by both the neighborhood
+/// probe (ProbeAnchor) and single-pose path scoring (ScorePose); keeping it in
+/// one place is what makes a path-replay rho comparable to a probe rho.
+///
+/// Rules (bit-identical to the original ProbeAnchor loop body):
+///   * cOptRaw = +inf (no optimum) means cOpt collapses to cSah.
+///   * flat when there is no optimum, cSah <= 0, or headroom/cSah < epsilonFlat.
+///   * flat: rho is NaN; pass when cHeld <= cOpt * (1 + epsilonFlat).
+///   * non-flat: rho = (cSah - cHeld)/(cSah - cOpt); pass when rho >= threshold.
+///     A rejected held plane (cHeld = +inf) yields rho = -inf and fails.
+struct RetentionVerdict {
+    double cOpt = 0.0;  ///< Effective optimum cost (cSah when no optimum exists)
+    float rho = 0.0f;   ///< NaN when flat
+    bool flat = false;
+    bool pass = false;
+};
+
+[[nodiscard]] RetentionVerdict ComputeRetentionVerdict(double cHeld, double cOptRaw, double cSah,
+                                                       float epsilonFlat,
+                                                       float retentionThreshold) noexcept;
+
+/// Oracle ground truth at one camera pose: the path-replay analog of
+/// ProbeAnchor's per-neighbor scoring (plan onion-operational-inference-layer,
+/// Phase 0). Costs use the same composite measure as RetentionSample.
+struct PoseScore {
+    double cSah = 0.0;                                       ///< Unconstrained SAH tree cost
+    double cOptRaw = 0.0;                                    ///< Min over families; +inf when noOptimum
+    bool noOptimum = true;                                   ///< No valid candidate at this pose
+    CandidateSplit bestAxis{};                               ///< Winning axis candidate (valid flag)
+    double viewDepthBestCost = 0.0;                          ///< +inf when viewDepthValid == false
+    float viewDepthBestT = 0.5f;                             ///< Winning depth slider
+    bool viewDepthValid = false;                             ///< Depth family produced a finite cost
+};
+
+/// Reusable scratch for per-pose oracle scoring. Buffers grow on first use and
+/// keep capacity, so steady-state scoring performs zero heap allocations.
+struct PoseScoreScratch {
     std::vector<Ray> rays;
-    std::vector<RayHit> scratchHits;
-    std::vector<std::uint32_t> scratchIndices;
-    std::vector<float> rhoWork;
+    std::vector<RayHit> hits;
+    std::vector<std::uint32_t> indices;
     std::vector<float> viewDepthSweep;
     std::vector<CandidateSplit> validCandidates;
-    FlatBVH heldBvh;
     FlatBVH viewDepthBvh;
     BuildArena arena;
+
+    void Reserve(std::size_t trisCount, std::size_t rayCount,
+                 std::uint32_t stepCount, std::uint32_t vdSteps);
+};
+
+/// Reusable scratch for ProbeAnchor. Buffers grow on first use and keep capacity.
+struct ProbeScratch : PoseScoreScratch {
+    std::vector<camera::NeighborPose> neighbors;
+    std::vector<float> rhoWork;
+    FlatBVH heldBvh;
     bool heldValid = false;
 
     void Reserve(std::size_t trisCount, std::size_t rayCount,
                  std::uint32_t stepCount, std::uint32_t vdSteps) {
-        if (scratchIndices.size() < trisCount) scratchIndices.resize(trisCount);
-        if (rays.size() < rayCount) rays.resize(rayCount);
-        if (scratchHits.size() < rayCount) scratchHits.resize(rayCount);
-        arena.Reserve(static_cast<std::uint32_t>(trisCount));
-        if (validCandidates.capacity() < 3 * (stepCount + 1)) validCandidates.reserve(3 * (stepCount + 1));
-        if (viewDepthSweep.capacity() < vdSteps) viewDepthSweep.reserve(vdSteps);
+        PoseScoreScratch::Reserve(trisCount, rayCount, stepCount, vdSteps);
         if (heldBvh.nodes.capacity() < 2 * trisCount) heldBvh.nodes.reserve(2 * trisCount);
         if (heldBvh.primIndices.capacity() < trisCount) heldBvh.primIndices.reserve(trisCount);
-        if (viewDepthBvh.nodes.capacity() < 2 * trisCount) viewDepthBvh.nodes.reserve(2 * trisCount);
-        if (viewDepthBvh.primIndices.capacity() < trisCount) viewDepthBvh.primIndices.reserve(trisCount);
     }
 };
 
@@ -142,12 +179,50 @@ public:
 
     [[nodiscard]] const ProbeConfig& Config() const noexcept { return config_; }
 
+    /// Score one camera pose against the oracle (plan
+    /// onion-operational-inference-layer, Phase 0). Generates the pose's
+    /// unjittered ray grid (jitterSeed 0), traces the cached SAH tree and every
+    /// cached axis candidate, and rebuilds + traces the view-depth family.
+    /// This is the expensive ground-truth sweep: call it once per replayed
+    /// frame, then derive every gate's retention from the same result via
+    /// TraceHeld + ComputeRetentionVerdict.
+    /// @throws std::invalid_argument when the probe holds an empty mesh
+    [[nodiscard]] PoseScore ScorePose(const Camera3D& camera, PoseScoreScratch& scratch) const;
+
+    /// Trace one held world-plane tree against an existing ray grid (typically
+    /// scratch.rays of the last ScorePose call, whose hits buffer can serve as
+    /// `hits`). Returns the composite cost, or +inf when the tree is empty
+    /// (a held plane that was rejected as degenerate).
+    [[nodiscard]] double TraceHeld(const FlatBVH& heldBvh, std::span<const Ray> rays,
+                                   std::span<RayHit> hits) const;
+
+    /// Build the traceable tree of a held world plane into caller-owned
+    /// storage. This is the "switch": adopting a new plane costs exactly one
+    /// rebuild, so timing this call measures the switch cost C_switch.
+    /// Returns false when the plane is rejected as degenerate; `out` is then
+    /// left empty (TraceHeld reports +inf for it).
+    bool BuildHeldTree(const SplitPlane& plane, FlatBVH& out, PoseScoreScratch& scratch) const;
+
 private:
+    /// Shared scoring core: ray grid for `camera` with `jitterSeed`, then SAH,
+    /// cached-axis, and view-depth sweeps. Used by ProbeAnchor (per neighbor)
+    /// and ScorePose (single pose). `scratch.rays` holds the grid on return.
+    [[nodiscard]] PoseScore ScorePoseCore(const Camera3D& camera, std::uint32_t jitterSeed,
+                                          PoseScoreScratch& scratch) const;
+
     std::span<const Triangle> tris_;
     ProbeConfig config_;
     BoundingBox sceneBounds_{};
     FlatBVH sahBvh_;
     std::vector<CachedAxisSplit> cachedAxisSplits_;
 };
+
+/// World-space plane of the oracle winner at a pose: the view-depth winner when
+/// it is valid and cheaper than the axis winner, else the axis winner. A
+/// view-depth winner is rebuilt with the same interval and slider the scorer
+/// used, so its world plane is exactly the one that was scored. Falls back to
+/// the scene-center X plane when the score has no valid candidate.
+[[nodiscard]] SplitPlane WinningPlaneFromScore(const PoseScore& score, const Camera3D& camera,
+                                               const BoundingBox& bounds);
 
 } // namespace nosp::spatial

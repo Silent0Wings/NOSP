@@ -1,6 +1,6 @@
 # 04_free_oriented_split_family
 
-**Status: RUNNABLE — pipeline stages 1-6 fully implemented.**
+**Status: VOID (fake data, PLAYGROUND_RULES.md rule 9) — verdict withdrawn 2026-10-10; rebuild: plan_fake_data_idea_04.md**
 
 **Idea:** Score icosphere normals (L1: 21 hemisphere normals + 3 world axes = 24 total directions) × 25 offsets, with angle diagnostics.
 

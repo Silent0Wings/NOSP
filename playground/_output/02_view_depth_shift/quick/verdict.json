@@ -1,17 +1,14 @@
 {
   "idea": "02_view_depth_shift",
-  "verdict": "FAIL",
-  "exit_code": 4,
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
   "gate": "wide-band view-depth headroom >= 1 % over SAH (audit), then a trained depth-shift model beating SAH and the best constant shift on 3 seeds (finalized in stage 'eval')",
   "passed": null,
   "total": null,
-  "key_metrics": {
-    "narrow_band_mean_headroom_pct": -1.029,
-    "wide_band_mean_headroom_pct": -0.879
-  },
+  "key_metrics": {},
   "mode": "quick",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "dataset": null,
   "report": null,
-  "detail": "stopped early: wide-band headroom < 1.0 % (NOTHING TO LEARN)",
-  "finished_utc": "2026-10-09T05:27:57+00:00"
+  "detail": "blocked by unbuilt dependencies: split-family-registry: include/nosp/spatial/SplitFamily.hpp does not exist | view-depth-camera-to-object-slide: nosp_datagen has no --view-depth-steps (64-station camera-to-far family) | measured-prediction-evaluator: build/bin/nosp_pred_eval.exe is not built",
+  "finished_utc": "2026-10-10T19:02:37+00:00"
 }

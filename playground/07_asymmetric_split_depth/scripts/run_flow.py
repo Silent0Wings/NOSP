@@ -37,7 +37,8 @@ if str(_shared) not in sys.path:
     sys.path.insert(0, str(_shared))
 
 import flow_common as fc  # noqa: E402
-from pipeline import GateFailed, Params, Pipeline, Stage  # noqa: E402
+from gate_spec import Criterion, GateSpec  # noqa: E402
+from pipeline import Incomplete, Params, Pipeline, Stage  # noqa: E402
 
 SWEEP_BIN = "nosp_depth_budget_sweep.exe"
 
@@ -54,9 +55,11 @@ GATE_PASSING_SHELLS = 2
 def sweep_preflight(exe: Path, stage_dir: Path) -> str:
     """The binary must exist and document the flags this flow drives."""
     if not exe.is_file():
-        raise fc.StepFailed(
+        # A missing tool is INCOMPLETE (exit 3), never ERROR: no gate decision exists yet.
+        raise Incomplete(
             f"sweep: the tool binary is missing: {exe} (expected after a Release build of "
-            f"nosp_depth_budget_sweep). The flow cannot fabricate these numbers itself.")
+            f"nosp_depth_budget_sweep; no source or CMake target exists yet). The flow cannot "
+            f"fabricate these numbers itself.")
     proc = fc.run([exe, "--help"], log=stage_dir / "sweep_help.txt", ok_codes=(0, 1, 2))
     text = (proc.stdout or "") + (proc.stderr or "")
     if not text.strip():
@@ -80,6 +83,11 @@ def run_sweep(ctx):
     mesh_flag = "--mesh" if "--mesh" in documented else "--meshes"
     if mesh_flag not in documented:
         raise fc.StepFailed(f"sweep: no mesh flag documented by {exe.name}")
+    # The mesh names are the tool's, not ours: every name this flow drives must appear in --help.
+    unlisted = [m for m in MESHES if not re.search(rf"\b{re.escape(m)}\b", help_text)]
+    if unlisted:
+        raise fc.StepFailed(
+            f"sweep: {exe.name} --help does not list mesh(es) {unlisted}; MESHES must match the tool")
 
     out_root = ctx.stage_dir / "sweep"
     per_mesh = {}
@@ -92,37 +100,30 @@ def run_sweep(ctx):
                "--seed", str(p["sweep_seed"]),
                "--out", str(out)]
         fc.run(cmd, log=ctx.stage_dir / f"sweep_{mesh}.log")
-        for candidate in (out / "verdict.json", out_root / mesh / "report.json"):
-            if candidate.is_file():
-                per_mesh[mesh] = json.loads(candidate.read_text(encoding="utf-8"))
-                break
-        if mesh not in per_mesh:
-            report = out / "report.md"
-            if not report.is_file():
-                raise fc.StepFailed(
-                    f"sweep: {mesh}: no verdict.json or report.md under {out}; "
-                    f"the gate cannot be decided from the tool's stdout")
-            per_mesh[mesh] = {"_report_md": report.read_text(encoding="utf-8")}
+        # The gate is decided from the tool's JSON only. Prose (report.md) and stdout are never parsed.
+        candidate = next((c for c in (out / "verdict.json", out / "report.json") if c.is_file()), None)
+        if candidate is None:
+            raise fc.StepFailed(
+                f"sweep: {mesh}: no verdict.json or report.json under {out}; "
+                f"the gate cannot be decided without the tool's JSON")
+        per_mesh[mesh] = json.loads(candidate.read_text(encoding="utf-8"))
 
     return {"sweep_dir": str(out_root), "per_mesh": per_mesh}
 
 
+REQUIRED_GATE_KEYS = ("gatePassed", "bestGainPct", "passingShells", "buildTimeIncreasePct")
+
+
 def _mesh_verdict(data) -> dict:
-    """Pull the computed gate fields out of one mesh's verdict payload."""
-    if "_report_md" in data:  # fallback: parse the report's verdict section
-        text = data["_report_md"]
-        gain = re.search(r"best\s+(?:asymmetric\s+)?gain[^|\n]*\|\s*([\d.]+)\s*%", text, re.IGNORECASE)
-        shells = re.search(r"passing shells[^|\n]*\|\s*(\d+)\s*/", text, re.IGNORECASE)
-        passed = re.search(r"verdict[^|\n]*\|\s*(PASS|FAIL|USEFUL|NOT USEFUL)", text, re.IGNORECASE)
-        return {
-            "gatePassed": bool(passed and passed.group(1).upper() in ("PASS", "USEFUL")),
-            "bestGainPct": float(gain.group(1)) if gain else float("nan"),
-            "passingShells": int(shells.group(1)) if shells else 0,
-        }
+    """Read the computed gate fields from one mesh's sweep JSON. No prose fallback."""
+    missing = [k for k in REQUIRED_GATE_KEYS if k not in data]
+    if missing:
+        raise fc.StepFailed(f"sweep JSON lacks required gate key(s) {missing}")
     return {
-        "gatePassed": bool(data.get("gatePassed")),
-        "bestGainPct": float(data.get("bestGainPct", float("nan"))),
-        "passingShells": int(data.get("passingShells", 0)),
+        "gatePassed": bool(data["gatePassed"]),
+        "bestGainPct": float(data["bestGainPct"]),
+        "passingShells": int(data["passingShells"]),
+        "buildTimeIncreasePct": float(data["buildTimeIncreasePct"]),
     }
 
 
@@ -141,32 +142,34 @@ def summary(ctx):
              f"gate: asymmetric beats best symmetric by >= {GATE_GAIN_PCT} % mean C/C_SAH at equal "
              f"budget on >= {GATE_PASSING_SHELLS}/6 shells, on the bunny AND >= 1 contrasting mesh", "",
              "| mesh | best asymmetric gain (%) | passing shells | computed verdict |", "|---|---:|---:|---|"]
-    passed_meshes = 0
     for mesh, v in rows:
         lines.append(f"| {mesh} | {v['bestGainPct']:.3f} | {v['passingShells']}/6 | "
                      f"{'useful' if v['gatePassed'] else 'not useful'} |")
-        if v["gatePassed"]:
-            passed_meshes += 1
     lines.append("")
 
-    bunny_ok = rows[0][1]["gatePassed"]
-    contrasting_ok = passed_meshes - (1 if bunny_ok else 0) >= 1
-    useful = bunny_ok and contrasting_ok
-    lines.append(f"**Verdict: {'PASS' if useful else 'FAIL'} — asymmetric budgets are "
-                 f"{'USEFUL at equal budget (plan section 5 met)' if useful else 'NOT useful at equal "
-                 f"budget (negative result, idea closed per plan section 5)'}**")
+    result = GATE_SPEC.evaluate([{"unit": mesh, "gatePassed": bool(v["gatePassed"])}
+                                 for mesh, v in rows])
+    useful = result.verdict == "PASS"
+    meaning = ("USEFUL at equal budget (plan section 5 met)" if useful else
+               "NOT useful at equal budget (negative result, idea closed per plan section 5)")
+    lines.append(f"**Verdict: {'PASS' if useful else 'FAIL'} — asymmetric budgets are {meaning}**")
 
     report = ctx.stage_dir / "gate_summary.md"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
-    if not useful and not any(v["gatePassed"] for _, v in rows):
-        raise GateFailed("computed verdict: no mesh shows an equal-budget asymmetric win "
-                         "(measured negative result)", dict(ctx.metrics))
-    return ctx.decide("PASS" if useful else "FAIL",
-                      passed=passed_meshes, total=len(rows),
-                      report=report.relative_to(ctx.root).as_posix(),
-                      detail="plan section 5 decision gate, computed by nosp_depth_budget_sweep")
+    return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(),
+                           note="per-mesh verdicts computed by nosp_depth_budget_sweep (plan section 5)")
+
+
+# The flow verdict over the per-mesh verdicts the C++ sweep computed: the bunny must
+# be useful, and at least one contrasting mesh too.
+GATE_SPEC = GateSpec(
+    quantifier="at_least", at_least=1, unit="mesh",
+    criteria=(Criterion("gatePassed", ">=", 1),),
+    quantifier_phrase="on the bunny and >= 1 contrasting mesh",
+    required_units=("bunny",), min_units=len(MESHES),
+    baseline="best symmetric setting at equal plane/node budget", min_seeds_full=1)
 
 
 PIPE = Pipeline(
@@ -175,6 +178,7 @@ PIPE = Pipeline(
           f"asymmetric setting beats the best symmetric setting by >= {GATE_GAIN_PCT} % mean C/C_SAH "
           f"on >= {GATE_PASSING_SHELLS}/6 shells, on the bunny and >= 1 contrasting mesh, build time "
           f"reported alongside"),
+    gate_spec=GATE_SPEC,
     params=Params(
         common=dict(shells="0.4,0.6,1,2,4,8", sweep_seed=1337, mode="both"),
         full=dict(directions=256),

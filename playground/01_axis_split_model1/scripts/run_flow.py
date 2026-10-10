@@ -18,6 +18,9 @@ SPLITS = {"interleaved": "configs/model1_generalizer.yaml",
           "cap_holdout": "configs/model1_cost_aware.yaml"}
 
 
+GATE_SPEC = S.m2_gate_spec(REQUIRED_ETA, list(SPLITS), full_seeds=3)
+
+
 def seeds_arg(ctx):
     return ",".join(str(s) for s in ctx.p["seeds"])
 
@@ -25,6 +28,7 @@ def seeds_arg(ctx):
 PIPE = Pipeline(
     IDEA,
     gate=f"M2: mean eta >= {REQUIRED_ETA} (nosp_eval) on every seed x split",
+    gate_spec=GATE_SPEC,
     params=Params(
         common=dict(shells="0.4,0.6,1,2,4,8", datagen_seed=1337),
         full=dict(views=1000, rays=64, seeds=[1337, 2024, 7], epochs=None),
@@ -36,7 +40,7 @@ PIPE = Pipeline(
         S.train_model1(SPLITS),
         S.export_predictions("configs/model1_generalizer.yaml"),
         S.nosp_eval(REQUIRED_ETA, list(SPLITS)),
-        S.m2_summary(REQUIRED_ETA, list(SPLITS)),
+        S.m2_summary(REQUIRED_ETA, list(SPLITS), GATE_SPEC),
         # diagnostics: run after the decision, never change it
         S.run_script("knn_baseline", "scripts/knn_baseline.py",
                      lambda c: ["--dataset", c.out["dataset"], "--out", c.stage_dir / "knn_baseline.md"],

@@ -30,7 +30,60 @@ void CollectRho(std::span<const RetentionSample> samples, camera::NeighborKind k
     std::sort(work.begin(), work.end());
 }
 
+/// Profiler configuration derived from an EvaluatorConfig (ct/ci/grid/aspect),
+/// the single mapping shared by every trace in this translation unit.
+camera::ViewpointProfilerConfig MakeProfilerConfig(const EvaluatorConfig& config) noexcept {
+    camera::ViewpointProfilerConfig profCfg;
+    profCfg.gridResolution = config.rayGridResolution;
+    profCfg.aspectRatio = config.aspectRatio;
+    profCfg.ct = config.ct;
+    profCfg.ci = config.ci;
+    return profCfg;
+}
+
+/// Tie-break comparator for axis candidates: cost, then axis, then offset.
+bool AxisCostLess(const CandidateSplit& a, const CandidateSplit& b) noexcept {
+    constexpr float kEps = 1e-4f;
+    if (std::abs(a.cost - b.cost) > kEps) {
+        return a.cost < b.cost;
+    }
+    if (a.axis != b.axis) {
+        return a.axis < b.axis;
+    }
+    return a.offset < b.offset;
+}
+
 } // namespace
+
+RetentionVerdict ComputeRetentionVerdict(double cHeld, double cOptRaw, double cSah,
+                                         float epsilonFlat,
+                                         float retentionThreshold) noexcept {
+    RetentionVerdict v{};
+    const bool noOptimum = !std::isfinite(cOptRaw);
+    v.cOpt = noOptimum ? cSah : cOptRaw;
+    const double headroom = cSah - v.cOpt;
+    v.flat = noOptimum || !(cSah > 0.0) || (headroom / cSah) < static_cast<double>(epsilonFlat);
+    if (v.flat) {
+        v.rho = kNaN;
+        v.pass = cHeld <= v.cOpt * (1.0 + static_cast<double>(epsilonFlat));
+    } else {
+        v.rho = static_cast<float>((cSah - cHeld) / headroom);
+        v.pass = v.rho >= retentionThreshold;
+    }
+    return v;
+}
+
+void PoseScoreScratch::Reserve(std::size_t trisCount, std::size_t rayCount,
+                               std::uint32_t stepCount, std::uint32_t vdSteps) {
+    if (indices.size() < trisCount) indices.resize(trisCount);
+    if (rays.size() < rayCount) rays.resize(rayCount);
+    if (hits.size() < rayCount) hits.resize(rayCount);
+    arena.Reserve(static_cast<std::uint32_t>(trisCount));
+    if (validCandidates.capacity() < 3 * (stepCount + 1)) validCandidates.reserve(3 * (stepCount + 1));
+    if (viewDepthSweep.capacity() < vdSteps) viewDepthSweep.reserve(vdSteps);
+    if (viewDepthBvh.nodes.capacity() < 2 * trisCount) viewDepthBvh.nodes.reserve(2 * trisCount);
+    if (viewDepthBvh.primIndices.capacity() < trisCount) viewDepthBvh.primIndices.reserve(trisCount);
+}
 
 AnchorRetention AggregateAnchorRetention(std::uint32_t anchorId,
                                          std::span<const RetentionSample> samples,
@@ -186,6 +239,88 @@ PlaneRetentionProbe::PlaneRetentionProbe(std::span<const Triangle> tris, const P
     }
 }
 
+PoseScore PlaneRetentionProbe::ScorePoseCore(const Camera3D& camera, std::uint32_t jitterSeed,
+                                             PoseScoreScratch& scratch) const {
+    camera::ViewpointMetricProfiler::GenerateRayGrid(
+        camera, config_.rayGridResolution, config_.aspectRatio, scratch.rays, jitterSeed);
+    scratch.hits.resize(scratch.rays.size());
+
+    const camera::ViewpointProfilerConfig profCfg = MakeProfilerConfig(config_);
+
+    PoseScore out{};
+
+    // C_SAH: trace the cached unconstrained SAH tree (built once per mesh).
+    const auto sahMetrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
+        sahBvh_, tris_, scratch.rays, scratch.hits, profCfg);
+    out.cSah = static_cast<double>(static_cast<float>(sahMetrics.primaryCost));
+
+    // C_opt, axis family: trace the cached candidate trees (built once per mesh).
+    scratch.validCandidates.clear();
+    for (const auto& axisSplit : cachedAxisSplits_) {
+        if (!axisSplit.valid) continue;
+        const auto metrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
+            axisSplit.bvh, tris_, scratch.rays, scratch.hits, profCfg);
+        CandidateSplit cand = axisSplit.candidate;
+        cand.valid = true;
+        cand.cost = static_cast<float>(metrics.primaryCost);
+        cand.boxTests = metrics.boxTests;
+        cand.triTests = metrics.triTests;
+        scratch.validCandidates.push_back(cand);
+    }
+    if (!scratch.validCandidates.empty()) {
+        std::sort(scratch.validCandidates.begin(), scratch.validCandidates.end(), AxisCostLess);
+        out.bestAxis = scratch.validCandidates[0];
+    }
+
+    // C_opt, view-depth family (viewpoint-dependent: rebuilt per pose).
+    out.viewDepthBestCost = kInf;
+    out.viewDepthValid = false;
+    out.viewDepthBestT = 0.5f;
+    if (config_.viewDepthSteps > 0) {
+        const ViewDepthInterval interval = ComputeViewDepthInterval(camera, sceneBounds_);
+        if (!interval.degenerate) {
+            const ViewDepthBand band = ComputeViewDepthBand(interval, tris_, config_.minTriangleRatio);
+            if (!band.degenerate) {
+                scratch.viewDepthSweep.resize(config_.viewDepthSteps);
+                const std::uint32_t vdCount =
+                    BuildViewDepthSweep(scratch.viewDepthSweep, config_.viewDepthSteps, band);
+                for (std::uint32_t k = 0; k < vdCount; ++k) {
+                    const float tDepth = ClampViewDepthT(scratch.viewDepthSweep[k]);
+                    const SplitPlane plane = BuildViewDepthSplit(interval, tDepth);
+                    if (scratch.indices.size() != tris_.size()) scratch.indices.resize(tris_.size());
+                    std::iota(scratch.indices.begin(), scratch.indices.end(), 0u);
+                    std::uint32_t lCount = 0;
+                    MeshSplitter::ClassifyTriangles(plane, tris_, scratch.indices, lCount);
+                    const std::uint32_t rCount = static_cast<std::uint32_t>(tris_.size()) - lCount;
+                    if (MeshSplitter::ValidateSplit(lCount, rCount, config_.minTriangleRatio) == SplitReject::None) {
+                        SplitConstrainedBuilder::BuildWithSplit(tris_, plane, config_.buildConfig,
+                                                                scratch.arena, scratch.viewDepthBvh);
+                        const auto metrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
+                            scratch.viewDepthBvh, tris_, scratch.rays, scratch.hits, profCfg);
+                        const float cost = static_cast<float>(metrics.primaryCost);
+                        if (std::isfinite(cost) && cost < out.viewDepthBestCost) {
+                            out.viewDepthBestCost = cost;
+                            out.viewDepthValid = true;
+                            out.viewDepthBestT = tDepth;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    double cOpt = kInf;
+    if (out.bestAxis.valid) {
+        cOpt = std::min(cOpt, static_cast<double>(out.bestAxis.cost));
+    }
+    if (out.viewDepthValid) {
+        cOpt = std::min(cOpt, out.viewDepthBestCost);
+    }
+    out.cOptRaw = cOpt;
+    out.noOptimum = !std::isfinite(cOpt);
+    return out;
+}
+
 AnchorRetention PlaneRetentionProbe::ProbeAnchor(const Camera3D& anchor,
                                                  const SplitPlane& heldPlane,
                                                  Vector3 worldCenter,
@@ -215,27 +350,21 @@ AnchorRetention PlaneRetentionProbe::ProbeAnchor(const Camera3D& anchor,
 
     // Build π_A's tree once for this anchor (world plane, camera-independent).
     scratch.heldValid = false;
-    std::iota(scratch.scratchIndices.begin(), scratch.scratchIndices.end(), 0u);
+    if (scratch.indices.size() != tris_.size()) scratch.indices.resize(tris_.size());
+    std::iota(scratch.indices.begin(), scratch.indices.end(), 0u);
     std::uint32_t leftCount = 0;
-    MeshSplitter::ClassifyTriangles(heldPlane, tris_, scratch.scratchIndices, leftCount);
+    MeshSplitter::ClassifyTriangles(heldPlane, tris_, scratch.indices, leftCount);
     const std::uint32_t rightCount = static_cast<std::uint32_t>(tris_.size()) - leftCount;
     if (MeshSplitter::ValidateSplit(leftCount, rightCount, config_.minTriangleRatio) == SplitReject::None) {
         SplitConstrainedBuilder::BuildWithSplit(tris_, heldPlane, config_.buildConfig, scratch.arena, scratch.heldBvh);
         scratch.heldValid = true;
     }
 
-    camera::ViewpointProfilerConfig profCfg;
-    profCfg.gridResolution = config_.rayGridResolution;
-    profCfg.aspectRatio = config_.aspectRatio;
-    profCfg.ct = config_.ct;
-    profCfg.ci = config_.ci;
-
     for (std::uint32_t i = 0; i < written; ++i) {
         const camera::NeighborPose& nb = scratch.neighbors[i];
 
-        camera::ViewpointMetricProfiler::GenerateRayGrid(
-            nb.camera, config_.rayGridResolution, config_.aspectRatio, scratch.rays, nb.rayJitterSeed);
-        scratch.scratchHits.resize(scratch.rays.size());
+        // Oracle sweep for this pose: C_SAH, C_opt and the winner info.
+        const PoseScore score = ScorePoseCore(nb.camera, nb.rayJitterSeed, scratch);
 
         RetentionSample s{};
         s.neighborIndex = static_cast<std::uint16_t>(i);
@@ -243,110 +372,81 @@ AnchorRetention PlaneRetentionProbe::ProbeAnchor(const Camera3D& anchor,
         s.shell = nb.shell;
 
         // C_held: trace the held world plane (rebuilt once per anchor, not per neighbor).
-        if (scratch.heldValid) {
-            const auto heldMetrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
-                scratch.heldBvh, tris_, scratch.rays, scratch.scratchHits, profCfg);
-            s.cHeld = static_cast<double>(static_cast<float>(heldMetrics.primaryCost));
-        } else {
-            s.cHeld = kInf;
-        }
+        s.cHeld = scratch.heldValid ? TraceHeld(scratch.heldBvh, scratch.rays, scratch.hits) : kInf;
+        s.cSah = score.cSah;
 
-        // C_SAH: trace the cached unconstrained SAH tree (built once per mesh).
-        const auto sahMetrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
-            sahBvh_, tris_, scratch.rays, scratch.scratchHits, profCfg);
-        s.cSah = static_cast<double>(static_cast<float>(sahMetrics.primaryCost));
-
-        // C_opt:
-        // 1. Trace cached axis candidate trees
-        scratch.validCandidates.clear();
-        for (const auto& axisSplit : cachedAxisSplits_) {
-            if (!axisSplit.valid) continue;
-            const auto metrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
-                axisSplit.bvh, tris_, scratch.rays, scratch.scratchHits, profCfg);
-            CandidateSplit cand = axisSplit.candidate;
-            cand.valid = true;
-            cand.cost = static_cast<float>(metrics.primaryCost);
-            cand.boxTests = metrics.boxTests;
-            cand.triTests = metrics.triTests;
-            scratch.validCandidates.push_back(cand);
-        }
-
-        CandidateSplit bestAxisSplit{};
-        if (!scratch.validCandidates.empty()) {
-            auto tieBreakComparator = [](const CandidateSplit& a, const CandidateSplit& b) {
-                constexpr float kEps = 1e-4f;
-                if (std::abs(a.cost - b.cost) > kEps) {
-                    return a.cost < b.cost;
-                }
-                if (a.axis != b.axis) {
-                    return a.axis < b.axis;
-                }
-                return a.offset < b.offset;
-            };
-            std::sort(scratch.validCandidates.begin(), scratch.validCandidates.end(), tieBreakComparator);
-            bestAxisSplit = scratch.validCandidates[0];
-        }
-
-        // 2. View-depth candidates (viewpoint-dependent)
-        float viewDepthBestCost = std::numeric_limits<float>::infinity();
-        bool viewDepthValid = false;
-        if (config_.viewDepthSteps > 0) {
-            const ViewDepthInterval interval = ComputeViewDepthInterval(nb.camera, sceneBounds_);
-            if (!interval.degenerate) {
-                const ViewDepthBand band = ComputeViewDepthBand(interval, tris_, config_.minTriangleRatio);
-                if (!band.degenerate) {
-                    scratch.viewDepthSweep.resize(config_.viewDepthSteps);
-                    const std::uint32_t vdCount =
-                        BuildViewDepthSweep(scratch.viewDepthSweep, config_.viewDepthSteps, band);
-                    for (std::uint32_t k = 0; k < vdCount; ++k) {
-                        const float tDepth = ClampViewDepthT(scratch.viewDepthSweep[k]);
-                        const SplitPlane plane = BuildViewDepthSplit(interval, tDepth);
-                        std::iota(scratch.scratchIndices.begin(), scratch.scratchIndices.end(), 0u);
-                        std::uint32_t lCount = 0;
-                        MeshSplitter::ClassifyTriangles(plane, tris_, scratch.scratchIndices, lCount);
-                        const std::uint32_t rCount = static_cast<std::uint32_t>(tris_.size()) - lCount;
-                        if (MeshSplitter::ValidateSplit(lCount, rCount, config_.minTriangleRatio) == SplitReject::None) {
-                            SplitConstrainedBuilder::BuildWithSplit(tris_, plane, config_.buildConfig, scratch.arena, scratch.viewDepthBvh);
-                            const auto metrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
-                                scratch.viewDepthBvh, tris_, scratch.rays, scratch.scratchHits, profCfg);
-                            const float cost = static_cast<float>(metrics.primaryCost);
-                            if (std::isfinite(cost) && cost < viewDepthBestCost) {
-                                viewDepthBestCost = cost;
-                                viewDepthValid = true;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        double cOpt = kInf;
-        if (bestAxisSplit.valid) {
-            cOpt = std::min(cOpt, static_cast<double>(bestAxisSplit.cost));
-        }
-        if (viewDepthValid) {
-            cOpt = std::min(cOpt, static_cast<double>(viewDepthBestCost));
-        }
-        const bool noOptimum = !std::isfinite(cOpt);
-        s.cOpt = noOptimum ? s.cSah : cOpt;
-
-        const double headroom = s.cSah - s.cOpt;
-        s.flat = noOptimum || !(s.cSah > 0.0) || (headroom / s.cSah) < static_cast<double>(config_.epsilonFlat);
-
-        if (s.flat) {
-            s.rho = kNaN;
-            s.pass = s.cHeld <= s.cOpt * (1.0 + static_cast<double>(config_.epsilonFlat));
-        } else {
-            // A rejected held plane gives cHeld = +inf, so ρ = −inf and the sample fails.
-            s.rho = static_cast<float>((s.cSah - s.cHeld) / headroom);
-            s.pass = s.rho >= config_.retentionThreshold;
-        }
+        const RetentionVerdict verdict = ComputeRetentionVerdict(
+            s.cHeld, score.cOptRaw, score.cSah, config_.epsilonFlat, config_.retentionThreshold);
+        s.cOpt = verdict.cOpt;
+        s.flat = verdict.flat;
+        s.rho = verdict.rho;
+        s.pass = verdict.pass;
 
         samplesOut[i] = s;
     }
 
     return AggregateAnchorRetention(anchorId, samplesOut.first(written), total - written,
                                     config_, scratch.rhoWork);
+}
+
+PoseScore PlaneRetentionProbe::ScorePose(const Camera3D& camera, PoseScoreScratch& scratch) const {
+    if (tris_.empty()) {
+        throw std::invalid_argument("PlaneRetentionProbe::ScorePose: empty mesh");
+    }
+    scratch.Reserve(tris_.size(),
+                    static_cast<std::size_t>(config_.rayGridResolution) * config_.rayGridResolution,
+                    config_.stepCount, config_.viewDepthSteps);
+    return ScorePoseCore(camera, /*jitterSeed=*/0, scratch);
+}
+
+double PlaneRetentionProbe::TraceHeld(const FlatBVH& heldBvh, std::span<const Ray> rays,
+                                      std::span<RayHit> hits) const {
+    if (hits.size() < rays.size()) {
+        throw std::invalid_argument("PlaneRetentionProbe::TraceHeld: hits buffer smaller than rays");
+    }
+    if (heldBvh.nodes.empty()) {
+        return kInf; // a held plane rejected as degenerate
+    }
+    const camera::ViewpointProfilerConfig profCfg = MakeProfilerConfig(config_);
+    const auto metrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
+        heldBvh, tris_, rays, hits, profCfg);
+    return static_cast<double>(static_cast<float>(metrics.primaryCost));
+}
+
+bool PlaneRetentionProbe::BuildHeldTree(const SplitPlane& plane, FlatBVH& out,
+                                        PoseScoreScratch& scratch) const {
+    if (tris_.empty()) {
+        out.nodes.clear();
+        out.primIndices.clear();
+        return false;
+    }
+    if (scratch.indices.size() != tris_.size()) scratch.indices.resize(tris_.size());
+    std::iota(scratch.indices.begin(), scratch.indices.end(), 0u);
+    std::uint32_t leftCount = 0;
+    MeshSplitter::ClassifyTriangles(plane, tris_, scratch.indices, leftCount);
+    const std::uint32_t rightCount = static_cast<std::uint32_t>(tris_.size()) - leftCount;
+    if (MeshSplitter::ValidateSplit(leftCount, rightCount, config_.minTriangleRatio) != SplitReject::None) {
+        out.nodes.clear();
+        out.primIndices.clear();
+        return false;
+    }
+    SplitConstrainedBuilder::BuildWithSplit(tris_, plane, config_.buildConfig, scratch.arena, out);
+    return true;
+}
+
+SplitPlane WinningPlaneFromScore(const PoseScore& score, const Camera3D& camera,
+                                 const BoundingBox& bounds) {
+    const bool depthWins = score.viewDepthValid &&
+                           (!score.bestAxis.valid || score.viewDepthBestCost < score.bestAxis.cost);
+    if (depthWins) {
+        return BuildViewDepthSplit(ComputeViewDepthInterval(camera, bounds), score.viewDepthBestT);
+    }
+    if (score.bestAxis.valid) {
+        return SplitPlane::AxisAligned(score.bestAxis.axis, bounds, score.bestAxis.offset);
+    }
+    // No valid candidate (degenerate mesh): a plane through the scene center
+    // on X keeps the caller from holding an uninitialized plane.
+    return SplitPlane::AxisAligned(0, bounds, 0.5f);
 }
 
 } // namespace nosp::spatial

@@ -1,0 +1,85 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+title NOSP Model Architecture Taxonomy: Five Neural Training Categories
+footer NOSP Engine Architecture • Model Classification & Contracts • doc/repport/repport_1.tex
+
+top to bottom direction
+
+package "Category 1: Model 1 Generalizers (Continuous Viewpoint Mapping)" as Cat1 #EFF6FF {
+    rectangle "Input: 7D Camera Pose p(t) on S²" as In1 #DBEAFE
+    rectangle "Architecture: Multi-Layer Perceptron (MLP) / ResNet\nSinusoidal Harmonic Position Encoding" as Arch1 #BFDBFE
+    rectangle "Output: Optimal Continuous Split (Normal n in S² + Offset d)\n• nosp_model1_general.onnx • nosp_camframe.onnx • nosp_free_oriented.onnx" as Out1 #93C5FD
+    In1 -right-> Arch1
+    Arch1 -right-> Out1
+}
+
+package "Category 2: Model 2 Learned LUTs (High-Frequency Trajectory Memorizers)" as Cat2 #F0FDF4 {
+    rectangle "Input: Scripted Camera Pose (Cutscenes / Tours)" as In2 #DCFCE7
+    rectangle "Architecture: Ultra-Compact Memorizer MLP / Hash-Grid\nParam Count < 45 KB, Loss: Cost-Aware Softmax" as Arch2 #BBF7D0
+    rectangle "Output: Exact Oracle Split Reproduction (100% Path Accuracy)\nSub-16 µs CPU Execution • nosp_model2_lut.onnx" as Out2 #86EFAC
+    In2 -right-> Arch2
+    Arch2 -right-> Out2
+}
+
+package "Category 3: Partitioner Arbiters (Dynamic Structure Selection)" as Cat3 #FEF2F2 {
+    rectangle "Input: Viewpoint Pose + Workload (Ray vs Cull)" as In3 #FEE2E2
+    rectangle "Architecture: Multi-Class Structure Classifier Head\nSelects: BVH vs Octree vs UniformGrid vs NOSP" as Arch3 #FECACA
+    rectangle "Output: Discrete Acceleration Backend per Scene / K³ Chunk\n• nosp_gradient_wholeview.onnx • nosp_gradient_chunks.onnx" as Out3 #FCA5A5
+    In3 -right-> Arch3
+    Arch3 -right-> Out3
+}
+
+package "Category 4: Parameter Predictors (Continuous Partitioner Proposals)" as Cat4 #FFFBEB {
+    rectangle "Input: Camera Pose + Shell Distance R" as In4 #FEF3C7
+    rectangle "Architecture: Builder Hyperparameter Regression MLP\nWraps Deterministic C++ Partition Builders" as Arch4 #FDE68A
+    rectangle "Output: Hyperparameter Vector θ = {CellSize, LeafCapacity, Bias}\n6.37 µs Latency, Beats Static PCA Baseline • nosp_param_predictor.onnx" as Out4 #FCD34D
+    In4 -right-> Arch4
+    Arch4 -right-> Out4
+}
+
+package "Category 5: Onion Validity Gating (Operational Inference Optimization)" as Cat5 #FAF5FF {
+    rectangle "Input: Runtime Trajectory Tracking p(t)" as In5 #F3E8FF
+    rectangle "Architecture: 16-Bin Anisotropic Polar Radar Gate (r*(θ), β*(θ))\nConformal Quantile Threshold Calibration (ρ >= 0.97)" as Arch5 #E9D5FF
+    rectangle "Output: Runtime Decision: CACHE_HIT (Skip Infer, Reuse Partition, 0 µs)\nCACHE_MISS (Trigger ONNX Inference + Speculative Prefetch)" as Out5 #D8B4FE
+    In5 -right-> Arch5
+    Arch5 -right-> Out5
+}
+
+Cat1 -[hidden]down-> Cat2
+Cat2 -[hidden]down-> Cat3
+Cat3 -[hidden]down-> Cat4
+Cat4 -[hidden]down-> Cat5
+
+@enduml

@@ -44,6 +44,7 @@ IDEA = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(IDEA.parent / "_shared"))
 import flow_common as fc  # noqa: E402
 import stages as S  # noqa: E402
+from gate_spec import Criterion, GateSpec  # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # noqa: E402
 
 NET_GAIN_MIN_PCT = 1.0
@@ -307,22 +308,35 @@ def decision_stage(name: str = "gate1_decision") -> Stage:
         best_txt = "; ".join(f"{w}: {r['config']} pooled {r['pooledNetGainPct']:.2f}% "
                              f"(best level {r['bestLevelNetGainPct']:.2f}%)"
                              for w, r in best_per_workload.items())
-        if winners:
-            return ctx.decide("PASS", passed=len(winners), total=len(ranked), report=rel,
-                              detail=f"rows complete ({len(table)}/{2 * len(cfgs)}); {len(winners)} "
-                                     f"(configuration, workload) rows clear {NET_GAIN_MIN_PCT:g}% on a "
-                                     f"level; best {best_txt}")
-        return ctx.decide("FAIL", passed=0, total=len(ranked), report=rel,
-                          detail=f"rows complete ({len(table)}/{2 * len(cfgs)}); NOTHING TO LEARN: no "
-                                 f"configuration clears {NET_GAIN_MIN_PCT:g}% net gain on any level of "
-                                 f"either workload once restarts and duplicates are charged; best "
-                                 f"{best_txt}")
+        result = GATE_SPEC.evaluate([
+            {"unit": f"{r['config']}/{r['workload']}", "bestLevelNetGainPct": r["bestLevelNetGainPct"]}
+            for r in ranked])
+        if result.verdict == "PASS":
+            note = (f"rows complete ({len(table)}/{2 * len(cfgs)}); {len(winners)} (configuration, "
+                    f"workload) rows clear {NET_GAIN_MIN_PCT:g}% on a level; best {best_txt}")
+        else:
+            note = (f"rows complete ({len(table)}/{2 * len(cfgs)}); NOTHING TO LEARN: no "
+                    f"configuration clears {NET_GAIN_MIN_PCT:g}% net gain on any level of either "
+                    f"workload once restarts and duplicates are charged; best {best_txt}")
+        return ctx.decide_gate(result, report=rel, note=note)
     return Stage(name, fn, "completeness, flags, per-configuration table, cell maps, verdict")
+
+
+# Over the RANKED (configuration, workload) rows: flagged 'conservative-test
+# mismatch' rows are excluded before ranking, as the declared gate says, so the
+# row count can legitimately be below 24 (missing rows end INCOMPLETE earlier).
+GATE_SPEC = GateSpec(
+    quantifier="at_least", at_least=1, unit="configuration x workload",
+    criteria=(Criterion("bestLevelNetGainPct", ">=", NET_GAIN_MIN_PCT),),
+    quantifier_phrase="PASS when at least one (configuration, workload)",
+    min_units=1, min_seeds_full=1,
+    baseline="whole-view global best over the same poses and bucket")
 
 
 PIPE = Pipeline(
     IDEA,
     gate=GATE,
+    gate_spec=GATE_SPEC,
     params=Params(
         common=dict(look_offsets="0", look_azimuths=4, seed=1337, tiles="2,4", slices="2,3,4",
                     spacings="uniform,log", threads=0),

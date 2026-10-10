@@ -406,6 +406,160 @@ void TestRejectedHeldPlaneFailsEverywhere() {
     CHECK(ret.validRadius == 0.0f);
 }
 
+// -----------------------------------------------------------------------------
+// Phase 0 (plan onion-operational-inference-layer): ComputeRetentionVerdict is
+// the one definition of flat / rho / pass shared by ProbeAnchor and ScorePose.
+// -----------------------------------------------------------------------------
+void TestRetentionVerdictRules() {
+    constexpr double inf = std::numeric_limits<double>::infinity();
+    const float eps = 0.005f;
+    const float thr = 0.97f;
+
+    // Non-flat: rho = (cSah - cHeld) / (cSah - cOpt).
+    RetentionVerdict v = ComputeRetentionVerdict(80.0, 50.0, 100.0, eps, thr);
+    CHECK(!v.flat);
+    CHECK(v.cOpt == 50.0);
+    CHECK_NEAR(v.rho, 0.4, 1e-6);
+    CHECK(!v.pass);
+
+    v = ComputeRetentionVerdict(50.0, 50.0, 100.0, eps, thr);
+    CHECK_NEAR(v.rho, 1.0, 1e-6);
+    CHECK(v.pass);
+
+    // A rejected held plane (+inf) is -inf and fails.
+    v = ComputeRetentionVerdict(inf, 50.0, 100.0, eps, thr);
+    CHECK(std::isinf(v.rho) && v.rho < 0.0f);
+    CHECK(!v.pass);
+
+    // No optimum: cOpt collapses to cSah and the pose is flat.
+    v = ComputeRetentionVerdict(100.0, inf, 100.0, eps, thr);
+    CHECK(v.flat);
+    CHECK(v.cOpt == 100.0);
+    CHECK(std::isnan(v.rho));
+    CHECK(v.pass);
+
+    // Headroom below epsilon: flat, pass iff cHeld <= cOpt * (1 + eps).
+    v = ComputeRetentionVerdict(99.9, 99.8, 100.0, eps, thr);
+    CHECK(v.flat);
+    CHECK(v.pass);
+    v = ComputeRetentionVerdict(101.0, 99.8, 100.0, eps, thr);
+    CHECK(v.flat);
+    CHECK(!v.pass);
+}
+
+// -----------------------------------------------------------------------------
+// Phase 0: ScorePose (unjittered grid) reproduces the uncached labeler exactly.
+// -----------------------------------------------------------------------------
+void TestScorePoseMatchesLabeler() {
+    const std::vector<Triangle> tris = MakeSoup(160, 7u);
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    for (const std::uint32_t vdSteps : { 0u, 4u }) {
+        ProbeConfig cfg = FastConfig();
+        cfg.viewDepthSteps = vdSteps;
+        PlaneRetentionProbe probe(tris, cfg);
+        PoseScoreScratch scratch;
+
+        for (const Camera3D& cam : { MakeAnchor({ 0.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }),
+                                     MakeAnchor({ 2.5f, 1.5f, 2.0f }, { 0.1f, 0.0f, -0.1f }) }) {
+            const PoseScore score = probe.ScorePose(cam, scratch);
+
+            std::vector<Ray> rays;
+            camera::ViewpointMetricProfiler::GenerateRayGrid(cam, cfg.rayGridResolution, cfg.aspectRatio, rays, 0);
+            std::vector<RayHit> hits(rays.size());
+            std::vector<std::uint32_t> indices(tris.size());
+            BuildArena arena;
+            arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+            const EvaluationResult labeled = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+                tris, cam, bounds, rays, hits, indices, arena, cfg);
+
+            CHECK(static_cast<float>(score.cSah) == labeled.sahCost);
+            CHECK(score.noOptimum == !labeled.bestSplit.valid);
+            if (labeled.bestSplit.valid) {
+                CHECK(static_cast<float>(score.cOptRaw) == labeled.bestSplit.cost);
+            }
+            CHECK(scratch.rays.size() == rays.size());
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Phase 0: holding the oracle winner at its own pose gives rho = 1 (or flat) and
+// passes. This is the "every-frame" gate's contract in the benchmark.
+// -----------------------------------------------------------------------------
+void TestScorePoseWinnerRetainsItself() {
+    const std::vector<Triangle> tris = MakeSoup(160, 7u);
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    for (const std::uint32_t vdSteps : { 0u, 4u }) {
+        ProbeConfig cfg = FastConfig();
+        cfg.viewDepthSteps = vdSteps;
+        PlaneRetentionProbe probe(tris, cfg);
+        PoseScoreScratch scratch;
+        FlatBVH held;
+
+        const Camera3D cam = MakeAnchor({ 2.5f, 1.5f, 2.0f }, { 0.0f, 0.0f, 0.0f });
+        const PoseScore score = probe.ScorePose(cam, scratch);
+        const SplitPlane plane = WinningPlaneFromScore(score, cam, bounds);
+        CHECK(probe.BuildHeldTree(plane, held, scratch));
+        const double cHeld = probe.TraceHeld(held, scratch.rays, scratch.hits);
+        const RetentionVerdict v = ComputeRetentionVerdict(cHeld, score.cOptRaw, score.cSah,
+                                                           cfg.epsilonFlat, cfg.retentionThreshold);
+        CHECK(static_cast<float>(cHeld) == static_cast<float>(v.cOpt));
+        if (!v.flat) {
+            CHECK_NEAR(v.rho, 1.0, 1e-5);
+        }
+        CHECK(v.pass);
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Phase 0: a degenerate held plane builds an empty tree that traces as +inf.
+// -----------------------------------------------------------------------------
+void TestBuildHeldTreeRejectsDegenerate() {
+    const std::vector<Triangle> tris = MakeSoup(120, 23u);
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    SplitPlane plane;
+    plane.normal = { 1.0f, 0.0f, 0.0f };
+    plane.d = bounds.max.x + 10.0f;
+
+    const ProbeConfig cfg = FastConfig();
+    PlaneRetentionProbe probe(tris, cfg);
+    PoseScoreScratch scratch;
+    (void)probe.ScorePose(MakeAnchor({ 0.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }), scratch);
+    FlatBVH held;
+    CHECK(!probe.BuildHeldTree(plane, held, scratch));
+    CHECK(held.nodes.empty());
+    const double cHeld = probe.TraceHeld(held, scratch.rays, scratch.hits);
+    CHECK(std::isinf(cHeld) && cHeld > 0.0);
+}
+
+// -----------------------------------------------------------------------------
+// Phase 0 (allocation guard): a warm ScorePose + TraceHeld + BuildHeldTree
+// replay step does not allocate.
+// -----------------------------------------------------------------------------
+void TestScorePoseNoAlloc() {
+    const std::vector<Triangle> tris = MakeSoup(80, 29u);
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    ProbeConfig cfg = FastConfig();
+    cfg.viewDepthSteps = 4;
+    PlaneRetentionProbe probe(tris, cfg);
+
+    const Camera3D cam1 = MakeAnchor({ 0.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f });
+    const Camera3D cam2 = MakeAnchor({ 0.0f, 4.0f, 0.5f }, { 0.0f, 0.0f, 0.0f });
+    const SplitPlane plane = SplitPlane::AxisAligned(0, bounds, 0.5f);
+
+    PoseScoreScratch scratch;
+    FlatBVH held;
+    (void)probe.ScorePose(cam1, scratch);
+    (void)probe.BuildHeldTree(plane, held, scratch);
+    (void)probe.TraceHeld(held, scratch.rays, scratch.hits);
+
+    NOSP_EXPECT_NO_ALLOC({
+        (void)probe.ScorePose(cam2, scratch);
+        (void)probe.BuildHeldTree(plane, held, scratch);
+        (void)probe.TraceHeld(held, scratch.rays, scratch.hits);
+    });
+}
+
 } // namespace
 
 int main() {
@@ -425,6 +579,11 @@ int main() {
     TestRejectedHeldPlaneFailsEverywhere();
     TestTreeCacheBitIdentical();
     TestProbeNoAlloc();
+    TestRetentionVerdictRules();
+    TestScorePoseMatchesLabeler();
+    TestScorePoseWinnerRetainsItself();
+    TestBuildHeldTreeRejectsDegenerate();
+    TestScorePoseNoAlloc();
 
     std::printf("%d/%d checks passed\n", g_checks - g_failures, g_checks);
     const int allocFailures = nosp::test::GetFailureCount();

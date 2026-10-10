@@ -1,6 +1,6 @@
 # 02 — View-depth shift model
 
-**Status: RUNNABLE — pipeline stages 1-7 fully implemented.**
+**Status: VOID (fake data, PLAYGROUND_RULES.md rule 9) — verdict withdrawn 2026-10-10; rebuild: plan_fake_data_idea_02.md**
 
 **Idea:** one split plane that always faces the camera (normal = view
 direction). The model predicts a single number: how far that plane slides

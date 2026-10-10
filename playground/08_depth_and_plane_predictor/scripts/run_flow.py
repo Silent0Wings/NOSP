@@ -29,6 +29,7 @@ from pathlib import Path
 IDEA = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(IDEA.parent / "_shared"))
 import flow_common as fc  # type: ignore # noqa: E402
+from gate_spec import RUN_UNIT, Criterion, GateSpec  # type: ignore # noqa: E402
 from pipeline import GateFailed, Incomplete, Params, Pipeline, Stage  # type: ignore # noqa: E402
 
 CACHE = fc.PLAYGROUND / "_cache" / "datasets"
@@ -220,28 +221,50 @@ def eval_model3(name: str = "eval") -> Stage:
 
 
 def summary(name: str = "summary") -> Stage:
-    """Decide G2 from the eval rows and write the gate summary."""
+    """Decide G2 through GATE_SPEC from the pooled G2 metrics the eval stage measures.
+
+    G2 is declared over POOLED held-out views (README), with four conditions. The
+    eval stage does not measure them yet (it calls a `nosp_eval --depthplane` mode
+    that does not exist; the measured evaluator is `nosp_pred_eval --mode tree`,
+    plan_playground_fake_data_purge.md), so this stage ends INCOMPLETE rather than
+    deciding from per-run pass flags the gate never mentions."""
 
     def fn(ctx):
-        rows = ctx.out["eval_results"]
-        passed = sum(bool(r["passed"]) for r in rows)
+        g2 = ctx.out.get("g2_pooled")
+        if not g2:
+            raise Incomplete("G2 metrics (pooled gains vs SAH / best fixed / root-only, replayed "
+                             "frame cost vs SAH) are not measured by the eval stage yet; needs "
+                             "nosp_pred_eval --mode tree (measured-prediction-evaluator)")
+        result = GATE_SPEC.evaluate([{"unit": "pooled", **g2}])
+        rows = ctx.out.get("eval_results", [])
         lines = [f"# {ctx.idea.name} — G2 gate summary ({ctx.mode} run)", "",
                  f"dataset: `{ctx.out['dataset']}`  ",
                  f"seeds: {ctx.p['seeds']}  splits: {SPLITS}", "",
-                 f"**Verdict: {'PASS' if passed == len(rows) else 'FAIL'} — "
-                 f"{passed}/{len(rows)} runs pass**", "",
-                 "| split | seed | Model 3 mean C/C_SAH | SAH | pass |", "|---|---:|---:|---:|---|"]
-        lines += [f"| {r['split']} | {r['seed']} | {r['model']:.5f} | {r['sah']:.5f} | "
-                  f"{'yes' if r['passed'] else 'no'} |" for r in rows]
+                 f"gate: {GATE_SPEC.describe()}", "",
+                 f"**Verdict: {result.verdict}** — {result.detail}", "",
+                 "| pooled metric | value |", "|---|---:|"]
+        lines += [f"| {k} | {v} |" for k, v in g2.items()]
+        lines += ["", "| split | seed | Model 3 mean C/C_SAH | SAH |", "|---|---:|---:|---:|"]
+        lines += [f"| {r['split']} | {r['seed']} | {r['model']:.5f} | {r['sah']:.5f} |" for r in rows]
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines))
-        return ctx.decide("PASS" if passed == len(rows) else "FAIL", passed=passed,
-                          total=len(rows), report=report.relative_to(ctx.root).as_posix(),
-                          detail=f"Model 3 must beat SAH, the best fixed (depth, planes) and "
-                                 f"Model 1 root-only by >= {REQUIRED_IMPROVEMENT_PCT} %")
+        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix())
 
-    return Stage(name, fn, "gate_summary.md + PASS/FAIL decision")
+    return Stage(name, fn, "gate_summary.md + G2 decision (GateSpec)")
+
+
+# G2 as declared in README.md: one pooled row, four conditions (G1 is the C++
+# audit's own computed gate and ends the flow early via GateFailed).
+GATE_SPEC = GateSpec(
+    quantifier="every", unit=RUN_UNIT,
+    criteria=(Criterion("gain_vs_sah_pct", ">=", REQUIRED_IMPROVEMENT_PCT),
+              Criterion("gain_vs_best_fixed_pct", ">=", REQUIRED_IMPROVEMENT_PCT),
+              Criterion("gain_vs_root_only_pct", ">=", REQUIRED_IMPROVEMENT_PCT),
+              Criterion("replay_frame_cost_vs_sah", "<", 1.0)),
+    quantifier_phrase="pooled on held-out views",
+    min_units=1, model_scored=True,
+    baseline="SAH, the best fixed (depth, planes), Model 1 root-only")
 
 
 PIPE = Pipeline(
@@ -252,6 +275,7 @@ PIPE = Pipeline(
           f"G2: Model 3 beats SAH, the best fixed (depth, planes) and Model 1 root-only by "
           f">= {REQUIRED_IMPROVEMENT_PCT} % pooled on held-out views, with replayed frame time "
           f"below SAH."),
+    gate_spec=GATE_SPEC,
     params=Params(
         common=dict(shells="0.4,0.6,1,2,4,8", datagen_seed=1337, max_budget=3),
         # 1000 directions per shell: the plan's Stage 3 Item 4 scale (>= 1000

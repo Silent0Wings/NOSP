@@ -21,6 +21,7 @@ in playground/_cache/datasets/ instead of regenerating (~16 min each, full).
 """
 from __future__ import annotations
 
+import json
 import math
 import re
 from pathlib import Path
@@ -29,6 +30,7 @@ from typing import Callable, Dict, List, Optional, Sequence
 
 import flow_common as fc
 from pipeline import Context, GateFailed, Incomplete, Stage
+from gate_spec import Criterion, GateSpec
 
 CACHE = fc.PLAYGROUND / "_cache" / "datasets"
 
@@ -163,15 +165,31 @@ def _fmt(values) -> str:
     return f"{mean(vals):.4f} ± {pstdev(vals):.4f}" if vals else "n/a"
 
 
-def m2_summary(required_eta: float, splits: List[str], name: str = "summary") -> Stage:
-    """Write reports/m2_gate_summary.md and decide: PASS only if every seed x split passes."""
+def m2_gate_spec(required_eta: float, splits: List[str], full_seeds: int) -> GateSpec:
+    """The M2 gate as a GateSpec: every seed x split must pass nosp_eval's own gate
+    (exit 0 = population (a) mean eta >= required_eta, computed in C++)."""
+    return GateSpec(
+        quantifier="every", unit="seed x split",
+        criteria=(Criterion("nosp_eval_pass", ">=", 1),),
+        quantifier_phrase="on every seed x split",
+        min_units=full_seeds * len(splits), model_scored=True,
+        baseline=f"SAH (eta = 0) and the per-view oracle (eta = 1); required mean eta {required_eta}",
+        min_seeds_full=full_seeds)
+
+
+def m2_summary(required_eta: float, splits: List[str], spec: GateSpec,
+               name: str = "summary") -> Stage:
+    """Write reports/m2_gate_summary.md and decide through `spec` (GateSpec)."""
     def fn(ctx: Context):
         rs = ctx.out["eval_results"]
-        passed = sum(bool(r["passed"]) for r in rs)
+        result = spec.evaluate(
+            [{"unit": f"{r['split']}/{r['seed']}", "nosp_eval_pass": bool(r["passed"])} for r in rs],
+            expected=len(ctx.p["seeds"]) * len(splits))
         lines = [f"# {ctx.idea.name} — M2 gate summary ({ctx.mode} run)", "",
                  f"dataset: `{ctx.out['dataset']}`  ", f"seeds: {ctx.p['seeds']}  ",
-                 f"required eta: {required_eta} (pooled), costRatio < 1.0", "",
-                 f"**Verdict: {'PASS' if passed == len(rs) else 'FAIL'} — {passed}/{len(rs)} runs pass**", "",
+                 f"gate: {spec.describe()} (nosp_eval exit 0 = population (a) mean eta "
+                 f">= {required_eta})", "",
+                 f"**Verdict: {result.verdict} — {result.passed}/{result.total} runs pass**", "",
                  "| split | seed | etaPooled (GATE) | costRatio (GATE) | medianEta (b) | p10Eta (b) | best const | oracle | pass |",
                  "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
         lines += [f"| {r['split']} | {r['seed']} | {r['eta_pooled']:.4f} | {r['cost_ratio']:.5f} | "
@@ -188,10 +206,8 @@ def m2_summary(required_eta: float, splits: List[str], name: str = "summary") ->
         report = ctx.stage_dir / "m2_gate_summary.md"
         report.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines))
-        return ctx.decide("PASS" if passed == len(rs) else "FAIL", passed=passed, total=len(rs),
-                          report=report.relative_to(ctx.root).as_posix(),
-                          detail=f"every seed x split must clear pooled eta >= {required_eta} and costRatio < 1.0")
-    return Stage(name, fn, "m2_gate_summary.md + PASS/FAIL decision")
+        return ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix())
+    return Stage(name, fn, "m2_gate_summary.md + PASS/FAIL decision (GateSpec)")
 
 
 # -- generic ---------------------------------------------------------------------
@@ -232,6 +248,83 @@ def not_implemented(name: str, doc: str) -> Stage:
     def fn(ctx: Context):
         raise Incomplete(f"stage '{name}' not implemented yet: {doc}")
     return Stage(name, fn, f"NOT IMPLEMENTED: {doc}")
+
+
+# -- measured model evaluation (plan_playground_fake_data_purge.md Stage 1 Item 7) --
+
+def require_binary(name: str, owner: str) -> Path:
+    """build/bin/<name>, or INCOMPLETE naming the backlog entry that builds it.
+    A tool that does not exist yet is an unfinished step (rule 8), never an ERROR
+    and never a reason to compute the number some other way (rule 9)."""
+    path = fc.BIN / name
+    if not path.is_file():
+        raise Incomplete(f"{name} is not built (owner: {owner}); the flow cannot measure "
+                         f"this step without it")
+    return path
+
+
+def onnx_predictions(mode: str, splits: List[str],
+                     encode: Callable[[Context, str, Dict], tuple],
+                     decode: Callable, name: str = "predict") -> Stage:
+    """Run every exported ONNX (ctx.out["onnx_exports"][split] = [{"onnx", "seed"}, ...])
+    on its split's held-out views and write CSV v1 (predict_onnx.py).
+
+    `encode(ctx, split, export) -> (inputs: {name: array}, view_ids)` builds the
+    held-out inputs; `decode(outputs, view_ids) -> rows` maps the graph outputs to
+    contract rows. Both are the idea's; the running and fingerprinting are shared."""
+    def fn(ctx: Context):
+        try:
+            import onnxruntime  # noqa: F401
+        except ImportError:
+            raise Incomplete("onnxruntime is not installed in the flow interpreter; the deployed "
+                             "model cannot be run (rule 9: no stand-in predictions)")
+        import predict_onnx as po
+        exports = ctx.out.get("onnx_exports")
+        if not exports:
+            raise Incomplete("no exported ONNX models (ctx.out['onnx_exports']); nothing to run")
+        by_split: Dict[str, Dict[str, str]] = {}
+        provenance = []
+        for split in splits:
+            for export in exports.get(split, []):
+                inputs, view_ids = encode(ctx, split, export)
+                out = ctx.stage_dir / f"pred_{split}_seed{export['seed']}.csv"
+                prov = po.predict(Path(export["onnx"]), inputs, view_ids, decode, mode=mode,
+                                  out=out, eval_dataset=Path(ctx.out["dataset"]))
+                by_split.setdefault(split, {})[str(export["seed"])] = prov.csv
+                provenance.append(prov.__dict__)
+        if not provenance:
+            raise Incomplete(f"no exported ONNX for splits {splits}")
+        return {"predictions": by_split, "prediction_provenance": provenance}
+    return Stage(name, fn, f"run the exported ONNX on held-out views -> CSV v1 ({mode})")
+
+
+def measured_eval(required_eta: float, label_key: str, name: str = "eval") -> Stage:
+    """Score every predictions CSV with nosp_pred_eval (rebuild + trace of the model's
+    own predictions). Rows carry the tool's JSON plus `nosp_pred_eval_pass`; the
+    deciding stage turns them into a verdict through its GateSpec."""
+    def fn(ctx: Context):
+        exe = require_binary("nosp_pred_eval.exe", "measured-prediction-evaluator")
+        rows = []
+        for split, by_seed in ctx.out["predictions"].items():
+            for seed, csv in by_seed.items():
+                prefix = ctx.stage_dir / f"seed{seed}_{split}"
+                cmd = [exe, "--labels", ctx.out[label_key], "--predictions", csv, "--out", prefix,
+                       "--required-eta", str(required_eta), "--split-name", f"{split} seed={seed}"]
+                if ctx.out.get("mesh"):
+                    cmd += ["--mesh", ctx.out["mesh"]]
+                proc = fc.run(cmd, log=ctx.stage_dir / f"eval_seed{seed}_{split}.log", ok_codes=(0, 1, 3))
+                if proc.returncode == 3:
+                    tail = ((proc.stderr or proc.stdout or "").strip().splitlines() or ["?"])[-1]
+                    raise Incomplete(f"nosp_pred_eval could not score {split} seed {seed}: {tail}")
+                report = Path(str(prefix) + ".json")
+                if not report.is_file():
+                    raise fc.StepFailed(f"nosp_pred_eval wrote no {report.name}; nothing to decide on")
+                data = json.loads(report.read_text(encoding="utf-8"))
+                rows.append({**data, "unit": f"{split}/{seed}", "split": split, "seed": int(seed),
+                             "nosp_pred_eval_pass": proc.returncode == 0})
+        return {"eval_results": rows}
+    return Stage(name, fn, f"nosp_pred_eval: measured scoring of the model's own predictions "
+                           f"(required eta {required_eta})")
 
 
 # -- partitioner gradient (ideas 10-13) ------------------------------------------

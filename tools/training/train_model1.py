@@ -14,7 +14,11 @@ the ONNX export carries exactly EXPORT_OUTPUT_NAMES.
 
 Usage:
     python tools/training/train_model1.py --dataset path/to/dataset.nospds --epochs 25
-    python tools/training/train_model1.py --synthetic --epochs 5 --out-onnx assets/neural/nosp_model1_general.onnx
+    python tools/training/train_model1.py --synthetic --epochs 5 --out-onnx <tmp>/model1_smoke.onnx
+
+Exactly one data source is required: `--dataset` or `--synthetic`. Synthetic
+training is a smoke mode only; it never runs by default and can never write
+into `assets/neural/`, where the runtime loads its models from.
 """
 
 from __future__ import annotations
@@ -258,6 +262,28 @@ def export_model1_onnx(model: Model1ResMLP, onnx_path, provenance=None) -> Path:
     return path
 
 
+DEPLOYED_MODEL_DIR = Path(__file__).resolve().parents[2] / "assets" / "neural"
+
+
+def _check_data_source(dataset_path: Optional[str], synthetic: bool,
+                       out_pt: Optional[str], out_onnx: Optional[str]) -> None:
+    """Refuse a missing or ambiguous data source before any training starts.
+
+    There is no default dataset: a missing input is an error, never a
+    synthetic stand-in (backlog `train-model1-silent-synthetic-default`).
+    """
+    if synthetic and dataset_path:
+        raise ValueError("dataset_path and synthetic=True are exclusive: pick one data source")
+    if not synthetic and not dataset_path:
+        raise ValueError("no dataset: pass dataset_path (--dataset) or synthetic=True "
+                         "(--synthetic) explicitly")
+    if synthetic:
+        for out in (out_pt, out_onnx):
+            if out and Path(out).resolve().is_relative_to(DEPLOYED_MODEL_DIR):
+                raise ValueError(f"a synthetic smoke model may not be written to the deployed "
+                                 f"model directory {DEPLOYED_MODEL_DIR}: {out}")
+
+
 def train(
     dataset_path: Optional[str] = None,
     synthetic: bool = False,
@@ -276,10 +302,14 @@ def train(
     `view_depth_mode_label` target (`mode_t`); after training the held-out
     (last 20%) split-mode accuracy and 4x4 confusion matrix are printed as the
     mode report. `seed` makes the whole run deterministic.
+
+    Raises ValueError unless exactly one of `dataset_path` / `synthetic` is
+    given, and when a synthetic run targets `assets/neural/`.
     """
+    _check_data_source(dataset_path, synthetic, out_pt, out_onnx)
     torch.manual_seed(int(seed))
     np.random.seed(int(seed) % (1 << 32))
-    if synthetic or not dataset_path:
+    if synthetic:
         poses, axes, offsets, costs, depth_t = generate_synthetic_dataset(600)
         # Synthetic smoke data carries no records to derive a mode label from,
         # so a deterministic synthetic class draw stands in (0..3).
@@ -387,7 +417,7 @@ def train(
         # Contract export: exactly EXPORT_OUTPUT_NAMES, `axis_logits` 3 wide.
         from onnx_provenance import (KEY_CHECKPOINT, KEY_DATASET, KEY_MESH,
                                      KEY_SCENE_SOURCE, provenance_for_dataset)
-        if synthetic or not dataset_path:
+        if synthetic:
             # Synthetic smoke training: stamped as such, never bound to data.
             provenance = {KEY_DATASET: "", KEY_MESH: "", KEY_CHECKPOINT: "",
                           KEY_SCENE_SOURCE: "synthetic"}
@@ -401,8 +431,10 @@ def train(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Model 1 Generalizer ResMLP Trainer")
-    parser.add_argument("--dataset", type=str, default=None, help="Path to input .nospds dataset")
-    parser.add_argument("--synthetic", action="store_true", help="Train on synthetic dataset")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--dataset", type=str, default=None, help="Path to input .nospds dataset")
+    source.add_argument("--synthetic", action="store_true",
+                        help="Smoke mode: train on a generated synthetic dataset (never deployable)")
     parser.add_argument("--epochs", type=int, default=10, help="Number of training epochs")
     parser.add_argument("--batch-size", type=int, default=32, help="Mini-batch size")
     parser.add_argument("--lr", type=float, default=1e-3, help="Learning rate")
@@ -413,7 +445,7 @@ def main() -> None:
     args = parser.parse_args()
     train(
         dataset_path=args.dataset,
-        synthetic=args.synthetic or (args.dataset is None),
+        synthetic=args.synthetic,
         epochs=args.epochs,
         batch_size=args.batch_size,
         lr=args.lr,

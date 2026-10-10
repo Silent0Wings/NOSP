@@ -2,7 +2,7 @@
 [recursive-eval]   evaluator reported 6 view(s)
 [recursive-eval]   view 2: cost_depth2=495068.812500 cost_depth1=495068.812500 ratio=1.000000
 [recursive-eval]   view 3: cost_depth2=495068.812500 cost_depth1=495068.812500 ratio=1.000000
-[recursive-eval] latency (levels=4, --latency-repeats=20): {"level": 4, "p99_us": 259.2, "mean_us": 240.33, "p50_us": 239.2, "samples": 20, "runtime": "onnx", "runtime_source": "reported by nosp_recursive_eval"}
+[recursive-eval] latency (levels=4, --latency-repeats=20): {"level": 4, "p99_us": 325.2, "mean_us": 254.93, "p50_us": 247.1, "samples": 20, "runtime": "onnx", "runtime_source": "reported by nosp_recursive_eval"}
 [recursive-eval] viewsImproved=0/2 meanRatio=1.000000 ratioOfSums=1.000000
 [recursive-eval] mean_ratio_vs_heuristic=2.914872 (reference, not gating)
 [recursive-eval] mean_ratio_vs_label=2.926402 (reference, not gating)

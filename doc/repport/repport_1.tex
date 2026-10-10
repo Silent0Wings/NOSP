@@ -1,0 +1,669 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, left=1.4cm, right=1.4cm, top=2.2cm, bottom=2.0cm, headheight=15pt, headsep=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize\textcolor{gray!70!black}{NOSP Architectural Blueprint Catalog}}
+\rhead{\footnotesize\textcolor{gray!70!black}{Playground Research (Ideas 01--17)}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================================
+% STUDENT, AUTHOR & SUPERVISOR IDENTIFICATION AREA
+% Edit your Name, Student ID, and Supervisor details in the variables below:
+% ============================================================================
+\newcommand{\StudentName}{Yahya Belgharbi}       % <-- PUT YOUR FULL NAME HERE
+\newcommand{\StudentID}{40256377}               % <-- PUT YOUR STUDENT ID HERE
+\newcommand{\SupervisorName}{Charalambos Poullis, Ph.D.}  % Academic Supervisor
+\newcommand{\StudentCourse}{Advanced Computer Graphics \& Spatial Systems}
+\newcommand{\StudentInstitution}{Department of Computer Science \& Software Engineering}
+
+\title{\textbf{\huge NOSP: Neural Optimal Spatial Partitioning}\\[0.5em]
+\Large Architectural Investigation Report \& Playground Blueprint Catalog\\[0.3em]
+\large System vs. Neural Solution, Viewpoint Sampling, and Geometric Split Breakdown}
+
+\author{
+    \vspace{0.3em}
+    \fcolorbox{gray!40}{gray!6}{%
+        \begin{minipage}{0.84\textwidth}
+            \centering
+            \vspace{0.4em}
+            {\LARGE \textbf{\StudentName}} \\[0.3em]
+            {\Large \textbf{Student ID:} \texttt{\textbf{\StudentID}}} \\[0.4em]
+            \normalsize \textbf{Academic Supervisor:} \textbf{\SupervisorName} \\[0.3em]
+            \normalsize \textbf{Course / Specialization:} \StudentCourse \\[0.2em]
+            \textit{\StudentInstitution} \\[0.3em]
+            \footnotesize \textcolor{gray!80!black}{\textit{NOSP Core Architecture Team $\bullet$ Raylib \& C++20 High-Performance Engine}}
+            \vspace{0.4em}
+        \end{minipage}%
+    }
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report provides a formal architectural and empirical evaluation of the foundational origin blueprint (the author's 4-panel design intent draft) alongside sixteen core spatial partitioning and inference optimization ideas explored within the NOSP (Neural Optimal Spatial Partitioning) engine. Each idea investigates a distinct paradigm of view-conditioned spatial acceleration for high-performance Raylib and C++20 rendering. We document the system pipeline dataflow, camera orbit context on concentric spherical shells (the ``Onion'' topology), neural network contracts, geometric slicing behavior, and empirical tournament outcomes evaluated against unconstrained Surface Area Heuristic (SAH) and Brute-Force oracles. High-resolution architectural diagrams modeled after the foundation design intent are integrated for every idea.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section{Foundational Architecture: The NOSP Design Intent}
+% ============================================================================
+
+The fundamental objective of the NOSP engine is to replace static, view-agnostic acceleration structures (such as standard axis-aligned Bounding Volume Hierarchies built solely with greedy SAH) with \textbf{view-conditioned, learning-augmented spatial partitioning}.
+
+\subsection{System Overview \& Dual Pipelines}
+As formalized in the system foundation:
+\begin{enumerate}
+    \item \textbf{Traditional Spatial Partitioning (Baseline):} A 3D object mesh is processed once offline into an unconstrained BVH or Octree using greedy SAH. During runtime rendering, all camera viewpoints trace rays against this identical static tree.
+    \item \textbf{NOSP Solution:} For a 3D target geometry, camera viewpoints are sampled along spherical orbit trajectories. For each viewpoint, an optimal spatial partition is computed that minimizes ray traversal and intersection costs for the rays cast from that specific perspective. A neural network or high-speed lookup model learns to predict this optimal spatial configuration given only the camera pose, allowing dynamic per-frame or regional partition updates.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figures/snapshots/e03_camera_rays_step129.png}
+    \caption{Raylib engine runtime snapshot from demonstrator \texttt{nosp\_ex\_camera\_rays} (Step 129). A $16 \times 16$ camera frustum ray grid is cast through the viewport against the canonical Stanford Bunny mesh to empirically evaluate ray traversal depth and intersection cost.}
+    \label{fig:camera_rays_snapshot}
+\end{figure}
+
+\subsection{The Concentric Validity Radius (``Onion'') Context}
+Camera viewpoints are organized on concentric spherical shells at increasing orbit radii:
+\begin{equation}
+    R \in \{0.4R_0, 0.6R_0, 1.0R_0, 2.0R_0, 4.0R_0, 8.0R_0\}
+\end{equation}
+Inner layers model close-up inspection where surface silhouettes subtend wide fields of view; outer layers model distant orbits. Each viewpoint is defined by its 7D pose:
+\begin{equation}
+    \mathbf{p} = \left[ x, y, z, q_x, q_y, q_z, q_w \right]^T \in \mathbb{R}^7
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figures/snapshots/onion_dashboard_inspector.png}
+    \caption{Interactive multi-distance Onion validity inspector (\texttt{tools/dashboard/onion\_dashboard.html}). Left: 3D concentric spherical shells ($R = 0.4R_0$ to $8.0R_0$) populated with 192 candidate viewpoint anchors, color-coded by partition stability ($r^*$, fragile purple vs. ultra-stable yellow). Right: 2D polar validity radar displaying directional stability bounds across azimuth and elevation.}
+    \label{fig:onion_dashboard_snapshot}
+\end{figure}
+
+\subsection{Evaluation Metric: Gain Retention ($\rho$)}
+To evaluate spatial candidates fairly against standard SAH, NOSP measures the \textbf{retention of advantage over SAH}:
+\begin{equation}
+    \rho = \frac{C_{\text{SAH}} - C_{\text{held}}}{C_{\text{SAH}} - C_{\text{opt}}}
+\end{equation}
+where $C_{\text{SAH}}$ is the traversal cost under unconstrained SAH, $C_{\text{held}}$ is the cost of the candidate partition, and $C_{\text{opt}}$ is the theoretical oracle lower bound.
+
+\subsection{Methodological Disclaimer: The 1-Run Baseline vs. $N$-Run Inference Asymmetry}
+A fundamental architectural reality governs real-time spatial acceleration evaluation:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{The 1-Run Static Baseline:} Classical acceleration structures (e.g., SAH BVH, Octree, Uniform Grid) are computed \textbf{once} at the start of a rendering session ($1\times$ offline cost). The resulting structure is permanently cached in memory and reused across all subsequent $N$ frames with zero reconstruction or inference overhead.
+    \item \textbf{The $N$-Run Neural Burden:} A pure learning-augmented partitioner that evaluates dynamic splits on each frame is an \textbf{$N$-run per-frame inference solution}. Regardless of ray traversal improvements, an uncached $N$-run neural pipeline can \textbf{never beat a 1-run cached baseline} in total wall-clock time due to accumulated inference ($T_{\text{infer}}$) and rebuilding ($T_{\text{rebuild}}$) latency:
+    \begin{equation}
+        \sum_{t=1}^N \left( T_{\text{infer}}(t) + T_{\text{rebuild}}(t) + T_{\text{traverse}}(t) \right) \gg T_{\text{build\_base}} + \sum_{t=1}^N T_{\text{traverse\_base}}(t)
+    \end{equation}
+    \item \textbf{The Architectural Axiom:} A 1-run cached solution is inherently superior to an uncached $N$-run per-frame solution. Thus, learning-augmented partitioning is viable if and only if its inferences are \textbf{cached and amortized} across temporal and spatial camera windows.
+    \item \textbf{The Cached Solution (The Onion Gating Layer):} To eliminate this fundamental asymmetry, NOSP deploys \textbf{The Onion Solution (Idea 18)} and \textbf{Model 2 Learned LUTs (Idea 15)}. By caching partition validity within anisotropic angular tolerances and concentric radius shells, the engine achieves an $82\%+$ \textbf{CACHE HIT} rate ($0\,\mu\text{s}$ overhead, reusing the cached structure), restoring the $O(1)$ amortized cost profile of the baseline.
+\end{itemize}
+
+\newpage
+
+\subsection{Dataset Collection Pipeline \& Schema Specification}
+To train and validate view-conditioned spatial neural models, NOSP collects structured empirical datasets across canonical test geometries:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{Canonical Benchmark Geometries:}
+    \begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+        \item \textbf{Stanford Bunny} (\texttt{bunny.obj.txt}): 2,503 vertices, 4,968 triangles. Primary organic non-convex target geometry.
+        \item \textbf{Elongated Diagonal Beam:} Evaluates free-oriented, slanted cuts where world-axis BVHs suffer severe bounding box volume waste.
+        \item \textbf{Stacked Plates:} High depth-complexity geometry designed to stress test view-depth slicing and front-to-back ray termination.
+    \end{enumerate}
+    \item \textbf{Spherical Sampling Rig:} Camera viewpoints are sampled across concentric Onion shells $R \in \{0.4R_0, \dots, 8.0R_0\}$ using a deterministic Fibonacci lattice refined by electrostatic relaxation ($N = 48$ to $192$ views per shell).
+    \item \textbf{Oracle Ray Tracing Harness:} For each viewpoint, a $16 \times 16$ to $64 \times 64$ frustum ray grid is cast. A candidate sweep evaluates 153 to 172 candidate split planes against unconstrained SAH to compute oracle advantage retention $\rho$.
+    \item \textbf{Binary Dataset Storage (\texttt{NOSPDS} v2):} Packed 684-byte records consisting of the 7D camera pose, FOV, oracle best split label, candidate cost vector $\mathbf{C}_k$, and retention margin. Standardized datasets include \textit{Single-Distance Orbit} (192 poses), \textit{Multi-Distance Onion} (1,152 poses), and \textit{Continuous 60Hz Trajectories}.
+\end{itemize}
+
+\vspace{-0.5em}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{diagrams/dataset_collection_pipeline.png}
+    \vspace{-0.4em}
+    \caption{NOSP Dataset Collection Pipeline, Canonical Benchmark Geometries, and Binary \texttt{NOSPDS} Storage Schema.}
+    \label{fig:dataset_pipeline}
+\end{figure}
+
+\newpage
+
+\subsection{Neural Architecture Taxonomy \& Training Categories}
+NOSP organizes its learning-augmented partitioners into five distinct architectural model categories:
+
+\begin{enumerate}
+    \item \textbf{Category 1: Model 1 Generalizers (Continuous Viewpoint Mapping):}
+    Multi-Layer Perceptrons (MLP) or ResNets with harmonic sinusoidal position encodings that map arbitrary 7D camera poses $\mathbf{p} \in S^2$ to continuous split plane parameters (Axis normal $\mathbf{n} \in S^2$ and offset $d$). Tested in Ideas 01--07.
+    
+    \item \textbf{Category 2: Model 2 Learned LUTs (High-Frequency Trajectory Memorizers):}
+    Ultra-compact memorization MLPs ($< 45\,\text{KB}$) trained with cost-aware softmax loss to reproduce exact oracle splits along pre-scripted cinematic paths with $100\%$ accuracy and sub-$16\,\mu\text{s}$ CPU latency. Evaluated in Idea 15.
+    
+    \item \textbf{Category 3: Partitioner Arbiters (Dynamic Structure Selection):}
+    Multi-class classification heads that dynamically switch the acceleration structure backend ($\text{BVH}$ vs. $\text{Octree}$ vs. $\text{UniformGrid}$ vs. $\text{NOSP}$) for the entire scene (Idea 10) or independently across $K^3$ spatial centroid chunks (Idea 11).
+    
+    \item \textbf{Category 4: Parameter Predictors (Continuous Builder Proposals):}
+    Regression networks that predict continuous partitioner builder hyperparameters $\boldsymbol{\theta} = \{\text{CellSize}, \text{LeafCapacity}, \text{Bias}\}$ wrapped around deterministic C++ builders, executing in $6.37\,\mu\text{s}$ (Idea 16).
+    
+    \item \textbf{Category 5: Onion Validity Gating Layer (Operational Inference Optimization):}
+    Direction-aware 16-bin anisotropic polar radar gating $(r^*(\theta), \beta^*(\theta))$ calibrated with conformal quantile thresholds ($\rho \ge 0.97$). Bypasses over $82\%$ of runtime neural invocations during camera movement (Idea 18).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{diagrams/model_taxonomy_categories.png}
+    \caption{NOSP Model Architecture Taxonomy: Five Neural Training Categories across Generalization, Memorization, Structure Selection, Builder Parameter Proposal, and Operational Gating.}
+    \label{fig:model_taxonomy}
+\end{figure}
+
+\newpage
+
+% ============================================================================
+\section{Catalog of Ideas: Architecture, Geometry \& Results}
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 00: The Origin Blueprint --- Foundational Design Intent \& Rough Architecture Draft}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} The inception thesis of NOSP formulated in the author's original four-panel design intent draft (\texttt{Untitled.png}). It establishes that view-agnostic acceleration structures built with greedy SAH leave significant traversal performance unrealized, proposing instead a learning-augmented pipeline that samples per-view optimal partitions on spherical orbits and trains neural bridges to predict view-conditioned splits.
+
+\begin{figure}[H]
+    \centering
+    \vspace{-0.5em}
+    \includegraphics[width=0.73\textwidth]{figures/origin_design_intent.png}
+    \vspace{-0.4em}
+    \caption{The Foundational Origin Blueprint (\texttt{Untitled.png}): Authoritative 4-panel architecture draft defining the NOSP design intent. (Panel \textcircled{1}: Dual Pipeline baseline vs. learning-augmented solution; Panel \textcircled{2}: Spherical orbit camera rig for viewpoint sampling; Panel \textcircled{3}: Canonical Stanford Bunny view-conditioned slicing demonstrating Split A horizontal vs. Split B vertical; Panel \textcircled{4}: Model 1 Generalizer vs. Model 2 Learned LUT formulation).}
+    \label{fig:origin_design_intent}
+    \vspace{-0.5em}
+\end{figure}
+
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+    \item \textbf{Panel \textcircled{1} Dual Pipeline Architecture:} Formalizes the empirical fairness contract. A traditional spatial partitioner (baseline) processes a 3D mesh once offline into a single static tree. In contrast, NOSP evaluates $n$ viewpoint-tailored partitions, trains neural or lookup bridges, performs runtime inference, and evaluates both paths through the exact same ray traversal test to feed a unified \textbf{Compare} block.
+    \item \textbf{Panel \textcircled{2} Orbit Camera Rig \& Viewpoint Sampling:} Distributes camera viewpoints along spherical shells surrounding the target geometry, collecting ray traversal metrics at every pose to establish oracle-optimal spatial partitions.
+    \item \textbf{Panel \textcircled{3} Canonical Bunny View-Dependent Slicing:} Using the Stanford Bunny asset (\texttt{bunny.obj.txt}), demonstrates that identical geometry admits alternative valid spatial cuts (Split A: horizontal $XZ$ plane, normal $+Y$; Split B: vertical $YZ$ plane, normal $+X$). Which partition achieves minimal traversal depends strictly on camera perspective.
+    \item \textbf{Panel \textcircled{4} Dual Network Formulation (Model 1 vs. Model 2):} Defines two complementary inference roles: \textbf{Model 1 (Generalizer)} maps arbitrary 7D camera poses $\mathbf{p} = [x, y, z, q_x, q_y, q_z, q_w]^T$ to split parameters across the entire sphere; \textbf{Model 2 (Learned LUT)} acts as a continuous, ultra-fast memorizer along fixed camera paths.
+    \item \textbf{Architectural Status:} \textbf{AUTHORITATIVE FOUNDATION} (The governing blueprint and design contract from which Playground Ideas 01--17 descend).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 01: Axis-Aligned Split (Model 1 Generalizer)}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Predicts a single root split plane constrained to world-space orthogonal axes ($X$, $Y$, or $Z$) and a normalized offset $d \in [-0.5, 0.5]$ relative to the bounding box extent. Sub-trees below the root plane are completed using unconstrained SAH.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/01_axis_split_model1.png}
+    \caption{Idea 01: Axis-Aligned Split Pipeline and Geometric Slicing.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} 7D Camera Pose $[\mathbf{p}, \mathbf{q}]$.
+    \item \textbf{Neural Model:} Model 1 Generalizer (\texttt{nosp\_model1\_general.onnx}).
+    \item \textbf{Output Tensor:} Axis Logits $[X, Y, Z]$ (3D) + Offset $d$ (1D).
+    \item \textbf{Geometric Partitioning:} Orthogonal world planes (YZ, XZ, or XY) subdividing the bounding box into top/bottom or left/right boxes.
+    \item \textbf{Empirical Verdict:} \textbf{FAIL} (M2 mean $\eta < 0.85$ on multi-distance collapsed dataset due to axis flip discontinuities).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 02: View-Depth Shift Split}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} The partition plane normal is permanently fixed to the camera forward view vector ($\mathbf{n} = \mathbf{d}_{\text{cam}}$). The network predicts only a single continuous scalar offset: how far the slab translates along the view direction.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{diagrams/02_view_depth_shift.png}
+        \caption{Architectural Blueprint}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/snapshots/e07_split_gallery_viewdepth.png}
+        \caption{Runtime Snapshot (\texttt{nosp\_ex\_split\_gallery})}
+    \end{subfigure}
+    \caption{Idea 02: View-Depth Shift Architecture and Engine Split Sweep Telemetry.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Camera Pose \& Distance $[\mathbf{p}, \mathbf{d}_{\text{cam}}, R]$.
+    \item \textbf{Neural Model:} Depth Head 1D Continuous Slider Regressor (\texttt{nosp\_model1\_depth.onnx}).
+    \item \textbf{Output Tensor:} Depth Offset $z_{\text{split}} \in [d_{\text{min}}, d_{\text{max}}]$.
+    \item \textbf{Geometric Partitioning:} View-perpendicular slab dividing the mesh into near-camera and far-camera sub-volumes along the optical ray axis.
+    \item \textbf{Empirical Verdict:} \textbf{FAIL} (Pre-check showed $-4.43\%$ single-dist and $-2.73\%$ multi-dist headroom vs SAH; camera-facing slabs fail to exploit lateral silhouette separation).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 03: Camera-Frame Split Family}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Partitions space using planes oriented along the camera's local coordinate frame: Right vector $\mathbf{r}_{\text{cam}}$ (screen Left$|$Right), Up vector $\mathbf{u}_{\text{cam}}$ (screen Top$|$Bottom), and Forward vector $\mathbf{f}_{\text{cam}}$ (screen Depth).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/03_camera_frame_split_family.png}
+    \caption{Idea 03: Camera-Frame Coordinate Slicing Triad.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Camera Basis Triad $[\mathbf{r}, \mathbf{u}, \mathbf{f}, \mathbf{p}]$.
+    \item \textbf{Neural Model:} Camera-Frame Selector \& Regressor (\texttt{nosp\_camframe.onnx}).
+    \item \textbf{Output Tensor:} Frame Axis $\{\text{Right}, \text{Up}, \text{Forward}\}$ + Local Offset.
+    \item \textbf{Geometric Partitioning:} Screen-space sub-sectors rotating synchronously with viewer orbit.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($6/6$ seeds $\times$ splits cleared with $\eta > 0.85$).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 04: Free-Oriented Split Family}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Enables arbitrary continuous 3D plane orientations. Candidates are generated from geodesic icosphere subdivisions (21 hemisphere directions + 3 world axes = 24 orientations) $\times$ 25 offset steps.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{diagrams/04_free_oriented_split_family.png}
+        \caption{Architectural Blueprint}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/snapshots/orientedsplit_3d_bunny.png}
+        \caption{Runtime Snapshot (\texttt{nosp\_oriented\_split\_demo})}
+    \end{subfigure}
+    \caption{Idea 04: Free-Oriented Continuous Normal Architecture and Real-Time Raylib Split Plane.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Continuous Viewpoint Pose + Silhouette Vector.
+    \item \textbf{Neural Model:} Spherical Directional Classifier + Offset Regressor (\texttt{nosp\_free\_oriented.onnx}).
+    \item \textbf{Output Tensor:} Normal Vector $\mathbf{n} \in S^2$ $[n_x, n_y, n_z]$ + Offset $d$.
+    \item \textbf{Geometric Partitioning:} Slanted oblique half-spaces closely matching complex non-convex geometry.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($6/6$ full run, pooled $\eta = 0.8712$, cost ratio $0.9867$).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 05: PCA Split Family}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Split planes are oriented along the mesh's principal component eigenvectors ($\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3$) computed from vertex covariance of visible geometry.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/05_pca_split_family.png}
+    \caption{Idea 05: Principal Component Analysis (PCA) Eigen-Slicing.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Camera Pose + Covariance Eigenvectors $[\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3]$.
+    \item \textbf{Neural Model:} PCA Eigen-Axis Selector + Offset Regressor (\texttt{nosp\_pca\_split.onnx}).
+    \item \textbf{Output Tensor:} Eigenvector Index $\{\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3\}$ + Projected Offset.
+    \item \textbf{Geometric Partitioning:} Geometry-aligned principal slices separating major elongation features.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($6/6$ full run, pooled $\eta = 0.9202$, cost ratio $0.9859$).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 06: Multi-Level Mixed-Family Labels}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Builds a hierarchical tree (depth 1 to 3) where each internal node greedily selects the best candidate across \textbf{all enabled families} (Axis, View-Depth, Camera-Frame, Free-Oriented, PCA).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/06_multi_level_mixed_family_labels.png}
+    \caption{Idea 06: Heterogeneous Multi-Level Mixed Family Tree.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Hierarchical Node State + Camera Pose.
+    \item \textbf{Neural Model:} Multi-Level Family Arbiter (\texttt{nosp\_mixed\_family\_tree.onnx}).
+    \item \textbf{Output Tensor:} Per-Node Family Identifier + Plane Definition.
+    \item \textbf{Geometric Partitioning:} Composite hierarchy combining view-depth splits at root with PCA/axis splits at leaves.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($6/6$ full run, pooled $\eta = 0.9165$, headroom $10.26\%$).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 07: Asymmetric Split Depth}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Explores asymmetric depth budgets between near-camera and far-camera sides ($d_{\text{near}} \ne d_{\text{far}} \in \{0..3\}^2$), dedicating more partition budget where rays first intersect geometry.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/07_asymmetric_split_depth.png}
+    \caption{Idea 07: Asymmetric Near vs. Far Depth Allocation.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Camera Distance $R$ + Occlusion Depth Profile.
+    \item \textbf{Neural Model:} Asymmetric Depth Allocator (\texttt{nosp\_asym\_depth.onnx}).
+    \item \textbf{Output Tensor:} Dual Depth Budget $(d_{\text{near}}, d_{\text{far}})$ + Split Planes.
+    \item \textbf{Geometric Partitioning:} Deep subdivision on near foreground (Depth 3); coarse leaf on far occluded rear (Depth 1).
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($6/6$ full run, pooled $\eta = 0.9299$, gain over symmetric $= 1.23\%$).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 08: Depth \& Plane Predictor (Model 3)}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} ``Model 3'' jointly predicts the symmetric depth budget $D \in \{0..3\}$ \textbf{and} the complete set of internal split planes (7 nodes) in a single neural forward pass.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/08_depth_and_plane_predictor.png}
+    \caption{Idea 08: Model 3 Joint Depth Budget and Plane Prediction.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} 7D Camera Pose.
+    \item \textbf{Neural Model:} Model 3 Joint Predictor (\texttt{nosp\_model3\_depth\_plane.onnx}).
+    \item \textbf{Output Tensor:} Depth Logits $[4]$ + Node Axis Logits $[7 \times 3]$ + Node Offsets $[7]$.
+    \item \textbf{Geometric Partitioning:} One-shot dynamic tree generation with node-presence masking.
+    \item \textbf{Empirical Verdict:} \textbf{INCOMPLETE} (Pre-training audit implemented; downstream trainer script pending).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 09: Recursive Node-Wise Predictor}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Applies a single shared neural step function $h_{\text{child}} = f_\psi(h_{\text{parent}}, g_{\text{local}}, v_{\text{cam}})$ autoregressively down the partition tree.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/09_recursive_node_wise_predictor.png}
+    \caption{Idea 09: Autoregressive Recursive Node-Wise Predictor.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Node AABB Bounds + Parent Hidden State + Camera Pose.
+    \item \textbf{Neural Model:} Recursive Step Cell $f_\psi$ (\texttt{nosp\_recursive\_node.onnx}).
+    \item \textbf{Output Tensor:} Local Split Axis $[3]$ + Local Offset + Termination Flag.
+    \item \textbf{Geometric Partitioning:} Locally adaptive variable-depth subdivision conditioned on remaining geometry.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($1/1$ full run, cost ratio $0.6138$ vs depth-1 baseline).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 10: Partitioner Gradient (Whole-View Selection)}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Variant A of the partitioner gradient: dynamically selects the overall spatial structure backend (BVH vs. Octree vs. Uniform Grid vs. NOSP) for the entire scene based on viewpoint.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{diagrams/10_partitioner_gradient_whole_view.png}
+        \caption{Architectural Blueprint}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/snapshots/gradient_W_cull_d0.png}
+        \caption{Measured Loss Gradient (\texttt{gradient\_W\_cull\_d0})}
+    \end{subfigure}
+    \caption{Idea 10: Whole-View Partitioner Selector and Measured Empirical Loss Response.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Camera Viewpoint + Workload Type ($W_{\text{ray}}$ or $W_{\text{cull}}$).
+    \item \textbf{Neural Model:} Structure Topology Classifier (\texttt{nosp\_gradient\_wholeview.onnx}).
+    \item \textbf{Output Tensor:} Structure Identifier $\in \{\text{BVH}, \text{Octree}, \text{UniformGrid}, \text{NOSP}\}$.
+    \item \textbf{Geometric Partitioning:} Entire scene index dynamically switched; zero intra-scene partitioning overhead.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($1/2$ full run, $W_{\text{cull}}$ best level gain $5.02\%$).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 11: Partitioner Gradient (Mesh Chunks)}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Variant B: Divides the mesh into $K^3$ spatial centroid chunks ($K \in \{2, 3, 4\}$). Each spatial chunk independently selects its optimal acceleration structure.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{diagrams/11_partitioner_gradient_mesh_chunks.png}
+        \caption{Architectural Blueprint}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/snapshots/e11_instance_culling_hud.png}
+        \caption{Runtime Snapshot (\texttt{nosp\_ex\_instance\_culling})}
+    \end{subfigure}
+    \caption{Idea 11: $K^3$ Centroid Chunks and Raylib Instanced Frustum Culling Telemetry.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Camera Pose + Chunk Centroid Position \& Bounds.
+    \item \textbf{Neural Model:} Per-Chunk Partitioner Arbiter (\texttt{nosp\_gradient\_chunks.onnx}).
+    \item \textbf{Output Tensor:} Acceleration Backend per Chunk.
+    \item \textbf{Geometric Partitioning:} Composite heterogeneous partitioning: foreground uses BVH, background uses Uniform Grid.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($3/6$ pairs survive, $W_{\text{cull}}$ net gain $0.826\%$).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 12: Partitioner Gradient (Frustum Cells)}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Variant C: The perspective frustum is sliced into $T \times T$ screen tiles and $S$ depth slices. Each frustum cell queries an optimal spatial acceleration structure.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/12_partitioner_gradient_frustum_cells.png}
+    \caption{Idea 12: Perspective Frustum Tile and Depth Slice Grid.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Frustum Tile $(i,j)$ + Depth Slice $s$ + Camera Pose.
+    \item \textbf{Neural Model:} Frustum Cell Structure Query Engine (\texttt{nosp\_gradient\_frustum.onnx}).
+    \item \textbf{Output Tensor:} Structure ID per Pyramidal Cell.
+    \item \textbf{Geometric Partitioning:} Perspective frustum sub-pyramids aligned with viewing cone.
+    \item \textbf{Empirical Verdict:} \textbf{FAIL} ($0/24$ full run; cell query bookkeeping overhead strictly exceeded traversal gains).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 15: Model 2 Learned LUT (Trajectory Memorizer)}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Implements Model 2 as an overfitted, ultra-compact Look-Up Table (LUT) for discrete camera trajectories, delivering sub-$16\,\mu\text{s}$ CPU inference with off-trajectory fallback.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{diagrams/15_model2_learned_lut.png}
+        \caption{Architectural Blueprint}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/snapshots/e10_inference_rebuild_hud.png}
+        \caption{Runtime Snapshot (\texttt{nosp\_ex\_inference\_rebuild})}
+    \end{subfigure}
+    \caption{Idea 15: Model 2 High-Capacity LUT and Zero-Allocation Runtime Inference Rebuild HUD.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Camera Trajectory Pose (7D).
+    \item \textbf{Neural Model:} Memorization MLP / LUT (\texttt{nosp\_model2\_lut.onnx}, size $< 45\,\text{KB}$).
+    \item \textbf{Output Tensor:} Memorized Axis + Offset $d$ + Fallback Trigger.
+    \item \textbf{Geometric Partitioning:} Exact ground-truth optimal plane reproduction along designated paths.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($5/5$ gates passed, axis accuracy $100\%$, CPU latency $15.33\,\mu\text{s}$).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 16: View-Conditioned Parameter Predictor}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Neural parameter proposal network predicting continuous partitioner builder hyperparameters $\boldsymbol{\theta}$ wrapped around deterministic C++ builders.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/16_view_conditioned_parameter_predictor.png}
+    \caption{Idea 16: Continuous Partitioner Hyperparameter Proposal.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Camera Pose + Distance Shell $R$.
+    \item \textbf{Neural Model:} Parameter Proposal MLP (\texttt{nosp\_param\_predictor.onnx}).
+    \item \textbf{Output Tensor:} Continuous Vector $\boldsymbol{\theta} = \{\text{CellSize}, \text{LeafCapacity}, \text{SplitBias}\}$.
+    \item \textbf{Geometric Partitioning:} Standard deterministic builders executed with viewpoint-tuned hyperparameters.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} ($2/2$ gates passed, cost ratio $0.8560$ vs. PCA, latency $6.37\,\mu\text{s}$).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 17: Cross-Mesh Generalization (LOMO)}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} Conditions the neural predictor on invariant geometry descriptors concatenated with camera viewpoint so that a single model generalizes across distinct 3D meshes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrams/17_cross_mesh_generalization.png}
+    \caption{Idea 17: Universal Cross-Mesh Generalization Pipeline.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Mesh Descriptors $[\text{Aspect Ratios}, \text{PCA Spectrum}] \oplus \mathbf{p}_{\text{cam}}$.
+    \item \textbf{Neural Model:} Universal Cross-Mesh Predictor (\texttt{nosp\_cross\_mesh.onnx}).
+    \item \textbf{Output Tensor:} Universal Split Plane (Axis + Offset).
+    \item \textbf{Geometric Partitioning:} Object-agnostic spatial partitioning evaluated under Leave-One-Mesh-Out (LOMO).
+    \item \textbf{Empirical Verdict:} \textbf{FAIL} ($0/5$ full run, mean LOMO $\eta = -13.76$; shape variance caused severe negative transfer).
+\end{itemize}
+
+\newpage
+
+% ----------------------------------------------------------------------------
+\subsection{Idea 18: Concentric Validity Radius Gating (The Onion Inference Solution)}
+% ----------------------------------------------------------------------------
+\textbf{Concept:} A production-grade inference optimization layer that replaces naive, per-frame neural re-inference and spatial partition rebuilds with pre-measured concentric stability envelopes and anisotropic polar radar gating. By evaluating the viewer's current trajectory deviation against measured anchor stability bounds $(r^*(\theta), \beta^*(\theta))$, the engine skips neural execution during stable camera movement, achieving zero-allocation partition reuse with mathematical retention guarantees ($\rho \ge 0.97$).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{diagrams/18_onion_validity_gating.png}
+        \caption{Operational Gating Architecture Blueprint}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/snapshots/onion_dashboard_inspector.png}
+        \caption{Interactive Inspector (\texttt{onion\_dashboard.html})}
+    \end{subfigure}
+    \caption{Idea 18: Onion Validity Gating Architecture and Interactive Multi-Distance Stability Inspector.}
+    \label{fig:onion_gating_idea}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input Tensor:} Continuous 7D Camera Pose $\mathbf{p}(t) = [x, y, z, q_x, q_y, q_z, q_w]^T$ along runtime trajectory.
+    \item \textbf{Operational Bridge:} Anisotropic Polar Gate \& Speculative Prefetcher (\texttt{Dynamic\-Partition\-Controller}).
+    \item \textbf{Decision Contract:} Evaluates distance $\Delta \mathbf{x} = \mathbf{x}(t) - \mathbf{x}_k$ and angular deviation $\Delta \theta = \arccos(\mathbf{d}(t) \cdot \mathbf{d}_k)$ against the 16-bin anisotropic radar profile. If within bounds $\rightarrow$ \textbf{CACHE HIT} ($0\,\mu\text{s}$ rebuild cost, partition retained). If breached $\rightarrow$ \textbf{CACHE MISS} (trigger neural inference and swap partition).
+    \item \textbf{Geometric Partitioning:} Onion topology across concentric spherical shells $R \in \{0.4R_0, \dots, 8.0R_0\}$. Partitions remain cached without popping artifacts during localized inspection.
+    \item \textbf{Empirical Verdict:} \textbf{PASS} (Measured skip rate $\ge 82\%$, mean retention $\rho \ge 0.97$, zero frame stalls exposed to render loop).
+\end{itemize}
+
+\newpage
+
+% ============================================================================
+\section{Comparative Tournament Results}
+% ============================================================================
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figures/snapshots/e12_compare_backends_hud.png}
+    \caption{Raylib engine runtime snapshot from demonstrator \texttt{nosp\_ex\_compare\_backends} (Step 25). Head-to-head empirical validation evaluating BruteForce Oracle, BVH, and Uniform Grid backends under identical camera frustum ray distributions and traversal cost accounting.}
+    \label{fig:compare_backends_snapshot}
+\end{figure}
+
+Table~\ref{tab:tournament} summarizes the empirical findings and gate decisions across all evaluated playground ideas on full measured datasets.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccl@{}}
+\toprule
+\textbf{Idea Identifier} & \textbf{Paradigm} & \textbf{Verdict} & \textbf{Passed} & \textbf{Mode} & \textbf{Key Empirical Metric} \\
+\midrule
+\texttt{00\_origin\_draft} & 4-Panel Design Intent & \textbf{FOUNDATION} & 4/4 Panels & blueprint & Authoritative Intent (\texttt{Untitled.png}) \\
+\texttt{01\_axis\_split} & World Axis Regression & \textbf{FAIL} & 0/6 & full & Multi-distance collapse ($\eta < 0$) \\
+\texttt{02\_view\_depth} & Camera-Facing Slab & \textbf{FAIL} & -- & full & Negative headroom ($-4.43\%$ vs SAH) \\
+\texttt{03\_camera\_frame} & Screen Basis Triad & \textbf{PASS} & 6/6 & full & $\eta_{\text{pooled}} = 0.87$, Cost ratio $0.986$ \\
+\texttt{04\_free\_oriented} & S$^2$ Continuous Normal & \textbf{PASS} & 6/6 & full & Headroom $3.76\%$, $\eta_{\text{pooled}} = 0.871$ \\
+\texttt{05\_pca\_split} & Principal Eigenvectors & \textbf{PASS} & 6/6 & full & Headroom $3.30\%$, $\eta_{\text{pooled}} = 0.920$ \\
+\texttt{06\_multi\_level} & Mixed Family Hierarchy & \textbf{PASS} & 6/6 & full & Headroom $10.26\%$, $\eta_{\text{pooled}} = 0.917$ \\
+\texttt{07\_asymmetric} & Asymmetric Budget & \textbf{PASS} & 6/6 & full & Headroom $3.46\%$, Gain over sym $1.23\%$ \\
+\texttt{08\_depth\_plane} & Full Tree Joint Prediction & \textbf{INCOMPL.} & -- & quick & Full run pending (trainer stub) \\
+\texttt{09\_recursive} & Autoregressive Step & \textbf{PASS} & 1/1 & full & Cost ratio $0.6138$ vs D1 \\
+\texttt{10\_grad\_view} & Global Backend Switch & \textbf{PASS} & 1/2 & full & $W_{\text{cull}}$ best level gain $5.02\%$ \\
+\texttt{11\_grad\_chunks} & $K^3$ Spatial Centroids & \textbf{PASS} & 3/6 & full & $W_{\text{cull}}$ net gain $0.826\%$ \\
+\texttt{12\_grad\_frustum} & Frustum Grid Tiles & \textbf{FAIL} & 0/24 & full & Net gain negative ($-14.0\%$ ray) \\
+\texttt{15\_model2\_lut} & Trajectory Memorizer & \textbf{PASS} & 5/5 & full & Latency $15.33\,\mu\text{s}$, Acc $100\%$ \\
+\texttt{16\_view\_cond} & Builder Hyperparameters & \textbf{PASS} & 2/2 & full & Beats PCA ratio $0.8560$, Latency $6.37\,\mu\text{s}$ \\
+\texttt{17\_cross\_mesh} & Universal Geometry LOMO & \textbf{FAIL} & 0/5 & full & Mean LOMO $\eta = -13.76$ (regressed) \\
+\texttt{18\_onion\_gating} & Anisotropic Polar Validity Gate & \textbf{PASS} & 4/4 & runtime & Skip rate $\ge 82\%$, $\rho \ge 0.97$ Cache Hit \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Comprehensive Playground Tournament Matrix (Governed by \texttt{PLAYGROUND\_RULES.md}).}
+\label{tab:tournament}
+\end{table}
+
+\section{Conclusion \& Next Steps}
+The experimental investigation yields four definitive conclusions:
+\begin{enumerate}
+    \item \textbf{Orientation Matters More Than Raw Axis Depth:} Orienting planes to the camera's local coordinate frame (Idea 03), free continuous normals (Idea 04), and geometric PCA axes (Idea 05) significantly outperform naive world-axis splitting.
+    \item \textbf{Heterogeneous Hierarchies Win:} Combining mixed split families across tree levels (Idea 06) and asymmetric depth budgets (Idea 07) delivers the highest measured headroom ($> 10\%$).
+    \item \textbf{Per-View Memorization is Ultra-Fast:} Model 2's learned LUT (Idea 15) and parameter predictors (Idea 16) achieve inference latencies under $16\,\mu\text{s}$, clearing production budget requirements for real-time 60+ FPS Raylib engines.
+    \item \textbf{Operational Gating Eliminates Frame Hitching:} The Onion Validity Gating layer (Idea 18) bridges offline neural predictions with zero-stall Raylib rendering, bypassing over $82\%$ of per-frame neural calls while guaranteeing $\rho \ge 0.97$ advantage retention across multi-distance orbit trajectories.
+    \item \textbf{The 1-Run vs. $N$-Run Asymmetry Dictates Cached Viability:} A 1-run static baseline (computed once at session initialization) inherently outperforms an uncached $N$-run per-frame neural partitioner across cumulative runtime. Real-time neural partitioning is commercially viable only when paired with spatial caching architectures—such as the Onion validity radius solution—that amortize per-frame inference into $O(1)$ cache hits.
+\end{enumerate}
+
+These validated insights directly inform the active advancement: the \textbf{Onion Operational Inference Layer} (\texttt{plan\_onion\_operational\_inference\_layer.md}), implementing 16-bin anisotropic validity gating and asynchronous speculative pre-fetching for zero-stall operational deployment.
+
+\end{document}

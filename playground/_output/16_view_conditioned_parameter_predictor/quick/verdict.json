@@ -1,32 +1,66 @@
 {
   "idea": "16_view_conditioned_parameter_predictor",
-  "verdict": "PASS",
-  "exit_code": 0,
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
   "gate": "NOSP-oriented beats AA-SAH and PCA (cost ratio <= 1.00), inference latency < 0.1 ms, and view-smoothness regularized.",
-  "passed": 2,
-  "total": 2,
-  "key_metrics": {
-    "pca_lambda_max": 9.5991,
-    "pca_lambda_2": 0.0254,
-    "final_train_loss": 0.9175,
-    "final_val_loss": 1.8628,
-    "val_loss_normal": 0.8364,
-    "val_loss_offset": 0.0609,
-    "onnx_size_bytes": 219838,
-    "mean_cost_aa_sah": 235.547,
-    "mean_cost_median": 288.05,
-    "mean_cost_pca": 273.085,
-    "mean_cost_oracle": 230.835,
-    "mean_cost_nosp": 248.338,
-    "nosp_vs_aa_ratio": 1.0543,
-    "nosp_vs_pca_ratio": 0.9094,
-    "beats_aa_percent": 50.0,
-    "beats_pca_percent": 90.0,
-    "inference_latency_us": 5.09
-  },
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
   "mode": "quick",
   "dataset": null,
-  "report": "reports/five_baseline_report.md",
-  "detail": "nosp_vs_pca=0.9094 (pass=True), nosp_vs_aa=1.0543, latency=5.09us (pass=True)",
-  "finished_utc": "2026-09-29T06:11:44+00:00"
+  "report": null,
+  "detail": "stage 'dataset' not implemented yet: bunny dataset with free-oriented candidate costs MEASURED in C++ (free-oriented-split-family, family 3); generated point clouds are forbidden (rule 9)",
+  "finished_utc": "2026-10-10T19:52:31+00:00",
+  "provenance": {
+    "flow_sha256": "593a8b3a0b51d2e01e32be35f1fefac5e77d39d6fd7e30374fb8fc9d5148fbfe",
+    "shared_sha256": "6124c8ba47ef077cff67c14a2bccec6f7d86bd89bcbba28e37bdae5dd54b30f0",
+    "git_commit": "d2d58841f2932217c2f5b9b1f0f3e6a2ce787507",
+    "git_dirty": true,
+    "binaries": [],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "ff0053f711e8b04ce13cdba4199f61ff6753b7c5ed1e6042d321f082fb77ab35",
+        "finished_utc": "2026-10-10T19:52:30+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "nosp_vs_aa_ratio",
+          "op": "<=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "nosp_vs_pca_ratio",
+          "op": "<=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "inference_latency_us",
+          "op": "<",
+          "threshold": 100.0
+        }
+      ],
+      "quantifier_phrase": "NOSP-oriented beats AA-SAH and PCA",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "AA-SAH and PCA-oriented splits on the same views",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "every run: nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100"
+    },
+    "units": {
+      "views": 20,
+      "seeds": null
+    },
+    "predictions": []
+  }
 }

@@ -26,7 +26,9 @@ for p in (str(_shared), str(_training)):
         sys.path.insert(0, p)
 
 import flow_common as fc  # noqa: E402
-from pipeline import Context, GateFailed, Params, Pipeline, Stage  # noqa: E402
+from gate_spec import RUN_UNIT, Criterion, GateSpec  # noqa: E402
+import stages as S  # noqa: E402
+from pipeline import Context, Incomplete, Params, Pipeline, Stage  # noqa: E402
 import model2_learned_lut as m2  # noqa: E402
 
 try:
@@ -40,6 +42,19 @@ GATE_DESCRIPTION = (
     "LUT Memorization: axis accuracy > 99.5%, offset MAE < 0.005, "
     "ONNX size < 2MB, latency < 0.02ms, and off-trajectory fallback triggers"
 )
+
+# One run, five conditions, operators exactly as declared above (the code before
+# 2026-10-10 used >= / <= for accuracy and MAE; the declared text is binding).
+GATE_SPEC = GateSpec(
+    quantifier="every", unit=RUN_UNIT,
+    criteria=(Criterion("axis_accuracy", ">", 0.995),
+              Criterion("offset_mae", "<", 0.005),
+              Criterion("file_size_mb", "<", 2.0),
+              Criterion("mean_latency_ms", "<", 0.02),
+              Criterion("probe_passed", ">=", 1)),
+    quantifier_phrase="LUT Memorization:",
+    min_units=1, model_scored=True, min_seeds_full=1,
+    baseline="memorization thresholds (no competing structure)")
 
 
 # ---------------------------------------------------------------------------
@@ -59,9 +74,10 @@ def stage_dataset(ctx: Context) -> Dict[str, Any]:
         path = Path(ctx.dataset_override)
     elif cached_file.is_file():
         path = cached_file
-    elif (fc.REPO / ".ignore" / "benchmark_results" / "bunny_dataset_singleshell_1x.nospds").is_file():
-        path = fc.REPO / ".ignore" / "benchmark_results" / "bunny_dataset_singleshell_1x.nospds"
     else:
+        # Only the dataset these parameters name. (Before 2026-10-10 a missing cache
+        # silently fell back to .ignore/benchmark_results/bunny_dataset_singleshell_1x,
+        # a different dataset; audit_20261010-154335.)
         path = fc.ensure_dataset(
             cached_file,
             views=p["views"],
@@ -77,10 +93,10 @@ def stage_dataset(ctx: Context) -> Dict[str, Any]:
 def stage_trajectory(ctx: Context) -> Dict[str, Any]:
     ds_path = ctx.out.get("dataset")
     views = ctx.p["views"]
-    if ds_path and Path(ds_path).is_file():
-        traj = m2.extract_trajectory_from_dataset(ds_path, max_views=views)
-    else:
-        traj = m2.generate_synthetic_trajectory(num_views=views, seed=ctx.p["datagen_seed"])
+    if not (ds_path and Path(ds_path).is_file()):
+        # Rule 9: a missing input is INCOMPLETE, never a synthetic stand-in.
+        raise Incomplete(f"no measured dataset at {ds_path!r}; synthetic trajectories are forbidden")
+    traj = m2.extract_trajectory_from_dataset(ds_path, max_views=views)
 
     traj_file = ctx.stage_dir / "trajectory.npz"
     np.savez(
@@ -201,16 +217,14 @@ def stage_summary(ctx: Context) -> Dict[str, Any]:
     p = ctx.out["probe_result"]
     b = ctx.out["budget_result"]
 
-    gate_acc = bool(v["axis_accuracy"] >= m2.MEMORIZATION_ACCURACY_THRESHOLD)
-    gate_mae = bool(v["offset_mae"] <= m2.MEMORIZATION_OFFSET_MAE_THRESHOLD)
-    gate_probe = bool(p["probe_passed"])
-    gate_size = bool(b["passed_size_budget"])
-    gate_lat = bool(b["passed_latency_budget"])
-
-    checks = [gate_acc, gate_mae, gate_probe, gate_size, gate_lat]
-    passed_count = sum(checks)
-    total_checks = len(checks)
-    verdict_passed = (passed_count == total_checks)
+    row = {"unit": "run", "axis_accuracy": v["axis_accuracy"], "offset_mae": v["offset_mae"],
+           "probe_passed": bool(p["probe_passed"]), "file_size_mb": b["file_size_mb"],
+           "mean_latency_ms": b["mean_latency_ms"]}
+    result = GATE_SPEC.evaluate([row])
+    gate_acc, gate_mae, gate_probe, gate_size, gate_lat = (c.holds(row) for c in GATE_SPEC.criteria)
+    passed_count = sum([gate_acc, gate_mae, gate_probe, gate_size, gate_lat])
+    total_checks = len(GATE_SPEC.criteria)
+    verdict_passed = result.verdict == "PASS"
 
     report_lines = [
         f"# Idea 15 — Model 2: Learned LUT Gate Summary ({ctx.mode} run)",
@@ -244,13 +258,8 @@ def stage_summary(ctx: Context) -> Dict[str, Any]:
     report_path.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
     print("\n".join(report_lines))
 
-    return ctx.decide(
-        "PASS" if verdict_passed else "FAIL",
-        passed=passed_count,
-        total=total_checks,
-        report=report_path.relative_to(ctx.root).as_posix(),
-        detail=f"{passed_count}/{total_checks} gates cleared",
-    )
+    return ctx.decide_gate(result, report=report_path.relative_to(ctx.root).as_posix(),
+                           note=f"{passed_count}/{total_checks} criteria cleared")
 
 
 # ---------------------------------------------------------------------------
@@ -260,6 +269,7 @@ def stage_summary(ctx: Context) -> Dict[str, Any]:
 PIPE = Pipeline(
     IDEA,
     gate=GATE_DESCRIPTION,
+    gate_spec=GATE_SPEC,
     params=Params(
         common=dict(
             shells="0.4,0.6,1,2,4,8",
@@ -288,7 +298,13 @@ PIPE = Pipeline(
         Stage("trajectory", stage_trajectory, "orbit trajectory extraction"),
         Stage("train_lut", stage_train_lut, "exact memorization training"),
         Stage("verify_lut", stage_verify_lut, "LUT memorization verification"),
-        Stage("probe", stage_probe, "off-trajectory perturbation probe"),
+        # VOID 2026-10-10 (audit_20261010-154335): the old probe priced perturbed poses
+        # with the cost tables measured at the UNperturbed poses, and its fallback fired
+        # by a distance formula whatever the model did. A real probe needs costs measured
+        # at the perturbed poses (C++ rebuild + rays, nosp_pred_eval).
+        S.not_implemented("probe", "off-trajectory probe with costs MEASURED at the perturbed "
+                                   "poses (nosp_pred_eval on perturbed views); see "
+                                   "audit_20261010-154335"),
         Stage("budget", stage_budget, "size & latency budget check"),
         Stage("summary", stage_summary, "gate evaluation & verdict"),
     ],

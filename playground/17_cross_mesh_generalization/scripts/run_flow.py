@@ -30,10 +30,19 @@ if str(REPO / "tools" / "training") not in sys.path:
 import cross_mesh_model as cmm  # noqa: E402
 import flow_common as fc  # noqa: E402
 import geometry_descriptors as gd  # noqa: E402
+from gate_spec import RUN_UNIT, Criterion, GateSpec  # noqa: E402
 from pipeline import Context, Params, Pipeline, Stage  # noqa: E402
 
 REQUIRED_ETA = 0.20
 MAX_COST_RATIO = 1.05
+
+# Declared gate: mean LOMO eta over the 5 held-out-mesh folds; all 5 folds must exist.
+GATE_SPEC = GateSpec(
+    quantifier="every", unit=RUN_UNIT,
+    criteria=(Criterion("mean_lomo_mean_eta", ">=", REQUIRED_ETA), Criterion("folds", ">=", 5)),
+    quantifier_phrase="across 5 held-out meshes",
+    min_units=1, model_scored=True, min_seeds_full=1,
+    baseline="SAH (eta = 0) and the per-view oracle (eta = 1) on each held-out mesh")
 
 CANONICAL_MESHES = {
     "bunny": REPO / "external" / "3d" / "bunny.obj.txt",
@@ -194,9 +203,12 @@ def lomo_summary_stage(name: str = "summary") -> Stage:
         passed_folds = sum(1 for f in fold_metrics_data if f["eta_pooled"] >= REQUIRED_ETA and f["cost_ratio"] <= MAX_COST_RATIO)
         total_folds = len(fold_metrics_data)
 
-        # Gate criterion: mean LOMO efficiency ratio >= REQUIRED_ETA and cost ratio <= MAX_COST_RATIO
-        passes_gate = (mean_eta >= REQUIRED_ETA or eta_pooled >= REQUIRED_ETA) and cost_ratio <= MAX_COST_RATIO
-        verdict = "PASS" if passes_gate else "FAIL"
+        # Gate as declared: mean LOMO eta >= REQUIRED_ETA across the 5 held-out meshes.
+        # (Before 2026-10-10 the code also passed on pooled eta alone and added an
+        # undeclared cost-ratio bound; both are reported, neither decides.)
+        result = GATE_SPEC.evaluate([{"unit": "run", "mean_lomo_mean_eta": mean_eta,
+                                      "folds": total_folds}])
+        verdict = result.verdict
 
         # Generate markdown report
         lines = [
@@ -272,13 +284,9 @@ def lomo_summary_stage(name: str = "summary") -> Stage:
         print(f"\nReport written to:\n  {report_path}\n  {tracked_report}")
 
         detail_msg = f"LOMO across 5 meshes: mean_eta={mean_eta:.4f}, pooled_eta={eta_pooled:.4f}, cost_ratio={cost_ratio:.4f}"
-        return ctx.decide(
-            verdict,
-            passed=passed_folds,
-            total=total_folds,
-            report="reports/lomo_summary.md",
-            detail=detail_msg,
-        )
+        return ctx.decide_gate(result, report="reports/lomo_summary.md",
+                               note=f"{detail_msg}; folds clearing eta_pooled >= {REQUIRED_ETA} "
+                                    f"and cost_ratio <= {MAX_COST_RATIO}: {passed_folds}/{total_folds}")
 
     return Stage(name, fn, "Compile LOMO summary report and decide verdict")
 
@@ -289,6 +297,7 @@ def lomo_summary_stage(name: str = "summary") -> Stage:
 PIPE = Pipeline(
     IDEA,
     gate=f"Cross-mesh generalization: mean LOMO eta >= {REQUIRED_ETA} across 5 held-out meshes",
+    gate_spec=GATE_SPEC,
     params=Params(
         common=dict(seed=1337),
         full=dict(views=80, rays=32, epochs=20, batch_size=64),

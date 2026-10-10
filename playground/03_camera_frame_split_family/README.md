@@ -1,6 +1,6 @@
 # 03_camera_frame_split_family
 
-**Status: RUNNABLE — pipeline stages 1-6 fully implemented.**
+**Status: VOID (fake data, PLAYGROUND_RULES.md rule 9) — verdict withdrawn 2026-10-10; rebuild: plan_fake_data_idea_03.md**
 
 **Idea:** Score planes whose normals are the camera's **right** (screen left|right), **up** (screen top|bottom) and **forward** (depth) vectors, 3 × 25 offsets over the centroid range.
 
@@ -15,9 +15,13 @@ run_all.bat [--quick] [--dataset P]
 
 | Step | Status |
 |---|---|
-| 1. dataset (multi-distance bunny) | implemented |
-| 2. camera-frame headroom audit | implemented → `02_audit/camera_frame_audit.md` |
-| 3. re-audit, go/no-go | implemented → `03_reaudit/reaudit_report.md` |
-| 4. train camera-frame predictor (3 seeds x 2 splits) | implemented → `04_train/` |
-| 5. M2-style eval gate | implemented → `05_eval/` |
-| 6. summary & verdict | implemented → `06_summary/m2_gate_summary.md` |
+Only the dataset stage is real. The other five stages are `not_implemented` and end the run INCOMPLETE (exit 3). The earlier PASS/FAIL verdicts were computed from invented costs; they are kept as `verdict.voided-20261010*.json` and must not be cited.
+
+| Step | Status |
+|---|---|
+| 1. dataset (multi-distance bunny) | real (shared cache) |
+| 2. camera-frame headroom audit | NOT IMPLEMENTED — needs `camera-frame-split-family` and `nosp_datagen --families` |
+| 3. re-audit, go/no-go | NOT IMPLEMENTED |
+| 4. train camera-frame predictor (3 seeds x 2 splits) | NOT IMPLEMENTED — needs the ONNX export and `nosp_pred_eval` |
+| 5. M2-style eval gate | NOT IMPLEMENTED — needs `nosp_pred_eval` |
+| 6. summary & verdict | NOT IMPLEMENTED |
