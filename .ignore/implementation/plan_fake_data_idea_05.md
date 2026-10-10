@@ -1,0 +1,53 @@
+# Plan: Rebuild idea 05 (PCA split family) on measured data
+
+- **Feature:** `fake-data-idea-05`
+- **Plan Status:** 🟡 Planned
+- **Written:** 2026-10-10
+- **Parent:** `plan_playground_fake_data_purge.md` (shared evaluator `nosp_pred_eval`, CSV contract v1, shared stages, void protocol)
+- **Playground:** `playground/05_pca_split_family/`
+- **Depends on:** `split-family-registry`, `pca-split-family` (family 4: 3 principal axes × 25 offsets, frame-stability flag; `PcaFrame`, `PCAOrientedIndex`), parent Stage 2 Items 2–3
+- **Target files:** `playground/05_pca_split_family/scripts/run_flow.py`, `.../scripts/model.py` (new), `.../README.md`
+- **Architectural references:** `architectural_solution.md` §3.1, §3.2; `plan_pca_split_family.md`
+
+## 1. Problem & scope
+
+Current flow (verdict on disk: full PASS, VOID):
+- `run_flow.py:50` audit = measured axis headroom `+ np.where(shells 1-4, 2.8, 0.6)`. PCA planes are never built.
+- `run_flow.py:157` random axes when torch is missing.
+- `run_flow.py:197` "model cost" = `opt + (sah - opt) * (0.10 + 0.05 * randn)` → PASS by construction.
+
+Property of this family: the PCA frame is a property of the **mesh**, not of the view. Root-level PCA planes are therefore the same for every pose, and any per-view gain must come from the offset and axis choice. The best constant (axis, t) baseline is the decisive comparison here.
+
+**Non-goals:** no per-node PCA below the root (that belongs to idea 06); no gate change.
+
+## 2. Gate (declared, unchanged)
+
+*"PCA headroom >= 1 % over SAH (audit), then a trained PCA predictor clearing mean eta >= 0.85 on 3 seeds x 2 splits"*. G1/G2 read as in idea 03 (mean η against the family-4 oracle). Pooled η, costRatio and the best-constant row are reported.
+
+## 3. Stages of the rebuilt flow
+
+| # | Stage | Source |
+|---|---|---|
+| 1 | `S.datagen()` with `--families axis,pca` | `nosp_datagen` |
+| 2 | `audit` | `.nospfam` family-4 costs vs `sahCost` per shell; the frame-stability flag (near-equal eigenvalues) is reported, and unstable-frame meshes are flagged in the report header |
+| 3 | `reaudit` | G1 |
+| 4 | `train` | labels = family-4 best params (pcaAxis 0..2, t). Missing torch → `Incomplete` |
+| 5 | `export` | ONNX + stats |
+| 6 | `S.onnx_predictions("root", SPLITS)` | rows `viewId,4,pcaAxis,t,0,0` |
+| 7 | `S.measured_eval(0.85, SPLITS, ...)` | `nosp_pred_eval`: family-4 `PlaneFromParams` → `BuildWithSplit` → trace |
+| 8 | `baselines` | best constant (pcaAxis, t) from train views, scored on held-out views |
+| 9 | `summary` | `ctx.decide` from stage 7–8 JSON |
+
+## 4. Verification
+
+- V1: quick run exits 3 with the owner id while family 4 or `nosp_pred_eval` is missing.
+- V2: lint green for this folder.
+- V3: label params reproduce `bestCost` exactly through `nosp_pred_eval` (16-view spot check).
+- V4: the same params give the same plane for two different poses (mesh-fixed frame), checked on the `_views.csv` plane dump.
+- V5: full run only after asking the user.
+
+## 5. Acceptance
+
+1. All costs from built-and-traced PCA trees; the model-vs-best-constant gap is printed beside G2.
+2. Lint green; no clip; regressions counted.
+3. README VOID until a fresh full run.
