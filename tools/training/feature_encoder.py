@@ -60,6 +60,8 @@ def encode_pose_numpy(
         py = py.reshape(1)
         pz = pz.reshape(1)
         fov = fov.reshape(1)
+    elif fov.shape != px.shape:
+        fov = np.broadcast_to(fov, px.shape)
 
     r_bound = max(float(bounding_radius), 1e-6)
 

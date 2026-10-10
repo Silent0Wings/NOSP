@@ -112,6 +112,13 @@ public:
                                                 const BuildConfig& cfg,
                                                 BuildArena& arena);
 
+    /// In-place overload writing into caller-owned FlatBVH to reuse capacity.
+    static void BuildWithSplit(std::span<const Triangle> tris,
+                               const SplitPlane& rootPlane,
+                               const BuildConfig& cfg,
+                               BuildArena& arena,
+                               FlatBVH& outBvh);
+
     /// One forced internal node of a depth-`D` tree, addressed by PREORDER index
     /// of a full binary tree: node \p i has children 2i+1 (the LOWER side of
     /// node i's plane along its axis) and 2i+2 (the UPPER side). Budget `D`

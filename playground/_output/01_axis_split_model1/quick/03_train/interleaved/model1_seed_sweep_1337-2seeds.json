@@ -4,43 +4,43 @@
     2024
   ],
   "axis_accuracy": {
-    "mean": 0.3541666666666667,
-    "std": 0.0625,
-    "min": 0.2916666666666667,
-    "max": 0.4166666666666667
+    "mean": 0.27083333333333337,
+    "std": 0.020833333333333343,
+    "min": 0.25,
+    "max": 0.2916666666666667
   },
   "offset_mae": {
-    "mean": 0.16548428932825726,
-    "std": 0.0053762594858805385,
-    "min": 0.1601080298423767,
+    "mean": 0.16774439315001172,
+    "std": 0.003116155664126083,
+    "min": 0.16462823748588562,
     "max": 0.17086054881413779
   },
   "expected_cost_ratio": {
-    "mean": 1.0578301350275676,
-    "std": 0.0010019540786743164,
+    "mean": 1.1239238182703655,
+    "std": 0.06709563732147217,
     "min": 1.0568281809488933,
-    "max": 1.058832089106242
+    "max": 1.1910194555918376
   },
   "passing_seeds": 0,
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\interleaved\\model1_generalizer_20261009-043317",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\interleaved\\model1_generalizer_20260929-032111",
       "epochs": 3,
       "best_epoch": 1,
       "passed": false,
       "failures": [
-        "axis accuracy 0.4167 is not > 0.90",
-        "offset MAE 0.1601 is not < 0.05"
+        "axis accuracy 0.2500 is not > 0.90",
+        "offset MAE 0.1646 is not < 0.05"
       ],
-      "axis_accuracy": 0.4166666666666667,
-      "offset_mae": 0.1601080298423767,
-      "expected_cost_ratio": 1.058832089106242,
-      "oracle_cost_ratio": 1.0392642815907795
+      "axis_accuracy": 0.25,
+      "offset_mae": 0.16462823748588562,
+      "expected_cost_ratio": 1.1910194555918376,
+      "oracle_cost_ratio": 1.0417657693227131
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\interleaved\\model1_generalizer_20261009-043318",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\interleaved\\model1_generalizer_20260929-032111_2",
       "epochs": 3,
       "best_epoch": 3,
       "passed": false,
@@ -51,7 +51,7 @@
       "axis_accuracy": 0.2916666666666667,
       "offset_mae": 0.17086054881413779,
       "expected_cost_ratio": 1.0568281809488933,
-      "oracle_cost_ratio": 1.039999008178711
+      "oracle_cost_ratio": 1.0399991671244304
     }
   ]
 }

@@ -111,6 +111,72 @@ SplitPredictor* DynamicPartitionController::ActivePredictor() noexcept {
     return nullptr; // BaselineSAH: never consult a predictor
 }
 
+bool DynamicPartitionController::RunPredictor(SplitPredictor* predictor, const Camera3D& camera) {
+    const std::size_t dim = FeatureDim();
+    PoseTensorEncoder::Encode(camera, config_.bounds,
+                              std::span<float>(features_.data(), dim),
+                              config_.featureMode == FeatureMode::Fourier28);
+
+    // Reset the scalar fields the controller owns BEFORE the call so
+    // a predictor that writes nothing reads as rejected. axisLogits
+    // deliberately keeps its capacity (per-call allocation otherwise).
+    prediction_.valid = false;
+    prediction_.axis = 0;
+    prediction_.offset = 0.5f;
+
+    const auto t0 = std::chrono::steady_clock::now();
+    bool ran = false;
+    bool threw = false;
+    try {
+        ran = predictor->Predict(std::span<const float>(features_.data(), dim), prediction_);
+    } catch (const std::exception& e) {
+        threw = true;
+        SetError("predictor '%s' threw: %s", NameOf(predictor), e.what());
+    } catch (...) {
+        threw = true;
+        SetError("predictor '%s' threw (unknown exception)", NameOf(predictor));
+    }
+    const auto t1 = std::chrono::steady_clock::now();
+    stats_.lastInferenceLatencyMs = std::chrono::duration<float, std::milli>(t1 - t0).count();
+
+    // Sanitize, in this order: structural validity first (so a
+    // garbage axis is REJECTED before any offset clamping happens —
+    // clampCount counts only offsets that reached the builder), then
+    // finiteness, then the axis range, then the offset clamp.
+    if (threw) {
+        ++stats_.rejectedPredictionCount;
+        return false;
+    }
+    if (!ran || !prediction_.valid) {
+        ++stats_.rejectedPredictionCount;
+        SetError("predictor '%s' rejected (returned false or valid == false)", NameOf(predictor));
+        return false;
+    }
+    if (!std::isfinite(prediction_.offset)) {
+        ++stats_.rejectedPredictionCount;
+        SetError("predictor '%s' produced a non-finite offset", NameOf(predictor));
+        return false;
+    }
+    if (prediction_.axis < 0 || prediction_.axis > 2) {
+        // argmax over 3 logits can never legitimately leave [0,2]: an
+        // out-of-range axis means a broken decoder, so the prediction
+        // is REJECTED (SAH fallback), not clamped — routing axis 9
+        // through as axis 2 would trust garbage. The offset clamp is
+        // the only clamp in the sanitize pipeline.
+        ++stats_.rejectedPredictionCount;
+        SetError("predictor '%s' axis %d out of [0, 2]", NameOf(predictor), prediction_.axis);
+        return false;
+    }
+    if (prediction_.offset < Config::kMinOffset) {
+        prediction_.offset = Config::kMinOffset;
+        ++stats_.clampCount;
+    } else if (prediction_.offset > Config::kMaxOffset) {
+        prediction_.offset = Config::kMaxOffset;
+        ++stats_.clampCount;
+    }
+    return true;
+}
+
 // --- Refit gate --------------------------------------------------------------
 
 bool DynamicPartitionController::ShouldRefit(const Camera3D& camera) const noexcept {
@@ -118,9 +184,13 @@ bool DynamicPartitionController::ShouldRefit(const Camera3D& camera) const noexc
 
     // Position delta. Written negated: a NaN delta must TRIGGER a refit,
     // not satisfy the "small enough" comparison by being false everywhere.
+    // Measured in scene radii, so the threshold does not depend on scene scale.
+    // A non-positive radius cannot be normalized and counts as changed.
+    const float radius = config_.bounds.radius;
+    if (!(radius > 0.0f)) return true;
     const Vector3 dp = Sub3(camera.position, lastRefitCamera_.position);
-    const float posDelta = Length3(dp);
-    if (!(posDelta <= config_.maxPositionDelta)) return true;
+    const float posDeltaR = Length3(dp) / radius;
+    if (!(posDeltaR <= config_.maxPositionDeltaR)) return true;
 
     // View-direction pivot: d = target - position, angle between the current
     // and last refit directions. Zero-length or non-finite directions cannot
@@ -160,70 +230,15 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
         arena_.Reserve(static_cast<std::uint32_t>(triangles.size()));
 
         // --- prediction (stage 1: argmax decode lives in the predictor) -----
-        SplitPredictor* predictor = ActivePredictor();
+        // Model 2 first; a rejected Model 2 prediction is retried with Model 1
+        // before the SAH fallback. Model 1 is never tried for other sources.
         bool neural = false;
-        if (predictor != nullptr) {
-            const std::size_t dim = FeatureDim();
-            PoseTensorEncoder::Encode(camera, config_.bounds,
-                                      std::span<float>(features_.data(), dim),
-                                      config_.featureMode == FeatureMode::Fourier28);
-
-            // Reset the scalar fields the controller owns BEFORE the call so
-            // a predictor that writes nothing reads as rejected. axisLogits
-            // deliberately keeps its capacity (per-call allocation otherwise).
-            prediction_.valid = false;
-            prediction_.axis = 0;
-            prediction_.offset = 0.5f;
-
-            const auto t0 = std::chrono::steady_clock::now();
-            bool ran = false;
-            bool threw = false;
-            try {
-                ran = predictor->Predict(std::span<const float>(features_.data(), dim),
-                                         prediction_);
-            } catch (const std::exception& e) {
-                threw = true;
-                SetError("predictor '%s' threw: %s", NameOf(predictor), e.what());
-            } catch (...) {
-                threw = true;
-                SetError("predictor '%s' threw (unknown exception)", NameOf(predictor));
-            }
-            const auto t1 = std::chrono::steady_clock::now();
-            stats_.lastInferenceLatencyMs =
-                std::chrono::duration<float, std::milli>(t1 - t0).count();
-
-            // Sanitize, in this order: structural validity first (so a
-            // garbage axis is REJECTED before any offset clamping happens —
-            // clampCount counts only offsets that reached the builder), then
-            // finiteness, then the axis range, then the offset clamp.
-            if (threw) {
-                ++stats_.rejectedPredictionCount;
-            } else if (!ran || !prediction_.valid) {
-                ++stats_.rejectedPredictionCount;
-                SetError("predictor '%s' rejected (returned false or valid == false)",
-                         NameOf(predictor));
-            } else if (!std::isfinite(prediction_.offset)) {
-                ++stats_.rejectedPredictionCount;
-                SetError("predictor '%s' produced a non-finite offset", NameOf(predictor));
-            } else if (prediction_.axis < 0 || prediction_.axis > 2) {
-                // argmax over 3 logits can never legitimately leave [0,2]: an
-                // out-of-range axis means a broken decoder, so the prediction
-                // is REJECTED (SAH fallback), not clamped — routing axis 9
-                // through as axis 2 would trust garbage. The offset clamp is
-                // the only clamp in the sanitize pipeline.
-                ++stats_.rejectedPredictionCount;
-                SetError("predictor '%s' axis %d out of [0, 2]", NameOf(predictor),
-                         prediction_.axis);
-            } else {
-                if (prediction_.offset < Config::kMinOffset) {
-                    prediction_.offset = Config::kMinOffset;
-                    ++stats_.clampCount;
-                } else if (prediction_.offset > Config::kMaxOffset) {
-                    prediction_.offset = Config::kMaxOffset;
-                    ++stats_.clampCount;
-                }
-                neural = true;
-            }
+        if (SplitPredictor* predictor = ActivePredictor(); predictor != nullptr) {
+            neural = RunPredictor(predictor, camera);
+        }
+        if (!neural && modelSource_ == nosp::neural::ModelSource::Model2 && model1_ != nullptr) {
+            neural = RunPredictor(model1_, camera);
+            if (neural) ++stats_.model1FallbackCount;
         }
 
         // --- root box: triangle-set bounds, sphere fallback (empty / all-NaN)

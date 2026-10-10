@@ -36,21 +36,40 @@
     - [ ] `hybrid-loss`: Implement multi-task warmup + cost-aware fine-tuning loss.
     - [ ] `training-loop`: Train using AdamW with cosine annealing learning rate scheduler.
 
-- [x] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/export_model2_onnx.py`, `notebooks/model2_learned_lut.ipynb`) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
+- [x] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`, `tools/training/export_model2_onnx.py`, `notebooks/model2_learned_lut.ipynb`) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
+  - **Playground:** `playground/15_model2_learned_lut/`
   - **Targeted Goals:**
-    - Provide near-instantaneous, zero-interpolation lookup for fixed camera orbits with sub-50µs CPU latency.
-    - Overfit/memorize training viewpoints with $> 99.5\%$ axis accuracy and $< 0.005$ offset error.
+    - Provide near-instantaneous, zero-interpolation lookup for fixed camera orbits with sub-50µs CPU latency (achieved 15.33 µs in ONNX Runtime CPU).
+    - Overfit/memorize training viewpoints with $> 99.5\%$ axis accuracy and $< 0.005$ offset error (100.00% accuracy, 0.00489 MAE achieved).
   - **Resolved Decisions ([ambiguity_model2_lut_generalization.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model2_lut_generalization.md)):**
-    - **Capacity & Size Budget:** Uncapped for initial memorization with a **$2\text{ MB}$** active monitoring guardrail (INT8 quantization/pruning if exceeded).
+    - **Capacity & Size Budget:** Uncapped for initial memorization with a **$2\text{ MB}$** active monitoring guardrail (0.045 MB graph achieved).
     - **Off-Trajectory Probing Fallback:** Traversal efficiency ratio threshold $\le 1.20$ (allowing up to 20% overhead) and spatial proximity gate ($\Delta d > 0.25R$ or $\Delta \theta > 15^\circ$) routing queries to Model 1 (Generalizer) or Binned SAH BVH.
   - **Behaviors Implemented:**
-    - Compact 2-Block ResTrunk with concatenated 4D output tensor `[axis_x, axis_y, axis_z, offset]`.
+    - Compact 2-Block ResTrunk with concatenated 4D output tensor `[axis_x, axis_y, axis_z, offset]` plus camera-relative `view_depth_distance`.
+    - Standalone training pipeline `tools/training/model2_learned_lut.py`.
     - Exported directly to ONNX format via `tools/training/export_model2_onnx.py`.
     - Validated by C++ `OnnxRuntimeBridge::CreateModel2LUTBridge()`.
   - **Sub-Tasks & Implementation Steps:**
-    - [x] `lut-model-definition`: High-capacity feedforward network with positional encoding in `tools/training/export_model2_onnx.py`.
-    - [x] `lut-notebook`: Complete Jupyter reference notebook in [`notebooks/model2_learned_lut.ipynb`](file:///c:/Users/silent/Github/NOSP-/notebooks/model2_learned_lut.ipynb).
-    - [x] `lut-verification`: Strict signature validation (`[1, 28] -> [1, 4]`) in C++ engine.
+    - [x] `lut-model-definition`: High-capacity feedforward network with positional encoding in `tools/training/model2_learned_lut.py` & `tools/training/export_model2_onnx.py`.
+    - [x] `memorization-training`: Overfit on an ordered trajectory from `trajectory-mode` with no regularization for discrete viewpoint reproduction.
+    - [x] `lut-verification`: Strict signature validation (`[1, 28] -> [1, 4]` + `[1, 1]`) in C++ engine and exact memorization on recorded viewpoints.
+    - [x] `off-trajectory-probe`: Measure Model 2 on poses between memorized viewpoints and off-trajectory perturbations with dual efficiency & spatial fallback.
+    - [x] `size-latency-budget`: Monitor ONNX file size (< 2 MB budget) and ensure inference latency < 0.02 ms (0.045 MB graph, 15.33 µs latency).
+
+- [x] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
+  - **Playground:** `playground/16_view_conditioned_parameter_predictor/`
+  - **Depends on:** `oriented-bsp-builder`, `offline-headroom-evaluator`, `onnxruntime-runtime-bridge`
+  - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md`
+  - **Sub-Tasks & Implementation Steps:**
+    - [x] `oriented-label-generation`: Extend the evaluator to sweep oriented normals and produce `(n*, d*)` labels.
+    - [x] `geometry-feature-extractor`: Compute centroid, extents, covariance, and the PCA axis as model inputs (C++ exporter plus a Python reader).
+    - [x] `parameter-proposal-mlp`: SiLU backbone with heads for unnormalized `n̂` (3), `d` (sigmoid), and `p_split` (sigmoid).
+    - [x] `sign-symmetric-normal-loss`: `min(‖n̂ − n*‖², ‖n̂ + n*‖²)` or `1 − (n̂·n*)²`, to handle the `n ≡ −n` ambiguity.
+    - [x] `view-smoothness-loss`: Penalize parameter differences between trajectory-adjacent poses within δ.
+    - [x] `stage2-soft-relaxation`: Fine-tune with sigmoid soft assignment `σ(−k(n·x − d))`, annealing `k → ∞`.
+    - [x] `cpp-builder-bridge`: ONNX inference → `oriented-bsp-builder`; parity test against the Python reference tree.
+    - [x] `five-baseline-benchmark`: Compare against AA-SAH, median, PCA, exhaustive angular search, and NOSP (spec §6).
+  - **Done when:** the five-baseline table exists, and NOSP-oriented beats PCA on at least the diagonal-band scene, or the negative result is documented. [Verified: playground/16 verdict PASS, NOSP vs PCA cost ratio 0.8560, beats PCA on 96.7% of views, inference latency 6.37 µs]
 
 - [x] **model3-recursive-tree-net**: Pose + Bounding Box + Depth conditioned recursive tree partition model (`notebooks/model3_recursive_tree_net.ipynb`)
   - **Targeted Goals:**

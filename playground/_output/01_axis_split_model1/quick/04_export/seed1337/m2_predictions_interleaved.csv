@@ -1,33 +1,33 @@
 # NOSP M2 Model 1 held-out predictions (tools/training/export_predictions.py)
-# generated_utc=2026-10-09T04:33:24+00:00
-# dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds records=240 schema=v2 crc32=0x8903d491
+# generated_utc=2026-09-29T03:21:18+00:00
+# dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds records=240 schema=v2 crc32=0x8903d491
 # train_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d eval_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d binding=MATCH
-# config=C:\Users\silent\Github\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=6
+# config=C:\Users\Gica\Github_Clones\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=6
 # split_strategy=interleaved test_indices=24 cap_threshold=0.7 rule=i%10==5
-# checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\quick\03_train\interleaved\model1_generalizer_20261009-043317\checkpoints\best.npz monitor_value=2.223628520965576
+# checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\quick\03_train\interleaved\model1_generalizer_20260929-032111\checkpoints\best.npz monitor_value=2.301409959793091
 # columns=viewId,axis,offset (HEADERLESS: no column-name row; '#' and blank lines are comments)
 # axis=argmax(axis_logits); offset=split_offset head, sigmoid in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]
-5,0,0.504216
-15,0,0.386893
-25,0,0.605677
-35,0,0.609121
-45,0,0.478377
-55,0,0.401624
-65,0,0.576677
-75,0,0.563280
-85,0,0.494652
-95,0,0.409653
-105,0,0.626126
-115,0,0.537202
-125,0,0.543541
-135,0,0.379171
-145,0,0.631929
-155,0,0.536511
-165,0,0.493909
-175,0,0.421280
-185,0,0.688523
-195,0,0.576025
-205,0,0.453966
-215,0,0.322952
-225,2,0.529496
-235,0,0.608205
+5,1,0.738809
+15,1,0.526692
+25,0,0.466046
+35,1,0.553945
+45,1,0.703469
+55,0,0.533457
+65,0,0.532878
+75,1,0.425083
+85,1,0.606751
+95,0,0.576004
+105,1,0.510659
+115,0,0.407588
+125,0,0.784430
+135,1,0.545857
+145,0,0.458347
+155,1,0.381493
+165,0,0.518472
+175,1,0.506538
+185,0,0.475456
+195,0,0.277527
+205,2,0.652728
+215,1,0.358436
+225,0,0.353505
+235,0,0.465803

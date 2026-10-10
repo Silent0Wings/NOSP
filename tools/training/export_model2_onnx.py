@@ -160,6 +160,8 @@ if TORCH_AVAILABLE:
                      + span * torch.sigmoid(self.depth_head(h)))
             return torch.cat([axis, offset], dim=1), depth
 
+    Model2LearnedLUT = Model2LUT
+
 
 def _require_torch() -> None:
     if not TORCH_AVAILABLE:

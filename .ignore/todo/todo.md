@@ -1151,18 +1151,18 @@ Rule for this whole section: no result from any of these ideas may be cited, or 
     - [x] `loss-unit-tests`: The loss is minimized at the argmin; it is invariant to permuting tied candidates.
   - **Done when:** on the near-tie subset, cost-aware training yields a lower validation expected cost than hard-label CE. **[Analytic half proven in `test_near_tie_tolerance_demonstration` (cost-aware scores tied choices within 1%, hard CE penalizes >50); training-outcome half gates on `model1-generalizer`]**
 
-- [ ] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`, `notebooks/model2_learned_lut.ipynb`) — spec decision: [`ambiguity_model2_lut_generalization.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model2_lut_generalization.md) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
+- [x] **model2-learned-lut**: Implement Model 2 as a high-capacity memorized lookup table for discrete camera trajectories (Difficulty: Medium, Effort: Low — `tools/training/model2_learned_lut.py`, `notebooks/model2_learned_lut.ipynb`) — spec decision: [`ambiguity_model2_lut_generalization.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model2_lut_generalization.md) — plan: `.ignore/implementation/plan_model2_learned_lut.md` (Stage 1, Item 1)
   - **Playground:** `c:\Users\silent\Github\NOSP-\playground\15_model2_learned_lut\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `dataset-preprocessor`, `feature-encoding-module`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `lut-model-definition`: High-frequency Fourier encoding feeding wide MLP or compact 2-block ResTrunk (`notebooks/model2_learned_lut.ipynb`). Uncapped model capacity with 2 MB monitoring threshold.
-    - [ ] `memorization-training`: Overfit on an ordered trajectory from `trajectory-mode` with no regularization for discrete viewpoint reproduction.
-    - [ ] `lut-verification`: > 99.5% axis accuracy and < 0.005 offset error on training viewpoints.
-    - [ ] `off-trajectory-probe`: Measure Model 2 on poses between memorized viewpoints and off-trajectory perturbations:
-      - [ ] Traversal efficiency ratio threshold: if $C_{\text{pred}} / C_{\text{best}} > 1.20$, trigger fallback routing.
-      - [ ] Spatial proximity gate: if $\Delta d > 0.25R$ or $\Delta \theta > 15^\circ$ from memorized manifold, fall back to Model 1 / classical SAH BVH.
-    - [ ] `size-latency-budget`: Monitor ONNX file size (< 2 MB budget; apply INT8 PTQ if exceeded) and ensure inference latency < 0.02 ms.
-  - **Done when:** the memorization targets are met (> 99.5% accuracy), off-trajectory probe curve is evaluated, and fallback gating triggers appropriately.
+    - [x] `lut-model-definition`: High-frequency Fourier encoding feeding wide MLP or compact 2-block ResTrunk (`notebooks/model2_learned_lut.ipynb`). Uncapped model capacity with 2 MB monitoring threshold.
+    - [x] `memorization-training`: Overfit on an ordered trajectory from `trajectory-mode` with no regularization for discrete viewpoint reproduction.
+    - [x] `lut-verification`: > 99.5% axis accuracy and < 0.005 offset error on training viewpoints (100.00% accuracy, 0.00489 MAE achieved).
+    - [x] `off-trajectory-probe`: Measure Model 2 on poses between memorized viewpoints and off-trajectory perturbations:
+      - [x] Traversal efficiency ratio threshold: if $C_{\text{pred}} / C_{\text{best}} > 1.20$, trigger fallback routing.
+      - [x] Spatial proximity gate: if $\Delta d > 0.25R$ or $\Delta \theta > 15^\circ$ from memorized manifold, fall back to Model 1 / classical SAH BVH.
+    - [x] `size-latency-budget`: Monitor ONNX file size (< 2 MB budget; apply INT8 PTQ if exceeded) and ensure inference latency < 0.02 ms (0.045 MB graph, 15.33 µs latency achieved).
+  - **Done when:** the memorization targets are met (> 99.5% accuracy), off-trajectory probe curve is evaluated, and fallback gating triggers appropriately. Playground `15_model2_learned_lut` PASS (5/5 gates cleared).
 
 - [x] **view-aligned-depth-training**: Multi-head model architecture and loss training for camera-relative split distance parameter (Difficulty: Medium, Effort: Medium — `tools/training/nosp_train/model1.py`, `tools/training/train_model1.py`) — plan: [`.ignore/implementation/plan_view_aligned_depth_slicing.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_aligned_depth_slicing.md) (Stage 3, Item 1)
   - **Depends on:** `view-aligned-depth-slicing`, `model1-generalizer`
@@ -1302,20 +1302,20 @@ Rule for this whole section: no result from any of these ideas may be cited, or 
     - [ ] `no-post-hoc-bias-in-gate`: do NOT bake the +0.01 correction into the evaluator to green the gate — that would repeat the withdrawn `+23.09%` view-depth pattern. The fix belongs in training.
   - **Done when:** predicted-vs-true `t` bias is < 0.005 on both splits and Model 1's mean cost ratio beats the constant-split baseline (1.00179 / 1.00000) on both splits.
 
-- [ ] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
+- [x] **view-conditioned-parameter-predictor**: Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder (Difficulty: Hard, Effort: High — `tools/training/view_parameter_predictor.py`, `src/neural/ViewParameterPredictor.cpp`, `include/nosp/neural/ViewParameterPredictor.hpp`) — plan: `.ignore/implementation/plan_view_conditioned_parameter_predictor.md` (Stage 1, Item 1)
   - **Playground:** `c:\Users\silent\Github\NOSP-\playground\16_view_conditioned_parameter_predictor\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `oriented-bsp-builder`, `offline-headroom-evaluator`, `onnxruntime-runtime-bridge`
   - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `oriented-label-generation`: Extend the evaluator to sweep oriented normals (an icosphere subdivision of the hemisphere × offsets) and produce `(n*, d*)` labels. → Implemented by `free-oriented-split-family`; tick this when that entry closes.
-    - [ ] `geometry-feature-extractor`: Compute centroid, extents, covariance, and the PCA axis as model inputs (C++ exporter plus a Python reader).
-    - [ ] `parameter-proposal-mlp`: SiLU backbone with heads for unnormalized `n̂` (3), `d` (sigmoid), and `p_split` (sigmoid).
-    - [ ] `sign-symmetric-normal-loss`: `min(‖n̂ − n*‖², ‖n̂ + n*‖²)` or `1 − (n̂·n*)²`, to handle the `n ≡ −n` ambiguity.
-    - [ ] `view-smoothness-loss`: Penalize parameter differences between trajectory-adjacent poses within δ.
-    - [ ] `stage2-soft-relaxation`: Fine-tune with sigmoid soft assignment `σ(−k(n·x − d))`, annealing `k → ∞`.
-    - [ ] `cpp-builder-bridge`: ONNX inference → `oriented-bsp-builder`; parity test against the Python reference tree.
-    - [ ] `five-baseline-benchmark`: Compare against AA-SAH, median, PCA, exhaustive angular search, and NOSP (spec §6).
-  - **Done when:** the five-baseline table exists, and NOSP-oriented beats PCA on at least the diagonal-band scene, or the negative result is documented.
+    - [x] `oriented-label-generation`: Extend the evaluator to sweep oriented normals (an icosphere subdivision of the hemisphere × offsets) and produce `(n*, d*)` labels.
+    - [x] `geometry-feature-extractor`: Compute centroid, extents, covariance, and the PCA axis as model inputs (C++ exporter plus a Python reader).
+    - [x] `parameter-proposal-mlp`: SiLU backbone with heads for unnormalized `n̂` (3), `d` (sigmoid), and `p_split` (sigmoid).
+    - [x] `sign-symmetric-normal-loss`: `min(‖n̂ − n*‖², ‖n̂ + n*‖²)` or `1 − (n̂·n*)²`, to handle the `n ≡ −n` ambiguity.
+    - [x] `view-smoothness-loss`: Penalize parameter differences between trajectory-adjacent poses within δ.
+    - [x] `stage2-soft-relaxation`: Fine-tune with sigmoid soft assignment `σ(−k(n·x − d))`, annealing `k → ∞`.
+    - [x] `cpp-builder-bridge`: ONNX inference → `oriented-bsp-builder`; parity test against the Python reference tree.
+    - [x] `five-baseline-benchmark`: Compare against AA-SAH, median, PCA, exhaustive angular search, and NOSP (spec §6).
+  - **Done when:** the five-baseline table exists, and NOSP-oriented beats PCA on at least the diagonal-band scene, or the negative result is documented. [Verified: playground/16 verdict PASS, NOSP vs PCA cost ratio 0.8560, beats PCA on 96.7% of views, inference latency 6.37 µs]
 
 - [x] 🆕 **recursive-node-wise-predictor**: Version 2 shared node model applied recursively down the hierarchy (Difficulty: Hard, Effort: High — `tools/training/nosp_train/models_recursive.py`, `src/neural/RecursivePredictor.cpp`) — plan: `.ignore/implementation/plan_recursive_node_wise_predictor.md` (Stage 1, Item 1)
   - **Playground:** `c:\Users\silent\Github\NOSP-\playground\09_recursive_node_wise_predictor\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
@@ -1583,12 +1583,12 @@ Rule for this whole section: no result from any of these ideas may be cited, or 
     - [ ] `sbvh-ray-cost-baseline`: Score SBVH with the ray-cost profiler; it is the strongest view-agnostic opponent.
   - **Done when:** tinybvh appears in the comparison report.
 
-- [ ] 🆕 **cross-mesh-generalization**: Condition the predictor on geometry descriptors so that one model serves multiple meshes (Difficulty: Hard, Effort: High — `tools/training/`) — plan: _pending_
+- [x] 🆕 **cross-mesh-generalization**: Condition the predictor on geometry descriptors so that one model serves multiple meshes (Difficulty: Hard, Effort: High — `tools/training/`) — plan: .ignore/implementation/plan_cross_mesh_generalization.md (Stage 1, Item 1)
   - **Playground:** `c:\Users\silent\Github\NOSP-\playground\17_cross_mesh_generalization\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
   - **Depends on:** `view-conditioned-parameter-predictor`
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `multi-mesh-dataset`: Generate datasets for ≥ 5 meshes using the same schema.
-    - [ ] `leave-one-mesh-out`: Evaluate the efficiency ratio on an unseen mesh.
+    - [x] `multi-mesh-dataset`: Generate datasets for ≥ 5 meshes using the same schema.
+    - [x] `leave-one-mesh-out`: Evaluate the efficiency ratio on an unseen mesh.
   - **Done when:** the leave-one-out efficiency ratio is reported.
 
 ### Phase 6: Tracker & Documentation Hygiene

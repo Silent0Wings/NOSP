@@ -1,10 +1,10 @@
 # NOSP M2 Model 1 held-out predictions (tools/training/export_predictions.py)
-# generated_utc=2026-10-09T04:33:27+00:00
-# dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds records=240 schema=v2 crc32=0x8903d491
+# generated_utc=2026-09-29T03:21:20+00:00
+# dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds records=240 schema=v2 crc32=0x8903d491
 # train_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d eval_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d binding=MATCH
-# config=C:\Users\silent\Github\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=6
+# config=C:\Users\Gica\Github_Clones\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=6
 # split_strategy=cap_holdout test_indices=30 cap_threshold=0.7 rule=unit_direction_y>cap
-# checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\quick\03_train\cap_holdout\model1_cost_aware_20261009-043322\checkpoints\best.npz monitor_value=1.1465936388288225
+# checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\quick\03_train\cap_holdout\model1_cost_aware_20260929-032115_2\checkpoints\best.npz monitor_value=1.146594002133324
 # columns=viewId,axis,offset (HEADERLESS: no column-name row; '#' and blank lines are comments)
 # axis=argmax(axis_logits); offset=split_offset head, sigmoid in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]
 35,1,0.453120
@@ -14,8 +14,8 @@
 39,1,0.612816
 75,1,0.473867
 76,1,0.454943
-77,1,0.517320
-78,1,0.389152
+77,1,0.517319
+78,1,0.389151
 79,1,0.658456
 115,1,0.436986
 116,1,0.413445
@@ -31,7 +31,7 @@
 196,1,0.403186
 197,1,0.470336
 198,1,0.290828
-199,1,0.663277
+199,1,0.663278
 235,1,0.382491
 236,1,0.429549
 237,1,0.446881
