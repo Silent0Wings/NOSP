@@ -96,6 +96,13 @@ if __name__ == "__main__":
     PIPE.main()
 ```
 
+- **Declare the gate twice, decide once.** Next to the free-text `gate=...`,
+  pass `gate_spec=GateSpec(...)` (`_shared/gate_spec.py`): the quantifier over
+  the gate's units, the measured criteria, and `quantifier_phrase`, a verbatim
+  quote of the gate sentence that names those units. The deciding stage
+  returns `ctx.decide_gate(GATE_SPEC.evaluate(rows))`. A direct `ctx.decide(...)`
+  is rejected by the integrity check (rule 10). Where the free text and old
+  decision code disagreed, the declared text won (2026-10-10: ideas 11, 15, 16, 17).
 - **Reuse stages from `_shared/stages.py`** (`datagen`, `headroom_audit`,
   `train_model1`, `export_predictions`, `nosp_eval`, `m2_summary`,
   `run_script`, `not_implemented`). A new stage is a function
@@ -107,8 +114,10 @@ if __name__ == "__main__":
 - **Unimplemented steps are declared**, as `S.not_implemented(name, what)`,
   so the flow shows its full shape and stops with INCOMPLETE where it ends.
 - **Resume is automatic:** a stage that finished in an earlier run with the
-  same parameters is skipped (`runs/<mode>/state.json`); changing any
-  parameter re-runs everything. Flags every flow gets:
+  same parameters **and the same code** (sha256 of the idea's `scripts/` and of
+  `_shared/*.py`) is skipped (`_output/<idea>/<mode>/state.json`); changing any
+  parameter or any flow code re-runs everything. (Resuming outputs made by
+  older code is how replaced fake stages republished their numbers.) Flags every flow gets:
   `--quick`, `--dataset P`, `--from STAGE`, `--only STAGE` (developer mode,
   leaves verdict.json untouched), `--force`, `--list`.
 - **Datasets are shared:** `S.datagen()` caches by parameters in
@@ -141,3 +150,26 @@ and let the flow end INCOMPLETE (exit 3). An honest INCOMPLETE is always
 better than a PASS or FAIL built on fake data. A flow that breaks this rule
 is invalid: its verdict is void and must be marked as such in its README and
 `todo.md` until the flow is rebuilt on measured data.
+
+## 10. A verdict counts only with integrity OK
+
+A flow must not certify itself. `playground/check_integrity.bat` (one checker,
+`_shared/integrity.py`, the same for every idea, outside every idea folder)
+reports per idea, each check OK / BROKEN / REVIEW / N/A with file:line evidence:
+
+| Check | BROKEN when |
+|---|---|
+| `no-fake-data` | any rule-9 pattern in `scripts/*.py` (shared with the `playground_rule9_lint` CTest), including a trained model whose outputs nothing reads |
+| `launcher` | `run_all.bat` has `%errorlevel%` inside a `( )` block, does not call the checker before the flow, or does not return the flow's exit code |
+| `exit-code-propagates` | the launcher, run in a scratch copy against stub flows, does not return 0/1/3/4 as given, or 3 without a flow |
+| `verdict-matches-gate` | a direct `ctx.decide(...)`, a deciding flow without a `GateSpec`, or a spec whose quantifier contradicts the quoted gate sentence |
+| `verdict-is-legitimate` | the full `verdict.json` is not `mode: full`, has no `provenance`, was produced by older flow/shared code or by stages resumed from older code, used a binary that has since changed, has fewer unit rows than the spec requires, or claims a model-scored gate without recorded predictions |
+| `verdict-is-not-trivial` | never BROKEN: REVIEW when the baseline is undeclared or nested in the model's choices, or the sample is small |
+
+- Every `run_all.bat` calls `check_integrity.bat --static --write-verdict` first;
+  a BROKEN idea ends with exit 1 and an `ERROR` verdict naming the reason, and
+  never reaches its gate.
+- `compare_all.bat` runs the full check and shows a PASS/FAIL of a BROKEN idea
+  as `UNTRUSTED (...)`; its exit code is 1 while any idea is BROKEN.
+- A verdict written before 2026-10-10 has no provenance and is BROKEN ("cannot
+  verify") until the flow is re-run.

@@ -130,3 +130,7 @@ ctest --test-dir build -C Release -L pipeline_e2e --output-on-failure    # once 
 - Every section-I sub-task is ticked with a dated, cited Evidence line, or names its blocking entry.
 - E06, E08 and E09 verify green on `pipeline_e2e`'s own artifacts, and the tamper case is red.
 - The three section-I entries are ticked only after that.
+
+## 9. Plan Review (2026-10-10, planning pass; no code changed)
+- Stage 11 is doubly blocked (orchestrator → `pipeline_e2e`); the override flags, the `ctest -N` name audit and the tick pass for rows without an e2e dependency are unblocked and listed as sub-tasks in `todo_benchmarking.md`.
+- **Gate corrections:** the D-check constants (E06 40/200, E08 5,006/30,036) are a 2026-10-07 snapshot that `invariant-not-applicable-status` changes by design; rebind to that entry's evidence once it lands. The tamper negative must flip a byte inside a CRC-covered payload region and one header-magic byte, requiring red for both; a flip in padding or an uncovered trailer would stay green and wrongly pass as "tamper detected".

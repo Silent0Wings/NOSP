@@ -1,0 +1,12 @@
+{
+  "fingerprint": "55b93eaf94da83d4",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    }
+  }
+}

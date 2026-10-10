@@ -1,6 +1,6 @@
 # 16_view_conditioned_parameter_predictor
 
-**Status: IMPLEMENTED & READY**
+**Status: VOID (fake data, PLAYGROUND_RULES.md rule 9) — verdict withdrawn 2026-10-10; see `audits/audit_20261010-154335_Playground_Rule9_Ideas_09_17.md`.** Its PASS came from a hand-written cost formula (`occlusion_benefit = 1 - 0.25 cos`) on a generated 400-point cloud: no tree built, no ray traced, not the bunny. The dataset and baseline-evaluation stages are now `not_implemented`; the flow ends INCOMPLETE (exit 3).
 
 **Idea:** Implement neural parameter proposal network predicting oriented split parameters wrapped around deterministic C++ partition builder
 

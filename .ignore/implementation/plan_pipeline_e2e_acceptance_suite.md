@@ -89,3 +89,10 @@ ctest --test-dir build -C Release -L pipeline_e2e --output-on-failure
 
 ## 8. Done When
 - All 14 assertions run (no skips) and pass on the bunny; the suite is the required closing check for every entry in this section.
+
+## 9. Plan Review (2026-10-10, planning pass; no code changed)
+- **Blocked:** `pipeline-runner-orchestrator` is open; `tools/pipeline/` and `scripts/nosp_pipeline.ps1` do not exist. Record the orchestrator's run-dir layout and artifact names before writing any assertion.
+- **Gate corrections:** assertion 4 must use the real flag `--verify-all-levels` (`src/render/example/ExampleShell.cpp`); assertion 7's training comparison is exact byte equality of the metrics JSON on CPU with deterministic algorithms, and any tolerance is declared with its reason before the run; assertion 5 records the eval quality verdict as data and never gates on it (3 epochs may legitimately FAIL).
+- **No fabricated inputs:** `NOTHING TO LEARN` is produced by running the real audit on the real bunny dataset with an extreme threshold override, not a hand-written CSV; the wrong-ONNX-contract case uses the provenance-stamped Model 2 from `m2-rerun-on-bunny`, not the repo-root LUT file of unknown origin; the tamper byte is inside a CRC-covered payload region.
+- **Unmeasured:** the 5–10 min runtime; measure one tiny run and set `TIMEOUT` from it.
+- Verified: `DatasetProvenance` carries no timestamp (`DatasetProvenance.hpp:17`), so byte-identical datasets are achievable. The nested sub-tasks live in `todo_benchmarking.md`.

@@ -28,12 +28,14 @@ Placeholders are spread through the code paths the user runs, and several fail s
 | `SynthesizeData` "Synthetic Data Mode" | `HeadroomEvaluatorDemo.cpp:27-60` | The headroom demo never shows real labels |
 | Dummy-ONNX generators at the repo root | `generate_dummy_onnx.py`, `create_*_onnx.py` | Unknown whether `assets/neural/nosp_model2_lut.onnx` is trained or a dummy |
 | Silent-success training script | `scripts/train_models.ps1` (missing `export_onnx.py` → exit 0) | "Training" reports success without running |
+| Silent synthetic-training default (added 2026-10-10) | `tools/training/train_model1.py` CLI + `train()` (`synthetic or not dataset_path`) | A missing `--dataset` trained on `generate_synthetic_dataset(600)`. **Resolved** by `train-model1-silent-synthetic-default` (exclusive required `--dataset`/`--synthetic`, synthetic barred from `assets/neural/`) |
 
 ### 1.2 Scope
 1. **Inventory and fix each row** (directly, or by pointing to the owning entry), so that at closure no runtime, demo or CLI path uses a placeholder.
 2. **A lint test** (`test_no_placeholders.py`, CTest label `lint`) that scans `src/`, `include/`, `scripts/`, `tools/` (excluding `tests/`, `.venv`, `external/`) for:
    - identifiers `GenerateSyntheticScene`, `BuildSyntheticScene`, `SynthesizeData`, `StubPredictor`, `LoadBunnyOrSyntheticScene`, `Dummy`, `dummy_onnx`;
    - strings `not yet scaffolded`, `Synthetic Data Mode`, `placeholder`, `TODO: real model`;
+   - the silent synthetic default `synthetic=args.synthetic or` / `synthetic or not dataset_path` (resolved 2026-10-10; the pattern guards against regressions);
    - private OBJ parsers: a regex for `sscanf\(.*"%f %f %f"` outside `src/render/MeshAsset.cpp`.
 
    Every hit must be listed in `placeholder_allowlist.txt` as `path:identifier — justification — owning entry`. Unlisted hits fail; allowlisted lines whose hit is gone also fail (stale allowlist).

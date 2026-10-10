@@ -1,0 +1,127 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 06: Multi-Level Mixed-Family Labels
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+' Layout anchor
+top to bottom direction
+
+' ====================================================================
+' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ====================================================================
+package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
+    
+    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
+        rectangle "3D Object Mesh" as T_Mesh #FECACA
+        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
+        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
+        T_Mesh -right-> T_Slice : build once
+        T_Slice -right-> T_Test : trace rays
+    }
+
+    package "NOSP Solution (06_multi_level_mixed_family_labels)" as Nosp #E0F2FE {
+        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
+        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
+        rectangle "Multi-Level Family Arbiter & Per-Node Split Generator\nContract: nosp_mixed_family_tree.onnx" as N_Model #38BDF8
+        rectangle "Inference\nOutput: Per-Node Family {Axis, ViewDepth, CamFrame, Free, PCA} + Plane" as N_Infer #0284C7
+        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
+
+        N_Mesh -right-> N_Train
+        N_Train -right-> N_Model
+        N_Model -right-> N_Infer
+        N_Infer -right-> N_Test
+    }
+
+    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (6/6 full run, etaPooled = 0.9165)</b>" as Comp #FEF08A
+    
+    T_Test -down-> Comp : baseline cost
+    N_Test -down-> Comp : candidate cost
+}
+
+' ====================================================================
+' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
+' ====================================================================
+package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
+    
+    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
+        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
+        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
+        rectangle "Active Camera Viewpoint\nPose: Hierarchical Node State + Camera Pose" as Cam #BAE6FD
+        Shells -down-> Center : surrounds
+        Shells -right-> Cam : samples pose
+    }
+
+    package "Neural Model Specification" as ModelSpec #F0F9FF {
+        rectangle "Input Tensor:\nHierarchical Node State + Camera Pose" as InTensor #E0F2FE
+        rectangle "Multi-Level Family Arbiter & Per-Node Split Generator\nContract: nosp_mixed_family_tree.onnx\nGoal: Greedily select across ALL enabled families at each level of the tree." as NetCore #38BDF8
+        rectangle "Inferred Spatial Split Output:\n<b>Per-Node Family {Axis, ViewDepth, CamFrame, Free, PCA} + Plane</b>" as OutTensor #0284C7
+        InTensor -right-> NetCore : feedforward
+        NetCore -right-> OutTensor : predicts
+    }
+
+    Orbit -[hidden]right-> ModelSpec
+}
+
+' ====================================================================
+' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ====================================================================
+package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
+    card "Splitting Characteristics: <b>Heterogeneous Mixed Family Hierarchy</b>" as GeomCard #DCFCE7 {
+        rectangle "Heterogeneous Mixed Partition Tree:\n- Root Node: View-Depth split (near vs far)\n- Left Child: PCA major axis split (ear elongation)\n- Right Child: Axis-aligned world plane (torso)" as GeomPlane #86EFAC
+        rectangle "Adaptive Hierarchical Spatial Sub-Cells:\n- Non-uniform depth-partitioned hierarchy\n- Multi-family composite bounding volumes" as SubBoxes #4ADE80
+        GeomPlane -down-> SubBoxes : partitions space into
+    }
+    
+    note right of GeomCard
+        <b>Geometric Behavior:</b>
+        Combines camera alignment at top levels with geometric fitting\nat leaf levels for optimal end-to-end traversal.
+        
+        <b>Evaluation Status:</b>
+        Gate: M2 mean eta >= 0.85 on every seed x split
+        Verdict: <b>PASS (6/6 full run, etaPooled = 0.9165)</b>
+    end note
+}
+
+Comp -[hidden]down-> Shells
+Center -[hidden]down-> GeomPlane
+
+@enduml

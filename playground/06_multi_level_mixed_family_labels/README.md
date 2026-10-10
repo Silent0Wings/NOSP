@@ -1,6 +1,6 @@
 # 06_multi_level_mixed_family_labels
 
-**Status: RUNNABLE — pipeline stages 1-6 fully implemented.**
+**Status: VOID (fake data, PLAYGROUND_RULES.md rule 9) — verdict withdrawn 2026-10-10; rebuild: plan_fake_data_idea_06.md**
 
 **Idea:** Depth 1–3 greedy label trees in which **each node picks the best candidate across all enabled families** (axis, view_depth, camera_frame, free_oriented, pca).
 

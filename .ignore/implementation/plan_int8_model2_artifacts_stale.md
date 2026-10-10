@@ -64,3 +64,12 @@ The quantized derivatives in `assets/neural/int8/` were produced from the OLD 1-
 3. Both int8 artifacts are newer than `assets/neural/nosp_model2_lut.onnx`, and `size_bytes_before` in the report equals the current fp32 file size — staleness is objectively eliminated.
 4. The "nothing loads the int8 artifacts at runtime" claim is re-verified by grep and recorded; no new consumer is introduced.
 5. No files outside `assets/neural/int8/` are modified (unless a blocking spec-path bug forces a minimal `tools/training/quantize_onnx.py` fix, which must be noted); no C++ or CMake changes.
+
+
+---
+
+## 6. Validity review (2026-10-10)
+
+1. **Baseline drifted again.** `assets/neural/nosp_model2_lut.onnx` is now 46,804 B dated 2026-10-09 (the plan cites 154,365 B / 2026-10-06), input `camera_pose [1, 28]` (fixed batch of 1, not dynamic), outputs `axis_offset`, `view_depth_distance`, and **no `metadata_props`** (unbound: no `nosp.dataset_sha256`; see `dataset-fingerprint-chain` "Gap"). Acceptance criterion 3 must read "`size_bytes_before` equals the fp32 file's size at run time", and the structural-parity criterion must read "batch dimension equal to the fp32 graph's" (fixed 1), not "dynamic batch preserved".
+2. **Provenance must propagate.** A quantized derivative of an unbound graph is itself unbound. Stage 2 gains Item 4: `quantize_onnx.py` copies the fp32 `metadata_props` into both int8 graphs and adds `nosp.quantized_from_sha256`; until `export_model2_onnx.py` stamps provenance, the fresh report must state `binding: UNBOUND` so the artifacts cannot be mistaken for gate-grade. Prefer sequencing this entry after the Model 2 exporter is bound, otherwise the refresh produces a second unbound artifact set.
+3. **Tolerance choice (Stage 1, Item 3) must be measured, not picked:** derive it from the LUT's own grid. An int8 error that moves `round(offset·50)` by one step on any of the 32 samples is a structural failure for a memorized LUT; set `--accuracy-tol` to the largest value that keeps the decoded `(axis, step)` identical to fp32 on all samples, and record the decoded-identity check in the report.

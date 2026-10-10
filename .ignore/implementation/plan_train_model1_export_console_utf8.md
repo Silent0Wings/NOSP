@@ -62,3 +62,12 @@
 3. The same command under code page 65001 still succeeds, and exporter glyph output degrades to replacement characters instead of raising.
 4. `python -m pytest tools/training/tests` exits 0 with the 4-output ONNX contract assertions unchanged.
 5. No files outside the Target Files list are modified; no export-contract, opset, or training-logic changes.
+
+
+---
+
+## 6. Validity review (2026-10-10)
+
+- The `Done when` command uses `--synthetic`. That is acceptable only because `train-model1-silent-synthetic-default` made a synthetic run unable to write under `assets/neural/` and stamps the ONNX `scene_source=synthetic`; the artifact produced by this smoke command is evidence of console hardening and nothing else, and must not be cited as a model result anywhere. State this in Stage 2, Item 1.
+- Stage 3, Item 1's cp1252 test must isolate the environment: run the CLI as a subprocess with `PYTHONIOENCODING` and `PYTHONUTF8` removed from `env` and with `-X utf8=0`, otherwise a developer shell with UTF-8 mode enabled makes the test pass vacuously.
+- Add Stage 2, Item 4: verify `export_model1_onnx` output is byte-identical with and without the hardening (the helper touches streams only, never the exporter's inputs); hash the ONNX in both runs.

@@ -1,7 +1,7 @@
 # Plan: Finish the idea 07 (asymmetric split depth) rebuild
 
 - **Feature:** `fake-data-idea-07` (with the parent's sub-task `idea-07-real-sweep`)
-- **Plan Status:** 🟡 Planned
+- **Plan Status:** 🟢 Completed (2026-10-10; V4 and V5 wait on `asymmetric-split-depth-experiment`, which owns the sweep tool)
 - **Written:** 2026-10-10
 - **Parent:** `plan_playground_fake_data_purge.md` (void protocol; `nosp_pred_eval` side-budget mode for the optional model stage)
 - **Playground:** `playground/07_asymmetric_split_depth/`

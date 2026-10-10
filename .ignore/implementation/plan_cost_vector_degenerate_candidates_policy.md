@@ -65,3 +65,26 @@ Every dataset row carries 19 non-finite candidates at the t-grid extremes (k = 0
 3. The candidate-validity-mask idea is recorded as a future-schema consideration with no schema change made (`Done when`, parenthetical clause).
 4. Behavior is unchanged unless unification was chosen: pytest green on both loss test files, and `tests/spatial/test_optimal_slice_evaluator.cpp` passes after rebuild.
 5. No files outside the Target Files list are modified; no dataset format or C++ logic changes.
+
+
+---
+
+## 7. Validity review (2026-10-10): the MASK policy is a loss-function defect, not a documentation gap
+
+**Measured (read-only script over `nosp_schema.load_nosp_dataset`, both canonical bunny datasets):** the non-finite pattern is identical on every view (it is a property of the mesh's centroid distribution and the 5 % guard, not of the camera): X `k ∈ {0,1,2,45..50}`, Y `k ∈ {0,44..50}`, Z `k ∈ {0..11,48..50}`, 32 cells per view, 9/8/15 per axis (matches `headroom_audit_bunny_multidist.md` 17.65 % / 15.69 % / 29.41 %). The backlog's "19 at the grid extremes" describes the retired synthetic file. On the bunny, Z has `t ∈ [0.00, 0.22]` degenerate and Y has `t ∈ [0.88, 1.00]` degenerate, i.e. **inside the offset head's band (0.1, 0.9)** (`model1_architecture.py:26`, scaled sigmoid). 100 % of views have a fully masked span reachable by the head.
+
+**Why that breaks the training objective.** `expected_cost_at_offset` (`losses.py:437-531`) sets `per_axis = 0` for a fully masked span and renormalizes onto the one finite neighbour for a half-masked span. Then `E[C] = Σ_a p(a)·per_axis(a)` is **minimized** by putting axis mass on Z with `t_hat ∈ (0.1, 0.22)`: cost 0, below any valid candidate and below `C_best`, so `E[C]/C_best = 0 < 1`, contradicting the docstring's "≥ 1 when `c_best` is the record's own optimum". The analogy with `masked_smooth_l1` is wrong: masking an unavailable *target* removes supervision; masking an unavailable *action* makes it free. Both Model 1 configs (`model1_generalizer.yaml`, `model1_cost_aware.yaml`) train with `loss.kind = expected_cost`, where the axis head gets NO other gradient (`model1.py:461-467`), so the only axis signal is this term. `tests/test_composite_loss.py:272-332` pins the defective behaviour ("a fully masked span is worth exactly 0").
+
+**Decision change.** Stage 1, Item 1's scoped default (b) "keep the split, document it" is withdrawn for the training term. The composite term must make degenerate candidates **unattainable**, by one of:
+- (M1) **renormalize over finite candidates**: `E[C] = Σ_a w_a·c_a / Σ_a w_a` with `w_a = p(a)·m_a`, where `m_a` = 1 when the span at `t_hat` has a finite cost on axis `a`, else 0; a row with every axis masked contributes 0 and is counted. Mass on a degenerate axis is redistributed, never rewarded; the oracle bound `E[C]/C_best ≥ 1` holds again.
+- (M2) **cap** (the frozen metrics policy, `_cap_infinite`, 10× max finite): degenerate choices are penalized; the gradient at the band boundary pushes `t_hat` away from the degenerate band.
+Scoped recommendation: (M1) for the normalized deployment objective (keeps `E[C]/C_best ∈ [1, ∞)` with no synthetic penalty magnitude), (M2) unchanged for the frozen metrics. Record both in the policy section; the metrics/training split then has a *reason* (unattainable vs penalized) instead of drift.
+
+**Added sub-items**
+- Stage 1, Item 4: reproduce the table above with a committed script (`tools/training/cost_vector_degeneracy_report.py --dataset`), including the per-axis `t` ranges that are degenerate and whether they intersect the head's band; evidence file `.ignore/benchmark_results/cost_vector_degeneracy_bunny.md`.
+- Stage 1, Item 5: on a bound Model 1 run (re-export predictions from the `m2_bunny_multidist` run dirs; only reports were kept), measure the share of predictions with `axis = Z ∧ t < 0.22` or `axis = Y ∧ t > 0.88` per split and seed, versus the label share (Z = 1 row on bunny_5000, 542 rows on multidist). A share above the label share is the signature of the exploit.
+- Stage 2, Item 4: implement (M1) in `expected_cost_at_offset` and its NumPy twin behind one documented rule; `composite_model1_loss` unchanged (it only calls the term).
+- Stage 3, Item 4: replace the pinning test's "worth exactly 0" assertions with: (i) a row whose only finite candidates cost 100 and whose masked axis gets all mass → `E[C] = 100` (not 0) under (M1); (ii) `E[C]/C_best ≥ 1 − 1e-6` for random `(p, t_hat)` on the real cost vectors of 64 bunny records; (iii) the gradient into `p` can never lower the loss by moving mass onto a degenerate axis; (iv) bit-identity with the old term on rows with no non-finite candidate.
+- Stage 3, Item 5: re-run `model1_generalizer.py --seeds 1337,2024,7` on `bunny_dataset_5000.nospds` with the fixed term and record axis accuracy / MAE / `E[C]/C_best` beside the 2026-10-09 numbers (0.81 ± 0.016); a change in either direction is a result, not a target.
+
+**Acceptance criteria amended:** criterion 4 becomes "behaviour is changed deliberately for the training term under (M1), with the tests above green and the metrics primitives unchanged"; new criterion 6: `E[C]/C_best ≥ 1` holds on every record of both canonical datasets for any `(p, t_hat)`.

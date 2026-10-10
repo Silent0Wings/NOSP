@@ -46,3 +46,12 @@ Three findings worth carrying forward:
 - [x] Axis classification accuracy $> 90\%$ on test set. — 0.9460 (interleaved) / 0.9520 (cap_holdout) with the shipped recipe; 0.9760 is reachable with `hard_ce`.
 - [x] Offset mean absolute error $< 0.05$ on test set. — 0.0214 (interleaved) / 0.0375 (cap_holdout); the run reports the trivial constant-predictor MAE beside it so the margin is interpretable.
 - [x] Corresponding checkbox in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md) updated upon completion. — Annotated as **partial**: the tracker's "Done when" is the M2 offline gate via `offline-headroom-evaluator`, a separate unbuilt C++ CLI (`nosp_eval`), and `per-axis-offset-heads` was not implemented.
+
+
+---
+
+## 4. Status correction (2026-10-10)
+
+The 🟢 header and the measured table above are **invalidated as evidence**: those runs were trained and scored on `m1_dataset_5000.nospds`, a synthetic 600-triangle scene labelled before `forced-root-child-order-bias` was fixed (resolved in `plan_model1_multidistance_accuracy_collapse.md` §8, item 11). On the corrected canonical bunny (`bunny_dataset_5000.nospds`, same config, same seeds) the axis accuracy is **0.81 ± 0.016 (FAIL)**, and a zero-parameter kNN baseline reaches the same ceiling; on the multi-distance bunny it is 0.68 ± 0.011 with the model WORSE than the best constant cell on 6/6 runs (`m2_gate_bunny_summary.md`). The three acceptance boxes in §3 are therefore **not met on real data**, and the user's 2026-10-09 decision froze axis-split Model 1 ("frozen, not adopted"; `playground/01_axis_split_model1/`).
+
+What remains valid: the code exists and is tested (`Model1ResMLP`, `HybridMultiTaskLoss`, `TrainingSession` with AdamW + `CosineAnnealingLR` at `model1.py:762-765`, the `--seeds` discipline). What this plan must not be used for: citing the 0.95 / 0.027 numbers as Model 1 performance. Two open defects in the objective affect any future re-run and are planned separately: the masked zero-cost degenerate spans (`plan_cost_vector_degenerate_candidates_policy.md` §7) and the raw-scale curriculum (`plan_hybrid_curriculum_raw_cost_objective.md` §6). A cost-regret metric beside raw axis accuracy (near-tie fraction 96.6 %–99 %) is the open follow-up recorded in the backlog entry.

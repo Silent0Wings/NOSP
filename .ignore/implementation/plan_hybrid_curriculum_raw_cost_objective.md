@@ -64,3 +64,13 @@
 3. `model1.compute_loss`'s normalized deployment objective is behaviorally unchanged — `test_composite_loss.py` parity tests pass without edited expectations.
 4. Raw + normalized cost metrics are both finite for all alpha values on a real-cost batch; `loss_cost_norm` is scale-stable (varies by <10% between alpha = 1/3 and alpha = 1 checkpoints of equal quality).
 5. `python -m pytest tools/training/tests` exits 0; no files outside the Target Files list are modified.
+
+
+---
+
+## 6. Validity review (2026-10-10)
+
+1. **The raw scale does not only make the loss unreadable; it switches the supervised terms off.** The curriculum is `L = (1−α)(CE + λ·SmoothL1) + α·E[C]` with raw `E[C] ≈ 3·10⁴`. At `α = 1/3` the cost term is `10⁴` against supervised terms of order 1, so the gradient is ≥ 99.99 % cost from the first cost-aware epoch; the "smooth blend" is nominal. Any decision other than a normalized scale (option (b), `c_best = batch["best_cost"]`, as `model1.compute_loss` already does) keeps that defect. Recommendation: choose (b); the alpha sweep values 10344 / 20679 / 31016 are exactly `α·31k` and already show it.
+2. **Interaction with `cost-vector-degenerate-candidates-policy` §7.** `expected_cost_at_offset` scores a fully masked span as 0, and on the bunny the Z axis is degenerate for `t < 0.22` inside the head's band. With raw E[C] at full weight the cheapest move for the optimizer is axis mass on Z at a low `t_hat`, a plausible cause of the recorded offset MAE rising to ~0.32 at `α = 1`. Stage 1, Item 1 must therefore also record, from the same sweep, the share of predictions landing in the degenerate bands (Z ∧ t < 0.22, Y ∧ t > 0.88); and Stage 2 must land **after** the (M1) renormalization of that plan, otherwise `loss_cost_norm` can read below 1 and look better than the oracle.
+3. **Normalized metric sanity gate (new Stage 3, Item 4):** on every real batch, `loss_cost_norm ≥ 1 − 1e-6` (the oracle bound), and `loss_cost_norm` of the oracle labels `(bestAxis, bestT)` fed as predictions equals 1.0 exactly. Add both as assertions in `test_composite_loss.py`.
+4. **Data source:** every number in this plan's evidence must come from a canonical bunny dataset (`bunny_dataset_5000.nospds` or `bunny_dataset_multidist.nospds`); `train_model1.py --synthetic` is a smoke mode and may not produce the alpha-sweep evidence.

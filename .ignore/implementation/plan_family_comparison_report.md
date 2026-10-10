@@ -69,3 +69,9 @@ build\bin\nosp_family_compare.exe --dataset .ignore\benchmark_results\bunny_data
 
 ## 8. Done When
 - A single command answers "which split family is best on the bunny, per view and overall, at equal budget", and the canonical report exists.
+
+## 9. Plan Review (2026-10-10, planning pass; no code changed)
+- **Blocked:** `split-family-registry` is open; no `.nospfam` / `FamilyView` / `SplitFamily` symbol exists in `include/`, `src/` or `tools/`; `src/tools/FamilyCompare.cpp` does not exist. A `precondition-gate` sub-task now guards the start.
+- **Statistics to fix before Stage 1:** stratify the equal-budget subsample per normal direction (a flat index stride over a normal × offset grid can alias onto one normal); use pooled `sum(C)/sum(C_SAH)` for every verdict so this report agrees with `HeadroomEvaluator` (`HeadroomEvaluator.hpp:36`), keeping per-view ratio quantiles descriptive; define the tie band as `|C_a − C_b| / min(C_a, C_b) ≤ 0.001` and "beats SAH" as `(C_SAH − C_fam)/C_SAH ≥ 0.01`; the learnability threshold in verdicts is the headroom audit's constant, cited by name; the view-dependence index uses an in-sample best constant and is therefore a lower bound, stated in the report.
+- **Fixtures:** the budget-bias and sliver fixtures are built from real bunny rows (another real family's block as "extras"; one real row with its side fraction edited and the CRC recomputed), never generated numbers.
+- The nested sub-tasks live in `todo_benchmarking.md`.

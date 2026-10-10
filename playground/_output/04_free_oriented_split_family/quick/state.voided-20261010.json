@@ -1,0 +1,132 @@
+{
+  "fingerprint": "55b93eaf94da83d4",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\02_audit\\free_oriented_audit.md",
+        "free_oriented_headroom_mean": 6.2553145833779125
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "free_oriented_mean_headroom_pct": 6.255
+      }
+    },
+    "reaudit": {
+      "outputs": {
+        "reaudit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\03_reaudit\\reaudit_report.md",
+        "learnable": true
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "train": {
+      "outputs": {
+        "predictions": {
+          "1337": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\04_train\\seed1337\\free_oriented_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\04_train\\seed1337\\free_oriented_predictions_cap_holdout.csv"
+          },
+          "2024": {
+            "interleaved": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\04_train\\seed2024\\free_oriented_predictions_interleaved.csv",
+            "cap_holdout": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\04_train\\seed2024\\free_oriented_predictions_cap_holdout.csv"
+          }
+        }
+      },
+      "seconds": 1.5,
+      "metrics": {}
+    },
+    "eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "seed": 1337,
+            "split": "interleaved",
+            "eta_pooled": 0.8695165633427885,
+            "cost_ratio": 0.9718885849891106,
+            "eta_a": 0.8695165633427885,
+            "eta_b": 0.8777836313564001,
+            "median_b": 0.8777836313564001,
+            "p10_b": 0.7658358967323546,
+            "model": 0.9718885849891106,
+            "const": 0.9749547839164734,
+            "oracle": 0.9676701040798774,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_eval\\seed1337_interleaved.md"
+          },
+          {
+            "seed": 1337,
+            "split": "cap_holdout",
+            "eta_pooled": 0.878899586371119,
+            "cost_ratio": 0.9715852324002094,
+            "eta_a": 0.878899586371119,
+            "eta_b": 0.8842790690683964,
+            "median_b": 0.8842790690683964,
+            "p10_b": 0.7666866268507369,
+            "model": 0.9715852324002094,
+            "const": 0.9749547839164734,
+            "oracle": 0.9676701040798774,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_eval\\seed1337_cap_holdout.md"
+          },
+          {
+            "seed": 2024,
+            "split": "interleaved",
+            "eta_pooled": 0.8688732532236983,
+            "cost_ratio": 0.9783171808492801,
+            "eta_a": 0.8688732532236983,
+            "eta_b": 0.865781876974296,
+            "median_b": 0.865781876974296,
+            "p10_b": 0.7621413335138593,
+            "model": 0.9783171808492801,
+            "const": 0.9780662059783936,
+            "oracle": 0.9750448993710091,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_eval\\seed2024_interleaved.md"
+          },
+          {
+            "seed": 2024,
+            "split": "cap_holdout",
+            "eta_pooled": 0.8630517865760672,
+            "cost_ratio": 0.9784624564367853,
+            "eta_a": 0.8630517865760672,
+            "eta_b": 0.8685057140049576,
+            "median_b": 0.8685057140049576,
+            "p10_b": 0.7797672125437759,
+            "model": 0.9784624564367853,
+            "const": 0.9780662059783936,
+            "oracle": 0.9750448993710091,
+            "passed": true,
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_eval\\seed2024_cap_holdout.md"
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {}
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 4,
+          "total": 4,
+          "report": "06_summary/m2_gate_summary.md",
+          "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "etaPooled_interleaved": 0.8692,
+        "costRatio_interleaved": 0.9751,
+        "etaPooled_cap_holdout": 0.871,
+        "costRatio_cap_holdout": 0.97502
+      }
+    }
+  }
+}

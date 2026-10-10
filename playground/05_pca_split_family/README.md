@@ -1,6 +1,6 @@
 # 05_pca_split_family
 
-**Status: RUNNABLE — pipeline stages 1-6 fully implemented.**
+**Status: VOID (fake data, PLAYGROUND_RULES.md rule 9) — verdict withdrawn 2026-10-10; rebuild: plan_fake_data_idea_05.md**
 
 **Idea:** Score planes along the mesh's principal axes (3 × 25 offsets) under the shared metric, with a frame-stability flag.
 

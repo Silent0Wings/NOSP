@@ -1,7 +1,7 @@
 # Plan: Rebuild idea 02 (view-depth shift) on measured data
 
 - **Feature:** `fake-data-idea-02` (also the model-side plan of `view-depth-shift-predictor`, whose entry said "plan: not yet written")
-- **Plan Status:** 🟡 Planned
+- **Plan Status:** 🔵 In Progress — blocked: `split-family-registry`, `view-depth-camera-to-object-slide`, `measured-prediction-evaluator` are unbuilt. Done so far: `deps` guard stage (flow stops INCOMPLETE before datagen, owners named, verified 2026-10-10).
 - **Written:** 2026-10-10
 - **Parent:** `plan_playground_fake_data_purge.md` (shared evaluator `nosp_pred_eval`, CSV contract v1, shared stages, void protocol)
 - **Playground:** `playground/02_view_depth_shift/`
@@ -57,3 +57,11 @@ Splits: `interleaved`, `cap_holdout`, each with its own permutation seed (the ol
 2. Every number in `verdict.json` traces to `nosp_datagen`, `nosp_pred_eval`, or the exported ONNX's own outputs.
 3. README status: VOID until a fresh full run; then the measured verdict with its `_output` path.
 4. If G1 fails, the flow ends FAIL at stage 4 with the measured headroom table, and training is not run.
+
+## 6. Validity review (2026-10-10, shared across the 02–06 rebuilds)
+
+1. **The declared G2 statistic is ill-conditioned on this data.** Per-view `η = (C_SAH − C_pred)/(C_SAH − C_opt)` divides by the oracle headroom, which is ≤ 0.5 % on 47 % (`bunny_dataset_5000`) / 32 % (`bunny_dataset_multidist`) of views; the best constant cell scores mean η −0.43 / −0.28 with a minimum of −232 / −327 while its pooled η is −0.02 (measured 2026-10-10, `plan_eta_gate_conditioning.md` §1.1). The declared text still wins (rule 4), so this plan does not move the gate; but the `summary` stage MUST print pooled η, cost ratio, the best-constant row and the population-(b) mean beside the gated number, and the owner may re-declare the gate citing `eta_gate_conditioning_bunny.md` with the reason recorded in the README before the full run.
+2. **Split indices.** `interleaved` and `cap_holdout` must be built from distinct, seeded index sets persisted in the run dir and re-read by `onnx_predictions` and `baselines`; a constant baseline "chosen on train views" is only valid if those train indices are exactly the model's.
+3. **Expected-cost term on the family's cost vector.** If the model trains with an expected-cost term over the family's candidate grid, it inherits the masked-zero defect of `expected_cost_at_offset` (degenerate `+inf` candidates scored as 0 and therefore preferred; `plan_cost_vector_degenerate_candidates_policy.md` §7). The rebuild must use the renormalized term (M1) or plain supervised losses; `train` records which.
+4. **No synthetic anything.** Datagen is the bunny with provenance; quick mode reduces views/rays only. A missing binary or family is `Incomplete`, never a stand-in (rule 9).
+5. **Idea-02 specifics.** (a) The regression target is `tObject` of the best finite station; stations in the camera-side degenerate zone have `+inf` cost and must never be the target (mask them before the argmin, count them). (b) `tObject` may be negative in front of the object by the slide plan's definition; the head's output range must cover the measured target range (do not reuse the `[0.05, 0.95]` depth band squash of `Model1ResMLP` unless the targets are re-expressed in it). (c) The narrow-band pre-check is already negative on both canonical datasets (mean −4.43 % / −2.73 %); G1 on the 64-station profile is the only thing that can change that, so training must not start before `reaudit` passes.

@@ -25,6 +25,8 @@ for p in (str(_shared), str(_training)):
         sys.path.insert(0, p)
 
 import flow_common as fc  # noqa: E402
+from gate_spec import RUN_UNIT, Criterion, GateSpec  # noqa: E402
+import stages as S  # noqa: E402
 from pipeline import Context, GateFailed, Params, Pipeline, Stage  # noqa: E402
 import view_parameter_predictor as vpp  # noqa: E402
 
@@ -39,6 +41,15 @@ GATE_DESCRIPTION = (
     "NOSP-oriented beats AA-SAH and PCA (cost ratio <= 1.00), "
     "inference latency < 0.1 ms, and view-smoothness regularized."
 )
+
+GATE_SPEC = GateSpec(
+    quantifier="every", unit=RUN_UNIT,
+    criteria=(Criterion("nosp_vs_aa_ratio", "<=", 1.0),
+              Criterion("nosp_vs_pca_ratio", "<=", 1.0),
+              Criterion("inference_latency_us", "<", 100.0)),
+    quantifier_phrase="NOSP-oriented beats AA-SAH and PCA",
+    min_units=1, model_scored=True, min_seeds_full=1,
+    baseline="AA-SAH and PCA-oriented splits on the same views")
 
 
 # ---------------------------------------------------------------------------
@@ -223,34 +234,17 @@ def stage_eval_baselines(ctx: Context) -> Dict[str, Any]:
 
 def stage_verdict(ctx: Context) -> Dict[str, Any]:
     """Evaluates the gate criteria for PASS / FAIL."""
-    nosp_vs_aa = ctx.metrics.get("nosp_vs_aa_ratio", 1.0)
-    nosp_vs_pca = ctx.metrics.get("nosp_vs_pca_ratio", 1.0)
-    latency_us = ctx.metrics.get("inference_latency_us", 0.0)
-
-    # Acceptance criteria:
-    # 1. Traversal cost beats AA-SAH (< 1.00) or PCA (<= 1.00)
-    # 2. Latency < 100 us (< 0.1 ms)
-    passed_pca = nosp_vs_pca <= 1.00
-    passed_lat = latency_us < 100.0
-
-    all_passed = passed_pca and passed_lat
-    total_checks = 2
-    passed_checks = sum([passed_pca, passed_lat])
-
-    verdict_str = "PASS" if all_passed else "FAIL"
-    detail = (
-        f"nosp_vs_pca={nosp_vs_pca:.4f} (pass={passed_pca}), "
-        f"nosp_vs_aa={nosp_vs_aa:.4f}, "
-        f"latency={latency_us:.2f}us (pass={passed_lat})"
-    )
-
-    return ctx.decide(
-        verdict_str,
-        passed=passed_checks,
-        total=total_checks,
-        report="reports/five_baseline_report.md",
-        detail=detail,
-    )
+    # A metric the benchmark did not measure is absent here and FAILS its criterion.
+    # (Before 2026-10-10 a missing latency defaulted to 0.0 us -- a pass -- and the
+    # declared "beats AA-SAH" condition was not checked at all.)
+    row = {"unit": "run", **{k: ctx.metrics.get(k) for k in
+                             ("nosp_vs_aa_ratio", "nosp_vs_pca_ratio", "inference_latency_us")}}
+    result = GATE_SPEC.evaluate([row])
+    return ctx.decide_gate(
+        result, report="reports/five_baseline_report.md",
+        note=(f"nosp_vs_aa={row['nosp_vs_aa_ratio']}, nosp_vs_pca={row['nosp_vs_pca_ratio']}, "
+              f"latency_us={row['inference_latency_us']}; 'view-smoothness regularized' is a "
+              f"training property, not a measured criterion"))
 
 
 # ---------------------------------------------------------------------------
@@ -260,17 +254,25 @@ def stage_verdict(ctx: Context) -> Dict[str, Any]:
 PIPE = Pipeline(
     IDEA,
     gate=GATE_DESCRIPTION,
+    gate_spec=GATE_SPEC,
     params=Params(
         common=dict(datagen_seed=1337, radius=8.0),
         full=dict(views=80, epochs=25, test_views=30),
         quick=dict(views=20, epochs=3, test_views=10),
     ),
     stages=[
-        Stage("dataset", stage_dataset),
+        # VOID 2026-10-10 (audit_20261010-154335): the old dataset was a generated
+        # 400-point cloud and every cost a hand formula (occlusion_benefit = 1 - 0.25 cos);
+        # no tree was built and no ray traced. Rebuild on the bunny with measured costs.
+        S.not_implemented("dataset", "bunny dataset with free-oriented candidate costs "
+                                     "MEASURED in C++ (free-oriented-split-family, family 3); "
+                                     "generated point clouds are forbidden (rule 9)"),
         Stage("geometry_features", stage_geometry_features),
         Stage("train_proposal", stage_train_proposal),
         Stage("export_onnx", stage_export_onnx),
-        Stage("eval_baselines", stage_eval_baselines),
+        S.not_implemented("eval_baselines", "score AA-SAH / PCA / the model's own predicted "
+                                            "oriented planes by rebuild + rays "
+                                            "(nosp_pred_eval root mode, family 3)"),
         Stage("verdict", stage_verdict),
     ],
 )

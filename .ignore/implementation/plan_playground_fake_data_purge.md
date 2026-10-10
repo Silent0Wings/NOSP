@@ -1,7 +1,13 @@
 # Plan: Playground fake-data purge (rule 9)
 
 - **Feature:** `playground-fake-data-purge`
-- **Plan Status:** 🟡 Planned
+- **Plan Status:** 🔵 In Progress (2026-10-10: Stage 2 Items 1, 3, 4, 5, 6 done; Item 2 `nosp_pred_eval` blocked on `split-family-registry`, awaiting user approval; see execution log)
+
+> **Progress 2026-10-10**
+> - Item 1 (void-fake-verdicts): done. 02–07 verdicts renamed `verdict.voided-20261010*.json`; `state.json` voided too (resume restored the fake stages); READMEs stamped; 02–06 fake stages replaced with `S.not_implemented`; 07 missing binary → INCOMPLETE, launcher `goto` pattern, a pre-existing f-string SyntaxError fixed. All six quick launchers exit 3. `compare_all.py` shows VOID.
+> - Item 4 (fake-data-lint): done. `_shared/rule9_patterns.py`, `tests/lint/test_playground_rule9.py`, fixture, CTest `playground_rule9_lint` (passes, 0 violations). One rename for the rule: `01 .../experiment_direction_encoding.py` `make_batches` → `train_batches` (minibatch shuffle is legal per the plan, the rule exempts train*/split*).
+> - Item 2 (`nosp_pred_eval`): blocked on `split-family-registry` (`include/nosp/spatial/SplitFamily.hpp` does not exist).
+> - Item 3 (predict_onnx / shared stages), Item 5 (09–12 audit), Item 6 (downstream table): not started.
 - **Written:** 2026-10-10
 - **Backlog:** `.ignore/todo/todo.md` → "🚨 BLOCKER: Fake data in playground flows (2026-10-09)"; mirrored in `.ignore/todo/todo_models_ml.md`
 - **Per-idea plans (children of this one):**
@@ -35,7 +41,7 @@
 
 Ideas 02–07 published PASS/FAIL verdicts from numbers the flows invented (evidence table in `todo.md`, 2026-10-09). Two root causes, both fixed here:
 
-1. **No measured way to score a non-axis prediction.** `nosp_eval` prices predictions by looking up a measured 3 axes × 51 offsets grid (`HeadroomEvaluator.hpp:62`, `LookupCandidateCost`). It cannot price a camera-frame, oriented, PCA, view-depth-shift, multi-level or side-budget prediction, and `nosp_eval --depthplane` (called by idea 08's flow) does not exist. Every flow that needed one of those simulated it instead.
+1. **No measured way to score a non-axis prediction.** `nosp_eval` prices predictions by looking up a measured 3 axes × 51 offsets grid (`HeadroomEvaluator.hpp:62`, `LookupCandidateCost`). It cannot price a camera-frame, oriented, PCA, view-depth-shift, multi-level or side-budget prediction, and `nosp_eval` has no `--depthplane` mode, even though idea 08's `eval_model3` stage calls `nosp_eval.exe --depthplane`. The existing depth-plane tool is `nosp_headroom_audit --depthplane` (`CMakeLists.txt:1761`, `src/tools/HeadroomAuditMain.cpp`). It is a pre-training **audit** of label headroom (idea 08's G1) and cannot score a model's predictions. Every flow that needed one of those simulated it instead.
 2. **No guard.** Nothing fails when a flow uses `np.random` in eval code or builds a "model cost" from the oracle.
 
 Scope of this plan (the umbrella):
@@ -260,3 +266,19 @@ Flow tests: every 02–07 `run_all.bat --quick` exits 3 after Item 1; `compare_a
 4. The 09–12 audit exists, and every gate number of 09–12 is labelled MEASURED / DERIVED / INVENTED; invented ones are voided.
 5. The downstream-decision table exists and each listed decision has a reopened entry.
 6. Every idea 01–12 is backed by measured data end to end, or marked VOID / INCOMPLETE (the `todo.md` "Done when").
+
+## 6. Execution log (2026-10-10, agent_fake_data_program Phases 1–2)
+
+- [x] **Stage 2 Item 1 — void-fake-verdicts:** reviewed and ticked. All six quick launchers (02–07) exit 3 with honest INCOMPLETE reasons, no live fake `verdict.json` remains, and every live `state.json` holds only the real dataset stage.
+- [x] **Stage 2 Item 4 — fake-data-lint:** reviewed and ticked. Self-test 7/7; real tree 0 violations; CTest `playground_rule9_lint` passes.
+- [x] **Stage 2 Item 3 — shared stages + `predict_onnx.py`:** done (`S.require_binary`, `S.onnx_predictions`, `S.measured_eval`); 7 tests pass. **Deviation:** the task file asked to verify on an existing Model 1 run directory, but no run directory contains an ONNX (Model 1 predictions are made from checkpoints). The test exports a tiny deterministic model stamped with dataset provenance instead; that verifies the plumbing, not any result.
+- [x] **Stage 2 Item 5 — audit, widened to 09–12 + 15–17:** `audits/audit_20261010-154335_Playground_Rule9_Ideas_09_17.md`. 09, 10, 11, 12 and 17 are measured. **15 and 16 are VOID** (invented probe; formula costs on a generated point cloud); both were voided with this plan's protocol and their quick launchers verified to exit 3. The rule-9 lint missed both because the fakes live in `tools/training/` modules (open item `rule9-lint-scan-imported-modules`).
+- [x] **Stage 2 Item 6 — downstream-decisions-recheck:** table in the `todo.md` purge entry. Reopened: `model2-learned-lut` (probe), `view-conditioned-parameter-predictor` (+ `oriented-label-generation`, `five-baseline-benchmark`; plan criterion marked VOID), and idea 08's per-side-budget decision (deferred to the measured sweep).
+- [ ] **Stage 2 Item 2 — `nosp_pred_eval`:** blocked. `include/nosp/spatial/SplitFamily.hpp` does not exist (`split-family-registry` is open, Hard/High, and needs the user's approval: task file Gate A).
+- Acceptance status: 1 ✓ (no PASS/FAIL from 02–07 visible; all exit 3), 2 ✓, 3 ✗ (blocked), 4 ✓ (widened), 5 ✓, 6 ✓ for 01–12 except that 01 and 09–12 must be re-run under provenance before they count as "backed by measured data" in `compare_all` (rule 10).
+
+## 6. Validity review (2026-10-10)
+
+- `nosp_pred_eval` reuses `HeadroomEvaluator::ComputeEta` (Stage 2, Item 2), so its `meanEta` inherits the per-view conditioning measured in `plan_eta_gate_conditioning.md` (47 % / 32 % of bunny views have ≤ 0.5 % headroom; the best constant cell's mean η is −0.43 / −0.28 with pooled η −0.02). The JSON contract (Stage 1, Item 6) must therefore carry `etaPooled`, `costRatio`, `bestConstantCostRatio`, `regressionCount` and `populationB` as first-class keys (it lists `etaPooled` and `populationB` already; add the best-constant row), and every child plan's summary prints them beside the gated `meanEta`. Gate text is not changed here (rule 4).
+- `predict_onnx.py` (Stage 2, Item 3) must apply the normalization stats saved by the trainer **as fitted on the training indices only** and refuse a run dir without the stats file and the split indices; otherwise the held-out predictions are computed with leaked statistics.
+- Any expected-cost training in the rebuilt flows must use the renormalized term after `plan_cost_vector_degenerate_candidates_policy.md` §7 (degenerate candidates currently score 0 and are preferred).

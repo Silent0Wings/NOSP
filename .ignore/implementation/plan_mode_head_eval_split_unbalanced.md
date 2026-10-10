@@ -61,3 +61,14 @@ The mode-head held-out evaluation uses a fixed "last 20%" contiguous split. On t
 3. A regression test reproduces the original defect: the contiguous tail slice has a zero-support class while the stratified split does not.
 4. Held-out sample count matches the stratified expectation (`n_heldout == 80` for the 400-record balanced fixture at 0.2), and confusion-matrix sums still equal the held-out count.
 5. `python -m pytest tools/training/tests` exits 0; no files outside `tools/training/train_model1.py` and `tools/training/tests/test_mode_head.py` are modified.
+
+
+---
+
+## 6. Validity review (2026-10-10)
+
+1. **The quoted numbers are from the retired synthetic dataset.** On the canonical bunny files the picture is worse (measured 2026-10-10, `plan_view_depth_mode_label_skew.md` §1.1): whole-set class counts X/Y/Z/VIEW are 2238/2756/**1**/**5** (`bunny_dataset_5000`) and 2540/2899/535/**26** (`bunny_dataset_multidist`); the contiguous last-20 % tail carries Z = 1, VIEW = 0 on the first and VIEW = 18 on the second. Stratification cannot make a class with 1 or 5 rows evaluable. The report must print per-class **support** and mark any class with support < 10 as `n/a` (excluded from macro-F1 and from any gate) instead of reporting a recall from one or two rows.
+2. **Leakage trap in Stage 2, Item 1.** `train()` trains on the FIRST 80 % of records (`train_model1.py:321`). If `evaluate_mode_on_dataset` draws a stratified 20 % from ALL records, most of its rows are training rows and the accuracy is inflated. The stratified split must be the split `train()` used: (a) `train()` builds its indices through the same seeded helper and persists them in the run dir (`split_indices.npz`); (b) `evaluate_mode_on_dataset` loads those indices (or receives them) and refuses to evaluate without them. "Same `val_fraction = 0.2` semantics" becomes "same indices".
+3. **Trivial baseline must be printed:** majority-class accuracy of the held-out split (0.966 on the synthetic tail; about 0.56 on the bunny tails) beside the model's accuracy, so a below-baseline number is visible without arithmetic.
+4. **Macro-F1 definition:** unweighted mean over classes with support > 0 only; absent classes are listed as `absent`, never counted as F1 = 0 (which biases macro-F1 toward 0.5 on a 2-class tail) nor as 1.
+5. **Stage 3, Item 1's unbalanced fixture** must mirror the real skew (one class ≤ 5 rows, one class absent from the tail) so the `n/a` path is exercised; Stage 3 gains a leakage test: with persisted indices, `evaluate_mode_on_dataset` on a 1-epoch run evaluates exactly the rows of `train()`'s validation set (index-set equality).

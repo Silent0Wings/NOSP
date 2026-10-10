@@ -77,7 +77,18 @@ ctest --test-dir build -C Release -R orbit --output-on-failure
 build\bin\nosp_orbit_demo.exe
 ```
 
+## 9. Validity Audit (2026-10-10)
+
+Checked against the repository on 2026-10-10. Each item is a sub-task in `todo.md` / `todo_camera_rig.md`.
+
+1. **Spec text still describes a different algorithm.** `camera_viewpoint_sampling.md` §2.2 shows an all-pairs inverse-square kernel with `α ← 0.98·α` cooling; the code uses a truncated kernel `1/d² − 1/rc²` (`rc = 3·s`), a uniform grid for every N, a linear anneal normalised by the step's max force, and Jacobi updates. `todo.md`'s `repulsion-relaxation-optimizer` text ("O(N²) ≤ 1024, spatial hash above") also differs. The implemented kernel is the deliberate one (measured in `orbit_relaxation_stats.md`); the documents are corrected by `orbit-generator-reconciliation` Stage 1 (decision R3). No code change.
+2. **"Log min NN before and after; it must not decrease" was never implemented in the pipeline.** `ComputeSamplingStats` is called only by `nosp_orbit_demo` and the example models; `nosp_datagen` neither prints nor records spacing, and provenance v2 has `orbit_relax_steps/seed` but no spacing. The requirement comes from the design-intent sub-task and is a per-run guarantee, not a one-off table. Implemented by `orbit-generator-reconciliation` Stage 2, Item 2.3 (provenance v3 keys `orbit_min_nn_deg_raw/relaxed`, datagen exit 3 if relaxed < raw).
+3. **The "50 steps is the measured optimum" claim is single-seed, single-bounds.** `orbit_relaxation_stats.md` used `relaxSeed = 1337` and one bounding box. The ordering 50 > 75 > 100 in min/mean at large N is plausible (the linear anneal with a longer horizon takes larger early steps) but is a claim at one seed. Add a 3-seed × {50, 75, 100} × N ∈ {256, 1024, 4096} table (Release, ≈ 30 s total) and restate the default's justification at that scope; if the ordering is not seed-stable, the default stays 50 (it is inside the design-intent band) but the sentence "measured optimum" is downgraded to "measured as at least as good".
+4. **`ComputeSamplingStats` over a Shells pose set returns 0.** Not a relaxation bug, but the telemetry this plan introduced is wrong for the mode the next plan introduced. Fixed in `orbit-generator-reconciliation` Stage 2, Item 2.3.
+5. **`reconcile-camera-orbit-generator`** (the one open sub-task) is absorbed by `orbit-generator-reconciliation` Stage 1 with a decision per row.
+6. **Closing clause.** `pipeline-e2e-acceptance-suite` is still unbuilt; the box stays open for that reason alone once items 1–5 are done. Nothing in this audit changes a pose, a dataset or a default.
+
 ## 8. Done When
-- The relaxation is implemented and on by default; the design-intent sampling method is what the datagen uses.
-- `camera-orbit-generator`'s sub-tasks are reconciled with the code (ticked or annotated).
-- The stats artifact exists.
+- The relaxation is implemented and on by default; the design-intent sampling method is what the datagen uses. **Done.**
+- `camera-orbit-generator`'s sub-tasks are reconciled with the code (ticked or annotated). **Open → `orbit-generator-reconciliation` Stage 1.**
+- The stats artifact exists. **Done** (single-seed; §9.3 extends it).

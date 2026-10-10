@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 import flow_common as fc
+from gate_spec import GateSpec
 from pipeline import Context, Incomplete, Stage
 
 MeshArg = Optional[str]
@@ -181,9 +182,9 @@ def _grab(text: str, pattern: str) -> float:
     return float(m.group(1)) if m else float("nan")
 
 
-def gate_summary(required_ratio: float = 1.0, name: str = "summary") -> Stage:
-    """The ONE deciding stage: PASS only when the measured mean depth-2/depth-1
-    cost ratio on held-out views is strictly below `required_ratio`."""
+def gate_summary(spec: GateSpec, required_ratio: float = 1.0, name: str = "summary") -> Stage:
+    """The ONE deciding stage: decides through `spec` (meanRatio < required_ratio on
+    the held-out views, one pooled row)."""
 
     def fn(ctx: Context):
         text = ctx.out["eval_text"]
@@ -216,7 +217,8 @@ def gate_summary(required_ratio: float = 1.0, name: str = "summary") -> Stage:
         if not (mean_ratio == mean_ratio):
             raise fc.StepFailed("the eval report carries no meanRatio line: nothing to decide on")
 
-        passed = mean_ratio < required_ratio
+        result = spec.evaluate([{"unit": "held-out views", "meanRatio": mean_ratio}])
+        passed = result.verdict == "PASS"
         lines = [
             f"# {ctx.idea.name} — recursive gate summary ({ctx.mode} run)", "",
             f"hier trees: `{ctx.out['hier']}`  ",
@@ -236,9 +238,9 @@ def gate_summary(required_ratio: float = 1.0, name: str = "summary") -> Stage:
         report = ctx.stage_dir / "gate_summary.md"
         report.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines[:9]))
-        return ctx.decide("PASS" if passed else "FAIL",
-                          passed=1 if passed else 0, total=1, report="gate_summary.md",
-                          detail=f"depth-2 recursive cost ratio {mean_ratio:.4f} vs 1.0 "
-                                 f"on {int(views_total) if views_total == views_total else '?'} held-out views")
+        return ctx.decide_gate(result, report="gate_summary.md",
+                               note=f"depth-2 recursive cost ratio {mean_ratio:.4f} on "
+                                    f"{int(views_total) if views_total == views_total else '?'} "
+                                    f"held-out views")
 
-    return Stage(name, fn, "gate_summary.md + PASS/FAIL decision on the cost ratio")
+    return Stage(name, fn, "gate_summary.md + PASS/FAIL decision on the cost ratio (GateSpec)")

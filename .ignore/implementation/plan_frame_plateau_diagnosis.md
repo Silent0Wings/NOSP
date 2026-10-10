@@ -54,3 +54,8 @@
 
 ## 6. Acceptance Criteria
 - The source of the 18 ms floor is identified with evidence, or narrowed to named remaining candidates with the measurement that would separate them.
+
+## 7. Plan Review (2026-10-10, planning pass; no code changed)
+- Depends on `gpu-timer-queries-demo` and must read the GPU frame period, not the per-pass sum.
+- **Inference corrections:** a smooth histogram does not imply GPU cost (CPU-bound work is also smooth); the histogram discriminates pacing vs not pacing only, so log the CPU-phase sum per frame beside Total Frame and look for a constant gap ≈ 16.7 − CPU sum. Test 6 (frequency scaling) is invalid without an actual GPU clock reading; decide the clock source first and mark the hypothesis "inconclusive by construction" if none exists. `--gpu-load N` is synthetic work: diagnostic only, labelled, never a benchmark row. `ToggleFullscreen` may be borderless on Windows 11; log `IsWindowFullscreen()` and rely on the histogram.
+- Sub-tasks live in `todo_benchmarking.md`.

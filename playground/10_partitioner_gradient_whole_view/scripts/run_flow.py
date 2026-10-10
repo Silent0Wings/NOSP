@@ -63,6 +63,7 @@ sys.path.insert(0, str(IDEA / "scripts"))
 import flow_common as fc  # noqa: E402
 import plot_partitioner_gradient as pg  # noqa: E402
 import stages as S  # noqa: E402
+from gate_spec import Criterion, GateSpec  # noqa: E402
 from pipeline import Context, Params, Pipeline, Stage  # noqa: E402
 
 VARIANT = "whole-view"
@@ -632,12 +633,13 @@ def gate1_decision_stage(name: str = "gate1_decision") -> Stage:
                 f"W_ray) / {best_level['W_cull']:.4f} % (best level, W_cull); pooled "
                 f"{measured['pooled'].get('W_ray', {}).get('netOracleGainPct', float('nan')):.4f} % "
                 f"/ {measured['pooled'].get('W_cull', {}).get('netOracleGainPct', float('nan')):.4f} %")
-        if measured["rowsComplete"] and passed >= 1:
-            verdict = "PASS"
-            detail = (f"{base}; survives Gate 1 on {passed}/{len(WORKLOADS)} workloads "
-                      f"({', '.join(surviving)}), rows complete for both; recommended workload "
-                      f"{recommendation}; rules from {source}; C++ tournament agreement "
-                      f"{check['status']}")
+        result = GATE_SPEC.evaluate([
+            {"unit": w, "survives": w in surviving, "rowsComplete": bool(measured["rowsComplete"])}
+            for w in WORKLOADS])
+        if result.verdict == "PASS":
+            note = (f"{base}; surviving: {', '.join(surviving)}; recommended workload "
+                    f"{recommendation}; rules from {source}; C++ tournament agreement "
+                    f"{check['status']}")
         else:
             reasons = []
             if not measured["rowsComplete"]:
@@ -646,19 +648,28 @@ def gate1_decision_stage(name: str = "gate1_decision") -> Stage:
             if not passed:
                 reasons.append(f"NOTHING TO LEARN: net oracle gain < {NET_GAIN_MIN:.0%} on every "
                                f"depth level of every workload")
-            verdict = "FAIL"
-            detail = f"{base}; " + "; ".join(reasons) + f"; rules from {source}"
-        return {**ctx.decide(verdict, passed=passed, total=len(WORKLOADS),
-                             report=report.relative_to(ctx.root).as_posix(), detail=detail),
+            note = f"{base}; " + "; ".join(reasons) + f"; rules from {source}"
+        return {**ctx.decide_gate(result, report=report.relative_to(ctx.root).as_posix(), note=note),
                 "gate1_summary": str(report),
                 "gate1_rules": str(ctx.stage_dir / "gate1_rules.json"),
                 "gate1_rules_source": source}
     return Stage(name, fn, "applies the Gate 1 rules to the measurements and decides")
 
 
+# Gate 1 over the two workloads: a workload survives when the C++ tournament (or the
+# recomputed rules) keep it; both workloads' rows must be complete.
+GATE_SPEC = GateSpec(
+    quantifier="at_least", at_least=1, unit="workload",
+    criteria=(Criterion("survives", ">=", 1), Criterion("rowsComplete", ">=", 1)),
+    quantifier_phrase="in at least one workload",
+    min_units=len(WORKLOADS), min_seeds_full=1,
+    baseline="global best single structure (net of dispatch overhead)")
+
+
 PIPE = Pipeline(
     IDEA,
     gate=GATE,
+    gate_spec=GATE_SPEC,
     # `variant` and `workload` are in the params on purpose: the stage *names* never
     # change, so without them a different variant would resume on stale collection data.
     params=Params(

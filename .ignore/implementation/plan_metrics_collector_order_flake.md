@@ -60,3 +60,7 @@
 2. Repeated full `ctest` sweeps pass deterministically with the test enabled — the entry's Done-when, measured as 10 consecutive full parallel sweeps (Stage 3, Item 2) plus 100 standalone repeats.
 3. The fix touches only the diagnosed cause: deterministic math assertions keep their exact-value checks, and the suite's check count does not silently shrink.
 4. `metrics_collector` remains registered in CTest with no skip, label exclusion, or serial-only workaround.
+
+## 6. Plan Review (2026-10-10, planning pass; no code changed)
+- Method sound; baseline stale: registration is `CMakeLists.txt:2206` (not `:1276`), suite is 115+ tests (not 57). The two environment-sensitive assertions (`elapsedUs > 1000` after a 5 ms sleep; `peak >= current` from one `GetProcessMemoryInfo` call) cannot fail under load, so Stage 1, Item 3 must also consider harness-level causes (start-up contention, timeout, exit code) and the reproduction must record the CTest status, not only `FAIL file:line`. If 100 standalone repeats + 10 full sweeps stay green, close as unreproducible on the recorded tree sha (acceptance criterion 1 allows it).
+- Sub-tasks live in `todo_benchmarking.md`.

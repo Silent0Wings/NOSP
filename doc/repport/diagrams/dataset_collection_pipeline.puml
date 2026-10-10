@@ -1,0 +1,70 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+title NOSP Dataset Collection Pipeline & Schema Specification
+footer NOSP Engine Architecture • Data Collection & Binary Contracts • doc/repport/repport_1.tex
+
+left to right direction
+
+package "1. Canonical 3D Geometries" as Geom #FEF2F2 {
+    rectangle "Stanford Bunny (bunny.obj.txt)\n- 2,503 vertices · 4,968 triangles\n- Primary non-convex organic benchmark" as Bunny #FEE2E2
+    rectangle "Elongated Diagonal Beam\n- Built for free-oriented cuts\n- Tests oblique split advantages" as Beam #FEE2E2
+    rectangle "Stacked Plates\n- High depth complexity\n- Stresses view-depth slicing" as Plates #FEE2E2
+}
+
+package "2. Concentric Orbit Viewpoint Sampling" as Rig #F0FDF4 {
+    rectangle "Concentric Onion Shells\nR in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀}" as Shells #DCFCE7
+    rectangle "Fibonacci Sphere Lattice\n+ Annealed Repulsion Relaxation\n(N = 48 to 192 views per shell)" as Lattice #DCFCE7
+    rectangle "Camera Frustum Ray Grid\n(16x16 to 64x64 rays cast per viewpoint)" as Rays #BBF7D0
+    Shells -down-> Lattice
+    Lattice -down-> Rays
+}
+
+package "3. Oracle Evaluation & Ground Truth Scoring" as Oracle #EFF6FF {
+    rectangle "Candidate Sweep (153 to 172 cuts)\n- 3 World Axes x 51 Offsets\n- 19 View-Depth Slabs\n- Free Oblique Geodesic Normals" as Sweep #DBEAFE
+    rectangle "Ray Traversal Cost Accounting\nC_cand vs Unconstrained C_SAH\nGain Retention: ρ = (C_SAH - C_held)/(C_SAH - C_opt)" as Cost #BFDBFE
+    Sweep -down-> Cost
+}
+
+package "4. Binary Dataset Storage (NOSPDS v2)" as Storage #FAF5FF {
+    rectangle "Packed Record (684 bytes)\n- 7D Pose [x, y, z, qx, qy, qz, qw] + FOV (36B)\n- Oracle Best Split (Axis + Offset) (12B)\n- Full Candidate Cost Vector C_k (612B)\n- Retention Advantage ρ and Valid Masks" as Record #F3E8FF
+    rectangle "Standardized Research Datasets:\n• Single-Distance Orbit (R = 1.0R₀, 192 views)\n• Multi-Distance Onion (6 Shells, 1152 views)\n• Continuous 60Hz Fly-Through Trajectories" as Sets #E9D5FF
+    Record -down-> Sets
+}
+
+Geom -right-> Rig : bounds & centers
+Rig -right-> Oracle : pose & rays
+Oracle -right-> Storage : ground truth labels
+
+@enduml

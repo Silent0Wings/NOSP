@@ -27,6 +27,7 @@ sys.path.insert(0, str(IDEA.parent / "_shared"))
 
 import flow_common as fc  # noqa: E402
 import stages as S  # noqa: E402
+from gate_spec import Criterion, GateSpec  # noqa: E402
 from pipeline import Context, Params, Pipeline, Stage  # noqa: E402
 
 GATE = (
@@ -184,20 +185,21 @@ def gate1_decision_stage(name: str = "gate1_decision") -> Stage:
 
         report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-        total_pairs = len(expected_ks) * len(WORKLOADS)
+        # The declared gate quantifies over EVERY (K, workload) pair. The code before
+        # 2026-10-10 passed when ANY pair survived (passed_pairs > 0), contradicting
+        # it (playground-issue-idea-11); the GateSpec makes the declared reading binding.
+        pair_rows = [{"unit": f"{k}/{w}", "survives": f"{k}/{w}" in surviving,
+                      "rowsComplete": rows_complete}
+                     for k in expected_ks for w in WORKLOADS]
+        result = GATE_SPEC.evaluate(pair_rows, expected=len(expected_ks) * len(WORKLOADS))
         if not rows_complete:
-            verdict = "FAIL"
-            detail = f"Incomplete rows: missing K variants {missing_ks}, missing workloads {missing_workloads}"
-        elif passed_pairs > 0:
-            verdict = "PASS"
-            detail = f"Gate 1 passed: {passed_pairs}/{total_pairs} pairs survive (cleared >= 1% net gain); recommended {recommendation}"
+            note = f"incomplete rows: missing K variants {missing_ks}, missing workloads {missing_workloads}"
         else:
-            verdict = "FAIL"
-            detail = f"Gate 1 evaluated: every pair is NOTHING TO LEARN (net gain < 1% on every depth level); valid negative closing result per PLAYGROUND_RULES"
+            note = (f"{passed_pairs} pair(s) survive (>= 1% net gain on some depth level): "
+                    f"{', '.join(surviving) or 'none'}; recommended {recommendation}")
 
         return {
-            **ctx.decide(verdict, passed=passed_pairs, total=total_pairs,
-                         report=report_path.relative_to(ctx.root).as_posix(), detail=detail),
+            **ctx.decide_gate(result, report=report_path.relative_to(ctx.root).as_posix(), note=note),
             "gate1_report": str(report_path),
             "rowsComplete": rows_complete,
             "allNothingToLearn": all_nothing,
@@ -205,9 +207,18 @@ def gate1_decision_stage(name: str = "gate1_decision") -> Stage:
     return Stage(name, fn, "evaluate tournament outcomes against Gate 1 criteria")
 
 
+GATE_SPEC = GateSpec(
+    quantifier="every", unit="K x workload",
+    criteria=(Criterion("survives", ">=", 1), Criterion("rowsComplete", ">=", 1)),
+    quantifier_phrase="for every K in {2,3,4} and both workloads",
+    min_units=6, min_seeds_full=1,
+    baseline="global best single structure (chunk-box dispatch overhead charged)")
+
+
 PIPE = Pipeline(
     IDEA,
     gate=GATE,
+    gate_spec=GATE_SPEC,
     params=Params(
         common=dict(ks="2,3,4", look_offsets="0", look_azimuths=4, seed=1337),
         full=dict(radius_scales="0.4,0.6,1,2,4,8", directions=64, rays=32),

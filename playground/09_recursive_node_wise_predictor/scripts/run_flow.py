@@ -34,12 +34,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared"))  # _sha
 
 import stages as S  # noqa: E402  (playground/_shared/stages.py)
 import stages_recursive as R  # noqa: E402  (idea-local stages)
+from gate_spec import RUN_UNIT, Criterion, GateSpec  # noqa: E402
 from pipeline import Params, Pipeline  # noqa: E402
 
 IDEA = Path(__file__).resolve().parents[1]
 
 GATE = ("depth-2 recursive cost < single-split root model cost on held-out views "
         "(mean ratio < 1.0)")
+
+# One pooled row. The depth-1 baseline is the depth-2 tree's own root, so depth-2
+# contains it (baseline_nested): check_integrity flags this for human review.
+GATE_SPEC = GateSpec(
+    quantifier="every", unit=RUN_UNIT,
+    criteria=(Criterion("meanRatio", "<", 1.0),),
+    quantifier_phrase="on held-out views (mean ratio < 1.0)",
+    min_units=1, model_scored=True,
+    baseline="single-split root model (depth 1)", baseline_nested=True)
 
 PARAMS = Params(
     common={
@@ -78,8 +88,9 @@ PIPE = Pipeline(
         S.headroom_audit(stop_if_nothing_to_learn=True),
         R.train_recursive(),
         R.recursive_eval(),
-        R.gate_summary(1.0),
+        R.gate_summary(GATE_SPEC, 1.0),
     ],
+    gate_spec=GATE_SPEC,
 )
 
 if __name__ == "__main__":

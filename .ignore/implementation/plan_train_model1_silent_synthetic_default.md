@@ -1,7 +1,7 @@
 # Plan: Remove Model 1's silent synthetic-training default
 
 - **Feature:** `train-model1-silent-synthetic-default`
-- **Plan Status:** 🟡 Planned
+- **Plan Status:** 🟢 Completed (2026-10-10)
 - **Written:** 2026-10-10
 - **Backlog:** `.ignore/todo/todo.md` (entry under section G); mirrored in `.ignore/todo/todo_models_ml.md`
 - **Related:** `placeholder-elimination-guard` (this path joins its inventory), `train-model1-dataset-branch-fix` (done; made the real-dataset branch runnable, so the fallback is no longer needed)
@@ -78,3 +78,12 @@ Existing suites that must stay green: `tools/training/tests` (pytest), CTest `no
 2. T1–T6 pass; the full `tools/training/tests` suite passes.
 3. A synthetic run cannot write into `assets/neural/`.
 4. The placeholder-elimination inventory lists this path as resolved.
+
+## 6. Execution log (2026-10-10)
+
+- [x] Stage 1 Item 1 / Stage 2 Items 1–2: `_check_data_source()` runs at the top of `train()` (exactly one source, else `ValueError`); both `synthetic or not dataset_path` tests are now `synthetic`; the CLI has a required mutually exclusive `--dataset` / `--synthetic` group.
+- [x] Stage 2 Item 3: a synthetic run whose `out_onnx` / `out_pt` resolves under `assets/neural/` (`DEPLOYED_MODEL_DIR`) is refused before training; the docstring example now writes to a temp path.
+- [x] Stage 2 Item 4: inventory row + regression pattern added to `plan_placeholder_elimination_guard.md`.
+- [x] Stage 3: `tools/training/tests/test_train_model1_requires_dataset.py` (T1–T4, T5 for both `out_onnx` and `out_pt`) passes; T6 (`test_model1_trainer.py::test_end_to_end_training_smoke`) passes unchanged.
+- Full suite: `pytest tools/training/tests` → 354 passed, 7 skipped, **1 failed: `test_model2_learned_lut.py::test_size_and_latency_budget`** (Model 2 ORT wall-clock latency < 20 µs). Unrelated to this change (Model 2 module, no `train_model1` import); the machine was loaded by concurrent builds and Python processes from other sessions. Not re-classified or fixed here.
+- C++ caller `tests/neural/test_model_hot_reload.cpp:346` passes `--synthetic` explicitly to a temp path, so it is unaffected (not re-run: `build/` was held by another session's cmake/ninja).

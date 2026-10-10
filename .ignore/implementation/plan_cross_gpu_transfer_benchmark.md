@@ -50,3 +50,8 @@
 - At least two GPUs measured with the identical procedure, and a statement of which conclusions hold on both.
 
 **Dependency:** a second machine with a discrete GPU (the user's call).
+
+## 7. Plan Review (2026-10-10, planning pass; no code changed)
+- Stage 1 is unblocked; stage 2 needs the second machine.
+- **Validity corrections:** if the laptop's Total Frame is compositor-paced (`frame-plateau-diagnosis`), cross-GPU Total Frame rankings compare pacing, so the primary comparison is per-pass GPU time from `gpu-timer-queries-demo` (new dependency). Record and require equal `GetRenderWidth()/GetRenderHeight()` (DPI scaling changes the framebuffer at the same window size). Fix `--bench-frames ≥ 1,200` so 1 % low is 12 frames, not 1–2. Define 1 % low once (mean of the worst ⌈0.01·n⌉ frames, nearest-rank, consistent with the demo's `NearestRank`) and unit-test it on a recorded real frame series.
+- Sub-tasks live in `todo_benchmarking.md`.

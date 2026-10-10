@@ -32,6 +32,6 @@
 
 ## 3. Acceptance Criteria & Verification
 - [x] Forward inference executes in $< 0.1\text{ ms}$ on CPU/GPU (6.37 µs achieved in Python, 0.16 µs in C++ zero-alloc loop).
-- [x] Resulting partitions achieve lower camera ray traversal costs than static SAH and PCA baselines (NOSP vs AA-SAH ratio 0.9909; NOSP vs PCA ratio 0.8560; beats PCA on 96.7% of viewpoints).
+- [ ] **VOID 2026-10-10** (`audits/audit_20261010-154335_Playground_Rule9_Ideas_09_17.md`; the ratios below came from a hand formula on a generated point cloud, not from built trees and traced rays): Resulting partitions achieve lower camera ray traversal costs than static SAH and PCA baselines (NOSP vs AA-SAH ratio 0.9909; NOSP vs PCA ratio 0.8560; beats PCA on 96.7% of viewpoints).
 - [x] Continuous camera movement maintains partition stability without rapid oscillation (enforced via `ViewSmoothnessLoss` and non-empty halfspace guarantees).
 - [x] Corresponding checkbox in [todo.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo.md) updated upon completion.

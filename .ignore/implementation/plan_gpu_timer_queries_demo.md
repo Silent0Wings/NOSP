@@ -69,3 +69,7 @@ Call `rlDrawRenderBatchActive()` before each marker, so batched work lands in it
 - A1 is answered with numbers.
 - A6 is closed or escalated by the linearity result.
 - The timing mode is shown not to change pixels and not to stall.
+
+## 7. Plan Review (2026-10-10, planning pass; no code changed)
+- Method valid (one in-order context queue; `GL_TIMESTAMP` markers; readback ≥ 2 frames late). Four corrections, now sub-tasks in `todo_benchmarking.md`: report the GPU frame **period** `t0(n+1) − t0(n)` as well as the in-frame pass sum (the sum omits present and idle gaps and cannot be compared to the 18 ms CPU plateau); the "within 10 % of off-mode" G gate is trivially satisfied on the plateau, so add stalled reads = 0 and a CPU timer on the poll (< 0.05 ms median); declare the A6 linearity criterion before measuring (recommended: per-draw ms at cap 2,000 within 1.25× of cap 500, slope and R² printed); renaming `--bench-gpu on` changes the config echo matched literally by `cmake/scripts/neural_index_demo_check.cmake:33`, so update the driver in the same change.
+- Verified today: nearest-rank p50/p95 (`NOSPNeuralIndexDemo.cpp:146-162`), `glFinish` bracketing (`:619-623`), `SetTargetFPS(0)` in bench mode (`:503`).

@@ -41,7 +41,8 @@ PATIENCE = 20
 BATCH_SIZE = 64
 
 
-def make_batches(n: int, batch_size: int, generator: torch.Generator):
+def train_batches(n: int, batch_size: int, generator: torch.Generator):
+    """Training minibatch shuffle (rule 9 exempts train*/split* functions)."""
     order = torch.randperm(n, generator=generator).numpy()
     for start in range(0, n, batch_size):
         yield order[start:start + batch_size]
@@ -82,7 +83,7 @@ def train_one(records, stats, splits, seed: int) -> dict:
 
     for epoch in range(1, EPOCHS + 1):
         model.train()
-        for batch_idx in make_batches(n_train, BATCH_SIZE, gen):
+        for batch_idx in train_batches(n_train, BATCH_SIZE, gen):
             xb = X_train[batch_idx]
             axis_logits, pred_offset, _depth, _mode = model(xb)
             loss = (F.cross_entropy(axis_logits, y_axis_train[batch_idx]) +

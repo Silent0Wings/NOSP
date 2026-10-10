@@ -61,3 +61,12 @@
 3. No path in the tree exits 0 after skipping contract checks: `main()` can no longer return success when `OrtApiUsable` refused any test.
 4. The configure-time copy still covers every ONNX-linked target's output directory; the copy block stays POST_BUILD-free.
 5. Existing green behavior is unchanged when headers and DLL match — same check counts as the Stage 1 baseline.
+
+
+---
+
+## 6. Validity review (2026-10-10)
+
+- Line references drifted: the DLL selection/copy block is now `CMakeLists.txt:208-230`, `add_test(NAME model_hot_reload ...)` is at `:2301`, `OrtApiUsable` at `tests/neural/test_model_hot_reload.cpp:167-172` and `main`'s return at `:482`. The mechanism described is unchanged; `SKIP_RETURN_CODE` still appears nowhere.
+- Stage 1, Item 3 should become a CMake helper (`nosp_register_onnx_test(target)`) that (a) copies `${ONNX_DLL}` beside the target's output directory and (b) sets `SKIP_RETURN_CODE 77`, so any future ONNX-linked test (for example `test_inference_cache_parity.cpp` from `inference-cache-precompute`) cannot regress to a quiet skip. Today only `nosp_model_hot_reload_tests` links `onnxruntime` (`:2298`).
+- Stage 3, Item 2's negative path must also cover the *shadowing* case, not only the *missing* case: place a copy of the 1.17.1 system DLL beside the exe (or remove the bundled copy on a machine that has the System32 DLL) and assert the versioned SKIPPED message names 1.17.1.

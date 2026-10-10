@@ -1,0 +1,64 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Foundational Architecture: The NOSP Design Intent}{3}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}System Overview \& Dual Pipelines}{3}{subsection.1.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Raylib engine runtime snapshot from demonstrator \texttt  {nosp\_ex\_camera\_rays} (Step 129). A $16 \times 16$ camera frustum ray grid is cast through the viewport against the canonical Stanford Bunny mesh to empirically evaluate ray traversal depth and intersection cost.}}{3}{figure.caption.2}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:camera_rays_snapshot}{{1}{3}{Raylib engine runtime snapshot from demonstrator \texttt {nosp\_ex\_camera\_rays} (Step 129). A $16 \times 16$ camera frustum ray grid is cast through the viewport against the canonical Stanford Bunny mesh to empirically evaluate ray traversal depth and intersection cost}{figure.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}The Concentric Validity Radius (``Onion'') Context}{3}{subsection.1.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Interactive multi-distance Onion validity inspector (\texttt  {tools/dashboard/onion\_dashboard.html}). Left: 3D concentric spherical shells ($R = 0.4R_0$ to $8.0R_0$) populated with 192 candidate viewpoint anchors, color-coded by partition stability ($r^*$, fragile purple vs. ultra-stable yellow). Right: 2D polar validity radar displaying directional stability bounds across azimuth and elevation.}}{4}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:onion_dashboard_snapshot}{{2}{4}{Interactive multi-distance Onion validity inspector (\texttt {tools/dashboard/onion\_dashboard.html}). Left: 3D concentric spherical shells ($R = 0.4R_0$ to $8.0R_0$) populated with 192 candidate viewpoint anchors, color-coded by partition stability ($r^*$, fragile purple vs. ultra-stable yellow). Right: 2D polar validity radar displaying directional stability bounds across azimuth and elevation}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Evaluation Metric: Gain Retention ($\rho $)}{4}{subsection.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Methodological Disclaimer: The 1-Run Baseline vs. $N$-Run Inference Asymmetry}{4}{subsection.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.5}Dataset Collection Pipeline \& Schema Specification}{5}{subsection.1.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces NOSP Dataset Collection Pipeline, Canonical Benchmark Geometries, and Binary \texttt  {NOSPDS} Storage Schema.}}{5}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:dataset_pipeline}{{3}{5}{NOSP Dataset Collection Pipeline, Canonical Benchmark Geometries, and Binary \texttt {NOSPDS} Storage Schema}{figure.caption.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.6}Neural Architecture Taxonomy \& Training Categories}{6}{subsection.1.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces NOSP Model Architecture Taxonomy: Five Neural Training Categories across Generalization, Memorization, Structure Selection, Builder Parameter Proposal, and Operational Gating.}}{6}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:model_taxonomy}{{4}{6}{NOSP Model Architecture Taxonomy: Five Neural Training Categories across Generalization, Memorization, Structure Selection, Builder Parameter Proposal, and Operational Gating}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Catalog of Ideas: Architecture, Geometry \& Results}{7}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Idea 00: The Origin Blueprint --- Foundational Design Intent \& Rough Architecture Draft}{7}{subsection.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces The Foundational Origin Blueprint (\texttt  {Untitled.png}): Authoritative 4-panel architecture draft defining the NOSP design intent. (Panel \textcircled {1}: Dual Pipeline baseline vs. learning-augmented solution; Panel \textcircled {2}: Spherical orbit camera rig for viewpoint sampling; Panel \textcircled {3}: Canonical Stanford Bunny view-conditioned slicing demonstrating Split A horizontal vs. Split B vertical; Panel \textcircled {4}: Model 1 Generalizer vs. Model 2 Learned LUT formulation).}}{7}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:origin_design_intent}{{5}{7}{The Foundational Origin Blueprint (\texttt {Untitled.png}): Authoritative 4-panel architecture draft defining the NOSP design intent. (Panel \textcircled {1}: Dual Pipeline baseline vs. learning-augmented solution; Panel \textcircled {2}: Spherical orbit camera rig for viewpoint sampling; Panel \textcircled {3}: Canonical Stanford Bunny view-conditioned slicing demonstrating Split A horizontal vs. Split B vertical; Panel \textcircled {4}: Model 1 Generalizer vs. Model 2 Learned LUT formulation)}{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Idea 01: Axis-Aligned Split (Model 1 Generalizer)}{8}{subsection.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Idea 01: Axis-Aligned Split Pipeline and Geometric Slicing.}}{8}{figure.caption.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Idea 02: View-Depth Shift Split}{9}{subsection.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Idea 02: View-Depth Shift Architecture and Engine Split Sweep Telemetry.}}{9}{figure.caption.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Idea 03: Camera-Frame Split Family}{10}{subsection.2.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Idea 03: Camera-Frame Coordinate Slicing Triad.}}{10}{figure.caption.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Idea 04: Free-Oriented Split Family}{11}{subsection.2.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Idea 04: Free-Oriented Continuous Normal Architecture and Real-Time Raylib Split Plane.}}{11}{figure.caption.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Idea 05: PCA Split Family}{12}{subsection.2.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Idea 05: Principal Component Analysis (PCA) Eigen-Slicing.}}{12}{figure.caption.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Idea 06: Multi-Level Mixed-Family Labels}{13}{subsection.2.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Idea 06: Heterogeneous Multi-Level Mixed Family Tree.}}{13}{figure.caption.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.8}Idea 07: Asymmetric Split Depth}{14}{subsection.2.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Idea 07: Asymmetric Near vs. Far Depth Allocation.}}{14}{figure.caption.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.9}Idea 08: Depth \& Plane Predictor (Model 3)}{15}{subsection.2.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Idea 08: Model 3 Joint Depth Budget and Plane Prediction.}}{15}{figure.caption.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.10}Idea 09: Recursive Node-Wise Predictor}{16}{subsection.2.10}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Idea 09: Autoregressive Recursive Node-Wise Predictor.}}{16}{figure.caption.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.11}Idea 10: Partitioner Gradient (Whole-View Selection)}{17}{subsection.2.11}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Idea 10: Whole-View Partitioner Selector and Measured Empirical Loss Response.}}{17}{figure.caption.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.12}Idea 11: Partitioner Gradient (Mesh Chunks)}{18}{subsection.2.12}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Idea 11: $K^3$ Centroid Chunks and Raylib Instanced Frustum Culling Telemetry.}}{18}{figure.caption.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.13}Idea 12: Partitioner Gradient (Frustum Cells)}{19}{subsection.2.13}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Idea 12: Perspective Frustum Tile and Depth Slice Grid.}}{19}{figure.caption.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.14}Idea 15: Model 2 Learned LUT (Trajectory Memorizer)}{20}{subsection.2.14}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Idea 15: Model 2 High-Capacity LUT and Zero-Allocation Runtime Inference Rebuild HUD.}}{20}{figure.caption.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.15}Idea 16: View-Conditioned Parameter Predictor}{21}{subsection.2.15}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Idea 16: Continuous Partitioner Hyperparameter Proposal.}}{21}{figure.caption.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.16}Idea 17: Cross-Mesh Generalization (LOMO)}{22}{subsection.2.16}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Idea 17: Universal Cross-Mesh Generalization Pipeline.}}{22}{figure.caption.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.17}Idea 18: Concentric Validity Radius Gating (The Onion Inference Solution)}{23}{subsection.2.17}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces Idea 18: Onion Validity Gating Architecture and Interactive Multi-Distance Stability Inspector.}}{23}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:onion_gating_idea}{{21}{23}{Idea 18: Onion Validity Gating Architecture and Interactive Multi-Distance Stability Inspector}{figure.caption.22}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Comparative Tournament Results}{24}{section.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces Raylib engine runtime snapshot from demonstrator \texttt  {nosp\_ex\_compare\_backends} (Step 25). Head-to-head empirical validation evaluating BruteForce Oracle, BVH, and Uniform Grid backends under identical camera frustum ray distributions and traversal cost accounting.}}{24}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:compare_backends_snapshot}{{22}{24}{Raylib engine runtime snapshot from demonstrator \texttt {nosp\_ex\_compare\_backends} (Step 25). Head-to-head empirical validation evaluating BruteForce Oracle, BVH, and Uniform Grid backends under identical camera frustum ray distributions and traversal cost accounting}{figure.caption.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Comprehensive Playground Tournament Matrix (Governed by \texttt  {PLAYGROUND\_RULES.md}).}}{24}{table.caption.24}\protected@file@percent }
+\newlabel{tab:tournament}{{1}{24}{Comprehensive Playground Tournament Matrix (Governed by \texttt {PLAYGROUND\_RULES.md})}{table.caption.24}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Conclusion \& Next Steps}{24}{section.4}\protected@file@percent }
+\gdef \@abspage@last{25}

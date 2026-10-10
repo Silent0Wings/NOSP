@@ -121,7 +121,47 @@ build\bin\nosp_datagen.exe --out .ignore\benchmark_results\bunny_dataset_multidi
 build\bin\nosp_headroom_audit.exe --dataset .ignore\benchmark_results\bunny_dataset_multidist.nospds --group-by-radius --out .ignore\benchmark_results\headroom_audit_bunny_multidist
 ```
 
+## 9. Validity Audit (2026-10-10) — what the "every HTP row green" clause actually rests on
+
+Checked against the repository on 2026-10-10 (grep + file listing; nothing re-run). Each item below is a sub-task in `todo.md` / `todo_camera_rig.md`.
+
+### 9.1 Declared HTP rows that do not exist as tests (wrong gate check)
+- `test_batch_data_collector.cpp :: multidistance_bunny_collection` — **absent**. The only radius reference in that suite is `prov.orbitRadiusEffective > 0`. The 24-record 3-shell collection, the per-record radii check and the thread-invariance of a shells file are not pinned.
+- `test_headroom_audit.cpp :: group_by_radius_reproduces_sweep` — **absent**; `GroupByRadius` has **zero** tests in `tests/`. The progress note's "verified against the real dataset" was a manual comparison of two reports, not a CTest row.
+- `test_pose_tensor_encoder.cpp :: runtime_matches_training_normalization` — known not built (carried to M3), but it is still listed as a `G` row of this plan; it is re-homed in §9.7.
+- The `E` artifact `bunny_dataset_multidist_provenance.md` is **absent** (`.ignore/benchmark_results/` holds only the `.provenance.json` sidecar and the audit md/csv). The "exact commands" live in `m2_gate_bunny_summary.md` instead.
+- Consequence: the §8 "every HTP row passing" statement was **not true** when written. Corrected here; the entry's box in `todo.md` stays open (it already was) with these rows as explicit sub-tasks.
+
+### 9.2 `GroupByRadius` is logically wrong for LogUniform datasets
+`HeadroomAudit.cpp:256-290` sorts radii and chains consecutive radii while `r[k] ≤ r[k−1]·(1 + relTol)`. For a LogUniform dataset the sorted radii form a near-continuous ladder (1,000 radii over log-range 3 ⇒ a mean consecutive ratio of ≈ 1.003), so **every record chains into one group** and the per-distance breakdown degenerates to the pooled row. The plan text promised "log mode by decade bins"; that was not implemented. No LogUniform dataset has been audited yet, so no published number is affected, but the mode is unusable for its purpose until `--group-by radius-decade` exists (implemented by `orbit-target-fov-roll-sweeps` Stage 2, Item 2.4, with a regression test that asserts the chain rule returns 1 group on constructed log-uniform radii).
+
+### 9.3 The LEARNABLE verdicts carry no confidence interval
+The 1 % threshold is applied to point estimates. The 2× and 8× shells sit at 1.02 % and 1.07 %; whether they are distinguishable from 1 % at n = 1,000 is not known. Add a deterministic bootstrap CI (B = 2000, seed 1337) to `AuditHeadroom` and restate the per-shell table with it; the claim "4 of 6 shells LEARNABLE" must be re-stated at whatever scope the CI supports. The pooled 1.25 % (n = 6,000) is the sound headline and is kept.
+
+### 9.4 "Best-cell agreement 3–39 %" is weak evidence under 96.6 % near-ties
+The audit itself reports that on 96.6 % of views the second-best cell is within 1 %. Agreement between two argmins over near-tied cells mostly measures tie-breaking. Replace it as the information measure by the **transfer regret** of `plan_orbit_target_fov_roll_sweeps.md` §2.5 (apply shell A's best cell to shell B's view; regret ≈ 0 means the choice transfers). Keep the agreement column, labelled tie-sensitive. Re-run the regret matrix on the existing 6-shell dataset (no new collection: the per-view cost vectors are in the records).
+
+### 9.5 Interleaved split: the held-out *directions* coincide across shells only because N = 1000
+`make_splits("interleaved")` holds out record index `i % 5 == 0`. With `pose index = shell·N + direction` and `N = 1000` (divisible by 5), the same 200 directions are held out in **every** shell, so the test set never shares a direction with training at any distance. That is a legitimate direction-generalisation test, but (a) it is undocumented, (b) `splits_stratified_across_shells` pinned only the per-shell counts (± 1), not direction identity, and (c) with `N % 5 ≠ 0` the held-out directions would differ per shell and the test would silently become a distance-leaking interpolation test. Fix: `interleaved` on a shells dataset must select by `direction = i mod N` (from provenance `orbit_view_count`), and a test pins that the held-out direction set is identical across shells for N ∈ {999, 1000, 1001}.
+
+### 9.6 The 0.4× shell conflates "distance" with "framing"
+At 0.4× the camera is 1.2·R_bs from the centre with a 45° frustum that was fitted at 3.0·R_bs, so a large part of the bunny is outside the frustum; its 2.27 % gain is partly a partial-framing effect, and its 4× SAH cost says most rays hit geometry. The report attributes everything to distance. Add the per-view framing fraction `φ` (`plan_orbit_target_fov_roll_sweeps.md` §2.4) to the audit CSV and the per-shell table (mean, P10), recomputed from the existing dataset + mesh (no new collection), and restate the shell findings with `φ` beside them.
+
+### 9.7 `runtime-encoder-parity` — concrete M3 sub-tasks instead of a deferral
+- Freeze the training-side convention first: 7D `[p̂, q]` with `q` per `orbit-generator-reconciliation` R5 (basis quaternion), `p̂ = (p − c)/radius` with `radius` from `norm_stats.json`.
+- The runtime consumer of that convention does not exist; when M3 wires the ONNX graph, the parity test is: 100 poses from `bunny_dataset_multidist` → C++ features == Python `normalize_poses` features (1e-6) using the same `norm_stats.json`, including the quaternion convention check. Until then the row is **pending**, not green, and must not be listed as a passing `G` row.
+- `nosp::neural::PoseTensorEncoder` (12D/28D) is a different feature space; either it becomes the training convention (then the Python side changes) or it is retired at M3. That decision belongs to `feature-vector-contract` (`spec-contract-reconciliation`), not to this plan.
+
+### 9.8 `viewer-shells` (left open) — minimal scope
+- `collection-flow-viewer`: colour by shell index (from provenance `radius_scales_csv`), a per-shell toggle, and the per-shell count in the HUD; zero per-frame allocation (shell index computed once at load). Test: known-answer shell index for 3 constructed poses; `--smoke` exit 0.
+
+### 9.9 `ComputeSamplingStats` on a Shells result is meaningless
+Every direction appears once per shell, so the pose-overload returns `minAngularSpacingDeg = 0`. Owned by `orbit-generator-reconciliation` Stage 2, Item 2.3 (unique-direction overload + test). Noted here because this plan introduced the mode.
+
+### 9.10 What is unaffected
+The 6-shell collection, the v2 provenance, the shells/log-uniform generator tests, the Python split tests and the M2 FAIL itself are not touched by any item above; the M2 result stands at its measured scope (bunny, 6 shells, axis-root family, 7D features). Axis-split Model 1 is frozen by user decision; none of the items above re-opens it.
+
 ## 8. Done When
-- The orbit generator, datagen, provenance, audit and training splits all handle many camera distances with every HTP row passing. **Done** (stages 1-4, 6; see progress note).
+- The orbit generator, datagen, provenance, audit and training splits all handle many camera distances with every HTP row passing. **Partially done** (stages 1-4, 6; see progress note) — the three declared-but-absent rows and the missing E artifact of §9.1 must exist before this line is true.
 - The runtime encoder is proven to normalize like training. **Not applicable to M2** — no runtime consumer of the training-side 7D convention exists yet; re-open this item under M3 once one does (see Stage 5 note above). Not checked off as "done" here, carried forward instead of assumed away.
 - The canonical multi-distance bunny dataset and its per-distance audit exist and are the M1/M2 inputs. **Done**: `bunny_dataset_multidist.nospds`, consumed by `m2-rerun-on-bunny`.

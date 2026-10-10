@@ -9,6 +9,7 @@ A flow's scripts/run_flow.py imports this via:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -50,10 +51,13 @@ def write_verdict(idea_dir: Path, verdict: str, *, gate: str, passed: Optional[i
                   total: Optional[int] = None, key_metrics: Optional[Dict[str, float]] = None,
                   mode: Optional[str] = None, dataset: Optional[Path] = None,
                   report: Optional[str] = None, detail: str = "",
-                  reports_dir: Optional[Path] = None) -> int:
+                  reports_dir: Optional[Path] = None,
+                  provenance: Optional[Dict] = None) -> int:
     """Write <reports_dir>/verdict.json (default _output/<idea>/<mode or full>/)
     per PLAYGROUND_RULES.md section 3, and return the exit code run_all.bat must
-    return for this verdict."""
+    return for this verdict. `provenance` (code/binary hashes, ran vs resumed
+    stages) is what check_integrity.bat verifies; a verdict without it cannot be
+    shown to be legitimate."""
     if verdict not in VERDICT_EXIT:
         raise ValueError(f"unknown verdict {verdict!r}")
     code = VERDICT_EXIT[verdict]
@@ -64,6 +68,7 @@ def write_verdict(idea_dir: Path, verdict: str, *, gate: str, passed: Optional[i
         "passed": passed, "total": total, "key_metrics": key_metrics or {}, "mode": mode,
         "dataset": str(dataset) if dataset else None, "report": report, "detail": detail,
         "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        **({"provenance": provenance} if provenance is not None else {}),
     }, indent=2), encoding="utf-8")
     print(f"\nVERDICT: {verdict} (exit {code}) -> {out}", flush=True)
     return code
@@ -75,15 +80,56 @@ def banner(text: str) -> None:
     print(f"\n==== {text} ====", flush=True)
 
 
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# Binary ledger (plan_playground_integrity_check.md Stage 1 Item 2): every
+# executable that run() launches from inside the repository is recorded with its
+# sha256 and the stage that ran it, so verdict.json can prove which build of a
+# C++ tool produced its numbers. The pipeline sets CURRENT_STAGE.
+CURRENT_STAGE: Optional[str] = None
+BINARY_LEDGER: List[Dict[str, str]] = []
+_HASH_CACHE: Dict[str, str] = {}
+
+
+def _record_binary(exe: str) -> None:
+    path = Path(exe)
+    if path.suffix.lower() != ".exe" or not path.is_file():
+        return
+    try:
+        rel = path.resolve().relative_to(REPO).as_posix()
+    except ValueError:
+        return  # outside the repository (system tools) -- not evidence
+    if "/.venv/" in f"/{rel}":
+        return  # the Python interpreter is not a measurement tool
+    key = str(path.resolve())
+    if key not in _HASH_CACHE:
+        _HASH_CACHE[key] = sha256_file(path)
+    entry = {"path": rel, "sha256": _HASH_CACHE[key], "stage": CURRENT_STAGE or ""}
+    if entry not in BINARY_LEDGER:
+        BINARY_LEDGER.append(entry)
+
+
 def run(cmd: Sequence[str], *, cwd: Optional[Path] = None, log: Optional[Path] = None,
         ok_codes: Sequence[int] = (0,)) -> subprocess.CompletedProcess:
     """Run a command, echo it, tee its combined output to `log`, and raise
     StepFailed unless its exit code is in `ok_codes`."""
     cmd = [str(c) for c in cmd]
+    _record_binary(cmd[0])
     print("$ " + " ".join(f'"{c}"' if " " in c else c for c in cmd), flush=True)
     t0 = time.time()
-    proc = subprocess.run(cmd, cwd=str(cwd) if cwd else None, capture_output=True,
-                          text=True, encoding="utf-8", errors="replace")
+    try:
+        proc = subprocess.run(cmd, cwd=str(cwd) if cwd else None, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+    except OSError as exc:
+        # A binary that cannot be launched (missing, locked mid-relink, corrupt) is a
+        # step failure with a verdict (rule 3), not a crash without one.
+        raise StepFailed(f"cannot launch {cmd[0]}: {exc}") from exc
     out = (proc.stdout or "") + (proc.stderr or "")
     if log is not None:
         log.parent.mkdir(parents=True, exist_ok=True)

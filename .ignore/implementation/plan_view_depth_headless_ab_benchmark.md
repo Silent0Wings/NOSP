@@ -55,3 +55,8 @@
 
 ## 6. Acceptance Criteria
 - A4 is answered as "real loss", "real gain" or "indistinguishable at the threshold", with a CI, at 1k and 10k.
+
+## 7. Plan Review (2026-10-10, planning pass; no code changed)
+- **Already in the tree (unticked, unverified):** `tools/bench/view_depth_ab.cpp`, `tools/bench/view_depth_ab_analyze.py`, target `nosp_view_depth_ab` (`CMakeLists.txt:429-450`); flags `--instances/--poses/--repeats/--warmup/--seed/--out`; in-harness parity (exit 3) and determinism (exit 4); `PinThreadAffinity` (first affinity bit) and `powercfg` capture; threshold `max(0.05 ms, 5 %)`, MWU, percentile bootstrap, CI-vs-threshold verdict. **Missing:** the CTest smoke, `.ignore/benchmark_results/view_depth_ab.md`, and any evidence line.
+- **Verify, don't assume:** MWU/bootstrap unit of analysis = per-repeat medians (check the `analyze_metric` call site, `view_depth_ab_analyze.py:252`); A4's verdict is on the SetView + Query total only (the split is descriptive); the first timed call after each `SetViewDepthEnabled` toggle (`view_depth_ab.cpp:637,716,813`) may carry a rebuild cost; pinning to bit 0 lands on logical core 0 (interrupt-serviced), so prefer a non-zero P-core and record it.
+- Sub-tasks live in `todo_benchmarking.md`.
