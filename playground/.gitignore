@@ -6,3 +6,6 @@
 # Datasets shared across ideas (stages.datagen cache).
 _cache/
 __pycache__/
+
+# Intermediate raw collection dumps in _output (records.bin, costs.csv, cells.csv)
+_output/**/02_collect/
