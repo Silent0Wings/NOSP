@@ -74,6 +74,21 @@ TRIALS: List[Dict[str, Any]] = [
 ]
 
 
+# Round 2, declared after round 1 showed that fewer Fourier bands generalize
+# better (best: L = 2). Its own --out keeps round 1's declared space untouched.
+TRIALS_ROUND2: List[Dict[str, Any]] = [
+    *({"name": f"r2_{k}_L{L}_w{w}",
+       "overrides": {"loss.kind": k, "model.hidden_width": w, **_bands(L),
+                     "optim.epochs": 300, "optim.patience": 60}}
+      for k in ("hard_ce", "expected_cost") for L in (1, 2) for w in (64, 128)),
+    *({"name": f"r2_{k}_noenc_w{w}",
+       "overrides": {"loss.kind": k, "model.hidden_width": w, "encoding.ablation": True,
+                     "optim.epochs": 300, "optim.patience": 60}}
+      for k in ("hard_ce", "expected_cost") for w in (64, 128)),
+]
+ROUNDS = {1: TRIALS, 2: TRIALS_ROUND2}
+
+
 def val_score(row: Dict[str, Any]) -> tuple:
     """Selection key from VALIDATION metrics only: gates passed, then accuracy, then -MAE."""
     v = row["val"]
@@ -128,14 +143,18 @@ def main() -> int:
     ap.add_argument("stage", choices=("screen", "confirm"))
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--top", type=int, default=3)
+    ap.add_argument("--round", type=int, default=1, choices=sorted(ROUNDS))
     args = ap.parse_args()
+    trials = ROUNDS[args.round]
+    if args.round != 1 and args.out == DEFAULT_OUT:
+        args.out = DEFAULT_OUT.with_name(f"model1_tune_r{args.round}")
     args.out.mkdir(parents=True, exist_ok=True)
 
     space = args.out / "space.json"
     declared = {"dataset": DATASET, "base": str(BASE_CONFIG.relative_to(REPO_ROOT)),
                 "screen_seeds": SCREEN_SEEDS, "confirm_seeds": CONFIRM_SEEDS,
                 "selection": "validation split only: gates passed, then axis accuracy, then -MAE",
-                "trials": TRIALS}
+                "trials": trials}
     if space.is_file() and json.loads(space.read_text(encoding="utf-8")) != declared:
         print("[tune] space.json differs from TRIALS: the space may not change after results exist "
               "(rule 4). Use a new --out.", file=sys.stderr)
@@ -143,12 +162,12 @@ def main() -> int:
     space.write_text(json.dumps(declared, indent=2), encoding="utf-8")
 
     if args.stage == "screen":
-        run_many([(t, s) for t in TRIALS for s in SCREEN_SEEDS], args.out)
+        run_many([(t, s) for t in trials for s in SCREEN_SEEDS], args.out)
         return 0
 
     screen = [r for r in load_results(args.out / "results.jsonl") if r["seed"] == SCREEN_SEEDS[0]]
     ranked = sorted(screen, key=val_score, reverse=True)[: args.top]
-    chosen = [t for t in TRIALS if t["name"] in {r["trial"] for r in ranked}]
+    chosen = [t for t in trials if t["name"] in {r["trial"] for r in ranked}]
     print("[tune] confirm (chosen on validation):", ", ".join(t["name"] for t in chosen))
     run_many([(t, s) for t in chosen for s in CONFIRM_SEEDS], args.out)
     rows = [r for r in load_results(args.out / "results.jsonl") if r["trial"] in {t["name"] for t in chosen}]

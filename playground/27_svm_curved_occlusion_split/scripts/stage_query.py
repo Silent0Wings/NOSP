@@ -1,0 +1,107 @@
+"""
+Idea 27, U2 stage `06_query` (gate G-Q): the surface-pruned cluster-BVH query.
+
+  nosp_svm_surface query --mesh <obj> --field <trained field> --views N --seed S
+                         --taus a,b,c --out <stage dir> [--smoke]
+
+writes `query_report.json` (per mesh: parity against U1's flat evaluation, CPU
+query times, AC power) and `bound_tightness.csv`. This module turns that report
+into G-Q rows; it never computes a number itself (PLAYGROUND_RULES rule 9).
+
+G-Q (plan_svm_curved_occlusion_split.md Stage 0):
+  * parity: on EVERY mesh the conservative pruned set equals the flat set on 100 %
+    of (view, tau) pairs, outside the float tie band |f - tau| <= tieBand;
+  * time: on the pre-registered primary workload (dragon_res1) the median
+    pruned query time (coefficients + traversal) is below the flat time
+    (coefficients + GEMV + frustum), measured on AC power.
+
+A failed G-Q does not stop the flow: U3 and U4 have their own prerequisites
+(plan §5 phase map), so the rows are handed to the summary stage instead of
+raising GateFailed here.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
+
+IDEA = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(IDEA.parent / "_shared"))
+import flow_common as fc  # noqa: E402
+import stages as S  # noqa: E402
+from gate_spec import Criterion, GateSpec  # noqa: E402
+from pipeline import Context, Incomplete, Stage  # noqa: E402
+
+TOOL = "nosp_svm_surface.exe"
+OWNER = "svm-curved-occlusion-split (U1 CLI + U2 query mode)"
+PRIMARY = "dragon_res1"
+
+GQ_PARITY_SPEC = GateSpec(
+    quantifier="every", unit="mesh",
+    criteria=(Criterion("set_mismatches", "==", 0),),
+    quantifier_phrase="on 100 % of views",
+    baseline="U1 flat evaluation (EvaluateUnits + shared frustum test)",
+    min_views_full=256, min_seeds_full=1,
+    notes="ties inside the float band |f - tau| <= tieBand are counted separately")
+
+GQ_TIME_SPEC = GateSpec(
+    quantifier="every", unit="mesh",
+    criteria=(Criterion("pruned_over_flat_time", "<", 1.0),
+              Criterion("ac_power", "==", 1)),
+    quantifier_phrase="median CPU query time (coeffs + traversal) < flat",
+    required_units=(PRIMARY,),
+    baseline="flat GEMV over every cluster + frustum", min_seeds_full=1)
+
+
+def _field_path(ctx: Context) -> Path:
+    for key in ("field_path", "field_params"):
+        value = ctx.out.get(key)
+        if value:
+            return Path(value)
+    raise Incomplete("06_query needs the trained conditional field from 03_train/04_export "
+                     "(ctx.out['field_path']); U1b has not produced it")
+
+
+def _rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
+    rows = []
+    for mesh in report.get("meshes", []):
+        flat = mesh.get("flat_ms_median")
+        pruned = mesh.get("pruned_ms_median")
+        ratio = (pruned / flat) if (isinstance(flat, (int, float)) and flat > 0
+                                    and isinstance(pruned, (int, float))) else None
+        rows.append({
+            "unit": mesh.get("name"),
+            "set_mismatches": mesh.get("set_mismatches"),
+            "tie_band_clusters": mesh.get("tie_band_clusters"),
+            "views": mesh.get("views"),
+            "pruned_over_flat_time": ratio,
+            "ac_power": report.get("ac_power"),
+            "internal_resolve_fraction": mesh.get("internal_resolve_fraction"),
+        })
+    return rows
+
+
+def query_stage(name: str = "query") -> Stage:
+    def fn(ctx: Context):
+        exe = S.require_binary(TOOL, OWNER)
+        field = _field_path(ctx)
+        meshes = str(ctx.p.get("query_meshes", f"bunny,dragon_res4,{PRIMARY}"))
+        args = [exe, "query", "--meshes", meshes, "--field", field,
+                "--views", ctx.p.get("query_views", 256), "--seed", ctx.p.get("seed", 0),
+                "--taus", ctx.p.get("query_taus", "frozen,-0.5,0.5"), "--out", ctx.stage_dir]
+        if ctx.mode == "quick":
+            args.append("--smoke")
+        fc.run(args, log=ctx.stage_dir / f"{name}.log")
+        report_path = ctx.stage_dir / "query_report.json"
+        if not report_path.is_file():
+            raise Incomplete(f"{TOOL} query wrote no query_report.json")
+        rows = _rows(json.loads(report_path.read_text(encoding="utf-8")))
+        expected = None if ctx.mode == "full" else len(rows)
+        parity = GQ_PARITY_SPEC.evaluate(rows, expected=expected)
+        timing = GQ_TIME_SPEC.evaluate([r for r in rows if r["unit"] == PRIMARY], expected=1)
+        return {"gq_rows": rows,
+                "gq_parity": {"verdict": parity.verdict, "detail": parity.detail},
+                "gq_time": {"verdict": timing.verdict, "detail": timing.detail},
+                "gq_report": str(report_path)}
+    return Stage(name, fn, "G-Q: conservative pruned query == flat set; faster on dragon_res1 (AC)")
