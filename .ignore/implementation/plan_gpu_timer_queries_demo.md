@@ -1,7 +1,7 @@
 # Implementation Plan: GPU timer queries per render pass in NOSPNeuralIndexDemo
 
 **Feature Name:** `gpu-timer-queries-demo`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 In Progress (2026-10-11: built and compiled, nothing run; see §8)
 > [!NOTE]
 > Source: solutions supplied by the user on 2026-10-07 and recorded in `.ignore/open_questions.md` (P2, A1, A6). Facts marked *verified* were checked in this repository; everything else is the received method, not yet measured.
 
@@ -73,3 +73,13 @@ Call `rlDrawRenderBatchActive()` before each marker, so batched work lands in it
 ## 7. Plan Review (2026-10-10, planning pass; no code changed)
 - Method valid (one in-order context queue; `GL_TIMESTAMP` markers; readback ≥ 2 frames late). Four corrections, now sub-tasks in `todo_benchmarking.md`: report the GPU frame **period** `t0(n+1) − t0(n)` as well as the in-frame pass sum (the sum omits present and idle gaps and cannot be compared to the 18 ms CPU plateau); the "within 10 % of off-mode" G gate is trivially satisfied on the plateau, so add stalled reads = 0 and a CPU timer on the poll (< 0.05 ms median); declare the A6 linearity criterion before measuring (recommended: per-draw ms at cap 2,000 within 1.25× of cap 500, slope and R² printed); renaming `--bench-gpu on` changes the config echo matched literally by `cmake/scripts/neural_index_demo_check.cmake:33`, so update the driver in the same change.
 - Verified today: nearest-rank p50/p95 (`NOSPNeuralIndexDemo.cpp:146-162`), `glFinish` bracketing (`:619-623`), `SetTargetFPS(0)` in bench mode (`:503`).
+
+## 8. Build State (2026-10-11, BUILT, NOT RUN)
+Owner directive for this pass: build everything, run nothing, collect no data. Compiled with 0 warnings (MSVC `/W4 /WX` in `build/`, GCC `-Wall -Wextra -Werror` in `build-variants/gcc`), demo target only. Not executed: the demo, the four CTests, the A6 runner.
+- [ ] Stage 1, Item 1 (`--bench-gpu off|timer|finish`, `on` alias, exit 3): BUILT; row renamed `Forced Sync`; CTest driver updated. Unverified.
+- [ ] Stage 1, Item 2 (`GpuTimer`): BUILT; also prints `GL_VENDOR` / `GL_RENDERER` / `GL_VERSION`. Unverified.
+- [ ] Stage 2, Item 1 (markers): BUILT with **8** markers, not 7: a separate `NoCull` interval for the bench-only no-cull draw loop, so `GPU Bunnies` holds only the culled draws (owner to confirm).
+- [ ] Stage 2, Items 2-3 (readback, drain, report): BUILT, plus GPU frame period and `Poll CPU` (review points 1-2). Unverified.
+- [ ] Stage 3, Item 1 (CTest): BUILT (`MODE=gpu`, timer shot capture, `neural_index_demo_bench_gpu_timer`, `neural_index_demo_bench_gpu_bad_value`). Never run.
+- [ ] Stage 3, Item 2 (measurement): runner `tools/bench/gpu_timer_a6.py` BUILT (refuses without `--approved`); the A6 rule in it is PROPOSED (per-draw cap 2,000 <= 1.25 x cap 500). Waiting for the owner's go.
+Open questions and risks: `needs-confirmation-ambiguous-incomplete` under the entry in `todo_benchmarking.md` / `todo.md`.
