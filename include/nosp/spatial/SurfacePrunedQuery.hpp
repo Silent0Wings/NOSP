@@ -111,7 +111,7 @@ struct BoundTightnessLevel {
     std::uint32_t depth = 0;
     std::uint32_t nodes = 0;              ///< internal nodes at this depth inside the frustum
     std::uint32_t resolved = 0;           ///< of those, pruned or accepted by the bound
-    double meanBoundHalfWidth = 0.0;      ///< mean L * r_n
+    double meanBoundHalfWidth = 0.0;      ///< mean bound half-width (L * r_n for Lipschitz)
     double meanActualHalfRange = 0.0;     ///< mean (max f - min f) / 2 over the node's clusters
 };
 
