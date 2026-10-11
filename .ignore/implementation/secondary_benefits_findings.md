@@ -14,6 +14,7 @@ Related: `session_2026-10-16_findings.md` §6.33–6.34, §6.40–6.41, §6.54, 
 | Model 1, fewer Fourier bands | Interleaved gate on every seed (missed on 1 seed) | Extrapolation: cap_holdout η 0.715 (3 bands) vs 0.604 (4) vs 0.514 (6) | Moderate; per-seed spread is as large as the effect |
 | Model 1 on the high-depth mesh | Axis-accuracy gate | Cost: every model beats the best constant cell (cost ratio ~0.953 vs 1.000, pooled η 0.85–0.90) | Solid |
 | Model 1 cap holdout | Extrapolation gate (3/32 seeds fail) | Beats the constant that is actually deployable (η 0.22–0.89 vs −0.41) | Solid against that baseline |
+| Model 1 tuning sweep | Gate: axis accuracy > 0.90 and MAE < 0.05 (0/3 seeds for every config) | `expected_cost` with 1 Fourier band: lowest cost of any run (E[C]/C_best 1.0068 vs ~1.014 for `hard_ce`) and lowest MAE (0.073); the model picks one of the near-tied best axes 97-99.8 % of the time | Single seed for the cost figure |
 | INT8 Model 2 | Faster inference (it is slower, 0.30–0.73×) | Smaller artifacts: 2.0× (dynamic), 1.17× (static) | Solid, but nothing loads INT8 today |
 | MSVC port | Zero `/W4` warnings (met) | Found real portability bugs, see below | Solid |
 | First Debug pass | Exercise assert-only code (met) | Found 2 latent defects | Solid |

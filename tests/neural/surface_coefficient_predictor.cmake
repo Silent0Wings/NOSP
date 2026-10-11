@@ -6,12 +6,12 @@
 #      export_svm_surface_onnx.py (which checks ONNX vs numpy parity itself).
 #   2. Runs the C++ checks against that ONNX + field: ONNX theta == C++ closed
 #      form (1e-5), batch N = 256 == 256 single calls, no allocation on N = 1.
-# Missing venv -> exit 77 (Skipped), never a silent pass.
+# Missing venv or ONNX Runtime -> prints SKIP_77, which the test's
+# SKIP_REGULAR_EXPRESSION turns into Skipped (a -P script cannot exit 77).
 
 if(NOT EXISTS "${PY}")
-    message(STATUS "surface_coefficient_predictor: training venv missing (${PY}); skipped")
-    execute_process(COMMAND "${CMAKE_COMMAND}" -E false)
-    message(FATAL_ERROR "SKIP_77")
+    message(STATUS "SKIP_77 surface_coefficient_predictor: training venv missing (${PY})")
+    return()
 endif()
 file(MAKE_DIRECTORY "${OUT}")
 execute_process(
@@ -29,7 +29,8 @@ if(NOT rc EQUAL 0)
 endif()
 execute_process(COMMAND "${EXE}" "${OUT}/fixture.onnx" "${OUT}/fixture.nospfield" RESULT_VARIABLE rc)
 if(rc EQUAL 77)
-    message(FATAL_ERROR "SKIP_77")
+    message(STATUS "SKIP_77 surface_coefficient_predictor: built without ONNX Runtime")
+    return()
 endif()
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "C++ predictor checks failed (${rc})")
