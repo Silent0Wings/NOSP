@@ -414,3 +414,32 @@ def test_loss_cost_norm_oracle_bound_on_real_cost_vectors():
     one_hot = F.one_hot(best_axis, 3).float() * 1e4
     _, m = crit(one_hot, best_t.reshape(-1, 1), best_axis, best_t, costs, current_epoch=1)
     assert m["loss_cost_norm"] == pytest.approx(1.0, abs=1e-6)
+
+
+# ---------------------------------------------------------------------------
+# near_tie_ce: soft axis target over the near-tied axes
+# ---------------------------------------------------------------------------
+
+def test_near_tie_axis_target_spreads_over_tied_axes_only():
+    costs = torch.full((3, 153), 100.0)
+    costs[0, 10] = 50.0                 # row 0: only X reaches the optimum
+    costs[1, 10] = 50.0
+    costs[1, 51 + 7] = 50.4             # row 1: Y within 1 % of X -> tied
+    costs[2, :51] = float("inf")        # row 2: X unscoreable, Y and Z tied at 100
+    t = model1.near_tie_axis_target(costs)
+    assert torch.allclose(t[0], torch.tensor([1.0, 0.0, 0.0]))
+    assert torch.allclose(t[1], torch.tensor([0.5, 0.5, 0.0]))
+    assert torch.allclose(t[2], torch.tensor([0.0, 0.5, 0.5]))
+
+
+def test_near_tie_ce_routes_through_the_composite_with_a_soft_target():
+    b = _batch()
+    logits = torch.randn(6, 3, requires_grad=True)
+    offset = torch.rand(6, 1, requires_grad=True)
+    total, _ = model1.compute_loss("near_tie_ce", logits, offset, b, _T_GRID)
+    soft = model1.near_tie_axis_target(b["costs"])
+    expected_ce = -(soft * torch.log_softmax(logits, dim=-1)).sum(dim=-1).mean()
+    l1 = F.smooth_l1_loss(offset, b["offset"])
+    assert float(total) == pytest.approx(float(expected_ce + l1), rel=1e-5)
+    total.backward()
+    assert logits.grad is not None

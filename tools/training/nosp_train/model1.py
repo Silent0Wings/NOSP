@@ -112,7 +112,27 @@ MODE_CLASS_COUNT = VIEW_DEPTH_MODE + 1
 # and offset gates that do gate.
 GATE_DEPTH_MAE_REPORT = 0.35
 
-LOSS_KINDS = ("hard_ce", "soft_ce", "expected_cost", "multi_task")
+LOSS_KINDS = ("hard_ce", "soft_ce", "expected_cost", "multi_task", "near_tie_ce")
+# near_tie_ce: an axis counts as tied when its best finite candidate is within this
+# fraction of the row's optimum (the labeler's own 1 % near-tie rule).
+NEAR_TIE_MARGIN = 0.01
+
+
+def near_tie_axis_target(costs: "torch.Tensor", margin: float = NEAR_TIE_MARGIN) -> "torch.Tensor":
+    """Soft axis target spread uniformly over every near-tied axis.
+
+    `bestAxis` is an arbitrary pick among axes whose costs differ by < 1 % on
+    ~98 % of bunny views, so this target puts equal mass on each such axis
+    instead of forcing one. Axes with no finite candidate get zero mass.
+    """
+    _torch_guard()
+    per_axis = costs.reshape(costs.shape[0], 3, -1)
+    finite = torch.isfinite(per_axis)
+    axis_best = torch.where(finite, per_axis, torch.full_like(per_axis, float("inf"))).min(dim=2).values
+    row_best = axis_best.min(dim=1, keepdim=True).values
+    tied = (axis_best <= row_best * (1.0 + margin)) & torch.isfinite(axis_best)
+    tied = tied.to(costs.dtype)
+    return tied / tied.sum(dim=1, keepdim=True).clamp_min(1.0)
 
 
 def _require_torch() -> None:
@@ -442,6 +462,8 @@ def compute_loss(kind: str,
                       + lambda_offset * SmoothL1(t, E[t | best axis, tau])
         expected_cost SmoothL1(t, bestT) + mean E[C]/C_best
         multi_task    hard_ce's supervised pair + expected_cost's cost term
+        near_tie_ce   soft axis CE vs a uniform target over the near-tied axes
+                      (best cost within NEAR_TIE_MARGIN) + lambda_offset * SmoothL1(t, bestT)
 
     Returns (total, parts) where `parts` holds the detached scalars for the
     epoch log, so a run's metrics.csv records which term moved rather than only
@@ -469,6 +491,8 @@ def compute_loss(kind: str,
     elif kind == "soft_ce":
         axis_soft = losses_mod.axis_marginal(costs, tau=tau)
         offset_target = soft_offset_target(costs, axis, t_grid, tau)
+    elif kind == "near_tie_ce":
+        axis_soft = near_tie_axis_target(costs)
 
     use_cost = kind in ("expected_cost", "multi_task")
 
@@ -589,6 +613,7 @@ def evaluate(model: "nn.Module",
     model.eval()
     n = 0
     correct = 0
+    tie_correct = 0
     mode_correct = 0
     abs_err = 0.0
     ec_sum = 0.0
@@ -616,6 +641,10 @@ def evaluate(model: "nn.Module",
 
             pred_axis = logits.argmax(dim=1)
             correct += int((pred_axis == batch["axis"].reshape(-1)).sum())
+            # Tie-aware criterion (reported, never gated): the predicted axis is
+            # any axis within NEAR_TIE_MARGIN of the optimum, not only bestAxis.
+            tie_target = near_tie_axis_target(batch["costs"])
+            tie_correct += int((tie_target.gather(1, pred_axis.reshape(-1, 1)) > 0).sum())
             mode_correct += int((mode_logits.argmax(dim=1)
                                  == batch["mode"].reshape(-1)).sum())
             abs_err += float((offset - batch["offset"].reshape(-1, 1)).abs().sum())
@@ -654,6 +683,7 @@ def evaluate(model: "nn.Module",
     out = {
         "loss": loss_sum / n,
         "axis_accuracy": correct / n,
+        "tie_aware_axis_accuracy": tie_correct / n,
         "mode_accuracy": mode_correct / n,
         "offset_mae": abs_err / n,
         # NaN when no row carried a depth label, which is the honest signal
