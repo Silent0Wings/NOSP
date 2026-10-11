@@ -161,6 +161,10 @@ if TORCH_AVAILABLE:
             self.axes = np.asarray(sub["bestAxis"], dtype=np.int64)
             self.offsets = np.asarray(sub["bestT"], dtype=np.float32).reshape(-1, 1)
             self.best_cost = np.asarray(sub["bestCost"], dtype=np.float32).reshape(-1)
+            # SAH reference cost of the same view: the denominator of the
+            # cost-regret report (evaluate's cost_ratio_sah). Optional field.
+            self.sah_cost = (np.asarray(sub["sahCost"], dtype=np.float32).reshape(-1)
+                             if "sahCost" in (sub.dtype.names or ()) else None)
             # View-aligned depth target, carried RAW. A non-finite value is a
             # legitimately unlabelled viewpoint and must reach the loss intact so
             # masked_smooth_l1 can drop that row instead of regressing against 0.
@@ -196,6 +200,8 @@ if TORCH_AVAILABLE:
             }
             if self.soft is not None:
                 item["soft"] = torch.from_numpy(self.soft[i])
+            if self.sah_cost is not None:
+                item["sah_cost"] = torch.tensor(float(self.sah_cost[i]), dtype=torch.float32)
             return item
 
     class ModeLabelledDataset(Dataset):
@@ -590,6 +596,11 @@ def evaluate(model: "nn.Module",
     oracle_sum = 0.0
     depth_abs_err = 0.0
     depth_n = 0
+    # Cost-regret report (backlog model1-generalizer, cost-regret-metric): the
+    # deployed (argmax axis, t_hat) cost and every constant cell, each over C_SAH.
+    sah_sum = 0.0
+    sah_n = 0
+    cell_sum: Optional["torch.Tensor"] = None
 
     with torch.no_grad():
         for batch in loader:
@@ -623,11 +634,24 @@ def evaluate(model: "nn.Module",
             best = batch["best_cost"].reshape(-1).clamp_min(1e-6)
             ec_sum += float(((probs * per_axis_cost).sum(dim=1) / best).sum())
             oracle_sum += float((per_axis_cost.min(dim=1).values / best).sum())
+            if "sah_cost" in batch:
+                sah = batch["sah_cost"].reshape(-1).clamp_min(1e-6)
+                deployed = per_axis_cost.gather(1, pred_axis.reshape(-1, 1)).reshape(-1)
+                sah_sum += float((deployed / sah).sum())
+                # Constant cells: a degenerate candidate takes the metrics
+                # primitives' penalty (10x the row's max finite cost).
+                costs = batch["costs"]
+                finite = torch.isfinite(costs)
+                cap = torch.where(finite, costs, torch.zeros_like(costs)).max(dim=1).values * 10.0
+                filled = torch.where(finite, costs, cap.reshape(-1, 1).expand_as(costs))
+                cells = (filled / sah.reshape(-1, 1)).sum(dim=0)
+                cell_sum = cells if cell_sum is None else cell_sum + cells
+                sah_n += b
             n += b
 
     if n == 0:
         raise ValueError("evaluation loader is empty")
-    return {
+    out = {
         "loss": loss_sum / n,
         "axis_accuracy": correct / n,
         "mode_accuracy": mode_correct / n,
@@ -640,6 +664,14 @@ def evaluate(model: "nn.Module",
         "oracle_cost_ratio": oracle_sum / n,
         "samples": n,
     }
+    if sah_n > 0 and cell_sum is not None:
+        # Reported, never gated (rule 4): C/C_SAH of the model's deployed split and
+        # of the best single (axis, t) cell over this split; regret > 0 means the
+        # model costs more than always answering that one constant cell.
+        out["cost_ratio_sah"] = sah_sum / sah_n
+        out["best_constant_cost_ratio_sah"] = float(cell_sum.min()) / sah_n
+        out["regret_vs_best_constant"] = out["cost_ratio_sah"] - out["best_constant_cost_ratio_sah"]
+    return out
 
 
 @dataclass

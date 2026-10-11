@@ -237,7 +237,7 @@ int main() {
         }
         return {};
     };
-    for (const auto [lvl, step] : { std::pair<std::uint32_t, std::size_t>{ kWalk, 15u },
+    for (const auto& [lvl, step] : { std::pair<std::uint32_t, std::size_t>{ kWalk, 15u },
                                     std::pair<std::uint32_t, std::size_t>{ kWalk, 3u },
                                     std::pair<std::uint32_t, std::size_t>{ kBuild, 11u } }) {
         player.SetLevel(lvl);

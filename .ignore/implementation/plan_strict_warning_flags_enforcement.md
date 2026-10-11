@@ -142,3 +142,10 @@
     `build/` tree contained built example executables; `smoke_nosp_ex_split_gallery`
     timed out at 180 s under concurrent load and passed standalone in 14.7 s);
     both are green in the final run.
+
+### MSVC verification (second machine)
+- **Toolchain:** Visual Studio 2022, MSVC 14.44.35207, Ninja, `release` preset in `build/` (the `msvc` preset reproduces it in `build-variants/msvc` from a VS x64 prompt). `external/` restored first (see findings §6.60).
+- **First attempt:** 187 failed TUs with the dependencies present. Unique sites: C4068 (`#pragma GCC`), C4996 (CRT), C4127 (constant CHECKs), C4244/C4267, C4576 (`(T){}` literals), C3861/C2039 (missing `<algorithm>`), C4702 from the tinybvh / bvh optimizer, and an Indexicon `FixedVector` redefinition.
+- **After the fixes (findings §6.60):** clean full build (`--clean-first`), 1,834 steps, **0 failures, 0 compiler warnings**; only tinybvh's `#pragma message` notices (C0000). Log: `.ignore/benchmark_results/msvc_verification_second_machine/msvc_clean_build.log`.
+- **CTest (VS environment):** **208/208**. Log: `msvc_ctest.log` in the same folder.
+- **GCC re-check after the same edits:** MinGW g++ 14.2 `-Wall -Wextra -Werror`, `gcc` preset: 0 warnings (one `-Wrange-loop-construct` site fixed). Logs: `gcc_build_part{1,2,3}.log` (part 1 stopped on a full disk, not a diagnostic).
