@@ -1,0 +1,26 @@
+{
+  "tool": "nosp_svm_surface bench_twopass",
+  "mesh": "dragon_res1",
+  "smoke": true,
+  "triangles": 871414,
+  "clusters": 13616,
+  "frames": 12,
+  "cold": 4,
+  "trials": 2,
+  "resolution": [640, 360],
+  "ac_power": 1,
+  "elapsed_s": 10.212,
+  "tau": 0,
+  "depth_fraction": 0.3,
+  "pass2_method": "hardware occlusion query + conditional render (GL_ANY_SAMPLES_PASSED, GL_QUERY_WAIT); boxes crossing the near plane drawn unconditionally",
+  "timing_method": "wall clock per arm-frame, glFinish-serialised; per-trial median per arm",
+  "workloads": {
+    "W_jump": {"full": {"status": "measured", "median_ms": 2.23725}, "single": {"status": "measured", "median_ms": 5.04875}, "temporal": {"status": "measured", "median_ms": 19.8783}, "depth": {"status": "measured", "median_ms": 75.0571}, "curved": {"status": "unavailable: no --field"}, "hybrid": {"status": "unavailable: no --field"}},
+    "W_ring": {"full": {"status": "measured", "median_ms": 2.17453}, "single": {"status": "measured", "median_ms": 4.97487}, "temporal": {"status": "measured", "median_ms": 20.899}, "depth": {"status": "measured", "median_ms": 79.7484}, "curved": {"status": "unavailable: no --field"}, "hybrid": {"status": "unavailable: no --field"}},
+    "W_cold": {"full": {"status": "measured", "median_ms": 2.0195}, "single": {"status": "measured", "median_ms": 5.00777}, "temporal": {"status": "measured", "median_ms": 70.8097}, "depth": {"status": "measured", "median_ms": 66.6604}, "curved": {"status": "unavailable: no --field"}, "hybrid": {"status": "unavailable: no --field"}}
+  },
+  "arms": {"full": {"mean_clusters_drawn": 13616, "gpu_image_checks": 0, "gpu_image_mismatch_pixels": 0}, "single": {"mean_clusters_drawn": 13616, "gpu_image_checks": 56, "gpu_image_mismatch_pixels": 0}, "temporal": {"mean_clusters_drawn": 10305.6, "gpu_image_checks": 56, "gpu_image_mismatch_pixels": 0}, "depth": {"mean_clusters_drawn": 10055, "gpu_image_checks": 56, "gpu_image_mismatch_pixels": 0}, "curved": {"mean_clusters_drawn": 0, "gpu_image_checks": 0, "gpu_image_mismatch_pixels": 0}, "hybrid": {"mean_clusters_drawn": 0, "gpu_image_checks": 0, "gpu_image_mismatch_pixels": 0}},
+  "saved_temporal_minus_curved_W_jump": {"median_ms": 0, "ci95_low_ms": 0, "ci95_high_ms": 0},
+  "saved_temporal_minus_hybrid_W_jump": {"median_ms": 0, "ci95_low_ms": 0, "ci95_high_ms": 0},
+  "gate_g_u3_gpu": "not_reached: no --field (curved / hybrid arms need the trained field)"
+}

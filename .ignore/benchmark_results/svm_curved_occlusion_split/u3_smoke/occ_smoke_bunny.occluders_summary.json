@@ -1,0 +1,212 @@
+{
+  "tool": "nosp_svm_surface occluders",
+  "smoke": true,
+  "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+  "triangles": 4968,
+  "clusters": 78,
+  "resolution": 64,
+  "labels": "",
+  "field": "",
+  "power": "BatteryStatus=2",
+  "cold_views": 8,
+  "ring_frames": 24,
+  "jump_every": 6,
+  "jump_deg": 15,
+  "ring_elev_deg": 60,
+  "lossy_frames": 0,
+  "raster_failures": 0,
+  "tuning": {
+"tuned_on_val": true,
+"val_views": 8,
+"depth_fraction": 0.800000012,
+"planar_t": 0.600000024,
+"curved_tau": 0,
+"knn_threshold": 0,
+"knn_k": 8,
+"knn_pool_views": 0
+},
+  "arms": {"W_cold": {
+"none": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.634615385,
+"p05_E": 0.568589744,
+"mean_drawn": 78,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"temporal": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.645104895,
+"p05_E": 0.587978238,
+"mean_drawn": 76.5,
+"mean_W1": 15.875,
+"fell_back_frames": 8
+},
+"depth_heuristic": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.645104895,
+"p05_E": 0.587978238,
+"mean_drawn": 76.5,
+"mean_W1": 15.875,
+"fell_back_frames": 0
+},
+"planar": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.645104895,
+"p05_E": 0.585203463,
+"mean_drawn": 76.5,
+"mean_W1": 5.25,
+"fell_back_frames": 0
+},
+"curved": {
+"status": "not_reached"
+},
+"knn_lookup": {
+"status": "not_reached"
+},
+"oracle": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.645104895,
+"p05_E": 0.587978238,
+"mean_drawn": 76.25,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"hybrid_temporal_curved": {
+"status": "not_reached"
+}
+}, "W_jump": {
+"none": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.615384615,
+"p05_E": 0.564102564,
+"mean_drawn": 78,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"temporal": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.628205128,
+"p05_E": 0.571428571,
+"mean_drawn": 76.4166667,
+"mean_W1": 1.91666667,
+"fell_back_frames": 1
+},
+"depth_heuristic": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.628205128,
+"p05_E": 0.571428571,
+"mean_drawn": 76.4583333,
+"mean_W1": 17.5,
+"fell_back_frames": 0
+},
+"planar": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.628205128,
+"p05_E": 0.571428571,
+"mean_drawn": 76.7083333,
+"mean_W1": 6.125,
+"fell_back_frames": 0
+},
+"curved": {
+"status": "not_reached"
+},
+"knn_lookup": {
+"status": "not_reached"
+},
+"oracle": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.629171057,
+"p05_E": 0.571428571,
+"mean_drawn": 76.2083333,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"hybrid_temporal_curved": {
+"status": "not_reached"
+}
+}, "W_ring": {
+"none": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.58974359,
+"p05_E": 0.564102564,
+"mean_drawn": 78,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"temporal": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.61038961,
+"p05_E": 0.571428571,
+"mean_drawn": 75.625,
+"mean_W1": 1.75,
+"fell_back_frames": 1
+},
+"depth_heuristic": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.609248859,
+"p05_E": 0.571428571,
+"mean_drawn": 75.7916667,
+"mean_W1": 18.3333333,
+"fell_back_frames": 0
+},
+"planar": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.605336105,
+"p05_E": 0.571428571,
+"mean_drawn": 75.9583333,
+"mean_W1": 6.375,
+"fell_back_frames": 0
+},
+"curved": {
+"status": "not_reached"
+},
+"knn_lookup": {
+"status": "not_reached"
+},
+"oracle": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.61038961,
+"p05_E": 0.571428571,
+"mean_drawn": 75.4583333,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"hybrid_temporal_curved": {
+"status": "not_reached"
+}
+}},
+  "gate_g_u3_counts": "not_reached_smoke",
+  "gate_detail": "curved arm not reached (no --field)",
+  "seconds": 0.5211864
+}

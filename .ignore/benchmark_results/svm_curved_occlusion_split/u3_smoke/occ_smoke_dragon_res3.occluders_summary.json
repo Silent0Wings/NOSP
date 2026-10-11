@@ -1,0 +1,212 @@
+{
+  "tool": "nosp_svm_surface occluders",
+  "smoke": true,
+  "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/dragon_res3.obj.txt",
+  "triangles": 47794,
+  "clusters": 747,
+  "resolution": 64,
+  "labels": "",
+  "field": "",
+  "power": "BatteryStatus=2",
+  "cold_views": 8,
+  "ring_frames": 24,
+  "jump_every": 6,
+  "jump_deg": 15,
+  "ring_elev_deg": 60,
+  "lossy_frames": 0,
+  "raster_failures": 0,
+  "tuning": {
+"tuned_on_val": true,
+"val_views": 8,
+"depth_fraction": 0.800000012,
+"planar_t": 0.5,
+"curved_tau": 0,
+"knn_threshold": 0,
+"knn_k": 8,
+"knn_pool_views": 0
+},
+  "arms": {"W_cold": {
+"none": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.360776439,
+"p05_E": 0.299379466,
+"mean_drawn": 746,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"temporal": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.396401515,
+"p05_E": 0.321797577,
+"mean_drawn": 691.25,
+"mean_W1": 342.75,
+"fell_back_frames": 8
+},
+"depth_heuristic": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.396401515,
+"p05_E": 0.321797577,
+"mean_drawn": 691.25,
+"mean_W1": 342.75,
+"fell_back_frames": 0
+},
+"planar": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.406312728,
+"p05_E": 0.347134545,
+"mean_drawn": 676,
+"mean_W1": 156.375,
+"fell_back_frames": 0
+},
+"curved": {
+"status": "not_reached"
+},
+"knn_lookup": {
+"status": "not_reached"
+},
+"oracle": {
+"status": "measured",
+"frames": 8,
+"lossless_frames": 8,
+"median_E": 0.466790853,
+"p05_E": 0.390629984,
+"mean_drawn": 587.625,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"hybrid_temporal_curved": {
+"status": "not_reached"
+}
+}, "W_jump": {
+"none": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.373493976,
+"p05_E": 0.32460185,
+"mean_drawn": 745.583333,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"temporal": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.407833573,
+"p05_E": 0.359782227,
+"mean_drawn": 674.958333,
+"mean_W1": 52.1666667,
+"fell_back_frames": 1
+},
+"depth_heuristic": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.400990958,
+"p05_E": 0.341887049,
+"mean_drawn": 697.958333,
+"mean_W1": 337.916667,
+"fell_back_frames": 0
+},
+"planar": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.400159941,
+"p05_E": 0.362077318,
+"mean_drawn": 692.666667,
+"mean_W1": 168.125,
+"fell_back_frames": 0
+},
+"curved": {
+"status": "not_reached"
+},
+"knn_lookup": {
+"status": "not_reached"
+},
+"oracle": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.455656022,
+"p05_E": 0.414382051,
+"mean_drawn": 613.625,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"hybrid_temporal_curved": {
+"status": "not_reached"
+}
+}, "W_ring": {
+"none": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.338018742,
+"p05_E": 0.32460185,
+"mean_drawn": 745.458333,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"temporal": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.374415888,
+"p05_E": 0.357636241,
+"mean_drawn": 677.041667,
+"mean_W1": 52.8333333,
+"fell_back_frames": 1
+},
+"depth_heuristic": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.352900156,
+"p05_E": 0.341865594,
+"mean_drawn": 708.25,
+"mean_W1": 367.416667,
+"fell_back_frames": 0
+},
+"planar": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.369364738,
+"p05_E": 0.355267508,
+"mean_drawn": 683.791667,
+"mean_W1": 171.583333,
+"fell_back_frames": 0
+},
+"curved": {
+"status": "not_reached"
+},
+"knn_lookup": {
+"status": "not_reached"
+},
+"oracle": {
+"status": "measured",
+"frames": 24,
+"lossless_frames": 24,
+"median_E": 0.416455161,
+"p05_E": 0.395001067,
+"mean_drawn": 611.125,
+"mean_W1": 0,
+"fell_back_frames": 0
+},
+"hybrid_temporal_curved": {
+"status": "not_reached"
+}
+}},
+  "gate_g_u3_counts": "not_reached_smoke",
+  "gate_detail": "curved arm not reached (no --field)",
+  "seconds": 4.564165
+}
