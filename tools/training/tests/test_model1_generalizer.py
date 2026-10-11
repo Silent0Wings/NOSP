@@ -490,8 +490,9 @@ def test_build_data_and_split_dataset_contract(config):
     assert len(train) == len(bundle.splits["train"])
 
     item = train[0]
+    # sah_cost: the C/C_SAH denominator of evaluate's cost-regret report.
     assert set(item) == {"pose", "axis", "offset", "costs", "best_cost", "soft",
-                         "depth"}
+                         "depth", "sah_cost"}
     assert item["pose"].shape == (POSE_DIM,)
     assert item["axis"].dim() == 0 and item["axis"].dtype == torch.int64
     assert item["offset"].shape == (1,)

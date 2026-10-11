@@ -141,11 +141,11 @@ def test_dataset_mode_target_is_view_depth_mode_label():
 
     # The base item key set stays frozen; only the loader view adds "mode".
     assert set(ds[1]) == {"pose", "axis", "offset", "costs", "best_cost",
-                          "soft", "depth"}
+                          "soft", "depth", "sah_cost"}
     wrapped = model1.ModeLabelledDataset(ds)
     item = wrapped[1]
     assert set(item) == {"pose", "axis", "offset", "costs", "best_cost",
-                         "soft", "depth", "mode"}
+                         "soft", "depth", "sah_cost", "mode"}
     assert int(item["mode"]) == int(expected[1])
 
 

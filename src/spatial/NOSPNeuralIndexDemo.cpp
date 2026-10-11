@@ -33,15 +33,27 @@
 //                         orbit 45, flythrough 35 (clamped to the designed
 //                         30-45 band), pan 30.
 //   --draw-cap N|all      max bunny DrawMesh calls per frame (default 2000).
-//   --bench-gpu on|off    bench only: flush the batch and glFinish() before and
-//                         after the bunny draws so "gpu draw" is the GPU time of
-//                         those draws. Adds two sync points, so total frame time
-//                         is not comparable with a --bench-gpu off run.
+//   --bench-gpu off|timer|finish   bench only (default off; plan_gpu_timer_queries_demo.md).
+//                         timer : non-blocking GL_TIMESTAMP markers at the render
+//                                 pass boundaries (clear / grid / bunnies / no-cull
+//                                 bunnies / sub-volumes / HUD, plus an empty
+//                                 baseline interval) in an 8-frame query ring,
+//                                 read 2 or more frames late. Prints a GPU table:
+//                                 per-pass times, the in-frame sum and the GPU
+//                                 frame period t0(n+1) - t0(n). Exits 3 when timer
+//                                 queries are unavailable.
+//                         finish: flush + glFinish() before and after the bunny
+//                                 draws. "Forced Sync" is forced-sync completion
+//                                 latency, NOT GPU execution time, and the two
+//                                 sync points make Total Frame incomparable with
+//                                 an off run.
+//                         on    : alias of finish (older command lines).
 //   --shot-frame K --shot PATH   after drawing frame K (0-based), write the frame
 //                         to PATH (full path honoured). The FPS counter is not
 //                         drawn on that frame so a --smoke shot and a
 //                         --bench-frames shot of the same frame can be compared.
-// Exit codes: 0 ok, 2 canonical bunny unavailable, 3 bad CLI.
+// Exit codes: 0 ok, 2 canonical bunny unavailable, 3 bad CLI or GPU timer
+// queries unavailable.
 
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
@@ -64,6 +76,7 @@
 #endif
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <chrono>
 #include <cmath>
@@ -82,10 +95,19 @@
 // (opengl32 on Windows). Declared here rather than through <GL/gl.h> so the
 // Windows headers (which collide with raylib's CloseWindow/Rectangle) stay out.
 #if defined(_WIN32)
+#define NOSP_GLAPI __stdcall
 extern "C" __declspec(dllimport) void __stdcall glFinish(void);
+extern "C" __declspec(dllimport) const unsigned char* __stdcall glGetString(unsigned int name);
 #else
+#define NOSP_GLAPI
 extern "C" void glFinish(void);
+extern "C" const unsigned char* glGetString(unsigned int name);
 #endif
+
+// The timer-query entry points are core in the OpenGL 3.3 context raylib
+// creates, but opengl32 only exports GL 1.1, so they are loaded at run time
+// through GLFW, which raylib links statically (same declaration as glfw3.h).
+extern "C" void (*glfwGetProcAddress(const char* procname))(void);
 
 using namespace nosp::spatial;
 using namespace nosp::camera;
@@ -103,7 +125,7 @@ enum class Phase : std::size_t {
     Compare,      ///< sort both visible sets + set-exact comparison
     DrawSubmit,   ///< CPU time of the capped bunny DrawMesh loop (GPU time excluded)
     DrawAll,      ///< bench only: CPU time of drawing min(instances, cap) bunnies (no culling)
-    GpuDraw,      ///< --bench-gpu on: flush + glFinish after the draws (GPU time of the draws)
+    ForcedSync,   ///< --bench-gpu finish: flush + glFinish around the draws (forced-sync latency)
     Present,      ///< EndDrawing: swap / present / compositor wait
     Total,        ///< top of the loop body to after EndDrawing
     Count
@@ -111,7 +133,7 @@ enum class Phase : std::size_t {
 
 constexpr const char* kPhaseNames[] = {
     "Set View", "Index Query", "Oracle Query", "Compare",
-    "Draw Submit", "Draw All", "GPU Draw", "Present", "Total Frame",
+    "Draw Submit", "Draw All", "Forced Sync", "Present", "Total Frame",
 };
 static_assert(sizeof(kPhaseNames) / sizeof(kPhaseNames[0]) ==
               static_cast<std::size_t>(Phase::Count));
@@ -168,11 +190,271 @@ Stats CalculateStats(std::vector<double>& values) {
     return s;
 }
 
+/// --bench-gpu: how (and whether) GPU time is measured in bench mode.
+enum class BenchGpu { Off, Timer, Finish };
+
+const char* BenchGpuName(BenchGpu mode) {
+    switch (mode) {
+        case BenchGpu::Timer: return "timer";
+        case BenchGpu::Finish: return "finish";
+        case BenchGpu::Off: break;
+    }
+    return "off";
+}
+
+// --- GPU timer queries (--bench-gpu timer; plan_gpu_timer_queries_demo.md) ---
+// GL_TIMESTAMP markers (glQueryCounter) at the render-pass boundaries; a pass
+// time is t[i+1] - t[i]. No nested GL_TIME_ELAPSED and no glFinish: results
+// are read from a ring of kRing frames, 2 or more frames late, only once
+// GL_QUERY_RESULT_AVAILABLE says so.
+
+constexpr unsigned int kGlTimestamp = 0x8E28;
+constexpr unsigned int kGlQueryCounterBits = 0x8864;
+constexpr unsigned int kGlQueryResult = 0x8866;
+constexpr unsigned int kGlQueryResultAvailable = 0x8867;
+constexpr unsigned int kGlVendor = 0x1F00;
+constexpr unsigned int kGlRenderer = 0x1F01;
+constexpr unsigned int kGlVersion = 0x1F02;
+
+/// Marker positions inside one frame, in submission order.
+enum class GpuMark : std::size_t {
+    FrameStart,  ///< after BeginDrawing, before the clear
+    Clear,       ///< after ClearBackground
+    Grid,        ///< after DrawGrid
+    Bunnies,     ///< after the culled (visible) bunny DrawMesh loop
+    NoCull,      ///< after the bench-only no-cull DrawMesh loop
+    SubVolumes,  ///< after wireframe AABBs, sub-volume boxes and EndMode3D
+    Hud,         ///< after the HUD and the FPS counter
+    Baseline,    ///< empty marker right after Hud: baseline = t(Baseline) - t(Hud)
+    Count
+};
+
+/// Reported GPU intervals; the first seven are t[i+1] - t[i] of GpuMark.
+enum class GpuInterval : std::size_t {
+    Clear, Grid, Bunnies, NoCull, SubVolumes, Hud, Baseline,
+    InFrame,  ///< t(Hud) - t(FrameStart): GPU time inside one frame
+    Period,   ///< t0(n+1) - t0(n): includes present and idle gaps
+    Count
+};
+
+constexpr const char* kGpuIntervalNames[] = {
+    "GPU Clear", "GPU Grid", "GPU Bunnies", "GPU No-Cull", "GPU Sub-Vol",
+    "GPU HUD", "GPU Baseline", "GPU In-Frame", "GPU Period",
+};
+static_assert(sizeof(kGpuIntervalNames) / sizeof(kGpuIntervalNames[0]) ==
+              static_cast<std::size_t>(GpuInterval::Count));
+
+class GpuTimer {
+public:
+    static constexpr std::uint64_t kRing = 8;
+    static constexpr std::uint64_t kReadLag = 2;
+    static constexpr std::size_t kMarks = static_cast<std::size_t>(GpuMark::Count);
+
+    GpuTimer() = default;
+    GpuTimer(const GpuTimer&) = delete;
+    GpuTimer& operator=(const GpuTimer&) = delete;
+    // Deleting queries needs the GL context; after CloseWindow the context
+    // (and its queries) is already gone, so only a live window releases here.
+    ~GpuTimer() {
+        if (IsWindowReady()) Release();
+    }
+
+    /// Loads the entry points and creates the query ring. Call with a live
+    /// window. On failure `error` names the missing piece and nothing is created.
+    bool Init(std::string& error) {
+        genQueries_ = reinterpret_cast<PfnGenQueries>(glfwGetProcAddress("glGenQueries"));
+        deleteQueries_ = reinterpret_cast<PfnDeleteQueries>(glfwGetProcAddress("glDeleteQueries"));
+        queryCounter_ = reinterpret_cast<PfnQueryCounter>(glfwGetProcAddress("glQueryCounter"));
+        getQueryObjectiv_ =
+            reinterpret_cast<PfnGetQueryObjectiv>(glfwGetProcAddress("glGetQueryObjectiv"));
+        getQueryObjectui64v_ =
+            reinterpret_cast<PfnGetQueryObjectui64v>(glfwGetProcAddress("glGetQueryObjectui64v"));
+        getQueryiv_ = reinterpret_cast<PfnGetQueryiv>(glfwGetProcAddress("glGetQueryiv"));
+        const struct { bool loaded; const char* name; } required[] = {
+            { genQueries_ != nullptr, "glGenQueries" },
+            { deleteQueries_ != nullptr, "glDeleteQueries" },
+            { queryCounter_ != nullptr, "glQueryCounter" },
+            { getQueryObjectiv_ != nullptr, "glGetQueryObjectiv" },
+            { getQueryObjectui64v_ != nullptr, "glGetQueryObjectui64v" },
+            { getQueryiv_ != nullptr, "glGetQueryiv" },
+        };
+        for (const auto& r : required) {
+            if (!r.loaded) {
+                error = std::string("GPU timer unavailable: ") + r.name + " could not be loaded";
+                return false;
+            }
+        }
+        int bits = 0;
+        getQueryiv_(kGlTimestamp, kGlQueryCounterBits, &bits);
+        if (bits <= 0) {
+            error = "GPU timer unavailable: GL_TIMESTAMP has 0 counter bits";
+            return false;
+        }
+        counterBits_ = bits;
+        const auto glString = [](unsigned int name) {
+            const unsigned char* s = glGetString(name);
+            return s != nullptr ? std::string(reinterpret_cast<const char*>(s)) : std::string("unknown");
+        };
+        vendor_ = glString(kGlVendor);
+        renderer_ = glString(kGlRenderer);
+        version_ = glString(kGlVersion);
+        genQueries_(static_cast<int>(ids_.size()), ids_.data());
+        created_ = true;
+        return true;
+    }
+
+    bool Active() const { return created_; }
+
+    /// Reserves every sample vector to `frames`, so recording never allocates.
+    void Reserve(std::size_t frames) {
+        for (auto& v : samples_) v.reserve(frames);
+        pollMs_.reserve(frames);
+    }
+
+    /// Start of frame `frame` (frames are consecutive from 0): reads every slot
+    /// that is at least kReadLag frames old and already available, in frame
+    /// order; if this frame's slot still holds an unread frame, that read
+    /// blocks and is counted as a stalled read (expected 0). The CPU cost of
+    /// the poll is recorded for recorded frames.
+    void BeginFrame(std::uint64_t frame, bool record) {
+        const auto t0 = std::chrono::steady_clock::now();
+        while (nextToRead_ < issued_ && nextToRead_ + kReadLag <= frame) {
+            Slot& slot = slots_[nextToRead_ % kRing];
+            int available = 0;
+            getQueryObjectiv_(Id(nextToRead_ % kRing, GpuMark::Baseline), kGlQueryResultAvailable,
+                              &available);
+            if (available == 0) break;
+            ReadSlot(slot);
+        }
+        Slot& mine = slots_[frame % kRing];
+        while (mine.pending) {
+            ++stalledReads_;
+            ReadSlot(slots_[nextToRead_ % kRing]);
+        }
+        const auto t1 = std::chrono::steady_clock::now();
+        if (record) pollMs_.push_back(std::chrono::duration<double, std::milli>(t1 - t0).count());
+
+        mine.frame = frame;
+        mine.pending = true;
+        mine.record = record;
+        current_ = frame % kRing;
+        issued_ = frame + 1;
+    }
+
+    /// Flushes raylib's batch (so batched lines / text land in their own
+    /// interval) and writes the timestamp marker `m` of the current frame.
+    void Mark(GpuMark m) {
+        rlDrawRenderBatchActive();
+        queryCounter_(Id(current_, m), kGlTimestamp);
+    }
+
+    /// After the loop: reads every pending frame (blocking; not a stall).
+    void Drain() {
+        while (nextToRead_ < issued_) ReadSlot(slots_[nextToRead_ % kRing]);
+    }
+
+    /// Deletes the queries; must run before CloseWindow. Idempotent.
+    void Release() {
+        if (!created_) return;
+        deleteQueries_(static_cast<int>(ids_.size()), ids_.data());
+        created_ = false;
+    }
+
+    std::vector<double>& operator[](GpuInterval i) { return samples_[static_cast<std::size_t>(i)]; }
+    std::vector<double>& PollMs() { return pollMs_; }
+    std::uint64_t StalledReads() const { return stalledReads_; }
+    std::uint64_t FramesRead() const { return framesRead_; }
+    std::uint64_t NonMonotonic() const { return nonMonotonic_; }
+    int CounterBits() const { return counterBits_; }
+    const std::string& Vendor() const { return vendor_; }
+    const std::string& Renderer() const { return renderer_; }
+    const std::string& Version() const { return version_; }
+
+private:
+    using PfnGenQueries = void(NOSP_GLAPI*)(int, unsigned int*);
+    using PfnDeleteQueries = void(NOSP_GLAPI*)(int, const unsigned int*);
+    using PfnQueryCounter = void(NOSP_GLAPI*)(unsigned int, unsigned int);
+    using PfnGetQueryObjectiv = void(NOSP_GLAPI*)(unsigned int, unsigned int, int*);
+    using PfnGetQueryObjectui64v = void(NOSP_GLAPI*)(unsigned int, unsigned int, std::uint64_t*);
+    using PfnGetQueryiv = void(NOSP_GLAPI*)(unsigned int, unsigned int, int*);
+
+    struct Slot {
+        std::uint64_t frame = 0;
+        bool pending = false;
+        bool record = false;
+    };
+
+    unsigned int Id(std::uint64_t slot, GpuMark m) const {
+        return ids_[static_cast<std::size_t>(slot) * kMarks + static_cast<std::size_t>(m)];
+    }
+
+    /// Reads one slot (it must be the oldest pending one, nextToRead_) with
+    /// GL_QUERY_RESULT, which waits if the result is not ready yet.
+    void ReadSlot(Slot& slot) {
+        const std::uint64_t ringIndex = slot.frame % kRing;
+        std::array<std::uint64_t, kMarks> t{};
+        for (std::size_t m = 0; m < kMarks; ++m) {
+            getQueryObjectui64v_(Id(ringIndex, static_cast<GpuMark>(m)), kGlQueryResult, &t[m]);
+        }
+        const auto span = [&](std::uint64_t from, std::uint64_t to) {
+            if (to < from) {
+                ++nonMonotonic_;
+                return 0.0;
+            }
+            return static_cast<double>(to - from) * 1e-6; // ns -> ms
+        };
+        if (slot.record) {
+            for (std::size_t i = 0; i + 1 < kMarks; ++i) samples_[i].push_back(span(t[i], t[i + 1]));
+            (*this)[GpuInterval::InFrame].push_back(
+                span(t[static_cast<std::size_t>(GpuMark::FrameStart)],
+                     t[static_cast<std::size_t>(GpuMark::Hud)]));
+        }
+        // The period needs the previous frame's start, which was read just
+        // before this one (slots are read strictly in frame order).
+        const std::uint64_t start = t[static_cast<std::size_t>(GpuMark::FrameStart)];
+        if (slot.record && havePrevStart_ && prevStartFrame_ + 1 == slot.frame) {
+            (*this)[GpuInterval::Period].push_back(span(prevStart_, start));
+        }
+        prevStart_ = start;
+        prevStartFrame_ = slot.frame;
+        havePrevStart_ = true;
+
+        slot.pending = false;
+        ++framesRead_;
+        ++nextToRead_;
+    }
+
+    PfnGenQueries genQueries_ = nullptr;
+    PfnDeleteQueries deleteQueries_ = nullptr;
+    PfnQueryCounter queryCounter_ = nullptr;
+    PfnGetQueryObjectiv getQueryObjectiv_ = nullptr;
+    PfnGetQueryObjectui64v getQueryObjectui64v_ = nullptr;
+    PfnGetQueryiv getQueryiv_ = nullptr;
+
+    std::array<unsigned int, kRing * kMarks> ids_{};
+    std::array<Slot, kRing> slots_{};
+    std::uint64_t current_ = 0;     ///< ring slot of the frame being drawn
+    std::uint64_t issued_ = 0;      ///< frames whose markers were issued
+    std::uint64_t nextToRead_ = 0;  ///< oldest unread frame
+    bool created_ = false;
+
+    std::vector<double> samples_[static_cast<std::size_t>(GpuInterval::Count)];
+    std::vector<double> pollMs_;
+    std::uint64_t prevStart_ = 0;
+    std::uint64_t prevStartFrame_ = 0;
+    bool havePrevStart_ = false;
+    std::uint64_t stalledReads_ = 0;
+    std::uint64_t framesRead_ = 0;
+    std::uint64_t nonMonotonic_ = 0;
+    int counterBits_ = 0;
+    std::string vendor_, renderer_, version_;
+};
+
 struct BenchConfig {
     std::uint64_t instances = 0;
     bool viewDepth = false;
     std::size_t drawCap = 0; ///< SIZE_MAX = all
-    bool gpu = false;
+    BenchGpu gpu = BenchGpu::Off;
     int frames = 0;
     const char* path = "orbit"; ///< camera path (--path)
     float fovDeg = 45.0f;       ///< effective camera FOV after per-path defaults
@@ -186,7 +468,7 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
     std::printf("\n--- BENCHMARK REPORT ---\n");
     std::printf("config: instances=%llu view-depth=%s draw-cap=%s bench-gpu=%s frames=%d path=%s fov=%.1f\n",
                 static_cast<unsigned long long>(cfg.instances), cfg.viewDepth ? "on" : "off",
-                cap, cfg.gpu ? "on" : "off", cfg.frames, cfg.path, (double)cfg.fovDeg);
+                cap, BenchGpuName(cfg.gpu), cfg.frames, cfg.path, (double)cfg.fovDeg);
     const double frames = static_cast<double>(res.samples[0].size());
     if (frames > 0.0) {
         std::printf("per frame: visible %.1f  drawn %.1f  (cap bound on %llu of %.0f frames)\n",
@@ -197,7 +479,7 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
     std::printf("Phase        | Mean (ms) | P50 (ms)  | P95 (ms)  | Max (ms)\n");
     std::printf("-------------|-----------|-----------|-----------|-----------\n");
     for (std::size_t i = 0; i < static_cast<std::size_t>(Phase::Count); ++i) {
-        if (static_cast<Phase>(i) == Phase::GpuDraw && !cfg.gpu) continue;
+        if (static_cast<Phase>(i) == Phase::ForcedSync && cfg.gpu != BenchGpu::Finish) continue;
         const Stats s = CalculateStats(res.samples[i]);
         std::printf("%-12s | %9.4f | %9.4f | %9.4f | %9.4f\n", kPhaseNames[i], s.mean, s.p50,
                     s.p95, s.max);
@@ -222,6 +504,36 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
         std::printf("draw no-cull vs with-cull: %.4f vs %.4f ms (speedup %.2fx, same cap)\n",
                     sAll.mean, sCull.mean, speedup);
     }
+    std::printf("------------------------\n");
+}
+
+/// --bench-gpu timer report: per-pass pipelined GPU times plus the frame period.
+/// `drawnPerFrame` / `noCullPerFrame` are the DrawMesh counts behind the
+/// Bunnies / No-Cull rows (the inputs of the A6 per-draw linearity check).
+void PrintGpuTimerReport(GpuTimer& timer, double drawnPerFrame, std::size_t noCullPerFrame) {
+    std::printf("\n--- GPU TIMER REPORT (GL_TIMESTAMP markers, read >= %llu frames late) ---\n",
+                static_cast<unsigned long long>(GpuTimer::kReadLag));
+    std::printf("gpu: vendor=%s renderer=%s version=%s timestamp-bits=%d\n",
+                timer.Vendor().c_str(), timer.Renderer().c_str(), timer.Version().c_str(),
+                timer.CounterBits());
+    std::printf("frames read %llu  recorded %zu  stalled reads %llu  non-monotonic %llu\n",
+                static_cast<unsigned long long>(timer.FramesRead()),
+                timer[GpuInterval::InFrame].size(),
+                static_cast<unsigned long long>(timer.StalledReads()),
+                static_cast<unsigned long long>(timer.NonMonotonic()));
+    std::printf("draws per frame: bunnies %.1f  no-cull %zu\n", drawnPerFrame, noCullPerFrame);
+    std::printf("Phase        | Mean (ms) | P50 (ms)  | P95 (ms)  | Max (ms)\n");
+    std::printf("-------------|-----------|-----------|-----------|-----------\n");
+    for (std::size_t i = 0; i < static_cast<std::size_t>(GpuInterval::Count); ++i) {
+        const Stats s = CalculateStats(timer[static_cast<GpuInterval>(i)]);
+        std::printf("%-12s | %9.4f | %9.4f | %9.4f | %9.4f\n", kGpuIntervalNames[i], s.mean, s.p50,
+                    s.p95, s.max);
+    }
+    const Stats poll = CalculateStats(timer.PollMs());
+    std::printf("%-12s | %9.4f | %9.4f | %9.4f | %9.4f\n", "Poll CPU", poll.mean, poll.p50, poll.p95,
+                poll.max);
+    std::printf("note: GPU In-Frame is GPU time inside one frame (no present, no idle);\n"
+                "      GPU Period = t0(n+1) - t0(n) is the number comparable with Total Frame.\n");
     std::printf("------------------------\n");
 }
 
@@ -414,7 +726,7 @@ int main(int argc, char** argv) {
     std::uint64_t instanceCountArg = kSmallInstances;
     bool viewDepthArg = false;
     std::size_t drawCap = kDefaultDrawCap;
-    bool benchGpu = false;
+    BenchGpu benchGpu = BenchGpu::Off;
     long long shotFrame = -1;
     std::string shotPath;
     std::string pathArg = "orbit"; ///< orbit | flythrough | pan
@@ -473,7 +785,15 @@ int main(int argc, char** argv) {
                 drawCap = static_cast<std::size_t>(n);
             }
         } else if (std::strcmp(flag, "--bench-gpu") == 0) {
-            if (!onOff(val, benchGpu)) return badCli("--bench-gpu must be on or off", val);
+            if (std::strcmp(val, "off") == 0) {
+                benchGpu = BenchGpu::Off;
+            } else if (std::strcmp(val, "timer") == 0) {
+                benchGpu = BenchGpu::Timer;
+            } else if (std::strcmp(val, "finish") == 0 || std::strcmp(val, "on") == 0) {
+                benchGpu = BenchGpu::Finish; // "on" kept as an alias of finish
+            } else {
+                return badCli("--bench-gpu must be off, timer or finish", val);
+            }
         } else if (std::strcmp(flag, "--path") == 0) {
             if (std::strcmp(val, "orbit") != 0 && std::strcmp(val, "flythrough") != 0 &&
                 std::strcmp(val, "pan") != 0) {
@@ -498,7 +818,7 @@ int main(int argc, char** argv) {
     if ((shotFrame >= 0) != !shotPath.empty()) {
         return badCli("--shot-frame and --shot must be given together", nullptr);
     }
-    if (benchGpu && benchFrames <= 0) {
+    if (benchGpu != BenchGpu::Off && benchFrames <= 0) {
         return badCli("--bench-gpu only applies with --bench-frames", nullptr);
     }
 
@@ -616,12 +936,25 @@ int main(int argc, char** argv) {
     BenchResults benchResults;
     if (benchFrames > 0) benchResults.Reserve(static_cast<std::size_t>(benchFrames));
 
+    // --bench-gpu timer: queries are created once here and deleted before
+    // CloseWindow; an unusable timer is a refusal (exit 3), never a fallback.
+    GpuTimer gpuTimer;
+    if (benchGpu == BenchGpu::Timer) {
+        if (!gpuTimer.Init(error)) {
+            std::fprintf(stderr, "Error: %s\n", error.c_str());
+            CloseWindow();
+            return 3;
+        }
+        gpuTimer.Reserve(static_cast<std::size_t>(benchFrames));
+    }
+    const bool gpuTimed = gpuTimer.Active();
+
     using Clock = std::chrono::steady_clock;
     const auto toMs = [](Clock::duration d) {
         return std::chrono::duration<double, std::milli>(d).count();
     };
-    // --bench-gpu: drain everything queued so far, so the next interval holds
-    // only the work issued inside it.
+    // --bench-gpu finish: drain everything queued so far, so the next interval
+    // holds only the work issued inside it.
     const auto gpuSync = []() {
         rlDrawRenderBatchActive();
         glFinish();
@@ -716,16 +1049,23 @@ int main(int argc, char** argv) {
             }
         }
 
+        // Timer mode only: every Mark flushes raylib's batch before its
+        // timestamp, which changes submission order (checked pixel-exact by
+        // neural_index_demo_bench_shot_parity).
+        if (gpuTimed) gpuTimer.BeginFrame(static_cast<std::uint64_t>(frameCount), recording);
         BeginDrawing();
+        if (gpuTimed) gpuTimer.Mark(GpuMark::FrameStart);
         ClearBackground(Color{ 20, 20, 25, 255 });
+        if (gpuTimed) gpuTimer.Mark(GpuMark::Clear);
 
         BeginMode3D(cam);
         DrawGrid(20, 5.0f);
+        if (gpuTimed) gpuTimer.Mark(GpuMark::Grid);
 
         // Draw the real bunny for every visible instance, capped for
         // interactivity. The exact stored transform maps the unit-sphere bunny
         // to world, so the drawn mesh and the culled AABB are the same object.
-        if (benchGpu) gpuSync();
+        if (benchGpu == BenchGpu::Finish) gpuSync();
         const auto tDrawStart = Clock::now();
         const std::size_t drawnCount = std::min(visibleNeural.size(), drawCap);
         for (std::size_t i = 0; i < drawnCount; ++i) {
@@ -734,6 +1074,7 @@ int main(int argc, char** argv) {
                      scene.instances[id].transform);
         }
         const auto tDrawEnd = Clock::now();
+        if (gpuTimed) gpuTimer.Mark(GpuMark::Bunnies);
 
         // T_no-cull: bench only, so interactive frames never pay for it. The
         // same draw cap applies; only the candidate list differs (everything
@@ -748,8 +1089,9 @@ int main(int argc, char** argv) {
             }
         }
         const auto tDrawAllEnd = Clock::now();
+        if (gpuTimed) gpuTimer.Mark(GpuMark::NoCull);
 
-        if (benchGpu) gpuSync();
+        if (benchGpu == BenchGpu::Finish) gpuSync();
         const auto tGpuEnd = Clock::now();
 
         if (wireframe) {
@@ -768,6 +1110,7 @@ int main(int argc, char** argv) {
         }
 
         EndMode3D();
+        if (gpuTimed) gpuTimer.Mark(GpuMark::SubVolumes);
 
         DrawHUD(scene, distribution, showHelp, viewDepthMode, neuralIndex.GetViewDepthT(),
                 neuralIndex.GetViewDepthPartition().splitDistance, parity, visibleNeural.size(),
@@ -778,6 +1121,10 @@ int main(int argc, char** argv) {
         // so it is left off the frame a --shot captures.
         const bool shotThisFrame = !shotPath.empty() && frameCount == shotFrame;
         if (!shotThisFrame) DrawFPS(kScreenW - 80, kScreenH - 30);
+        if (gpuTimed) {
+            gpuTimer.Mark(GpuMark::Hud);
+            gpuTimer.Mark(GpuMark::Baseline); // empty interval: the marker overhead
+        }
         if (shotThisFrame) {
             rlDrawRenderBatchActive();
             Image frame = LoadImageFromScreen();
@@ -797,7 +1144,7 @@ int main(int argc, char** argv) {
             benchResults[Phase::Compare].push_back(toMs(tCompareEnd - tCompareStart));
             benchResults[Phase::DrawSubmit].push_back(toMs(tDrawEnd - tDrawStart));
             benchResults[Phase::DrawAll].push_back(toMs(tDrawAllEnd - tDrawAllStart));
-            benchResults[Phase::GpuDraw].push_back(toMs(tGpuEnd - tDrawStart));
+            benchResults[Phase::ForcedSync].push_back(toMs(tGpuEnd - tDrawStart));
             benchResults[Phase::Present].push_back(toMs(tFrameEnd - tPresentStart));
             benchResults[Phase::Total].push_back(toMs(tFrameEnd - tFrameStart));
             benchResults.visibleSum += visibleNeural.size();
@@ -827,12 +1174,24 @@ int main(int argc, char** argv) {
         if (smokeFrames > 0 && frameCount >= smokeFrames) break;
     }
 
+    // Pending timer slots are read (blocking is fine after the loop) and the
+    // queries deleted while the GL context still exists.
+    if (gpuTimed) {
+        gpuTimer.Drain();
+        gpuTimer.Release();
+    }
     CloseWindow();
     if (smokeFrames > 0) std::printf("SMOKE OK\n");
     if (benchFrames > 0) {
         PrintBenchReport(benchResults,
                          BenchConfig{ instanceCountArg, viewDepthArg, drawCap, benchGpu, benchFrames,
                                       pathArg.c_str(), FovFor() });
+    }
+    if (gpuTimed) {
+        const double recorded = static_cast<double>(benchResults[Phase::Total].size());
+        const double drawnPerFrame =
+            recorded > 0.0 ? static_cast<double>(benchResults.drawnSum) / recorded : 0.0;
+        PrintGpuTimerReport(gpuTimer, drawnPerFrame, std::min(scene.instances.size(), drawCap));
     }
     if (!shotPath.empty()) {
         if (!shotWritten) {

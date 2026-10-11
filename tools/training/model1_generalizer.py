@@ -135,6 +135,11 @@ def report_one(summary: Mapping[str, Any], test: Mapping[str, float],
           f"{model1.GATE_OFFSET_MAE:.2f})")
     print(f"    expected cost : {test['expected_cost_ratio']:.4f} x C_best "
           f"(oracle {test['oracle_cost_ratio']:.4f})")
+    if "cost_ratio_sah" in test:
+        # Reported, not gated: near-ties make axis accuracy arbitrary on most views.
+        print(f"    cost / C_SAH  : model {test['cost_ratio_sah']:.4f}, best constant cell "
+              f"{test['best_constant_cost_ratio_sah']:.4f} (regret "
+              f"{test['regret_vs_best_constant']:+.4f})")
     print(f"[model1] gates: {'PASS' if gates.passed else 'FAIL'}")
 
 
@@ -150,6 +155,9 @@ def _aggregate(rows: List[Mapping[str, Any]]) -> Dict[str, Any]:
         "axis_accuracy": stats("axis_accuracy"),
         "offset_mae": stats("offset_mae"),
         "expected_cost_ratio": stats("expected_cost_ratio"),
+        **({"cost_ratio_sah": stats("cost_ratio_sah"),
+            "regret_vs_best_constant": stats("regret_vs_best_constant")}
+           if all("cost_ratio_sah" in r for r in rows) else {}),
         "passing_seeds": sum(1 for r in rows if r["passed"]),
         "runs": [dict(r) for r in rows],
     }
@@ -192,6 +200,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         row.update({k: float(test[k]) for k in
                     ("axis_accuracy", "offset_mae", "expected_cost_ratio",
                      "oracle_cost_ratio")})
+        row.update({k: float(test[k]) for k in
+                    ("cost_ratio_sah", "best_constant_cost_ratio_sah", "regret_vs_best_constant")
+                    if k in test})
         rows.append(row)
         (Path(summary["run_dir"]) / "acceptance.json").write_text(
             json.dumps({"run_dir": summary["run_dir"], "summary": summary,
@@ -203,7 +214,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("[model1] seed sweep (test split):")
         for name, key in (("axis accuracy", "axis_accuracy"),
                           ("offset MAE", "offset_mae"),
-                          ("E[C]/C_best", "expected_cost_ratio")):
+                          ("E[C]/C_best", "expected_cost_ratio"),
+                          ("cost / C_SAH", "cost_ratio_sah"),
+                          ("regret vs const", "regret_vs_best_constant")):
+            if key not in agg:
+                continue
             s = agg[key]
             print(f"    {name:14s} {s['mean']:.4f} +- {s['std']:.4f} "
                   f"(min {s['min']:.4f}, max {s['max']:.4f})")

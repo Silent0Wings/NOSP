@@ -1798,6 +1798,26 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
             TIMEOUT 120
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         )
+        # --bench-gpu timer: every GPU timer row present, Bunnies > 0, no
+        # stalled reads (plan_gpu_timer_queries_demo.md, HTP row U).
+        add_test(NAME neural_index_demo_bench_gpu_timer
+            COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:nosp_neural_index_demo> -DMODE=gpu
+                    -P ${CMAKE_SOURCE_DIR}/cmake/scripts/neural_index_demo_check.cmake
+        )
+        set_tests_properties(neural_index_demo_bench_gpu_timer PROPERTIES
+            LABELS "bench;smoke;gui"
+            TIMEOUT 60
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        )
+        # A bad --bench-gpu value is refused before any window opens (exit 3).
+        add_test(NAME neural_index_demo_bench_gpu_bad_value
+            COMMAND nosp_neural_index_demo --bench-frames 5 --bench-gpu sometimes
+        )
+        set_tests_properties(neural_index_demo_bench_gpu_bad_value PROPERTIES
+            LABELS "smoke"
+            PASS_REGULAR_EXPRESSION "--bench-gpu must be off, timer or finish"
+            TIMEOUT 30
+        )
     endif()
 endif()
 
