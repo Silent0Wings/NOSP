@@ -12,66 +12,66 @@
   "mode": "quick",
   "dataset": null,
   "report": null,
-  "detail": "stage '06_query' not implemented yet: U2 surface-pruned query counts and CPU time (G-Q)",
-  "finished_utc": "2026-10-11T11:55:02+00:00",
+  "detail": "stage 'query' not implemented yet: U2 surface-pruned query counts and CPU time (G-Q)",
+  "finished_utc": "2026-10-11T11:55:55+00:00",
   "provenance": {
-    "flow_sha256": "02c9437ffe6ac87114c0e32a21dded56daad928ad0131ff89354c0abbaaf7dc7",
+    "flow_sha256": "d789736798b50edae72db4e1fbe2a0de883e333a584027aa50025b13a3ffff2d",
     "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
-    "git_commit": "2ed73b9c1ddd94aa515d329616a060f98226fcc7",
+    "git_commit": "ede88a031bdd2789bc3c0aa706f21527a4adebb3",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build-variants/svm-u1/bin/nosp_svm_surface.exe",
         "sha256": "877573e8b368b352e09205c9f2dfd03397fca3f7886f95540a34a1380680a08f",
-        "stage": "01_labels"
+        "stage": "labels"
       },
       {
         "path": "build-variants/svm-u1/bin/nosp_svm_surface.exe",
         "sha256": "877573e8b368b352e09205c9f2dfd03397fca3f7886f95540a34a1380680a08f",
-        "stage": "02_audit"
+        "stage": "audit"
       },
       {
         "path": "build-variants/svm-u1/bin/nosp_svm_surface.exe",
         "sha256": "877573e8b368b352e09205c9f2dfd03397fca3f7886f95540a34a1380680a08f",
-        "stage": "05_eval"
+        "stage": "eval"
       }
     ],
     "stages": [
       {
-        "name": "01_labels",
+        "name": "labels",
         "status": "ran",
-        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
-        "finished_utc": "2026-10-11T11:54:26+00:00"
+        "code_sha256": "ceb5497dc653098b411946fe768e91c764505ded42393be3d4dd218dae3f10a6",
+        "finished_utc": "2026-10-11T11:55:19+00:00"
       },
       {
-        "name": "02_audit",
+        "name": "audit",
         "status": "ran",
-        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
-        "finished_utc": "2026-10-11T11:54:39+00:00"
+        "code_sha256": "ceb5497dc653098b411946fe768e91c764505ded42393be3d4dd218dae3f10a6",
+        "finished_utc": "2026-10-11T11:55:32+00:00"
       },
       {
-        "name": "03_train",
+        "name": "train",
         "status": "ran",
-        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
-        "finished_utc": "2026-10-11T11:54:52+00:00"
+        "code_sha256": "ceb5497dc653098b411946fe768e91c764505ded42393be3d4dd218dae3f10a6",
+        "finished_utc": "2026-10-11T11:55:44+00:00"
       },
       {
-        "name": "04_export",
+        "name": "export",
         "status": "ran",
-        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
-        "finished_utc": "2026-10-11T11:55:01+00:00"
+        "code_sha256": "ceb5497dc653098b411946fe768e91c764505ded42393be3d4dd218dae3f10a6",
+        "finished_utc": "2026-10-11T11:55:54+00:00"
       },
       {
-        "name": "05_eval",
+        "name": "eval",
         "status": "ran",
-        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
-        "finished_utc": "2026-10-11T11:55:02+00:00"
+        "code_sha256": "ceb5497dc653098b411946fe768e91c764505ded42393be3d4dd218dae3f10a6",
+        "finished_utc": "2026-10-11T11:55:55+00:00"
       },
       {
-        "name": "06_query",
+        "name": "query",
         "status": "ran",
-        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
-        "finished_utc": "2026-10-11T11:55:02+00:00"
+        "code_sha256": "ceb5497dc653098b411946fe768e91c764505ded42393be3d4dd218dae3f10a6",
+        "finished_utc": "2026-10-11T11:55:55+00:00"
       }
     ],
     "gate_spec": {
