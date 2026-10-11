@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Feature Name | `svm-curved-occlusion-split` |
-| Plan Status | 🟡 Planned (2026-10-11) |
+| Plan Status | 🔵 In Progress (2026-10-11, 4 parallel execute agents: U1 / U2 / U3 / U4) |
 | Playground | `playground/27_svm_curved_occlusion_split/` (next free number: 26 is claimed by `path-segment-swap-scheduler`; see §3 note on the idea-19 folder collision) |
 | Domain backlogs | `todo_spatial_splitting.md` (field, clusters, pruned query, Hi-Z, envelopes), `todo_models_ml.md` (SVM trainer + ONNX), mirrored in `todo.md` Phase 5 |
 | Sibling plan (hard dependency on its Phase I code only) | [`plan_occlusion_aware_near_far_split.md`](plan_occlusion_aware_near_far_split.md) (idea "19": planar near/far cut) |

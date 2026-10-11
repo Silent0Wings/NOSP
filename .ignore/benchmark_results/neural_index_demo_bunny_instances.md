@@ -137,3 +137,34 @@ Median off 32.14 ms vs timer 32.17 ms (+0.1 %, gate 10 %), 0 stalled reads, poll
 - **Supported:** bench-mode Total Frame (this section) includes the bench-only no-cull loop, so the GPU draws twice the bunnies of an interactive frame (15.6 + 15.6 ms at cap 2000) and Total Frame / GPU Period here overstate an interactive frame. Scope (corrected 2026-10-11): the no-cull loop arrived in commit `a9cb701` (2026-10-08), after the 2026-10-07 runs, so sections 1-3 are NOT affected (their 35 raw reports have no `Draw All` row); no other recorded evidence cites a bench Total Frame from after that commit (`culling_camera_paths.md` compares the two CPU draw phases only, by design).
 - **Not supported:** any statement about the Intel 155U. Whether the Intel `glFinish` superlinearity was synchronisation overhead (A6's received explanation) is not demonstrated: the phenomenon is absent on this machine, so there is nothing here to explain. That needs this same `--bench-gpu timer` run on the Intel machine (`cross-gpu-transfer-benchmark`).
 - **Not supported:** the ~18 ms plateau of section 2 (A2) does not appear on this machine (8.5 / 16.3 / 32.1 ms at caps 500 / 1,000 / 2,000); `frame-plateau-diagnosis` is about the Intel machine.
+
+## 5. Same laptop, RTX 3080 (`--bench-gpu timer`, 2026-10-11)
+Read `.ignore/HARDWARE_ENVIRONMENT_WARNING.md` first. Same AMD Ryzen 9 5900HS laptop as section 4, but rendering on the **NVIDIA GeForce RTX 3080 Laptop GPU** (GL `3.3.0 NVIDIA 610.88`, Windows driver 32.0.16.1088), forced with the variant build `cmake --preset release -B build-variants/dgpu -DNOSP_DEMO_PREFER_DISCRETE_GPU=ON` (exports `NvOptimusEnablement` / `AmdPowerXpressRequestHighPerformance`; the default build stays on the driver's choice). AC power, plan "Performance". Raw reports: `gpu_timer_a6_rtx3080/`, `gpu_timer_g_gate_rtx3080/`, `gpu_timer_a6_finish_rtx3080/`.
+
+### 5.1 Draw-count sweep (median of 3 runs, ABAB)
+| Config | draws / frame | GPU Bunnies ms | CPU Draw Submit ms | per draw (us) | GPU Period p50 | Total Frame p50 | bound |
+|---|---|---|---|---|---|---|---|
+| 10k, cap 500 | 500 | 0.5555 | 1.3061 | 1.1110 | 5.2060 | 5.2633 | GPU-STARVED |
+| 10k, cap 1000 | 1000 | 1.3006 | 3.3510 | 1.3006 | 8.3128 | 7.9573 | GPU-STARVED |
+| 10k, cap 2000 | 2000 | 4.4179 | 6.7246 | 2.2090 | 13.8107 | 13.7990 | GPU-STARVED |
+| 10k, cap all | 10000 | 30.0554 | 31.8375 | 3.0055 | 63.5924 | 63.6097 | GPU-STARVED |
+| 1k, cap 2000 | 1000 | 1.1485 | 3.3393 | 1.1485 | 7.6739 | 7.6313 | GPU-STARVED |
+
+0 stalled reads in every run. **A6 verdict: INVALID.** In every configuration the CPU takes longer to submit the bunny draws than the GPU interval that covers them, so the GPU waits for the CPU and the `GL_TIMESTAMP` interval measures submission, not GPU work. The naive rule would have said SUPERLINEAR (ratio 1.988); that number is an artifact of starvation (the interval absorbs less idle time when the GPU queue is shallow), not GPU cost. `tools/bench/gpu_timer_a6.py` now flags this and gives no verdict.
+
+### 5.2 Timer mode does not stall (HTP G)
+Total Frame p50: off 15.04 / 16.59 / 17.50 ms, timer 16.96 / 17.43 / 16.30 ms; median off 16.59 vs timer 16.96 ms (+2.2 %, gate 10 %), 0 stalled reads. The run-to-run spread (about 2.5 ms) is larger than on the Radeon.
+
+### 5.3 Forced-sync contrast (`--bench-gpu finish`, one run each)
+| Cap | Forced Sync mean | Total Frame mean |
+|---|---|---|
+| 500 | 5.8326 | 8.4814 |
+| 1000 | 8.9712 | 11.6545 |
+| 2000 | 18.4449 | 21.3714 |
+
+Growth x1.54 then x2.06. Forced Sync spans both draw loops and their CPU submission, so on a CPU-starved GPU it is mostly CPU time too.
+
+### 5.4 What this supports, and what it does not
+- **Supported:** on this laptop the NVIDIA OpenGL driver costs much more CPU per `DrawMesh` than the AMD driver: CPU Draw Submit for 2,000 draws is 6.72 ms on the RTX 3080 vs 1.17 ms on the Radeon (section 4 raw reports). With the 3080 the demo is **CPU-submission-bound**; with the Radeon it is **GPU-bound**.
+- **Supported:** the 3080 frame is faster (13.8 vs 32.0 ms at cap 2000), but for a CPU reason: the GPU work is hidden behind submission.
+- **Not supported:** any per-draw GPU cost for the 3080 (A1) or any A6 verdict on it; this demo's per-mesh `DrawMesh` loop cannot load the 3080 enough. That would need instanced drawing (`DrawMeshInstanced`) or a much heavier mesh.

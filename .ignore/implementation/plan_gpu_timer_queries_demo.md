@@ -92,3 +92,9 @@ Machine: AMD Ryzen 9 5900HS, integrated AMD Radeon (GL 3.3 core, driver 26.1.1.2
 - A6: the rule declared in `tools/bench/gpu_timer_a6.py` gives a ratio of 1.002, so LINEAR. Forced sync is also linear on this machine, so the Intel superlinearity is not reproduced; it moves to `cross-gpu-transfer-benchmark`.
 - HTP N: code-reviewed only (cannot be triggered on a GPU that supports timer queries).
 Evidence: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` section 4.
+
+## 10. RTX 3080 rerun and hardware lesson (2026-10-11)
+- The first pass ran on the integrated Radeon (the driver default). A variant build with `-DNOSP_DEMO_PREFER_DISCRETE_GPU=ON` (`build-variants/dgpu`) renders on the RTX 3080.
+- On the 3080 every configuration is GPU-STARVED (CPU submission > GPU interval), so the timestamp method cannot measure GPU cost there. The A6 runner now checks GPU Bunnies > CPU Draw Submit before giving a verdict (INVALID otherwise).
+- Every bench report now prints `renderer:`. The refusal path (HTP N) has a test through `NOSP_GPU_TIMER_FORCE_UNAVAILABLE=1`.
+- Preflight before any timing run: `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`.
