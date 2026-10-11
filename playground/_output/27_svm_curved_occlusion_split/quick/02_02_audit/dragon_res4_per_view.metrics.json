@@ -1,0 +1,18 @@
+{
+  "mode": "per-view",
+  "labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\01_01_labels\\dragon_res4\\labels_tri.nospvis",
+  "D": 64,
+  "sigma_x": 0.15,
+  "sigma_omega": 0.35,
+  "sigma_rho": 0.5,
+  "rff_seed": 2026,
+  "reg": 0.001,
+  "kappa": 1.0,
+  "objective": "squared hinge + L2",
+  "labels_crc32": 2399139206,
+  "views_fitted": 16,
+  "single_class_views": 0,
+  "views_from": 0,
+  "views_count": 16,
+  "seconds": 4.5274038999999995
+}
