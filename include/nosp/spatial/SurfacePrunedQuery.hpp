@@ -58,6 +58,21 @@ enum class PruneMode : std::uint8_t {
     BinnedMask    ///< U2b: a precomputed per-direction-bin front bitset, no field at runtime
 };
 
+/// Which conservative node bound the query uses. Both are exact supersets of
+/// the f range over the node's cluster CENTROIDS (the only points a leaf ever
+/// evaluates), so both return the identical set; they differ only in how many
+/// subtrees they resolve above the leaves.
+enum class BoundKind : std::uint8_t {
+    /// Plan §4.6: f(c_n) +- L * r_n with the pose-independent L of the field.
+    Lipschitz,
+    /// Per-node feature deviation (deviation from plan §4.6, measured to be far
+    /// tighter): |f_j - f(c_n)| <= |a| * d_n + sum_k |alpha_k| dCos_nk + |beta_k| dSin_nk,
+    /// where d_n = max_j |xn_j - xn_n| and dCos_nk / dSin_nk = max_j |cosA_jk - cosA_nk| /
+    /// |sinA_jk - sinA_nk| over the centroids j under node n (static, built once).
+    /// One extra 2D dot product per node.
+    NodeDeviation
+};
+
 /// Counters of one query. Deterministic: they depend only on the inputs.
 struct PrunedQueryStats {
     std::uint32_t nodesVisited = 0;      ///< nodes popped (frustum test included)
@@ -66,6 +81,7 @@ struct PrunedQueryStats {
     std::uint32_t subtreesAccepted = 0;  ///< nodes whose whole subtree skipped surface tests
     std::uint32_t clustersResolvedAbove = 0; ///< clusters decided by an INTERNAL node's bound
     std::uint32_t clustersOut = 0;       ///< clusters written to the output span
+    std::uint32_t boundEvals = 0;        ///< extra node-bound dot products (NodeDeviation only)
     std::uint32_t stackOverflows = 0;    ///< must stay 0 (a dropped subtree is a parity bug)
 };
 
@@ -114,6 +130,10 @@ public:
     [[nodiscard]] std::size_t NodeCount() const noexcept { return nodes_.size(); }
     [[nodiscard]] std::size_t CoeffCount() const noexcept { return 2u * D_ + 2u; }
     [[nodiscard]] float LipschitzX() const noexcept { return lipschitz_; }
+
+    /// Node bound used by Query and BoundTightness (default: the plan's Lipschitz).
+    void SetBoundKind(BoundKind kind) noexcept { bound_ = kind; }
+    [[nodiscard]] BoundKind GetBoundKind() const noexcept { return bound_; }
     /// 64-bit words a front bitset over the clusters needs (U2b masks).
     [[nodiscard]] std::size_t MaskWords() const noexcept { return (clusterBoxes_.size() + 63u) / 64u; }
 
@@ -154,7 +174,10 @@ private:
                                  std::span<const float> theta) const noexcept;
     [[nodiscard]] Vector3 Omega(Vector3 eye) const noexcept;
     [[nodiscard]] float Slack(std::span<const float> theta) const noexcept;
+    /// Half-width of the node's f interval under the current bound kind (no slack).
+    [[nodiscard]] float NodeHalfWidth(std::size_t node, std::span<const float> theta) const noexcept;
 
+    BoundKind bound_ = BoundKind::Lipschitz;
     std::uint32_t D_ = 0;
     Vector3 center_{ 0.0f, 0.0f, 0.0f };
     float invRadius_ = 1.0f;
@@ -169,6 +192,9 @@ private:
     /// Rows: [0, nodes) node centres, [nodes, nodes + clusters) cluster centroids.
     std::vector<Vector3> rowPointN_;           ///< normalized point (for eta)
     std::vector<float> rowCosSin_;             ///< rows x 2D: [cosA | sinA]
+    /// NodeDeviation bound tables (node rows only).
+    std::vector<float> nodeCentroidDist_;      ///< d_n = max_j |xn_j - xn_n|
+    std::vector<float> nodeDev_;               ///< nodes x 2D: [dCos | dSin]
 };
 
 } // namespace nosp::spatial

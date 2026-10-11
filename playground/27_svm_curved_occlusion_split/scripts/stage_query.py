@@ -1,8 +1,10 @@
 """
 Idea 27, U2 stage `06_query` (gate G-Q): the surface-pruned cluster-BVH query.
 
-  nosp_svm_surface query --mesh <obj> --field <trained field> --views N --seed S
-                         --taus a,b,c --out <stage dir> [--smoke]
+  nosp_svm_surface query --meshes a,b,c --field-dir <trained fields> --views N --seed S
+                         --taus frozen,q25,q75 --out <stage dir> [--smoke]
+
+(`frozen` = the field file's tau; `qNN` = the NN-th percentile of the view's flat f)
 
 writes `query_report.json` (per mesh: parity against U1's flat evaluation, CPU
 query times, AC power) and `bound_tightness.csv`. This module turns that report
@@ -54,13 +56,15 @@ GQ_TIME_SPEC = GateSpec(
     baseline="flat GEMV over every cluster + frustum", min_seeds_full=1)
 
 
-def _field_path(ctx: Context) -> Path:
-    for key in ("field_path", "field_params"):
-        value = ctx.out.get(key)
-        if value:
-            return Path(value)
-    raise Incomplete("06_query needs the trained conditional field from 03_train/04_export "
-                     "(ctx.out['field_path']); U1b has not produced it")
+def _field_args(ctx: Context, meshes: str) -> List[str]:
+    """`--field-dir DIR` (DIR/<mesh>.nospfield, one trained field per mesh) or,
+    for a single mesh, `--field FILE`."""
+    if ctx.out.get("field_dir"):
+        return ["--field-dir", str(ctx.out["field_dir"])]
+    if ctx.out.get("field_path") and "," not in meshes:
+        return ["--field", str(ctx.out["field_path"])]
+    raise Incomplete("06_query needs the trained conditional field(s) from 03_train/04_export "
+                     "(ctx.out['field_dir'] with <mesh>.nospfield); U1b has not produced them")
 
 
 def _rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -85,11 +89,10 @@ def _rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
 def query_stage(name: str = "query") -> Stage:
     def fn(ctx: Context):
         exe = S.require_binary(TOOL, OWNER)
-        field = _field_path(ctx)
         meshes = str(ctx.p.get("query_meshes", f"bunny,dragon_res4,{PRIMARY}"))
-        args = [exe, "query", "--meshes", meshes, "--field", field,
+        args = [exe, "query", "--meshes", meshes, *_field_args(ctx, meshes),
                 "--views", ctx.p.get("query_views", 256), "--seed", ctx.p.get("seed", 0),
-                "--taus", ctx.p.get("query_taus", "frozen,-0.5,0.5"), "--out", ctx.stage_dir]
+                "--taus", ctx.p.get("query_taus", "frozen,q25,q75"), "--out", ctx.stage_dir]
         if ctx.mode == "quick":
             args.append("--smoke")
         fc.run(args, log=ctx.stage_dir / f"{name}.log")

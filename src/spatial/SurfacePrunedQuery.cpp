@@ -122,6 +122,54 @@ SurfacePrunedQuery::SurfacePrunedQuery(const FlatBVH& clusterBvh,
             nodeClusters_[i] = nodeClusters_[node.leftOrFirst] + nodeClusters_[node.leftOrFirst + 1u];
         }
     }
+
+    // NodeDeviation tables: for every node, the largest |row(centroid j) -
+    // row(node centre)| per feature over the centroids j of its subtree, and the
+    // largest normalized distance (for the eta term). Built from the SAME float
+    // rows the queries read, so the bound covers exactly what a leaf evaluates.
+    nodeCentroidDist_.assign(nodeCount, 0.0f);
+    nodeDev_.assign(nodeCount * width, 0.0f);
+    std::vector<std::uint32_t> walk;
+    walk.reserve(2u * kMaxStackDepth);
+    for (std::size_t n = 0; n < nodeCount; ++n) {
+        const Vector3 pn = rowPointN_[n];
+        const float* rn = rowCosSin_.data() + n * width;
+        float* dev = nodeDev_.data() + n * width;
+        float dist = 0.0f;
+        walk.clear();
+        walk.push_back(static_cast<std::uint32_t>(n));
+        while (!walk.empty()) {
+            const BvhNode& node = nodes_[walk.back()];
+            walk.pop_back();
+            if (node.count == 0) {
+                if (node.leftOrFirst + 1u < nodeCount) {
+                    walk.push_back(node.leftOrFirst);
+                    walk.push_back(node.leftOrFirst + 1u);
+                }
+                continue;
+            }
+            for (std::uint32_t s = node.leftOrFirst; s < node.leftOrFirst + node.count; ++s) {
+                const std::size_t row = nodeCount + primIndices_[s];
+                const Vector3 pj = rowPointN_[row];
+                const float dx = pj.x - pn.x, dy = pj.y - pn.y, dz = pj.z - pn.z;
+                dist = std::max(dist, std::sqrt(dx * dx + dy * dy + dz * dz));
+                const float* rj = rowCosSin_.data() + row * width;
+                for (std::size_t k = 0; k < width; ++k) dev[k] = std::max(dev[k], std::fabs(rj[k] - rn[k]));
+            }
+        }
+        nodeCentroidDist_[n] = dist;
+    }
+}
+
+float SurfacePrunedQuery::NodeHalfWidth(std::size_t node, std::span<const float> theta) const noexcept {
+    if (bound_ == BoundKind::Lipschitz) return lipschitz_ * nodeRadius_[node];
+    const std::size_t D = D_;
+    const float* dev = nodeDev_.data() + node * 2u * D;
+    const float* alpha = theta.data() + 2;
+    const float* beta = alpha + D;
+    float acc = std::fabs(theta[0]) * nodeCentroidDist_[node];
+    for (std::size_t k = 0; k < D; ++k) acc += std::fabs(alpha[k]) * dev[k] + std::fabs(beta[k]) * dev[D + k];
+    return acc;
 }
 
 Vector3 SurfacePrunedQuery::Omega(Vector3 eye) const noexcept {
@@ -183,7 +231,8 @@ void SurfacePrunedQuery::Query(const Frustum& frustum, Vector3 eye, std::span<co
         if (!accepted) {
             const float f = RowValue(n, omega, theta);
             ++stats.surfaceEvals;
-            const float bound = lipschitz_ * nodeRadius_[n] + slack;
+            if (bound_ == BoundKind::NodeDeviation) ++stats.boundEvals;
+            const float bound = NodeHalfWidth(n, theta) + slack;
             if (f + bound < tau) {
                 ++stats.subtreesPruned;
                 if (node.count == 0) stats.clustersResolvedAbove += nodeClusters_[n];
@@ -333,10 +382,11 @@ std::vector<BoundTightnessLevel> SurfacePrunedQuery::BoundTightness(const Frustu
         }
         BoundTightnessLevel& lv = levels[depth];
         const float f = RowValue(n, omega, theta);
-        const float bound = lipschitz_ * nodeRadius_[n] + slack;
+        const float half = NodeHalfWidth(n, theta);
+        const float bound = half + slack;
         ++lv.nodes;
         if (f + bound < tau || f - bound >= tau) ++lv.resolved;
-        lv.meanBoundHalfWidth += static_cast<double>(lipschitz_ * nodeRadius_[n]);
+        lv.meanBoundHalfWidth += static_cast<double>(half);
         lv.meanActualHalfRange += 0.5 * static_cast<double>(fMax[n] - fMin[n]);
     }
     for (auto& lv : levels) {

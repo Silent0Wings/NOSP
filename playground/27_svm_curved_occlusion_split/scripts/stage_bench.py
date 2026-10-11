@@ -2,8 +2,11 @@
 Idea 27, U2 stage `07_bench` (gate G3c): net frame time of drawing only the
 surface-pruned front part against the strong baseline.
 
-  nosp_surface_cull_bench --mesh <obj> --field <trained field> --rings 4
-                          --trials 30 --out <stage dir> [--smoke]
+  nosp_svm_surface bench --mesh <name> --field <trained .nospfield> --rings 4
+                         --trials 30 --out <stage dir> [--smoke]
+
+(the bench body is src/benchmark/SurfaceCullRenderBench.cpp, dispatched as a
+mode of nosp_svm_surface because the core source glob forbids a second main())
 
 writes `bench_report.json`. Arms (plan §5 Stage 2 Item 8, back-face culling ON
 in every arm): (a) full unsorted; (b) full, cluster-sorted front-to-back, early-Z
@@ -29,8 +32,8 @@ import stages as S  # noqa: E402
 from gate_spec import Criterion, GateSpec  # noqa: E402
 from pipeline import Context, Incomplete, Stage  # noqa: E402
 
-TOOL = "nosp_surface_cull_bench.exe"
-OWNER = "svm-curved-occlusion-split `surface-cull-render-bench`"
+TOOL = "nosp_svm_surface.exe"
+OWNER = "svm-curved-occlusion-split (U1 CLI + U2 `bench` mode)"
 PRIMARY = "dragon_res1"
 
 G3C_SPEC = GateSpec(
@@ -58,10 +61,13 @@ def _primary_row(report: Dict[str, Any]) -> Dict[str, Any]:
 def bench_stage(name: str = "bench") -> Stage:
     def fn(ctx: Context):
         exe = S.require_binary(TOOL, OWNER)
-        field = ctx.out.get("field_path") or ctx.out.get("field_params")
-        if not field:
+        mesh = ctx.p.get("bench_mesh", PRIMARY)
+        field = ctx.out.get("field_path")
+        if not field and ctx.out.get("field_dir"):
+            field = str(Path(ctx.out["field_dir"]) / f"{mesh}.nospfield")
+        if not field or not Path(field).is_file():
             raise Incomplete("07_bench needs the trained conditional field (U1b) for arm (d)")
-        args = [exe, "--mesh", ctx.p.get("bench_mesh", PRIMARY), "--field", field,
+        args = [exe, "bench", "--mesh", mesh, "--field", field,
                 "--rings", ctx.p.get("bench_rings", 4), "--trials", ctx.p.get("bench_trials", 30),
                 "--out", ctx.stage_dir]
         if ctx.mode == "quick":

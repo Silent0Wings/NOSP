@@ -24,26 +24,31 @@ if (-not (Test-Path $ResultsDir)) {
 
 $OutputFile = Join-Path $ResultsDir "benchmark_latest.json"
 
-# Hardware preflight (.ignore/HARDWARE_ENVIRONMENT_WARNING.md): machine, AC power
-# and CPU load are recorded next to the results; a FAIL (exit 4) stops the run
-# unless -AllowPreflightFail is given.
-$PreflightMd = Join-Path $ResultsDir "benchmark_latest_preflight.md"
+# Measured under the hardware preflight (.ignore/HARDWARE_ENVIRONMENT_WARNING.md):
+# machine, power and foreign CPU load are checked before, and load is sampled
+# during the run. Record: benchmark_latest_run.md / .json (+ .PREFLIGHT_FAILED /
+# .LOAD_INVALID markers). Exit 4 = preflight FAIL, nothing run (-AllowPreflightFail
+# runs anyway); exit 6 = measured under foreign load, numbers invalid.
 $Py = Join-Path $ProjectRoot "tools\training\.venv\Scripts\python.exe"
 if (-not (Test-Path $Py)) { $Py = "python" }
-& $Py (Join-Path $ProjectRoot "tools\bench\preflight.py") --md $PreflightMd
-$PreflightRc = $LASTEXITCODE
-if ($PreflightRc -eq 4 -and -not $AllowPreflightFail) {
+$Measured = @((Join-Path $ProjectRoot "tools\bench\run_measured.py"), "--record-dir", $ResultsDir,
+              "--record-prefix", "benchmark_latest_run")
+if ($AllowPreflightFail) { $Measured += "--allow-preflight-fail" }
+Write-Host "[NOSP] Running $BenchExe..." -ForegroundColor Green
+& $Py @Measured -- $BenchExe "--benchmark_out=$OutputFile" --benchmark_out_format=json
+$BenchRc = $LASTEXITCODE
+if ($BenchRc -eq 4) {
     Write-Error "[NOSP] Hardware preflight FAILED: nothing was run (pass -AllowPreflightFail to run anyway)."
     exit 4
-} elseif ($PreflightRc -eq 4) {
-    Add-Content -Path $PreflightMd -Value "`n**Ran despite preflight FAIL (-AllowPreflightFail).**"
-} elseif ($PreflightRc -ne 0) {
-    Write-Error "[NOSP] Hardware preflight could not run (exit $PreflightRc)."
-    exit $PreflightRc
 }
-
-Write-Host "[NOSP] Running $BenchExe..." -ForegroundColor Green
-& $BenchExe --benchmark_out=$OutputFile --benchmark_out_format=json
+if ($BenchRc -eq 6) {
+    Write-Error "[NOSP] Benchmarks ran under foreign CPU load: results are INVALID (see benchmark_latest_run.md)."
+    exit 6
+}
+if ($BenchRc -ne 0) {
+    Write-Error "[NOSP] Benchmark run failed ($BenchRc)."
+    exit $BenchRc
+}
 
 # performance-acceptance-gate `measured-inputs`: the gate evaluates only measured,
 # hashed inputs. A Model 1 ONNX is required (-Model1 or $env:NOSP_GATE_MODEL1);

@@ -20,8 +20,8 @@
 //   * time: flat = Coefficients + EvaluateUnits + frustum loop; pruned =
 //     Coefficients + Query; masked = U2b QueryMasked with the nearest bin mask;
 //     median over views of the per-view median of `reps` repetitions;
-//   * U2b: masks for 162 direction bins (IcosphereNormals(2) and their
-//     antipodes) at the median orbit radius, written to u2b_masks_<mesh>.bin,
+//   * U2b: masks for 162 direction bins (icosphere level 2, full sphere) at the
+//     median orbit radius, written to u2b_masks_<mesh>.bin,
 //     and the median per-view disagreement of the nearest-bin mask against the
 //     live pruned set (symmetric difference / frustum clusters);
 //   * bound tightness per depth (bound_tightness.csv) at the first tau.
@@ -37,11 +37,12 @@
 #include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/ConditionalSurfaceField.hpp"
-#include "nosp/spatial/SplitFamily.hpp"
+#include "nosp/spatial/DatasetSchema.hpp" // ComputeCRC32
 #include "nosp/spatial/SurfacePrunedQuery.hpp"
 #include "nosp/spatial/TriangleClusterSet.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -157,13 +158,47 @@ double Median(std::vector<double> v) {
 
 double Ms(Clock::duration d) { return std::chrono::duration<double, std::milli>(d).count(); }
 
-/// The 162 U2b direction bins: IcosphereNormals(2) (81, antipode-deduplicated)
-/// and their negations.
+/// The 162 U2b direction bins: the vertices of an icosahedron subdivided twice
+/// (12 -> 42 -> 162), i.e. the full-sphere set whose antipode-deduplicated half
+/// is SplitFamily's IcosphereNormals(2) (81). Built here so the tool does not
+/// link the split-family module.
 std::vector<Vector3> BinDirections() {
-    std::vector<Vector3> dirs = IcosphereNormals(2);
-    const std::size_t n = dirs.size();
-    for (std::size_t i = 0; i < n; ++i) dirs.push_back({ -dirs[i].x, -dirs[i].y, -dirs[i].z });
-    return dirs;
+    const double t = (1.0 + std::sqrt(5.0)) / 2.0;
+    std::vector<std::array<double, 3>> v = {
+        { -1, t, 0 }, { 1, t, 0 }, { -1, -t, 0 }, { 1, -t, 0 }, { 0, -1, t }, { 0, 1, t },
+        { 0, -1, -t }, { 0, 1, -t }, { t, 0, -1 }, { t, 0, 1 }, { -t, 0, -1 }, { -t, 0, 1 } };
+    std::vector<std::array<int, 3>> faces = {
+        { 0, 11, 5 }, { 0, 5, 1 }, { 0, 1, 7 }, { 0, 7, 10 }, { 0, 10, 11 }, { 1, 5, 9 }, { 5, 11, 4 },
+        { 11, 10, 2 }, { 10, 7, 6 }, { 7, 1, 8 }, { 3, 9, 4 }, { 3, 4, 2 }, { 3, 2, 6 }, { 3, 6, 8 },
+        { 3, 8, 9 }, { 4, 9, 5 }, { 2, 4, 11 }, { 6, 2, 10 }, { 8, 6, 7 }, { 9, 8, 1 } };
+    auto norm = [](std::array<double, 3> p) {
+        const double l = std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+        return std::array<double, 3>{ p[0] / l, p[1] / l, p[2] / l };
+    };
+    for (auto& p : v) p = norm(p);
+    for (int level = 0; level < 2; ++level) {
+        std::vector<std::pair<std::uint64_t, int>> mids;
+        auto mid = [&](int a, int b) {
+            const std::uint64_t key = (std::uint64_t(std::min(a, b)) << 32) | std::uint64_t(std::max(a, b));
+            for (const auto& m : mids) if (m.first == key) return m.second;
+            v.push_back(norm({ v[a][0] + v[b][0], v[a][1] + v[b][1], v[a][2] + v[b][2] }));
+            mids.push_back({ key, int(v.size()) - 1 });
+            return int(v.size()) - 1;
+        };
+        std::vector<std::array<int, 3>> next;
+        for (const auto& f : faces) {
+            const int ab = mid(f[0], f[1]), bc = mid(f[1], f[2]), ca = mid(f[2], f[0]);
+            next.push_back({ f[0], ab, ca });
+            next.push_back({ f[1], bc, ab });
+            next.push_back({ f[2], ca, bc });
+            next.push_back({ ab, bc, ca });
+        }
+        faces.swap(next);
+    }
+    std::vector<Vector3> dirs;
+    dirs.reserve(v.size());
+    for (const auto& p : v) dirs.push_back({ float(p[0]), float(p[1]), float(p[2]) });
+    return dirs; // 162 unit directions
 }
 
 std::size_t NearestBin(const std::vector<Vector3>& bins, Vector3 dir) {
@@ -188,19 +223,34 @@ struct MeshReport {
     std::vector<BoundTightnessLevel> tightness;
 };
 
+/// `u2b_masks_<mesh>.bin` v1 (little-endian): char[8] "NOSPMSK1", u32 bins,
+/// u32 clusters, u32 words per mask, f32 bin radius, f32[bins][3] directions,
+/// u64[bins][words] front bitsets (bit j = cluster j front at the frozen tau),
+/// u32 crc32 (zlib) over every preceding byte.
 bool WriteMasks(const fs::path& path, const std::vector<Vector3>& bins, float radius,
                 const std::vector<std::vector<std::uint64_t>>& masks, std::size_t clusters) {
-    std::ofstream f(path, std::ios::binary);
-    if (!f) return false;
+    std::vector<std::uint8_t> buf;
+    auto put = [&buf](const void* p, std::size_t n) {
+        const auto* b = static_cast<const std::uint8_t*>(p);
+        buf.insert(buf.end(), b, b + n);
+    };
     const char magic[8] = { 'N', 'O', 'S', 'P', 'M', 'S', 'K', '1' };
-    f.write(magic, 8);
+    put(magic, 8);
     const std::uint32_t header[3] = { static_cast<std::uint32_t>(bins.size()),
                                       static_cast<std::uint32_t>(clusters),
                                       static_cast<std::uint32_t>(masks.empty() ? 0 : masks[0].size()) };
-    f.write(reinterpret_cast<const char*>(header), sizeof(header));
-    f.write(reinterpret_cast<const char*>(&radius), sizeof(radius));
-    for (const Vector3& d : bins) f.write(reinterpret_cast<const char*>(&d), sizeof(float) * 3);
-    for (const auto& m : masks) f.write(reinterpret_cast<const char*>(m.data()), std::streamsize(m.size() * 8));
+    put(header, sizeof(header));
+    put(&radius, sizeof(radius));
+    for (const Vector3& d : bins) {
+        const float xyz[3] = { d.x, d.y, d.z };
+        put(xyz, sizeof(xyz));
+    }
+    for (const auto& m : masks) put(m.data(), m.size() * sizeof(std::uint64_t));
+    const std::uint32_t crc = ComputeCRC32(buf.data(), buf.size());
+    put(&crc, sizeof(crc));
+    std::ofstream f(path, std::ios::binary);
+    if (!f) return false;
+    f.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(buf.size()));
     return bool(f);
 }
 
