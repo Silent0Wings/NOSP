@@ -24,6 +24,7 @@
 | D2 | Comparability with idea 17: same 5-mesh LOMO protocol and the same η gate (mean LOMO η ≥ 0.20, cost ratio ≤ 1.05), so the result reads directly against idea 17's FAIL (mean η = −13.76, cost ratio 1.19). |
 | D3 | A few-shot arm (m measured views of the held-out mesh added to the index) is reported next to zero-shot. |
 | D4 | Independent backlog entry and playground idea 31. |
+| D5 | (2026-10-11, confirmed) Keep idea 17's strict gate even though a FAIL is the likely outcome with 5 meshes: comparability matters more than a pass. |
 
 ## 1. Problem statement and scope
 

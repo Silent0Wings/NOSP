@@ -39,6 +39,9 @@ bool SurfaceCoefficientPredictor::Initialize(const std::string& onnxPath, std::s
 #else
     OnnxSessionConfig cfg;
     cfg.modelPath = onnxPath;
+    // The bridge passes loggingLevel straight to OrtLoggingLevel, where 0 is
+    // VERBOSE (not "Warning" as OnnxSessionConfig's comment says); 2 = WARNING.
+    cfg.loggingLevel = 2;
     std::unique_ptr<OnnxRuntimeBridge> bridge;
     try {
         bridge = std::make_unique<OnnxRuntimeBridge>(cfg);

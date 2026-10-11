@@ -28,7 +28,9 @@
 // Writes <out>/query_report.json. Exit 0 when the measurement ran (the stage
 // decides G-Q), 2 on bad usage / missing input, 1 on an internal error.
 //
-// The field must be the TRAINED field (rule 9); this mode has no synthetic path.
+// The field must be the TRAINED field (rule 9). The only exception is
+// `--smoke --smoke-synthetic-field`, a plumbing check whose report says
+// "field_source": "smoke_synthetic" and which no stage ever gates on.
 
 #include "Modes.hpp"
 #include "../PowerStatus.hpp"
@@ -78,6 +80,7 @@ struct QueryArgs {
     std::uint32_t reps = 15;
     std::size_t weightSet = 0;
     bool smoke = false;
+    bool smokeSyntheticField = false; ///< smoke only: plumbing check, never a measurement
 };
 
 std::vector<std::string> SplitCsv(const std::string& s) {
@@ -112,6 +115,7 @@ bool ParseArgs(int argc, char** argv, QueryArgs& a, std::string& err) {
         };
         std::string v;
         if (k == "--smoke") { a.smoke = true; continue; }
+        if (k == "--smoke-synthetic-field") { a.smokeSyntheticField = true; continue; }
         if (!next(v)) return false;
         if (k == "--meshes") a.meshes = SplitCsv(v);
         else if (k == "--field") a.field = v;
@@ -126,7 +130,13 @@ bool ParseArgs(int argc, char** argv, QueryArgs& a, std::string& err) {
     }
     if (a.meshes.empty()) { err = "--meshes is required"; return false; }
     if (a.out.empty()) { err = "--out is required"; return false; }
-    if (a.field.empty() == a.fieldDir.empty()) { err = "give exactly one of --field / --field-dir"; return false; }
+    if (a.smokeSyntheticField) {
+        if (!a.smoke) { err = "--smoke-synthetic-field is only allowed with --smoke"; return false; }
+        if (!a.field.empty() || !a.fieldDir.empty()) { err = "give a field or --smoke-synthetic-field, not both"; return false; }
+    } else if (a.field.empty() == a.fieldDir.empty()) {
+        err = "give exactly one of --field / --field-dir";
+        return false;
+    }
     if (!a.field.empty() && a.meshes.size() != 1) { err = "--field takes one mesh; use --field-dir for several"; return false; }
     if (a.taus.empty()) { err = "--taus is empty"; return false; }
     if (a.smoke) {
@@ -157,6 +167,41 @@ double Median(std::vector<double> v) {
 }
 
 double Ms(Clock::duration d) { return std::chrono::duration<double, std::milli>(d).count(); }
+
+/// Deterministic SMOKE-ONLY field (--smoke-synthetic-field): exercises the
+/// mode end to end before U1b has trained a field. Never a measurement; the
+/// report carries "field_source": "smoke_synthetic".
+FieldParams SmokeSyntheticField(const BoundingBox& bounds) {
+    FieldParams p;
+    p.D = 64;
+    p.rffSeed = 0x5EEDull;
+    p.frame.center = { 0.5f * (bounds.min.x + bounds.max.x), 0.5f * (bounds.min.y + bounds.max.y),
+                       0.5f * (bounds.min.z + bounds.max.z) };
+    const float dx = bounds.max.x - bounds.min.x, dy = bounds.max.y - bounds.min.y, dz = bounds.max.z - bounds.min.z;
+    p.frame.radius = 0.5f * std::sqrt(dx * dx + dy * dy + dz * dz);
+    std::uint64_t s = p.rffSeed;
+    auto uniform = [&s]() {
+        s = s * 6364136223846793005ull + 1442695040888963407ull;
+        return (static_cast<double>(s >> 11) + 0.5) * (1.0 / 9007199254740992.0);
+    };
+    auto normal = [&](double sigma) {
+        const double u1 = uniform(), u2 = uniform();
+        return static_cast<float>(sigma * std::sqrt(-2.0 * std::log(u1)) * std::cos(6.283185307179586 * u2));
+    };
+    p.G.resize(3 * std::size_t(p.D));
+    p.H.resize(3 * std::size_t(p.D));
+    p.S.resize(p.D);
+    p.Phi.resize(p.D);
+    for (auto& v : p.G) v = normal(1.0 / p.sigmaX);
+    for (auto& v : p.H) v = normal(1.0 / p.sigmaOmega);
+    for (auto& v : p.S) v = normal(1.0 / p.sigmaRho);
+    for (auto& v : p.Phi) v = static_cast<float>(6.283185307179586 * uniform());
+    p.weights.assign(std::size_t(p.D) + 2, 0.0f);
+    p.weights[0] = 2.0f;
+    for (std::uint32_t k = 0; k < p.D; ++k) p.weights[2 + k] = normal(0.6 / 8.0);
+    p.tau = 0.0f;
+    return p;
+}
 
 /// The 162 U2b direction bins: the vertices of an icosahedron subdivided twice
 /// (12 -> 42 -> 162), i.e. the full-sphere set whose antipode-deduplicated half
@@ -217,11 +262,33 @@ struct MeshReport {
     std::uint32_t D = 0, views = 0;
     float lipschitz = 0.0f;
     std::uint64_t queries = 0, setMismatches = 0, exactMismatches = 0, tieBand = 0, overflows = 0;
-    double flatMs = 0.0, prunedMs = 0.0, maskedMs = 0.0;
-    double internalResolveFraction = 0.0, evalsPruned = 0.0, evalsFlat = 0.0;
+    double flatMs = 0.0, prunedMs = 0.0, prunedDevMs = 0.0, maskedMs = 0.0;
+    double internalResolveFraction = 0.0, internalResolveFractionDev = 0.0;
+    double evalsPruned = 0.0, evalsPrunedDev = 0.0, evalsFlat = 0.0;
     double binnedDisagreement = 0.0;
-    std::vector<BoundTightnessLevel> tightness;
+    std::vector<BoundTightnessLevel> tightness;    ///< Lipschitz (plan §4.6)
+    std::vector<BoundTightnessLevel> tightnessDev; ///< NodeDeviation (context)
 };
+
+void Accumulate(std::vector<BoundTightnessLevel>& sum, const std::vector<BoundTightnessLevel>& levels) {
+    if (sum.size() < levels.size()) sum.resize(levels.size());
+    for (const auto& lv : levels) {
+        auto& s = sum[lv.depth];
+        s.depth = lv.depth;
+        s.nodes += lv.nodes;
+        s.resolved += lv.resolved;
+        s.meanBoundHalfWidth += lv.meanBoundHalfWidth * lv.nodes;
+        s.meanActualHalfRange += lv.meanActualHalfRange * lv.nodes;
+    }
+}
+
+void Finalize(std::vector<BoundTightnessLevel>& sum) {
+    for (auto& s : sum) {
+        if (s.nodes == 0) continue;
+        s.meanBoundHalfWidth /= s.nodes;
+        s.meanActualHalfRange /= s.nodes;
+    }
+}
 
 /// `u2b_masks_<mesh>.bin` v1 (little-endian): char[8] "NOSPMSK1", u32 bins,
 /// u32 clusters, u32 words per mask, f32 bin radius, f32[bins][3] directions,
@@ -260,12 +327,17 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
         std::fprintf(stderr, "query: cannot load mesh '%s'\n", name.c_str());
         return kExitUsage;
     }
-    const fs::path fieldPath = a.field.empty() ? fs::path(a.fieldDir) / (name + ".nospfield") : fs::path(a.field);
     FieldParams params;
-    std::string err;
-    if (!LoadFieldFile(fieldPath, params, &err)) {
-        std::fprintf(stderr, "query: cannot load field '%s': %s\n", fieldPath.string().c_str(), err.c_str());
-        return kExitUsage;
+    if (a.smokeSyntheticField) {
+        params = SmokeSyntheticField(mesh.mesh.bounds);
+    } else {
+        const fs::path fieldPath =
+            a.field.empty() ? fs::path(a.fieldDir) / (name + ".nospfield") : fs::path(a.field);
+        std::string err;
+        if (!LoadFieldFile(fieldPath, params, &err)) {
+            std::fprintf(stderr, "query: cannot load field '%s': %s\n", fieldPath.string().c_str(), err.c_str());
+            return kExitUsage;
+        }
     }
     if (a.weightSet >= params.WeightSetCount()) {
         std::fprintf(stderr, "query: weight set %zu out of range (%zu sets)\n", a.weightSet, params.WeightSetCount());
@@ -276,7 +348,7 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
     const TriangleClusterSet cs = TriangleClusterSet::Build(tris);
     const std::vector<Vector3> centroids = cs.Centroids();
     const ConditionalSurfaceField field(params, centroids);
-    const SurfacePrunedQuery q(cs, field, a.weightSet);
+    SurfacePrunedQuery q(cs, field, a.weightSet); // bound kind toggled per arm below
     const std::span<const float> weights = params.WeightSet(a.weightSet);
 
     std::vector<BoundingBox> boxes;
@@ -300,9 +372,11 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
 
     std::vector<float> theta(q.CoeffCount()), fU1(nc), sortedF(nc);
     std::vector<std::uint32_t> out(nc), flatMine(nc), flatU1(nc), masked(nc);
-    std::vector<double> flatTimes, prunedTimes, maskedTimes, perViewFlat, perViewPruned, perViewMasked, disagreements;
+    std::vector<double> flatTimes, prunedTimes, prunedDevTimes, maskedTimes, disagreements;
+    std::vector<double> perViewFlat, perViewPruned, perViewPrunedDev, perViewMasked;
     std::vector<std::uint8_t> inLive(nc);
-    std::uint64_t frustumClusters = 0, resolvedAbove = 0, evalsPruned = 0, evalsFlat = 0;
+    std::uint64_t frustumClusters = 0, resolvedAbove = 0, resolvedAboveDev = 0;
+    std::uint64_t evalsPruned = 0, evalsPrunedDev = 0, evalsFlat = 0;
 
     // U2b masks at the median orbit radius.
     const std::vector<Vector3> bins = BinDirections();
@@ -333,6 +407,7 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
 
         perViewFlat.clear();
         perViewPruned.clear();
+        perViewPrunedDev.clear();
         perViewMasked.clear();
         for (std::size_t ti = 0; ti < a.taus.size(); ++ti) {
             const std::string& spec = a.taus[ti];
@@ -349,6 +424,7 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
 
             std::uint32_t n = 0, nMine = 0, nU1 = 0;
             PrunedQueryStats st;
+            q.SetBoundKind(BoundKind::Lipschitz);
             q.Query(fr, eye, theta, tau, out, n, st);
             q.QueryFlat(fr, eye, theta, tau, flatMine, nMine);
             rep.overflows += st.stackOverflows;
@@ -359,6 +435,21 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
             std::sort(a1.begin(), a1.end());
             std::sort(a2.begin(), a2.end());
             if (a1 != a2) ++rep.exactMismatches;
+
+            // NodeDeviation arm: the identical set is required as well.
+            {
+                std::uint32_t nd = 0;
+                PrunedQueryStats sd;
+                q.SetBoundKind(BoundKind::NodeDeviation);
+                q.Query(fr, eye, theta, tau, flatU1, nd, sd);
+                q.SetBoundKind(BoundKind::Lipschitz);
+                std::vector<std::uint32_t> a3(flatU1.begin(), flatU1.begin() + nd);
+                std::sort(a3.begin(), a3.end());
+                if (a3 != a2) ++rep.exactMismatches;
+                rep.overflows += sd.stackOverflows;
+                resolvedAboveDev += sd.clustersResolvedAbove;
+                evalsPrunedDev += std::uint64_t(sd.surfaceEvals) + sd.boundEvals;
+            }
 
             std::fill(inLive.begin(), inLive.end(), 0);
             for (std::uint32_t j : a1) inLive[j] = 1;
@@ -390,7 +481,7 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
             }
 
             // Timing (repetitions; the first query above already warmed the caches).
-            std::vector<double> tf, tp, tm;
+            std::vector<double> tf, tp, td, tm;
             for (std::uint32_t r = 0; r < a.reps; ++r) {
                 nU1 = 0;
                 auto t0 = Clock::now();
@@ -407,42 +498,44 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
                 PrunedQueryStats stm;
                 q.QueryMasked(fr, mask, masked, nm, stm);
                 auto t3 = Clock::now();
+                q.SetBoundKind(BoundKind::NodeDeviation);
+                field.CoefficientsFor(weights, eye, theta);
+                q.Query(fr, eye, theta, tau, out, n, st);
+                q.SetBoundKind(BoundKind::Lipschitz);
+                auto t4 = Clock::now();
                 tf.push_back(Ms(t1 - t0));
                 tp.push_back(Ms(t2 - t1));
                 tm.push_back(Ms(t3 - t2));
+                td.push_back(Ms(t4 - t3));
             }
             perViewFlat.push_back(Median(tf));
             perViewPruned.push_back(Median(tp));
+            perViewPrunedDev.push_back(Median(td));
             perViewMasked.push_back(Median(tm));
         }
         flatTimes.push_back(Median(perViewFlat));
         prunedTimes.push_back(Median(perViewPruned));
+        prunedDevTimes.push_back(Median(perViewPrunedDev));
         maskedTimes.push_back(Median(perViewMasked));
 
-        const auto levels = q.BoundTightness(fr, eye, theta, params.tau);
-        if (rep.tightness.size() < levels.size()) rep.tightness.resize(levels.size());
-        for (const auto& lv : levels) {
-            auto& s = rep.tightness[lv.depth];
-            s.depth = lv.depth;
-            s.nodes += lv.nodes;
-            s.resolved += lv.resolved;
-            s.meanBoundHalfWidth += lv.meanBoundHalfWidth * lv.nodes;
-            s.meanActualHalfRange += lv.meanActualHalfRange * lv.nodes;
-        }
+        Accumulate(rep.tightness, q.BoundTightness(fr, eye, theta, params.tau));
+        q.SetBoundKind(BoundKind::NodeDeviation);
+        Accumulate(rep.tightnessDev, q.BoundTightness(fr, eye, theta, params.tau));
+        q.SetBoundKind(BoundKind::Lipschitz);
     }
-    for (auto& s : rep.tightness) {
-        if (s.nodes == 0) continue;
-        s.meanBoundHalfWidth /= s.nodes;
-        s.meanActualHalfRange /= s.nodes;
-    }
+    Finalize(rep.tightness);
+    Finalize(rep.tightnessDev);
     std::vector<double> validDis;
     for (double d : disagreements) if (d >= 0.0) validDis.push_back(d);
 
     rep.flatMs = Median(flatTimes);
     rep.prunedMs = Median(prunedTimes);
+    rep.prunedDevMs = Median(prunedDevTimes);
     rep.maskedMs = Median(maskedTimes);
     rep.internalResolveFraction = frustumClusters ? double(resolvedAbove) / double(frustumClusters) : 0.0;
+    rep.internalResolveFractionDev = frustumClusters ? double(resolvedAboveDev) / double(frustumClusters) : 0.0;
     rep.evalsPruned = rep.queries ? double(evalsPruned) / double(rep.queries) : 0.0;
+    rep.evalsPrunedDev = rep.queries ? double(evalsPrunedDev) / double(rep.queries) : 0.0;
     rep.evalsFlat = rep.queries ? double(evalsFlat) / double(rep.queries) : 0.0;
     rep.binnedDisagreement = Median(validDis);
     return kExitOk;
@@ -463,12 +556,14 @@ int RunQuery(int argc, char** argv) {
         const int rc = MeasureMesh(a, m, outDir, rep);
         if (rc != kExitOk) return rc;
         std::printf("query %-12s clusters %zu nodes %zu D %u L %.3f: queries %llu, set mismatches %llu "
-                    "(tie band %llu, pruned!=flat-rows %llu), flat %.4f ms, pruned %.4f ms, masked %.4f ms, "
-                    "resolved above leaves %.1f%%, U2b disagreement %.4f\n",
+                    "(tie band %llu, pruned!=flat-rows %llu), flat %.4f ms, pruned lipschitz %.4f ms / "
+                    "node-deviation %.4f ms, masked %.4f ms, resolved above leaves %.1f%% / %.1f%%, "
+                    "U2b disagreement %.4f\n",
                     rep.name.c_str(), rep.clusters, rep.nodes, rep.D, double(rep.lipschitz),
                     (unsigned long long)rep.queries, (unsigned long long)rep.setMismatches,
                     (unsigned long long)rep.tieBand, (unsigned long long)rep.exactMismatches, rep.flatMs,
-                    rep.prunedMs, rep.maskedMs, 100.0 * rep.internalResolveFraction, rep.binnedDisagreement);
+                    rep.prunedMs, rep.prunedDevMs, rep.maskedMs, 100.0 * rep.internalResolveFraction,
+                    100.0 * rep.internalResolveFractionDev, rep.binnedDisagreement);
         reports.push_back(std::move(rep));
     }
     const double elapsed = std::chrono::duration<double>(Clock::now() - t0).count();
@@ -476,35 +571,45 @@ int RunQuery(int argc, char** argv) {
 
     FILE* csv = std::fopen((outDir / "bound_tightness.csv").string().c_str(), "w");
     if (csv) {
-        std::fprintf(csv, "mesh,depth,nodes,resolved_pct,mean_L_r,mean_actual_half_range\n");
-        for (const auto& r : reports)
-            for (const auto& s : r.tightness)
-                if (s.nodes)
-                    std::fprintf(csv, "%s,%u,%u,%.4f,%.6g,%.6g\n", r.name.c_str(), s.depth, s.nodes,
-                                 100.0 * s.resolved / s.nodes, s.meanBoundHalfWidth, s.meanActualHalfRange);
+        std::fprintf(csv, "mesh,bound,depth,nodes,resolved_pct,mean_bound_half_width,mean_actual_half_range\n");
+        for (const auto& r : reports) {
+            for (int kind = 0; kind < 2; ++kind) {
+                const auto& levels = kind == 0 ? r.tightness : r.tightnessDev;
+                for (const auto& s : levels)
+                    if (s.nodes)
+                        std::fprintf(csv, "%s,%s,%u,%u,%.4f,%.6g,%.6g\n", r.name.c_str(),
+                                     kind == 0 ? "lipschitz" : "node_deviation", s.depth, s.nodes,
+                                     100.0 * s.resolved / s.nodes, s.meanBoundHalfWidth, s.meanActualHalfRange);
+            }
+        }
         std::fclose(csv);
     }
 
     FILE* js = std::fopen((outDir / "query_report.json").string().c_str(), "w");
     if (!js) return kExitError;
-    std::fprintf(js, "{\n  \"tool\": \"nosp_svm_surface query\",\n  \"smoke\": %s,\n  \"seed\": %llu,\n"
+    std::fprintf(js, "{\n  \"tool\": \"nosp_svm_surface query\",\n  \"field_source\": \"%s\",\n"
+                     "  \"smoke\": %s,\n  \"seed\": %llu,\n"
                      "  \"ac_power\": %d,\n  \"elapsed_s\": %.3f,\n  \"timing_note\": \"steady_clock, median over views of "
                      "per-view median of %u reps; flat = Coefficients + EvaluateUnits + frustum loop, pruned = "
                      "Coefficients + Query\",\n  \"meshes\": [\n",
-                 a.smoke ? "true" : "false", (unsigned long long)a.seed, ac, elapsed, a.reps);
+                 a.smokeSyntheticField ? "smoke_synthetic" : "trained", a.smoke ? "true" : "false",
+                 (unsigned long long)a.seed, ac, elapsed, a.reps);
     for (std::size_t i = 0; i < reports.size(); ++i) {
         const auto& r = reports[i];
         std::fprintf(js, "    {\"name\": \"%s\", \"triangles\": %zu, \"clusters\": %zu, \"nodes\": %zu, \"D\": %u, "
                          "\"lipschitz\": %.6g, \"views\": %u, \"queries\": %llu, \"set_mismatches\": %llu, "
                          "\"pruned_vs_flat_exact_mismatches\": %llu, \"tie_band_clusters\": %llu, \"stack_overflows\": %llu, "
-                         "\"flat_ms_median\": %.6g, \"pruned_ms_median\": %.6g, \"masked_ms_median\": %.6g, "
-                         "\"internal_resolve_fraction\": %.6g, \"evals_per_query_pruned\": %.6g, "
-                         "\"evals_per_query_flat\": %.6g, \"binned_disagreement_median\": %.6g}%s\n",
+                         "\"flat_ms_median\": %.6g, \"pruned_ms_median\": %.6g, \"pruned_dev_ms_median\": %.6g, "
+                         "\"masked_ms_median\": %.6g, \"internal_resolve_fraction\": %.6g, "
+                         "\"internal_resolve_fraction_dev\": %.6g, \"evals_per_query_pruned\": %.6g, "
+                         "\"evals_per_query_pruned_dev\": %.6g, \"evals_per_query_flat\": %.6g, "
+                         "\"binned_disagreement_median\": %.6g}%s\n",
                      r.name.c_str(), r.triangles, r.clusters, r.nodes, r.D, double(r.lipschitz), r.views,
                      (unsigned long long)r.queries, (unsigned long long)(r.setMismatches + r.exactMismatches),
                      (unsigned long long)r.exactMismatches, (unsigned long long)r.tieBand,
-                     (unsigned long long)r.overflows, r.flatMs, r.prunedMs, r.maskedMs, r.internalResolveFraction,
-                     r.evalsPruned, r.evalsFlat, r.binnedDisagreement, i + 1 < reports.size() ? "," : "");
+                     (unsigned long long)r.overflows, r.flatMs, r.prunedMs, r.prunedDevMs, r.maskedMs,
+                     r.internalResolveFraction, r.internalResolveFractionDev, r.evalsPruned, r.evalsPrunedDev,
+                     r.evalsFlat, r.binnedDisagreement, i + 1 < reports.size() ? "," : "");
     }
     std::fprintf(js, "  ]\n}\n");
     std::fclose(js);

@@ -25,6 +25,8 @@
 | D2 | The proposed plane is the kNN vote (variant A's lookup) in arm G1 and the currently held plane in arm G2 (the onion "hold" case). |
 | D3 | Thresholds are calibrated with split-conformal quantiles on a calibration fold, so the precision claim carries ≥ 95 % confidence (same discipline as `onion-operational-inference-layer` decision 2). |
 | D4 | Independent backlog entry and playground idea 29. |
+| D5 | Precision and coverage in the gate are measured on **non-flat** test views only (headroom > 0.5 %); all-view numbers are reported beside them. |
+| D6 | The **multi-shell** dataset (shells `0.4,1,4`) is primary; the cached single-radius v1000 serves quick runs only. |
 
 ## 1. Problem statement and scope
 
@@ -81,7 +83,7 @@ public:
 ## 5. Staged implementation
 
 ### Stage 0: Gate freeze
-- **Item 1:** Proposed gate: *"for every seed × split, the calibrated G1 gate keeps ρ ≥ 0.97 on ≥ 97 % of accepted test poses with coverage ≥ 35 %, and its coverage is ≥ 10 pp above the distance-only gate calibrated to the same precision."* Owner confirms the numbers before the full run.
+- **Item 1:** Proposed gate: *"for every seed × split of the multi-shell dataset, the calibrated G1 gate keeps ρ ≥ 0.97 on ≥ 97 % of accepted non-flat test poses with non-flat coverage ≥ 35 %, and its coverage is ≥ 10 pp above the distance-only gate calibrated to the same precision."* Owner confirms the numbers before the full run.
 - **Item 2:** `GateSpec(quantifier="every", unit="seed x split", min_units=6, baseline="distance-only kNN gate at equal precision")`.
 
 ### Stage 1: Header contracts
@@ -91,7 +93,7 @@ public:
 ### Stage 2: Core algorithms and flow
 - **Item 1:** `fit_gate.py`: computes signals from cost vectors, runs the conformal grid search, and writes `thresholds.json` (calibration fold only).
 - **Item 2:** `nosp_knn_confidence`: loads pool + thresholds, then (a) scores the held-out set by re-scoring each accepted pose with `PlaneRetentionProbe::ScorePose` on the real mesh (measured, independent of the stored vectors), and (b) runs path replay through `nosp_runtime_replay --refit-gate knn-confidence` on `slow_orbit`, `fast_flick`, `fly_through`, `subpixel_jitter`.
-- **Item 3:** Flow: `01_dataset` (3 seeds, plus one multi-shell dataset) → `02_signals` → `03_calibrate` → `04_heldout_cpp` → `05_paths` (G1, G2, radius-map, distance-only, every-frame) → `06_gate`.
+- **Item 3:** Flow: `01_dataset` (3 seeds, shells `0.4,1,4`; quick = cached single-radius v1000) → `02_signals` → `03_calibrate` → `04_heldout_cpp` → `05_paths` (G1, G2, radius-map, distance-only, every-frame) → `06_gate`.
 - **Item 4:** Report: precision–coverage curves per arm, signal ablation (each signal alone, pairs, all three), and the path table (skip rate, mean/min ρ, % frames ρ ≥ 0.97).
 
 ### Stage 3: Verification
@@ -105,7 +107,7 @@ public:
 - Evidence: `.ignore/benchmark_results/knn_confidence_gate/`.
 
 ## 7. Risks
-- **Flat-pose inflation:** with 72 % of poses below 1 % headroom, precision can look high only because flat poses pass trivially. Report precision on non-flat poses separately; the gate uses all poses (owner may switch it to non-flat-only at Stage 0).
+- **Flat-pose inflation:** with 72 % of poses below 1 % headroom, precision can look high only because flat poses pass trivially. The gate therefore uses non-flat poses only (D5), and all-pose numbers are reported for context.
 - **Memory:** storing cost vectors per key costs 616 B. That is fine at ≤ 4,096 keys; beyond that, store a top-16 sparse cost list (follow-up).
 
 ## 8. Follow-ups

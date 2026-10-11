@@ -1,0 +1,24 @@
+{
+  "tool": "nosp_svm_surface bench",
+  "workload": "dragon_res1",
+  "smoke": true,
+  "triangles": 871414,
+  "clusters": 13616,
+  "rings": 1,
+  "frames_per_ring": 8,
+  "trials": 2,
+  "resolution": [640, 360],
+  "ac_power": 1,
+  "elapsed_s": 0.301,
+  "timing_method": "wall clock per arm-frame, glFinish-serialised (CPU work + GPU draw); per-trial median per arm; arm order rotated per frame",
+  "arms": {
+    "a": {"status": "measured", "median_ms": 1.9815, "mean_clusters_drawn": 13616},
+    "b": {"status": "measured", "median_ms": 5.03555, "mean_clusters_drawn": 13616},
+    "d": {"status": "smoke_synthetic", "median_ms": 4.56337, "mean_clusters_drawn": 5645.75},
+    "c": {"status": "unavailable: needs idea-19 planar predictor"},
+    "e": {"status": "unavailable: needs U1b kNN lookup baseline"},
+    "f": {"status": "unavailable: needs ID-buffer oracle labels"}
+  },
+  "saved_b_minus_d": {"median_ms": 0.472175, "ci95_low_ms": 0.07445, "ci95_high_ms": 0.8699, "status": "smoke_synthetic"},
+  "saved_a_minus_d": {"median_ms": -2.58187, "ci95_low_ms": -2.9517, "ci95_high_ms": -2.21205, "status": "smoke_synthetic", "note": "context: the unsorted single draw (a) can beat the per-cluster sorted baseline (b)"}
+}

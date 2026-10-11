@@ -349,7 +349,7 @@ void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D
     if (printTightness) {
         std::printf("C: bound tightness (%s, %s, SYNTHETIC field weights, median tau, 64 poses)\n", name,
                     KindName(kind));
-        std::printf("   depth,nodes,resolved_pct,mean_L_r,mean_actual_half_range\n");
+        std::printf("   depth,nodes,resolved_pct,mean_bound_half_width,mean_actual_half_range\n");
         for (const auto& s : tightSum) {
             if (s.nodes == 0) continue;
             std::printf("   %u,%u,%.2f,%.4f,%.4f\n", s.depth, s.nodes, 100.0 * s.resolved / s.nodes,

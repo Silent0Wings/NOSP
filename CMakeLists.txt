@@ -3391,7 +3391,7 @@ foreach(_nosp_svm_peer IN ITEMS
         src/spatial/CpuHiZ.cpp
         src/spatial/OccluderSelection.cpp
         src/spatial/DirectionalVisibilityEnvelope.cpp)
-    if(NOT NOSP_SVM_SURFACE_U1_MODES_ONLY AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_svm_peer}")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_svm_peer}")
         target_sources(nosp_svm_surface PRIVATE ${_nosp_svm_peer})
     endif()
 endforeach()

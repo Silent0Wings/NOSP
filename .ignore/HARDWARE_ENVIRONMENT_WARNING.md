@@ -16,16 +16,26 @@
 
 ## 2. Preflight checklist (every timing run)
 
-**Automated (2026-10-11):** `tools/bench/preflight.py` runs checks 1-5 below (P1 machine, P2 GPU, P3 power, P4 load, P5 bottleneck) and prints a Markdown block to paste next to the numbers; any FAIL exits 4.
+**Automated (2026-10-11).** Use the wrapper; the checks alone are not enough, because a job that starts **during** a run passes a check made before it (07:23 on 2026-10-11: `model1_tune.py` started 7 minutes after the last GPU run; later a compiler started in the middle of a test matrix and only the mid-run sample caught it).
+
+| Tool | What it does |
+|---|---|
+| `tools/bench/preflight.py` | The checks: P1 machine, P2 GPU, P3 power (AC + the machine's pinned plan), P4 **foreign** CPU load (everything outside the tool's own process tree; the top processes are recorded so a FAIL names its cause), P5 bottleneck, P6 thermal (NVIDIA clocks / temperature / slowdown reasons, CPU performance counter; WARN only). Any FAIL exits 4. |
+| `tools/bench/run_measured.py --record-dir DIR -- COMMAND...` | Preflight, then the command, with foreign load sampled every `--sample-interval` s (default 120) and once at the end. Record `DIR/<prefix>.md/.json`. Exit 4 = preflight FAIL, not launched (`DIR/<prefix>.PREFLIGHT_FAILED`); exit 6 = measured under foreign load, numbers INVALID (`DIR/<prefix>.LOAD_INVALID`); otherwise the command's own exit code. The markers survive a lost exit code. |
+| `playground\run_measured.bat <idea> [args]` | The same wrapper for a playground idea; the record lands next to `verdict.json` as `hardware_run.md/.json`. It sits outside every hashed folder, so no verdict goes stale. **Record-only by default** (most verdicts are deterministic counters that load cannot change); `set NOSP_MEASURED_ENFORCE=1` gates a timing-based idea. |
+| `scripts\run_benchmarks.ps1` (and the thin `.bat`) | The microbenchmarks run through the wrapper (`benchmark_latest_run.md`); exit 4 / 6 as above. |
+| `tools/bench/gpu_timer_a6.py` | Preflight before launching, load sampled during the matrix (exit 6 + `LOAD_INVALID`), reports from another GPU rejected. |
 
 ```powershell
-# before a run: same machine as the baseline, the GPU you mean, AC, quiet
+# a quick check by hand
 python tools/bench/preflight.py --baseline-machine amd-5900hs-laptop --expect-gpu "RTX 3080"
 # after a demo run: did it render on that GPU, and is the GPU the bottleneck for a GPU-cost claim?
 python tools/bench/preflight.py --expect-gpu "RTX 3080" --report <demo report.txt> --claim gpu
+# any other measured command, e.g. the headless view-depth A/B harness
+python tools/bench/run_measured.py --record-dir .ignore/benchmark_results/view_depth_ab -- build/bin/nosp_view_depth_ab.exe <args>
 ```
 
-`tools/bench/gpu_timer_a6.py` already runs it before launching anything (`<out>/preflight.md`) and rejects reports from another GPU. `ctest -R hardware_preflight_selftest` checks its logic on the recorded 2026-10-11 data. Known machines live in `.ignore/benchmark_results/machines.json`. Playground flows do **not** run it yet: adding it to `playground/_shared/` changes `shared_sha256` and makes every recorded verdict stale (owner decision, todo `hardware-environment-preflight`).
+Each load sample costs about 2.5 s of one core in PowerShell. It is excluded from the measurement, but it is real work on the machine, so keep `--sample-interval` long for timing-sensitive runs. `ctest -R hardware_preflight_selftest` checks the logic on the recorded 2026-10-11 data. Known machines, their load limits and pinned power plans live in `.ignore/benchmark_results/machines.json`.
 
 The manual version, if the script cannot run:
 
@@ -50,9 +60,11 @@ powercfg /getactivescheme
 | **5. Quiet machine** | No other heavy job (builds, training, another flow) running; the report's spread is in line with earlier runs. | Wait or stop the other job. Note any concurrent load in the evidence. |
 | **6. The code is the code you think** | `git log` shows the code path that produced the compared numbers existed when they were measured. | Re-measure the baseline with the current code before comparing. |
 
-## 3. "Good enough" hardware (PROPOSED — owner to confirm)
+## 3. "Good enough" hardware (CONFIRMED by the owner 2026-10-11; P4 PROVISIONAL)
 
-These are proposals, not measured requirements:
+Confirmed. One exception: the **P4 load limit (15 % foreign CPU load, per machine in `machines.json`) stays provisional** until a few clean baseline runs show what an idle machine reads; tune it in the registry, not in code.
+
+- **Thermal / power state** (P6): recorded before and after every wrapped run. An active NVIDIA power or thermal slowdown is a WARN, not a FAIL. Note that the laptop RTX 3080 reports "SW power cap" even at idle (P3, 60 C), so treat P6 as context unless the GPU is actually loaded. The CPU temperature needs admin rights and is recorded as unreadable otherwise.
 
 - **GPU-cost claims** (A1, A6, per-pass GPU times): a GPU-bound configuration on the named GPU (check 4). On the Ryzen laptop the Radeon iGPU is GPU-bound at all caps; the RTX 3080 is CPU-starved at every cap tested with this demo, so this demo **cannot** measure the 3080's GPU cost as it is.
 - **Frame-time claims** (Total Frame, plateaus): the same machine as the baseline (check 1), AC power, and the GPU a user of the demo would get. Report both GPUs on a hybrid laptop.

@@ -152,6 +152,7 @@ struct BenchArgs {
     int width = 1280;
     int height = 720;
     bool smoke = false;
+    std::string dumpImages; ///< smoke diagnostic: PNGs of the image-check frames
 };
 
 int Usage(const char* why) {
@@ -184,6 +185,7 @@ bool Parse(int argc, char** argv, BenchArgs& a, std::string& err) {
         else if (k == "--ring-elev") a.ringElev = std::strtof(v.c_str(), nullptr);
         else if (k == "--width") a.width = std::atoi(v.c_str());
         else if (k == "--height") a.height = std::atoi(v.c_str());
+        else if (k == "--dump-images") a.dumpImages = v;
         else { err = "unknown argument " + k; return false; }
     }
     if (a.out.empty()) { err = "--out is required"; return false; }
@@ -525,10 +527,9 @@ int RunTwoPassOcclusionBench(int argc, char** argv, int acLineStatus) {
                 const bool checkImage = trial >= 0 && (a.smoke || f == 0);
                 if (poses[f].cold) havePrev.fill(false);
                 for (int k = 0; k < kArmCount; ++k) {
-                    const int arm = (k + static_cast<int>(f)) % kArmCount;
-                    if ((arm == kCurved || arm == kHybrid) && !haveField) continue;
                     // With checkImage, `full` must be rendered first of the frame.
-                    const int effArm = checkImage ? k : arm;
+                    const int effArm = checkImage ? k : (k + static_cast<int>(f)) % kArmCount;
+                    if ((effArm == kCurved || effArm == kHybrid) && !haveField) continue;
                     std::uint32_t drawn = 0;
                     std::size_t nQ = 0, nU = 0;
                     const auto t0 = Clock::now();
@@ -644,6 +645,13 @@ int RunTwoPassOcclusionBench(int argc, char** argv, int acLineStatus) {
                     }
                     if (checkImage) {
                         Image img = LoadImageFromTexture(target.rt.texture);
+                        if (!a.dumpImages.empty() && trial == 0 && w == 0 && f < 2) {
+                            std::error_code dec;
+                            fs::create_directories(a.dumpImages, dec);
+                            const std::string png = (fs::path(a.dumpImages) / (std::string(kArmNames[effArm]) + "_f" +
+                                                                                std::to_string(f) + ".png")).string();
+                            (void)ExportImage(img, png.c_str());
+                        }
                         if (effArm == kFull) {
                             if (fullImage.data != nullptr) UnloadImage(fullImage);
                             fullImage = img;

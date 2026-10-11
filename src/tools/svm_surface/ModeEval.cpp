@@ -18,6 +18,7 @@
 //   --labels PATH  held-out .nospvis    --field PATH   conditional .nospfield (K = 1)
 //   --onnx PATH    deployed model       --train-labels PATH  training .nospvis (for kNN)
 //   --views LIST   comma-separated view indices to score (default: all)
+//   --train-views LIST   training-split indices into --train-labels for kNN (default: all)
 //   --budget B (0.0025)  --knn-tau 0.5  --out-dir DIR
 
 #include "Common.hpp"
@@ -93,6 +94,7 @@ int RunEval(int argc, char** argv) {
     const std::string labelsPath = args.Str("labels"), fieldPath = args.Str("field");
     const std::string onnxPath = args.Str("onnx"), trainPath = args.Str("train-labels");
     const std::string outDir = args.Str("out-dir"), viewsArg = args.Str("views");
+    const std::string trainViewsArg = args.Str("train-views");
     const auto budget = static_cast<float>(args.Num("budget", 0.0025));
     const auto knnTau = static_cast<float>(args.Num("knn-tau", 0.5));
     for (const auto& k : args.Unused()) std::fprintf(stderr, "eval: unknown argument --%s\n", k.c_str());
@@ -124,13 +126,18 @@ int RunEval(int argc, char** argv) {
     const std::vector<std::size_t> views = ParseViews(viewsArg, labels.views.size());
 
     // Training-view directions for kNN.
+    // --train-views restricts the lookup to the training split (never the
+    // evaluated views themselves).
     std::vector<Vector3> trainDir;
     std::vector<float> trainRho;
+    std::vector<std::size_t> trainIdx;
     if (haveTrain) {
-        for (std::size_t t = 0; t < train.views.size(); ++t) {
+        for (const std::size_t t : ParseViews(trainViewsArg, train.views.size())) {
+            if (t >= train.views.size()) continue;
             float r = 0.0f;
             trainDir.push_back(ViewDir(train.Eye(t), train.header, r));
             trainRho.push_back(r);
+            trainIdx.push_back(t);
         }
     }
 
@@ -193,7 +200,7 @@ int RunEval(int argc, char** argv) {
                 for (std::size_t i = 0; i < kk; ++i) {
                     const double w = 1.0 / (std::sqrt(double(nn[i].first)) + 1e-6);
                     wsum += w;
-                    const VisLabelView& tv = train.views[nn[i].second];
+                    const VisLabelView& tv = train.views[trainIdx[nn[i].second]];
                     for (std::size_t u = 0; u < U; ++u) {
                         if (tv.pixels[u] > 0) knnKey[u] += static_cast<float>(w);
                     }

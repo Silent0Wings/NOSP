@@ -376,7 +376,8 @@ int RunSurfaceCullBench(int argc, char** argv, int acLineStatus) {
 
     enum Arm { kA = 0, kB = 1, kD = 2, kArms = 3 };
     std::vector<double> trialMedian[kArms];
-    std::vector<double> saved;
+    std::vector<double> saved;  ///< per trial: median_b - median_d (the G3c quantity)
+    std::vector<double> savedA; ///< per trial: median_a - median_d (context: (a) can beat (b))
     double drawnClusters[kArms] = { 0, 0, 0 };
     std::uint64_t drawnFrames[kArms] = { 0, 0, 0 };
     const auto tStart = Clock::now();
@@ -436,12 +437,16 @@ int RunSurfaceCullBench(int argc, char** argv, int acLineStatus) {
         if (trial < 0) continue;
         for (int arm = 0; arm < kArms; ++arm)
             if (!frameMs[arm].empty()) trialMedian[arm].push_back(Median(frameMs[arm]));
-        if (haveField) saved.push_back(trialMedian[kB].back() - trialMedian[kD].back());
+        if (haveField) {
+            saved.push_back(trialMedian[kB].back() - trialMedian[kD].back());
+            savedA.push_back(trialMedian[kA].back() - trialMedian[kD].back());
+        }
     }
     const double elapsed = std::chrono::duration<double>(Clock::now() - tStart).count();
 
-    double lo = 0.0, hi = 0.0;
+    double lo = 0.0, hi = 0.0, loA = 0.0, hiA = 0.0;
     BootstrapMedianCi(saved, lo, hi);
+    BootstrapMedianCi(savedA, loA, hiA);
     const char* armNames[kArms] = { "a", "b", "d" };
     const std::string armStatus[kArms] = { "measured", "measured", dStatus };
 
@@ -467,8 +472,12 @@ int RunSurfaceCullBench(int argc, char** argv, int acLineStatus) {
                      "    \"f\": {\"status\": \"unavailable: needs ID-buffer oracle labels\"}\n  },\n");
     if (haveField) {
         std::fprintf(js, "  \"saved_b_minus_d\": {\"median_ms\": %.6g, \"ci95_low_ms\": %.6g, \"ci95_high_ms\": %.6g, "
-                         "\"status\": \"%s\"}\n}\n",
+                         "\"status\": \"%s\"},\n",
                      Median(saved), lo, hi, dStatus.c_str());
+        std::fprintf(js, "  \"saved_a_minus_d\": {\"median_ms\": %.6g, \"ci95_low_ms\": %.6g, \"ci95_high_ms\": %.6g, "
+                         "\"status\": \"%s\", \"note\": \"context: the unsorted single draw (a) can beat the "
+                         "per-cluster sorted baseline (b)\"}\n}\n",
+                     Median(savedA), loA, hiA, dStatus.c_str());
     } else {
         std::fprintf(js, "  \"saved_b_minus_d\": {\"status\": \"%s\"}\n}\n", dStatus.c_str());
     }

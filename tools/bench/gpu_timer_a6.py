@@ -33,7 +33,10 @@ Hardware preflight (tools/bench/preflight.py, .ignore/HARDWARE_ENVIRONMENT_WARNI
 before any launch the machine checks run and are saved as <out>/preflight.md /
 preflight.json; a FAIL stops the run (exit 4) unless --allow-preflight-fail is
 given (then the record says so). --expect-gpu TEXT is required: every report's
-GL renderer must contain it, otherwise the analysis fails (exit 1).
+GL renderer must contain it, otherwise the analysis fails (exit 1). Foreign CPU
+load is also sampled DURING the matrix (--sample-interval, default 60 s, plus
+one sample at the end); a sample above the machine's limit appends the FAIL to
+preflight.md, writes <out>/LOAD_INVALID and exits 6.
 
 Usage:
     python tools/bench/gpu_timer_a6.py --exe build/examples/spatial_indexing/nosp_neural_index_demo.exe
@@ -41,7 +44,7 @@ Usage:
         [--baseline-machine ID] [--frames 120] [--repeats 3] --approved
     python tools/bench/gpu_timer_a6.py --analyze-only .ignore/benchmark_results/gpu_timer_a6 [--expect-gpu TEXT]
 Exit codes: 0 ok, 1 a run failed, a report did not parse or rendered on another GPU,
-3 bad usage / not approved, 4 preflight FAIL.
+3 bad usage / not approved, 4 preflight FAIL, 6 measured under foreign load.
 """
 
 import argparse
@@ -196,6 +199,8 @@ def main():
     ap.add_argument("--baseline-machine", metavar="ID", help="machines.json id the runs must be on")
     ap.add_argument("--allow-preflight-fail", action="store_true",
                     help="run despite a preflight FAIL (recorded in preflight.md)")
+    ap.add_argument("--sample-interval", type=float, default=60.0,
+                    help="seconds between foreign-load samples during the matrix (default 60)")
     args = ap.parse_args()
 
     if args.analyze_only:
@@ -233,6 +238,11 @@ def main():
     (args.out / "preflight.md").write_text(md, encoding="utf-8")
     (args.out / "preflight.json").write_text(json.dumps({"facts": facts, "checks": [
         {"id": c, "status": s, "detail": d} for c, s, d in checks]}, indent=2), encoding="utf-8")
+    marker = args.out / "LOAD_INVALID"
+    marker.unlink(missing_ok=True)
+    # Foreign load during the matrix (a job that starts mid-run passes the
+    # preflight); each sample costs ~2.5 s of one core, hence a long interval.
+    monitor = preflight.LoadMonitor(interval=args.sample_interval).start()
     for r, (name, inst, cap) in order:
         cmd = [str(args.exe), "--bench-frames", str(args.frames), "--instances", str(inst),
                "--draw-cap", cap, "--bench-gpu", "timer"]
@@ -240,9 +250,20 @@ def main():
         (args.out / f"{name}_r{r}.txt").write_text(
             "command: " + " ".join(cmd) + "\n" + proc.stdout + proc.stderr, encoding="utf-8")
         if proc.returncode != 0:
+            monitor.stop()
             print(f"r{r} {name} exited {proc.returncode}:\n{proc.stderr}", file=sys.stderr)
             return 1
-    return analyze(args.out, args.expect_gpu)
+    samples = monitor.stop()
+    during = preflight.check_during(samples, preflight.load_limit(facts, preflight.load_machines()))
+    with open(args.out / "preflight.md", "a", encoding="utf-8") as f:
+        f.write(f"\n### During the matrix\n\n| {during[0]} | {during[1]} | {during[2]} |\n")
+    rc = analyze(args.out, args.expect_gpu)
+    if during[1] == "FAIL":
+        marker.write_text(during[2] + "\n", encoding="utf-8")
+        print(f"LOAD INVALID: {during[2]} -- the numbers above were measured under foreign load "
+              "and must not be cited", file=sys.stderr)
+        return 6
+    return rc
 
 
 if __name__ == "__main__":

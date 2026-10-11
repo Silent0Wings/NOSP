@@ -71,9 +71,14 @@ def _rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
     rows = []
     for mesh in report.get("meshes", []):
         flat = mesh.get("flat_ms_median")
-        pruned = mesh.get("pruned_ms_median")
-        ratio = (pruned / flat) if (isinstance(flat, (int, float)) and flat > 0
-                                    and isinstance(pruned, (int, float))) else None
+
+        def over_flat(key: str):
+            value = mesh.get(key)
+            if isinstance(flat, (int, float)) and flat > 0 and isinstance(value, (int, float)):
+                return value / flat
+            return None
+
+        ratio = over_flat("pruned_ms_median")  # gated: the plan's Lipschitz bound (§4.6)
         rows.append({
             "unit": mesh.get("name"),
             "set_mismatches": mesh.get("set_mismatches"),
@@ -82,6 +87,12 @@ def _rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
             "pruned_over_flat_time": ratio,
             "ac_power": report.get("ac_power"),
             "internal_resolve_fraction": mesh.get("internal_resolve_fraction"),
+            # Context only (deviation from plan §4.6, never gated): the tighter
+            # per-node feature-deviation bound, same set by construction.
+            "pruned_dev_over_flat_time": over_flat("pruned_dev_ms_median"),
+            "internal_resolve_fraction_dev": mesh.get("internal_resolve_fraction_dev"),
+            "masked_over_flat_time": over_flat("masked_ms_median"),
+            "binned_disagreement_median": mesh.get("binned_disagreement_median"),
         })
     return rows
 

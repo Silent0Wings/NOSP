@@ -49,7 +49,11 @@ G3C_SPEC = GateSpec(
 def _primary_row(report: Dict[str, Any]) -> Dict[str, Any]:
     arms = report.get("arms", {})
     saved = report.get("saved_b_minus_d", {})
+    saved_a = report.get("saved_a_minus_d", {})
     return {"unit": report.get("workload"),
+            # Context, not gated: smoke on dragon_res1 (2026-10-11) measured the unsorted
+            # single draw (a) FASTER than the sorted per-cluster baseline (b).
+            "saved_vs_a_ms_ci_low": saved_a.get("ci95_low_ms"),
             "saved_ms_median": saved.get("median_ms"),
             "saved_ms_ci_low": saved.get("ci95_low_ms"),
             "saved_ms_ci_high": saved.get("ci95_high_ms"),

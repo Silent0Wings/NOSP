@@ -24,6 +24,8 @@
 | D1 | kNN is used **for optimisation**: the k nearest labelled poses propose candidate windows, and the exact evaluator scores only those windows. The result is always a *measured* winner inside the window, never a copied label. |
 | D2 | Similarity follows the onion kNN set: outcome space (ρ ≥ 0.97 against the measured cost vector), labels = discrete plane bin (axis × offset index of the 153-candidate sweep). |
 | D3 | Independent backlog entry and playground idea 28. |
+| D4 | The gate is decided on **non-flat** held-out views only (headroom > ε_flat = 0.5 %); all-view numbers are reported beside it. |
+| D5 | The **multi-shell** dataset (shells `0.4,1,4`) is primary for full runs; the cached single-radius v1000 serves only quick runs and the pre-plan probe. |
 
 ## 1. Problem statement and scope
 
@@ -98,7 +100,7 @@ Masked evaluator: `EvaluationResult OptimalSliceEvaluator::EvaluateMasked(..., s
 ## 5. Staged implementation
 
 ### Stage 0: Gate freeze (owner confirms before the first full run)
-- **Item 1:** `configs/gate.yaml`. Proposed gate: *"for every seed × held-out split, the 3-NN window at the frozen W evaluates ≤ 15 % of candidates on average, keeps ρ ≥ 0.97 on ≥ 95 % of held-out poses, and beats global-top-m at the same budget by ≥ 10 pp; the masked C++ labeller is ≥ 4× faster (p50 wall time per pose) than the full sweep."* W is chosen on the training fold only (the smallest W with ≥ 95 % on training-fold leave-one-out), then frozen.
+- **Item 1:** `configs/gate.yaml`. Proposed gate: *"for every seed × held-out split of the multi-shell dataset, the 3-NN window at the frozen W evaluates ≤ 15 % of candidates on average, keeps ρ ≥ 0.97 on ≥ 95 % of non-flat held-out poses, and beats global-top-m at the same budget by ≥ 10 pp; the masked C++ labeller is ≥ 4× faster (p50 wall time per pose) than the full sweep."* W is chosen on the training fold only (the smallest W with ≥ 95 % on training-fold leave-one-out), then frozen.
 - **Item 2:** units = 3 datagen seeds (1337, 7331, 9101) × 2 splits (interleaved 10 %, held-out seed). `GateSpec(quantifier="every", unit="seed x split", min_units=6, baseline="global-top-m at equal budget", baseline_nested=False, model_scored=False)`.
 
 ### Stage 1: Header contracts
@@ -109,14 +111,14 @@ Masked evaluator: `EvaluationResult OptimalSliceEvaluator::EvaluateMasked(..., s
 ### Stage 2: Core algorithms and flow
 - **Item 1:** `nosp_knn_warm_start` tool: loads a reference `.nospds` (labelled pool) and a query `.nospds`, builds the index on the pool, then for each query pose builds the window, runs `EvaluateMasked` on the real mesh and rays, and writes CSV `(id, evaluated, cost_masked, cost_full, sah, rho, t_masked_us, t_full_us)`. `--full-reference` also runs the full sweep for parity and timing.
 - **Item 2:** Playground flow (`run_flow.py`):
-  `01_dataset` (`S.datagen`, 3 seeds) → `02_offline_window` (`run_script offline_window.py`: W × k sweep from cost vectors, which reproduces the §3 probe) → `03_freeze_w` (W from the training fold) → `04_masked_cpp` (`nosp_knn_warm_start`, held-out split) → `05_baselines` (global-top-m, stride at the same m) → `06_gate` (`ctx.decide_gate(GATE_SPEC.evaluate(rows))`).
+  `01_dataset` (`S.datagen`, 3 seeds, shells `0.4,1,4`; quick = cached single-radius v1000) → `02_offline_window` (`run_script offline_window.py`: W × k sweep from cost vectors, which reproduces the §3 probe) → `03_freeze_w` (W from the training fold) → `04_masked_cpp` (`nosp_knn_warm_start`, held-out split) → `05_baselines` (global-top-m, stride at the same m) → `06_gate` (`ctx.decide_gate(GATE_SPEC.evaluate(rows))`).
 - **Item 3:** Report `reports/warm_start_summary.md`: Pareto curve (evaluated fraction against ρ ≥ 0.97 fraction), per-seed table, timing histogram; a copy goes to `.ignore/benchmark_results/knn_warm_start_split_search/`.
 
 ### Stage 3: Verification, parity and benchmarking
 - **Item 1:** `test_pose_knn_index.cpp`: brute-force parity on 10⁴ random queries; deterministic tie order; `NOSP_EXPECT_NO_ALLOC` on `Query`.
 - **Item 2:** `test_candidate_window.cpp`: window clipping at offsets 0 and 50; same-axis only; union of overlapping windows; `globalTopCount` merge.
 - **Item 3:** `test_masked_slice_evaluator.cpp`: full mask is bit-identical to `Evaluate` (cost vector and winner); single-candidate mask returns that candidate's exact cost; empty mask reports `evaluatedCount = 0` and +inf.
-- **Item 4:** Multi-shell check: rerun Stage 2 on a `shells 0.4,1,4` dataset to confirm the log-distance feature works when distance varies (report only).
+- **Item 4:** Single-radius cross-check: rerun Stage 2 on the cached v1000 dataset and confirm it reproduces the §3 probe (report only).
 
 ## 6. Acceptance criteria
 - 3 CTests green, 0 `/W4` warnings; full-mask parity exact.
@@ -124,8 +126,8 @@ Masked evaluator: `EvaluationResult OptimalSliceEvaluator::EvaluateMasked(..., s
 - Evidence under `.ignore/benchmark_results/knn_warm_start_split_search/` (CSV, summary md, verdict copy).
 
 ## 7. Risks
-- **Small headroom:** with a 0.56 % median headroom, many poses are flat and pass trivially. The report must split ρ statistics into non-flat and flat poses.
-- **One-radius dataset:** the current cache has a single orbit radius, so the distance term is untested until Stage 3 Item 4.
+- **Small headroom:** with a 0.56 % median headroom, many poses are flat and pass trivially. That is why the gate counts non-flat poses only (D4); the report shows both.
+- **Probe vs gate dataset:** the §3 probe used a single orbit radius, while the gate runs on multi-shell data (D5). The W chosen there may differ from the probe's.
 - **Timing noise:** report p50/p95 over ≥ 3 repetitions and record AC power (as other timed ideas do).
 
 ## 8. Follow-ups

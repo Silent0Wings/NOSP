@@ -23,6 +23,8 @@
 | D1 | kNN is used **for data reduction at collection time**: a pose is labelled (full 153-candidate sweep) only when its k nearest labelled neighbours disagree in outcome space. |
 | D2 | A second arm reduces an already-labelled set: lossless condensing at ρ ≥ 0.97 (Hart CNN + reduced-NN in outcome space). This is the "data reduction solver for similar data" of the original idea. |
 | D3 | Independent backlog entry and playground idea 30. |
+| D4 | Test-set ρ ≥ 0.97 fractions in the gate are measured on **non-flat** test views only (headroom > 0.5 %); all-view curves are reported beside them. |
+| D5 | The **multi-shell** pool (shells `0.4,1,4`) is primary (already the §4.1 setting); the single-radius v1000 serves quick runs only. |
 
 ## 1. Problem statement and scope
 
@@ -68,7 +70,7 @@ Hart CNN in outcome space: keep a pose only if its kNN vote over the kept set fa
 ## 5. Staged implementation
 
 ### Stage 0: Gate freeze
-- **Item 1:** Proposed gate: *"for at least 4 of 5 (seed × shell-set) units, `knn-outcome` at B = 30 % keeps ρ ≥ 0.97 on test within 2 pp of `full-pool` and ≥ 5 pp above `fibonacci-uniform` at the same budget."*
+- **Item 1:** Proposed gate: *"for at least 4 of 5 (seed × shell-set) units, `knn-outcome` at B = 30 % keeps ρ ≥ 0.97 on non-flat test views within 2 pp of `full-pool` and ≥ 5 pp above `fibonacci-uniform` at the same budget."*
 - **Item 2:** `GateSpec(quantifier="at_least", at_least=4, unit="seed x shellset", min_units=5, baseline="fibonacci-uniform at equal budget")`.
 
 ### Stage 1: Header contracts
