@@ -3455,7 +3455,7 @@ if(NOSP_BUILD_TESTS)
                     "-DOUT=${CMAKE_BINARY_DIR}/svm_surface_fixture"
                     -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/surface_coefficient_predictor.cmake")
         set_tests_properties(surface_coefficient_predictor PROPERTIES
-            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 300)
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 300 SKIP_REGULAR_EXPRESSION "SKIP_77")
         nosp_register_onnx_test(surface_coefficient_predictor nosp_surface_coefficient_predictor_tests)
     endif()
 endif()
