@@ -1961,6 +1961,17 @@ if(NOSP_BUILD_TESTS)
         )
         set_tests_properties(benchmark_option_lint PROPERTIES LABELS "lint" TIMEOUT 60)
 
+        # hardware-environment-preflight: the preflight's checks on recorded real
+        # data (2026-10-11 Radeon + RTX 3080 reports, machines.json, this machine's
+        # CIM facts). Windows only: the facts come from CIM.
+        if(WIN32)
+            add_test(NAME hardware_preflight_selftest
+                COMMAND "${Python3_EXECUTABLE}"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/preflight.py" --self-test
+            )
+            set_tests_properties(hardware_preflight_selftest PROPERTIES LABELS "lint" TIMEOUT 120)
+        endif()
+
         # backlog-tick-consistency-lint: a ticked [x] parent may not keep open [ ]
         # sub-tasks. Ratchet against tests/lint/todo_tick_baseline.txt (may only shrink).
         add_test(NAME todo_tick_consistency_lint
@@ -3334,6 +3345,69 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME headroom_evaluator COMMAND nosp_headroom_evaluator_tests)
     endif()
 endif()
+
+# ---- svm-curved-occlusion-split: U3 ----
+# Idea U3 (lossless SVM-ranked two-pass occlusion culling,
+# plan_svm_curved_occlusion_split.md Stage 1 Items 7-8, Stage 3 Items 11-12).
+if(NOSP_BUILD_TESTS)
+    # cpu_hiz: conservative Hi-Z never rejects a box owning a visible pixel
+    # (bunny, dragon_res4, stacked plates x 64 poses; test-local exact raster).
+    add_executable(nosp_cpu_hiz_tests
+        tests/spatial/test_cpu_hiz.cpp
+        tests/NoAllocTestHarness.cpp
+        src/spatial/CpuHiZ.cpp
+        src/spatial/ViewpointMetricProfiler.cpp
+        src/spatial/MeshSplitter.cpp
+        src/camera/OrbitRig.cpp
+        src/render/FrustumExtractor.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    target_include_directories(nosp_cpu_hiz_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_cpu_hiz_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_cpu_hiz_tests PRIVATE raylib)
+    add_test(NAME cpu_hiz COMMAND nosp_cpu_hiz_tests)
+    set_tests_properties(cpu_hiz PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+
+    # occluder_selection: every occluder source is lossless (P = 0, exact
+    # ID-buffer diff) on every frame; oracle E = 1 on a hand-built scene.
+    add_executable(nosp_occluder_selection_tests
+        tests/spatial/test_occluder_selection.cpp
+        tests/NoAllocTestHarness.cpp
+        src/spatial/OccluderSelection.cpp
+        src/spatial/CpuHiZ.cpp
+        src/spatial/VisibilityIdBuffer.cpp
+        src/spatial/TriangleClusterSet.cpp
+        src/spatial/BinnedSAHSplitter.cpp
+        src/spatial/ViewpointMetricProfiler.cpp
+        src/spatial/MeshSplitter.cpp
+        src/camera/OrbitRig.cpp
+        src/render/FrustumExtractor.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    target_include_directories(nosp_occluder_selection_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_occluder_selection_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_occluder_selection_tests PRIVATE raylib)
+    add_test(NAME occluder_selection COMMAND nosp_occluder_selection_tests)
+    set_tests_properties(occluder_selection PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+# ---- end U3 ----
+
+# ---- svm-curved-occlusion-split: U4 ----
+# Idea U4 (baked per-node SH directional visibility envelopes,
+# plan_svm_curved_occlusion_split.md Stage 1 Item 9, Stage 3 Items 13-14).
+# src/spatial/DirectionalVisibilityEnvelope.cpp itself is picked up by the core glob.
+if(NOSP_BUILD_TESTS)
+    add_executable(nosp_directional_visibility_envelope_tests
+        tests/spatial/test_directional_visibility_envelope.cpp
+        tests/NoAllocTestHarness.cpp
+        src/spatial/DirectionalVisibilityEnvelope.cpp
+    )
+    target_include_directories(nosp_directional_visibility_envelope_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_directional_visibility_envelope_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_directional_visibility_envelope_tests PRIVATE raylib)
+    add_test(NAME directional_visibility_envelope COMMAND nosp_directional_visibility_envelope_tests)
+endif()
+# ---- end U4 ----
 
 # =============================================================================
 # Additive example fragments (plan_example_step_player_framework.md,

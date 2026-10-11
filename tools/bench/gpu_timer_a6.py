@@ -29,19 +29,31 @@ A6 closing rule -- PROPOSED, NOT YET CONFIRMED BY THE OWNER (todo
 The script launches windowed GUI runs (about 15). It refuses to launch them
 without --approved (standing rule: ask before long or windowed runs).
 
+Hardware preflight (tools/bench/preflight.py, .ignore/HARDWARE_ENVIRONMENT_WARNING.md):
+before any launch the machine checks run and are saved as <out>/preflight.md /
+preflight.json; a FAIL stops the run (exit 4) unless --allow-preflight-fail is
+given (then the record says so). --expect-gpu TEXT is required: every report's
+GL renderer must contain it, otherwise the analysis fails (exit 1).
+
 Usage:
     python tools/bench/gpu_timer_a6.py --exe build/examples/spatial_indexing/nosp_neural_index_demo.exe
-        --out .ignore/benchmark_results/gpu_timer_a6 [--frames 120] [--repeats 3] --approved
-    python tools/bench/gpu_timer_a6.py --analyze-only .ignore/benchmark_results/gpu_timer_a6
-Exit codes: 0 ok, 1 a run failed or a report did not parse, 3 bad usage / not approved.
+        --out .ignore/benchmark_results/gpu_timer_a6 --expect-gpu Radeon
+        [--baseline-machine ID] [--frames 120] [--repeats 3] --approved
+    python tools/bench/gpu_timer_a6.py --analyze-only .ignore/benchmark_results/gpu_timer_a6 [--expect-gpu TEXT]
+Exit codes: 0 ok, 1 a run failed, a report did not parse or rendered on another GPU,
+3 bad usage / not approved, 4 preflight FAIL.
 """
 
 import argparse
+import json
 import re
 import statistics
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import preflight  # noqa: E402  (same folder; stdlib only)
 
 PER_DRAW_RATIO_LIMIT = 1.25  # PROPOSED A6 rule: cap 2000 vs cap 500 per-draw cost
 
@@ -79,6 +91,7 @@ def parse_report(text):
     if not draws or not stalled:
         raise ValueError("GPU timer header lines missing")
     return {
+        "renderer": preflight.parse_report(text)["renderer"],
         "bunnies_ms": row("GPU Bunnies")[0],
         "submit_ms": row("Draw Submit")[0],
         "period_p50_ms": row("GPU Period")[1],
@@ -104,7 +117,7 @@ def least_squares(xs, ys):
     return slope, intercept, r2
 
 
-def analyze(out_dir):
+def analyze(out_dir, expect_gpu=None):
     rows = {}
     failed = False
     for name, _, _ in CONFIGS:
@@ -116,6 +129,16 @@ def analyze(out_dir):
                 failed = True
     if not rows:
         print(f"no reports under {out_dir}", file=sys.stderr)
+        return 1
+
+    # One GPU for the whole matrix, and the intended one (P2 of the preflight).
+    renderers = sorted({str(r["renderer"]) for runs in rows.values() for r in runs})
+    print(f"renderer: {' | '.join(renderers)}")
+    if len(renderers) != 1 or renderers[0] == "None":
+        print("GPU check: the reports do not name exactly one GPU; no verdict", file=sys.stderr)
+        failed = True
+    elif expect_gpu and expect_gpu.lower() not in renderers[0].lower():
+        print(f"GPU check: rendered on '{renderers[0]}', expected '{expect_gpu}'; no verdict", file=sys.stderr)
         return 1
 
     print("config       | runs | draws/frame | GPU Bunnies ms | CPU Submit ms | per-draw us | "
@@ -169,12 +192,17 @@ def main():
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--approved", action="store_true", help="the owner approved the windowed runs")
     ap.add_argument("--analyze-only", type=Path, metavar="DIR")
+    ap.add_argument("--expect-gpu", metavar="TEXT", help="substring of the GL renderer the runs must use")
+    ap.add_argument("--baseline-machine", metavar="ID", help="machines.json id the runs must be on")
+    ap.add_argument("--allow-preflight-fail", action="store_true",
+                    help="run despite a preflight FAIL (recorded in preflight.md)")
     args = ap.parse_args()
 
     if args.analyze_only:
-        return analyze(args.analyze_only)
-    if not args.exe or not args.out or args.frames <= 0 or args.repeats <= 0:
+        return analyze(args.analyze_only, args.expect_gpu)
+    if not args.exe or not args.out or not args.expect_gpu or args.frames <= 0 or args.repeats <= 0:
         ap.print_usage(sys.stderr)
+        print("--exe, --out and --expect-gpu are required for a run", file=sys.stderr)
         return 3
     order = run_order(args.repeats)
     print(f"{len(order)} windowed runs of {args.frames} frames (+60 warm-up) each:")
@@ -185,7 +213,26 @@ def main():
         print("not run: pass --approved once the owner has agreed to these runs", file=sys.stderr)
         return 3
 
+    try:
+        facts = preflight.collect()
+    except RuntimeError as e:
+        print(f"preflight: {e}", file=sys.stderr)
+        return 3
+    checks = preflight.run_checks(facts, preflight.load_machines(), baseline=args.baseline_machine,
+                                  expect_gpu=args.expect_gpu)
+    pf_failed = [c for c, s, _ in checks if s == "FAIL"]
+    md = preflight.markdown(facts, checks)
+    if pf_failed and args.allow_preflight_fail:
+        md += f"\n**Ran despite preflight FAIL ({', '.join(pf_failed)}) with --allow-preflight-fail.**\n"
+    print(md, end="")
+    if pf_failed and not args.allow_preflight_fail:
+        print(f"PREFLIGHT FAIL: {', '.join(pf_failed)} -- nothing launched "
+              "(.ignore/HARDWARE_ENVIRONMENT_WARNING.md)", file=sys.stderr)
+        return 4
     args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "preflight.md").write_text(md, encoding="utf-8")
+    (args.out / "preflight.json").write_text(json.dumps({"facts": facts, "checks": [
+        {"id": c, "status": s, "detail": d} for c, s, d in checks]}, indent=2), encoding="utf-8")
     for r, (name, inst, cap) in order:
         cmd = [str(args.exe), "--bench-frames", str(args.frames), "--instances", str(inst),
                "--draw-cap", cap, "--bench-gpu", "timer"]
@@ -195,7 +242,7 @@ def main():
         if proc.returncode != 0:
             print(f"r{r} {name} exited {proc.returncode}:\n{proc.stderr}", file=sys.stderr)
             return 1
-    return analyze(args.out)
+    return analyze(args.out, args.expect_gpu)
 
 
 if __name__ == "__main__":

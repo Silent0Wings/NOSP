@@ -16,7 +16,18 @@
 
 ## 2. Preflight checklist (every timing run)
 
-Run, paste the output into the evidence file next to the numbers, and stop if a line fails.
+**Automated (2026-10-11):** `tools/bench/preflight.py` runs checks 1-5 below (P1 machine, P2 GPU, P3 power, P4 load, P5 bottleneck) and prints a Markdown block to paste next to the numbers; any FAIL exits 4.
+
+```powershell
+# before a run: same machine as the baseline, the GPU you mean, AC, quiet
+python tools/bench/preflight.py --baseline-machine amd-5900hs-laptop --expect-gpu "RTX 3080"
+# after a demo run: did it render on that GPU, and is the GPU the bottleneck for a GPU-cost claim?
+python tools/bench/preflight.py --expect-gpu "RTX 3080" --report <demo report.txt> --claim gpu
+```
+
+`tools/bench/gpu_timer_a6.py` already runs it before launching anything (`<out>/preflight.md`) and rejects reports from another GPU. `ctest -R hardware_preflight_selftest` checks its logic on the recorded 2026-10-11 data. Known machines live in `.ignore/benchmark_results/machines.json`. Playground flows do **not** run it yet: adding it to `playground/_shared/` changes `shared_sha256` and makes every recorded verdict stale (owner decision, todo `hardware-environment-preflight`).
+
+The manual version, if the script cannot run:
 
 ```powershell
 # 1. Which machine is this?  (CPU, cores, RAM, OS)

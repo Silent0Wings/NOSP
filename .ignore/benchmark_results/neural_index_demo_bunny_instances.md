@@ -168,3 +168,6 @@ Growth x1.54 then x2.06. Forced Sync spans both draw loops and their CPU submiss
 - **Supported:** on this laptop the NVIDIA OpenGL driver costs much more CPU per `DrawMesh` than the AMD driver: CPU Draw Submit for 2,000 draws is 6.72 ms on the RTX 3080 vs 1.17 ms on the Radeon (section 4 raw reports). With the 3080 the demo is **CPU-submission-bound**; with the Radeon it is **GPU-bound**.
 - **Supported:** the 3080 frame is faster (13.8 vs 32.0 ms at cap 2000), but for a CPU reason: the GPU work is hidden behind submission.
 - **Not supported:** any per-draw GPU cost for the 3080 (A1) or any A6 verdict on it; this demo's per-mesh `DrawMesh` loop cannot load the 3080 enough. That would need instanced drawing (`DrawMeshInstanced`) or a much heavier mesh.
+
+### Environment gap in sections 4-5 (found 2026-10-11)
+CPU load was not recorded during these runs (the preflight did not exist yet). All of them finished by 07:16:47 local; a `model1_tune.py screen --round 2` job (about 8 cores) started at 07:23, so it did not overlap, but other load cannot be ruled out. Future runs record it: `tools/bench/preflight.py` (see `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`).
