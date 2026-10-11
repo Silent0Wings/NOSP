@@ -1773,6 +1773,13 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
             src/benchmark/SceneGenerator.cpp
             src/render/MeshAsset.cpp
     )
+    # Off by default: the driver's GPU choice stays the default, so numbers
+    # from a default build remain comparable. ON exports the hybrid-graphics
+    # hints that ask for the discrete GPU (build it in build-variants/<name>).
+    option(NOSP_DEMO_PREFER_DISCRETE_GPU "nosp_neural_index_demo asks for the discrete GPU" OFF)
+    if(NOSP_DEMO_PREFER_DISCRETE_GPU)
+        target_compile_definitions(nosp_neural_index_demo PRIVATE NOSP_PREFER_DISCRETE_GPU)
+    endif()
     if(NOSP_BUILD_TESTS)
         # Exit code AND report content: every phase row present with a positive
         # mean (audit_20261007-222345 W4).
@@ -1806,6 +1813,18 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
         )
         set_tests_properties(neural_index_demo_bench_gpu_timer PROPERTIES
             LABELS "bench;smoke;gui"
+            TIMEOUT 60
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        )
+        # HTP N: an unusable timer is refused (exit 3), never silently skipped;
+        # the env hook stands in for a GPU without timer queries.
+        add_test(NAME neural_index_demo_bench_gpu_timer_unavailable
+            COMMAND nosp_neural_index_demo --bench-frames 5 --bench-gpu timer
+        )
+        set_tests_properties(neural_index_demo_bench_gpu_timer_unavailable PROPERTIES
+            LABELS "bench;smoke;gui"
+            ENVIRONMENT "NOSP_GPU_TIMER_FORCE_UNAVAILABLE=1"
+            PASS_REGULAR_EXPRESSION "GPU timer unavailable: forced by NOSP_GPU_TIMER_FORCE_UNAVAILABLE=1"
             TIMEOUT 60
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         )

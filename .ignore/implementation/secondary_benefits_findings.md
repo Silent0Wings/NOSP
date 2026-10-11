@@ -1,0 +1,99 @@
+# Secondary benefits: wins outside the optimized goal
+
+Several ideas missed the metric they were built to optimize but measurably improved a different one. This note collects those cases so they are not lost behind a FAIL verdict. Each row cites where the numbers come from. Nothing here changes a gate or a verdict (PLAYGROUND_RULES rule 4); it records what else each idea is good for.
+
+Related: `session_2026-10-16_findings.md` §6.33–6.34, §6.40–6.41, §6.54, §6.59–6.60.
+
+## Summary
+
+| Idea | Target metric (result) | Secondary benefit (measured) | Strength |
+|---|---|---|---|
+| View-aligned depth plane | ≥ 15 % fewer box tests on high-depth views (unmet: −1.48 % to −3.57 %) | Long-range views: beats SAH on 39 % of views ≥ 9 bunny radii away; smaller near cell (18.6 % vs 33.5 %) | Weak, and the real use case is unmeasured |
+| Model 1, c_best cost scale | Readable stage-2 loss (met) | Label fidelity vs the raw scale: axis accuracy 83.8 % vs 80.1 %, offset MAE 0.083 vs 0.111 | Solid, 3 seeds |
+| Model 1, raw cost scale | (rejected) | Lower cost regret: E[C]/C_best 1.0095 vs 1.0137 | Solid, but it trades away label fidelity |
+| Model 1, fewer Fourier bands | Interleaved gate on every seed (missed on 1 seed) | Extrapolation: cap_holdout η 0.715 (3 bands) vs 0.604 (4) vs 0.514 (6) | Moderate; per-seed spread is as large as the effect |
+| Model 1 on the high-depth mesh | Axis-accuracy gate | Cost: every model beats the best constant cell (cost ratio ~0.953 vs 1.000, pooled η 0.85–0.90) | Solid |
+| Model 1 cap holdout | Extrapolation gate (3/32 seeds fail) | Beats the constant that is actually deployable (η 0.22–0.89 vs −0.41) | Solid against that baseline |
+| INT8 Model 2 | Faster inference (it is slower, 0.30–0.73×) | Smaller artifacts: 2.0× (dynamic), 1.17× (static) | Solid, but nothing loads INT8 today |
+| MSVC port | Zero `/W4` warnings (met) | Found real portability bugs, see below | Solid |
+| First Debug pass | Exercise assert-only code (met) | Found 2 latent defects | Solid |
+
+## Details
+
+### View-aligned depth plane (`view-aligned-depth-slicing`)
+
+**Target:** the view-aligned root plane gives ≥ 15 % fewer box tests than the median world-axis root on the top-quartile depth-complexity views. **Unmet** on every mesh measured:
+
+| Mesh | Triangles | Box-test reduction vs median axis (top quartile) | Pose wins vs best world axis |
+|---|---|---|---|
+| Stanford Bunny | 4,968 | −1.48 % (n = 14) | 0 / 48 |
+| Stanford Dragon res4 | 11,102 | −3.57 % (n = 13) | 0 / 48 |
+| Stanford Dragon res3 | 47,794 | −3.07 % (n = 16) | 0 / 48 |
+
+**Secondary observations:**
+
+1. **Long range.** On `bunny_dataset_multidist.nospds` (6,000 views, 1.2–24 bunny radii), the share of views where the view-aligned plane beats unconstrained SAH depends on distance:
+
+   | Camera distance (bunny radii) | Views | View plane beats SAH | Mean view-plane headroom | Mean best-axis headroom |
+   |---|---|---|---|---|
+   | 1.2 or less | 461 | 8.0 % | −3.85 % | +1.61 % |
+   | 1.2–2 | 1,539 | 5.7 % | −4.05 % | +1.48 % |
+   | 2–3 | 417 | 3.1 % | −4.81 % | +0.59 % |
+   | 3–5 | 583 | 2.7 % | −4.16 % | +0.74 % |
+   | 5–9 | 1,000 | 5.2 % | −3.11 % | +1.03 % |
+   | 9 or more | 2,000 | **39.0 %** | **−0.41 %** | +1.32 % |
+
+   Far away, the plane reaches near parity with SAH and wins on 39 % of views. It still loses to the best world axis (it wins on only 1.05 % of those views), so this is a "not harmful at range" result, not a reason to prefer it.
+
+2. **Asymmetric near cell.** On the dragon (res4), the view-aligned winner puts 18.6 % of the triangles on its smaller side, against 33.5 % for the best world axis. A small near cell is what front-to-back traversal and early-Z want. **This is a hint, not a measurement.**
+
+**What was never measured:** the reason this plane exists is near/far ordering for early-Z and occlusion culling. Box-test count does not measure that. `plan_occlusion_aware_near_far_split.md` defines the right metric: S_ff, the share of front-facing frustum-surviving triangles skipped, at a bounded coverage loss P. Running that benchmark is the test that can show a real win.
+
+**Reproduce:** `python scripts/fetch_dragon.py`, then set `NOSP_EXTRA_CONTRAST_MESH=external/3d/dragon_res4.obj.txt`, `NOSP_EXTRA_CONTRAST_POSES=48` and run `build/tests/nosp_bunny_headroom_tests.exe` (see `external/3d/DRAGON.md`).
+
+### Model 1 cost scale (`hybrid-curriculum-raw-cost-objective`)
+
+**Target:** a stage-2 loss whose value is readable at every curriculum weight. Met by `cost_scale="c_best"` (E[C]/C_best).
+
+Measured on `bunny_dataset_5000.nospds`, 8 epochs (warmup 5), seeds 42 / 1337 / 2024, at α = 1:
+
+| Scale | Val loss | E[C]/C_best | Offset MAE | Axis accuracy |
+|---|---|---|---|---|
+| raw | 39,744 / 39,839 / 39,761 | 1.0096 / 1.0098 / 1.0090 | 0.087 / 0.149 / 0.098 | 82.9 / 75.5 / 82.0 % |
+| c_best | 1.41 / 1.36 / 1.38 | 1.0133 / 1.0141 / 1.0138 | 0.084 / 0.082 / 0.084 | 82.4 / 84.6 / 84.4 % |
+
+- **c_best's secondary win:** better and steadier labels (mean axis accuracy 83.8 % vs 80.1 %, mean MAE 0.083 vs 0.111, no bad seed).
+- **Raw's secondary win:** about 0.4 percentage points lower cost regret. The raw term drowns out the supervised terms, so the model chases cost at the expense of labels. Worth remembering if cost regret ever becomes the deployment metric.
+
+### Model 1 Fourier band count (playground ideas 18–20)
+
+**Target:** pass the interleaved gate on every seed. Three bands lost one seed's interleaved pass (seed 2024: 0.8813 → 0.8240).
+
+**Secondary win:** extrapolation to the held-out top cap improves as bands drop: cap_holdout mean η is 0.514 (6 bands), 0.604 (4) and 0.715 (3). The per-seed spread (0.49–0.80 within one setting) is as large as the effect, so more seeds are needed before relying on it (findings §6.33–6.34).
+
+### Model 1 on the high-depth-complexity mesh (ideas 18–24)
+
+**Target:** the axis-accuracy gate. **Secondary wins:**
+
+- **Interleaved:** every model beats the best constant cell on cost (cost ratio about 0.953 vs 1.000; pooled η 0.85–0.90) (findings §6.41).
+- **Cap holdout:** models score η 0.22–0.89, against −0.41 for the constant fitted on training views, which is the constant you could actually deploy. They learned that the optimum moves toward t = 0.94 for top-down views. No model beats the constant picked on the test labels (findings §6.40).
+
+### INT8 Model 2 (`int8-model2-artifacts-stale`)
+
+**Target (implied):** faster inference. INT8 is slower for this tiny graph (0.57–0.73× dynamic, 0.30× static). **Secondary win:** smaller files (2.00× dynamic, 1.17× static). The decoded labels did not match fp32 (28/32 and 18/32), and the artifacts were deleted (findings §6.54, §6.61).
+
+### MSVC port and first Debug pass (`warning-levels-unenforced-and-msvc-unverified`, `debug-build-never-tested`)
+
+**Targets:** zero MSVC `/W4` warnings, and running the assert-only code once. Both met. **Secondary wins:** each pass found real defects that the main build hid:
+
+- A missing `<algorithm>` in `SymmetricEigen3.hpp`, and a missing `<cassert>` in `OptimalSliceEvaluator.cpp`.
+- A coherence assert that fired wrongly on filtered ray subsets.
+- An Indexicon `FixedVector` redefinition.
+- Five tests and tools that broke on Python 3.9, or on newer CMake's test-name syntax.
+- A `-Wrange-loop-construct` copy that g++ 16.1 had not flagged.
+
+## Suggested follow-ups (not started)
+
+1. **Run the occlusion benchmark** (`plan_occlusion_aware_near_far_split.md`, S_ff at bounded P) on the view-aligned plane. It is the one test that can turn the near-cell hint into a measured win.
+2. **Add more seeds** to the band-count result before using fewer bands for extrapolation.
+3. **Report cost regret beside axis accuracy** in Model 1 runs. `model1.evaluate` now reports `cost_ratio_sah` and `regret_vs_best_constant` for this purpose.

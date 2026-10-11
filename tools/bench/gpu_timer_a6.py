@@ -20,6 +20,11 @@ A6 closing rule -- PROPOSED, NOT YET CONFIRMED BY THE OWNER (todo
   * otherwise SUPERLINEAR (A6 escalated).
   The least-squares slope (ms per draw) and R^2 of GPU Bunnies vs draws over
   every 10k run are printed as context; they do not decide the verdict.
+  VALIDITY (added 2026-10-11 after the RTX 3080 run): a GL_TIMESTAMP interval
+  is elapsed GPU-timeline time, which includes time the GPU waits for the CPU
+  to submit. A configuration whose GPU Bunnies <= its CPU Draw Submit is
+  GPU-STARVED: the interval measures submission, not GPU work. If cap 500 or
+  cap 2000 is starved, no A6 verdict is given (INVALID).
 
 The script launches windowed GUI runs (about 15). It refuses to launch them
 without --approved (standing rule: ask before long or windowed runs).
@@ -75,6 +80,7 @@ def parse_report(text):
         raise ValueError("GPU timer header lines missing")
     return {
         "bunnies_ms": row("GPU Bunnies")[0],
+        "submit_ms": row("Draw Submit")[0],
         "period_p50_ms": row("GPU Period")[1],
         "inframe_p50_ms": row("GPU In-Frame")[1],
         "total_p50_ms": row("Total Frame")[1],
@@ -112,19 +118,25 @@ def analyze(out_dir):
         print(f"no reports under {out_dir}", file=sys.stderr)
         return 1
 
-    print("config       | runs | draws/frame | GPU Bunnies ms | per-draw us | GPU Period p50 | Total p50 | stalled")
+    print("config       | runs | draws/frame | GPU Bunnies ms | CPU Submit ms | per-draw us | "
+          "GPU Period p50 | Total p50 | stalled | bound")
     per_draw = {}
+    starved = set()
     for name, _, _ in CONFIGS:
         runs = rows.get(name, [])
         if not runs:
             continue
         pd = statistics.median(r["bunnies_ms"] / r["draws"] * 1000.0 for r in runs if r["draws"] > 0)
         per_draw[name] = pd
+        gpu = statistics.median(r["bunnies_ms"] for r in runs)
+        cpu = statistics.median(r["submit_ms"] for r in runs)
+        if gpu <= cpu:
+            starved.add(name)
         print(f"{name:<12} | {len(runs):4d} | {statistics.median(r['draws'] for r in runs):11.1f} | "
-              f"{statistics.median(r['bunnies_ms'] for r in runs):14.4f} | {pd:11.4f} | "
+              f"{gpu:14.4f} | {cpu:13.4f} | {pd:11.4f} | "
               f"{statistics.median(r['period_p50_ms'] for r in runs):14.4f} | "
               f"{statistics.median(r['total_p50_ms'] for r in runs):9.4f} | "
-              f"{sum(r['stalled'] for r in runs)}")
+              f"{sum(r['stalled'] for r in runs):7d} | {'GPU-STARVED' if name in starved else 'gpu'}")
 
     xs, ys = [], []
     for name in ("10k_cap500", "10k_cap1000", "10k_cap2000", "10k_capall"):
@@ -135,7 +147,10 @@ def analyze(out_dir):
         slope, intercept, r2 = least_squares(xs, ys)
         print(f"context (10k runs): GPU Bunnies = {intercept:.4f} + {slope * 1000.0:.4f} us x draws, R^2 {r2:.4f}")
 
-    if "10k_cap500" in per_draw and "10k_cap2000" in per_draw:
+    if starved & {"10k_cap500", "10k_cap2000"}:
+        print("A6: INVALID -- GPU-STARVED at cap 500 / 2000 (GPU Bunnies <= CPU Draw Submit): the "
+              "timestamp interval measures CPU submission, not GPU work; no verdict")
+    elif "10k_cap500" in per_draw and "10k_cap2000" in per_draw:
         ratio = per_draw["10k_cap2000"] / per_draw["10k_cap500"]
         verdict = "LINEAR (A6 closed)" if ratio <= PER_DRAW_RATIO_LIMIT else "SUPERLINEAR (A6 escalated)"
         print(f"A6 (PROPOSED rule, per-draw cap2000 / cap500 <= {PER_DRAW_RATIO_LIMIT}): "

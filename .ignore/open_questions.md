@@ -86,7 +86,8 @@ Ranked by impact. Each has the problem, what we already know, search terms, and 
 ## A. Neural-index demo performance
 Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_raw.txt` (35 runs).
 
-### A1. What is the real per-frame GPU cost of the bunny draws? (UNMEASURED)
+### A1. What is the real per-frame GPU cost of the bunny draws? (ANSWERED 2026-10-11 on an AMD Radeon iGPU; Intel 155U still unmeasured)
+- **Result (2026-10-11, `--bench-gpu timer`, evidence `benchmark_results/neural_index_demo_bunny_instances.md` §4):** on the AMD Ryzen 9 5900HS iGPU (Radeon), one bunny draw costs **7.8 us** of pipelined GPU time, linear from 500 to 10,000 draws (fit 7.899 us/draw, R^2 1.0000); bunny draws are over 99 % of the in-frame GPU time; the frame is GPU-bound (GPU period = Total Frame within 0.1 ms). Bench-mode frames since `a9cb701` (2026-10-08) draw the bunnies twice (the no-cull loop), so a bench Total Frame from after that commit overstates an interactive frame; the 2026-10-07 Intel numbers below predate the loop and are not affected. The Intel numbers below were not re-measured: different machine.
 - **Backlog entry:** `gpu-timer-queries-demo` (todo.md, 2026-10-07).
 - **Known:**
   - Forcing `glFinish` around the draws gives 26 / 62 / 196 / 534 ms for 500 / 1,000 / 2,000 / 10,000 bunnies.
@@ -96,6 +97,7 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
 - **Owner:** none yet.
 
 ### A2. What bounds Total Frame at about 18 ms when the cap is 500–2,000? (UNEXPLAINED)
+- **Note (2026-10-11):** the plateau does not appear on the AMD Ryzen 9 5900HS iGPU (Total Frame p50 8.5 / 16.3 / 32.1 ms at caps 500 / 1,000 / 2,000, GPU-bound; evidence §4.2). It is a property of the Intel 155U setup; diagnose it there.
 - **Backlog entry:** `frame-plateau-diagnosis` (todo.md, 2026-10-07).
 - **Known:**
   - At 10k, caps of 500, 1,000 and 2,000 give 17.8 / 19.3 / 17.9 ms; no cap gives 72–75 ms.
@@ -160,7 +162,8 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
   - **Caveat for this codebase:** the indices do **frustum** culling only. The proposal's occlusion-culling parts do not apply unless an occlusion stage is added. Precision and recall are 1.0 by construction today, because parity with the oracle is exact; they become meaningful once a learned predictor replaces the heuristic (`neural-index-real-predictor`).
 - **Owner:** none yet. It relates to `neural-index-real-predictor` and `test-scene-generator`.
 
-### A6. Why does `glFinish` cost grow faster than draw count? (EXPLAINED in principle, low priority)
+### A6. Why does `glFinish` cost grow faster than draw count? (NOT REPRODUCED on the AMD iGPU 2026-10-11; Intel-specific, open at low priority)
+- **Result (2026-10-11, evidence §4.2-4.3):** on the AMD Radeon iGPU both the pipelined cost (per-draw ratio cap 2000 / cap 500 = 1.002 <= 1.25, the rule in `tools/bench/gpu_timer_a6.py`) and the forced-sync cost (x2.03 then x1.95) are **linear**. The superlinearity was seen only on the Intel 155U, so this run neither confirms nor refutes the received explanation for it. Closing it needs the same `--bench-gpu timer` + `finish` runs on the Intel machine (`cross-gpu-transfer-benchmark`).
 - **Backlog entry:** `gpu-timer-queries-demo` (todo.md, 2026-10-07).
 - **Known:** 2× the draws gives 2.4× the time (500 → 1,000), then 3.2× (1,000 → 2,000).
 - **Candidates:** power-state ramp, memory pressure, driver batching.

@@ -104,6 +104,17 @@ extern "C" void glFinish(void);
 extern "C" const unsigned char* glGetString(unsigned int name);
 #endif
 
+// -DNOSP_DEMO_PREFER_DISCRETE_GPU=ON (off by default): ask hybrid-graphics
+// drivers (NVIDIA Optimus, AMD PowerXpress) for the discrete GPU. Off, the
+// driver picks (usually the integrated GPU), so a default build's numbers
+// stay comparable; the report prints GL_RENDERER either way.
+#if defined(NOSP_PREFER_DISCRETE_GPU) && defined(_WIN32)
+extern "C" {
+__declspec(dllexport) unsigned long NvOptimusEnablement = 1;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+#endif
+
 // The timer-query entry points are core in the OpenGL 3.3 context raylib
 // creates, but opengl32 only exports GL 1.1, so they are loaded at run time
 // through GLFW, which raylib links statically (same declaration as glfw3.h).
@@ -262,6 +273,13 @@ public:
     /// Loads the entry points and creates the query ring. Call with a live
     /// window. On failure `error` names the missing piece and nothing is created.
     bool Init(std::string& error) {
+        // Test hook for the refusal path (HTP N): a GPU with timer queries
+        // cannot otherwise reach it.
+        const char* force = std::getenv("NOSP_GPU_TIMER_FORCE_UNAVAILABLE");
+        if (force != nullptr && std::strcmp(force, "1") == 0) {
+            error = "GPU timer unavailable: forced by NOSP_GPU_TIMER_FORCE_UNAVAILABLE=1";
+            return false;
+        }
         genQueries_ = reinterpret_cast<PfnGenQueries>(glfwGetProcAddress("glGenQueries"));
         deleteQueries_ = reinterpret_cast<PfnDeleteQueries>(glfwGetProcAddress("glDeleteQueries"));
         queryCounter_ = reinterpret_cast<PfnQueryCounter>(glfwGetProcAddress("glQueryCounter"));
@@ -458,6 +476,7 @@ struct BenchConfig {
     int frames = 0;
     const char* path = "orbit"; ///< camera path (--path)
     float fovDeg = 45.0f;       ///< effective camera FOV after per-path defaults
+    const char* renderer = "";  ///< GL_RENDERER, so every report names its GPU
 };
 
 void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
@@ -469,6 +488,7 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
     std::printf("config: instances=%llu view-depth=%s draw-cap=%s bench-gpu=%s frames=%d path=%s fov=%.1f\n",
                 static_cast<unsigned long long>(cfg.instances), cfg.viewDepth ? "on" : "off",
                 cap, BenchGpuName(cfg.gpu), cfg.frames, cfg.path, (double)cfg.fovDeg);
+    std::printf("renderer: %s\n", cfg.renderer);
     const double frames = static_cast<double>(res.samples[0].size());
     if (frames > 0.0) {
         std::printf("per frame: visible %.1f  drawn %.1f  (cap bound on %llu of %.0f frames)\n",
@@ -823,6 +843,11 @@ int main(int argc, char** argv) {
     }
 
     InitWindow(kScreenW, kScreenH, "NOSP Neural Index Demo");
+    // Read while the context exists; hybrid-graphics laptops can render on
+    // either GPU, and a report must say which one it measured.
+    const unsigned char* rendererGl = glGetString(kGlRenderer);
+    const std::string renderer =
+        rendererGl != nullptr ? reinterpret_cast<const char*>(rendererGl) : "unknown";
     if (benchFrames > 0) {
         SetTargetFPS(0);
     } else {
@@ -1185,7 +1210,7 @@ int main(int argc, char** argv) {
     if (benchFrames > 0) {
         PrintBenchReport(benchResults,
                          BenchConfig{ instanceCountArg, viewDepthArg, drawCap, benchGpu, benchFrames,
-                                      pathArg.c_str(), FovFor() });
+                                      pathArg.c_str(), FovFor(), renderer.c_str() });
     }
     if (gpuTimed) {
         const double recorded = static_cast<double>(benchResults[Phase::Total].size());
