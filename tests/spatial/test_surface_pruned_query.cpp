@@ -208,7 +208,9 @@ struct Tally {
     double maxRowDiff = 0.0;
 };
 
-void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D, Tally& t,
+const char* KindName(BoundKind k) { return k == BoundKind::Lipschitz ? "lipschitz" : "node_deviation"; }
+
+void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D, BoundKind kind, Tally& t,
             bool printTightness) {
     BoundingBox bounds = TriBox(tris[0]);
     for (const auto& tr : tris) bounds = Union(bounds, TriBox(tr));
@@ -216,7 +218,8 @@ void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D
     const std::vector<Vector3> centroids = cs.Centroids();
     const FieldParams params = SyntheticField(D, bounds, 0xC0FFEEull + D);
     const ConditionalSurfaceField field(params, centroids);
-    const SurfacePrunedQuery q(cs, field);
+    SurfacePrunedQuery q(cs, field);
+    q.SetBoundKind(kind);
     CHECK(q.ClusterCount() == cs.Clusters().size());
     CHECK(q.LipschitzX() > 0.0f);
 
@@ -332,11 +335,11 @@ void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D
         NOSP_EXPECT_NO_ALLOC(q.EvaluateClustersFlat(cam.position, theta, fMine));
     }
 
-    std::printf("B: %-12s %zu tris, %zu clusters, %zu nodes, D=%u, L=%.3f: %llu queries; "
+    std::printf("B: %-12s [%s] %zu tris, %zu clusters, %zu nodes, D=%u, L=%.3f: %llu queries; "
                 "pruned!=flat %llu; flat!=U1 %llu (tie-band %llu); tau=-inf!=brute %llu; mask!=pruned %llu; "
                 "overflows %llu; max |f_rows - f_U1| %.3g; evals pruned/flat-frustum %.3f; "
                 "clusters resolved above leaves %.1f%% of output-decided\n",
-                name, tris.size(), nc, q.NodeCount(), D, double(q.LipschitzX()),
+                name, KindName(kind), tris.size(), nc, q.NodeCount(), D, double(q.LipschitzX()),
                 (unsigned long long)t.queries, (unsigned long long)t.prunedVsFlatMismatch,
                 (unsigned long long)t.flatVsU1Mismatch, (unsigned long long)t.tieBand,
                 (unsigned long long)t.bruteMismatch, (unsigned long long)t.maskMismatch,
@@ -344,7 +347,8 @@ void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D
                 t.evalsFlat ? double(t.evalsPruned) / double(t.evalsFlat) : 0.0,
                 t.frustumClusters ? 100.0 * double(t.resolvedAbove) / double(t.frustumClusters) : 0.0);
     if (printTightness) {
-        std::printf("C: bound tightness (%s, SYNTHETIC field weights, median tau, 64 poses)\n", name);
+        std::printf("C: bound tightness (%s, %s, SYNTHETIC field weights, median tau, 64 poses)\n", name,
+                    KindName(kind));
         std::printf("   depth,nodes,resolved_pct,mean_L_r,mean_actual_half_range\n");
         for (const auto& s : tightSum) {
             if (s.nodes == 0) continue;
@@ -372,23 +376,63 @@ void TestMeshes() {
                                      m.mesh.triangles, 64 });
     }
     for (std::size_t i = 0; i < meshes.size(); ++i) {
-        Tally t;
-        OnMesh(meshes[i].name, meshes[i].tris, meshes[i].D, t, i == 0);
-        CHECK(t.prunedVsFlatMismatch == 0);
-        CHECK(t.flatVsU1Mismatch == 0);
-        CHECK(t.bruteMismatch == 0);
-        CHECK(t.maskMismatch == 0);
-        CHECK(t.plusInfNonEmpty == 0);
-        CHECK(t.overflows == 0);
-        CHECK(t.boundViolations == 0);
-        CHECK(t.clustersOut > 0);
+        Tally byKind[2];
+        const BoundKind kinds[2] = { BoundKind::Lipschitz, BoundKind::NodeDeviation };
+        for (int k = 0; k < 2; ++k) {
+            Tally& t = byKind[k];
+            OnMesh(meshes[i].name, meshes[i].tris, meshes[i].D, kinds[k], t, i == 0);
+            CHECK(t.prunedVsFlatMismatch == 0);
+            CHECK(t.flatVsU1Mismatch == 0);
+            CHECK(t.bruteMismatch == 0);
+            CHECK(t.maskMismatch == 0);
+            CHECK(t.plusInfNonEmpty == 0);
+            CHECK(t.overflows == 0);
+            CHECK(t.boundViolations == 0);
+            CHECK(t.clustersOut > 0);
+        }
+        // Same sets either way; the deviation bound is never looser than Lipschitz.
+        CHECK(byKind[0].clustersOut == byKind[1].clustersOut);
+        CHECK(byKind[1].resolvedAbove >= byKind[0].resolvedAbove);
     }
+}
+
+// The NodeDeviation bound on the hand-built row (D = 0): |a| * d_n <= |a| * r_n,
+// so it resolves at least as much as Lipschitz, with the same set.
+void TestHandBuiltDeviation() {
+    std::vector<Triangle> tris;
+    for (int i = 0; i < 256; ++i) {
+        const float x = static_cast<float>(i);
+        tris.push_back({ { x, 0.0f, 0.0f }, { x + 0.5f, 0.0f, 0.0f }, { x, 0.5f, 0.0f } });
+    }
+    ClusterConfig cfg;
+    cfg.trianglesPerCluster = 4;
+    const TriangleClusterSet cs = TriangleClusterSet::Build(tris, cfg);
+    SurfaceRowSource src;
+    src.center = { 128.0f, 0.0f, 0.0f };
+    src.radius = 128.0f;
+    src.lipschitzX = 1.0f;
+    SurfacePrunedQuery q(cs.ClusterBvh(), BoxesOf(cs), cs.Centroids(), src);
+    Frustum all{};
+    const float theta[2] = { 1.0f, 0.0f };
+    std::vector<std::uint32_t> out(q.ClusterCount());
+    std::uint32_t nL = 0, nD = 0;
+    PrunedQueryStats sL, sD;
+    q.Query(all, { 1.0e6f, 0.0f, 0.0f }, theta, 0.1f, out, nL, sL);
+    const auto setL = Sorted(out, nL);
+    q.SetBoundKind(BoundKind::NodeDeviation);
+    q.Query(all, { 1.0e6f, 0.0f, 0.0f }, theta, 0.1f, out, nD, sD);
+    CHECK(Sorted(out, nD) == setL);
+    CHECK(sD.clustersResolvedAbove >= sL.clustersResolvedAbove);
+    CHECK(sD.boundEvals > 0 && sL.boundEvals == 0);
+    std::printf("A2: hand-built tau 0.1: lipschitz resolved-above %u (evals %u), node_deviation %u (evals %u)\n",
+                sL.clustersResolvedAbove, sL.surfaceEvals, sD.clustersResolvedAbove, sD.surfaceEvals);
 }
 
 } // namespace
 
 int main() {
     TestHandBuilt();
+    TestHandBuiltDeviation();
     TestMeshes();
     const int allocFailures = nosp::test::GetFailureCount();
     CHECK(allocFailures == 0);

@@ -1,38 +1,9 @@
 @echo off
-setlocal
-cd /d "%~dp0\.."
-
-echo ===================================================
-echo [NOSP] Running Headless Microbenchmarks
-echo ===================================================
-
-if not exist "build\bin\nosp_benchmark.exe" (
-    echo [NOSP] Benchmark executable not found. Building with benchmarks enabled...
-    powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'scripts\build.ps1' -Reconfigure"
-    if errorlevel 1 (
-        echo [NOSP] Benchmark build failed.
-        exit /b 1
-    )
-)
-
-rem Hardware preflight (.ignore\HARDWARE_ENVIRONMENT_WARNING.md): a FAIL (exit 4)
-rem stops the run unless NOSP_ALLOW_PREFLIGHT_FAIL=1.
-set "NOSP_PY=tools\training\.venv\Scripts\python.exe"
-if not exist "%NOSP_PY%" set "NOSP_PY=python"
-"%NOSP_PY%" tools\bench\preflight.py --md .ignore\benchmark_results\benchmark_latest_preflight.md
-if errorlevel 5 exit /b %errorlevel%
-if errorlevel 4 (
-    if not "%NOSP_ALLOW_PREFLIGHT_FAIL%"=="1" (
-        echo [NOSP] Hardware preflight FAILED: nothing was run. Set NOSP_ALLOW_PREFLIGHT_FAIL=1 to run anyway.
-        exit /b 4
-    )
-    echo.>> .ignore\benchmark_results\benchmark_latest_preflight.md
-    echo **Ran despite preflight FAIL ^(NOSP_ALLOW_PREFLIGHT_FAIL=1^).**>> .ignore\benchmark_results\benchmark_latest_preflight.md
-) else if errorlevel 1 (
-    echo [NOSP] Hardware preflight could not run.
-    exit /b %errorlevel%
-)
-
-echo [NOSP] Running build\bin\nosp_benchmark.exe...
-build\bin\nosp_benchmark.exe --benchmark_out=.ignore\benchmark_results\benchmark_latest.json --benchmark_out_format=json
-endlocal
+rem Thin wrapper: scripts\run_benchmarks.ps1 is the only real entry point (hardware
+rem preflight, load sampling during the run, gate). Exit codes pass through:
+rem 0 ok, 4 preflight FAIL (nothing run), 6 measured under foreign load, 3 gate
+rem INCOMPLETE, 1 error. If a caller loses the code (cmd /c without call), the
+rem marker files .ignore\benchmark_results\benchmark_latest_run.PREFLIGHT_FAILED /
+rem .LOAD_INVALID still say what happened.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0run_benchmarks.ps1" %*
+exit /b %errorlevel%

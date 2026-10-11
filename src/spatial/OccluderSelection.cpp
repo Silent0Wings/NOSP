@@ -74,7 +74,10 @@ SelectResult OccluderSelection::Select(OccluderSource source, const OccluderInpu
         case OccluderSource::DepthHeuristic: {
             if (!has(in.normalizedDepth) || rankScratch.size() < n) break;
             const std::uint32_t m = Collect(in.candidate, rankScratch, [](std::size_t) { return true; });
-            const double want = std::ceil(static_cast<double>(std::clamp(params.depthFraction, 0.0f, 1.0f)) * m);
+            // The epsilon keeps a float fraction such as 0.4f (0.40000000596...)
+            // from rounding 0.4 * 5 up to 3.
+            const double want =
+                std::ceil(static_cast<double>(std::clamp(params.depthFraction, 0.0f, 1.0f)) * m - 1e-6);
             const std::uint32_t k = static_cast<std::uint32_t>(std::min<double>(want, m));
             auto nearer = [&](std::uint32_t a, std::uint32_t b) {
                 const float da = in.normalizedDepth[a], db = in.normalizedDepth[b];

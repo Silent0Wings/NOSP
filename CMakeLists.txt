@@ -3346,6 +3346,121 @@ if(NOSP_BUILD_TESTS)
     endif()
 endif()
 
+# ---- svm-curved-occlusion-split: U1 ----
+# U0 shared prerequisites + idea U1 (plan_svm_curved_occlusion_split.md; the
+# idea-19 Phase I modules are built here per that plan's §7 "Dependency risk").
+# nosp_svm_surface: thin dispatcher + one file per mode. Every
+# src/tools/svm_surface/Mode*.cpp is globbed in, so U2/U3/U4 modes register by
+# existing; a mode's extra library sources go in its owner's block BELOW this
+# one via target_sources(nosp_svm_surface PRIVATE ...). The U2-U4 library files
+# named in the plan are also picked up here when they exist.
+set(_nosp_svm_u1_core_sources
+    src/spatial/VisibilityIdBuffer.cpp
+    src/spatial/NearFarSplitScore.cpp
+    src/spatial/MeshWindingCheck.cpp
+    src/spatial/OcclusionSplitOracle.cpp
+    src/spatial/TriangleClusterSet.cpp
+    src/spatial/VisibilityLabelFile.cpp
+    src/spatial/ConditionalSurfaceField.cpp
+    src/spatial/BinnedSAHSplitter.cpp
+    src/spatial/ViewpointMetricProfiler.cpp
+    src/spatial/MeshSplitter.cpp
+    src/camera/OrbitRig.cpp
+    src/render/FrustumExtractor.cpp
+    ${NOSP_MESH_ASSET_SOURCES}
+)
+file(GLOB _nosp_svm_mode_sources CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/svm_surface/Mode*.cpp")
+# Isolated U1 trees (build-variants/svm-u1) can build without peer modes that
+# are still landing; the default (OFF) builds every mode.
+option(NOSP_SVM_SURFACE_U1_MODES_ONLY "nosp_svm_surface: only the U1 modes (labels, audit, eval)" OFF)
+if(NOSP_SVM_SURFACE_U1_MODES_ONLY)
+    list(FILTER _nosp_svm_mode_sources INCLUDE REGEX "/Mode(Labels|Audit|Eval)\\.cpp$")
+endif()
+add_executable(nosp_svm_surface
+    src/tools/SvmSurfaceMain.cpp
+    src/tools/svm_surface/Common.cpp
+    ${_nosp_svm_mode_sources}
+    ${_nosp_svm_u1_core_sources}
+    src/spatial/DatasetProvenance.cpp
+    src/neural/SurfaceCoefficientPredictor.cpp
+    src/neural/OnnxRuntimeBridge.cpp
+)
+foreach(_nosp_svm_peer IN ITEMS
+        src/spatial/SurfacePrunedQuery.cpp
+        src/spatial/CpuHiZ.cpp
+        src/spatial/OccluderSelection.cpp
+        src/spatial/DirectionalVisibilityEnvelope.cpp)
+    if(NOT NOSP_SVM_SURFACE_U1_MODES_ONLY AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_svm_peer}")
+        target_sources(nosp_svm_surface PRIVATE ${_nosp_svm_peer})
+    endif()
+endforeach()
+target_include_directories(nosp_svm_surface PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_svm_surface SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_svm_surface PRIVATE raylib)
+# The test block above leaves CMAKE_RUNTIME_OUTPUT_DIRECTORY at build/tests;
+# a tool belongs in build/bin next to nosp_datagen.
+set_target_properties(nosp_svm_surface PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+if(NOSP_HAVE_ONNXRUNTIME)
+    target_link_libraries(nosp_svm_surface PRIVATE onnxruntime)
+    target_compile_definitions(nosp_svm_surface PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+endif()
+
+if(NOSP_BUILD_TESTS)
+    # One executable per suite (each test file owns its main()).
+    foreach(_nosp_svm_suite IN ITEMS
+            visibility_id_buffer mesh_winding_check near_far_split_score exact_key_cut
+            triangle_cluster_set vis_label_file conditional_surface_field)
+        set(_nosp_svm_test_src "tests/spatial/test_${_nosp_svm_suite}.cpp")
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_svm_test_src}")
+            add_executable(nosp_${_nosp_svm_suite}_tests
+                ${_nosp_svm_test_src}
+                tests/NoAllocTestHarness.cpp
+                ${_nosp_svm_u1_core_sources}
+            )
+            target_include_directories(nosp_${_nosp_svm_suite}_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+            target_include_directories(nosp_${_nosp_svm_suite}_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+            target_link_libraries(nosp_${_nosp_svm_suite}_tests PRIVATE raylib)
+            add_test(NAME ${_nosp_svm_suite} COMMAND nosp_${_nosp_svm_suite}_tests)
+            set_tests_properties(${_nosp_svm_suite} PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        endif()
+    endforeach()
+
+    # surface_coefficient_predictor: the CTest script exports a small field to
+    # ONNX with the training venv, then runs the C++ parity / batching / no-alloc
+    # checks against it (skip code 77 without ONNX Runtime or the venv).
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_surface_coefficient_predictor.cpp")
+        add_executable(nosp_surface_coefficient_predictor_tests
+            tests/neural/test_surface_coefficient_predictor.cpp
+            tests/NoAllocTestHarness.cpp
+            ${_nosp_svm_u1_core_sources}
+            src/neural/SurfaceCoefficientPredictor.cpp
+            src/neural/OnnxRuntimeBridge.cpp
+        )
+        target_include_directories(nosp_surface_coefficient_predictor_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_surface_coefficient_predictor_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_surface_coefficient_predictor_tests PRIVATE raylib)
+        if(NOSP_HAVE_ONNXRUNTIME)
+            target_link_libraries(nosp_surface_coefficient_predictor_tests PRIVATE onnxruntime)
+            target_compile_definitions(nosp_surface_coefficient_predictor_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+        endif()
+        add_test(NAME surface_coefficient_predictor
+            COMMAND "${CMAKE_COMMAND}"
+                    "-DPY=${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+                    "-DEXE=$<TARGET_FILE:nosp_surface_coefficient_predictor_tests>"
+                    "-DREPO=${CMAKE_CURRENT_SOURCE_DIR}"
+                    "-DOUT=${CMAKE_BINARY_DIR}/svm_surface_fixture"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/surface_coefficient_predictor.cmake")
+        set_tests_properties(surface_coefficient_predictor PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 300)
+        nosp_register_onnx_test(surface_coefficient_predictor nosp_surface_coefficient_predictor_tests)
+    endif()
+endif()
+# ---- end U1 ----
+
 # ---- svm-curved-occlusion-split: U3 ----
 # Idea U3 (lossless SVM-ranked two-pass occlusion culling,
 # plan_svm_curved_occlusion_split.md Stage 1 Items 7-8, Stage 3 Items 11-12).
@@ -3390,6 +3505,12 @@ if(NOSP_BUILD_TESTS)
     add_test(NAME occluder_selection COMMAND nosp_occluder_selection_tests)
     set_tests_properties(occluder_selection PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
+# `occluders` / `bench_twopass` modes (src/tools/svm_surface/ModeOccluders.cpp):
+# the bench body has no main() (core glob), so it is linked into the tool here.
+# CpuHiZ.cpp and OccluderSelection.cpp are attached by the U1 block.
+if(TARGET nosp_svm_surface)
+    target_sources(nosp_svm_surface PRIVATE src/benchmark/TwoPassOcclusionBench.cpp)
+endif()
 # ---- end U3 ----
 
 # ---- svm-curved-occlusion-split: U4 ----
@@ -3408,6 +3529,49 @@ if(NOSP_BUILD_TESTS)
     add_test(NAME directional_visibility_envelope COMMAND nosp_directional_visibility_envelope_tests)
 endif()
 # ---- end U4 ----
+
+# ---- svm-curved-occlusion-split: U2 ----
+# Idea U2 (surface-pruned cluster-BVH query, plan_svm_curved_occlusion_split.md
+# Stage 1 Item 6, Stage 2 Items 7-8, Stage 3 Items 9-10).
+# src/spatial/SurfacePrunedQuery.cpp and src/benchmark/SurfaceCullRenderBench.cpp
+# are picked up by the core glob (the bench defines no main(); it runs as the
+# `bench` mode of nosp_svm_surface, next to the `query` mode in
+# src/tools/svm_surface/ModeQuery.cpp).
+if(NOSP_BUILD_TESTS)
+    add_executable(nosp_surface_pruned_query_tests
+        tests/spatial/test_surface_pruned_query.cpp
+        tests/NoAllocTestHarness.cpp
+        src/spatial/SurfacePrunedQuery.cpp
+        src/spatial/ConditionalSurfaceField.cpp
+        src/spatial/TriangleClusterSet.cpp
+        src/spatial/BinnedSAHSplitter.cpp
+        src/spatial/BruteForceIndex.cpp
+        src/camera/OrbitRig.cpp
+        src/render/FrustumExtractor.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    target_include_directories(nosp_surface_pruned_query_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_surface_pruned_query_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_surface_pruned_query_tests PRIVATE raylib)
+    add_test(NAME surface_pruned_query COMMAND nosp_surface_pruned_query_tests)
+    set_tests_properties(surface_pruned_query PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+# The query / bench modes need these library sources inside nosp_svm_surface,
+# whose U1 block may sit anywhere in this file: attach them at the end of the
+# directory (deferred), when the target is guaranteed to exist if it exists at all.
+function(_nosp_svm_surface_attach_u2)
+    if(TARGET nosp_svm_surface)
+        target_sources(nosp_svm_surface PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/SurfacePrunedQuery.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/SurfaceCullRenderBench.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/camera/OrbitRig.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/render/FrustumExtractor.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/tools/PowerStatusWin.cpp
+        )
+    endif()
+endfunction()
+cmake_language(DEFER CALL _nosp_svm_surface_attach_u2)
+# ---- end U2 ----
 
 # =============================================================================
 # Additive example fragments (plan_example_step_player_framework.md,
