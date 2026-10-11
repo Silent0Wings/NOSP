@@ -5,6 +5,7 @@
 // by construction) and shared with ComputePcaFrame (SplitFamily.cpp), which
 // until now carried a different copy without the scale-relative guards.
 
+#include <algorithm>
 #include <cmath>
 
 namespace nosp::spatial::detail {

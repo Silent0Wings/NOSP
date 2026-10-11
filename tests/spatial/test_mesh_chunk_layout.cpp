@@ -611,7 +611,7 @@ void TestCullUnionParity(const std::vector<Triangle>& bunny) {
             for (std::uint32_t i = 0; i < count; ++i) {
                 const std::uint32_t id = chunkIds[i];
                 if (stamp[id] == unionStamps) continue;
-                stamp[id] = unionStamps;
+                stamp[id] = static_cast<std::uint32_t>(unionStamps);
                 unionIds[unionCount++] = id;
             }
         }

@@ -47,8 +47,28 @@ class SecurityTests(unittest.TestCase):
     def test_stdlib_only(self):
         import ast
         import sys
-        stdlib = set(sys.stdlib_module_names)
         local = {"decisions", "interpret", "jobs", "sources", "server"}
+        if hasattr(sys, "stdlib_module_names"):
+            stdlib = set(sys.stdlib_module_names)
+        else:
+            # Python < 3.10 (CTest's interpreter is 3.9): a module is stdlib when it is
+            # built in or lives under the stdlib directory, outside site-packages.
+            import importlib.util
+            import sysconfig
+            stdlib_dir = Path(sysconfig.get_paths()["stdlib"]).resolve()
+
+            class _Stdlib:
+                def __contains__(self, top):
+                    if top in sys.builtin_module_names:
+                        return True
+                    spec = importlib.util.find_spec(top)
+                    if spec is None or spec.origin is None:
+                        return False
+                    if spec.origin in ("built-in", "frozen"):
+                        return True
+                    origin = Path(spec.origin).resolve()
+                    return stdlib_dir in origin.parents and "site-packages" not in origin.parts
+            stdlib = _Stdlib()
         for py in F.VIEWER.rglob("*.py"):
             tree = ast.parse(py.read_text(encoding="utf-8"))
             for n in ast.walk(tree):

@@ -78,6 +78,9 @@ option(NOSP_WARNINGS_AS_ERRORS "Treat first-party warnings as errors (/WX, -Werr
 add_library(nosp_warnings INTERFACE)
 if(MSVC)
     target_compile_options(nosp_warnings INTERFACE /W4 /permissive-)
+    # C4996 flags portable CRT calls (fopen, sscanf, strncpy, getenv) in favour of
+    # the MSVC-only *_s variants, which GCC/Clang lack; the portable calls stay.
+    target_compile_definitions(nosp_warnings INTERFACE _CRT_SECURE_NO_WARNINGS)
 else()
     target_compile_options(nosp_warnings INTERFACE -Wall -Wextra)
 endif()
@@ -3345,6 +3348,16 @@ foreach(_nosp_fp_tgt IN LISTS _nosp_first_party_targets)
     get_target_property(_nosp_fp_links "${_nosp_fp_tgt}" LINK_LIBRARIES)
     if(NOT _nosp_fp_links OR NOT "nosp_warnings" IN_LIST _nosp_fp_links)
         target_link_libraries("${_nosp_fp_tgt}" PRIVATE nosp_warnings)
+    endif()
+    # MSVC C4127 ("conditional expression is constant") fires on every CHECK() of a
+    # compile-time fact (sizeof, offsetof, constants), which the hand-rolled test
+    # macros do on purpose. Scoped to targets that compile tests/ sources; src/ code
+    # keeps C4127 through nosp_app and the tools.
+    if(MSVC)
+        get_target_property(_nosp_fp_srcs "${_nosp_fp_tgt}" SOURCES)
+        if(_nosp_fp_srcs MATCHES "(^|;|/)tests/")
+            target_compile_options("${_nosp_fp_tgt}" PRIVATE /wd4127)
+        endif()
     endif()
     list(APPEND _nosp_warn_attached "${_nosp_fp_tgt}")
 endforeach()

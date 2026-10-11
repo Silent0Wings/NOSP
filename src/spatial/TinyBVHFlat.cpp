@@ -1,6 +1,15 @@
 #include "nosp/spatial/TinyBVHFlat.hpp"
 
+// MSVC raises C4702 (unreachable code) inside tinybvh from the optimizer,
+// which /external:W0 does not cover; silence it for the vendored code only.
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4702)
+#endif
 #include "tinybvh/tiny_bvh.h" // interface only; implementation in TinyBVHImpl.cpp
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
 
 #include <cmath>
 #include <limits>

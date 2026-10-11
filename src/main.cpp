@@ -25,9 +25,9 @@ int main() {
 
     // Initialize 3D Camera
     Camera3D camera{};
-    camera.position = (Vector3){ 6.0f, 6.0f, 6.0f };
-    camera.target = (Vector3){ 0.0f, 0.0f, 0.0f };
-    camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };
+    camera.position = Vector3{ 6.0f, 6.0f, 6.0f };
+    camera.target = Vector3{ 0.0f, 0.0f, 0.0f };
+    camera.up = Vector3{ 0.0f, 1.0f, 0.0f };
     camera.fovy = 45.0f;
     camera.projection = CAMERA_PERSPECTIVE;
 
@@ -63,7 +63,7 @@ int main() {
         UpdateCamera(&camera, CAMERA_ORBITAL);
 
         BeginDrawing();
-        ClearBackground((Color){ 18, 20, 24, 255 });
+        ClearBackground(Color{ 18, 20, 24, 255 });
 
         BeginMode3D(camera);
         // Draw scene grid and origin axes
@@ -78,14 +78,14 @@ int main() {
             DrawBoundingBox(sampleBox, GREEN);
 
             // Draw simulated partition split plane (Y-axis split)
-            DrawCubeWires((Vector3){ 0.0f, 0.5f, 0.0f }, 3.0f, 0.02f, 3.0f, (Color){ 255, 165, 0, 200 });
+            DrawCubeWires(Vector3{ 0.0f, 0.5f, 0.0f }, 3.0f, 0.02f, 3.0f, Color{ 255, 165, 0, 200 });
         }
         EndMode3D();
 
         // 2D Telemetry HUD
         if (showHud) {
-            DrawRectangle(20, 20, 420, 210, (Color){ 28, 32, 40, 230 });
-            DrawRectangleLines(20, 20, 420, 210, (Color){ 60, 68, 85, 255 });
+            DrawRectangle(20, 20, 420, 210, Color{ 28, 32, 40, 230 });
+            DrawRectangleLines(20, 20, 420, 210, Color{ 60, 68, 85, 255 });
 
             DrawText("NOSP SPATIAL PARTITION BENCHMARK", 35, 35, 16, RAYWHITE);
             DrawText(TextFormat("Active Backend [TAB]: %s", backendNames[activeBackendIndex]), 35, 65, 14, SKYBLUE);

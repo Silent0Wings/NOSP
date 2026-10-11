@@ -38,15 +38,19 @@
 // -Wmissing-field-initializers name here (raymath.h `{ 0 }` aggregate inits);
 // group names alone do not suppress it. The shield covers only the includes,
 // while demo code compiles under the normal warning set.
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wall"
 #pragma GCC diagnostic ignored "-Wextra"
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#endif
 #include "nosp/render/ViewerPresets.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "raylib.h"
 #include "raymath.h"
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
 
 using nosp::render::IViewerPreset;
 using nosp::render::TelemetryMetrics;

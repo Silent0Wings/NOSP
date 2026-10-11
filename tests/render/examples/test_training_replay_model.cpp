@@ -178,7 +178,11 @@ int main(int argc, char** argv) {
     // =======================================================================
     // A bound run with a real per-epoch series and matching predictions
     // =======================================================================
-    {
+    // .ignore/training_runs/ is git-ignored, so a fresh clone has no such run: a
+    // missing directory is reported as SKIP, not as a failure of the replay code.
+    if (!std::filesystem::is_directory(kRunWithSeries)) {
+        std::printf("SKIP real-run block: %s not present (git-ignored local data)\n", kRunWithSeries);
+    } else {
         TrainingReplayModel model;
         CHECK(model.SetRunDirectory(kRunWithSeries));
         CHECK(model.SetMesh(std::move(mesh.mesh), mesh.path));

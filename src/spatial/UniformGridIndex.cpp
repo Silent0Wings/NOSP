@@ -64,11 +64,15 @@
 // the include dir SYSTEM). Push/pop bounds the include only; our code below —
 // and the library instantiations it triggers — compile under the normal
 // warning set.
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wall"
 #pragma GCC diagnostic ignored "-Wextra"
+#endif
 #include <spatial/sparse_spatial_hash.hpp>
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
 
 // Placement customisation: bucket every box by its CENTRE (see the padded-cell
 // parity proof at the top of this file). Specialisation must precede the first

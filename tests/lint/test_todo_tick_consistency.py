@@ -83,8 +83,9 @@ def test_detector_catches_a_seeded_violation():
 if __name__ == "__main__":
     if "--write-baseline" in sys.argv:
         rows = current_violations()
-        BASELINE.write_text("# backlog-tick-consistency-lint baseline: may only shrink\n"
-                            + "\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+        # write_bytes keeps LF endings; write_text(newline=) needs Python 3.10 and CTest runs 3.9.
+        BASELINE.write_bytes(("# backlog-tick-consistency-lint baseline: may only shrink\n"
+                              + "\n".join(rows) + "\n").encode("utf-8"))
         print(f"wrote {len(rows)} baseline rows to {BASELINE}")
         sys.exit(0)
     failures = 0
