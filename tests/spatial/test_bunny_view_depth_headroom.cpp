@@ -707,7 +707,8 @@ struct ContrastRun {
 ///    is built (pass 1), then the top-quartile threshold is derived from it --
 ///    the same ordering the bunny methodology uses.
 ContrastRun RunContrastMesh(const std::string& relativePath, const std::string& name,
-                            const BuildConfig& cfg, BuildArena& arena) {
+                            const BuildConfig& cfg, BuildArena& arena,
+                            int poses = kContrastPoses) {
     ContrastRun run;
     run.name = name;
     run.path = relativePath;
@@ -735,8 +736,8 @@ ContrastRun RunContrastMesh(const std::string& relativePath, const std::string& 
     const float viewSize = halfDiag / radius;   // grid covers the mesh, ~1/1.5
     run.viewSize = viewSize;
 
-    const std::vector<Camera3D> cameras = MakeAuditCameras(box, kContrastPoses);
-    CHECK(cameras.size() == static_cast<std::size_t>(kContrastPoses));
+    const std::vector<Camera3D> cameras = MakeAuditCameras(box, poses);
+    CHECK(cameras.size() == static_cast<std::size_t>(poses));
 
     // --- pass 1: depth complexity, brute force, NO tree exists yet -----------
     std::vector<std::vector<Ray>> raysPerPose;
@@ -1864,6 +1865,23 @@ int main() {
     PrintMeshSummary(sumBunny);
     PrintMeshSummary(sumElong);
     PrintMeshSummary(sumHigh);
+
+    // Opt-in extra mesh through the same contrast methodology, e.g. the Stanford
+    // Dragon (external/3d/DRAGON.md): NOSP_EXTRA_CONTRAST_MESH=<repo-relative OBJ>,
+    // NOSP_EXTRA_CONTRAST_POSES=<n> (default 48, the bunny's pose count).
+    // Printed only; the default run and its published reports are unchanged.
+    if (const char* extra = std::getenv("NOSP_EXTRA_CONTRAST_MESH"); extra != nullptr && *extra != '\0') {
+        int extraPoses = 48;
+        if (const char* n = std::getenv("NOSP_EXTRA_CONTRAST_POSES"); n != nullptr && std::atoi(n) > 0) {
+            extraPoses = std::atoi(n);
+        }
+        const ContrastRun extraRun = RunContrastMesh(extra, "extra", cfg, arena, extraPoses);
+        if (extraRun.loaded) {
+            PrintMeshSummary(SummarizeMesh("extra", extra, extraRun.path, extraRun.resolved,
+                                           extraRun.triangles, extraRun.viewSize, extraRun.results,
+                                           extraRun.complexityThreshold));
+        }
+    }
 
     // Compact Done-when data block: view-aligned vs the BEST world-axis root
     // (tuned), per mesh, on BOTH metrics. Positive = view-aligned better.

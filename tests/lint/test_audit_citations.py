@@ -96,8 +96,9 @@ def test_detector_catches_seeded_citations():
 if __name__ == "__main__":
     if "--write-baseline" in sys.argv:
         rows = current_broken()
-        BASELINE.write_text("# audit-citation-lint baseline: may only shrink\n" + "\n".join(rows) + "\n",
-                            encoding="utf-8", newline="\n")
+        # write_bytes keeps LF endings; write_text(newline=) needs Python 3.10 and CTest runs 3.9.
+        BASELINE.write_bytes(("# audit-citation-lint baseline: may only shrink\n"
+                              + "\n".join(rows) + "\n").encode("utf-8"))
         print(f"wrote {len(rows)} baseline rows to {BASELINE}")
         sys.exit(0)
     failures = 0

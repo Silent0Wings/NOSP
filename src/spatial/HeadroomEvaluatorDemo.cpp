@@ -8,13 +8,17 @@
 #include <random>
 
 // Vendored Raylib headers
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wall"
 #pragma GCC diagnostic ignored "-Wextra"
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#endif
 #include "raylib.h"
 #include "raymath.h"
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
 
 using nosp::spatial::HeadroomEvaluator;
 using nosp::spatial::HeadroomMetrics;
@@ -170,13 +174,13 @@ void DrawPlot(const DemoState& state) {
     Vector2 sahStart = ToScreen(0.0f, gt.sahCost);
     Vector2 sahEnd = ToScreen(1.0f, gt.sahCost);
     DrawLineV(sahStart, sahEnd, RED);
-    DrawText("C_SAH", px + pw + 5, sahStart.y - 10, 15, RED);
+    DrawText("C_SAH", px + pw + 5, static_cast<int>(sahStart.y) - 10, 15, RED);
 
     // Mark C_opt (if on this axis)
     if (gt.optAxis == state.focusAxis) {
         Vector2 optPos = ToScreen(gt.optOffset, gt.optCost);
         DrawCircleV(optPos, 5, GREEN);
-        DrawText("C_opt", optPos.x - 20, optPos.y + 10, 15, GREEN);
+        DrawText("C_opt", static_cast<int>(optPos.x) - 20, static_cast<int>(optPos.y) + 10, 15, GREEN);
     }
 
     // Mark C_pred (if on this axis)
@@ -184,7 +188,7 @@ void DrawPlot(const DemoState& state) {
         float predCost = HeadroomEvaluator::LookupCandidateCost(gt.candidateCosts, pred.axis, pred.offset);
         Vector2 predPos = ToScreen(pred.offset, predCost);
         DrawCircleV(predPos, 5, ORANGE);
-        DrawText("C_pred", predPos.x - 20, predPos.y - 25, 15, ORANGE);
+        DrawText("C_pred", static_cast<int>(predPos.x) - 20, static_cast<int>(predPos.y) - 25, 15, ORANGE);
     }
 }
 

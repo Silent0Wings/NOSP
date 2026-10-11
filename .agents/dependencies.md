@@ -28,7 +28,7 @@
 | Asset Name | Path | Format | Vertices / Triangles | Provenance / Notes |
 |---|---|---|---|---|
 | **Stanford Bunny** | `external/3d/bunny.obj.txt` | ASCII OBJ | 2,503 / 4,968 | **Canonical project mesh**. Loaded directly as OBJ (ignores `.txt` extension). Center $\approx (-0.016, 0.110, -0.005)$, $R \approx 0.1247$. SHA-256: `e4bfe098950c61c4...` |
-| **Dragon** (Planned) | `assets/models/dragon.obj` | ASCII OBJ | High complexity | High depth-complexity stress test for spatial culling. |
+| **Stanford Dragon** | `external/3d/dragon_res{1..4}.obj.txt` | ASCII OBJ | 5,205 / 11,102 (res4) up to 437,645 / 871,414 (res1) | High depth-complexity stress test. Git-ignored: install with `python scripts/fetch_dragon.py` (npm `stanford-dragon@1.1.1`, SHA-256 pinned); see `external/3d/DRAGON.md`. |
 | **Diagonal Band Scene** | Procedural / `SceneGenerator` | Multi-instance | Variable ($1\text{k} - 100\text{k}$) | Synthetic non-orthogonal scene designed to test PCA-oriented splits. |
 
 ---

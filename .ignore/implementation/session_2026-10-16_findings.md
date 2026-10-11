@@ -914,17 +914,26 @@ The owner chose to freeze the collection grid near plane and wire everything els
 - **Result:** Debug 147/147.
 - **Nesting guard, red half:** `build_nesting_guard_death` nests a real build through a test-only hook, appended last in the .cpp and compiled only into that target. `cmake/scripts/expect_abort.cmake` requires a non-zero abort plus the guard's message. It passes, and a mutation without the outer guard fails it.
 - **Owner decision 2026-10-19:** a Debug pass is mandatory when a change touches assert / NDEBUG code or a debug-only guard. Written into `.agents/execute_prompt.md` Step 3 item 4.
-- **Still open (owner):** the guard's `unverifiable-grids` / `release-policy` items.
+- **Still open (owner):** the guard's `unverifiable-grids` / `release-policy` items. **Resolved in §6.60.**
 
 ### 6.60 Owner decisions 2026-10-19
 - **Coherence guard:** keep the silent accept for unverifiable grids, and keep the check debug-only. `coherence-guard-policy-review` is closed.
 - **Mirror ticks:** `model1-generalizer`, `view-aligned-depth-slicing` and `warning-levels-unenforced-and-msvc-unverified` are reopened in todo.md, so todo.md and the domain files agree. `mirror-tick-mismatch-owner-closes` is closed.
+- **Status of the three reopened entries (re-checked later):** none can be closed from the evidence; each has a concrete blocker, not just a missing tick.
+  - `model1-generalizer`: owner-frozen (2026-10-09); `acceptance-on-corrected-labels` FAILS on the bunny (axis accuracy 0.81 ± 0.016; multidist 0.68, worse than the best constant cell on 6/6 runs). Blocked on `renormalize-masked-term` + `choose-normalized-scale`, then an owner unfreeze.
+  - `view-aligned-depth-slicing`: all six sub-tasks done, but Done-when criterion 3 is measured UNMET (−4.13 % vs the ≥ 15 % target on high-depth-complexity bunny views). Closing needs a new result or an owner decision to re-scope the criterion.
+  - `warning-levels-unenforced-and-msvc-unverified`: GCC half met. A first MSVC `/W4 /WX` build ran on a second machine (MSVC 14.44): 224 failed TUs, recorded under `msvc-toolchain-pass`. It does not verify the branch because that clone lacks the git-ignored `external/` (vendored headers, ONNX Runtime), but it found code-level MSVC issues (missing `<algorithm>` in `SymmetricEigen3.hpp`, C4100/C4068/C4996, an incomplete-type delete in the no-ORT `OnnxRuntimeBridge`). Next: restore `external/` (`scripts/setup_dependencies.ps1`; tinybvh is not covered by it), fix, re-run.
+- **Lint run on that machine (ctest -L lint, CTest Python 3.9):** 16/20 pass, including `todo_tick_consistency_lint` and `audit_citation_lint`. `viewer_unit` failed because `test_viewer_security.py` used `sys.stdlib_module_names` (Python 3.10+); it now falls back to a spec-origin check on older interpreters (verified: stdlib modules accepted; `pip`, `win32api` and unknown modules rejected), and passes. The other 4 are environmental: `examples_manifest_lint` / `examples_manifest_deterministic` / `dashboard_launcher` need the example executables (blocked by the missing `external/`), and `playground_integrity_selftest` flags on-disk verdicts that predate the current flow code (needs a playground re-run, owner go).
 
 ### 6.61 Corrections: a premature close and a broken entry structure
 - **`int8-model2-artifacts-stale` reopened** (both files). I had closed it from the todo.md copy without reading the master's sub-tasks.
   - **Decoded identity FAILS:** on the 32 seed-0 inputs, the decoded label matches fp32 on 28/32 (dynamic) and 18/32 (static), although both pass the 1 % rel_err gate.
   - The report is not labelled `binding: UNBOUND`.
   - Delete vs a stricter gate is the owner's decision.
+- **`int8-model2-artifacts-stale` closed (owner chose delete).** Commit `adaceea` removed `assets/neural/int8/` (both INT8 graphs and `quantization_report.json`).
+  - **Consumers re-checked:** no reference to `assets/neural/int8` remains outside the backlog and plans; `quantize_onnx.py` names it only as its default `--out-dir`.
+  - **Regeneration:** `python tools/training/quantize_onnx.py --models nosp_model2_lut.onnx --mode both --out-dir assets/neural/int8`. A regenerated set must pass the decoded-identity check (`(axis, round(offset*50))` equal to fp32 on all 32 samples) and state `binding: UNBOUND` until the fp32 graph is bound.
+  - Ticked in both `todo.md` and the master `todo_models_ml.md`. Its three open sub-tasks are resolved as done or moot, so the tick-consistency lint stays clean.
 - **Entry structure:** my inserts had split `integrity-relink-not-flagged-observation` from its sub-tasks, so its "Reproduce: relink …" sub-task showed under `stale-build-variants-trees`. Fixed by moving the 4 inserted entries below the parent's sub-lines.
 - **Tick-consistency scan:** 66 parents in 7 todo files are `[x]` with open sub-tasks (todo.md 50). This feeds `backlog-tick-consistency-lint`.
 
@@ -939,7 +948,10 @@ The owner chose to freeze the collection grid near plane and wire everything els
 - CTest `audit_citation_lint` checks every file and line citation in `audits/*.md`.
 - 635 citations in 61 audits; 30 raw misses became 18 genuine ones after resolving the paths audits use relative to `tools/training/` and to idea folders, and accepting directories (`.venv`).
 - The 18 (moved or deleted files, 2 lines past EOF, the fabricated `e12_backend_comparison.cpp`) are baselined, so new audits must cite cleanly.
-- Proven both ways. The lint suite passes 20/20.
+- Proven both ways. The lint suite passed 20/20 before `adaceea`; see the correction below.
+- **Correction:** the same commit `adaceea` deleted `assets/neural/int8/` and `ReportExporter.{hpp,cpp}`, which 3 older audits cite, so `audit_citation_lint` failed at HEAD with 4 new misses. They are deleted-on-purpose files, so they are baselined (18 -> 22 rows).
+  - `--write-baseline` in both ratchet lints crashed (`write_text(newline=)` needs Python 3.10; CTest's `Python3_EXECUTABLE` is 3.9). Both now use `write_bytes`. The regenerated tick baseline is unchanged (63 rows).
+  - Both lints pass when run directly with that same 3.9 interpreter. `build/` predates `adaceea` (neither lint is registered there, and its example-manifest lints fail on missing executables), so a reconfigure + build is needed before `ctest -L lint` covers them.
 
 ### 6.64 `ctest-rewrites-tracked-benchmark-artifacts` closed
 - `test_bunny_view_depth_headroom.cpp` wrote 3 published reports into `.ignore/benchmark_results/` on every CTest run. It had happened during the 2026-10-18 Debug pass, with identical content.

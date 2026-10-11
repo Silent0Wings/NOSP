@@ -62,12 +62,16 @@
 // the "-Wextra" group ignore does not cover a flag the command line enabled
 // explicitly. The shield covers only the include; our code and the
 // instantiations it triggers compile under the normal warning set.
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wall"
 #pragma GCC diagnostic ignored "-Wextra"
 #pragma GCC diagnostic ignored "-Wsign-compare"
+#endif
 #include <orthotree/octree.h>
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
 
 namespace nosp::spatial {
 namespace {

@@ -24,8 +24,10 @@
 // Vendored raylib headers use `= { 0 }` aggregate inits that trip
 // -Wmissing-field-initializers under -Wextra. Silence that diagnostic for the
 // include region only; this translation unit's own code stays fully checked.
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#endif
 
 #include "nosp/Core.hpp"
 #include "nosp/render/InstancedRenderer.hpp"
@@ -35,7 +37,9 @@
 #include "raylib.h"
 #include "raymath.h"
 
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -128,8 +132,8 @@ FrustumPlane MakePlane(float a, float b, float c, float d) {
 /// view matrix; raylib's MatrixMultiply(a, b) applies a first, then b.
 Frustum FrustumFromCamera(const Camera3D& cam) {
     const Matrix view = GetCameraMatrix(cam);  // world -> view
-    const Matrix proj = MatrixPerspective(static_cast<double>(cam.fovy) * DEG2RAD,
-                                          static_cast<double>(kAspect),
+    const Matrix proj = MatrixPerspective(cam.fovy * DEG2RAD,
+                                          kAspect,
                                           kNearPlane, kFarPlane);
     const Matrix m = MatrixMultiply(view, proj); // view applied first, then projection
 

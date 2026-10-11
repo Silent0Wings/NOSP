@@ -50,14 +50,18 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "NeuralIndexDemoScene.hpp"
 
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wall"
 #pragma GCC diagnostic ignored "-Wextra"
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#endif
 #include "raylib.h"
 #include "raymath.h"
 #include "rlgl.h"
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
 
 #include <algorithm>
 #include <charconv>

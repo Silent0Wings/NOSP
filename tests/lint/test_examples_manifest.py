@@ -87,7 +87,8 @@ STALE_HARD_CODED_COUNTS = (
 )
 
 CMAKE_COMMENT_RE = re.compile(r"#[^\n]*")
-SMOKE_TEST_RE = re.compile(r'add_test\(\s*"?smoke_([A-Za-z0-9_.\-]+)"?')
+# CTest writes the name bare, quoted, or (newer CMake) as a bracket argument [=[name]=].
+SMOKE_TEST_RE = re.compile(r'add_test\(\s*(?:"|\[=*\[)?smoke_([A-Za-z0-9_.\-]+)')
 CACHE_TEST_OPTION_RE = re.compile(r"^NOSP_BUILD_TESTS:BOOL=(ON|OFF)$", re.MULTILINE)
 
 

@@ -59,11 +59,24 @@
 // noise cannot leak into this TU (CMake also marks the include dir SYSTEM).
 // The shield covers only the include; our code and the instantiations it
 // triggers compile under the normal warning set.
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wall"
 #pragma GCC diagnostic ignored "-Wextra"
+#endif
+// MSVC raises C4702 (unreachable code) inside bvh/v2 from the optimizer,
+// which /external:W0 does not cover; silence it for the vendored code only.
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4702)
+#endif
 #include <bvh/v2/binned_sah_builder.h>
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
 
 namespace nosp::spatial {
 namespace {
