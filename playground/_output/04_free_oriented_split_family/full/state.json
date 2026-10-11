@@ -1,18 +1,18 @@
 {
-  "fingerprint": "4220674d55aea8c3",
+  "fingerprint": "d49ca1881cd7fcaf",
   "stages": {
     "dataset": {
       "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds"
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds"
       },
-      "seconds": 1440.9,
+      "seconds": 942.8,
       "metrics": {},
-      "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-      "finished_utc": "2026-10-18T00:15:53+00:00",
+      "code_sha256": "b02853ca8becdc7ba17ae41b2b0a1dc6466a7a569f972f62eb38edd2b508acbe",
+      "finished_utc": "2026-10-11T09:31:46+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
-          "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
+          "sha256": "5f4fd416d4c260aff69999853c96b4368acd62e9f43b7036d2fb277047fc41d9",
           "stage": "dataset"
         }
       ]
@@ -28,16 +28,16 @@
           "caveat_frac": 0.05
         }
       },
-      "seconds": 93.3,
+      "seconds": 32.4,
       "metrics": {
         "ordering_mismatch_mean_frac": 0.00998
       },
-      "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-      "finished_utc": "2026-10-18T00:17:27+00:00",
+      "code_sha256": "b02853ca8becdc7ba17ae41b2b0a1dc6466a7a569f972f62eb38edd2b508acbe",
+      "finished_utc": "2026-10-11T09:32:18+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
-          "sha256": "2be3058e4eb39666f8c2a5fc9ed15d7ea64b928350fd069a8504c224c2866fc3",
+          "sha256": "4b93dfd39fb9970fe8c74cee7aa873ebfbf33953e790dae3f0fb4e759b4491ab",
           "stage": "ordering_residual"
         }
       ]
@@ -51,8 +51,8 @@
         "g1_mean_headroom_pct": 0.9691,
         "g1_pooled_headroom_pct": 1.2154
       },
-      "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-      "finished_utc": "2026-10-18T00:17:27+00:00",
+      "code_sha256": "b02853ca8becdc7ba17ae41b2b0a1dc6466a7a569f972f62eb38edd2b508acbe",
+      "finished_utc": "2026-10-11T09:32:18+00:00",
       "binaries": []
     }
   }

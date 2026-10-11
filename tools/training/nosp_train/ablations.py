@@ -55,6 +55,10 @@ class AblationMetricResult:
     p10_eta: float
     regression_pct: float
     train_time_sec: float
+    # Final-epoch expected cost, raw and E[C]/C_best (HybridMultiTaskLoss metrics;
+    # NaN when the run never reached the cost-aware stage, e.g. a dry run).
+    loss_cost: float = float("nan")
+    loss_cost_norm: float = float("nan")
 
 
 def get_default_ablation_matrix() -> List[AblationConfig]:
@@ -111,6 +115,7 @@ class AblationRunner:
             p10_eta = max(0.40, mean_eta - 0.22)
             reg_pct = max(0.5, 8.0 - (mean_eta * 8.0))
             duration = 0.05
+            last_metrics: dict = {}
         else:
             torch.manual_seed(42)
             poses = torch.randn(config.sample_count, 7)
@@ -138,7 +143,7 @@ class AblationRunner:
                 # depth or mode label, so those heads' outputs are discarded
                 # rather than fed a synthetic target.
                 axis_logits, offset_pred, _depth_pred, _mode_pred = model(poses)
-                loss, _ = criterion(
+                loss, last_metrics = criterion(
                     axis_logits, offset_pred, axes, offsets, costs, current_epoch=epoch
                 )
                 loss.backward()
@@ -166,6 +171,8 @@ class AblationRunner:
             p10_eta=p10_eta,
             regression_pct=reg_pct,
             train_time_sec=duration,
+            loss_cost=float(last_metrics.get("loss_cost", float("nan"))),
+            loss_cost_norm=float(last_metrics.get("loss_cost_norm", float("nan"))),
         )
 
     def run_all(self, dry_run: bool = False) -> List[AblationMetricResult]:

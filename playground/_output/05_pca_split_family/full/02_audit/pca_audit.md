@@ -1,6 +1,6 @@
 # 05_pca_split_family - PCA headroom audit (G1, full run)
 
-dataset: `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds`  
+dataset: `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds`  
 views: 6000 (6000 with a valid family-4 oracle)  
 frame stability (min eigen gap / l0; recomputed from the mesh): **0.1751** (eigenvalues 0.002398, 0.001155, 0.0007353)  
 

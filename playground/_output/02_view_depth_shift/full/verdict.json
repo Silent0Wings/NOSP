@@ -11,19 +11,19 @@
     "g1_pooled_headroom_pct": -2.5949
   },
   "mode": "full",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-view_depth_view-depth-range_cameratofar_view-depth-steps_64.nospds",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-view_depth_view-depth-range_cameratofar_view-depth-steps_64.nospds",
   "report": null,
   "detail": "stopped early: G1: mean wide-band view-depth headroom -2.244 % < 1.0 %; nothing to learn",
-  "finished_utc": "2026-10-18T00:28:08+00:00",
+  "finished_utc": "2026-10-11T09:10:19+00:00",
   "provenance": {
-    "flow_sha256": "5b661850be7529185e9a3b5444003e47683aa94c64972ac9501e58f6ea6ce0e3",
-    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "18e344b67d0c8f1fefaddc6a784d5f40225c99a9",
+    "flow_sha256": "2bea45e7756180bb30e4059cc637d798121212352d131e7246d523a45a0d0ce4",
+    "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
+    "git_commit": "adaceea11266ec3561b67bafbb9912f2ada8dd50",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_datagen.exe",
-        "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
+        "sha256": "5f4fd416d4c260aff69999853c96b4368acd62e9f43b7036d2fb277047fc41d9",
         "stage": "dataset"
       }
     ],
@@ -31,26 +31,26 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "0cb5f6d0eeb1d4239771555bba8575f932897b2a62b83ab89ab557fef9efa576",
-        "finished_utc": "2026-10-18T00:28:07+00:00"
+        "code_sha256": "8f844d5609c27dbb7436e9ab524630e573a1c2c9e4d21ee283ac26a3720ec4fa",
+        "finished_utc": "2026-10-11T09:10:19+00:00"
       },
       {
         "name": "precheck",
         "status": "ran",
-        "code_sha256": "0cb5f6d0eeb1d4239771555bba8575f932897b2a62b83ab89ab557fef9efa576",
-        "finished_utc": "2026-10-18T00:28:07+00:00"
+        "code_sha256": "8f844d5609c27dbb7436e9ab524630e573a1c2c9e4d21ee283ac26a3720ec4fa",
+        "finished_utc": "2026-10-11T09:10:19+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "0cb5f6d0eeb1d4239771555bba8575f932897b2a62b83ab89ab557fef9efa576",
-        "finished_utc": "2026-10-18T00:28:07+00:00"
+        "code_sha256": "8f844d5609c27dbb7436e9ab524630e573a1c2c9e4d21ee283ac26a3720ec4fa",
+        "finished_utc": "2026-10-11T09:10:19+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
-        "code_sha256": "0cb5f6d0eeb1d4239771555bba8575f932897b2a62b83ab89ab557fef9efa576",
-        "finished_utc": "2026-10-18T00:28:07+00:00"
+        "code_sha256": "8f844d5609c27dbb7436e9ab524630e573a1c2c9e4d21ee283ac26a3720ec4fa",
+        "finished_utc": "2026-10-11T09:10:19+00:00"
       }
     ],
     "gate_spec": {
