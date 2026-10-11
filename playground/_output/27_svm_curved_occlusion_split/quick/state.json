@@ -1,0 +1,80 @@
+{
+  "fingerprint": "6b65994068cd74bd",
+  "stages": {
+    "labels": {
+      "outputs": {
+        "label_dirs": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\01_labels\\bunny",
+          "dragon_res4": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\01_labels\\dragon_res4"
+        }
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "ceb5497dc653098b411946fe768e91c764505ded42393be3d4dd218dae3f10a6",
+      "finished_utc": "2026-10-11T11:55:19+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/svm-u1/bin/nosp_svm_surface.exe",
+          "sha256": "877573e8b368b352e09205c9f2dfd03397fca3f7886f95540a34a1380680a08f",
+          "stage": "labels"
+        }
+      ]
+    },
+    "audit": {
+      "outputs": {
+        "g1c_rows": [
+          {
+            "unit": "bunny",
+            "median_delta_pp": 1.64090516,
+            "median_P_curve": 0.00221286062,
+            "p95_P_curve": 0.002437338,
+            "p99_P_curve": 0.00245226505,
+            "median_S_curve_view": 0.0455293041,
+            "median_S_plane": 0.0208798302,
+            "median_S_ceil": 0.450283214
+          },
+          {
+            "unit": "dragon_res4",
+            "median_delta_pp": 14.2298281,
+            "median_P_curve": 0.00217601424,
+            "p95_P_curve": 0.00243403588,
+            "p99_P_curve": 0.00245047922,
+            "median_S_curve_view": 0.175811283,
+            "median_S_plane": 0.0319166286,
+            "median_S_ceil": 0.662785619
+          }
+        ],
+        "g1c_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\02_audit\\g1c_summary.md"
+      },
+      "seconds": 12.2,
+      "metrics": {
+        "g1c_delta_pp_bunny": 1.64090516,
+        "g1c_delta_pp_dragon_res4": 14.2298281
+      },
+      "code_sha256": "ceb5497dc653098b411946fe768e91c764505ded42393be3d4dd218dae3f10a6",
+      "finished_utc": "2026-10-11T11:55:32+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/svm-u1/bin/nosp_svm_surface.exe",
+          "sha256": "877573e8b368b352e09205c9f2dfd03397fca3f7886f95540a34a1380680a08f",
+          "stage": "audit"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "train_dirs": {
+          "bunny/cap/s1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\bunny_cap_s1337",
+          "bunny/wedge/s1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\bunny_wedge_s1337",
+          "dragon_res4/cap/s1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\dragon_res4_cap_s1337",
+          "dragon_res4/wedge/s1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\03_train\\dragon_res4_wedge_s1337"
+        }
+      },
+      "seconds": 12.8,
+      "metrics": {},
+      "code_sha256": "ceb5497dc653098b411946fe768e91c764505ded42393be3d4dd218dae3f10a6",
+      "finished_utc": "2026-10-11T11:55:44+00:00",
+      "binaries": []
+    }
+  }
+}

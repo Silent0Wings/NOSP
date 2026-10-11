@@ -1,0 +1,27 @@
+{
+  "tool": "nosp_svm_surface labels",
+  "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external\\3d\\dragon_res4.obj.txt",
+  "meshSha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313",
+  "triangles": 11102,
+  "clusters": 174,
+  "views": 48,
+  "resolution": 128,
+  "seed": 1337,
+  "frameRadius": 0.132238239,
+  "meanFrontFacingFraction": 0.475871465,
+  "meanZeroPixelFrontFacingFraction": 0.677128964,
+  "meanCoveredPixels": 2093.60417,
+  "threads": 16,
+  "seconds": 0.1137576,
+  "smoke": false,
+  "winding": {
+    "consistent": true,
+    "outward": true,
+    "flipped": 332,
+    "boundaryEdges": 0,
+    "nonManifoldEdges": 803,
+    "components": 631,
+    "degenerateFaces": 0,
+    "signedVolume": 0.00048274295
+}
+}

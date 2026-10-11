@@ -1,0 +1,36 @@
+{
+  "mode": "conditional",
+  "labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\quick\\01_01_labels\\dragon_res4\\labels_cluster.nospvis",
+  "D": 64,
+  "sigma_x": 0.15,
+  "sigma_omega": 0.35,
+  "sigma_rho": 0.5,
+  "rff_seed": 2026,
+  "reg": 0.001,
+  "kappa": 1.0,
+  "objective": "squared hinge + L2",
+  "labels_crc32": 3620022613,
+  "samples": 6190,
+  "train_loss": [
+    0.7890107307430765,
+    0.7642821604287445,
+    0.7458360519768634
+  ],
+  "split": "cap",
+  "seed": 1337,
+  "tau": -0.6125235472220597,
+  "val_median_P": 0.0,
+  "val_p95_P": 0.014693556836039807,
+  "val_p99_P": 0.016767941330539545,
+  "val_median_auc": 0.7320047011052484,
+  "epochs": 3,
+  "batch": 8192,
+  "lr": 0.01,
+  "budget": 0.0025,
+  "split_sizes": {
+    "train": 36,
+    "val": 4,
+    "test": 8
+  },
+  "seconds": 1.0575094999999999
+}

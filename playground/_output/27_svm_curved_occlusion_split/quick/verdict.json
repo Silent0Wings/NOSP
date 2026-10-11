@@ -1,0 +1,177 @@
+{
+  "idea": "27_svm_curved_occlusion_split",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "G1c (02_audit, early stop): on every mesh (bunny and dragon_res4) the per-view curved fit must beat the planar depth oracle by >= 10 pp median S_ff at B = 0.0025 with median P <= B, p95 P <= 0.02, p99 P <= 0.05 and median S_ff >= 0.15, else FAIL (exit 4, nothing to learn over a plane). G2c (10_summary): PASS when every mesh x split x seed run of the deployed field has median P <= 0.0025, p95 P <= 0.02, p99 P <= 0.05, median S_ff >= 0.15, median S_ff >= the planar depth oracle's and >= both kNN visibility lookups' (k = 1, 8), all at the global tau; otherwise FAIL. U2-U4 gates (G-Q, G3c, G-U3, G-U4) are added by their stages.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "g1c_delta_pp_bunny": 1.64090516,
+    "g1c_delta_pp_dragon_res4": 14.2298281
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "stage '06_query' not implemented yet: U2 surface-pruned query counts and CPU time (G-Q)",
+  "finished_utc": "2026-10-11T11:55:02+00:00",
+  "provenance": {
+    "flow_sha256": "02c9437ffe6ac87114c0e32a21dded56daad928ad0131ff89354c0abbaaf7dc7",
+    "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
+    "git_commit": "2ed73b9c1ddd94aa515d329616a060f98226fcc7",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build-variants/svm-u1/bin/nosp_svm_surface.exe",
+        "sha256": "877573e8b368b352e09205c9f2dfd03397fca3f7886f95540a34a1380680a08f",
+        "stage": "01_labels"
+      },
+      {
+        "path": "build-variants/svm-u1/bin/nosp_svm_surface.exe",
+        "sha256": "877573e8b368b352e09205c9f2dfd03397fca3f7886f95540a34a1380680a08f",
+        "stage": "02_audit"
+      },
+      {
+        "path": "build-variants/svm-u1/bin/nosp_svm_surface.exe",
+        "sha256": "877573e8b368b352e09205c9f2dfd03397fca3f7886f95540a34a1380680a08f",
+        "stage": "05_eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "01_labels",
+        "status": "ran",
+        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
+        "finished_utc": "2026-10-11T11:54:26+00:00"
+      },
+      {
+        "name": "02_audit",
+        "status": "ran",
+        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
+        "finished_utc": "2026-10-11T11:54:39+00:00"
+      },
+      {
+        "name": "03_train",
+        "status": "ran",
+        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
+        "finished_utc": "2026-10-11T11:54:52+00:00"
+      },
+      {
+        "name": "04_export",
+        "status": "ran",
+        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
+        "finished_utc": "2026-10-11T11:55:01+00:00"
+      },
+      {
+        "name": "05_eval",
+        "status": "ran",
+        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
+        "finished_utc": "2026-10-11T11:55:02+00:00"
+      },
+      {
+        "name": "06_query",
+        "status": "ran",
+        "code_sha256": "e4c0378164581b122419da255d174467e15d8b5b0bf055e47b185f5482f56249",
+        "finished_utc": "2026-10-11T11:55:02+00:00"
+      }
+    ],
+    "gate_spec": {
+      "G1c": {
+        "quantifier": "every",
+        "unit": "mesh",
+        "criteria": [
+          {
+            "metric": "median_delta_pp",
+            "op": ">=",
+            "threshold": 10.0
+          },
+          {
+            "metric": "median_P_curve",
+            "op": "<=",
+            "threshold": 0.0025
+          },
+          {
+            "metric": "p95_P_curve",
+            "op": "<=",
+            "threshold": 0.02
+          },
+          {
+            "metric": "p99_P_curve",
+            "op": "<=",
+            "threshold": 0.05
+          },
+          {
+            "metric": "median_S_curve_view",
+            "op": ">=",
+            "threshold": 0.15
+          }
+        ],
+        "quantifier_phrase": "on every mesh (bunny and dragon_res4) the per-view curved fit must beat",
+        "at_least": null,
+        "required_units": [
+          "bunny",
+          "dragon_res4"
+        ],
+        "min_units": 2,
+        "baseline": "planar depth oracle (exact max-S depth cut at the same budget, same views)",
+        "baseline_nested": true,
+        "model_scored": false,
+        "min_views_full": 256,
+        "min_seeds_full": 1,
+        "notes": "",
+        "describe": "every mesh, including bunny, dragon_res4: median_delta_pp >= 10 and median_P_curve <= 0.0025 and p95_P_curve <= 0.02 and p99_P_curve <= 0.05 and median_S_curve_view >= 0.15"
+      },
+      "G2c": {
+        "quantifier": "every",
+        "unit": "mesh x split x seed",
+        "criteria": [
+          {
+            "metric": "median_P_cond",
+            "op": "<=",
+            "threshold": 0.0025
+          },
+          {
+            "metric": "p95_P_cond",
+            "op": "<=",
+            "threshold": 0.02
+          },
+          {
+            "metric": "p99_P_cond",
+            "op": "<=",
+            "threshold": 0.05
+          },
+          {
+            "metric": "median_S_cond",
+            "op": ">=",
+            "threshold": 0.15
+          },
+          {
+            "metric": "S_minus_plane",
+            "op": ">=",
+            "threshold": 0.0
+          },
+          {
+            "metric": "S_minus_knn",
+            "op": ">=",
+            "threshold": 0.0
+          }
+        ],
+        "quantifier_phrase": "PASS when every mesh x split x seed run",
+        "at_least": null,
+        "required_units": [],
+        "min_units": 12,
+        "baseline": "planar depth oracle and kNN visibility lookup (k = 1, 8) on the same views",
+        "baseline_nested": true,
+        "model_scored": true,
+        "min_views_full": 256,
+        "min_seeds_full": 3,
+        "notes": "",
+        "describe": "every mesh x split x seed: median_P_cond <= 0.0025 and p95_P_cond <= 0.02 and p99_P_cond <= 0.05 and median_S_cond >= 0.15 and S_minus_plane >= 0 and S_minus_knn >= 0"
+      }
+    },
+    "units": {
+      "views": 48,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}
