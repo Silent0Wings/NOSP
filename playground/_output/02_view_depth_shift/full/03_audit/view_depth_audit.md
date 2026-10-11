@@ -1,6 +1,6 @@
 # 02_view_depth_shift - wide-band view-depth headroom audit (G1, full run)
 
-dataset: `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-view_depth_view-depth-range_cameratofar_view-depth-steps_64.nospds`  
+dataset: `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-view_depth_view-depth-range_cameratofar_view-depth-steps_64.nospds`  
 views: 6000 (6000 with a valid family-1 oracle)  
 camera_to_far stations: 64 per view; 77.8 % degenerate (one-sided, kept as +inf; never the oracle)  
 

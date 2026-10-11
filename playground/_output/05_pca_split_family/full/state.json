@@ -1,18 +1,18 @@
 {
-  "fingerprint": "f4ae762f288553c5",
+  "fingerprint": "84b103cf9101b3fb",
   "stages": {
     "dataset": {
       "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds"
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds"
       },
-      "seconds": 489.8,
+      "seconds": 322.6,
       "metrics": {},
-      "code_sha256": "ed019c18148dd85619e764c2701b6f4d445ed80a3af397d00b3c0fbd56e021c3",
-      "finished_utc": "2026-10-18T00:45:23+00:00",
+      "code_sha256": "d1539085029b88add05285a6b13966002774fd9a65e4b7e63bfbec00407b67ec",
+      "finished_utc": "2026-10-11T09:37:42+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
-          "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
+          "sha256": "5f4fd416d4c260aff69999853c96b4368acd62e9f43b7036d2fb277047fc41d9",
           "stage": "dataset"
         }
       ]
@@ -27,8 +27,8 @@
         "g1_mean_headroom_pct": -2.0516,
         "g1_pooled_headroom_pct": -3.0613
       },
-      "code_sha256": "ed019c18148dd85619e764c2701b6f4d445ed80a3af397d00b3c0fbd56e021c3",
-      "finished_utc": "2026-10-18T00:45:23+00:00",
+      "code_sha256": "d1539085029b88add05285a6b13966002774fd9a65e4b7e63bfbec00407b67ec",
+      "finished_utc": "2026-10-11T09:37:42+00:00",
       "binaries": []
     }
   }

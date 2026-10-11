@@ -1,7 +1,7 @@
 # 06_multi_level_mixed_family_labels - hierarchical headroom audit (G1, full run)
 
-dataset: `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_fixed.nospds`  
-labels: `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_fixed.nospds.d3_all.hier`  
+dataset: `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_fixed.nospds`  
+labels: `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_fixed.nospds.d3_all.hier`  
 views: 1000  
 
 | tree | views | mean C/C_SAH | mean headroom % | pooled headroom % |

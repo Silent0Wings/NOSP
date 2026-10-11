@@ -378,6 +378,7 @@ def train(
     out_pt: Optional[str] = None,
     out_onnx: Optional[str] = None,
     seed: int = 42,
+    cost_scale: str = "c_best",
 ) -> Model1ResMLP:
     """
     Execute full training loop with HybridMultiTaskLoss.
@@ -386,6 +387,11 @@ def train(
     `view_depth_mode_label` target (`mode_t`); after training the held-out
     (last 20%) split-mode accuracy and 4x4 confusion matrix are printed as the
     mode report. `seed` makes the whole run deterministic.
+
+    `cost_scale` selects the stage-2 expected-cost scale (HybridMultiTaskLoss):
+    "c_best" (default) trains on E[C]/C_best; "raw" reproduces the pre-2026-10
+    raw-E[C] objective. Every validation epoch with alpha > 0 prints both the raw
+    and the normalized cost, plus the share of predictions on a degenerate span.
 
     Raises ValueError unless exactly one of `dataset_path` / `synthetic` is
     given, and when a synthetic run targets `assets/neural/`.
@@ -416,7 +422,8 @@ def train(
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
 
     model = Model1ResMLP(input_dim=7, hidden_width=64, depth=2)
-    criterion = HybridMultiTaskLoss(lambda_offset=1.0, warmup_epochs=warmup_epochs, total_epochs=epochs)
+    criterion = HybridMultiTaskLoss(lambda_offset=1.0, warmup_epochs=warmup_epochs,
+                                    total_epochs=epochs, cost_scale=cost_scale)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
@@ -449,19 +456,29 @@ def train(
         total_offset_mae = 0.0
         total_depth_mae = 0.0
         total_depth_n = 0
+        total_cost_raw = 0.0
+        total_cost_norm = 0.0
+        degenerate_preds = 0
 
         with torch.no_grad():
             for b_poses, b_axes, b_offsets, b_costs, b_depths, b_modes in val_loader:
                 axis_logits, offset_pred, depth_pred, mode_logits = model(b_poses)
-                loss, _ = criterion(
+                loss, val_metrics = criterion(
                     axis_logits, offset_pred, b_axes, b_offsets, b_costs,
                     current_epoch=epoch, depth_pred=depth_pred, target_depth=b_depths,
                     mode_logits=mode_logits, target_mode=b_modes,
                 )
                 total_val_loss += loss.item() * len(b_poses)
+                total_cost_raw += val_metrics.get("loss_cost", 0.0) * len(b_poses)
+                total_cost_norm += val_metrics.get("loss_cost_norm", 0.0) * len(b_poses)
 
                 preds = torch.argmax(axis_logits, dim=-1)
                 correct_axes += (preds == b_axes).sum().item()
+                # Degenerate spans on the bunny grid (cost_vector_degeneracy_bunny.md):
+                # Z with t < 0.22 and Y with t > 0.88 have no scoreable candidate.
+                t_hat = offset_pred.reshape(-1)
+                degenerate_preds += int((((preds == 2) & (t_hat < 0.22))
+                                         | ((preds == 1) & (t_hat > 0.88))).sum().item())
                 correct_modes += (torch.argmax(mode_logits, dim=-1) == b_modes).sum().item()
                 total_offset_mae += torch.abs(offset_pred.squeeze(-1) - b_offsets).sum().item()
                 # Depth MAE over labelled rows only: an unlabelled row must not
@@ -482,7 +499,15 @@ def train(
         if avg_val_loss < best_val_loss:
             best_val_loss = avg_val_loss
 
-        print(f"Epoch {epoch:02d}/{epochs:02d} | Val Loss: {avg_val_loss:.4f} | Axis Acc: {acc*100:.1f}% | Mode Acc: {mode_acc*100:.1f}% | Offset MAE: {mae:.4f} | Depth MAE: {depth_mae:.4f}")
+        line = (f"Epoch {epoch:02d}/{epochs:02d} | Val Loss: {avg_val_loss:.4f} | Axis Acc: {acc*100:.1f}% "
+                f"| Mode Acc: {mode_acc*100:.1f}% | Offset MAE: {mae:.4f} | Depth MAE: {depth_mae:.4f}")
+        alpha = criterion.get_alpha(epoch)
+        if alpha > 0.0:
+            n = max(1, total_samples)
+            line += (f" | alpha {alpha:.3f} | E[C] raw {total_cost_raw / n:.1f} "
+                     f"| E[C]/C_best {total_cost_norm / n:.5f} "
+                     f"| degenerate-span preds {degenerate_preds / n * 100:.2f}%")
+        print(line)
 
     # Held-out split-mode report (plan stage 3, item 1, head A): argmax over
     # mode_logits scored against the view_depth_mode_label targets on the val
@@ -549,6 +574,9 @@ def main() -> None:
     parser.add_argument("--warmup-epochs", type=int, default=3, help="Curriculum warmup epochs")
     parser.add_argument("--out-pt", type=str, default=None, help="Output .pt checkpoint path")
     parser.add_argument("--out-onnx", type=str, default=None, help="Output .onnx artifact path")
+    parser.add_argument("--seed", type=int, default=42, help="Seed for the whole run")
+    parser.add_argument("--cost-scale", choices=("c_best", "raw"), default="c_best",
+                        help="Stage-2 expected-cost scale (default c_best = E[C]/C_best)")
 
     args = parser.parse_args()
     train(
@@ -560,6 +588,8 @@ def main() -> None:
         warmup_epochs=args.warmup_epochs,
         out_pt=args.out_pt,
         out_onnx=args.out_onnx,
+        seed=args.seed,
+        cost_scale=args.cost_scale,
     )
 
 
