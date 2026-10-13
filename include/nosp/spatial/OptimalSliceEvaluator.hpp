@@ -4,6 +4,7 @@
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
+#include "nosp/spatial/SplitFamily.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp" // depth sweep contract (kViewDepthSweep et al.)
 
 #include <cstdint>
@@ -106,6 +107,9 @@ struct EvaluationResult {
     /// the family never ran (empty input, viewDepthSteps == 0).
     std::uint32_t viewDepthDegenerateCount = 0;
     /// @}
+
+    /// Full evaluation results per registered split family
+    std::vector<FamilyResult> familyResults;
 };
 
 /// Configuration for optimal slice evaluation sweeps.
@@ -186,6 +190,19 @@ public:
         std::span<std::uint32_t> scratchIndices,
         BuildArena& arena,
         const EvaluatorConfig& config = {});
+
+    /// Evaluate candidate split families using the single shared scorer.
+    [[nodiscard]] static std::vector<FamilyResult> EvaluateFamilies(
+        std::span<const Triangle> tris,
+        const Camera3D& camera,
+        const BoundingBox& sceneBounds,
+        std::span<const Ray> cachedRays,
+        std::span<RayHit> scratchHits,
+        std::span<std::uint32_t> scratchIndices,
+        BuildArena& arena,
+        const EvaluatorConfig& config,
+        const SplitFamilyRegistry& registry,
+        float sahCost);
 
     /// Result of scoring one world-space plane against a ray grid.
     struct FixedPlaneScore {

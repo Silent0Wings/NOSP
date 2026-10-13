@@ -589,6 +589,7 @@ if(NOSP_BUILD_TESTS)
     add_executable(nosp_evaluator_tests
         tests/spatial/test_optimal_slice_evaluator.cpp
         src/spatial/OptimalSliceEvaluator.cpp
+        src/spatial/SplitFamily.cpp
         src/camera/OrbitRig.cpp
         ${NOSP_MESH_ASSET_SOURCES}
         src/spatial/SplitConstrainedBuilder.cpp
@@ -605,6 +606,29 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_evaluator_tests PRIVATE raylib)
     add_test(NAME optimal_slice_evaluator COMMAND nosp_evaluator_tests)
+
+    # Split Family Registry test suite (plan_split_family_registry.md)
+    add_executable(nosp_split_family_tests
+        tests/spatial/test_split_family_registry.cpp
+        src/spatial/SplitFamily.cpp
+        src/spatial/FamilyDatasetFile.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/camera/OrbitRig.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+    )
+    target_include_directories(nosp_split_family_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_split_family_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_split_family_tests PRIVATE raylib)
+    add_test(NAME split_family_registry COMMAND nosp_split_family_tests)
 
     # -----------------------------------------------------------------------------
     # Partitioner-gradient / per-view structure selection suite

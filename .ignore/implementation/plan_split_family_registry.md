@@ -1,7 +1,7 @@
 # Implementation Plan: Split-Family Registry (one scorer, many plane families)
 
 **Feature Name:** `split-family-registry`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C6
 **Depends on:** `bunny-ground-truth-dataset`
 **Enables:** `camera-frame-split-family`, `view-depth-camera-to-object-slide`, `free-oriented-split-family`, `pca-split-family`, `multi-level-mixed-family-labels`, `family-comparison-report`, `split-gallery-viewer`

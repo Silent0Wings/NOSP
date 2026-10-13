@@ -137,6 +137,126 @@ bool OptimalSliceEvaluator::IsCameraRayGridCoherent(
     return (distPos < 0.5f) && (dot > 0.8f);
 }
 
+std::vector<FamilyResult> OptimalSliceEvaluator::EvaluateFamilies(
+    std::span<const Triangle> tris,
+    const Camera3D& camera,
+    const BoundingBox& sceneBounds,
+    std::span<const Ray> cachedRays,
+    std::span<RayHit> scratchHits,
+    std::span<std::uint32_t> scratchIndices,
+    BuildArena& arena,
+    const EvaluatorConfig& config,
+    const SplitFamilyRegistry& registry,
+    float sahCost) {
+
+    std::vector<FamilyResult> results;
+    results.reserve(registry.Count());
+
+    if (tris.empty() || cachedRays.empty()) {
+        for (const auto& fam : registry.Families()) {
+            if (!fam) continue;
+            FamilyResult famRes{};
+            famRes.familyId = fam->Id();
+            famRes.familyName = fam->Name();
+            famRes.costs.assign(fam->CandidateCount(), std::numeric_limits<float>::infinity());
+            famRes.boxTests.assign(fam->CandidateCount(), 0);
+            famRes.triTests.assign(fam->CandidateCount(), 0);
+            results.push_back(std::move(famRes));
+        }
+        return results;
+    }
+
+#ifndef NDEBUG
+    assert(IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio) &&
+           "Camera pose and cached ray grid are not coherent!");
+#endif
+
+    camera::ViewpointProfilerConfig profCfg;
+    profCfg.gridResolution = config.rayGridResolution;
+    profCfg.aspectRatio = config.aspectRatio;
+    profCfg.ct = config.ct;
+    profCfg.ci = config.ci;
+
+    FamilyContext ctx{
+        .camera = camera,
+        .sceneBounds = sceneBounds,
+        .tris = tris,
+        .pca = nullptr,
+        .minTriangleRatio = config.minTriangleRatio,
+    };
+
+    std::unique_ptr<PcaFrame> pcaFrame;
+    if (registry.FindById(kFamilyIdPca) != nullptr) {
+        pcaFrame = std::make_unique<PcaFrame>(ComputePcaFrame(tris));
+        ctx.pca = pcaFrame.get();
+    }
+
+    std::vector<FamilyCandidate> candidates;
+
+    for (const auto& fam : registry.Families()) {
+        if (!fam) continue;
+
+        FamilyResult famRes{};
+        famRes.familyId = fam->Id();
+        famRes.familyName = fam->Name();
+
+        const std::uint32_t count = fam->CandidateCount();
+        famRes.costs.assign(count, std::numeric_limits<float>::infinity());
+        famRes.boxTests.assign(count, 0);
+        famRes.triTests.assign(count, 0);
+        famRes.bestCost = std::numeric_limits<float>::infinity();
+
+        if (count == 0) {
+            results.push_back(std::move(famRes));
+            continue;
+        }
+
+        candidates.resize(count);
+        fam->Generate(ctx, candidates);
+
+        for (std::uint32_t k = 0; k < count; ++k) {
+            const auto& cand = candidates[k];
+            if (cand.degenerate) {
+                famRes.degenerateCount++;
+                continue;
+            }
+
+            camera::ViewpointMetrics metrics;
+            SplitReject reject = SplitReject::None;
+            if (!ScorePlaneOnRays(tris, cand.plane, cachedRays, scratchHits, scratchIndices,
+                                  arena, config, profCfg, metrics, reject)) {
+                if (reject == SplitReject::LeftEmpty || reject == SplitReject::RightEmpty) {
+                    famRes.degenerateCount++;
+                }
+                continue;
+            }
+
+            const float cost = static_cast<float>(metrics.primaryCost);
+            famRes.costs[k] = cost;
+            famRes.boxTests[k] = metrics.boxTests;
+            famRes.triTests[k] = metrics.triTests;
+
+            // Strict less-than: first minimum wins
+            if (std::isfinite(cost) && cost < famRes.bestCost) {
+                famRes.bestCost = cost;
+                famRes.bestIndex = k;
+                famRes.bestBoxTests = metrics.boxTests;
+                famRes.bestTriTests = metrics.triTests;
+                famRes.bestParams = cand.params;
+                famRes.valid = true;
+            }
+        }
+
+        if (famRes.valid && sahCost > 0.0f) {
+            famRes.headroomPct = ((sahCost - famRes.bestCost) / sahCost) * 100.0f;
+        }
+
+        results.push_back(std::move(famRes));
+    }
+
+    return results;
+}
+
 EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
     std::span<const Triangle> tris,
     const Camera3D& camera,
@@ -167,140 +287,45 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
         defaultBvh, tris, cachedRays, scratchHits, profCfg);
     result.sahCost = static_cast<float>(sahMetrics.primaryCost);
 
-    // 2. Generate and evaluate candidate splits
+    // 2. Evaluate candidate families via SplitFamilyRegistry (axis + view_depth)
+    const auto registry = SplitFamilyRegistry::CreateDefault(config.stepCount, config.viewDepthSteps);
+    const auto famResults = EvaluateFamilies(
+        tris, camera, sceneBounds, cachedRays, scratchHits, scratchIndices, arena, config, registry, result.sahCost);
+
+    if (famResults.empty()) return result;
+    result.familyResults = famResults;
+
+    // Family 0: Axis-aligned family
+    const auto& axisFam = famResults[0];
+    result.costVector = axisFam.costs;
+
     auto candidates = GenerateCandidateGrid(config.stepCount);
-    result.costVector.resize(candidates.size(), std::numeric_limits<float>::infinity());
-
-    // ONE scorer for BOTH candidate families. The two families must not diverge
-    // in cost definition -- an axis-aligned and a view-aligned label computed
-    // with different measures would make the training target incomparable --
-    // and they must not diverge in build path either, so both go through this
-    // exact sequence: classify, reject degenerate partitions, force the root
-    // split through SplitConstrainedBuilder::BuildWithSplit, then score the
-    // forced tree with TraceRaySet via the profiler (cost = Ct * boxTests +
-    // Ci * triTests, with Ct/Ci taken from this config). Returns false when the
-    // candidate is rejected, leaving `out` untouched; `rejectOut` receives
-    // MeshSplitter::ValidateSplit's verdict (set to None when scored), which is
-    // how the depth sweep counts one-sided candidates -- a reject of LeftEmpty/
-    // RightEmpty here is exactly the candidate that would otherwise have
-    // collapsed BuildWithSplit to a single-leaf tree.
-    auto scorePlane = [&](const SplitPlane& plane, CandidateSplit& out,
-                          SplitReject& rejectOut) -> bool {
-        camera::ViewpointMetrics metrics;
-        if (!ScorePlaneOnRays(tris, plane, cachedRays, scratchHits, scratchIndices,
-                              arena, config, profCfg, metrics, rejectOut)) {
-            return false;
-        }
-
-        out.valid = true;
-        out.cost = static_cast<float>(metrics.primaryCost);
-        out.boxTests = metrics.boxTests;
-        out.triTests = metrics.triTests;
-        return true;
-    };
-
     std::vector<CandidateSplit> validCandidates;
     validCandidates.reserve(candidates.size());
 
-    for (std::size_t i = 0; i < candidates.size(); ++i) {
-        auto& cand = candidates[i];
-        const SplitPlane plane = SplitPlane::AxisAligned(cand.axis, sceneBounds, cand.offset);
-
-        SplitReject reject = SplitReject::None;
-        if (!scorePlane(plane, cand, reject)) {
-            cand.valid = false;
-            cand.cost = std::numeric_limits<float>::infinity();
-            result.costVector[i] = cand.cost;
-            continue;
+    for (std::size_t i = 0; i < candidates.size() && i < axisFam.costs.size(); ++i) {
+        if (std::isfinite(axisFam.costs[i])) {
+            auto cand = candidates[i];
+            cand.cost = axisFam.costs[i];
+            cand.boxTests = axisFam.boxTests[i];
+            cand.triTests = axisFam.triTests[i];
+            cand.valid = true;
+            validCandidates.push_back(cand);
         }
-
-        result.costVector[i] = cand.cost;
-        validCandidates.push_back(cand);
     }
 
-    // 3. View-aligned depth sweep: the same scorer, fed an ORIENTED root plane
-    // slid along the camera view axis instead of a world axis plane. Scored
-    // before the "no valid axis candidate" fast path so a pose whose world-axis
-    // splits all degenerate still gets its depth label.
-    result.viewDepthCostVector.assign(config.viewDepthSteps,
-                                      std::numeric_limits<float>::infinity());
-    if (config.viewDepthSteps > 0) {
-        const ViewDepthInterval interval = ComputeViewDepthInterval(camera, sceneBounds);
-        if (interval.degenerate) {
-            // A collapsed interval has no plane at all: every candidate of
-            // this sweep would be one-sided, so count them here rather than
-            // reporting a silent run of infinities (the field's contract says
-            // interval- OR band-degenerate counts every candidate).
-            result.viewDepthDegenerateCount = config.viewDepthSteps;
-        } else {
-            // Geometry-derived band (view-depth-degenerate-split-guard): the
-            // outer [kMinViewDepthT, kMaxViewDepthT] clamp is applied against
-            // the AABB-projected interval, which is routinely far wider than
-            // the geometry along a thin view axis. Sourcing the candidates
-            // from the centroid-depth band makes every scored plane two-sided
-            // BY CONSTRUCTION, so no candidate can collapse BuildWithSplit to
-            // the single-leaf fallback the withdrawn +23.09% figure exploited.
-            // The SAME minTriangleRatio the guard below enforces is passed in,
-            // so band membership and ValidateSplit cannot disagree.
-            const ViewDepthBand band =
-                ComputeViewDepthBand(interval, tris, config.minTriangleRatio);
-            if (band.degenerate) {
-                // No two-sided plane exists inside the outer clamp: every
-                // candidate WOULD have been one-sided, so say so up front
-                // rather than publishing a sweep of silent infinities.
-                result.viewDepthDegenerateCount = config.viewDepthSteps;
-            } else {
-            // Candidate sliders: generated across the band (bit-identical to
-            // the frozen compile-time table when the band equals the outer
-            // clamp, so the labeler and the runtime controller still cannot
-            // drift apart about candidate k).
-            std::vector<float> generatedSweep;
-            generatedSweep.resize(config.viewDepthSteps);
-            const std::uint32_t written =
-                BuildViewDepthSweep(generatedSweep, config.viewDepthSteps, band);
-            const std::span<const float> sweep(generatedSweep.data(), written);
-
-            for (std::size_t k = 0; k < sweep.size(); ++k) {
-                // Clamp before scoring so the recorded slider is exactly the
-                // one the plane was built from (BuildViewDepthSplit clamps
-                // internally) and so the [kMinViewDepthT, kMaxViewDepthT]
-                // invariant holds by construction, not by luck of the sweep.
-                const float tDepth = ClampViewDepthT(sweep[k]);
-                CandidateSplit cand;      // stack: no per-candidate allocation
-                cand.axis = kViewDepthAxis; // no world axis; the view direction orients it
-                cand.offset = tDepth;
-                SplitReject reject = SplitReject::None;
-                if (!scorePlane(BuildViewDepthSplit(interval, tDepth), cand, reject)) {
-                    // Rejected candidates stay +infinity in the cost vector, and
-                    // a LeftEmpty/RightEmpty verdict -- the candidate that would
-                    // otherwise collapse BuildWithSplit to a single-leaf tree --
-                    // is surfaced through viewDepthDegenerateCount rather than
-                    // passing silently (view-depth-degenerate-split-guard).
-                    if (reject == SplitReject::LeftEmpty || reject == SplitReject::RightEmpty) {
-                        ++result.viewDepthDegenerateCount;
-                    }
-                    continue;
-                }
-
-                result.viewDepthCostVector[k] = cand.cost;
-                // Strict less-than: the FIRST minimum wins, i.e. the lowest
-                // slider on a tie. Cheap, and it makes the recorded label
-                // independent of floating-point comparison orderings.
-                if (std::isfinite(cand.cost) && cand.cost < result.viewDepthBestCost) {
-                    result.viewDepthBestCost = cand.cost;
-                    result.viewDepthBestIndex = static_cast<std::uint32_t>(k);
-                    result.viewDepthBestT = tDepth;
-                    result.viewDepthBestDistance = interval.DepthAt(tDepth);
-                    result.viewDepthValid = true;
-                }
-            }
-
-            if (result.viewDepthValid && result.sahCost > 0.0f) {
-                result.viewDepthHeadroomPct =
-                    ((result.sahCost - result.viewDepthBestCost) / result.sahCost) * 100.0f;
-            }
-            } // else: geometry-derived band sweep
-        }
+    // Family 1: View-aligned depth family
+    result.viewDepthCostVector.assign(config.viewDepthSteps, std::numeric_limits<float>::infinity());
+    if (config.viewDepthSteps > 0 && famResults.size() > 1) {
+        const auto& depthFam = famResults[1];
+        result.viewDepthCostVector = depthFam.costs;
+        result.viewDepthBestCost = depthFam.bestCost;
+        result.viewDepthBestIndex = depthFam.bestIndex;
+        result.viewDepthBestT = depthFam.bestParams[0];
+        result.viewDepthBestDistance = depthFam.bestParams[1];
+        result.viewDepthValid = depthFam.valid;
+        result.viewDepthDegenerateCount = depthFam.degenerateCount;
+        result.viewDepthHeadroomPct = depthFam.headroomPct;
     }
 
     // Deterministic comparator: cost ascending -> lowest axis -> lowest offset

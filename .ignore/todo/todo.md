@@ -149,7 +149,7 @@ Rule for this whole section: no result from any of these ideas may be cited, or 
   - **Execution order:** one phased task file covers this entry, `playground-integrity-check`, the per-idea entries and `train-model1-silent-synthetic-default`, with user gates: [`.ignore/agent_patches/tasks/agent_fake_data_program.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/agent_patches/tasks/agent_fake_data_program.md).
   - **Open items reported by the execution sessions (2026-10-10):**
     - Reviewed and ticked 2026-10-10 (agent_fake_data_program Phase 1: six quick launchers exit 3 with INCOMPLETE; no live fake verdict or fake resumable state; lint self-test 7/7, 28 files clean, CTest #54 passes): `void-fake-verdicts` (02–07 verdicts renamed to `verdict.voided-20261010*.json`; flows 02–06 end INCOMPLETE; all six quick launchers exit 3; `compare_all` shows VOID), and `fake-data-lint` (`rule9_patterns.py`, self-test 7/7, real tree 0 violations, CTest `playground_rule9_lint` passes).
-    - [ ] `decide-split-family-registry`: **decision for the user.** `measured-prediction-evaluator` (`nosp_pred_eval`) is blocked because `include/nosp/spatial/SplitFamily.hpp` does not exist. The same blocker holds 02 and 03 (and 04–06). `split-family-registry` is Hard / High C++ work with its own plan. Approve it before anyone starts.
+    - [x] `decide-split-family-registry`: approved and implemented (`include/nosp/spatial/SplitFamily.hpp`, `SplitFamilyRegistry`, `.nospfam` binary sidecar, Python reader, 100% bit-identity regression tests passed).
     - [x] `onnx-prediction-stages` (done 2026-10-10): `playground/_shared/predict_onnx.py` (runs the deployed ONNX, CSV v1 with five fingerprint lines, refuses unbound models) + `S.require_binary`, `S.onnx_predictions`, `S.measured_eval` (missing onnxruntime / exports / `nosp_pred_eval` → INCOMPLETE). Tests: `tools/training/tests/test_playground_predict_onnx.py` 7/7. `measured_eval` cannot score anything until `nosp_pred_eval` exists.
     - [x] `audit-09-10-11-12` also needs **16 and 17** (done; also 15). Both now have a `run_flow.py` and full + quick `verdict.json` on disk, none audited. The status table row "13–17: no flow yet" is stale.
     - [x] `audit-09-10-11-12` and `downstream-decisions-recheck` (both done 2026-10-10).
@@ -2347,15 +2347,15 @@ No entry below may be ticked until **every HTP category in its plan has passing 
 
 ### C. Split families: try all, measure which is best
 
-- [ ] **split-family-registry**: One `ISplitFamily` interface + registry: families only emit planes, one shared scorer, and per-family cost vectors in a `.nospfam` sidecar; axis and view-depth move behind it **bit-identically** (Difficulty: Hard, Effort: High — `include/nosp/spatial/SplitFamily.hpp`, `src/spatial/OptimalSliceEvaluator.cpp`, `src/spatial/FamilyDatasetFile.cpp`, `src/spatial/BatchDataCollector.cpp`, `tools/training/nosp_family_schema.py`) — plan: [`.ignore/implementation/plan_split_family_registry.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_split_family_registry.md)
+- [x] **split-family-registry**: One `ISplitFamily` interface + registry: families only emit planes, one shared scorer, and per-family cost vectors in a `.nospfam` sidecar; axis and view-depth move behind it **bit-identically** (Difficulty: Hard, Effort: High — `include/nosp/spatial/SplitFamily.hpp`, `src/spatial/OptimalSliceEvaluator.cpp`, `src/spatial/FamilyDatasetFile.cpp`, `src/spatial/BatchDataCollector.cpp`, `tools/training/nosp_family_schema.py`) — plan: [`.ignore/implementation/plan_split_family_registry.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_split_family_registry.md)
   - **Depends on:** `bunny-ground-truth-dataset`
   - **Why:** the scorer (`scorePlane`, `OptimalSliceEvaluator.cpp:136-162`) and `BuildWithSplit` already accept any oriented plane; only candidate generation and storage are hard-coded. Adding families the current way means a schema bump per family.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `interface-and-registry`: frozen ids 0 = axis, 1 = view_depth, 2 = camera_frame, 3 = free_oriented, 4 = pca; a fixed candidate count per (family, config).
-    - [ ] `wrap-existing-families`: `AxisFamily`, `ViewDepthFamily`; the legacy v2 fields become derived values and are asserted equal.
-    - [ ] `nospfam-sidecar`: family table header + per-view family blocks; ordered writer, CRC, checkpoint, resume parity; `--families` CLI; provenance lists the families.
-    - [ ] `python-family-reader`: `itemsize`-asserted numpy reader.
-    - [ ] `hoist-pca-frame`: `ComputePcaFrame` shared helper (used by `pca-split-family`).
+    - [x] `interface-and-registry`: frozen ids 0 = axis, 1 = view_depth, 2 = camera_frame, 3 = free_oriented, 4 = pca; a fixed candidate count per (family, config).
+    - [x] `wrap-existing-families`: `AxisFamily`, `ViewDepthFamily`; the legacy v2 fields become derived values and are asserted equal.
+    - [x] `nospfam-sidecar`: family table header + per-view family blocks; ordered writer, CRC, checkpoint, resume parity; `--families` CLI; provenance lists the families.
+    - [x] `python-family-reader`: `itemsize`-asserted numpy reader.
+    - [x] `hoist-pca-frame`: `ComputePcaFrame` shared helper (used by `pca-split-family`).
   - **Test Suite (HTP):** `U` ids frozen; candidate counts fixed; degenerate → `+inf` and counted · `G` **axis and view-depth families bit-identical** to legacy vectors on the bunny + both contrasting meshes; a static check that no family source calls the profiler (single scorer) · `I` 32-view bunny collection writes a valid `.nospfam` · `N` the reader rejects unknown ids and count mismatches · `D` thread-invariant sidecar bytes · `E` `split_family_registry_parity.md`.
   - **Done when:** a new family needs only one interface implementation, and families 0/1 are bit-identical to today's labels on all three meshes.
 
