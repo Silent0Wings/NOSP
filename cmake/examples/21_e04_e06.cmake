@@ -42,6 +42,7 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
         "${_nosp_e0406_src_dir}/render/MeshAsset.cpp"
         "${_nosp_e0406_src_dir}/camera/OrbitRig.cpp"
         "${_nosp_e0406_src_dir}/camera/ViewpointMetricProfiler.cpp"
+        "${_nosp_e0406_src_dir}/spatial/SplitFamily.cpp"
         "${_nosp_e0406_src_dir}/spatial/OptimalSliceEvaluator.cpp"
         "${_nosp_e0406_src_dir}/spatial/MeshSplitter.cpp"
         "${_nosp_e0406_src_dir}/spatial/SplitConstrainedBuilder.cpp"

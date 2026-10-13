@@ -36,6 +36,13 @@ struct FlatBVH {
     std::vector<std::uint32_t> primIndices; ///< Indices into the caller's triangle array
 };
 
+/// Returns true if the FlatBVH has a valid, usable root with at least two sides (an internal node root).
+/// A single-leaf fallback has one node (or malformed output) and is excluded from scored comparisons:
+/// it minimises box tests by removing the hierarchy entirely (box tests == ray count).
+[[nodiscard]] inline bool HasUsableRoot(const FlatBVH& bvh) noexcept {
+    return bvh.nodes.size() > 1 && bvh.nodes[0].count == 0;
+}
+
 /// Result of one ray traversal.
 struct RayHit {
     float t = -1.0f;             ///< Closest-hit ray parameter (< 0 = miss)

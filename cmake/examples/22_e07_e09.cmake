@@ -68,6 +68,7 @@ endfunction()
 set(_nosp_e07_spatial_sources
     src/camera/OrbitRig.cpp
     src/camera/ViewpointMetricProfiler.cpp
+    src/spatial/SplitFamily.cpp
     src/spatial/OptimalSliceEvaluator.cpp
     src/spatial/SplitConstrainedBuilder.cpp
     src/spatial/MeshSplitter.cpp
