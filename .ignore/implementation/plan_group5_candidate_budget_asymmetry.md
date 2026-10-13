@@ -1,7 +1,7 @@
 # Implementation Plan: Name the Candidate-Budget Asymmetry in the Group 5 Output
 
 **Feature Name:** `group5-candidate-budget-asymmetry`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `tests/spatial/test_view_aligned_splitter.cpp` (`TestDepthFamilyVsAxisFamily` output line, suite-header bullet 5)
 **Architectural References:**

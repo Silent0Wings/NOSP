@@ -62,8 +62,14 @@ All hard architectural invariants are strictly met: zero heap allocations in hot
 | R16 | Master Roadmap Synchronization | Directive Step 4.4 | GOOD | `.ignore/todo/todo.md:421-437`, `.agents/todo.md` | Master todo list synchronized with completed status. |
 | R17 | Invariant: Deterministic Depth Range | Plan §4 Acceptance Criteria #1 | GOOD | `ViewAlignedSplitter.cpp:55-80` | $z_{\min} < z_{\max}$ guaranteed for non-degenerate bounds; clamping ensures $t \in [0.05, 0.95]$. |
 | R18 | Invariant: Zero Allocations in Traversal | Plan §4 Acceptance Criteria #2 | GOOD | `test_view_aligned_splitter.cpp:420-445` | Confirmed 0 steady-state allocations during query loops. |
-| R19 | Invariant: Traversal Efficiency ($\ge 15\%$) | Plan §4 Acceptance Criteria #3 | PARTIAL | `todo_spatial_splitting.md:107`, `test_view_aligned_splitter.cpp:35-38` | Synthetic test mesh yields 11.6%; Stanford Bunny asset (.obj) requires `mesh-asset-pipeline`. Tracked in backlog. |
+| R19 | Invariant: Traversal Efficiency ($\ge 15\%$) | Plan §4 Acceptance Criteria #3 | PARTIAL | `todo_spatial_splitting.md:107`, `test_view_aligned_splitter.cpp:35-38` | Synthetic test mesh yields 11.6%†; Stanford Bunny asset (.obj) requires `mesh-asset-pipeline`. Tracked in backlog. |
 | R20 | Invariant: Zero Compiler Warnings | Plan §4 Acceptance Criteria #5 | GOOD | Build log | Clean compilation under MSVC /W4 and Clang. |
+
+> **Post-Audit Annotation (2026-10-13):**
+> The 11.6% figure (†) recorded in R19 and findings was produced by an early test-local instrument that pushed right children at incorrect offsets, skipped subtrees, and undercounted box tests ~20×. It was retired when the test suite migrated to the shared `TraversalKernel`.
+> On the exact same pose and ray set, the shared kernel measures **-0.5%** (19,142 vs 19,050 box tests; triTests 5,016 vs 4,839).
+> On the Stanford Bunny target mesh, the canonical production figure is **-4.13%** mean box-test reduction (see `.ignore/benchmark_results/bunny_view_depth_headroom.md`).
+> The 11.6% figure is superseded and must not be read as a production-kernel measurement. This annotation documents provenance; R19's original `PARTIAL` status is preserved as recorded.
 
 ---
 
@@ -74,10 +80,11 @@ All hard architectural invariants are strictly met: zero heap allocations in hot
 
 ### Needs Work
 #### W1 [Low] Stanford Bunny Traversal Headroom Benchmark — `tests/spatial/test_view_aligned_splitter.cpp:35-38` — Static
-- **Gap:** Acceptance Criterion 3 specifies $\ge 15\%$ traversal reduction on the Stanford Bunny. The Stanford Bunny model is currently stored at `external/3d/bunny.obj.txt` (due to `.gitignore` rules) and is not directly loadable without the dedicated mesh loader from `mesh-asset-pipeline`. Synthetic geometry achieves $11.6\%$ in-suite.
+- **Gap:** Acceptance Criterion 3 specifies $\ge 15\%$ traversal reduction on the Stanford Bunny. The Stanford Bunny model is currently stored at `external/3d/bunny.obj.txt` (due to `.gitignore` rules) and is not directly loadable without the dedicated mesh loader from `mesh-asset-pipeline`. Synthetic geometry achieves $11.6\%$† in-suite.
 - **Work required:**
   1. Complete `mesh-asset-pipeline` to load OBJ assets directly.
   2. Execute the full traversal benchmark sweep on the bunny mesh and log results in `.ignore/benchmark_results/` as tracked in backlog item `measure-view-depth-traversal-headroom`.
+  > *Note (2026-10-13):* The $11.6\%$ figure cited above came from the retired test-local instrument; see post-audit annotation on R19 above. Production-kernel measurement on bunny yields -4.13% per `.ignore/benchmark_results/bunny_view_depth_headroom.md`.
 
 #### W2 [Low] Training Dataset Schema v2 Regeneration — `.ignore/benchmark_results/` — Static
 - **Gap:** The dataset schema was bumped to version 2 (684 bytes per record) to include `viewDepthBestT`, `viewDepthBestDistance`, and `viewDepthHeadroomPct`. The pre-existing 5,000-record dataset `m1_dataset_5000` is in v1 format (672 bytes) and is rejected by design by `nosp_schema.load_nosp_dataset`.

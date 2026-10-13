@@ -396,14 +396,7 @@ float ComputeDepthComplexity(std::span<const Triangle> tris, std::span<const Ray
     return static_cast<float>(intersections) / static_cast<float>(rays.size());
 }
 
-// --- the degenerate-root gate -------------------------------------------------
-
-/// A usable tree must have a real two-sided root. A single-leaf fallback has one
-/// node and is exactly the artifact this suite exists to exclude: it minimises
-/// box tests by removing the hierarchy entirely.
-bool HasUsableRoot(const FlatBVH& bvh) {
-    return bvh.nodes.size() > 1 && bvh.nodes[0].count == 0;
-}
+// --- the degenerate-root gate (hoisted to nosp::spatial::HasUsableRoot) ------
 
 // --- the geometry-derived band audit (view-depth-degenerate-split-guard) -----
 

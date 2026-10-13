@@ -1,7 +1,7 @@
 # Implementation Plan: Make the Example-Demos Plan's Stage-3 Verification Wording Concrete
 
 **Feature Name:** `smoke-flag-coverage-plan-wording`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (verified: `plan_feature_example_demos.md` Stage 3 Item 3.2 literal command documented and per-target evidence table recorded)
 **Target Files:**
 - `.ignore/implementation/plan_feature_example_demos.md` (Stage 1 annotation, Stage 1/2 item annotations, Stage 3 Item 3.2)
 **Architectural References:**

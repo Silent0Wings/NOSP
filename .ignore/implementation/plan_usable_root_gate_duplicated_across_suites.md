@@ -1,7 +1,7 @@
 # Implementation Plan: Hoist the Duplicated Usable-Root Gate Into One Shared Predicate
 
 **Feature Name:** `usable-root-gate-duplicated-across-suites`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `include/nosp/spatial/TraversalKernel.hpp` (shared `HasUsableRoot(const FlatBVH&)` beside `FlatBVH`)
 - `tests/spatial/test_bunny_view_depth_headroom.cpp` (delete local `HasUsableRoot`, line 404)

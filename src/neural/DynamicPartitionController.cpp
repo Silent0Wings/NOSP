@@ -445,7 +445,7 @@ void DynamicPartitionController::AdoptTreeChildBounds(const BoundingBox& fallbac
         return;
     }
     const nosp::spatial::BvhNode& root = nodes[0];
-    if (root.count == 0) {
+    if (nosp::spatial::HasUsableRoot(tree_)) {
         const std::size_t left = root.leftOrFirst;
         const std::size_t right = left + 1;
         if (right < nodes.size()) {

@@ -1,7 +1,7 @@
 # Implementation Plan: Misattributed Grep Results from Headroom Compression
 
 **Feature Name:** `headroom-grep-misattribution`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `.ignore/todo/todo_raylib_integration.md` (tracker entry — evidence index and closure note)
 - DeepSeek Harness tooling (external to this repository — the grep/compression defect lives upstream; no NOSP production file is a fix target)

@@ -1,7 +1,7 @@
 # Implementation Plan: E12 backend table, bars that do not paint over their numbers
 
 **Feature Name:** `e12-backend-table-column-layout`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Opened:** 2026-10-07 from audit `audits/audit_20261007-123036_...` **B4**.
 
 **Target Files:**
