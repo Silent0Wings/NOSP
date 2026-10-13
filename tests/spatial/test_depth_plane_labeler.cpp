@@ -654,8 +654,8 @@ void TestBunnyReplayPrefixArgmin() {
             nosp::spatial::BuildArena arena;
             const nosp::spatial::FlatBVH bvh =
                 SplitConstrainedBuilder::BuildWithSplitTree(scene, tables[2], cfg.build, arena);
-            CHECK(!bvh.nodes.empty() && bvh.nodes[0].count == 0u);
-            if (bvh.nodes.empty() || bvh.nodes[0].count != 0u) continue;
+            CHECK(nosp::spatial::HasUsableRoot(bvh));
+            if (!nosp::spatial::HasUsableRoot(bvh)) continue;
             for (std::uint32_t side = 0; side < 2u; ++side) {
                 BoundingBox box{};
                 std::uint32_t count = 0;

@@ -95,7 +95,7 @@ This plan specifies the architecture, controls, and build targets for **6 dedica
   - The six targets covered by this command, named explicitly: `nosp_viewpoint_radar_demo`, `nosp_instanced_renderer_demo`, `nosp_viewer_presets_demo`, `nosp_neural_index_demo`, `nosp_tinybvh_demo`, `nosp_headroom_evaluator_demo`.
   - Verify non-crashing initialization and clean RAII shutdown for each of those six targets under that command; the per-target results are recorded in the evidence table below.
 
-**Stage 3 Per-Target Verification Evidence** — direct runs of `<target> --smoke 30` from the repository root on 2026-10-08 (cross-checked with `ctest --test-dir build -R '^smoke_<target>$'`, 6/6 passed; raw run artifacts: `build/smoke_evidence_2026-10-08/evidence.json` with the per-target `.stdout.txt` files beside it). These rows were re-established on 2026-10-08 against the binaries as they were on disk at that time (relinked 8:36-8:43 PM), superseding any earlier run captured before that relink:
+**Stage 3 Per-Target Verification Evidence** — direct runs of `<target> --smoke 30` from the repository root on 2026-10-08 (cross-checked with `ctest --test-dir build -R '^smoke_<target>$'`, 6/6 passed; raw run artifacts were written to `build/smoke_evidence_2026-10-08/` but were **not retained**: the directory is absent as of 2026-10-13 because the build tree was rebuilt, so the CTest `smoke_<target>` registrations are the reproducible evidence). These rows were re-established on 2026-10-08 against the binaries as they were on disk at that time (relinked 8:36-8:43 PM), superseding any earlier run captured before that relink:
 
 | Target | Invocation (from repository root) | Exit code | Output line (or failure) | Date |
 |---|---|---|---|---|

@@ -41,3 +41,20 @@ def test_build_ps1_defaults_to_preset():
     assert ps1_file.is_file(), "scripts/build.ps1 must exist"
     content = ps1_file.read_text(encoding="utf-8")
     assert "$EnableBenchmarks = $false" not in content, "scripts/build.ps1 must not default benchmarks to OFF"
+
+
+if __name__ == "__main__":
+    # Plain-Python runner so CTest (benchmark_option_lint) needs no pytest.
+    import sys
+
+    failures = 0
+    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"PASS {name}")
+        except AssertionError as exc:
+            failures += 1
+            print(f"FAIL {name}: {exc}")
+    print(f"build_entry_points_agree: {len(tests)} tests, {failures} failures")
+    sys.exit(1 if failures else 0)

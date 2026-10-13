@@ -174,6 +174,12 @@ public:
     /// grid. With the camera passed explicitly, the depth family runs whenever
     /// viewDepthSteps > 0 and the camera-derived interval is non-degenerate,
     /// regardless of the ray span's shape.
+    /// Coherence check: regenerates the unjittered grid from \p camera with
+    /// GenerateRayGrid and requires the four corner rays and the centre ray of
+    /// \p cachedRays to lie within one pixel step of it (origin and direction),
+    /// so any sub-pixel jitter seed passes and a moved or pivoted camera fails.
+    /// Non-square grids and grids outside [16, 128] cannot be regenerated and
+    /// are accepted. Uses a per-thread probe buffer that grows once.
     /// Release policy: Coherence is asserted in debug builds (#ifndef NDEBUG). In release builds,
     /// verification is omitted for zero-allocation performance.
     [[nodiscard]] static bool IsCameraRayGridCoherent(

@@ -125,16 +125,44 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpoint(
 }
 
 bool OptimalSliceEvaluator::IsCameraRayGridCoherent(
-    const Camera3D& camera, std::span<const Ray> cachedRays, float) {
+    const Camera3D& camera, std::span<const Ray> cachedRays, float aspectRatio) {
     if (cachedRays.empty()) return true;
     const std::size_t n = cachedRays.size();
     const std::size_t res = static_cast<std::size_t>(std::sqrt(static_cast<double>(n)));
-    if (res * res != n) return true;
-    const Ray& centerRay = cachedRays[n / 2];
-    const Vector3 viewDir = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
-    const float dot = Vector3DotProduct(centerRay.direction, viewDir);
-    const float distPos = Vector3Distance(cachedRays[0].position, camera.position);
-    return (distPos < 0.5f) && (dot > 0.8f);
+    // Only square grids inside GenerateRayGrid's clamp range [16, 128] can be
+    // regenerated exactly; anything else cannot be verified and is accepted.
+    if (res * res != n || res < 16 || res > 128) return true;
+
+    // Regenerate the UNJITTERED grid from this camera with the same generator
+    // (single source of truth for the projection) and probe the four corners
+    // and the centre. Each probe may differ from its expected ray by at most
+    // one pixel step (measured on the regenerated grid itself, so the bound is
+    // projection- and scale-independent): sub-pixel jitter moves a ray by at
+    // most half a step, while a stale camera moves every probe by far more.
+    // The probe buffer grows once per thread, then is reused.
+    thread_local std::vector<Ray> probe;
+    camera::ViewpointMetricProfiler::GenerateRayGrid(camera, static_cast<std::uint32_t>(res),
+                                                     aspectRatio, probe, 0);
+    if (probe.size() != n) return false; // camera cannot produce this grid
+
+    const auto dist = [](const Vector3& a, const Vector3& b) {
+        return Vector3Distance(a, b);
+    };
+    const std::size_t probes[] = { 0, res - 1, n - res, n - 1, (res / 2) * res + res / 2 };
+    for (const std::size_t k : probes) {
+        const std::size_t i = k % res;
+        const std::size_t j = k / res;
+        const std::size_t ni = (i + 1 < res) ? k + 1 : k - 1;        // x neighbour
+        const std::size_t nj = (j + 1 < res) ? k + res : k - res;    // y neighbour
+        const float originTol = std::max(dist(probe[k].position, probe[ni].position),
+                                         dist(probe[k].position, probe[nj].position));
+        const float dirTol = std::max(dist(probe[k].direction, probe[ni].direction),
+                                      dist(probe[k].direction, probe[nj].direction));
+        const float eps = 1e-5f * (1.0f + Vector3Length(camera.position));
+        if (!(dist(cachedRays[k].position, probe[k].position) <= originTol + eps)) return false;
+        if (!(dist(cachedRays[k].direction, probe[k].direction) <= dirTol + 1e-5f)) return false;
+    }
+    return true;
 }
 
 std::vector<FamilyResult> OptimalSliceEvaluator::EvaluateFamilies(

@@ -80,3 +80,11 @@ None found.
 ## Assumptions & Limits
 - MSVC specific flags were statically verified in CMake syntax; runtime compiler execution was conducted via MinGW GCC 14+.
 - The two CTest failures (`verify_nosp_ex_inference_rebuild` and `inference_rebuild_model`) are pre-existing example verification items tracked separately in the backlog (`todo.md`) and are outside the scope of the 26 selected tasks.
+
+## Correction (2026-10-13 02:49, superseded by `audit_20261013-024921_Re_Audit_Long_Horizon_26_Task_Execution.md`)
+This report's verdict (GOOD, 98.1%) is withdrawn; the re-audit grades the same scope NEEDS WORK, 63%. Factual errors above:
+- R18 cites `src/examples/evaluation/e12_backend_comparison.cpp`, which does not exist; the E12 code is `src/examples/benchmark/CompareBackendsExample.cpp` + `OverlayLayout.hpp`.
+- R21 cites `OptimalSliceEvaluator.cpp:450` (the file has 415 lines) and a "150us-300us" re-scope that appears in no file; the entry was and is UNMET.
+- The run summary claims `-Wpedantic`; `CMakeLists.txt` configures `-Wall -Wextra` / `/W4 /permissive-` only.
+- "Bugs: None found" — the `debug-nesting-guard` added in this run aborts Debug builds (re-audit B1).
+- The two CTest failures were "tracked separately in the backlog": they were not; root cause was a use-after-move in `InferenceRebuildModel::SetMesh` (re-audit B2, now fixed).

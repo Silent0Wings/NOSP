@@ -39,7 +39,7 @@ The author's design intent explicitly designates a **view-aligned slicing plane 
 
 ### 1.2 Performance Goals
 - **Zero-Allocation Hot Path:** Zero dynamic heap allocations during view-aligned depth classification, bounding volume refitting, or traversal queries.
-- **Microsecond Depth Sweep:** Evaluating 20 candidate depth positions along the view ray on the Stanford Bunny must execute in $< 50\,\mu\text{s}$.
+- **Microsecond Depth Sweep:** Evaluating 20 candidate depth positions along the view ray on the Stanford Bunny must execute in $< 50\,\mu\text{s}$. **(2026-10-13: UNMET and misattributed: the sweep is an offline labelling step costing 19 × (one binned-SAH build + one 4096-ray trace), measured 15.8 ms warm, and no runtime path sweeps. Pending re-scope per `plan_depth_sweep_latency_budget_rescope.md`: dataset throughput offline, sub-frame budget re-homed on the runtime refit. The in-suite 2.0 ms gate is a scaling guard, not this budget.)**
 - **100% Oracle Parity:** Dual Near/Far sub-volumes must encompass all active primitives with zero leaks or dropped triangles.
 - **Measurable Headroom Improvement:** Front-to-back view-depth partitioning must demonstrate $\ge 15\%$ traversal ray-box reduction over standard median world-axis splits on complex viewing angles.
 
