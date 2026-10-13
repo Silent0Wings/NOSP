@@ -1,7 +1,7 @@
 # Implementation Plan: cp1252-Safe ONNX Export Console for the Model 1 Trainer
 
 **Feature Name:** `train-model1-export-console-utf8`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `tools/training/train_model1.py` (console hardening on the CLI/export path)
 - `tools/training/tests/test_mode_head.py` (imports `train_model1` as `train_cli` — import-safety regression)

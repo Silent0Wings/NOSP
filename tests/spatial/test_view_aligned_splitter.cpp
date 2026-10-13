@@ -24,37 +24,13 @@
 //   4. Zero heap allocation across 1000 consecutive partition calls and 1000
 //      interval+plane builds after one warm-up (process-wide operator new
 //      counter, pattern from tests/spatial/test_baseline_static_partitioner.cpp).
-//   5. Informational: box-test count of a forced view-depth root split vs the
-//      best axis-aligned root split for one high-depth-complexity pose.
 //
-// GROUP 5 HISTORY (why this comparison once carried its own BVH): the plan
-// (plan_view_aligned_depth_slicing.md stage 2 item 2) called for
-// SplitConstrainedBuilder::BuildWithSplit + TraceRaySet from the start, but
-// the nosp_view_depth_tests target linked only ViewAlignedSplitter.cpp,
-// MeshSplitter.cpp and BruteForceIndex.cpp. Growing that link line was ruled
-// out by a freeze asserted only in this suite's own comment ("see
-// CMakeLists.txt, which this suite must not edit") — no plan, todo or audit
-// restates it, although the plan's Target-Files list omits CMakeLists.txt and
-// the planning-mode write rules name it as protected. The shared kernel needs
-// src/spatial/SplitConstrainedBuilder.cpp + src/spatial/TraversalKernel.cpp
-// on the link line, so the production path could only be compiled under
-// NOSP_VIEW_DEPTH_WITH_REPO_BUILDER — never the default, because the default
-// build would not link — while the default build scored the comparison with a
-// test-local forced-root BVH + counted slab traversal (namespace local_bvh).
-// That instrument silently disagreed with production: its traversal pushed a
-// node's right child as leftOrFirst+1 while its builder appended it at
-// leftOrFirst + subtreeSize(left), so it skipped subtrees and undercounted
-// box tests ~20x. Its "+11.6%" figure is the one the backlog quoted against
-// the 15% target; on production code the bunny benchmark measures -4.13%
-// (`bunny_view_depth_headroom`).
-// NOW: the flag and the test-local BVH are removed. The two extra TUs are on
-// the link line (the same set nosp_bunny_headroom_tests uses) and Group 5 runs
-// on BuildWithSplit + TraceRaySet unconditionally for both families, with
-// degenerate single-leaf roots rejected from both (the bunny suite's gate) so
-// BuildWithSplit's empty-side fallback cannot win on box tests. Group 5 stays
-// informational: it prints counts and asserts nothing about the 15% dataset
-// claim, which is measured on the real Stanford Bunny by
-// `bunny_view_depth_headroom`.
+// RETIRED INSTRUMENT PROVENANCE NOTE: A former test-local forced-root BVH and
+// counted slab traversal (namespace local_bvh) undercounted box tests ~20x by
+// skipping subtrees during stack traversal, producing a misleading +11.6% figure.
+// The true production traversal reduction is measured on the real Stanford Bunny
+// (48 poses) in tests/spatial/test_bunny_view_depth_headroom.cpp (-4.13% in
+// .ignore/benchmark_results/bunny_view_depth_headroom.md).
 //
 // Harness: own main(), CHECK macro, g_checks/g_failures counters, exit 0/1 —
 // style copied from tests/spatial/test_mesh_splitter.cpp.
@@ -1083,130 +1059,6 @@ void TestZeroAllocation() {
 // repo builder back then.
 // ---------------------------------------------------------------------------
 
-void TestDepthFamilyVsAxisFamily() {
-    const std::vector<Triangle> tris = MakeSyntheticMesh(kMeshSeed);
-    const std::size_t n = tris.size();
-    const BoundingBox box = GeneratorBox();
-
-    // One high-depth-complexity pose: looking straight down the long diagonal
-    // of the scene, so depth layering is maximal.
-    Camera3D cam{};
-    cam.position = { 7.0f, 5.5f, 9.0f };
-    cam.target = { 0.0f, 0.0f, 0.0f };
-    cam.up = { 0.0f, 1.0f, 0.0f };
-    cam.fovy = 60.0f;
-    cam.projection = 0;
-
-    const ViewDepthInterval iv =
-        nosp::spatial::ComputeViewDepthInterval(cam, box);
-    CHECK(!iv.degenerate);
-
-    // Deterministic ray set from the camera through a jittered grid on the
-    // box's far hemisphere; jitter keeps every direction component non-zero
-    // so the reciprocal-direction slab test stays inf-safe.
-    constexpr int kRayGrid = 16; // 256 rays
-    std::vector<Ray> rays;
-    rays.reserve(static_cast<std::size_t>(kRayGrid * kRayGrid));
-    {
-        std::mt19937 rrng(9001u);
-        std::uniform_real_distribution<float> jx(-1.7f, 1.7f);
-        std::uniform_real_distribution<float> jy(-0.8f, 0.8f);
-        std::uniform_real_distribution<float> jz(-1.7f, 1.7f);
-        for (int gy = 0; gy < kRayGrid; ++gy) {
-            for (int gx = 0; gx < kRayGrid; ++gx) {
-                const Vector3 target{ jx(rrng), jy(rrng), jz(rrng) };
-                Vector3 dir{ target.x - cam.position.x,
-                             target.y - cam.position.y,
-                             target.z - cam.position.z };
-                const float len = Len3(dir);
-                dir.x /= len;
-                dir.y /= len;
-                dir.z /= len;
-                Ray r{};
-                r.position = cam.position;
-                r.direction = dir;
-                rays.push_back(r);
-            }
-        }
-    }
-
-    // Shared instruments: SplitConstrainedBuilder::BuildWithSplit builds each
-    // candidate root tree and TraceRaySet counts the traversal — the same
-    // builder and kernel every other benchmark in the repo scores against.
-    // A forced root that leaves one side empty falls back to a SINGLE-LEAF
-    // tree whose box-test count is exactly the ray count (the minimum
-    // possible), so — the same gate as test_bunny_view_depth_headroom's
-    // SweepFamily — such candidates are rejected from BOTH families before
-    // the minimum is taken.
-    const auto usableRoot = [](const nosp::spatial::FlatBVH& bvh) {
-        return bvh.nodes.size() > 1 && bvh.nodes[0].count == 0;
-    };
-
-    nosp::spatial::BuildConfig cfg;
-    nosp::spatial::BuildArena arena;
-    arena.Reserve(static_cast<std::uint32_t>(n));
-
-    // Selection is by boxTests (same criterion as the bunny suite's sweep),
-    // but triTests is recorded and printed too: box tests alone stay gameable
-    // (the withdrawn +23% artifact traded box tests for triangle tests), so a
-    // winner that gets there by testing more triangles is visible in the line.
-    std::uint64_t bestView = ~0ull;
-    std::uint64_t bestViewTri = 0;
-    float bestViewT = 0.5f;
-    int rejectedView = 0;
-    for (const float t : nosp::spatial::kViewDepthSweep) {
-        const SplitPlane plane = nosp::spatial::BuildViewDepthSplit(iv, t);
-        const nosp::spatial::FlatBVH bvh =
-            nosp::spatial::SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena);
-        if (!usableRoot(bvh)) { ++rejectedView; continue; }
-        const nosp::spatial::TraversalStats st =
-            nosp::spatial::TraceRaySet(bvh, tris, rays);
-        if (st.boxTests < bestView) {
-            bestView = st.boxTests;
-            bestViewTri = st.triTests;
-            bestViewT = t;
-        }
-    }
-
-    std::uint64_t bestAxis = ~0ull;
-    std::uint64_t bestAxisTri = 0;
-    int bestAxisIdx = 0;
-    float bestAxisT = 0.5f;
-    int rejectedAxis = 0;
-    for (int axis = 0; axis < 3; ++axis) {
-        for (const float t : nosp::spatial::kViewDepthSweep) {
-            const SplitPlane plane = SplitPlane::AxisAligned(axis, box, t);
-            const nosp::spatial::FlatBVH bvh =
-                nosp::spatial::SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena);
-            if (!usableRoot(bvh)) { ++rejectedAxis; continue; }
-            const nosp::spatial::TraversalStats st =
-                nosp::spatial::TraceRaySet(bvh, tris, rays);
-            if (st.boxTests < bestAxis) {
-                bestAxis = st.boxTests;
-                bestAxisTri = st.triTests;
-                bestAxisIdx = axis;
-                bestAxisT = t;
-            }
-        }
-    }
-
-    CHECK(bestView != ~0ull && bestView > 0u);
-    CHECK(bestAxis != ~0ull && bestAxis > 0u);
-    const double delta = 100.0 *
-        (static_cast<double>(bestAxis) - static_cast<double>(bestView)) /
-        static_cast<double>(bestAxis);
-    std::printf("depth-vs-axis (BuildWithSplit+TraceRaySet): view-depth root "
-                "%llu box tests / %llu tri tests (t=%.2f) vs axis root "
-                "%llu box tests / %llu tri tests (axis=%d t=%.2f), "
-                "delta=%.1f%% [informational] (degenerate single-leaf roots "
-                "rejected: view=%d, axis=%d)\n",
-                static_cast<unsigned long long>(bestView),
-                static_cast<unsigned long long>(bestViewTri), bestViewT,
-                static_cast<unsigned long long>(bestAxis),
-                static_cast<unsigned long long>(bestAxisTri), bestAxisIdx,
-                bestAxisT, delta, rejectedView, rejectedAxis);
-}
-
 } // namespace
 
 int main() {
@@ -1215,7 +1067,6 @@ int main() {
     TestConservationContainmentDeterminism();
     TestTrajectoryFamilyParity();
     TestZeroAllocation();
-    TestDepthFamilyVsAxisFamily();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

@@ -71,6 +71,8 @@ void PrintUsage() {
                  "  --check-mesh     load the canonical Stanford Bunny, print its vertex and\n"
                  "                   triangle counts and its bounds, then exit 0. Creates no\n"
                  "                   window and collects no dataset; ignores --out.\n"
+                 "  --smoke          smoke test mode: runs collection and cleans up scratch\n"
+                 "                   output on exit (no stray artefacts left in build tree)\n"
                  "  --resume         continue from an existing checkpoint\n");
 }
 
@@ -151,6 +153,7 @@ int main(int argc, char** argv) {
     bool radiusScalesGiven = false;
     bool radiusRangeGiven = false;
     std::string radiusDistArg; // "" or "log-uniform"
+    bool smokeMode = false;
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -251,6 +254,8 @@ int main(int argc, char** argv) {
             }
         } else if (arg == "--check-mesh") {
             checkMeshOnly = true;
+        } else if (arg == "--smoke") {
+            smokeMode = true;
         } else if (arg == "--resume") {
             cfg.resume = true;
         } else if (arg == "--help" || arg == "-h") {
@@ -417,8 +422,22 @@ int main(int argc, char** argv) {
                      static_cast<unsigned long long>(stats.recordsWritten),
                      stats.crc32, stats.elapsedMs,
                      nosp::spatial::ProvenancePathFor(cfg.outputPath).string().c_str());
+
+        if (smokeMode) {
+            std::error_code ec;
+            std::filesystem::remove(cfg.outputPath, ec);
+            std::filesystem::remove(cfg.outputPath.string() + ".ckpt", ec);
+            std::filesystem::remove(nosp::spatial::ProvenancePathFor(cfg.outputPath), ec);
+            std::fprintf(stderr, "[datagen] smoke mode: verified collection and cleaned up scratch output.\n");
+        }
         return 0;
     } catch (const std::exception& e) {
+        if (smokeMode) {
+            std::error_code ec;
+            std::filesystem::remove(cfg.outputPath, ec);
+            std::filesystem::remove(cfg.outputPath.string() + ".ckpt", ec);
+            std::filesystem::remove(nosp::spatial::ProvenancePathFor(cfg.outputPath), ec);
+        }
         std::fprintf(stderr, "[datagen] EXCEPTION: %s\n", e.what());
         return 2;
     }

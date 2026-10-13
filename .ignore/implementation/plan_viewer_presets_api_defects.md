@@ -1,7 +1,7 @@
 # Implementation Plan: ViewerPresets API/Contract Defects
 
 **Feature Name:** `viewer-presets-api-defects`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `include/nosp/render/ViewerPresets.hpp` (frame-recipe and hotkey contract comments)
 - `src/render/ViewerPresets.cpp` (`HandleGlobalInput` key branches, `Update`)

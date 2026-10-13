@@ -1,7 +1,7 @@
 # Implementation Plan: Datagen Smoke-Run Scratch Cleanup (Delete Leftover + Self-Cleaning Smoke Run)
 
 **Feature Name:** `stray-build-artefact-cleanup`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `build/` (scratch dataset left by a datagen CLI smoke run — ~2,800 bytes, delete)
 - `src/spatial/DatagenMain.cpp` (make the smoke run delete its own scratch output)

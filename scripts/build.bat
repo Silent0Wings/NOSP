@@ -11,7 +11,7 @@ echo ===================================================
 
 if not exist "build\CMakeCache.txt" (
     echo [NOSP] Configuring CMake project...
-    cmake -B build -S . -DCMAKE_BUILD_TYPE=%BUILD_TYPE% -DNOSP_BUILD_BENCHMARKS=OFF
+    cmake --preset release
     if errorlevel 1 (
         echo [NOSP] CMake configuration failed.
         exit /b 1

@@ -80,7 +80,7 @@ EXECUTION PROTOCOL (STAGE-BY-STAGE)
    ```
 3. For Python ML modules:
    ```powershell
-   pytest tools/training/tests/
+   tools\training\.venv\Scripts\python.exe -m pytest tools/training/tests/
    ```
 
 ### Step 4: Backlog & Plan Synchronization

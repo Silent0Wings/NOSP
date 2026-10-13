@@ -1,7 +1,7 @@
 # Implementation Plan: Remove the 2026-10-07 dispatch debris and stop it recurring
 
 **Feature Name:** `dispatch-debris-cleanup`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Opened:** 2026-10-07 from audit `audits/audit_20261007-123036_...` **M2**.
 
 **Target Files:**

@@ -17,9 +17,10 @@ struct BoundingSphere {
 
 /// High-performance C++ camera pose tensor encoder.
 ///
-/// Converts runtime Raylib Camera3D parameters into contiguous float arrays
-/// matching tools/training/feature_encoder.py layout for sub-millisecond
-/// ONNX Runtime inference.
+/// Distinct from nosp::camera::PoseSerializer (which handles on-disk binary/JSON
+/// storage of CameraPoseRecord PODs): this class converts runtime Raylib Camera3D
+/// parameters into contiguous normalized float feature arrays matching
+/// tools/training/feature_encoder.py layout for sub-millisecond ONNX Runtime inference.
 ///
 /// Performance Guarantee: Zero dynamic heap allocations, executes in < 1 us.
 class PoseTensorEncoder {

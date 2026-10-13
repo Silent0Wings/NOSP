@@ -66,6 +66,7 @@ struct BenchmarkMetrics {
 /// Viewpoint-specific metrics
 struct ViewpointMetrics {
     std::uint32_t viewpointId = 0;
+    std::string backendName;        ///< Name of the backend for this viewpoint
     Vector3 cameraPosition;
     Vector3 cameraTarget;
     float cameraFov = 0.0f;

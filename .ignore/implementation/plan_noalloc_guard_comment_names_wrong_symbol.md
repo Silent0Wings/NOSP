@@ -1,7 +1,7 @@
 # Implementation Plan: No-Alloc Guard Comment Names the Wrong Symbol
 
 **Feature Name:** `noalloc-guard-comment-names-wrong-symbol`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `tests/NoAllocTestHarness.hpp` (ownership-contract comment block, lines 42-43)
 - `CMakeLists.txt` (no-alloc wiring banner comment, lines 315-318)

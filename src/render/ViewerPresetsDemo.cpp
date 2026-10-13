@@ -329,19 +329,8 @@ int main(int argc, char** argv) {
                                   ? (1000.0 / 60.0)
                                   : static_cast<double>(GetFrameTime()) * 1000.0);
 
-            // ---- Input pass + preset update, exactly once each per frame ----
-            // ViewerController::Update() is documented as "update active preset
-            // and process inputs": its body is HandleGlobalInput() followed by
-            // the active preset's Update(). Raylib latches IsKeyPressed() for
-            // the whole frame, so calling HandleGlobalInput() *and*
-            // controller.Update() would double-fire TAB/1-3/SPACE/H/G/R
-            // (SPACE/H/G would toggle twice and become no-ops). The two passes
-            // therefore run explicitly, in the documented order - equivalently
-            // one controller.Update(dt, camera) minus its internal input pass.
-            controller.HandleGlobalInput();
-            if (IViewerPreset* active = controller.GetActivePreset()) {
-                active->Update(dt, camera);
-            }
+            // ---- Input pass + preset update, exactly once per frame ----
+            controller.Update(dt, camera);
 
             // ---- 3D pass: scene + active preset gizmos ----
             BeginDrawing();

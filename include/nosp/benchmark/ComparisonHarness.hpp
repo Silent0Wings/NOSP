@@ -101,48 +101,8 @@ struct HarnessReport {
     std::size_t emptyViewpoints    = 0;  ///< Viewpoints where the oracle saw nothing
 };
 
-/// Side-by-side benchmark runner (see file-header contract).
-class ComparisonHarness {
-public:
-    /// Construct with configuration (defaults: 1024-object scene, 1,000
-    /// viewpoints, 100 updates/backend).
-    explicit ComparisonHarness(HarnessConfig config = {});
-
-    void SetConfig(const HarnessConfig& config);
-    [[nodiscard]] const HarnessConfig& GetConfig() const;
-
-    /// Register the five built-in backends, oracle first:
-    /// BruteForceIndex, UniformGridIndex, OctreeIndex, BVHIndex, PCAOrientedIndex.
-    void RegisterDefaultBackends();
-
-    /// Register an additional backend (parity-checked against backends[0]).
-    /// The first backend added to an empty harness becomes the oracle.
-    void AddBackend(std::unique_ptr<spatial::SpatialIndex> backend);
-
-    /// Remove every registered backend.
-    void ClearBackends();
-
-    /// Number of registered backends.
-    [[nodiscard]] std::size_t BackendCount() const;
-
-    /// Generate the deterministic scene for `config` (fixed-seed mt19937).
-    [[nodiscard]] static std::vector<BoundingBox> GenerateScene(const HarnessConfig& config);
-
-    /// Run with an internally generated scene (see GenerateScene).
-    [[nodiscard]] HarnessReport Run();
-
-    /// Run against an explicit scene. The scene is not copied into the report;
-    /// only its size is recorded. An empty scene yields a valid report with
-    /// viewpointCount == 0 and parity trivially passed (no queries).
-    [[nodiscard]] HarnessReport Run(std::span<const BoundingBox> scene);
-
-private:
-    HarnessConfig config_;
-    std::vector<std::unique_ptr<spatial::SpatialIndex>> backends_;
-};
-
-/// Human-readable single/multi-line summary of `report` (used by tests and any
-/// future headless `compare` CLI). Never throws; empty report -> one line.
-[[nodiscard]] std::string FormatReportSummary(const HarnessReport& report);
+/// Note: ComparisonHarness runner implementation is owned by
+/// .ignore/implementation/plan_comparison_harness.md (feature `comparison-harness`).
+/// The runner declarations and their implementation will be introduced together.
 
 } // namespace nosp::benchmark

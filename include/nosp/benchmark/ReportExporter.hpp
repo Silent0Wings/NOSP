@@ -8,72 +8,9 @@
 #include <fstream>
 #include <sstream>
 
+#include "nosp/benchmark/AutomatedReportExporter.hpp"
+
 namespace nosp::benchmark {
-
-/// Backend type for performance comparison
-enum class BackendType {
-    BRUTE_FORCE,
-    UNIFORM_GRID,
-    OCTREE,
-    BVH,
-    NOSP_MODEL1,
-    NOSP_MODEL2,
-    UNKNOWN
-};
-
-/// Performance metrics for a single benchmark run
-struct BenchmarkMetrics {
-    std::string backendName;
-    BackendType backendType = BackendType::UNKNOWN;
-    
-    // Timing metrics (in microseconds)
-    double queryTimeUs = 0.0;           ///< Time to query the spatial index
-    
-    // Query results
-    std::uint32_t visibleCount = 0;    ///< Number of visible objects
-    std::uint32_t totalCount = 0;      ///< Total number of objects
-    double cullingRatio = 0.0;         ///< Ratio of culled objects (0.0 to 1.0)
-    
-    // Statistical metrics
-    double meanQueryTimeUs = 0.0;      ///< Mean query time across multiple runs
-    double medianQueryTimeUs = 0.0;   ///< Median query time
-    double p95QueryTimeUs = 0.0;       ///< 95th percentile query time
-    double stdDevQueryTimeUs = 0.0;   ///< Standard deviation of query times
-};
-
-/// Viewpoint-specific metrics
-struct ViewpointMetrics {
-    std::uint32_t viewpointId = 0;
-    std::string backendName;        ///< Name of the backend for this viewpoint
-    Vector3 cameraPosition;
-    Vector3 cameraTarget;
-    float cameraFov = 0.0f;
-    
-    // Per-viewpoint timing
-    double queryTimeUs = 0.0;
-    std::uint32_t visibleCount = 0;
-    std::uint32_t totalCount = 0;
-};
-
-/// Complete benchmark dataset for a single backend
-struct BackendDataset {
-    std::string backendName;
-    BackendType backendType = BackendType::UNKNOWN;
-    std::vector<ViewpointMetrics> viewpoints;
-    BenchmarkMetrics aggregated;
-};
-
-/// Report configuration
-struct ReportConfig {
-    std::string outputDirectory = ".ignore/benchmark_results/"; ///< Output directory for reports
-    std::string reportPrefix = "nosp_report_";           ///< Prefix for report files
-    bool generateCSV = true;                            ///< Generate CSV report
-    bool generateMarkdown = true;                      ///< Generate Markdown report
-    
-    // Formatting options
-    int decimalPrecision = 4;                         ///< Decimal precision for numeric values
-    bool useScientificNotation = false;               ///< Use scientific notation for small values
-};
 
 /// Report exporter for benchmark results
 /// 
@@ -189,48 +126,5 @@ private:
     /// Generate Markdown content
     std::string GenerateMarkdownContent() const;
 };
-
-/// Convenience function to convert BackendType to string
-[[nodiscard]] inline std::string BackendTypeToString(BackendType type) {
-    switch (type) {
-        case BackendType::BRUTE_FORCE: return "Brute Force";
-        case BackendType::UNIFORM_GRID: return "Uniform Grid";
-        case BackendType::OCTREE: return "Octree";
-        case BackendType::BVH: return "BVH";
-        case BackendType::NOSP_MODEL1: return "NOSP Model 1";
-        case BackendType::NOSP_MODEL2: return "NOSP Model 2";
-        case BackendType::UNKNOWN: return "Unknown";
-        default: return "Unknown";
-    }
-}
-
-/// Convenience function to convert string to BackendType
-[[nodiscard]] inline BackendType StringToBackendType(const std::string& name) {
-    if (name == "Brute Force" || name == "brute_force" || name == "BRUTE_FORCE") {
-        return BackendType::BRUTE_FORCE;
-    } else if (name == "Uniform Grid" || name == "uniform_grid" || name == "UNIFORM_GRID") {
-        return BackendType::UNIFORM_GRID;
-    } else if (name == "Octree" || name == "octree" || name == "OCTREE") {
-        return BackendType::OCTREE;
-    } else if (name == "BVH" || name == "bvh") {
-        return BackendType::BVH;
-    } else if (name == "NOSP Model 1" || name == "nosp_model1" || name == "NOSP_MODEL1") {
-        return BackendType::NOSP_MODEL1;
-    } else if (name == "NOSP Model 2" || name == "nosp_model2" || name == "NOSP_MODEL2") {
-        return BackendType::NOSP_MODEL2;
-    }
-    return BackendType::UNKNOWN;
-}
-
-/// Convenience function to calculate speedup factor
-/// @param baselineTime Baseline time in microseconds
-/// @param testTime Test time in microseconds
-/// @return Speedup factor (baselineTime / testTime)
-[[nodiscard]] inline double CalculateSpeedupFactor(double baselineTime, double testTime) {
-    if (baselineTime <= 0.0 || testTime <= 0.0) {
-        return 1.0;
-    }
-    return baselineTime / testTime;
-}
 
 } // namespace nosp::benchmark

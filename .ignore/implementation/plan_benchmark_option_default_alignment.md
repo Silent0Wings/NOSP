@@ -1,7 +1,7 @@
 # Implementation Plan: One intended default for `NOSP_BUILD_BENCHMARKS`
 
 **Feature Name:** `benchmark-option-default-alignment`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Opened:** 2026-10-10 from the open finding `benchmark-option-default-mismatch` (2026-10-06).
 **Target Files:**
 - `CMakeLists.txt:26` (`option(NOSP_BUILD_BENCHMARKS ... ON)`) and the FetchContent block at ~`:380-390`

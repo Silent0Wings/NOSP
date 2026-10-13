@@ -1,6 +1,6 @@
 param (
     [string]$BuildType = "Release",
-    [switch]$EnableBenchmarks = $false,
+    [switch]$NoBenchmarks = $false,
     [switch]$Reconfigure = $false
 )
 
@@ -16,8 +16,11 @@ $CacheFile = Join-Path $BuildDir "CMakeCache.txt"
 
 if ($Reconfigure -or (-not (Test-Path $CacheFile))) {
     Write-Host "[NOSP] Configuring CMake project..." -ForegroundColor Yellow
-    $benchFlag = if ($EnableBenchmarks) { "-DNOSP_BUILD_BENCHMARKS=ON" } else { "-DNOSP_BUILD_BENCHMARKS=OFF" }
-    cmake -B build -S . -DCMAKE_BUILD_TYPE=$BuildType $benchFlag
+    if ($NoBenchmarks) {
+        cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
+    } else {
+        cmake --preset release
+    }
     if ($LASTEXITCODE -ne 0) {
         Write-Error "[NOSP] CMake configuration failed."
         exit 1

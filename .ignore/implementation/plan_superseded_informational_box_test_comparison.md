@@ -1,7 +1,7 @@
 # Implementation Plan: Retire the Superseded Informational Box-Test Comparison (Group 5)
 
 **Feature Name:** `superseded-informational-box-test-comparison`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `tests/spatial/test_view_aligned_splitter.cpp` (`TestDepthFamilyVsAxisFamily` definition + call, suite-header bullet 5, GROUP 5 HISTORY note)
 **Architectural References:**

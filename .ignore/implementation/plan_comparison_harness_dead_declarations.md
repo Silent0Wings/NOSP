@@ -1,7 +1,7 @@
 # Implementation Plan: Comparison Harness Dead Declarations (Link or Remove)
 
 **Feature Name:** `comparison-harness-dead-declarations`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `include/nosp/benchmark/ComparisonHarness.hpp`
 - All headers audited: `include/nosp/benchmark/AutomatedReportExporter.hpp`, `include/nosp/benchmark/ReportExporter.hpp`, `include/nosp/benchmark/MetricsCollector.hpp`, `include/nosp/benchmark/Scenario.hpp`, `include/nosp/benchmark/RenderDocHook.hpp`, `include/nosp/benchmark/AcceptanceGate.hpp`, `include/nosp/benchmark/ProfilingHooks.hpp`

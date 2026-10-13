@@ -1,7 +1,7 @@
 # Implementation Plan: Document the Venv Interpreter for Python Tests
 
 **Feature Name:** `python-tests-need-venv-interpreter`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `.agents/execute_prompt.md` (Step 3 "Compile & Validate", item 3 — the documented Python verification command)
 - A new README file under `tools/training/` — the backlog names it `tools/training/README`, which is verified absent on the tree today and is created by this entry

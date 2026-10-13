@@ -1,7 +1,7 @@
 # Implementation Plan: Remove the Stray Write-Probe File from `.agents/`
 
 **Feature Name:** `agent-stray-probe-file`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (not sure need supervision and confirmation once done)
 **Target Files:**
 - `.agents/plan_prompt.md.bak-probe-DELETE-ME` (delete — contains only the word "probe")
 - `.agents/` (directory listing verification only)
