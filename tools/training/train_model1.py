@@ -429,7 +429,20 @@ def train(
     return model
 
 
+def _harden_console() -> None:
+    """Harden sys.stdout and sys.stderr against cp1252 UnicodeEncodeError
+    when PyTorch ONNX exporter prints non-encodable glyphs/emojis."""
+    for stream in (sys.stdout, sys.stderr):
+        reconf = getattr(stream, "reconfigure", None)
+        if callable(reconf):
+            try:
+                reconf(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def main() -> None:
+    _harden_console()
     parser = argparse.ArgumentParser(description="Model 1 Generalizer ResMLP Trainer")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--dataset", type=str, default=None, help="Path to input .nospds dataset")

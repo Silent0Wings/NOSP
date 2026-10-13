@@ -272,7 +272,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/MeshAsset.cpp")
     list(APPEND NOSP_MESH_ASSET_SOURCES src/render/MeshAsset.cpp)
 endif()
 
-file(GLOB_RECURSE NOSP_CORE_SOURCES
+file(GLOB_RECURSE NOSP_CORE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/neural/*.cpp"
@@ -372,6 +372,9 @@ endif()
 # Google Benchmark Microbenchmark Target (Optional)
 # -----------------------------------------------------------------------------
 if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkMain.cpp")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/external/benchmark")
+        set(FETCHCONTENT_SOURCE_DIR_BENCHMARK "${CMAKE_CURRENT_SOURCE_DIR}/external/benchmark" CACHE PATH "" FORCE)
+    endif()
     include(FetchContent)
     FetchContent_Declare(
         benchmark
@@ -803,6 +806,7 @@ if(NOSP_BUILD_TESTS)
         tests/spatial/test_plane_retention_probe.cpp
         tests/NoAllocTestHarness.cpp
         src/spatial/PlaneRetentionProbe.cpp
+        src/spatial/SplitFamily.cpp
         src/spatial/OptimalSliceEvaluator.cpp
         src/camera/NeighborhoodSampler.cpp
         src/camera/OrbitRig.cpp
@@ -863,6 +867,7 @@ if(NOSP_BUILD_TESTS)
             tests/spatial/test_hierarchical_labeler.cpp
             src/render/MeshAsset.cpp
             src/spatial/HierarchicalLabeler.cpp
+            src/spatial/SplitFamily.cpp
             src/spatial/OptimalSliceEvaluator.cpp
             src/spatial/MeshSplitter.cpp
             src/spatial/SplitConstrainedBuilder.cpp
@@ -1139,7 +1144,10 @@ if(NOSP_BUILD_TESTS)
     # Both TUs include tests/NoAllocTestHarness.hpp and the target links the single
     # definition TU tests/NoAllocTestHarness.cpp exactly once: together they prove
     # that multi-TU inclusion links cleanly and both TUs observe one shared
-    # allocation counter. Needs only the harness -- no raylib, no other modules.
+    # allocation counter (forgetting tests/NoAllocTestHarness.cpp fails at link
+    # time with unresolved externals naming nosp::test::ResetAllocCounters(),
+    # nosp::test::CaptureAllocSnapshot(), and nosp::test::g_failureCount).
+    # Needs only the harness -- no raylib, no other modules.
     # -----------------------------------------------------------------------------
     add_executable(nosp_noalloc_harness_tests
         tests/test_noalloc_harness_multitu.cpp
@@ -1191,6 +1199,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/OptimalSliceEvaluatorDemo.cpp
         LIBS nosp_example_framework raylib
         SOURCES
             src/spatial/OptimalSliceEvaluatorDemo.cpp
+            src/spatial/SplitFamily.cpp
             src/spatial/OptimalSliceEvaluator.cpp
             src/spatial/MeshSplitter.cpp
             src/spatial/SplitConstrainedBuilder.cpp
@@ -1259,6 +1268,7 @@ nosp_add_example(nosp_neural_runtime_demo
         src/spatial/SplitConstrainedBuilder.cpp
         src/spatial/MeshSplitter.cpp
         src/spatial/TraversalKernel.cpp
+        src/spatial/SplitFamily.cpp
         src/spatial/OptimalSliceEvaluator.cpp
         src/spatial/ViewAlignedSplitter.cpp
         src/camera/OrbitRig.cpp
@@ -1623,6 +1633,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
         src/spatial/BatchDataCollector.cpp
         src/spatial/DatasetProvenance.cpp
         src/spatial/OptimalSliceEvaluator.cpp
+        src/spatial/SplitFamily.cpp
         src/spatial/MeshSplitter.cpp
         src/spatial/SplitConstrainedBuilder.cpp
         src/spatial/TraversalKernel.cpp
@@ -1672,6 +1683,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/hier_datagen.cpp")
         tools/bench/hier_datagen.cpp
         src/spatial/HierarchicalLabeler.cpp
         src/spatial/HierarchicalDatasetExporter.cpp
+        src/spatial/SplitFamily.cpp
         src/spatial/OptimalSliceEvaluator.cpp
         src/spatial/MeshSplitter.cpp
         src/spatial/SplitConstrainedBuilder.cpp
@@ -1705,6 +1717,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/recursive_eval.cpp")
         src/neural/RecursivePredictor.cpp
         src/spatial/HierarchicalDatasetExporter.cpp
         src/spatial/HierarchicalLabeler.cpp
+        src/spatial/SplitFamily.cpp
         src/spatial/OptimalSliceEvaluator.cpp
         src/spatial/MeshSplitter.cpp
         src/spatial/SplitConstrainedBuilder.cpp
@@ -1777,6 +1790,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/ValidityHeatmapMain.cpp")
 add_executable(nosp_validity_heatmap
     src/tools/ValidityHeatmapMain.cpp
     src/spatial/PlaneRetentionProbe.cpp
+    src/spatial/SplitFamily.cpp
     src/spatial/OptimalSliceEvaluator.cpp
     src/camera/NeighborhoodSampler.cpp
     src/camera/OrbitRig.cpp
@@ -1825,6 +1839,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/OperationalLayerBenchmark.cpp")
         src/camera/CameraPathScript.cpp
         src/neural/PredictionCache.cpp
         src/spatial/PlaneRetentionProbe.cpp
+        src/spatial/SplitFamily.cpp
         src/spatial/OptimalSliceEvaluator.cpp
         src/camera/NeighborhoodSampler.cpp
         src/camera/OrbitRig.cpp
@@ -1931,6 +1946,7 @@ set(NOSP_DEPTHPLANE_SOURCES
     src/spatial/DepthPlaneDatasetFile.cpp
     src/spatial/DepthPlaneAudit.cpp
     src/spatial/HierarchicalLabeler.cpp
+    src/spatial/SplitFamily.cpp
     src/spatial/OptimalSliceEvaluator.cpp
     src/spatial/ViewAlignedSplitter.cpp
     src/spatial/SplitConstrainedBuilder.cpp
@@ -2158,6 +2174,7 @@ if(NOSP_BUILD_TESTS)
             src/spatial/BatchDataCollector.cpp
             src/spatial/DatasetProvenance.cpp
             ${NOSP_MESH_ASSET_SOURCES}
+            src/spatial/SplitFamily.cpp
             src/spatial/OptimalSliceEvaluator.cpp
             src/spatial/MeshSplitter.cpp
             src/spatial/SplitConstrainedBuilder.cpp
@@ -2340,6 +2357,7 @@ if(NOSP_BUILD_TESTS)
             src/neural/RecursivePredictor.cpp
             src/spatial/HierarchicalLabeler.cpp
             src/spatial/HierarchicalDatasetExporter.cpp
+            src/spatial/SplitFamily.cpp
             src/spatial/OptimalSliceEvaluator.cpp
             src/spatial/MeshSplitter.cpp
             src/spatial/SplitConstrainedBuilder.cpp

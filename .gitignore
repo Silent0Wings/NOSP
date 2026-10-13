@@ -110,6 +110,7 @@ Thumbs.db
 
 # Stray console captures / build logs at the repo root
 /*_out.txt
+build-*.log
+/build-*.log
 /build-*_*.log
-/.dsh-scratch
 /.dsh-scratch

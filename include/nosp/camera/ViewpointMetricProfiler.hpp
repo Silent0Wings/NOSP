@@ -32,6 +32,11 @@ struct ViewpointMetrics {
 
 /// Deterministic, headless viewpoint metric profiler.
 ///
+/// Relationship to nosp::spatial::ViewpointMetricProfiler: THIS module scores
+/// a FlatBVH by ray traversal (Ct*boxTests + Ci*triTests); that module scores
+/// raw geometry from a frustum by software rasterization (overdraw / depth
+/// complexity) plus frustum culling without building or traversing a BVH.
+///
 /// Ray grid generation uses inverse view-projection matrix math only — no
 /// Raylib windowing calls (GetScreenToWorldRay is prohibited: it depends on
 /// window size; plan_viewpoint_metric_profiler.md section 3 freezes the

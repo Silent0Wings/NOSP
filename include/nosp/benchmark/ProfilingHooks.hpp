@@ -37,6 +37,8 @@ namespace nosp::benchmark {
 // Scope zone guard (RAII)
 // ---------------------------------------------------------------------------
 
+// Note: ScopedZone is declared in two mutually exclusive preprocessor branches below
+// (active Tracy vs no-op fallback). Exactly one declaration is visible to the compiler.
 #if NOSP_TRACY_ACTIVE
 
 /// RAII guard that closes a Tracy zone on scope exit. Prefer NOSP_PROFILE_ZONE

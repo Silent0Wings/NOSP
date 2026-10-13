@@ -122,7 +122,8 @@ public:
     /// Cycle to the next preset in sequence.
     void CyclePreset();
 
-    /// Update active preset and process inputs.
+    /// Update active preset and process inputs (runs global input pass once).
+    /// Call this once per frame. Do not combine with HandleGlobalInput() in the same frame.
     void Update(float dt, const Camera3D& camera);
 
     /// Draw active preset 3D layer.
@@ -131,7 +132,8 @@ public:
     /// Draw active preset 2D layer and global help overlay.
     void Draw2D(int screenWidth, int screenHeight);
 
-    /// Handle global hotkeys (TAB, 1-3, SPACE, H, G, M, R).
+    /// Handle global hotkeys (TAB, 1-3, SPACE, H, G, R).
+    /// Called automatically by Update(). Exposed for split/headless execution.
     void HandleGlobalInput();
 
     [[nodiscard]] ViewerPresetType GetActivePresetType() const noexcept;
