@@ -499,8 +499,9 @@ void TestViewDepthFallbackContract() {
 ///  * A scene at the scale the labeler actually runs at: this is a scene-bound
 ///    cost (binned-SAH rebuild per candidate), and the batch collector evaluates
 ///    64-triangle scenes, so the asserted bound is measured there instead of on
-///    the 600-triangle coverage fixture. The assertion stays generous -- under
-///    5 ms -- because it exists to catch the sweep becoming accidentally
+///    the 600-triangle coverage fixture. The assertion is a scaling guard, not
+///    the plan's latency budget -- under 2.0 ms -- because it exists to catch
+///    the sweep becoming accidentally
 ///    quadratic or allocating per candidate, not to police a loaded machine.
 void TestViewDepthSweepBudget() {
     const std::vector<Triangle> tris = MakeVolumetricScene(64);
@@ -603,8 +604,8 @@ void TestForcedSahRootReproducesSahCost() {
     arena.Reserve(static_cast<std::uint32_t>(tris.size()));
     const BuildConfig bc{};
     const FlatBVH sah = SplitConstrainedBuilder::BuildDefaultSAH(tris, bc, arena);
-    CHECK(sah.nodes.size() > 1 && sah.nodes[0].count == 0);
-    if (sah.nodes.size() <= 1) return;
+    CHECK(HasUsableRoot(sah));
+    if (!HasUsableRoot(sah)) return;
 
     // Recover SAH's root partition and a plane that reproduces it.
     const BvhNode root = sah.nodes[0];
@@ -672,7 +673,30 @@ void TestCameraRayGridCoherenceGuard() {
     CHECK(OptimalSliceEvaluator::IsCameraRayGridCoherent(cameraA, raysA, 1.0f));
     CHECK(!OptimalSliceEvaluator::IsCameraRayGridCoherent(cameraB, raysA, 1.0f));
 
-    std::printf("test_camera_ray_grid_coherence_guard: coherent pair accepted, perturbed pair rejected (PASS)\n");
+    // coherence-guard-exact-probe: near misses the old heuristic accepted
+    // (origin within 0.5 world units, centre ray within ~37 degrees).
+    Camera3D nudged = cameraA;
+    nudged.position.x += 0.2f; // well under the old 0.5 tolerance
+    nudged.target.x += 0.2f;   // pure translation: same view direction
+    CHECK(!OptimalSliceEvaluator::IsCameraRayGridCoherent(nudged, raysA, 1.0f));
+    Camera3D pivoted = cameraA;
+    pivoted.target.x += 6.0f * std::tan(5.0f * 3.14159265f / 180.0f); // ~5 degree pivot
+    CHECK(!OptimalSliceEvaluator::IsCameraRayGridCoherent(pivoted, raysA, 1.0f));
+    // Aspect ratio is part of the projection: a 1:1 grid is not a 16:9 grid.
+    CHECK(!OptimalSliceEvaluator::IsCameraRayGridCoherent(cameraA, raysA, 16.0f / 9.0f));
+
+    // Every sub-pixel jitter seed of the SAME camera must still pass, at
+    // several resolutions (the bound is one pixel step, jitter is <= 0.5).
+    for (const std::uint32_t res : { 16u, 64u, 128u }) {
+        for (const std::uint32_t seed : { 0u, 1u, 7u, 0xC0FFEEu }) {
+            std::vector<Ray> jittered;
+            camera::ViewpointMetricProfiler::GenerateRayGrid(cameraA, res, 1.0f, jittered, seed);
+            CHECK(OptimalSliceEvaluator::IsCameraRayGridCoherent(cameraA, jittered, 1.0f));
+        }
+    }
+
+    std::printf("test_camera_ray_grid_coherence_guard: coherent/jittered pairs accepted; "
+                "moved, nudged, pivoted and wrong-aspect pairs rejected (PASS)\n");
 }
 
 void TestArgminFlipRate() {

@@ -1103,9 +1103,6 @@ FlatBVH SplitConstrainedBuilder::BuildWithSplitTree(std::span<const Triangle> tr
                                                     std::span<const PlaneNode> preorderPlanes,
                                                     const BuildConfig& cfg,
                                                     BuildArena& arena) {
-#ifndef NDEBUG
-    NestingScopeGuard nestingGuard;
-#endif
     // Fast exit for the documented "no forcing" case: an empty or all-inactive
     // table must be indistinguishable from BuildDefaultSAH, and skipping the
     // tree bookkeeping entirely is the most direct way to guarantee that
@@ -1115,8 +1112,13 @@ FlatBVH SplitConstrainedBuilder::BuildWithSplitTree(std::span<const Triangle> tr
         if (p.Active()) { anyActive = true; break; }
     }
     if (!anyActive) {
+        // BuildDefaultSAH takes its own nesting guard; taking one here first
+        // would trip the debug assert on this legitimate delegation.
         return BuildDefaultSAH(tris, cfg, arena);
     }
+#ifndef NDEBUG
+    NestingScopeGuard nestingGuard;
+#endif
 
     const SahConfig config = NormalizeConfig(cfg);
     PrepareArena(arena, tris);

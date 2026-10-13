@@ -60,6 +60,9 @@ InferenceRebuildModel::~InferenceRebuildModel() = default;
 
 bool InferenceRebuildModel::SetMesh(nosp::render::MeshData&& mesh, std::string_view resolvedPath) {
     if (mesh.Empty()) return false;
+    // Read before the move: MeshData::BoundingRadius() returns 0 once its
+    // triangle list is empty, which would zero the refit gate's scene radius.
+    const float sceneRadius = mesh.BoundingRadius();
     triangles_ = std::move(mesh.triangles);
     meshFile_ = std::string(resolvedPath);
     bounds_ = mesh.bounds;
@@ -72,16 +75,16 @@ bool InferenceRebuildModel::SetMesh(nosp::render::MeshData&& mesh, std::string_v
     // Controller configuration: the real scene sphere, the real pinched offsets
     // and the real feature mode. Deliberately NO predictor is installed and NO
     // ONNX model path is set -- there is no bound Model 1 (see the header).
-    config_.bounds = nosp::neural::BoundingSphere{ center_, mesh.BoundingRadius() };
+    config_.bounds = nosp::neural::BoundingSphere{ center_, sceneRadius };
     config_.maxPositionDeltaR = 0.25f;  // in scene radii
     config_.maxDirectionAngleDeg = 3.0f;
     config_.featureMode = nosp::neural::DynamicPartitionController::FeatureMode::Fourier28;
 
     // Cache quantization is scaled to the real scene radius (the default is a
     // unit scene), so the revisit phase really does revisit cache keys.
-    quantization_.positionVoxelSize = 0.05f * mesh.BoundingRadius();
+    quantization_.positionVoxelSize = 0.05f * sceneRadius;
     quantization_.angularStepDeg = 2.5f;
-    quantization_.sceneRadius = mesh.BoundingRadius();
+    quantization_.sceneRadius = sceneRadius;
     cache_.SetConfig(quantization_);
 
     RunGateOrderProbe();

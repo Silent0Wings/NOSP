@@ -143,6 +143,15 @@ void PrintUsage() {
            ParseFloat(s.substr(colon + 1).c_str(), hi);
 }
 
+/// --smoke cleanup: the dataset, its checkpoint and its provenance sidecar.
+/// Only reached for paths the startup check proved did not exist beforehand.
+void RemoveSmokeScratch(const std::filesystem::path& out) {
+    std::error_code ec;
+    std::filesystem::remove(out, ec);
+    std::filesystem::remove(out.string() + ".ckpt", ec);
+    std::filesystem::remove(nosp::spatial::ProvenancePathFor(out), ec);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -311,6 +320,30 @@ int main(int argc, char** argv) {
         PrintUsage();
         return 3;
     }
+    // --smoke deletes its output on exit, so it may only ever delete a file it
+    // created itself: refuse to resume, and refuse any pre-existing output,
+    // checkpoint or provenance sidecar (it could be a real dataset).
+    if (smokeMode) {
+        if (cfg.resume) {
+            std::fprintf(stderr, "[datagen] --smoke cannot be combined with --resume\n");
+            return 3;
+        }
+        std::error_code ec;
+        const std::filesystem::path sidecars[] = {
+            cfg.outputPath,
+            std::filesystem::path(cfg.outputPath.string() + ".ckpt"),
+            nosp::spatial::ProvenancePathFor(cfg.outputPath),
+        };
+        for (const std::filesystem::path& p : sidecars) {
+            if (std::filesystem::exists(p, ec)) {
+                std::fprintf(stderr,
+                             "[datagen] --smoke refuses to run: %s already exists and would be "
+                             "deleted on exit; pass a fresh --out path\n",
+                             p.string().c_str());
+                return 3;
+            }
+        }
+    }
     // OrbitRig would silently auto-fit a negative radius; reject it here so
     // an impossible config is a usage error, never a silent coercion.
     if (!std::isfinite(cfg.orbitRadius) || cfg.orbitRadius < 0.0f) {
@@ -409,6 +442,7 @@ int main(int argc, char** argv) {
             nosp::spatial::BatchDataCollector::Collect(cfg, scene, nullptr);
 
         if (!stats.ok) {
+            if (smokeMode) RemoveSmokeScratch(cfg.outputPath);
             std::fprintf(stderr, "[datagen] FAILED: %s\n", stats.errorMessage.c_str());
             return 2;
         }
@@ -424,20 +458,12 @@ int main(int argc, char** argv) {
                      nosp::spatial::ProvenancePathFor(cfg.outputPath).string().c_str());
 
         if (smokeMode) {
-            std::error_code ec;
-            std::filesystem::remove(cfg.outputPath, ec);
-            std::filesystem::remove(cfg.outputPath.string() + ".ckpt", ec);
-            std::filesystem::remove(nosp::spatial::ProvenancePathFor(cfg.outputPath), ec);
+            RemoveSmokeScratch(cfg.outputPath);
             std::fprintf(stderr, "[datagen] smoke mode: verified collection and cleaned up scratch output.\n");
         }
         return 0;
     } catch (const std::exception& e) {
-        if (smokeMode) {
-            std::error_code ec;
-            std::filesystem::remove(cfg.outputPath, ec);
-            std::filesystem::remove(cfg.outputPath.string() + ".ckpt", ec);
-            std::filesystem::remove(nosp::spatial::ProvenancePathFor(cfg.outputPath), ec);
-        }
+        if (smokeMode) RemoveSmokeScratch(cfg.outputPath);
         std::fprintf(stderr, "[datagen] EXCEPTION: %s\n", e.what());
         return 2;
     }

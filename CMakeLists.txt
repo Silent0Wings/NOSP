@@ -376,6 +376,17 @@ if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/B
         set(FETCHCONTENT_SOURCE_DIR_BENCHMARK "${CMAKE_CURRENT_SOURCE_DIR}/external/benchmark" CACHE PATH "" FORCE)
     endif()
     include(FetchContent)
+    # benchmark-option-default-alignment (plan Stage 2 Item 2): offline must be
+    # an explicit, named failure, never an opaque FetchContent error. Without
+    # network access, a pre-populated external/benchmark or an already
+    # populated _deps copy is required.
+    if(FETCHCONTENT_FULLY_DISCONNECTED
+       AND NOT FETCHCONTENT_SOURCE_DIR_BENCHMARK
+       AND NOT EXISTS "${FETCHCONTENT_BASE_DIR}/benchmark-src/CMakeLists.txt")
+        message(FATAL_ERROR
+            "google/benchmark could not be fetched (offline?). Configure with "
+            "-DNOSP_BUILD_BENCHMARKS=OFF or populate external/benchmark.")
+    endif()
     FetchContent_Declare(
         benchmark
         GIT_REPOSITORY https://github.com/google/benchmark.git
@@ -1557,6 +1568,14 @@ if(NOSP_BUILD_TESTS)
         )
         set_tests_properties(playground_rule9_lint PROPERTIES LABELS "lint" TIMEOUT 120)
 
+        # benchmark-option-default-alignment: option, presets and build scripts
+        # must agree on the NOSP_BUILD_BENCHMARKS default.
+        add_test(NAME benchmark_option_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_build_entry_points_agree.py"
+        )
+        set_tests_properties(benchmark_option_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
         # plan_playground_integrity_check Stage 3 (PLAYGROUND_RULES.md rule 10): the external
         # integrity checker must catch its seeded bad flows, pass the good one, keep the
         # stale-resume fix, and hold on the real tree. It imports flows (--describe-gate), so
@@ -1669,6 +1688,16 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
     target_compile_definitions(nosp_datagen PRIVATE NOSP_BUILD_GIT_COMMIT="${NOSP_BUILD_GIT_COMMIT}")
     if(WIN32)
         target_link_libraries(nosp_datagen PRIVATE winmm)
+    endif()
+    # datagen-smoke-deletes-user-output: --smoke must never delete a file it
+    # did not create, and must leave nothing behind on a clean run.
+    if(NOSP_BUILD_TESTS)
+        add_test(NAME datagen_smoke_guard
+            COMMAND ${CMAKE_COMMAND}
+                -DDATAGEN=$<TARGET_FILE:nosp_datagen>
+                -DWORK=${CMAKE_CURRENT_BINARY_DIR}/datagen_smoke_guard
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/datagen_smoke_guard.cmake
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     endif()
 endif()
 
@@ -1993,6 +2022,28 @@ if(NOSP_BUILD_TESTS)
         )
         target_link_libraries(nosp_depthplane_label_tests PRIVATE raylib)
         add_test(NAME depth_plane_labeler COMMAND nosp_depthplane_label_tests)
+    endif()
+
+    # nesting-guard-self-trips-on-split-tree-fallback: the builder's same-thread
+    # nesting guard is debug-only, so this target undefines NDEBUG to keep the
+    # assert live in every configuration (the test #errors if it is not).
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_build_nesting_guard.cpp")
+        add_executable(nosp_build_nesting_guard_tests
+            tests/spatial/test_build_nesting_guard.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/MeshSplitter.cpp
+        )
+        target_include_directories(nosp_build_nesting_guard_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_build_nesting_guard_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/src
+        )
+        target_compile_options(nosp_build_nesting_guard_tests PRIVATE
+            $<IF:$<CXX_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>
+        )
+        target_link_libraries(nosp_build_nesting_guard_tests PRIVATE raylib nosp_warnings)
+        add_test(NAME build_nesting_guard COMMAND nosp_build_nesting_guard_tests)
     endif()
 
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_depth_plane_predictor.cpp")
