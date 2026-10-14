@@ -1,7 +1,7 @@
 # Implementation Plan: PartitionGizmo vs PartitionGizmoVisualizer Name Collision
 
 **Feature Name:** `partition-gizmo-vs-visualizer-name-collision`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 In Progress, paused 2026-10-14 (see §Execution log): 3/4 sub-tasks done; arch-doc note and a ctest run open
 **Target Files:**
 - `include/nosp/render/PartitionGizmo.hpp` (class doc-comment stating role)
 - `include/nosp/render/PartitionGizmoVisualizer.hpp` (class doc-comment stating role)
@@ -58,3 +58,14 @@
 2. The `demo-target-link-audit` claim is corrected/confirmed with the verified finding — only `nosp_benchmark_gui_demo` had the link defect (`Done when`, part 2) — and a grep finds no uncorrected instance of the false claim.
 3. Both class doc-comments name their compiling targets, matching `CMakeLists.txt` exactly (no path or target name that does not exist).
 4. Build and `ctest` remain green; the change is comment-and-backlog-only (no `.cpp` line altered).
+
+---
+
+## Execution log (2026-10-14, paused)
+
+- **Decision (Stage 1, Item 1):** document, do not rename (per §1.3).
+- **Build graph re-verified** by parsing every `add_executable` / `nosp_add_example` block. `PartitionGizmo.cpp` is compiled explicitly by `nosp_partition_gizmo_tests` and `nosp_benchmark_gui_demo`. `PartitionGizmoVisualizer.cpp` is compiled by `nosp_partition_gizmo_demo`, `nosp_viewer_presets_demo` and `nosp_viewer_presets_tests`. **Not in the plan:** both files are also in the `src/render/*.cpp` core glob, so they compile into `nosp_app`, `nosp_benchmark`, `nosp_view_depth_ab` and `nosp_headroom_audit_tests` too. The comments say "plus the core-glob consumers". `PartitionGizmoVisualizer.cpp` includes only its own header, `<algorithm>` and `<cmath>`; `PartitionGizmoDemo.cpp` includes `MeshSplitter.hpp` but never `PartitionGizmo.hpp`.
+- [x] `role-comments`: `PartitionGizmoVisualizer.hpp` (class doc) and `PartitionGizmo.hpp` (class doc, including the sentence "nosp_partition_gizmo_demo does NOT use this class"). Comment-only; the build after the edit was green.
+- [x] `doc-vs-cmake-lint`: `tests/lint/test_gizmo_role_comments.py`, registered as CTest `gizmo_role_comments_lint` (label `lint`). 3/3 pass when run directly: both directions (documented ⊆ actual and actual ⊆ documented), the disclaimer sentence, and a seeded target rename caught twice. Not yet run through ctest.
+- [x] `correct-demo-target-link-audit`: the inline "Verified correction" on `demo-target-link-audit` matches the re-verified graph; no wording change was needed.
+- [ ] `arch-doc-gap-note`: not done.

@@ -72,6 +72,9 @@ namespace {
 
 int g_failures = 0;
 int g_checks = 0;
+// ORT contract tests skipped on a headers/DLL skew; any skip makes main()
+// return 77 (CTest SKIP_RETURN_CODE) so a skipped run is never quietly green.
+int g_skipped = 0;
 
 #define CHECK(cond)                                                                  \
     do {                                                                             \
@@ -878,8 +881,10 @@ bool OrtApiUsable(const char* testName) {
     const OrtApiBase* apiBase = OrtGetApiBase();
     const OrtApi* api = (apiBase != nullptr) ? apiBase->GetApi(ORT_API_VERSION) : nullptr;
     if (api == nullptr) {
-        std::printf("%s: SKIPPED -- onnxruntime DLL does not provide ORT_API_VERSION %d\n",
-                    testName, ORT_API_VERSION);
+        ++g_skipped;
+        std::printf("%s: SKIPPED -- loaded onnxruntime DLL %s does not provide ORT_API_VERSION %d\n",
+                    testName, (apiBase != nullptr) ? apiBase->GetVersionString() : "(none)",
+                    ORT_API_VERSION);
         return false;
     }
     return true;
@@ -1323,6 +1328,7 @@ int main() {
     TestLoadContractRejections();
     TestFixtureFile();
 
-    std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
-    return (g_failures == 0) ? 0 : 1;
+    std::printf("Checks: %d, Failures: %d, Skipped: %d\n", g_checks, g_failures, g_skipped);
+    if (g_failures != 0) return 1;
+    return (g_skipped == 0) ? 0 : 77;
 }

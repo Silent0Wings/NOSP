@@ -1,7 +1,7 @@
 # Implementation Plan: Stop System32 ONNX Runtime Shadowing for Test Binaries
 
 **Feature Name:** `onnx-test-dll-shadowing`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 In Progress, paused 2026-10-14 (see §Execution log): code done and built, verification runs not started
 **Target Files:**
 - `CMakeLists.txt` (ONNX DLL copy block, `model_hot_reload` test registration)
 - `tests/neural/test_model_hot_reload.cpp` (`OrtApiUsable`, `main`)
@@ -70,3 +70,17 @@
 - Line references drifted: the DLL selection/copy block is now `CMakeLists.txt:208-230`, `add_test(NAME model_hot_reload ...)` is at `:2301`, `OrtApiUsable` at `tests/neural/test_model_hot_reload.cpp:167-172` and `main`'s return at `:482`. The mechanism described is unchanged; `SKIP_RETURN_CODE` still appears nowhere.
 - Stage 1, Item 3 should become a CMake helper (`nosp_register_onnx_test(target)`) that (a) copies `${ONNX_DLL}` beside the target's output directory and (b) sets `SKIP_RETURN_CODE 77`, so any future ONNX-linked test (for example `test_inference_cache_parity.cpp` from `inference-cache-precompute`) cannot regress to a quiet skip. Today only `nosp_model_hot_reload_tests` links `onnxruntime` (`:2298`).
 - Stage 3, Item 2's negative path must also cover the *shadowing* case, not only the *missing* case: place a copy of the 1.17.1 system DLL beside the exe (or remove the bundled copy on a machine that has the System32 DLL) and assert the versioned SKIPPED message names 1.17.1.
+
+---
+
+## Execution log (2026-10-14, paused)
+
+**Baseline (verified):** `C:\Windows\System32\onnxruntime.dll` is ProductVersion `1.17.260914-0959.1.os-germanium`. `external/onnxruntime/lib/onnxruntime.dll` and `build/tests/onnxruntime.dll` are both `1.30.0.20260909`. The configure-time `file(COPY)` into `build/tests` and `build/bin` (`CMakeLists.txt`, after the `IMPORTED` block) already existed. Three tests link ORT: `model_hot_reload`, `recursive_predictor` and `view_parameter_predictor`.
+
+- [x] `loud-skip` (code): `tests/neural/test_model_hot_reload.cpp` and `tests/neural/test_recursive_predictor.cpp` gain `g_skipped`. `OrtApiUsable()` increments it and prints the loaded DLL's `OrtApiBase::GetVersionString()`. `main()` returns 1 on any failure, otherwise 77 if anything was skipped, otherwise 0. The summary line now prints the skip count. Built green; **not yet run**.
+- [x] `cmake-helper` (code): `nosp_register_onnx_test(<test> <target>)`, defined right after the ONNX detection block, sets `SKIP_RETURN_CODE 77` and adds a POST_BUILD `copy_if_different` of the bundled DLL to `$<TARGET_FILE_DIR>`. Applied to all three ORT-linked tests. Built green.
+- [ ] `clean-tree-copy-check`: not run (needs a fresh tree; long).
+- [ ] `negative-paths`: not run. (a) delete `build/tests/onnxruntime.dll` → with System32 1.17 present the process loads it, `GetApi(30)` returns null → expect `***Skipped` / exit 77 and a message naming 1.17; (b) is the same as (a) on this machine because System32 holds 1.17.
+- [ ] `full-sweep`: not run.
+
+**Finding:** `nosp_view_parameter_predictor_tests` links ORT with `NOSP_ENABLE_ONNXRUNTIME=1`, but `tests/neural/test_view_parameter_predictor.cpp` never sets `onnxModelPath`. Its ORT session path (`src/neural/ViewParameterPredictor.cpp:158-165`) is therefore untested and cannot skip. New entry: `view-parameter-predictor-ort-path-untested` in `todo_models_ml.md`.

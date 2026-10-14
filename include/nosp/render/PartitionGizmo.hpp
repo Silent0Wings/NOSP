@@ -202,6 +202,15 @@ struct ViewDepthPlaneGizmo {
 ///   6. View-aligned depth split plane (normal = -viewForward) with a
 ///      camera-to-plane distance indicator and a split-distance readout,
 ///      slid interactively with '[' / ']' and snapped with SPACE
+///
+/// Role: the full-featured gizmo. Its view-depth code calls into
+/// ViewAlignedSplitter / MeshSplitter, so every target compiling it must also
+/// compile those (enforced by NOSP_MODULE_LINK_DEPS). Compiled explicitly by
+/// targets: nosp_partition_gizmo_tests, nosp_benchmark_gui_demo (plus the
+/// core-glob consumers of src/render/*.cpp).
+///
+/// nosp_partition_gizmo_demo does NOT use this class: it uses the standalone
+/// PartitionGizmoVisualizer (PartitionGizmoVisualizer.hpp).
 class PartitionGizmo {
 public:
     /// Constructor with default configuration

@@ -1,7 +1,7 @@
 # Implementation Plan: CMake Glob Hygiene (configure-depends, entry-point guard on every glob, explicit entry-point allowlist)
 
 **Feature Name:** `cmake-glob-hygiene`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 In Progress, paused 2026-10-14 (see §9). Stages 1-3 Items 1-3 done; the cost measurement and the benchmarks-OFF build are open
 **Opened:** 2026-10-10 from the three open findings of `benchmark-build-path-verification` (2026-10-06): `glob-lacks-configure-depends`, `guard-covers-only-core-glob`, `benchmark-gui-demo-fragile-exclusion`. They are one plan because they touch the same ~40 lines of `CMakeLists.txt` and the same failure class (a stale or mis-filtered glob silently changing a target's source list).
 **Target Files:**
 - `CMakeLists.txt` (the `file(GLOB_RECURSE NOSP_CORE_SOURCES ...)` block at ~`:275-325`, the tests glob at ~`:464`, the examples glob at ~`:470`, the datagen glob at ~`:735`, the fragments glob at `:2468`)
@@ -85,3 +85,36 @@ cmake --preset release -B build-variants/bench -DNOSP_BUILD_BENCHMARKS=ON && cma
 - Every source glob carries `CONFIGURE_DEPENDS`, with the measured cost recorded.
 - Every glob-fed target has an entry-point assertion, verified in both directions with probes.
 - No `src/**` entry point is excluded by name pattern alone; the explicit list and the patterns are proven to agree at configure time and by a `lint` test.
+
+---
+
+## 9. Execution log (2026-10-14)
+
+**Baseline correction:** by 2026-10-14 the tree had only two `file(GLOB...)` calls, the core glob and `cmake/examples/*.cmake`, and **both already carried `CONFIGURE_DEPENDS`**. The tests, examples and datagen globs this plan names no longer exist; those targets use explicit source lists. So Stage 2, Item 1 needed no edit, and there is no "before" for the cost measurement, because `CONFIGURE_DEPENDS` predates this pass.
+
+- [x] Stage 1, Item 1: `cmake/NospEntryPointGuard.cmake`: `nosp_count_entry_points`, `nosp_assert_entry_points` (with optional `WITH_BENCHMARK_HEADER`), per-file result cache, and `nosp_sweep_target_entry_points()`.
+- [x] Stage 1, Item 2: `NOSP_ENTRY_POINT_SOURCES` lists 20 files (every `main()` under `src/{camera,spatial,neural,render,benchmark}`, including `src/render/example/FrameworkSelftestExample.cpp`). The core glob removes them explicitly; the regex filters stay as a second layer.
+- [x] Stage 1, Item 3: two agreement checks. (1) The list must equal the glob files that actually define `main()`, in both directions. (2) A `*Demo.cpp` / `*DatagenMain.cpp` / `*BenchmarkMain.cpp` name match that is not listed is a `FATAL_ERROR`, so the name filter can never silently drop a non-entry-point file.
+- [x] Stage 2, Item 1: already in place (see baseline correction).
+- [x] Stage 2, Item 2: the inline guard is replaced by `nosp_assert_entry_points(NOSP_CORE_SOURCES 0 WITH_BENCHMARK_HEADER ...)`. Because the per-glob sets no longer exist, a **target sweep** at the end of `CMakeLists.txt` asserts that every first-party EXECUTABLE owns exactly 1 `main()` and every library owns 0. Result: **123 targets checked, 0 violations, no exemptions needed.**
+- [x] Stage 2, Item 3: done through Item 2's explicit list.
+- [x] Stage 3, Item 1 probes (each a real `cmake --preset release`):
+  (a) `src/spatial/GlobGuardProbe.cpp` with `int main()` → rc=1, message names the file as unlisted;
+  (b) the same file with GLSL `void main()` in a string literal → rc=0;
+  (c1) `src/spatial/GlobGuardProbeDemo.cpp` without `main()` → rc=1 (agreement check 2);
+  (c2) a fragment `cmake/examples/zz_glob_guard_probe.cmake` declaring one executable with two `main()` files → rc=1, the sweep names target and both files;
+  (d) all probes deleted → rc=0.
+- [x] Stage 3, Item 2: adding `src/spatial/GlobDependsProbe.cpp` made the next `cmake --build --preset release` print `+…/GlobDependsProbe.cpp`, `Re-running CMake...`, and compile it into `nosp_app` with no manual reconfigure. Deletion: removing the file made the next build print `-…/GlobDependsProbe.cpp` and `Re-running CMake...`. Both directions are proven.
+- [x] Stage 3, Item 3: `tests/lint/test_cmake_entry_point_allowlist.py`, registered as the `cmake_entry_point_allowlist_lint` CTest (label `lint`). 3/3 pass: tree agreement, the GLSL `void main` regex case, and a mutation case in which an unlisted `main()` file and a listed no-`main()` file are both reported.
+- [ ] Stage 3, Item 4: **NOT run.** The benchmarks-ON path is the canonical `build/` (preset ON), which built green (1046 steps). A fresh benchmarks-OFF tree in `build-variants/` means a full FetchContent configure plus a ~1000-target build; it was left for the user to approve.
+- Cost: a full `cmake --preset release` configure, sweep included, took 5.2 s wall (4.4 s configuring). No-op build times: **NOT measurable yet.** After a green full build, the first "no-op" `cmake --build --preset release` took **332 s** and rebuilt most of the tree; the timing loop was stopped there. This is a separate defect, now tracked as `reconfigure-triggers-full-rebuild` in `todo_benchmarking.md`. `cost-measured` stays open until that is fixed, because the growth `CONFIGURE_DEPENDS` adds (a re-glob on each build) cannot be isolated while every build is a near-full rebuild.
+
+### 9.1 Issues met during execution (2026-10-14)
+- **Every re-run of CMake was followed by a ~1,046-step, ~5 min rebuild** (three times this session), and one "no-op" build after a green build took 332 s. Ninja also printed `warning: premature end of file; recovering` for `.ninja_log`. The log may have been truncated when this session ran `ninja -n` / `ninja -t query` against `build/` during a running build, but that is **untested**. New entry: `reconfigure-triggers-full-rebuild`.
+- **Adding one core `.cpp` compiles it once per consuming target.** `${NOSP_CORE_SOURCES}` is listed directly in `nosp_app`, `nosp_benchmark`, `nosp_view_depth_ab` and `nosp_headroom_audit_tests`, and there is no object library, so the probe file was compiled four times. This is folded into the same new entry as a possible lever.
+- The plan's baseline was stale: the tests, examples and datagen globs it names were already gone (see the §9 baseline correction).
+- Tooling: in this harness, Git-Bash heredocs passed to `python -` lost one level of backslash escaping, so `"\\n"` arrived as a real newline. The first CMake edit came out mangled and was repaired by hand. Edits are now made with the Edit tool or a script file. This is recorded under `harness-heredoc-backslash-halving` in `todo.md`.
+- The configure-time sweep needed one fix: `get_property` on an unset GLOBAL property leaves the variable undefined, so an unquoted `if(NOT _cached STREQUAL "")` compared the literal variable name and returned an empty kind for every file. The code now uses `get_property(... SET)`. A probe caught this (every listed entry point was reported as "missing main()"), so it never reached a green configure.
+
+### 9.2 Files touched
+`cmake/NospEntryPointGuard.cmake` (new), `CMakeLists.txt` (core-glob block, final sweep, lint registration), `tests/lint/test_cmake_entry_point_allowlist.py` (new).

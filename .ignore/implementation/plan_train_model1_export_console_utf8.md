@@ -71,3 +71,15 @@
 - The `Done when` command uses `--synthetic`. That is acceptable only because `train-model1-silent-synthetic-default` made a synthetic run unable to write under `assets/neural/` and stamps the ONNX `scene_source=synthetic`; the artifact produced by this smoke command is evidence of console hardening and nothing else, and must not be cited as a model result anywhere. State this in Stage 2, Item 1.
 - Stage 3, Item 1's cp1252 test must isolate the environment: run the CLI as a subprocess with `PYTHONIOENCODING` and `PYTHONUTF8` removed from `env` and with `-X utf8=0`, otherwise a developer shell with UTF-8 mode enabled makes the test pass vacuously.
 - Add Stage 2, Item 4: verify `export_model1_onnx` output is byte-identical with and without the hardening (the helper touches streams only, never the exporter's inputs); hash the ONNX in both runs.
+
+---
+
+## Execution log (2026-10-14)
+
+- The helper `_harden_console()` already existed and is called first in `main()` (Stage 1 was done before this session). This pass added the verification: `tools/training/tests/test_train_model1_console_utf8.py`, 5 tests, all passing, about 2-3 min (four exports run in parallel from one module fixture).
+- **Done-when met:** the real CLI under `-X utf8=0` with `PYTHONIOENCODING`, `PYTHONUTF8` and `PYTHONLEGACYWINDOWSSTDIO` removed exits 0 and prints the exporter's U+2705.
+- **Negative control:** the same legacy console with `_harden_console` patched to a no-op fails with `UnicodeEncodeError: 'charmap' codec can't encode character '\u2705'`, so the helper is the fix and the passing run is not vacuous.
+- **Bit identity:** hardened vs unhardened (UTF-8 mode) give equal SHA-256 when both run through the same import wrapper. A script run differs from an import run **only in node `namespace` metadata**, which led to the new entry `onnx-export-hash-depends-on-invocation` (`todo_models_ml.md`).
+- Import leaves a `cp1252` stdout unchanged (subprocess check).
+- Not run: the full `tools/training/tests` suite (acceptance #4); only a test file was added.
+- Issue met: on Windows the first draft of the unit test asserted `\n` and the stream wrote `\r\n`. The test was fixed; the code under test was not affected.
