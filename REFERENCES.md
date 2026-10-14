@@ -10,6 +10,7 @@
 | Tool / Library | Version / Branch | Purpose in NOSP | Source / Repository | License |
 |---|---|---|---|---|
 | **Raylib** | `v5.5` (master) | Windowing, input polling, immediate-mode rendering, OpenGL 3.3 pipeline, camera rig, instanced mesh submission (`DrawMeshInstanced`), and telemetry HUD. | [github.com/raysan5/raylib](https://github.com/raysan5/raylib)<br>[raylib.com](https://www.raylib.com/) | zlib/libpng |
+| **Raylib-Gaussian-Splat-Demo** | `main` | Reference Raylib implementation of 3D Gaussian Splatting rendering and math (`external/Raylib-Gaussian-Splat-Demo-main`). | [github.com/Raiju-Deeq/Raylib-Gaussian-Splat-Demo](https://github.com/Raiju-Deeq/Raylib-Gaussian-Splat-Demo/tree/main) | MIT |
 | **raymath** | Built-in (Raylib) | Vector3, Matrix, Quaternion, and Ray math operations. | Bundled in `external/raylib/src/raymath.h` | zlib/libpng |
 | **GLFW** | `v3.4` (vendored) | Desktop window creation, context management, and input polling. | Bundled in `external/raylib/src/external/glfw` | zlib |
 | **OpenGL** | `3.3 Core` | Desktop rasterization, VAO/VBO buffer management, instancing shaders. | Khronos Group Standard | Specification |
