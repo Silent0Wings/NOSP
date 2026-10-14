@@ -1658,6 +1658,26 @@ Rule for this whole section: no result from any of these ideas may be cited, or 
     - [x] `leave-one-mesh-out`: Evaluate the efficiency ratio on an unseen mesh.
   - **Done when:** the leave-one-out efficiency ratio is reported.
 
+- [ ] **gaussian-splat-view-culling**: NOSP-GS: predict a view-aligned depth cutoff (scalar or 8×8 screen grid) from camera pose to drop occluded Gaussian splats before projection, tile binning and sort; headroom measured first on bunny-derived splats with a headless CPU reference rasterizer, then the deployed predictor against frustum-only and previous-pose baselines; raylib viewer demo (Difficulty: Hard, Effort: High — `include/nosp/render/SplatCloud.hpp`, `src/render/SplatCloud.cpp`, `include/nosp/render/SplatRasterizerRef.hpp`, `src/render/SplatRasterizerRef.cpp`, `include/nosp/spatial/SplatCutoffOracle.hpp`, `src/spatial/SplatCutoffOracle.cpp`, `src/spatial/SplatDatagenMain.cpp`, `src/render/SplatViewerDemo.cpp`, `tools/training/train_splat_cutoff.py`) — plan: [`.ignore/implementation/plan_gaussian_splat_view_culling.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_gaussian_splat_view_culling.md) (Stage 1, Item 1)
+  - **Playground:** `c:\Users\silent\Github\NOSP-\playground\18_gaussian_splat_view_culling\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md); rule 9 from day one)
+  - **Why now:** `design_intent.md` §1.3 retired the view-aligned root split on traversal cost but left "front-to-back ordering, early-Z" unmeasured; splat alpha compositing is exactly that workload.
+  - **Depends on:** `mesh-asset-pipeline` (`LoadBunnyMesh`), `camera-orbit-generator` (`OrbitRig`), `shared-frustum-extractor`, `unit-test-framework` (`NoAllocTestHarness`), `onnx-exporter-validator`
+  - **Sub-Tasks & Implementation Steps:**
+    - [ ] `splat-cloud`: SoA splat storage + deterministic area-weighted mesh→splat builder + covariance precompute (plan Stage 1 Item 1, Stage 2 Item 1).
+    - [ ] `splat-rasterizer-ref`: Headless EWA projection, 16×16 tile keys, sort, front-to-back composite with T < 1e-4 early stop; work counters; zero-alloc `Render` (Stage 1 Item 2, Stage 2 Items 2–4).
+    - [ ] `splat-cutoff-oracle`: Per-view tightest passing cutoff at PSNR ≥ 40 dB for the scalar and 8×8 grid families; conservative far-to-near station sweep (Stage 1 Item 3, Stage 2 Item 5).
+    - [ ] `splat-datagen`: `nosp_splat_datagen` smoke/full; fingerprinted dataset. **Full run needs user approval.** (Stage 2 Item 6)
+    - [ ] `splat-headroom-gate` (G1): oracle removes ≥ 25% of frustum-surviving splats and tile keys (mean, 512 views); FAIL ends the idea with a measured report (exit 4).
+    - [ ] `splat-cutoff-predictor` (G2): ResMLP heads `t_scalar` and `t_grid[64]`, asymmetric over-cut loss, conformal margin; ONNX export; scored from the deployed model's own predictions (Stage 2 Item 7).
+    - [ ] `splat-net-benefit` (G3): versus B0 (frustum only) and B1 (previous-pose reuse) on ring and teleport views; inference < 0.1 ms.
+    - [ ] `splat-viewer-demo`: `nosp_splat_viewer_demo` rlgl quads with the conic passed via `rlNormal3f`, premultiplied blending, cutoff-mode toggle, PSNR HUD, `--smoke` (Stage 2 Item 8).
+    - [ ] `splat-projection-convention`: finite-difference Jacobian test over 10k random splats; reports which donor projection form (splatview vs Maya plugin) matches the true `J W Σ Wᵀ Jᵀ` (plan §3.1 finding 1, Stage 3).
+    - [ ] `splat-ply-loader` (gated on G1 PASS): `LoadSplatPly` adapted from the Maya plugin's `PlyLoader.cpp` (MIT, attributed), with w-first quaternion repair, exp/sigmoid activations and channel-major → interleaved SH; own parser with no tinyply dependency; round-trip test (Stage 4 Items 1–2).
+    - [ ] `splat-real-capture` (gated on G1 PASS): optional SH degree 1–3 colour; re-run G1/G2 on one user-supplied capture (Stage 4 Items 3–4).
+  - **Donors (vendored 2026-10-14):** `external/splatview-master` (MIT; its shaders derive from `antimatter15/splat`, licence unchecked) and `external/maya-gaussian-splatting-viewport-plugin-master` (MIT; bundled tinyply is public domain). `Raylib-Gaussian-Splat-Demo` has **no licence** and stays read-only.
+  - **Open decisions:** fix the demo's MIT row and add the two donors in `DEPENDENCIES.md` / `REFERENCES.md` during the execute pass; the real `.ply` asset is user-chosen; the G1/G2 thresholds are proposals.
+  - **Done when:** `run_all.bat` for idea 18 ends in exit 0 or 4 with `verdict.json` (never 3), every gate number traces to C++ counters or deployed-model predictions, the three CTest suites are green with 0 `/W4` warnings, and `nosp_splat_viewer_demo --smoke` exits 0.
+
 ### Phase 6: Tracker & Documentation Hygiene
 
 - [ ] 🆕 **plan-backfill-for-new-entries**: Draft a `plan_<name>` implementation plan for every 🆕 entry using the Plan Prompt in `WORKFLOW_PROMPTS.md` §1 (Difficulty: Low, Effort: Medium — `.ignore/implementation/`) — plan: .ignore/implementation/plan_plan_backfill_for_new_entries.md (Stage 1, Item 1)

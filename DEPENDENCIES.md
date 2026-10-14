@@ -1,0 +1,57 @@
+# NOSP External Dependencies & Copied Repositories
+
+> **Inventory of all third-party repositories, libraries, and assets copied or vendored into the NOSP project.**
+
+---
+
+## 1. Quick Mappings (`=[source]->@[destination]`)
+
+```text
+=[https://github.com/Raiju-Deeq/Raylib-Gaussian-Splat-Demo/tree/main]->@[c:\Users\silent\Github\NOSP-\external\Raylib-Gaussian-Splat-Demo-main]
+=[https://github.com/psimatis/Indexicon-Spatial-Library]->@[c:\Users\silent\Github\NOSP-\external\Indexicon-Spatial-Library-main]
+=[https://github.com/attcs/Octree.git]->@[c:\Users\silent\Github\NOSP-\external\Octree]
+=[https://github.com/madmann91/bvh.git]->@[c:\Users\silent\Github\NOSP-\external\bvh]
+=[https://github.com/queelius/sparse_spatial_hash.git]->@[c:\Users\silent\Github\NOSP-\external\sparse_spatial_hash]
+=[https://github.com/jbikker/tinybvh]->@[c:\Users\silent\Github\NOSP-\external\tinybvh]
+=[https://github.com/raysan5/raylib.git]->@[c:\Users\silent\Github\NOSP-\external\raylib]
+=[https://github.com/microsoft/onnxruntime]->@[c:\Users\silent\Github\NOSP-\external\onnxruntime]
+=[https://github.com/nlohmann/json]->@[c:\Users\silent\Github\NOSP-\external\nlohmann]
+=[https://graphics.stanford.edu/~mdfisher/Data/Meshes/bunny.obj]->@[c:\Users\silent\Github\NOSP-\external\3d\bunny.obj.txt]
+```
+
+---
+
+## 2. Detailed Dependency Catalog
+
+| Dependency / Repository | Upstream Source URL | Target Local Path | Acquisition Method | Version / Tag | Purpose / Role in NOSP | License |
+|---|---|---|---|---|---|---|
+| **Raylib-Gaussian-Splat-Demo** | [Raiju-Deeq/Raylib-Gaussian-Splat-Demo](https://github.com/Raiju-Deeq/Raylib-Gaussian-Splat-Demo/tree/main) | `external/Raylib-Gaussian-Splat-Demo-main` | Copied zip / vendored | `main` | Reference implementation of 3D Gaussian Splatting rendering & mathematics using Raylib. | MIT |
+| **Indexicon Spatial Library** | [psimatis/Indexicon-Spatial-Library](https://github.com/psimatis/Indexicon-Spatial-Library) | `external/Indexicon-Spatial-Library-main` | Copied zip / vendored | `main` | Single-file C++ templates for $k$-d tree, Quadtree, MX-CIF Quadtree, Octtree, and R-tree. | MIT |
+| **attcs/Octree (OrthoTree)** | [attcs/Octree](https://github.com/attcs/Octree.git) | `external/Octree` | Git clone (`--depth 1`) / zip | `master` | Modern C++20 $N$-dimensional OrthoTree, Octree, Quadtree, loose BVH, and Morton indexing. | MIT |
+| **madmann91/bvh** | [madmann91/bvh](https://github.com/madmann91/bvh.git) | `external/bvh` | Git clone (`--depth 1`) | `master` | High-performance C++20 Bounding Volume Hierarchy with binned Surface Area Heuristic (SAH). | MIT |
+| **queelius/sparse_spatial_hash** | [queelius/sparse_spatial_hash](https://github.com/queelius/sparse_spatial_hash.git) | `external/sparse_spatial_hash` | Git clone (`--depth 1`) | `master` | C++20 header-only sparse spatial hashing library for $\mathcal{O}(1)$ uniform grid subdivision. | MIT |
+| **tinybvh** | [jbikker/tinybvh](https://github.com/jbikker/tinybvh) | `external/tinybvh` | Single header vendored | `main` | Single-header BVH builder (binned SAH, SBVH, wide BVHs / CWBVH) for ray-tracing benchmarks. | Apache 2.0 |
+| **Raylib** | [raysan5/raylib](https://github.com/raysan5/raylib.git) | `external/raylib` | Extracted from `raylib-master.zip` / FetchContent | `v5.5` (master) | Core engine: windowing, OpenGL 3.3, camera rig, instanced rendering, telemetry overlay. | zlib/libpng |
+| **Microsoft ONNX Runtime C++** | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | `external/onnxruntime` | Downloaded prebuilt x64 zip | `v1.30.0` | Real-time C++ neural inference runtime (`onnxruntime_cxx_api.h`) for Model 1 and Model 2. | MIT |
+| **nlohmann/json** | [nlohmann/json](https://github.com/nlohmann/json) | `external/nlohmann` | Single header vendored (`json.hpp`) | `v3.11.x` | JSON serialization and deserialization for metrics, benchmark outputs, and configs. | MIT |
+| **Stanford Bunny** | [graphics.stanford.edu/~mdfisher](https://graphics.stanford.edu/~mdfisher/Data/Meshes/bunny.obj) | `external/3d/bunny.obj.txt` | Downloaded & SHA-256 verified | Canonical asset | Canonical target 3D test mesh (2,503 vertices, 4,968 triangles). | Academic / Research |
+
+---
+
+## 3. Build-Time CMake FetchContent Dependencies
+
+The following dependencies are fetched dynamically by CMake when corresponding flags are active:
+
+| Library | Upstream Source URL | CMake Target | Conditional Flag | Role |
+|---|---|---|---|---|
+| **Tracy Profiler** | [wolfpld/tracy](https://github.com/wolfpld/tracy.git) | `Tracy::TracyClient` | `TRACY_ENABLE=ON` | Nanosecond CPU/GPU instrumentation with segregated zones. |
+| **Google Benchmark** | [google/benchmark](https://github.com/google/benchmark.git) | `benchmark::benchmark` | `NOSP_BUILD_BENCHMARKS=ON` | Headless microbenchmark runner for isolating `Build`, `Update`, and `Query` latencies. |
+
+---
+
+## 4. Setup Automation
+
+Vendored dependencies and assets can be automatically verified and fetched using the PowerShell setup script:
+```powershell
+.\scripts\setup_dependencies.ps1
+```
