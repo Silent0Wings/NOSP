@@ -250,6 +250,23 @@ else()
     set(NOSP_HAVE_ONNXRUNTIME FALSE)
 endif()
 
+# nosp_register_onnx_test(<test_name> <target>)  (plan_onnx_test_dll_shadowing.md)
+# Every CTest whose executable links onnxruntime goes through this helper:
+#   * POST_BUILD copy of the bundled DLL beside the executable, so a clean tree
+#     never falls back to C:\Windows\System32\onnxruntime.dll (1.17.x) even if
+#     the configure-time copy above was deleted;
+#   * SKIP_RETURN_CODE 77: a test whose ORT contract checks were skipped on a
+#     headers/DLL skew returns 77 and shows as "Skipped", never quietly green.
+function(nosp_register_onnx_test test_name target)
+    set_tests_properties(${test_name} PROPERTIES SKIP_RETURN_CODE 77)
+    if(WIN32 AND NOSP_HAVE_ONNXRUNTIME AND EXISTS "${ONNX_DLL}")
+        add_custom_command(TARGET ${target} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${ONNX_DLL}" "$<TARGET_FILE_DIR:${target}>"
+            VERBATIM)
+    endif()
+endfunction()
+
 # -----------------------------------------------------------------------------
 # Example target helper, category folders and the generated examples manifest
 # (plan_examples_category_folders.md). Included here -- after raylib and ONNX
@@ -272,6 +289,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/MeshAsset.cpp")
     list(APPEND NOSP_MESH_ASSET_SOURCES src/render/MeshAsset.cpp)
 endif()
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/NospEntryPointGuard.cmake")
+
 file(GLOB_RECURSE NOSP_CORE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/*.cpp"
@@ -280,48 +299,95 @@ file(GLOB_RECURSE NOSP_CORE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/*.cpp"
 )
 
-# Exclude standalone demo entry points from core engine sources
-# (they define their own main() and live in their own targets)
-list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*Demo\\.cpp$")
-# Same rule for the nosp_datagen CLI entry point (plan_batch_data_collector
-# section 3: a second main() in the glob would break nosp_app's link).
-list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*DatagenMain\\.cpp$")
-# Same rule, same reason, for the nosp_benchmark CLI entry point: it defines its
-# own main() AND includes <benchmark/benchmark.h>, which only the optional
-# nosp_benchmark target provides. Leaving it in the glob breaks nosp_app's build
-# even with NOSP_BUILD_BENCHMARKS=OFF.
-list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*BenchmarkMain\\.cpp$")
-# Same rule, same reason, for the example step-player framework and the
-# pipeline-stage example models (plan_example_step_player_framework.md,
-# plan_pipeline_stage_examples.md): they live under src/render/example/** but are
-# compiled into their own library / example targets, never into the nosp_app
-# core glob.
-list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX "src/render/example/")
+# Every entry point living under a core-glob directory, listed explicitly
+# (plan_cmake_glob_hygiene.md): exclusion by name pattern alone is brittle --
+# renaming BenchmarkGuiDemo.cpp would have put a second main() back into
+# nosp_app. Each file here owns its own add_executable() target. The agreement
+# check below fails configuration when this list and the files that actually
+# define main() differ; tests/lint/test_cmake_entry_point_allowlist.py checks
+# the same rule without configuring.
+set(NOSP_ENTRY_POINT_SOURCES
+    src/benchmark/BenchmarkGuiDemo.cpp
+    src/benchmark/BenchmarkMain.cpp
+    src/camera/OrbitRigDemo.cpp
+    src/camera/TrajectorySmootherDemo.cpp
+    src/camera/ViewpointProfilerDemo.cpp
+    src/neural/NeuralRuntimeDemo.cpp
+    src/render/InstancedRendererDemo.cpp
+    src/render/MeshViewerDemo.cpp
+    src/render/PartitionGizmoDemo.cpp
+    src/render/TelemetryHudDemo.cpp
+    src/render/ViewerPresetsDemo.cpp
+    src/render/ViewpointRadarDemo.cpp
+    src/render/example/FrameworkSelftestExample.cpp
+    src/spatial/DatagenMain.cpp
+    src/spatial/HeadroomEvaluatorDemo.cpp
+    src/spatial/MeshSplitterDemo.cpp
+    src/spatial/NOSPNeuralIndexDemo.cpp
+    src/spatial/OptimalSliceEvaluatorDemo.cpp
+    src/spatial/OrientedSplitDemo.cpp
+    src/spatial/TinyBVHDemo.cpp
+)
 
-# Entry-point guard: fail configuration loudly if a main()-bearing file ever
-# re-enters the core glob (this happened with BenchmarkMain.cpp and broke
-# nosp_app's link). Matches `int main(` / `auto main(` / `wmain(` definitions —
-# GLSL `void main()` inside shader string literals never matches because the
-# `int|auto` prefix is required. Also flags <benchmark/benchmark.h> includes,
-# which only the optional nosp_benchmark target can satisfy.
-set(NOSP_CORE_ENTRYPOINT_OFFENDERS "")
-foreach(_core_src IN LISTS NOSP_CORE_SOURCES)
-    file(READ "${_core_src}" _core_src_text)
-    set(_core_src_text "\n${_core_src_text}")
-    if(_core_src_text MATCHES "[ \t\r\n](int|auto)[ \t\r\n]+(w)?main[ \t\r\n]*\\("
-       OR _core_src_text MATCHES "#[ \t]*include[ \t]*<benchmark/benchmark\\.h>")
-        list(APPEND NOSP_CORE_ENTRYPOINT_OFFENDERS "${_core_src}")
+# Agreement check 1: the explicit list == the glob files that define main().
+nosp_count_entry_points(_nosp_glob_ep_count _nosp_glob_ep_files FILES ${NOSP_CORE_SOURCES})
+set(_nosp_ep_unlisted "")
+foreach(_nosp_ep IN LISTS _nosp_glob_ep_files)
+    file(RELATIVE_PATH _nosp_ep_rel "${CMAKE_CURRENT_SOURCE_DIR}" "${_nosp_ep}")
+    if(NOT _nosp_ep_rel IN_LIST NOSP_ENTRY_POINT_SOURCES)
+        list(APPEND _nosp_ep_unlisted "${_nosp_ep_rel}")
     endif()
 endforeach()
-if(NOSP_CORE_ENTRYPOINT_OFFENDERS)
-    string(REPLACE ";" "\n  " _core_offenders_pretty "${NOSP_CORE_ENTRYPOINT_OFFENDERS}")
+set(_nosp_ep_stale "")
+foreach(_nosp_ep_rel IN LISTS NOSP_ENTRY_POINT_SOURCES)
+    nosp_count_entry_points(_nosp_ep_n _nosp_ep_hit FILES "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_ep_rel}")
+    if(NOT _nosp_ep_n EQUAL 1)
+        list(APPEND _nosp_ep_stale "${_nosp_ep_rel}")
+    endif()
+endforeach()
+if(_nosp_ep_unlisted OR _nosp_ep_stale)
+    string(REPLACE ";" "\n  " _nosp_ep_unlisted_pretty "${_nosp_ep_unlisted}")
+    string(REPLACE ";" "\n  " _nosp_ep_stale_pretty "${_nosp_ep_stale}")
     message(FATAL_ERROR
-        "NOSP: entry-point file(s) found in NOSP_CORE_SOURCES:\n"
-        "  ${_core_offenders_pretty}\n"
-        "These files define main() (or require <benchmark/benchmark.h>) and would "
-        "break nosp_app's link. Exclude them via list(FILTER NOSP_CORE_SOURCES "
-        "EXCLUDE ...) above and give each one its own add_executable target.")
+        "NOSP: NOSP_ENTRY_POINT_SOURCES disagrees with the source tree.\n"
+        "Define main() but are NOT listed (add them to NOSP_ENTRY_POINT_SOURCES "
+        "and give each its own add_executable target):\n  ${_nosp_ep_unlisted_pretty}\n"
+        "Listed but missing or without main() (remove them from "
+        "NOSP_ENTRY_POINT_SOURCES):\n  ${_nosp_ep_stale_pretty}")
 endif()
+
+foreach(_nosp_ep_rel IN LISTS NOSP_ENTRY_POINT_SOURCES)
+    list(REMOVE_ITEM NOSP_CORE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_ep_rel}")
+endforeach()
+
+# Second layer: the legacy name/directory filters stay as a safety net.
+# Agreement check 2: a name-pattern match must never be an unlisted file, or
+# the pattern would be silently excluding a non-entry-point source.
+set(_nosp_ep_pattern_only ${NOSP_CORE_SOURCES})
+list(FILTER _nosp_ep_pattern_only INCLUDE REGEX ".*(Demo|DatagenMain|BenchmarkMain)\\.cpp$")
+if(_nosp_ep_pattern_only)
+    string(REPLACE ";" "\n  " _nosp_ep_pattern_pretty "${_nosp_ep_pattern_only}")
+    message(FATAL_ERROR
+        "NOSP: file(s) match an entry-point name pattern (*Demo.cpp, "
+        "*DatagenMain.cpp, *BenchmarkMain.cpp) but are not in "
+        "NOSP_ENTRY_POINT_SOURCES and define no main():\n  ${_nosp_ep_pattern_pretty}\n"
+        "Rename the file, or add a main() and list it in NOSP_ENTRY_POINT_SOURCES.")
+endif()
+list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*Demo\\.cpp$")
+list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*DatagenMain\\.cpp$")
+# BenchmarkMain.cpp also includes <benchmark/benchmark.h>, which only the
+# optional nosp_benchmark target provides.
+list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX ".*BenchmarkMain\\.cpp$")
+# The example step-player framework and the pipeline-stage example models
+# (plan_example_step_player_framework.md, plan_pipeline_stage_examples.md) live
+# under src/render/example/** but compile into their own library / example
+# targets, never into the nosp_app core glob.
+list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX "src/render/example/")
+
+# Entry-point guard: the core sources own zero entry points and never require
+# <benchmark/benchmark.h>. Every other first-party target is checked by
+# nosp_sweep_target_entry_points() at the end of this file.
+nosp_assert_entry_points(NOSP_CORE_SOURCES 0 WITH_BENCHMARK_HEADER FILES ${NOSP_CORE_SOURCES})
 
 # -----------------------------------------------------------------------------
 # Main Interactive Raylib Application Target
@@ -973,6 +1039,7 @@ if(NOSP_BUILD_TESTS)
         target_compile_definitions(nosp_view_parameter_predictor_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
     endif()
     add_test(NAME view_parameter_predictor COMMAND nosp_view_parameter_predictor_tests)
+    nosp_register_onnx_test(view_parameter_predictor nosp_view_parameter_predictor_tests)
 
     # Telemetry Overlay HUD test suite
     add_executable(nosp_telemetry_hud_tests
@@ -1575,6 +1642,22 @@ if(NOSP_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_build_entry_points_agree.py"
         )
         set_tests_properties(benchmark_option_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
+        # plan_cmake_glob_hygiene.md: NOSP_ENTRY_POINT_SOURCES must list exactly the
+        # core-glob files that define main() (also enforced at configure time).
+        add_test(NAME cmake_entry_point_allowlist_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_cmake_entry_point_allowlist.py"
+        )
+        set_tests_properties(cmake_entry_point_allowlist_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
+        # plan_partition_gizmo_vs_visualizer_name_collision.md: the target lists in
+        # the PartitionGizmo / PartitionGizmoVisualizer doc-comments match this file.
+        add_test(NAME gizmo_role_comments_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_gizmo_role_comments.py"
+        )
+        set_tests_properties(gizmo_role_comments_lint PROPERTIES LABELS "lint" TIMEOUT 60)
 
         # plan_playground_integrity_check Stage 3 (PLAYGROUND_RULES.md rule 10): the external
         # integrity checker must catch its seeded bad flows, pass the good one, keep the
@@ -2391,6 +2474,7 @@ if(NOSP_BUILD_TESTS)
             target_compile_definitions(nosp_model_hot_reload_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
         endif()
         add_test(NAME model_hot_reload COMMAND nosp_model_hot_reload_tests)
+        nosp_register_onnx_test(model_hot_reload nosp_model_hot_reload_tests)
     endif()
 
 
@@ -2428,6 +2512,7 @@ if(NOSP_BUILD_TESTS)
             target_compile_definitions(nosp_recursive_predictor_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
         endif()
         add_test(NAME recursive_predictor COMMAND nosp_recursive_predictor_tests)
+        nosp_register_onnx_test(recursive_predictor nosp_recursive_predictor_tests)
     endif()
 
 
@@ -2744,3 +2829,10 @@ foreach(_nosp_tgt IN LISTS _nosp_warn_sweep_targets)
         target_link_libraries("${_nosp_tgt}" PRIVATE nosp_warnings)
     endif()
 endforeach()
+
+# =============================================================================
+# Entry-point sweep (plan_cmake_glob_hygiene.md)
+# =============================================================================
+# Runs after every target (including cmake/examples fragments) exists: each
+# first-party executable must own exactly one main(), each library none.
+nosp_sweep_target_entry_points()

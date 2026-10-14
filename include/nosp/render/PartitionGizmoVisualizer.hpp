@@ -56,6 +56,16 @@ struct TrajectoryPoint {
 };
 
 /// Main partition gizmo visualizer class
+///
+/// Role: standalone, self-contained wireframe visualizer (boxes, split planes,
+/// trajectories). Compiled explicitly by targets: nosp_partition_gizmo_demo,
+/// nosp_viewer_presets_demo, nosp_viewer_presets_tests (plus the core-glob
+/// consumers of src/render/*.cpp). It links no spatial sources and makes no
+/// out-of-line call into MeshSplitter / ViewAlignedSplitter.
+///
+/// Distinct from PartitionGizmo (PartitionGizmo.hpp), the full-featured gizmo
+/// with hierarchy tiers, oriented boxes and the view-depth plane. The two
+/// classes share no code; nosp_partition_gizmo_demo uses only this one.
 class PartitionGizmoVisualizer {
 public:
     /// Constructor with default configuration
