@@ -124,6 +124,36 @@ void TestClear() {
     CHECK(cache.GetTelemetry().lookups == 1);
 }
 
+/// heuristic-cache-validity-audit, adversarial: entries keyed under one
+/// quantization must not answer lookups after SetConfig() changes it. Pose A
+/// at x = 1 with step 0.05 and pose B at x = 2 with step 0.1 both quantize to
+/// qx = 20 with the same view direction, so they share one key; without an
+/// invalidation B silently receives A's split.
+/// Red-proved 2026-10-14 against the pre-fix code (SetConfig assigned the
+/// config only); the failing output is recorded in plan_heuristic_cache_validity_audit.md.
+void TestConfigChangeInvalidates() {
+    QuantizationConfig coarse{};
+    coarse.sceneRadius = 1.0f;   // step = 0.05 * 1 = 0.05
+    PredictionCache cache(coarse);
+
+    const Camera3D poseA{ Vector3{ 1.0f, 0.0f, 0.0f }, Vector3{ 0.0f, 0.0f, 0.0f },
+                          Vector3{ 0.0f, 1.0f, 0.0f }, 45.0f, CAMERA_PERSPECTIVE };
+    const Camera3D poseB{ Vector3{ 2.0f, 0.0f, 0.0f }, Vector3{ 0.0f, 0.0f, 0.0f },
+                          Vector3{ 0.0f, 1.0f, 0.0f }, 45.0f, CAMERA_PERSPECTIVE };
+    const std::uint64_t keyAUnderCoarse = cache.ComputeHashKey(poseA);
+    cache.Insert(poseA, SpatialSplit{ .axis = 1, .offset = 0.25f }, 0.9f);
+
+    QuantizationConfig fine = coarse;
+    fine.sceneRadius = 2.0f;     // step = 0.05 * 2 = 0.1
+    cache.SetConfig(fine);
+    // Control: the collision is real (same key for a different pose).
+    CHECK(cache.ComputeHashKey(poseB) == keyAUnderCoarse);
+
+    SpatialSplit s{};
+    float c = 0.0f;
+    CHECK(!cache.Lookup(poseB, s, c));
+}
+
 } // namespace
 
 int main() {
@@ -132,6 +162,7 @@ int main() {
     TestInsertAndLookup();
     TestCameraDirtyCheck();
     TestClear();
+    TestConfigChangeInvalidates();
 
     std::printf("Summary: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

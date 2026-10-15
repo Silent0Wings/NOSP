@@ -1,7 +1,7 @@
 # Implementation Plan: PartitionGizmo vs PartitionGizmoVisualizer Name Collision
 
 **Feature Name:** `partition-gizmo-vs-visualizer-name-collision`
-**Plan Status:** 🔵 In Progress, paused 2026-10-14 (see §Execution log): 3/4 sub-tasks done; arch-doc note and a ctest run open
+**Plan Status:** 🟢 Completed (2026-10-14, see §Execution log)
 **Target Files:**
 - `include/nosp/render/PartitionGizmo.hpp` (class doc-comment stating role)
 - `include/nosp/render/PartitionGizmoVisualizer.hpp` (class doc-comment stating role)
@@ -68,4 +68,5 @@
 - [x] `role-comments`: `PartitionGizmoVisualizer.hpp` (class doc) and `PartitionGizmo.hpp` (class doc, including the sentence "nosp_partition_gizmo_demo does NOT use this class"). Comment-only; the build after the edit was green.
 - [x] `doc-vs-cmake-lint`: `tests/lint/test_gizmo_role_comments.py`, registered as CTest `gizmo_role_comments_lint` (label `lint`). 3/3 pass when run directly: both directions (documented ⊆ actual and actual ⊆ documented), the disclaimer sentence, and a seeded target rename caught twice. Not yet run through ctest.
 - [x] `correct-demo-target-link-audit`: the inline "Verified correction" on `demo-target-link-audit` matches the re-verified graph; no wording change was needed.
-- [ ] `arch-doc-gap-note`: not done.
+- [x] `arch-doc-gap-note`: added `gizmo-include-tree-gap` under `spec-contract-reconciliation` (todo.md); spec not edited.
+- Stage 3, Item 2: build green after the comment edits; `gizmo_role_comments_lint` passes through ctest.

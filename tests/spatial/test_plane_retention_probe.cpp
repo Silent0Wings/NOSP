@@ -227,6 +227,54 @@ void TestTooSmallSampleSpanThrows() {
 }
 
 // -----------------------------------------------------------------------------
+// heuristic-cache-validity-audit, adversarial: the probe holds a non-owning
+// span and caches SAH + axis-candidate trees built over it. An in-place edit of
+// the caller's triangles must make every entry REFUSE (throw), never measure
+// stale trees against live geometry. Control: unchanged geometry scores fine.
+// Red-proved 2026-10-14 against the pre-fix code: ScorePose returned a score
+// after the mutation (see plan_heuristic_cache_validity_audit.md).
+// -----------------------------------------------------------------------------
+void TestMutatedGeometryIsRefused() {
+    std::vector<Triangle> tris = MakeSoup(60, 31u);
+    const ProbeConfig cfg = FastConfig();
+    PlaneRetentionProbe probe(tris, cfg);
+    const Camera3D anchor = MakeAnchor({ 0.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f });
+
+    PoseScoreScratch poseScratch;
+    bool controlThrew = false;
+    try {
+        (void)probe.ScorePose(anchor, poseScratch);
+    } catch (const std::exception&) {
+        controlThrew = true;
+    }
+    CHECK(!controlThrew);
+
+    tris[7].v1.x += 0.25f;  // in-place edit through the caller's own storage
+
+    auto refuses = [&](auto&& call) {
+        try {
+            call();
+        } catch (const std::logic_error&) {
+            return true;
+        }
+        return false;
+    };
+    CHECK(refuses([&] { (void)probe.ScorePose(anchor, poseScratch); }));
+    std::vector<RetentionSample> samples(camera::NeighborCount(cfg.neighborhood));
+    ProbeScratch scratch;
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    const SplitPlane held = SplitPlane::AxisAligned(1, bounds, 0.4f);
+    CHECK(refuses([&] {
+        (void)probe.ProbeAnchor(anchor, held, { 0.0f, 0.0f, 0.0f }, 1.0f, 0u, samples, scratch);
+    }));
+    FlatBVH heldTree;
+    CHECK(refuses([&] { (void)probe.BuildHeldTree(held, heldTree, poseScratch); }));
+
+    tris[7].v1.x -= 0.25f;  // restoring the exact bytes makes the probe usable again
+    CHECK(!refuses([&] { (void)probe.ScorePose(anchor, poseScratch); }));
+}
+
+// -----------------------------------------------------------------------------
 // U: radius is the longest passing prefix. A later pass does not extend it.
 // -----------------------------------------------------------------------------
 void TestRadiusIsMonotonePrefix() {
@@ -571,6 +619,7 @@ int main() {
     TestRhoAtAnchorIsOne();
     TestProbeRunProducesConsistentAggregates();
     TestTooSmallSampleSpanThrows();
+    TestMutatedGeometryIsRefused();
     TestRadiusIsMonotonePrefix();
     TestNegativeRhoReported();
     TestFlatHandling();

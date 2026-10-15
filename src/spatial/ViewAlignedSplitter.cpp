@@ -322,6 +322,28 @@ ViewDepthSide ClassifyViewDepthPoint(const ViewDepthInterval& interval,
     return (h >= 0.0f) ? ViewDepthSide::Near : ViewDepthSide::Far;
 }
 
+ViewDepthBoxSide ClassifyViewDepthBox(const ViewDepthInterval& interval,
+                                      float tDepth,
+                                      const BoundingBox& box) noexcept {
+    if (interval.degenerate) return ViewDepthBoxSide::Near;
+    if (!std::isfinite(box.min.x) || !std::isfinite(box.min.y) || !std::isfinite(box.min.z) ||
+        !std::isfinite(box.max.x) || !std::isfinite(box.max.y) || !std::isfinite(box.max.z)) {
+        return ViewDepthBoxSide::Near;
+    }
+    const Vector3 centre{ (box.min.x + box.max.x) * 0.5f, (box.min.y + box.max.y) * 0.5f,
+                          (box.min.z + box.max.z) * 0.5f };
+    const float ex = std::fabs(box.max.x - box.min.x) * 0.5f;
+    const float ey = std::fabs(box.max.y - box.min.y) * 0.5f;
+    const float ez = std::fabs(box.max.z - box.min.z) * 0.5f;
+    const Vector3& v = interval.viewForward;
+    const float radius = std::fabs(v.x) * ex + std::fabs(v.y) * ey + std::fabs(v.z) * ez;
+    const float zc = interval.DepthOf(centre);
+    const float dSplit = interval.DepthAt(ClampViewDepthT(tDepth));
+    if (dSplit - (zc + radius) >= 0.0f) return ViewDepthBoxSide::Near;
+    if (dSplit - (zc - radius) < 0.0f) return ViewDepthBoxSide::Far;
+    return ViewDepthBoxSide::Straddle;
+}
+
 // --- Partitioning ----------------------------------------------------------
 
 ViewDepthPartitionResult PartitionTrianglesViewDepth(std::span<const Triangle> tris,

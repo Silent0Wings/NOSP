@@ -29,6 +29,7 @@ bool ModelHotReload::Start(HotReloadConfig config) {
     std::error_code ec;
     if (std::filesystem::exists(config_.modelPath, ec)) {
         lastWriteTime_ = std::filesystem::last_write_time(config_.modelPath, ec);
+        lastFileSize_ = std::filesystem::file_size(config_.modelPath, ec);
     }
 
     isRunning_.store(true);
@@ -73,9 +74,13 @@ void ModelHotReload::WatcherLoop() {
         std::error_code ec;
         if (std::filesystem::exists(config_.modelPath, ec)) {
             auto currentWriteTime = std::filesystem::last_write_time(config_.modelPath, ec);
-            if (!ec && currentWriteTime != lastWriteTime_) {
+            std::error_code sizeEc;
+            const std::uintmax_t currentSize = std::filesystem::file_size(config_.modelPath, sizeEc);
+            if (!ec && !sizeEc &&
+                (currentWriteTime != lastWriteTime_ || currentSize != lastFileSize_)) {
                 shouldReload = true;
                 lastWriteTime_ = currentWriteTime;
+                lastFileSize_ = currentSize;
             }
         }
 

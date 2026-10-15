@@ -171,9 +171,14 @@ void TestPerformanceBudget() {
     const double totalMicros = std::chrono::duration<double, std::micro>(t1 - t0).count();
     const double usPerCall = totalMicros / kIterations;
 
-    // Quality gate: must execute in < 1 microsecond (1.0 us)
-    CHECK(usPerCall < 1.0);
-    std::printf("test_performance_budget: 100,000 encodings, average %.4f us/call (< 1.0 us limit) (PASS)\n", usPerCall);
+    // Reported, never asserted (test-suite-load-flakiness): under an induced
+    // all-core load on 2026-10-14 this measured 1.43 us/call and failed 3/3
+    // runs while the line below still printed "(PASS)". A busy machine must not
+    // fail a correctness suite; the 1 us target belongs to a perf-labelled
+    // serial test or a benchmark (perf-budget-tests-serial).
+    CHECK(std::isfinite(usPerCall) && usPerCall > 0.0);  // the loop really ran
+    std::printf("test_performance_budget [informational]: 100,000 encodings, average %.4f us/call "
+                "(target < 1.0 us, %s)\n", usPerCall, usPerCall < 1.0 ? "met" : "NOT met on this run");
 }
 
 } // namespace

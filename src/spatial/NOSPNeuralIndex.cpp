@@ -45,26 +45,6 @@ float GetBoxMaxComponent(const BoundingBox& b, int axis) noexcept {
     }
 }
 
-/// Degenerate proxy primitive placed at \p box 's center.
-///
-/// The frozen partitioner classifies a primitive by its CENTROID, and a
-/// degenerate triangle's centroid is its single vertex, so this reuses
-/// `PartitionTrianglesViewDepth` verbatim for a box index without a second
-/// classification rule to keep in sync: a box lands on the side its center
-/// falls, which is exactly `ClassifyViewDepthPoint`'s rule.
-///
-/// The child boxes the partitioner reports back are therefore only center
-/// extents and must NOT be used for culling -- a center-only box would reject
-/// primitives that are in fact visible and break oracle parity. Build()/
-/// RecomputeViewDepth() recompute tight child boxes from the real boxes.
-Triangle MakeCenterProxy(const BoundingBox& box) noexcept {
-    const Vector3 c{
-        (box.min.x + box.max.x) * 0.5f,
-        (box.min.y + box.max.y) * 0.5f,
-        (box.min.z + box.max.z) * 0.5f
-    };
-    return Triangle{ c, c, c };
-}
 
 BoundingBox ZeroBox() noexcept {
     return BoundingBox{ Vector3{ 0.0f, 0.0f, 0.0f }, Vector3{ 0.0f, 0.0f, 0.0f } };
@@ -98,12 +78,7 @@ void NOSPNeuralIndex::Build(std::span<const BoundingBox> objects) {
 
     // View-depth scratch is sized here for the same reason: the mode can be
     // toggled at runtime and Query() must never observe a growable buffer.
-    depthProxies_.clear();
-    depthProxies_.resize(boxes_.size());
     depthIndices_.resize(boxes_.size());
-    for (std::size_t i = 0; i < boxes_.size(); ++i) {
-        depthProxies_[i] = MakeCenterProxy(boxes_[i]);
-    }
 
     RecomputeSubVolumes();
     RecomputeViewDepth();
@@ -114,7 +89,6 @@ void NOSPNeuralIndex::Update(std::size_t id, const BoundingBox& bounds) {
         return;
     }
     boxes_[id] = bounds;
-    depthProxies_[id] = MakeCenterProxy(bounds);
 
     // Recalculate scene bounds
     sceneBounds_ = MakeEmptyBox();
@@ -228,6 +202,7 @@ void NOSPNeuralIndex::RecomputeViewDepth() {
     viewPartition_ = ViewDepthPartitionResult{};
     boundsNear_ = ZeroBox();
     boundsFar_ = ZeroBox();
+    straddleCount_ = 0;
 
     if (!viewDepthEnabled_ || boxes_.empty()) {
         return;
@@ -235,49 +210,77 @@ void NOSPNeuralIndex::RecomputeViewDepth() {
 
     // An unset camera is Camera3D{} (position == target), which
     // ComputeViewDepthInterval reports as degenerate. That is the safe default:
-    // every primitive stays on the NEAR side, no plane is invented, and Query()
+    // every object stays on the NEAR side, no plane is invented, and Query()
     // then tests each object against the frustum on its own -- so the visible
     // set is still exactly the oracle's.
     viewInterval_ = ComputeViewDepthInterval(viewCamera_, sceneBounds_);
+    const float t = ClampViewDepthT(viewDepthT_);
+    viewDepthT_ = t; // effective, post-clamp value
+    viewPartition_.tDepth = t;
+    viewPartition_.splitDistance = viewInterval_.DepthAt(t);
+    viewPartition_.plane = BuildViewDepthSplit(viewInterval_, t);
+    viewPartition_.degenerate = viewInterval_.degenerate;
 
-    // Identity permutation, then one in-place partition. Nothing is dropped: the
-    // union of the NEAR and FAR ranges is always the complete object set, which
-    // is what oracle parity rests on.
-    for (std::size_t i = 0; i < depthIndices_.size(); ++i) {
-        depthIndices_[i] = static_cast<std::uint32_t>(i);
+    // One in-place two-pointer partition of the identity permutation by each
+    // object's REAL box (neural-index-center-proxy-classification):
+    // ClassifyViewDepthBox puts a box NEAR only when all of it is in front of
+    // the plane, FAR only when all of it is behind; a straddler goes to its
+    // CENTRE's side (owner decision 2026-10-15; the measured reason is on the
+    // classifier's header comment). Nothing is dropped or duplicated:
+    // nearCount + farCount == N, which oracle parity rests on. A degenerate
+    // interval classifies everything NEAR.
+    const std::uint32_t total = static_cast<std::uint32_t>(depthIndices_.size());
+    for (std::uint32_t i = 0; i < total; ++i) depthIndices_[i] = i;
+    std::uint32_t nearEnd = 0;
+    for (std::uint32_t i = 0; i < total; ++i) {
+        const std::uint32_t id = depthIndices_[i];
+        const BoundingBox& box = boxes_[id];
+        ViewDepthBoxSide side = ClassifyViewDepthBox(viewInterval_, t, box);
+        if (side == ViewDepthBoxSide::Straddle) {
+            ++straddleCount_;
+            const Vector3 centre{ (box.min.x + box.max.x) * 0.5f, (box.min.y + box.max.y) * 0.5f,
+                                  (box.min.z + box.max.z) * 0.5f };
+            side = (ClassifyViewDepthPoint(viewInterval_, t, centre) == ViewDepthSide::Near)
+                       ? ViewDepthBoxSide::Near
+                       : ViewDepthBoxSide::Far;
+        }
+        if (side != ViewDepthBoxSide::Far) {
+            std::swap(depthIndices_[i], depthIndices_[nearEnd]);
+            ++nearEnd;
+        }
     }
-    viewPartition_ = PartitionTrianglesViewDepth(depthProxies_, depthIndices_, viewInterval_, viewDepthT_);
-    viewDepthT_ = viewPartition_.tDepth; // effective, post-clamp value
+    const std::uint32_t nearCount = nearEnd;
 
-    // Tight child boxes from the REAL object boxes, not from the proxy centers
-    // the partitioner sized its own stats against (see MakeCenterProxy). Tightness
-    // is what lets Query() reject a whole child with one test and still return the
-    // oracle's exact set: a frustum that misses a container box misses every box
-    // inside it, because the p-vertex plane test rejects a cube only when all of
-    // it lies on the negative side.
-    const std::uint32_t nearCount = viewPartition_.stats.leftCount;
+    // Tight child boxes from the real object boxes. Tightness is what lets
+    // Query() reject a whole child with one test and still return the
+    // oracle's exact set: a frustum that misses a container box misses every
+    // box inside it, because the p-vertex plane test rejects a cube only when
+    // all of it lies on the negative side.
     boundsNear_ = MakeEmptyBox();
     boundsFar_ = MakeEmptyBox();
-    for (std::size_t i = 0; i < depthIndices_.size(); ++i) {
+    for (std::uint32_t i = 0; i < total; ++i) {
         const BoundingBox& box = boxes_[depthIndices_[i]];
-        if (i < static_cast<std::size_t>(nearCount)) {
+        if (i < nearCount) {
             ExpandBox(boundsNear_, box);
         } else {
             ExpandBox(boundsFar_, box);
         }
     }
+    if (nearCount == 0) boundsNear_ = ZeroBox();
+    if (nearCount == total) boundsFar_ = ZeroBox();
 
-    if (nearCount == 0) {
-        boundsNear_ = ZeroBox();
-    }
-    if (viewPartition_.stats.rightCount == 0) {
-        boundsFar_ = ZeroBox();
-    }
-
-    // Publish the effective child boxes so the reported partition describes what
-    // Query() actually culls against, not the proxy-center extents.
+    // Publish what Query() actually culls against. Areas and overlap now come
+    // from the same tight boxes (they used to describe the centre proxies).
+    viewPartition_.stats.leftCount = nearCount;
+    viewPartition_.stats.rightCount = total - nearCount;
     viewPartition_.stats.leftBox = boundsNear_;
     viewPartition_.stats.rightBox = boundsFar_;
+    viewPartition_.stats.leftArea = (nearCount > 0) ? MeshSplitter::SurfaceArea(boundsNear_) : 0.0f;
+    viewPartition_.stats.rightArea =
+        (nearCount < total) ? MeshSplitter::SurfaceArea(boundsFar_) : 0.0f;
+    viewPartition_.stats.overlapVolume =
+        (nearCount > 0 && nearCount < total) ? MeshSplitter::OverlapVolume(boundsNear_, boundsFar_)
+                                             : 0.0f;
 }
 
 void NOSPNeuralIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visibleOutput) const {
@@ -376,7 +379,6 @@ std::size_t NOSPNeuralIndex::MemoryUsage() const {
     mem += indicesLeft_.capacity() * sizeof(std::size_t);
     mem += indicesRight_.capacity() * sizeof(std::size_t);
     mem += stamps_.capacity() * sizeof(std::uint32_t);
-    mem += depthProxies_.capacity() * sizeof(Triangle);
     mem += depthIndices_.capacity() * sizeof(std::uint32_t);
     return mem;
 }

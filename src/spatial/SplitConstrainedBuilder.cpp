@@ -1043,6 +1043,15 @@ void BuildArena::Reset() noexcept {
 FlatBVH SplitConstrainedBuilder::BuildDefaultSAH(std::span<const Triangle> tris,
                                                  const BuildConfig& cfg,
                                                  BuildArena& arena) {
+    FlatBVH out;
+    BuildDefaultSAH(tris, cfg, arena, out);
+    return out;
+}
+
+void SplitConstrainedBuilder::BuildDefaultSAH(std::span<const Triangle> tris,
+                                              const BuildConfig& cfg,
+                                              BuildArena& arena,
+                                              FlatBVH& outBvh) {
 #ifndef NDEBUG
     NestingScopeGuard nestingGuard;
 #endif
@@ -1060,7 +1069,8 @@ FlatBVH SplitConstrainedBuilder::BuildDefaultSAH(std::span<const Triangle> tris,
     // nodes.empty(), and a count==0 "leaf" would be indistinguishable from
     // an internal node under the kernel contract.
 
-    return CopyOut(arena);
+    outBvh.nodes.assign(arena.nodes.begin(), arena.nodes.end());
+    outBvh.primIndices.assign(arena.indices.begin(), arena.indices.end());
 }
 
 void SplitConstrainedBuilder::BuildWithSplit(std::span<const Triangle> tris,

@@ -53,6 +53,7 @@ using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::NamedRect;
+using nosp::render::example::kTrainingReplayOverlayCapacity;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::Rect;
 using nosp::render::example::StepPlayer;
@@ -374,7 +375,7 @@ private:
         return Lookup(std::span<const NamedRect>(overlays_.data(), overlayCount_), name);
     }
 
-    static constexpr std::size_t kOverlayMax = 24;
+    static constexpr std::size_t kOverlayMax = kTrainingReplayOverlayCapacity;
 
     // Declared rect names, mirroring the header's `training_replay_overlay`.
     static constexpr std::string_view kCurve = "e09.curve";

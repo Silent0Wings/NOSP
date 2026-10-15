@@ -25,13 +25,35 @@ PredictionCache::PredictionCache(QuantizationConfig config)
 
 void PredictionCache::Clear() noexcept {
     telemetry_ = CacheTelemetry{};
-    for (auto& entry : entries_) {
-        entry = Entry{};
-    }
+    InvalidateEntries();
     hasLastCamera_ = false;
 }
 
+void PredictionCache::InvalidateEntries() noexcept {
+    for (auto& entry : entries_) {
+        entry = Entry{};
+    }
+}
+
+void PredictionCache::SetConfig(const QuantizationConfig& config) noexcept {
+    config_ = config;
+    InvalidateEntries();
+}
+
 std::uint64_t PredictionCache::ComputeHashKey(const Camera3D& camera) const noexcept {
+    return HashQuantized(Quantize(camera));
+}
+
+std::uint64_t PredictionCache::HashQuantized(const QuantizedPose& q) noexcept {
+    std::uint64_t h = SplitMix64(static_cast<std::uint64_t>(q.qx));
+    h ^= SplitMix64(static_cast<std::uint64_t>(q.qy)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
+    h ^= SplitMix64(static_cast<std::uint64_t>(q.qz)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
+    h ^= SplitMix64(static_cast<std::uint64_t>(q.qyaw)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
+    h ^= SplitMix64(static_cast<std::uint64_t>(q.qpitch)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
+    return h;
+}
+
+PredictionCache::QuantizedPose PredictionCache::Quantize(const Camera3D& camera) const noexcept {
     float step = config_.positionVoxelSize * config_.sceneRadius;
     if (step <= 1e-5f) step = 0.05f;
 
@@ -58,20 +80,15 @@ std::uint64_t PredictionCache::ComputeHashKey(const Camera3D& camera) const noex
     auto qyaw = static_cast<std::int64_t>(std::llround(yawDeg / angStep));
     auto qpitch = static_cast<std::int64_t>(std::llround(pitchDeg / angStep));
 
-    std::uint64_t h = SplitMix64(static_cast<std::uint64_t>(qx));
-    h ^= SplitMix64(static_cast<std::uint64_t>(qy)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
-    h ^= SplitMix64(static_cast<std::uint64_t>(qz)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
-    h ^= SplitMix64(static_cast<std::uint64_t>(qyaw)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
-    h ^= SplitMix64(static_cast<std::uint64_t>(qpitch)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
-
-    return h;
+    return QuantizedPose{ qx, qy, qz, qyaw, qpitch };
 }
 
 bool PredictionCache::Lookup(const Camera3D& camera,
                              SpatialSplit& outSplit,
                              float& outConfidence) noexcept {
     telemetry_.lookups++;
-    const std::uint64_t key = ComputeHashKey(camera);
+    const QuantizedPose pose = Quantize(camera);
+    const std::uint64_t key = HashQuantized(pose);
 
     constexpr std::size_t kMaxProbes = 4;
     std::size_t baseIdx = key % kCapacity;
@@ -79,7 +96,7 @@ bool PredictionCache::Lookup(const Camera3D& camera,
     for (std::size_t p = 0; p < kMaxProbes; ++p) {
         std::size_t idx = (baseIdx + p) % kCapacity;
         const auto& entry = entries_[idx];
-        if (entry.valid && entry.key == key) {
+        if (entry.valid && entry.key == key && entry.pose == pose) {
             telemetry_.hits++;
             outSplit = entry.split;
             outConfidence = entry.confidence;
@@ -98,7 +115,8 @@ void PredictionCache::Insert(const Camera3D& camera,
                              const SpatialSplit& split,
                              float confidence) noexcept {
     telemetry_.insertions++;
-    const std::uint64_t key = ComputeHashKey(camera);
+    const QuantizedPose pose = Quantize(camera);
+    const std::uint64_t key = HashQuantized(pose);
 
     constexpr std::size_t kMaxProbes = 4;
     std::size_t baseIdx = key % kCapacity;
@@ -106,7 +124,7 @@ void PredictionCache::Insert(const Camera3D& camera,
 
     for (std::size_t p = 0; p < kMaxProbes; ++p) {
         std::size_t idx = (baseIdx + p) % kCapacity;
-        if (!entries_[idx].valid || entries_[idx].key == key) {
+        if (!entries_[idx].valid || (entries_[idx].key == key && entries_[idx].pose == pose)) {
             targetIdx = idx;
             break;
         }
@@ -114,6 +132,7 @@ void PredictionCache::Insert(const Camera3D& camera,
 
     entries_[targetIdx] = Entry{
         .key = key,
+        .pose = pose,
         .split = split,
         .confidence = confidence,
         .valid = true

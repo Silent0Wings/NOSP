@@ -86,3 +86,7 @@
 3. 100 % oracle parity, zero leaks/duplicates over the bunny-instances scene at 1,024 poses × 5 sliders; `nearCount + farCount == N` on every pose.
 4. `Query()` allocates nothing (existing delta gate at 0) and the post-`Build()` buffer set is unchanged in count.
 5. The artefact reports overlap ratio, straddle count and counted frustum tests for both schemes with N and median on real data; the overlap-ratio gate holds or the artefact records a FAIL with the numbers; the straddle non-vacuity check is satisfied or the tie is declared uninformative.
+
+## Execution Status (2026-10-15)
+
+Done. Box classifier + retired proxies + straddle count. Policy A (recommended here) was measured and FAILED this plan's own pre-set tightness gate (median overlap/scene volume 0.1997 vs centre rule 0.1915, 1k bunny instances, 48 poses, t = 0.5); B equals the centre rule by geometry; the owner chose straddler -> centre side. Parity sweep 1,024 poses x 5 sliders: 0 mismatches. Evidence: `.ignore/benchmark_results/neural_index_extent_classification.md`.

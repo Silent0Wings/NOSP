@@ -209,9 +209,11 @@ void TestGateOrderProbeAndFullSweep() {
     CHECK_EQ(failures, 0u);
     CHECK_EQ(player.FailedStep(), StepPlayer::kNoStep);
 
-    // Pinned P/F/A (plan §3.3): the two cost-measurement invariants are n/a
-    // before the first rebuild and the revisit invariant is n/a outside the
-    // revisit phase (35 n/a across the two levels); everything else is green.
+    // Pinned P/F/A (plan §3.3): the revisit invariant ("revisit reproduces the
+    // slow-orbit poses") is n/a outside the revisit phase -- all 35 n/a across the
+    // two levels; everything else is green. (Corrected 2026-10-15 from a
+    // measurement by tools/measure_example_pfa.py: the two cost-measurement
+    // invariants this comment used to name are never n/a.)
     std::size_t pass = 0;
     std::size_t na = 0;
     for (std::uint32_t level = 0; level < model.LevelCount(); ++level) {

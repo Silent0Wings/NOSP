@@ -1,4 +1,5 @@
 #include "nosp/spatial/BatchDataCollector.hpp"
+#include "nosp/camera/CameraQuaternion.hpp"
 
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
@@ -27,47 +28,7 @@ using Clock = std::chrono::steady_clock;
 /// q = Ry(yaw) * Rx(pitch), canonicalized to qw >= 0. Pure double math;
 /// deterministic across platforms and thread counts.
 CameraPoseRecord MakePoseRecord(const Camera3D& cam, std::uint32_t id) {
-    CameraPoseRecord rec{};
-    rec.posX = cam.position.x;
-    rec.posY = cam.position.y;
-    rec.posZ = cam.position.z;
-    rec.fov = cam.fovy;
-    rec.viewpointId = id;
-
-    const double dx = double(cam.target.x) - double(cam.position.x);
-    const double dy = double(cam.target.y) - double(cam.position.y);
-    const double dz = double(cam.target.z) - double(cam.position.z);
-    const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
-    double ux = 0.0, uy = 0.0, uz = -1.0;
-    if (len > 1e-12) {
-        ux = dx / len;
-        uy = dy / len;
-        uz = dz / len;
-    }
-
-    const double yaw = std::atan2(uz, ux);
-    const double sy = std::max(-1.0, std::min(1.0, uy));
-    const double pitch = std::asin(sy);
-
-    const double cy = std::cos(yaw * 0.5);
-    const double wy = std::sin(yaw * 0.5);
-    const double cp = std::cos(pitch * 0.5);
-    const double sp = std::sin(pitch * 0.5);
-
-    // q = Ry(yaw) * Rx(pitch) = (cy*cp, cy*sp, wy*cp, -wy*sp)
-    double w = cy * cp;
-    double x = cy * sp;
-    double y = wy * cp;
-    double z = -wy * sp;
-    if (w < 0.0) { // canonical hemisphere: qw >= 0
-        w = -w; x = -x; y = -y; z = -z;
-    }
-
-    rec.rotW = float(w);
-    rec.rotX = float(x);
-    rec.rotY = float(y);
-    rec.rotZ = float(z);
-    return rec;
+    return camera::MakePoseRecordWith(cam, id, camera::PoseQuatConvention::DirectionYawPitch);
 }
 
 /// Write the final 64-byte header (count, CRC, grid descriptor) at offset 0.
@@ -217,6 +178,38 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                     "see stderr for the specific rejection)");
     }
     const std::uint32_t totalViews = static_cast<std::uint32_t>(poses.size());
+
+    // Spacing telemetry (orbit-repulsion-relaxation, `spacing-telemetry-per-run`;
+    // design_intent §2: "log min NN before and after; it must not decrease").
+    // Measured on the shared DIRECTION set (the same params in Fixed mode), since
+    // Shells mode repeats every direction once per shell and would report a min
+    // spacing of 0 (`sampling-stats-shells-footgun`).
+    {
+        camera::OrbitParams dirParams = params;
+        dirParams.radiusMode = camera::RadiusMode::Fixed;
+        camera::OrbitParams rawParams = dirParams;
+        rawParams.relaxSteps = 0;
+        const auto relaxedDirs = camera::OrbitRig::Generate(bounds, dirParams);
+        const auto rawDirs = camera::OrbitRig::Generate(bounds, rawParams);
+        const camera::SamplingStats relaxed = camera::OrbitRig::ComputeSamplingStats(relaxedDirs);
+        const camera::SamplingStats raw = camera::OrbitRig::ComputeSamplingStats(rawDirs);
+        std::printf("[datagen] orbit spacing (%zu directions, relax %d steps): min NN %.4f -> %.4f deg, "
+                    "mean NN %.4f -> %.4f deg, min/mean %.4f -> %.4f\n",
+                    relaxedDirs.size(), dirParams.relaxSteps,
+                    raw.minAngularSpacingDeg, relaxed.minAngularSpacingDeg,
+                    raw.meanNearestNeighbourDeg, relaxed.meanNearestNeighbourDeg,
+                    raw.meanNearestNeighbourDeg > 0.0 ? raw.minAngularSpacingDeg / raw.meanNearestNeighbourDeg : 0.0,
+                    relaxed.meanNearestNeighbourDeg > 0.0
+                        ? relaxed.minAngularSpacingDeg / relaxed.meanNearestNeighbourDeg : 0.0);
+        if (dirParams.relaxSteps > 0 && relaxed.minAngularSpacingDeg < raw.minAngularSpacingDeg) {
+            char msg[256];
+            std::snprintf(msg, sizeof(msg),
+                          "orbit relaxation DECREASED the minimum nearest-neighbour spacing "
+                          "(%.6f -> %.6f deg); refusing to collect (design_intent §2)",
+                          raw.minAngularSpacingDeg, relaxed.minAngularSpacingDeg);
+            return fail(msg);
+        }
+    }
 
     // --- Resume state machine (plan §4.3) ---------------------------------
     std::uint32_t startView = 0;
@@ -451,8 +444,12 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                 const camera::OrbitPose& pose = poses[idx];
 
                 rays.clear();
-                // Single unjittered grid policy (jitterSeed = 0): per plan_jitter_label_stability.md,
-                // sub-pixel jitter argmin drift has negligible cost regret; fixed seed 0 guarantees bit-identical datasets.
+                // Single unjittered grid policy (jitterSeed = 0): fixed seed 0 guarantees bit-identical
+                // datasets. Measured on the bunny (.ignore/benchmark_results/jitter_label_stability.md,
+                // 2026-10-14): the argmin label flips on 52-68 % of jitter seeds (almost all near-ties),
+                // while the seed-0 winner's cost regret is p95 1.05-2.39 %, max 4.33 %. The frozen
+                // decision thresholds did NOT support this policy (undecidable / failed); kept for
+                // reproducibility pending the plan's mitigation-evaluation step.
                 camera::ViewpointMetricProfiler::GenerateRayGrid(
                     pose.camera, config.rayGrid, config.aspectRatio, rays, 0);
                 hits.assign(rays.size(), RayHit{});

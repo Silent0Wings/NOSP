@@ -1,4 +1,5 @@
 #include "nosp/camera/TrajectorySmoother.hpp"
+#include "nosp/camera/CameraQuaternion.hpp"
 
 #include "nosp/camera/OrbitRig.hpp"
 
@@ -225,45 +226,6 @@ Quat QuatCatmullRomTangent(const std::vector<Quat>& quats, const std::vector<flo
 
 // ---- camera basis -> quaternion -------------------------------------------
 
-/// Convert an orthonormal camera basis to a unit quaternion (scalar-first).
-/// The basis is X = right, Y = trueUp, Z = -forward; the world-from-camera
-/// rotation is R = [right | trueUp | backward]. Shepperd's trace method is
-/// used, so the result is numerically stable for all axes.
-Quat QuatFromBasis(Vector3 forward, Vector3 right, Vector3 trueUp) {
-    // Rotation matrix entries (row-major R[row][col]):
-    const float r00 = right.x,  r01 = trueUp.x,  r02 = -forward.x;
-    const float r10 = right.y,  r11 = trueUp.y,  r12 = -forward.y;
-    const float r20 = right.z,  r21 = trueUp.z,  r22 = -forward.z;
-
-    const float tr = r00 + r11 + r22;
-    Quat q{};
-    if (tr > 0.0f) {
-        const float s = std::sqrt(tr + 1.0f) * 2.0f;
-        q[0] = 0.25f * s;
-        q[1] = (r21 - r12) / s;
-        q[2] = (r02 - r20) / s;
-        q[3] = (r10 - r01) / s;
-    } else if (r00 > r11 && r00 > r22) {
-        const float s = std::sqrt(1.0f + r00 - r11 - r22) * 2.0f;
-        q[0] = (r21 - r12) / s;
-        q[1] = 0.25f * s;
-        q[2] = (r01 + r10) / s;
-        q[3] = (r02 + r20) / s;
-    } else if (r11 > r22) {
-        const float s = std::sqrt(1.0f + r11 - r00 - r22) * 2.0f;
-        q[0] = (r02 - r20) / s;
-        q[1] = (r01 + r10) / s;
-        q[2] = 0.25f * s;
-        q[3] = (r12 + r21) / s;
-    } else {
-        const float s = std::sqrt(1.0f + r22 - r00 - r11) * 2.0f;
-        q[0] = (r10 - r01) / s;
-        q[1] = (r02 + r20) / s;
-        q[2] = (r12 + r21) / s;
-        q[3] = 0.25f * s;
-    }
-    return QuatNormalize(q);  // absorb floating-point drift
-}
 
 // ---- build-time sanitization ----------------------------------------------
 
@@ -326,14 +288,7 @@ TrajectorySample TrajectorySample::FromCamera(const Camera3D& camera) {
     TrajectorySample s;
     s.position = camera.position;
     s.fovyDeg = camera.fovy;
-
-    // Fallbacks keep the conversion finite when target == position or the view
-    // direction is parallel to up.
-    const Vector3 forward = Normalize3(Sub3(camera.target, camera.position), Vector3{ 0.0f, 0.0f, -1.0f });
-    const Vector3 right = Normalize3(Cross3(forward, camera.up), Vector3{ 1.0f, 0.0f, 0.0f });
-    const Vector3 trueUp = Cross3(right, forward);
-
-    const Quat q = QuatFromBasis(forward, right, trueUp);
+    const QuatWXYZ q = BasisQuatFromLookAt(camera.position, camera.target, camera.up);
     s.rotW = q[0];
     s.rotX = q[1];
     s.rotY = q[2];
@@ -345,12 +300,7 @@ TrajectorySample TrajectorySample::FromOrbitPose(const OrbitPose& pose) {
     TrajectorySample s;
     s.position = pose.position;
     s.fovyDeg = pose.camera.fovy;
-
-    const Vector3 forward = Normalize3(Sub3(pose.target, pose.position), Vector3{ 0.0f, 0.0f, -1.0f });
-    const Vector3 right = Normalize3(Cross3(forward, pose.up), Vector3{ 1.0f, 0.0f, 0.0f });
-    const Vector3 trueUp = Cross3(right, forward);
-
-    const Quat q = QuatFromBasis(forward, right, trueUp);
+    const QuatWXYZ q = BasisQuatFromLookAt(pose.position, pose.target, pose.up);
     s.rotW = q[0];
     s.rotX = q[1];
     s.rotY = q[2];

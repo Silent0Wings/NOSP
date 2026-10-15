@@ -1,7 +1,7 @@
 # Implementation Plan: Depth-Sweep Cache Perf Recheck (N >= 10, Median + Spread)
 
 **Feature Name:** `depth-sweep-cache-perf-recheck`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (2026-10-14): −24 % corrected to ≈3 % on the bunny, N = 12; see `depth_sweep_latency.md` "Record cache, re-measured"
 **Target Files:**
 - `tests/spatial/test_bunny_view_depth_headroom.cpp`
 - `tests/spatial/test_view_aligned_splitter.cpp`

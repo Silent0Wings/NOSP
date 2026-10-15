@@ -1,0 +1,322 @@
+Test project C:/Users/silent/Github/NOSP-/build
+        Start 127: e09_bound_run_fixture
+        Start  74: depth_plane_labeler
+        Start  15: frustum_cell_layout
+        Start  20: hierarchical_labeler
+        Start  12: structure_selector
+        Start 118: candidate_sweep_model
+        Start  71: validity_heatmap_bunny_integration
+        Start  68: examples_manifest_deterministic
+        Start 123: split_gallery_model
+        Start 113: verify_nosp_ex_candidate_sweep
+        Start  17: plane_retention_probe
+        Start   9: split_family_registry
+        Start  31: bunny_view_depth_headroom
+        Start  62: playground_integrity_selftest
+  1/146 Test   #9: split_family_registry ......................   Passed   32.28 sec
+        Start 120: collection_loop_model
+  2/146 Test  #71: validity_heatmap_bunny_integration .........   Passed   47.87 sec
+        Start  51: neural_index_demo_bench_smoke
+  3/146 Test  #17: plane_retention_probe ......................   Passed   55.01 sec
+        Start 121: smoke_nosp_ex_split_gallery
+  4/146 Test #127: e09_bound_run_fixture ......................   Passed   67.43 sec
+        Start 122: verify_nosp_ex_split_gallery
+  5/146 Test  #51: neural_index_demo_bench_smoke ..............   Passed   21.10 sec
+        Start  52: neural_index_demo_bench_shot_parity
+  6/146 Test #120: collection_loop_model ......................   Passed   49.03 sec
+        Start  13: layout_whole_view
+  7/146 Test #123: split_gallery_model ........................   Passed   91.50 sec
+        Start 138: inference_rebuild_model
+  8/146 Test #121: smoke_nosp_ex_split_gallery ................   Passed   41.86 sec
+        Start 116: smoke_nosp_ex_collection_loop
+  9/146 Test  #52: neural_index_demo_bench_shot_parity ........   Passed   29.91 sec
+        Start 117: verify_nosp_ex_collection_loop
+ 10/146 Test  #15: frustum_cell_layout ........................   Passed  111.30 sec
+        Start  72: operational_benchmark_smoke
+ 11/146 Test  #13: layout_whole_view ..........................   Passed   33.01 sec
+        Start   2: pose_serializer
+ 12/146 Test #113: verify_nosp_ex_candidate_sweep .............   Passed  115.70 sec
+        Start  63: dashboard_launcher
+ 13/146 Test #122: verify_nosp_ex_split_gallery ...............   Passed   51.09 sec
+        Start 112: smoke_nosp_ex_candidate_sweep
+ 14/146 Test  #31: bunny_view_depth_headroom ..................   Passed  114.57 sec
+        Start  70: validity_heatmap_smoke
+ 15/146 Test  #12: structure_selector .........................   Passed  117.98 sec
+        Start  28: view_aligned_depth_slicing
+ 16/146 Test #138: inference_rebuild_model ....................   Passed   26.51 sec
+        Start  69: datagen_smoke_guard
+ 17/146 Test #117: verify_nosp_ex_collection_loop .............   Passed   22.34 sec
+        Start 114: smoke_nosp_ex_forced_build_and_traverse
+ 18/146 Test  #70: validity_heatmap_smoke .....................   Passed   10.33 sec
+ 19/146 Test  #69: datagen_smoke_guard ........................   Passed    8.66 sec
+ 20/146 Test #116: smoke_nosp_ex_collection_loop ..............   Passed   28.82 sec
+ 21/146 Test  #72: operational_benchmark_smoke ................   Passed   17.30 sec
+        Start 103: smoke_nosp_ex_mesh_asset
+        Start  56: playground_rule9_lint
+        Start 124: smoke_nosp_ex_headroom_audit
+        Start  58: cmake_entry_point_allowlist_lint
+ 22/146 Test #112: smoke_nosp_ex_candidate_sweep ..............   Passed   12.75 sec
+        Start 106: smoke_nosp_ex_fibonacci_orbit
+ 23/146 Test  #58: cmake_entry_point_allowlist_lint ...........   Passed    2.22 sec
+        Start 109: smoke_nosp_ex_camera_rays
+ 24/146 Test  #56: playground_rule9_lint ......................   Passed    4.32 sec
+        Start 101: smoke_nosp_example_framework_selftest
+ 25/146 Test #114: smoke_nosp_ex_forced_build_and_traverse ....   Passed   16.00 sec
+ 26/146 Test  #63: dashboard_launcher .........................   Passed   20.64 sec
+ 27/146 Test #124: smoke_nosp_ex_headroom_audit ...............   Passed    9.53 sec
+ 28/146 Test #103: smoke_nosp_ex_mesh_asset ...................   Passed   10.14 sec
+        Start 132: smoke_nosp_ex_inference_rebuild
+        Start 136: smoke_nosp_ex_compare_backends
+        Start  29: view_depth_ab_smoke
+        Start 134: smoke_nosp_ex_instance_culling
+ 29/146 Test #109: smoke_nosp_ex_camera_rays ..................   Passed    8.50 sec
+        Start 128: smoke_nosp_ex_training_replay
+ 30/146 Test #106: smoke_nosp_ex_fibonacci_orbit ..............   Passed   10.18 sec
+        Start  50: smoke_nosp_neural_index_demo
+ 31/146 Test  #29: view_depth_ab_smoke ........................   Passed    2.41 sec
+        Start  41: smoke_nosp_neural_runtime_demo
+ 32/146 Test  #28: view_aligned_depth_slicing .................   Passed   27.62 sec
+ 33/146 Test #132: smoke_nosp_ex_inference_rebuild ............   Passed    7.56 sec
+        Start 133: verify_nosp_ex_inference_rebuild
+        Start  37: smoke_nosp_evaluator_demo
+ 34/146 Test #101: smoke_nosp_example_framework_selftest ......   Passed   15.73 sec
+        Start  38: smoke_nosp_mesh_viewer
+ 35/146 Test #134: smoke_nosp_ex_instance_culling .............   Passed   13.92 sec
+ 36/146 Test #128: smoke_nosp_ex_training_replay ..............   Passed   13.56 sec
+ 37/146 Test #136: smoke_nosp_ex_compare_backends .............   Passed   14.76 sec
+ 38/146 Test  #50: smoke_nosp_neural_index_demo ...............   Passed   12.84 sec
+ 39/146 Test  #41: smoke_nosp_neural_runtime_demo .............   Passed   11.96 sec
+        Start  44: smoke_nosp_viewpoint_profiler_demo
+        Start  60: playground_binary_keys_lint
+        Start  46: smoke_nosp_benchmark_gui_demo
+        Start 142: neural_index_demo_scene
+        Start 145: font_calibration
+ 40/146 Test  #37: smoke_nosp_evaluator_demo ..................   Passed    9.15 sec
+        Start 140: compare_backends_model
+ 41/146 Test #133: verify_nosp_ex_inference_rebuild ...........   Passed   10.02 sec
+        Start  43: smoke_nosp_oriented_split_demo
+ 42/146 Test  #60: playground_binary_keys_lint ................   Passed    6.91 sec
+ 43/146 Test #142: neural_index_demo_scene ....................   Passed    6.48 sec
+ 44/146 Test #140: compare_backends_model .....................   Passed    5.69 sec
+        Start  42: smoke_nosp_telemetry_hud_demo
+        Start  39: smoke_nosp_slice_demo
+        Start  45: smoke_nosp_trajectory_smoother_demo
+ 45/146 Test  #38: smoke_nosp_mesh_viewer .....................   Passed   12.90 sec
+        Start  36: smoke_nosp_orbit_demo
+ 46/146 Test #118: candidate_sweep_model ......................   Passed  162.66 sec
+        Start  48: smoke_nosp_instanced_renderer_demo
+ 47/146 Test  #46: smoke_nosp_benchmark_gui_demo ..............   Passed   12.88 sec
+ 48/146 Test #145: font_calibration ...........................   Passed   12.05 sec
+        Start 139: instance_culling_model
+        Start  47: smoke_nosp_viewpoint_radar_demo
+ 49/146 Test  #44: smoke_nosp_viewpoint_profiler_demo .........   Passed   14.09 sec
+        Start  54: smoke_nosp_headroom_evaluator_demo
+ 50/146 Test   #2: pose_serializer ............................   Passed   50.73 sec
+        Start  64: examples_real_code_path
+ 51/146 Test #139: instance_culling_model .....................   Passed    2.91 sec
+        Start  14: mesh_chunk_layout
+ 52/146 Test  #64: examples_real_code_path ....................   Passed    2.46 sec
+        Start 126: headroom_audit_model
+ 53/146 Test  #42: smoke_nosp_telemetry_hud_demo ..............   Passed   10.37 sec
+        Start 125: verify_nosp_ex_headroom_audit
+ 54/146 Test  #43: smoke_nosp_oriented_split_demo .............   Passed   15.23 sec
+        Start  10: counted_tree
+ 55/146 Test  #45: smoke_nosp_trajectory_smoother_demo ........   Passed    9.98 sec
+ 56/146 Test  #14: mesh_chunk_layout ..........................   Passed    1.82 sec
+        Start 137: verify_nosp_ex_compare_backends
+        Start  90: recursive_predictor
+ 57/146 Test  #36: smoke_nosp_orbit_demo ......................   Passed   10.02 sec
+        Start 135: verify_nosp_ex_instance_culling
+ 58/146 Test  #10: counted_tree ...............................   Passed    1.47 sec
+        Start 108: fibonacci_orbit_model
+ 59/146 Test  #90: recursive_predictor ........................   Passed    4.36 sec
+ 60/146 Test  #47: smoke_nosp_viewpoint_radar_demo ............   Passed    8.54 sec
+ 61/146 Test #126: headroom_audit_model .......................   Passed    5.45 sec
+ 62/146 Test  #54: smoke_nosp_headroom_evaluator_demo .........   Passed    8.27 sec
+ 63/146 Test  #39: smoke_nosp_slice_demo ......................   Passed   14.70 sec
+ 64/146 Test  #48: smoke_nosp_instanced_renderer_demo .........   Passed   12.54 sec
+        Start  11: counted_frustum_query
+        Start   8: optimal_slice_evaluator
+        Start  67: overlay_geometry_lint
+        Start  73: headroom_audit
+        Start  57: benchmark_option_lint
+        Start  89: model_hot_reload
+ 65/146 Test #108: fibonacci_orbit_model ......................   Passed    4.75 sec
+        Start 131: training_replay_model_bound
+ 66/146 Test  #11: counted_frustum_query ......................   Passed    2.10 sec
+ 67/146 Test #137: verify_nosp_ex_compare_backends ............   Passed    6.48 sec
+        Start 130: training_replay_model
+        Start  25: view_parameter_predictor
+ 68/146 Test  #67: overlay_geometry_lint ......................   Passed    1.75 sec
+        Start   1: orbit_rig
+ 69/146 Test #135: verify_nosp_ex_instance_culling ............   Passed    6.83 sec
+        Start 111: camera_rays_model
+ 70/146 Test  #57: benchmark_option_lint ......................   Passed    2.22 sec
+        Start 141: scene_generator
+ 71/146 Test #130: training_replay_model ......................   Passed    1.64 sec
+ 72/146 Test  #73: headroom_audit .............................   Passed    2.92 sec
+ 73/146 Test  #25: view_parameter_predictor ...................   Passed    1.62 sec
+        Start  99: scene_draw_math
+        Start  65: demo_helper_duplication
+        Start  55: examples_manifest_lint
+ 74/146 Test #131: training_replay_model_bound ................   Passed    2.67 sec
+        Start  19: validity_radius_map
+ 75/146 Test #111: camera_rays_model ..........................   Passed    1.95 sec
+        Start 119: forced_build_model
+ 76/146 Test  #99: scene_draw_math ............................   Passed    1.49 sec
+        Start  98: invariant_panel
+ 77/146 Test #141: scene_generator ............................   Passed    2.18 sec
+ 78/146 Test  #19: validity_radius_map ........................   Passed    1.42 sec
+        Start  76: baseline_static_partitioner
+        Start 110: verify_nosp_ex_camera_rays
+ 79/146 Test  #65: demo_helper_duplication ....................   Passed    1.87 sec
+ 80/146 Test #119: forced_build_model .........................   Passed    1.34 sec
+ 81/146 Test  #55: examples_manifest_lint .....................   Passed    1.85 sec
+ 82/146 Test   #1: orbit_rig ..................................   Passed    3.51 sec
+        Start 146: panel_text_fitting
+        Start  66: demo_helper_duplication_selftest
+        Start  97: step_player
+        Start 107: verify_nosp_ex_fibonacci_orbit
+ 83/146 Test  #98: invariant_panel ............................   Passed    1.51 sec
+        Start  75: build_nesting_guard
+ 84/146 Test #146: panel_text_fitting .........................   Passed    0.93 sec
+        Start  18: camera_path_script
+ 85/146 Test  #97: step_player ................................   Passed    0.91 sec
+        Start  16: neighborhood_sampler
+ 86/146 Test  #66: demo_helper_duplication_selftest ...........   Passed    1.07 sec
+        Start 102: verify_nosp_example_framework_selftest
+ 87/146 Test  #75: build_nesting_guard ........................   Passed    0.70 sec
+        Start  61: render_only_spatial_use_lint
+ 88/146 Test  #18: camera_path_script .........................   Passed    0.86 sec
+        Start 115: verify_nosp_ex_forced_build_and_traverse
+ 89/146 Test  #76: baseline_static_partitioner ................   Passed    2.36 sec
+ 90/146 Test #102: verify_nosp_example_framework_selftest .....   Passed    0.53 sec
+        Start 105: mesh_asset_model
+        Start 144: example_overlay_layout
+ 91/146 Test  #16: neighborhood_sampler .......................   Passed    4.69 sec
+        Start  77: pca_oriented_index
+ 92/146 Test  #61: render_only_spatial_use_lint ...............   Passed    4.87 sec
+ 93/146 Test #107: verify_nosp_ex_fibonacci_orbit .............   Passed    5.60 sec
+        Start 100: example_noalloc
+        Start  21: hierarchical_dataset_exporter
+ 94/146 Test #105: mesh_asset_model ...........................   Passed    4.97 sec
+        Start   7: viewpoint_metric_profiler
+ 95/146 Test #144: example_overlay_layout .....................   Passed    1.26 sec
+        Start 129: verify_nosp_ex_training_replay
+ 96/146 Test #100: example_noalloc ............................   Passed    0.81 sec
+        Start  82: dataset_provenance
+ 97/146 Test #115: verify_nosp_ex_forced_build_and_traverse ...   Passed    5.80 sec
+ 98/146 Test  #21: hierarchical_dataset_exporter ..............   Passed    0.98 sec
+ 99/146 Test  #77: pca_oriented_index .........................   Passed    1.64 sec
+        Start  53: smoke_nosp_tinybvh_demo
+        Start  78: oriented_tree_wrapper
+        Start  30: mesh_asset_pipeline
+100/146 Test #129: verify_nosp_ex_training_replay .............   Passed    1.43 sec
+        Start 104: verify_nosp_ex_mesh_asset
+101/146 Test  #82: dataset_provenance .........................   Passed    1.43 sec
+102/146 Test   #7: viewpoint_metric_profiler ..................   Passed    1.63 sec
+103/146 Test  #53: smoke_nosp_tinybvh_demo ....................   Passed    0.95 sec
+        Start  83: scenario
+        Start  80: report_exporter
+        Start  40: smoke_nosp_partition_gizmo_demo
+104/146 Test  #89: model_hot_reload ...........................   Passed   16.60 sec
+        Start  92: instanced_renderer
+105/146 Test  #30: mesh_asset_pipeline ........................   Passed    4.12 sec
+106/146 Test #104: verify_nosp_ex_mesh_asset ..................   Passed    3.75 sec
+107/146 Test  #78: oriented_tree_wrapper ......................   Passed    4.30 sec
+        Start  86: acceptance_gate
+        Start  96: headroom_evaluator
+        Start  85: renderdoc_hook
+108/146 Test  #83: scenario ...................................   Passed   12.01 sec
+        Start 143: hud_layout
+109/146 Test  #92: instanced_renderer .........................   Passed    8.89 sec
+110/146 Test  #80: report_exporter ............................   Passed    9.57 sec
+111/146 Test  #40: smoke_nosp_partition_gizmo_demo ............   Passed    9.30 sec
+112/146 Test  #86: acceptance_gate ............................   Passed    1.08 sec
+113/146 Test  #96: headroom_evaluator .........................   Passed    0.81 sec
+        Start  94: nosp_neural_index
+        Start  34: trajectory_smoother
+        Start  84: metrics_collector
+        Start  35: noalloc_harness_multi_tu
+        Start  49: smoke_nosp_viewer_presets_demo
+114/146 Test  #85: renderdoc_hook .............................   Passed    1.73 sec
+115/146 Test #143: hud_layout .................................   Passed    1.28 sec
+116/146 Test  #94: nosp_neural_index ..........................   Passed    1.17 sec
+117/146 Test  #84: metrics_collector ..........................   Passed    0.83 sec
+118/146 Test  #34: trajectory_smoother ........................   Passed    1.00 sec
+        Start  23: dataset_schema_contract
+        Start  32: binned_sah_splitter
+        Start   4: compact_bvh_compressor
+        Start  91: viewpoint_radar
+        Start  95: tinybvh_index
+119/146 Test  #35: noalloc_harness_multi_tu ...................   Passed    1.88 sec
+120/146 Test  #23: dataset_schema_contract ....................   Passed    1.24 sec
+121/146 Test  #32: binned_sah_splitter ........................   Passed    0.94 sec
+        Start  26: telemetry_overlay_hud
+        Start  33: indexicon_adapters
+        Start  24: pose_tensor_encoder
+122/146 Test   #4: compact_bvh_compressor .....................   Passed    1.38 sec
+        Start   5: mesh_splitter
+123/146 Test  #95: tinybvh_index ..............................   Passed    1.13 sec
+124/146 Test  #91: viewpoint_radar ............................   Passed    1.38 sec
+125/146 Test  #26: telemetry_overlay_hud ......................   Passed    0.76 sec
+126/146 Test  #33: indexicon_adapters .........................   Passed    0.44 sec
+        Start  22: partition_config_schema
+        Start   3: traversal_kernel
+        Start  87: split_stabilizer
+        Start  59: gizmo_role_comments_lint
+127/146 Test  #24: pose_tensor_encoder ........................***Failed    1.03 sec
+FAIL C:/Users/silent/Github/NOSP-/tests/neural/test_pose_tensor_encoder.cpp:175: usPerCall < 1.0
+Running pose-tensor-encoder tests...
+test_feature_dimensions: base=12, fourier=28 (PASS)
+test_cardinal_directions: cardinal alignments verified (PASS)
+test_fourier_harmonics: harmonic trigonometric identities hold (PASS)
+test_cross_language_parity: C++ output matches Python feature_encoder.py (< 1e-4) (PASS)
+test_performance_budget: 100,000 encodings, average 1.4271 us/call (< 1.0 us limit) (PASS)
+Checks: 69, Failures: 1
+
+128/146 Test   #5: mesh_splitter ..............................   Passed    0.89 sec
+        Start  88: prediction_cache
+        Start   6: split_constrained_builder
+129/146 Test  #22: partition_config_schema ....................   Passed    1.04 sec
+        Start  79: dynamic_partition_controller
+130/146 Test   #3: traversal_kernel ...........................   Passed    1.06 sec
+        Start  27: partition_gizmo
+131/146 Test  #87: split_stabilizer ...........................   Passed    0.89 sec
+        Start  93: viewer_presets
+132/146 Test  #59: gizmo_role_comments_lint ...................   Passed    1.29 sec
+133/146 Test  #88: prediction_cache ...........................   Passed    1.27 sec
+134/146 Test  #79: dynamic_partition_controller ...............   Passed    0.95 sec
+135/146 Test #110: verify_nosp_ex_camera_rays .................   Passed   25.94 sec
+136/146 Test  #27: partition_gizmo ............................   Passed    0.92 sec
+137/146 Test  #93: viewer_presets .............................   Passed    0.74 sec
+138/146 Test   #6: split_constrained_builder ..................   Passed    3.80 sec
+139/146 Test  #49: smoke_nosp_viewer_presets_demo .............   Passed    9.29 sec
+140/146 Test  #74: depth_plane_labeler ........................   Passed  216.03 sec
+141/146 Test #125: verify_nosp_ex_headroom_audit ..............   Passed   47.83 sec
+142/146 Test   #8: optimal_slice_evaluator ....................   Passed   53.90 sec
+143/146 Test  #20: hierarchical_labeler .......................   Passed  244.95 sec
+144/146 Test  #68: examples_manifest_deterministic ............   Passed  249.18 sec
+145/146 Test  #62: playground_integrity_selftest ..............***Timeout 295.64 sec
+
+        Start  81: batch_data_collector
+146/146 Test  #81: batch_data_collector .......................   Passed   41.37 sec
+
+99% tests passed, 2 tests failed out of 146
+
+Label Time Summary:
+bench       =  51.01 sec*proc (2 tests)
+examples    = 1005.24 sec*proc (50 tests)
+fixture     =  67.43 sec*proc (1 test)
+lint        = 596.29 sec*proc (14 tests)
+model       = 213.02 sec*proc (3 tests)
+models      =  35.11 sec*proc (3 tests)
+smoke       = 477.00 sec*proc (35 tests)
+verify      = 351.24 sec*proc (14 tests)
+
+Total Test time (real) = 341.60 sec
+
+The following tests FAILED:
+	 24 - pose_tensor_encoder (Failed)
+	 62 - playground_integrity_selftest (Timeout)           lint
+Errors while running CTest

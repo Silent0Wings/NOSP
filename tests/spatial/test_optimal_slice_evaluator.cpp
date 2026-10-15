@@ -3,15 +3,18 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
+#include "../PerfHarness.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <random>
+#include <string>
 #include <vector>
 
 using namespace nosp;
@@ -21,6 +24,13 @@ namespace {
 
 int g_failures = 0;
 int g_checks = 0;
+// perf-budget-tests-serial: budgets asserted only under --perf; see tests/PerfHarness.hpp.
+bool g_perf = false;
+// Formula budget (PerfHarness.hpp), 20 serial --perf runs on 2026-10-15, AC power:
+// best-of-5 min/median/max 0.309 / 0.487 / 0.534 ms -> 3 x 0.534 -> 1.7 ms.
+// This matches the 0.37-0.48 ms recorded on 2026-10-08; the ~3x reading of
+// 2026-10-14 was battery throttling (scaling-guard-headroom-drift, closed).
+constexpr double kSweepGuardMs = 1.7;
 
 #define CHECK(cond)                                                                  \
     do {                                                                             \
@@ -519,11 +529,12 @@ void TestViewDepthSweepBudget() {
     arena.Reserve(static_cast<std::uint32_t>(tris.size()));
 
     bool sweepScored = false;
+    const int reps = g_perf ? nosp::test::kPerfRuns : 1;
     auto bestOfThree = [&](std::uint32_t depthSteps) {
         EvaluatorConfig cfg = baseCfg;
         cfg.viewDepthSteps = depthSteps;
         double best = std::numeric_limits<double>::infinity();
-        for (int rep = 0; rep < 3; ++rep) {
+        for (int rep = 0; rep < reps; ++rep) {
             const auto start = std::chrono::steady_clock::now();
             const EvaluationResult r = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
                 tris, camera, bounds, rays, hits, indices, arena, cfg);
@@ -547,32 +558,27 @@ void TestViewDepthSweepBudget() {
     CHECK(sweepScored);
 
     const double sweepMs = msWithDepth - msWithoutDepth;
-    // Regression gate. The plan's §1.2 performance goal is a full 20-position
-    // depth sweep in < 50 us; this fixture measures a 64-triangle scene and the
-    // gate is deliberately NOT that number, for two reasons established by
-    // measurement (see .ignore/benchmark_results/depth_sweep_latency.md):
-    //
-    //   1. The bound must be reachable. On a 1500-triangle bunny-scale mesh at
-    //      the default 64x64 ray grid the sweep measures ~15.8 ms warm / 317x
-    //      over the plan budget, because each of the 19 candidates performs a
-    //      full binned-SAH rebuild (~966 us) plus a 4096-ray trace (~845 us).
-    //      The plan figure is unreachable by micro-optimisation, so asserting it
-    //      here would fail permanently rather than protect anything.
-    //   2. The bound must not flake. This gate runs inside CTest on loaded
-    //      machines, so it is set to catch a real regression (the sweep going
-    //      quadratic, or allocating per candidate) without policing CI jitter.
-    //
-    // 2.0 ms is ~4x below the previous 5.0 ms while staying well above the
-    // measured cost of this fixture, so it still fails loudly on a genuine
-    // slowdown. The plan's 50 us goal is tracked as NOT MET in the benchmark
-    // artefact rather than asserted falsely here.
-    CHECK(sweepMs < 2.0);
+    // SCALING GUARD, not a latency budget (depth-sweep-latency-budget re-scope,
+    // 2026-10-14). On this 64-triangle fixture the bound only catches the sweep
+    // going quadratic or allocating per candidate; it says nothing about real
+    // meshes. The sweep is offline labelling, structurally 19 x (BVH build +
+    // ray trace): on the real bunny (4,968 triangles, 48 poses, 64x64 rays,
+    // N = 10) it costs ~123 ms per view, i.e. 8.1 views/s single-threaded, with
+    // 76 % in the build (nosp_benchmark BM_DepthSweepThroughput_Bunny48;
+    // .ignore/benchmark_results/depth_sweep_latency.md). The old "50 us per
+    // sweep" plan goal was superseded by a throughput goal; the sub-frame
+    // runtime criterion it meant lives in runtime-latency-zero-alloc-bridge.
+    // perf-budget-tests-serial: asserted only under --perf
+    // (optimal_slice_evaluator_perf, LABELS perf, RUN_SERIAL).
+    if (g_perf) CHECK(sweepMs < kSweepGuardMs);
 
-    std::printf("test_view_depth_sweep_budget: one %u-candidate depth sweep = %.4f ms "
+    std::printf("test_view_depth_sweep_budget%s: one %u-candidate depth sweep = %.4f ms "
                 "(full evaluation %.4f ms, axis-only %.4f ms; %.1f us/candidate) "
-                "(gate 2.0 ms; plan goal 50 us NOT MET, see benchmark artefact) (PASS)\n",
+                "(scaling guard < %.2f ms on this 64-triangle fixture, asserted only under --perf; "
+                "not a latency budget, bunny throughput is in nosp_benchmark)\n",
+                g_perf ? " [best of 5]" : " [informational]",
                 baseCfg.viewDepthSteps, sweepMs, msWithDepth, msWithoutDepth,
-                (sweepMs * 1000.0) / static_cast<double>(baseCfg.viewDepthSteps));
+                (sweepMs * 1000.0) / static_cast<double>(baseCfg.viewDepthSteps), kSweepGuardMs);
 }
 
 } // namespace
@@ -760,11 +766,381 @@ void TestArgminFlipRate() {
     double axisFlipRate = totalPairs > 0 ? (double(axisFlips) / totalPairs * 100.0) : 0.0;
     double tFlipRate = totalPairs > 0 ? (double(tFlips) / totalPairs * 100.0) : 0.0;
 
-    std::printf("test_argmin_flip_rate: %zu pairs, axisFlips=%zu (%.1f%%), tFlips=%zu (%.1f%%), meanRegret=%.2f%%, maxRegret=%.2f%% (PASS)\n",
+    // Demoted (plan_jitter_label_stability_bunny_remeasure.md): synthetic scene,
+    // clamped min-minus-min regret. A wiring check only; the bunny study below
+    // (TestJitterLabelStabilityBunny) is the reportable measurement.
+    std::printf("[synthetic, not reportable] test_argmin_flip_rate: %zu pairs, axisFlips=%zu (%.1f%%), tFlips=%zu (%.1f%%), meanRegret=%.2f%%, maxRegret=%.2f%% (PASS)\n",
                 totalPairs, axisFlips, axisFlipRate, tFlips, tFlipRate, meanRegret, maxRegretPct);
 }
 
-int main() {
+// -----------------------------------------------------------------------------
+// jitter-label-stability on the real bunny (plan_jitter_label_stability_bunny_remeasure.md).
+// For each pose: seed-0 labels π_0 (axis winner, depth winner) vs the seed-s
+// winners π_s* on the seed-s rays. Both costs come from ScoreFixedPlane on the
+// SAME seed-s rays, so regret is never a difference of two minima over two ray
+// sets. Thresholds were frozen in the plan before this ran.
+// -----------------------------------------------------------------------------
+struct JitterFamilyStats {
+    std::vector<double> regret, regretNonTie, rho, rhoNonTie;
+    std::size_t pairs = 0, nonTie = 0, flips = 0, flipsNonTie = 0, flips2 = 0, noHeadroom = 0;
+};
+
+double Percentile(std::vector<double> v, double q) {
+    if (v.empty()) return std::numeric_limits<double>::quiet_NaN();
+    std::sort(v.begin(), v.end());
+    const std::size_t rank = static_cast<std::size_t>(std::ceil(q * static_cast<double>(v.size())));
+    return v[std::min(v.size() - 1, rank == 0 ? 0 : rank - 1)];  // nearest-rank
+}
+
+double Mean(const std::vector<double>& v) {
+    if (v.empty()) return std::numeric_limits<double>::quiet_NaN();
+    double s = 0.0;
+    for (double x : v) s += x;
+    return s / static_cast<double>(v.size());
+}
+
+/// True when another finite depth candidate is within 1 % of the best one
+/// (the same 1 % rule `nearTie` uses for the axis family).
+bool DepthNearTie(const EvaluationResult& r) {
+    const float best = r.viewDepthBestCost;
+    for (std::size_t k = 0; k < r.viewDepthCostVector.size(); ++k) {
+        if (k == r.viewDepthBestIndex) continue;
+        const float c = r.viewDepthCostVector[k];
+        if (std::isfinite(c) && c <= best * 1.01f) return true;
+    }
+    return false;
+}
+
+void AccumulatePair(JitterFamilyStats& st, double c0, double cs, double sah, bool flip, bool flip2,
+                    bool nonTie) {
+    const double regret = (c0 - cs) / cs;
+    CHECK(regret >= -1e-4);  // π_s* is the seed-s optimum: anything below is a scorer defect
+    st.pairs++;
+    st.regret.push_back(regret);
+    if (flip) st.flips++;
+    if (flip2) st.flips2++;
+    if (nonTie) {
+        st.nonTie++;
+        st.regretNonTie.push_back(regret);
+        if (flip) st.flipsNonTie++;
+    }
+    const double denom = sah - cs;
+    if (!(denom > 0.0)) {
+        st.noHeadroom++;
+        return;
+    }
+    const double rho = (sah - c0) / denom;
+    st.rho.push_back(rho);
+    if (nonTie) st.rhoNonTie.push_back(rho);
+}
+
+void PrintFamily(const char* set, const char* family, const JitterFamilyStats& st) {
+    auto frac85 = [](const std::vector<double>& v) {
+        if (v.empty()) return std::numeric_limits<double>::quiet_NaN();
+        std::size_t n = 0;
+        for (double x : v) n += (x >= 0.85) ? 1u : 0u;
+        return 100.0 * static_cast<double>(n) / static_cast<double>(v.size());
+    };
+    auto minOf = [](const std::vector<double>& v) {
+        return v.empty() ? std::numeric_limits<double>::quiet_NaN() : *std::min_element(v.begin(), v.end());
+    };
+    const double flipAll = st.pairs ? 100.0 * double(st.flips) / double(st.pairs) : 0.0;
+    const double flipNT = st.nonTie ? 100.0 * double(st.flipsNonTie) / double(st.nonTie) : 0.0;
+    std::printf("jitter[%s/%s] pairs=%zu nonTie=%zu flips=%.1f%% nonTieFlips=%.1f%% flips>=2steps=%zu noHeadroom=%zu\n",
+                set, family, st.pairs, st.nonTie, flipAll, flipNT, st.flips2, st.noHeadroom);
+    std::printf("jitter[%s/%s] regret%% all: mean=%.4f p95=%.4f max=%.4f | nonTie: mean=%.4f p95=%.4f max=%.4f\n",
+                set, family, 100.0 * Mean(st.regret), 100.0 * Percentile(st.regret, 0.95),
+                100.0 * Percentile(st.regret, 1.0), 100.0 * Mean(st.regretNonTie),
+                100.0 * Percentile(st.regretNonTie, 0.95), 100.0 * Percentile(st.regretNonTie, 1.0));
+    std::printf("jitter[%s/%s] rho all: mean=%.4f min=%.4f >=0.85: %.1f%% | nonTie: mean=%.4f min=%.4f >=0.85: %.1f%%\n",
+                set, family, Mean(st.rho), minOf(st.rho), frac85(st.rho), Mean(st.rhoNonTie),
+                minOf(st.rhoNonTie), frac85(st.rhoNonTie));
+    // POST-HOC (chosen by the user on 2026-10-14 AFTER the smoke run showed 0
+    // non-tie pairs): the same numeric thresholds applied to ALL pairs. Printed
+    // with its own label; it never replaces the frozen verdict below.
+    if (!st.regret.empty()) {
+        const bool allRhoOk = !st.rho.empty() && minOf(st.rho) >= 0.85;
+        std::printf("jitter[%s/%s] POST-HOC all-pairs rule (p95 regret <= 3%%, min rho >= 0.85): "
+                    "p95=%.4f%% minRho=%s -> %s\n",
+                    set, family, 100.0 * Percentile(st.regret, 0.95),
+                    st.rho.empty() ? "undefined" : std::to_string(minOf(st.rho)).c_str(),
+                    st.rho.empty() ? "UNDECIDABLE (no pair with headroom)"
+                    : (Percentile(st.regret, 0.95) <= 0.03 && allRhoOk) ? "PASS" : "FAIL");
+    }
+    // The frozen rules are defined on non-tie pairs. With none, or with no pair
+    // that has headroom, they cannot be evaluated: say so, never default to a verdict.
+    if (st.nonTie == 0 || st.rhoNonTie.empty()) {
+        std::printf("jitter[%s/%s] VERDICT: UNDECIDABLE under the frozen thresholds "
+                    "(%zu non-tie pairs, %zu with headroom); see all-pairs rows above\n",
+                    set, family, st.nonTie, st.rhoNonTie.size());
+        return;
+    }
+    const double p95 = Percentile(st.regretNonTie, 0.95);
+    const double minRho = minOf(st.rhoNonTie);
+    const bool keepSeed0 = p95 <= 0.03 && minRho >= 0.85;
+    std::printf("jitter[%s/%s] VERDICT (frozen thresholds: nonTie p95 regret <= 3%%, min rho >= 0.85): "
+                "seed-0 policy %s; soft-target recommendation %s (nonTie flip rate %.1f%% vs > 5%%)\n",
+                set, family, keepSeed0 ? "RETAINED" : "NOT SUPPORTED",
+                flipNT > 5.0 ? "SUPPORTED" : "WITHDRAWN", flipNT);
+}
+
+void RunJitterStudy(const char* set, const std::vector<Triangle>& tris, const BoundingBox& bounds,
+                    const std::vector<camera::OrbitPose>& poses, std::size_t poseLimit,
+                    const std::vector<std::uint32_t>& seeds, const EvaluatorConfig& cfg) {
+    JitterFamilyStats axisStats, depthStats;
+    std::vector<Ray> rays0, raysS;
+    std::vector<RayHit> hits;
+    std::vector<std::uint32_t> indices(tris.size());
+    BuildArena arena;
+    arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+    const auto t0 = std::chrono::steady_clock::now();
+
+    const std::size_t nPoses = std::min(poseLimit, poses.size());
+    for (std::size_t p = 0; p < nPoses; ++p) {
+        const Camera3D& cam = poses[p].camera;
+        camera::ViewpointMetricProfiler::GenerateRayGrid(cam, cfg.rayGridResolution, cfg.aspectRatio, rays0, 0);
+        hits.assign(rays0.size(), RayHit{});
+        const EvaluationResult r0 = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+            tris, cam, bounds, rays0, hits, indices, arena, cfg);
+        const ViewDepthInterval interval = ComputeViewDepthInterval(cam, bounds);
+        const SplitPlane axis0 = SplitPlane::AxisAligned(r0.bestSplit.axis, bounds, r0.bestSplit.offset);
+        const SplitPlane depth0 = BuildViewDepthSplit(interval, r0.viewDepthBestT);
+        const bool r0DepthTie = r0.viewDepthValid && DepthNearTie(r0);
+
+        for (std::uint32_t seed : seeds) {
+            camera::ViewpointMetricProfiler::GenerateRayGrid(cam, cfg.rayGridResolution, cfg.aspectRatio, raysS, seed);
+            hits.assign(raysS.size(), RayHit{});
+            const EvaluationResult rs = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+                tris, cam, bounds, raysS, hits, indices, arena, cfg);
+
+            if (r0.bestSplit.valid && rs.bestSplit.valid) {
+                const SplitPlane axisS = SplitPlane::AxisAligned(rs.bestSplit.axis, bounds, rs.bestSplit.offset);
+                const auto c0 = OptimalSliceEvaluator::ScoreFixedPlane(tris, axis0, raysS, hits, indices, arena, cfg);
+                const auto cs = OptimalSliceEvaluator::ScoreFixedPlane(tris, axisS, raysS, hits, indices, arena, cfg);
+                CHECK(c0.valid && cs.valid);
+                CHECK(static_cast<float>(cs.composite) == rs.bestSplit.cost);  // scorer self-check, bit-exact
+                if (c0.valid && cs.valid) {
+                    const int step0 = static_cast<int>(std::lround(r0.bestSplit.offset * float(cfg.stepCount)));
+                    const int stepS = static_cast<int>(std::lround(rs.bestSplit.offset * float(cfg.stepCount)));
+                    const bool flip = rs.bestSplit.axis != r0.bestSplit.axis || stepS != step0;
+                    const bool flip2 = rs.bestSplit.axis != r0.bestSplit.axis || std::abs(stepS - step0) >= 2;
+                    AccumulatePair(axisStats, c0.composite, cs.composite, rs.sahCost, flip, flip2,
+                                   !r0.nearTie && !rs.nearTie);
+                }
+            }
+            if (r0.viewDepthValid && rs.viewDepthValid) {
+                const SplitPlane depthS = BuildViewDepthSplit(interval, rs.viewDepthBestT);
+                const auto c0 = OptimalSliceEvaluator::ScoreFixedPlane(tris, depth0, raysS, hits, indices, arena, cfg);
+                const auto cs = OptimalSliceEvaluator::ScoreFixedPlane(tris, depthS, raysS, hits, indices, arena, cfg);
+                CHECK(c0.valid && cs.valid);
+                CHECK(static_cast<float>(cs.composite) == rs.viewDepthBestCost);  // scorer self-check
+                if (c0.valid && cs.valid) {
+                    const int d = static_cast<int>(rs.viewDepthBestIndex) - static_cast<int>(r0.viewDepthBestIndex);
+                    AccumulatePair(depthStats, c0.composite, cs.composite, rs.sahCost, d != 0, std::abs(d) >= 2,
+                                   !r0DepthTie && !DepthNearTie(rs));
+                }
+            }
+        }
+    }
+    const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    std::printf("jitter[%s] %zu poses x %zu seeds (vs seed 0), %zu triangles, rayGrid %u, %.1f s\n",
+                set, nPoses, seeds.size(), tris.size(), cfg.rayGridResolution, secs);
+    PrintFamily(set, "axis", axisStats);
+    PrintFamily(set, "depth", depthStats);
+}
+
+void TestJitterLabelStabilityBunny() {
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    CHECK(mesh.ok);  // a missing canonical asset FAILS, never skips
+    if (!mesh.ok) return;
+    const std::vector<Triangle>& tris = mesh.mesh.triangles;
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    const EvaluatorConfig cfg{};  // the collector's evalCfg: 50 steps, 64x64 rays, 19 depth steps
+
+    const char* env = std::getenv("NOSP_JITTER_FULL");
+    const bool full = env != nullptr && std::strcmp(env, "1") == 0;
+
+    camera::OrbitParams fixedOp;  // bunny_dataset_5000 policy: Fixed mode, auto-fit radius
+    fixedOp.count = 48;
+    const auto fixedPoses = camera::OrbitRig::Generate(bounds, fixedOp);
+    CHECK(fixedPoses.size() == 48u);
+
+    if (!full) {
+        // Default suite: 8 poses x 2 jittered seeds (+ seed 0 = 3 seeds). Wiring
+        // and the hard self-checks only; not the reportable measurement.
+        RunJitterStudy("fixed48-smoke", tris, bounds, fixedPoses, 8, { 1u, 2u }, cfg);
+        return;
+    }
+    const std::vector<std::uint32_t> seeds = { 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 0xC0FFEEu };
+    RunJitterStudy("fixed48", tris, bounds, fixedPoses, fixedPoses.size(), seeds, cfg);
+
+    camera::OrbitParams shellOp;  // bunny_dataset_multidist policy: 6 shells
+    shellOp.count = 8;
+    shellOp.radiusMode = camera::RadiusMode::Shells;
+    shellOp.radiusScales = { 0.4f, 0.6f, 1.0f, 2.0f, 4.0f, 8.0f };
+    const auto shellPoses = camera::OrbitRig::Generate(bounds, shellOp);
+    CHECK(shellPoses.size() == 48u);
+    RunJitterStudy("shells8x6", tris, bounds, shellPoses, shellPoses.size(), seeds, cfg);
+}
+
+// -----------------------------------------------------------------------------
+// jitter-label-stability, mitigation-evaluation: K-seed cost averaging.
+// For held-out seed s, the averaged label is argmin over the MEAN cost vector of
+// the OTHER seeds (leave-one-out), scored on seed s's own costs, so it is never
+// graded on data it was built from. Compared against the seed-0 label on the
+// same pairs (s != 0). Candidate costs are read from the per-seed cost vectors,
+// which come from the scorer the study proved bit-exact; one ScoreFixedPlane
+// self-check per pose and family re-confirms that here.
+// -----------------------------------------------------------------------------
+std::uint32_t ArgminLowestIndex(const std::vector<double>& v) {
+    std::uint32_t best = 0;
+    double bestCost = std::numeric_limits<double>::infinity();
+    for (std::uint32_t k = 0; k < v.size(); ++k) {
+        if (v[k] < bestCost) { bestCost = v[k]; best = k; }  // strict <: lowest index wins ties
+    }
+    return best;
+}
+
+struct MitigationStats {
+    std::vector<double> regretSeed0, regretAvg;
+    std::size_t pairs = 0, flipsSeed0 = 0, flipsAvg = 0;
+};
+
+void PrintMitigation(const char* set, const char* family, const MitigationStats& m) {
+    auto row = [&](const char* label, const std::vector<double>& r, std::size_t flips) {
+        std::printf("mitigation[%s/%s] %-6s regret%% mean=%.4f p95=%.4f max=%.4f | label flips vs its seed-0 fold %.1f%%\n",
+                    set, family, label, 100.0 * Mean(r), 100.0 * Percentile(r, 0.95), 100.0 * Percentile(r, 1.0),
+                    m.pairs ? 100.0 * double(flips) / double(m.pairs) : 0.0);
+    };
+    std::printf("mitigation[%s/%s] pairs=%zu\n", set, family, m.pairs);
+    row("seed0", m.regretSeed0, m.flipsSeed0);
+    row("avgLOO", m.regretAvg, m.flipsAvg);
+}
+
+void RunJitterMitigation(const char* set, const std::vector<Triangle>& tris, const BoundingBox& bounds,
+                         const std::vector<camera::OrbitPose>& poses, const std::vector<std::uint32_t>& seeds,
+                         const EvaluatorConfig& cfg) {
+    MitigationStats axisM, depthM;
+    std::vector<Ray> rays;
+    std::vector<RayHit> hits;
+    std::vector<std::uint32_t> indices(tris.size());
+    BuildArena arena;
+    arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+    const std::uint32_t perAxis = cfg.stepCount + 1;
+    std::vector<float> sweep(cfg.viewDepthSteps);
+    const auto t0 = std::chrono::steady_clock::now();
+
+    for (const auto& pose : poses) {
+        const Camera3D& cam = pose.camera;
+        std::vector<EvaluationResult> res;
+        res.reserve(seeds.size());
+        for (std::uint32_t seed : seeds) {
+            camera::ViewpointMetricProfiler::GenerateRayGrid(cam, cfg.rayGridResolution, cfg.aspectRatio, rays, seed);
+            hits.assign(rays.size(), RayHit{});
+            res.push_back(OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+                tris, cam, bounds, rays, hits, indices, arena, cfg));
+        }
+        const ViewDepthInterval interval = ComputeViewDepthInterval(cam, bounds);
+        const ViewDepthBand band = ComputeViewDepthBand(interval, tris, cfg.minTriangleRatio);
+        const std::uint32_t nSweep = band.degenerate ? 0u : BuildViewDepthSweep(sweep, cfg.viewDepthSteps, band);
+
+        // Mapping self-checks on seed 0 (fixed seed, rays regenerated once).
+        camera::ViewpointMetricProfiler::GenerateRayGrid(cam, cfg.rayGridResolution, cfg.aspectRatio, rays, seeds[0]);
+        hits.assign(rays.size(), RayHit{});
+        {
+            std::vector<double> v(res[0].costVector.begin(), res[0].costVector.end());
+            const std::uint32_t k = ArgminLowestIndex(v);
+            CHECK(static_cast<int>(k / perAxis) == res[0].bestSplit.axis);
+            CHECK(static_cast<float>(k % perAxis) / float(cfg.stepCount) == res[0].bestSplit.offset);
+            const SplitPlane pl = SplitPlane::AxisAligned(static_cast<int>(k / perAxis), bounds,
+                                                          static_cast<float>(k % perAxis) / float(cfg.stepCount));
+            const auto sc = OptimalSliceEvaluator::ScoreFixedPlane(tris, pl, rays, hits, indices, arena, cfg);
+            CHECK(static_cast<float>(sc.composite) == res[0].costVector[k]);
+        }
+        if (res[0].viewDepthValid && nSweep == res[0].viewDepthCostVector.size()) {
+            const std::uint32_t k = res[0].viewDepthBestIndex;
+            const SplitPlane pl = BuildViewDepthSplit(interval, ClampViewDepthT(sweep[k]));
+            const auto sc = OptimalSliceEvaluator::ScoreFixedPlane(tris, pl, rays, hits, indices, arena, cfg);
+            CHECK(static_cast<float>(sc.composite) == res[0].viewDepthCostVector[k]);
+        }
+
+        // Leave-one-out averaged labels for every seed index.
+        auto looLabel = [&](std::size_t heldOut, bool depth) {
+            const std::size_t n = depth ? res[0].viewDepthCostVector.size() : res[0].costVector.size();
+            std::vector<double> avg(n, 0.0);
+            for (std::size_t j = 0; j < res.size(); ++j) {
+                if (j == heldOut) continue;
+                const auto& v = depth ? res[j].viewDepthCostVector : res[j].costVector;
+                for (std::size_t k = 0; k < n; ++k) avg[k] += static_cast<double>(v[k]);  // inf stays inf
+            }
+            return ArgminLowestIndex(avg);
+        };
+        const std::uint32_t axisAvg0 = looLabel(0, false);
+        const std::uint32_t axisSeed0 = ArgminLowestIndex(
+            std::vector<double>(res[0].costVector.begin(), res[0].costVector.end()));
+        const bool depthOk = res[0].viewDepthValid && !res[0].viewDepthCostVector.empty();
+        const std::uint32_t depthAvg0 = depthOk ? looLabel(0, true) : 0u;
+
+        for (std::size_t s = 1; s < res.size(); ++s) {
+            const EvaluationResult& rs = res[s];
+            if (rs.bestSplit.valid && res[0].bestSplit.valid) {
+                const double best = rs.bestSplit.cost;
+                const std::uint32_t avgS = looLabel(s, false);
+                axisM.pairs++;
+                axisM.regretSeed0.push_back((double(rs.costVector[axisSeed0]) - best) / best);
+                axisM.regretAvg.push_back((double(rs.costVector[avgS]) - best) / best);
+                CHECK(axisM.regretSeed0.back() >= -1e-6 && axisM.regretAvg.back() >= -1e-6);
+                const std::uint32_t seedS = ArgminLowestIndex(std::vector<double>(rs.costVector.begin(), rs.costVector.end()));
+                if (seedS != axisSeed0) axisM.flipsSeed0++;
+                if (avgS != axisAvg0) axisM.flipsAvg++;
+            }
+            if (depthOk && rs.viewDepthValid && rs.viewDepthCostVector.size() == res[0].viewDepthCostVector.size()) {
+                const double best = rs.viewDepthBestCost;
+                const std::uint32_t avgS = looLabel(s, true);
+                depthM.pairs++;
+                depthM.regretSeed0.push_back((double(rs.viewDepthCostVector[res[0].viewDepthBestIndex]) - best) / best);
+                depthM.regretAvg.push_back((double(rs.viewDepthCostVector[avgS]) - best) / best);
+                CHECK(depthM.regretSeed0.back() >= -1e-6 && depthM.regretAvg.back() >= -1e-6);
+                if (rs.viewDepthBestIndex != res[0].viewDepthBestIndex) depthM.flipsSeed0++;
+                if (avgS != depthAvg0) depthM.flipsAvg++;
+            }
+        }
+    }
+    const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    std::printf("mitigation[%s] %zu poses x %zu seeds (leave-one-out), %.1f s\n", set, poses.size(), seeds.size(), secs);
+    PrintMitigation(set, "axis", axisM);
+    PrintMitigation(set, "depth", depthM);
+}
+
+void TestJitterMitigationBunny() {
+    const char* env = std::getenv("NOSP_JITTER_MITIGATION");
+    if (env == nullptr || std::strcmp(env, "1") != 0) return;  // opt-in measurement, not a unit test
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    CHECK(mesh.ok);
+    if (!mesh.ok) return;
+    const std::vector<Triangle>& tris = mesh.mesh.triangles;
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    const EvaluatorConfig cfg{};
+    const std::vector<std::uint32_t> seeds = { 0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 0xC0FFEEu };
+
+    camera::OrbitParams fixedOp;
+    fixedOp.count = 48;
+    RunJitterMitigation("fixed48", tris, bounds, camera::OrbitRig::Generate(bounds, fixedOp), seeds, cfg);
+    camera::OrbitParams shellOp;
+    shellOp.count = 8;
+    shellOp.radiusMode = camera::RadiusMode::Shells;
+    shellOp.radiusScales = { 0.4f, 0.6f, 1.0f, 2.0f, 4.0f, 8.0f };
+    RunJitterMitigation("shells8x6", tris, bounds, camera::OrbitRig::Generate(bounds, shellOp), seeds, cfg);
+}
+
+int main(int argc, char** argv) {
+    g_perf = nosp::test::HasPerfFlag(argc, argv);
+    if (g_perf) {
+        // optimal_slice_evaluator_perf: timed section only (serial, LABELS perf).
+        TestViewDepthSweepBudget();
+        std::printf("Checks: %d, Failures: %d (perf mode)\n", g_checks, g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
     std::printf("Running optimal-slice-evaluator tests...\n");
     TestCandidateGridGeneration();
     TestSceneBounds();
@@ -778,6 +1154,8 @@ int main() {
     TestForcedSahRootReproducesSahCost();
     TestCameraRayGridCoherenceGuard();
     TestArgminFlipRate();
+    TestJitterLabelStabilityBunny();
+    TestJitterMitigationBunny();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

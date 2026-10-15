@@ -82,3 +82,5 @@ cmake --preset release -B build-variants/offline-check -DFETCHCONTENT_FULLY_DISC
 - One recorded default, identical across option, presets, scripts and README.
 - A `lint` CTest guards the agreement.
 - Offline configure with benchmarks ON fails with the named message; with OFF it passes.
+
+- **2026-10-15 execution:** verified option/preset/scripts all ON-by-default via the preset; fixed `run_benchmarks.{bat,ps1}` passing the removed `-EnableBenchmarks` (silently ignored, no `[CmdletBinding()]`); lint extended with an undeclared-switch check (non-vacuous: flags the HEAD scripts); offline configure ON rc 1 with the named message, OFF rc 0. Online three-path identity is by construction (same preset call), not a fresh build.

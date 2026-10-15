@@ -29,7 +29,8 @@
 // needs full control of the walk — the stack is reserved in Build(), so Query
 // allocates nothing). Inner nodes: plane-test both child boxes and push only
 // the accepted ones; leaves: exact-test each primitive box with the same
-// Frustum::Intersects the oracle uses; then the stamp-gated ascending emit.
+// Frustum::Intersects the oracle uses, emitting each id at its first test
+// (unordered-query-production: no O(N) ascending sweep).
 //
 // Update semantics (exposed in Name()): REBUILD-ON-DIRTY — every Update
 // rebuilds the BVH from the updated box array inside Update() itself (plan §3
@@ -43,6 +44,9 @@
 // them in bin 0).
 
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "nosp/spatial/PlacementBoxes.hpp"
+#include <atomic>
+#include <type_traits>
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 
 #include <algorithm>
@@ -63,6 +67,10 @@
 
 namespace nosp::spatial {
 namespace {
+
+/// Build serials (per backend class) for QueryScratch validation: every Build() and
+/// every structure-changing Update() takes a fresh one.
+std::atomic<std::uint64_t> gBuildSerial{ 0 };
 
 /// Update-semantics tag for T6 (name-metadata): rebuild-on-dirty.
 constexpr const char* kBvhName =
@@ -129,9 +137,11 @@ struct BvhState {
     BvhT bvh;
     std::vector<::BoundingBox> boxes;   // id-ordered copy, exact-tested in Query
     std::vector<std::uint32_t> tested;  // per-id query generation stamp (dedupe)
-    std::vector<std::uint8_t> visible;  // exact-test result valid when tested[id] == gen
     std::vector<NodeT::Index> stack;    // explicit traversal stack, reserved in Build
+    std::vector<std::size_t> unplaced;  // ids with NaN/inf coordinates, exact-tested every query
     std::uint32_t gen = 0;              // current query generation (0 = no query yet)
+    std::uint64_t serial = 0;           // process-unique build serial (QueryScratch::build);
+                                        // a heap address can be reused, a serial cannot
 
     /// Memory accounting (todo `memory-accounting`): CAPACITY of every buffer,
     /// ours as well as the two vectors the library filled inside this state —
@@ -141,8 +151,8 @@ struct BvhState {
         std::size_t bytes = sizeof(BvhState);
         bytes += boxes.capacity() * sizeof(::BoundingBox);
         bytes += tested.capacity() * sizeof(std::uint32_t);
-        bytes += visible.capacity() * sizeof(std::uint8_t);
         bytes += stack.capacity() * sizeof(NodeT::Index);
+        bytes += unplaced.capacity() * sizeof(std::size_t);
         bytes += bvh.nodes.capacity() * sizeof(NodeT);
         bytes += bvh.prim_ids.capacity() * sizeof(std::size_t);
         return bytes;
@@ -164,11 +174,15 @@ void BuildBvhTree(detail::BvhState& st, std::size_t bucketSize, std::size_t binC
         return;
     }
 
+    // Structure from the sanitized copy; the real boxes stay in st.boxes for
+    // the exact test (PlacementBoxes.hpp).
+    std::vector<::BoundingBox> placed;
+    detail::SanitizeForPlacement(st.boxes, placed, st.unplaced);
     std::vector<BBoxT> bboxes;
     std::vector<VecT> centers;
-    bboxes.reserve(st.boxes.size());
-    centers.reserve(st.boxes.size());
-    for (const ::BoundingBox& b : st.boxes) {
+    bboxes.reserve(placed.size());
+    centers.reserve(placed.size());
+    for (const ::BoundingBox& b : placed) {
         bboxes.push_back(ToBvhBox(b));
         centers.push_back(VecT(0.5f * (b.min.x + b.max.x),
                                0.5f * (b.min.y + b.max.y),
@@ -217,8 +231,8 @@ void BVHIndex::Build(std::span<const BoundingBox> objects) {
     auto st = std::make_shared<detail::BvhState>();
     st->boxes.assign(objects.begin(), objects.end());
     st->tested.assign(st->boxes.size(), 0u);
-    st->visible.assign(st->boxes.size(), 0u);
     BuildBvhTree(*st, bucketSize_, binCount_, traversalCost_, intersectionCost_);
+    st->serial = ++gBuildSerial;
     state_ = std::move(st);
 }
 
@@ -233,7 +247,89 @@ void BVHIndex::Update(std::size_t id, const BoundingBox& bounds) {
     // Rebuild-on-dirty (documented in Name()): full binned-SAH rebuild inside
     // Update() so Query() stays allocation-free — plan §3's KISS choice.
     BuildBvhTree(st, bucketSize_, binCount_, traversalCost_, intersectionCost_);
+    st.serial = ++gBuildSerial; // the tree changed: scratches must be re-prepared
 }
+
+namespace {
+
+/// Stack element adapters: the index's own scratch stores bvh node handles,
+/// a caller's QueryScratch stores their raw values.
+[[nodiscard]] NodeT::Index ToIndex(NodeT::Index i) noexcept { return i; }
+[[nodiscard]] NodeT::Index ToIndex(std::uint64_t v) noexcept {
+    return NodeT::Index(static_cast<NodeT::Index::Type>(v));
+}
+template <class Elem>
+[[nodiscard]] Elem FromIndex(NodeT::Index i) noexcept {
+    if constexpr (std::is_same_v<Elem, NodeT::Index>) {
+        return i;
+    } else {
+        return static_cast<Elem>(i.value);
+    }
+}
+
+/// The one traversal both Query forms run. Reads `bvh` and `boxes` only; all
+/// writes go to `tested`, `genCounter` and `stack`.
+template <class Stack>
+void TraverseBvh(const BvhT& bvh, const std::vector<::BoundingBox>& boxes,
+                 const std::vector<std::size_t>& unplaced,
+                 std::vector<std::uint32_t>& tested, std::uint32_t& genCounter, Stack& stack,
+                 const Frustum& frustum, std::vector<std::size_t>& visibleOutput) {
+    using Elem = typename Stack::value_type;
+    // Fresh generation: stamps from older queries stop matching; wrapping
+    // re-clears the stamp array with std::fill -- never an allocation.
+    std::uint32_t gen = ++genCounter;
+    if (gen == 0) {
+        std::fill(tested.begin(), tested.end(), 0u);
+        gen = ++genCounter;
+    }
+
+    // Iterative (explicit-stack) frustum-vs-node visitor, plan L418: an inner
+    // node is accepted only when the shared p-vertex test accepts its child's
+    // box -- child boxes are unions of the real primitive boxes, so a rejected
+    // child cannot contain a visible id. Leaves exact-test their primitives.
+    stack.clear();
+    if (!bvh.nodes.empty()) {
+        stack.push_back(FromIndex<Elem>(bvh.nodes[0].index));
+    }
+    while (!stack.empty()) {
+        const NodeT::Index index = ToIndex(stack.back());
+        stack.pop_back();
+
+        if (index.prim_count() == 0) { // inner node: two children at first_id
+            const NodeT& left = bvh.nodes[index.first_id()];
+            const NodeT& right = bvh.nodes[index.first_id() + 1];
+            if (frustum.Intersects(FromBvhBox(left.get_bbox()))) {
+                stack.push_back(FromIndex<Elem>(left.index));
+            }
+            if (frustum.Intersects(FromBvhBox(right.get_bbox()))) {
+                stack.push_back(FromIndex<Elem>(right.index));
+            }
+            continue;
+        }
+
+        const std::size_t first = index.first_id();
+        const std::size_t last = first + index.prim_count();
+        for (std::size_t i = first; i < last; ++i) {
+            const std::size_t id = bvh.prim_ids[i];
+            if (tested[id] == gen) {
+                continue; // generation-stamp dedupe (todo L416): no std::set
+            }
+            tested[id] = gen;
+            // Emit on the first exact test (unordered-query-production).
+            if (frustum.Intersects(boxes[id])) visibleOutput.push_back(id);
+        }
+    }
+
+    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
+    // in any useful place: exact-test them on every query (PlacementBoxes.hpp).
+    for (const std::size_t id : unplaced) {
+        if (tested[id] == gen) continue;
+        tested[id] = gen;
+        if (frustum.Intersects(boxes[id])) visibleOutput.push_back(id);
+    }
+}
+
+} // namespace
 
 void BVHIndex::Query(const Frustum& frustum,
                      std::vector<std::size_t>& visibleOutput) const {
@@ -243,59 +339,32 @@ void BVHIndex::Query(const Frustum& frustum,
         return;
     }
     detail::BvhState& st = *state_;
+    TraverseBvh(st.bvh, st.boxes, st.unplaced, st.tested, st.gen, st.stack, frustum,
+                visibleOutput);
+}
 
-    // Fresh generation: stamps from older queries stop matching; wrapping
-    // re-clears the stamp array with std::fill — never an allocation.
-    std::uint32_t gen = ++st.gen;
-    if (gen == 0) {
-        std::fill(st.tested.begin(), st.tested.end(), 0u);
-        gen = ++st.gen;
+void BVHIndex::PrepareScratch(QueryScratch& scratch) const {
+    scratch.gen = 0;
+    scratch.build = state_ ? state_->serial : 0;
+    scratch.stack.clear();
+    if (!state_) {
+        scratch.tested.clear();
+        return;
     }
+    scratch.tested.assign(state_->boxes.size(), 0u);
+    scratch.stack.reserve(state_->stack.capacity()); // the depth bound Build reserved
+}
 
-    // Iterative (explicit-stack) frustum-vs-node visitor, plan L418: an inner
-    // node is accepted only when the shared p-vertex test accepts its child's
-    // box — child boxes are unions of the real primitive boxes, so a rejected
-    // child cannot contain a visible id. Leaves exact-test their primitives.
-    st.stack.clear();
-    if (!st.bvh.nodes.empty()) {
-        st.stack.push_back(st.bvh.nodes[0].index);
+void BVHIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visibleOutput,
+                     QueryScratch& scratch) const {
+    visibleOutput.clear();
+    if (!state_ || scratch.build != state_->serial ||
+        scratch.tested.size() != state_->boxes.size()) {
+        return; // unprepared, or prepared for another build: no stale read
     }
-    while (!st.stack.empty()) {
-        const NodeT::Index index = st.stack.back();
-        st.stack.pop_back();
-
-        if (index.prim_count() == 0) { // inner node: two children at first_id
-            const NodeT& left = st.bvh.nodes[index.first_id()];
-            const NodeT& right = st.bvh.nodes[index.first_id() + 1];
-            if (frustum.Intersects(FromBvhBox(left.get_bbox()))) {
-                st.stack.push_back(left.index);
-            }
-            if (frustum.Intersects(FromBvhBox(right.get_bbox()))) {
-                st.stack.push_back(right.index);
-            }
-            continue;
-        }
-
-        const std::size_t first = index.first_id();
-        const std::size_t last = first + index.prim_count();
-        for (std::size_t i = first; i < last; ++i) {
-            const std::size_t id = st.bvh.prim_ids[i];
-            if (st.tested[id] == gen) {
-                continue; // generation-stamp dedupe (todo L416): no std::set
-            }
-            st.tested[id] = gen;
-            st.visible[id] = frustum.Intersects(st.boxes[id]) ? 1u : 0u;
-        }
-    }
-
-    // Ascending emit gated on the current generation: ids under rejected
-    // subtrees keep old stamps and stay invisible. Output = the oracle set in
-    // ascending order, no sort, independent of traversal order.
-    for (std::size_t id = 0; id < st.boxes.size(); ++id) {
-        if (st.tested[id] == gen && st.visible[id] != 0u) {
-            visibleOutput.push_back(id);
-        }
-    }
+    const detail::BvhState& st = *state_;
+    TraverseBvh(st.bvh, st.boxes, st.unplaced, scratch.tested, scratch.gen, scratch.stack, frustum,
+                visibleOutput);
 }
 
 std::size_t BVHIndex::MemoryUsage() const {
@@ -304,6 +373,10 @@ std::size_t BVHIndex::MemoryUsage() const {
 
 const char* BVHIndex::Name() const noexcept {
     return kBvhName;
+}
+
+void BVHIndex::SetQueryGenerationForTest(std::uint32_t generation) noexcept {
+    if (state_) state_->gen = generation;
 }
 
 } // namespace nosp::spatial

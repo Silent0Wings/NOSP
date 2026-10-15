@@ -98,6 +98,11 @@ public:
     /// sin(fovy/2), scaled by `margin`. Falls back to 1 for degenerate bounds.
     [[nodiscard]] static float AutoRadius(const BoundingBox& bounds, float fovyDeg, float margin);
 
+    /// World up, or an alternate up when the camera offset is within the pole
+    /// threshold (|dot| > 0.9995) of world up, so look-at never flips. The one
+    /// implementation OrbitRig and OrbitTrajectory share.
+    [[nodiscard]] static Vector3 PoleSafeUp(Vector3 offset, bool yUp);
+
     /// Convert spherical coordinates to Cartesian.
     /// az/el in radians; Z-up mode swaps the Y and Z axes.
     [[nodiscard]] static Vector3 SphericalToCartesian(float radius, float azRad, float elRad,

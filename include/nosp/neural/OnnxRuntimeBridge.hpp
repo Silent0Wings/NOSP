@@ -104,6 +104,9 @@ inline constexpr const char* kModel2OutputNames[] = {
                                     kModel2OutputNames + sizeof(kModel2OutputNames) / sizeof(kModel2OutputNames[0]));
 }
 
+/// Pre-resolved run binding of an OnnxRuntimeBridge (private; see binding_).
+struct OnnxRunBinding;
+
 /// ONNX Runtime C++ bridge for neural inference
 /// 
 /// Provides zero-allocation C++ interface for executing ONNX models
@@ -296,7 +299,13 @@ private:
     
     /// Extract session information from the loaded model
     void ExtractSessionInfo();
-    
+
+    /// Build `binding_` from `sessionInfo_` (called at the end of
+    /// ExtractSessionInfo). Leaves it empty when an output is not float or has
+    /// a dynamic dimension other than the batch, so those models keep the
+    /// allocating path.
+    void BuildRunBinding();
+
     // ONNX Runtime objects (unique_ptr for RAII cleanup)
     std::unique_ptr<Ort::Env> env_;
     std::unique_ptr<Ort::Session> session_;
@@ -306,7 +315,13 @@ private:
     // Configuration and state
     OnnxSessionConfig config_;
     SessionInfo sessionInfo_;
-    
+
+    /// Pre-resolved output names, static shapes and discard targets for
+    /// RunInferenceZeroAllocation (runtime-latency-zero-alloc-bridge
+    /// `onnx-zeroalloc-binding-cache`); defined in the .cpp. Null = no
+    /// binding (fallback path).
+    std::unique_ptr<OnnxRunBinding> binding_;
+
     // Performance tracking
     mutable std::uint64_t inferenceCount_ = 0;
     mutable float lastInferenceLatencyMs_ = 0.0f;

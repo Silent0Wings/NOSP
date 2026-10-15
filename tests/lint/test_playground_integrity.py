@@ -27,7 +27,11 @@ import tempfile
 import time
 from pathlib import Path
 
-REPO = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
+# `--perf` (perf-budget-tests-serial): run only the P1 wall-clock budget and
+# assert it; the default run prints P1 as informational, never fails on it.
+PERF_MODE = "--perf" in sys.argv[1:]
+_POSITIONAL = [a for a in sys.argv[1:] if not a.startswith("--")]
+REPO = Path(_POSITIONAL[0]).resolve() if _POSITIONAL else Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "playground" / "_shared"))
 
 import integrity  # noqa: E402
@@ -165,10 +169,20 @@ def perf() -> None:
     for d in integrity.ideas():
         integrity.check_idea(d, static_only=True)
     secs = time.time() - t0
-    expect(secs < 30.0, f"P1: static checks over {len(integrity.ideas())} ideas in {secs:.1f} s (< 30 s)")
+    what = f"P1: static checks over {len(integrity.ideas())} ideas in {secs:.1f} s (< 30 s)"
+    if PERF_MODE:
+        expect(secs < 30.0, what)
+    else:
+        # Under `ctest -j8` this measured 33.0 s once in 10 sweeps (2026-10-15):
+        # a wall-clock bound in the correctness suite. Asserted only under --perf.
+        print(f"  info {what} [informational; asserted only under --perf]")
 
 
 def main() -> int:
+    if PERF_MODE:
+        perf()
+        print(f"\n{'FAILED: ' + str(len(FAILURES)) if FAILURES else 'P1 perf budget passed'}")
+        return 1 if FAILURES else 0
     with tempfile.TemporaryDirectory() as tmp:
         fixtures(Path(tmp) / "out")
         toy_resume(Path(tmp))

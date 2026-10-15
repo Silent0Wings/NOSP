@@ -1,7 +1,7 @@
 # Implementation Plan: Jitter Label Stability — Bunny Re-measurement and Regret Correction
 
 **Feature Name:** `jitter-label-stability-bunny-remeasure`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 In Progress (2026-10-14: Stages 1-3 executed; results in `.ignore/benchmark_results/jitter_label_stability.md`; mitigation measured (artifact §5); open: the owner's policy decision only)
 **Target Files:**
 - `tests/spatial/test_optimal_slice_evaluator.cpp` (`TestArgminFlipRate`: regret formula, flip definition, bunny stage)
 - `.ignore/benchmark_results/jitter_label_stability.md` (rewritten on measured bunny data)
@@ -77,3 +77,25 @@ The master tracker ticked `jitter-label-stability` on 2026-10-08 and the artefac
 3. Flip rates are in candidate-index units and reported both for all pairs and for non-tie pairs, for the axis and depth families separately.
 4. Each policy claim in the artefact is either backed by a number from the tables against a threshold recorded before the run, or withdrawn; the collector comment cites the artefact.
 5. The original entry's Done-when ("bunny dataset poses") is satisfied and the master tracker's three sub-task boxes under `jitter-label-stability` can be ticked on this evidence.
+
+---
+
+## Thresholds frozen BEFORE the bunny run (2026-10-14, recorded before any bunny number was produced)
+
+These are the plan's proposed values, adopted unchanged. No bunny jitter measurement existed in the repository when they were written.
+
+| Decision | Rule | Population |
+|---|---|---|
+| Keep `jitterSeed = 0` for dataset labels | **p95 regret ≤ 3 %** AND **min ρ_s ≥ 0.85** | non-tie pairs (`nearTie == false` for both seed-0 and seed-s), per family (axis, view-depth), per pose set |
+| Keep the soft-target training recommendation | non-tie flip rate **> 5 %** | same |
+| Pairs with no headroom (`sah_s − C_s(π_s*) ≤ 0`) | ρ_s undefined; counted and reported separately, never dropped silently | all pairs |
+
+Definitions (fixed): regret_s = (C_s(π_0) − C_s(π_s*)) / C_s(π_s*), both from `ScoreFixedPlane` on the seed-s rays; ρ_s = (sah_s − C_s(π_0)) / (sah_s − C_s(π_s*)). Negative regret is a defect (asserted ≥ −1e-4), never clamped. Scorer self-check: re-scoring π_s* must reproduce `bestSplit.cost` (axis) or `viewDepthBestCost` (depth) bit-exactly.
+
+## Execution log (2026-10-14)
+
+- **Smoke finding (before the full run):** 16/16 pairs near-tie in both families → the frozen non-tie population was empty. The user chose (2026-10-14) to run the full study **plus** a post-hoc all-pairs evaluation, labelled as post-hoc.
+- **Full runs:** `NOSP_JITTER_FULL=1 build/tests/nosp_evaluator_tests.exe`, twice; output identical except timing (fixed48 150.7 s, shells8x6 159.7 s).
+- **Results and verdicts:** see `.ignore/benchmark_results/jitter_label_stability.md` §2-3. Frozen rule: UNDECIDABLE (fixed48 axis, fixed48 depth, shells depth), NOT SUPPORTED (shells axis: p95 1.69 % ok, min ρ 0.541 < 0.85, n = 10). Post-hoc all-pairs: FAIL ×4, all from min ρ.
+- **Conditioning finding:** ρ's denominator (per-seed headroom over SAH) is ≤ 0 on 72-417 of 432 pairs and tiny on others. ρ is not a usable gate statistic here, the same defect as `eta-gate-conditioning`. Recommendation for that entry: use a pooled or bounded statistic.
+- **Mitigation step run 2026-10-14** (user-approved): artifact §5; averaging lowers regret in all rows. Earlier note: the plan says to evaluate K-seed cost averaging "if the thresholds fail". They did not pass, so this is the next step. It needs a new run (~5 min per set) and was not started without approval.

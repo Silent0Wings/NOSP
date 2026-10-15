@@ -54,10 +54,13 @@ inline constexpr std::size_t kFrustumCornerCount = 8;
 ///
 /// WHAT THE ALL-ZERO SET ACTUALLY DOES, because it is the opposite of intuitive
 /// and a caller's safety argument depends on getting it right:
-/// `FrustumPlane::SignedDistance` is exactly `0.0f` for a zero normal, and
-/// `Frustum::Intersects` rejects a box only on `SignedDistance < 0.0f`. So all
-/// six planes always pass and the degenerate frustum **ACCEPTS every box** — it
-/// does not reject them.
+/// `FrustumPlane::SignedDistance` is exactly `0.0f` for a zero normal and a
+/// finite box, and `Frustum::Intersects` rejects a box only when NOT
+/// `SignedDistance >= 0.0f`. So all six planes pass and the degenerate frustum
+/// **ACCEPTS every finite box** — it does not reject them. (Since 2026-10-15,
+/// `robust-frustum-coherency`, the test is written negated so a NaN distance
+/// rejects: a NaN box, and an infinite box against this all-zero set, where
+/// 0 * inf = NaN, are rejected. Every finite box behaves as before.)
 ///
 /// That is the safer of the two possible failures here, and it is why the
 /// behaviour is kept rather than changed: an accept-everything frustum makes

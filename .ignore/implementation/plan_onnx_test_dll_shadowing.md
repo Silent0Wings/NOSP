@@ -1,7 +1,7 @@
 # Implementation Plan: Stop System32 ONNX Runtime Shadowing for Test Binaries
 
 **Feature Name:** `onnx-test-dll-shadowing`
-**Plan Status:** 🔵 In Progress, paused 2026-10-14 (see §Execution log): code done and built, verification runs not started
+**Plan Status:** 🟢 Completed (2026-10-14)
 **Target Files:**
 - `CMakeLists.txt` (ONNX DLL copy block, `model_hot_reload` test registration)
 - `tests/neural/test_model_hot_reload.cpp` (`OrtApiUsable`, `main`)
@@ -84,3 +84,10 @@
 - [ ] `full-sweep`: not run.
 
 **Finding:** `nosp_view_parameter_predictor_tests` links ORT with `NOSP_ENABLE_ONNXRUNTIME=1`, but `tests/neural/test_view_parameter_predictor.cpp` never sets `onnxModelPath`. Its ORT session path (`src/neural/ViewParameterPredictor.cpp:158-165`) is therefore untested and cannot skip. New entry: `view-parameter-predictor-ort-path-untested` in `todo_models_ml.md`.
+
+### Verification (2026-10-14, after the ninja fix)
+- [x] `loud-skip`: positive path through ctest: `model_hot_reload` **42 checks, 0 failures, 0 skipped**; `recursive_predictor` **484 checks, 0 skipped**. Real sessions on the bundled 1.30.0 DLL.
+- [x] `negative-paths`: with `build/tests/onnxruntime.dll` hidden, System32 **1.17.1** loads. CTest prints `model_hot_reload ***Skipped` (3 contract tests SKIPPED, message names `1.17.1`, 7 checks) and `recursive_predictor ***Skipped` (1 SKIPPED, 441 checks). DLL restored afterwards. Cases (a) and (b) are the same case on this machine, because System32 holds 1.17.1.
+- [x] `cmake-helper`: with the DLL deleted and the test source touched, rebuilding `nosp_model_hot_reload_tests` put `onnxruntime.dll` 1.30.0.20260909 back via POST_BUILD, and the test passed again.
+- [x] `clean-tree-copy-check`: same fresh tree: `tests/onnxruntime.dll` ProductVersion **1.30.0.20260909** with no manual copy; ctest `model_hot_reload` 47 checks / 0 skipped, `recursive_predictor` 484 / 0 skipped, `view_parameter_predictor` 40 / 0 skipped. Earlier note: The existing tree's `build/tests/onnxruntime.dll` is 1.30.0 from the configure-time copy, and the POST_BUILD copy is proven above.
+- [x] `full-sweep`: full `ctest --test-dir build -C Release -j 8` on 2026-10-14: **144/144 passed, 117 s wall**, no Skipped; the ORT tests ran real sessions (42 / 484 checks, 0 skipped).

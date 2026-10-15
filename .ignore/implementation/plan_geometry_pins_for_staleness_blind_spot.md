@@ -1,7 +1,7 @@
 # Implementation Plan: Geometry Pins for the Staleness Blind Spot
 
 **Feature Name:** `geometry-pins-for-staleness-blind-spot`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (2026-10-14; see Execution log)
 **Target Files:**
 - `tests/spatial/test_view_aligned_splitter.cpp` (parity groups)
 - `tests/spatial/test_mesh_splitter.cpp`
@@ -65,3 +65,24 @@ Structural invariants — reachability, permutation, conservation, oracle parity
 3. CTest `mesh_splitter`, `view_aligned_depth_slicing`, `optimal_slice_evaluator`, and `split_constrained_builder` all pass with the pins added.
 4. No production source (`src/`, `include/nosp/`) and no cache policy is modified by this entry.
 5. Both `.ignore/scripts` reference checkers report 0.
+
+---
+
+## Execution log (2026-10-14)
+
+**Method.** A staleness blind spot needs state that survives across calls. The cross-call state in `src/spatial` (grep `thread_local`, `static std::vector`, `mutable std::vector`) is: `SplitConstrainedBuilder` `gPrimRecs` / `gPrimRecsSrc`; `OptimalSliceEvaluator` `thread_local probe`; the `TinyBVHIndex` / `NOSPNeuralIndex` visit `stamps`; and the controller's cached tree. Each test site is listed below.
+
+| Site | Mutation | Rebuild path | Structural checks | Mutation-derived geometry pin? |
+|---|---|---|---|---|
+| `tests/spatial/test_split_constrained_builder.cpp` `TestAdversarialMutation` (:1041+) | in place, `tris[7].v1.x = 500` | `BuildWithSplit` over the same span | reachability, permutation | **yes** (the exemplar: root box max-x == 500) |
+| `tests/spatial/test_nosp_neural_index.cpp` :208 | `Update(0, box at 100..105)` | `Update` → full recompute | — | **yes**: a frustum at the new location must return exactly `0` (a stale tree returns nothing) |
+| `tests/spatial/test_nosp_neural_index.cpp` :589 | `Update(2, …)` crossing the depth plane | `Update` → `RecomputeViewDepth` | near/far counts | **yes**: near/far membership derived from the moved box, plus oracle `SameSet` |
+| `tests/spatial/test_tinybvh_index.cpp` :108 | `Update(5, box at 200..205)` | `Update` | — | **yes**: a frustum at the new location must return exactly `5` |
+| `tests/neural/test_dynamic_partition_controller.cpp` `TestGeometryChangeInvalidatesGate` (added 2026-10-14 by `heuristic-cache-validity-audit`) | scene A → scene B (`InvalidateRefit` + `Refit`) | `Refit` | gate state only | **was no → now yes**: `ChildBounds()` must equal `RebuildChildBounds(bounds(sceneB), LastSplit())`; the control asserts that the A and B bounds differ |
+| `tests/spatial/test_mesh_splitter.cpp` (:290-316, :657) | **none**: fixed mesh, plane varies | stateless `ClassifyTriangles` | permutation, conservation | not applicable (no rebuild after mutation; no pin added, per the plan) |
+| `tests/spatial/test_view_aligned_splitter.cpp` (:585-830) | **none**: fixed mesh, interval or t varies | stateless `PartitionTrianglesViewDepth` | permutation, oracle, determinism | not applicable |
+| `tests/spatial/test_optimal_slice_evaluator.cpp` (:63-69 are fixture construction, not mutation; :673-694 move the **camera**) | camera only | `IsCameraRayGridCoherent` (the probe buffer is pure scratch, regenerated each call) | — | not applicable for geometry; the camera pins already exist (:674, :681, :684) |
+
+- **Non-vacuity of the one new pin:** deriving the expected boxes from scene A (the stale scene) failed both checks: `FAIL …test_dynamic_partition_controller.cpp:527/528`, `Checks: 222, Failures: 2`. Restored → 222 / 0. The red result is recorded in the comment above the pin.
+- **Side finding for the cache census** (added as a row there): `OptimalSliceEvaluator::IsCameraRayGridCoherent` is a heuristic (5 probe rays) **debug-only** precondition on rays the caller owns and supplies, and it accepts non-square or out-of-range grids unverified. Documented as the release policy in `OptimalSliceEvaluator.hpp:177-184`. Verdict: Bounded by documented policy, since the evaluator stores nothing.
+- No production source touched by this entry.

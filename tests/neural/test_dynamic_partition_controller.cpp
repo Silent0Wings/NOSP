@@ -159,7 +159,8 @@ struct StubPredictor : SplitPredictor {
         out.axis = axis;
         out.offset = offset;
         out.valid = valid;
-        out.axisLogits.assign({ 0.25f, 0.75f, -0.5f }); // warm: capacity reused
+        out.axisLogits = { 0.25f, 0.75f, -0.5f };
+        out.axisLogitCount = 3;
         (void)features;
         return valid;
     }
@@ -494,6 +495,43 @@ void TestRefitThresholds() {
     std::printf("refit-thresholds: fresh/idle/small/big/pivot/degenerate gate (PASS)\n");
 }
 
+// heuristic-cache-validity-audit: the refit gate is camera-only, so a geometry
+// change under a stationary camera needs the explicit InvalidateRefit() hook.
+// Control first: with no hook call the gate stays closed (the documented
+// camera-only contract); after the hook it opens exactly once, and the next
+// Refit closes it again.
+void TestGeometryChangeInvalidatesGate() {
+    const std::vector<Triangle> sceneA = MakeScene(20260104u, 128);
+    const std::vector<Triangle> sceneB = MakeScene(20261014u, 128);
+    DynamicPartitionController ctrl(MakeConfig());
+    StubPredictor stub;
+    ctrl.SetPredictor(&stub);
+
+    const Camera3D cam = MakeCamera(0.0f, 0.0f, 10.0f, 0.0f, 0.0f, 0.0f);
+    CHECK(ctrl.Refit(sceneA, cam) == true);
+    CHECK(ctrl.ShouldRefit(cam) == false);   // control: camera-only gate is closed
+
+    ctrl.InvalidateRefit();                   // geometry changed: sceneA -> sceneB
+    CHECK(ctrl.ShouldRefit(cam) == true);
+    CHECK(ctrl.Refit(sceneB, cam) == true);
+    CHECK(ctrl.ShouldRefit(cam) == false);
+
+    // Geometry pin (geometry-pins-for-staleness-blind-spot): the published
+    // child boxes must be derived from sceneB, not left over from sceneA. The
+    // gate checks above are structural and would pass on a stale tree.
+    // Non-vacuity, 2026-10-14: deriving c0/c1 from boxA (the stale scene)
+    // instead failed both BoxEq checks below (Checks: 222, Failures: 2).
+    BoundingBox boxA{}, boxB{};
+    CHECK(TriangleBounds(sceneA, boxA));
+    CHECK(TriangleBounds(sceneB, boxB));
+    CHECK(!BoxEq(boxA, boxB));                // control: the two scenes really differ
+    BoundingBox c0{}, c1{};
+    DynamicPartitionController::RebuildChildBounds(boxB, ctrl.LastSplit(), c0, c1);
+    CHECK(BoxEq(ctrl.ChildBounds()[0], c0));
+    CHECK(BoxEq(ctrl.ChildBounds()[1], c1));
+    std::printf("geometry-invalidation: InvalidateRefit opens the gate once (PASS)\n");
+}
+
 // ---------------------------------------------------------------------------
 // 5 — runtime switching (plan stage 1, item 2): baseline selected ignores an
 //     installed predictor entirely (its call count does not move), Model 1
@@ -644,19 +682,14 @@ void TestChildBounds() {
 //     count), a second Refit over the same input must stay inside the
 //     controller's documented allocation budget.
 //
-//     Budget: the controller's own work (encode, predict, sanitize, child
-//     bounds, stats, error buffer) allocates NOTHING; the only permitted
-//     growth is SplitConstrainedBuilder::CopyOut's deliberate copy of the
-//     built tree out of the arena — two fresh vectors (nodes + primIndices)
-//     allocated on EVERY build by the builder's documented design (see the
-//     CopyOut comment in src/spatial/SplitConstrainedBuilder.cpp). The
-//     counter replaces the aligned operator new too (BvhNode is
-//     alignas(32), so the node copy bypasses plain operator new — without
-//     the aligned overloads this window would under-count by one). The
-//     controller cannot reserve for the copy without modifying a file it
-//     does not own. If that builder ever honors its header's stale
-//     "returns a view into arena" contract, the delta drops to 0 and this
-//     bound still holds.
+//     Budget: ZERO (runtime-latency-zero-alloc-bridge `double-buffered-bvh-
+//     refit`, 2026-10-15). The controller's own work (encode, predict,
+//     sanitize, child bounds, stats, error buffer) never allocated; the two
+//     per-build allocations the builder's value-returning CopyOut used to make
+//     are gone: the controller builds IN PLACE into a back buffer reserved to
+//     the 2N-1 node bound and copies into tree_, whose capacity is reserved
+//     the same way. The counter replaces the aligned operator new too (BvhNode
+//     is alignas(32)), so an aligned node allocation cannot slip past it.
 // ---------------------------------------------------------------------------
 void TestZeroAllocRefit() {
     const std::vector<Triangle> tris = MakeScene(20260106u, 512);
@@ -678,12 +711,12 @@ void TestZeroAllocRefit() {
     const std::size_t delta = g_allocCount - before;
 
     CHECK(usedNeural == true);
-    CHECK(delta <= 2); // the builder's CopyOut: nodes (aligned) + primIndices
+    CHECK(delta == 0); // in-place build into reserved buffers
     CHECK(ctrl.Stats().neuralRefitCount == 2);
     CHECK(ctrl.Stats().refitCount == 2);
 
     std::printf("zero-alloc-refit: warm refit #2 -> %zu heap allocations "
-                "(budget <=2: builder CopyOut) (PASS)\n", delta);
+                "(budget 0)\n", delta);
 }
 
 // ---------------------------------------------------------------------------
@@ -855,7 +888,7 @@ void TestOnnxContractConstants() {
     // class is an argmax over the 4 mode_logits values in [0, 3].
     CHECK(pred.modeClass == nosp::neural::kModeClassUnknown);
     CHECK(Same(nosp::neural::kModeClassUnknown, -1));
-    CHECK(pred.modeLogits.empty());
+    CHECK(pred.modeLogitCount == 0);
 
     std::printf("onnx_contract_constants: Model1/Model2 expected-output sets and "
                 "the view-depth / mode-class fallbacks pinned (PASS)\n");
@@ -945,6 +978,107 @@ void TestModel1FallbackAndPositionUnits() {
     }
 }
 
+// ---------------------------------------------------------------------------
+// 12 — logits payload does not outlive its call (fixed-prediction-arrays).
+//      Call 1 emits both payloads; call 2 emits neither. The controller must
+//      reset both counts before call 2, so the predictor sees 0 on entry and
+//      the seam cannot carry call 1's logits as if call 2 had produced them.
+// ---------------------------------------------------------------------------
+struct PayloadOncePredictor : SplitPredictor {
+    int calls = 0;
+    int entryAxisCount[2] = { -1, -1 };
+    int entryModeCount[2] = { -1, -1 };
+
+    bool Predict(std::span<const float>, SplitPrediction& out) override {
+        if (calls < 2) {
+            entryAxisCount[calls] = out.axisLogitCount;
+            entryModeCount[calls] = out.modeLogitCount;
+        }
+        out.axis = 0;
+        out.offset = 0.5f;
+        out.valid = true;
+        if (calls == 0) {
+            out.axisLogits = { 1.0f, 0.0f, 0.0f };
+            out.axisLogitCount = 3;
+            out.modeLogits = { 1.0f, 0.0f, 0.0f, 0.0f };
+            out.modeLogitCount = 4;
+        }
+        ++calls;
+        return true;
+    }
+    const char* Name() const noexcept override { return "payload-once"; }
+};
+
+void TestLogitsPayloadReset() {
+    const std::vector<Triangle> tris = MakeScene(20261015u, 64);
+    const Camera3D cam = MakeCamera(3.0f, 5.0f, 14.0f, 0.0f, 0.0f, 0.0f);
+    PayloadOncePredictor pred;
+    DynamicPartitionController ctrl(MakeConfig());
+    ctrl.SetPredictor(&pred);
+    CHECK(ctrl.Refit(tris, cam));
+    CHECK(ctrl.Refit(tris, cam));
+    CHECK(pred.calls == 2);
+    CHECK(pred.entryAxisCount[0] == 0 && pred.entryModeCount[0] == 0);
+    CHECK(pred.entryAxisCount[1] == 0); // reset after call 1 wrote 3
+    CHECK(pred.entryModeCount[1] == 0); // reset after call 1 wrote 4
+    std::printf("logits_payload_reset: entry counts call1 %d/%d, call2 %d/%d (PASS when all 0)\n",
+                pred.entryAxisCount[0], pred.entryModeCount[0], pred.entryAxisCount[1],
+                pred.entryModeCount[1]);
+}
+
+// ---------------------------------------------------------------------------
+// 13 — refit cooldown + amortization telemetry (refit-amortization-and-cooldown).
+// ---------------------------------------------------------------------------
+void TestRefitCooldown() {
+    const std::vector<Triangle> tris = MakeScene(20261015u, 256);
+    const Camera3D a = MakeCamera(3.0f, 5.0f, 14.0f, 0.0f, 0.0f, 0.0f);
+    const Camera3D far = MakeCamera(-9.0f, 5.0f, 14.0f, 0.0f, 0.0f, 0.0f); // far past the gate
+
+    // Default (0): behaviour unchanged -- a moved camera refits immediately.
+    {
+        DynamicPartitionController ctrl(MakeConfig());
+        CHECK(ctrl.ShouldRefit(a)); // nothing built yet
+        (void)ctrl.Refit(tris, a);
+        CHECK(ctrl.ShouldRefit(far));
+        CHECK(ctrl.CooldownSuppressedCount() == 0);
+    }
+
+    // Cooldown 3: suppressed for frames 0..2 after a refit, allowed at 3.
+    DynamicPartitionController::Config cfg = MakeConfig();
+    cfg.minFramesBetweenRefits = 3;
+    DynamicPartitionController ctrl(cfg);
+    CHECK(ctrl.ShouldRefit(a)); // the FIRST build is never delayed
+    (void)ctrl.Refit(tris, a);
+    CHECK(std::isfinite(ctrl.Stats().lastBuildLatencyMs));
+    CHECK(ctrl.Stats().lastBuildLatencyMs >= 0.0f);
+
+    CHECK(!ctrl.ShouldRefit(far)); // frame 0
+    ctrl.AdvanceFrame();
+    CHECK(!ctrl.ShouldRefit(far)); // frame 1
+    ctrl.AdvanceFrame();
+    CHECK(!ctrl.ShouldRefit(far)); // frame 2
+    CHECK(ctrl.CooldownSuppressedCount() == 3);
+    CHECK(!ctrl.ShouldRefit(a));   // camera unchanged: false, NOT a suppression
+    CHECK(ctrl.CooldownSuppressedCount() == 3);
+    ctrl.AdvanceFrame();
+    CHECK(ctrl.ShouldRefit(far));  // frame 3: allowed
+    (void)ctrl.Refit(tris, far);
+    CHECK(!ctrl.ShouldRefit(a));   // the cooldown restarts at the new refit
+
+    // Geometry invalidation is correctness, not amortization: it bypasses it.
+    ctrl.InvalidateRefit();
+    CHECK(ctrl.ShouldRefit(far));
+
+    // Break-even arithmetic: ceil((T_infer + T_build) / gain).
+    CHECK(DynamicPartitionController::BreakEvenQueries(1.0f, 2.0f, 10.0) == 300u);
+    CHECK(DynamicPartitionController::BreakEvenQueries(1.0f, 0.0f, 3.0) == 334u);
+    CHECK(DynamicPartitionController::BreakEvenQueries(1.0f, 2.0f, 0.0) == UINT64_MAX);
+    CHECK(DynamicPartitionController::BreakEvenQueries(1.0f, 2.0f, -5.0) == UINT64_MAX);
+    CHECK(DynamicPartitionController::BreakEvenQueries(NAN, 2.0f, 10.0) == UINT64_MAX);
+    std::printf("refit_cooldown: 3 suppressions over 3 frames, allowed at frame 3, "
+                "invalidate bypasses; break-even 300 / 334 (PASS when no FAIL above)\n");
+}
+
 int main() {
     std::printf("Running dynamic-partition-controller tests...\n");
     std::fflush(nullptr); // warm stdio before any allocation-counting test
@@ -953,6 +1087,7 @@ int main() {
     TestOffsetClamping();  // 2
     TestFallbacks();       // 3
     TestRefitThresholds(); // 4
+    TestGeometryChangeInvalidatesGate();
     TestRuntimeSwitching();// 5
     TestChildBounds();     // 6
     TestZeroAllocRefit();  // 7
@@ -960,6 +1095,8 @@ int main() {
     TestDeterminism();     // 9
     TestOnnxContractConstants(); // 10
     TestModel1FallbackAndPositionUnits(); // 11
+    TestLogitsPayloadReset(); // 12
+    TestRefitCooldown();      // 13
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

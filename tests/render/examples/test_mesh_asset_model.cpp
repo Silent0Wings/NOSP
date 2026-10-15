@@ -186,14 +186,18 @@ void TestVerifyCliContract() {
     config.exampleId = "e01_mesh_asset";
 
     char arg0[] = "nosp_ex_mesh_asset";
-    char arg1[] = "--verify";
+    // --verify-all-levels, the mode CTest's verify_nosp_ex_mesh_asset and the
+    // other pinned examples use (example-pfa-counts-pinned-all `reconcile-e01`:
+    // the old pin "5 steps, 25 checks ... 1 level(s)" was correct for --verify;
+    // the "contradiction" with the reference count was a mode mismatch).
+    char arg1[] = "--verify-all-levels";
     char* argv[] = { arg0, arg1 };
     std::ostringstream out;
     std::ostringstream err;
     const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
     CHECK_EQ(rc, ExampleShell::kExitOk);
     CHECK(out.str().find("VERIFY OK") != std::string::npos);
-    CHECK(out.str().find("VERIFY OK (5 steps, 25 checks: 25 pass, 0 red, 0 n/a, 1 level(s))") != std::string::npos);
+    CHECK(out.str().find("VERIFY OK (6 steps, 30 checks: 30 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
     if (rc != ExampleShell::kExitOk) {
         std::fprintf(stderr, "verify stdout:\n%s\nverify stderr:\n%s\n", out.str().c_str(),
                      err.str().c_str());

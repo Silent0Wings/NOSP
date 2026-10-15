@@ -57,7 +57,26 @@ std::vector<Vec3> fibonacciSphere(int samples, double radius = 1.0) {
 
 ---
 
-### 2.2. High-Quality Option: Repulsion Relaxation (Thomson-Style Simulation)
+### 2.2. High-Quality Option: Repulsion Relaxation (as implemented)
+
+> Rewritten 2026-10-14 (`orbit-repulsion-relaxation`, `spec-text-matches-kernel`) to match `RelaxAngles` in `src/camera/OrbitRig.cpp`, verified line by line against the code. The earlier all-pairs inverse-square / 0.98-cooling text is kept below as history; it was never what shipped.
+
+Starting from the Fibonacci lattice of §2.1 (N unit directions, ideal spacing $s = \sqrt{4\pi / N}$):
+
+1. **Symmetry breaking:** each point gets a seeded jitter of $10^{-3}\,s$ per axis (`OrbitParams::relaxSeed`, default 1337).
+2. **Truncated kernel:** only neighbours closer than the cutoff $r_c = \min(2,\, 3s)$ interact. The pair force along $\mathbf{u} = \mathbf{p}_i - \mathbf{p}_j$, $d = \|\mathbf{u}\|$, has magnitude
+   $$w(d) = \frac{1}{d^2} - \frac{1}{r_c^2}, \qquad \mathbf{F}_i = \sum_{j:\,d<r_c} w(d)\,\frac{\mathbf{u}}{d},$$
+   which falls to zero at the cutoff, so there is no force discontinuity.
+3. **Neighbour search:** a uniform 3D grid over $[-1,1]^3$ with cell edge $\ge r_c$ (own plus 26 adjacent cells), rebuilt each step by a deterministic counting sort. Cost is roughly $O(N\,k)$ per step, independent of N's square.
+4. **Tangential projection:** the radial component $(\mathbf{F}_i\cdot\mathbf{p}_i)\,\mathbf{p}_i$ is removed, because re-projection would undo it anyway.
+5. **Linear anneal, normalised by the largest force:** all forces are computed first (Jacobi update), then every point moves by
+   $$\Delta\mathbf{p}_i = \mathbf{F}_i \cdot \frac{0.5\,s\,(1 - k/K)}{\max_j \|\mathbf{F}_j\|}, \qquad k = 0 \ldots K-1,$$
+   so the fastest point moves at most $0.5\,s$ at step 0, shrinking linearly to 0. The loop stops early if every force is zero.
+6. **Re-projection:** each point is renormalised onto the unit sphere and clamped into the elevation band $[\text{elevMinDeg}, \text{elevMaxDeg}]$.
+
+Everything runs in double precision with a fixed iteration order, so the output is bit-deterministic for a given (N, K, seed, band). **Default $K$ = `relaxSteps` = 50.** Measured as the best of {50, 75, 100} for minimum nearest-neighbour spacing and min/mean ratio in 9/9 (seed, N) cells over seeds {1337, 7, 2027} and N ∈ {256, 1024, 4096}: `.ignore/benchmark_results/orbit_relaxation_stats.md`. `nosp_datagen` logs raw vs relaxed spacing every run and refuses to collect if relaxation lowers the minimum.
+
+<details><summary>History: the original §2.2 text (all-pairs inverse-square, ×0.98 cooling, never implemented)</summary>
 
 When true max-min point spacing is required (preventing any two camera samples from having correlated slice predictions), a physical electrostatic repulsion simulation is executed:
 - Points repel each other with an inverse-square force:
@@ -101,6 +120,8 @@ void relaxSpherePoints(std::vector<Vec3>& pts, int iterations = 100, double step
     }
 }
 ```
+
+</details>
 
 ---
 

@@ -95,6 +95,9 @@ public:
     [[nodiscard]] const BoundingBox& GetFarBounds() const noexcept { return boundsFar_; }
     [[nodiscard]] std::size_t GetNearCount() const noexcept { return viewPartition_.stats.leftCount; }
     [[nodiscard]] std::size_t GetFarCount() const noexcept { return viewPartition_.stats.rightCount; }
+    /// Objects whose box the plane cut on the last recompute (each placed on
+    /// its centre's side).
+    [[nodiscard]] std::size_t GetStraddleCount() const noexcept { return straddleCount_; }
 
 private:
     void RecomputeSubVolumes();
@@ -118,19 +121,22 @@ private:
     mutable std::vector<std::uint32_t> stamps_;
     mutable std::uint32_t currentStamp_ = 1;
 
-    // View-aligned depth scratch. Two buffers total: `depthProxies_` is the
-    // frozen partitioner's primitive input (one degenerate triangle per object,
-    // at its box center) and `depthIndices_` is its [NEAR | FAR] permutation
-    // scratch. Both are sized in Build() and only rewritten afterwards, so
-    // enabling the mode, sliding the plane or moving the camera stays
-    // allocation-free and Query() inherits that.
+    // View-aligned depth scratch: `depthIndices_` is the [NEAR | FAR]
+    // permutation of object ids, classified by each object's REAL box
+    // (ClassifyViewDepthBox; a straddler goes to its centre's side, owner
+    // decision 2026-10-15). It is sized in
+    // Build() and only rewritten afterwards, so enabling the mode, sliding the
+    // plane or moving the camera stays allocation-free and Query() inherits
+    // that. (Until 2026-10-15 a second buffer held one degenerate "centre
+    // proxy" triangle per object for the triangle partitioner, which put a
+    // straddling box wholly on its centre's side.)
     bool viewDepthEnabled_ = false;
     float viewDepthT_ = 0.5f;
     Camera3D viewCamera_{};
     ViewDepthInterval viewInterval_{};
     ViewDepthPartitionResult viewPartition_{};
-    std::vector<Triangle> depthProxies_;
     std::vector<std::uint32_t> depthIndices_;
+    std::size_t straddleCount_ = 0; ///< objects the plane cut on the last recompute
     BoundingBox boundsNear_{};
     BoundingBox boundsFar_{};
 };

@@ -1,7 +1,7 @@
 # Implementation Plan: Diagnose and Eliminate the Metrics Collector Order Flake
 
 **Feature Name:** `metrics-collector-order-flake`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Closed 2026-10-14: unreproducible (acceptance criterion 1)
 **Target Files:**
 - `tests/benchmark/test_metrics_collector.cpp` (the flaking suite)
 - `src/benchmark/MetricsCollector.cpp` (only if the diagnosis points at production code)
@@ -64,3 +64,13 @@
 ## 6. Plan Review (2026-10-10, planning pass; no code changed)
 - Method sound; baseline stale: registration is `CMakeLists.txt:2206` (not `:1276`), suite is 115+ tests (not 57). The two environment-sensitive assertions (`elapsedUs > 1000` after a 5 ms sleep; `peak >= current` from one `GetProcessMemoryInfo` call) cannot fail under load, so Stage 1, Item 3 must also consider harness-level causes (start-up contention, timeout, exit code) and the reproduction must record the CTest status, not only `FAIL file:line`. If 100 standalone repeats + 10 full sweeps stay green, close as unreproducible on the recorded tree sha (acceptance criterion 1 allows it).
 - Sub-tasks live in `todo_benchmarking.md`.
+
+---
+
+## Execution log (2026-10-14)
+
+**2026-10-14 result: NOT reproduced.** `ctest -R ^metrics_collector$ --repeat until-fail:100`: **100/100 passed** (2.1 s). Full `ctest -C Release -j 8 --timeout 900` sweeps on `729d36d` + this session's uncommitted changes: **10/10 with `metrics_collector` passing** (97-117 s each; 9 of 10 sweeps fully green; sweep 6's one failure was `playground_integrity_selftest`, caused by this session editing `playground/_shared/*.py` mid-run, which the timestamps confirm (sweep start 17:30:33, `pipeline.py` saved 17:30:51); it passed in sweeps 7-10 and standalone). No assertion was changed and no check count shrank (the suite stays at 144 tests). The two environment-sensitive lines named in the plan review (`:113-116` sleep/elapsed, `:103` peak >= current) cannot fail under load, as argued there; the original 2026-10-06 failure stays unexplained and was most likely a harness or concurrent-modification event (the area was being edited at the time, per the entry's own note).
+
+- Commands: `ctest --test-dir build -C Release -R "^metrics_collector$" --repeat until-fail:100 --output-on-failure`; `ctest --test-dir build -C Release -j 8 --output-on-failure --timeout 900` ×10 (logs `sweep1..10.log` in the session scratchpad, not kept).
+- Load during the sweeps: the normal 8-way parallel suite; sweeps 1-4 overlapped other builds only partly (see `todo_benchmarking.md`).
+- Lesson for any future sweep: do not edit `playground/_shared/*.py` while `playground_integrity_selftest` runs, because it hashes that code twice.

@@ -4,13 +4,15 @@
 //
 // Contract honoured here (asserted by tests/spatial/test_baseline_static_
 // partitioner.cpp):
-//   * Query() returns exactly the oracle's visible set, ascending, by
-//     (1) gathering candidate cells, (2) exact-testing candidates once per
-//     query through a generation-stamp array (todo L416: NO std::set),
-//     (3) emitting ids in ascending order from a stamp-gated sweep, so no
-//     std::sort and no dependence on the hash table's iteration order;
+//   * Query() returns exactly the oracle's visible SET (order unspecified,
+//     SpatialIndex contract) by (1) gathering candidate cells,
+//     (2) exact-testing each candidate once per query through a
+//     generation-stamp array (todo L416: NO std::set), and (3) emitting an id
+//     at its first exact test -- no O(N) sweep, no std::sort
+//     (unordered-query-production). The order follows the hash table's
+//     iteration order, which is deterministic for one build and input;
 //   * Query() allocates ZERO heap after Build(): the grid, the box copy and
-//     both stamp arrays are sized in Build(), and the cell walk uses the
+//     the stamp array are sized in Build(), and the cell walk uses the
 //     library's non-allocating cell_contents() view;
 //   * MemoryUsage() reports reserved capacity of our own buffers (and an
 //     explicit size-based ESTIMATE for the library heap, which the library
@@ -47,6 +49,8 @@
 // with the same Frustum::Intersects the oracle uses.
 
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "nosp/spatial/PlacementBoxes.hpp"
+#include <atomic>
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 
 #include <algorithm>
@@ -84,6 +88,10 @@ struct position_accessor<::BoundingBox, 3> {
 namespace nosp::spatial {
 namespace {
 
+/// Build serials (per backend class) for QueryScratch validation: every Build() and
+/// every structure-changing Update() takes a fresh one.
+std::atomic<std::uint64_t> gBuildSerial{ 0 };
+
 /// Update-semantics tag for T6 (name-metadata): the grid re-places a moved id
 /// in its cell via the library's incremental update — a refit, not a rebuild.
 constexpr const char* kUniformGridName =
@@ -106,9 +114,11 @@ struct UniformGridState {
     Grid grid;                          // occupied cells -> ids (one cell per id)
     std::vector<::BoundingBox> boxes;   // id-ordered copy, exact-tested in Query
     std::vector<std::uint32_t> tested;  // per-id query generation stamp (dedupe, todo L416)
-    std::vector<std::uint8_t> visible;  // exact-test result valid when tested[id] == gen
+    std::vector<std::size_t> unplaced;  // ids with NaN/inf coordinates, exact-tested every query
     float maxHalf[3] = { 0.0f, 0.0f, 0.0f }; // componentwise |extent|/2 over-estimate
     std::uint32_t gen = 0;              // current query generation (0 = no query yet)
+    std::uint64_t serial = 0;           // process-unique build serial (QueryScratch::build);
+                                        // a heap address can be reused, a serial cannot
 
     /// Memory accounting (todo `memory-accounting`): reports CAPACITY of every
     /// buffer we own. The library heap can only be reported as a size-based
@@ -122,7 +132,7 @@ struct UniformGridState {
         std::size_t bytes = sizeof(UniformGridState);
         bytes += boxes.capacity() * sizeof(::BoundingBox);
         bytes += tested.capacity() * sizeof(std::uint32_t);
-        bytes += visible.capacity() * sizeof(std::uint8_t);
+        bytes += unplaced.capacity() * sizeof(std::size_t);
         bytes += grid.cell_count() *
                  (sizeof(Grid::cell_type) + sizeof(small_vector<std::size_t, 16>));
         bytes += grid.entity_count() * sizeof(Grid::cell_type);
@@ -153,10 +163,15 @@ void UniformGridIndex::Build(std::span<const BoundingBox> objects) {
     // Cell size from the MEAN object extent (largest axis per box), plan §3.
     // Clamp keeps degenerate scenes (all zero-extent) from producing a
     // non-positive cell size, which the library would reject by throwing.
+    // Cells, extents and the padding bound come from the SANITIZED boxes
+    // (PlacementBoxes.hpp): an infinite extent here made the library throw.
+    std::vector<BoundingBox> placed;
+    std::vector<std::size_t> unplaced;
+    detail::SanitizeForPlacement(objects, placed, unplaced);
     double extentSum = 0.0;
     float min0[3] = { 1.0e30f, 1.0e30f, 1.0e30f };
     float max0[3] = { -1.0e30f, -1.0e30f, -1.0e30f };
-    for (const BoundingBox& b : objects) {
+    for (const BoundingBox& b : placed) {
         const float e0 = std::fabs(b.max.x - b.min.x);
         const float e1 = std::fabs(b.max.y - b.min.y);
         const float e2 = std::fabs(b.max.z - b.min.z);
@@ -187,15 +202,16 @@ void UniformGridIndex::Build(std::span<const BoundingBox> objects) {
 
     auto st = std::make_shared<detail::UniformGridState>(config);
     st->boxes.assign(objects.begin(), objects.end());
-    st->grid.rebuild(st->boxes); // one cell per id, keyed on the box centre
+    st->unplaced = std::move(unplaced);
+    st->grid.rebuild(placed); // one cell per id, keyed on the (sanitized) box centre
     st->tested.assign(st->boxes.size(), 0u);
-    st->visible.assign(st->boxes.size(), 0u);
-    for (std::size_t i = 0; i < st->boxes.size(); ++i) {
-        const BoundingBox& b = st->boxes[i];
+    for (std::size_t i = 0; i < placed.size(); ++i) {
+        const BoundingBox& b = placed[i];
         st->maxHalf[0] = std::max(st->maxHalf[0], 0.5f * std::fabs(b.max.x - b.min.x));
         st->maxHalf[1] = std::max(st->maxHalf[1], 0.5f * std::fabs(b.max.y - b.min.y));
         st->maxHalf[2] = std::max(st->maxHalf[2], 0.5f * std::fabs(b.max.z - b.min.z));
     }
+    st->serial = ++gBuildSerial;
     state_ = std::move(st);
 }
 
@@ -206,6 +222,14 @@ void UniformGridIndex::Update(std::size_t id, const BoundingBox& bounds) {
         return;
     }
     detail::UniformGridState& st = *state_;
+    if (!detail::IsPlaceable(bounds) || !detail::IsPlaceable(st.boxes[id])) {
+        // A NaN/inf box (new or old) changes the placement set and possibly
+        // the grid's extent: rebuild from the sanitized boxes.
+        std::vector<BoundingBox> all = st.boxes;
+        all[id] = bounds;
+        Build(std::span<const BoundingBox>(all.data(), all.size()));
+        return;
+    }
     st.boxes[id] = bounds;
 
     // Keep the padded-cell filter complete: maxHalf may only grow, so it
@@ -219,25 +243,23 @@ void UniformGridIndex::Update(std::size_t id, const BoundingBox& bounds) {
     // cell); may allocate for a new cell or a rehash — permitted for Update,
     // Query never touches the structure (todo `update-semantics`).
     st.grid.update_one(id, bounds);
+    st.serial = ++gBuildSerial; // the grid changed: scratches must be re-prepared
 }
 
-void UniformGridIndex::Query(const Frustum& frustum,
-                             std::vector<std::size_t>& visibleOutput) const {
-    // Replace semantics: the caller reuses one output vector across queries
-    // and clear() keeps its capacity (suite contract, T4).
-    visibleOutput.clear();
-    if (!state_) {
-        return;
-    }
-    detail::UniformGridState& st = *state_;
+namespace {
 
+/// The one cell walk both Query forms run. Reads `st` only; all writes go to
+/// `tested` and `genCounter` (thread-safe-scratch-and-wrap).
+void WalkGrid(const detail::UniformGridState& st, std::vector<std::uint32_t>& tested,
+              std::uint32_t& genCounter, const Frustum& frustum,
+              std::vector<std::size_t>& visibleOutput) {
     // Fresh generation: stamps from older queries stop matching, which is the
-    // dedupe/emit gate (todo L416). Wrapping to 0 re-clears the stamp array —
+    // dedupe gate (todo L416). Wrapping to 0 re-clears the stamp array --
     // std::fill, no allocation.
-    std::uint32_t gen = ++st.gen;
+    std::uint32_t gen = ++genCounter;
     if (gen == 0) {
-        std::fill(st.tested.begin(), st.tested.end(), 0u);
-        gen = ++st.gen;
+        std::fill(tested.begin(), tested.end(), 0u);
+        gen = ++genCounter;
     }
 
     const auto& config = st.grid.config();
@@ -265,24 +287,59 @@ void UniformGridIndex::Query(const Frustum& frustum,
         }
 
         for (const std::size_t id : entry.second) {
-            if (st.tested[id] == gen) {
+            if (tested[id] == gen) {
                 continue; // generation-stamp dedupe: no std::set, no repeats
             }
-            st.tested[id] = gen;
-            st.visible[id] = frustum.Intersects(st.boxes[id]) ? 1u : 0u;
+            tested[id] = gen;
+            // Emit on the FIRST exact test (unordered-query-production): the
+            // stamp makes each id's test happen once, so the output is the
+            // oracle SET with no O(N) sweep; its order follows the cell walk.
+            if (frustum.Intersects(st.boxes[id])) visibleOutput.push_back(id);
         }
     }
 
-    // Ascending emit, gated on the current generation: ids whose cell was
-    // rejected keep an old stamp and stay invisible, so the output equals the
-    // oracle set in ascending order with no sort and no dependence on the
-    // unordered_map iteration order (determinism: only this sweep feeds the
-    // output).
-    for (std::size_t id = 0; id < st.boxes.size(); ++id) {
-        if (st.tested[id] == gen && st.visible[id] != 0u) {
-            visibleOutput.push_back(id);
-        }
+    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
+    // in any useful place: exact-test them on every query (PlacementBoxes.hpp).
+    for (const std::size_t id : st.unplaced) {
+        if (tested[id] == gen) continue;
+        tested[id] = gen;
+        if (frustum.Intersects(st.boxes[id])) visibleOutput.push_back(id);
     }
+}
+
+} // namespace
+
+void UniformGridIndex::Query(const Frustum& frustum,
+                             std::vector<std::size_t>& visibleOutput) const {
+    // Replace semantics: the caller reuses one output vector across queries
+    // and clear() keeps its capacity (suite contract, T4).
+    visibleOutput.clear();
+    if (!state_) {
+        return;
+    }
+    detail::UniformGridState& st = *state_;
+    WalkGrid(st, st.tested, st.gen, frustum, visibleOutput);
+}
+
+void UniformGridIndex::PrepareScratch(QueryScratch& scratch) const {
+    scratch.gen = 0;
+    scratch.build = state_ ? state_->serial : 0;
+    scratch.stack.clear(); // the grid walk needs no stack
+    if (!state_) {
+        scratch.tested.clear();
+        return;
+    }
+    scratch.tested.assign(state_->boxes.size(), 0u);
+}
+
+void UniformGridIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visibleOutput,
+                             QueryScratch& scratch) const {
+    visibleOutput.clear();
+    if (!state_ || scratch.build != state_->serial ||
+        scratch.tested.size() != state_->boxes.size()) {
+        return; // unprepared, or prepared for another build: no stale read
+    }
+    WalkGrid(*state_, scratch.tested, scratch.gen, frustum, visibleOutput);
 }
 
 std::size_t UniformGridIndex::MemoryUsage() const {
@@ -291,6 +348,10 @@ std::size_t UniformGridIndex::MemoryUsage() const {
 
 const char* UniformGridIndex::Name() const noexcept {
     return kUniformGridName;
+}
+
+void UniformGridIndex::SetQueryGenerationForTest(std::uint32_t generation) noexcept {
+    if (state_) state_->gen = generation;
 }
 
 } // namespace nosp::spatial

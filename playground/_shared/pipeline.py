@@ -221,6 +221,15 @@ class Pipeline:
                 if rec is not None and rec.get("code_sha256") != code_sha:
                     rec = None
                     state["stages"].pop(s.name, None)
+                # Nor is a record whose C++ tools were rebuilt since it ran: its
+                # outputs came from different binaries (heuristic-cache-validity-audit).
+                if rec is not None:
+                    stale = fc.stale_binaries(rec.get("binaries"))
+                    if stale:
+                        print(f"  {s.name}: not resumable, binary changed since it ran: "
+                              + ", ".join(stale))
+                        rec = None
+                        state["stages"].pop(s.name, None)
                 if a.only:
                     run_it = s.name == a.only
                 else:

@@ -220,6 +220,38 @@ enum class ViewDepthSide : std::uint8_t {
     float tDepth,
     const Vector3& point) noexcept;
 
+/// Where a whole BOX lies relative to the view-depth plane
+/// (neural-index-center-proxy-classification).
+enum class ViewDepthBoxSide : std::uint8_t {
+    Near = 0,     ///< every point of the box has h >= 0
+    Far = 1,      ///< every point of the box has h < 0
+    Straddle = 2, ///< the plane cuts the box
+};
+
+/// Classify an axis-aligned box against the plane by its depth RANGE, not its
+/// centre: with c the box centre, e its half-extents and v the view axis,
+/// z_min/z_max = z(c) -/+ (|v.x| e.x + |v.y| e.y + |v.z| e.z) -- the 8-corner
+/// min/max identity the shared AABB-frustum test uses. Fully NEAR iff
+/// dSplit - z_max >= 0, fully FAR iff dSplit - z_min < 0, else Straddle. A
+/// zero-extent box reproduces ClassifyViewDepthPoint exactly (ties on the
+/// plane are NEAR); a degenerate interval or a non-finite box is NEAR, the
+/// "keep everything, drop nothing" rule. Allocation-free, inverted boxes are
+/// handled through |extent|.
+///
+/// Straddle policy used by NOSPNeuralIndex (owner decision 2026-10-15): a
+/// straddler goes to the side its CENTRE is on (ClassifyViewDepthPoint). The
+/// plan's recommendation A (straddler -> NEAR, a valid whole-object
+/// front-to-back order) was measured first on 1k bunny instances, 48 poses,
+/// t = 0.5: median NEAR/FAR overlap / scene volume 0.1997 vs 0.1915 for the
+/// centre rule, failing the pre-set "median non-increasing" tightness gate.
+/// "Larger depth share" (B) is identical to the centre rule, because a box's
+/// depth range is symmetric about its centre. nearCount + farCount == N holds
+/// (no duplication).
+[[nodiscard]] ViewDepthBoxSide ClassifyViewDepthBox(
+    const ViewDepthInterval& interval,
+    float tDepth,
+    const BoundingBox& box) noexcept;
+
 /// In-place, allocation-free partition of \p indices into [NEAR | FAR].
 ///
 /// Reorders \p indices only -- the triangle array is read-only -- and computes

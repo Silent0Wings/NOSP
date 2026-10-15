@@ -583,6 +583,9 @@ int RunSelfTest() {
         backends[0].index->Query(frusta[0], out); // warm-up (reserve settles here)
         for (std::size_t v = 0; v < kSelfTestViewpoints; ++v) {
             backends[0].index->Query(frusta[v], oracle[v]);
+            // Parity is SET equality (SpatialIndex promises the set, not the
+            // order), so both sides are compared sorted.
+            std::sort(oracle[v].begin(), oracle[v].end());
         }
     }
 
@@ -615,6 +618,7 @@ int RunSelfTest() {
             const Clock::time_point q1 = Clock::now();
             latencies.push_back(Micros(q0, q1));
             visibleTotal += out.size();
+            std::sort(out.begin(), out.end()); // set comparison, outside the timing
             if (i != 0 && out != oracle[v]) {
                 ++mismatches;
             }
@@ -843,6 +847,8 @@ int RunGui(int smokeFrames, const char* smokeShotPath) {
                     backends[0].memoryBytes = backends[0].index->MemoryUsage();
                     std::fill(visibleMask.begin(), visibleMask.end(), 0u);
                     for (std::size_t id : oracleVisible) visibleMask[id] = 1u;
+                    // Set comparison below: sorted, outside the timing window.
+                    std::sort(oracleVisible.begin(), oracleVisible.end());
                 }
 
                 for (std::size_t i = 1; i < kBackendCount; ++i) {
@@ -859,6 +865,7 @@ int RunGui(int smokeFrames, const char* smokeShotPath) {
                     be.latencyUs.Push(us);
                     be.lastVisible = queryOut.size();
                     be.memoryBytes = be.index->MemoryUsage();
+                    std::sort(queryOut.begin(), queryOut.end()); // set comparison
                     if (queryOut != oracleVisible) {
                         ++be.mismatchFrames;
                         be.lastMismatchDelta = static_cast<std::int64_t>(oracleVisible.size()) -

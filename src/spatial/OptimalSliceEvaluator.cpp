@@ -229,6 +229,13 @@ std::vector<FamilyResult> OptimalSliceEvaluator::EvaluateFamilies(
         famRes.familyName = fam->Name();
 
         const std::uint32_t count = fam->CandidateCount();
+        // Sentinel for "not scoreable" (degenerate / rejected candidate): +inf,
+        // chosen over NaN (cost-vector-degenerate-candidates-policy): isfinite()
+        // masks it exactly, it sorts last in every argmin with a defined order,
+        // and it cannot propagate through arithmetic the way NaN does. Training
+        // treats it as unattainable (renormalized out of E[C]); metrics treat it
+        // as penalized (capped). A future schema may carry an explicit
+        // per-candidate validity mask instead of relying on the sentinel.
         famRes.costs.assign(count, std::numeric_limits<float>::infinity());
         famRes.boxTests.assign(count, 0);
         famRes.triTests.assign(count, 0);
@@ -275,6 +282,14 @@ std::vector<FamilyResult> OptimalSliceEvaluator::EvaluateFamilies(
             }
         }
 
+        // Headroom = percent of unconstrained SAH this family's best candidate
+        // saves, from the SAME pass and the SAME sahCost for every family, so
+        // the axis family's headroomPct and the view-depth family's
+        // viewDepthHeadroomPct are directly comparable (positive = beats SAH).
+        // The split-mode label is VIEW iff viewDepth > axis (strict; tie ->
+        // axis); candidates within 1 % are near-ties, so gaps below ~1 pp are
+        // noise (view-depth-mode-label-skew; tools/training/nosp_train/model1.py
+        // view_depth_mode_label).
         if (famRes.valid && sahCost > 0.0f) {
             famRes.headroomPct = ((sahCost - famRes.bestCost) / sahCost) * 100.0f;
         }

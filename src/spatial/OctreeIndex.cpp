@@ -32,13 +32,17 @@
 // refuses the incremental update, we fall back to a full rebuild so parity
 // with the oracle cannot silently degrade.
 //
-// Determinism: node ids and the ascending emit sweep fully determine the
-// output; traversal order only affects which node first stamps a given id.
+// Determinism: the output SET is fixed by the geometry; its ORDER is the
+// traversal order (ids are emitted at their first exact test, no O(N)
+// ascending sweep -- unordered-query-production), deterministic for one build.
 
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "nosp/spatial/PlacementBoxes.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 
 #include <algorithm>
+#include <atomic>
+#include <type_traits>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -67,6 +71,10 @@
 
 namespace nosp::spatial {
 namespace {
+
+/// Build serials (per backend class) for QueryScratch validation: every Build()
+/// and every Update() takes a fresh one.
+std::atomic<std::uint64_t> gBuildSerial{ 0 };
 
 /// Update-semantics tag for T6 (name-metadata): leaf re-place + MBR refit.
 constexpr const char* kOctreeName =
@@ -99,9 +107,10 @@ struct OctreeState {
     Tree tree;
     std::vector<::BoundingBox> boxes;   // id-ordered copy, exact-tested in Query
     std::vector<std::uint32_t> tested;  // per-id query generation stamp (dedupe)
-    std::vector<std::uint8_t> visible;  // exact-test result valid when tested[id] == gen
     std::vector<Tree::NodeValue> stack; // explicit traversal stack, reserved in Build
+    std::vector<std::size_t> unplaced;  // ids with NaN/inf coordinates, exact-tested every query
     std::uint32_t gen = 0;              // current query generation (0 = no query yet)
+    std::uint64_t serial = 0;           // process-unique build serial (QueryScratch::build)
 
     /// Memory accounting (todo `memory-accounting`): CAPACITY of every buffer
     /// we own. OrthoTree's node map and pooled entity segments expose no
@@ -116,8 +125,8 @@ struct OctreeState {
         std::size_t bytes = sizeof(OctreeState);
         bytes += boxes.capacity() * sizeof(::BoundingBox);
         bytes += tested.capacity() * sizeof(std::uint32_t);
-        bytes += visible.capacity() * sizeof(std::uint8_t);
         bytes += stack.capacity() * sizeof(Tree::NodeValue);
+        bytes += unplaced.capacity() * sizeof(std::size_t);
         bytes += tree.GetNodeCount() * kNodeEntryEstimate;
         bytes += boxes.size() * sizeof(std::size_t); // pooled entity ids
         return bytes;
@@ -146,12 +155,15 @@ void BuildOctree(detail::OctreeState& st, std::size_t maxDepth, std::size_t buck
         std::clamp<std::size_t>(maxDepth, 1, kOctreeMaxDepthLimit));
     const std::size_t bucket = std::max<std::size_t>(bucketSize, 1);
 
-    // Convert the object set; Build may allocate freely.
+    // Convert the SANITIZED object set (PlacementBoxes.hpp); the real boxes
+    // stay in st.boxes for the exact test. Build may allocate freely.
+    std::vector<::BoundingBox> placed;
+    detail::SanitizeForPlacement(st.boxes, placed, st.unplaced);
     std::vector<TreeBox> tboxes;
-    tboxes.reserve(st.boxes.size());
+    tboxes.reserve(placed.size());
     float min0[3] = { 1.0e30f, 1.0e30f, 1.0e30f };
     float max0[3] = { -1.0e30f, -1.0e30f, -1.0e30f };
-    for (const ::BoundingBox& b : st.boxes) {
+    for (const ::BoundingBox& b : placed) {
         tboxes.push_back(ToTreeBox(b));
         min0[0] = std::min(min0[0], b.min.x); max0[0] = std::max(max0[0], b.max.x);
         min0[1] = std::min(min0[1], b.min.y); max0[1] = std::max(max0[1], b.max.y);
@@ -202,8 +214,8 @@ void OctreeIndex::Build(std::span<const BoundingBox> objects) {
     auto st = std::make_shared<detail::OctreeState>();
     st->boxes.assign(objects.begin(), objects.end());
     st->tested.assign(st->boxes.size(), 0u);
-    st->visible.assign(st->boxes.size(), 0u);
     BuildOctree(*st, maxDepth_, bucketSize_);
+    st->serial = ++gBuildSerial;
     state_ = std::move(st);
 }
 
@@ -213,7 +225,15 @@ void OctreeIndex::Update(std::size_t id, const BoundingBox& bounds) {
         return;
     }
     detail::OctreeState& st = *state_;
+    const bool hostile = !detail::IsPlaceable(bounds) || !detail::IsPlaceable(st.boxes[id]);
     st.boxes[id] = bounds;
+    if (hostile) {
+        // A NaN/inf box (new or old) changes the placement set: rebuild from
+        // the sanitized boxes rather than re-placing it incrementally.
+        BuildOctree(st, maxDepth_, bucketSize_);
+        st.serial = ++gBuildSerial;
+        return;
+    }
 
     // Refit (documented in Name()): erase + re-place into the existing
     // structure + cascade MBR refit upward. May allocate (new node / pooled
@@ -224,12 +244,91 @@ void OctreeIndex::Update(std::size_t id, const BoundingBox& bounds) {
         // out-of-space edge): full rebuild instead — parity with the oracle
         // must not silently degrade.
         BuildOctree(st, maxDepth_, bucketSize_);
+        st.serial = ++gBuildSerial; // scratches must be re-prepared
         return;
     }
     // Update may have created nodes; refresh the reserve here so the Query
     // contract (nothing reserved inside Query) keeps holding after updates.
     st.stack.reserve(st.tree.GetNodeCount());
+    st.serial = ++gBuildSerial; // nodes may have changed: re-prepare scratches
 }
+
+namespace {
+
+using OctNode = detail::OctreeState::Tree::NodeValue;
+static_assert(std::is_pointer_v<OctNode> && sizeof(OctNode) <= sizeof(std::uint64_t),
+              "QueryScratch stores octree node handles as integers");
+
+[[nodiscard]] OctNode ToNode(OctNode n) noexcept { return n; }
+[[nodiscard]] OctNode ToNode(std::uint64_t v) noexcept {
+    return reinterpret_cast<OctNode>(static_cast<std::uintptr_t>(v));
+}
+template <class Elem>
+[[nodiscard]] Elem FromNode(OctNode n) noexcept {
+    if constexpr (std::is_same_v<Elem, OctNode>) {
+        return n;
+    } else {
+        return static_cast<Elem>(reinterpret_cast<std::uintptr_t>(n));
+    }
+}
+
+/// The one traversal both Query forms run. Reads `tree` and `boxes` only; all
+/// writes go to `tested`, `genCounter` and `stack` (thread-safe-scratch-and-wrap).
+template <class Stack>
+void TraverseOctree(const detail::OctreeState::Tree& tree,
+                    const std::vector<::BoundingBox>& boxes,
+                    const std::vector<std::size_t>& unplaced, std::vector<std::uint32_t>& tested,
+                    std::uint32_t& genCounter, Stack& stack, const Frustum& frustum,
+                    std::vector<std::size_t>& visibleOutput) {
+    using Elem = typename Stack::value_type;
+    // Fresh generation: stamps from older queries stop matching; wrapping
+    // re-clears the stamp array with std::fill -- never an allocation.
+    std::uint32_t gen = ++genCounter;
+    if (gen == 0) {
+        std::fill(tested.begin(), tested.end(), 0u);
+        gen = ++genCounter;
+    }
+
+    // Explicit-stack DFS (no recursion, no library traversal helper): push the
+    // root, plane-test each node with the shared p-vertex test, exact-test the
+    // node's own entities, and expand only through accepted nodes. Node boxes
+    // are tight MBRs over their subtrees, so rejecting a node cannot hide a
+    // visible entity (see the file header).
+    stack.clear();
+    stack.push_back(FromNode<Elem>(tree.GetRootNodeValue()));
+    while (!stack.empty()) {
+        const OctNode node = ToNode(stack.back());
+        stack.pop_back();
+
+        if (!frustum.Intersects(FromTreeBox(tree.GetNodeBox(node)))) {
+            continue;
+        }
+
+        for (const auto entity : tree.GetNodeEntities(node)) {
+            const std::size_t idx = static_cast<std::size_t>(entity);
+            if (tested[idx] == gen) {
+                continue; // generation-stamp dedupe (todo L416): no std::set
+            }
+            tested[idx] = gen;
+            // Emit on the first exact test (unordered-query-production).
+            if (frustum.Intersects(boxes[idx])) visibleOutput.push_back(idx);
+        }
+
+        for (const auto& childId : tree.GetNodeChildren(node)) {
+            stack.push_back(FromNode<Elem>(tree.GetNodeValue(childId)));
+        }
+    }
+
+    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
+    // in any useful place: exact-test them on every query (PlacementBoxes.hpp).
+    for (const std::size_t id : unplaced) {
+        if (tested[id] == gen) continue;
+        tested[id] = gen;
+        if (frustum.Intersects(boxes[id])) visibleOutput.push_back(id);
+    }
+}
+
+} // namespace
 
 void OctreeIndex::Query(const Frustum& frustum,
                         std::vector<std::size_t>& visibleOutput) const {
@@ -239,52 +338,33 @@ void OctreeIndex::Query(const Frustum& frustum,
         return;
     }
     detail::OctreeState& st = *state_;
+    TraverseOctree(st.tree, st.boxes, st.unplaced, st.tested, st.gen, st.stack, frustum,
+                   visibleOutput);
+}
 
-    // Fresh generation: stamps from older queries stop matching; wrapping
-    // re-clears the stamp array with std::fill — never an allocation.
-    std::uint32_t gen = ++st.gen;
-    if (gen == 0) {
-        std::fill(st.tested.begin(), st.tested.end(), 0u);
-        gen = ++st.gen;
+void OctreeIndex::PrepareScratch(QueryScratch& scratch) const {
+    scratch.gen = 0;
+    scratch.build = state_ ? state_->serial : 0;
+    scratch.stack.clear();
+    if (!state_) {
+        scratch.tested.clear();
+        return;
     }
+    scratch.tested.assign(state_->boxes.size(), 0u);
+    scratch.stack.reserve(state_->stack.capacity()); // the node-count bound Build reserved
+}
 
-    // Explicit-stack DFS (no recursion, no library traversal helper): push the
-    // root, plane-test each node with the shared p-vertex test, exact-test the
-    // node's own entities, and expand only through accepted nodes. Node boxes
-    // are tight MBRs over their subtrees, so rejecting a node cannot hide a
-    // visible entity (see the file header).
-    st.stack.clear();
-    st.stack.push_back(st.tree.GetRootNodeValue());
-    while (!st.stack.empty()) {
-        const detail::OctreeState::Tree::NodeValue node = st.stack.back();
-        st.stack.pop_back();
-
-        if (!frustum.Intersects(FromTreeBox(st.tree.GetNodeBox(node)))) {
-            continue;
-        }
-
-        for (const auto entity : st.tree.GetNodeEntities(node)) {
-            const std::size_t idx = static_cast<std::size_t>(entity);
-            if (st.tested[idx] == gen) {
-                continue; // generation-stamp dedupe (todo L416): no std::set
-            }
-            st.tested[idx] = gen;
-            st.visible[idx] = frustum.Intersects(st.boxes[idx]) ? 1u : 0u;
-        }
-
-        for (const auto& childId : st.tree.GetNodeChildren(node)) {
-            st.stack.push_back(st.tree.GetNodeValue(childId));
-        }
+void OctreeIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visibleOutput,
+                        QueryScratch& scratch) const {
+    visibleOutput.clear();
+    if (!state_ || scratch.build != state_->serial ||
+        scratch.tested.size() != state_->boxes.size()) {
+        return; // unprepared, or prepared for another build: no stale read
     }
-
-    // Ascending emit gated on the current generation: ids under rejected
-    // subtrees keep old stamps and stay invisible. Output = the oracle set in
-    // ascending order, no sort, independent of traversal order.
-    for (std::size_t id = 0; id < st.boxes.size(); ++id) {
-        if (st.tested[id] == gen && st.visible[id] != 0u) {
-            visibleOutput.push_back(id);
-        }
-    }
+    const detail::OctreeState& st = *state_;
+    TraverseOctree(st.tree, st.boxes, st.unplaced, scratch.tested, scratch.gen, scratch.stack,
+                   frustum,
+                   visibleOutput);
 }
 
 std::size_t OctreeIndex::MemoryUsage() const {

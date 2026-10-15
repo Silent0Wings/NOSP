@@ -520,6 +520,22 @@ def view_depth_mode_label(records: np.ndarray) -> np.ndarray:
     headrooms, and widening `bestAxis` past 0/1/2 would break its existing
     consumers and the 3-wide axis head's ONNX contract. This is the target for
     a future mode-classification head (plan stage 3, item 1, head A).
+
+    Definition (view-depth-mode-label-skew). Both headrooms are percent of
+    unconstrained SAH from ONE labeler pass, positive = the family beats SAH:
+        headroomPct          = (sahCost - bestSplit.cost)    / sahCost * 100
+        viewDepthHeadroomPct = (sahCost - viewDepthBestCost) / sahCost * 100
+    VIEW iff both are finite and vh > ah (strict: a tie goes to the axis
+    family); a non-finite headroom never promotes VIEW. Candidate costs within
+    1 % of each other are labeler near-ties, so differences below ~1 pp are
+    noise. On the canonical bunny datasets the rule yields VIEW = 5 / 5000 and
+    26 / 6000; a 0.5 pp margin leaves 0 and 1; the absolute rule vh > 0 gives
+    2.84 % / 16.42 % (`tools/training/mode_label_balance.py`,
+    `.ignore/benchmark_results/mode_label_class_balance.md`). The skew is the
+    measured physics (design_intent §1.3), not a labelling bug; the rule is
+    kept as the faithful "family winner" label and VIEW is reported as a
+    rare class (decision 2026-10-14; revisit only if the wide-band re-audit
+    makes the view family win above the noise floor on a non-trivial share).
     """
     axis = np.asarray(records["bestAxis"], dtype=np.int64)
     view_headroom = np.asarray(records["viewDepthHeadroomPct"], dtype=np.float64)

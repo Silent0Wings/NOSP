@@ -250,6 +250,16 @@ else()
     set(NOSP_HAVE_ONNXRUNTIME FALSE)
 endif()
 
+# nosp_add_perf_test(<test_name> <target>)  (plan_perf_budget_tests_serial.md)
+# Wall-clock budgets never run in the default suite: the executable re-runs its
+# timed sections under `--perf` as <test_name>_perf, serial and labelled `perf`
+# (budget formula and best-of-5 helper: tests/PerfHarness.hpp). The default,
+# load-independent correctness invocation is `ctest -LE perf`.
+function(nosp_add_perf_test test_name target)
+    add_test(NAME ${test_name}_perf COMMAND ${target} --perf)
+    set_tests_properties(${test_name}_perf PROPERTIES LABELS "perf" RUN_SERIAL TRUE TIMEOUT 300)
+endfunction()
+
 # nosp_register_onnx_test(<test_name> <target>)  (plan_onnx_test_dll_shadowing.md)
 # Every CTest whose executable links onnxruntime goes through this helper:
 #   * POST_BUILD copy of the bundled DLL beside the executable, so a clean tree
@@ -569,6 +579,40 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_tests PRIVATE raylib)
 
     add_test(NAME orbit_rig COMMAND nosp_tests)
+    nosp_add_perf_test(orbit_rig nosp_tests)
+
+    # orbit-generator-reconciliation `stage3-trajectory-mode`: ordered paths.
+    add_executable(nosp_orbit_trajectory_tests
+        tests/camera/test_orbit_trajectory.cpp
+        src/camera/OrbitTrajectory.cpp
+        src/camera/OrbitRig.cpp
+    )
+    target_include_directories(nosp_orbit_trajectory_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_orbit_trajectory_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_orbit_trajectory_tests PRIVATE raylib)
+    add_test(NAME orbit_trajectory COMMAND nosp_orbit_trajectory_tests)
+
+    # orbit-generator-reconciliation `stage2-one-quaternion`: one quaternion
+    # implementation, goldens from the pre-refactor code, the measured
+    # basis/legacy relation, and the roll-aliasing detector.
+    add_executable(nosp_camera_quaternion_tests
+        tests/camera/test_camera_quaternion.cpp
+        src/camera/CameraPathScript.cpp
+        src/camera/TrajectorySmoother.cpp
+        src/camera/OrbitRig.cpp
+    )
+    target_include_directories(nosp_camera_quaternion_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_camera_quaternion_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_camera_quaternion_tests PRIVATE raylib)
+    add_test(NAME camera_quaternion COMMAND nosp_camera_quaternion_tests)
 
     # Separate executable: each test file owns its own main().
     add_executable(nosp_serializer_tests
@@ -585,6 +629,7 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_serializer_tests PRIVATE raylib)
 
     add_test(NAME pose_serializer COMMAND nosp_serializer_tests)
+    nosp_add_perf_test(pose_serializer nosp_serializer_tests)
 
     # Separate executable: each test file owns its own main().
     add_executable(nosp_traversal_tests
@@ -664,6 +709,7 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_profiler_tests PRIVATE raylib)
 
     add_test(NAME viewpoint_metric_profiler COMMAND nosp_profiler_tests)
+    nosp_add_perf_test(viewpoint_metric_profiler nosp_profiler_tests)
 
     # Optimal Slice Evaluator test suite
     add_executable(nosp_evaluator_tests
@@ -686,6 +732,7 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_evaluator_tests PRIVATE raylib)
     add_test(NAME optimal_slice_evaluator COMMAND nosp_evaluator_tests)
+    nosp_add_perf_test(optimal_slice_evaluator nosp_evaluator_tests)
 
     # Split Family Registry test suite (plan_split_family_registry.md)
     add_executable(nosp_split_family_tests
@@ -1024,6 +1071,7 @@ if(NOSP_BUILD_TESTS)
     # View-Conditioned Parameter Predictor test suite
     add_executable(nosp_view_parameter_predictor_tests
         tests/neural/test_view_parameter_predictor.cpp
+        tests/NoAllocTestHarness.cpp
         src/neural/ViewParameterPredictor.cpp
     )
     target_include_directories(nosp_view_parameter_predictor_tests PRIVATE
@@ -1039,6 +1087,7 @@ if(NOSP_BUILD_TESTS)
         target_compile_definitions(nosp_view_parameter_predictor_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
     endif()
     add_test(NAME view_parameter_predictor COMMAND nosp_view_parameter_predictor_tests)
+    nosp_add_perf_test(view_parameter_predictor nosp_view_parameter_predictor_tests)
     nosp_register_onnx_test(view_parameter_predictor nosp_view_parameter_predictor_tests)
 
     # Telemetry Overlay HUD test suite
@@ -1257,11 +1306,12 @@ nosp_add_example(nosp_orbit_demo
     CATEGORY "Camera & Rig"
     TITLE "Camera Orbit Rig & Pose Sampler"
     SUMMARY "3D orbital camera rig visualizer rendering generated viewpoints on spherical shells around the Stanford Bunny. Displays camera pose markers, orientation lines to the target centroid, and active camera frustum viewing edges."
-    KEYS "LEFT/RIGHT or N/P Cycle Pose, R Auto/Manual Radius, Mouse Drag Orbit, Mouse Wheel Zoom"
+    KEYS "LEFT/RIGHT or N/P Cycle Pose, R Auto/Manual Radius, T Layout (scatter/great circle/helix), Mouse Drag Orbit, Mouse Wheel Zoom"
     LIBS nosp_example_framework raylib
     SOURCES
         src/camera/OrbitRigDemo.cpp
         src/camera/OrbitRig.cpp
+        src/camera/OrbitTrajectory.cpp
 )
 
 # -----------------------------------------------------------------------------
@@ -1449,6 +1499,19 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/BenchmarkGuiDemo.cpp")
             src/spatial/ViewAlignedSplitter.cpp
             src/spatial/MeshSplitter.cpp
     )
+    if(NOSP_BUILD_TESTS)
+        # The headless --selftest builds all 5 backends and compares each to the
+        # oracle as a SET over 64 viewpoints (set-exact-parity). Its timings
+        # are printed only, never asserted; the pass condition is the parity
+        # verdict line.
+        add_test(NAME benchmark_gui_demo_selftest
+            COMMAND nosp_benchmark_gui_demo --selftest)
+        set_tests_properties(benchmark_gui_demo_selftest PROPERTIES
+            PASS_REGULAR_EXPRESSION "RESULT: all backends report parity OK"
+            LABELS "bench;smoke"
+            TIMEOUT 120
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    endif()
 endif()
 
 # -----------------------------------------------------------------------------
@@ -1659,6 +1722,29 @@ if(NOSP_BUILD_TESTS)
         )
         set_tests_properties(gizmo_role_comments_lint PROPERTIES LABELS "lint" TIMEOUT 60)
 
+        # heuristic-cache-validity-audit (playground-binary-in-key): resumed stages and
+        # cached datasets are invalidated by a rebuilt C++ tool.
+        add_test(NAME playground_binary_keys_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_playground_binary_keys.py"
+        )
+        set_tests_properties(playground_binary_keys_lint PROPERTIES LABELS "lint" TIMEOUT 120)
+
+        # render-demo-link-graph-latent-gap: render-only TUs (gizmo visualizer + demo)
+        # use only header-only spatial types, so their spatial-free link stays valid.
+        add_test(NAME render_only_spatial_use_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_render_only_spatial_use.py"
+        )
+        set_tests_properties(render_only_spatial_use_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
+        # perf-budget-tests-serial: wall-clock budgets only behind --perf (<name>_perf).
+        add_test(NAME no_wallclock_budget_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_no_wallclock_budget_outside_perf.py"
+        )
+        set_tests_properties(no_wallclock_budget_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
         # plan_playground_integrity_check Stage 3 (PLAYGROUND_RULES.md rule 10): the external
         # integrity checker must catch its seeded bad flows, pass the good one, keep the
         # stale-resume fix, and hold on the real tree. It imports flows (--describe-gate), so
@@ -1673,6 +1759,13 @@ if(NOSP_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}"
         )
         set_tests_properties(playground_integrity_selftest PROPERTIES LABELS "lint" TIMEOUT 300)
+        # perf-budget-tests-serial: its P1 wall-clock budget (< 30 s) runs only here.
+        add_test(NAME playground_integrity_selftest_perf
+            COMMAND "${NOSP_PLAYGROUND_PY}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_playground_integrity.py"
+                    "${CMAKE_CURRENT_SOURCE_DIR}" --perf
+        )
+        set_tests_properties(playground_integrity_selftest_perf PROPERTIES LABELS "perf" RUN_SERIAL TRUE TIMEOUT 300)
 
         # audit_20261006-182259 W1/B5: the launcher contract + hardening, against
         # the real server on a free localhost port.
@@ -2280,6 +2373,46 @@ if(NOSP_BUILD_TESTS)
     endif()
 
     # -----------------------------------------------------------------------------
+    # Zero-alloc runtime ratchet (runtime-latency-zero-alloc-bridge
+    # `alloc-guard-first`): per-call operator-new counts of bridge inference,
+    # ONNX-wired and stub refits, and grid/BVH queries, held to the measured
+    # baseline. Built WITH ONNX Runtime (when present) so the real Model 2 LUT
+    # export drives rows A and B.
+    # -----------------------------------------------------------------------------
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_zero_alloc_runtime_bridge.cpp")
+        add_executable(nosp_zero_alloc_runtime_bridge_tests
+            tests/neural/test_zero_alloc_runtime_bridge.cpp
+            tests/NoAllocTestHarness.cpp
+            src/neural/DynamicPartitionController.cpp
+            src/neural/OnnxRuntimeBridge.cpp
+            src/neural/PoseTensorEncoder.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/TraversalKernel.cpp
+            src/spatial/UniformGridIndex.cpp
+            src/spatial/BVHIndex.cpp
+        )
+        target_include_directories(nosp_zero_alloc_runtime_bridge_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_zero_alloc_runtime_bridge_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
+        )
+        target_link_libraries(nosp_zero_alloc_runtime_bridge_tests PRIVATE raylib)
+        if(NOSP_HAVE_ONNXRUNTIME)
+            target_link_libraries(nosp_zero_alloc_runtime_bridge_tests PRIVATE onnxruntime)
+            target_compile_definitions(nosp_zero_alloc_runtime_bridge_tests PRIVATE
+                NOSP_ENABLE_ONNXRUNTIME=1)
+        endif()
+        add_test(NAME zero_alloc_runtime_bridge COMMAND nosp_zero_alloc_runtime_bridge_tests)
+        set_tests_properties(zero_alloc_runtime_bridge PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+        nosp_register_onnx_test(zero_alloc_runtime_bridge nosp_zero_alloc_runtime_bridge_tests)
+    endif()
+
+    # -----------------------------------------------------------------------------
     # Benchmark report exporter test suite (todo `automated-report-exporter`,
     # plan_automated_report_exporter.md). The exporter lives in
     # AutomatedReportExporter.{hpp,cpp}; the suite file keeps the plan's name.
@@ -2342,6 +2475,11 @@ if(NOSP_BUILD_TESTS)
         if(TARGET nosp_datagen)
             add_dependencies(nosp_collector_tests nosp_datagen)
             target_compile_definitions(nosp_collector_tests PRIVATE NOSP_DATAGEN_EXPECTED=1)
+            # test-suite-load-flakiness: resolve the binary deterministically (no
+            # relative-path probing) and keep the subprocess out of -j contention.
+            set_tests_properties(batch_data_collector PROPERTIES
+                ENVIRONMENT "NOSP_DATAGEN_EXE=$<TARGET_FILE:nosp_datagen>"
+                RUN_SERIAL TRUE)
         endif()
     endif()
 
@@ -2836,3 +2974,11 @@ endforeach()
 # Runs after every target (including cmake/examples fragments) exists: each
 # first-party executable must own exactly one main(), each library none.
 nosp_sweep_target_entry_points()
+
+# example-pfa-counts-pinned-all: the framework selftest has no model test to
+# hold a pinned P/F/A string, so its verify CTest pins the exact measured line
+# (tools/measure_example_pfa.py, 2026-10-15) instead of a bare "VERIFY OK".
+if(TEST verify_nosp_example_framework_selftest)
+    set_tests_properties(verify_nosp_example_framework_selftest PROPERTIES PASS_REGULAR_EXPRESSION
+        "VERIFY OK \\(28 steps, 140 checks: 140 pass, 0 red, 0 n/a, 2 level\\(s\\)\\)")
+endif()

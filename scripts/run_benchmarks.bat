@@ -8,7 +8,7 @@ echo ===================================================
 
 if not exist "build\nosp_benchmark.exe" (
     echo [NOSP] Benchmark executable not found. Building with benchmarks enabled...
-    powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'scripts\build.ps1' -EnableBenchmarks -Reconfigure"
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'scripts\build.ps1' -Reconfigure"
     if errorlevel 1 (
         echo [NOSP] Benchmark build failed.
         exit /b 1

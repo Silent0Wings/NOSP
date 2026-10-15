@@ -23,6 +23,7 @@
 // regardless of thread count -- the same contract BatchDataCollector holds.
 
 #include "nosp/Core.hpp"
+#include "nosp/camera/CameraQuaternion.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/DepthPlaneDatasetFile.hpp"
@@ -113,46 +114,8 @@ void PrintUsage() {
 /// records this tool writes are bit-identical to the flat collector's for the
 /// same camera.
 [[nodiscard]] nosp::CameraPoseRecord MakePoseRecord(const Camera3D& cam, std::uint32_t id) {
-    nosp::CameraPoseRecord rec{};
-    rec.posX = cam.position.x;
-    rec.posY = cam.position.y;
-    rec.posZ = cam.position.z;
-    rec.fov = cam.fovy;
-    rec.viewpointId = id;
-
-    const double dx = double(cam.target.x) - double(cam.position.x);
-    const double dy = double(cam.target.y) - double(cam.position.y);
-    const double dz = double(cam.target.z) - double(cam.position.z);
-    const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
-    double ux = 0.0, uy = 0.0, uz = -1.0;
-    if (len > 1e-12) {
-        ux = dx / len;
-        uy = dy / len;
-        uz = dz / len;
-    }
-
-    const double yaw = std::atan2(uz, ux);
-    const double sy = std::max(-1.0, std::min(1.0, uy));
-    const double pitch = std::asin(sy);
-
-    const double cy = std::cos(yaw * 0.5);
-    const double wy = std::sin(yaw * 0.5);
-    const double cp = std::cos(pitch * 0.5);
-    const double sp = std::sin(pitch * 0.5);
-
-    double w = cy * cp;
-    double x = cy * sp;
-    double y = wy * cp;
-    double z = -wy * sp;
-    if (w < 0.0) {
-        w = -w; x = -x; y = -y; z = -z;
-    }
-
-    rec.rotW = float(w);
-    rec.rotX = float(x);
-    rec.rotY = float(y);
-    rec.rotZ = float(z);
-    return rec;
+    return nosp::camera::MakePoseRecordWith(cam, id,
+                                           nosp::camera::PoseQuatConvention::DirectionYawPitch);
 }
 
 /// SHA-256 of a file as lowercase hex, or "" when it cannot be read.

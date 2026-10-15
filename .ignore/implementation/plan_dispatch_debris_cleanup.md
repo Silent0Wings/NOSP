@@ -64,3 +64,4 @@
 - All listed debris is removed.
 - Root build logs are ignored from now on.
 - The canonical build is unaffected.
+- **2026-10-15 execution:** listed debris already absent; root `build-d/` was E06 live output (default path fixed to `build/e06_live/`); `build-mock-check/` and `build-d/` deleted on the owner's answer; build rc 0, ctest 149/149.

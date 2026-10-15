@@ -50,6 +50,10 @@ using nosp::render::example::CollectionLoopParityLines;
 using nosp::render::example::CollectionLoopRecordLines;
 using nosp::render::example::CompareBackendsLines;
 using nosp::render::example::CompareBackendsOverlayRects;
+using nosp::render::example::kCompareBackendsOverlayCapacity;
+using nosp::render::example::kCompareBackendsOverlayMaxRects;
+using nosp::render::example::kExampleOverlayCapacity;
+using nosp::render::example::kTrainingReplayOverlayCapacity;
 using nosp::render::example::CompareBackendsRow;
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::Contains;
@@ -125,9 +129,33 @@ bool AnyTextEscapesBox(std::span<const NamedRect> rects) {
     return false;
 }
 
+/// Probe size TestGrid declares into: far above any view's capacity, so the
+/// count it returns is the TRUE declaration count, not a truncated one.
+constexpr std::size_t kGridProbeCapacity = 80;
+
+/// The capacity of the overlay member the shipped VIEW declares into.
+std::size_t ViewCapacityFor(std::string_view example) {
+    if (example.starts_with("e09")) return kTrainingReplayOverlayCapacity;
+    if (example.starts_with("e12")) return kCompareBackendsOverlayCapacity;
+    return kExampleOverlayCapacity;
+}
+
 /// Check one example's declared overlay set against the layout and itself.
 void CheckOverlays(const char* example, std::span<const NamedRect> rects, const HudLayout& l) {
     const std::span<const Rect> reserved = l.Reserved();
+
+    // CAPACITY (example-top-edge-garbled-label): `RectSink` silently drops what
+    // does not fit the view's buffer, and the view then draws the dropped text
+    // at (0, 0). The probe must not saturate, and the true count must fit.
+    CHECK(rects.size() < kGridProbeCapacity);
+    if (rects.size() > ViewCapacityFor(example)) {
+        ++g_failures;
+        std::fprintf(stderr,
+                     "FAIL %s: declares %zu overlay rects but its view holds only %zu -- the "
+                     "rest would be dropped and drawn at (0,0)\n",
+                     example, rects.size(), ViewCapacityFor(example));
+    }
+    ++g_checks;
     for (std::size_t i = 0; i < rects.size(); ++i) {
         const NamedRect& a = rects[i];
         CHECK(InsideScreen(a.rect, l));
@@ -285,7 +313,7 @@ void TestGrid() {
     const float widths[] = { 960.0f, 1280.0f, 1600.0f, 1920.0f, 2560.0f };
     const float heights[] = { 540.0f, 720.0f, 900.0f, 1080.0f, 1440.0f };
 
-    std::array<NamedRect, 80> out;
+    std::array<NamedRect, kGridProbeCapacity> out;
 
     for (const float W : widths) {
         for (const float H : heights) {
@@ -528,6 +556,27 @@ void CheckE12CellBarOverlap(const HudLayout& l, std::span<const CompareBackendsR
     }
 }
 
+/// E12's worst case (4 backend rows, badge shown) declares exactly the count
+/// the header documents, and the view's buffer holds all of it -- so `kSummary`
+/// and `kParity`, the LAST names declared, resolve to real rects.
+void TestE12OverlayCapacity() {
+    const HudLayout l = ComputeHudLayout(1280.0f, 720.0f, false);
+    std::array<NamedRect, kGridProbeCapacity> probe{};
+    const std::size_t n =
+        CompareBackendsOverlayRects(true, E12LinesFixture(), kE12Steps[1], l, probe);
+    CHECK(n == kCompareBackendsOverlayMaxRects);
+    CHECK(kCompareBackendsOverlayMaxRects <= kCompareBackendsOverlayCapacity);
+
+    // Declared into a buffer of the VIEW's size, the summary/parity lines exist.
+    std::array<NamedRect, kCompareBackendsOverlayCapacity> view{};
+    const std::size_t vn =
+        CompareBackendsOverlayRects(true, E12LinesFixture(), kE12Steps[1], l, view);
+    const std::span<const NamedRect> declared(view.data(), vn);
+    CHECK(FindRect(declared, nosp::render::example::compare_backends_overlay::kSummary) != nullptr);
+    CHECK(FindRect(declared, nosp::render::example::compare_backends_overlay::kParity) != nullptr);
+    CHECK(FindRect(declared, "e12.bar.r3.latency") != nullptr);
+}
+
 void TestE12IntraOverlayCells() {
     const float widths[] = { 960.0f, 1280.0f, 1600.0f, 1920.0f, 2560.0f };
     const float heights[] = { 540.0f, 720.0f, 900.0f, 1080.0f, 1440.0f };
@@ -592,6 +641,7 @@ int main() {
     TestSeededE09Overflow();
     TestSeededE02Regression();
     TestE02TourInsetContained();
+    TestE12OverlayCapacity();
     TestE12IntraOverlayCells();
     TestSeededE12Regression();
 

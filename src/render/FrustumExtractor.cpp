@@ -21,7 +21,7 @@ namespace {
 constexpr float kPi = 3.14159265358979323846f;
 
 // Below this length a direction is treated as degenerate. The extractor then
-// returns the all-zero plane set instead of NaN planes. That set ACCEPTS every
+// returns the all-zero plane set instead of NaN planes. That set ACCEPTS every finite
 // box (see the header's `MakeFrustumFromCamera` contract); callers that need a
 // hard failure detect it with `IsDegenerateFrustum`.
 constexpr float kMinDirectionLength = 1e-12f;
@@ -59,7 +59,7 @@ constexpr float kMinDirectionLength = 1e-12f;
 }
 
 /// A degenerate camera yields the all-zero plane set. See the header: such a
-/// frustum ACCEPTS every box, which is the safe direction (a tie, never a
+/// frustum ACCEPTS every finite box, which is the safe direction (a tie, never a
 /// fabricated free winner). `IsDegenerateFrustum` is how a caller detects it.
 [[nodiscard]] spatial::Frustum ZeroFrustum() noexcept {
     spatial::Frustum f{};

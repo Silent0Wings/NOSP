@@ -32,9 +32,11 @@ inline constexpr int kModeClassUnknown = -1;
 /// One split decision produced by a SplitPredictor.
 ///
 /// axisLogits carries the raw argmax payload for diagnostics/training replay.
-/// The controller never reads it (the predictor has already decoded `axis`),
-/// and its capacity persists across calls so a warm predictor allocates
-/// nothing per refit.
+/// The controller never reads it (the predictor has already decoded `axis`).
+/// It is a fixed array plus a count (`axisLogitCount`, 0 = not emitted), so
+/// writing it can never allocate (runtime-latency-zero-alloc-bridge
+/// `fixed-prediction-arrays`); the controller resets both counts before every
+/// predictor call, so a payload never outlives the call that wrote it.
 ///
 /// viewDepthDistance carries Model 1/Model 2's `view_depth_distance` output,
 /// the camera-relative view-aligned split position. The controller's split
@@ -45,17 +47,19 @@ inline constexpr int kModeClassUnknown = -1;
 /// same way: `modeClass` is the decoded argmax (0=X, 1=Y, 2=Z,
 /// 3=VIEW_DEPTH_MODE, ties keep the lowest index; kModeClassUnknown when the
 /// producer does not emit it) and `modeLogits` is the raw 4-wide payload with
-/// the same reuse-across-calls guarantee as axisLogits. The axis + offset
+/// the same fixed-array + count contract as axisLogits. The axis + offset
 /// split decision does not read them yet — the family choice (axis-aligned vs
 /// view-aligned) is published here for the follow-up controller logic.
 struct SplitPrediction {
     int axis = 0;        ///< Decoded split axis; must land in [0, 2]
     float offset = 0.5f; ///< Normalized offset (controller clamps to [kMinOffset, kMaxOffset])
     bool valid = false;  ///< false => controller rejects the prediction and evaluates SAH
-    std::vector<float> axisLogits; ///< Decoder payload, reused across calls
+    std::array<float, 3> axisLogits{}; ///< Decoder payload; valid entries = axisLogitCount
+    std::uint8_t axisLogitCount = 0;   ///< 3 when the producer emitted axisLogits, else 0
     float viewDepthDistance = kViewDepthFallback; ///< Decoded "view_depth_distance" (band [0.05, 0.95]); kViewDepthFallback when the producer does not emit it
     int modeClass = kModeClassUnknown; ///< Decoded `mode_logits` argmax in [0, 3] (0=X, 1=Y, 2=Z, 3=VIEW_DEPTH_MODE); kModeClassUnknown when absent
-    std::vector<float> modeLogits; ///< Raw `mode_logits` payload [4], reused across calls like axisLogits
+    std::array<float, 4> modeLogits{}; ///< Raw `mode_logits` payload; valid entries = modeLogitCount
+    std::uint8_t modeLogitCount = 0;   ///< 4 when the producer emitted mode_logits, else 0
 };
 
 /// Seam between the controller and any split-decision source (stub, ONNX, ...).
@@ -148,6 +152,15 @@ public:
         float maxPositionDeltaR = 0.25f;
         float maxDirectionAngleDeg = 15.0f;
 
+        /// Refit cooldown (runtime-latency-zero-alloc-bridge
+        /// `refit-amortization-and-cooldown`): after a refit, ShouldRefit()
+        /// answers false for this many AdvanceFrame() ticks even when the
+        /// camera crossed a threshold, so a continuously moving camera cannot
+        /// trigger a rebuild every frame. 0 (the default) disables it. It never
+        /// delays the first build or a refit after InvalidateRefit(): those
+        /// are correctness, not amortization.
+        std::uint32_t minFramesBetweenRefits = 0;
+
         /// Builder configuration, passed to BOTH BuildWithSplit (neural) and
         /// BuildDefaultSAH (fallback) so only the root decision varies.
         nosp::spatial::BuildConfig build{};
@@ -180,7 +193,17 @@ public:
         std::uint64_t rejectedPredictionCount = 0; ///< valid==false / non-finite offset / axis outside [0,2] / throwing predictor (NOT counted for baseline or missing-predictor refits)
         std::uint64_t model1FallbackCount = 0;     ///< Neural refits where Model 2 was rejected and Model 1 produced the split (counted inside neuralRefitCount)
         float lastInferenceLatencyMs = 0.0f;       ///< Wall time of the most recent Predict() attempt; unchanged when no predictor ran
+        float lastBuildLatencyMs = 0.0f;           ///< Wall time of the most recent successful build + copy into the live tree (T_build)
     };
+
+    /// Break-even query count of one refit: how many queries a refit must
+    /// serve before its cost (T_infer + T_build) is repaid by a per-query saving
+    /// of \p queryGainUs. Returns UINT64_MAX when the saving is not positive or
+    /// an input is not finite (a refit that saves nothing never pays off).
+    /// Pure: the controller cannot measure the query saving itself, so the
+    /// caller supplies it (e.g. from the `bunny-latency-rows` benchmark).
+    [[nodiscard]] static std::uint64_t BreakEvenQueries(float inferMs, float buildMs,
+                                                        double queryGainUs) noexcept;
 
     // Two overloads instead of `= Config{}` on one: a default argument using
     // Config's default member initializers cannot appear inside the enclosing
@@ -220,6 +243,24 @@ public:
     /// serving a stale tree is not. Comparisons are written negated so NaN
     /// metrics also trigger a refit rather than masking one.
     [[nodiscard]] bool ShouldRefit(const Camera3D& camera) const noexcept;
+
+    /// The gate above sees ONLY the camera. When the triangle set changes
+    /// (scene edit, streaming, animation), the caller must call this so the
+    /// next ShouldRefit() returns true; otherwise a stationary camera keeps
+    /// the tree built from the old geometry (heuristic-cache-validity-audit).
+    /// The current tree, child boxes and stats are left untouched until the
+    /// next successful Refit.
+    void InvalidateRefit() noexcept { hasRefitCamera_ = false; }
+
+    /// Advance the controller's frame counter by one (call once per rendered
+    /// frame). Only the cooldown reads it.
+    void AdvanceFrame() noexcept { ++frameIndex_; }
+
+    /// ShouldRefit() calls the camera gate passed but the cooldown answered
+    /// false (telemetry: how much rebuilding the cooldown saved).
+    [[nodiscard]] std::uint64_t CooldownSuppressedCount() const noexcept {
+        return cooldownSuppressed_;
+    }
 
     /// Encode pose -> predict -> sanitize -> forced-root build, falling back
     /// to SplitConstrainedBuilder::BuildDefaultSAH for anything that goes
@@ -321,6 +362,10 @@ private:
     /// AABB of Config::bounds (fallback root box).
     [[nodiscard]] BoundingBox BoundsBox() const noexcept;
 
+    /// The cooldown half of ShouldRefit(): true when no cooldown is configured
+    /// or enough frames have passed; otherwise counts the suppression.
+    [[nodiscard]] bool CooldownAllows() const noexcept;
+
     /// Predictor for the selected source (nullptr for baseline or an empty slot).
     [[nodiscard]] SplitPredictor* ActivePredictor() noexcept;
 
@@ -339,9 +384,10 @@ private:
     Config config_;
     // 28 floats max; FeatureDim() decides how many are live for this config.
     std::array<float, PoseTensorEncoder::kFourierFeatureDim> features_{};
-    SplitPrediction prediction_; ///< Predict() scratch; axisLogits reserved in the ctor
+    SplitPrediction prediction_; ///< Predict() scratch; fixed-size, counts reset before each call
     nosp::spatial::BuildArena arena_;
     nosp::spatial::FlatBVH tree_;           ///< Copy of the last successful build
+    nosp::spatial::FlatBVH treeBack_;       ///< Build target; copied into tree_ on success
     nosp::spatial::SplitPlane lastSplit_{}; ///< Last forced (neural) root plane
     std::array<BoundingBox, 2> childBounds_{};
     SplitPredictor* model1_ = nullptr;               ///< BORROWED
@@ -350,6 +396,9 @@ private:
     ControllerStats stats_{};
     Camera3D lastRefitCamera_{}; ///< Value member (no alloc) behind ShouldRefit
     bool hasRefitCamera_ = false;
+    std::uint64_t frameIndex_ = 0;     ///< AdvanceFrame() ticks
+    std::uint64_t lastRefitFrame_ = 0; ///< frameIndex_ at the last refit that produced a tree
+    mutable std::uint64_t cooldownSuppressed_ = 0; ///< see CooldownSuppressedCount()
     std::array<char, 192> lastError_{}; ///< Fixed error buffer — never a std::string
     ModelSource modelSource_ = ModelSource::Model1; ///< Default: use an injected predictor when present
 

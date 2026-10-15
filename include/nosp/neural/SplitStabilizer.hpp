@@ -57,6 +57,10 @@ private:
 
     double lastRebuildTimeSec_ = -1.0;
     bool isInitialized_ = false;
+    // A rate-limited change is owed to the caller: activeSplit_ already moved,
+    // so the rebuild fires as soon as the interval allows, even without a new
+    // change (heuristic-cache-validity-audit).
+    bool pendingRebuild_ = false;
 };
 
 } // namespace nosp::neural

@@ -45,6 +45,7 @@ using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::kCameraRaysOverlayW;
 using nosp::render::example::NamedRect;
+using nosp::render::example::kExampleOverlayCapacity;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Rect;
 using nosp::render::example::ToVec3;
@@ -254,7 +255,7 @@ private:
     char hitsBuf_[256]{};
     char parityBuf_[256]{};
     char bvhBuf_[256]{};
-    std::array<NamedRect, 32> overlays_{};
+    std::array<NamedRect, kExampleOverlayCapacity> overlays_{};
     std::size_t overlayCount_ = 0;
 };
 

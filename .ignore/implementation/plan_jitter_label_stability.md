@@ -69,3 +69,7 @@
 3. The artifact contains the `label-noise-note` (training-label implications, ">= 85% headroom recovery" goal) and the resolved `mitigation-evaluation` verdict with numbers.
 4. `ctest -R optimal_slice_evaluator` passes headless, and two runs print identical figures (deterministic seeds).
 5. Diff surface is exactly: `tests/spatial/test_optimal_slice_evaluator.cpp`, the `nosp_evaluator_tests` block of `CMakeLists.txt`, one comment in `src/spatial/BatchDataCollector.cpp`, and the new artifact — no evaluator/labeler logic change, English only.
+
+---
+
+**2026-10-14 status note:** Stage 2 (bunny via `LoadBunnyMesh` + `OrbitRig::Generate`) was first executed under `plan_jitter_label_stability_bunny_remeasure.md` on 2026-10-14; the 2026-10-08 figures in this plan's history were synthetic. Results: `.ignore/benchmark_results/jitter_label_stability.md`.

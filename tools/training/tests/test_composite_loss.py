@@ -269,23 +269,27 @@ def test_non_finite_candidates_never_poison_the_curriculum_loss():
 
 
 def test_degenerate_candidates_contribute_zero_value_and_zero_gradient():
-    """The pin: non-finite cost entries contribute ZERO — their values can
-    never change the loss, fully masked spans are worth exactly 0, and no
-    gradient flows from them into t_hat or the axis probabilities."""
+    """The pin: non-finite cost entries contribute no VALUE of their own and
+    no gradient. Since 2026-10-14 (`cost-vector-degenerate-candidates-policy`
+    M1) mass on an axis that is unscoreable at t_hat is RENORMALIZED onto the
+    scoreable axes instead of scoring 0, which rewarded degenerate spans. A
+    row with no scoreable axis at all is still worth exactly 0."""
     # One sample: axis 0 fully degenerate, axis 1 scoreable ONLY at i = 25
     # (cost 7), axis 2 all NaN.
     costs = torch.full((1, 153), float("inf"), dtype=torch.float64)
     costs[0, 25 + 51] = 7.0
     costs[0, 2 * 51:3 * 51] = float("nan")
 
+    # All mass on a masked axis while axis 1 is scoreable at t_hat = 0.5:
+    # renormalized onto axis 1 (cost 7), never the free 0 the old rule gave.
     probs = torch.tensor([[1.0, 0.0, 0.0]])     # mass on the fully masked axis
     t_hat = torch.tensor([0.5])
     assert float(losses.expected_cost_at_offset(probs, costs, t_hat,
-                                                reduction="none")[0]) == 0.0
+                                                reduction="none")[0]) == 7.0
 
     probs = torch.tensor([[0.0, 0.0, 1.0]])     # mass on the all-NaN axis
     assert float(losses.expected_cost_at_offset(probs, costs, t_hat,
-                                                reduction="none")[0]) == 0.0
+                                                reduction="none")[0]) == 7.0
 
     # The one scoreable candidate is read at its exact grid value; the span
     # around it is FLAT (renormalized onto the scoreable neighbour).

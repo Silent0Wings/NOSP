@@ -1,7 +1,7 @@
 # Implementation Plan: Render/Demo Link-Graph Latent Gap (Guard Coverage for Render-Only TUs)
 
 **Feature Name:** `render-demo-link-graph-latent-gap`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (2026-10-14; see Execution log)
 **Target Files:**
 - `CMakeLists.txt` (`NOSP_MODULE_LINK_DEPS` guard at lines 1486-1537, render-only target lists)
 - `src/render/PartitionGizmoVisualizer.cpp` (self-contained render-only TU — documented, not modified unless the guard demands it)
@@ -61,3 +61,12 @@ Three targets compile `src/render/PartitionGizmoVisualizer.cpp` — `nosp_partit
 3. The two pre-existing guard rows are unchanged and still fire (negative test in Stage 3 covers this).
 4. Clean configure, full build and full `ctest` are green after the change; the three render-only targets still link with no spatial sources.
 5. No path cited in the new guard rows is broken.
+
+---
+
+## Execution log (2026-10-14)
+
+- **Why rows alone cannot close this:** `NOSP_MODULE_LINK_DEPS` guards only edges somebody has declared. A row for a call that does not exist yet would be fiction. So the render-only property itself is now checked instead.
+- [x] `guard-rows-for-visualizer-edges` → **documented exemption + enforcement:** `tests/lint/test_render_only_spatial_use.py` (CTest `render_only_spatial_use_lint`, label `lint`). `PartitionGizmoVisualizer.cpp/.hpp` may include no `nosp/spatial` header and reference no `nosp::spatial` name. `PartitionGizmoDemo.cpp` may include only `TraversalKernel.hpp` + `SpatialIndex.hpp` and reference only `Triangle` / `Frustum` / `FrustumPlane` (a POD and in-class inline `Intersects`, verified in `SpatialIndex.hpp:21-24`). `using namespace nosp::spatial` is refused, because it would hide unqualified calls. Seeded violations (extra include, `TriIntersect` call, using-directive) are caught; a mention inside a comment is not. Run against the HEAD demo, the lint reports exactly `includes nosp/spatial/MeshSplitter.hpp`.
+- [x] `demo-meshsplitter-include-audit` → **drop the include:** the demo used only `Triangle`, which `MeshSplitter.hpp` re-exports from `TraversalKernel.hpp`. The include now names `TraversalKernel.hpp` directly; the target still links no spatial `.cpp`.
+- Verification: whole tree builds; `partition_gizmo`, `smoke_nosp_partition_gizmo_demo`, `smoke_nosp_viewer_presets_demo`, `viewer_presets`, `gizmo_role_comments_lint` and the new lint all pass.

@@ -50,6 +50,7 @@ using nosp::render::example::kFibonacciOrbitGraphW;
 using nosp::render::example::kFibonacciOrbitTourW;
 using nosp::render::example::kFibonacciOrbitUnavailableW;
 using nosp::render::example::NamedRect;
+using nosp::render::example::kExampleOverlayCapacity;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Rect;
 using nosp::render::example::Vec3;
@@ -368,7 +369,7 @@ private:
     char graphLabelBuf_[256]{};
     char tourCaptionBuf_[256]{};
     char readoutBuf_[256]{};
-    std::array<NamedRect, 32> overlays_{};
+    std::array<NamedRect, kExampleOverlayCapacity> overlays_{};
     std::size_t overlayCount_ = 0;
 };
 

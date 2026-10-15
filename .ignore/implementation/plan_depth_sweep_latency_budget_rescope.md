@@ -1,7 +1,7 @@
 # Implementation Plan: Re-scope the 50 µs Depth-Sweep Latency Budget
 
 **Feature Name:** `depth-sweep-latency-budget` (re-scope pass)
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (2026-10-14): see `depth_sweep_latency.md` "Real-bunny throughput"
 **Target Files:**
 - `.ignore/implementation/plan_view_aligned_depth_slicing.md` (§1.2 performance goal — the misplaced budget)
 - `.ignore/benchmark_results/depth_sweep_latency.md` (re-measured on the real bunny, N and spread)

@@ -5,7 +5,9 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
+#include <exception>
 #include <limits>
 #include <vector>
 
@@ -130,6 +132,19 @@ struct ViewParameterPredictor::Impl {
     std::vector<const char*> inputNamePtrs;
     std::vector<const char*> outputNamePtrs;
     bool ortReady = false;
+
+    // Pre-bound I/O for the 3-output contract (normal, offset, split_prob):
+    // tensors are created once in Initialize() over these buffers, so Predict()
+    // calls the Run() overload that writes into them and allocates nothing on
+    // the exe side. The buffers live in Impl (heap, stable address) rather than
+    // in the predictor, whose members move with it.
+    std::array<float, kViewParamInputDim> inputBuf{};
+    std::array<float, 3> outNormal{};
+    std::array<float, 1> outOffset{};
+    std::array<float, 1> outProb{};
+    Ort::Value boundInput{ nullptr };
+    std::array<Ort::Value, 3> boundOutputs{ Ort::Value{ nullptr }, Ort::Value{ nullptr }, Ort::Value{ nullptr } };
+    bool ioBound = false;
 #endif
 };
 
@@ -193,8 +208,40 @@ bool ViewParameterPredictor::Initialize(const ViewParameterPredictorConfig& conf
 
             impl_->ortReady = true;
             hasLoadedOnnxModel_ = true;
-        } catch (...) {
+
+            impl_->ioBound = false;
+            if (inCount == 1 && outCount == 3) {
+                const std::array<int64_t, 2> inShape = { 1, static_cast<int64_t>(kViewParamInputDim) };
+                const std::array<int64_t, 2> normalShape = { 1, 3 };
+                const std::array<int64_t, 2> scalarShape = { 1, 1 };
+                impl_->boundInput = Ort::Value::CreateTensor<float>(
+                    *impl_->memoryInfo, impl_->inputBuf.data(), impl_->inputBuf.size(),
+                    inShape.data(), inShape.size());
+                impl_->boundOutputs[0] = Ort::Value::CreateTensor<float>(
+                    *impl_->memoryInfo, impl_->outNormal.data(), impl_->outNormal.size(),
+                    normalShape.data(), normalShape.size());
+                impl_->boundOutputs[1] = Ort::Value::CreateTensor<float>(
+                    *impl_->memoryInfo, impl_->outOffset.data(), impl_->outOffset.size(),
+                    scalarShape.data(), scalarShape.size());
+                impl_->boundOutputs[2] = Ort::Value::CreateTensor<float>(
+                    *impl_->memoryInfo, impl_->outProb.data(), impl_->outProb.size(),
+                    scalarShape.data(), scalarShape.size());
+                impl_->ioBound = true;
+            }
+        } catch (const std::exception& e) {
+            // Never a silent fallback: say why the analytical path is used.
+            std::fprintf(stderr, "ViewParameterPredictor: ONNX load failed for '%s' (%s); "
+                                 "using the analytical PCA proposal\n",
+                         config.onnxModelPath.c_str(), e.what());
             impl_->ortReady = false;
+            impl_->ioBound = false;
+            hasLoadedOnnxModel_ = false;
+        } catch (...) {
+            std::fprintf(stderr, "ViewParameterPredictor: ONNX load failed for '%s' (unknown error); "
+                                 "using the analytical PCA proposal\n",
+                         config.onnxModelPath.c_str());
+            impl_->ortReady = false;
+            impl_->ioBound = false;
             hasLoadedOnnxModel_ = false;
         }
     }
@@ -496,6 +543,27 @@ PredictedSplitPlane ViewParameterPredictor::Predict(
     PredictedSplitPlane split{};
 
 #if HAS_ORT
+    if (impl_ && impl_->ortReady && impl_->ioBound && !config_.useDirectPcaFallback) {
+        // Zero-allocation path: write features into the bound input buffer and
+        // let Run() fill the pre-bound output tensors in place.
+        EncodeFeatures(camera, geom, std::span<float>(impl_->inputBuf.data(), kViewParamInputDim));
+        impl_->session->Run(Ort::RunOptions{ nullptr },
+                            impl_->inputNamePtrs.data(), &impl_->boundInput, 1,
+                            impl_->outputNamePtrs.data(), impl_->boundOutputs.data(),
+                            impl_->boundOutputs.size());
+
+        split.normal = NormalizeSafe({ impl_->outNormal[0], impl_->outNormal[1], impl_->outNormal[2] },
+                                     geom.pcaAxis);
+        split.offset = std::clamp(impl_->outOffset[0], 0.01f, 0.99f);
+        split.splitProbability = std::clamp(impl_->outProb[0], 0.0f, 1.0f);
+        split.shouldSplit = (split.splitProbability >= config_.stopThreshold);
+
+        const auto endTime = std::chrono::steady_clock::now();
+        lastLatencyMs_ = std::chrono::duration<float, std::milli>(endTime - startTime).count();
+        return split;
+    }
+    // Other output layouts (e.g. a single packed output) keep the allocating
+    // Run() overload; only the 3-output contract is pre-bound.
     if (impl_ && impl_->ortReady && !config_.useDirectPcaFallback) {
         EncodeFeatures(camera, geom, std::span<float>(featureScratch_.data(), kViewParamInputDim));
 

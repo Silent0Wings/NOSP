@@ -1,0 +1,13 @@
+cores=14 start=18:12:33
+clean-first build rc=0 420s
+hog pids: 1420 1421 1422 1423 1424 1425 1426 1427 1428 1429 1430 1431 1432 1433
+run 1 (under load) rc=8 wall=343s 99% tests passed, 2 tests failed out of 146
+	 24 - pose_tensor_encoder (Failed)
+	 62 - playground_integrity_selftest (Timeout)           lint
+run 2 (under load) rc=8 wall=344s 99% tests passed, 2 tests failed out of 146
+	 24 - pose_tensor_encoder (Failed)
+	 62 - playground_integrity_selftest (Timeout)           lint
+run 3 (under load) rc=8 wall=342s 99% tests passed, 2 tests failed out of 146
+	 24 - pose_tensor_encoder (Failed)
+	 62 - playground_integrity_selftest (Timeout)           lint
+hogs still alive after kill: 0 end=18:36:52

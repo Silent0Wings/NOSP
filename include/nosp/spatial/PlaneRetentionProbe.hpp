@@ -210,7 +210,13 @@ private:
     [[nodiscard]] PoseScore ScorePoseCore(const Camera3D& camera, std::uint32_t jitterSeed,
                                           PoseScoreScratch& scratch) const;
 
+    /// Throws std::logic_error when the caller's triangles no longer match the
+    /// bytes the cached trees were built from (heuristic-cache-validity-audit):
+    /// the probe refuses instead of tracing stale trees over live geometry.
+    void RequireUnchangedGeometry() const;
+
     std::span<const Triangle> tris_;
+    std::vector<Triangle> snapshot_; ///< Byte copy of tris_ at construction (exact validity key)
     ProbeConfig config_;
     BoundingBox sceneBounds_{};
     FlatBVH sahBvh_;

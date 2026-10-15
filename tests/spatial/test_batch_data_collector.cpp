@@ -581,7 +581,19 @@ void TestCliSmoke() {
         "bin/nosp_datagen.exe", "bin/nosp_datagen",
     };
     fs::path exe;
+    // CTest passes the exact $<TARGET_FILE:nosp_datagen> (test-suite-load-flakiness);
+    // the relative-path probe below remains only for manual runs without it.
+    if (const char* fromCtest = std::getenv("NOSP_DATAGEN_EXE"); fromCtest != nullptr && *fromCtest) {
+        exe = fromCtest;
+        std::error_code ec;
+        if (!fs::exists(exe, ec)) {
+            std::fprintf(stderr, "cli-smoke: NOSP_DATAGEN_EXE=%s does not exist\n", fromCtest);
+            CHECK(false);
+            return;
+        }
+    }
     for (const char* c : candidates) {
+        if (!exe.empty()) break;
         std::error_code ec;
         if (fs::exists(c, ec)) { exe = c; break; }
     }
