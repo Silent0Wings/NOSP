@@ -6,6 +6,7 @@
 
 #include "nosp/camera/PoseSerializer.hpp"
 #include "nosp/camera/OrbitRig.hpp"
+#include "../PerfHarness.hpp"
 
 #include <chrono>
 #include <cstdio>
@@ -211,36 +212,55 @@ void TestJsonMalformedRejected() {
     Cleanup(path);
 }
 
+// perf-budget-tests-serial: throughput floors are asserted only under --perf
+// (pose_serializer_perf, LABELS perf, RUN_SERIAL); see tests/PerfHarness.hpp.
+bool g_perf = false;
+// Formula floors (PerfHarness.hpp), 20 serial --perf runs on 2026-10-15, AC power:
+//   write best-of-5 min/median/max 1.10e7 / 1.24e7 / 1.31e7 poses/s -> 1.098e7 / 3 -> 3.6e6
+//   read  best-of-5 min/median/max 9.79e6 / 1.08e7 / 1.14e7 poses/s -> 9.79e6 / 3 -> 3.2e6
+constexpr double kWriteFloorPosesPerSec = 3600000.0;
+constexpr double kReadFloorPosesPerSec = 3200000.0;
+
 void TestThroughput() {
-    // Acceptance: binary serialization > 1,000,000 poses/second.
     const int n = 200000;
     const auto in = MakePoses(n);
     const fs::path path = fs::temp_directory_path() / "nosp_pose_perf.bin";
+    const int runs = g_perf ? nosp::test::kPerfRuns : 1;
 
-    const auto t0 = std::chrono::steady_clock::now();
-    CHECK(PoseSerializer::WriteBinary(path, in));
-    const auto t1 = std::chrono::steady_clock::now();
-    const double sec = std::chrono::duration<double>(t1 - t0).count();
-    const double rate = double(n) / sec;
+    bool wrote = true;
+    const double writeMs = nosp::test::BestOfMs(runs, [&] { wrote = wrote && PoseSerializer::WriteBinary(path, in); });
+    CHECK(wrote);
+    const double rate = double(n) / (writeMs / 1000.0);
 
     // Read throughput too (same requirement applies to ingestion).
     std::vector<nosp::CameraPoseRecord> out;
-    const auto t2 = std::chrono::steady_clock::now();
-    CHECK(PoseSerializer::ReadBinary(path, out));
-    const auto t3 = std::chrono::steady_clock::now();
-    const double readSec = std::chrono::duration<double>(t3 - t2).count();
-    const double readRate = double(n) / readSec;
+    bool read = true;
+    const double readMs = nosp::test::BestOfMs(runs, [&] { read = read && PoseSerializer::ReadBinary(path, out); });
+    CHECK(read);
+    CHECK(out.size() == static_cast<std::size_t>(n));
+    const double readRate = double(n) / (readMs / 1000.0);
 
-    std::printf("throughput: write %.0f poses/s, read %.0f poses/s\n", rate, readRate);
-    CHECK(rate > 1000000.0);
-    CHECK(readRate > 500000.0);
+    std::printf("throughput%s: write %.0f poses/s, read %.0f poses/s (floors %.0f / %.0f, asserted only under --perf)\n",
+                g_perf ? " [best of 5]" : " [informational]", rate, readRate,
+                kWriteFloorPosesPerSec, kReadFloorPosesPerSec);
+    if (g_perf) {
+        CHECK(rate > kWriteFloorPosesPerSec);
+        CHECK(readRate > kReadFloorPosesPerSec);
+    }
 
     Cleanup(path);
 }
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    g_perf = nosp::test::HasPerfFlag(argc, argv);
+    if (g_perf) {
+        // pose_serializer_perf: timed section only (serial, LABELS perf).
+        TestThroughput();
+        std::printf("%s: %d checks, %d failures (perf mode)\n", g_failures ? "FAILED" : "PASS", g_checks, g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
     // Spec done-when: 4,096 poses round-trip bit-exactly in all 3 formats.
     TestBinaryRoundTrip(4096);
     TestCsvRoundTrip(4096);

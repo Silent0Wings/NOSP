@@ -58,6 +58,7 @@ struct Options {
     std::string splitName;
     float requiredEta = kDefaultRequiredEta;
     float minHeadroomPct = kDefaultMinHeadroomPct;
+    float etaFlatRelTol = 0.0f;  ///< eta-gate-conditioning: 0 = legacy absolute 1e-6 flat guard
     bool allowUnboundForensics = false;
 };
 
@@ -81,6 +82,8 @@ void PrintUsage() {
         "  --out                markdown report path; written even when the gate fails\n"
         "  --required-eta       gate on mean eta (default 0.85)\n"
         "  --min-headroom-pct   headroom filter for population (b) in percent (default 1.0)\n"
+        "  --eta-flat-rel-tol   per-view eta treats a view as flat when C_SAH - C_opt <=\n"
+        "                       max(1e-6, tol * C_SAH) (default 0 = legacy absolute 1e-6)\n"
         "  --split-name         free-text label recorded in the report\n"
         "  --allow-unbound-forensics\n"
         "                       evaluate even when the predictions are not fingerprint-bound to\n"
@@ -134,6 +137,9 @@ int ParseArgs(int argc, char** argv, Options& opts) {
         } else if (arg == "--min-headroom-pct") {
             std::string value;
             if (!takeValue(i, value) || !ParseFloatArg(value, opts.minHeadroomPct)) return 2;
+        } else if (arg == "--eta-flat-rel-tol") {
+            std::string value;
+            if (!takeValue(i, value) || !ParseFloatArg(value, opts.etaFlatRelTol) || opts.etaFlatRelTol < 0.0f) return 2;
         } else if (arg == "--allow-unbound-forensics") {
             opts.allowUnboundForensics = true;
         } else {
@@ -479,10 +485,12 @@ int main(int argc, char** argv) {
     }
 
     HeadroomEvaluator evaluatorA(opts.requiredEta);
+    evaluatorA.SetFlatRelTol(opts.etaFlatRelTol);
     evaluatorA.SetGroundTruth(populationA);
     const HeadroomMetrics metricsA = evaluatorA.Evaluate(predictions);
 
     HeadroomEvaluator evaluatorB(opts.requiredEta);
+    evaluatorB.SetFlatRelTol(opts.etaFlatRelTol);
     evaluatorB.SetGroundTruth(populationB);
     const HeadroomMetrics metricsB = evaluatorB.Evaluate(predictions);
 
@@ -514,6 +522,12 @@ int main(int argc, char** argv) {
     std::vector<OutlierView> outliers;
     std::size_t negativeHeadroomViews = 0;
 
+    // eta-gate-conditioning: per-view costs for the headroom-band table.
+    std::vector<float> condSah, condOpt, condPred, condConst;
+    const int constIdx = baselines.bestConstant.valid
+        ? baselines.bestConstant.axis * 51 + std::clamp(int(std::lround(double(baselines.bestConstant.t) * 50.0)), 0, 50)
+        : -1;
+
     {
         std::unordered_map<std::uint32_t, std::size_t> byId;
         for (std::size_t idx : matchedIndices) byId[records[idx].pose.viewpointId] = idx;
@@ -526,6 +540,11 @@ int main(int argc, char** argv) {
             const float c = r.costVector[axis * 51 + off];
             if (!std::isfinite(c) || !(r.sahCost > 0.0f)) { ++modelNonFinite; continue; }
             modelRatios.push_back(double(c) / double(r.sahCost));
+            condSah.push_back(r.sahCost);
+            condOpt.push_back(r.bestCost);
+            condPred.push_back(c);
+            condConst.push_back(constIdx >= 0 ? r.costVector[std::size_t(constIdx)]
+                                              : std::numeric_limits<float>::quiet_NaN());
 
             const float head = r.sahCost - r.bestCost;
             if (head < -1e-5f) {
@@ -677,6 +696,24 @@ int main(int argc, char** argv) {
                            : "A pose-independent split does at least as well as the model.")
            << "\n\n";
     }
+
+    md << HeadroomEvaluator::FormatEtaConditioning(
+              HeadroomEvaluator::ComputeEtaConditioning(condSah, condOpt, condPred, condConst,
+                                                        opts.etaFlatRelTol))
+       << "\n";
+    md << "Flat-view guard: relative tolerance " << opts.etaFlatRelTol
+       << (opts.etaFlatRelTol > 0.0f ? "" : " (legacy absolute 1e-6)") << "; "
+       << metricsA.flatGuardedCount << " / " << metricsA.totalViews
+       << " population (a) views treated as flat (eta = 1 if C_pred <= C_SAH, else 0)";
+    if (!metricsA.flatGuardedViews.empty()) {
+        md << ". View ids";
+        const std::size_t shown = std::min<std::size_t>(metricsA.flatGuardedViews.size(), 20);
+        for (std::size_t i = 0; i < shown; ++i) md << (i ? ", " : ": ") << metricsA.flatGuardedViews[i];
+        if (metricsA.flatGuardedViews.size() > shown) {
+            md << " (+" << (metricsA.flatGuardedViews.size() - shown) << " more)";
+        }
+    }
+    md << ".\n\n";
 
     md << PopulationMarkdown(titleA, metricsA, opts.requiredEta, /*isGatePopulation=*/true) << "\n\n";
     md << PopulationMarkdown(titleB, metricsB, opts.requiredEta, /*isGatePopulation=*/false) << "\n\n";

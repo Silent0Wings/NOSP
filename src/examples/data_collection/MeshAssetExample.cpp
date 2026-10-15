@@ -40,6 +40,7 @@ using nosp::render::example::MeshAssetBadgeLines;
 using nosp::render::example::MeshAssetModel;
 using nosp::render::example::MeshAssetOverlayRects;
 using nosp::render::example::NamedRect;
+using nosp::render::example::kExampleOverlayCapacity;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Rect;
 using nosp::render::example::ToBox3;
@@ -204,7 +205,7 @@ private:
     char hashBuf_[256]{};
     char countsBuf_[256]{};
     char radiusBuf_[256]{};
-    std::array<NamedRect, 32> overlays_{};
+    std::array<NamedRect, kExampleOverlayCapacity> overlays_{};
     std::size_t overlayCount_ = 0;
 };
 

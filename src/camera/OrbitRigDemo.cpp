@@ -4,18 +4,21 @@
 //   LEFT / RIGHT arrows : cycle the active camera pose
 //   N / P               : next / previous pose (aliases)
 //   R                   : toggle auto radius (vs manual radius)
+//   T                   : cycle layout: scatter -> great circle (30 deg) -> helix
+//                         (OrbitTrajectory; P was taken by previous-pose)
 //   MOUSE               : drag orbit / wheel zoom
 //   ESC                 : quit
 //
 // Shows: Stanford Bunny 3D model, pose markers (spheres), lines from every
 // pose to the center, and the active camera's view with frustum edge lines.
 //
-// Usage: nosp_orbit_demo [--smoke <frames>]
+// Usage: nosp_orbit_demo [--smoke <frames>] [--path scatter|great_circle|helix]
 //   --smoke N  run N frames, then take the clean-exit path (unload model,
 //              CloseWindow) and print "SMOKE OK" to stdout.
 
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/camera/OrbitRig.hpp"
+#include "nosp/camera/OrbitTrajectory.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 
@@ -49,12 +52,22 @@ constexpr std::uint32_t kSeed = 20261001u;
 int main(int argc, char** argv) {
     int smokeFrames = -1;
     const char* smokeShotPath = nullptr;
+    int pathMode = 0; // 0 scatter (OrbitRig), 1 great circle, 2 helix (OrbitTrajectory)
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
         } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
             smokeShotPath = argv[++i];
+        } else if (std::strcmp(argv[i], "--path") == 0 && i + 1 < argc) {
+            const char* v = argv[++i];
+            if (std::strcmp(v, "great_circle") == 0) pathMode = 1;
+            else if (std::strcmp(v, "helix") == 0) pathMode = 2;
+            else if (std::strcmp(v, "scatter") == 0) pathMode = 0;
+            else {
+                std::fprintf(stderr, "OrbitRigDemo: unknown --path '%s'\n", v);
+                return 3;
+            }
         }
     }
 
@@ -91,7 +104,30 @@ int main(int argc, char** argv) {
 
     bool autoRadius = true;
     const int relaxedSteps = params.relaxSteps; // library default (annealed repulsion)
-    std::vector<OrbitPose> poses = OrbitRig::Generate(bounds, params);
+    // One generator for every layout, so the count/radius keys apply to paths too.
+    auto generate = [&]() -> std::vector<OrbitPose> {
+        if (pathMode == 1) {
+            nosp::camera::GreatCircleParams g;
+            g.count = params.count;
+            g.inclinationDeg = 30.0f;
+            g.radius = params.radius;
+            g.fovyDeg = params.fovyDeg;
+            g.fitMargin = params.fitMargin;
+            return nosp::camera::OrbitTrajectory::GreatCircle(bounds, g);
+        }
+        if (pathMode == 2) {
+            nosp::camera::HelixParams h;
+            h.count = params.count;
+            h.turns = 4.0f;
+            h.bandDeg = 75.0f;
+            h.radius = params.radius;
+            h.fovyDeg = params.fovyDeg;
+            h.fitMargin = params.fitMargin;
+            return nosp::camera::OrbitTrajectory::Helix(bounds, h);
+        }
+        return OrbitRig::Generate(bounds, params);
+    };
+    std::vector<OrbitPose> poses = generate();
     if (poses.empty()) {
         std::fprintf(stderr, "OrbitRigDemo: Generate returned no poses\n");
         return 1;
@@ -132,6 +168,10 @@ int main(int argc, char** argv) {
             params.radius = autoRadius ? 0.0f : 4.0f; // manual override = 4 units
             regenerate = true;
         }
+        if (IsKeyPressed(KEY_T)) {
+            pathMode = (pathMode + 1) % 3;
+            regenerate = true;
+        }
         if (IsKeyPressed(KEY_X)) {
             // Raw golden-angle spiral vs the annealed-repulsion layout the
             // datagen uses (design_intent.md §2).
@@ -139,7 +179,7 @@ int main(int argc, char** argv) {
             regenerate = true;
         }
         if (regenerate) {
-            poses = OrbitRig::Generate(bounds, params);
+            poses = generate();
             if (poses.empty()) {
                 // Never return from inside the windowed region: flag the
                 // failure and break so UnloadModel/CloseWindow still run.
@@ -170,6 +210,17 @@ int main(int argc, char** argv) {
             DrawLine3D(poses[i].position, poses[i].target,
                        isActive ? Color{ 255, 120, 0, 180 } : Color{ 180, 180, 180, 60 });
         }
+        // Path layouts: the ordered polyline through consecutive poses (closed
+        // for the great circle). Drawn from the pose vector itself, so nothing
+        // is allocated per frame.
+        if (pathMode != 0) {
+            for (size_t i = 1; i < poses.size(); ++i) {
+                DrawLine3D(poses[i - 1].position, poses[i].position, Color{ 220, 40, 160, 255 });
+            }
+            if (pathMode == 1 && poses.size() > 2) {
+                DrawLine3D(poses.back().position, poses.front().position, Color{ 220, 40, 160, 255 });
+            }
+        }
         DrawFrustumWireframe(pose, params.fovyDeg,
                              static_cast<float>(kScreenW) / static_cast<float>(kScreenH),
                              0.35f, GREEN);
@@ -178,11 +229,13 @@ int main(int argc, char** argv) {
 
         // HUD
         DrawRectangle(0, 0, kScreenW, 100, Color{ 0, 0, 0, 160 });
-        DrawText("OrbitRig Demo  |  LEFT/RIGHT: pose   UP/DOWN (+/-): count   R: radius   X: raw/relaxed   MOUSE: orbit/zoom",
+        DrawText("OrbitRig Demo  |  LEFT/RIGHT: pose   +/-: count   R: radius   X: raw/relaxed   T: layout   MOUSE",
                  10, 8, 18, WHITE);
         DrawText(TextFormat("layout: %s   min spacing %.2f deg   mean NN %.2f deg   min/mean %.3f",
-                            params.relaxSteps > 0 ? TextFormat("relaxed (%d steps)", params.relaxSteps)
-                                                  : "raw Fibonacci spiral",
+                            pathMode == 1   ? "PATH great circle (incl 30 deg)"
+                            : pathMode == 2 ? "PATH helix (4 turns, +/-75 deg)"
+                            : params.relaxSteps > 0 ? TextFormat("relaxed (%d steps)", params.relaxSteps)
+                                                    : "raw Fibonacci spiral",
                             stats.minAngularSpacingDeg, stats.meanNearestNeighbourDeg,
                             stats.meanNearestNeighbourDeg > 0.0
                                 ? stats.minAngularSpacingDeg / stats.meanNearestNeighbourDeg

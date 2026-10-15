@@ -26,8 +26,11 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <new>
 #include <random>
+#include <string_view>
+#include <thread>
 #include <vector>
 
 using nosp::spatial::BruteForceIndex;
@@ -353,8 +356,11 @@ struct SweepResult {
 };
 
 /// Query every frustum on the BruteForce oracle (stored sorted), then on all
-/// four backends; each backend's raw output must already be ascending (§3
-/// contract) and its sorted output must be vector-identical to the oracle's.
+/// four backends; each backend's sorted output must be vector-identical to the
+/// oracle's (the contract: the SET; order is unspecified since
+/// `unordered-query-production`). `ascendingViolations` is still counted and
+/// printed so the report shows which backends emit unordered, but it is not a
+/// failure.
 SweepResult RunSweep(Bundle& b, const std::vector<Frustum>& frusta) {
     SweepResult res;
 
@@ -372,13 +378,7 @@ SweepResult RunSweep(Bundle& b, const std::vector<Frustum>& frusta) {
     for (int bi = 0; bi < kBackendCount; ++bi) {
         for (std::size_t f = 0; f < frusta.size(); ++f) {
             b.backends[bi]->Query(frusta[f], out);
-            if (!IsAscending(out)) {
-                if (++res.ascendingViolations[bi] <= 2) {
-                    std::fprintf(stderr,
-                        "  non-ascending output: backend=%s frustum=%zu (%zu ids)\n",
-                        b.backends[bi]->Name(), f, out.size());
-                }
-            }
+            if (!IsAscending(out)) ++res.ascendingViolations[bi]; // informational
             std::sort(out.begin(), out.end());
             if (out != oracleSets[f]) {
                 if (++res.mismatches[bi] <= 2) {
@@ -481,7 +481,7 @@ void TestFrustumBuilder() {
 // ---------------------------------------------------------------------------
 // T2 — parity: 4 scene presets x 256 seeded orbit frusta x 4 backends.
 // Sorted output must equal the BruteForceIndex oracle exactly; raw output must
-// already be ascending (§3 contract). Coverage: the frustum set is derived
+// not be ascending (order unspecified, see RunSweep). Coverage: the frustum set is derived
 // from the scene box so the oracle returns non-empty AND empty results.
 // ---------------------------------------------------------------------------
 void TestParityRandomScenes() {
@@ -500,12 +500,14 @@ void TestParityRandomScenes() {
         CHECK(res.oracleEmpty > 0);                  // some queries see none
         CHECK(res.oracleAscendingViolations == 0);   // oracle itself ascending
         for (int bi = 0; bi < kBackendCount; ++bi) {
-            CHECK(res.ascendingViolations[bi] == 0);
             CHECK(res.mismatches[bi] == 0);
         }
         std::printf("parity[%s]: oracle nonempty=%d empty=%d, 4 backends x %d "
-                    "frusta exact-match (PASS)\n",
-                    sc.name, res.oracleNonempty, res.oracleEmpty, kFrusta);
+                    "frusta exact-match (PASS); unordered outputs (informational) "
+                    "brute %d grid %d octree %d bvh %d\n",
+                    sc.name, res.oracleNonempty, res.oracleEmpty, kFrusta,
+                    res.ascendingViolations[0], res.ascendingViolations[1],
+                    res.ascendingViolations[2], res.ascendingViolations[3]);
     }
 }
 
@@ -536,7 +538,6 @@ void TestUpdateParity() {
 
         CHECK(res.oracleAscendingViolations == 0);
         for (int bi = 0; bi < kBackendCount; ++bi) {
-            CHECK(res.ascendingViolations[bi] == 0);
             CHECK(res.mismatches[bi] == 0);
         }
         std::printf("update-parity[%s]: %d updates -> 4 backends x %d frusta "
@@ -721,6 +722,309 @@ void TestDegenerate() {
                 "preserved on %d frusta (PASS)\n", kFrusta);
 }
 
+// ---------------------------------------------------------------------------
+// T8 — generation-stamp wrap (runtime-latency-zero-alloc-bridge `stamp-wrap-test`).
+// BVHIndex and UniformGridIndex dedupe on a per-id stamp equal to the current
+// query generation, and emit an id at its first exact test of the query
+// (unordered-query-production). When `++gen` wraps to 0 the stamps must be
+// cleared, or ids stamped by an OLD query whose generation equals the
+// post-wrap one would read as "already tested" and be SKIPPED -- visible ids
+// silently missing. Setup: one real query at gen 1 (a wide frustum, so many
+// ids get stamp 1), then the counter is forced to UINT32_MAX-2 and 5 more
+// queries run: gens UINT32_MAX-1, UINT32_MAX, wrap -> 1, 2, 3. The two
+// pre-wrap queries use the away frustum, which reaches no id, so the gen-1
+// stamps survive to the wrap query; the wrap query is the WIDE frustum, so a
+// missing reset drops every one of them. Every query is oracle-checked.
+// (Before unordered-query-production the failure mode was the opposite --
+// stale ids EMITTED by the ascending sweep -- and the wrap query was the away
+// frustum; the sequence changed with the emit rule, and both versions were
+// mutation-proven.)
+// ---------------------------------------------------------------------------
+void TestStampWrap() {
+    const std::vector<BoundingBox> boxes = MakeUniformScene(4242u, 2000);
+    const BoundingBox sb = SceneBox(boxes);
+    const std::vector<Frustum> frusta =
+        MakeOrbitFrusta(sb, 5150u, kFrusta, FrustumShape::kMixed);
+
+    Bundle b;
+    BuildAll(b, boxes);
+
+    // The frustum the oracle sees the most boxes through.
+    std::vector<std::size_t> out;
+    std::size_t wideIdx = 0;
+    std::size_t wideCount = 0;
+    for (std::size_t i = 0; i < frusta.size(); ++i) {
+        b.brute.Query(frusta[i], out);
+        if (out.size() > wideCount) {
+            wideCount = out.size();
+            wideIdx = i;
+        }
+    }
+    CHECK(wideCount > 0); // precondition: gen 1 stamps real visible ids
+    const Frustum away = MakeAwayFrustum(sb);
+    b.brute.Query(away, out);
+    CHECK(out.empty()); // precondition: the wrap query's oracle is empty
+
+    // Queries after the forced counter: two before the wrap (away: they must
+    // not re-stamp the gen-1 ids -- a first draft that used other frusta here
+    // stayed green under mutation), the wrap itself (wide), and two after it.
+    const Frustum* sequence[5] = { &away, &away, &frusta[wideIdx], &away, &frusta[wideIdx] };
+
+    SpatialIndex* stamped[2] = { &b.grid, &b.bvh };
+    for (SpatialIndex* index : stamped) {
+        index->Query(frusta[wideIdx], out); // gen 1: stamps wideCount ids
+        CHECK(out.size() == wideCount);
+        if (index == &b.grid) b.grid.SetQueryGenerationForTest(0xFFFFFFFFu - 2u);
+        if (index == &b.bvh) b.bvh.SetQueryGenerationForTest(0xFFFFFFFFu - 2u);
+
+        std::vector<std::size_t> oracle;
+        int mismatches = 0;
+        for (int q = 0; q < 5; ++q) {
+            b.brute.Query(*sequence[q], oracle);
+            index->Query(*sequence[q], out);
+            std::sort(out.begin(), out.end());
+            if (out != oracle) {
+                ++mismatches;
+                std::fprintf(stderr,
+                             "FAIL stamp-wrap[%s] query %d: %zu ids vs oracle %zu\n",
+                             index->Name(), q, out.size(), oracle.size());
+            }
+        }
+        CHECK(mismatches == 0);
+        std::printf("stamp-wrap[%s]: gen forced to UINT32_MAX-2, %d/5 queries across the "
+                    "wrap oracle-equal, %zu gen-1 stamps at risk (%s)\n",
+                    index->Name(), 5 - mismatches, wideCount,
+                    mismatches == 0 ? "PASS" : "FAIL");
+    }
+}
+
+// ---------------------------------------------------------------------------
+// T9 — concurrent queries with per-thread QueryScratch
+// (runtime-latency-zero-alloc-bridge `thread-safe-scratch-and-wrap`).
+// 4 threads query ONE grid and ONE BVH at the same time, each through its own
+// prepared scratch, 8 passes over 256 frusta; every result is compared (as a
+// sorted set) to the oracle computed beforehand. Each scratch's generation
+// starts near UINT32_MAX, so every thread also crosses its own wrap
+// mid-run. Also checked: an unprepared scratch, or one prepared for an older
+// build, returns an empty result instead of reading stale stamps.
+// Harness check (2026-10-15, not asserted): the same harness calling the
+// SHARED Query() instead produced 6092 / 6108 / 6095 BVH and 2 / 8 / 9 grid
+// mismatches out of 8192 queries in 3 runs, so the threads do overlap and the
+// zero here is evidence for the scratch path, not an artefact of serial luck.
+// ---------------------------------------------------------------------------
+template <class Index>
+int RunConcurrentScratch(const Index& index, const std::vector<Frustum>& frusta,
+                         const std::vector<std::vector<std::size_t>>& oracle, int threads,
+                         int passes, bool useScratch) {
+    std::vector<int> mismatches(static_cast<std::size_t>(threads), 0);
+    std::vector<std::thread> pool;
+    for (int t = 0; t < threads; ++t) {
+        pool.emplace_back([&, t]() {
+            nosp::spatial::QueryScratch scratch;
+            index.PrepareScratch(scratch);
+            scratch.gen = 0xFFFFFFFFu - 300u * static_cast<std::uint32_t>(t + 1);
+            std::vector<std::size_t> out;
+            out.reserve(4096);
+            for (int p = 0; p < passes; ++p) {
+                for (std::size_t f = 0; f < frusta.size(); ++f) {
+                    if (useScratch) {
+                        index.Query(frusta[f], out, scratch);
+                    } else {
+                        index.Query(frusta[f], out);
+                    }
+                    std::sort(out.begin(), out.end());
+                    if (out != oracle[f]) ++mismatches[static_cast<std::size_t>(t)];
+                }
+            }
+        });
+    }
+    for (std::thread& th : pool) th.join();
+    int total = 0;
+    for (const int m : mismatches) total += m;
+    return total;
+}
+
+void TestConcurrentScratch() {
+    const std::vector<BoundingBox> boxes = MakeUniformScene(9090u, 2000);
+    const std::vector<Frustum> frusta =
+        MakeOrbitFrusta(SceneBox(boxes), 31337u, kFrusta, FrustumShape::kMixed);
+    Bundle b;
+    BuildAll(b, boxes);
+
+    std::vector<std::vector<std::size_t>> oracle(frusta.size());
+    for (std::size_t f = 0; f < frusta.size(); ++f) {
+        b.brute.Query(frusta[f], oracle[f]);
+        std::sort(oracle[f].begin(), oracle[f].end());
+    }
+
+    const int gridMismatch = RunConcurrentScratch(b.grid, frusta, oracle, 4, 8, true);
+    const int bvhMismatch = RunConcurrentScratch(b.bvh, frusta, oracle, 4, 8, true);
+    const int octMismatch = RunConcurrentScratch(b.octree, frusta, oracle, 4, 8, true);
+    CHECK(gridMismatch == 0);
+    CHECK(bvhMismatch == 0);
+    CHECK(octMismatch == 0);
+
+    // Octree Update() keeps the build but changes the tree: a scratch
+    // prepared before it must be refused, and a re-prepared one is correct.
+    {
+        nosp::spatial::QueryScratch before;
+        b.octree.PrepareScratch(before);
+        b.octree.Update(0, boxes[0]); // same box: a refit that still bumps the serial
+        std::vector<std::size_t> o;
+        b.octree.Query(frusta[0], o, before);
+        CHECK(o.empty());
+        b.octree.PrepareScratch(before);
+        b.octree.Query(frusta[0], o, before);
+        std::sort(o.begin(), o.end());
+        CHECK(o == oracle[0]);
+    }
+
+    // Guard: a scratch that was never prepared, or prepared for an older
+    // build, yields nothing (no stale stamps, no out-of-range read).
+    nosp::spatial::QueryScratch blank;
+    std::vector<std::size_t> out;
+    b.bvh.Query(frusta[0], out, blank);
+    CHECK(out.empty());
+    nosp::spatial::QueryScratch old;
+    b.grid.PrepareScratch(old);
+    b.grid.Build(std::span<const BoundingBox>(boxes.data(), boxes.size())); // new build
+    b.grid.Query(frusta[0], out, old);
+    CHECK(out.empty());
+    b.grid.PrepareScratch(old);
+    b.grid.Query(frusta[0], out, old);
+    std::sort(out.begin(), out.end());
+    CHECK(out == oracle[0]);
+
+    std::printf("concurrent-scratch: 4 threads x 8 passes x %d frusta (each thread crossing "
+                "its own gen wrap): grid %d, BVH %d, octree %d mismatches; stale/unprepared "
+                "scratch -> empty (%s)\n",
+                kFrusta, gridMismatch, bvhMismatch, octMismatch,
+                (gridMismatch == 0 && bvhMismatch == 0 && octMismatch == 0) ? "PASS" : "FAIL");
+}
+
+// ---------------------------------------------------------------------------
+// T10 — hostile boxes and an infinite far plane (robust-frustum-coherency,
+// degenerate half). Probe phase: reports per backend whether Build survives and
+// whether Query stays oracle-equal when the scene contains NaN, inverted
+// (min > max) and infinite boxes, and when the far plane distance is +inf.
+// ---------------------------------------------------------------------------
+void TestHostileBoxes() {
+    const float qnan = std::numeric_limits<float>::quiet_NaN();
+    const float inf = std::numeric_limits<float>::infinity();
+    const std::vector<BoundingBox> clean = MakeUniformScene(7171u, 500);
+    const BoundingBox sb = SceneBox(clean);
+    std::vector<Frustum> frusta = MakeOrbitFrusta(sb, 4545u, 64, FrustumShape::kMixed);
+    const std::size_t finiteCount = frusta.size();
+    for (std::size_t i = 0; i < finiteCount; ++i) {
+        Frustum f = frusta[i];
+        f.planes[5].distance = inf; // infinite far plane
+        frusta.push_back(f);
+    }
+
+    struct Kind {
+        const char* name;
+        void (*apply)(std::vector<BoundingBox>&, float, float);
+    };
+    const Kind kinds[] = {
+        { "none", [](std::vector<BoundingBox>&, float, float) {} },
+        { "one-nan-coord", [](std::vector<BoundingBox>& v, float n, float) { v[10].min.x = n; } },
+        { "all-nan", [](std::vector<BoundingBox>& v, float n, float) {
+              v[20].min = { n, n, n };
+              v[20].max = { n, n, n };
+          } },
+        { "inverted", [](std::vector<BoundingBox>& v, float, float) { std::swap(v[30].min, v[30].max); } },
+        { "inf-extent", [](std::vector<BoundingBox>& v, float, float i) { v[40].max.x = i; } },
+    };
+
+    for (const Kind& kind : kinds) {
+        std::vector<BoundingBox> boxes = clean;
+        kind.apply(boxes, qnan, inf);
+        BruteForceIndex brute;
+        brute.Build(std::span<const BoundingBox>(boxes.data(), boxes.size()));
+        UniformGridIndex grid;
+        OctreeIndex octree;
+        BVHIndex bvh;
+        SpatialIndex* backends[3] = { &grid, &octree, &bvh };
+        std::printf("hostile[%s]:", kind.name);
+        for (SpatialIndex* index : backends) {
+            int mismatches = 0;
+            const char* outcome = "ok";
+            try {
+                index->Build(std::span<const BoundingBox>(boxes.data(), boxes.size()));
+                std::vector<std::size_t> oracle;
+                std::vector<std::size_t> out;
+                for (const Frustum& fr : frusta) {
+                    brute.Query(fr, oracle);
+                    std::sort(oracle.begin(), oracle.end());
+                    index->Query(fr, out);
+                    std::sort(out.begin(), out.end());
+                    if (out != oracle) ++mismatches;
+                }
+            } catch (const std::exception& e) {
+                outcome = "THREW";
+                std::printf(" [%.20s threw: %.60s]", index->Name(), e.what());
+            }
+            std::printf(" %.12s=%s/%d", index->Name(), outcome, mismatches);
+            CHECK(std::string_view(outcome) == "ok"); // degenerate inputs never throw
+            CHECK(mismatches == 0);
+        }
+        std::printf("  (of %zu frusta, half far=+inf)\n", frusta.size());
+    }
+
+    // Semantics pinned on the oracle: a NaN box is never visible (it has no
+    // position); an infinite box is visible from some view.
+    std::vector<BoundingBox> boxes = clean;
+    boxes[20].min = { qnan, qnan, qnan };
+    boxes[20].max = { qnan, qnan, qnan };
+    boxes[40].max.x = inf;
+    BruteForceIndex brute;
+    brute.Build(std::span<const BoundingBox>(boxes.data(), boxes.size()));
+    int nanSeen = 0;
+    int infSeen = 0;
+    std::vector<std::size_t> out;
+    for (const Frustum& fr : frusta) {
+        brute.Query(fr, out);
+        for (const std::size_t id : out) {
+            if (id == 20) ++nanSeen;
+            if (id == 40) ++infSeen;
+        }
+    }
+    CHECK(nanSeen == 0);
+    CHECK(infSeen > 0);
+
+    // Update into and out of a hostile box goes through the rebuild path and
+    // keeps parity on every backend.
+    UniformGridIndex grid;
+    OctreeIndex octree;
+    BVHIndex bvh;
+    SpatialIndex* backends[3] = { &grid, &octree, &bvh };
+    for (SpatialIndex* index : backends) {
+        index->Build(std::span<const BoundingBox>(clean.data(), clean.size()));
+        std::vector<BoundingBox> cur = clean;
+        const BoundingBox hostile[3] = { boxes[20], boxes[40], clean[5] };
+        int mism = 0;
+        for (const BoundingBox& h : hostile) {
+            cur[5] = h;
+            index->Update(5, h);
+            brute.Build(std::span<const BoundingBox>(cur.data(), cur.size()));
+            std::vector<std::size_t> o1;
+            std::vector<std::size_t> o2;
+            for (const Frustum& fr : frusta) {
+                brute.Query(fr, o1);
+                index->Query(fr, o2);
+                std::sort(o1.begin(), o1.end());
+                std::sort(o2.begin(), o2.end());
+                if (o1 != o2) ++mism;
+            }
+        }
+        CHECK(mism == 0);
+        std::printf("hostile-update[%.12s]: NaN -> inf -> finite on id 5, %d mismatches\n",
+                    index->Name(), mism);
+    }
+    std::printf("hostile-semantics: NaN box visible on %d views (must be 0), inf box on %d\n",
+                nanSeen, infSeen);
+}
+
 } // namespace
 
 int main() {
@@ -734,6 +1038,9 @@ int main() {
     TestMemoryAccounting();   // T5
     TestNameMetadata();       // T6
     TestDegenerate();         // T7
+    TestStampWrap();          // T8
+    TestConcurrentScratch();  // T9
+    TestHostileBoxes();       // T10
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

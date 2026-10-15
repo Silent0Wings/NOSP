@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include <numeric>
 #include <stdexcept>
+#include <type_traits>
 
 namespace nosp::spatial {
 namespace {
@@ -207,8 +209,21 @@ AnchorRetention AggregateAnchorRetention(std::uint32_t anchorId,
     return out;
 }
 
+static_assert(std::is_trivially_copyable_v<Triangle> && sizeof(Triangle) == 9 * sizeof(float),
+              "RequireUnchangedGeometry compares Triangle bytes; it must have no padding");
+
+void PlaneRetentionProbe::RequireUnchangedGeometry() const {
+    if (tris_.size() != snapshot_.size() ||
+        (!tris_.empty() &&
+         std::memcmp(tris_.data(), snapshot_.data(), tris_.size_bytes()) != 0)) {
+        throw std::logic_error("PlaneRetentionProbe: the triangles changed after construction; "
+                               "the cached trees are stale. Rebuild the probe.");
+    }
+}
+
 PlaneRetentionProbe::PlaneRetentionProbe(std::span<const Triangle> tris, const ProbeConfig& config)
-    : tris_(tris), config_(config), sceneBounds_(OptimalSliceEvaluator::ComputeSceneBounds(tris)) {
+    : tris_(tris), snapshot_(tris.begin(), tris.end()), config_(config),
+      sceneBounds_(OptimalSliceEvaluator::ComputeSceneBounds(tris)) {
     if (tris_.empty()) {
         return;
     }
@@ -328,6 +343,7 @@ AnchorRetention PlaneRetentionProbe::ProbeAnchor(const Camera3D& anchor,
                                                  std::uint32_t anchorId,
                                                  std::span<RetentionSample> samplesOut,
                                                  ProbeScratch& scratch) const {
+    RequireUnchangedGeometry();
     const auto& nc = config_.neighborhood;
     const std::uint32_t total = camera::NeighborCount(nc);
     if (samplesOut.size() < total) {
@@ -390,6 +406,7 @@ AnchorRetention PlaneRetentionProbe::ProbeAnchor(const Camera3D& anchor,
 }
 
 PoseScore PlaneRetentionProbe::ScorePose(const Camera3D& camera, PoseScoreScratch& scratch) const {
+    RequireUnchangedGeometry();
     if (tris_.empty()) {
         throw std::invalid_argument("PlaneRetentionProbe::ScorePose: empty mesh");
     }
@@ -401,6 +418,7 @@ PoseScore PlaneRetentionProbe::ScorePose(const Camera3D& camera, PoseScoreScratc
 
 double PlaneRetentionProbe::TraceHeld(const FlatBVH& heldBvh, std::span<const Ray> rays,
                                       std::span<RayHit> hits) const {
+    RequireUnchangedGeometry();
     if (hits.size() < rays.size()) {
         throw std::invalid_argument("PlaneRetentionProbe::TraceHeld: hits buffer smaller than rays");
     }
@@ -415,6 +433,7 @@ double PlaneRetentionProbe::TraceHeld(const FlatBVH& heldBvh, std::span<const Ra
 
 bool PlaneRetentionProbe::BuildHeldTree(const SplitPlane& plane, FlatBVH& out,
                                         PoseScoreScratch& scratch) const {
+    RequireUnchangedGeometry();
     if (tris_.empty()) {
         out.nodes.clear();
         out.primIndices.clear();

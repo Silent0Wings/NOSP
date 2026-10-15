@@ -321,13 +321,16 @@ void TestVerifyCliContract() {
     config.title = "E03 Camera Rays";
     config.exampleId = "e03_camera_rays";
     char arg0[] = "nosp_ex_camera_rays";
-    char arg1[] = "--verify";
+    // --verify-all-levels, matching CTest's verify_nosp_ex_camera_rays.
+    char arg1[] = "--verify-all-levels";
     char* argv[] = { arg0, arg1 };
     std::ostringstream out;
     std::ostringstream err;
     const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
     CHECK_EQ(rc, ExampleShell::kExitOk);
     CHECK(out.str().find("VERIFY OK") != std::string::npos);
+    // Pinned P/F/A (example-pfa-counts-pinned-all `pin-e03-e11`), measured 2026-10-15.
+    CHECK(out.str().find("VERIFY OK (272 steps, 2720 checks: 2720 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
     if (rc != ExampleShell::kExitOk) {
         std::fprintf(stderr, "verify stdout:\n%s\nverify stderr:\n%s\n", out.str().c_str(),
                      err.str().c_str());

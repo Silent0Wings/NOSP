@@ -127,6 +127,36 @@ void TestRebuildRateLimiting() {
     CHECK(stabilizer.GetTelemetry().rebuildCount == 2);
 }
 
+/// heuristic-cache-validity-audit, adversarial: a rate-limited change must be
+/// deferred, not dropped. After a suppressed change the stabilizer already
+/// reports the new split; if no further change arrives, the caller's built
+/// structure would otherwise stay on the old split forever while
+/// outStabilizedSplit says otherwise.
+/// Red-proved 2026-10-14 against the pre-fix code: the t = 0.11 s frame
+/// returned false (see plan_heuristic_cache_validity_audit.md).
+void TestSuppressedRebuildIsDeferredNotDropped() {
+    SplitStabilizerConfig cfg{
+        .offsetEmaAlpha = 1.0f,
+        .offsetDeadband = 0.01f,
+        .maxRebuildsPerSec = 10 // Max 1 rebuild every 100ms
+    };
+    SplitStabilizer stabilizer(cfg);
+
+    SpatialSplit out{};
+    CHECK(stabilizer.Filter(SpatialSplit{ .axis = 0, .offset = 0.1f }, 0.9f, 0.0, out));
+    // Change inside the interval: suppressed, but already reported as active.
+    CHECK(!stabilizer.Filter(SpatialSplit{ .axis = 0, .offset = 0.3f }, 0.9f, 0.02, out));
+    CHECK_NEAR(out.offset, 0.3f, 1e-6f);
+    // Still inside the interval, no new change: no rebuild yet.
+    CHECK(!stabilizer.Filter(SpatialSplit{ .axis = 0, .offset = 0.3f }, 0.9f, 0.05, out));
+    // Interval elapsed, prediction unchanged: the owed rebuild must fire now.
+    CHECK(stabilizer.Filter(SpatialSplit{ .axis = 0, .offset = 0.3f }, 0.9f, 0.11, out));
+    CHECK_NEAR(out.offset, 0.3f, 1e-6f);
+    // ...exactly once.
+    CHECK(!stabilizer.Filter(SpatialSplit{ .axis = 0, .offset = 0.3f }, 0.9f, 0.25, out));
+    CHECK(stabilizer.GetTelemetry().rebuildCount == 2);
+}
+
 } // namespace
 
 int main() {
@@ -135,6 +165,7 @@ int main() {
     TestAxisHysteresis();
     TestOffsetSmoothingAndDeadband();
     TestRebuildRateLimiting();
+    TestSuppressedRebuildIsDeferredNotDropped();
 
     std::printf("Summary: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

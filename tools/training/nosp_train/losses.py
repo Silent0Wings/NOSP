@@ -281,7 +281,16 @@ def expected_cost_at_offset_numpy(pred_axis_probs: np.ndarray,
     one = np.where(m_lo, c_lo, c_hi)
     per_axis = np.where(m_lo & m_hi, plain, np.where(m_lo | m_hi, one, 0.0))
 
-    e_c = (p * per_axis).sum(axis=1)
+    # RENORMALIZED masking, identical to the torch term (see its comment).
+    valid = (m_lo | m_hi).astype(np.float64)
+    num = (p * per_axis).sum(axis=1)
+    den = (p * valid).sum(axis=1)
+    all_valid = valid.min(axis=1) > 0
+    n_valid = valid.sum(axis=1)
+    uniform = (per_axis * valid).sum(axis=1) / np.where(n_valid > 0, n_valid, 1.0)
+    e_c = np.where(all_valid, num,
+                   np.where(den > 0, num / np.where(den > 0, den, 1.0),
+                            np.where(n_valid > 0, uniform, 0.0)))
 
     if c_best is not None:
         best = np.asarray(c_best, dtype=np.float64).reshape(-1)
@@ -291,6 +300,20 @@ def expected_cost_at_offset_numpy(pred_axis_probs: np.ndarray,
         e_c = e_c / best
 
     return _reduce(e_c, reduction)
+
+
+def fully_masked_rows(costs: np.ndarray, t_hat: np.ndarray) -> int:
+    """Rows where no axis is scoreable at t_hat: `expected_cost_at_offset`
+    gives them 0 and no gradient, so callers report this count."""
+    c = _validate_costs(costs).reshape(-1, AXIS_COUNT, STEPS_PER_AXIS + 1)
+    t = np.clip(np.asarray(t_hat, dtype=np.float64).reshape(-1), 0.0, 1.0)
+    lo = np.floor(t * STEPS_PER_AXIS).astype(np.int64).clip(0, STEPS_PER_AXIS)
+    hi = np.minimum(lo + 1, STEPS_PER_AXIS)
+    rows = np.arange(c.shape[0])[:, None]
+    ax = np.arange(AXIS_COUNT)[None, :]
+    finite = np.isfinite(c)
+    scoreable = finite[rows, ax, lo[:, None]] | finite[rows, ax, hi[:, None]]
+    return int((~scoreable.any(axis=1)).sum())
 
 
 # ---------------------------------------------------------------------------
@@ -450,7 +473,18 @@ def expected_cost_at_offset(pred_axis_probs: "torch.Tensor",
       * exactly one scoreable -> the weights renormalize over it, so the span
         is FLAT at that neighbour's cost (the degenerate entry contributes no
         value and no derivative);
-      * neither scoreable -> the span contributes NOTHING (fully masked).
+      * neither scoreable -> the axis is unscoreable at t_hat. Its mass is
+        REMOVED and the expectation is renormalized over the scoreable axes
+        (2026-10-14, `cost-vector-degenerate-candidates-policy` M1); scoring it
+        as 0 cost rewarded mass on degenerate spans. A row with no scoreable
+        axis at all contributes 0 (see `fully_masked_rows`).
+
+    The two policies in this module, and why they differ: this TRAINING term
+    treats a degenerate candidate as UNATTAINABLE (excluded, mass
+    renormalized), while the frozen METRICS primitives
+    (`interpolated_offset_cost`, `expected_cost_loss`) treat it as PENALIZED
+    (capped at 10x max-finite), so a prediction on a degenerate split always
+    scores worse than any real one in reports.
 
     This replaces the older synthetic-penalty policy (cap +inf at
     10x max-finite) in this term: a degenerate candidate is "not scored", not
@@ -508,7 +542,27 @@ def expected_cost_at_offset(pred_axis_probs: "torch.Tensor",
     per_axis = torch.where(both, plain,
                            torch.where(m_lo | m_hi, one, torch.zeros_like(plain)))
 
-    e_c = (p * per_axis).sum(dim=1)
+    # RENORMALIZED masking (cost-vector-degenerate-candidates-policy, M1): an
+    # axis unscoreable at t_hat is removed from the expectation and the axis
+    # mass is renormalized over the scoreable axes, E[C] = sum p*m*c / sum p*m.
+    # The earlier rule scored such an axis as 0 cost, so on the bunny (Z
+    # degenerate for t <= 0.22, Y for t >= 0.88, inside the head's band) E[C]
+    # was minimized by moving mass onto a degenerate span (E[C]/C_best = 0).
+    # Rows with no masked axis keep the old arithmetic bit-for-bit (no division).
+    valid = (m_lo | m_hi).to(p.dtype)
+    num = (p * per_axis).sum(dim=1)
+    den = (p * valid).sum(dim=1)
+    all_valid = valid.min(dim=1).values > 0
+    safe_den = torch.where(den > 0, den, torch.ones_like(den))
+    # All mass on masked axes (den == 0, e.g. fp32 softmax underflow) must not
+    # score 0 either: fall back to the uniform mean over the scoreable axes (the
+    # limit of equal tiny masses). Only a row with NO scoreable axis
+    # contributes 0 (and 0 gradient); count those with `fully_masked_rows`.
+    n_valid = valid.sum(dim=1)
+    uniform = (per_axis * valid).sum(dim=1) / torch.where(n_valid > 0, n_valid, torch.ones_like(n_valid))
+    e_c = torch.where(all_valid, num,
+                      torch.where(den > 0, num / safe_den,
+                                  torch.where(n_valid > 0, uniform, torch.zeros_like(num))))
 
     if c_best is not None:
         best = c_best.reshape(-1).to(dtype=e_c.dtype, device=e_c.device)

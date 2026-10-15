@@ -16,6 +16,7 @@ void SplitStabilizer::Reset() noexcept {
     candidateAxisFrames_ = 0;
     lastRebuildTimeSec_ = -1.0;
     isInitialized_ = false;
+    pendingRebuild_ = false;
 }
 
 bool SplitStabilizer::Filter(const SpatialSplit& rawSplit,
@@ -68,19 +69,23 @@ bool SplitStabilizer::Filter(const SpatialSplit& rawSplit,
         offsetChanged = true;
     }
 
-    // 3. Rebuild Frequency Rate Limiter
-    if (axisChanged || offsetChanged) {
+    // 3. Rebuild Frequency Rate Limiter (a suppressed change stays pending)
+    if (axisChanged || offsetChanged || pendingRebuild_) {
         const double minInterval = (config_.maxRebuildsPerSec > 0)
             ? (1.0 / static_cast<double>(config_.maxRebuildsPerSec))
             : 0.0;
 
         if (currentTimeSec - lastRebuildTimeSec_ >= minInterval || lastRebuildTimeSec_ < 0.0) {
             lastRebuildTimeSec_ = currentTimeSec;
+            pendingRebuild_ = false;
             telemetry_.rebuildCount++;
             outStabilizedSplit = activeSplit_;
             return true;
         } else {
-            telemetry_.suppressedRebuildCount++;
+            if (axisChanged || offsetChanged) {
+                telemetry_.suppressedRebuildCount++;
+            }
+            pendingRebuild_ = true;
             outStabilizedSplit = activeSplit_;
             return false;
         }

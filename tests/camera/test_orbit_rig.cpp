@@ -5,10 +5,13 @@
 // check fails. Warnings on stderr from expected-validation tests are intentional.
 
 #include "nosp/camera/OrbitRig.hpp"
+#include "../PerfHarness.hpp"
 
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <vector>
@@ -455,32 +458,43 @@ void TestNoRingCollinearity() {
     }
 }
 
+// perf-budget-tests-serial: budgets are asserted only under `--perf`
+// (CTest `orbit_rig_perf`, LABELS perf, RUN_SERIAL); see tests/PerfHarness.hpp.
+bool g_perf = false;
+// Formula budgets (PerfHarness.hpp), 20 serial --perf runs on 2026-10-15, AC power:
+//   relax 5k best-of-5 min/median/max 139.2 / 145.6 / 151.5 ms -> 3 x 151.5 -> 460 ms
+//   raw 10k  best-of-5 min/median/max 0.379 / 0.406 / 1.002 ms -> 3 x 1.002 -> 3.1 ms
+// (The 2026-10-14 battery-throttled run measured ~3x slower: 448.7 / 2.25 ms max.)
+constexpr double kRelax5kBudgetMs = 460.0;
+constexpr double kRaw10kBudgetMs = 3.1;
+
 void TestRelaxPerformance() {
     // The datagen relaxes a 5,000-view orbit (default 50 steps); the grid-accelerated kernel
     // must keep that interactive for every viewer that regenerates the orbit.
-    const auto t0 = std::chrono::steady_clock::now();
-    const auto poses = OrbitRig::Generate(UnitBounds(), RelaxParams(5000, 50));
-    const auto t1 = std::chrono::steady_clock::now();
-    const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
-    CHECK(poses.size() == 5000);
-    std::printf("perf: 5k relaxed poses (50 steps) in %.1f ms\n", ms);
-    CHECK(ms < 2000.0);
+    std::size_t count = 0;
+    const double ms = nosp::test::BestOfMs(g_perf ? nosp::test::kPerfRuns : 1, [&] {
+        count = OrbitRig::Generate(UnitBounds(), RelaxParams(5000, 50)).size();
+    });
+    CHECK(count == 5000);
+    std::printf("perf%s: 5k relaxed poses (50 steps) in %.1f ms (budget %.0f ms, asserted only under --perf)\n",
+                g_perf ? " [best of 5]" : " [informational]", ms, kRelax5kBudgetMs);
+    if (g_perf) CHECK(ms < kRelax5kBudgetMs);
 }
 
 void TestPerformance() {
-    // Acceptance: 10k poses under 5 ms (generous bound to avoid CI flake).
-    // Measures the raw spiral generator; relaxation has its own budget in
+    // Raw spiral generator (no relaxation); relaxation has its own budget in
     // TestRelaxPerformance.
     OrbitParams p;
     p.count = 10000;
     p.relaxSteps = 0;
-    const auto t0 = std::chrono::steady_clock::now();
-    const auto poses = OrbitRig::Generate(UnitBounds(), p);
-    const auto t1 = std::chrono::steady_clock::now();
-    const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
-    CHECK(poses.size() == 10000);
-    std::printf("perf: 10k poses in %.3f ms\n", ms);
-    CHECK(ms < 5.0);
+    std::size_t count = 0;
+    const double ms = nosp::test::BestOfMs(g_perf ? nosp::test::kPerfRuns : 1, [&] {
+        count = OrbitRig::Generate(UnitBounds(), p).size();
+    });
+    CHECK(count == 10000);
+    std::printf("perf%s: 10k poses in %.3f ms (budget %.1f ms, asserted only under --perf)\n",
+                g_perf ? " [best of 5]" : " [informational]", ms, kRaw10kBudgetMs);
+    if (g_perf) CHECK(ms < kRaw10kBudgetMs);
 }
 
 // --- multi-distance-orbit-sampling (plan_multi_distance_orbit_sampling.md §5) -----
@@ -677,9 +691,73 @@ void TestBadScaleLists() {
     CHECK(OrbitRig::Generate(UnitBounds(), invRange).empty());
 }
 
+/// `sampling-stats-shells-footgun` (test sampling_stats_unique_directions):
+/// Shells mode replays one direction set per scale, so the stats of a Shells
+/// result must equal the stats of that direction set alone (Fixed mode), not
+/// collapse to a min spacing of ~0 from comparing a direction with its own
+/// copy on another shell. Red-proved 2026-10-14 against the pre-fix code.
+void TestSamplingStatsUniqueDirections() {
+    OrbitParams fixed;
+    fixed.count = 64;
+    OrbitParams shells = fixed;
+    shells.radiusMode = RadiusMode::Shells;
+    shells.radiusScales = { 0.4f, 1.0f, 2.0f, 8.0f };
+    const auto a = OrbitRig::ComputeSamplingStats(OrbitRig::Generate(UnitBounds(), fixed));
+    const auto b = OrbitRig::ComputeSamplingStats(OrbitRig::Generate(UnitBounds(), shells));
+    CHECK(a.minAngularSpacingDeg > 1.0);  // control: a real 64-direction spacing
+    // Directions are measured from float positions, and shell 0 (scale 0.4)
+    // rounds differently from the Fixed radius: equal to rounding, not bitwise.
+    CHECK(std::fabs(b.minAngularSpacingDeg - a.minAngularSpacingDeg) < 1e-3);
+    CHECK(std::fabs(b.meanNearestNeighbourDeg - a.meanNearestNeighbourDeg) < 1e-3);
+    CHECK(std::fabs(b.cvNearestNeighbour - a.cvNearestNeighbour) < 1e-4);
+}
+
+/// orbit-repulsion-relaxation, `default-50-seed-stability`: opt-in measurement
+/// (NOSP_ORBIT_SEED_SWEEP=1). Same bounds and metrics as
+/// .ignore/benchmark_results/orbit_relaxation_stats.md, across 3 relax seeds.
+/// Hard check: relaxation never lowers min NN below the raw Fibonacci seed.
+void MeasureRelaxSeedStability() {
+    const char* env = std::getenv("NOSP_ORBIT_SEED_SWEEP");
+    if (env == nullptr || std::strcmp(env, "1") != 0) return;
+    const std::uint64_t seeds[] = { 1337u, 7u, 2027u };
+    const int steps[] = { 0, 50, 75, 100 };
+    const int counts[] = { 256, 1024, 4096 };
+    std::printf("seed-sweep: N | relaxSeed | relaxSteps | min NN deg | mean NN deg | min/mean | NN CV | ms\n");
+    for (int n : counts) {
+        for (std::uint64_t seed : seeds) {
+            double rawMin = 0.0;
+            for (int k : steps) {
+                OrbitParams p;
+                p.count = n;
+                p.relaxSteps = k;
+                p.relaxSeed = seed;
+                const auto t0 = std::chrono::steady_clock::now();
+                const auto poses = OrbitRig::Generate(UnitBounds(), p);
+                const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+                const auto st = OrbitRig::ComputeSamplingStats(poses);
+                if (k == 0) rawMin = st.minAngularSpacingDeg;
+                else CHECK(st.minAngularSpacingDeg >= rawMin);
+                std::printf("seed-sweep: %d | %llu | %d | %.3f | %.3f | %.4f | %.4f | %.1f\n", n,
+                            static_cast<unsigned long long>(seed), k, st.minAngularSpacingDeg,
+                            st.meanNearestNeighbourDeg, st.minAngularSpacingDeg / st.meanNearestNeighbourDeg,
+                            st.cvNearestNeighbour, ms);
+            }
+        }
+    }
+}
+
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    g_perf = nosp::test::HasPerfFlag(argc, argv);
+    if (g_perf) {
+        // orbit_rig_perf: timed sections only (serial, LABELS perf).
+        TestRelaxPerformance();
+        TestPerformance();
+        std::printf("%s: %d checks, %d failures (perf mode)\n", g_failures ? "FAILED" : "PASS", g_checks, g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
+    MeasureRelaxSeedStability();
     TestCount();
     TestRadius();
     TestDeterminism();
@@ -703,6 +781,7 @@ int main() {
 
     TestFixedModeUnchanged();
     TestShellsShareDirections();
+    TestSamplingStatsUniqueDirections();
     TestShellRadiiExact();
     TestLogUniformCoverage();
     TestDeterministicAllModes();

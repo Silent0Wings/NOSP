@@ -21,7 +21,7 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/PartitionGizmoVisualizer.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
-#include "nosp/spatial/MeshSplitter.hpp"
+#include "nosp/spatial/TraversalKernel.hpp" // Triangle only (POD); this target links no spatial .cpp
 #include "nosp/spatial/SpatialIndex.hpp" // Frustum (header-only)
 
 #include "raylib.h"

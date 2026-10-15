@@ -35,6 +35,15 @@
 // in SpatialIndex.hpp — the per-backend headers this file used to include
 // (nosp/spatial/BruteForceIndex.hpp etc.) never existed and broke the
 // NOSP_BUILD_BENCHMARKS=ON compile.
+#include "nosp/camera/OrbitRig.hpp"
+#include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/neural/OnnxRuntimeBridge.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
+#include "nosp/render/MeshAsset.hpp"
+#include "nosp/spatial/MeshSplitter.hpp"
+#include "nosp/spatial/OptimalSliceEvaluator.hpp"
+#include "nosp/spatial/SplitConstrainedBuilder.hpp"
+#include "nosp/spatial/ViewAlignedSplitter.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
 #include "nosp/spatial/PCAOrientedIndex.hpp"
 #include "nosp/spatial/TinyBVHIndex.hpp"
@@ -43,6 +52,9 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
+#include <numeric>
+#include <chrono>
 #include <memory>
 #include <string>
 #include <vector>
@@ -428,10 +440,360 @@ NOSP_BENCHMARK_SPATIAL_CASES(IndexiconRTreeFixture);
 
 #undef NOSP_BENCHMARK_SPATIAL_CASES
 
+// Latency of the 153-candidate forced-split sweep (3 axes x 51 offsets, one
+// reused arena), the figure split_constrained_builder's ctest used to assert
+// as a wall-clock budget (test-suite-load-flakiness, `gate-split`). Owned here,
+// headless and on demand, on the canonical bunny; the ctest keeps only the
+// machine-independent checks. A missing asset is reported, never a pass.
+void BM_ForcedSplitSweep153_Bunny(::benchmark::State& state) {
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    if (!mesh.ok) {
+        state.SkipWithError("SKIPPED (asset missing: external/3d/bunny.obj.txt)");
+        return;
+    }
+    const std::vector<Triangle>& tris = mesh.mesh.triangles;
+    BoundingBox box{ tris.front().v0, tris.front().v0 };
+    for (const Triangle& t : tris) {
+        for (const Vector3& v : { t.v0, t.v1, t.v2 }) {
+            box.min = { std::min(box.min.x, v.x), std::min(box.min.y, v.y), std::min(box.min.z, v.z) };
+            box.max = { std::max(box.max.x, v.x), std::max(box.max.y, v.y), std::max(box.max.z, v.z) };
+        }
+    }
+    const BuildConfig cfg{};
+    std::size_t nodes = 0;
+    for (auto _ : state) {
+        BuildArena arena;  // one arena reused across the 153 builds, as in the ctest
+        nodes = 0;
+        for (int k = 0; k <= 50; ++k) {
+            const float t = static_cast<float>(k) / 50.0f;
+            for (int axis = 0; axis < 3; ++axis) {
+                const FlatBVH bvh = SplitConstrainedBuilder::BuildWithSplit(
+                    tris, SplitPlane::AxisAligned(axis, box, t), cfg, arena);
+                nodes += bvh.nodes.size();
+            }
+        }
+        ::benchmark::DoNotOptimize(nodes);
+    }
+    state.counters["triangles"] = static_cast<double>(tris.size());
+    state.counters["nodes_per_sweep"] = static_cast<double>(nodes);
+}
+BENCHMARK(BM_ForcedSplitSweep153_Bunny)->Unit(::benchmark::kMillisecond);
+
+// depth-sweep-cache-perf-recheck: the 19-candidate view-depth sweep on the
+// bunny, scored through the evaluator's own fixed-plane scorer (classify +
+// validate + BuildWithSplit + trace 64x64 rays per candidate).
+//   arg 0: cache-eligible, the same span every candidate (prim-record hits);
+//   arg 1: cache-ineligible, alternating the span with a reversed-order copy
+//          of the SAME triangles: identical work, but every lookup misses
+//          (the key is the byte content; memcmp exits at the first triangle).
+// Run with --benchmark_repetitions=N to get median / min / max / cv.
+void BM_DepthSweep19_Bunny(::benchmark::State& state) {
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    if (!mesh.ok) {
+        state.SkipWithError("SKIPPED (asset missing: external/3d/bunny.obj.txt)");
+        return;
+    }
+    const std::vector<Triangle>& trisA = mesh.mesh.triangles;
+    const std::vector<Triangle> trisB(trisA.rbegin(), trisA.rend());
+    const bool alternate = state.range(0) == 1;
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(trisA);
+    const EvaluatorConfig cfg{};
+    camera::OrbitParams op;
+    op.count = 48;
+    const Camera3D cam = camera::OrbitRig::Generate(bounds, op).front().camera;
+    std::vector<Ray> rays;
+    camera::ViewpointMetricProfiler::GenerateRayGrid(cam, cfg.rayGridResolution, cfg.aspectRatio, rays, 0);
+    std::vector<RayHit> hits(rays.size());
+    std::vector<std::uint32_t> indices(trisA.size());
+    BuildArena arena;
+    arena.Reserve(static_cast<std::uint32_t>(trisA.size()));
+    const ViewDepthInterval interval = ComputeViewDepthInterval(cam, bounds);
+    const ViewDepthBand band = ComputeViewDepthBand(interval, trisA, cfg.minTriangleRatio);
+    std::vector<float> sweep(19);
+    const std::uint32_t nSweep = band.degenerate ? 0u : BuildViewDepthSweep(sweep, 19, band);
+    if (nSweep == 0) {
+        state.SkipWithError("degenerate view-depth band for the benchmark pose");
+        return;
+    }
+    double composite = 0.0;
+    for (auto _ : state) {
+        for (std::uint32_t k = 0; k < nSweep; ++k) {
+            const std::vector<Triangle>& tris = (alternate && (k & 1u)) ? trisB : trisA;
+            const auto s = OptimalSliceEvaluator::ScoreFixedPlane(
+                tris, BuildViewDepthSplit(interval, ClampViewDepthT(sweep[k])), rays, hits, indices, arena, cfg);
+            composite += s.composite;
+        }
+        ::benchmark::DoNotOptimize(composite);
+    }
+    state.counters["candidates"] = static_cast<double>(nSweep);
+    state.counters["triangles"] = static_cast<double>(trisA.size());
+}
+BENCHMARK(BM_DepthSweep19_Bunny)->Arg(0)->Arg(1)->Unit(::benchmark::kMillisecond)
+    ->ComputeStatistics("min", [](const std::vector<double>& v) { return *std::min_element(v.begin(), v.end()); })
+    ->ComputeStatistics("max", [](const std::vector<double>& v) { return *std::max_element(v.begin(), v.end()); });
+
+// depth-sweep-latency-budget, `real-bunny-remeasure`: offline labelling
+// throughput of the 19-candidate view-depth sweep over the 48 dataset poses
+// (Fixed orbit, 64x64 rays), with the per-phase split the old synthetic
+// breakdown reported. Each phase repeats exactly ScorePlaneOnRays' calls
+// (iota + ClassifyTriangles + ValidateSplit / BuildWithSplit / ProfileViewpoint),
+// timed separately; ray generation is reported as its own phase.
+void BM_DepthSweepThroughput_Bunny48(::benchmark::State& state) {
+    using Clock = std::chrono::steady_clock;
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    if (!mesh.ok) {
+        state.SkipWithError("SKIPPED (asset missing: external/3d/bunny.obj.txt)");
+        return;
+    }
+    const std::vector<Triangle>& tris = mesh.mesh.triangles;
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    const EvaluatorConfig cfg{};
+    camera::OrbitParams op;
+    op.count = 48;
+    const auto poses = camera::OrbitRig::Generate(bounds, op);
+    camera::ViewpointProfilerConfig prof;
+    prof.gridResolution = cfg.rayGridResolution;
+    prof.aspectRatio = cfg.aspectRatio;
+    prof.ct = cfg.ct;
+    prof.ci = cfg.ci;
+    std::vector<Ray> rays;
+    std::vector<RayHit> hits;
+    std::vector<std::uint32_t> indices(tris.size());
+    BuildArena arena;
+    arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+    std::vector<float> sweep(19);
+
+    double tRays = 0, tClassify = 0, tBuild = 0, tTrace = 0;
+    std::uint64_t candidates = 0, views = 0, rejected = 0;
+    double sink = 0.0;
+    auto ms = [](Clock::time_point a, Clock::time_point b) {
+        return std::chrono::duration<double, std::milli>(b - a).count();
+    };
+    for (auto _ : state) {
+        for (const auto& pose : poses) {
+            auto t0 = Clock::now();
+            camera::ViewpointMetricProfiler::GenerateRayGrid(pose.camera, cfg.rayGridResolution, cfg.aspectRatio, rays, 0);
+            hits.assign(rays.size(), RayHit{});
+            const ViewDepthInterval interval = ComputeViewDepthInterval(pose.camera, bounds);
+            const ViewDepthBand band = ComputeViewDepthBand(interval, tris, cfg.minTriangleRatio);
+            const std::uint32_t n = band.degenerate ? 0u : BuildViewDepthSweep(sweep, 19, band);
+            tRays += ms(t0, Clock::now());
+            ++views;
+            for (std::uint32_t k = 0; k < n; ++k) {
+                const SplitPlane plane = BuildViewDepthSplit(interval, ClampViewDepthT(sweep[k]));
+                auto a = Clock::now();
+                std::iota(indices.begin(), indices.end(), 0u);
+                std::uint32_t left = 0;
+                MeshSplitter::ClassifyTriangles(plane, tris, indices, left);
+                const SplitReject rej = MeshSplitter::ValidateSplit(
+                    left, static_cast<std::uint32_t>(tris.size()) - left, cfg.minTriangleRatio);
+                auto b = Clock::now();
+                tClassify += ms(a, b);
+                ++candidates;
+                if (rej != SplitReject::None) { ++rejected; continue; }
+                const FlatBVH bvh = SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg.buildConfig, arena);
+                auto c = Clock::now();
+                tBuild += ms(b, c);
+                const auto m = camera::ViewpointMetricProfiler::ProfileViewpoint(bvh, tris, rays, hits, prof);
+                tTrace += ms(c, Clock::now());
+                sink += m.primaryCost;
+            }
+        }
+        ::benchmark::DoNotOptimize(sink);
+    }
+    const double total = tRays + tClassify + tBuild + tTrace;
+    const double scored = static_cast<double>(candidates - rejected);
+    state.counters["views_per_s"] = views > 0 ? 1000.0 * double(views) / total : 0.0;
+    state.counters["us_per_cand_classify"] = candidates ? 1000.0 * tClassify / double(candidates) : 0.0;
+    state.counters["us_per_cand_build"] = scored > 0 ? 1000.0 * tBuild / scored : 0.0;
+    state.counters["us_per_cand_trace"] = scored > 0 ? 1000.0 * tTrace / scored : 0.0;
+    state.counters["ms_per_view_raygen"] = views ? tRays / double(views) : 0.0;
+    state.counters["cands_per_view"] = views ? double(candidates) / double(views) : 0.0;
+    state.counters["rejected_frac"] = candidates ? double(rejected) / double(candidates) : 0.0;
+}
+BENCHMARK(BM_DepthSweepThroughput_Bunny48)->Unit(::benchmark::kMillisecond)->Iterations(1)
+    ->ComputeStatistics("min", [](const std::vector<double>& v) { return *std::min_element(v.begin(), v.end()); })
+    ->ComputeStatistics("max", [](const std::vector<double>& v) { return *std::max_element(v.begin(), v.end()); });
+
+// The hit-path cost the "exact compare is free" note never measured: one
+// std::memcmp of two equal spans, at the bunny span (4,968 triangles, real)
+// and at a ~70k-triangle span (SYNTHETIC: a repeated bunny; it bounds the cost,
+// it is not a mesh result).
+void BM_PrimRecCompare(::benchmark::State& state) {
+    const std::size_t n = static_cast<std::size_t>(state.range(0));
+    std::vector<Triangle> a(n), b(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const float f = static_cast<float>(i);
+        a[i] = Triangle{ { f, f + 1.0f, f + 2.0f }, { f + 3.0f, f + 4.0f, f + 5.0f }, { f + 6.0f, f + 7.0f, f + 8.0f } };
+    }
+    b = a;
+    for (auto _ : state) {
+        int r = std::memcmp(a.data(), b.data(), n * sizeof(Triangle));
+        ::benchmark::DoNotOptimize(r);
+    }
+    state.SetBytesProcessed(static_cast<std::int64_t>(state.iterations()) * static_cast<std::int64_t>(n * sizeof(Triangle)));
+}
+BENCHMARK(BM_PrimRecCompare)->Arg(4968)->Arg(70000)->Unit(::benchmark::kMicrosecond)
+    ->ComputeStatistics("min", [](const std::vector<double>& v) { return *std::min_element(v.begin(), v.end()); })
+    ->ComputeStatistics("max", [](const std::vector<double>& v) { return *std::max_element(v.begin(), v.end()); });
+
+// ---------------------------------------------------------------------------
+// bunny-latency-rows (runtime-latency-zero-alloc-bridge): the four measured
+// inputs of the refit break-even model, on the canonical bunny.
+//   T_infer   BM_BunnyLatency_Infer      Model 2 LUT ONNX, zero-alloc bridge
+//   T_build   BM_BunnyLatency_Build      forced-root build into a reused tree
+//   T_copyout BM_BunnyLatency_CopyOut    back buffer -> live tree copy
+//   T_query   BM_BunnyLatency_Query/i    i = 0 grid, 1 octree, 2 BVH over the
+//             bunny's triangle AABBs, 16 orbit frusta per iteration
+// DynamicPartitionController::BreakEvenQueries(T_infer, T_build, gain) turns
+// these into N_break-even once a per-query gain is known. Record the power
+// state with every run (check-power-before-timing).
+// ---------------------------------------------------------------------------
+BoundingBox BunnyBounds(const std::vector<Triangle>& tris) {
+    BoundingBox box{ tris.front().v0, tris.front().v0 };
+    for (const Triangle& t : tris) {
+        for (const Vector3& v : { t.v0, t.v1, t.v2 }) {
+            box.min = { std::min(box.min.x, v.x), std::min(box.min.y, v.y), std::min(box.min.z, v.z) };
+            box.max = { std::max(box.max.x, v.x), std::max(box.max.y, v.y), std::max(box.max.z, v.z) };
+        }
+    }
+    return box;
+}
+
+void BM_BunnyLatency_Infer(::benchmark::State& state) {
+#ifdef NOSP_ENABLE_ONNXRUNTIME
+    const std::string model = "assets/neural/nosp_model2_lut.onnx";
+    std::unique_ptr<neural::OnnxRuntimeBridge> bridge;
+    try {
+        bridge = std::make_unique<neural::OnnxRuntimeBridge>(model);
+    } catch (const std::exception&) {
+        state.SkipWithError("SKIPPED (model missing: run from the repository root)");
+        return;
+    }
+    const std::string input = bridge->GetInputNames().at(0);
+    std::vector<std::int64_t> shape = bridge->GetInputShape(input);
+    std::size_t inputSize = 1;
+    for (std::int64_t& d : shape) {
+        if (d < 0) d = 1;
+        inputSize *= static_cast<std::size_t>(d);
+    }
+    std::vector<float> features(inputSize, 0.1f);
+    const std::vector<std::string>& outputs = bridge->GetOutputNames();
+    std::vector<std::vector<float>> storage(outputs.size());
+    std::vector<float*> buffers(outputs.size());
+    std::vector<std::size_t> sizes(outputs.size());
+    for (std::size_t i = 0; i < outputs.size(); ++i) {
+        std::size_t n = 1;
+        for (const std::int64_t d : bridge->GetOutputShape(outputs[i])) n *= static_cast<std::size_t>(d < 0 ? 1 : d);
+        storage[i].assign(n, 0.0f);
+        buffers[i] = storage[i].data();
+        sizes[i] = n;
+    }
+    for (auto _ : state) {
+        bool ok = bridge->RunInferenceZeroAllocation(input, features.data(), shape, buffers, sizes);
+        ::benchmark::DoNotOptimize(ok);
+    }
+#else
+    state.SkipWithError("SKIPPED (built without ONNX Runtime)");
+#endif
+}
+BENCHMARK(BM_BunnyLatency_Infer)->Unit(::benchmark::kMicrosecond);
+
+void BM_BunnyLatency_Build(::benchmark::State& state) {
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    if (!mesh.ok) {
+        state.SkipWithError("SKIPPED (asset missing: external/3d/bunny.obj.txt)");
+        return;
+    }
+    const std::vector<Triangle>& tris = mesh.mesh.triangles;
+    const BoundingBox box = BunnyBounds(tris);
+    const BuildConfig cfg{};
+    BuildArena arena;
+    FlatBVH tree;
+    SplitConstrainedBuilder::BuildWithSplit(tris, SplitPlane::AxisAligned(1, box, 0.5f), cfg, arena, tree); // warm
+    for (auto _ : state) {
+        SplitConstrainedBuilder::BuildWithSplit(tris, SplitPlane::AxisAligned(1, box, 0.5f), cfg, arena, tree);
+        ::benchmark::DoNotOptimize(tree.nodes.data());
+    }
+    state.counters["triangles"] = static_cast<double>(tris.size());
+    state.counters["nodes"] = static_cast<double>(tree.nodes.size());
+}
+BENCHMARK(BM_BunnyLatency_Build)->Unit(::benchmark::kMillisecond);
+
+void BM_BunnyLatency_CopyOut(::benchmark::State& state) {
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    if (!mesh.ok) {
+        state.SkipWithError("SKIPPED (asset missing: external/3d/bunny.obj.txt)");
+        return;
+    }
+    const std::vector<Triangle>& tris = mesh.mesh.triangles;
+    BuildArena arena;
+    FlatBVH back;
+    SplitConstrainedBuilder::BuildWithSplit(tris, SplitPlane::AxisAligned(1, BunnyBounds(tris), 0.5f),
+                                            BuildConfig{}, arena, back);
+    FlatBVH live = back; // capacity in place, as in a warm controller
+    for (auto _ : state) {
+        live.nodes.assign(back.nodes.begin(), back.nodes.end());
+        live.primIndices.assign(back.primIndices.begin(), back.primIndices.end());
+        ::benchmark::DoNotOptimize(live.nodes.data());
+    }
+}
+BENCHMARK(BM_BunnyLatency_CopyOut)->Unit(::benchmark::kMicrosecond);
+
+void BM_BunnyLatency_Query(::benchmark::State& state) {
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    if (!mesh.ok) {
+        state.SkipWithError("SKIPPED (asset missing: external/3d/bunny.obj.txt)");
+        return;
+    }
+    const std::vector<Triangle>& tris = mesh.mesh.triangles;
+    std::vector<BoundingBox> boxes;
+    boxes.reserve(tris.size());
+    for (const Triangle& t : tris) boxes.push_back(BunnyBounds(std::vector<Triangle>{ t }));
+    const BoundingBox bounds = BunnyBounds(tris);
+
+    camera::OrbitParams op;
+    op.count = 16;
+    std::vector<spatial::Frustum> frusta;
+    for (const camera::OrbitPose& pose : camera::OrbitRig::Generate(bounds, op)) {
+        // The orbit's own FOV frames the whole bunny (a first smoke run saw
+        // 16 x 4968 visible = everything), which measures no culling at all;
+        // a 10-degree view culls part of the mesh from every pose.
+        Camera3D narrow = pose.camera;
+        narrow.fovy = 10.0f;
+        frusta.push_back(render::MakeFrustumFromCamera(narrow, 16.0f / 9.0f, 0.01f, 100.0f));
+    }
+
+    std::unique_ptr<SpatialIndex> index;
+    switch (state.range(0)) {
+        case 0: index = std::make_unique<UniformGridIndex>(); break;
+        case 1: index = std::make_unique<OctreeIndex>(); break;
+        default: index = std::make_unique<BVHIndex>(); break;
+    }
+    index->Build(boxes);
+    std::vector<std::size_t> out;
+    out.reserve(boxes.size());
+    std::size_t visible = 0;
+    for (auto _ : state) {
+        visible = 0;
+        for (const spatial::Frustum& f : frusta) {
+            index->Query(f, out);
+            visible += out.size();
+        }
+        ::benchmark::DoNotOptimize(visible);
+    }
+    state.SetLabel(index->Name());
+    state.counters["frusta"] = static_cast<double>(frusta.size());
+    state.counters["visible_per_pass"] = static_cast<double>(visible);
+}
+BENCHMARK(BM_BunnyLatency_Query)->Arg(0)->Arg(1)->Arg(2)->Unit(::benchmark::kMicrosecond);
+
 } // namespace
 
 #include "nosp/benchmark/AcceptanceGate.hpp"
 #include <cstring>
+#include <numeric>
+#include <chrono>
 #include <iostream>
 
 int main(int argc, char** argv) {

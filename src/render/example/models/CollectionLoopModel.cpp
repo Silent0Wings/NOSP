@@ -13,6 +13,7 @@
 // only ever fail loudly.
 
 #include "nosp/render/example/models/CollectionLoopModel.hpp"
+#include "nosp/camera/CameraQuaternion.hpp"
 
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/render/example/SceneDrawMath.hpp"
@@ -44,49 +45,8 @@ using nosp::spatial::Triangle;
 /// position), yaw = atan2(dir.z, dir.x), pitch = asin(dir.y),
 /// q = Ry(yaw) * Rx(pitch) canonicalised to qw >= 0. Pure double math.
 CameraPoseRecord MakePoseRecord(const Camera3D& camera, std::uint32_t id) {
-    CameraPoseRecord rec{};
-    rec.posX = camera.position.x;
-    rec.posY = camera.position.y;
-    rec.posZ = camera.position.z;
-    rec.fov = camera.fovy;
-    rec.viewpointId = id;
-
-    const double dx = double(camera.target.x) - double(camera.position.x);
-    const double dy = double(camera.target.y) - double(camera.position.y);
-    const double dz = double(camera.target.z) - double(camera.position.z);
-    const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
-    double ux = 0.0, uy = 0.0, uz = -1.0;
-    if (len > 1e-12) {
-        ux = dx / len;
-        uy = dy / len;
-        uz = dz / len;
-    }
-
-    const double yaw = std::atan2(uz, ux);
-    const double sy = std::max(-1.0, std::min(1.0, uy));
-    const double pitch = std::asin(sy);
-
-    const double cy = std::cos(yaw * 0.5);
-    const double wy = std::sin(yaw * 0.5);
-    const double cp = std::cos(pitch * 0.5);
-    const double sp = std::sin(pitch * 0.5);
-
-    double w = cy * cp;
-    double x = cy * sp;
-    double y = wy * cp;
-    double z = -wy * sp;
-    if (w < 0.0) {
-        w = -w;
-        x = -x;
-        y = -y;
-        z = -z;
-    }
-
-    rec.rotW = float(w);
-    rec.rotX = float(x);
-    rec.rotY = float(y);
-    rec.rotZ = float(z);
-    return rec;
+    return nosp::camera::MakePoseRecordWith(camera, id,
+                                           nosp::camera::PoseQuatConvention::DirectionYawPitch);
 }
 
 /// Largest absolute component difference of two world points.
@@ -151,7 +111,10 @@ std::string FormatFloat(float value) {
 std::string ResolveOutputPath() {
     const char* env = std::getenv("NOSP_COLLECTION_LOOP_OUT");
     if (env != nullptr && *env != '\0') return env;
-    return "build-d/e06_live/collection_loop.nospds";
+    // Inside the canonical build tree. The old default, "build-d/...", recreated
+    // a root build-* folder on every run from the repository root (AGENTS.md
+    // rule 6; found by dispatch-debris-cleanup `re-inventory`, 2026-10-15).
+    return "build/e06_live/collection_loop.nospds";
 }
 
 } // namespace

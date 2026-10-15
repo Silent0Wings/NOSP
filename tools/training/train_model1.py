@@ -109,17 +109,78 @@ def mode_confusion_matrix(pred_mode, target_mode,
     return matrix
 
 
-def format_mode_report(accuracy: float, confusion: np.ndarray) -> str:
-    """Human-readable mode report: accuracy line plus the 4x4 confusion matrix."""
+# Classes with fewer held-out rows than this are reported as n/a, never as a
+# 0 or 1 that a reader could mistake for evidence (mode-head-eval-split-unbalanced).
+MIN_CLASS_SUPPORT = 10
+
+
+def stratified_split(labels, val_fraction: float = 0.2, seed: int = 42):
+    """
+    Seeded stratified (train_idx, val_idx): each class contributes
+    round(n_c * val_fraction) held-out rows, so a minority class is never
+    left out of the held-out tail by record order. Both index arrays are sorted.
+    """
+    labels = np.asarray(labels).reshape(-1)
+    rng = np.random.default_rng(seed)
+    val = []
+    for c in np.unique(labels):
+        idx = np.flatnonzero(labels == c)
+        rng.shuffle(idx)
+        val.append(idx[:int(round(len(idx) * val_fraction))])
+    val_idx = np.sort(np.concatenate(val)) if val else np.zeros(0, dtype=np.int64)
+    mask = np.ones(len(labels), dtype=bool)
+    mask[val_idx] = False
+    return np.flatnonzero(mask), val_idx
+
+
+def mode_class_metrics(confusion: np.ndarray, min_support: int = MIN_CLASS_SUPPORT):
+    """Per-class (precision, recall, f1, support), None where support < min_support,
+    and macro-F1 over the classes that are scored (None when none are)."""
     confusion = np.asarray(confusion, dtype=np.int64)
+    per_class = []
+    f1s = []
+    for i in range(confusion.shape[0]):
+        support = int(confusion[i].sum())
+        if support < min_support:
+            per_class.append((None, None, None, support))
+            continue
+        tp = int(confusion[i, i])
+        predicted = int(confusion[:, i].sum())
+        precision = tp / predicted if predicted else 0.0
+        recall = tp / support
+        f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
+        per_class.append((precision, recall, f1, support))
+        f1s.append(f1)
+    return per_class, (float(np.mean(f1s)) if f1s else None)
+
+
+def format_mode_report(accuracy: float, confusion: np.ndarray) -> str:
+    """Mode report: accuracy beside the majority-class baseline, per-class
+    precision / recall / support (n/a below MIN_CLASS_SUPPORT), macro-F1 over
+    the scored classes, and the 4x4 confusion matrix."""
+    confusion = np.asarray(confusion, dtype=np.int64)
+    total = int(confusion.sum())
+    baseline = (int(confusion.sum(axis=1).max()) / total) if total else 0.0
+    per_class, macro_f1 = mode_class_metrics(confusion)
     lines = [f"Mode accuracy (argmax mode_logits vs view_depth_mode_label): "
-             f"{accuracy:.4f}",
-             "Confusion matrix (rows = ground truth, cols = prediction):"]
-    header = "        " + "".join(f"{name:>10}" for name in MODE_CLASS_NAMES)
+             f"{accuracy:.4f}  |  majority-class baseline: {baseline:.4f}  |  "
+             f"macro-F1 (classes with support >= {MIN_CLASS_SUPPORT}): "
+             f"{'n/a' if macro_f1 is None else f'{macro_f1:.4f}'}",
+             "Per class (precision / recall / support):"]
+    for name, (p, r, _f, n) in zip(MODE_CLASS_NAMES, per_class):
+        if p is None:
+            lines.append(f"{name:>8}  n/a (support {n} < {MIN_CLASS_SUPPORT})")
+        else:
+            lines.append(f"{name:>8}  {p:.4f} / {r:.4f} / {n}")
+    lines.append("Confusion matrix (rows = ground truth, cols = prediction):")
+    # Column width from the longest class name ("VIEW_DEPTH" is 10 chars) + 2,
+    # so adjacent headers never run together.
+    w = max(len(n) for n in MODE_CLASS_NAMES) + 2
+    header = " " * w + "".join(f"{name:>{w}}" for name in MODE_CLASS_NAMES)
     lines.append(header)
     for i, name in enumerate(MODE_CLASS_NAMES):
-        row = "".join(f"{int(v):>10d}" for v in confusion[i])
-        lines.append(f"{name:>8}{row}")
+        row = "".join(f"{int(v):>{w}d}" for v in confusion[i])
+        lines.append(f"{name:>{w}}{row}")
     return "\n".join(lines)
 
 
@@ -182,21 +243,32 @@ def _load_dataset_tensors(dataset_path: str):
 
 
 def evaluate_mode_on_dataset(model: "Model1ResMLP", dataset_path: str,
-                             val_fraction: float = 0.2,
+                             split_path: Optional[str] = None,
                              batch_size: int = 256) -> Tuple[float, np.ndarray, int]:
     """
     Held-out split-mode evaluation against `view_depth_mode_label`.
 
-    The held-out split is the LAST `val_fraction` of the records — the same
-    convention `train()` uses for its validation split — so this reproduces the
-    mode report of a training run without retraining. Returns (accuracy,
+    Uses EXACTLY the validation rows `train()` held out: from `split_path`
+    (the `split_indices.npz` saved beside the checkpoint) or, in-process, from
+    `model.split_indices`. Without either it refuses, so it can never score
+    training rows (mode-head-eval-split-unbalanced: the old "last 20 %"
+    convention silently diverged from a stratified split). Returns (accuracy,
     4x4 confusion, held-out sample count).
     """
+    if split_path is not None:
+        with np.load(split_path) as z:
+            val_idx = np.asarray(z["val"], dtype=np.int64)
+    elif getattr(model, "split_indices", None) is not None:
+        val_idx = np.asarray(model.split_indices[1], dtype=np.int64)
+    else:
+        raise ValueError("evaluate_mode_on_dataset needs the training split "
+                         "(split_path=... or a model returned by train())")
     poses, _axes, _offsets, _costs, _depth_t, mode_t = _load_dataset_tensors(
         dataset_path)
-    train_size = int((1.0 - val_fraction) * len(poses))
-    heldout_poses = poses[train_size:].numpy()
-    heldout_modes = mode_t[train_size:].numpy()
+    if val_idx.size and int(val_idx.max()) >= len(poses):
+        raise ValueError("split indices do not match this dataset (index out of range)")
+    heldout_poses = poses[val_idx].numpy()
+    heldout_modes = mode_t[val_idx].numpy()
     if len(heldout_poses) == 0:
         raise ValueError("held-out split is empty; lower val_fraction")
     accuracy, confusion = evaluate_mode(model, heldout_poses, heldout_modes,
@@ -318,13 +390,15 @@ def train(
         poses, axes, offsets, costs, depth_t, mode_t = _load_dataset_tensors(
             dataset_path)
 
-    train_size = int(0.8 * len(poses))
-    train_ds = TensorDataset(poses[:train_size], axes[:train_size], offsets[:train_size],
-                             costs[:train_size], depth_t[:train_size],
-                             mode_t[:train_size])
-    val_ds = TensorDataset(poses[train_size:], axes[train_size:], offsets[train_size:],
-                           costs[train_size:], depth_t[train_size:],
-                           mode_t[train_size:])
+    # Seeded split stratified by the mode label (mode-head-eval-split-unbalanced):
+    # the old "last 20 %" tail held zero class-Y rows. The same indices are
+    # persisted beside the checkpoint and attached to the model, and the mode
+    # evaluation refuses to run without them.
+    train_np, val_np = stratified_split(mode_t.numpy(), 0.2, seed)
+    tr = torch.from_numpy(train_np)
+    va = torch.from_numpy(val_np)
+    train_ds = TensorDataset(poses[tr], axes[tr], offsets[tr], costs[tr], depth_t[tr], mode_t[tr])
+    val_ds = TensorDataset(poses[va], axes[va], offsets[va], costs[va], depth_t[va], mode_t[va])
 
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
@@ -401,9 +475,10 @@ def train(
     # Held-out split-mode report (plan stage 3, item 1, head A): argmax over
     # mode_logits scored against the view_depth_mode_label targets on the val
     # split. On a --synthetic run the targets are the synthetic class draw.
+    model.split_indices = (train_np, val_np)
     if len(val_ds) > 0:
         heldout_acc, heldout_conf = evaluate_mode(
-            model, poses[train_size:].numpy(), mode_t[train_size:].numpy())
+            model, poses[va].numpy(), mode_t[va].numpy())
         print(format_mode_report(heldout_acc, heldout_conf))
 
     # Export checkpoints if requested
@@ -412,6 +487,9 @@ def train(
         pt_path.parent.mkdir(parents=True, exist_ok=True)
         torch.save(model.state_dict(), pt_path)
         print(f"Saved PyTorch weights to: {pt_path}")
+        split_file = pt_path.with_name("split_indices.npz")
+        np.savez(split_file, train=train_np, val=val_np, seed=np.int64(seed))
+        print(f"Saved train/val split indices to: {split_file}")
 
     if out_onnx:
         # Contract export: exactly EXPORT_OUTPUT_NAMES, `axis_logits` 3 wide.

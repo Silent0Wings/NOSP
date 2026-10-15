@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <limits>
 #include <sstream>
 #include <unordered_map>
 
@@ -23,6 +24,19 @@ float HeadroomEvaluator::ComputeEta(float sahCost, float optCost, float predCost
         return (predCost <= sahCost + 1e-5f) ? 1.0f : 0.0f;
     }
     return (sahCost - predCost) / headroom;
+}
+
+bool HeadroomEvaluator::IsFlatView(float sahCost, float optCost, float flatRelTol) noexcept {
+    return (sahCost - optCost) <= std::max(1e-6f, flatRelTol * sahCost);
+}
+
+float HeadroomEvaluator::ComputeEta(float sahCost, float optCost, float predCost,
+                                    float flatRelTol) noexcept {
+    if (flatRelTol <= 0.0f) return ComputeEta(sahCost, optCost, predCost);  // legacy, bit-identical
+    if (IsFlatView(sahCost, optCost, flatRelTol)) {
+        return (predCost <= sahCost + 1e-5f) ? 1.0f : 0.0f;
+    }
+    return (sahCost - predCost) / (sahCost - optCost);
 }
 
 float HeadroomEvaluator::LookupCandidateCost(std::span<const float, 153> candidateCosts, int axis, float offset) noexcept {
@@ -91,7 +105,11 @@ HeadroomMetrics HeadroomEvaluator::Evaluate(std::span<const PredictionRecord> pr
             sumCostReductionPct += reduction;
         }
 
-        const float eta = ComputeEta(gt->sahCost, gt->optCost, predCost);
+        if (IsFlatView(gt->sahCost, gt->optCost, flatRelTol_)) {
+            metrics.flatGuardedCount++;
+            metrics.flatGuardedViews.push_back(pred.viewId);
+        }
+        const float eta = ComputeEta(gt->sahCost, gt->optCost, predCost, flatRelTol_);
         if (std::isfinite(eta)) {
             etas.push_back(eta);
             sumEta += eta;
@@ -170,6 +188,78 @@ std::string HeadroomEvaluator::FormatMarkdownReport(const HeadroomMetrics& metri
            << " && costRatio < 1.0). Hyperparameter retuning required.\n";
     }
 
+    return ss.str();
+}
+
+std::vector<EtaConditioningRow> HeadroomEvaluator::ComputeEtaConditioning(
+    std::span<const float> sahCost, std::span<const float> optCost,
+    std::span<const float> predCost, std::span<const float> constCost, float flatRelTol) {
+    const double inf = std::numeric_limits<double>::infinity();
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    std::vector<EtaConditioningRow> rows = {
+        { "headroom <= 0 %", -inf, 0.0 },
+        { "0 < headroom <= 0.5 %", 0.0, 0.5 },
+        { "0.5 < headroom <= 1 %", 0.5, 1.0 },
+        { "1 < headroom <= 5 %", 1.0, 5.0 },
+        { "headroom > 5 %", 5.0, inf },
+        { "all views", -inf, inf },
+    };
+    const std::size_t n = std::min({ sahCost.size(), optCost.size(), predCost.size(), constCost.size() });
+    for (EtaConditioningRow& row : rows) {
+        double sumEta = 0.0, minEta = inf, dPred = 0.0, dConst = 0.0, dOpt = 0.0;
+        double sumPred = 0.0, sumConst = 0.0, sumSah = 0.0;
+        std::size_t etaCount = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+            const double sah = sahCost[i], opt = optCost[i], pred = predCost[i], cst = constCost[i];
+            if (!(sah > 0.0) || !std::isfinite(pred)) continue;
+            const double headPct = (sah - opt) / sah * 100.0;
+            const bool inBand = row.label == "all views" || (headPct > row.loPct && headPct <= row.hiPct);
+            if (!inBand) continue;
+            ++row.views;
+            const float eta = ComputeEta(sahCost[i], optCost[i], predCost[i], flatRelTol);
+            if (std::isfinite(eta)) {
+                sumEta += eta;
+                minEta = std::min(minEta, double(eta));
+                ++etaCount;
+            }
+            dPred += sah - pred;
+            dOpt += sah - opt;
+            sumPred += pred;
+            sumSah += sah;
+            if (std::isfinite(cst)) {
+                dConst += sah - cst;
+                sumConst += cst;
+            }
+        }
+        row.meanEta = etaCount ? sumEta / double(etaCount) : nan;
+        row.minEta = etaCount ? minEta : nan;
+        row.pooledEta = dOpt > 1e-9 ? dPred / dOpt : nan;
+        row.pooledEtaConstant = dOpt > 1e-9 ? dConst / dOpt : nan;
+        row.costRatio = sumSah > 0.0 ? sumPred / sumSah : nan;
+        row.costRatioConstant = sumSah > 0.0 ? sumConst / sumSah : nan;
+    }
+    return rows;
+}
+
+std::string HeadroomEvaluator::FormatEtaConditioning(const std::vector<EtaConditioningRow>& rows) {
+    std::ostringstream ss;
+    auto num = [&](double v, int prec) {
+        std::ostringstream o;
+        if (std::isnan(v)) o << "n/a";
+        else { o.setf(std::ios::fixed); o.precision(prec); o << v; }
+        return o.str();
+    };
+    ss << "## eta conditioning (eta-gate-conditioning)\n\n";
+    ss << "Per-view eta divides by the view's oracle headroom, so near-zero-headroom views dominate "
+          "mean eta. Pooled eta and the cost ratio stay bounded. The best constant cell is the "
+          "no-learning reference.\n\n";
+    ss << "| headroom band | views | mean eta | min eta | pooled eta (model) | pooled eta (best const) | "
+          "C/C_SAH (model) | C/C_SAH (best const) |\n|---|---|---|---|---|---|---|---|\n";
+    for (const auto& r : rows) {
+        ss << "| " << r.label << " | " << r.views << " | " << num(r.meanEta, 3) << " | " << num(r.minEta, 2)
+           << " | " << num(r.pooledEta, 4) << " | " << num(r.pooledEtaConstant, 4) << " | "
+           << num(r.costRatio, 5) << " | " << num(r.costRatioConstant, 5) << " |\n";
+    }
     return ss.str();
 }
 

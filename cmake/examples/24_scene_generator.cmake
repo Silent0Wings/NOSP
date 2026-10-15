@@ -83,6 +83,12 @@ if(NOSP_BUILD_TESTS)
             src/render/MeshAsset.cpp
             src/spatial/NOSPNeuralIndex.cpp
             src/spatial/BruteForceIndex.cpp
+            # set-exact parity of the three baseline backends on the same
+            # bunny-instance scene (runtime-latency-zero-alloc-bridge
+            # `set-exact-parity`).
+            src/spatial/UniformGridIndex.cpp
+            src/spatial/OctreeIndex.cpp
+            src/spatial/BVHIndex.cpp
             src/spatial/ViewAlignedSplitter.cpp
             src/spatial/MeshSplitter.cpp
             src/camera/OrbitRig.cpp
@@ -93,6 +99,9 @@ if(NOSP_BUILD_TESTS)
         )
         target_include_directories(nosp_neural_index_demo_scene_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
         )
         target_link_libraries(nosp_neural_index_demo_scene_tests PRIVATE raylib)
         _nosp_24_tighten(nosp_neural_index_demo_scene_tests)

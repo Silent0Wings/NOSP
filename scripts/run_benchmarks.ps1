@@ -9,7 +9,7 @@ $BenchExe = Join-Path $ProjectRoot "build\bin\nosp_benchmark.exe"
 
 if (-not (Test-Path $BenchExe)) {
     Write-Host "[NOSP] Benchmark executable not found. Building with benchmarks enabled..." -ForegroundColor Yellow
-    & "$PSScriptRoot\build.ps1" -EnableBenchmarks -Reconfigure
+    & "$PSScriptRoot\build.ps1" -Reconfigure
     if ($LASTEXITCODE -ne 0) {
         Write-Error "[NOSP] Benchmark build failed."
         exit 1

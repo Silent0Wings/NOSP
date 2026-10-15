@@ -11,6 +11,7 @@
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 #include "../NoAllocTestHarness.hpp"
+#include "../PerfHarness.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -411,8 +412,13 @@ void TestRayCacheContract() {
 }
 
 // ---------------------------------------------------------------------------
-// T5 — performance budget: 150 candidate BVHs vs a 64x64 grid < 1.0 s.
+// T5 — performance budget: 150 candidate BVHs vs a 64x64 grid.
 // ---------------------------------------------------------------------------
+bool g_perf = false;
+// Formula budget (tests/PerfHarness.hpp), 20 serial --perf runs on 2026-10-15, AC power:
+// best-of-5 min/median/max 49.3 / 51.2 / 53.6 ms -> 3 x 53.6 -> 170 ms.
+constexpr double kProfile150BudgetMs = 170.0;
+
 void TestPerformanceBudget() {
     Fixture f = MakeThreeNodeFixture();
     std::vector<Ray> rays;
@@ -420,24 +426,31 @@ void TestPerformanceBudget() {
     std::vector<RayHit> hits(rays.size());
     ViewpointProfilerConfig cfg;
 
-    const auto t0 = std::chrono::high_resolution_clock::now();
     const int kIterations = 150;
-    for (int i = 0; i < kIterations; ++i) {
-        ViewpointMetrics m = ViewpointMetricProfiler::ProfileViewpoint(
-            f.bvh, f.tris, rays, hits, cfg);
-        (void)m;
-    }
-    const auto t1 = std::chrono::high_resolution_clock::now();
-    const double elapsedMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
+    const double elapsedMs = nosp::test::BestOfMs(g_perf ? nosp::test::kPerfRuns : 1, [&] {
+        for (int i = 0; i < kIterations; ++i) {
+            ViewpointMetrics m = ViewpointMetricProfiler::ProfileViewpoint(
+                f.bvh, f.tris, rays, hits, cfg);
+            (void)m;
+        }
+    });
 
-    CHECK(elapsedMs < 1000.0);
-    std::printf("performance-budget: 150 evaluations = %.2f ms (limit 1000 ms) (PASS)\n",
-                elapsedMs);
+    // perf-budget-tests-serial: asserted only under --perf (viewpoint_metric_profiler_perf).
+    std::printf("performance-budget%s: 150 evaluations = %.2f ms (budget %.0f ms, asserted only under --perf)\n",
+                g_perf ? " [best of 5]" : " [informational]", elapsedMs, kProfile150BudgetMs);
+    if (g_perf) CHECK(elapsedMs < kProfile150BudgetMs);
 }
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    g_perf = nosp::test::HasPerfFlag(argc, argv);
+    if (g_perf) {
+        // viewpoint_metric_profiler_perf: timed section only (serial, LABELS perf).
+        TestPerformanceBudget();
+        std::printf("Checks: %d, Failures: %d (perf mode)\n", g_checks, g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
     std::printf("Running viewpoint-metric-profiler tests...\n");
     std::fflush(nullptr); // warm stdio before any allocation-counting test
 

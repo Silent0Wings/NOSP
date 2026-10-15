@@ -4,6 +4,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -77,7 +78,12 @@ private:
     std::shared_ptr<OnnxRuntimeBridge> candidateBridge_;
     mutable std::mutex bridgeMutex_;
 
+    // Change key = (size, mtime): mtime alone misses timestamp-preserving
+    // rewrites (shutil.copy2, `cp -p`, robocopy). Residual, accepted as Bounded:
+    // a rewrite with identical size AND identical mtime but different bytes
+    // (heuristic-cache-validity-audit; TriggerReloadNow() covers it).
     std::filesystem::file_time_type lastWriteTime_{};
+    std::uintmax_t lastFileSize_ = 0;
     HotReloadTelemetry telemetry_;
     mutable std::mutex telemetryMutex_;
 

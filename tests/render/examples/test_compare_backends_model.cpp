@@ -154,9 +154,14 @@ void TestIdenticalViewsAndOracleParity() {
         CHECK_EQ(model.FrustumUseCount(view), CompareBackendsModel::kBackendCount);
     }
 
-    // Every backend returned exactly the oracle's set on the final step.
+    // Every backend returned exactly the oracle's SET on the final step. Sorted
+    // copies: Query's order is unspecified (unordered-query-production).
+    std::vector<std::size_t> oracleSorted = model.BackendVisible(0);
+    std::sort(oracleSorted.begin(), oracleSorted.end());
     for (std::size_t b = 1; b < CompareBackendsModel::kBackendCount; ++b) {
-        CHECK(model.BackendVisible(b) == model.BackendVisible(0));
+        std::vector<std::size_t> sorted = model.BackendVisible(b);
+        std::sort(sorted.begin(), sorted.end());
+        CHECK(sorted == oracleSorted);
     }
 
     // The parity check is not vacuous: the shared view set really culls part of

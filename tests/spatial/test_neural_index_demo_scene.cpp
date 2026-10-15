@@ -19,6 +19,7 @@
 #include "../../src/spatial/NeuralIndexDemoScene.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/spatial/ViewAlignedSplitter.hpp"
 #include "../NoAllocTestHarness.hpp"
 
 #include <algorithm>
@@ -26,6 +27,7 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <string>
 #include <vector>
 
 using nosp::benchmark::SceneDistribution;
@@ -542,6 +544,242 @@ void TestPanPathParity() {
 
 } // namespace
 
+/// runtime-latency-zero-alloc-bridge `set-exact-parity`: every baseline backend
+/// (UniformGridIndex, OctreeIndex, BVHIndex) returns the oracle's visible SET on
+/// the bunny-instance scene. Both sides are sorted before the comparison, so
+/// the check holds whatever order a backend emits -- which is what lets a later
+/// change drop the ascending-emit pass without touching this test. Frusta: the
+/// interior fly-through (real culling) plus the 64-pose orbit (near-total
+/// visibility); the test also proves culling happened (some frame sees a
+/// strict, non-empty subset), so "all visible everywhere" cannot pass it.
+void TestBackendSetParity() {
+    std::printf("Testing grid/octree/BVH vs BruteForceIndex set parity on bunny instances...\n");
+    std::string error;
+    const auto mesh = LoadBunnyInstanceMesh(error);
+    CHECK(mesh.ok);
+    const SceneSpec spec{ SceneDistribution::GAUSSIAN_CLUSTER, 10000ULL, kSeed, kExtent,
+                          mesh.localBounds };
+    const DemoScene scene = BuildBunnyInstanceScene(spec, error);
+    CHECK(error.empty());
+
+    nosp::spatial::BruteForceIndex oracle;
+    nosp::spatial::UniformGridIndex grid;
+    nosp::spatial::OctreeIndex octree;
+    nosp::spatial::BVHIndex bvh;
+    nosp::spatial::SpatialIndex* backends[3] = { &grid, &octree, &bvh };
+    oracle.Build(scene.worldBounds);
+    for (nosp::spatial::SpatialIndex* b : backends) b->Build(scene.worldBounds);
+
+    std::vector<nosp::spatial::Frustum> frusta;
+    const auto path = BuildFlythroughPath(scene, kSeed, 10.0f, 30.0f);
+    CHECK(!path.cameras.empty());
+    for (const Camera3D& cam : path.cameras) {
+        frusta.push_back(FrustumFromCamera(cam, 1280.0f / 720.0f, path.nearPlane, path.farPlane));
+    }
+    nosp::camera::OrbitParams orbit;
+    orbit.count = 64;
+    orbit.radius = 0.0f;
+    for (const nosp::camera::OrbitPose& pose :
+         nosp::camera::OrbitRig::Generate(scene.sceneBounds, orbit)) {
+        frusta.push_back(FrustumFromCamera(pose.camera, 1280.0f / 720.0f, 0.1f, 1000.0f));
+    }
+
+    std::vector<std::size_t> oracleVisible;
+    std::vector<std::size_t> visible;
+    oracleVisible.reserve(scene.worldBounds.size());
+    visible.reserve(scene.worldBounds.size());
+    std::size_t strictSubsetFrames = 0;
+    std::size_t mismatches[3] = { 0, 0, 0 };
+    for (std::size_t fi = 0; fi < frusta.size(); ++fi) {
+        oracle.Query(frusta[fi], oracleVisible);
+        std::sort(oracleVisible.begin(), oracleVisible.end());
+        if (!oracleVisible.empty() && oracleVisible.size() < scene.worldBounds.size()) {
+            ++strictSubsetFrames;
+        }
+        for (int bi = 0; bi < 3; ++bi) {
+            backends[bi]->Query(frusta[fi], visible);
+            std::sort(visible.begin(), visible.end());
+            const ParityResult parity = CompareVisibleSets(visible, oracleVisible);
+            if (!parity.Exact()) {
+                ++mismatches[bi];
+                std::fprintf(stderr, "set-parity failure: %s frustum=%zu |A\\B|=%zu |B\\A|=%zu\n",
+                             backends[bi]->Name(), fi, parity.onlyIndex, parity.onlyOracle);
+            }
+        }
+    }
+    CHECK(strictSubsetFrames > 0);
+    for (int bi = 0; bi < 3; ++bi) CHECK(mismatches[bi] == 0);
+    std::printf("  %zu frusta (%zu fly-through + 64 orbit), %zu with real culling: grid %zu, "
+                "octree %zu, BVH %zu set mismatches\n",
+                frusta.size(), path.cameras.size(), strictSubsetFrames, mismatches[0],
+                mismatches[1], mismatches[2]);
+}
+
+/// neural-index-center-proxy-classification `tight-child-box-audit`, on the
+/// 1k bunny-instance scene.
+///  parity-sweep: extent-aware view-depth mode vs BruteForceIndex as sets over
+///    1,024 orbit poses x sliders {0.05, 0.25, 0.5, 0.75, 0.95}, with
+///    near + far == N on every pose;
+///  measured-tightness (gate fixed before the run): over 48 orbit poses at
+///    t = 0.5, the median NEAR/FAR overlap volume / scene volume of the
+///    index's split must not exceed the old centre rule's (recomputed here from
+///    ClassifyViewDepthPoint on box centres, exactly what the removed centre
+///    proxy did); straddle count reported. With the owner's 2026-10-15 policy
+///    (straddler -> centre side) the two are equal by construction; the policy A
+///    probe below reports the rejected alternative (0.1997 vs 0.1915 on first run);
+///  non-vacuity: at least one pose has a straddler.
+void TestViewDepthExtentAwareAudit() {
+    using nosp::spatial::ClassifyViewDepthPoint;
+    using nosp::spatial::ViewDepthSide;
+    std::printf("Testing extent-aware view-depth classification on bunny instances...\n");
+    std::string error;
+    const auto mesh = LoadBunnyInstanceMesh(error);
+    CHECK(mesh.ok);
+    const SceneSpec spec{ SceneDistribution::GAUSSIAN_CLUSTER, 1000ULL, kSeed, kExtent,
+                          mesh.localBounds };
+    const DemoScene scene = BuildBunnyInstanceScene(spec, error);
+    CHECK(error.empty());
+    const std::size_t n = scene.worldBounds.size();
+
+    nosp::spatial::NOSPNeuralIndex index;
+    nosp::spatial::BruteForceIndex oracle;
+    index.Build(scene.worldBounds);
+    oracle.Build(scene.worldBounds);
+    index.SetViewDepthEnabled(true);
+
+    // --- parity sweep ---------------------------------------------------------
+    nosp::camera::OrbitParams orbit;
+    orbit.count = 1024;
+    orbit.radius = 0.0f;
+    const auto poses = nosp::camera::OrbitRig::Generate(scene.sceneBounds, orbit);
+    CHECK(poses.size() == 1024);
+    const float sliders[5] = { 0.05f, 0.25f, 0.5f, 0.75f, 0.95f };
+    std::vector<std::size_t> got;
+    std::vector<std::size_t> expect;
+    got.reserve(n);
+    expect.reserve(n);
+    int parityFails = 0;
+    int conservationFails = 0;
+    std::size_t posesWithStraddle = 0;
+    for (const auto& pose : poses) {
+        index.SetView(pose.camera);
+        const auto frustum = FrustumFromCamera(pose.camera, 1280.0f / 720.0f, 0.1f, 1000.0f);
+        oracle.Query(frustum, expect);
+        std::sort(expect.begin(), expect.end());
+        bool straddled = false;
+        for (const float t : sliders) {
+            index.SetViewDepthT(t);
+            if (index.GetNearCount() + index.GetFarCount() != n) ++conservationFails;
+            if (index.GetStraddleCount() > 0) straddled = true;
+            index.Query(frustum, got);
+            std::sort(got.begin(), got.end());
+            if (!CompareVisibleSets(got, expect).Exact()) ++parityFails;
+        }
+        if (straddled) ++posesWithStraddle;
+    }
+    CHECK(parityFails == 0);
+    CHECK(conservationFails == 0);
+    CHECK(posesWithStraddle > 0); // non-vacuity
+
+    // --- measured tightness (48 poses, t = 0.5) -------------------------------
+    auto volume = [](const BoundingBox& b) {
+        return std::max(0.0f, b.max.x - b.min.x) * std::max(0.0f, b.max.y - b.min.y) *
+               std::max(0.0f, b.max.z - b.min.z);
+    };
+    auto overlap = [&](const BoundingBox& a, const BoundingBox& b) {
+        const BoundingBox o{ { std::max(a.min.x, b.min.x), std::max(a.min.y, b.min.y),
+                               std::max(a.min.z, b.min.z) },
+                             { std::min(a.max.x, b.max.x), std::min(a.max.y, b.max.y),
+                               std::min(a.max.z, b.max.z) } };
+        return volume(o);
+    };
+    const float sceneVol = volume(scene.sceneBounds);
+    orbit.count = 48;
+    const auto poses48 = nosp::camera::OrbitRig::Generate(scene.sceneBounds, orbit);
+    std::vector<float> newRatio;
+    std::vector<float> oldRatio;
+    std::vector<float> straddles;
+    std::vector<float> policyB;
+    index.SetViewDepthT(0.5f);
+    for (const auto& pose : poses48) {
+        index.SetView(pose.camera);
+        newRatio.push_back(overlap(index.GetNearBounds(), index.GetFarBounds()) / sceneVol);
+        straddles.push_back(static_cast<float>(index.GetStraddleCount()));
+        // Old rule: whole box on its centre's side.
+        const auto& iv = index.GetViewDepthInterval();
+        bool nearAny = false;
+        bool farAny = false;
+        BoundingBox nb{};
+        BoundingBox fb{};
+        for (const BoundingBox& b : scene.worldBounds) {
+            const Vector3 c{ (b.min.x + b.max.x) * 0.5f, (b.min.y + b.max.y) * 0.5f,
+                             (b.min.z + b.max.z) * 0.5f };
+            const bool isNear = iv.degenerate ||
+                                ClassifyViewDepthPoint(iv, 0.5f, c) == ViewDepthSide::Near;
+            BoundingBox& dst = isNear ? nb : fb;
+            bool& any = isNear ? nearAny : farAny;
+            if (!any) {
+                dst = b;
+                any = true;
+            } else {
+                dst.min = { std::min(dst.min.x, b.min.x), std::min(dst.min.y, b.min.y),
+                            std::min(dst.min.z, b.min.z) };
+                dst.max = { std::max(dst.max.x, b.max.x), std::max(dst.max.y, b.max.y),
+                            std::max(dst.max.z, b.max.z) };
+            }
+        }
+        oldRatio.push_back((nearAny && farAny) ? overlap(nb, fb) / sceneVol : 0.0f);
+
+        // Policy A probe (reported, not gated; the REJECTED alternative kept as
+        // evidence for the owner decision): every straddler goes NEAR.
+        {
+            const float dSplit = iv.DepthAt(0.5f);
+            bool bn = false;
+            bool bf = false;
+            BoundingBox nbb{};
+            BoundingBox fbb{};
+            for (const BoundingBox& b : scene.worldBounds) {
+                const Vector3 c{ (b.min.x + b.max.x) * 0.5f, (b.min.y + b.max.y) * 0.5f,
+                                 (b.min.z + b.max.z) * 0.5f };
+                const Vector3& v = iv.viewForward;
+                const float r = std::fabs(v.x) * 0.5f * std::fabs(b.max.x - b.min.x) +
+                                std::fabs(v.y) * 0.5f * std::fabs(b.max.y - b.min.y) +
+                                std::fabs(v.z) * 0.5f * std::fabs(b.max.z - b.min.z);
+                const float zc = iv.DepthOf(c);
+                bool isNear;
+                if (iv.degenerate || dSplit - (zc + r) >= 0.0f) isNear = true;
+                else if (dSplit - (zc - r) < 0.0f) isNear = false;
+                else isNear = true; // straddler -> NEAR
+                BoundingBox& dst = isNear ? nbb : fbb;
+                bool& any = isNear ? bn : bf;
+                if (!any) { dst = b; any = true; }
+                else {
+                    dst.min = { std::min(dst.min.x, b.min.x), std::min(dst.min.y, b.min.y), std::min(dst.min.z, b.min.z) };
+                    dst.max = { std::max(dst.max.x, b.max.x), std::max(dst.max.y, b.max.y), std::max(dst.max.z, b.max.z) };
+                }
+            }
+            policyB.push_back((bn && bf) ? overlap(nbb, fbb) / sceneVol : 0.0f);
+        }
+    }
+    auto median = [](std::vector<float> v) {
+        std::sort(v.begin(), v.end());
+        return v.empty() ? 0.0f : v[v.size() / 2];
+    };
+    const float newMed = median(newRatio);
+    const float oldMed = median(oldRatio);
+    CHECK(newMed <= oldMed); // gate fixed before the run: median non-increasing
+    std::printf("  parity: 1024 poses x 5 sliders, %d set mismatches, %d conservation fails, "
+                "%zu poses with straddlers\n",
+                parityFails, conservationFails, posesWithStraddle);
+    std::printf("  tightness (48 poses, t=0.5): median NEAR/FAR overlap / scene volume "
+                "index %.6f vs centre rule %.6f; median straddlers %.0f (max %.0f) of %zu\n",
+                static_cast<double>(newMed), static_cast<double>(oldMed),
+                static_cast<double>(median(straddles)),
+                static_cast<double>(*std::max_element(straddles.begin(), straddles.end())), n);
+    std::printf("  policy A probe (straddlers NEAR, rejected 2026-10-15): median overlap / scene volume %.6f\n",
+                static_cast<double>(median(policyB)));
+}
+
 int main() {
     std::printf("=== Neural Index Demo Scene Unit Tests ===\n");
 
@@ -554,6 +792,8 @@ int main() {
     TestFlythroughExercisesCulling();
     TestOrbitBaselineVisibleFraction();
     TestPanPathParity();
+    TestBackendSetParity();
+    TestViewDepthExtentAwareAudit();
 
     std::printf("Summary: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

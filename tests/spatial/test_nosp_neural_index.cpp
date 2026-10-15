@@ -1,6 +1,7 @@
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
 #include "../NoAllocTestHarness.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "nosp/spatial/ViewAlignedSplitter.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -441,8 +442,9 @@ void TestViewDepthNearFirstOrdering() {
 
     // --- the all-FAR edge: an empty NEAR child must not swallow geometry ------
     // A thin slab pinned at the far end of the band puts every center behind the
-    // plane at t = kMinViewDepthT, so the NEAR range is empty and the FAR range
-    // holds the whole set.
+    // plane at t = kMinViewDepthT. Both boxes span the whole band, so the plane
+    // CUTS both (two straddlers); a straddler goes to its centre's side (owner
+    // decision 2026-10-15), so the NEAR range is empty and FAR holds the set.
     std::vector<BoundingBox> farOnly = {
         { { -0.5f, -0.5f, -104.5f }, { 0.5f, 0.5f, -103.5f } },
         { { 1.5f, -0.5f, -104.5f }, { 2.5f, 0.5f, -103.5f } }
@@ -459,7 +461,8 @@ void TestViewDepthNearFirstOrdering() {
 
     CHECK(farIndex.GetNearCount() == 0);
     CHECK(farIndex.GetFarCount() == farOnly.size());
-    CHECK(farIndex.GetFarBounds().min.z < -103.0f);
+    CHECK(farIndex.GetStraddleCount() == farOnly.size());
+    CHECK(farIndex.GetFarBounds().min.z < -104.0f); // tight: the real boxes, not centres
 
     std::vector<std::size_t> farVisible;
     std::vector<std::size_t> farExpected;
@@ -674,6 +677,118 @@ void TestViewDepthZeroAllocationQuery() {
 
 } // namespace
 
+// neural-index-center-proxy-classification: the box classifier.
+//  (1) point-box identity: a zero-extent box classifies exactly like its point,
+//      over 20,000 random (camera, scene, t, point) draws;
+//  (2) constructed boxes are fully NEAR / fully FAR / STRADDLE as built;
+//  (3) degenerate interval and non-finite boxes are NEAR.
+void TestViewDepthBoxClassifier() {
+    using nosp::spatial::ClassifyViewDepthBox;
+    using nosp::spatial::ClassifyViewDepthPoint;
+    using nosp::spatial::ComputeViewDepthInterval;
+    using nosp::spatial::ViewDepthBoxSide;
+    using nosp::spatial::ViewDepthSide;
+
+    std::mt19937 rng(20261015u);
+    std::uniform_real_distribution<float> u(-50.0f, 50.0f);
+    std::uniform_real_distribution<float> tu(0.0f, 1.0f);
+    int mismatches = 0;
+    for (int i = 0; i < 20000; ++i) {
+        Camera3D cam{};
+        cam.position = { u(rng), u(rng), u(rng) };
+        cam.target = { u(rng), u(rng), u(rng) };
+        cam.up = { 0.0f, 1.0f, 0.0f };
+        cam.fovy = 45.0f;
+        const BoundingBox scene{ { -20.0f, -20.0f, -20.0f }, { 20.0f, 20.0f, 20.0f } };
+        const auto interval = ComputeViewDepthInterval(cam, scene);
+        if (interval.degenerate) continue;
+        const float t = tu(rng);
+        const Vector3 p{ u(rng) * 0.4f, u(rng) * 0.4f, u(rng) * 0.4f };
+        const ViewDepthSide ps = ClassifyViewDepthPoint(interval, t, p);
+        const ViewDepthBoxSide bs = ClassifyViewDepthBox(interval, t, BoundingBox{ p, p });
+        const bool same = (ps == ViewDepthSide::Near) ? (bs == ViewDepthBoxSide::Near)
+                                                      : (bs == ViewDepthBoxSide::Far);
+        if (!same) ++mismatches;
+    }
+    CHECK(mismatches == 0);
+
+    // Camera on +Z looking down -Z at a 20-deep scene: depth = 10 - z.
+    Camera3D cam{};
+    cam.position = { 0.0f, 0.0f, 10.0f };
+    cam.target = { 0.0f, 0.0f, 0.0f };
+    cam.up = { 0.0f, 1.0f, 0.0f };
+    cam.fovy = 45.0f;
+    const BoundingBox scene{ { -10.0f, -10.0f, -10.0f }, { 10.0f, 10.0f, 10.0f } };
+    const auto iv = ComputeViewDepthInterval(cam, scene);
+    CHECK(!iv.degenerate);
+    const float t = 0.5f; // plane at the middle of the band (z ~ 0)
+    const BoundingBox nearBox{ { -1.0f, -1.0f, 4.0f }, { 1.0f, 1.0f, 6.0f } };
+    const BoundingBox farBox{ { -1.0f, -1.0f, -6.0f }, { 1.0f, 1.0f, -4.0f } };
+    const BoundingBox cutBox{ { -1.0f, -1.0f, -2.0f }, { 1.0f, 1.0f, 2.0f } };
+    const BoundingBox invertedCut{ cutBox.max, cutBox.min };
+    CHECK(ClassifyViewDepthBox(iv, t, nearBox) == ViewDepthBoxSide::Near);
+    CHECK(ClassifyViewDepthBox(iv, t, farBox) == ViewDepthBoxSide::Far);
+    CHECK(ClassifyViewDepthBox(iv, t, cutBox) == ViewDepthBoxSide::Straddle);
+    CHECK(ClassifyViewDepthBox(iv, t, invertedCut) == ViewDepthBoxSide::Straddle);
+    // The centre rule this replaces would have put cutBox wholly on one side.
+
+    BoundingBox nanBox = farBox;
+    nanBox.min.x = kNaN;
+    CHECK(ClassifyViewDepthBox(iv, t, nanBox) == ViewDepthBoxSide::Near);
+    Camera3D still{}; // position == target -> degenerate interval
+    const auto deg = ComputeViewDepthInterval(still, scene);
+    CHECK(deg.degenerate);
+    CHECK(ClassifyViewDepthBox(deg, t, farBox) == ViewDepthBoxSide::Near);
+    std::printf("view-depth box classifier: point-box identity 0 mismatches / 20000 draws; "
+                "near/far/straddle/inverted/NaN/degenerate cases as built (%s)\n",
+                mismatches == 0 ? "PASS" : "FAIL");
+}
+
+// Straddle policy inside the index (owner decision 2026-10-15: centre side):
+// fully-near, fully-far and straddling boxes; a straddler whose centre is in
+// front goes NEAR, one whose centre is behind goes FAR; nothing is lost or
+// duplicated, and the oracle set is returned.
+void TestViewDepthStraddlePolicy() {
+    Camera3D cam{};
+    cam.position = { 0.0f, 0.0f, 30.0f };
+    cam.target = { 0.0f, 0.0f, 0.0f };
+    cam.up = { 0.0f, 1.0f, 0.0f };
+    cam.fovy = 60.0f;
+    const std::vector<BoundingBox> boxes = {
+        { { -1.0f, -1.0f, 8.0f }, { 1.0f, 1.0f, 10.0f } },     // near
+        { { 2.0f, -1.0f, 6.0f }, { 4.0f, 1.0f, 8.0f } },       // near
+        { { -1.0f, -1.0f, -10.0f }, { 1.0f, 1.0f, -8.0f } },   // far
+        { { 2.0f, -1.0f, -8.0f }, { 4.0f, 1.0f, -6.0f } },     // far
+        { { -1.0f, 3.0f, -3.0f }, { 1.0f, 5.0f, 3.0f } },      // straddles z = 0
+        { { 5.0f, -1.0f, -4.0f }, { 7.0f, 1.0f, 2.0f } },      // straddles, centre behind
+    };
+    NOSPNeuralIndex index;
+    index.Build(boxes);
+    index.SetView(cam);
+    index.SetViewDepthEnabled(true);
+    index.SetViewDepthT(0.5f);
+
+    CHECK(index.GetStraddleCount() == 2);
+    CHECK(index.GetNearCount() == 3); // 2 near + the straddler centred on the plane
+    CHECK(index.GetFarCount() == 3);  // 2 far + the straddler centred behind
+    CHECK(index.GetNearCount() + index.GetFarCount() == boxes.size());
+    // Tight child boxes from the REAL boxes: the FAR straddler reaches z = 2.
+    CHECK(index.GetFarBounds().max.z == 2.0f);
+
+    BruteForceIndex oracle;
+    oracle.Build(boxes);
+    std::vector<std::size_t> expect;
+    std::vector<std::size_t> got;
+    const Frustum f = MakeBoxFrustum({ 0.0f, 0.0f, 0.0f }, 50.0f);
+    oracle.Query(f, expect);
+    index.Query(f, got);
+    CHECK(SameSet(expect, got));
+    std::printf("straddle policy (centre side): near %zu, far %zu, %zu straddlers, far box max.z "
+                "%.2f (== 2), oracle-equal\n",
+                index.GetNearCount(), index.GetFarCount(), index.GetStraddleCount(),
+                static_cast<double>(index.GetFarBounds().max.z));
+}
+
 int main() {
     std::printf("Running nosp neural index unit tests...\n");
 
@@ -688,6 +803,8 @@ int main() {
     TestViewDepthSliderAndDegeneratePaths();
     TestViewDepthDynamicUpdate();
     TestViewDepthZeroAllocationQuery();
+    TestViewDepthBoxClassifier();
+    TestViewDepthStraddlePolicy();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

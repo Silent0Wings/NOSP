@@ -65,12 +65,9 @@ DynamicPartitionController::DynamicPartitionController()
 
 DynamicPartitionController::DynamicPartitionController(const Config& config)
     : config_(config) {
-    // Reserve the logits scratch HERE so the first Refit's Predict cannot
-    // allocate (the warm zero-alloc refit then starts from a full set of
-    // controller-owned buffers). Everything else — arena, tree — grows on
-    // the first Refit, where the input size is finally known.
-    prediction_.axisLogits.reserve(3);
-    prediction_.modeLogits.reserve(4);
+    // The logits payloads are fixed arrays (fixed-prediction-arrays), so the
+    // first Refit's Predict cannot allocate for them. Everything else -- arena,
+    // tree -- grows on the first Refit, where the input size is finally known.
 
 #ifdef NOSP_ENABLE_ONNXRUNTIME
     if (!config_.onnx.modelPath.empty()) {
@@ -117,12 +114,14 @@ bool DynamicPartitionController::RunPredictor(SplitPredictor* predictor, const C
                               std::span<float>(features_.data(), dim),
                               config_.featureMode == FeatureMode::Fourier28);
 
-    // Reset the scalar fields the controller owns BEFORE the call so
-    // a predictor that writes nothing reads as rejected. axisLogits
-    // deliberately keeps its capacity (per-call allocation otherwise).
+    // Reset the fields the controller owns BEFORE the call so a predictor
+    // that writes nothing reads as rejected, and a payload it does not emit
+    // reads as absent instead of the previous call's values.
     prediction_.valid = false;
     prediction_.axis = 0;
     prediction_.offset = 0.5f;
+    prediction_.axisLogitCount = 0;
+    prediction_.modeLogitCount = 0;
 
     const auto t0 = std::chrono::steady_clock::now();
     bool ran = false;
@@ -190,7 +189,7 @@ bool DynamicPartitionController::ShouldRefit(const Camera3D& camera) const noexc
     if (!(radius > 0.0f)) return true;
     const Vector3 dp = Sub3(camera.position, lastRefitCamera_.position);
     const float posDeltaR = Length3(dp) / radius;
-    if (!(posDeltaR <= config_.maxPositionDeltaR)) return true;
+    if (!(posDeltaR <= config_.maxPositionDeltaR)) return CooldownAllows();
 
     // View-direction pivot: d = target - position, angle between the current
     // and last refit directions. Zero-length or non-finite directions cannot
@@ -199,13 +198,32 @@ bool DynamicPartitionController::ShouldRefit(const Camera3D& camera) const noexc
     const Vector3 d1 = Sub3(lastRefitCamera_.target, lastRefitCamera_.position);
     const float l0 = Length3(d0);
     const float l1 = Length3(d1);
-    if (!(l0 > 1e-12f) || !(l1 > 1e-12f)) return true;
+    if (!(l0 > 1e-12f) || !(l1 > 1e-12f)) return CooldownAllows();
 
     const float cosRaw = Dot3(d0, d1) / (l0 * l1);
     const float cosClamped = (cosRaw < -1.0f) ? -1.0f : ((cosRaw > 1.0f) ? 1.0f : cosRaw);
     const float angleDeg = static_cast<float>(std::acos(double(cosClamped)) * kRadToDeg);
-    if (!(angleDeg <= config_.maxDirectionAngleDeg)) return true;
+    if (!(angleDeg <= config_.maxDirectionAngleDeg)) return CooldownAllows();
     return false;
+}
+
+bool DynamicPartitionController::CooldownAllows() const noexcept {
+    if (config_.minFramesBetweenRefits == 0) return true;
+    if (frameIndex_ - lastRefitFrame_ >= config_.minFramesBetweenRefits) return true;
+    ++cooldownSuppressed_;
+    return false;
+}
+
+std::uint64_t DynamicPartitionController::BreakEvenQueries(float inferMs, float buildMs,
+                                                           double queryGainUs) noexcept {
+    const double costUs = (double(inferMs) + double(buildMs)) * 1000.0;
+    if (!std::isfinite(costUs) || !std::isfinite(queryGainUs) || !(queryGainUs > 0.0) ||
+        costUs < 0.0) {
+        return UINT64_MAX;
+    }
+    const double n = std::ceil(costUs / queryGainUs);
+    if (!(n < 1.8e19)) return UINT64_MAX;
+    return static_cast<std::uint64_t>(n);
 }
 
 // --- Refit -------------------------------------------------------------------
@@ -241,6 +259,18 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
             if (neural) ++stats_.model1FallbackCount;
         }
 
+        // --- tree buffers: reserved to the builder's 2N-1 node / N index bound
+        // (the same bound BuildArena::Reserve uses), so the copy-outs below
+        // never allocate on a warm refit, whatever shape this tree takes.
+        {
+            const std::size_t n = triangles.size();
+            const std::size_t nodeBound = (n > 0) ? (2 * n - 1) : 0;
+            for (nosp::spatial::FlatBVH* t : { &tree_, &treeBack_ }) {
+                if (t->nodes.capacity() < nodeBound) t->nodes.reserve(nodeBound);
+                if (t->primIndices.capacity() < n) t->primIndices.reserve(n);
+            }
+        }
+
         // --- root box: triangle-set bounds, sphere fallback (empty / all-NaN)
         BoundingBox rootBox{};
         if (!ComputeTriangleBounds(triangles, rootBox)) rootBox = BoundsBox();
@@ -250,19 +280,26 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
             const nosp::spatial::SplitPlane plane = nosp::spatial::SplitPlane::AxisAligned(
                 prediction_.axis, rootBox, prediction_.offset);
             try {
-                const nosp::spatial::FlatBVH built = nosp::spatial::SplitConstrainedBuilder::
-                    BuildWithSplit(triangles, plane, config_.build, arena_);
-                // Copy into the member tree (warm: no allocation; `built` then
-                // frees the two CopyOut vectors — the builder's documented
-                // per-build cost). Move-assign was rejected to keep tree_'s
-                // buffers stable across equal-sized refits.
-                tree_ = built;
+                // Build into the BACK buffer, then copy into tree_
+                // (double-buffered-bvh-refit). Both keep their capacity, so a
+                // warm refit allocates nothing; a build that throws leaves
+                // tree_ untouched. A swap was rejected to keep tree_'s
+                // buffers stable across refits (callers may hold its data).
+                const auto b0 = std::chrono::steady_clock::now();
+                nosp::spatial::SplitConstrainedBuilder::BuildWithSplit(
+                    triangles, plane, config_.build, arena_, treeBack_);
+                tree_.nodes.assign(treeBack_.nodes.begin(), treeBack_.nodes.end());
+                tree_.primIndices.assign(treeBack_.primIndices.begin(),
+                                         treeBack_.primIndices.end());
                 lastSplit_ = plane;
                 RebuildChildBounds(rootBox, plane, childBounds_[0], childBounds_[1]);
+                stats_.lastBuildLatencyMs = std::chrono::duration<float, std::milli>(
+                    std::chrono::steady_clock::now() - b0).count();
                 ++stats_.neuralRefitCount;
                 ++stats_.refitCount;
                 lastRefitCamera_ = camera;
                 hasRefitCamera_ = true;
+                lastRefitFrame_ = frameIndex_;
                 return true;
             } catch (const std::exception& e) {
                 SetError("neural build failed: %s (SAH fallback)", e.what());
@@ -277,14 +314,19 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
         // --- SAH: the universal fallback (baseline, missing/failed predictor,
         // --- or a neural build that threw) ------------------------------------
         try {
-            const nosp::spatial::FlatBVH built = nosp::spatial::SplitConstrainedBuilder::
-                BuildDefaultSAH(triangles, config_.build, arena_);
-            tree_ = built;
+            const auto b0 = std::chrono::steady_clock::now();
+            nosp::spatial::SplitConstrainedBuilder::BuildDefaultSAH(triangles, config_.build,
+                                                                    arena_, treeBack_);
+            tree_.nodes.assign(treeBack_.nodes.begin(), treeBack_.nodes.end());
+            tree_.primIndices.assign(treeBack_.primIndices.begin(), treeBack_.primIndices.end());
             AdoptTreeChildBounds(rootBox);
+            stats_.lastBuildLatencyMs = std::chrono::duration<float, std::milli>(
+                std::chrono::steady_clock::now() - b0).count();
             ++stats_.sahFallbackCount;
             ++stats_.refitCount;
             lastRefitCamera_ = camera;
             hasRefitCamera_ = true;
+            lastRefitFrame_ = frameIndex_;
             return false;
         } catch (const std::exception& e) {
             SetError("SAH build failed: %s", e.what());
@@ -593,8 +635,10 @@ public:
         }
         if (bestMode < 0) return false;
         out.modeClass = bestMode;
-        out.modeLogits.assign(modeLogits_.begin(), modeLogits_.end()); // warm: no allocation
-        out.axisLogits.assign(axisLogits_.begin(), axisLogits_.end()); // warm: no allocation
+        std::copy(modeLogits_.begin(), modeLogits_.end(), out.modeLogits.begin());
+        out.modeLogitCount = static_cast<std::uint8_t>(out.modeLogits.size());
+        std::copy(axisLogits_.begin(), axisLogits_.end(), out.axisLogits.begin());
+        out.axisLogitCount = static_cast<std::uint8_t>(out.axisLogits.size());
         out.valid = true;
         return true;
     }
@@ -706,7 +750,8 @@ public:
         // influence the axis + offset split decision; published like Model 1's.
         if (!std::isfinite(viewDepth_[0])) return false;
         out.viewDepthDistance = viewDepth_[0];
-        out.axisLogits.assign(lutOutput_.begin(), lutOutput_.begin() + 3); // warm: no allocation
+        std::copy(lutOutput_.begin(), lutOutput_.begin() + 3, out.axisLogits.begin());
+        out.axisLogitCount = 3;
         out.valid = true;
         return true;
     }

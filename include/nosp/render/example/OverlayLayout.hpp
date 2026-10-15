@@ -84,6 +84,14 @@ namespace nosp::render::example {
     return std::min(TextWidthUpperBound(text, fontSize) + 16.0f, maxWidth);
 }
 
+/// Capacity of a view's `std::array<NamedRect, N>` overlay member. `RectSink`
+/// DROPS every declaration past the buffer's end, and a view's `Overlay(name)`
+/// lookup answers a dropped name with a zero rect -- so an undersized buffer
+/// draws that text at (0, 0) instead of failing. test_example_overlay_layout
+/// holds every view's worst-case declaration count to the capacity named here
+/// (example-top-edge-garbled-label: E12 declared 43 rects into 32).
+inline constexpr std::size_t kExampleOverlayCapacity = 32;
+
 /// Per-frame accumulator for one view's declared overlay geometry. Writes into a
 /// caller-owned fixed buffer and never allocates, so a view can hold it in a
 /// plain `std::array<NamedRect, N>` member filled once per frame.
@@ -156,6 +164,9 @@ inline constexpr std::string_view kRadar = "e09.radar";
 inline constexpr std::string_view kRadarUnavailable = "e09.radar-unavailable";
 inline constexpr std::string_view kProvenance = "e09.provenance";
 } // namespace training_replay_overlay
+
+/// Capacity of the E09 view's overlay member (and its fitting probe).
+inline constexpr std::size_t kTrainingReplayOverlayCapacity = 24;
 
 inline std::size_t TrainingReplayOverlayRects(
     bool curveAvailable, bool radarAvailable, const TrainingReplayPanelLines& curve,
@@ -1266,6 +1277,15 @@ struct CompareBackendsLines {
     std::string_view parity{};  ///< the oracle-parity verdict, font 14
     std::string_view badge{};   ///< "unavailable: <entry> (no scenario catalogue)", font 14
 };
+
+/// The most rects `CompareBackendsOverlayRects` can declare: the header box and
+/// its 5 headers, 8 per row (3 cell bands + 3 cell lines + 2 bars), the foot box
+/// and its 2 lines, and the badge box and its line.
+inline constexpr std::size_t kCompareBackendsOverlayMaxRects =
+    1 + kCompareBackendsColumnCount + kCompareBackendsRowCount * 8 + 3 + 2;
+/// Capacity of the E12 view's overlay member: its worst case (43) is larger than
+/// the shared 32, which dropped the foot, summary, parity and most of row 3.
+inline constexpr std::size_t kCompareBackendsOverlayCapacity = kCompareBackendsOverlayMaxRects;
 
 /// Rect names this view declares. The three bands are the boxes the table's text
 /// is contained in; each bar and each badge is its own box.

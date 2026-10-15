@@ -90,6 +90,14 @@ public:
                                                  const BuildConfig& cfg,
                                                  BuildArena& arena);
 
+    /// In-place overload writing into caller-owned FlatBVH to reuse capacity
+    /// (the SAH twin of the in-place BuildWithSplit below): once \p outBvh has
+    /// held a tree at least this large, the copy-out allocates nothing.
+    static void BuildDefaultSAH(std::span<const Triangle> tris,
+                                const BuildConfig& cfg,
+                                BuildArena& arena,
+                                FlatBVH& outBvh);
+
     /// Root split FORCED to \p rootPlane (axis-aligned OR oriented, R2/R4);
     /// both children recurse with standard binned SAH.
     ///

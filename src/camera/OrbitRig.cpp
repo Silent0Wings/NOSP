@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <cstdint>
 #include <cstdio>
 
@@ -221,6 +222,10 @@ void RelaxAngles(std::vector<double>& azs, std::vector<double>& els,
 }
 
 } // namespace
+
+Vector3 OrbitRig::PoleSafeUp(Vector3 offset, bool yUp) {
+    return SafeUp(offset, yUp);
+}
 
 Vector3 OrbitRig::SphericalToCartesian(float radius, float azRad, float elRad, bool yUp) {
     // Computed in double, cast once at the end (spec: avoid float drift at large N).
@@ -473,16 +478,37 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
 
 SamplingStats OrbitRig::ComputeSamplingStats(const std::vector<OrbitPose>& poses) {
     SamplingStats st;
-    const size_t n = poses.size();
+
+    // Unique directions only (sampling-stats-shells-footgun): Shells mode
+    // replays one direction set per scale, and comparing a direction with its
+    // own copy on another shell would report a spacing of ~0. A direction is
+    // identified by its (azimuthDeg, elevationDeg) bits, which are identical on
+    // every shell (both come from the same relaxed doubles); the first
+    // occurrence is kept, so Fixed / LogUniform inputs are unchanged.
+    std::vector<size_t> unique;
+    unique.reserve(poses.size());
+    for (size_t i = 0; i < poses.size(); ++i) {
+        bool seen = false;
+        for (size_t u : unique) {
+            if (std::memcmp(&poses[u].azimuthDeg, &poses[i].azimuthDeg, sizeof(float)) == 0 &&
+                std::memcmp(&poses[u].elevationDeg, &poses[i].elevationDeg, sizeof(float)) == 0) {
+                seen = true;
+                break;
+            }
+        }
+        if (!seen) unique.push_back(i);
+    }
+    const size_t n = unique.size();
     if (n < 2) return st;
 
     std::vector<DVec3> dirs(n);
-    for (size_t i = 0; i < n; ++i) {
-        const double x = double(poses[i].position.x) - poses[i].target.x;
-        const double y = double(poses[i].position.y) - poses[i].target.y;
-        const double z = double(poses[i].position.z) - poses[i].target.z;
+    for (size_t k = 0; k < n; ++k) {
+        const OrbitPose& pose = poses[unique[k]];
+        const double x = double(pose.position.x) - pose.target.x;
+        const double y = double(pose.position.y) - pose.target.y;
+        const double z = double(pose.position.z) - pose.target.z;
         const double len = std::sqrt(x * x + y * y + z * z);
-        dirs[i] = len > 0.0 ? DVec3{ x / len, y / len, z / len } : DVec3{ 0.0, 0.0, 0.0 };
+        dirs[k] = len > 0.0 ? DVec3{ x / len, y / len, z / len } : DVec3{ 0.0, 0.0, 0.0 };
     }
 
     double sum = 0.0, sumSq = 0.0, minAng = 1e300;

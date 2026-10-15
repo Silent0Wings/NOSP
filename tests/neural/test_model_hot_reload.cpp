@@ -129,6 +129,49 @@ void TestFileModificationDetection() {
     std::filesystem::remove_all(tempDir);
 }
 
+/// heuristic-cache-validity-audit, adversarial: a rewrite that preserves the
+/// file's timestamp (shutil.copy2, `cp -p`, robocopy defaults) must still be
+/// detected. The new content differs in size; mtime is restored to its old value.
+/// Red-proved 2026-10-14 against the pre-fix code (key = mtime only): no reload
+/// was registered (see plan_heuristic_cache_validity_audit.md).
+void TestTimestampPreservingRewriteDetected() {
+    std::filesystem::path tempDir = std::filesystem::temp_directory_path() / "nosp_test_hotreload_samestamp";
+    std::filesystem::create_directories(tempDir);
+    std::filesystem::path model = tempDir / "model_samestamp.onnx";
+    {
+        std::ofstream out(model, std::ios::binary);
+        out << "VERSION_1";
+    }
+    std::error_code ec;
+    const auto originalTime = std::filesystem::last_write_time(model, ec);
+    CHECK(!ec);
+
+    std::atomic<int> loads{ 0 };
+    ModelHotReload reloader([&](const std::filesystem::path&) -> std::shared_ptr<OnnxRuntimeBridge> {
+        loads++;
+        return nullptr;
+    });
+    reloader.Start(HotReloadConfig{ .modelPath = model, .pollIntervalMs = std::chrono::milliseconds(40) });
+    std::this_thread::sleep_for(std::chrono::milliseconds(80));
+    CHECK(loads.load() == 0);  // control: an unchanged file triggers nothing
+
+    {
+        std::ofstream out(model, std::ios::binary | std::ios::trunc);
+        out << "VERSION_2_DIFFERENT_WEIGHTS";
+    }
+    std::filesystem::last_write_time(model, originalTime, ec);
+    CHECK(!ec);
+    CHECK(std::filesystem::last_write_time(model, ec) == originalTime);  // control: stamp preserved
+
+    for (int retry = 0; retry < 25 && loads.load() == 0; ++retry) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    CHECK(loads.load() >= 1);
+
+    reloader.Stop();
+    std::filesystem::remove_all(tempDir);
+}
+
 // --- Model 2 LUT ONNX contract (backlog model2-onnx-contract-update) --------
 //
 // This target compiles src/neural/OnnxRuntimeBridge.cpp, so it is where the
@@ -478,6 +521,7 @@ int main() {
     std::printf("=== ModelHotReload Unit Tests ===\n");
     TestLifecycleAndManualTrigger();
     TestFileModificationDetection();
+    TestTimestampPreservingRewriteDetected();
     TestModel2LUTOnnxContract();
     TestModel1ContractEnforcement();
     TestModel1ModeBinding();

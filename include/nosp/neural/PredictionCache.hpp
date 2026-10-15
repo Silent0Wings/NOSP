@@ -57,8 +57,11 @@ public:
     /// Update the last recorded camera pose.
     void UpdateLastCamera(const Camera3D& camera) noexcept;
 
-    /// Update quantization configuration.
-    void SetConfig(const QuantizationConfig& config) noexcept { config_ = config; }
+    /// Update quantization configuration. Invalidates every cached slot:
+    /// entries were keyed under the old quantization, and a different pose can
+    /// map to the same key under the new one (heuristic-cache-validity-audit).
+    /// Telemetry is kept.
+    void SetConfig(const QuantizationConfig& config) noexcept;
     [[nodiscard]] const QuantizationConfig& GetConfig() const noexcept { return config_; }
 
     [[nodiscard]] const CacheTelemetry& GetTelemetry() const noexcept { return telemetry_; }
@@ -67,8 +70,21 @@ public:
     [[nodiscard]] std::uint64_t ComputeHashKey(const Camera3D& camera) const noexcept;
 
 private:
+    /// Exact quantized pose (position cell + yaw/pitch bins). The 64-bit key is
+    /// only the slot index and a fast reject; a hit also requires the stored
+    /// tuple to equal the query's, so a hash collision between two distinct
+    /// cells is a miss, never a wrong split.
+    struct QuantizedPose {
+        std::int64_t qx = 0, qy = 0, qz = 0, qyaw = 0, qpitch = 0;
+        bool operator==(const QuantizedPose&) const noexcept = default;
+    };
+    [[nodiscard]] QuantizedPose Quantize(const Camera3D& camera) const noexcept;
+    [[nodiscard]] static std::uint64_t HashQuantized(const QuantizedPose& q) noexcept;
+    void InvalidateEntries() noexcept;
+
     struct Entry {
         std::uint64_t key = 0;
+        QuantizedPose pose{};
         SpatialSplit split{};
         float confidence = 0.0f;
         bool valid = false;

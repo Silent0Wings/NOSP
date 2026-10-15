@@ -367,6 +367,55 @@ def test_heldout_mode_evaluation_reports_accuracy_and_confusion(tmp_path):
     print(report)
 
 
+def test_stratified_split_covers_every_class_and_is_seeded():
+    """mode-head-eval-split-unbalanced: every class gets round(n_c * 0.2)
+    held-out rows; same seed -> same indices; train/val partition the rows."""
+    labels = np.array([0] * 300 + [1] * 60 + [2] * 5 + [3] * 1)
+    tr, va = train_cli.stratified_split(labels, 0.2, seed=7)
+    assert np.array_equal(np.sort(np.concatenate([tr, va])), np.arange(len(labels)))
+    assert set(tr).isdisjoint(set(va))
+    counts = {c: int((labels[va] == c).sum()) for c in range(4)}
+    assert counts == {0: 60, 1: 12, 2: 1, 3: 0}
+    tr2, va2 = train_cli.stratified_split(labels, 0.2, seed=7)
+    assert np.array_equal(va, va2) and np.array_equal(tr, tr2)
+
+
+def test_report_marks_small_classes_na_and_prints_baseline():
+    """Classes under MIN_CLASS_SUPPORT are `n/a`, never 0 or 1; the majority
+    baseline sits beside the accuracy; macro-F1 averages scored classes only."""
+    conf = np.array([[90, 5, 0, 0],    # X: 95 rows
+                     [3, 20, 0, 0],    # Y: 23 rows
+                     [1, 0, 1, 0],     # Z: 2 rows  -> n/a
+                     [0, 0, 0, 0]])    # VIEW: absent -> n/a
+    acc = float(np.trace(conf)) / conf.sum()
+    report = train_cli.format_mode_report(acc, conf)
+    assert "majority-class baseline: 0.7917" in report  # 95 / 120
+    assert report.count("n/a (support") == 2
+    per_class, macro = train_cli.mode_class_metrics(conf)
+    assert per_class[2][0] is None and per_class[3][0] is None
+    f1_x, f1_y = per_class[0][2], per_class[1][2]
+    assert macro == pytest.approx((f1_x + f1_y) / 2)
+
+
+def test_mode_eval_uses_the_training_split_and_refuses_without_it(tmp_path):
+    dataset = _write_mode_dataset(tmp_path / "mode_split.nospds")
+    out_pt = tmp_path / "run" / "model1.pt"
+    model = train_cli.train(dataset_path=str(dataset), synthetic=False, epochs=1,
+                            batch_size=64, warmup_epochs=1, seed=99, out_pt=str(out_pt))
+    split_file = out_pt.with_name("split_indices.npz")
+    assert split_file.is_file()
+    with np.load(split_file) as z:
+        assert np.array_equal(z["val"], model.split_indices[1])  # persisted == in-process
+    # The evaluation scores exactly the training run's validation rows.
+    _, _, n_from_file = train_cli.evaluate_mode_on_dataset(model, str(dataset), split_path=str(split_file))
+    _, _, n_in_proc = train_cli.evaluate_mode_on_dataset(model, str(dataset))
+    assert n_from_file == n_in_proc == len(model.split_indices[1])
+    # Without a split it refuses (no "last 20 %" guess that could hit training rows).
+    model.split_indices = None
+    with pytest.raises(ValueError, match="needs the training split"):
+        train_cli.evaluate_mode_on_dataset(model, str(dataset))
+
+
 def test_mode_confusion_matrix_layout_is_rows_ground_truth():
     pred = np.array([0, 1, 3, 3])
     target = np.array([0, 2, 3, 1])

@@ -399,6 +399,10 @@ int main(int argc, char** argv) {
             const int baseRc = RunVerifyAllLevels(baseline, baseOut, baseErr);
             CHECK(baseRc == ExampleShell::kExitOk);
             CHECK(baseOut.str().find("VERIFY OK") != std::string::npos);
+            // Pinned P/F/A (example-pfa-counts-pinned-all; measured 2026-10-15 by
+            // tools/measure_example_pfa.py through CTest's verify command on the
+            // bound fixture run): 0 n/a, so nothing to justify.
+            CHECK(baseOut.str().find("VERIFY OK (4 steps, 24 checks: 24 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
             if (baseRc != ExampleShell::kExitOk) {
                 std::fprintf(stderr, "baseline verify stdout:\n%s\nbaseline verify stderr:\n%s\n",
                              baseOut.str().c_str(), baseErr.str().c_str());

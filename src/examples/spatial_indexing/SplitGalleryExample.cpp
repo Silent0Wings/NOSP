@@ -48,6 +48,7 @@ using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::NamedRect;
+using nosp::render::example::kExampleOverlayCapacity;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Plane3;
@@ -381,7 +382,7 @@ private:
     int height_ = 720;
 
     // Fixed overlay storage: zero per-frame heap allocation.
-    std::array<NamedRect, 32> overlays_{};
+    std::array<NamedRect, kExampleOverlayCapacity> overlays_{};
     std::size_t overlayCount_ = 0;
 
     // Pre-fitted text lines for the overlay rects function.

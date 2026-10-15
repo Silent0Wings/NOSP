@@ -21,6 +21,26 @@
 
 namespace nosp::neural {
 
+/// Everything RunInferenceZeroAllocation used to rebuild per call, resolved
+/// once at session load (runtime-latency-zero-alloc-bridge
+/// `onnx-zeroalloc-binding-cache`). The names are an OWN copy, so `namePtrs`
+/// stays valid when the bridge is moved (the struct lives behind a unique_ptr
+/// and never moves itself). `values` holds one output tensor per session
+/// output; a call points each at the caller's buffer (or at `discard[i]` when
+/// the caller passed none), runs the in-place `Session::Run` overload and
+/// releases the tensors again, so no output Ort::Value outlives the call.
+struct OnnxRunBinding {
+#if HAS_ONNXRUNTIME
+    std::vector<std::string> names;
+    std::vector<const char*> namePtrs;
+    std::vector<std::vector<std::int64_t>> shapes; ///< dynamic batch pinned to 1
+    std::vector<std::size_t> elements;              ///< product of `shapes[i]`
+    std::vector<std::vector<float>> discard;        ///< targets for null buffers
+    std::vector<Ort::Value> values;
+    bool dynamicBatch = false; ///< some output's dim 0 was dynamic
+#endif
+};
+
 // --- Constructors and Destructor -----------------------------------------------
 
 OnnxRuntimeBridge::OnnxRuntimeBridge(const std::string& modelPath) {
@@ -50,6 +70,7 @@ OnnxRuntimeBridge::OnnxRuntimeBridge(OnnxRuntimeBridge&& other) noexcept
       memoryInfo_(std::move(other.memoryInfo_)),
       config_(std::move(other.config_)),
       sessionInfo_(std::move(other.sessionInfo_)),
+      binding_(std::move(other.binding_)),
       inferenceCount_(other.inferenceCount_),
       lastInferenceLatencyMs_(other.lastInferenceLatencyMs_),
       initialized_(other.initialized_) {
@@ -68,6 +89,7 @@ OnnxRuntimeBridge& OnnxRuntimeBridge::operator=(OnnxRuntimeBridge&& other) noexc
         memoryInfo_ = std::move(other.memoryInfo_);
         config_ = std::move(other.config_);
         sessionInfo_ = std::move(other.sessionInfo_);
+        binding_ = std::move(other.binding_);
         inferenceCount_ = other.inferenceCount_;
         lastInferenceLatencyMs_ = other.lastInferenceLatencyMs_;
         initialized_ = other.initialized_;
@@ -153,6 +175,7 @@ bool OnnxRuntimeBridge::InitializeSession(const OnnxSessionConfig& config) {
 }
 
 void OnnxRuntimeBridge::Cleanup() {
+    binding_.reset(); // its tensors reference memoryInfo_-described buffers
     session_.reset();
     sessionOptions_.reset();
     memoryInfo_.reset();
@@ -222,11 +245,53 @@ void OnnxRuntimeBridge::ExtractSessionInfo() {
         
         sessionInfo_.modelPath = config_.modelPath;
         sessionInfo_.isValid = true;
-        
+        BuildRunBinding();
+
     } catch (const Ort::Exception& e) {
         std::fprintf(stderr, "[OnnxRuntimeBridge] Error extracting session info: %s\n", e.what());
         sessionInfo_.isValid = false;
     }
+#endif
+}
+
+void OnnxRuntimeBridge::BuildRunBinding() {
+    binding_.reset();
+#if HAS_ONNXRUNTIME
+    const std::size_t count = sessionInfo_.outputCount;
+    if (count == 0 || sessionInfo_.outputShapes.size() != count ||
+        sessionInfo_.outputNames.size() != count ||
+        sessionInfo_.outputElementTypes.size() != count) {
+        return;
+    }
+    auto b = std::make_unique<OnnxRunBinding>();
+    b->names = sessionInfo_.outputNames;
+    b->shapes.resize(count);
+    b->elements.resize(count);
+    b->discard.resize(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        if (sessionInfo_.outputElementTypes[i] !=
+            static_cast<int>(ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT)) {
+            return; // non-float output: fallback path
+        }
+        std::vector<std::int64_t> shape = sessionInfo_.outputShapes[i];
+        std::size_t elements = 1;
+        for (std::size_t d = 0; d < shape.size(); ++d) {
+            if (shape[d] < 0) {
+                if (d != 0) return; // dynamic non-batch dim: size unknown until run
+                shape[d] = 1;
+                b->dynamicBatch = true;
+            }
+            elements *= static_cast<std::size_t>(shape[d]);
+        }
+        b->shapes[i] = std::move(shape);
+        b->elements[i] = elements;
+        b->discard[i].assign(elements, 0.0f);
+    }
+    b->namePtrs.reserve(count);
+    for (const std::string& name : b->names) b->namePtrs.push_back(name.c_str());
+    b->values.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) b->values.emplace_back(nullptr);
+    binding_ = std::move(b);
 #endif
 }
 
@@ -642,7 +707,50 @@ bool OnnxRuntimeBridge::RunInferenceZeroAllocation(
             inputSize,
             inputShape.data(),
             static_cast<int>(inputShape.size()));
-        
+
+        // Bound path: names, shapes and discard targets were resolved at load,
+        // and Run writes straight into the caller's buffers -- no name vector,
+        // no returned std::vector<Ort::Value>, no copy. A batch other than 1
+        // against a dynamic-batch graph cannot use the static shapes, so it
+        // takes the general path below.
+        const bool batchOne = inputShape.empty() || inputShape[0] == 1;
+        if (binding_ && (batchOne || !binding_->dynamicBatch)) {
+            OnnxRunBinding& b = *binding_;
+            const std::size_t count = b.values.size();
+            for (std::size_t i = 0; i < count; ++i) {
+                float* target = b.discard[i].data();
+                if (i < outputBuffers.size() && outputBuffers[i] != nullptr) {
+                    if (outputBufferSizes[i] < b.elements[i]) {
+                        std::fprintf(stderr,
+                                     "[OnnxRuntimeBridge] Output buffer %zu too small: %zu < %zu\n",
+                                     i, outputBufferSizes[i], b.elements[i]);
+                        for (std::size_t k = 0; k < i; ++k) b.values[k] = Ort::Value{ nullptr };
+                        return false;
+                    }
+                    target = outputBuffers[i];
+                }
+                b.values[i] = Ort::Value::CreateTensor<float>(*memoryInfo_, target, b.elements[i],
+                                                              b.shapes[i].data(),
+                                                              b.shapes[i].size());
+            }
+            const char* boundInputName = inputName.c_str();
+            try {
+                session_->Run(Ort::RunOptions{ nullptr }, &boundInputName, &inputTensor, 1,
+                              b.namePtrs.data(), b.values.data(), count);
+            } catch (...) {
+                for (Ort::Value& v : b.values) v = Ort::Value{ nullptr };
+                throw; // reported by the handlers below
+            }
+            for (Ort::Value& v : b.values) v = Ort::Value{ nullptr };
+
+            auto endTime = std::chrono::high_resolution_clock::now();
+            auto duration =
+                std::chrono::duration_cast<std::chrono::microseconds>(endTime - startTime);
+            lastInferenceLatencyMs_ = static_cast<float>(duration.count()) / 1000.0f;
+            inferenceCount_++;
+            return true;
+        }
+
         // Get output names
         auto outputNames = session_->GetOutputNames();
         std::vector<const char*> outputNameChars;

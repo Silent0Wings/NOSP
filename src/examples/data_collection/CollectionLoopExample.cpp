@@ -38,6 +38,7 @@ using nosp::render::example::IStepView;
 using nosp::render::example::kCollectionLoopMaxParityCells;
 using nosp::render::example::kCollectionLoopMaxRecordRows;
 using nosp::render::example::NamedRect;
+using nosp::render::example::kExampleOverlayCapacity;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Rect;
@@ -205,13 +206,21 @@ public:
             DrawSphere(pose.position, marker, color);
         }
 
-        // The current pose's rays: drawn sparsely (every 64th of the 64x64 grid)
-        // so the fan stays readable.
+        // The current pose's rays, drawn sparsely so the fan stays readable:
+        // every 8th row AND every 8th column of the row-major grid (an 8x8
+        // sample spread over the whole image). A flat stride of 64 would pick
+        // column 0 of every row -- the image's left edge, one plane
+        // (e06-ray-fan-single-column).
         const Ray* rays = model_->CurrentRays().data();
         const std::size_t rayCount = model_->CurrentRays().size();
+        const std::size_t grid = CollectionLoopModel::kRayGrid;
+        const std::size_t step = 8;
         const float rayLength = 3.0f * nosp::render::example::BoxRadius(model_->SplitBox());
         const Color rayColor{ 90, 200, 220, 70 };
-        for (std::size_t r = 0; r < rayCount; r += 64) {
+        for (std::size_t r = 0; r < rayCount; ++r) {
+            const std::size_t row = r / grid;
+            const std::size_t col = r % grid;
+            if (row % step != step / 2 || col % step != step / 2) continue;
             const Ray& ray = rays[r];
             DrawLine3D(ray.position,
                        Vector3{ ray.position.x + ray.direction.x * rayLength,
@@ -368,7 +377,7 @@ private:
 
     // --- overlay state: fixed buffers, declared once per frame ---------------
     /// This frame's overlay rectangles, filled by `RefreshOverlays`.
-    std::array<NamedRect, 32> overlays_{};
+    std::array<NamedRect, kExampleOverlayCapacity> overlays_{};
     std::size_t overlayCount_ = 0;
 
     /// The published line sets and the fixed storage behind them. `mutable`

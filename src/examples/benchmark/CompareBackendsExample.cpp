@@ -71,6 +71,7 @@ using nosp::render::example::kCompareBackendsRowCount;
 using nosp::render::example::kCompareBackendsSummaryFontSize;
 using nosp::render::example::kCompareBackendsTextColumnCount;
 using nosp::render::example::NamedRect;
+using nosp::render::example::kCompareBackendsOverlayCapacity;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Rect;
@@ -419,7 +420,7 @@ private:
     FormattedTable formatted_{};
     CompareBackendsTable columns_{};
     OverlayText overlayText_{};
-    std::array<NamedRect, 32> overlays_{};
+    std::array<NamedRect, kCompareBackendsOverlayCapacity> overlays_{};
     std::size_t overlayCount_ = 0;
     std::vector<BoundingBox> displayScratch_{};
     std::vector<BoundingBox> visibleScratch_{};

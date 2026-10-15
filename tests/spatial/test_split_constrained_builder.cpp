@@ -972,7 +972,9 @@ void TestBudget() {
 
     CHECK(built == kCandidateCount); // 3 axes x 51 offsets = 153
     CHECK(accNodes > 0);             // non-vacuous: real trees were built
-    CHECK(medianMs < kBudgetMs);
+    // Wall-clock is reported, never asserted (test-suite-load-flakiness,
+    // `gate-split`): a busy machine must not fail a correctness suite. The
+    // latency figure is owned by nosp_benchmark's BM_ForcedSplitSweep153_Bunny.
     std::printf("budget [informational]: 153 BuildWithSplit calls samples = [%.2f, %.2f, %.2f] ms, median = %.2f ms (limit %.0f ms, %zu nodes total)\n",
                 samples[0], samples[1], samples[2], medianMs, kBudgetMs, accNodes);
 }
