@@ -65,3 +65,4 @@ See that section; each is one decision.
 - `neural-index-center-proxy-classification` closed. Extent-aware `ClassifyViewDepthBox` added; the centre-proxy buffer was removed. Policy A failed the pre-set tightness gate (0.1997 vs 0.1915), so the owner chose centre-side straddlers. Parity 0/5120. Evidence: `neural_index_extent_classification.md`.
 - `orbit-generator-reconciliation` Stage 3: the `OrbitTrajectory` great circle and helix are in, with tests (equal steps, monotone helix, pole-safe up, determinism; path vs sorted scatter 5.6 vs 56.7 deg). The memorisation validity flag is written. Open: the datagen `--path` flag and the demo `P` key.
 - Orbit demo: the `T` key cycles scatter / great circle / helix (screenshots viewed). The datagen `--path` flag is blocked on the shared provenance-v3 key-set design.
+- PAUSED 2026-10-15 at the owner's request. Resume index: `.ignore/implementation/session_2026-10-15_resume.md`. Last suite 151/151.
