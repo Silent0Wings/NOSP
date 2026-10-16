@@ -138,6 +138,13 @@ class ViewDepthFamily;
 /// token or is malformed (steps outside [1, 1024], unknown range).
 [[nodiscard]] std::shared_ptr<ViewDepthFamily> ViewDepthFamilyFromToken(std::string_view token);
 
+/// A family exactly as a dataset collected it: family 1's mode (band /
+/// camera_to_far, steps) comes from the provenance `split_families` token, the
+/// others are the registry defaults. nullptr for an unknown id. Shared by
+/// nosp_pred_eval, nosp_family_compare and nosp_collection_viewer.
+[[nodiscard]] std::shared_ptr<ISplitFamily> MakeSplitFamilyAsCollected(std::uint16_t id,
+                                                                       std::string_view splitFamilies);
+
 /// View-aligned depth split family (ID = 1, Name = "view_depth").
 /// Produces viewDepthSteps candidates sliding along the camera view axis
 /// (inside ViewDepthBand by default; see ViewDepthRange).

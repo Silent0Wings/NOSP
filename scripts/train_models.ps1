@@ -1,33 +1,29 @@
+# train_models.ps1 -- DEPRECATED (pipeline-runner-orchestrator, 2026-10-16).
+#
+# The old script looked for tools that do not exist (export_onnx.py, an
+# unscaffolded Model 2 path) and still printed "finished" with exit 0. It now
+# forwards to the orchestrator's train + export stages, which need an existing
+# run directory whose collect / audit-headroom stages already ran:
+#
+#   scripts\train_models.ps1 -RunDir .ignore\pipeline_runs\<stamp> [-Epochs E]
+#
+# It never reports success it did not measure: a missing venv, a missing run
+# directory or a missing upstream stage is a non-zero exit (2 / 3), and the
+# orchestrator's own exit code is returned unchanged.
+param(
+    [string]$RunDir = "",
+    [int]$Epochs = 200
+)
+Write-Warning "[NOSP] scripts\train_models.ps1 is deprecated; use scripts\nosp_pipeline.ps1 -Stages train,export -RunDir <run> -Resume"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-Set-Location $ProjectRoot
-
-Write-Host "===================================================" -ForegroundColor Cyan
-Write-Host "[NOSP] Training Neural Slicing Models (PyTorch -> ONNX)" -ForegroundColor Cyan
-Write-Host "===================================================" -ForegroundColor Cyan
-
-$Python = Get-Command "python" -ErrorAction SilentlyContinue
-if (-not $Python) {
-    Write-Error "[NOSP] Python not found in PATH. Please install Python 3.10+."
-    exit 1
-}
-
-$VenvPath = Join-Path $ProjectRoot "tools\training\.venv"
-$VenvPy = Join-Path $VenvPath "Scripts\python.exe"
-
+$VenvPy = Join-Path $ProjectRoot "tools\training\.venv\Scripts\python.exe"
 if (-not (Test-Path $VenvPy)) {
-    Write-Host "[NOSP] Creating Python virtual environment in tools/training/.venv..." -ForegroundColor Yellow
-    python -m venv $VenvPath
-    & $VenvPy -m pip install --upgrade pip
-    & $VenvPy -m pip install -e tools/training
+    Write-Error "[NOSP] python venv not found: $VenvPy"
+    exit 2
 }
-
-Write-Host "`n[1/3] Preprocessing dataset..." -ForegroundColor Yellow
-& $VenvPy tools\training\dataset_preprocessor.py
-
-Write-Host "`n[2/3] Training Model 1: Continuous Generalizer..." -ForegroundColor Yellow
-& $VenvPy tools\training\train_model1.py
-
-Write-Host "`n[3/3] Exporting and validating ONNX artifacts..." -ForegroundColor Yellow
-& $VenvPy tools\training\export_model2_onnx.py
-
-Write-Host "`n[NOSP] Training pipeline finished. Artifacts saved to assets/neural/" -ForegroundColor Green
+if (-not $RunDir -or -not (Test-Path (Join-Path $RunDir "pipeline_manifest.json"))) {
+    Write-Error "[NOSP] -RunDir must name a pipeline run directory with a manifest (run scripts\nosp_pipeline.ps1 first)"
+    exit 3
+}
+& (Join-Path $PSScriptRoot "nosp_pipeline.ps1") -Stages "train,export" -RunDir $RunDir -Resume -Epochs $Epochs
+exit $LASTEXITCODE

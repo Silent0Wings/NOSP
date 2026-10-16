@@ -9,10 +9,8 @@
 #include <cstring>
 
 namespace nosp::spatial {
-namespace {
-
 /// First differing field of two records, or "" when byte-identical.
-std::string FirstDifference(const DatasetRecord& a, const DatasetRecord& b) {
+std::string FirstDatasetRecordDifference(const DatasetRecord& a, const DatasetRecord& b) {
     auto same = [](const void* x, const void* y, std::size_t n) { return std::memcmp(x, y, n) == 0; };
     if (!same(&a.pose, &b.pose, sizeof(a.pose))) return "pose";
     if (a.bestAxis != b.bestAxis) return "bestAxis";
@@ -31,17 +29,13 @@ std::string FirstDifference(const DatasetRecord& a, const DatasetRecord& b) {
     return "";
 }
 
-} // namespace
 
-DatasetVerifyStatus VerifyDatasetAgainstFreshEvaluation(const std::filesystem::path& dataset,
-                                                       std::span<const Triangle> tris, DatasetVerifyReport& report,
-                                                       std::string& err, std::uint32_t maxRecords) {
-    report = DatasetVerifyReport{};
-    DatasetHeader hdr{};
-    std::vector<DatasetRecord> recs;
-    if (!DatasetFile::Read(dataset, hdr, recs, &err)) return DatasetVerifyStatus::IoError;
-    DatasetProvenance prov;
-    if (!ReadProvenance(ProvenancePathFor(dataset), prov, &err)) return DatasetVerifyStatus::IoError;
+DatasetVerifyStatus LoadDatasetForReplay(const std::filesystem::path& dataset, std::span<const Triangle> tris,
+                                         LoadedDataset& out, std::string& err) {
+    out = LoadedDataset{};
+    if (!DatasetFile::Read(dataset, out.header, out.records, &err)) return DatasetVerifyStatus::IoError;
+    if (!ReadProvenance(ProvenancePathFor(dataset), out.provenance, &err)) return DatasetVerifyStatus::IoError;
+    const DatasetProvenance& prov = out.provenance;
     if (prov.triangleCount != tris.size()) {
         err = "mesh has " + std::to_string(tris.size()) + " triangles, the dataset was collected on " +
               std::to_string(prov.triangleCount);
@@ -57,29 +51,50 @@ DatasetVerifyStatus VerifyDatasetAgainstFreshEvaluation(const std::filesystem::p
               "the collector path cannot reproduce them";
         return DatasetVerifyStatus::Unsupported;
     }
-    std::vector<camera::OrbitPose> poses;
-    if (!RegenerateCollectorPoses(prov, poses, err)) return DatasetVerifyStatus::IoError;
-    if (poses.size() != recs.size()) {
-        err = "regenerated " + std::to_string(poses.size()) + " poses for " + std::to_string(recs.size()) + " records";
+    if (!RegenerateCollectorPoses(prov, out.poses, err)) return DatasetVerifyStatus::IoError;
+    if (out.poses.size() != out.records.size()) {
+        err = "regenerated " + std::to_string(out.poses.size()) + " poses for " + std::to_string(out.records.size()) +
+              " records";
         return DatasetVerifyStatus::IoError;
     }
-    EvaluatorConfig evalCfg{};
-    evalCfg.stepCount = prov.gridSteps;
-    evalCfg.rayGridResolution = prov.rayGrid;
-    evalCfg.aspectRatio = prov.aspectRatio;
+    out.evalCfg.stepCount = prov.gridSteps;
+    out.evalCfg.rayGridResolution = prov.rayGrid;
+    out.evalCfg.aspectRatio = prov.aspectRatio;
+    return DatasetVerifyStatus::Ok;
+}
+
+bool VerifyDatasetRecord(const LoadedDataset& ds, std::span<const Triangle> tris, std::uint32_t i,
+                         PoseEvalScratch& scratch, std::string& diff, std::string& err) {
+    if (i >= ds.records.size()) {
+        err = "record " + std::to_string(i) + " out of range";
+        return false;
+    }
+    DatasetRecord fresh{};
+    float sah = 0.0f;
+    if (!EvaluatePoseForDataset(tris, ds.poses[i], i, ds.provenance.sceneBounds, ds.provenance.rayGrid,
+                                ds.provenance.aspectRatio, ds.evalCfg, scratch, fresh, sah, err)) {
+        return false;
+    }
+    diff = FirstDatasetRecordDifference(ds.records[i], fresh);
+    return true;
+}
+
+DatasetVerifyStatus VerifyDatasetAgainstFreshEvaluation(const std::filesystem::path& dataset,
+                                                       std::span<const Triangle> tris, DatasetVerifyReport& report,
+                                                       std::string& err, std::uint32_t maxRecords) {
+    report = DatasetVerifyReport{};
+    LoadedDataset ds;
+    if (const DatasetVerifyStatus st = LoadDatasetForReplay(dataset, tris, ds, err); st != DatasetVerifyStatus::Ok) {
+        return st;
+    }
     PoseEvalScratch scratch;
     scratch.arena.Reserve(static_cast<std::uint32_t>(tris.size()));
-    const std::uint32_t n = maxRecords == 0 ? std::uint32_t(recs.size())
-                                            : std::min<std::uint32_t>(maxRecords, std::uint32_t(recs.size()));
+    const std::uint32_t n = maxRecords == 0 ? std::uint32_t(ds.records.size())
+                                            : std::min<std::uint32_t>(maxRecords, std::uint32_t(ds.records.size()));
     for (std::uint32_t i = 0; i < n; ++i) {
-        DatasetRecord fresh{};
-        float sah = 0.0f;
-        if (!EvaluatePoseForDataset(tris, poses[i], i, prov.sceneBounds, prov.rayGrid, prov.aspectRatio, evalCfg,
-                                    scratch, fresh, sah, err)) {
-            return DatasetVerifyStatus::IoError;
-        }
+        std::string diff;
+        if (!VerifyDatasetRecord(ds, tris, i, scratch, diff, err)) return DatasetVerifyStatus::IoError;
         ++report.records;
-        const std::string diff = FirstDifference(recs[i], fresh);
         if (diff.empty()) ++report.matches;
         else report.mismatches.push_back(DatasetRecordMismatch{ i, diff });
     }

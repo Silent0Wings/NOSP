@@ -13,9 +13,29 @@ This directory provides utility scripts for building, executing, and benchmarkin
 | **`clean`** | Cleans build directory and temporary cache artifacts | `.\scripts\clean.ps1` or `scripts\clean.bat` |
 | **`setup_dependencies`** | Verifies toolchain and fetches C++20 spatial libraries (`Octree`, `sparse_spatial_hash`, `bvh`) | `.\scripts\setup_dependencies.ps1` or `scripts\setup_dependencies.bat` |
 | **`run_benchmarks`** | Builds and runs headless Google Benchmark microbenchmarks, exporting JSON metrics | `.\scripts\run_benchmarks.ps1` or `scripts\run_benchmarks.bat` |
-| **`train_models`** | Runs Python ML pipeline (dataset preprocessing, Model 1 ResMLP, Model 2 LUT, ONNX export) | `.\scripts\train_models.ps1` or `scripts\train_models.bat` |
+| **`nosp_pipeline`** | The research pipeline end to end: 10 hash-chained stages (see below), resume by fingerprint, manifest per run | `.\scripts\nosp_pipeline.ps1 -Views 32 -Rays 16` or `scripts\nosp_pipeline.bat` |
+| **`train_models`** | DEPRECATED: forwards to `nosp_pipeline -Stages train,export -RunDir <run> -Resume`; exits non-zero without a run directory (it used to print "finished" and exit 0) | `.\scripts\train_models.ps1 -RunDir <run>` |
 
-**Review viewer:** `scriptsiewer.bat` serves a local page (127.0.0.1:8130). It runs and shows every step-player example (verify invariants, snapshot) and every playground idea (verdict, gate, plots, reports), and records keep / omit decisions in `tools/viewer/decisions.json` (see `tools/viewer/README.md`).
+**Review viewer:** `scripts\viewer.bat` serves a local page (127.0.0.1:8130). It runs and shows every step-player example (verify invariants, snapshot) and every playground idea (verdict, gate, plots, reports), and records keep / omit decisions in `tools/viewer/decisions.json` (see `tools/viewer/README.md`).
+
+### Research pipeline (`nosp_pipeline`)
+
+`scripts\nosp_pipeline.ps1` wraps `tools/pipeline/run.py`. Each run writes `.ignore/pipeline_runs/<UTC stamp>/` (or `-RunDir`) with `pipeline_manifest.json`. For every stage the manifest records the fully expanded command lines, start and end times, exit codes, the sha256 of every input artifact, every output and every tool invoked (including `tools/pipeline/*.py` and every `tools/training` module), plus the fingerprint, status, verdict and the reason for any re-run.
+
+| # | Stage | Runs | Produces | Gate / check |
+|---|---|---|---|---|
+| 1 | `verify-mesh` | `nosp_datagen --check-mesh` | `mesh.json` | mesh sha256 == `kBunnyAssetSha256` |
+| 2 | `orbit` | `nosp_datagen --dump-poses` | `poses.csv` | pose count == views x shells; mesh sha == stage 1 |
+| 3 | `collect` | `nosp_datagen --out` | `dataset.nospds` (+ provenance, `.nospfam`) | provenance mesh sha == stage 1; camera positions == `poses.csv`, bit for bit |
+| 4 | `audit-headroom` | `nosp_headroom_audit` | `audit.md/.csv` | NOTHING TO LEARN stops before `train` (exit 4) unless `-ForceTrain` (override recorded) |
+| 5 | `compare-families` | `nosp_family_compare --mesh` | `families.md` | skipped with a recorded reason when no `-Families`; a guard violation is an error |
+| 6 | `train` | `model1_generalizer.py` (interleaved + cap_holdout) | run dirs | each run manifest's dataset sha == stage 3 |
+| 7 | `export` | `train_model1.py` | `model1.onnx`, `model1.pt` | ONNX `nosp.dataset_sha256` == stage 3 |
+| 8 | `predict` | `export_predictions.py` | `predictions/m2_predictions_<split>.csv` | header train / eval shas == stage 3 |
+| 9 | `eval` | `nosp_eval` per split | `m2_gate_<split>.md` | gate FAIL is recorded data (pipeline exit 4), fingerprint mismatch is an error |
+| 10 | `runtime-replay` | `nosp_runtime_replay` | `replay.md`, `replay_<path>.csv` | static path: no inference after frame 0 |
+
+`-Resume` (same `-RunDir`) skips a stage only when its fingerprint and every recorded output hash are unchanged. Exit codes: `0` PASS, `4` gate FAIL, `3` INCOMPLETE (a selected stage's upstream stage has no record), `1` ERROR (tool failure, broken fingerprint chain, changed artifact), `2` environment. `-Visual runtime-replay` plays this run's replay in a window (`nosp_runtime_replay --visual`; `--visual-smoke N` closes it after N frames). `-Visual orbit` / `-Visual collect` open `nosp_collection_viewer` on the run's dataset. `-Visual compare-families` exits 2 until `split-gallery-viewer` is built. Tests: CTest `pipeline_orchestrator` (`tools/pipeline/tests/test_orchestrator.py`).
 
 ### Running the tests
 

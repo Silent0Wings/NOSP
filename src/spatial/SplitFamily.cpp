@@ -160,6 +160,30 @@ std::shared_ptr<ViewDepthFamily> ViewDepthFamilyFromToken(std::string_view token
     return std::make_shared<ViewDepthFamily>(std::uint32_t(n), r);
 }
 
+/// The family as the labels were collected: family 1's mode comes from the
+/// provenance `split_families` token (view-depth-camera-to-object-slide).
+std::shared_ptr<ISplitFamily> MakeSplitFamilyAsCollected(std::uint16_t id, std::string_view splitFamilies) {
+    switch (id) {
+        case kFamilyIdAxis: return std::make_shared<AxisFamily>();
+        case kFamilyIdViewDepth: {
+            std::size_t start = 0;
+            while (start <= splitFamilies.size()) {
+                const std::size_t comma = splitFamilies.find(',', start);
+                const std::string_view tok = splitFamilies.substr(start, comma == std::string::npos ? std::string::npos
+                                                                                                : comma - start);
+                if (tok.rfind("view_depth:", 0) == 0) return ViewDepthFamilyFromToken(tok);
+                if (comma == std::string::npos) break;
+                start = comma + 1;
+            }
+            return std::make_shared<ViewDepthFamily>();
+        }
+        case kFamilyIdCameraFrame: return std::make_shared<CameraFrameFamily>();
+        case kFamilyIdFreeOriented: return std::make_shared<FreeOrientedFamily>();
+        case kFamilyIdPca: return std::make_shared<PcaFamily>();
+        default: return nullptr;
+    }
+}
+
 void ViewDepthFamily::GenerateCameraToFar(const FamilyContext& ctx, std::span<FamilyCandidate> out) const {
     const ViewDepthInterval interval = ComputeViewDepthInterval(ctx.camera, ctx.sceneBounds);
     const float dMin = kViewDepthSlideNearDistance;
