@@ -82,6 +82,8 @@ void PrintUsage() {
                  "                   (defaults 4:80 deg). --views is the pose count.\n"
                  "  --seed S         scene/orbit determinism seed (default 1337)\n"
                  "  --checkpoint K   records per checkpoint flush (default 16)\n"
+                 "  --dump-poses P   write the collector's pose list (CSV, same orbit flags) to P\n"
+                 "                   and exit without collecting (no --out needed)\n"
                  "  --check-mesh     load the canonical Stanford Bunny, print its vertex and\n"
                  "                   triangle counts and its bounds, then exit 0. Creates no\n"
                  "                   window and collects no dataset; ignores --out.\n"
@@ -172,6 +174,7 @@ int main(int argc, char** argv) {
     nosp::spatial::DatasetGenConfig cfg;
     bool outGiven = false;
     bool checkMeshOnly = false;
+    std::string dumpPosesPath;
     std::string meshArg; // empty = canonical bunny
     bool radiusScalesGiven = false;
     bool radiusRangeGiven = false;
@@ -360,6 +363,10 @@ int main(int argc, char** argv) {
             }
         } else if (arg == "--check-mesh") {
             checkMeshOnly = true;
+        } else if (arg == "--dump-poses") {
+            const char* v = needValue("--dump-poses");
+            if (!v) return 3;
+            dumpPosesPath = v;
         } else if (arg == "--smoke") {
             smokeMode = true;
         } else if (arg == "--resume") {
@@ -411,8 +418,9 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    // Plan §3 synopsis: --out is the only mandatory flag.
-    if (!outGiven) {
+    // Plan §3 synopsis: --out is the only mandatory flag (--dump-poses writes
+    // the pose list instead of a dataset).
+    if (!outGiven && dumpPosesPath.empty()) {
         std::fprintf(stderr, "[datagen] missing required --out PATH\n");
         PrintUsage();
         return 3;
@@ -536,6 +544,42 @@ int main(int argc, char** argv) {
                  "[datagen]   sha256 %s  triangles %zu  vertices %zu\n",
                  cfg.meshPath.c_str(), meshSha.c_str(), mesh.mesh.TriangleCount(),
                  mesh.mesh.VertexCount());
+
+    if (!dumpPosesPath.empty()) {
+        // pipeline-runner-orchestrator `orbit` stage: the exact poses Collect
+        // would use (BatchDataCollector::GeneratePoses), no evaluation.
+        const BoundingBox bounds = nosp::spatial::OptimalSliceEvaluator::ComputeSceneBounds(mesh.mesh.triangles);
+        nosp::spatial::CollectorPoses gen;
+        std::string poseErr;
+        if (!nosp::spatial::BatchDataCollector::GeneratePoses(cfg, bounds, gen, poseErr)) {
+            std::fprintf(stderr, "[datagen] FAILED: %s\n", poseErr.c_str());
+            return 2;
+        }
+        std::FILE* f = std::fopen(dumpPosesPath.c_str(), "wb");
+        if (f == nullptr) {
+            std::fprintf(stderr, "[datagen] cannot write %s\n", dumpPosesPath.c_str());
+            return 2;
+        }
+        std::fprintf(f, "# poses=%zu mesh_sha256=%s min_nn_raw_deg=%.9g min_nn_relaxed_deg=%.9g path=%s path_params=%s\n",
+                     gen.poses.size(), meshSha.c_str(), gen.minNnRaw, gen.minNnRelaxed, cfg.orbitPath.c_str(),
+                     gen.pathParams.c_str());
+        std::fprintf(f, "index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy,azimuth_deg,elevation_deg,radius\n");
+        for (const nosp::camera::OrbitPose& p : gen.poses) {
+            const Camera3D& c = p.camera;
+            std::fprintf(f, "%d,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g\n", p.index,
+                         double(c.position.x), double(c.position.y), double(c.position.z), double(c.target.x),
+                         double(c.target.y), double(c.target.z), double(c.up.x), double(c.up.y), double(c.up.z),
+                         double(c.fovy), double(p.azimuthDeg), double(p.elevationDeg), double(p.radius));
+        }
+        const bool ok = std::fflush(f) == 0;
+        std::fclose(f);
+        if (!ok) {
+            std::fprintf(stderr, "[datagen] write failed: %s\n", dumpPosesPath.c_str());
+            return 2;
+        }
+        std::fprintf(stderr, "[datagen] poses: %zu written to %s\n", gen.poses.size(), dumpPosesPath.c_str());
+        return 0;
+    }
 
     try {
         const auto& scene = mesh.mesh.triangles;

@@ -41,28 +41,9 @@ bool ParseKeyValues(const std::string& s, std::map<std::string, float>& kv) {
     return true;
 }
 
-/// The family as the labels were collected: family 1's mode comes from the
-/// provenance `split_families` token (view-depth-camera-to-object-slide).
+/// The family as the labels were collected (MakeSplitFamilyAsCollected).
 std::shared_ptr<ISplitFamily> FamilyById(std::uint16_t id, const std::string& splitFamilies) {
-    switch (id) {
-        case kFamilyIdAxis: return std::make_shared<AxisFamily>();
-        case kFamilyIdViewDepth: {
-            std::size_t start = 0;
-            while (start <= splitFamilies.size()) {
-                const std::size_t comma = splitFamilies.find(',', start);
-                const std::string tok = splitFamilies.substr(start, comma == std::string::npos ? std::string::npos
-                                                                                                : comma - start);
-                if (tok.rfind("view_depth:", 0) == 0) return ViewDepthFamilyFromToken(tok);
-                if (comma == std::string::npos) break;
-                start = comma + 1;
-            }
-            return std::make_shared<ViewDepthFamily>();
-        }
-        case kFamilyIdCameraFrame: return std::make_shared<CameraFrameFamily>();
-        case kFamilyIdFreeOriented: return std::make_shared<FreeOrientedFamily>();
-        case kFamilyIdPca: return std::make_shared<PcaFamily>();
-        default: return nullptr;
-    }
+    return MakeSplitFamilyAsCollected(id, splitFamilies);
 }
 
 double Percentile(std::vector<double> v, double q) {

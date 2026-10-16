@@ -1,7 +1,7 @@
 # Implementation Plan: Collection-Flow Viewer (`nosp_collection_viewer`)
 
 **Feature Name:** `collection-flow-viewer`
-**Plan Status:** 🟡 Planned
+**Plan Status:** ✅ Done (2026-10-16)
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry D14
 **Depends on:** `bunny-ground-truth-dataset`, `split-family-registry` (family overlays); `bunny-loader-duplication-in-demos` (use `LoadBunnyMesh()`)
 **Target Files:**
@@ -86,3 +86,10 @@ build\bin\nosp_collection_viewer.exe --dataset .ignore\benchmark_results\bunny_d
 
 ## 8. Done When
 - The user can step through every collected pose on the bunny and see the camera, the rays, the cost landscape, and the chosen planes for every family, and a headless `--verify-all` proves that the file matches a fresh live evaluation.
+
+## Execution log 2026-10-16
+- `viewer-model`: `CollectionViewerModel` (`include/nosp/spatial/CollectionViewer.hpp`); the verifier was split into `LoadDatasetForReplay` / `FirstDatasetRecordDifference` / `VerifyDatasetRecord` (its own tests unchanged, 33 checks pass); `MakeSplitFamilyAsCollected` hoisted into `SplitFamily` (used by nosp_pred_eval, nosp_family_compare and the viewer).
+- `raylib-frontend` + `replay-and-verify-all`: `nosp_collection_viewer` (standalone tool, not inside E06: E06 keeps its live 8-pose cross-check). Screenshots reviewed.
+- Tests: `collection_viewer` (50 checks), `collection_viewer_collect` / `_verify_all` / `_smoke` on a real 32-view fixture; orchestrator `--visual orbit|collect`.
+- Finding: the record's bestT (grid t = i / steps) and the scored AxisFamily plane (t = i * (1 / steps)) differ by one ulp on 45 of 153 axis indices -> todo `axis-grid-t-label-ulp` (owner decision; not changed here).
+- Corrected on the way: a first guess that the outlined-cell mismatch was the labeler's 1e-4 tie rule was wrong (the strict first minimum differs on 0 of 10 poses); the cause was the one-ulp t difference above.

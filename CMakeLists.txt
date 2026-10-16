@@ -879,6 +879,34 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_family_angle_report_tests PRIVATE raylib)
     add_test(NAME family_angle_report COMMAND nosp_family_angle_report_tests)
     set_tests_properties(family_angle_report PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+
+    # family-comparison-report: guard assertion + per-level hierarchical wins.
+    add_executable(nosp_family_compare_checks_tests
+        tests/spatial/test_family_compare_checks.cpp
+        src/spatial/FamilyCompareChecks.cpp
+        src/spatial/HierarchicalLabeler.cpp
+        src/spatial/BatchDataCollector.cpp
+        ${_nosp_pred_eval_sources}
+    )
+    target_include_directories(nosp_family_compare_checks_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_family_compare_checks_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_family_compare_checks_tests PRIVATE raylib)
+    add_test(NAME family_compare_checks COMMAND nosp_family_compare_checks_tests)
+
+    # collection-flow-viewer `viewer-model`.
+    add_executable(nosp_collection_viewer_tests
+        tests/spatial/test_collection_viewer.cpp
+        src/spatial/CollectionViewer.cpp
+        src/spatial/DatasetVerifier.cpp
+        src/spatial/BatchDataCollector.cpp
+        ${_nosp_pred_eval_sources}
+    )
+    target_include_directories(nosp_collection_viewer_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_collection_viewer_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_collection_viewer_tests PRIVATE raylib)
+    add_test(NAME collection_viewer COMMAND nosp_collection_viewer_tests)
+    set_tests_properties(collection_viewer PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(family_compare_checks PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     set_tests_properties(view_depth_slide PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     set_tests_properties(prediction_evaluator PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
@@ -1826,6 +1854,17 @@ if(NOSP_BUILD_TESTS)
         # example-review-viewer (plan_example_review_viewer.md Stage 3 Item 3): the
         # stdlib web viewer's units (fixture repo; no build or venv needed) and its
         # server contract (a real server.py process, fake .bat examples).
+        # pipeline-runner-orchestrator: tools/pipeline HTP on the real tools at
+        # tiny sizes (needs the training venv; ~60 s measured 2026-10-16).
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
+            add_test(NAME pipeline_orchestrator
+                COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/tools/pipeline/tests/test_orchestrator.py")
+            set_tests_properties(pipeline_orchestrator PROPERTIES
+                LABELS "pipeline" TIMEOUT 600 RUN_SERIAL TRUE
+                WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+        endif()
+
         add_test(NAME viewer_unit
             COMMAND "${Python3_EXECUTABLE}" -m unittest test_viewer_sources test_viewer_decisions
                     test_viewer_interpret test_viewer_security
@@ -1990,7 +2029,7 @@ target_link_libraries(nosp_pred_eval PRIVATE raylib)
 
 # runtime-inference-replay-runner: the runtime loop (refit gate -> cache ->
 # inference -> stabilizer -> rebuild) with a real model on scripted paths.
-add_executable(nosp_runtime_replay src/tools/RuntimeReplayMain.cpp ${NOSP_CORE_SOURCES})
+add_executable(nosp_runtime_replay src/tools/RuntimeReplayMain.cpp src/tools/RuntimeReplayVisual.cpp ${NOSP_CORE_SOURCES})
 target_include_directories(nosp_runtime_replay PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(nosp_runtime_replay SYSTEM PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/external
@@ -2004,6 +2043,14 @@ if(NOSP_HAVE_ONNXRUNTIME)
     target_link_libraries(nosp_runtime_replay PRIVATE onnxruntime)
     target_compile_definitions(nosp_runtime_replay PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
 endif()
+# runtime-inference-replay-runner `visual-mode`: the measured-row player opens,
+# draws 20 frames of the SAH-only replay and exits 0 (needs a desktop session,
+# like the other window smokes).
+add_test(NAME runtime_replay_visual_smoke
+    COMMAND nosp_runtime_replay --baseline-only --path static --frames 30 --rays 16
+            --out "${CMAKE_BINARY_DIR}/runtime_replay_visual_smoke" --visual --smoke 20)
+set_tests_properties(runtime_replay_visual_smoke PROPERTIES LABELS "smoke" TIMEOUT 120
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
 # collection-flow-viewer `replay-and-verify-all`: re-evaluate a .nospds from
 # its provenance and compare every record byte for byte.
@@ -2013,10 +2060,40 @@ target_include_directories(nosp_dataset_verify PRIVATE ${CMAKE_CURRENT_SOURCE_DI
 target_include_directories(nosp_dataset_verify SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
 target_link_libraries(nosp_dataset_verify PRIVATE raylib)
 
+# collection-flow-viewer: replay viewer of a collected .nospds (window-free
+# model in src/spatial/CollectionViewer.cpp; --verify-all headless).
+add_executable(nosp_collection_viewer src/tools/CollectionViewerMain.cpp src/spatial/CollectionViewer.cpp
+               src/spatial/DatasetVerifier.cpp src/spatial/BatchDataCollector.cpp ${_nosp_pred_eval_sources})
+target_include_directories(nosp_collection_viewer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_collection_viewer SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_collection_viewer PRIVATE raylib)
+# A real 32-view bunny collection (view_depth camera_to_far sidecar) as the fixture
+# for the viewer's CLI: --verify-all must report every record MATCH (exit 0), and
+# the window smoke must draw 20 frames and exit 0.
+add_test(NAME collection_viewer_fixture
+    COMMAND "${CMAKE_COMMAND}" -E rm -f "${CMAKE_BINARY_DIR}/cv_fixture.nospds"
+            "${CMAKE_BINARY_DIR}/cv_fixture.nospds.provenance.json" "${CMAKE_BINARY_DIR}/cv_fixture.nospds.nospfam"
+            "${CMAKE_BINARY_DIR}/cv_fixture.nospds.ckpt")
+add_test(NAME collection_viewer_collect
+    COMMAND nosp_datagen --out "${CMAKE_BINARY_DIR}/cv_fixture.nospds" --views 32 --rays 16 --seed 1337
+            --families view_depth --view-depth-range camera_to_far)
+add_test(NAME collection_viewer_verify_all
+    COMMAND nosp_collection_viewer --dataset "${CMAKE_BINARY_DIR}/cv_fixture.nospds" --verify-all)
+add_test(NAME collection_viewer_smoke
+    COMMAND nosp_collection_viewer --dataset "${CMAKE_BINARY_DIR}/cv_fixture.nospds" --start 5 --smoke 20)
+set_tests_properties(collection_viewer_fixture PROPERTIES FIXTURES_SETUP cv_clean)
+set_tests_properties(collection_viewer_collect PROPERTIES FIXTURES_REQUIRED cv_clean FIXTURES_SETUP cv_dataset
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 300)
+set_tests_properties(collection_viewer_verify_all PROPERTIES FIXTURES_REQUIRED cv_dataset
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 300)
+set_tests_properties(collection_viewer_smoke PROPERTIES FIXTURES_REQUIRED cv_dataset LABELS "smoke"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+
 add_executable(nosp_family_compare
     src/tools/FamilyCompareMain.cpp
     src/spatial/FamilyCompare.cpp
     src/spatial/FamilyAngleReport.cpp
+    src/spatial/FamilyCompareChecks.cpp
     ${_nosp_pred_eval_sources}
 )
 target_include_directories(nosp_family_compare PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)

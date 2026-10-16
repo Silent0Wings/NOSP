@@ -1,7 +1,7 @@
 # Implementation Plan: Runtime Inference Replay Runner (real model, real gating, measured cadence)
 
 **Feature Name:** `runtime-inference-replay-runner`
-**Plan Status:** 🟡 Planned
+**Plan Status:** ✅ Done (2026-10-16)
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry D16
 **Depends on:** `m2-rerun-on-bunny` (a bound Model 1 ONNX on the bunny), `dataset-fingerprint-chain`; integrates the existing open entries `prediction-cache`, `split-temporal-stabilizer`, `dynamic-partition-controller`
 **Target Files:**
@@ -87,3 +87,7 @@ build\bin\nosp_runtime_replay.exe --model assets\neural\model1_bunny.onnx --path
 - Blocker: the trained Model 1 takes a 7-wide pose, the runtime encoder 28 (`runtime-encoder-parity`); the model is now refused at load instead of failing every inference. The I / E rows need that fixed first.
 - Open: `--visual`, NeuralRuntimeDemo migration, the orchestrator stage.
 - Same day: owner chose "runtime adds a 7D mode". `FeatureMode::Pose7` + `PoseTensorEncoder::EncodePose7` (pinned bit-equal to normalize_poses' arithmetic on collector records); `train_model1.py` stamps `nosp.pose_features` / `nosp.pose_norm_center` / `nosp.pose_norm_radius`; the runner selects Pose7 from the stamps. I row run: all 6 paths with a 10-epoch Model 1 (`.ignore/benchmark_results/runtime_replay_bunny.md`). The E report is written; timing not claimed.
+
+## Execution log 2026-10-16 (visual mode)
+- `nosp_runtime_replay --visual [--smoke N] [--smoke-shot PNG]` (`src/tools/RuntimeReplayVisual.cpp`): after measuring and writing every file it plays the measured ReplayRows in a raylib window -- bunny, replay camera and path trail, the live split plane, per-frame chain flags (gate / cache hit / inference / stabilizer accept / rebuild) and cumulative counters with C/C_SAH; SPACE / LEFT / RIGHT / N / ESC. Every number on screen is a row field. CTest `runtime_replay_visual_smoke` (SAH-only, 20 frames, exit 0); checked with the real Model 1 (`build/runtime_replay/model1_bunny.onnx`, fast_orbit, 90 frames, exit 0, screenshot reviewed). The orchestrator's `--visual runtime-replay [--visual-smoke N]` launches it.
+- Chosen over a bound-model mode inside E10: E10's step player would need its own model contract and a test fixture ONNX; the replay player shows exactly the rows the CSV holds.

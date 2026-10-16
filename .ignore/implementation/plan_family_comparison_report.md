@@ -1,7 +1,7 @@
 # Implementation Plan: Split-Family Comparison Report ("which orientation is best")
 
 **Feature Name:** `family-comparison-report`
-**Plan Status:** 🟡 Planned
+**Plan Status:** ✅ Done (2026-10-16)
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C12
 **Depends on:** `split-family-registry`; consumes families 2–4 as they land; `headroom-ceiling-precheck` (shares the audit library)
 **Target Files:**
@@ -75,3 +75,10 @@ build\bin\nosp_family_compare.exe --dataset .ignore\benchmark_results\bunny_data
 - **Statistics to fix before Stage 1:** stratify the equal-budget subsample per normal direction (a flat index stride over a normal × offset grid can alias onto one normal); use pooled `sum(C)/sum(C_SAH)` for every verdict so this report agrees with `HeadroomEvaluator` (`HeadroomEvaluator.hpp:36`), keeping per-view ratio quantiles descriptive; define the tie band as `|C_a − C_b| / min(C_a, C_b) ≤ 0.001` and "beats SAH" as `(C_SAH − C_fam)/C_SAH ≥ 0.01`; the learnability threshold in verdicts is the headroom audit's constant, cited by name; the view-dependence index uses an in-sample best constant and is therefore a lower bound, stated in the report.
 - **Fixtures:** the budget-bias and sliver fixtures are built from real bunny rows (another real family's block as "extras"; one real row with its side fraction edited and the CRC recomputed), never generated numbers.
 - The nested sub-tasks live in `todo_benchmarking.md`.
+
+## Execution log 2026-10-16
+- Angle histograms: `ComputeFreeOrientedAngleStats` (`FamilyAngleReport.cpp`), via `--mesh` when free_oriented is present.
+- Guard assertion: `CheckFamilyWinnersGuard` (`FamilyCompareChecks.cpp`) re-classifies each family's per-view winner at the regenerated pose (only winners: re-classifying every finite candidate is one classification per candidate per view); exit 4 on a violation. HTP G 'injected sliver -> non-zero exit' covered in `family_compare_checks` and on a copy of the full pca dataset (exit 4, 1 violation listed).
+- Per-level hierarchical wins: `ComputeHierLevelWins` via `--hier` (v1 = axis only).
+- Measured: 0 violations on 4 full datasets x 12000 winners; idea-06 1000-view depth-3 labels: axis wins 82.6 % / 64.4 % / 64.1 % at depth 0 / 1 / 2. Report: `.ignore/benchmark_results/family_comparison_guard_levels_bunny.md`.
+- Closed: the orchestrator stage `compare-families` exists (`tools/pipeline/stages.py`) and runs in CTest `pipeline_orchestrator`.

@@ -184,6 +184,124 @@ std::vector<Triangle> BatchDataCollector::GenerateSyntheticScene(std::uint64_t s
     return tris;
 }
 
+namespace {
+
+/// The scatter-orbit parameters of a collection config (shared by GeneratePoses
+/// and the provenance Collect records).
+camera::OrbitParams OrbitParamsFor(const DatasetGenConfig& config) {
+    camera::OrbitParams params{};
+    params.count = static_cast<int>(config.viewCount);
+    params.radius = config.orbitRadius;
+    params.fovyDeg = config.fovyDeg;
+    params.radiusMode = config.radiusMode;
+    params.radiusScales = config.radiusScales;
+    params.radiusMin = config.radiusMin;
+    params.radiusMax = config.radiusMax;
+    params.radiusAbsolute = config.radiusAbsolute;
+    params.radiusSeed = config.radiusSeed;
+    return params;
+}
+
+} // namespace
+
+bool BatchDataCollector::GeneratePoses(const DatasetGenConfig& config, const BoundingBox& bounds,
+                                       CollectorPoses& out, std::string& err) {
+    const camera::OrbitParams params = OrbitParamsFor(config);
+    const bool isPath = config.orbitPath != "scatter";
+    if (isPath && config.radiusMode != camera::RadiusMode::Fixed) {
+        err = "an ordered --path uses the Fixed radius only (not --radius-scales / "
+              "--radius-range)";
+        return false;
+    }
+    if (isPath && config.orbitPath != "great_circle" && config.orbitPath != "helix") {
+        err = "unknown orbit path '" + config.orbitPath + "'";
+        return false;
+    }
+    std::vector<camera::OrbitPose>& poses = out.poses;
+    std::string& pathParams = out.pathParams;
+    poses.clear();
+    pathParams.clear();
+    if (config.orbitPath == "great_circle") {
+        camera::GreatCircleParams g;
+        g.count = static_cast<int>(config.viewCount);
+        g.inclinationDeg = config.pathInclinationDeg;
+        g.phaseDeg = config.pathPhaseDeg;
+        g.radius = config.orbitRadius;
+        g.fovyDeg = config.fovyDeg;
+        poses = camera::OrbitTrajectory::GreatCircle(bounds, g);
+        char buf[96];
+        std::snprintf(buf, sizeof(buf), "inclination_deg=%.9g;phase_deg=%.9g",
+                      double(g.inclinationDeg), double(g.phaseDeg));
+        pathParams = buf;
+    } else if (config.orbitPath == "helix") {
+        camera::HelixParams h;
+        h.count = static_cast<int>(config.viewCount);
+        h.turns = config.pathTurns;
+        h.bandDeg = config.pathBandDeg;
+        h.phaseDeg = config.pathPhaseDeg;
+        h.radius = config.orbitRadius;
+        h.fovyDeg = config.fovyDeg;
+        poses = camera::OrbitTrajectory::Helix(bounds, h);
+        char buf[96];
+        std::snprintf(buf, sizeof(buf), "turns=%.9g;band_deg=%.9g;phase_deg=%.9g",
+                      double(h.turns), double(h.bandDeg), double(h.phaseDeg));
+        pathParams = buf;
+    } else {
+        poses = camera::OrbitRig::Generate(bounds, params);
+    }
+    if (poses.empty()) {
+        err = "orbit generation produced 0 poses (invalid orbit/radius configuration; "
+              "see stderr for the specific rejection)";
+        return false;
+    }
+
+    // Spacing telemetry is a property of the SCATTER layout; an ordered path is
+    // equally spaced along itself by construction (test_orbit_trajectory).
+    if (isPath) {
+        std::printf("[datagen] orbit path %s (%s): %zu poses, record order = path order\n",
+                    config.orbitPath.c_str(), pathParams.c_str(), poses.size());
+    }
+    // Spacing telemetry (orbit-repulsion-relaxation, `spacing-telemetry-per-run`;
+    // design_intent §2: "log min NN before and after; it must not decrease").
+    // Measured on the shared DIRECTION set (the same params in Fixed mode), since
+    // Shells mode repeats every direction once per shell and would report a min
+    // spacing of 0 (`sampling-stats-shells-footgun`). Skipped for ordered paths
+    // (no scatter to relax); provenance then records 0 = "not applicable".
+    double& minNnRaw = out.minNnRaw;
+    double& minNnRelaxed = out.minNnRelaxed;
+    minNnRaw = minNnRelaxed = 0.0;
+    if (!isPath) {
+        camera::OrbitParams dirParams = params;
+        dirParams.radiusMode = camera::RadiusMode::Fixed;
+        camera::OrbitParams rawParams = dirParams;
+        rawParams.relaxSteps = 0;
+        const auto relaxedDirs = camera::OrbitRig::Generate(bounds, dirParams);
+        const auto rawDirs = camera::OrbitRig::Generate(bounds, rawParams);
+        const camera::SamplingStats relaxed = camera::OrbitRig::ComputeSamplingStats(relaxedDirs);
+        const camera::SamplingStats raw = camera::OrbitRig::ComputeSamplingStats(rawDirs);
+        std::printf("[datagen] orbit spacing (%zu directions, relax %d steps): min NN %.4f -> %.4f deg, "
+                    "mean NN %.4f -> %.4f deg, min/mean %.4f -> %.4f\n",
+                    relaxedDirs.size(), dirParams.relaxSteps,
+                    raw.minAngularSpacingDeg, relaxed.minAngularSpacingDeg,
+                    raw.meanNearestNeighbourDeg, relaxed.meanNearestNeighbourDeg,
+                    raw.meanNearestNeighbourDeg > 0.0 ? raw.minAngularSpacingDeg / raw.meanNearestNeighbourDeg : 0.0,
+                    relaxed.meanNearestNeighbourDeg > 0.0
+                        ? relaxed.minAngularSpacingDeg / relaxed.meanNearestNeighbourDeg : 0.0);
+        minNnRaw = raw.minAngularSpacingDeg;
+        minNnRelaxed = relaxed.minAngularSpacingDeg;
+        if (dirParams.relaxSteps > 0 && relaxed.minAngularSpacingDeg < raw.minAngularSpacingDeg) {
+            char msg[256];
+            std::snprintf(msg, sizeof(msg),
+                          "orbit relaxation DECREASED the minimum nearest-neighbour spacing "
+                          "(%.6f -> %.6f deg); refusing to collect (design_intent §2)",
+                          raw.minAngularSpacingDeg, relaxed.minAngularSpacingDeg);
+            err = msg;
+            return false;
+        }
+    }
+    return true;
+}
+
 CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                                          std::span<const Triangle> scene,
                                          void (*progress)(std::uint32_t, std::uint32_t)) {
@@ -219,102 +337,17 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     // PER SHELL, totalViews = viewCount * radiusScales.size()) -- is known
     // before any size validation against a checkpoint.
     const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(scene);
-    camera::OrbitParams params{};
-    params.count = static_cast<int>(config.viewCount);
-    params.radius = config.orbitRadius;
-    params.fovyDeg = config.fovyDeg;
-    params.radiusMode = config.radiusMode;
-    params.radiusScales = config.radiusScales;
-    params.radiusMin = config.radiusMin;
-    params.radiusMax = config.radiusMax;
-    params.radiusAbsolute = config.radiusAbsolute;
-    params.radiusSeed = config.radiusSeed;
-    const bool isPath = config.orbitPath != "scatter";
-    if (isPath && config.radiusMode != camera::RadiusMode::Fixed) {
-        return fail("an ordered --path uses the Fixed radius only (not --radius-scales / "
-                    "--radius-range)");
+    const camera::OrbitParams params = OrbitParamsFor(config);
+    CollectorPoses generated;
+    {
+        std::string poseErr;
+        if (!GeneratePoses(config, bounds, generated, poseErr)) return fail(poseErr);
     }
-    if (isPath && config.orbitPath != "great_circle" && config.orbitPath != "helix") {
-        return fail("unknown orbit path '" + config.orbitPath + "'");
-    }
-    std::vector<camera::OrbitPose> poses;
-    std::string pathParams;
-    if (config.orbitPath == "great_circle") {
-        camera::GreatCircleParams g;
-        g.count = static_cast<int>(config.viewCount);
-        g.inclinationDeg = config.pathInclinationDeg;
-        g.phaseDeg = config.pathPhaseDeg;
-        g.radius = config.orbitRadius;
-        g.fovyDeg = config.fovyDeg;
-        poses = camera::OrbitTrajectory::GreatCircle(bounds, g);
-        char buf[96];
-        std::snprintf(buf, sizeof(buf), "inclination_deg=%.9g;phase_deg=%.9g",
-                      double(g.inclinationDeg), double(g.phaseDeg));
-        pathParams = buf;
-    } else if (config.orbitPath == "helix") {
-        camera::HelixParams h;
-        h.count = static_cast<int>(config.viewCount);
-        h.turns = config.pathTurns;
-        h.bandDeg = config.pathBandDeg;
-        h.phaseDeg = config.pathPhaseDeg;
-        h.radius = config.orbitRadius;
-        h.fovyDeg = config.fovyDeg;
-        poses = camera::OrbitTrajectory::Helix(bounds, h);
-        char buf[96];
-        std::snprintf(buf, sizeof(buf), "turns=%.9g;band_deg=%.9g;phase_deg=%.9g",
-                      double(h.turns), double(h.bandDeg), double(h.phaseDeg));
-        pathParams = buf;
-    } else {
-        poses = camera::OrbitRig::Generate(bounds, params);
-    }
-    if (poses.empty()) {
-        return fail("orbit generation produced 0 poses (invalid orbit/radius configuration; "
-                    "see stderr for the specific rejection)");
-    }
+    const std::vector<camera::OrbitPose>& poses = generated.poses;
+    const std::string& pathParams = generated.pathParams;
+    const double minNnRaw = generated.minNnRaw;
+    const double minNnRelaxed = generated.minNnRelaxed;
     const std::uint32_t totalViews = static_cast<std::uint32_t>(poses.size());
-
-    // Spacing telemetry is a property of the SCATTER layout; an ordered path is
-    // equally spaced along itself by construction (test_orbit_trajectory).
-    if (isPath) {
-        std::printf("[datagen] orbit path %s (%s): %zu poses, record order = path order\n",
-                    config.orbitPath.c_str(), pathParams.c_str(), poses.size());
-    }
-    // Spacing telemetry (orbit-repulsion-relaxation, `spacing-telemetry-per-run`;
-    // design_intent §2: "log min NN before and after; it must not decrease").
-    // Measured on the shared DIRECTION set (the same params in Fixed mode), since
-    // Shells mode repeats every direction once per shell and would report a min
-    // spacing of 0 (`sampling-stats-shells-footgun`). Skipped for ordered paths
-    // (no scatter to relax); provenance then records 0 = "not applicable".
-    double minNnRaw = 0.0;
-    double minNnRelaxed = 0.0;
-    if (!isPath) {
-        camera::OrbitParams dirParams = params;
-        dirParams.radiusMode = camera::RadiusMode::Fixed;
-        camera::OrbitParams rawParams = dirParams;
-        rawParams.relaxSteps = 0;
-        const auto relaxedDirs = camera::OrbitRig::Generate(bounds, dirParams);
-        const auto rawDirs = camera::OrbitRig::Generate(bounds, rawParams);
-        const camera::SamplingStats relaxed = camera::OrbitRig::ComputeSamplingStats(relaxedDirs);
-        const camera::SamplingStats raw = camera::OrbitRig::ComputeSamplingStats(rawDirs);
-        std::printf("[datagen] orbit spacing (%zu directions, relax %d steps): min NN %.4f -> %.4f deg, "
-                    "mean NN %.4f -> %.4f deg, min/mean %.4f -> %.4f\n",
-                    relaxedDirs.size(), dirParams.relaxSteps,
-                    raw.minAngularSpacingDeg, relaxed.minAngularSpacingDeg,
-                    raw.meanNearestNeighbourDeg, relaxed.meanNearestNeighbourDeg,
-                    raw.meanNearestNeighbourDeg > 0.0 ? raw.minAngularSpacingDeg / raw.meanNearestNeighbourDeg : 0.0,
-                    relaxed.meanNearestNeighbourDeg > 0.0
-                        ? relaxed.minAngularSpacingDeg / relaxed.meanNearestNeighbourDeg : 0.0);
-        minNnRaw = raw.minAngularSpacingDeg;
-        minNnRelaxed = relaxed.minAngularSpacingDeg;
-        if (dirParams.relaxSteps > 0 && relaxed.minAngularSpacingDeg < raw.minAngularSpacingDeg) {
-            char msg[256];
-            std::snprintf(msg, sizeof(msg),
-                          "orbit relaxation DECREASED the minimum nearest-neighbour spacing "
-                          "(%.6f -> %.6f deg); refusing to collect (design_intent §2)",
-                          raw.minAngularSpacingDeg, relaxed.minAngularSpacingDeg);
-            return fail(msg);
-        }
-    }
 
     // --- Resume state machine (plan §4.3) ---------------------------------
     std::uint32_t startView = 0;

@@ -138,8 +138,25 @@ struct PoseEvalScratch {
                                           PoseEvalScratch& scratch, DatasetRecord& rec, float& sahCost,
                                           std::string& err);
 
+/// The collector's pose list for a config (scatter / shells / log-uniform,
+/// great_circle, helix) plus the orbit spacing telemetry it records in the
+/// provenance. Produced by BatchDataCollector::GeneratePoses, the ONE pose
+/// generator Collect uses (nosp_datagen --dump-poses prints the same list).
+struct CollectorPoses {
+    std::vector<camera::OrbitPose> poses;
+    std::string pathParams;   ///< ordered paths only, as recorded in the provenance
+    double minNnRaw = 0.0;    ///< scatter: min nearest-neighbour spacing before relaxation (deg)
+    double minNnRelaxed = 0.0;///< after relaxation; 0 = not applicable (ordered path)
+};
+
 class BatchDataCollector {
 public:
+    /// Generate the poses Collect would use for `config` on a scene with
+    /// `bounds`. Returns false (with `err`) on an invalid orbit config or a
+    /// relaxation that decreased the minimum spacing (Collect refuses both).
+    [[nodiscard]] static bool GeneratePoses(const DatasetGenConfig& config, const BoundingBox& bounds,
+                                            CollectorPoses& out, std::string& err);
+
     static constexpr std::uint32_t kCheckpointMagic = 0x544B5043u; // 'CPKT'
 
     /// Runs the full pipeline headless. progress may be nullptr; otherwise

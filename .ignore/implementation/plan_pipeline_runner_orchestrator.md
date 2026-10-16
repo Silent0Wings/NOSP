@@ -1,7 +1,7 @@
 # Implementation Plan: Pipeline Runner Orchestrator (one command, staged, manifest-chained)
 
 **Feature Name:** `pipeline-runner-orchestrator`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟡 Implemented and tested (2026-10-16); open: `-Visual` viewers, full-size run
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry D13
 **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck` (stages they own); viewers D14–D16 for `--visual`
 **Target Files:**
@@ -93,3 +93,16 @@ scripts\nosp_pipeline.ps1 -Visual collect
 
 ## 8. Done When
 - One command runs the full pipeline on the bunny with a hash-chained manifest; any stage can be inspected visually; the placeholder training script can no longer report false success.
+
+## Execution log 2026-10-16
+- Implemented `tools/pipeline/{manifest,stages,run}.py`, `scripts/nosp_pipeline.ps1/.bat`, the `train_models.ps1/.bat` shim, the README stage table, and CTest `pipeline_orchestrator` (`tools/pipeline/tests/test_orchestrator.py`, all cases pass, about 60 s measured).
+- C++: `BatchDataCollector::GeneratePoses` (hoisted from `Collect`, plus `OrbitParamsFor`) and `nosp_datagen --dump-poses PATH` for the `orbit` stage. Byte identity: a re-collected 40-direction x 6-shell free_oriented dataset and its `.nospfam` hash the same as the cached copies; provenance equal apart from paths and times.
+- Deviations from this plan, each measured or decided:
+  - Exit codes follow PLAYGROUND_RULES (plan audit 2026-10-10): gate FAIL 4, integrity 1 (Golden Rule 3's "exit 0 on FAIL" and HTP N's "exit 4 on a swapped dataset" are replaced).
+  - Fingerprints include the tools' sha256 and the orchestrator's own code (an edited gate re-runs its stage; found when an edited replay gate was resumed with the stale verdict).
+  - `export` = `train_model1.py` (it trains and stamps the deployable ONNX); `model1_generalizer.py` has no ONNX exporter, so the gate runs (train / predict / eval) and the runtime model are two trainings on the same dataset, both bound to its sha.
+  - `runtime-replay` gate: no inference after frame 0 on the static path (frame 0 is the cold start; measured: exactly 1 inference, at frame 0).
+  - HTP N tamper: a flipped dataset byte re-runs `collect`, which regenerates the identical bytes (deterministic), so downstream stages are correctly resumed (their input shas are unchanged); a changed command line re-runs the stage.
+  - HTP G uses the real `nosp_headroom_audit --min-headroom-pct 99` (no fixture dataset needed).
+- Open: `-Visual` (exits 2 naming the viewer until `collection-flow-viewer`, `split-gallery-viewer` and `nosp_runtime_replay --visual` exist); the full-size bunny run (1000 views, 64 rays, 200 epochs; hours, not measured; ask first).
+- 2026-10-16 (later): `--visual runtime-replay [--visual-smoke N]` launches `nosp_runtime_replay --visual` on the run's ONNX and records the command and exit code in the manifest (`visual`); tested in `pipeline_orchestrator`. The other stages' viewers are still unbuilt (exit 2).
