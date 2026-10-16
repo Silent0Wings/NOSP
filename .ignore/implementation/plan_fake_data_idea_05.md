@@ -59,3 +59,12 @@ Property of this family: the PCA frame is a property of the **mesh**, not of the
 3. **Expected-cost term on the family's cost vector.** If the model trains with an expected-cost term over the family's candidate grid, it inherits the masked-zero defect of `expected_cost_at_offset` (degenerate `+inf` candidates scored as 0 and therefore preferred; `plan_cost_vector_degenerate_candidates_policy.md` §7). The rebuild must use the renormalized term (M1) or plain supervised losses; `train` records which.
 4. **No synthetic anything.** Datagen is the bunny with provenance; quick mode reduces views/rays only. A missing binary or family is `Incomplete`, never a stand-in (rule 9).
 5. **Idea-05 specifics.** Because the PCA frame is mesh-fixed, the per-view oracle over family 4 differs from the best constant (pcaAxis, t) only through `t`; the decisive number is "model vs best constant" on held-out views, printed with its sign and a 3-seed spread. A G2 PASS with the model below the best constant must be reported as "passes the declared gate, learns nothing view-dependent" (same rule as `headroom-ceiling-precheck` rule 2).
+
+## Execution log 2026-10-15
+- Flow rebuilt (stages as §3, plus the summary's oracleCostRatio column and the negative-denominator warning). `S.datagen(families=...)` / `fc.ensure_dataset(families=...)` were added; the cache tag includes the families.
+- CMake: `nosp_pred_eval` / `nosp_family_compare` now build into `build/bin`. They had been inside `if(NOSP_BUILD_TESTS)` (output `build/tests`), so `require_binary` reported them missing.
+- V1, V2, V3 (240/240 exact) and V4 (75/75 identical) pass. The frame-stability flag is printed (bunny 0.1751; C++ 0.175101).
+- G1 reading: the mean of the per-view family-4 headroom (as in idea 03 §G1); the pooled value is printed beside it.
+- Quick run: G1 FAIL (-0.142 %). The stages after G1 were exercised with `--only`.
+- Gate text: "all" added ("on all 3 seeds x 2 splits") for GateSpec C4. Owner to confirm.
+- Open: V5 full run (owner approval).

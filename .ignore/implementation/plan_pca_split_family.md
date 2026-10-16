@@ -2,7 +2,7 @@
 
 **Feature Name:** `pca-split-family`
 **Playground folder:** `playground/05_pca_split_family/`
-**Plan Status:** 🟡 Planned
+**Plan Status:** ✅ Done (2026-10-16)
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C10
 **Family id:** 4 (`pca`)
 **Depends on:** `split-family-registry`
@@ -63,3 +63,6 @@ ctest --test-dir build -C Release -R pca --output-on-failure
 
 ## 8. Done When
 - PCA planes are scored on the bunny under the shared metric, with the frame's stability recorded.
+
+## Execution log 2026-10-16
+- Done-when verified on the idea-05 full dataset: 75 PCA planes x 6000 bunny views, all with a finite best; frame stability params[3] = 0.1751008 on every view. Idea 05 verdict FAIL (G1 mean -2.052 %).

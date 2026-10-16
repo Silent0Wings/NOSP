@@ -231,8 +231,8 @@ PROVENANCE_FORMAT = "nosp-dataset-provenance"
 #: Both version 1 (no radius_* keys; multi-distance-orbit-sampling.md's
 #: "v1 implies fixed") and version 2 are accepted -- see
 #: PROVENANCE_KEYS_BY_VERSION / load_provenance.
-PROVENANCE_FORMAT_VERSION = 2
-SUPPORTED_PROVENANCE_FORMAT_VERSIONS = (1, 2)
+PROVENANCE_FORMAT_VERSION = 3
+SUPPORTED_PROVENANCE_FORMAT_VERSIONS = (1, 2, 3)
 
 #: Exact key order written by ProvenanceToJson (C++) for format_version 1.
 #: Kept as a tuple so a test can assert the C++ output carries exactly these
@@ -260,11 +260,55 @@ PROVENANCE_KEYS_V2 = (
     PROVENANCE_KEYS_V1[_SEED_INDEX + 1:]
 )
 
-PROVENANCE_KEYS_BY_VERSION = { 1: PROVENANCE_KEYS_V1, 2: PROVENANCE_KEYS_V2 }
+#: format_version 3 (provenance-v3-key-set, 2026-10-15) inserts the camera-
+#: convention keys right after "radius_seed", before "grid_steps" -- the
+#: position DatasetProvenance.cpp's VisitFields writes them at. Pre-v3 files
+#: read with the defaults in PROVENANCE_V3_DEFAULTS (what every pre-v3 dataset
+#: actually used).
+_RADIUS_SEED_INDEX = PROVENANCE_KEYS_V2.index("radius_seed")
+PROVENANCE_V3_DEFAULTS = {
+    "pose_quat_convention": "direction_yaw_pitch",
+    "orbit_path_kind": "scatter",
+    "orbit_path_params": "",
+    "orbit_roll_deg": 0.0,
+    "orbit_target_offset_frac": 0.0,
+    "orbit_target_bearing_deg": 0.0,
+    "orbit_up_mode": "world_pole_safe",
+    "fovy_protocol": "refit_radius",
+    "orbit_min_nn_deg_raw": 0.0,       # 0 = not recorded / not applicable (path)
+    "orbit_min_nn_deg_relaxed": 0.0,
+    "split_families": "axis,view_depth",  # extras live in PATH.nospfam
+}
+PROVENANCE_KEYS_V3 = (
+    PROVENANCE_KEYS_V2[:_RADIUS_SEED_INDEX + 1] +
+    tuple(PROVENANCE_V3_DEFAULTS.keys()) +
+    PROVENANCE_KEYS_V2[_RADIUS_SEED_INDEX + 1:]
+)
+
+PROVENANCE_KEYS_BY_VERSION = { 1: PROVENANCE_KEYS_V1, 2: PROVENANCE_KEYS_V2, 3: PROVENANCE_KEYS_V3 }
 
 #: Backward-compatible alias: existing callers that assumed a single closed
-#: key set get the CURRENT (v2) set, matching what nosp_datagen now writes.
-PROVENANCE_KEYS = PROVENANCE_KEYS_V2
+#: key set get the CURRENT (v3) set, matching what nosp_datagen now writes.
+PROVENANCE_KEYS = PROVENANCE_KEYS_V3
+
+
+def pose_quat_convention(prov: dict) -> str:
+    """The record-quaternion convention of a loaded provenance dict; pre-v3
+    files (no key) are "direction_yaw_pitch", which is what they used."""
+    return prov.get("pose_quat_convention", PROVENANCE_V3_DEFAULTS["pose_quat_convention"])
+
+
+def require_single_pose_convention(provs) -> str:
+    """Refuse to combine datasets whose record quaternions mean different
+    things (orbit-generator-reconciliation stage 2: "dataset_preprocessor
+    refuses to concatenate datasets of different conventions"). Returns the
+    shared convention; raises ProvenanceError naming the conventions found."""
+    conventions = sorted({pose_quat_convention(p) for p in provs})
+    if len(conventions) != 1:
+        raise ProvenanceError(
+            f"datasets use different pose quaternion conventions {conventions}; "
+            f"the features would mean different things -- collect them with one convention")
+    return conventions[0]
 
 
 class ProvenanceError(ValueError):

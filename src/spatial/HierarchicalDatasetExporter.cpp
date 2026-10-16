@@ -10,7 +10,12 @@ namespace {
 constexpr std::uint32_t kExpectedCandidateCount = 153; // stepCount 50 -> 3 * 51
 constexpr std::size_t kHeaderSize = sizeof(HierarchicalDatasetHeader);   // 64
 constexpr std::size_t kViewSize   = sizeof(HierarchicalViewRecord);      // 52
-constexpr std::size_t kNodeSize   = sizeof(HierarchicalNodeRecord);      // 684
+constexpr std::size_t kNodeSize   = sizeof(HierarchicalNodeRecord);      // 684 (v1)
+constexpr std::size_t kNodeSizeV2 = sizeof(HierarchicalNodeRecordV2);    // 724 (v2)
+
+[[nodiscard]] std::size_t NodeSizeFor(std::uint16_t version) {
+    return version == kHierDatasetVersionV2 ? kNodeSizeV2 : kNodeSize;
+}
 
 /// File size implied by a validated header: header + views + nodes. Fixed
 /// record sizes make exact-size validation possible BEFORE parsing, the
@@ -18,7 +23,7 @@ constexpr std::size_t kNodeSize   = sizeof(HierarchicalNodeRecord);      // 684
 [[nodiscard]] std::uintmax_t ExpectedFileSize(const HierarchicalDatasetHeader& h) {
     return static_cast<std::uintmax_t>(kHeaderSize) +
            static_cast<std::uintmax_t>(h.viewCount) * kViewSize +
-           static_cast<std::uintmax_t>(h.nodeCount) * kNodeSize;
+           static_cast<std::uintmax_t>(h.nodeCount) * NodeSizeFor(h.version);
 }
 
 /// Read n bytes from an open stream into a POD array.
@@ -33,12 +38,19 @@ bool ReadPod(std::ifstream& in, T& out) {
 bool HierarchicalDatasetFile::Write(const std::filesystem::path& path,
                                     std::span<const HierarchicalExportView> views,
                                     float ct, float ci,
-                                    std::string* outError) {
+                                    std::string* outError,
+                                    std::uint16_t version) {
     if (outError) outError->clear();
     auto fail = [&](const std::string& msg) -> bool {
         if (outError) *outError = msg;
         return false;
     };
+    if (version != kHierDatasetVersion && version != kHierDatasetVersionV2) {
+        return fail("Unsupported hierarchical dataset version " + std::to_string(version) +
+                    " requested (1 or 2)");
+    }
+    const bool v2 = version == kHierDatasetVersionV2;
+    const std::size_t nodeSize = NodeSizeFor(version);
 
     // --- Phase 1: validate EVERYTHING before the file is touched -----------
     std::uint64_t totalNodes = 0;
@@ -46,6 +58,11 @@ bool HierarchicalDatasetFile::Write(const std::filesystem::path& path,
     for (const HierarchicalExportView& view : views) {
         std::size_t nIdx = 0;
         for (const LabelNode& node : view.label.nodes) {
+            if (!v2 && (node.familyId != 0 || node.axis > 2)) {
+                return fail("View " + std::to_string(vIdx) + " node " + std::to_string(nIdx) +
+                            " carries a non-axis family (id " + std::to_string(node.familyId) +
+                            "); version 1 cannot represent it, write version 2");
+            }
             if (node.axis >= 0) {
                 if (node.costVector.size() != kExpectedCandidateCount) {
                     return fail("View " + std::to_string(vIdx) + " node " + std::to_string(nIdx) +
@@ -68,7 +85,7 @@ bool HierarchicalDatasetFile::Write(const std::filesystem::path& path,
     // --- Phase 2: serialize the payload (deterministic, bit-for-bit) -------
     std::string payload;
     payload.reserve(static_cast<std::size_t>(views.size()) * kViewSize +
-                    static_cast<std::size_t>(totalNodes) * kNodeSize);
+                    static_cast<std::size_t>(totalNodes) * nodeSize);
 
     std::uint32_t runningNode = 0;
     for (const HierarchicalExportView& view : views) {
@@ -111,7 +128,16 @@ bool HierarchicalDatasetFile::Write(const std::filesystem::path& path,
                 std::memcpy(rec.costVector, node.costVector.data(),
                             kExpectedCandidateCount * sizeof(float));
             }
-            payload.append(reinterpret_cast<const char*>(&rec), sizeof(rec));
+            if (v2) {
+                HierarchicalNodeRecordV2 r2{};
+                r2.base = rec;
+                r2.familyId = node.familyId;
+                for (int k = 0; k < 4; ++k) r2.params[k] = node.params[k];
+                for (int k = 0; k < 5; ++k) r2.perFamilyBestCost[k] = node.perFamilyBestCost[k];
+                payload.append(reinterpret_cast<const char*>(&r2), sizeof(r2));
+            } else {
+                payload.append(reinterpret_cast<const char*>(&rec), sizeof(rec));
+            }
             ++nodeIndex;
         }
         ++viewIndex;
@@ -119,11 +145,11 @@ bool HierarchicalDatasetFile::Write(const std::filesystem::path& path,
 
     // --- Phase 3: header + CRC over exactly the payload bytes --------------
     HierarchicalDatasetHeader header{};
-    header.version = kHierDatasetVersion;
+    header.version = version;
     header.viewCount = static_cast<std::uint32_t>(views.size());
     header.nodeCount = static_cast<std::uint32_t>(totalNodes);
     header.candidateCount = kExpectedCandidateCount;
-    header.nodeRecordSize = static_cast<std::uint32_t>(kNodeSize);
+    header.nodeRecordSize = static_cast<std::uint32_t>(nodeSize);
     header.ct = ct;
     header.ci = ci;
     header.payloadCrc32 = payload.empty()
@@ -175,19 +201,20 @@ bool HierarchicalDatasetFile::Read(const std::filesystem::path& path,
     if (std::memcmp(header.magic, expectedMagic, 8) != 0) {
         return fail("Invalid magic identifier (expected NOSPHIE hierarchical dataset)");
     }
-    if (header.version != kHierDatasetVersion) {
+    if (header.version != kHierDatasetVersion && header.version != kHierDatasetVersionV2) {
         // Same refusal stance as the flat reader: a layout difference is
         // not recoverable by guessing, so say what to do instead.
         return fail("Unsupported hierarchical dataset version " +
-                    std::to_string(header.version) + " (found) vs " +
-                    std::to_string(kHierDatasetVersion) +
-                    " (expected by this build); regenerate the dataset with the "
+                    std::to_string(header.version) + " (found) vs 1 or 2"
+                    " (supported by this build); regenerate the dataset with the "
                     "current exporter instead of reinterpreting this file");
     }
-    if (header.nodeRecordSize != kNodeSize) {
+    const bool v2 = header.version == kHierDatasetVersionV2;
+    const std::size_t nodeSize = NodeSizeFor(header.version);
+    if (header.nodeRecordSize != nodeSize) {
         return fail("Node record size mismatch: header says " +
                     std::to_string(header.nodeRecordSize) + ", compiled record is " +
-                    std::to_string(kNodeSize));
+                    std::to_string(nodeSize) + " for version " + std::to_string(header.version));
     }
     if (header.candidateCount != kExpectedCandidateCount) {
         return fail("Unsupported candidate count " + std::to_string(header.candidateCount) +
@@ -203,7 +230,7 @@ bool HierarchicalDatasetFile::Read(const std::filesystem::path& path,
 
     const std::uint64_t payloadBytes =
         static_cast<std::uint64_t>(header.viewCount) * kViewSize +
-        static_cast<std::uint64_t>(header.nodeCount) * kNodeSize;
+        static_cast<std::uint64_t>(header.nodeCount) * nodeSize;
     std::string payload(static_cast<std::size_t>(payloadBytes), '\0');
     if (payloadBytes > 0) {
         in.read(payload.data(), static_cast<std::streamsize>(payloadBytes));
@@ -222,15 +249,15 @@ bool HierarchicalDatasetFile::Read(const std::filesystem::path& path,
     // Decode first into locals; outViews is assigned only after EVERY check
     // passes, so no failure can leak a half-built result.
     std::vector<HierarchicalViewRecord> viewRecs(header.viewCount);
-    std::vector<HierarchicalNodeRecord> nodeRecs(header.nodeCount);
+    std::vector<HierarchicalNodeRecordV2> nodeRecs(header.nodeCount); // v1 files: extension stays default
     std::size_t offset = 0;
     for (HierarchicalViewRecord& vr : viewRecs) {
         std::memcpy(&vr, payload.data() + offset, kViewSize);
         offset += kViewSize;
     }
-    for (HierarchicalNodeRecord& nr : nodeRecs) {
-        std::memcpy(&nr, payload.data() + offset, kNodeSize);
-        offset += kNodeSize;
+    for (HierarchicalNodeRecordV2& nr : nodeRecs) {
+        std::memcpy(&nr, payload.data() + offset, nodeSize);
+        offset += nodeSize;
     }
 
     std::uint32_t running = 0;
@@ -260,7 +287,19 @@ bool HierarchicalDatasetFile::Read(const std::filesystem::path& path,
         // siblings are interrupted by another parent's subtree).
         std::vector<std::uint8_t> childCount(vr.nodeCount, 0);
         for (std::uint32_t j = 0; j < vr.nodeCount; ++j) {
-            const HierarchicalNodeRecord& nr = nodeRecs[vr.firstNodeIndex + j];
+            const HierarchicalNodeRecordV2& n2 = nodeRecs[vr.firstNodeIndex + j];
+            const HierarchicalNodeRecord& nr = n2.base;
+            if (nr.axis > (v2 ? 3 : 2) || (v2 && n2.familyId > 4)) {
+                return fail("Structural validation failed: node " + std::to_string(j) + " of view " +
+                            std::to_string(i) + " has axis " + std::to_string(nr.axis) + " / familyId " +
+                            std::to_string(n2.familyId) + " outside version " + std::to_string(header.version));
+            }
+            if (v2 && nr.axis >= 0 && ((nr.axis == 3) != (n2.familyId != 0))) {
+                return fail("Structural validation failed: node " + std::to_string(j) + " of view " +
+                            std::to_string(i) + " axis " + std::to_string(nr.axis) +
+                            " disagrees with familyId " + std::to_string(n2.familyId) +
+                            " (axis 3 iff a non-axis family)");
+            }
             if (nr.viewIndex != i) {
                 return fail("Structural validation failed: node " + std::to_string(j) +
                             " of view " + std::to_string(i) + " carries viewIndex " +
@@ -322,7 +361,8 @@ bool HierarchicalDatasetFile::Read(const std::filesystem::path& path,
         label.footprint = vr.footprint;
         label.nodes.reserve(vr.nodeCount);
         for (std::uint32_t j = 0; j < vr.nodeCount; ++j) {
-            const HierarchicalNodeRecord& nr = nodeRecs[vr.firstNodeIndex + j];
+            const HierarchicalNodeRecordV2& n2 = nodeRecs[vr.firstNodeIndex + j];
+            const HierarchicalNodeRecord& nr = n2.base;
             LabelNode node{};
             node.bounds.min = { nr.boxMin[0], nr.boxMin[1], nr.boxMin[2] };
             node.bounds.max = { nr.boxMax[0], nr.boxMax[1], nr.boxMax[2] };
@@ -340,6 +380,15 @@ bool HierarchicalDatasetFile::Read(const std::filesystem::path& path,
             if (nr.axis >= 0) {
                 node.costVector.assign(nr.costVector,
                                        nr.costVector + kExpectedCandidateCount);
+            }
+            if (v2) {
+                node.familyId = n2.familyId;
+                for (int k = 0; k < 4; ++k) node.params[k] = n2.params[k];
+                for (int k = 0; k < 5; ++k) node.perFamilyBestCost[k] = n2.perFamilyBestCost[k];
+            } else if (nr.axis >= 0) {
+                // v1 holds axis labels only: the same fields the labeler sets.
+                node.params = { static_cast<float>(nr.axis), nr.t, 0.0f, 0.0f };
+                node.perFamilyBestCost[0] = nr.cost;
             }
             label.nodes.push_back(std::move(node));
         }

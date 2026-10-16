@@ -39,9 +39,11 @@
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
+#include <array>
 #include <cstdint>
 #include <limits>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace nosp::spatial {
@@ -92,6 +94,17 @@ struct HierarchicalLabelerConfig {
     /// forces viewDepthSteps = 0 (see file header) — callers cannot opt the
     /// depth family back in through this struct.
     EvaluatorConfig evaluator{};
+    /// Mixed-family labels (multi-level-mixed-family-labels): extra split
+    /// families tried at EVERY node besides the axis family, by registry name
+    /// ("view_depth", "camera_frame", "free_oriented", "pca"; see
+    /// MakeSplitFamilyByName). Each is scored node-locally (the node's own
+    /// triangles, bounds and penetrating rays; pca recomputes its frame from the
+    /// node's triangles, view_depth its interval from the node's bounds) by the
+    /// shared scorer, and the cheapest candidate across families wins (strict
+    /// less-than; ties keep the axis family, then registry order). EMPTY (the
+    /// default) = the axis-only labeler, bit-identical to the pre-change output.
+    /// Names must pass ValidateLabelerFamilies.
+    std::vector<std::string> families;
 };
 
 /// One node of the greedy top-down label tree.
@@ -118,6 +131,18 @@ struct LabelNode {
     /// here, empty otherwise; rejected candidates keep +infinity, matching
     /// EvaluationResult::costVector exactly.
     std::vector<float> costVector;
+    /// Winning family (mixed-family labels; kFamilyIdAxis when families is
+    /// empty) and its params in the family's own layout (axis: {axis, t, 0, 0}).
+    /// A non-axis winner has axis == 3 (SplitConstrainedBuilder::kOrientedAxis):
+    /// its plane is that family's PlaneFromParams on this node's triangles.
+    std::uint16_t familyId = 0;
+    std::array<float, 4> params{};
+    /// Best cost per registry id 0..4 at this node; +inf for a family that was
+    /// not run or had no valid candidate.
+    std::array<float, 5> perFamilyBestCost{
+        std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(),
+        std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(),
+        std::numeric_limits<float>::infinity() };
 };
 
 /// Ground-truth label tree for ONE viewpoint.
@@ -131,6 +156,11 @@ struct HierarchicalLabel {
 /// Greedy hierarchical labeler (todo: hierarchical-split-recursion).
 class HierarchicalLabeler {
 public:
+    /// True when every name in \p families is a known extra family; else
+    /// false with \p err naming the first unknown or repeated one.
+    [[nodiscard]] static bool ValidateLabelerFamilies(const std::vector<std::string>& families,
+                                                      std::string& err);
+
     /// Screen-space footprint -> clamped depth in [minDepth, maxDepth]:
     ///   footprint < footprintSmallMax  -> minDepth
     ///   footprint < footprintMediumMax -> minDepth + 1

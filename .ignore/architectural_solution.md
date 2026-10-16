@@ -94,7 +94,7 @@ flowchart TB
 
 ### 3.1. Orbit Camera Rig & Ground Truth Collector (Raylib C++20)
 #### Sampling Geometry
-- **Fibonacci Spiral / Spherical Coordinates:** Distributes camera positions evenly on a bounding sphere of radius $R$ centered at the target object's centroid:
+- **Fibonacci Spiral / Spherical Coordinates:** Distributes camera positions evenly on a bounding sphere of radius $R$ centered at the target object's centroid: *(Implementation note 2026-10-15, `orbit-generator-reconciliation` R2: poles on +-Y; the seed uses `(i+0.5)/N` == `(2i+1)/(2N)` in sin-elevation; the radius is the R1 auto-fit. See `Camera sampling/camera_viewpoint_sampling.md` §7.)*
   $$\theta_i = \arccos\left(1 - \frac{2i + 1}{N}\right), \quad \phi_i = \pi (1 + \sqrt{5}) i$$
   $$\mathbf{p}_i = \mathbf{c} + R \cdot \begin{pmatrix} \sin\theta_i \cos\phi_i \\ \sin\theta_i \sin\phi_i \\ \cos\theta_i \end{pmatrix}$$
 - **Camera Pose Specification:** Each camera viewpoint is captured as an unconstrained 7D vector:

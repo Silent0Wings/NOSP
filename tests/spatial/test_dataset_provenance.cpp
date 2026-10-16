@@ -179,9 +179,9 @@ void TestClosedFormat() {
     err.clear();
     CHECK(!ProvenanceFromJson(wrongFmt, out, &err));
 
-    // Unsupported version -> rejected. (This build writes v2.)
+    // Unsupported version -> rejected. (This build writes v3.)
     std::string wrongVer = good;
-    const auto fvPos = wrongVer.find("\"format_version\": 2");
+    const auto fvPos = wrongVer.find("\"format_version\": 3");
     CHECK(fvPos != std::string::npos);
     wrongVer.replace(fvPos, 19, "\"format_version\": 9");
     err.clear();
@@ -204,11 +204,16 @@ void TestV1StillReadsAsFixed() {
     // multi-distance-orbit-sampling.md §1.2: a v1 sidecar (no radius_* keys)
     // must still load, with radius_mode defaulting to "fixed".
     std::string v1 = ProvenanceToJson(Sample());
-    const auto verPos = v1.find("\"format_version\": 2");
+    const auto verPos = v1.find("\"format_version\": 3");
     CHECK(verPos != std::string::npos);
     v1.replace(verPos, 19, "\"format_version\": 1");
     for (const char* key : { "radius_mode", "radius_absolute", "radius_scales_csv",
-                             "radius_min", "radius_max", "radius_seed" }) {
+                             "radius_min", "radius_max", "radius_seed",
+                             "pose_quat_convention", "orbit_path_kind", "orbit_path_params",
+                             "orbit_roll_deg", "orbit_target_offset_frac",
+                             "orbit_target_bearing_deg", "orbit_up_mode", "fovy_protocol",
+                             "orbit_min_nn_deg_raw", "orbit_min_nn_deg_relaxed",
+                             "split_families" }) {
         const std::string needle = std::string("  \"") + key + "\"";
         const auto pos = v1.find(needle);
         CHECK(pos != std::string::npos);
@@ -237,6 +242,71 @@ void TestV1StillReadsAsFixed() {
     err.clear();
     CHECK(!ProvenanceFromJson(v1WithV2Key, out, &err));
     CHECK(err.find("unknown key") != std::string::npos);
+}
+
+// provenance-v3-key-set (2026-10-15): a v2 sidecar (no camera-convention keys)
+// reads with the v3 defaults -- exactly what every pre-v3 dataset used -- and a
+// v2 file carrying a v3-only key is rejected. A v3 file round-trips the keys.
+void TestV2ReadsWithV3DefaultsAndV3RoundTrips() {
+    const char* v3Keys[] = { "pose_quat_convention", "orbit_path_kind", "orbit_path_params",
+                             "orbit_roll_deg", "orbit_target_offset_frac",
+                             "orbit_target_bearing_deg", "orbit_up_mode", "fovy_protocol",
+                             "orbit_min_nn_deg_raw", "orbit_min_nn_deg_relaxed",
+                             "split_families" };
+    std::string v2 = ProvenanceToJson(Sample());
+    const auto verPos = v2.find("\"format_version\": 3");
+    CHECK(verPos != std::string::npos);
+    v2.replace(verPos, 19, "\"format_version\": 2");
+    for (const char* key : v3Keys) {
+        const std::string needle = std::string("  \"") + key + "\"";
+        const auto pos = v2.find(needle);
+        CHECK(pos != std::string::npos);
+        if (pos == std::string::npos) continue;
+        v2.erase(pos, v2.find('\n', pos) - pos + 1);
+    }
+    DatasetProvenance out;
+    std::string err;
+    CHECK(ProvenanceFromJson(v2, out, &err));
+    if (!err.empty()) std::fprintf(stderr, "v2 parse error: %s\n", err.c_str());
+    CHECK(out.poseQuatConvention == "direction_yaw_pitch");
+    CHECK(out.orbitPathKind == "scatter");
+    CHECK(out.orbitPathParams.empty());
+    CHECK(out.orbitRollDeg == 0.0f);
+    CHECK(out.orbitUpMode == "world_pole_safe");
+    CHECK(out.fovyProtocol == "refit_radius");
+
+    std::string v2WithV3Key = v2;
+    v2WithV3Key.insert(v2WithV3Key.find("\n}\n"), ",\n  \"orbit_roll_deg\": 0");
+    err.clear();
+    CHECK(!ProvenanceFromJson(v2WithV3Key, out, &err));
+    CHECK(err.find("unknown key") != std::string::npos);
+
+    DatasetProvenance a = Sample();
+    a.poseQuatConvention = "basis";
+    a.orbitPathKind = "helix";
+    a.orbitPathParams = "turns=4;band=75";
+    a.orbitRollDeg = 90.0f;
+    a.orbitTargetOffsetFrac = 0.25f;
+    a.orbitTargetBearingDeg = 45.0f;
+    a.fovyProtocol = "fixed_radius";
+    a.orbitMinNnDegRaw = 3.25f;
+    a.orbitMinNnDegRelaxed = 4.5f;
+    DatasetProvenance b;
+    err.clear();
+    CHECK(ProvenanceFromJson(ProvenanceToJson(a), b, &err));
+    CHECK(b.poseQuatConvention == "basis");
+    CHECK(b.orbitPathKind == "helix");
+    CHECK(b.orbitPathParams == "turns=4;band=75");
+    CHECK(b.orbitRollDeg == 90.0f);
+    CHECK(b.orbitTargetOffsetFrac == 0.25f);
+    CHECK(b.orbitTargetBearingDeg == 45.0f);
+    CHECK(b.fovyProtocol == "fixed_radius");
+    CHECK(b.orbitMinNnDegRaw == 3.25f);
+    CHECK(b.orbitMinNnDegRelaxed == 4.5f);
+    // Two runs differing only in quaternion convention are NOT the same run.
+    std::string why;
+    DatasetProvenance c = Sample();
+    CHECK(!SameCollectionRun(a, c, &why));
 }
 
 void TestSameCollectionRun() {
@@ -274,6 +344,7 @@ int main() {
     TestFileRoundtrip();
     TestClosedFormat();
     TestV1StillReadsAsFixed();
+    TestV2ReadsWithV3DefaultsAndV3RoundTrips();
     TestSameCollectionRun();
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

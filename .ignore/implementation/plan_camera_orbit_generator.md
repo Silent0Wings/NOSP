@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-10-15)** by `plan_orbit_generator_reconciliation.md`: the formulation is frozen to the code as R1-R4 (`Camera sampling/camera_viewpoint_sampling.md` §7). Kept as history; do not implement from this file.
+
 # Plan: camera-orbit-generator
 
 Stage 1 · Item 1 · Difficulty: Medium · Effort: Medium

@@ -2,7 +2,7 @@
 
 **Feature Name:** `camera-frame-split-family`
 **Playground folder:** `playground/03_camera_frame_split_family/`
-**Plan Status:** 🟡 Planned
+**Plan Status:** ✅ Done (2026-10-16)
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C7
 **Family id:** 2 (`camera_frame`)
 **Depends on:** `split-family-registry`
@@ -68,3 +68,7 @@ ctest --test-dir build -C Release -R camera_frame --output-on-failure
 
 ## 8. Done When
 - Family 2 is labeled on the bunny, passes the equivariance gate, and appears in the family comparison report.
+
+## Execution log 2026-10-16
+- Owner decision: the equivariance gate is COUNT equivariance (root-split left/right counts, `split_families_ext` G(b): equal on all 75 candidates over 5 random rotations, within +-2 from float rounding). Cost equivariance does not hold (up to 39.0 %) because the shared children builder is world-axis SAH; it is not required.
+- Done-when verified: 75 x 6000 bunny views labeled (idea-03 full dataset, all valid); report row in `family_comparison_bunny.md`.

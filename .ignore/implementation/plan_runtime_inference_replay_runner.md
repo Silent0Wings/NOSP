@@ -81,3 +81,9 @@ build\bin\nosp_runtime_replay.exe --model assets\neural\model1_bunny.onnx --path
 
 ## 8. Done When
 - Inferences per frame, per camera movement and per cached region are measured with the real model on the bunny, every runtime component is wired, and no stub remains in a runtime path.
+
+## Execution log 2026-10-15
+- Stages 1-3 implemented (paths as `ReplayPath` in the replay library, controller hooks + `FrameTelemetry`, headless CLI + CSV/md). HTP U (all five), G (same rays, no stub), N (missing -> 2, wrong contract -> 2, unbound -> 4), D pass.
+- Blocker: the trained Model 1 takes a 7-wide pose, the runtime encoder 28 (`runtime-encoder-parity`); the model is now refused at load instead of failing every inference. The I / E rows need that fixed first.
+- Open: `--visual`, NeuralRuntimeDemo migration, the orchestrator stage.
+- Same day: owner chose "runtime adds a 7D mode". `FeatureMode::Pose7` + `PoseTensorEncoder::EncodePose7` (pinned bit-equal to normalize_poses' arithmetic on collector records); `train_model1.py` stamps `nosp.pose_features` / `nosp.pose_norm_center` / `nosp.pose_norm_radius`; the runner selects Pose7 from the stamps. I row run: all 6 paths with a 10-epoch Model 1 (`.ignore/benchmark_results/runtime_replay_bunny.md`). The E report is written; timing not claimed.

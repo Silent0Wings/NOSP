@@ -16,23 +16,9 @@ constexpr double kGoldenAngle = 2.39996322972865332547;
 constexpr double kRadToDeg = 180.0 / kPi;
 constexpr double kDegToRad = kPi / 180.0;
 
-/// Near-pole threshold on |dot(dir, worldUp)|: beyond this the view direction
-/// is effectively parallel to the world up axis and look-at would flip.
-constexpr double kPoleThreshold = 0.9995;
-
-/// World up, with an alternate up used when the view direction is near-parallel
-/// to it (avoids the classic look-at gimbal flip at the poles).
+/// World up / pole-safe alternate: the shared inline implementation (R4).
 inline Vector3 SafeUp(Vector3 offset, bool yUp) {
-    const Vector3 worldUp = yUp ? Vector3{ 0.0f, 1.0f, 0.0f } : Vector3{ 0.0f, 0.0f, 1.0f };
-    const Vector3 altUp   = yUp ? Vector3{ 0.0f, 0.0f, -1.0f } : Vector3{ 0.0f, 1.0f, 0.0f };
-
-    const double len = std::sqrt(double(offset.x) * offset.x + double(offset.y) * offset.y +
-                                 double(offset.z) * offset.z);
-    if (len <= 0.0) return worldUp;
-
-    const double d = (double(offset.x) * worldUp.x + double(offset.y) * worldUp.y +
-                      double(offset.z) * worldUp.z) / len;
-    return std::abs(d) > kPoleThreshold ? altUp : worldUp;
+    return OrbitRig::PoleSafeUp(offset, yUp);
 }
 
 /// splitmix64 -> uniform double in [0, 1): platform-identical integer math.
@@ -222,10 +208,6 @@ void RelaxAngles(std::vector<double>& azs, std::vector<double>& els,
 }
 
 } // namespace
-
-Vector3 OrbitRig::PoleSafeUp(Vector3 offset, bool yUp) {
-    return SafeUp(offset, yUp);
-}
 
 Vector3 OrbitRig::SphericalToCartesian(float radius, float azRad, float elRad, bool yUp) {
     // Computed in double, cast once at the end (spec: avoid float drift at large N).

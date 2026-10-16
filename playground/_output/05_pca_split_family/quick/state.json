@@ -1,12 +1,35 @@
 {
-  "fingerprint": "55b93eaf94da83d4",
+  "fingerprint": "073133273ea5b90e",
   "stages": {
     "dataset": {
       "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds"
       },
-      "seconds": 0.0,
-      "metrics": {}
+      "seconds": 13.1,
+      "metrics": {},
+      "code_sha256": "247f76c08a54685b1025e5f6bfc62caeb8581245dd6bc5ee62b57238fa585a47",
+      "finished_utc": "2026-10-16T00:02:02+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "574e91163887575f31ca1001b22f97392b0e60d05ec2b4b0d0cca43604be9ed9",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "audit": {
+      "outputs": {
+        "g1_mean_headroom_pct": -0.14210167022611367
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "pca_frame_stability": 0.175101,
+        "g1_mean_headroom_pct": -0.1421,
+        "g1_pooled_headroom_pct": -2.1896
+      },
+      "code_sha256": "247f76c08a54685b1025e5f6bfc62caeb8581245dd6bc5ee62b57238fa585a47",
+      "finished_utc": "2026-10-16T00:02:02+00:00",
+      "binaries": []
     }
   }
 }

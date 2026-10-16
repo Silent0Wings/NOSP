@@ -30,6 +30,24 @@ The **Fibonacci Sphere** uses the golden angle ($\phi \approx 2.399963229728653\
 - **Complexity**: $\mathcal{O}(N)$ instant calculation.
 - **Properties**: Deterministic, zero pole clustering, guarantees non-collinear coverage, and yields near-uniform area per sample.
 
+> Rewritten 2026-10-15 (`orbit-generator-reconciliation` Stage 1, decision **R2**) to match `OrbitRig::Generate` in `src/camera/OrbitRig.cpp` (verified against the code). The spec's original `(N-1)` snippet put points exactly ON the poles and was never implemented; it is kept below as history.
+
+As implemented (Y-up; elevation band `[elevMin, elevMax]`, default the full sphere):
+
+```cpp
+// sinMin = sin(elevMin), sinMax = sin(elevMax); kGoldenAngle = 2.39996322972865332547
+for (int i = 0; i < N; ++i) {
+    const double t  = (double(i) + 0.5) / double(N);        // == (2i+1)/(2N): never 0 or 1
+    const double s  = sinMin + (sinMax - sinMin) * t;       // lerp in sin(elevation) space
+    const double el = std::asin(s);
+    double az = std::fmod(kGoldenAngle * double(i) + azOffset, 2.0 * M_PI);
+    if (az < 0.0) az += 2.0 * M_PI;
+    // position = center + R * (cos el cos az, sin el, cos el sin az)   (poles on +-Y)
+}
+```
+
+<details><summary>History: the original §2.1 snippet (pole-to-pole <code>y = 1 - 2i/(N-1)</code>, never implemented)</summary>
+
 ```cpp
 #include <vector>
 #include <cmath>
@@ -54,6 +72,8 @@ std::vector<Vec3> fibonacciSphere(int samples, double radius = 1.0) {
     return points;
 }
 ```
+
+</details>
 
 ---
 
@@ -155,10 +175,10 @@ flowchart TD
 
 ### Camera Pose Parameterization:
 1. **Bounding Center**: $\mathbf{c} = \frac{1}{2}(\mathbf{b}_{\min} + \mathbf{b}_{\max})$
-2. **Orbit Distance**: $R_{\text{orbit}} = \frac{1}{2} \|\mathbf{b}_{\max} - \mathbf{b}_{\min}\| \times \text{distanceMultiplier}$ (default multiplier $= 1.5$ to $2.0$)
+2. **Orbit Distance** (frozen as **R1**, 2026-10-15): $R_{\text{orbit}} = \text{fitMargin} \cdot R_{bs} / \sin(\text{fovy}/2)$ with $R_{bs} = \frac{1}{2} \|\mathbf{b}_{\max} - \mathbf{b}_{\min}\|$ and $\text{fitMargin} = 1.15$ ($\approx 3.0\,R_{bs}$ at 45°). *(History: this line used to say "distanceMultiplier 1.5 to 2.0", which the code never did.)*
 3. **Camera Position**: $\mathbf{p}_i = \mathbf{c} + R_{\text{orbit}} \cdot \hat{\mathbf{s}}_i$
-4. **Orientation**: Look-at vector $\hat{\mathbf{f}}_i = \frac{\mathbf{c} - \mathbf{p}_i}{\|\mathbf{c} - \mathbf{p}_i\|}$, Up vector $\hat{\mathbf{u}}$ with Gram-Schmidt orthogonalization to handle pole singularities.
-5. **Quaternion Encoding**: View rotation serialized as $[q_w, q_x, q_y, q_z]$ alongside position $[p_x, p_y, p_z]$ for network input.
+4. **Orientation**: Look-at vector $\hat{\mathbf{f}}_i = \frac{\mathbf{c} - \mathbf{p}_i}{\|\mathbf{c} - \mathbf{p}_i\|}$; up = world up, replaced by the alternate up when $|\hat{\mathbf{f}} \cdot \text{worldUp}| > 0.9995$ (**R4**, `OrbitRig::PoleSafeUp`). *(History: "Gram-Schmidt orthogonalization" was never the mechanism.)*
+5. **Quaternion Encoding**: $[q_w, q_x, q_y, q_z]$ beside $[p_x, p_y, p_z]$, in the convention the dataset's provenance `pose_quat_convention` names (`include/nosp/camera/CameraQuaternion.hpp`): `direction_yaw_pitch` (default; view direction only, no roll) or `basis` (full camera→world rotation, written when roll ≠ 0). Measured relation for roll-free look-at poses: $q_{basis} = [R_y(-90°)\,R_x(180°)]\; q_{legacy}\; [R_x(180°)]^{-1}$.
 
 ---
 
@@ -192,3 +212,19 @@ To test generalization for Model 1 (Continuous Generalizer), camera viewpoints m
 13. [John D. Cook: Fibonacci Lattices on the Sphere](https://www.johndcook.com/blog/2023/08/12/fibonacci-lattice/)
 14. [Python 3 Implementation: Evenly Distributing Points on a Sphere](https://dnmtechs.com/python-3-implementation-evenly-distributing-points-on-a-sphere/)
 15. [arXiv:2411.16038: Optimal Point Configurations on Spheres](https://arxiv.org/html/2411.16038v1)
+
+---
+
+## 7. Frozen formulation (orbit-generator-reconciliation, 2026-10-15)
+
+The code is the reference. These four decisions (plan `plan_orbit_generator_reconciliation.md` §2.1) were each re-verified against `src/camera/OrbitRig.cpp` on 2026-10-15 before being written here.
+
+| | Decision | Code |
+|---|---|---|
+| **R1** | Auto-fit radius $R_{auto} = \text{fitMargin} \cdot R_{bs} / \sin(\text{fovy}/2)$, fitMargin 1.15, $R_{bs} = \frac{1}{2}\|b_{max} - b_{min}\|$ | `OrbitRig::AutoRadius` |
+| **R2** | Seed $\sin(el_i) = \sin_{min} + (\sin_{max} - \sin_{min})\,(i + 0.5)/N$, $az_i = (i \cdot \text{golden} + \text{offset}) \bmod 2\pi$, poles on the Y-up axis | `OrbitRig::Generate` |
+| **R3** | Relaxation as implemented: truncated Coulomb kernel $w(d) = 1/d^2 - 1/r_c^2$ for $d < r_c = 3s$, $s = \sqrt{4\pi/N}$; uniform-grid neighbours; tangential step normalised by the step's largest force, linearly annealed; Jacobi updates; default 50 steps (evidence: `orbit_relaxation_stats.md`) | `RelaxAngles` |
+| **R4** | Pole threshold: $|\hat f \cdot \text{worldUp}| > 0.9995$ ⇒ alternate up (`(0,0,-1)` for Y-up) | `OrbitRig::PoleSafeUp` |
+
+Related, also current: ordered paths (`OrbitTrajectory::GreatCircle` / `Helix`, `nosp_datagen --path`) and provenance v3 (`pose_quat_convention`, `orbit_path_kind`, spacing telemetry).
+

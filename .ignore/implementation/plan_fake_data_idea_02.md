@@ -65,3 +65,9 @@ Splits: `interleaved`, `cap_holdout`, each with its own permutation seed (the ol
 3. **Expected-cost term on the family's cost vector.** If the model trains with an expected-cost term over the family's candidate grid, it inherits the masked-zero defect of `expected_cost_at_offset` (degenerate `+inf` candidates scored as 0 and therefore preferred; `plan_cost_vector_degenerate_candidates_policy.md` §7). The rebuild must use the renormalized term (M1) or plain supervised losses; `train` records which.
 4. **No synthetic anything.** Datagen is the bunny with provenance; quick mode reduces views/rays only. A missing binary or family is `Incomplete`, never a stand-in (rule 9).
 5. **Idea-02 specifics.** (a) The regression target is `tObject` of the best finite station; stations in the camera-side degenerate zone have `+inf` cost and must never be the target (mask them before the argmin, count them). (b) `tObject` may be negative in front of the object by the slide plan's definition; the head's output range must cover the measured target range (do not reuse the `[0.05, 0.95]` depth band squash of `Model1ResMLP` unless the targets are re-expressed in it). (c) The narrow-band pre-check is already negative on both canonical datasets (mean −4.43 % / −2.73 %); G1 on the 64-station profile is the only thing that can change that, so training must not start before `reaudit` passes.
+
+## Execution log 2026-10-15 (rebuild)
+- The dense family mode exists (see `plan_view_depth_camera_to_object_slide.md` log), and the `deps` guard was removed.
+- Flow implemented (stages in README). Quick run: G1 FAIL (-0.919 %); post-G1 stages smoke-tested with `--only`.
+- Deviations: target r instead of tObject (decoder needs only pose + AABB); no kNN baseline yet. The gate text gained "all ... x 2 splits" (owner to confirm).
+- Open: kNN baseline, V5 full run (needs approval; constant selection extrapolated to about 20+ min).

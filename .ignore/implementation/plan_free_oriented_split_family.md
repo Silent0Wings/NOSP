@@ -2,7 +2,7 @@
 
 **Feature Name:** `free-oriented-split-family`
 **Playground folder:** `playground/04_free_oriented_split_family/`
-**Plan Status:** 🟡 Planned
+**Plan Status:** ✅ Done (2026-10-16)
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C9
 **Family id:** 3 (`free_oriented`)
 **Depends on:** `split-family-registry`
@@ -67,3 +67,9 @@ ctest --test-dir build -C Release -R free_oriented --output-on-failure
 
 ## 8. Done When
 - Free-oriented labels exist on the bunny with angle diagnostics, and `view-conditioned-parameter-predictor` → `oriented-label-generation` is ticked with a pointer here.
+
+## Execution log 2026-10-16 (angle diagnostics)
+- The angles are not written to `.nospfam` (pure function of bestParams[0], the regenerated camera and the mesh). `ComputeFreeOrientedAngleStats` + `FormatFamilyAngleMarkdown` (`src/spatial/FamilyAngleReport.cpp`), exposed as `nosp_family_compare --mesh MESH` (sha256 checked against the provenance).
+- HTP `E` angle histograms: CTest `family_angle_report` (83 checks, 0 failures) recomputes every view through a fresh `EvaluateFamilies` and matches bit-for-bit.
+- Bunny, 6000 views (idea-04 full dataset): world axis on 5429 (90.5 %), the other 571 at 30-40 deg; mean 57.17 deg to forward, 36.57 to right/up, 40.49 to PCA (0 within 5 deg). Report: `.ignore/benchmark_results/free_oriented_angles_bunny.md`.
+- Closed 2026-10-16: `oriented-label-generation` ticked with a pointer to the 6000-view bunny labels; every sub-task done; HTP G(a) stays a pinned finding.

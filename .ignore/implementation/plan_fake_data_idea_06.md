@@ -61,3 +61,15 @@ Current flow (verdict on disk: full PASS, VOID):
 3. **Expected-cost term on the family's cost vector.** If the model trains with an expected-cost term over the family's candidate grid, it inherits the masked-zero defect of `expected_cost_at_offset` (degenerate `+inf` candidates scored as 0 and therefore preferred; `plan_cost_vector_degenerate_candidates_policy.md` §7). The rebuild must use the renormalized term (M1) or plain supervised losses; `train` records which.
 4. **No synthetic anything.** Datagen is the bunny with provenance; quick mode reduces views/rays only. A missing binary or family is `Incomplete`, never a stand-in (rule 9).
 5. **Idea-06 specifics.** The one-shot predictor's `present` head and the label tree's node set must agree before any cost is read: a predicted node marked present under an absent parent is undefined in the preorder contract and must be refused by `nosp_pred_eval --mode tree` (exit 2 with the node index), not silently dropped. V4 (node-0-only ≡ root mode) is the regression test for that contract.
+
+## Execution log 2026-10-15 (rebuild)
+- `nosp_pred_eval` tree mode implemented (resolver, `ScoreTree`, `--hier`, orphan refusal exit 2). V3 (label trees reproduce C_opt) and V4 (node 0 only == root mode) are pinned in `prediction_evaluator`.
+- The flow is implemented (stages in README); quick run OK end to end (FAIL, smoke). The gate text gained "all" (owner to confirm).
+- Deviations: the dataset is fixed radius (hier datagen supports only that orbit); `crosscheck_08` is not run yet (printed as open).
+- Open: crosscheck_08, the one-shot vs recursive comparison (idea 09), V5 full run (labeling cost extrapolates to many hours; ask first).
+
+## Execution log 2026-10-16 (crosscheck_08, full scale)
+
+- New stage `crosscheck_08` (after the audit): an axis-only `.hier` (v1) from this labeler vs `nosp_depthplane_datagen` budget ladder (one shell at scale 1, max budget 3) on the same 1000 views. Poses bit-identical; SAH max rel diff 0.
+- Axis-only 0.99321 / 0.98686 / 0.98076 x SAH equals idea 08's ladder at depths 1 / 2 / 3 (gap 0.000 points; threshold 0.5). Mixed-family 0.99282 / 0.98527 / 0.97810.
+- Full re-run reproduces the verdict: FAIL 0/6, G1 mean +2.1899 %, model costRatio 1.021 / 1.049 vs best fixed tree 0.998 / 1.009. `check_integrity 06` OK on all 6 checks.

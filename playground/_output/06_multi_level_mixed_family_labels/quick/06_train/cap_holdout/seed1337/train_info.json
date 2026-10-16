@@ -1,0 +1,17 @@
+{
+  "seed": 1337,
+  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\quick\\06_train\\cap_holdout\\seed1337\\tree.onnx",
+  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\quick\\06_train\\cap_holdout\\seed1337\\norm_stats.json",
+  "train_views": 28,
+  "val_views": 7,
+  "epochs": 5,
+  "final_train_loss": 8.670061111450195,
+  "features": "direction_logdist_rot6d",
+  "loss": "bce(present) + ce(family) + ce(index) + T_WEIGHT * mse(t), on label-present slots",
+  "t_weight": 10.0,
+  "hidden": 256,
+  "lr": 0.001,
+  "batch": 64,
+  "val_present_acc": 0.9387755102040817,
+  "val_family_acc_on_present": 0.5306122448979592
+}

@@ -107,13 +107,18 @@ def real_tree() -> None:
     r01 = results(idea("01"))
     for c in ("no-fake-data", "launcher", "exit-code-propagates", "verdict-matches-gate"):
         expect(r01[c].status == "OK", f"G2: idea 01 {c} OK  [got {r01[c].text()}]")
+    # Ideas 02-06 were rebuilt on measured data (2026-10-15/16): a full verdict that
+    # exists must be a TRUSTED one (the integrity check finds nothing broken); a
+    # missing one (fresh checkout, no run yet) is fine. (Before the rebuild this row
+    # pinned the opposite: that no fake verdict could look trusted.)
     for n in ("02", "03", "04", "05", "06", "07"):
         d = idea(n)
         vf = integrity.OUTPUT / d.name / "full" / "verdict.json"
         v = json.loads(vf.read_text(encoding="utf-8"))["verdict"] if vf.is_file() else None
         summary = integrity.summarize(integrity.check_idea(d))
-        trusted_decision = v in ("PASS", "FAIL") and not summary.startswith("BROKEN")
-        expect(not trusted_decision, f"I1: idea {n} shows no trusted PASS/FAIL  [full={v}, {summary}]")
+        decided = v in ("PASS", "FAIL")
+        expect(not decided or not summary.startswith("BROKEN"),
+               f"I1: idea {n}: a full PASS/FAIL on disk is trusted  [full={v}, {summary}]")
     for n in ("13", "14", "15", "16", "17"):
         r = results(idea(n), static=True)["launcher"]
         expect(r.status == "OK", f"I1: idea {n} launcher OK  [got {r.text()}]")

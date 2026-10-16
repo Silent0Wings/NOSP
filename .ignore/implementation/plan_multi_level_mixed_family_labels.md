@@ -67,3 +67,9 @@ ctest --test-dir build -C Release -R hierarch --output-on-failure
 
 ## 8. Done When
 - Hierarchical labels with per-node family choice exist on the bunny, and the per-level family-win report exists.
+
+## Execution log 2026-10-15
+- Owner decisions: node-local cost (golden rule 1 kept, rule 2 not adopted), all 5 families at every node, node-local PCA frame.
+- Stages 1-3 implemented (config families, per-node loop, NOSPHIE v2 + Python mirror); `nosp_hier_datagen --families` writes v2. Stage 4 (collector `--hier-families`) is open.
+- HTP: G (bit-identical default) pass; U first-minimum per node and per-family bests == independent runs pass; U depth cap pass; N v1 refuses v2 content pass; D reruns identical pass; I win table produced (quick data). Open: thread invariance, the degenerate-node flag.
+- E: `.ignore/benchmark_results/hierarchical_family_wins_bunny.md`.

@@ -542,3 +542,17 @@ def main(argv=None) -> int:
 6. **Extensibility:** a new adapter file in `sources/` appears in `/api/sources` with no edit to any other viewer file (unit-tested). A new manifest row or `NN_*` folder appears on the next `/api/items` call with no restart.
 7. **Safety:** all `test_viewer_security.py` cases pass. 0 viewer-spawned processes remain after cancel or after Ctrl+C (contract test plus manual step 7). No full playground run starts without a confirm (409 contract test).
 8. **No regressions:** `ctest -L lint` passes, including `examples_manifest_lint`, `examples_manifest_deterministic` and `dashboard_launcher`. `git diff` shows no change under `src/`, `include/`, `playground/_shared/`, any `run_all.bat` or `scripts/dashboard*`.
+
+## Execution log 2026-10-15
+M0-M5 implemented as specified (files in §6); fixtures are built programmatically by `tests/viewer/_fixture.py` instead of committed files.
+
+| Acceptance step | Evidence |
+|---|---|
+| 1 counts / statuses | measured on the real tree: 30 step + 17 playground; playground status == verdict mapping 17/17 (browser view not checked by the agent) |
+| 2 verify parity | selftest via the viewer: good, 140 checks, 28 steps, 2 levels == the direct `--verify-all-levels` run |
+| 3 snapshot | not run (opens a window; owner) |
+| 4 idea 10 gallery | not run (idea 10 has no current plots on disk) |
+| 5 keep/omit + stale | contract test (API): decision stored with the server fingerprint, stale after the exe changes |
+| 6 run all verify vs ctest | open |
+| 7 no leftover children | contract test: cancel kills the child (no PING.EXE left) |
+| 8 lint green | `ctest -L lint` 18/18 |

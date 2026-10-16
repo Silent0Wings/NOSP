@@ -1,0 +1,17 @@
+{
+  "seed": 1337,
+  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\quick\\06_train\\interleaved\\seed1337\\tree.onnx",
+  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\quick\\06_train\\interleaved\\seed1337\\norm_stats.json",
+  "train_views": 32,
+  "val_views": 4,
+  "epochs": 5,
+  "final_train_loss": 8.740922927856445,
+  "features": "direction_logdist_rot6d",
+  "loss": "bce(present) + ce(family) + ce(index) + T_WEIGHT * mse(t), on label-present slots",
+  "t_weight": 10.0,
+  "hidden": 256,
+  "lr": 0.001,
+  "batch": 64,
+  "val_present_acc": 0.9642857142857143,
+  "val_family_acc_on_present": 0.39285714285714285
+}

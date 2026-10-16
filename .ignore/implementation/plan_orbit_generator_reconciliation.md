@@ -162,3 +162,11 @@ build\bin\nosp_orbit_demo.exe --smoke 5
 - One quaternion convention, carried in every new sidecar; roll is representable.
 - Spacing telemetry recorded and enforced per run.
 - Ordered paths exist as a generator product, and the Model 2 claim is flagged for re-measurement.
+
+## Execution note 2026-10-15: measured quaternion relation (corrects the three forms above)
+
+None of the three candidate relations holds (`tests/camera/test_camera_quaternion.cpp`): one-sided k spreads 1.68 / 1.65, and the solved `kL (x) conj(q_l) (x) kR` form leaves a kR spread of 0.99. A sign-pattern search finds exactly one: flip (y, z), i.e. conjugation by Rx(180). The relation is the two-sided constant form
+
+    q_basis = [Ry(-90) (x) Rx(180)] (x) q_legacy (x) [Rx(180)]^-1     (max gap 1.8e-7 over 1000 poses)
+
+For roll-free look-at poses the two conventions therefore carry the same information. Owner decision (2026-10-15): datagen keeps `direction_yaw_pitch` by default and writes `basis` when roll != 0. Provenance v3 records `pose_quat_convention`.

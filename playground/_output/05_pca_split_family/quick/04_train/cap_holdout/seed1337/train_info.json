@@ -1,0 +1,17 @@
+{
+  "seed": 1337,
+  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\quick\\04_train\\cap_holdout\\seed1337\\pca_root.onnx",
+  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\quick\\04_train\\cap_holdout\\seed1337\\norm_stats.json",
+  "train_views": 168,
+  "val_views": 42,
+  "epochs": 5,
+  "final_train_loss": 1.192102006503514,
+  "features": "direction_logdist_rot6d",
+  "loss": "cross_entropy(axis) + T_WEIGHT * mse(t of the label axis)",
+  "t_weight": 10.0,
+  "hidden": 128,
+  "lr": 0.001,
+  "batch": 64,
+  "val_axis_acc": 0.7857142686843872,
+  "val_t_mae_label_axis": 0.15278804302215576
+}

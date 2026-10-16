@@ -8,10 +8,9 @@
 // production degenerate-split guard (`MeshSplitter::ClassifyTriangles` +
 // `MeshSplitter::ValidateSplit`) whether a candidate was rejected.
 //
-// FAMILY GALLERY: `split-family-registry` has not landed (todo.md backlog entry),
-// so `SplitFamilyCount()` is 0 and `TileCount()` is 0. The model has no member
-// that could hold a substitute family, so there is nothing to draw in a family's
-// place; the view prints "unavailable: split-family-registry" instead.
+// FAMILY GALLERY: one tile per registry family for pose 0, each the registry's
+// own result (EvaluateFamilies on the same rays); a family with no valid
+// candidate is a tile marked unavailable, never a substitute.
 
 #include "nosp/render/example/models/SplitGalleryModel.hpp"
 
@@ -19,6 +18,7 @@
 #include "nosp/spatial/MeshSplitter.hpp"
 
 #include <algorithm>
+#include <cstring>
 #include <array>
 #include <cmath>
 #include <cstdio>
@@ -72,7 +72,7 @@ const char* AxisName(int axis) {
 
 std::size_t SplitGalleryModel::StepCount(std::uint32_t level) const {
     if (level == kLevelPerPose) return poseCount_;
-    if (level == kLevelPerFamily) return 1; // the gallery itself: no families to step
+    if (level == kLevelPerFamily) return kSplitFamilyCount; // one step per registry family
     return 0;
 }
 
@@ -95,6 +95,10 @@ void SplitGalleryModel::Reset() {
     depthT_.clear();
     ranking_.clear();
     depthFamilyRan_ = false;
+    tiles_.clear();
+    tileRanking_.clear();
+    tilesPose_ = kNoCandidate;
+    focusTile_ = kSplitFamilyCount;
     depthInterval_ = ViewDepthInterval{};
     sahCost_ = 0.0f;
     headroomPct_ = 0.0f;
@@ -106,14 +110,20 @@ void SplitGalleryModel::Apply(std::uint32_t level, std::size_t k) {
     level_ = level;
     step_ = k;
 
-    // Level 1 is the gallery itself: it shows the (absent) registry on top of the
-    // first pose, so both levels agree on the pose the gallery is anchored to.
+    // Level 1 is the gallery itself, anchored to the first pose, so both levels
+    // agree on the pose the gallery shows.
     const std::size_t pose =
         (level == kLevelPerFamily) ? 0 : std::min(k, poseCount_ == 0 ? 0 : poseCount_ - 1);
     pose_ = pose;
 
     EnsurePoseEvaluated(pose);
     BuildRanking();
+    if (level == kLevelPerFamily) {
+        EnsureTilesEvaluated();
+        focusTile_ = std::min(k, tiles_.empty() ? std::size_t{ 0 } : tiles_.size() - 1);
+    } else {
+        focusTile_ = kSplitFamilyCount;
+    }
 
     // The scrubber starts on the pose's real best candidate, so the snapshot of a
     // step is fully determined by the step.
@@ -131,7 +141,7 @@ StepInfo SplitGalleryModel::Describe(std::uint32_t level, std::size_t k) const {
     (void)k;
     if (level == kLevelPerFamily) {
         return StepInfo{ "split families",
-                         "SplitGalleryModel::FamilyGallery (split-family-registry unavailable)",
+                         "OptimalSliceEvaluator::EvaluateFamilies (registry, one tile per family)",
                          level };
     }
     return StepInfo{ "split families",
@@ -201,6 +211,55 @@ void SplitGalleryModel::EnsurePoseEvaluated(std::size_t pose) {
     sahCost_ = eval_.sahCost;
     headroomPct_ = eval_.headroomPct;
     ComputeGuardVerdicts();
+}
+
+void SplitGalleryModel::EnsureTilesEvaluated() {
+    if (tilesPose_ == pose_ && tiles_.size() == kSplitFamilyCount) return;
+    tilesPose_ = pose_;
+    nosp::spatial::SplitFamilyRegistry registry;
+    for (std::uint16_t id = 0; id < kSplitFamilyCount; ++id) {
+        (void)registry.Register(nosp::spatial::MakeSplitFamilyById(id));
+    }
+    nosp::spatial::EvaluatorConfig config{};
+    config.stepCount = kGridSteps;
+    config.rayGridResolution = kRayGrid;
+    config.aspectRatio = 1.0f;
+    hits_.assign(rays_.size(), nosp::spatial::RayHit{});
+    const std::vector<nosp::spatial::FamilyResult> results = nosp::spatial::OptimalSliceEvaluator::EvaluateFamilies(
+        triangles_, camera_, bounds_, rays_, hits_, scratchIndices_, arena_, config, registry, sahCost_);
+    const nosp::spatial::PcaFrame pca = nosp::spatial::ComputePcaFrame(triangles_);
+    const nosp::spatial::FamilyContext ctx{ camera_, bounds_, triangles_, &pca, config.minTriangleRatio };
+    tiles_.clear();
+    for (const nosp::spatial::FamilyResult& r : results) {
+        FamilyTile t;
+        t.familyId = r.familyId;
+        t.name = r.familyName;
+        t.valid = r.valid;
+        t.cost = r.valid ? r.bestCost : std::numeric_limits<float>::infinity();
+        t.bestIndex = r.bestIndex;
+        t.params = r.bestParams;
+        t.candidates = static_cast<std::uint32_t>(r.costs.size());
+        t.degenerate = r.degenerateCount;
+        if (r.valid) {
+            const nosp::spatial::ISplitFamily* fam = registry.FindById(r.familyId);
+            t.planeOk = fam != nullptr &&
+                        fam->PlaneFromParams(ctx, std::span<const float, 4>(t.params.data(), 4), t.plane);
+        }
+        tiles_.push_back(std::move(t));
+    }
+    tileRanking_.resize(tiles_.size());
+    std::iota(tileRanking_.begin(), tileRanking_.end(), std::size_t{ 0 });
+    std::stable_sort(tileRanking_.begin(), tileRanking_.end(), [this](std::size_t a, std::size_t b) {
+        if (tiles_[a].valid != tiles_[b].valid) return tiles_[a].valid;
+        if (!tiles_[a].valid) return a < b;
+        return tiles_[a].cost < tiles_[b].cost;
+    });
+}
+
+Plane3 SplitGalleryModel::FocusTilePlane3() const noexcept {
+    if (!FocusTileHasPlane()) return Plane3{};
+    const SplitPlane& p = tiles_[focusTile_].plane;
+    return Plane3{ Vec3{ p.normal.x, p.normal.y, p.normal.z }, p.d };
 }
 
 void SplitGalleryModel::ComputeGuardVerdicts() {
@@ -397,7 +456,17 @@ void SplitGalleryModel::Narrate(NarrationSink& out) const {
                static_cast<double>(depthT_.empty() ? 0.0f : depthT_.back()));
     out.FieldF("families registered", "%zu", SplitFamilyCount());
     out.FieldF("family tiles drawn", "%zu", DrawnTileCount());
-    out.Field("unavailable", UnavailableFeature());
+    for (std::size_t r = 0; r < tileRanking_.size(); ++r) {
+        const FamilyTile& t = tiles_[tileRanking_[r]];
+        char label[48];
+        std::snprintf(label, sizeof(label), "family rank %zu", r + 1);
+        if (t.valid) {
+            out.FieldF(label, "%s best %s (#%u of %u)%s", t.name.c_str(), FormatFloat(t.cost).c_str(),
+                       t.bestIndex, t.candidates, tileRanking_[r] == focusTile_ ? "  <- focus" : "");
+        } else {
+            out.FieldF(label, "%s unavailable (no valid candidate of %u)", t.name.c_str(), t.candidates);
+        }
+    }
     out.FieldF("mesh triangles", "%zu", triangles_.size());
     out.Field("mesh file", meshFile_);
 }
@@ -407,25 +476,75 @@ void SplitGalleryModel::Narrate(NarrationSink& out) const {
 // ---------------------------------------------------------------------------
 
 void SplitGalleryModel::RegisterInvariants(InvariantRegistry& reg) {
-    reg.Add("no substitute family is drawn",
+    reg.Add("family tiles are the registry's results",
             [this]() -> CheckResult {
-                // The lint is `unavailable_not_substituted`: with the registry
-                // absent the example must draw NOTHING in a family's place. The
-                // model owns no tile storage at all, so the only way this can be
-                // red is if a future edit adds one -- which is exactly the lint.
-                if (SplitFamiliesAvailable() || SplitFamilyCount() != 0 || TileCount() != 0) {
-                    char detail[192];
-                    std::snprintf(detail, sizeof(detail),
-                                  "families available=%d registered=%zu tiles=%zu; the "
-                                  "split-family-registry entry has not landed, so no tile may "
-                                  "be drawn",
-                                  SplitFamiliesAvailable() ? 1 : 0, SplitFamilyCount(), TileCount());
+                // Level 1 only: one tile per registry family in id order; the axis
+                // tile is bit-equal to the per-pose evaluator's best (two paths, one
+                // scorer); the focused tile's plane rebuilt from its params scores
+                // to its cost; an unavailable tile carries no cost.
+                if (level_ != kLevelPerFamily) return CheckResult::NotApplicable("family tiles live at level 1");
+                if (tiles_.size() != kSplitFamilyCount) {
+                    char detail[96];
+                    std::snprintf(detail, sizeof(detail), "%zu tiles for %zu families", tiles_.size(), kSplitFamilyCount);
                     return CheckResult::Fail(detail);
                 }
+                for (std::size_t i = 0; i < tiles_.size(); ++i) {
+                    if (tiles_[i].familyId != i) return CheckResult::Fail("tiles are not in registry id order");
+                    if (!tiles_[i].valid && std::isfinite(tiles_[i].cost)) {
+                        return CheckResult::Fail("an unavailable tile carries a finite cost");
+                    }
+                }
+                const FamilyTile& axis = tiles_[0];
+                const bool evalValid = eval_.bestSplit.valid;
+                if (axis.valid != evalValid ||
+                    (evalValid && std::memcmp(&axis.cost, &eval_.bestSplit.cost, sizeof(float)) != 0)) {
+                    char detail[160];
+                    std::snprintf(detail, sizeof(detail), "axis tile %s != per-pose best %s",
+                                  FormatFloat(axis.cost).c_str(), FormatFloat(eval_.bestSplit.cost).c_str());
+                    return CheckResult::Fail(detail);
+                }
+                const FamilyTile& f = tiles_[focusTile_];
+                if (f.valid) {
+                    if (!f.planeOk) return CheckResult::Fail("the focused tile's params do not rebuild a plane");
+                    nosp::spatial::EvaluatorConfig config{};
+                    config.stepCount = kGridSteps;
+                    config.rayGridResolution = kRayGrid;
+                    config.aspectRatio = 1.0f;
+                    hits_.assign(rays_.size(), nosp::spatial::RayHit{});
+                    const auto score = nosp::spatial::OptimalSliceEvaluator::ScoreFixedPlane(
+                        triangles_, f.plane, rays_, hits_, scratchIndices_, arena_, config);
+                    const float rebuilt = static_cast<float>(score.composite);
+                    if (!score.valid || std::memcmp(&rebuilt, &f.cost, sizeof(float)) != 0) {
+                        char detail[160];
+                        std::snprintf(detail, sizeof(detail), "%s: rebuilt plane scores %s, tile says %s",
+                                      f.name.c_str(), FormatFloat(rebuilt).c_str(), FormatFloat(f.cost).c_str());
+                        return CheckResult::Fail(detail);
+                    }
+                }
                 char detail[192];
-                std::snprintf(detail, sizeof(detail),
-                              "0 families registered, 0 tiles drawn; %.32s named",
-                              UnavailableFeature().data());
+                std::snprintf(detail, sizeof(detail), "%zu tiles; axis == per-pose best %s; %s %s", tiles_.size(),
+                              FormatFloat(axis.cost).c_str(), f.name.c_str(),
+                              f.valid ? ("rebuilt plane == " + FormatFloat(f.cost)).c_str() : "unavailable");
+                return CheckResult::Pass(detail);
+            });
+
+    reg.Add("family ranking is sorted, unavailable last",
+            [this]() -> CheckResult {
+                if (level_ != kLevelPerFamily) return CheckResult::NotApplicable("family tiles live at level 1");
+                if (tileRanking_.size() != tiles_.size()) return CheckResult::Fail("ranking size != tile count");
+                for (std::size_t r = 1; r < tileRanking_.size(); ++r) {
+                    const FamilyTile& a = tiles_[tileRanking_[r - 1]];
+                    const FamilyTile& b = tiles_[tileRanking_[r]];
+                    if ((!a.valid && b.valid) || (a.valid && b.valid && b.cost < a.cost)) {
+                        char detail[160];
+                        std::snprintf(detail, sizeof(detail), "rank %zu (%s) before rank %zu (%s) out of order", r - 1,
+                                      a.name.c_str(), r, b.name.c_str());
+                        return CheckResult::Fail(detail);
+                    }
+                }
+                const FamilyTile& top = tiles_[tileRanking_[0]];
+                char detail[160];
+                std::snprintf(detail, sizeof(detail), "best family %s %s", top.name.c_str(), FormatFloat(top.cost).c_str());
                 return CheckResult::Pass(detail);
             });
 
@@ -568,10 +687,20 @@ void SplitGalleryModel::WriteSnapshotJson(std::ostream& os) const {
     os << "\"valid_candidates\": " << validCount_ << ", ";
     os << "\"rejected_candidates\": " << rejectedCount_ << ", ";
     os << "\"view_depth_family_scored\": " << (depthFamilyRan_ ? "true" : "false") << ", ";
-    os << "\"families_available\": false, ";
     os << "\"families_registered\": " << SplitFamilyCount() << ", ";
     os << "\"family_tiles_drawn\": " << DrawnTileCount() << ", ";
-    os << "\"unavailable\": \"" << UnavailableFeature() << "\", ";
+    os << "\"focus_tile\": " << (focusTile_ < tiles_.size() ? std::to_string(focusTile_) : "null") << ", ";
+    os << "\"tiles\": [";
+    for (std::size_t i = 0; i < tiles_.size(); ++i) {
+        const FamilyTile& t = tiles_[i];
+        if (i != 0) os << ", ";
+        os << "{\"family_id\": " << t.familyId << ", \"name\": \"" << t.name << "\", \"valid\": "
+           << (t.valid ? "true" : "false") << ", \"cost\": ";
+        WriteJsonFloat(os, t.valid ? t.cost : 0.0f);
+        os << ", \"best_index\": " << t.bestIndex << ", \"candidates\": " << t.candidates
+           << ", \"degenerate\": " << t.degenerate << "}";
+    }
+    os << "], ";
     os << "\"camera_position\": [";
     WriteJsonFloat(os, camera_.position.x);
     os << ", ";

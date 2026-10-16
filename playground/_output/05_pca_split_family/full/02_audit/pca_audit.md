@@ -1,15 +1,21 @@
-# Audit: PCA-Oriented Split Family (Principal Component Axes)
+# 05_pca_split_family - PCA headroom audit (G1, full run)
 
-dataset: `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds` (6000 records)
+dataset: `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds`  
+views: 6000 (6000 with a valid family-4 oracle)  
+frame stability (min eigen gap / l0; recomputed from the mesh): **0.1751** (eigenvalues 0.002398, 0.001155, 0.0007353)  
 
-Planes aligned with the mesh's 3 principal component axes (3 axes x 25 offsets = 75 candidates).
+**G1: mean per-view PCA headroom over SAH = -2.052 % (required >= 1.0 %)**
 
-| group | views | mean headroom | median | > 0 | > 1 % | beats axis family |
-|---|---:|---:|---:|---:|---:|---:|
-| shell 0 | 1000 | 2.797 % | 2.170 % | 98.5 % | 80.0 % | 100.0 % |
-| shell 1 | 1000 | 3.629 % | 3.207 % | 100.0 % | 100.0 % | 100.0 % |
-| shell 2 | 1000 | 3.479 % | 3.357 % | 100.0 % | 100.0 % | 100.0 % |
-| shell 3 | 1000 | 3.832 % | 3.712 % | 100.0 % | 99.9 % | 100.0 % |
-| shell 4 | 1000 | 4.369 % | 4.176 % | 100.0 % | 100.0 % | 100.0 % |
-| shell 5 | 1000 | 1.680 % | 1.618 % | 100.0 % | 86.8 % | 100.0 % |
-| **pooled** | 6000 | 3.298 % | 3.202 % | 99.8 % | 94.5 % | 100.0 % |
+- pooled: 1 - sum(C_opt) / sum(C_SAH) = -3.061 %
+- axis family (0) oracle, same views: mean 1.231 %
+- views where the PCA oracle beats the axis oracle: 27/6000
+- recomputed headroom vs the sidecar's headroomPct: max |diff| 5.753e-07 pct-points
+
+| shell | radius (from AABB centre) | views | mean PCA headroom % | mean axis headroom % |
+|---:|---:|---:|---:|---:|
+| 0 | 0.1499 | 1000 | -2.952 | 2.197 |
+| 1 | 0.2248 | 1000 | -3.631 | 0.829 |
+| 2 | 0.3747 | 1000 | -3.304 | 0.679 |
+| 3 | 0.7494 | 1000 | -2.248 | 1.032 |
+| 4 | 1.499 | 1000 | -0.499 | 1.569 |
+| 5 | 2.998 | 1000 | 0.325 | 1.080 |

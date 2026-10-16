@@ -180,6 +180,19 @@ void VisitFields(DatasetProvenance& p, V&& v) {
         v.F32("radius_max", p.radiusMax);
         v.U64("radius_seed", p.radiusSeedValue);
     }
+    if (v.IncludeV3Fields()) {
+        v.Str("pose_quat_convention", &p.poseQuatConvention);
+        v.Str("orbit_path_kind", &p.orbitPathKind);
+        v.Str("orbit_path_params", &p.orbitPathParams);
+        v.F32("orbit_roll_deg", p.orbitRollDeg);
+        v.F32("orbit_target_offset_frac", p.orbitTargetOffsetFrac);
+        v.F32("orbit_target_bearing_deg", p.orbitTargetBearingDeg);
+        v.Str("orbit_up_mode", &p.orbitUpMode);
+        v.Str("fovy_protocol", &p.fovyProtocol);
+        v.F32("orbit_min_nn_deg_raw", p.orbitMinNnDegRaw);
+        v.F32("orbit_min_nn_deg_relaxed", p.orbitMinNnDegRelaxed);
+        v.Str("split_families", &p.splitFamilies);
+    }
     v.U32("grid_steps", p.gridSteps);
     v.U32("ray_grid", p.rayGrid);
     v.F32("aspect_ratio", p.aspectRatio);
@@ -230,7 +243,8 @@ struct Writer {
         os << '"' << Escape(v ? *v : std::string(kFormatName)) << '"';
     }
     void Int(const char* k, int*) { Key(k); os << DatasetProvenance::kFormatVersion; }
-    [[nodiscard]] bool IncludeV2Fields() const { return true; } // this build always writes v2
+    [[nodiscard]] bool IncludeV2Fields() const { return true; } // this build writes v3 ...
+    [[nodiscard]] bool IncludeV3Fields() const { return true; } // ... which includes v2
     void Bool(const char* k, bool& v) { Key(k); os << (v ? "true" : "false"); }
     void U32(const char* k, std::uint32_t& v) { Key(k); os << v; }
     void I32(const char* k, int& v) { Key(k); os << v; }
@@ -338,7 +352,8 @@ struct Reader {
     std::size_t consumed = 0;
     int version = 0; // set by Int("format_version", ...) before any v2-gated field is visited
 
-    [[nodiscard]] bool IncludeV2Fields() const { return version == 2; }
+    [[nodiscard]] bool IncludeV2Fields() const { return version >= 2; }
+    [[nodiscard]] bool IncludeV3Fields() const { return version >= 3; }
 
     const std::string* Take(const char* k, bool wantString) {
         if (!error.empty()) return nullptr;

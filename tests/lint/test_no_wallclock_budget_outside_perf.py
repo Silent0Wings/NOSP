@@ -29,6 +29,9 @@ CHECK_CALL = re.compile(r"\bCHECK\((.*)\)")
 ALLOW = [
     ("tests/render/test_viewpoint_radar.cpp", "nearNpRadius", "geometry radius, not a time"),
     ("tests/spatial/test_plane_retention_probe.cpp", "validRadius", "geometry radius, not a time"),
+    ("tests/neural/test_runtime_replay.cpp", "hitRate >= 0.9", "cache hits / lookups, a count ratio, not a time"),
+    ("tests/neural/test_runtime_replay.cpp", "rebuildsPerSec <= 15.0",
+     "rebuilds per SIMULATED second (frame i at t = i / hz), never the wall clock"),
 ]
 
 

@@ -77,3 +77,9 @@ Each split uses its own seeded permutation; `cap_holdout` holds out a contiguous
 2. **Split indices.** `interleaved` and `cap_holdout` must be built from distinct, seeded index sets persisted in the run dir and re-read by `onnx_predictions` and `baselines`; a constant baseline "chosen on train views" is only valid if those train indices are exactly the model's.
 3. **Expected-cost term on the family's cost vector.** If the model trains with an expected-cost term over the family's candidate grid, it inherits the masked-zero defect of `expected_cost_at_offset` (degenerate `+inf` candidates scored as 0 and therefore preferred; `plan_cost_vector_degenerate_candidates_policy.md` §7). The rebuild must use the renormalized term (M1) or plain supervised losses; `train` records which.
 4. **No synthetic anything.** Datagen is the bunny with provenance; quick mode reduces views/rays only. A missing binary or family is `Incomplete`, never a stand-in (rule 9).
+
+## Execution log 2026-10-15 (rebuild)
+- The flow is implemented on the shared `playground/_shared/family_root.py` (shared with ideas 03, 04 and 05); quick run OK end to end (FAIL, smoke only).
+- Verified: V2, V4 (9/9 planes differ across poses), V3 via prediction_evaluator P1.
+- The gate text gained "all" for GateSpec C4 (owner to confirm). G1 reading (mean vs pooled) is open as todo `g1-mean-vs-pooled`.
+- Open: V5 full run (needs approval).

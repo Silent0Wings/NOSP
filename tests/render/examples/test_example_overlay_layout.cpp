@@ -83,7 +83,8 @@ using nosp::render::example::Rect;
 using nosp::render::example::SplitGalleryForwardSlideLines;
 using nosp::render::example::SplitGalleryOverlayRects;
 using nosp::render::example::SplitGalleryRankingLines;
-using nosp::render::example::SplitGalleryUnavailableLines;
+using nosp::render::example::SplitGalleryFamilyLines;
+using nosp::render::example::kSplitGalleryOverlayCapacity;
 using nosp::render::example::TrainingReplayOverlayRects;
 using nosp::render::example::TrainingReplayPanelLines;
 using nosp::render::example::TrainingReplayProvenanceLines;
@@ -137,6 +138,7 @@ constexpr std::size_t kGridProbeCapacity = 80;
 std::size_t ViewCapacityFor(std::string_view example) {
     if (example.starts_with("e09")) return kTrainingReplayOverlayCapacity;
     if (example.starts_with("e12")) return kCompareBackendsOverlayCapacity;
+    if (example.starts_with("e07")) return kSplitGalleryOverlayCapacity;
     return kExampleOverlayCapacity;
 }
 
@@ -372,9 +374,12 @@ void TestGrid() {
                                                             " 3. #  3 view-depth t=0.750" };
             const std::array<std::string_view, 2> slideRows{ "slide  1  t=0.500  cost  120.0",
                                                              "slide  2  t=0.250  cost  130.0" };
-            const SplitGalleryUnavailableLines e07u{ "unavailable: split-family-registry",
-                                                     "family gallery: 0 families registered",
-                                                     "no substitute family is drawn or scored" };
+            const std::array<std::string_view, 5> famRows{ " 1. axis           2622.8  #  43 of 153",
+                                                           " 2. free_oriented  2542.4  #  89 of 525",
+                                                           " 3. camera_frame   2571.2  #  43 of 75",
+                                                           " 4. pca            2664.0  #  14 of 75",
+                                                           " 5. view_depth     unavailable (0 of 19)" };
+            const SplitGalleryFamilyLines e07u{ "split families (pose 1, ranked)", famRows };
             const SplitGalleryRankingLines e07r{ "candidate ranking (cost, ascending)", rankRows };
             const SplitGalleryForwardSlideLines e07f{ "view-depth forward slide", slideRows };
             CheckOverlays("e07",

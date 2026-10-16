@@ -1,14 +1,78 @@
 {
   "idea": "05_pca_split_family",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
-  "gate": "PCA headroom >= 1 % over SAH (audit), then a trained PCA predictor clearing mean eta >= 0.85 on 3 seeds x 2 splits (finalized in stage 'eval')",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "PCA headroom >= 1 % over SAH (audit), then a trained PCA predictor clearing mean eta >= 0.85 on all 3 seeds x 2 splits (finalized in stage 'summary')",
   "passed": null,
   "total": null,
-  "key_metrics": {},
+  "key_metrics": {
+    "pca_frame_stability": 0.175101,
+    "g1_mean_headroom_pct": -0.1421,
+    "g1_pooled_headroom_pct": -2.1896
+  },
   "mode": "quick",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds",
   "report": null,
-  "detail": "stage 'audit' not implemented yet: PCA principal axis headroom audit; rebuild: plan_fake_data_idea_05.md",
-  "finished_utc": "2026-10-10T19:02:42+00:00"
+  "detail": "stopped early: G1: mean PCA headroom -0.142 % < 1.0 %; nothing to learn",
+  "finished_utc": "2026-10-16T00:02:02+00:00",
+  "provenance": {
+    "flow_sha256": "6d69da36987e0fa0452b6fcd70b03cf85f488cdbef3a927079b719aec2745d56",
+    "shared_sha256": "2dbc56503bc3b57893e96230337155c2157b6319ebb0b35aaf6d0e145f4e99a7",
+    "git_commit": "d0d80eb26418f61df602d90bed62fcb18c327123",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "574e91163887575f31ca1001b22f97392b0e60d05ec2b4b0d0cca43604be9ed9",
+        "stage": "dataset"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "247f76c08a54685b1025e5f6bfc62caeb8581245dd6bc5ee62b57238fa585a47",
+        "finished_utc": "2026-10-16T00:02:02+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "247f76c08a54685b1025e5f6bfc62caeb8581245dd6bc5ee62b57238fa585a47",
+        "finished_utc": "2026-10-16T00:02:02+00:00"
+      },
+      {
+        "name": "reaudit",
+        "status": "ran",
+        "code_sha256": "247f76c08a54685b1025e5f6bfc62caeb8581245dd6bc5ee62b57238fa585a47",
+        "finished_utc": "2026-10-16T00:02:02+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed x split",
+      "criteria": [
+        {
+          "metric": "meanEta",
+          "op": ">=",
+          "threshold": 0.85
+        }
+      ],
+      "quantifier_phrase": "on all 3 seeds x 2 splits",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "SAH (eta = 0), the per-view family-4 oracle (eta = 1) and the best constant (normal, t) chosen on train views",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "meanEta = nosp_pred_eval population (a) per-view mean, against the family-4 oracle; G1 (audit headroom) ends the flow early with FAIL in stage 'reaudit'",
+      "describe": "every seed x split: meanEta >= 0.85"
+    },
+    "units": {
+      "views": 40,
+      "seeds": 2
+    },
+    "predictions": []
+  }
 }

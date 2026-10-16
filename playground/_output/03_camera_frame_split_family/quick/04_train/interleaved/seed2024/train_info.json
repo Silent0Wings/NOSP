@@ -1,0 +1,18 @@
+{
+  "seed": 2024,
+  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\interleaved\\seed2024\\camera_frame_root.onnx",
+  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\interleaved\\seed2024\\norm_stats.json",
+  "family": "camera_frame",
+  "train_views": 192,
+  "val_views": 24,
+  "epochs": 5,
+  "final_train_loss": 1.440503438313802,
+  "features": "direction_logdist_rot6d",
+  "loss": "cross_entropy(normal) + T_WEIGHT * mse(t of the label normal)",
+  "t_weight": 10.0,
+  "hidden": 128,
+  "lr": 0.001,
+  "batch": 64,
+  "val_normal_acc": 0.2083333283662796,
+  "val_t_mae_label_normal": 0.15181657671928406
+}

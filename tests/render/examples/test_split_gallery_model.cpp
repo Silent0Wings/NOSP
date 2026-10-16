@@ -1,18 +1,21 @@
 // test_split_gallery_model.cpp -- E07 model unit test (no window).
 //
-// Covers the plan's HTP row `unavailable_not_substituted`: with
-// `split-family-registry` absent, the example must name it and draw NO
-// substitute family -- zero registry entries, zero tiles, and no storage in the
-// model that could hold one. It also walks every step of both levels through the
-// same invariant registry the on-screen panel draws, and pins the ranking, the
-// argmin and the snapshot determinism the framework requires.
+// Covers split-gallery-viewer's HTP rows `U tile costs bit-equal to the
+// registry` and `N an unavailable family shows as unavailable`: level 1 holds one
+// tile per registry family, each equal to an independent EvaluateFamilies run on
+// the same pose and rays, ranked with unavailable tiles last. It also walks every
+// step of both levels through the same invariant registry the on-screen panel
+// draws, and pins the ranking, the argmin and the snapshot determinism.
 
+#include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/StepPlayer.hpp"
 #include "nosp/render/example/models/SplitGalleryModel.hpp"
 #include "nosp/render/example/ExampleShell.hpp"
 
 #include <cmath>
+#include <vector>
+#include <cstring>
 #include <cstdio>
 #include <limits>
 #include <sstream>
@@ -56,17 +59,14 @@ int main() {
     SplitGalleryModel model;
     CHECK(model.SetMesh(std::move(mesh.mesh), mesh.path));
 
-    // --- the honest dependency state (HTP `unavailable_not_substituted`) ----
-    CHECK(!SplitGalleryModel::SplitFamiliesAvailable());
-    CHECK(model.SplitFamilyCount() == 0);
+    // --- the family gallery: nothing is evaluated before level 1 ------------
+    CHECK(model.SplitFamilyCount() == 5);
     CHECK(model.TileCount() == 0);
-    CHECK(model.DrawnTileCount() == 0);
-    CHECK(SplitGalleryModel::UnavailableFeature() == "unavailable: split-family-registry");
 
     // --- levels -------------------------------------------------------------
     CHECK(model.LevelCount() == 2);
     CHECK(model.StepCount(0) == SplitGalleryModel::kPoseCount);
-    CHECK(model.StepCount(1) == 1);
+    CHECK(model.StepCount(1) == 5);
     CHECK(SplitGalleryModel::kAxisCandidates == 153);
     CHECK(SplitGalleryModel::kDepthCandidates == 19);
     CHECK(SplitGalleryModel::kCandidatesPerPose == 172);
@@ -112,32 +112,68 @@ int main() {
     CHECK(model.BestValid());
     CHECK(model.RankedCandidate(0) == model.BestIndex());
 
-    // --- level 1: the family gallery step ------------------------------------
+    // --- level 1: one step per registry family --------------------------------
     player.SetLevel(1);
     CHECK(player.Level() == 1);
-    CHECK(player.StepCount() == 1);
-    player.SeekTo(0);
-    CHECK(invariants.AllPass());
+    CHECK(player.StepCount() == 5);
+    for (std::size_t k = 0; k < 5; ++k) {
+        player.SeekTo(k);
+        CHECK(invariants.AllPass());
+        CHECK(model.FocusTile() == k);
+    }
+    CHECK(model.TileCount() == 5);
+    CHECK(model.PoseIndex() == 0);
 
-    // --- narration names the unavailable feature and draws no tile ----------
+    // Tiles equal an independent registry evaluation of pose 0 on the same rays.
+    {
+        nosp::spatial::SplitFamilyRegistry reg;
+        for (std::uint16_t id = 0; id < 5; ++id) reg.Register(nosp::spatial::MakeSplitFamilyById(id));
+        std::vector<Ray> rays;
+        nosp::camera::ViewpointMetricProfiler::GenerateRayGrid(model.PoseCamera(), SplitGalleryModel::kRayGrid, 1.0f,
+                                                               rays, 0);
+        std::vector<nosp::spatial::RayHit> hits(rays.size());
+        std::vector<std::uint32_t> idx(model.Triangles().size());
+        nosp::spatial::BuildArena arena;
+        nosp::spatial::EvaluatorConfig cfg{};
+        cfg.stepCount = SplitGalleryModel::kGridSteps;
+        cfg.rayGridResolution = SplitGalleryModel::kRayGrid;
+        cfg.aspectRatio = 1.0f;
+        const auto ref = nosp::spatial::OptimalSliceEvaluator::EvaluateFamilies(
+            model.Triangles(), model.PoseCamera(), model.Bounds(), rays, hits, idx, arena, cfg, reg, model.SahCost());
+        CHECK(ref.size() == model.Tiles().size());
+        for (std::size_t i = 0; i < ref.size() && i < model.Tiles().size(); ++i) {
+            const auto& t = model.Tiles()[i];
+            CHECK(t.familyId == ref[i].familyId);
+            CHECK(t.valid == ref[i].valid);
+            if (ref[i].valid) CHECK(std::memcmp(&t.cost, &ref[i].bestCost, sizeof(float)) == 0);
+            else CHECK(!std::isfinite(t.cost));
+        }
+        // ranking: valid ascending, unavailable last
+        const auto rank = model.TileRanking();
+        for (std::size_t r = 1; r < rank.size(); ++r) {
+            const auto& a = model.Tiles()[rank[r - 1]];
+            const auto& b = model.Tiles()[rank[r]];
+            CHECK(!(b.valid && !a.valid));
+            if (a.valid && b.valid) CHECK(a.cost <= b.cost);
+        }
+        std::printf("E07 tiles (pose 1):");
+        for (const auto r : rank) {
+            const auto& t = model.Tiles()[r];
+            std::printf("  %s=%s", t.name.c_str(), t.valid ? std::to_string(t.cost).c_str() : "unavailable");
+        }
+        std::printf("\n");
+    }
+
+    // --- narration lists every family ------------------------------------------
     nosp::render::example::NarrationSink narration;
     player.Narrate(narration);
     CHECK(narration.LineCount() > 0);
     CHECK(!narration.Truncated());
-    bool namesUnavailable = false;
-    bool reportsZeroFamilies = false;
+    int familyRows = 0;
     for (std::size_t i = 0; i < narration.LineCount(); ++i) {
-        const std::string_view line = narration.Line(i);
-        if (line.find("unavailable: split-family-registry") != std::string_view::npos) {
-            namesUnavailable = true;
-        }
-        if (line.find("families registered") != std::string_view::npos &&
-            line.find("0") != std::string_view::npos) {
-            reportsZeroFamilies = true;
-        }
+        if (narration.Line(i).find("family rank") != std::string_view::npos) ++familyRows;
     }
-    CHECK(namesUnavailable);
-    CHECK(reportsZeroFamilies);
+    CHECK(familyRows == 5);
 
     // --- snapshot determinism (framework contract) --------------------------
     player.SetLevel(0);
@@ -150,7 +186,7 @@ int main() {
     model.WriteSnapshotJson(b);
     CHECK(a.str() == b.str());
 
-    std::printf("split_gallery_model: %d checks, %d failures, %zu pose steps + 1 family step\n",
+    std::printf("split_gallery_model: %d checks, %d failures, %zu pose steps + 5 family steps\n",
                 g_checks, g_failures, steps0);
     {
         using nosp::render::example::ExampleShell;
@@ -166,7 +202,7 @@ int main() {
         std::ostringstream err;
         const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
         CHECK(rc == ExampleShell::kExitOk);
-        CHECK(out.str().find("VERIFY OK (17 steps, 68 checks: 68 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
+        CHECK(out.str().find("VERIFY OK (21 steps, 105 checks: 73 pass, 0 red, 32 n/a, 2 level(s))") != std::string::npos);
     }
     return (g_failures == 0) ? 0 : 1;
 }

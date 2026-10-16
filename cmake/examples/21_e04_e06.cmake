@@ -49,6 +49,8 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
         "${_nosp_e0406_src_dir}/spatial/TraversalKernel.cpp"
         "${_nosp_e0406_src_dir}/spatial/ViewAlignedSplitter.cpp"
         "${_nosp_e0406_src_dir}/spatial/BatchDataCollector.cpp"
+        "${_nosp_e0406_src_dir}/camera/OrbitTrajectory.cpp"
+        "${_nosp_e0406_src_dir}/spatial/FamilyDatasetFile.cpp"
         "${_nosp_e0406_src_dir}/spatial/DatasetProvenance.cpp"
     )
 

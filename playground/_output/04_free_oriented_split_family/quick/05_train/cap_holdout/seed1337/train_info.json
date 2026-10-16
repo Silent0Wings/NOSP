@@ -1,0 +1,18 @@
+{
+  "seed": 1337,
+  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_train\\cap_holdout\\seed1337\\free_oriented_root.onnx",
+  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_train\\cap_holdout\\seed1337\\norm_stats.json",
+  "family": "free_oriented",
+  "train_views": 168,
+  "val_views": 42,
+  "epochs": 5,
+  "final_train_loss": 2.6987023240044,
+  "features": "direction_logdist_rot6d",
+  "loss": "cross_entropy(normal) + T_WEIGHT * mse(t of the label normal)",
+  "t_weight": 10.0,
+  "hidden": 128,
+  "lr": 0.001,
+  "batch": 64,
+  "val_normal_acc": 0.4285714328289032,
+  "val_t_mae_label_normal": 0.15069842338562012
+}

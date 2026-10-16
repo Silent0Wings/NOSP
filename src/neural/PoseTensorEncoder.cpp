@@ -1,5 +1,7 @@
 #include "nosp/neural/PoseTensorEncoder.hpp"
 
+#include "nosp/camera/CameraQuaternion.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -98,6 +100,27 @@ std::array<float, PoseTensorEncoder::kFourierFeatureDim> PoseTensorEncoder::Enco
     std::array<float, kFourierFeatureDim> arr{};
     Encode(camera, bounds, arr, true);
     return arr;
+}
+
+void PoseTensorEncoder::EncodePose7(const Camera3D& camera, const std::array<double, 3>& center, double radius,
+                                    std::span<float> out) noexcept {
+    if (out.size() < kPose7FeatureDim) return;
+    // The record the collector writes (float fields), then normalize_poses'
+    // double arithmetic: p_hat in double, canonical unit quaternion in double.
+    const CameraPoseRecord rec =
+        nosp::camera::MakePoseRecordWith(camera, 0, nosp::camera::PoseQuatConvention::DirectionYawPitch);
+    const double r = radius;
+    out[0] = static_cast<float>((double(rec.posX) - center[0]) / r);
+    out[1] = static_cast<float>((double(rec.posY) - center[1]) / r);
+    out[2] = static_cast<float>((double(rec.posZ) - center[2]) / r);
+    double q[4] = { rec.rotW, rec.rotX, rec.rotY, rec.rotZ };
+    double n = std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+    if (!(n > 1e-12)) {
+        q[0] = 1.0; q[1] = q[2] = q[3] = 0.0;
+        n = 1.0;
+    }
+    const double sign = (q[0] / n < 0.0) ? -1.0 : 1.0;
+    for (int k = 0; k < 4; ++k) out[3 + k] = static_cast<float>(sign * q[k] / n);
 }
 
 } // namespace nosp::neural

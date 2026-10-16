@@ -52,6 +52,10 @@ if str(TRAINING_DIR) not in sys.path:
     sys.path.insert(0, str(TRAINING_DIR))
 
 from nosp_hier_schema import (  # noqa: E402
+    HIER_NODE_SIZE_V2,
+    HIER_NODE_V2_DTYPE,
+    HIER_VERSION_V2,
+    hier_node_dtype,
     HIER_CANDIDATE_COUNT,
     HIER_HEADER_FORMAT,
     HIER_HEADER_SIZE,
@@ -267,7 +271,7 @@ def _build_hier_bytes(views: Optional[List[Dict]] = None,
         for key, value in view.items():
             view_array[i][key] = value
 
-    node_array = np.zeros(len(nodes), dtype=HIER_NODE_DTYPE)
+    node_array = np.zeros(len(nodes), dtype=hier_node_dtype(version))
     for i, node in enumerate(nodes):
         for key, value in node.items():
             node_array[i][key] = value
@@ -323,7 +327,7 @@ def test_bad_magic(tmp_path):
 
 
 def test_wrong_version(tmp_path):
-    path = _write(tmp_path, _build_hier_bytes(version=HIER_VERSION + 1))
+    path = _write(tmp_path, _build_hier_bytes(version=HIER_VERSION_V2 + 1))
     with pytest.raises(HierDatasetError, match="Unsupported hierarchical dataset version"):
         load_hier_dataset(path)
 
@@ -1977,3 +1981,59 @@ def test_cross_language_feature_parity_on_a_real_hier(tmp_path):
             f"view {row['view']} node {row['node']}: node features differ")
         assert cpp_camera == pytest.approx(sample.camera[row["node"]], abs=1e-5), (
             f"view {row['view']} node {row['node']}: camera features differ")
+
+
+# ---------------------------------------------------------------------------
+# Version 2 (multi-level-mixed-family-labels)
+# ---------------------------------------------------------------------------
+def test_v2_layout_extension_offsets():
+    assert HIER_NODE_V2_DTYPE.itemsize == 724
+    assert HIER_NODE_V2_DTYPE.fields["familyId"][1] == 684
+    assert HIER_NODE_V2_DTYPE.fields["params"][1] == 688
+    assert HIER_NODE_V2_DTYPE.fields["perFamilyBestCost"][1] == 704
+    assert expected_hier_file_size(2, 4, HIER_VERSION_V2) == 64 + 2 * 52 + 4 * 724
+
+
+def _v2_payload():
+    views, nodes = _default_payload()
+    nodes[0].update({"axis": 3, "t": 0.38, "familyId": 2,
+                     "params": np.asarray([1.0, 0.38, -0.25, 0.0], np.float32),
+                     "perFamilyBestCost": np.asarray([1300.0, np.inf, 1234.5, 1250.0, 1400.0], np.float32)})
+    return views, nodes
+
+
+def test_v2_round_trip(tmp_path):
+    views, nodes = _v2_payload()
+    path = _write(tmp_path, _build_hier_bytes(views, nodes, version=HIER_VERSION_V2,
+                                              record_size=HIER_NODE_SIZE_V2))
+    header, _, read = load_hier_dataset(path)
+    assert header.version == 2 and header.node_record_size == 724
+    assert int(read[0]["familyId"]) == 2 and int(read[0]["axis"]) == 3
+    assert read[0]["params"].tolist() == pytest.approx([1.0, 0.38, -0.25, 0.0])
+    assert read[0]["perFamilyBestCost"][2] == pytest.approx(1234.5)
+    assert np.isinf(read[0]["perFamilyBestCost"][1])
+
+
+def test_v2_axis3_without_family_is_rejected(tmp_path):
+    views, nodes = _v2_payload()
+    nodes[0]["familyId"] = 0
+    path = _write(tmp_path, _build_hier_bytes(views, nodes, version=HIER_VERSION_V2,
+                                              record_size=HIER_NODE_SIZE_V2))
+    with pytest.raises(HierDatasetError, match="disagrees with familyId"):
+        load_hier_dataset(path)
+
+
+def test_v2_record_size_must_match_version(tmp_path):
+    views, nodes = _v2_payload()
+    path = _write(tmp_path, _build_hier_bytes(views, nodes, version=HIER_VERSION_V2,
+                                              record_size=HIER_NODE_SIZE))
+    with pytest.raises(HierDatasetError, match="Node record size mismatch"):
+        load_hier_dataset(path)
+
+
+def test_v1_still_rejects_axis3(tmp_path):
+    views, nodes = _default_payload()
+    nodes[0]["axis"] = 3
+    path = _write(tmp_path, _build_hier_bytes(views, nodes))
+    with pytest.raises(HierDatasetError, match="not 0..2"):
+        load_hier_dataset(path)

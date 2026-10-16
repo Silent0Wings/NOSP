@@ -248,9 +248,21 @@ int main(int argc, char** argv) {
                       double(pose.elevationDeg), double(pose.radius),
                       autoRadius ? "auto-fit" : "manual");
         DrawText(hud, 10, 36, 18, GOLD);
+        // In path modes the scatter elev limits don't apply — show the
+        // actual elevation span of the generated poses instead.
+        float hudElevMin = params.elevMinDeg;
+        float hudElevMax = params.elevMaxDeg;
+        if (pathMode != 0 && !poses.empty()) {
+            hudElevMin = poses[0].elevationDeg;
+            hudElevMax = poses[0].elevationDeg;
+            for (const auto& p : poses) {
+                hudElevMin = std::min(hudElevMin, p.elevationDeg);
+                hudElevMax = std::max(hudElevMax, p.elevationDeg);
+            }
+        }
         DrawText(TextFormat("N=%d (density)  fovy=%.0f  elev=[%.0f, %.0f]", params.count,
-                            double(params.fovyDeg), double(params.elevMinDeg),
-                            double(params.elevMaxDeg)),
+                            double(params.fovyDeg), double(hudElevMin),
+                            double(hudElevMax)),
                  10, 56, 16, LIGHTGRAY);
 
         if (smokeShotPath != nullptr) {

@@ -1,4 +1,6 @@
 #include "nosp/neural/DynamicPartitionController.hpp"
+#include "nosp/neural/SplitStabilizer.hpp"
+#include "nosp/neural/PredictionCache.hpp"
 
 #include "nosp/benchmark/ProfilingHooks.hpp"
 
@@ -110,9 +112,14 @@ SplitPredictor* DynamicPartitionController::ActivePredictor() noexcept {
 
 bool DynamicPartitionController::RunPredictor(SplitPredictor* predictor, const Camera3D& camera) {
     const std::size_t dim = FeatureDim();
-    PoseTensorEncoder::Encode(camera, config_.bounds,
-                              std::span<float>(features_.data(), dim),
-                              config_.featureMode == FeatureMode::Fourier28);
+    if (config_.featureMode == FeatureMode::Pose7) {
+        PoseTensorEncoder::EncodePose7(camera, config_.pose7Center, config_.pose7Radius,
+                                       std::span<float>(features_.data(), dim));
+    } else {
+        PoseTensorEncoder::Encode(camera, config_.bounds,
+                                  std::span<float>(features_.data(), dim),
+                                  config_.featureMode == FeatureMode::Fourier28);
+    }
 
     // Reset the fields the controller owns BEFORE the call so a predictor
     // that writes nothing reads as rejected, and a payload it does not emit
@@ -231,6 +238,7 @@ std::uint64_t DynamicPartitionController::BreakEvenQueries(float inferMs, float 
 bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> triangles,
                                        const Camera3D& camera) noexcept {
     lastError_[0] = '\0'; // a clean Refit must end with LastError() == ""
+    frameTelemetry_ = FrameTelemetry{};
     try {
         // The builder's index space is uint32 and its guard there is an
         // assert (which aborts — the one failure we cannot catch). Refuse
@@ -251,12 +259,50 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
         // Model 2 first; a rejected Model 2 prediction is retried with Model 1
         // before the SAH fallback. Model 1 is never tried for other sources.
         bool neural = false;
-        if (SplitPredictor* predictor = ActivePredictor(); predictor != nullptr) {
-            neural = RunPredictor(predictor, camera);
+        SplitPredictor* const active = ActivePredictor();
+        // Gating order (fixed): cache -> inference -> stabilizer -> rebuild.
+        // A cache only applies when a predictor would run (never to the
+        // BaselineSAH source).
+        if (cache_ != nullptr && active != nullptr) {
+            SpatialSplit cached{};
+            float confidence = 0.0f;
+            if (cache_->Lookup(camera, cached, confidence)) {
+                prediction_.valid = true;
+                prediction_.axis = cached.axis;
+                prediction_.offset = cached.offset;
+                neural = true;
+                frameTelemetry_.cacheHit = true;
+            }
+        }
+        if (!neural && active != nullptr) {
+            frameTelemetry_.inferenceRan = true;
+            neural = RunPredictor(active, camera);
+            frameTelemetry_.inferenceMs = stats_.lastInferenceLatencyMs;
         }
         if (!neural && modelSource_ == nosp::neural::ModelSource::Model2 && model1_ != nullptr) {
+            frameTelemetry_.inferenceRan = true;
             neural = RunPredictor(model1_, camera);
             if (neural) ++stats_.model1FallbackCount;
+        }
+        if (neural && cache_ != nullptr && !frameTelemetry_.cacheHit) {
+            cache_->Insert(camera, SpatialSplit{ prediction_.axis, prediction_.offset }, 1.0f);
+        }
+        frameTelemetry_.neural = neural;
+        if (neural && stabilizer_ != nullptr) {
+            SpatialSplit stable{};
+            const bool rebuild = stabilizer_->Filter(SpatialSplit{ prediction_.axis, prediction_.offset }, 1.0f,
+                                                     frameTimeSec_, stable);
+            if (!rebuild) {
+                // Suppressed: keep the live tree; the decision was made for this
+                // camera, so the gate measures from here.
+                frameTelemetry_.stabilizerAccepted = false;
+                lastRefitCamera_ = camera;
+                hasRefitCamera_ = true;
+                lastRefitFrame_ = frameIndex_;
+                return true;
+            }
+            prediction_.axis = stable.axis;
+            prediction_.offset = stable.offset;
         }
 
         // --- tree buffers: reserved to the builder's 2N-1 node / N index bound
@@ -295,6 +341,10 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
                 RebuildChildBounds(rootBox, plane, childBounds_[0], childBounds_[1]);
                 stats_.lastBuildLatencyMs = std::chrono::duration<float, std::milli>(
                     std::chrono::steady_clock::now() - b0).count();
+                frameTelemetry_.rebuildRan = true;
+                frameTelemetry_.axis = prediction_.axis;
+                frameTelemetry_.offset = prediction_.offset;
+                frameTelemetry_.rebuildMs = stats_.lastBuildLatencyMs;
                 ++stats_.neuralRefitCount;
                 ++stats_.refitCount;
                 lastRefitCamera_ = camera;
@@ -322,6 +372,8 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
             AdoptTreeChildBounds(rootBox);
             stats_.lastBuildLatencyMs = std::chrono::duration<float, std::milli>(
                 std::chrono::steady_clock::now() - b0).count();
+            frameTelemetry_.rebuildRan = true;
+            frameTelemetry_.rebuildMs = stats_.lastBuildLatencyMs;
             ++stats_.sahFallbackCount;
             ++stats_.refitCount;
             lastRefitCamera_ = camera;
@@ -372,6 +424,7 @@ std::span<const BoundingBox> DynamicPartitionController::ChildBounds() const noe
 }
 
 std::size_t DynamicPartitionController::FeatureDim() const noexcept {
+    if (config_.featureMode == FeatureMode::Pose7) return PoseTensorEncoder::kPose7FeatureDim;
     return (config_.featureMode == FeatureMode::Base12)
                ? PoseTensorEncoder::kBaseFeatureDim
                : PoseTensorEncoder::kFourierFeatureDim;
@@ -543,11 +596,22 @@ namespace {
 // slot the copy step skips. Every ORT/tensor-shape failure surfaces as a false
 // return from the bridge and maps to valid = false here, which is the
 // controller's cue to fall back to SAH.
+/// The model's `camera_pose` feature width (last input dimension) when it is
+/// fixed, else -1. A fixed width that differs from the controller's encoder
+/// (12 / 28) can never be fed: such a model is inert, not a silent SAH
+/// fallback on every frame (runtime-encoder-parity).
+std::int64_t ModelPoseWidth(const OnnxRuntimeBridge& bridge) {
+    const std::vector<std::int64_t> shape = bridge.GetInputShape("camera_pose");
+    return shape.empty() ? -1 : shape.back();
+}
+
 class OnnxSplitPredictor final : public SplitPredictor {
 public:
     explicit OnnxSplitPredictor(const DynamicPartitionController::Config& config)
         : bridge_(config.onnx), name_("onnx:" + config.onnx.modelPath) {
-        featureDim_ = (config.featureMode == DynamicPartitionController::FeatureMode::Base12)
+        featureDim_ = (config.featureMode == DynamicPartitionController::FeatureMode::Pose7)
+                          ? PoseTensorEncoder::kPose7FeatureDim
+                          : (config.featureMode == DynamicPartitionController::FeatureMode::Base12)
                           ? PoseTensorEncoder::kBaseFeatureDim
                           : PoseTensorEncoder::kFourierFeatureDim;
         inputShape_ = { 1, static_cast<std::int64_t>(featureDim_) };
@@ -561,6 +625,17 @@ public:
         // the accepted Model 1 contract.
         inert_ = !bridge_.ValidateModelSignature({ "camera_pose" },
                                                  Model1ExpectedOutputs());
+        if (!inert_) {
+            const std::int64_t width = ModelPoseWidth(bridge_);
+            if (width > 0 && width != static_cast<std::int64_t>(featureDim_)) {
+                std::fprintf(stderr,
+                             "[OnnxSplitPredictor] %s takes a %lld-wide camera_pose but the runtime encoder "
+                             "produces %zu features (runtime-encoder-parity); predictor inert\n",
+                             name_.c_str(), static_cast<long long>(width), featureDim_);
+                inert_ = true;
+                return;
+            }
+        }
         if (inert_) {
             std::fprintf(stderr,
                          "[OnnxSplitPredictor] %s does not expose the axis_logits/"
@@ -657,6 +732,9 @@ private:
     std::vector<std::size_t> outSizes_;
     std::size_t featureDim_ = 0;
     bool inert_ = false;
+
+public:
+    [[nodiscard]] bool Ready() const noexcept override { return !inert_; }
 };
 
 // Exported tensor contract this decoder expects (Model 2 LUT — a learned
@@ -682,7 +760,9 @@ class Model2LUTPredictor final : public SplitPredictor {
 public:
     explicit Model2LUTPredictor(const DynamicPartitionController::Config& config)
         : bridge_(config.onnx), name_("onnx_lut:" + config.onnx.modelPath) {
-        featureDim_ = (config.featureMode == DynamicPartitionController::FeatureMode::Base12)
+        featureDim_ = (config.featureMode == DynamicPartitionController::FeatureMode::Pose7)
+                          ? PoseTensorEncoder::kPose7FeatureDim
+                          : (config.featureMode == DynamicPartitionController::FeatureMode::Base12)
                           ? PoseTensorEncoder::kBaseFeatureDim
                           : PoseTensorEncoder::kFourierFeatureDim;
         inputShape_ = { 1, static_cast<std::int64_t>(featureDim_) };
@@ -697,6 +777,17 @@ public:
         // validate here (frozen list in kModel2OutputNames).
         inert_ = !bridge_.ValidateModelSignature({ "camera_pose" },
                                                  Model2ExpectedOutputs());
+        if (!inert_) {
+            const std::int64_t width = ModelPoseWidth(bridge_);
+            if (width > 0 && width != static_cast<std::int64_t>(featureDim_)) {
+                std::fprintf(stderr,
+                             "[Model2LUTPredictor] %s takes a %lld-wide camera_pose but the runtime encoder "
+                             "produces %zu features (runtime-encoder-parity); predictor inert\n",
+                             name_.c_str(), static_cast<long long>(width), featureDim_);
+                inert_ = true;
+                return;
+            }
+        }
         if (inert_) {
             std::fprintf(stderr,
                          "[Model2LUTPredictor] %s does not expose the axis_offset/"
@@ -768,6 +859,9 @@ private:
     std::vector<std::size_t> outSizes_;
     std::size_t featureDim_ = 0;
     bool inert_ = false;
+
+public:
+    [[nodiscard]] bool Ready() const noexcept override { return !inert_; }
 };
 
 } // namespace

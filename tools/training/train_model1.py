@@ -301,6 +301,18 @@ class _ExportWrapper(nn.Module):
         return axis_logits, split_offset, view_depth_distance, mode_logits
 
 
+POSE_FEATURES_7 = "p_hat_quat7"
+
+
+def pose_norm_metadata(stats) -> dict:
+    """ONNX metadata the runtime's Pose7 encoder reads (runtime-encoder-parity):
+    the feature layout and the normalization center / radius, written with
+    repr() so the C++ side parses back the exact doubles."""
+    return {"nosp.pose_features": POSE_FEATURES_7,
+            "nosp.pose_norm_center": ",".join(repr(float(c)) for c in stats.center),
+            "nosp.pose_norm_radius": repr(float(stats.radius))}
+
+
 def export_model1_onnx(model: Model1ResMLP, onnx_path, provenance=None) -> Path:
     """
     Export `model` under the 4-output contract `EXPORT_OUTPUT_NAMES`.
@@ -501,6 +513,11 @@ def train(
                           KEY_SCENE_SOURCE: "synthetic"}
         else:
             provenance = provenance_for_dataset(dataset_path, out_pt if out_pt else None)
+            # runtime-encoder-parity: the runtime's Pose7 encoder needs the exact
+            # normalization the 7D [p_hat, quat] features were fitted with.
+            from dataset_preprocessor import compute_norm_stats, read_dataset
+            stats = compute_norm_stats(read_dataset(dataset_path)[1])
+            provenance.update(pose_norm_metadata(stats))
         onnx_path = export_model1_onnx(model, out_onnx, provenance=provenance)
         print(f"Exported ONNX model to: {onnx_path}")
 

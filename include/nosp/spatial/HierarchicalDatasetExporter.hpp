@@ -90,6 +90,23 @@ struct HierarchicalNodeRecord {             // exactly 684 bytes
 static_assert(sizeof(HierarchicalNodeRecord) == 684,
               "HierarchicalNodeRecord must be exactly 684 bytes for binary dataset compatibility.");
 
+/// Version 2 (multi-level-mixed-family-labels): the v1 record followed by the
+/// node's winning family, its params and the per-family bests. In v2 an
+/// internal node has axis 0..2 with familyId 0, or axis 3
+/// (SplitConstrainedBuilder::kOrientedAxis) with familyId 1..4; leaves keep
+/// axis -1 and familyId 0.
+inline constexpr std::uint16_t kHierDatasetVersionV2 = 2;
+
+struct HierarchicalNodeRecordV2 {           // exactly 724 bytes
+    HierarchicalNodeRecord base{};          // 684: the v1 fields, unchanged
+    std::uint16_t familyId = 0;
+    std::uint16_t reserved16 = 0;
+    float params[4] = { 0, 0, 0, 0 };
+    float perFamilyBestCost[5] = { 0, 0, 0, 0, 0 }; // +inf: family not run / no valid candidate
+};                                          // 684+2+2+16+20 = 724
+static_assert(sizeof(HierarchicalNodeRecordV2) == 724,
+              "HierarchicalNodeRecordV2 must be exactly 724 bytes for binary dataset compatibility.");
+
 #pragma pack(pop)
 
 /// One view's contribution to the file: pose + the labeler's tree.
@@ -108,10 +125,14 @@ public:
     /// layout is pinned to the frozen 153-candidate sweep, exactly as
     /// DatasetGenConfig's "schema v2: MUST be 50" rule pins stepCount.
     /// Invalid/empty labels are allowed and contribute nodeCount 0.
+    /// \p version 1 (default, byte-identical to the original format) or 2
+    /// (kHierDatasetVersionV2: mixed-family fields). Version 1 refuses a label
+    /// carrying a non-axis family (it cannot represent it).
     [[nodiscard]] static bool Write(const std::filesystem::path& path,
                                     std::span<const HierarchicalExportView> views,
                                     float ct = 1.0f, float ci = 1.2f,
-                                    std::string* outError = nullptr);
+                                    std::string* outError = nullptr,
+                                    std::uint16_t version = kHierDatasetVersion);
 
     /// Strict reader mirroring DatasetFile::Read: validates magic, version,
     /// nodeRecordSize, candidateCount, exact file size, payload CRC32, THEN

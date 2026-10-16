@@ -81,6 +81,11 @@ public:
 
     /// Stable, allocation-free diagnostic name (quoted in LastError()).
     [[nodiscard]] virtual const char* Name() const noexcept = 0;
+
+    /// False when the predictor can never predict (e.g. an ONNX model that
+    /// failed its tensor contract and is inert): callers that must not run a
+    /// silent SAH fallback (nosp_runtime_replay) refuse it.
+    [[nodiscard]] virtual bool Ready() const noexcept { return true; }
 };
 
 /// Which split-decision backend the controller consults on the next Refit.
@@ -115,11 +120,31 @@ enum class ModelSource : std::uint8_t {
 /// BuildArena::Reserve, which the builder declares noexcept itself: an
 /// allocation failure inside it terminates (pre-existing builder policy this
 /// class cannot intercept).
+class PredictionCache;  // PredictionCache.hpp
+class SplitStabilizer;  // SplitStabilizer.hpp
+
+/// One Refit()'s decisions (runtime-inference-replay-runner `controller-hooks`),
+/// in the fixed gating order: refit gate (the caller's ShouldRefit) -> cache ->
+/// inference -> stabilizer -> rebuild. Reset at the start of every Refit().
+struct FrameTelemetry {
+    bool cacheHit = false;           ///< the split came from the PredictionCache
+    bool inferenceRan = false;       ///< a predictor was called
+    bool neural = false;             ///< an accepted neural split exists (cached or predicted)
+    bool stabilizerAccepted = true;  ///< false: the stabilizer suppressed the rebuild
+    bool rebuildRan = false;         ///< a tree was built (neural or SAH)
+    int axis = -1;                   ///< split used for the build (-1: SAH / none)
+    float offset = 0.0f;
+    float inferenceMs = 0.0f;        ///< timing columns (never compared for determinism)
+    float rebuildMs = 0.0f;
+};
+
 class DynamicPartitionController {
 public:
     /// Feature tensor width; sizes match PoseTensorEncoder exactly
     /// (kBaseFeatureDim = 12 / kFourierFeatureDim = 28).
-    enum class FeatureMode : std::uint8_t { Base12, Fourier28 };
+    /// Pose7: the training-side 7D [p_hat, quat] pose (PoseTensorEncoder::EncodePose7),
+    /// normalized with Config::pose7Center / pose7Radius.
+    enum class FeatureMode : std::uint8_t { Base12, Fourier28, Pose7 };
 
     /// Which exported tensor contract an auto-wired ONNX predictor must
     /// satisfy (Config::onnxModelType). Both decode the split axis via argmax
@@ -166,6 +191,9 @@ public:
         nosp::spatial::BuildConfig build{};
 
         FeatureMode featureMode = FeatureMode::Fourier28;
+        /// Pose7 only: the training normalization (center, radius) the model was fitted with.
+        std::array<double, 3> pose7Center{ 0.0, 0.0, 0.0 };
+        double pose7Radius = 1.0;
 
         /// Selects the tensor contract the auto-wired ONNX predictor
         /// validates against (see OnnxModelType). Defaults to Model1 so
@@ -282,6 +310,23 @@ public:
     /// (two vectors; see the CopyOut comment in SplitConstrainedBuilder.cpp).
     /// The error path writes a fixed char buffer and never allocates.
     bool Refit(std::span<const nosp::spatial::Triangle> triangles, const Camera3D& camera) noexcept;
+
+    // --- optional runtime hooks (runtime-inference-replay-runner) ------------
+    /// BORROWED, may be null (null = the hook is off and Refit behaves exactly
+    /// as without it). With a cache, a hit supplies the split and no predictor
+    /// runs; a miss runs the predictor and inserts the accepted split. With a
+    /// stabilizer, an accepted split passes SplitStabilizer::Filter at
+    /// `SetFrameTimeSec`'s time: a suppressed rebuild keeps the current tree
+    /// (the refit camera still advances, so the gate governs the cadence) and
+    /// an accepted one builds the STABILIZED split.
+    /// True when a READY Model 1 predictor is installed (injected or auto-wired
+    /// ONNX); an inert one (failed contract) does not count.
+    [[nodiscard]] bool HasModel1Predictor() const noexcept { return model1_ != nullptr && model1_->Ready(); }
+    void SetPredictionCache(PredictionCache* cache) noexcept { cache_ = cache; }
+    void SetStabilizer(SplitStabilizer* stabilizer) noexcept { stabilizer_ = stabilizer; }
+    void SetFrameTimeSec(double t) noexcept { frameTimeSec_ = t; }
+    /// The decisions of the most recent Refit().
+    [[nodiscard]] const FrameTelemetry& LastFrameTelemetry() const noexcept { return frameTelemetry_; }
 
     // --- state published to renderers/gizmos (plan stage 2, item 4) ---------
 
@@ -401,6 +446,10 @@ private:
     mutable std::uint64_t cooldownSuppressed_ = 0; ///< see CooldownSuppressedCount()
     std::array<char, 192> lastError_{}; ///< Fixed error buffer — never a std::string
     ModelSource modelSource_ = ModelSource::Model1; ///< Default: use an injected predictor when present
+    PredictionCache* cache_ = nullptr;     ///< BORROWED, optional
+    SplitStabilizer* stabilizer_ = nullptr; ///< BORROWED, optional
+    double frameTimeSec_ = 0.0;
+    FrameTelemetry frameTelemetry_{};
 
 public:
     /// Selected backend. Declared LAST on purpose: once a member function

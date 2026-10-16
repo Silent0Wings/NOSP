@@ -37,7 +37,8 @@ from typing import Dict, Iterator, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
-from nosp_schema import DATASET_RECORD_DTYPE, load_nosp_dataset
+from nosp_schema import (DATASET_RECORD_DTYPE, ProvenanceError, load_nosp_dataset,
+                         load_provenance, pose_quat_convention, provenance_path)
 
 try:
     import torch
@@ -565,12 +566,28 @@ def prepare(path: Union[str, Path],
             distance_multiplier: float = 1.0,
             tau: float = 1.0,
             cap_threshold: float = CAP_DEFAULT,
-            norm_stats_out: Optional[Union[str, Path]] = None) -> PreparedData:
+            norm_stats_out: Optional[Union[str, Path]] = None,
+            expected_pose_quat_convention: str = "direction_yaw_pitch") -> PreparedData:
     """
     Full pipeline: schema-verified read -> norm stats (optionally persisted
     to norm_stats.json) -> both split strategies + balance reports -> soft
     labels over the full cost grid.
+
+    The pose features below are built from the record quaternions, so their
+    meaning depends on the dataset's provenance `pose_quat_convention`. When a
+    sidecar exists and declares a convention other than
+    `expected_pose_quat_convention` (default: the legacy direction_yaw_pitch
+    every current model was trained on), this refuses instead of silently
+    producing different features (provenance-v3-key-set, 2026-10-15).
+    Datasets without a sidecar (test fixtures) are not checked.
     """
+    if provenance_path(path).is_file():
+        conv = pose_quat_convention(load_provenance(path))
+        if conv != expected_pose_quat_convention:
+            raise ProvenanceError(
+                f"{path}: pose_quat_convention is {conv!r}, expected "
+                f"{expected_pose_quat_convention!r}; pass expected_pose_quat_convention "
+                f"explicitly for a model trained on that convention")
     header, records = read_dataset(path)
     stats = compute_norm_stats(_positions_from(records), distance_multiplier)
 

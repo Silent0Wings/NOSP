@@ -6,6 +6,7 @@
 //                     [--max-depth D=3] [--ct 1.0] [--ci 1.2]
 //                     [--dataset PATH.nospds]      (optional: validate pose parity)
 //                     [--fixture PATH.hier]        (optional: tiny deterministic fixture)
+//                     [--families LIST]            (mixed-family labels -> NOSPHIE v2)
 //
 // Per pose: a cached ray grid from ViewpointMetricProfiler::GenerateRayGrid (jitter
 // seed 0, the same grid the flat pipeline and the labeler use), then
@@ -67,7 +68,10 @@ void PrintUsage() {
                  "  --dataset PATH   optionally read a flat .nospds dataset and verify that\n"
                  "                   the poses this run builds match its records\n"
                  "  --fixture PATH   additionally write the deterministic 3-view / 8-node\n"
-                 "                   exporter payload; requires no mesh and no --out\n");
+                 "                   exporter payload; requires no mesh and no --out\n"
+                 "  --families LIST  extra split families tried at every node (comma list of\n"
+                 "                   view_depth, camera_frame, free_oriented, pca; node-local\n"
+                 "                   scoring, cheapest family wins); the file is then NOSPHIE v2\n");
 }
 
 [[nodiscard]] bool ParseU32(const char* text, std::uint32_t& out) {
@@ -277,6 +281,7 @@ int main(int argc, char** argv) {
     std::string datasetArg;
     std::string fixtureArg;
     bool outGiven = false;
+    std::vector<std::string> families;
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -338,6 +343,22 @@ int main(int argc, char** argv) {
             const char* v = needValue("--ci");
             if (!v || !ParseFloat(v, ci) || !std::isfinite(ci) || ci < 0.0f) {
                 std::fprintf(stderr, "[hier_datagen] invalid --ci value\n");
+                return 3;
+            }
+        } else if (arg == "--families") {
+            const char* v = needValue("--families");
+            if (!v) return 3;
+            std::string list = v;
+            std::size_t start = 0;
+            while (start <= list.size()) {
+                const std::size_t comma = list.find(',', start);
+                families.push_back(list.substr(start, comma == std::string::npos ? std::string::npos : comma - start));
+                if (comma == std::string::npos) break;
+                start = comma + 1;
+            }
+            std::string ferr;
+            if (!nosp::spatial::HierarchicalLabeler::ValidateLabelerFamilies(families, ferr)) {
+                std::fprintf(stderr, "[hier_datagen] --families: %s\n", ferr.c_str());
                 return 3;
             }
         } else if (arg == "--dataset") {
@@ -459,6 +480,7 @@ int main(int argc, char** argv) {
         labelCfg.evaluator.aspectRatio = 1.0f;
         labelCfg.evaluator.ct = ct;
         labelCfg.evaluator.ci = ci;
+        labelCfg.families = families;
 
         std::vector<nosp::spatial::HierarchicalExportView> exportViews;
         exportViews.reserve(poses.size());
@@ -513,8 +535,11 @@ int main(int argc, char** argv) {
         }
 
         std::string writeError;
-        if (!nosp::spatial::HierarchicalDatasetFile::Write(outArg, exportViews, ct, ci,
-                                                           &writeError)) {
+        const bool mixed = std::any_of(families.begin(), families.end(),
+                                       [](const std::string& f) { return f != "axis"; });
+        if (!nosp::spatial::HierarchicalDatasetFile::Write(
+                outArg, exportViews, ct, ci, &writeError,
+                mixed ? nosp::spatial::kHierDatasetVersionV2 : nosp::spatial::kHierDatasetVersion)) {
             std::fprintf(stderr, "[hier_datagen] write failed: %s: %s\n", outArg.c_str(),
                          writeError.c_str());
             return 1;

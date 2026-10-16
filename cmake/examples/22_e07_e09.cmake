@@ -87,7 +87,7 @@ if(TARGET nosp_example_framework
         nosp_add_example(nosp_ex_split_gallery
             CATEGORY "Spatial Indexing"
             TITLE "E07 Split Gallery"
-            SUMMARY "Split families side by side, one delay-stepped pose at a time: the real evaluator's candidate ranking and view-depth forward slide, with an honest 'unavailable: split-family-registry' panel because that backlog entry has not landed -- no substitute family is drawn."
+            SUMMARY "Split families side by side, one delay-stepped pose at a time: the real evaluator's candidate ranking and view-depth forward slide, plus a family gallery: one ranked tile per registry family (axis, view_depth, camera_frame, free_oriented, pca), each the registry's own score, with level 1 drawing each family's best plane."
             KEYS "SPACE pause  N/B step  +/- delay  [/] level  ,/. scrub  S snapshot  H help  ESC quit"
             ORDER 700
             EXAMPLE_ID E07

@@ -215,14 +215,8 @@ inline constexpr float kMaxForcedPlaneT = 0.95f;
 /// Z), so every forced-root candidate visited its far child first: SAH's own
 /// root partition, forced through this builder, measured +20% over SAH on the
 /// bunny. See EmitSubtree's forced branch for the orientation fix.
-[[nodiscard]] inline int OrderingAxis(const SplitPlane& plane) {
-    const float ax = std::fabs(plane.normal.x);
-    const float ay = std::fabs(plane.normal.y);
-    const float az = std::fabs(plane.normal.z);
-    if (ax >= ay && ax >= az) return 0;
-    if (ay >= az) return 1;
-    return 2;
-}
+/// (OrderingAxis itself lives in SplitConstrainedBuilder.hpp, shared with the
+/// ordering-residual diagnostic.)
 
 [[nodiscard]] inline float NormalComponent(const SplitPlane& plane, int axis) {
     return axis == 0 ? plane.normal.x : (axis == 1 ? plane.normal.y : plane.normal.z);
@@ -725,10 +719,19 @@ void EmitSubtree(const BuildCtx& ctx, std::uint32_t slot, std::uint32_t first,
     if (forced == nullptr && treePlanes != nullptr && treeIndex < treePlaneCount &&
         treePlanes[treeIndex].Active()) {
         box = TightBox(ctx, first, count);
-        const float t = std::clamp(treePlanes[treeIndex].t, kMinForcedPlaneT, kMaxForcedPlaneT);
-        treePlane = SplitPlane::AxisAligned(treePlanes[treeIndex].axis, box, t);
-        effectiveForced = &treePlane;
-        forcedByTree = true;
+        const SplitConstrainedBuilder::PlaneNode& pn = treePlanes[treeIndex];
+        const float t = std::clamp(pn.t, kMinForcedPlaneT, kMaxForcedPlaneT);
+        if (pn.axis < SplitConstrainedBuilder::kOrientedAxis) {
+            treePlane = SplitPlane::AxisAligned(pn.axis, box, t);
+            effectiveForced = &treePlane;
+            forcedByTree = true;
+        } else {
+            // Explicit plane, resolved by the caller against this node's own
+            // triangles (the node-local family plane).
+            treePlane = SplitPlane::Oriented(pn.normal, pn.d);
+            effectiveForced = &treePlane;
+            forcedByTree = true;
+        }
     }
 
     bool doSplit = false;

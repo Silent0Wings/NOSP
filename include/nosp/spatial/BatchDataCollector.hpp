@@ -2,6 +2,8 @@
 
 #include "nosp/Core.hpp"
 #include "nosp/camera/OrbitRig.hpp" // RadiusMode
+#include "nosp/spatial/DatasetSchema.hpp"        // DatasetRecord
+#include "nosp/spatial/OptimalSliceEvaluator.hpp" // EvaluatorConfig, BuildArena
 #include "nosp/spatial/TraversalKernel.hpp" // Triangle
 
 #include <cstdint>
@@ -33,6 +35,28 @@ struct DatasetGenConfig {
     float         radiusMax       = 0.0f;   ///< LogUniform mode: see OrbitParams::radiusMax
     bool          radiusAbsolute  = false;  ///< see OrbitParams::radiusAbsolute
     std::uint64_t radiusSeed      = 2027;   ///< LogUniform mode: see OrbitParams::radiusSeed
+    /// Pose layout (orbit-generator-reconciliation `stage3-trajectory-mode`):
+    /// "scatter" (OrbitRig, default) or an ordered OrbitTrajectory path,
+    /// "great_circle" / "helix", whose record order IS the path order. Paths
+    /// use the Fixed radius only (viewCount poses at orbitRadius / auto-fit).
+    std::string   orbitPath       = "scatter";
+    float         pathInclinationDeg = 0.0f;  ///< great_circle: plane tilt about +X
+    float         pathPhaseDeg    = 0.0f;     ///< great_circle / helix: start angle
+    float         pathTurns       = 4.0f;     ///< helix: azimuth revolutions
+    float         pathBandDeg     = 80.0f;    ///< helix: elevation runs -band..+band
+    /// Extra split families scored per view and written to PATH.nospfam
+    /// (families-register-and-cli): any of "view_depth" (its per-candidate
+    /// costs; the main record keeps only its best), "camera_frame",
+    /// "free_oriented", "pca". The axis costs always live in the main dataset. Empty =
+    /// no sidecar (default; every existing dataset). Not combinable with
+    /// resume (the sidecar is written once, at the end).
+    std::vector<std::string> extraFamilies;
+    /// The sidecar "view_depth" family's mode (view-depth-camera-to-object-slide):
+    /// range "band" (default) or "camera_to_far"; steps 0 = the mode's default
+    /// (19 for band, 64 for camera_to_far). Only valid with "view_depth" in
+    /// extraFamilies; the main record's 19-step view-depth label is unaffected.
+    std::string   extraViewDepthRange = "band";
+    std::uint32_t extraViewDepthSteps = 0;
     // Evaluation
     float         aspectRatio     = 1.0f;
     std::uint32_t rayGrid         = 64;    ///< M x M rays per view (profiler clamps [16,128])
@@ -93,6 +117,27 @@ static_assert(sizeof(CheckpointSidecar) == 24, "CheckpointSidecar must be 24 byt
 ///
 /// Error contract: never throws for environmental failures (missing/corrupt
 /// resume state, I/O errors); returns ok=false + errorMessage instead.
+/// Per-pose scratch reused across poses by one worker (collection-flow-viewer
+/// `shared-eval-path`).
+struct PoseEvalScratch {
+    std::vector<Ray> rays;
+    std::vector<RayHit> hits;
+    std::vector<std::uint32_t> indices;
+    BuildArena arena;
+};
+
+/// The collector's exact per-pose evaluation: the unjittered rayGrid x rayGrid
+/// grid, EvaluateViewpointWithCachedRays, and the DatasetRecord it writes (pose
+/// record id = idx). Shared by BatchDataCollector and the dataset verifier, so a
+/// re-evaluated record can be compared byte for byte with the stored one.
+/// `sahCost` receives the SAH baseline (for the families pass). False + err on a
+/// wrong-sized cost vector.
+[[nodiscard]] bool EvaluatePoseForDataset(std::span<const Triangle> scene, const camera::OrbitPose& pose,
+                                          std::uint32_t idx, const BoundingBox& bounds, std::uint32_t rayGrid,
+                                          float aspectRatio, const EvaluatorConfig& evalCfg,
+                                          PoseEvalScratch& scratch, DatasetRecord& rec, float& sahCost,
+                                          std::string& err);
+
 class BatchDataCollector {
 public:
     static constexpr std::uint32_t kCheckpointMagic = 0x544B5043u; // 'CPKT'

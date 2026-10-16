@@ -33,7 +33,16 @@ struct SpatialSplit {
     }
 };
 
-/// Binary POD record representing an orbital camera viewpoint
+/// Binary POD record representing an orbital camera viewpoint.
+///
+/// rotW/rotX/rotY/rotZ are a scalar-first unit quaternion whose MEANING depends
+/// on the dataset's provenance `pose_quat_convention` (R5,
+/// orbit-generator-reconciliation stage 2): "direction_yaw_pitch" (every v1/v2
+/// dataset; view direction only, no roll) or "basis" (camera->world, local
+/// (+X, +Y, -Z) -> (right, trueUp, forward), w >= 0, carries roll). Both are
+/// produced only by include/nosp/camera/CameraQuaternion.hpp; for roll-free
+/// look-at poses they are related by the measured constant transform
+/// q_basis = [Ry(-90) Rx(180)] q_legacy [Rx(180)]^-1 (test_camera_quaternion).
 #pragma pack(push, 1)
 struct CameraPoseRecord {
     float posX, posY, posZ;

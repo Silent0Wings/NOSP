@@ -15,6 +15,8 @@ This directory provides utility scripts for building, executing, and benchmarkin
 | **`run_benchmarks`** | Builds and runs headless Google Benchmark microbenchmarks, exporting JSON metrics | `.\scripts\run_benchmarks.ps1` or `scripts\run_benchmarks.bat` |
 | **`train_models`** | Runs Python ML pipeline (dataset preprocessing, Model 1 ResMLP, Model 2 LUT, ONNX export) | `.\scripts\train_models.ps1` or `scripts\train_models.bat` |
 
+**Review viewer:** `scriptsiewer.bat` serves a local page (127.0.0.1:8130). It runs and shows every step-player example (verify invariants, snapshot) and every playground idea (verdict, gate, plots, reports), and records keep / omit decisions in `tools/viewer/decisions.json` (see `tools/viewer/README.md`).
+
 ### Running the tests
 
 | Purpose | Command |

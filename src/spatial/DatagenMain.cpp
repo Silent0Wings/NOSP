@@ -29,6 +29,7 @@
 #include <exception>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #ifndef NOSP_BUILD_GIT_COMMIT
 #define NOSP_BUILD_GIT_COMMIT "unknown"
@@ -43,6 +44,7 @@ void PrintUsage() {
                  "                    [--radius-scales S1,S2,...] [--radius-range MIN:MAX\n"
                  "                    --radius-dist log-uniform] [--radius-absolute]\n"
                  "                    [--radius-seed S] [--checkpoint K] [--resume]\n"
+                 "                    [--path great_circle[:INCL[:PHASE]] | helix[:TURNS[:BAND]]]\n"
                  "\n"
                  "  --out PATH       output .nospds file (required); PATH.provenance.json\n"
                  "                   is written beside it\n"
@@ -66,6 +68,18 @@ void PrintUsage() {
                  "                   --radius-scales / --radius-range are absolute world-unit\n"
                  "                   radii, not multiples of the auto-fit radius\n"
                  "  --radius-seed S  LogUniform per-pose stratified-jitter seed (default 2027)\n"
+                 "  --families LIST  extra split families scored per view and written to\n"
+                 "                   PATH.nospfam: camera_frame,free_oriented,pca (axis and\n"
+                 "                   view_depth are always in the main file). Not with --resume.\n"
+                 "  --view-depth-range R  the sidecar view_depth family's slide: band (default,\n"
+                 "                   the frozen 19-step band) or camera_to_far (stations from\n"
+                 "                   the camera to the object's far side; one-sided ones kept\n"
+                 "                   as degenerate). Needs view_depth in --families.\n"
+                 "  --view-depth-steps N  its station count (default 19 band / 64 camera_to_far)\n"
+                 "  --path P         ordered pose path instead of the Fibonacci scatter; record\n"
+                 "                   order = path order; Fixed radius only. great_circle[:INCL\n"
+                 "                   [:PHASE]] (deg, defaults 0:0) or helix[:TURNS[:BAND]]\n"
+                 "                   (defaults 4:80 deg). --views is the pose count.\n"
                  "  --seed S         scene/orbit determinism seed (default 1337)\n"
                  "  --checkpoint K   records per checkpoint flush (default 16)\n"
                  "  --check-mesh     load the canonical Stanford Bunny, print its vertex and\n"
@@ -238,6 +252,89 @@ int main(int argc, char** argv) {
             const char* v = needValue("--radius-dist");
             if (!v) return 3;
             radiusDistArg = v;
+        } else if (arg == "--path") {
+            // orbit-generator-reconciliation `stage3-trajectory-mode`.
+            const char* v = needValue("--path");
+            if (!v) return 3;
+            std::string spec = v;
+            std::vector<std::string> parts;
+            std::size_t start = 0;
+            while (true) {
+                const std::size_t colon = spec.find(':', start);
+                parts.push_back(spec.substr(start, colon == std::string::npos ? std::string::npos
+                                                                               : colon - start));
+                if (colon == std::string::npos) break;
+                start = colon + 1;
+            }
+            const std::string& kind = parts[0];
+            float a = 0.0f;
+            float b = 0.0f;
+            const bool aOk = parts.size() < 2 || ParseFloat(parts[1].c_str(), a);
+            const bool bOk = parts.size() < 3 || ParseFloat(parts[2].c_str(), b);
+            if ((kind != "great_circle" && kind != "helix" && kind != "scatter") || !aOk || !bOk ||
+                parts.size() > 3) {
+                std::fprintf(stderr, "[datagen] invalid --path value: %s\n", v);
+                return 3;
+            }
+            cfg.orbitPath = kind;
+            if (kind == "great_circle") {
+                if (parts.size() >= 2) cfg.pathInclinationDeg = a;
+                if (parts.size() >= 3) cfg.pathPhaseDeg = b;
+                if (!(cfg.pathInclinationDeg >= 0.0f && cfg.pathInclinationDeg <= 90.0f)) {
+                    std::fprintf(stderr, "[datagen] --path great_circle inclination must be in [0, 90]\n");
+                    return 3;
+                }
+            } else if (kind == "helix") {
+                if (parts.size() >= 2) cfg.pathTurns = a;
+                if (parts.size() >= 3) cfg.pathBandDeg = b;
+                if (!(cfg.pathTurns > 0.0f) || !(cfg.pathBandDeg > 0.0f && cfg.pathBandDeg < 90.0f)) {
+                    std::fprintf(stderr, "[datagen] --path helix needs TURNS > 0 and BAND in (0, 90)\n");
+                    return 3;
+                }
+            } else if (parts.size() > 1) {
+                std::fprintf(stderr, "[datagen] --path scatter takes no parameters\n");
+                return 3;
+            }
+        } else if (arg == "--view-depth-steps") {
+            // view-depth-camera-to-object-slide: the sidecar view_depth family's step count.
+            const char* v = needValue("--view-depth-steps");
+            if (!v) return 3;
+            if (!ParseU32(v, cfg.extraViewDepthSteps) || cfg.extraViewDepthSteps == 0 ||
+                cfg.extraViewDepthSteps > 1024) {
+                std::fprintf(stderr, "[datagen] --view-depth-steps must be in [1, 1024]\n");
+                return 3;
+            }
+        } else if (arg == "--view-depth-range") {
+            const char* v = needValue("--view-depth-range");
+            if (!v) return 3;
+            cfg.extraViewDepthRange = v;
+            if (cfg.extraViewDepthRange != "band" && cfg.extraViewDepthRange != "camera_to_far") {
+                std::fprintf(stderr, "[datagen] --view-depth-range must be band or camera_to_far\n");
+                return 3;
+            }
+        } else if (arg == "--families") {
+            // families-register-and-cli: extra split families -> PATH.nospfam.
+            const char* v = needValue("--families");
+            if (!v) return 3;
+            std::string list = v;
+            std::size_t start = 0;
+            while (start <= list.size()) {
+                const std::size_t comma = list.find(',', start);
+                const std::string name = list.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+                if (name == "axis") {
+                    // the full 153-cost axis vector is always in the main dataset
+                } else if (name == "view_depth" || name == "camera_frame" ||
+                           name == "free_oriented" || name == "pca") {
+                    // view_depth here stores its per-candidate costs in the sidecar
+                    // (the main record keeps only its best); used by nosp_family_compare.
+                    cfg.extraFamilies.push_back(name);
+                } else {
+                    std::fprintf(stderr, "[datagen] unknown split family '%s' in --families\n", name.c_str());
+                    return 3;
+                }
+                if (comma == std::string::npos) break;
+                start = comma + 1;
+            }
         } else if (arg == "--radius-absolute") {
             cfg.radiusAbsolute = true;
         } else if (arg == "--radius-seed") {
@@ -372,6 +469,10 @@ int main(int argc, char** argv) {
     }
     if (!radiusRangeGiven && !radiusDistArg.empty()) {
         std::fprintf(stderr, "[datagen] --radius-dist requires --radius-range\n");
+        return 3;
+    }
+    if (cfg.orbitPath != "scatter" && (radiusScalesGiven || radiusRangeGiven)) {
+        std::fprintf(stderr, "[datagen] --path uses the Fixed radius only; drop --radius-scales/--radius-range\n");
         return 3;
     }
     if (radiusScalesGiven) {

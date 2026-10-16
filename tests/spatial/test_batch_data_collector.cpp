@@ -12,6 +12,7 @@
 // inline comments stating the assumed contract; adjust them to the
 // implementation's actual refusal/sidecar signal if they trip.
 
+#include "nosp/spatial/FamilyDatasetSchema.hpp"
 #include "nosp/spatial/BatchDataCollector.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
@@ -21,6 +22,7 @@
 
 #include <chrono>
 #include <cmath>
+#include <limits>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -882,6 +884,133 @@ void TestInMemorySceneIsMarked() {
 
 } // namespace
 
+// ---------------------------------------------------------------------------
+// Ordered path collection (orbit-generator-reconciliation
+// `stage3-trajectory-mode`): records follow the path, the provenance names it,
+// and a path combined with a multi-radius mode is refused.
+// ---------------------------------------------------------------------------
+void TestOrderedPathCollection() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const fs::path p = TempPath("nosp_bdc_path.nospds");
+    RemoveQuiet(p);
+    DatasetGenConfig cfg = MakeConfig(p, 12);
+    cfg.orbitPath = "great_circle";
+    cfg.pathInclinationDeg = 30.0f;
+    const CollectStats st = BatchDataCollector::Collect(cfg, scene);
+    CHECK(st.ok);
+    CHECK(st.recordsWritten == 12);
+
+    DatasetHeader hdr{};
+    std::vector<DatasetRecord> recs;
+    CHECK(DatasetFile::Read(p, hdr, recs, nullptr));
+    double minStep = 1e9;
+    double maxStep = -1e9;
+    if (recs.size() == 12) {
+        double cx = 0, cy = 0, cz = 0;
+        for (const auto& r : recs) { cx += r.pose.posX; cy += r.pose.posY; cz += r.pose.posZ; }
+        cx /= 12.0; cy /= 12.0; cz /= 12.0;
+        for (std::size_t i = 0; i < 12; ++i) {
+            CHECK(recs[i].pose.viewpointId == i); // record order = path order
+            const auto& a = recs[i].pose;
+            const auto& b = recs[(i + 1) % 12].pose;
+            const double ax = a.posX - cx, ay = a.posY - cy, az = a.posZ - cz;
+            const double bx = b.posX - cx, by = b.posY - cy, bz = b.posZ - cz;
+            const double cosv = (ax * bx + ay * by + az * bz) /
+                                (std::sqrt(ax * ax + ay * ay + az * az) * std::sqrt(bx * bx + by * by + bz * bz));
+            const double step = std::acos(std::max(-1.0, std::min(1.0, cosv))) * 180.0 / 3.14159265358979323846;
+            minStep = std::min(minStep, step);
+            maxStep = std::max(maxStep, step);
+        }
+        CHECK(std::fabs(minStep - 30.0) < 1e-3 && std::fabs(maxStep - 30.0) < 1e-3);
+    }
+    DatasetProvenance prov;
+    CHECK(nosp::spatial::ReadProvenance(nosp::spatial::ProvenancePathFor(p), prov, nullptr));
+    CHECK(prov.orbitPathKind == "great_circle");
+    CHECK(prov.orbitPathParams == "inclination_deg=30;phase_deg=0");
+    CHECK(prov.poseQuatConvention == "direction_yaw_pitch");
+    CHECK(prov.orbitMinNnDegRaw == 0.0f && prov.orbitMinNnDegRelaxed == 0.0f); // n/a for a path
+    RemoveQuiet(p);
+
+    // A scatter run records its measured spacing telemetry (relaxed >= raw > 0).
+    DatasetGenConfig sc = MakeConfig(p, 64);
+    CHECK(BatchDataCollector::Collect(sc, scene).ok);
+    DatasetProvenance sprov;
+    CHECK(nosp::spatial::ReadProvenance(nosp::spatial::ProvenancePathFor(p), sprov, nullptr));
+    CHECK(sprov.orbitPathKind == "scatter");
+    CHECK(sprov.orbitMinNnDegRaw > 0.0f);
+    CHECK(sprov.orbitMinNnDegRelaxed >= sprov.orbitMinNnDegRaw);
+    RemoveQuiet(p);
+
+    DatasetGenConfig bad = MakeConfig(p, 4);
+    bad.orbitPath = "helix";
+    bad.radiusMode = nosp::camera::RadiusMode::Shells;
+    bad.radiusScales = { 1.0f, 2.0f };
+    const CollectStats refused = BatchDataCollector::Collect(bad, scene);
+    CHECK(!refused.ok);
+    RemoveQuiet(p);
+    std::printf("ordered path: 12 great-circle records in path order, consecutive step %.4f..%.4f deg "
+                "(expect 30), provenance names the path; path + shells refused\n",
+                minStep, maxStep);
+}
+
+// ---------------------------------------------------------------------------
+// Extra split families -> PATH.nospfam (families-register-and-cli).
+// ---------------------------------------------------------------------------
+void TestExtraFamiliesSidecar() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const fs::path p = TempPath("nosp_bdc_fam.nospds");
+    const fs::path fam = fs::path(p.string() + ".nospfam");
+    RemoveQuiet(p);
+    RemoveQuiet(fam);
+    DatasetGenConfig cfg = MakeConfig(p, 8);
+    cfg.extraFamilies = { "camera_frame", "free_oriented", "pca" };
+    const CollectStats st = BatchDataCollector::Collect(cfg, scene);
+    CHECK(st.ok);
+
+    std::vector<nosp::spatial::FamilyDescriptorRecord> desc;
+    std::vector<nosp::spatial::ViewFamilyRecord> views;
+    std::string err;
+    CHECK(nosp::spatial::FamilyDatasetFile::Read(fam, desc, views, err));
+    if (!err.empty()) std::fprintf(stderr, "nospfam read: %s\n", err.c_str());
+    CHECK(desc.size() == 3);
+    if (desc.size() == 3) {
+        CHECK(desc[0].familyId == 2 && desc[0].candidateCount == 75);
+        CHECK(desc[1].familyId == 3 && desc[1].candidateCount == 525);
+        CHECK(desc[2].familyId == 4 && desc[2].candidateCount == 75);
+    }
+    CHECK(views.size() == 8);
+    int bestMismatch = 0;
+    for (std::size_t v = 0; v < views.size(); ++v) {
+        CHECK(views[v].viewId == v);
+        CHECK(views[v].entries.size() == 3);
+        for (std::size_t f = 0; f < views[v].entries.size() && f < desc.size(); ++f) {
+            const auto& e = views[v].entries[f];
+            CHECK(e.costs.size() == desc[f].candidateCount);
+            float mn = std::numeric_limits<float>::infinity();
+            for (const float c : e.costs) if (std::isfinite(c)) mn = std::min(mn, c);
+            if (e.summary.valid && !(e.summary.bestCost == mn)) ++bestMismatch;
+        }
+    }
+    CHECK(bestMismatch == 0);
+    DatasetProvenance prov;
+    CHECK(nosp::spatial::ReadProvenance(nosp::spatial::ProvenancePathFor(p), prov, nullptr));
+    CHECK(prov.splitFamilies == "axis,view_depth,camera_frame,free_oriented,pca");
+    RemoveQuiet(p);
+    RemoveQuiet(fam);
+
+    DatasetGenConfig unknown = MakeConfig(p, 4);
+    unknown.extraFamilies = { "octree" };
+    CHECK(!BatchDataCollector::Collect(unknown, scene).ok);
+    DatasetGenConfig resume = MakeConfig(p, 4);
+    resume.extraFamilies = { "pca" };
+    resume.resume = true;
+    CHECK(!BatchDataCollector::Collect(resume, scene).ok);
+    RemoveQuiet(p);
+    std::printf("extra families: 8 views x {camera_frame 75, free_oriented 525, pca 75} in .nospfam, "
+                "view order kept, stored best == min finite cost (%d mismatches); unknown family "
+                "and --resume refused\n", bestMismatch);
+}
+
 int main() {
     std::printf("Running batch-data-collector tests...\n");
     std::fflush(nullptr);
@@ -898,6 +1027,8 @@ int main() {
     TestBunnyThreadInvarianceAndRerun();
     TestResumeRefusesForeignRun();
     TestInMemorySceneIsMarked();
+    TestOrderedPathCollection();
+    TestExtraFamiliesSidecar();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
