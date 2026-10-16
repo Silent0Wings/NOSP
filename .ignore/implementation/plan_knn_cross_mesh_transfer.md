@@ -1,12 +1,12 @@
 # Plan: kNN cross-mesh transfer (borrow labelled poses from geometrically similar meshes)
 
 **Feature Name:** `knn-cross-mesh-transfer`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟡 Implemented, not run (2026-10-16: code + audit + `/Zs` compile check; build/CTest/flow pending, todo `knn-xm-run-and-validate`)
 **Playground:** `playground/31_knn_cross_mesh_transfer/` (governed by `playground/PLAYGROUND_RULES.md`, rule 9 from day one)
 **Family:** kNN variant E (A lookup · B warm-start · C confidence gate · D active labelling · **E cross-mesh transfer**). Independent entry.
 **Target Files:**
 - `include/nosp/neural/PoseKnnIndex.hpp`, `src/neural/PoseKnnIndex.cpp` (shared contract)
-- `include/nosp/spatial/MeshDescriptor.hpp`, `src/spatial/MeshDescriptor.cpp` (8D descriptor of idea 17 promoted to C++, plus a 16-bin view-silhouette signature)
+- `include/nosp/spatial/MeshDescriptor.hpp`, `src/spatial/MeshDescriptor.cpp` (as built: `ComputeMeshDescriptor(positions, tris)` takes the OBJ positions too, because idea 17's PCA runs over `v` records; 8D descriptor of idea 17 promoted to C++, plus a 16-bin view-silhouette signature)
 - `src/tools/KnnCrossMeshMain.cpp` → `build/bin/nosp_knn_cross_mesh.exe`
 - `tests/spatial/test_mesh_descriptor.cpp`
 - `playground/31_knn_cross_mesh_transfer/{run_all.bat, README.md, scripts/run_flow.py, scripts/transfer.py, configs/gate.yaml}`

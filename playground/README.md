@@ -50,10 +50,11 @@ runs and reports.
 | `11_partitioner_gradient_mesh_chunks` | open, empty | `partitioner-gradient-mesh-chunks` |
 | `12_partitioner_gradient_frustum_cells` | open, empty | `partitioner-gradient-frustum-cells` |
 | `13_partitioner_gradient_algorithm_depth` | open, empty | `partitioner-gradient-algorithm-depth` |
-| `14_per_view_structure_selection` | open, empty | `per-view-structure-selection` |
+| `14_per_view_structure_selection` | IMPLEMENTED 2026-10-16, not yet run | `per-view-structure-selection` |
 | `15_model2_learned_lut` | open, empty | `model2-learned-lut` |
 | `16_view_conditioned_parameter_predictor` | open, empty | `view-conditioned-parameter-predictor` |
 | `17_cross_mesh_generalization` | open, empty | `cross-mesh-generalization` |
+| `26_path_segment_swap_scheduler` | **IMPLEMENTED, NOT RUN** (2026-10-16) — tools, Model 5 and flow built and unit-tested; no data collected, no training | `path-segment-swap-scheduler`, `path-segment-swap-scheduler-run` |
 
 Not given folders (infrastructure or reporting, not a testable idea on its
 own): `split-family-registry`, `family-comparison-report`, the

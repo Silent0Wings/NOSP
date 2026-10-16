@@ -1,7 +1,7 @@
 # Plan: kNN active labelling (spend brute-force labels only where neighbours disagree)
 
 **Feature Name:** `knn-active-labelling`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟠 Implemented, not run (2026-10-16, session c048d241-c02d-4bd8-a6ae-9d19497cf78d). Tool + CTests built and green; flow not run by owner rule (no collection/training in implementation sessions). Run: todo `knn-al-run-and-validate`.
 **Playground:** `playground/30_knn_active_labelling/` (governed by `playground/PLAYGROUND_RULES.md`, rule 9 from day one)
 **Family:** kNN variant D (A lookup · B warm-start · C confidence gate · **D active labelling / data reduction** · E cross-mesh). Independent entry.
 **Target Files:**
@@ -25,6 +25,8 @@
 | D3 | Independent backlog entry and playground idea 30. |
 | D4 | Test-set ρ ≥ 0.97 fractions in the gate are measured on **non-flat** test views only (headroom > 0.5 %); all-view curves are reported beside them. |
 | D5 | The **multi-shell** pool (shells `0.4,1,4`) is primary (already the §4.1 setting); the single-radius v1000 serves quick runs only. |
+| D6 (2026-10-16) | `nosp_datagen --seed` is provenance-only (`src/spatial/BatchDataCollector.cpp:192-204`, `OrbitParamsFor` ignores `config.seed`), so per-seed pools are byte-identical. Replicate units are **disjoint seeded subsets of one master pool** (`partition_seed` 20261016); pool/test disjointness is checked by position, not assumed from the seed. |
+| D7 (2026-10-16) | All 5 gate units are multi-shell (master 6670 views/shell = 20,010 poses, 5 x 4002); fixed radius only in `--quick` (D5). Gate: "for at least 4 of 5 pool subsets ..." (`GateSpec(at_least=4, unit="pool subset", min_units=5)`), Stage 0 still awaiting the owner's freeze. |
 
 ## 1. Problem statement and scope
 
@@ -101,3 +103,9 @@ Hart CNN in outcome space: keep a pose only if its kNN vote over the kept set fa
 ## 9. Follow-ups
 - Drive `collection-campaign-runner` with `knn-outcome` acquisition.
 - Use `knn-confidence-gate` rejections as the online acquisition signal (self-healing in the onion layer).
+
+## 10. Implementation notes (2026-10-16)
+- **Stage 1 Item 2 done:** `nosp_knn_active_label` re-scores listed ids through `LoadDatasetForReplay` + `EvaluatePoseForDataset` (the verifier's path); sidecar `OUT.active_label.json`; CTest `knn_active_selection` (24-pose 3-shell fixture: bit-equality, thread invariance, tampered pool, bad ids, wrong mesh, pool-overwrite refusal).
+- **Stage 2 implemented, not run:** flow `dataset -> partition -> acquire -> relabel_check -> condense -> train_model1_arm -> predict -> model1_eval -> gate`. The §2 statement "held-out test poses are disjoint (different datagen seed)" was false (see D6); disjointness now rests on a position-overlap check in stage `dataset`.
+- **Model 1 arm:** `nosp_pred_eval` binds train = eval = labels; this arm trains on a subset and scores on the test set by design, so it runs `--allow-unbound-forensics` (exit 6) with the binding checked by the flow. Report only.
+- **Stage 3 Item 1 (`PoseKnnIndex` parity) deferred** to the `knn-confidence-gate` owner of `PoseKnnIndex`; idea 30's numpy kNN is tested against a naive loop (CTest `knn_active_labelling_py`, 27 cases).

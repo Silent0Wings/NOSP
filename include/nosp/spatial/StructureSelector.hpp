@@ -62,10 +62,32 @@
 // an undersized stack would silently degrade child ordering). Every later
 // `Evaluate` with a scratch that has already seen these trees only writes into
 // reserved capacity, which is what the `no_alloc_per_pose` gate measures.
+//
+// OPTIONAL ENTRANTS (StructureSelectorOptions; all off by default, so every
+// existing caller keeps its exact entrant set and bytes):
+//   * `entrantBuilder` swaps the export dispatch, e.g. for
+//     `BuildCountedEntrantWithVendored` (VendoredExporters.hpp), which adds the
+//     madmann91 BVH, tinybvh and R-tree entrants.
+//   * `includeUniformGrid` builds the uniform-grid entrant as a `CountedGrid`
+//     at the backend's own cell size (`DefaultGridCellSize`) and traces it with
+//     the counted DDA (GridDdaTraversal.hpp). It has no tree slot; it fills
+//     `costs[UniformGrid]` and competes for the winner like any `Ok` row.
+//   * `EvaluateWithNospRoot` adds the per-view NOSP-oracle entrant: the given
+//     root plane forced by `SplitConstrainedBuilder::BuildWithSplit` with the
+//     SAME BuildConfig as the `FlatBvhSah` entrant, exported by `ExportFlatBvh`
+//     and traced by the same kernel. Its row is a REFERENCE: it is measured but
+//     never a winner / tie / margin candidate (it is not cacheable, so it can
+//     never be a label). A plane whose build has no usable root
+//     (`HasUsableRoot` false) leaves that view's row `Uncounted`. That path
+//     builds a tree per view and therefore allocates; the zero-allocation gate
+//     covers `Evaluate` only.
 
 #include "nosp/Core.hpp"
 #include "nosp/spatial/CountedTree.hpp"
+#include "nosp/spatial/GridDdaTraversal.hpp"
+#include "nosp/spatial/MeshSplitter.hpp"            // SplitPlane
 #include "nosp/spatial/PartitionConfigSchema.hpp"
+#include "nosp/spatial/SplitConstrainedBuilder.hpp" // BuildArena, BuildConfig
 #include "nosp/spatial/StructureExporters.hpp" // ExportStatus, ExportResult, kEntrantCount
 #include "nosp/spatial/TraversalKernel.hpp"    // Triangle, Ray
 
@@ -106,6 +128,18 @@ struct StructureViewResult {
 /// allocation-free.
 struct StructureScratch {
     CountedScratch trace;
+    GridScratch grid;          ///< Uniform-grid mailbox (only with includeUniformGrid)
+    CountedTree nospTree;      ///< Per-view NOSP-oracle tree (EvaluateWithNospRoot)
+    BuildArena nospArena;      ///< Builder scratch for the NOSP-oracle tree
+};
+
+/// Signature of an entrant export dispatch (`BuildCountedEntrant` and
+/// `BuildCountedEntrantWithVendored` both match it).
+using EntrantBuilderFn = ExportResult (*)(std::uint16_t, const ExportInputs&, CountedTree&);
+
+struct StructureSelectorOptions {
+    EntrantBuilderFn entrantBuilder = nullptr; ///< nullptr = BuildCountedEntrant
+    bool includeUniformGrid = false;           ///< Counted-DDA uniform-grid entrant
 };
 
 /// The scoring oracle: build the view-independent entrants once, then evaluate
@@ -128,6 +162,11 @@ public:
     void BuildViewIndependent(std::span<const Triangle> triangles,
                               const PartitionConfig& cfg);
 
+    /// Same, with the optional entrants of \p options (see the file comment).
+    void BuildViewIndependent(std::span<const Triangle> triangles,
+                              const PartitionConfig& cfg,
+                              const StructureSelectorOptions& options);
+
     /// Trace \p rays through every slot and pick the winner.
     ///
     /// May reserve \p scratch storage on the first call for a given tree set —
@@ -135,6 +174,21 @@ public:
     /// Never throws: malformed input degrades to misses and empty rows.
     [[nodiscard]] StructureViewResult Evaluate(std::span<const Ray> rays,
                                                StructureScratch& scratch) const noexcept;
+
+    /// `Evaluate` plus the per-view NOSP-oracle entrant built with \p nospRoot
+    /// forced at the root. Allocates (it builds a tree); never throws.
+    [[nodiscard]] StructureViewResult EvaluateWithNospRoot(std::span<const Ray> rays,
+                                                           const SplitPlane& nospRoot,
+                                                           StructureScratch& scratch) const noexcept;
+
+    /// The counted uniform grid (empty unless built with includeUniformGrid).
+    [[nodiscard]] const CountedGrid& Grid() const noexcept { return grid_; }
+
+    /// The retained triangle copy every entrant is traced against.
+    [[nodiscard]] std::span<const Triangle> Triangles() const noexcept { return triangles_; }
+
+    /// The BuildConfig of the `FlatBvhSah` entrant (and of the NOSP-oracle tree).
+    [[nodiscard]] const BuildConfig& SahBuildConfig() const noexcept { return sahBuildConfig_; }
 
     /// Number of `Ok` slots (i.e. entrants that can be scored).
     [[nodiscard]] std::uint16_t Size() const noexcept;
@@ -162,6 +216,13 @@ private:
     std::array<ExportResult, kEntrantCount> exportResults_{}; ///< Entrant id -> result
     double traversalCost_ = 1.0;                         ///< Ct, retained from the build
     double intersectionCost_ = 1.2;                      ///< Ci, retained from the build
+    CountedGrid grid_;                                   ///< Uniform-grid entrant (optional)
+    BuildConfig sahBuildConfig_{};                       ///< FlatBvhSah / NOSP-oracle build config
+
+    /// Trace the view-independent entrants (+ grid) into \p result (zero-filled
+    /// by the caller); the winner is NOT picked here.
+    void TraceViewIndependent(std::span<const Ray> rays, StructureScratch& scratch,
+                              StructureViewResult& result) const noexcept;
 };
 
 } // namespace nosp::spatial

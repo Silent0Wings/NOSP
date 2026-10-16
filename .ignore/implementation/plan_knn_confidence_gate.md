@@ -1,7 +1,7 @@
 # Plan: kNN confidence gate (neighbour agreement decides when a cached split can be trusted)
 
 **Feature Name:** `knn-confidence-gate`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 Code complete, not run (2026-10-16, session 549681b1): built, unit-tested, audited; data collection / full run pending owner gate confirmation (`knn-cg-run-and-validate` in `todo.md`). Deviations: path replay lives in `nosp_knn_confidence paths` (CameraPathScript paths; `RuntimeReplay` untouched); `PoseKnnIndex` is brute force at every size; ρ is against the axis-family optimum; G2 borrows G1's thresholds until a `g2` arm is calibrated.
 **Playground:** `playground/29_knn_confidence_gate/` (governed by `playground/PLAYGROUND_RULES.md`, rule 9 from day one)
 **Family:** kNN variant C (A lookup · B warm-start · **C confidence gate** · D active labelling · E cross-mesh). Independent entry.
 **Target Files:**

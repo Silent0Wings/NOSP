@@ -1,0 +1,60 @@
+# Idea 29 gate configuration -- STATUS: declared, flow written, NOT RUN.
+# The values the flow enforces are the constants at the top of scripts/run_flow.py
+# (GATE, GATE_SPEC, PARAMS); this file mirrors them for review and is documentation only.
+# The gate is fixed before the first full run and does not move after a result is seen
+# (PLAYGROUND_RULES.md rule 4). Full run pending owner gate confirmation and a quiet machine.
+# Plan: .ignore/implementation/plan_knn_confidence_gate.md (sections 0, 4.2, 5 Stage 0).
+
+gate: >-
+  for every seed x split of the multi-shell dataset, the calibrated G1 gate keeps rho >= 0.97
+  on >= 97 % of accepted non-flat test poses with non-flat coverage >= 35 %, and its coverage
+  is >= 10 pp above the distance-only gate calibrated to the same precision
+quantifier: every
+unit: seed x split
+criteria:
+  precision_nonflat: ">= 0.97"     # rho >= 0.97 on accepted non-flat test poses (heldout_summary.csv)
+  coverage_nonflat: ">= 0.35"      # non-flat coverage of the G1 arm
+  coverage_gain_pp: ">= 10.0"      # 100 * (coverage_nonflat[g1] - coverage_nonflat[distance_only])
+baseline: distance-only kNN gate calibrated to the same precision
+model_scored: false
+
+data:
+  views: 1000
+  rays: 64
+  shells_full: "0.4,1,4"          # multi-shell, primary (plan D6)
+  seeds_full: [1337, 2027, 4242]
+  seeds_quick: [1337]             # quick = cached single-radius v1000 (fixed)
+  splits: [interleaved, cap_holdout]
+  interleaved_fractions: {train: 0.70, calib: 0.15, test: 0.15}
+  cap_holdout_fraction: 0.15      # test = largest u.a, calib = largest u.(-a)
+
+signals:
+  k_gate: 5
+  k_values_full: [3, 5, 8]
+  k_values_quick: [5]
+  epsilon_flat: 0.005
+  retention: 0.97
+
+calibration:
+  precision_target: 0.97
+  confidence: 0.95                # one-sided Clopper-Pearson
+  grid:
+    agree: 20                     # quantiles of calib s_agree (non-flat, proposed plane)
+    margin: 6                     # m/k, at most 6 values, including 0
+    dist: 20                      # quantiles of calib s_dist (non-flat, proposed plane)
+  arms: [g1, distance_only, agree_only, margin_only, agree_margin, agree_dist, margin_dist]
+  conformal_resplits_full: 200
+  conformal_resplits_quick: 50    # reported, not gated
+
+paths:                            # reported, not gated
+  names: [slow_orbit, fly_through, subpixel_jitter, fast_flick]
+  hz: 60
+  duration_s_full: 10
+  duration_s_quick: 1
+  rays_full: 32
+  rays_quick: 16
+  heatmap_anchors_full: 64
+  heatmap_anchors_quick: 4
+  heatmap_rays_full: 32
+  heatmap_rays_quick: 16
+  seed: 1337

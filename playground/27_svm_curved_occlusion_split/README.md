@@ -26,7 +26,10 @@ eye is, not on how the camera is rotated.
 - **G2c (10_summary):** PASS when every mesh × split (cap, 60° wedge) × seed (3) run of the
   **deployed ONNX** field meets, at the global τ: median P ≤ B, p95 ≤ 2 %, p99 ≤ 5 %,
   median S_ff ≥ 15 %, median S_ff ≥ the planar oracle's and ≥ both kNN visibility lookups'.
-- U2–U4 gates (G-Q, G3c, G-U3, G-U4) are added by their stages (06–09), owned by those agents.
+- The flow verdict is decided by G2c alone at 10_summary. The U2–U4 gates (G-Q, G3c, G-U3, G-U4) are reported per phase as context in the summary table, each PASS, FAIL or NOT_REACHED (with reason), and do not change the flow verdict.
+- **Decision A2 (2026-10-16, PROPOSED), G3c baseline:** the baseline is the faster lossless arm per workload, min(a, b) by `median_ms`, where (a) is the unsorted single draw and (b) the cluster-sorted front-to-back early-Z draw; the saving is the CI of the matching `saved_<arm>_minus_d` block. A missing arm makes the row NOT_REACHED with its reason.
+- **Decision A3 (2026-10-16, PROPOSED), G-U3 margin:** on W_cold and W_jump the curved margin must capture ≥ 0.5 of the oracle margin (capture = curved margin / oracle margin). An oracle margin ≤ 0 (or missing) makes the row NOT_REACHED: nothing to capture. The absolute 5 pp margin is retired.
+- **Decision A4 (2026-10-16, PROPOSED), G-Q:** the parity half gates on the NodeDeviation bound (the report's shared `set_mismatches` key, which covers that arm). The time half is context only and never a PASS/FAIL contributor; the speed claim is carried by G-U4.
 
 Not implemented yet in U1: G2c-5 (temporal popping on rings; the labels tool has no ring mode)
 and S_lossless (it needs U3's CPU Hi-Z).
@@ -35,6 +38,13 @@ and S_lossless (it needs U3's CPU Hi-Z).
 
 `01_labels` → `02_audit` (G1c) → `03_train` → `04_export` → `05_eval` → `06_query` (U2) →
 `07_bench` (U2) → `08_occluders` (U3) → `09_envelope` (U4) → `10_summary` (decides).
+
+`10_summary` decides on G2c alone. The U2–U4 gates are reported next to it as context
+(PASS, FAIL or NOT_REACHED with the reason) and never change the verdict. A phase that
+cannot run, or runs only in quick mode, is NOT_REACHED with its reason.
+
+U2–U4 views overlap the cap field's training region, because `04_export` hands them the
+cap_holdout field of the first seed. That overlap matters when reading the G-U3 counts.
 
 Binary: `build/bin/nosp_svm_surface.exe`. `NOSP_SVM_SURFACE_EXE` overrides it for isolated
 build trees.

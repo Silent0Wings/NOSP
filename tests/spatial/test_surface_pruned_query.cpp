@@ -161,7 +161,7 @@ void TestHandBuilt() {
     const float theta[2] = { 1.0f, 0.0f };
     std::vector<std::uint32_t> out(q.ClusterCount()), flat(q.ClusterCount());
     std::uint32_t n = 0, nf = 0;
-    PrunedQueryStats st;
+    CullQueryStats st;
 
     // tau = 0 -> front iff centroid x >= 128 -> exactly the upper 32 clusters.
     q.Query(all, eye, theta, 0.0f, out, n, st);
@@ -171,14 +171,15 @@ void TestHandBuilt() {
     for (const Vector3& c : centroids) expected += (c.x - 128.0f) / 128.0f >= 0.0f ? 1u : 0u;
     CHECK(n == expected);
     CHECK(n == 32);
+    CHECK(st.unitsOut == n);           // every output unit is counted once
     CHECK(st.subtreesPruned > 0);      // whole lower subtrees dropped by the bound
     CHECK(st.subtreesAccepted > 0);    // whole upper subtrees skipped surface tests
-    CHECK(st.clustersResolvedAbove > 0);
-    CHECK(st.surfaceEvals < q.NodeCount() + q.ClusterCount()); // fewer than a full sweep
+    CHECK(st.UnitsResolvedAbove() > 0);
+    CHECK(st.nodeEvals + st.unitEvals < q.NodeCount() + q.ClusterCount()); // fewer than a full sweep
     CHECK(st.stackOverflows == 0);
     std::printf("A: hand-built 64 clusters: out %u, nodes visited %u, evals %u, pruned %u, accepted %u, "
-                "resolved above leaves %u\n", n, st.nodesVisited, st.surfaceEvals, st.subtreesPruned,
-                st.subtreesAccepted, st.clustersResolvedAbove);
+                "resolved above leaves %u\n", n, st.nodesVisited, st.nodeEvals + st.unitEvals, st.subtreesPruned,
+                st.subtreesAccepted, st.UnitsResolvedAbove());
 
     // A valid L is a precondition (too small an L is unsound by definition). Check
     // instead that the bound is what does the pruning: with a huge L nothing is
@@ -188,7 +189,7 @@ void TestHandBuilt() {
     const SurfacePrunedQuery qLoose(cs.ClusterBvh(), boxes, centroids, loose);
     qLoose.Query(all, eye, theta, 0.0f, out, n, st);
     CHECK(n == 32);
-    CHECK(st.clustersResolvedAbove == 0);
+    CHECK(st.UnitsResolvedAbove() == 0);
 
     // tau = -inf: everything; tau = +inf: nothing.
     q.Query(all, eye, theta, -kInf, out, n, st);
@@ -259,7 +260,7 @@ void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D
         for (float tau : taus) {
             ++t.queries;
             std::uint32_t n = 0, nf = 0, nm = 0;
-            PrunedQueryStats st, stm;
+            CullQueryStats st, stm;
             q.Query(fr, eye, theta, tau, out, n, st);
             q.QueryFlat(fr, eye, theta, tau, flat, nf);
             const auto a = Sorted(out, n);
@@ -267,8 +268,8 @@ void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D
             if (a != b) ++t.prunedVsFlatMismatch;
             t.overflows += st.stackOverflows;
             t.clustersOut += n;
-            t.resolvedAbove += st.clustersResolvedAbove;
-            t.evalsPruned += st.surfaceEvals;
+            t.resolvedAbove += st.UnitsResolvedAbove();
+            t.evalsPruned += std::uint64_t(st.nodeEvals) + st.unitEvals;
 
             // U1 flat (EvaluateUnits) + frustum, outside the tie band.
             std::uint32_t frustumCount = 0;
@@ -296,7 +297,7 @@ void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D
         // tau = -inf equals the frustum oracle at cluster granularity.
         {
             std::uint32_t n = 0;
-            PrunedQueryStats st;
+            CullQueryStats st;
             q.Query(fr, eye, theta, -kInf, out, n, st);
             brute.QuerySorted(fr, bruteOut);
             const auto a = Sorted(out, n);
@@ -328,7 +329,7 @@ void OnMesh(const char* name, const std::vector<Triangle>& tris, std::uint32_t D
         const Frustum fr = render::MakeFrustumFromCamera(cam, 1.0f, 1e-3f, 1e4f);
         const std::vector<std::uint64_t> mask = q.BakeFrontMask(cam.position, theta, 0.0f);
         std::uint32_t n = 0;
-        PrunedQueryStats st;
+        CullQueryStats st;
         NOSP_EXPECT_NO_ALLOC(q.Query(fr, cam.position, theta, 0.0f, out, n, st));
         NOSP_EXPECT_NO_ALLOC(q.QueryMasked(fr, mask, out, n, st));
         NOSP_EXPECT_NO_ALLOC(q.QueryFlat(fr, cam.position, theta, 0.0f, out, n));
@@ -416,16 +417,17 @@ void TestHandBuiltDeviation() {
     const float theta[2] = { 1.0f, 0.0f };
     std::vector<std::uint32_t> out(q.ClusterCount());
     std::uint32_t nL = 0, nD = 0;
-    PrunedQueryStats sL, sD;
+    CullQueryStats sL, sD;
     q.Query(all, { 1.0e6f, 0.0f, 0.0f }, theta, 0.1f, out, nL, sL);
     const auto setL = Sorted(out, nL);
     q.SetBoundKind(BoundKind::NodeDeviation);
     q.Query(all, { 1.0e6f, 0.0f, 0.0f }, theta, 0.1f, out, nD, sD);
     CHECK(Sorted(out, nD) == setL);
-    CHECK(sD.clustersResolvedAbove >= sL.clustersResolvedAbove);
+    CHECK(sD.UnitsResolvedAbove() >= sL.UnitsResolvedAbove());
     CHECK(sD.boundEvals > 0 && sL.boundEvals == 0);
     std::printf("A2: hand-built tau 0.1: lipschitz resolved-above %u (evals %u), node_deviation %u (evals %u)\n",
-                sL.clustersResolvedAbove, sL.surfaceEvals, sD.clustersResolvedAbove, sD.surfaceEvals);
+                sL.UnitsResolvedAbove(), sL.nodeEvals + sL.unitEvals, sD.UnitsResolvedAbove(),
+                sD.nodeEvals + sD.unitEvals);
 }
 
 } // namespace

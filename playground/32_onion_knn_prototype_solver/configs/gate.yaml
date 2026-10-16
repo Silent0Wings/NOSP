@@ -1,0 +1,66 @@
+# Idea 32 gate configuration -- STATUS: declared, flow written, NOT RUN; gate pending owner confirmation.
+# The values the flow enforces are the constants at the top of scripts/run_flow.py
+# (GATE, GATE_SPEC, PARAMS); this file mirrors them for review and is documentation only.
+# The gate is fixed before the first full run and does not move after a result is seen
+# (PLAYGROUND_RULES.md rule 4). Owner confirmation is required before the first full run.
+# Plan: .ignore/implementation/plan_onion_knn_prototype_solver.md (sections 0, 4.4, 5 Stage 0).
+# Interfaces: .ignore/implementation/idea32_interfaces.md.
+
+gate: >-
+  for every seed x split of the multi-shell dataset, the condensed kNN prototype solver satisfies
+  the lossless invariant on all training anchors, its hits keep rho >= 0.97 on >= 97 % of non-flat
+  held-out views with a non-flat hit rate >= 35 %, and on the scripted paths it skips >= 10 pp more
+  inferences than the radius-map gate at equal or better % frames with rho >= 0.97
+quantifier: every
+unit: seed x split
+criteria:
+  precision_nonflat: ">= 0.97"     # knn_proto arm, heldout_summary.csv: rho >= 0.97 on accepted non-flat test views
+  hit_rate_nonflat: ">= 0.35"      # knn_proto arm, accepted non-flat / all non-flat test views
+  invariant_ok: ">= 1"             # condense report, gate k, every order seed (all training anchors served)
+  path_skip_gain_pp: ">= 10.0"     # min over the four paths of 100 * (skip_rate[knn_proto] - skip_rate[radius_map])
+  path_pct_pass_ok: ">= 1"         # every path: % frames rho >= 0.97 for knn_proto >= radius_map
+baseline: radius-map gate (path skip rate and % frames) and constant plane bin
+model_scored: false
+
+data:
+  views: 1000
+  rays: 64
+  shells_full: "0.4,1,4"          # multi-shell, primary (plan D6)
+  seeds_full: [1337, 2027, 4242]
+  seeds_quick: [1337]             # quick = cached single-radius v1000 (fixed)
+  splits: [interleaved, cap_holdout]
+  interleaved_fractions: {train: 0.70, calib: 0.15, test: 0.15}
+  cap_holdout_fraction: 0.15      # test = largest u.a, calib = largest u.(-a)
+
+condense:
+  k_values_full: [3, 5, 8]
+  k_values_quick: [5]
+  order_seeds_full: [0, 1, 2, 3, 4]
+  order_seeds_quick: [0]
+  gate_k: 5
+  gate_order_seed: 0
+  epsilon_flat: 0.005
+  retention: 0.97
+
+calibration:
+  precision_target: 0.97
+  confidence: 0.95                # one-sided Clopper-Pearson, calibration fold only
+  grid:
+    agree: 20                     # quantiles of calib s_agree (eligible non-flat rows)
+    margin: 6                     # m/k, at most 6 values, including 0
+    dist: 20                      # quantiles of calib s_dist (eligible non-flat rows)
+  curve_targets: [0.90, 0.95, 0.97, 0.98, 0.99]   # reported precision / hit-rate curve
+
+paths:                            # reported; the two path criteria above are gated
+  names: [slow_orbit, fly_through, subpixel_jitter, fast_flick]
+  hz: 60
+  duration_s_full: 10
+  duration_s_quick: 1
+  rays_full: 32
+  rays_quick: 16
+  heatmap_anchors_full: 64
+  heatmap_anchors_quick: 4
+  heatmap_rays_full: 32
+  heatmap_rays_quick: 16
+  seed: 1337
+  radius_map_binary: nosp_validity_heatmap.exe   # absent -> radius_map baseline missing -> INCOMPLETE

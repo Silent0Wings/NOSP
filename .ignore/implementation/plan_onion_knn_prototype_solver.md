@@ -1,7 +1,7 @@
 # Plan: Onion kNN prototype solver (condensed outcome-space prototypes → Voronoi plane-bin lookup in front of ONNX)
 
 **Feature Name:** `onion-knn-prototype-solver`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Completed (implementation; 2026-10-16, session f97bddd2-77ec-48f0-8ffb-f204299b2706) — playground run still pending: built, unit-tested (CTests `plane_bin_codec`, `outcome_condenser`, `knn_prototype_solver`, `onion_knn_prototype_solver_py` green, 0 /W4 warnings), audited (opus, REVISE → fixed); full run pending owner gate confirmation (`knn-proto-run-and-validate` in `todo.md`). Deviations: `.ignore/implementation/idea32_interfaces.md` (dense cost vectors in `.nospknn`; hit rule = `KnnConfidenceGate`; path replay in `nosp_knn_prototype paths`, `RuntimeReplay` untouched; `CondenseResult::unserved`; phase-1 fallback for k > 1).
 **Playground:** `playground/32_onion_knn_prototype_solver/` (governed by `playground/PLAYGROUND_RULES.md`, rule 9 from day one)
 **Family:** kNN variant **A (lookup)** (A lookup · B `knn-warm-start-split-search` · C `knn-confidence-gate` · D `knn-active-labelling` · E `knn-cross-mesh-transfer`). Independent entry: it carries its own hit rule and does not need C to land. If C lands first, its `KnnConfidenceGate` is a drop-in hit rule (§4.4).
 **Target Files:**

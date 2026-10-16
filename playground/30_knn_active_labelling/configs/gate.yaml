@@ -1,0 +1,43 @@
+# Idea 30 gate configuration -- STATUS: PROPOSED (plan_knn_active_labelling.md Stage 0 Item 1).
+# Stage 0 `knn-al-gate-freeze` is PROPOSED; the owner's 2026-10-16 decisions D6 and D7 are recorded
+# below, and the freeze itself awaits owner confirmation. The gate text and the GateSpec in
+# scripts/run_flow.py are the values the flow enforces; this file mirrors them for review.
+# Thresholds never move after a full result is seen (PLAYGROUND_RULES.md rule 4).
+status: proposed            # Stage 0 knn-al-gate-freeze: PROPOSED, freeze pending owner confirmation
+
+gate: "for at least 4 of 5 pool subsets, knn-outcome at B = 30 % keeps rho >= 0.97 on non-flat test views within 2 pp of full-pool and >= 5 pp above fibonacci-uniform at the same budget"
+
+quantifier: at_least        # GateSpec.quantifier
+at_least: 4                 # GateSpec.at_least
+unit: pool subset           # GateSpec.unit
+min_units: 5                # GateSpec.min_units
+min_seeds_full: 3           # GateSpec.min_seeds_full
+gap_to_full_pp_max: 2.0     # Criterion("gap_to_full_pp", "<=", 2.0)
+lead_over_fib_pp_min: 5.0   # Criterion("lead_over_fib_pp", ">=", 5.0)
+gate_budget: 30             # B in percent of the unit's pool subset
+rho_threshold: 0.97         # rho >= 0.97 served (flat views excluded from the gate: D4)
+
+# Master pool and units (full mode). Replicates are DISJOINT SEEDED SUBSETS of one master pool.
+master:
+  shells: "0.4,1,4"         # D7: every gate unit is multi-shell
+  master_seed: 1337         # nosp_datagen --seed for the master (provenance only, see D6)
+  master_views_per_shell: 6670   # 6670 x 3 shells = 20010 poses
+  partition_seed: 20261016  # seeds the permutation that cuts the master into unit subsets
+  unit_size: 4002           # poses per pool subset; 5 x 4002 = 20010 = the whole master
+  unit_seeds: [1337, 7331, 9101, 2024, 7]   # 5 gate units
+  test_seed: 4242           # provenance only (D6): the test set is a separate dataset
+  test_views_per_shell: 200 # 200 x 3 = 600 test poses
+  overlap_check: "exact camera-position equality, test vs master; required count 0"
+model1_unit: first unit     # the first unit's subsets feed the Model 1 arms (report, not gated)
+
+# Quick mode (D5): fixed radius, 240-pose master, 120-pose units, 60 test views. Never decides.
+
+# Owner decisions (plan §0, 2026-10-11 unless dated).
+decisions:
+  D1: "kNN is used for data reduction at collection time: a pose is labelled only when its k nearest labelled neighbours disagree in outcome space."
+  D2: "A second arm reduces an already-labelled set: lossless condensing at rho >= 0.97 (Hart CNN + reduced NN, outcome space)."
+  D3: "Independent backlog entry and playground idea 30."
+  D4: "Test-set rho >= 0.97 fractions in the gate are measured on non-flat test views only (headroom > 0.5 %); all-view curves are reported beside them."
+  D5: "The multi-shell pool (shells 0.4,1,4) is primary; the single-radius pool serves quick runs only."
+  D6: "(2026-10-16) Replicates are DISJOINT SEEDED SUBSETS of ONE master pool, not separately generated pools. nosp_datagen --seed never changes the poses; it is provenance only. Evidence: src/spatial/BatchDataCollector.cpp:192-204, OrbitParamsFor ignores config.seed, so per-seed pools would be byte-identical."
+  D7: "(2026-10-16) All five gate units are multi-shell. The fixed-radius pool serves quick runs only (see D5)."

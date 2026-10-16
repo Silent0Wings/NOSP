@@ -457,7 +457,7 @@ void TestQueryConservativeAndFrustumParity(const BakedScene& b) {
     const auto dirs = IcosphereDirections(4);
     std::vector<std::uint32_t> out(b.set.unitCount);
     std::uint32_t count = 0;
-    EnvelopeQueryStats st;
+    CullQueryStats st;
     int missing = 0, extraBeyondUnitRule = 0, parityFail = 0;
     for (const Frustum& fr : { AllPassFrustum(), HalfSpaceFrustum() }) {
         for (std::size_t i = 0; i < dirs.size(); i += 7) {
@@ -492,7 +492,7 @@ void TestQueryNoAlloc(const BakedScene& b) {
     const DirectionalVisibilityEnvelope env(b.bvh, b.scene.unitBoxes, b.set, b.scene.frame);
     std::vector<std::uint32_t> out(b.set.unitCount);
     std::uint32_t count = 0;
-    EnvelopeQueryStats st;
+    CullQueryStats st;
     const Frustum fr = HalfSpaceFrustum();
     const Vector3 eye = Eye(b.scene.frame, { 0.0f, 0.6f, 0.8f }, b.set.bandRho[0]);
     env.Query(fr, eye, 0.0f, out, count, st); // warm
@@ -507,6 +507,8 @@ void TestQueryNoAlloc(const BakedScene& b) {
     env.Query(AllPassFrustum(), eye, -1e30f, tiny, count, st);
     CHECK(count == 2);
     CHECK(st.truncated);
+    CHECK(st.unitsOut == count);
+    CHECK(st.subtreesAccepted == 0 && st.unitsAcceptedInternal == 0); // U4 has no accept rule
 }
 
 void TestFileRoundTripAndRefusals(const BakedScene& b) {
@@ -589,7 +591,7 @@ void SmokeReport(const BakedScene& b) {
     const DirectionalVisibilityEnvelope env(b.bvh, b.scene.unitBoxes, b.set, b.scene.frame);
     std::vector<std::uint32_t> out(b.set.unitCount);
     std::uint32_t count = 0;
-    EnvelopeQueryStats st;
+    CullQueryStats st;
     std::uint64_t prunedInternal = 0, prunedTotal = 0, outTotal = 0, trueFront = 0, missedHeld = 0, evals = 0;
     std::uint64_t coneCulled = 0, coneAndEnvelope = 0, envelopeCulled = 0;
     std::vector<NormalCone> cones;
@@ -601,9 +603,9 @@ void SmokeReport(const BakedScene& b) {
         env.Query(AllPassFrustum(), eye, 0.0f, out, count, st);
         ++queries;
         prunedInternal += st.unitsPrunedInternal;
-        prunedTotal += st.unitsPrunedInternal + st.unitsPrunedLeafNode + st.unitsPrunedAtUnit;
+        prunedTotal += st.unitsPrunedInternal + st.unitsPrunedLeaf + st.unitsPrunedAtUnit;
         outTotal += count;
-        evals += st.envelopeEvals;
+        evals += std::uint64_t(st.nodeEvals) + st.unitEvals;
         std::vector<char> kept(b.set.unitCount, 0);
         for (std::uint32_t k = 0; k < count; ++k) kept[out[k]] = 1;
         for (std::uint32_t u = 0; u < b.set.unitCount; ++u) {

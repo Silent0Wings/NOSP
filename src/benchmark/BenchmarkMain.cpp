@@ -37,6 +37,7 @@
 // NOSP_BUILD_BENCHMARKS=ON compile.
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/neural/KnnConfidenceGate.hpp"
 #include "nosp/neural/OnnxRuntimeBridge.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
@@ -50,8 +51,11 @@
 #include "nosp/spatial/IndexiconAdapters.hpp"
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <random>
 #include <cstring>
 #include <numeric>
 #include <chrono>
@@ -787,6 +791,47 @@ void BM_BunnyLatency_Query(::benchmark::State& state) {
     state.counters["visible_per_pass"] = static_cast<double>(visible);
 }
 BENCHMARK(BM_BunnyLatency_Query)->Arg(0)->Arg(1)->Arg(2)->Unit(::benchmark::kMicrosecond);
+
+// knn-confidence-gate (idea 29, plan Stage 3 Item 3): one KnnConfidenceGate::Decide
+// at 4,096 keys, k = range(0). It reports the mean per call (and the max of 5
+// repetition means), NOT a p99: the plan's p99 < 5 us acceptance needs per-call
+// timing on top of this. SYNTHETIC keys and cost vectors: this times the data
+// structure, it is not a gate result.
+void BM_KnnConfidenceGateDecide(::benchmark::State& state) {
+    using namespace nosp::neural;
+    constexpr std::size_t kKeys = 4096;
+    std::mt19937 rng(29);
+    std::normal_distribution<float> gauss(0.0f, 1.0f);
+    std::uniform_real_distribution<float> uni(0.0f, 1.0f);
+    std::vector<PoseKey> keys(kKeys);
+    std::vector<std::array<float, kKnnGateCandidates>> costs(kKeys);
+    std::vector<float> sah(kKeys);
+    for (std::size_t i = 0; i < kKeys; ++i) {
+        const Vector3 p{ gauss(rng), gauss(rng), gauss(rng) };
+        keys[i] = MakePoseKey(Vector3{ p.x * (1.0f + uni(rng)), p.y, p.z }, Vector3{ 0.0f, 0.0f, 0.0f }, 1.0f);
+        for (float& c : costs[i]) c = 80.0f + 20.0f * uni(rng);
+        sah[i] = 100.0f;
+    }
+    const PoseKnnIndex index(keys);
+    KnnGateThresholds t;
+    t.k = static_cast<std::uint32_t>(state.range(0));
+    t.agreeMin = 0.9f;
+    t.marginMin = 0.2f;
+    t.distMax = 1.5f;
+    const KnnConfidenceGate gate(index, costs, sah, t);
+    std::array<KnnHit, kKnnGateMaxK> scratch{};
+    std::size_t q = 0, accepted = 0;
+    for (auto _ : state) {
+        const KnnGateDecision d = gate.Decide(keys[q], std::nullopt, scratch);
+        accepted += d.accept ? 1u : 0u;
+        ::benchmark::DoNotOptimize(d);
+        q = (q + 97) % kKeys;
+    }
+    state.counters["accepted"] = static_cast<double>(accepted);
+}
+BENCHMARK(BM_KnnConfidenceGateDecide)->Arg(3)->Arg(5)->Arg(8)->Unit(::benchmark::kMicrosecond)
+    ->Repetitions(5)
+    ->ComputeStatistics("max", [](const std::vector<double>& v) { return *std::max_element(v.begin(), v.end()); });
 
 } // namespace
 

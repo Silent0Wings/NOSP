@@ -38,7 +38,7 @@
    - **Never create `build-*` / `build_*` folders at the repository root.**
 
 7. **`.ignore/` (Documentation & Scratch Planning)**
-   - Reserved exclusively for local task tracking (`.ignore/todo/`), implementation plans (`.ignore/implementation/`), benchmark result exports (`.ignore/benchmark_results/`), workflow prompts (`.ignore/WORKFLOW_PROMPTS.md`), and system architecture specifications (`.ignore/architectural_solution.md`).
+   - Reserved exclusively for local task tracking (`.ignore/todo/`), implementation plans (`.ignore/implementation/`), benchmark result exports (`.ignore/benchmark_results/`), timestamped audit reports (`.ignore/audit/audit_<YYYY-MM-DD_HHMMSS>*.md`, see `.agents/audit_prompt.md`), workflow prompts (`.ignore/WORKFLOW_PROMPTS.md`), and system architecture specifications (`.ignore/architectural_solution.md`).
    - Do not place production C++ code or runtime assets inside `.ignore/`.
 
 ---

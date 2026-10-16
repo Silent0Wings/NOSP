@@ -2,9 +2,10 @@
 Idea 27, U4 stage `09_envelope` (gate G-U4): per-node SH directional visibility
 envelopes baked from the deployed conditional field.
 
-  nosp_svm_surface envelope --meshes <list> --field <trained field>
-                            --field-onnx <nosp_svm_surface.onnx> --views N --seed S
-                            --out <stage dir> [--smoke]
+  nosp_svm_surface envelope --meshes <list> --field-dir <trained fields>
+                            --views N --seed S --out <stage dir> [--smoke]
+
+(`--field-dir` reads DIR/<mesh>.nospfield, one trained field per mesh, as query and occluders do)
 
 bakes one `.nospenv` per mesh (icosphere level 4, held-out level 5) and writes
 `envelope_report.json` with, per mesh: the held-out violation rate, the P / S
@@ -66,13 +67,26 @@ def _verdict(ctx: Context, key: str) -> Optional[str]:
     return value if isinstance(value, str) else None
 
 
-def _field_paths(ctx: Context) -> List[Path]:
-    field = ctx.out.get("field_path") or ctx.out.get("field_params")
-    onnx = ctx.out.get("field_onnx") or ctx.out.get("onnx_path")
-    if not field or not onnx:
-        raise Incomplete("09_envelope needs the deployed field and its ONNX from 03_train/04_export "
-                         "(ctx.out['field_path'], ctx.out['field_onnx'])")
-    return [Path(field), Path(onnx)]
+def _exe(ctx: Context) -> Path:
+    """The binary run_flow.exe() resolved (NOSP_SVM_SURFACE_EXE, else build/bin), published by the phase."""
+    if ctx.out.get("svm_exe"):
+        return Path(ctx.out["svm_exe"])
+    return S.require_binary(TOOL, OWNER)
+
+
+def _json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise fc.StepFailed(f"cannot read {path}: {exc}") from exc
+
+
+def _field_dir(ctx: Context) -> Path:
+    field_dir = ctx.out.get("field_dir")
+    if not field_dir:
+        raise Incomplete("09_envelope needs one trained field per mesh (ctx.out['field_dir'] with "
+                         "<mesh>.nospfield from 04_export); the cap field copy is missing")
+    return Path(field_dir)
 
 
 def _rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -98,11 +112,11 @@ def envelope_stage(name: str = "envelope") -> Stage:
         if g2c != "PASS" and gu3 != "PASS":
             return {"gu4": {"verdict": "NOT_REACHED",
                             "detail": f"U4 needs a G2c PASS or a G-U3 PASS (G2c={g2c}, G-U3={gu3})"}}
-        exe = S.require_binary(TOOL, OWNER)
-        field, onnx = _field_paths(ctx)
+        exe = _exe(ctx)
+        field_dir = _field_dir(ctx)
         meshes = str(ctx.p.get("envelope_meshes", f"bunny,dragon_res4,{PRIMARY}"))
-        args = [exe, "envelope", "--meshes", meshes, "--field", field, "--field-onnx", onnx,
-                "--views", ctx.p.get("envelope_views", 256), "--seed", ctx.p.get("seed", 0),
+        args = [exe, "envelope", "--meshes", meshes, "--field-dir", field_dir, "--cluster", ctx.p["cluster"],
+                "--views", ctx.p.get("envelope_views", 256), "--seed", ctx.p["orbit_seed"],
                 "--out", ctx.stage_dir]
         if ctx.mode == "quick":
             args.append("--smoke")
@@ -110,10 +124,14 @@ def envelope_stage(name: str = "envelope") -> Stage:
         report_path = ctx.stage_dir / "envelope_report.json"
         if not report_path.is_file():
             raise Incomplete(f"{TOOL} envelope wrote no envelope_report.json")
-        rows = _rows(json.loads(report_path.read_text(encoding="utf-8")))
+        rows = _rows(_json(report_path))
+        if ctx.mode == "quick":
+            # A smoke run checks the plumbing only; it is never a G-U4 measurement (rule 5).
+            return {"gu4_rows": rows, "gu4_report": str(report_path),
+                    "gu4": {"verdict": "NOT_REACHED",
+                            "detail": "quick mode: smoke only, never a G-U4 measurement"}}
         required_rows = [r for r in rows if r["unit"] in REQUIRED]
-        quality = GU4_SPEC.evaluate(required_rows,
-                                    expected=None if ctx.mode == "full" else len(required_rows))
+        quality = GU4_SPEC.evaluate(required_rows, expected=None)
         timing = GU4_TIME_SPEC.evaluate([r for r in rows if r["unit"] == PRIMARY], expected=1)
         verdict = "PASS" if quality.verdict == "PASS" and timing.verdict == "PASS" else "FAIL"
         return {"gu4_rows": rows,

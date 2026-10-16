@@ -46,6 +46,7 @@ Plan: `.ignore/implementation/plan_svm_curved_occlusion_split.md` §4.8, Stage 1
 
 1. **The bound is exact where it is promised, and generalises well:** 0 violations on bake directions, and 0.0155 % on held-out directions, about 6× under the proposed 0.1 % bar.
 2. **Looseness is the risk, not correctness.** With order-3 SH and an ω bandwidth of 0.35, ε averages about 0.47, so the envelope keeps 1.63× the field's front set. On the real field this shows up as a positive `fidelity_dS_pp` (fewer triangles skipped) and could fail the 0.5 pp fidelity bar. If it does, the levers are a higher SH order (25 coefficients at order 4), a per-band split, or a lower σ_ω in the field. The `--bake-level` and SH order are the knobs to sweep before G-U4.
+   *Note (2026-10-16): the `fidelity_dS_pp` figures in this finding are pre-2026-10-16 S_all semantics (triangle units); the key now reports S_ff in cluster units.*
 3. **Normal-cone correction.** The widely used sphere-corrected cone test `axis·(c − e) ≥ cutoff·|c − e| + r` is not strictly conservative. `NormalConeBackfacing` uses `+ r·(1 + cutoff)`, which is, and the property test checks it on every culled pair.
 
 ## Not reached

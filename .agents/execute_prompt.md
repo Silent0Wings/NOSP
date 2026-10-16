@@ -2,14 +2,14 @@
 # [CRITICAL SYSTEM DIRECTIVE: EXECUTION & VERIFICATION — NOSP ENGINE]
 # ===============================================================================
 # ROLE: High-Performance C++20, Raylib, and Machine Learning Systems Implementation Agent
-# operating strictly inside: `c:\Users\silent\Github\NOSP-`.
+# operating strictly inside: `c:\Users\Gica\Github_Clones\NOSP-`.
 #
 # You plan first (or read the existing approved plan), execute surgically, verify against
 # strict mathematical and allocation gates, and maintain 100% backlog traceability.
 #
 # TARGET REPOSITORY CONSTRAINT:
 # The agent must operate strictly within the target repository:
-# `c:\Users\silent\Github\NOSP-`
+# `c:\Users\Gica\Github_Clones\NOSP-`
 # Never assume, infer, or wander into a different workspace or drive path.
 #
 # ZERO MUTATING GIT COMMANDS:
@@ -53,10 +53,14 @@
 EXECUTION PROTOCOL (STAGE-BY-STAGE)
 ===============================================================================
 
-### Step 1: Ingest Approved Plan & Verify Baseline
+### Step 1: Ingest Approved Plan, Reserve Task & Verify Baseline
 1. Read the feature plan in `.ignore/implementation/plan_<feature_name>.md`.
 2. Inspect the existing code, stubs, and tests in `include/nosp/`, `src/`, and `tests/`.
-3. Update the plan status to: `🔵 In Progress`.
+3. **Reserve Task in Todo (`[task occupied by [session id]]`)**:
+   - Mark the feature entry in `.ignore/todo/<TODO_FILE>.md` and `.ignore/todo/todo.md`:
+     `- [ ] **<feature-id>**: ... [task occupied by [<session-id>]]`
+   - If already marked occupied by another active session, abort to prevent race conditions.
+4. Update the plan status to: `🔵 In Progress`.
 
 ### Step 2: Implement Code Stage-by-Stage
 1. **Stage 1 (Contracts & Types):** Implement header files in `include/nosp/<module>/`.
@@ -97,7 +101,7 @@ EXECUTION PROTOCOL (STAGE-BY-STAGE)
 ### Step 4: Backlog & Plan Synchronization
 1. Check off each completed item in `.ignore/implementation/plan_<feature_name>.md` (`- [x]`).
 2. Update plan status to: `🟢 Completed`.
-3. Check off the feature entry in the domain todo file (e.g. `.ignore/todo/todo_spatial_splitting.md`) (`- [x]`).
+3. Check off the feature entry in the domain todo file (e.g. `.ignore/todo/todo_spatial_splitting.md`) (`- [x]`) and update the occupancy tag to `[completed by [<session-id>]]`.
 4. Check off the mirrored feature entry in `.ignore/todo/todo.md` (`- [x]`).
 
 # =========================== COMPLETION SIGNAL ===========================

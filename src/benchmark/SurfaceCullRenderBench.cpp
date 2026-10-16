@@ -418,7 +418,7 @@ int RunSurfaceCullBench(int argc, char** argv, int acLineStatus) {
                         drawClusters(n, cam);
                     } else {
                         field->Coefficients(cam.position, theta);
-                        PrunedQueryStats st;
+                        CullQueryStats st;
                         query->Query(fr, cam.position, theta, params.tau, ids, n, st);
                         drawClusters(n, cam);
                     }

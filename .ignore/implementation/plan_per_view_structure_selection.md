@@ -2,7 +2,7 @@
 
 **Feature Name:** `per-view-structure-selection`
 **Playground folder:** `playground/14_per_view_structure_selection/`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟢 Implemented 2026-10-16 (built + unit-tested; NOT run — full run pending the `run-playground-14` todo). Decisions taken while implementing: the NOSP-oracle row is a measured REFERENCE, never a winner (not cacheable); the uniform grid is a multi-cell ray-tracing grid at the backend's cell size traced by a counted DDA (not the sparse-hash layout); vendored exports are traced by the common kernel (axis 0), never reported as native traversal cost; octree and kdtree stay Uncounted.
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, section C (entry `per-view-structure-selection`); mirrored in `.ignore/todo/todo_spatial_splitting.md`
 **Category name in `nosp_collect`:** `structures` (alias `algorithms`); see `plan_collection_campaign_runner.md`
 **Depends on:** `split-family-registry` (the NOSP-oracle entrant reuses the best family plane); `bunny-ground-truth-dataset` (provenance)

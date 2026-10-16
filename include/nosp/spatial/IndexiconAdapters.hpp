@@ -80,6 +80,9 @@ public:
 
 private:
     std::shared_ptr<detail::IndexiconRTreeState> state_;
+
+    /// Read-only node export (VendoredExporters.hpp, defined in IndexiconAdapters.cpp).
+    friend ExportResult ExportRTree(const IndexiconRTreeMBRIndex& index, CountedTree& out);
 };
 
 } // namespace nosp::spatial

@@ -1,0 +1,38 @@
+# Idea 31 (knn-cross-mesh-transfer) gate and transfer settings.
+#
+# NOTE: the thresholds below (eta 0.20, cost ratio 1.05) are copied from idea 17
+# (17_cross_mesh_generalization) for comparability (owner decision D5, 2026-10-11).
+# This is NOT the same gate: idea 17 decides one run-level row (mean LOMO mean eta
+# >= 0.20). Idea 31 decides per held-out mesh: pooled eta >= 0.20 AND cost ratio
+# <= 1.05 on every fold (plan Stage 0 Item 1, the frozen gate).
+#
+# This file documents the settings. The flow (scripts/run_flow.py) declares the same
+# values in code (GATE_SPEC, Params) and does not read this file, so the gate cannot
+# be moved by editing YAML. If you change a value here, change run_flow.py too and
+# re-declare the gate in README.md before any full run (rule 4).
+
+gate:
+  text: "Zero-shot kNN transfer: pooled eta >= 0.20 and cost ratio <= 1.05 for every held-out mesh of the 5 LOMO folds"
+  quantifier: every
+  unit: held-out mesh
+  quantifier_phrase: "for every held-out mesh of the 5 LOMO folds"
+  criteria:
+    - {metric: eta_pooled, op: ">=", threshold: 0.20}
+    - {metric: cost_ratio, op: "<=", threshold: 1.05}
+  min_units: 5                # the 5 LOMO folds, in every mode (quick passes expected=5 too)
+  model_scored: true          # kNN index identity recorded per fold (model_sha256)
+  min_seeds_full: 1
+  baseline: "training-majority constant bin (and SAH: eta = 0)"
+
+transfer:
+  k_mesh: 2                   # nearest training meshes (quick dragon check uses 1: one pool mesh)
+  k: 5                        # nearest poses inside the pooled index
+  eps: 0.001                  # w_m = 1 / (eps + d_m)
+  few_shot: [8, 16, 32]       # full; measured held-out views added to the index (reported, not gated). quick: [8, 16]
+  seed: 1337
+
+datasets:
+  full: {views: 80, rays: 32}
+  quick: {views: 20, rays: 16}   # quick few_shot is [8, 16]: 20 views cannot hold m = 32
+  reuse: "playground/_cache/datasets: idea 17 names reused only when mesh_sha256 matches; never overwritten (idea-31 names carry the suffix _idea31)"
+rejected_bins: "a non-finite measured cost falls back to the SAH cost (eta = 0) and is counted in rejected_fallbacks"

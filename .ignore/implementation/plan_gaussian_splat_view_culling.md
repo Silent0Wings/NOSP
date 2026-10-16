@@ -1,8 +1,8 @@
 # Implementation Plan: Gaussian Splat View-Conditioned Depth Culling (NOSP-GS)
 
 **Feature Name:** `gaussian-splat-view-culling`
-**Plan Status:** 🟡 Planned. Revision 2 (2026-10-14): two MIT donor repositories vendored and audited (§2.3, §3.1), the PLY loader is specified from them (Stage 4), and a projection-convention test was added (Stage 3).
-**Playground:** `playground/18_gaussian_splat_view_culling/` (governed by `playground/PLAYGROUND_RULES.md`, rule 9 from day one)
+**Plan Status:** 🟢 Implemented 2026-10-16 (build + audit + unit tests; session 08cd5678). **Not yet run:** the G1/G2/G3 flow is the high-priority todo `splat-idea33-full-run`. Revision 2 (2026-10-14): two MIT donor repositories audited (§2.3, §3.1), PLY loader specified (Stage 4), projection-convention test added (Stage 3).
+**Playground:** `playground/33_gaussian_splat_view_culling/` (renumbered from 18, which is taken) (governed by `playground/PLAYGROUND_RULES.md`, rule 9 from day one)
 **Target Files:**
 - `include/nosp/render/SplatCloud.hpp`, `src/render/SplatCloud.cpp` (new: splat storage + mesh-derived splat builder)
 - `include/nosp/render/SplatRasterizerRef.hpp`, `src/render/SplatRasterizerRef.cpp` (new: headless CPU reference rasterizer with work counters)
@@ -333,3 +333,31 @@ Missing build or venv → exit 2; missing torch → INCOMPLETE (exit 3), never r
 - **Thresholds:** the 40 dB floor, 25% headroom and η ≥ 0.70 are proposals. Confirm them before the full run.
 - **Follow-up if G1 passes:** `gaussian-splat-depth-slabs`. Predict view-dependent non-overlapping depth slabs; sort within slabs only; measure the reduction in sort work (counted radix passes). Slab overlap from 3σ extents must be resolved by assigning each splat to its zNear slab and proving composite equivalence against the global sort.
 - **Follow-up if G2 passes:** GPU path (GL 4.3 SSBO plus compute; rules out macOS), with the cutoff applied in a compute pre-pass. The starting layout is the Maya plugin's `depth.comp` + `sort.comp` (bitonic, MIT). The cutoff becomes a compaction step between depth-key generation and the sort, so culled splats never reach the sort. The donor pads to a power of two (`GaussianRenderer.cpp:63-64, 89-90`; padding indices point at splat 0). Before reuse, verify that the padding depth keys always sort behind real splats and are never drawn.
+
+---
+
+## 7. Execution Log
+
+### 2026-10-16: implementation pass (session 08cd5678; build-only, nothing collected or trained)
+
+- **Landed:** every target file in the header list, plus `include/nosp/render/SplatPly.hpp`. The playground is `playground/33_gaussian_splat_view_culling/`. CMake gained four CTest suites (`splat_cloud`, `splat_rasterizer`, `splat_oracle`, `splat_ply`, all `RUN_SERIAL`), the tool `nosp_splat_datagen` (in `bin/`), and the example `nosp_splat_viewer_demo` (Render Engine). `DEPENDENCIES.md` / `REFERENCES.md` were corrected per §6: the Raylib demo is marked "no licence", and both MIT donors are listed.
+- **Verification:**
+  - Release build in `build-variants/splat33` is `/W4` clean.
+  - `splat_cloud`: 81/81 checks.
+  - `splat_ply`: 251/251 checks.
+  - `splat_rasterizer`: 10066/10066 checks, 17.7 s. Includes 0 allocations over 100 renders at 50k splats, and 100 % `BruteForceIndex` parity over 256 poses (1,256 splats near-rejected).
+  - `splat_oracle`: 40321/40321 checks, 2.9 s.
+  - Smoke runs: datagen generate and `--eval` on 2 views; `nosp_splat_viewer_demo --smoke 30` → SMOKE OK.
+  - The rule-9 lint is clean, and the integrity lint shows no idea-33 findings.
+- **Projection convention (§3.1 finding 1, settled):**
+  - The shipped `detail::ProjectSplatCov2D` matches the finite-difference `J W Σ Wᵀ Jᵀ` on 10,000/10,000 seeded splats (worst relative Frobenius error 8.7e-9).
+  - The splatview form matches on 10,000/10,000.
+  - The Maya plugin form, transcribed literally, matches on only 66/10,000. Its 2×2 block has no perspective term, so this is a transposition in `gaussian.vert`, not a misreading.
+  - Nothing was filed upstream (owner decision).
+- **Deviations from this plan (from the opus conformity audit, REVISE: 3 major + 9 minor, all fixed):**
+  1. `splat_dataset.csv` also stores the absolute cutoffs `z_scalar` and `z_grid_00..63`. Eval replays the oracle from these, and `DenormalizeCutoff` is conservative (never below the `z` that produced `t`). The reason: the `t` round trip could land a few ULPs nearer than the station and drop that station's own splat.
+  2. **Grid oracle.** Cells with no visible content in the full render keep the scalar cutoff, so grid ⊇ scalar still holds and no render is spent on them. Covered cells are found by bisection over the stations, which assumes PSNR is monotone in one cell's cutoff. If the final whole-image check fails, the grid falls back to the scalar (`SplatOracleResult::gridFellBackToScalar`). The plan's "greedy over the same stations" walk was up to 64×64 renders per view.
+  3. **Viewer.** The conic is drawn as a screen-space quad from the CPU eigen-axes (rlgl `RL_QUADS` + texcoords) instead of through `rlNormal3f`. The oracle runs only at startup and on `O`, the one allocating action; the per-frame path does not allocate.
+  4. **B1.** `b1_ring` in `--eval` is the previous held-out prediction row. Fibonacci-adjacent view ids are not spatial neighbours, so this baseline is teleport-like and G3 is gated on `b1_teleport` only. A smooth ring-path B1 is a recorded follow-up.
+  5. **Trainer margin.** The trainer adds the conformal margin, giving `clamp(sigmoid + δ, 0, 1)`, because a larger `t` is a farther and therefore safer cutoff. Stage 2 Item 7 wrote this as `t − δ`; that matches the safety intent only under the opposite sign convention.
+- **Next:** `splat-idea33-full-run` (high priority): run `--quick`, then `--full` with owner approval and threshold confirmation.

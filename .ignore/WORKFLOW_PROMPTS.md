@@ -45,20 +45,21 @@ Target Code Paths: <TARGET_CODE_PATHS> (e.g. `src/camera/OrbitRig.cpp`, `include
 
 Execution Protocol:
 1. Read `.ignore/implementation/plan_<FEATURE_NAME>.md` thoroughly.
-2. Update the plan status to: 🔵 In Progress.
-3. Implement the required code stage-by-stage:
+2. Claim and reserve the task: Add `[task occupied by [<session-id>]]` to the todo entry.
+3. Update the plan status to: 🔵 In Progress.
+4. Implement the required code stage-by-stage:
    - Strictly follow the classes, data schemas, and algorithms defined in the plan.
    - Ensure clean, production-grade C++20 code with zero compiler/linter warnings.
    - Guarantee zero dynamic heap allocations in per-frame update, query, or render loops.
    - Encapsulate native and Raylib resources using RAII.
-4. Execute verification checks:
+5. Execute verification checks:
    - Compile via CMake (`cmake --build build --config Release`).
    - Run unit tests or Google Benchmark microbenchmarks.
    - Verify that mathematical bounds and acceptance criteria are satisfied.
-5. Update documentation:
+6. Update documentation:
    - Check off each completed item in `.ignore/implementation/plan_<FEATURE_NAME>.md` (`- [x]`).
    - Change plan status to: 🟢 Completed.
-   - Check off the feature entry in `.ignore/todo/<TODO_FILE>.md` and the master `.ignore/todo/todo.md` (`- [x]`).
+   - Check off the feature entry in `.ignore/todo/<TODO_FILE>.md` and the master `.ignore/todo/todo.md` (`- [x]`) and update tag to `[completed by [<session-id>]]`.
 ```
 
 ---
@@ -110,7 +111,10 @@ All entries in `.ignore/todo/todo.md` and sub-category files must adhere to this
    - The todo checkbox remains unchecked: `- [ ]`.
    - The plan status is marked: `🟡 Planned`.
 
-2. **State 2: Execution (`🔵 In Progress`)**
+2. **State 2: Execution & Task Occupancy (`🔵 In Progress`)**
+   - **Task Reservation Protocol (`[task occupied by [session id]]`)**: Before writing code, the claiming agent MUST mark the entry in the todo file:
+     `- [ ] **<component>**: ... [task occupied by [<session-id>]]`
+   - If an entry already contains `[task occupied by [session ...]]`, other concurrent sessions must skip it.
    - Development starts.
    - Plan status transitions to `🔵 In Progress`.
    - Code is written in the designated source target paths (`include/nosp/...`, `src/...`, or `tools/training/...`).
@@ -123,5 +127,27 @@ All entries in `.ignore/todo/todo.md` and sub-category files must adhere to this
 4. **State 4: Completion (`🟢 Completed`)**
    - The plan items are checked off: `- [x]`.
    - Plan status transitions to `🟢 Completed`.
-   - The corresponding todo entry in the sub-category file (e.g. `.ignore/todo/todo_camera_rig.md`) is marked complete: `- [x]`.
+   - The corresponding todo entry in the sub-category file (e.g. `.ignore/todo/todo_camera_rig.md`) is marked complete: `- [x]` and the reservation updated: `[completed by [<session-id>]]`.
    - The master tracker `.ignore/todo/todo.md` is updated to `- [x]`.
+
+---
+
+## 4. Multi-Agent Parallel Delegation Prompt Template (`.agents/parallel_prompt.md`)
+
+Use `.agents/parallel_prompt.md` to instruct the orchestrator to decompose a large goal into isolated parallel worker sub-tasks and an independent auditor:
+
+```markdown
+Role: Master Orchestrator
+Workers: 1..N Worker Sub-Agents (Model: haiku 5.5 medium)
+Auditor: 1 Auditor + Conformity Agent (Model: opus 5.5 medium)
+Build Authority: MAIN SESSION EXCLUSIVE (Sub-agents strictly forbidden from building/running).
+Git Policy: ABSOLUTE BAN ON `git push` AND `git commit` (Code remains as working copy diffs; commits and pushes are strictly reserved for the human user).
+Protocol:
+1. Decompose goal into disjoint P0/P1 sub-tasks with strict Exclusive File Ownership.
+2. Claim and reserve tasks in todo with `[task occupied by [session id]]`.
+3. Dispatch workers (haiku 5.5 medium) to edit only assigned files (NO BUILDS).
+4. Gather completed deliverables.
+5. Dispatch Auditor (opus 5.5 medium) to certify zero-allocation, RAII, and NOSP invariants.
+6. Main session compiles via CMake and executes CTest suites.
+7. Mark todo entries `[completed by [session id]]` and synchronize backlog.
+```

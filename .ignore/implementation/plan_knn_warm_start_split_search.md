@@ -1,7 +1,7 @@
 # Plan: kNN warm-start split search (neighbour planes narrow the optimal-slice sweep)
 
 **Feature Name:** `knn-warm-start-split-search`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🔵 Code complete, not run (2026-10-16, session 55ab5ad8-d802-4845-9a3b-9674bed251a4): built, unit-tested, audited (opus conformity audit, REVISE → fixed); data collection / full run pending owner gate confirmation (the second split is decided: D6, spatial cap holdout, implemented) (`knn-ws-run-and-validate` in `todo.md`). Deviations: `PoseKnnIndex` reused from idea 29 (brute force at every size); `EvaluateMasked` takes the cached-rays signature of `EvaluateViewpointWithCachedRays` plus the mask and sweeps the axis family only (view-depth fields stay default); `EvaluationResult::evaluatedCount` added (153 on the full sweep); `BuildCandidateWindow` returns the set count and takes an optional `globalTop` span; global-top-m is not padded past the distinct pool winners (C++ and offline agree); the timed full-sweep reference is the axis-only 153-candidate sweep (`EvaluateMasked` with a full mask), the collector's full evaluation runs untimed for record parity; tool smoke (5 held-out poses of the cached v1000, not a verdict): parity_mismatches = 0.
 **Playground:** `playground/28_knn_warm_start_split_search/` (governed by `playground/PLAYGROUND_RULES.md`, rule 9 from day one)
 **Family:** kNN variant B of the onion kNN set (A `onion-knn-prototype-solver` lookup · **B warm-start** · C `knn-confidence-gate` · D `knn-active-labelling` · E `knn-cross-mesh-transfer`). Independent entry: it does not need A, C, D or E to land.
 **Target Files:**
@@ -25,6 +25,7 @@
 | D2 | Similarity follows the onion kNN set: outcome space (ρ ≥ 0.97 against the measured cost vector), labels = discrete plane bin (axis × offset index of the 153-candidate sweep). |
 | D3 | Independent backlog entry and playground idea 28. |
 | D4 | The gate is decided on **non-flat** held-out views only (headroom > ε_flat = 0.5 %); all-view numbers are reported beside it. |
+| D6 (2026-10-16) | The second gate split is a **spatial cap holdout** (`--holdout-cap 30 --cap-axis 0,0,1`: poses within the cap are queries and are excluded from the index), replacing `held_out_seed`, which was void because the datagen seed does not change the poses. |
 | D5 | The **multi-shell** dataset (shells `0.4,1,4`) is primary for full runs; the cached single-radius v1000 serves only quick runs and the pre-plan probe. |
 
 ## 1. Problem statement and scope
@@ -101,7 +102,7 @@ Masked evaluator: `EvaluationResult OptimalSliceEvaluator::EvaluateMasked(..., s
 
 ### Stage 0: Gate freeze (owner confirms before the first full run)
 - **Item 1:** `configs/gate.yaml`. Proposed gate: *"for every seed × held-out split of the multi-shell dataset, the 3-NN window at the frozen W evaluates ≤ 15 % of candidates on average, keeps ρ ≥ 0.97 on ≥ 95 % of non-flat held-out poses, and beats global-top-m at the same budget by ≥ 10 pp; the masked C++ labeller is ≥ 4× faster (p50 wall time per pose) than the full sweep."* W is chosen on the training fold only (the smallest W with ≥ 95 % on training-fold leave-one-out), then frozen.
-- **Item 2:** units = 3 datagen seeds (1337, 7331, 9101) × 2 splits (interleaved 10 %, held-out seed). `GateSpec(quantifier="every", unit="seed x split", min_units=6, baseline="global-top-m at equal budget", baseline_nested=False, model_scored=False)`.
+- **Item 2:** units = 3 datagen seeds (1337, 7331, 9101) × 2 splits (interleaved 10 %, spatial cap holdout D6). `GateSpec(quantifier="every", unit="seed x split", min_units=6, baseline="global-top-m at equal budget", baseline_nested=False, model_scored=False)`.
 
 ### Stage 1: Header contracts
 - **Item 1:** `PoseKnnIndex` (§4.2), with brute force + KD-tree behind one interface.

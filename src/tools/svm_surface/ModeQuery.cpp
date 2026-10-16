@@ -6,7 +6,10 @@
 //   nosp_svm_surface query --meshes bunny,dragon_res4,dragon_res1
 //                          (--field FILE | --field-dir DIR)   [DIR/<mesh>.nospfield]
 //                          [--views 256] [--seed 0] [--taus frozen,q25,q75]
-//                          [--reps 15] [--weight-set 0] --out DIR [--smoke]
+//                          [--reps 15] [--weight-set 0] [--cluster 64]
+//                          --out DIR [--smoke]
+//
+// `--cluster N` = triangles per cluster (default 64, as in ModeEnvelope/ModeLabels).
 //
 // Per mesh, over `views` Fibonacci + repulsion orbit poses (OrbitRig, relaxSeed
 // = seed) and every requested tau (`frozen` = the field file's tau, `qNN` = the
@@ -79,6 +82,7 @@ struct QueryArgs {
     std::uint64_t seed = 0;
     std::uint32_t reps = 15;
     std::size_t weightSet = 0;
+    std::uint32_t clusterSize = 64; ///< triangles per cluster (ModeLabels --cluster)
     bool smoke = false;
     bool smokeSyntheticField = false; ///< smoke only: plumbing check, never a measurement
 };
@@ -100,7 +104,7 @@ int Usage(const char* why) {
     std::fprintf(stderr,
                  "nosp_svm_surface query: %s\n"
                  "usage: nosp_svm_surface query --meshes a,b (--field FILE | --field-dir DIR) --out DIR\n"
-                 "       [--views N] [--seed S] [--taus frozen,q25,q75] [--reps R] [--weight-set K] [--smoke]\n",
+                 "       [--views N] [--seed S] [--taus frozen,q25,q75] [--reps R] [--weight-set K] [--cluster N] [--smoke]\n",
                  why);
     return kExitUsage;
 }
@@ -126,6 +130,7 @@ bool ParseArgs(int argc, char** argv, QueryArgs& a, std::string& err) {
         else if (k == "--seed") a.seed = std::strtoull(v.c_str(), nullptr, 10);
         else if (k == "--reps") a.reps = static_cast<std::uint32_t>(std::strtoul(v.c_str(), nullptr, 10));
         else if (k == "--weight-set") a.weightSet = static_cast<std::size_t>(std::strtoul(v.c_str(), nullptr, 10));
+        else if (k == "--cluster") a.clusterSize = static_cast<std::uint32_t>(std::max(1UL, std::strtoul(v.c_str(), nullptr, 10)));
         else { err = "unknown argument " + k; return false; }
     }
     if (a.meshes.empty()) { err = "--meshes is required"; return false; }
@@ -261,11 +266,14 @@ struct MeshReport {
     std::size_t triangles = 0, clusters = 0, nodes = 0;
     std::uint32_t D = 0, views = 0;
     float lipschitz = 0.0f;
-    std::uint64_t queries = 0, setMismatches = 0, exactMismatches = 0, tieBand = 0, overflows = 0;
+    std::uint64_t queries = 0, setMismatches = 0, exactMismatches = 0, tieBand = 0;
     double flatMs = 0.0, prunedMs = 0.0, prunedDevMs = 0.0, maskedMs = 0.0;
     double internalResolveFraction = 0.0, internalResolveFractionDev = 0.0;
-    double evalsPruned = 0.0, evalsPrunedDev = 0.0, evalsFlat = 0.0;
+    double evalsFlat = 0.0;
     double binnedDisagreement = 0.0;
+    CullQueryTotals pruned;         ///< Lipschitz pruned query, summed over the (view, tau) queries
+    CullQueryTotals prunedDev;      ///< NodeDeviation pruned query, over the same queries
+    std::uint64_t frustumUnits = 0; ///< frustum-passing clusters summed over the same queries
     std::vector<BoundTightnessLevel> tightness;    ///< Lipschitz (plan §4.6)
     std::vector<BoundTightnessLevel> tightnessDev; ///< NodeDeviation (context)
 };
@@ -345,7 +353,7 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
     }
 
     const std::vector<spatial::Triangle>& tris = mesh.mesh.triangles;
-    const TriangleClusterSet cs = TriangleClusterSet::Build(tris);
+    const TriangleClusterSet cs = TriangleClusterSet::Build(tris, { a.clusterSize });
     const std::vector<Vector3> centroids = cs.Centroids();
     const ConditionalSurfaceField field(params, centroids);
     SurfacePrunedQuery q(cs, field, a.weightSet); // bound kind toggled per arm below
@@ -375,8 +383,7 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
     std::vector<double> flatTimes, prunedTimes, prunedDevTimes, maskedTimes, disagreements;
     std::vector<double> perViewFlat, perViewPruned, perViewPrunedDev, perViewMasked;
     std::vector<std::uint8_t> inLive(nc);
-    std::uint64_t frustumClusters = 0, resolvedAbove = 0, resolvedAboveDev = 0;
-    std::uint64_t evalsPruned = 0, evalsPrunedDev = 0, evalsFlat = 0;
+    std::uint64_t frustumClusters = 0, evalsFlat = 0;
 
     // U2b masks at the median orbit radius.
     const std::vector<Vector3> bins = BinDirections();
@@ -423,13 +430,11 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
             ++rep.queries;
 
             std::uint32_t n = 0, nMine = 0, nU1 = 0;
-            PrunedQueryStats st;
+            CullQueryStats st;
             q.SetBoundKind(BoundKind::Lipschitz);
             q.Query(fr, eye, theta, tau, out, n, st);
             q.QueryFlat(fr, eye, theta, tau, flatMine, nMine);
-            rep.overflows += st.stackOverflows;
-            resolvedAbove += st.clustersResolvedAbove;
-            evalsPruned += st.surfaceEvals;
+            rep.pruned.Add(st);
 
             std::vector<std::uint32_t> a1(out.begin(), out.begin() + n), a2(flatMine.begin(), flatMine.begin() + nMine);
             std::sort(a1.begin(), a1.end());
@@ -439,16 +444,14 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
             // NodeDeviation arm: the identical set is required as well.
             {
                 std::uint32_t nd = 0;
-                PrunedQueryStats sd;
+                CullQueryStats sd;
                 q.SetBoundKind(BoundKind::NodeDeviation);
                 q.Query(fr, eye, theta, tau, flatU1, nd, sd);
                 q.SetBoundKind(BoundKind::Lipschitz);
                 std::vector<std::uint32_t> a3(flatU1.begin(), flatU1.begin() + nd);
                 std::sort(a3.begin(), a3.end());
                 if (a3 != a2) ++rep.exactMismatches;
-                rep.overflows += sd.stackOverflows;
-                resolvedAboveDev += sd.clustersResolvedAbove;
-                evalsPrunedDev += std::uint64_t(sd.surfaceEvals) + sd.boundEvals;
+                rep.prunedDev.Add(sd);
             }
 
             std::fill(inLive.begin(), inLive.end(), 0);
@@ -471,7 +474,7 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
                 const Vector3 dir{ eye.x - c.x, eye.y - c.y, eye.z - c.z };
                 const auto& mask = masks[NearestBin(bins, dir)];
                 std::uint32_t nm = 0;
-                PrunedQueryStats stm;
+                CullQueryStats stm;
                 q.QueryMasked(fr, mask, masked, nm, stm);
                 std::uint32_t diff = 0;
                 for (std::uint32_t k = 0; k < nm; ++k) diff += inLive[masked[k]] ? 0u : 1u;
@@ -495,7 +498,7 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
                 auto t2 = Clock::now();
                 const auto& mask = masks[NearestBin(bins, { eye.x - c.x, eye.y - c.y, eye.z - c.z })];
                 std::uint32_t nm = 0;
-                PrunedQueryStats stm;
+                CullQueryStats stm;
                 q.QueryMasked(fr, mask, masked, nm, stm);
                 auto t3 = Clock::now();
                 q.SetBoundKind(BoundKind::NodeDeviation);
@@ -532,13 +535,36 @@ int MeasureMesh(const QueryArgs& a, const std::string& name, const fs::path& out
     rep.prunedMs = Median(prunedTimes);
     rep.prunedDevMs = Median(prunedDevTimes);
     rep.maskedMs = Median(maskedTimes);
-    rep.internalResolveFraction = frustumClusters ? double(resolvedAbove) / double(frustumClusters) : 0.0;
-    rep.internalResolveFractionDev = frustumClusters ? double(resolvedAboveDev) / double(frustumClusters) : 0.0;
-    rep.evalsPruned = rep.queries ? double(evalsPruned) / double(rep.queries) : 0.0;
-    rep.evalsPrunedDev = rep.queries ? double(evalsPrunedDev) / double(rep.queries) : 0.0;
+    rep.frustumUnits = frustumClusters;
+    rep.internalResolveFraction =
+        frustumClusters ? double(rep.pruned.UnitsResolvedAbove()) / double(frustumClusters) : 0.0;
+    rep.internalResolveFractionDev =
+        frustumClusters ? double(rep.prunedDev.UnitsResolvedAbove()) / double(frustumClusters) : 0.0;
     rep.evalsFlat = rep.queries ? double(evalsFlat) / double(rep.queries) : 0.0;
     rep.binnedDisagreement = Median(validDis);
     return kExitOk;
+}
+
+/// Shared cull counters, with the same keys as the envelope report (ModeEnvelope.cpp): per-query
+/// means over \p queries plus two ratios. Writes ", \"key\": value" fragments; the caller closes the object.
+void WriteSharedCullKeys(std::FILE* js, const CullQueryTotals& s, std::uint64_t queries, std::uint64_t frustumUnits,
+                         std::uint64_t truncatedQueries, std::uint64_t stackOverflows) {
+    const double q = queries ? double(queries) : 0.0;
+    const auto perQuery = [q](std::uint64_t v) { return q > 0.0 ? double(v) / q : 0.0; };
+    const std::uint64_t pruned = std::uint64_t(s.unitsPrunedInternal) + s.unitsPrunedLeaf + s.unitsPrunedAtUnit;
+    std::fprintf(js, ", \"nodes_visited_per_query\": %.6g, \"node_evals_per_query\": %.6g, "
+                     "\"unit_evals_per_query\": %.6g, \"bound_evals_per_query\": %.6g, "
+                     "\"subtrees_pruned_per_query\": %.6g, \"subtrees_accepted_per_query\": %.6g, "
+                     "\"units_pruned_internal_per_query\": %.6g, \"units_accepted_internal_per_query\": %.6g, "
+                     "\"units_pruned_leaf_per_query\": %.6g, \"units_pruned_at_unit_per_query\": %.6g, "
+                     "\"units_out_per_query\": %.6g, \"stack_overflows\": %llu, \"truncated_queries\": %llu, "
+                     "\"internal_prune_share\": %.6g, \"internal_resolve_fraction\": %.6g",
+                 perQuery(s.nodesVisited), perQuery(s.nodeEvals), perQuery(s.unitEvals), perQuery(s.boundEvals),
+                 perQuery(s.subtreesPruned), perQuery(s.subtreesAccepted), perQuery(s.unitsPrunedInternal),
+                 perQuery(s.unitsAcceptedInternal), perQuery(s.unitsPrunedLeaf), perQuery(s.unitsPrunedAtUnit),
+                 perQuery(s.unitsOut), (unsigned long long)stackOverflows, (unsigned long long)truncatedQueries,
+                 pruned ? double(s.unitsPrunedInternal) / double(pruned) : 0.0,
+                 frustumUnits ? double(s.UnitsResolvedAbove()) / double(frustumUnits) : 0.0);
 }
 
 int RunQuery(int argc, char** argv) {
@@ -596,20 +622,28 @@ int RunQuery(int argc, char** argv) {
                  (unsigned long long)a.seed, ac, elapsed, a.reps);
     for (std::size_t i = 0; i < reports.size(); ++i) {
         const auto& r = reports[i];
+        // Per-query evals: Lipschitz = node + unit evals; NodeDeviation adds its extra bound dot products.
+        const double qn = r.queries ? double(r.queries) : 0.0;
+        const double evalsPruned =
+            qn > 0.0 ? double(r.pruned.nodeEvals + r.pruned.unitEvals) / qn : 0.0;
+        const double evalsPrunedDev =
+            qn > 0.0 ? double(r.prunedDev.nodeEvals + r.prunedDev.unitEvals + r.prunedDev.boundEvals) / qn : 0.0;
         std::fprintf(js, "    {\"name\": \"%s\", \"triangles\": %zu, \"clusters\": %zu, \"nodes\": %zu, \"D\": %u, "
                          "\"lipschitz\": %.6g, \"views\": %u, \"queries\": %llu, \"set_mismatches\": %llu, "
-                         "\"pruned_vs_flat_exact_mismatches\": %llu, \"tie_band_clusters\": %llu, \"stack_overflows\": %llu, "
+                         "\"pruned_vs_flat_exact_mismatches\": %llu, \"tie_band_clusters\": %llu, "
                          "\"flat_ms_median\": %.6g, \"pruned_ms_median\": %.6g, \"pruned_dev_ms_median\": %.6g, "
-                         "\"masked_ms_median\": %.6g, \"internal_resolve_fraction\": %.6g, "
-                         "\"internal_resolve_fraction_dev\": %.6g, \"evals_per_query_pruned\": %.6g, "
-                         "\"evals_per_query_pruned_dev\": %.6g, \"evals_per_query_flat\": %.6g, "
-                         "\"binned_disagreement_median\": %.6g}%s\n",
+                         "\"masked_ms_median\": %.6g, \"internal_resolve_fraction_dev\": %.6g, "
+                         "\"evals_per_query_pruned\": %.6g, \"evals_per_query_pruned_dev\": %.6g, "
+                         "\"evals_per_query_flat\": %.6g, \"binned_disagreement_median\": %.6g",
                      r.name.c_str(), r.triangles, r.clusters, r.nodes, r.D, double(r.lipschitz), r.views,
                      (unsigned long long)r.queries, (unsigned long long)(r.setMismatches + r.exactMismatches),
                      (unsigned long long)r.exactMismatches, (unsigned long long)r.tieBand,
-                     (unsigned long long)r.overflows, r.flatMs, r.prunedMs, r.prunedDevMs, r.maskedMs,
-                     r.internalResolveFraction, r.internalResolveFractionDev, r.evalsPruned, r.evalsPrunedDev,
-                     r.evalsFlat, r.binnedDisagreement, i + 1 < reports.size() ? "," : "");
+                     r.flatMs, r.prunedMs, r.prunedDevMs, r.maskedMs, r.internalResolveFractionDev,
+                     evalsPruned, evalsPrunedDev, r.evalsFlat, r.binnedDisagreement);
+        // stack_overflows sums both arms (as before). U2 never truncates, so truncated_queries is 0.
+        WriteSharedCullKeys(js, r.pruned, r.queries, r.frustumUnits, 0u,
+                            r.pruned.stackOverflows + r.prunedDev.stackOverflows);
+        std::fprintf(js, "}%s\n", i + 1 < reports.size() ? "," : "");
     }
     std::fprintf(js, "  ]\n}\n");
     std::fclose(js);

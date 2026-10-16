@@ -524,7 +524,7 @@ float DirectionalVisibilityEnvelope::NodeUpper(std::uint32_t node, std::uint32_t
 
 void DirectionalVisibilityEnvelope::Query(const Frustum& frustum, Vector3 eye, float tau,
                                           std::span<std::uint32_t> unitsOut, std::uint32_t& count,
-                                          EnvelopeQueryStats& stats) const noexcept {
+                                          CullQueryStats& stats) const noexcept {
     count = 0;
     stats = {};
     const FlatBVH& bvh = *bvh_;
@@ -540,15 +540,18 @@ void DirectionalVisibilityEnvelope::Query(const Frustum& frustum, Vector3 eye, f
         const BvhNode& node = bvh.nodes[idx];
         ++stats.nodesVisited;
         if (!frustum.Intersects(node.box)) continue;
-        ++stats.envelopeEvals;
+        ++stats.nodeEvals;
         if (NodeUpper(idx, band, basis) < tau) {
             ++stats.subtreesPruned;
             if (node.count == 0) stats.unitsPrunedInternal += subtreeUnits_[idx];
-            else stats.unitsPrunedLeafNode += subtreeUnits_[idx];
+            else stats.unitsPrunedLeaf += subtreeUnits_[idx];
             continue;
         }
         if (node.count == 0) {
-            if (sp + 2 > stack.size()) continue; // depth cap: builders must respect kMaxStackDepth
+            if (sp + 2 > stack.size()) { // depth cap: builders must respect kMaxStackDepth
+                ++stats.stackOverflows;
+                continue;
+            }
             stack[sp++] = node.leftOrFirst + 1u;
             stack[sp++] = node.leftOrFirst;
             continue;
@@ -556,7 +559,7 @@ void DirectionalVisibilityEnvelope::Query(const Frustum& frustum, Vector3 eye, f
         for (std::uint32_t p = node.leftOrFirst; p < node.leftOrFirst + node.count; ++p) {
             const std::uint32_t unit = bvh.primIndices[p];
             if (!frustum.Intersects(unitBoxes_[unit])) continue;
-            ++stats.envelopeEvals;
+            ++stats.unitEvals;
             if (UnitUpper(unit, band, basis) < tau) {
                 ++stats.unitsPrunedAtUnit;
                 continue;
