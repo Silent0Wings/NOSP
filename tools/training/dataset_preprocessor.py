@@ -40,13 +40,13 @@ import numpy as np
 from nosp_schema import (DATASET_RECORD_DTYPE, ProvenanceError, load_nosp_dataset,
                          load_provenance, pose_quat_convention, provenance_path)
 
-try:
-    import torch
-    from torch.utils.data import DataLoader as TorchDataLoader
-    from torch.utils.data import Dataset as TorchDataset
-    TORCH_AVAILABLE = True
-except ImportError:
-    TORCH_AVAILABLE = False
+# torch is imported lazily, only by the torch-backend paths below: importing it
+# costs about 3 s, and many importers (the playground flows' --describe-gate, the
+# integrity checks) only need the NumPy helpers (measured 2026-10-16: 2.7 s of a
+# 3.0 s flow import was torch).
+import importlib.util
+
+TORCH_AVAILABLE = importlib.util.find_spec("torch") is not None
 
 POSE_DIM = 7          # [px, py, pz, qw, qx, qy, qz]
 AXIS_CLASSES = 3      # {X, Y, Z}
@@ -475,6 +475,7 @@ class NOSPDataset:
 
     def _maybe_torch(self, arr: np.ndarray):
         if self.backend == "torch":
+            import torch  # lazy: see TORCH_AVAILABLE
             return torch.from_numpy(np.ascontiguousarray(arr))
         return arr
 
@@ -537,6 +538,8 @@ def make_dataloader(dataset: NOSPDataset,
     if dataset.backend == "torch":
         if not TORCH_AVAILABLE:
             raise ImportError("torch backend dataset but torch is not installed")
+        import torch  # lazy: see TORCH_AVAILABLE
+        from torch.utils.data import DataLoader as TorchDataLoader
         gen = torch.Generator()
         gen.manual_seed(int(seed))
         kwargs = dict(dataset=dataset, batch_size=batch_size, shuffle=shuffle,

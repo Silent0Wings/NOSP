@@ -20,8 +20,10 @@
 
 #include "nosp/spatial/DatasetVerifier.hpp"
 #include "nosp/spatial/FamilyDatasetSchema.hpp"
+#include "nosp/spatial/HierarchicalLabeler.hpp"
 #include "nosp/spatial/SplitFamily.hpp"
 
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -42,6 +44,15 @@ struct ViewerFamilyBest {
 };
 
 enum class ViewerParity : std::uint8_t { Unchecked, Match, Mismatch };
+
+/// Viewer label of a candidate's guard verdict: "scoreable", "near side empty"
+/// (for view_depth: camera side empty), "far side empty", "under the guard".
+[[nodiscard]] const char* CandidateReasonLabel(SplitReject r, bool viewDepth) noexcept;
+
+/// Ranking of a pose's family bests (split-gallery-viewer): valid tiles by
+/// ascending cost, equal costs keep their slot order (stable), tiles without a
+/// finite candidate last. Returns slot indices.
+[[nodiscard]] std::vector<std::size_t> RankFamilyBests(const std::vector<ViewerFamilyBest>& bests);
 
 class CollectionViewerModel {
 public:
@@ -64,9 +75,64 @@ public:
     /// Axis family first, then every sidecar family in sidecar order.
     [[nodiscard]] std::vector<ViewerFamilyBest> FamilyBests(std::size_t i) const;
 
+    /// Every candidate of family `slot` (0 = axis, then sidecar order) at pose i:
+    /// planes from the family's own Generate at the regenerated camera, costs as
+    /// stored (record costVector / sidecar costs; +inf = not scoreable). The
+    /// split gallery's scrubber walks this list. Empty for an unknown slot.
+    struct FamilyCandidates {
+        std::string name;
+        std::vector<SplitPlane> planes;
+        std::vector<float> costs;
+        std::vector<bool> degenerate;
+        std::vector<std::uint32_t> leftCounts; ///< h >= 0 (camera-near for view_depth) triangles
+        /// MeshSplitter::ValidateSplit's verdict on each candidate's counts with
+        /// the dataset's guard ratio -- the scorer's own reason a cost is +inf
+        /// (None = scoreable).
+        std::vector<SplitReject> reasons;
+    };
+    [[nodiscard]] FamilyCandidates CandidatesOf(std::size_t i, std::size_t slot) const;
+    [[nodiscard]] std::size_t FamilySlots() const noexcept { return 1 + descriptors_.size(); }
+
     /// The view_depth camera_to_far costs at pose i (empty when the sidecar has
     /// no such family); `distances` receives the stations' camera distances.
     [[nodiscard]] std::vector<float> SlideCurve(std::size_t i, std::vector<float>* distances = nullptr) const;
+
+    /// The SAH baseline's root split (split-gallery-viewer SAH-root tile). The
+    /// baseline tree is BuildDefaultSAH over the mesh with the collector's build
+    /// config: view independent, so it is built once in Load. Its root is a
+    /// binned-centroid partition, not a stored plane, so the tile shows what it
+    /// really is: each triangle's root subtree and the two child boxes.
+    struct SahRoot {
+        bool valid = false;            ///< false: the baseline is a single leaf
+        std::uint8_t axis = 0;         ///< the root node's split axis
+        BoundingBox leftBox{}, rightBox{};
+        std::vector<std::uint8_t> inLeft; ///< per triangle: 1 = left root subtree
+        std::uint32_t leftCount = 0, rightCount = 0;
+    };
+    [[nodiscard]] const SahRoot& SahRootSplit() const noexcept { return sahRoot_; }
+
+    /// Hierarchical depth-3 tile (split-gallery-viewer): load the labeler's .hier
+    /// for this dataset (same views: every hier pose must equal the record pose
+    /// bit for bit, else refused). v1 (axis-only) and v2 (mixed) are accepted.
+    [[nodiscard]] bool LoadHier(const std::filesystem::path& hier, std::string& err);
+    [[nodiscard]] bool HasHier() const noexcept { return !hierLabels_.empty(); }
+
+    /// The label tree at pose i, resolved exactly as nosp_pred_eval's tree mode
+    /// does (LabelTreeToFamilyTree + ResolveFamilyTree), each triangle's region =
+    /// the builder slot it stops in (walking the builder table with
+    /// MeshSplitter::ClassifyTriangles, the guard, and the builder's left-slot
+    /// rule), and the whole tree's cost = OptimalSliceEvaluator::ScoreTree on the
+    /// pose's collector ray grid.
+    struct TreeTile {
+        bool valid = false;
+        std::vector<std::uint8_t> region;   ///< per triangle: builder slot 0..14 it stops in
+        std::uint32_t regions = 0;          ///< distinct regions
+        std::uint32_t forcedNodes = 0, refusedNodes = 0;
+        std::array<std::uint32_t, 7> triCount{}; ///< label heap order (ResolveFamilyTree)
+        std::array<int, 7> familyId{};      ///< label heap order; -1 = absent
+        float cost = 0.0f;                  ///< ScoreTree of the resolved tree
+    };
+    [[nodiscard]] TreeTile TreeAt(std::size_t i) const;
 
     /// Re-evaluate record i (cached). False only on an evaluation error.
     [[nodiscard]] bool CheckParity(std::size_t i, std::string& err);
@@ -84,6 +150,8 @@ private:
     std::vector<ViewerParity> parity_;
     std::vector<std::string> parityDiff_;
     PoseEvalScratch scratch_;
+    SahRoot sahRoot_;
+    std::vector<HierarchicalLabel> hierLabels_;
 };
 
 } // namespace nosp::spatial

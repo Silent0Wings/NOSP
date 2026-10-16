@@ -1,0 +1,11 @@
+# Model 3 (depth-and-plane predictor) hyper-parameters for tools/training/train_model3.py.
+# These are the trainer's own defaults, written out so the flow's command line is
+# reproducible; no value was tuned (no Model 3 run has been measured yet).
+hidden: 128
+depth: 3
+lr: 0.001
+batch_size: 256
+epochs: 200
+lambda: 0.0
+offset_weight: 10.0
+node_cost_weight: 1.0

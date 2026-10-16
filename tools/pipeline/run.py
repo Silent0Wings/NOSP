@@ -42,9 +42,7 @@ import stages as S  # noqa: E402
 
 REPO = HERE.parents[1]
 VISUAL_VIEWERS = {
-    # stage -> the viewer the plan names. runtime-replay, orbit and collect are
-    # built (handled in main); compare-families is not yet
-    # (todo_raylib_integration.md: split-gallery-viewer).
+    # stage -> the viewer the plan names; all four are built and handled in main.
     "orbit": "nosp_collection_viewer (collection-flow-viewer)",
     "collect": "nosp_collection_viewer (collection-flow-viewer)",
     "compare-families": "nosp_split_gallery --dataset (split-gallery-viewer)",
@@ -287,13 +285,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print(f"nosp_pipeline: --visual runtime-replay exited {code}", file=sys.stderr)
                 return S.EXIT_ERROR
             return exit_code
-        if args.visual in ("orbit", "collect"):
+        if args.visual in ("orbit", "collect", "compare-families"):
             # The collection viewer replays this run's dataset (orbit: the same poses,
-            # regenerated from the dataset's provenance, so it needs collect too).
+            # regenerated from the dataset's provenance, so it needs collect too);
+            # compare-families opens the split gallery on the same dataset.
             if "dataset" not in ctx.artifacts:
                 print("nosp_pipeline: --visual orbit / collect needs this run's collect record", file=sys.stderr)
                 return S.EXIT_INCOMPLETE
-            cmd = [str(ctx.exe("nosp_collection_viewer")), "--dataset", str(ctx.artifacts["dataset"])]
+            tool = "nosp_split_gallery" if args.visual == "compare-families" else "nosp_collection_viewer"
+            cmd = [str(ctx.exe(tool)), "--dataset", str(ctx.artifacts["dataset"])]
             if args.visual_smoke > 0:
                 cmd += ["--smoke", str(args.visual_smoke)]
             print("  $ " + subprocess.list2cmdline(cmd))

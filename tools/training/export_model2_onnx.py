@@ -40,6 +40,14 @@ When a real checkpoint is supplied the exporter reconstructs the model from the
 state dict where possible and refuses to export a graph whose signature does
 not match the contract.
 
+Provenance (`model2-onnx-provenance`, `dataset-fingerprint-chain`): a real
+checkpoint is exported only with `--dataset PATH` (the .nospds the trajectory was
+collected into); the ONNX then carries nosp.dataset_sha256 / nosp.mesh_sha256 /
+nosp.checkpoint_sha256 / nosp.scene_source (onnx_provenance.py). When the
+checkpoint's run directory has a manifest.json that records a dataset sha256, it
+must equal --dataset's (else exit 2). `--allow-unbound` exports without the
+stamps and says so (UNBOUND: never gate-grade); `--dummy` is never stamped.
+
 Exit codes: 0 success, 1 export/validation failure, 2 usage/config error,
 3 missing dependency.
 """
@@ -579,7 +587,28 @@ def build_parser() -> argparse.ArgumentParser:
                         "model_path")
     p.add_argument("--info", action="store_true",
                    help="print model information and exit")
+    p.add_argument("--dataset", default=None,
+                   help="the .nospds the model was trained on: its fingerprints are stamped "
+                        "into the ONNX metadata_props (required for a real checkpoint)")
+    p.add_argument("--allow-unbound", action="store_true",
+                   help="export a real checkpoint WITHOUT provenance (reported as UNBOUND; "
+                        "never gate-grade)")
     return p
+
+
+def _manifest_dataset_sha(checkpoint: Path) -> Optional[str]:
+    """The dataset sha256 a run manifest next to (or above) the checkpoint records."""
+    import json
+    for d in (checkpoint.parent, checkpoint.parent.parent):
+        man = d / "manifest.json"
+        if man.is_file():
+            try:
+                ds = (json.loads(man.read_text(encoding="utf-8")).get("dataset") or {})
+            except (OSError, ValueError):
+                return None
+            sha = ds.get("sha256")
+            return sha if isinstance(sha, str) and len(sha) == 64 else None
+    return None
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -622,6 +651,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"{LOG} {exc}", file=sys.stderr)
         return 3
 
+    if not args.dummy and not args.validate_only and not args.info:
+        if args.dataset is None and not args.allow_unbound:
+            print(f"{LOG} a real checkpoint needs --dataset PATH (provenance stamps, "
+                  f"dataset-fingerprint-chain) or an explicit --allow-unbound", file=sys.stderr)
+            return 2
+        if args.dataset is not None:
+            if not Path(args.dataset).is_file():
+                print(f"{LOG} --dataset not found: {args.dataset}", file=sys.stderr)
+                return 2
+            from onnx_provenance import provenance_for_dataset
+            want = provenance_for_dataset(args.dataset)["nosp.dataset_sha256"]
+            recorded = _manifest_dataset_sha(Path(args.model_path))
+            if recorded is not None and recorded != want:
+                print(f"{LOG} the checkpoint's run manifest records dataset {recorded}, but --dataset "
+                      f"is {want}: refusing to stamp a model with another dataset", file=sys.stderr)
+                return 2
+
     exporter = Model2LUTExporter(args.model_path, args.output_path)
     if args.dummy:
         if not exporter.load_dummy():
@@ -651,7 +697,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     ok = exporter.export_to_onnx(dynamic_batch=not args.static_batch,
                                  optimize=not args.no_optimize,
                                  opset_version=args.opset)
-    return 0 if ok else 1
+    if not ok:
+        return 1
+    if not args.dummy and args.dataset is not None:
+        from onnx_provenance import provenance_for_dataset, read_onnx_provenance, stamp_onnx
+        props = provenance_for_dataset(args.dataset, args.model_path)
+        stamp_onnx(exporter.output_path, props)
+        back = read_onnx_provenance(exporter.output_path)
+        if any(back.get(k) != v for k, v in props.items()):
+            print(f"{LOG} provenance stamp did not round-trip on {exporter.output_path}", file=sys.stderr)
+            return 1
+        print(f"{LOG} binding: BOUND (dataset {props['nosp.dataset_sha256'][:16]}..., "
+              f"checkpoint {props['nosp.checkpoint_sha256'][:16]}...)")
+    elif not args.dummy:
+        print(f"{LOG} binding: UNBOUND (--allow-unbound): no Model 2 number from this file is gate-grade")
+    return 0
 
 
 if __name__ == "__main__":

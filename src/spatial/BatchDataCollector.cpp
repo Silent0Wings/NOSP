@@ -14,6 +14,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <mutex>
@@ -213,7 +214,8 @@ bool BatchDataCollector::GeneratePoses(const DatasetGenConfig& config, const Bou
               "--radius-range)";
         return false;
     }
-    if (isPath && config.orbitPath != "great_circle" && config.orbitPath != "helix") {
+    if (isPath && config.orbitPath != "great_circle" && config.orbitPath != "helix" &&
+        config.orbitPath != "poses_file") {
         err = "unknown orbit path '" + config.orbitPath + "'";
         return false;
     }
@@ -221,7 +223,12 @@ bool BatchDataCollector::GeneratePoses(const DatasetGenConfig& config, const Bou
     std::string& pathParams = out.pathParams;
     poses.clear();
     pathParams.clear();
-    if (config.orbitPath == "great_circle") {
+    if (config.orbitPath == "poses_file") {
+        if (!ReadPosesCsv(config.posesFile, poses, err)) return false;
+        std::string sha;
+        if (!ComputeFileSha256Hex(config.posesFile, sha, &err)) return false;
+        pathParams = "sha256=" + sha + ";path=" + std::filesystem::absolute(config.posesFile).generic_string();
+    } else if (config.orbitPath == "great_circle") {
         camera::GreatCircleParams g;
         g.count = static_cast<int>(config.viewCount);
         g.inclinationDeg = config.pathInclinationDeg;
@@ -481,7 +488,7 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
         reinterpret_cast<const std::uint8_t*>(scene.data()), scene.size_bytes()));
     prov.triangleCount = static_cast<std::uint32_t>(scene.size());
     prov.sceneBounds = bounds;
-    prov.orbitViewCount = config.viewCount;
+    prov.orbitViewCount = config.orbitPath == "poses_file" ? totalViews : config.viewCount;
     prov.orbitRadiusRequested = config.orbitRadius;
     // Fixed mode: every pose shares one radius, recorded as-is. Multi-distance
     // modes have no single "effective radius" -- 0 here signals "see radius_*

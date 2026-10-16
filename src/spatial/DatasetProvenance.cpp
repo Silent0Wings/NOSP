@@ -1,5 +1,7 @@
 #include "nosp/spatial/DatasetProvenance.hpp"
 
+#include <filesystem>
+#include <cmath>
 #include <array>
 #include <cerrno>
 #include <cinttypes>
@@ -536,6 +538,83 @@ bool SameCollectionRun(const DatasetProvenance& a, const DatasetProvenance& b, s
         *why = "provenance differs";
     }
     return false;
+}
+
+bool ReadPosesCsv(const std::filesystem::path& path, std::vector<camera::OrbitPose>& out, std::string& err) {
+    out.clear();
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        err = "cannot open poses file " + path.string();
+        return false;
+    }
+    std::string line;
+    bool header = false;
+    std::size_t lineNo = 0;
+    while (std::getline(in, line)) {
+        ++lineNo;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty() || line[0] == '#') continue;
+        if (!header) {
+            if (line.rfind("index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy", 0) != 0) {
+                err = path.string() + ": missing the --dump-poses header line";
+                return false;
+            }
+            header = true;
+            continue;
+        }
+        float v[14];
+        char* p = line.data();
+        for (int k = 0; k < 14; ++k) {
+            char* end = nullptr;
+            v[k] = std::strtof(p, &end);
+            if (end == p || (k < 13 && *end != ',') || !std::isfinite(v[k])) {
+                err = path.string() + ":" + std::to_string(lineNo) + ": expected 14 finite comma-separated numbers";
+                return false;
+            }
+            p = end + (k < 13 ? 1 : 0);
+        }
+        camera::OrbitPose pose{};
+        pose.index = static_cast<int>(out.size());
+        pose.position = { v[1], v[2], v[3] };
+        pose.target = { v[4], v[5], v[6] };
+        pose.up = { v[7], v[8], v[9] };
+        pose.azimuthDeg = v[11];
+        pose.elevationDeg = v[12];
+        pose.radius = v[13];
+        pose.camera.position = pose.position;
+        pose.camera.target = pose.target;
+        pose.camera.up = pose.up;
+        pose.camera.fovy = v[10];
+        pose.camera.projection = CAMERA_PERSPECTIVE;
+        out.push_back(pose);
+    }
+    if (!header || out.empty()) {
+        err = path.string() + ": no poses";
+        return false;
+    }
+    return true;
+}
+
+bool WritePosesCsv(const std::filesystem::path& path, const std::vector<camera::OrbitPose>& poses,
+                   const std::string& comment, std::string& err) {
+    std::FILE* f = std::fopen(path.string().c_str(), "wb");
+    if (f == nullptr) {
+        err = "cannot write " + path.string();
+        return false;
+    }
+    std::fprintf(f, "# %s\n", comment.c_str());
+    std::fprintf(f, "index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy,azimuth_deg,elevation_deg,radius\n");
+    for (const camera::OrbitPose& p : poses) {
+        const Camera3D& c = p.camera;
+        std::fprintf(f, "%d,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g\n", p.index,
+                     double(c.position.x), double(c.position.y), double(c.position.z), double(c.target.x),
+                     double(c.target.y), double(c.target.z), double(c.up.x), double(c.up.y), double(c.up.z),
+                     double(c.fovy), double(p.azimuthDeg), double(p.elevationDeg), double(p.radius));
+    }
+    const bool ok = std::fflush(f) == 0;
+    std::fclose(f);
+    if (!ok) err = "write failed: " + path.string();
+    return ok;
 }
 
 } // namespace nosp::spatial

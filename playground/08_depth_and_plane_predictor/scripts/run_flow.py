@@ -26,6 +26,8 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
+
 IDEA = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(IDEA.parent / "_shared"))
 import flow_common as fc  # type: ignore # noqa: E402
@@ -163,7 +165,8 @@ def train_model3(name: str = "train") -> Stage:
                            "--dataset", ctx.out["dataset"],
                            "--seeds", seeds,
                            "--strategy", split,
-                           "--out-dir", ctx.stage_dir / split],
+                           "--out-dir", ctx.stage_dir / split]
+                          + (["--epochs", str(ctx.p["epochs"])] if ctx.p.get("epochs") else []),
                           cwd=fc.TRAINING, log=ctx.stage_dir / f"train_{split}.log")
             run_dirs = re.findall(r"\[model3\] run dir: (.+)", proc.stdout)
             if len(run_dirs) != len(ctx.p["seeds"]):
@@ -191,33 +194,105 @@ def export_model3(name: str = "export") -> Stage:
     return Stage(name, fn, "export_model3_onnx.py -> nosp_model3_depth_plane.onnx")
 
 
-def eval_model3(name: str = "eval") -> Stage:
+def tree_labels(name: str = "tree_labels") -> Stage:
+    """A .nospds + axis-only .hier of THIS flow's views, the label pair
+    `nosp_pred_eval --hier` scores tree predictions against. nosp_datagen collects
+    the same orbit (same views / rays / shells; its relax seed is always 1337, the
+    flow's datagen_seed), nosp_hier_datagen --dataset regenerates the dataset's own
+    poses from its provenance (multi-shell supported 2026-10-16). The camera
+    positions are checked against the .nospdp's, bit for bit (defence in depth)."""
+
     def fn(ctx):
-        _require(fc.BIN / "nosp_eval.exe", name)
+        p = ctx.p
+        if int(p["datagen_seed"]) != 1337:
+            raise fc.StepFailed("tree labels need datagen_seed 1337: nosp_datagen's orbit relax seed is fixed "
+                                "at 1337, so another seed would label different views")
+        tag = _datagen_tag(p)
+        ds = CACHE / (tag + ".nospds")
+        hier = CACHE / (tag + ".d3_axis.hier")
+        if not (ds.is_file() and Path(str(ds) + ".provenance.json").is_file()):
+            fc.run([fc.BIN / "nosp_datagen.exe", "--out", str(ds), "--views", str(p["views"]),
+                    "--rays", str(p["rays"]), "--seed", str(p["datagen_seed"]),
+                    "--radius-scales", str(p["shells"])], log=ctx.stage_dir / "datagen.log")
+        if not hier.is_file():
+            fc.run([fc.BIN / "nosp_hier_datagen.exe", "--out", str(hier), "--rays", str(p["rays"]),
+                    "--max-depth", "3", "--families", "axis", "--dataset", str(ds)],
+                   log=ctx.stage_dir / "hier.log")
+        sys.path.insert(0, str(fc.TRAINING))
+        from nosp_schema import load_nosp_dataset  # noqa: E402
+        from nosp_depthplane_schema import read_dataset  # noqa: E402
+        _, recs = load_nosp_dataset(ds)
+        dp = read_dataset(ctx.out["dataset"]).records
+        a = np.stack([recs["pose"]["posX"], recs["pose"]["posY"], recs["pose"]["posZ"]], axis=1)
+        b = np.stack([dp["posX"], dp["posY"], dp["posZ"]], axis=1)
+        if a.shape != b.shape or not np.array_equal(a, b):
+            raise fc.StepFailed("the .nospds views differ from the .nospdp views (camera positions not bit-identical)")
+        return {"tree_labels": {"dataset": str(ds), "hier": str(hier)}}
+
+    return Stage(name, fn, "nosp_datagen + nosp_hier_datagen --dataset: .nospds + .hier of the same views")
+
+
+def predict_model3(name: str = "predict") -> Stage:
+    """Run every exported Model 3 ONNX on its split's held-out views ->
+    CSV v1 tree rows (tools/training/predict_model3.py)."""
+
+    def fn(ctx):
+        _require(fc.TRAINING / "predict_model3.py", name)
+        preds = {}
+        for split, dirs in ctx.out["onnx_exports"].items():
+            for d in dirs:
+                onnx_path = Path(d) / "nosp_model3_depth_plane.onnx"
+                out = ctx.stage_dir / split / (Path(d).name + ".csv")
+                fc.run([fc.PY, fc.TRAINING / "predict_model3.py", "--onnx", onnx_path,
+                        "--dataset", ctx.out["dataset"], "--eval-dataset", ctx.out["tree_labels"]["dataset"],
+                        "--strategy", split, "--out", out],
+                       cwd=fc.TRAINING, log=ctx.stage_dir / f"predict_{split}_{Path(d).name}.log")
+                preds.setdefault(split, []).append(str(out))
+        return {"tree_predictions": preds}
+
+    return Stage(name, fn, "predict_model3.py -> CSV v1 tree predictions per (split, run)")
+
+
+def eval_model3(name: str = "eval") -> Stage:
+    """Measured evaluation of Model 3 (depth-and-plane-predictor `eval-tool`).
+
+    The measured evaluator for a predicted tree is `nosp_pred_eval --hier`
+    (tree mode, CSV v1 tree rows; measured-prediction-evaluator). It scores the
+    predicted node planes against the labeler's trees of the SAME views, so it
+    needs (a) Model 3 tree predictions per split and (b) a `.nospds` + `.hier`
+    label pair for this flow's views. This flow's labels are a depth-plane
+    `.nospdp` dataset, and neither (a) nor (b) is produced yet, so the stage ends
+    INCOMPLETE naming both, instead of calling a `nosp_eval --depthplane` mode that
+    does not exist (it used to, 2026-10-16 fix)."""
+
+    def fn(ctx):
+        preds = ctx.out.get("tree_predictions")
+        labels = ctx.out.get("tree_labels")
+        missing = []
+        if not preds:
+            missing.append("Model 3 tree predictions per split (CSV v1 tree rows; needs train_model3.py + a "
+                           "predict stage, not built)")
+        if not labels:
+            missing.append("a .nospds + .hier label pair of this flow's views (nosp_datagen + nosp_hier_datagen "
+                           "--dataset, as idea 06 does; this flow collects a .nospdp)")
+        if missing:
+            raise Incomplete("eval needs nosp_pred_eval --hier (tree mode) with " + "; and ".join(missing))
         rows = []
-        for seed in ctx.p["seeds"]:
-            for split in SPLITS:
-                report = ctx.stage_dir / f"seed{seed}_{split}.md"
-                report.parent.mkdir(parents=True, exist_ok=True)
-                proc = fc.run([fc.BIN / "nosp_eval.exe", "--depthplane",
-                               "--dataset", ctx.out["dataset"],
-                               "--predictions", ctx.stage_dir / f"m3_predictions_{split}.csv",
-                               "--out", report, "--split-name", f"{split} seed={seed}",
-                               "--required-eta", str(0.85)],
-                              log=ctx.stage_dir / f"eval_seed{seed}_{split}.log",
-                              ok_codes=(0, 1))
-                text = report.read_text(encoding="utf-8") if report.is_file() else ""
-                gain = re.search(r"model3 mean C/C_SAH\s*\|\s*([\d.]+)", text)
-                sah = re.search(r"\bSAH mean C/C_SAH\s*\|\s*([\d.]+)", text)
-                rows.append({
-                    "seed": seed, "split": split,
-                    "model": float(gain.group(1)) if gain else float("nan"),
-                    "sah": float(sah.group(1)) if sah else float("nan"),
-                    "passed": proc.returncode == 0,
-                })
+        for split in SPLITS:
+            for csv in preds.get(split, []):
+                prefix = ctx.stage_dir / split / Path(csv).stem
+                prefix.parent.mkdir(parents=True, exist_ok=True)
+                # exit 6 = forensic: the model trained on the .nospdp, the labels are the
+                # .nospds of the same views, so the fingerprint is not the training set's.
+                proc = fc.run([fc.BIN / "nosp_pred_eval.exe", "--labels", labels["dataset"], "--hier",
+                               labels["hier"], "--predictions", csv, "--out", prefix, "--split-name", split,
+                               "--allow-unbound-forensics"],
+                              log=ctx.stage_dir / f"eval_{split}_{Path(csv).stem}.log", ok_codes=(0, 1, 6))
+                report = json.loads(Path(str(prefix) + ".json").read_text(encoding="utf-8"))
+                rows.append({"split": split, "run": Path(csv).stem, "report": report, "exit": proc.returncode})
         return {"eval_results": rows}
 
-    return Stage(name, fn, "nosp_eval --depthplane: Model 3 vs SAH / fixed / root-only")
+    return Stage(name, fn, "nosp_pred_eval --hier (tree mode): Model 3 vs the labeler's trees, SAH, fixed")
 
 
 def summary(name: str = "summary") -> Stage:
@@ -291,6 +366,8 @@ PIPE = Pipeline(
         # real gate and normally decides the run before these are reached.
         train_model3(),
         export_model3(),
+        tree_labels(),
+        predict_model3(),
         eval_model3(),
         summary(),
     ],

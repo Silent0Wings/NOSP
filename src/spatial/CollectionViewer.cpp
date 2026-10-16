@@ -1,8 +1,13 @@
 #include "nosp/spatial/CollectionViewer.hpp"
 
+#include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/spatial/HierarchicalDatasetExporter.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
+#include "nosp/spatial/PredictionEvaluator.hpp"
+#include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -38,6 +43,37 @@ DatasetVerifyStatus CollectionViewerModel::Load(const std::filesystem::path& dat
         }
     }
     pca_ = ComputePcaFrame(tris);
+    {
+        // SAH baseline root: the same builder and config ScoreDefaultSah uses.
+        sahRoot_ = SahRoot{};
+        BuildArena arena;
+        const FlatBVH sah = SplitConstrainedBuilder::BuildDefaultSAH(tris, data_.evalCfg.buildConfig, arena);
+        if (HasUsableRoot(sah)) {
+            const BvhNode& root = sah.nodes[0];
+            const std::uint32_t l = root.leftOrFirst, r = root.leftOrFirst + 1;
+            sahRoot_.valid = r < sah.nodes.size();
+            if (sahRoot_.valid) {
+                sahRoot_.axis = root.axis;
+                sahRoot_.leftBox = sah.nodes[l].box;
+                sahRoot_.rightBox = sah.nodes[r].box;
+                sahRoot_.inLeft.assign(tris.size(), 0);
+                std::vector<std::uint32_t> stack{ l };
+                while (!stack.empty()) {
+                    const BvhNode& nd = sah.nodes[stack.back()];
+                    stack.pop_back();
+                    if (nd.count > 0) {
+                        for (std::uint32_t p = 0; p < nd.count; ++p) {
+                            sahRoot_.inLeft[sah.primIndices[nd.leftOrFirst + p]] = 1;
+                        }
+                    } else {
+                        stack.push_back(nd.leftOrFirst);
+                        stack.push_back(nd.leftOrFirst + 1);
+                    }
+                }
+                for (std::uint8_t v : sahRoot_.inLeft) (v ? sahRoot_.leftCount : sahRoot_.rightCount) += 1;
+            }
+        }
+    }
     // bestT is the evaluator grid's offset (GenerateCandidateGrid: t = i / steps),
     // so the labeler's cell is looked up on that grid. The PLANE drawn for the axis
     // best is AxisFamily's candidate (t = i * (1 / steps)), the one the cost was
@@ -106,6 +142,40 @@ std::vector<ViewerFamilyBest> CollectionViewerModel::FamilyBests(std::size_t i) 
     return out;
 }
 
+CollectionViewerModel::FamilyCandidates CollectionViewerModel::CandidatesOf(std::size_t i, std::size_t slot) const {
+    FamilyCandidates out;
+    if (slot >= FamilySlots() || i >= data_.records.size()) return out;
+    const FamilyContext ctx{ data_.poses[i].camera, data_.provenance.sceneBounds, tris_, &pca_,
+                             data_.provenance.minTriangleRatio };
+    std::vector<FamilyCandidate> cand;
+    if (slot == 0) {
+        const AxisFamily axis(data_.provenance.gridSteps);
+        out.name = "axis";
+        cand.resize(axis.CandidateCount());
+        axis.Generate(ctx, cand);
+        out.costs.assign(data_.records[i].costVector, data_.records[i].costVector + kCandidateCount);
+    } else {
+        const ISplitFamily& fam = *families_[slot - 1];
+        out.name = fam.Name();
+        cand.resize(fam.CandidateCount());
+        fam.Generate(ctx, cand);
+        out.costs = famViews_[i].entries[slot - 1].costs;
+    }
+    std::vector<std::uint32_t> idx(tris_.size());
+    const std::uint32_t total = static_cast<std::uint32_t>(tris_.size());
+    for (const FamilyCandidate& k : cand) {
+        out.planes.push_back(k.plane);
+        out.degenerate.push_back(k.degenerate);
+        std::iota(idx.begin(), idx.end(), 0u);
+        std::uint32_t left = 0;
+        MeshSplitter::ClassifyTriangles(k.plane, tris_, idx, left);
+        out.leftCounts.push_back(left);
+        out.reasons.push_back(MeshSplitter::ValidateSplit(left, total - left, data_.provenance.minTriangleRatio));
+    }
+    out.costs.resize(out.planes.size(), std::numeric_limits<float>::infinity());
+    return out;
+}
+
 std::vector<float> CollectionViewerModel::SlideCurve(std::size_t i, std::vector<float>* distances) const {
     for (std::size_t f = 0; f < descriptors_.size(); ++f) {
         const auto* vd = dynamic_cast<const ViewDepthFamily*>(families_[f].get());
@@ -122,6 +192,124 @@ std::vector<float> CollectionViewerModel::SlideCurve(std::size_t i, std::vector<
     }
     if (distances != nullptr) distances->clear();
     return {};
+}
+
+const char* CandidateReasonLabel(SplitReject r, bool viewDepth) noexcept {
+    switch (r) {
+        case SplitReject::None: return "scoreable";
+        case SplitReject::LeftEmpty: return viewDepth ? "camera side empty" : "near side (h >= 0) empty";
+        case SplitReject::RightEmpty: return "far side empty";
+        case SplitReject::LeftTooSmall:
+        case SplitReject::RightTooSmall: return "under the 5 % guard";
+        case SplitReject::EmptyParent: return "no triangles";
+    }
+    return "unknown";
+}
+
+std::vector<std::size_t> RankFamilyBests(const std::vector<ViewerFamilyBest>& bests) {
+    std::vector<std::size_t> order(bests.size());
+    std::iota(order.begin(), order.end(), std::size_t{ 0 });
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
+        if (bests[a].valid != bests[b].valid) return bests[a].valid;
+        return bests[a].valid && bests[a].cost < bests[b].cost;
+    });
+    return order;
+}
+
+bool CollectionViewerModel::LoadHier(const std::filesystem::path& hier, std::string& err) {
+    hierLabels_.clear();
+    HierarchicalDatasetHeader hh{};
+    std::vector<HierarchicalExportView> views;
+    if (!HierarchicalDatasetFile::Read(hier, hh, views, &err)) {
+        if (err.empty()) err = "cannot read " + hier.string();
+        return false;
+    }
+    if (views.size() != data_.records.size()) {
+        err = hier.string() + " has " + std::to_string(views.size()) + " views, the dataset " +
+              std::to_string(data_.records.size());
+        return false;
+    }
+    for (std::size_t v = 0; v < views.size(); ++v) {
+        if (std::memcmp(&views[v].pose, &data_.records[v].pose, sizeof(CameraPoseRecord)) != 0) {
+            err = "view " + std::to_string(v) + ": the .hier pose differs from the dataset record (not the same views)";
+            return false;
+        }
+    }
+    for (auto& v : views) hierLabels_.push_back(std::move(v.label));
+    return true;
+}
+
+CollectionViewerModel::TreeTile CollectionViewerModel::TreeAt(std::size_t i) const {
+    TreeTile out;
+    if (i >= hierLabels_.size()) return out;
+    std::array<FamilyTreeNode, kFamilyTreeInternalNodes> nodes{};
+    if (!LabelTreeToFamilyTree(hierLabels_[i], nodes)) return out;
+    const Camera3D& cam = data_.poses[i].camera;
+    const float ratio = data_.provenance.minTriangleRatio;
+    const ResolvedFamilyTree rt = ResolveFamilyTree(tris_, cam, nodes, ratio);
+    out.forcedNodes = rt.forcedNodes;
+    out.refusedNodes = rt.refusedNodes;
+    out.triCount = rt.triCount;
+    for (std::size_t k = 0; k < nodes.size(); ++k) out.familyId[k] = nodes[k].present ? int(nodes[k].familyId) : -1;
+
+    // Regions: walk the builder table (preorder slots, complete depth-3 shape:
+    // left child s + 1, right child s + 1 + half), forcing each active node's
+    // explicit plane with the builder's own classification, guard and
+    // left-slot rule (the lower side along OrderingAxis goes left).
+    out.region.assign(tris_.size(), 0);
+    std::vector<std::uint32_t> all(tris_.size());
+    std::iota(all.begin(), all.end(), 0u);
+    struct Item { std::uint32_t slot, size; std::vector<std::uint32_t> idx; };
+    std::vector<Item> stack;
+    stack.push_back(Item{ 0, kFamilyTreeSlots, std::move(all) });
+    std::vector<bool> used(kFamilyTreeSlots, false);
+    while (!stack.empty()) {
+        Item it = std::move(stack.back());
+        stack.pop_back();
+        const SplitConstrainedBuilder::PlaneNode* pn = it.slot < rt.builder.size() ? &rt.builder[it.slot] : nullptr;
+        bool split = false;
+        if (pn != nullptr && pn->Active() && it.size > 1 && it.idx.size() > 1) {
+            SplitPlane plane{};
+            if (pn->axis == SplitConstrainedBuilder::kOrientedAxis) {
+                plane = SplitPlane::Oriented(pn->normal, pn->d);
+            } else {
+                BoundingBox box{ { INFINITY, INFINITY, INFINITY }, { -INFINITY, -INFINITY, -INFINITY } };
+                for (std::uint32_t t : it.idx) {
+                    for (const Vector3& p : { tris_[t].v0, tris_[t].v1, tris_[t].v2 }) {
+                        box.min = { std::min(box.min.x, p.x), std::min(box.min.y, p.y), std::min(box.min.z, p.z) };
+                        box.max = { std::max(box.max.x, p.x), std::max(box.max.y, p.y), std::max(box.max.z, p.z) };
+                    }
+                }
+                plane = SplitPlane::AxisAligned(pn->axis, box, pn->t);
+            }
+            std::uint32_t lc = 0;
+            MeshSplitter::ClassifyTriangles(plane, tris_, it.idx, lc); // h >= 0 first
+            const std::uint32_t n = static_cast<std::uint32_t>(it.idx.size());
+            if (lc > 0 && lc < n && MeshSplitter::ValidateSplit(lc, n - lc, ratio) == SplitReject::None) {
+                split = true;
+                std::vector<std::uint32_t> pos(it.idx.begin(), it.idx.begin() + lc);
+                std::vector<std::uint32_t> neg(it.idx.begin() + lc, it.idx.end());
+                const int ax = OrderingAxis(plane);
+                const float na = ax == 0 ? plane.normal.x : (ax == 1 ? plane.normal.y : plane.normal.z);
+                const std::uint32_t half = (it.size - 1) / 2;
+                std::vector<std::uint32_t>& left = na > 0.0f ? neg : pos;
+                std::vector<std::uint32_t>& right = na > 0.0f ? pos : neg;
+                stack.push_back(Item{ it.slot + 1 + half, half, std::move(right) });
+                stack.push_back(Item{ it.slot + 1, half, std::move(left) });
+            }
+        }
+        if (!split) {
+            for (std::uint32_t t : it.idx) out.region[t] = static_cast<std::uint8_t>(it.slot);
+            if (!used[it.slot]) { used[it.slot] = true; ++out.regions; }
+        }
+    }
+    std::vector<Ray> rays;
+    camera::ViewpointMetricProfiler::GenerateRayGrid(cam, data_.provenance.rayGrid, data_.provenance.aspectRatio, rays, 0);
+    std::vector<RayHit> hits(rays.size());
+    BuildArena arena;
+    out.cost = OptimalSliceEvaluator::ScoreTree(tris_, rt.builder, rays, hits, arena, data_.evalCfg);
+    out.valid = true;
+    return out;
 }
 
 bool CollectionViewerModel::CheckParity(std::size_t i, std::string& err) {

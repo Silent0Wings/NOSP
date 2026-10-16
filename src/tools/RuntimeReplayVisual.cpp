@@ -1,5 +1,6 @@
 #include "RuntimeReplayVisual.hpp"
 
+#include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
 #include <raylib.h>
@@ -26,29 +27,6 @@ void LiveSplit(std::span<const nosp::neural::ReplayRow> rows, std::size_t f, int
             offset = rows[i].offset;
         }
     }
-}
-
-void DrawSplitPlane(const BoundingBox& b, int axis, float t, Color fill, Color edge) {
-    if (axis < 0 || axis > 2) return;
-    const float lo[3] = { b.min.x, b.min.y, b.min.z };
-    const float hi[3] = { b.max.x, b.max.y, b.max.z };
-    const float d = lo[axis] + t * (hi[axis] - lo[axis]);
-    const int u = (axis + 1) % 3, v = (axis + 2) % 3;
-    Vector3 q[4];
-    const float cu[4] = { lo[u], hi[u], hi[u], lo[u] };
-    const float cv[4] = { lo[v], lo[v], hi[v], hi[v] };
-    for (int k = 0; k < 4; ++k) {
-        float p[3];
-        p[axis] = d;
-        p[u] = cu[k];
-        p[v] = cv[k];
-        q[k] = { p[0], p[1], p[2] };
-    }
-    DrawTriangle3D(q[0], q[1], q[2], fill);
-    DrawTriangle3D(q[0], q[2], q[3], fill);
-    DrawTriangle3D(q[2], q[1], q[0], fill);
-    DrawTriangle3D(q[3], q[2], q[0], fill);
-    for (int k = 0; k < 4; ++k) DrawLine3D(q[k], q[(k + 1) % 4], edge);
 }
 
 void DrawMeshShaded(std::span<const nosp::spatial::Triangle> tris) {
@@ -139,7 +117,11 @@ int PlayReplayVisual(std::span<const nosp::spatial::Triangle> tris, std::span<co
         BeginMode3D(overview);
         DrawMeshShaded(tris);
         DrawBoundingBox(bounds, Color{ 90, 120, 160, 200 });
-        DrawSplitPlane(bounds, axis, offset, Color{ 255, 200, 80, 70 }, Color{ 255, 200, 80, 255 });
+        if (axis >= 0 && axis <= 2) {
+            nosp::render::example::DrawPlaneQuad(
+                nosp::render::example::ToPlane3(nosp::spatial::SplitPlane::AxisAligned(axis, bounds, offset)),
+                nosp::render::example::ToBox3(bounds), Color{ 255, 200, 80, 70 }, Color{ 255, 200, 80, 255 });
+        }
         for (std::size_t i = 1; i <= frame; ++i) {
             const Camera3D a = nosp::neural::ReplayCamera(bounds, tr.config, std::uint32_t(i - 1));
             const Camera3D b = nosp::neural::ReplayCamera(bounds, tr.config, std::uint32_t(i));

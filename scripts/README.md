@@ -35,7 +35,7 @@ This directory provides utility scripts for building, executing, and benchmarkin
 | 9 | `eval` | `nosp_eval` per split | `m2_gate_<split>.md` | gate FAIL is recorded data (pipeline exit 4), fingerprint mismatch is an error |
 | 10 | `runtime-replay` | `nosp_runtime_replay` | `replay.md`, `replay_<path>.csv` | static path: no inference after frame 0 |
 
-`-Resume` (same `-RunDir`) skips a stage only when its fingerprint and every recorded output hash are unchanged. Exit codes: `0` PASS, `4` gate FAIL, `3` INCOMPLETE (a selected stage's upstream stage has no record), `1` ERROR (tool failure, broken fingerprint chain, changed artifact), `2` environment. `-Visual runtime-replay` plays this run's replay in a window (`nosp_runtime_replay --visual`; `--visual-smoke N` closes it after N frames). `-Visual orbit` / `-Visual collect` open `nosp_collection_viewer` on the run's dataset. `-Visual compare-families` exits 2 until `split-gallery-viewer` is built. Tests: CTest `pipeline_orchestrator` (`tools/pipeline/tests/test_orchestrator.py`).
+`-Resume` (same `-RunDir`) skips a stage only when its fingerprint and every recorded output hash are unchanged. Exit codes: `0` PASS, `4` gate FAIL, `3` INCOMPLETE (a selected stage's upstream stage has no record), `1` ERROR (tool failure, broken fingerprint chain, changed artifact), `2` environment. `-Visual runtime-replay` plays this run's replay in a window (`nosp_runtime_replay --visual`; `--visual-smoke N` closes it after N frames). `-Visual orbit` / `-Visual collect` open `nosp_collection_viewer` on the run's dataset, and `-Visual compare-families` opens `nosp_split_gallery` on it. Tests: CTest `pipeline_orchestrator` (`tools/pipeline/tests/test_orchestrator.py`).
 
 ### Running the tests
 

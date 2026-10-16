@@ -65,6 +65,24 @@ struct LoadedDataset {
 [[nodiscard]] bool VerifyDatasetRecord(const LoadedDataset& ds, std::span<const Triangle> tris, std::uint32_t i,
                                        PoseEvalScratch& scratch, std::string& diff, std::string& err);
 
+/// axis-grid-t-label-ulp impact (owner decision 2026-10-16: document and measure).
+/// A record's axis costs are scored at AxisFamily's planes (t = i * (1 / steps)),
+/// its bestT label is the evaluator grid's t (i / steps). For every record this
+/// rebuilds both planes for the labelled candidate -- the label plane
+/// SplitPlane::AxisAligned(bestAxis, bounds, bestT) and the scored AxisFamily
+/// plane -- and counts where they differ and where any triangle changes side.
+struct LabelPlaneReport {
+    std::uint32_t records = 0;
+    std::uint32_t labelNotOnGrid = 0;      ///< bestT matches no grid t of bestAxis (should be 0)
+    std::uint32_t planesDiffer = 0;        ///< label plane != scored plane, bit for bit
+    std::uint32_t classificationDiffers = 0; ///< records where >= 1 triangle changes side
+    std::uint64_t trianglesChangingSide = 0; ///< summed over those records
+    std::vector<std::uint32_t> classificationDiffRecords; ///< first 50
+};
+[[nodiscard]] DatasetVerifyStatus CheckLabelPlaneParity(const std::filesystem::path& dataset,
+                                                        std::span<const Triangle> tris, LabelPlaneReport& report,
+                                                        std::string& err);
+
 /// Verify `maxRecords` records (0 = all) of `dataset` on `tris` (the mesh the
 /// provenance names; the caller checks its hash). Deterministic.
 [[nodiscard]] DatasetVerifyStatus VerifyDatasetAgainstFreshEvaluation(const std::filesystem::path& dataset,
