@@ -26,6 +26,7 @@ for p in (str(_shared), str(_training)):
         sys.path.insert(0, p)
 
 import flow_common as fc  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/probe.py
 from gate_spec import RUN_UNIT, Criterion, GateSpec  # noqa: E402
 import stages as S  # noqa: E402
 from pipeline import Context, Incomplete, Params, Pipeline, Stage  # noqa: E402
@@ -109,6 +110,8 @@ def stage_trajectory(ctx: Context) -> Dict[str, Any]:
         candidate_costs=traj["candidate_costs"],
         best_costs=traj["best_costs"],
         radius=traj["radius"],
+        record_indices=traj["record_indices"],
+        sah_costs=traj["sah_costs"],
     )
     return {
         "trajectory_file": str(traj_file),
@@ -171,6 +174,41 @@ def stage_verify_lut(ctx: Context) -> Dict[str, Any]:
     ctx.metrics["misclassifications"] = float(verify_res["misclassifications"])
 
     return {"verify_result": verify_res}
+
+
+def stage_probe_measured(ctx: Context) -> Dict[str, Any]:
+    """Off-trajectory probe on MEASURED costs (probe.py): perturbed poses are collected
+    by nosp_datagen --poses and the LUT / best constant are scored there by
+    nosp_pred_eval; the efficiency fallback is measured per view."""
+    import probe as P  # scripts/probe.py
+
+    if ctx.dataset_override:
+        raise Incomplete("the probe regenerates the anchors' cameras from this flow's orbit flags; a --dataset "
+                         "override has no such flags")
+    p = ctx.p
+    data = dict(np.load(ctx.out["trajectory_file"]))
+    data["radius"] = float(data["radius"])
+    ckpt = torch.load(ctx.out["checkpoint"], map_location="cpu", weights_only=False)
+    cfg = ckpt["config"]
+    model = m2.Model2LearnedLUT(hidden_width=cfg["hidden_width"], depth=cfg["depth"])
+    model.load_state_dict(ckpt["model_state_dict"])
+    model.eval()
+    import feature_encoder as fe
+
+    def encode(px, py, pz, radius, fov):
+        return fe.encode_pose_numpy(px, py, pz, target_x=0.0, target_y=0.0, target_z=0.0, bounding_radius=radius,
+                                    fov_degrees=fov, include_fourier=True, fourier_bands=4)
+
+    datagen_args = ["--views", str(p["views"]), "--seed", str(p["datagen_seed"])]
+    if p.get("shells"):
+        datagen_args += ["--radius-scales", p["shells"]]
+    res = P.run_probe(stage_dir=ctx.stage_dir, bin_dir=fc.BIN, dataset=Path(ctx.out["dataset"]),
+                      datagen_args=datagen_args, rays=int(p["rays"]), trajectory=data, model=model, encode=encode,
+                      sha256=lambda path: fc.sha256_file(Path(path)))
+    ctx.metrics["probe_passed"] = 1.0 if res["probe_passed"] else 0.0
+    for r in res["table"]:
+        ctx.metrics[f"probe_{r['shell']}_lut_efficiency"] = round(float(r["lut_efficiency_mean"]), 4)
+    return {"probe_result": res}
 
 
 def stage_probe(ctx: Context) -> Dict[str, Any]:
@@ -302,13 +340,20 @@ PIPE = Pipeline(
         # with the cost tables measured at the UNperturbed poses, and its fallback fired
         # by a distance formula whatever the model did. A real probe needs costs measured
         # at the perturbed poses (C++ rebuild + rays, nosp_pred_eval).
-        S.not_implemented("probe", "off-trajectory probe with costs MEASURED at the perturbed "
-                                   "poses (nosp_pred_eval on perturbed views); see "
-                                   "audit_20261010-154335"),
+        # Rebuilt 2026-10-16 on MEASURED costs (scripts/probe.py): the perturbed poses are
+        # collected (nosp_datagen --poses) and scored by nosp_pred_eval; the 2026-10-10
+        # voided probe (cost tables of the unperturbed poses) is no longer called.
+        Stage("probe", stage_probe_measured, "off-trajectory probe on measured costs (nosp_pred_eval)"),
         Stage("budget", stage_budget, "size & latency budget check"),
         Stage("summary", stage_summary, "gate evaluation & verdict"),
     ],
 )
 
 if __name__ == "__main__":
+    # torch's ONNX exporter prints non-ASCII report characters; a legacy Windows
+    # console code page would abort the budget stage with UnicodeEncodeError
+    # (measured 2026-10-16 quick run). Replace, never crash (export_model2_onnx.py does the same).
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8", errors="replace")
     PIPE.main()

@@ -1,7 +1,7 @@
 # Implementation Plan: Pipeline Runner Orchestrator (one command, staged, manifest-chained)
 
 **Feature Name:** `pipeline-runner-orchestrator`
-**Plan Status:** 🟡 Implemented and tested (2026-10-16); open: `-Visual` viewers, full-size run
+**Plan Status:** 🟡 Implemented and tested (2026-10-16); open: the full-size bunny run
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry D13
 **Depends on:** `bunny-ground-truth-dataset`, `dataset-fingerprint-chain`, `headroom-ceiling-precheck` (stages they own); viewers D14–D16 for `--visual`
 **Target Files:**
@@ -106,3 +106,4 @@ scripts\nosp_pipeline.ps1 -Visual collect
   - HTP G uses the real `nosp_headroom_audit --min-headroom-pct 99` (no fixture dataset needed).
 - Open: `-Visual` (exits 2 naming the viewer until `collection-flow-viewer`, `split-gallery-viewer` and `nosp_runtime_replay --visual` exist); the full-size bunny run (1000 views, 64 rays, 200 epochs; hours, not measured; ask first).
 - 2026-10-16 (later): `--visual runtime-replay [--visual-smoke N]` launches `nosp_runtime_replay --visual` on the run's ONNX and records the command and exit code in the manifest (`visual`); tested in `pipeline_orchestrator`. The other stages' viewers are still unbuilt (exit 2).
+- 2026-10-16 (later): `--visual orbit|collect` -> `nosp_collection_viewer`, `--visual compare-families` -> `nosp_split_gallery`; every planned viewer exists and is exercised in `pipeline_orchestrator`. Status: open only for the full-size bunny run.

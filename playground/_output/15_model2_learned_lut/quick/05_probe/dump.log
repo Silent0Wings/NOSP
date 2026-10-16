@@ -1,0 +1,5 @@
+C:\Users\silent\Github\NOSP-\build\bin\nosp_datagen.exe --dump-poses C:\Users\silent\Github\NOSP-\playground\_output\15_model2_learned_lut\quick\05_probe\anchors_all.csv --views 30 --seed 1337 --radius-scales 0.4,0.6,1,2,4,8
+[datagen] orbit spacing (30 directions, relax 50 steps): min NN 32.7402 -> 36.5813 deg, mean NN 35.2455 -> 37.3657 deg, min/mean 0.9289 -> 0.9790
+[datagen] mesh C:\Users\silent\Github\NOSP-\external/3d/bunny.obj.txt
+[datagen]   sha256 e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c  triangles 4968  vertices 2503
+[datagen] poses: 180 written to C:\Users\silent\Github\NOSP-\playground\_output\15_model2_learned_lut\quick\05_probe\anchors_all.csv

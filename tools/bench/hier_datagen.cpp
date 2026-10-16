@@ -34,6 +34,7 @@
 #include "nosp/spatial/DatasetSchema.hpp"
 #include "nosp/spatial/HierarchicalDatasetExporter.hpp"
 #include "nosp/spatial/HierarchicalLabeler.hpp"
+#include "nosp/spatial/PredictionEvaluator.hpp" // RegenerateCollectorPoses
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
 #include <algorithm>
@@ -450,15 +451,31 @@ int main(int argc, char** argv) {
         const std::span<const nosp::spatial::Triangle> scene(mesh.mesh.triangles);
         const BoundingBox bounds = nosp::spatial::OptimalSliceEvaluator::ComputeSceneBounds(scene);
 
-        // Same orbit parameters nosp_datagen uses (BatchDataCollector::Collect):
-        // OrbitParams defaults with count = views, radius = auto-fit, and the
-        // relax seed --seed (default 1337, which is the flat pipeline's).
-        nosp::camera::OrbitParams params{};
-        params.count = static_cast<int>(views);
-        params.radius = 0.0f;
-        params.relaxSeed = seed;
-        const std::vector<nosp::camera::OrbitPose> poses =
-            nosp::camera::OrbitRig::Generate(bounds, params);
+        // With --dataset the poses are the dataset's own, regenerated from its
+        // provenance by the collector's generator (RegenerateCollectorPoses): any
+        // orbit nosp_datagen collects -- fixed, shells, log-uniform, ordered paths
+        // -- can be labelled (idea 08's multi-shell views, 2026-10-16). Without it:
+        // the flat pipeline's fixed-radius scatter (OrbitParams defaults with
+        // count = views, radius = auto-fit, relax seed --seed, default 1337).
+        std::vector<nosp::camera::OrbitPose> poses;
+        if (!datasetArg.empty()) {
+            nosp::spatial::DatasetProvenance prov;
+            std::string provErr;
+            if (!nosp::spatial::ReadProvenance(nosp::spatial::ProvenancePathFor(datasetArg), prov, &provErr) ||
+                !nosp::spatial::RegenerateCollectorPoses(prov, poses, provErr)) {
+                std::fprintf(stderr, "[hier_datagen] cannot take the poses from %s: %s\n", datasetArg.c_str(),
+                             provErr.c_str());
+                return 2;
+            }
+            std::fprintf(stderr, "[hier_datagen] %zu poses regenerated from the dataset's provenance (%s)\n",
+                         poses.size(), prov.radiusMode.c_str());
+        } else {
+            nosp::camera::OrbitParams params{};
+            params.count = static_cast<int>(views);
+            params.radius = 0.0f;
+            params.relaxSeed = seed;
+            poses = nosp::camera::OrbitRig::Generate(bounds, params);
+        }
         if (poses.empty()) {
             std::fprintf(stderr,
                          "[hier_datagen] OrbitRig::Generate produced 0 poses (invalid orbit "

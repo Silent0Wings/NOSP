@@ -1,0 +1,8 @@
+{
+  "pose": 2399,
+  "sah_cost": 40470.3984,
+  "tiles": [
+    {"family": "axis", "family_id": 0, "rank": 1, "valid": true, "index": 83, "cost": 40258.8008, "cost_over_sah": 0.994771545, "left": 1046, "right": 3922, "plane": [0, 1, 0, 0.131669015]},
+    {"family": "free_oriented", "family_id": 3, "rank": 2, "valid": true, "index": 86, "cost": 40547.6016, "cost_over_sah": 1.00190764, "left": 2023, "right": 2945, "plane": [0, 1, 0, 0.103931211]}
+  ]
+}

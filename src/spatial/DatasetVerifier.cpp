@@ -5,6 +5,7 @@
 #include "nosp/spatial/DatasetSchema.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 #include "nosp/spatial/PredictionEvaluator.hpp" // RegenerateCollectorPoses
+#include "nosp/spatial/SplitFamily.hpp"
 
 #include <cstring>
 
@@ -97,6 +98,52 @@ DatasetVerifyStatus VerifyDatasetAgainstFreshEvaluation(const std::filesystem::p
         ++report.records;
         if (diff.empty()) ++report.matches;
         else report.mismatches.push_back(DatasetRecordMismatch{ i, diff });
+    }
+    return DatasetVerifyStatus::Ok;
+}
+
+DatasetVerifyStatus CheckLabelPlaneParity(const std::filesystem::path& dataset, std::span<const Triangle> tris,
+                                          LabelPlaneReport& report, std::string& err) {
+    report = LabelPlaneReport{};
+    LoadedDataset ds;
+    if (const DatasetVerifyStatus st = LoadDatasetForReplay(dataset, tris, ds, err); st != DatasetVerifyStatus::Ok) {
+        return st;
+    }
+    const std::vector<CandidateSplit> grid = OptimalSliceEvaluator::GenerateCandidateGrid(ds.provenance.gridSteps);
+    const AxisFamily axis(ds.provenance.gridSteps);
+    if (axis.CandidateCount() != grid.size() || ds.poses.empty()) {
+        err = "axis family and evaluator grid disagree in size";
+        return DatasetVerifyStatus::Unsupported;
+    }
+    // AxisFamily's planes depend only on the scene bounds, not on the pose.
+    std::vector<FamilyCandidate> scored(axis.CandidateCount());
+    axis.Generate(FamilyContext{ ds.poses[0].camera, ds.provenance.sceneBounds, tris, nullptr,
+                                 ds.provenance.minTriangleRatio },
+                  scored);
+    const std::uint32_t per = static_cast<std::uint32_t>(grid.size() / 3);
+    for (const DatasetRecord& r : ds.records) {
+        ++report.records;
+        int k = -1;
+        for (std::uint32_t j = 0; j < per && r.bestAxis <= 2; ++j) {
+            const std::uint32_t idx = r.bestAxis * per + j;
+            if (std::memcmp(&grid[idx].offset, &r.bestT, sizeof(float)) == 0) { k = int(idx); break; }
+        }
+        if (k < 0) { ++report.labelNotOnGrid; continue; }
+        const SplitPlane label = SplitPlane::AxisAligned(int(r.bestAxis), ds.provenance.sceneBounds, r.bestT);
+        const SplitPlane& s = scored[std::size_t(k)].plane;
+        if (std::memcmp(&label.normal, &s.normal, sizeof(Vector3)) == 0 && std::memcmp(&label.d, &s.d, 4) == 0) continue;
+        ++report.planesDiffer;
+        std::uint32_t changed = 0;
+        for (const Triangle& t : tris) {
+            const Vector3 cen{ (t.v0.x + t.v1.x + t.v2.x) / 3.0f, (t.v0.y + t.v1.y + t.v2.y) / 3.0f,
+                               (t.v0.z + t.v1.z + t.v2.z) / 3.0f };
+            if ((label.SignedDistance(cen) >= 0.0f) != (s.SignedDistance(cen) >= 0.0f)) ++changed;
+        }
+        if (changed > 0) {
+            ++report.classificationDiffers;
+            report.trianglesChangingSide += changed;
+            if (report.classificationDiffRecords.size() < 50) report.classificationDiffRecords.push_back(report.records - 1);
+        }
     }
     return DatasetVerifyStatus::Ok;
 }

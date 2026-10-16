@@ -1,7 +1,7 @@
 # Implementation Plan: Pin the exact pass / fail / n/a counts for every example
 
 **Feature Name:** `example-pfa-counts-pinned-all`
-**Plan Status:** 🟡 Planned
+**Plan Status:** ✅ Done (2026-10-16)
 **Opened:** 2026-10-07 from audit `audits/audit_20261007-123036_...` **W4**. This is `invariant-not-applicable-status` Stage 3, Item 3 ("every example").
 
 **Target Files:**
@@ -51,3 +51,8 @@ The other 9 are not pinned: self-test, E01, E03, E04, E05, E07, E09, E11 and E12
 - All 13 examples have their exact P/F/A pinned.
 - The mutation check is demonstrated.
 - All CTests are green.
+
+## Execution log 2026-10-16
+- Measured all 13 with `--verify-all-levels` (CTest command lines): every model-test pin equals the measurement; the selftest is pinned by its `verify_` CTest regex; E09 (bare run) is red by design on an unbound run and pinned with the bound-run fixture (24 / 0 / 0).
+- Table regenerated (E07 21 / 105 / 73 / 32 after the family tiles) with the n/a justification restored and extended.
+- Mutation check demonstrated (`example_pfa_mutation_check.md`).

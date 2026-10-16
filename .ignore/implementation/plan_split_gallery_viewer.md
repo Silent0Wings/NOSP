@@ -78,3 +78,12 @@ build\bin\nosp_split_gallery.exe --dataset .ignore\benchmark_results\bunny_datas
 
 ## 8. Done When
 - For any orbit pose, the user sees the bunny cut by every family side by side, can scrub candidates and slide the forward plane, and the shown costs are provably the labeler's.
+
+## Execution log 2026-10-16
+- `nosp_split_gallery` (standalone dataset replay; E07 stays the live registry gallery): render-texture tiles per family, ranking bar, focus with a candidate scrubber (`CollectionViewerModel::CandidatesOf`), view_depth camera_to_far slide on the scrubber, `--export-png` + per-tile JSON, `--smoke`.
+- Tests: `collection_viewer` (scrubber lists hold every tile's best bit for bit; `RankFamilyBests` ties stable, unavailable last), `split_gallery_export` (metadata byte-identical across two exports), `split_gallery_smoke`; orchestrator `--visual compare-families`.
+- HTP E: `.ignore/benchmark_results/split_gallery/` (6 poses, idea-04 full dataset).
+- Open: depth-3 tree tile, SAH-root tile, retiring `nosp_oriented_split_demo`, legacy helper copies (`demo-scenedraw-helper-migration`).
+- 2026-10-16 (later): focus scrubber labels each unscoreable candidate with the scorer's own reason; `--focus S` and `--smoke-shot PNG` added.
+- 2026-10-16 (later): SAH-root tile (root subtrees + child boxes; the SAH root is a centroid-bin partition, not a stored plane); captions on two lines.
+- 2026-10-16 (later): depth-3 label-tree tile via `--hier` (resolved as nosp_pred_eval tree mode; view 123 of idea 06: tile cost == audit cost exactly).

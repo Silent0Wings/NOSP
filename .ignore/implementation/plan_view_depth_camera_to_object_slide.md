@@ -2,7 +2,7 @@
 
 **Feature Name:** `view-depth-camera-to-object-slide`
 **Playground folder:** `playground/02_view_depth_shift/`
-**Plan Status:** 🟡 Stages 1-3 implemented; viewers open
+**Plan Status:** ✅ Done (2026-10-16)
 **Backlog entry:** `.ignore/todo/todo.md` → *Real-Data Pipeline Runners & Architectural Remediation*, entry C8
 **Family id:** 1 (`view_depth`): extends the existing family; it does not add a new id
 **Depends on:** `split-family-registry`
@@ -85,3 +85,4 @@ ctest --test-dir build -C Release -R view_depth_slide --output-on-failure
 - Stage 3: `SlideProfileCsvHeader` / `SlideProfileCsvRows` / `WriteSlideProfileCsv`.
 - HTP added to `view_depth_slide` (3266 checks, 0 failures): profile costs bit-identical to `EvaluateFamilies` on 24 bunny poses x 64 stations; reasons consistent with counts (scored 379 / camera_side_empty 938 / far_side_empty 114 / guard_5pct 105); best == family best 24/24 and inside [firstValid, lastValid]; `no_single_leaf_scored`: 0 (HasUsableRoot on every scored station's forced tree); degenerate camera -> invalid, 64/64 degenerate_camera; CSV round trip 128 rows, 0 mismatches.
 - Open: the viewers (`collection-flow-viewer`, `split-gallery-viewer`).
+- 2026-10-16 (later): viewers. `nosp_collection_viewer` draws the slide curve per pose; `nosp_split_gallery --focus` on view_depth turns the candidate scrubber into the slide, with each station's guard verdict as a label ("camera side empty" / "far side empty" / "under the 5 % guard") and coloured markers. `CollectionViewerModel::CandidatesOf` carries the counts and `ValidateSplit` reasons; `collection_viewer` S checks the labels against the stored costs (finite <=> scoreable) on 10 x 64 stations and that the camera-side zone is a prefix (391 camera-side, 45 far-side, 45 guard stations). Done-when met.

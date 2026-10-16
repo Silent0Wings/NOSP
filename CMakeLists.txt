@@ -897,6 +897,7 @@ if(NOSP_BUILD_TESTS)
     add_executable(nosp_collection_viewer_tests
         tests/spatial/test_collection_viewer.cpp
         src/spatial/CollectionViewer.cpp
+        src/spatial/HierarchicalLabeler.cpp
         src/spatial/DatasetVerifier.cpp
         src/spatial/BatchDataCollector.cpp
         ${_nosp_pred_eval_sources}
@@ -2038,7 +2039,9 @@ target_include_directories(nosp_runtime_replay SYSTEM PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/single_include
     ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
     ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src)
-target_link_libraries(nosp_runtime_replay PRIVATE raylib)
+# nosp_example_framework (defined by cmake/examples/, resolved at generate time)
+# supplies the shared plane-quad helper the --visual player draws with.
+target_link_libraries(nosp_runtime_replay PRIVATE nosp_example_framework raylib)
 if(NOSP_HAVE_ONNXRUNTIME)
     target_link_libraries(nosp_runtime_replay PRIVATE onnxruntime)
     target_compile_definitions(nosp_runtime_replay PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
@@ -2062,11 +2065,30 @@ target_link_libraries(nosp_dataset_verify PRIVATE raylib)
 
 # collection-flow-viewer: replay viewer of a collected .nospds (window-free
 # model in src/spatial/CollectionViewer.cpp; --verify-all headless).
-add_executable(nosp_collection_viewer src/tools/CollectionViewerMain.cpp src/spatial/CollectionViewer.cpp
+add_executable(nosp_collection_viewer src/tools/CollectionViewerMain.cpp src/spatial/CollectionViewer.cpp src/spatial/HierarchicalLabeler.cpp
                src/spatial/DatasetVerifier.cpp src/spatial/BatchDataCollector.cpp ${_nosp_pred_eval_sources})
 target_include_directories(nosp_collection_viewer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(nosp_collection_viewer SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
-target_link_libraries(nosp_collection_viewer PRIVATE raylib)
+target_link_libraries(nosp_collection_viewer PRIVATE nosp_example_framework raylib)
+
+# split-gallery-viewer: every family of a collected pose side by side.
+add_executable(nosp_split_gallery src/tools/SplitGalleryMain.cpp src/spatial/CollectionViewer.cpp src/spatial/HierarchicalLabeler.cpp
+               src/spatial/DatasetVerifier.cpp src/spatial/BatchDataCollector.cpp ${_nosp_pred_eval_sources})
+target_include_directories(nosp_split_gallery PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_split_gallery SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_split_gallery PRIVATE nosp_example_framework raylib)
+# Gallery on the collection viewer's 32-view fixture: two exports of the same
+# poses must give byte-identical tile metadata (D), and the window smoke exits 0.
+add_test(NAME split_gallery_export
+    COMMAND "${CMAKE_COMMAND}" "-DGALLERY=$<TARGET_FILE:nosp_split_gallery>"
+            "-DDATASET=${CMAKE_BINARY_DIR}/cv_fixture.nospds" "-DOUT=${CMAKE_BINARY_DIR}/split_gallery_export"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/split_gallery_export.cmake")
+add_test(NAME split_gallery_smoke
+    COMMAND nosp_split_gallery --dataset "${CMAKE_BINARY_DIR}/cv_fixture.nospds" --pose 3 --smoke 20)
+set_tests_properties(split_gallery_export PROPERTIES FIXTURES_REQUIRED cv_dataset LABELS "smoke"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+set_tests_properties(split_gallery_smoke PROPERTIES FIXTURES_REQUIRED cv_dataset LABELS "smoke"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
 # A real 32-view bunny collection (view_depth camera_to_far sidecar) as the fixture
 # for the viewer's CLI: --verify-all must report every record MATCH (exit 0), and
 # the window smoke must draw 20 frames and exit 0.
@@ -2167,17 +2189,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/hier_datagen.cpp")
     add_executable(nosp_hier_datagen
         tools/bench/hier_datagen.cpp
         src/spatial/HierarchicalLabeler.cpp
-        src/spatial/HierarchicalDatasetExporter.cpp
-        src/spatial/SplitFamily.cpp
-        src/spatial/OptimalSliceEvaluator.cpp
-        src/spatial/MeshSplitter.cpp
-        src/spatial/SplitConstrainedBuilder.cpp
-        src/spatial/ViewAlignedSplitter.cpp
-        src/spatial/TraversalKernel.cpp
-        src/spatial/DatasetProvenance.cpp
-        src/camera/OrbitRig.cpp
-        src/camera/ViewpointMetricProfiler.cpp
-        ${NOSP_MESH_ASSET_SOURCES}
+        src/spatial/BatchDataCollector.cpp
+        ${_nosp_pred_eval_sources}
     )
     target_include_directories(nosp_hier_datagen PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -2502,25 +2515,54 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME build_nesting_guard COMMAND nosp_build_nesting_guard_tests)
     endif()
 
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_depth_plane_predictor.cpp")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_depth_plane_predictor.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/neural/DepthPlanePredictor.cpp")
+        # Model 3 runtime decoder (DepthPlanePredictor.cpp, 2026-10-16). With ONNX
+        # Runtime the suite decodes a REAL exported Model 3 (fixture below: a real
+        # .nospdp, 1-epoch training, export) and checks decode parity with Python,
+        # refusals, zero allocation and oracle parity; without it, it checks the
+        # predictor reports not-ready (no fallback).
         add_executable(nosp_depthplane_predictor_tests
             tests/neural/test_depth_plane_predictor.cpp
+            tests/NoAllocTestHarness.cpp
+            src/neural/DepthPlanePredictor.cpp
+            src/neural/OnnxRuntimeBridge.cpp
+            src/neural/DynamicPartitionController.cpp
+            src/neural/PoseTensorEncoder.cpp
+            src/neural/PredictionCache.cpp
+            src/neural/SplitStabilizer.cpp
+            src/spatial/UniformGridIndex.cpp
+            src/spatial/BVHIndex.cpp
+            ${NOSP_DEPTHPLANE_SOURCES}
         )
         target_include_directories(nosp_depthplane_predictor_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
         )
         target_include_directories(nosp_depthplane_predictor_tests SYSTEM PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/external
-        )
-        target_include_directories(nosp_depthplane_predictor_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
             ${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/src
         )
         target_link_libraries(nosp_depthplane_predictor_tests PRIVATE raylib)
-        # Deliberately built WITHOUT NOSP_ENABLE_ONNXRUNTIME, mirroring
-        # nosp_dynamic_partition_tests: the decode/refusal logic must be
-        # exercisable on a machine with no ONNX Runtime distribution, so the
-        # suite guards its ORT-dependent rows instead of requiring it.
-        add_test(NAME depth_plane_predictor COMMAND nosp_depthplane_predictor_tests)
+        if(NOSP_HAVE_ONNXRUNTIME)
+            target_link_libraries(nosp_depthplane_predictor_tests PRIVATE onnxruntime)
+            target_compile_definitions(nosp_depthplane_predictor_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+        endif()
+        add_test(NAME depth_plane_predictor
+            COMMAND nosp_depthplane_predictor_tests "${CMAKE_BINARY_DIR}/fixtures/m3")
+        set_tests_properties(depth_plane_predictor PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        nosp_register_onnx_test(depth_plane_predictor nosp_depthplane_predictor_tests)
+        if(NOSP_HAVE_ONNXRUNTIME AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+           AND TARGET nosp_depthplane_datagen)
+            add_test(NAME model3_fixture
+                COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/make_model3_fixture.py"
+                        --datagen "$<TARGET_FILE:nosp_depthplane_datagen>" --out "${CMAKE_BINARY_DIR}/fixtures/m3")
+            set_tests_properties(model3_fixture PROPERTIES FIXTURES_SETUP m3_fixture TIMEOUT 300
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(depth_plane_predictor PROPERTIES FIXTURES_REQUIRED m3_fixture)
+        endif()
     endif()
 endif()
 

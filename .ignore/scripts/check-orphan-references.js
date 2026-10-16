@@ -131,15 +131,28 @@ function checkOrphanReferences() {
   const todoFiles = getTodoFiles(TODO_DIR)
   const mdIndex = buildMdFileIndex(ROOT)
 
+  // Owner decision 2026-10-16 (reference-integrity-defect-fix): a missing
+  // target is classified. A placeholder (template / glob / command: < > { } *
+  // or whitespace) and a reference on a still-open item (its own sub-task
+  // checkbox, else the enclosing top-level entry, is [ ]) are reported as
+  // PLANNED in separate tables; only a missing target on a ticked item is a
+  // DEAD link, and only dead links count as broken.
   const missingReferences = []
+  const plannedReferences = []
+  const placeholderReferences = []
   const validReferences = []
 
   for (const todoPath of todoFiles) {
     const todoRelPath = relative(ROOT, todoPath).replace(/\\/g, '/')
     const content = readFileSync(todoPath, 'utf8')
     const lines = content.split(/\r?\n/)
+    let entryOpen = false // state of the enclosing top-level entry ("- [ ] **name**")
 
     lines.forEach((lineText, lineIdx) => {
+      const top = /^- \[( |x|X)\]/.exec(lineText)
+      if (top) entryOpen = top[1] === ' '
+      const own = /^\s*- \[( |x|X)\]/.exec(lineText)
+      const lineOpen = own ? own[1] === ' ' : entryOpen
       const extractedTokens = extractMdReferencesFromLine(lineText)
 
       for (const rawToken of extractedTokens) {
@@ -192,6 +205,10 @@ function checkOrphanReferences() {
 
         if (resolvedPath && existsSync(resolvedPath)) {
           validReferences.push(record)
+        } else if (/[<>{}*\s]/.test(cleanedRef)) {
+          placeholderReferences.push(record)
+        } else if (lineOpen) {
+          plannedReferences.push(record)
         } else {
           missingReferences.push(record)
         }
@@ -205,13 +222,17 @@ function checkOrphanReferences() {
   const summary = {
     timestamp: new Date().toISOString(),
     totalTodoFilesScanned: todoFiles.length,
-    totalMdReferencesFound: validReferences.length + missingReferences.length,
+    totalMdReferencesFound: validReferences.length + missingReferences.length + plannedReferences.length +
+      placeholderReferences.length,
     validReferencesCount: validReferences.length,
     missingReferencesCount: missingReferences.length,
+    plannedReferencesCount: plannedReferences.length,
+    placeholderReferencesCount: placeholderReferences.length,
   }
 
   if (jsonMode) {
-    const jsonOutput = JSON.stringify({ summary, missingReferences, validReferences: verboseMode ? validReferences : undefined }, null, 2)
+    const jsonOutput = JSON.stringify({ summary, missingReferences, plannedReferences, placeholderReferences,
+      validReferences: verboseMode ? validReferences : undefined }, null, 2)
     if (outputFile) {
       writeFileSync(resolve(ROOT, outputFile), jsonOutput, 'utf8')
       console.log(`✅ JSON report written to ${outputFile}`)
@@ -228,7 +249,9 @@ function checkOrphanReferences() {
   lines.push(`- **Todo Backlog Files Scanned**: ${summary.totalTodoFilesScanned}`)
   lines.push(`- **Total Markdown File References Evaluated**: ${summary.totalMdReferencesFound}`)
   lines.push(`- **Valid Existing Target References**: ${summary.validReferencesCount}`)
-  lines.push(`- **Missing / Broken Target References**: ${summary.missingReferencesCount}`)
+  lines.push(`- **Missing / Broken Target References (dead links)**: ${summary.missingReferencesCount}`)
+  lines.push(`- **Planned (missing target on a still-open item)**: ${summary.plannedReferencesCount}`)
+  lines.push(`- **Placeholders (templates / globs / commands)**: ${summary.placeholderReferencesCount}`)
   lines.push('')
   lines.push('---')
   lines.push('')
@@ -245,6 +268,23 @@ function checkOrphanReferences() {
       lines.push(`| ${idx + 1} | \`${item.todoFile}:${item.line}\` | \`${item.cleanedReference}\` | \`${snippetEscaped}\` |`)
     })
   }
+
+  const table = (title, items) => {
+    lines.push('')
+    lines.push('---')
+    lines.push('')
+    lines.push(title)
+    lines.push('')
+    if (items.length === 0) { lines.push('*none*'); return }
+    lines.push('| # | Backlog Location | Referenced Path | Line Snippet |')
+    lines.push('|---|---|---|---|')
+    items.forEach((item, idx) => {
+      const snippetEscaped = item.lineContent.replace(/\|/g, '\\|').slice(0, 90)
+      lines.push(`| ${idx + 1} | \`${item.todoFile}:${item.line}\` | \`${item.cleanedReference}\` | \`${snippetEscaped}\` |`)
+    })
+  }
+  table('## 🗓️ Planned References (target not written yet; the item is still open)', plannedReferences)
+  table('## 🧩 Placeholder References (templates, globs, commands)', placeholderReferences)
 
   if (verboseMode && validReferences.length > 0) {
     lines.push('')

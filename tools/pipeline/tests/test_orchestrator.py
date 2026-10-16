@@ -144,8 +144,13 @@ def test_tiny_pipeline(tmp: Path) -> Path:
     vis = man(rd).get("visual", {})
     check(vis.get("stage") == "collect" and vis.get("exit_code") == 0 and code_c == code,
           f"--visual collect --visual-smoke 5: viewer exit {vis.get('exit_code')}, pipeline exit {code_c}")
-    code_x = pipeline(rd, "--families", "camera_frame", "--resume", "--visual", "compare-families")
-    check(code_x == 2, f"--visual compare-families (viewer not built) exits 2 (got {code_x})")
+    code_g = pipeline(rd, "--families", "camera_frame", "--resume", "--visual", "compare-families",
+                      "--visual-smoke", "5")
+    vis = man(rd).get("visual", {})
+    check(vis.get("stage") == "compare-families" and vis.get("exit_code") == 0 and code_g == code,
+          f"--visual compare-families --visual-smoke 5: gallery exit {vis.get('exit_code')}, pipeline exit {code_g}")
+    code_x = pipeline(rd, "--families", "camera_frame", "--resume", "--visual", "train")
+    check(code_x == 2, f"--visual train (no viewer planned) exits 2 (got {code_x})")
 
     # D: resume twice -> nothing runs.
     for i in (1, 2):

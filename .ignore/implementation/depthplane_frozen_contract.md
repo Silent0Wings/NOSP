@@ -349,3 +349,28 @@ The C++ library TUs are auto-globbed by `file(GLOB_RECURSE NOSP_CORE_SOURCES …
 so `nosp_app` and the engine build them with no CMake line. The CLIs and test
 executables are declared explicitly against `NOSP_DEPTHPLANE_SOURCES`, an
 intentional closed TU list (see the comment at that block).
+
+## 10. Workstream C landed (2026-10-16, owner decision "start Model 3 code")
+
+- `tools/training/model3_depth_plane.py` (network, loss, decode, tree rows), `train_model3.py`,
+  `export_model3_onnx.py`, `predict_model3.py`; idea-08 config `playground/08_*/configs/model3_depth_plane.yaml`
+  (the trainer's defaults; nothing tuned, no run measured).
+- ONNX exactly as section 4 (names, shapes, dynamic B, opset 17, `node_offset` in [0.1, 0.9], `node_present`
+  rule, metadata incl. `nosp.budget_mode` / `nosp.version`); plus Model 1's normalization keys
+  (`nosp.pose_features=p_hat_quat7`, `nosp.pose_norm_center` / `_radius`) so the runtime can encode poses.
+  The 7-D pose uses `dataset_preprocessor.normalize_poses` on an adapter record array (no second normalizer).
+- **Amendment to section 5.4:** predictions are written as CSV v1 **tree rows** (`viewId,node,familyId,p0..p3`,
+  family 0, params {axis, t}) for the measured evaluator `nosp_pred_eval --hier`, not the 16-column file for
+  the never-built `nosp_eval --depthplane`. The `.nospdp` slot order (child 2i+1 = lower side) is remapped to the
+  tree-mode heap order (child 2i+1 = h >= 0 side) by `HEAP_FROM_NOSPDP = (0, 2, 1, 6, 5, 4, 3)`.
+- Proof of the remap and format (`tools/training/tests/test_model3.py`, real data): the .nospdp's own label
+  planes, written as tree rows and scored by `nosp_pred_eval --hier` against a .nospds + axis-only .hier of the
+  same 12 views, reproduce `costByBudget` exactly on 12 / 12 views.
+- Loss v1: depth expected relative cost with non-finite budgets masked and the softmax renormalized; per-node
+  axis CE + SmoothL1(t) on label-present slots. The per-node cost-aware term (`node_expected_cost`, renormalize-masked rule) landed the same day.
+- Workstream D landed the same day: `src/neural/DepthPlanePredictor.cpp` (decode rules, refusal contract, load-time
+  node_present probe, per-pose bound zero-allocation calls; PredictBatch loops per pose, documented in the header),
+  tested by `tests/neural/test_depth_plane_predictor.cpp` on a real exported Model 3 (fixture CTest `model3_fixture`):
+  C++ decode == Python ORT decode on 16 poses, refusals, zero allocation, oracle parity on 16,384 rays.
+- The flow's predict stage + .nospds/.hier label pair are wired (2026-10-16); still open: any full run (asked separately).
+

@@ -269,6 +269,8 @@ def extract_trajectory_from_dataset(
 
     return {
         "num_views": len(selected),
+        "record_indices": np.asarray(sort_idx, dtype=np.int64),  # rows of the dataset (radius_shell=None)
+        "sah_costs": np.asarray(selected["sahCost"], dtype=np.float32),
         "radius": orbit_r,
         "positions": np.column_stack([sel_px, sel_py, sel_pz]),
         "thetas": thetas[sort_idx],

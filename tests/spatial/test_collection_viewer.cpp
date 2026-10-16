@@ -17,11 +17,14 @@
 //     that record naming costVector[k]; a wrong mesh is refused on Load.
 //  D  two loads give identical family bests.
 
+#include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/BatchDataCollector.hpp"
 #include "nosp/spatial/CollectionViewer.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
+#include "nosp/spatial/HierarchicalDatasetExporter.hpp"
+#include "nosp/spatial/HierarchicalLabeler.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
 #include <cmath>
@@ -159,6 +162,148 @@ int main() {
     }
     CHECK(matches == 10);
     std::printf("I: parity %d/10 MATCH\n", matches);
+
+    // G split-gallery-viewer: the scrubber's candidate list holds each tile's best
+    // (same plane bit for bit, same stored cost) and covers the whole family.
+    int scrubBad = 0;
+    for (std::size_t i = 0; i < m.Count(); ++i) {
+        const auto bests = m.FamilyBests(i);
+        CHECK(m.FamilySlots() == bests.size());
+        for (std::size_t s = 0; s < bests.size(); ++s) {
+            const auto cand = m.CandidatesOf(i, s);
+            if (cand.planes.size() != cand.costs.size() || cand.name != bests[s].name) ++scrubBad;
+            if (!bests[s].valid) continue;
+            if (bests[s].index >= cand.planes.size() || !SamePlane(cand.planes[bests[s].index], bests[s].plane) ||
+                cand.costs[bests[s].index] != bests[s].cost) {
+                ++scrubBad;
+            }
+        }
+    }
+    CHECK(scrubBad == 0);
+    // view-depth-camera-to-object-slide viewers: every view_depth station's label is
+    // the scorer's own verdict -- finite cost <=> scoreable, and on the camera side
+    // of the nearest triangle the label is "camera side empty".
+    int reasonBad = 0, camSide = 0, farSide = 0, guard = 0;
+    for (std::size_t i = 0; i < m.Count(); ++i) {
+        const auto vd = m.CandidatesOf(i, 1);
+        CHECK(vd.name == "view_depth" && vd.reasons.size() == vd.costs.size());
+        for (std::size_t k = 0; k < vd.costs.size(); ++k) {
+            const bool scoreable = vd.reasons[k] == SplitReject::None;
+            if (scoreable != std::isfinite(vd.costs[k])) ++reasonBad;
+            if (vd.reasons[k] == SplitReject::LeftEmpty) ++camSide;
+            if (vd.reasons[k] == SplitReject::RightEmpty) ++farSide;
+            if (vd.reasons[k] == SplitReject::LeftTooSmall || vd.reasons[k] == SplitReject::RightTooSmall) ++guard;
+        }
+        // Stations are ordered by distance: the camera-side zone is a prefix.
+        bool seenOther = false;
+        for (std::size_t k = 0; k < vd.reasons.size(); ++k) {
+            if (vd.reasons[k] != SplitReject::LeftEmpty) seenOther = true;
+            else if (seenOther) ++reasonBad;
+        }
+    }
+    CHECK(reasonBad == 0);
+    CHECK(camSide > 0);
+    CHECK(std::string(CandidateReasonLabel(SplitReject::LeftEmpty, true)) == "camera side empty");
+    std::printf("S: view_depth slide labels == scorer verdicts on 10 x 64 stations (%d bad): camera side empty %d "
+                "(always a prefix), far side empty %d, under the guard %d\n", reasonBad, camSide, farSide, guard);
+    CHECK(m.CandidatesOf(0, m.FamilySlots()).planes.empty());
+    // Ranking: ascending cost, ties keep slot order, unavailable last.
+    std::vector<ViewerFamilyBest> fake(5);
+    const float costs[5] = { 3.0f, 1.0f, 1.0f, 0.5f, 2.0f };
+    for (std::size_t s = 0; s < 5; ++s) { fake[s].cost = costs[s]; fake[s].valid = s != 3; }
+    const auto order = RankFamilyBests(fake);
+    CHECK((order == std::vector<std::size_t>{ 1, 2, 4, 0, 3 }));
+    std::printf("G: scrubber lists hold every tile's best (%d bad); ranking (3,1,1,unavail,2) -> 1,2,4,0,3\n", scrubBad);
+
+    // SAH-root tile: the baseline tree's root subtrees partition the mesh exactly,
+    // and the tree is the one the stored SAH costs come from (ScoreDefaultSah on
+    // the collector's rays equals the record's sahCost bit for bit).
+    {
+        const auto& sr = m.SahRootSplit();
+        CHECK(sr.valid);
+        CHECK(sr.inLeft.size() == tris.size() && sr.leftCount + sr.rightCount == tris.size());
+        CHECK(sr.leftCount > 0 && sr.rightCount > 0);
+        int sahBad = 0;
+        BuildArena arena;
+        for (std::size_t i = 0; i < 3; ++i) {
+            std::vector<Ray> rays;
+            camera::ViewpointMetricProfiler::GenerateRayGrid(m.Pose(i).camera, m.Data().provenance.rayGrid,
+                                                             m.Data().provenance.aspectRatio, rays, 0);
+            std::vector<RayHit> hits(rays.size());
+            const float sah = OptimalSliceEvaluator::ScoreDefaultSah(tris, rays, hits, arena, m.Data().evalCfg);
+            if (std::memcmp(&sah, &m.Record(i).sahCost, 4) != 0) ++sahBad;
+        }
+        CHECK(sahBad == 0);
+        std::printf("R: SAH-root tile: axis %u, left %u / right %u triangles (partition exact); ScoreDefaultSah == "
+                    "stored sahCost on 3/3 poses (%d bad)\n", unsigned(sr.axis), sr.leftCount, sr.rightCount, sahBad);
+    }
+
+    // Hierarchical depth-3 tile: real labels (axis + pca, v2) for this dataset's own
+    // poses; regions partition the mesh, the root's subtrees hold exactly the
+    // triangle counts ResolveFamilyTree reports, the cost is reproducible, and a
+    // .hier for other views is refused.
+    {
+        HierarchicalLabelerConfig lc{};
+        lc.minDepth = lc.maxDepth = 3;
+        lc.evaluator.rayGridResolution = m.Data().provenance.rayGrid;
+        lc.evaluator.aspectRatio = m.Data().provenance.aspectRatio;
+        lc.families = { "pca" };
+        std::vector<HierarchicalExportView> hv;
+        for (std::size_t i = 0; i < m.Count(); ++i) {
+            std::vector<Ray> rays;
+            camera::ViewpointMetricProfiler::GenerateRayGrid(m.Pose(i).camera, m.Data().provenance.rayGrid,
+                                                             m.Data().provenance.aspectRatio, rays, 0);
+            hv.push_back({ m.Record(i).pose,
+                           HierarchicalLabeler::LabelViewpointWithCachedRays(tris, m.Pose(i).camera,
+                                                                             m.Data().provenance.sceneBounds, rays, lc) });
+        }
+        const fs::path hp = fs::temp_directory_path() / "nosp_collection_viewer.hier";
+        CHECK(HierarchicalDatasetFile::Write(hp, hv, 1.0f, 1.2f, &err, kHierDatasetVersionV2));
+        CHECK(m.LoadHier(hp, err));
+        int partitionBad = 0, rootBad = 0, detBad = 0, valid = 0;
+        std::uint32_t regionsMin = 99, regionsMax = 0;
+        for (std::size_t i = 0; i < m.Count(); ++i) {
+            const auto tt = m.TreeAt(i);
+            if (!tt.valid) continue;
+            ++valid;
+            regionsMin = std::min(regionsMin, tt.regions);
+            regionsMax = std::max(regionsMax, tt.regions);
+            if (tt.region.size() != tris.size()) ++partitionBad;
+            std::uint32_t leftSub = 0, rightSub = 0;
+            for (std::uint8_t r : tt.region) {
+                if (r >= 1 && r <= 7) ++leftSub;
+                else if (r >= 8 && r <= 14) ++rightSub;
+                else if (r != 0) ++partitionBad;
+            }
+            // Root forced and split: the two subtrees are the label's two root children.
+            if (tt.familyId[0] >= 0 && leftSub + rightSub == tris.size()) {
+                const bool same = (leftSub == tt.triCount[1] && rightSub == tt.triCount[2]) ||
+                                  (leftSub == tt.triCount[2] && rightSub == tt.triCount[1]);
+                if (!same) ++rootBad;
+            }
+            const auto again = m.TreeAt(i);
+            if (again.region != tt.region || std::memcmp(&again.cost, &tt.cost, 4) != 0) ++detBad;
+        }
+        CHECK(valid == int(m.Count()));
+        CHECK(partitionBad == 0);
+        CHECK(rootBad == 0);
+        CHECK(detBad == 0);
+        CHECK(regionsMax >= 2);
+        // A .hier of other views is refused.
+        hv.pop_back();
+        const fs::path hp2 = fs::temp_directory_path() / "nosp_collection_viewer_short.hier";
+        CHECK(HierarchicalDatasetFile::Write(hp2, hv, 1.0f, 1.2f, &err, kHierDatasetVersionV2));
+        CollectionViewerModel mh;
+        std::string eh;
+        CHECK(mh.Load(ds, tris, eh) == DatasetVerifyStatus::Ok);
+        CHECK(!mh.LoadHier(hp2, eh) && eh.find("views") != std::string::npos);
+        std::printf("T: depth-3 tree tile on %d/%zu poses: regions %u..%u, partition exact (%d bad), root subtrees == "
+                    "ResolveFamilyTree counts (%d bad), deterministic (%d bad); wrong-views .hier refused\n",
+                    valid, m.Count(), regionsMin, regionsMax, partitionBad, rootBad, detBad);
+        std::error_code ec;
+        fs::remove(hp, ec);
+        fs::remove(hp2, ec);
+    }
 
     // D
     CollectionViewerModel m2;

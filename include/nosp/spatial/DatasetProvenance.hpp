@@ -18,12 +18,14 @@
 // is byte-identical across reruns and thread counts (the determinism contract
 // of BatchDataCollector extends to it).
 
+#include "nosp/camera/OrbitRig.hpp" // OrbitPose (ReadPosesCsv)
 #include "nosp/Core.hpp"
 
 #include <cstdint>
 #include <filesystem>
 #include <span>
 #include <string>
+#include <vector>
 
 namespace nosp::spatial {
 
@@ -142,5 +144,19 @@ struct DatasetProvenance {
 /// \p why names the first differing field.
 [[nodiscard]] bool SameCollectionRun(const DatasetProvenance& a, const DatasetProvenance& b,
                                      std::string* why = nullptr);
+
+/// Read a pose list in the `nosp_datagen --dump-poses` CSV format (a `# ...`
+/// comment line, the header `index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy,azimuth_deg,
+/// elevation_deg,radius`, then one row per pose). Each row becomes an OrbitPose
+/// whose Camera3D is (position, target, up, fovy, perspective). False with `err`
+/// on a malformed file.
+/// Write `poses` in that CSV format (the inverse of ReadPosesCsv; every float
+/// with 9 significant digits, so a float32 round-trips exactly). `comment` is
+/// written as the leading `# ` line. False with `err` when the file cannot be written.
+[[nodiscard]] bool WritePosesCsv(const std::filesystem::path& path, const std::vector<camera::OrbitPose>& poses,
+                                 const std::string& comment, std::string& err);
+
+[[nodiscard]] bool ReadPosesCsv(const std::filesystem::path& path, std::vector<camera::OrbitPose>& out,
+                                std::string& err);
 
 } // namespace nosp::spatial

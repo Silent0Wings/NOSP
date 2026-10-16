@@ -225,6 +225,24 @@ bool RegenerateCollectorPoses(const DatasetProvenance& prov, std::vector<camera:
                               std::string& err) {
     out.clear();
     const BoundingBox& bounds = prov.sceneBounds;
+    if (prov.orbitPathKind == "poses_file") {
+        // orbit_path_params = "sha256=<hex>;path=<absolute path>" (BatchDataCollector).
+        const std::string& s = prov.orbitPathParams;
+        const auto shaAt = s.find("sha256="), pathAt = s.find(";path=");
+        if (shaAt != 0 || pathAt == std::string::npos) {
+            err = "cannot parse orbit_path_params '" + s + "'";
+            return false;
+        }
+        const std::string sha = s.substr(7, pathAt - 7);
+        const std::string path = s.substr(pathAt + 6);
+        std::string now;
+        if (!ComputeFileSha256Hex(path, now, &err)) return false;
+        if (now != sha) {
+            err = "poses file " + path + " changed since the collection (sha256 " + now + ", recorded " + sha + ")";
+            return false;
+        }
+        return ReadPosesCsv(path, out, err);
+    }
     if (prov.orbitPathKind == "great_circle" || prov.orbitPathKind == "helix") {
         std::map<std::string, float> kv;
         if (!ParseKeyValues(prov.orbitPathParams, kv)) {

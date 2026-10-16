@@ -82,6 +82,8 @@ void PrintUsage() {
                  "                   (defaults 4:80 deg). --views is the pose count.\n"
                  "  --seed S         scene/orbit determinism seed (default 1337)\n"
                  "  --checkpoint K   records per checkpoint flush (default 16)\n"
+                 "  --poses F        collect exactly the poses of F (the --dump-poses CSV format;\n"
+                 "                   its sha256 is recorded in the provenance)\n"
                  "  --dump-poses P   write the collector's pose list (CSV, same orbit flags) to P\n"
                  "                   and exit without collecting (no --out needed)\n"
                  "  --check-mesh     load the canonical Stanford Bunny, print its vertex and\n"
@@ -363,6 +365,11 @@ int main(int argc, char** argv) {
             }
         } else if (arg == "--check-mesh") {
             checkMeshOnly = true;
+        } else if (arg == "--poses") {
+            const char* v = needValue("--poses");
+            if (!v) return 3;
+            cfg.orbitPath = "poses_file";
+            cfg.posesFile = v;
         } else if (arg == "--dump-poses") {
             const char* v = needValue("--dump-poses");
             if (!v) return 3;
@@ -479,6 +486,10 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "[datagen] --radius-dist requires --radius-range\n");
         return 3;
     }
+    if (cfg.orbitPath == "poses_file" && !dumpPosesPath.empty()) {
+        std::fprintf(stderr, "[datagen] --poses and --dump-poses are mutually exclusive\n");
+        return 3;
+    }
     if (cfg.orbitPath != "scatter" && (radiusScalesGiven || radiusRangeGiven)) {
         std::fprintf(stderr, "[datagen] --path uses the Fixed radius only; drop --radius-scales/--radius-range\n");
         return 3;
@@ -555,26 +566,14 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "[datagen] FAILED: %s\n", poseErr.c_str());
             return 2;
         }
-        std::FILE* f = std::fopen(dumpPosesPath.c_str(), "wb");
-        if (f == nullptr) {
-            std::fprintf(stderr, "[datagen] cannot write %s\n", dumpPosesPath.c_str());
-            return 2;
-        }
-        std::fprintf(f, "# poses=%zu mesh_sha256=%s min_nn_raw_deg=%.9g min_nn_relaxed_deg=%.9g path=%s path_params=%s\n",
-                     gen.poses.size(), meshSha.c_str(), gen.minNnRaw, gen.minNnRelaxed, cfg.orbitPath.c_str(),
-                     gen.pathParams.c_str());
-        std::fprintf(f, "index,px,py,pz,tx,ty,tz,ux,uy,uz,fovy,azimuth_deg,elevation_deg,radius\n");
-        for (const nosp::camera::OrbitPose& p : gen.poses) {
-            const Camera3D& c = p.camera;
-            std::fprintf(f, "%d,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g\n", p.index,
-                         double(c.position.x), double(c.position.y), double(c.position.z), double(c.target.x),
-                         double(c.target.y), double(c.target.z), double(c.up.x), double(c.up.y), double(c.up.z),
-                         double(c.fovy), double(p.azimuthDeg), double(p.elevationDeg), double(p.radius));
-        }
-        const bool ok = std::fflush(f) == 0;
-        std::fclose(f);
-        if (!ok) {
-            std::fprintf(stderr, "[datagen] write failed: %s\n", dumpPosesPath.c_str());
+        char comment[512];
+        std::snprintf(comment, sizeof(comment),
+                      "poses=%zu mesh_sha256=%s min_nn_raw_deg=%.9g min_nn_relaxed_deg=%.9g path=%s path_params=%s",
+                      gen.poses.size(), meshSha.c_str(), gen.minNnRaw, gen.minNnRelaxed, cfg.orbitPath.c_str(),
+                      gen.pathParams.c_str());
+        std::string writeErr;
+        if (!nosp::spatial::WritePosesCsv(dumpPosesPath, gen.poses, comment, writeErr)) {
+            std::fprintf(stderr, "[datagen] %s\n", writeErr.c_str());
             return 2;
         }
         std::fprintf(stderr, "[datagen] poses: %zu written to %s\n", gen.poses.size(), dumpPosesPath.c_str());

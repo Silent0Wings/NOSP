@@ -40,6 +40,11 @@ struct DatasetGenConfig {
     /// "great_circle" / "helix", whose record order IS the path order. Paths
     /// use the Fixed radius only (viewCount poses at orbitRadius / auto-fit).
     std::string   orbitPath       = "scatter";
+    /// orbitPath == "poses_file": the exact pose list to collect, in the CSV
+    /// `nosp_datagen --dump-poses` writes (ReadPosesCsv). Its path and sha256
+    /// are recorded in the provenance so RegenerateCollectorPoses can rebuild
+    /// the same poses (and refuses a changed file).
+    std::string   posesFile;
     float         pathInclinationDeg = 0.0f;  ///< great_circle: plane tilt about +X
     float         pathPhaseDeg    = 0.0f;     ///< great_circle / helix: start angle
     float         pathTurns       = 4.0f;     ///< helix: azimuth revolutions
@@ -142,6 +147,8 @@ struct PoseEvalScratch {
 /// great_circle, helix) plus the orbit spacing telemetry it records in the
 /// provenance. Produced by BatchDataCollector::GeneratePoses, the ONE pose
 /// generator Collect uses (nosp_datagen --dump-poses prints the same list).
+// ReadPosesCsv (the --dump-poses / --poses CSV reader) lives in DatasetProvenance.hpp.
+
 struct CollectorPoses {
     std::vector<camera::OrbitPose> poses;
     std::string pathParams;   ///< ordered paths only, as recorded in the provenance

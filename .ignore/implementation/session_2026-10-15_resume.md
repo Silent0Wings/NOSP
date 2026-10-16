@@ -98,3 +98,8 @@ Remaining [ ] (next steps, in order)
 - [x] Full-run chain DONE 2026-10-16 01:44. All 5 FAIL: 05 G1 -2.05 %; 03 G1 -0.81 %; 04 G1 +0.969 % (pooled +1.215 %); 02 G1 -2.24 %; 06 G1 PASS +2.19 % but G2 0/6 (model costRatio 1.02-1.06 > best fixed tree, > label root). The axis family averages +1.23 % on the same 6000 views. C++ builds are allowed again.
 - [x] 2026-10-16: integrity checker fix (early pre-check FAIL is legitimate, rule 4) + I1 lint now "a full verdict on disk is trusted"; the fix changed _shared code, so the 5 full runs were RE-RUN (owner approved; caches reused, 6 min): every metric reproduced exactly; check_integrity 02-06 OK; lint 18/18.
 - [x] NeuralRuntimeDemo migrated (real ONNX via ConfigureModel1, no stub, ShouldRefit every frame); manifest-summary semicolon bug fixed.
+
+## 2026-10-16: ideas 04 and 06 re-run after the nosp_pred_eval rebuild
+- Today's refactors (MakeSplitFamilyAsCollected hoist, verifier split, GeneratePoses hoist) rebuilt `nosp_pred_eval.exe`; `playground_integrity_selftest` then (correctly) marked the 04 / 06 full verdicts as produced by an older binary.
+- Owner approved a sequential re-run. 04: 40 s, FAIL, G1 mean +0.969 %. 06: 1839 s (not the ~5 min I estimated for the pair; the cached labels were apparently regenerated after the hier tool rebuild, not verified), FAIL 0/6, G1 mean +2.19 %, crosscheck_08 worst gap 0.0002 points. Both identical to the earlier verdicts; `check_integrity` OK for both.
+- 2026-10-16 (later): `nosp_hier_datagen` rebuilt (poses from the dataset's provenance with --dataset) -> idea 06 flagged again; owner approved a re-run: 1344 s, FAIL 0/6, G1 mean +2.1899 %, crosscheck worst gap 0.0002, costRatio_interleaved 1.02136 -- identical; check_integrity 06 OK.

@@ -301,3 +301,57 @@ def test_model2_depth_loss_lambda_depth_zero_matches_depth_free_total():
         axis_offset, depth_pred, target_axis, target_offset, target_depth)
     assert parts_live["loss_depth"] > 0.0
     assert float(weighted) > float(total_no_depth)
+
+
+# ---------------------------------------------------------------------------
+# model2-onnx-provenance: a real checkpoint is exported bound to its dataset
+# ---------------------------------------------------------------------------
+def _checkpoint_and_dataset(tmp_path: Path):
+    run = tmp_path / "run"
+    run.mkdir()
+    ckpt = run / "model2.pt"
+    reference = export_model2.Model2LUT(hidden_width=16, depth=1).eval()
+    torch.save(reference.state_dict(), ckpt)
+    # Only the stamping mechanics are under test: any file has a sha256, and the
+    # sidecar is what provenance_for_dataset reads the mesh fields from.
+    ds = tmp_path / "trajectory.nospds"
+    ds.write_bytes(b"NOSP-model2-provenance-test")
+    (tmp_path / "trajectory.nospds.provenance.json").write_text(
+        '{"mesh_sha256": "' + "a" * 64 + '", "scene_source": "file"}', encoding="utf-8")
+    return ckpt, ds
+
+
+def test_real_checkpoint_export_is_stamped_with_its_dataset(tmp_path):
+    from onnx_provenance import provenance_for_dataset, read_onnx_provenance, is_bound
+    ckpt, ds = _checkpoint_and_dataset(tmp_path)
+    out = tmp_path / "bound.onnx"
+    assert export_model2.main([str(ckpt), str(out), "--dataset", str(ds)]) == 0
+    props = read_onnx_provenance(out)
+    assert props == provenance_for_dataset(ds, ckpt)
+    assert is_bound(props) and props["nosp.mesh_sha256"] == "a" * 64
+
+
+def test_real_checkpoint_without_dataset_is_refused_unless_unbound_is_explicit(tmp_path):
+    from onnx_provenance import read_onnx_provenance, is_bound
+    ckpt, _ = _checkpoint_and_dataset(tmp_path)
+    out = tmp_path / "x.onnx"
+    assert export_model2.main([str(ckpt), str(out)]) == 2
+    assert not out.exists()
+    assert export_model2.main([str(ckpt), str(out), "--allow-unbound"]) == 0
+    assert not is_bound(read_onnx_provenance(out))
+
+
+def test_manifest_naming_another_dataset_is_refused(tmp_path):
+    ckpt, ds = _checkpoint_and_dataset(tmp_path)
+    (ckpt.parent / "manifest.json").write_text('{"dataset": {"exists": true, "sha256": "' + "b" * 64 + '"}}',
+                                               encoding="utf-8")
+    out = tmp_path / "y.onnx"
+    assert export_model2.main([str(ckpt), str(out), "--dataset", str(ds)]) == 2
+    assert not out.exists()
+
+
+def test_dummy_export_stays_unstamped(tmp_path):
+    from onnx_provenance import read_onnx_provenance
+    out = tmp_path / "dummy.onnx"
+    assert export_model2.main(["unused.pt", str(out), "--dummy"]) == 0
+    assert read_onnx_provenance(out) == {}

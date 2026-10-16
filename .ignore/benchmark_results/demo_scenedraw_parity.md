@@ -123,3 +123,28 @@ The two numeric acceptance items above (627 200 cases / 4.05e-6 / 1e-5·r and
 10 000 cameras / 5.7e-7·r) are carried over verbatim from the previous revision of this
 report; the `png_parity.py` output reproduced in this document does not cover them, so
 they are restated as recorded rather than re-measured here.
+
+## Fresh capture 2026-10-16 (`smoke-shot-baseline` re-capture + HTP D)
+
+Each of the 12 demos run twice with `--smoke 30 --smoke-shot` on today's build (laptop on battery: no timing claims; the comparison is pixels only), compared with `tools/lint/png_parity.py` against `base/` (pre-migration) and run-to-run.
+
+- **HTP D (determinism): 12 / 12 byte-identical between the two runs.**
+- Against the pre-migration baselines:
+
+| Demo | Result | Diff pixels | Root cause |
+|---|---|---|---|
+| benchmarkgui | DIFF | 44 | throughput bar labels ("492 K", "316 K"): timing values, like the timing-text cases below |
+| instancedrenderer | DIFF | 373 | "CPU submit" timing text (unchanged since the migration) |
+| meshsplitter | BYTE-IDENTICAL | 0 | |
+| neuralruntime | DIFF | 81225 (whole frame) | the demo was reworked 2026-10-16 (real Model 1 via `--model`, per-frame runtime gating, cache + stabilizer, live counters, no stub predictor): an intended content change, not a helper regression |
+| optimalsliceevaluator | BYTE-IDENTICAL | 0 | |
+| orbitrig | DIFF | 2864 | the key-hint line changed after the migration ("UP/DOWN (+/-): count ... MOUSE: orbit/zoom" -> "+/-: count ... T: layout MOUSE"): text only |
+| orientedsplit | BYTE-IDENTICAL | 0 | was DIFF (2696 px) in the first capture: the HUD's "candidates" read 144072 = 29 x 4968 because the wrapper's stats accumulate since the index is rebuilt only when the normal changes (`oriented-split-demo-rebuilds-index-every-frame`); fixed 2026-10-16 to show the per-query delta, after which the frame is byte-identical to the baseline |
+| partitiongizmo | BYTE-IDENTICAL | 0 | |
+| telemetryhud | BYTE-IDENTICAL | 0 | |
+| tinybvh | DIFF | 460 | DrawFPS counter text (unchanged since the migration) |
+| viewerpresets | BYTE-IDENTICAL | 0 | |
+| viewpointprofiler | BYTE-IDENTICAL | 0 | |
+
+Every difference is root-caused (HTP I): no geometry or orbit-feel change is visible in any frame.
+

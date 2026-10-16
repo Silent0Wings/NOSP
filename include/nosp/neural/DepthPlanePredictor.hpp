@@ -3,8 +3,8 @@
 // DepthPlanePredictor — Model 3 runtime decoder (backlog
 // `depth-and-plane-predictor`, idea 08, plan Stage 1 Item 4 / Stage 2 Item 6).
 //
-// STATUS: INTERFACE ONLY — there is no DepthPlanePredictor.cpp yet. This header
-// freezes the API; including it and calling anything will fail to link.
+// STATUS: implemented 2026-10-16 (src/neural/DepthPlanePredictor.cpp), tested in
+// tests/neural/test_depth_plane_predictor.cpp against a real exported Model 3.
 //
 // Contract: `.ignore/implementation/depthplane_frozen_contract.md` section 4.
 //
@@ -125,7 +125,9 @@ public:
     [[nodiscard]] bool Predict(std::span<const float> pose, DepthPlanePrediction& out);
 
     /// Decode \p batch poses laid out row-major as batch * 7 floats.
-    /// \p out must hold at least \p batch entries. One ORT call for the batch.
+    /// \p out must hold at least \p batch entries. One bound zero-allocation ORT
+    /// call PER POSE: the bridge's pre-bound path is batch 1, and a dynamic batch
+    /// would take its allocating general path.
     [[nodiscard]] bool PredictBatch(std::span<const float> poses, std::uint32_t batch,
                                     std::span<DepthPlanePrediction> out);
 

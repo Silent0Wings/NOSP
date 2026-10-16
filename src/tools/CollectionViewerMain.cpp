@@ -20,6 +20,7 @@
 
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/render/MeshAsset.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/CollectionViewer.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
 
@@ -47,34 +48,6 @@ void Usage() {
 Color Heat(float x) { // x in [0, 1]: low cost = green, high = red
     x = std::clamp(x, 0.0f, 1.0f);
     return Color{ static_cast<unsigned char>(40 + 215 * x), static_cast<unsigned char>(200 - 150 * x), 70, 255 };
-}
-
-void DrawPlaneQuad(const nosp::spatial::SplitPlane& p, const BoundingBox& b, Color fill, Color edge) {
-    const Vector3 n = p.normal;
-    const float len = std::sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
-    if (!(len > 0.0f)) return;
-    const Vector3 u0 = std::fabs(n.x) < 0.9f ? Vector3{ 1, 0, 0 } : Vector3{ 0, 1, 0 };
-    Vector3 t1{ n.y * u0.z - n.z * u0.y, n.z * u0.x - n.x * u0.z, n.x * u0.y - n.y * u0.x };
-    const float l1 = std::sqrt(t1.x * t1.x + t1.y * t1.y + t1.z * t1.z);
-    t1 = { t1.x / l1, t1.y / l1, t1.z / l1 };
-    const Vector3 nn{ n.x / len, n.y / len, n.z / len };
-    const Vector3 t2{ nn.y * t1.z - nn.z * t1.y, nn.z * t1.x - nn.x * t1.z, nn.x * t1.y - nn.y * t1.x };
-    const Vector3 c{ (b.min.x + b.max.x) * 0.5f, (b.min.y + b.max.y) * 0.5f, (b.min.z + b.max.z) * 0.5f };
-    // Project the box centre onto the plane n.x = d (SplitPlane: h = n.x - d).
-    const float h = (n.x * c.x + n.y * c.y + n.z * c.z - p.d) / (len * len);
-    const Vector3 o{ c.x - n.x * h, c.y - n.y * h, c.z - n.z * h };
-    const float dx = b.max.x - b.min.x, dy = b.max.y - b.min.y, dz = b.max.z - b.min.z;
-    const float s = 0.6f * std::sqrt(dx * dx + dy * dy + dz * dz);
-    Vector3 q[4];
-    const float su[4] = { -s, s, s, -s }, sv[4] = { -s, -s, s, s };
-    for (int k = 0; k < 4; ++k) {
-        q[k] = { o.x + t1.x * su[k] + t2.x * sv[k], o.y + t1.y * su[k] + t2.y * sv[k], o.z + t1.z * su[k] + t2.z * sv[k] };
-    }
-    DrawTriangle3D(q[0], q[1], q[2], fill);
-    DrawTriangle3D(q[0], q[2], q[3], fill);
-    DrawTriangle3D(q[2], q[1], q[0], fill);
-    DrawTriangle3D(q[3], q[2], q[0], fill);
-    for (int k = 0; k < 4; ++k) DrawLine3D(q[k], q[(k + 1) % 4], edge);
 }
 
 int VerifyAll(CollectionViewerModel& m, std::uint32_t maxRecords) {
@@ -169,6 +142,8 @@ int main(int argc, char** argv) {
     std::vector<nosp::spatial::ViewerFamilyBest> bests = model.FamilyBests(cur);
     std::size_t bestsFor = cur;
     std::vector<Ray> rays;
+    std::vector<nosp::spatial::SplitReject> slideReasons;
+    std::size_t slideReasonsFor = std::size_t(-1);
     char line[256];
     if (smoke > 0 && !model.CheckParity(cur, err)) std::fprintf(stderr, "parity: %s\n", err.c_str());
 
@@ -216,7 +191,11 @@ int main(int argc, char** argv) {
             DrawTriangle3D(t.v0, t.v2, t.v1, col);
         }
         DrawBoundingBox(b, Color{ 90, 120, 160, 200 });
-        if (sel.valid) DrawPlaneQuad(sel.plane, b, Color{ 255, 230, 120, 60 }, Color{ 255, 230, 120, 255 });
+        if (sel.valid) {
+            nosp::render::example::DrawPlaneQuad(nosp::render::example::ToPlane3(sel.plane),
+                                                 nosp::render::example::ToBox3(b),
+                                                 Color{ 255, 230, 120, 60 }, Color{ 255, 230, 120, 255 });
+        }
         DrawSphere(pc.position, ext * 0.025f, Color{ 255, 226, 120, 255 });
         DrawLine3D(pc.position, pc.target, Color{ 255, 226, 120, 200 });
         if (showRays) {
@@ -282,10 +261,20 @@ int main(int argc, char** argv) {
         // Slide curve (view_depth camera_to_far), cost vs camera distance with the SAH line.
         std::vector<float> dists;
         const std::vector<float> curve = model.SlideCurve(cur, &dists);
+        if (!curve.empty() && slideReasonsFor != cur) {
+            // The guard's verdict per station (the scorer's reason a cost is +inf).
+            slideReasons.clear();
+            for (std::size_t s = 1; s < model.FamilySlots(); ++s) {
+                auto cand = model.CandidatesOf(cur, s);
+                if (cand.name == "view_depth" && cand.costs == curve) { slideReasons = cand.reasons; break; }
+            }
+            slideReasonsFor = cur;
+        }
         if (!curve.empty()) {
             const int px = kW - 470, py = kH - 200, pw = 450, ph = 160;
             DrawRectangle(px, py, pw, ph, Color{ 12, 14, 18, 210 });
-            DrawText("view_depth slide: cost vs camera distance (grey = one-sided)", px + 6, py + 4, 12, RAYWHITE);
+            DrawText("view_depth slide: cost vs distance (bottom: blue camera side empty, red far side, grey guard)",
+                     px + 6, py + 4, 12, RAYWHITE);
             float clo = rec.sahCost, chi = rec.sahCost;
             for (float v : curve) if (std::isfinite(v)) { clo = std::min(clo, v); chi = std::max(chi, v); }
             // x spans the scoreable stations (plus a margin); one-sided stations before them
@@ -298,7 +287,13 @@ int main(int argc, char** argv) {
             DrawLine(px + 8, Y(rec.sahCost), px + pw - 8, Y(rec.sahCost), Color{ 160, 160, 170, 200 });
             for (std::size_t k = 0; k < curve.size() && k < dists.size(); ++k) {
                 if (std::isfinite(curve[k])) DrawCircle(X(dists[k]), Y(curve[k]), 2.5f, Color{ 255, 200, 80, 255 });
-                else DrawCircle(X(dists[k]), py + ph - 10, 2.0f, Color{ 90, 90, 100, 255 });
+                else {
+                    const auto r = k < slideReasons.size() ? slideReasons[k] : nosp::spatial::SplitReject::None;
+                    const Color rc = r == nosp::spatial::SplitReject::LeftEmpty    ? Color{ 90, 150, 235, 255 }
+                                   : r == nosp::spatial::SplitReject::RightEmpty   ? Color{ 235, 90, 80, 255 }
+                                                                                   : Color{ 120, 120, 130, 255 };
+                    DrawCircle(X(dists[k]), py + ph - 10, 2.0f, rc);
+                }
             }
         }
         DrawText("LEFT/RIGHT pose  SPACE autoplay  F family  R rays  P parity  S screenshot  ESC quit", 540, kH - 22, 14,

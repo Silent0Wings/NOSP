@@ -1,0 +1,23 @@
+C:\Users\silent\Github\NOSP-\build\bin\nosp_datagen.exe --out C:\Users\silent\Github\NOSP-\playground\_output\15_model2_learned_lut\quick\05_probe\probe.nospds --rays 16 --poses C:\Users\silent\Github\NOSP-\playground\_output\15_model2_learned_lut\quick\05_probe\probe_poses.csv
+[datagen] orbit path poses_file (sha256=45ebb82cf564a5d56fd6deb26e6f41a4e99b4a9c86c494bc230e51cf09324cea;path=C:/Users/silent/Github/NOSP-/playground/_output/15_model2_learned_lut/quick/05_probe/probe_poses.csv): 270 poses, record order = path order
+[datagen] mesh C:\Users\silent\Github\NOSP-\external/3d/bunny.obj.txt
+[datagen]   sha256 e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c  triangles 4968  vertices 2503
+[datagen] 16/270 views, 16.0 views/s, ETA 16s, mean headroom 3.1%
+[datagen] 32/270 views, 17.2 views/s, ETA 14s, mean headroom 2.6%
+[datagen] 48/270 views, 18.3 views/s, ETA 12s, mean headroom 2.6%
+[datagen] 64/270 views, 21.7 views/s, ETA 9s, mean headroom 2.6%
+[datagen] 80/270 views, 20.0 views/s, ETA 9s, mean headroom 2.6%
+[datagen] 96/270 views, 19.9 views/s, ETA 9s, mean headroom 2.6%
+[datagen] 112/270 views, 22.2 views/s, ETA 7s, mean headroom 2.7%
+[datagen] 128/270 views, 21.1 views/s, ETA 7s, mean headroom 2.6%
+[datagen] 144/270 views, 20.7 views/s, ETA 6s, mean headroom 2.6%
+[datagen] 160/270 views, 22.3 views/s, ETA 5s, mean headroom 2.6%
+[datagen] 176/270 views, 21.2 views/s, ETA 4s, mean headroom 2.6%
+[datagen] 192/270 views, 20.9 views/s, ETA 4s, mean headroom 2.6%
+[datagen] 208/270 views, 21.0 views/s, ETA 3s, mean headroom 2.6%
+[datagen] 224/270 views, 21.4 views/s, ETA 2s, mean headroom 2.7%
+[datagen] 240/270 views, 21.5 views/s, ETA 1s, mean headroom 2.6%
+[datagen] 256/270 views, 21.6 views/s, ETA 1s, mean headroom 2.7%
+[datagen] 270/270 views, 22.0 views/s, ETA 0s, mean headroom 2.6%
+[datagen] ok: file=C:\Users\silent\Github\NOSP-\playground\_output\15_model2_learned_lut\quick\05_probe\probe.nospds views=270 skipped=0 records=270 crc32=0x90353D90 elapsed=12327.2 ms
+[datagen] provenance: C:\Users\silent\Github\NOSP-\playground\_output\15_model2_learned_lut\quick\05_probe\probe.nospds.provenance.json

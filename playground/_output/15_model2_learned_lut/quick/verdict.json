@@ -1,66 +1,85 @@
 {
   "idea": "15_model2_learned_lut",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
+  "verdict": "FAIL",
+  "exit_code": 4,
   "gate": "LUT Memorization: axis accuracy > 99.5%, offset MAE < 0.005, ONNX size < 2MB, latency < 0.02ms, and off-trajectory fallback triggers",
-  "passed": null,
-  "total": null,
+  "passed": 0,
+  "total": 1,
   "key_metrics": {
-    "lut_train_epochs": 137.0,
-    "lut_train_loss": 0.6936425566673279,
+    "lut_train_epochs": 102.0,
+    "lut_train_loss": 0.6941068172454834,
     "lut_train_acc": 1.0,
-    "lut_train_mae": 0.004996311850845814,
+    "lut_train_mae": 0.00499162171036005,
     "axis_accuracy": 1.0,
-    "offset_mae": 0.005,
-    "misclassifications": 0.0
+    "offset_mae": 0.00499,
+    "misclassifications": 0.0,
+    "probe_passed": 1.0,
+    "probe_anchor_lut_efficiency": 1.0066,
+    "probe_radial_0.05_lut_efficiency": 1.0292,
+    "probe_radial_0.10_lut_efficiency": 1.0357,
+    "probe_radial_0.25_lut_efficiency": 1.0438,
+    "probe_angular_5_lut_efficiency": 1.038,
+    "probe_angular_10_lut_efficiency": 1.0384,
+    "probe_angular_15_lut_efficiency": 1.0451,
+    "probe_outside_r0.40_lut_efficiency": 1.0497,
+    "probe_outside_a25_lut_efficiency": 1.0409,
+    "onnx_size_mb": 0.0048,
+    "cpu_latency_us": 27.06,
+    "cpu_latency_ms": 0.0271
   },
   "mode": "quick",
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v30_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
-  "report": null,
-  "detail": "stage 'probe' not implemented yet: off-trajectory probe with costs MEASURED at the perturbed poses (nosp_pred_eval on perturbed views); see audit_20261010-154335",
-  "finished_utc": "2026-10-10T19:50:38+00:00",
+  "report": "07_summary/lut_gate_summary.md",
+  "detail": "every run must satisfy axis_accuracy > 0.995 and offset_mae < 0.005 and file_size_mb < 2 and mean_latency_ms < 0.02 and probe_passed >= 1: 0/1 pass; 4/5 criteria cleared",
+  "finished_utc": "2026-10-16T15:34:40+00:00",
   "provenance": {
-    "flow_sha256": "9924b5a5954e6d29d0bebec961552357bc792e1445ac48484a67c4a7e06a2af0",
-    "shared_sha256": "6124c8ba47ef077cff67c14a2bccec6f7d86bd89bcbba28e37bdae5dd54b30f0",
-    "git_commit": "d2d58841f2932217c2f5b9b1f0f3e6a2ce787507",
+    "flow_sha256": "4db4aaef713e3ca34f30f8ba8f727d35103af0d6a3b7e28050aa274422a81f5c",
+    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
+    "git_commit": "7450a7e5d891d153d12fcbf072e82be1e078ca8c",
     "git_dirty": true,
-    "binaries": [
-      {
-        "path": "build/bin/nosp_datagen.exe",
-        "sha256": "674c0bb738eb9f61e3d7cc65cceaee0aae25969bb2bd91948fd6d02f473b9889",
-        "stage": "dataset"
-      }
-    ],
+    "binaries": [],
     "stages": [
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "0508d8b47cc797e331c804d7d9da3972c01faccdf96c4fb53e1a307311d1ad32",
-        "finished_utc": "2026-10-10T19:49:15+00:00"
+        "code_sha256": "565150ea9ef21d6a385677e8ef7c42dc0c883ebc09813e750d34f25d8ea060bf",
+        "finished_utc": "2026-10-16T15:34:19+00:00"
       },
       {
         "name": "trajectory",
         "status": "ran",
-        "code_sha256": "0508d8b47cc797e331c804d7d9da3972c01faccdf96c4fb53e1a307311d1ad32",
-        "finished_utc": "2026-10-10T19:49:16+00:00"
+        "code_sha256": "565150ea9ef21d6a385677e8ef7c42dc0c883ebc09813e750d34f25d8ea060bf",
+        "finished_utc": "2026-10-16T15:34:19+00:00"
       },
       {
         "name": "train_lut",
         "status": "ran",
-        "code_sha256": "0508d8b47cc797e331c804d7d9da3972c01faccdf96c4fb53e1a307311d1ad32",
-        "finished_utc": "2026-10-10T19:50:35+00:00"
+        "code_sha256": "565150ea9ef21d6a385677e8ef7c42dc0c883ebc09813e750d34f25d8ea060bf",
+        "finished_utc": "2026-10-16T15:34:22+00:00"
       },
       {
         "name": "verify_lut",
         "status": "ran",
-        "code_sha256": "0508d8b47cc797e331c804d7d9da3972c01faccdf96c4fb53e1a307311d1ad32",
-        "finished_utc": "2026-10-10T19:50:36+00:00"
+        "code_sha256": "565150ea9ef21d6a385677e8ef7c42dc0c883ebc09813e750d34f25d8ea060bf",
+        "finished_utc": "2026-10-16T15:34:22+00:00"
       },
       {
         "name": "probe",
         "status": "ran",
-        "code_sha256": "0508d8b47cc797e331c804d7d9da3972c01faccdf96c4fb53e1a307311d1ad32",
-        "finished_utc": "2026-10-10T19:50:36+00:00"
+        "code_sha256": "565150ea9ef21d6a385677e8ef7c42dc0c883ebc09813e750d34f25d8ea060bf",
+        "finished_utc": "2026-10-16T15:34:37+00:00"
+      },
+      {
+        "name": "budget",
+        "status": "ran",
+        "code_sha256": "565150ea9ef21d6a385677e8ef7c42dc0c883ebc09813e750d34f25d8ea060bf",
+        "finished_utc": "2026-10-16T15:34:40+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "565150ea9ef21d6a385677e8ef7c42dc0c883ebc09813e750d34f25d8ea060bf",
+        "finished_utc": "2026-10-16T15:34:40+00:00"
       }
     ],
     "gate_spec": {

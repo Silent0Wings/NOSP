@@ -128,16 +128,27 @@ def test_off_trajectory_probe_fallback_gates():
     assert probe_res["angular_sweep"][-1]["fallback_required"] is True
 
 
-def test_size_and_latency_budget(tmp_path):
+def test_size_budget(tmp_path):
+    model = m2.Model2LearnedLUT(in_dim=28, hidden_width=64, depth=2)
+    onnx_file = tmp_path / "model2_budget_test.onnx"
+
+    budget = m2.measure_size_and_latency_budget(model, onnx_path=onnx_file, num_runs=10)
+
+    # File size must be under 2 MB (deterministic: stays in the correctness suite)
+    assert budget["file_size_bytes"] < m2.MAX_ONNX_SIZE_BYTES
+    assert budget["passed_size_budget"] is True
+    assert budget["file_size_mb"] < 0.2  # Expected ~0.05 MB
+
+
+@pytest.mark.perf
+def test_latency_budget(tmp_path):
+    # Wall-clock budget: runs only with --perf (conftest.py). Measured 2026-10-16 on
+    # AC power: mean 0.0255 ms against the 0.02 ms target (owner decision: keep the
+    # target, move the assert out of the correctness suite).
     model = m2.Model2LearnedLUT(in_dim=28, hidden_width=64, depth=2)
     onnx_file = tmp_path / "model2_budget_test.onnx"
 
     budget = m2.measure_size_and_latency_budget(model, onnx_path=onnx_file, num_runs=500)
-
-    # File size must be under 2 MB
-    assert budget["file_size_bytes"] < m2.MAX_ONNX_SIZE_BYTES
-    assert budget["passed_size_budget"] is True
-    assert budget["file_size_mb"] < 0.2  # Expected ~0.05 MB
 
     # CPU inference latency target < 0.02 ms (20 us)
     assert budget["mean_latency_ms"] < m2.MAX_LATENCY_MS

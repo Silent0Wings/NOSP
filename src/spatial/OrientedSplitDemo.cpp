@@ -320,6 +320,7 @@ int main(int argc, char** argv) {
 
     OrientedIndex<BruteForceIndex> oriented(normal, cfg);
     oriented.Build(boxes);
+    nosp::spatial::WrapperStats prevStats{}; // totals at the previous frame (HUD shows per-query deltas)
 
     auto frame = nosp::spatial::detail::BuildFrame(sceneBounds, normal);
 
@@ -387,7 +388,18 @@ int main(int argc, char** argv) {
             if (id < visibleFlag.size()) visibleFlag[id] = 1u;
         }
 
-        const nosp::spatial::WrapperStats wstats = oriented.Stats();
+        // The wrapper's stats accumulate across queries and reset only on Build.
+        // Since the index is rebuilt only when the normal changes
+        // (oriented-split-demo-rebuilds-index-every-frame), the HUD shows this
+        // frame's query as the delta from the previous frame's totals; after a
+        // rebuild reset (totals smaller than before) the totals are this query.
+        const nosp::spatial::WrapperStats totals = oriented.Stats();
+        nosp::spatial::WrapperStats wstats = totals;
+        if (totals.candidateCount >= prevStats.candidateCount && totals.exactRejected >= prevStats.exactRejected) {
+            wstats.candidateCount = totals.candidateCount - prevStats.candidateCount;
+            wstats.exactRejected = totals.exactRejected - prevStats.exactRejected;
+        }
+        prevStats = totals;
 
         BeginDrawing();
         ClearBackground(Color{ 24, 26, 30, 255 });
