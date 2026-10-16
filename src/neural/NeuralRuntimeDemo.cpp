@@ -1,31 +1,36 @@
-// NeuralRuntimeDemo: drives the DynamicPartitionController end-to-end
-// (camera -> PoseTensorEncoder features -> SplitPredictor -> forced-root
-// split-constrained build) against the OptimalSliceEvaluator's SAH ground
-// truth. Because no .onnx model is present in assets/neural, the "neural"
-// predictor is a deterministic STUB that stands in for the ONNX decode; the
-// pipeline it exercises (encode -> predict -> sanitize -> forced-root build)
-// is the real controller code path, with the SAH baseline as the fallback.
+// NeuralRuntimeDemo: drives the DynamicPartitionController end-to-end with the
+// REAL Model 1 ONNX (`--model`, the runtime-inference-replay-runner
+// `demo-migration`; no stub): camera -> encoder (Pose7 from the model's stamps)
+// -> ONNX -> forced-root split-constrained build, through the runtime gating
+// order (refit gate -> PredictionCache -> inference -> SplitStabilizer ->
+// rebuild) on EVERY frame, mouse orbit included. Without `--model` it runs the
+// labelled SAH-only baseline. The scene is the canonical bunny in the dataset's
+// own coordinates, so a model's stamped normalization applies.
 //
 // Controls:
-//   LEFT / RIGHT : previous / next orbit pose (one re-evaluation + one refit)
-//   TAB          : toggle backend Model1 (stub) vs BaselineSAH
+//   LEFT / RIGHT : previous / next orbit pose (re-evaluates the SAH ground truth)
+//   mouse drag   : orbit (the refit gate decides whether to re-infer / rebuild)
+//   TAB          : toggle backend Model1 vs BaselineSAH (with a model)
 //   ESC          : quit
 //
-// Usage: NeuralRuntimeDemo [--smoke <frames>]
+// Usage: NeuralRuntimeDemo [--model M.onnx] [--smoke <frames>]
 //   --smoke N  run exactly N frames, then take the clean-teardown path
 //              (unload model, CloseWindow) and print the exact marker
 //              "SMOKE OK" to stdout.
+// Exit codes: 0 ok, 2 model missing / not loadable / bad stamps, 4 unbound model.
 //
 // Contract notes:
-//   * EvaluateViewpointWithCachedRays and Refit run ONLY on pose change /
-//     backend toggle, never per frame.
-//   * The stub predictor instance outlives the controller (borrowed pointer).
+//   * EvaluateViewpointWithCachedRays (the 172-candidate ground truth) runs ONLY
+//     on pose change; Refit runs whenever ShouldRefit says so.
 
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/neural/DynamicPartitionController.hpp"
 #include "nosp/neural/PoseTensorEncoder.hpp"
+#include "nosp/neural/PredictionCache.hpp"
+#include "nosp/neural/RuntimeReplay.hpp"
+#include "nosp/neural/SplitStabilizer.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
@@ -53,8 +58,6 @@ using nosp::camera::OrbitRig;
 using nosp::camera::ViewpointMetricProfiler;
 using nosp::neural::DynamicPartitionController;
 using nosp::neural::ModelSource;
-using nosp::neural::SplitPrediction;
-using nosp::neural::SplitPredictor;
 using nosp::render::ModelHandle;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::DrawPlaneQuad;
@@ -89,37 +92,13 @@ constexpr Color kColClusterA = { 120, 190, 255, 255 };
 constexpr Color kColClusterB = { 255, 170, 90, 255 };
 constexpr Color kColSahFill = { 90, 150, 255, 60 };   // ground-truth SAH plane
 constexpr Color kColSahEdge = { 110, 170, 255, 235 };
-constexpr Color kColNeuralFill = { 255, 170, 60, 60 }; // stub-predicted plane
+constexpr Color kColNeuralFill = { 255, 170, 60, 60 }; // model-predicted plane
 constexpr Color kColNeuralEdge = { 255, 200, 90, 235 };
 constexpr Color kColHudBar = { 0, 0, 0, 170 };
 
-// --- Stub predictor ---------------------------------------------------------
-
-/// Stand-in for the ONNX decode: derives a deterministic (axis, offset) from
-/// the encoded camera features. Keeps its last output for HUD display.
-class StubPredictor final : public SplitPredictor {
-public:
-    int lastAxis = 0;
-    float lastOffset = 0.5f;
-
-    bool Predict(std::span<const float> features, SplitPrediction& out) override {
-        if (features.size() < 3) return false;
-        const float a = features[0];
-        const float b = features[1];
-        const float c = features[2];
-        if (!std::isfinite(a) || !std::isfinite(b) || !std::isfinite(c)) return false;
-
-        const float s = std::fabs(a) + std::fabs(b) + std::fabs(c);
-        out.axis = static_cast<int>(std::llround(s * 7.0f)) % 3;       // 0..2
-        out.offset = 0.5f + 0.4f * std::sin(a + 2.0f * b + 3.0f * c);  // ~[0.1, 0.9]
-        out.valid = true;
-
-        lastAxis = out.axis;
-        lastOffset = out.offset;
-        return true;
-    }
-
-    [[nodiscard]] const char* Name() const noexcept override { return "stub"; }
+/// Runtime counters accumulated from the controller's per-Refit telemetry.
+struct RuntimeCounters {
+    unsigned long long frames = 0, gateOpen = 0, inferences = 0, cacheHits = 0, rebuilds = 0, suppressed = 0;
 };
 
 // --- tiny math helpers ------------------------------------------------------
@@ -133,7 +112,7 @@ float BoundsRadius(const BoundingBox& box) {
 
 // --- draw layers ------------------------------------------------------------
 
-void DrawOrbitPath(const std::vector<OrbitPose>& poses, int active) {
+void DrawOrbitPath(const std::vector<OrbitPose>& poses, int active, float scale) {
     const Color idle = { 170, 170, 170, 110 };
     const Color activeC = { 255, 120, 120, 170 };
     const std::size_t n = poses.size();
@@ -141,13 +120,13 @@ void DrawOrbitPath(const std::vector<OrbitPose>& poses, int active) {
         const std::size_t next = (i + 1) % n;
         const bool isActive = (static_cast<int>(i) == active);
         DrawLine3D(poses[i].position, poses[next].position, isActive ? activeC : idle);
-        DrawSphereWires(poses[i].position, isActive ? 0.07f : 0.04f, 8, 8,
+        DrawSphereWires(poses[i].position, (isActive ? 0.07f : 0.04f) * scale, 8, 8,
                         isActive ? RED : SKYBLUE);
     }
 }
 
 void DrawHud(const std::vector<OrbitPose>& poses, int active,
-             const EvaluationResult& res, const StubPredictor& stub,
+             const EvaluationResult& res, const RuntimeCounters& rc, const char* backendName,
              const DynamicPartitionController& ctrl, bool neuralMode,
              double evalMs, int evalCount, bool frozen) {
     char line[256];
@@ -159,17 +138,22 @@ void DrawHud(const std::vector<OrbitPose>& poses, int active,
                   active + 1, static_cast<int>(poses.size()),
                   static_cast<double>(pose.azimuthDeg),
                   static_cast<double>(pose.elevationDeg),
-                  neuralMode ? "Model1 (STUB)" : "BaselineSAH");
+                  neuralMode ? backendName : "BaselineSAH");
     DrawText(line, 10, 6, 18, RAYWHITE);
 
+    const SplitPlane neural = ctrl.LastSplit();
+    const int nAxis = (std::fabs(neural.normal.x) >= std::fabs(neural.normal.y) &&
+                       std::fabs(neural.normal.x) >= std::fabs(neural.normal.z)) ? 0
+                      : (std::fabs(neural.normal.y) >= std::fabs(neural.normal.z) ? 1 : 2);
     std::snprintf(line, sizeof(line),
-                  "SAH ground truth: %s t=%.2f cost %.3f   headroom %.2f %%   |   neural (stub): %s t=%.2f",
+                  "SAH ground truth: %s t=%.2f cost %.3f   headroom %.2f %%   |   model split: %s   "
+                  "frames %llu  gate %llu  infer %llu  cache %llu  rebuild %llu  held %llu",
                   res.bestSplit.valid ? kAxisName[std::clamp(res.bestSplit.axis, 0, 2)] : "?",
                   static_cast<double>(res.bestSplit.offset),
                   static_cast<double>(res.bestSplit.cost),
                   static_cast<double>(res.headroomPct),
-                  kAxisName[std::clamp(stub.lastAxis, 0, 2)],
-                  static_cast<double>(stub.lastOffset));
+                  ctrl.Stats().neuralRefitCount > 0 ? kAxisName[nAxis] : "-", rc.frames, rc.gateOpen,
+                  rc.inferences, rc.cacheHits, rc.rebuilds, rc.suppressed);
     DrawText(line, 10, 32, 16, LIGHTGRAY);
 
     const auto s = ctrl.Stats();
@@ -192,7 +176,7 @@ void DrawHud(const std::vector<OrbitPose>& poses, int active,
 
 void DrawControlsHelp() {
     DrawRectangle(0, kScreenH - 46, 640, 46, Color{ 0, 0, 0, 150 });
-    DrawText("LEFT/RIGHT: pose      TAB: Model1 (stub) <-> BaselineSAH      ESC: quit",
+    DrawText("LEFT/RIGHT: pose   mouse: orbit   TAB: Model1 <-> BaselineSAH   ESC: quit",
              10, kScreenH - 41, 14, RAYWHITE);
     DrawText("blue = SAH ground-truth plane      orange = neural predicted plane",
              10, kScreenH - 21, 14, GOLD);
@@ -203,8 +187,11 @@ void DrawControlsHelp() {
 int main(int argc, char** argv) {
     int smokeFrames = -1;
     const char* smokeShotPath = nullptr;
+    const char* modelPath = nullptr;
     for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
+        if (std::strcmp(argv[i], "--model") == 0 && i + 1 < argc) {
+            modelPath = argv[++i];
+        } else if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
         } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
@@ -212,7 +199,10 @@ int main(int argc, char** argv) {
         }
     }
 
-    const std::vector<Triangle> tris = nosp::render::LoadDemoBunnyNormalized();
+    // The bunny in the DATASET's coordinates (not the normalized demo copy): a
+    // model's stamped pose normalization was fitted there.
+    const nosp::render::MeshLoadResult bunny = nosp::render::LoadBunnyMesh();
+    const std::vector<Triangle> tris = bunny.ok ? bunny.mesh.triangles : std::vector<Triangle>{};
     if (tris.empty()) {
         // No synthetic fallback (audit_20261006-182259 W4): a missing
         // canonical mesh is an error, never different geometry.
@@ -248,19 +238,37 @@ int main(int argc, char** argv) {
     BuildArena arena;
     arena.Reserve(static_cast<std::uint32_t>(tris.size()));
 
-    // --- controller (stub predictor) ----------------------------------------
+    // --- controller: the real model, or the labelled SAH-only baseline -------
     DynamicPartitionController::Config cfg;
     cfg.bounds.center = { (sceneBounds.min.x + sceneBounds.max.x) * 0.5f,
                           (sceneBounds.min.y + sceneBounds.max.y) * 0.5f,
                           (sceneBounds.min.z + sceneBounds.max.z) * 0.5f };
     cfg.bounds.radius = (sceneRadius > 0.0f) ? sceneRadius : 1.0f;
-
-    StubPredictor stub;
+    char backendName[160] = "BaselineSAH (no --model)";
+    if (modelPath != nullptr) {
+        const nosp::neural::Model1Setup setup = nosp::neural::ConfigureModel1(modelPath, cfg);
+        if (setup.exitCode != 0) {
+            std::fprintf(stderr, "NeuralRuntimeDemo: %s\n", setup.error.c_str());
+            return setup.exitCode;
+        }
+        std::snprintf(backendName, sizeof(backendName), "Model1 (%s)", setup.encoder.c_str());
+    }
     DynamicPartitionController ctrl(cfg);
-    ctrl.SetPredictor(&stub); // default source is Model1, so this installs into Model1
+    const bool haveModel = modelPath != nullptr;
+    if (haveModel && !ctrl.HasModel1Predictor()) {
+        std::fprintf(stderr, "NeuralRuntimeDemo: model '%s' could not be loaded (contract or width mismatch, or "
+                             "no ONNX Runtime); no fallback predictor\n", modelPath);
+        return 2;
+    }
+    if (!haveModel) ctrl.SetModelSource(ModelSource::BaselineSAH);
+    nosp::neural::PredictionCache cache;
+    nosp::neural::SplitStabilizer stabilizer;
+    ctrl.SetPredictionCache(&cache);
+    ctrl.SetStabilizer(&stabilizer);
+    RuntimeCounters counters;
 
     int active = 0;
-    bool neuralMode = true;
+    bool neuralMode = haveModel;
 
     EvaluationResult result{};
     int evalCount = 0;
@@ -284,12 +292,23 @@ int main(int argc, char** argv) {
         ++evalCount;
     };
 
-    auto refitActivePose = [&]() {
-        ctrl.Refit(std::span<const Triangle>(tris), poses[static_cast<std::size_t>(active)].camera);
+    // The runtime cadence: every frame asks the refit gate; only an open gate
+    // reaches the cache / inference / stabilizer / rebuild chain.
+    auto runtimeFrame = [&](const Camera3D& camera) {
+        ctrl.AdvanceFrame();
+        ctrl.SetFrameTimeSec(GetTime());
+        ++counters.frames;
+        if (!ctrl.ShouldRefit(camera)) return;
+        ++counters.gateOpen;
+        ctrl.Refit(std::span<const Triangle>(tris), camera);
+        const auto& t = ctrl.LastFrameTelemetry();
+        counters.inferences += t.inferenceRan;
+        counters.cacheHits += t.cacheHit;
+        counters.rebuilds += t.rebuildRan;
+        counters.suppressed += !t.stabilizerAccepted;
     };
 
     evaluateActivePose(); // startup warm-up
-    refitActivePose();
 
     int frameIdx = 0;
     while (!WindowShouldClose()) {
@@ -305,17 +324,15 @@ int main(int argc, char** argv) {
                      static_cast<int>(poses.size());
             dirty = true;
         }
-        if (IsKeyPressed(KEY_TAB)) {
+        if (IsKeyPressed(KEY_TAB) && haveModel) {
             neuralMode = !neuralMode;
             ctrl.SetModelSource(neuralMode ? ModelSource::Model1 : ModelSource::BaselineSAH);
-            dirty = true;
+            ctrl.InvalidateRefit(); // a backend switch must rebuild
         }
         if (IsKeyPressed(KEY_ESCAPE)) break;
 
-        if (dirty) {
-            evaluateActivePose();
-            refitActivePose();
-        }
+        if (dirty) evaluateActivePose();
+        runtimeFrame(poses[static_cast<std::size_t>(active)].camera);
 
         const OrbitPose& pose = poses[static_cast<std::size_t>(active)];
 
@@ -323,13 +340,13 @@ int main(int argc, char** argv) {
         ClearBackground(Color{ 24, 26, 30, 255 });
 
         BeginMode3D(pose.camera);
-        DrawGrid(24, 1.0f);
+        DrawGrid(24, std::max(sceneRadius, 1e-3f) * 0.5f);
 
         // Render solid lit 3D Stanford Bunny model with wireframe overlay
         DrawModel(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 140, 180, 240, 255 });
         DrawModelWires(bunnyModel.Get(), Vector3{ 0, 0, 0 }, 1.0f, Color{ 40, 60, 100, 180 });
 
-        DrawOrbitPath(poses, active);
+        DrawOrbitPath(poses, active, std::max(sceneRadius, 1e-3f));
 
         if (result.bestSplit.valid) {
             const SplitPlane sahPlane = SplitPlane::AxisAligned(
@@ -347,7 +364,7 @@ int main(int argc, char** argv) {
         }
         EndMode3D();
 
-        DrawHud(poses, active, result, stub, ctrl, neuralMode,
+        DrawHud(poses, active, result, counters, backendName, ctrl, neuralMode,
                 (smokeShotPath != nullptr) ? 0.0 : evalMs, evalCount,
                 smokeShotPath != nullptr);
         DrawControlsHelp();
@@ -366,6 +383,10 @@ int main(int argc, char** argv) {
     CloseWindow();
 
     if (smokeFrames > 0) {
+        std::printf("runtime: backend %s, frames %llu, gate %llu, inferences %llu, cache hits %llu, rebuilds %llu, "
+                    "neural refits %llu\n",
+                    backendName, counters.frames, counters.gateOpen, counters.inferences, counters.cacheHits,
+                    counters.rebuilds, static_cast<unsigned long long>(ctrl.Stats().neuralRefitCount));
         std::printf("SMOKE OK\n");
         std::fflush(stdout);
     }

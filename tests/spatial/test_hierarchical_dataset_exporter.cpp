@@ -419,8 +419,72 @@ void TestStructuralRejections() {
 
 } // namespace
 
+/// Version 2 (multi-level-mixed-family-labels): mixed-family fields round-trip;
+/// version 1 refuses them; a v1 read fills the axis-family fields the labeler
+/// would have set.
+void TestVersion2() {
+    HierarchicalExportView v = MakeFullView();
+    constexpr float inf = std::numeric_limits<float>::infinity();
+    // root: camera_frame wins (axis 3), left child: axis, right child: pca (axis 3)
+    v.label.nodes[0].axis = 3;
+    v.label.nodes[0].familyId = 2;
+    v.label.nodes[0].params = { 1.0f, 0.38f, -0.25f, 0.0f };
+    v.label.nodes[0].perFamilyBestCost = { 1300.0f, inf, 1234.5f, 1250.0f, 1400.0f };
+    v.label.nodes[1].familyId = 0;
+    v.label.nodes[1].params = { 1.0f, 0.36f, 0.0f, 0.0f };
+    v.label.nodes[1].perFamilyBestCost = { 555.25f, 600.0f, inf, 560.0f, 570.0f };
+    v.label.nodes[4].axis = 3;
+    v.label.nodes[4].familyId = 4;
+    v.label.nodes[4].params = { 2.0f, 0.62f, 0.1f, 0.17f };
+    v.label.nodes[4].perFamilyBestCost = { 900.0f, inf, inf, 895.0f, 890.5f };
+    const std::vector<HierarchicalExportView> views = { v, MakeSingleLeafView() };
+
+    const std::filesystem::path p2 = kDir / "hier_v2.nosphie";
+    std::string err;
+    CHECK(HierarchicalDatasetFile::Write(Track(p2), views, 1.0f, 1.2f, &err, nosp::spatial::kHierDatasetVersionV2));
+    HierarchicalDatasetHeader header{};
+    std::vector<HierarchicalExportView> read;
+    CHECK(HierarchicalDatasetFile::Read(p2, header, read, &err));
+    CHECK(header.version == 2u && header.nodeRecordSize == 724u);
+    CHECK(std::filesystem::file_size(p2) == 64u + 2u * 52u + 8u * 724u);
+    CHECK(read.size() == 2);
+    if (read.size() == 2) {
+        CheckViewsEqual(views[0], read[0]);
+        for (std::size_t i = 0; i < views[0].label.nodes.size(); ++i) {
+            const LabelNode& a = views[0].label.nodes[i];
+            const LabelNode& b = read[0].label.nodes[i];
+            CHECK(a.familyId == b.familyId);
+            CHECK(a.params == b.params);
+            CHECK(std::memcmp(a.perFamilyBestCost.data(), b.perFamilyBestCost.data(), 5 * sizeof(float)) == 0);
+        }
+    }
+
+    // v1 cannot carry the mixed tree, and writes nothing
+    const std::filesystem::path p1 = kDir / "hier_v2_as_v1.nosphie";
+    std::error_code ec;
+    std::filesystem::remove(p1, ec);
+    CHECK(!HierarchicalDatasetFile::Write(p1, views, 1.0f, 1.2f, &err));
+    CHECK(err.find("version 2") != std::string::npos);
+    CHECK(!std::filesystem::exists(p1));
+    CHECK(!HierarchicalDatasetFile::Write(p1, views, 1.0f, 1.2f, &err, 7));
+
+    // a v1 read reports the axis family for every labelled node
+    const std::filesystem::path pv1 = kDir / "hier_v1_fields.nosphie";
+    const std::vector<HierarchicalExportView> one = { MakeFullView() };
+    CHECK(HierarchicalDatasetFile::Write(Track(pv1), one, 1.0f, 1.2f));
+    CHECK(HierarchicalDatasetFile::Read(pv1, header, read, &err));
+    if (!read.empty()) {
+        for (const LabelNode& n : read[0].label.nodes) {
+            CHECK(n.familyId == 0);
+            if (n.axis >= 0) CHECK(n.params[0] == float(n.axis) && n.params[1] == n.t && n.perFamilyBestCost[0] == n.cost);
+        }
+    }
+    std::printf("v2: mixed-family fields round-trip (724-byte records); v1 refuses them; v1 reads fill the axis fields\n");
+}
+
 int main() {
     std::filesystem::create_directories(kDir);
+    TestVersion2();
 
     TestRoundTrip();
     TestByteDeterminism();

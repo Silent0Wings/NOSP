@@ -1,14 +1,160 @@
 {
   "idea": "03_camera_frame_split_family",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
-  "gate": "camera-frame headroom >= 1 % over SAH (audit), then a trained camera-frame predictor clearing mean eta >= 0.85 on 3 seeds x 2 splits (finalized in stage 'eval')",
-  "passed": null,
-  "total": null,
-  "key_metrics": {},
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "camera-frame headroom >= 1 % over SAH (audit), then a trained camera-frame predictor clearing mean eta >= 0.85 on all 3 seeds x 2 splits (finalized in stage 'summary')",
+  "passed": 0,
+  "total": 4,
+  "key_metrics": {
+    "g1_mean_headroom_pct": 1.2661,
+    "g1_pooled_headroom_pct": -0.3329,
+    "meanEta_interleaved": -1.2246,
+    "costRatio_interleaved": 1.08131,
+    "costRatio_const_interleaved": 1.04889,
+    "meanEta_cap_holdout": -1.0083,
+    "costRatio_cap_holdout": 1.07341,
+    "costRatio_const_cap_holdout": 1.06264
+  },
   "mode": "quick",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
-  "report": null,
-  "detail": "stage 'audit' not implemented yet: camera-frame orientation headroom audit; rebuild: plan_fake_data_idea_03.md",
-  "finished_utc": "2026-10-10T19:02:39+00:00"
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
+  "report": "08_summary/gate_summary.md",
+  "detail": "every seed x split must satisfy meanEta >= 0.85: 0/4 pass; model not cheaper than the best constant",
+  "finished_utc": "2026-10-16T00:02:31+00:00",
+  "provenance": {
+    "flow_sha256": "a38f6edbadfdcfc1b5c0c91d4f9652a53c96637c7666b1ac7904eec2ffd00fc4",
+    "shared_sha256": "2dbc56503bc3b57893e96230337155c2157b6319ebb0b35aaf6d0e145f4e99a7",
+    "git_commit": "d0d80eb26418f61df602d90bed62fcb18c327123",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "574e91163887575f31ca1001b22f97392b0e60d05ec2b4b0d0cca43604be9ed9",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "bf13f201133a299fea36579927584325b43caa9f0c91e5f85e9967039271bdf1",
+        "stage": "eval"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "bf13f201133a299fea36579927584325b43caa9f0c91e5f85e9967039271bdf1",
+        "stage": "baselines"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "826759455135a8b617ccf9c0e614e2d6d645838d31e7088764266ff3496e7c8c",
+        "finished_utc": "2026-10-16T00:02:27+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "826759455135a8b617ccf9c0e614e2d6d645838d31e7088764266ff3496e7c8c",
+        "finished_utc": "2026-10-16T00:02:27+00:00"
+      },
+      {
+        "name": "reaudit",
+        "status": "ran",
+        "code_sha256": "826759455135a8b617ccf9c0e614e2d6d645838d31e7088764266ff3496e7c8c",
+        "finished_utc": "2026-10-16T00:02:27+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "826759455135a8b617ccf9c0e614e2d6d645838d31e7088764266ff3496e7c8c",
+        "finished_utc": "2026-10-16T00:02:29+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "ran",
+        "code_sha256": "826759455135a8b617ccf9c0e614e2d6d645838d31e7088764266ff3496e7c8c",
+        "finished_utc": "2026-10-16T00:02:30+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "826759455135a8b617ccf9c0e614e2d6d645838d31e7088764266ff3496e7c8c",
+        "finished_utc": "2026-10-16T00:02:30+00:00"
+      },
+      {
+        "name": "baselines",
+        "status": "ran",
+        "code_sha256": "826759455135a8b617ccf9c0e614e2d6d645838d31e7088764266ff3496e7c8c",
+        "finished_utc": "2026-10-16T00:02:31+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "826759455135a8b617ccf9c0e614e2d6d645838d31e7088764266ff3496e7c8c",
+        "finished_utc": "2026-10-16T00:02:31+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed x split",
+      "criteria": [
+        {
+          "metric": "meanEta",
+          "op": ">=",
+          "threshold": 0.85
+        }
+      ],
+      "quantifier_phrase": "on all 3 seeds x 2 splits",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "SAH (eta = 0), the per-view family-2 oracle (eta = 1) and the best constant (normal, t) chosen on train views",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "meanEta = nosp_pred_eval population (a) per-view mean, against the family-2 oracle; G1 (audit headroom) ends the flow early with FAIL in stage 'reaudit'",
+      "describe": "every seed x split: meanEta >= 0.85"
+    },
+    "units": {
+      "views": 40,
+      "seeds": 2
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\05_predict\\pred_interleaved_seed1337.csv",
+        "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\interleaved\\seed1337\\camera_frame_root.onnx",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "64cc2eeaf0746c37dc61e6bb8f52e46362abeb5d9e1b785d3de3b8cd89abcecb",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      },
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\05_predict\\pred_interleaved_seed2024.csv",
+        "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\interleaved\\seed2024\\camera_frame_root.onnx",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "a4e79fb0129a967fc6c3b3a1586454901e7c5d7769cb2746f6569ac564758ca7",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      },
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\05_predict\\pred_cap_holdout_seed1337.csv",
+        "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\cap_holdout\\seed1337\\camera_frame_root.onnx",
+        "mode": "root",
+        "rows": 30,
+        "model_sha256": "a7bfbdf272eaea43fb93f4a4a51cf023a3958f416fd1e77e644e371abae6ccf3",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      },
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\05_predict\\pred_cap_holdout_seed2024.csv",
+        "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\03_camera_frame_split_family\\quick\\04_train\\cap_holdout\\seed2024\\camera_frame_root.onnx",
+        "mode": "root",
+        "rows": 30,
+        "model_sha256": "c4feba7a52957b0db511aae3d58c5fa3db1958660948664ebf94f6b3bc140964",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      }
+    ]
+  }
 }

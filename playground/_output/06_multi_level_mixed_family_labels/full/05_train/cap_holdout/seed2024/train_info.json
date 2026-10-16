@@ -1,0 +1,17 @@
+{
+  "seed": 2024,
+  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\05_train\\cap_holdout\\seed2024\\tree.onnx",
+  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\05_train\\cap_holdout\\seed2024\\norm_stats.json",
+  "train_views": 680,
+  "val_views": 170,
+  "epochs": 200,
+  "final_train_loss": 2.1498708612778605,
+  "features": "direction_logdist_rot6d",
+  "loss": "bce(present) + ce(family) + ce(index) + T_WEIGHT * mse(t), on label-present slots",
+  "t_weight": 10.0,
+  "hidden": 256,
+  "lr": 0.001,
+  "batch": 64,
+  "val_present_acc": 1.0,
+  "val_family_acc_on_present": 0.6747899159663866
+}

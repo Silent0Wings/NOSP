@@ -210,6 +210,26 @@ public:
         const SplitFamilyRegistry& registry,
         float sahCost);
 
+    /// The SAH baseline cost of a view: BuildDefaultSAH + trace of `rays`. The
+    /// exact computation EvaluateViewpointWithCachedRays records as `sahCost`
+    /// (it calls this), so a re-measured SAH cost can be compared bit-exactly.
+    [[nodiscard]] static float ScoreDefaultSah(std::span<const Triangle> tris,
+                                               std::span<const Ray> rays,
+                                               std::span<RayHit> scratchHits,
+                                               BuildArena& arena,
+                                               const EvaluatorConfig& config = {});
+
+    /// The cost of a multi-level forced tree: BuildWithSplitTree(planes, with
+    /// config.buildConfig but its minTriangleRatio set to config.minTriangleRatio,
+    /// the guard every forced node is validated with) + trace of `rays`. An
+    /// all-inactive table equals ScoreDefaultSah by the builder contract.
+    [[nodiscard]] static float ScoreTree(std::span<const Triangle> tris,
+                                         std::span<const SplitConstrainedBuilder::PlaneNode> planes,
+                                         std::span<const Ray> rays,
+                                         std::span<RayHit> scratchHits,
+                                         BuildArena& arena,
+                                         const EvaluatorConfig& config = {});
+
     /// Result of scoring one world-space plane against a ray grid.
     struct FixedPlaneScore {
         std::uint64_t boxTests = 0;

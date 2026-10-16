@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+
 #include "nosp/Core.hpp"
 #include <cstdint>
 #include <vector>
@@ -98,10 +100,23 @@ public:
     /// sin(fovy/2), scaled by `margin`. Falls back to 1 for degenerate bounds.
     [[nodiscard]] static float AutoRadius(const BoundingBox& bounds, float fovyDeg, float margin);
 
+    /// Near-pole threshold on |dot(dir, worldUp)| (R4).
+    static constexpr double kPoleThreshold = 0.9995;
+
     /// World up, or an alternate up when the camera offset is within the pole
     /// threshold (|dot| > 0.9995) of world up, so look-at never flips. The one
-    /// implementation OrbitRig and OrbitTrajectory share.
-    [[nodiscard]] static Vector3 PoleSafeUp(Vector3 offset, bool yUp);
+    /// implementation OrbitRig, OrbitTrajectory and the camera-frame split
+    /// family share; inline so users need not link OrbitRig.cpp.
+    [[nodiscard]] static Vector3 PoleSafeUp(Vector3 offset, bool yUp) noexcept {
+        const Vector3 worldUp = yUp ? Vector3{ 0.0f, 1.0f, 0.0f } : Vector3{ 0.0f, 0.0f, 1.0f };
+        const Vector3 altUp = yUp ? Vector3{ 0.0f, 0.0f, -1.0f } : Vector3{ 0.0f, 1.0f, 0.0f };
+        const double len = std::sqrt(double(offset.x) * offset.x + double(offset.y) * offset.y +
+                                     double(offset.z) * offset.z);
+        if (len <= 0.0) return worldUp;
+        const double d = (double(offset.x) * worldUp.x + double(offset.y) * worldUp.y +
+                          double(offset.z) * worldUp.z) / len;
+        return std::abs(d) > kPoleThreshold ? altUp : worldUp;
+    }
 
     /// Convert spherical coordinates to Cartesian.
     /// az/el in radians; Z-up mode swaps the Y and Z axes.

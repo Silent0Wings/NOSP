@@ -1,12 +1,16 @@
 #include "nosp/spatial/HierarchicalLabeler.hpp"
 
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/spatial/SplitConstrainedBuilder.hpp"
+#include "nosp/spatial/SplitFamily.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <numeric>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -84,7 +88,8 @@ void BuildSubtree(HierarchicalLabel& label,
                   std::vector<Ray> nodeRays,
                   const Camera3D& camera,
                   const HierarchicalLabelerConfig& cfg,
-                  const EvaluatorConfig& eval) {
+                  const EvaluatorConfig& eval,
+                  const SplitFamilyRegistry* families) {
     LabelNode& node = label.nodes[nodeIdx];
     node.triCount = static_cast<std::uint32_t>(tris.size());
     node.rayCount = static_cast<std::uint32_t>(nodeRays.size());
@@ -118,26 +123,76 @@ void BuildSubtree(HierarchicalLabel& label,
     // only reaches the depth interval machinery, which viewDepthSteps = 0
     // keeps disabled, but we pass the REAL pose rather than rely on that.
 
+    // --- Mixed families (multi-level-mixed-family-labels) --------------------
+    // The axis result above is the axis family; every extra family is scored
+    // on the SAME node-local inputs by the shared scorer, and the cheapest
+    // candidate wins (strict less-than: ties keep the axis family, then the
+    // registry order). Without extra families this block only copies the axis
+    // result, so the default labels are unchanged.
+    constexpr float kInf = std::numeric_limits<float>::infinity();
+    std::uint16_t winFamily = kFamilyIdAxis;
+    std::array<float, 4> winParams{};
+    float winCost = kInf;
+    std::array<float, 5> perFamily{ kInf, kInf, kInf, kInf, kInf };
+    if (result.bestSplit.valid) {
+        winCost = result.bestSplit.cost;
+        winParams = { static_cast<float>(result.bestSplit.axis), result.bestSplit.offset, 0.0f, 0.0f };
+        perFamily[kFamilyIdAxis] = winCost;
+    }
+    if (families != nullptr) {
+        const std::vector<FamilyResult> extra = OptimalSliceEvaluator::EvaluateFamilies(
+            tris, camera, node.bounds, nodeRays, hits, indices, arena, eval, *families, result.sahCost);
+        for (const FamilyResult& fr : extra) {
+            if (!fr.valid) continue;
+            if (fr.familyId < perFamily.size()) perFamily[fr.familyId] = fr.bestCost;
+            if (fr.bestCost < winCost) {
+                winCost = fr.bestCost;
+                winFamily = fr.familyId;
+                winParams = fr.bestParams;
+            }
+        }
+    }
+
     // Termination rule 4: every candidate rejected (all children would be
     // degenerate) -> unlabelled leaf rather than a fabricated split.
-    if (!result.bestSplit.valid) return;
+    if (!std::isfinite(winCost)) return;
+    const bool axisWins = winFamily == kFamilyIdAxis;
 
     // Record the label BEFORE partitioning: pushing child nodes reallocates
     // `label.nodes`, which would invalidate `node`, so everything after the
     // first push_back must go through label.nodes[nodeIdx] (indices, not
     // references) — the children-pushing code below respects that.
-    node.axis = result.bestSplit.axis;
-    node.t = result.bestSplit.offset;
-    node.cost = result.bestSplit.cost;
+    node.axis = axisWins ? result.bestSplit.axis : SplitConstrainedBuilder::kOrientedAxis;
+    // t stays a normalized slider: view_depth's is params[0] (params[1] is a
+    // distance), the sweep families' is params[1].
+    node.t = axisWins ? result.bestSplit.offset
+                      : (winFamily == kFamilyIdViewDepth ? winParams[0] : winParams[1]);
+    node.cost = winCost;
     node.sahCost = result.sahCost;
-    node.headroomPct = result.headroomPct;
-    node.nearTie = result.nearTie;
-    node.costVector = result.costVector;
+    node.headroomPct = axisWins ? result.headroomPct
+                                : (result.sahCost > 0.0f ? (result.sahCost - winCost) / result.sahCost * 100.0f
+                                                         : 0.0f);
+    node.nearTie = axisWins ? result.nearTie : false; // the 1 % tie flag is the axis sweep's
+    node.costVector = result.costVector;              // the axis family's 153 costs, always
     node.isLeaf = false;
+    node.familyId = winFamily;
+    node.params = winParams;
+    node.perFamilyBestCost = perFamily;
 
     // --- Partition the node's triangles and recompute tight child boxes ---
-    const SplitPlane plane =
-        SplitPlane::AxisAligned(result.bestSplit.axis, node.bounds, result.bestSplit.offset);
+    SplitPlane plane{};
+    bool planeOk = true;
+    if (axisWins) {
+        plane = SplitPlane::AxisAligned(result.bestSplit.axis, node.bounds, result.bestSplit.offset);
+    } else {
+        // The winner's plane, rebuilt from its params on this node's inputs
+        // (PlaneFromParams grid identity is pinned in split_families_ext).
+        const ISplitFamily* fam = families->FindById(winFamily);
+        const PcaFrame pca = winFamily == kFamilyIdPca ? ComputePcaFrame(tris) : PcaFrame{};
+        const FamilyContext ctx{ camera, node.bounds, tris, &pca, cfg.minTriangleRatio };
+        planeOk = fam != nullptr &&
+                  fam->PlaneFromParams(ctx, std::span<const float, 4>(winParams.data(), 4), plane);
+    }
     std::vector<std::uint32_t> order(tris.size());
     std::iota(order.begin(), order.end(), 0u);
     std::uint32_t leftCount = 0;
@@ -149,7 +204,8 @@ void BuildSubtree(HierarchicalLabel& label,
     // either ever fails we demote to an unlabelled leaf instead of emitting
     // a structurally broken tree (fail-safe, not fail-silent: the node
     // simply carries no label).
-    if (MeshSplitter::ValidateSplit(leftCount, rightCount, cfg.minTriangleRatio) !=
+    if (!planeOk ||
+        MeshSplitter::ValidateSplit(leftCount, rightCount, cfg.minTriangleRatio) !=
             SplitReject::None ||
         label.nodes.size() + 2 > kHierMaxTreeNodes) {
         LabelNode& demoted = label.nodes[nodeIdx];
@@ -161,6 +217,9 @@ void BuildSubtree(HierarchicalLabel& label,
         demoted.nearTie = false;
         demoted.costVector.clear();
         demoted.isLeaf = true;
+        demoted.familyId = kFamilyIdAxis;
+        demoted.params = {};
+        demoted.perFamilyBestCost = { kInf, kInf, kInf, kInf, kInf };
         return;
     }
 
@@ -208,7 +267,7 @@ void BuildSubtree(HierarchicalLabel& label,
     label.nodes.push_back(std::move(leftChild));
 
     BuildSubtree(label, leftIdx, depthLimit, std::move(leftTris),
-                 std::move(leftRays), camera, cfg, eval);
+                 std::move(leftRays), camera, cfg, eval, families);
 
     LabelNode rightChild{};
     rightChild.bounds = stats.rightBox;
@@ -220,7 +279,7 @@ void BuildSubtree(HierarchicalLabel& label,
     label.nodes.push_back(std::move(rightChild));
 
     BuildSubtree(label, rightIdx, depthLimit, std::move(rightTris),
-                 std::move(rightRays), camera, cfg, eval);
+                 std::move(rightRays), camera, cfg, eval, families);
 
     // Index-based, NOT reference-based: the recursive pushes above reallocated
     // the vector, so `node` (and any other LabelNode&) has been dangling
@@ -230,6 +289,22 @@ void BuildSubtree(HierarchicalLabel& label,
 }
 
 } // namespace
+
+bool HierarchicalLabeler::ValidateLabelerFamilies(const std::vector<std::string>& families, std::string& err) {
+    for (std::size_t i = 0; i < families.size(); ++i) {
+        if (MakeSplitFamilyByName(families[i]) == nullptr) {
+            err = "unknown split family '" + families[i] + "'";
+            return false;
+        }
+        for (std::size_t j = 0; j < i; ++j) {
+            if (families[j] == families[i]) {
+                err = "split family '" + families[i] + "' given twice";
+                return false;
+            }
+        }
+    }
+    return true;
+}
 
 std::uint32_t HierarchicalLabeler::ClampDepth(float footprint,
                                               const HierarchicalLabelerConfig& cfg) {
@@ -319,10 +394,19 @@ HierarchicalLabel HierarchicalLabeler::LabelViewpointWithCachedRays(
     root.rayCount = static_cast<std::uint32_t>(rays.size());
     out.nodes.push_back(root);
 
+    // Extra families (empty = axis-only labels). "axis" is the built-in sweep
+    // above and is skipped here; unknown names are a caller error
+    // (ValidateLabelerFamilies) and are skipped rather than guessed.
+    SplitFamilyRegistry registry;
+    for (const std::string& name : config.families) {
+        if (name == "axis") continue;
+        if (auto fam = MakeSplitFamilyByName(name)) (void)registry.Register(std::move(fam));
+    }
+
     std::vector<Triangle> rootTris(scene.begin(), scene.end());
     std::vector<Ray> rootRays(rays.begin(), rays.end());
     BuildSubtree(out, 0u, depthLimit, std::move(rootTris), std::move(rootRays),
-                 camera, config, eval);
+                 camera, config, eval, registry.Count() > 0 ? &registry : nullptr);
     return out;
 }
 

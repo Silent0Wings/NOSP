@@ -1,0 +1,18 @@
+{
+  "seed": 2024,
+  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_train\\interleaved\\seed2024\\free_oriented_root.onnx",
+  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\04_free_oriented_split_family\\quick\\05_train\\interleaved\\seed2024\\norm_stats.json",
+  "family": "free_oriented",
+  "train_views": 192,
+  "val_views": 24,
+  "epochs": 5,
+  "final_train_loss": 2.8790160020192466,
+  "features": "direction_logdist_rot6d",
+  "loss": "cross_entropy(normal) + T_WEIGHT * mse(t of the label normal)",
+  "t_weight": 10.0,
+  "hidden": 128,
+  "lr": 0.001,
+  "batch": 64,
+  "val_normal_acc": 0.4166666567325592,
+  "val_t_mae_label_normal": 0.16193853318691254
+}

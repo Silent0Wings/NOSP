@@ -225,7 +225,7 @@ def check_verdict_matches_gate(idea: Path) -> CheckResult:
     if not (idea / "scripts" / "run_flow.py").is_file():
         return CheckResult("verdict-matches-gate", "N/A", "no flow yet")
     try:
-        calls = _decision_calls(files + [SHARED / "stages.py"])
+        calls = _decision_calls(files + [SHARED / "stages.py", SHARED / "family_root.py"])
     except SyntaxError as exc:
         return CheckResult("verdict-matches-gate", "BROKEN", f"cannot verify: {exc.msg}")
     if calls["direct"]:
@@ -233,7 +233,9 @@ def check_verdict_matches_gate(idea: Path) -> CheckResult:
                            "decides with a direct ctx.decide(...) instead of "
                            "GateSpec.evaluate + ctx.decide_gate", calls["direct"][0])
     own_gate = [c for c in calls["gate"] if not c.startswith("playground/_shared/")]
-    uses_m2 = any("m2_summary" in p.read_text(encoding="utf-8") for p in files)
+    # Shared deciders: stages.m2_summary and family_root.summary (via family_root.stages).
+    uses_m2 = any(("m2_summary" in t) or ("family_root" in t)
+                  for t in (p.read_text(encoding="utf-8") for p in files))
     if not own_gate and not uses_m2:
         return CheckResult("verdict-matches-gate", "N/A", "the flow decides no gate yet")
     try:
@@ -308,6 +310,11 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
     specs = list(spec.values()) if spec and "quantifier" not in spec else ([spec] if spec else [])
     if not specs:
         return CheckResult("verdict-is-legitimate", "BROKEN", "no GateSpec recorded", ev)
+    # Rule 4: a pre-check (an audit raising GateFailed) may end the flow early with
+    # FAIL. That verdict has no gate rows and no model by construction, so the
+    # rows / model checks below do not apply to it; everything above still does.
+    if v.get("verdict") == "FAIL" and not v.get("total") and str(v.get("detail", "")).startswith("stopped early"):
+        return CheckResult("verdict-is-legitimate", "OK", "early FAIL from a pre-check (rule 4)")
     total = v.get("total") or 0
     for one in specs:
         if total < int(one.get("min_units", 1)):

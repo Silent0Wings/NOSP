@@ -1,0 +1,15 @@
+{
+  "seed": 2024,
+  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\02_view_depth_shift\\quick\\05_train\\cap_holdout\\seed2024\\view_depth_root.onnx",
+  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\02_view_depth_shift\\quick\\05_train\\cap_holdout\\seed2024\\norm_stats.json",
+  "train_views": 168,
+  "val_views": 42,
+  "epochs": 5,
+  "final_train_loss": 0.22244040313221158,
+  "features": "direction_logdist_rot6d",
+  "loss": "smooth_l1(r = bestDistance / |camera - AABB centre|)",
+  "hidden": 128,
+  "lr": 0.001,
+  "batch": 64,
+  "val_ratio_mae": 0.30687129497528076
+}

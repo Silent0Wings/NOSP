@@ -9,24 +9,25 @@
 // calls -- and exposes the resulting candidate sweep so the view can draw a
 // ranking bar, a candidate scrubber and the view-depth forward-slide panel.
 //
-// THE FAMILY GALLERY IS HONESTLY UNAVAILABLE. The `split-family-registry`
-// backlog entry (`.ignore/todo/todo.md`) has not landed: there is no
-// `ISplitFamily` interface and no registry to enumerate, so this example
-// registers ZERO families, draws ZERO tiles and states
-// "unavailable: split-family-registry" instead of substituting a stand-in
-// family. `SplitFamilyCount()` is 0 and `Tiles()` is empty by construction --
-// there is no code path that could fabricate a tile.
+// THE FAMILY GALLERY (split-gallery-viewer, 2026-10-15): `split-family-registry`
+// has landed, so level 1 shows one tile per registry family -- axis, view_depth,
+// camera_frame, free_oriented, pca -- for the anchored pose. Every tile is the
+// registry's own result (`OptimalSliceEvaluator::EvaluateFamilies` on the same
+// 64x64 rays), never a stand-in: a family without a valid candidate is shown as
+// unavailable with no cost.
 //
 // STEP LEVELS
 //   * level 0 "per-pose": one step per shown orbit pose (16), each step scoring
 //     all 153 axis-aligned + 19 view-depth candidates of that pose with the real
-//     evaluator. This is the level `--verify` walks.
-//   * level 1 "per-family": the family gallery level. With no registry there is
-//     exactly ONE thing to show -- that there are no families -- so this level
-//     has exactly one step and it reports the unavailable state.
+//     evaluator.
+//   * level 1 "per-family": one step per registry family (5) on pose 0; the step
+//     focuses that family's tile (its best plane is drawn).
 //
-// LIVE INVARIANTS (the same ones `--verify` evaluates)
-//   * no substitute family is drawn: the registry reports 0 families and 0 tiles;
+// LIVE INVARIANTS (the same ones `--verify-all-levels` evaluates)
+//   * family tiles are the registry's results (level 1): one tile per family,
+//     the axis tile equals the per-pose evaluator's best bit for bit, and the
+//     focused tile's plane rebuilt from its params scores to its cost;
+//   * the family ranking is sorted, unavailable tiles last (level 1);
 //   * the candidate ranking is sorted ascending by cost;
 //   * the marked best candidate is the argmin over the pose's candidates;
 //   * the best candidate's plane quad has every vertex on the plane and inside
@@ -43,6 +44,7 @@
 #include "nosp/spatial/TraversalKernel.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -75,9 +77,23 @@ public:
     /// M x M ray grid per pose: the collector's frozen default.
     static constexpr std::uint32_t kRayGrid = 64;
 
-    /// Families the `split-family-registry` entry would register. Zero because
-    /// the entry has not landed; the number is a property, never a choice.
-    static constexpr std::size_t kSplitFamilyCount = 0;
+    /// Registry families shown as tiles (ids 0..4: axis, view_depth,
+    /// camera_frame, free_oriented, pca).
+    static constexpr std::size_t kSplitFamilyCount = 5;
+
+    /// One family tile: the registry's result for the anchored pose.
+    struct FamilyTile {
+        std::uint16_t familyId = 0;
+        std::string name;
+        bool valid = false;               ///< false: no valid candidate (shown unavailable)
+        float cost = 0.0f;                ///< best cost (+inf when !valid)
+        std::uint32_t bestIndex = 0;
+        std::array<float, 4> params{};
+        std::uint32_t candidates = 0;
+        std::uint32_t degenerate = 0;
+        bool planeOk = false;             ///< PlaneFromParams rebuilt the best plane
+        nosp::spatial::SplitPlane plane{};
+    };
 
     // --- IStepModel -------------------------------------------------------
     [[nodiscard]] std::size_t StepCount(std::uint32_t level) const override;
@@ -97,18 +113,20 @@ public:
     bool SetMesh(nosp::render::MeshData&& mesh, std::string_view resolvedPath) override;
     void SetSeed(std::uint64_t seed) override;
 
-    // --- the honest dependency state --------------------------------------
-    /// False: `split-family-registry` has not landed, so there is no family to
-    /// enumerate. The view draws the unavailable panel, never a stand-in.
-    [[nodiscard]] static constexpr bool SplitFamiliesAvailable() noexcept { return false; }
-    /// "unavailable: split-family-registry" -- the real backlog entry slug.
-    [[nodiscard]] static std::string_view UnavailableFeature() noexcept {
-        return "unavailable: split-family-registry";
-    }
-    /// Number of registry entries. Always 0 while the entry is unlanded.
+    // --- the family gallery ------------------------------------------------
     [[nodiscard]] std::size_t SplitFamilyCount() const noexcept { return kSplitFamilyCount; }
-    /// Number of real family tiles this model can draw. Always 0.
-    [[nodiscard]] std::size_t TileCount() const noexcept { return 0; }
+    /// Tiles evaluated for the anchored pose (0 until level 1 is first applied).
+    [[nodiscard]] std::size_t TileCount() const noexcept { return tiles_.size(); }
+    [[nodiscard]] std::span<const FamilyTile> Tiles() const noexcept { return tiles_; }
+    /// Tile indices: valid tiles ascending by cost (ties: lower family id), then
+    /// the unavailable ones in id order.
+    [[nodiscard]] std::span<const std::size_t> TileRanking() const noexcept { return tileRanking_; }
+    /// The tile the current level-1 step focuses (kSplitFamilyCount at level 0).
+    [[nodiscard]] std::size_t FocusTile() const noexcept { return focusTile_; }
+    [[nodiscard]] bool FocusTileHasPlane() const noexcept {
+        return focusTile_ < tiles_.size() && tiles_[focusTile_].planeOk;
+    }
+    [[nodiscard]] Plane3 FocusTilePlane3() const noexcept;
 
     // --- accessors used by the view and the unit test ---------------------
     [[nodiscard]] std::span<const nosp::spatial::Triangle> Triangles() const noexcept {
@@ -151,13 +169,14 @@ public:
     [[nodiscard]] float HeadroomPct() const noexcept { return headroomPct_; }
     [[nodiscard]] std::size_t ValidCandidateCount() const noexcept { return validCount_; }
     [[nodiscard]] std::size_t RejectedCandidateCount() const noexcept { return rejectedCount_; }
-    /// How many registry tiles the model drew: always 0 while the entry is absent.
+    /// How many registry tiles the model draws (the evaluated ones).
     [[nodiscard]] std::size_t DrawnTileCount() const noexcept { return TileCount(); }
 
 private:
     static constexpr std::size_t kNoCandidate = static_cast<std::size_t>(-1);
 
     void EnsurePoseEvaluated(std::size_t pose);
+    void EnsureTilesEvaluated();
     void ComputeGuardVerdicts();
     void BuildRanking();
 
@@ -185,6 +204,12 @@ private:
     std::vector<float> depthT_{};
     std::vector<std::uint8_t> depthRejected_{};
     bool depthFamilyRan_ = false;
+
+    // Family tiles of `tilesPose_` (level 1).
+    std::vector<FamilyTile> tiles_{};
+    std::vector<std::size_t> tileRanking_{};
+    std::size_t tilesPose_ = kNoCandidate;
+    std::size_t focusTile_ = kSplitFamilyCount;
     float sahCost_ = 0.0f;
     float headroomPct_ = 0.0f;
     std::size_t validCount_ = 0;

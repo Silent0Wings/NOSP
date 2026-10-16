@@ -1,0 +1,17 @@
+{
+  "seed": 2024,
+  "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\quick\\04_train\\interleaved\\seed2024\\pca_root.onnx",
+  "stats": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\05_pca_split_family\\quick\\04_train\\interleaved\\seed2024\\norm_stats.json",
+  "train_views": 192,
+  "val_views": 24,
+  "epochs": 5,
+  "final_train_loss": 1.1629902124404907,
+  "features": "direction_logdist_rot6d",
+  "loss": "cross_entropy(axis) + T_WEIGHT * mse(t of the label axis)",
+  "t_weight": 10.0,
+  "hidden": 128,
+  "lr": 0.001,
+  "batch": 64,
+  "val_axis_acc": 0.75,
+  "val_t_mae_label_axis": 0.13943015038967133
+}

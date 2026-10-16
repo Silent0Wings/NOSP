@@ -3,10 +3,11 @@
 // The view half of the example. It draws what the model computed -- it never
 // computes a cost itself.
 //
-//   * "small multiples per family": the family gallery. `split-family-registry`
-//     has not landed, so there is no family to draw: the panel states
-//     "unavailable: split-family-registry" and NOTHING is drawn in a family's
-//     place (no placeholder rows, no empty axes pretending to be data).
+//   * "family gallery": one row per registry family (axis, view_depth,
+//     camera_frame, free_oriented, pca) ranked by the cost the registry scored
+//     for pose 1; level 1 steps through the families and draws the focused
+//     family's best plane. A family without a valid candidate is listed as
+//     unavailable, never with a substitute cost.
 //   * "ranking bar": the current pose's genuine candidates (153 axis + 19
 //     view-depth), ranked by the cost the real evaluator produced.
 //   * "candidate scrubber": the selected candidate's plane slides through the
@@ -48,7 +49,6 @@ using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::NamedRect;
-using nosp::render::example::kExampleOverlayCapacity;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Plane3;
@@ -57,7 +57,9 @@ using nosp::render::example::SplitGalleryModel;
 using nosp::render::example::SplitGalleryForwardSlideLines;
 using nosp::render::example::SplitGalleryOverlayRects;
 using nosp::render::example::SplitGalleryRankingLines;
-using nosp::render::example::SplitGalleryUnavailableLines;
+using nosp::render::example::SplitGalleryFamilyLines;
+using nosp::render::example::kSplitGalleryOverlayCapacity;
+using nosp::render::example::kSplitGalleryMaxFamilyRows;
 using nosp::render::example::StepPlayer;
 using nosp::render::example::ToBoundingBox;
 
@@ -66,17 +68,18 @@ namespace {
 constexpr std::size_t kRankingRows = 14;
 constexpr std::size_t kDepthRows = 19;
 
-/// The honest dependency panel: `split-family-registry` has not landed, so the
-/// family gallery is empty and no substitute is drawn.
-void DrawUnavailablePanel(Rectangle area) {
-    DrawRectangleRec(area, Color{ 40, 22, 22, 230 });
-    DrawRectangleLinesEx(area, 1.0f, Color{ 200, 110, 110, 255 });
-    DrawText("unavailable: split-family-registry", static_cast<int>(area.x + 8.0f),
-             static_cast<int>(area.y + 6.0f), 14, Color{ 255, 150, 150, 255 });
-    DrawText("family gallery: 0 families registered", static_cast<int>(area.x + 8.0f),
-             static_cast<int>(area.y + 24.0f), 12, Color{ 220, 190, 190, 255 });
-    DrawText("no substitute family is drawn or scored", static_cast<int>(area.x + 8.0f),
-             static_cast<int>(area.y + 40.0f), 12, Color{ 220, 190, 190, 255 });
+/// The family gallery panel: the pre-fitted title and ranked rows (the same
+/// strings OverlayRects declared). The focused family's row is highlighted.
+void DrawFamilyPanel(Rectangle area, const SplitGalleryFamilyLines& lines, std::size_t focusRow) {
+    DrawRectangleRec(area, Color{ 14, 16, 22, 225 });
+    DrawRectangleLinesEx(area, 1.0f, Color{ 80, 92, 112, 255 });
+    DrawText(lines.title.data(), static_cast<int>(area.x + 8.0f), static_cast<int>(area.y + 4.0f), 13,
+             Color{ 150, 200, 255, 255 });
+    for (std::size_t i = 0; i < lines.rows.size(); ++i) {
+        const Color c = (i == focusRow) ? Color{ 255, 226, 120, 255 } : Color{ 210, 216, 228, 255 };
+        DrawText(lines.rows[i].data(), static_cast<int>(area.x + 8.0f),
+                 static_cast<int>(area.y + 22.0f + 18.0f * static_cast<float>(i)), 12, c);
+    }
 }
 
 /// The candidate ranking bar: the real costs of the current pose's candidates,
@@ -164,7 +167,7 @@ public:
     std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
                              std::span<NamedRect> out) const override {
         // Forward to the shared overlay rects function with the same arguments.
-        return SplitGalleryOverlayRects(unavailableLines_, rankingLines_, forwardSlideLines_,
+        return SplitGalleryOverlayRects(familyLines_, rankingLines_, forwardSlideLines_,
                                         footerText_, layout, out);
     }
 
@@ -192,10 +195,14 @@ public:
             ApplyOrbitCamera(orbit_, camera_);
         }
 
+        // Level 1 focuses a family tile: its best plane replaces the scrubbed
+        // candidate's. The key folds both so a change of either rebuilds the tint.
         const std::size_t scrub = model_->ScrubIndex();
-        if (scrub != lastScrub_ || !sideModel_.Valid()) {
-            lastScrub_ = scrub;
-            currentPlane_ = model_->CandidatePlane3(scrub);
+        const bool tileFocus = model_->FocusTileHasPlane();
+        const std::size_t key = tileFocus ? (1000000u + model_->FocusTile()) : scrub;
+        if (key != lastScrub_ || !sideModel_.Valid()) {
+            lastScrub_ = key;
+            currentPlane_ = tileFocus ? model_->FocusTilePlane3() : model_->CandidatePlane3(scrub);
             sideModel_ = BuildSideColoredModel(model_->Triangles(), currentPlane_,
                                               Color{ 120, 200, 255, 255 },
                                               Color{ 255, 170, 110, 255 }, colorScratch_);
@@ -217,7 +224,7 @@ public:
         DrawPlaneQuad(currentPlane_, box, Color{ 255, 226, 120, 255 }, 2.0f);
 
         // The two children of the selected candidate, when it is axis-aligned.
-        if (!model_->CandidateIsDepth(scrub)) {
+        if (!tileFocus && !model_->CandidateIsDepth(scrub)) {
             const int axis = model_->CandidateAxis(scrub);
             const float d = currentPlane_.d;
             Box3 lower = box;
@@ -237,11 +244,11 @@ public:
                              Color{ 120, 220, 190, 170 });
         EndMode3D();
 
-        // The gallery: unavailable, and nothing drawn in a family's place. The
-        // fixed-size panels are clamped into their slots exactly as OverlayRects
-        // declares, so the drawn pixels match the collision test.
-        const Rect& unavailable = Overlay("e07.unavailable");
-        DrawUnavailablePanel(Rectangle{ unavailable.x, unavailable.y, unavailable.w, unavailable.h });
+        // The family gallery. The fixed-size panels are clamped into their slots
+        // exactly as OverlayRects declares, so the drawn pixels match the
+        // collision test.
+        const Rect& families = Overlay("e07.families");
+        DrawFamilyPanel(Rectangle{ families.x, families.y, families.w, families.h }, familyLines_, familyFocusRow_);
 
         const Rect& ranking = Overlay("e07.ranking");
         DrawRankingBar(*model_, Rectangle{ ranking.x, ranking.y, ranking.w, ranking.h }, scrub);
@@ -263,17 +270,34 @@ public:
 
 private:
     void RefreshOverlays() {
-        // Format and fit the unavailable panel's three literal text lines.
-        const float unavailW = std::max(0.0f, 430.0f - 16.0f);
-        unavailableLines_.title =
-            FitText("unavailable: split-family-registry", 14, unavailW,
-                    std::span<char>(unavailTitleBuf_, sizeof(unavailTitleBuf_)));
-        unavailableLines_.detail1 =
-            FitText("family gallery: 0 families registered", 12, unavailW,
-                    std::span<char>(unavailDetail1Buf_, sizeof(unavailDetail1Buf_)));
-        unavailableLines_.detail2 =
-            FitText("no substitute family is drawn or scored", 12, unavailW,
-                    std::span<char>(unavailDetail2Buf_, sizeof(unavailDetail2Buf_)));
+        // Format and fit the family panel: the title, then one row per tile in
+        // rank order (the model's numbers, nothing computed here).
+        const float famW = std::max(0.0f, 430.0f - 16.0f);
+        const auto tiles = model_->Tiles();
+        const auto ranking = model_->TileRanking();
+        familyLines_.title = FitText(tiles.empty() ? "split families: press ] for the family level (pose 1)"
+                                                   : "split families (pose 1, ranked by best cost)",
+                                     13, famW, std::span<char>(famTitleBuf_, sizeof(famTitleBuf_)));
+        familyFocusRow_ = kSplitGalleryMaxFamilyRows;
+        std::size_t famRow = 0;
+        for (std::size_t r = 0; r < ranking.size() && famRow < kSplitGalleryMaxFamilyRows; ++r) {
+            const auto& t = tiles[ranking[r]];
+            const bool focus = ranking[r] == model_->FocusTile();
+            if (focus) familyFocusRow_ = famRow;
+            if (t.valid) {
+                std::snprintf(famRowRawBufs_[famRow], sizeof(famRowRawBufs_[famRow]), "%zu. %-13s %10.1f  #%3u of %u%s",
+                              r + 1, t.name.c_str(), static_cast<double>(t.cost), t.bestIndex, t.candidates,
+                              focus ? "  <- focus" : "");
+            } else {
+                std::snprintf(famRowRawBufs_[famRow], sizeof(famRowRawBufs_[famRow]),
+                              "%zu. %-13s unavailable (0 valid of %u)%s", r + 1, t.name.c_str(), t.candidates,
+                              focus ? "  <- focus" : "");
+            }
+            familyRowViews_[famRow] = FitText(famRowRawBufs_[famRow], 12, famW,
+                                              std::span<char>(famRowBufs_[famRow], sizeof(famRowBufs_[famRow])));
+            ++famRow;
+        }
+        familyLines_.rows = std::span<const std::string_view>(&familyRowViews_[0], famRow);
 
         // Format and fit the ranking panel's title and rows.
         const float rankW = std::max(0.0f, 322.0f - 16.0f);
@@ -340,7 +364,7 @@ private:
         footerText_ = FitText(footerRawBuf_, 13, maxW, std::span<char>(footerBuf_, sizeof(footerBuf_)));
 
         // Call the overlay rects function ONCE per frame.
-        overlayCount_ = SplitGalleryOverlayRects(unavailableLines_, rankingLines_,
+        overlayCount_ = SplitGalleryOverlayRects(familyLines_, rankingLines_,
                                                   forwardSlideLines_, footerText_,
                                                   layout_, overlays_);
     }
@@ -382,11 +406,12 @@ private:
     int height_ = 720;
 
     // Fixed overlay storage: zero per-frame heap allocation.
-    std::array<NamedRect, kExampleOverlayCapacity> overlays_{};
+    std::array<NamedRect, kSplitGalleryOverlayCapacity> overlays_{};
     std::size_t overlayCount_ = 0;
 
     // Pre-fitted text lines for the overlay rects function.
-    SplitGalleryUnavailableLines unavailableLines_{};
+    SplitGalleryFamilyLines familyLines_{};
+    std::size_t familyFocusRow_ = kSplitGalleryMaxFamilyRows;
     SplitGalleryRankingLines rankingLines_{};
     SplitGalleryForwardSlideLines forwardSlideLines_{};
     std::string_view footerText_{};
@@ -394,9 +419,10 @@ private:
     // Fixed buffers for the fitted strings.
     char footerRawBuf_[200]{};
     char footerBuf_[200]{};
-    char unavailTitleBuf_[64]{};
-    char unavailDetail1Buf_[64]{};
-    char unavailDetail2Buf_[64]{};
+    char famTitleBuf_[80]{};
+    std::string_view familyRowViews_[kSplitGalleryMaxFamilyRows]{};
+    char famRowRawBufs_[kSplitGalleryMaxFamilyRows][160]{};
+    char famRowBufs_[kSplitGalleryMaxFamilyRows][160]{};
     char rankTitleBuf_[64]{};
     char slideTitleBuf_[64]{};
     std::string_view rankingRowViews_[kRankingRows]{};
@@ -416,7 +442,7 @@ int main(int argc, char** argv) {
     SplitGalleryView view(model);
 
     ExampleShellConfig config{};
-    config.title = "NOSP E07 -- Split Gallery (split-family-registry unavailable)";
+    config.title = "NOSP E07 -- Split Gallery";
     config.exampleId = "split_gallery";
 
     return ExampleShell::Run(argc, argv, model, view, config, &model);

@@ -539,6 +539,26 @@ if(NOSP_HAVE_ONNXRUNTIME)
     target_compile_definitions(nosp_view_depth_ab PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
 endif()
 
+# nosp_pred_eval's library sources: shared by the tool (build/bin, next to
+# nosp_datagen) and by its test below.
+set(_nosp_pred_eval_sources
+    src/spatial/PredictionEvaluator.cpp
+    src/spatial/HeadroomEvaluator.cpp
+    src/spatial/HierarchicalDatasetExporter.cpp
+    src/spatial/FamilyDatasetFile.cpp
+    src/spatial/OptimalSliceEvaluator.cpp
+    src/spatial/SplitFamily.cpp
+    src/spatial/MeshSplitter.cpp
+    src/spatial/SplitConstrainedBuilder.cpp
+    src/spatial/TraversalKernel.cpp
+    src/spatial/ViewAlignedSplitter.cpp
+    src/spatial/DatasetProvenance.cpp
+    src/camera/OrbitRig.cpp
+    src/camera/OrbitTrajectory.cpp
+    src/camera/ViewpointMetricProfiler.cpp
+    ${NOSP_MESH_ASSET_SOURCES}
+)
+
 # -----------------------------------------------------------------------------
 # Unit Tests
 # -----------------------------------------------------------------------------
@@ -756,6 +776,111 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_split_family_tests PRIVATE raylib)
     add_test(NAME split_family_registry COMMAND nosp_split_family_tests)
+
+    # Families 2-4: camera_frame, free_oriented, pca (camera-frame-split-family,
+    # free-oriented-split-family, pca-split-family).
+    add_executable(nosp_split_families_ext_tests
+        tests/spatial/test_split_families_ext.cpp
+        src/spatial/SplitFamily.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/camera/OrbitRig.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+    )
+    target_include_directories(nosp_split_families_ext_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_include_directories(nosp_split_families_ext_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+    )
+    target_link_libraries(nosp_split_families_ext_tests PRIVATE raylib)
+    add_test(NAME split_families_ext COMMAND nosp_split_families_ext_tests)
+
+    # family-comparison-report: the compare library + the nosp_family_compare tool.
+    add_executable(nosp_family_compare_tests
+        tests/spatial/test_family_compare.cpp
+        src/spatial/FamilyCompare.cpp
+        src/spatial/FamilyDatasetFile.cpp
+    )
+    target_include_directories(nosp_family_compare_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_family_compare_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_family_compare_tests PRIVATE raylib)
+    add_test(NAME family_compare COMMAND nosp_family_compare_tests)
+
+    # measured-prediction-evaluator (root mode): the test of nosp_pred_eval's
+    # library (the tool itself is built with nosp_datagen, into build/bin).
+    add_executable(nosp_pred_eval_tests
+        tests/spatial/test_prediction_evaluator.cpp
+        src/spatial/BatchDataCollector.cpp
+        src/spatial/HierarchicalLabeler.cpp
+        ${_nosp_pred_eval_sources}
+    )
+    target_include_directories(nosp_pred_eval_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_pred_eval_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_pred_eval_tests PRIVATE raylib)
+    add_test(NAME prediction_evaluator COMMAND nosp_pred_eval_tests)
+
+    # runtime-inference-replay-runner: the replay loop with a fake predictor.
+    add_executable(nosp_runtime_replay_tests tests/neural/test_runtime_replay.cpp ${NOSP_CORE_SOURCES})
+    target_include_directories(nosp_runtime_replay_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_runtime_replay_tests SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/single_include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src)
+    target_link_libraries(nosp_runtime_replay_tests PRIVATE raylib)
+    if(NOSP_HAVE_ONNXRUNTIME)
+        target_link_libraries(nosp_runtime_replay_tests PRIVATE onnxruntime)
+        target_compile_definitions(nosp_runtime_replay_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+    endif()
+    add_test(NAME runtime_replay COMMAND nosp_runtime_replay_tests)
+    set_tests_properties(runtime_replay PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+
+    # collection-flow-viewer: the dataset verifier (shared per-pose evaluation).
+    add_executable(nosp_dataset_verifier_tests
+        tests/spatial/test_dataset_verifier.cpp
+        src/spatial/DatasetVerifier.cpp
+        src/spatial/BatchDataCollector.cpp
+        ${_nosp_pred_eval_sources}
+    )
+    target_include_directories(nosp_dataset_verifier_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_dataset_verifier_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_dataset_verifier_tests PRIVATE raylib)
+    add_test(NAME dataset_verifier COMMAND nosp_dataset_verifier_tests)
+    set_tests_properties(dataset_verifier PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+
+    # view-depth-camera-to-object-slide: the dense CameraToFar mode of family 1.
+    add_executable(nosp_view_depth_slide_tests
+        tests/spatial/test_view_depth_slide.cpp
+        src/spatial/BatchDataCollector.cpp
+        src/spatial/ViewDepthSlideProfile.cpp
+        ${_nosp_pred_eval_sources}
+    )
+    target_include_directories(nosp_view_depth_slide_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_view_depth_slide_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_view_depth_slide_tests PRIVATE raylib)
+    add_test(NAME view_depth_slide COMMAND nosp_view_depth_slide_tests)
+
+    # free-oriented-split-family angle-diagnostics: best-normal angle histograms.
+    add_executable(nosp_family_angle_report_tests
+        tests/spatial/test_family_angle_report.cpp
+        src/spatial/FamilyAngleReport.cpp
+        src/spatial/BatchDataCollector.cpp
+        ${_nosp_pred_eval_sources}
+    )
+    target_include_directories(nosp_family_angle_report_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_family_angle_report_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_family_angle_report_tests PRIVATE raylib)
+    add_test(NAME family_angle_report COMMAND nosp_family_angle_report_tests)
+    set_tests_properties(family_angle_report PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(view_depth_slide PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_tests_properties(prediction_evaluator PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
     # -----------------------------------------------------------------------------
     # Partitioner-gradient / per-view structure selection suite
@@ -1382,16 +1507,21 @@ nosp_add_example(nosp_partition_gizmo_demo
         src/render/PartitionGizmoVisualizer.cpp
 )
 
-# Neural Runtime & Dynamic Adaptation (stub predictor; no ONNX link)
+# Neural Runtime & Dynamic Adaptation: the real Model 1 ONNX (--model), no stub
+# (runtime-inference-replay-runner `demo-migration`).
 nosp_add_example(nosp_neural_runtime_demo
     CATEGORY "Neural Runtime"
     TITLE "Neural Runtime & Dynamic Controller"
-    SUMMARY "End-to-end neural spatial partition pipeline. Encodes 7D camera poses into Fourier features via PoseTensorEncoder, infers optimal split axis and continuous offset, and performs split-constrained BVH builds vs baseline SAH ground truth."
-    KEYS "LEFT/RIGHT Cycle Orbit Pose, TAB Toggle Model1 vs BaselineSAH, ESC Clean Exit"
+    SUMMARY "The real Model 1 ONNX (--model, no stub) through the runtime gating order every frame -- refit gate, prediction cache, inference, split stabilizer, rebuild -- against the SAH ground truth, with live counters. Without --model: the labelled SAH-only baseline."
+    KEYS "LEFT/RIGHT Cycle Orbit Pose, Mouse Orbit, TAB Toggle Model1 vs BaselineSAH, ESC Clean Exit"
     LIBS nosp_example_framework raylib
     SOURCES
         src/neural/NeuralRuntimeDemo.cpp
+        src/neural/RuntimeReplay.cpp
+        src/neural/OnnxRuntimeBridge.cpp
         src/neural/DynamicPartitionController.cpp
+        src/neural/PredictionCache.cpp
+        src/neural/SplitStabilizer.cpp
         src/neural/PoseTensorEncoder.cpp
         src/spatial/SplitConstrainedBuilder.cpp
         src/spatial/MeshSplitter.cpp
@@ -1402,6 +1532,10 @@ nosp_add_example(nosp_neural_runtime_demo
         src/camera/OrbitRig.cpp
         src/camera/ViewpointMetricProfiler.cpp
 )
+if(NOSP_HAVE_ONNXRUNTIME)
+    target_link_libraries(nosp_neural_runtime_demo PRIVATE onnxruntime)
+    target_compile_definitions(nosp_neural_runtime_demo PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+endif()
 
 # 2D Telemetry & Profiling Overlay (plan_telemetry_overlay_hud.md)
 nosp_add_example(nosp_telemetry_hud_demo
@@ -1689,6 +1823,24 @@ if(NOSP_BUILD_TESTS)
         )
         message(STATUS "NOSP: examples_manifest_lint registered (Python3: ${Python3_EXECUTABLE})")
 
+        # example-review-viewer (plan_example_review_viewer.md Stage 3 Item 3): the
+        # stdlib web viewer's units (fixture repo; no build or venv needed) and its
+        # server contract (a real server.py process, fake .bat examples).
+        add_test(NAME viewer_unit
+            COMMAND "${Python3_EXECUTABLE}" -m unittest test_viewer_sources test_viewer_decisions
+                    test_viewer_interpret test_viewer_security
+        )
+        set_tests_properties(viewer_unit PROPERTIES
+            LABELS "lint" TIMEOUT 60
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tests/viewer")
+        if(WIN32)
+            add_test(NAME viewer_server_contract
+                COMMAND "${Python3_EXECUTABLE}" -m unittest test_viewer_server_contract)
+            set_tests_properties(viewer_server_contract PROPERTIES
+                LABELS "lint" TIMEOUT 120
+                WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tests/viewer")
+        endif()
+
         # plan_playground_fake_data_purge Stage 2 Item 4: no fake data in playground flows
         # (PLAYGROUND_RULES.md rule 9). The script's own seeded self-test runs first.
         add_test(NAME playground_rule9_lint
@@ -1705,6 +1857,14 @@ if(NOSP_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_build_entry_points_agree.py"
         )
         set_tests_properties(benchmark_option_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
+        # orbit-generator-reconciliation stage 2: the camera quaternion
+        # conventions have one implementation (CameraQuaternion.hpp).
+        add_test(NAME one_quaternion_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_one_quaternion.py"
+        )
+        set_tests_properties(one_quaternion_lint PROPERTIES LABELS "lint" TIMEOUT 60)
 
         # plan_cmake_glob_hygiene.md: NOSP_ENTRY_POINT_SOURCES must list exactly the
         # core-glob files that define main() (also enforced at configure time).
@@ -1821,11 +1981,54 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
 
+# measured-prediction-evaluator / family-comparison-report: the playground flows
+# call these from build/bin (playground/_shared/stages.py require_binary).
+add_executable(nosp_pred_eval src/tools/PredEvalMain.cpp ${_nosp_pred_eval_sources})
+target_include_directories(nosp_pred_eval PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_pred_eval SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_pred_eval PRIVATE raylib)
+
+# runtime-inference-replay-runner: the runtime loop (refit gate -> cache ->
+# inference -> stabilizer -> rebuild) with a real model on scripted paths.
+add_executable(nosp_runtime_replay src/tools/RuntimeReplayMain.cpp ${NOSP_CORE_SOURCES})
+target_include_directories(nosp_runtime_replay PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_runtime_replay SYSTEM PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/single_include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src)
+target_link_libraries(nosp_runtime_replay PRIVATE raylib)
+if(NOSP_HAVE_ONNXRUNTIME)
+    target_link_libraries(nosp_runtime_replay PRIVATE onnxruntime)
+    target_compile_definitions(nosp_runtime_replay PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+endif()
+
+# collection-flow-viewer `replay-and-verify-all`: re-evaluate a .nospds from
+# its provenance and compare every record byte for byte.
+add_executable(nosp_dataset_verify src/tools/DatasetVerifyMain.cpp src/spatial/DatasetVerifier.cpp
+               src/spatial/BatchDataCollector.cpp ${_nosp_pred_eval_sources})
+target_include_directories(nosp_dataset_verify PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_dataset_verify SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_dataset_verify PRIVATE raylib)
+
+add_executable(nosp_family_compare
+    src/tools/FamilyCompareMain.cpp
+    src/spatial/FamilyCompare.cpp
+    src/spatial/FamilyAngleReport.cpp
+    ${_nosp_pred_eval_sources}
+)
+target_include_directories(nosp_family_compare PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_family_compare SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_family_compare PRIVATE raylib)
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
     add_executable(nosp_datagen
         src/spatial/DatagenMain.cpp
         src/spatial/BatchDataCollector.cpp
+        src/camera/OrbitTrajectory.cpp
+        src/spatial/FamilyDatasetFile.cpp
         src/spatial/DatasetProvenance.cpp
         src/spatial/OptimalSliceEvaluator.cpp
         src/spatial/SplitFamily.cpp
@@ -2357,6 +2560,8 @@ if(NOSP_BUILD_TESTS)
             tests/neural/test_dynamic_partition_controller.cpp
             tests/NoAllocTestHarness.cpp
             src/neural/DynamicPartitionController.cpp
+            src/neural/PredictionCache.cpp
+            src/neural/SplitStabilizer.cpp
             src/neural/PoseTensorEncoder.cpp
             src/spatial/SplitConstrainedBuilder.cpp
             src/spatial/MeshSplitter.cpp
@@ -2384,6 +2589,8 @@ if(NOSP_BUILD_TESTS)
             tests/neural/test_zero_alloc_runtime_bridge.cpp
             tests/NoAllocTestHarness.cpp
             src/neural/DynamicPartitionController.cpp
+            src/neural/PredictionCache.cpp
+            src/neural/SplitStabilizer.cpp
             src/neural/OnnxRuntimeBridge.cpp
             src/neural/PoseTensorEncoder.cpp
             src/spatial/SplitConstrainedBuilder.cpp
@@ -2439,6 +2646,8 @@ if(NOSP_BUILD_TESTS)
         add_executable(nosp_collector_tests
             tests/spatial/test_batch_data_collector.cpp
             src/spatial/BatchDataCollector.cpp
+            src/camera/OrbitTrajectory.cpp
+            src/spatial/FamilyDatasetFile.cpp
             src/spatial/DatasetProvenance.cpp
             ${NOSP_MESH_ASSET_SOURCES}
             src/spatial/SplitFamily.cpp

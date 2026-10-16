@@ -205,6 +205,15 @@ struct ViewDepthPartitionResult {
     const ViewDepthInterval& interval,
     float tDepth) noexcept;
 
+/// Oriented split plane at an ABSOLUTE camera distance \p dSplit along the view
+/// axis, NOT clamped to the object's band (view-depth-camera-to-object-slide:
+/// planes between the camera and the object are one-sided and must be shown,
+/// not hidden). BuildViewDepthSplit(i, t) == BuildViewDepthSplitAtDistance(i,
+/// i.DepthAt(ClampViewDepthT(t))) by construction (it calls this).
+[[nodiscard]] SplitPlane BuildViewDepthSplitAtDistance(
+    const ViewDepthInterval& interval,
+    float dSplit) noexcept;
+
 /// Which side of a view-depth plane a world point falls on.
 enum class ViewDepthSide : std::uint8_t {
     Near = 0, ///< h >= 0: at or closer than the plane

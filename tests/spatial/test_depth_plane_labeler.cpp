@@ -431,6 +431,82 @@ void TestBuildWithSplitTreeContract() {
         CHECK(leafTotal == n);
         for (std::uint32_t i = 0; i < n; ++i) CHECK(seen[i] == 1u);
     }
+
+    // (e) Explicit-plane node kind (multi-level-mixed-family-labels): a
+    // root-only explicit node equals BuildWithSplit with the same plane.
+    const Vector3 nrm{ 0.48f, 0.6f, 0.64f }; // unit: 0.2304 + 0.36 + 0.4096 = 1
+    {
+        double lo = INFINITY, hi = -INFINITY;
+        for (const Triangle& tr : scene) {
+            const double cx = (double(tr.v0.x) + tr.v1.x + tr.v2.x) / 3.0;
+            const double cy = (double(tr.v0.y) + tr.v1.y + tr.v2.y) / 3.0;
+            const double cz = (double(tr.v0.z) + tr.v1.z + tr.v2.z) / 3.0;
+            const double p = cx * nrm.x + cy * nrm.y + cz * nrm.z;
+            lo = std::min(lo, p);
+            hi = std::max(hi, p);
+        }
+        const nosp::spatial::SplitPlane root =
+            nosp::spatial::SplitPlane::Oriented(nrm, float(lo + 0.4 * (hi - lo)));
+        std::array<SplitConstrainedBuilder::PlaneNode, kDepthPlaneMaxNodes> one{};
+        one[0] = SplitConstrainedBuilder::PlaneNode{ SplitConstrainedBuilder::kOrientedAxis, 0.5f, true, nrm, root.d };
+        nosp::spatial::BuildArena arenaA;
+        nosp::spatial::BuildArena arenaB;
+        const auto viaRoot = SplitConstrainedBuilder::BuildWithSplit(scene, root, cfg, arenaA);
+        const auto viaTree = SplitConstrainedBuilder::BuildWithSplitTree(scene, one, cfg, arenaB);
+        CHECK(viaRoot.nodes.size() == viaTree.nodes.size());
+        if (viaRoot.nodes.size() == viaTree.nodes.size()) {
+            CHECK(std::memcmp(viaRoot.nodes.data(), viaTree.nodes.data(),
+                              viaRoot.nodes.size() * sizeof(nosp::spatial::BvhNode)) == 0);
+            CHECK(viaRoot.primIndices == viaTree.primIndices);
+        }
+        // and it is not the default tree (the forcing took effect)
+        nosp::spatial::BuildArena arenaC;
+        const auto sah = SplitConstrainedBuilder::BuildDefaultSAH(scene, cfg, arenaC);
+        CHECK(sah.primIndices != viaTree.primIndices);
+    }
+
+    // (f) An explicit node with a zero normal is inactive -> BuildDefaultSAH.
+    {
+        std::array<SplitConstrainedBuilder::PlaneNode, kDepthPlaneMaxNodes> zero{};
+        zero[0] = SplitConstrainedBuilder::PlaneNode{ SplitConstrainedBuilder::kOrientedAxis, 0.5f, true,
+                                                      Vector3{ 0.0f, 0.0f, 0.0f } };
+        CHECK(!zero[0].Active());
+        nosp::spatial::BuildArena arenaA;
+        nosp::spatial::BuildArena arenaB;
+        const auto sah = SplitConstrainedBuilder::BuildDefaultSAH(scene, cfg, arenaA);
+        const auto tree = SplitConstrainedBuilder::BuildWithSplitTree(scene, zero, cfg, arenaB);
+        CHECK(sah.nodes.size() == tree.nodes.size() && sah.primIndices == tree.primIndices);
+    }
+
+    // (g) R7 with explicit nodes at every forced slot (mixed with axis nodes; a
+    // fixed d is one-sided for many nodes, which exercises the SAH fallback).
+    for (std::uint32_t budget = 0; budget < kDepthPlaneBudgetCount; ++budget) {
+        std::array<SplitConstrainedBuilder::PlaneNode, kDepthPlaneMaxNodes> planes{};
+        const std::uint32_t slotCount = PlaneCountForBudget(budget);
+        for (std::uint32_t s = 0; s < slotCount; ++s) {
+            planes[s] = (s % 2u == 0u)
+                            ? SplitConstrainedBuilder::PlaneNode{ SplitConstrainedBuilder::kOrientedAxis, 0.5f, true, nrm, 0.0f }
+                            : SplitConstrainedBuilder::PlaneNode{ static_cast<int>(s % 3u), 0.5f, true };
+        }
+        nosp::spatial::BuildArena arena;
+        const auto bvh = SplitConstrainedBuilder::BuildWithSplitTree(scene, planes, cfg, arena);
+        std::vector<std::uint32_t> seen(n, 0u);
+        std::size_t leafTotal = 0;
+        for (const auto& node : bvh.nodes) {
+            if (node.count == 0u) continue;
+            leafTotal += node.count;
+            for (std::uint32_t k = 0; k < node.count; ++k) {
+                const std::uint32_t idx = bvh.primIndices[node.leftOrFirst + k];
+                if (idx < n) ++seen[idx];
+            }
+        }
+        CHECK(leafTotal == n);
+        std::uint32_t bad = 0;
+        for (std::uint32_t i = 0; i < n; ++i) bad += (seen[i] != 1u);
+        CHECK(bad == 0);
+    }
+    std::printf("BuildWithSplitTree explicit-plane nodes: root parity with BuildWithSplit, zero-normal inactive, "
+                "R7 over every budget with mixed explicit/axis nodes\n");
 }
 
 /// Labeler rows on the canonical bunny: the budget ladder must reproduce the SAH

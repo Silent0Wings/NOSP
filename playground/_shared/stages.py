@@ -38,15 +38,23 @@ CACHE = fc.PLAYGROUND / "_cache" / "datasets"
 # -- data ----------------------------------------------------------------------
 
 
-def datagen(name: str = "dataset") -> Stage:
+def datagen(name: str = "dataset", families: Optional[str] = None,
+            datagen_args: Sequence[str] = ()) -> Stage:
+    """`families`: extra split families for nosp_datagen --families (PATH.nospfam).
+    They are part of the cache tag, so a dataset without the sidecar is never reused.
+    `datagen_args`: further nosp_datagen flags (e.g. --view-depth-range camera_to_far),
+    also part of the tag."""
     def fn(ctx: Context):
         p = ctx.p
         shells = p.get("shells")
         tag = f"bunny_v{p['views']}_r{p['rays']}_seed{p['datagen_seed']}_" + \
-              (("shells" + shells.replace(",", "-")) if shells else "fixed")
+              (("shells" + shells.replace(",", "-")) if shells else "fixed") + \
+              (("_fam-" + families.replace(",", "-")) if families else "") + \
+              "".join("_" + a.lstrip("-").replace("_", "") for a in datagen_args)
         path = fc.ensure_dataset(CACHE / f"{tag}.nospds", views=p["views"], radius_scales=shells,
                                  rays=p["rays"], seed=p["datagen_seed"],
-                                 existing=ctx.dataset_override, log_dir=ctx.stage_dir)
+                                 existing=ctx.dataset_override, log_dir=ctx.stage_dir,
+                                 families=families, extra_args=list(datagen_args))
         return {"dataset": str(path)}
     return Stage(name, fn, "multi-distance bunny dataset (shared cache)")
 
@@ -312,6 +320,8 @@ def measured_eval(required_eta: float, label_key: str, name: str = "eval") -> St
                        "--required-eta", str(required_eta), "--split-name", f"{split} seed={seed}"]
                 if ctx.out.get("mesh"):
                     cmd += ["--mesh", ctx.out["mesh"]]
+                if ctx.out.get("hier"):  # tree mode: the label trees of the same views
+                    cmd += ["--hier", ctx.out["hier"]]
                 proc = fc.run(cmd, log=ctx.stage_dir / f"eval_seed{seed}_{split}.log", ok_codes=(0, 1, 3))
                 if proc.returncode == 3:
                     tail = ((proc.stderr or proc.stdout or "").strip().splitlines() or ["?"])[-1]
@@ -321,7 +331,8 @@ def measured_eval(required_eta: float, label_key: str, name: str = "eval") -> St
                     raise fc.StepFailed(f"nosp_pred_eval wrote no {report.name}; nothing to decide on")
                 data = json.loads(report.read_text(encoding="utf-8"))
                 rows.append({**data, "unit": f"{split}/{seed}", "split": split, "seed": int(seed),
-                             "nosp_pred_eval_pass": proc.returncode == 0})
+                             "nosp_pred_eval_pass": proc.returncode == 0,
+                             "views_csv": str(prefix) + "_views.csv"})
         return {"eval_results": rows}
     return Stage(name, fn, f"nosp_pred_eval: measured scoring of the model's own predictions "
                            f"(required eta {required_eta})")

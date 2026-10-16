@@ -1,0 +1,9 @@
+nosp_depthplane_datagen
+  out           C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_fixed.nospds.ladder08.nospdp
+  views         1000 (invalid 0)
+  rays          64x64
+  budgets       D in {0..3}
+  shells        1
+  threads       14
+  elapsed       145.0 s
+  dataset sha   ca13d1ea2095891c78ff633ee4ce3c0bf5eca1d7c34637dc9ad13604b5a010a6

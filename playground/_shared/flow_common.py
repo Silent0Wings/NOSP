@@ -160,12 +160,14 @@ def stale_binaries(entries: Optional[Sequence[Dict[str, str]]]) -> List[str]:
 
 
 def ensure_dataset(out: Path, *, views: int, radius_scales: Optional[str], rays: int,
-                   seed: int, existing: Optional[Path] = None, log_dir: Path) -> Path:
+                   seed: int, existing: Optional[Path] = None, log_dir: Path,
+                   families: Optional[str] = None, extra_args: Sequence[str] = ()) -> Path:
     """Return a dataset path: `existing` if given, else `out`, generating it with
     nosp_datagen unless a complete one (dataset + provenance) made by the CURRENT
     nosp_datagen build is already there. The generating binary's sha256 is kept
     in `<out>.datagen_sha256`; a cache entry without it, or from another build,
-    is regenerated."""
+    is regenerated. `families` (e.g. "pca") is forwarded as --families and makes the
+    PATH.nospfam sidecar part of what a complete cache entry needs."""
     if existing is not None:
         existing = existing.resolve()
         if not existing.is_file():
@@ -175,7 +177,9 @@ def ensure_dataset(out: Path, *, views: int, radius_scales: Optional[str], rays:
     exe = BIN / "nosp_datagen.exe"
     prov = Path(str(out) + ".provenance.json")
     stamp = Path(str(out) + ".datagen_sha256")
-    if out.is_file() and prov.is_file() and '"complete": true' in prov.read_text(encoding="utf-8"):
+    fam = Path(str(out) + ".nospfam")
+    complete = out.is_file() and prov.is_file() and '"complete": true' in prov.read_text(encoding="utf-8")
+    if complete and (not families or fam.is_file()):
         current = sha256_file(exe) if exe.is_file() else None
         recorded = stamp.read_text(encoding="utf-8").strip() if stamp.is_file() else None
         if current is not None and recorded == current:
@@ -188,6 +192,9 @@ def ensure_dataset(out: Path, *, views: int, radius_scales: Optional[str], rays:
                       "--rays", str(rays), "--seed", str(seed)]
     if radius_scales:
         cmd += ["--radius-scales", radius_scales]
+    if families:
+        cmd += ["--families", families]
+    cmd += list(extra_args)
     run(cmd, log=log_dir / "datagen.log")
     stamp.write_text(sha256_file(exe) + "\n", encoding="utf-8")
     return out

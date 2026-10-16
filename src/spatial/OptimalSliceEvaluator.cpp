@@ -319,16 +319,7 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
 #endif
 
     // 1. Measure default static SAH baseline traversal cost
-    camera::ViewpointProfilerConfig profCfg;
-    profCfg.gridResolution = config.rayGridResolution;
-    profCfg.aspectRatio = config.aspectRatio;
-    profCfg.ct = config.ct;
-    profCfg.ci = config.ci;
-
-    const FlatBVH defaultBvh = SplitConstrainedBuilder::BuildDefaultSAH(tris, config.buildConfig, arena);
-    const camera::ViewpointMetrics sahMetrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
-        defaultBvh, tris, cachedRays, scratchHits, profCfg);
-    result.sahCost = static_cast<float>(sahMetrics.primaryCost);
+    result.sahCost = ScoreDefaultSah(tris, cachedRays, scratchHits, arena, config);
 
     // 2. Evaluate candidate families via SplitFamilyRegistry (axis + view_depth)
     const auto registry = SplitFamilyRegistry::CreateDefault(config.stepCount, config.viewDepthSteps);
@@ -419,6 +410,41 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
     result.topK.assign(validCandidates.begin(), validCandidates.begin() + k);
 
     return result;
+}
+
+float OptimalSliceEvaluator::ScoreDefaultSah(std::span<const Triangle> tris,
+                                             std::span<const Ray> rays,
+                                             std::span<RayHit> scratchHits,
+                                             BuildArena& arena,
+                                             const EvaluatorConfig& config) {
+    camera::ViewpointProfilerConfig profCfg;
+    profCfg.gridResolution = config.rayGridResolution;
+    profCfg.aspectRatio = config.aspectRatio;
+    profCfg.ct = config.ct;
+    profCfg.ci = config.ci;
+    const FlatBVH defaultBvh = SplitConstrainedBuilder::BuildDefaultSAH(tris, config.buildConfig, arena);
+    const camera::ViewpointMetrics sahMetrics = camera::ViewpointMetricProfiler::ProfileViewpoint(
+        defaultBvh, tris, rays, scratchHits, profCfg);
+    return static_cast<float>(sahMetrics.primaryCost);
+}
+
+float OptimalSliceEvaluator::ScoreTree(std::span<const Triangle> tris,
+                                       std::span<const SplitConstrainedBuilder::PlaneNode> planes,
+                                       std::span<const Ray> rays,
+                                       std::span<RayHit> scratchHits,
+                                       BuildArena& arena,
+                                       const EvaluatorConfig& config) {
+    camera::ViewpointProfilerConfig profCfg;
+    profCfg.gridResolution = config.rayGridResolution;
+    profCfg.aspectRatio = config.aspectRatio;
+    profCfg.ct = config.ct;
+    profCfg.ci = config.ci;
+    BuildConfig build = config.buildConfig;
+    build.minTriangleRatio = config.minTriangleRatio;
+    const FlatBVH bvh = SplitConstrainedBuilder::BuildWithSplitTree(tris, planes, build, arena);
+    const camera::ViewpointMetrics m = camera::ViewpointMetricProfiler::ProfileViewpoint(
+        bvh, tris, rays, scratchHits, profCfg);
+    return static_cast<float>(m.primaryCost);
 }
 
 OptimalSliceEvaluator::FixedPlaneScore OptimalSliceEvaluator::ScoreFixedPlane(

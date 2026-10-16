@@ -1,0 +1,83 @@
+{
+  "idea": "02_view_depth_shift",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "wide-band view-depth headroom >= 1 % over SAH (audit), then a trained depth-shift model beating SAH and the best constant shift on all 3 seeds x 2 splits (finalized in stage 'summary')",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "narrow_band_mean_headroom_pct": -2.7277,
+    "g1_mean_headroom_pct": -2.2443,
+    "g1_pooled_headroom_pct": -2.5949
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-view_depth_view-depth-range_cameratofar_view-depth-steps_64.nospds",
+  "report": null,
+  "detail": "stopped early: G1: mean wide-band view-depth headroom -2.244 % < 1.0 %; nothing to learn",
+  "finished_utc": "2026-10-16T07:44:47+00:00",
+  "provenance": {
+    "flow_sha256": "5b661850be7529185e9a3b5444003e47683aa94c64972ac9501e58f6ea6ce0e3",
+    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
+    "git_commit": "d0d80eb26418f61df602d90bed62fcb18c327123",
+    "git_dirty": true,
+    "binaries": [],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "a529a072d097716c7da0802165f9f80af03eb087b0b1da9e0f19495781dadad6",
+        "finished_utc": "2026-10-16T07:44:46+00:00"
+      },
+      {
+        "name": "precheck",
+        "status": "ran",
+        "code_sha256": "a529a072d097716c7da0802165f9f80af03eb087b0b1da9e0f19495781dadad6",
+        "finished_utc": "2026-10-16T07:44:47+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "a529a072d097716c7da0802165f9f80af03eb087b0b1da9e0f19495781dadad6",
+        "finished_utc": "2026-10-16T07:44:47+00:00"
+      },
+      {
+        "name": "reaudit",
+        "status": "ran",
+        "code_sha256": "a529a072d097716c7da0802165f9f80af03eb087b0b1da9e0f19495781dadad6",
+        "finished_utc": "2026-10-16T07:44:47+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed x split",
+      "criteria": [
+        {
+          "metric": "meanRatio",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "beatsConstant",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on all 3 seeds x 2 splits",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "SAH (mean C/C_SAH = 1) and the best constant shift r chosen on train views",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "meanRatio = per-view mean of measured C_pred / C_SAH (nosp_pred_eval views CSV); beatsConstant = meanRatio < the best constant's meanRatio on the same held-out views",
+      "describe": "every seed x split: meanRatio < 1 and beatsConstant >= 1"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

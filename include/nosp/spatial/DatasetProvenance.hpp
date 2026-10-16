@@ -41,7 +41,11 @@ struct DatasetProvenance {
     /// Format version this build WRITES. v2 adds the radius_* fields below
     /// (multi-distance-orbit-sampling.md §1.2's "Provenance v2"); v1 sidecars
     /// (no radius_* keys) still READ, with radius_mode defaulting to "fixed".
-    static constexpr int kFormatVersion = 2;
+    /// v3 (provenance-v3-key-set, 2026-10-15) adds the camera-convention keys
+    /// below; v1/v2 sidecars read with their defaults, which are exactly what
+    /// every pre-v3 dataset used (direction_yaw_pitch quaternions, scatter
+    /// orbit, no roll, centre target, world up).
+    static constexpr int kFormatVersion = 3;
     static constexpr int kMinSupportedFormatVersion = 1;
 
     bool complete = false;            ///< false while the collection is still running
@@ -75,6 +79,29 @@ struct DatasetProvenance {
     float radiusMin = 0.0f;              ///< "log_uniform" mode: lower bound ("" modes: 0)
     float radiusMax = 0.0f;              ///< "log_uniform" mode: upper bound
     std::uint64_t radiusSeedValue = 0;   ///< "log_uniform" mode: stratified-jitter seed
+
+    // --- camera conventions (format v3; absent in v1/v2 => these defaults) ----
+    /// Meaning of the record quaternions (CameraQuaternion.hpp):
+    /// "direction_yaw_pitch" (default, owner decision 2026-10-15) or "basis"
+    /// (written automatically for roll-swept collections).
+    std::string poseQuatConvention = "direction_yaw_pitch";
+    std::string orbitPathKind = "scatter"; ///< "scatter" (OrbitRig) | "great_circle" | "helix"
+    std::string orbitPathParams;           ///< path parameters, "" for scatter
+    float orbitRollDeg = 0.0f;             ///< camera roll about the view axis
+    float orbitTargetOffsetFrac = 0.0f;    ///< pan offset of the target, in bounding-sphere radii
+    float orbitTargetBearingDeg = 0.0f;    ///< direction of that pan in the image plane
+    std::string orbitUpMode = "world_pole_safe"; ///< OrbitRig::PoleSafeUp
+    /// "refit_radius" when the radius is auto-fit from fovy (orbit radius 0),
+    /// "fixed_radius" when an explicit radius was requested.
+    std::string fovyProtocol = "refit_radius";
+    /// Scatter spacing telemetry (spacing-telemetry-per-run): minimum
+    /// nearest-neighbour angle of the raw Fibonacci seed and of the relaxed
+    /// layout. 0 = not recorded (pre-v3 files) or not applicable (ordered path).
+    float orbitMinNnDegRaw = 0.0f;
+    float orbitMinNnDegRelaxed = 0.0f;
+    /// Split families scored for this dataset, comma-joined: the main file
+    /// always has "axis,view_depth"; extra families (PATH.nospfam) follow.
+    std::string splitFamilies = "axis,view_depth";
 
     // --- evaluator ----------------------------------------------------------
     std::uint32_t gridSteps = 0;

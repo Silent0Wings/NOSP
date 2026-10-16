@@ -4,6 +4,7 @@
 #include "nosp/spatial/MeshSplitter.hpp"   // SplitPlane (Triangle via TraversalKernel)
 #include "nosp/spatial/TraversalKernel.hpp" // FlatBVH, BvhNode, kMaxStackDepth
 
+#include <cmath>
 #include <cstdint>
 #include <span>
 #include <vector>
@@ -139,12 +140,25 @@ public:
     /// `SplitPlane` is what makes a label replayable at runtime without
     /// shipping world-space bounds: the builder re-derives the node's box by
     /// walking the same forced splits, and the plane follows.
-    struct PlaneNode {
-        int axis = -1;          ///< -1 => absent; else 0/1/2
-        float t = 0.5f;         ///< normalized offset within the node's own AABB, clamped [0.05, 0.95]
-        bool present = false;   ///< false => this subtree recurses with pure binned SAH
+    /// Explicit-plane node kind (multi-level-mixed-family-labels): `axis ==
+    /// kOrientedAxis` forces exactly SplitPlane::Oriented(normal, d), resolved by
+    /// the caller (a family's PlaneFromParams on that node's own triangles; see
+    /// nosp_pred_eval's tree mode); `t` is unused. Same advisory fallback as
+    /// axis nodes (one-sided / below minTriangleRatio -> SAH at that node).
+    static constexpr int kOrientedAxis = 3;
 
-        [[nodiscard]] bool Active() const noexcept { return present && axis >= 0; }
+    struct PlaneNode {
+        int axis = -1;          ///< -1 => absent; 0/1/2 axis-aligned; kOrientedAxis (3) explicit plane
+        float t = 0.5f;         ///< axis nodes: normalized offset within the node's own AABB, clamped [0.05, 0.95]
+        bool present = false;   ///< false => this subtree recurses with pure binned SAH
+        Vector3 normal{ 0.0f, 0.0f, 0.0f }; ///< explicit-plane nodes only: unit plane normal
+        float d = 0.0f;         ///< explicit-plane nodes only: plane offset (h = n.x - d)
+
+        [[nodiscard]] bool Active() const noexcept {
+            if (!present || axis < 0 || axis > kOrientedAxis) return false;
+            if (axis < kOrientedAxis) return true;
+            return normal.x * normal.x + normal.y * normal.y + normal.z * normal.z > 0.0f;
+        }
     };
 
     /// Multi-level forced-split build (backlog `depth-and-plane-predictor`,
@@ -178,5 +192,39 @@ public:
                                                     const BuildConfig& cfg,
                                                     BuildArena& arena);
 };
+
+/// Ordering axis for a FORCED root node: the dominant component of the plane
+/// normal (ties resolve to the lowest axis). Exactly the plane's axis for an
+/// axis-aligned plane; for an oriented root it is the axis along which the
+/// kernel orders the two children (see SplitConstrainedBuilder.cpp).
+[[nodiscard]] inline int OrderingAxis(const SplitPlane& plane) noexcept {
+    const float ax = std::fabs(plane.normal.x);
+    const float ay = std::fabs(plane.normal.y);
+    const float az = std::fabs(plane.normal.z);
+    if (ax >= ay && ax >= az) return 0;
+    if (ay >= az) return 1;
+    return 2;
+}
+
+/// Ordering residual of an oriented root (`oriented-root-ordering-is-approximate`):
+/// the fraction of rays whose direction sign on OrderingAxis(plane), times the
+/// normal's sign there, disagrees with sign(dot(dir, n)). Those rays visit the
+/// far child first. 0 for an axis-aligned plane by construction; rays with
+/// dot(dir, n) == 0 or dir[axis] == 0 count as agreeing. No allocation.
+[[nodiscard]] inline double OrderingMismatchFraction(const SplitPlane& plane,
+                                                     std::span<const Ray> rays) noexcept {
+    if (rays.empty()) return 0.0;
+    const int a = OrderingAxis(plane);
+    const float na = a == 0 ? plane.normal.x : (a == 1 ? plane.normal.y : plane.normal.z);
+    std::size_t bad = 0;
+    for (const Ray& r : rays) {
+        const float da = a == 0 ? r.direction.x : (a == 1 ? r.direction.y : r.direction.z);
+        const float dn = r.direction.x * plane.normal.x + r.direction.y * plane.normal.y +
+                         r.direction.z * plane.normal.z;
+        const float byAxis = da * na;
+        if ((byAxis > 0.0f && dn < 0.0f) || (byAxis < 0.0f && dn > 0.0f)) ++bad;
+    }
+    return double(bad) / double(rays.size());
+}
 
 } // namespace nosp::spatial

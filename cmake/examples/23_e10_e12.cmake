@@ -39,6 +39,7 @@ set(_nosp_ex_e12_test "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/examples/test_co
 # example shows" would stop being true.
 set(_nosp_ex_e10_modules
     src/neural/DynamicPartitionController.cpp
+    src/neural/SplitStabilizer.cpp
     src/neural/PoseTensorEncoder.cpp
     src/neural/PredictionCache.cpp
     src/spatial/SplitConstrainedBuilder.cpp

@@ -11,6 +11,7 @@
 // "unavailable" state, never replaced by a fabricated curve.
 
 #include "nosp/render/example/models/TrainingReplayModel.hpp"
+#include "nosp/neural/OnnxMetadata.hpp"
 
 #include "nosp/render/example/FileUtil.hpp"
 
@@ -293,27 +294,8 @@ std::vector<std::pair<std::string, std::string>> CommentTokens(const std::string
     return tokens;
 }
 
-/// A minimal, documented protobuf field scan for ONNX `metadata_props`:
-/// ModelProto.metadata_props is field 14, each entry a StringStringEntryProto
-/// with key = field 1 (tag 0x0A) and value = field 2 (tag 0x12), both
-/// length-delimited. Only the `nosp.*` stamp is read.
-std::string ReadOnnxMetadataStamp(const std::string& bytes, const std::string& key) {
-    const std::string needle = key;
-    std::size_t pos = bytes.find(needle);
-    while (pos != std::string::npos) {
-        const std::size_t afterKey = pos + needle.size();
-        if (afterKey + 2 <= bytes.size() &&
-            static_cast<unsigned char>(bytes[afterKey]) == 0x12) {
-            const unsigned char length = static_cast<unsigned char>(bytes[afterKey + 1]);
-            const std::size_t valueStart = afterKey + 2;
-            if (length < 0x80 && valueStart + length <= bytes.size()) {
-                return bytes.substr(valueStart, length);
-            }
-        }
-        pos = bytes.find(needle, pos + 1);
-    }
-    return {};
-}
+// ReadOnnxMetadataStamp: nosp/neural/OnnxMetadata.hpp (shared with nosp_runtime_replay).
+using nosp::neural::ReadOnnxMetadataStamp;
 
 bool IsPredictionCsvName(const std::string& name) {
     return name.rfind("m2_predictions_", 0) == 0 && name.size() > 4 &&

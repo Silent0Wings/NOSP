@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOSP Review Viewer</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2330; --muted: #6a7385; --line: #dfe3ea;
+  --good: #1f7a3d; --good-bg: #e3f4e8; --bad: #b42318; --bad-bg: #fdecea;
+  --warn: #9a6200; --warn-bg: #fff4dc; --mute-bg: #eef0f4; --accent: #2f5fd0; --sel: #e8eefc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --panel: #1a1e26; --ink: #e5e8ee; --muted: #9aa3b5; --line: #2b313d;
+    --good: #5fcf86; --good-bg: #173022; --bad: #ff8a80; --bad-bg: #3a1c1a;
+    --warn: #f0b84a; --warn-bg: #352812; --mute-bg: #242a35; --accent: #7aa2ff; --sel: #22304d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --panel: #1a1e26; --ink: #e5e8ee; --muted: #9aa3b5; --line: #2b313d;
+  --good: #5fcf86; --good-bg: #173022; --bad: #ff8a80; --bad-bg: #3a1c1a;
+  --warn: #f0b84a; --warn-bg: #352812; --mute-bg: #242a35; --accent: #7aa2ff; --sel: #22304d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, Segoe UI, sans-serif; }
+header { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+header input { flex: 1 1 200px; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+button, select { font: inherit; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+main { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; height: calc(100vh - 52px); }
+@media (max-width: 760px) { main { grid-template-columns: 1fr; height: auto; } #list { max-height: 45vh; } }
+#list { overflow: auto; border-right: 1px solid var(--line); background: var(--panel); }
+#list .group { padding: 8px 12px 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#list .row { padding: 8px 12px; border-top: 1px solid var(--line); cursor: pointer; display: grid; gap: 4px; }
+#list .row.sel { background: var(--sel); }
+#list .row .t { font-weight: 600; overflow-wrap: anywhere; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--mute-bg); color: var(--muted); }
+.chip.good { background: var(--good-bg); color: var(--good); } .chip.bad { background: var(--bad-bg); color: var(--bad); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+#detail { overflow: auto; padding: 16px 20px 40px; }
+.banner { padding: 12px 14px; border-radius: 8px; margin: 10px 0 14px; background: var(--mute-bg); }
+.banner.good { background: var(--good-bg); color: var(--good); } .banner.bad { background: var(--bad-bg); color: var(--bad); }
+.banner.warn { background: var(--warn-bg); color: var(--warn); }
+.banner .h { font-weight: 700; } .banner .w { color: var(--ink); opacity: .85; margin-top: 4px; overflow-wrap: anywhere; }
+section { margin: 18px 0; } section h3 { font-size: 13px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.bar input { flex: 1 1 160px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+td, th { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.gallery figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.gallery img { width: 100%; height: auto; cursor: zoom-in; display: block; }
+.gallery figcaption { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow: auto; max-height: 360px; font-size: 12px; }
+.md { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; overflow: auto; }
+.timeline { display: flex; height: 18px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.timeline div { background: var(--accent); opacity: .75; border-right: 1px solid var(--panel); color: #fff; font-size: 10px; white-space: nowrap; overflow: hidden; padding: 0 3px; }
+#lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; }
+#lightbox img { max-width: 95vw; max-height: 95vh; }
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOSP Review Viewer</h1>
+  <input id="q" placeholder="search (title, key, group)" aria-label="search">
+  <select id="filter" aria-label="filter">
+    <option value="all">all</option><option value="unreviewed">unreviewed</option><option value="stale">stale</option>
+    <option value="badish">bad / error</option><option value="keep">kept</option><option value="omit">omitted</option>
+  </select>
+  <button id="runAllVerify" title="queue verify for every step example">Run all verify</button>
+  <button id="export">Export decisions</button>
+  <button id="theme" title="toggle theme">Theme</button>
+</header>
+<main>
+  <div id="list" role="listbox" aria-label="examples"></div>
+  <div id="detail"><p class="muted">Select an item. Keys: ↑/↓ move, K keep, O omit, N note, R default action, Esc close.</p></div>
+</main>
+<div id="lightbox" role="dialog"><img alt=""></div>
+<script>
+"use strict";
+const H = { "X-NOSP-Viewer": "1", "Content-Type": "application/json" };
+let ITEMS = [], SEL = null, DETAIL = null, ES = null;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fileUrl = p => "/file?path=" + encodeURIComponent(p);
+function setTheme(t) { try { if (t) localStorage.setItem("nosp-theme", t); } catch (e) {} document.documentElement.dataset.theme = t || ""; }
+try { const t = localStorage.getItem("nosp-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+$("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+function chipFor(it) {
+  const s = `<span class="chip ${esc(it.colour)}">${esc(it.status)}</span>`;
+  const d = it.decision ? `<span class="chip ${it.stale ? "warn" : ""}">${esc(it.decision)}${it.stale ? " · stale" : ""}</span>` : `<span class="chip">unreviewed</span>`;
+  return s + d + (it.variant ? `<span class="chip">${esc(it.variant)}</span>` : "");
+}
+function visible(it) {
+  const q = $("#q").value.toLowerCase(), f = $("#filter").value;
+  if (q && !(it.title + " " + it.key + " " + it.group).toLowerCase().includes(q)) return false;
+  if (f === "unreviewed") return !it.decision;
+  if (f === "stale") return it.stale;
+  if (f === "badish") return it.status === "bad" || it.status === "error";
+  if (f === "keep" || f === "omit") return it.decision === f;
+  return true;
+}
+async function loadItems() {
+  const r = await (await fetch("/api/items")).json();
+  ITEMS = r.items;
+  let html = "", group = null;
+  for (const e of r.source_errors) html += `<div class="group" style="color:var(--bad)">${esc(e.label)}: ${esc(e.error)}</div>`;
+  for (const it of ITEMS.filter(visible)) {
+    const g = it.source + " · " + it.group;
+    if (g !== group) { html += `<div class="group">${esc(g)}</div>`; group = g; }
+    html += `<div class="row${it.key === SEL ? " sel" : ""}" data-key="${esc(it.key)}"><div class="t">${esc(it.title)}</div><div class="chips">${chipFor(it)}</div><div class="muted" style="font-size:12px">${esc(it.headline)}</div></div>`;
+  }
+  if (r.orphaned_decisions.length) html += `<div class="group">orphaned decisions: ${r.orphaned_decisions.map(o => esc(o.key)).join(", ")}</div>`;
+  $("#list").innerHTML = html;
+  for (const row of document.querySelectorAll("#list .row")) row.onclick = () => select(row.dataset.key);
+}
+function md(text) {   // small markdown subset, HTML-escaped first
+  const lines = esc(text).split(/\r?\n/); let out = "", inCode = false, inTable = false, inList = false;
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  for (const l of lines) {
+    if (l.startsWith("```")) { out += inCode ? "</pre>" : "<pre>"; inCode = !inCode; continue; }
+    if (inCode) { out += l + "\n"; continue; }
+    if (/^\|.*\|$/.test(l.trim())) {
+      if (/^\|[\s:|-]+\|$/.test(l.trim())) continue;
+      if (!inTable) { out += "<table>"; inTable = true; }
+      out += "<tr>" + l.trim().slice(1, -1).split("|").map(c => `<td>${inline(c.trim())}</td>`).join("") + "</tr>"; continue;
+    } else if (inTable) { out += "</table>"; inTable = false; }
+    if (/^\s*[-*] /.test(l)) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`; continue; }
+    else if (inList) { out += "</ul>"; inList = false; }
+    const h = l.match(/^(#{1,4}) (.*)$/);
+    if (h) { out += `<h${h[1].length + 2}>${inline(h[2])}</h${h[1].length + 2}>`; continue; }
+    out += l.trim() ? `<p>${inline(l)}</p>` : "";
+  }
+  return out + (inTable ? "</table>" : "") + (inList ? "</ul>" : "") + (inCode ? "</pre>" : "");
+}
+async function select(key) {
+  SEL = key;
+  for (const row of document.querySelectorAll("#list .row")) row.classList.toggle("sel", row.dataset.key === key);
+  const d = DETAIL = await (await fetch("/api/items/" + encodeURIComponent(key))).json();
+  const r = d.result;
+  let h = `<h2 style="margin:0">${esc(d.title)}</h2><div class="muted">${esc(d.key)} · ${esc(d.summary)}</div>`;
+  h += `<div class="banner ${esc(d.colour)}"><div class="h">${esc(d.headline)}</div><div class="w">${esc(d.why)}</div></div>`;
+  h += `<div class="bar">` + d.actions.map(a => `<button data-act="${esc(a.id)}" ${a.needs_confirm ? 'data-confirm="1"' : ""}>${esc(a.label)}</button>`).join("") + `</div>`;
+  const dec = d.decision;
+  h += `<section><h3>Decision</h3><div class="bar"><button id="keep">Keep (K)</button><button id="omit">Omit (O)</button><button id="clear">Clear</button><input id="note" placeholder="note (N)" value="${esc(dec ? dec.note : "")}"></div>`;
+  h += dec ? `<div class="muted">${esc(dec.decision)} at ${esc(dec.reviewed_utc)} (status then: ${esc(dec.status_seen)})${d.stale ? " — <b>stale since you reviewed</b>: re-review" : ""}</div>` : `<div class="muted">not reviewed</div>`;
+  h += `</section>`;
+  if (r.visuals.length) {
+    const groups = {}; for (const v of r.visuals) (groups[v.group || ""] ||= []).push(v);
+    h += `<section><h3>Visuals</h3>` + Object.entries(groups).map(([g, vs]) => `<div class="muted">${esc(g)}</div><div class="gallery">` + vs.map(v => `<figure><img loading="lazy" src="${fileUrl(v.path)}" alt="${esc(v.caption)}"><figcaption>${esc(v.caption)}</figcaption></figure>`).join("") + `</div>`).join("") + `</section>`;
+  }
+  if (r.narration.length) h += `<section><h3>What you are seeing</h3><ul>${r.narration.map(n => `<li>${esc(n)}</li>`).join("")}</ul></section>`;
+  if (r.checks.length) h += `<section><h3>Checks</h3><table><tr><th>check</th><th>result</th><th>where</th><th>detail</th></tr>${r.checks.map(c => `<tr><td>${esc(c.name)}</td><td><span class="chip ${c.status === "pass" ? "good" : c.status === "fail" ? "bad" : ""}">${esc(c.status)}</span></td><td>${esc(c.where)}</td><td>${esc(c.detail)}</td></tr>`).join("")}</table></section>`;
+  if (r.gate || Object.keys(r.metrics).length) h += `<section><h3>Gate and metrics</h3>${r.gate ? `<p>${esc(r.gate)}</p>` : ""}<table>${Object.entries(r.metrics).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table></section>`;
+  if (r.timeline.length) {
+    const tot = r.timeline.reduce((s, t) => s + (t.seconds || 0), 0) || 1;
+    h += `<section><h3>Timeline (${tot.toFixed(1)} s)</h3><div class="timeline">${r.timeline.map(t => `<div style="flex:${Math.max(t.seconds || 0, tot / 200)}" title="${esc(t.name)} ${t.seconds ?? "?"} s">${esc(t.name)}</div>`).join("")}</div></section>`;
+  }
+  if (r.reports.length) h += `<section><h3>Reports</h3>${r.reports.map((p, i) => `<details${i === 0 ? " open" : ""}><summary>${esc(p.title)}</summary><div class="md" data-md="${esc(p.path)}">loading…</div></details>`).join("")}</section>`;
+  if (r.logs.length) h += `<section><h3>Logs</h3>${r.logs.map(p => `<details><summary>${esc(p.split(/[\\/]/).pop())}</summary><pre data-log="${esc(p)}">loading…</pre></details>`).join("")}</section>`;
+  h += `<section><h3>Live job log</h3><pre id="live" class="muted">no job running</pre></section>`;
+  $("#detail").innerHTML = h;
+  for (const el of document.querySelectorAll("[data-md]")) fetch(fileUrl(el.dataset.md)).then(x => x.text()).then(t => el.innerHTML = md(t));
+  for (const el of document.querySelectorAll("[data-log]")) fetch(fileUrl(el.dataset.log)).then(x => x.text()).then(t => el.textContent = t.slice(-20000));
+  for (const img of document.querySelectorAll(".gallery img")) img.onclick = () => { $("#lightbox img").src = img.src; $("#lightbox").style.display = "flex"; };
+  for (const b of document.querySelectorAll("[data-act]")) b.onclick = () => run(key, b.dataset.act, b.dataset.confirm === "1");
+  $("#keep").onclick = () => decide("keep"); $("#omit").onclick = () => decide("omit"); $("#clear").onclick = () => decide(null);
+}
+async function post(url, body) { const r = await fetch(url, { method: "POST", headers: H, body: JSON.stringify(body) }); return [r.status, await r.json()]; }
+async function decide(decision) {
+  if (!SEL) return;
+  await post("/api/decisions", { key: SEL, decision, note: $("#note") ? $("#note").value : "" });
+  await loadItems(); await select(SEL);
+}
+async function run(key, action, needsConfirm) {
+  let body = { key, action };
+  if (needsConfirm) {
+    const a = DETAIL.actions.find(x => x.id === action);
+    const est = a && a.est_seconds != null ? `about ${(a.est_seconds / 60).toFixed(0)} min (from the last full run)` : "unknown (can be ~1 h)";
+    if (!confirm(`${a ? a.label : action}\nEstimated duration: ${est}.\nStart it?`)) return;
+    body.confirm = true;
+  }
+  const [code, r] = await post("/api/run", body);
+  if (code !== 200) { alert(r.error || ("HTTP " + code)); return; }
+  if (r.reloaded) { await loadItems(); return select(key); }
+  if (r.pid) { $("#live").textContent = `opened live window (pid ${r.pid}); close it from the window or via /api/jobs`; return; }
+  follow(r.job_id, key);
+}
+function follow(jobId, key) {
+  if (ES) ES.close();
+  const live = $("#live"); live.textContent = ""; live.classList.remove("muted");
+  ES = new EventSource(`/api/jobs/${jobId}/stream`);
+  ES.addEventListener("log", e => { if ($("#live")) { $("#live").textContent += JSON.parse(e.data) + "\n"; $("#live").scrollTop = 1e9; } });
+  ES.addEventListener("done", async e => { ES.close(); ES = null; const d = JSON.parse(e.data); await loadItems(); if (SEL === key) { await select(key); $("#live").textContent = `job ${jobId}: ${d.state} (exit ${d.exit_code})`; } });
+}
+$("#runAllVerify").onclick = async () => {
+  const targets = ITEMS.filter(it => it.actions.some(a => a.id === "verify"));
+  if (!confirm(`Queue verify for ${targets.length} step examples (run one at a time)?`)) return;
+  for (const it of targets) await post("/api/run", { key: it.key, action: "verify" });
+  alert(`${targets.length} verify jobs queued; results appear as they finish (refresh the list).`);
+};
+$("#export").onclick = () => window.open("/api/decisions/export?fmt=md", "_blank");
+$("#q").oninput = loadItems; $("#filter").onchange = loadItems;
+$("#lightbox").onclick = () => $("#lightbox").style.display = "none";
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") { if (e.key === "Escape") e.target.blur(); return; }
+  if (e.key === "Escape") { $("#lightbox").style.display = "none"; return; }
+  const rows = [...document.querySelectorAll("#list .row")], i = rows.findIndex(r => r.dataset.key === SEL);
+  if (e.key === "ArrowDown" && rows.length) { e.preventDefault(); select(rows[Math.min(rows.length - 1, i + 1)].dataset.key); }
+  else if (e.key === "ArrowUp" && rows.length) { e.preventDefault(); select(rows[Math.max(0, i - 1)].dataset.key); }
+  else if (e.key === "k" || e.key === "K") decide("keep");
+  else if (e.key === "o" || e.key === "O") decide("omit");
+  else if ((e.key === "n" || e.key === "N") && $("#note")) { e.preventDefault(); $("#note").focus(); }
+  else if ((e.key === "r" || e.key === "R") && DETAIL && DETAIL.actions.length) {
+    const a = DETAIL.actions.find(x => x.queued && !x.needs_confirm) || DETAIL.actions[0]; run(SEL, a.id, a.needs_confirm);
+  }
+});
+loadItems();
+</script>
+</body>
+</html>

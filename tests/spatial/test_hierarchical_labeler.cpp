@@ -18,6 +18,7 @@
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
+#include "nosp/spatial/SplitFamily.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -584,6 +585,105 @@ void MeasureOrbitFootprints() {
 
 } // namespace
 
+/// multi-level-mixed-family-labels (plan §5): G families {"axis"} == {} bit for
+/// bit; U every internal node keeps the cheapest family (first minimum) and its
+/// perFamilyBestCost entries at the root equal independent single-family runs;
+/// U depth cap; R7 leaves cover the scene once; D reruns identical; I per-level
+/// family-win table on the bunny (all 5 families, 4 poses, 16x16 rays, D <= 2).
+void TestMixedFamilies() {
+    using namespace nosp::spatial;
+    const nosp::render::MeshLoadResult mesh = nosp::render::LoadBunnyMesh();
+    CHECK(mesh.ok);
+    if (!mesh.ok) return;
+    const std::span<const Triangle> tris(mesh.mesh.triangles);
+    const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+    const Vector3 c{ (bounds.min.x + bounds.max.x) * 0.5f, (bounds.min.y + bounds.max.y) * 0.5f,
+                     (bounds.min.z + bounds.max.z) * 0.5f };
+    const float ext = std::max({ bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y,
+                                 bounds.max.z - bounds.min.z });
+
+    HierarchicalLabelerConfig base{};
+    base.evaluator.rayGridResolution = 16;
+    base.maxDepth = 2;
+    HierarchicalLabelerConfig axisOnly = base;
+    axisOnly.families = { "axis" };
+    HierarchicalLabelerConfig all = base;
+    all.families = { "axis", "view_depth", "camera_frame", "free_oriented", "pca" };
+    std::string err;
+    CHECK(HierarchicalLabeler::ValidateLabelerFamilies(all.families, err));
+    CHECK(!HierarchicalLabeler::ValidateLabelerFamilies({ "pca", "pca" }, err));
+    CHECK(!HierarchicalLabeler::ValidateLabelerFamilies({ "sideways" }, err));
+
+    int wins[3][5] = {};
+    int internal = 0, minMismatch = 0, rootIndependentMismatch = 0;
+    for (int k = 0; k < 4; ++k) {
+        const float az = 0.7f + 1.6f * float(k);
+        const float el = (k % 2 == 0) ? 0.35f : -0.25f;
+        Camera3D cam{};
+        cam.position = { c.x + 1.6f * ext * std::cos(el) * std::cos(az), c.y + 1.6f * ext * std::sin(el),
+                         c.z + 1.6f * ext * std::cos(el) * std::sin(az) };
+        cam.target = c;
+        cam.up = { 0.0f, 1.0f, 0.0f };
+        cam.fovy = 45.0f;
+
+        // G: {"axis"} is the default labeler.
+        const HierarchicalLabel d0 = HierarchicalLabeler::LabelViewpoint(tris, cam, base);
+        const HierarchicalLabel d1 = HierarchicalLabeler::LabelViewpoint(tris, cam, axisOnly);
+        CheckTreesEqual(d0, d1);
+
+        const HierarchicalLabel m = HierarchicalLabeler::LabelViewpoint(tris, cam, all);
+        const HierarchicalLabel m2 = HierarchicalLabeler::LabelViewpoint(tris, cam, all);
+        CheckTreesEqual(m, m2); // D
+        CHECK(m.valid && !m.nodes.empty());
+        std::size_t leafTris = 0;
+        for (const LabelNode& n : m.nodes) {
+            CHECK(n.depth <= 2);
+            if (n.isLeaf) { leafTris += n.triCount; continue; }
+            ++internal;
+            // first minimum over families 0..4 (axis first, then registry order = id order here)
+            float best = std::numeric_limits<float>::infinity();
+            int arg = -1;
+            for (int f = 0; f < 5; ++f) {
+                if (n.perFamilyBestCost[f] < best) { best = n.perFamilyBestCost[f]; arg = f; }
+            }
+            if (!(n.cost == best && int(n.familyId) == arg)) ++minMismatch;
+            if (n.depth < 3 && n.familyId < 5) ++wins[n.depth][n.familyId];
+        }
+        CHECK(leafTris == tris.size());
+
+        // U: root per-family bests equal independent single-family evaluations,
+        // and the axis entry equals the axis-only labeler's root cost.
+        if (!m.nodes.empty() && !m.nodes[0].isLeaf && !d0.nodes.empty() && !d0.nodes[0].isLeaf) {
+            if (m.nodes[0].perFamilyBestCost[0] != d0.nodes[0].cost) ++rootIndependentMismatch;
+            std::vector<Ray> rays;
+            nosp::camera::ViewpointMetricProfiler::GenerateRayGrid(cam, 16, base.evaluator.aspectRatio, rays, 0);
+            std::vector<RayHit> hits(rays.size());
+            std::vector<std::uint32_t> idx(tris.size());
+            BuildArena arena;
+            EvaluatorConfig ev = base.evaluator;
+            ev.viewDepthSteps = 0;
+            ev.minTriangleRatio = base.minTriangleRatio;
+            for (const char* name : { "view_depth", "camera_frame", "free_oriented", "pca" }) {
+                SplitFamilyRegistry reg;
+                reg.Register(MakeSplitFamilyByName(name));
+                const auto r = OptimalSliceEvaluator::EvaluateFamilies(tris, cam, bounds, rays, hits, idx, arena,
+                                                                       ev, reg, m.nodes[0].sahCost);
+                const float expect = r[0].valid ? r[0].bestCost : std::numeric_limits<float>::infinity();
+                if (m.nodes[0].perFamilyBestCost[r[0].familyId] != expect) ++rootIndependentMismatch;
+            }
+        }
+    }
+    CHECK(internal > 0);
+    CHECK(minMismatch == 0);
+    CHECK(rootIndependentMismatch == 0);
+    std::printf("mixed families (bunny, 4 poses, 16x16 rays, D<=2): %d internal nodes, every node = first "
+                "minimum over its per-family bests; root bests == independent runs\n", internal);
+    for (int d = 0; d < 2; ++d) {
+        std::printf("  depth %d wins: axis %d, view_depth %d, camera_frame %d, free_oriented %d, pca %d\n", d,
+                    wins[d][0], wins[d][1], wins[d][2], wins[d][3], wins[d][4]);
+    }
+}
+
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     std::setvbuf(stderr, nullptr, _IONBF, 0);
@@ -598,6 +698,7 @@ int main() {
     TestDepthOneParity();
     TestDeterminism();
     MeasureOrbitFootprints();
+    TestMixedFamilies();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

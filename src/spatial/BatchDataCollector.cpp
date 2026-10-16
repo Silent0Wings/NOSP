@@ -1,11 +1,15 @@
 #include "nosp/spatial/BatchDataCollector.hpp"
 #include "nosp/camera/CameraQuaternion.hpp"
+#include "nosp/camera/OrbitTrajectory.hpp"
+#include "nosp/spatial/FamilyDatasetSchema.hpp"
+#include "nosp/spatial/SplitFamily.hpp"
 
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -30,6 +34,8 @@ using Clock = std::chrono::steady_clock;
 CameraPoseRecord MakePoseRecord(const Camera3D& cam, std::uint32_t id) {
     return camera::MakePoseRecordWith(cam, id, camera::PoseQuatConvention::DirectionYawPitch);
 }
+
+
 
 /// Write the final 64-byte header (count, CRC, grid descriptor) at offset 0.
 [[nodiscard]] bool PatchHeader(const std::filesystem::path& path,
@@ -90,6 +96,57 @@ CameraPoseRecord MakePoseRecord(const Camera3D& cam, std::uint32_t id) {
 }
 
 } // namespace
+
+bool EvaluatePoseForDataset(std::span<const Triangle> scene, const camera::OrbitPose& pose, std::uint32_t idx,
+                            const BoundingBox& bounds, std::uint32_t rayGrid, float aspectRatio,
+                            const EvaluatorConfig& evalCfg, PoseEvalScratch& scratch, DatasetRecord& rec,
+                            float& sahCost, std::string& err) {
+    std::vector<Ray>& rays = scratch.rays;
+    std::vector<RayHit>& hits = scratch.hits;
+    if (scratch.indices.size() != scene.size()) scratch.indices.resize(scene.size());
+    rays.clear();
+    // Single unjittered grid policy (jitterSeed = 0): fixed seed 0 guarantees bit-identical
+    // datasets. Measured on the bunny (.ignore/benchmark_results/jitter_label_stability.md,
+    // 2026-10-14): the argmin label flips on 52-68 % of jitter seeds (almost all near-ties),
+    // while the seed-0 winner's cost regret is p95 1.05-2.39 %, max 4.33 %. The frozen
+    // decision thresholds did NOT support this policy (undecidable / failed); kept for
+    // reproducibility pending the plan's mitigation-evaluation step.
+    camera::ViewpointMetricProfiler::GenerateRayGrid(pose.camera, rayGrid, aspectRatio, rays, 0);
+    hits.assign(rays.size(), RayHit{});
+
+    const EvaluationResult result = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+        scene, pose.camera, bounds, rays, hits, scratch.indices, scratch.arena, evalCfg);
+
+    if (result.costVector.size() != kCandidateCount) {
+        err = "candidate cost vector size " + std::to_string(result.costVector.size()) + " != " +
+              std::to_string(kCandidateCount);
+        return false;
+    }
+
+    rec = DatasetRecord{};
+    rec.pose = MakePoseRecord(pose.camera, idx);
+    rec.bestAxis = static_cast<std::uint32_t>(result.bestSplit.axis);
+    rec.bestT = result.bestSplit.offset;
+    rec.bestCost = result.bestSplit.cost;
+    rec.sahCost = result.sahCost;
+    rec.headroomPct = result.headroomPct;
+    rec.nearTie = result.nearTie ? 1u : 0u;
+    std::memcpy(rec.costVector, result.costVector.data(), kCandidateCount * sizeof(float));
+
+    // View-aligned depth label (schema v2). Left at the record defaults when the
+    // sweep found no valid candidate -- e.g. a pose whose scene depth interval is
+    // degenerate, or one where every candidate split failed the balance guard.
+    // Writing a default-distance label in that case would teach the network that
+    // "split at 0.5 / distance 0" was measured, so the unlabelled state is kept
+    // distinguishable instead.
+    if (result.viewDepthValid) {
+        rec.viewDepthBestT = result.viewDepthBestT;
+        rec.viewDepthBestDistance = result.viewDepthBestDistance;
+        rec.viewDepthHeadroomPct = result.viewDepthHeadroomPct;
+    }
+    sahCost = result.sahCost;
+    return true;
+}
 
 std::vector<Triangle> BatchDataCollector::GenerateSyntheticScene(std::uint64_t seed,
                                                                  std::uint32_t triangleCount) {
@@ -172,19 +229,65 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     params.radiusMax = config.radiusMax;
     params.radiusAbsolute = config.radiusAbsolute;
     params.radiusSeed = config.radiusSeed;
-    const auto poses = camera::OrbitRig::Generate(bounds, params);
+    const bool isPath = config.orbitPath != "scatter";
+    if (isPath && config.radiusMode != camera::RadiusMode::Fixed) {
+        return fail("an ordered --path uses the Fixed radius only (not --radius-scales / "
+                    "--radius-range)");
+    }
+    if (isPath && config.orbitPath != "great_circle" && config.orbitPath != "helix") {
+        return fail("unknown orbit path '" + config.orbitPath + "'");
+    }
+    std::vector<camera::OrbitPose> poses;
+    std::string pathParams;
+    if (config.orbitPath == "great_circle") {
+        camera::GreatCircleParams g;
+        g.count = static_cast<int>(config.viewCount);
+        g.inclinationDeg = config.pathInclinationDeg;
+        g.phaseDeg = config.pathPhaseDeg;
+        g.radius = config.orbitRadius;
+        g.fovyDeg = config.fovyDeg;
+        poses = camera::OrbitTrajectory::GreatCircle(bounds, g);
+        char buf[96];
+        std::snprintf(buf, sizeof(buf), "inclination_deg=%.9g;phase_deg=%.9g",
+                      double(g.inclinationDeg), double(g.phaseDeg));
+        pathParams = buf;
+    } else if (config.orbitPath == "helix") {
+        camera::HelixParams h;
+        h.count = static_cast<int>(config.viewCount);
+        h.turns = config.pathTurns;
+        h.bandDeg = config.pathBandDeg;
+        h.phaseDeg = config.pathPhaseDeg;
+        h.radius = config.orbitRadius;
+        h.fovyDeg = config.fovyDeg;
+        poses = camera::OrbitTrajectory::Helix(bounds, h);
+        char buf[96];
+        std::snprintf(buf, sizeof(buf), "turns=%.9g;band_deg=%.9g;phase_deg=%.9g",
+                      double(h.turns), double(h.bandDeg), double(h.phaseDeg));
+        pathParams = buf;
+    } else {
+        poses = camera::OrbitRig::Generate(bounds, params);
+    }
     if (poses.empty()) {
-        return fail("OrbitRig::Generate produced 0 poses (invalid orbit/radius configuration; "
+        return fail("orbit generation produced 0 poses (invalid orbit/radius configuration; "
                     "see stderr for the specific rejection)");
     }
     const std::uint32_t totalViews = static_cast<std::uint32_t>(poses.size());
 
+    // Spacing telemetry is a property of the SCATTER layout; an ordered path is
+    // equally spaced along itself by construction (test_orbit_trajectory).
+    if (isPath) {
+        std::printf("[datagen] orbit path %s (%s): %zu poses, record order = path order\n",
+                    config.orbitPath.c_str(), pathParams.c_str(), poses.size());
+    }
     // Spacing telemetry (orbit-repulsion-relaxation, `spacing-telemetry-per-run`;
     // design_intent §2: "log min NN before and after; it must not decrease").
     // Measured on the shared DIRECTION set (the same params in Fixed mode), since
     // Shells mode repeats every direction once per shell and would report a min
-    // spacing of 0 (`sampling-stats-shells-footgun`).
-    {
+    // spacing of 0 (`sampling-stats-shells-footgun`). Skipped for ordered paths
+    // (no scatter to relax); provenance then records 0 = "not applicable".
+    double minNnRaw = 0.0;
+    double minNnRelaxed = 0.0;
+    if (!isPath) {
         camera::OrbitParams dirParams = params;
         dirParams.radiusMode = camera::RadiusMode::Fixed;
         camera::OrbitParams rawParams = dirParams;
@@ -201,6 +304,8 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                     raw.meanNearestNeighbourDeg > 0.0 ? raw.minAngularSpacingDeg / raw.meanNearestNeighbourDeg : 0.0,
                     relaxed.meanNearestNeighbourDeg > 0.0
                         ? relaxed.minAngularSpacingDeg / relaxed.meanNearestNeighbourDeg : 0.0);
+        minNnRaw = raw.minAngularSpacingDeg;
+        minNnRelaxed = relaxed.minAngularSpacingDeg;
         if (dirParams.relaxSteps > 0 && relaxed.minAngularSpacingDeg < raw.minAngularSpacingDeg) {
             char msg[256];
             std::snprintf(msg, sizeof(msg),
@@ -286,6 +391,43 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
         std::filesystem::remove(ckPath, ec); // stale sidecar from a prior run
     }
 
+    // --- Extra split families (families-register-and-cli) -------------------
+    SplitFamilyRegistry extraReg;
+    const bool denseRange = config.extraViewDepthRange == "camera_to_far";
+    if (!denseRange && config.extraViewDepthRange != "band") {
+        return fail("unknown view-depth range '" + config.extraViewDepthRange + "' (expected band, camera_to_far)");
+    }
+    const bool hasViewDepth = std::find(config.extraFamilies.begin(), config.extraFamilies.end(), "view_depth") !=
+                              config.extraFamilies.end();
+    if ((denseRange || config.extraViewDepthSteps != 0) && !hasViewDepth) {
+        return fail("--view-depth-steps / --view-depth-range need \"view_depth\" in the extra families");
+    }
+    if (config.extraViewDepthSteps > 1024) return fail("view-depth steps must be in [1, 1024]");
+    std::string viewDepthToken = "view_depth";
+    for (const std::string& name : config.extraFamilies) {
+        std::shared_ptr<ISplitFamily> fam;
+        if (name == "view_depth") {
+            // Band default: the same step count the main evaluation uses.
+            const std::uint32_t steps = config.extraViewDepthSteps != 0 ? config.extraViewDepthSteps
+                                        : denseRange                    ? 64u
+                                                                        : EvaluatorConfig{}.viewDepthSteps;
+            auto vd = std::make_shared<ViewDepthFamily>(
+                steps, denseRange ? ViewDepthRange::CameraToFar : ViewDepthRange::Band);
+            viewDepthToken = ViewDepthFamilyToken(*vd);
+            fam = vd;
+        }
+        else if (name == "camera_frame") fam = std::make_shared<CameraFrameFamily>();
+        else if (name == "free_oriented") fam = std::make_shared<FreeOrientedFamily>();
+        else if (name == "pca") fam = std::make_shared<PcaFamily>();
+        else return fail("unknown split family '" + name + "' (expected view_depth, camera_frame, free_oriented, pca)");
+        if (!extraReg.Register(fam)) return fail("split family '" + name + "' given twice");
+    }
+    if (extraReg.Count() > 0 && config.resume) {
+        return fail("extra split families cannot be combined with --resume (PATH.nospfam is "
+                    "written once, at the end of a full run)");
+    }
+    const bool withFamilies = extraReg.Count() > 0;
+
     EvaluatorConfig evalCfg{};
     evalCfg.stepCount = config.gridSteps;
     evalCfg.rayGridResolution = config.rayGrid;
@@ -326,6 +468,23 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
         case camera::RadiusMode::LogUniform: prov.radiusMode = "log_uniform"; break;
     }
     prov.radiusAbsolute = params.radiusAbsolute;
+    // v3 camera conventions: the facts of this collector today (owner decision
+    // 2026-10-15: direction_yaw_pitch unless roll != 0; no roll exists yet).
+    prov.poseQuatConvention =
+        camera::PoseQuatConventionName(camera::PoseQuatConvention::DirectionYawPitch);
+    prov.orbitPathKind = config.orbitPath;
+    prov.orbitPathParams = pathParams;
+    prov.orbitMinNnDegRaw = static_cast<float>(minNnRaw);
+    prov.orbitMinNnDegRelaxed = static_cast<float>(minNnRelaxed);
+    prov.splitFamilies = "axis,view_depth";
+    for (const std::string& name : config.extraFamilies) {
+        prov.splitFamilies += "," + (name == "view_depth" ? viewDepthToken : name);
+    }
+    prov.orbitRollDeg = 0.0f;
+    prov.orbitTargetOffsetFrac = 0.0f;
+    prov.orbitTargetBearingDeg = 0.0f;
+    prov.orbitUpMode = "world_pole_safe";
+    prov.fovyProtocol = (config.orbitRadius > 0.0f) ? "fixed_radius" : "refit_radius";
     {
         std::string csv;
         for (std::size_t i = 0; i < params.radiusScales.size(); ++i) {
@@ -426,15 +585,19 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     std::mutex errMutex;
     std::string workerError;
 
+    std::vector<ViewFamilyRecord> familyViews(withFamilies ? totalViews : 0);
+
     auto worker = [&]() {
         // Per-worker scratch: allocated ONCE, reused for every claimed view
         // (zero-alloc-per-view pattern, profiler rules L1-L4).
-        std::vector<Ray> rays;
-        rays.reserve(128 * 128);
-        std::vector<RayHit> hits;
-        std::vector<std::uint32_t> indices(scene.size());
-        BuildArena arena;
-        arena.Reserve(static_cast<std::uint32_t>(scene.size()));
+        PoseEvalScratch scratch;
+        scratch.rays.reserve(128 * 128);
+        scratch.indices.resize(scene.size());
+        scratch.arena.Reserve(static_cast<std::uint32_t>(scene.size()));
+        std::vector<Ray>& rays = scratch.rays;
+        std::vector<RayHit>& hits = scratch.hits;
+        std::vector<std::uint32_t>& indices = scratch.indices;
+        BuildArena& arena = scratch.arena;
 
         try {
             while (!aborted.load(std::memory_order_relaxed)) {
@@ -443,48 +606,36 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
 
                 const camera::OrbitPose& pose = poses[idx];
 
-                rays.clear();
-                // Single unjittered grid policy (jitterSeed = 0): fixed seed 0 guarantees bit-identical
-                // datasets. Measured on the bunny (.ignore/benchmark_results/jitter_label_stability.md,
-                // 2026-10-14): the argmin label flips on 52-68 % of jitter seeds (almost all near-ties),
-                // while the seed-0 winner's cost regret is p95 1.05-2.39 %, max 4.33 %. The frozen
-                // decision thresholds did NOT support this policy (undecidable / failed); kept for
-                // reproducibility pending the plan's mitigation-evaluation step.
-                camera::ViewpointMetricProfiler::GenerateRayGrid(
-                    pose.camera, config.rayGrid, config.aspectRatio, rays, 0);
-                hits.assign(rays.size(), RayHit{});
-
-                const EvaluationResult result = OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
-                    scene, pose.camera, bounds, rays, hits, indices, arena, evalCfg);
-
-                if (result.costVector.size() != kCandidateCount) {
-                    throw std::runtime_error("candidate cost vector size " +
-                                             std::to_string(result.costVector.size()) +
-                                             " != " + std::to_string(kCandidateCount));
+                DatasetRecord rec{};
+                float sahCost = 0.0f;
+                std::string evalErr;
+                if (!EvaluatePoseForDataset(scene, pose, idx, bounds, config.rayGrid, config.aspectRatio, evalCfg,
+                                            scratch, rec, sahCost, evalErr)) {
+                    throw std::runtime_error(evalErr);
                 }
 
-                DatasetRecord rec{};
-                rec.pose = MakePoseRecord(pose.camera, idx);
-                rec.bestAxis = static_cast<std::uint32_t>(result.bestSplit.axis);
-                rec.bestT = result.bestSplit.offset;
-                rec.bestCost = result.bestSplit.cost;
-                rec.sahCost = result.sahCost;
-                rec.headroomPct = result.headroomPct;
-                rec.nearTie = result.nearTie ? 1u : 0u;
-                std::memcpy(rec.costVector, result.costVector.data(),
-                            kCandidateCount * sizeof(float));
-
-                // View-aligned depth label (schema v2). Left at the record
-                // defaults when the sweep found no valid candidate -- e.g. a
-                // pose whose scene depth interval is degenerate, or one where
-                // every candidate split failed the balance guard. Writing a
-                // default-distance label in that case would teach the network
-                // that "split at 0.5 / distance 0" was measured, so the
-                // unlabelled state is kept distinguishable instead.
-                if (result.viewDepthValid) {
-                    rec.viewDepthBestT = result.viewDepthBestT;
-                    rec.viewDepthBestDistance = result.viewDepthBestDistance;
-                    rec.viewDepthHeadroomPct = result.viewDepthHeadroomPct;
+                if (withFamilies) {
+                    // Same cached rays, same scorer, same SAH baseline as the
+                    // main record; each view slot is written by one worker only.
+                    hits.assign(rays.size(), RayHit{});
+                    const std::vector<FamilyResult> fams = OptimalSliceEvaluator::EvaluateFamilies(
+                        scene, pose.camera, bounds, rays, hits, indices, arena, evalCfg, extraReg,
+                        sahCost);
+                    ViewFamilyRecord& vf = familyViews[idx];
+                    vf.viewId = idx;
+                    vf.entries.reserve(fams.size());
+                    for (const FamilyResult& fr : fams) {
+                        ViewFamilyRecord::Entry e;
+                        e.familyId = fr.familyId;
+                        e.costs = fr.costs;
+                        for (int k = 0; k < 4; ++k) e.summary.bestParams[k] = fr.bestParams[std::size_t(k)];
+                        e.summary.bestIndex = fr.bestIndex;
+                        e.summary.bestCost = fr.bestCost;
+                        e.summary.headroomPct = fr.headroomPct;
+                        e.summary.degenerateCount = fr.degenerateCount;
+                        e.summary.valid = fr.valid ? 1u : 0u;
+                        vf.entries.push_back(std::move(e));
+                    }
                 }
 
                 slots[idx] = rec;
@@ -600,6 +751,25 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     }
     if (!finalizeProvenance(totalViews, crc)) {
         return fail("failed to finalize provenance sidecar");
+    }
+    if (withFamilies) {
+        // PATH.nospfam: one descriptor per extra family, one record per view in
+        // viewId order (= dataset record order). The free-oriented angle
+        // diagnostics are not stored: they are a pure function of the best
+        // normal index (bestParams[0]) and the record's camera pose.
+        std::vector<FamilyDescriptorRecord> descriptors;
+        for (const auto& fam : extraReg.Families()) {
+            FamilyDescriptorRecord d{};
+            d.familyId = fam->Id();
+            std::strncpy(d.name, fam->Name(), sizeof(d.name) - 1);
+            d.candidateCount = fam->CandidateCount();
+            descriptors.push_back(d);
+        }
+        std::string ferr;
+        if (!FamilyDatasetFile::Write(std::filesystem::path(outPath.string() + ".nospfam"), descriptors,
+                                      familyViews, ferr)) {
+            return fail("failed to write split-family sidecar: " + ferr);
+        }
     }
 
     stats.ok = true;

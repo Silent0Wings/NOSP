@@ -36,6 +36,9 @@ from nosp_schema import (  # noqa: E402
     PROVENANCE_KEYS_BY_VERSION,
     PROVENANCE_KEYS_V1,
     PROVENANCE_KEYS_V2,
+    PROVENANCE_KEYS_V3,
+    PROVENANCE_V3_DEFAULTS,
+    pose_quat_convention,
     ProvenanceError,
     load_nosp_dataset,
     load_nosp_dataset_with_provenance,
@@ -106,6 +109,8 @@ def _sidecar_for(path: Path, format_version: int = 1, **overrides) -> dict:
         prov.update({"radius_mode": "fixed", "radius_absolute": False,
                      "radius_scales_csv": "", "radius_min": 0.0, "radius_max": 0.0,
                      "radius_seed": 0})
+    if format_version >= 3:
+        prov.update(PROVENANCE_V3_DEFAULTS)
     prov.update(overrides)
     return prov
 
@@ -128,8 +133,9 @@ def test_loader_reads_sidecar(cxx_dataset):
 
 def test_cxx_key_order_matches_mirror(cxx_dataset):
     raw = json.loads(provenance_path(cxx_dataset).read_text(encoding="utf-8"))
-    assert tuple(raw.keys()) == PROVENANCE_KEYS_V2  # nosp_datagen now writes v2
-    assert PROVENANCE_KEYS == PROVENANCE_KEYS_V2     # the "current version" alias agrees
+    assert tuple(raw.keys()) == PROVENANCE_KEYS_V3  # nosp_datagen now writes v3
+    assert PROVENANCE_KEYS == PROVENANCE_KEYS_V3     # the "current version" alias agrees
+    assert raw["pose_quat_convention"] == "direction_yaw_pitch"  # owner decision 2026-10-15
 
 
 def test_v1_sidecar_still_loads_as_fixed(tmp_path):
@@ -232,3 +238,50 @@ def test_canonical_dataset_is_bunny():
     header, _, prov = load_nosp_dataset_with_provenance(CANONICAL_BUNNY_DATASET)
     require_canonical_bunny(prov)
     assert header.record_count == 5000
+
+
+# --- provenance v3 (provenance-v3-key-set, 2026-10-15) --------------------------
+
+def test_v2_sidecar_reads_as_direction_yaw_pitch(tmp_path):
+    path = _fixture_dataset(tmp_path)
+    _write_sidecar(path, _sidecar_for(path, format_version=2))
+    prov = load_provenance(path)
+    assert prov["format_version"] == 2
+    assert "pose_quat_convention" not in prov
+    assert pose_quat_convention(prov) == "direction_yaw_pitch"
+
+
+def test_v3_sidecar_with_basis_loads(tmp_path):
+    path = _fixture_dataset(tmp_path)
+    _write_sidecar(path, _sidecar_for(path, format_version=3, pose_quat_convention="basis",
+                                      orbit_roll_deg=90.0))
+    prov = load_provenance(path)
+    assert prov["format_version"] == 3
+    assert pose_quat_convention(prov) == "basis"
+
+
+def test_v2_sidecar_rejects_v3_keys(tmp_path):
+    path = _fixture_dataset(tmp_path)
+    prov = _sidecar_for(path, format_version=2)
+    prov["pose_quat_convention"] = "basis"  # a v3-only key smuggled into a v2 file
+    _write_sidecar(path, prov)
+    with pytest.raises(ProvenanceError):
+        load_provenance(path)
+
+
+def test_mixed_conventions_are_refused(tmp_path):
+    from nosp_schema import require_single_pose_convention
+    legacy = {"format_version": 2}
+    basis = {"format_version": 3, "pose_quat_convention": "basis"}
+    assert require_single_pose_convention([legacy, dict(legacy)]) == "direction_yaw_pitch"
+    with pytest.raises(ProvenanceError, match="different pose quaternion conventions"):
+        require_single_pose_convention([legacy, basis])
+
+
+def test_prepare_refuses_unexpected_convention(tmp_path):
+    from dataset_preprocessor import prepare
+    path = _fixture_dataset(tmp_path)
+    _write_sidecar(path, _sidecar_for(path, format_version=3, pose_quat_convention="basis"))
+    with pytest.raises(ProvenanceError, match="pose_quat_convention"):
+        prepare(path)
+

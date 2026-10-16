@@ -297,8 +297,10 @@ ViewDepthInterval ComputeViewDepthInterval(const Camera3D& camera,
 
 SplitPlane BuildViewDepthSplit(const ViewDepthInterval& interval, float tDepth) noexcept {
     const float t = ClampViewDepthT(tDepth);
-    const float dSplit = interval.DepthAt(t);
+    return BuildViewDepthSplitAtDistance(interval, interval.DepthAt(t));
+}
 
+SplitPlane BuildViewDepthSplitAtDistance(const ViewDepthInterval& interval, float dSplit) noexcept {
     // n = -viewForward gives h(x) = dot(n, x) - d = dSplit - z(x), so h >= 0 is
     // the NEAR side and MeshSplitter's "left = h >= 0" convention applies
     // unchanged. d = -(dot(viewForward, cameraPos) + dSplit).

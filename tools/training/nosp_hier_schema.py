@@ -116,6 +116,30 @@ HIER_NODE_DTYPE = np.dtype([
 assert HIER_NODE_DTYPE.itemsize == HIER_NODE_SIZE, (
     f"HierarchicalNodeRecord size {HIER_NODE_DTYPE.itemsize} != {HIER_NODE_SIZE}")
 
+#: Version 2 (multi-level-mixed-family-labels, C++ ``HierarchicalNodeRecordV2``):
+#: the v1 record followed by the node's winning family, its params and the
+#: per-family best costs. Internal nodes: axis 0..2 with familyId 0, or axis 3
+#: with familyId 1..4. Leaves: axis -1, familyId 0.
+HIER_VERSION_V2 = 2
+HIER_NODE_SIZE_V2 = 724
+HIER_NODE_V2_DTYPE = np.dtype(HIER_NODE_DTYPE.descr + [
+    ("familyId", "<u2"),
+    ("_reserved16", "<u2"),
+    ("params", "<f4", (4,)),
+    ("perFamilyBestCost", "<f4", (5,)),
+], align=False)
+assert HIER_NODE_V2_DTYPE.itemsize == HIER_NODE_SIZE_V2, (
+    f"HierarchicalNodeRecordV2 size {HIER_NODE_V2_DTYPE.itemsize} != {HIER_NODE_SIZE_V2}")
+SUPPORTED_HIER_VERSIONS = (HIER_VERSION, HIER_VERSION_V2)
+
+
+def hier_node_size(version: int) -> int:
+    return HIER_NODE_SIZE_V2 if version == HIER_VERSION_V2 else HIER_NODE_SIZE
+
+
+def hier_node_dtype(version: int) -> np.dtype:
+    return HIER_NODE_V2_DTYPE if version == HIER_VERSION_V2 else HIER_NODE_DTYPE
+
 
 class HierDatasetError(ValueError):
     """A ``.hier`` file is missing, malformed, truncated, corrupt or inconsistent."""
@@ -147,15 +171,13 @@ class HierarchicalHeader(NamedTuple):
 
     @property
     def expected_file_size(self) -> int:
-        """``64 + 52 * viewCount + 684 * nodeCount`` (fixed-size records)."""
-        return (HIER_HEADER_SIZE
-                + HIER_VIEW_SIZE * self.view_count
-                + HIER_NODE_SIZE * self.node_count)
+        """``64 + 52 * viewCount + nodeSize * nodeCount`` (684 in v1, 724 in v2)."""
+        return expected_hier_file_size(self.view_count, self.node_count, self.version)
 
 
-def expected_hier_file_size(view_count: int, node_count: int) -> int:
+def expected_hier_file_size(view_count: int, node_count: int, version: int = HIER_VERSION) -> int:
     """Exact byte size implied by a (validated) header's counts."""
-    return HIER_HEADER_SIZE + HIER_VIEW_SIZE * view_count + HIER_NODE_SIZE * node_count
+    return HIER_HEADER_SIZE + HIER_VIEW_SIZE * view_count + hier_node_size(version) * node_count
 
 
 def load_hier_dataset(filepath: Union[str, Path]
@@ -206,16 +228,16 @@ def load_hier_dataset(filepath: Union[str, Path]
                 f"Invalid magic identifier: expected {HIER_MAGIC!r} "
                 f"(NOSPHIE hierarchical dataset), got {magic!r}")
 
-        if version != HIER_VERSION:
+        if version not in SUPPORTED_HIER_VERSIONS:
             raise HierDatasetError(
                 f"Unsupported hierarchical dataset version {version} (found) vs "
-                f"{HIER_VERSION} (expected by this build); regenerate the dataset "
+                f"1 or 2 (supported by this build); regenerate the dataset "
                 f"with the current exporter instead of reinterpreting this file")
 
-        if node_record_size != HIER_NODE_SIZE:
+        if node_record_size != hier_node_size(version):
             raise HierDatasetError(
                 f"Node record size mismatch: header says {node_record_size}, "
-                f"compiled record is {HIER_NODE_SIZE}")
+                f"compiled record is {hier_node_size(version)} for version {version}")
 
         if candidate_count != HIER_CANDIDATE_COUNT:
             raise HierDatasetError(
@@ -223,7 +245,7 @@ def load_hier_dataset(filepath: Union[str, Path]
                 f"{HIER_CANDIDATE_COUNT} (expected); the per-node cost vector "
                 f"layout is pinned to the frozen 153-candidate sweep")
 
-        expected_size = expected_hier_file_size(view_count, node_count)
+        expected_size = expected_hier_file_size(view_count, node_count, version)
         if file_size != expected_size:
             raise HierDatasetError(
                 f"File size corruption: expected {expected_size} bytes, got "
@@ -259,7 +281,7 @@ def load_hier_dataset(filepath: Union[str, Path]
     view_bytes = HIER_VIEW_SIZE * view_count
     views = np.frombuffer(payload_bytes, dtype=HIER_VIEW_DTYPE, count=view_count,
                           offset=0)
-    nodes = np.frombuffer(payload_bytes, dtype=HIER_NODE_DTYPE, count=node_count,
+    nodes = np.frombuffer(payload_bytes, dtype=hier_node_dtype(version), count=node_count,
                           offset=view_bytes)
     _validate_hier_structure(header, views, nodes)
     _validate_hier_semantic_ranges(header, views, nodes)
@@ -304,9 +326,16 @@ def _validate_hier_semantic_ranges(header: HierarchicalHeader,
             if axis < 0:
                 continue
             where = f"view {i} node {j}"
-            if not 0 <= axis <= 2:
+            max_axis = 3 if header.version == HIER_VERSION_V2 else 2
+            if not 0 <= axis <= max_axis:
                 raise HierDatasetError(
-                    f"Semantic validation failed: {where} axis {axis} is not 0..2")
+                    f"Semantic validation failed: {where} axis {axis} is not 0..{max_axis}")
+            if header.version == HIER_VERSION_V2:
+                fam = int(node["familyId"])
+                if fam > 4 or (axis == 3) != (fam != 0):
+                    raise HierDatasetError(
+                        f"Semantic validation failed: {where} axis {axis} disagrees with "
+                        f"familyId {fam} (axis 3 iff a non-axis family 1..4)")
             if not 0.0 <= t <= 1.0:
                 raise HierDatasetError(
                     f"Semantic validation failed: {where} t {t} is outside the "
