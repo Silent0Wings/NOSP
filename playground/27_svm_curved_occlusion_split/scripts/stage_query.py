@@ -43,16 +43,18 @@ TOOL = "nosp_svm_surface.exe"
 OWNER = "svm-curved-occlusion-split (U1 CLI + U2 query mode)"
 PRIMARY = "dragon_res1"
 
+# A vacuous row (0 views) would pass set_mismatches == 0 trivially, so the view count is gated too.
+GQ_MIN_VIEWS = 256
 GQ_PARITY_SPEC = GateSpec(
     quantifier="every", unit="mesh",
-    criteria=(Criterion("set_mismatches", "==", 0),),
+    criteria=(Criterion("set_mismatches", "==", 0), Criterion("views", ">=", GQ_MIN_VIEWS)),
     quantifier_phrase="on every mesh, the pruned set equals the flat set on 100 % of views and taus",
     baseline="U1 flat evaluation (EvaluateUnits + shared frustum test) and SurfacePrunedQuery::QueryFlat",
-    min_views_full=256, min_seeds_full=1,
+    min_views_full=GQ_MIN_VIEWS, min_seeds_full=1,
     notes="ties inside the float band |f - tau| <= tieBand are counted separately")
 
 # Decision A4 (2026-10-16, PROPOSED): the time half is NOT a GateSpec. Its rows are context
-# only (gq_time below); the speed claim is carried by G-U4.
+# only (gq_time below, verdict CONTEXT); the speed claim is carried by G-U4.
 
 
 def _field_args(ctx: Context, meshes: str) -> List[str]:
@@ -130,10 +132,12 @@ def query_stage(name: str = "query") -> Stage:
             smoke = "quick mode: smoke only, never a G-Q measurement"
             return {"gq_rows": rows, "gq_report": str(report_path),
                     "gq_parity": {"verdict": "NOT_REACHED", "detail": smoke},
-                    "gq_time": {"verdict": "NOT_REACHED", "detail": smoke}}
-        parity = GQ_PARITY_SPEC.evaluate(rows, expected=None)
+                    "gq_time": {"verdict": "CONTEXT", "detail": smoke}}
+        # Every requested mesh must be measured: a missing mesh is a FAIL, never a PASS.
+        requested = len([m for m in meshes.split(",") if m])
+        parity = GQ_PARITY_SPEC.evaluate(rows, expected=requested)
         # Context only (decision A4): the pruned/flat time rows are in gq_rows and never decide.
-        time_context = {"verdict": "NOT_REACHED",
+        time_context = {"verdict": "CONTEXT",
                         "detail": "context only, not gated (decision A4, 2026-10-16): pruned/flat time "
                                   "rows are in gq_rows; the speed claim is carried by G-U4"}
         return {"gq_rows": rows,

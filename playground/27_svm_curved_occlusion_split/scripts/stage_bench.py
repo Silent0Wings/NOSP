@@ -9,18 +9,19 @@ surface-pruned front part against the strong baseline.
 mode of nosp_svm_surface because the core source glob forbids a second main())
 
 writes `bench_report.json`. Arms (plan §5 Stage 2 Item 8, back-face culling ON
-in every arm): (a) full unsorted single draw; (b) full, cluster-sorted front-to-back,
-early-Z; (d) U2 front part including coefficient + query time. The G3c baseline is
-the faster lossless arm per workload, min(a, b) by median_ms (decision A2, 2026-10-16,
-PROPOSED); its saving is read from the CI of the matching `saved_<arm>_minus_d` block.
+in every arm): (a) full unsorted single draw; (b) frustum-culled, cluster-sorted
+front-to-back multi-draw, early-Z; (d) U2 front part including coefficient + query
+time. Decision A2 (2026-10-16, PROPOSED): both lossless arms are gated separately,
+(a) - (d) and (b) - (d); there is no same-run arm selection. The reported baseline
+label is the faster arm by median_ms (reporting only, never gated on).
 Arms (c) planar, (e) kNN lookup and (f) oracle need idea-19 / U1b artefacts and
 are reported as `unavailable` until those exist (never filled in by hand).
 
 G3c PASS on every workload, the single pre-registered primary workload (dragon_res1,
-4 held-out rings): the bootstrap 95 % CI of (faster of a, b) - (d) frame time lies
-entirely above 0 and the run was on AC power. Secondary workloads cannot rescue a
-primary FAIL. A missing arm (a, b or d) makes the row NOT_REACHED with its reason;
-no substitute number is ever used.
+4 held-out rings): the bootstrap 95 % CI lower bound of (a) - (d) and of (b) - (d)
+frame time each lie above 0, and the run was on AC power. Secondary workloads cannot
+rescue a primary FAIL. A missing arm (a, b or d) makes the row NOT_REACHED with its
+reason; no substitute number is ever used.
 """
 from __future__ import annotations
 
@@ -42,12 +43,14 @@ PRIMARY = "dragon_res1"
 
 G3C_SPEC = GateSpec(
     quantifier="every", unit="workload",
-    criteria=(Criterion("saved_ms_ci_low", ">", 0.0),
+    criteria=(Criterion("saved_vs_a_ms_ci_low", ">", 0.0),
+              Criterion("saved_vs_b_ms_ci_low", ">", 0.0),
               Criterion("ac_power", "==", 1)),
     quantifier_phrase="on every workload, the single pre-registered primary workload",
     required_units=(PRIMARY,),
-    baseline="faster lossless arm per workload, by median_ms: full unsorted single draw (a) or "
-             "full cluster-sorted front-to-back early-Z draw (b); back-face culled (decision A2, PROPOSED)",
+    baseline="both lossless arms, each gated separately: full unsorted single draw (a) and "
+             "frustum-culled cluster-sorted front-to-back early-Z multi-draw (b); back-face culled; "
+             "passing both implies beating the faster one (decision A2, PROPOSED, no same-run selection)",
     min_seeds_full=1)
 
 
@@ -65,24 +68,22 @@ def _is_number(v: Any) -> bool:
 
 def _primary_row(report: Dict[str, Any]) -> Dict[str, Any]:
     arms = report.get("arms", {})
-    saved_a = report.get("saved_a_minus_d", {})
     med_a = _measured_median(arms, "a")
     med_b = _measured_median(arms, "b")
     row: Dict[str, Any] = {
         "unit": report.get("workload"),
         "a_median_ms": med_a,
         "b_median_ms": med_b,
-        # Context, not gated: the saving against the unsorted single draw (a) alone.
-        # Smoke on dragon_res1 (2026-10-11) measured (a) FASTER than the sorted baseline (b).
-        "saved_vs_a_ms_ci_low": saved_a.get("ci95_low_ms"),
+        # Reporting label only, never gated: the faster lossless arm by median_ms this run.
+        "baseline_arm": None, "baseline_ms": None,
+        # Gated, one block per lossless arm (saved_<arm>_minus_d from the bench report).
+        "saved_vs_a_ms_median": None, "saved_vs_a_ms_ci_low": None, "saved_vs_a_ms_ci_high": None,
+        "saved_vs_b_ms_median": None, "saved_vs_b_ms_ci_low": None, "saved_vs_b_ms_ci_high": None,
         "trials": report.get("trials"),
         "ac_power": report.get("ac_power"),
         "arms_unavailable": [k for k, v in arms.items() if v.get("status") != "measured"],
-        "baseline_arm": None, "baseline_ms": None,
-        "saved_ms_median": None, "saved_ms_ci_low": None, "saved_ms_ci_high": None,
         "not_gradable_reason": None}
-    # The baseline is the faster of the two lossless arms (a, b) on this workload. A missing
-    # arm is never replaced by a number: the row is NOT_REACHED with the reason.
+    # A missing arm is never replaced by a number: the row is NOT_REACHED with the reason.
     missing = [k for k, v in (("a", med_a), ("b", med_b)) if v is None]
     if missing:
         row["not_gradable_reason"] = f"baseline arm(s) not measured: {missing}"
@@ -90,15 +91,18 @@ def _primary_row(report: Dict[str, Any]) -> Dict[str, Any]:
     if _measured_median(arms, "d") is None:
         row["not_gradable_reason"] = "arm (d) not measured"
         return row
-    base = "a" if med_a <= med_b else "b"
-    saved = report.get(f"saved_{base}_minus_d", {})
-    if not (_is_number(saved.get("ci95_low_ms")) and _is_number(saved.get("ci95_high_ms"))):
-        row["not_gradable_reason"] = f"saved_{base}_minus_d has no bootstrap CI"
-        return row
-    row.update({"baseline_arm": base, "baseline_ms": min(med_a, med_b),
-                "saved_ms_median": saved.get("median_ms"),
-                "saved_ms_ci_low": saved.get("ci95_low_ms"),
-                "saved_ms_ci_high": saved.get("ci95_high_ms")})
+    for arm in ("a", "b"):
+        saved = report.get(f"saved_{arm}_minus_d", {})
+        if not (_is_number(saved.get("ci95_low_ms")) and _is_number(saved.get("ci95_high_ms"))):
+            row["not_gradable_reason"] = f"saved_{arm}_minus_d has no bootstrap CI"
+            return row
+    row["baseline_arm"] = "a" if med_a <= med_b else "b"
+    row["baseline_ms"] = min(med_a, med_b)
+    for arm in ("a", "b"):
+        saved = report.get(f"saved_{arm}_minus_d", {})
+        row[f"saved_vs_{arm}_ms_median"] = saved.get("median_ms")
+        row[f"saved_vs_{arm}_ms_ci_low"] = saved.get("ci95_low_ms")
+        row[f"saved_vs_{arm}_ms_ci_high"] = saved.get("ci95_high_ms")
     return row
 
 

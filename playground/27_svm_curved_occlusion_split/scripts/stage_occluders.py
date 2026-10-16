@@ -21,11 +21,14 @@ G-U3 (plan_svm_curved_occlusion_split.md Stage 0), on every mesh:
   * W_cold and W_jump (decision A3, 2026-10-16, PROPOSED): the curved margin captures
     >= 0.5 of the oracle margin, capture = curved margin / oracle margin, where
     curved margin = median E(curved) - max(median E(depth), median E(planar)) and
-    oracle margin = median E(oracle) - the same max. An oracle margin <= 0 (or missing)
-    leaves the row NOT_REACHED: nothing to capture;
+    oracle margin = median E(oracle) - the same max. An oracle margin missing or below
+    0.01 (1 pp, decision 2026-10-16, PROPOSED) leaves the row NOT_REACHED: too small to
+    grade a capture share;
   * W_ring: median E(hybrid) >= median E(temporal) - 0.01;
   * GPU (primary dragon_res1, AC power): temporal - curved or temporal - hybrid
-    frame time on W_jump, bootstrap 95 % CI entirely above 0 (on every mesh, the single pre-registered primary mesh, the 95 % CI of the W_jump saving lies above 0).
+    frame time on W_jump, Bonferroni best-of-two: the gated value is the larger of the two
+    arms' 97.5 % CI lower bounds (ci975_low_ms); a missing 97.5 % CI is NOT_REACHED, never
+    a fall back to the 95 % CI (on every mesh, the single pre-registered primary mesh, the 97.5 % CI (Bonferroni, curved or hybrid) of the W_jump saving lies above 0).
 
 Prerequisite (plan §5 phase map): G3c-pre, the field's held-out ROC-AUC >= 0.90,
 reported by U1's eval stage. U3 does NOT depend on G1c. When G3c-pre is FAIL the
@@ -56,6 +59,8 @@ COUNT_MESHES = "bunny,dragon_res4"
 
 # Decision A3 (2026-10-16, PROPOSED): mirrors gate.yaml gu3_oracle_capture_min.
 GU3_CAPTURE_MIN = 0.5
+# Decision 2026-10-16 (PROPOSED): mirrors gate.yaml gu3_min_oracle_margin (1 pp).
+GU3_MIN_ORACLE_MARGIN = 0.01
 _GU3_LOSSLESS = Criterion("lossy_frames", "==", 0)
 _GU3_RING = Criterion("hybrid_minus_temporal_W_ring", ">=", -0.01)
 _GU3_CAPTURE = (Criterion("capture_W_cold", ">=", GU3_CAPTURE_MIN),
@@ -77,9 +82,9 @@ GU3_HARD_SPEC = replace(GU3_COUNTS_SPEC, criteria=(_GU3_LOSSLESS, _GU3_RING))
 
 GU3_GPU_SPEC = GateSpec(
     quantifier="every", unit="mesh",
-    criteria=(Criterion("saved_ci95_low_ms", ">", 0.0),
+    criteria=(Criterion("saved_ci975_low_ms", ">", 0.0),
               Criterion("ac_power", "==", 1)),
-    quantifier_phrase="on every mesh, the single pre-registered primary mesh, the 95 % CI of the W_jump saving lies above 0",
+    quantifier_phrase="on every mesh, the single pre-registered primary mesh, the 97.5 % CI (Bonferroni, curved or hybrid) of the W_jump saving lies above 0",
     required_units=(GPU_PRIMARY,),
     baseline="two-pass with temporal (previous-frame) occluders", min_seeds_full=1)
 
@@ -130,27 +135,32 @@ def _median(arm: Dict[str, Any]) -> float | None:
 
 def _count_row(mesh: str, summary: Dict[str, Any]) -> Dict[str, Any]:
     arms = summary.get("arms", {})
+    # Legacy: the tool's own retired 5 pp rule (decision A3). Context only, never a flow verdict.
     row: Dict[str, Any] = {"unit": mesh, "lossy_frames": summary.get("lossy_frames"),
                            "raster_failures": summary.get("raster_failures"),
-                           "tool_gate": summary.get("gate_g_u3_counts")}
+                           "tool_gate_legacy_5pp": summary.get("gate_g_u3_counts")}
     not_gradable: List[str] = []
     for w in ("W_cold", "W_jump"):
         a = arms.get(w, {})
         curved, depth, planar = _median(a.get("curved")), _median(a.get("depth_heuristic")), _median(a.get("planar"))
-        best = max(x for x in (depth, planar) if x is not None) if (depth is not None or planar is not None) else None
+        oracle = _median(a.get("oracle"))
+        # Without BOTH depth and planar there is no baseline to margin against: the curved and
+        # oracle margins are None (never a max over the one that happens to be present).
+        best = max(depth, planar) if depth is not None and planar is not None else None
         row[f"curved_margin_{w}"] = curved - best if curved is not None and best is not None else None
         # Context (never gated, but it sets the gate): the oracle's margin is the ceiling any source can reach.
-        oracle = _median(a.get("oracle"))
         row[f"oracle_margin_{w}"] = oracle - best if oracle is not None and best is not None else None
         # Decision A3: the gated quantity is the capture share, not a fixed margin.
         cm, om = row[f"curved_margin_{w}"], row[f"oracle_margin_{w}"]
         row[f"capture_{w}"] = None
-        if cm is None:
-            not_gradable.append(f"{w}: curved margin missing")
+        if best is None:
+            not_gradable.append(f"{w}: depth or planar median E missing: no margin baseline")
+        elif cm is None:
+            not_gradable.append(f"{w}: curved median E missing")
         elif om is None:
             not_gradable.append(f"{w}: oracle margin missing: nothing to capture")
-        elif om <= 0:
-            not_gradable.append(f"{w}: oracle margin <= 0: nothing to capture")
+        elif om < GU3_MIN_ORACLE_MARGIN:
+            not_gradable.append(f"{w}: oracle margin < {GU3_MIN_ORACLE_MARGIN:g}: too small to grade a capture share")
         else:
             row[f"capture_{w}"] = cm / om
     row["capture_not_gradable"] = "; ".join(not_gradable) or None
@@ -198,11 +208,20 @@ def occluders_stage(name: str = "occluders") -> Stage:
             reports[mesh] = str(path)
             tuned[mesh] = summary.get("tuning", {})
         expected = len(meshes)
+        # Verdict order: hard FAIL > graded capture FAIL > NOT_REACHED (ungradable rows) > counts spec.
         hard = GU3_HARD_SPEC.evaluate(rows, expected=expected)
         result = GU3_COUNTS_SPEC.evaluate(rows, expected=expected)
+        below = []
+        for r in rows:
+            for w in ("W_cold", "W_jump"):
+                c = r.get(f"capture_{w}")
+                if isinstance(c, (int, float)) and c < GU3_CAPTURE_MIN:
+                    below.append(f"{r['unit']} {w}: capture {c:.3f} < {GU3_CAPTURE_MIN:g}")
         ungradable = [f"{r['unit']}: {r['capture_not_gradable']}" for r in rows if r.get("capture_not_gradable")]
         if hard.verdict == "FAIL":
             verdict, detail = "FAIL", hard.detail
+        elif below:
+            verdict, detail = "FAIL", "; ".join(below)
         elif ungradable:
             # A row whose margin cannot be captured is not decided, never filled in (rule 9).
             verdict, detail = "NOT_REACHED", "; ".join(ungradable)
@@ -241,14 +260,25 @@ def bench_twopass_stage(name: str = "bench_twopass") -> Stage:
         report = _json(path)
         curved = report.get("saved_temporal_minus_curved_W_jump", {})
         hybrid = report.get("saved_temporal_minus_hybrid_W_jump", {})
-        lows = [v.get("ci95_low_ms") for v in (curved, hybrid) if isinstance(v.get("ci95_low_ms"), (int, float))]
-        row = {"unit": mesh, "saved_ci95_low_ms": max(lows) if lows else None,
+        # Bonferroni best-of-two: the gated value is the larger 97.5 % lower bound of the two arms.
+        # A missing 97.5 % bound is never replaced by the 95 % one (context column only).
+        lows975 = [v.get("ci975_low_ms") for v in (curved, hybrid)]
+        lows95 = [v.get("ci95_low_ms") for v in (curved, hybrid) if isinstance(v.get("ci95_low_ms"), (int, float))]
+        ci975_ok = all(isinstance(x, (int, float)) for x in lows975)
+        row = {"unit": mesh, "saved_ci975_low_ms": max(lows975) if ci975_ok else None,
+               "saved_ci95_low_ms": max(lows95) if lows95 else None,
                "ac_power": report.get("ac_power"),
                "image_mismatch": {k: v.get("gpu_image_mismatch_pixels") for k, v in report.get("arms", {}).items()}}
-        result = GU3_GPU_SPEC.evaluate([row], expected=1)
+        if not ci975_ok:
+            result = None
+            ci_detail = "97.5 % CI missing: Bonferroni best-of-two cannot be graded"
+        else:
+            result = GU3_GPU_SPEC.evaluate([row], expected=1)
         if ctx.mode == "quick":
             # A smoke run checks the plumbing only; it is never a G-U3 measurement (rule 5).
             gpu = {"verdict": "NOT_REACHED", "detail": "quick mode: smoke only, never a G-U3 measurement"}
+        elif result is None:
+            gpu = {"verdict": "NOT_REACHED", "detail": ci_detail}
         else:
             gpu = {"verdict": result.verdict, "detail": result.detail}
         return {"gu3_gpu_row": row, "gu3_gpu_report": str(path), "gu3_gpu": gpu}

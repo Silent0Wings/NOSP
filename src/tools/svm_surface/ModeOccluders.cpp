@@ -533,6 +533,11 @@ int RunOccluders(int argc, char** argv) {
     }
     std::fclose(csv);
 
+    // NOTE (decision A3, 2026-10-16, PROPOSED): the 5 pp margin rule below is RETIRED as a
+    // flow gate. stage_occluders.py gates on oracle capture instead: curved margin / oracle
+    // margin >= 0.5 on W_cold and W_jump, NOT_REACHED when the oracle margin is <= 0. The key
+    // gate_g_u3_counts is kept only as tool_gate_legacy_5pp in the stage rows; it is never a verdict.
+    //
     // Summary + the count part of G-U3 (plan Stage 0: on W_cold and W_jump the
     // curved arm beats max(depth heuristic, planar) by >= 5 pp of median E; on
     // W_ring the hybrid arm is within 1 pp of temporal; P = 0 on every frame).

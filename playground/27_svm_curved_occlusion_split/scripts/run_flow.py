@@ -429,7 +429,7 @@ PIPE = Pipeline(
     stages=[labels_stage(), audit_stage(), train_stage(), export_stage(), eval_stage(),
             phase("query", "G-Q: conservative pruned query == flat set (NodeDeviation, counts only; timing is context, A4)",
                   [("query", stage_query.query_stage().fn, True)]),
-            phase("bench", "G3c: (b) - (d) frame time CI > 0 on dragon_res1, AC power",
+            phase("bench", "G3c: (a) and (b) minus (d) frame time CI > 0 (A2)",
                   [("bench", stage_bench.bench_stage().fn, True)]),
             phase("occluders", "G-U3 counts, GPU two-pass on dragon_res1, roll-up (AC)",
                   [("occluders", stage_occluders.occluders_stage().fn, False),
