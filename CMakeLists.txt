@@ -337,6 +337,7 @@ set(NOSP_ENTRY_POINT_SOURCES
     src/render/PartitionGizmoDemo.cpp
     src/render/TelemetryHudDemo.cpp
     src/render/ViewerPresetsDemo.cpp
+    src/render/SplatViewerDemo.cpp
     src/render/ViewpointRadarDemo.cpp
     src/render/example/FrameworkSelftestExample.cpp
     src/spatial/DatagenMain.cpp
@@ -345,6 +346,7 @@ set(NOSP_ENTRY_POINT_SOURCES
     src/spatial/NOSPNeuralIndexDemo.cpp
     src/spatial/OptimalSliceEvaluatorDemo.cpp
     src/spatial/OrientedSplitDemo.cpp
+    src/spatial/SplatDatagenMain.cpp
     src/spatial/TinyBVHDemo.cpp
 )
 
@@ -943,6 +945,7 @@ if(NOSP_BUILD_TESTS)
             src/spatial/CountedTree.cpp
             src/spatial/CountedFrustumQuery.cpp
             src/spatial/StructureExporters.cpp
+            src/spatial/GridDdaTraversal.cpp
             src/spatial/SplitConstrainedBuilder.cpp
             src/spatial/MeshSplitter.cpp
             src/spatial/BruteForceIndex.cpp
@@ -951,6 +954,43 @@ if(NOSP_BUILD_TESTS)
             src/render/FrustumExtractor.cpp
             ${NOSP_MESH_ASSET_SOURCES}
         )
+
+        # per-view-structure-selection: vendored exporters, the counted grid
+        # DDA and the .nospstruct sidecar. Each vendored test links only its own
+        # adapter (the export is defined in the adapter's .cpp).
+        set(NOSP_STRUCT_VENDOR_INCLUDES
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
+        )
+        foreach(_nosp_struct_test IN ITEMS
+                "export_tinybvh|src/spatial/TinyBVHIndex.cpp;src/spatial/TinyBVHImpl.cpp"
+                "export_bvh_index|src/spatial/BVHIndex.cpp"
+                "export_rtree|src/spatial/IndexiconAdapters.cpp"
+                "grid_dda|src/spatial/UniformGridIndex.cpp"
+                "structure_dataset_file|src/spatial/StructureDatasetFile.cpp;src/spatial/StructureSelector.cpp")
+            string(REPLACE "|" ";" _nosp_struct_parts "${_nosp_struct_test}")
+            list(GET _nosp_struct_parts 0 _nosp_struct_name)
+            list(REMOVE_AT _nosp_struct_parts 0)
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_${_nosp_struct_name}.cpp")
+                add_executable(nosp_${_nosp_struct_name}_tests
+                    tests/spatial/test_${_nosp_struct_name}.cpp
+                    tests/NoAllocTestHarness.cpp
+                    ${NOSP_COUNTED_SOURCES}
+                    ${_nosp_struct_parts}
+                )
+                target_include_directories(nosp_${_nosp_struct_name}_tests PRIVATE
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include
+                )
+                target_include_directories(nosp_${_nosp_struct_name}_tests SYSTEM PRIVATE
+                    ${NOSP_STRUCT_VENDOR_INCLUDES}
+                )
+                target_link_libraries(nosp_${_nosp_struct_name}_tests PRIVATE raylib)
+                add_test(NAME ${_nosp_struct_name} COMMAND nosp_${_nosp_struct_name}_tests)
+                set_tests_properties(${_nosp_struct_name} PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            endif()
+        endforeach()
 
         # Every counted-kernel test links the no-allocation harness: the zero
         # allocation rule binds the per-pose trace, the per-frustum query and
@@ -1148,6 +1188,154 @@ if(NOSP_BUILD_TESTS)
     )
     target_link_libraries(nosp_validity_radius_map_tests PRIVATE raylib)
     add_test(NAME validity_radius_map COMMAND nosp_validity_radius_map_tests)
+
+    # knn-confidence-gate (idea 29): shared pose kNN index + the confidence gate.
+    add_executable(nosp_pose_knn_index_tests
+        tests/neural/test_pose_knn_index.cpp
+        tests/NoAllocTestHarness.cpp
+        src/neural/PoseKnnIndex.cpp
+    )
+    target_include_directories(nosp_pose_knn_index_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_pose_knn_index_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_pose_knn_index_tests PRIVATE raylib)
+    add_test(NAME pose_knn_index COMMAND nosp_pose_knn_index_tests)
+
+    add_executable(nosp_knn_confidence_gate_tests
+        tests/neural/test_knn_confidence_gate.cpp
+        tests/NoAllocTestHarness.cpp
+        src/neural/KnnConfidenceGate.cpp
+        src/neural/PoseKnnIndex.cpp
+        src/spatial/PlaneRetentionProbe.cpp
+        src/spatial/SplitFamily.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/camera/NeighborhoodSampler.cpp
+        src/camera/OrbitRig.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+    )
+    target_include_directories(nosp_knn_confidence_gate_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_knn_confidence_gate_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_knn_confidence_gate_tests PRIVATE raylib)
+    add_test(NAME knn_confidence_gate COMMAND nosp_knn_confidence_gate_tests)
+
+    # gaussian-splat-view-culling (NOSP-GS, playground idea 33): splat cloud,
+    # CPU reference rasterizer, oracle cutoff and INRIA .ply loader. RUN_SERIAL
+    # because the suites use the global alloc harness / long renders.
+    set(_nosp_splat_core_sources
+        src/render/SplatCloud.cpp
+        src/render/SplatRasterizerRef.cpp
+        src/render/FrustumExtractor.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    set(_nosp_splat_test_cloud tests/render/test_splat_cloud.cpp)
+    set(_nosp_splat_test_rasterizer tests/render/test_splat_rasterizer_ref.cpp
+        tests/NoAllocTestHarness.cpp src/spatial/BruteForceIndex.cpp)
+    set(_nosp_splat_test_oracle tests/spatial/test_splat_cutoff_oracle.cpp
+        src/spatial/SplatCutoffOracle.cpp src/spatial/ViewAlignedSplitter.cpp
+        src/spatial/MeshSplitter.cpp src/camera/OrbitRig.cpp)
+    set(_nosp_splat_test_ply tests/render/test_splat_ply.cpp src/render/SplatPly.cpp)
+    foreach(_nosp_splat_t IN ITEMS cloud rasterizer oracle ply)
+        add_executable(nosp_splat_${_nosp_splat_t}_tests
+            ${_nosp_splat_test_${_nosp_splat_t}} ${_nosp_splat_core_sources})
+        target_include_directories(nosp_splat_${_nosp_splat_t}_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_splat_${_nosp_splat_t}_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_splat_${_nosp_splat_t}_tests PRIVATE raylib)
+        add_test(NAME splat_${_nosp_splat_t} COMMAND nosp_splat_${_nosp_splat_t}_tests)
+        set_tests_properties(splat_${_nosp_splat_t} PROPERTIES RUN_SERIAL TRUE)
+    endforeach()
+
+    # knn-warm-start-split-search (idea 28): candidate windows + masked evaluator.
+    add_executable(nosp_candidate_window_tests
+        tests/spatial/test_candidate_window.cpp
+        tests/NoAllocTestHarness.cpp
+        src/spatial/CandidateWindow.cpp
+    )
+    target_include_directories(nosp_candidate_window_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_candidate_window_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_candidate_window_tests PRIVATE raylib)
+    add_test(NAME candidate_window COMMAND nosp_candidate_window_tests)
+
+    add_executable(nosp_masked_slice_evaluator_tests
+        tests/spatial/test_masked_slice_evaluator.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/spatial/SplitFamily.cpp
+        src/camera/OrbitRig.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+    )
+    target_include_directories(nosp_masked_slice_evaluator_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_masked_slice_evaluator_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_masked_slice_evaluator_tests PRIVATE raylib)
+    add_test(NAME masked_slice_evaluator COMMAND nosp_masked_slice_evaluator_tests)
+
+    # onion-knn-prototype-solver (idea 32): plane-bin codec, lossless outcome
+    # condenser and the prototype solver (.nospknn + Lookup).
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_plane_bin_codec.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/PlaneBinCodec.cpp")
+        add_executable(nosp_plane_bin_codec_tests
+            tests/spatial/test_plane_bin_codec.cpp
+            tests/NoAllocTestHarness.cpp
+            src/spatial/PlaneBinCodec.cpp
+            src/spatial/SplitFamily.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/OptimalSliceEvaluator.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/TraversalKernel.cpp
+            src/spatial/ViewAlignedSplitter.cpp
+            src/camera/OrbitRig.cpp
+            src/camera/ViewpointMetricProfiler.cpp
+        )
+        target_include_directories(nosp_plane_bin_codec_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_plane_bin_codec_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_plane_bin_codec_tests PRIVATE raylib)
+        add_test(NAME plane_bin_codec COMMAND nosp_plane_bin_codec_tests)
+    endif()
+
+    set(_nosp_knn_proto_test_sources
+        tests/NoAllocTestHarness.cpp
+        src/neural/KnnConfidenceGate.cpp
+        src/neural/PoseKnnIndex.cpp
+        src/spatial/PlaneRetentionProbe.cpp
+        src/spatial/SplitFamily.cpp
+        src/spatial/OptimalSliceEvaluator.cpp
+        src/camera/NeighborhoodSampler.cpp
+        src/camera/OrbitRig.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/camera/ViewpointMetricProfiler.cpp
+    )
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_outcome_condenser.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/OutcomeCondenser.cpp")
+        add_executable(nosp_outcome_condenser_tests
+            tests/spatial/test_outcome_condenser.cpp
+            src/spatial/OutcomeCondenser.cpp
+            ${_nosp_knn_proto_test_sources}
+        )
+        target_include_directories(nosp_outcome_condenser_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_outcome_condenser_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_outcome_condenser_tests PRIVATE raylib)
+        add_test(NAME outcome_condenser COMMAND nosp_outcome_condenser_tests)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_knn_prototype_solver.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/neural/KnnPrototypeSolver.cpp")
+        add_executable(nosp_knn_prototype_solver_tests
+            tests/neural/test_knn_prototype_solver.cpp
+            src/neural/KnnPrototypeSolver.cpp
+            ${_nosp_knn_proto_test_sources}
+        )
+        target_include_directories(nosp_knn_prototype_solver_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_knn_prototype_solver_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_knn_prototype_solver_tests PRIVATE raylib)
+        add_test(NAME knn_prototype_solver COMMAND nosp_knn_prototype_solver_tests)
+    endif()
 
 
     # -----------------------------------------------------------------------------
@@ -1524,6 +1712,44 @@ if(NOSP_MESH_ASSET_SOURCES)
         SOURCES
             src/render/MeshViewerDemo.cpp
             ${NOSP_MESH_ASSET_SOURCES}
+    )
+endif()
+
+# NOSP-GS (gaussian-splat-view-culling, playground idea 33): offline oracle
+# dataset generator / evaluator, and the interactive splat viewer.
+if(NOSP_MESH_ASSET_SOURCES)
+    set(_nosp_splat_app_sources
+        src/spatial/SplatCutoffOracle.cpp
+        src/spatial/ViewAlignedSplitter.cpp
+        src/spatial/MeshSplitter.cpp
+        src/render/SplatCloud.cpp
+        src/render/SplatRasterizerRef.cpp
+        src/render/FrustumExtractor.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    add_executable(nosp_splat_datagen
+        src/spatial/SplatDatagenMain.cpp
+        src/spatial/DatasetProvenance.cpp
+        src/camera/OrbitRig.cpp
+        ${_nosp_splat_app_sources}
+    )
+    target_include_directories(nosp_splat_datagen PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_splat_datagen SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_splat_datagen PRIVATE raylib)
+    # A tool, not an example: the playground flow finds it in bin/ like every other CLI.
+    set_target_properties(nosp_splat_datagen PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+
+    nosp_add_example(nosp_splat_viewer_demo
+        CATEGORY "Render Engine"
+        TITLE "Gaussian Splat Viewer (EWA + depth cutoff)"
+        SUMMARY "Stanford Bunny as Gaussian splats with a per-view depth cutoff (none / oracle / previous pose / predicted n/a), CPU back-to-front sort, premultiplied EWA quads and live PSNR against the unculled render at 128x128."
+        KEYS "C Cutoff mode, G Cutoff gizmo, SPACE Pause rotation, Mouse Drag/Wheel Orbit, ESC Quit"
+        SOURCES
+            src/render/SplatViewerDemo.cpp
+            ${_nosp_splat_app_sources}
     )
 endif()
 
@@ -2113,6 +2339,25 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
 
 # measured-prediction-evaluator / family-comparison-report: the playground flows
 # call these from build/bin (playground/_shared/stages.py require_binary).
+# per-view-structure-selection (playground/14): every entrant traced per view,
+# written to a .nospstruct sidecar. Links the core glob (all backends).
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/StructSelectMain.cpp")
+    add_executable(nosp_structsel src/tools/StructSelectMain.cpp ${NOSP_CORE_SOURCES})
+    target_include_directories(nosp_structsel PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_structsel SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/single_include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src)
+    target_link_libraries(nosp_structsel PRIVATE raylib)
+    if(NOSP_HAVE_ONNXRUNTIME)
+        target_link_libraries(nosp_structsel PRIVATE onnxruntime)
+        target_compile_definitions(nosp_structsel PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+    endif()
+endif()
+
 add_executable(nosp_pred_eval src/tools/PredEvalMain.cpp ${_nosp_pred_eval_sources})
 target_include_directories(nosp_pred_eval PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(nosp_pred_eval SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
@@ -2210,6 +2455,14 @@ add_test(NAME three_mesh_reproduce
             "-DOUT=${CMAKE_BINARY_DIR}/three_mesh" "-DREPO=${CMAKE_SOURCE_DIR}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/three_mesh_reproduce.cmake")
 set_tests_properties(three_mesh_reproduce PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+
+# knn-active-labelling `knn-active-label-tool`: label only the listed pose ids of a
+# collected pool through the collector's per-pose path (+ OUT.active_label.json).
+add_executable(nosp_knn_active_label src/tools/KnnActiveLabelMain.cpp src/spatial/DatasetVerifier.cpp
+               src/spatial/BatchDataCollector.cpp ${_nosp_pred_eval_sources})
+target_include_directories(nosp_knn_active_label PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_knn_active_label SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_knn_active_label PRIVATE raylib)
 
 # collection-flow-viewer: replay viewer of a collected .nospds (window-free
 # model in src/spatial/CollectionViewer.cpp; --verify-all headless).
@@ -2538,6 +2791,86 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/OperationalLayerBenchmark.cpp")
 endif()
 
 # -----------------------------------------------------------------------------
+# nosp_knn_confidence CLI (knn-confidence-gate, playground idea 29): kNN
+# signals, calibrated held-out re-scoring and path replay. Own main() in src/tools/.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/KnnConfidenceMain.cpp")
+    add_executable(nosp_knn_confidence
+        src/tools/KnnConfidenceMain.cpp
+        src/neural/KnnConfidenceGate.cpp
+        src/neural/PoseKnnIndex.cpp
+        src/neural/ValidityRadiusMap.cpp
+        src/spatial/PlaneRetentionProbe.cpp
+        src/spatial/DatasetVerifier.cpp
+        src/spatial/BatchDataCollector.cpp
+        src/camera/CameraPathScript.cpp
+        src/camera/NeighborhoodSampler.cpp
+        ${_nosp_pred_eval_sources}
+    )
+    target_include_directories(nosp_knn_confidence PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_knn_confidence SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_knn_confidence PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_knn_confidence PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_knn_warm_start CLI (knn-warm-start-split-search, playground idea 28): kNN
+# candidate windows scored by OptimalSliceEvaluator::EvaluateMasked. Own main().
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/KnnWarmStartMain.cpp")
+    add_executable(nosp_knn_warm_start
+        src/tools/KnnWarmStartMain.cpp
+        src/neural/PoseKnnIndex.cpp
+        src/spatial/CandidateWindow.cpp
+        src/spatial/PlaneRetentionProbe.cpp
+        src/spatial/DatasetVerifier.cpp
+        src/spatial/BatchDataCollector.cpp
+        src/camera/NeighborhoodSampler.cpp
+        ${_nosp_pred_eval_sources}
+    )
+    target_include_directories(nosp_knn_warm_start PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_knn_warm_start SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_knn_warm_start PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_knn_warm_start PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_knn_prototype CLI (onion-knn-prototype-solver, playground idea 32):
+# lossless condensing to .nospknn, calibrated held-out re-scoring, path replay
+# and Lookup latency. Own main() in src/tools/.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/KnnPrototypeMain.cpp"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/neural/KnnPrototypeSolver.cpp"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/PlaneBinCodec.cpp"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/OutcomeCondenser.cpp")
+    add_executable(nosp_knn_prototype
+        src/tools/KnnPrototypeMain.cpp
+        src/neural/KnnPrototypeSolver.cpp
+        src/neural/KnnConfidenceGate.cpp
+        src/neural/PoseKnnIndex.cpp
+        src/neural/ValidityRadiusMap.cpp
+        src/spatial/PlaneBinCodec.cpp
+        src/spatial/OutcomeCondenser.cpp
+        src/spatial/PlaneRetentionProbe.cpp
+        src/spatial/DatasetVerifier.cpp
+        src/spatial/BatchDataCollector.cpp
+        src/camera/CameraPathScript.cpp
+        src/camera/NeighborhoodSampler.cpp
+        ${_nosp_pred_eval_sources}
+    )
+    target_include_directories(nosp_knn_prototype PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_knn_prototype SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_knn_prototype PRIVATE raylib)
+    if(WIN32)
+        target_link_libraries(nosp_knn_prototype PRIVATE winmm)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
 # nosp_headroom_audit CLI (headroom-ceiling-precheck): measure the learnable
 # headroom of a dataset before any training. Exit 0 LEARNABLE, 5 NOTHING TO
 # LEARN. Own main() in src/tools/ (outside the core glob).
@@ -2578,6 +2911,38 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomAuditMain.cpp")
         add_dependencies(nosp_headroom_audit_tests nosp_headroom_audit)
         target_compile_definitions(nosp_headroom_audit_tests PRIVATE NOSP_HEADROOM_AUDIT_EXPECTED=1)
         add_test(NAME headroom_audit COMMAND nosp_headroom_audit_tests)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# knn-cross-mesh-transfer (playground idea 31, plan_knn_cross_mesh_transfer.md):
+# nosp_knn_cross_mesh (descriptor + LOMO transfer) and the MeshDescriptor tests.
+# The tool also needs the shared PoseKnnIndex.cpp (owned by knn-confidence-gate),
+# so it is only declared once that TU exists.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/MeshDescriptor.cpp")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/KnnCrossMeshMain.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/neural/PoseKnnIndex.cpp")
+        add_executable(nosp_knn_cross_mesh
+            src/tools/KnnCrossMeshMain.cpp
+            src/spatial/MeshDescriptor.cpp
+            src/neural/PoseKnnIndex.cpp
+            ${NOSP_MESH_ASSET_SOURCES}
+        )
+        target_include_directories(nosp_knn_cross_mesh PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_knn_cross_mesh SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_knn_cross_mesh PRIVATE raylib)
+    endif()
+    if(NOSP_BUILD_TESTS)
+        add_executable(nosp_mesh_descriptor_tests
+            tests/spatial/test_mesh_descriptor.cpp
+            src/spatial/MeshDescriptor.cpp
+            ${NOSP_MESH_ASSET_SOURCES}
+        )
+        target_include_directories(nosp_mesh_descriptor_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_mesh_descriptor_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_mesh_descriptor_tests PRIVATE raylib)
+        add_test(NAME mesh_descriptor COMMAND nosp_mesh_descriptor_tests)
     endif()
 endif()
 
@@ -3173,6 +3538,44 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME retrain_shard
             COMMAND nosp_retrain_shard_tests $<TARGET_FILE:nosp_datagen> $<TARGET_FILE:nosp_dataset_verify>)
     endif()
+    # knn-active-labelling `knn-active-label-tool`: the tool on a real multi-shell
+    # bunny pool -- relabel bit-equality, thread invariance, tampered pool, bad ids.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_knn_active_selection.cpp"
+       AND TARGET nosp_datagen AND TARGET nosp_knn_active_label)
+        add_executable(nosp_knn_active_selection_tests
+            tests/neural/test_knn_active_selection.cpp
+            src/neural/ProcessLauncher.cpp
+            src/spatial/DatasetProvenance.cpp
+            src/camera/OrbitRig.cpp
+        )
+        target_include_directories(nosp_knn_active_selection_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_knn_active_selection_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_knn_active_selection_tests PRIVATE raylib)
+        add_dependencies(nosp_knn_active_selection_tests nosp_datagen nosp_knn_active_label)
+        add_test(NAME knn_active_selection
+            COMMAND nosp_knn_active_selection_tests $<TARGET_FILE:nosp_datagen>
+                    $<TARGET_FILE:nosp_knn_active_label> "${CMAKE_SOURCE_DIR}")
+        set_tests_properties(knn_active_selection PROPERTIES TIMEOUT 300)
+    endif()
+    # knn-active-labelling (playground idea 30): acquisition arms, reveal honesty
+    # (no unlabelled cost read), budgets, determinism and the condensing invariant.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/playground/test_knn_active_labelling.py"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
+        add_test(NAME knn_active_labelling_py
+            COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+                    -m unittest -v test_knn_active_labelling)
+        set_tests_properties(knn_active_labelling_py PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tests/playground" TIMEOUT 120)
+    endif()
+    # onion-knn-prototype-solver (playground idea 32): conformal hit-threshold calibration.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/playground/test_onion_knn_prototype_solver.py"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
+        add_test(NAME onion_knn_prototype_solver_py
+            COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+                    -m unittest -v test_onion_knn_prototype_solver)
+        set_tests_properties(onion_knn_prototype_solver_py PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tests/playground" TIMEOUT 120)
+    endif()
     # online-retraining-trigger (plan Stage 2 Items 1-3): coordinator state machine
     # with fake datagen / trainer children (the test exe itself).
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_retrain_coordinator.cpp")
@@ -3380,6 +3783,8 @@ endif()
 add_executable(nosp_svm_surface
     src/tools/SvmSurfaceMain.cpp
     src/tools/svm_surface/Common.cpp
+    # AcLineStatus() for the query / occluders / envelope modes (timing refuses battery).
+    src/tools/PowerStatusWin.cpp
     ${_nosp_svm_mode_sources}
     ${_nosp_svm_u1_core_sources}
     src/spatial/DatasetProvenance.cpp
@@ -3566,12 +3971,143 @@ function(_nosp_svm_surface_attach_u2)
             ${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/SurfaceCullRenderBench.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/camera/OrbitRig.cpp
             ${CMAKE_CURRENT_SOURCE_DIR}/src/render/FrustumExtractor.cpp
-            ${CMAKE_CURRENT_SOURCE_DIR}/src/tools/PowerStatusWin.cpp
         )
     endif()
 endfunction()
 cmake_language(DEFER CALL _nosp_svm_surface_attach_u2)
 # ---- end U2 ----
+
+# Idea 26 (path segment swap scheduler, plan_path_segment_swap_scheduler.md
+# Stage 1 Items 1, 4, 5, 6): segmentation, FlatBVH serializer, DP oracle and
+# perturber, each with a small link set (the serializer test uses SAH trees;
+# the section M path-weighted trees are exercised by the wave-2 suites below).
+if(NOSP_BUILD_TESTS)
+    set(_nosp_swap_suites
+        "path_segmentation|src/spatial/PathSegmentation.cpp,src/spatial/DatasetProvenance.cpp"
+        "flatbvh_serialize|src/spatial/FlatBvhSerialize.cpp,src/spatial/SplitConstrainedBuilder.cpp,src/spatial/MeshSplitter.cpp,src/spatial/TraversalKernel.cpp"
+        "swap_schedule_oracle|src/spatial/SwapScheduleOracle.cpp,src/spatial/PathSegmentation.cpp,src/spatial/DatasetProvenance.cpp"
+        "path_perturber|src/spatial/PathPerturber.cpp")
+    foreach(_nosp_swap_entry IN LISTS _nosp_swap_suites)
+        string(REPLACE "|" ";" _nosp_swap_parts "${_nosp_swap_entry}")
+        string(REPLACE "," ";" _nosp_swap_parts "${_nosp_swap_parts}")
+        list(GET _nosp_swap_parts 0 _nosp_swap_suite)
+        list(SUBLIST _nosp_swap_parts 1 -1 _nosp_swap_srcs)
+        set(_nosp_swap_test_src "tests/spatial/test_${_nosp_swap_suite}.cpp")
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_swap_test_src}")
+            add_executable(nosp_${_nosp_swap_suite}_tests
+                ${_nosp_swap_test_src}
+                tests/NoAllocTestHarness.cpp
+                ${_nosp_swap_srcs}
+            )
+            target_include_directories(nosp_${_nosp_swap_suite}_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+            target_include_directories(nosp_${_nosp_swap_suite}_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+            target_link_libraries(nosp_${_nosp_swap_suite}_tests PRIVATE raylib)
+            add_test(NAME ${_nosp_swap_suite} COMMAND nosp_${_nosp_swap_suite}_tests)
+            set_tests_properties(${_nosp_swap_suite} PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        endif()
+    endforeach()
+endif()
+
+# Idea 26 wave 2 (section M path-weighted trees + cost matrix, bucket, dataset,
+# runtime scheduler, nosp_swap_scheduler). The test fixtures load the real
+# bunny through SvmSurfaceTestUtil.hpp, hence the svm U1 core sources.
+set(_nosp_swap_core_sources
+    ${_nosp_svm_u1_core_sources}
+    src/spatial/SplitConstrainedBuilder.cpp
+    src/spatial/TraversalKernel.cpp
+    src/camera/OrbitTrajectory.cpp
+    src/camera/ViewpointMetricProfiler.cpp
+    src/spatial/DatasetProvenance.cpp
+    src/spatial/PathSegmentation.cpp
+    src/spatial/PathPerturber.cpp
+    src/spatial/PathRaySet.cpp
+    src/spatial/PathWeightedBuilder.cpp
+    src/spatial/SwapProvenance.cpp
+    src/spatial/SegmentCostMatrix.cpp
+    src/spatial/FlatBvhSerialize.cpp
+    src/spatial/SwapScheduleOracle.cpp
+    src/spatial/SwapDataset.cpp
+)
+list(REMOVE_DUPLICATES _nosp_swap_core_sources)
+set(_nosp_swap_core_ready TRUE)
+foreach(_nosp_swap_src IN LISTS _nosp_swap_core_sources)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_swap_src}")
+        set(_nosp_swap_core_ready FALSE)
+    endif()
+endforeach()
+if(_nosp_swap_core_ready)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/SwapSchedulerMain.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/neural/SwapScheduler.cpp"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/SwapBucket.cpp")
+        add_executable(nosp_swap_scheduler
+            src/tools/SwapSchedulerMain.cpp
+            src/tools/PowerStatusWin.cpp
+            src/spatial/SwapBucket.cpp
+            src/neural/SwapScheduler.cpp
+            src/neural/OnnxRuntimeBridge.cpp
+            ${_nosp_swap_core_sources}
+        )
+        target_include_directories(nosp_swap_scheduler PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_swap_scheduler SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_swap_scheduler PRIVATE raylib)
+        set_target_properties(nosp_swap_scheduler PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+            RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
+            RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+        if(NOSP_HAVE_ONNXRUNTIME)
+            target_link_libraries(nosp_swap_scheduler PRIVATE onnxruntime)
+            target_compile_definitions(nosp_swap_scheduler PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+        endif()
+    endif()
+
+    if(NOSP_BUILD_TESTS)
+        foreach(_nosp_swap_suite IN ITEMS
+                path_ray_set path_weighted_builder segment_cost_matrix swap_dataset swap_bucket_builder)
+            set(_nosp_swap_test_src "tests/spatial/test_${_nosp_swap_suite}.cpp")
+            set(_nosp_swap_extra "")
+            if(_nosp_swap_suite STREQUAL "swap_bucket_builder")
+                set(_nosp_swap_extra src/spatial/SwapBucket.cpp)
+            endif()
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_swap_test_src}"
+               AND (NOT _nosp_swap_extra OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_nosp_swap_extra}"))
+                add_executable(nosp_${_nosp_swap_suite}_tests
+                    ${_nosp_swap_test_src}
+                    tests/NoAllocTestHarness.cpp
+                    ${_nosp_swap_core_sources}
+                    ${_nosp_swap_extra}
+                )
+                target_include_directories(nosp_${_nosp_swap_suite}_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+                target_include_directories(nosp_${_nosp_swap_suite}_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+                target_link_libraries(nosp_${_nosp_swap_suite}_tests PRIVATE raylib)
+                add_test(NAME ${_nosp_swap_suite} COMMAND nosp_${_nosp_swap_suite}_tests)
+                set_tests_properties(${_nosp_swap_suite} PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            endif()
+        endforeach()
+
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_swap_scheduler.cpp"
+           AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/neural/SwapScheduler.cpp"
+           AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/SwapBucket.cpp")
+            add_executable(nosp_swap_scheduler_tests
+                tests/neural/test_swap_scheduler.cpp
+                tests/NoAllocTestHarness.cpp
+                src/spatial/SwapBucket.cpp
+                src/neural/SwapScheduler.cpp
+                src/neural/OnnxRuntimeBridge.cpp
+                ${_nosp_swap_core_sources}
+            )
+            target_include_directories(nosp_swap_scheduler_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+            target_include_directories(nosp_swap_scheduler_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+            target_link_libraries(nosp_swap_scheduler_tests PRIVATE raylib)
+            if(NOSP_HAVE_ONNXRUNTIME)
+                target_link_libraries(nosp_swap_scheduler_tests PRIVATE onnxruntime)
+                target_compile_definitions(nosp_swap_scheduler_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+            endif()
+            add_test(NAME swap_scheduler COMMAND nosp_swap_scheduler_tests)
+            set_tests_properties(swap_scheduler PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        endif()
+    endif()
+endif()
+# ---- end idea 26 ----
 
 # =============================================================================
 # Additive example fragments (plan_example_step_player_framework.md,

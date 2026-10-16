@@ -33,6 +33,7 @@
 // bounding-sphere correction). G-U4 compares the envelope against it.
 
 #include "nosp/Core.hpp"
+#include "nosp/spatial/CullQueryStats.hpp" // CullQueryStats (shared with U2)
 #include "nosp/spatial/SpatialIndex.hpp"   // Frustum (shared AABB test)
 #include "nosp/spatial/TraversalKernel.hpp" // FlatBVH, Triangle
 
@@ -194,17 +195,6 @@ enum class EnvelopeFileError : std::uint8_t {
 
 // --- runtime query ----------------------------------------------------------------
 
-struct EnvelopeQueryStats {
-    std::uint32_t nodesVisited = 0;
-    std::uint32_t envelopeEvals = 0;
-    std::uint32_t subtreesPruned = 0;
-    std::uint32_t unitsPrunedInternal = 0; ///< units under pruned INTERNAL nodes
-    std::uint32_t unitsPrunedLeafNode = 0; ///< units under pruned LEAF nodes
-    std::uint32_t unitsPrunedAtUnit = 0;   ///< units rejected by their own envelope
-    std::uint32_t unitsOut = 0;
-    bool truncated = false;                ///< unitsOut span too small; output cut short
-};
-
 class DirectionalVisibilityEnvelope {
 public:
     /// \p unitBoxes are the per-unit AABBs (indexed like primIndices).
@@ -219,8 +209,10 @@ public:
 
     /// Lossy U2-semantics query: units inside the frustum whose envelope says
     /// "front side" (Upper >= tau), with subtree pruning. Zero allocation.
+    /// Fills CullQueryStats (U4 has no accept, so subtreesAccepted and
+    /// unitsAcceptedInternal stay 0).
     void Query(const Frustum& frustum, Vector3 eye, float tau, std::span<std::uint32_t> unitsOut,
-               std::uint32_t& count, EnvelopeQueryStats& stats) const noexcept;
+               std::uint32_t& count, CullQueryStats& stats) const noexcept;
 
     /// U3 ranking key of one unit (its envelope at the frame's basis).
     [[nodiscard]] float UnitUpper(std::uint32_t unit, std::uint32_t band,

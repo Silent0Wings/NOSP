@@ -53,6 +53,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
+#include <utility>
 #include <vector>
 
 // Vendored header last and under a diagnostic shield so its -Wall/-Wextra
@@ -77,6 +79,10 @@
 #if defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
+
+// Counted export (VendoredExporters.hpp). Included after the vendored shield so
+// the vendored bvh headers are still the first thing parsed in this TU.
+#include "nosp/spatial/VendoredExporters.hpp"
 
 namespace nosp::spatial {
 namespace {
@@ -390,6 +396,142 @@ const char* BVHIndex::Name() const noexcept {
 
 void BVHIndex::SetQueryGenerationForTest(std::uint32_t generation) noexcept {
     if (state_) state_->gen = generation;
+}
+
+} // namespace nosp::spatial
+
+// ---------------------------------------------------------------------------
+// Counted export: madmann91/bvh node set -> CountedTree
+// (plan_per_view_structure_selection.md Stage 2 Item 2)
+//
+// Translation only. Node boxes are the library's own float bounds copied
+// exactly; leaf primitive sets are the library's prim_ids mapped to caller-space
+// object ids (BVHIndex::Build keeps the caller's order, so prim_ids are indices
+// into the boxes passed to Build). bvh v2 stores no split axis, so axis stays 0.
+// Children of each inner node are allocated as an adjacent pair when the parent
+// is emitted, which is the layout ValidateCountedTree requires (child index is
+// always greater than its parent's index).
+// ---------------------------------------------------------------------------
+
+namespace nosp::spatial {
+namespace {
+
+[[nodiscard]] ExportResult ExportOk() {
+    return ExportResult{ ExportStatus::Ok, {} };
+}
+
+[[nodiscard]] ExportResult ExportUncounted(std::string reason) {
+    return ExportResult{ ExportStatus::Uncounted, std::move(reason) };
+}
+
+} // namespace
+
+ExportResult ExportBvhIndex(const BVHIndex& index, CountedTree& out) {
+    out.nodes.clear();
+    out.primIndices.clear();
+    out.maxChildren = 0;
+    out.maxDepth = 0;
+
+    const detail::BvhState* st = index.state_.get();
+    if (st == nullptr) {
+        return ExportUncounted("BVHIndex has no build; call Build() before exporting");
+    }
+    const std::vector<NodeT>& src = st->bvh.nodes;
+    const std::vector<std::size_t>& primIds = st->bvh.prim_ids;
+    if (src.empty()) {
+        return ExportUncounted("BVHIndex build produced no nodes; nothing to traverse");
+    }
+    if (!st->unplaced.empty()) {
+        return ExportUncounted(
+            std::to_string(st->unplaced.size()) +
+            " object(s) have NaN or infinite boxes and are not placed in the bvh structure; "
+            "a counted tree must reach every object");
+    }
+    const std::size_t objectCount = st->boxes.size();
+    if (primIds.size() != objectCount) {
+        return ExportUncounted("bvh primitive list does not match the object count");
+    }
+
+    // Explicit-stack walk from the root. Each entry names a library node and the
+    // already-allocated slot it is written to, plus its depth (root = 1, matching
+    // the counting convention of ValidateCountedTree / MeasureDepth).
+    struct Work {
+        std::size_t src;
+        std::size_t dst;
+        std::uint32_t depth;
+    };
+    std::vector<Work> stack;
+    out.nodes.resize(1);
+    stack.push_back(Work{ 0, 0, 1u });
+
+    std::uint32_t deepest = 0;
+    while (!stack.empty()) {
+        const Work work = stack.back();
+        stack.pop_back();
+        deepest = std::max(deepest, work.depth);
+
+        const NodeT& node = src[work.src];
+        out.nodes[work.dst].box = FromBvhBox(node.get_bbox());
+        out.nodes[work.dst].axis = 0;
+        out.nodes[work.dst].pad = 0;
+
+        const NodeT::Index idx = node.index;
+        const std::size_t first = static_cast<std::size_t>(idx.first_id());
+        if (node.is_leaf()) {
+            const std::size_t count = static_cast<std::size_t>(idx.prim_count());
+            if (first + count > primIds.size()) {
+                out = CountedTree{};
+                return ExportUncounted("malformed bvh: leaf primitive range past prim_ids");
+            }
+            const std::size_t primBegin = out.primIndices.size();
+            for (std::size_t k = 0; k < count; ++k) {
+                const std::size_t id = primIds[first + k];
+                if (id >= objectCount) {
+                    out = CountedTree{};
+                    return ExportUncounted("malformed bvh: leaf references an object id out of range");
+                }
+                out.primIndices.push_back(static_cast<std::uint32_t>(id));
+            }
+            CountedNode& dst = out.nodes[work.dst];
+            dst.childCount = 0;
+            dst.firstChild = 0;
+            dst.firstPrim = static_cast<std::uint32_t>(primBegin);
+            dst.primCount = static_cast<std::uint32_t>(count);
+        } else {
+            if (first + 1 >= src.size()) {
+                out = CountedTree{};
+                return ExportUncounted("malformed bvh: inner node child range past nodes");
+            }
+            const std::size_t firstChild = out.nodes.size();
+            out.nodes.resize(firstChild + 2);
+            CountedNode& dst = out.nodes[work.dst];
+            dst.childCount = 2;
+            dst.firstChild = static_cast<std::uint32_t>(firstChild);
+            dst.firstPrim = 0;
+            dst.primCount = 0;
+            stack.push_back(Work{ first, firstChild, work.depth + 1u });
+            stack.push_back(Work{ first + 1, firstChild + 1, work.depth + 1u });
+        }
+    }
+
+    out.maxChildren = 2;
+    out.maxDepth = deepest;
+    return ExportOk();
+}
+
+ExportResult BuildCountedBvhIndex(const ExportInputs& in, CountedTree& out) {
+    if (in.objectBoxes.empty()) {
+        return ExportUncounted("no objects; nothing for the bvh builder to partition");
+    }
+    PartitionConfig cfg{};
+    cfg.bucketSize = in.bucketSize;
+    cfg.maxDepth = in.maxDepth;
+    cfg.binCount = in.binCount;
+    cfg.traversalCost = in.traversalCost;
+    cfg.intersectionCost = in.intersectionCost;
+    BVHIndex index(cfg);
+    index.Build(in.objectBoxes);
+    return ExportBvhIndex(index, out);
 }
 
 } // namespace nosp::spatial

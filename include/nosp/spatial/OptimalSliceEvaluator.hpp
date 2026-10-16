@@ -110,6 +110,11 @@ struct EvaluationResult {
 
     /// Full evaluation results per registered split family
     std::vector<FamilyResult> familyResults;
+
+    /// Axis candidates submitted to the scorer (knn-warm-start-split-search):
+    /// 3 * (stepCount + 1) for the full sweep, the mask's set-entry count for
+    /// EvaluateMasked. Degenerate rejections still count as evaluated.
+    std::uint32_t evaluatedCount = 0;
 };
 
 /// Configuration for optimal slice evaluation sweeps.
@@ -195,6 +200,27 @@ public:
         std::span<RayHit> scratchHits,
         std::span<std::uint32_t> scratchIndices,
         BuildArena& arena,
+        const EvaluatorConfig& config = {});
+
+    /// Masked axis sweep (knn-warm-start-split-search, plan section 4.3): scores
+    /// only the axis candidates c with mask[c] != 0 through the same scorer and
+    /// the same winner / tie / topK rules as EvaluateViewpointWithCachedRays.
+    /// Unscored entries of costVector stay +inf; evaluatedCount is the number of
+    /// set entries. Entries beyond mask.size() are unscored, so an empty mask
+    /// scores nothing (evaluatedCount 0, all +inf, bestSplit invalid).
+    /// With every entry set, sahCost, costVector, bestSplit, headroomPct,
+    /// nearTie, topK and evaluatedCount are bit-identical to
+    /// EvaluateViewpointWithCachedRays. The view-depth family is NOT swept:
+    /// its fields keep their defaults and familyResults holds the axis family only.
+    [[nodiscard]] static EvaluationResult EvaluateMasked(
+        std::span<const Triangle> tris,
+        const Camera3D& camera,
+        const BoundingBox& sceneBounds,
+        std::span<const Ray> cachedRays,
+        std::span<RayHit> scratchHits,
+        std::span<std::uint32_t> scratchIndices,
+        BuildArena& arena,
+        std::span<const std::uint8_t> mask,
         const EvaluatorConfig& config = {});
 
     /// Evaluate candidate split families using the single shared scorer.

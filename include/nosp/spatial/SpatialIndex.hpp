@@ -10,6 +10,8 @@
 namespace nosp::spatial {
 
 struct PartitionConfig; // defined in PartitionConfigSchema.hpp (ctors take it by const&)
+struct ExportResult;    // StructureExporters.hpp — read-only structure exports (friends below)
+struct CountedTree;     // CountedTree.hpp
 
 struct FrustumPlane {
     Vector3 normal;
@@ -172,6 +174,10 @@ private:
     /// see detail::UniformGridState. Keeping all scratch behind Build() is
     /// what makes Query() allocation-free (todo `zero-alloc-query-test`).
     std::shared_ptr<detail::UniformGridState> state_;
+
+    /// Read-only: the built cell size (GridDdaTraversal.hpp, defined in
+    /// UniformGridIndex.cpp); 0 before the first Build().
+    friend float BackendGridCellSize(const UniformGridIndex& index) noexcept;
 };
 
 /// Box octree over attcs/OrthoTree. Query traverses with the shared plane
@@ -240,6 +246,9 @@ private:
     std::size_t binCount_ = 16;         ///< PartitionConfig::binCount default
     float traversalCost_ = 1.0f;        ///< PartitionConfig::traversalCost default
     float intersectionCost_ = 1.2f;     ///< PartitionConfig::intersectionCost default
+
+    /// Read-only node export (VendoredExporters.hpp, defined in BVHIndex.cpp).
+    friend ExportResult ExportBvhIndex(const BVHIndex& index, CountedTree& out);
 };
 
 } // namespace nosp::spatial

@@ -1,0 +1,48 @@
+# Idea 28 gate configuration -- STATUS: PROPOSED (plan_knn_warm_start_split_search.md Stage 0 Item 1).
+# The gate text and GATE_SPEC in scripts/run_flow.py are the values the flow enforces; this file
+# mirrors them for review and does not drive the flow. The freeze awaits owner confirmation; the
+# thresholds never move after a full result is seen (PLAYGROUND_RULES.md rule 4).
+status: proposed            # Stage 0 knn-ws-gate-freeze: PROPOSED, owner confirmation pending
+
+gate: "for every seed x split, the 3-NN window at the frozen W evaluates <= 15 % of candidates on average, keeps rho >= 0.97 on >= 95 % of non-flat held-out poses, beats global-top-m at the same budget by >= 10 pp, and the masked C++ labeller is >= 4x faster (p50 wall time per pose) than the full sweep"
+
+quantifier: every           # GateSpec.quantifier
+unit: seed x split          # GateSpec.unit
+min_units: 6                # GateSpec.min_units (3 seeds x 2 splits, full)
+quantifier_phrase: "for every seed x split"
+
+criteria:
+  mean_evaluated_frac: "<= 0.15"   # mean evaluated / 153 of the masked window arm (masked_cpp)
+  pass_nonflat_frac: ">= 0.95"     # rho >= 0.97 on non-flat held-out poses (masked_cpp pass column)
+  beats_global_pp: ">= 10.0"       # 100 * (pass_nonflat window - pass_nonflat global-top-m at M)
+  speedup_p50: ">= 4.0"            # p50(t_full_us) / p50(t_masked_us)
+baseline: global-top-m at equal budget
+baseline_nested: false
+model_scored: false
+
+window:
+  k: 3                       # k of the gate (masked_cpp --k 3)
+  half_width: frozen         # W = smallest grid value with >= 95 % training-fold LOO non-flat share (freeze_w.json)
+  grid_half_width: [1, 2, 3, 5, 8, 10]
+  grid_k: [1, 3, 5]
+  freeze_target: 0.95
+  freeze_rule: "min over seeds of training-fold LOO non-flat rho>=0.97 share >= 0.95"
+
+data:
+  views: 1000
+  rays: 64
+  shells_full: "0.4,1,4"          # multi-shell, primary (D5)
+  seeds_full: [1337, 7331, 9101]
+  seeds_quick: [1337]             # quick = cached single-radius v1000 (never a verdict)
+  holdout: "id % 10 == 0 (interleaved)"
+  cap: "poses within 30 deg of axis (0,0,1) are the queries, excluded from the index (full only; --holdout-cap). Replaces the void held_out_seed split (owner decision 2026-10-16)"
+
+verdict_inputs:
+  eps_flat: 0.005
+  retention: 0.97
+  flat_rule: "ComputeRetentionVerdict (src/spatial/PlaneRetentionProbe.cpp): flat when headroom/sah < eps_flat; flat pass = cost <= cOpt (1 + eps_flat)"
+  non_flat_reporting: "all-view numbers reported beside non-flat (D4)"
+
+timing:
+  repetitions: 3
+  statistic: "p50 and p95 per pose, nearest rank"

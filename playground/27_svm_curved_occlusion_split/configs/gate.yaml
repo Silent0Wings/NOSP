@@ -3,6 +3,7 @@
 # confirmation; thresholds never move after a full result is seen (PLAYGROUND_RULES.md rule 4).
 # The values the flow enforces are the constants at the top of scripts/run_flow.py; this file
 # mirrors them for review and carries the owner's phase switches.
+# Decision O1 (2026-10-16): the flow verdict is decided by G2c alone (10_summary); U2-U4 gates are context only.
 status: proposed
 budget_B: 0.0025            # pixel budget (fraction of covered pixels); idea 19's proposed B
 p95_cap: 0.02
@@ -10,7 +11,7 @@ p99_cap: 0.05
 sff_floor: 0.15             # median S_ff floor (G1c, G2c-2)
 g1c_delta_pp: 10            # curved per-view fit minus planar oracle, median, percentage points
 g3c_pre_auc: 0.90           # U3 prerequisite: held-out ROC-AUC of f (owned by U3)
-gu3_margin_pp: 5            # owned by U3
+gu3_oracle_capture_min: 0.5  # owned by U3; decision A3 2026-10-16, PROPOSED: curved margin / oracle margin on W_cold and W_jump
 gu4_violation_max: 0.001    # owned by U4
 gu4_query_ratio_max: 0.25   # owned by U4
 required_meshes: bunny, dragon_res4

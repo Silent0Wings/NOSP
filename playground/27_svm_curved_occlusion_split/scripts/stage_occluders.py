@@ -16,12 +16,16 @@ the exact ID-buffer raster, every frame diffed against the full render), and
 serialised, AC power recorded). This module only turns those reports into G-U3
 rows; it never computes a number itself (PLAYGROUND_RULES rule 9).
 
-G-U3 (plan_svm_curved_occlusion_split.md Stage 0), on EVERY mesh:
-  * P = 0 on 100 % of frames (lossy_frames == 0, exact);
-  * W_cold and W_jump: median E(curved) >= max(median E(depth), median E(planar)) + 0.05;
+G-U3 (plan_svm_curved_occlusion_split.md Stage 0), on every mesh:
+  * on every mesh, P = 0 on 100 % of frames (lossy_frames == 0, exact);
+  * W_cold and W_jump (decision A3, 2026-10-16, PROPOSED): the curved margin captures
+    >= 0.5 of the oracle margin, capture = curved margin / oracle margin, where
+    curved margin = median E(curved) - max(median E(depth), median E(planar)) and
+    oracle margin = median E(oracle) - the same max. An oracle margin <= 0 (or missing)
+    leaves the row NOT_REACHED: nothing to capture;
   * W_ring: median E(hybrid) >= median E(temporal) - 0.01;
   * GPU (primary dragon_res1, AC power): temporal - curved or temporal - hybrid
-    frame time on W_jump, bootstrap 95 % CI entirely above 0.
+    frame time on W_jump, bootstrap 95 % CI entirely above 0 (on every mesh, the single pre-registered primary mesh, the 95 % CI of the W_jump saving lies above 0).
 
 Prerequisite (plan §5 phase map): G3c-pre, the field's held-out ROC-AUC >= 0.90,
 reported by U1's eval stage. U3 does NOT depend on G1c. When G3c-pre is FAIL the
@@ -34,6 +38,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -49,24 +54,32 @@ OWNER = "svm-curved-occlusion-split (U1 CLI + U3 occluders mode)"
 GPU_PRIMARY = "dragon_res1"
 COUNT_MESHES = "bunny,dragon_res4"
 
+# Decision A3 (2026-10-16, PROPOSED): mirrors gate.yaml gu3_oracle_capture_min.
+GU3_CAPTURE_MIN = 0.5
+_GU3_LOSSLESS = Criterion("lossy_frames", "==", 0)
+_GU3_RING = Criterion("hybrid_minus_temporal_W_ring", ">=", -0.01)
+_GU3_CAPTURE = (Criterion("capture_W_cold", ">=", GU3_CAPTURE_MIN),
+                Criterion("capture_W_jump", ">=", GU3_CAPTURE_MIN))
+
 GU3_COUNTS_SPEC = GateSpec(
     quantifier="every", unit="mesh",
-    criteria=(Criterion("lossy_frames", "==", 0),
-              Criterion("curved_margin_W_cold", ">=", 0.05),
-              Criterion("curved_margin_W_jump", ">=", 0.05),
-              Criterion("hybrid_minus_temporal_W_ring", ">=", -0.01)),
+    criteria=(_GU3_LOSSLESS, *_GU3_CAPTURE, _GU3_RING),
     quantifier_phrase="on every mesh, P = 0 on 100 % of frames",
     baseline="depth heuristic and constant planar cut (tuned on training-region val views); "
-             "temporal two-phase occluders on W_ring",
+             "temporal two-phase occluders on W_ring; the oracle sets the margin ceiling",
     min_seeds_full=1,
     notes="E = visible clusters / drawn clusters; curved margin = median E(curved) - "
-          "max(median E(depth), median E(planar))")
+          "max(median E(depth), median E(planar)); oracle margin = the same with median E(oracle); "
+          "capture = curved margin / oracle margin (NOT_REACHED when the oracle margin is <= 0)")
+
+# The hard criteria alone: a lossy frame or a ring regression is a FAIL whatever the margins say.
+GU3_HARD_SPEC = replace(GU3_COUNTS_SPEC, criteria=(_GU3_LOSSLESS, _GU3_RING))
 
 GU3_GPU_SPEC = GateSpec(
     quantifier="every", unit="mesh",
     criteria=(Criterion("saved_ci95_low_ms", ">", 0.0),
               Criterion("ac_power", "==", 1)),
-    quantifier_phrase="on the primary workload, the 95 % CI of the W_jump saving lies above 0",
+    quantifier_phrase="on every mesh, the single pre-registered primary mesh, the 95 % CI of the W_jump saving lies above 0",
     required_units=(GPU_PRIMARY,),
     baseline="two-pass with temporal (previous-frame) occluders", min_seeds_full=1)
 
@@ -91,11 +104,20 @@ def _field_for(ctx: Context, mesh: str) -> str:
                      "(ctx.out['field_dir'] with <mesh>.nospfield); U1b has not produced them")
 
 
+def _json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise fc.StepFailed(f"cannot read {path}: {exc}") from exc
+
+
 def _prerequisite(ctx: Context) -> str | None:
-    """None when G3c-pre allows U3, else the reason it is not reached."""
+    """None only when G3c-pre is PASS, else the reason it is not reached (absent counts as not PASS)."""
     pre = ctx.out.get("g3c_pre")
-    if isinstance(pre, dict) and pre.get("verdict") == "FAIL":
-        return f"G3c-pre FAIL (field AUC < 0.90): {pre.get('detail', '')}"
+    verdict = pre.get("verdict") if isinstance(pre, dict) else None
+    if verdict != "PASS":
+        detail = pre.get("detail", "") if isinstance(pre, dict) else "not measured"
+        return f"G3c-pre {verdict or 'NOT_REACHED'}: {detail}"
     return None
 
 
@@ -111,14 +133,27 @@ def _count_row(mesh: str, summary: Dict[str, Any]) -> Dict[str, Any]:
     row: Dict[str, Any] = {"unit": mesh, "lossy_frames": summary.get("lossy_frames"),
                            "raster_failures": summary.get("raster_failures"),
                            "tool_gate": summary.get("gate_g_u3_counts")}
+    not_gradable: List[str] = []
     for w in ("W_cold", "W_jump"):
         a = arms.get(w, {})
         curved, depth, planar = _median(a.get("curved")), _median(a.get("depth_heuristic")), _median(a.get("planar"))
         best = max(x for x in (depth, planar) if x is not None) if (depth is not None or planar is not None) else None
         row[f"curved_margin_{w}"] = curved - best if curved is not None and best is not None else None
-        # Context (never gated): the oracle's margin is the ceiling any source can reach.
+        # Context (never gated, but it sets the gate): the oracle's margin is the ceiling any source can reach.
         oracle = _median(a.get("oracle"))
         row[f"oracle_margin_{w}"] = oracle - best if oracle is not None and best is not None else None
+        # Decision A3: the gated quantity is the capture share, not a fixed margin.
+        cm, om = row[f"curved_margin_{w}"], row[f"oracle_margin_{w}"]
+        row[f"capture_{w}"] = None
+        if cm is None:
+            not_gradable.append(f"{w}: curved margin missing")
+        elif om is None:
+            not_gradable.append(f"{w}: oracle margin missing: nothing to capture")
+        elif om <= 0:
+            not_gradable.append(f"{w}: oracle margin <= 0: nothing to capture")
+        else:
+            row[f"capture_{w}"] = cm / om
+    row["capture_not_gradable"] = "; ".join(not_gradable) or None
     ring = arms.get("W_ring", {})
     hybrid, temporal = _median(ring.get("hybrid_temporal_curved")), _median(ring.get("temporal"))
     row["hybrid_minus_temporal_W_ring"] = hybrid - temporal if hybrid is not None and temporal is not None else None
@@ -129,12 +164,19 @@ def _count_row(mesh: str, summary: Dict[str, Any]) -> Dict[str, Any]:
     return row
 
 
+def _exe(ctx: Context) -> Path:
+    """The binary run_flow.exe() resolved (NOSP_SVM_SURFACE_EXE, else build/bin), published by the phase."""
+    if ctx.out.get("svm_exe"):
+        return Path(ctx.out["svm_exe"])
+    return S.require_binary(TOOL, OWNER)
+
+
 def occluders_stage(name: str = "occluders") -> Stage:
     def fn(ctx: Context):
         reason = _prerequisite(ctx)
         if reason:
             return {"gu3_counts": {"verdict": "NOT_REACHED", "detail": reason}, "gu3_rows": []}
-        exe = S.require_binary(TOOL, OWNER)
+        exe = _exe(ctx)
         meshes = [m for m in str(ctx.p.get("occluder_meshes", COUNT_MESHES)).split(",") if m]
         rows: List[Dict[str, Any]] = []
         reports: Dict[str, str] = {}
@@ -151,16 +193,29 @@ def occluders_stage(name: str = "occluders") -> Stage:
             path = out / "occluders_summary.json"
             if not path.is_file():
                 raise Incomplete(f"{TOOL} occluders wrote no occluders_summary.json for {mesh}")
-            summary = json.loads(path.read_text(encoding="utf-8"))
+            summary = _json(path)
             rows.append(_count_row(mesh, summary))
             reports[mesh] = str(path)
             tuned[mesh] = summary.get("tuning", {})
         expected = len(meshes)
+        hard = GU3_HARD_SPEC.evaluate(rows, expected=expected)
         result = GU3_COUNTS_SPEC.evaluate(rows, expected=expected)
-        verdict = "NOT_REACHED" if ctx.mode == "quick" else result.verdict
-        return {"gu3_rows": rows, "gu3_reports": reports, "gu3_tuning": tuned,
-                "gu3_counts": {"verdict": verdict, "detail": result.detail}}
-    return Stage(name, fn, "G-U3 counts: lossless two-pass; curved occluders beat depth/planar by 5 pp E")
+        ungradable = [f"{r['unit']}: {r['capture_not_gradable']}" for r in rows if r.get("capture_not_gradable")]
+        if hard.verdict == "FAIL":
+            verdict, detail = "FAIL", hard.detail
+        elif ungradable:
+            # A row whose margin cannot be captured is not decided, never filled in (rule 9).
+            verdict, detail = "NOT_REACHED", "; ".join(ungradable)
+        else:
+            verdict, detail = result.verdict, result.detail
+        if ctx.mode == "quick":
+            # A smoke run checks the plumbing only; it is never a G-U3 measurement (rule 5).
+            counts = {"verdict": "NOT_REACHED", "detail": "quick mode: smoke only, never a G-U3 measurement"}
+        else:
+            counts = {"verdict": verdict, "detail": detail}
+        return {"gu3_rows": rows, "gu3_reports": reports, "gu3_tuning": tuned, "gu3_counts": counts}
+    return Stage(name, fn, "G-U3 counts: lossless two-pass; curved occluders capture >= 0.5 of the oracle margin "
+                           "over depth/planar on W_cold and W_jump")
 
 
 def bench_twopass_stage(name: str = "bench_twopass") -> Stage:
@@ -168,7 +223,7 @@ def bench_twopass_stage(name: str = "bench_twopass") -> Stage:
         reason = _prerequisite(ctx)
         if reason:
             return {"gu3_gpu": {"verdict": "NOT_REACHED", "detail": reason}}
-        exe = S.require_binary(TOOL, OWNER)
+        exe = _exe(ctx)
         mesh = str(ctx.p.get("twopass_mesh", GPU_PRIMARY))
         args = [exe, "bench_twopass", "--mesh", mesh, "--field", _field_for(ctx, mesh), "--out", ctx.stage_dir]
         # Tuned parameters come from the counts stage of the SAME mesh when it ran there.
@@ -183,7 +238,7 @@ def bench_twopass_stage(name: str = "bench_twopass") -> Stage:
         path = ctx.stage_dir / "bench_twopass_report.json"
         if not path.is_file():
             raise Incomplete(f"{TOOL} bench_twopass wrote no bench_twopass_report.json")
-        report = json.loads(path.read_text(encoding="utf-8"))
+        report = _json(path)
         curved = report.get("saved_temporal_minus_curved_W_jump", {})
         hybrid = report.get("saved_temporal_minus_hybrid_W_jump", {})
         lows = [v.get("ci95_low_ms") for v in (curved, hybrid) if isinstance(v.get("ci95_low_ms"), (int, float))]
@@ -191,7 +246,10 @@ def bench_twopass_stage(name: str = "bench_twopass") -> Stage:
                "ac_power": report.get("ac_power"),
                "image_mismatch": {k: v.get("gpu_image_mismatch_pixels") for k, v in report.get("arms", {}).items()}}
         result = GU3_GPU_SPEC.evaluate([row], expected=1)
-        verdict = "NOT_REACHED" if ctx.mode == "quick" else result.verdict
-        return {"gu3_gpu_row": row, "gu3_gpu_report": str(path),
-                "gu3_gpu": {"verdict": verdict, "detail": result.detail}}
+        if ctx.mode == "quick":
+            # A smoke run checks the plumbing only; it is never a G-U3 measurement (rule 5).
+            gpu = {"verdict": "NOT_REACHED", "detail": "quick mode: smoke only, never a G-U3 measurement"}
+        else:
+            gpu = {"verdict": result.verdict, "detail": result.detail}
+        return {"gu3_gpu_row": row, "gu3_gpu_report": str(path), "gu3_gpu": gpu}
     return Stage(name, fn, "G-U3 GPU: two-pass with curved/hybrid occluders beats temporal on W_jump (AC)")

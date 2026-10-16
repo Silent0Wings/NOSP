@@ -53,6 +53,7 @@
 #include "nosp/render/ScaleAwareEpsilons.hpp"
 #include <atomic>
 #include "nosp/spatial/PartitionConfigSchema.hpp"
+#include "nosp/spatial/GridDdaTraversal.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -365,6 +366,13 @@ const char* UniformGridIndex::Name() const noexcept {
 
 void UniformGridIndex::SetQueryGenerationForTest(std::uint32_t generation) noexcept {
     if (state_) state_->gen = generation;
+}
+
+float BackendGridCellSize(const UniformGridIndex& index) noexcept {
+    // Friend of UniformGridIndex (SpatialIndex.hpp): the cell size Build()
+    // stored in the grid config, the same value DefaultGridCellSize replicates.
+    if (!index.state_) return 0.0f;
+    return index.state_->grid.config().cell_size[0];
 }
 
 } // namespace nosp::spatial

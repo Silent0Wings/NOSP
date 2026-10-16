@@ -51,6 +51,134 @@ bool ScorePlaneOnRays(std::span<const Triangle> tris,
     return true;
 }
 
+/// Scores one family's generated candidates into `famRes` (costs / boxTests /
+/// triTests already sized to candidates.size() and set to +inf / 0). When
+/// `masked` is true only candidates k < mask.size() with mask[k] != 0 are
+/// scored; the rest stay +inf and are not counted as degenerate. Shared by
+/// EvaluateFamilies (unmasked) and EvaluateMasked so both run one loop.
+/// Returns the number of candidates submitted (degenerate ones included).
+std::uint32_t ScoreFamilyCandidates(std::span<const FamilyCandidate> candidates,
+                                    bool masked,
+                                    std::span<const std::uint8_t> mask,
+                                    std::span<const Triangle> tris,
+                                    std::span<const Ray> cachedRays,
+                                    std::span<RayHit> scratchHits,
+                                    std::span<std::uint32_t> scratchIndices,
+                                    BuildArena& arena,
+                                    const EvaluatorConfig& config,
+                                    const camera::ViewpointProfilerConfig& profCfg,
+                                    FamilyResult& famRes) {
+    std::uint32_t submitted = 0;
+    const auto count = static_cast<std::uint32_t>(candidates.size());
+    for (std::uint32_t k = 0; k < count; ++k) {
+        if (masked && (k >= mask.size() || mask[k] == 0)) {
+            continue;
+        }
+        ++submitted;
+        const auto& cand = candidates[k];
+        if (cand.degenerate) {
+            famRes.degenerateCount++;
+            continue;
+        }
+
+        camera::ViewpointMetrics metrics;
+        SplitReject reject = SplitReject::None;
+        if (!ScorePlaneOnRays(tris, cand.plane, cachedRays, scratchHits, scratchIndices,
+                              arena, config, profCfg, metrics, reject)) {
+            if (reject == SplitReject::LeftEmpty || reject == SplitReject::RightEmpty) {
+                famRes.degenerateCount++;
+            }
+            continue;
+        }
+
+        const float cost = static_cast<float>(metrics.primaryCost);
+        famRes.costs[k] = cost;
+        famRes.boxTests[k] = metrics.boxTests;
+        famRes.triTests[k] = metrics.triTests;
+
+        // Strict less-than: first minimum wins
+        if (std::isfinite(cost) && cost < famRes.bestCost) {
+            famRes.bestCost = cost;
+            famRes.bestIndex = k;
+            famRes.bestBoxTests = metrics.boxTests;
+            famRes.bestTriTests = metrics.triTests;
+            famRes.bestParams = cand.params;
+            famRes.valid = true;
+        }
+    }
+    return submitted;
+}
+
+/// Axis-family winner rules shared by EvaluateViewpointWithCachedRays and
+/// EvaluateMasked: costVector, bestSplit (deterministic tie-break), headroomPct,
+/// nearTie and topK, all derived from `axisFam` alone.
+void FinalizeAxisResult(const FamilyResult& axisFam, const EvaluatorConfig& config,
+                        EvaluationResult& result) {
+    result.costVector = axisFam.costs;
+
+    auto candidates = OptimalSliceEvaluator::GenerateCandidateGrid(config.stepCount);
+    std::vector<CandidateSplit> validCandidates;
+    validCandidates.reserve(candidates.size());
+
+    for (std::size_t i = 0; i < candidates.size() && i < axisFam.costs.size(); ++i) {
+        if (std::isfinite(axisFam.costs[i])) {
+            auto cand = candidates[i];
+            cand.cost = axisFam.costs[i];
+            cand.boxTests = axisFam.boxTests[i];
+            cand.triTests = axisFam.triTests[i];
+            cand.valid = true;
+            validCandidates.push_back(cand);
+        }
+    }
+
+    // Deterministic comparator: cost ascending -> lowest axis -> lowest offset
+    auto tieBreakComparator = [](const CandidateSplit& a, const CandidateSplit& b) {
+        constexpr float kEps = 1e-4f;
+        if (std::abs(a.cost - b.cost) > kEps) {
+            return a.cost < b.cost;
+        }
+        if (a.axis != b.axis) {
+            return a.axis < b.axis;
+        }
+        return a.offset < b.offset;
+    };
+
+    if (validCandidates.empty()) {
+        result.bestSplit = candidates.empty() ? CandidateSplit{} : candidates[0];
+        result.headroomPct = 0.0f;
+        result.nearTie = false;
+        return;
+    }
+
+    std::sort(validCandidates.begin(), validCandidates.end(), tieBreakComparator);
+
+    result.bestSplit = validCandidates[0];
+
+    // Compute headroom delta over default SAH baseline
+    if (result.sahCost > 0.0f && std::isfinite(result.bestSplit.cost)) {
+        result.headroomPct = ((result.sahCost - result.bestSplit.cost) / result.sahCost) * 100.0f;
+    } else {
+        result.headroomPct = 0.0f;
+    }
+
+    // Near-tie detection: check if 2nd best candidate cost is within 1% of best
+    if (validCandidates.size() >= 2) {
+        const float bestCost = validCandidates[0].cost;
+        const float secondCost = validCandidates[1].cost;
+        if (bestCost > 0.0f && ((secondCost - bestCost) / bestCost) <= 0.01f) {
+            result.nearTie = true;
+        } else {
+            result.nearTie = false;
+        }
+    } else {
+        result.nearTie = false;
+    }
+
+    // Populate top-K candidates
+    const std::size_t k = std::min<std::size_t>(validCandidates.size(), config.topKCount);
+    result.topK.assign(validCandidates.begin(), validCandidates.begin() + k);
+}
+
 } // namespace
 
 std::vector<CandidateSplit> OptimalSliceEvaluator::GenerateCandidateGrid(std::uint32_t stepCount) {
@@ -250,38 +378,8 @@ std::vector<FamilyResult> OptimalSliceEvaluator::EvaluateFamilies(
         candidates.resize(count);
         fam->Generate(ctx, candidates);
 
-        for (std::uint32_t k = 0; k < count; ++k) {
-            const auto& cand = candidates[k];
-            if (cand.degenerate) {
-                famRes.degenerateCount++;
-                continue;
-            }
-
-            camera::ViewpointMetrics metrics;
-            SplitReject reject = SplitReject::None;
-            if (!ScorePlaneOnRays(tris, cand.plane, cachedRays, scratchHits, scratchIndices,
-                                  arena, config, profCfg, metrics, reject)) {
-                if (reject == SplitReject::LeftEmpty || reject == SplitReject::RightEmpty) {
-                    famRes.degenerateCount++;
-                }
-                continue;
-            }
-
-            const float cost = static_cast<float>(metrics.primaryCost);
-            famRes.costs[k] = cost;
-            famRes.boxTests[k] = metrics.boxTests;
-            famRes.triTests[k] = metrics.triTests;
-
-            // Strict less-than: first minimum wins
-            if (std::isfinite(cost) && cost < famRes.bestCost) {
-                famRes.bestCost = cost;
-                famRes.bestIndex = k;
-                famRes.bestBoxTests = metrics.boxTests;
-                famRes.bestTriTests = metrics.triTests;
-                famRes.bestParams = cand.params;
-                famRes.valid = true;
-            }
-        }
+        ScoreFamilyCandidates(candidates, /*masked=*/false, {}, tris, cachedRays, scratchHits,
+                              scratchIndices, arena, config, profCfg, famRes);
 
         // Headroom = percent of unconstrained SAH this family's best candidate
         // saves, from the SAME pass and the SAME sahCost for every family, so
@@ -332,22 +430,7 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
 
     // Family 0: Axis-aligned family
     const auto& axisFam = famResults[0];
-    result.costVector = axisFam.costs;
-
-    auto candidates = GenerateCandidateGrid(config.stepCount);
-    std::vector<CandidateSplit> validCandidates;
-    validCandidates.reserve(candidates.size());
-
-    for (std::size_t i = 0; i < candidates.size() && i < axisFam.costs.size(); ++i) {
-        if (std::isfinite(axisFam.costs[i])) {
-            auto cand = candidates[i];
-            cand.cost = axisFam.costs[i];
-            cand.boxTests = axisFam.boxTests[i];
-            cand.triTests = axisFam.triTests[i];
-            cand.valid = true;
-            validCandidates.push_back(cand);
-        }
-    }
+    result.evaluatedCount = static_cast<std::uint32_t>(axisFam.costs.size());
 
     // Family 1: View-aligned depth family
     result.viewDepthCostVector.assign(config.viewDepthSteps, std::numeric_limits<float>::infinity());
@@ -363,53 +446,71 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
         result.viewDepthHeadroomPct = depthFam.headroomPct;
     }
 
-    // Deterministic comparator: cost ascending -> lowest axis -> lowest offset
-    auto tieBreakComparator = [](const CandidateSplit& a, const CandidateSplit& b) {
-        constexpr float kEps = 1e-4f;
-        if (std::abs(a.cost - b.cost) > kEps) {
-            return a.cost < b.cost;
-        }
-        if (a.axis != b.axis) {
-            return a.axis < b.axis;
-        }
-        return a.offset < b.offset;
+    FinalizeAxisResult(axisFam, config, result);
+    return result;
+}
+
+EvaluationResult OptimalSliceEvaluator::EvaluateMasked(
+    std::span<const Triangle> tris,
+    const Camera3D& camera,
+    const BoundingBox& sceneBounds,
+    std::span<const Ray> cachedRays,
+    std::span<RayHit> scratchHits,
+    std::span<std::uint32_t> scratchIndices,
+    BuildArena& arena,
+    std::span<const std::uint8_t> mask,
+    const EvaluatorConfig& config) {
+
+    EvaluationResult result{};
+    if (tris.empty() || cachedRays.empty()) return result;
+
+#ifndef NDEBUG // Same coherence contract as EvaluateViewpointWithCachedRays.
+    assert((cachedRays.size() != std::size_t(config.rayGridResolution) * config.rayGridResolution ||
+            IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio)) && "Camera pose and cached ray grid are not coherent!");
+#endif
+
+    result.sahCost = ScoreDefaultSah(tris, cachedRays, scratchHits, arena, config);
+
+    // The axis family exactly as SplitFamilyRegistry::CreateDefault registers it,
+    // generated and scored by the same helper EvaluateFamilies runs, so a full
+    // mask reproduces its costs bit for bit.
+    const AxisFamily axis(config.stepCount);
+    const FamilyContext ctx{
+        .camera = camera,
+        .sceneBounds = sceneBounds,
+        .tris = tris,
+        .pca = nullptr,
+        .minTriangleRatio = config.minTriangleRatio,
     };
+    const std::uint32_t count = axis.CandidateCount();
 
-    if (validCandidates.empty()) {
-        result.bestSplit = candidates.empty() ? CandidateSplit{} : candidates[0];
-        result.headroomPct = 0.0f;
-        result.nearTie = false;
-        return result;
+    FamilyResult famRes{};
+    famRes.familyId = axis.Id();
+    famRes.familyName = axis.Name();
+    famRes.costs.assign(count, std::numeric_limits<float>::infinity());
+    famRes.boxTests.assign(count, 0);
+    famRes.triTests.assign(count, 0);
+    famRes.bestCost = std::numeric_limits<float>::infinity();
+
+    camera::ViewpointProfilerConfig profCfg;
+    profCfg.gridResolution = config.rayGridResolution;
+    profCfg.aspectRatio = config.aspectRatio;
+    profCfg.ct = config.ct;
+    profCfg.ci = config.ci;
+
+    if (count > 0) {
+        std::vector<FamilyCandidate> candidates(count);
+        axis.Generate(ctx, candidates);
+        result.evaluatedCount = ScoreFamilyCandidates(candidates, /*masked=*/true, mask, tris, cachedRays,
+                                                      scratchHits, scratchIndices, arena, config, profCfg,
+                                                      famRes);
+    }
+    if (famRes.valid && result.sahCost > 0.0f) {
+        famRes.headroomPct = ((result.sahCost - famRes.bestCost) / result.sahCost) * 100.0f;
     }
 
-    std::sort(validCandidates.begin(), validCandidates.end(), tieBreakComparator);
-
-    result.bestSplit = validCandidates[0];
-
-    // Compute headroom delta over default SAH baseline
-    if (result.sahCost > 0.0f && std::isfinite(result.bestSplit.cost)) {
-        result.headroomPct = ((result.sahCost - result.bestSplit.cost) / result.sahCost) * 100.0f;
-    } else {
-        result.headroomPct = 0.0f;
-    }
-
-    // Near-tie detection: check if 2nd best candidate cost is within 1% of best
-    if (validCandidates.size() >= 2) {
-        const float bestCost = validCandidates[0].cost;
-        const float secondCost = validCandidates[1].cost;
-        if (bestCost > 0.0f && ((secondCost - bestCost) / bestCost) <= 0.01f) {
-            result.nearTie = true;
-        } else {
-            result.nearTie = false;
-        }
-    } else {
-        result.nearTie = false;
-    }
-
-    // Populate top-K candidates
-    const std::size_t k = std::min<std::size_t>(validCandidates.size(), config.topKCount);
-    result.topK.assign(validCandidates.begin(), validCandidates.begin() + k);
-
+    FinalizeAxisResult(famRes, config, result);
+    result.familyResults.push_back(std::move(famRes));
     return result;
 }
 

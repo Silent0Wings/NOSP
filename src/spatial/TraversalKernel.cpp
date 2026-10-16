@@ -9,24 +9,30 @@ float SlabTestInv(const BoundingBox& box, const Ray& ray, const Vector3& invDir,
     // IEEE-safe slab test using the precomputed reciprocal: a parallel axis
     // gives +-inf on both bounds, and the sign-based ordering below still
     // classifies correctly (no 0 * inf: only invDir multiplications occur).
+    // The slab order is chosen by the sign of invDir, not of direction: a
+    // direction component of -0.0f compares >= 0 but its reciprocal is -inf,
+    // and ordering by direction then made every such ray miss any box it does
+    // not straddle on that axis (found by the counted grid DDA oracle test,
+    // 2026-10-16). For every non-zero component the two signs agree, so results
+    // are bit-identical to before; only the signed-zero case changes.
     float enter, exit;
 
     const float bx0 = (box.min.x - ray.position.x) * invDir.x;
     const float bx1 = (box.max.x - ray.position.x) * invDir.x;
-    enter = (ray.direction.x >= 0.0f) ? bx0 : bx1;
-    exit  = (ray.direction.x >= 0.0f) ? bx1 : bx0;
+    enter = (invDir.x >= 0.0f) ? bx0 : bx1;
+    exit  = (invDir.x >= 0.0f) ? bx1 : bx0;
 
     const float by0 = (box.min.y - ray.position.y) * invDir.y;
     const float by1 = (box.max.y - ray.position.y) * invDir.y;
-    const float ey = (ray.direction.y >= 0.0f) ? by0 : by1;
-    const float xy = (ray.direction.y >= 0.0f) ? by1 : by0;
+    const float ey = (invDir.y >= 0.0f) ? by0 : by1;
+    const float xy = (invDir.y >= 0.0f) ? by1 : by0;
     if (ey > enter) enter = ey;
     if (xy < exit) exit = xy;
 
     const float bz0 = (box.min.z - ray.position.z) * invDir.z;
     const float bz1 = (box.max.z - ray.position.z) * invDir.z;
-    const float ez = (ray.direction.z >= 0.0f) ? bz0 : bz1;
-    const float xz = (ray.direction.z >= 0.0f) ? bz1 : bz0;
+    const float ez = (invDir.z >= 0.0f) ? bz0 : bz1;
+    const float xz = (invDir.z >= 0.0f) ? bz1 : bz0;
     if (ez > enter) enter = ez;
     if (xz < exit) exit = xz;
 

@@ -207,7 +207,7 @@ float SurfacePrunedQuery::Slack(std::span<const float> theta) const noexcept {
 
 void SurfacePrunedQuery::Query(const Frustum& frustum, Vector3 eye, std::span<const float> theta,
                                float tau, std::span<std::uint32_t> clustersOut,
-                               std::uint32_t& count, PrunedQueryStats& stats) const noexcept {
+                               std::uint32_t& count, CullQueryStats& stats) const noexcept {
     count = 0;
     stats = {};
     if (nodes_.empty() || theta.size() < CoeffCount() || clustersOut.size() < clusterBoxes_.size()) {
@@ -230,18 +230,19 @@ void SurfacePrunedQuery::Query(const Frustum& frustum, Vector3 eye, std::span<co
 
         if (!accepted) {
             const float f = RowValue(n, omega, theta);
-            ++stats.surfaceEvals;
+            ++stats.nodeEvals;
             if (bound_ == BoundKind::NodeDeviation) ++stats.boundEvals;
             const float bound = NodeHalfWidth(n, theta) + slack;
             if (f + bound < tau) {
                 ++stats.subtreesPruned;
-                if (node.count == 0) stats.clustersResolvedAbove += nodeClusters_[n];
+                if (node.count == 0) stats.unitsPrunedInternal += nodeClusters_[n];
+                else stats.unitsPrunedLeaf += nodeClusters_[n];
                 continue;
             }
             if (f - bound >= tau) {
                 accepted = true;
                 ++stats.subtreesAccepted;
-                if (node.count == 0) stats.clustersResolvedAbove += nodeClusters_[n];
+                if (node.count == 0) stats.unitsAcceptedInternal += nodeClusters_[n];
             }
         }
 
@@ -251,8 +252,11 @@ void SurfacePrunedQuery::Query(const Frustum& frustum, Vector3 eye, std::span<co
                 const std::uint32_t j = primIndices_[s];
                 if (!frustum.Intersects(clusterBoxes_[j])) continue;
                 if (!accepted) {
-                    ++stats.surfaceEvals;
-                    if (!(RowValue(clusterRow0 + j, omega, theta) >= tau)) continue;
+                    ++stats.unitEvals;
+                    if (!(RowValue(clusterRow0 + j, omega, theta) >= tau)) {
+                        ++stats.unitsPrunedAtUnit;
+                        continue;
+                    }
                 }
                 clustersOut[count++] = j;
             }
@@ -266,12 +270,12 @@ void SurfacePrunedQuery::Query(const Frustum& frustum, Vector3 eye, std::span<co
         stack[sp++] = (node.leftOrFirst + 1u) | flag;
         stack[sp++] = node.leftOrFirst | flag;
     }
-    stats.clustersOut = count;
+    stats.unitsOut = count;
 }
 
 void SurfacePrunedQuery::QueryMasked(const Frustum& frustum, std::span<const std::uint64_t> frontMask,
                                      std::span<std::uint32_t> clustersOut, std::uint32_t& count,
-                                     PrunedQueryStats& stats) const noexcept {
+                                     CullQueryStats& stats) const noexcept {
     count = 0;
     stats = {};
     if (nodes_.empty() || frontMask.size() < MaskWords() || clustersOut.size() < clusterBoxes_.size()) {
@@ -302,7 +306,7 @@ void SurfacePrunedQuery::QueryMasked(const Frustum& frustum, std::span<const std
         stack[sp++] = node.leftOrFirst + 1u;
         stack[sp++] = node.leftOrFirst;
     }
-    stats.clustersOut = count;
+    stats.unitsOut = count;
 }
 
 void SurfacePrunedQuery::EvaluateClustersFlat(Vector3 eye, std::span<const float> theta,

@@ -1,0 +1,10 @@
+{
+  "_comment": "Idea 33 gate thresholds (plan_gaussian_splat_view_culling.md §1.3). PROPOSED: the user may retune them before the first full run; after a full result is seen they do not move (PLAYGROUND_RULES.md rule 4).",
+  "status": "proposed",
+  "g1_min_reduction": 0.25,
+  "g2_psnr_db": 40.0,
+  "g2_min_view_fraction": 0.99,
+  "g2_psnr_floor_db": 35.0,
+  "g2_min_mean_eta": 0.70,
+  "g3_min_key_reduction": 0.15
+}

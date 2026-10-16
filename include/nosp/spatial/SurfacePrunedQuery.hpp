@@ -37,6 +37,7 @@
 // tables are built by the constructor; the output and f spans are caller-owned.
 
 #include "nosp/Core.hpp"
+#include "nosp/spatial/CullQueryStats.hpp"  // CullQueryStats (shared with U4)
 #include "nosp/spatial/SpatialIndex.hpp"    // Frustum
 #include "nosp/spatial/TraversalKernel.hpp" // FlatBVH, BvhNode
 
@@ -71,18 +72,6 @@ enum class BoundKind : std::uint8_t {
     /// |sinA_jk - sinA_nk| over the centroids j under node n (static, built once).
     /// One extra 2D dot product per node.
     NodeDeviation
-};
-
-/// Counters of one query. Deterministic: they depend only on the inputs.
-struct PrunedQueryStats {
-    std::uint32_t nodesVisited = 0;      ///< nodes popped (frustum test included)
-    std::uint32_t surfaceEvals = 0;      ///< row dot products (nodes + leaf clusters)
-    std::uint32_t subtreesPruned = 0;    ///< nodes whose whole subtree was dropped by the bound
-    std::uint32_t subtreesAccepted = 0;  ///< nodes whose whole subtree skipped surface tests
-    std::uint32_t clustersResolvedAbove = 0; ///< clusters decided by an INTERNAL node's bound
-    std::uint32_t clustersOut = 0;       ///< clusters written to the output span
-    std::uint32_t boundEvals = 0;        ///< extra node-bound dot products (NodeDeviation only)
-    std::uint32_t stackOverflows = 0;    ///< must stay 0 (a dropped subtree is a parity bug)
 };
 
 /// What the query needs from the conditional field, as plain data. Built once
@@ -139,15 +128,17 @@ public:
 
     /// Conservative pruned query (U2). Writes cluster ids (unordered) to
     /// \p clustersOut (size >= ClusterCount()) and their number to \p count.
+    /// Fills CullQueryStats (see CullQueryStats.hpp for each field's meaning).
     void Query(const Frustum& frustum, Vector3 eye, std::span<const float> theta, float tau,
                std::span<std::uint32_t> clustersOut, std::uint32_t& count,
-               PrunedQueryStats& stats) const noexcept;
+               CullQueryStats& stats) const noexcept;
 
     /// U2b: frustum traversal with a precomputed front bitset (bit j = cluster j
-    /// is on the front side). No field evaluation at runtime.
+    /// is on the front side). No field evaluation at runtime, so it fills only
+    /// nodesVisited, unitsOut and stackOverflows; every other field stays 0.
     void QueryMasked(const Frustum& frustum, std::span<const std::uint64_t> frontMask,
                      std::span<std::uint32_t> clustersOut, std::uint32_t& count,
-                     PrunedQueryStats& stats) const noexcept;
+                     CullQueryStats& stats) const noexcept;
 
     /// Flat reference: f of every cluster through the same row function.
     void EvaluateClustersFlat(Vector3 eye, std::span<const float> theta,
