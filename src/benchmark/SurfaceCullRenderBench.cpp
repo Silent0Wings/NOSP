@@ -26,6 +26,10 @@
 // G3c reads saved = median_b - median_d per trial: its median over trials and a
 // bootstrap 95 % CI (2000 resamples, fixed seed) of that median. AC power is
 // recorded; the stage refuses a G3c decision without it.
+// DECISION A2 (2026-10-16, PROPOSED): the flow gates BOTH (a)-(d) and (b)-(d).
+// The stage needs the CI lower bounds of saved_a_minus_d and saved_b_minus_d to
+// each be > 0 (no same-run arm selection). The saved_b_minus_d block here is the
+// (b) half; saved_a_minus_d is the (a) half. This file defines no new key.
 //
 // Rings: 4 held-out rings at elevations {10, 25, 40, -15} degrees, 1-degree
 // azimuth steps, radius = OrbitRig::AutoRadius(bounds, 45, 1.15).
