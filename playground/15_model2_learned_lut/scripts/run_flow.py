@@ -248,6 +248,34 @@ def stage_probe(ctx: Context) -> Dict[str, Any]:
     return {"probe_result": probe_res}
 
 
+def _power_state() -> Dict[str, Any]:
+    """AC line status (Windows GetSystemPowerStatus) and the CPU load (best effort)."""
+    ac = True
+    try:
+        import ctypes
+
+        class _SPS(ctypes.Structure):
+            _fields_ = [("ACLineStatus", ctypes.c_ubyte), ("BatteryFlag", ctypes.c_ubyte),
+                        ("BatteryLifePercent", ctypes.c_ubyte), ("SystemStatusFlag", ctypes.c_ubyte),
+                        ("BatteryLifeTime", ctypes.c_ulong), ("BatteryFullLifeTime", ctypes.c_ulong)]
+
+        sps = _SPS()
+        if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(sps)):
+            ac = sps.ACLineStatus == 1
+    except (AttributeError, OSError):
+        ac = True  # not Windows / no battery API: treat as mains power
+    load = None
+    try:
+        import subprocess
+        out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                              "(Get-CimInstance Win32_Processor).LoadPercentage"],
+                             capture_output=True, text=True, timeout=20).stdout.split()
+        load = float(out[0]) if out else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        load = None
+    return {"ac": ac, "cpu_load_pct": load}
+
+
 def stage_budget(ctx: Context) -> Dict[str, Any]:
     ckpt = torch.load(ctx.out["checkpoint"], map_location="cpu", weights_only=False)
     cfg = ckpt["config"]
@@ -256,9 +284,25 @@ def stage_budget(ctx: Context) -> Dict[str, Any]:
     model.load_state_dict(ckpt["model_state_dict"])
 
     onnx_path = ctx.stage_dir / "nosp_model2_lut.onnx"
-    budget_res = m2.measure_size_and_latency_budget(
-        model, onnx_path=onnx_path, num_runs=ctx.p["budget_runs"]
-    )
+    # idea15-latency-criterion-load-sensitive (owner decision 2026-10-17): the latency
+    # criterion is measured perf-style -- best of 5 serial measurements, on AC power
+    # only, with the power state and CPU load recorded. On battery the stage refuses
+    # (INCOMPLETE) instead of deciding: identical full runs read 14.6-48.7 us.
+    power = _power_state()
+    ctx.metrics["power_ac"] = 1.0 if power["ac"] else 0.0
+    if power["cpu_load_pct"] is not None:
+        ctx.metrics["cpu_load_pct_at_budget"] = float(power["cpu_load_pct"])
+    if not power["ac"]:
+        raise Incomplete("latency is measured on AC power only (perf-style); the machine is on battery")
+    runs = []
+    budget_res = None
+    for _ in range(5):
+        r = m2.measure_size_and_latency_budget(model, onnx_path=onnx_path, num_runs=ctx.p["budget_runs"])
+        runs.append(float(r["mean_latency_ms"]))
+        if budget_res is None or r["mean_latency_ms"] < budget_res["mean_latency_ms"]:
+            budget_res = r
+    for i, x in enumerate(runs):
+        ctx.metrics[f"latency_run{i}_ms"] = round(x, 6)
 
     ctx.metrics["onnx_size_mb"] = round(float(budget_res["file_size_mb"]), 4)
     ctx.metrics["cpu_latency_us"] = round(float(budget_res["mean_latency_us"]), 2)
