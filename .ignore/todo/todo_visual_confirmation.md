@@ -116,7 +116,7 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     5. A status panel: `sah root plane: axis a d=…` / `SAH parity: n/n nodes, r/r rays` / `near = lower side: 0 bad of n nodes` / `build level … / …, revealed … nodes` / `walk … box + … tri tests (kernel … + …)` / `BuildDefaultSAH+BuildWithSplit+TraverseRay` (rows shortened 2026-10-17 so none is cut; the narration's `build level` now equals the panel's).
   - **Verdict:** **MATCH** (owner: "its good", 2026-10-17, Release, AC, work tree on top of `8776b99`), on the REDESIGNED demo (`e05-whole-view-redesign`). Before it: fixes to the build-level narration, the cut rows, the collapsing traversal tree and the invisible ray/hit; then the redesign at the owner's request. Open follow-ups: `pick-walk-ray`, `e05-plane-fixed-by-design` (multi-level forcing).
 
-- [ ] **V-E06 collection loop**: `build/examples/data_collection/nosp_ex_collection_loop.exe`
+- [x] **V-E06 collection loop**: `build/examples/data_collection/nosp_ex_collection_loop.exe`
   - **Source:** [CollectionLoopExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/data_collection/CollectionLoopExample.cpp) · levels `per-sub-step` / `per-pose`
   - **Confirms:** E06, `batch-data-collector`, `e06-ray-fan-single-column`
   - **Expect (from code):**
@@ -125,7 +125,7 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     3. A record panel that fills in: `pose p/P   sub-step s/S`, `rays`, `sah baseline`, `candidates  v / n valid`, then `record axis … t … best …` and `record sah … headroom …% nearTie …`. Grey `record (fields not written yet)` shows before those lines appear (`:297-313`).
     4. `live == collector: k/k byte-identical`, `running CRC 0x…   file 0x…`, `pose reconstruction error …`, `written by BatchDataCollector::Collect -> <path>` (`:318-326`).
     5. A parity strip of 18×18 numbered cells: green = byte-identical, red = differs, dark = not reached; the current pose has a yellow ring (`:123-146`).
-  - **Verdict:** _pending_
+  - **Verdict:** **MATCH** (owner: "i validate this step", 2026-10-17, Release, AC), on the REDESIGNED readable view (`e06-readability-redesign`) after the history-dependence fix (`e06-state-depends-on-history`), the test-race lock (`e06-live-dataset-test-race`) and the cosmetic fixes. The old Expect items 2 (8x8 ray fan), 3–5 (record panel, hex lines, parity strip) describe the replaced view. Owner asked what [ / ] do here: level 1 = 4 sub-steps per camera (Collect <-> EvaluateViewpointWithCachedRays, rays generated once and reused for SAH + all 172 planes), level 2 = one camera per step.
 
 - [ ] **V-E07 split gallery**: `build/examples/spatial_indexing/nosp_ex_split_gallery.exe`
   - **Source:** [SplitGalleryExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/spatial_indexing/SplitGalleryExample.cpp) · levels `per-pose` / `per-family`
@@ -442,6 +442,6 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
 
 | Group | Total | MATCH | MISMATCH | Pending |
 |---|---|---|---|---|
-| A: E00–E12 | 13 | 6 (E00–E05) | 0 | 7 |
+| A: E00–E12 | 13 | 7 (E00–E06) | 0 | 6 |
 | B: legacy demos | 17 | 0 | 0 | 17 |
 | C: app | 1 | 0 | 0 | 1 |

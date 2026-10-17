@@ -47,8 +47,7 @@ using nosp::render::example::CameraRaysOverlayRects;
 using nosp::render::example::CandidateSweepLines;
 using nosp::render::example::CandidateSweepOverlayRects;
 using nosp::render::example::CollectionLoopOverlayRects;
-using nosp::render::example::CollectionLoopParityLines;
-using nosp::render::example::CollectionLoopRecordLines;
+using nosp::render::example::CollectionLoopLines;
 using nosp::render::example::CompareBackendsLines;
 using nosp::render::example::CompareBackendsOverlayRects;
 using nosp::render::example::kCompareBackendsOverlayCapacity;
@@ -372,15 +371,15 @@ void TestGrid() {
             }
             e05.mapCount = 0;
 
-            const std::array<std::string_view, 4> recordRows{ "pose 1/8   sub-step 1/4",
-                                                              "rays 64",
-                                                              "sah baseline 0.512",
-                                                              "candidates 16 / 16 valid" };
-            const std::array<std::string_view, 8> digits{ "4", "2", "8", "6",
-                                                          "1", "2", "3", "4" };
-            const CollectionLoopRecordLines e06r{ recordRows };
-            const CollectionLoopParityLines e06p{ "parity", digits };
-            CheckOverlays("e06", spanOf(CollectionLoopOverlayRects(e06r, e06p, l, out)), l);
+            // E06's dataset table (redesigned 2026-10-17): the progress, result
+            // and proof lines are fitted by the view to the panel; the table rows
+            // are child boxes. Short fixtures: what fits the narrowest panel.
+            CollectionLoopLines e06{};
+            e06.progress = "camera 4 of 8, step 3 of 4";
+            e06.result = "rays 4096 | SAH cost 41280";
+            e06.proof = "records identical: 3 of 3";
+            e06.proof2 = "file checksum: pending";
+            CheckOverlays("e06", spanOf(CollectionLoopOverlayRects(e06, l, out)), l);
 
             const std::array<std::string_view, 3> rankRows{ " 1. #  1 axis       t=0.500",
                                                             " 2. #  2 axis       t=0.250",

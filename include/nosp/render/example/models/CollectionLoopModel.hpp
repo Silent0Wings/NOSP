@@ -136,6 +136,14 @@ public:
     }
     [[nodiscard]] float PoseSahCost(std::size_t index) const noexcept;
     [[nodiscard]] std::size_t PoseValidCandidates(std::size_t index) const noexcept;
+    /// Candidates actually scored per pose: the axis grid (153) plus the
+    /// view-depth family (19) = 172. `PoseValidCandidates` counts over these.
+    [[nodiscard]] std::size_t PoseScoredCandidates() const noexcept {
+        return nosp::spatial::kCandidateCount + nosp::spatial::kDefaultViewDepthSteps;
+    }
+    /// The pose's best axis plane (the record's bestAxis/bestT/bestCost), once
+    /// this step has reached the candidate scoring; false before that.
+    [[nodiscard]] bool PoseBest(std::size_t index, int& axis, float& t, float& cost) const noexcept;
     [[nodiscard]] std::size_t PoseCandidateCount() const noexcept {
         return nosp::spatial::kCandidateCount;
     }

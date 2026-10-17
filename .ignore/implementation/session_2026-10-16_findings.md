@@ -18,6 +18,11 @@
 | scale-aware-epsilons-unwired, frozen-near-plane-coupling, ray-epsilon-unused | done / open / open | §2.4 |
 | model-hot-reload, hot-reload-second-swap-missed, hot-reload-first-run-hitch | done | §3, §6.1, §6.11 |
 | hot-reload-perf-swap-window-gate | open (re-measure on AC) | §6.13 |
+| playground-rerun-all-after-shared-fix | in progress (11 of 13 done) | §6.21 |
+| idea01-prediction-provenance, hier-datagen-regen-slowdown | open | §6.21 |
+| playground-full-rerun-idea-10 / -11 / -12, playground-issue-idea-12 / -11 / -17 | done (10: owner gate decision open) | §6.17–§6.18 |
+| unexplained-tool-relinks (root cause: compile-time git commit) | fixed (run-time commit) | §6.19–§6.20 |
+| integrity-relink-not-flagged-observation | diagnosed (ledger gaps; gap 2 fixed) | §6.20 |
 | online-retraining-trigger, retrain-e2e-generalization | done / open | §6.2–§6.9 |
 | tinybvh-backend, vendored-library-authenticity-audit, baseline-strength-sbvh | done / open / open | §6.10 |
 | performance-acceptance-gate, gate-p99-cold-start, hardcoded-metric-sweep | done (measured, FAIL) / open / open | §6.10, §6.12 |
@@ -412,3 +417,27 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - 15: FAIL (probe; latency 48.7 µs this time), integrity OK apart from REVIEW.
   - 04: FAIL G1 0.969 %, OK.
   - Pending the owner's go: 06 (~29 min) and 09 (~37 min). Idea 01 has no provenance.
+
+### 6.21 Re-run of every idea after the `_shared` fix (2026-10-17, chain started 01:14)
+- **The fix:** `_shared/stages.py` `_fmt` filtered NaN but not ±inf. A prediction on a rejected (+inf) candidate gave η = −inf, `statistics.pstdev` raised, and idea 01 quick ended in **ERROR** instead of FAIL. It now formats the finite values and names the non-finite count; the gates still decide on the raw values. Idea 01 quick after the fix: an honest FAIL in 17 s.
+- **Finished runs** (measured wall time; integrity at 04:17):
+
+  | idea | verdict | wall | integrity |
+  |---|---|---:|---|
+  | 15 | FAIL (probe) | 32 s | REVIEW (40 directions) |
+  | 04 | FAIL at G1 0.969 % | **1308 s** (a fresh collection, because the stage cache was invalidated by the new shared hash; it took 43 s earlier with the cache) | OK |
+  | 11 | FAIL 2/6 | 85 s | OK |
+  | 17 | FAIL (mean η −13.76) | 9 s | REVIEW (80 views) |
+  | 09 | PASS 3/3 (0.9601 / 0.9821 / 0.9449) | 293 s | REVIEW (240 views) |
+  | 02 | FAIL at G1, view-depth headroom −2.244 % | 358 s | OK |
+  | 03 | FAIL at G1, camera-frame headroom −0.812 % | 460 s | OK |
+  | 05 | FAIL at G1, PCA headroom −2.052 % | 458 s | OK |
+  | 08 | FAIL at G1, 0.318 % | 1 s (resumed) | OK |
+  | 01 | **FAIL 0/6** (first full verdict with provenance) | 1029 s | **BROKEN: no predictions with a model_sha256 recorded** (new entry `idea01-prediction-provenance`) |
+  | 10 | PASS 1/2 (W_cull best level 5.02 %, pooled 0.84 %) | 1894 s | OK |
+- **Still running at 04:17:** idea 06, then idea 12.
+  - Idea 06 is regenerating its 5-family, depth-3 label trees for 1000 views with `nosp_hier_datagen`. The cached `.hier` came from the binary the IDE relinked at 00:29, so the flow won't reuse it.
+  - The labeller is **single-threaded** (threads = 1, about 1 CPU-second per second; 4800 CPU-s by 04:17). On 2026-10-16 a whole idea 06 run, including a label regeneration, took 1344 s, so this one is at least 4× slower, and that is **unexplained** (new entry `hier-datagen-regen-slowdown`).
+  - My "~29 min" estimate assumed a cached `.hier`; that was wrong.
+- **More external activity:** `build.ninja` was regenerated at 02:24:30 and some example / test targets were rebuilt (no `build/bin` tool was relinked). The owner committed at 04:02. IDE auto-configure may still be on. Since the run-time commit change, a commit no longer changes `nosp_datagen`.
+- **Pattern in the G1 pre-checks:** across 02, 03, 04, 05 and 08, every alternative split family or per-view choice on the bunny has under 1 % headroom (most of them negative). That supports `bunny-headroom-exhausted`.

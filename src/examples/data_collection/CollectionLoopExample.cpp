@@ -1,9 +1,20 @@
-// E06 -- nosp_ex_collection_loop: the full per-pose collection loop.
+// E06 -- nosp_ex_collection_loop: the training dataset being written.
 //
-// The view half. It shows the record's fields filling in one at a time, appended
-// to the output with a running CRC, and in replay mode shows a parity badge per
-// pose (live record vs the record the real collector wrote). Every number comes
-// from the model.
+// The view half. For each of 8 camera poses the collector (1) shoots the ray
+// grid, (2) measures the plain SAH cost, (3) scores every candidate plane and
+// (4) writes one RECORD; this view shows that as a table filling in, row by row,
+// with every record proven byte-identical to the file the real collector wrote.
+//
+//   * 3D: the bunny, the 8 cameras on their sphere (green = record written,
+//     yellow = being collected, grey = not yet) with the current camera's
+//     viewing pyramid, and -- once its planes are scored -- the winning plane in
+//     green;
+//   * the panel: what is happening now in words, the dataset table, and the
+//     proof in plain words.
+//
+// Redesigned 2026-10-17: the owner found the old view (an 8x8 ray fan, a panel
+// of hex CRCs and a strip of numbered squares) "very confusing ... nothing is
+// readable". Every number still comes from the model and the real collector.
 
 #include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/OverlayLayout.hpp"
@@ -18,134 +29,199 @@
 #include <span>
 #include <string_view>
 
+using nosp::render::example::Box3;
 using nosp::render::example::BuildTriangleModel;
-using nosp::render::example::ClampInto;
+using nosp::render::example::CollectionLoopGeometry;
+using nosp::render::example::CollectionLoopLines;
 using nosp::render::example::CollectionLoopModel;
 using nosp::render::example::CollectionLoopOverlayRects;
-using nosp::render::example::CollectionLoopParityLines;
-using nosp::render::example::CollectionLoopRecordLines;
+using nosp::render::example::CollectionLoopTable;
 using nosp::render::example::ComputeHudLayout;
+using nosp::render::example::DrawPlaneQuad;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
 using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
 using nosp::render::example::HudLayout;
-using nosp::render::example::Inset;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
-using nosp::render::example::kCollectionLoopMaxParityCells;
-using nosp::render::example::kCollectionLoopMaxRecordRows;
-using nosp::render::example::NamedRect;
+using nosp::render::example::kCollectionLoopColumns;
+using nosp::render::example::kCollectionLoopTableRows;
 using nosp::render::example::kExampleOverlayCapacity;
+using nosp::render::example::NamedRect;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
 using nosp::render::example::Rect;
 using nosp::render::example::StepPlayer;
 
-/// The rect names `OverlayLayout.hpp` declares for this view (a typo in a name
-/// lookup becomes a compile error rather than an un-drawn overlay).
 namespace collection_loop_overlay = nosp::render::example::collection_loop_overlay;
 
 namespace {
 
-// --- overlay geometry the view must know to FIT its text --------------------
-// The rest lives in `CollectionLoopOverlayRects` (the single source of truth).
-// These mirror the literals that function declares: a line has to be fitted to
-// its box BEFORE the box can be declared, because TextExtent measures the string
-// it is handed.
+using M = CollectionLoopModel;
+static_assert(M::kPoseCount == kCollectionLoopTableRows, "one table row per pose");
 
-/// The record panel's declared width (`e06.record`).
-constexpr float kRecordPanelWidth = 520.0f;
-/// Breathing room a panel leaves on each side of its text.
-constexpr float kPanelTextInset = 10.0f;
-/// Room for one formatted record row before it is fitted.
-constexpr std::size_t kRecordRowChars = 160;
-/// The parity badge cell and the offset of its index inside it. These are the
-/// numbers `CollectionLoopOverlayRects` places the declared digit rect with
-/// (+5, +2), so the cell the view fills is recovered from the declared rect
-/// instead of being computed a second time.
-constexpr float kBadgeCellSize = 18.0f;
-constexpr float kBadgeDigitDx = 5.0f;
-constexpr float kBadgeDigitDy = 2.0f;
-/// The 2 px ring drawn around the current pose's badge.
-constexpr float kBadgeOutline = 2.0f;
-/// The label column the badge cells start after (+60 in the declared strip).
-constexpr float kParityLabelWidth = 60.0f;
-/// The parity strip's label text (`e06.parity.label` is the rect name). It is a
-/// constant because it must be fitted before its rect is declared.
-constexpr std::string_view kParityLabelText = "parity";
-/// Room for a one-line label or a small decimal index before it is fitted.
-constexpr std::size_t kShortChars = 16;
+constexpr std::size_t kLineChars = 160;
+constexpr std::size_t kCellChars = 32;
 
-/// The fixed per-frame storage of the E06 overlay text: one raw + one fitted
-/// buffer per record row, the fitted views, each row's colour, and the parity
-/// digits. Fixed-size and member-owned, so the per-frame path never allocates.
-struct CollectionLoopOverlayStorage {
-    std::array<std::array<char, kRecordRowChars>, kCollectionLoopMaxRecordRows> recordRaw{};
-    std::array<std::array<char, kRecordRowChars>, kCollectionLoopMaxRecordRows> recordFitted{};
-    std::array<std::string_view, kCollectionLoopMaxRecordRows> recordRows{};
-    std::array<Color, kCollectionLoopMaxRecordRows> recordColors{};
-    std::array<std::array<char, kShortChars>, kCollectionLoopMaxParityCells> digitRaw{};
-    std::array<std::array<char, kShortChars>, kCollectionLoopMaxParityCells> digitFitted{};
-    std::array<std::string_view, kCollectionLoopMaxParityCells> digits{};
+struct Line {
+    std::array<char, kLineChars> raw{};
+    std::array<char, kLineChars> fitted{};
+};
+struct Cell {
+    std::array<char, kCellChars> raw{};
+    std::array<char, kCellChars> fitted{};
 };
 
-/// The two line sets `CollectionLoopOverlayRects` declares from. Deliberately
-/// small: the strings themselves stay in the view's fixed storage above, and
-/// these spans point at it, so handing the sets around copies no buffers.
-struct CollectionLoopLines {
-    CollectionLoopRecordLines record{};
-    CollectionLoopParityLines parity{};
+/// Every string of one frame, fixed-size (the per-frame path never allocates).
+struct OverlayText {
+    Line progress{};
+    Line result{};
+    Line proof{};
+    Line proof2{};
+    std::array<Cell, kCollectionLoopColumns> header{};
+    std::array<std::array<Cell, kCollectionLoopColumns>, kCollectionLoopTableRows> cells{};
+    std::array<Color, kCollectionLoopTableRows> rowColor{};
+    Color progressColor{};
+    Color proofColor{};
+    Color proof2Color{};
 };
 
-/// The record panel: chrome from the declared `e06.record` rect, then one row per
-/// declared row rect. `rows`, `rowRects` and `colors` all come from the view's
-/// single overlay declaration, so the panel cannot draw a row the collision test
-/// did not see.
-void DrawRecordPanel(Rectangle panel, std::span<const std::string_view> rows,
-                     std::span<const Rect> rowRects, std::span<const Color> colors) {
-    DrawRectangleRec(panel, Color{ 14, 16, 22, 228 });
-    DrawRectangleLinesEx(panel, 1.0f, Color{ 80, 92, 112, 255 });
+constexpr Color kText{ 220, 226, 238, 255 };
+constexpr Color kDim{ 120, 126, 140, 255 };
+constexpr Color kGood{ 130, 235, 160, 255 };
+constexpr Color kBad{ 255, 120, 120, 255 };
+constexpr Color kNow{ 255, 226, 120, 255 };
 
-    const std::size_t n = std::min({ rows.size(), rowRects.size(), colors.size() });
-    for (std::size_t i = 0; i < n; ++i) {
-        DrawText(rows[i].data(), static_cast<int>(rowRects[i].x),
-                 static_cast<int>(rowRects[i].y), 14, colors[i]);
-    }
+template <typename... Args>
+std::string_view Fit(std::array<char, kLineChars>& raw, std::array<char, kLineChars>& fitted,
+                     float width, int font, const char* format, Args... args) {
+    std::snprintf(raw.data(), raw.size(), format, args...);
+    return FitText(std::string_view(raw.data()), font, width,
+                   std::span<char>(fitted.data(), fitted.size()));
 }
 
-/// One row of per-pose parity badges (the replay-mode badge strip). Each 18x18
-/// cell is derived from the DECLARED digit rect by inverting the digit's +5/+2
-/// offset, so the square that is filled and the digit that is measured are one
-/// geometry rather than two copies that can drift.
-void DrawParityBadges(const CollectionLoopModel& model, const Rect& labelRect,
-                      std::string_view label, std::span<const std::string_view> digits,
-                      std::span<const Rect> digitRects) {
-    DrawText(label.data(), static_cast<int>(labelRect.x), static_cast<int>(labelRect.y), 13,
-             Color{ 150, 200, 255, 255 });
+template <typename... Args>
+std::string_view FitCell(Cell& cell, float width, const char* format, Args... args) {
+    std::snprintf(cell.raw.data(), cell.raw.size(), format, args...);
+    return FitText(std::string_view(cell.raw.data()), 13, std::max(0.0f, width - 6.0f),
+                   std::span<char>(cell.fitted.data(), cell.fitted.size()));
+}
 
-    const std::size_t n = std::min(digits.size(), digitRects.size());
-    for (std::size_t p = 0; p < n; ++p) {
-        const Rect& text = digitRects[p];
-        const Rectangle cell{ text.x - kBadgeDigitDx, text.y - kBadgeDigitDy, kBadgeCellSize,
-                              kBadgeCellSize };
-        Color fill = Color{ 40, 44, 54, 255 };
-        if (model.PoseWritten(p)) { // written at THIS step, not merely cached
-            fill = model.PoseByteIdentical(p) ? Color{ 60, 170, 100, 255 }
-                                              : Color{ 190, 60, 60, 255 };
-        }
-        if (p == model.PoseIndex()) {
-            DrawRectangleLinesEx(Rectangle{ cell.x - kBadgeOutline, cell.y - kBadgeOutline,
-                                            cell.width + 2.0f * kBadgeOutline,
-                                            cell.height + 2.0f * kBadgeOutline },
-                                 2.0f, Color{ 255, 226, 120, 255 });
-        }
-        DrawRectangleRec(cell, fill);
-        DrawText(digits[p].data(), static_cast<int>(text.x), static_cast<int>(text.y), 13,
-                 Color{ 235, 240, 250, 255 });
+constexpr const char* kStepWords[M::kSubStepsPerPose] = {
+    "shoot the 64x64 rays", "measure the plain SAH cost", "score every candidate plane",
+    "write the record"
+};
+
+/// Format and fit every string of the frame. Split out because a string's
+/// FITTED extent is overlay geometry: the rects are declared from these, and
+/// Draw then draws exactly them.
+[[nodiscard]] CollectionLoopLines FitAll(const M& model, const HudLayout& layout,
+                                         OverlayText& t) {
+    CollectionLoopLines lines{};
+    const CollectionLoopGeometry g = CollectionLoopTable(layout);
+    const std::size_t pose = model.PoseIndex();
+    const std::size_t sub = std::min(model.SubStepIndex(), M::kSubStepsPerPose - 1);
+    const bool allWritten = model.PosesCompleted() == M::kPoseCount;
+
+    // What is happening now, in words.
+    if (allWritten) {
+        lines.progress = Fit(t.progress.raw, t.progress.fitted, g.textW, 14,
+                             "done: all %zu records written to the dataset file", M::kPoseCount);
+        t.progressColor = kGood;
+    } else {
+        lines.progress = Fit(t.progress.raw, t.progress.fitted, g.textW, 14,
+                             "camera %zu of %zu, step %zu of 4: %s", pose + 1, M::kPoseCount,
+                             sub + 1, kStepWords[sub]);
+        t.progressColor = kNow;
     }
+
+    // The results of the steps done so far for this camera.
+    char sah[32] = "-";
+    char valid[32] = "-";
+    if (sub >= M::kSubSahBaseline) {
+        std::snprintf(sah, sizeof(sah), "%.0f", static_cast<double>(model.PoseSahCost(pose)));
+    }
+    if (sub >= M::kSubCandidates) {
+        std::snprintf(valid, sizeof(valid), "%zu/%zu", model.PoseValidCandidates(pose),
+                      model.PoseScoredCandidates());
+    }
+    lines.result = Fit(t.result.raw, t.result.fitted, g.textW, 13,
+                       "SAH %s | valid planes %s | record %s", sah, valid,
+                       model.PoseWritten(pose) ? "written" : "not yet");
+
+    // The table header.
+    constexpr const char* kHeads[kCollectionLoopColumns] = { "#",    "camera", "SAH",  "best plane",
+                                                             "cost", "saving", "file" };
+    for (std::size_t c = 0; c < kCollectionLoopColumns; ++c) {
+        lines.header[c] = FitCell(t.header[c], g.colW[c], "%s", kHeads[c]);
+    }
+
+    // One row per camera.
+    for (std::size_t r = 0; r < kCollectionLoopTableRows; ++r) {
+        auto& cells = t.cells[r];
+        auto& out = lines.cells[r];
+        const nosp::camera::OrbitPose& p = model.Pose(r);
+        out[0] = FitCell(cells[0], g.colW[0], "%zu", r + 1);
+        out[1] = FitCell(cells[1], g.colW[1], "az %.0f el %.0f", static_cast<double>(p.azimuthDeg),
+                         static_cast<double>(p.elevationDeg));
+        if (const nosp::spatial::DatasetRecord* rec = model.LiveRecord(r)) {
+            const double saving = static_cast<double>(rec->headroomPct);
+            out[2] = FitCell(cells[2], g.colW[2], "%.0f", static_cast<double>(rec->sahCost));
+            // "Y 0.22" (axis, offset t): "axis Y t=0.22" was cut to "axis Y t=..."
+            out[3] = FitCell(cells[3], g.colW[3], "%c %.2f", "XYZ"[rec->bestAxis % 3],
+                             static_cast<double>(rec->bestT));
+            out[4] = FitCell(cells[4], g.colW[4], "%.0f", static_cast<double>(rec->bestCost));
+            out[5] = FitCell(cells[5], g.colW[5], "%.1f%%", saving);
+            out[6] = FitCell(cells[6], g.colW[6], "%s", model.PoseByteIdentical(r) ? "same" : "DIFF");
+            t.rowColor[r] = model.PoseByteIdentical(r) ? kText : kBad;
+        } else if (r == pose) {
+            // Being collected: whatever this step has produced so far.
+            int axis = 0;
+            float bt = 0.0f;
+            float bc = 0.0f;
+            const bool best = model.PoseBest(r, axis, bt, bc);
+            out[2] = (sub >= M::kSubSahBaseline)
+                         ? FitCell(cells[2], g.colW[2], "%.0f",
+                                   static_cast<double>(model.PoseSahCost(r)))
+                         : FitCell(cells[2], g.colW[2], "...");
+            out[3] = best ? FitCell(cells[3], g.colW[3], "%c %.2f", "XYZ"[axis % 3],
+                                    static_cast<double>(bt))
+                          : FitCell(cells[3], g.colW[3], "...");
+            out[4] = best ? FitCell(cells[4], g.colW[4], "%.0f", static_cast<double>(bc))
+                          : FitCell(cells[4], g.colW[4], "...");
+            out[5] = FitCell(cells[5], g.colW[5], "...");
+            out[6] = FitCell(cells[6], g.colW[6], "...");
+            t.rowColor[r] = kNow;
+        } else {
+            for (std::size_t c = 2; c < kCollectionLoopColumns; ++c) {
+                out[c] = FitCell(cells[c], g.colW[c], "-");
+            }
+            t.rowColor[r] = kDim;
+        }
+    }
+
+    // The proof, in plain words.
+    const bool same = model.RecordsIdentical() == model.RecordsCompared();
+    lines.proof = Fit(t.proof.raw, t.proof.fitted, g.textW, 13,
+                      "records identical to the collector's file: %zu of %zu %s",
+                      model.RecordsIdentical(), model.RecordsCompared(), same ? "(ok)" : "(DIFF)");
+    t.proofColor = same ? kGood : kBad;
+    if (allWritten) {
+        const bool crc = model.CrcComplete() && model.CrcMatchesFile();
+        lines.proof2 = Fit(t.proof2.raw, t.proof2.fitted, g.textW, 13,
+                           crc ? "dataset complete: checksum matches the file (ok)"
+                               : "dataset complete: checksum DIFFERS from the file");
+        t.proof2Color = crc ? kGood : kBad;
+    } else {
+        lines.proof2 = Fit(t.proof2.raw, t.proof2.fitted, g.textW, 13,
+                           "file checksum: checked once all %zu records are written",
+                           M::kPoseCount);
+        t.proof2Color = kDim;
+    }
+    return lines;
 }
 
 } // namespace
@@ -168,202 +244,138 @@ public:
 
     std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
                              std::span<NamedRect> out) const override {
-        // The headless twin of the frame: the same declaration function with the
-        // same fitted rows and digits, so the rectangles the collision test checks
-        // are the rectangles Draw draws. Nothing here recomputes geometry.
-        const CollectionLoopLines lines = FitOverlayLines(overlayStorage_);
-        return CollectionLoopOverlayRects(lines.record, lines.parity, layout, out);
+        return CollectionLoopOverlayRects(FitAll(*model_, layout, text_), layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
               const InvariantRegistry&) override {
         if (!IsWindowReady()) return;
-
-        // Declare this frame's overlay rectangles ONCE, before anything is drawn.
-        RefreshOverlays();
+        lines_ = FitAll(*model_, layout_, text_);
+        overlayCount_ = CollectionLoopOverlayRects(lines_, layout_, overlays_);
 
         if (!meshModel_.Valid()) {
-            meshModel_ = BuildTriangleModel(model_->Triangles(), Color{ 150, 172, 205, 140 });
-            FitOrbitToBox(orbit_, model_->SplitBox(), 1.8f);
+            meshModel_ = BuildTriangleModel(model_->Triangles(), Color{ 150, 172, 205, 200 });
+            // Frame the whole camera sphere, not just the bunny: the cameras are
+            // the subject of this stage.
+            Box3 box = model_->SplitBox();
+            for (std::size_t p = 0; p < model_->PoseCount(); ++p) {
+                const Vector3 q = model_->Pose(p).position;
+                box.min.x = std::min(box.min.x, q.x);
+                box.min.y = std::min(box.min.y, q.y);
+                box.min.z = std::min(box.min.z, q.z);
+                box.max.x = std::max(box.max.x, q.x);
+                box.max.y = std::max(box.max.y, q.y);
+                box.max.z = std::max(box.max.z, q.z);
+            }
+            FitOrbitToBox(orbit_, box, 1.15f);
             nosp::render::example::ApplyOrbitCamera(orbit_, camera_);
         }
         if (HandleMouseOrbit(orbit_)) {
             nosp::render::example::ApplyOrbitCamera(orbit_, camera_);
         }
 
+        Draw3D();
+
+        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
+        DrawPanel();
+    }
+
+    void OnShutdown() override { meshModel_.Reset(); }
+
+private:
+    void Draw3D() {
+        const float boxRadius = nosp::render::example::BoxRadius(model_->SplitBox());
         BeginMode3D(camera_);
         DrawGrid(12, 0.25f);
         if (meshModel_.Valid()) {
             DrawModel(meshModel_.Get(), Vector3{ 0.0f, 0.0f, 0.0f }, 1.0f, WHITE);
         }
 
-        // The orbit: every camera pose as a marker, the current one highlighted.
-        const float marker = 0.006f + 0.004f * nosp::render::example::BoxRadius(model_->SplitBox());
+        // The 8 cameras: green = record written, yellow = being collected,
+        // grey = not reached yet. A faint line from each to the bunny.
+        const std::size_t current = model_->PoseIndex();
+        const Vector3 center{ 0.5f * (model_->SplitBox().min.x + model_->SplitBox().max.x),
+                              0.5f * (model_->SplitBox().min.y + model_->SplitBox().max.y),
+                              0.5f * (model_->SplitBox().min.z + model_->SplitBox().max.z) };
         for (std::size_t p = 0; p < model_->PoseCount(); ++p) {
-            const nosp::camera::OrbitPose& pose = model_->Pose(p);
-            const Color color = (p == model_->PoseIndex()) ? Color{ 255, 226, 120, 255 }
-                                                          : Color{ 120, 200, 255, 160 };
-            DrawSphere(pose.position, marker, color);
+            const Vector3 q = model_->Pose(p).position;
+            Color color{ 110, 116, 130, 255 };
+            float size = 0.06f;
+            if (model_->PoseWritten(p)) color = Color{ 90, 230, 140, 255 };
+            if (p == current && !model_->PoseWritten(p)) {
+                color = Color{ 255, 226, 120, 255 };
+                size = 0.09f;
+            }
+            DrawSphere(q, size * boxRadius, color);
+            DrawLine3D(q, center, Color{ color.r, color.g, color.b, 60 });
         }
 
-        // The current pose's rays, drawn sparsely so the fan stays readable:
-        // every 8th row AND every 8th column of the row-major grid (an 8x8
-        // sample spread over the whole image). A flat stride of 64 would pick
-        // column 0 of every row -- the image's left edge, one plane
-        // (e06-ray-fan-single-column).
-        const Ray* rays = model_->CurrentRays().data();
-        const std::size_t rayCount = model_->CurrentRays().size();
-        const std::size_t grid = CollectionLoopModel::kRayGrid;
-        const std::size_t step = 8;
-        const float rayLength = 3.0f * nosp::render::example::BoxRadius(model_->SplitBox());
-        const Color rayColor{ 90, 200, 220, 70 };
-        for (std::size_t r = 0; r < rayCount; ++r) {
-            const std::size_t row = r / grid;
-            const std::size_t col = r % grid;
-            if (row % step != step / 2 || col % step != step / 2) continue;
-            const Ray& ray = rays[r];
-            DrawLine3D(ray.position,
-                       Vector3{ ray.position.x + ray.direction.x * rayLength,
-                                ray.position.y + ray.direction.y * rayLength,
-                                ray.position.z + ray.direction.z * rayLength },
-                       rayColor);
+        // The current camera's viewing pyramid.
+        nosp::render::example::DrawFrustumWireframe(model_->PoseCamera(current), 1.0f,
+                                                    0.05f * boxRadius, 1.2f * boxRadius,
+                                                    Color{ 255, 226, 120, 170 });
+
+        // Once this camera's planes are scored: the winning plane, in green.
+        int axis = 0;
+        float t = 0.0f;
+        float cost = 0.0f;
+        if (model_->PoseBest(current, axis, t, cost)) {
+            const auto plane = nosp::spatial::SplitPlane::AxisAligned(axis, model_->Bounds(), t);
+            nosp::render::example::Plane3 p{};
+            p.normal = nosp::render::example::Vec3{ plane.normal.x, plane.normal.y, plane.normal.z };
+            p.d = plane.d;
+            DrawPlaneQuad(p, model_->SplitBox(), Color{ 90, 255, 140, 255 }, 3.0f);
         }
         EndMode3D();
-
-        // HUD overlays are laid out in logical pixels; scale them to the window.
-        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
-
-        // The record panel and the parity strip: the chrome comes from the
-        // declared boxes and every line from the rect declared for it, so the
-        // headless collision test and this frame describe one geometry.
-        const Rect record = Overlay(collection_loop_overlay::kRecord);
-        std::array<Rect, kCollectionLoopMaxRecordRows> recordRowRects{};
-        for (std::size_t i = 0; i < overlayLines_.record.rows.size(); ++i) {
-            recordRowRects[i] = Overlay(collection_loop_overlay::kRecordRowNames[i]);
-        }
-        DrawRecordPanel(Rectangle{ record.x, record.y, record.w, record.h },
-                        overlayLines_.record.rows,
-                        std::span<const Rect>(recordRowRects.data(),
-                                              overlayLines_.record.rows.size()),
-                        std::span<const Color>(overlayStorage_.recordColors.data(),
-                                               overlayLines_.record.rows.size()));
-
-        std::array<Rect, kCollectionLoopMaxParityCells> parityCellRects{};
-        for (std::size_t p = 0; p < overlayLines_.parity.digits.size(); ++p) {
-            parityCellRects[p] = Overlay(collection_loop_overlay::kParityCellNames[p]);
-        }
-        DrawParityBadges(*model_, Overlay(collection_loop_overlay::kParityLabel),
-                         overlayLines_.parity.label, overlayLines_.parity.digits,
-                         std::span<const Rect>(parityCellRects.data(),
-                                               overlayLines_.parity.digits.size()));
     }
 
-    void OnShutdown() override { meshModel_.Reset(); }
+    void DrawPanel() {
+        namespace o = collection_loop_overlay;
+        const CollectionLoopGeometry g = CollectionLoopTable(layout_);
+        const Rect panel = Overlay(o::kPanel);
+        DrawRectangleRec(Rectangle{ panel.x, panel.y, panel.w, panel.h }, Color{ 14, 16, 22, 235 });
+        DrawRectangleLinesEx(Rectangle{ panel.x, panel.y, panel.w, panel.h }, 1.0f,
+                             Color{ 80, 92, 112, 255 });
 
-private:
-    /// Format and fit every overlay line for this frame: the record rows (whose
-    /// set is MODEL-DEPENDENT -- a live record appends two rows, the "fields not
-    /// written yet" placeholder is one) and the parity digits. Each line is fitted
-    /// to the width its own declared box allows, so a long dataset path
-    /// ellipsises inside the panel instead of running out of it, and the fitted
-    /// string is the one that is drawn.
-    ///
-    /// Const (writing only the caller's fixed storage, which the view holds in a
-    /// `mutable` member) because `IStepView::OverlayRects` is const yet must
-    /// declare the geometry the frame draws: both paths run this one function.
-    /// No allocation: every buffer is fixed-size.
-    [[nodiscard]] CollectionLoopLines FitOverlayLines(
-        CollectionLoopOverlayStorage& storage) const {
-        CollectionLoopLines lines{};
+        const Rect progress = Overlay(o::kProgress);
+        DrawText(lines_.progress.data(), static_cast<int>(progress.x), static_cast<int>(progress.y),
+                 14, text_.progressColor);
+        const Rect result = Overlay(o::kResult);
+        DrawText(lines_.result.data(), static_cast<int>(result.x), static_cast<int>(result.y), 13,
+                 kText);
 
-        // The record panel is kRecordPanelWidth wide, or the scene column when
-        // that is narrower -- the same clamp ClampInto applies when the rect is
-        // declared, mirrored here because the fit needs the width the rect will
-        // end up with.
-        const Rect scene = Inset(layout_.sceneRect, 8.0f);
-        const float panelW = std::min(kRecordPanelWidth, std::max(0.0f, scene.w));
-        const float rowMaxW = std::max(0.0f, panelW - 2.0f * kPanelTextInset);
+        // Header row with a rule under it.
+        const Rect header = Overlay(o::kHeader);
+        for (std::size_t c = 0; c < kCollectionLoopColumns; ++c) {
+            DrawText(lines_.header[c].data(), static_cast<int>(g.colX[c]),
+                     static_cast<int>(header.y + 2.0f), 13, Color{ 150, 200, 255, 255 });
+        }
+        DrawLine(static_cast<int>(header.x), static_cast<int>(header.y + header.h - 1.0f),
+                 static_cast<int>(header.x + header.w), static_cast<int>(header.y + header.h - 1.0f),
+                 Color{ 80, 92, 112, 255 });
 
-        std::size_t row = 0;
-        const auto add = [&](Color color, const char* format, auto... args) {
-            if (row >= kCollectionLoopMaxRecordRows) return;
-            std::snprintf(storage.recordRaw[row].data(), storage.recordRaw[row].size(), format,
-                          args...);
-            storage.recordRows[row] =
-                FitText(std::string_view(storage.recordRaw[row].data()), 14, rowMaxW,
-                        std::span<char>(storage.recordFitted[row].data(),
-                                        storage.recordFitted[row].size()));
-            storage.recordColors[row] = color;
-            ++row;
-        };
-
-        add(Color{ 150, 200, 255, 255 }, "pose %zu/%zu   sub-step %zu/%zu",
-            model_->PoseIndex() + 1, model_->PoseCount(), model_->SubStepIndex() + 1,
-            CollectionLoopModel::kSubStepsPerPose);
-        add(Color{ 214, 220, 232, 255 }, "rays          %zu", model_->CurrentRayCount());
-        add(Color{ 214, 220, 232, 255 }, "sah baseline  %.3f",
-            static_cast<double>(model_->PoseSahCost(model_->PoseIndex())));
-        add(Color{ 214, 220, 232, 255 }, "candidates    %zu / %zu valid",
-            model_->PoseValidCandidates(model_->PoseIndex()), model_->PoseCandidateCount());
-
-        if (const nosp::spatial::DatasetRecord* live = model_->LiveRecord(model_->PoseIndex())) {
-            add(Color{ 214, 220, 232, 255 }, "record axis %u  t %.4f  best %.4f", live->bestAxis,
-                static_cast<double>(live->bestT), static_cast<double>(live->bestCost));
-            add(Color{ 214, 220, 232, 255 }, "record sah %.4f  headroom %.2f%%  nearTie %u",
-                static_cast<double>(live->sahCost), static_cast<double>(live->headroomPct),
-                static_cast<unsigned>(live->nearTie));
-        } else {
-            add(Color{ 150, 156, 170, 255 }, "record        (fields not written yet)");
+        // The rows; the one being collected is highlighted.
+        const std::size_t current = model_->PoseIndex();
+        for (std::size_t r = 0; r < kCollectionLoopTableRows; ++r) {
+            const Rect row = Overlay(o::kRowNames[r]);
+            if (r == current && !model_->PoseWritten(r)) {
+                DrawRectangleRec(Rectangle{ row.x - 4.0f, row.y, row.w + 8.0f, row.h },
+                                 Color{ 70, 62, 30, 200 });
+            }
+            for (std::size_t c = 0; c < kCollectionLoopColumns; ++c) {
+                DrawText(lines_.cells[r][c].data(), static_cast<int>(g.colX[c]),
+                         static_cast<int>(row.y + 2.0f), 13, text_.rowColor[r]);
+            }
         }
 
-        add(model_->RecordsIdentical() == model_->RecordsCompared() ? Color{ 130, 235, 160, 255 }
-                                                                   : Color{ 255, 120, 120, 255 },
-            "live == collector: %zu/%zu byte-identical", model_->RecordsIdentical(),
-            model_->RecordsCompared());
-        add(model_->CrcComplete() && model_->CrcMatchesFile() ? Color{ 130, 235, 160, 255 }
-                                                              : Color{ 214, 220, 232, 255 },
-            "running CRC 0x%08X   file 0x%08X", model_->RunningCrc(), model_->FilePayloadCrc());
-        add(Color{ 214, 220, 232, 255 }, "pose reconstruction error %.3g",
-            static_cast<double>(model_->MaxReconstructionError()));
-        add(Color{ 150, 156, 170, 255 }, "%s", model_->ReplayDatasetStatus().c_str());
-        // Short: "written by BatchDataCollector::Collect -> <path>" ended in "..."
-        // (the producer is named in the pipeline strip's function line).
-        add(Color{ 150, 156, 170, 255 }, "file: %s", model_->OutputPath().c_str());
-
-        // Only the rows that were actually produced are published, so the panel
-        // declares -- and draws -- exactly those.
-        lines.record.rows = std::span<const std::string_view>(storage.recordRows.data(), row);
-
-        // The parity strip: the label owns the 60 px column the badge cells start
-        // after, and each digit is fitted to the inside of its 18x18 cell (5 px of
-        // it are the offset the declared digit rect uses).
-        lines.parity.label =
-            FitText(kParityLabelText, 13, kParityLabelWidth,
-                    std::span<char>(parityLabelBuf_.data(), parityLabelBuf_.size()));
-        const std::size_t poses = std::min(model_->PoseCount(), kCollectionLoopMaxParityCells);
-        for (std::size_t p = 0; p < poses; ++p) {
-            // 1-based like "pose k/8" in the panel (cell "3" used to mark pose 4).
-            std::snprintf(storage.digitRaw[p].data(), storage.digitRaw[p].size(), "%zu", p + 1);
-            storage.digits[p] = FitText(std::string_view(storage.digitRaw[p].data()), 13,
-                                        kBadgeCellSize - kBadgeDigitDx,
-                                        std::span<char>(storage.digitFitted[p].data(),
-                                                        storage.digitFitted[p].size()));
-        }
-        lines.parity.digits = std::span<const std::string_view>(storage.digits.data(), poses);
-        return lines;
+        const Rect proof = Overlay(o::kProof);
+        DrawText(lines_.proof.data(), static_cast<int>(proof.x), static_cast<int>(proof.y), 13,
+                 text_.proofColor);
+        const Rect proof2 = Overlay(o::kProof2);
+        DrawText(lines_.proof2.data(), static_cast<int>(proof2.x), static_cast<int>(proof2.y), 13,
+                 text_.proof2Color);
     }
 
-    /// Fit this frame's lines, then declare the overlay rectangles ONCE. `Draw`
-    /// calls this before it draws anything, so every `Overlay(name)` lookup below
-    /// returns the rectangle the collision test will see.
-    void RefreshOverlays() {
-        overlayLines_ = FitOverlayLines(overlayStorage_);
-        overlayCount_ = CollectionLoopOverlayRects(overlayLines_.record, overlayLines_.parity,
-                                                   layout_, overlays_);
-    }
-
-    /// The rectangle declared under `name` this frame; a name that was not
-    /// declared returns a zero rect, which draws nothing visible.
     [[nodiscard]] const Rect& Overlay(std::string_view name) const {
         for (std::size_t i = 0; i < overlayCount_; ++i) {
             if (overlays_[i].name == name) return overlays_[i].rect;
@@ -380,17 +392,12 @@ private:
     int width_ = 1280;
     int height_ = 720;
 
-    // --- overlay state: fixed buffers, declared once per frame ---------------
-    /// This frame's overlay rectangles, filled by `RefreshOverlays`.
     std::array<NamedRect, kExampleOverlayCapacity> overlays_{};
     std::size_t overlayCount_ = 0;
-
-    /// The published line sets and the fixed storage behind them. `mutable`
-    /// because the const `OverlayRects` override has to fit the same lines to
-    /// publish the same geometry; this is scratch, never observable state.
-    CollectionLoopLines overlayLines_{};
-    mutable CollectionLoopOverlayStorage overlayStorage_{};
-    mutable std::array<char, kShortChars> parityLabelBuf_{};
+    CollectionLoopLines lines_{};
+    /// `mutable`: the const `OverlayRects` fits the same strings to publish the
+    /// same geometry; scratch, never observable state.
+    mutable OverlayText text_{};
 };
 
 int main(int argc, char** argv) {
@@ -398,7 +405,7 @@ int main(int argc, char** argv) {
     CollectionLoopView view(model);
 
     ExampleShellConfig config{};
-    config.title = "NOSP E06 -- Collection Loop (live vs BatchDataCollector)";
+    config.title = "NOSP E06 -- Writing the Training Dataset, One Camera at a Time";
     config.exampleId = "collection_loop";
 
     return ExampleShell::Run(argc, argv, model, view, config, &model);

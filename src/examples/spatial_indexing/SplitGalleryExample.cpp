@@ -65,6 +65,18 @@ using nosp::render::example::ToBoundingBox;
 
 namespace {
 
+/// "axis X" / "axis Y" / "axis Z" / "view-depth" (the ranking used to say just
+/// "axis", not which one).
+const char* CandidateKind(const nosp::render::example::SplitGalleryModel& model,
+                          std::size_t candidate) {
+    if (model.CandidateIsDepth(candidate)) return "view-depth";
+    switch (model.CandidateAxis(candidate)) {
+        case 0: return "axis X";
+        case 1: return "axis Y";
+        default: return "axis Z";
+    }
+}
+
 constexpr std::size_t kRankingRows = 14;
 constexpr std::size_t kDepthRows = 19;
 
@@ -105,8 +117,8 @@ void DrawRankingBar(const SplitGalleryModel& model, Rectangle area, std::size_t 
         if (!std::isfinite(cost)) break; // rejected candidates are listed last
         const bool selected = candidate == scrub;
         std::snprintf(line, sizeof(line), "%2zu. #%3zu %-10s t=%.3f  %10.1f%s", rank + 1,
-                      candidate,
-                      model.CandidateIsDepth(candidate) ? "view-depth" : "axis",
+                      candidate + 1, // 1-based, like E04 / E05
+                      CandidateKind(model, candidate),
                       static_cast<double>(model.CandidateOffsetT(candidate)),
                       static_cast<double>(cost), selected ? "  <- scrub" : "");
         DrawText(line, static_cast<int>(area.x + 8.0f),
@@ -278,7 +290,7 @@ private:
         const float famW = std::max(0.0f, 430.0f - 16.0f);
         const auto tiles = model_->Tiles();
         const auto ranking = model_->TileRanking();
-        familyLines_.title = FitText(tiles.empty() ? "split families: press ] for the family level (pose 1)"
+        familyLines_.title = FitText(tiles.empty() ? "press ] to compare the 5 split families (pose 1)"
                                                    : "split families (pose 1, ranked by best cost)",
                                      13, famW, std::span<char>(famTitleBuf_, sizeof(famTitleBuf_)));
         familyFocusRow_ = kSplitGalleryMaxFamilyRows;
@@ -289,7 +301,7 @@ private:
             if (focus) familyFocusRow_ = famRow;
             if (t.valid) {
                 std::snprintf(famRowRawBufs_[famRow], sizeof(famRowRawBufs_[famRow]), "%zu. %-13s %10.1f  #%3u of %u%s",
-                              r + 1, t.name.c_str(), static_cast<double>(t.cost), t.bestIndex, t.candidates,
+                              r + 1, t.name.c_str(), static_cast<double>(t.cost), t.bestIndex + 1, t.candidates,
                               focus ? "  <- focus" : "");
             } else {
                 std::snprintf(famRowRawBufs_[famRow], sizeof(famRowRawBufs_[famRow]),
@@ -314,8 +326,8 @@ private:
             if (!std::isfinite(cost)) break;
             const bool selected = candidate == model_->ScrubIndex();
             std::snprintf(rankRowRawBufs_[row], sizeof(rankRowRawBufs_[row]),
-                          "%2zu. #%3zu %-10s t=%.3f  %10.1f%s", rank + 1, candidate,
-                          model_->CandidateIsDepth(candidate) ? "view-depth" : "axis",
+                          "%2zu. #%3zu %-10s t=%.3f  %10.1f%s", rank + 1, candidate + 1,
+                          CandidateKind(*model_, candidate),
                           static_cast<double>(model_->CandidateOffsetT(candidate)),
                           static_cast<double>(cost), selected ? "  <- scrub" : "");
             rankingRowViews_[row] =
@@ -362,7 +374,7 @@ private:
         // Format and fit the footer text.
         std::snprintf(footerRawBuf_, sizeof(footerRawBuf_),
                       "pose %zu/%zu   candidate #%zu   ',' / '.' scrub",
-                      model_->PoseIndex() + 1, model_->PoseCount(), model_->ScrubIndex());
+                      model_->PoseIndex() + 1, model_->PoseCount(), model_->ScrubIndex() + 1);
         const float maxW = std::max(0.0f, layout_.topBand.w - 8.0f);
         footerText_ = FitText(footerRawBuf_, 13, maxW, std::span<char>(footerBuf_, sizeof(footerBuf_)));
 

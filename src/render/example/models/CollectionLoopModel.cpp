@@ -398,6 +398,18 @@ float CollectionLoopModel::PoseSahCost(std::size_t index) const noexcept {
     return evalCache_[index].sahCost;
 }
 
+bool CollectionLoopModel::PoseBest(std::size_t index, int& axis, float& t,
+                                   float& cost) const noexcept {
+    if (index >= evalCache_.size() || poseEvaluated_[index] == 0) return false;
+    if (!ReachedAtThisStep(index, kSubCandidates)) return false;
+    const auto& best = evalCache_[index].bestSplit;
+    if (!std::isfinite(best.cost)) return false;
+    axis = best.axis;
+    t = best.offset;
+    cost = best.cost;
+    return true;
+}
+
 std::size_t CollectionLoopModel::PoseValidCandidates(std::size_t index) const noexcept {
     if (index >= evalCache_.size() || poseEvaluated_[index] == 0) return 0;
     if (!ReachedAtThisStep(index, kSubCandidates)) return 0;
@@ -460,8 +472,10 @@ void CollectionLoopModel::Narrate(NarrationSink& out) const {
                            ? "record written"
                            : (ReachedAtThisStep(pose_, kSubSahBaseline) ? "evaluated" : "rays only"));
     out.FieldF("sah cost", "%.3f", static_cast<double>(PoseSahCost(pose_)));
+    // Over the 172 candidates scored (153 axis + 19 view-depth); it printed
+    // "/ 153", the axis grid alone, while counting both families.
     out.FieldF("valid candidates", "%zu / %zu", PoseValidCandidates(pose_),
-               PoseCandidateCount());
+               PoseScoredCandidates());
     if (const DatasetRecord* live = LiveRecord(pose_)) {
         out.FieldF("record pose id", "%u", live->pose.viewpointId);
         out.FieldF("record best axis / t", "%u / %.4f", live->bestAxis,

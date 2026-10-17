@@ -459,3 +459,7 @@
 - `bunny-headroom-exhausted`
 - `online-retraining-trigger (done)`
 - `model-hot-reload (done)`
+- `playground-rerun-all-after-shared-fix` (in progress)
+- `idea01-prediction-provenance`
+- `hier-datagen-regen-slowdown`
+- `idea17-grid-lookup-scoring` (sub-task of playground-issue-idea-17)

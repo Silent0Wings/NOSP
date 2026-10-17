@@ -11,7 +11,7 @@
 ## Session state
 - Started: 2026-10-16 · HEAD `edcf889` · build Release · power **battery 51%** (timing/FPS numbers on screen are not representative)
 - Build check (2026-10-16): 31/31 exes present (V-E00 now built).
-- Current stage: **7 (V-E06 collection loop)**. Stages 1–6 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
+- Current stage: **8 (V-E07 split gallery)**. Stages 1–7 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
 - Check-in format: one AskUserQuestion per stage, with the full checklist inside the option previews (the user asked for labels and explanations in the dialog itself).
 
 ## Stages
@@ -26,8 +26,8 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 | 4 | V-E03 | `examples/camera_rig/nosp_ex_camera_rays` | MATCH | 2026-10-16 (owner: "ALL GOOD"); agent pre-check fixed the `[n/a] +N more` row | `invariant-more-row-tagged-na` (fixed) |
 | 5 | V-E04 | `examples/spatial_indexing/nosp_ex_candidate_sweep` | MATCH | 2026-10-17 (owner: "consider it good") after the fixes and the winner display | `e04-stale-registry-unavailable-claim`, `e04-cost-curve-unreadable`, `axis-family-offset-rounding` (prod fix), `e04-no-winner-shown`, `model-hot-reload-flaky-under-load` |
 | 6 | V-E05 | `examples/spatial_indexing/nosp_ex_forced_build_and_traverse` | MATCH | 2026-10-17 (owner: "its good") on the redesigned 4-level demo | `e05-build-level-narration-wrong`, `e05-status-rows-cut`, `e05-traversal-tree-collapses`, `e05-ray-and-hit-invisible`, `e05-whole-view-redesign` (+ `pick-walk-ray`), `e05-plane-fixed-by-design` |
-| 7 | V-E06 | `examples/data_collection/nosp_ex_collection_loop` | running | | |
-| 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | todo | | |
+| 7 | V-E06 | `examples/data_collection/nosp_ex_collection_loop` | MATCH | 2026-10-17 (owner: "i validate this step") on the redesigned readable view | `e06-state-depends-on-history`, `e06-live-dataset-test-race`, `e06-off-by-one-and-cut-rows`, `e06-readability-redesign`, `e06-depth-column` (optional) |
+| 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | running | | |
 | 9 | V-E08 | `examples/training_evaluation/nosp_ex_headroom_audit` | todo | | |
 | 10 | V-E09 | `examples/training_evaluation/nosp_ex_training_replay` | todo | | |
 | 11 | V-E10 | `examples/neural_runtime/nosp_ex_inference_rebuild` | todo | | |
@@ -119,5 +119,12 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 - Owner: "its good" (redesigned demo).
 
 ### Stage 7: V-E06 collection loop
+- Pre-check by the agent, then launch.
+- Verdict: _pending_
+
+### Stage 7 closed: V-E06 MATCH (2026-10-17)
+- Owner: "i validate this step".
+
+### Stage 8: V-E07 split gallery
 - Pre-check by the agent, then launch.
 - Verdict: _pending_
