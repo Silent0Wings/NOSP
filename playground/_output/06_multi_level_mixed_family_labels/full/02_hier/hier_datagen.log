@@ -1000,5 +1000,6 @@ view=998 nodes=15 depth=3 footprint=0.305664
 view=999 nodes=15 depth=3 footprint=0.306885
 pose-parity dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_fixed.nospds views=1000 mismatches=0
 views=1000 nodes=15000 maxDepth=3 bytes=10912064
+[hier_datagen] 1000 poses regenerated from the dataset's provenance (fixed)
 [hier_datagen] mesh C:\Users\silent\Github\NOSP-\external/3d/bunny.obj.txt
 [hier_datagen]   sha256 e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c  triangles 4968  views 1000  rays 64  depth 3

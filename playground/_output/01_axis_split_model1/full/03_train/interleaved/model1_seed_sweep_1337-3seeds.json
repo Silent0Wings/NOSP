@@ -5,43 +5,43 @@
     7
   ],
   "axis_accuracy": {
-    "mean": 0.6716666666666665,
-    "std": 0.017847087115787794,
-    "min": 0.6483333333333333,
+    "mean": 0.6783333333333333,
+    "std": 0.009813067629253151,
+    "min": 0.6683333333333333,
     "max": 0.6916666666666667
   },
   "offset_mae": {
-    "mean": 0.11489388002289665,
-    "std": 0.0019585236121494533,
+    "mean": 0.11460240456793043,
+    "std": 0.0019242074772117738,
     "min": 0.11227782805760701,
     "max": 0.11698989470799764
   },
   "expected_cost_ratio": {
-    "mean": 1.0172996722327339,
-    "std": 0.0005216914734132805,
+    "mean": 1.0175206067827014,
+    "std": 0.000764062733686786,
     "min": 1.016575517654419,
-    "max": 1.0177839914957683
+    "max": 1.0184467951456706
   },
   "passing_seeds": 0,
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\interleaved\\model1_generalizer_20261017-061050",
-      "epochs": 23,
-      "best_epoch": 3,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\interleaved\\model1_generalizer_20261017-103834",
+      "epochs": 22,
+      "best_epoch": 2,
       "passed": false,
       "failures": [
-        "axis accuracy 0.6483 is not > 0.90",
-        "offset MAE 0.1154 is not < 0.05"
+        "axis accuracy 0.6683 is not > 0.90",
+        "offset MAE 0.1145 is not < 0.05"
       ],
-      "axis_accuracy": 0.6483333333333333,
-      "offset_mae": 0.11541391730308533,
-      "expected_cost_ratio": 1.0177839914957683,
-      "oracle_cost_ratio": 1.014145434697469
+      "axis_accuracy": 0.6683333333333333,
+      "offset_mae": 0.11453949093818665,
+      "expected_cost_ratio": 1.0184467951456706,
+      "oracle_cost_ratio": 1.0146198654174805
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\interleaved\\model1_generalizer_20261017-061109",
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\interleaved\\model1_generalizer_20261017-103917",
       "epochs": 24,
       "best_epoch": 4,
       "passed": false,
@@ -56,7 +56,7 @@
     },
     {
       "seed": 7,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\interleaved\\model1_generalizer_20261017-061127",
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\interleaved\\model1_generalizer_20261017-104004",
       "epochs": 23,
       "best_epoch": 3,
       "passed": false,

@@ -5,43 +5,43 @@
     7
   ],
   "axis_accuracy": {
-    "mean": 0.3755555555555555,
-    "std": 0.036424565490797776,
+    "mean": 0.39370370370370367,
+    "std": 0.055809297080357215,
     "min": 0.3244444444444444,
-    "max": 0.4066666666666667
+    "max": 0.46111111111111114
   },
   "offset_mae": {
-    "mean": 0.1443380292698189,
-    "std": 0.0023811942568501814,
+    "mean": 0.14433930582470364,
+    "std": 0.002380746469797815,
     "min": 0.14193130837546455,
     "max": 0.14758121814992692
   },
   "expected_cost_ratio": {
-    "mean": 1.0300062976060091,
-    "std": 0.008881996460039555,
-    "min": 1.0223712237675984,
-    "max": 1.0424617756737604
+    "mean": 1.0232076247533162,
+    "std": 0.0014043948942427476,
+    "min": 1.022065757115682,
+    "max": 1.0251858933766682
   },
   "passing_seeds": 0,
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-061147",
-      "epochs": 171,
-      "best_epoch": 141,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-104057",
+      "epochs": 173,
+      "best_epoch": 143,
       "passed": false,
       "failures": [
-        "axis accuracy 0.4067 is not > 0.90",
+        "axis accuracy 0.4611 is not > 0.90",
         "offset MAE 0.1435 is not < 0.05"
       ],
-      "axis_accuracy": 0.4066666666666667,
-      "offset_mae": 0.14350156128406524,
-      "expected_cost_ratio": 1.0424617756737604,
-      "oracle_cost_ratio": 1.0164305861790974
+      "axis_accuracy": 0.46111111111111114,
+      "offset_mae": 0.14350539094871945,
+      "expected_cost_ratio": 1.022065757115682,
+      "oracle_cost_ratio": 1.0165119965871174
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-061405",
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-104553",
       "epochs": 118,
       "best_epoch": 88,
       "passed": false,
@@ -56,7 +56,7 @@
     },
     {
       "seed": 7,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-061604",
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-104919",
       "epochs": 152,
       "best_epoch": 122,
       "passed": false,

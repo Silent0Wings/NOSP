@@ -83,7 +83,11 @@ using nosp::render::example::Rect;
 using nosp::render::example::SplitGalleryForwardSlideLines;
 using nosp::render::example::SplitGalleryOverlayRects;
 using nosp::render::example::SplitGalleryRankingLines;
-using nosp::render::example::SplitGalleryFamilyLines;
+using nosp::render::example::SplitGalleryFamilyOverlayRects;
+using nosp::render::example::SplitGalleryFamilyTable;
+using nosp::render::example::SplitGalleryFamilyTableLines;
+using nosp::render::example::kSplitGalleryFamilyColumns;
+using nosp::render::example::kSplitGalleryFamilyRows;
 using nosp::render::example::kSplitGalleryOverlayCapacity;
 using nosp::render::example::TrainingReplayOverlayRects;
 using nosp::render::example::TrainingReplayPanelLines;
@@ -381,24 +385,89 @@ void TestGrid() {
             e06.proof2 = "file checksum: pending";
             CheckOverlays("e06", spanOf(CollectionLoopOverlayRects(e06, l, out)), l);
 
-            const std::array<std::string_view, 3> rankRows{ " 1. #  1 axis       t=0.500",
-                                                            " 2. #  2 axis       t=0.250",
-                                                            " 3. #  3 view-depth t=0.750" };
-            const std::array<std::string_view, 2> slideRows{ "slide  1  t=0.500  cost  120.0",
-                                                             "slide  2  t=0.250  cost  130.0" };
-            const std::array<std::string_view, 5> famRows{ " 1. axis           2622.8  #  43 of 153",
-                                                           " 2. free_oriented  2542.4  #  89 of 525",
-                                                           " 3. camera_frame   2571.2  #  43 of 75",
-                                                           " 4. pca            2664.0  #  14 of 75",
-                                                           " 5. view_depth     unavailable (0 of 19)" };
-            const SplitGalleryFamilyLines e07u{ "split families (pose 1, ranked)", famRows };
-            const SplitGalleryRankingLines e07r{ "candidate ranking (cost, ascending)", rankRows };
-            const SplitGalleryForwardSlideLines e07f{ "view-depth forward slide", slideRows };
-            CheckOverlays("e07",
+            // E07 level 2 with as many rows as the view hands in at this layout
+            // (the rows that fit the clamped boxes), each as long as the view's.
+            static constexpr std::array<std::string_view, 14> kRank14{
+                " 1. #172 view-depth t=0.999 99999.9", " 2. #153 axis X     t=0.999 99999.9",
+                " 3. #153 axis X     t=0.999 99999.9", " 4. #153 axis X     t=0.999 99999.9",
+                " 5. #153 axis X     t=0.999 99999.9", " 6. #153 axis X     t=0.999 99999.9",
+                " 7. #153 axis X     t=0.999 99999.9", " 8. #153 axis X     t=0.999 99999.9",
+                " 9. #153 axis X     t=0.999 99999.9", "10. #153 axis X     t=0.999 99999.9",
+                "11. #153 axis X     t=0.999 99999.9", "12. #153 axis X     t=0.999 99999.9",
+                "13. #153 axis X     t=0.999 99999.9", "14. #153 axis X     t=0.999 99999.9",
+            };
+            static constexpr std::array<std::string_view, 8> kSlide8{
+                "slide  1 t=0.999 rejected (+inf)", "slide  2 t=0.999 cost 99999.9",
+                "slide  3 t=0.999 cost 99999.9",    "slide  4 t=0.999 cost 99999.9",
+                "slide  5 t=0.999 cost 99999.9",    "slide  6 t=0.999 cost 99999.9",
+                "slide  7 t=0.999 cost 99999.9",    "slide  8 t=0.999 cost 99999.9",
+            };
+            const std::size_t rankFit =
+                std::min<std::size_t>(14, nosp::render::example::SplitGalleryRowsFit(
+                                              nosp::render::example::SplitGalleryRankingBox(l).h));
+            const std::size_t slideFit =
+                std::min<std::size_t>(8, nosp::render::example::SplitGalleryRowsFit(
+                                             nosp::render::example::SplitGalleryForwardSlideBox(l).h));
+            const SplitGalleryRankingLines e07r{ "candidates, cheapest first",
+                                                 std::span<const std::string_view>(kRank14.data(), rankFit) };
+            const SplitGalleryForwardSlideLines e07f{ "view-depth forward slide",
+                                                      std::span<const std::string_view>(kSlide8.data(), slideFit) };
+            CHECK(rankFit >= 6);
+            CHECK(slideFit >= 6);
+            CheckOverlays("e07-candidates",
                           spanOf(SplitGalleryOverlayRects(
-                              e07u, e07r, e07f, "pose 1/16   candidate #1   ',' / '.' scrub", l,
-                              out)),
+                              e07r, e07f, "camera 1/16   candidate #1   ',' / '.' scrub", l, out)),
                           l);
+
+            // E07 level 1 (redesigned 2026-10-17): the view fits every line to the
+            // panel and every cell to its column, as here -- with the LONGEST
+            // strings the view formats, so the narrowest layout is exercised.
+            {
+                const auto g = SplitGalleryFamilyTable(l);
+                static char bufs[8][200];
+                static char cellBufs[kSplitGalleryFamilyRows][kSplitGalleryFamilyColumns][48];
+                SplitGalleryFamilyTableLines e07{};
+                e07.title = FitText("camera 16/16, 70 deg above: which cut is cheapest?", 14, g.textW, bufs[0]);
+                e07.legend = FitText("bars = this camera: best plane vs the SAH tree", 12, g.textW, bufs[1]);
+                e07.legend2 = FitText("wins, avg = cameras 1..16; colours = planes in 3D", 12, g.textW, bufs[2]);
+                const std::array<const char*, kSplitGalleryFamilyColumns> header = {
+                    "", "family", "dearer | cheaper", "saving", "wins", "avg"
+                };
+                for (std::size_t c = 0; c < kSplitGalleryFamilyColumns; ++c) {
+                    e07.header[c] = FitText(header[c], 12, g.colW[c], cellBufs[0][c]);
+                }
+                const std::array<const char*, kSplitGalleryFamilyColumns> cells = {
+                    "", "free_oriented", "", "-12.34%", "16", "-12.34%"
+                };
+                for (std::size_t r = 0; r < kSplitGalleryFamilyRows; ++r) {
+                    for (std::size_t c = 0; c < kSplitGalleryFamilyColumns; ++c) {
+                        e07.cells[r][c] = FitText(cells[c], 13, g.colW[c], cellBufs[r][c]);
+                    }
+                }
+                e07.winner = FitText("tie: free_oriented = camera_frame, 12.21 % below SAH", 13, g.textW,
+                                     bufs[3]);
+                e07.conclusion = FitText("VERDICT: free_oriented cheapest on 12 of 16 cameras (2 ties)", 13,
+                                         g.textW, bufs[4]);
+                e07.conclusion2 = FitText("best avg: free_oriented -12.16 %, 2nd camera_frame -10.79 %", 13,
+                                          g.textW, bufs[5]);
+                CheckOverlays("e07-families",
+                              spanOf(SplitGalleryFamilyOverlayRects(
+                                  e07, "camera 16/16   5 kinds of cut compared   ']' = this camera's raw candidate list",
+                                  l, out)),
+                              l);
+                // Every column lies inside its row, and the bar keeps a usable width.
+                const auto& row = g.rows[0];
+                CHECK(g.colX[kSplitGalleryFamilyColumns - 1] + g.colW[kSplitGalleryFamilyColumns - 1] <=
+                      row.x + row.w + 0.01f);
+                CHECK(g.colW[2] >= 60.0f || g.textW < 60.0f);
+                // Every family name fits whole down to 960 px (the column used to
+                // ellipsise "free_ori..." there).
+                if (l.width >= 960.0f) {
+                    for (const char* name : { "axis", "view_depth", "camera_frame", "free_oriented", "pca" }) {
+                        CHECK(nosp::render::example::TextWidthUpperBound(name, 13) <= g.colW[1]);
+                    }
+                }
+            }
 
             std::array<HeadroomAuditBarLine, 4> bars{};
             bars[0] = HeadroomAuditBarLine{ "oracle (per-view best cell)", "0.999876", 0.5f };

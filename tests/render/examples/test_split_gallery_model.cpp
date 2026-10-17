@@ -13,6 +13,7 @@
 #include "nosp/render/example/models/SplitGalleryModel.hpp"
 #include "nosp/render/example/ExampleShell.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 #include <cstring>
@@ -66,7 +67,7 @@ int main() {
     // --- levels -------------------------------------------------------------
     CHECK(model.LevelCount() == 2);
     CHECK(model.StepCount(0) == SplitGalleryModel::kPoseCount);
-    CHECK(model.StepCount(1) == 5);
+    CHECK(model.StepCount(1) == SplitGalleryModel::kPoseCount);
     CHECK(SplitGalleryModel::kAxisCandidates == 153);
     CHECK(SplitGalleryModel::kDepthCandidates == 19);
     CHECK(SplitGalleryModel::kCandidatesPerPose == 172);
@@ -112,20 +113,67 @@ int main() {
     CHECK(model.BestValid());
     CHECK(model.RankedCandidate(0) == model.BestIndex());
 
-    // --- level 1: one step per registry family --------------------------------
-    player.SetLevel(1);
-    CHECK(player.Level() == 1);
-    CHECK(player.StepCount() == 5);
-    for (std::size_t k = 0; k < 5; ++k) {
+    // --- level 2 "candidates": the per-camera ranking, no family tiles --------
+    player.SetLevel(SplitGalleryModel::kLevelPerPose);
+    CHECK(player.StepCount() == SplitGalleryModel::kPoseCount);
+    // The 16 cameras are spread over the orbit (they used to be its first 16
+    // poses, all under the mesh): each is the middle pose of its 1/16 slice, and
+    // together they climb from well below the mesh to well above it.
+    float minElevation = 90.0f;
+    float maxElevation = -90.0f;
+    std::printf("E07 cameras (orbit pose, elevation):");
+    for (std::size_t k = 0; k < SplitGalleryModel::kPoseCount; ++k) {
         player.SeekTo(k);
         CHECK(invariants.AllPass());
-        CHECK(model.FocusTile() == k);
+        CHECK(model.TileCount() == 0);
+        CHECK(model.PoseOrbitIndex() == SplitGalleryModel::OrbitIndexOf(k));
+        CHECK(model.CanonicalIndexOf(SplitGalleryModel::kLevelPerPose, k) ==
+              static_cast<std::int64_t>(SplitGalleryModel::OrbitIndexOf(k)));
+        minElevation = std::min(minElevation, model.PoseElevationDeg());
+        maxElevation = std::max(maxElevation, model.PoseElevationDeg());
+        std::printf("  %zu:%+.0f", model.PoseOrbitIndex(), static_cast<double>(model.PoseElevationDeg()));
     }
-    CHECK(model.TileCount() == 5);
-    CHECK(model.PoseIndex() == 0);
+    std::printf("\n");
+    CHECK(SplitGalleryModel::OrbitIndexOf(0) == 156);
+    CHECK(SplitGalleryModel::OrbitIndexOf(SplitGalleryModel::kPoseCount - 1) == 4843);
+    CHECK(minElevation < -45.0f);
+    CHECK(maxElevation > 45.0f);
 
-    // Tiles equal an independent registry evaluation of pose 0 on the same rays.
+    // --- level 1 "families": every camera has 5 tiles; the scoreboard over all
+    // 16 cameras counts each camera's winner once --------------------------------
+    player.SetLevel(SplitGalleryModel::kLevelFamilies);
+    player.SeekTo(SplitGalleryModel::kPoseCount - 1);
+    CHECK(model.TileCount() == 5);
     {
+        const auto& sb = model.Scoreboard();
+        std::size_t wins = 0;
+        for (const std::size_t w : sb.wins) wins += w;
+        CHECK(sb.cameras == SplitGalleryModel::kPoseCount);
+        CHECK(wins == SplitGalleryModel::kPoseCount);
+        // The tie count, recounted from each camera's ranked tiles.
+        std::size_t ties = 0;
+        for (std::size_t k = 0; k < SplitGalleryModel::kPoseCount; ++k) {
+            player.SeekTo(k);
+            const auto rank = model.TileRanking();
+            const auto tiles = model.Tiles();
+            if (rank.size() > 1 && tiles[rank[1]].valid && tiles[rank[1]].cost == tiles[rank[0]].cost) ++ties;
+        }
+        player.SeekTo(SplitGalleryModel::kPoseCount - 1);
+        CHECK(model.Scoreboard().tiedCameras == ties);
+        std::printf("E07 scoreboard over %zu cameras (%zu tied):", sb.cameras, sb.tiedCameras);
+        for (std::size_t i = 0; i < 5; ++i) {
+            std::printf("  %s %zu wins / mean %.2f%%", SplitGalleryModel::FamilyDescription(static_cast<std::uint16_t>(i)),
+                        sb.wins[i], sb.meanSavingPct[i]);
+        }
+        std::printf("\n");
+    }
+
+    // Tiles equal an independent registry evaluation on the same rays, for two
+    // cameras (1 = far below the mesh, 7 = near its equator). All 16 would add
+    // ~50 s; the live invariant already rebuilds every tile's plane per camera.
+    for (const std::size_t pose : { std::size_t{ 0 }, std::size_t{ 6 } }) {
+        player.SeekTo(pose);
+        CHECK(model.PoseIndex() == pose);
         nosp::spatial::SplitFamilyRegistry reg;
         for (std::uint16_t id = 0; id < 5; ++id) reg.Register(nosp::spatial::MakeSplitFamilyById(id));
         std::vector<Ray> rays;
@@ -139,7 +187,7 @@ int main() {
         cfg.rayGridResolution = SplitGalleryModel::kRayGrid;
         cfg.aspectRatio = 1.0f;
         const auto ref = nosp::spatial::OptimalSliceEvaluator::EvaluateFamilies(
-            model.Triangles(), model.PoseCamera(), model.Bounds(), rays, hits, idx, arena, cfg, reg, model.SahCost());
+            model.Triangles(), model.PoseCamera(), model.Bounds(), rays, hits, idx, arena, cfg, reg, model.FamilySahCost());
         CHECK(ref.size() == model.Tiles().size());
         for (std::size_t i = 0; i < ref.size() && i < model.Tiles().size(); ++i) {
             const auto& t = model.Tiles()[i];
@@ -156,7 +204,7 @@ int main() {
             CHECK(!(b.valid && !a.valid));
             if (a.valid && b.valid) CHECK(a.cost <= b.cost);
         }
-        std::printf("E07 tiles (pose 1):");
+        std::printf("E07 tiles (camera %zu):", pose + 1);
         for (const auto r : rank) {
             const auto& t = model.Tiles()[r];
             std::printf("  %s=%s", t.name.c_str(), t.valid ? std::to_string(t.cost).c_str() : "unavailable");
@@ -169,11 +217,40 @@ int main() {
     player.Narrate(narration);
     CHECK(narration.LineCount() > 0);
     CHECK(!narration.Truncated());
+    // One cost row per family ("<name> = <cost> (plane i/n)").
     int familyRows = 0;
-    for (std::size_t i = 0; i < narration.LineCount(); ++i) {
-        if (narration.Line(i).find("family rank") != std::string_view::npos) ++familyRows;
+    for (const auto& t : model.Tiles()) {
+        const std::string prefix = t.name + " = ";
+        for (std::size_t i = 0; i < narration.LineCount(); ++i) {
+            if (narration.Line(i).starts_with(prefix)) {
+                ++familyRows;
+                break;
+            }
+        }
     }
     CHECK(familyRows == 5);
+
+    // --- the families level is a function of the step (Rewindable) ----------
+    {
+        player.SetLevel(SplitGalleryModel::kLevelFamilies);
+        const std::size_t n = model.StepCount(SplitGalleryModel::kLevelFamilies);
+        std::vector<std::string> forward(n);
+        for (std::size_t k = 0; k < n; ++k) {
+            player.SeekTo(k);
+            std::ostringstream os;
+            model.WriteSnapshotJson(os);
+            forward[k] = os.str();
+        }
+        std::size_t mismatches = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+            const std::size_t k = (i * 5 + 3) % n; // every step once (5 is coprime to 16)
+            player.SeekTo(k);
+            std::ostringstream os;
+            model.WriteSnapshotJson(os);
+            if (os.str() != forward[k]) ++mismatches;
+        }
+        CHECK(mismatches == 0);
+    }
 
     // --- snapshot determinism (framework contract) --------------------------
     player.SetLevel(0);
@@ -186,7 +263,7 @@ int main() {
     model.WriteSnapshotJson(b);
     CHECK(a.str() == b.str());
 
-    std::printf("split_gallery_model: %d checks, %d failures, %zu pose steps + 5 family steps\n",
+    std::printf("split_gallery_model: %d checks, %d failures, %zu cameras per level\n",
                 g_checks, g_failures, steps0);
     {
         using nosp::render::example::ExampleShell;
@@ -202,7 +279,12 @@ int main() {
         std::ostringstream err;
         const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
         CHECK(rc == ExampleShell::kExitOk);
-        CHECK(out.str().find("VERIFY OK (21 steps, 105 checks: 73 pass, 0 red, 32 n/a, 2 level(s))") != std::string::npos);
+        const bool pinned =
+            // 32 steps x 5 invariants: families level 16 x 5 pass; candidates
+            // level 16 x 3 pass + 16 x 2 family-only n/a.
+            out.str().find("VERIFY OK (32 steps, 160 checks: 128 pass, 0 red, 32 n/a, 2 level(s))") != std::string::npos;
+        CHECK(pinned);
+        if (!pinned) std::printf("verify output:\n%s\n", out.str().c_str());
     }
     return (g_failures == 0) ? 0 : 1;
 }
