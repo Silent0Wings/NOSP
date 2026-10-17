@@ -18,7 +18,7 @@
 | scale-aware-epsilons-unwired, frozen-near-plane-coupling, ray-epsilon-unused | done / open / open | §2.4 |
 | model-hot-reload, hot-reload-second-swap-missed, hot-reload-first-run-hitch | done | §3, §6.1, §6.11 |
 | hot-reload-perf-swap-window-gate | open (re-measure on AC) | §6.13 |
-| playground-rerun-all-after-shared-fix | in progress (11 of 13 done) | §6.21 |
+| playground-rerun-all-after-shared-fix | done (13 / 13 reproduced) | §6.21–§6.22 |
 | idea01-prediction-provenance, hier-datagen-regen-slowdown | open | §6.21 |
 | playground-full-rerun-idea-10 / -11 / -12, playground-issue-idea-12 / -11 / -17 | done (10: owner gate decision open) | §6.17–§6.18 |
 | unexplained-tool-relinks (root cause: compile-time git commit) | fixed (run-time commit) | §6.19–§6.20 |
@@ -441,3 +441,27 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - My "~29 min" estimate assumed a cached `.hier`; that was wrong.
 - **More external activity:** `build.ninja` was regenerated at 02:24:30 and some example / test targets were rebuilt (no `build/bin` tool was relinked). The owner committed at 04:02. IDE auto-configure may still be on. Since the run-time commit change, a commit no longer changes `nosp_datagen`.
 - **Pattern in the G1 pre-checks:** across 02, 03, 04, 05 and 08, every alternative split family or per-view choice on the bunny has under 1 % headroom (most of them negative). That supports `bunny-headroom-exhausted`.
+
+### 6.22 Re-run chain finished (2026-10-17 06:36)
+- **Idea 06:** FAIL 0/6, G1 pooled 2.1539 % / mean 2.1899 %, crosscheck gap 0.0002. Identical to before; integrity OK. The label regeneration stage took **8270 s**, against a 1344 s whole run on 2026-10-16 (`hier-datagen-regen-slowdown`).
+- **Idea 12:** FAIL 0/24, W_ray −14.00 % / W_cull −77.16 % pooled. Identical; integrity OK.
+- **Playground integrity at 06:36:**
+  - Every full verdict is legitimate except **idea 01** (`idea01-prediction-provenance`).
+  - REVIEW only (sample size): 09 (240 views), 15 (40 directions) and 17 (80 views).
+  - Ideas 07 and 16 have no full verdict (not run).
+- **Verdicts after all of today's re-runs:**
+  - Pass: **09** (beats the heuristic depth-2 tree on all 3 seeds) and **10** (one level of one workload; gate decision open).
+  - Everything else FAILs, most of it at the G1 pre-check: there is too little view-dependent headroom on the bunny.
+
+### 6.23 Idea 01 provenance (closes `idea01-prediction-provenance`)
+- **Fix:** an idea-local stage records, for each of the 6 seed × split runs, the prediction CSV and the sha256 of the trained checkpoint `best.npz` that `export_predictions.py` loaded. The export log confirms the trained checkpoint is used. `_shared/` was not touched.
+- **Re-run:** 1018 s, **FAIL 0/6**, integrity legitimate and not trivial.
+- **Playground integrity:** every full verdict is now legitimate. REVIEW notes (sample size) remain for 09, 15 and 17.
+
+### 6.24 Label-regeneration "slowdown" retracted
+- **My earlier claim was wrong.** The 2026-10-16 idea 06 run (1344 s) reused the cached label trees; the file stayed dated 01:31 until today's regeneration rewrote it at 05:13. So there's no slowdown.
+- **Real costs:**
+  - Full 5-family, depth-3 labelling of 1000 views: about 8270 s (≈ 8.3 s / view, single-threaded).
+  - Axis only: about 3.3 s / view, from a partial run.
+- **Side finding:** `nosp_hier_datagen --dataset D` ignores `--views N`. My timing probe labelled the whole dataset, and I stopped it.
+- **New entry:** `hier-datagen-threading`.

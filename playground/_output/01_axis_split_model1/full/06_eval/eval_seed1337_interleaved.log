@@ -1,0 +1,57 @@
+nosp_eval - M2 offline hypothesis check
+  dataset       : C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
+  predictions   : C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed1337\m2_predictions_interleaved.csv  (headerless CSV: viewId,axis,offset)
+  report        : C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\06_eval\seed1337_interleaved.md
+  split label   : interleaved seed=1337
+  required eta  : 0.8500
+  min headroom  : 1.000 %
+dataset: 6000 records read (schema v2, record size 684 bytes)
+predictions: 600 rows parsed
+matched: 600 unique held-out viewIds shared by both inputs (600 prediction rows evaluated)
+population (b) filter: headroom >= 1.000 % -> 284 views
+
+Population (a) - ALL matched held-out views, no exclusion (n = 600)
+  totalViews          : 600
+  etaPooled (GATE)    : -0.4507 (required >= 0.8500)
+  costRatio (GATE)    : 1.00653 (required < 1.00000)
+  oracleCostRatio     : 0.98550
+  meanEta (diagnostic): -2.6796
+  medianEta (diag)    : -0.2463
+  p10Eta (diag)       : -5.6000
+  fractionNegEta(diag): 60.00 %
+  regressionCount     : 393 (65.50 %)
+  verdict             : FAIL (etaPooled < requiredEta && costRatio >= 1.0)
+
+Population (b) - only views with headroom >= 1.000 % (n = 284)
+  totalViews          : 284
+  etaPooled (GATE)    : -0.0248 (required >= 0.8500)
+  costRatio (GATE)    : 1.00067 (required < 1.00000)
+  oracleCostRatio     : 0.97318
+  meanEta (diagnostic): -0.1299
+  medianEta (diag)    : -0.0900
+  p10Eta (diag)       : -1.0284
+  fractionNegEta(diag): 54.58 %
+  regressionCount     : 148 (52.11 %)
+  verdict             : FAIL (etaPooled < requiredEta && costRatio >= 1.0)
+
+Outlier / Degenerate Views Diagnostic (top 5):
+  viewId 2645: C_SAH=44587.1992, C_opt=44581.6016, C_pred=45816.3984, headroom=5.597656, per-view eta=-219.59
+  viewId 2195: C_SAH=40430.8008, C_opt=40430.3984, C_pred=40492.0000, headroom=0.402344, per-view eta=-152.11
+  viewId 2825: C_SAH=42876.0000, C_opt=42870.0000, C_pred=43609.6016, headroom=6.000000, per-view eta=-122.27
+  viewId 1835: C_SAH=97803.2031, C_opt=97775.2031, C_pred=99307.2031, headroom=28.000000, per-view eta=-53.71
+  viewId 4405: C_SAH=5962.3999, C_opt=5956.3999, C_pred=6225.2002, headroom=6.000000, per-view eta=-43.80
+
+Rejected-candidate diagnostic: 0 / 600 prediction rows in population (a) and 0 / 284 in population (b) landed on a grid slot whose stored cost is +inf (rejected candidate); each of those rows scores eta = -inf and drags meanEta to -inf.
+
+Headroom distribution over the evaluated views (population (a), n = 600)
+  min / P10 / median / mean / P90 / max (%): -1.3020 / 0.0174 / 0.9139 / 1.2086 / 2.5668 / 9.3808
+  headroom > 0  : 544 / 600
+  headroom >= 1%: 284 / 600
+
+report written: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\06_eval\seed1337_interleaved.md
+M2 GATE (population a, required eta 0.8500): FAIL  (exit code 1)
+  etaPooled = -0.4507 (required >= 0.8500)
+  costRatio = 1.00653 (required < 1.00000)
+  oracleCostRatio = 0.98550
+NOTE: population (b) median eta = -0.0900, P10 = -1.0284 over 284 views with headroom >= 1.000 %
+nosp_eval WARNING: 56 views have C_SAH < C_opt (negative headroom)!

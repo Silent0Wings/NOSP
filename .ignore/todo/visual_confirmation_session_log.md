@@ -126,5 +126,7 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 - Owner: "i validate this step".
 
 ### Stage 8: V-E07 split gallery
-- Pre-check by the agent, then launch.
-- Verdict: _pending_
+- Pre-check by the agent (fixed `e07-numbering-and-placeholder`), then launch.
+- Owner questions on the first run (2026-10-17): "does it still split on 1 of the 3 axes?" (level 1 yes; the family level adds 4 non-axis families), "can the plane rotate with the camera?" (view_depth / camera_frame do), "the camera never changed position, it just rotated from under the rabbit" (true: see `e07-cameras-all-under-mesh`), "by family you mean?", then: "its not exposing any visible interpretation ... no graph or anything to draw a conclusion from".
+- Redesign (2026-10-17): `e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow` (all fixed); design question `e07-free-oriented-contains-axis` logged. Model test 287 checks / 0 failures (VERIFY 32 steps, 160 checks, 128 pass, 32 n/a); overlay test 23188 / 0; renders at 960/1280/1920.
+- Verdict: _pending_ (relaunched for the owner on the redesigned view)

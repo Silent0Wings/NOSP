@@ -23,27 +23,27 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
   "report": "10_summary/gate_summary.md",
   "detail": "every seed x split must satisfy meanEta >= 0.85: 0/6 pass; model not cheaper than the best fixed tree",
-  "finished_utc": "2026-10-17T05:05:44+00:00",
+  "finished_utc": "2026-10-17T09:28:03+00:00",
   "provenance": {
     "flow_sha256": "c16d21e9bbd53f192f75284a742ad3cba6d6b7722e82a4ab8182fb26b73728ce",
-    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
-    "git_commit": "5f157c542b803fd0225118f29fca4511aed35a09",
+    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
+    "git_commit": "9d87ed77d9878cbb5e695730d1bb2b925db9da98",
     "git_dirty": true,
     "binaries": [
       {
-        "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "6acd6b43592b9c93527390eed21d93999da1b9b9adbff055e4f0ca8b879b1b9b",
-        "stage": "audit"
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "339b8c11b620b5e16d4216fd515a7f31fcff686c38c1e6c5d6ac79fc0a4be53b",
+        "stage": "dataset"
       },
       {
         "path": "build/bin/nosp_hier_datagen.exe",
         "sha256": "4a58091858d29d80438c0cd0ab02182e26beb195b263bc318efcf870cd5ffd17",
-        "stage": "crosscheck_08"
+        "stage": "hier"
       },
       {
-        "path": "build/bin/nosp_depthplane_datagen.exe",
-        "sha256": "4111e8468ddca2552788f4144f64d2d8d8402ff752197f5e639f86035cc2404e",
-        "stage": "crosscheck_08"
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "6acd6b43592b9c93527390eed21d93999da1b9b9adbff055e4f0ca8b879b1b9b",
+        "stage": "audit"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
@@ -64,63 +64,63 @@
     "stages": [
       {
         "name": "dataset",
-        "status": "resumed",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T08:04:40+00:00"
+        "status": "ran",
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T06:55:29+00:00"
       },
       {
         "name": "hier",
-        "status": "resumed",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T08:04:40+00:00"
+        "status": "ran",
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T09:13:19+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-17T04:37:08+00:00"
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T09:14:26+00:00"
       },
       {
         "name": "crosscheck_08",
         "status": "ran",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-17T04:59:41+00:00"
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T09:15:33+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-17T04:59:41+00:00"
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T09:15:33+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-17T05:01:55+00:00"
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T09:18:28+00:00"
       },
       {
         "name": "predict",
         "status": "ran",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-17T05:01:55+00:00"
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T09:18:29+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-17T05:02:04+00:00"
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T09:18:48+00:00"
       },
       {
         "name": "baselines",
         "status": "ran",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-17T05:05:44+00:00"
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T09:28:02+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-17T05:05:44+00:00"
+        "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
+        "finished_utc": "2026-10-17T09:28:02+00:00"
       }
     ],
     "gate_spec": {

@@ -37,6 +37,7 @@
 #include "nosp/render/example/HudLayout.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -848,23 +849,118 @@ inline std::size_t CollectionLoopOverlayRects(const CollectionLoopLines& lines,
 }
 
 // ---------------------------------------------------------------------------
-// E07 -- nosp_ex_split_gallery: unavailable panel, ranking bar, forward-slide.
+// E07 -- nosp_ex_split_gallery: the family table, ranking bar, forward-slide.
 // ---------------------------------------------------------------------------
-// The split-gallery view has four overlay regions:
-//   e07.unavailable  -- the "split-family-registry" unavailability notice
-//   e07.ranking      -- the candidate ranking bar (14 dynamic rows)
-//   e07.forward-slide -- the forward-slide cost table (8 dynamic rows)
-//   e07.footer       -- the pose/candidate/scrub readout in the top band
+// Level 1 "families" (redesigned 2026-10-17). The owner found the old gallery
+// unreadable ("no graph or anything to draw a conclusion from"). It is now ONE
+// panel at the bottom of the scene column that reads top to bottom:
+//   * a title in words ("camera 3 of 16: which kind of cut is cheapest?") and
+//     two lines saying what the bars and the columns mean;
+//   * the FAMILY TABLE: a header and one row per family -- colour swatch (the
+//     same colour as that family's plane in the 3D view) | family | a bar of
+//     this camera's saving vs the SAH tree (zero line in the middle: right =
+//     cheaper, left = dearer) | saving | wins so far | average saving so far;
+//   * the winner of this camera in one sentence, and the running conclusion
+//     (on the last camera: the verdict over all 16).
+// Each table row is ONE child box of the panel; the view draws the cells
+// inside it at the column offsets below (every text cell fitted to its column).
 //
-// The ranking and forward-slide panels are model-dependent: their row count
-// comes from the model's current state. The rows arrive as ALREADY-fitted
-// strings and the view draws only the rows it declared.
+// Level 2 "candidates": the per-camera candidate ranking and the view-depth
+// forward slide, side by side in the bottom-right slot, plus the footer.
 //
 // ROW PITCH: a font-12 text row is `fontSize + 4` = 16 px tall, so the 15 px
 // pitch these panels used put every consecutive pair of rows on top of each
 // other, and ran the first row through the 17 px font-13 title row above it.
 // The rows now sit at +22 + 18 * i -- an 18 px pitch, 2 px of clear space
 // between rows -- and the title keeps the top 17 px (+4 .. +21) to itself.
+
+inline constexpr std::size_t kSplitGalleryFamilyRows = 5;
+/// Family-table columns: swatch | family | bar | saving | wins | avg.
+inline constexpr std::size_t kSplitGalleryFamilyColumns = 6;
+inline constexpr std::size_t kSplitGalleryBarColumn = 2;
+/// Natural column widths in px (text at font 13, 10 px/char upper bound):
+/// "free_oriented" = 130, "-12.34%" = 70, "16" in a 40 px column. The bar
+/// column takes what is left of the panel, at least `kSplitGalleryMinBarW`;
+/// when even that does not fit, the text columns shrink together (their text
+/// is fitted to the shrunk width, never drawn past it). The fixed columns sum
+/// to 328 px, so with the 60 px bar the table needs 388 px -- exactly the text
+/// width at 960x540, the narrowest window: every family name fits there.
+inline constexpr std::array<float, kSplitGalleryFamilyColumns> kSplitGalleryFamilyColumnW = {
+    18.0f, 130.0f, 0.0f, 70.0f, 40.0f, 70.0f
+};
+inline constexpr float kSplitGalleryMinBarW = 60.0f;
+inline constexpr float kSplitGalleryNaturalBarW = 220.0f;
+
+/// The text of one level-1 frame, every line and cell ALREADY fitted (the bar
+/// and swatch columns hold no text).
+struct SplitGalleryFamilyTableLines {
+    std::string_view title{};      ///< font 14
+    std::string_view legend{};     ///< font 12: what a bar means
+    std::string_view legend2{};    ///< font 12: what wins / avg mean
+    std::array<std::string_view, kSplitGalleryFamilyColumns> header{}; ///< font 12
+    std::array<std::array<std::string_view, kSplitGalleryFamilyColumns>, kSplitGalleryFamilyRows>
+        cells{};                   ///< font 13
+    std::string_view winner{};     ///< font 13
+    std::string_view conclusion{}; ///< font 13
+    std::string_view conclusion2{};///< font 13
+};
+
+/// Where every part of the level-1 panel goes: ONE function for the
+/// declaration and for the view's drawing and fitting.
+struct SplitGalleryFamilyGeometry {
+    Rect panel{};
+    float textX = 0.0f;
+    float textW = 0.0f;
+    float titleY = 0.0f;
+    float legendY = 0.0f;
+    float legend2Y = 0.0f;
+    Rect header{};
+    std::array<Rect, kSplitGalleryFamilyRows> rows{};
+    std::array<float, kSplitGalleryFamilyColumns> colX{}; ///< absolute x of each column
+    std::array<float, kSplitGalleryFamilyColumns> colW{};
+    float winnerY = 0.0f;
+    float conclusionY = 0.0f;
+    float conclusion2Y = 0.0f;
+};
+
+[[nodiscard]] inline SplitGalleryFamilyGeometry SplitGalleryFamilyTable(const HudLayout& layout) noexcept {
+    constexpr float kPad = 10.0f;
+    constexpr float kLine = 18.0f;
+    constexpr float kRow = 20.0f;
+    SplitGalleryFamilyGeometry g{};
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+    float fixedW = 0.0f;
+    for (const float c : kSplitGalleryFamilyColumnW) fixedW += c;
+    const float w = std::min(scene.w, fixedW + kSplitGalleryNaturalBarW + 2.0f * kPad);
+    const float h = 8.0f + 20.0f /*title*/ + 16.0f + 16.0f /*legends*/ + 6.0f + kLine /*header*/ +
+                    kRow * static_cast<float>(kSplitGalleryFamilyRows) + 6.0f + kLine * 3.0f + 8.0f;
+    g.panel = ClampInto(Rect{ scene.x, scene.y + scene.h - h, w, h }, scene);
+    g.textX = g.panel.x + kPad;
+    g.textW = std::max(0.0f, g.panel.w - 2.0f * kPad);
+    g.titleY = g.panel.y + 8.0f;
+    g.legendY = g.titleY + 20.0f;
+    g.legend2Y = g.legendY + 16.0f;
+    const float headerY = g.legend2Y + 16.0f + 6.0f;
+    // The bar takes the slack; below its minimum the text columns shrink.
+    const float barW = std::max(kSplitGalleryMinBarW, g.textW - fixedW);
+    const float scale = (fixedW > 0.0f) ? std::clamp((g.textW - barW) / fixedW, 0.0f, 1.0f) : 1.0f;
+    float x = g.textX;
+    for (std::size_t c = 0; c < kSplitGalleryFamilyColumns; ++c) {
+        g.colX[c] = x;
+        g.colW[c] = (c == kSplitGalleryBarColumn) ? std::min(barW, g.textW)
+                                                  : kSplitGalleryFamilyColumnW[c] * scale;
+        x += g.colW[c];
+    }
+    const float rowW = std::min(x - g.textX, g.textW);
+    g.header = Rect{ g.textX, headerY, rowW, kLine };
+    for (std::size_t r = 0; r < kSplitGalleryFamilyRows; ++r) {
+        g.rows[r] = Rect{ g.textX, headerY + kLine + kRow * static_cast<float>(r), rowW, kRow };
+    }
+    g.winnerY = headerY + kLine + kRow * static_cast<float>(kSplitGalleryFamilyRows) + 6.0f;
+    g.conclusionY = g.winnerY + kLine;
+    g.conclusion2Y = g.conclusionY + kLine;
+    return g;
+}
 
 /// Maximum rows the ranking panel can show (the model has 14 candidates).
 inline constexpr std::size_t kSplitGalleryMaxRankingRows = 14;
@@ -898,20 +994,29 @@ inline constexpr float kSplitGalleryForwardSlideH = 166.0f;
 /// margin; here it is what makes both panels fit their own content.
 inline constexpr float kSplitGallerySideMargin = 2.0f;
 
-/// Rows the family panel can show: one per registry family.
-inline constexpr std::size_t kSplitGalleryMaxFamilyRows = 5;
-/// The family panel's natural size: a 430 px box holding the title and five
-/// rows at the shared 18 px pitch (22 + 5 * 18 = 112, plus 4 px of padding).
-inline constexpr float kSplitGalleryFamilyW = 430.0f;
-inline constexpr float kSplitGalleryFamilyH = 116.0f;
+/// The level-2 panels' boxes, ONE definition for the declaration and the view:
+/// both clamped into the bottom-right slot (ranking on the right, forward
+/// slide on the left).
+[[nodiscard]] inline Rect SplitGalleryRankingBox(const HudLayout& layout) noexcept {
+    const Rect br = Inset(layout.bottomRight, kSplitGallerySideMargin);
+    return ClampInto(Rect{ br.x + br.w - kSplitGalleryRankingW, br.y, kSplitGalleryRankingW,
+                           kSplitGalleryRankingH },
+                     br);
+}
+[[nodiscard]] inline Rect SplitGalleryForwardSlideBox(const HudLayout& layout) noexcept {
+    const Rect br = Inset(layout.bottomRight, kSplitGallerySideMargin);
+    return ClampInto(Rect{ br.x, br.y, kSplitGalleryForwardSlideW, kSplitGalleryForwardSlideH }, br);
+}
 
-/// The family panel's rows (one per tile, ranked), ALREADY fitted to the panel
-/// width. The view fits each row once with `FitText` and hands the same
-/// `string_view` to this function and to `DrawText`.
-struct SplitGalleryFamilyLines {
-    std::string_view title{};                 ///< "split families (pose 1, ranked)", font 13
-    std::span<const std::string_view> rows{}; ///< one fitted row per tile, font 12
-};
+/// Rows (16 px tall at the 18 px pitch, the first at +22) that fit a panel box
+/// of height `boxH`. The ranking box is clamped to its slot, which at 1280x720
+/// is 247 px tall: 12 rows, not 14 -- the view used to draw all 14 and ran the
+/// last two over the key-hint bar.
+[[nodiscard]] inline std::size_t SplitGalleryRowsFit(float boxH) noexcept {
+    const float firstBottom = kSplitGalleryFirstRowY + 16.0f;
+    if (boxH < firstBottom) return 0;
+    return static_cast<std::size_t>((boxH - firstBottom) / kSplitGalleryRowPitch) + 1;
+}
 
 /// The ranking panel's rows for this frame, ALREADY fitted to the panel width.
 struct SplitGalleryRankingLines {
@@ -931,11 +1036,18 @@ struct SplitGalleryForwardSlideLines {
 
 /// Rect names this view declares, in the order they are written.
 namespace split_gallery_overlay {
-inline constexpr std::string_view kFamilies = "e07.families";
-inline constexpr std::string_view kFamiliesTitle = "e07.families.title";
-inline constexpr std::string_view kFamilyRowNames[kSplitGalleryMaxFamilyRows] = {
-    "e07.families.r0", "e07.families.r1", "e07.families.r2", "e07.families.r3", "e07.families.r4",
+inline constexpr std::string_view kFamilyPanel = "e07.families";
+inline constexpr std::string_view kFamilyTitle = "e07.families.title";
+inline constexpr std::string_view kFamilyLegend = "e07.families.legend";
+inline constexpr std::string_view kFamilyLegend2 = "e07.families.legend2";
+inline constexpr std::string_view kFamilyHeader = "e07.families.header";
+inline constexpr std::string_view kFamilyRowNames[kSplitGalleryFamilyRows] = {
+    "e07.families.row0", "e07.families.row1", "e07.families.row2", "e07.families.row3",
+    "e07.families.row4",
 };
+inline constexpr std::string_view kFamilyWinner = "e07.families.winner";
+inline constexpr std::string_view kFamilyConclusion = "e07.families.conclusion";
+inline constexpr std::string_view kFamilyConclusion2 = "e07.families.conclusion2";
 inline constexpr std::string_view kRanking = "e07.ranking";
 inline constexpr std::string_view kRankingTitle = "e07.ranking.title";
 inline constexpr std::string_view kRankingRowNames[kSplitGalleryMaxRankingRows] = {
@@ -954,18 +1066,42 @@ inline constexpr std::string_view kForwardSlideRowNames[kSplitGalleryMaxDepthRow
 inline constexpr std::string_view kFooter = "e07.footer";
 } // namespace split_gallery_overlay
 
-/// Every rect E07 can declare: the family panel (box + title + 5 rows), the
-/// ranking panel (box + title + 14 rows), the forward-slide panel (box + title +
-/// 8 rows) and the footer. The view's overlay buffer has exactly this size.
+/// Every rect E07 can declare on either level. Level 1: the family panel (box,
+/// title, 2 legends, header, 5 rows, winner, 2 conclusions = 13) and the
+/// footer. Level 2: the ranking panel (box + title + 14 rows), the forward-slide
+/// panel (box + title + 8 rows) and the footer = 27. The view's overlay buffer
+/// has the larger size.
 inline constexpr std::size_t kSplitGalleryOverlayCapacity =
-    2 + kSplitGalleryMaxFamilyRows + 2 + kSplitGalleryMaxRankingRows + 2 + kSplitGalleryMaxDepthRows + 1;
+    2 + kSplitGalleryMaxRankingRows + 2 + kSplitGalleryMaxDepthRows + 1;
+static_assert(kSplitGalleryOverlayCapacity >= 4 + 1 + kSplitGalleryFamilyRows + 3 + 1);
 
-/// Declare the E07 split-gallery overlay rects. The family panel is a fixed
-/// 430x116 box clamped into the scene column. The ranking panel and the
+/// Declare the level-1 family table and the footer.
+inline std::size_t SplitGalleryFamilyOverlayRects(const SplitGalleryFamilyTableLines& lines,
+                                                  std::string_view footerText,
+                                                  const HudLayout& layout,
+                                                  std::span<NamedRect> out) noexcept {
+    using namespace split_gallery_overlay;
+    RectSink s{out};
+    const SplitGalleryFamilyGeometry g = SplitGalleryFamilyTable(layout);
+    s.box(kFamilyPanel, g.panel);
+    s.text(kFamilyTitle, kFamilyPanel, g.textX, g.titleY, lines.title, 14);
+    s.text(kFamilyLegend, kFamilyPanel, g.textX, g.legendY, lines.legend, 12);
+    s.text(kFamilyLegend2, kFamilyPanel, g.textX, g.legend2Y, lines.legend2, 12);
+    s.child(kFamilyHeader, kFamilyPanel, g.header);
+    for (std::size_t r = 0; r < kSplitGalleryFamilyRows; ++r) {
+        s.child(kFamilyRowNames[r], kFamilyPanel, g.rows[r]);
+    }
+    s.text(kFamilyWinner, kFamilyPanel, g.textX, g.winnerY, lines.winner, 13);
+    s.text(kFamilyConclusion, kFamilyPanel, g.textX, g.conclusionY, lines.conclusion, 13);
+    s.text(kFamilyConclusion2, kFamilyPanel, g.textX, g.conclusion2Y, lines.conclusion2, 13);
+    s.freeText(kFooter, layout.topBand.x + 4.0f, layout.topBand.y + 4.0f, footerText, 13);
+    return s.count();
+}
+
+/// Declare the level-2 candidate panels. The ranking panel and the
 /// forward-slide panel sit side by side in the bottom-right slot, both clamped
 /// into it. The footer text is fitted to the top band width.
 inline std::size_t SplitGalleryOverlayRects(
-    const SplitGalleryFamilyLines& families,
     const SplitGalleryRankingLines& ranking,
     const SplitGalleryForwardSlideLines& forwardSlide,
     std::string_view footerText,
@@ -973,26 +1109,10 @@ inline std::size_t SplitGalleryOverlayRects(
     using namespace split_gallery_overlay;
     RectSink s{out};
 
-    const Rect scene = Inset(layout.sceneRect, 8.0f);
-    const std::size_t famRows = std::min(families.rows.size(), kSplitGalleryMaxFamilyRows);
-    // With no family rows (level 1) the box is just its one-line hint: the full
-    // 116 px box used to sit empty over a third of the scene.
-    const float famH = (famRows == 0) ? 24.0f : kSplitGalleryFamilyH;
-    const Rect famBox = s.box(
-        kFamilies, ClampInto(Rect{ scene.x, scene.y, kSplitGalleryFamilyW, famH }, scene));
-    s.text(kFamiliesTitle, kFamilies, famBox.x + 8.0f, famBox.y + 4.0f, families.title, 13);
-    for (std::size_t i = 0; i < famRows; ++i) {
-        s.text(kFamilyRowNames[i], kFamilies, famBox.x + 8.0f,
-               famBox.y + kSplitGalleryFirstRowY + kSplitGalleryRowPitch * static_cast<float>(i),
-               families.rows[i], 12);
-    }
-
-    const Rect br = Inset(layout.bottomRight, kSplitGallerySideMargin);
-    const Rect rankBox = s.box(
-        kRanking, ClampInto(Rect{ br.x + br.w - kSplitGalleryRankingW, br.y,
-                                  kSplitGalleryRankingW, kSplitGalleryRankingH },
-                            br));
+    const Rect rankBox = s.box(kRanking, SplitGalleryRankingBox(layout));
     s.text(kRankingTitle, kRanking, rankBox.x + 8.0f, rankBox.y + 4.0f, ranking.title, 13);
+    // Every row handed in is declared: the view hands in only the rows that
+    // fit (`SplitGalleryRowsFit`), so an overflow stays visible to the test.
     const std::size_t rankRows = std::min(ranking.rows.size(), kSplitGalleryMaxRankingRows);
     for (std::size_t i = 0; i < rankRows; ++i) {
         s.text(kRankingRowNames[i], kRanking, rankBox.x + 8.0f,
@@ -1000,10 +1120,7 @@ inline std::size_t SplitGalleryOverlayRects(
                ranking.rows[i], 12);
     }
 
-    const Rect slideBox = s.box(
-        kForwardSlide, ClampInto(Rect{ br.x, br.y, kSplitGalleryForwardSlideW,
-                                       kSplitGalleryForwardSlideH },
-                                 br));
+    const Rect slideBox = s.box(kForwardSlide, SplitGalleryForwardSlideBox(layout));
     s.text(kForwardSlideTitle, kForwardSlide, slideBox.x + 8.0f, slideBox.y + 4.0f,
            forwardSlide.title, 13);
     const std::size_t slideRows = std::min(forwardSlide.rows.size(), kSplitGalleryMaxDepthRows);

@@ -11,22 +11,23 @@
 //
 // THE FAMILY GALLERY (split-gallery-viewer, 2026-10-15): `split-family-registry`
 // has landed, so level 1 shows one tile per registry family -- axis, view_depth,
-// camera_frame, free_oriented, pca -- for the anchored pose. Every tile is the
+// camera_frame, free_oriented, pca -- for every camera. Every tile is the
 // registry's own result (`OptimalSliceEvaluator::EvaluateFamilies` on the same
 // 64x64 rays), never a stand-in: a family without a valid candidate is shown as
 // unavailable with no cost.
 //
 // STEP LEVELS
-//   * level 0 "per-pose": one step per shown orbit pose (16), each step scoring
-//     all 153 axis-aligned + 19 view-depth candidates of that pose with the real
-//     evaluator.
-//   * level 1 "per-family": one step per registry family (5) on pose 0; the step
-//     focuses that family's tile (its best plane is drawn).
+//   * level 1/2 "families" (redesigned 2026-10-17): one step per camera (16);
+//     all 5 families' best planes for that camera, and a scoreboard over
+//     cameras 1..k (wins per family, mean saving vs SAH) -- the conclusion.
+//   * level 2/2 "candidates": one step per camera (16), each step scoring all
+//     153 axis-aligned + 19 view-depth candidates of that camera with the real
+//     evaluator (the detailed ranking).
 //
 // LIVE INVARIANTS (the same ones `--verify-all-levels` evaluates)
 //   * family tiles are the registry's results (level 1): one tile per family,
-//     the axis tile equals the per-pose evaluator's best bit for bit, and the
-//     focused tile's plane rebuilt from its params scores to its cost;
+//     the axis tile equals the per-camera evaluator's best bit for bit, and
+//     every valid tile's plane rebuilt from its params scores to its cost;
 //   * the family ranking is sorted, unavailable tiles last (level 1);
 //   * the candidate ranking is sorted ascending by cost;
 //   * the marked best candidate is the argmin over the pose's candidates;
@@ -40,11 +41,13 @@
 #include "nosp/render/example/SceneDrawMath.hpp"
 #include "nosp/render/example/StepModel.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
+#include "nosp/spatial/SplitFamily.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
 
 #include <array>
+#include <future>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -57,8 +60,13 @@ namespace nosp::render::example {
 class SplitGalleryModel final : public IStepModel, public IExampleHost {
 public:
     // --- declared step levels ---------------------------------------------
-    static constexpr std::uint32_t kLevelPerPose = 0;
-    static constexpr std::uint32_t kLevelPerFamily = 1;
+    /// Level 1/2 "families" (redesigned 2026-10-17): one step per camera, all
+    /// 5 split families' best planes at once plus a running scoreboard. It used
+    /// to be 5 steps on camera 1 only -- which sits straight under the bunny,
+    /// so 4 of 5 winners were horizontal and nothing could be concluded.
+    static constexpr std::uint32_t kLevelFamilies = 0;
+    /// Level 2/2 "candidates": the per-camera candidate ranking (detail).
+    static constexpr std::uint32_t kLevelPerPose = 1;
     static constexpr std::uint32_t kLevelCount = 2;
 
     // --- frozen evaluator geometry (the collector's defaults) -------------
@@ -69,10 +77,19 @@ public:
     static constexpr std::size_t kCandidatesPerPose = kAxisCandidates + kDepthCandidates;
 
     /// Poses shown as gallery steps. The orbit is the real relaxed 5000-pose
-    /// orbit the canonical dataset was collected on; the first 16 poses are the
-    /// steps, so the example does not need a second orbit parameterisation.
+    /// orbit the canonical dataset was collected on, so the example does not
+    /// need a second orbit parameterisation. Step k shows the pose in the
+    /// MIDDLE of the k-th of 16 equal slices of the orbit (`OrbitIndexOf`):
+    /// the orbit runs pole to pole, so the 16 cameras climb from below the mesh
+    /// to above it at changing azimuths. (Until 2026-10-17 they were the
+    /// orbit's FIRST 16 poses -- all within a few degrees of the bottom pole,
+    /// i.e. one viewpoint 16 times; measured camera 8 at (-0.03, -0.26, -0.03).)
     static constexpr std::size_t kPoseCount = 16;
     static constexpr int kOrbitPoseCount = 5000;
+    [[nodiscard]] static constexpr std::size_t OrbitIndexOf(std::size_t step) noexcept {
+        constexpr std::size_t n = static_cast<std::size_t>(kOrbitPoseCount);
+        return step * n / kPoseCount + n / (2 * kPoseCount);
+    }
 
     /// M x M ray grid per pose: the collector's frozen default.
     static constexpr std::uint32_t kRayGrid = 64;
@@ -94,6 +111,25 @@ public:
         bool planeOk = false;             ///< PlaneFromParams rebuilt the best plane
         nosp::spatial::SplitPlane plane{};
     };
+
+    /// One camera's family results: the SAH baseline and one tile per family.
+    struct PoseFamilies {
+        float sahCost = 0.0f;
+        std::vector<FamilyTile> tiles{};
+    };
+
+    /// Over cameras 1..k (k = the current camera): how often each family's best
+    /// plane was the cheapest of the five, and its mean saving vs SAH. A camera
+    /// where two families share the cheapest cost bit for bit counts as a win
+    /// for the lower family id and as one of `tiedCameras`.
+    struct FamilyScoreboard {
+        std::size_t cameras = 0;
+        std::size_t tiedCameras = 0;
+        std::array<std::size_t, kSplitFamilyCount> wins{};
+        std::array<double, kSplitFamilyCount> meanSavingPct{};
+    };
+
+    ~SplitGalleryModel() override;
 
     // --- IStepModel -------------------------------------------------------
     [[nodiscard]] std::size_t StepCount(std::uint32_t level) const override;
@@ -121,12 +157,23 @@ public:
     /// Tile indices: valid tiles ascending by cost (ties: lower family id), then
     /// the unavailable ones in id order.
     [[nodiscard]] std::span<const std::size_t> TileRanking() const noexcept { return tileRanking_; }
-    /// The tile the current level-1 step focuses (kSplitFamilyCount at level 0).
-    [[nodiscard]] std::size_t FocusTile() const noexcept { return focusTile_; }
-    [[nodiscard]] bool FocusTileHasPlane() const noexcept {
-        return focusTile_ < tiles_.size() && tiles_[focusTile_].planeOk;
+    /// A tile's best plane for drawing (only meaningful when `t.planeOk`).
+    [[nodiscard]] static Plane3 TilePlane3(const FamilyTile& t) noexcept {
+        return Plane3{ Vec3{ t.plane.normal.x, t.plane.normal.y, t.plane.normal.z }, t.plane.d };
     }
-    [[nodiscard]] Plane3 FocusTilePlane3() const noexcept;
+    /// Level 1: the SAH cost the family pass measured for this camera.
+    [[nodiscard]] float FamilySahCost() const noexcept { return familySah_; }
+    /// Level 1: the scoreboard over cameras 1..current.
+    [[nodiscard]] const FamilyScoreboard& Scoreboard() const noexcept { return scoreboard_; }
+    /// Saving of a tile vs this camera's SAH, in percent (positive = cheaper).
+    [[nodiscard]] double TileSavingPct(const FamilyTile& t) const noexcept {
+        return (t.valid && familySah_ > 0.0f)
+                   ? (double(familySah_) - double(t.cost)) / double(familySah_) * 100.0
+                   : 0.0;
+    }
+    [[nodiscard]] std::uint32_t CurrentLevel() const noexcept { return level_; }
+    /// A short plain-language description of a family's planes.
+    [[nodiscard]] static const char* FamilyDescription(std::uint16_t id) noexcept;
 
     // --- accessors used by the view and the unit test ---------------------
     [[nodiscard]] std::span<const nosp::spatial::Triangle> Triangles() const noexcept {
@@ -139,6 +186,10 @@ public:
     [[nodiscard]] std::size_t PoseIndex() const noexcept { return pose_; }
     [[nodiscard]] std::size_t PoseCount() const noexcept { return poseCount_; }
     [[nodiscard]] const Camera3D& PoseCamera() const noexcept { return camera_; }
+    /// The current camera's index in the 5000-pose orbit and its elevation
+    /// above the mesh centre in degrees (negative = below).
+    [[nodiscard]] std::size_t PoseOrbitIndex() const noexcept { return orbitIndex_; }
+    [[nodiscard]] float PoseElevationDeg() const noexcept { return elevationDeg_; }
 
     /// The ranking of the current pose's genuine candidates: candidate indices,
     /// ascending by finite cost, then the rejected (+infinity) ones in index
@@ -176,7 +227,12 @@ private:
     static constexpr std::size_t kNoCandidate = static_cast<std::size_t>(-1);
 
     void EnsurePoseEvaluated(std::size_t pose);
-    void EnsureTilesEvaluated();
+    [[nodiscard]] const camera::OrbitPose& OrbitPoseFor(std::size_t pose) const noexcept;
+    void StartFamilyWorkers();
+    void StopFamilyWorkers();
+    const PoseFamilies& FamiliesFor(std::size_t pose);
+    void RankTiles();
+    void UpdateScoreboard(std::size_t pose);
     void ComputeGuardVerdicts();
     void BuildRanking();
 
@@ -193,6 +249,8 @@ private:
     std::uint32_t level_ = kLevelPerPose;
     std::size_t step_ = 0;
     std::size_t pose_ = 0;
+    std::size_t orbitIndex_ = 0;
+    float elevationDeg_ = 0.0f;
     std::size_t bestIndex_ = kNoCandidate;
     std::size_t scrubIndex_ = 0;
     Camera3D camera_{};
@@ -205,11 +263,9 @@ private:
     std::vector<std::uint8_t> depthRejected_{};
     bool depthFamilyRan_ = false;
 
-    // Family tiles of `tilesPose_` (level 1).
+    // Family tiles of the current camera (level 1 only).
     std::vector<FamilyTile> tiles_{};
     std::vector<std::size_t> tileRanking_{};
-    std::size_t tilesPose_ = kNoCandidate;
-    std::size_t focusTile_ = kSplitFamilyCount;
     float sahCost_ = 0.0f;
     float headroomPct_ = 0.0f;
     std::size_t validCount_ = 0;
@@ -223,6 +279,19 @@ private:
     std::vector<std::uint32_t> scratchIndices_{};
     nosp::spatial::BuildArena arena_{};
     nosp::spatial::ViewDepthInterval depthInterval_{};
+
+    // Level 1: every camera's 5-family pass, computed in background workers
+    // started by SetMesh (one camera takes ~3 s; in the frame loop that would
+    // freeze the window on every step). Workers read `triangles_`/`bounds_`
+    // only, through their own buffers, so results equal the inline pass.
+    nosp::spatial::PcaFrame pca_{};
+    std::vector<PoseFamilies> poseFamilies_{};
+    std::vector<std::uint8_t> poseFamiliesReady_{};
+    float familySah_ = 0.0f;
+    FamilyScoreboard scoreboard_{};
+    /// Declared LAST: destroyed first, so every worker has finished (a
+    /// std::async future waits in its destructor) before the triangles go.
+    std::vector<std::future<PoseFamilies>> familyWorkers_{};
 };
 
 } // namespace nosp::render::example

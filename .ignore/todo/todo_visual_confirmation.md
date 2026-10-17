@@ -128,16 +128,16 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
   - **Verdict:** **MATCH** (owner: "i validate this step", 2026-10-17, Release, AC), on the REDESIGNED readable view (`e06-readability-redesign`) after the history-dependence fix (`e06-state-depends-on-history`), the test-race lock (`e06-live-dataset-test-race`) and the cosmetic fixes. The old Expect items 2 (8x8 ray fan), 3–5 (record panel, hex lines, parity strip) describe the replaced view. Owner asked what [ / ] do here: level 1 = 4 sub-steps per camera (Collect <-> EvaluateViewpointWithCachedRays, rays generated once and reused for SAH + all 172 planes), level 2 = one camera per step.
 
 - [ ] **V-E07 split gallery**: `build/examples/spatial_indexing/nosp_ex_split_gallery.exe`
-  - **Source:** [SplitGalleryExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/spatial_indexing/SplitGalleryExample.cpp) · levels `per-pose` / `per-family`
+  - **Source:** [SplitGalleryExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/spatial_indexing/SplitGalleryExample.cpp) · levels `families` / `candidates` (redesigned 2026-10-17, see `e07-no-conclusion-redesign`)
   - **Confirms:** E07 (`split-gallery-viewer`)
-  - **Keys (example-local):** `,` / `.` scrub the ranking (`:187-188`)
-  - **Expect (from code):**
-    1. The bunny is tinted blue/orange by the scrubbed candidate's plane; a yellow plane quad; green child boxes for axis candidates only (`:197-232`).
-    2. The pose frustum in teal (`:236`).
-    3. A red unavailable panel for `split-family-registry`; no family rows (`:71-79`, `:240-244`).
-    4. A ranking list of rows `NN. #idx axis|view-depth t=…  cost`, ascending by cost; the scrubbed row is yellow with `<- scrub` (`:84-111`).
-    5. A forward-slide panel of rows `slide i  t=…  cost …` (or `rejected (+inf)`), one per view-depth slide (`:118-144`).
-    6. A footer `pose p/P   candidate #c   ',' / '.' scrub` (`:337`).
+  - **Keys (example-local):** `,` / `.` scrub the ranking (level 2 only)
+  - **Expect (rewritten 2026-10-17 for the redesign):**
+    1. Level 1/2 `families`, 16 steps, one per camera; the camera climbs from 70 deg below the bunny (camera 1) to 70 deg above (camera 16): teal dot + short teal frustum; the title says `camera k/16, N deg below|above`.
+    2. Five planes on the bunny, one colour per family (axis yellow, view_depth cyan, camera_frame magenta, free_oriented green, pca orange); the cheapest is filled. The cyan view-depth plane visibly turns to face each camera.
+    3. The family table: a swatch, the family name, a bar from the middle zero line (right = cheaper than the SAH tree, left = dearer), saving %, wins so far, average so far; the winner's row is highlighted.
+    4. Under it: `winner: <family>, x% below SAH` (or `tie: a = b`), `so far: <family> cheapest on w of k cameras`, `best avg: ...`; on camera 16 the line reads `VERDICT: axis cheapest on 14 of 16 cameras (2 ties)` and `best avg: axis +0.68%, 2nd free_oriented +0.43%`.
+    5. Level 2/2 `candidates`: the old view, per camera: bunny tinted by the scrubbed plane, `candidates, cheapest first` (rows that fit the box, no overflow onto the key bar), the view-depth forward slide, `,`/`.` scrub, green child boxes for axis candidates.
+    6. Invariants 5 ok at level 1; 3 ok + 2 n/a (`checked on level 1/2 'families' only`) at level 2.
   - **Verdict:** _pending_
 
 - [ ] **V-E08 headroom audit**: `build/examples/training_evaluation/nosp_ex_headroom_audit.exe`

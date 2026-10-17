@@ -3,12 +3,12 @@ dataset: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64
   schema v2, 6000 records, crc32=0xd3ad773e, sha256=6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c
   norm: center=[-0.016798, 0.110142, -0.001471] radius=2.997612
 model : model_from_config(model1_generalizer.yaml)
-[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261017-061127
+[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261017-104004
 [interleaved] acceptance: passed=False axis_acc=0.675 offset_mae=0.11227782805760701
 [interleaved] monitor: value=1.7401175181070963 mode=min epoch=3
   offsets in [0,1]: OK (min=0.269749, max=0.804315)
 [interleaved] wrote 600 rows -> C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_interleaved.csv
-[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261017-061604
+[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261017-104919
 [cap_holdout] acceptance: passed=False axis_acc=0.3244444444444444 offset_mae=0.14758121814992692
 [cap_holdout] monitor: value=1.015075335783117 mode=min epoch=122
   offsets in [0,1]: OK (min=0.079668, max=0.779604)
@@ -16,6 +16,6 @@ model : model_from_config(model1_generalizer.yaml)
 
 SUMMARY
   interleaved  rows=600 (test split n=600) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_interleaved.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261017-061127
+               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261017-104004
   cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed7\m2_predictions_cap_holdout.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261017-061604
+               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261017-104919

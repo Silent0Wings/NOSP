@@ -18,11 +18,11 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect",
   "report": "04_gate1_decision/gate1_summary.md",
   "detail": "at least 1 configuration x workload must satisfy bestLevelNetGainPct >= 1: 0/24 pass; rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -14.00% (best level -8.20%); W_cull: C_T2_S2_log pooled -77.16% (best level -45.06%)",
-  "finished_utc": "2026-10-17T03:43:46+00:00",
+  "finished_utc": "2026-10-17T10:35:27+00:00",
   "provenance": {
     "flow_sha256": "011007450a020e2df21d8d7a9dd4e0110ab137acf3570064a459387d275e9520",
-    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
-    "git_commit": "8776b99fe8c7dcfe62026b2d46f30ca9de0155cb",
+    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
+    "git_commit": "9d87ed77d9878cbb5e695730d1bb2b925db9da98",
     "git_dirty": true,
     "binaries": [
       {
@@ -45,26 +45,26 @@
       {
         "name": "layout_tests",
         "status": "ran",
-        "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
-        "finished_utc": "2026-10-17T02:41:11+00:00"
+        "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
+        "finished_utc": "2026-10-17T09:28:43+00:00"
       },
       {
         "name": "collect",
         "status": "ran",
-        "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
-        "finished_utc": "2026-10-17T03:43:32+00:00"
+        "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
+        "finished_utc": "2026-10-17T10:35:08+00:00"
       },
       {
         "name": "tournament",
         "status": "ran",
-        "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
-        "finished_utc": "2026-10-17T03:43:42+00:00"
+        "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
+        "finished_utc": "2026-10-17T10:35:23+00:00"
       },
       {
         "name": "gate1_decision",
         "status": "ran",
-        "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
-        "finished_utc": "2026-10-17T03:43:46+00:00"
+        "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
+        "finished_utc": "2026-10-17T10:35:27+00:00"
       }
     ],
     "gate_spec": {

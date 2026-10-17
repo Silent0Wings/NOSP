@@ -1,10 +1,10 @@
 # NOSP M2 Model 1 held-out predictions (tools/training/export_predictions.py)
-# generated_utc=2026-10-17T06:20:37+00:00
+# generated_utc=2026-10-17T10:53:59+00:00
 # dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds records=6000 schema=v2 crc32=0xd3ad773e
 # train_dataset_sha256=6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c eval_dataset_sha256=6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c binding=MATCH
 # config=C:\Users\silent\Github\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=6
 # split_strategy=interleaved test_indices=600 cap_threshold=0.7 rule=i%10==5
-# checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261017-061127\checkpoints\best.npz monitor_value=1.7401175181070963
+# checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261017-104004\checkpoints\best.npz monitor_value=1.7401175181070963
 # columns=viewId,axis,offset (HEADERLESS: no column-name row; '#' and blank lines are comments)
 # axis=argmax(axis_logits); offset=split_offset head, sigmoid in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]
 5,0,0.388830
