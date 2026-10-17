@@ -1,3 +1,5 @@
+> **VOID (2026-10-16): fabricated inputs.** `nosp_benchmark --gate` filled every metric below with constants in `src/benchmark/BenchmarkMain.cpp` (P99 45 us, 25 % reduction, boxTests 1000, triTests 1200, parity 100 %, 0 allocations); nothing was measured, and "TinyBVH Index" was a 243-line stand-in, not jbikker/tinybvh. The gate now refuses (exit 2) until its inputs are measured. See `performance-acceptance-gate` in `.ignore/todo/todo.md`.
+
 # NOSP Performance Acceptance Gate Verdict
 
 **Backend:** TinyBVH Index  

@@ -1,0 +1,4 @@
+C:\Users\silent\Github\NOSP-\build\bin\nosp_headroom_audit.exe --dataset C:\Users\silent\Github\NOSP-\.ignore\pipeline_runs\full_bunny_20261016\dataset.nospds --out C:\Users\silent\Github\NOSP-\.ignore\pipeline_runs\full_bunny_20261016\audit
+nosp_headroom_audit: 1000 views, oracle 0.99321 x SAH, best constant 1.00010 x SAH, random 1.03336 x SAH
+VERDICT: NOTHING TO LEARN -- the per-view oracle beats SAH by only 0.679% (< 1.000% threshold)
+report: C:\Users\silent\Github\NOSP-\.ignore\pipeline_runs\full_bunny_20261016\audit.md / C:\Users\silent\Github\NOSP-\.ignore\pipeline_runs\full_bunny_20261016\audit.csv

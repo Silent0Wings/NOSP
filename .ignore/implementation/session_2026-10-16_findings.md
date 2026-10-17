@@ -1,0 +1,306 @@
+# Session 2026-10-16: findings, results and open state
+
+Paused by the owner mid-batch. This file records everything measured or changed today, what is closed, what is open, and the one red test currently in the tree. Nothing is committed (no mutating git commands were run).
+
+---
+
+## 1. Full experiment runs (owner-approved chain, AC power, BatteryStatus 2)
+
+| Run | Wall time | Verdict | Integrity |
+|---|---:|---|---|
+| Idea 15 full (Model 2 learned LUT) | 48–52 s | **FAIL 3/5** (exit 4) | OK (REVIEW: 40 directions × 6 shells < 256 views) |
+| Idea 08 full (depth-and-plane predictor) | 977 s | **FAIL at G1, NOTHING_TO_LEARN** (exit 4) | OK (early FAIL from a pre-check) |
+| Pipeline full-size bunny (`.ignore/pipeline_runs/full_bunny_20261016`) | 70 s | **FAIL exit 4**: audit-headroom exit 5 NOTHING TO LEARN, stops before train | manifest written |
+
+### 1.1 Idea 15 (Model 2 learned LUT): measured
+
+The run is short by design: 40 directions × 6 shells = 240 records at 64² rays.
+
+| Gate | Target | Measured | Result |
+|---|---|---|---|
+| Axis memorization accuracy | ≥ 99.5 % | 100 % | PASS |
+| Offset MAE | ≤ 0.005 | 0.00474 (0.00447 / 0.00471 / 0.00474 over three runs) | PASS, but see 1.1.1 |
+| ONNX size | < 2 MB | 0.005 MB | PASS |
+| CPU latency | < 20 µs | 23.9 / 29.5 / 26.4 µs over three runs | **FAIL** |
+| Off-trajectory probe (measured) | efficiency ≤ 1.20 **and** pooled η > 0 on every in-trust-region shell | efficiency 1.004–1.025 on all shells; pooled η **negative on all six perturbation shells** (−0.10 … −1.39) | **FAIL** |
+
+Probe table: `playground/_output/15_model2_learned_lut/full/05_probe/probe.md`. The best constant is axis 0, t 0.32, chosen on the anchors. Off the trajectory, the LUT is worse than this constant, even though it never triggers the efficiency fallback (fallback fraction 0.000 everywhere). At the anchors themselves pooled η is +0.72.
+
+**Reading:** the LUT memorizes the trajectory and does not generalize even 0.05 R off it. The efficiency-only fallback (> 1.20) never fires because every split, the constant included, sits within 3 % of the oracle on this mesh. Efficiency alone therefore cannot detect that the LUT has stopped helping. Pooled η can, and that is why the owner added it to the gate.
+
+#### 1.1.1 Training is not deterministic
+Offset MAE varied 0.00447 → 0.00474 across three identical full runs. The limit is 0.005, so a fourth run could flip the gate. A new entry is filed: `model2-lut-training-nondeterministic`.
+
+#### 1.1.2 Two flow bugs found and fixed during the run
+1. **Summary table showed PASS/FAIL on the wrong rows.** `stage_summary` unpacked `GATE_SPEC.criteria` by position as (acc, mae, probe, size, latency), but the spec's order is (acc, mae, size, latency, probe). The table therefore showed "ONNX 0.005 MB FAIL" and "probe PASS". The verdict itself was right, because it comes from `GATE_SPEC.evaluate`. Fix: look criteria up by metric name. The hard-coded probe lines ("Zero perturbation: fallback_required = False…") were left over from the voided fake probe and are replaced by the measured `probe_passed`. A grep of all `playground/*/scripts/run_flow.py` shows no other flow unpacks criteria by position.
+2. **`verdict-is-legitimate` BROKEN: no `model_sha256` on the predictions.** The gate is model-scored, but the probe never recorded which model produced `lut_root.csv`. Fix: `stage_probe_measured` now returns `prediction_provenance`, which records the CSV, the checkpoint path, the checkpoint sha256 (the scored model), the train-dataset sha256 and the probe-dataset sha256. After the re-run, integrity is OK.
+
+### 1.2 Idea 08 (depth-and-plane predictor): measured
+G1 stopped early. Choosing the depth per view gains **0.318 %** pooled over the best fixed depth (D = 3), and **0 shells pass** (2 needed) for any λ. At λ = 0: fixed 0.97585, oracle 0.97552, root-only 0.99171, random 0.98768. **Consequence:** Model 3 is not trained on idea 08. Its train / export / eval code exists and passes on fixtures (oracle 12/12, C++ predictor 16,384-ray parity).
+
+### 1.3 Pipeline full-size bunny run
+The first three stages ran OK: verify-mesh, orbit (1000 views, seed 1337) and collect (64² rays). `nosp_headroom_audit` then exited 5 (NOTHING TO LEARN), so the orchestrator stopped before train, as designed. `--force-train` was not used.
+
+### 1.4 Cross-cutting conclusion
+On the bunny, three independent measurements (idea 08 G1, the pipeline headroom audit and idea 15's best-constant comparison) all show that **per-view choice has under 0.5 % to win** over a fixed or constant choice. That is consistent with the earlier results in this session (idea 04 G1 +0.969 %, idea 06 0/6), and it is a property of the mesh and cost model, not of a particular model.
+
+---
+
+## 2. Entries completed today
+
+### 2.1 `flatbvh-layout-contract-validator` (done by a supervised sub-agent; reviewed)
+- New header-only `include/nosp/spatial/FlatBvhValidate.hpp` provides `CheckFlatBVHLayout` (typed `FlatBvhLayoutError`) and `ValidateFlatBVH`.
+- **Deviation:** the plan put the validator in `TraversalKernel.hpp`. That header is included by every tool, and editing it would have recompiled the binaries the running experiments depended on. Only tests include the new header. Moving it later is optional (new entry `flatbvh-validator-placement`).
+- Wired into `test_split_constrained_builder` (its 17 `VerifyReachability` sites), `test_traversal_kernel` and `test_bunny_view_depth_headroom` (every candidate, default SAH and oracle rebuild is gated before it is traced). `test_view_aligned_splitter` builds no `FlatBVH` since commit 56cfcdb, so there is nothing to gate there.
+- **Negative proof:** the retired right-after-left-subtree layout is rejected on a 7-node tree and on a real 989-node SAH tree. On the bad tree the kernel silently reported boxTests 654 instead of 1324, which is the exact failure class behind the old "+11.6 %" figure. One seeded violation of each error kind is also rejected.
+
+### 2.2 `viewpoint-profiler-demo-private-bvh` (done by a supervised sub-agent; reviewed)
+- The private median-split `FlatBvhBuilder` is deleted. The demo now uses `SplitConstrainedBuilder::BuildDefaultSAH` for the default tree and `BuildWithSplit(AxisAligned(axis, sceneBounds, t))` for the 51 forced-root candidates. The CMake block gained `MeshSplitter.cpp` and `SplitConstrainedBuilder.cpp`.
+- The smoke run exits 0. Pixel parity against the old build: 13,131 px differ, all of them in the HUD numbers, the cost-curve panel and one orbit sample (whose winning axis changed from Y to X). The heat map, bunny, rays and coverage are identical, because closest hits are unchanged.
+- Smoke frame: primaryCost 8935 → 7137, maxDepth 12 → 11, boxTests 7710 → 6200. The best split is still X @ 0.65.
+- **Open:** V-L09 in `todo_visual_confirmation.md` needs a fresh in-window look, and its "Gap vs task" note is now out of date.
+
+### 2.3 `datagen-check-mesh-regression-gate`
+- `batch_data_collector` T7 now runs `nosp_datagen --check-mesh` and asserts:
+  - exit 0, vertices 2503, triangles 4968 and rejectedFaces 0;
+  - aabb min (−0.094380, 0.033310, −0.061679), aabb max (0.060779, 0.186996, 0.058715) and aabb center;
+  - radius 0.124688 and `window none (headless)`.
+- **Negative proof:** expecting 4969 triangles fails, and the test prints the missing line. Reverted afterwards.
+
+### 2.4 `scale-aware-epsilons-unwired`
+The owner chose to freeze the collection grid near plane and wire everything else.
+- **Measurement before the decision:** I built `nosp_datagen` in a scratch build folder with the ray-grid near plane at R/100 (0.00124688) instead of 0.01 and collected the 240-view bunny set.
+  - 61 of 240 records changed, but only 503 of 29,040 cost entries (1.7 %), by at most 0.26 % relative.
+  - **0** bestAxis / bestT / view-depth label changes; headroom moved by at most 0.09 pp (0.20 pp for view depth).
+  - Byte identity of every dataset breaks.
+  - The source was restored immediately afterwards, and `build/` was not used.
+- **Done:**
+  - The factory moved header-inline to the raylib-free `include/nosp/render/ScaleAwareEpsilons.hpp`. `MeshAsset.hpp` includes it and the contract is unchanged.
+  - `UniformGridIndex`'s absolute cell floor `1e-4` is now `MakeScaleAwareEpsilons(sceneRadius).degenerateBoxExtent`. This is the traversal-path consumer.
+  - The `NeuralIndexDemoScene` flythrough and pan near planes now use `MakeScaleAwareEpsilons(radius).nearPlane`, which is bit-identical to the old `0.01f * radius`. This is the camera-path consumer.
+  - `ViewpointMetricProfiler`'s `kNearPlane = 0.01` is marked FROZEN, and its comment records the measurement.
+- **Risk tested:** the new floor is up to 100× smaller, and cell coordinates come from absolute float positions. I added three all-point oracle-parity scenes to `test_baseline_static_partitioner`:
+  - 200 points at the origin;
+  - 200 points 1000 units out;
+  - 50 coincident points 1000 units out (R = 0, so the factory falls back to a 1e-6 floor).
+
+  All 4 backends × 256 frusta match exactly, and update parity holds too, with 186/186 checks passing. A scene that is a single point gets a unit box for frustum framing only; other scenes are unchanged.
+- **Finding:** no site offsets ray origins (traversal casts with t ≥ 0), so `rayEpsilon` has no consumer yet. The plan's cited demo floors no longer exist at the cited lines.
+- After the change, `nosp_datagen` still writes the byte-identical 240-view dataset (crc32 0x1D51D8F6).
+
+### 2.5 Smaller items
+- `superseded-informational-box-test-comparison` → `remove-informational-comparison` sub-task: verified gone (grep finds no `TestDepthFamilyVsAxisFamily`), now ticked.
+- `test_view_aligned_splitter.cpp` header comment quoted "−4.13 %" for the bunny benchmark, but the current report says −1.48 %. The comment now points at the report instead of copying a number.
+
+---
+
+## 3. In progress when paused: `model-hot-reload` (one test is RED)
+
+**State found:** `ModelHotReload` already exists (`src/neural/ModelHotReload.cpp`) and was already tested for lifecycle, file-change detection, timestamp-preserving rewrites and the ONNX contracts. Nothing in the engine uses it.
+
+**Added:** `TestValidatedSwapFrameTimes` in `tests/neural/test_model_hot_reload.cpp`, which runs on the real `assets/neural/nosp_model2_lut.onnx`.
+- The reloader factory is the strict `CreateModel2LUTBridge`.
+- The frame loop runs 220 frames. Each frame has a 2 ms spin budget, one real `RunModel2Inference` and `CheckAndApplySwap`. Valid rewrites (atomic tmp + rename) happen at frames 60 and 140.
+- After the loop, a corrupt rewrite must be refused and the old session must keep inferring.
+
+**Measured (5 runs, AC):**
+- The frame-time Done-when holds: median 2.000 ms, worst 2.03–2.82 ms, against a limit of 4.0 ms.
+- The corrupt rewrite is refused (`failedReloadCount + 1`, no pending swap) and the old session keeps inferring.
+- **FAIL:** only **1 of 2** expected swaps happens, in every run.
+  - The first fix attempt: `copy_file` preserves the source timestamp on Windows, so the test now stamps `last_write_time = now`. This did **not** change the result. **Root cause not yet diagnosed.**
+  - Hypotheses, untested: the watcher's mtime/size snapshot, `rename` over an open file, or the second rewrite landing inside the 30 ms settle window.
+
+**Consequence:** `nosp_model_hot_reload_tests` (CTest `model_hot_reload`) currently **fails** in the working tree. New entry `hot-reload-second-swap-missed`.
+
+**Not started:** `online-retraining-trigger` (it depends on `model-hot-reload`) and `tinybvh-backend` (vendoring third-party code needs owner approval).
+
+---
+
+## 4. Build and process notes
+- **Unexplained relink:** after the full runs, a normal `cmake --build build` recompiled every `nosp_datagen` object although no datagen source or its CMake block had changed (the cause is unknown; compare the `ninja-deps-corruption` memory note). The new binary has a different sha256 but writes a byte-identical dataset (crc32 0x1D51D8F6, `cmp` identical), so the verdicts stand.
+- **Second full CTest (after the epsilon changes): 177/180.**
+  - `model_hot_reload` failed as expected (§3).
+  - `pipeline_orchestrator` hit a 1875 s timeout. It passes in 60.7 s when re-run alone, so the timeout came from load: my test rebuilds ran during that CTest run.
+  - **`playground_integrity_selftest` fails (real):** moving `MakeScaleAwareEpsilons` out of `MeshAsset.cpp` relinked `build/bin/nosp_pred_eval.exe`, so ideas **04** and **06** full verdicts are now BROKEN ("binary rebuilt after the run"). The math is unchanged (same inline expression), but the rule requires re-runs: about 40 s for idea 04 and about 27 min for idea 06. **Not re-run (paused); needs the owner's go.**
+- **Full CTest after the sub-agent work:** **180/180 passed** (before the epsilon and hot-reload changes). A second full run was started after the epsilon changes and had not reported when the work was paused, so it may also have picked up the red hot-reload test.
+- **Private build folders to delete** (all under `build/`, none at the repo root): `build/agent_flatbvh`, `build/agent_vpdemo`, `build/agent_eps`.
+- `bunny_view_depth_headroom` rewrites three tracked report files on every run. Their content stayed byte-identical; only timestamps change.
+
+---
+
+## 5. Files touched today (uncommitted)
+- **New:**
+  - `include/nosp/spatial/FlatBvhValidate.hpp`
+  - `include/nosp/render/ScaleAwareEpsilons.hpp`
+  - `tests/spatial/three_mesh_reproduce.cmake` (earlier in the session)
+  - this report
+- **C++:**
+  - `src/camera/ViewpointProfilerDemo.cpp`, `src/camera/ViewpointMetricProfiler.cpp` (comment only)
+  - `src/spatial/UniformGridIndex.cpp`, `src/spatial/NeuralIndexDemoScene.hpp`
+  - `src/render/MeshAsset.cpp`, `include/nosp/render/MeshAsset.hpp`
+  - `CMakeLists.txt` (demo sources; `three_mesh_reproduce` test)
+- **Tests:**
+  - `tests/spatial/test_split_constrained_builder.cpp`, `test_traversal_kernel.cpp`, `test_bunny_view_depth_headroom.cpp`
+  - `test_batch_data_collector.cpp`, `test_baseline_static_partitioner.cpp`, `test_view_aligned_splitter.cpp` (comment)
+  - `tests/neural/test_model_hot_reload.cpp` (RED, see §3)
+- **Python:** `playground/15_model2_learned_lut/scripts/run_flow.py`
+- **Docs:** `.ignore/todo/todo.md`, `todo_models_ml.md`, `todo_raylib_integration.md`; plans for the validator, demo, epsilons and check-mesh entries.
+
+---
+
+## 6. After resuming (owner: "resume, re-run 04 + 06")
+
+### 6.1 `hot-reload-second-swap-missed`: root cause found and fixed
+- **Diagnostics:**
+  - Both renames succeeded, yet the watcher saw only one of the two valid rewrites. Across about 200 later polls, `reloadCount` stayed at 1.
+  - The file stamps printed by the test all ended in `000000000` ns. **This MinGW libstdc++'s `std::filesystem::last_write_time` has 1-second resolution.**
+  - With 1 s pauses between rewrites, both swaps happen, and the watcher reacts in 30–40 ms.
+- **Cause:** the change key (mtime, size) cannot distinguish two same-size files written within the same second. A retrained model with the same architecture usually has exactly the same file size, so online retraining would have hit this.
+- **Fix:**
+  - `ReadFileStamp` reads the 100 ns `FILETIME` via `GetFileAttributesExW`. `NOGDI` / `NOUSER` avoid the raylib name clash (`Rectangle`, `CloseWindow`, `ShowCursor`).
+  - The test now writes the model bytes fresh, because MinGW's `last_write_time` setter also truncates to seconds.
+- **Proof:** with the fix, 6 / 6 runs PASS (2 swaps; worst frame 2.005–3.369 ms against the 4.0 ms limit). Forcing the old seconds path gives 5 / 5 FAIL (1 swap).
+- **Load note:** one frame of 4.43 ms (over the limit) was seen while idea 06 was running in parallel, so the CTest test is marked `RUN_SERIAL`.
+- `model-hot-reload` is closed, and `online-retraining-trigger` is unblocked (its plan is still pending).
+
+### 6.2 `online-retraining-trigger`: plan written, first pieces landed
+- **Plan:** `.ignore/implementation/plan_online_retraining_trigger.md`. It uses a subprocess trainer (`CreateProcessW`, not the spec's `std::system`) and the same labeler as collection, so shard labels are byte-comparable with collected datasets. The Done-when uses an **injected** regression, because the bunny has under 0.5 % real headroom (§1.4).
+- **`ProcessLauncher`:** 19/19 checks pass.
+  - Launch + Poll took 4.0 ms while a 300 ms child slept, so the launch doesn't block.
+  - Exit code 3 is reported, output is redirected, and a busy launcher refuses a second launch.
+  - A missing executable fails cleanly (GetLastError 2).
+  - A 60 s child is killed in 0.5 ms, and in 2.0 ms on destruction. `tasklist` shows no orphans.
+- **`DriftMonitor`:** 16/16 checks pass.
+  - A stable stream at +2 % never triggers (baseline 0.0189).
+  - A step from +2 % to +15 % triggers once, on regressed window #2, and the 4-window cooldown holds.
+  - A single +30 % spike window never triggers.
+  - `Rebaseline` re-arms at +1 %. Bad samples are skipped.
+- **Still open:** the worker that re-scores live views by brute force, the shard writer, the trainer launch wired to hot reload, the controller swap hook, and the end-to-end injected-regression run.
+
+### 6.3 Ideas 04 / 06 re-runs (owner: go)
+- **Idea 04:** exit 4 in 27 s.
+- **Idea 06:** exit 4 in 1730 s: FAIL 0/6, G1 pooled 2.15 % / mean 2.19 %, crosscheck gap 0.0002, identical to before. Integrity is OK for both ideas.
+- **Idea 08:** the same epsilon relink (MeshAsset) also rebuilt `nosp_depthplane_datagen`, so idea 08's verdict was flagged. The owner approved a re-run, followed by a full CTest run.
+- The build that adds `ProcessLauncher.cpp` relinked `nosp_app`, `nosp_benchmark`, `nosp_runtime_replay` and `nosp_view_depth_ab` (the core source glob). No playground verdict records those binaries; integrity is unchanged by that build.
+
+### 6.4 Shard accumulator
+- `RetrainSampleBuffer` holds poses and writes a poses CSV. The collector, `nosp_datagen --poses` launched through `ProcessLauncher`, then labels the shard. CTest `retrain_shard` 15/15: capacity 8 out of 10 live poses (2 dropped), 8 records, provenance `poses_file`, `nosp_dataset_verify` 8/8 MATCH.
+
+### 6.5 Re-runs and verification
+- **Idea 08 re-run:** FAIL G1 0.318 %, identical to before; it resumed its cached stages and took 3 s. Integrity is clean on every idea that records provenance; idea 15 has only its REVIEW note.
+- **Full CTest:** 181/182. The one failure was `no_wallclock_budget_lint`, which flagged three millisecond `CHECK`s in the new `test_process_launcher.cpp`.
+- **Project convention:** wall-clock bounds run only under `--perf` (`tests/PerfHarness.hpp`, `<name>_perf` with the `perf` label, `RUN_SERIAL`).
+  - In the launcher test, non-blocking is proven by the child's state (Running while the 300 ms child sleeps); the millisecond bounds now sit behind `g_perf`.
+  - The hot-reload frame-time Done-when moved behind `g_perf` as well, registered as `model_hot_reload_perf` (with SKIP_RETURN_CODE 77). This replaces my RUN_SERIAL workaround; the lint had missed that assertion only because its variable names (`worst`, `median`) don't look like times.
+- After those changes, all 7 affected tests pass in `build/`: the lint, `model_hot_reload` (+ perf), `process_launcher` (+ perf), `drift_monitor` and `retrain_shard`.
+- **Final full CTest (2026-10-16, AC): 185/185 passed** (including the new `process_launcher`(+perf), `drift_monitor`, `retrain_shard` and `model_hot_reload_perf`).
+
+### 6.6 Retrain coordinator
+- **Swap hook:** the controller already has one, `SetPredictor`, which takes a borrowed pointer and runs on the frame thread. No new API was needed.
+- **`RetrainCoordinator`:** chains drift → shard (`nosp_datagen --poses`) → trainer → atomic publish → `ModelHotReload`. CTest `retrain_coordinator` 14/14, using fake children:
+  - a stable stream never retrains;
+  - a regression runs the cycle and publishes the model, and views arriving during the retrain are ignored;
+  - after the swap, the monitor re-baselines at +1 %;
+  - a trainer exiting 5 is counted, and the old model file is untouched.
+- **Still open:** the worker that re-scores live views, and the real end-to-end Done-when. That run needs the real trainer and an injected regression, so it needs an owner decision.
+
+### 6.7 Online retraining: end-to-end Done-when met (owner: "bad Model 1, real retrain")
+- **Setup:**
+  - Healthy model: `train_model1.py`, 20 epochs, 240-view bunny set (15–17 s). The export is bound (dataset sha256, Pose7).
+  - Injected regression: `inject_model1_regression.py` permutes `axis_logits` (1, 2, 0) and keeps every `nosp.*` key, so the runtime still accepts the model.
+- **Feasibility probe** (`nosp_runtime_replay`, slow orbit, 300 frames): healthy 1.01499 vs injected 1.06224 mean C/C_SAH. That 4.7-point gap is the signal.
+- **`nosp_retrain_e2e`** (owned by CTest `retrain_e2e`, 82 s):
+
+  | phase | mean C/C_SAH |
+  |---|---:|
+  | healthy | 1.01481 (drift baseline 0.01327) |
+  | injected (triggers within 1 pass) | 1.06218 |
+  | retrained + hot-reloaded | **1.01002 → RECOVERED** |
+
+  - Retrain wall time 40.4 s: a shard of 256 cameras labelled by `nosp_datagen --poses`, then the real trainer.
+  - The shard re-verifies 256/256 MATCH, and the reloaded model's `nosp.dataset_sha256` equals the shard's sha256.
+  - Two runs gave identical numbers.
+- **Caveats:**
+  - The reference cost is SAH on the same rays (the replay's column), not the brute-force optimum.
+  - Recovery is measured on the same path the shard came from (in-distribution).
+- **Bug found and fixed:** `CreateProcessW` could not start `build/bin/nosp_datagen.exe` (relative path with '/'). `ProcessLauncher` now makes any path with a directory part absolute, with native separators.
+- **Full CTest after the retraining work (2026-10-16, AC): 187/187 passed** (including retrain_e2e and retrain_coordinator).
+
+### 6.8 Model 2 LUT training made deterministic, and a gate finding
+- **Cause:** the model was initialized without a seed, and full-batch training has no other random source.
+- **Fix:** `torch.manual_seed(train_seed = 1337)` in idea 15's train stage. Two full runs now give identical loss 0.8278794288635254, 98 epochs and MAE 0.00494. The verdict is unchanged (FAIL 3/5: latency, probe) and integrity is OK.
+- **Finding:** the trainer stops at the first epoch (from 50 on) where accuracy ≥ 99.5 % and MAE ≤ 0.005, and the gate checks MAE < 0.005. The reported MAE therefore always lands just under the gate, which explains the earlier 0.00447–0.00474 spread. As written, that criterion checks convergence, not memorization quality. Filed as `model2-lut-mae-gate-tautological` (owner decision).
+
+### 6.9 Brute-force live-view re-scoring (closes `online-retraining-trigger`)
+- **`LiveViewRescorer`:** a worker thread with a fixed request ring; `Submit` never allocates and drops (and counts) requests when the worker is behind.
+  - Oracle: the collector's `EvaluateViewpointWithCachedRays`.
+  - Prediction: `ScoreFixedPlane` of the predicted axis split, the same scoring `nosp_pred_eval` uses in root mode.
+- **CTest `live_view_rescorer` 20/20 (bunny, 6 poses, 32² rays):**
+  - The oracle's own split re-scores to the oracle cost on 6/6 poses. The first strict `==` failed on all 6 with relative gaps of 6e-9 to 4.5e-8: the oracle stores its cost as float and the fixed-plane score is double. The check now compares at float precision.
+  - Another axis is never cheaper.
+  - Worker output equals the synchronous scorer bit for bit.
+  - A 2-slot ring drops 38 of 40 requests without blocking.
+- **Note:** brute-force re-scoring costs about 1 s per view at 32² rays. That's why `nosp_retrain_e2e` keeps the replay's SAH reference.
+
+### 6.10 tinybvh: a stand-in found, the real library vendored and measured
+- **Finding:** `external/tinybvh/tiny_bvh.h` (243 lines, dated 2026-10-05, gitignored so it has no history) was not jbikker/tinybvh. It called itself a "reference implementation based on" tinybvh and claimed Apache-2.0, while the real library is MIT. The `TinyBVHIndex` adapter, `nosp_tinybvh_demo` and CTest `tinybvh_index` all ran on it. The file is preserved, with a note, in `.ignore/agent_patches/tinybvh_standin_20261005/`.
+- **Finding (fabricated verdict):** `nosp_benchmark --gate` wrote a PASS `acceptance_verdict.md` from hard-coded constants (P99 45 µs, 25 % reduction, 1000 / 1200 tests, 100 % parity, 0 allocations), naming "TinyBVH Index" as the backend.
+  - The verdict files now carry a VOID banner (kept for the record).
+  - `--gate` now refuses with exit 2.
+  - `performance-acceptance-gate` is reopened with a `measured-inputs` sub-task. `scripts/run_benchmarks.ps1` now fails at its gate step, by design.
+- **Vendored:** jbikker/tinybvh 1.9.0, pinned to commit bfd3e819 (2026-09-29; the repo has no tags or releases).
+  - 6 headers plus the MIT LICENSE, with `VENDOR.md` recording the URL, commit and per-file sha256.
+  - Reviewed by grep: no process, network, registry, dynamic-loading or file-I/O calls.
+  - The implementation is compiled once, in `src/spatial/TinyBVHImpl.cpp`, which includes no raylib (its `windows.h` clashes with raylib).
+- **Adapter:** `TinyBVHIndex` is ported to the real API.
+  - `BuildAABB(0)` is fatal in tinybvh, so empty scenes are guarded.
+  - The PartitionConfig bin / bucket values have no runtime equivalent (BVHBINS is compile-time), which is now documented.
+  - CTest `tinybvh_index`: 810 checks, now including a version check (1.9) and 0 parity mismatches on degenerate scenes.
+- **Ray-cost comparison** (`nosp_tinybvh_compare` → `.ignore/benchmark_results/tinybvh_vs_sah_bunny.md`): bunny, 64 views × 64², every tree traced by the project's kernel, mean composite cost per view.
+
+  | tree | composite | vs project SAH |
+  |---|---:|---:|
+  | project SAH | 39739.3 | 1.0000 |
+  | tinybvh binned SAH | 39547.0 | 0.9952 |
+  | tinybvh SBVH | 39309.2 | 0.9892 |
+
+  - 0 hit/miss disagreements, and the binned tree passes the FlatBVH layout check.
+  - SBVH has 7452 references for 4968 triangles, so it fails the leaf-partition clause by design.
+  - **Implication:** the view-agnostic SBVH is about 1.1 % cheaper than the project's SAH baseline, which is larger than the per-view headroom measured today (< 0.5 %). Against a strong static baseline, per-view adaptation on the bunny has nothing left.
+  - These are counts, not timings: the run was on battery power (BatteryStatus 1), which doesn't affect them.
+
+### 6.11 Hot reload: first-Run hitch found and fixed; MAE relabel applied
+- **Symptom:** `model_hot_reload_perf` failed intermittently. In 3 direct runs the worst frame was 2.29, 4.13 and 2.01 ms.
+- **Diagnosis:** I logged the worst frame's index alongside the swap frames. Over 10 runs, every large outlier (3.0–3.6 ms) fell on a swap frame (101 / 181).
+  - *First hypothesis, destroying the old ORT session on the frame thread:* I moved it to the watcher (`retiredBridge_`). Swap frames still reached 4.30 and 3.86 ms, so this was **not the cause**. The change is kept as a defensive measure.
+  - *Second hypothesis, the new session's first `Run` (ORT lazy setup):* I added one warm-up inference inside the factory, which runs on the watcher thread. Swap frames stopped being the worst. The only remaining outlier (frame #0, 7.58 ms) was the *initial* session's first run, which the test never warmed up.
+- **Result:** with both warm-ups, 30 / 30 perf runs pass, worst frame 2.01–2.59 ms against the 4.0 ms limit. Engines must warm a model up off the frame thread; this is documented on `ModelHotReload::BridgeFactory`.
+- **MAE relabel (owner decision)** applied on AC power, and idea 15 re-run: FAIL (probe), MAE 0.00494.
+  - Latency was 14.55 µs this time, after 23.9 / 29.5 / 26.4 µs earlier today, so that criterion is sensitive to load and power state.
+  - Integrity OK.
+- **Full CTest on AC (2026-10-16 19:22): 189/189 passed**, including `model_hot_reload_perf` (worst frame 2.870 ms) and the tinybvh tests. A separate `model_hot_reload_perf`-only run at 19:17, not started by me, recorded a failure; its output and conditions are unknown, and I didn't start that run.
+
+### 6.12 Acceptance gate on measured inputs (owner: "inputs JSON + collector")
+- **`nosp_benchmark --gate --inputs gate_inputs.json`:** every metric carries a value, a source file and a sha256, and the gate re-hashes each source before evaluating.
+  - Exit codes: 0 PASS, 2 FAIL, 3 INCOMPLETE (missing input), 4 refused (bad or tampered input).
+  - Pinned by CTest `gate_inputs_refusal`.
+- **Collector:** `tools/bench/collect_gate_inputs.py`. `scripts/run_benchmarks.ps1 -Model1 <onnx>` runs replay → collector → gate; without a model it is INCOMPLETE.
+- **First measured verdict: FAIL.** Bound Model 1, bunny slow orbit, 300 frames, AC power; `.ignore/benchmark_results/gate_run_20261016/`.
+
+  | metric | measured | target |
+  |---|---:|---:|
+  | composite reduction vs SAH | −1.481 % | +20 % |
+  | P99 inference latency | 5005.6 µs | 500 µs |
+  | parity | 100 % | 100 % |
+  | allocations | 0 | 0 |
+
+  - The P99 is the cold first inference: 5.006 ms at frame 0, while the other 11 inference frames took 0.028–0.184 ms. Filed as `gate-p99-cold-start` (owner decision).
+  - Box and triangle counts are not measured, because the replay CSV only has costs.
+
+### 6.13 model_hot_reload_perf: gate on swap windows (owner decision)
+- **Why:** the full CTest run at 20:19 was 189/190. `model_hot_reload_perf` failed once with a worst frame of 5.436 ms at frame #34; the swaps were at frames 101 and 181, so the slow frame was not a swap.
+- **Change:** owner decision "assert swap frames only". The 2× median check now covers each swap frame and the 3 frames after it; the worst frame overall is reported but not gated.
+- **Measurement NOT valid yet.** The follow-up runs happened on battery (status 1) at 100 % CPU (several Antigravity IDE processes plus pyrefly):
+  - worst frame overall 10–64 ms, swap windows up to 5.5 ms;
+  - CTest `model_hot_reload` and `model_hot_reload_perf` passed once under that load.
+  - To do on AC with a quiet machine: repeated `--perf` runs and a full CTest.

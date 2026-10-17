@@ -199,7 +199,10 @@ def run_probe(*, stage_dir: Path, bin_dir: Path, dataset: Path, datagen_args: Se
             "mean_dtheta_deg": float(np.mean([dtheta[i] for i in ids])) if ids else 0.0,
         })
     inside = [r for r in table if r["inside_trust_region"]]
-    probe_passed = bool(inside) and all(r["lut_efficiency_mean"] <= EFFICIENCY_LIMIT for r in inside)
+    # Owner decision 2026-10-16 (model2-probe-efficiency-gate-weak): efficiency <= 1.20 alone passed a
+    # LUT worse than SAH, so every in-trust-region shell must ALSO have pooled eta > 0 (LUT beats SAH).
+    probe_passed = bool(inside) and all(r["lut_efficiency_mean"] <= EFFICIENCY_LIMIT and r["lut_eta_pooled"] > 0.0
+                                        for r in inside)
     md = ["# Idea 15 off-trajectory probe (measured)", "",
           f"{len(anchors)} anchors x {len(SHELLS)} shells = {len(poses)} collected views ({rays}x{rays} rays); "
           f"best constant = axis {const_axis}, t {const_t:.2f} (chosen on the anchors). Efficiency = LUT cost / oracle "
@@ -214,7 +217,8 @@ def run_probe(*, stage_dir: Path, bin_dir: Path, dataset: Path, datagen_args: Se
                   f"{r['lut_eta_pooled']:.4f} | {r['lut_eta_mean']:.4f} | "
                   f"{r['lut_efficiency_mean']:.4f} | {r['efficiency_fallback_frac']:.3f} | "
                   f"{r['proximity_gate_frac']:.3f} |")
-    md += ["", f"probe_passed (LUT mean efficiency <= {EFFICIENCY_LIMIT} on every in-trust-region shell): "
+    md += ["", f"probe_passed (on every in-trust-region shell: LUT mean efficiency <= {EFFICIENCY_LIMIT} AND pooled "
+               f"eta > 0): "
                f"{probe_passed}", "Model 1 column: unavailable (no bound Model 1 for these views)."]
     (stage_dir / "probe.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     (stage_dir / "probe.json").write_text(json.dumps({"table": table, "probe_passed": probe_passed}, indent=2),

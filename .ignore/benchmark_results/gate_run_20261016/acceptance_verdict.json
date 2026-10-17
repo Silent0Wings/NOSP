@@ -1,0 +1,50 @@
+{
+    "backendName": "Model 1 (build/retrain_e2e/good.onnx, 20 epochs on 240 bunny views)",
+    "passed": false,
+    "rules": [
+        {
+            "actualValue": 5005.6,
+            "measuredOn": "inference latency P99 (us)",
+            "message": "Exceeds max allowable latency budget",
+            "passed": false,
+            "ruleName": "Neural Inference Latency (P99)",
+            "thresholdValue": 500.0
+        },
+        {
+            "actualValue": -1.481,
+            "measuredOn": "composite cost reduction % (Ct*boxTests + Ci*triTests)",
+            "message": "Composite cost reduction below threshold; measured on composite cost (Ct=1*boxTests=0 + Ci=1.2*triTests=0 = 0); box-test reduction (informational, never gating) +0.00 % vs legacy threshold 20%; WARNING: no boxTests/triTests supplied — the composite claim cannot be audited",
+            "passed": false,
+            "ruleName": "Ray Traversal Reduction vs Static SAH (composite cost)",
+            "thresholdValue": 20.0
+        },
+        {
+            "actualValue": 100.0,
+            "measuredOn": "oracle parity vs BruteForceIndex (%)",
+            "message": "100% parity verified",
+            "passed": true,
+            "ruleName": "Oracle Visibility Parity",
+            "thresholdValue": 100.0
+        },
+        {
+            "actualValue": 0.0,
+            "measuredOn": "steady-state heap allocations (count)",
+            "message": "Zero allocations verified",
+            "passed": true,
+            "ruleName": "Query Loop Dynamic Heap Allocations",
+            "thresholdValue": 0.0
+        }
+    ],
+    "status": "FAIL",
+    "traversal": {
+        "boxReductionPct": 0.0,
+        "boxTests": 0,
+        "ci": 1.2,
+        "compositeCost": 0.0,
+        "compositeReductionPct": -1.481,
+        "ct": 1.0,
+        "measuredMetric": "composite cost reduction % (Ct*boxTests + Ci*triTests)",
+        "present": true,
+        "triTests": 0
+    }
+}

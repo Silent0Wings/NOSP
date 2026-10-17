@@ -1,6 +1,8 @@
 #include "nosp/neural/ModelHotReload.hpp"
 #include "nosp/neural/OnnxRuntimeBridge.hpp"
+#include "../PerfHarness.hpp"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -9,11 +11,13 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <thread>
 #include <vector>
 
 using nosp::neural::HotReloadConfig;
+using nosp::neural::HotReloadTelemetry;
 using nosp::neural::ModelHotReload;
 using nosp::neural::OnnxRuntimeBridge;
 
@@ -24,6 +28,8 @@ int g_checks = 0;
 // ORT contract tests skipped on a headers/DLL skew; any skip makes main()
 // return 77 (CTest SKIP_RETURN_CODE) so a skipped run is never quietly green.
 int g_skipped = 0;
+/// --perf (perf-budget-tests-serial): the frame-time Done-when is asserted only then.
+bool g_perf = false;
 
 #define CHECK(cond)                                                                  \
     do {                                                                             \
@@ -499,7 +505,161 @@ void TestModel1ModeBinding() {
     }
 }
 
+// model-hot-reload `background-session-build` + Done-when, on the real Model 2
+// LUT artifact. The reloader's factory is the strict CreateModel2LUTBridge, so a
+// rewrite that fails validation is refused and the active session survives.
+// Frames: a fixed 2 ms spin budget plus one real inference plus the swap check;
+// a hitch is any frame the swap (or releasing the old session) pushes past
+// 2x the median. Rewrites happen at frames 60 and 140 of 220.
+void TestValidatedSwapFrameTimes() {
+    if (!OrtApiUsable("TestValidatedSwapFrameTimes")) return;
+    const std::filesystem::path root = FindRepoRoot();
+    CHECK(!root.empty());
+    if (root.empty()) return;
+    const std::filesystem::path src = root / "assets" / "neural" / "nosp_model2_lut.onnx";
+    const std::filesystem::path dir = std::filesystem::temp_directory_path() / "nosp_hot_reload_frames";
+    std::error_code ec;
+    std::filesystem::remove_all(dir, ec);
+    std::filesystem::create_directories(dir, ec);
+    const std::filesystem::path live = dir / "model.onnx";
+    std::filesystem::copy_file(src, live, std::filesystem::copy_options::overwrite_existing, ec);
+    CHECK(!ec);
+
+    std::shared_ptr<OnnxRuntimeBridge> active = OnnxRuntimeBridge::CreateModel2LUTBridge(live.string());
+    CHECK(active != nullptr);
+    if (!active) return;
+    {   // Warm the initially deployed session too (an engine does so at load).
+        std::array<float, 28> warm{};
+        float ax = 0, ay = 0, az = 0, off = 0, vd = 0;
+        (void)active->RunModel2Inference(warm.data(), { 1, 28 }, ax, ay, az, off, vd);
+    }
+
+    // The factory runs on the watcher thread: it validates AND warms the session up
+    // (one inference), so the frame thread's first Run on the new model is not the
+    // ORT first-run setup (measured 2026-10-16: without it the swap frames were the
+    // worst frames, up to 4.3 ms against a 2 ms budget).
+    ModelHotReload reloader([](const std::filesystem::path& p) -> std::shared_ptr<OnnxRuntimeBridge> {
+        std::shared_ptr<OnnxRuntimeBridge> b = OnnxRuntimeBridge::CreateModel2LUTBridge(p.string());
+        if (b) {
+            std::array<float, 28> warm{};
+            float ax = 0, ay = 0, az = 0, off = 0, vd = 0;
+            (void)b->RunModel2Inference(warm.data(), { 1, 28 }, ax, ay, az, off, vd);
+        }
+        return b;
+    });
+    HotReloadConfig cfg;
+    cfg.modelPath = live;
+    cfg.pollIntervalMs = std::chrono::milliseconds(25);
+    reloader.Start(cfg);
+
+    std::string modelBytes;
+    {
+        std::ifstream in(src, std::ios::binary);
+        modelBytes.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    }
+    CHECK(!modelBytes.empty());
+    auto rewrite = [&](bool valid) {
+        // Write next to the file, then rename over it: the watcher never sees a
+        // half-written model (size and timestamp change together).
+        const std::filesystem::path tmp = dir / "model.onnx.tmp";
+        if (valid) {
+            // Write the bytes fresh, as an exporter does: the OS stamps the file at
+            // native precision. (copy_file keeps the source mtime on Windows, and
+            // MinGW's last_write_time setter truncates to whole seconds, so two
+            // rewrites within one second would carry identical stamps.)
+            std::ofstream(tmp, std::ios::binary | std::ios::trunc)
+                .write(modelBytes.data(), static_cast<std::streamsize>(modelBytes.size()));
+        } else {
+            std::ofstream(tmp, std::ios::binary) << "not an onnx graph";
+        }
+        std::filesystem::rename(tmp, live, ec);
+    };
+
+    constexpr int kFrames = 220;
+    const auto budget = std::chrono::microseconds(2000);
+    std::array<float, 28> pose{};
+    pose[0] = 1.0f;
+    const std::vector<std::int64_t> poseShape{ 1, 28 };
+    std::vector<double> frameMs;
+    frameMs.reserve(kFrames);
+    int swaps = 0;
+    int inferFailures = 0;
+    std::array<int, 4> swapFrames{ -1, -1, -1, -1 };
+    for (int f = 0; f < kFrames; ++f) {
+        if (f == 60 || f == 140) rewrite(true);
+        const auto t0 = std::chrono::steady_clock::now();
+        if (reloader.CheckAndApplySwap(active)) {
+            if (swaps < 4) swapFrames[static_cast<std::size_t>(swaps)] = f;
+            ++swaps;
+        }
+        float ax = 0, ay = 0, az = 0, off = 0, vd = 0;
+        if (!active->RunModel2Inference(pose.data(), poseShape, ax, ay, az, off, vd)) ++inferFailures;
+        while (std::chrono::steady_clock::now() - t0 < budget) {
+        }
+        frameMs.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+        if (f == 100 || f == 180) {
+            // Give the watcher time to build both sessions inside the run.
+            for (int w = 0; w < 400 && !reloader.HasPendingReload(); ++w) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+        }
+    }
+    std::vector<double> sorted = frameMs;
+    std::sort(sorted.begin(), sorted.end());
+    const double median = sorted[sorted.size() / 2];
+    const double worst = sorted.back();
+    const int worstFrame = static_cast<int>(std::max_element(frameMs.begin(), frameMs.end()) - frameMs.begin());
+    std::printf("TestValidatedSwapFrameTimes: worst frame #%d; swaps applied at frames %d, %d\n",
+                worstFrame, swapFrames[0], swapFrames[1]);
+    const HotReloadTelemetry afterLoop = reloader.GetTelemetry();
+    std::printf("TestValidatedSwapFrameTimes: watcher checks %llu, sessions built %llu, failed %llu\n",
+                static_cast<unsigned long long>(afterLoop.checkCount),
+                static_cast<unsigned long long>(afterLoop.reloadCount),
+                static_cast<unsigned long long>(afterLoop.failedReloadCount));
+    CHECK(swaps == 2);
+    CHECK(inferFailures == 0);
+    // model-hot-reload Done-when: "a model swap causes no frame over 2x the median".
+    // Gated on each swap frame and the 3 frames after it (owner decision 2026-10-16):
+    // the worst frame of the whole run is reported, not gated, because a frame far
+    // from any swap (measured: 5.4 ms at frame #34, swaps at 101 / 181) is OS
+    // scheduling noise, not the swap.
+    double worstSwapWindow = 0.0;
+    for (int k = 0; k < swaps && k < 4; ++k) {
+        for (int f = swapFrames[static_cast<std::size_t>(k)]; f >= 0 && f <= swapFrames[static_cast<std::size_t>(k)] + 3 &&
+                                                              f < kFrames; ++f) {
+            worstSwapWindow = std::max(worstSwapWindow, frameMs[static_cast<std::size_t>(f)]);
+        }
+    }
+    std::printf("TestValidatedSwapFrameTimes: worst frame in the swap windows %.3f ms (gated), worst overall "
+                "%.3f ms (reported)\n", worstSwapWindow, worst);
+    if (g_perf) CHECK(worstSwapWindow <= 2.0 * median); // wall clock: perf only
+
+    // A rewrite that fails the strict contract is refused: no pending swap, the
+    // failure is counted, and the active session still infers.
+    const std::uint64_t failedBefore = reloader.GetTelemetry().failedReloadCount;
+    rewrite(false);
+    for (int w = 0; w < 400 && reloader.GetTelemetry().failedReloadCount == failedBefore; ++w) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    CHECK(reloader.GetTelemetry().failedReloadCount == failedBefore + 1);
+    CHECK(!reloader.HasPendingReload());
+    CHECK(!reloader.CheckAndApplySwap(active));
+    float ax = 0, ay = 0, az = 0, off = 0, vd = 0;
+    CHECK(active->RunModel2Inference(pose.data(), poseShape, ax, ay, az, off, vd));
+    reloader.Stop();
+    std::filesystem::remove_all(dir, ec);
+
+    std::printf("TestValidatedSwapFrameTimes: %d frames, %d swaps, median %.3f ms, worst %.3f ms "
+                "(limit 2x median = %.3f ms); invalid rewrite refused, old session kept (%s)\n",
+                kFrames, swaps, median, worst, 2.0 * median,
+                (swaps == 2 && (!g_perf || worstSwapWindow <= 2.0 * median)) ? "PASS" : "FAIL");
+}
+
 #else // !NOSP_ENABLE_ONNXRUNTIME
+
+void TestValidatedSwapFrameTimes() {
+    std::printf("TestValidatedSwapFrameTimes: skipped (ONNX Runtime not linked in this build)\n");
+}
 
 void TestModel2LUTOnnxContract() {
     std::printf("TestModel2LUTOnnxContract: skipped (ONNX Runtime not linked in this build)\n");
@@ -517,7 +677,8 @@ void TestModel1ModeBinding() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    g_perf = nosp::test::HasPerfFlag(argc, argv);
     std::printf("=== ModelHotReload Unit Tests ===\n");
     TestLifecycleAndManualTrigger();
     TestFileModificationDetection();
@@ -525,6 +686,7 @@ int main() {
     TestModel2LUTOnnxContract();
     TestModel1ContractEnforcement();
     TestModel1ModeBinding();
+    TestValidatedSwapFrameTimes();
 
     std::printf("Summary: %d checks, %d failures, %d skipped\n", g_checks, g_failures, g_skipped);
     if (g_failures != 0) return 1;

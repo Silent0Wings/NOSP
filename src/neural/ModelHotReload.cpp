@@ -2,7 +2,52 @@
 
 #include <chrono>
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+// raylib (via OnnxRuntimeBridge.hpp) declares Rectangle / CloseWindow / ShowCursor;
+// only the file API is needed here, so GDI and USER are excluded.
+#ifndef NOGDI
+#define NOGDI
+#endif
+#ifndef NOUSER
+#define NOUSER
+#endif
+#include <windows.h>
+#endif
+
 namespace nosp::neural {
+namespace {
+
+/// (mtime, size) change key at the filesystem's native precision. MinGW's
+/// std::filesystem::last_write_time reports whole seconds, so a same-size
+/// rewrite within one second looked unchanged; Windows reads the 100 ns
+/// FILETIME directly. Returns false when the file cannot be stat'ed.
+bool ReadFileStamp(const std::filesystem::path& path, std::uint64_t& stamp, std::uintmax_t& size) noexcept {
+#ifdef _WIN32
+    WIN32_FILE_ATTRIBUTE_DATA data{};
+    if (!GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &data)) return false;
+    stamp = (static_cast<std::uint64_t>(data.ftLastWriteTime.dwHighDateTime) << 32) |
+            data.ftLastWriteTime.dwLowDateTime;
+    size = (static_cast<std::uintmax_t>(data.nFileSizeHigh) << 32) | data.nFileSizeLow;
+    return true;
+#else
+    std::error_code ec;
+    const auto t = std::filesystem::last_write_time(path, ec);
+    if (ec) return false;
+    const std::uintmax_t s = std::filesystem::file_size(path, ec);
+    if (ec) return false;
+    stamp = static_cast<std::uint64_t>(t.time_since_epoch().count());
+    size = s;
+    return true;
+#endif
+}
+
+} // namespace
 
 ModelHotReload::ModelHotReload(BridgeFactory factory)
     : factory_(std::move(factory)) {
@@ -26,11 +71,9 @@ bool ModelHotReload::Start(HotReloadConfig config) {
 
     config_ = std::move(config);
 
-    std::error_code ec;
-    if (std::filesystem::exists(config_.modelPath, ec)) {
-        lastWriteTime_ = std::filesystem::last_write_time(config_.modelPath, ec);
-        lastFileSize_ = std::filesystem::file_size(config_.modelPath, ec);
-    }
+    lastWriteStamp_ = 0;
+    lastFileSize_ = 0;
+    (void)ReadFileStamp(config_.modelPath, lastWriteStamp_, lastFileSize_);
 
     isRunning_.store(true);
     watcherThread_ = std::thread(&ModelHotReload::WatcherLoop, this);
@@ -65,23 +108,28 @@ void ModelHotReload::WatcherLoop() {
         if (!isRunning_.load()) break;
 
         {
+            // Release a swapped-out session here, off the frame thread.
+            std::shared_ptr<OnnxRuntimeBridge> retired;
+            {
+                std::lock_guard<std::mutex> lock(bridgeMutex_);
+                retired = std::move(retiredBridge_);
+            }
+        }
+
+        {
             std::lock_guard<std::mutex> lock(telemetryMutex_);
             telemetry_.checkCount++;
         }
 
         bool shouldReload = manualTrigger_.exchange(false);
 
-        std::error_code ec;
-        if (std::filesystem::exists(config_.modelPath, ec)) {
-            auto currentWriteTime = std::filesystem::last_write_time(config_.modelPath, ec);
-            std::error_code sizeEc;
-            const std::uintmax_t currentSize = std::filesystem::file_size(config_.modelPath, sizeEc);
-            if (!ec && !sizeEc &&
-                (currentWriteTime != lastWriteTime_ || currentSize != lastFileSize_)) {
-                shouldReload = true;
-                lastWriteTime_ = currentWriteTime;
-                lastFileSize_ = currentSize;
-            }
+        std::uint64_t currentStamp = 0;
+        std::uintmax_t currentSize = 0;
+        if (ReadFileStamp(config_.modelPath, currentStamp, currentSize) &&
+            (currentStamp != lastWriteStamp_ || currentSize != lastFileSize_)) {
+            shouldReload = true;
+            lastWriteStamp_ = currentStamp;
+            lastFileSize_ = currentSize;
         }
 
         if (shouldReload) {
@@ -121,6 +169,8 @@ bool ModelHotReload::CheckAndApplySwap(std::shared_ptr<OnnxRuntimeBridge>& activ
 
     std::lock_guard<std::mutex> lock(bridgeMutex_);
     if (candidateBridge_) {
+        // Keep the old session alive past this frame: the watcher thread drops it.
+        retiredBridge_ = std::move(activeBridge);
         activeBridge = std::move(candidateBridge_);
         hasPendingReload_.store(false);
         return true;

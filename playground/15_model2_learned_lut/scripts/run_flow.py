@@ -40,8 +40,10 @@ except ImportError:
 
 
 GATE_DESCRIPTION = (
-    "LUT Memorization: axis accuracy > 99.5%, offset MAE < 0.005, "
-    "ONNX size < 2MB, latency < 0.02ms, and off-trajectory fallback triggers"
+    "LUT Memorization: axis accuracy > 99.5%, offset MAE < 0.005 (a convergence check: the trainer stops at "
+    "the first epoch reaching it), "
+    "ONNX size < 2MB, latency < 0.02ms, and the off-trajectory probe passes (measured: LUT mean "
+    "efficiency <= 1.20 and pooled eta > 0 on every in-trust-region shell)"
 )
 
 # One run, five conditions, operators exactly as declared above (the code before
@@ -122,6 +124,11 @@ def stage_trajectory(ctx: Context) -> Dict[str, Any]:
 
 def stage_train_lut(ctx: Context) -> Dict[str, Any]:
     data = np.load(ctx.out["trajectory_file"])
+    # model2-lut-training-nondeterministic: the weights were initialized unseeded, so the
+    # offset MAE moved 0.00447-0.00474 between identical runs against a 0.005 gate.
+    # Training is full-batch (no shuffling), so seeding the init makes it repeatable.
+    torch.manual_seed(int(ctx.p["train_seed"]))
+    ctx.metrics["lut_train_seed"] = float(ctx.p["train_seed"])
     model = m2.Model2LearnedLUT(
         in_dim=m2.INPUT_FEATURE_DIM,
         hidden_width=ctx.p["hidden"],
@@ -208,7 +215,17 @@ def stage_probe_measured(ctx: Context) -> Dict[str, Any]:
     ctx.metrics["probe_passed"] = 1.0 if res["probe_passed"] else 0.0
     for r in res["table"]:
         ctx.metrics[f"probe_{r['shell']}_lut_efficiency"] = round(float(r["lut_efficiency_mean"]), 4)
-    return {"probe_result": res}
+    # The probe scores the trained checkpoint's own (axis, offset) predictions
+    # (lut_root.csv) with nosp_pred_eval: record them with the checkpoint's sha256 so
+    # the model-scored gate is traceable to the model that produced them.
+    lut_csv = ctx.stage_dir / "lut_root.csv"
+    rows = sum(1 for line in lut_csv.read_text(encoding="utf-8").splitlines()
+               if line and not line.startswith("#") and not line.startswith("viewId"))
+    provenance = [{"csv": str(lut_csv), "onnx": "", "checkpoint": str(ctx.out["checkpoint"]), "mode": "root",
+                   "rows": rows, "model_sha256": fc.sha256_file(Path(ctx.out["checkpoint"])),
+                   "train_dataset_sha256": fc.sha256_file(Path(ctx.out["dataset"])),
+                   "eval_dataset_sha256": fc.sha256_file(Path(res["probe_dataset"]))}]
+    return {"probe_result": res, "prediction_provenance": provenance}
 
 
 def stage_probe(ctx: Context) -> Dict[str, Any]:
@@ -259,7 +276,10 @@ def stage_summary(ctx: Context) -> Dict[str, Any]:
            "probe_passed": bool(p["probe_passed"]), "file_size_mb": b["file_size_mb"],
            "mean_latency_ms": b["mean_latency_ms"]}
     result = GATE_SPEC.evaluate([row])
-    gate_acc, gate_mae, gate_probe, gate_size, gate_lat = (c.holds(row) for c in GATE_SPEC.criteria)
+    # Look criteria up by metric name: GATE_SPEC's order is not the table's order.
+    holds = {c.metric: c.holds(row) for c in GATE_SPEC.criteria}
+    gate_acc, gate_mae, gate_probe, gate_size, gate_lat = (holds[k] for k in (
+        "axis_accuracy", "offset_mae", "probe_passed", "file_size_mb", "mean_latency_ms"))
     passed_count = sum([gate_acc, gate_mae, gate_probe, gate_size, gate_lat])
     total_checks = len(GATE_SPEC.criteria)
     verdict_passed = result.verdict == "PASS"
@@ -275,8 +295,8 @@ def stage_summary(ctx: Context) -> Dict[str, Any]:
         "| Gate / Requirement | Target | Measured | Result |",
         "|---|---:|---:|:---:|",
         f"| Axis Memorization Accuracy | >= 99.50% | {v['axis_accuracy']*100:.2f}% | {'PASS' if gate_acc else 'FAIL'} |",
-        f"| Split Offset MAE | <= 0.0050 | {v['offset_mae']:.5f} | {'PASS' if gate_mae else 'FAIL'} |",
-        f"| Off-Trajectory Probing Fallback | Fallback triggers on OOD | {'Functioning' if gate_probe else 'Failed'} | {'PASS' if gate_probe else 'FAIL'} |",
+        f"| Split Offset MAE (convergence: training stops at the first epoch <= 0.005) | <= 0.0050 | {v['offset_mae']:.5f} | {'PASS' if gate_mae else 'FAIL'} |",
+        f"| Off-Trajectory Probe (measured) | efficiency <= 1.20 and pooled eta > 0 per in-trust-region shell | {'passed' if gate_probe else 'failed'} (see 05_probe/probe.md) | {'PASS' if gate_probe else 'FAIL'} |",
         f"| ONNX File Size Budget | < 2.00 MB | {b['file_size_mb']:.3f} MB | {'PASS' if gate_size else 'FAIL'} |",
         f"| CPU Inference Latency | < 0.0200 ms (20 µs) | {b['mean_latency_us']:.2f} µs ({b['mean_latency_ms']:.4f} ms) | {'PASS' if gate_lat else 'FAIL'} |",
         "",
@@ -284,8 +304,7 @@ def stage_summary(ctx: Context) -> Dict[str, Any]:
         f"- Traversal efficiency ratio threshold: `{m2.TRAVERSAL_RATIO_FALLBACK_THRESHOLD:.2f}x`",
         f"- Spatial distance threshold: `>{m2.SPATIAL_PROXIMITY_R_THRESHOLD:.2f} R`",
         f"- Angular deviation threshold: `>{m2.SPATIAL_ANGULAR_THRESHOLD_DEG:.1f}°`",
-        f"- Zero perturbation: `fallback_required = False` (LUT active)",
-        f"- Max perturbation: `fallback_required = True` (Fallback to Model 1 / SAH BVH triggered)",
+        f"- probe_passed: `{bool(p['probe_passed'])}` (per-shell table: `05_probe/probe.md`)",
         "",
         "## Artifacts",
         f"- Checkpoint: `{ctx.out['checkpoint']}`",
@@ -312,6 +331,7 @@ PIPE = Pipeline(
         common=dict(
             shells="0.4,0.6,1,2,4,8",
             datagen_seed=1337,
+            train_seed=1337,
             hidden=64,
             depth=2,
             lr=3e-3,

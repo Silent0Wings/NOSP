@@ -58,7 +58,7 @@ Each split uses its own seeded permutation; `cap_holdout` holds out a contiguous
 
 ## 6. Execution log (2026-10-10)
 
-**Blocked: stages 2–9 cannot be built yet.** Prerequisites checked in the tree:
+**RESOLVED 2026-10-16 (was: Blocked: stages 2–9 cannot be built yet).** Probe: `ls build/bin/nosp_pred_eval.exe include/nosp/spatial/SplitFamily.hpp; grep -c -- --families src/spatial/DatagenMain.cpp` -> both files exist and `--families` is parsed; idea 03 now has a full verdict (integrity OK). Original 2026-10-10 prerequisites, kept for the record:
 - `nosp_pred_eval` (parent Stage 2 Item 2 / `measured-prediction-evaluator`): not in source or `build/bin`.
 - `split-family-registry` and `camera-frame-split-family`: both open in `todo.md`; no `ISplitFamily` or family-2 code under `include/nosp/spatial` or `src/spatial`.
 - `nosp_datagen --families axis,camera_frame`: `DatagenMain.cpp` has no `--families` option.

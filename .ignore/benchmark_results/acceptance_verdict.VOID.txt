@@ -1,0 +1,1 @@
+acceptance_verdict.json is VOID (2026-10-16): every input was a hard-coded constant in src/benchmark/BenchmarkMain.cpp; nothing was measured. See acceptance_verdict.md.

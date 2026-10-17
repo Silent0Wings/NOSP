@@ -41,6 +41,7 @@
 // comparison, so any mismatch is a BVH traversal bug, never an epsilon
 // drift.
 
+#include "nosp/spatial/FlatBvhValidate.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 
@@ -299,39 +300,21 @@ int TreeDepth(const FlatBVH& bvh) {
     return maxDepth;
 }
 
-/// R7 / row "reachability": every input triangle index appears EXACTLY ONCE
-/// across all leaf ranges. Walks every node; for count > 0 leaves iterates
-/// [leftOrFirst, leftOrFirst + count) into a seen-array. Fails loudly (once
-/// per build) instead of spamming one line per missing index.
+/// R7 / row "reachability", upgraded to the shared layout contract
+/// (backlog `flatbvh-layout-contract-validator`): every node reachable exactly
+/// once from the root, internal children in-bounds and sibling-adjacent
+/// (right at leftOrFirst + 1), leaf ranges partitioning primIndices, and each
+/// input triangle index exactly once. Delegates to nosp::spatial's
+/// CheckFlatBVHLayout; fails loudly (once per build, with the first violation
+/// and the build tag) instead of spamming one line per missing index.
 void VerifyReachability(const FlatBVH& bvh, std::size_t n, const char* tag) {
     CHECK(!bvh.nodes.empty());
-    CHECK(bvh.primIndices.size() == n);
-
-    std::vector<int> seen(n, 0);
-    std::uint64_t total = 0;
-    bool rangesOk = true;
-    for (const BvhNode& node : bvh.nodes) {
-        if (node.count == 0) continue; // internal node carries no range
-        const std::uint64_t end =
-            static_cast<std::uint64_t>(node.leftOrFirst) + node.count;
-        if (end > bvh.primIndices.size()) { rangesOk = false; continue; }
-        for (std::uint64_t p = node.leftOrFirst; p < end; ++p) {
-            const std::uint32_t prim =
-                bvh.primIndices[static_cast<std::size_t>(p)];
-            if (prim >= n) { rangesOk = false; continue; }
-            ++seen[prim];
-            ++total;
-        }
-    }
-    CHECK(rangesOk);       // leaf ranges inside primIndices, ids in [0, N)
-    CHECK(total == n);     // total leaf entries == input triangle count
-    bool allOnce = true;
-    for (std::size_t i = 0; i < n; ++i) {
-        if (seen[i] != 1) { allOnce = false; break; }
-    }
-    CHECK(allOnce);        // each index exactly once: no loss, no duplication
-    if (!allOnce || !rangesOk) {
-        std::fprintf(stderr, "  (reachability failed in %s build)\n", tag);
+    const nosp::spatial::FlatBvhLayoutError err =
+        nosp::spatial::CheckFlatBVHLayout(bvh, static_cast<std::uint32_t>(n));
+    CHECK(err == nosp::spatial::FlatBvhLayoutError::None);
+    if (err != nosp::spatial::FlatBvhLayoutError::None) {
+        std::fprintf(stderr, "  (layout contract failed in %s build: %s)\n", tag,
+                     nosp::spatial::FlatBvhLayoutErrorName(err));
     }
 }
 
@@ -1230,6 +1213,102 @@ void TestAdversarialMutation() {
                 "restore == pre)\n");
 }
 
+// ---------------------------------------------------------------------------
+// 12. layout-contract seeded corruption (backlog
+//     `flatbvh-layout-contract-validator`): a REAL builder tree passes the
+//     shared validator, and the same tree re-laid-out the way the retired
+//     test-local `local_bvh` builder did it (right child appended after the
+//     whole left subtree, i.e. at leftOrFirst + subtreeSize(left)) is
+//     rejected. The kernel itself does not fail on that layout -- it reads
+//     the right child at leftOrFirst + 1 and silently traces a different
+//     tree -- which is exactly why the validator must catch it first.
+// ---------------------------------------------------------------------------
+
+/// Re-emits the subtree rooted at \p s of \p src in the retired layout:
+/// preorder, left child immediately after its parent, right child after the
+/// ENTIRE left subtree; leftOrFirst stores only the left child. Returns the
+/// new index of \p s. Recursion depth is the tree depth (< kMaxStackDepth).
+std::uint32_t EmitRetiredLayout(const FlatBVH& src, std::uint32_t s,
+                                std::vector<BvhNode>& out) {
+    const auto self = static_cast<std::uint32_t>(out.size());
+    out.push_back(src.nodes[s]);
+    if (src.nodes[s].count == 0) {
+        const std::uint32_t left = EmitRetiredLayout(src, src.nodes[s].leftOrFirst, out);
+        (void)EmitRetiredLayout(src, src.nodes[s].leftOrFirst + 1u, out);
+        out[self].leftOrFirst = left;
+    }
+    return self;
+}
+
+void TestLayoutContractSeededCorruption() {
+    using nosp::spatial::CheckFlatBVHLayout;
+    using nosp::spatial::FlatBvhLayoutError;
+    using nosp::spatial::FlatBvhLayoutErrorName;
+
+    const std::vector<Triangle> tris = MakeSyntheticMesh(kMeshSeed);
+    const auto n = static_cast<std::uint32_t>(tris.size());
+    BuildConfig cfg;
+    BuildArena arena;
+    const FlatBVH good = SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, arena);
+    CHECK(good.nodes.size() > 7); // non-vacuous: the left subtree has > 1 node
+    CHECK(CheckFlatBVHLayout(good, n) == FlatBvhLayoutError::None);
+
+    // (1) The exact retired mis-indexing, applied to the real tree.
+    FlatBVH retired;
+    retired.primIndices = good.primIndices;
+    retired.nodes.reserve(good.nodes.size());
+    (void)EmitRetiredLayout(good, 0, retired.nodes);
+    CHECK(retired.nodes.size() == good.nodes.size());
+    const FlatBvhLayoutError retiredErr = CheckFlatBVHLayout(retired, n);
+    CHECK(retiredErr != FlatBvhLayoutError::None);
+
+    // The silent failure the validator exists to prevent: the kernel traces
+    // the retired layout without any error but reports different counters
+    // (fixed seeds, so the difference is deterministic).
+    std::mt19937 rng(42);
+    std::uniform_real_distribution<float> dist(-8.0f, 8.0f);
+    std::vector<Ray> rays;
+    rays.reserve(256);
+    for (int i = 0; i < 256; ++i) {
+        rays.push_back(MakeRay(dist(rng), dist(rng), 5.0f, dist(rng), dist(rng), -5.0f));
+    }
+    const TraversalStats goodSt = TraceRaySet(good, tris, rays);
+    const TraversalStats retiredSt = TraceRaySet(retired, tris, rays);
+    CHECK(goodSt.boxTests != retiredSt.boxTests);
+
+    // (2) Single-field corruptions of the valid tree, one contract clause each.
+    FlatBVH badChild = good;
+    badChild.nodes[0].leftOrFirst = static_cast<std::uint32_t>(good.nodes.size() - 1);
+    const FlatBvhLayoutError childErr = CheckFlatBVHLayout(badChild, n);
+    CHECK(childErr == FlatBvhLayoutError::ChildOutOfBounds);
+
+    FlatBVH badPrim = good;
+    badPrim.primIndices[1] = badPrim.primIndices[0];
+    const FlatBvhLayoutError primErr = CheckFlatBVHLayout(badPrim, n);
+    CHECK(primErr == FlatBvhLayoutError::PrimIndexDuplicated);
+
+    FlatBVH badCount = good;
+    std::size_t firstLeaf = 0;
+    while (badCount.nodes[firstLeaf].count == 0) ++firstLeaf;
+    ++badCount.nodes[firstLeaf].count; // overlaps the next leaf or overruns the array
+    const FlatBvhLayoutError countErr = CheckFlatBVHLayout(badCount, n);
+    CHECK(countErr == FlatBvhLayoutError::PrimSlotCoveredTwice ||
+          countErr == FlatBvhLayoutError::LeafRangeOutOfBounds);
+
+    std::printf("layout-contract: real SAH tree (%zu nodes) valid; retired "
+                "right-after-left-subtree layout rejected (%s) while the kernel "
+                "silently reports boxTests %llu vs %llu, triTests %llu vs %llu "
+                "(retired vs valid, 256 rays); seeded corruptions rejected "
+                "(%s, %s, %s)\n",
+                good.nodes.size(), FlatBvhLayoutErrorName(retiredErr),
+                static_cast<unsigned long long>(retiredSt.boxTests),
+                static_cast<unsigned long long>(goodSt.boxTests),
+                static_cast<unsigned long long>(retiredSt.triTests),
+                static_cast<unsigned long long>(goodSt.triTests),
+                FlatBvhLayoutErrorName(childErr), FlatBvhLayoutErrorName(primErr),
+                FlatBvhLayoutErrorName(countErr));
+}
+
 } // namespace
 
 int main() {
@@ -1244,6 +1323,7 @@ int main() {
     TestBudget();
     TestConfigEdge();
     TestAdversarialMutation();
+    TestLayoutContractSeededCorruption();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

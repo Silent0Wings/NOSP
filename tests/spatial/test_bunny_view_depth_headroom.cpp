@@ -43,6 +43,7 @@
 
 #include "nosp/Core.hpp"
 #include "nosp/render/MeshAsset.hpp"
+#include "nosp/spatial/FlatBvhValidate.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
@@ -582,6 +583,25 @@ OracleHit BruteForceClosest(std::span<const Triangle> tris, const Ray& ray) {
     return best;
 }
 
+// --- layout-contract gate (flatbvh-layout-contract-validator) ---------------
+
+/// Hard gate run on every tree BEFORE it is traced: the shared validator
+/// (node reachability, sibling-adjacent children, leaf ranges partitioning
+/// [0, N)). A layout violation would make TraceRaySet silently undercount, so
+/// a failure is a CHECK failure (which suppresses the verdict) and the caller
+/// must not score the tree. Allocates: never call inside a no-alloc region.
+bool GateLayout(const FlatBVH& bvh, std::size_t triCount, const char* label) {
+    const FlatBvhLayoutError err =
+        CheckFlatBVHLayout(bvh, static_cast<std::uint32_t>(triCount));
+    CHECK(err == FlatBvhLayoutError::None);
+    if (err != FlatBvhLayoutError::None) {
+        std::fprintf(stderr, "  (layout contract failed for %s tree: %s)\n", label,
+                     FlatBvhLayoutErrorName(err));
+        return false;
+    }
+    return true;
+}
+
 // --- family sweep -------------------------------------------------------------
 
 /// Sweep candidate planes, discarding any whose root degenerates to a single
@@ -602,6 +622,7 @@ FamilyScore SweepFamily(std::span<const Triangle> tris, std::span<const Ray> ray
         const SplitPlane plane = makePlane(k, t, axis);
 
         FlatBVH bvh = SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena);
+        if (!GateLayout(bvh, tris.size(), "sweep candidate")) continue; // never scored
         if (!HasUsableRoot(bvh)) {
             ++score.degenerateRejected;
             continue; // single-leaf fallback: excluded from BOTH families
@@ -834,8 +855,9 @@ ContrastRun RunContrastMesh(const std::string& relativePath, const std::string& 
         // Unconstrained default-SAH tree (root free).
         {
             const FlatBVH bvhUncon = SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, arena);
+            const bool unconLayoutOk = GateLayout(bvhUncon, tris.size(), "unconstrained");
             const TraversalStats statsUncon = TraceRaySet(bvhUncon, tris, rays);
-            result.unconstrained.valid = HasUsableRoot(bvhUncon);
+            result.unconstrained.valid = unconLayoutOk && HasUsableRoot(bvhUncon);
             CHECK(result.unconstrained.valid);
             result.unconstrained.candidates = 1;
             result.unconstrained.boxTests = statsUncon.boxTests;
@@ -874,6 +896,7 @@ ContrastRun RunContrastMesh(const std::string& relativePath, const std::string& 
 
             const auto checkAgainstOracle = [&](const FlatBVH& bvh, bool forcedRoot,
                                                 const char* label) {
+                (void)GateLayout(bvh, tris.size(), label);
                 if (forcedRoot) CHECK(HasUsableRoot(bvh));
                 std::vector<RayHit> hits(rays.size());
                 (void)TraceRaySet(bvh, tris, rays, hits);
@@ -1472,8 +1495,9 @@ int main() {
         // root choice matters at all after recursion.
         {
             const FlatBVH bvhUncon = SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, arena);
+            const bool unconLayoutOk = GateLayout(bvhUncon, tris.size(), "unconstrained");
             const TraversalStats statsUncon = TraceRaySet(bvhUncon, tris, rays);
-            result.unconstrained.valid = HasUsableRoot(bvhUncon);
+            result.unconstrained.valid = unconLayoutOk && HasUsableRoot(bvhUncon);
             CHECK(result.unconstrained.valid); // a real mesh must get a real root
             result.unconstrained.candidates = 1;
             result.unconstrained.boxTests = statsUncon.boxTests;
@@ -1502,11 +1526,13 @@ int main() {
             // misses included, plus cross-family agreement.
             const SplitPlane pDepth = BuildViewDepthSplit(interval, result.depth.t);
             FlatBVH bvhDepth = SplitConstrainedBuilder::BuildWithSplit(tris, pDepth, cfg, arena);
+            (void)GateLayout(bvhDepth, tris.size(), "depth winner");
             CHECK(HasUsableRoot(bvhDepth));
 
             const SplitPlane pMedian =
                 SplitPlane::AxisAligned(result.median.axis, meshResult.mesh.bounds, 0.5f);
             FlatBVH bvhMedian = SplitConstrainedBuilder::BuildWithSplit(tris, pMedian, cfg, arena);
+            (void)GateLayout(bvhMedian, tris.size(), "median winner");
             CHECK(HasUsableRoot(bvhMedian));
 
             std::vector<RayHit> hitsDepth(rays.size());

@@ -296,7 +296,7 @@ Build state (2026-10-15): 30/31 targets are built. `nosp_example_framework_selft
     2. Orbit sample points coloured by their winning split axis (`:521+`).
     3. A panel `Split-plane cost curve  Ct*box + Ci*tri`: per-axis curves over t ∈ [0.1, 0.9] with a best-split marker (`:362`).
     4. A panel `Hit heat map` over the M×M grid, whose resolution changes with G (`:433`).
-  - **Gap vs task:** the cost curve uses a **private median-split BVH** built inside the demo, not `SplitConstrainedBuilder` (`:28-31`, `:161-166`). This is the open `viewpoint-profiler-demo-private-bvh` task.
+  - **Gap vs task (STALE since 2026-10-16):** the private median-split BVH is gone; the curve now scores `SplitConstrainedBuilder` trees (binned SAH; smoke frame primaryCost 8935 -> 7137, best split still X @ 0.65). **REOPENED for a fresh in-window look** (owner): confirm the reshaped curve and HUD numbers.
   - **Verdict:** _pending_
 
 - [ ] **V-L10 trajectory smoother**: `build/examples/camera_rig/nosp_trajectory_smoother_demo.exe`

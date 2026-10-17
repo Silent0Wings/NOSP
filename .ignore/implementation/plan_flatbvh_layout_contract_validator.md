@@ -63,3 +63,8 @@ The `FlatBVH` sibling-adjacent child layout — `count == 0` internal nodes stor
 2. All four named suites validate builder output before scoring it: `split_constrained_builder`, `traversal_kernel`, `bunny_view_depth_headroom`, `view_aligned_depth_slicing`.
 3. The negative case rejects the historical mis-indexing class (`right child at leftOrFirst + subtreeSize(left)`) — the pattern that produced the "+11.6%" figure now fails a check before it can publish a number (`Done when` of the backlog entry).
 4. Full ctest remains green, allocation-gated groups remain at zero allocations, and no production code changes.
+
+## Execution Status (2026-10-16)
+
+- All three items done. Placement deviation: `include/nosp/spatial/FlatBvhValidate.hpp` instead of TraversalKernel.hpp (keeps tool binaries byte-stable; only tests include it).
+- Suites: traversal_kernel, split_constrained_builder, bunny_view_depth_headroom pass (bunny verdict unchanged: UNMET -1.48 %).

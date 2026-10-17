@@ -1,0 +1,9 @@
+nosp_depthplane_datagen
+  out           C:\Users\silent\Github\NOSP-\playground\_cache\datasets\depthplane_lv2_v1000_r64_seed1337_maxD3_shells0.4-0.6-1-2-4-8.nospdp
+  views         6000 (invalid 0)
+  rays          64x64
+  budgets       D in {0..3}
+  shells        6
+  threads       14
+  elapsed       974.5 s
+  dataset sha   0d670fa4fd4aa46e90c26715b610193a07696e6e210c69ee887a6fb5a16241b1

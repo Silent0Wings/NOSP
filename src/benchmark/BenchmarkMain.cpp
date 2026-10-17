@@ -791,6 +791,9 @@ BENCHMARK(BM_BunnyLatency_Query)->Arg(0)->Arg(1)->Arg(2)->Unit(::benchmark::kMic
 } // namespace
 
 #include "nosp/benchmark/AcceptanceGate.hpp"
+#include "nosp/benchmark/GateInputs.hpp"
+#include <filesystem>
+#include <fstream>
 #include <cstring>
 #include <numeric>
 #include <chrono>
@@ -798,6 +801,8 @@ BENCHMARK(BM_BunnyLatency_Query)->Arg(0)->Arg(1)->Arg(2)->Unit(::benchmark::kMic
 
 int main(int argc, char** argv) {
     bool runGate = false;
+    std::string gateInputs;
+    std::string gateOutDir = ".ignore/benchmark_results";
     std::vector<char*> filteredArgv;
     filteredArgv.reserve(static_cast<size_t>(argc));
     filteredArgv.push_back(argv[0]);
@@ -805,6 +810,10 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--gate") == 0) {
             runGate = true;
+        } else if (std::strcmp(argv[i], "--inputs") == 0 && i + 1 < argc) {
+            gateInputs = argv[++i];
+        } else if (std::strcmp(argv[i], "--gate-out") == 0 && i + 1 < argc) {
+            gateOutDir = argv[++i];
         } else {
             filteredArgv.push_back(argv[i]);
         }
@@ -817,30 +826,38 @@ int main(int argc, char** argv) {
     ::benchmark::Shutdown();
 
     if (runGate) {
-        std::cout << "[NOSP] Evaluating Performance Acceptance Gate...\n";
+        // performance-acceptance-gate `measured-inputs`: only measured metrics, each
+        // traceable to a hashed source file (gate_inputs.json, written by
+        // tools/benchmark/collect_gate_inputs.py). Exit 0 PASS, 2 FAIL,
+        // 3 INCOMPLETE (a required metric missing), 4 bad inputs.
+        if (gateInputs.empty()) {
+            std::cerr << "[NOSP] Acceptance gate: --inputs gate_inputs.json is required (measured inputs only; "
+                         "see tools/benchmark/collect_gate_inputs.py)\n";
+            return 3;
+        }
         GateInputMetrics metrics{};
-        metrics.backendName = "TinyBVH Index";
-        metrics.inferenceLatencyP99Us = 45.0; // CPU P99 latency target < 500 us
-        metrics.traversalReductionPct = 25.0;
-        metrics.compositeReductionPct = 25.0;
-        metrics.boxTests = 1000;
-        metrics.triTests = 1200;
-        metrics.oracleParityPct = 100.0;
-        metrics.steadyStateAllocations = 0;
-
+        std::vector<GateInputSource> sources;
+        std::string err;
+        const GateInputsStatus st = LoadGateInputs(gateInputs, metrics, sources, err);
+        if (st != GateInputsStatus::Ok) {
+            std::cerr << "[NOSP] Acceptance gate " << (st == GateInputsStatus::Incomplete ? "INCOMPLETE" : "refused")
+                      << ": " << err << "\n";
+            return st == GateInputsStatus::Incomplete ? 3 : 4;
+        }
         AcceptanceThresholds thresholds{};
-        GateVerdict verdict = AcceptanceGate::Evaluate(metrics, thresholds);
+        const GateVerdict verdict = AcceptanceGate::Evaluate(metrics, thresholds);
 
-        const std::filesystem::path jsonPath = ".ignore/benchmark_results/acceptance_verdict.json";
-        const std::filesystem::path mdPath = ".ignore/benchmark_results/acceptance_verdict.md";
-
+        std::error_code ec;
+        std::filesystem::create_directories(gateOutDir, ec);
+        const std::filesystem::path jsonPath = std::filesystem::path(gateOutDir) / "acceptance_verdict.json";
+        const std::filesystem::path mdPath = std::filesystem::path(gateOutDir) / "acceptance_verdict.md";
         (void)AcceptanceGate::ExportVerdictJson(jsonPath, verdict);
         (void)AcceptanceGate::ExportVerdictMarkdown(mdPath, verdict);
+        std::ofstream(mdPath, std::ios::binary | std::ios::app) << GateInputsMarkdown(gateInputs, sources);
 
         std::cout << "[NOSP] Acceptance Gate Verdict: " << (verdict.passed ? "PASS" : "FAIL") << "\n";
         std::cout << "[NOSP] Verdict JSON: " << jsonPath.string() << "\n";
         std::cout << "[NOSP] Verdict Markdown: " << mdPath.string() << "\n";
-
         return verdict.passed ? 0 : 2;
     }
 

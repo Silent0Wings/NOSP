@@ -407,6 +407,27 @@ std::vector<Scene> MakeScenes() {
     scenes.push_back(Scene{ "clustered-1k",  MakeClusteredScene(1002u, 1000) });
     scenes.push_back(Scene{ "grid-2k",       MakeGridScene() });
     scenes.push_back(Scene{ "degenerate-10", MakeDegenerateScene() });
+    // scale-aware-epsilons-unwired: all-point scenes (every box zero-extent) are
+    // the only input where UniformGridIndex's cell-size floor is the cell size;
+    // one at the origin and one 1000 units away (float cell coordinates).
+    for (const float offset : { 0.0f, 1000.0f }) {
+        std::mt19937 rng(4242u);
+        std::uniform_real_distribution<float> u(0.0f, 10.0f);
+        std::vector<BoundingBox> pts(200);
+        for (BoundingBox& b : pts) {
+            b.min = { offset + u(rng), offset + u(rng), offset + u(rng) };
+            b.max = b.min;
+        }
+        scenes.push_back(Scene{ offset == 0.0f ? "points-origin-200" : "points-far-200", std::move(pts) });
+    }
+    // Zero scene radius (every box the same point, 1000 units out): the floor
+    // takes the factory's unit-scale fallback, the smallest cell it can produce.
+    {
+        BoundingBox p;
+        p.min = { 1000.0f, 1000.0f, 1000.0f };
+        p.max = p.min;
+        scenes.push_back(Scene{ "points-coincident-far-50", std::vector<BoundingBox>(50, p) });
+    }
     return scenes;
 }
 
@@ -488,8 +509,15 @@ void TestParityRandomScenes() {
     std::vector<Scene> scenes = MakeScenes();
     for (std::size_t si = 0; si < scenes.size(); ++si) {
         Scene& sc = scenes[si];
+        // A scene that is a single point has a zero-size box the orbit frusta
+        // cannot frame; frame it with a unit box (other scenes unchanged).
+        BoundingBox frame = SceneBox(sc.boxes);
+        if (frame.max.x == frame.min.x && frame.max.y == frame.min.y && frame.max.z == frame.min.z) {
+            frame.min = { frame.min.x - 1.0f, frame.min.y - 1.0f, frame.min.z - 1.0f };
+            frame.max = { frame.max.x + 1.0f, frame.max.y + 1.0f, frame.max.z + 1.0f };
+        }
         const std::vector<Frustum> frusta = MakeOrbitFrusta(
-            SceneBox(sc.boxes), 31337u + static_cast<unsigned>(si),
+            frame, 31337u + static_cast<unsigned>(si),
             kFrusta, FrustumShape::kMixed);
 
         Bundle b;

@@ -1,0 +1,5 @@
+C:\Users\silent\Github\NOSP-\build\bin\nosp_datagen.exe --dump-poses C:\Users\silent\Github\NOSP-\.ignore\pipeline_runs\full_bunny_20261016\poses.csv --views 1000 --seed 1337
+[datagen] mesh C:\Users\silent\Github\NOSP-\external/3d/bunny.obj.txt
+[datagen]   sha256 e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c  triangles 4968  vertices 2503
+[datagen] poses: 1000 written to C:\Users\silent\Github\NOSP-\.ignore\pipeline_runs\full_bunny_20261016\poses.csv
+[datagen] orbit spacing (1000 directions, relax 50 steps): min NN 5.6043 -> 6.1636 deg, mean NN 6.1115 -> 6.3305 deg, min/mean 0.9170 -> 0.9736

@@ -60,3 +60,7 @@ The `mesh-asset-pipeline` Done-when — "`nosp_datagen` loads the bunny and repo
 2. Changing any reported `--check-mesh` value (or making it create a window / exit nonzero) turns `batch_data_collector` red — the entry's Done-when ("a CTest suite fails if `--check-mesh` stops reporting the canonical geometry") is demonstrably true via the Stage 3 negative proof.
 3. The check-mesh step is observed running under CTest (never reported as `skipped` on a tree where `nosp_datagen` builds).
 4. No behavior of `nosp_datagen` itself changes; only the test gains assertions.
+
+## Execution Status (2026-10-16)
+
+- Done: T7 asserts --check-mesh output (exit 0, counts, bounds, radius, headless). Locator reached the binary (NOSP_DATAGEN_EXE). Negative proof: 4969 triangles expected -> FAIL with the missing line.

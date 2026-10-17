@@ -50,6 +50,7 @@
 
 #include "nosp/spatial/SpatialIndex.hpp"
 #include "nosp/spatial/PlacementBoxes.hpp"
+#include "nosp/render/ScaleAwareEpsilons.hpp"
 #include <atomic>
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 
@@ -99,8 +100,9 @@ constexpr const char* kUniformGridName =
 
 /// validate_config() rejects cell/world sizes that are not > 0 by throwing,
 /// and Build must stay exception-free for degenerate scenes (all-identical or
-/// zero-extent boxes => mean extent 0), so the cell size is clamped here.
-constexpr float kMinCellSize = 1.0e-4f;
+/// zero-extent boxes => mean extent 0), so the cell size is clamped in Build to
+/// the scene's `degenerateBoxExtent` (scale-aware-epsilons-unwired: 1e-6 of the
+/// scene's bounding-sphere radius instead of an absolute 1e-4).
 
 } // namespace
 
@@ -181,8 +183,15 @@ void UniformGridIndex::Build(std::span<const BoundingBox> objects) {
         min0[2] = std::min(min0[2], b.min.z); max0[2] = std::max(max0[2], b.max.z);
     }
     float cellSize = static_cast<float>(extentSum / static_cast<double>(objects.size()));
-    if (!(cellSize > kMinCellSize)) {
-        cellSize = kMinCellSize;
+    float sceneRadius = 0.0f;
+    for (int d = 0; d < 3; ++d) {
+        const float half = 0.5f * std::max(max0[d] - min0[d], 0.0f);
+        sceneRadius += half * half;
+    }
+    const float minCellSize =
+        nosp::render::MakeScaleAwareEpsilons(std::sqrt(sceneRadius)).degenerateBoxExtent;
+    if (!(cellSize > minCellSize)) {
+        cellSize = minCellSize;
     }
 
     // topology::infinite: world_size is only the cell-coordinate origin

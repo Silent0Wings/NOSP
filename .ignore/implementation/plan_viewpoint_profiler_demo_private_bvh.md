@@ -57,3 +57,10 @@
 2. `nosp_viewpoint_profiler_demo` builds with `SplitConstrainedBuilder.cpp` + `MeshSplitter.cpp` + `TraversalKernel.cpp` linked and scores poses through the production binned-SAH builder; the run exits 0.
 3. Alternative branch (only if taken): the local builder remains *and* its output is test-gated against `SplitConstrainedBuilder` with a seeded identical-ray-hits parity test (entry Done-when, second half) — the taken branch is recorded in this plan's Execution Status.
 4. Full CTest green; no behavior change to the demo's reported metrics beyond tree-construction differences attributable to the production builder.
+
+## Execution Status (2026-10-16)
+
+- Branch taken: `link-the-repo-builder` (linking needed only MeshSplitter.cpp + SplitConstrainedBuilder.cpp).
+- Stage 2 Items 1-2 done; Item 3 not needed.
+- Smoke `--smoke 30` exits 0. Pixel parity vs the median-split build: 13,131 px differ, all in the HUD numbers, the cost-curve panel and one orbit sample (winning axis Y -> X); heat map, bunny, rays and coverage identical (closest hits unchanged). Root cause: binned SAH trees (primaryCost 8935 -> 7137 on the smoke frame).
+- Open: V-L09 fresh in-window look.

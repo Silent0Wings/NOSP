@@ -1,0 +1,10 @@
+C:\Users\silent\Github\NOSP-\build\bin\nosp_datagen.exe --check-mesh
+mesh          C:\Users\silent\Github\NOSP-\external/3d/bunny.obj.txt
+vertices      2503
+triangles     4968
+rejectedFaces 0
+aabb min      (-0.094380, 0.033310, -0.061679)
+aabb max      (0.060779, 0.186996, 0.058715)
+aabb center   (-0.016801, 0.110153, -0.001482)
+radius        0.124688
+window        none (headless)

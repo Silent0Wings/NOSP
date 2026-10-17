@@ -65,3 +65,13 @@
 3. `rayEpsilon` is consumed by every ray-origin-offset site the Stage 1 audit finds, or the audit's zero-finding is recorded in this plan's Execution Status (sub-task `wire-near-plane-and-ray-epsilons` resolved either way).
 4. Full CTest green; zero new per-frame/per-query allocations (all derivations at Build/init).
 5. The entry's Done-when holds: `MakeScaleAwareEpsilons` is referenced by camera and traversal code, not only by `tests/render/test_mesh_asset.cpp`.
+
+## Execution Status (2026-10-16)
+
+- Owner decision: freeze the collection ray grid near plane (0.01); wire the rest.
+- Measurement (near = R/100, 240-view bunny set, scratch build dir): 61/240 records, 503/29040 cost entries change, max rel 0.26 %; 0 label changes; headroom max 0.09 pp.
+- Factory moved header-inline to `include/nosp/render/ScaleAwareEpsilons.hpp` (raylib-free).
+- Wired: UniformGridIndex cell floor (degenerateBoxExtent of the scene radius), NeuralIndexDemoScene near planes.
+- Stage 1 Item 3: no ray-origin offset site exists; rayEpsilon documented as available, not wired.
+- Demo floors cited in §3 are gone from those files; nothing to wire there.
+- Verification: nosp_baseline_tests 186/186 incl. 3 new all-point parity scenes; nosp_datagen output byte-identical.

@@ -1,0 +1,248 @@
+2026-10-16 19:55:55.3729686 [V:onnxruntime:NOSP, env.cc:1227 onnxruntime::WindowsEnv::InitializeCpuInfo] Found total 12 core(s) from windows system:
+2026-10-16 19:55:55.3739552 [V:onnxruntime:NOSP, env.cc:1228 onnxruntime::WindowsEnv::InitializeCpuInfo] 
+core 1 consist of logical processors: 1 2 
+core 2 consist of logical processors: 3 
+core 3 consist of logical processors: 4 
+core 4 consist of logical processors: 5 
+core 5 consist of logical processors: 6 
+core 6 consist of logical processors: 7 
+core 7 consist of logical processors: 8 
+core 8 consist of logical processors: 9 
+core 9 consist of logical processors: 10 
+core 10 consist of logical processors: 11 12 
+core 11 consist of logical processors: 13 
+core 12 consist of logical processors: 14 
+2026-10-16 19:55:55.3770757 [V:onnxruntime:NOSP, env.cc:1229 onnxruntime::WindowsEnv::InitializeCpuInfo] 
+Detected L2 cache size: 2097152 bytes
+2026-10-16 19:55:55.3922739 [I:onnxruntime:NOSP, device_discovery_common.cc:34 onnxruntime::DeviceDiscovery::GetDevices::<lambda_1>::operator ()] Discovered OrtHardwareDevice {vendor_id:0x8086, device_id:0x7, vendor:Intel, type:0, metadata: [Description=Intel(R) Core(TM) Ultra 7 155U, ]}
+2026-10-16 19:55:55.3927956 [I:onnxruntime:NOSP, device_discovery_common.cc:34 onnxruntime::DeviceDiscovery::GetDevices::<lambda_1>::operator ()] Discovered OrtHardwareDevice {vendor_id:0x8086, device_id:0x7d45, vendor:Intel Corporation, type:1, metadata: [Description=Intel(R) Graphics, Discrete=0, DxgiAdapterNumber=0, DxgiHighPerformanceIndex=0, DxgiVideoMemory=128 MB, LUID=73891, ]}
+2026-10-16 19:55:55.3934476 [I:onnxruntime:NOSP, device_discovery_common.cc:34 onnxruntime::DeviceDiscovery::GetDevices::<lambda_1>::operator ()] Discovered OrtHardwareDevice {vendor_id:0x8086, device_id:0x7d1d, vendor:Intel Corporation, type:2, metadata: [Description=Intel(R) AI Boost, LUID=81761, ]}
+2026-10-16 19:55:55.3942314 [I:onnxruntime:, inference_session.cc:764 onnxruntime::InferenceSession::TraceSessionOptions] Session Options {  execution_mode:0 execution_order:DEFAULT enable_profiling:0 optimized_model_filepath: enable_mem_pattern:1 enable_mem_reuse:1 enable_cpu_mem_arena:1 profile_file_prefix:onnxruntime_profile_ session_logid: session_log_severity_level:-1 session_log_verbosity_level:0 max_num_graph_transformation_steps:10 graph_optimization_level:4 intra_op_param:OrtThreadPoolParams { thread_pool_size: 1 auto_set_affinity: 0 allow_spinning: 1 spin_duration_us: -1 spin_backoff_max: 1 dynamic_block_base_: 0 stack_size: 0 affinity_str:  set_denormal_as_zero: 0 } inter_op_param:OrtThreadPoolParams { thread_pool_size: 1 auto_set_affinity: 0 allow_spinning: 1 spin_duration_us: -1 spin_backoff_max: 1 dynamic_block_base_: 0 stack_size: 0 affinity_str:  set_denormal_as_zero: 0 } use_per_session_threads:1 thread_pool_allow_spinning:1 use_deterministic_compute:0 ep_selection_policy:0 config_options: {  } }
+2026-10-16 19:55:55.3959826 [I:onnxruntime:, inference_session.cc:526 onnxruntime::InferenceSession::ConstructorCommon::<lambda_1>::operator ()] Flush-to-zero and denormal-as-zero are off
+2026-10-16 19:55:55.3963070 [I:onnxruntime:, inference_session.cc:534 onnxruntime::InferenceSession::ConstructorCommon] Creating and using per session threadpools since use_per_session_threads_ is true
+2026-10-16 19:55:55.3966559 [I:onnxruntime:, inference_session.cc:579 onnxruntime::InferenceSession::ConstructorCommon] Dynamic block base set to 0
+2026-10-16 19:55:55.3981340 [I:onnxruntime:, inference_session.cc:2610 onnxruntime::InferenceSession::Initialize] Initializing session.
+2026-10-16 19:55:55.3983998 [I:onnxruntime:, inference_session.cc:2657 onnxruntime::InferenceSession::Initialize] Adding default CPU execution provider.
+2026-10-16 19:55:55.3988034 [I:onnxruntime:NOSP, bfc_arena.cc:28 onnxruntime::BFCArena::BFCArena] Creating BFCArena for Cpu with following configs: initial_chunk_size_bytes: 1048576 max_dead_bytes_per_chunk: 134217728 initial_growth_chunk_size_bytes: 2097152 max_power_of_two_extend_bytes: 1073741824 memory limit: 18446744073709551615 arena_extend_strategy: 0
+2026-10-16 19:55:55.3994644 [V:onnxruntime:NOSP, bfc_arena.cc:65 onnxruntime::BFCArena::BFCArena] Creating 21 bins of max chunk size 256 to 268435456
+2026-10-16 19:55:55.4024586 [I:onnxruntime:, graph_partitioner.cc:1413 onnxruntime::GraphPartitioner::InlineFunctionsAOT] This model does not have any local functions defined. AOT Inlining is not performed
+2026-10-16 19:55:55.4029560 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer EnsureUniqueDQForNodeUnit modified: 0 with status: OK
+2026-10-16 19:55:55.4032649 [V:onnxruntime:, graph_transformer_mgr.cc:31 onnxruntime::GraphTransformerManager::ApplyTransformers] No graph transformers registered for level 0.
+2026-10-16 19:55:55.4035630 [V:onnxruntime:, graph_transformer_mgr.cc:35 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying 16 graph transformer(s) for level 1 for up to 10 step(s).
+2026-10-16 19:55:55.4038960 [V:onnxruntime:, graph_transformer_mgr.cc:43 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 1 of 10 for level 1 started.
+2026-10-16 19:55:55.4042052 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer Level1_RuleBasedTransformer on step 1.
+2026-10-16 19:55:55.4045717 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer Level1_RuleBasedTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4048760 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer DoubleQDQPairsRemover on step 1.
+2026-10-16 19:55:55.4052074 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer DoubleQDQPairsRemover modified: 0 with status: OK
+2026-10-16 19:55:55.4055029 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer ConstantSharing on step 1.
+2026-10-16 19:55:55.4058728 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer ConstantSharing modified: 0 with status: OK
+2026-10-16 19:55:55.4061581 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer CommonSubexpressionElimination on step 1.
+2026-10-16 19:55:55.4068352 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer CommonSubexpressionElimination modified: 0 with status: OK
+2026-10-16 19:55:55.4071895 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer ConstantFolding on step 1.
+2026-10-16 19:55:55.4075538 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer ConstantFolding modified: 0 with status: OK
+2026-10-16 19:55:55.4079257 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulAddFusion on step 1.
+2026-10-16 19:55:55.4084730 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulAddFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4092766 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer ReshapeFusion on step 1.
+2026-10-16 19:55:55.4103017 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer ReshapeFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4111725 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer FreeDimensionOverrideTransformer on step 1.
+2026-10-16 19:55:55.4117026 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer FreeDimensionOverrideTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4123258 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer SliceConcatToSpaceToDepthFusion on step 1.
+2026-10-16 19:55:55.4130421 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer SliceConcatToSpaceToDepthFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4140087 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GeluFusionL1 on step 1.
+2026-10-16 19:55:55.4145934 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GeluFusionL1 modified: 0 with status: OK
+2026-10-16 19:55:55.4152401 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer LayerNormFusionL1 on step 1.
+2026-10-16 19:55:55.4156958 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer LayerNormFusionL1 modified: 0 with status: OK
+2026-10-16 19:55:55.4159841 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer QDQPropagationTransformer on step 1.
+2026-10-16 19:55:55.4163291 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer QDQPropagationTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4166311 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer WeightBiasQuantization on step 1.
+2026-10-16 19:55:55.4169669 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer WeightBiasQuantization modified: 0 with status: OK
+2026-10-16 19:55:55.4172691 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer EnsureUniqueDQForNodeUnit on step 1.
+2026-10-16 19:55:55.4176056 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer EnsureUniqueDQForNodeUnit modified: 0 with status: OK
+2026-10-16 19:55:55.4179060 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer WhereDummyDq on step 1.
+2026-10-16 19:55:55.4182723 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer WhereDummyDq modified: 0 with status: OK
+2026-10-16 19:55:55.4185555 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer TransposeOptimizer on step 1.
+2026-10-16 19:55:55.4189723 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer TransposeOptimizer modified: 0 with status: OK
+2026-10-16 19:55:55.4193062 [V:onnxruntime:, graph_transformer_mgr.cc:62 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 1 of 10 for level 1 completed. graph_changed: 0.
+2026-10-16 19:55:55.4196865 [V:onnxruntime:, graph_transformer_mgr.cc:67 onnxruntime::GraphTransformerManager::ApplyTransformers] Stopping graph transformer iteration for level 1 after step 1 because the graph was not modified.
+2026-10-16 19:55:55.4205544 [I:onnxruntime:, inference_session.cc:1922 onnxruntime::InferenceSession::TransformGraph] Running graph optimizations in loop 1 time/s (Graph Optimizations Loop Level : 1)
+2026-10-16 19:55:55.4208937 [V:onnxruntime:, graph_transformer_mgr.cc:35 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying 30 graph transformer(s) for level 2 for up to 10 step(s).
+2026-10-16 19:55:55.4212272 [V:onnxruntime:, graph_transformer_mgr.cc:43 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 1 of 10 for level 2 started.
+2026-10-16 19:55:55.4215337 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer Level2_RuleBasedTransformer on step 1.
+2026-10-16 19:55:55.4218716 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer Level2_RuleBasedTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4221805 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer TransposeOptimizer_CPUExecutionProvider on step 1.
+2026-10-16 19:55:55.4225591 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer TransposeOptimizer_CPUExecutionProvider modified: 0 with status: OK
+2026-10-16 19:55:55.4228808 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer QDQS8ToU8Transformer on step 1.
+2026-10-16 19:55:55.4232151 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer QDQS8ToU8Transformer modified: 0 with status: OK
+2026-10-16 19:55:55.4235436 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer QDQSelectorActionTransformer on step 1.
+2026-10-16 19:55:55.4239196 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer QDQSelectorActionTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4242321 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GemmActivationFusion on step 1.
+2026-10-16 19:55:55.4245919 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GemmActivationFusion modified: 1 with status: OK
+2026-10-16 19:55:55.4252225 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulIntegerToFloatFusion on step 1.
+2026-10-16 19:55:55.4255664 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulIntegerToFloatFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4258679 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer DynamicQuantizeMatMulFusion on step 1.
+2026-10-16 19:55:55.4262089 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer DynamicQuantizeMatMulFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4265143 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer ConvActivationFusion on step 1.
+2026-10-16 19:55:55.4268413 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer ConvActivationFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4271328 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GeluFusionL2 on step 1.
+2026-10-16 19:55:55.4274642 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GeluFusionL2 modified: 0 with status: OK
+2026-10-16 19:55:55.4277441 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer LayerNormFusionL2 on step 1.
+2026-10-16 19:55:55.4280577 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer LayerNormFusionL2 modified: 0 with status: OK
+2026-10-16 19:55:55.4283485 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer SimplifiedLayerNormFusion on step 1.
+2026-10-16 19:55:55.4286850 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer SimplifiedLayerNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4289832 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer AttentionFusion on step 1.
+2026-10-16 19:55:55.4293083 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer AttentionFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4296346 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer EmbedLayerNormFusion on step 1.
+2026-10-16 19:55:55.4299590 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer EmbedLayerNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4302635 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GatherSliceToSplitFusion on step 1.
+2026-10-16 19:55:55.4306116 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GatherSliceToSplitFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4310237 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GatherToSliceFusion on step 1.
+2026-10-16 19:55:55.4314746 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GatherToSliceFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4319225 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatmulTransposeFusion on step 1.
+2026-10-16 19:55:55.4322651 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatmulTransposeFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4325609 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer BiasGeluFusion on step 1.
+2026-10-16 19:55:55.4328818 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer BiasGeluFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4331645 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GroupQueryAttentionFusion on step 1.
+2026-10-16 19:55:55.4335037 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GroupQueryAttentionFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4338061 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulAddFusion on step 1.
+2026-10-16 19:55:55.4341217 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulAddFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4344094 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer SkipLayerNormFusion on step 1.
+2026-10-16 19:55:55.4347409 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer SkipLayerNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4350321 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer BiasSkipLayerNormFusion on step 1.
+2026-10-16 19:55:55.4353707 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer BiasSkipLayerNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4356698 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer FastGeluFusion on step 1.
+2026-10-16 19:55:55.4359999 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer FastGeluFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4362829 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer QuickGeluFusion on step 1.
+2026-10-16 19:55:55.4366059 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer QuickGeluFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4368967 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer BiasSoftmaxFusion on step 1.
+2026-10-16 19:55:55.4372246 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer BiasSoftmaxFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4375118 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer BiasDropoutFusion on step 1.
+2026-10-16 19:55:55.4378344 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer BiasDropoutFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4381217 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulScaleFusion on step 1.
+2026-10-16 19:55:55.4384460 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulScaleFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4387370 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulActivationFusion on step 1.
+2026-10-16 19:55:55.4390662 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulActivationFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4393623 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulNBitsFusion on step 1.
+2026-10-16 19:55:55.4396849 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulNBitsFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4399742 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GroupQueryAttentionPreNormFusion on step 1.
+2026-10-16 19:55:55.4403212 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GroupQueryAttentionPreNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4406329 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer QDQFinalCleanupTransformer on step 1.
+2026-10-16 19:55:55.4409709 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer QDQFinalCleanupTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4412738 [V:onnxruntime:, graph_transformer_mgr.cc:62 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 1 of 10 for level 2 completed. graph_changed: 1.
+2026-10-16 19:55:55.4416147 [V:onnxruntime:, graph_transformer_mgr.cc:43 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 2 of 10 for level 2 started.
+2026-10-16 19:55:55.4419262 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer Level2_RuleBasedTransformer on step 2.
+2026-10-16 19:55:55.4422631 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer Level2_RuleBasedTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4425675 [V:onnxruntime:, graph_transformer_mgr.cc:49 onnxruntime::GraphTransformerManager::ApplyTransformers] Skipping graph transformer TransposeOptimizer_CPUExecutionProvider on step 2 because it should only apply once.
+2026-10-16 19:55:55.4429765 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer QDQS8ToU8Transformer on step 2.
+2026-10-16 19:55:55.4433012 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer QDQS8ToU8Transformer modified: 0 with status: OK
+2026-10-16 19:55:55.4435928 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer QDQSelectorActionTransformer on step 2.
+2026-10-16 19:55:55.4439514 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer QDQSelectorActionTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4442592 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GemmActivationFusion on step 2.
+2026-10-16 19:55:55.4445828 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GemmActivationFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4448781 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulIntegerToFloatFusion on step 2.
+2026-10-16 19:55:55.4452141 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulIntegerToFloatFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4455150 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer DynamicQuantizeMatMulFusion on step 2.
+2026-10-16 19:55:55.4458585 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer DynamicQuantizeMatMulFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4461631 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer ConvActivationFusion on step 2.
+2026-10-16 19:55:55.4464906 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer ConvActivationFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4467855 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GeluFusionL2 on step 2.
+2026-10-16 19:55:55.4471034 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GeluFusionL2 modified: 0 with status: OK
+2026-10-16 19:55:55.4473829 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer LayerNormFusionL2 on step 2.
+2026-10-16 19:55:55.4481451 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer LayerNormFusionL2 modified: 0 with status: OK
+2026-10-16 19:55:55.4485322 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer SimplifiedLayerNormFusion on step 2.
+2026-10-16 19:55:55.4488839 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer SimplifiedLayerNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4491845 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer AttentionFusion on step 2.
+2026-10-16 19:55:55.4495076 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer AttentionFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4497921 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer EmbedLayerNormFusion on step 2.
+2026-10-16 19:55:55.4501176 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer EmbedLayerNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4504133 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GatherSliceToSplitFusion on step 2.
+2026-10-16 19:55:55.4507627 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GatherSliceToSplitFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4510617 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GatherToSliceFusion on step 2.
+2026-10-16 19:55:55.4513860 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GatherToSliceFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4516852 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatmulTransposeFusion on step 2.
+2026-10-16 19:55:55.4520106 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatmulTransposeFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4523088 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer BiasGeluFusion on step 2.
+2026-10-16 19:55:55.4526260 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer BiasGeluFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4529075 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GroupQueryAttentionFusion on step 2.
+2026-10-16 19:55:55.4532440 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GroupQueryAttentionFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4535444 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulAddFusion on step 2.
+2026-10-16 19:55:55.4538595 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulAddFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4541449 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer SkipLayerNormFusion on step 2.
+2026-10-16 19:55:55.4544694 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer SkipLayerNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4547920 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer BiasSkipLayerNormFusion on step 2.
+2026-10-16 19:55:55.4551267 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer BiasSkipLayerNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4554261 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer FastGeluFusion on step 2.
+2026-10-16 19:55:55.4557560 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer FastGeluFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4560401 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer QuickGeluFusion on step 2.
+2026-10-16 19:55:55.4563592 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer QuickGeluFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4566433 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer BiasSoftmaxFusion on step 2.
+2026-10-16 19:55:55.4569680 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer BiasSoftmaxFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4572559 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer BiasDropoutFusion on step 2.
+2026-10-16 19:55:55.4575736 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer BiasDropoutFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4578636 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulScaleFusion on step 2.
+2026-10-16 19:55:55.4581845 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulScaleFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4585185 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulActivationFusion on step 2.
+2026-10-16 19:55:55.4588497 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulActivationFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4591463 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer MatMulNBitsFusion on step 2.
+2026-10-16 19:55:55.4594685 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MatMulNBitsFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4597579 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer GroupQueryAttentionPreNormFusion on step 2.
+2026-10-16 19:55:55.4601001 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer GroupQueryAttentionPreNormFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4604123 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer QDQFinalCleanupTransformer on step 2.
+2026-10-16 19:55:55.4607493 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer QDQFinalCleanupTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4610528 [V:onnxruntime:, graph_transformer_mgr.cc:62 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 2 of 10 for level 2 completed. graph_changed: 0.
+2026-10-16 19:55:55.4613924 [V:onnxruntime:, graph_transformer_mgr.cc:67 onnxruntime::GraphTransformerManager::ApplyTransformers] Stopping graph transformer iteration for level 2 after step 2 because the graph was not modified.
+2026-10-16 19:55:55.4617809 [V:onnxruntime:, graph_transformer_mgr.cc:35 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying 3 graph transformer(s) for level 3 for up to 10 step(s).
+2026-10-16 19:55:55.4621110 [V:onnxruntime:, graph_transformer_mgr.cc:43 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 1 of 10 for level 3 started.
+2026-10-16 19:55:55.4624162 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer NchwcTransformer on step 1.
+2026-10-16 19:55:55.4627483 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer NchwcTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4630339 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer NhwcTransformer on step 1.
+2026-10-16 19:55:55.4633704 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer NhwcTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4636542 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer ConvAddActivationFusion on step 1.
+2026-10-16 19:55:55.4639994 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer ConvAddActivationFusion modified: 0 with status: OK
+2026-10-16 19:55:55.4645158 [V:onnxruntime:, graph_transformer_mgr.cc:62 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 1 of 10 for level 3 completed. graph_changed: 0.
+2026-10-16 19:55:55.4652321 [V:onnxruntime:, graph_transformer_mgr.cc:67 onnxruntime::GraphTransformerManager::ApplyTransformers] Stopping graph transformer iteration for level 3 after step 1 because the graph was not modified.
+2026-10-16 19:55:55.4657523 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer RemoveDuplicateCastTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4660713 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer CastFloat16Transformer modified: 0 with status: OK
+2026-10-16 19:55:55.4663726 [V:onnxruntime:, graph_transformer_mgr.cc:35 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying 1 graph transformer(s) for level 4 for up to 10 step(s).
+2026-10-16 19:55:55.4667034 [V:onnxruntime:, graph_transformer_mgr.cc:43 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 1 of 10 for level 4 started.
+2026-10-16 19:55:55.4670135 [V:onnxruntime:, graph_transformer_mgr.cc:55 onnxruntime::GraphTransformerManager::ApplyTransformers] Applying graph transformer FuseFp16InitializerToFp32NodeTransformer on step 1.
+2026-10-16 19:55:55.4673718 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer FuseFp16InitializerToFp32NodeTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4676977 [V:onnxruntime:, graph_transformer_mgr.cc:62 onnxruntime::GraphTransformerManager::ApplyTransformers] Graph transformer step 1 of 10 for level 4 completed. graph_changed: 0.
+2026-10-16 19:55:55.4680407 [V:onnxruntime:, graph_transformer_mgr.cc:67 onnxruntime::GraphTransformerManager::ApplyTransformers] Stopping graph transformer iteration for level 4 after step 1 because the graph was not modified.
+2026-10-16 19:55:55.4684300 [I:onnxruntime:, graph_transformer.cc:15 onnxruntime::GraphTransformer::Apply] GraphTransformer MemcpyTransformer modified: 0 with status: OK
+2026-10-16 19:55:55.4687563 [V:onnxruntime:, session_state.cc:1377 onnxruntime::VerifyEachNodeIsAssignedToAnEp] Node placements
+2026-10-16 19:55:55.4689797 [V:onnxruntime:, session_state.cc:1380 onnxruntime::VerifyEachNodeIsAssignedToAnEp]  All nodes placed on [CPUExecutionProvider]. Number of nodes: 35
+2026-10-16 19:55:55.4695892 [V:onnxruntime:, session_state.cc:186 onnxruntime::SessionState::CreateGraphInfo] SaveMLValueNameIndexMapping
+2026-10-16 19:55:55.4698463 [V:onnxruntime:, session_state.cc:232 onnxruntime::SessionState::CreateGraphInfo] Done saving OrtValue mappings.
+2026-10-16 19:55:55.4700962 [I:onnxruntime:, allocation_planner.cc:2653 onnxruntime::IGraphPartitioner::CreateGraphPartitioner] Use DeviceBasedPartition as default
+2026-10-16 19:55:55.4705851 [I:onnxruntime:, session_state_utils.cc:263 onnxruntime::session_state_utils::SaveInitializedTensors] Saving initialized tensors.
+2026-10-16 19:55:55.4708825 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4
+2026-10-16 19:55:55.4711339 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 16
+2026-10-16 19:55:55.4713817 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4
+2026-10-16 19:55:55.4716264 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4
+2026-10-16 19:55:55.4718814 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 16
+2026-10-16 19:55:55.4721614 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4
+2026-10-16 19:55:55.4726469 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4
+2026-10-16 19:55:55.4729236 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4
+2026-10-16 19:55:55.4731714 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4
+2026-10-16 19:55:55.4734221 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4
+2026-10-16 19:55:55.4736671 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 8
+2026-10-16 19:55:55.4739128 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4
+2026-10-16 19:55:55.4741671 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 12
+2026-10-16 19:55:55.4744206 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 16
+2026-10-16 19:55:55.4746705 [I:onnxruntime:, session_state_utils.cc:463 onnxruntime::session_state_utils::SaveInitializedTensors] Done saving initialized tensors
+2026-10-16 19:55:55.4750257 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 16128
+2026-10-16 19:55:55.4753212 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 16384
+2026-10-16 19:55:55.4755869 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 16384
+2026-10-16 19:55:55.4758439 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 16384
+2026-10-16 19:55:55.4761066 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 16384
+2026-10-16 19:55:55.4763679 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4096
+2026-10-16 19:55:55.4766206 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4096
+2026-10-16 19:55:55.4768699 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4096
+2026-10-16 19:55:55.4771202 [I:onnxruntime:NOSP, bfc_arena.cc:281 onnxruntime::BFCArena::Reserve] Reserving memory in BFCArena for Cpu size: 4096
+2026-10-16 19:55:55.4774430 [I:onnxruntime:, inference_session.cc:3094 onnxruntime::InferenceSession::Initialize] Session successfully initialized.
+2026-10-16 19:55:55.4805439 [I:onnxruntime:NOSP, bfc_arena.cc:335 onnxruntime::BFCArena::AllocateRawInternal] Extending BFCArena for Cpu. bin_num:0 (requested) num_bytes: 112 (actual) rounded_bytes:256
+2026-10-16 19:55:55.4820506 [I:onnxruntime:NOSP, bfc_arena.cc:205 onnxruntime::BFCArena::Extend] Extended allocation by 1048576 bytes.
+2026-10-16 19:55:55.4830396 [I:onnxruntime:NOSP, bfc_arena.cc:208 onnxruntime::BFCArena::Extend] Total allocated bytes: 1146728
+2026-10-16 19:55:55.4839237 [I:onnxruntime:NOSP, bfc_arena.cc:211 onnxruntime::BFCArena::Extend] Allocated memory at 000001F8D03CB080 to 000001F8D04CB080
+encoder: pose7 (center -0.0167672706 0.11016822 -0.00151482432, radius 2.99764466)
+slow_orbit frames 300  inferences 12 (0.0400/frame)  cache hits 0  rebuilds 1 (0.20/s)  mean C/C_SAH 1.01499

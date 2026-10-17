@@ -3,6 +3,7 @@
 // counted-vs-uncounted equivalence, depth cap, degenerate rays, batch sums.
 
 #include "nosp/spatial/TraversalKernel.hpp"
+#include "nosp/spatial/FlatBvhValidate.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -96,6 +97,8 @@ TestScene MakeScene() {
 void TestLayout() {
     CHECK(sizeof(BvhNode) == 32); // compile-time, echoed
     CHECK(alignof(BvhNode) == 32);
+    // The shared fixture honours the layout contract it is used to test.
+    CHECK(nosp::spatial::ValidateFlatBVH(MakeScene().bvh, 4));
     std::printf("layout: BvhNode = %zu bytes, align %zu\n",
                 sizeof(BvhNode), alignof(BvhNode));
 }
@@ -325,6 +328,14 @@ void TestDepthCap() {
         deep.nodes[i] = n;
     }
     deep.primIndices = { 0 };
+    // Deliberately malformed robustness fixture, NOT a tree: node i+1 is both
+    // the left child of node i and the right child of node i-1, and node 98's
+    // right child (index 100) is out of bounds. The shared validator must
+    // reject it (the DFS walks the right spine first, so the first violation
+    // it reports is ChildOutOfBounds); the kernel must still terminate on it.
+    const nosp::spatial::FlatBvhLayoutError deepErr =
+        nosp::spatial::CheckFlatBVHLayout(deep, 1);
+    CHECK(deepErr == nosp::spatial::FlatBvhLayoutError::ChildOutOfBounds);
 
     const Ray ray = MakeRay(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, -1.0f);
     TraversalStats st;
@@ -387,6 +398,132 @@ void TestOriginInsideBox() {
     std::printf("origin-inside-box: descend+hit, control, 100-ray parity (PASS)\n");
 }
 
+// ---------------------------------------------------------------------------
+// Shared layout-contract validator (backlog `flatbvh-layout-contract-validator`).
+//
+// Negative case: the exact retired `local_bvh` mis-indexing -- the right child
+// stored after the whole left subtree (leftOrFirst + subtreeSize(left))
+// instead of at leftOrFirst + 1 -- next to its correctly indexed twin over
+// the same four triangles. The kernel traces the bad twin WITHOUT any error
+// and silently loses the right subtree; the validator must reject it.
+// ---------------------------------------------------------------------------
+
+BvhNode MakeNode(const BoundingBox& box, std::uint32_t leftOrFirst, std::uint16_t count) {
+    BvhNode n{};
+    n.box = box;
+    n.leftOrFirst = leftOrFirst;
+    n.count = count;
+    n.axis = 0;
+    return n;
+}
+
+/// Seven-node, two-level tree over MakeScene's triangles, one prim per leaf.
+/// \p retired = false: kernel layout (children of node i at leftOrFirst and
+/// leftOrFirst + 1; order root, L, R, LL, LR, RL, RR).
+/// \p retired = true: the retired layout (order root, L, LL, LR, R, RL, RR;
+/// the right child sits at leftOrFirst + subtreeSize(left), so the root's
+/// "right" as read by the kernel is LL).
+FlatBVH MakeTwoLevelTree(bool retired) {
+    const BoundingBox all   = { { -2.0f, -1.0f, -0.01f }, {  2.0f, 1.0f, 0.01f } };
+    const BoundingBox leftB = { { -2.0f, -1.0f, -0.01f }, { -1.0f, 1.0f, 0.01f } };
+    const BoundingBox rightB = { {  1.0f, -1.0f, -0.01f }, {  2.0f, 1.0f, 0.01f } };
+
+    FlatBVH bvh;
+    bvh.primIndices = { 0, 1, 2, 3 };
+    if (!retired) {
+        bvh.nodes = { MakeNode(all, 1, 0),                       // 0 root -> 1, 2
+                      MakeNode(leftB, 3, 0),                     // 1 L    -> 3, 4
+                      MakeNode(rightB, 5, 0),                    // 2 R    -> 5, 6
+                      MakeNode(leftB, 0, 1), MakeNode(leftB, 1, 1),     // 3 LL, 4 LR
+                      MakeNode(rightB, 2, 1), MakeNode(rightB, 3, 1) }; // 5 RL, 6 RR
+    } else {
+        bvh.nodes = { MakeNode(all, 1, 0),                       // 0 root: left 1, right meant at 4
+                      MakeNode(leftB, 2, 0),                     // 1 L: left 2, right 3
+                      MakeNode(leftB, 0, 1), MakeNode(leftB, 1, 1),     // 2 LL, 3 LR
+                      MakeNode(rightB, 5, 0),                    // 4 R: left 5, right 6
+                      MakeNode(rightB, 2, 1), MakeNode(rightB, 3, 1) }; // 5 RL, 6 RR
+    }
+    return bvh;
+}
+
+void TestLayoutContractValidator() {
+    using nosp::spatial::CheckFlatBVHLayout;
+    using nosp::spatial::FlatBvhLayoutError;
+    using nosp::spatial::ValidateFlatBVH;
+
+    const TestScene s = MakeScene();
+    const FlatBVH good = MakeTwoLevelTree(false);
+    const FlatBVH bad = MakeTwoLevelTree(true);
+
+    // Correct twin passes, retired twin is rejected (shared-child detection:
+    // the kernel reaches LL both as the root's right child and as L's left).
+    CHECK(ValidateFlatBVH(good, 4));
+    CHECK(!ValidateFlatBVH(bad, 4));
+    CHECK(CheckFlatBVHLayout(bad, 4) == FlatBvhLayoutError::NodeReachedTwice);
+
+    // Why the check is needed: the kernel does not fail on the bad twin, it
+    // silently misses a triangle the correct twin and brute force both hit.
+    const Ray ray = MakeRay(1.7f, -0.5f, 5.0f, 0.0f, 0.0f, -1.0f); // inside prim 2
+    const RayHit ref = BruteForce(s.tris, ray);
+    const RayHit hitGood = TraverseRay<true>(good, s.tris, ray, nullptr);
+    const RayHit hitBad = TraverseRay<true>(bad, s.tris, ray, nullptr);
+    CHECK(ref.t >= 0.0f && ref.prim == 2);
+    CHECK(hitGood.t >= 0.0f && hitGood.prim == 2);
+    CHECK(hitBad.t < 0.0f); // right subtree unreachable: silent miss
+
+    // One seeded violation per contract clause, on the 3-node scene.
+    CHECK(ValidateFlatBVH(s.bvh, 4));
+    {
+        FlatBVH t = s.bvh;
+        t.nodes.push_back(t.nodes[1]); // orphan: never referenced
+        CHECK(CheckFlatBVHLayout(t, 4) == FlatBvhLayoutError::NodeUnreachable);
+    }
+    {
+        FlatBVH t = s.bvh;
+        t.nodes[0].leftOrFirst = 0; // root lists itself as a child: cycle
+        CHECK(CheckFlatBVHLayout(t, 4) == FlatBvhLayoutError::NodeReachedTwice);
+    }
+    {
+        FlatBVH t = s.bvh;
+        t.nodes[0].leftOrFirst = 2; // right child would be index 3 (out of bounds)
+        CHECK(CheckFlatBVHLayout(t, 4) == FlatBvhLayoutError::ChildOutOfBounds);
+    }
+    {
+        FlatBVH t = s.bvh;
+        t.nodes[1].count = 1; // slot 1 owned by no leaf
+        CHECK(CheckFlatBVHLayout(t, 4) == FlatBvhLayoutError::PrimSlotUncovered);
+    }
+    {
+        FlatBVH t = s.bvh;
+        t.nodes[2].leftOrFirst = 1; // right leaf overlaps the left leaf's slot 1
+        CHECK(CheckFlatBVHLayout(t, 4) == FlatBvhLayoutError::PrimSlotCoveredTwice);
+    }
+    {
+        FlatBVH t = s.bvh;
+        t.nodes[2].count = 3; // [2, 5) overruns primIndices
+        CHECK(CheckFlatBVHLayout(t, 4) == FlatBvhLayoutError::LeafRangeOutOfBounds);
+    }
+    {
+        FlatBVH t = s.bvh;
+        t.primIndices[3] = 7; // not a valid triangle index
+        CHECK(CheckFlatBVHLayout(t, 4) == FlatBvhLayoutError::PrimIndexOutOfRange);
+    }
+    {
+        FlatBVH t = s.bvh;
+        t.primIndices[3] = 0; // triangle 0 twice, triangle 3 lost
+        CHECK(CheckFlatBVHLayout(t, 4) == FlatBvhLayoutError::PrimIndexDuplicated);
+    }
+    CHECK(CheckFlatBVHLayout(s.bvh, 5) == FlatBvhLayoutError::PrimIndexCountMismatch);
+
+    // Empty-tree rule: valid only for zero triangles and no indices.
+    CHECK(ValidateFlatBVH(FlatBVH{}, 0));
+    CHECK(CheckFlatBVHLayout(FlatBVH{}, 4) == FlatBvhLayoutError::EmptyTreeWithPrimitives);
+
+    std::printf("layout contract: correct twin valid, retired right-after-left-subtree "
+                "twin rejected (kernel silently missed prim 2), 10 seeded "
+                "violations rejected (PASS)\n");
+}
+
 } // namespace
 
 int main() {
@@ -399,6 +536,7 @@ int main() {
     TestDegenerateRays();
     TestDepthCap();
     TestOriginInsideBox();
+    TestLayoutContractValidator();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);
