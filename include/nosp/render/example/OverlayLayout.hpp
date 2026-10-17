@@ -37,6 +37,7 @@
 #include "nosp/render/example/HudLayout.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -111,6 +112,13 @@ public:
     Rect text(std::string_view name, std::string_view parent, float x, float y,
               std::string_view t, int fontSize) noexcept {
         const Rect r = TextExtent(x, y, t, fontSize);
+        Push(name, r, parent);
+        return r;
+    }
+
+    /// Declare a non-text box nested inside `parent` (e.g. a heat map inside its
+    /// panel): it must stay inside the parent, like text.
+    Rect child(std::string_view name, std::string_view parent, const Rect& r) noexcept {
         Push(name, r, parent);
         return r;
     }
@@ -581,39 +589,114 @@ inline std::size_t CandidateSweepOverlayRects(bool guardRejected,
 }
 
 // ---------------------------------------------------------------------------
-// E05 -- nosp_ex_forced_build_and_traverse: the status panel.
+// E05 -- nosp_ex_forced_build_and_traverse: the status panel and the heat maps.
 // ---------------------------------------------------------------------------
-// One panel, six fixed rows: the SAH root plane, the parity counts, the slot
-// contract, the reveal level, the walk counters and the production symbols the
-// walkthrough really calls. The rows are FIXED in count but each one is a
-// formatted line, so every row is fitted to the panel width before its rect is
-// declared -- the panel then draws the fitted string at the declared rect, and a
-// long counter line ellipsises on screen instead of running out of the frame.
+// The status panel: six fixed rows whose CONTENT follows the level (whole view,
+// SAH vs best, walk, build). Every row is fitted to the panel width before its
+// rect is declared, and the panel draws the fitted string at the declared rect.
+//
+// The heat panel (levels "whole-view" and "sah-vs-best", added 2026-10-17): the
+// camera's 64 x 64 ray grid drawn as an image, each cell coloured by that ray's
+// traversal cost. One map at the whole-view level; three (SAH | best plane |
+// difference) at sah-vs-best. It sits in the free column under the invariants
+// panel, or with the side panels hidden in the right half of the scene (the
+// status panel is bottom-left). Maps and their labels are declared as children
+// of the panel, so the collision test treats them as nested by design.
 
 /// How many status rows the panel shows (the view formats exactly this many).
 inline constexpr std::size_t kForcedBuildTraverseRowCount = 6;
+/// Most heat maps the panel shows (sah-vs-best: SAH | best | difference).
+inline constexpr std::size_t kForcedBuildTraverseMapCount = 3;
 
-/// The status rows of one E05 frame, ALREADY fitted to the panel width. Row i is
-/// drawn at the i-th declared rect; the view colours them per model state, which
-/// is not geometry and lives with the draw helper.
+/// The text of one E05 frame, every line ALREADY fitted to its box.
 struct ForcedBuildTraverseLines {
     std::array<std::string_view, kForcedBuildTraverseRowCount> rows{};
+    std::string_view heatTitle{};  ///< font 12, fitted to the heat panel
+    std::string_view heatLegend{}; ///< font 11, fitted to the heat panel
+    std::array<std::string_view, kForcedBuildTraverseMapCount> mapLabels{}; ///< font 11, fitted to a map
+    std::size_t mapCount = 0; ///< 0 = no heat panel, 1 = whole view, 3 = SAH | best | difference
 };
 
 /// Rect names this view declares, in the order they are written.
 namespace forced_build_traverse_overlay {
 inline constexpr std::string_view kStatus = "e05.status";
-/// One name per row, in draw order (row 0 is the top row).
+/// One name per row, in draw order (row 0 is the top row). Generic: the content
+/// of a row depends on the level.
 inline constexpr std::string_view kRowNames[kForcedBuildTraverseRowCount] = {
-    "e05.status.sah-root-plane", "e05.status.parity", "e05.status.slot-contract",
-    "e05.status.build-level",    "e05.status.walk",   "e05.status.real-path",
+    "e05.status.row0", "e05.status.row1", "e05.status.row2",
+    "e05.status.row3", "e05.status.row4", "e05.status.row5",
+};
+inline constexpr std::string_view kHeat = "e05.heat";
+inline constexpr std::string_view kHeatTitle = "e05.heat.title";
+inline constexpr std::string_view kHeatLegend = "e05.heat.legend";
+inline constexpr std::string_view kMaps[kForcedBuildTraverseMapCount] = {
+    "e05.heat.map0", "e05.heat.map1", "e05.heat.map2"
+};
+inline constexpr std::string_view kMapLabels[kForcedBuildTraverseMapCount] = {
+    "e05.heat.label0", "e05.heat.label1", "e05.heat.label2"
 };
 } // namespace forced_build_traverse_overlay
 
-/// Declare the E05 status panel and its six rows. The panel is a fixed 470x138
-/// box clamped into the scene column: +8 for the top inset plus six 18 px rows
-/// puts the last row at +98, ending at +116, so 22 px of frame stay visible below
-/// the text even when the panel is clamped to a narrow window.
+/// Where the heat panel and its parts go: ONE function for the declaration and
+/// for the view's drawing and text fitting.
+struct ForcedBuildTraverseHeatGeometry {
+    Rect panel{};
+    std::array<Rect, kForcedBuildTraverseMapCount> maps{};
+    float titleY = 0.0f;
+    float labelY = 0.0f;
+    float legendY = 0.0f;
+    float textX = 0.0f;
+    float textW = 0.0f; ///< width a panel-wide line is fitted to
+    std::size_t mapCount = 0;
+};
+
+[[nodiscard]] inline ForcedBuildTraverseHeatGeometry ForcedBuildTraverseHeat(
+    const HudLayout& layout, std::size_t mapCount) noexcept {
+    ForcedBuildTraverseHeatGeometry g{};
+    g.mapCount = std::min(mapCount, kForcedBuildTraverseMapCount);
+    if (g.mapCount == 0) return g;
+
+    Rect slot{};
+    if (!layout.panelsHidden && layout.rightBelowInvariants.w > 0.0f) {
+        slot = Inset(layout.rightBelowInvariants, 4.0f);
+    } else {
+        const Rect scene = Inset(layout.sceneRect, 8.0f);
+        const float w = std::min(340.0f, scene.w * 0.5f);
+        slot = Rect{ scene.x + scene.w - w, scene.y, w, std::max(0.0f, scene.h - 52.0f) };
+    }
+
+    constexpr float kPad = 6.0f;
+    constexpr float kTitle = 16.0f;  // font 12 + 4
+    constexpr float kLabel = 16.0f;  // font 11 + 4, plus 1 px
+    constexpr float kLegend = 16.0f; // font 11 + 4, plus 1 px
+    constexpr float kGap = 6.0f;
+    const float labelRow = (g.mapCount > 1) ? kLabel : 0.0f;
+    const float innerW = std::max(0.0f, slot.w - 2.0f * kPad);
+    const float n = static_cast<float>(g.mapCount);
+    float side = std::floor((innerW - kGap * (n - 1.0f)) / n);
+    if (g.mapCount == 1) side = std::min(side, 192.0f);
+    side = std::min(side, slot.h - (2.0f * kPad + kTitle + labelRow + 4.0f + kLegend));
+    side = std::max(0.0f, side);
+
+    g.panel = Rect{ slot.x, slot.y, slot.w,
+                    2.0f * kPad + kTitle + labelRow + side + 4.0f + kLegend };
+    g.textX = g.panel.x + kPad;
+    g.textW = innerW;
+    g.titleY = g.panel.y + kPad;
+    g.labelY = g.titleY + kTitle;
+    const float mapsY = g.labelY + labelRow;
+    for (std::size_t i = 0; i < g.mapCount; ++i) {
+        g.maps[i] = Rect{ g.panel.x + kPad + static_cast<float>(i) * (side + kGap), mapsY, side,
+                          side };
+    }
+    g.legendY = mapsY + side + 4.0f;
+    return g;
+}
+
+/// Declare the E05 overlays: the status panel with its six rows (bottom of the
+/// scene column, above the bottom-centre band: at the top it covered the
+/// bunny's head, where the walk ray hits) and, when `lines.mapCount > 0`, the
+/// heat panel with its title, legend, maps and map labels.
 inline std::size_t ForcedBuildTraverseOverlayRects(const ForcedBuildTraverseLines& lines,
                                                    const HudLayout& layout,
                                                    std::span<NamedRect> out) noexcept {
@@ -621,11 +704,24 @@ inline std::size_t ForcedBuildTraverseOverlayRects(const ForcedBuildTraverseLine
     RectSink s{out};
 
     const Rect scene = Inset(layout.sceneRect, 8.0f);
-    const Rect status =
-        s.box(kStatus, ClampInto(Rect{ scene.x, scene.y, 470.0f, 138.0f }, scene));
+    const float top = layout.bottomCentre.y - 4.0f - 138.0f;
+    const Rect status = s.box(kStatus, ClampInto(Rect{ scene.x, top, 470.0f, 138.0f }, scene));
     for (std::size_t i = 0; i < kForcedBuildTraverseRowCount; ++i) {
         s.text(kRowNames[i], kStatus, status.x + 10.0f,
                status.y + 8.0f + 18.0f * static_cast<float>(i), lines.rows[i], 14);
+    }
+
+    const ForcedBuildTraverseHeatGeometry g = ForcedBuildTraverseHeat(layout, lines.mapCount);
+    if (g.mapCount > 0) {
+        s.box(kHeat, g.panel);
+        s.text(kHeatTitle, kHeat, g.textX, g.titleY, lines.heatTitle, 12);
+        for (std::size_t i = 0; i < g.mapCount; ++i) {
+            s.child(kMaps[i], kHeat, g.maps[i]);
+            if (g.mapCount > 1) {
+                s.text(kMapLabels[i], kHeat, g.maps[i].x, g.labelY, lines.mapLabels[i], 11);
+            }
+        }
+        s.text(kHeatLegend, kHeat, g.textX, g.legendY, lines.heatLegend, 11);
     }
 
     return s.count();

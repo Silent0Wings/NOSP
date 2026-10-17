@@ -2,7 +2,7 @@
   "device": "cpu",
   "epochs": 60,
   "hier": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\02_hier-datagen\\trees.hier",
-  "hier_sha256": "fd313e0177e41487ec7e704e64ca06972b188da3e79495debe3a4cd8a774c635",
+  "hier_sha256": "474db98cc8cf0d25aea58a5d0511c6586eceeff8be013f66ba89d368de826785",
   "holdout_view_indices": [
     0,
     5,

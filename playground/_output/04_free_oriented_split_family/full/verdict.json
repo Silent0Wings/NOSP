@@ -14,13 +14,18 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
   "report": null,
   "detail": "stopped early: G1: mean free-oriented headroom 0.969 % < 1.0 %; nothing to learn",
-  "finished_utc": "2026-10-17T04:35:39+00:00",
+  "finished_utc": "2026-10-17T05:37:33+00:00",
   "provenance": {
     "flow_sha256": "24625777c3b3fff7614b7684e8056736fae81de579e3cbccb68cb662b279b4aa",
-    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
-    "git_commit": "8776b99fe8c7dcfe62026b2d46f30ca9de0155cb",
+    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
+    "git_commit": "5f157c542b803fd0225118f29fca4511aed35a09",
     "git_dirty": true,
     "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "339b8c11b620b5e16d4216fd515a7f31fcff686c38c1e6c5d6ac79fc0a4be53b",
+        "stage": "dataset"
+      },
       {
         "path": "build/bin/nosp_pred_eval.exe",
         "sha256": "6acd6b43592b9c93527390eed21d93999da1b9b9adbff055e4f0ca8b879b1b9b",
@@ -30,27 +35,27 @@
     "stages": [
       {
         "name": "dataset",
-        "status": "resumed",
-        "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-        "finished_utc": "2026-10-16T07:44:12+00:00"
+        "status": "ran",
+        "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
+        "finished_utc": "2026-10-17T05:37:03+00:00"
       },
       {
         "name": "ordering_residual",
         "status": "ran",
-        "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-        "finished_utc": "2026-10-17T04:35:39+00:00"
+        "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
+        "finished_utc": "2026-10-17T05:37:33+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-        "finished_utc": "2026-10-17T04:35:39+00:00"
+        "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
+        "finished_utc": "2026-10-17T05:37:33+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
-        "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-        "finished_utc": "2026-10-17T04:35:39+00:00"
+        "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
+        "finished_utc": "2026-10-17T05:37:33+00:00"
       }
     ],
     "gate_spec": {

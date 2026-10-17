@@ -15,11 +15,11 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\depthplane_lv2_v1000_r64_seed1337_maxD3_shells0.4-0.6-1-2-4-8.nospdp",
   "report": null,
   "detail": "stopped early: G1 failed: per-view depth choice gains 0.318 % over the best fixed depth (D=3) on only 0 shell(s) (need 2) for any lambda; verdict: NOTHING_TO_LEARN",
-  "finished_utc": "2026-10-16T20:28:03+00:00",
+  "finished_utc": "2026-10-17T06:05:18+00:00",
   "provenance": {
     "flow_sha256": "7f6fa56056ce57a732577970621f33a804a9e33fe819fb57b840ef6179364a56",
-    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
-    "git_commit": "25b2785c4c50dfd5a1b3ecfef1b08f4fc01af47d",
+    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
+    "git_commit": "5f157c542b803fd0225118f29fca4511aed35a09",
     "git_dirty": true,
     "binaries": [
       {
@@ -32,14 +32,14 @@
       {
         "name": "datagen",
         "status": "ran",
-        "code_sha256": "103c839f13ad045565151253c73e6f386d8c7fe944fcff82a0341a43fe327c15",
-        "finished_utc": "2026-10-16T20:28:02+00:00"
+        "code_sha256": "45e5a32df5c86387bc5f4266e5e37d49c860a7902acc099b4f746599bd96730e",
+        "finished_utc": "2026-10-17T06:05:18+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "103c839f13ad045565151253c73e6f386d8c7fe944fcff82a0341a43fe327c15",
-        "finished_utc": "2026-10-16T20:28:03+00:00"
+        "code_sha256": "45e5a32df5c86387bc5f4266e5e37d49c860a7902acc099b4f746599bd96730e",
+        "finished_utc": "2026-10-17T06:05:18+00:00"
       }
     ],
     "gate_spec": {

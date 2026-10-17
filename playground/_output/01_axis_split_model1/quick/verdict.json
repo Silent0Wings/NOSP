@@ -7,14 +7,109 @@
   "total": 4,
   "key_metrics": {
     "audit_oracle_gain_vs_const_pct": 3.6866,
-    "etaPooled_interleaved": -0.5269,
-    "costRatio_interleaved": 1.01781,
-    "etaPooled_cap_holdout": -0.92,
-    "costRatio_cap_holdout": 1.02353
+    "etaPooled_interleaved": -0.4625,
+    "costRatio_interleaved": 1.01564,
+    "etaPooled_cap_holdout": -1.2407,
+    "costRatio_cap_holdout": 1.03173
   },
   "mode": "quick",
-  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "06_summary/m2_gate_summary.md",
-  "detail": "every seed x split must clear pooled eta >= 0.85 and costRatio < 1.0",
-  "finished_utc": "2026-09-29T03:21:26+00:00"
+  "detail": "every seed x split must satisfy nosp_eval_pass >= 1: 0/4 pass",
+  "finished_utc": "2026-10-17T05:14:44+00:00",
+  "provenance": {
+    "flow_sha256": "ae980bf8f8ceccebcdeb65987ed2bfb71c6890351daf02fd0ab5f819cf8b1478",
+    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
+    "git_commit": "5f157c542b803fd0225118f29fca4511aed35a09",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_headroom_audit.exe",
+        "sha256": "1f622b48d61cb90a22b46dda993f4b13ff9d8473db6f7af58063c708ae2dca76",
+        "stage": "audit"
+      },
+      {
+        "path": "build/bin/nosp_eval.exe",
+        "sha256": "78b03325392f0c157637ab1c7ebdfeffb1d097b1fac49c33be7cbaa37e648e4b",
+        "stage": "eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "18a3fd5843c2f96f59fb9a2ca550c96c23aacbcf8473623761ef3a4da980e2f4",
+        "finished_utc": "2026-10-17T05:14:28+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "18a3fd5843c2f96f59fb9a2ca550c96c23aacbcf8473623761ef3a4da980e2f4",
+        "finished_utc": "2026-10-17T05:14:28+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "18a3fd5843c2f96f59fb9a2ca550c96c23aacbcf8473623761ef3a4da980e2f4",
+        "finished_utc": "2026-10-17T05:14:36+00:00"
+      },
+      {
+        "name": "export",
+        "status": "ran",
+        "code_sha256": "18a3fd5843c2f96f59fb9a2ca550c96c23aacbcf8473623761ef3a4da980e2f4",
+        "finished_utc": "2026-10-17T05:14:40+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "18a3fd5843c2f96f59fb9a2ca550c96c23aacbcf8473623761ef3a4da980e2f4",
+        "finished_utc": "2026-10-17T05:14:40+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "18a3fd5843c2f96f59fb9a2ca550c96c23aacbcf8473623761ef3a4da980e2f4",
+        "finished_utc": "2026-10-17T05:14:40+00:00"
+      },
+      {
+        "name": "knn_baseline",
+        "status": "ran",
+        "code_sha256": "18a3fd5843c2f96f59fb9a2ca550c96c23aacbcf8473623761ef3a4da980e2f4",
+        "finished_utc": "2026-10-17T05:14:40+00:00"
+      },
+      {
+        "name": "direction_encoding",
+        "status": "ran",
+        "code_sha256": "18a3fd5843c2f96f59fb9a2ca550c96c23aacbcf8473623761ef3a4da980e2f4",
+        "finished_utc": "2026-10-17T05:14:44+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed x split",
+      "criteria": [
+        {
+          "metric": "nosp_eval_pass",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on every seed x split",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "SAH (eta = 0) and the per-view oracle (eta = 1); required mean eta 0.85",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "",
+      "describe": "every seed x split: nosp_eval_pass >= 1"
+    },
+    "units": {
+      "views": 40,
+      "seeds": 2
+    },
+    "predictions": []
+  }
 }

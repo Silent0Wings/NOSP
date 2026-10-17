@@ -1,5 +1,5 @@
 {
-  "fingerprint": "4e5d27c7321647a3",
+  "fingerprint": "830b3920055d0192",
   "stages": {
     "assets_and_descriptors": {
       "outputs": {
@@ -58,8 +58,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-      "finished_utc": "2026-10-17T04:17:42+00:00",
+      "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+      "finished_utc": "2026-10-17T05:39:03+00:00",
       "binaries": []
     },
     "datasets": {
@@ -74,8 +74,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-      "finished_utc": "2026-10-17T04:17:42+00:00",
+      "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+      "finished_utc": "2026-10-17T05:39:03+00:00",
       "binaries": []
     },
     "audit": {
@@ -105,8 +105,8 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-      "finished_utc": "2026-10-17T04:17:42+00:00",
+      "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+      "finished_utc": "2026-10-17T05:39:04+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_headroom_audit.exe",
@@ -239,7 +239,7 @@
           }
         ]
       },
-      "seconds": 4.5,
+      "seconds": 3.5,
       "metrics": {
         "lomo_mean_eta": -13.764290954514433,
         "lomo_eta_pooled": -4.0758274153058265,
@@ -247,8 +247,8 @@
         "lomo_sah_ratio": 1.1571354779884877,
         "lomo_regression_pct": 81.75
       },
-      "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-      "finished_utc": "2026-10-17T04:17:47+00:00",
+      "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+      "finished_utc": "2026-10-17T05:39:07+00:00",
       "binaries": []
     },
     "summary": {
@@ -263,8 +263,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-      "finished_utc": "2026-10-17T04:17:47+00:00",
+      "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+      "finished_utc": "2026-10-17T05:39:07+00:00",
       "binaries": []
     }
   }

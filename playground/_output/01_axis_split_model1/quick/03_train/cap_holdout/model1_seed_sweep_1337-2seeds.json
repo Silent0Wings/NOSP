@@ -10,48 +10,48 @@
     "max": 0.26666666666666666
   },
   "offset_mae": {
-    "mean": 0.20498876571655272,
-    "std": 0.008634233474731454,
-    "min": 0.19635453224182128,
-    "max": 0.2136229991912842
+    "mean": 0.20921247005462645,
+    "std": 0.0013125022252400698,
+    "min": 0.20789996782938638,
+    "max": 0.21052497227986652
   },
   "expected_cost_ratio": {
-    "mean": 1.0546464284261068,
-    "std": 0.0018381118774413174,
-    "min": 1.0528083165486655,
-    "max": 1.056484540303548
+    "mean": 1.0535278956095377,
+    "std": 0.0018098831176758257,
+    "min": 1.051718012491862,
+    "max": 1.0553377787272136
   },
   "passing_seeds": 0,
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20260929-032115",
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261017-051435",
       "epochs": 3,
       "best_epoch": 3,
       "passed": false,
       "failures": [
         "axis accuracy 0.2667 is not > 0.90",
-        "offset MAE 0.1964 is not < 0.05"
+        "offset MAE 0.2079 is not < 0.05"
       ],
       "axis_accuracy": 0.26666666666666666,
-      "offset_mae": 0.19635453224182128,
-      "expected_cost_ratio": 1.056484540303548,
-      "oracle_cost_ratio": 1.0343400955200195
+      "offset_mae": 0.20789996782938638,
+      "expected_cost_ratio": 1.0553377787272136,
+      "oracle_cost_ratio": 1.0326555252075196
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20260929-032115_2",
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261017-051435_2",
       "epochs": 3,
-      "best_epoch": 3,
+      "best_epoch": 1,
       "passed": false,
       "failures": [
         "axis accuracy 0.2667 is not > 0.90",
-        "offset MAE 0.2136 is not < 0.05"
+        "offset MAE 0.2105 is not < 0.05"
       ],
       "axis_accuracy": 0.26666666666666666,
-      "offset_mae": 0.2136229991912842,
-      "expected_cost_ratio": 1.0528083165486655,
-      "oracle_cost_ratio": 1.034791119893392
+      "offset_mae": 0.21052497227986652,
+      "expected_cost_ratio": 1.051718012491862,
+      "oracle_cost_ratio": 1.0306870778401693
     }
   ]
 }

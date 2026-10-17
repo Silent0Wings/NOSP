@@ -16,11 +16,11 @@
   "dataset": null,
   "report": "reports/lomo_summary.md",
   "detail": "every run must satisfy mean_lomo_mean_eta >= 0.2 and folds >= 5: 0/1 pass; LOMO across 5 meshes: mean_eta=-13.7643, pooled_eta=-4.0758, cost_ratio=1.1916; folds clearing eta_pooled >= 0.2 and cost_ratio <= 1.05: 0/5",
-  "finished_utc": "2026-10-17T04:17:47+00:00",
+  "finished_utc": "2026-10-17T05:39:07+00:00",
   "provenance": {
     "flow_sha256": "f9330f9c3c26c47b5bf54e5940ccebd6d8a87ba24b14926ae6c154058522302e",
-    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
-    "git_commit": "8776b99fe8c7dcfe62026b2d46f30ca9de0155cb",
+    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
+    "git_commit": "5f157c542b803fd0225118f29fca4511aed35a09",
     "git_dirty": true,
     "binaries": [
       {
@@ -33,32 +33,32 @@
       {
         "name": "assets_and_descriptors",
         "status": "ran",
-        "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-        "finished_utc": "2026-10-17T04:17:42+00:00"
+        "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+        "finished_utc": "2026-10-17T05:39:03+00:00"
       },
       {
         "name": "datasets",
         "status": "ran",
-        "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-        "finished_utc": "2026-10-17T04:17:42+00:00"
+        "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+        "finished_utc": "2026-10-17T05:39:03+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-        "finished_utc": "2026-10-17T04:17:42+00:00"
+        "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+        "finished_utc": "2026-10-17T05:39:04+00:00"
       },
       {
         "name": "lomo_eval",
         "status": "ran",
-        "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-        "finished_utc": "2026-10-17T04:17:47+00:00"
+        "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+        "finished_utc": "2026-10-17T05:39:07+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "4351a7383a8dc87dcca507915891f8698b9b97c590d57a85a0e2aef68e0aebb7",
-        "finished_utc": "2026-10-17T04:17:47+00:00"
+        "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
+        "finished_utc": "2026-10-17T05:39:07+00:00"
       }
     ],
     "gate_spec": {

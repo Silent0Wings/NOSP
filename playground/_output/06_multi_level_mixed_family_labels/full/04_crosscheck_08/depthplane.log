@@ -5,5 +5,5 @@ nosp_depthplane_datagen
   budgets       D in {0..3}
   shells        1
   threads       14
-  elapsed       151.2 s
-  dataset sha   ca13d1ea2095891c78ff633ee4ce3c0bf5eca1d7c34637dc9ad13604b5a010a6
+  elapsed       136.5 s
+  dataset sha   701703170aeaf763b9651966fa884d631e4d3b5ac01d0877ae3f8573269c9b78

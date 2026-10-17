@@ -86,7 +86,7 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     5. A panel: `M x M = … rays   revealed … (row …)` / `revealed hits …   total hits … / misses …` / `hit set == brute-force oracle: yes   == camera-origin rays: yes` / `BVH … nodes   cost …   oracle-visible triangles …` (`:184-199`).
   - **Verdict:** **MATCH** (user: "ALL GOOD", 2026-10-16, Release, AC power, work tree on top of `8776b99`). Both levels, the panel, mouse orbit; F11/maximize was part of the request. Pre-check by the agent found and fixed the shell-wide `[n/a] +5 more` row (`invariant-more-row-tagged-na`) before the run.
 
-- [ ] **V-E04 candidate sweep**: `build/examples/spatial_indexing/nosp_ex_candidate_sweep.exe`
+- [x] **V-E04 candidate sweep**: `build/examples/spatial_indexing/nosp_ex_candidate_sweep.exe`
   - **Source:** [CandidateSweepExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/spatial_indexing/CandidateSweepExample.cpp) · levels `per-candidate` / `per-pose`
   - **Confirms:** E04, `optimal-slice-evaluator`
   - **Expect (from code):**
@@ -97,9 +97,15 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     4. On a guard-rejected candidate: a full-screen translucent red flash and a top banner `guard rejected: +infinity (child below the 5% balance threshold)` (`:91`, `:297-306`).
     5. A bottom cost-curve panel (420 px wide) labelled `cost curve: a/N candidates   max …   SAH …`: a blue curve growing point by point, rejected points dropped to the floor in red, a SAH reference line, and a green circle on the current best (`:115-179`, `:371`).
     6. A red panel naming `split-family-registry` as unavailable; no substitute family is drawn (`:183-193`).
-  - **Verdict:** _pending_
+  - **Verdict:** **MATCH** (owner: "consider it good", 2026-10-17, Release, AC, work tree on top of `8776b99`). Before the verdict: removed the false `unavailable: split-family-registry` claim and put a real registry plane check in its place (which led to the `AxisFamily` offset fix in production), made the cost curve readable (min..max range, red reject ticks, section labels), and added the green best-so-far plane and the gold WINNER panel at the owner's request. See the session file §11–§12.
 
-- [ ] **V-E05 forced build & traverse**: `build/examples/spatial_indexing/nosp_ex_forced_build_and_traverse.exe`
+- [x] **V-E05 forced build & traverse**: `build/examples/spatial_indexing/nosp_ex_forced_build_and_traverse.exe`
+  - **Redesigned 2026-10-17** (`e05-whole-view-redesign`). The Expect list below is the OLD demo and is kept for history. Current Expect:
+    1. Level 1/4 `whole-view` (1024 steps = 16 poses x 64 rows): the current row's 64 rays from the pose camera (blue frustum and dot), revealed hits painted on the bunny blue→yellow→red by cost, the heat map `pose p/16: cost of each ray` filling row by row, status rows `cost so far … of …` and green `4096 rays sum == scorer: …`.
+    2. Level 2/4 `sah-vs-best` (16 steps): three maps `SAH | best | diff` (shared scale; diff green = best saves, red = costs more), yellow SAH root plane and green best plane in 3D, hits painted green/red, `saving x% of SAH (E04's winner)`, `best tree's rays sum == scorer`, `root plane only; deeper levels = SAH`.
+    3. Level 3/4 walk (109 steps): pose 1's costliest ray (#2661); the path accumulates (green entered, red skipped); at the end the cyan ray ends in the yellow ball inside the green ring.
+    4. Level 4/4 build (15 steps): the tree revealed by depth; yellow SAH root plane.
+    5. All 6 checks green (n/a rows say where they apply); the view follows the pose camera until you drag.
   - **Source:** [ForcedBuildTraverseExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/spatial_indexing/ForcedBuildTraverseExample.cpp) · levels `per-build-level` / `per-traversal-step`
   - **Confirms:** E05, `split-constrained-bvh-builder`, `instrumented-traversal-kernel`
   - **Expect (from code):**
@@ -107,8 +113,8 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     2. The visited node is yellow if its box test passed and red if it was pruned (`:199-201`).
     3. At internal visits, the near child is bright green `(90,255,160)` and the far child purple `(200,120,255)` (`:205-212`).
     4. The forced SAH root plane is a yellow quad (`:216-223`); the ray is a cyan line, with a small yellow sphere at the walk hit and a larger one at the brute-force hit (`:226-245`).
-    5. A status panel: `sah root plane: axis a d=…` / `SAH-root parity: n/n nodes, r/r rays` / `slot contract (near = lower side): 0 violations / n nodes` / `build level … / …, revealed … nodes` / `walk … box + … tri tests (kernel … + …)` / `real path: BuildDefaultSAH / BuildWithSplit / TraverseRay<true>` (`:91-111`).
-  - **Verdict:** _pending_
+    5. A status panel: `sah root plane: axis a d=…` / `SAH parity: n/n nodes, r/r rays` / `near = lower side: 0 bad of n nodes` / `build level … / …, revealed … nodes` / `walk … box + … tri tests (kernel … + …)` / `BuildDefaultSAH+BuildWithSplit+TraverseRay` (rows shortened 2026-10-17 so none is cut; the narration's `build level` now equals the panel's).
+  - **Verdict:** **MATCH** (owner: "its good", 2026-10-17, Release, AC, work tree on top of `8776b99`), on the REDESIGNED demo (`e05-whole-view-redesign`). Before it: fixes to the build-level narration, the cut rows, the collapsing traversal tree and the invisible ray/hit; then the redesign at the owner's request. Open follow-ups: `pick-walk-ray`, `e05-plane-fixed-by-design` (multi-level forcing).
 
 - [ ] **V-E06 collection loop**: `build/examples/data_collection/nosp_ex_collection_loop.exe`
   - **Source:** [CollectionLoopExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/data_collection/CollectionLoopExample.cpp) · levels `per-sub-step` / `per-pose`
@@ -436,6 +442,6 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
 
 | Group | Total | MATCH | MISMATCH | Pending |
 |---|---|---|---|---|
-| A: E00–E12 | 13 | 4 (E00–E03) | 0 | 9 |
+| A: E00–E12 | 13 | 6 (E00–E05) | 0 | 7 |
 | B: legacy demos | 17 | 0 | 0 | 17 |
 | C: app | 1 | 0 | 0 | 1 |

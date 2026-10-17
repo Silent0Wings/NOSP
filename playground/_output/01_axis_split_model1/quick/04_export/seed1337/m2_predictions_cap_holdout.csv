@@ -1,39 +1,39 @@
 # NOSP M2 Model 1 held-out predictions (tools/training/export_predictions.py)
-# generated_utc=2026-09-29T03:21:18+00:00
-# dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds records=240 schema=v2 crc32=0x8903d491
+# generated_utc=2026-10-17T05:14:37+00:00
+# dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds records=240 schema=v2 crc32=0x8903d491
 # train_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d eval_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d binding=MATCH
-# config=C:\Users\Gica\Github_Clones\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=6
+# config=C:\Users\silent\Github\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=6
 # split_strategy=cap_holdout test_indices=30 cap_threshold=0.7 rule=unit_direction_y>cap
-# checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\quick\03_train\cap_holdout\model1_cost_aware_20260929-032115\checkpoints\best.npz monitor_value=1.055877413068499
+# checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\quick\03_train\cap_holdout\model1_cost_aware_20261017-051435\checkpoints\best.npz monitor_value=1.054048629034133
 # columns=viewId,axis,offset (HEADERLESS: no column-name row; '#' and blank lines are comments)
 # axis=argmax(axis_logits); offset=split_offset head, sigmoid in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]
-35,1,0.608420
-36,1,0.590656
-37,1,0.513508
-38,1,0.560060
-39,1,0.348682
-75,1,0.547451
-76,1,0.596716
-77,1,0.438514
-78,1,0.533248
-79,1,0.335038
-115,1,0.625782
-116,1,0.618662
-117,1,0.431585
-118,1,0.566191
-119,1,0.355772
-155,1,0.631412
-156,2,0.499858
-157,1,0.419811
-158,1,0.533526
-159,1,0.330462
-195,2,0.567127
-196,2,0.547654
-197,1,0.462509
-198,1,0.558358
-199,0,0.401340
-235,1,0.480447
-236,1,0.373751
-237,1,0.440564
-238,2,0.549132
-239,0,0.373760
+35,2,0.435327
+36,2,0.476792
+37,0,0.420751
+38,1,0.353863
+39,0,0.453055
+75,2,0.399322
+76,2,0.505961
+77,0,0.417427
+78,1,0.400818
+79,1,0.540761
+115,2,0.406421
+116,2,0.493136
+117,1,0.375157
+118,1,0.278140
+119,1,0.480042
+155,2,0.315085
+156,2,0.418190
+157,0,0.330178
+158,1,0.278743
+159,0,0.381743
+195,1,0.517385
+196,0,0.463710
+197,0,0.521768
+198,1,0.311150
+199,1,0.542661
+235,1,0.557835
+236,2,0.398529
+237,0,0.473239
+238,1,0.368913
+239,0,0.450972
