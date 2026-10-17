@@ -180,11 +180,45 @@ void TestFitText() {
 
 } // namespace
 
+// The UI scale: 1 up to the design size, half steps, snapped DOWN so the
+// logical layout never drops below 1280x720 (the size overlays are tested at).
+void TestHudScale() {
+    using nosp::render::example::ComputeScaledHudLayout;
+    using nosp::render::example::HudScaleFor;
+    CHECK(HudScaleFor(1280.0f, 720.0f) == 1.0f);
+    CHECK(HudScaleFor(960.0f, 600.0f) == 1.0f);   // smaller windows never shrink the HUD
+    CHECK(HudScaleFor(1920.0f, 1080.0f) == 1.5f);
+    CHECK(HudScaleFor(2560.0f, 1440.0f) == 2.0f);
+    CHECK(HudScaleFor(2880.0f, 1704.0f) == 2.0f); // 2.25 snaps down
+    CHECK(HudScaleFor(3840.0f, 2160.0f) == 3.0f);
+    CHECK(HudScaleFor(3840.0f, 720.0f) == 1.0f);  // the smaller ratio wins
+    CHECK(HudScaleFor(20000.0f, 20000.0f) == 4.0f);
+    CHECK(HudScaleFor(0.0f, 720.0f) == 1.0f);
+    CHECK(HudScaleFor(std::nanf(""), 720.0f) == 1.0f);
+
+    // Every scale over a grid of window sizes keeps the logical size >= 1280x720
+    // whenever the window itself is, and maps back onto the window exactly.
+    for (float w = 1280.0f; w <= 7680.0f; w += 160.0f) {
+        for (float h = 720.0f; h <= 4320.0f; h += 90.0f) {
+            const auto l = ComputeScaledHudLayout(w, h, false);
+            CHECK(l.width >= 1280.0f - 1e-3f && l.height >= 720.0f - 1e-3f);
+            CHECK_NEAR(l.width * l.scale, w, 1e-2);
+            CHECK_NEAR(l.height * l.scale, h, 1e-2);
+        }
+    }
+    // At the design size the scaled layout IS the plain layout.
+    const auto plain = nosp::render::example::ComputeHudLayout(1280.0f, 720.0f, false);
+    const auto scaled = ComputeScaledHudLayout(1280.0f, 720.0f, false);
+    CHECK(plain.scale == 1.0f && scaled.scale == 1.0f);
+    CHECK(plain.keyHint.y == scaled.keyHint.y && plain.narration.w == scaled.narration.w);
+}
+
 int main() {
     TestRectHelpers();
     TestLayoutGrid();
     TestPinnedLiterals();
     TestFitText();
+    TestHudScale();
 
     std::printf("hud_layout: %d checks, %d failures\n", g_checks, g_failures);
     return (g_failures == 0) ? 0 : 1;

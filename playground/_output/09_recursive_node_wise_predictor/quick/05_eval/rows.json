@@ -1,0 +1,58 @@
+{
+ "rows": [
+  {
+   "view": 2,
+   "cost_levels": 495068.8125,
+   "cost_baseline": 495068.8125,
+   "ratio": 1.0,
+   "cost_heuristic": 162958.8125,
+   "cost_label": 144776.796875,
+   "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\quick\\04_train\\seed1337"
+  },
+  {
+   "view": 3,
+   "cost_levels": 495068.8125,
+   "cost_baseline": 495068.8125,
+   "ratio": 1.0,
+   "cost_heuristic": 177333.203125,
+   "cost_label": 203458.0,
+   "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\quick\\04_train\\seed1337"
+  },
+  {
+   "view": 2,
+   "cost_levels": 495068.8125,
+   "cost_baseline": 495068.8125,
+   "ratio": 1.0,
+   "cost_heuristic": 162958.8125,
+   "cost_label": 144776.796875,
+   "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\quick\\04_train\\seed7"
+  },
+  {
+   "view": 3,
+   "cost_levels": 188129.21875,
+   "cost_baseline": 304240.40625,
+   "ratio": 0.6183571113016814,
+   "cost_heuristic": 177333.203125,
+   "cost_label": 203458.0,
+   "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\quick\\04_train\\seed7"
+  },
+  {
+   "view": 2,
+   "cost_levels": 224876.8125,
+   "cost_baseline": 267311.625,
+   "ratio": 0.8412533966676533,
+   "cost_heuristic": 162958.8125,
+   "cost_label": 144776.796875,
+   "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\quick\\04_train\\seed42"
+  },
+  {
+   "view": 3,
+   "cost_levels": 166846.40625,
+   "cost_baseline": 278156.03125,
+   "ratio": 0.5998302661287341,
+   "cost_heuristic": 177333.203125,
+   "cost_label": 203458.0,
+   "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\quick\\04_train\\seed42"
+  }
+ ]
+}

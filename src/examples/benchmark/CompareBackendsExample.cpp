@@ -177,6 +177,9 @@ public:
         // them: `ScenarioCatalogueAvailable()` is false.
         EndMode3D();
 
+        // HUD overlays are laid out in logical pixels; scale them to the window.
+        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
+
         DrawBackendTable();
         DrawUnavailableBadge();
     }

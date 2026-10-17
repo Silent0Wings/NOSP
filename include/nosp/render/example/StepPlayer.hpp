@@ -50,6 +50,10 @@ public:
     static constexpr double kMinDelayMs = 0.0;
     static constexpr double kMaxDelayMs = 10000.0;
     static constexpr double kDefaultDelayMs = 500.0;
+    /// The smallest non-zero delay `NudgeDelay` lands on: the default halved six
+    /// times. Halving below it snaps to 0 ms, and doubling from 0 ms returns to
+    /// it, so `+` and `-` walk the same ladder in both directions.
+    static constexpr double kSmallestNudgedDelayMs = kDefaultDelayMs / 64.0;
 
     /// Hard ceiling on how many steps a single `Tick` may apply. It bounds both
     /// delay 0 and a huge frame delta, so no frame can wedge the process in the
@@ -99,8 +103,10 @@ public:
     void SetDelayMs(double delayMs);
     [[nodiscard]] double DelayMs() const noexcept { return delayMs_; }
 
-    /// `+` (direction > 0) halves the delay, `-` (direction < 0) doubles it, both
-    /// clamped to [0, 10000].
+    /// `+` (direction > 0) halves the delay (faster), `-` (direction < 0) doubles
+    /// it (slower), both clamped to [0, 10000]. Halving below
+    /// `kSmallestNudgedDelayMs` gives 0 ms; doubling 0 ms gives
+    /// `kSmallestNudgedDelayMs`, so 0 ms is never a dead end.
     void NudgeDelay(int direction);
 
     // -----------------------------------------------------------------------

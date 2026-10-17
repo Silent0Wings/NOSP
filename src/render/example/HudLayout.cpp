@@ -3,6 +3,7 @@
 #include "nosp/render/example/HudLayout.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace nosp::render::example {
@@ -74,6 +75,22 @@ HudLayout ComputeHudLayout(float width, float height, bool panelsHidden) noexcep
     layout.reserved_ = { layout.pipelineStrip, layout.functionLine, layout.statusLine,
                          layout.redBanner,    layout.narration,    layout.invariants,
                          layout.keyHint,      layout.footer };
+    return layout;
+}
+
+float HudScaleFor(float pixelWidth, float pixelHeight) noexcept {
+    // `!(x > 0)` also catches NaN.
+    if (!(pixelWidth > 0.0f) || !(pixelHeight > 0.0f)) return 1.0f;
+    const float ratio = std::min(pixelWidth / kHudDesignWidth, pixelHeight / kHudDesignHeight);
+    const float snapped = std::floor(ratio * 2.0f) * 0.5f;
+    return std::clamp(snapped, 1.0f, kHudMaxScale);
+}
+
+HudLayout ComputeScaledHudLayout(float pixelWidth, float pixelHeight,
+                                 bool panelsHidden) noexcept {
+    const float scale = HudScaleFor(pixelWidth, pixelHeight);
+    HudLayout layout = ComputeHudLayout(pixelWidth / scale, pixelHeight / scale, panelsHidden);
+    layout.scale = scale;
     return layout;
 }
 

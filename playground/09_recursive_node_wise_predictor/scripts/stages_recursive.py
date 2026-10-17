@@ -155,8 +155,9 @@ def recursive_eval(name: str = "eval") -> Stage:
         _require_binary("nosp_recursive_eval")
         runs = ",".join(str(v) for v in ctx.out["run_dirs"].values())
         report = ctx.stage_dir / "recursive_gate_summary.md"
+        rows_json = ctx.stage_dir / "rows.json"
         cmd = [fc.PY, fc.TRAINING / "eval_recursive_predictor.py",
-               "--hier", ctx.out["hier"], "--runs", runs, "--out", report,
+               "--hier", ctx.out["hier"], "--runs", runs, "--out", report, "--rows-json", rows_json,
                "--levels", str(ctx.p["levels"]),
                "--baseline-levels", str(ctx.p["baseline_levels"]),
                "--latency-repeats", str(ctx.p.get("latency_repeats", 200)),
@@ -169,7 +170,17 @@ def recursive_eval(name: str = "eval") -> Stage:
         if not report.is_file():
             raise fc.StepFailed("eval_recursive_predictor.py wrote no report")
         text = report.read_text(encoding="utf-8")
-        return {"eval_report": str(report), "eval_text": text}
+        if not rows_json.is_file():
+            raise fc.StepFailed("eval_recursive_predictor.py wrote no rows.json")
+        # The scored models: each seed's model.onnx, run by nosp_recursive_eval on the
+        # held-out views of the .hier (integrity: model-scored gates need a model_sha256).
+        hier_sha = fc.sha256_file(Path(ctx.out["hier"]))
+        provenance = [{"csv": str(rows_json), "onnx": str(Path(d) / "model.onnx"), "mode": "tree",
+                       "rows": None, "model_sha256": fc.sha256_file(Path(d) / "model.onnx"),
+                       "train_dataset_sha256": hier_sha, "eval_dataset_sha256": hier_sha}
+                      for d in ctx.out["run_dirs"].values()]
+        return {"eval_report": str(report), "eval_text": text, "eval_rows": str(rows_json),
+                "prediction_provenance": provenance}
 
     return Stage(name, fn, "eval_recursive_predictor.py: per-view cost gate report")
 
@@ -217,7 +228,30 @@ def gate_summary(spec: GateSpec, required_ratio: float = 1.0, name: str = "summa
         if not (mean_ratio == mean_ratio):
             raise fc.StepFailed("the eval report carries no meanRatio line: nothing to decide on")
 
-        result = spec.evaluate([{"unit": "held-out views", "meanRatio": mean_ratio}])
+        # Gate re-declared 2026-10-16 (owner, rule 4): per seed, the POOLED depth-2
+        # cost of the model over the depth-2 heuristic tree (longest axis, t = 0.5)
+        # on the held-out views must be < required_ratio. depth-2 vs depth-1 (the old
+        # gate, nested and near-unfailable) and the label-tree ratio stay reported.
+        import json as _json
+        rows = _json.loads(Path(ctx.out["eval_rows"]).read_text(encoding="utf-8"))["rows"]
+        seed_of = {str(v): k for k, v in ctx.out["run_dirs"].items()}
+        per_seed = {}
+        for r in rows:
+            if "cost_heuristic" not in r:
+                raise fc.StepFailed("a held-out row carries no cost_heuristic: the depth-2 baseline is unmeasured")
+            acc = per_seed.setdefault(seed_of.get(r["run_dir"], r["run_dir"]), [0.0, 0.0, 0.0, 0])
+            acc[0] += float(r["cost_levels"])
+            acc[1] += float(r["cost_heuristic"])
+            acc[2] += float(r.get("cost_label", float("nan")))
+            acc[3] += 1
+        units = []
+        for seed, (model_sum, heur_sum, label_sum, n) in sorted(per_seed.items(), key=lambda kv: str(kv[0])):
+            ratio = model_sum / heur_sum
+            ctx.metrics[f"ratio_vs_heuristic_seed{seed}"] = round(ratio, 5)
+            ctx.metrics[f"ratio_vs_label_seed{seed}"] = round(model_sum / label_sum, 5)
+            ctx.metrics[f"heldout_views_seed{seed}"] = float(n)
+            units.append({"unit": f"seed {seed}", "ratio_vs_heuristic": ratio})
+        result = spec.evaluate(units)
         passed = result.verdict == "PASS"
         lines = [
             f"# {ctx.idea.name} — recursive gate summary ({ctx.mode} run)", "",
@@ -225,9 +259,13 @@ def gate_summary(spec: GateSpec, required_ratio: float = 1.0, name: str = "summa
             f"dataset: `{ctx.out.get('dataset', 'n/a')}`  ",
             f"seeds: {ctx.p['seeds']}  levels: {ctx.p['levels']} "
             f"(baseline {ctx.p['baseline_levels']})  held-out views: {int(views_total) if views_total == views_total else '?'}", "",
-            f"**Verdict: {'PASS' if passed else 'FAIL'} — mean cost ratio "
-            f"{mean_ratio:.4f} (must be < {required_ratio})**", "",
-            f"- views improved over the single-split root model: "
+            f"**Verdict: {'PASS' if passed else 'FAIL'} — every seed's pooled model / heuristic depth-2 cost "
+            f"must be < {required_ratio}**", "",
+            *[f"- {u['unit']}: model / heuristic {u['ratio_vs_heuristic']:.4f}, model / label tree "
+              f"{ctx.metrics.get('ratio_vs_label_seed' + u['unit'].split()[-1], float('nan')):.4f}" for u in units],
+            "",
+            f"- (reported, not gated) mean depth-2 / depth-1 ratio {mean_ratio:.4f}; "
+            f"views improved over the single-split root model: "
             f"{int(views_improved) if views_improved == views_improved else '?'}"
             f"/{int(views_total) if views_total == views_total else '?'}",
             f"- held-out axis accuracy: {axis_acc:.4f}",
@@ -239,8 +277,8 @@ def gate_summary(spec: GateSpec, required_ratio: float = 1.0, name: str = "summa
         report.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines[:9]))
         return ctx.decide_gate(result, report="gate_summary.md",
-                               note=f"depth-2 recursive cost ratio {mean_ratio:.4f} on "
-                                    f"{int(views_total) if views_total == views_total else '?'} "
-                                    f"held-out views")
+                               note="model / heuristic depth-2 cost per seed: " + ", ".join(
+                                   f"{u['unit']} {u['ratio_vs_heuristic']:.4f}" for u in units)
+                                    + f" (reported, not gated: depth-2 / depth-1 {mean_ratio:.4f})")
 
     return Stage(name, fn, "gate_summary.md + PASS/FAIL decision on the cost ratio (GateSpec)")

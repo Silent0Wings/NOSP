@@ -59,9 +59,14 @@ struct Rect {
 /// The complete shell-owned layout. Read-only for views; recomputed only by
 /// `ComputeHudLayout` (on resize / TAB), never per frame.
 struct HudLayout {
+    /// Logical size: every rect below is in logical pixels. On screen they are
+    /// multiplied by `scale` (see `ComputeScaledHudLayout`, `HudScaleScope`).
     float width = 0.0f;
     float height = 0.0f;
     bool panelsHidden = false;
+    /// Device pixels per logical pixel. 1 at the 1280x720 design size, so a
+    /// layout from plain `ComputeHudLayout` draws exactly as before.
+    float scale = 1.0f;
 
     // --- reserved by the shell (views must not draw here) -------------------
     Rect pipelineStrip{};
@@ -95,6 +100,23 @@ private:
 
 [[nodiscard]] HudLayout ComputeHudLayout(float width, float height,
                                          bool panelsHidden) noexcept;
+
+/// The HUD design size. Windows at or below it draw the HUD 1:1.
+inline constexpr float kHudDesignWidth = 1280.0f;
+inline constexpr float kHudDesignHeight = 720.0f;
+inline constexpr float kHudMaxScale = 4.0f;
+
+/// UI scale for a window of `pixelWidth` x `pixelHeight` device pixels: the
+/// smaller of the two ratios to the design size, snapped DOWN to a 0.5 step
+/// (the default font is a bitmap font, and half steps keep its glyphs even),
+/// clamped to [1, kHudMaxScale]. Snapping down means the logical layout is
+/// never smaller than 1280x720, the size every overlay is tested at.
+[[nodiscard]] float HudScaleFor(float pixelWidth, float pixelHeight) noexcept;
+
+/// `ComputeHudLayout` at the logical size (pixels / HudScaleFor) with `scale`
+/// set, so the HUD grows with the window instead of shrinking to a corner.
+[[nodiscard]] HudLayout ComputeScaledHudLayout(float pixelWidth, float pixelHeight,
+                                               bool panelsHidden) noexcept;
 
 /// A named overlay rectangle a view declares for the current model state, in
 /// screen pixels. The name identifies it for diagnostics and for the collision

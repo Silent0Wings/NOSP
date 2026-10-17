@@ -186,4 +186,27 @@ void DrawRayFan(const Camera3D& camera, float aspect, float nearDist,
 /// Draw the 12 edges of every box in `boxes`.
 void DrawChildBoxes(std::span<const BoundingBox> boxes, Color color);
 
+/// Scales every 2D draw in its lifetime by `scale` (logical -> device pixels),
+/// so HUD code written against a `HudLayout` grows with the window. Open it
+/// AFTER `EndMode3D` and after any `BeginTextureMode`/`EndTextureMode` pair:
+/// those reset the model-view matrix and would silently drop the scale.
+/// A scale of 1 is a no-op, so 1280x720 frames stay pixel-identical.
+class HudScaleScope {
+public:
+    explicit HudScaleScope(float scale) noexcept;
+    ~HudScaleScope();
+    HudScaleScope(const HudScaleScope&) = delete;
+    HudScaleScope& operator=(const HudScaleScope&) = delete;
+
+private:
+    bool active_ = false;
+};
+
+/// `BeginScissorMode` for a rect in logical pixels: the scissor test runs in
+/// device pixels, so the rect is multiplied by `scale` and rounded OUTWARD.
+/// (The shell used to truncate, e.g. a 332.8 px column to 332, which clipped
+/// the panels' right and bottom outlines even at 1280x720; those border
+/// pixels are the only change at scale 1.)
+void BeginHudScissor(float x, float y, float width, float height, float scale);
+
 } // namespace nosp::render::example

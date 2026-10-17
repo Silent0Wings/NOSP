@@ -123,6 +123,16 @@ public:
     /// and at iteration 0).
     [[nodiscard]] std::span<const nosp::camera::OrbitPose> PreviousIterationPoses() const noexcept;
 
+    /// The pose set after relaxation iteration `k` (0 = the raw golden-angle
+    /// seed, kRelaxSteps = the final relaxed set), in the same pose order at
+    /// every iteration; empty when `k` is out of range. Lets the view draw each
+    /// pose's path from its seed to iteration k.
+    [[nodiscard]] std::span<const nosp::camera::OrbitPose> IterationPoses(std::size_t k) const noexcept;
+
+    /// Largest distance any pose has moved from its raw seed by the iteration
+    /// shown at level 1 (0 at the other levels and at iteration 0).
+    [[nodiscard]] double CurrentMaxDriftFromRaw() const noexcept;
+
     /// Number of raw poses revealed so far at level 0.
     [[nodiscard]] std::size_t RevealedCount() const noexcept { return revealed_; }
     /// Relaxation iteration shown at level 1.

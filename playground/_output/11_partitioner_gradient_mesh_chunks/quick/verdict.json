@@ -8,18 +8,18 @@
   "key_metrics": {
     "layout_checks": 317446,
     "layout_failures": 0,
-    "netGainPct_pooled_k2_W_ray": 0.00901,
-    "viewDepIndex_pooled_k2_W_ray": 0.050781,
+    "netGainPct_pooled_k2_W_ray": 0.036433,
+    "viewDepIndex_pooled_k2_W_ray": 0.1875,
     "memoryBytes_k2": 538276,
     "netGainPct_pooled_k2_W_cull": 0.0,
     "viewDepIndex_pooled_k2_W_cull": 0.0,
-    "netGainPct_pooled_k3_W_ray": 0.071115,
-    "viewDepIndex_pooled_k3_W_ray": 0.183424,
+    "netGainPct_pooled_k3_W_ray": 0.067913,
+    "viewDepIndex_pooled_k3_W_ray": 0.415761,
     "memoryBytes_k3": 538848,
     "netGainPct_pooled_k3_W_cull": 0.0,
     "viewDepIndex_pooled_k3_W_cull": 0.0,
-    "netGainPct_pooled_k4_W_ray": 0.097734,
-    "viewDepIndex_pooled_k4_W_ray": 0.205556,
+    "netGainPct_pooled_k4_W_ray": 0.072961,
+    "viewDepIndex_pooled_k4_W_ray": 0.5125,
     "memoryBytes_k4": 539760,
     "netGainPct_pooled_k4_W_cull": 0.0,
     "viewDepIndex_pooled_k4_W_cull": 0.0
@@ -27,6 +27,82 @@
   "mode": "quick",
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\quick\\02_collection",
   "report": "04_gate1_decision/gate1_decision.md",
-  "detail": "Gate 1 evaluated: every pair is NOTHING TO LEARN (net gain < 1% on every depth level); valid negative closing result per PLAYGROUND_RULES",
-  "finished_utc": "2026-10-09T19:37:15+00:00"
+  "detail": "every K x workload must satisfy survives >= 1 and rowsComplete >= 1: 0/6 pass; 0 pair(s) survive (>= 1% net gain on some depth level): none; recommended none",
+  "finished_utc": "2026-10-17T01:13:40+00:00",
+  "provenance": {
+    "flow_sha256": "9b595d6d66c7c581c763e67e7ced9734a1a969f5613345e19ae10f9a1b259ba0",
+    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
+    "git_commit": "edcf889c1337d825af4116d8b6c4b857ecd2625f",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+        "stage": "collection"
+      },
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+        "stage": "tournament"
+      }
+    ],
+    "stages": [
+      {
+        "name": "layout_tests",
+        "status": "ran",
+        "code_sha256": "8cccec05c42b498a0c265e63d4e352fb4eb1d547677571be02829a9bbef939bf",
+        "finished_utc": "2026-10-17T01:13:25+00:00"
+      },
+      {
+        "name": "collection",
+        "status": "ran",
+        "code_sha256": "8cccec05c42b498a0c265e63d4e352fb4eb1d547677571be02829a9bbef939bf",
+        "finished_utc": "2026-10-17T01:13:39+00:00"
+      },
+      {
+        "name": "tournament",
+        "status": "ran",
+        "code_sha256": "8cccec05c42b498a0c265e63d4e352fb4eb1d547677571be02829a9bbef939bf",
+        "finished_utc": "2026-10-17T01:13:40+00:00"
+      },
+      {
+        "name": "gate1_decision",
+        "status": "ran",
+        "code_sha256": "8cccec05c42b498a0c265e63d4e352fb4eb1d547677571be02829a9bbef939bf",
+        "finished_utc": "2026-10-17T01:13:40+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "K x workload",
+      "criteria": [
+        {
+          "metric": "survives",
+          "op": ">=",
+          "threshold": 1
+        },
+        {
+          "metric": "rowsComplete",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every K in {2,3,4} and both workloads",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "global best single structure (chunk-box dispatch overhead charged)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "every K x workload: survives >= 1 and rowsComplete >= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
 }

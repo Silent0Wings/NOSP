@@ -2,10 +2,18 @@
 [recursive-eval]   evaluator reported 6 view(s)
 [recursive-eval]   view 2: cost_depth2=495068.812500 cost_depth1=495068.812500 ratio=1.000000
 [recursive-eval]   view 3: cost_depth2=495068.812500 cost_depth1=495068.812500 ratio=1.000000
-[recursive-eval] latency (levels=4, --latency-repeats=20): {"level": 4, "p99_us": 325.2, "mean_us": 254.93, "p50_us": 247.1, "samples": 20, "runtime": "onnx", "runtime_source": "reported by nosp_recursive_eval"}
-[recursive-eval] viewsImproved=0/2 meanRatio=1.000000 ratioOfSums=1.000000
-[recursive-eval] mean_ratio_vs_heuristic=2.914872 (reference, not gating)
-[recursive-eval] mean_ratio_vs_label=2.926402 (reference, not gating)
-[recursive-eval] axisAccuracy_holdout=0.500000 (mean over 1 run dir(s))
+[recursive-eval] run C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\quick\04_train\seed7: held-out views [2, 3] axisAccuracy_holdout=0.4286
+[recursive-eval]   evaluator reported 6 view(s)
+[recursive-eval]   view 2: cost_depth2=495068.812500 cost_depth1=495068.812500 ratio=1.000000
+[recursive-eval]   view 3: cost_depth2=188129.218750 cost_depth1=304240.406250 ratio=0.618357
+[recursive-eval] run C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\quick\04_train\seed42: held-out views [2, 3] axisAccuracy_holdout=0.5000
+[recursive-eval]   evaluator reported 6 view(s)
+[recursive-eval]   view 2: cost_depth2=224876.812500 cost_depth1=267311.625000 ratio=0.841253
+[recursive-eval]   view 3: cost_depth2=166846.406250 cost_depth1=278156.031250 ratio=0.599830
+[recursive-eval] latency (levels=4, --latency-repeats=20): {"level": 4, "p99_us": 819.9, "mean_us": 546.045, "p50_us": 529.1, "samples": 20, "runtime": "onnx", "runtime_source": "reported by nosp_recursive_eval"}
+[recursive-eval] viewsImproved=3/6 meanRatio=0.843240 ratioOfSums=0.884426
+[recursive-eval] mean_ratio_vs_heuristic=2.041575 (reference, not gating)
+[recursive-eval] mean_ratio_vs_label=2.095052 (reference, not gating)
+[recursive-eval] axisAccuracy_holdout=0.476190 (mean over 3 run dir(s))
 [recursive-eval] report: C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\quick\05_eval\recursive_gate_summary.md
-GATE: FAIL — mean ratio 1.0000 (< 1.0 required)
+GATE: PASS — mean ratio 0.8432 (< 1.0 required)

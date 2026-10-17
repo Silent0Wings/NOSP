@@ -20,7 +20,7 @@
       {
         "variant": "whole-view_both",
         "workload": "W_ray",
-        "pooledNetGain": 0.0,
+        "pooledNetGain": 6.242e-05,
         "nothingToLearn": true,
         "dropped": false
       },
@@ -35,7 +35,7 @@
     "recommendation": "W_cull",
     "allNothingToLearn": false,
     "pooledNetGain": {
-      "W_ray": 0.0,
+      "W_ray": 6.242e-05,
       "W_cull": 0.02545784
     }
   },
@@ -66,11 +66,11 @@
       "workload": "W_ray",
       "levels": 2,
       "cells": 32,
-      "netOracleGain": 0.0,
-      "viewDependenceIndex": 0.15625,
-      "flatShare": 1.0,
+      "netOracleGain": 6.241838795773003e-05,
+      "viewDependenceIndex": 0.3125,
+      "flatShare": 0.84375,
       "globalBestSlot": 1,
-      "netOracleGainPct": 0.0
+      "netOracleGainPct": 0.006241838795773003
     }
   },
   "perLevel": [
@@ -127,17 +127,18 @@
       "workload": "W_ray",
       "level": 1,
       "cells": 16,
-      "oracleCost": 4202.0,
+      "oracleCost": 4192.0,
       "overheadCost": 0.0,
       "globalBestCost": 4202.0,
-      "netOracleGain": 0.0,
-      "netOracleGainPct": 0.0,
-      "viewDependenceIndex": 0.3125,
-      "flatShare": 1.0,
+      "netOracleGain": 0.002379819133745853,
+      "netOracleGainPct": 0.2379819133745853,
+      "viewDependenceIndex": 0.625,
+      "flatShare": 0.6875,
       "globalBestSlot": 1,
       "winnerSlots": [
         0,
-        1
+        1,
+        4
       ]
     }
   ],
@@ -159,14 +160,14 @@
       "W_ray d0 globalbestslot": 0.0,
       "W_ray d0 netgainpct": 0.0,
       "W_ray d1 globalbestslot": 0.0,
-      "W_ray d1 netgainpct": 0.0,
+      "W_ray d1 netgainpct": 1e-09,
       "W_ray pooled flatshare": 0.0,
       "W_ray pooled memorybytes": 0.0,
-      "W_ray pooled netgainpct": 0.0,
+      "W_ray pooled netgainpct": 2e-09,
       "W_ray pooled viewdependenceindex": 0.0
     }
   },
   "agreement": true,
-  "memoryBytes": 314608,
+  "memoryBytes": 518112,
   "warnings": []
 }

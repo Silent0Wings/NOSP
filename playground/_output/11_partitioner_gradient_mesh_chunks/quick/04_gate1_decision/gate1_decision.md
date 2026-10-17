@@ -10,9 +10,9 @@
 
 ## Outcomes
 
-- **k2 / W_ray**: pooled net gain 0.0090% — NOTHING TO LEARN
+- **k2 / W_ray**: pooled net gain 0.0364% — NOTHING TO LEARN
 - **k2 / W_cull**: pooled net gain 0.0000% — NOTHING TO LEARN
-- **k3 / W_ray**: pooled net gain 0.0711% — NOTHING TO LEARN
+- **k3 / W_ray**: pooled net gain 0.0679% — NOTHING TO LEARN
 - **k3 / W_cull**: pooled net gain 0.0000% — NOTHING TO LEARN
-- **k4 / W_ray**: pooled net gain 0.0977% — NOTHING TO LEARN
+- **k4 / W_ray**: pooled net gain 0.0730% — NOTHING TO LEARN
 - **k4 / W_cull**: pooled net gain 0.0000% — NOTHING TO LEARN

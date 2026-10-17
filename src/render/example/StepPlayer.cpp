@@ -126,9 +126,12 @@ void StepPlayer::NudgeDelay(int direction) {
     if (direction > 0) {
         // Halving lands on "as fast as possible" (0 ms) instead of on a
         // denormal, and 0 ms stays 0 ms.
-        SetDelayMs(delayMs_ <= 1.0 ? 0.0 : delayMs_ * 0.5);
+        const double half = delayMs_ * 0.5;
+        SetDelayMs(half < kSmallestNudgedDelayMs ? 0.0 : half);
     } else if (direction < 0) {
-        SetDelayMs(delayMs_ * 2.0);
+        // 0 x 2 is still 0: step back onto the ladder instead, or `-` could never
+        // undo a run of `+` presses.
+        SetDelayMs(delayMs_ <= 0.0 ? kSmallestNudgedDelayMs : delayMs_ * 2.0);
     }
 }
 

@@ -230,6 +230,9 @@ public:
         }
         EndMode3D();
 
+        // HUD overlays are laid out in logical pixels; scale them to the window.
+        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
+
         // The record panel and the parity strip: the chrome comes from the
         // declared boxes and every line from the rect declared for it, so the
         // headless collision test and this frame describe one geometry.

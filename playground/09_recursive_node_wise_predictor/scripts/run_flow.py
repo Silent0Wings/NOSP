@@ -17,9 +17,13 @@ Flow (PLAYGROUND_RULES.md rule 8: a Pipeline declaration, no hand-written loop):
     5 eval            measured depth-2 vs depth-1 cost on held-out views
     6 summary         the ONE deciding stage
 
-GATE (fixed before the first full run, rule 4):
-    depth-2 recursive cost < single-split root model cost on held-out views
-    (mean ratio < 1.0)
+GATE (RE-DECLARED 2026-10-16, owner decision, rule 4 -- recorded in the todo entry
+`playground-issue-idea-09`): the old gate "depth-2 cost < depth-1 cost" compared
+against a truncated depth-1 tree (all triangles in two leaves), nested in the model's
+own choices and near-unfailable (measured 0.614). New:
+    for every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost
+    (longest axis, t = 0.5) on the held-out views < 1.0
+The label-tree ratio and the old depth-2 / depth-1 ratio stay reported, not gated.
 
 Exit codes: 0 PASS, 4 FAIL, 3 INCOMPLETE, 1 ERROR, 2 environment
 (PLAYGROUND_RULES.md section 2); verdict.json via flow_common.write_verdict.
@@ -39,17 +43,17 @@ from pipeline import Params, Pipeline  # noqa: E402
 
 IDEA = Path(__file__).resolve().parents[1]
 
-GATE = ("depth-2 recursive cost < single-split root model cost on held-out views "
-        "(mean ratio < 1.0)")
+GATE = ("for every seed: pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, t = 0.5) "
+        "on the held-out views < 1.0")
 
 # One pooled row. The depth-1 baseline is the depth-2 tree's own root, so depth-2
 # contains it (baseline_nested): check_integrity flags this for human review.
 GATE_SPEC = GateSpec(
-    quantifier="every", unit=RUN_UNIT,
-    criteria=(Criterion("meanRatio", "<", 1.0),),
-    quantifier_phrase="on held-out views (mean ratio < 1.0)",
-    min_units=1, model_scored=True,
-    baseline="single-split root model (depth 1)", baseline_nested=True)
+    quantifier="every", unit="seed",
+    criteria=(Criterion("ratio_vs_heuristic", "<", 1.0),),
+    quantifier_phrase="for every seed:",
+    min_units=3, model_scored=True, min_seeds_full=3,
+    baseline="depth-2 heuristic tree (longest axis, t = 0.5)")
 
 PARAMS = Params(
     common={
@@ -57,7 +61,7 @@ PARAMS = Params(
         # canonical Stanford Bunny (SHA-256 verified), exactly like nosp_datagen.
         "mesh": None,
         "datagen_seed": 1337,
-        "seeds": [1337],
+        "seeds": [1337, 7, 42],
         "levels": 2,
         "baseline_levels": 1,
         "latency_repeats": 200,
@@ -69,7 +73,7 @@ PARAMS = Params(
         # its own rays). See CONTRACT.md 7 for why the two orbits differ today.
         "shells": "0.4,0.6,1,2,4,8",
     },
-    full={"views": 48, "rays": 64, "epochs": 60, "views_holdout": 12},
+    full={"views": 240, "rays": 64, "epochs": 60, "views_holdout": 60},
     quick={"views": 6, "rays": 8, "epochs": 2, "views_holdout": 2, "latency_repeats": 20},
 )
 

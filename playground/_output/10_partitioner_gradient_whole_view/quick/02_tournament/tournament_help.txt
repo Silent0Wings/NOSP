@@ -1,6 +1,9 @@
 nosp_partitioner_gradient — partitioner-gradient dataset + Gate 1 tournament
 
   --variant <whole-view|mesh-chunks|frustum-cells>   cell layout (default whole-view)
+  --chunks K[,K...]                                   chunk grid K for mesh-chunks (default 2)
+  --tiles T --slices S --spacing <uniform|log>        frustum-cells layout (default 2, 2, uniform)
+  --threads N                                         pose-parallel workers (0 = all cores; output identical)
   --workload <ray|cull|both>                          which workloads to count (default both)
   --out DIR                                           output directory
   --radius-scales a,b,c                               depth levels (multiples of the auto-fit radius)
@@ -11,5 +14,7 @@ nosp_partitioner_gradient — partitioner-gradient dataset + Gate 1 tournament
   --seed N                                            framework relaxation seed
   --smoke                                             tiny collection (wiring check)
   --tournament DIR [DIR ...]                          run Gate 1 over collected dirs
+  --baseline DIR                                      tournament: whole-view collection over the
+                                                      same poses/bucket; global best taken from it
 
 Exit codes: 0 ok, 1 usage/IO error.

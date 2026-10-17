@@ -263,6 +263,26 @@ std::span<const OrbitPose> FibonacciOrbitModel::PreviousIterationPoses() const n
     return {};
 }
 
+std::span<const OrbitPose> FibonacciOrbitModel::IterationPoses(std::size_t k) const noexcept {
+    if (k < iterationPoses_.size()) return iterationPoses_[k];
+    return {};
+}
+
+double FibonacciOrbitModel::CurrentMaxDriftFromRaw() const noexcept {
+    if (level_ != kLevelPerRelaxIteration || iterationPoses_.empty()) return 0.0;
+    const std::span<const OrbitPose> raw = IterationPoses(0);
+    const std::span<const OrbitPose> now = IterationPoses(iteration_);
+    const std::size_t count = std::min(raw.size(), now.size());
+    double worst = 0.0;
+    for (std::size_t i = 0; i < count; ++i) {
+        const double dx = static_cast<double>(now[i].position.x - raw[i].position.x);
+        const double dy = static_cast<double>(now[i].position.y - raw[i].position.y);
+        const double dz = static_cast<double>(now[i].position.z - raw[i].position.z);
+        worst = std::max(worst, std::sqrt(dx * dx + dy * dy + dz * dz));
+    }
+    return worst;
+}
+
 const Camera3D& FibonacciOrbitModel::TourCamera() const noexcept {
     static const Camera3D kFallback{};
     if (relaxedPoses_.empty()) return kFallback;
@@ -318,10 +338,16 @@ void FibonacciOrbitModel::Narrate(NarrationSink& out) const {
         out.FieldF("max displacement / R", "%.6f",
                    (radius_ > 0.0f) ? CurrentMaxDisplacement() / static_cast<double>(radius_)
                                     : 0.0);
+        out.FieldF("yellow lines", "each pose's path, iteration 0 -> %u", iteration_);
+        out.FieldF("max drift from raw / R", "%.6f",
+                   (radius_ > 0.0f) ? CurrentMaxDriftFromRaw() / static_cast<double>(radius_)
+                                    : 0.0);
     } else {
-        out.FieldF("tour pose", "%zu / %zu", tourIndex_, relaxedPoses_.empty()
-                                                          ? std::size_t{ 0 }
-                                                          : relaxedPoses_.size() - 1);
+        // 1-based like the status line's "step k / N" ("raw pose" too), so the
+        // last tour pose reads 64 / 64, not 63 / 63.
+        out.FieldF("tour pose", "%zu / %zu",
+                   relaxedPoses_.empty() ? std::size_t{ 0 } : tourIndex_ + 1,
+                   relaxedPoses_.size());
         const Camera3D& camera = TourCamera();
         out.FieldF("tour camera", "%.6f %.6f %.6f", static_cast<double>(camera.position.x),
                    static_cast<double>(camera.position.y), static_cast<double>(camera.position.z));
