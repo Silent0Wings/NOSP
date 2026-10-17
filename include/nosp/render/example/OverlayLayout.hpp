@@ -1136,203 +1136,174 @@ inline std::size_t SplitGalleryOverlayRects(
 }
 
 // ---------------------------------------------------------------------------
-// E08 -- nosp_ex_headroom_audit: the ratio-bar report.
+// E08 -- nosp_ex_headroom_audit: "is there anything to learn?" (redesigned
+// 2026-10-17).
 // ---------------------------------------------------------------------------
-// The headroom audit view has six overlay regions:
-//   e08.title      -- the report title
-//   e08.bar        -- the four ratio bars (oracle, best constant, spatial median, random)
-//   e08.progress   -- the views-accumulated progress bar
-//   e08.verdict    -- the verdict line
-//   e08.csv        -- the ground-truth cross-check line
-//   e08.shells     -- the camera-distance shell rows (optional)
-//
-// GOLDEN RULE 2: The original code had text drawn OUTSIDE its declared box:
-//   - The title was drawn at y = layout.sceneRect.y + 10, but the box was at y + 14
-//   - Each bar label was drawn 14px ABOVE its bar, but the bar box didn't include that
-//   - The progress text was drawn 18px BELOW the progress bar, but the progress box was only 14px tall
-//
-// The fix: restructure the declared boxes so each box GENUINELY contains the text
-// drawn in it. We grow the title box to include its text, each bar becomes a
-// compound row (label + bar + value), and the progress box grows to include its text.
+// The old view was four unlabeled ratio bars on a 0.98..1.05 window plus lines
+// cut off with "..." (title, verdict, CSV, every shell row). It is now ONE
+// panel down the scene column (the example draws no 3D scene) that reads top
+// to bottom:
+//   * the question as the title and two lines saying what decides it;
+//   * the TABLE: one row per audit row -- swatch | name + a short description
+//     | a bar of "% better than the SAH tree" (zero line in the middle, right =
+//     better, a dashed mark at the +threshold) | the value;
+//   * views level: the progress line + bar; shells level: one cell per camera
+//     distance, green when that shell is worth training, the current one
+//     outlined;
+//   * the two tests that decide (oracle vs SAH, oracle vs one fixed split),
+//     each with its threshold and yes / no;
+//   * the verdict, naming the dataset it is about, and the proof line.
+// Each table row, the progress bar and each shell cell are ONE child box; the
+// view draws inside them at the column offsets of `HeadroomAuditPanel`.
 
-/// The number of ratio bars the audit shows.
-inline constexpr std::size_t kHeadroomAuditBarCount = 4;
-/// The maximum shell rows at level 1.
-inline constexpr std::size_t kHeadroomAuditMaxShellRows = 6;
+inline constexpr std::size_t kHeadroomAuditRows = 4;
+inline constexpr std::size_t kHeadroomAuditColumns = 4; ///< swatch | name | bar | value
+inline constexpr std::size_t kHeadroomAuditBarColumn = 2;
+inline constexpr std::size_t kHeadroomAuditMaxShells = 6;
+/// Fixed column widths in px: swatch 18, name 240 (the descriptions are font
+/// 11, <= 30 chars at 8 px), value 70 ("-12.34%"). The bar takes the rest, at
+/// least 60 px: 388 px in all, the text width at 960x540.
+inline constexpr std::array<float, kHeadroomAuditColumns> kHeadroomAuditColumnW = {
+    18.0f, 240.0f, 0.0f, 70.0f
+};
+inline constexpr float kHeadroomAuditMinBarW = 60.0f;
 
-/// The title text, passed ALREADY fitted to the scene column width.
-struct HeadroomAuditTitleLine {
-    std::string_view text{};  ///< "headroom audit: C / C_SAH per row (1.000000 = SAH, lower is better)", font 15
+/// The text of one E08 frame, every line and cell ALREADY fitted.
+struct HeadroomAuditLines {
+    std::string_view title{};   ///< font 15
+    std::string_view intro{};   ///< font 12
+    std::string_view intro2{};  ///< font 12
+    std::array<std::string_view, kHeadroomAuditColumns> header{};               ///< font 12
+    std::array<std::string_view, kHeadroomAuditRows> names{};                   ///< font 13
+    std::array<std::string_view, kHeadroomAuditRows> descriptions{};            ///< font 11
+    std::array<std::string_view, kHeadroomAuditRows> values{};                  ///< font 13
+    std::string_view progress{};  ///< font 13 (views: "views 2300 / 5000"; shells: the strip caption)
+    std::size_t shellCells = 0;   ///< 0 on the views level (a progress bar instead)
+    std::array<std::string_view, kHeadroomAuditMaxShells> shellNames{};         ///< font 12
+    std::string_view testSah{};   ///< font 13
+    std::string_view testConst{}; ///< font 13
+    std::string_view verdict{};   ///< font 14
+    std::string_view proof{};     ///< font 12
 };
 
-/// One ratio bar's data: the label, the value text (formatted by the view), and
-/// the fill fraction (0..1) for the bar track.
-struct HeadroomAuditBarLine {
-    std::string_view label{};   ///< e.g. "oracle (per-view best cell)", font 12
-    std::string_view value{};   ///< e.g. "0.999876", font 13
-    float fill = 0.0f;          ///< (value - scaleMin) / (scaleMax - scaleMin), clamped 0..1
-};
-
-/// The progress text, passed ALREADY fitted to the scene column width.
-struct HeadroomAuditProgressLine {
-    std::string_view text{};  ///< "views accumulated N / M", font 13
-    float fill = 0.0f;        ///< N / M, clamped 0..1
-};
-
-/// The verdict text, passed ALREADY fitted to the scene column width.
-struct HeadroomAuditVerdictLine {
-    std::string_view text{};  ///< e.g. "VERDICT: LEARNABLE -- ...", font 14
-};
-
-/// The CSV cross-check text, passed ALREADY fitted to the scene column width.
-struct HeadroomAuditCsvLine {
-    std::string_view text{};  ///< "reference ... raw |diff| ...", font 13
-};
-
-/// The shell rows at level 1, each ALREADY fitted to the scene column width.
-struct HeadroomAuditShellLines {
-    std::string_view title{};  ///< "camera-distance shells ...", font 13
-    std::span<const std::string_view> rows{};  ///< one fitted line per shell, font 13
-};
-
-/// Rect names this view declares, in the order they are written.
 namespace headroom_audit_overlay {
+inline constexpr std::string_view kPanel = "e08.panel";
 inline constexpr std::string_view kTitle = "e08.title";
-inline constexpr std::string_view kBarNames[kHeadroomAuditBarCount] = {
-    "e08.bar-oracle", "e08.bar-best-constant", "e08.bar-spatial-median", "e08.bar-random",
-};
-inline constexpr std::string_view kBarLabelNames[kHeadroomAuditBarCount] = {
-    "e08.bar-oracle.label", "e08.bar-best-constant.label",
-    "e08.bar-spatial-median.label", "e08.bar-random.label",
-};
-inline constexpr std::string_view kBarTrackNames[kHeadroomAuditBarCount] = {
-    "e08.bar-oracle.track", "e08.bar-best-constant.track",
-    "e08.bar-spatial-median.track", "e08.bar-random.track",
-};
-inline constexpr std::string_view kBarValueNames[kHeadroomAuditBarCount] = {
-    "e08.bar-oracle.value", "e08.bar-best-constant.value",
-    "e08.bar-spatial-median.value", "e08.bar-random.value",
+inline constexpr std::string_view kIntro = "e08.intro";
+inline constexpr std::string_view kIntro2 = "e08.intro2";
+inline constexpr std::string_view kHeader = "e08.header";
+inline constexpr std::string_view kRowNames[kHeadroomAuditRows] = {
+    "e08.row.oracle", "e08.row.best-constant", "e08.row.spatial-median", "e08.row.random",
 };
 inline constexpr std::string_view kProgress = "e08.progress";
-inline constexpr std::string_view kProgressText = "e08.progress.text";
-inline constexpr std::string_view kVerdict = "e08.verdict";
-inline constexpr std::string_view kCsv = "e08.csv";
-inline constexpr std::string_view kShells = "e08.shells";
-inline constexpr std::string_view kShellTitle = "e08.shells.title";
-inline constexpr std::string_view kShellRowNames[kHeadroomAuditMaxShellRows] = {
-    "e08.shells.r0", "e08.shells.r1", "e08.shells.r2",
-    "e08.shells.r3", "e08.shells.r4", "e08.shells.r5",
+inline constexpr std::string_view kProgressBar = "e08.progress.bar";
+inline constexpr std::string_view kShellNames[kHeadroomAuditMaxShells] = {
+    "e08.shell0", "e08.shell1", "e08.shell2", "e08.shell3", "e08.shell4", "e08.shell5",
 };
+inline constexpr std::string_view kTestSah = "e08.test.sah";
+inline constexpr std::string_view kTestConst = "e08.test.const";
+inline constexpr std::string_view kVerdict = "e08.verdict";
+inline constexpr std::string_view kProof = "e08.proof";
 } // namespace headroom_audit_overlay
 
-/// The bar track is a filled rectangle, but it is NESTED inside its bar row, so
-/// it has to name that row as its parent -- otherwise the pair check reads a
-/// bar lying inside its own row as a collision. Only `RectSink::text` records a
-/// parent (it measures the string it is handed; `box` records none), so the
-/// track is declared as a run of space glyphs: at font 11 one space is 8 px wide
-/// and the row is `11 + 4` = 15 px tall. That measured rect IS the rectangle the
-/// view fills -- it draws `Overlay(trackName)` -- so declared and drawn stay one
-/// geometry.
-inline constexpr int kHeadroomAuditTrackFontSize = 11;
-/// Slack for the widest window this panel is laid out for; a run longer than the
-/// row needs is simply not used.
-inline constexpr std::size_t kHeadroomAuditTrackMaxSpaces = 256;
-inline constexpr std::array<char, kHeadroomAuditTrackMaxSpaces> kHeadroomAuditTrackSpaces = [] {
-    std::array<char, kHeadroomAuditTrackMaxSpaces> spaces{};
-    spaces.fill(' ');
-    return spaces;
-}();
+/// Where every part of the E08 panel goes: ONE function for the declaration and
+/// for the view's drawing and fitting.
+struct HeadroomAuditGeometry {
+    Rect panel{};
+    float textX = 0.0f;
+    float textW = 0.0f;
+    float titleY = 0.0f;
+    float introY = 0.0f;
+    float intro2Y = 0.0f;
+    Rect header{};
+    std::array<Rect, kHeadroomAuditRows> rows{};
+    std::array<float, kHeadroomAuditColumns> colX{};
+    std::array<float, kHeadroomAuditColumns> colW{};
+    float progressY = 0.0f;
+    Rect progressBar{};                                   ///< views level
+    std::array<Rect, kHeadroomAuditMaxShells> shells{};   ///< shells level
+    float testSahY = 0.0f;
+    float testConstY = 0.0f;
+    float verdictY = 0.0f;
+    float proofY = 0.0f;
+};
 
-/// Declare the E08 headroom-audit overlay rects. Each bar is a compound row: the
-/// label sits on its first 16 px, the nested bar track below it, and the value
-/// font-13 line inside the row's right end. The progress box grows to include
-/// both the bar and its text. Every box spans the width the view fits its lines
-/// to (`sceneRect.w - 16`), so the drawn title and the drawn value can never
-/// leave the box they are declared in.
-inline std::size_t HeadroomAuditOverlayRects(
-    const HeadroomAuditTitleLine& title,
-    std::span<const HeadroomAuditBarLine> bars,
-    const HeadroomAuditProgressLine& progress,
-    const HeadroomAuditVerdictLine& verdict,
-    const HeadroomAuditCsvLine& csv,
-    const HeadroomAuditShellLines* shells,  // nullptr when no shells
-    const HudLayout& layout, std::span<NamedRect> out) noexcept {
+[[nodiscard]] inline HeadroomAuditGeometry HeadroomAuditPanel(const HudLayout& layout) noexcept {
+    constexpr float kPad = 10.0f;
+    constexpr float kLine = 18.0f;
+    constexpr float kRow = 34.0f; ///< name (font 13) over its description (font 11)
+    HeadroomAuditGeometry g{};
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+    float fixedW = 0.0f;
+    for (const float c : kHeadroomAuditColumnW) fixedW += c;
+    const float w = std::min(scene.w, 680.0f);
+    const float h = 8.0f + 22.0f + 16.0f + 16.0f + 6.0f + kLine + kRow * static_cast<float>(kHeadroomAuditRows) +
+                    8.0f + kLine + 22.0f + 8.0f + kLine * 2.0f + 6.0f + 20.0f + 16.0f + 8.0f;
+    g.panel = ClampInto(Rect{ scene.x + (scene.w - w) * 0.5f, scene.y, w, h }, scene);
+    g.textX = g.panel.x + kPad;
+    g.textW = std::max(0.0f, g.panel.w - 2.0f * kPad);
+    g.titleY = g.panel.y + 8.0f;
+    g.introY = g.titleY + 22.0f;
+    g.intro2Y = g.introY + 16.0f;
+    const float headerY = g.intro2Y + 16.0f + 6.0f;
+    const float barW = std::max(kHeadroomAuditMinBarW, g.textW - fixedW);
+    const float scale = (fixedW > 0.0f) ? std::clamp((g.textW - barW) / fixedW, 0.0f, 1.0f) : 1.0f;
+    float x = g.textX;
+    for (std::size_t c = 0; c < kHeadroomAuditColumns; ++c) {
+        g.colX[c] = x;
+        g.colW[c] = (c == kHeadroomAuditBarColumn) ? std::min(barW, g.textW) : kHeadroomAuditColumnW[c] * scale;
+        x += g.colW[c];
+    }
+    const float rowW = std::min(x - g.textX, g.textW);
+    g.header = Rect{ g.textX, headerY, rowW, kLine };
+    for (std::size_t r = 0; r < kHeadroomAuditRows; ++r) {
+        g.rows[r] = Rect{ g.textX, headerY + kLine + kRow * static_cast<float>(r), rowW, kRow };
+    }
+    g.progressY = headerY + kLine + kRow * static_cast<float>(kHeadroomAuditRows) + 8.0f;
+    const float stripY = g.progressY + kLine;
+    g.progressBar = Rect{ g.textX, stripY + 4.0f, g.textW, 10.0f };
+    const float cellW = g.textW / static_cast<float>(kHeadroomAuditMaxShells);
+    for (std::size_t i = 0; i < kHeadroomAuditMaxShells; ++i) {
+        g.shells[i] = Rect{ g.textX + cellW * static_cast<float>(i) + 1.0f, stripY, std::max(0.0f, cellW - 2.0f),
+                            22.0f };
+    }
+    g.testSahY = stripY + 22.0f + 8.0f;
+    g.testConstY = g.testSahY + kLine;
+    g.verdictY = g.testConstY + kLine + 6.0f;
+    g.proofY = g.verdictY + 20.0f;
+    return g;
+}
+
+/// Every rect E08 can declare: panel, title, 2 intro lines, header, 4 rows,
+/// progress text, then the progress bar (views) or up to 6 shell cells
+/// (shells), 2 tests, verdict, proof.
+inline constexpr std::size_t kHeadroomAuditOverlayCapacity = 1 + 3 + 1 + kHeadroomAuditRows + 1 +
+                                                             kHeadroomAuditMaxShells + 4;
+static_assert(kHeadroomAuditOverlayCapacity <= kExampleOverlayCapacity);
+
+inline std::size_t HeadroomAuditOverlayRects(const HeadroomAuditLines& lines, const HudLayout& layout,
+                                             std::span<NamedRect> out) noexcept {
     using namespace headroom_audit_overlay;
     RectSink s{out};
-
-    const float left = layout.sceneRect.x + 8.0f;
-    // The width every overlay line is fitted to, and the width of every box
-    // below: the scene column inset by 8 px on each side. The old boxes were
-    // `sceneRect.w - 90` wide, which is 74 px narrower than the width the view
-    // fits the title to -- so a title the view considered fitted could still
-    // declare a rect outside its own box.
-    const float rowW = std::max(10.0f, layout.sceneRect.w - 16.0f);
-    const float rowPitch = 62.0f;
-    float y = layout.sceneRect.y + 10.0f;  // title text starts here (font 15, 15+4=19 tall)
-
-    // The title box: encloses the font-15 text drawn at y.
-    s.box(kTitle, Rect{ left, y, rowW, 24.0f });
-    s.text(kTitle, kTitle, left, y, title.text, 15);
-    y += 30.0f;  // bars start 30px below title top
-
-    // Each bar is a compound row, 40 px tall: the label at +0 (font 12 -> 16),
-    // the nested track at +18 (font 11 -> 15, ending at +33) and the value at
-    // +20 (font 13 -> 17, ending at +37). No two of the three touch, and all
-    // three are inside the row box.
-    const std::size_t barCount = std::min(bars.size(), kHeadroomAuditBarCount);
-    for (std::size_t i = 0; i < barCount; ++i) {
-        s.box(kBarNames[i], Rect{ left, y, rowW, 40.0f });
-        s.text(kBarLabelNames[i], kBarNames[i], left, y, bars[i].label, 12);
-
-        // The value is right-aligned INSIDE the row box. It used to be drawn at
-        // `left + box.w + 8`, i.e. past the box it named -- 80 px of font-13
-        // digits running under the reserved invariant column at 960 px.
-        const float valueW = TextWidthUpperBound(bars[i].value, 13);
-        const float trackSpace = std::max(0.0f, rowW - valueW - 8.0f);
-        const float advance = FontAdvanceUpperBound(kHeadroomAuditTrackFontSize);
-        const std::size_t spaces =
-            std::min(kHeadroomAuditTrackMaxSpaces,
-                     static_cast<std::size_t>(trackSpace / advance));
-        const float trackW = advance * static_cast<float>(spaces);
-        s.text(kBarTrackNames[i], kBarNames[i], left, y + 18.0f,
-               std::string_view(kHeadroomAuditTrackSpaces.data(), spaces),
-               kHeadroomAuditTrackFontSize);
-        s.text(kBarValueNames[i], kBarNames[i], left + trackW + 8.0f, y + 20.0f, bars[i].value,
-               13);
-        y += rowPitch;
-    }
-
-    // Progress box: the bar the view fills from the box's own top-left (14 px)
-    // and the font-13 text 18 px down, ending at +35 inside the 36 px box.
-    s.box(kProgress, Rect{ left, y, rowW, 36.0f });
-    s.text(kProgressText, kProgress, left, y + 18.0f, progress.text, 13);
-    y += 52.0f;
-
-    // Verdict and CSV lines: free-standing fitted lines, the width the view fits
-    // them to is `rowW`.
-    s.text(kVerdict, {}, left, y, verdict.text, 14);
-    y += 26.0f;
-    s.text(kCsv, {}, left, y, csv.text, 13);
-    y += 22.0f;
-
-    // Shell rows (optional).
-    if (shells != nullptr) {
-        const float sceneBottom = layout.sceneRect.y + layout.sceneRect.h;
-        if (y + 20.0f + static_cast<float>(shells->rows.size()) * 18.0f <= sceneBottom) {
-            s.box(kShells,
-                  Rect{ left, y, rowW,
-                        std::min(20.0f + static_cast<float>(shells->rows.size()) * 18.0f,
-                                 sceneBottom - y) });
-            s.text(kShells, kShells, left, y, shells->title, 13);
-            y += 20.0f;
-            const std::size_t count = std::min(shells->rows.size(), kHeadroomAuditMaxShellRows);
-            for (std::size_t i = 0; i < count; ++i) {
-                s.text(kShellRowNames[i], kShells, left, y, shells->rows[i], 13);
-                y += 18.0f;
-            }
+    const HeadroomAuditGeometry g = HeadroomAuditPanel(layout);
+    s.box(kPanel, g.panel);
+    s.text(kTitle, kPanel, g.textX, g.titleY, lines.title, 15);
+    s.text(kIntro, kPanel, g.textX, g.introY, lines.intro, 12);
+    s.text(kIntro2, kPanel, g.textX, g.intro2Y, lines.intro2, 12);
+    s.child(kHeader, kPanel, g.header);
+    for (std::size_t r = 0; r < kHeadroomAuditRows; ++r) s.child(kRowNames[r], kPanel, g.rows[r]);
+    s.text(kProgress, kPanel, g.textX, g.progressY, lines.progress, 13);
+    if (lines.shellCells == 0) {
+        s.child(kProgressBar, kPanel, g.progressBar);
+    } else {
+        for (std::size_t i = 0; i < std::min(lines.shellCells, kHeadroomAuditMaxShells); ++i) {
+            s.child(kShellNames[i], kPanel, g.shells[i]);
         }
     }
-
+    s.text(kTestSah, kPanel, g.textX, g.testSahY, lines.testSah, 13);
+    s.text(kTestConst, kPanel, g.textX, g.testConstY, lines.testConst, 13);
+    s.text(kVerdict, kPanel, g.textX, g.verdictY, lines.verdict, 14);
+    s.text(kProof, kPanel, g.textX, g.proofY, lines.proof, 12);
     return s.count();
 }
 

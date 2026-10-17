@@ -5,7 +5,7 @@ variant under test: **whole-view** (variant A: the cell is the whole view)
 cell rows: 12288, cost rows: 73728, slots: [0, 1, 2, 3, 4, 5]  
 runtime memory (summed bucket memory): 518112 bytes
 
-**Gate:** Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR
+**Gate:** Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its POOLED net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% in at least one workload (best depth level reported, not gated); otherwise a recorded FAIL (exit 4), never an ERROR
 
 ## The flow's recomputation (cells.csv + costs.csv + bucket_table.json)
 

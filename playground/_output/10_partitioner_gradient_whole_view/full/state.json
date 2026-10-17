@@ -1,5 +1,5 @@
 {
-  "fingerprint": "8d361c998c157f2a",
+  "fingerprint": "92f8a28e7989ced3",
   "stages": {
     "collect": {
       "outputs": {
@@ -8,10 +8,10 @@
         "collect_nothing_to_learn": false,
         "collect_exit": 0
       },
-      "seconds": 1874.9,
+      "seconds": 769.8,
       "metrics": {},
-      "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
-      "finished_utc": "2026-10-17T06:53:43+00:00",
+      "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
+      "finished_utc": "2026-10-17T18:36:37+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
@@ -268,10 +268,10 @@
           }
         }
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
-      "finished_utc": "2026-10-17T06:53:44+00:00",
+      "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
+      "finished_utc": "2026-10-17T18:36:37+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
@@ -286,26 +286,26 @@
         "plots_png": true,
         "plots_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots\\gradient_summary.md"
       },
-      "seconds": 14.4,
+      "seconds": 7.1,
       "metrics": {},
-      "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
-      "finished_utc": "2026-10-17T06:53:58+00:00",
+      "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
+      "finished_utc": "2026-10-17T18:36:44+00:00",
       "binaries": []
     },
     "gate1_decision": {
       "outputs": {
         "_decision": {
-          "verdict": "PASS",
-          "passed": 1,
+          "verdict": "FAIL",
+          "passed": 0,
           "total": 2,
           "report": "04_gate1_decision/gate1_summary.md",
-          "detail": "at least 1 workload must satisfy survives >= 1 and rowsComplete >= 1: 1/2 pass; variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; surviving: W_cull; recommended workload W_cull; rules from tournament.json; C++ tournament agreement match"
+          "detail": "at least 1 workload must satisfy pooledNetGainPct >= 1 and rowsComplete >= 1: 0/2 pass; variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; ; rules from tournament.json"
         },
         "gate1_summary": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\04_gate1_decision\\gate1_summary.md",
         "gate1_rules": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\04_gate1_decision\\gate1_rules.json",
         "gate1_rules_source": "tournament.json"
       },
-      "seconds": 1.7,
+      "seconds": 0.5,
       "metrics": {
         "netGainPct_pooled_W_ray": 0.0,
         "netGainPct_pooled_W_cull": 0.836207,
@@ -318,8 +318,8 @@
         "survivingWorkloads": 1,
         "bucketMemoryBytes": 518112
       },
-      "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
-      "finished_utc": "2026-10-17T06:54:00+00:00",
+      "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
+      "finished_utc": "2026-10-17T18:36:44+00:00",
       "binaries": []
     }
   }

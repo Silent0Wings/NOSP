@@ -17,6 +17,7 @@
 #include <sstream>
 #include <string>
 #include <utility>
+#include <vector>
 using nosp::render::example::AuditReferenceRow;
 using nosp::render::example::HeadroomAuditModel;
 using nosp::render::example::InvariantRegistry;
@@ -66,7 +67,8 @@ int main() {
     CHECK(model.ViewCount() == 5000);
     CHECK(model.ShellCount() == 6);
 
-    CHECK(model.StepCount(0) == 5000);
+    // 100 views per step (it was one step per view: 5000 steps, ~42 min).
+    CHECK(model.StepCount(0) == 50);
     CHECK(model.StepCount(1) == 6);
     CHECK(model.LevelCount() == 2);
 
@@ -140,7 +142,45 @@ int main() {
                 model.RunningOracleMean(), model.RunningBestConstantMean(),
                 model.RunningSpatialMedianMean());
 
+    // Every views step accumulates exactly (k + 1) * 100 views.
+    for (const std::size_t k : { std::size_t{ 0 }, std::size_t{ 9 }, std::size_t{ 49 } }) {
+        player.SeekTo(k);
+        CHECK(model.RunningN() == (k + 1) * HeadroomAuditModel::kViewsPerStep);
+        CHECK(model.CanonicalIndexOf(0, k) == static_cast<std::int64_t>((k + 1) * 100 - 1));
+    }
+
     // --- level 1: the distance shells ---------------------------------------
+    // The shells level is a function of its step alone: its snapshot is the
+    // same whether the views level was walked first or not (it used to inherit
+    // the per-view sums, and started at 0 views / "gain 100 %" on its own).
+    std::vector<std::string> shellsAfterViews;
+    player.SetLevel(1);
+    for (std::size_t s = 0; s < model.StepCount(1); ++s) {
+        player.SeekTo(s);
+        std::ostringstream os;
+        model.WriteSnapshotJson(os);
+        shellsAfterViews.push_back(os.str());
+    }
+    {
+        HeadroomAuditModel fresh;
+        nosp::render::MeshLoadResult freshMesh = nosp::render::LoadBunnyMesh();
+        CHECK(fresh.SetMesh(std::move(freshMesh.mesh), freshMesh.path));
+        InvariantRegistry freshInvariants;
+        fresh.RegisterInvariants(freshInvariants);
+        StepPlayer freshPlayer(fresh);
+        freshPlayer.BindInvariants(freshInvariants);
+        freshPlayer.Restart();
+        freshPlayer.SetLevel(1);
+        std::size_t differ = 0;
+        for (std::size_t s = 0; s < fresh.StepCount(1); ++s) {
+            freshPlayer.SeekTo(s);
+            std::ostringstream os;
+            fresh.WriteSnapshotJson(os);
+            if (s >= shellsAfterViews.size() || os.str() != shellsAfterViews[s]) ++differ;
+            CHECK(freshInvariants.AllPass());
+        }
+        CHECK(differ == 0);
+    }
     player.SetLevel(1);
     CHECK(player.Level() == 1);
     CHECK(player.StepCount() == 6);
@@ -158,15 +198,17 @@ int main() {
     std::ostringstream a;
     std::ostringstream b;
     model.WriteSnapshotJson(a);
-    player.SeekTo(4096);
+    player.SeekTo(41);
     player.SeekTo(17);
     model.WriteSnapshotJson(b);
     CHECK(a.str() == b.str());
 
     // --- pinned P/F/A (plan §3.3) ------------------------------------------
-    // Three invariants (prefix means, full-audit reach, verdict) are n/a on
-    // every non-final accumulated step (15000 across the two levels); the rest
-    // evaluate green.
+    // 56 steps x 6 invariants = 336. Views level (50 steps): 3 always green
+    // (150); the prefix check passes at 1000..4000 views (4) and is n/a on the
+    // other 46; the full-audit and verdict checks pass at the last step (1 + 1)
+    // and are n/a on 49 + 49. Shells level (6 steps): 3 green (18), the 3
+    // per-view checks n/a (18). Pass 174, n/a 162.
     std::size_t pass = 0;
     std::size_t na = 0;
     for (std::uint32_t level = 0; level < model.LevelCount(); ++level) {
@@ -180,8 +222,8 @@ int main() {
             }
         }
     }
-    CHECK(pass == 15036);
-    CHECK(na == 15000);
+    CHECK(pass == 174);
+    CHECK(na == 162);
 
     std::printf("headroom_audit_model: %d checks, %d failures, %zu view steps walked\n",
                 g_checks, g_failures, steps);
@@ -199,7 +241,7 @@ int main() {
         std::ostringstream err;
         const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
         CHECK(rc == ExampleShell::kExitOk);
-        CHECK(out.str().find("VERIFY OK (5006 steps, 30036 checks: 15036 pass, 0 red, 15000 n/a, 2 level(s))") != std::string::npos);
+        CHECK(out.str().find("VERIFY OK (56 steps, 336 checks: 174 pass, 0 red, 162 n/a, 2 level(s))") != std::string::npos);
     }
     return (g_failures == 0) ? 0 : 1;
 }

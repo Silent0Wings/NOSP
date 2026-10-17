@@ -1,9 +1,9 @@
 {
   "idea": "10_partitioner_gradient_whole_view",
-  "verdict": "PASS",
-  "exit_code": 0,
-  "gate": "Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR",
-  "passed": 1,
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its POOLED net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% in at least one workload (best depth level reported, not gated); otherwise a recorded FAIL (exit 4), never an ERROR",
+  "passed": 0,
   "total": 2,
   "key_metrics": {
     "netGainPct_pooled_W_ray": 0.0,
@@ -20,12 +20,12 @@
   "mode": "full",
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
   "report": "04_gate1_decision/gate1_summary.md",
-  "detail": "at least 1 workload must satisfy survives >= 1 and rowsComplete >= 1: 1/2 pass; variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; surviving: W_cull; recommended workload W_cull; rules from tournament.json; C++ tournament agreement match",
-  "finished_utc": "2026-10-17T06:54:00+00:00",
+  "detail": "at least 1 workload must satisfy pooledNetGainPct >= 1 and rowsComplete >= 1: 0/2 pass; variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; ; rules from tournament.json",
+  "finished_utc": "2026-10-17T18:36:44+00:00",
   "provenance": {
-    "flow_sha256": "91de39ddae1d8c3d9a81a7ebb5f7f12ec2bd71591bede7bb7defe73f4e4a0fda",
+    "flow_sha256": "1f2e4d785e237ec34e371a22843edd08a1f23b7328529a4cdbe908c26522d7be",
     "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "14c2fecc30b99f4f11eec3694c0b1f7f6fde22aa",
+    "git_commit": "efcb109924596db277f76ac0ab4d1b33d51deac3",
     "git_dirty": true,
     "binaries": [
       {
@@ -43,26 +43,26 @@
       {
         "name": "collect",
         "status": "ran",
-        "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
-        "finished_utc": "2026-10-17T06:53:43+00:00"
+        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
+        "finished_utc": "2026-10-17T18:36:37+00:00"
       },
       {
         "name": "tournament",
         "status": "ran",
-        "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
-        "finished_utc": "2026-10-17T06:53:44+00:00"
+        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
+        "finished_utc": "2026-10-17T18:36:37+00:00"
       },
       {
         "name": "plots",
         "status": "ran",
-        "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
-        "finished_utc": "2026-10-17T06:53:58+00:00"
+        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
+        "finished_utc": "2026-10-17T18:36:44+00:00"
       },
       {
         "name": "gate1_decision",
         "status": "ran",
-        "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
-        "finished_utc": "2026-10-17T06:54:00+00:00"
+        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
+        "finished_utc": "2026-10-17T18:36:44+00:00"
       }
     ],
     "gate_spec": {
@@ -70,9 +70,9 @@
       "unit": "workload",
       "criteria": [
         {
-          "metric": "survives",
+          "metric": "pooledNetGainPct",
           "op": ">=",
-          "threshold": 1
+          "threshold": 1.0
         },
         {
           "metric": "rowsComplete",
@@ -80,7 +80,7 @@
           "threshold": 1
         }
       ],
-      "quantifier_phrase": "in at least one workload",
+      "quantifier_phrase": "in at least one workload (best depth level reported, not gated);",
       "at_least": 1,
       "required_units": [],
       "min_units": 2,
@@ -90,7 +90,7 @@
       "min_views_full": 256,
       "min_seeds_full": 1,
       "notes": "",
-      "describe": "at least 1 workload: survives >= 1 and rowsComplete >= 1"
+      "describe": "at least 1 workload: pooledNetGainPct >= 1 and rowsComplete >= 1"
     },
     "units": {
       "views": null,

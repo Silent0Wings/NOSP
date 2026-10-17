@@ -9,13 +9,19 @@
 // accumulated view at a time, so the view can grow the per-view bars, the
 // running means and the verdict line.
 //
-// STEP LEVELS
-//   * level 0 "per-view": one step per view of the canonical bunny dataset
-//     (5000 views). This is the level `--verify` walks.
-//   * level 1 "per-distance-shell": one step per real camera-distance shell
+// STEP LEVELS (reworked 2026-10-17 for the owner's visual confirmation)
+//   * level 1/2 "views": one step per `kViewsPerStep` (100) views of the
+//     canonical bunny dataset (5000 views = 50 steps). It used to be one step
+//     per view: 5000 steps, ~42 minutes at the default delay before the verdict
+//     appeared. The prefix checkpoints (1000..4000) are multiples of 100, so every
+//     cross-check still lands on a step.
+//   * level 2/2 "distance shells": one step per real camera-distance shell
 //     (`radius_sweep/shell_<s>x.nospds`, 6 shells, 1000 views each). This is the
 //     "per distance shell where supported" part of the plan: the shell datasets
-//     exist, so they are used; nothing is synthesised.
+//     exist, so they are used; nothing is synthesised. Its state is a function of
+//     the step alone: it used to inherit the per-view sums left by whatever was
+//     walked before (empty when started on this level: bars at 0 and "oracle gain
+//     vs SAH 100 %"); the per-view checks are now n/a on this level.
 //
 // GROUND TRUTH (plan HTP row `e08_matches_audit_csv`)
 //   `.ignore/benchmark_results/headroom_audit_bunny.csv` is the reference output
@@ -101,6 +107,8 @@ public:
     static constexpr std::uint32_t kLevelPerView = 0;
     static constexpr std::uint32_t kLevelPerShell = 1;
     static constexpr std::uint32_t kLevelCount = 2;
+    /// Views accumulated per level-1 step.
+    static constexpr std::size_t kViewsPerStep = 100;
 
     /// The plan's ground-truth CSV for the canonical bunny dataset.
     static constexpr const char* kCanonicalReferenceCsv =
@@ -136,6 +144,11 @@ public:
     [[nodiscard]] std::size_t CurrentView() const noexcept { return view_; }   ///< last applied view
     [[nodiscard]] std::size_t AppliedViews() const noexcept { return viewsApplied_; }
     [[nodiscard]] std::size_t CurrentShell() const noexcept { return shellIndex_; }
+    [[nodiscard]] std::uint32_t CurrentLevel() const noexcept { return level_; }
+    /// The dataset's file name without directory or extension (e.g.
+    /// "bunny_dataset_5000"): every verdict on screen names it, because the
+    /// verdict is about THIS dataset, not about the technique in general.
+    [[nodiscard]] std::string DatasetName() const;
 
     [[nodiscard]] const nosp::spatial::AuditReport& FullReport() const noexcept {
         return fullReport_;

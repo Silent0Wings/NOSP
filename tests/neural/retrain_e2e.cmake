@@ -34,7 +34,7 @@ execute_process(COMMAND "${E2E}" --good "${OUT}/good.onnx" --bad "${OUT}/bad.onn
                         --python "${PY}" --trainer "${REPO}/tools/training/train_model1.py" --work "${OUT}/work"
                         --report "${OUT}/report.md"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_QUIET)
-string(REGEX MATCHALL "(healthy|injected|recovered):[^\n]*" lines "${out}")
+string(REGEX MATCHALL "(healthy|injected|recovered|held-out [a-z_]+):[^\n]*" lines "${out}")
 foreach(l IN LISTS lines)
     message(STATUS "${l}")
 endforeach()
