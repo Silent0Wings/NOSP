@@ -11,6 +11,12 @@ project(NOSP LANGUAGES C CXX)
 # only on Windows system DLLs (plus onnxruntime.dll, an imported target).
 if(MINGW)
     add_link_options(-static)
+    # Reproducible binaries (found 2026-10-17): the MinGW linker writes the link
+    # time into every PE header (TimeDateStamp), so relinking UNCHANGED objects
+    # changed the sha256 -- and the playground integrity check (which records
+    # tool sha256s) voided verdicts on every relink. No timestamp -> identical
+    # objects link to identical bytes.
+    add_link_options(-Wl,--no-insert-timestamp)
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
