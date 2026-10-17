@@ -4,13 +4,13 @@
 
 | Input | Value |
 |---|---|
-| dataset | `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\elongated_diagonal_v20_r16_seed1337.nospds` |
+| dataset | `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\elongated_diagonal_v20_r16_seed1337.nospds` |
 | dataset SHA-256 | `c2759c63d5653f4b7a30b3549803455cf73a6ff4986d97364a8906dae7118d34` |
 | records | 20 (schema v2, CRC32 0x1B3BD884) |
 | scene source | file |
 | mesh SHA-256 | `27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419` |
 | triangles | 260 |
-| command | `nosp_headroom_audit --dataset C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\elongated_diagonal_v20_r16_seed1337.nospds --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\17_cross_mesh_generalization\quick\03_audit\audit_elongated_diagonal --min-headroom-pct 1.000 --seed 1337` |
+| command | `nosp_headroom_audit --dataset C:\Users\silent\Github\NOSP-\playground\_cache\datasets\elongated_diagonal_v20_r16_seed1337.nospds --out C:\Users\silent\Github\NOSP-\playground\_output\17_cross_mesh_generalization\quick\03_audit\audit_elongated_diagonal --min-headroom-pct 1.000 --seed 1337` |
 
 ## Verdict: LEARNABLE
 

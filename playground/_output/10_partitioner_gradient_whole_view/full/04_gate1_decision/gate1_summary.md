@@ -2,8 +2,8 @@
 
 collection: `C:\Users\silent\Github\NOSP-\playground\_output\10_partitioner_gradient_whole_view\full\01_collect\whole-view_both`  
 variant under test: **whole-view** (variant A: the cell is the whole view)  
-cell rows: 12288, cost rows: 49152, slots: [0, 1, 2, 3]  
-runtime memory (summed bucket memory): 314608 bytes
+cell rows: 12288, cost rows: 73728, slots: [0, 1, 2, 3, 4, 5]  
+runtime memory (summed bucket memory): 518112 bytes
 
 **Gate:** Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR
 
@@ -58,6 +58,8 @@ The same five rules, recomputed by the flow:
 | 1 | 3 | flatbvh-sah-leaf4 | - | ? |
 | 2 | 3 | flatbvh-sah-leaf8 | - | ? |
 | 3 | 3 | flatbvh-sah-leaf16 | - | ? |
+| 4 | 8 | pca-oriented | - | ? |
+| 5 | 8 | pca-oriented | - | ? |
 
 ## Agreement with the C++ tournament: match
 - pairs: 32

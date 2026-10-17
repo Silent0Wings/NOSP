@@ -10,6 +10,8 @@
 | 1 | 3 | flatbvh-sah-leaf4 | - | ? |
 | 2 | 3 | flatbvh-sah-leaf8 | - | ? |
 | 3 | 3 | flatbvh-sah-leaf16 | - | ? |
+| 4 | 8 | pca-oriented | - | ? |
+| 5 | 8 | pca-oriented | - | ? |
 
 | workload | level | cell | cells | winning slots (share) | ties | mean margin % |
 |---|---:|---:|---:|---|---:|---:|
@@ -26,6 +28,6 @@
 | W_ray | 4 | 0 | 1024 | x_01 100.0% | 0 | 2.1084 |
 | W_ray | 5 | 0 | 1024 | x_01 100.0% | 8 | 0.7110 |
 
-- slot table notes: slot 0: no per-slot memory column found; slot 1: no per-slot memory column found; slot 2: no per-slot memory column found; slot 3: no per-slot memory column found
+- slot table notes: slot 0: no per-slot memory column found; slot 1: no per-slot memory column found; slot 2: no per-slot memory column found; slot 3: no per-slot memory column found; slot 4: no per-slot memory column found; slot 5: no per-slot memory column found
 - geometry: cells.csv posX/posY/posZ (look direction towards the sampled-position centroid)
 - degradations: none

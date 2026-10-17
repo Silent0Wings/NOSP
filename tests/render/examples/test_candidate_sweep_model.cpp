@@ -150,19 +150,36 @@ int main() {
     model.WriteSnapshotJson(b);
     CHECK(a.str() == b.str());
 
-    // --- narration is populated and names the unavailable feature -----------
+    // --- narration is populated and names the swept families ---------------
     nosp::render::example::NarrationSink narration;
     player.Narrate(narration);
     CHECK(narration.LineCount() > 0);
     CHECK(!narration.Truncated());
-    bool namesUnavailable = false;
+    bool namesFamilies = false;
+    bool claimsUnavailable = false;
     for (std::size_t i = 0; i < narration.LineCount(); ++i) {
+        if (narration.Line(i).find("axis + view_depth (registry default)") !=
+            std::string_view::npos) {
+            namesFamilies = true;
+        }
+        // The registry landed: E04 must never again claim it is missing.
         if (narration.Line(i).find("unavailable: split-family-registry") !=
             std::string_view::npos) {
-            namesUnavailable = true;
+            claimsUnavailable = true;
         }
     }
-    CHECK(namesUnavailable);
+    CHECK(namesFamilies);
+    CHECK(!claimsUnavailable);
+
+    // --- every scored plane is the registry's plane (all 16 poses) ----------
+    // The walk above visited every pose, so the cross-check has run on each.
+    CHECK(model.RegistryCandidateCount() == CandidateSweepModel::kCandidatesPerPose);
+    CHECK(model.RegistryPlanesCompared() ==
+          CandidateSweepModel::kCandidatesPerPose * model.PoseCount());
+    CHECK(model.RegistryPlaneMismatches() == 0u);
+    std::printf("  registry cross-check: %zu planes compared over %zu poses, %zu differ\n",
+                model.RegistryPlanesCompared(), model.PoseCount(),
+                model.RegistryPlaneMismatches());
 
     std::printf("candidate_sweep_model: %d checks, %d failures, %zu level-0 steps walked\n",
                 g_checks, g_failures, steps0);

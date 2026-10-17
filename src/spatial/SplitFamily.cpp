@@ -93,12 +93,18 @@ void AxisFamily::Generate(const FamilyContext& ctx, std::span<FamilyCandidate> o
     const std::uint32_t total = CandidateCount();
     if (out.size() < total) return;
 
-    const float dt = 1.0f / static_cast<float>(stepCount_);
     std::size_t idx = 0;
 
     for (int axis = 0; axis < 3; ++axis) {
         for (std::uint32_t step = 0; step <= stepCount_; ++step) {
-            const float offset = static_cast<float>(step) * dt;
+            // Divide, exactly as OptimalSliceEvaluator::GenerateCandidateGrid
+            // does: the evaluator scores THESE planes but reports the grid's
+            // offsets, so the two must be bit-identical. `step * (1/stepCount)`
+            // differed by one float step on 35 of 153 offsets (found 2026-10-17
+            // by E04's registry check).
+            const float offset = (stepCount_ > 0)
+                                     ? static_cast<float>(step) / static_cast<float>(stepCount_)
+                                     : 0.5f;
             out[idx].plane = SplitPlane::AxisAligned(axis, ctx.sceneBounds, offset);
             out[idx].params = { static_cast<float>(axis), offset, 0.0f, 0.0f };
             out[idx].degenerate = false;

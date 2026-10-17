@@ -30,8 +30,8 @@
 | **attcs/Octree (OrthoTree)** | [attcs/Octree](https://github.com/attcs/Octree.git) | `external/Octree` | Git clone (`--depth 1`) / zip | `master` | Modern C++20 $N$-dimensional OrthoTree, Octree, Quadtree, loose BVH, and Morton indexing. | MIT |
 | **madmann91/bvh** | [madmann91/bvh](https://github.com/madmann91/bvh.git) | `external/bvh` | Git clone (`--depth 1`) | `master` | High-performance C++20 Bounding Volume Hierarchy with binned Surface Area Heuristic (SAH). | MIT |
 | **queelius/sparse_spatial_hash** | [queelius/sparse_spatial_hash](https://github.com/queelius/sparse_spatial_hash.git) | `external/sparse_spatial_hash` | Git clone (`--depth 1`) | `master` | C++20 header-only sparse spatial hashing library for $\mathcal{O}(1)$ uniform grid subdivision. | MIT |
-| **tinybvh** | [jbikker/tinybvh](https://github.com/jbikker/tinybvh) | `external/tinybvh` | Single header vendored | `main` | Single-header BVH builder (binned SAH, SBVH, wide BVHs / CWBVH) for ray-tracing benchmarks. | Apache 2.0 |
-| **Raylib** | [raysan5/raylib](https://github.com/raysan5/raylib.git) | `external/raylib` | Extracted from `raylib-master.zip` / FetchContent | `v5.5` (master) | Core engine: windowing, OpenGL 3.3, camera rig, instanced rendering, telemetry overlay. | zlib/libpng |
+| **tinybvh** | [jbikker/tinybvh](https://github.com/jbikker/tinybvh) | `external/tinybvh` | 6 headers vendored 2026-10-16 (`tiny_bvh.h` + base / x86 / arm headers; see `external/tinybvh/VENDOR.md` for per-file sha256). Until 2026-10-16 this folder held a 243-line stand-in, not this library. | `1.9.0`, commit `bfd3e819` (2026-09-29) | BVH builder (binned SAH, SBVH) used by `TinyBVHIndex` and `nosp_tinybvh_compare`; the implementation is compiled once in `src/spatial/TinyBVHImpl.cpp`. | MIT |
+| **Raylib** | [raysan5/raylib](https://github.com/raysan5/raylib.git) | `external/raylib` | Extracted from `raylib-master.zip` / FetchContent | master, `RAYLIB_VERSION "6.1-dev"` (read from `external/raylib/src/raylib.h` 2026-10-16; this row said `v5.5` before) | Core engine: windowing, OpenGL 3.3, camera rig, instanced rendering, telemetry overlay. | zlib/libpng |
 | **Microsoft ONNX Runtime C++** | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | `external/onnxruntime` | Downloaded prebuilt x64 zip | `v1.30.0` | Real-time C++ neural inference runtime (`onnxruntime_cxx_api.h`) for Model 1 and Model 2. | MIT |
 | **nlohmann/json** | [nlohmann/json](https://github.com/nlohmann/json) | `external/nlohmann` | Single header vendored (`json.hpp`) | `v3.11.x` | JSON serialization and deserialization for metrics, benchmark outputs, and configs. | MIT |
 | **Stanford Bunny** | [graphics.stanford.edu/~mdfisher](https://graphics.stanford.edu/~mdfisher/Data/Meshes/bunny.obj) | `external/3d/bunny.obj.txt` | Downloaded & SHA-256 verified | Canonical asset | Canonical target 3D test mesh (2,503 vertices, 4,968 triangles). | Academic / Research |
@@ -48,6 +48,12 @@ The following dependencies are fetched dynamically by CMake when corresponding f
 | **Google Benchmark** | [google/benchmark](https://github.com/google/benchmark.git) | `benchmark::benchmark` | `NOSP_BUILD_BENCHMARKS=ON` | Headless microbenchmark runner for isolating `Build`, `Update`, and `Query` latencies. |
 
 ---
+
+## 3a. Windows headers next to raylib (known clash)
+
+`<windows.h>` declares `Rectangle`, `CloseWindow`, `ShowCursor`, ... which collide with raylib's own names, so a translation unit that includes both fails to compile. Two patterns are used in this repo:
+- **Only the file / process API is needed:** define `WIN32_LEAN_AND_MEAN`, `NOMINMAX`, `NOGDI` and `NOUSER` before `#include <windows.h>` (`src/neural/ModelHotReload.cpp`, `src/neural/ProcessLauncher.cpp`).
+- **A third-party header pulls in `<windows.h>` itself** (tinybvh): compile it in a translation unit that includes no raylib header (`src/spatial/TinyBVHImpl.cpp`), and include only its interface elsewhere.
 
 ## 4. Setup Automation
 

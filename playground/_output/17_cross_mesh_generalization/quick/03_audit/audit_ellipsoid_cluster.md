@@ -4,13 +4,13 @@
 
 | Input | Value |
 |---|---|
-| dataset | `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\ellipsoid_cluster_v20_r16_seed1337.nospds` |
+| dataset | `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\ellipsoid_cluster_v20_r16_seed1337.nospds` |
 | dataset SHA-256 | `9960d26891738919d3850675375efae1cfd4f9224dfd0cd921f6df30683a30fb` |
 | records | 20 (schema v2, CRC32 0x70D1C8DE) |
 | scene source | file |
-| mesh SHA-256 | `df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d` |
+| mesh SHA-256 | `8d669b54ff19fead7371cda07939df13ff26ad566eaee1dc2465f4dc0c254479` |
 | triangles | 720 |
-| command | `nosp_headroom_audit --dataset C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\ellipsoid_cluster_v20_r16_seed1337.nospds --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\17_cross_mesh_generalization\quick\03_audit\audit_ellipsoid_cluster --min-headroom-pct 1.000 --seed 1337` |
+| command | `nosp_headroom_audit --dataset C:\Users\silent\Github\NOSP-\playground\_cache\datasets\ellipsoid_cluster_v20_r16_seed1337.nospds --out C:\Users\silent\Github\NOSP-\playground\_output\17_cross_mesh_generalization\quick\03_audit\audit_ellipsoid_cluster --min-headroom-pct 1.000 --seed 1337` |
 
 ## Verdict: LEARNABLE
 

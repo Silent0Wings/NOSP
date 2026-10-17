@@ -7,8 +7,11 @@
 // candidate, the cost curve growing point by point against the SAH reference
 // line, and the current best candidate marked.
 //
-// `split-family-registry` has not landed, so the example states
-// "unavailable: split-family-registry" and draws NO substitute family.
+// The 172 candidates are the split-family registry's DEFAULT families, axis
+// (153) and view-depth (19); an invariant checks every plane bit-for-bit against
+// `SplitFamilyRegistry::CreateDefault`. The registry's other families
+// (camera_frame, free_oriented, pca) are shown in E07. (Until 2026-10-16 this
+// example claimed the registry was "unavailable", long after it had landed.)
 
 #include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/OverlayLayout.hpp"
@@ -33,6 +36,7 @@ using nosp::render::example::CandidateSweepLines;
 using nosp::render::example::CandidateSweepModel;
 using nosp::render::example::CandidateSweepOverlayRects;
 using nosp::render::example::ClampInto;
+using nosp::render::example::kCandidateSweepResultW;
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawChildBoxes;
 using nosp::render::example::DrawPlaneQuad;
@@ -74,8 +78,6 @@ namespace {
 constexpr float kCurveWidth = 420.0f;
 constexpr float kCurveHeight = 150.0f;
 constexpr float kCurveLabelRow = 16.0f;
-/// The unavailable panel's declared width (`e04.unavailable`).
-constexpr float kUnavailableWidth = 420.0f;
 /// Breathing room a panel leaves on each side of its text.
 constexpr float kPanelTextInset = 8.0f;
 
@@ -83,28 +85,53 @@ constexpr float kPanelTextInset = 8.0f;
 // declares, so growing one without the other is a compile error.
 static_assert(kCurveHeight + kCurveLabelRow == 166.0f,
               "e04.cost-curve is declared 420x166 in OverlayLayout.hpp");
+static_assert(kCurveLabelRow == nosp::render::example::kCandidateSweepLabelRow,
+              "the section labels sit under the same label row");
+// The cost curve's family sections (OverlayLayout.hpp) must be the model's layout.
+static_assert(nosp::render::example::kCandidateSweepCandidates ==
+              CandidateSweepModel::kCandidatesPerPose);
+static_assert(nosp::render::example::kCandidateSweepSectionStart[1] ==
+              CandidateSweepModel::kGridSteps + 1u);
+static_assert(nosp::render::example::kCandidateSweepSectionStart[2] ==
+              2u * (CandidateSweepModel::kGridSteps + 1u));
+static_assert(nosp::render::example::kCandidateSweepSectionStart[3] ==
+              CandidateSweepModel::kAxisCandidates);
 
-// The three overlay literals. They are constants rather than inline literals in
-// the draw helpers because each one must be FITTED before its rect is declared,
-// and the drawn string has to be the fitted one.
+// The banner literal is a constant rather than an inline literal because it must
+// be FITTED before its rect is declared, and the drawn string has to be the
+// fitted one.
 constexpr std::string_view kGuardBanner =
     "guard rejected: +infinity (child below the 5% balance threshold)";
-constexpr std::string_view kUnavailableTitle = "unavailable: split-family-registry";
-constexpr std::string_view kUnavailableDetail = "no substitute family is drawn or scored";
 
-/// The vertical scale of the cost curve: the largest finite cost seen so far,
-/// never below the SAH reference, so the SAH line stays on screen. One function
-/// for the curve AND for the label, because the label's measured extent is part
-/// of the overlay geometry and must therefore be known before the label's rect is
-/// declared (an O(candidates) scan of a handful of floats, no allocation).
-[[nodiscard]] float CurveScale(const CandidateSweepModel& model) {
+/// The vertical range of the cost curve: the smallest and largest finite cost
+/// seen so far, widened to include the SAH reference so its line stays on
+/// screen. The axis used to run from 0 to the maximum, which squeezed costs of
+/// ~35.7k..39k into the top tenth of the plot and hid where the minimum was.
+/// One function for the curve AND the label (the label's extent is part of the
+/// overlay geometry, so it is known before the rect is declared); an
+/// O(candidates) scan of a handful of floats, no allocation.
+struct CostRange {
+    float lo = 0.0f;
+    float hi = 1.0f;
+};
+
+[[nodiscard]] CostRange CurveRange(const CandidateSweepModel& model) {
     const std::size_t applied = model.AppliedCandidates();
-    float maxCost = std::max(model.SahCost(), 0.0f);
+    CostRange r{ model.SahCost(), model.SahCost() };
     for (std::size_t c = 0; c < applied; ++c) {
         const float cost = model.CandidateCost(c);
-        if (std::isfinite(cost) && cost > maxCost) maxCost = cost;
+        if (!std::isfinite(cost)) continue;
+        r.lo = std::min(r.lo, cost);
+        r.hi = std::max(r.hi, cost);
     }
-    return (maxCost > 0.0f) ? maxCost : 1.0f;
+    if (!std::isfinite(r.lo) || !std::isfinite(r.hi)) return CostRange{};
+    if (r.hi - r.lo < 1e-3f * std::max(1.0f, std::fabs(r.hi))) {
+        // A flat range (one point, or every cost equal): give it some height.
+        const float pad = std::max(1.0f, 0.01f * std::fabs(r.hi));
+        r.lo -= pad;
+        r.hi += pad;
+    }
+    return r;
 }
 
 /// Draw the running cost curve against the SAH reference line. Pure drawing:
@@ -121,42 +148,55 @@ void DrawCostCurve(const CandidateSweepModel& model, Rectangle area, const Rect&
     const std::size_t total = CandidateSweepModel::kCandidatesPerPose;
     if (applied == 0) return;
 
-    const float maxCost = CurveScale(model);
+    const CostRange range = CurveRange(model);
 
+    // The plot body leaves a 10 px strip at the bottom for the rejected marks,
+    // so a rejected candidate is never confused with a low (good) cost.
+    constexpr float kRejectStrip = 10.0f;
     const float x0 = area.x + 4.0f;
     const float y0 = area.y + 4.0f;
     const float w = area.width - 8.0f;
-    const float h = area.height - 8.0f;
+    const float h = std::max(1.0f, area.height - 8.0f - kRejectStrip);
+    const float floorY = y0 + h + kRejectStrip * 0.5f;
 
+    const auto xFor = [&](std::size_t index) {
+        return x0 + static_cast<float>(index) / static_cast<float>(total - 1) * w;
+    };
     const auto pointFor = [&](std::size_t index, float cost) {
-        const float fx = static_cast<float>(index) / static_cast<float>(total - 1);
-        const float fy = std::clamp(cost / maxCost, 0.0f, 1.0f);
-        return Vector2{ x0 + fx * w, y0 + (1.0f - fy) * h };
+        const float fy = std::clamp((cost - range.lo) / (range.hi - range.lo), 0.0f, 1.0f);
+        return Vector2{ xFor(index), y0 + (1.0f - fy) * h };
     };
 
-    // SAH reference line.
-    const float sahY = y0 + (1.0f - std::clamp(model.SahCost() / maxCost, 0.0f, 1.0f)) * h;
+    // Faint dividers between the family sections (X | Y | Z | depth), halfway
+    // between the last candidate of one family and the first of the next.
+    for (std::size_t i = 1; i < nosp::render::example::kCandidateSweepSectionStart.size(); ++i) {
+        const std::size_t start = nosp::render::example::kCandidateSweepSectionStart[i];
+        const float x = 0.5f * (xFor(start - 1) + xFor(start));
+        DrawLine(static_cast<int>(x), static_cast<int>(y0), static_cast<int>(x),
+                 static_cast<int>(y0 + h + kRejectStrip), Color{ 90, 100, 120, 160 });
+    }
+
+    // SAH reference line (inside the range by construction).
+    const float sahY = pointFor(0, model.SahCost()).y;
     DrawLine(static_cast<int>(x0), static_cast<int>(sahY), static_cast<int>(x0 + w),
              static_cast<int>(sahY), Color{ 255, 226, 120, 200 });
 
-    // The curve, point by point. Rejected candidates are drawn on the floor in
-    // red, because their cost is +infinity.
+    // The curve, point by point, joining consecutive valid candidates only. A
+    // rejected candidate (cost +infinity) is a short red tick in the bottom
+    // strip and breaks the line, instead of a stroke down to the floor.
     Vector2 previous{};
     bool havePrevious = false;
     for (std::size_t c = 0; c < applied; ++c) {
         const float cost = model.CandidateCost(c);
-        const bool rejected = model.CandidateGuardRejected(c);
-        Vector2 p{};
-        if (rejected || !std::isfinite(cost)) {
-            const float fx = static_cast<float>(c) / static_cast<float>(total - 1);
-            p = Vector2{ x0 + fx * w, y0 + h - 4.0f };
-        } else {
-            p = pointFor(c, cost);
+        if (model.CandidateGuardRejected(c) || !std::isfinite(cost)) {
+            const float x = xFor(c);
+            DrawLineV(Vector2{ x, floorY - 4.0f }, Vector2{ x, floorY + 4.0f },
+                      Color{ 240, 90, 90, 220 });
+            havePrevious = false;
+            continue;
         }
-        if (havePrevious) {
-            const Color line = rejected ? Color{ 240, 90, 90, 180 } : Color{ 120, 200, 255, 230 };
-            DrawLineV(previous, p, line);
-        }
+        const Vector2 p = pointFor(c, cost);
+        if (havePrevious) DrawLineV(previous, p, Color{ 120, 200, 255, 230 });
         previous = p;
         havePrevious = true;
     }
@@ -178,20 +218,6 @@ void DrawCostCurve(const CandidateSweepModel& model, Rectangle area, const Rect&
     // it always did: the panel is drawn, the curve and its label are not.)
     DrawText(label.data(), static_cast<int>(labelRect.x), static_cast<int>(labelRect.y), 12,
              Color{ 200, 208, 224, 255 });
-}
-
-/// The honest dependency panel: the family registry has not landed, so no
-/// substitute family is drawn in its place. Both lines are the strings the view
-/// fitted to the declared `e04.unavailable` box and drew at the rects it
-/// declared for them.
-void DrawUnavailablePanel(Rectangle area, const Rect& titleRect, std::string_view title,
-                          const Rect& detailRect, std::string_view detail) {
-    DrawRectangleRec(area, Color{ 40, 22, 22, 230 });
-    DrawRectangleLinesEx(area, 1.0f, Color{ 200, 110, 110, 255 });
-    DrawText(title.data(), static_cast<int>(titleRect.x), static_cast<int>(titleRect.y), 14,
-             Color{ 255, 150, 150, 255 });
-    DrawText(detail.data(), static_cast<int>(detailRect.x), static_cast<int>(detailRect.y), 12,
-             Color{ 220, 190, 190, 255 });
 }
 
 class CandidateSweepView final : public IStepView {
@@ -263,6 +289,15 @@ public:
 
         DrawPlaneQuad(currentPlane_, model_->SplitBox(), Color{ 255, 226, 120, 255 }, 2.0f);
 
+        // The best split so far, in green: it jumps to each new best candidate,
+        // so the viewer sees the winner forming while the yellow plane sweeps.
+        // Drawn after (over) the yellow one, so when the current candidate IS
+        // the best, the plane shows green.
+        if (model_->BestSeenValid()) {
+            DrawPlaneQuad(model_->CandidatePlane3(model_->BestSeenIndex()), model_->SplitBox(),
+                          Color{ 90, 255, 140, 255 }, 3.0f);
+        }
+
         // The two child boxes of the axis-aligned candidate (omitted for the
         // oriented view-depth family, whose children are not box-aligned planes).
         if (!model_->CandidateIsDepth(model_->CandidateIndex())) {
@@ -287,7 +322,8 @@ public:
                     break;
             }
             const BoundingBox boxes[2] = { ToBoundingBox(lower), ToBoundingBox(upper) };
-            DrawChildBoxes(std::span<const BoundingBox>(boxes, 2), Color{ 90, 220, 150, 255 });
+            // Blue-grey, not green: green is reserved for the best plane so far.
+            DrawChildBoxes(std::span<const BoundingBox>(boxes, 2), Color{ 140, 160, 200, 200 });
         }
 
         nosp::render::example::DrawFrustumWireframe(camera_, aspect, kNear, kFar,
@@ -322,12 +358,30 @@ public:
         DrawCostCurve(*model_, curveArea, Overlay(candidate_sweep_overlay::kCostCurveLabel),
                       overlayLines_.curveLabel);
 
-        const Rect unavailable = Overlay(candidate_sweep_overlay::kUnavailable);
-        DrawUnavailablePanel(
-            Rectangle{ unavailable.x, unavailable.y, unavailable.w, unavailable.h },
-            Overlay(candidate_sweep_overlay::kUnavailableTitle), overlayLines_.unavailableTitle,
-            Overlay(candidate_sweep_overlay::kUnavailableDetail),
-            overlayLines_.unavailableDetail);
+        // The family section labels, at the rects declared for them.
+        for (std::size_t i = 0; i < candidate_sweep_overlay::kCurveSection.size(); ++i) {
+            const Rect r = Overlay(candidate_sweep_overlay::kCurveSection[i]);
+            DrawText(nosp::render::example::kCandidateSweepSectionLabel[i].data(),
+                     static_cast<int>(r.x), static_cast<int>(r.y), 11, Color{ 150, 160, 180, 220 });
+        }
+
+        // The result panel: best so far while the pose is being swept, the
+        // WINNER (gold) once every candidate of the pose is scored.
+        {
+            const Rect box = Overlay(candidate_sweep_overlay::kResult);
+            const bool done = PoseComplete();
+            const Rectangle area{ box.x, box.y, box.w, box.h };
+            DrawRectangleRec(area, Color{ 16, 30, 22, 235 });
+            DrawRectangleLinesEx(area, done ? 2.0f : 1.0f,
+                                 done ? Color{ 255, 210, 90, 255 } : Color{ 90, 200, 130, 255 });
+            const Rect title = Overlay(candidate_sweep_overlay::kResultTitle);
+            const Rect detail = Overlay(candidate_sweep_overlay::kResultDetail);
+            DrawText(overlayLines_.resultTitle.data(), static_cast<int>(title.x),
+                     static_cast<int>(title.y), 14,
+                     done ? Color{ 255, 220, 110, 255 } : Color{ 130, 255, 170, 255 });
+            DrawText(overlayLines_.resultDetail.data(), static_cast<int>(detail.x),
+                     static_cast<int>(detail.y), 12, Color{ 210, 220, 214, 255 });
+        }
 
         (void)player;
     }
@@ -372,8 +426,13 @@ private:
         const float curveW = std::min(kCurveWidth, std::max(0.0f, br.w));
         const int written = std::snprintf(
             curveLabelRaw_.data(), curveLabelRaw_.size(),
-            "cost curve: %zu/%zu candidates   max %.1f   SAH %.1f", model_->AppliedCandidates(),
-            CandidateSweepModel::kCandidatesPerPose, static_cast<double>(CurveScale(*model_)),
+            // <= ~40 chars: at the 9 px/char bound (font 12) it fits the 404 px
+            // inside the 420 px panel without an ellipsis.
+            "%zu/%zu scored  best %.0f  SAH %.0f",
+            model_->AppliedCandidates(), CandidateSweepModel::kCandidatesPerPose,
+            model_->BestSeenValid()
+                ? static_cast<double>(model_->CandidateCost(model_->BestSeenIndex()))
+                : static_cast<double>(CurveRange(*model_).lo),
             static_cast<double>(model_->SahCost()));
         if (written < 0) curveLabelRaw_[0] = '\0'; // never hand a broken C string on
         lines.curveLabel =
@@ -381,16 +440,64 @@ private:
                     std::max(0.0f, curveW - 2.0f * kPanelTextInset),
                     std::span<char>(curveLabelBuf_.data(), curveLabelBuf_.size()));
 
+        // The result panel, fitted to its clamped width (the same clamp
+        // CandidateSweepOverlayRects applies).
         const Rect scene = Inset(layout_.sceneRect, 8.0f);
-        const float panelW = std::min(kUnavailableWidth, std::max(0.0f, scene.w));
-        const float panelMaxW = std::max(0.0f, panelW - 2.0f * kPanelTextInset);
-        lines.unavailableTitle =
-            FitText(kUnavailableTitle, 14, panelMaxW,
-                    std::span<char>(unavailableTitleBuf_.data(), unavailableTitleBuf_.size()));
-        lines.unavailableDetail =
-            FitText(kUnavailableDetail, 12, panelMaxW,
-                    std::span<char>(unavailableDetailBuf_.data(), unavailableDetailBuf_.size()));
+        const float resultTextW =
+            std::max(0.0f, std::min(kCandidateSweepResultW, scene.w) - 2.0f * kPanelTextInset);
+        FormatResult();
+        lines.resultTitle =
+            FitText(std::string_view(resultTitleRaw_.data()), 14, resultTextW,
+                    std::span<char>(resultTitleBuf_.data(), resultTitleBuf_.size()));
+        lines.resultDetail =
+            FitText(std::string_view(resultDetailRaw_.data()), 12, resultTextW,
+                    std::span<char>(resultDetailBuf_.data(), resultDetailBuf_.size()));
         return lines;
+    }
+
+    /// Every candidate of the current pose has been scored.
+    [[nodiscard]] bool PoseComplete() const {
+        return model_->AppliedCandidates() >= CandidateSweepModel::kCandidatesPerPose;
+    }
+
+    /// "axis X  t = 0.62" / "view-depth  t = 0.715": what the candidate is, in words.
+    [[nodiscard]] static int DescribeCandidate(const CandidateSweepModel& m, std::size_t i,
+                                               char* out, std::size_t n) {
+        if (m.CandidateIsDepth(i)) {
+            return std::snprintf(out, n, "view-depth  t = %.3f",
+                                 static_cast<double>(m.CandidateOffset(i)));
+        }
+        static constexpr char kAxis[3] = { 'X', 'Y', 'Z' };
+        const int axis = std::clamp(m.CandidateAxis(i), 0, 2);
+        return std::snprintf(out, n, "axis %c  t = %.2f", kAxis[axis],
+                             static_cast<double>(m.CandidateOffset(i)));
+    }
+
+    /// Title + detail of the result panel into the raw member buffers. Both stay
+    /// within the panel at the font bounds (title <= 40 chars at 10 px, detail
+    /// <= 44 at 9 px), so nothing is cut at 1280x720.
+    void FormatResult() const {
+        if (!model_->BestSeenValid()) {
+            std::snprintf(resultTitleRaw_.data(), resultTitleRaw_.size(), "best so far: none yet");
+            std::snprintf(resultDetailRaw_.data(), resultDetailRaw_.size(),
+                          "every candidate so far was rejected (+inf)");
+            return;
+        }
+        const std::size_t best = model_->BestSeenIndex();
+        char what[48];
+        if (DescribeCandidate(*model_, best, what, sizeof(what)) < 0) what[0] = '\0';
+        if (PoseComplete()) {
+            std::snprintf(resultTitleRaw_.data(), resultTitleRaw_.size(), "WINNER %zu/%zu: %s",
+                          model_->PoseIndex() + 1, model_->PoseCount(), what);
+        } else {
+            std::snprintf(resultTitleRaw_.data(), resultTitleRaw_.size(), "best so far: %s", what);
+        }
+        const double cost = static_cast<double>(model_->CandidateCost(best));
+        const double sah = static_cast<double>(model_->SahCost());
+        const double pct = (sah > 0.0) ? (sah - cost) / sah * 100.0 : 0.0;
+        std::snprintf(resultDetailRaw_.data(), resultDetailRaw_.size(),
+                      "cost %.0f = %.1f%% %s SAH %.0f  (#%zu)", cost, pct >= 0.0 ? pct : -pct,
+                      pct >= 0.0 ? "below" : "above", sah, best + 1);
     }
 
     /// Fit this frame's lines, then declare the overlay rectangles ONCE. `Draw`
@@ -436,9 +543,11 @@ private:
     /// publish the same geometry; they are scratch, never observable state.
     mutable std::array<char, 128> bannerBuf_{};
     mutable std::array<char, 256> curveLabelRaw_{};
+    mutable std::array<char, 96> resultTitleRaw_{};
+    mutable std::array<char, 96> resultDetailRaw_{};
+    mutable std::array<char, 96> resultTitleBuf_{};
+    mutable std::array<char, 96> resultDetailBuf_{};
     mutable std::array<char, 256> curveLabelBuf_{};
-    mutable std::array<char, 96> unavailableTitleBuf_{};
-    mutable std::array<char, 96> unavailableDetailBuf_{};
     mutable CandidateSweepLines overlayLines_{};
 };
 
@@ -449,7 +558,7 @@ int main(int argc, char** argv) {
     CandidateSweepView view(model);
 
     ExampleShellConfig config{};
-    config.title = "NOSP E04 -- Candidate Sweep (split-family-registry unavailable)";
+    config.title = "NOSP E04 -- Candidate Sweep (axis + view-depth families)";
     config.exampleId = "candidate_sweep";
 
     return ExampleShell::Run(argc, argv, model, view, config, &model);

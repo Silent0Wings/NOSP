@@ -283,6 +283,19 @@ void DrawHelpOverlay(const ShellRuntime& rt, int width, int height, float scale)
     EndScissorMode();
 }
 
+// True when rlgl's accumulated 2D transform is back to identity: every
+// HudScaleScope / rlPushMatrix since BeginDrawing has been balanced.
+bool HudTransformRestored() {
+    const Matrix m = rlGetMatrixTransform();
+    const float actual[16] = { m.m0, m.m1, m.m2,  m.m3,  m.m4,  m.m5,  m.m6,  m.m7,
+                               m.m8, m.m9, m.m10, m.m11, m.m12, m.m13, m.m14, m.m15 };
+    for (int i = 0; i < 16; ++i) {
+        const float identity = (i % 5 == 0) ? 1.0f : 0.0f;
+        if (actual[i] != identity) return false;
+    }
+    return true;
+}
+
 void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
     if (!IsWindowReady()) return;
 
@@ -558,6 +571,7 @@ int RunWindowed(const ShellRuntime& rt) {
     // Help starts CLOSED (snapshot review 2026-10-07): it covered the scene.
     bool showHelp = false;
     bool capturePending = false;
+    bool matrixLeakReported = false;
     std::size_t shownStep = StepPlayer::kNoStep;
     std::uint32_t shownLevel = 0xFFFFFFFFu;
     bool narrationDirty = true;
@@ -636,7 +650,19 @@ int RunWindowed(const ShellRuntime& rt) {
         BeginDrawing();
         ClearBackground(Color{ 22, 24, 30, 255 });
         rt.view->Draw(*rt.model, player, *rt.narration, *rt.invariants);
+        const bool viewLeaked = !HudTransformRestored();
         DrawShellHud(rt, showHelp);
+        const bool shellLeaked = !HudTransformRestored();
+        if ((viewLeaked || shellLeaked) && !matrixLeakReported) {
+            // A HUD pass that leaves rlgl's transform scaled makes every later
+            // 2D draw inherit it (2026-10-16: the shell HUD drew at scale^2).
+            // Reported once; a smoke run fails on it.
+            matrixLeakReported = true;
+            *rt.err << config.exampleId << ": HUD matrix leak after "
+                    << (viewLeaked ? "the view's Draw" : "the shell HUD")
+                    << ": rlgl transform is not identity (unbalanced HudScaleScope / "
+                       "rlPushMatrix?)\n";
+        }
         if (capturePending) {
             capturePending = false;
             if (WriteSnapshot(rt, snapshotJson, snapshotPng)) {
@@ -655,6 +681,7 @@ int RunWindowed(const ShellRuntime& rt) {
     CloseWindow();
 
     if (smoke) {
+        if (matrixLeakReported) return ExampleShell::kExitVerifyFailed;
         *rt.out << "SMOKE OK\n";
         rt.out->flush();
     }

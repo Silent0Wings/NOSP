@@ -303,6 +303,20 @@ function(nosp_add_example target)
                 set_tests_properties(verify_${target} PROPERTIES
                     FIXTURES_REQUIRED "${ARG_VERIFY_FIXTURES}")
             endif()
+            # VERIFY examples are exactly the ExampleShell ones (the only
+            # binaries that take --window). At 2560x1440 the HUD scale is 2, and
+            # the shell fails a smoke run whose view or HUD pass leaves the rlgl
+            # transform scaled (the 2026-10-16 scale^2 bug).
+            add_test(NAME hud_scale_${target}
+                COMMAND ${target} --smoke 30 --window 2560x1440
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            )
+            set_tests_properties(hud_scale_${target} PROPERTIES
+                TIMEOUT 180
+                LABELS "smoke;examples"
+                PASS_REGULAR_EXPRESSION "SMOKE OK"
+                FAIL_REGULAR_EXPRESSION "HUD matrix leak"
+            )
         endif()
     endif()
 endfunction()

@@ -31,11 +31,32 @@
 #include <string>
 #include <vector>
 
-#ifndef NOSP_BUILD_GIT_COMMIT
-#define NOSP_BUILD_GIT_COMMIT "unknown"
-#endif
-
 namespace {
+
+/// The commit the collection RAN at (provenance `build_git_commit`): `git rev-parse
+/// HEAD` in the current directory, or "unknown". Read at run time on purpose
+/// (owner decision 2026-10-17, `unexplained-tool-relinks`): a configure-time
+/// define changed the binary on every commit and voided every playground verdict
+/// that recorded nosp_datagen's sha256.
+std::string RunTimeGitHead() {
+#ifdef _WIN32
+    FILE* pipe = _popen("git rev-parse HEAD 2>nul", "r");
+#else
+    FILE* pipe = popen("git rev-parse HEAD 2>/dev/null", "r");
+#endif
+    if (!pipe) return "unknown";
+    char buf[128] = {};
+    std::string head;
+    if (std::fgets(buf, sizeof(buf), pipe)) head = buf;
+#ifdef _WIN32
+    _pclose(pipe);
+#else
+    pclose(pipe);
+#endif
+    while (!head.empty() && (head.back() == '\n' || head.back() == '\r' || head.back() == ' ')) head.pop_back();
+    if (head.size() != 40 || head.find_first_not_of("0123456789abcdef") != std::string::npos) return "unknown";
+    return head;
+}
 
 void PrintUsage() {
     std::fprintf(stderr,
@@ -548,7 +569,7 @@ int main(int argc, char** argv) {
     cfg.meshPath = mesh.path.empty() ? meshPath : mesh.path;
     cfg.meshSha256 = meshSha;
     cfg.tool = "nosp_datagen";
-    cfg.buildGitCommit = NOSP_BUILD_GIT_COMMIT;
+    cfg.buildGitCommit = RunTimeGitHead();
 
     std::fprintf(stderr,
                  "[datagen] mesh %s\n"

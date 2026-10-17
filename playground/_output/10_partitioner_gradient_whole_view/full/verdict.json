@@ -15,11 +15,87 @@
     "flatShare_pooled_W_ray": 1.0,
     "flatShare_pooled_W_cull": 0.899089,
     "survivingWorkloads": 1,
-    "bucketMemoryBytes": 314608
+    "bucketMemoryBytes": 518112
   },
   "mode": "full",
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
   "report": "04_gate1_decision/gate1_summary.md",
-  "detail": "variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; survives Gate 1 on 1/2 workloads (W_cull), rows complete for both; recommended workload W_cull; rules from tournament.json; C++ tournament agreement match",
-  "finished_utc": "2026-10-09T19:19:24+00:00"
+  "detail": "at least 1 workload must satisfy survives >= 1 and rowsComplete >= 1: 1/2 pass; variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; surviving: W_cull; recommended workload W_cull; rules from tournament.json; C++ tournament agreement match",
+  "finished_utc": "2026-10-17T04:11:10+00:00",
+  "provenance": {
+    "flow_sha256": "91de39ddae1d8c3d9a81a7ebb5f7f12ec2bd71591bede7bb7defe73f4e4a0fda",
+    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
+    "git_commit": "8776b99fe8c7dcfe62026b2d46f30ca9de0155cb",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+        "stage": "collect"
+      },
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+        "stage": "tournament"
+      }
+    ],
+    "stages": [
+      {
+        "name": "collect",
+        "status": "ran",
+        "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
+        "finished_utc": "2026-10-17T04:11:00+00:00"
+      },
+      {
+        "name": "tournament",
+        "status": "ran",
+        "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
+        "finished_utc": "2026-10-17T04:11:00+00:00"
+      },
+      {
+        "name": "plots",
+        "status": "ran",
+        "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
+        "finished_utc": "2026-10-17T04:11:09+00:00"
+      },
+      {
+        "name": "gate1_decision",
+        "status": "ran",
+        "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
+        "finished_utc": "2026-10-17T04:11:10+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "workload",
+      "criteria": [
+        {
+          "metric": "survives",
+          "op": ">=",
+          "threshold": 1
+        },
+        {
+          "metric": "rowsComplete",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "in at least one workload",
+      "at_least": 1,
+      "required_units": [],
+      "min_units": 2,
+      "baseline": "global best single structure (net of dispatch overhead)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "at least 1 workload: survives >= 1 and rowsComplete >= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
 }

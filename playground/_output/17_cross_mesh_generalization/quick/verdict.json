@@ -4,7 +4,7 @@
   "exit_code": 4,
   "gate": "Cross-mesh generalization: mean LOMO eta >= 0.2 across 5 held-out meshes",
   "passed": 0,
-  "total": 5,
+  "total": 1,
   "key_metrics": {
     "lomo_mean_eta": -12.57125029504894,
     "lomo_eta_pooled": -6.634964546394376,
@@ -15,6 +15,88 @@
   "mode": "quick",
   "dataset": null,
   "report": "reports/lomo_summary.md",
-  "detail": "LOMO across 5 meshes: mean_eta=-12.5713, pooled_eta=-6.6350, cost_ratio=1.3201",
-  "finished_utc": "2026-09-29T05:06:36+00:00"
+  "detail": "every run must satisfy mean_lomo_mean_eta >= 0.2 and folds >= 5: 0/1 pass; LOMO across 5 meshes: mean_eta=-12.5713, pooled_eta=-6.6350, cost_ratio=1.3201; folds clearing eta_pooled >= 0.2 and cost_ratio <= 1.05: 0/5",
+  "finished_utc": "2026-10-17T02:45:57+00:00",
+  "provenance": {
+    "flow_sha256": "2a75b640ea6632046e5fd4cb3fa502681c31e79bb1640257a407ce89cab72fff",
+    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
+    "git_commit": "8776b99fe8c7dcfe62026b2d46f30ca9de0155cb",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "9c92bc0b3d7c41b5e1bbf4a7a240ae4ed53abc0009f8a6494bb75ccffd898527",
+        "stage": "datasets"
+      },
+      {
+        "path": "build/bin/nosp_headroom_audit.exe",
+        "sha256": "1f622b48d61cb90a22b46dda993f4b13ff9d8473db6f7af58063c708ae2dca76",
+        "stage": "audit"
+      }
+    ],
+    "stages": [
+      {
+        "name": "assets_and_descriptors",
+        "status": "ran",
+        "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+        "finished_utc": "2026-10-17T02:43:47+00:00"
+      },
+      {
+        "name": "datasets",
+        "status": "ran",
+        "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+        "finished_utc": "2026-10-17T02:43:52+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+        "finished_utc": "2026-10-17T02:43:52+00:00"
+      },
+      {
+        "name": "lomo_eval",
+        "status": "ran",
+        "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+        "finished_utc": "2026-10-17T02:45:57+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+        "finished_utc": "2026-10-17T02:45:57+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "mean_lomo_mean_eta",
+          "op": ">=",
+          "threshold": 0.2
+        },
+        {
+          "metric": "folds",
+          "op": ">=",
+          "threshold": 5
+        }
+      ],
+      "quantifier_phrase": "across 5 held-out meshes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "SAH (eta = 0) and the per-view oracle (eta = 1) on each held-out mesh",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "every run: mean_lomo_mean_eta >= 0.2 and folds >= 5"
+    },
+    "units": {
+      "views": 20,
+      "seeds": null
+    },
+    "predictions": []
+  }
 }

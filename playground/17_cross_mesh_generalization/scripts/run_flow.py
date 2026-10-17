@@ -164,8 +164,9 @@ def lomo_evaluation_stage(name: str = "lomo_eval") -> Stage:
         for b in bundles:
             print(f"  {b.mesh_name:<24}: {len(b.features)} views, 14D conditioned features")
 
+        provenance: List[Dict[str, Any]] = []
         fold_metrics, summary = cmm.run_leave_one_mesh_out(
-            bundles, epochs=p["epochs"], seed=p["seed"]
+            bundles, epochs=p["epochs"], seed=p["seed"], out_dir=ctx.stage_dir, provenance=provenance
         )
 
         ctx.metrics.update({
@@ -179,6 +180,7 @@ def lomo_evaluation_stage(name: str = "lomo_eval") -> Stage:
         return {
             "fold_metrics": [m._asdict() for m in fold_metrics],
             "lomo_summary": summary,
+            "prediction_provenance": provenance,
         }
 
     return Stage(name, fn, "Train on 4 meshes, evaluate on 5th held-out mesh")

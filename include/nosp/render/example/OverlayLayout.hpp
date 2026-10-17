@@ -330,12 +330,38 @@ inline constexpr std::string_view kLevelReadout = "e02.level-readout";
 /// fit its lines to the CLAMPED box width (`min(natural, slot.w)`) BEFORE the
 /// single declaration call below -- `TextExtent` never clamps, and re-deriving
 /// the box after the fact would be a second computation of the geometry.
-inline constexpr float kFibonacciOrbitUnavailableW = 330.0f;
+/// Wide enough for the plain-language message at font 13 (10 px/char upper
+/// bound): the old 330 px box cut "unavailable: multi-distance-orbit-sampling"
+/// to "unavailable: multi-distance-...", which told the viewer nothing.
+inline constexpr float kFibonacciOrbitUnavailableW = 600.0f;
 inline constexpr float kFibonacciOrbitUnavailableH = 20.0f;
 inline constexpr float kFibonacciOrbitGraphW = 336.0f;
 inline constexpr float kFibonacciOrbitGraphH = 66.0f;
+/// Largest tour inset (16:9, the inset texture's aspect); it shrinks to fit its slot.
 inline constexpr float kFibonacciOrbitTourW = 420.0f;
 inline constexpr float kFibonacciOrbitTourH = 236.0f;
+
+/// The level-2 tour inset. It sits in the free column under the invariants
+/// panel, NOT over the scene: at the old top-of-scene spot it covered the
+/// current tour pose on 48 of 64 steps (measured 2026-10-16), hiding the very
+/// camera it shows. With the side panels hidden (TAB) that column has no width,
+/// so it moves to the scene's bottom-right corner, clear of the spacing graph
+/// (scene top-right) and the level readout (bottom-centre band).
+/// Shared by the declaration and the view's caption fitting: one geometry.
+[[nodiscard]] inline Rect FibonacciOrbitTourInsetRect(const HudLayout& layout) noexcept {
+    const float aspect = kFibonacciOrbitTourH / kFibonacciOrbitTourW;
+    if (!layout.panelsHidden && layout.rightBelowInvariants.w > 0.0f) {
+        const Rect slot = Inset(layout.rightBelowInvariants, 4.0f);
+        const float w = std::max(0.0f, std::min(kFibonacciOrbitTourW, slot.w));
+        const float h = std::min(w * aspect, slot.h);
+        return Rect{ slot.x + (slot.w - w) * 0.5f, slot.y, w, h };
+    }
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+    const float w = std::max(0.0f, std::min(kFibonacciOrbitTourW, scene.w));
+    const float h = std::min(w * aspect, std::max(0.0f, scene.h - 52.0f));
+    // 52 px above the scene's bottom: clear of the bottom-centre readout band.
+    return Rect{ scene.x + scene.w - w, scene.y + scene.h - 52.0f - h, w, h };
+}
 
 inline std::size_t FibonacciOrbitOverlayRects(std::uint32_t level,
                                               const FibonacciOrbitOverlayLines& lines,
@@ -367,14 +393,9 @@ inline std::size_t FibonacciOrbitOverlayRects(std::uint32_t level,
     s.text(kSpacingLabel, kSpacingGraph, graph.x + 4.0f, graph.y + 50.0f, lines.spacingLabel, 11);
 
     if (level == 2u) {
-        // The tour inset: 8 px into the scene column and clamped. The view draws
-        // THIS rect -- it used to draw the raw sceneRect at 240 px tall (the
-        // declared-vs-drawn drift this plan fixes).
-        const Rect tour =
-            s.box(kTourInset, ClampInto(Rect{ scene.x + (scene.w - kFibonacciOrbitTourW) * 0.5f,
-                                              scene.y + 84.0f, kFibonacciOrbitTourW,
-                                              kFibonacciOrbitTourH },
-                                        scene));
+        // The tour inset (see FibonacciOrbitTourInsetRect). The view draws THIS
+        // rect -- one declaration, so drawn and declared cannot drift.
+        const Rect tour = s.box(kTourInset, FibonacciOrbitTourInsetRect(layout));
         s.text(kTourCaption, kTourInset, tour.x + 4.0f, tour.y + tour.h - 16.0f,
                lines.tourCaption, 12);
     }
@@ -447,24 +468,53 @@ inline std::size_t CameraRaysOverlayRects(const CameraRaysOverlayLines& lines,
 
 // ---------------------------------------------------------------------------
 // E04 -- nosp_ex_candidate_sweep: the guard banner, the cost curve and the
-// unavailable panel.
+// result panel.
 // ---------------------------------------------------------------------------
 // E04 draws three overlays: the red degenerate-split-guard banner in the topBand,
 // the cost curve in the bottom-right slot with its label on that panel's own top
-// row, and the honest "unavailable: split-family-registry" panel in the scene
-// column. The curve label is DYNAMIC -- it reports the candidate count, the
-// running maximum and the SAH reference -- so the view formats it into a fixed
-// member buffer and fits it exactly like the two literals: `TextExtent` measures
+// row, and the result panel at the top-left of the scene column: the best split so
+// far, and once the pose is fully scored, its WINNER (added 2026-10-17 at the
+// owner's request: the sweep never said which plane won). (A third, "unavailable: split-family-registry", was removed on
+// 2026-10-16: the registry had landed and E04 sweeps its default families.)
+// The curve label is DYNAMIC -- it reports the candidate count, the best cost and
+// the SAH reference -- so the view formats it into a fixed member buffer and fits
+// it exactly like the banner literal: `TextExtent` measures
 // whatever string it is handed, so a line that was never fitted would push the
 // declared rect out of its own panel.
 
 /// The overlay text of one E04 frame, every line ALREADY fitted to its box.
 struct CandidateSweepLines {
     std::string_view banner{};            ///< guard-rejection banner, font 18
-    std::string_view curveLabel{};        ///< "cost curve: ...", font 12
-    std::string_view unavailableTitle{};  ///< "unavailable: ...", font 14
-    std::string_view unavailableDetail{}; ///< why nothing replaces it, font 12
+    std::string_view curveLabel{};        ///< "k/N scored  best ...", font 12
+    std::string_view resultTitle{};       ///< "best so far: ..." / "WINNER ...", font 14
+    std::string_view resultDetail{};      ///< cost vs SAH and the candidate index, font 12
 };
+
+/// The result panel's natural size (clamped into the scene column): a font-14
+/// title at +6 and a font-12 detail at +24 ending at +40, inset 8 px.
+inline constexpr float kCandidateSweepResultW = 420.0f;
+inline constexpr float kCandidateSweepResultH = 44.0f;
+
+/// The cost curve's x-axis is the candidate index 0..171 in four consecutive
+/// family sections; each gets a font-11 label at the top of its section so the
+/// viewer can tell which part of the curve is which (added 2026-10-17: the
+/// plot never said). The view static_asserts these against the model.
+inline constexpr std::size_t kCandidateSweepCandidates = 172;
+inline constexpr std::array<std::size_t, 4> kCandidateSweepSectionStart = { 0, 51, 102, 153 };
+inline constexpr std::array<std::string_view, 4> kCandidateSweepSectionLabel = { "X", "Y", "Z",
+                                                                                 "depth" };
+/// Plot inset inside the curve panel's body (DrawCostCurve's x0 = area.x + 4,
+/// w = area.w - 8) and the label row height above the body.
+inline constexpr float kCandidateSweepPlotInset = 4.0f;
+inline constexpr float kCandidateSweepLabelRow = 16.0f;
+
+/// x of candidate `index` on the plot of a curve panel at `curve` (the one
+/// mapping DrawCostCurve and the section labels share).
+[[nodiscard]] inline float CandidateSweepPlotX(const Rect& curve, std::size_t index) noexcept {
+    const float x0 = curve.x + kCandidateSweepPlotInset;
+    const float w = std::max(0.0f, curve.w - 2.0f * kCandidateSweepPlotInset);
+    return x0 + static_cast<float>(index) / static_cast<float>(kCandidateSweepCandidates - 1) * w;
+}
 
 /// Rect names this view declares, in the order they are written.
 namespace candidate_sweep_overlay {
@@ -472,9 +522,13 @@ inline constexpr std::string_view kGuardBanner = "e04.guard-banner";
 inline constexpr std::string_view kGuardBannerText = "e04.guard-banner.text";
 inline constexpr std::string_view kCostCurve = "e04.cost-curve";
 inline constexpr std::string_view kCostCurveLabel = "e04.cost-curve.label";
-inline constexpr std::string_view kUnavailable = "e04.unavailable";
-inline constexpr std::string_view kUnavailableTitle = "e04.unavailable.title";
-inline constexpr std::string_view kUnavailableDetail = "e04.unavailable.detail";
+inline constexpr std::string_view kResult = "e04.result";
+inline constexpr std::string_view kResultTitle = "e04.result.title";
+inline constexpr std::string_view kResultDetail = "e04.result.detail";
+inline constexpr std::array<std::string_view, 4> kCurveSection = {
+    "e04.cost-curve.section.x", "e04.cost-curve.section.y", "e04.cost-curve.section.z",
+    "e04.cost-curve.section.depth"
+};
 } // namespace candidate_sweep_overlay
 
 /// Declare every E04 overlay rect for the current model state. `guardRejected` is
@@ -510,16 +564,18 @@ inline std::size_t CandidateSweepOverlayRects(bool guardRejected,
     const Rect curve =
         s.box(kCostCurve, ClampInto(Rect{ br.x + br.w - 420.0f, br.y, 420.0f, 166.0f }, br));
     s.text(kCostCurveLabel, kCostCurve, curve.x, curve.y, lines.curveLabel, 12);
+    for (std::size_t i = 0; i < kCandidateSweepSectionStart.size(); ++i) {
+        s.text(kCurveSection[i], kCostCurve,
+               CandidateSweepPlotX(curve, kCandidateSweepSectionStart[i]) + 2.0f,
+               curve.y + kCandidateSweepLabelRow + 3.0f, kCandidateSweepSectionLabel[i], 11);
+    }
 
     const Rect scene = Inset(layout.sceneRect, 8.0f);
-    // 420x44 holds a font-14 title at +6 and a font-12 detail at +24 that ends at
-    // +40, both inset 8 px from the panel's left edge.
-    const Rect unavailable =
-        s.box(kUnavailable, ClampInto(Rect{ scene.x, scene.y, 420.0f, 44.0f }, scene));
-    s.text(kUnavailableTitle, kUnavailable, unavailable.x + 8.0f, unavailable.y + 6.0f,
-           lines.unavailableTitle, 14);
-    s.text(kUnavailableDetail, kUnavailable, unavailable.x + 8.0f, unavailable.y + 24.0f,
-           lines.unavailableDetail, 12);
+    const Rect result = s.box(kResult, ClampInto(Rect{ scene.x, scene.y, kCandidateSweepResultW,
+                                                       kCandidateSweepResultH },
+                                                 scene));
+    s.text(kResultTitle, kResult, result.x + 8.0f, result.y + 6.0f, lines.resultTitle, 14);
+    s.text(kResultDetail, kResult, result.x + 8.0f, result.y + 24.0f, lines.resultDetail, 12);
 
     return s.count();
 }

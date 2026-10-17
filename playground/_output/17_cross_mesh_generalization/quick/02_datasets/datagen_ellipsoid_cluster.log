@@ -1,0 +1,7 @@
+[datagen] orbit spacing (20 directions, relax 50 steps): min NN 40.3701 -> 45.8311 deg, mean NN 42.4708 -> 46.2478 deg, min/mean 0.9505 -> 0.9910
+[datagen] mesh C:\Users\silent\Github\NOSP-\assets\models\ellipsoid_cluster.obj.txt
+[datagen]   sha256 8d669b54ff19fead7371cda07939df13ff26ad566eaee1dc2465f4dc0c254479  triangles 720  vertices 362
+[datagen] 16/20 views, 86.7 views/s, ETA 0s, mean headroom 5.2%
+[datagen] 20/20 views, 80.5 views/s, ETA 0s, mean headroom 5.0%
+[datagen] ok: file=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\ellipsoid_cluster_v20_r16_seed1337.nospds views=20 skipped=0 records=20 crc32=0x70D1C8DE elapsed=499.1 ms
+[datagen] provenance: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\ellipsoid_cluster_v20_r16_seed1337.nospds.provenance.json

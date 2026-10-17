@@ -1,0 +1,10 @@
+[datagen] orbit spacing (80 directions, relax 50 steps): min NN 19.8938 -> 21.3941 deg, mean NN 21.7102 -> 22.9422 deg, min/mean 0.9163 -> 0.9325
+[datagen] mesh C:\Users\silent\Github\NOSP-\assets\models\curved_torus.obj.txt
+[datagen]   sha256 0ed75106721700c13f0379fed5350b86aae305655643593c9a7f603441e80b43  triangles 768  vertices 384
+[datagen] 16/80 views, 52.3 views/s, ETA 1s, mean headroom 0.5%
+[datagen] 32/80 views, 41.0 views/s, ETA 1s, mean headroom 1.3%
+[datagen] 48/80 views, 47.0 views/s, ETA 1s, mean headroom 2.1%
+[datagen] 64/80 views, 60.6 views/s, ETA 0s, mean headroom 2.1%
+[datagen] 80/80 views, 65.0 views/s, ETA 0s, mean headroom 1.8%
+[datagen] ok: file=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\curved_torus_v80_r32_seed1337.nospds views=80 skipped=0 records=80 crc32=0xDAC28CF4 elapsed=1570.2 ms
+[datagen] provenance: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\curved_torus_v80_r32_seed1337.nospds.provenance.json

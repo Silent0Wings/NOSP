@@ -1,0 +1,3 @@
+nosp_headroom_audit: 80 views, oracle 0.96246 x SAH, best constant 0.97951 x SAH, random 1.02782 x SAH
+VERDICT: LEARNABLE -- the per-view oracle beats SAH by 3.754% and the best constant cell by 1.706% (>= 1.000% threshold)
+report: C:\Users\silent\Github\NOSP-\playground\_output\17_cross_mesh_generalization\full\03_audit\audit_ellipsoid_cluster.md / C:\Users\silent\Github\NOSP-\playground\_output\17_cross_mesh_generalization\full\03_audit\audit_ellipsoid_cluster.csv

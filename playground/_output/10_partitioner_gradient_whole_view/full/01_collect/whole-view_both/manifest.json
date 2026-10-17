@@ -1,7 +1,9 @@
 {
   "tool": "nosp_partitioner_gradient",
-  "stage": "variant-A collection (Gate 1 inputs)",
+  "stage": "variant collection (Gate 1 inputs)",
   "variant": "whole-view",
+  "diagnostics": {"rayRestarts": 0, "cullRestarts": 0, "duplicateVisible": 0, "unionMissingTotal": 0, "unionExtraTotal": 0, "posesWithUnionMissing": 0, "rayHitMismatches": 0, "table": "union_vs_full.csv"},
+  "threads": 1,
   "focusWorkload": "both",
   "workloadsCounted": ["W_ray", "W_cull"],
   "workloadsCountedNote": "both workloads are always counted in the same pass and stored separately; --workload only selects what the report focuses on",
@@ -18,11 +20,11 @@
   "triangles": 4968,
   "poses": 6144,
   "cellsPerPose": 1,
-  "slots": 4,
-  "rayTraces": 100663296,
-  "collectionSeconds": 3182.76,
-  "recordsCrc32": 786923599,
-  "recordsBytes": 1426330,
+  "slots": 6,
+  "rayTraces": 150994944,
+  "collectionSeconds": 1168.96,
+  "recordsCrc32": 3713276577,
+  "recordsBytes": 1819546,
   "notImplementedInThisStage": ["Model 4 training", "StructureSwitchController", "GradientSwitchIndex", "scripted-path switch rate (needs runtime-inference-replay-runner)", "orientation ablation run", "weight-ratio sweep", ".nospgrad container framing"],
   "recordsFile": "records.bin"
 }

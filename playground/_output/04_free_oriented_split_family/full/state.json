@@ -22,16 +22,16 @@
           "caveat_frac": 0.05
         }
       },
-      "seconds": 26.1,
+      "seconds": 41.2,
       "metrics": {
         "ordering_mismatch_mean_frac": 0.00998
       },
       "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-      "finished_utc": "2026-10-16T19:53:02+00:00",
+      "finished_utc": "2026-10-17T04:35:39+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
-          "sha256": "003dc964805419efef38657f356ff5b55bb855e89c414fe9507c5ee5be93d720",
+          "sha256": "6acd6b43592b9c93527390eed21d93999da1b9b9adbff055e4f0ca8b879b1b9b",
           "stage": "ordering_residual"
         }
       ]
@@ -40,13 +40,13 @@
       "outputs": {
         "g1_mean_headroom_pct": 0.9691457808375242
       },
-      "seconds": 0.1,
+      "seconds": 0.2,
       "metrics": {
         "g1_mean_headroom_pct": 0.9691,
         "g1_pooled_headroom_pct": 1.2154
       },
       "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-      "finished_utc": "2026-10-16T19:53:02+00:00",
+      "finished_utc": "2026-10-17T04:35:39+00:00",
       "binaries": []
     }
   }

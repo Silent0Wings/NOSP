@@ -206,8 +206,11 @@ PanelLayout LayoutInvariantRows(const InvariantRegistry& registry, Rect area,
     layout.more = more && (layout.rows < out.size()) && (y + moreRowHeight <= bottom);
 
     if (layout.more) {
-        // The "+N more" row is a normal row drawn in the n/a colours: its text
-        // is built into a local buffer, then fitted into the scratch arena.
+        // The "+N more" row: its name is the hidden count and its one detail
+        // line says what the hidden checks are ("5 ok", "4 ok, 1 n/a"). It used
+        // to carry the n/a status, so it was drawn as "[n/a] +5 more" even when
+        // all five hidden checks passed. Draw gives it no tag; it is red only
+        // when a hidden check is red.
         char text[32];
         const int n = std::snprintf(text, sizeof(text), "+%zu more", layout.hidden);
         InvariantRowLayout& row = out[layout.rows];
@@ -217,8 +220,36 @@ PanelLayout LayoutInvariantRows(const InvariantRegistry& registry, Rect area,
             row.name = FitText(std::string_view(text, length), style.rowFontSize, nameWidth,
                                buffer);
         }
+        std::size_t ok = 0;
+        std::size_t na = 0;
+        std::size_t red = 0;
+        for (std::size_t i = rowSlots; i < total; ++i) {
+            const CheckStatus status = registry.Result(i).status;
+            if (status == CheckStatus::Fail) {
+                ++red;
+            } else if (status == CheckStatus::NotApplicable) {
+                ++na;
+            } else {
+                ++ok;
+            }
+        }
+        char summary[64];
+        int m = 0;
+        if (red > 0) {
+            m = std::snprintf(summary, sizeof(summary), "%zu RED, %zu ok, %zu n/a", red, ok, na);
+        } else if (na > 0) {
+            m = std::snprintf(summary, sizeof(summary), "%zu ok, %zu n/a", ok, na);
+        } else {
+            m = std::snprintf(summary, sizeof(summary), "%zu ok", ok);
+        }
         row.detailLines = 0;
-        row.status = CheckStatus::NotApplicable;
+        if (m > 0) {
+            std::span<char> buffer = scratch.Reserve(63);
+            row.detail[0] = FitText(std::string_view(summary, static_cast<std::size_t>(m)),
+                                    style.rowFontSize, detailWidth, buffer);
+            row.detailLines = row.detail[0].empty() ? 0 : 1;
+        }
+        row.status = (red > 0) ? CheckStatus::Fail : CheckStatus::Pass;
         row.rect = Rect{ left, y, width, moreRowHeight };
         layout.moreRow = PanelLine{ row.name, row.rect };
         ++layout.rows;
@@ -280,10 +311,14 @@ void InvariantPanel::Draw(const InvariantRegistry& registry, Rectangle area,
                           red ? Color{ 180, 40, 40, alpha } : Color{ 70, 72, 82, alpha });
         }
 
-        const char* tag = red ? "[RED]" : (na ? "[n/a]" : "[ok]");
-        const Color tagColor = red ? failColor : (na ? naColor : passColor);
-        DrawText(tag, static_cast<int>(area.x + 8.0f), static_cast<int>(row.rect.y),
-                 style.rowFontSize, tagColor);
+        // The "+N more" summary row is not a check: no status tag.
+        const bool moreRow = layout.more && i + 1 == layout.rows;
+        if (!moreRow) {
+            const char* tag = red ? "[RED]" : (na ? "[n/a]" : "[ok]");
+            const Color tagColor = red ? failColor : (na ? naColor : passColor);
+            DrawText(tag, static_cast<int>(area.x + 8.0f), static_cast<int>(row.rect.y),
+                     style.rowFontSize, tagColor);
+        }
 
         const float nameX = area.x + style.padding + style.tagWidth;
         if (!row.name.empty()) {

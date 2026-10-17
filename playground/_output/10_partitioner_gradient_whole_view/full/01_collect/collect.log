@@ -1,2 +1,2 @@
-collected 6144 poses x 1 cell(s) x 4 slot(s); both workloads counted; 3182.76 s
-bucket: 4 slots, 314608 bytes; 9 entrant(s) excluded with a reason (see bucket_table.json)
+collected 6144 poses x 1 cell(s) x 6 slot(s); both workloads counted; 1168.96 s
+bucket: 6 slots, 518112 bytes; 8 entrant(s) excluded with a reason (see bucket_table.json)

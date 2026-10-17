@@ -1,0 +1,10 @@
+[datagen] orbit spacing (80 directions, relax 50 steps): min NN 19.8938 -> 21.3941 deg, mean NN 21.7102 -> 22.9422 deg, min/mean 0.9163 -> 0.9325
+[datagen] mesh C:\Users\silent\Github\NOSP-\assets\models\high_depth_complexity.obj.txt
+[datagen]   sha256 8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8  triangles 192  vertices 128
+[datagen] 16/80 views, 9268.9 views/s, ETA 0s, mean headroom 9.6%
+[datagen] 32/80 views, 10007.2 views/s, ETA 0s, mean headroom 5.6%
+[datagen] 48/80 views, 328.9 views/s, ETA 0s, mean headroom 4.9%
+[datagen] 64/80 views, 154.4 views/s, ETA 0s, mean headroom 4.2%
+[datagen] 80/80 views, 184.5 views/s, ETA 0s, mean headroom 5.2%
+[datagen] ok: file=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\high_depth_complexity_v80_r32_seed1337.nospds views=80 skipped=0 records=80 crc32=0x737E2109 elapsed=1003.5 ms
+[datagen] provenance: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\high_depth_complexity_v80_r32_seed1337.nospds.provenance.json

@@ -9,6 +9,8 @@ workloads — `W_ray` (triangle ray traversal, `Ct*nodeTests + Ci*triTests`) and
 (frustum culling, `Cn*nodeTests + Co*objectTests`) — and this folder turns those
 measurements into the **Gate 1** tournament table and the keep/drop decision.
 
+> **Verdict status (2026-10-16):** the on-disk full verdict (PASS 1/2, 2026-10-09) predates the integrity check (no provenance) and is **unverified**. Read it with its pooled numbers: the PASS comes from ONE depth level of ONE workload — `W_cull` best level **5.02 %** — while `W_cull` pooled is **0.84 %** (< the 1 % threshold) and `W_ray` is **0.0 %** with flat share 1.0 (no view dependence). "PASS" here does not mean the idea works. A full re-run is queued as `playground-full-rerun-idea-10`; whether this "at least one level / at least one workload" gate is re-declared is an owner decision (rule 4).
+
 **Gate (declared before results):** `Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR`
 
 The gate text is fixed in this README (rule 4 of `../PLAYGROUND_RULES.md`) and is the
