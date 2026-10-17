@@ -359,6 +359,18 @@ void TestGrid() {
             e05.rows[4] = "walk 120 box + 40 tri tests";
             e05.rows[5] = "real path: BuildDefaultSAH";
             CheckOverlays("e05", spanOf(ForcedBuildTraverseOverlayRects(e05, l, out)), l);
+            // The heat panel (2026-10-17): one map (whole view) and three maps
+            // (SAH | best | diff). Strings as the view fits them at the narrowest
+            // panel: title <= 27 chars at font 12, labels <= 4 chars at font 11.
+            e05.heatTitle = "pose 16/16 best: axis X t=";
+            e05.heatLegend = "green: best saves  red: costs";
+            e05.mapLabels = { "SAH", "best", "diff" };
+            for (const std::size_t maps : { std::size_t{ 1 }, std::size_t{ 3 } }) {
+                e05.mapCount = maps;
+                CheckOverlays(maps == 1 ? "e05-heat1" : "e05-heat3",
+                              spanOf(ForcedBuildTraverseOverlayRects(e05, l, out)), l);
+            }
+            e05.mapCount = 0;
 
             const std::array<std::string_view, 4> recordRows{ "pose 1/8   sub-step 1/4",
                                                               "rays 64",

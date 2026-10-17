@@ -169,8 +169,16 @@ def nosp_eval(required_eta: float, splits: List[str], name: str = "eval") -> Sta
 
 
 def _fmt(values) -> str:
-    vals = [v for v in values if v == v]
-    return f"{mean(vals):.4f} ± {pstdev(vals):.4f}" if vals else "n/a"
+    # Report-only formatter: mean / spread over the FINITE values, with the count of
+    # non-finite ones named. A prediction on a rejected (+inf) candidate gives
+    # eta = -inf; statistics.pstdev raised on it and turned an honest FAIL into an
+    # ERROR (2026-10-17, idea 01 quick). The gate decides on the raw values, not this text.
+    vals = [float(v) for v in values if math.isfinite(float(v))]
+    dropped = len(values) - len(vals)
+    note = f" ({dropped} non-finite)" if dropped else ""
+    if not vals:
+        return f"n/a{note}"
+    return f"{mean(vals):.4f} ± {pstdev(vals):.4f}{note}"
 
 
 def m2_gate_spec(required_eta: float, splits: List[str], full_seeds: int) -> GateSpec:

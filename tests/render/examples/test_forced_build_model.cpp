@@ -11,7 +11,9 @@
 #include "nosp/render/example/models/ForcedBuildTraverseModel.hpp"
 #include "nosp/render/example/ExampleShell.hpp"
 
+#include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -52,9 +54,14 @@ int main() {
     ForcedBuildTraverseModel model;
     CHECK(model.SetMesh(std::move(mesh.mesh), mesh.path));
 
-    CHECK(model.LevelCount() == 2);
-    CHECK(model.StepCount(0) > 1);
-    CHECK(model.StepCount(1) >= 1);
+    using M = ForcedBuildTraverseModel;
+    constexpr std::uint32_t kWalk = M::kLevelPerTraversalStep;
+    constexpr std::uint32_t kBuild = M::kLevelPerBuildLevel;
+    CHECK(model.LevelCount() == 4);
+    CHECK(model.StepCount(M::kLevelWholeView) == M::kPoseCount * M::kViewGrid);
+    CHECK(model.StepCount(M::kLevelSahVsBest) == M::kPoseCount);
+    CHECK(model.StepCount(kWalk) > 1);
+    CHECK(model.StepCount(kBuild) >= 1);
     CHECK(model.ForcedTree().nodes.size() >= 2);
     CHECK(model.SahRootPlaneDerived());
     std::printf("sah-root plane: %s\n", model.SahRootPlaneNote().c_str());
@@ -91,14 +98,70 @@ int main() {
     InvariantRegistry invariants;
     model.RegisterInvariants(invariants);
     CHECK(!invariants.Overflowed());
-    CHECK(invariants.Count() == 4);
+    CHECK(invariants.Count() == 6);
 
     StepPlayer player(model);
     player.BindInvariants(invariants);
     player.Restart();
 
+    // --- level 1 "whole view": every pose's 4096 per-ray costs sum to the
+    // scorer's SAH cost bit-for-bit, and the running total ends there -------
+    player.SetLevel(M::kLevelWholeView);
+    for (std::size_t pose = 0; pose < M::kPoseCount; ++pose) {
+        player.SeekTo(pose * M::kViewGrid);
+        CHECK(model.CurrentPose() == pose);
+        CHECK(model.RevealedRows() == 1u);
+        player.SeekTo(pose * M::kViewGrid + M::kViewGrid - 1);
+        const M::PoseView& v = model.CurrentPoseView();
+        CHECK(v.rays.size() == M::kViewRays);
+        CHECK(model.RevealedRows() == M::kViewGrid);
+        CHECK(model.RevealedBox() == v.sahBox);
+        CHECK(model.RevealedTri() == v.sahTri);
+        CHECK(std::memcmp(&v.sahCost, &v.scorerSahCost, sizeof(float)) == 0);
+        if (std::memcmp(&v.sahCost, &v.scorerSahCost, sizeof(float)) != 0) {
+            std::printf("  pose %zu: rays sum %.4f vs scorer %.4f\n", pose + 1,
+                        static_cast<double>(v.sahCost), static_cast<double>(v.scorerSahCost));
+        }
+        CHECK(invariants.AllPass());
+    }
+
+    // --- level 2 "SAH vs best": the best plane is E04's winner and its tree's
+    // per-ray costs sum to the scorer's cost for that candidate ---------------
+    player.SetLevel(M::kLevelSahVsBest);
+    std::printf("sah-vs-best (E04's 16 poses, 4096 rays each):\n");
+    for (std::size_t pose = 0; pose < M::kPoseCount; ++pose) {
+        player.SeekTo(pose);
+        const M::PoseView& v = model.CurrentPoseView();
+        CHECK(v.bestReady);
+        CHECK(std::memcmp(&v.bestCost, &v.scorerBestCost, sizeof(float)) == 0);
+        CHECK(std::memcmp(&v.scorerSahAgain, &v.scorerSahCost, sizeof(float)) == 0);
+        CHECK(v.bestCost <= v.sahCost * 1.5f); // a finite, sane winner
+        CHECK(invariants.AllPass());
+        const double pct = (double(v.sahCost) - double(v.bestCost)) / double(v.sahCost) * 100.0;
+        std::printf("  pose %2zu: best #%3zu %s t=%.3f  SAH %.1f -> %.1f (%+.2f%%), rays cheaper %zu costlier %zu\n",
+                    pose + 1, v.bestIndex + 1, v.bestAxis >= 0 ? (v.bestAxis == 0 ? "axis X" : v.bestAxis == 1 ? "axis Y" : "axis Z") : "depth ",
+                    static_cast<double>(v.bestT), static_cast<double>(v.sahCost),
+                    static_cast<double>(v.bestCost), -pct, v.raysCheaper, v.raysCostlier);
+    }
+
+    // --- the walk ray is pose 1's most expensive ray ------------------------
+    {
+        player.SetLevel(M::kLevelWholeView);
+        player.SeekTo(M::kViewGrid - 1); // pose 1, fully revealed
+        const M::PoseView& v0 = model.CurrentPoseView();
+        float worst = -1.0f;
+        for (const M::RayCost& r : v0.sah) worst = std::max(worst, M::RayCostOf(r));
+        CHECK(model.ChosenRayIndex() < v0.sah.size());
+        if (model.ChosenRayIndex() < v0.sah.size()) {
+            CHECK(M::RayCostOf(v0.sah[model.ChosenRayIndex()]) == worst);
+            std::printf("walk ray: #%zu of %zu, cost %.1f (the most expensive of pose 1)\n",
+                        model.ChosenRayIndex() + 1, v0.sah.size(), static_cast<double>(worst));
+        }
+    }
+
+    player.SetLevel(kWalk);
     std::size_t red0 = 0;
-    for (std::size_t k = 0; k < model.StepCount(0); ++k) {
+    for (std::size_t k = 0; k < model.StepCount(kWalk); ++k) {
         player.SeekTo(k);
         if (!invariants.AllPass()) {
             if (red0 == 0) {
@@ -112,21 +175,21 @@ int main() {
     }
     CHECK(red0 == 0);
 
-    player.SetLevel(1);
-    CHECK(player.Level() == 1);
+    player.SetLevel(kBuild);
+    CHECK(player.Level() == kBuild);
     std::size_t red1 = 0;
-    for (std::size_t b = 0; b < model.StepCount(1); ++b) {
+    for (std::size_t b = 0; b < model.StepCount(kBuild); ++b) {
         player.SeekTo(b);
         if (!invariants.AllPass()) ++red1;
     }
     CHECK(red1 == 0);
 
     // Every node must be revealed by the last build level.
-    player.SeekTo(model.StepCount(1) - 1);
+    player.SeekTo(model.StepCount(kBuild) - 1);
     CHECK(model.RevealedNodes() == model.ForcedTree().nodes.size());
 
     // --- snapshot determinism ---------------------------------------------
-    player.SetLevel(0);
+    player.SetLevel(kWalk);
     player.SeekTo(3);
     std::ostringstream a;
     std::ostringstream b;
@@ -141,8 +204,57 @@ int main() {
     CHECK(narration.LineCount() > 0);
     CHECK(!narration.Truncated());
 
+    // Traversal runs on the finished tree: every traversal step reports the
+    // whole tree and the visit it is on. It used to reveal only down to the
+    // visit's depth, so the drawn tree swung 3 -> 1021 -> 31 -> 2833 -> 255 -> 3
+    // nodes and "cleared" at the end (owner report, 2026-10-17).
+    {
+        player.SetLevel(kWalk);
+        bool wholeTree = true;
+        bool visitTracksStep = true;
+        for (std::size_t s = 0; s < model.StepCount(kWalk); ++s) {
+            player.SeekTo(s);
+            if (model.RevealedNodes() != model.ForcedTree().nodes.size()) wholeTree = false;
+            if (model.CurrentVisitIndex() != std::min(s, model.VisitCount() - 1)) {
+                visitTracksStep = false;
+            }
+        }
+        CHECK(wholeTree);
+        CHECK(visitTracksStep);
+        CHECK(model.CurrentLevel() == kWalk);
+    }
+
+    // The narration's "build level" is the revealed depth, 1-based, i.e. what the
+    // status panel shows (CurrentDepth() + 1), on BOTH levels. It used to print
+    // the step index: "15 / 15" on a traversal step whose tree was revealed to
+    // depth 7 (found 2026-10-17 in V-E05's pre-check).
+    const auto narratedBuildLevel = [&]() -> std::string {
+        nosp::render::example::NarrationSink sink;
+        player.Narrate(sink);
+        for (std::size_t i = 0; i < sink.LineCount(); ++i) {
+            const std::string_view line = sink.Line(i);
+            if (line.rfind("build level", 0) == 0) return std::string(line);
+        }
+        return {};
+    };
+    for (const auto [lvl, step] : { std::pair<std::uint32_t, std::size_t>{ kWalk, 15u },
+                                    std::pair<std::uint32_t, std::size_t>{ kWalk, 3u },
+                                    std::pair<std::uint32_t, std::size_t>{ kBuild, 11u } }) {
+        player.SetLevel(lvl);
+        player.SeekTo(step);
+        char expected[64];
+        std::snprintf(expected, sizeof(expected), "build level = %zu / %zu",
+                      model.CurrentDepth() + 1, model.BuildLevelCount());
+        const std::string got = narratedBuildLevel();
+        CHECK(got == expected);
+        if (got != expected) {
+            std::printf("  level %u step %zu: narration '%s', expected '%s'\n", lvl, step,
+                        got.c_str(), expected);
+        }
+    }
+
     std::printf("forced_build_model: %d checks, %d failures, %zu traversal steps, %zu build levels\n",
-                g_checks, g_failures, model.StepCount(0), model.StepCount(1));
+                g_checks, g_failures, model.StepCount(kWalk), model.StepCount(kBuild));
     {
         using nosp::render::example::ExampleShell;
         using nosp::render::example::ExampleShellConfig;
@@ -157,7 +269,11 @@ int main() {
         std::ostringstream err;
         const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
         CHECK(rc == ExampleShell::kExitOk);
-        CHECK(out.str().find("VERIFY OK (60 steps, 240 checks: 240 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
+        // 1164 steps = 1024 whole-view (16 poses x 64 rows) + 16 sah-vs-best +
+        // 109 walk visits + 15 build levels; 6984 = 1164 x 6 checks. n/a 1272 =
+        // "view cost == scorer" off levels 1-2 (109 + 15) + "best plane" off
+        // level 2 (1024 + 109 + 15).
+        CHECK(out.str().find("VERIFY OK (1164 steps, 6984 checks: 5712 pass, 0 red, 1272 n/a, 4 level(s))") != std::string::npos);
     }
     return (g_failures == 0) ? 0 : 1;
 }

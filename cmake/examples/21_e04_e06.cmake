@@ -98,7 +98,7 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
     nosp_add_example(nosp_ex_forced_build_and_traverse
         CATEGORY "Spatial Indexing"
         TITLE "Forced Build & Traverse (E05)"
-        SUMMARY "Delay-stepped forced-root BVH build and instrumented ray traversal. Forcing SAH's own root partition must reproduce the SAH tree exactly (node for node, ray for ray), the child-order contract that the near slot holds the lower side is shown per node, and the walkthrough's box/triangle counters are pinned to the production kernel."
+        SUMMARY "What a BVH costs a camera, and whether a forced root plane changes it. Level 1: one of E04's 16 poses traced row by row (64x64 rays), each ray coloured by its cost, a heat map of the image, and the sum checked bit-for-bit against the scorer. Level 2: the same rays through the SAH tree vs the tree with the pose's best root plane (E04's winner): three heat maps (SAH | best | difference). Level 3: the pose's costliest ray walked node by node against the production kernel and brute force. Level 4: the forced tree built one depth at a time."
         KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
         ORDER 500
         EXAMPLE_ID E05

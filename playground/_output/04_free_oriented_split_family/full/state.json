@@ -1,15 +1,21 @@
 {
-  "fingerprint": "d856d529fea0748e",
+  "fingerprint": "4220674d55aea8c3",
   "stages": {
     "dataset": {
       "outputs": {
         "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds"
       },
-      "seconds": 0.0,
+      "seconds": 1276.3,
       "metrics": {},
-      "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-      "finished_utc": "2026-10-16T07:44:12+00:00",
-      "binaries": []
+      "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
+      "finished_utc": "2026-10-17T05:37:03+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "339b8c11b620b5e16d4216fd515a7f31fcff686c38c1e6c5d6ac79fc0a4be53b",
+          "stage": "dataset"
+        }
+      ]
     },
     "ordering_residual": {
       "outputs": {
@@ -22,12 +28,12 @@
           "caveat_frac": 0.05
         }
       },
-      "seconds": 41.2,
+      "seconds": 30.5,
       "metrics": {
         "ordering_mismatch_mean_frac": 0.00998
       },
-      "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-      "finished_utc": "2026-10-17T04:35:39+00:00",
+      "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
+      "finished_utc": "2026-10-17T05:37:33+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -40,13 +46,13 @@
       "outputs": {
         "g1_mean_headroom_pct": 0.9691457808375242
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "metrics": {
         "g1_mean_headroom_pct": 0.9691,
         "g1_pooled_headroom_pct": 1.2154
       },
-      "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-      "finished_utc": "2026-10-17T04:35:39+00:00",
+      "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
+      "finished_utc": "2026-10-17T05:37:33+00:00",
       "binaries": []
     }
   }

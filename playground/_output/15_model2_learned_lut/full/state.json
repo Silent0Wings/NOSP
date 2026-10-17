@@ -1,5 +1,5 @@
 {
-  "fingerprint": "c8c7b6dc9f1f69d1",
+  "fingerprint": "fd89373b763e5c87",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "13b085475e952c56f4fbd225c201042d943f2024ae4576f6a116af5529b2bccb",
-      "finished_utc": "2026-10-17T04:28:10+00:00",
+      "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
+      "finished_utc": "2026-10-17T05:15:18+00:00",
       "binaries": []
     },
     "trajectory": {
@@ -19,8 +19,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "13b085475e952c56f4fbd225c201042d943f2024ae4576f6a116af5529b2bccb",
-      "finished_utc": "2026-10-17T04:28:10+00:00",
+      "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
+      "finished_utc": "2026-10-17T05:15:18+00:00",
       "binaries": []
     },
     "train_lut": {
@@ -28,7 +28,7 @@
         "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
         "training_result": {
           "epochs_trained": 98,
-          "training_time_sec": 0.481123685836792,
+          "training_time_sec": 0.32253527641296387,
           "final_loss": 0.8278794288635254,
           "final_accuracy": 1.0,
           "final_offset_mae": 0.00494325440376997,
@@ -723,7 +723,7 @@
           ]
         }
       },
-      "seconds": 2.6,
+      "seconds": 1.6,
       "metrics": {
         "lut_train_seed": 1337.0,
         "lut_train_epochs": 98.0,
@@ -731,8 +731,8 @@
         "lut_train_acc": 1.0,
         "lut_train_mae": 0.00494325440376997
       },
-      "code_sha256": "13b085475e952c56f4fbd225c201042d943f2024ae4576f6a116af5529b2bccb",
-      "finished_utc": "2026-10-17T04:28:13+00:00",
+      "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
+      "finished_utc": "2026-10-17T05:15:20+00:00",
       "binaries": []
     },
     "verify_lut": {
@@ -755,8 +755,8 @@
         "offset_mae": 0.00494,
         "misclassifications": 0.0
       },
-      "code_sha256": "13b085475e952c56f4fbd225c201042d943f2024ae4576f6a116af5529b2bccb",
-      "finished_utc": "2026-10-17T04:28:13+00:00",
+      "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
+      "finished_utc": "2026-10-17T05:15:20+00:00",
       "binaries": []
     },
     "probe": {
@@ -913,13 +913,13 @@
             "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
             "mode": "root",
             "rows": 360,
-            "model_sha256": "e4fe1913ab0dfd873b4af9478be1d4cbd52a8826f4ed35cd0583a162b6056870",
+            "model_sha256": "177e02c94215903058a46809f9d2f2e61b3f2aaaf21c19d14dc525949fdda215",
             "train_dataset_sha256": "fe497ac5a9d701ef7e7e18a8565ec71101c98bed34b7db488a1fd6db4af6cea1",
             "eval_dataset_sha256": "71f4372f59d63fd36d056f0b2ab49dcd99ce06ffb9fce9b4bf6b1f8b7b5806a7"
           }
         ]
       },
-      "seconds": 32.2,
+      "seconds": 21.0,
       "metrics": {
         "probe_passed": 0.0,
         "probe_anchor_lut_efficiency": 1.0045,
@@ -932,8 +932,8 @@
         "probe_outside_r0.40_lut_efficiency": 1.0339,
         "probe_outside_a25_lut_efficiency": 1.0183
       },
-      "code_sha256": "13b085475e952c56f4fbd225c201042d943f2024ae4576f6a116af5529b2bccb",
-      "finished_utc": "2026-10-17T04:34:49+00:00",
+      "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
+      "finished_utc": "2026-10-17T05:15:41+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
@@ -956,22 +956,22 @@
           "max_size_mb_budget": 2.0,
           "passed_size_budget": true,
           "num_runs": 1000,
-          "mean_latency_ms": 0.02826170000480488,
-          "mean_latency_us": 28.26170000480488,
+          "mean_latency_ms": 0.01460850000148639,
+          "mean_latency_us": 14.60850000148639,
           "max_latency_ms_target": 0.02,
-          "passed_latency_budget": false,
-          "passed": false
+          "passed_latency_budget": true,
+          "passed": true
         },
         "onnx_model": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\06_budget\\nosp_model2_lut.onnx"
       },
-      "seconds": 5.9,
+      "seconds": 3.4,
       "metrics": {
         "onnx_size_mb": 0.0048,
-        "cpu_latency_us": 28.26,
-        "cpu_latency_ms": 0.0283
+        "cpu_latency_us": 14.61,
+        "cpu_latency_ms": 0.0146
       },
-      "code_sha256": "13b085475e952c56f4fbd225c201042d943f2024ae4576f6a116af5529b2bccb",
-      "finished_utc": "2026-10-17T04:34:55+00:00",
+      "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
+      "finished_utc": "2026-10-17T05:15:44+00:00",
       "binaries": []
     },
     "summary": {
@@ -981,13 +981,13 @@
           "passed": 0,
           "total": 1,
           "report": "07_summary/lut_gate_summary.md",
-          "detail": "every run must satisfy axis_accuracy > 0.995 and offset_mae < 0.005 and file_size_mb < 2 and mean_latency_ms < 0.02 and probe_passed >= 1: 0/1 pass; 3/5 criteria cleared"
+          "detail": "every run must satisfy axis_accuracy > 0.995 and offset_mae < 0.005 and file_size_mb < 2 and mean_latency_ms < 0.02 and probe_passed >= 1: 0/1 pass; 4/5 criteria cleared"
         }
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "13b085475e952c56f4fbd225c201042d943f2024ae4576f6a116af5529b2bccb",
-      "finished_utc": "2026-10-17T04:34:55+00:00",
+      "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
+      "finished_utc": "2026-10-17T05:15:44+00:00",
       "binaries": []
     }
   }

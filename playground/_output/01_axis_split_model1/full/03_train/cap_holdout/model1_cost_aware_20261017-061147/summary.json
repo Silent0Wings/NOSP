@@ -1,0 +1,36 @@
+{
+  "status": "complete",
+  "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-061147",
+  "config_sha256": "879d4d4f6af3caaadd3ac526f603f589912e9181d9ecac669ef19172daa6f1f7",
+  "dataset_manifest": {
+    "path": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "resolved_path": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "exists": true,
+    "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+    "bytes": 4104064,
+    "version": 2,
+    "record_count": 6000,
+    "crc32": "0xD3AD773E",
+    "provenance": {
+      "present": true,
+      "sha256": "9cc294334d7906ae7be2f5c6cb2e5015913a9e4fd70399091561d37d9ebac1c2",
+      "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+      "scene_geometry_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+      "scene_source": "file",
+      "triangle_count": 4968,
+      "parse_ok": true
+    }
+  },
+  "seed": {
+    "seed": 1337,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "monitor": "val_expected_cost_ratio",
+  "early_stopped": true,
+  "epochs_run": 171,
+  "best_epoch": 141,
+  "best_monitor_value": 1.014987751081878
+}

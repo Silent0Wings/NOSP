@@ -22,6 +22,8 @@
 
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/render/example/SceneDrawMath.hpp"
+#include "nosp/spatial/OptimalSliceEvaluator.hpp"
+#include "nosp/spatial/SplitFamily.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 
 #include <algorithm>
@@ -62,6 +64,24 @@ float Component(const Vector3& v, int axis) {
     return axis == 0 ? v.x : (axis == 1 ? v.y : v.z);
 }
 
+bool SameBits(float a, float b) {
+    std::uint32_t ua = 0;
+    std::uint32_t ub = 0;
+    std::memcpy(&ua, &a, sizeof(float));
+    std::memcpy(&ub, &b, sizeof(float));
+    return ua == ub;
+}
+
+/// The evaluator configuration E04 scores with -- E05 must score identically.
+nosp::spatial::EvaluatorConfig ScorerConfig() {
+    nosp::spatial::EvaluatorConfig config{};
+    config.stepCount = ForcedBuildTraverseModel::kGridSteps;
+    config.viewDepthSteps = ForcedBuildTraverseModel::kDepthSteps;
+    config.rayGridResolution = ForcedBuildTraverseModel::kViewGrid;
+    config.aspectRatio = 1.0f;
+    return config;
+}
+
 bool SameBox(const BoundingBox& a, const BoundingBox& b) {
     return std::memcmp(&a.min, &b.min, sizeof(Vector3)) == 0 &&
            std::memcmp(&a.max, &b.max, sizeof(Vector3)) == 0;
@@ -100,40 +120,66 @@ void GatherLeafPrims(const FlatBVH& tree, std::uint32_t node,
 // ---------------------------------------------------------------------------
 
 std::size_t ForcedBuildTraverseModel::StepCount(std::uint32_t level) const {
-    if (level == kLevelPerBuildLevel) return std::max<std::size_t>(buildLevelCount_, 1);
-    return std::max<std::size_t>(visits_.size(), 1);
+    switch (level) {
+        case kLevelWholeView: return kPoseCount * kViewGrid;
+        case kLevelSahVsBest: return kPoseCount;
+        case kLevelPerBuildLevel: return std::max<std::size_t>(buildLevelCount_, 1);
+        default: return std::max<std::size_t>(visits_.size(), 1);
+    }
 }
 
 std::string_view ForcedBuildTraverseModel::LevelName(std::uint32_t level) const {
-    return (level == kLevelPerBuildLevel) ? std::string_view("per-build-level")
-                                          : std::string_view("per-traversal-step");
+    switch (level) {
+        case kLevelWholeView: return "whole-view";
+        case kLevelSahVsBest: return "sah-vs-best";
+        case kLevelPerBuildLevel: return "per-build-level";
+        default: return "per-traversal-step";
+    }
 }
 
 void ForcedBuildTraverseModel::Reset() {
-    level_ = kLevelPerTraversalStep;
+    level_ = kLevelWholeView;
     step_ = 0;
-    UpdateBuildLevelState(0);
+    pose_ = 0;
+    revealedRows_ = 1;
+    UpdateRevealedSums();
+    UpdateBuildLevelState(buildLevelCount_ > 0 ? buildLevelCount_ - 1 : 0);
 }
 
 void ForcedBuildTraverseModel::Apply(std::uint32_t level, std::size_t k) {
     level_ = level;
     step_ = k;
-    if (level == kLevelPerBuildLevel) {
+    if (level == kLevelWholeView || level == kLevelSahVsBest) {
+        pose_ = (level == kLevelWholeView) ? std::min<std::size_t>(k / kViewGrid, kPoseCount - 1)
+                                           : std::min<std::size_t>(k, kPoseCount - 1);
+        revealedRows_ = (level == kLevelWholeView) ? (k % kViewGrid) + 1 : kViewGrid;
+        EnsurePoseSah(pose_);
+        if (level == kLevelSahVsBest) EnsurePoseBest(pose_);
+        UpdateRevealedSums();
+        UpdateBuildLevelState(buildLevelCount_ > 0 ? buildLevelCount_ - 1 : 0);
+    } else if (level == kLevelPerBuildLevel) {
+        pose_ = 0;
         UpdateBuildLevelState(k);
     } else {
-        // A traversal step reveals the whole tree (the build is already done);
-        // the "build level" state tracks the CURRENT VISIT's depth so the two
-        // levels stay visually consistent.
-        const std::size_t visit = std::min(k, visits_.empty() ? 0 : visits_.size() - 1);
-        const std::uint32_t node = visits_.empty() ? 0u : visits_[visit].node;
-        const std::uint32_t depth =
-            (node < nodeDepths_.size()) ? nodeDepths_[node] : 0u;
-        UpdateBuildLevelState(static_cast<std::size_t>(depth));
+        pose_ = 0;
+        // The walk runs on the FINISHED tree, so the build-level state is the
+        // whole tree. It used to follow the current visit's depth, so the drawn
+        // tree grew and collapsed with the walk and ended near the root (3
+        // nodes): the owner saw it "clear and stop" (2026-10-17). The view now
+        // draws the walk's path; the visit's own depth is in the narration.
+        UpdateBuildLevelState(buildLevelCount_ > 0 ? buildLevelCount_ - 1 : 0);
     }
 }
 
 StepInfo ForcedBuildTraverseModel::Describe(std::uint32_t level, std::size_t k) const {
     (void)k;
+    if (level == kLevelWholeView) {
+        return StepInfo{ "traversal", "ViewpointMetricProfiler: 64 rays of one image row", level };
+    }
+    if (level == kLevelSahVsBest) {
+        return StepInfo{ "forced build",
+                         "OptimalSliceEvaluator best plane -> BuildWithSplit vs SAH", level };
+    }
     if (level == kLevelPerBuildLevel) {
         return StepInfo{ "forced build",
                          "SplitConstrainedBuilder::BuildWithSplit (one tree level)", level };
@@ -187,31 +233,23 @@ bool ForcedBuildTraverseModel::BuildEverything() {
     }
     if (forcedTree_.nodes.empty()) return false;
 
-    // Deterministic camera framing the mesh; the collector's convention is not
-    // needed here, only a repeatable ray set over the real geometry.
-    const Vector3 center{ (bounds_.min.x + bounds_.max.x) * 0.5f,
-                          (bounds_.min.y + bounds_.max.y) * 0.5f,
-                          (bounds_.min.z + bounds_.max.z) * 0.5f };
-    const double dx = double(bounds_.max.x) - bounds_.min.x;
-    const double dy = double(bounds_.max.y) - bounds_.min.y;
-    const double dz = double(bounds_.max.z) - bounds_.min.z;
-    const double diag = std::sqrt(dx * dx + dy * dy + dz * dz);
-    const float radius = float(0.5 * diag);
-    const nosp::render::example::Vec3 unit = nosp::render::example::Normalize(
-        nosp::render::example::Vec3{ 1.0f, 0.7f, 1.0f });
-    const Vector3 direction{ unit.x, unit.y, unit.z };
-    const float distance = (radius > 0.0f ? radius : 1.0f) * 2.6f;
+    // E04's view set: the collector's 5000-pose orbit (auto-fit radius, fovy 45,
+    // default relaxation), first 16 poses -- exactly CandidateSweepModel::SetMesh,
+    // so pose p here is E04's pose p and the costs are E04's costs.
+    nosp::camera::OrbitParams params{};
+    params.count = kOrbitPoseCount;
+    params.radius = 0.0f;
+    params.fovyDeg = 45.0f;
+    orbit_ = nosp::camera::OrbitRig::Generate(bounds_, params);
+    if (orbit_.size() < kPoseCount) return false;
+    poses_.assign(kPoseCount, PoseView{});
+    scratchHits_.assign(kViewRays, nosp::spatial::RayHit{});
+    scratchIndices_.resize(triangles_.size());
 
-    camera_ = Camera3D{};
-    camera_.position = Vector3{ center.x + direction.x * distance,
-                                center.y + direction.y * distance,
-                                center.z + direction.z * distance };
-    camera_.target = center;
-    camera_.up = Vector3{ 0.0f, 1.0f, 0.0f };
-    camera_.fovy = 45.0f;
-    camera_.projection = CAMERA_PERSPECTIVE;
-
-    camera::ViewpointMetricProfiler::GenerateRayGrid(camera_, kRayGrid, 1.0f, rays_, 0);
+    // Pose 1 (index 0) feeds the walk and the parity check.
+    EnsurePoseSah(0);
+    camera_ = poses_[0].camera;
+    rays_ = poses_[0].rays;
     if (rays_.empty()) return false;
 
     ComputeNodeDepths();
@@ -345,36 +383,27 @@ void ForcedBuildTraverseModel::BuildWalkthrough() {
     bruteHitPrim_ = 0;
     kernelHit_ = nosp::spatial::RayHit{};
 
-    // The chosen ray: the first grid ray with a brute-force hit, so the
-    // walkthrough shows a real pruning sequence instead of a miss.
+    // The walk ray: the MOST EXPENSIVE ray of pose 1's grid through the SAH
+    // tree (first one on a tie) -- the red pixel of level 0's heat map. It used
+    // to be the first ray that hit at all, which only grazed an ear.
     std::size_t chosen = 0;
-    float bestT = -1.0f;
-    std::uint32_t bestPrim = 0;
-    bool found = false;
-    for (std::size_t r = 0; r < rays_.size() && !found; ++r) {
-        for (std::size_t p = 0; p < triangles_.size(); ++p) {
-            const float t = nosp::spatial::detail::TriIntersect(triangles_[p], rays_[r]);
-            if (t >= 0.0f && (bestT < 0.0f || t < bestT)) {
-                bestT = t;
-                bestPrim = static_cast<std::uint32_t>(p);
-            }
-        }
-        if (bestT >= 0.0f) {
+    const PoseView& pose0 = poses_[0];
+    float worst = -1.0f;
+    for (std::size_t r = 0; r < pose0.sah.size(); ++r) {
+        const float c = RayCostOf(pose0.sah[r]);
+        if (c > worst) {
+            worst = c;
             chosen = r;
-            found = true;
         }
     }
-    if (!found) {
-        // No grid ray hits: fall back to ray 0 and an honest "both miss" oracle.
-        chosen = 0;
-        bestT = -1.0f;
-        bestPrim = 0;
-        for (std::size_t p = 0; p < triangles_.size(); ++p) {
-            const float t = nosp::spatial::detail::TriIntersect(triangles_[p], rays_[chosen]);
-            if (t >= 0.0f && (bestT < 0.0f || t < bestT)) {
-                bestT = t;
-                bestPrim = static_cast<std::uint32_t>(p);
-            }
+    // Brute-force oracle for that ray: every triangle, the kernel's own test.
+    float bestT = -1.0f;
+    std::uint32_t bestPrim = 0;
+    for (std::size_t p = 0; p < triangles_.size(); ++p) {
+        const float t = nosp::spatial::detail::TriIntersect(triangles_[p], rays_[chosen]);
+        if (t >= 0.0f && (bestT < 0.0f || t < bestT)) {
+            bestT = t;
+            bestPrim = static_cast<std::uint32_t>(p);
         }
     }
     chosenRayIndex_ = chosen;
@@ -492,6 +521,130 @@ void ForcedBuildTraverseModel::ComputeParityAndCosts() {
     }
 }
 
+void ForcedBuildTraverseModel::EnsurePoseSah(std::size_t pose) {
+    if (pose >= poses_.size() || poses_[pose].sahReady) return;
+    PoseView& v = poses_[pose];
+    v.camera = orbit_[pose].camera;
+    camera::ViewpointMetricProfiler::GenerateRayGrid(v.camera, kViewGrid, 1.0f, v.rays, 0);
+    v.sah.assign(v.rays.size(), RayCost{});
+    v.sahBox = 0;
+    v.sahTri = 0;
+    v.sahMaxRayCost = 0.0f;
+    for (std::size_t r = 0; r < v.rays.size(); ++r) {
+        const nosp::spatial::RayHit hit =
+            nosp::spatial::TraverseRay<true>(defaultTree_, triangles_, v.rays[r], nullptr);
+        v.sah[r] = RayCost{ hit.boxTests, hit.triTests, hit.t };
+        v.sahBox += hit.boxTests;
+        v.sahTri += hit.triTests;
+        v.sahMaxRayCost = std::max(v.sahMaxRayCost, RayCostOf(v.sah[r]));
+    }
+    v.sahCost = Cost(v.sahBox, v.sahTri);
+    // The scorer's own number, computed independently (it builds its own SAH
+    // tree and traces with the profiler): level 0's check compares the two.
+    if (scratchHits_.size() < v.rays.size()) scratchHits_.assign(v.rays.size(), {});
+    v.scorerSahCost = nosp::spatial::OptimalSliceEvaluator::ScoreDefaultSah(
+        triangles_, v.rays, std::span<nosp::spatial::RayHit>(scratchHits_.data(), v.rays.size()),
+        arena_, ScorerConfig());
+    v.sahReady = true;
+}
+
+void ForcedBuildTraverseModel::EnsurePoseBest(std::size_t pose) {
+    if (pose >= poses_.size() || poses_[pose].bestReady) return;
+    EnsurePoseSah(pose);
+    PoseView& v = poses_[pose];
+    const nosp::spatial::EvaluatorConfig config = ScorerConfig();
+
+    // E04's full scoring pass for this pose (same call, same configuration).
+    const nosp::spatial::EvaluationResult eval =
+        nosp::spatial::OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
+            triangles_, v.camera, bounds_, v.rays,
+            std::span<nosp::spatial::RayHit>(scratchHits_.data(), v.rays.size()),
+            scratchIndices_, arena_, config);
+    v.scorerSahAgain = eval.sahCost;
+
+    // E04's winner: the first strict minimum over axis (153) then view-depth (19).
+    const std::size_t axisCount = 3u * (kGridSteps + 1u);
+    float best = std::numeric_limits<float>::infinity();
+    std::size_t bestIndex = 0;
+    for (std::size_t c = 0; c < kCandidates; ++c) {
+        const float cost = (c < axisCount)
+                               ? (c < eval.costVector.size() ? eval.costVector[c]
+                                                             : std::numeric_limits<float>::infinity())
+                               : ((c - axisCount) < eval.viewDepthCostVector.size()
+                                      ? eval.viewDepthCostVector[c - axisCount]
+                                      : std::numeric_limits<float>::infinity());
+        if (cost < best) {
+            best = cost;
+            bestIndex = c;
+        }
+    }
+    v.bestIndex = bestIndex;
+    v.scorerBestCost = best;
+
+    // The winning plane, generated by the registry's default families (bit-
+    // identical to what the scorer scored, see E04's registry check).
+    const nosp::spatial::SplitFamilyRegistry registry =
+        nosp::spatial::SplitFamilyRegistry::CreateDefault(kGridSteps, kDepthSteps);
+    const nosp::spatial::FamilyContext ctx{ v.camera, bounds_,
+                                            std::span<const Triangle>(triangles_), nullptr,
+                                            config.minTriangleRatio };
+    std::vector<nosp::spatial::FamilyCandidate> candidates;
+    std::size_t base = 0;
+    for (const auto& family : registry.Families()) {
+        const std::size_t n = family->CandidateCount();
+        if (bestIndex < base + n) {
+            candidates.assign(n, nosp::spatial::FamilyCandidate{});
+            family->Generate(ctx, candidates);
+            const nosp::spatial::FamilyCandidate& c = candidates[bestIndex - base];
+            v.bestPlane = c.plane;
+            v.bestAxis = (family->Id() == nosp::spatial::kFamilyIdAxis)
+                             ? static_cast<int>(c.params[0])
+                             : -1;
+            v.bestT = c.params[(family->Id() == nosp::spatial::kFamilyIdAxis) ? 1 : 0];
+            break;
+        }
+        base += n;
+    }
+
+    // The best-plane tree, built exactly as the scorer builds a candidate's
+    // tree, and the same 4096 rays through it.
+    const FlatBVH bestTree = nosp::spatial::SplitConstrainedBuilder::BuildWithSplit(
+        triangles_, v.bestPlane, config.buildConfig, arena_);
+    v.best.assign(v.rays.size(), RayCost{});
+    v.bestBox = 0;
+    v.bestTri = 0;
+    v.raysCheaper = 0;
+    v.raysCostlier = 0;
+    v.maxAbsDelta = 0.0f;
+    for (std::size_t r = 0; r < v.rays.size(); ++r) {
+        const nosp::spatial::RayHit hit =
+            nosp::spatial::TraverseRay<true>(bestTree, triangles_, v.rays[r], nullptr);
+        v.best[r] = RayCost{ hit.boxTests, hit.triTests, hit.t };
+        v.bestBox += hit.boxTests;
+        v.bestTri += hit.triTests;
+        const float delta = RayCostOf(v.best[r]) - RayCostOf(v.sah[r]);
+        if (delta < 0.0f) ++v.raysCheaper;
+        if (delta > 0.0f) ++v.raysCostlier;
+        v.maxAbsDelta = std::max(v.maxAbsDelta, std::fabs(delta));
+    }
+    v.bestCost = Cost(v.bestBox, v.bestTri);
+    v.bestReady = true;
+}
+
+void ForcedBuildTraverseModel::UpdateRevealedSums() {
+    revealedBox_ = 0;
+    revealedTri_ = 0;
+    revealedHits_ = 0;
+    const PoseView& v = poses_[pose_];
+    if (!v.sahReady) return;
+    const std::size_t rays = std::min(revealedRows_ * kViewGrid, v.sah.size());
+    for (std::size_t r = 0; r < rays; ++r) {
+        revealedBox_ += v.sah[r].box;
+        revealedTri_ += v.sah[r].tri;
+        if (v.sah[r].t >= 0.0f) ++revealedHits_;
+    }
+}
+
 void ForcedBuildTraverseModel::UpdateBuildLevelState(std::size_t level) {
     currentDepth_ = level;
     revealedNodes_ = 0;
@@ -521,6 +674,42 @@ void ForcedBuildTraverseModel::Narrate(NarrationSink& out) const {
     const StepInfo info = Describe(level_, step_);
     out.Field("stage", info.stage);
     out.Field("function", info.function);
+    if (level_ == kLevelWholeView || level_ == kLevelSahVsBest) {
+        const PoseView& v = poses_[pose_];
+        out.FieldF("pose", "%zu / %zu (E04's poses)", pose_ + 1, kPoseCount);
+        out.FieldF("rays", "%u x %u = %zu (E04's grid)", kViewGrid, kViewGrid, v.rays.size());
+        out.FieldF("cost of a ray", "box tests x %.1f + triangle tests x %.1f",
+                   static_cast<double>(kCt), static_cast<double>(kCi));
+        if (level_ == kLevelWholeView) {
+            out.FieldF("rows revealed", "%zu / %u", revealedRows_, kViewGrid);
+            out.FieldF("hits so far", "%zu of %zu rays", revealedHits_,
+                       revealedRows_ * std::size_t{ kViewGrid });
+            out.FieldF("SAH so far", "box %llu + tri %llu -> %.1f",
+                       static_cast<unsigned long long>(revealedBox_),
+                       static_cast<unsigned long long>(revealedTri_),
+                       static_cast<double>(Cost(revealedBox_, revealedTri_)));
+            out.FieldF("whole view (SAH)", "%.1f (scorer %.1f)", static_cast<double>(v.sahCost),
+                       static_cast<double>(v.scorerSahCost));
+        } else {
+            const double pct = (v.sahCost > 0.0f)
+                                   ? (double(v.sahCost) - double(v.bestCost)) / double(v.sahCost) * 100.0
+                                   : 0.0;
+            if (v.bestAxis >= 0) {
+                out.FieldF("best plane", "#%zu axis %c t=%.2f", v.bestIndex + 1,
+                           "XYZ"[v.bestAxis % 3], static_cast<double>(v.bestT));
+            } else {
+                out.FieldF("best plane", "#%zu view-depth t=%.3f", v.bestIndex + 1,
+                           static_cast<double>(v.bestT));
+            }
+            out.FieldF("SAH cost", "%.1f", static_cast<double>(v.sahCost));
+            out.FieldF("best-plane cost", "%.1f (scorer %.1f)", static_cast<double>(v.bestCost),
+                       static_cast<double>(v.scorerBestCost));
+            out.FieldF("saving", "%.2f%% of SAH", pct);
+            out.FieldF("rays cheaper / costlier", "%zu / %zu of %zu", v.raysCheaper,
+                       v.raysCostlier, v.rays.size());
+        }
+        return;
+    }
     out.FieldF("forced nodes", "%zu", forcedTree_.nodes.size());
     out.FieldF("sah nodes", "%zu", defaultTree_.nodes.size());
     out.Field("sah root plane", sahRootPlaneNote_);
@@ -528,7 +717,8 @@ void ForcedBuildTraverseModel::Narrate(NarrationSink& out) const {
     out.FieldF("parity (rays)", "%zu / %zu identical counters", raysIdentical_, raysCompared_);
     out.FieldF("slot contract", "%zu violations over %zu internal nodes",
                slotContractViolations_, slotContractNodesChecked_);
-    out.FieldF("choosing ray", "#%zu of %zu", chosenRayIndex_, rays_.size());
+    out.FieldF("walk ray", "#%zu of %zu (pose 1's most expensive)", chosenRayIndex_ + 1,
+               rays_.size());
     out.FieldF("walk visits", "%zu", visits_.size());
     out.FieldF("walk box / tri tests", "%u / %u", walkBoxTests_, walkTriTests_);
     out.FieldF("kernel box / tri tests", "%u / %u", kernelHit_.boxTests, kernelHit_.triTests);
@@ -536,7 +726,10 @@ void ForcedBuildTraverseModel::Narrate(NarrationSink& out) const {
                (walkHitT_ < 0.0f) ? "miss" : "hit", walkHitPrim_);
     out.FieldF("brute-force hit t / prim", "%s / %u",
                (bruteHitT_ < 0.0f) ? "miss" : "hit", bruteHitPrim_);
-    out.FieldF("build level", "%zu / %zu", step_, buildLevelCount_);
+    // The revealed depth, 1-based like the status panel. It printed `step_`,
+    // which on the traversal level is the walk step, not a build level (found
+    // 2026-10-17: narration "15 / 15" while the panel said "7 / 15").
+    out.FieldF("build level", "%zu / %zu", currentDepth_ + 1, buildLevelCount_);
     out.FieldF("revealed nodes", "%zu", revealedNodes_);
     out.FieldF("cumulative node area", "%.6f", static_cast<double>(cumulativeArea_));
     out.FieldF("cumulative sah cost", "%.3f", static_cast<double>(cumulativeSahCost_));
@@ -631,6 +824,51 @@ void ForcedBuildTraverseModel::RegisterInvariants(InvariantRegistry& reg) {
                               visits_.size(), walkBoxTests_, walkTriTests_);
                 return CheckResult::Pass(detail);
             });
+
+    // The per-ray costs on screen add up to the scorer's number for the view --
+    // the link between one ray's walk and the cost E04 ranks planes by.
+    reg.Add("view cost == scorer",
+            [this]() -> CheckResult {
+                char detail[192];
+                if (level_ != kLevelWholeView && level_ != kLevelSahVsBest) {
+                    std::snprintf(detail, sizeof(detail), "checked on levels 1-2 only");
+                    return CheckResult::NotApplicable(detail);
+                }
+                const PoseView& v = poses_[pose_];
+                if (!v.sahReady || !SameBits(v.sahCost, v.scorerSahCost)) {
+                    std::snprintf(detail, sizeof(detail),
+                                  "pose %zu: sum of %zu rays %.3f != scorer %.3f", pose_ + 1,
+                                  v.rays.size(), static_cast<double>(v.sahCost),
+                                  static_cast<double>(v.scorerSahCost));
+                    return CheckResult::Fail(detail);
+                }
+                std::snprintf(detail, sizeof(detail),
+                              "pose %zu: %zu rays sum to %.1f, bit-equal to the scorer", pose_ + 1,
+                              v.rays.size(), static_cast<double>(v.sahCost));
+                return CheckResult::Pass(detail);
+            });
+
+    reg.Add("best plane == E04 winner, rays sum to its cost",
+            [this]() -> CheckResult {
+                char detail[192];
+                if (level_ != kLevelSahVsBest) {
+                    std::snprintf(detail, sizeof(detail), "checked on level 2 only");
+                    return CheckResult::NotApplicable(detail);
+                }
+                const PoseView& v = poses_[pose_];
+                if (!v.bestReady || !SameBits(v.bestCost, v.scorerBestCost) ||
+                    !SameBits(v.scorerSahAgain, v.scorerSahCost)) {
+                    std::snprintf(detail, sizeof(detail),
+                                  "pose %zu: best #%zu rays sum %.3f vs scorer %.3f", pose_ + 1,
+                                  v.bestIndex + 1, static_cast<double>(v.bestCost),
+                                  static_cast<double>(v.scorerBestCost));
+                    return CheckResult::Fail(detail);
+                }
+                std::snprintf(detail, sizeof(detail),
+                              "pose %zu: #%zu, %zu rays sum to %.1f == scorer", pose_ + 1,
+                              v.bestIndex + 1, v.rays.size(), static_cast<double>(v.bestCost));
+                return CheckResult::Pass(detail);
+            });
 }
 
 // ---------------------------------------------------------------------------
@@ -669,6 +907,13 @@ void ForcedBuildTraverseModel::WriteSnapshotJson(std::ostream& os) const {
     os << "\"walk_hit_prim\": " << walkHitPrim_ << ", ";
     os << "\"brute_hit_t\": " << FormatFloat(bruteHitT_) << ", ";
     os << "\"brute_hit_prim\": " << bruteHitPrim_ << ", ";
+    os << "\"pose\": " << pose_ << ", ";
+    os << "\"revealed_rows\": " << revealedRows_ << ", ";
+    os << "\"view_sah_cost\": " << FormatFloat(poses_[pose_].sahCost) << ", ";
+    os << "\"view_scorer_sah_cost\": " << FormatFloat(poses_[pose_].scorerSahCost) << ", ";
+    os << "\"view_best_ready\": " << (poses_[pose_].bestReady ? "true" : "false") << ", ";
+    os << "\"view_best_index\": " << poses_[pose_].bestIndex << ", ";
+    os << "\"view_best_cost\": " << FormatFloat(poses_[pose_].bestCost) << ", ";
     os << "\"build_level_count\": " << buildLevelCount_ << ", ";
     os << "\"revealed_nodes\": " << revealedNodes_;
     os << "}";
