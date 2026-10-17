@@ -24,19 +24,26 @@
     "probe_angular_15_lut_efficiency": 1.0262,
     "probe_outside_r0.40_lut_efficiency": 1.0339,
     "probe_outside_a25_lut_efficiency": 1.0183,
+    "power_ac": 1.0,
+    "cpu_load_pct_at_budget": 0.0,
+    "latency_run0_ms": 0.016792,
+    "latency_run1_ms": 0.028069,
+    "latency_run2_ms": 0.01578,
+    "latency_run3_ms": 0.015763,
+    "latency_run4_ms": 0.015776,
     "onnx_size_mb": 0.0048,
-    "cpu_latency_us": 14.61,
-    "cpu_latency_ms": 0.0146
+    "cpu_latency_us": 15.76,
+    "cpu_latency_ms": 0.0158
   },
   "mode": "full",
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "07_summary/lut_gate_summary.md",
   "detail": "every run must satisfy axis_accuracy > 0.995 and offset_mae < 0.005 and file_size_mb < 2 and mean_latency_ms < 0.02 and probe_passed >= 1: 0/1 pass; 4/5 criteria cleared",
-  "finished_utc": "2026-10-17T05:15:44+00:00",
+  "finished_utc": "2026-10-17T20:59:42+00:00",
   "provenance": {
-    "flow_sha256": "21a968ac1debef97edb163efd753b869630b22b1a3631bc93526eeabb8c10702",
+    "flow_sha256": "67e6c2fecdd8b4c272d4ea918656b3abc85c1ee7c1005b879522e3419b2a9a0e",
     "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "5f157c542b803fd0225118f29fca4511aed35a09",
+    "git_commit": "53a5106fcba2d9458cf643c70f0043c11b1795b7",
     "git_dirty": true,
     "binaries": [
       {
@@ -54,44 +61,44 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
-        "finished_utc": "2026-10-17T05:15:18+00:00"
+        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
+        "finished_utc": "2026-10-17T20:59:09+00:00"
       },
       {
         "name": "trajectory",
         "status": "ran",
-        "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
-        "finished_utc": "2026-10-17T05:15:18+00:00"
+        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
+        "finished_utc": "2026-10-17T20:59:09+00:00"
       },
       {
         "name": "train_lut",
         "status": "ran",
-        "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
-        "finished_utc": "2026-10-17T05:15:20+00:00"
+        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
+        "finished_utc": "2026-10-17T20:59:11+00:00"
       },
       {
         "name": "verify_lut",
         "status": "ran",
-        "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
-        "finished_utc": "2026-10-17T05:15:20+00:00"
+        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
+        "finished_utc": "2026-10-17T20:59:11+00:00"
       },
       {
         "name": "probe",
         "status": "ran",
-        "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
-        "finished_utc": "2026-10-17T05:15:41+00:00"
+        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
+        "finished_utc": "2026-10-17T20:59:32+00:00"
       },
       {
         "name": "budget",
         "status": "ran",
-        "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
-        "finished_utc": "2026-10-17T05:15:44+00:00"
+        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
+        "finished_utc": "2026-10-17T20:59:42+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "ff38285918c8f9bd3f9117b31aa8d520eba59253564635064d695603ab5eb2a2",
-        "finished_utc": "2026-10-17T05:15:44+00:00"
+        "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
+        "finished_utc": "2026-10-17T20:59:42+00:00"
       }
     ],
     "gate_spec": {
@@ -147,7 +154,7 @@
         "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
         "mode": "root",
         "rows": 360,
-        "model_sha256": "177e02c94215903058a46809f9d2f2e61b3f2aaaf21c19d14dc525949fdda215",
+        "model_sha256": "6ac9d254a1a5e5946e6b7850e231ac7015778056399c298d28e2b79b4ed5037a",
         "train_dataset_sha256": "fe497ac5a9d701ef7e7e18a8565ec71101c98bed34b7db488a1fd6db4af6cea1",
         "eval_dataset_sha256": "71f4372f59d63fd36d056f0b2ab49dcd99ce06ffb9fce9b4bf6b1f8b7b5806a7"
       }

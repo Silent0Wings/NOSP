@@ -515,3 +515,35 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - idea 15 measures best-of-5 on AC only (INCOMPLETE on battery) and records power and load;
   - idea 09 records the power state next to its reported latency.
   - Re-runs of 15, 06 and 09 follow.
+- **Re-runs after these changes:**
+  - Idea 06: FAIL 0/6 (1807 s, label cache rebuilt by the relinked tool).
+  - Idea 09: PASS 3/3; reported latency 543.8 µs, measured on AC.
+  - Idea 15 on AC: latency best-of-5 **15.76 µs PASS** (runs 16.8 / 28.1 / 15.8 / 15.8 / 15.8 µs). Idea 15 is now FAIL 4/5; only the probe fails.
+  - Playground integrity: all legitimate, with REVIEW only for 09, 15 and 17.
+
+### 6.28 `project-sah-weak-on-hdc`: partial diagnosis (measurement only, no builder change)
+- The mesh has only 192 triangles.
+- **Ruled out:**
+  - bin count (8 / 16 / 32 give an identical project tree);
+  - child order (re-ordering the project tree low-first: identical on hdc, 1.0038 on the bunny).
+- **Leaf size explains part of it:** leaf 1 → 0.9056, leaf 8 → 0.8201. The project's SAH termination still stops at 64 leaves even at leaf 1.
+- **The rest is split quality:** tinybvh does fewer box tests *and* fewer triangle tests with more nodes.
+- **Next hypotheses:** the termination / Ct–Ci constants, the binning method, and small-node candidate evaluation.
+- The tool gained `--leaf` / `--bins` and a diagnostic row. It's not recorded by any verdict.
+- **Further measurement:**
+  - Build-time Ct / Ci have **no effect**: Ci 0.5–2.0 builds an identical tree.
+  - All 192 centroids are unique.
+- **Leading, unproven hypothesis:** the builder's small-node path. The adaptive bin count `min(bins, count)` leaves a 3-triangle node with 3 bins and possibly no valid candidate.
+- Proving it needs a builder change, which is an owner decision.
+
+### 6.29 Builder instrumentation; non-reproducible links found and fixed
+- **Non-reproducible links (fixed).** Instrumenting the builder exposed it: even after the source was reverted byte for byte, 54 binaries changed, because the MinGW linker writes the link time into the PE header (`TimeDateStamp`). Every relink therefore changed every tool's sha256, which caused most of this session's "binary rebuilt after the run" integrity flags.
+  - Fix: `-Wl,--no-insert-timestamp`.
+  - Check: a relink of unchanged objects is now byte-identical (TimeDateStamp 0), and the full build after the revert matched the snapshot: 0 binaries changed.
+  - All verdicts need one re-run (`playground-rerun-after-reproducible-link`, owner go).
+- **Leaf reasons** (instrumented build in `build/diag`; the shipped builder is unchanged):
+  - high_depth_complexity: **every leaf comes from the degenerate-box path** (32 two-triangle and 32 four-triangle nodes with `parentArea <= 0`).
+  - Bunny: none from that path.
+  - The mesh is 32 stacked axis-aligned quads. Which box reads as zero-area is the next code read.
+  - Fixing it is an owner decision, because it's a builder change.
+- **Exact cause:** `AreaFrom` returns 0 if ANY extent is ≤ 0, so a flat box (one zero extent) is treated as degenerate and becomes a leaf, although its SAH area 2·dx·dz is > 0 (`SplitConstrainedBuilder.cpp:115-121`).
