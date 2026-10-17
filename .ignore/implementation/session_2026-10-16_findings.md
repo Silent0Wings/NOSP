@@ -1,6 +1,32 @@
 # Session 2026-10-16: findings, results and open state
 
-Paused by the owner mid-batch. This file records everything measured or changed today, what is closed, what is open, and the one red test currently in the tree. Nothing is committed (no mutating git commands were run).
+> **HALTED by the owner** after idea 09 (2026-10-16). Next steps are in `.ignore/todo/todo.md` → "🔴 Highest Priority (added 2026-10-16)". Nothing is committed. No background work is running.
+
+## Index: todo entries ↔ report sections
+
+| todo entry | status | section |
+|---|---|---|
+| playground-full-rerun-idea-12 / -11 / -10 | 🔴 open, top priority (owner go needed) | §6.14 |
+| playground-issue-idea-09 | done (PASS under the re-declared gate) | §6.14 |
+| playground-issue-idea-15, off-trajectory-probe, model2-lut-training-nondeterministic, model2-lut-mae-gate-tautological | done | §1.1, §6.8, §6.11 |
+| idea15-latency-criterion-load-sensitive | open | §6.11 |
+| playground-issue-idea-08 (full run) | done (FAIL G1, NOTHING_TO_LEARN) | §1.2, §6.5 |
+| pipeline-runner-orchestrator (full-size run) | run recorded (stops at the audit) | §1.3 |
+| flatbvh-layout-contract-validator, flatbvh-validator-placement | done / decided | §2.1 |
+| viewpoint-profiler-demo-private-bvh (V-L09 reopened) | done; visual check open | §2.2 |
+| datagen-check-mesh-regression-gate | done | §2.3 |
+| scale-aware-epsilons-unwired, frozen-near-plane-coupling, ray-epsilon-unused | done / open / open | §2.4 |
+| model-hot-reload, hot-reload-second-swap-missed, hot-reload-first-run-hitch | done | §3, §6.1, §6.11 |
+| hot-reload-perf-swap-window-gate | open (re-measure on AC) | §6.13 |
+| online-retraining-trigger, retrain-e2e-generalization | done / open | §6.2–§6.9 |
+| tinybvh-backend, vendored-library-authenticity-audit, baseline-strength-sbvh | done / open / open | §6.10 |
+| performance-acceptance-gate, gate-p99-cold-start, hardcoded-metric-sweep | done (measured, FAIL) / open / open | §6.10, §6.12 |
+| unverified-backlog-blocker-claims | done | §6.15 |
+| rerun-04-06-after-epsilon-relink, agent-build-dirs-cleanup | done | §4, §6.3 |
+| integrity-relink-not-flagged-observation, unexplained-tool-relinks | open | §4 |
+| bunny-headroom-exhausted | open (owner decision) | §1.4 |
+| raylib-windows-h-clash-pattern, agent-shell-backslash-halving | open | §6.1, §6.10, §5 |
+
 
 ---
 
@@ -304,3 +330,35 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - worst frame overall 10–64 ms, swap windows up to 5.5 ms;
   - CTest `model_hot_reload` and `model_hot_reload_perf` passed once under that load.
   - To do on AC with a quiet machine: repeated `--perf` runs and a full CTest.
+
+### 6.14 Playground idea 09 audited, gate re-declared, PASS
+- **Audit (rule 9): VALID.** Each seed's ONNX runs in C++ (`nosp_recursive_eval`) and its trees are traced.
+- **The old 0.614 "39 %" is a definition, not a bug:** depth-1 there means a tree truncated after one split, unlike idea 08's complete trees.
+- **New gate** (owner decision, rule 4): for every seed, pooled model / heuristic depth-2 cost < 1.0.
+- **Full run** (240 views × 3 seeds, 2240 s): **PASS**.
+  - Model / heuristic: 0.960 / 0.982 / 0.945.
+  - Model / label tree: 0.980 / 1.002 / 0.964 (not gated).
+- **Integrity:** legitimate, with model sha256 provenance now recorded.
+- `eval_recursive_predictor.py` gained `--rows-json`.
+- Quick-mode run times for later full-run planning (measured with idea 09 running in parallel): idea 10 105 s, idea 11 29 s, idea 12 81 s. The old full runs (2026-10-09) took about 1.7 h for idea 12 and up to about 13–14 h for ideas 10 and 11, inferred from folder timestamps.
+
+### 6.15 Backlog blocker audit (`unverified-backlog-blocker-claims`, done)
+- **Sweep:** 3 live `Blocked:` notes, all obsolete. Each is now marked RESOLVED with its probe command:
+  - `plan_fake_data_idea_03.md`;
+  - `plan_family_comparison_report.md`;
+  - `plan_pipeline_e2e_acceptance_suite.md`.
+- **Standing rule:** a `Blocked:` note embeds its probe command and observed output; a stale note is rewritten as RESOLVED, never silently deleted.
+
+### 6.16 State at the halt
+- **Last verified suites:**
+  - Full CTest 189/190 at 20:19 on AC. The only failure was `model_hot_reload_perf` (an OS hitch away from any swap frame). It was then re-gated on the swap windows, and the two hot-reload tests passed once on battery under load (not valid evidence).
+  - Later edits, all verified by their own targeted tests: the idea 09 flow, `eval_recursive_predictor.py --rows-json`, and the gate-inputs path (CTest `gate_inputs_refusal`).
+- **To re-verify on AC with a quiet machine:** a full CTest and repeated `model_hot_reload --perf` runs.
+- **Verdicts at the halt:**
+
+  | idea | verdict | integrity |
+  |---|---|---|
+  | 04, 06, 08 | reproduced | OK |
+  | 15 | FAIL (probe) | REVIEW: 40 directions |
+  | 09 | PASS | REVIEW: 240 views |
+  | 10, 11, 12, 17, 01 | old | no provenance |

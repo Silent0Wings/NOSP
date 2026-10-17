@@ -1,6 +1,6 @@
-[recursive] dataset=C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\02_hier-datagen\trees.hier views=48 nodes=720 train_views=36 holdout_views=12 split_seed=1337
-[recursive] features built in 0.362s train_nodes=540 holdout_nodes=180 featureDim=24 maxDepth=4
+[recursive] dataset=C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\02_hier-datagen\trees.hier views=240 nodes=3600 train_views=180 holdout_views=60 split_seed=1337
+[recursive] features built in 4.566s train_nodes=2700 holdout_nodes=900 featureDim=24 maxDepth=4
 [recursive] run dir: C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed1337
-[recursive] seed=1337 epochs=60 params=11013 loss 1.932383 -> 0.798598 (axis_ce=0.772821, t_mse=0.022226, leaf_bce=0.003551)
-[recursive] seed=1337 holdout axisAccuracy_holdout=0.5714 t_mae=0.1069 leaf_accuracy=1.0000 views=12 nodes=180
-[recursive] seed=1337 wrote model.onnx (sha256=3450cf05ae69d0c6, 52260 bytes) in 14.542s
+[recursive] seed=1337 epochs=60 params=11013 loss 1.918844 -> 0.859364 (axis_ce=0.835542, t_mse=0.020809, leaf_bce=0.003013)
+[recursive] seed=1337 holdout axisAccuracy_holdout=0.6214 t_mae=0.1103 leaf_accuracy=1.0000 views=60 nodes=900
+[recursive] seed=1337 wrote model.onnx (sha256=b82a9c2b35894884, 52260 bytes) in 964.809s

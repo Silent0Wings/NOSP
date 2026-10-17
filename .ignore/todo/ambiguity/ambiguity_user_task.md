@@ -11,3 +11,12 @@ Master list of design ambiguities and architectural decisions across the NOSP pr
 - [x] **[`ambiguity_model2_lut_generalization.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_model2_lut_generalization.md)** — **Resolved:** Uncapped capacity with $2\text{ MB}$ monitoring/quantization threshold; $C_{\text{pred}} / C_{\text{best}} \le 1.20$ traversal efficiency ratio and spatial gate ($\Delta d > 0.25R$ or $\Delta \theta > 15^\circ$) routing fallback to Model 1 / Binned SAH BVH.
 - [x] **[`ambiguity_hierarchical_recursion.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_hierarchical_recursion.md)** — **Resolved:** Clamped dynamic tree depth $[D_{\min}=1, D_{\max}=3]$ with greedy recursive ray filtering ($O(\text{rays} \times \text{candidates})$) per child sub-volume.
 - [x] **[`ambiguity_oriented_split_strategy.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/ambiguity/ambiguity_oriented_split_strategy.md)** — **Resolved:** OBVH mode (primitive splitting with zero geometry duplication, no dynamic allocations) with $\le 20\%$ volume inflation tolerance triggering PCA refit.
+
+
+## Open ambiguities raised 2026-10-16 (see [session_2026-10-16_findings.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/session_2026-10-16_findings.md))
+
+- **Which static baseline do headroom claims use?** The project's binned SAH, or the strongest view-agnostic tree (tinybvh SBVH, 1.08 % cheaper on the bunny)? Entry `baseline-strength-sbvh`.
+- **Is the bunny still the target mesh?** Three independent measurements show < 0.5 % per-view headroom. Entry `bunny-headroom-exhausted`.
+- **What does "P99 inference latency" include?** The first (cold) ORT run dominates small samples (5.0 ms vs 0.03-0.18 ms warm). Warm-up policy and sample size are undecided. Entry `gate-p99-cold-start`.
+- **Wall-clock gates under load or battery:** the idea-15 latency and the hot-reload frame-time gate both flip with machine state. Entries `idea15-latency-criterion-load-sensitive`, `hot-reload-perf-swap-window-gate`.
+- **Gates of ideas 10 and 12** ("at least one level / workload") are cherry-pick-prone. Re-declaring them is a rule-4 owner decision. Entries `playground-full-rerun-idea-10`, `playground-full-rerun-idea-12`.

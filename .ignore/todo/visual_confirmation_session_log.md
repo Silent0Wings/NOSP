@@ -1,0 +1,92 @@
+# Visual Confirmation Session Log (`visual_confirmation_session_log.md`)
+> Driver for [todo_visual_confirmation.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/todo_visual_confirmation.md). That file holds the Expect lists (from code); this file tracks the one-by-one loop.
+
+## Loop (per stage)
+1. **Describe**: the agent summarises what the demo should show and what the user should do (keys to press, what to look at).
+2. **Run**: the agent launches the exe from the repo root (background); the user drives the window.
+3. **MCQ**: the agent asks for a verdict, with options `MATCH` / `PARTIAL` / `MISMATCH` / `Didn't launch`, plus Other for free text. Gap and Code≠docs rows get their own `accept` / `file bug` question.
+4. **Record**: the agent writes the verdict here and on the Verdict line in `todo_visual_confirmation.md` (date + `git rev-parse --short HEAD` + power state). The box is ticked **only on MATCH**. Each MISMATCH or `file bug` becomes a new entry in the owning todo file.
+5. **Cleanup**: ESC closes the window, and the agent checks that no `nosp_*` process is left before the next stage.
+
+## Session state
+- Started: 2026-10-16 · HEAD `edcf889` · build Release · power **battery 51%** (timing/FPS numbers on screen are not representative)
+- Build check (2026-10-16): 31/31 exes present (V-E00 now built).
+- Current stage: **3 (V-E02)**
+- Check-in format: one AskUserQuestion per stage, with the full checklist inside the option previews (the user asked for labels and explanations in the dialog itself).
+
+## Stages
+
+Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `skipped` · `blocked`
+
+| # | ID | Exe | Status | Verdict / notes | Bugs filed |
+|---|---|---|---|---|---|
+| 1 | V-E00 | `examples/render_engine/nosp_example_framework_selftest` | MATCH | 2026-10-16 `edcf889` battery | — |
+| 2 | V-E01 | `examples/data_collection/nosp_ex_mesh_asset` | MATCH | 2026-10-16 `edcf889` battery | — |
+| 3 | V-E02 | `examples/camera_rig/nosp_ex_fibonacci_orbit` | running | | |
+| 4 | V-E03 | `examples/camera_rig/nosp_ex_camera_rays` | todo | | |
+| 5 | V-E04 | `examples/spatial_indexing/nosp_ex_candidate_sweep` | todo | | |
+| 6 | V-E05 | `examples/spatial_indexing/nosp_ex_forced_build_and_traverse` | todo | | |
+| 7 | V-E06 | `examples/data_collection/nosp_ex_collection_loop` | todo | | |
+| 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | todo | | |
+| 9 | V-E08 | `examples/training_evaluation/nosp_ex_headroom_audit` | todo | | |
+| 10 | V-E09 | `examples/training_evaluation/nosp_ex_training_replay` | todo | | |
+| 11 | V-E10 | `examples/neural_runtime/nosp_ex_inference_rebuild` | todo | | |
+| 12 | V-E11 | `examples/spatial_indexing/nosp_ex_instance_culling` | todo | | |
+| 13 | V-E12 | `examples/benchmark/nosp_ex_compare_backends` | todo | | |
+| 14 | V-L01 | `examples/camera_rig/nosp_orbit_demo` | todo | | |
+| 15 | V-L02 | `examples/spatial_indexing/nosp_evaluator_demo` | todo | | |
+| 16 | V-L03 | `examples/render_engine/nosp_mesh_viewer` | todo | | |
+| 17 | V-L04 | `examples/spatial_indexing/nosp_slice_demo` | todo | | |
+| 18 | V-L05 | `examples/render_engine/nosp_partition_gizmo_demo` | todo | | |
+| 19 | V-L06 | `examples/neural_runtime/nosp_neural_runtime_demo` | todo | | |
+| 20 | V-L07 | `examples/render_engine/nosp_telemetry_hud_demo` | todo | | |
+| 21 | V-L08 | `examples/spatial_indexing/nosp_oriented_split_demo` | todo | | |
+| 22 | V-L09 | `examples/camera_rig/nosp_viewpoint_profiler_demo` | todo | | |
+| 23 | V-L10 | `examples/camera_rig/nosp_trajectory_smoother_demo` | todo | | |
+| 24 | V-L11 | `examples/benchmark/nosp_benchmark_gui_demo` | todo | | |
+| 25 | V-L12 | `examples/camera_rig/nosp_viewpoint_radar_demo` | todo | | |
+| 26 | V-L13 | `examples/render_engine/nosp_instanced_renderer_demo` | todo | | |
+| 27 | V-L14 | `examples/render_engine/nosp_viewer_presets_demo` | todo | | |
+| 28 | V-L15 | `examples/spatial_indexing/nosp_neural_index_demo` | todo | | |
+| 29 | V-L16 | `examples/spatial_indexing/nosp_tinybvh_demo` | todo | | |
+| 30 | V-L17 | `examples/training_evaluation/nosp_headroom_evaluator_demo` | todo | | |
+| 31 | V-APP | `bin/nosp_app` | todo | | |
+
+## Stage journal
+<!-- One block per stage, appended as we go: date, HEAD, power, verdict, the user's exact words, gap/doc decisions, bugs filed. -->
+
+### Stage 1: V-E00 framework self-test
+- Launched 2026-10-16, HEAD `edcf889`, battery. First attempt: the checklist was only in chat and the user couldn't see it in the dialog, so the stage was redone with the checklist in the option previews.
+- Verdict: **MATCH** (scene, HUD and keys). The box is ticked in `todo_visual_confirmation.md`. The window was closed by the agent after the verdict.
+
+### Stage 2: V-E01 mesh asset load
+- Launched 2026-10-16, HEAD `edcf889`, battery.
+- Verdict: **MATCH**. The box is ticked.
+
+### Stage 3: V-E02 Fibonacci orbit sampling
+- Launched 2026-10-16, HEAD `edcf889`, battery. Run 1 at the default 500 ms; run 2 with `--delay-ms 1500`.
+- User report (with screenshot): "still gets stuck". The window showed `step 64 / 64  level 0 'per-pose'  delay 0 ms  running`. Per-pose items look right in the screenshot: blue orbit sphere, orange poses, dark raw dots, red `unavailable: multi-distance-…`, spacing graph, readout `level 'per-pose' R 0.3747 poses 64 relaxSeed 1337`, invariants 5 ok / 0 red / 1 n/a (the n/a is the tour check, n/a by design at per-pose).
+- Findings (from code; shell-wide, so they affect every E-example):
+  - **SH-1 delay stuck at 0:** `NudgeDelay(-1)` doubles `delayMs_`, and 0×2 = 0, so once `+` has driven the delay to 0 ms, `−` can never raise it again (`StepPlayer.cpp:125-132`). Not covered by `test_step_player.cpp:347-352`.
+  - **SH-2 'running' at the end:** the status line shows only `PAUSED|running` (`ExampleShell.cpp:275`), so it says `running` after auto-advance has stopped at the last step (`StepPlayer.cpp:104`, `ExampleShell.cpp:531`).
+  - UX note: `+` = faster (halve the delay) and `−` = slower. That's the reverse of what a user may expect, and it's how the delay got to 0.
+- Run 3 (`--delay-ms 1500`): the user's screenshot shows `step 64 / 64  delay 94 ms` (= `+` pressed 4×) and "nothing changed". Per-pose finished correctly, with all 64 poses on screen. A headless smoke run confirms the start delay is honoured (`delay_ms` 500 / 1500 in the snapshot JSON).
+- **User finding (2026-10-16):** "those commands were not shown in the keys menu, so how is a user expected to know?" Agreed. The on-screen hint is only `H keys   TAB panels`. The H card (`ExampleShell.cpp:232-237`) says `+ / - halve / double the delay` (doesn't say + = faster) and `[ / ] step level` (doesn't say how many levels or their names). Nothing signals the end of a level or what to do next.
+  - **SH-3:** add an always-visible hint line: `level i/N '<name>'   ] next level   Home replay   H all keys`.
+  - **SH-4:** at the end of a level, show `done: press ] for '<next level>' or Home to replay`.
+  - **SH-5:** the help card says `+ faster  - slower` and lists the level names.
+- Levels 1–2 (`per-relax-iteration`, `per-pose-tour`) are **not checked yet**.
+- Screenshots from run 3 (the user drove it): level 0 and level 2 (tour) match. Level 2 shows the pink-bordered inset with the bunny and the tour check `[ok] step 63 -> final pose 63`. Level 1 was not shown. Further findings: the H card sat on the bottom edge and cut the bottom-centre readout (a stray `le…`); the status line had no backing, so spheres showed through it; the narration said `tour pose = 63 / 63` while the status said `step 64 / 64`; the maximize button was disabled.
+- **Fixed 2026-10-16 (user: "fix ofc")**, all in the shared shell unless noted:
+  - SH-1 `StepPlayer::NudgeDelay`: a ladder `500 → … → 7.8125 → 0` that `-` walks back up. `kSmallestNudgedDelayMs` is new; `test_step_player.cpp` covers 0→non-zero, a round trip from 500, and a round trip from 1500.
+  - SH-2: the status line shows `done` on the last step (`PAUSED` still wins).
+  - SH-3: an always-visible hint line `level i/N '<name>'  [ ] change level  Space pause  N/B step  - slower + faster  Home replay  H all keys  F11 fullscreen  TAB panels`, with a short fallback for narrow windows. Levels are 1-based on screen (`level 1/3`); `--step-level` stays 0-based.
+  - SH-4: at the end of a level, a yellow hint `done -- press ] for level 2/3 '<next>', or Home to replay this level`.
+  - SH-5: the help card says `- slower / + faster`, lists every level by name, is centred (no longer cuts the bottom readouts), and is clipped to its box.
+  - SH-6: dark backing boxes behind the status line and the hint line.
+  - SH-7: the window is resizable (maximize works, min 960×600); `F11` toggles borderless fullscreen. Resize goes through the existing `IsWindowResized` → `ComputeHudLayout` + `view->OnResize` path.
+  - E02 `FibonacciOrbitModel`: `tour pose` is 1-based (`64 / 64`).
+- Checks after the fix: the unit tests step_player (411 checks), hud_layout, example_overlay_layout, panel_text_fitting, example_noalloc and fibonacci_orbit_model all exit 0. `--verify-all-levels`: 12/13 E-examples VERIFY OK. **V-E09 is VERIFY FAILED from data, not this change**: the default run `model1_soft_ce_20261006-090712` has no dataset hash in its manifest (`e09_fingerprint_chain` UNBOUND) and no per-epoch metrics. To look at in stage 10. The snapshots at the end of level 1 and on the tour level were viewed by the agent: the new status, hint, done-hint and `tour pose 12 / 64` render correctly.
+- **Not yet in-window:** resizing, F11, and the centred H card (smoke mode can't press keys). For the user to check on the rerun.
+- **Fullscreen in the other 22 windows:** none sets `FLAG_WINDOW_RESIZABLE` or reads `GetScreenWidth`; their HUDs use fixed pixels. Planned per demo as Group B is reached (pending the user's call on batching).
+- Verdict: _pending_

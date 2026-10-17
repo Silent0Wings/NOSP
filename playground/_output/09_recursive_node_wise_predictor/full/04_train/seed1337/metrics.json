@@ -1,16 +1,16 @@
 {
-  "best_holdout_axis_accuracy": 0.5714285714285714,
-  "best_loss": 0.7985984683036804,
+  "best_holdout_axis_accuracy": 0.6214285714285714,
+  "best_loss": 0.8593643307685852,
   "device": "cpu",
   "epochs": 60,
-  "final_loss": 0.7985984683036804,
+  "final_loss": 0.8593643307685852,
   "holdout": {
-    "axis_accuracy": 0.5714285714285714,
-    "internal_nodes": 84,
+    "axis_accuracy": 0.6214285714285714,
+    "internal_nodes": 420,
     "leaf_accuracy": 1.0,
-    "nodes": 180,
-    "t_mae": 0.10686423203774861,
-    "views": 12
+    "nodes": 900,
+    "t_mae": 0.11032742006438119,
+    "views": 60
   },
   "levels": 4,
   "max_nodes": 15,
@@ -18,28 +18,28 @@
   "quick": false,
   "seed": 1337,
   "timing": {
-    "feature_build_seconds": 0.361933,
-    "train_seconds": 14.542315
+    "feature_build_seconds": 4.565612,
+    "train_seconds": 964.808655
   },
   "train": {
     "first_epoch": {
-      "axis_ce": 1.187361717224121,
-      "internal_nodes": 252,
-      "leaf_bce": 0.7195478677749634,
-      "nodes": 540,
-      "t_mse": 0.025473294779658318,
-      "total": 1.9323828220367432
+      "axis_ce": 1.1765538454055786,
+      "internal_nodes": 1260,
+      "leaf_bce": 0.7164950966835022,
+      "nodes": 2700,
+      "t_mse": 0.02579539828002453,
+      "total": 1.918844223022461
     },
-    "internal_nodes": 252,
+    "internal_nodes": 1260,
     "last_epoch": {
-      "axis_ce": 0.7728212475776672,
-      "internal_nodes": 252,
-      "leaf_bce": 0.003550801193341613,
-      "nodes": 540,
-      "t_mse": 0.02222638577222824,
-      "total": 0.7985984683036804
+      "axis_ce": 0.8355417251586914,
+      "internal_nodes": 1260,
+      "leaf_bce": 0.003013384761288762,
+      "nodes": 2700,
+      "t_mse": 0.020809220150113106,
+      "total": 0.8593643307685852
     },
-    "nodes": 540,
-    "views": 36
+    "nodes": 2700,
+    "views": 180
   }
 }

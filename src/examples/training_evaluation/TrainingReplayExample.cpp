@@ -32,6 +32,7 @@
 #include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/models/TrainingReplayModel.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 
 #include <algorithm>
 #include <array>
@@ -201,6 +202,9 @@ public:
         // The model advances during the frame, so the overlay set is recomputed
         // once, here, before anything is drawn -- and then only read.
         RefreshOverlays();
+
+        // This view is all HUD, laid out in logical pixels; scale it to the window.
+        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
 
         const bool curveAvailable = model_->EpochSeriesAvailable();
         const bool radarAvailable = model_->HeldOutAvailable();

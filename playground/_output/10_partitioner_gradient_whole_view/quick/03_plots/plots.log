@@ -1,4 +1,1 @@
-  warning: bucket_table.json is not valid JSON (Invalid \escape at line 4); read after escaping stray backslashes (unescaped Windows path in the tool's output)
-  warning: manifest.json is not valid JSON (Invalid \escape at line 16); read after escaping stray backslashes (unescaped Windows path in the tool's output)
-NOTICE: matplotlib unavailable in C:\Users\silent\Github\NOSP-\tools\training\.venv\Scripts\python.exe: No module named 'matplotlib'
-gradient maps -> C:\Users\silent\Github\NOSP-\playground\_output\10_partitioner_gradient_whole_view\quick\03_plots (6 files, png=no)
+gradient maps -> C:\Users\silent\Github\NOSP-\playground\_output\10_partitioner_gradient_whole_view\quick\03_plots (14 files, png=yes)

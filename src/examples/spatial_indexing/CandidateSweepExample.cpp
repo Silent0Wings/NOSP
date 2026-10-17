@@ -294,6 +294,9 @@ public:
                                                     Color{ 120, 140, 190, 140 });
         EndMode3D();
 
+        // HUD overlays are laid out in logical pixels; scale them to the window.
+        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
+
         // Guard-rejection flash: a rejected candidate pulses red. The banner text
         // lives in the top band (free while no red invariant is showing). The
         // banner's rect is declared for the whole rejected state, so the pulse
@@ -301,7 +304,8 @@ public:
         if (GuardRejected()) {
             const bool on = std::fmod(GetTime(), 0.6) < 0.3;
             if (on) {
-                DrawRectangle(0, 0, width_, height_, Color{ 220, 40, 40, 46 });
+                DrawRectangle(0, 0, static_cast<int>(layout_.width), static_cast<int>(layout_.height),
+                              Color{ 220, 40, 40, 46 });
                 const Rect bannerRect = Overlay(candidate_sweep_overlay::kGuardBannerText);
                 DrawText(overlayLines_.banner.data(), static_cast<int>(bannerRect.x),
                          static_cast<int>(bannerRect.y), 18, Color{ 255, 120, 120, 255 });

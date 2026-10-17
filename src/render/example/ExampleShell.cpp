@@ -13,6 +13,7 @@
 #include "nosp/render/example/InvariantPanel.hpp"
 #include "nosp/render/example/NarrationPanel.hpp"
 #include "nosp/render/example/PipelineStrip.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 
 #include "raylib.h"
 #include "rlgl.h" // rlDrawRenderBatchActive: flush the batched frame before reading pixels
@@ -25,6 +26,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -218,64 +220,108 @@ bool WriteSnapshot(const ShellRuntime& rt, std::string& jsonPath, std::string& p
 // Panels
 // ---------------------------------------------------------------------------
 
-void DrawHelpOverlay(const ExampleShellConfig& config, int width, int height) {
-    const float panelWidth = 560.0f;
-    const float panelHeight = 168.0f;
+// "level i/N 'name'" for the level shown in the status line and the key hint.
+// Levels are 1-based on screen; the CLI (--step-level) stays 0-based.
+std::string LevelLabel(const IStepModel& model, std::uint32_t level, std::uint32_t levelCount) {
+    const std::string_view name = model.LevelName(level);
+    char text[160];
+    std::snprintf(text, sizeof(text), "level %u/%u '%.*s'", level + 1u, levelCount,
+                  static_cast<int>(name.size()), name.data());
+    return text;
+}
+
+// Text width with a dark backing box, so HUD text stays readable over the 3D
+// scene (pose spheres used to show through the status line).
+void DrawBackedText(const char* text, int x, int y, int size, Color color) {
+    const int w = MeasureText(text, size);
+    DrawRectangle(x - 4, y - 3, w + 8, size + 6, Color{ 14, 16, 22, 200 });
+    DrawText(text, x, y, size, color);
+}
+
+void DrawHelpOverlay(const ShellRuntime& rt, int width, int height, float scale) {
+    const std::uint32_t levelCount = std::max<std::uint32_t>(1u, rt.player->LevelCount());
+    std::string levels = "levels:";
+    for (std::uint32_t i = 0; i < levelCount; ++i) {
+        const std::string_view name = rt.model->LevelName(i);
+        levels += "  " + std::to_string(i + 1u) + " '" + std::string(name) + "'";
+    }
+    const char* lines[] = {
+        "Space pause/resume        N or -> step forward        B or <- step back",
+        "-  slower (double the delay)        +  faster (halve the delay; 0 ms = instant)",
+        "] next level        [ previous level        Home replay level        End jump to last step",
+        levels.c_str(),
+        "S snapshot (with --snapshot-dir)        F11 fullscreen        H toggle this help",
+        "TAB hide side panels        ESC quit",
+    };
+
+    float textWidth = static_cast<float>(MeasureText(rt.config->title, 13));
+    for (const char* line : lines) {
+        textWidth = std::max(textWidth, static_cast<float>(MeasureText(line, 13)));
+    }
+    // Centred over the scene: the card is modal while H is on, and centring it
+    // keeps it off the examples' bottom-centre readouts (it used to sit on the
+    // bottom edge and cut them in half).
+    const float panelWidth = std::min(textWidth + 24.0f, static_cast<float>(width) - 16.0f);
+    const float panelHeight = 28.0f + 18.0f * static_cast<float>(std::size(lines)) + 30.0f;
     const Rectangle area{ (static_cast<float>(width) - panelWidth) * 0.5f,
-                          static_cast<float>(height) - panelHeight - 12.0f, panelWidth,
+                          (static_cast<float>(height) - panelHeight) * 0.5f, panelWidth,
                           panelHeight };
-    DrawRectangleRec(area, Color{ 14, 16, 22, 235 });
+    DrawRectangleRec(area, Color{ 14, 16, 22, 245 });
     DrawRectangleLinesEx(area, 1.0f, Color{ 90, 100, 120, 255 });
 
     DrawText("keys", static_cast<int>(area.x + 10.0f), static_cast<int>(area.y + 8.0f), 15,
              Color{ 150, 200, 255, 255 });
-    const char* lines[] = {
-        "Space pause/resume        N or -> step forward        B or <- step back",
-        "+ / -   halve / double the delay        [ / ]  step level",
-        "Home restart        End run to completion        S snapshot",
-        "H toggle this help        TAB hide panels      ESC quit",
-    };
+    BeginHudScissor(area.x, area.y, area.width, area.height, scale);
     float y = area.y + 28.0f;
     for (const char* line : lines) {
         DrawText(line, static_cast<int>(area.x + 12.0f), static_cast<int>(y), 13,
                  Color{ 214, 220, 232, 255 });
         y += 18.0f;
     }
-    DrawText(config.title, static_cast<int>(area.x + 12.0f), static_cast<int>(y + 8.0f), 13,
+    DrawText(rt.config->title, static_cast<int>(area.x + 12.0f), static_cast<int>(y + 8.0f), 13,
              Color{ 140, 146, 160, 255 });
+    EndScissorMode();
 }
 
 void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
     if (!IsWindowReady()) return;
 
-    const int width = GetScreenWidth();
-    const int height = GetScreenHeight();
     const StepInfo info = rt.model->Describe(rt.player->Level(), rt.player->StepIndex());
 
     // The shell draws from the layout it computed on resize/TAB. The fallback
     // only matters if DrawShellHud is somehow reached before the layout is set.
     HudLayout layout = rt.hudLayout;
     if (layout.width <= 0.0f) {
-        layout = ComputeHudLayout(static_cast<float>(width), static_cast<float>(height),
-                                  rt.hidePanels);
+        layout = ComputeScaledHudLayout(static_cast<float>(GetScreenWidth()),
+                                        static_cast<float>(GetScreenHeight()), rt.hidePanels);
     }
+
+    // Everything below is in logical pixels; the scope maps them onto the
+    // window, so the HUD grows with it (fullscreen used to leave 13 px text).
+    const HudScaleScope hudScale(layout.scale);
+    const int width = static_cast<int>(layout.width);
+    const int height = static_cast<int>(layout.height);
 
     // Pipeline strip across the top; it labels the stage the model is running.
     PipelineStrip::Draw(info.stage, info.function,
                         Rectangle{ layout.pipelineStrip.x, layout.pipelineStrip.y,
                                    layout.pipelineStrip.w, layout.pipelineStrip.h });
 
-    // The step index and the total are always on screen.
-    const std::string_view levelName = rt.model->LevelName(rt.player->Level());
+    // The step index and the total are always on screen. "done" replaces
+    // "running" on the last step: auto-advance has stopped there, and "running"
+    // made a finished level look frozen.
+    const std::uint32_t levelCount = std::max<std::uint32_t>(1u, rt.player->LevelCount());
+    const std::uint32_t level = rt.player->Level();
+    const bool finished = rt.player->Finished();
+    const std::string levelLabel = LevelLabel(*rt.model, level, levelCount);
     char status[320];
-    std::snprintf(status, sizeof(status),
-                  "step %zu / %zu   level %u '%.*s'   delay %.0f ms   %s   stage '%.*s'",
-                  rt.player->StepIndex() + 1, rt.player->StepCount(), rt.player->Level(),
-                  static_cast<int>(levelName.size()), levelName.data(), rt.player->DelayMs(),
-                  rt.player->Paused() ? "PAUSED" : "running",
+    std::snprintf(status, sizeof(status), "step %zu / %zu   %s   delay %.0f ms   %s   stage '%.*s'",
+                  rt.player->StepIndex() + 1, rt.player->StepCount(), levelLabel.c_str(),
+                  rt.player->DelayMs(),
+                  rt.player->Paused() ? "PAUSED" : (finished ? "done" : "running"),
                   static_cast<int>(info.stage.size()), info.stage.data());
-    DrawText(status, static_cast<int>(layout.statusLine.x + 4.0f),
-             static_cast<int>(layout.statusLine.y), 16, Color{ 226, 232, 244, 255 });
+    DrawBackedText(status, static_cast<int>(layout.statusLine.x + 4.0f),
+                   static_cast<int>(layout.statusLine.y), 16, Color{ 226, 232, 244, 255 });
 
     if (const InvariantResult* failure = rt.player->Failure()) {
         char banner[320];
@@ -299,17 +345,47 @@ void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
         const Rectangle invariantArea{ layout.invariants.x, layout.invariants.y,
                                        layout.invariants.w, layout.invariants.h };
         const bool flash = std::fmod(GetTime(), 0.8) < 0.4;
-        BeginScissorMode(static_cast<int>(narrationArea.x), static_cast<int>(narrationArea.y),
-                         static_cast<int>(narrationArea.width), static_cast<int>(narrationArea.height));
+        BeginHudScissor(narrationArea.x, narrationArea.y, narrationArea.width,
+                        narrationArea.height, layout.scale);
         NarrationPanel::Draw(*rt.narration, narrationArea);
         EndScissorMode();
-        BeginScissorMode(static_cast<int>(invariantArea.x), static_cast<int>(invariantArea.y),
-                         static_cast<int>(invariantArea.width), static_cast<int>(invariantArea.height));
+        BeginHudScissor(invariantArea.x, invariantArea.y, invariantArea.width,
+                        invariantArea.height, layout.scale);
         InvariantPanel::Draw(*rt.invariants, invariantArea, rt.player->FailedStep(), flash);
         EndScissorMode();
     }
-    DrawText("H keys   TAB panels", static_cast<int>(layout.keyHint.x + 4.0f), height - 38, 13,
-             Color{ 150, 156, 170, 255 });
+    // Key hint: always says which level this is and how to reach the others,
+    // and at the end of a level says what to do next. The keys used to be
+    // listed only behind H, so a finished level looked stuck.
+    {
+        const int hintX = static_cast<int>(layout.keyHint.x + 4.0f);
+        const int hintY = height - 38;
+        const int maxWidth = static_cast<int>(layout.keyHint.w) - 8;
+        std::string hint;
+        Color hintColor{ 170, 176, 190, 255 };
+        if (finished && !rt.player->Paused()) {
+            hintColor = Color{ 255, 226, 120, 255 };
+            if (levelCount > 1u) {
+                const std::uint32_t next = (level + 1u) % levelCount;
+                hint = "done -- press ] for " + LevelLabel(*rt.model, next, levelCount) +
+                       ", or Home to replay this level";
+            } else {
+                hint = "done -- press Home to replay";
+            }
+            hint += "      H all keys   F11 fullscreen";
+        } else {
+            hint = levelLabel + "   [ ] change level   Space pause   N/B step   - slower  + faster"
+                                "   Home replay   H all keys   F11 fullscreen   TAB panels";
+        }
+        if (MeasureText(hint.c_str(), 13) > maxWidth) {
+            // Narrow window: keep the part that tells the user where they are.
+            hint = finished && !rt.player->Paused()
+                       ? (levelCount > 1u ? "done -- ] next level   Home replay   H keys"
+                                          : "done -- Home replay   H keys")
+                       : levelLabel + "   [ ] level   - slower + faster   H keys";
+        }
+        DrawBackedText(hint.c_str(), hintX, hintY, 13, hintColor);
+    }
 
     // Bottom status: which files `S` writes. Deliberately does NOT name the
     // output directory -- that path is echoed on stdout when a snapshot is
@@ -324,7 +400,7 @@ void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
                  Color{ 150, 156, 170, 255 });
     }
 
-    if (showHelp) DrawHelpOverlay(*rt.config, width, height);
+    if (showHelp) DrawHelpOverlay(rt, width, height, layout.scale);
 }
 
 // ---------------------------------------------------------------------------
@@ -458,16 +534,22 @@ int RunWindowed(const ShellRuntime& rt) {
     const ExampleShell::Options& options = *rt.options;
     StepPlayer& player = *rt.player;
 
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
-    InitWindow(config.width, config.height, config.title);
+    // Resizable, so the window can be maximised; F11 toggles borderless
+    // fullscreen. Both land in the IsWindowResized() branch of the loop, which
+    // recomputes the HUD layout and tells the view.
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT | FLAG_WINDOW_RESIZABLE);
+    const int initialWidth = (options.windowWidth > 0) ? options.windowWidth : config.width;
+    const int initialHeight = (options.windowHeight > 0) ? options.windowHeight : config.height;
+    InitWindow(initialWidth, initialHeight, config.title);
     if (!IsWindowReady()) {
         *rt.err << config.exampleId << ": could not create a window\n";
         return ExampleShell::kExitMeshUnavailable;
     }
+    SetWindowMinSize(960, 600);
     SetTargetFPS(60);
     rt.view->OnResize(GetScreenWidth(), GetScreenHeight());
-    rt.hudLayout = ComputeHudLayout(static_cast<float>(GetScreenWidth()),
-                                    static_cast<float>(GetScreenHeight()), rt.hidePanels);
+    rt.hudLayout = ComputeScaledHudLayout(static_cast<float>(GetScreenWidth()),
+                                          static_cast<float>(GetScreenHeight()), rt.hidePanels);
     rt.view->OnLayout(rt.hudLayout);
 
     const bool smoke = options.smokeSteps >= 0;
@@ -508,10 +590,12 @@ int RunWindowed(const ShellRuntime& rt) {
             player.SeekTo(player.StepCount() - 1);
         }
         if (IsKeyPressed(KEY_H)) showHelp = !showHelp;
+        if (!smoke && IsKeyPressed(KEY_F11)) ToggleBorderlessWindowed();
         if (IsKeyPressed(KEY_TAB)) {
             rt.hidePanels = !rt.hidePanels;
-            rt.hudLayout = ComputeHudLayout(static_cast<float>(GetScreenWidth()),
-                                            static_cast<float>(GetScreenHeight()), rt.hidePanels);
+            rt.hudLayout = ComputeScaledHudLayout(static_cast<float>(GetScreenWidth()),
+                                                  static_cast<float>(GetScreenHeight()),
+                                                  rt.hidePanels);
             rt.view->OnLayout(rt.hudLayout);
         }
         if (IsKeyPressed(KEY_S) && !options.snapshotDir.empty()) capturePending = true;
@@ -519,8 +603,9 @@ int RunWindowed(const ShellRuntime& rt) {
         // ---- resize ----
         if (IsWindowResized()) {
             rt.view->OnResize(GetScreenWidth(), GetScreenHeight());
-            rt.hudLayout = ComputeHudLayout(static_cast<float>(GetScreenWidth()),
-                                            static_cast<float>(GetScreenHeight()), rt.hidePanels);
+            rt.hudLayout = ComputeScaledHudLayout(static_cast<float>(GetScreenWidth()),
+                                                  static_cast<float>(GetScreenHeight()),
+                                                  rt.hidePanels);
             rt.view->OnLayout(rt.hudLayout);
         }
 
@@ -642,6 +727,20 @@ int ExampleShell::ParseArgs(int argc, char** argv, Options& out, std::string& er
                 return kExitBadCli;
             }
             out.seed = static_cast<std::uint64_t>(value);
+        } else if (flag == "--window") {
+            if (i + 1 >= argc) return missingValue("--window");
+            const char* text = argv[++i];
+            int w = 0;
+            int h = 0;
+            char tail = 0;
+            if (std::sscanf(text, "%dx%d%c", &w, &h, &tail) != 2 || w < 960 || h < 600 ||
+                w > 16384 || h > 16384) {
+                error = "--window " + std::string(text) +
+                        ": expected WIDTHxHEIGHT, at least 960x600 (e.g. 2560x1440)";
+                return kExitBadCli;
+            }
+            out.windowWidth = w;
+            out.windowHeight = h;
         } else if (flag == "--snapshot-dir") {
             if (i + 1 >= argc) return missingValue("--snapshot-dir");
             out.snapshotDir = argv[++i];
@@ -689,9 +788,11 @@ void ExampleShell::PrintUsage(const ExampleShellConfig& config, std::ostream& ou
         << "  --snapshot-dir D   write D/" << config.exampleId
         << "_step<k>.{json,png} on S, and at the end of --smoke\n"
         << "  --mesh NAME|PATH   OBJ path or catalog name; default: the canonical bunny\n"
+        << "  --window WxH       initial window size (min 960x600); the HUD scales with it\n"
         << "  --help             this message\n"
-        << "keys: SPACE pause  N/RIGHT step  B/LEFT back  +/- delay  [/] level  "
-           "Home restart  End finish  S snapshot  H help  ESC quit\n";
+        << "keys: SPACE pause  N/RIGHT step  B/LEFT back  - slower  + faster  ] next level  "
+           "[ previous level  Home replay  End finish  S snapshot  F11 fullscreen  H help  "
+           "ESC quit\n";
 }
 
 int ExampleShell::Run(int argc, char** argv, IStepModel& model, IStepView& view) {

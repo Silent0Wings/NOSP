@@ -7,6 +7,8 @@
 
 #include "nosp/render/example/SceneDraw.hpp"
 
+#include "rlgl.h" // rlPushMatrix / rlScalef for HudScaleScope
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -388,6 +390,37 @@ void DrawChildBoxes(std::span<const BoundingBox> boxes, Color color) {
         const Vector3 size{ box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z };
         DrawCubeWiresV(center, size, color);
     }
+}
+
+// ---------------------------------------------------------------------------
+// HUD scale
+// ---------------------------------------------------------------------------
+
+HudScaleScope::HudScaleScope(float scale) noexcept
+    : active_(IsWindowReady() && std::isfinite(scale) && scale != 1.0f && scale > 0.0f) {
+    if (!active_) return;
+    // Flush first: vertices already batched must keep the matrix they were
+    // submitted under.
+    rlDrawRenderBatchActive();
+    rlMatrixMode(RL_MODELVIEW);
+    rlPushMatrix();
+    rlScalef(scale, scale, 1.0f);
+}
+
+HudScaleScope::~HudScaleScope() {
+    if (!active_) return;
+    rlDrawRenderBatchActive();
+    rlMatrixMode(RL_MODELVIEW);
+    rlPopMatrix();
+}
+
+void BeginHudScissor(float x, float y, float width, float height, float scale) {
+    const float x0 = std::floor(x * scale);
+    const float y0 = std::floor(y * scale);
+    const float x1 = std::ceil((x + width) * scale);
+    const float y1 = std::ceil((y + height) * scale);
+    BeginScissorMode(static_cast<int>(x0), static_cast<int>(y0), static_cast<int>(x1 - x0),
+                     static_cast<int>(y1 - y0));
 }
 
 } // namespace nosp::render::example

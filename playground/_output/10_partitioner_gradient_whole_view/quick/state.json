@@ -1,5 +1,5 @@
 {
-  "fingerprint": "f1e0a34c8a8628ef",
+  "fingerprint": "de7e6f90ab8cd46e",
   "stages": {
     "collect": {
       "outputs": {
@@ -8,8 +8,17 @@
         "collect_nothing_to_learn": false,
         "collect_exit": 0
       },
-      "seconds": 1.2,
-      "metrics": {}
+      "seconds": 29.7,
+      "metrics": {},
+      "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
+      "finished_utc": "2026-10-17T01:12:29+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_partitioner_gradient.exe",
+          "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+          "stage": "collect"
+        }
+      ]
     },
     "tournament": {
       "outputs": {
@@ -24,44 +33,44 @@
               "depthLevel": -1,
               "poses": 32,
               "cells": 32,
-              "oracleCost": 160209.2,
+              "oracleCost": 160199.2,
               "globalBestCost": 160209.2,
-              "netGainPct": 0.0,
-              "grossGainPct": 0.0,
-              "viewDependenceIndex": 0.15625,
-              "flatShare": 1.0,
+              "netGainPct": 0.006242,
+              "grossGainPct": 0.006242,
+              "viewDependenceIndex": 0.3125,
+              "flatShare": 0.84375,
               "globalBestSlot": 1,
-              "memoryBytes": 314608
+              "memoryBytes": 518112
             },
             {
               "variant": "whole-view_both",
               "workload": "W_ray",
               "depthLevel": 0,
               "poses": 16,
-              "cells": 0,
+              "cells": 16,
               "oracleCost": 156007.2,
               "globalBestCost": 156007.2,
               "netGainPct": 0.0,
               "grossGainPct": 0.0,
-              "viewDependenceIndex": 0.15625,
+              "viewDependenceIndex": 0.0,
               "flatShare": 1.0,
               "globalBestSlot": 1,
-              "memoryBytes": 314608
+              "memoryBytes": 518112
             },
             {
               "variant": "whole-view_both",
               "workload": "W_ray",
               "depthLevel": 1,
               "poses": 16,
-              "cells": 0,
-              "oracleCost": 4202.0,
+              "cells": 16,
+              "oracleCost": 4192.0,
               "globalBestCost": 4202.0,
-              "netGainPct": 0.0,
-              "grossGainPct": 0.0,
-              "viewDependenceIndex": 0.15625,
-              "flatShare": 1.0,
+              "netGainPct": 0.237982,
+              "grossGainPct": 0.237982,
+              "viewDependenceIndex": 0.625,
+              "flatShare": 0.6875,
               "globalBestSlot": 1,
-              "memoryBytes": 314608
+              "memoryBytes": 518112
             },
             {
               "variant": "whole-view_both",
@@ -76,44 +85,44 @@
               "viewDependenceIndex": 0.3125,
               "flatShare": 0.6875,
               "globalBestSlot": 0,
-              "memoryBytes": 314608
+              "memoryBytes": 518112
             },
             {
               "variant": "whole-view_both",
               "workload": "W_cull",
               "depthLevel": 0,
               "poses": 16,
-              "cells": 0,
+              "cells": 16,
               "oracleCost": 75456.0,
               "globalBestCost": 79504.0,
               "netGainPct": 5.091568,
               "grossGainPct": 5.091568,
-              "viewDependenceIndex": 0.3125,
-              "flatShare": 0.6875,
+              "viewDependenceIndex": 0.625,
+              "flatShare": 0.375,
               "globalBestSlot": 0,
-              "memoryBytes": 314608
+              "memoryBytes": 518112
             },
             {
               "variant": "whole-view_both",
               "workload": "W_cull",
               "depthLevel": 1,
               "poses": 16,
-              "cells": 0,
+              "cells": 16,
               "oracleCost": 79504.0,
               "globalBestCost": 79504.0,
               "netGainPct": 0.0,
               "grossGainPct": 0.0,
-              "viewDependenceIndex": 0.3125,
-              "flatShare": 0.6875,
+              "viewDependenceIndex": 0.0,
+              "flatShare": 1.0,
               "globalBestSlot": 0,
-              "memoryBytes": 314608
+              "memoryBytes": 518112
             }
           ],
           "outcomes": [
             {
               "variant": "whole-view_both",
               "workload": "W_ray",
-              "pooledNetGainPct": 0.0,
+              "pooledNetGainPct": 0.006242,
               "nothingToLearn": true,
               "dropped": false
             },
@@ -132,22 +141,36 @@
               "bruteforce",
               "flatbvh-sah-leaf4",
               "flatbvh-sah-leaf8",
-              "flatbvh-sah-leaf16"
+              "flatbvh-sah-leaf16",
+              "pca-oriented",
+              "pca-oriented"
             ]
           }
         }
       },
-      "seconds": 0.1,
-      "metrics": {}
+      "seconds": 2.0,
+      "metrics": {},
+      "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
+      "finished_utc": "2026-10-17T01:12:31+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_partitioner_gradient.exe",
+          "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+          "stage": "tournament"
+        }
+      ]
     },
     "plots": {
       "outputs": {
         "plots_status": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\quick\\03_plots\\plots_status.json",
-        "plots_png": false,
+        "plots_png": true,
         "plots_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\quick\\03_plots\\gradient_summary.md"
       },
-      "seconds": 0.5,
-      "metrics": {}
+      "seconds": 36.4,
+      "metrics": {},
+      "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
+      "finished_utc": "2026-10-17T01:13:07+00:00",
+      "binaries": []
     },
     "gate1_decision": {
       "outputs": {
@@ -156,7 +179,7 @@
           "passed": 1,
           "total": 2,
           "report": "04_gate1_decision/gate1_summary.md",
-          "detail": "variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0916 % (best level, W_cull); pooled 0.0000 % / 2.5458 %; survives Gate 1 on 1/2 workloads (W_cull), rows complete for both; recommended workload W_cull; rules from tournament.json; C++ tournament agreement match"
+          "detail": "at least 1 workload must satisfy survives >= 1 and rowsComplete >= 1: 1/2 pass; variant whole-view: net oracle gain 0.2380 % (best level, W_ray) / 5.0916 % (best level, W_cull); pooled 0.0062 % / 2.5458 %; surviving: W_cull; recommended workload W_cull; rules from tournament.json; C++ tournament agreement match"
         },
         "gate1_summary": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\quick\\04_gate1_decision\\gate1_summary.md",
         "gate1_rules": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\quick\\04_gate1_decision\\gate1_rules.json",
@@ -164,17 +187,20 @@
       },
       "seconds": 0.0,
       "metrics": {
-        "netGainPct_pooled_W_ray": 0.0,
+        "netGainPct_pooled_W_ray": 0.006242,
         "netGainPct_pooled_W_cull": 2.545784,
-        "netGainPct_bestLevel_W_ray": 0.0,
+        "netGainPct_bestLevel_W_ray": 0.237982,
         "netGainPct_bestLevel_W_cull": 5.091568,
-        "viewDependence_pooled_W_ray": 0.15625,
+        "viewDependence_pooled_W_ray": 0.3125,
         "viewDependence_pooled_W_cull": 0.3125,
-        "flatShare_pooled_W_ray": 1.0,
+        "flatShare_pooled_W_ray": 0.84375,
         "flatShare_pooled_W_cull": 0.6875,
         "survivingWorkloads": 1,
-        "bucketMemoryBytes": 314608
-      }
+        "bucketMemoryBytes": 518112
+      },
+      "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
+      "finished_utc": "2026-10-17T01:13:07+00:00",
+      "binaries": []
     }
   }
 }

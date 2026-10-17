@@ -39,7 +39,7 @@ Build state (2026-10-15): 30/31 targets are built. `nosp_example_framework_selft
 - S7. No text overlaps other text or a panel (`example-hud-overlay-layout`).
 - **Shell Code ≠ docs:** the CMake `KEYS` strings omit `Home`, `End`, `TAB` and the arrow-key aliases.
 
-- [ ] **V-E00 framework self-test**: `build/examples/render_engine/nosp_example_framework_selftest.exe` *(not built yet)*
+- [x] **V-E00 framework self-test**: `build/examples/render_engine/nosp_example_framework_selftest.exe`
   - **Source:** [FrameworkSelftestExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/render/example/FrameworkSelftestExample.cpp)
   - **Confirms:** `example-step-player-framework`, `invariant-not-applicable-status`, `example-panel-text-fitting`
   - **Expect (from code):**
@@ -47,16 +47,16 @@ Build state (2026-10-15): 30/31 targets are built. `nosp_example_framework_selft
     2. A yellow plane quad `(255,226,120)` and two green child boxes `(90,220,150)` (`:471-483`).
     3. A camera frustum wireframe plus a faint cyan ray fan (`:485-488`).
     4. Levels: `per-candidate` = 24 steps; `per-pass` = 4 steps of 6 candidates. `[`/`]` keeps the same candidate (`:10-14`).
-  - **Verdict:** _pending_
+  - **Verdict:** MATCH (user, 2026-10-16, HEAD `edcf889`, Release, battery 51%)
 
-- [ ] **V-E01 mesh asset load**: `build/examples/data_collection/nosp_ex_mesh_asset.exe`
+- [x] **V-E01 mesh asset load**: `build/examples/data_collection/nosp_ex_mesh_asset.exe`
   - **Source:** [MeshAssetExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/data_collection/MeshAssetExample.cpp) · levels `per-stage` / `whole-load`
   - **Confirms:** `pipeline-stage-examples` → `e01-e03-camera-and-rays`
   - **Expect (from code):**
     1. A white bunny on a fine grid (`:93-95`).
     2. Stages advance `read → parse → triangles → bounds → bounding sphere`. A green AABB `(110,220,160)` appears only from `bounds` on, and a sphere wireframe only from `bounding sphere` on (`:98-101`).
     3. A bottom-right badge with the lines `SHA-256 MATCHES kBunnyAssetSha256`, `stage k/N  <name>`, `sha256 <hex>`, `<V> vertices / <T> triangles  <B> bytes`, `radius <r>` (`:126-146`).
-  - **Verdict:** _pending_
+  - **Verdict:** MATCH (user, 2026-10-16, HEAD `edcf889`, Release, battery)
 
 - [ ] **V-E02 Fibonacci orbit sampling**: `build/examples/camera_rig/nosp_ex_fibonacci_orbit.exe`
   - **Source:** [FibonacciOrbitExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/camera_rig/FibonacciOrbitExample.cpp) · levels `per-pose` / `per-relax-iteration` / `per-pose-tour`

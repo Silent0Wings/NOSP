@@ -2,26 +2,155 @@
   "idea": "09_recursive_node_wise_predictor",
   "verdict": "PASS",
   "exit_code": 0,
-  "gate": "depth-2 recursive cost < single-split root model cost on held-out views (mean ratio < 1.0)",
-  "passed": 1,
-  "total": 1,
+  "gate": "for every seed: pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, t = 0.5) on the held-out views < 1.0",
+  "passed": 3,
+  "total": 3,
   "key_metrics": {
-    "hier_views": 48,
-    "hier_nodes": 720,
+    "hier_views": 240,
+    "hier_nodes": 3600,
     "hier_max_depth": 3,
-    "hier_bytes": 495040,
-    "audit_oracle_gain_vs_const_pct": 1.2236,
-    "best_holdout_axis_accuracy_seed1337": 0.5714285714285714,
-    "final_loss_seed1337": 0.7985984683036804,
-    "meanCostRatio_d2_d1": 0.6138,
-    "viewsImproved": 12.0,
-    "viewsTotal": 12.0,
-    "axisAccuracy_holdout": 0.5714,
-    "latencyP99_us_D4": 988.9
+    "hier_bytes": 2474944,
+    "audit_oracle_gain_vs_const_pct": 1.2537,
+    "best_holdout_axis_accuracy_seed1337": 0.6214285714285714,
+    "final_loss_seed1337": 0.8593643307685852,
+    "best_holdout_axis_accuracy_seed7": 0.6023809523809524,
+    "final_loss_seed7": 0.8416874408721924,
+    "best_holdout_axis_accuracy_seed42": 0.5928571428571429,
+    "final_loss_seed42": 0.8225454092025757,
+    "meanCostRatio_d2_d1": 0.593,
+    "viewsImproved": 180.0,
+    "viewsTotal": 180.0,
+    "axisAccuracy_holdout": 0.6056,
+    "latencyP99_us_D4": 740.3,
+    "ratio_vs_heuristic_seed1337": 0.96015,
+    "ratio_vs_label_seed1337": 0.97947,
+    "heldout_views_seed1337": 60.0,
+    "ratio_vs_heuristic_seed42": 0.98211,
+    "ratio_vs_label_seed42": 1.00186,
+    "heldout_views_seed42": 60.0,
+    "ratio_vs_heuristic_seed7": 0.94494,
+    "ratio_vs_label_seed7": 0.96395,
+    "heldout_views_seed7": 60.0
   },
   "mode": "full",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v48_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "gate_summary.md",
-  "detail": "depth-2 recursive cost ratio 0.6138 vs 1.0 on 12 held-out views",
-  "finished_utc": "2026-10-09T19:49:34+00:00"
+  "detail": "every seed must satisfy ratio_vs_heuristic < 1: 3/3 pass; model / heuristic depth-2 cost per seed: seed 1337 0.9601, seed 42 0.9821, seed 7 0.9449 (reported, not gated: depth-2 / depth-1 0.5930)",
+  "finished_utc": "2026-10-17T01:47:12+00:00",
+  "provenance": {
+    "flow_sha256": "6baec43f6122c8c3bbfc7abdb737475224d0b1c7634f066898a916a3b2c14e6e",
+    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
+    "git_commit": "edcf889c1337d825af4116d8b6c4b857ecd2625f",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "9c92bc0b3d7c41b5e1bbf4a7a240ae4ed53abc0009f8a6494bb75ccffd898527",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_hier_datagen.exe",
+        "sha256": "4511dcc7cb946e0f252298e2839a9d0c5ddafbd5eb1da4b330aa76ffb24ae712",
+        "stage": "hier-datagen"
+      },
+      {
+        "path": "build/bin/nosp_headroom_audit.exe",
+        "sha256": "1f622b48d61cb90a22b46dda993f4b13ff9d8473db6f7af58063c708ae2dca76",
+        "stage": "audit"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "a04440e490446626c7357f03d7363d694e1ad6d856587a6cfdca6ebf46cd1b2e",
+        "finished_utc": "2026-10-17T01:13:03+00:00"
+      },
+      {
+        "name": "hier-datagen",
+        "status": "ran",
+        "code_sha256": "a04440e490446626c7357f03d7363d694e1ad6d856587a6cfdca6ebf46cd1b2e",
+        "finished_utc": "2026-10-17T01:25:40+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "a04440e490446626c7357f03d7363d694e1ad6d856587a6cfdca6ebf46cd1b2e",
+        "finished_utc": "2026-10-17T01:25:42+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "a04440e490446626c7357f03d7363d694e1ad6d856587a6cfdca6ebf46cd1b2e",
+        "finished_utc": "2026-10-17T01:47:10+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "a04440e490446626c7357f03d7363d694e1ad6d856587a6cfdca6ebf46cd1b2e",
+        "finished_utc": "2026-10-17T01:47:12+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "a04440e490446626c7357f03d7363d694e1ad6d856587a6cfdca6ebf46cd1b2e",
+        "finished_utc": "2026-10-17T01:47:12+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed",
+      "criteria": [
+        {
+          "metric": "ratio_vs_heuristic",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every seed:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "depth-2 heuristic tree (longest axis, t = 0.5)",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "",
+      "describe": "every seed: ratio_vs_heuristic < 1"
+    },
+    "units": {
+      "views": 240,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\05_eval\\rows.json",
+        "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\04_train\\seed1337\\model.onnx",
+        "mode": "tree",
+        "rows": null,
+        "model_sha256": "b82a9c2b358948849130ce3b1c4c9ddcebc6ccb3feaca036394fb15d0d3b0125",
+        "train_dataset_sha256": "fd313e0177e41487ec7e704e64ca06972b188da3e79495debe3a4cd8a774c635",
+        "eval_dataset_sha256": "fd313e0177e41487ec7e704e64ca06972b188da3e79495debe3a4cd8a774c635"
+      },
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\05_eval\\rows.json",
+        "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\04_train\\seed7\\model.onnx",
+        "mode": "tree",
+        "rows": null,
+        "model_sha256": "a6799708f5e48788a31842df0a75814020181261147483df8b385a4a068d633e",
+        "train_dataset_sha256": "fd313e0177e41487ec7e704e64ca06972b188da3e79495debe3a4cd8a774c635",
+        "eval_dataset_sha256": "fd313e0177e41487ec7e704e64ca06972b188da3e79495debe3a4cd8a774c635"
+      },
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\05_eval\\rows.json",
+        "onnx": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\04_train\\seed42\\model.onnx",
+        "mode": "tree",
+        "rows": null,
+        "model_sha256": "09a1c28cef017ae7a3fd52289b26fc1a630a37a5b4ab77000f852f2b30b80627",
+        "train_dataset_sha256": "fd313e0177e41487ec7e704e64ca06972b188da3e79495debe3a4cd8a774c635",
+        "eval_dataset_sha256": "fd313e0177e41487ec7e704e64ca06972b188da3e79495debe3a4cd8a774c635"
+      }
+    ]
+  }
 }

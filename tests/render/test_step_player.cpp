@@ -347,6 +347,29 @@ void TestDelayClampAndNudge() {
     player.SetDelayMs(0.0);
     player.NudgeDelay(+1);
     CHECK(player.DelayMs() == 0.0);
+
+    // 0 ms is not a dead end: `-` climbs back (the old code doubled 0 into 0).
+    player.SetDelayMs(0.0);
+    player.NudgeDelay(-1);
+    CHECK(player.DelayMs() == StepPlayer::kSmallestNudgedDelayMs);
+
+    // `+` and `-` walk the same ladder: 500 -> 0 in seven presses, back in seven.
+    player.SetDelayMs(StepPlayer::kDefaultDelayMs);
+    for (int i = 0; i < 6; ++i) player.NudgeDelay(+1);
+    CHECK(player.DelayMs() == StepPlayer::kSmallestNudgedDelayMs);
+    player.NudgeDelay(+1);
+    CHECK(player.DelayMs() == 0.0);
+    for (int i = 0; i < 7; ++i) player.NudgeDelay(-1);
+    CHECK(player.DelayMs() == StepPlayer::kDefaultDelayMs);
+
+    // A delay set off the ladder (e.g. --delay-ms 1500) still reaches 0 and
+    // comes back to a non-zero delay.
+    player.SetDelayMs(1500.0);
+    for (int i = 0; i < 16; ++i) player.NudgeDelay(+1);
+    CHECK(player.DelayMs() == 0.0);
+    player.NudgeDelay(-1);
+    CHECK(player.DelayMs() > 0.0);
+
     player.SetDelayMs(StepPlayer::kMaxDelayMs);
     player.NudgeDelay(-1);
     CHECK(player.DelayMs() == StepPlayer::kMaxDelayMs);

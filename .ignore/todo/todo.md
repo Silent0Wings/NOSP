@@ -17,6 +17,55 @@
 
 ---
 
+## 🔴 Highest Priority (added 2026-10-16, owner halt) — start here
+
+> Work was HALTED by the owner on 2026-10-16 after idea 09. Everything done that day is cached in [session_2026-10-16_findings.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/session_2026-10-16_findings.md);
+> each entry below names the report section that holds its evidence. Long runs need the owner's go "when the time comes".
+
+- [ ] 🔴 **playground-full-rerun-idea-12**: Re-run idea 12 (frustum cells) in `full` mode so its verdict carries integrity provenance (Difficulty: Low, Effort: Low — `playground/12_partitioner_gradient_frustum_cells/`) — report §6.14
+  - **State 2026-10-16:** static integrity OK (launcher fixed, decides through `GateSpec`); the on-disk full FAIL (2026-10-09, "NOTHING TO LEARN") predates the integrity check -> `verdict-is-legitimate` BROKEN "no provenance". Quick run 81 s (measured with another flow running); last full run ~1.7 h by folder timestamps (not exact).
+  - **Gate note:** declared "PASS when at least one (configuration, workload) ... on at least one depth level" (multiple-comparison prone); see `playground-issue-idea-12`.
+  - [ ] Owner go, then run full (~1.7 h est.); check integrity; record the verdict in `playground-issue-idea-12`.
+- [ ] 🔴 **playground-full-rerun-idea-11**: Re-run idea 11 (mesh chunks) in `full` mode under its declared "every K x workload" gate (Difficulty: Low, Effort: Low — `playground/11_partitioner_gradient_mesh_chunks/`) — report §6.14
+  - **State 2026-10-16:** static integrity OK; the on-disk full PASS 3/6 (2026-10-09) came from the old any-pair code and is a FAIL under the declared gate -- it must not be cited. Quick run 29 s; last full run up to ~13-14 h by folder timestamps (not exact; `full` uses only 64 directions).
+  - [ ] Owner go, then run full; check integrity; void-banner the old PASS in its README.
+- [ ] 🔴 **playground-full-rerun-idea-10**: Re-run idea 10 (whole view) in `full` mode, report pooled numbers next to the verdict (Difficulty: Low, Effort: Low — `playground/10_partitioner_gradient_whole_view/`) — report §6.14
+  - **State 2026-10-16:** static integrity OK; old full PASS 1/2 (2026-10-09) rests on one best depth level of one workload (W_cull best level 5.02 %, pooled 0.84 %, W_ray 0.0 %). Quick run 105 s (with another flow running); last full run up to ~13-14 h by folder timestamps (not exact).
+  - **Gate note:** "at least one depth level in at least one workload" is cherry-pick-prone; re-declaring it is an owner decision (rule 4), see `playground-issue-idea-10`.
+  - [ ] Owner go (and gate decision), then run full; check integrity; README: pooled numbers beside the verdict.
+
+### Findings, bugs and open questions from 2026-10-16 (not yet resolved)
+
+- [ ] 🆕 **integrity-relink-not-flagged-observation**: After a plain `cmake --build build` relinked `nosp_datagen.exe` (new sha256) on 2026-10-16, `integrity.py` still reported idea 15 OK although its verdict recorded the old datagen sha256 (Difficulty: Low, Effort: Low — `playground/_shared/integrity.py`) — report §4
+  - **Measured:** the relinked binary wrote a byte-identical dataset (crc32 0x1D51D8F6), so no verdict was wrong; but the check SHOULD have flagged the sha change and did not. Not reproduced or diagnosed (hypotheses: binaries recorded only for stages that ran vs resumed; path normalization).
+  - [ ] Reproduce: relink one recorded binary, run `integrity.py <idea>`, expect BROKEN "rebuilt after the run".
+- [ ] 🆕 **unexplained-tool-relinks**: A `cmake --build build` with no datagen source or CMake change recompiled every `nosp_datagen` object (2026-10-16) (Difficulty: Low, Effort: Low — `build/`) — report §4
+  - [ ] Capture `ninja -C build -d explain` on the next unexpected rebuild; compare with memory note `ninja-deps-corruption-rebuild-loop`.
+- [ ] 🆕 **idea15-latency-criterion-load-sensitive**: idea 15's latency gate (< 20 us) read 23.9 / 29.5 / 26.4 / 14.55 us across identical full runs on 2026-10-16 (FAIL then PASS) (Difficulty: Low, Effort: Low — `playground/15_model2_learned_lut/`, `tools/training/model2_learned_lut.py`) — report §6.11
+  - [ ] Owner decision: best-of-K / serial perf-style measurement for the latency criterion, or record power + load in the verdict and refuse to decide on battery.
+- [ ] 🆕 **vendored-library-authenticity-audit**: `external/tinybvh/tiny_bvh.h` was a 243-line stand-in for jbikker/tinybvh for 11 days (Difficulty: Low, Effort: Low — `external/`) — report §6.10
+  - [ ] Check every `external/*` library against its upstream (size, version macros, license, a known symbol), write a `VENDOR.md` per library (source, commit, sha256) like `external/tinybvh/VENDOR.md`.
+- [ ] 🆕 **hardcoded-metric-sweep**: `nosp_benchmark --gate` wrote a PASS verdict from constants (Difficulty: Low, Effort: Low — `src/`, `tools/`, `scripts/`) — report §6.10
+  - [ ] Grep every report / verdict writer for literal metric values assigned to result fields (the pattern in the old `BenchmarkMain.cpp --gate`); VOID-banner any output they produced.
+- [ ] 🆕 **frozen-near-plane-coupling**: `CameraRaysModel::kNearPlane = 0.01f` draws the profiled ray frustum and must equal `ViewpointMetricProfiler`'s FROZEN `kNearPlane = 0.01` (Difficulty: Low, Effort: Low — `include/nosp/render/example/models/CameraRaysModel.hpp`) — report §2.4
+  - [ ] Make one constant the source of the other (or a static_assert), so the frozen dataset contract cannot drift silently.
+- [ ] 🆕 **retrain-e2e-generalization**: `nosp_retrain_e2e` recovery (1.06218 -> 1.01002) was measured on the same replay path its shard came from (Difficulty: Medium, Effort: Low — `src/tools/RetrainE2EMain.cpp`) — report §6.7
+  - [ ] Measure recovery on a held-out path (e.g. shard from slow_orbit, evaluate on jitter / revisit) before claiming more than in-distribution recovery; also the brute-force (not SAH) drift reference.
+- [ ] 🆕 **baseline-strength-sbvh**: tinybvh SBVH is 1.08 % cheaper than the project's SAH on the bunny (0.9892, `tinybvh_vs_sah_bunny.md`), more than today's per-view headroom (< 0.5 %) (Difficulty: Medium, Effort: Low — reports) — report §6.10
+  - [ ] Decide (owner): which static baseline the headroom / gate numbers are measured against; re-state headroom claims against the strongest view-agnostic tree.
+- [ ] 🆕 **bunny-headroom-exhausted**: idea 08 G1 (0.318 %), the pipeline headroom audit (NOTHING TO LEARN) and idea 15's best-constant comparison all show < 0.5 % per-view headroom on the bunny (Difficulty: Hard, Effort: Medium — research direction) — report §1.4
+  - [ ] Owner decision: continue on the bunny, or pick meshes / workloads with measured per-view headroom (contrasting meshes exist: `elongated_diagonal`, `high_depth_complexity`) before more model work.
+- [ ] 🆕 **idea09-latency-over-budget**: idea 09's D=4 inference P99 is 740 us vs its 200 us budget (reported, not gated; measured on battery at 82 % CPU), and seed 42's model is 0.2 % worse than its own label trees (Difficulty: Medium, Effort: Medium — `playground/09_*`) — report §6.14
+  - [ ] Re-measure latency on AC (serial, warmed session); decide whether the depth-latency budget becomes a gate.
+- [ ] 🆕 **raylib-windows-h-clash-pattern**: any TU including `<windows.h>` next to raylib fails (Rectangle / CloseWindow / ShowCursor); fixed twice on 2026-10-16 with NOGDI / NOUSER and a raylib-free TU (`ModelHotReload.cpp`, `TinyBVHImpl.cpp`) (Difficulty: Low, Effort: Low — `src/`) — report §6.1, §6.10
+  - [ ] Document the pattern once (CONTRIBUTING / a header comment) so the next Win32 call does not rediscover it.
+- [ ] 🆕 **ray-epsilon-unused**: `ScaleAwareEpsilons::rayEpsilon` has no consumer (no ray-origin offset exists; traversal casts with t >= 0) (Difficulty: Low, Effort: Low — `include/nosp/render/ScaleAwareEpsilons.hpp`) — report §2.4
+  - [ ] Keep as available (documented) or remove; decide when the first secondary-ray feature lands.
+- [ ] 🆕 **agent-shell-backslash-halving**: in this harness, backslashes in Bash heredocs / `"\\$var"` strings are halved before execution (it broke 5 edits and 2 run commands on 2026-10-16) (Difficulty: Low, Effort: Low — agent workflow) — report §5
+  - [ ] Agent rule: write scripts with the file-write tool (not heredocs) and build Windows paths with `cygpath -w`.
+
+---
+
 ## How to Read This Tracker
 
 | Marker | Meaning |
@@ -313,16 +362,16 @@ Rule for this whole section: no result from any of these ideas may be cited, or 
   - [ ] Hand-off from idea 07 (2026-10-10): once `asymmetric-split-depth-experiment` produces measured best (dNear, dFar) budgets, train the budget model on them and score its predictions with `nosp_pred_eval --mode side_budget`. `interleaved` and `cap_holdout` must use different index sets.
   - [ ] `eval_model3` calls `nosp_eval.exe --depthplane`, which does not exist. `nosp_headroom_audit --depthplane` is the audit (G1) only. Point the stage at `nosp_pred_eval --mode tree` once it exists, or keep it ending INCOMPLETE.
 
-- [ ] **playground-issue-idea-09**: Idea 09 (recursive node-wise predictor): verdict **PASS 1/1** is **unverified**, and its gate is too weak to mean much (Difficulty: Medium, Effort: Medium — `playground/09_recursive_node_wise_predictor/`)
+- [x] **playground-issue-idea-09** (DONE 2026-10-16: full FAIL->PASS under the RE-DECLARED gate, integrity legitimate (REVIEW: 240 views < 256, owner-chosen size); details below): Idea 09 (recursive node-wise predictor): verdict **PASS 1/1** is **unverified**, and its gate is too weak to mean much (Difficulty: Medium, Effort: Medium — `playground/09_recursive_node_wise_predictor/`)
   - **Issues found (static, 2026-10-09):**
     - **Gate is nearly unfailable:** "depth-2 recursive cost < single-split root model cost" (`run_flow.py` GATE). Idea 08 measured that *any* correctly replayed depth-2 tree beats depth-1 (bunny: D1 0.979 → D2 0.968 × SAH). Beating depth-1 therefore says nothing about the model. It must beat a **depth-2 baseline** (SAH depth 2 / best fixed depth-2 planes / the depth-2 oracle).
     - **Tiny sample:** `full` = 48 views, 12 held out, **1 seed**. The reported `meanCostRatio_d2_d1` 0.6138 (39 % better) is implausibly large next to idea 08's ~1 %, which needs explaining.
     - **Weak model:** held-out axis accuracy 0.571.
     - **Same risk as idea 08's B1:** it replays `.hier` per-node planes. Verify its child-slot ↔ geometric-side mapping before trusting any depth-2 number.
     - **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
-  - [ ] Audit line by line (rule 9): is the model's own prediction rebuilt and traced? `audits/` report with a VALID / VOID verdict.
-  - [ ] Fix the launcher.
-  - [ ] Re-declare the gate against a depth-2 baseline (record why the gate moved, rule 4), run ≥ 3 seeds on a full-size orbit, and re-run.
+  - [x] Audit line by line (rule 9) (DONE 2026-10-16: VALID -- each seed's `model.onnx` is run autoregressively by the C++ `nosp_recursive_eval` (ORT runtime reported) and its trees traced by `RecursiveTreeCost`; the 'implausible 39 %' is a definition, not a bug: `cost_depth1` is a tree TRUNCATED after one split (two huge leaves), unlike idea 08's complete trees; the flow now records each seed's model sha256 + the hier sha256 as prediction provenance).
+  - [x] Fix the launcher (already fixed: goto pattern; integrity `launcher` + `exit-code-propagates` OK).
+  - [x] Re-declare the gate against a depth-2 baseline (DONE 2026-10-16, owner decision, rule 4: the old gate compared against the truncated depth-1 tree, nested and near-unfailable at 0.614; NEW: for every seed, pooled model / heuristic (longest axis, t = 0.5) depth-2 cost on the held-out views < 1.0; label-tree ratio reported, not gated). Full run, owner-chosen 240 views x 3 seeds (60 held out each), 2240 s: **PASS** -- model / heuristic 0.9601 / 0.9821 / 0.9449 (seeds 1337 / 42 / 7); model / label tree 0.9795 / **1.0019** / 0.9639 (seed 42 slightly worse than its own labels); held-out axis accuracy 0.6056; D=4 P99 740 us vs the 200 us budget (reported, not gated; run was on battery at 82 % CPU).
 
 - [ ] **playground-issue-idea-10**: Idea 10 (partitioner gradient, whole view): verdict **PASS 1/2** rests on one workload and one depth level (Difficulty: Medium, Effort: Low — `playground/10_partitioner_gradient_whole_view/`)
   - **Issues found (static, 2026-10-09):**
@@ -1956,7 +2005,7 @@ These were discovered while closing `mesh-asset-pipeline` and `measure-view-dept
     - [ ] `verify-provenance-before-trusting`: review `git status` after any fan-out and attribute every changed path, because unauthorised edits here included `include/nosp/Core.hpp` and several `tests/` files, which passed CI and would otherwise have been credited to the brief.
   - **Done when:** a delegation brief states its allowed write paths, a stalled child is detected without human intervention, and no session ends without an attributed `git status`.
 
-- [ ] **concurrent-unattributed-writes-to-backlog**: Something outside this session rewrites the backlog and plan files while an agent is working in them, reverting corrections and re-flipping completed checkboxes (Difficulty: High, Effort: Medium — `.ignore/todo/*.md`, `.ignore/implementation/*.md`, session/process hygiene)
+- [ ] **concurrent-unattributed-writes-to-backlog**: Something outside this session rewrites the backlog and plan files while an agent is working in them, reverting corrections and re-flipping completed checkboxes (Difficulty: High, Effort: Medium — `.ignore/todo/*.md`, `.ignore/implementation/*.md`, session/process hygiene) (2026-10-16 observation: a `model_hot_reload_perf`-only CTest run at 19:17 and other test runs appeared in `build/Testing` that this session did not start; files were also modified on disk mid-edit several times -- report §4)
   - **Targeted Goals:**
     - Establish what is writing to `.ignore/` concurrently, so two writers stop interleaving on the same files.
     - Make a false `[x]` impossible to introduce without the entry's own Done-when agreeing.

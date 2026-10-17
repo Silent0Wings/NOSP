@@ -247,6 +247,9 @@ public:
         }
         EndMode3D();
 
+        // HUD overlays are laid out in logical pixels; scale them to the window.
+        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
+
         // The status panel: the declared `e05.status` rect for the chrome, and the
         // declared row rects for the six rows the view fitted. Drawing a row at
         // its declared rect is what ties the on-screen text to the headless claim.

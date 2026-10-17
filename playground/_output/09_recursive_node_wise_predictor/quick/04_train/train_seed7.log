@@ -1,0 +1,6 @@
+[recursive] dataset=C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\quick\02_hier-datagen\trees.hier views=6 nodes=90 train_views=4 holdout_views=2 split_seed=1337
+[recursive] features built in 0.156s train_nodes=60 holdout_nodes=30 featureDim=24 maxDepth=4
+[recursive] run dir: C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\quick\04_train\seed7
+[recursive] seed=7 epochs=2 params=11013 loss 1.792343 -> 1.774167 (axis_ce=1.061216, t_mse=0.017492, leaf_bce=0.695460)
+[recursive] seed=7 holdout axisAccuracy_holdout=0.4286 t_mae=0.1097 leaf_accuracy=0.5333 views=2 nodes=30
+[recursive] seed=7 wrote model.onnx (sha256=70cb49dc2e711fda, 52260 bytes) in 4.576s

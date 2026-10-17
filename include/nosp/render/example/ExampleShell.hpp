@@ -94,6 +94,8 @@ public:
         std::uint64_t seed = 0;
         std::string snapshotDir;
         std::string mesh; ///< empty = the canonical bunny
+        int windowWidth = 0;  ///< `--window WxH`; 0 = the example's configured size
+        int windowHeight = 0;
     };
 
     static int Run(int argc, char** argv, IStepModel& model, IStepView& view);

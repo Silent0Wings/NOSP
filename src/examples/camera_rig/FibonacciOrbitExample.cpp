@@ -115,7 +115,6 @@ public:
 
         const std::uint32_t level = model_->CurrentLevel();
         const std::span<const OrbitPose> active = model_->ActivePoses();
-        const std::span<const OrbitPose> previous = model_->PreviousIterationPoses();
         const float markerRadius = std::max(0.004f, model_->Radius() * 0.016f);
 
         BeginMode3D(camera_);
@@ -145,12 +144,22 @@ public:
             DrawSphere(pose.position, markerRadius, activeColor);
         }
 
-        // Level 1: the displacement the real sampler applied this iteration.
-        if (!previous.empty()) {
-            const std::size_t count = std::min(previous.size(), active.size());
-            for (std::size_t i = 0; i < count; ++i) {
-                DrawLine3D(previous[i].position, active[i].position, Color{ 255, 226, 120, 230 });
-                DrawSphere(previous[i].position, markerRadius * 0.6f, Color{ 120, 130, 150, 200 });
+        // Level 1: each pose's real path through relaxation iterations 0..k, from
+        // its raw golden-angle seed (brown) to where it is now (cyan). One
+        // iteration moves a pose only a few pixels, so drawing just the latest
+        // step (as this used to) showed nothing; the path joins the sampler's
+        // own per-iteration positions and scales nothing. Pose i is the same
+        // pose at every iteration (the model's displacement stat relies on it,
+        // and test_fibonacci_orbit_model checks it).
+        if (level == FibonacciOrbitModel::kLevelPerRelaxIteration) {
+            const std::size_t shown = model_->CurrentIteration();
+            for (std::size_t k = 1; k <= shown; ++k) {
+                const std::span<const OrbitPose> from = model_->IterationPoses(k - 1);
+                const std::span<const OrbitPose> to = model_->IterationPoses(k);
+                const std::size_t count = std::min(from.size(), to.size());
+                for (std::size_t i = 0; i < count; ++i) {
+                    DrawLine3D(from[i].position, to[i].position, Color{ 255, 226, 120, 235 });
+                }
             }
         }
 
@@ -164,6 +173,12 @@ public:
         }
         EndMode3D();
 
+        // The inset renders to its own texture BEFORE the HUD scope opens:
+        // BeginTextureMode/EndTextureMode reset the matrix the scope sets.
+        if (level == FibonacciOrbitModel::kLevelPerPoseTour) RenderInset();
+
+        // HUD overlays are laid out in logical pixels; scale them to the window.
+        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
         DrawOverlays(level);
     }
 
@@ -275,7 +290,7 @@ private:
         //    column, clamped, 420x236). The old code drew the raw sceneRect at
         //    a 240 px tall dst -- the declared-vs-drawn drift this plan fixes.
         if (level == FibonacciOrbitModel::kLevelPerPoseTour) {
-            RenderInset();
+            // RenderInset() already ran in Draw, outside the HUD scale scope.
             if (insetLoaded_) {
                 const Rect& dst = Overlay(kTourInset);
                 const Rectangle src{ 0.0f, 0.0f, static_cast<float>(kInsetWidth),

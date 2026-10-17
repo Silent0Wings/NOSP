@@ -244,6 +244,9 @@ public:
                              Color{ 120, 220, 190, 170 });
         EndMode3D();
 
+        // HUD overlays are laid out in logical pixels; scale them to the window.
+        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
+
         // The family gallery. The fixed-size panels are clamped into their slots
         // exactly as OverlayRects declares, so the drawn pixels match the
         // collision test.

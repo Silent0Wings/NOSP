@@ -579,6 +579,8 @@ def main(argv=None) -> int:
     parser.add_argument("--runs", required=True,
                         help="comma-separated run directories (each with model.onnx + run.json)")
     parser.add_argument("--out", required=True, help="markdown report path")
+    parser.add_argument("--rows-json", default=None,
+                        help="also write every held-out row (run_dir, view, costs) as JSON")
     parser.add_argument("--levels", type=int, default=2, help="predicted tree depth (default 2)")
     parser.add_argument("--baseline-levels", type=int, default=1,
                         help="baseline tree depth (default 1)")
@@ -675,6 +677,8 @@ def main(argv=None) -> int:
                            requested_holdout=requested_holdout)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(report, encoding="utf-8")
+    if args.rows_json:
+        Path(args.rows_json).write_text(json.dumps({"rows": rows}, indent=1) + "\n", encoding="utf-8")
 
     line = verdict_line(float(summary["mean_ratio"]))
     print(f"[recursive-eval] viewsImproved={summary['views_improved']}/"

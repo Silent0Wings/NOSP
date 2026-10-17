@@ -155,6 +155,57 @@ void TestRealSamplingNumbers(FibonacciOrbitModel& model) {
     CHECK_NEAR(model.IterationMinSpacing().back(), model.RelaxedMinSpacingDeg(), 1e-9);
 }
 
+// The level-1 view draws pose i's path through iterations 0..k. That is only
+// truthful if pose i is the same pose at every iteration, so check it: at every
+// iteration, pose i's nearest pose in the previous iteration is pose i itself.
+void TestRelaxPathCorrespondence(FibonacciOrbitModel& model) {
+    const std::size_t steps = static_cast<std::size_t>(FibonacciOrbitModel::kRelaxSteps);
+    const auto distance = [](const OrbitPose& a, const OrbitPose& b) {
+        const double dx = static_cast<double>(a.position.x - b.position.x);
+        const double dy = static_cast<double>(a.position.y - b.position.y);
+        const double dz = static_cast<double>(a.position.z - b.position.z);
+        return std::sqrt(dx * dx + dy * dy + dz * dz);
+    };
+
+    // The ends of the history are the raw and the final relaxed sets.
+    CHECK_EQ(model.IterationPoses(0).size(), model.RawPoses().size());
+    CHECK_EQ(model.IterationPoses(steps).size(), model.RelaxedPoses().size());
+    CHECK(model.IterationPoses(steps + 1).empty());
+    for (std::size_t i = 0; i < model.RawPoses().size(); ++i) {
+        CHECK(distance(model.IterationPoses(0)[i], model.RawPoses()[i]) == 0.0);
+        CHECK(distance(model.IterationPoses(steps)[i], model.RelaxedPoses()[i]) == 0.0);
+    }
+
+    std::size_t mismatches = 0;
+    for (std::size_t k = 1; k <= steps; ++k) {
+        const auto from = model.IterationPoses(k - 1);
+        const auto to = model.IterationPoses(k);
+        CHECK_EQ(from.size(), to.size());
+        for (std::size_t i = 0; i < to.size(); ++i) {
+            std::size_t nearest = 0;
+            for (std::size_t j = 1; j < from.size(); ++j) {
+                if (distance(to[i], from[j]) < distance(to[i], from[nearest])) nearest = j;
+            }
+            if (nearest != i) ++mismatches;
+        }
+    }
+    CHECK_EQ(mismatches, std::size_t{ 0 });
+
+    // Why the view draws the whole path: the last iteration's step is tiny
+    // next to the total drift from the seed.
+    model.Apply(FibonacciOrbitModel::kLevelPerRelaxIteration, steps);
+    const double radius = static_cast<double>(model.Radius());
+    const double lastStep = model.CurrentMaxDisplacement() / radius;
+    const double drift = model.CurrentMaxDriftFromRaw() / radius;
+    std::printf("  relax path: last-iteration max step %.6f R, max drift from raw %.6f R\n",
+                lastStep, drift);
+    CHECK(drift > lastStep);
+    model.Apply(FibonacciOrbitModel::kLevelPerRelaxIteration, 0);
+    CHECK(model.CurrentMaxDriftFromRaw() == 0.0);
+    model.Apply(FibonacciOrbitModel::kLevelPerPose, 5);
+    CHECK(model.CurrentMaxDriftFromRaw() == 0.0);
+}
+
 void TestEveryStepIsGreen(FibonacciOrbitModel& model) {
     InvariantRegistry invariants;
     model.RegisterInvariants(invariants);
@@ -338,6 +389,7 @@ int main() {
 
     TestLevels(model);
     TestRealSamplingNumbers(model);
+    TestRelaxPathCorrespondence(model);
     TestEveryStepIsGreen(model);
     TestSnapshotDeterminism(model);
     TestTourOrderAndTiming(model);

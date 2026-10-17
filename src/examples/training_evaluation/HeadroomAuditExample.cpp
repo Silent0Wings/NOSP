@@ -14,6 +14,7 @@
 #include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/OverlayLayout.hpp"
 #include "nosp/render/example/models/HeadroomAuditModel.hpp"
+#include "nosp/render/example/SceneDraw.hpp"
 
 #include <algorithm>
 #include <array>
@@ -73,6 +74,9 @@ public:
         if (!IsWindowReady()) return;
 
         RefreshOverlays();
+
+        // This view is all HUD, laid out in logical pixels; scale it to the window.
+        const nosp::render::example::HudScaleScope hudScale(layout_.scale);
 
         const float left = layout_.sceneRect.x + 8.0f;
         float y = layout_.sceneRect.y + 40.0f;
