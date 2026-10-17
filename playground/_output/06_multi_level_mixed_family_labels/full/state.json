@@ -21,14 +21,14 @@
       "outputs": {
         "hier": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds.d3_all.hier"
       },
-      "seconds": 8269.9,
+      "seconds": 754.5,
       "metrics": {},
       "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
-      "finished_utc": "2026-10-17T09:13:19+00:00",
+      "finished_utc": "2026-10-17T18:49:20+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_hier_datagen.exe",
-          "sha256": "4a58091858d29d80438c0cd0ab02182e26beb195b263bc318efcf870cd5ffd17",
+          "sha256": "026a4a4ba71b3e09eba8b710d6dc6fc853501da29357bdbb5459344e2384b796",
           "stage": "hier"
         }
       ]
@@ -42,7 +42,7 @@
           "3": 0.978101411106326
         }
       },
-      "seconds": 67.4,
+      "seconds": 24.9,
       "metrics": {
         "g1_pooled_headroom_pct": 2.1539,
         "g1_mean_headroom_pct": 2.1899,
@@ -51,7 +51,7 @@
         "label_meanRatio_d3": 0.9781
       },
       "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
-      "finished_utc": "2026-10-17T09:14:26+00:00",
+      "finished_utc": "2026-10-17T18:49:45+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -87,13 +87,18 @@
           ]
         }
       },
-      "seconds": 66.7,
+      "seconds": 146.5,
       "metrics": {
         "crosscheck_08_worst_gap_pts": 0.0002
       },
       "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
-      "finished_utc": "2026-10-17T09:15:33+00:00",
+      "finished_utc": "2026-10-17T18:52:11+00:00",
       "binaries": [
+        {
+          "path": "build/bin/nosp_hier_datagen.exe",
+          "sha256": "026a4a4ba71b3e09eba8b710d6dc6fc853501da29357bdbb5459344e2384b796",
+          "stage": "crosscheck_08"
+        },
         {
           "path": "build/bin/nosp_pred_eval.exe",
           "sha256": "6acd6b43592b9c93527390eed21d93999da1b9b9adbff055e4f0ca8b879b1b9b",
@@ -108,7 +113,7 @@
       "seconds": 0.0,
       "metrics": {},
       "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
-      "finished_utc": "2026-10-17T09:15:33+00:00",
+      "finished_utc": "2026-10-17T18:52:11+00:00",
       "binaries": []
     },
     "train": {
@@ -223,10 +228,10 @@
         },
         "split_indices": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\06_train\\split_indices.json"
       },
-      "seconds": 175.0,
+      "seconds": 76.9,
       "metrics": {},
       "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
-      "finished_utc": "2026-10-17T09:18:28+00:00",
+      "finished_utc": "2026-10-17T18:53:28+00:00",
       "binaries": []
     },
     "predict": {
@@ -300,10 +305,10 @@
           }
         ]
       },
-      "seconds": 0.9,
+      "seconds": 0.5,
       "metrics": {},
       "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
-      "finished_utc": "2026-10-17T09:18:29+00:00",
+      "finished_utc": "2026-10-17T18:53:29+00:00",
       "binaries": []
     },
     "eval": {
@@ -467,10 +472,10 @@
           }
         ]
       },
-      "seconds": 19.5,
+      "seconds": 6.8,
       "metrics": {},
       "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
-      "finished_utc": "2026-10-17T09:18:48+00:00",
+      "finished_utc": "2026-10-17T18:53:36+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -576,10 +581,10 @@
           }
         ]
       },
-      "seconds": 554.0,
+      "seconds": 189.2,
       "metrics": {},
       "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
-      "finished_utc": "2026-10-17T09:28:02+00:00",
+      "finished_utc": "2026-10-17T18:56:45+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -608,7 +613,7 @@
         "costRatio_fixed_cap_holdout": 1.00896
       },
       "code_sha256": "3acf227b247509808747be0a519f8a18a047d08b901b1f9b48a45af30512c71c",
-      "finished_utc": "2026-10-17T09:28:02+00:00",
+      "finished_utc": "2026-10-17T18:56:45+00:00",
       "binaries": []
     }
   }

@@ -1,0 +1,4 @@
+Failed to match any benchmarks against regex: none
+[NOSP] Acceptance Gate Verdict: FAIL
+[NOSP] Verdict JSON: .ignore/benchmark_results/gate_run_20261017\acceptance_verdict.json
+[NOSP] Verdict Markdown: .ignore/benchmark_results/gate_run_20261017\acceptance_verdict.md

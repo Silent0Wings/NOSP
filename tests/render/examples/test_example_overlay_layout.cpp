@@ -62,13 +62,6 @@ using nosp::render::example::FibonacciOrbitOverlayRects;
 using nosp::render::example::FitText;
 using nosp::render::example::ForcedBuildTraverseLines;
 using nosp::render::example::ForcedBuildTraverseOverlayRects;
-using nosp::render::example::HeadroomAuditBarLine;
-using nosp::render::example::HeadroomAuditCsvLine;
-using nosp::render::example::HeadroomAuditOverlayRects;
-using nosp::render::example::HeadroomAuditProgressLine;
-using nosp::render::example::HeadroomAuditShellLines;
-using nosp::render::example::HeadroomAuditTitleLine;
-using nosp::render::example::HeadroomAuditVerdictLine;
 using nosp::render::example::HudLayout;
 using nosp::render::example::InferenceRebuildLines;
 using nosp::render::example::InferenceRebuildOverlayRects;
@@ -469,26 +462,39 @@ void TestGrid() {
                 }
             }
 
-            std::array<HeadroomAuditBarLine, 4> bars{};
-            bars[0] = HeadroomAuditBarLine{ "oracle (per-view best cell)", "0.999876", 0.5f };
-            bars[1] = HeadroomAuditBarLine{ "best constant cell", "0.999901", 0.6f };
-            bars[2] = HeadroomAuditBarLine{ "spatial median", "0.999912", 0.7f };
-            bars[3] = HeadroomAuditBarLine{ "random finite cell", "1.000000", 0.8f };
-            std::array<std::string_view, 6> shellRows{};
-            for (std::string_view& r : shellRows) r = "  shell  oracle 0.999  LEARNABLE";
-            const HeadroomAuditTitleLine e08t{ "headroom audit: C / C_SAH per row" };
-            const HeadroomAuditProgressLine e08p{ "views accumulated 8 / 16", 0.5f };
-            const HeadroomAuditVerdictLine e08v{ "VERDICT: LEARNABLE -- gain 4.1 %" };
-            const HeadroomAuditCsvLine e08c{ "reference ok   raw |diff| 1.0e-09" };
-            const HeadroomAuditShellLines e08s{ "camera-distance shells:", shellRows };
-            CheckOverlays("e08",
-                          spanOf(HeadroomAuditOverlayRects(e08t, bars, e08p, e08v, e08c, &e08s, l,
-                                                           out)),
-                          l);
-            CheckOverlays("e08-noshells",
-                          spanOf(HeadroomAuditOverlayRects(e08t, bars, e08p, e08v, e08c, nullptr,
-                                                           l, out)),
-                          l);
+            // E08 (redesigned 2026-10-17): every line fitted to the panel and
+            // every cell to its column, with the longest strings the view formats.
+            for (const std::size_t shellCells : { std::size_t{ 0 }, std::size_t{ 6 } }) {
+                const auto g = nosp::render::example::HeadroomAuditPanel(l);
+                static char e08Bufs[16][200];
+                static char e08Cells[3][4][64];
+                nosp::render::example::HeadroomAuditLines e08{};
+                e08.title = FitText("camera distance 0.4x: anything to learn?", 15, g.textW, e08Bufs[0]);
+                e08.intro = FitText("the same audit on 1000 views taken at 0.4x the usual camera distance", 12,
+                                    g.textW, e08Bufs[1]);
+                e08.intro2 = FitText("worth training only if it beats SAH AND one fixed split by >= 1%", 12,
+                                     g.textW, e08Bufs[2]);
+                const std::array<const char*, 4> header = { "", "row", "worse | better than SAH", "vs SAH" };
+                for (std::size_t c = 0; c < 4; ++c) e08.header[c] = FitText(header[c], 12, g.colW[c], e08Cells[0][c]);
+                for (std::size_t r = 0; r < 4; ++r) {
+                    e08.names[r] = FitText("spatial median", 13, g.colW[1], e08Cells[1][r]);
+                    e08.descriptions[r] = FitText("one fixed split for all views", 11, g.colW[1], e08Cells[2][r]);
+                    e08.values[r] = FitText("-12.34%", 13, g.colW[3], e08Bufs[4 + r]);
+                    CHECK(nosp::render::example::TextWidthUpperBound("one fixed split for all views", 11) <=
+                              g.colW[1] ||
+                          l.width < 960.0f);
+                }
+                e08.progress = FitText("camera distance (green = worth training there):", 13, g.textW, e08Bufs[8]);
+                e08.shellCells = shellCells;
+                e08.testSah = FitText("oracle beats SAH by 12.34%  (needs 1.00%)  YES", 13, g.textW, e08Bufs[9]);
+                e08.testConst = FitText("oracle beats one fixed split by 12.34%  (needs 1.00%)  YES", 13, g.textW,
+                                        e08Bufs[10]);
+                e08.verdict = FitText("on bunny_dataset_5000: NOTHING TO LEARN", 14, g.textW, e08Bufs[11]);
+                e08.proof = FitText("same numbers as the nosp_headroom_audit tool's CSV: yes (byte-identical)", 12,
+                                    g.textW, e08Bufs[12]);
+                CheckOverlays(shellCells == 0 ? "e08-views" : "e08-shells",
+                              spanOf(nosp::render::example::HeadroomAuditOverlayRects(e08, l, out)), l);
+            }
 
             // E09 -- the real, long "unavailable" strings, fitted to their boxes.
             FitArena arena{};

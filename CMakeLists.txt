@@ -2255,6 +2255,13 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/hier_datagen.cpp")
     if(WIN32)
         target_link_libraries(nosp_hier_datagen PRIVATE winmm)
     endif()
+    if(NOSP_BUILD_TESTS)
+        # hier-datagen-threading: --threads N output is byte-identical to --threads 1.
+        add_test(NAME hier_datagen_threads
+            COMMAND "${CMAKE_COMMAND}" "-DHIER=$<TARGET_FILE:nosp_hier_datagen>" "-DOUT=${CMAKE_BINARY_DIR}/hier_threads"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/hier_datagen_threads.cmake")
+        set_tests_properties(hier_datagen_threads PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    endif()
 endif()
 
 # -----------------------------------------------------------------------------

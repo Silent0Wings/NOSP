@@ -11,7 +11,7 @@
 ## Session state
 - Started: 2026-10-16 · HEAD `edcf889` · build Release · power **battery 51%** (timing/FPS numbers on screen are not representative)
 - Build check (2026-10-16): 31/31 exes present (V-E00 now built).
-- Current stage: **9 (V-E08 headroom audit)**. Stages 1–8 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
+- Current stage: **10 (V-E09 training replay)**. Stages 1–9 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
 - Check-in format: one AskUserQuestion per stage, with the full checklist inside the option previews (the user asked for labels and explanations in the dialog itself).
 
 ## Stages
@@ -28,7 +28,7 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 | 6 | V-E05 | `examples/spatial_indexing/nosp_ex_forced_build_and_traverse` | MATCH | 2026-10-17 (owner: "its good") on the redesigned 4-level demo | `e05-build-level-narration-wrong`, `e05-status-rows-cut`, `e05-traversal-tree-collapses`, `e05-ray-and-hit-invisible`, `e05-whole-view-redesign` (+ `pick-walk-ray`), `e05-plane-fixed-by-design` |
 | 7 | V-E06 | `examples/data_collection/nosp_ex_collection_loop` | MATCH | 2026-10-17 (owner: "i validate this step") on the redesigned readable view | `e06-state-depends-on-history`, `e06-live-dataset-test-race`, `e06-off-by-one-and-cut-rows`, `e06-readability-redesign`, `e06-depth-column` (optional) |
 | 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | MATCH | 2026-10-17 (owner: "mark this as done") on the redesigned per-camera view | `e07-numbering-and-placeholder`, `e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow` (fixed); `e07-ties-credited-to-axis`, `e07-free-oriented-contains-axis` (open) |
-| 9 | V-E08 | `examples/training_evaluation/nosp_ex_headroom_audit` | todo | | |
+| 9 | V-E08 | `examples/training_evaluation/nosp_ex_headroom_audit` | MATCH | 2026-10-17 (owner: "ok mark it done") on the redesigned view | `e08-5000-steps-unwatchable`, `e08-shell-level-history`, `e08-readability-redesign` (fixed); `e08-say-axis-planes`, `panel-text-fitting-table-stale` (open) |
 | 10 | V-E09 | `examples/training_evaluation/nosp_ex_training_replay` | todo | | |
 | 11 | V-E10 | `examples/neural_runtime/nosp_ex_inference_rebuild` | todo | | |
 | 12 | V-E11 | `examples/spatial_indexing/nosp_ex_instance_culling` | todo | | |
@@ -131,3 +131,8 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 - Redesign (2026-10-17): `e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow` (all fixed); design question `e07-free-oriented-contains-axis` logged. Model test 287 checks / 0 failures (VERIFY 32 steps, 160 checks, 128 pass, 32 n/a); overlay test 23188 / 0; renders at 960/1280/1920.
 - Owner (after "planes facing the camera don't pay off on the bunny"): whether a plane works on one model affects nothing; the technique cannot be built around one 3D model. Agent retracted the claim, renamed the end line `on <mesh>: ...`, measured the 4 other meshes (elongated_diagonal: free_oriented 7/16 wins), logged `e07-ties-credited-to-axis`.
 - Verdict: **MATCH** (owner: "mark this as done", 2026-10-17, AC, `17919ff` + work tree).
+
+### Stage 9: V-E08 headroom audit
+- Pre-check by the agent (2026-10-17): 5000 one-view steps (~42 min to the verdict), the shells level drew 0.000000 bars and "gain 100 %" when started on its own (history-dependent), an unlabeled 0.98..1.05 bar window, and nearly every line cut with "...". Fixed: `e08-5000-steps-unwatchable`, `e08-shell-level-history`, `e08-readability-redesign`; logged `panel-text-fitting-table-stale`.
+- Owner questions: "is this for the axis split?" (yes: the 153 root X/Y/Z planes only), "inference vs static?" (oracle = perfect network, an upper bound; best constant / SAH = static; no network runs here), "at best 1% for depth, 0.69 for the other?" (no: 1% is the threshold, there is no depth in E08; per-distance ceilings 0.4x +2.20, 0.6x +0.83, 1.0x +0.68, 2.0x +1.03, 4.0x +1.57, 8.0x +1.08 %).
+- Verdict: **MATCH** (owner: "ok mark it done", 2026-10-17).

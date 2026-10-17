@@ -2,14 +2,21 @@
 //
 // The view half of the example. Every number it draws comes from the model,
 // which comes from `nosp::spatial::AuditHeadroom` -- the same function the
-// `nosp_headroom_audit` CLI runs. The view computes nothing.
+// `nosp_headroom_audit` CLI runs. The view computes nothing but percentages of
+// the model's own ratios.
 //
-//   * per-view bars: oracle / best constant / spatial median / random, each
-//     C / C_SAH, with the SAH line at 1.0;
-//   * the running means as views accumulate;
-//   * the verdict line, which becomes the production verdict string once the
-//     last view is in;
-//   * at level 1, the real camera-distance shells with their own reference CSVs.
+// The question (redesigned 2026-10-17 for readability): is there anything for a
+// network to learn on this dataset? A network can at best pick, per view, the
+// cheapest split cell ("oracle"). Training is worth it only if that beats the
+// SAH tree AND one fixed split for every view ("best constant") by at least the
+// threshold. The panel shows the four audit rows as bars of "% better than
+// SAH", the two tests with their threshold, and the verdict -- naming the
+// dataset, because the verdict is about THIS dataset, not the technique.
+//
+//   * level 1/2 "views": 100 views per step, the running rows growing to the
+//     full audit (50 steps);
+//   * level 2/2 "distance shells": the same audit on each real camera-distance
+//     shell, with a strip of all 6 shells (green = worth training there).
 
 #include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/OverlayLayout.hpp"
@@ -21,32 +28,96 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <initializer_list>
 #include <span>
 #include <string>
+#include <string_view>
 
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitText;
+using nosp::render::example::HeadroomAuditGeometry;
+using nosp::render::example::HeadroomAuditLines;
 using nosp::render::example::HeadroomAuditModel;
-using nosp::render::example::HeadroomAuditBarLine;
-using nosp::render::example::HeadroomAuditCsvLine;
 using nosp::render::example::HeadroomAuditOverlayRects;
-using nosp::render::example::HeadroomAuditProgressLine;
-using nosp::render::example::HeadroomAuditShellLines;
-using nosp::render::example::HeadroomAuditTitleLine;
-using nosp::render::example::HeadroomAuditVerdictLine;
+using nosp::render::example::HeadroomAuditPanel;
 using nosp::render::example::HudLayout;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::NamedRect;
-using nosp::render::example::kExampleOverlayCapacity;
 using nosp::render::example::NarrationSink;
-using nosp::render::example::StepPlayer;
 using nosp::render::example::Rect;
+using nosp::render::example::StepPlayer;
+using nosp::render::example::TextWidthUpperBound;
+using nosp::render::example::kHeadroomAuditBarColumn;
+using nosp::render::example::kHeadroomAuditColumns;
+using nosp::render::example::kHeadroomAuditMaxShells;
+using nosp::render::example::kHeadroomAuditRows;
 
 namespace {
+
+constexpr std::array<Color, kHeadroomAuditRows> kRowColors = {
+    Color{ 110, 220, 160, 255 }, // oracle
+    Color{ 120, 190, 255, 255 }, // best constant
+    Color{ 200, 170, 250, 255 }, // spatial median
+    Color{ 250, 180, 130, 255 }, // random
+};
+constexpr std::array<const char*, kHeadroomAuditRows> kRowNames = {
+    "oracle", "best constant", "spatial median", "random"
+};
+constexpr std::array<const char*, kHeadroomAuditRows> kRowDescriptions = {
+    "best split per view", "one fixed split for all views", "longest axis cut in half",
+    "a random split per view"
+};
+
+const Color kGood{ 120, 220, 150, 255 };
+const Color kBad{ 240, 130, 120, 255 };
+const Color kText{ 214, 220, 232, 255 };
+const Color kDim{ 150, 160, 178, 255 };
+
+/// The first of `options` that fits `maxWidth` whole, else the last one fitted.
+std::string_view FitFirst(std::initializer_list<std::string_view> options, int fontSize, float maxWidth,
+                          std::span<char> out) {
+    for (const std::string_view o : options) {
+        if (TextWidthUpperBound(o, fontSize) <= maxWidth) return FitText(o, fontSize, maxWidth, out);
+    }
+    return FitText(*(options.end() - 1), fontSize, maxWidth, out);
+}
+
+/// "% better than the SAH tree" of a C / C_SAH ratio (positive = cheaper).
+double BetterThanSahPct(double ratio) { return (1.0 - ratio) * 100.0; }
+
+/// The four rows of the frame: the running rows on the views level, the
+/// shell's own report on the shells level. `valid` is false while no view is in.
+struct Rows {
+    std::array<double, kHeadroomAuditRows> ratio{};
+    bool valid = false;
+    double gainVsSah = 0.0;
+    double gainVsConst = 0.0;
+    bool learnable = false;
+};
+
+Rows CurrentRows(const HeadroomAuditModel& m) {
+    Rows r{};
+    if (m.CurrentLevel() == HeadroomAuditModel::kLevelPerShell) {
+        const auto& rep = m.ShellReport(m.CurrentShell());
+        r.ratio = { rep.oracle.mean, rep.bestConstant.stats.mean, rep.spatialMedian.stats.mean, rep.random.mean };
+        r.valid = rep.views > 0;
+        r.gainVsSah = rep.oracleGainVsSahPct;
+        r.gainVsConst = rep.oracleGainVsConstPct;
+        r.learnable = rep.learnable;
+        return r;
+    }
+    r.ratio = { m.RunningOracleMean(), m.RunningBestConstantMean(), m.RunningSpatialMedianMean(),
+                m.RunningRandomMean() };
+    r.valid = m.RunningN() > 0;
+    r.gainVsSah = m.RunningOracleGainVsSahPct();
+    r.gainVsConst = m.RunningOracleGainVsConstPct();
+    r.learnable = m.RunningLearnable();
+    return r;
+}
 
 class HeadroomAuditView final : public IStepView {
 public:
@@ -62,240 +133,241 @@ public:
 
     std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
                              std::span<NamedRect> out) const override {
-        // Forward to the shared overlay rects function with the same arguments.
-        return HeadroomAuditOverlayRects(titleLines_, barLines_, progressLines_,
-                                         verdictLines_, csvLines_,
-                                         model_->ShellCount() > 0 ? &shellLines_ : nullptr,
-                                         layout, out);
+        return HeadroomAuditOverlayRects(lines_, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
               const InvariantRegistry&) override {
         if (!IsWindowReady()) return;
-
-        RefreshOverlays();
+        RefreshLines();
 
         // This view is all HUD, laid out in logical pixels; scale it to the window.
         const nosp::render::example::HudScaleScope hudScale(layout_.scale);
+        const HeadroomAuditGeometry g = HeadroomAuditPanel(layout_);
+        const Rows rows = CurrentRows(*model_);
+        const double threshold = static_cast<double>(model_->Config().minHeadroomPct);
 
-        const float left = layout_.sceneRect.x + 8.0f;
-        float y = layout_.sceneRect.y + 40.0f;
-        const float barWidth = std::max(10.0f, layout_.sceneRect.w - 90.0f);
-        const float barHeight = 22.0f;
-        const float rowPitch = 62.0f;
-        static_cast<void>(left);
-        static_cast<void>(y);
-        static_cast<void>(barWidth);
-        static_cast<void>(barHeight);
-        static_cast<void>(rowPitch);
+        DrawRectangleRec(Rectangle{ g.panel.x, g.panel.y, g.panel.w, g.panel.h }, Color{ 14, 16, 22, 235 });
+        DrawRectangleLinesEx(Rectangle{ g.panel.x, g.panel.y, g.panel.w, g.panel.h }, 1.0f,
+                             Color{ 80, 92, 112, 255 });
+        DrawText(lines_.title.data(), static_cast<int>(g.textX), static_cast<int>(g.titleY), 15,
+                 Color{ 150, 200, 255, 255 });
+        DrawText(lines_.intro.data(), static_cast<int>(g.textX), static_cast<int>(g.introY), 12, kDim);
+        DrawText(lines_.intro2.data(), static_cast<int>(g.textX), static_cast<int>(g.intro2Y), 12, kDim);
 
-        // The title box: encloses the text drawn at y.
-        const Rect& titleBox = Overlay("e08.title");
-        DrawText(titleLines_.text.data(), static_cast<int>(titleBox.x),
-                 static_cast<int>(titleBox.y), 15, Color{ 150, 200, 255, 255 });
-        y = titleBox.y + 30.0f;
-
-        // A window around 1.0 wide enough to show the audit's verdict margins.
-        const double worstRow = std::max({ 1.0, model_->RunningOracleMean(),
-                                           model_->RunningBestConstantMean(),
-                                           model_->RunningSpatialMedianMean(),
-                                           model_->RunningRandomMean() });
-        const double scaleMin = std::min(0.98, model_->RunningOracleMean() - 0.005);
-        const double scaleMax = std::max(1.05, worstRow + 0.005);
-
-        // Draw each bar from the declared rects.
-        for (std::size_t i = 0; i < 4; ++i) {
-            const std::string_view barName = barNames_[i];
-            const Rect& barBox = Overlay(barName);
-            if (barBox.w <= 0.0f) continue;
-
-            // The label is above the bar track.
-            const Rect& labelBox = Overlay(barLabelNames_[i]);
-            DrawText(barLines_[i].label.data(), static_cast<int>(labelBox.x),
-                     static_cast<int>(labelBox.y), 12, Color{ 205, 212, 226, 255 });
-
-            // The bar track.
-            const Rect& trackBox = Overlay(barTrackNames_[i]);
-            const Rectangle track{ trackBox.x, trackBox.y, trackBox.w, trackBox.h };
-            DrawRectangleRec(track, Color{ 18, 20, 26, 220 });
-            DrawRectangleLinesEx(track, 1.0f, Color{ 70, 80, 100, 255 });
-
-            // The fill.
-            const double value = (i == 0) ? model_->RunningOracleMean()
-                                : (i == 1) ? model_->RunningBestConstantMean()
-                                : (i == 2) ? model_->RunningSpatialMedianMean()
-                                           : model_->RunningRandomMean();
-            if (scaleMin < scaleMax && std::isfinite(value)) {
-                const double clamped = std::clamp(value, scaleMin, scaleMax);
-                const float w = static_cast<float>((clamped - scaleMin) / (scaleMax - scaleMin)) * trackBox.w;
-                const Color colour = (i == 0) ? Color{ 110, 220, 160, 235 }
-                                    : (i == 1) ? Color{ 120, 190, 255, 235 }
-                                    : (i == 2) ? Color{ 200, 170, 250, 235 }
-                                               : Color{ 250, 180, 130, 235 };
-                DrawRectangleRec(Rectangle{ trackBox.x, trackBox.y, w, trackBox.h }, colour);
+        // Header; the bar column's label is centred over the zero line.
+        for (std::size_t c = 0; c < kHeadroomAuditColumns; ++c) {
+            const std::string_view h = lines_.header[c];
+            if (h.empty()) continue;
+            float x = g.colX[c];
+            if (c == kHeadroomAuditBarColumn) {
+                x += std::max(0.0f, (g.colW[c] - static_cast<float>(MeasureText(h.data(), 12))) * 0.5f);
             }
-
-            // The SAH reference at 1.0.
-            if (scaleMin < 1.0 && scaleMax > 1.0) {
-                const float x = trackBox.x +
-                                static_cast<float>((1.0 - scaleMin) / (scaleMax - scaleMin)) * trackBox.w;
-                DrawLine(static_cast<int>(x), static_cast<int>(trackBox.y), static_cast<int>(x),
-                         static_cast<int>(trackBox.y + trackBox.h), Color{ 255, 226, 120, 255 });
-            }
-
-            // The value text to the right of the bar.
-            const Rect& valueBox = Overlay(barValueNames_[i]);
-            DrawText(barLines_[i].value.data(), static_cast<int>(valueBox.x),
-                     static_cast<int>(valueBox.y), 13, Color{ 226, 232, 244, 255 });
-
-            y += rowPitch;
+            DrawText(h.data(), static_cast<int>(x), static_cast<int>(g.header.y + 3.0f), 12, kDim);
         }
 
-        // Progress box: the bar and its text.
-        const Rect& progressBox = Overlay("e08.progress");
-        DrawRectangleRec(Rectangle{ progressBox.x, progressBox.y, progressBox.w, 14.0f },
-                         Color{ 18, 20, 26, 220 });
-        DrawRectangleRec(Rectangle{ progressBox.x, progressBox.y,
-                                    progressBox.w * progressLines_.fill, 14.0f },
-                         Color{ 90, 200, 220, 220 });
-        const Rect& progressTextBox = Overlay("e08.progress.text");
-        DrawText(progressLines_.text.data(), static_cast<int>(progressTextBox.x),
-                 static_cast<int>(progressTextBox.y), 13, Color{ 205, 212, 226, 255 });
-        y += 52.0f;
-
-        // The verdict line.
-        const Rect& verdictBox = Overlay("e08.verdict");
-        DrawText(verdictLines_.text.data(), static_cast<int>(verdictBox.x),
-                 static_cast<int>(verdictBox.y), 14,
-                 model_->AccumulationComplete() ? Color{ 255, 226, 120, 255 }
-                                                : Color{ 200, 214, 240, 255 });
-        y += 26.0f;
-
-        // The ground-truth cross-check.
-        const Rect& csvBox = Overlay("e08.csv");
-        DrawText(csvLines_.text.data(), static_cast<int>(csvBox.x),
-                 static_cast<int>(csvBox.y), 13,
-                 model_->CanonicalRoundedExact() ? Color{ 120, 220, 160, 255 }
-                                                 : Color{ 255, 120, 120, 255 });
-        y += 22.0f;
-
-        // Level 1: the real camera-distance shells.
-        if (model_->ShellCount() > 0) {
-            const Rect& shellBox = Overlay("e08.shells");
-            if (shellBox.w > 0.0f) {
-                DrawText(shellLines_.title.data(), static_cast<int>(shellBox.x),
-                         static_cast<int>(shellBox.y), 13, Color{ 150, 200, 255, 255 });
-                y = shellBox.y + 20.0f;
-                for (std::size_t i = 0; i < shellLines_.rows.size(); ++i) {
-                    const std::string_view rowName = shellRowNames_[i];
-                    const Rect& rowBox = Overlay(rowName);
-                    DrawText(shellLines_.rows[i].data(), static_cast<int>(rowBox.x),
-                             static_cast<int>(rowBox.y), 13, Color{ 205, 212, 226, 255 });
-                    y += 18.0f;
+        // The rows: the bar is "% better than SAH" from the middle zero line.
+        const double range = BarRange(rows, threshold);
+        const float barX = g.colX[kHeadroomAuditBarColumn];
+        const float barW = g.colW[kHeadroomAuditBarColumn];
+        const float zeroX = barX + barW * 0.5f;
+        const float half = barW * 0.5f - 2.0f;
+        const float thresholdX = zeroX + static_cast<float>(threshold / range) * half;
+        for (std::size_t r = 0; r < kHeadroomAuditRows; ++r) {
+            const Rect& row = g.rows[r];
+            const Color c = kRowColors[r];
+            DrawRectangleRec(Rectangle{ g.colX[0] + 2.0f, row.y + 6.0f, std::min(12.0f, g.colW[0]), 12.0f }, c);
+            DrawText(lines_.names[r].data(), static_cast<int>(g.colX[1]), static_cast<int>(row.y + 2.0f), 13, kText);
+            DrawText(lines_.descriptions[r].data(), static_cast<int>(g.colX[1]), static_cast<int>(row.y + 19.0f), 11,
+                     kDim);
+            DrawLine(static_cast<int>(zeroX), static_cast<int>(row.y + 2.0f), static_cast<int>(zeroX),
+                     static_cast<int>(row.y + row.h - 2.0f), Color{ 120, 130, 150, 255 });
+            if (r == 0) {
+                // The bar the oracle must reach: a dashed mark at +threshold.
+                for (float y = row.y + 2.0f; y < row.y + row.h - 2.0f; y += 6.0f) {
+                    DrawLine(static_cast<int>(thresholdX), static_cast<int>(y), static_cast<int>(thresholdX),
+                             static_cast<int>(std::min(y + 3.0f, row.y + row.h - 2.0f)), Color{ 255, 226, 120, 255 });
                 }
             }
+            if (rows.valid && std::isfinite(rows.ratio[r])) {
+                const double pct = BetterThanSahPct(rows.ratio[r]);
+                const float len = static_cast<float>(std::clamp(pct / range, -1.0, 1.0)) * half;
+                const float x0 = (len >= 0.0f) ? zeroX : zeroX + len;
+                DrawRectangleRec(Rectangle{ x0, row.y + 10.0f, std::fabs(len), 14.0f }, c);
+                DrawText(lines_.values[r].data(), static_cast<int>(g.colX[3]), static_cast<int>(row.y + 10.0f), 13,
+                         pct >= 0.0 ? kGood : kBad);
+            } else {
+                DrawText(lines_.values[r].data(), static_cast<int>(g.colX[3]), static_cast<int>(row.y + 10.0f), 13,
+                         kDim);
+            }
         }
+
+        // Progress (views) or the shell strip (shells).
+        DrawText(lines_.progress.data(), static_cast<int>(g.textX), static_cast<int>(g.progressY), 13, kText);
+        if (lines_.shellCells == 0) {
+            const Rect& b = g.progressBar;
+            const float fill = model_->ViewCount() == 0
+                                   ? 0.0f
+                                   : static_cast<float>(model_->RunningN()) / static_cast<float>(model_->ViewCount());
+            DrawRectangleRec(Rectangle{ b.x, b.y, b.w, b.h }, Color{ 30, 34, 44, 255 });
+            DrawRectangleRec(Rectangle{ b.x, b.y, b.w * fill, b.h }, Color{ 90, 200, 220, 255 });
+        } else {
+            for (std::size_t i = 0; i < lines_.shellCells; ++i) {
+                const Rect& cell = g.shells[i];
+                const bool learnable = model_->ShellLearnable(i);
+                DrawRectangleRec(Rectangle{ cell.x, cell.y, cell.w, cell.h },
+                                 learnable ? Color{ 40, 110, 70, 255 } : Color{ 44, 48, 60, 255 });
+                if (i == model_->CurrentShell()) {
+                    DrawRectangleLinesEx(Rectangle{ cell.x, cell.y, cell.w, cell.h }, 2.0f,
+                                         Color{ 255, 226, 120, 255 });
+                }
+                const std::string_view name = lines_.shellNames[i];
+                const float tx =
+                    cell.x + std::max(0.0f, (cell.w - static_cast<float>(MeasureText(name.data(), 12))) * 0.5f);
+                DrawText(name.data(), static_cast<int>(tx), static_cast<int>(cell.y + 5.0f), 12, kText);
+            }
+        }
+
+        // The two tests, the verdict and the proof.
+        DrawText(lines_.testSah.data(), static_cast<int>(g.textX), static_cast<int>(g.testSahY), 13,
+                 !rows.valid ? kDim : (rows.gainVsSah >= threshold ? kGood : kBad));
+        DrawText(lines_.testConst.data(), static_cast<int>(g.textX), static_cast<int>(g.testConstY), 13,
+                 !rows.valid ? kDim : (rows.gainVsConst >= threshold ? kGood : kBad));
+        const bool settled = model_->CurrentLevel() == HeadroomAuditModel::kLevelPerShell ||
+                           model_->AccumulationComplete();
+        DrawText(lines_.verdict.data(), static_cast<int>(g.textX), static_cast<int>(g.verdictY), 14,
+                 settled ? Color{ 255, 226, 120, 255 } : kText);
+        DrawText(lines_.proof.data(), static_cast<int>(g.textX), static_cast<int>(g.proofY), 12,
+                 ProofOk() ? kGood : kBad);
     }
 
 private:
-    void RefreshOverlays() {
-        // Format and fit the title.
-        const float textMaxW = std::max(0.0f, layout_.sceneRect.w - 16.0f);
-        titleLines_.text =
-            FitText("headroom audit: C / C_SAH per row (1.000000 = SAH, lower is better)",
-                    15, textMaxW, std::span<char>(titleBuf_, sizeof(titleBuf_)));
-
-        // Format and fit the bar labels and values.
-        const char* labels[4] = {
-            "oracle (per-view best cell)", "best constant cell",
-            "spatial median (largest-extent axis, t = 0.50)",
-            "random finite cell (production report value)"
-        };
-        const double values[4] = {
-            model_->RunningOracleMean(), model_->RunningBestConstantMean(),
-            model_->RunningSpatialMedianMean(), model_->RunningRandomMean()
-        };
-        for (std::size_t i = 0; i < 4; ++i) {
-            barLines_[i].label = FitText(labels[i], 12, textMaxW,
-                                         std::span<char>(labelBufs_[i], sizeof(labelBufs_[i])));
-            std::snprintf(valueBufs_[i], sizeof(valueBufs_[i]), "%.6f", values[i]);
-            barLines_[i].value = FitText(valueBufs_[i], 13, textMaxW,
-                                         std::span<char>(valueBufs_[i], sizeof(valueBufs_[i])));
-        }
-
-        // Format and fit the progress text.
-        char progressBuf[160];
-        const std::size_t total = model_->ViewCount();
-        const std::size_t applied = model_->RunningN();
-        progressLines_.fill = total == 0 ? 0.0f
-                                          : static_cast<float>(applied) / static_cast<float>(total);
-        std::snprintf(progressBuf, sizeof(progressBuf), "views accumulated %zu / %zu", applied, total);
-        progressLines_.text = FitText(progressBuf, 13, textMaxW,
-                                      std::span<char>(progressBuf_, sizeof(progressBuf_)));
-
-        // Format and fit the verdict text.
-        char verdictBuf[512];
-        if (model_->AccumulationComplete()) {
-            std::snprintf(verdictBuf, sizeof(verdictBuf), "VERDICT: %s -- %s",
-                          model_->FullReport().learnable ? "LEARNABLE" : "NOTHING TO LEARN",
-                          model_->VerdictReason().c_str());
-        } else {
-            std::snprintf(verdictBuf, sizeof(verdictBuf),
-                          "running: oracle gain vs SAH %.4f %%   vs best constant %.4f %%   "
-                          "(provisional %s)",
-                          model_->RunningOracleGainVsSahPct(),
-                          model_->RunningOracleGainVsConstPct(),
-                          model_->RunningLearnable() ? "LEARNABLE" : "NOTHING TO LEARN");
-        }
-        verdictLines_.text = FitText(verdictBuf, 14, textMaxW,
-                                     std::span<char>(verdictBuf_, sizeof(verdictBuf_)));
-
-        // Format and fit the CSV cross-check text.
-        char csvBuf[512];
-        std::snprintf(csvBuf, sizeof(csvBuf),
-                      "reference %s   raw |diff| %.3e (CSV prints 6 decimals: bound 5e-7)   "
-                      "equal at printed precision: %s",
-                      model_->CanonicalReference().status.c_str(), model_->CanonicalMaxAbsDiff(),
-                      model_->CanonicalRoundedExact() ? "YES" : "NO");
-        csvLines_.text = FitText(csvBuf, 13, textMaxW,
-                                 std::span<char>(csvBuf_, sizeof(csvBuf_)));
-
-        // Format and fit the shell rows (optional).
-        if (model_->ShellCount() > 0) {
-            char shellTitleBuf[128];
-            shellLines_.title =
-                FitText("camera-distance shells (radius_sweep): oracle mean / verdict / max |diff|",
-                        13, textMaxW, std::span<char>(shellTitleBuf, sizeof(shellTitleBuf)));
-            const std::size_t count = std::min(model_->ShellCount(),
-                                               static_cast<std::size_t>(6));
-            for (std::size_t i = 0; i < count; ++i) {
-                char lineBuf[256];
-                std::snprintf(lineBuf, sizeof(lineBuf),
-                              "  %-5s  oracle %.6f  %-16s  raw %.3e  printed %s",
-                              model_->ShellName(i).c_str(), model_->ShellReport(i).oracle.mean,
-                              model_->ShellLearnable(i) ? "LEARNABLE" : "NOTHING TO LEARN",
-                              model_->ShellMaxAbsDiff(i),
-                              model_->ShellRoundedExact(i) ? "exact" : "DIFFERS");
-                shellRowViews_[i] = FitText(lineBuf, 13, textMaxW,
-                                            std::span<char>(shellRowBufs_[i], sizeof(shellRowBufs_[i])));
+    /// The bar scale: the largest |% vs SAH| of the rows and the threshold,
+    /// rounded up to 0.5 %.
+    static double BarRange(const Rows& rows, double threshold) {
+        double r = std::max(0.5, threshold);
+        if (rows.valid) {
+            for (const double ratio : rows.ratio) {
+                if (std::isfinite(ratio)) r = std::max(r, std::fabs(BetterThanSahPct(ratio)));
             }
-            shellRowsSpan_ = std::span<const std::string_view>(&shellRowViews_[0], count);
-            shellLines_.rows = shellRowsSpan_;
         }
-
-        // Call the overlay rects function ONCE per frame.
-        overlayCount_ = HeadroomAuditOverlayRects(titleLines_, barLines_, progressLines_,
-                                                   verdictLines_, csvLines_,
-                                                   model_->ShellCount() > 0 ? &shellLines_ : nullptr,
-                                                   layout_, overlays_);
+        return std::ceil(r * 2.0) / 2.0;
     }
 
-    [[nodiscard]] const Rect& Overlay(std::string_view name) const {
-        for (std::size_t i = 0; i < overlayCount_; ++i) {
-            if (overlays_[i].name == name) return overlays_[i].rect;
+    [[nodiscard]] bool ProofOk() const {
+        if (model_->CurrentLevel() == HeadroomAuditModel::kLevelPerShell) {
+            return model_->ShellRoundedExact(model_->CurrentShell()) &&
+                   model_->ShellCsvByteIdentical(model_->CurrentShell());
         }
-        static const Rect kNone{};
-        return kNone;
+        return model_->CanonicalRoundedExact() && model_->CanonicalCsvByteIdentical();
+    }
+
+    void RefreshLines() {
+        const HeadroomAuditGeometry g = HeadroomAuditPanel(layout_);
+        const Rows rows = CurrentRows(*model_);
+        const bool shells = model_->CurrentLevel() == HeadroomAuditModel::kLevelPerShell;
+        const double threshold = static_cast<double>(model_->Config().minHeadroomPct);
+        const std::string dataset = model_->DatasetName();
+        char raw[256];
+        char shortRaw[256];
+
+        if (shells) {
+            const std::string& shell = model_->ShellName(model_->CurrentShell());
+            std::snprintf(raw, sizeof(raw), "camera distance %s: anything to learn?", shell.c_str());
+            std::snprintf(shortRaw, sizeof(shortRaw), "distance %s: anything to learn?", shell.c_str());
+            lines_.title = FitFirst({ raw, shortRaw }, 15, g.textW, titleBuf_);
+            std::snprintf(raw, sizeof(raw), "the same audit on %zu views taken at %s the usual camera distance",
+                          model_->ShellReport(model_->CurrentShell()).views, shell.c_str());
+            std::snprintf(shortRaw, sizeof(shortRaw), "same audit, %zu views at %s distance",
+                          model_->ShellReport(model_->CurrentShell()).views, shell.c_str());
+            lines_.intro = FitFirst({ raw, shortRaw }, 12, g.textW, introBuf_);
+        } else {
+            lines_.title = FitFirst({ "Before training: is there anything to learn?", "Anything to learn?" }, 15,
+                                    g.textW, titleBuf_);
+            lines_.intro = FitFirst({ "a network can at best pick each view's cheapest split (oracle)",
+                                      "best possible network = oracle" },
+                                    12, g.textW, introBuf_);
+        }
+        std::snprintf(raw, sizeof(raw), "worth training only if it beats SAH AND one fixed split by >= %.0f%%",
+                      threshold);
+        std::snprintf(shortRaw, sizeof(shortRaw), "needs >= %.0f%% over SAH and fixed split", threshold);
+        lines_.intro2 = FitFirst({ raw, shortRaw }, 12, g.textW, intro2Buf_);
+
+        static constexpr std::array<const char*, kHeadroomAuditColumns> kHeader = {
+            "", "row", "worse | better than SAH", "vs SAH"
+        };
+        for (std::size_t c = 0; c < kHeadroomAuditColumns; ++c) {
+            lines_.header[c] = (c == kHeadroomAuditBarColumn)
+                                   ? FitFirst({ kHeader[c], "- | +" }, 12, g.colW[c], headerBufs_[c])
+                                   : FitText(kHeader[c], 12, g.colW[c], headerBufs_[c]);
+        }
+        for (std::size_t r = 0; r < kHeadroomAuditRows; ++r) {
+            lines_.names[r] = FitText(kRowNames[r], 13, g.colW[1], nameBufs_[r]);
+            lines_.descriptions[r] = FitText(kRowDescriptions[r], 11, g.colW[1], descBufs_[r]);
+            if (rows.valid && std::isfinite(rows.ratio[r])) {
+                std::snprintf(raw, sizeof(raw), "%+.2f%%", BetterThanSahPct(rows.ratio[r]));
+            } else {
+                std::snprintf(raw, sizeof(raw), "--");
+            }
+            lines_.values[r] = FitText(raw, 13, g.colW[3], valueBufs_[r]);
+        }
+
+        if (shells) {
+            lines_.shellCells = std::min(model_->ShellCount(), kHeadroomAuditMaxShells);
+            lines_.progress = FitFirst({ "camera distance (green = worth training there):", "green = worth training" },
+                                       13, g.textW, progressBuf_);
+            for (std::size_t i = 0; i < lines_.shellCells; ++i) {
+                lines_.shellNames[i] = FitText(model_->ShellName(i), 12, g.shells[i].w, shellBufs_[i]);
+            }
+        } else {
+            lines_.shellCells = 0;
+            std::snprintf(raw, sizeof(raw), "views audited: %zu / %zu", model_->RunningN(), model_->ViewCount());
+            lines_.progress = FitText(raw, 13, g.textW, progressBuf_);
+        }
+
+        // The two tests that decide.
+        if (rows.valid) {
+            std::snprintf(raw, sizeof(raw), "oracle beats SAH by %.2f%%  (needs %.2f%%)  %s", rows.gainVsSah,
+                          threshold, rows.gainVsSah >= threshold ? "YES" : "NO");
+            std::snprintf(shortRaw, sizeof(shortRaw), "vs SAH %+.2f%% (need %.0f%%) %s", rows.gainVsSah, threshold,
+                          rows.gainVsSah >= threshold ? "YES" : "NO");
+        } else {
+            std::snprintf(raw, sizeof(raw), "oracle vs SAH: no views yet");
+            std::snprintf(shortRaw, sizeof(shortRaw), "vs SAH: no views yet");
+        }
+        lines_.testSah = FitFirst({ raw, shortRaw }, 13, g.textW, testSahBuf_);
+        if (rows.valid) {
+            std::snprintf(raw, sizeof(raw), "oracle beats one fixed split by %.2f%%  (needs %.2f%%)  %s",
+                          rows.gainVsConst, threshold, rows.gainVsConst >= threshold ? "YES" : "NO");
+            std::snprintf(shortRaw, sizeof(shortRaw), "vs fixed %+.2f%% (need %.0f%%) %s", rows.gainVsConst,
+                          threshold, rows.gainVsConst >= threshold ? "YES" : "NO");
+        } else {
+            std::snprintf(raw, sizeof(raw), "oracle vs one fixed split: no views yet");
+            std::snprintf(shortRaw, sizeof(shortRaw), "vs fixed: no views yet");
+        }
+        lines_.testConst = FitFirst({ raw, shortRaw }, 13, g.textW, testConstBuf_);
+
+        // The verdict names what it is about.
+        const char* word = rows.learnable ? "LEARNABLE" : "NOTHING TO LEARN";
+        if (shells) {
+            std::snprintf(raw, sizeof(raw), "at %s distance: %s", model_->ShellName(model_->CurrentShell()).c_str(),
+                          word);
+            lines_.verdict = FitText(raw, 14, g.textW, verdictBuf_);
+        } else if (model_->AccumulationComplete()) {
+            std::snprintf(raw, sizeof(raw), "on %s: %s", dataset.c_str(), word);
+            std::snprintf(shortRaw, sizeof(shortRaw), "result: %s", word);
+            lines_.verdict = FitFirst({ raw, shortRaw }, 14, g.textW, verdictBuf_);
+        } else {
+            std::snprintf(raw, sizeof(raw), "so far (%zu views): %s", model_->RunningN(), word);
+            std::snprintf(shortRaw, sizeof(shortRaw), "so far: %s", word);
+            lines_.verdict = FitFirst({ raw, shortRaw }, 14, g.textW, verdictBuf_);
+        }
+
+        const bool ok = ProofOk();
+        lines_.proof = FitFirst({ ok ? "same numbers as the nosp_headroom_audit tool's CSV: yes (byte-identical)"
+                                     : "differs from the nosp_headroom_audit tool's CSV",
+                                  ok ? "matches the audit tool's CSV" : "differs from the tool's CSV" },
+                                12, g.textW, proofBuf_);
     }
 
     HeadroomAuditModel* model_ = nullptr;
@@ -303,49 +375,20 @@ private:
     int width_ = 1280;
     int height_ = 720;
 
-    // Fixed overlay storage: zero per-frame heap allocation.
-    std::array<NamedRect, kExampleOverlayCapacity> overlays_{};
-    std::size_t overlayCount_ = 0;
-
-    // Pre-fitted text lines for the overlay rects function.
-    HeadroomAuditTitleLine titleLines_{};
-    HeadroomAuditBarLine barLines_[4]{};
-    HeadroomAuditProgressLine progressLines_{};
-    HeadroomAuditVerdictLine verdictLines_{};
-    HeadroomAuditCsvLine csvLines_{};
-    HeadroomAuditShellLines shellLines_{};
-
-    // Fixed buffers for the fitted strings.
-    char titleBuf_[200]{};
-    char labelBufs_[4][128]{};
-    char valueBufs_[4][64]{};
-    char progressBuf_[160]{};
-    char verdictBuf_[512]{};
-    char csvBuf_[512]{};
-    std::string_view shellRowViews_[6]{};
-    char shellRowBufs_[6][256]{};
-    std::span<const std::string_view> shellRowsSpan_{};
-
-    // Stable name arrays for the Overlay() lookups.
-    static constexpr std::string_view barNames_[4] = {
-        "e08.bar-oracle", "e08.bar-best-constant", "e08.bar-spatial-median", "e08.bar-random"
-    };
-    static constexpr std::string_view barLabelNames_[4] = {
-        "e08.bar-oracle.label", "e08.bar-best-constant.label",
-        "e08.bar-spatial-median.label", "e08.bar-random.label"
-    };
-    static constexpr std::string_view barTrackNames_[4] = {
-        "e08.bar-oracle.track", "e08.bar-best-constant.track",
-        "e08.bar-spatial-median.track", "e08.bar-random.track"
-    };
-    static constexpr std::string_view barValueNames_[4] = {
-        "e08.bar-oracle.value", "e08.bar-best-constant.value",
-        "e08.bar-spatial-median.value", "e08.bar-random.value"
-    };
-    static constexpr std::string_view shellRowNames_[6] = {
-        "e08.shells.r0", "e08.shells.r1", "e08.shells.r2",
-        "e08.shells.r3", "e08.shells.r4", "e08.shells.r5"
-    };
+    HeadroomAuditLines lines_{};
+    std::array<char, 160> titleBuf_{};
+    std::array<char, 160> introBuf_{};
+    std::array<char, 160> intro2Buf_{};
+    std::array<std::array<char, 64>, kHeadroomAuditColumns> headerBufs_{};
+    std::array<std::array<char, 64>, kHeadroomAuditRows> nameBufs_{};
+    std::array<std::array<char, 64>, kHeadroomAuditRows> descBufs_{};
+    std::array<std::array<char, 32>, kHeadroomAuditRows> valueBufs_{};
+    std::array<char, 160> progressBuf_{};
+    std::array<std::array<char, 32>, kHeadroomAuditMaxShells> shellBufs_{};
+    std::array<char, 160> testSahBuf_{};
+    std::array<char, 160> testConstBuf_{};
+    std::array<char, 160> verdictBuf_{};
+    std::array<char, 160> proofBuf_{};
 };
 
 } // namespace

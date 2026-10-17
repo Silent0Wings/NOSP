@@ -465,3 +465,35 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - Axis only: about 3.3 s / view, from a partial run.
 - **Side finding:** `nosp_hier_datagen --dataset D` ignores `--views N`. My timing probe labelled the whole dataset, and I stopped it.
 - **New entry:** `hier-datagen-threading`.
+
+### 6.25 Owner decisions applied (2026-10-17 afternoon)
+- **Idea 10 gate** re-declared to POOLED ≥ 1 % (best level reported). Re-run: **FAIL 0/2** (W_cull pooled 0.84 %, W_ray 0.0 %), integrity OK.
+- **P99 policy:** `DynamicPartitionController::WarmUpPredictor()` runs before frame 0 in `RunReplay`; the collector requires ≥ 100 inference samples; `run_benchmarks.ps1` replays 3000 frames. The gate is not yet re-measured; that needs AC power and a quiet machine.
+- **Labeller threading:** `nosp_hier_datagen --threads` (default = hardware threads).
+  - 16 views: 82 s → 17 s, and `--threads 1` vs `--threads 12` output is byte-identical.
+  - Idea 06's 1000-view, 5-family regeneration: **754 s, down from 8270 s**. Both new `.hier` files are byte-identical to the saved single-threaded references.
+  - Ideas 06 (FAIL 0/6) and 09 (PASS 3/3) reproduced.
+- **Contrasting meshes** (`.ignore/benchmark_results/contrasting_mesh_headroom_20261017/README.md`, identical settings for all): oracle over best constant:
+  - high_depth_complexity **3.93 %**
+  - curved_torus 1.97 %
+  - ellipsoid_cluster 1.84 %
+  - bunny 1.28 %
+  - elongated_diagonal 1.24 %
+- **Next suggested:** run the per-view G1 pre-checks on `high_depth_complexity`.
+- **Acceptance gate re-measured** (AC power, ~39 % CPU):
+  - 3000 frames gave only 96 inference samples, so the collector refused, as designed.
+  - With 4000 frames (128 samples): P99 **137.4 µs PASS** (cold first run: 5005.6 µs), composite **−2.46 % FAIL**, parity 100 %, allocations 0.
+  - Overall: FAIL on traversal only.
+- **Full CTest on AC (2026-10-17): 204/205.**
+  - The failure was `runtime_replay`: its stub predictor counted the new warm-up `Predict`. The test now expects 1 inference + 1 warm-up and passes, so all 205 pass.
+  - `hot-reload-perf-swap-window-gate` re-measured: 10/10 `--perf` runs pass, swap-window worst 2.000–2.030 ms (closed).
+  - New CTest `hier_datagen_threads` passes (`--threads 1` vs `4` byte-identical).
+
+### 6.26 More entries closed or measured without new decisions (2026-10-17)
+- **`retrain-e2e-generalization`** (held-out paths, reported):
+  - fast_orbit: healthy 1.02085 / injected 1.04519 / retrained 1.02877
+  - jitter: 1.01399 / 1.06022 / 0.99378
+  - Recovery partly generalizes.
+- **`idea09-latency-over-budget`** re-measured on AC: P99 323.5 µs (mean 196.4 µs), against 740 µs on battery. Still over the 200 µs budget.
+- **`ray-epsilon-unused`:** kept, documented.
+- **`VENDOR.md`** written for 6 libraries (tree sha256, license, revision). Only onnxruntime has an upstream commit id.

@@ -21,7 +21,7 @@
     "viewsImproved": 180.0,
     "viewsTotal": 180.0,
     "axisAccuracy_holdout": 0.6056,
-    "latencyP99_us_D4": 311.8,
+    "latencyP99_us_D4": 323.5,
     "ratio_vs_heuristic_seed1337": 0.96015,
     "ratio_vs_label_seed1337": 0.97947,
     "heldout_views_seed1337": 60.0,
@@ -36,16 +36,16 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "gate_summary.md",
   "detail": "every seed must satisfy ratio_vs_heuristic < 1: 3/3 pass; model / heuristic depth-2 cost per seed: seed 1337 0.9601, seed 42 0.9821, seed 7 0.9449 (reported, not gated: depth-2 / depth-1 0.5930)",
-  "finished_utc": "2026-10-17T05:44:01+00:00",
+  "finished_utc": "2026-10-17T19:19:31+00:00",
   "provenance": {
     "flow_sha256": "6baec43f6122c8c3bbfc7abdb737475224d0b1c7634f066898a916a3b2c14e6e",
     "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "5f157c542b803fd0225118f29fca4511aed35a09",
+    "git_commit": "efcb109924596db277f76ac0ab4d1b33d51deac3",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_hier_datagen.exe",
-        "sha256": "4a58091858d29d80438c0cd0ab02182e26beb195b263bc318efcf870cd5ffd17",
+        "sha256": "026a4a4ba71b3e09eba8b710d6dc6fc853501da29357bdbb5459344e2384b796",
         "stage": "hier-datagen"
       },
       {
@@ -57,39 +57,39 @@
     "stages": [
       {
         "name": "dataset",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "4e9cb4c2cd78dfde7687282e3c3d26896b8206d2e13b33ff3933f516f1e2135c",
         "finished_utc": "2026-10-17T05:39:09+00:00"
       },
       {
         "name": "hier-datagen",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "4e9cb4c2cd78dfde7687282e3c3d26896b8206d2e13b33ff3933f516f1e2135c",
-        "finished_utc": "2026-10-17T05:42:39+00:00"
+        "finished_utc": "2026-10-17T18:57:14+00:00"
       },
       {
         "name": "audit",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "4e9cb4c2cd78dfde7687282e3c3d26896b8206d2e13b33ff3933f516f1e2135c",
-        "finished_utc": "2026-10-17T05:42:39+00:00"
+        "finished_utc": "2026-10-17T18:57:14+00:00"
       },
       {
         "name": "train",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "4e9cb4c2cd78dfde7687282e3c3d26896b8206d2e13b33ff3933f516f1e2135c",
-        "finished_utc": "2026-10-17T05:43:59+00:00"
+        "finished_utc": "2026-10-17T18:58:34+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
         "code_sha256": "4e9cb4c2cd78dfde7687282e3c3d26896b8206d2e13b33ff3933f516f1e2135c",
-        "finished_utc": "2026-10-17T05:44:01+00:00"
+        "finished_utc": "2026-10-17T19:19:31+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "4e9cb4c2cd78dfde7687282e3c3d26896b8206d2e13b33ff3933f516f1e2135c",
-        "finished_utc": "2026-10-17T05:44:01+00:00"
+        "finished_utc": "2026-10-17T19:19:31+00:00"
       }
     ],
     "gate_spec": {

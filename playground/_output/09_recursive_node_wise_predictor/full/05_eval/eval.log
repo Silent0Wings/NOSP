@@ -184,7 +184,7 @@
 [recursive-eval]   view 230: cost_depth2=3099650.000000 cost_depth1=4643406.000000 ratio=0.667538
 [recursive-eval]   view 234: cost_depth2=3618295.500000 cost_depth1=4717201.000000 ratio=0.767043
 [recursive-eval]   view 238: cost_depth2=3334768.500000 cost_depth1=4454178.000000 ratio=0.748683
-[recursive-eval] latency (levels=4, --latency-repeats=200): {"level": 4, "p99_us": 311.8, "mean_us": 228.695, "p50_us": 223.5, "samples": 200, "runtime": "onnx", "runtime_source": "reported by nosp_recursive_eval"}
+[recursive-eval] latency (levels=4, --latency-repeats=200): {"level": 4, "p99_us": 323.5, "mean_us": 196.444, "p50_us": 191.3, "samples": 200, "runtime": "onnx", "runtime_source": "reported by nosp_recursive_eval"}
 [recursive-eval] viewsImproved=180/180 meanRatio=0.593046 ratioOfSums=0.588981
 [recursive-eval] mean_ratio_vs_heuristic=0.963445 (reference, not gating)
 [recursive-eval] mean_ratio_vs_label=0.998384 (reference, not gating)

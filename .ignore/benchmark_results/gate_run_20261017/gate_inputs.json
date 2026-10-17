@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "backend": "Model 1 (build/retrain_e2e/good.onnx; warmed; 4000 frames; AC, ~39 % CPU)",
+  "metrics": {
+    "inference_latency_p99_us": {
+      "value": 137.4,
+      "source": "C:\\Users\\silent\\Github\\NOSP-\\.ignore\\benchmark_results\\gate_run_20261017\\replay_slow_orbit_timing.csv",
+      "sha256": "8c0c2622c7547fd6022020c4c73dbf4c44a35e6cd4299fa6a7b51ea7b872a254",
+      "note": "nearest-rank P99 over 122 inference frames of 4000 (slow_orbit); joined with replay_slow_orbit.csv"
+    },
+    "composite_reduction_pct": {
+      "value": -2.4597,
+      "source": "C:\\Users\\silent\\Github\\NOSP-\\.ignore\\benchmark_results\\gate_run_20261017\\replay_slow_orbit.csv",
+      "sha256": "3aa03240089bd0b5d810de287aff5ff9c30c895d192afc244dbf6234a516642c",
+      "note": "(1 - sum cost_tree / sum cost_sah) * 100 over 4000 frames"
+    },
+    "oracle_parity_pct": {
+      "value": 100.0,
+      "source": "C:\\Users\\silent\\Github\\NOSP-\\.ignore\\benchmark_results\\gate_run_20261017\\ctest_baseline_static_partitioner.log",
+      "sha256": "b2353a1b3664040f8f4a3ec1183d98b7d66b6f5366511d4081e386371b965844",
+      "note": "CTest baseline_static_partitioner (4 backends vs BruteForceIndex)"
+    },
+    "steady_state_allocations": {
+      "value": 0,
+      "source": "C:\\Users\\silent\\Github\\NOSP-\\.ignore\\benchmark_results\\gate_run_20261017\\ctest_zero_alloc_runtime_bridge.log",
+      "sha256": "b617c9fdd0f0b5fa8f86d13e05369055f018253746a44035b20ec5bd0183db79",
+      "note": "CTest zero_alloc_runtime_bridge asserted no-alloc regions (1 = at least one)"
+    }
+  }
+}

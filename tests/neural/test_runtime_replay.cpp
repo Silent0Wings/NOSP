@@ -115,7 +115,9 @@ int main() {
         cfg.path = p;
         const ReplaySummary s = Summarize(cfg, rows);
         CHECK(s.inferences == 1);
-        CHECK(calls == 1);
+        // 1 counted inference + 1 untimed warm-up Predict before frame 0
+        // (RunReplay -> WarmUpPredictor, gate-p99-cold-start 2026-10-17).
+        CHECK(calls == 2);
         CHECK(rows[0].inferenceRan && rows[0].rebuildRan);
         std::printf("U %s: %u inference(s), %u rebuild(s) over %u frames\n", s.path.c_str(), s.inferences,
                     s.rebuilds, s.frames);

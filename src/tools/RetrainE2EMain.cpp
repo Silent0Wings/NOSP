@@ -257,6 +257,26 @@ int main(int argc, char** argv) {
     std::printf("recovered: C/C_SAH %.5f (drift %.5f vs healthy %.5f + threshold %.3f) -> %s\n", recovered.Ratio(),
                 recoveredDrift, healthyDrift, a.threshold, ok ? "RECOVERED" : "NOT RECOVERED");
 
+    // retrain-e2e-generalization (2026-10-17): the shard came from slow_orbit, so the
+    // recovery above is in-distribution. Report the same three models on paths the
+    // shard never saw (reported, never part of the exit code).
+    std::string heldOutRows;
+    for (const nosp::neural::ReplayPath p : { nosp::neural::ReplayPath::FastOrbit, nosp::neural::ReplayPath::Jitter }) {
+        rc.path = p;
+        auto g = MakeController(a.good, sphere);
+        auto bd = MakeController(a.bad, sphere);
+        if (!g || !bd) break;
+        const PassStats sg = pass(*g, false), sb = pass(*bd, false), sr = pass(*ctl, false);
+        const std::string name(nosp::neural::ReplayPathName(p));
+        std::printf("held-out %s: healthy %.5f, injected %.5f, retrained %.5f\n", name.c_str(), sg.Ratio(),
+                    sb.Ratio(), sr.Ratio());
+        char row[256];
+        std::snprintf(row, sizeof(row), "| %s (held out) | %.5f | %.5f | %.5f |\n", name.c_str(), sg.Ratio(), sb.Ratio(),
+                      sr.Ratio());
+        heldOutRows += row;
+    }
+    rc.path = nosp::neural::ReplayPath::SlowOrbit;
+
     if (!a.report.empty()) {
         std::ofstream md(a.report, std::ios::binary | std::ios::trunc);
         md << "# Online retraining end-to-end (nosp_retrain_e2e)\n\n"
@@ -272,6 +292,10 @@ int main(int argc, char** argv) {
            << (ok ? "RECOVERED" : "NOT RECOVERED") << " |\n\n"
            << "Retrain wall time (datagen shard + trainer): " << retrainSec << " s. Shard: `"
            << coord.LastShard().filename().string() << "`.\n";
+        if (!heldOutRows.empty()) {
+            md << "\n## Held-out paths (the shard came from slow_orbit; reported, not gated)\n\n"
+               << "| path | healthy | injected | retrained |\n|---|---:|---:|---:|\n" << heldOutRows;
+        }
     }
     return ok ? 0 : 4;
 }

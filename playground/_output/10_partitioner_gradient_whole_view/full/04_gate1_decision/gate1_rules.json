@@ -1,5 +1,5 @@
 {
-  "gate": "Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR",
+  "gate": "Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its POOLED net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% in at least one workload (best depth level reported, not gated); otherwise a recorded FAIL (exit 4), never an ERROR",
   "variant": "whole-view",
   "directory": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
   "rulesSource": "tournament.json",

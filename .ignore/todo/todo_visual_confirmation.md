@@ -140,16 +140,18 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     6. Invariants 5 ok at level 1; 3 ok + 2 n/a (`checked on level 1/2 'families' only`) at level 2.
   - **Verdict:** **MATCH** (owner: "mark this as done", 2026-10-17, Release, AC, work tree on top of `17919ff`; confirmed on the owner's maximized 2880x1704 screenshot of camera 16: numbers equal the test output, `on bunny: axis cheapest on 14 of 16 cameras (2 ties)`, 5 ok / 0 red). On the REDESIGNED view (`e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow`). Owner: a family winning on one mesh decides nothing (the end line names the mesh; 4 other meshes measured). Open: `e07-ties-credited-to-axis`, `e07-free-oriented-contains-axis`, bunny framing small in a maximized window (asked, not answered).
 
-- [ ] **V-E08 headroom audit**: `build/examples/training_evaluation/nosp_ex_headroom_audit.exe`
-  - **Source:** [HeadroomAuditExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/training_evaluation/HeadroomAuditExample.cpp) · levels `per-view` / `per-distance-shell`
+- [x] **V-E08 headroom audit**: `build/examples/training_evaluation/nosp_ex_headroom_audit.exe`
+  - **Source:** [HeadroomAuditExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/training_evaluation/HeadroomAuditExample.cpp) · levels `views` / `distance shells` (redesigned 2026-10-17, see `e08-readability-redesign`)
   - **Confirms:** E08, `headroom-ceiling-precheck`
-  - **Expect (from code):** a 2D panel only, with no 3D scene drawn by the example.
-    1. Four labelled bars (C / C_SAH): `oracle (per-view best cell)` green, `best constant cell` blue, `spatial median (largest-extent axis, t = 0.50)` purple, `random finite cell (production report value)` orange. Each has a yellow SAH line at 1.0 and its numeric value on the right (`:94-145`, `:206-208`).
-    2. A progress bar `views accumulated a / N` (`:150-159`, `:228`).
-    3. A verdict line. While running: `running: oracle gain vs SAH …% vs best constant …% (provisional LEARNABLE|NOTHING TO LEARN)`, in pale blue. Once complete: `VERDICT: LEARNABLE|NOTHING TO LEARN -- …`, in **yellow** (`:162-167`, `:235-244`).
-    4. A CSV cross-check line `reference … raw |diff| … equal at printed precision: …`, green when exact and red otherwise (`:170-175`, `:252`).
-    5. `per-distance-shell` level: up to 6 shell rows `<shell>  oracle …  LEARNABLE|…  raw …  printed exact|DIFFERS` (`:178-189`, `:270-274`).
-  - **Verdict:** _pending_
+  - **Expect (rewritten 2026-10-17):** one panel, no 3D scene.
+    1. Level 1/2 `views`, 50 steps of 100 views: title "Before training: is there anything to learn?" and the rule in words.
+    2. 4 rows with a colour swatch, name and a short description (oracle = best split per view, best constant = one fixed split for all views, spatial median = longest axis cut in half, random = a random split per view) and a bar of "% better than SAH" from a middle zero line (right = better), a dashed yellow mark at +1% on the oracle row, and the value.
+    3. `views audited: k / 5000` with a progress bar.
+    4. The two tests, red/green: `oracle beats SAH by x% (needs 1.00%) NO|YES`, `oracle beats one fixed split by y% (needs 1.00%) NO|YES`.
+    5. The verdict: `so far (k views): ...` while running, then yellow `on bunny_dataset_5000: NOTHING TO LEARN` (oracle +0.69% vs SAH, +0.70% vs the fixed split; both under 1%). Proof line `matches the audit tool's CSV` in green.
+    6. Level 2/2 `distance shells`, 6 steps: the same panel for one shell (`camera distance 0.6x: anything to learn?`), real bars from that shell's report (never zeros), a strip of 6 cells 0.4x .. 8.0x (green = worth training: 0.4x, 2.0x, 4.0x, 8.0x; current outlined) and `at <s> distance: LEARNABLE|NOTHING TO LEARN`.
+    7. Invariants: views level 5 ok + 1 n/a at the end; shells level 3 ok + 3 n/a (`checked on level 1/2 'views' only`).
+  - **Verdict:** **MATCH** (owner: "ok mark it done", 2026-10-17, Release, AC, work tree on top of `17919ff`), on the REDESIGNED view (`e08-5000-steps-unwatchable`, `e08-shell-level-history`, `e08-readability-redesign`). Owner checked both levels (views: oracle +0.69% / +0.70%, NOTHING TO LEARN on bunny_dataset_5000; 8.0x shell +1.08% / +1.07%, LEARNABLE, borderline). Owner questions answered: the audit covers only the 153 root X/Y/Z planes (no view-depth, no deeper splits, one dataset); oracle = a perfect network (upper bound, no network runs), best constant / SAH = static; the 1% is the threshold, not a measurement. Open: `e08-say-axis-planes`.
 
 - [ ] **V-E09 training replay**: `build/examples/training_evaluation/nosp_ex_training_replay.exe` (optionally `--run-dir <path>`)
   - **Source:** [TrainingReplayExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/training_evaluation/TrainingReplayExample.cpp) · levels `per-epoch` / `per-held-out-view`
@@ -442,6 +444,6 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
 
 | Group | Total | MATCH | MISMATCH | Pending |
 |---|---|---|---|---|
-| A: E00–E12 | 13 | 8 (E00–E07) | 0 | 5 |
+| A: E00–E12 | 13 | 9 (E00–E08) | 0 | 4 |
 | B: legacy demos | 17 | 0 | 0 | 17 |
 | C: app | 1 | 0 | 0 | 1 |

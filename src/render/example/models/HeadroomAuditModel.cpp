@@ -279,14 +279,16 @@ const AuditReferenceRow* AuditReference::Find(const std::string& name) const noe
 // ---------------------------------------------------------------------------
 
 std::size_t HeadroomAuditModel::StepCount(std::uint32_t level) const {
-    if (level == kLevelPerView) return std::max<std::size_t>(1, records_.size());
+    if (level == kLevelPerView) {
+        return std::max<std::size_t>(1, (records_.size() + kViewsPerStep - 1) / kViewsPerStep);
+    }
     if (level == kLevelPerShell) return std::max<std::size_t>(1, shells_.size());
     return 0;
 }
 
 std::string_view HeadroomAuditModel::LevelName(std::uint32_t level) const {
-    return (level == kLevelPerShell) ? std::string_view("per-distance-shell")
-                                     : std::string_view("per-view");
+    return (level == kLevelPerShell) ? std::string_view("distance shells")
+                                     : std::string_view("views");
 }
 
 void HeadroomAuditModel::Reset() {
@@ -305,13 +307,20 @@ void HeadroomAuditModel::Apply(std::uint32_t level, std::size_t k) {
     if (level == kLevelPerShell) {
         shellIndex_ = shells_.empty() ? 0 : std::min(k, shells_.size() - 1);
         shellsApplied_ = shells_.empty() ? 0 : std::min(k + 1, shells_.size());
+        // A function of the step alone: the per-view accumulation is not part
+        // of this level (it used to keep whatever the views level left behind).
+        view_ = 0;
+        viewsApplied_ = 0;
+        running_.fill(RunningRow{});
         return;
     }
 
     // Level 0: a pure function of the step. The running table holds one entry per
     // accumulated view, so `Apply(k)` needs no replay, however far the user jumps.
-    view_ = records_.empty() ? 0 : std::min(k, records_.size() - 1);
-    viewsApplied_ = records_.empty() ? 0 : std::min(k + 1, records_.size());
+    shellIndex_ = 0;
+    shellsApplied_ = 0;
+    viewsApplied_ = records_.empty() ? 0 : std::min((k + 1) * kViewsPerStep, records_.size());
+    view_ = viewsApplied_ == 0 ? 0 : viewsApplied_ - 1;
     if (!runningTable_.empty() && viewsApplied_ > 0) {
         running_ = runningTable_[viewsApplied_ - 1];
     } else {
@@ -321,7 +330,11 @@ void HeadroomAuditModel::Apply(std::uint32_t level, std::size_t k) {
 
 std::int64_t HeadroomAuditModel::CanonicalIndexOf(std::uint32_t level,
                                                 std::size_t k) const noexcept {
-    if (level == kLevelPerView) return static_cast<std::int64_t>(k);
+    // Views level: the last view the step accumulates; shells level: the shell.
+    if (level == kLevelPerView) {
+        if (records_.empty()) return 0;
+        return static_cast<std::int64_t>(std::min((k + 1) * kViewsPerStep, records_.size()) - 1);
+    }
     return static_cast<std::int64_t>(k);
 }
 
@@ -332,7 +345,7 @@ StepInfo HeadroomAuditModel::Describe(std::uint32_t level, std::size_t k) const 
                          "nosp::spatial::AuditHeadroom (one camera-distance shell)",
                          level };
     }
-    return StepInfo{ "audit", "nosp::spatial::AuditHeadroom (accumulating one view)", level };
+    return StepInfo{ "audit", "nosp::spatial::AuditHeadroom (accumulating 100 views)", level };
 }
 
 // ---------------------------------------------------------------------------
@@ -598,6 +611,13 @@ bool HeadroomAuditModel::RunningLearnable() const noexcept {
     return true;
 }
 
+std::string HeadroomAuditModel::DatasetName() const {
+    std::string name = std::filesystem::path(datasetPath_).filename().string();
+    const std::size_t dot = name.find('.');
+    if (dot != std::string::npos) name.resize(dot);
+    return name.empty() ? std::string("dataset") : name;
+}
+
 const AuditReference& HeadroomAuditModel::ShellReference(std::size_t index) const noexcept {
     static const AuditReference empty{};
     if (index >= shells_.size()) return empty;
@@ -646,22 +666,26 @@ void HeadroomAuditModel::Narrate(NarrationSink& out) const {
     out.Field("function", info.function);
     out.Field("dataset", datasetStatus_);
     out.Field("dataset file", DatasetPath());
-    out.FieldF("views", "%zu / %zu", viewsApplied_, records_.size());
     out.FieldF("threshold", "%.3f %%", static_cast<double>(config_.minHeadroomPct));
     out.FieldF("random seed", "%llu", static_cast<unsigned long long>(config_.randomSeed));
 
-    out.FieldF("oracle mean", "%s", FormatDouble(RunningOracleMean(), 6).c_str());
-    out.FieldF("best constant mean", "%s", FormatDouble(RunningBestConstantMean(), 6).c_str());
-    out.FieldF("spatial median mean", "%s", FormatDouble(RunningSpatialMedianMean(), 6).c_str());
-    out.FieldF("random mean (full)", "%s", FormatDouble(RunningRandomMean(), 6).c_str());
-    out.FieldF("oracle gain vs SAH", "%s %%", FormatPercent(RunningOracleGainVsSahPct()).c_str());
-    out.FieldF("oracle gain vs constant", "%s %%",
-               FormatPercent(RunningOracleGainVsConstPct()).c_str());
-    if (AccumulationComplete()) {
-        out.Field("verdict", VerdictReason());
-    } else {
-        out.Field("verdict", RunningLearnable() ? "provisional LEARNABLE (accumulating)"
-                                                : "provisional NOTHING TO LEARN (accumulating)");
+    // The running numbers belong to the views level only (the shells level
+    // used to print them as zeros).
+    if (level_ == kLevelPerView) {
+        out.FieldF("views", "%zu / %zu", viewsApplied_, records_.size());
+        out.FieldF("oracle mean", "%s", FormatDouble(RunningOracleMean(), 6).c_str());
+        out.FieldF("best constant mean", "%s", FormatDouble(RunningBestConstantMean(), 6).c_str());
+        out.FieldF("spatial median mean", "%s", FormatDouble(RunningSpatialMedianMean(), 6).c_str());
+        out.FieldF("random mean (full)", "%s", FormatDouble(RunningRandomMean(), 6).c_str());
+        out.FieldF("oracle gain vs SAH", "%s %%", FormatPercent(RunningOracleGainVsSahPct()).c_str());
+        out.FieldF("oracle gain vs constant", "%s %%",
+                   FormatPercent(RunningOracleGainVsConstPct()).c_str());
+        if (AccumulationComplete()) {
+            out.Field("verdict", VerdictReason());
+        } else {
+            out.Field("verdict", RunningLearnable() ? "provisional LEARNABLE (accumulating)"
+                                                    : "provisional NOTHING TO LEARN (accumulating)");
+        }
     }
 
     if (!canonicalReference_.path.empty()) {
@@ -700,7 +724,6 @@ void HeadroomAuditModel::Narrate(NarrationSink& out) const {
         out.FieldF("shells csv exact at printed precision", "%s",
                    shellRoundedExact_ ? "yes" : "no");
         out.FieldF("shells csv byte-identical", "%s", shellCsvByteIdentical_ ? "yes" : "no");
-        out.FieldF("shells applied", "%zu", shellsApplied_);
     }
 }
 
@@ -805,6 +828,9 @@ void HeadroomAuditModel::RegisterInvariants(InvariantRegistry& reg) {
                 if (!dataLoaded_) {
                     return CheckResult::Fail("dataset not loaded: " + datasetStatus_);
                 }
+                if (level_ != kLevelPerView) {
+                    return CheckResult::NotApplicable("checked on level 1/2 'views' only");
+                }
                 const std::size_t views = viewsApplied_;
                 for (std::size_t i = 0; i < prefixCheckpointViews_.size(); ++i) {
                     if (prefixCheckpointViews_[i] != views) continue;
@@ -850,6 +876,9 @@ void HeadroomAuditModel::RegisterInvariants(InvariantRegistry& reg) {
                 if (!dataLoaded_) {
                     return CheckResult::Fail("dataset not loaded: " + datasetStatus_);
                 }
+                if (level_ != kLevelPerView) {
+                    return CheckResult::NotApplicable("checked on level 1/2 'views' only");
+                }
                 if (!AccumulationComplete()) {
                     char detail[192];
                     std::snprintf(detail, sizeof(detail),
@@ -883,6 +912,9 @@ void HeadroomAuditModel::RegisterInvariants(InvariantRegistry& reg) {
             [this]() -> CheckResult {
                 if (!dataLoaded_) {
                     return CheckResult::Fail("dataset not loaded: " + datasetStatus_);
+                }
+                if (level_ != kLevelPerView) {
+                    return CheckResult::NotApplicable("checked on level 1/2 'views' only");
                 }
                 if (!AccumulationComplete()) {
                     char detail[192];
