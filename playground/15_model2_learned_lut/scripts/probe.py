@@ -93,6 +93,14 @@ def perturb(anchor: np.ndarray, s: float, deg: float, i: int) -> np.ndarray:
 
 
 def run(cmd: Sequence, log: Path, ok=(0,)) -> int:
+    # Record the C++ tool in the flow's binary ledger like flow_common.run does, so
+    # the verdict's provenance lists nosp_datagen / nosp_pred_eval and the integrity
+    # check can see a later relink (integrity-relink-not-flagged-observation, 2026-10-17).
+    try:
+        import flow_common as fc  # playground/_shared, on sys.path when run by the flow
+        fc._record_binary(str(cmd[0]))
+    except ImportError:
+        pass
     r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
     log.write_text(subprocess.list2cmdline([str(c) for c in cmd]) + "\n" + r.stdout + r.stderr, encoding="utf-8")
     if r.returncode not in ok:

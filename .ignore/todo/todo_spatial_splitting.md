@@ -549,3 +549,12 @@
   - [x] `rerun-perf-budgets` (2026-10-15, AC: 20 serial `--perf` runs, 0/140 failures; budgets re-derived by the formula and tightened about 3×: relax-5k 460 ms, raw-10k 3.1 ms, profiler 170 ms, serializer floors 3.6e6 / 3.2e6 poses/s, predictor 0.28 µs, sweep guard 1.7 ms (the sweep fixture is back at 0.487 ms median, matching 2026-10-08); `ctest -L perf` 5/5): repeat the 20-run `--perf` measurement on AC power; the formula budgets will tighten roughly 3× (the 2026-10-14 budgets are loose but safe, never too tight).
   - [x] `rerun-benchmarks` (2026-10-15, AC: table in `depth_sweep_latency.md` "AC-power re-measurement"; throughput 22.9 views/s written into plan §1.2; finding: `BM_ForcedSplitSweep153_Bunny` was NOT throttled earlier (246 → 257 ms), so the 2026-10-14 caveat is 'unverified', not 'uniformly 3×'): repeat the `nosp_benchmark` cases above on AC power and update `depth_sweep_latency.md` and the throughput row in `plan_view_aligned_depth_slicing.md` §1.2.
   - [x] `determinism-proof` (2026-10-15: done; see `perf-budget-tests-serial`): run `perf-budget-tests-serial`'s 10-sweep proof on AC power (approved 2026-10-14 but deliberately not started at 8 % battery).
+
+
+## Mirror of 2026-10-16 entries (master copies in `todo.md`; evidence in `.ignore/implementation/session_2026-10-16_findings.md`)
+
+- `flatbvh-layout-contract-validator (done)`
+- `scale-aware-epsilons-unwired (done)`
+- `ray-epsilon-unused`
+- `vendored-library-authenticity-audit`
+- `baseline-strength-sbvh`

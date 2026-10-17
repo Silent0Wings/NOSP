@@ -37,6 +37,7 @@
 #include "nosp/render/example/OverlayLayout.hpp"
 
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <span>
 #include <string_view>
@@ -335,7 +336,7 @@ void TestGrid() {
             const FibonacciOrbitOverlayLines e02{ "unavailable: orbit-sampling",
                                                   "min nearest-neighbour spacing (deg)",
                                                   "iter 12  min 41.2 deg",
-                                                  "inset: view through tour pose", kLevelShort };
+                                                  "view from the pink pose", kLevelShort };
             CheckOverlays("e02", spanOf(FibonacciOrbitOverlayRects(0u, e02, l, out)), l);
             // The tour inset only appears at level 2.
             CheckOverlays("e02-tour", spanOf(FibonacciOrbitOverlayRects(2u, e02, l, out)), l);
@@ -345,9 +346,9 @@ void TestGrid() {
             CheckOverlays("e03", spanOf(CameraRaysOverlayRects(e03, l, out)), l);
 
             const CandidateSweepLines e04{ "guard rejected: +infinity (below threshold)",
-                                           "cost curve: 16/16 candidates",
-                                           "unavailable: split-family-registry",
-                                           "no substitute family is drawn or scored" };
+                                           "172/172 scored  best 35719  SAH 36404",
+                                           "WINNER 16/16: view-depth  t = 0.715",
+                                           "cost 36182 = 0.8% below SAH 36488  (#59)" };
             CheckOverlays("e04", spanOf(CandidateSweepOverlayRects(true, e04, l, out)), l);
 
             ForcedBuildTraverseLines e05{};
@@ -499,7 +500,7 @@ void TestSeededE02Regression() {
     std::array<NamedRect, 32> out{};
     const FibonacciOrbitOverlayLines e02{ "unavailable: orbit-sampling",
                                           "min nearest-neighbour spacing (deg)",
-                                          "iter 12  min 41.2 deg", "inset: view through tour pose",
+                                          "iter 12  min 41.2 deg", "view from the pink pose",
                                           kLevelShort };
     const std::size_t n = FibonacciOrbitOverlayRects(0u, e02, l, out);
     const Rect* box = FindRect(std::span<const NamedRect>(out.data(), n), "e02.unavailable");
@@ -510,24 +511,36 @@ void TestSeededE02Regression() {
     }
 }
 
-/// The E02 tour inset is the OTHER half of this ticket: it used to be DECLARED
-/// inset-by-8 and clamped but DRAWN at the raw scene column, unclamped, with a
-/// different height. There is now exactly one rect; assert it stays inside the
-/// scene column it claims, so the drawn rect cannot leave the slot.
+/// The E02 tour inset: one declared rect, drawn as declared. Since 2026-10-16 it
+/// lives in the free column under the invariants panel, OFF the 3D scene: over
+/// the scene it covered the current tour pose on 48 of 64 steps. With the side
+/// panels hidden it falls back to the scene's bottom-right corner, clear of the
+/// spacing graph and the bottom-centre readout band. Keeps 16:9 and a usable size.
 void TestE02TourInsetContained() {
     for (const float W : { 960.0f, 1280.0f, 1920.0f }) {
-        const HudLayout l = ComputeHudLayout(W, 720.0f, false);
-        std::array<NamedRect, 32> out{};
-        const FibonacciOrbitOverlayLines e02{ "unavailable: orbit-sampling",
-                                              "min nearest-neighbour spacing (deg)",
-                                              "iter 12  min 41.2 deg",
-                                              "inset: view through tour pose", kLevelShort };
-        const std::size_t n = FibonacciOrbitOverlayRects(2u, e02, l, out);
-        const Rect* inset = FindRect(std::span<const NamedRect>(out.data(), n), "e02.tour-inset");
-        CHECK(inset != nullptr);
-        if (inset != nullptr) {
-            const Rect scene = Inset(l.sceneRect, 8.0f);
-            CHECK(Contains(scene, *inset));
+        for (const bool hidden : { false, true }) {
+            const HudLayout l = ComputeHudLayout(W, 720.0f, hidden);
+            std::array<NamedRect, 32> out{};
+            const FibonacciOrbitOverlayLines e02{ "unavailable: orbit-sampling",
+                                                  "min nearest-neighbour spacing (deg)",
+                                                  "iter 12  min 41.2 deg",
+                                                  "view from the pink pose", kLevelShort };
+            const std::size_t n = FibonacciOrbitOverlayRects(2u, e02, l, out);
+            const std::span<const NamedRect> rects(out.data(), n);
+            const Rect* inset = FindRect(rects, "e02.tour-inset");
+            CHECK(inset != nullptr);
+            if (inset == nullptr) continue;
+            CHECK(inset->w >= 240.0f);                         // still a usable picture
+            CHECK(std::fabs(inset->h / inset->w - 236.0f / 420.0f) < 0.01f); // the texture's 16:9
+            if (!hidden) {
+                CHECK(Contains(l.rightBelowInvariants, *inset));
+                CHECK(!Intersects(*inset, l.sceneRect)); // never over the orbit
+            } else {
+                CHECK(Contains(Inset(l.sceneRect, 8.0f), *inset));
+                const Rect* graph = FindRect(rects, "e02.spacing-graph");
+                CHECK(graph != nullptr && !Intersects(*inset, *graph));
+                CHECK(!Intersects(*inset, l.bottomCentre));
+            }
         }
     }
 }

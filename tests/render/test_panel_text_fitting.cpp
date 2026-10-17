@@ -93,6 +93,7 @@
 #include <string_view>
 
 using nosp::render::example::CheckResult;
+using nosp::render::example::CheckStatus;
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::Contains;
 using nosp::render::example::FitNarrationLine;
@@ -953,6 +954,67 @@ void CheckOverflowContract(const PanelLayout& layout, std::size_t total) {
     }
 }
 
+// The "+N more" row summarises the checks it hides. It used to carry the n/a
+// status, so all 13 examples drew "[n/a] +5 more" under a header that said
+// "10 ok, 0 n/a" (found 2026-10-16 in E03). Now: status Pass with a "N ok"
+// detail, "ok, n/a" when n/a rows are hidden, and Fail ("RED") when a hidden
+// check is red.
+void TestMoreRowSummary() {
+    const InvariantPanelStyle style{};
+    const HudLayout hud = ComputeHudLayout(1280.0f, 720.0f, false);
+    Rect area = hud.invariants;
+    area.h = 150.0f; // room for a few rows, so the tail is hidden
+
+    struct Case {
+        const char* label;
+        CheckStatus last;          // status of the last (hidden) check
+        CheckStatus wantStatus;    // the "+N more" row's status
+        std::string_view wantDetailPrefix;
+    };
+    const Case cases[] = {
+        { "all ok", CheckStatus::Pass, CheckStatus::Pass, "" },
+        { "one n/a hidden", CheckStatus::NotApplicable, CheckStatus::Pass, "" },
+        { "one red hidden", CheckStatus::Fail, CheckStatus::Fail, "1 RED" },
+    };
+    for (const Case& c : cases) {
+        InvariantRegistry registry;
+        constexpr std::size_t kTotal = 10;
+        for (std::size_t i = 0; i < kTotal; ++i) {
+            const CheckStatus status = (i + 1 == kTotal) ? c.last : CheckStatus::Pass;
+            registry.Add("check " + std::to_string(i), [status]() -> CheckResult {
+                if (status == CheckStatus::Fail) return CheckResult::Fail("bad");
+                if (status == CheckStatus::NotApplicable) return CheckResult::NotApplicable("n/a");
+                return CheckResult::Pass("fine");
+            });
+        }
+        registry.EvaluateAll(0u);
+        std::array<InvariantRowLayout, 32> rows{};
+        PanelScratch scratch;
+        const PanelLayout layout = LayoutInvariantRows(registry, area, style, rows, scratch);
+        CHECK(layout.more);
+        if (!layout.more) continue;
+        const InvariantRowLayout& more = rows[layout.rows - 1u];
+        CHECK(more.status == c.wantStatus);
+        CHECK(more.status != CheckStatus::NotApplicable);
+        CHECK(more.detailLines == 1u);
+        const std::string_view detail = more.detail[0];
+        std::printf("  more-row summary (%s): '%.*s' -> '%.*s'\n", c.label,
+                    static_cast<int>(more.name.size()), more.name.data(),
+                    static_cast<int>(detail.size()), detail.data());
+        const std::size_t hidden = layout.hidden;
+        std::string expected;
+        if (c.last == CheckStatus::Fail) {
+            expected = "1 RED, " + std::to_string(hidden - 1u) + " ok, 0 n/a";
+        } else if (c.last == CheckStatus::NotApplicable) {
+            expected = std::to_string(hidden - 1u) + " ok, 1 n/a";
+        } else {
+            expected = std::to_string(hidden) + " ok";
+        }
+        CHECK(detail == expected);
+        if (!c.wantDetailPrefix.empty()) CHECK(detail.substr(0, c.wantDetailPrefix.size()) == c.wantDetailPrefix);
+    }
+}
+
 void TestOverflowReporting() {
     const NarrationPanelStyle narrationStyle{};
     const InvariantPanelStyle invariantStyle{};
@@ -1305,6 +1367,7 @@ int main() {
     TestInvariantFittingGrid();
     TestWrapText();
     TestOverflowReporting();
+    TestMoreRowSummary();
     TestSeededAuditRegressions();
     TestDeterminism();
     TestFitTextBaseContract();

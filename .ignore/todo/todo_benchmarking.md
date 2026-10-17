@@ -219,3 +219,13 @@
   - **Update 2026-10-15 (third test, on battery):** `smoke_nosp_trajectory_smoother_demo` (a different windowed demo) hit its 180 s timeout in a full `-j8` suite, then passed alone in **1.34 s**. So the sporadic stall is **not specific to `nosp_neural_index_demo`**. Three different window-opening tests have each stalled once at 40-130x their normal time. The entry's scope is all windowed demos; the likely area is window/GL creation or present on this machine, but that is not shown.
   - **Update 2026-10-15 (5th occurrence, different symptom):** `neural_index_demo_bench_shot_parity` reported **Failed** (not Timeout) in a full `-j8` suite, then passed alone in 4.55 s. Its failure message was LOST: I filtered the suite output with grep and the solo rerun overwrote `LastTest.log`. Procedure fixed: full-suite output now goes to a file before any filtering. A Failed result here may be the PNG byte-parity check (the shot test compares two captured frames), which a window/compositor hiccup could break; unconfirmed until the next capture.
   - [ ] `decide-serialization`: if the lock removes the stalls, apply it to every window-opening test (or a `RUN_SERIAL` subset) and record the suite wall time before and after.
+
+
+## Mirror of 2026-10-16 entries (master copies in `todo.md`; evidence in `.ignore/implementation/session_2026-10-16_findings.md`)
+
+- `performance-acceptance-gate (measured inputs; first verdict FAIL)`
+- `gate-p99-cold-start`
+- `baseline-strength-sbvh`
+- `tinybvh-backend (done)`
+- `hardcoded-metric-sweep (done)`
+- `hot-reload-perf-swap-window-gate`

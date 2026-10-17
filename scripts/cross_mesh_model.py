@@ -350,10 +350,20 @@ def run_leave_one_mesh_out(
     bundles: Sequence[MeshDataBundle],
     epochs: int = 15,
     seed: int = 1337,
+    out_dir: "Path | None" = None,
+    provenance: "List[Dict[str, object]] | None" = None,
 ) -> Tuple[List[LomoFoldMetrics], Dict[str, float]]:
     """
     Run full Leave-One-Mesh-Out (LOMO) cross validation across all mesh bundles.
     For each fold m: train on remaining meshes, evaluate on held-out mesh m.
+
+    With ``out_dir``, each fold's trained model (state_dict, ``fold<k>_<mesh>.pt``)
+    and its per-view predictions (``fold<k>_<mesh>_predictions.csv``: the predicted
+    axis / offset, the grid candidate looked up in costVector, and the costs) are
+    written there, and one entry per fold -- including the model's sha256 -- is
+    appended to ``provenance`` (playground integrity: model-scored gates must be
+    traceable to the model that was scored). Saving happens after training and
+    does not change any number.
     """
     fold_metrics: List[LomoFoldMetrics] = []
 
@@ -363,8 +373,34 @@ def run_leave_one_mesh_out(
               f"(training on {len(train_set)} meshes, {sum(len(b.features) for b in train_set)} views)...")
 
         model = train_model(train_set, epochs=epochs, seed=seed + idx)
-        metrics, _ = evaluate_lomo_fold(model, held_out)
+        metrics, details = evaluate_lomo_fold(model, held_out)
         fold_metrics.append(metrics)
+        if out_dir is not None:
+            import csv
+            import hashlib
+            out = Path(out_dir)
+            out.mkdir(parents=True, exist_ok=True)
+            stem = f"fold{idx}_{held_out.mesh_name}"
+            model_path = out / f"{stem}.pt"
+            torch.save(model.state_dict(), model_path)
+            csv_path = out / f"{stem}_predictions.csv"
+            with open(csv_path, "w", newline="", encoding="utf-8") as fh:
+                writer = csv.DictWriter(fh, fieldnames=list(details[0].keys()) if details else ["viewId"])
+                writer.writeheader()
+                writer.writerows(details)
+
+            def _sha(p: Path) -> str:
+                return hashlib.sha256(p.read_bytes()).hexdigest()
+
+            if provenance is not None:
+                provenance.append({
+                    "csv": str(csv_path), "onnx": "", "checkpoint": str(model_path), "mode": "root-grid-lookup",
+                    "rows": len(details), "model_sha256": _sha(model_path),
+                    "train_dataset_sha256": ",".join(sorted(b.mesh_name for b in train_set)),
+                    "eval_dataset_sha256": held_out.mesh_name,
+                    "note": "predicted (axis, t) snapped to the 51-step grid; cost looked up in the held-out "
+                            "dataset's measured costVector (not a C++ rebuild of the exact plane)",
+                })
         print(f"    -> etaPooled={metrics.eta_pooled:.4f}, meanEta={metrics.mean_eta:.4f}, "
               f"costRatio={metrics.cost_ratio:.4f}, regr={metrics.regression_pct:.1f}%")
 

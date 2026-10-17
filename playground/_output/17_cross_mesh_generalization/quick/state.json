@@ -1,5 +1,5 @@
 {
-  "fingerprint": "31c85ffa5d16f56a",
+  "fingerprint": "8bbdc6c7daa7c327",
   "stages": {
     "assets_and_descriptors": {
       "outputs": {
@@ -56,49 +56,70 @@
           ]
         }
       },
-      "seconds": 0.0,
-      "metrics": {}
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+      "finished_utc": "2026-10-17T02:43:47+00:00",
+      "binaries": []
     },
     "datasets": {
       "outputs": {
         "dataset_paths": {
-          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v20_r16_seed1337.nospds",
-          "elongated_diagonal": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\elongated_diagonal_v20_r16_seed1337.nospds",
-          "high_depth_complexity": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\high_depth_complexity_v20_r16_seed1337.nospds",
-          "curved_torus": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\curved_torus_v20_r16_seed1337.nospds",
-          "ellipsoid_cluster": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\ellipsoid_cluster_v20_r16_seed1337.nospds"
+          "bunny": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v20_r16_seed1337.nospds",
+          "elongated_diagonal": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\elongated_diagonal_v20_r16_seed1337.nospds",
+          "high_depth_complexity": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\high_depth_complexity_v20_r16_seed1337.nospds",
+          "curved_torus": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\curved_torus_v20_r16_seed1337.nospds",
+          "ellipsoid_cluster": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\ellipsoid_cluster_v20_r16_seed1337.nospds"
         }
       },
-      "seconds": 1.4,
-      "metrics": {}
+      "seconds": 4.8,
+      "metrics": {},
+      "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+      "finished_utc": "2026-10-17T02:43:52+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "9c92bc0b3d7c41b5e1bbf4a7a240ae4ed53abc0009f8a6494bb75ccffd898527",
+          "stage": "datasets"
+        }
+      ]
     },
     "audit": {
       "outputs": {
         "audits": {
           "bunny": {
-            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_bunny.md",
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_bunny.md",
             "learnable": true
           },
           "elongated_diagonal": {
-            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_elongated_diagonal.md",
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_elongated_diagonal.md",
             "learnable": true
           },
           "high_depth_complexity": {
-            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_high_depth_complexity.md",
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_high_depth_complexity.md",
             "learnable": true
           },
           "curved_torus": {
-            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_curved_torus.md",
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_curved_torus.md",
             "learnable": true
           },
           "ellipsoid_cluster": {
-            "report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_ellipsoid_cluster.md",
+            "report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\quick\\03_audit\\audit_ellipsoid_cluster.md",
             "learnable": true
           }
         }
       },
-      "seconds": 0.8,
-      "metrics": {}
+      "seconds": 0.5,
+      "metrics": {},
+      "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+      "finished_utc": "2026-10-17T02:43:52+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_headroom_audit.exe",
+          "sha256": "1f622b48d61cb90a22b46dda993f4b13ff9d8473db6f7af58063c708ae2dca76",
+          "stage": "audit"
+        }
+      ]
     },
     "lomo_eval": {
       "outputs": {
@@ -167,27 +188,33 @@
           "mean_lomo_regression_pct": 82.0
         }
       },
-      "seconds": 1.6,
+      "seconds": 124.7,
       "metrics": {
         "lomo_mean_eta": -12.57125029504894,
         "lomo_eta_pooled": -6.634964546394376,
         "lomo_cost_ratio": 1.3201049958414959,
         "lomo_sah_ratio": 1.2675510666919694,
         "lomo_regression_pct": 82.0
-      }
+      },
+      "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+      "finished_utc": "2026-10-17T02:45:57+00:00",
+      "binaries": []
     },
     "summary": {
       "outputs": {
         "_decision": {
           "verdict": "FAIL",
           "passed": 0,
-          "total": 5,
+          "total": 1,
           "report": "reports/lomo_summary.md",
-          "detail": "LOMO across 5 meshes: mean_eta=-12.5713, pooled_eta=-6.6350, cost_ratio=1.3201"
+          "detail": "every run must satisfy mean_lomo_mean_eta >= 0.2 and folds >= 5: 0/1 pass; LOMO across 5 meshes: mean_eta=-12.5713, pooled_eta=-6.6350, cost_ratio=1.3201; folds clearing eta_pooled >= 0.2 and cost_ratio <= 1.05: 0/5"
         }
       },
       "seconds": 0.0,
-      "metrics": {}
+      "metrics": {},
+      "code_sha256": "81adf93020fd690b8ba91c3945ae965c63c002cbb8457cca76b2b2e1c6d0ed89",
+      "finished_utc": "2026-10-17T02:45:57+00:00",
+      "binaries": []
     }
   }
 }

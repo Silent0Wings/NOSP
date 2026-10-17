@@ -362,3 +362,53 @@ The owner chose to freeze the collection grid near plane and wire everything els
   | 15 | FAIL (probe) | REVIEW: 40 directions |
   | 09 | PASS | REVIEW: 240 views |
   | 10, 11, 12, 17, 01 | old | no provenance |
+
+### 6.17 After the owner resumed: idea 12 full run; static work on ideas 10, 11, 17
+- **Idea 12 full** (3788 s; on battery, which doesn't matter because the gate uses counts): **FAIL 0/24, NOTHING TO LEARN**, integrity OK.
+  - Best W_ray: pooled −14.00 % (best level −8.20 %).
+  - Best W_cull: pooled −77.16 % (best level −45.06 %).
+  - Once restart and duplicate overhead is charged, frustum cells never win.
+- **Rule-9 audits** (all VALID: every gated number comes from the C++ `nosp_partitioner_gradient` outputs):
+  - idea 10: recomputed from `cells.csv` / `costs.csv` and cross-checked against the tournament;
+  - idea 11: tournament JSON;
+  - idea 12: tournament JSON plus manifests.
+  - Idea 10's multiple-comparison robustness remains open.
+- **READMEs:**
+  - Idea 11: VOID banner (its old PASS 3/6 fails its own "every pair" gate).
+  - Idea 10: status banner with the pooled numbers (best level 5.02 % vs pooled 0.84 % / 0.0 %).
+- **Idea 17:** its entry was stale ("no flow yet"); the flow exists. Quick run 191 s, FAIL (quick). The full run is estimated at 30–60 min, unmeasured.
+- **Correction (estimates):** the "~13–14 h" for ideas 10 and 11 was the gap between folder creation and verdict, not compute. Their 2026-10-09 logs show collection taking 3183 s (idea 10) and 50 + 48 + 82 s (idea 11), so a full run is about 1 h (idea 10) and about 5 min (idea 11).
+- **Idea 11 full** (136 s): **FAIL 2/6** under the every-pair gate, integrity OK. Only k2/W_cull and k4/W_cull survive. The VOID 2026-10-09 run also had k2/W_ray surviving; I didn't re-examine why.
+- **Static work during the chain:**
+  - `hardcoded-metric-sweep` done: no other fabricated writers.
+  - `raylib-windows-h-clash-pattern` documented in `DEPENDENCIES.md` §3a, and the tinybvh row there corrected.
+  - `vendored-library-authenticity-audit`: all other libraries are consistent with their upstreams. Still open: per-library `VENDOR.md` files, and the raylib version in `DEPENDENCIES.md` (v5.5 listed, 6.1-dev vendored).
+  - `frozen-near-plane-coupling` deferred to the next intentional tool rebuild.
+
+### 6.18 Ideas 10 and 17 full re-runs (2026-10-17)
+- **Idea 10** (1181 s; my estimate was about 1 h): **PASS 1/2**, integrity OK.
+  - It reproduces the 2026-10-09 run exactly: W_cull best level 5.0172 %, pooled 0.8362 %, W_ray 0.0 %.
+  - The gate decision is still the owner's.
+- **Idea 17** (265 s): FAIL, but integrity was BROKEN (no model sha256).
+  - Audit: the trained torch model's (axis, t) is snapped to the 51-step grid and its cost looked up in the measured costVector. The costs are measured, but this isn't a rebuild of the exact plane.
+  - Fix: `cross_mesh_model.run_leave_one_mesh_out(out_dir=, provenance=)` saves each fold's model and predictions with sha256. Re-run in 11 s: same numbers (seeded), integrity legitimate, REVIEW: 80 views < 256.
+  - New sub-task `idea17-grid-lookup-scoring`.
+- **Status at this point:** of the ideas listed as having no provenance on 2026-10-16, only **01** remains.
+
+### 6.19 Root cause of the "unexplained" `nosp_datagen` relinks
+- **Cause:** `nosp_datagen` is compiled with `NOSP_BUILD_GIT_COMMIT="<HEAD>"`, read at configure time. Each commit (11:39, 21:01 and 21:57 on 2026-10-16), followed by any reconfigure, changes the define. All 14 objects then recompile and the binary sha256 changes.
+- **Evidence:** the relinks at ~12:3x and 22:50 followed those commits, and the current binary embeds `8776b99…`.
+- **Consequence:** idea 09's full verdict (finished before the 21:57 commit) is now flagged "nosp_datagen rebuilt after the run".
+- **Fix:** an owner decision, recorded in `unexplained-tool-relinks`. Either record the commit at run time, or re-run after each commit.
+
+### 6.20 Run-time commit, the binary-ledger gaps, and the IDE auto-build (2026-10-17)
+- **Commit at run time** (owner decision): `nosp_datagen` now runs `git rev-parse HEAD` itself, and the CMake define is gone. Dataset bytes are unchanged, and the related CTests pass.
+- **"Relink not flagged", explained:** the integrity check works, but some flows record no binaries.
+  - Gap 1: cached datasets record nothing. Open; a design decision.
+  - Gap 2: `probe.py` launched tools through its own subprocess wrapper. Fixed.
+- **IDE auto-build:** a build I didn't start (the owner's IDE auto-build) ran at 00:29 after my CMakeLists edit and relinked most of `build/bin`. The owner is turning it off.
+  - After one rebuild, the build is stable: the second build had no work, and 24/24 hashes were unchanged.
+- **Re-runs on the stable binaries:**
+  - 15: FAIL (probe; latency 48.7 µs this time), integrity OK apart from REVIEW.
+  - 04: FAIL G1 0.969 %, OK.
+  - Pending the owner's go: 06 (~29 min) and 09 (~37 min). Idea 01 has no provenance.

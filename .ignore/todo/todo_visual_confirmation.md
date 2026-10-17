@@ -24,6 +24,7 @@ Steps:
 Rules: the agent never ticks from screenshots or `--smoke` alone. ESC closes each window before the next run, and no `nosp_*` process may be left running.
 
 Build state (2026-10-15): 30/31 targets are built. `nosp_example_framework_selftest` (V-E00) has no exe in `build/`.
+Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmation_session_log.md](file:///c:/Users/silent/Github/NOSP-/.ignore/todo/visual_confirmation_session_log.md). The E00–E12 shell changed during stage 3 (see V-E02 and [session_2026-10-16_visual_confirmation_e02.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/session_2026-10-16_visual_confirmation_e02.md)): `done` state, always-on key hint, `- slower / + faster`, resizable + F11. HUD UI scale added (the HUD grows with the window; fixed and guarded 2026-10-16, `example-hud-ui-scale`).
 
 ---
 
@@ -58,21 +59,23 @@ Build state (2026-10-15): 30/31 targets are built. `nosp_example_framework_selft
     3. A bottom-right badge with the lines `SHA-256 MATCHES kBunnyAssetSha256`, `stage k/N  <name>`, `sha256 <hex>`, `<V> vertices / <T> triangles  <B> bytes`, `radius <r>` (`:126-146`).
   - **Verdict:** MATCH (user, 2026-10-16, HEAD `edcf889`, Release, battery)
 
-- [ ] **V-E02 Fibonacci orbit sampling**: `build/examples/camera_rig/nosp_ex_fibonacci_orbit.exe`
+- [x] **V-E02 Fibonacci orbit sampling**: `build/examples/camera_rig/nosp_ex_fibonacci_orbit.exe`
   - **Source:** [FibonacciOrbitExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/camera_rig/FibonacciOrbitExample.cpp) · levels `per-pose` / `per-relax-iteration` / `per-pose-tour`
   - **Confirms:** E02, `camera-orbit-generator`, `orbit-repulsion-relaxation`
   - **Expect (from code):**
     1. A bunny inside a blue orbit-sphere wireframe `(70,96,130)` (`:122-129`).
     2. `per-pose`: poses appear one per step as spheres, each with a line to the centre (`:139-145`).
     3. Raw golden-angle poses stay visible as small brown dots `(150,110,90)`, the reference lattice (`:132-135`).
-    4. `per-relax-iteration`: yellow displacement lines `(255,226,120)` from each grey previous position to the new one (`:148-153`).
-    5. A spacing-graph panel titled `min nearest-neighbour spacing (deg) vs relaxation iteration`: a cyan curve, a raw-spacing reference line the curve stays above, and a yellow dot on the current iteration (`:298-351`).
+    4. `per-relax-iteration`: ~~yellow displacement lines from each grey previous position to the new one~~ (**changed 2026-10-16**: that single step is ~0.009 R and was invisible). Now yellow `(255,226,120)` lines trace each pose's path through iterations 0..k, from its brown raw seed to its cyan current position (drift up to 0.22 R). The narration adds `yellow lines` and `max drift from raw / R`.
+    5. A spacing-graph panel titled `min nearest-neighbour spacing (deg) vs relaxation iteration`: a cyan curve, a raw-spacing reference line, and a yellow dot on the current iteration (`:298-351`). **Corrected 2026-10-16:** the curve does **not** stay above the reference. Relaxation first lowers the min spacing (21.05° at iteration 2 vs raw 22.78°), then ends above it (24.49°): the V-dip at the start. The code never claimed otherwise; the old wording here was wrong.
     6. `per-pose-tour`: the current pose is a large pink sphere `(255,120,160)` with a look line and a frustum; a 420×236 inset with a pink border captioned `inset: view through tour pose` shows the bunny through that pose (`:157-162`, `:274-287`).
     7. A red panel `unavailable: multi-distance-orbit-sampling`; **no shell geometry** is drawn (`:258-266`).
     8. A level readout `level '<name>'  R <r>  poses <n>  relaxSeed <s>` in the bottom centre (`:226`).
-  - **Verdict:** _pending_
+  - **Verdict:** **MATCH** (user: "ALL GOOD NOW", 2026-10-16, Release, AC power; final checks on work-tree changes on top of HEAD `8776b99`). Level 1 and level 2 (yellow paths) confirmed in maximized 2880×1704 screenshots; level 3 confirmed after moving the inset off the scene (the pink pose was hidden on 48/64 steps), the bigger marker, the readable badge and the `checked on level 3/3 only` wording. **F11 not explicitly confirmed** (tracked in `example-window-resizable-fullscreen`). History of this verdict below.
+  - *Earlier verdict:* PARTIAL (user, 2026-10-16, HEAD `edcf889`, Release, battery). Four runs plus the owner's screenshots. Level 1 `per-pose` and level 2 `per-relax-iteration` match after the shell fixes. Level 3 `per-pose-tour` matched before the fix but wasn't re-shot after it. The run exposed shell bugs, now fixed (delay dead end at 0 ms, `running` at the end, keys hidden behind H, not resizable, tour-pose off-by-one) and two more, both fixed in code since (invisible relax lines; HUD UI scale: shell double-scaled above 1920×1080, fixed and guarded) and awaiting a live look. Details: [session_2026-10-16_visual_confirmation_e02.md](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/session_2026-10-16_visual_confirmation_e02.md); bugs: `todo_raylib_integration.md` → "Visual-confirmation findings (2026-10-16)".
+  - *Closed 2026-10-16:* every item above confirmed by the owner except F11.
 
-- [ ] **V-E03 camera ray generation**: `build/examples/camera_rig/nosp_ex_camera_rays.exe`
+- [x] **V-E03 camera ray generation**: `build/examples/camera_rig/nosp_ex_camera_rays.exe`
   - **Source:** [CameraRaysExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/camera_rig/CameraRaysExample.cpp) · levels `per-ray` / `per-row`
   - **Confirms:** E03, `viewpoint-metric-profiler`
   - **Expect (from code):**
@@ -81,14 +84,15 @@ Build state (2026-10-15): 30/31 targets are built. `nosp_example_framework_selft
     3. Rays revealed row by row / ray by ray: green rays hit and get green hit-point spheres, grey rays miss (`:141-143`). At `per-row`, the row being emitted is highlighted (`:147-155`).
     4. The mouse orbits the observer camera while the ray grid stays fixed in place (`:9-10`).
     5. A panel: `M x M = … rays   revealed … (row …)` / `revealed hits …   total hits … / misses …` / `hit set == brute-force oracle: yes   == camera-origin rays: yes` / `BVH … nodes   cost …   oracle-visible triangles …` (`:184-199`).
-  - **Verdict:** _pending_
+  - **Verdict:** **MATCH** (user: "ALL GOOD", 2026-10-16, Release, AC power, work tree on top of `8776b99`). Both levels, the panel, mouse orbit; F11/maximize was part of the request. Pre-check by the agent found and fixed the shell-wide `[n/a] +5 more` row (`invariant-more-row-tagged-na`) before the run.
 
 - [ ] **V-E04 candidate sweep**: `build/examples/spatial_indexing/nosp_ex_candidate_sweep.exe`
   - **Source:** [CandidateSweepExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/spatial_indexing/CandidateSweepExample.cpp) · levels `per-candidate` / `per-pose`
   - **Confirms:** E04, `optimal-slice-evaluator`
   - **Expect (from code):**
     1. The bunny side-coloured by the current candidate plane; a yellow plane quad (`:257-264`).
-    2. Two green child boxes for axis candidates; **none** for view-depth candidates (`:266-290`).
+    2. Two child boxes for axis candidates; **none** for view-depth candidates (`:266-290`). **Changed 2026-10-17:** the boxes are blue-grey; green now means the best plane so far.
+    2b. **Added 2026-10-17:** a **green plane** marks the best split so far and jumps on every new best. A result panel at the top of the scene reads `best so far: axis Y  t = …` / `cost … = …% below SAH …  (#k)`, and turns gold `WINNER p/16: …` when the pose's 172 candidates are scored. The cost curve is split into labelled `X | Y | Z | depth` sections. The `unavailable: split-family-registry` panel (item 6) is gone: the registry exists, and E04 sweeps its default families (checked plane-for-plane).
     3. The pose frustum (`:293`).
     4. On a guard-rejected candidate: a full-screen translucent red flash and a top banner `guard rejected: +infinity (child below the 5% balance threshold)` (`:91`, `:297-306`).
     5. A bottom cost-curve panel (420 px wide) labelled `cost curve: a/N candidates   max …   SAH …`: a blue curve growing point by point, rejected points dropped to the floor in red, a SAH reference line, and a green circle on the current best (`:115-179`, `:371`).
@@ -143,6 +147,7 @@ Build state (2026-10-15): 30/31 targets are built. `nosp_example_framework_selft
 
 - [ ] **V-E09 training replay**: `build/examples/training_evaluation/nosp_ex_training_replay.exe` (optionally `--run-dir <path>`)
   - **Source:** [TrainingReplayExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/training_evaluation/TrainingReplayExample.cpp) · levels `per-epoch` / `per-held-out-view`
+  - **Pre-run note (2026-10-16):** `--verify-all-levels` is VERIFY FAILED (4 red) on the default run, a **data** problem (no dataset hash in the manifest, no per-epoch metrics). Expect a red provenance badge and red invariants until `e09-default-run-unbound` is decided.
   - **Confirms:** E09, `e09-held-out-absence-invariant`
   - **Expect (from code):**
     1. A curve panel `<metric> over N epochs (metrics.csv)`: a blue polyline growing one epoch per step, with a yellow head dot and max/min labels (`:87-130`, `:276`). Or, with no per-epoch rows, a red panel: `no curve is drawn: the run has no per-epoch metrics rows` (`:280`).
@@ -420,11 +425,17 @@ Build state (2026-10-15): 30/31 targets are built. `nosp_example_framework_selft
 | F8 | V-L04, V-L02 | doc | Headers/summary say "two-cluster scene"; the code uses the bunny |
 | F9 | V-L01, V-L08, V-L15, shell | doc | CMake `KEYS` omit real keys (X, ↑/↓, B, D, C, Home/End/TAB) |
 | F10 | V-E11, V-E12 | doc | `STAND-IN` appears only in narration, not in the view |
+| F11 | shell (E00–E12) | bug, fixed 2026-10-16 | `-` could not leave 0 ms; `running` shown at the last step; keys only behind H (`example-shell-delay-zero-deadend`, `example-shell-level-discoverability`) |
+| F12 | all windows | request, partly done | Not resizable/fullscreen: shell fixed; 22 other windows open (`example-window-resizable-fullscreen`) |
+| F13 | shell (E00–E12) | bug, fixed 2026-10-16 | HUD UI scale: the shell HUD was double-scaled above 1920×1080; fixed, with a leak guard + 14 `hud_scale_*` CTests (`example-hud-ui-scale`) |
+| F16 | V-E09 | bug | Red-invariant banner overflows the window width (`e09-red-banner-unfitted`) |
+| F14 | V-E02 | bug, fixed in code | Relax lines invisible; tour-pose off-by-one (`e02-relax-lines-invisible`, `e02-tour-pose-off-by-one`) |
+| F15 | V-E09 | data | Default run UNBOUND, verify 4 red (`e09-default-run-unbound`) |
 
 ## Progress
 
 | Group | Total | MATCH | MISMATCH | Pending |
 |---|---|---|---|---|
-| A: E00–E12 | 13 | 0 | 0 | 13 |
+| A: E00–E12 | 13 | 4 (E00–E03) | 0 | 9 |
 | B: legacy demos | 17 | 0 | 0 | 17 |
 | C: app | 1 | 0 | 0 | 1 |

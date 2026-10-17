@@ -11,7 +11,7 @@
 ## Session state
 - Started: 2026-10-16 · HEAD `edcf889` · build Release · power **battery 51%** (timing/FPS numbers on screen are not representative)
 - Build check (2026-10-16): 31/31 exes present (V-E00 now built).
-- Current stage: **3 (V-E02)**
+- Current stage: **5 (V-E04 candidate sweep)**. Stages 1–4 MATCH. Power: AC.
 - Check-in format: one AskUserQuestion per stage, with the full checklist inside the option previews (the user asked for labels and explanations in the dialog itself).
 
 ## Stages
@@ -22,9 +22,9 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 |---|---|---|---|---|---|
 | 1 | V-E00 | `examples/render_engine/nosp_example_framework_selftest` | MATCH | 2026-10-16 `edcf889` battery | — |
 | 2 | V-E01 | `examples/data_collection/nosp_ex_mesh_asset` | MATCH | 2026-10-16 `edcf889` battery | — |
-| 3 | V-E02 | `examples/camera_rig/nosp_ex_fibonacci_orbit` | running | | |
-| 4 | V-E03 | `examples/camera_rig/nosp_ex_camera_rays` | todo | | |
-| 5 | V-E04 | `examples/spatial_indexing/nosp_ex_candidate_sweep` | todo | | |
+| 3 | V-E02 | `examples/camera_rig/nosp_ex_fibonacci_orbit` | MATCH | 2026-10-16, after the shell + E02 fixes (owner: "ALL GOOD NOW"); F11 not explicitly tested | shell + E02 entries in `todo_raylib_integration.md` (2026-10-16 section) |
+| 4 | V-E03 | `examples/camera_rig/nosp_ex_camera_rays` | MATCH | 2026-10-16 (owner: "ALL GOOD"); agent pre-check fixed the `[n/a] +N more` row | `invariant-more-row-tagged-na` (fixed) |
+| 5 | V-E04 | `examples/spatial_indexing/nosp_ex_candidate_sweep` | running | | |
 | 6 | V-E05 | `examples/spatial_indexing/nosp_ex_forced_build_and_traverse` | todo | | |
 | 7 | V-E06 | `examples/data_collection/nosp_ex_collection_loop` | todo | | |
 | 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | todo | | |
@@ -89,4 +89,21 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 - Checks after the fix: the unit tests step_player (411 checks), hud_layout, example_overlay_layout, panel_text_fitting, example_noalloc and fibonacci_orbit_model all exit 0. `--verify-all-levels`: 12/13 E-examples VERIFY OK. **V-E09 is VERIFY FAILED from data, not this change**: the default run `model1_soft_ce_20261006-090712` has no dataset hash in its manifest (`e09_fingerprint_chain` UNBOUND) and no per-epoch metrics. To look at in stage 10. The snapshots at the end of level 1 and on the tour level were viewed by the agent: the new status, hint, done-hint and `tour pose 12 / 64` render correctly.
 - **Not yet in-window:** resizing, F11, and the centred H card (smoke mode can't press keys). For the user to check on the rerun.
 - **Fullscreen in the other 22 windows:** none sets `FLAG_WINDOW_RESIZABLE` or reads `GetScreenWidth`; their HUDs use fixed pixels. Planned per demo as Group B is reached (pending the user's call on batching).
+- Verdict: _pending_
+- Later on 2026-10-16 (after "fix ofc" and "enhance this, it has so many loose ends, it is important for me that this work is clean"): added the E02 relax paths (iterations 0..k), the HUD UI scale (+ `--window WxH`), and outward-rounded scissors. Tests are green and 12/13 verify OK at 1280×720. **The HUD scale is broken above 1920×1080** (shell HUD ≈4× at scale 2). Halted mid-investigation at the owner's request. All detail is in the session file.
+- Resumed 2026-10-16: fixed the HUD scale bug (rlMatrixMode before rlPopMatrix leaked the scale; see session file §8). Added a per-frame leak guard (red→green) and 14 `hud_scale_*` CTests. `ctest -L examples` 64/64; unit tests + manifest lint green. New: `e09-red-banner-unfitted`, `example-keys-docs-stale`. Next: the V-E02 live rerun (level 2 paths, level 3, F11, maximized).
+
+### Stage 3 closed: V-E02 MATCH (2026-10-16)
+- The owner's live rerun after the level-3 fixes: "ALL GOOD NOW". Details: session file §9–§10. Work-tree changes are on top of `8776b99` (the owner committed part of this work at 21:57); the rest is uncommitted.
+
+### Stage 4: V-E03 camera ray generation
+- Launched 2026-10-16, AC power.
+- Verdict: _pending_
+
+
+### Stage 4 closed: V-E03 MATCH (2026-10-16)
+- Owner: "ALL GOOD".
+
+### Stage 5: V-E04 candidate sweep
+- Launched 2026-10-16, AC power.
 - Verdict: _pending_

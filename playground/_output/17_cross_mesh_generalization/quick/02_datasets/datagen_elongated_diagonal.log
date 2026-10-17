@@ -1,0 +1,7 @@
+[datagen] orbit spacing (20 directions, relax 50 steps): min NN 40.3701 -> 45.8312 deg, mean NN 42.4708 -> 46.2478 deg, min/mean 0.9505 -> 0.9910
+[datagen] mesh C:\Users\silent\Github\NOSP-\assets\models\elongated_diagonal.obj.txt
+[datagen]   sha256 27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419  triangles 260  vertices 132
+[datagen] 16/20 views, 505.0 views/s, ETA 0s, mean headroom 2.9%
+[datagen] 20/20 views, 320.7 views/s, ETA 0s, mean headroom 3.1%
+[datagen] ok: file=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\elongated_diagonal_v20_r16_seed1337.nospds views=20 skipped=0 records=20 crc32=0x1B3BD884 elapsed=458.4 ms
+[datagen] provenance: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\elongated_diagonal_v20_r16_seed1337.nospds.provenance.json

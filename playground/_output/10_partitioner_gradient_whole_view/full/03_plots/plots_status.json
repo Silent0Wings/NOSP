@@ -17,7 +17,9 @@
     0,
     1,
     2,
-    3
+    3,
+    4,
+    5
   ],
   "geometry": [
     "cells.csv posX/posY/posZ (look direction towards the sampled-position centroid)"

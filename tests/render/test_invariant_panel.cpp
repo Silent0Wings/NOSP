@@ -334,6 +334,24 @@ void TestBadCliValues() {
 
     CHECK_EQ(ParseArgs({ "prog", "--mesh" }, options, error), ExampleShell::kExitBadCli);
 
+    // --window WxH: at least 960x600 (the window's minimum size), nothing
+    // trailing, no missing half.
+    for (const char* bad : { "800x600", "1280x500", "1280", "1280x", "x720", "1280x720junk",
+                             "1280*720", "-1280x720", "99999x720" }) {
+        CHECK_EQ(ParseArgs({ "prog", "--window", bad }, options, error),
+                 ExampleShell::kExitBadCli);
+        CHECK(error.find("--window") != std::string::npos);
+    }
+    CHECK_EQ(ParseArgs({ "prog", "--window" }, options, error), ExampleShell::kExitBadCli);
+    ExampleShell::Options windowed;
+    CHECK_EQ(ParseArgs({ "prog", "--window", "2560x1440" }, windowed, error),
+             ExampleShell::kExitOk);
+    CHECK_EQ(windowed.windowWidth, 2560);
+    CHECK_EQ(windowed.windowHeight, 1440);
+    ExampleShell::Options defaults;
+    CHECK_EQ(ParseArgs({ "prog" }, defaults, error), ExampleShell::kExitOk);
+    CHECK_EQ(defaults.windowWidth, 0); // 0 = the example's configured size
+
     ExampleShell::Options parsed;
     CHECK_EQ(ParseArgs({ "prog", "--smoke", "30", "--delay-ms", "250", "--step-level", "0",
                          "--start-step", "3", "--seed", "7", "--snapshot-dir", "snaps" },

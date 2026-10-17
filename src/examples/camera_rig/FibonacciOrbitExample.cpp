@@ -47,7 +47,7 @@ using nosp::render::example::Inset;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::kFibonacciOrbitGraphW;
-using nosp::render::example::kFibonacciOrbitTourW;
+using nosp::render::example::FibonacciOrbitTourInsetRect;
 using nosp::render::example::kFibonacciOrbitUnavailableW;
 using nosp::render::example::NamedRect;
 using nosp::render::example::kExampleOverlayCapacity;
@@ -63,10 +63,12 @@ constexpr std::size_t kGraphPoints = 64;
 // The literal overlay lines. They still pass through `FitText` every frame --
 // the SAME fitted string is declared and drawn -- so wording that outgrows its
 // box ellipsises inside the box instead of leaking past it (golden rule 2).
-constexpr std::string_view kUnavailableMessage = "unavailable: multi-distance-orbit-sampling";
+// Plain language: what is missing and what the viewer sees instead.
+constexpr std::string_view kUnavailableMessage =
+    "not built yet: several camera distances (one sphere shown)";
 constexpr std::string_view kSpacingTitleText =
     "min nearest-neighbour spacing (deg) vs relaxation iteration";
-constexpr std::string_view kTourCaptionText = "inset: view through tour pose";
+constexpr std::string_view kTourCaptionText = "view from the pink pose";
 
 class FibonacciOrbitView final : public IStepView {
 public:
@@ -166,7 +168,10 @@ public:
         // Level 2: the current tour pose, highlighted, with a frustum.
         if (level == FibonacciOrbitModel::kLevelPerPoseTour) {
             const Camera3D& tour = model_->TourCamera();
-            DrawSphere(tour.position, markerRadius * 1.9f, Color{ 255, 120, 160, 255 });
+            // Large enough to find among 63 cyan poses (it was ~5x5 px), with a
+            // wire ring around it.
+            DrawSphere(tour.position, markerRadius * 3.0f, Color{ 255, 120, 160, 255 });
+            DrawSphereWires(tour.position, markerRadius * 5.5f, 6, 12, Color{ 255, 120, 160, 200 });
             DrawLine3D(tour.position, tour.target, Color{ 255, 120, 160, 220 });
             DrawFrustumWireframe(tour, static_cast<float>(width_) / static_cast<float>(height_),
                                  0.01f, 1.2f, Color{ 255, 140, 170, 200 });
@@ -224,10 +229,11 @@ private:
         const float graphTextW =
             std::max(0.0f, std::min(kFibonacciOrbitGraphW, sceneW) - 4.0f - 4.0f);
         const float tourTextW =
-            std::max(0.0f, std::min(kFibonacciOrbitTourW, sceneW) - 4.0f - 4.0f);
+            std::max(0.0f, FibonacciOrbitTourInsetRect(layout_).w - 4.0f - 4.0f);
 
-        // The fixed banner box is never clamped (330 px < topBand at every
-        // supported width), so its budget is a plain constant: 6 px margins.
+        // The fixed banner box is never clamped (600 px < topBand, which is at
+        // least 944 px at the 960 px minimum window), so its budget is a plain
+        // constant: 6 px margins. The 58-char message needs 580 of its 588 px.
         lines_.unavailable =
             FitText(kUnavailableMessage, 13, kFibonacciOrbitUnavailableW - 6.0f - 6.0f,
                     std::span<char>(messageBuf_, sizeof(messageBuf_)));

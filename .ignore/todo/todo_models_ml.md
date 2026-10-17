@@ -447,3 +447,15 @@
     | 07 / 13 / 14 / 18 / 19 | RE-TRIAGE | no full verdict or no flow yet (19 = `occ-split-predictor`, gate units = its region holdouts). | when the flow trains a model |
 
   - **Done when:** Phase 0 is ticked, `S.tune` + `integrity-tuned-on-gate` exist with tests, and every APPLY idea has a full run whose verdict cites the tuned (or confirmed-default) hyperparameters with seeds and selection units recorded.
+
+
+## Mirror of 2026-10-16 entries (master copies in `todo.md`; evidence in `.ignore/implementation/session_2026-10-16_findings.md`)
+
+- `playground-full-rerun-idea-10 / -11 (done) / -12 (done)`
+- `playground-issue-idea-09 (done)`
+- `idea09-latency-over-budget`
+- `idea15-latency-criterion-load-sensitive`
+- `retrain-e2e-generalization`
+- `bunny-headroom-exhausted`
+- `online-retraining-trigger (done)`
+- `model-hot-reload (done)`

@@ -17,6 +17,82 @@
   "mode": "full",
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect",
   "report": "04_gate1_decision/gate1_summary.md",
-  "detail": "rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -14.00% (best level -8.20%); W_cull: C_T2_S2_log pooled -77.16% (best level -45.06%)",
-  "finished_utc": "2026-10-09T21:35:28+00:00"
+  "detail": "at least 1 configuration x workload must satisfy bestLevelNetGainPct >= 1: 0/24 pass; rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -14.00% (best level -8.20%); W_cull: C_T2_S2_log pooled -77.16% (best level -45.06%)",
+  "finished_utc": "2026-10-17T03:43:46+00:00",
+  "provenance": {
+    "flow_sha256": "011007450a020e2df21d8d7a9dd4e0110ab137acf3570064a459387d275e9520",
+    "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
+    "git_commit": "8776b99fe8c7dcfe62026b2d46f30ca9de0155cb",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/tests/nosp_frustum_cell_layout_tests.exe",
+        "sha256": "5fad35ad8251edc09b8c9e17c88d68d0d00b8bc2050c44876144067f816601cd",
+        "stage": "layout_tests"
+      },
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+        "stage": "collect"
+      },
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+        "stage": "tournament"
+      }
+    ],
+    "stages": [
+      {
+        "name": "layout_tests",
+        "status": "ran",
+        "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
+        "finished_utc": "2026-10-17T02:41:11+00:00"
+      },
+      {
+        "name": "collect",
+        "status": "ran",
+        "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
+        "finished_utc": "2026-10-17T03:43:32+00:00"
+      },
+      {
+        "name": "tournament",
+        "status": "ran",
+        "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
+        "finished_utc": "2026-10-17T03:43:42+00:00"
+      },
+      {
+        "name": "gate1_decision",
+        "status": "ran",
+        "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
+        "finished_utc": "2026-10-17T03:43:46+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "configuration x workload",
+      "criteria": [
+        {
+          "metric": "bestLevelNetGainPct",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "PASS when at least one (configuration, workload)",
+      "at_least": 1,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "whole-view global best over the same poses and bucket",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "at least 1 configuration x workload: bestLevelNetGainPct >= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
 }

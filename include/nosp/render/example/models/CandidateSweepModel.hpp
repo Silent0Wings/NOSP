@@ -33,6 +33,7 @@
 #include "nosp/render/example/StepModel.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
+#include "nosp/spatial/SplitFamily.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
@@ -144,10 +145,23 @@ public:
         return datasetFirstMismatch_;
     }
 
-    /// "unavailable: split-family-registry" -- the dependency that has not landed.
-    [[nodiscard]] static std::string_view UnavailableFeature() noexcept {
-        return "unavailable: split-family-registry";
+    /// The families E04 sweeps: the split-family registry's default set
+    /// (`SplitFamilyRegistry::CreateDefault`). The registry's other families
+    /// (camera_frame, free_oriented, pca) are E07's.
+    [[nodiscard]] static std::string_view SweptFamilies() noexcept {
+        return "axis + view_depth (registry default)";
     }
+
+    /// Registry cross-check, per evaluated pose: every candidate plane E04
+    /// scores is compared bit-for-bit (normal and d) with the plane the
+    /// registry's default families generate for the same camera, bounds and
+    /// triangles. Counts accumulate over the poses evaluated so far.
+    [[nodiscard]] std::size_t RegistryPlanesCompared() const noexcept { return registryCompared_; }
+    [[nodiscard]] std::size_t RegistryPlaneMismatches() const noexcept {
+        return registryMismatches_;
+    }
+    /// Total candidates the registry's default families declare (must be 172).
+    [[nodiscard]] std::size_t RegistryCandidateCount() const noexcept { return registryCount_; }
 
 private:
     static constexpr std::size_t kNoCandidate = static_cast<std::size_t>(-1);
@@ -207,6 +221,14 @@ private:
     std::size_t datasetCostsCompared_ = 0;
     std::size_t datasetCostMismatches_ = 0;
     std::uint64_t datasetFirstMismatch_ = 0;
+
+    // Registry cross-check (see RegistryPlanesCompared).
+    void CompareWithRegistry();
+    std::vector<nosp::spatial::FamilyCandidate> registryCandidates_{};
+    std::vector<std::uint8_t> registryPoseCompared_{};
+    std::size_t registryCount_ = 0;
+    std::size_t registryCompared_ = 0;
+    std::size_t registryMismatches_ = 0;
 };
 
 } // namespace nosp::render::example

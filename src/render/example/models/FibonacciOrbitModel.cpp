@@ -366,7 +366,8 @@ void FibonacciOrbitModel::Narrate(NarrationSink& out) const {
                                                     : "NO");
     out.Field("multi-distance shells", MultiDistanceShellsAvailable()
                                            ? "available"
-                                           : "unavailable: multi-distance-orbit-sampling");
+                                           : "not built yet: one sphere only "
+                                             "(task multi-distance-orbit-sampling)");
 }
 
 void FibonacciOrbitModel::WriteSnapshotJson(std::ostream& os) const {
@@ -546,9 +547,12 @@ void FibonacciOrbitModel::RegisterInvariants(InvariantRegistry& reg) {
     reg.Add("tour visits the final poses in order", [this]() -> CheckResult {
         char detail[192];
         if (level_ != kLevelPerPoseTour) {
-            const std::string_view name = LevelName(level_);
-            std::snprintf(detail, sizeof(detail), "n/a at level '%.*s'",
-                          static_cast<int>(name.size()), name.data());
+            // Says WHERE it is checked (the old "n/a at level 'per-pose'" read
+            // like a failure). Levels are 1-based on screen.
+            const std::string_view tour = LevelName(kLevelPerPoseTour);
+            std::snprintf(detail, sizeof(detail), "checked on level %u/%u '%.*s' only",
+                          kLevelPerPoseTour + 1u, kLevelCount,
+                          static_cast<int>(tour.size()), tour.data());
             return CheckResult::NotApplicable(detail);
         }
         if (relaxedPoses_.empty()) {
@@ -563,11 +567,13 @@ void FibonacciOrbitModel::RegisterInvariants(InvariantRegistry& reg) {
         }
         if (!SameVector(TourCamera().position, relaxedPoses_[expected].position)) {
             std::snprintf(detail, sizeof(detail), "tour camera at step %zu is not final pose %zu",
-                          expected, expected);
+                          expected + 1, expected + 1);
             return CheckResult::Fail(detail);
         }
+        // 1-based, like the status line's "step k / N" and the narration.
         std::snprintf(detail, sizeof(detail), "step %zu -> final pose %zu (%.3f, %.3f, %.3f)",
-                      expected, expected, static_cast<double>(relaxedPoses_[expected].position.x),
+                      expected + 1, expected + 1,
+                      static_cast<double>(relaxedPoses_[expected].position.x),
                       static_cast<double>(relaxedPoses_[expected].position.y),
                       static_cast<double>(relaxedPoses_[expected].position.z));
         return CheckResult::Pass(detail);

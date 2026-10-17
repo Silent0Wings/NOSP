@@ -4,13 +4,13 @@
 
 | Input | Value |
 |---|---|
-| dataset | `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\high_depth_complexity_v80_r32_seed1337.nospds` |
+| dataset | `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\high_depth_complexity_v80_r32_seed1337.nospds` |
 | dataset SHA-256 | `6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e` |
 | records | 80 (schema v2, CRC32 0x737E2109) |
 | scene source | file |
 | mesh SHA-256 | `8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8` |
 | triangles | 192 |
-| command | `nosp_headroom_audit --dataset C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\high_depth_complexity_v80_r32_seed1337.nospds --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\17_cross_mesh_generalization\full\03_audit\audit_high_depth_complexity --min-headroom-pct 1.000 --seed 1337` |
+| command | `nosp_headroom_audit --dataset C:\Users\silent\Github\NOSP-\playground\_cache\datasets\high_depth_complexity_v80_r32_seed1337.nospds --out C:\Users\silent\Github\NOSP-\playground\_output\17_cross_mesh_generalization\full\03_audit\audit_high_depth_complexity --min-headroom-pct 1.000 --seed 1337` |
 
 ## Verdict: LEARNABLE
 

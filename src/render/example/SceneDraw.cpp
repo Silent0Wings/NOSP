@@ -400,9 +400,12 @@ HudScaleScope::HudScaleScope(float scale) noexcept
     : active_(IsWindowReady() && std::isfinite(scale) && scale != 1.0f && scale > 0.0f) {
     if (!active_) return;
     // Flush first: vertices already batched must keep the matrix they were
-    // submitted under.
+    // submitted under. No rlMatrixMode() call here or in the destructor:
+    // rlgl (6.1-dev) rlPushMatrix redirects `currentMatrix` to its separate
+    // `transform` matrix, and rlMatrixMode(RL_MODELVIEW) would point it back
+    // at `modelview`, so the pop restored the wrong matrix and the scale
+    // leaked into the next scope (the shell HUD drew at scale^2).
     rlDrawRenderBatchActive();
-    rlMatrixMode(RL_MODELVIEW);
     rlPushMatrix();
     rlScalef(scale, scale, 1.0f);
 }
@@ -410,7 +413,6 @@ HudScaleScope::HudScaleScope(float scale) noexcept
 HudScaleScope::~HudScaleScope() {
     if (!active_) return;
     rlDrawRenderBatchActive();
-    rlMatrixMode(RL_MODELVIEW);
     rlPopMatrix();
 }
 

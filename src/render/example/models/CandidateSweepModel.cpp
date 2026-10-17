@@ -185,6 +185,12 @@ bool CandidateSweepModel::SetMesh(nosp::render::MeshData&& mesh, std::string_vie
     hits_.clear();
     arena_.Reserve(static_cast<std::uint32_t>(triangles_.size()));
 
+    // A new mesh is a new comparison: the registry counts start over.
+    registryPoseCompared_.clear();
+    registryCount_ = 0;
+    registryCompared_ = 0;
+    registryMismatches_ = 0;
+
     poseCount_ = kPoseCount;
     Reset();
 
@@ -223,6 +229,7 @@ void CandidateSweepModel::EnsurePoseEvaluated(std::size_t pose) {
     sahCost_ = eval_.sahCost;
     headroomPct_ = eval_.headroomPct;
     ComputeGuardVerdicts();
+    CompareWithRegistry();
 
     // The dataset comparison is per pose, so it accumulates as poses are visited;
     // a pose is only compared once, however often the player re-applies it.
@@ -314,6 +321,49 @@ void CandidateSweepModel::ComputeGuardVerdicts() {
             }
         }
     }
+}
+
+void CandidateSweepModel::CompareWithRegistry() {
+    // Once per pose, like the dataset comparison: re-applying a pose must not
+    // double-count it.
+    const std::size_t pose = cachedPose_;
+    if (registryPoseCompared_.size() != poseCount_) registryPoseCompared_.assign(poseCount_, 0);
+    if (pose >= registryPoseCompared_.size() || registryPoseCompared_[pose] != 0) return;
+    registryPoseCompared_[pose] = 1;
+
+    const nosp::spatial::SplitFamilyRegistry registry =
+        nosp::spatial::SplitFamilyRegistry::CreateDefault(
+            kGridSteps, static_cast<std::uint32_t>(kDepthCandidates));
+    const nosp::spatial::FamilyContext ctx{ camera_, bounds_,
+                                            std::span<const nosp::spatial::Triangle>(triangles_),
+                                            nullptr, MeshSplitter::kDefaultMinTriangleRatio };
+    std::size_t count = 0;
+    for (const auto& family : registry.Families()) count += family->CandidateCount();
+    registryCount_ = count;
+    registryCandidates_.assign(count, nosp::spatial::FamilyCandidate{});
+    std::size_t index = 0;
+    for (const auto& family : registry.Families()) {
+        const std::size_t n = family->CandidateCount();
+        family->Generate(ctx, std::span<nosp::spatial::FamilyCandidate>(
+                                  registryCandidates_.data() + index, n));
+        index += n;
+    }
+
+    // Plane i of the registry (axis family first, then view-depth) against
+    // E04's candidate i. A count mismatch counts every missing plane.
+    const std::size_t shared = std::min(count, kCandidatesPerPose);
+    for (std::size_t i = 0; i < shared; ++i) {
+        const SplitPlane mine = CandidatePlane(i);
+        const SplitPlane& theirs = registryCandidates_[i].plane;
+        ++registryCompared_;
+        if (!SameBits(mine.normal.x, theirs.normal.x) || !SameBits(mine.normal.y, theirs.normal.y) ||
+            !SameBits(mine.normal.z, theirs.normal.z) || !SameBits(mine.d, theirs.d)) {
+            ++registryMismatches_;
+        }
+    }
+    const std::size_t larger = std::max(count, kCandidatesPerPose);
+    registryMismatches_ += larger - shared;
+    registryCompared_ += larger - shared;
 }
 
 void CandidateSweepModel::RecomputeBestSeen() {
@@ -485,7 +535,8 @@ void CandidateSweepModel::Narrate(NarrationSink& out) const {
     out.FieldF("sah cost", "%.2f", static_cast<double>(sahCost_));
     out.FieldF("valid / rejected", "%zu / %zu", validCount_, rejectedCount_);
     if (BestSeenValid()) {
-        out.FieldF("best so far", "#%zu cost %s", bestSeenIndex_,
+        // 1-based, like "candidate = k / 172" (it was 0-based: "#58" was the 59th).
+        out.FieldF("best so far", "#%zu cost %s", bestSeenIndex_ + 1,
                    FormatFloat(CandidateCost(bestSeenIndex_)).c_str());
     } else {
         out.Field("best so far", "none (no finite cost yet)");
@@ -494,7 +545,9 @@ void CandidateSweepModel::Narrate(NarrationSink& out) const {
                static_cast<double>(camera_.position.y),
                static_cast<double>(camera_.position.z));
     out.FieldF("mesh triangles", "%zu", triangles_.size());
-    out.Field("unavailable", UnavailableFeature());
+    out.Field("split families", SweptFamilies());
+    out.FieldF("registry planes", "%zu compared, %zu differ", registryCompared_,
+               registryMismatches_);
     if (datasetLoaded_) {
         out.FieldF("dataset poses", "%zu / %zu reproduce", datasetPosesMatched_, poseCount_);
         out.FieldF("dataset cost poses", "%zu / %zu fully bit-equal", datasetCostMatchedPoses_,
@@ -583,7 +636,7 @@ void CandidateSweepModel::RegisterInvariants(InvariantRegistry& reg) {
                 if (argmin != bestSeenIndex_) {
                     char detail[192];
                     std::snprintf(detail, sizeof(detail), "marked #%zu, argmin is #%zu",
-                                  bestSeenIndex_, argmin);
+                                  bestSeenIndex_ + 1, argmin + 1);
                     return CheckResult::Fail(detail);
                 }
                 char detail[192];
@@ -591,8 +644,8 @@ void CandidateSweepModel::RegisterInvariants(InvariantRegistry& reg) {
                     std::snprintf(detail, sizeof(detail), "no finite cost among %zu candidates",
                                   appliedCandidates_);
                 } else {
-                    std::snprintf(detail, sizeof(detail), "best #%zu of %zu at cost %s", argmin,
-                                  appliedCandidates_, FormatFloat(best).c_str());
+                    std::snprintf(detail, sizeof(detail), "best #%zu of %zu at cost %s",
+                                  argmin + 1, appliedCandidates_, FormatFloat(best).c_str());
                 }
                 return CheckResult::Pass(detail);
             });
@@ -635,15 +688,28 @@ void CandidateSweepModel::RegisterInvariants(InvariantRegistry& reg) {
                 });
     }
 
-    reg.Add("split-family-registry is unavailable",
+    // Replaces "split-family-registry is unavailable" (2026-10-16): that check
+    // passed unconditionally, and the registry had long since landed. This one
+    // fails if any scored plane differs from the registry's default families.
+    reg.Add("candidates == split-family registry planes",
             [this]() -> CheckResult {
-                // Honest dependency statement (plan section 2 rule 5): the family
-                // registry has not landed, so no family is scored in its place.
-                (void)this;
                 char detail[192];
+                if (registryCount_ != kCandidatesPerPose) {
+                    std::snprintf(detail, sizeof(detail),
+                                  "registry default declares %zu candidates, E04 scores %zu",
+                                  registryCount_, kCandidatesPerPose);
+                    return CheckResult::Fail(detail);
+                }
+                if (registryMismatches_ != 0) {
+                    std::snprintf(detail, sizeof(detail),
+                                  "%zu of %zu planes differ from the registry's axis + "
+                                  "view_depth families",
+                                  registryMismatches_, registryCompared_);
+                    return CheckResult::Fail(detail);
+                }
                 std::snprintf(detail, sizeof(detail),
-                              "unavailable: split-family-registry; only the %zu axis + %zu "
-                              "view-depth candidates of OptimalSliceEvaluator are scored",
+                              "%zu pose(s) x %zu planes bit-identical (axis %zu + view_depth %zu)",
+                              registryCompared_ / kCandidatesPerPose, kCandidatesPerPose,
                               kAxisCandidates, kDepthCandidates);
                 return CheckResult::Pass(detail);
             });
@@ -698,7 +764,9 @@ void CandidateSweepModel::WriteSnapshotJson(std::ostream& os) const {
     os << "\"dataset_cost_matched_poses\": " << datasetCostMatchedPoses_ << ", ";
     os << "\"dataset_costs_compared\": " << datasetCostsCompared_ << ", ";
     os << "\"dataset_cost_mismatches\": " << datasetCostMismatches_ << ", ";
-    os << "\"unavailable\": \"" << UnavailableFeature() << "\"";
+    os << "\"split_families\": \"" << SweptFamilies() << "\", ";
+    os << "\"registry_planes_compared\": " << registryCompared_ << ", ";
+    os << "\"registry_plane_mismatches\": " << registryMismatches_;
     os << "}";
 }
 

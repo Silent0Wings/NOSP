@@ -121,6 +121,21 @@ if(TARGET nosp_example_framework
             VERIFY
         )
         _nosp_e01_e03_tighten(nosp_ex_fibonacci_orbit)
+        if(NOSP_BUILD_TESTS)
+            # The tour level renders its inset to a texture inside the frame;
+            # BeginTextureMode resets the matrix, so this is the path most
+            # likely to break the HUD scale. hud_scale_<target> covers level 0 only.
+            add_test(NAME hud_scale_tour_nosp_ex_fibonacci_orbit
+                COMMAND nosp_ex_fibonacci_orbit --step-level 2 --smoke 30 --window 2560x1440
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            )
+            set_tests_properties(hud_scale_tour_nosp_ex_fibonacci_orbit PROPERTIES
+                TIMEOUT 180
+                LABELS "smoke;examples"
+                PASS_REGULAR_EXPRESSION "SMOKE OK"
+                FAIL_REGULAR_EXPRESSION "HUD matrix leak"
+            )
+        endif()
     endif()
 
     if(NOSP_BUILD_TESTS AND EXISTS "${_nosp_e01_e03_tests}/test_fibonacci_orbit_model.cpp")

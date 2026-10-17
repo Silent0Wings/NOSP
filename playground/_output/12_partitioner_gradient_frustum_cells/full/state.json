@@ -1,12 +1,21 @@
 {
-  "fingerprint": "5a0e7e3ff544677c",
+  "fingerprint": "151a07b72d8732cd",
   "stages": {
     "layout_tests": {
       "outputs": {
         "layout_tests_summary": "frustum_cell_layout: 444400 checks, 0 failures"
       },
-      "seconds": 20.8,
-      "metrics": {}
+      "seconds": 31.1,
+      "metrics": {},
+      "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
+      "finished_utc": "2026-10-17T02:41:11+00:00",
+      "binaries": [
+        {
+          "path": "build/tests/nosp_frustum_cell_layout_tests.exe",
+          "sha256": "5fad35ad8251edc09b8c9e17c88d68d0d00b8bc2050c44876144067f816601cd",
+          "stage": "layout_tests"
+        }
+      ]
     },
     "collect": {
       "outputs": {
@@ -27,16 +36,34 @@
           "C_T4_S4_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S4_log"
         }
       },
-      "seconds": 6197.7,
-      "metrics": {}
+      "seconds": 3741.1,
+      "metrics": {},
+      "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
+      "finished_utc": "2026-10-17T03:43:32+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_partitioner_gradient.exe",
+          "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+          "stage": "collect"
+        }
+      ]
     },
     "tournament": {
       "outputs": {
         "tournament_json": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\03_tournament\\tournament.json",
         "tournament_md": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\03_tournament\\tournament.md"
       },
-      "seconds": 6.1,
-      "metrics": {}
+      "seconds": 9.6,
+      "metrics": {},
+      "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
+      "finished_utc": "2026-10-17T03:43:42+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_partitioner_gradient.exe",
+          "sha256": "e6c7f377f3972f40a5a0fad4bf9a66d36411f27cbf6d748541410803d195b241",
+          "stage": "tournament"
+        }
+      ]
     },
     "gate1_decision": {
       "outputs": {
@@ -45,10 +72,10 @@
           "passed": 0,
           "total": 24,
           "report": "04_gate1_decision/gate1_summary.md",
-          "detail": "rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -14.00% (best level -8.20%); W_cull: C_T2_S2_log pooled -77.16% (best level -45.06%)"
+          "detail": "at least 1 configuration x workload must satisfy bestLevelNetGainPct >= 1: 0/24 pass; rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -14.00% (best level -8.20%); W_cull: C_T2_S2_log pooled -77.16% (best level -45.06%)"
         }
       },
-      "seconds": 1.6,
+      "seconds": 4.1,
       "metrics": {
         "bestPooledNetGainPct_W_ray": -14.0011,
         "bestLevelNetGainPct_W_ray": -8.1956,
@@ -57,7 +84,10 @@
         "rowsComplete": 24,
         "rowsExpected": 24,
         "unionMissingTotal": 0
-      }
+      },
+      "code_sha256": "78409bfdfb4ae67b73dfb4d0065949dff1ee27213ec582148b26ea1ae30ca4f0",
+      "finished_utc": "2026-10-17T03:43:46+00:00",
+      "binaries": []
     }
   }
 }

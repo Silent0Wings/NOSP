@@ -2213,24 +2213,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/DatagenMain.cpp")
         ${CMAKE_CURRENT_SOURCE_DIR}/external
     )
     target_link_libraries(nosp_datagen PRIVATE raylib)
-    # Provenance: the commit the build was CONFIGURED at (bunny-ground-truth-
-    # dataset). Recorded as build_git_commit in PATH.provenance.json; it is a
-    # configure-time value, so re-run CMake after switching commits.
-    find_package(Git QUIET)
-    set(NOSP_BUILD_GIT_COMMIT "unknown")
-    if(GIT_FOUND)
-        execute_process(
-            COMMAND ${GIT_EXECUTABLE} rev-parse HEAD
-            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-            OUTPUT_VARIABLE _nosp_git_head
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-            RESULT_VARIABLE _nosp_git_rc
-            ERROR_QUIET)
-        if(_nosp_git_rc EQUAL 0 AND _nosp_git_head)
-            set(NOSP_BUILD_GIT_COMMIT "${_nosp_git_head}")
-        endif()
-    endif()
-    target_compile_definitions(nosp_datagen PRIVATE NOSP_BUILD_GIT_COMMIT="${NOSP_BUILD_GIT_COMMIT}")
+    # Provenance `build_git_commit` is read at RUN time by nosp_datagen (`git rev-parse
+    # HEAD`), never compiled in: a configure-time define changed the binary on every
+    # commit and voided the playground verdicts that record its sha256
+    # (unexplained-tool-relinks, owner decision 2026-10-17).
     if(WIN32)
         target_link_libraries(nosp_datagen PRIVATE winmm)
     endif()
