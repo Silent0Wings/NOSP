@@ -25,15 +25,19 @@
 //   * The split cost curve is a pure function of the current viewpoint, so it
 //     is cached and recomputed only when the camera, grid resolution, aspect,
 //     or jitter seed changes (see the cache-key comparison in the loop).
-//   * This TU implements its own median-split FlatBVH builder because the
-//     nosp_viewpoint_profiler_demo target does not link SplitConstrainedBuilder
-//     (or MeshSplitter); the 51 candidate forced-root trees are precomputed once
-//     at startup since they depend only on the (static) scene, not the camera.
+//   * Every tree is built by the production SplitConstrainedBuilder (binned
+//     SAH, default BuildConfig): the default tree via BuildDefaultSAH and the
+//     51 forced-root candidates via BuildWithSplit, so the curve scores the
+//     same construction every benchmark and test measures. The candidates are
+//     precomputed once at startup since they depend only on the (static)
+//     scene, not the camera.
 
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
+#include "nosp/spatial/MeshSplitter.hpp"
+#include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 
 #include "raylib.h"
@@ -79,9 +83,12 @@ using nosp::render::ModelHandle;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::DrawFrustumWireframe;
 using nosp::render::example::HandleMouseOrbit;
-using nosp::spatial::BvhNode;
+using nosp::spatial::BuildArena;
+using nosp::spatial::BuildConfig;
 using nosp::spatial::FlatBVH;
 using nosp::spatial::RayHit;
+using nosp::spatial::SplitConstrainedBuilder;
+using nosp::spatial::SplitPlane;
 using nosp::spatial::Triangle;
 
 /// Cached split-cost curve: primaryCost for each axis over the t samples,
@@ -103,33 +110,6 @@ const char* AxisName(int axis) {
 
 [[nodiscard]] Vector3 BoxCenter(const BoundingBox& b) {
     return { (b.min.x + b.max.x) * 0.5f, (b.min.y + b.max.y) * 0.5f, (b.min.z + b.max.z) * 0.5f };
-}
-
-[[nodiscard]] float AxisOffset(const BoundingBox& b, int axis, float t) {
-    const float mn = axis == 0 ? b.min.x : (axis == 1 ? b.min.y : b.min.z);
-    const float mx = axis == 0 ? b.max.x : (axis == 1 ? b.max.y : b.max.z);
-    return mn + t * (mx - mn);
-}
-
-[[nodiscard]] Vector3 Centroid(const Triangle& t) {
-    return {
-        (t.v0.x + t.v1.x + t.v2.x) * (1.0f / 3.0f),
-        (t.v0.y + t.v1.y + t.v2.y) * (1.0f / 3.0f),
-        (t.v0.z + t.v1.z + t.v2.z) * (1.0f / 3.0f),
-    };
-}
-
-[[nodiscard]] float CentroidAxis(const Vector3& c, int axis) {
-    return axis == 0 ? c.x : (axis == 1 ? c.y : c.z);
-}
-
-[[nodiscard]] int DominantAxis(const BoundingBox& b) {
-    const float dx = b.max.x - b.min.x;
-    const float dy = b.max.y - b.min.y;
-    const float dz = b.max.z - b.min.z;
-    if (dx >= dy && dx >= dz) return 0;
-    if (dy >= dz) return 1;
-    return 2;
 }
 
 void ExpandBox(BoundingBox& b, bool& seen, Vector3 v) {
@@ -157,141 +137,6 @@ void ExpandBox(BoundingBox& b, bool& seen, Vector3 v) {
     }
     return b;
 }
-
-// ---------------------------------------------------------------------------
-// FlatBVH builder (median split). This TU cannot link SplitConstrainedBuilder,
-// so it builds the kernel's preorder layout itself: every internal node stores
-// its left child's index and the right child sits at leftOrFirst + 1 (the
-// "sibling-adjacent" contract the traversal kernel relies on).
-// ---------------------------------------------------------------------------
-struct FlatBvhBuilder {
-    std::uint16_t leafSize = 4;
-    std::uint16_t maxDepth = 40;
-
-    // Scratch (capacity persists across builds; contents rewritten each build).
-    std::vector<std::uint32_t> indices;
-    std::vector<Vector3> centroids;
-    std::vector<BvhNode> nodes;
-    std::vector<std::uint32_t> primIndices;
-
-    void Prepare(std::span<const Triangle> tris) {
-        const std::size_t n = tris.size();
-        if (indices.size() < n) indices.resize(n);
-        if (centroids.size() < n) centroids.resize(n);
-        for (std::size_t i = 0; i < n; ++i) {
-            indices[i] = static_cast<std::uint32_t>(i);
-            centroids[i] = Centroid(tris[i]);
-        }
-        nodes.clear();
-        primIndices.clear();
-        if (n > 0) nodes.reserve(2 * n - 1);
-    }
-
-    [[nodiscard]] FlatBVH CopyOut() const {
-        FlatBVH out;
-        out.nodes = nodes;
-        out.primIndices = primIndices;
-        return out;
-    }
-
-    [[nodiscard]] BoundingBox RangeBounds(std::span<const Triangle> tris,
-                                          std::uint32_t first, std::uint32_t count) const {
-        BoundingBox b{};
-        bool seen = false;
-        for (std::uint32_t k = 0; k < count; ++k) {
-            const Triangle& t = tris[indices[first + k]];
-            ExpandBox(b, seen, t.v0);
-            ExpandBox(b, seen, t.v1);
-            ExpandBox(b, seen, t.v2);
-        }
-        return b;
-    }
-
-    // Object-median split by centroid along the node's dominant axis.
-    void Emit(std::span<const Triangle> tris, std::uint32_t slot,
-              std::uint32_t first, std::uint32_t count, std::uint32_t depth) {
-        const BoundingBox box = RangeBounds(tris, first, count);
-        const int axis = DominantAxis(box);
-        if (count <= leafSize || depth >= maxDepth) {
-            nodes[slot] = { box, first, static_cast<std::uint16_t>(count),
-                            static_cast<std::uint8_t>(axis), 0 };
-            return;
-        }
-
-        auto begin = indices.begin() + static_cast<std::ptrdiff_t>(first);
-        auto mid = begin + static_cast<std::ptrdiff_t>(count / 2);
-        auto end = begin + static_cast<std::ptrdiff_t>(count);
-        std::nth_element(begin, mid, end, [&](std::uint32_t a, std::uint32_t b) {
-            return CentroidAxis(centroids[a], axis) < CentroidAxis(centroids[b], axis);
-        });
-
-        const std::uint32_t leftCount = count / 2; // >= 1 because count > leafSize >= 1
-        const std::uint32_t leftSlot = static_cast<std::uint32_t>(nodes.size());
-        nodes.push_back(BvhNode{});
-        nodes.push_back(BvhNode{});
-        nodes[slot] = { box, leftSlot, 0, static_cast<std::uint8_t>(axis), 0 };
-
-        Emit(tris, leftSlot, first, leftCount, depth + 1);
-        Emit(tris, leftSlot + 1, first + leftCount, count - leftCount, depth + 1);
-    }
-
-    // Root split forced to an axis-aligned plane at offset d; children then
-    // recurse with the standard median split (only the root decision varies,
-    // mirroring BuildWithSplit's contract). A degenerate plane (one empty side)
-    // collapses to a single leaf rather than a childless internal node.
-    void EmitForcedRoot(std::span<const Triangle> tris, std::uint32_t slot,
-                        std::uint32_t first, std::uint32_t count, std::uint32_t depth,
-                        int axis, float d) {
-        const BoundingBox box = RangeBounds(tris, first, count);
-        const int domAxis = DominantAxis(box);
-        if (count <= leafSize || depth >= maxDepth) {
-            nodes[slot] = { box, first, static_cast<std::uint16_t>(count),
-                            static_cast<std::uint8_t>(domAxis), 0 };
-            return;
-        }
-
-        auto begin = indices.begin() + static_cast<std::ptrdiff_t>(first);
-        auto end = begin + static_cast<std::ptrdiff_t>(count);
-        auto mid = std::partition(begin, end, [&](std::uint32_t idx) {
-            return CentroidAxis(centroids[idx], axis) < d;
-        });
-        const std::uint32_t leftCount = static_cast<std::uint32_t>(mid - begin);
-
-        if (leftCount == 0 || leftCount == count) {
-            nodes[slot] = { box, first, static_cast<std::uint16_t>(count),
-                            static_cast<std::uint8_t>(domAxis), 0 };
-            return;
-        }
-
-        const std::uint32_t leftSlot = static_cast<std::uint32_t>(nodes.size());
-        nodes.push_back(BvhNode{});
-        nodes.push_back(BvhNode{});
-        nodes[slot] = { box, leftSlot, 0, static_cast<std::uint8_t>(axis), 0 };
-
-        Emit(tris, leftSlot, first, leftCount, depth + 1);
-        Emit(tris, leftSlot + 1, first + leftCount, count - leftCount, depth + 1);
-    }
-
-    [[nodiscard]] FlatBVH Build(std::span<const Triangle> tris) {
-        Prepare(tris);
-        if (!tris.empty()) {
-            nodes.push_back(BvhNode{});
-            Emit(tris, 0, 0, static_cast<std::uint32_t>(tris.size()), 0);
-        }
-        primIndices.assign(indices.begin(), indices.begin() + static_cast<std::ptrdiff_t>(tris.size()));
-        return CopyOut();
-    }
-
-    [[nodiscard]] FlatBVH BuildForcedRoot(std::span<const Triangle> tris, int axis, float d) {
-        Prepare(tris);
-        if (!tris.empty()) {
-            nodes.push_back(BvhNode{});
-            EmitForcedRoot(tris, 0, 0, static_cast<std::uint32_t>(tris.size()), 0, axis, d);
-        }
-        primIndices.assign(indices.begin(), indices.begin() + static_cast<std::ptrdiff_t>(tris.size()));
-        return CopyOut();
-    }
-};
 
 // ---------------------------------------------------------------------------
 // Rendering helpers (raylib draw calls; each guards on IsWindowReady()).
@@ -581,13 +426,15 @@ int main(int argc, char** argv) {
 
     // Build the default BVH plus the 51 forced-root candidates once. These
     // depend only on the static scene, so no rebuild is needed per frame.
-    FlatBvhBuilder builder;
-    const FlatBVH defaultBvh = builder.Build(tris);
+    const BuildConfig buildCfg{};
+    BuildArena arena;
+    const FlatBVH defaultBvh = SplitConstrainedBuilder::BuildDefaultSAH(tris, buildCfg, arena);
 
     std::array<std::array<FlatBVH, kCurveSamples>, 3> candidates;
     for (int axis = 0; axis < 3; ++axis) {
         for (int s = 0; s < kCurveSamples; ++s) {
-            candidates[axis][s] = builder.BuildForcedRoot(tris, axis, AxisOffset(sceneBounds, axis, SampleT(s)));
+            const SplitPlane plane = SplitPlane::AxisAligned(axis, sceneBounds, SampleT(s));
+            candidates[axis][s] = SplitConstrainedBuilder::BuildWithSplit(tris, plane, buildCfg, arena);
         }
     }
 

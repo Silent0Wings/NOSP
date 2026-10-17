@@ -34,6 +34,11 @@ struct HotReloadTelemetry {
 /// in the background, and atomically swaps pointers at frame boundaries.
 class ModelHotReload {
 public:
+    /// Runs on the watcher thread. It should validate the model (e.g. the strict
+    /// CreateModel*Bridge factories) AND run one warm-up inference: an ORT session's
+    /// first Run does its lazy setup, which otherwise lands on the frame that first
+    /// uses the swapped-in model (measured 2026-10-16, Model 2 LUT, 2 ms frames:
+    /// unwarmed swap frames reached 3.0-4.3 ms; warmed, 30 / 30 runs stayed <= 2.59 ms).
     using BridgeFactory = std::function<std::shared_ptr<OnnxRuntimeBridge>(const std::filesystem::path&)>;
 
     explicit ModelHotReload(BridgeFactory factory = nullptr);
@@ -76,13 +81,22 @@ private:
     std::atomic<bool> manualTrigger_{ false };
 
     std::shared_ptr<OnnxRuntimeBridge> candidateBridge_;
+    /// The bridge a swap replaced: the frame thread only moves it here and the
+    /// watcher thread releases it on its next poll, so session destruction never
+    /// lands on a frame. (Not the measured hitch -- that was the new session's first
+    /// Run; see BridgeFactory.)
+    std::shared_ptr<OnnxRuntimeBridge> retiredBridge_;
     mutable std::mutex bridgeMutex_;
 
     // Change key = (size, mtime): mtime alone misses timestamp-preserving
     // rewrites (shutil.copy2, `cp -p`, robocopy). Residual, accepted as Bounded:
     // a rewrite with identical size AND identical mtime but different bytes
     // (heuristic-cache-validity-audit; TriggerReloadNow() covers it).
-    std::filesystem::file_time_type lastWriteTime_{};
+    // The mtime is read at the filesystem's native precision (100 ns on
+    // Windows via GetFileAttributesExW): MinGW's std::filesystem::last_write_time
+    // reports whole seconds, which missed same-size rewrites within one second
+    // (hot-reload-second-swap-missed, 2026-10-16).
+    std::uint64_t lastWriteStamp_ = 0;
     std::uintmax_t lastFileSize_ = 0;
     HotReloadTelemetry telemetry_;
     mutable std::mutex telemetryMutex_;

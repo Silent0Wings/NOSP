@@ -29,7 +29,7 @@
 // counted slab traversal (namespace local_bvh) undercounted box tests ~20x by
 // skipping subtrees during stack traversal, producing a misleading +11.6% figure.
 // The true production traversal reduction is measured on the real Stanford Bunny
-// (48 poses) in tests/spatial/test_bunny_view_depth_headroom.cpp (-4.13% in
+// (48 poses) in tests/spatial/test_bunny_view_depth_headroom.cpp (headline figure in
 // .ignore/benchmark_results/bunny_view_depth_headroom.md).
 //
 // Harness: own main(), CHECK macro, g_checks/g_failures counters, exit 0/1 —

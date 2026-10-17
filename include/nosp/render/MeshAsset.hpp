@@ -17,6 +17,7 @@
 // retraining a model on the wrong mesh.
 
 #include "nosp/Core.hpp"
+#include "nosp/render/ScaleAwareEpsilons.hpp"
 #include "nosp/spatial/TraversalKernel.hpp" // Triangle
 
 #include <cstddef>
@@ -181,22 +182,8 @@ struct MeshNormalization {
 // Scale-aware epsilons
 // ---------------------------------------------------------------------------
 
-/// Tolerances derived from a mesh's bounding-sphere radius, so a 0.125-radius
-/// scan and a unit-scale scene get proportionally correct constants instead of
-/// one absolute set that is wrong for at least one of them.
-struct ScaleAwareEpsilons {
-    float radius = 1.0f;              ///< Radius the epsilons were derived from
-    float nearPlane = 0.0f;           ///< Camera near plane
-    float rayEpsilon = 0.0f;          ///< Self-intersection / shadow-ray offset
-    float degenerateBoxExtent = 0.0f; ///< Boxes thinner than this are degenerate
-    float distanceEpsilon = 0.0f;     ///< Distance comparison tolerance
-};
-
-/// Derive the epsilons from \p boundingSphereRadius.
-/// A radius that is not finite or not positive yields the unit-scale fallback
-/// set rather than zeros or NaNs -- a caller that computed a radius from an
-/// empty mesh must still get usable tolerances.
-[[nodiscard]] ScaleAwareEpsilons MakeScaleAwareEpsilons(float boundingSphereRadius) noexcept;
+// ScaleAwareEpsilons / MakeScaleAwareEpsilons live in the raylib-free
+// nosp/render/ScaleAwareEpsilons.hpp (included above) so spatial code can use them.
 
 // ---------------------------------------------------------------------------
 // CPU triangle soup from a raylib Mesh

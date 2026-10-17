@@ -184,7 +184,7 @@ inline DemoScene BuildBunnyInstanceScene(const nosp::benchmark::SceneSpec& spec,
 /// A built camera path: one `Camera3D` per frame plus its near/far planes.
 struct CameraPath {
     std::vector<Camera3D> cameras; ///< one pose per frame; empty when the scene is empty
-    float nearPlane = 0.1f;        ///< derived: 0.01 * scene bounding radius
+    float nearPlane = 0.1f;        ///< derived: MakeScaleAwareEpsilons(scene radius).nearPlane
     float farPlane = 1000.0f;      ///< derived: 2 * scene bounding radius
     const char* name = "orbit";    ///< stable identifier for reports and the HUD
 };
@@ -364,7 +364,7 @@ inline constexpr std::uint64_t kPanClusterSeed = 20261007u; ///< fixed seed: the
 
     float radius = SceneBoundingRadius(scene.sceneBounds);
     if (!(radius > 0.0f) || !std::isfinite(radius)) radius = 1.0f;
-    path.nearPlane = 0.01f * radius;
+    path.nearPlane = nosp::render::MakeScaleAwareEpsilons(radius).nearPlane; // 1% of R
     path.farPlane = 2.0f * radius;
 
     const std::vector<Vector3> centres = detail::InstanceCentres(scene);
@@ -438,7 +438,7 @@ inline constexpr std::uint64_t kPanClusterSeed = 20261007u; ///< fixed seed: the
 
     float radius = SceneBoundingRadius(scene.sceneBounds);
     if (!(radius > 0.0f) || !std::isfinite(radius)) radius = 1.0f;
-    path.nearPlane = 0.01f * radius;
+    path.nearPlane = nosp::render::MakeScaleAwareEpsilons(radius).nearPlane; // 1% of R
     path.farPlane = 2.0f * radius;
 
     const std::vector<Vector3> centres = detail::InstanceCentres(scene);

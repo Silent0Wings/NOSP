@@ -1,0 +1,16 @@
+{
+  "fingerprint": "9db4ebac6e6eb6f8",
+  "stages": {
+    "datagen": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\depthplane_lv2_v1000_r64_seed1337_maxD3_shells0.4-0.6-1-2-4-8.nospdp",
+        "dataset_tag": "depthplane_lv2_v1000_r64_seed1337_maxD3_shells0.4-0.6-1-2-4-8"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "103c839f13ad045565151253c73e6f386d8c7fe944fcff82a0341a43fe327c15",
+      "finished_utc": "2026-10-16T20:28:02+00:00",
+      "binaries": []
+    }
+  }
+}

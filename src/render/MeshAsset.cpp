@@ -35,14 +35,6 @@ namespace {
 
 namespace fs = std::filesystem;
 
-/// Scale-aware epsilon policy. Each ratio is named so the choice is reviewable
-/// rather than a literal buried in an expression. All are relative to the mesh's
-/// bounding-sphere radius, which is what makes them correct for both the bunny
-/// (R ~ 0.125) and a unit-scale scene with one set of numbers.
-constexpr float kNearPlaneRatio = 1.0e-2f;       ///< Camera near plane: 1% of R
-constexpr float kRayEpsilonRatio = 1.0e-4f;      ///< Self-intersection offset
-constexpr float kDegenerateBoxRatio = 1.0e-6f;   ///< Thin-box threshold
-constexpr float kDistanceEpsilonRatio = 1.0e-5f; ///< Distance comparison tolerance
 
 /// Upper bound on one face's corner count. Guards a malformed `f` record with
 /// thousands of tokens from growing the corner buffer without limit; a face
@@ -389,20 +381,7 @@ MeshNormalization NormalizeToUnitSphere(MeshData& mesh) {
 // Scale-aware epsilons
 // ---------------------------------------------------------------------------
 
-ScaleAwareEpsilons MakeScaleAwareEpsilons(float boundingSphereRadius) noexcept {
-    const float radius =
-        (std::isfinite(boundingSphereRadius) && boundingSphereRadius > 0.0f)
-            ? boundingSphereRadius
-            : 1.0f; // unit-scale fallback: callers always get usable tolerances
-
-    ScaleAwareEpsilons eps{};
-    eps.radius = radius;
-    eps.nearPlane = radius * kNearPlaneRatio;
-    eps.rayEpsilon = radius * kRayEpsilonRatio;
-    eps.degenerateBoxExtent = radius * kDegenerateBoxRatio;
-    eps.distanceEpsilon = radius * kDistanceEpsilonRatio;
-    return eps;
-}
+// MakeScaleAwareEpsilons is header-inline: nosp/render/ScaleAwareEpsilons.hpp.
 
 // ---------------------------------------------------------------------------
 // CPU triangle soup from a raylib Mesh

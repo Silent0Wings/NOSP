@@ -1,5 +1,6 @@
 #include "nosp/spatial/TinyBVHIndex.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "tinybvh/tiny_bvh.h" // interface only: proves which library is linked
 
 #include <algorithm>
 #include <cmath>
@@ -136,12 +137,63 @@ void TestEmptyScene() {
 
 } // namespace
 
+// tinybvh-backend (2026-10-16): the adapter must run on the REAL jbikker/tinybvh
+// (external/tinybvh/VENDOR.md), not the 243-line stand-in that sat in its place
+// until 2026-10-16 -- the stand-in defined no TINY_BVH_VERSION_* macros.
+void TestRealLibraryAndDegenerateScenes() {
+#if defined(TINY_BVH_VERSION_MAJOR) && defined(TINY_BVH_VERSION_MINOR)
+    CHECK(TINY_BVH_VERSION_MAJOR == 1 && TINY_BVH_VERSION_MINOR == 9);
+#else
+    CHECK(false && "tinybvh/tiny_bvh.h is not jbikker/tinybvh (no TINY_BVH_VERSION_* macros)");
+#endif
+    auto parity = [](const std::vector<BoundingBox>& boxes, std::uint32_t seed) {
+        BruteForceIndex oracle;
+        oracle.Build(boxes);
+        TinyBVHIndex idx;
+        idx.Build(boxes);
+        std::mt19937 rng(seed);
+        std::uniform_real_distribution<float> c(-12.0f, 12.0f), e(1.0f, 15.0f);
+        std::vector<std::size_t> a, b;
+        int mismatches = 0;
+        for (int i = 0; i < 200; ++i) {
+            const Frustum f = MakeBoxFrustum(Vector3{ c(rng), c(rng), c(rng) }, e(rng));
+            oracle.Query(f, a);
+            idx.Query(f, b);
+            if (a != b) ++mismatches;
+        }
+        return mismatches;
+    };
+    // 300 zero-extent points, a single box, and 40 identical boxes.
+    std::mt19937 rng(4242u);
+    std::uniform_real_distribution<float> u(-10.0f, 10.0f);
+    std::vector<BoundingBox> points(300);
+    for (auto& b : points) {
+        b.min = Vector3{ u(rng), u(rng), u(rng) };
+        b.max = b.min;
+    }
+    const std::vector<BoundingBox> single{ BoundingBox{ Vector3{ -1, -1, -1 }, Vector3{ 1, 1, 1 } } };
+    const std::vector<BoundingBox> same(40, BoundingBox{ Vector3{ 2, 2, 2 }, Vector3{ 3, 3, 3 } });
+    const int pm = parity(points, 11), sm = parity(single, 12), dm = parity(same, 13);
+    CHECK(pm == 0);
+    CHECK(sm == 0);
+    CHECK(dm == 0);
+    std::printf("real-library: tinybvh %d.%d; degenerate parity mismatches: points %d, single %d, identical %d "
+                "(200 frusta each) (%s)\n",
+#if defined(TINY_BVH_VERSION_MAJOR)
+                TINY_BVH_VERSION_MAJOR, TINY_BVH_VERSION_MINOR,
+#else
+                -1, -1,
+#endif
+                pm, sm, dm, (pm == 0 && sm == 0 && dm == 0) ? "PASS" : "FAIL");
+}
+
 int main() {
     std::printf("Running nosp tinybvh index unit tests...\n");
 
     TestOracleParity();
     TestDynamicUpdate();
     TestEmptyScene();
+    TestRealLibraryAndDegenerateScenes();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

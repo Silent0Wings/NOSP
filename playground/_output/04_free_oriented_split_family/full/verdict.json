@@ -14,16 +14,16 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
   "report": null,
   "detail": "stopped early: G1: mean free-oriented headroom 0.969 % < 1.0 %; nothing to learn",
-  "finished_utc": "2026-10-16T15:34:38+00:00",
+  "finished_utc": "2026-10-16T19:53:02+00:00",
   "provenance": {
     "flow_sha256": "24625777c3b3fff7614b7684e8056736fae81de579e3cbccb68cb662b279b4aa",
     "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
-    "git_commit": "7450a7e5d891d153d12fcbf072e82be1e078ca8c",
+    "git_commit": "25b2785c4c50dfd5a1b3ecfef1b08f4fc01af47d",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "2c3b92b400e192744d53ee919d615aea3ae09d9b3ac3ca9c3a6429ad7c150bb3",
+        "sha256": "003dc964805419efef38657f356ff5b55bb855e89c414fe9507c5ee5be93d720",
         "stage": "ordering_residual"
       }
     ],
@@ -38,19 +38,19 @@
         "name": "ordering_residual",
         "status": "ran",
         "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-        "finished_utc": "2026-10-16T15:34:38+00:00"
+        "finished_utc": "2026-10-16T19:53:02+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
         "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-        "finished_utc": "2026-10-16T15:34:38+00:00"
+        "finished_utc": "2026-10-16T19:53:02+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
         "code_sha256": "cc249daea01ac31a21bf36c7b85da9f08728fe8fca42e78bbed63b342f22c328",
-        "finished_utc": "2026-10-16T15:34:38+00:00"
+        "finished_utc": "2026-10-16T19:53:02+00:00"
       }
     ],
     "gate_spec": {

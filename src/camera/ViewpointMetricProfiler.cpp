@@ -182,6 +182,12 @@ double BoxSurfaceArea(const BoundingBox& box) {
     return 2.0 * (dx * dy + dy * dz + dz * dx);
 }
 
+// FROZEN collection constant (owner decision 2026-10-16, scale-aware-epsilons-unwired):
+// ray origins sit on this plane, so it is part of every recorded dataset. The
+// scale-aware value (1% of R = 0.00125 on the bunny) was measured on the 240-view
+// bunny set: 503 of 29040 cost entries change by <= 0.26 %, no bestAxis / bestT /
+// view-depth label changes, but every dataset and verdict loses byte identity.
+// Do not replace it with MakeScaleAwareEpsilons without regenerating the datasets.
 constexpr double kNearPlane = 0.01;
 constexpr double kFarPlane  = 1000.0;
 

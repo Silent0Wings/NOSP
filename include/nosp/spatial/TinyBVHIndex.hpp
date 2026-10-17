@@ -21,10 +21,11 @@ struct TinyBVHState;
 /// SpatialIndex adapter wrapping tinybvh (Jacco Bikker's binned-SAH BVH).
 ///
 /// Features:
-/// - High-performance binned SAH construction with configurable bin counts and leaf limits.
+/// - jbikker/tinybvh 1.9.0 (vendored: external/tinybvh/VENDOR.md) BuildAABB binned SAH, compile-time
+///   BVHBINS bins; the PartitionConfig bucket / bin values are accepted but not mapped.
 /// - Iterative stack-based frustum query traversing node bounding volumes.
 /// - Zero dynamic allocations in Query() hot paths via pre-allocated traversal scratch and stamps.
-/// - 100% mathematical oracle parity with BruteForceIndex.
+/// - Oracle parity with BruteForceIndex is asserted by CTest `tinybvh_index`.
 class TinyBVHIndex final : public SpatialIndex {
 public:
     TinyBVHIndex();

@@ -494,6 +494,12 @@ if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/B
         ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src
     )
     target_link_libraries(nosp_benchmark PRIVATE benchmark::benchmark raylib)
+    if(NOSP_BUILD_TESTS)
+        # performance-acceptance-gate `measured-inputs`: the gate refuses unmeasured / tampered inputs.
+        add_test(NAME gate_inputs_refusal
+            COMMAND "${CMAKE_COMMAND}" "-DBENCH=$<TARGET_FILE:nosp_benchmark>" "-DOUT=${CMAKE_BINARY_DIR}/gate_inputs_test"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmark/gate_inputs.cmake")
+    endif()
     if(NOSP_HAVE_ONNXRUNTIME)
         target_link_libraries(nosp_benchmark PRIVATE onnxruntime)
         target_compile_definitions(nosp_benchmark PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
@@ -1607,6 +1613,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/camera/ViewpointProfilerDemo.cpp")
             src/camera/ViewpointProfilerDemo.cpp
             src/camera/OrbitRig.cpp
             src/camera/ViewpointMetricProfiler.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
             src/spatial/TraversalKernel.cpp
     )
 endif()
@@ -1794,6 +1802,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/TinyBVHDemo.cpp")
         SOURCES
             src/spatial/TinyBVHDemo.cpp
             src/spatial/TinyBVHIndex.cpp
+            src/spatial/TinyBVHImpl.cpp
             src/spatial/BruteForceIndex.cpp
             src/spatial/PartitionConfigSchema.cpp
     )
@@ -2030,6 +2039,31 @@ target_link_libraries(nosp_pred_eval PRIVATE raylib)
 
 # runtime-inference-replay-runner: the runtime loop (refit gate -> cache ->
 # inference -> stabilizer -> rebuild) with a real model on scripted paths.
+# online-retraining-trigger (plan Stage 3 Item 3): end-to-end drift -> shard ->
+# real trainer -> hot reload -> recovery driver. Run by hand (minutes, Python).
+if(NOSP_HAVE_ONNXRUNTIME)
+    add_executable(nosp_retrain_e2e src/tools/RetrainE2EMain.cpp ${NOSP_CORE_SOURCES})
+    target_include_directories(nosp_retrain_e2e PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_retrain_e2e SYSTEM PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Indexicon-Spatial-Library-main/indexes
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/single_include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/bvh/src)
+    target_link_libraries(nosp_retrain_e2e PRIVATE raylib onnxruntime)
+    target_compile_definitions(nosp_retrain_e2e PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+    if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
+        # The Done-when as a test: ~65 s measured (base dataset + 2 trainings).
+        add_test(NAME retrain_e2e
+            COMMAND "${CMAKE_COMMAND}" "-DPY=${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+                    "-DE2E=$<TARGET_FILE:nosp_retrain_e2e>" "-DDATAGEN=$<TARGET_FILE:nosp_datagen>"
+                    "-DREPO=${CMAKE_CURRENT_SOURCE_DIR}" "-DOUT=${CMAKE_BINARY_DIR}/retrain_e2e"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/retrain_e2e.cmake")
+        set_tests_properties(retrain_e2e PROPERTIES TIMEOUT 600 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    endif()
+endif()
+
 add_executable(nosp_runtime_replay src/tools/RuntimeReplayMain.cpp src/tools/RuntimeReplayVisual.cpp ${NOSP_CORE_SOURCES})
 target_include_directories(nosp_runtime_replay PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(nosp_runtime_replay SYSTEM PRIVATE
@@ -2057,11 +2091,44 @@ set_tests_properties(runtime_replay_visual_smoke PROPERTIES LABELS "smoke" TIMEO
 
 # collection-flow-viewer `replay-and-verify-all`: re-evaluate a .nospds from
 # its provenance and compare every record byte for byte.
+# online-retraining-trigger `drift-metric`: brute-force re-scoring of live views
+# on a worker thread (the collector's oracle + nosp_pred_eval's fixed-plane score).
+if(NOSP_BUILD_TESTS)
+    add_executable(nosp_live_view_rescorer_tests tests/spatial/test_live_view_rescorer.cpp
+                   src/spatial/LiveViewRescorer.cpp ${_nosp_pred_eval_sources} ${NOSP_MESH_ASSET_SOURCES})
+    target_include_directories(nosp_live_view_rescorer_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_live_view_rescorer_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_live_view_rescorer_tests PRIVATE raylib)
+    set_target_properties(nosp_live_view_rescorer_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/tests")
+    add_test(NAME live_view_rescorer COMMAND nosp_live_view_rescorer_tests)
+    set_tests_properties(live_view_rescorer PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
+# tinybvh-backend `sbvh-ray-cost-baseline`: vendored jbikker/tinybvh (binned SAH
+# and SBVH) vs the project's SAH builder, all traced by the project's kernel.
+add_executable(nosp_tinybvh_compare src/tools/TinyBvhCompareMain.cpp src/spatial/TinyBVHFlat.cpp
+               src/spatial/TinyBVHImpl.cpp ${_nosp_pred_eval_sources} ${NOSP_MESH_ASSET_SOURCES})
+target_include_directories(nosp_tinybvh_compare PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_tinybvh_compare SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_tinybvh_compare PRIVATE raylib)
+if(NOSP_BUILD_TESTS)
+    add_test(NAME tinybvh_compare_smoke COMMAND nosp_tinybvh_compare --views 4 --rays 16)
+    set_tests_properties(tinybvh_compare_smoke PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
 add_executable(nosp_dataset_verify src/tools/DatasetVerifyMain.cpp src/spatial/DatasetVerifier.cpp
                src/spatial/BatchDataCollector.cpp ${_nosp_pred_eval_sources})
 target_include_directories(nosp_dataset_verify PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(nosp_dataset_verify SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
 target_link_libraries(nosp_dataset_verify PRIVATE raylib)
+# split-family-registry (re-scoped 2026-10-16): collected datasets on the bunny and
+# both contrasting meshes re-evaluate byte for byte (families 0 / 1 reproduce).
+add_test(NAME three_mesh_reproduce
+    COMMAND "${CMAKE_COMMAND}" "-DDATAGEN=$<TARGET_FILE:nosp_datagen>" "-DVERIFY=$<TARGET_FILE:nosp_dataset_verify>"
+            "-DOUT=${CMAKE_BINARY_DIR}/three_mesh" "-DREPO=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/three_mesh_reproduce.cmake")
+set_tests_properties(three_mesh_reproduce PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
 # collection-flow-viewer: replay viewer of a collected .nospds (window-free
 # model in src/spatial/CollectionViewer.cpp; --verify-all headless).
@@ -2940,7 +3007,63 @@ if(NOSP_BUILD_TESTS)
             target_compile_definitions(nosp_model_hot_reload_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
         endif()
         add_test(NAME model_hot_reload COMMAND nosp_model_hot_reload_tests)
+        # The frame-time Done-when (no frame > 2x median) is a wall-clock bound:
+        # asserted only in the serial perf registration.
+        nosp_add_perf_test(model_hot_reload nosp_model_hot_reload_tests)
+        set_tests_properties(model_hot_reload_perf PROPERTIES SKIP_RETURN_CODE 77)
         nosp_register_onnx_test(model_hot_reload nosp_model_hot_reload_tests)
+    endif()
+    # online-retraining-trigger (plan Stage 3 Item 1): non-blocking child launcher;
+    # the test re-runs its own executable as the child (no external tools).
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_process_launcher.cpp")
+        add_executable(nosp_process_launcher_tests
+            tests/neural/test_process_launcher.cpp
+            src/neural/ProcessLauncher.cpp
+        )
+        target_include_directories(nosp_process_launcher_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        add_test(NAME process_launcher COMMAND nosp_process_launcher_tests)
+        nosp_add_perf_test(process_launcher nosp_process_launcher_tests)
+    endif()
+    # online-retraining-trigger (plan Stage 3 Item 2): drift statistic + hysteresis.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_drift_monitor.cpp")
+        add_executable(nosp_drift_monitor_tests tests/neural/test_drift_monitor.cpp)
+        target_include_directories(nosp_drift_monitor_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        add_test(NAME drift_monitor COMMAND nosp_drift_monitor_tests)
+    endif()
+    # online-retraining-trigger (plan Stage 2 Item 2): buffered live poses ->
+    # nosp_datagen --poses shard -> nosp_dataset_verify, all via ProcessLauncher.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_retrain_shard.cpp"
+       AND TARGET nosp_datagen AND TARGET nosp_dataset_verify)
+        add_executable(nosp_retrain_shard_tests
+            tests/neural/test_retrain_shard.cpp
+            src/neural/RetrainShard.cpp
+            src/neural/ProcessLauncher.cpp
+            src/spatial/DatasetProvenance.cpp
+            src/camera/OrbitRig.cpp
+        )
+        target_include_directories(nosp_retrain_shard_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_retrain_shard_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_retrain_shard_tests PRIVATE raylib)
+        add_dependencies(nosp_retrain_shard_tests nosp_datagen nosp_dataset_verify)
+        add_test(NAME retrain_shard
+            COMMAND nosp_retrain_shard_tests $<TARGET_FILE:nosp_datagen> $<TARGET_FILE:nosp_dataset_verify>)
+    endif()
+    # online-retraining-trigger (plan Stage 2 Items 1-3): coordinator state machine
+    # with fake datagen / trainer children (the test exe itself).
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_retrain_coordinator.cpp")
+        add_executable(nosp_retrain_coordinator_tests
+            tests/neural/test_retrain_coordinator.cpp
+            src/neural/RetrainCoordinator.cpp
+            src/neural/RetrainShard.cpp
+            src/neural/ProcessLauncher.cpp
+            src/spatial/DatasetProvenance.cpp
+        )
+        target_include_directories(nosp_retrain_coordinator_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_retrain_coordinator_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+        target_link_libraries(nosp_retrain_coordinator_tests PRIVATE raylib)
+        add_test(NAME retrain_coordinator COMMAND nosp_retrain_coordinator_tests)
     endif()
 
 
@@ -3068,6 +3191,7 @@ if(NOSP_BUILD_TESTS)
         add_executable(nosp_tinybvh_index_tests
             tests/spatial/test_tinybvh_index.cpp
             src/spatial/TinyBVHIndex.cpp
+            src/spatial/TinyBVHImpl.cpp
             src/spatial/BruteForceIndex.cpp
         )
         target_include_directories(nosp_tinybvh_index_tests PRIVATE

@@ -220,8 +220,14 @@ void TestDegenerateIsInfAndCounted() {
 }
 
 // ----------------------------------------------------------------------------
-// HTP 5: axis_family_bit_identical_to_v2 & view_depth_family_bit_identical
-// Complete bit-identity regression gate against canonical bunny and synthetic clusters.
+// HTP 5 (RE-SCOPED 2026-10-16, split-family-registry-three-mesh-parity-unevidenced):
+// SELF-CONSISTENCY, not legacy parity. Since the registry refactor,
+// EvaluateViewpointWithCachedRays fills costVector FROM the axis family's costs
+// (and the view-depth vector from family 1), so this checks that the evaluator's
+// result fields equal its family results -- it cannot detect a change in what the
+// families compute. The reproduction evidence the owner chose instead is CTest
+// `three_mesh_reproduce`: collected datasets on the bunny and both contrasting
+// meshes re-evaluate byte for byte through nosp_dataset_verify.
 // ----------------------------------------------------------------------------
 void TestParityBitIdenticalToLegacy() {
     render::MeshLoadResult loaded = render::LoadBunnyMesh();
@@ -281,7 +287,8 @@ void TestParityBitIdenticalToLegacy() {
         CHECK(depthFam.headroomPct == res.viewDepthHeadroomPct);
     }
 
-    std::printf("test_parity_bit_identical_to_legacy: 100%% bit-identity across %zu bunny poses (PASS)\n", poses.size());
+    std::printf("test_family_result_self_consistency: evaluator fields == family results on %zu bunny poses "
+                "(PASS; self-consistency, see three_mesh_reproduce for reproduction)\n", poses.size());
 }
 
 // ----------------------------------------------------------------------------

@@ -669,6 +669,36 @@ void TestCliSmoke() {
 
     Cleanup(out); Cleanup(outBad);
 
+    // datagen-check-mesh-regression-gate (mesh-asset-pipeline Done-when):
+    // `--check-mesh` loads the bunny and reports its counts and bounds with no
+    // window and no --out. Canonical values recorded from
+    // `build/bin/nosp_datagen.exe --check-mesh` on 2026-10-16 (external/3d/bunny.obj.txt).
+    const fs::path meshLog = TempPath("nosp_bdc_t7_check_mesh.txt");
+    RemoveQuiet(meshLog);
+    const int rcMesh = std::system(shellCmd(quote(exe.string()) + " --check-mesh > " +
+                                            quote(meshLog.string())).c_str());
+    std::string meshOut;
+    {
+        std::ifstream in(meshLog, std::ios::binary);
+        meshOut.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    }
+    auto hasLine = [&](const char* line) {
+        const bool found = meshOut.find(line) != std::string::npos;
+        if (!found) std::fprintf(stderr, "check-mesh: missing line \"%s\" in:\n%s\n", line, meshOut.c_str());
+        return found;
+    };
+    CHECK(rcMesh == 0);
+    CHECK(hasLine("vertices      2503"));
+    CHECK(hasLine("triangles     4968"));
+    CHECK(hasLine("rejectedFaces 0"));
+    CHECK(hasLine("aabb min      (-0.094380, 0.033310, -0.061679)"));
+    CHECK(hasLine("aabb max      (0.060779, 0.186996, 0.058715)"));
+    CHECK(hasLine("aabb center   (-0.016801, 0.110153, -0.001482)"));
+    CHECK(hasLine("radius        0.124688"));
+    CHECK(hasLine("window        none (headless)"));
+    std::printf("check-mesh: exit=%d, bunny counts / bounds / headless asserted (PASS)\n", rcMesh);
+    RemoveQuiet(meshLog);
+
     // --- datagen_missing_mesh_exits_2 (HTP N) --------------------------------
     {
         const fs::path outMissing = TempPath("nosp_bdc_t7_missing.nospds");

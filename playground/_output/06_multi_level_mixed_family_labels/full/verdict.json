@@ -23,36 +23,41 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
   "report": "10_summary/gate_summary.md",
   "detail": "every seed x split must satisfy meanEta >= 0.85: 0/6 pass; model not cheaper than the best fixed tree",
-  "finished_utc": "2026-10-16T14:30:55+00:00",
+  "finished_utc": "2026-10-16T20:21:50+00:00",
   "provenance": {
     "flow_sha256": "c16d21e9bbd53f192f75284a742ad3cba6d6b7722e82a4ab8182fb26b73728ce",
     "shared_sha256": "016d0b535ce981703fcf000138fd33a066de67b033e68aad534fee83426caf2c",
-    "git_commit": "7450a7e5d891d153d12fcbf072e82be1e078ca8c",
+    "git_commit": "25b2785c4c50dfd5a1b3ecfef1b08f4fc01af47d",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "b2979d87d36a7686ab4fd7b62257d9810cf20d920f4fc056ee40926f08a2ab9c",
+        "sha256": "003dc964805419efef38657f356ff5b55bb855e89c414fe9507c5ee5be93d720",
         "stage": "audit"
       },
       {
         "path": "build/bin/nosp_hier_datagen.exe",
-        "sha256": "7f066e0e518eba572bd147be84cecbc8c8d5753bf195c1c96b46fe7cc3ba69cd",
+        "sha256": "4511dcc7cb946e0f252298e2839a9d0c5ddafbd5eb1da4b330aa76ffb24ae712",
+        "stage": "crosscheck_08"
+      },
+      {
+        "path": "build/bin/nosp_depthplane_datagen.exe",
+        "sha256": "ad82c02d111d2c55df39ec6f1cf9b2f31100e4e098b4e858a2db21abe2bb4175",
         "stage": "crosscheck_08"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "b2979d87d36a7686ab4fd7b62257d9810cf20d920f4fc056ee40926f08a2ab9c",
+        "sha256": "003dc964805419efef38657f356ff5b55bb855e89c414fe9507c5ee5be93d720",
         "stage": "crosscheck_08"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "b2979d87d36a7686ab4fd7b62257d9810cf20d920f4fc056ee40926f08a2ab9c",
+        "sha256": "003dc964805419efef38657f356ff5b55bb855e89c414fe9507c5ee5be93d720",
         "stage": "eval"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "b2979d87d36a7686ab4fd7b62257d9810cf20d920f4fc056ee40926f08a2ab9c",
+        "sha256": "003dc964805419efef38657f356ff5b55bb855e89c414fe9507c5ee5be93d720",
         "stage": "baselines"
       }
     ],
@@ -71,51 +76,51 @@
       },
       {
         "name": "audit",
-        "status": "resumed",
+        "status": "ran",
         "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T11:48:27+00:00"
+        "finished_utc": "2026-10-16T19:53:24+00:00"
       },
       {
         "name": "crosscheck_08",
         "status": "ran",
         "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T14:25:32+00:00"
+        "finished_utc": "2026-10-16T20:10:20+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
         "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T14:25:32+00:00"
+        "finished_utc": "2026-10-16T20:10:20+00:00"
       },
       {
         "name": "train",
         "status": "ran",
         "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T14:27:03+00:00"
+        "finished_utc": "2026-10-16T20:13:02+00:00"
       },
       {
         "name": "predict",
         "status": "ran",
         "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T14:27:04+00:00"
+        "finished_utc": "2026-10-16T20:13:03+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
         "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T14:27:11+00:00"
+        "finished_utc": "2026-10-16T20:13:17+00:00"
       },
       {
         "name": "baselines",
         "status": "ran",
         "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T14:30:55+00:00"
+        "finished_utc": "2026-10-16T20:21:50+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "30fa071a7157964703153106d31cc51066d0a7683563a67c410a8302891f3a58",
-        "finished_utc": "2026-10-16T14:30:55+00:00"
+        "finished_utc": "2026-10-16T20:21:50+00:00"
       }
     ],
     "gate_spec": {
