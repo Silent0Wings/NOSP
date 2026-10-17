@@ -38,7 +38,7 @@ if (-not $Model1 -or -not (Test-Path $Model1)) {
 $GateDir = Join-Path $ResultsDir ("gate_run_" + (Get-Date -Format "yyyyMMdd_HHmmss"))
 New-Item -ItemType Directory -Path $GateDir -Force | Out-Null
 $Replay = Join-Path $ProjectRoot "build\bin\nosp_runtime_replay.exe"
-& $Replay --model $Model1 --model-type model1 --out (Join-Path $GateDir "replay") --path slow_orbit --frames 300 --rays 32
+& $Replay --model $Model1 --model-type model1 --out (Join-Path $GateDir "replay") --path slow_orbit --frames 3000 --rays 32
 if ($LASTEXITCODE -ne 0) { Write-Error "[NOSP] runtime replay failed ($LASTEXITCODE)"; exit 1 }
 $Py = Join-Path $ProjectRoot "tools\training\.venv\Scripts\python.exe"
 & $Py (Join-Path $ProjectRoot "tools\bench\collect_gate_inputs.py") --replay-prefix (Join-Path $GateDir "replay") `

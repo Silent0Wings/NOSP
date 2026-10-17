@@ -423,6 +423,18 @@ std::span<const BoundingBox> DynamicPartitionController::ChildBounds() const noe
     return std::span<const BoundingBox>(childBounds_.data(), childBounds_.size());
 }
 
+bool DynamicPartitionController::WarmUpPredictor() noexcept {
+    SplitPredictor* predictor = ActivePredictor();
+    if (predictor == nullptr) return false;
+    try {
+        std::vector<float> zeros(FeatureDim(), 0.0f);
+        SplitPrediction out{};
+        return predictor->Predict(std::span<const float>(zeros.data(), zeros.size()), out);
+    } catch (...) {
+        return false;
+    }
+}
+
 std::size_t DynamicPartitionController::FeatureDim() const noexcept {
     if (config_.featureMode == FeatureMode::Pose7) return PoseTensorEncoder::kPose7FeatureDim;
     return (config_.featureMode == FeatureMode::Base12)
