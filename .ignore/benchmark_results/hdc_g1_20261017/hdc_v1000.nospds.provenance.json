@@ -1,7 +1,7 @@
 {
   "format": "nosp-dataset-provenance",
   "format_version": 3,
-  "complete": false,
+  "complete": true,
   "tool": "nosp_datagen",
   "build_git_commit": "bd86da5126d502871b7ecda7787e45f31400180d",
   "scene_source": "file",
@@ -50,6 +50,6 @@
   "ci": 1.20000005,
   "schema_version": 2,
   "record_size": 684,
-  "record_count": 0,
-  "payload_crc32": "0x00000000"
+  "record_count": 6000,
+  "payload_crc32": "0xBAD4EFD4"
 }

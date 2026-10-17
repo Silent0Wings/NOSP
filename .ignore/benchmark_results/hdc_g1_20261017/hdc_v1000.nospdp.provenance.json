@@ -1,0 +1,21 @@
+{
+  "tool": "nosp_depthplane_datagen",
+  "schema": "nospdp",
+  "schemaVersion": 1,
+  "budgetMode": "symmetric",
+  "maxBudget": 3,
+  "views": 6000,
+  "rays": 64,
+  "seed": 1337,
+  "threads": 14,
+  "radiusScales": [0.400000,0.600000,1.000000,2.000000,4.000000,8.000000],
+  "lambdaGrid": [0.000000,0.000500,0.001000,0.002000,0.005000],
+  "candidateCount": 153,
+  "ct": 1,
+  "ci": 1.2,
+  "meshPath": "assets/models/high_depth_complexity.obj.txt",
+  "meshSha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+  "datasetSha256": "4b8a6b64f25ca2d8ec2c3980c1352ab096beb1d8b47330b3f39857da79518560",
+  "elapsedSeconds": 242.227,
+  "complete": true
+}

@@ -497,3 +497,21 @@ The owner chose to freeze the collection grid near plane and wire everything els
 - **`idea09-latency-over-budget`** re-measured on AC: P99 323.5 µs (mean 196.4 µs), against 740 µs on battery. Still over the 200 µs budget.
 - **`ray-epsilon-unused`:** kept, documented.
 - **`VENDOR.md`** written for 6 libraries (tree sha256, license, revision). Only onnxruntime has an upstream commit id.
+
+### 6.27 Owner decisions (latency, baseline, new mesh, CLI fix): first results (2026-10-17)
+- **`nosp_hier_datagen`:** `--views` that disagrees with `--dataset` is now exit 3 with a clear message (idea 06's matching `--views 1000` still works).
+- **`nosp_tinybvh_compare --mesh`**, SBVH per mesh (relative to the project's SAH):
+  - high_depth_complexity **0.8927**
+  - ellipsoid_cluster 0.975, elongated_diagonal 0.976
+  - bunny 0.989
+  - curved_torus 1.048
+  - New entry `project-sah-weak-on-hdc`.
+- **G1 on high_depth_complexity** (full size, the flows' own loaders, flows untouched):
+  - free_oriented 4.08 % and PCA 4.01 % pass.
+  - camera_frame, view_depth and the depth plane don't.
+  - Both passing families sit at the axis family's own 4.02 %, so the opportunity is the per-view root axis split.
+  - Report: `.ignore/benchmark_results/hdc_g1_20261017/README.md`.
+- **Latency policy:**
+  - idea 15 measures best-of-5 on AC only (INCOMPLETE on battery) and records power and load;
+  - idea 09 records the power state next to its reported latency.
+  - Re-runs of 15, 06 and 09 follow.
