@@ -3,7 +3,7 @@
 // on the canonical bunny, all traced by the SAME TraversalKernel and scored
 // with the same composite cost Ct*boxTests + Ci*triTests (Ct 1, Ci 1.2).
 //
-//   nosp_tinybvh_compare [--views N] [--rays M] [--out REPORT.md]
+//   nosp_tinybvh_compare [--mesh OBJ] [--views N] [--rays M] [--out REPORT.md]
 //
 // Per view: 64^2 (default) rays from ViewpointMetricProfiler::GenerateRayGrid on
 // OrbitRig poses (seed 1337). Every tree must agree with the project's SAH tree
@@ -20,6 +20,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -47,15 +48,18 @@ void Trace(const FlatBVH& bvh, std::span<const Triangle> tris, std::span<const R
 int main(int argc, char** argv) {
     int views = 64, rays = 64;
     std::string out;
+    std::string meshArg;
     for (int i = 1; i < argc; ++i) {
         const std::string k = argv[i];
         if (k == "--views" && i + 1 < argc) views = std::atoi(argv[++i]);
         else if (k == "--rays" && i + 1 < argc) rays = std::atoi(argv[++i]);
         else if (k == "--out" && i + 1 < argc) out = argv[++i];
-        else { std::fprintf(stderr, "usage: nosp_tinybvh_compare [--views N] [--rays M] [--out REPORT.md]\n"); return 2; }
+        else if (k == "--mesh" && i + 1 < argc) meshArg = argv[++i];
+        else { std::fprintf(stderr, "usage: nosp_tinybvh_compare [--mesh OBJ] [--views N] [--rays M] [--out REPORT.md]\n"); return 2; }
     }
-    const nosp::render::MeshLoadResult mesh = nosp::render::LoadBunnyMesh();
-    if (!mesh.ok) { std::fprintf(stderr, "nosp_tinybvh_compare: cannot load the bunny\n"); return 2; }
+    const nosp::render::MeshLoadResult mesh =
+        meshArg.empty() ? nosp::render::LoadBunnyMesh() : nosp::render::LoadObjMesh(meshArg);
+    if (!mesh.ok) { std::fprintf(stderr, "nosp_tinybvh_compare: cannot load the mesh\n"); return 2; }
     const auto& tris = mesh.mesh.triangles;
     const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
     EvaluatorConfig cfg;
@@ -102,8 +106,9 @@ int main(int argc, char** argv) {
                       t.composite / tSah.composite, static_cast<unsigned long long>(t.hitMissDisagreements));
         return std::string(buf);
     };
-    std::string md = "# tinybvh vs the project's SAH builder (bunny)\n\n";
-    md += "Canonical bunny (" + std::to_string(tris.size()) + " triangles), " + std::to_string(poses.size()) +
+    const std::string meshName = meshArg.empty() ? std::string("bunny") : std::filesystem::path(meshArg).filename().string();
+    std::string md = "# tinybvh vs the project's SAH builder (" + meshName + ")\n\n";
+    md += meshName + " (" + std::to_string(tris.size()) + " triangles), " + std::to_string(poses.size()) +
           " OrbitRig views, " + std::to_string(rays) + "^2 rays per view (GenerateRayGrid), every tree traced by the "
           "project's TraversalKernel; composite = Ct*boxTests + Ci*triTests (Ct 1, Ci 1.2), mean per view. "
           "tinybvh: jbikker/tinybvh 1.9.0 (external/tinybvh/VENDOR.md), converted by BuildTinyFlatBVH "

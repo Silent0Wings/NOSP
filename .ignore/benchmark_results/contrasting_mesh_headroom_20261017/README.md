@@ -19,3 +19,20 @@ Owner decision for `bunny-headroom-exhausted` / `baseline-strength-sbvh`: measur
 - An earlier, non-comparable pass over idea 17's 80-view / 32² datasets gave similar ordering: high_depth_complexity 4.753 %, ellipsoid_cluster 1.706 %, curved_torus 1.752 %, elongated_diagonal 1.709 %.
 
 **Files:** `*_v40_r64_shells.{md,csv}` (per-shell breakdown), the datagen and audit logs, and the datasets `*_v40_r64_shells.nospds`.
+
+## Static-baseline strength per mesh (owner decision 2026-10-17: report both SAH and SBVH)
+
+`nosp_tinybvh_compare --mesh M --views 64 --rays 64` traces every tree with the project's kernel. Hit/miss disagreements are 0 on every mesh. Values are composite cost relative to the project's SAH.
+
+| mesh | tinybvh binned SAH | tinybvh SBVH | per-view oracle vs best constant (above) |
+|---|---:|---:|---:|
+| high_depth_complexity | **0.8927** | **0.8927** | 3.932 % |
+| ellipsoid_cluster | 0.9750 | 0.9750 | 1.841 % |
+| elongated_diagonal | 0.9764 | 0.9768 | 1.235 % |
+| bunny | 0.9952 | 0.9892 | 1.279 % |
+| curved_torus | 1.0483 | 1.0483 | 1.971 % |
+
+**Reading.**
+- On `high_depth_complexity` a better STATIC builder (tinybvh) is 10.7 % cheaper than the project's SAH, about 2.7× the per-view headroom measured against the project's SAH. Before any per-view work on that mesh, headroom must be re-stated against the strongest static tree, or the project's builder improved.
+- On `curved_torus` the project's SAH beats tinybvh by 4.8 %.
+- Per-mesh reports: `sbvh_<mesh>.md`.

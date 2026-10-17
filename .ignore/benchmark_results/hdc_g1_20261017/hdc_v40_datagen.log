@@ -1,0 +1,20 @@
+[datagen] mesh assets/models/high_depth_complexity.obj.txt
+[datagen]   sha256 8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8  triangles 192  vertices 128
+[datagen] 16/240 views, 6.9 views/s, ETA 33s, mean headroom 7.0%
+[datagen] 32/240 views, 5.8 views/s, ETA 36s, mean headroom 5.4%
+[datagen] 48/240 views, 5.4 views/s, ETA 35s, mean headroom 7.8%
+[datagen] 64/240 views, 5.5 views/s, ETA 32s, mean headroom 6.5%
+[datagen] 80/240 views, 5.6 views/s, ETA 29s, mean headroom 6.6%
+[datagen] 96/240 views, 6.4 views/s, ETA 23s, mean headroom 6.5%
+[datagen] 112/240 views, 6.7 views/s, ETA 19s, mean headroom 5.9%
+[datagen] 128/240 views, 7.5 views/s, ETA 15s, mean headroom 6.1%
+[datagen] 144/240 views, 8.0 views/s, ETA 12s, mean headroom 5.5%
+[datagen] 160/240 views, 8.6 views/s, ETA 9s, mean headroom 5.3%
+[datagen] 176/240 views, 9.2 views/s, ETA 7s, mean headroom 5.0%
+[datagen] 192/240 views, 9.8 views/s, ETA 5s, mean headroom 4.7%
+[datagen] 208/240 views, 10.4 views/s, ETA 3s, mean headroom 4.5%
+[datagen] 224/240 views, 10.9 views/s, ETA 1s, mean headroom 4.2%
+[datagen] 240/240 views, 11.5 views/s, ETA 0s, mean headroom 3.9%
+[datagen] ok: file=.ignore/benchmark_results/hdc_g1_20261017/hdc_v40.nospds views=240 skipped=0 records=240 crc32=0x525C4E6D elapsed=20932.4 ms
+[datagen] provenance: .ignore/benchmark_results/hdc_g1_20261017/hdc_v40.nospds.provenance.json
+[datagen] orbit spacing (40 directions, relax 50 steps): min NN 28.2634 -> 31.3116 deg, mean NN 30.2617 -> 32.3266 deg, min/mean 0.9340 -> 0.9686

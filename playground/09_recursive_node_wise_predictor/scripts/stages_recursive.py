@@ -225,6 +225,21 @@ def gate_summary(spec: GateSpec, required_ratio: float = 1.0, name: str = "summa
         # reads as "not measured"; a NaN key reads as a corrupt file.
         if p99 == p99:
             ctx.metrics["latencyP99_us_D4"] = round(p99, 4)
+        # idea09-latency-over-budget (owner decision 2026-10-17): the D=4 latency is a
+        # REPORTED metric, never a gate; record the power state it was measured under.
+        try:
+            import ctypes
+
+            class _SPS(ctypes.Structure):
+                _fields_ = [("ACLineStatus", ctypes.c_ubyte), ("BatteryFlag", ctypes.c_ubyte),
+                            ("BatteryLifePercent", ctypes.c_ubyte), ("SystemStatusFlag", ctypes.c_ubyte),
+                            ("BatteryLifeTime", ctypes.c_ulong), ("BatteryFullLifeTime", ctypes.c_ulong)]
+
+            sps = _SPS()
+            if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(sps)):
+                ctx.metrics["latency_measured_on_ac"] = 1.0 if sps.ACLineStatus == 1 else 0.0
+        except (AttributeError, OSError):
+            pass
         if not (mean_ratio == mean_ratio):
             raise fc.StepFailed("the eval report carries no meanRatio line: nothing to decide on")
 

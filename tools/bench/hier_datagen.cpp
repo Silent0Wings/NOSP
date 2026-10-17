@@ -69,8 +69,8 @@ void PrintUsage() {
                  "  --seed S         orbit relaxation seed (default 1337 = the flat orbit)\n"
                  "  --max-depth D    tree depth per view, clamped [1,3] (default 3)\n"
                  "  --ct C --ci C    cost weights stored in the header (defaults 1.0 / 1.2)\n"
-                 "  --dataset PATH   optionally read a flat .nospds dataset and verify that\n"
-                 "                   the poses this run builds match its records\n"
+                 "  --dataset PATH   take the poses from a flat .nospds dataset's provenance\n"
+                 "                   (all its views; --views, if given, must equal that count)\n"
                  "  --fixture PATH   additionally write the deterministic 3-view / 8-node\n"
                  "                   exporter payload; requires no mesh and no --out\n"
                  "  --families LIST  extra split families tried at every node (comma list of\n"
@@ -277,6 +277,7 @@ std::uint32_t CheckPoseParity(const std::filesystem::path&                    da
 
 int main(int argc, char** argv) {
     std::uint32_t views = 48;
+    bool viewsGiven = false;
     std::uint32_t rays = 64;
     std::uint32_t maxDepth = 3;
     std::uint64_t seed = 1337;
@@ -315,6 +316,7 @@ int main(int argc, char** argv) {
                 std::fprintf(stderr, "[hier_datagen] invalid --views value\n");
                 return 3;
             }
+            viewsGiven = true;
         } else if (arg == "--rays") {
             const char* v = needValue("--rays");
             if (!v || !ParseU32(v, rays) || rays == 0) {
@@ -484,6 +486,15 @@ int main(int argc, char** argv) {
             }
             std::fprintf(stderr, "[hier_datagen] %zu poses regenerated from the dataset's provenance (%s)\n",
                          poses.size(), prov.radiusMode.c_str());
+            // With --dataset the poses ARE the dataset's views; a --views that disagrees
+            // used to be ignored silently (2026-10-17: a 40-view probe labelled all 1000).
+            if (viewsGiven && views != poses.size()) {
+                std::fprintf(stderr,
+                             "[hier_datagen] --views %u disagrees with --dataset (%zu views): with --dataset the "
+                             "poses come from the dataset; drop --views or pass %zu\n",
+                             static_cast<unsigned>(views), poses.size(), poses.size());
+                return 3;
+            }
         } else {
             nosp::camera::OrbitParams params{};
             params.count = static_cast<int>(views);
