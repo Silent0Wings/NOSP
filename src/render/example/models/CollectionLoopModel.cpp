@@ -163,7 +163,16 @@ void CollectionLoopModel::Apply(std::uint32_t level, std::size_t k) {
 
     EnsureRays(pose);
     if (sub >= kSubSahBaseline) EnsurePoseEvaluated(pose);
-    if (sub >= kSubRecord) EnsurePoseAssembled(pose);
+
+    // Records written at this step: every earlier pose, plus this one once its
+    // record sub-step is reached. A function of (level, k) only -- the model is
+    // Rewindable, so the player jumps here directly. The counters and the CRC
+    // chain used to grow with whatever had been visited: a jump (End, a level
+    // switch, --start-step) showed "0/8 records chained" at the last step, and
+    // stepping back kept "8/8" while showing pose 3 (found 2026-10-17).
+    const std::size_t written = pose + (sub >= kSubRecord ? 1u : 0u);
+    for (std::size_t p = 0; p < written; ++p) EnsurePoseAssembled(p);
+    RefreshWritten(written);
 }
 
 std::int64_t CollectionLoopModel::CanonicalIndexOf(std::uint32_t level,
@@ -353,39 +362,45 @@ void CollectionLoopModel::EnsurePoseAssembled(std::size_t pose) {
     }
     liveRecords_[pose] = rec;
     poseAssembled_[pose] = 1;
-
-    ++recordsCompared_;
-    const bool identical =
-        pose < collectorRecords_.size() &&
-        std::memcmp(&liveRecords_[pose], &collectorRecords_[pose], sizeof(DatasetRecord)) == 0;
-    if (identical) {
-        ++recordsIdentical_;
-        poseIdentical_[pose] = 1;
-    }
-    RefreshRunningCrc();
+    // Byte parity with the collector's record is a property of the record, so
+    // it is cached with it; the COUNTS are derived per step (RefreshWritten).
+    poseIdentical_[pose] =
+        (pose < collectorRecords_.size() &&
+         std::memcmp(&liveRecords_[pose], &collectorRecords_[pose], sizeof(DatasetRecord)) == 0)
+            ? 1u
+            : 0u;
 }
 
-void CollectionLoopModel::RefreshRunningCrc() {
+void CollectionLoopModel::RefreshWritten(std::size_t written) {
     // The collector chains CRC32 over the records in ascending viewId order, so
-    // the running CRC is the chain over the assembled prefix.
+    // the running CRC is the chain over the records written so far.
+    written = std::min(written, kPoseCount);
     runningCrc_ = 0;
-    std::size_t prefix = 0;
-    for (std::size_t p = 0; p < kPoseCount; ++p) {
-        if (poseAssembled_[p] == 0) break;
+    recordsIdentical_ = 0;
+    for (std::size_t p = 0; p < written; ++p) {
         runningCrc_ = nosp::spatial::ComputeCRC32(&liveRecords_[p], sizeof(DatasetRecord),
                                                   runningCrc_);
-        ++prefix;
+        if (poseIdentical_[p] != 0) ++recordsIdentical_;
     }
-    posesCompleted_ = prefix;
+    recordsCompared_ = written;
+    posesCompleted_ = written;
+}
+
+bool CollectionLoopModel::ReachedAtThisStep(std::size_t index, std::size_t sub) const noexcept {
+    // Earlier poses are complete; the current pose has reached `sub` iff the
+    // step's sub-step has. A function of the step, not of the visit history.
+    return index < pose_ || (index == pose_ && subStep_ >= sub);
 }
 
 float CollectionLoopModel::PoseSahCost(std::size_t index) const noexcept {
     if (index >= evalCache_.size() || poseEvaluated_[index] == 0) return 0.0f;
+    if (!ReachedAtThisStep(index, kSubSahBaseline)) return 0.0f;
     return evalCache_[index].sahCost;
 }
 
 std::size_t CollectionLoopModel::PoseValidCandidates(std::size_t index) const noexcept {
     if (index >= evalCache_.size() || poseEvaluated_[index] == 0) return 0;
+    if (!ReachedAtThisStep(index, kSubCandidates)) return 0;
     std::size_t valid = 0;
     for (float cost : evalCache_[index].costVector) {
         if (std::isfinite(cost)) ++valid;
@@ -421,7 +436,8 @@ void CollectionLoopModel::LoadReplayDataset() {
     replayDatasetRecords_ = records.size();
     replayDatasetCrc_ = header.payloadCrc32;
     char status[192];
-    std::snprintf(status, sizeof(status), "replay %zu records, payload CRC 0x%08X verified",
+    // Short enough for one status row (it ended in "..." at 52 chars).
+    std::snprintf(status, sizeof(status), "replay: %zu records, CRC 0x%08X ok",
                   records.size(), header.payloadCrc32);
     replayDatasetStatus_ = status;
 }
@@ -436,12 +452,13 @@ void CollectionLoopModel::Narrate(NarrationSink& out) const {
     const StepInfo info = Describe(level_, step_);
     out.Field("stage", info.stage);
     out.Field("function", info.function);
-    out.FieldF("pose", "%zu / %zu", pose_, kPoseCount);
+    out.FieldF("pose", "%zu / %zu", pose_ + 1, kPoseCount); // 1-based, like the panel
     out.FieldF("sub-step", "%s (%zu/%zu)", kSubNames[subStep_ < kSubStepsPerPose ? subStep_ : 0],
                subStep_ + 1, kSubStepsPerPose);
     out.FieldF("rays", "%zu (%ux%u)", CurrentRayCount(), kRayGrid, kRayGrid);
-    out.Field("state", PoseAssembled(pose_) ? "record written"
-                                            : (PoseEvaluated(pose_) ? "evaluated" : "rays only"));
+    out.Field("state", ReachedAtThisStep(pose_, kSubRecord)
+                           ? "record written"
+                           : (ReachedAtThisStep(pose_, kSubSahBaseline) ? "evaluated" : "rays only"));
     out.FieldF("sah cost", "%.3f", static_cast<double>(PoseSahCost(pose_)));
     out.FieldF("valid candidates", "%zu / %zu", PoseValidCandidates(pose_),
                PoseCandidateCount());

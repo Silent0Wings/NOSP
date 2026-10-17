@@ -1,0 +1,63 @@
+{
+  "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-061405",
+  "summary": {
+    "status": "complete",
+    "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-061405",
+    "config_sha256": "82d75f152ac06ebff89dd30de9a3e5428c11b02c024a284f6fcd0baba3c9f8a3",
+    "dataset_manifest": {
+      "path": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+      "resolved_path": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+      "exists": true,
+      "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+      "bytes": 4104064,
+      "version": 2,
+      "record_count": 6000,
+      "crc32": "0xD3AD773E",
+      "provenance": {
+        "present": true,
+        "sha256": "9cc294334d7906ae7be2f5c6cb2e5015913a9e4fd70399091561d37d9ebac1c2",
+        "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+        "scene_geometry_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+        "scene_source": "file",
+        "triangle_count": 4968,
+        "parse_ok": true
+      }
+    },
+    "seed": {
+      "seed": 2024,
+      "python": true,
+      "numpy": true,
+      "torch": true,
+      "cudnn_deterministic": true
+    },
+    "monitor": "val_expected_cost_ratio",
+    "early_stopped": true,
+    "epochs_run": 118,
+    "best_epoch": 88,
+    "best_monitor_value": 1.0150112488690544
+  },
+  "test": {
+    "loss": 6.54044431898329,
+    "axis_accuracy": 0.39555555555555555,
+    "mode_accuracy": 0.4488888888888889,
+    "offset_mae": 0.14193130837546455,
+    "depth_mae": 0.06308013723956214,
+    "depth_labeled": 900,
+    "expected_cost_ratio": 1.0223712237675984,
+    "oracle_cost_ratio": 1.0157034640842013,
+    "samples": 900
+  },
+  "gates": {
+    "axis_accuracy": 0.39555555555555555,
+    "offset_mae": 0.14193130837546455,
+    "depth_mae": 0.06308013723956214,
+    "axis_accuracy_gate": 0.9,
+    "offset_mae_gate": 0.05,
+    "depth_mae_report_gate": 0.35,
+    "passed": false,
+    "failures": [
+      "axis accuracy 0.3956 is not > 0.90",
+      "offset MAE 0.1419 is not < 0.05"
+    ]
+  }
+}

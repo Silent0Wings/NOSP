@@ -169,6 +169,20 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
         _nosp_e0406_add_model_test(nosp_collection_loop_model_tests collection_loop_model
             "${_nosp_e0406_test_dir}/test_collection_loop_model.cpp"
             "${_nosp_e0406_model_dir}/CollectionLoopModel.cpp")
+
+        # Every E06 process writes the SAME collector output
+        # (build/e06_live/collection_loop.nospds) and reads it back for the CRC and
+        # parity checks. In parallel, one test could read it while another was
+        # rewriting it: an intermittent collection_loop_model failure under -j4
+        # (2026-10-17, made likelier by the added hud_scale_ test). Serialize them.
+        set(_nosp_e06_writers collection_loop_model)
+        foreach(_t smoke_nosp_ex_collection_loop verify_nosp_ex_collection_loop
+                   hud_scale_nosp_ex_collection_loop)
+            if(TEST ${_t})
+                list(APPEND _nosp_e06_writers ${_t})
+            endif()
+        endforeach()
+        set_tests_properties(${_nosp_e06_writers} PROPERTIES RESOURCE_LOCK e06_live_dataset)
     endif()
 
 endif()

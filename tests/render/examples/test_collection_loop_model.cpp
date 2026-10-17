@@ -15,6 +15,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 using nosp::render::example::CollectionLoopModel;
 using nosp::render::example::InvariantRegistry;
@@ -133,10 +134,12 @@ int main() {
     }
     CHECK(red1 == 0);
     // Pinned P/F/A (plan §3.3): the running-CRC invariant is n/a on every step
-    // before the chain completes (31 across the two levels); everything else
-    // evaluates green.
-    CHECK(pass == 169);
-    CHECK(na == 31);
+    // before the chain completes -- 31 of level 1's 32 sub-steps and 7 of level
+    // 2's 8 poses (step k has written k+1 records); everything else is green.
+    // (It was 169 / 31 until 2026-10-17: level 2 then inherited a complete chain
+    // from the level-1 walk, the history dependence fixed that day.)
+    CHECK(pass == 162);
+    CHECK(na == 38);
 
     // --- snapshot determinism ---------------------------------------------
     player.SetLevel(0);
@@ -177,6 +180,49 @@ int main() {
     CHECK(model.PoseIndex() == 1);
     CHECK(model.SubStepIndex() == CollectionLoopModel::kSubSahBaseline);
 
+    // --- the state is a function of the STEP, not of the visit history -------
+    // The model is Rewindable, so the player jumps straight to a step (End, a
+    // level switch, --start-step, stepping back). Until 2026-10-17 the record
+    // counters and the CRC chain grew with whatever had been visited: a jump to
+    // the last step showed "0/8 records chained", and stepping back kept "8/8".
+    // Walk every step forward, record its snapshot, then visit the steps in a
+    // scrambled order: every snapshot must be byte-identical.
+    for (const std::uint32_t lvl : { CollectionLoopModel::kLevelPerSubStep,
+                                     CollectionLoopModel::kLevelPerPose }) {
+        player.SetLevel(lvl);
+        const std::size_t n = model.StepCount(lvl);
+        std::vector<std::string> forward(n);
+        for (std::size_t k = 0; k < n; ++k) {
+            player.SeekTo(k);
+            std::ostringstream os;
+            model.WriteSnapshotJson(os);
+            forward[k] = os.str();
+        }
+        std::size_t mismatches = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+            const std::size_t k = (i * 13 + 7) % n; // every step once (13 is coprime to 8 and 32)
+            player.SeekTo(k);
+            std::ostringstream os;
+            model.WriteSnapshotJson(os);
+            if (os.str() != forward[k]) ++mismatches;
+        }
+        CHECK(mismatches == 0);
+        if (mismatches != 0) {
+            std::printf("  level %u: %zu of %zu steps differ when jumped to\n", lvl, mismatches, n);
+        }
+        // The last step has every record written and the CRC complete, however
+        // it was reached.
+        player.SeekTo(n - 1);
+        CHECK(model.PosesCompleted() == CollectionLoopModel::kPoseCount);
+        CHECK(model.CrcComplete());
+    }
+    // Stepping back un-writes: at pose 3, sub-step 2 only poses 1-2 are written.
+    player.SetLevel(CollectionLoopModel::kLevelPerSubStep);
+    player.SeekTo(2 * CollectionLoopModel::kSubStepsPerPose + 1);
+    CHECK(model.PosesCompleted() == 2u);
+    CHECK(!model.PoseWritten(2));
+    CHECK(model.LiveRecord(2) == nullptr);
+
     std::printf("collection_loop_model: %d checks, %d failures, %zu level-0 steps walked\n",
                 g_checks, g_failures, model.StepCount(0));
     {
@@ -193,7 +239,7 @@ int main() {
         std::ostringstream err;
         const int rc = ExampleShell::RunWithStreams(2, argv, model, view, config, &model, out, err);
         CHECK(rc == ExampleShell::kExitOk);
-        CHECK(out.str().find("VERIFY OK (40 steps, 200 checks: 169 pass, 0 red, 31 n/a, 2 level(s))") != std::string::npos);
+        CHECK(out.str().find("VERIFY OK (40 steps, 200 checks: 162 pass, 0 red, 38 n/a, 2 level(s))") != std::string::npos);
     }
     return (g_failures == 0) ? 0 : 1;
 }

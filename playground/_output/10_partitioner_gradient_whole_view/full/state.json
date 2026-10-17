@@ -1,5 +1,5 @@
 {
-  "fingerprint": "d2933e7b253adeda",
+  "fingerprint": "8d361c998c157f2a",
   "stages": {
     "collect": {
       "outputs": {
@@ -8,10 +8,10 @@
         "collect_nothing_to_learn": false,
         "collect_exit": 0
       },
-      "seconds": 1169.4,
+      "seconds": 1874.9,
       "metrics": {},
-      "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
-      "finished_utc": "2026-10-17T04:11:00+00:00",
+      "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
+      "finished_utc": "2026-10-17T06:53:43+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
@@ -268,10 +268,10 @@
           }
         }
       },
-      "seconds": 0.1,
+      "seconds": 0.2,
       "metrics": {},
-      "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
-      "finished_utc": "2026-10-17T04:11:00+00:00",
+      "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
+      "finished_utc": "2026-10-17T06:53:44+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
@@ -286,10 +286,10 @@
         "plots_png": true,
         "plots_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots\\gradient_summary.md"
       },
-      "seconds": 8.8,
+      "seconds": 14.4,
       "metrics": {},
-      "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
-      "finished_utc": "2026-10-17T04:11:09+00:00",
+      "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
+      "finished_utc": "2026-10-17T06:53:58+00:00",
       "binaries": []
     },
     "gate1_decision": {
@@ -305,7 +305,7 @@
         "gate1_rules": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\04_gate1_decision\\gate1_rules.json",
         "gate1_rules_source": "tournament.json"
       },
-      "seconds": 0.9,
+      "seconds": 1.7,
       "metrics": {
         "netGainPct_pooled_W_ray": 0.0,
         "netGainPct_pooled_W_cull": 0.836207,
@@ -318,8 +318,8 @@
         "survivingWorkloads": 1,
         "bucketMemoryBytes": 518112
       },
-      "code_sha256": "f573a2b1134fd68132588dbf840c282297fdc5026721275b269c2a6ab3a5b93b",
-      "finished_utc": "2026-10-17T04:11:10+00:00",
+      "code_sha256": "2a52c4fab4623bb22633e85397827738848b325c7e7fa56d41c13acfc541e1f7",
+      "finished_utc": "2026-10-17T06:54:00+00:00",
       "binaries": []
     }
   }
