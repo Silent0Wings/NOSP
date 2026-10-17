@@ -31,6 +31,7 @@
 #include <cstdio>
 #include <initializer_list>
 #include <span>
+#include <string_view>
 #include <vector>
 
 using nosp::render::example::ApplyOrbitCamera;
@@ -486,9 +487,15 @@ private:
             if (sb.tiedCameras > 0) {
                 std::snprintf(ties, sizeof(ties), " (%zu tie%s)", sb.tiedCameras, sb.tiedCameras == 1 ? "" : "s");
             }
-            std::snprintf(raw, sizeof(raw), "%s: %s cheapest on %zu of %zu cameras%s",
-                          last ? "VERDICT" : "so far", tiles[lead].name.c_str(), sb.wins[lead], sb.cameras, ties);
-            std::snprintf(shortRaw, sizeof(shortRaw), "%s: %s best on %zu/%zu", last ? "VERDICT" : "so far",
+            // The result belongs to THIS mesh and these cameras only: the line
+            // names the mesh instead of claiming a general verdict.
+            std::string_view mesh = model_->MeshFile();
+            mesh = mesh.substr(0, mesh.find('.'));
+            const int meshLen = static_cast<int>(std::min<std::size_t>(mesh.size(), 40));
+            std::snprintf(raw, sizeof(raw), "%s %.*s: %s cheapest on %zu of %zu cameras%s",
+                          last ? "on" : "so far on", meshLen, mesh.data(), tiles[lead].name.c_str(), sb.wins[lead],
+                          sb.cameras, ties);
+            std::snprintf(shortRaw, sizeof(shortRaw), "%.*s: %s best on %zu/%zu", meshLen, mesh.data(),
                           tiles[lead].name.c_str(), sb.wins[lead], sb.cameras);
             familyLines_.conclusion = FitFirst({ raw, shortRaw }, 13, g.textW, std::span<char>(conclusionBuf_));
             if (next < tiles.size()) {

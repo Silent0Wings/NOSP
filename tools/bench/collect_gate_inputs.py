@@ -38,7 +38,7 @@ def entry(value, source: Path, note: str) -> dict:
     return {"value": value, "source": str(source.resolve()), "sha256": sha256(source), "note": note}
 
 
-def replay_metrics(rows_csv: Path, timing_csv: Path):
+def replay_metrics(rows_csv: Path, timing_csv: Path, min_samples: int = 100):
     with open(rows_csv, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     with open(timing_csv, newline="", encoding="utf-8") as f:
@@ -48,6 +48,9 @@ def replay_metrics(rows_csv: Path, timing_csv: Path):
     inf_us = sorted(timing[int(r["frame"])] * 1000.0 for r in rows if r["inference_ran"] == "1")
     if not inf_us:
         raise SystemExit(f"{rows_csv}: no frame ran inference (a baseline-only replay cannot measure latency)")
+    if len(inf_us) < min_samples:
+        raise SystemExit(f"{rows_csv}: only {len(inf_us)} inference frames; a P99 needs >= {min_samples} "
+                         f"(run a longer replay, e.g. more --frames) -- gate-p99-cold-start")
     p99 = inf_us[max(0, math.ceil(0.99 * len(inf_us)) - 1)]
     tree = sum(float(r["cost_tree"]) for r in rows)
     sah = sum(float(r["cost_sah"]) for r in rows)
@@ -70,13 +73,15 @@ def main(argv=None) -> int:
     ap.add_argument("--backend", required=True)
     ap.add_argument("--ctest-dir", default="build")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--min-inference-samples", type=int, default=100,
+                    help="refuse a P99 over fewer inference frames (default 100)")
     a = ap.parse_args(argv)
 
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     rows_csv = Path(f"{a.replay_prefix}_{a.path}.csv")
     timing_csv = Path(f"{a.replay_prefix}_{a.path}_timing.csv")
-    p99, reduction, inferences, frames = replay_metrics(rows_csv, timing_csv)
+    p99, reduction, inferences, frames = replay_metrics(rows_csv, timing_csv, a.min_inference_samples)
     parity_log = out.parent / "ctest_baseline_static_partitioner.log"
     alloc_log = out.parent / "ctest_zero_alloc_runtime_bridge.log"
     parity_ok = ctest(Path(a.ctest_dir), "baseline_static_partitioner", parity_log)

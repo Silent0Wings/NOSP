@@ -382,6 +382,14 @@ public:
     /// handed to PoseTensorEncoder::Encode and SplitPredictor::Predict.
     [[nodiscard]] std::size_t FeatureDim() const noexcept;
 
+    /// One untimed Predict on a zero feature vector, so the predictor's first-run
+    /// setup (an ORT session's lazy allocation: measured 2026-10-16, 5.0 ms first vs
+    /// 0.03-0.18 ms warm) never lands on a frame. Call once after construction or a
+    /// predictor swap, off the hot path; it changes no controller state (no cache,
+    /// stabilizer or telemetry update). False when no predictor is active or it
+    /// rejects / throws. Allocates (init-time only).
+    bool WarmUpPredictor() noexcept;
+
 #ifdef NOSP_ENABLE_ONNXRUNTIME
     /// Build the ONNX-backed predictor for \p config. The tensor contract is
     /// selected by Config::onnxModelType: Model1 (raw frozen features in,

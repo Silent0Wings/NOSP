@@ -171,6 +171,10 @@ std::vector<ReplayRow> RunReplay(std::span<const nosp::spatial::Triangle> tris, 
     controller.SetPredictionCache(cfg.useCache ? &cache : nullptr);
     controller.SetStabilizer(cfg.useStabilizer ? &stabilizer : nullptr);
     controller.InvalidateRefit();
+    // gate-p99-cold-start (owner decision 2026-10-17): warm the predictor before frame
+    // 0, as an engine does at load, so the inference timing column measures steady
+    // state; without it frame 0 carried the ORT first-run setup (5.0 ms vs <= 0.18 ms).
+    (void)controller.WarmUpPredictor();
 
     nosp::spatial::BuildArena arena;
     const nosp::spatial::FlatBVH sah =

@@ -1,0 +1,20 @@
+[datagen] mesh assets/models/ellipsoid_cluster.obj.txt
+[datagen]   sha256 8d669b54ff19fead7371cda07939df13ff26ad566eaee1dc2465f4dc0c254479  triangles 720  vertices 362
+[datagen] 16/240 views, 13.3 views/s, ETA 17s, mean headroom 6.5%
+[datagen] 32/240 views, 18.0 views/s, ETA 12s, mean headroom 7.2%
+[datagen] 48/240 views, 22.0 views/s, ETA 9s, mean headroom 6.3%
+[datagen] 64/240 views, 23.0 views/s, ETA 8s, mean headroom 5.7%
+[datagen] 80/240 views, 24.8 views/s, ETA 6s, mean headroom 5.4%
+[datagen] 96/240 views, 27.6 views/s, ETA 5s, mean headroom 5.1%
+[datagen] 112/240 views, 29.2 views/s, ETA 4s, mean headroom 4.9%
+[datagen] 128/240 views, 31.9 views/s, ETA 4s, mean headroom 4.7%
+[datagen] 144/240 views, 33.7 views/s, ETA 3s, mean headroom 4.4%
+[datagen] 160/240 views, 36.4 views/s, ETA 2s, mean headroom 4.2%
+[datagen] 176/240 views, 36.3 views/s, ETA 2s, mean headroom 3.9%
+[datagen] 192/240 views, 39.0 views/s, ETA 1s, mean headroom 3.7%
+[datagen] 208/240 views, 39.7 views/s, ETA 1s, mean headroom 3.5%
+[datagen] 224/240 views, 42.4 views/s, ETA 0s, mean headroom 3.3%
+[datagen] 240/240 views, 44.5 views/s, ETA 0s, mean headroom 3.2%
+[datagen] ok: file=.ignore/benchmark_results/contrasting_mesh_headroom_20261017/ellipsoid_cluster_v40_r64_shells.nospds views=240 skipped=0 records=240 crc32=0x7CF8781F elapsed=5440.6 ms
+[datagen] provenance: .ignore/benchmark_results/contrasting_mesh_headroom_20261017/ellipsoid_cluster_v40_r64_shells.nospds.provenance.json
+[datagen] orbit spacing (40 directions, relax 50 steps): min NN 28.2634 -> 31.3116 deg, mean NN 30.2617 -> 32.3266 deg, min/mean 0.9340 -> 0.9686

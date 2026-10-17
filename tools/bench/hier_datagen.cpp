@@ -38,6 +38,7 @@
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cerrno>
 #include <cmath>
 #include <cstdio>
@@ -45,7 +46,9 @@
 #include <exception>
 #include <filesystem>
 #include <limits>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -72,7 +75,9 @@ void PrintUsage() {
                  "                   exporter payload; requires no mesh and no --out\n"
                  "  --families LIST  extra split families tried at every node (comma list of\n"
                  "                   view_depth, camera_frame, free_oriented, pca; node-local\n"
-                 "                   scoring, cheapest family wins); the file is then NOSPHIE v2\n");
+                 "                   scoring, cheapest family wins); the file is then NOSPHIE v2\n"
+                 "  --threads N      label views on N worker threads (default: hardware threads;\n"
+                 "                   views are independent, output is byte-identical to --threads 1)\n");
 }
 
 [[nodiscard]] bool ParseU32(const char* text, std::uint32_t& out) {
@@ -283,6 +288,7 @@ int main(int argc, char** argv) {
     std::string fixtureArg;
     bool outGiven = false;
     std::vector<std::string> families;
+    std::uint32_t threadCount = std::max(1u, std::thread::hardware_concurrency());
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -346,6 +352,15 @@ int main(int argc, char** argv) {
                 std::fprintf(stderr, "[hier_datagen] invalid --ci value\n");
                 return 3;
             }
+        } else if (arg == "--threads") {
+            const char* v = needValue("--threads");
+            if (!v) return 3;
+            std::uint32_t parsed = 0;
+            if (!ParseU32(v, parsed) || parsed == 0) {
+                std::fprintf(stderr, "[hier_datagen] invalid --threads value\n");
+                return 3;
+            }
+            threadCount = parsed;
         } else if (arg == "--families") {
             const char* v = needValue("--families");
             if (!v) return 3;
@@ -499,36 +514,65 @@ int main(int argc, char** argv) {
         labelCfg.evaluator.ci = ci;
         labelCfg.families = families;
 
-        std::vector<nosp::spatial::HierarchicalExportView> exportViews;
-        exportViews.reserve(poses.size());
+        // hier-datagen-threading (owner decision 2026-10-17): views are independent, so
+        // workers take view indices from an atomic counter and fill their own slot; the
+        // file, the pose records and the per-view log lines are then produced in view
+        // order, exactly as the single-threaded loop did (byte-identical output).
+        std::vector<nosp::spatial::HierarchicalExportView> exportViews(poses.size());
         std::vector<nosp::CameraPoseRecord> poseRecords;
         poseRecords.reserve(poses.size());
 
-        std::vector<Ray> rayGrid;
-        rayGrid.reserve(static_cast<std::size_t>(rays) * rays);
+        const std::uint32_t workers =
+            std::max<std::uint32_t>(1, std::min<std::uint32_t>(threadCount, static_cast<std::uint32_t>(poses.size())));
+        std::atomic<std::size_t> nextView{ 0 };
+        std::atomic<std::size_t> doneViews{ 0 };
+        std::mutex progressMutex;
+        std::exception_ptr failure;
+        std::mutex failureMutex;
+        auto worker = [&]() {
+            std::vector<Ray> rayGrid;
+            rayGrid.reserve(static_cast<std::size_t>(rays) * rays);
+            for (;;) {
+                const std::size_t v = nextView.fetch_add(1);
+                if (v >= poses.size()) return;
+                try {
+                    const nosp::camera::OrbitPose& pose = poses[v];
+                    // One grid per pose, jitter seed 0 (pixel centres) -- the same cached
+                    // grid policy the flat collector uses.
+                    nosp::camera::ViewpointMetricProfiler::GenerateRayGrid(pose.camera, rays, 1.0f, rayGrid, 0);
+                    nosp::spatial::HierarchicalExportView view{};
+                    view.label = nosp::spatial::HierarchicalLabeler::LabelViewpointWithCachedRays(
+                        scene, pose.camera, bounds, rayGrid, labelCfg);
+                    view.pose = MakePoseRecord(pose.camera, static_cast<std::uint32_t>(v));
+                    exportViews[v] = std::move(view);
+                } catch (...) {
+                    std::lock_guard<std::mutex> lock(failureMutex);
+                    if (!failure) failure = std::current_exception();
+                    nextView.store(poses.size()); // stop handing out work
+                    return;
+                }
+                const std::size_t done = doneViews.fetch_add(1) + 1;
+                if (done % 25 == 0 || done == poses.size()) {
+                    std::lock_guard<std::mutex> lock(progressMutex);
+                    std::fprintf(stderr, "[hier_datagen] labelled %zu / %zu views (%u threads)\n", done,
+                                 poses.size(), static_cast<unsigned>(workers));
+                }
+            }
+        };
+        std::vector<std::thread> pool;
+        pool.reserve(workers);
+        for (std::uint32_t w = 0; w < workers; ++w) pool.emplace_back(worker);
+        for (std::thread& th : pool) th.join();
+        if (failure) std::rethrow_exception(failure);
 
         std::uint64_t totalNodes = 0;
         for (std::size_t v = 0; v < poses.size(); ++v) {
-            const nosp::camera::OrbitPose& pose = poses[v];
-
-            // One grid per pose, jitter seed 0 (pixel centres) — the same cached
-            // grid policy the flat collector uses.
-            nosp::camera::ViewpointMetricProfiler::GenerateRayGrid(pose.camera, rays, 1.0f, rayGrid,
-                                                                  0);
-            const nosp::spatial::HierarchicalLabel label =
-                nosp::spatial::HierarchicalLabeler::LabelViewpointWithCachedRays(
-                    scene, pose.camera, bounds, rayGrid, labelCfg);
-
-            nosp::spatial::HierarchicalExportView view{};
-            view.pose = MakePoseRecord(pose.camera, static_cast<std::uint32_t>(v));
-            view.label = label;
+            const nosp::spatial::HierarchicalExportView& view = exportViews[v];
             poseRecords.push_back(view.pose);
-            totalNodes += label.nodes.size();
-
-            std::printf("view=%zu nodes=%zu depth=%u footprint=%.6f\n", v, label.nodes.size(),
-                        static_cast<unsigned>(label.appliedDepth),
-                        static_cast<double>(label.footprint));
-            exportViews.push_back(std::move(view));
+            totalNodes += view.label.nodes.size();
+            std::printf("view=%zu nodes=%zu depth=%u footprint=%.6f\n", v, view.label.nodes.size(),
+                        static_cast<unsigned>(view.label.appliedDepth),
+                        static_cast<double>(view.label.footprint));
         }
 
         // --- Optional pose parity against a flat dataset ---------------------

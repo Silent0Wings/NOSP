@@ -11,7 +11,7 @@
 ## Session state
 - Started: 2026-10-16 · HEAD `edcf889` · build Release · power **battery 51%** (timing/FPS numbers on screen are not representative)
 - Build check (2026-10-16): 31/31 exes present (V-E00 now built).
-- Current stage: **8 (V-E07 split gallery)**. Stages 1–7 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
+- Current stage: **9 (V-E08 headroom audit)**. Stages 1–8 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
 - Check-in format: one AskUserQuestion per stage, with the full checklist inside the option previews (the user asked for labels and explanations in the dialog itself).
 
 ## Stages
@@ -27,7 +27,7 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 | 5 | V-E04 | `examples/spatial_indexing/nosp_ex_candidate_sweep` | MATCH | 2026-10-17 (owner: "consider it good") after the fixes and the winner display | `e04-stale-registry-unavailable-claim`, `e04-cost-curve-unreadable`, `axis-family-offset-rounding` (prod fix), `e04-no-winner-shown`, `model-hot-reload-flaky-under-load` |
 | 6 | V-E05 | `examples/spatial_indexing/nosp_ex_forced_build_and_traverse` | MATCH | 2026-10-17 (owner: "its good") on the redesigned 4-level demo | `e05-build-level-narration-wrong`, `e05-status-rows-cut`, `e05-traversal-tree-collapses`, `e05-ray-and-hit-invisible`, `e05-whole-view-redesign` (+ `pick-walk-ray`), `e05-plane-fixed-by-design` |
 | 7 | V-E06 | `examples/data_collection/nosp_ex_collection_loop` | MATCH | 2026-10-17 (owner: "i validate this step") on the redesigned readable view | `e06-state-depends-on-history`, `e06-live-dataset-test-race`, `e06-off-by-one-and-cut-rows`, `e06-readability-redesign`, `e06-depth-column` (optional) |
-| 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | running | | |
+| 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | MATCH | 2026-10-17 (owner: "mark this as done") on the redesigned per-camera view | `e07-numbering-and-placeholder`, `e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow` (fixed); `e07-ties-credited-to-axis`, `e07-free-oriented-contains-axis` (open) |
 | 9 | V-E08 | `examples/training_evaluation/nosp_ex_headroom_audit` | todo | | |
 | 10 | V-E09 | `examples/training_evaluation/nosp_ex_training_replay` | todo | | |
 | 11 | V-E10 | `examples/neural_runtime/nosp_ex_inference_rebuild` | todo | | |
@@ -129,4 +129,5 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 - Pre-check by the agent (fixed `e07-numbering-and-placeholder`), then launch.
 - Owner questions on the first run (2026-10-17): "does it still split on 1 of the 3 axes?" (level 1 yes; the family level adds 4 non-axis families), "can the plane rotate with the camera?" (view_depth / camera_frame do), "the camera never changed position, it just rotated from under the rabbit" (true: see `e07-cameras-all-under-mesh`), "by family you mean?", then: "its not exposing any visible interpretation ... no graph or anything to draw a conclusion from".
 - Redesign (2026-10-17): `e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow` (all fixed); design question `e07-free-oriented-contains-axis` logged. Model test 287 checks / 0 failures (VERIFY 32 steps, 160 checks, 128 pass, 32 n/a); overlay test 23188 / 0; renders at 960/1280/1920.
-- Verdict: _pending_ (relaunched for the owner on the redesigned view)
+- Owner (after "planes facing the camera don't pay off on the bunny"): whether a plane works on one model affects nothing; the technique cannot be built around one 3D model. Agent retracted the claim, renamed the end line `on <mesh>: ...`, measured the 4 other meshes (elongated_diagonal: free_oriented 7/16 wins), logged `e07-ties-credited-to-axis`.
+- Verdict: **MATCH** (owner: "mark this as done", 2026-10-17, AC, `17919ff` + work tree).

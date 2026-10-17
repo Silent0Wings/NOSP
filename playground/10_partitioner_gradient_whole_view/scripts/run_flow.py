@@ -75,11 +75,15 @@ FLAT_TOLERANCE = 0.005       # flat share: oracle beats global best by less than
 CONSISTENCY_TOL = 1e-6       # relative tolerance between two ways of measuring one number
 AGREEMENT_TOL = 1e-4         # tolerance when comparing against the C++ tournament
 
+# Gate RE-DECLARED 2026-10-17 (owner decision, rule 4; todo `playground-full-rerun-idea-10`):
+# the old gate passed on the BEST depth level of one workload (W_cull 5.02 %) while that
+# workload's POOLED gain was 0.84 % -- the best of several levels, with no
+# multiple-comparison correction. The gate now decides on the pooled net gain; the
+# best level and the C++ tournament's survival verdict stay reported.
 GATE = ("Gate 1: variant A (whole-view) has complete rows for both workloads "
-        "(W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest "
-        f">= {NET_GAIN_MIN:.0%} on at least one depth level in at least one workload; "
-        "otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL "
-        "(exit 4), never an ERROR")
+        "(W_ray, W_cull) and its POOLED net oracle gain 1 - C_oracle(with overhead)/C_globalBest "
+        f">= {NET_GAIN_MIN:.0%} in at least one workload (best depth level reported, not gated); "
+        "otherwise a recorded FAIL (exit 4), never an ERROR")
 
 EXE = fc.BIN / S.GRADIENT_BIN
 COLLECTION_FILES = ("manifest.json", "bucket_table.json", "cells.csv", "costs.csv")
@@ -634,7 +638,9 @@ def gate1_decision_stage(name: str = "gate1_decision") -> Stage:
                 f"{measured['pooled'].get('W_ray', {}).get('netOracleGainPct', float('nan')):.4f} % "
                 f"/ {measured['pooled'].get('W_cull', {}).get('netOracleGainPct', float('nan')):.4f} %")
         result = GATE_SPEC.evaluate([
-            {"unit": w, "survives": w in surviving, "rowsComplete": bool(measured["rowsComplete"])}
+            {"unit": w,
+             "pooledNetGainPct": measured["pooled"].get(w, {}).get("netOracleGainPct", float("-inf")),
+             "rowsComplete": bool(measured["rowsComplete"])}
             for w in WORKLOADS])
         if result.verdict == "PASS":
             note = (f"{base}; surviving: {', '.join(surviving)}; recommended workload "
@@ -660,8 +666,8 @@ def gate1_decision_stage(name: str = "gate1_decision") -> Stage:
 # recomputed rules) keep it; both workloads' rows must be complete.
 GATE_SPEC = GateSpec(
     quantifier="at_least", at_least=1, unit="workload",
-    criteria=(Criterion("survives", ">=", 1), Criterion("rowsComplete", ">=", 1)),
-    quantifier_phrase="in at least one workload",
+    criteria=(Criterion("pooledNetGainPct", ">=", 100.0 * NET_GAIN_MIN), Criterion("rowsComplete", ">=", 1)),
+    quantifier_phrase="in at least one workload (best depth level reported, not gated);",
     min_units=len(WORKLOADS), min_seeds_full=1,
     baseline="global best single structure (net of dispatch overhead)")
 

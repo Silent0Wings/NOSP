@@ -446,7 +446,7 @@ void TestGrid() {
                 }
                 e07.winner = FitText("tie: free_oriented = camera_frame, 12.21 % below SAH", 13, g.textW,
                                      bufs[3]);
-                e07.conclusion = FitText("VERDICT: free_oriented cheapest on 12 of 16 cameras (2 ties)", 13,
+                e07.conclusion = FitText("on high_depth_complexity: free_oriented cheapest on 12 of 16 cameras (2 ties)", 13,
                                          g.textW, bufs[4]);
                 e07.conclusion2 = FitText("best avg: free_oriented -12.16 %, 2nd camera_frame -10.79 %", 13,
                                           g.textW, bufs[5]);

@@ -127,7 +127,7 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     5. A parity strip of 18×18 numbered cells: green = byte-identical, red = differs, dark = not reached; the current pose has a yellow ring (`:123-146`).
   - **Verdict:** **MATCH** (owner: "i validate this step", 2026-10-17, Release, AC), on the REDESIGNED readable view (`e06-readability-redesign`) after the history-dependence fix (`e06-state-depends-on-history`), the test-race lock (`e06-live-dataset-test-race`) and the cosmetic fixes. The old Expect items 2 (8x8 ray fan), 3–5 (record panel, hex lines, parity strip) describe the replaced view. Owner asked what [ / ] do here: level 1 = 4 sub-steps per camera (Collect <-> EvaluateViewpointWithCachedRays, rays generated once and reused for SAH + all 172 planes), level 2 = one camera per step.
 
-- [ ] **V-E07 split gallery**: `build/examples/spatial_indexing/nosp_ex_split_gallery.exe`
+- [x] **V-E07 split gallery**: `build/examples/spatial_indexing/nosp_ex_split_gallery.exe`
   - **Source:** [SplitGalleryExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/spatial_indexing/SplitGalleryExample.cpp) · levels `families` / `candidates` (redesigned 2026-10-17, see `e07-no-conclusion-redesign`)
   - **Confirms:** E07 (`split-gallery-viewer`)
   - **Keys (example-local):** `,` / `.` scrub the ranking (level 2 only)
@@ -138,7 +138,7 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     4. Under it: `winner: <family>, x% below SAH` (or `tie: a = b`), `so far: <family> cheapest on w of k cameras`, `best avg: ...`; on camera 16 the line reads `VERDICT: axis cheapest on 14 of 16 cameras (2 ties)` and `best avg: axis +0.68%, 2nd free_oriented +0.43%`.
     5. Level 2/2 `candidates`: the old view, per camera: bunny tinted by the scrubbed plane, `candidates, cheapest first` (rows that fit the box, no overflow onto the key bar), the view-depth forward slide, `,`/`.` scrub, green child boxes for axis candidates.
     6. Invariants 5 ok at level 1; 3 ok + 2 n/a (`checked on level 1/2 'families' only`) at level 2.
-  - **Verdict:** _pending_
+  - **Verdict:** **MATCH** (owner: "mark this as done", 2026-10-17, Release, AC, work tree on top of `17919ff`; confirmed on the owner's maximized 2880x1704 screenshot of camera 16: numbers equal the test output, `on bunny: axis cheapest on 14 of 16 cameras (2 ties)`, 5 ok / 0 red). On the REDESIGNED view (`e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow`). Owner: a family winning on one mesh decides nothing (the end line names the mesh; 4 other meshes measured). Open: `e07-ties-credited-to-axis`, `e07-free-oriented-contains-axis`, bunny framing small in a maximized window (asked, not answered).
 
 - [ ] **V-E08 headroom audit**: `build/examples/training_evaluation/nosp_ex_headroom_audit.exe`
   - **Source:** [HeadroomAuditExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/training_evaluation/HeadroomAuditExample.cpp) · levels `per-view` / `per-distance-shell`
@@ -442,6 +442,6 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
 
 | Group | Total | MATCH | MISMATCH | Pending |
 |---|---|---|---|---|
-| A: E00–E12 | 13 | 7 (E00–E06) | 0 | 6 |
+| A: E00–E12 | 13 | 8 (E00–E07) | 0 | 5 |
 | B: legacy demos | 17 | 0 | 0 | 17 |
 | C: app | 1 | 0 | 0 | 1 |
