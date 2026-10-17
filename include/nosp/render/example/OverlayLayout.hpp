@@ -728,104 +728,122 @@ inline std::size_t ForcedBuildTraverseOverlayRects(const ForcedBuildTraverseLine
 }
 
 // ---------------------------------------------------------------------------
-// E06 -- nosp_ex_collection_loop: the record panel and the parity badge strip.
+// E06 -- nosp_ex_collection_loop: the dataset table (redesigned 2026-10-17).
 // ---------------------------------------------------------------------------
-// The record panel's row count is MODEL-DEPENDENT: four rows that always exist,
-// then either the two rows of a live record or the single "fields not written
-// yet" placeholder, then five summary rows. The rows therefore arrive as a span
-// of ALREADY-fitted strings and the panel declares exactly the rows it is about
-// to draw -- the placeholder row is never declared twice, and the live record's
-// rows are not declared in the state where they do not exist.
-//
-// The parity strip is the same idea one level down: the "parity" label owns the
-// 60 px column the badge cells start after, and one digit is declared per badge
-// cell. The view draws each 18x18 cell FROM the declared digit rect (`cell`
-// computed by inverting the digit's +5/+2 offset), so the square that is filled
-// and the digit that is measured are one geometry.
+// The owner found the old view ("a record panel of hex CRCs and a strip of
+// numbered squares") unreadable. It is now ONE panel at the bottom of the scene
+// column that reads top to bottom:
+//   * a progress line in words ("pose 4/8, step 3 of 4: score the planes");
+//   * a results line (rays | SAH | valid planes | record);
+//   * the DATASET TABLE: a header and one row per pose, filled in as each
+//     record is written -- columns # | camera | SAH | best plane | best |
+//     saving | file;
+//   * two proof lines in plain words (records identical to the collector's
+//     file; dataset checksum complete and matching).
+// Each table row is declared as ONE child box of the panel; the view draws the
+// cells inside it at the fixed column offsets below (every cell fitted to its
+// column), so the declaration stays small (14 rects).
 
-/// The most rows the record panel can show: 4 fixed + 2 live + 5 summary.
-inline constexpr std::size_t kCollectionLoopMaxRecordRows = 11;
-/// The most parity badge cells this declaration has a name for. The model has 8
-/// poses, so this is slack; it keeps the name table and the view's fixed buffers
-/// bounded without a heap allocation.
-inline constexpr std::size_t kCollectionLoopMaxParityCells = 32;
-
-/// The record panel's rows for this frame, ALREADY fitted to the panel width.
-struct CollectionLoopRecordLines {
-    std::span<const std::string_view> rows{};
+inline constexpr std::size_t kCollectionLoopTableRows = 8;
+inline constexpr std::size_t kCollectionLoopColumns = 7;
+/// Column widths in characters at font 13 (10 px/char upper bound):
+/// # | camera | SAH | best plane | best | saving | file.
+inline constexpr std::array<int, kCollectionLoopColumns> kCollectionLoopColumnChars = {
+    3, 14, 7, 13, 7, 7, 6
 };
 
-/// The parity strip's text: the strip label plus one digit per pose badge.
-struct CollectionLoopParityLines {
-    std::string_view label{}; ///< "parity", font 13
-    /// One fitted digit per pose, font 13; its size is the pose count the strip
-    /// is sized for, so the strip width and the cell count cannot disagree.
-    std::span<const std::string_view> digits{};
+/// The text of one E06 frame, every line and cell ALREADY fitted.
+struct CollectionLoopLines {
+    std::string_view progress{}; ///< font 14
+    std::string_view result{};   ///< font 13
+    std::array<std::string_view, kCollectionLoopColumns> header{};
+    std::array<std::array<std::string_view, kCollectionLoopColumns>, kCollectionLoopTableRows>
+        cells{};
+    std::string_view proof{};  ///< font 13
+    std::string_view proof2{}; ///< font 13
 };
 
-/// Rect names this view declares, in the order they are written.
 namespace collection_loop_overlay {
-inline constexpr std::string_view kRecord = "e06.record";
-/// Row names by POSITION, not by content: row 4 is the live record's first row
-/// in one model state and the "fields not written yet" placeholder in the other.
-inline constexpr std::string_view kRecordRowNames[kCollectionLoopMaxRecordRows] = {
-    "e06.record.r0",  "e06.record.r1",  "e06.record.r2",  "e06.record.r3",
-    "e06.record.r4",  "e06.record.r5",  "e06.record.r6",  "e06.record.r7",
-    "e06.record.r8",  "e06.record.r9",  "e06.record.r10",
+inline constexpr std::string_view kPanel = "e06.panel";
+inline constexpr std::string_view kProgress = "e06.progress";
+inline constexpr std::string_view kResult = "e06.result";
+inline constexpr std::string_view kHeader = "e06.table.header";
+inline constexpr std::string_view kRowNames[kCollectionLoopTableRows] = {
+    "e06.table.row0", "e06.table.row1", "e06.table.row2", "e06.table.row3",
+    "e06.table.row4", "e06.table.row5", "e06.table.row6", "e06.table.row7",
 };
-inline constexpr std::string_view kParity = "e06.parity";
-inline constexpr std::string_view kParityLabel = "e06.parity.label";
-/// One name per badge cell, in pose order.
-inline constexpr std::string_view kParityCellNames[kCollectionLoopMaxParityCells] = {
-    "e06.parity.cell-0",  "e06.parity.cell-1",  "e06.parity.cell-2",  "e06.parity.cell-3",
-    "e06.parity.cell-4",  "e06.parity.cell-5",  "e06.parity.cell-6",  "e06.parity.cell-7",
-    "e06.parity.cell-8",  "e06.parity.cell-9",  "e06.parity.cell-10", "e06.parity.cell-11",
-    "e06.parity.cell-12", "e06.parity.cell-13", "e06.parity.cell-14", "e06.parity.cell-15",
-    "e06.parity.cell-16", "e06.parity.cell-17", "e06.parity.cell-18", "e06.parity.cell-19",
-    "e06.parity.cell-20", "e06.parity.cell-21", "e06.parity.cell-22", "e06.parity.cell-23",
-    "e06.parity.cell-24", "e06.parity.cell-25", "e06.parity.cell-26", "e06.parity.cell-27",
-    "e06.parity.cell-28", "e06.parity.cell-29", "e06.parity.cell-30", "e06.parity.cell-31",
-};
+inline constexpr std::string_view kProof = "e06.proof";
+inline constexpr std::string_view kProof2 = "e06.proof2";
 } // namespace collection_loop_overlay
 
-/// Declare the E06 record panel with one rect per row actually drawn, plus the
-/// parity strip and its badge digits. The panel is a fixed 520x208 box clamped
-/// into the scene column: +8 for the top inset plus 11 rows of 18 px ends at
-/// +206, so the frame stays clear even in the fullest model state.
-inline std::size_t CollectionLoopOverlayRects(const CollectionLoopRecordLines& record,
-                                              const CollectionLoopParityLines& parity,
+/// Where every part of the E06 panel goes: ONE function for the declaration and
+/// for the view's drawing and fitting.
+struct CollectionLoopGeometry {
+    Rect panel{};
+    float textX = 0.0f;
+    float textW = 0.0f;
+    float progressY = 0.0f;
+    float resultY = 0.0f;
+    Rect header{};
+    std::array<Rect, kCollectionLoopTableRows> rows{};
+    std::array<float, kCollectionLoopColumns> colX{}; ///< absolute x of each column
+    std::array<float, kCollectionLoopColumns> colW{};
+    float proofY = 0.0f;
+    float proof2Y = 0.0f;
+};
+
+[[nodiscard]] inline CollectionLoopGeometry CollectionLoopTable(const HudLayout& layout) noexcept {
+    constexpr float kRow = 18.0f;
+    constexpr float kPad = 10.0f;
+    CollectionLoopGeometry g{};
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+    const float tableChars = [] {
+        int n = 0;
+        for (const int c : kCollectionLoopColumnChars) n += c;
+        return static_cast<float>(n);
+    }();
+    const float w = std::min(scene.w, tableChars * 10.0f + 2.0f * kPad);
+    const float h = 8.0f + kRow /*progress*/ + kRow /*result*/ + 6.0f + kRow /*header*/ +
+                    kRow * static_cast<float>(kCollectionLoopTableRows) + 6.0f + kRow + kRow + 8.0f;
+    g.panel = ClampInto(Rect{ scene.x, scene.y + scene.h - h, w, h }, scene);
+    g.textX = g.panel.x + kPad;
+    g.textW = std::max(0.0f, g.panel.w - 2.0f * kPad);
+    g.progressY = g.panel.y + 8.0f;
+    g.resultY = g.progressY + kRow;
+    const float headerY = g.resultY + kRow + 6.0f;
+    // Columns shrink together when the panel is narrower than the table.
+    const float scale = std::min(1.0f, g.textW / (tableChars * 10.0f));
+    float x = g.textX;
+    for (std::size_t c = 0; c < kCollectionLoopColumns; ++c) {
+        g.colX[c] = x;
+        g.colW[c] = static_cast<float>(kCollectionLoopColumnChars[c]) * 10.0f * scale;
+        x += g.colW[c];
+    }
+    const float rowW = x - g.textX;
+    g.header = Rect{ g.textX, headerY, rowW, kRow };
+    for (std::size_t r = 0; r < kCollectionLoopTableRows; ++r) {
+        g.rows[r] = Rect{ g.textX, headerY + kRow * static_cast<float>(r + 1), rowW, kRow };
+    }
+    g.proofY = headerY + kRow * static_cast<float>(kCollectionLoopTableRows + 1) + 6.0f;
+    g.proof2Y = g.proofY + kRow;
+    return g;
+}
+
+inline std::size_t CollectionLoopOverlayRects(const CollectionLoopLines& lines,
                                               const HudLayout& layout,
                                               std::span<NamedRect> out) noexcept {
     using namespace collection_loop_overlay;
     RectSink s{out};
-
-    const Rect scene = Inset(layout.sceneRect, 8.0f);
-    const Rect panel =
-        s.box(kRecord, ClampInto(Rect{ scene.x, scene.y, 520.0f, 208.0f }, scene));
-    const std::size_t rows = std::min(record.rows.size(), kCollectionLoopMaxRecordRows);
-    for (std::size_t i = 0; i < rows; ++i) {
-        s.text(kRecordRowNames[i], kRecord, panel.x + 10.0f,
-               panel.y + 8.0f + 18.0f * static_cast<float>(i), record.rows[i], 14);
+    const CollectionLoopGeometry g = CollectionLoopTable(layout);
+    s.box(kPanel, g.panel);
+    s.text(kProgress, kPanel, g.textX, g.progressY, lines.progress, 14);
+    s.text(kResult, kPanel, g.textX, g.resultY, lines.result, 13);
+    s.child(kHeader, kPanel, g.header);
+    for (std::size_t r = 0; r < kCollectionLoopTableRows; ++r) {
+        s.child(kRowNames[r], kPanel, g.rows[r]);
     }
-
-    // The parity strip is only as wide as the badges it holds (60 px of label
-    // column plus 22 px per cell), so it never grows over the scene column's
-    // edges; 8 px of the band are left free on the right.
-    const float badgesW = 60.0f + static_cast<float>(parity.digits.size()) * 22.0f;
-    const Rect strip = s.box(
-        kParity, Rect{ layout.bottomCentre.x + 4.0f, layout.bottomCentre.y + 6.0f,
-                       std::min(badgesW, std::max(0.0f, layout.bottomCentre.w - 8.0f)), 24.0f });
-    s.text(kParityLabel, kParity, strip.x, strip.y, parity.label, 13);
-    const std::size_t cells = std::min(parity.digits.size(), kCollectionLoopMaxParityCells);
-    for (std::size_t p = 0; p < cells; ++p) {
-        // Badge cell p spans [x + 60 + 22p, +18); the digit is drawn 5 px in and
-        // 2 px down, which is the rect declared here and the rect the view
-        // inverts to recover the cell it fills.
-        s.text(kParityCellNames[p], kParity,
-               strip.x + 60.0f + 22.0f * static_cast<float>(p) + 5.0f, strip.y + 2.0f,
-               parity.digits[p], 13);
-    }
-
+    s.text(kProof, kPanel, g.textX, g.proofY, lines.proof, 13);
+    s.text(kProof2, kPanel, g.textX, g.proof2Y, lines.proof2, 13);
     return s.count();
 }
 
@@ -956,10 +974,13 @@ inline std::size_t SplitGalleryOverlayRects(
     RectSink s{out};
 
     const Rect scene = Inset(layout.sceneRect, 8.0f);
-    const Rect famBox = s.box(
-        kFamilies, ClampInto(Rect{ scene.x, scene.y, kSplitGalleryFamilyW, kSplitGalleryFamilyH }, scene));
-    s.text(kFamiliesTitle, kFamilies, famBox.x + 8.0f, famBox.y + 4.0f, families.title, 13);
     const std::size_t famRows = std::min(families.rows.size(), kSplitGalleryMaxFamilyRows);
+    // With no family rows (level 1) the box is just its one-line hint: the full
+    // 116 px box used to sit empty over a third of the scene.
+    const float famH = (famRows == 0) ? 24.0f : kSplitGalleryFamilyH;
+    const Rect famBox = s.box(
+        kFamilies, ClampInto(Rect{ scene.x, scene.y, kSplitGalleryFamilyW, famH }, scene));
+    s.text(kFamiliesTitle, kFamilies, famBox.x + 8.0f, famBox.y + 4.0f, families.title, 13);
     for (std::size_t i = 0; i < famRows; ++i) {
         s.text(kFamilyRowNames[i], kFamilies, famBox.x + 8.0f,
                famBox.y + kSplitGalleryFirstRowY + kSplitGalleryRowPitch * static_cast<float>(i),

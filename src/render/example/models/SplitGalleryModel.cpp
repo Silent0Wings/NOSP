@@ -427,7 +427,7 @@ void SplitGalleryModel::Narrate(NarrationSink& out) const {
     const StepInfo info = Describe(level_, step_);
     out.Field("stage", info.stage);
     out.Field("function", info.function);
-    out.FieldF("pose", "%zu / %zu", pose_, poseCount_);
+    out.FieldF("pose", "%zu / %zu", pose_ + 1, poseCount_); // 1-based, like the status line
     out.FieldF("ray grid", "%ux%u", kRayGrid, kRayGrid);
     out.FieldF("candidates", "%zu (153 axis + %zu view-depth)", kCandidatesPerPose,
                kDepthCandidates);
@@ -435,14 +435,14 @@ void SplitGalleryModel::Narrate(NarrationSink& out) const {
     out.FieldF("sah cost", "%.2f", static_cast<double>(sahCost_));
     out.FieldF("headroom", "%.4f %%", static_cast<double>(headroomPct_));
     if (BestValid()) {
-        out.FieldF("best candidate", "#%zu %s t=%.4f cost %s", bestIndex_,
+        out.FieldF("best candidate", "#%zu %s t=%.4f cost %s", bestIndex_ + 1,
                    AxisName(CandidateAxis(bestIndex_)),
                    static_cast<double>(CandidateOffsetT(bestIndex_)),
                    FormatFloat(CandidateCost(bestIndex_)).c_str());
     } else {
         out.Field("best candidate", "none (no finite cost)");
     }
-    out.FieldF("scrubber", "#%zu rank of %zu", scrubIndex_, ranking_.size());
+    out.FieldF("scrubber", "#%zu of %zu", scrubIndex_ + 1, ranking_.size());
     if (scrubIndex_ < kCandidatesPerPose) {
         out.FieldF("scrubber plane", "%s t=%.4f cost %s",
                    AxisName(CandidateAxis(scrubIndex_)),
@@ -462,7 +462,7 @@ void SplitGalleryModel::Narrate(NarrationSink& out) const {
         std::snprintf(label, sizeof(label), "family rank %zu", r + 1);
         if (t.valid) {
             out.FieldF(label, "%s best %s (#%u of %u)%s", t.name.c_str(), FormatFloat(t.cost).c_str(),
-                       t.bestIndex, t.candidates, tileRanking_[r] == focusTile_ ? "  <- focus" : "");
+                       t.bestIndex + 1, t.candidates, tileRanking_[r] == focusTile_ ? "  <- focus" : "");
         } else {
             out.FieldF(label, "%s unavailable (no valid candidate of %u)", t.name.c_str(), t.candidates);
         }
@@ -482,7 +482,7 @@ void SplitGalleryModel::RegisterInvariants(InvariantRegistry& reg) {
                 // tile is bit-equal to the per-pose evaluator's best (two paths, one
                 // scorer); the focused tile's plane rebuilt from its params scores
                 // to its cost; an unavailable tile carries no cost.
-                if (level_ != kLevelPerFamily) return CheckResult::NotApplicable("family tiles live at level 1");
+                if (level_ != kLevelPerFamily) return CheckResult::NotApplicable("checked on level 2/2 'per-family' only");
                 if (tiles_.size() != kSplitFamilyCount) {
                     char detail[96];
                     std::snprintf(detail, sizeof(detail), "%zu tiles for %zu families", tiles_.size(), kSplitFamilyCount);
@@ -530,7 +530,7 @@ void SplitGalleryModel::RegisterInvariants(InvariantRegistry& reg) {
 
     reg.Add("family ranking is sorted, unavailable last",
             [this]() -> CheckResult {
-                if (level_ != kLevelPerFamily) return CheckResult::NotApplicable("family tiles live at level 1");
+                if (level_ != kLevelPerFamily) return CheckResult::NotApplicable("checked on level 2/2 'per-family' only");
                 if (tileRanking_.size() != tiles_.size()) return CheckResult::Fail("ranking size != tile count");
                 for (std::size_t r = 1; r < tileRanking_.size(); ++r) {
                     const FamilyTile& a = tiles_[tileRanking_[r - 1]];
@@ -574,13 +574,13 @@ void SplitGalleryModel::RegisterInvariants(InvariantRegistry& reg) {
                         char detail[192];
                         std::snprintf(detail, sizeof(detail),
                                       "rejected candidate #%zu ranked before finite cost %s (#%zu)",
-                                      prev, FormatFloat(cc).c_str(), cur);
+                                      prev + 1, FormatFloat(cc).c_str(), cur + 1);
                         return CheckResult::Fail(detail);
                     }
                 }
                 char detail[192];
                 std::snprintf(detail, sizeof(detail), "%zu candidates sorted, best #%zu cost %s",
-                              ranking_.size(), bestIndex_,
+                              ranking_.size(), bestIndex_ + 1,
                               BestValid() ? FormatFloat(CandidateCost(bestIndex_)).c_str()
                                           : "none");
                 return CheckResult::Pass(detail);
@@ -600,12 +600,12 @@ void SplitGalleryModel::RegisterInvariants(InvariantRegistry& reg) {
                 if (argmin != bestIndex_) {
                     char detail[192];
                     std::snprintf(detail, sizeof(detail),
-                                  "marked #%zu but argmin is #%zu (%s)", bestIndex_, argmin,
+                                  "marked #%zu but argmin is #%zu (%s)", bestIndex_ + 1, argmin + 1,
                                   FormatFloat(best).c_str());
                     return CheckResult::Fail(detail);
                 }
                 char detail[192];
-                std::snprintf(detail, sizeof(detail), "#%zu %s t=%.4f cost %s", bestIndex_,
+                std::snprintf(detail, sizeof(detail), "#%zu %s t=%.4f cost %s", bestIndex_ + 1,
                               AxisName(CandidateAxis(bestIndex_)),
                               static_cast<double>(CandidateOffsetT(bestIndex_)),
                               FormatFloat(best).c_str());
@@ -625,7 +625,7 @@ void SplitGalleryModel::RegisterInvariants(InvariantRegistry& reg) {
                 if (count < 3) {
                     char detail[192];
                     std::snprintf(detail, sizeof(detail),
-                                  "best candidate #%zu gives a %zu-vertex cross-section", bestIndex_,
+                                  "best candidate #%zu gives a %zu-vertex cross-section", bestIndex_ + 1,
                                   count);
                     return CheckResult::Fail(detail);
                 }
@@ -654,7 +654,7 @@ void SplitGalleryModel::RegisterInvariants(InvariantRegistry& reg) {
                 char detail[192];
                 std::snprintf(detail, sizeof(detail),
                               "best #%zu -> %zu vertices on the plane and inside the box",
-                              bestIndex_, count);
+                              bestIndex_ + 1, count);
                 return CheckResult::Pass(detail);
             });
 }
