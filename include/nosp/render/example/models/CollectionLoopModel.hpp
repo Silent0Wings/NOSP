@@ -127,7 +127,7 @@ public:
     }
     [[nodiscard]] const nosp::spatial::DatasetRecord* LiveRecord(std::size_t index) const noexcept {
         if (index >= liveRecords_.size()) return nullptr;
-        return PoseAssembled(index) ? &liveRecords_[index] : nullptr;
+        return PoseWritten(index) ? &liveRecords_[index] : nullptr; // written at THIS step
     }
     [[nodiscard]] const nosp::spatial::DatasetRecord* ReplayRecord(
         std::size_t index) const noexcept {
@@ -141,6 +141,11 @@ public:
     }
 
     [[nodiscard]] std::size_t PosesCompleted() const noexcept { return posesCompleted_; }
+    /// Pose `index`'s record has been written AT THE CURRENT STEP (a function of
+    /// the step, unlike the PoseAssembled cache, which remembers history).
+    [[nodiscard]] bool PoseWritten(std::size_t index) const noexcept {
+        return index < posesCompleted_;
+    }
     [[nodiscard]] std::size_t RecordsCompared() const noexcept { return recordsCompared_; }
     [[nodiscard]] std::size_t RecordsIdentical() const noexcept { return recordsIdentical_; }
     [[nodiscard]] std::uint32_t RunningCrc() const noexcept { return runningCrc_; }
@@ -168,7 +173,8 @@ private:
     void EnsureRays(std::size_t pose);
     void EnsurePoseEvaluated(std::size_t pose);
     void EnsurePoseAssembled(std::size_t pose);
-    void RefreshRunningCrc();
+    void RefreshWritten(std::size_t written);
+    [[nodiscard]] bool ReachedAtThisStep(std::size_t index, std::size_t sub) const noexcept;
     bool RunCollector(std::string_view resolvedMeshPath);
     void LoadReplayDataset();
 

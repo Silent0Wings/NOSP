@@ -132,7 +132,7 @@ void DrawParityBadges(const CollectionLoopModel& model, const Rect& labelRect,
         const Rectangle cell{ text.x - kBadgeDigitDx, text.y - kBadgeDigitDy, kBadgeCellSize,
                               kBadgeCellSize };
         Color fill = Color{ 40, 44, 54, 255 };
-        if (model.PoseAssembled(p)) {
+        if (model.PoseWritten(p)) { // written at THIS step, not merely cached
             fill = model.PoseByteIdentical(p) ? Color{ 60, 170, 100, 255 }
                                               : Color{ 190, 60, 60, 255 };
         }
@@ -326,8 +326,9 @@ private:
         add(Color{ 214, 220, 232, 255 }, "pose reconstruction error %.3g",
             static_cast<double>(model_->MaxReconstructionError()));
         add(Color{ 150, 156, 170, 255 }, "%s", model_->ReplayDatasetStatus().c_str());
-        add(Color{ 150, 156, 170, 255 }, "written by BatchDataCollector::Collect -> %s",
-            model_->OutputPath().c_str());
+        // Short: "written by BatchDataCollector::Collect -> <path>" ended in "..."
+        // (the producer is named in the pipeline strip's function line).
+        add(Color{ 150, 156, 170, 255 }, "file: %s", model_->OutputPath().c_str());
 
         // Only the rows that were actually produced are published, so the panel
         // declares -- and draws -- exactly those.
@@ -341,7 +342,8 @@ private:
                     std::span<char>(parityLabelBuf_.data(), parityLabelBuf_.size()));
         const std::size_t poses = std::min(model_->PoseCount(), kCollectionLoopMaxParityCells);
         for (std::size_t p = 0; p < poses; ++p) {
-            std::snprintf(storage.digitRaw[p].data(), storage.digitRaw[p].size(), "%zu", p);
+            // 1-based like "pose k/8" in the panel (cell "3" used to mark pose 4).
+            std::snprintf(storage.digitRaw[p].data(), storage.digitRaw[p].size(), "%zu", p + 1);
             storage.digits[p] = FitText(std::string_view(storage.digitRaw[p].data()), 13,
                                         kBadgeCellSize - kBadgeDigitDx,
                                         std::span<char>(storage.digitFitted[p].data(),

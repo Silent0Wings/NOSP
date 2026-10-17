@@ -5,69 +5,69 @@
     7
   ],
   "axis_accuracy": {
-    "mean": 0.39296296296296296,
-    "std": 0.035847566318704775,
-    "min": 0.34555555555555556,
-    "max": 0.43222222222222223
+    "mean": 0.3755555555555555,
+    "std": 0.036424565490797776,
+    "min": 0.3244444444444444,
+    "max": 0.4066666666666667
   },
   "offset_mae": {
-    "mean": 0.14217371375472457,
-    "std": 0.007145679592353615,
-    "min": 0.13647013313240475,
-    "max": 0.15224997507201302
+    "mean": 0.1443380292698189,
+    "std": 0.0023811942568501814,
+    "min": 0.14193130837546455,
+    "max": 0.14758121814992692
   },
   "expected_cost_ratio": {
-    "mean": 1.0853410044422855,
-    "std": 0.04394792343001042,
-    "min": 1.0241565985149808,
-    "max": 1.1253926637437608
+    "mean": 1.0300062976060091,
+    "std": 0.008881996460039555,
+    "min": 1.0223712237675984,
+    "max": 1.0424617756737604
   },
   "passing_seeds": 0,
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261009-053843",
-      "epochs": 99,
-      "best_epoch": 69,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-061147",
+      "epochs": 171,
+      "best_epoch": 141,
       "passed": false,
       "failures": [
-        "axis accuracy 0.4322 is not > 0.90",
-        "offset MAE 0.1378 is not < 0.05"
+        "axis accuracy 0.4067 is not > 0.90",
+        "offset MAE 0.1435 is not < 0.05"
       ],
-      "axis_accuracy": 0.43222222222222223,
-      "offset_mae": 0.13780103305975597,
-      "expected_cost_ratio": 1.1064737510681153,
-      "oracle_cost_ratio": 1.015093510945638
+      "axis_accuracy": 0.4066666666666667,
+      "offset_mae": 0.14350156128406524,
+      "expected_cost_ratio": 1.0424617756737604,
+      "oracle_cost_ratio": 1.0164305861790974
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261009-053956",
-      "epochs": 82,
-      "best_epoch": 52,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-061405",
+      "epochs": 118,
+      "best_epoch": 88,
       "passed": false,
       "failures": [
-        "axis accuracy 0.4011 is not > 0.90",
-        "offset MAE 0.1365 is not < 0.05"
+        "axis accuracy 0.3956 is not > 0.90",
+        "offset MAE 0.1419 is not < 0.05"
       ],
-      "axis_accuracy": 0.4011111111111111,
-      "offset_mae": 0.13647013313240475,
-      "expected_cost_ratio": 1.1253926637437608,
-      "oracle_cost_ratio": 1.0154179382324218
+      "axis_accuracy": 0.39555555555555555,
+      "offset_mae": 0.14193130837546455,
+      "expected_cost_ratio": 1.0223712237675984,
+      "oracle_cost_ratio": 1.0157034640842013
     },
     {
       "seed": 7,
-      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261009-054058",
-      "epochs": 124,
-      "best_epoch": 94,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\01_axis_split_model1\\full\\03_train\\cap_holdout\\model1_cost_aware_20261017-061604",
+      "epochs": 152,
+      "best_epoch": 122,
       "passed": false,
       "failures": [
-        "axis accuracy 0.3456 is not > 0.90",
-        "offset MAE 0.1522 is not < 0.05"
+        "axis accuracy 0.3244 is not > 0.90",
+        "offset MAE 0.1476 is not < 0.05"
       ],
-      "axis_accuracy": 0.34555555555555556,
-      "offset_mae": 0.15224997507201302,
-      "expected_cost_ratio": 1.0241565985149808,
-      "oracle_cost_ratio": 1.0180123435126411
+      "axis_accuracy": 0.3244444444444444,
+      "offset_mae": 0.14758121814992692,
+      "expected_cost_ratio": 1.0251858933766682,
+      "oracle_cost_ratio": 1.0174984248479206
     }
   ]
 }
