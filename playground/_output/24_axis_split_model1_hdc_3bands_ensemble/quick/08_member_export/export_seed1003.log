@@ -1,0 +1,21 @@
+config : C:\Users\silent\Github\NOSP-\playground\24_axis_split_model1_hdc_3bands_ensemble\configs\model1_generalizer.yaml
+dataset: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds
+  schema v2, 240 records, crc32=0x8903d491, sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d
+  norm: center=[-0.016767, 0.110168, -0.001515] radius=2.997645
+model : model_from_config(model1_generalizer.yaml)
+[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\03_train\interleaved\model1_generalizer_20261018-103140_3
+[interleaved] acceptance: passed=False axis_acc=0.5416666666666666 offset_mae=0.19350258509318033
+[interleaved] monitor: value=2.224052906036377 mode=min epoch=3
+  offsets in [0,1]: OK (min=0.313763, max=0.750026)
+[interleaved] wrote 24 rows -> C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\08_member_export\seed1003\m2_predictions_interleaved.csv
+[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\03_train\cap_holdout\model1_cost_aware_20261018-103144_3
+[cap_holdout] acceptance: passed=False axis_acc=0.4 offset_mae=0.247181765238444
+[cap_holdout] monitor: value=1.0595423380533855 mode=min epoch=2
+  offsets in [0,1]: OK (min=0.397116, max=0.819563)
+[cap_holdout] wrote 30 rows -> C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\08_member_export\seed1003\m2_predictions_cap_holdout.csv
+
+SUMMARY
+  interleaved  rows=24 (test split n=24) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\08_member_export\seed1003\m2_predictions_interleaved.csv
+               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\03_train\interleaved\model1_generalizer_20261018-103140_3
+  cap_holdout  rows=30 (test split n=30) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\08_member_export\seed1003\m2_predictions_cap_holdout.csv
+               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\03_train\cap_holdout\model1_cost_aware_20261018-103144_3

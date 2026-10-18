@@ -1,0 +1,37 @@
+# NOSP M2 Model 1 held-out predictions (tools/training/export_predictions.py)
+# generated_utc=2026-10-18T10:31:47+00:00
+# dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds records=240 schema=v2 crc32=0x8903d491
+# train_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d eval_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d binding=MATCH
+# config=C:\Users\silent\Github\NOSP-\playground\24_axis_split_model1_hdc_3bands_ensemble\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=3
+# split_strategy=interleaved test_indices=24 cap_threshold=0.7 rule=i%10==5
+# ensemble_members=4
+# checkpoint[0]=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\03_train\interleaved\model1_generalizer_20261018-103140\checkpoints\best.npz monitor_value=2.219437599182129
+# checkpoint[1]=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\03_train\interleaved\model1_generalizer_20261018-103140_2\checkpoints\best.npz monitor_value=2.214672088623047
+# checkpoint[2]=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\03_train\interleaved\model1_generalizer_20261018-103140_3\checkpoints\best.npz monitor_value=2.224052906036377
+# checkpoint[3]=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\quick\03_train\interleaved\model1_generalizer_20261018-103140_4\checkpoints\best.npz monitor_value=2.13370418548584
+# columns=viewId,axis,offset (HEADERLESS: no column-name row; '#' and blank lines are comments)
+# axis=argmax(mean over members of softmax(axis_logits)); offset=mean over members of split_offset, in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]
+5,1,0.499350
+15,0,0.427235
+25,1,0.517355
+35,1,0.472714
+45,1,0.498027
+55,0,0.420784
+65,1,0.513366
+75,1,0.473696
+85,1,0.493981
+95,0,0.410343
+105,1,0.507873
+115,1,0.472560
+125,1,0.471741
+135,1,0.415562
+145,0,0.512354
+155,1,0.444330
+165,0,0.429726
+175,1,0.478250
+185,0,0.509658
+195,1,0.392426
+205,1,0.535030
+215,0,0.439023
+225,0,0.528578
+235,1,0.481549

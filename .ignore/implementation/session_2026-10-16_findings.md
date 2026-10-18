@@ -35,7 +35,8 @@
 | model1-seeded-rerun-decision | DONE (21 PASS 8/8, 22 FAIL 4/8) | §6.36, §6.37 |
 | model1-3bands-confirmation | DONE (FAIL 7/8, seed 303) | §6.38 |
 | model1-rejected-slot-predictions | DONE (keep as-is) | §6.37 |
-| model1-hdc-next-step | open (owner decision) | §6.38 |
+| model1-hdc-next-step | in progress (idea 24 ensembles) | §6.38, §6.39 |
+| test-model3-order-coupling | DONE (fixtures) | §6.39 |
 
 
 ---
@@ -646,3 +647,19 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - The strict every-seed gate is not confirmed: about 1 seed in 16 falls below on unseen view regions.
   - That failure rate comes from the initialization alone; the config is the same.
 - **Entry:** `model1-3bands-confirmation` closed with FAIL. The next step is the owner's (`model1-hdc-next-step`).
+
+### 6.39 Idea 24: seed ensembles (owner: "seed ensemble idea"), IN PROGRESS
+- **Exporter:** `tools/training/export_predictions.py` takes comma-separated runs for `--run-interleaved` / `--run-cap`.
+  - axis = argmax of the mean softmax over the members; offset = the mean of the members' offsets.
+  - Every member is fingerprint-checked (helper `check_binding`).
+  - One run keeps the original argmax-of-logits path. Re-exporting idea 23 seed 101 gives byte-identical prediction rows on both splits, and so does a 2-member ensemble of that same run.
+- **Tests (`tests/test_fingerprint_chain.py`):**
+  - `test_export_ensemble_averages_softmax_and_offset`: an independent recomputation over 3 seeded members;
+  - `test_export_ensemble_refuses_one_unbound_member`: exit 4, no CSV.
+  - Training suite: 409 passed, 4 skipped (run before these two were added); `test_fingerprint_chain.py` passes 14/14 with them.
+- **Idea 24** (`playground/24_axis_split_model1_hdc_3bands_ensemble/`), declared before the run:
+  - idea 21's 3-band configs; 16 fresh seeds 1001–1016; 4 ensembles of 4 in seed order;
+  - gate: every ensemble passes interleaved AND cap_holdout pooled eta > 0.514.
+  - Diagnostics after the decision: every member is exported and scored on its own (`member_comparison.md`), plus the kNN baseline.
+  - Static integrity OK. Quick smoke: all 11 stages ran in 19 s.
+- **Side finding:** `pytest -k export` fails `test_model3::test_export_contract_and_parity` and `::test_export_refuses_a_run_whose_dataset_changed` with `KeyError: 'run'`. They read `data["run"]`, which the earlier training test sets, and `-k` deselects that test. This is test-order coupling; they pass in a normal run (7/7). Entry `test-model3-order-coupling`. **Fixed:** the new fixtures `trained_run` and `exported_onnx` build the run and the ONNX on demand. `-k export`, `-k predict` and the full file now all pass.

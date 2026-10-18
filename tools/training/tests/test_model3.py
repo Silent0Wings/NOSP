@@ -129,9 +129,38 @@ def test_train_writes_bound_runs_and_refuses_single_shell_distance_holdout(data,
     data["run"] = runs[0]
 
 
-def test_export_contract_and_parity(data):
+@pytest.fixture
+def trained_run(data):
+    """The training test's run when it already ran, else one trained here, so every
+    test also passes when selected on its own (`pytest -k export`)."""
+    if "run" not in data:
+        out = data["dir"] / "runs_fixture"
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = train_model3.main(["--dataset", str(data["nospdp"]), "--strategy", "interleaved", "--seeds", "1",
+                                    "--out-dir", str(out), "--epochs", "2"])
+        assert rc == 0
+        runs = [line.split(": ", 1)[1].strip() for line in buf.getvalue().splitlines()
+                if line.startswith("[model3] run dir: ")]
+        assert len(runs) == 1
+        data["run"] = runs[0]
+    return data["run"]
+
+
+@pytest.fixture
+def exported_onnx(data, trained_run):
+    if "onnx" not in data:
+        out = data["dir"] / "m3.onnx"
+        assert export_model3_onnx.main(["--run", trained_run, "--out", str(out)]) == 0
+        data["onnx"] = out
+    return data["onnx"]
+
+
+def test_export_contract_and_parity(data, trained_run):
     out = data["dir"] / "m3.onnx"
-    assert export_model3_onnx.main(["--run", data["run"], "--out", str(out)]) == 0
+    assert export_model3_onnx.main(["--run", trained_run, "--out", str(out)]) == 0
     model = onnx.load(str(out))
     names = [o.name for o in model.graph.output]
     assert names == list(m3.OUTPUT_NAMES) and model.graph.input[0].name == m3.INPUT_NAME
@@ -150,8 +179,8 @@ def test_export_contract_and_parity(data):
     data["onnx"] = out
 
 
-def test_export_refuses_a_run_whose_dataset_changed(data, tmp_path):
-    run = Path(data["run"])
+def test_export_refuses_a_run_whose_dataset_changed(data, trained_run, tmp_path):
+    run = Path(trained_run)
     copy = tmp_path / "run"
     copy.mkdir()
     for f in ("checkpoint.pt", "norm_stats.json"):
@@ -162,9 +191,9 @@ def test_export_refuses_a_run_whose_dataset_changed(data, tmp_path):
     assert export_model3_onnx.main(["--run", str(copy), "--out", str(tmp_path / "x.onnx")]) == 2
 
 
-def test_predict_writes_tree_csv_the_evaluator_accepts(data):
+def test_predict_writes_tree_csv_the_evaluator_accepts(data, exported_onnx):
     csv = data["dir"] / "pred.csv"
-    assert predict_model3.main(["--onnx", str(data["onnx"]), "--dataset", str(data["nospdp"]),
+    assert predict_model3.main(["--onnx", str(exported_onnx), "--dataset", str(data["nospdp"]),
                                 "--eval-dataset", str(data["nospds"]), "--views", "all", "--out", str(csv)]) == 0
     head = csv.read_text(encoding="utf-8").splitlines()[:5]
     assert head[0] == "# nosp_predictions v1" and head[1] == "# mode=tree"

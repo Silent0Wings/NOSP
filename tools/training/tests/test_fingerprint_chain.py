@@ -179,6 +179,80 @@ def test_export_refuses_unbound_run(tmp_path):
 
 # --- N/G: nosp_eval ----------------------------------------------------------------
 
+def _weighted_run(tmp_path: Path, name: str, dataset_sha: str | None, seed: int) -> Path:
+    """A fake run with a real best.npz: a freshly initialized Model 1 (seeded)."""
+    torch = pytest.importorskip("torch")
+    from nosp_train.experiment import CheckpointStore
+    from nosp_train.model1 import model_from_config
+    run = _fake_run(tmp_path, name, dataset_sha)
+    torch.manual_seed(seed)
+    model = model_from_config(ExperimentConfig.load_yaml(TRAINING_DIR / "configs" / "model1_generalizer.yaml"))
+    CheckpointStore(run / "checkpoints").save("best", model.state_dict())
+    return run
+
+
+def _rows(csv_path: Path):
+    rows = [line.split(",") for line in csv_path.read_text(encoding="utf-8").splitlines()
+            if line and not line.startswith("#")]
+    return (np.array([int(r[0]) for r in rows]), np.array([int(r[1]) for r in rows]),
+            np.array([float(r[2]) for r in rows]))
+
+
+def test_export_ensemble_averages_softmax_and_offset(tmp_path):
+    """idea 24: K members -> axis = argmax(mean softmax), offset = mean offset."""
+    pytest.importorskip("torch")
+    import export_predictions as ep
+    import dataset_preprocessor as dp
+    from nosp_train.model1 import model_from_config
+    ds = _orbit_dataset(tmp_path / "d.nospds", n=80)
+    sha = sha256_file(ds)
+    members = [_weighted_run(tmp_path, f"m{s}", sha, seed=s) for s in (1, 2, 3)]
+    out = tmp_path / "ens"
+    rc = _export(["--dataset", str(ds), "--run-interleaved", ",".join(map(str, members)),
+                  "--run-cap", ",".join(map(str, members)), "--outdir", str(out)])
+    assert rc == 0
+
+    # Independent recomputation through the same preprocessing the exporter uses.
+    cfg = ExperimentConfig.load_yaml(ep.DEFAULT_CONFIG)
+    _header, records = dp.read_dataset(ds)
+    stats = dp.compute_norm_stats(records, distance_multiplier=float(cfg.section("data")["distance_multiplier"]))
+    poses = dp.normalize_poses(records, stats)
+    test = np.asarray(dp.make_splits(records, strategy="interleaved", stats=stats,
+                                     cap_threshold=float(cfg.section("split")["cap_threshold"])).test)
+    model = model_from_config(cfg)
+    probs, offs, single_axes = [], [], []
+    for run in members:
+        arrays, _meta = ep.load_best_state(run)
+        ep.load_state_strict_compat(model, arrays, run)
+        p, o = ep.run_probabilities(model, poses[test], 512)
+        probs.append(p)
+        offs.append(o)
+        single_axes.append(p.argmax(axis=1))
+    want_axis = np.mean(probs, axis=0).argmax(axis=1)
+    want_off = np.mean(offs, axis=0)
+
+    view_ids, axes, offsets = _rows(out / "m2_predictions_interleaved.csv")
+    assert np.array_equal(view_ids, np.asarray(records["pose"]["viewpointId"])[test])
+    assert np.array_equal(axes, want_axis)
+    assert np.allclose(offsets, want_off, atol=1e-6)  # CSV keeps 6 decimals
+    # Not vacuous: the members disagree somewhere, and the offsets differ.
+    assert any(not np.array_equal(single_axes[0], a) for a in single_axes[1:]) or \
+        not np.allclose(offs[0], offs[1], atol=1e-6)
+    text = (out / "m2_predictions_interleaved.csv").read_text(encoding="utf-8")
+    assert "ensemble_members=3" in text and "binding=MATCH" in text
+
+
+def test_export_ensemble_refuses_one_unbound_member(tmp_path):
+    ds = _orbit_dataset(tmp_path / "d.nospds", n=40)
+    good = _weighted_run(tmp_path, "good", sha256_file(ds), seed=1)
+    bad = _weighted_run(tmp_path, "bad", None, seed=2)
+    out = tmp_path / "out"
+    rc = _export(["--dataset", str(ds), "--run-interleaved", f"{good},{bad}",
+                  "--run-cap", f"{good},{bad}", "--outdir", str(out)])
+    assert rc == 4
+    assert not out.exists() or not list(out.glob("*.csv"))
+
+
 def _eval(dataset: Path, csv_text: str, tmp_path: Path, *extra: str):
     exe = _exe("nosp_eval")
     if exe is None:
