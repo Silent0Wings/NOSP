@@ -29,6 +29,970 @@
           "stage": "audit"
         }
       ]
+    },
+    "train": {
+      "outputs": {
+        "run_dirs": {
+          "interleaved": [
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-103705",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-103952",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-104141",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-104313",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-104540",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-104804",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105016",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105148",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105316",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105414",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105557",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105701",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105806",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105939",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-110120",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-110244"
+          ],
+          "cap_holdout": [
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-110434",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-110649",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-110903",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-110955",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111156",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111440",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111603",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111653",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111925",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-112148",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-112432",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-112742",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-112905",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-113103",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-113223",
+            "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-113430"
+          ]
+        }
+      },
+      "seconds": 3472.3,
+      "metrics": {},
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T11:34:54+00:00",
+      "binaries": []
+    },
+    "export": {
+      "outputs": {
+        "ensemble_predictions": {
+          "E1": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E1",
+          "E2": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E2",
+          "E3": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E3",
+          "E4": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E4"
+        }
+      },
+      "seconds": 9.8,
+      "metrics": {},
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T11:35:04+00:00",
+      "binaries": []
+    },
+    "provenance": {
+      "outputs": {
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E1\\m2_predictions_interleaved.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-103705\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-103952\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-104141\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-104313\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "816557180146ee317d6a6916100c78e9a284afbc09c28c3d87f6f096669ea229",
+            "member_sha256": [
+              "a5cc239609540e662228b11c8d6712b8136f127736bb700ed56f81d38b740e7e",
+              "f62b53a05e40dcbda19a8e453be41e4318e01577aeef3f5d2d7482c3f8f7f067",
+              "f261aa6d180d4aea22e737221978bddd724b1cfa1fb228bbfd74f502bd3b7e8d",
+              "87250f18c5a03fdee1b6e71f8d59ad24b140c6d5d92a35c1ca2a4c72c5fcce8b"
+            ],
+            "member_seeds": [
+              1001,
+              1002,
+              1003,
+              1004
+            ],
+            "train_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+            "eval_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68"
+          },
+          {
+            "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E1\\m2_predictions_cap_holdout.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-110434\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-110649\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-110903\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-110955\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "25eb25cf64eee66d8f444a9bd87680ec83e115382a2fd24cc44f1565323c32d6",
+            "member_sha256": [
+              "5ff00f6d7b13f988851f4de50a2cbf87bd48122c2f1560db84316723a72a6596",
+              "3401b09e6a4f50460af83504860b727bcf0527274027c88471bf34f4980637cb",
+              "b7dff6be8198f03f4a38012c8764f1de0485fabc6dea0e06ec8e35d8f5808b61",
+              "bdba9e11680fd783af0fb78689c4ac061314c58adba07740d9fec6c0a4f3a57c"
+            ],
+            "member_seeds": [
+              1001,
+              1002,
+              1003,
+              1004
+            ],
+            "train_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+            "eval_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68"
+          },
+          {
+            "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E2\\m2_predictions_interleaved.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-104540\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-104804\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105016\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105148\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "9736a025a9203a39fdfdba2447dc381c298e8b1975b55a30daed6fffcbdb335a",
+            "member_sha256": [
+              "a1ec1429ad43146bfd784b57092c24ad9151807458830974ce2902f8a18309a5",
+              "163a09ef628a0171c26f60dfa47c9154286727b4a06f20456b81257e7c4ae856",
+              "6214f1086564bd8ee81c45de566ef6db1f5bf11f4fcd626b3e57ec2f2bfff15c",
+              "66f149ad77a89e61ff98aba512513b910a09efa86471dd6e77b76f53a719221e"
+            ],
+            "member_seeds": [
+              1005,
+              1006,
+              1007,
+              1008
+            ],
+            "train_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+            "eval_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68"
+          },
+          {
+            "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E2\\m2_predictions_cap_holdout.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111156\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111440\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111603\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111653\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "c8d5b4e53cadc64da397c06fb8b73be8dce03a3ddc7cae226899a8666fbccbf6",
+            "member_sha256": [
+              "fdb60da25c1a3d2a8520ad1265bace8a3eae4dce00de392b01a1431edb2f31c2",
+              "f91ee6da2b5b6e7f8f0160b428a752b3a6956c809a526c8486d4c10beed7d11a",
+              "12130f69e84613d34944be5013d51ea9e0c5d5d6b86c92b5aa1ba885d771041e",
+              "4483113287489454aa8a77aa1633869066f0e77462eddaacba0d473b224b4f19"
+            ],
+            "member_seeds": [
+              1005,
+              1006,
+              1007,
+              1008
+            ],
+            "train_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+            "eval_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68"
+          },
+          {
+            "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E3\\m2_predictions_interleaved.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105316\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105414\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105557\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105701\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "7ed2e138f6a277217e9a64b3ca345f7fa92bc9a7c7a9a39566b390e5fba83bdb",
+            "member_sha256": [
+              "2930133bfdd7d9afde54b922b6d04833e93073b775edaac576ddc773c5799fa6",
+              "787977488cec07a731be5ec36f18c0d903fd8cb82b66edbf3850cc32f9794017",
+              "9751dff9f5c980174fd6fb90db16257aa1979e9cd6926a66fb567ff697ac7378",
+              "0c00fe79f8c4a08f96a3c844a222a7f8d0456083b759ed2d47fa2806cfda9c25"
+            ],
+            "member_seeds": [
+              1009,
+              1010,
+              1011,
+              1012
+            ],
+            "train_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+            "eval_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68"
+          },
+          {
+            "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E3\\m2_predictions_cap_holdout.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-111925\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-112148\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-112432\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-112742\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "c1122120639daf1bfb1a5e2b5361709c9530928d5c0aaf9f8cb22c2cb593d6ca",
+            "member_sha256": [
+              "a7de5f4106769aec97e54c9eca2d0aad29ed7b02ee2f3123a8cb54c81f215603",
+              "11e2f9ddd0fab41e6f3812c40da685f596d40141bb45b21a0c0d15eb4ef9f895",
+              "7eab193f5238cc4430cb8e5d4ef6bf4ebc7d680c66c5995050486f10076c9bb1",
+              "1a2c6e0b7e5808ba78eca8aa5a8fdcf95b3c06ea711b7af911d74758ecc95dd5"
+            ],
+            "member_seeds": [
+              1009,
+              1010,
+              1011,
+              1012
+            ],
+            "train_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+            "eval_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68"
+          },
+          {
+            "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E4\\m2_predictions_interleaved.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105806\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-105939\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-110120\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\interleaved\\model1_generalizer_20261018-110244\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "de37ccf1acc2cf870a3a730ad89250b3feff177829c621c8a766ff18e11a9fba",
+            "member_sha256": [
+              "b2ea01fee4a05c7d404645a424f8acc4ef525db138cd3680da65675c6270351c",
+              "5eba37727d433a089a8862f635546b3c4b116a8e960c155343609bb82fc56e42",
+              "53936da8441e74238daf1624fe52f761665218ccf5e2361559486b665001d276",
+              "d5ab8fb9ff3547f47ff08f74b8559c254cfa4b48a0c46721b91d3256afb0b154"
+            ],
+            "member_seeds": [
+              1013,
+              1014,
+              1015,
+              1016
+            ],
+            "train_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+            "eval_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68"
+          },
+          {
+            "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\04_export\\E4\\m2_predictions_cap_holdout.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-112905\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-113103\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-113223\\checkpoints\\best.npz;C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-113430\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "7e710b4e4e54e85901d96d61cb160d5355032c0a3c02d4c50ef5e220471892bc",
+            "member_sha256": [
+              "f973e8891ec7990922601c3dd8c7338df793265af11afef0bda647d15fd1efd2",
+              "b7cbe8cdf21d3f482a71066745b7ef8021962c18c30306038e06df990051d64c",
+              "616cdc3aa0065158583dca976fe96a03d5275454c4202758aee3472cbcf49554",
+              "64192bb0f85360ba70f41d8708eb58e5db76998e484c95a200aba347eae94347"
+            ],
+            "member_seeds": [
+              1013,
+              1014,
+              1015,
+              1016
+            ],
+            "train_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+            "eval_dataset_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68"
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T11:35:04+00:00",
+      "binaries": []
+    },
+    "eval": {
+      "outputs": {
+        "ensemble_eval_results": [
+          {
+            "eta_pooled": 0.874,
+            "cost_ratio": 0.95362,
+            "eta_a": 0.874,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95362,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "ensemble": "E1",
+            "seeds": [
+              1001,
+              1002,
+              1003,
+              1004
+            ],
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.5316,
+            "cost_ratio": 0.91922,
+            "eta_a": 0.5316,
+            "eta_b": 0.7374,
+            "median_b": 0.7374,
+            "p10_b": 0.3141,
+            "model": 0.91922,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "ensemble": "E1",
+            "seeds": [
+              1001,
+              1002,
+              1003,
+              1004
+            ],
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8779,
+            "cost_ratio": 0.95342,
+            "eta_a": 0.8779,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95342,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "ensemble": "E2",
+            "seeds": [
+              1005,
+              1006,
+              1007,
+              1008
+            ],
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.6325,
+            "cost_ratio": 0.9039,
+            "eta_a": 0.6325,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.3333,
+            "model": 0.9039,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "ensemble": "E2",
+            "seeds": [
+              1005,
+              1006,
+              1007,
+              1008
+            ],
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8921,
+            "cost_ratio": 0.95266,
+            "eta_a": 0.8921,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0029,
+            "model": 0.95266,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "ensemble": "E3",
+            "seeds": [
+              1009,
+              1010,
+              1011,
+              1012
+            ],
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.8042,
+            "cost_ratio": 0.87781,
+            "eta_a": 0.8042,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.6365,
+            "model": 0.87781,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "ensemble": "E3",
+            "seeds": [
+              1009,
+              1010,
+              1011,
+              1012
+            ],
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.884,
+            "cost_ratio": 0.95309,
+            "eta_a": 0.884,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.1009,
+            "model": 0.95309,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "ensemble": "E4",
+            "seeds": [
+              1013,
+              1014,
+              1015,
+              1016
+            ],
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.3898,
+            "cost_ratio": 0.94077,
+            "eta_a": 0.3898,
+            "eta_b": 0.6538,
+            "median_b": 0.6538,
+            "p10_b": 0.005,
+            "model": 0.94077,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "ensemble": "E4",
+            "seeds": [
+              1013,
+              1014,
+              1015,
+              1016
+            ],
+            "split": "cap_holdout",
+            "passed": false
+          }
+        ]
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T11:35:05+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_eval.exe",
+          "sha256": "a4015f2ae2cff1f2f57c5bb49cb192888f2cd4f1e7e492063175cb738532563c",
+          "stage": "eval"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 3,
+          "total": 4,
+          "report": "gate_summary.md",
+          "detail": "every ensemble must satisfy interleaved_pass >= 1 and cap_holdout_eta_pooled > 0.514: 3/4 pass; E1: interleaved pass 1, cap eta 0.5316; E2: interleaved pass 1, cap eta 0.6325; E3: interleaved pass 1, cap eta 0.8042; E4: interleaved pass 1, cap eta 0.3898"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "interleaved_eta_pooled_E1": 0.874,
+        "cap_holdout_eta_pooled_E1": 0.5316,
+        "interleaved_eta_pooled_E2": 0.8779,
+        "cap_holdout_eta_pooled_E2": 0.6325,
+        "interleaved_eta_pooled_E3": 0.8921,
+        "cap_holdout_eta_pooled_E3": 0.8042,
+        "interleaved_eta_pooled_E4": 0.884,
+        "cap_holdout_eta_pooled_E4": 0.3898
+      },
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T11:35:05+00:00",
+      "binaries": []
+    },
+    "member_export": {
+      "outputs": {
+        "predictions": {
+          "1001": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1001",
+          "1002": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1002",
+          "1003": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1003",
+          "1004": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1004",
+          "1005": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1005",
+          "1006": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1006",
+          "1007": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1007",
+          "1008": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1008",
+          "1009": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1009",
+          "1010": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1010",
+          "1011": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1011",
+          "1012": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1012",
+          "1013": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1013",
+          "1014": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1014",
+          "1015": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1015",
+          "1016": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\08_member_export\\seed1016"
+        }
+      },
+      "seconds": 39.3,
+      "metrics": {},
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T11:35:44+00:00",
+      "binaries": []
+    },
+    "member_eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "eta_pooled": 0.8983,
+            "cost_ratio": 0.95233,
+            "eta_a": 0.8983,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0029,
+            "model": 0.95233,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1001,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.8908,
+            "cost_ratio": 0.86465,
+            "eta_a": 0.8908,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.6853,
+            "model": 0.86465,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1001,
+            "split": "cap_holdout",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.8791,
+            "cost_ratio": 0.95335,
+            "eta_a": 0.8791,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95335,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1002,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.6518,
+            "cost_ratio": 0.90097,
+            "eta_a": 0.6518,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.378,
+            "model": 0.90097,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1002,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8708,
+            "cost_ratio": 0.95379,
+            "eta_a": 0.8708,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95379,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1003,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.2236,
+            "cost_ratio": 0.96602,
+            "eta_a": 0.2236,
+            "eta_b": 0.4448,
+            "median_b": 0.4448,
+            "p10_b": -0.0538,
+            "model": 0.96602,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1003,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8894,
+            "cost_ratio": 0.9528,
+            "eta_a": 0.8894,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.9528,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1004,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.6822,
+            "cost_ratio": 0.89634,
+            "eta_a": 0.6822,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.3572,
+            "model": 0.89634,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1004,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.871,
+            "cost_ratio": 0.95378,
+            "eta_a": 0.871,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95378,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1005,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.6159,
+            "cost_ratio": 0.90642,
+            "eta_a": 0.6159,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.3363,
+            "model": 0.90642,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1005,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8591,
+            "cost_ratio": 0.95441,
+            "eta_a": 0.8591,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95441,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1006,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.5268,
+            "cost_ratio": 0.91996,
+            "eta_a": 0.5268,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.91996,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1006,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8626,
+            "cost_ratio": 0.95422,
+            "eta_a": 0.8626,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95422,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1007,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.6949,
+            "cost_ratio": 0.89441,
+            "eta_a": 0.6949,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.3333,
+            "model": 0.89441,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1007,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8921,
+            "cost_ratio": 0.95266,
+            "eta_a": 0.8921,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95266,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1008,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.7476,
+            "cost_ratio": 0.88641,
+            "eta_a": 0.7476,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.5909,
+            "model": 0.88641,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1008,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8721,
+            "cost_ratio": 0.95372,
+            "eta_a": 0.8721,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95372,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1009,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.8463,
+            "cost_ratio": 0.87141,
+            "eta_a": 0.8463,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.6682,
+            "model": 0.87141,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1009,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8827,
+            "cost_ratio": 0.95316,
+            "eta_a": 0.8827,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95316,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1010,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.8626,
+            "cost_ratio": 0.86893,
+            "eta_a": 0.8626,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.6682,
+            "model": 0.86893,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1010,
+            "split": "cap_holdout",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.8895,
+            "cost_ratio": 0.9528,
+            "eta_a": 0.8895,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.9528,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1011,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.7327,
+            "cost_ratio": 0.88868,
+            "eta_a": 0.7327,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.4005,
+            "model": 0.88868,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1011,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8808,
+            "cost_ratio": 0.95326,
+            "eta_a": 0.8808,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95326,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1012,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.8558,
+            "cost_ratio": 0.86997,
+            "eta_a": 0.8558,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.6667,
+            "model": 0.86997,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1012,
+            "split": "cap_holdout",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.8482,
+            "cost_ratio": 0.95499,
+            "eta_a": 0.8482,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95499,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1013,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.7567,
+            "cost_ratio": 0.88502,
+            "eta_a": 0.7567,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.4692,
+            "model": 0.88502,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1013,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8833,
+            "cost_ratio": 0.95313,
+            "eta_a": 0.8833,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.1088,
+            "model": 0.95313,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1014,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.6925,
+            "cost_ratio": 0.89477,
+            "eta_a": 0.6925,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.3319,
+            "model": 0.89477,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1014,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8572,
+            "cost_ratio": 0.95451,
+            "eta_a": 0.8572,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95451,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1015,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": 0.6137,
+            "cost_ratio": 0.90675,
+            "eta_a": 0.6137,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.3262,
+            "model": 0.90675,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1015,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": 0.8703,
+            "cost_ratio": 0.95382,
+            "eta_a": 0.8703,
+            "eta_b": 1.0,
+            "median_b": 1.0,
+            "p10_b": 0.0,
+            "model": 0.95382,
+            "const": 1.0,
+            "oracle": 0.9663,
+            "seed": 1016,
+            "split": "interleaved",
+            "passed": true
+          },
+          {
+            "eta_pooled": -Infinity,
+            "cost_ratio": Infinity,
+            "eta_a": -Infinity,
+            "eta_b": 0.0,
+            "median_b": 0.0,
+            "p10_b": -0.4555,
+            "model": Infinity,
+            "const": 0.90658,
+            "oracle": 0.90321,
+            "seed": 1016,
+            "split": "cap_holdout",
+            "passed": false
+          }
+        ]
+      },
+      "seconds": 2.6,
+      "metrics": {},
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T11:35:47+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_eval.exe",
+          "sha256": "a4015f2ae2cff1f2f57c5bb49cb192888f2cd4f1e7e492063175cb738532563c",
+          "stage": "member_eval"
+        }
+      ]
+    },
+    "member_comparison": {
+      "outputs": {
+        "member_interleaved_passes": 15,
+        "member_cap_passes": 14
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T11:35:47+00:00",
+      "binaries": []
+    },
+    "knn_baseline": {
+      "outputs": {
+        "knn_baseline_report": null
+      },
+      "seconds": 1.5,
+      "metrics": {},
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T11:35:48+00:00",
+      "binaries": []
     }
   }
 }
