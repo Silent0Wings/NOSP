@@ -58,6 +58,14 @@ struct GradientConfig {
     double ct = 1.0, ci = 1.2, cn = 1.0, co = 1.0;
 
     std::uint64_t seed = 1337;           ///< Framework relaxation seed
+
+    /// View-depth range the frustum cells slice (`LayoutFrame::sliceNear/Far`).
+    /// Sphere: the bounding sphere's entry and exit along the view axis -- never
+    /// wrong, but it spans empty depth (bunny: the mesh fills a median 72 % of it,
+    /// findings 6.48); the default every recorded collection used. Exact: the
+    /// min / max vertex depth along the view axis (idea 25).
+    enum class SliceRange : std::uint8_t { Sphere, Exact };
+    SliceRange sliceRange = SliceRange::Sphere;
 };
 
 /// Raw counters for one (pose, cell, slot). Stored raw, so the weight ratios can

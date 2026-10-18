@@ -46,6 +46,7 @@
 | oracle-integrity: azimuth-cone-rotation | DONE (fixed; 10/11/12 reproduced) | §6.45 |
 | oracle-integrity: sah-control-zero-headroom | DONE (already existed, 24/24 exact) | §6.46 |
 | oracle-integrity: winners-curse-heldout-rays | implemented; full run pending AC | §6.46 |
+| oracle-integrity: tight-obb-depth-intervals | idea 25 built; full run + 10/11/12 re-runs pending | §6.48 |
 | test-model3-order-coupling | DONE (fixtures) | §6.39 |
 
 
@@ -789,3 +790,24 @@ The owner chose to freeze the collection grid near plane and wire everything els
 - Nothing is running.
 - **Open from this stretch:** the full winner's-curse study (needs AC; command in §6.46).
 - **Next candidates:** the remaining oracle-integrity sub-tasks (`tight-obb-depth-intervals`, `cost-weight-sensitivity-and-calibration`), the CI YAML steps, and owner-decision entries.
+
+### 6.48 RESUMED (owner "continue"): `tight-obb-depth-intervals` measured
+- **Code:** `MakeFrame` (`src/spatial/PartitionerGradientLabeler.cpp:205-211`) sets the frustum-cell slice range to `centerDepth ± sceneRadius_`, where the sphere is centred on the AABB and its radius reaches the farthest vertex.
+  - It is never wrong (no vertex lies outside it) and costs O(1) per pose.
+  - But it spans empty depth whenever the mesh is not round along the view axis.
+- **Exact vertex-depth span / sphere span** over 200 Fibonacci view directions:
+
+  | mesh | median | min | max |
+  |---|---:|---:|---:|
+  | bunny | 0.723 | 0.504 | 0.944 |
+  | high_depth_complexity | 0.874 | 0.502 | 1.000 |
+  | elongated_diagonal | 0.588 | 0.105 | 0.997 |
+  | curved_torus | 0.893 | 0.323 | 1.000 |
+  | ellipsoid_cluster | 0.637 | 0.364 | 0.999 |
+
+  On the bunny, about 28 % of the median slice range is empty depth.
+- **Consequence:** only variant C (frustum cells, idea 12) slices by depth. Tight ranges would change its cell definition, and its verdict (FAIL 0/24, NOTHING TO LEARN) may or may not move. That is a new experiment, not a bug fix, so the owner decides.- **Owner decision 2026-10-18: new idea 25.**
+  - Implemented `GradientConfig::SliceRange` (Sphere = default, unchanged; Exact = min / max vertex depth along forward, about 15k dot products per pose, no allocation) and `--slice-range`, recorded as `sliceRange` in each manifest.
+  - Test `TestSliceRangeExact` (`nosp_layout_whole_view_tests`, not verdict-recorded): the exact / sphere width is 0.7265 over 48 poses; 638 checks, 0 failures. The related CTests pass 5/5.
+  - Idea 25 is idea 12 plus `--slice-range exact` on its 12 frustum-cell collections; the whole-view baseline does not slice and is unchanged. Static integrity OK; the quick smoke ran all stages (12 manifests say exact, the baseline says sphere).
+  - Python's `write_text` saved the edited files with CRLF. `core.autocrlf=true` normalizes them, and the diffs show only the real changes.

@@ -557,6 +557,70 @@ void TestNoAllocPerPose(std::span<const Triangle> tris, const BoundingBox& bound
 
 } // namespace
 
+// oracle-integrity `tight-obb-depth-intervals` (idea 25): the default slice range
+// is the bounding sphere's entry/exit along the view axis, bit-for-bit as before;
+// SliceRange::Exact is the min / max vertex depth, which lies inside the sphere
+// range and is narrower on the bunny.
+void TestSliceRangeExact(std::span<const Triangle> tris, const BoundingBox& bounds) {
+    const std::span<const BucketSlotSpec> specs = PartitionerBucket::DefaultSpecs();
+    const PartitionConfig cfg{};
+    WholeViewLayout layout;
+    GradientConfig sphereCfg{};
+    GradientConfig exactCfg{};
+    exactCfg.sliceRange = GradientConfig::SliceRange::Exact;
+    const PartitionerGradientLabeler sphere(tris, layout, cfg, specs, sphereCfg);
+    const PartitionerGradientLabeler exact(tris, layout, cfg, specs, exactCfg);
+
+    // The sphere the labeler documents: AABB centre, radius to the farthest vertex.
+    BoundingBox box{ tris[0].v0, tris[0].v0 };
+    for (const Triangle& tri : tris) {
+        for (const Vector3& v : { tri.v0, tri.v1, tri.v2 }) {
+            box.min = { std::min(box.min.x, v.x), std::min(box.min.y, v.y), std::min(box.min.z, v.z) };
+            box.max = { std::max(box.max.x, v.x), std::max(box.max.y, v.y), std::max(box.max.z, v.z) };
+        }
+    }
+    const Vector3 c{ 0.5f * (box.min.x + box.max.x), 0.5f * (box.min.y + box.max.y), 0.5f * (box.min.z + box.max.z) };
+    double r2 = 0.0;
+    for (const Triangle& tri : tris) {
+        for (const Vector3& v : { tri.v0, tri.v1, tri.v2 }) {
+            const double dx = v.x - c.x, dy = v.y - c.y, dz = v.z - c.z;
+            r2 = std::max(r2, dx * dx + dy * dy + dz * dz);
+        }
+    }
+    const double radius = std::sqrt(r2);
+
+    double sumSphere = 0.0, sumExact = 0.0;
+    for (const Camera3D& camera : MakeOneShellPoses(bounds)) {
+        LayoutFrame fs{}, fe{};
+        sphere.MakeFrame(camera, fs);
+        exact.MakeFrame(camera, fe);
+        const double fx = camera.target.x - camera.position.x, fy = camera.target.y - camera.position.y,
+                     fz = camera.target.z - camera.position.z;
+        const double fn = std::sqrt(fx * fx + fy * fy + fz * fz);
+        double lo = 1e30, hi = -1e30;
+        for (const Triangle& tri : tris) {
+            for (const Vector3& v : { tri.v0, tri.v1, tri.v2 }) {
+                const double d = ((v.x - camera.position.x) * fx + (v.y - camera.position.y) * fy +
+                                  (v.z - camera.position.z) * fz) / fn;
+                lo = std::min(lo, d);
+                hi = std::max(hi, d);
+            }
+        }
+        const double cd = ((c.x - camera.position.x) * fx + (c.y - camera.position.y) * fy +
+                           (c.z - camera.position.z) * fz) / fn;
+        const double tol = 1e-4 * std::max(1.0, std::fabs(cd) + radius);
+        CHECK(std::fabs(fs.sliceNear - (cd - radius)) < tol); // default: the sphere, unchanged
+        CHECK(std::fabs(fs.sliceFar - (cd + radius)) < tol);
+        CHECK(std::fabs(fe.sliceNear - lo) < tol);            // exact: the vertex-depth extent
+        CHECK(std::fabs(fe.sliceFar - hi) < tol);
+        CHECK(fe.sliceNear >= fs.sliceNear - tol && fe.sliceFar <= fs.sliceFar + tol);
+        sumSphere += fs.sliceFar - fs.sliceNear;
+        sumExact += fe.sliceFar - fe.sliceNear;
+    }
+    std::printf("slice range: exact / sphere width over %u poses = %.4f\n", static_cast<unsigned>(kPoses), sumExact / sumSphere);
+    CHECK(sumExact < 0.95 * sumSphere); // tighter on the bunny (measured median 0.72 over 200 directions)
+}
+
 // oracle-integrity `azimuth-cone-rotation`: a look offset of theta degrees at azimuth
 // k of A must tilt the view direction by exactly theta away from forward, with the
 // A tilted directions spread evenly AROUND forward (a cone), and theta == 0 must
@@ -613,6 +677,7 @@ int main() {
     std::printf("layout_whole_view: %zu triangles\n", tris.size());
 
     TestLookOffsetIsAConeAroundForward();
+    TestSliceRangeExact(tris, bounds);
     TestTrivialLayout();
     TestRayHitParity(tris, bounds);
     TestEqualsStructureSelector(tris, bounds);
