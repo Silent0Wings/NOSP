@@ -1,0 +1,172 @@
+{
+  "idea": "19_axis_split_model1_hdc_lowfreq",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every seed: interleaved passes nosp_eval (mean eta >= 0.85) and cap_holdout pooled eta > 0.514",
+  "passed": 0,
+  "total": 2,
+  "key_metrics": {
+    "audit_oracle_gain_vs_const_pct": 3.6866,
+    "interleaved_eta_pooled_seed1337": -0.4167,
+    "cap_holdout_eta_pooled_seed1337": -1.3162,
+    "interleaved_eta_pooled_seed2024": -0.2271,
+    "cap_holdout_eta_pooled_seed2024": -0.8243
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": "gate_summary.md",
+  "detail": "only 2/3 seed rows measured; an incomplete gate cannot pass; seed 1337: interleaved pass 0, cap eta -1.3162; seed 2024: interleaved pass 0, cap eta -0.8243",
+  "finished_utc": "2026-10-18T03:27:56+00:00",
+  "provenance": {
+    "flow_sha256": "be1e413d4f3cdbdee054a31a1c53c33431ec4686ec43ed27dc628d3b0fda74bb",
+    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
+    "git_commit": "f0307d600173c8a6bd905ef27cfc7d270e54c526",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_headroom_audit.exe",
+        "sha256": "92c9153d014f40894cfe7ef8a7c4ea278356bbd397a83fff830c663db26e7302",
+        "stage": "audit"
+      },
+      {
+        "path": "build/bin/nosp_eval.exe",
+        "sha256": "a4015f2ae2cff1f2f57c5bb49cb192888f2cd4f1e7e492063175cb738532563c",
+        "stage": "eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+        "finished_utc": "2026-10-18T03:27:35+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+        "finished_utc": "2026-10-18T03:27:35+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+        "finished_utc": "2026-10-18T03:27:46+00:00"
+      },
+      {
+        "name": "export",
+        "status": "ran",
+        "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+        "finished_utc": "2026-10-18T03:27:51+00:00"
+      },
+      {
+        "name": "provenance",
+        "status": "ran",
+        "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+        "finished_utc": "2026-10-18T03:27:51+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+        "finished_utc": "2026-10-18T03:27:51+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+        "finished_utc": "2026-10-18T03:27:51+00:00"
+      },
+      {
+        "name": "knn_baseline",
+        "status": "ran",
+        "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+        "finished_utc": "2026-10-18T03:27:52+00:00"
+      },
+      {
+        "name": "direction_encoding",
+        "status": "ran",
+        "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+        "finished_utc": "2026-10-18T03:27:56+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed",
+      "criteria": [
+        {
+          "metric": "interleaved_pass",
+          "op": ">=",
+          "threshold": 1
+        },
+        {
+          "metric": "cap_holdout_eta_pooled",
+          "op": ">",
+          "threshold": 0.514
+        }
+      ],
+      "quantifier_phrase": "for every seed:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "idea 18 (6 Fourier bands): interleaved passes, cap_holdout pooled eta 0.514",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "",
+      "describe": "every seed: interleaved_pass >= 1 and cap_holdout_eta_pooled > 0.514"
+    },
+    "units": {
+      "views": 40,
+      "seeds": 2
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\quick\\04_export\\seed1337\\m2_predictions_interleaved.csv",
+        "onnx": "",
+        "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\quick\\03_train\\interleaved\\model1_generalizer_20261018-032739\\checkpoints\\best.npz",
+        "mode": "root",
+        "rows": null,
+        "model_sha256": "9ccbe8493a157b0576e5236036f2ab84fd57f01dd20ede5deb17cdd984f9776c",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      },
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\quick\\04_export\\seed1337\\m2_predictions_cap_holdout.csv",
+        "onnx": "",
+        "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261018-032745\\checkpoints\\best.npz",
+        "mode": "root",
+        "rows": null,
+        "model_sha256": "64ce6bd22cdaf9e1bf269dc40842a0ca991df955cc8656226d58245a7becdf39",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      },
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\quick\\04_export\\seed2024\\m2_predictions_interleaved.csv",
+        "onnx": "",
+        "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\quick\\03_train\\interleaved\\model1_generalizer_20261018-032740\\checkpoints\\best.npz",
+        "mode": "root",
+        "rows": null,
+        "model_sha256": "7d079d0aff042f6a93950fdc8b78f015f9dc0de3959b22469a91122f7aac46c5",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      },
+      {
+        "csv": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\quick\\04_export\\seed2024\\m2_predictions_cap_holdout.csv",
+        "onnx": "",
+        "checkpoint": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261018-032745_2\\checkpoints\\best.npz",
+        "mode": "root",
+        "rows": null,
+        "model_sha256": "f75285f1c19ce9526033f62021545104318b9b502dc1abb81c0d72ddf4a53b31",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      }
+    ]
+  }
+}

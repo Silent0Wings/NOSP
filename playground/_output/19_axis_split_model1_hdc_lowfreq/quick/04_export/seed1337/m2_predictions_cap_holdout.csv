@@ -1,0 +1,39 @@
+# NOSP M2 Model 1 held-out predictions (tools/training/export_predictions.py)
+# generated_utc=2026-10-18T03:27:48+00:00
+# dataset=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds records=240 schema=v2 crc32=0x8903d491
+# train_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d eval_dataset_sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d binding=MATCH
+# config=C:\Users\silent\Github\NOSP-\playground\19_axis_split_model1_hdc_lowfreq\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=3
+# split_strategy=cap_holdout test_indices=30 cap_threshold=0.7 rule=unit_direction_y>cap
+# checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\quick\03_train\cap_holdout\model1_cost_aware_20261018-032745\checkpoints\best.npz monitor_value=1.0749659765334356
+# columns=viewId,axis,offset (HEADERLESS: no column-name row; '#' and blank lines are comments)
+# axis=argmax(axis_logits); offset=split_offset head, sigmoid in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]
+35,0,0.297348
+36,1,0.253868
+37,1,0.249594
+38,1,0.386256
+39,1,0.434367
+75,0,0.301399
+76,1,0.265322
+77,1,0.246999
+78,1,0.394403
+79,1,0.442524
+115,0,0.305490
+116,1,0.284839
+117,1,0.236497
+118,1,0.403247
+119,1,0.448078
+155,0,0.281093
+156,1,0.267138
+157,1,0.190443
+158,1,0.372303
+159,1,0.367495
+195,0,0.309470
+196,1,0.197127
+197,1,0.197301
+198,1,0.394049
+199,1,0.314713
+235,0,0.348356
+236,1,0.341016
+237,1,0.310078
+238,0,0.387158
+239,1,0.349480

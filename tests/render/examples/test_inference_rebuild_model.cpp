@@ -228,7 +228,10 @@ void TestGateOrderProbeAndFullSweep() {
             }
         }
     }
-    CHECK(pass == 469);
+    // 2026-10-17: 13 invariants (was 12: + "the live tree and SAH are scored on
+    // the same rays"; the cache check became "every gated frame is decided once"), so
+    // 42 x 13 = 546 = 511 pass + 35 n/a.
+    CHECK(pass == 511);
     CHECK(na == 35);
 
     // The REAL half: the gate, the rebuild and the cost measurement ran.
@@ -335,6 +338,48 @@ void TestBoundModel() {
     std::printf("  totals: inferences %zu, cache hits %zu, suppressed %zu, rebuilds %zu, mean C/C_SAH %.5f\n",
                 model.InferenceCount(), model.CacheHitCount(), model.SuppressedCount(), model.RefitsPerformed(),
                 model.MeanCostRatio());
+
+    // The runtime contract on the real model (rules, not pinned numbers):
+    // every invariant green on every frame; the plan's "static path -> exactly
+    // one inference"; at least one neural tree; the revisit phase hits the cache.
+    {
+        InferenceRebuildModel walked;
+        walked.SetModelPath(path);
+        CHECK(LoadBunny(walked, kSeed));
+        InvariantRegistry walkedRegistry;
+        walked.RegisterInvariants(walkedRegistry);
+        StepPlayer walkedPlayer(walked);
+        walkedPlayer.BindInvariants(walkedRegistry);
+        walkedPlayer.SetPaused(true);
+        walkedPlayer.Restart();
+        CHECK_EQ(WalkAllSteps(walked, walkedRegistry, walkedPlayer), 0u);
+        CHECK_EQ(walked.StaticPhaseInferences(), 1u);
+        CHECK(walked.NeuralTreeAvailable());
+        CHECK(walked.CacheHitCount() >= 1);
+    }
+
+    // --verify-all-levels with the model, through the real shell: 42 steps x 13
+    // invariants = 546; 35 n/a = the revisit check outside the revisit phase.
+    {
+        using nosp::render::example::ExampleShell;
+        using nosp::render::example::ExampleShellConfig;
+        NullView view;
+        ExampleShellConfig config{};
+        config.title = "E10 Inference Rebuild";
+        config.exampleId = "e10_inference_rebuild";
+        char arg0[] = "nosp_ex_inference_rebuild";
+        char arg1[] = "--verify-all-levels";
+        char* argv[] = { arg0, arg1 };
+        std::ostringstream out;
+        std::ostringstream err;
+        InferenceRebuildModel shellModel;
+        shellModel.SetModelPath(path);
+        const int rc = ExampleShell::RunWithStreams(2, argv, shellModel, view, config, &shellModel, out, err);
+        CHECK(rc == ExampleShell::kExitOk);
+        CHECK(shellModel.BoundModelAvailable());
+        CHECK(out.str().find("VERIFY OK (42 steps, 546 checks: 511 pass, 0 red, 35 n/a, 2 level(s))") !=
+              std::string::npos);
+    }
 }
 
 } // namespace
@@ -362,7 +407,7 @@ int main() {
         std::ostringstream err;
         InferenceRebuildModel Model; const int rc = ExampleShell::RunWithStreams(2, argv, Model, view, config, &Model, out, err);
         CHECK(rc == ExampleShell::kExitOk);
-        CHECK(out.str().find("VERIFY OK (42 steps, 504 checks: 469 pass, 0 red, 35 n/a, 2 level(s))") != std::string::npos);
+        CHECK(out.str().find("VERIFY OK (42 steps, 546 checks: 511 pass, 0 red, 35 n/a, 2 level(s))") != std::string::npos);
     }
     return (g_failures == 0) ? 0 : 1;
 }

@@ -3,18 +3,19 @@
 // and every claim live in the model, which is window-free and headless-verified
 // by `--verify` and by tests/render/examples/test_inference_rebuild_model.cpp.
 //
-// HONESTY STRUCTURE OF THIS VIEW
-// ------------------------------
-// The pipeline stage this example covers needs a BOUND Model 1 ONNX, which has
-// not landed (`runtime-inference-replay-runner`). The model therefore reports
-// `BoundModelAvailable() == false` and `NeuralTreeAvailable() == false`, and the
-// view has NO branch that draws a stand-in: there is no axis/offset/depth
-// gizmo, no synthetic prediction overlay and no "example" neural tree. The
-// unavailable half is stated in words -- in the narration panel the shell draws,
-// and in the on-screen badge below -- exactly as the plan requires.
-//
-// What IS drawn is real: the loaded bunny, the scripted camera's real frustum
-// and ray fan, and the real SAH baseline tree the controller actually built.
+// WHAT THE VIEW SHOWS (redesigned 2026-10-17 for readability)
+// -----------------------------------------------------------
+// The runtime loop a renderer runs every frame as the camera moves:
+//   gate (moved enough?) -> cache (seen this view?) -> network (ask for a
+//   split) -> stabilizer (different enough to rebuild?) -> rebuild.
+// ONE timeline panel shows all 36 frames of the scripted path at once and
+// fills in as they play: a row per event (camera moved enough, answer from
+// cache, network asked, tree rebuilt, tree kept) under the six phase names, a
+// cost strip (the live tree vs SAH on the same rays, per frame), and the
+// verdict in words. The 3D view shows the bunny, the scripted camera, the tree
+// and its split plane (yellow) -- plus, faint, the split the network proposed
+// when the stabilizer kept the tree. Without a bound model (`--no-model`,
+// missing, unbound) nothing neural is drawn and the badge says why.
 
 #include "nosp/render/example/models/InferenceRebuildModel.hpp"
 
@@ -24,54 +25,104 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdio>
+#include <initializer_list>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
 namespace {
 
 using nosp::render::example::ApplyOrbitCamera;
-using nosp::render::example::BadgeWidth;
 using nosp::render::example::BuildTriangleModel;
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::DrawChildBoxes;
 using nosp::render::example::DrawFrustumWireframe;
-using nosp::render::example::DrawRayFan;
+using nosp::render::example::DrawPlaneQuad;
 using nosp::render::example::ExampleShell;
 using nosp::render::example::ExampleShellConfig;
 using nosp::render::example::FitOrbitToBox;
 using nosp::render::example::FitText;
 using nosp::render::example::HandleMouseOrbit;
 using nosp::render::example::HudLayout;
-using nosp::render::example::inference_rebuild_overlay::kPhaseBar;
-using nosp::render::example::inference_rebuild_overlay::kPhaseCaption;
-using nosp::render::example::inference_rebuild_overlay::kPhaseFrame;
-using nosp::render::example::inference_rebuild_overlay::kUnavailable;
-using nosp::render::example::inference_rebuild_overlay::kUnavailableText;
 using nosp::render::example::InferenceRebuildLines;
 using nosp::render::example::InferenceRebuildModel;
 using nosp::render::example::InferenceRebuildOverlayRects;
-using nosp::render::example::Inset;
+using nosp::render::example::InferenceRebuildTimeline;
+using nosp::render::example::InferenceRebuildTimelineGeometry;
 using nosp::render::example::InvariantRegistry;
 using nosp::render::example::IStepModel;
 using nosp::render::example::IStepView;
 using nosp::render::example::NamedRect;
-using nosp::render::example::kExampleOverlayCapacity;
 using nosp::render::example::NarrationSink;
 using nosp::render::example::OrbitCameraState;
+using nosp::render::example::Plane3;
 using nosp::render::example::Rect;
 using nosp::render::example::StepPlayer;
+using nosp::render::example::TextWidthUpperBound;
 using nosp::render::example::ToBox3;
+using nosp::render::example::Vec3;
+using nosp::render::example::kInferenceRebuildFrames;
+using nosp::render::example::kInferenceRebuildOverlayCount;
+using nosp::render::example::kInferenceRebuildPhases;
+using nosp::render::example::kInferenceRebuildRows;
+namespace overlay = nosp::render::example::inference_rebuild_overlay;
 
-/// How many of the real tree's nodes are drawn. Fixed and preallocated: the
-/// per-frame path never allocates.
+/// How many of the real tree's nodes are drawn. Fixed and preallocated.
 constexpr std::size_t kDrawnTreeNodes = 48;
 
-/// The phase bar's caption: the six scripted phases, in order. Literal-backed so
-/// `.data()` is NUL-terminated for Raylib's DrawText.
-constexpr std::string_view kPhaseCaptionText =
-    "scripted path: static | slow orbit | fast orbit | jitter | revisit | teleport";
+/// Event rows, top to bottom, with their colours.
+constexpr std::array<const char*, kInferenceRebuildRows> kRowLabels = {
+    "camera moved", "from cache", "network asked", "tree rebuilt", "tree kept"
+};
+constexpr std::array<Color, kInferenceRebuildRows> kRowColors = {
+    Color{ 120, 160, 220, 255 }, Color{ 110, 220, 160, 255 }, Color{ 200, 150, 250, 255 },
+    Color{ 255, 226, 120, 255 }, Color{ 230, 150, 70, 255 },
+};
+constexpr std::array<const char*, kInferenceRebuildPhases> kPhaseNames = { "static", "slow orbit", "fast orbit",
+                                                                         "jitter", "revisit", "teleport" };
+constexpr std::array<const char*, kInferenceRebuildPhases> kPhaseShort = { "static", "slow", "fast",
+                                                                         "jitter", "revisit", "jump" };
+
+const Color kText{ 214, 220, 232, 255 };
+const Color kDim{ 150, 160, 178, 255 };
+
+/// The first of `options` that fits `maxWidth` whole, else the last one fitted.
+std::string_view FitFirst(std::initializer_list<std::string_view> options, int fontSize, float maxWidth,
+                          std::span<char> out) {
+    for (const std::string_view o : options) {
+        if (TextWidthUpperBound(o, fontSize) <= maxWidth) return FitText(o, fontSize, maxWidth, out);
+    }
+    return FitText(*(options.end() - 1), fontSize, maxWidth, out);
+}
+
+const char* AxisName(int axis) {
+    static const char* const kAxis[3] = { "X", "Y", "Z" };
+    return (axis >= 0 && axis < 3) ? kAxis[axis] : "-";
+}
+
+/// The text of one frame: fixed buffers plus the views of the fitted strings
+/// that are BOTH declared and drawn. A plain stack object (no heap).
+struct OverlayText {
+    char titleRaw[160]{};
+    char title[160]{};
+    char legend[200]{};
+    char rows[kInferenceRebuildRows][48]{};
+    char phases[kInferenceRebuildPhases][32]{};
+    char plot[48]{};
+    char plot2[48]{};
+    char verdictRaw[256]{};
+    char verdictShort[160]{};
+    char verdict[256]{};
+    char verdict2Raw[256]{};
+    char verdict2Short[160]{};
+    char verdict2[256]{};
+    char badgeRaw[200]{};
+    char badge[200]{};
+    InferenceRebuildLines lines{};
+};
 
 class InferenceRebuildView final : public IStepView {
 public:
@@ -92,194 +143,263 @@ public:
 
     std::size_t OverlayRects(const IStepModel&, const HudLayout& layout,
                              std::span<NamedRect> out) const override {
-        // The headless half of the SAME declaration the frame draws from: the
-        // local storage is fixed-size stack memory, and this fits and forwards
-        // exactly what `RefreshOverlays` forwards for the same layout and model
-        // state, so the rects the collision test checks are the drawn ones.
         OverlayText text;
         FitOverlayText(layout, text);
-        return InferenceRebuildOverlayRects(text.badgeShown, text.lines, layout, out);
+        return InferenceRebuildOverlayRects(text.lines, layout, out);
     }
 
     void Draw(const IStepModel&, const StepPlayer&, const NarrationSink&,
               const InvariantRegistry&) override {
         if (!IsWindowReady()) return;
-
-        // Declare this frame's overlay geometry FIRST. Everything the two
-        // overlay helpers below paint is looked up from that declaration by
-        // name, so the rectangles the collision test checks and the rectangles
-        // on screen are the same ones by construction.
-        RefreshOverlays();
+        FitOverlayText(layout_, text_);
 
         if (!meshModel_.Valid()) {
             meshModel_ = BuildTriangleModel(model_->Triangles(), Color{ 150, 172, 205, 255 });
-            FitOrbitToBox(orbit_, ToBox3(model_->Bounds()), 1.7f);
+            // Frame the bunny AND the scripted camera's orbit, above the panel.
+            const BoundingBox b = model_->Bounds();
+            const Vector3 c{ (b.min.x + b.max.x) * 0.5f, (b.min.y + b.max.y) * 0.5f, (b.min.z + b.max.z) * 0.5f };
+            const float r = model_->OrbitRadius();
+            FitOrbitToBox(orbit_, ToBox3(BoundingBox{ Vector3{ c.x - r, c.y - r, c.z - r },
+                                                      Vector3{ c.x + r, c.y + r, c.z + r } }),
+                          0.8f);
+            orbit_.target.y -= 0.35f * r; // lift the scene above the timeline panel
             ApplyOrbitCamera(orbit_, camera_);
         }
         if (HandleMouseOrbit(orbit_)) ApplyOrbitCamera(orbit_, camera_);
 
-        // The tree's node boxes change only when a rebuild happened, so the
-        // scratch is refilled per REBUILD, never per frame.
+        // The tree's node boxes change only when a rebuild happened.
         if (model_->RefitsPerformed() != drawnRefits_) {
             drawnRefits_ = model_->RefitsPerformed();
-            NodeBoxes().clear();
-            const nosp::spatial::FlatBVH& tree = model_->Controller().CurrentTree();
-            for (const nosp::spatial::BvhNode& node : tree.nodes) {
-                if (NodeBoxes().size() >= kDrawnTreeNodes) break;
-                NodeBoxes().push_back(node.box);
+            nodeBoxes_.clear();
+            for (const nosp::spatial::BvhNode& node : model_->Controller().CurrentTree().nodes) {
+                if (nodeBoxes_.size() >= kDrawnTreeNodes) break;
+                nodeBoxes_.push_back(node.box);
             }
         }
 
         const Camera3D& scripted = model_->Camera();
         const float aspect = static_cast<float>(width_) / static_cast<float>(height_);
+        const BoundingBox sceneBox = model_->Bounds();
 
         BeginMode3D(camera_);
         DrawGrid(12, 0.05f);
         if (meshModel_.Valid()) DrawModel(meshModel_.Get(), Vector3{ 0.0f, 0.0f, 0.0f }, 1.0f, WHITE);
-
-        // Scene bounds and the real tree the controller built (the SAH baseline,
-        // today). Drawing the live tree is not a stand-in: it is the tree.
-        const BoundingBox sceneBox = model_->Bounds();
         DrawBoundingBox(sceneBox, Color{ 90, 120, 160, 200 });
-        if (!NodeBoxes().empty()) {
-            DrawChildBoxes(NodeBoxes(), Color{ 90, 220, 150, 150 });
+        if (!nodeBoxes_.empty()) DrawChildBoxes(nodeBoxes_, Color{ 90, 220, 150, 120 });
+
+        // The scripted camera: eye (orange when the gate fired), look line and
+        // a frustum that ends just past the mesh.
+        DrawFrustumWireframe(scripted, aspect, InferenceRebuildModel::kNearDist, 1.4f * model_->OrbitRadius(),
+                             Color{ 120, 160, 220, 200 });
+        DrawLine3D(scripted.position, scripted.target, Color{ 255, 226, 120, 160 });
+        DrawSphere(scripted.position, 0.012f,
+                   model_->GateFired() ? Color{ 255, 140, 70, 255 } : Color{ 120, 220, 160, 255 });
+
+        // Split planes, only with a bound model and only real ones.
+        if (model_->BoundModelAvailable()) {
+            const nosp::render::example::Box3 box = ToBox3(sceneBox);
+            if (model_->SplitIsNeural()) {
+                const nosp::spatial::SplitPlane& p = model_->NeuralRootPlane();
+                DrawPlaneQuad(Plane3{ Vec3{ p.normal.x, p.normal.y, p.normal.z }, p.d }, box,
+                              Color{ 255, 226, 120, 60 }, Color{ 255, 226, 120, 255 }, 3.0f);
+            }
+            if (model_->ProposedAxis() >= 0 && !model_->StabilizerAccepted()) {
+                const nosp::spatial::SplitPlane p = nosp::spatial::SplitPlane::AxisAligned(
+                    model_->ProposedAxis(), sceneBox, model_->ProposedOffset());
+                DrawPlaneQuad(Plane3{ Vec3{ p.normal.x, p.normal.y, p.normal.z }, p.d }, box,
+                              Color{ 230, 110, 220, 200 }, 1.5f);
+            }
         }
-
-        // The scripted camera of this frame: its frustum, its ray fan and a
-        // marker from the eye to the look-at point.
-        DrawFrustumWireframe(scripted, aspect, InferenceRebuildModel::kNearDist,
-                             InferenceRebuildModel::kFarDist, Color{ 120, 160, 220, 200 });
-        DrawRayFan(scripted, aspect, InferenceRebuildModel::kNearDist, 6,
-                   Color{ 90, 200, 220, 60 });
-        DrawLine3D(scripted.position, scripted.target, Color{ 255, 226, 120, 220 });
-        DrawSphere(scripted.position, 0.01f,
-                   model_->GateFired() ? Color{ 255, 120, 90, 255 } : Color{ 120, 220, 160, 255 });
-
-        // NO neural-tree / prediction overlay exists here, and no branch draws
-        // one: `NeuralTreeAvailable()` is false because there is no bound Model 1
-        // ONNX. Adding an else-branch would be the substitution the plan forbids.
         EndMode3D();
 
         // HUD overlays are laid out in logical pixels; scale them to the window.
         const nosp::render::example::HudScaleScope hudScale(layout_.scale);
-
-        DrawPhaseBar();
-        DrawUnavailableBadge();
+        DrawTimeline();
+        DrawBadge();
     }
 
     void OnShutdown() override { meshModel_.Reset(); }
 
 private:
-    [[nodiscard]] std::vector<BoundingBox>& NodeBoxes() noexcept { return nodeBoxes_; }
+    void FitOverlayText(const HudLayout& layout, OverlayText& t) const {
+        const InferenceRebuildTimelineGeometry g = InferenceRebuildTimeline(layout);
+        const auto& history = model_->History();
+        const bool model = model_->BoundModelAvailable();
 
-    /// The overlay text of one frame: fixed-size char buffers plus the views of
-    /// the fitted strings that are BOTH declared and drawn. A plain stack object
-    /// (no heap), so the headless `OverlayRects` path can hold one locally and
-    /// the per-frame path one as a member.
-    struct OverlayText {
-        char captionFit[96]{};
-        char frame[192]{};
-        char frameFit[192]{};
-        char badge[192]{};
-        char badgeFit[192]{};
-        InferenceRebuildLines lines{};
-        bool badgeShown = false;
-    };
-
-    /// Format every overlay line and fit it to the width of the box it will be
-    /// declared in. The fit widths are those boxes' widths -- the phase bar is
-    /// the bottom-right slot inset by 4 px, the badge is `BadgeWidth` of its own
-    /// text -- and they are needed here because the text has to be fitted BEFORE
-    /// the declaration measures it. No rectangle is computed here: the ones that
-    /// are painted come from `Overlay(name)`.
-    void FitOverlayText(const HudLayout& layout, OverlayText& text) const {
-        const float barW = Inset(layout.bottomRight, 4.0f).w;
-        text.lines.caption = FitText(kPhaseCaptionText, 13, barW,
-                                     std::span<char>(text.captionFit, sizeof(text.captionFit)));
-
-        std::snprintf(text.frame, sizeof(text.frame),
-                      "frame %zu / %zu   phase '%s' %zu/%zu   gate %s   refits %zu   cost %.1f",
-                      model_->Frame(), InferenceRebuildModel::kFrameCount - 1,
-                      model_->PhaseName(), model_->FrameInPhase(),
-                      InferenceRebuildModel::kFramesPerPhase - 1,
-                      model_->GateFired() ? "REFIT" : "hold", model_->RefitsPerformed(),
-                      model_->CostSah());
-        text.lines.frame = FitText(text.frame, 14, barW,
-                                   std::span<char>(text.frameFit, sizeof(text.frameFit)));
-
-        // The badge exists only while the stage is blocked; when it does not, the
-        // declaration skips it and the helper below draws nothing at all.
-        const char* entry = model_->BlockingEntry();
-        text.badgeShown = entry != nullptr && entry[0] != '\0' && !model_->BoundModelAvailable();
-        std::snprintf(text.badge, sizeof(text.badge), "unavailable: %s (no bound Model 1 ONNX)",
-                      text.badgeShown ? entry : "");
-        const float badgeW = BadgeWidth(text.badge, 14, std::max(0.0f, layout.topBand.w - 8.0f));
-        text.lines.badge = FitText(text.badge, 14, std::max(0.0f, badgeW - 16.0f),
-                                   std::span<char>(text.badgeFit, sizeof(text.badgeFit)));
-    }
-
-    /// Declare this frame's overlay geometry: format and fit the text once, then
-    /// call `InferenceRebuildOverlayRects` ONCE into the fixed member array. This
-    /// is the only place the view's overlay geometry is computed.
-    void RefreshOverlays() {
-        FitOverlayText(layout_, overlayText_);
-        overlayCount_ = InferenceRebuildOverlayRects(overlayText_.badgeShown, overlayText_.lines,
-                                                    layout_, overlays_);
-    }
-
-    /// The rectangle this frame's declaration gave `name`, or a shared zero rect
-    /// when the overlay is not part of this frame's state (an absent badge). A
-    /// zero rect paints nothing, so looking up an absent name is harmless -- but
-    /// the text drawers guard on the same flag that gated the declaration,
-    /// because `DrawText` has no zero-size.
-    [[nodiscard]] const Rect& Overlay(std::string_view name) const {
-        for (std::size_t i = 0; i < overlayCount_; ++i) {
-            if (overlays_[i].name == name) return overlays_[i].rect;
+        std::snprintf(t.titleRaw, sizeof(t.titleRaw), "what the runtime did, frame by frame (%zu of %zu)",
+                      model_->AppliedFrames(), InferenceRebuildModel::kFrameCount);
+        t.lines.title = FitFirst({ t.titleRaw, "runtime, frame by frame" }, 14, g.textW, t.title);
+        t.lines.legend = FitFirst({ model ? "each column = one frame; a filled cell = that step happened"
+                                          : "no model: only the gate and SAH rebuilds can happen",
+                                    "1 column = 1 frame" },
+                                  12, g.textW, t.legend);
+        for (std::size_t r = 0; r < kInferenceRebuildRows; ++r) {
+            t.lines.rowLabels[r] = FitText(kRowLabels[r], 12, std::max(0.0f, g.labelW - 6.0f), t.rows[r]);
         }
-        static const Rect kNone{};
-        return kNone;
+        const float phaseW = g.cellW * 6.0f;
+        for (std::size_t p = 0; p < kInferenceRebuildPhases; ++p) {
+            t.lines.phaseNames[p] =
+                FitFirst({ kPhaseNames[p], kPhaseShort[p] }, 11, std::max(0.0f, phaseW - 4.0f), t.phases[p]);
+        }
+        t.lines.plotLabel = FitText("tree vs SAH", 12, std::max(0.0f, g.labelW - 6.0f), t.plot);
+        t.lines.plotLabel2 = FitFirst({ "down = cheaper", "down=cheap" }, 11, std::max(0.0f, g.labelW - 6.0f), t.plot2);
+
+        // Totals over the frames applied so far.
+        std::size_t frames = 0, gates = 0, hits = 0, asked = 0, rebuilt = 0, kept = 0;
+        float lo = 1.0f, hi = 0.0f;
+        int axis = -1;
+        bool oneAxis = true;
+        for (const auto& f : history) {
+            if (!f.applied) continue;
+            ++frames;
+            gates += f.gate;
+            hits += f.cacheHit;
+            asked += f.inference;
+            rebuilt += f.rebuilt;
+            kept += f.kept;
+            if (f.proposedAxis >= 0) {
+                lo = std::min(lo, f.proposedOffset);
+                hi = std::max(hi, f.proposedOffset);
+                if (axis < 0) axis = f.proposedAxis;
+                if (f.proposedAxis != axis) oneAxis = false;
+            }
+        }
+        const double mean = model_->MeanCostRatio();
+        if (!model) {
+            std::snprintf(t.verdictRaw, sizeof(t.verdictRaw),
+                          "%zu frames: the camera moved enough %zu times -> %zu SAH rebuilds (no network)", frames,
+                          gates, rebuilt);
+            std::snprintf(t.verdictShort, sizeof(t.verdictShort), "%zu gates -> %zu SAH rebuilds", gates, rebuilt);
+            std::snprintf(t.verdict2Raw, sizeof(t.verdict2Raw), "no model: %s", model_->ModelStatus().c_str());
+            std::snprintf(t.verdict2Short, sizeof(t.verdict2Short), "no model");
+        } else {
+            std::snprintf(t.verdictRaw, sizeof(t.verdictRaw), "network asked %zu, cache %zu -> rebuilt %zu, kept %zu",
+                          asked, hits, rebuilt, kept);
+            std::snprintf(t.verdictShort, sizeof(t.verdictShort), "asked %zu, cache %zu, rebuilt %zu, kept %zu", asked,
+                          hits, rebuilt, kept);
+            if (axis >= 0 && oneAxis) {
+                std::snprintf(t.verdict2Raw, sizeof(t.verdict2Raw), "answer always %s @ %.2f-%.2f -> tree %.1f%% %s SAH",
+                              AxisName(axis), static_cast<double>(lo), static_cast<double>(hi),
+                              std::fabs(mean - 1.0) * 100.0, mean <= 1.0 ? "cheaper than" : "dearer than");
+            } else {
+                std::snprintf(t.verdict2Raw, sizeof(t.verdict2Raw), "tree vs SAH (mean over the frames): %.3f (%s %.1f%%)",
+                              mean, mean <= 1.0 ? "cheaper by" : "dearer by", std::fabs(mean - 1.0) * 100.0);
+            }
+            std::snprintf(t.verdict2Short, sizeof(t.verdict2Short), "tree vs SAH %.3f", mean);
+        }
+        t.lines.verdict = FitFirst({ t.verdictRaw, t.verdictShort }, 13, g.textW, t.verdict);
+        t.lines.verdict2 = FitFirst({ t.verdict2Raw, t.verdict2Short }, 13, g.textW, t.verdict2);
+
+        if (model) {
+            const std::string_view path = model_->ModelPath();
+            const std::size_t slash = path.find_last_of("/\\");
+            const std::string_view file = (slash == std::string_view::npos) ? path : path.substr(slash + 1);
+            std::snprintf(t.badgeRaw, sizeof(t.badgeRaw), "bound Model 1: %.*s (dataset %.8s...)",
+                          static_cast<int>(file.size()), file.data(), model_->ModelDatasetStamp().c_str());
+        } else {
+            std::snprintf(t.badgeRaw, sizeof(t.badgeRaw), "no model: %s", model_->ModelStatus().c_str());
+        }
+        const float badgeW =
+            nosp::render::example::BadgeWidth(t.badgeRaw, 14, std::max(0.0f, layout.topBand.w - 8.0f));
+        t.lines.badge = FitText(t.badgeRaw, 14, std::max(0.0f, badgeW - 16.0f), t.badge);
     }
 
-    void DrawPhaseBar() {
-        constexpr int kSegments = 6;
-        // Offsets INSIDE the declared bar: the caption row the declaration put at
-        // its top, then the 12 px segment row and the frame line below it. The
-        // box itself, and the two text rects, come from the declaration.
-        constexpr float kStripTop = 18.0f;
-        constexpr float kStripHeight = 12.0f;
-        const Rect& bar = Overlay(kPhaseBar);
-        const Rect& caption = Overlay(kPhaseCaption);
-        const Rect& frame = Overlay(kPhaseFrame);
+    void DrawTimeline() const {
+        const InferenceRebuildTimelineGeometry g = InferenceRebuildTimeline(layout_);
+        const auto& history = model_->History();
+        const std::size_t current = model_->Frame();
 
-        DrawText(overlayText_.lines.caption.data(), static_cast<int>(caption.x),
-                 static_cast<int>(caption.y), 13, Color{ 190, 196, 210, 255 });
+        DrawRectangleRec(Rectangle{ g.panel.x, g.panel.y, g.panel.w, g.panel.h }, Color{ 14, 16, 22, 235 });
+        DrawRectangleLinesEx(Rectangle{ g.panel.x, g.panel.y, g.panel.w, g.panel.h }, 1.0f, Color{ 80, 92, 112, 255 });
+        DrawText(text_.lines.title.data(), static_cast<int>(g.textX), static_cast<int>(g.titleY), 14,
+                 Color{ 150, 200, 255, 255 });
+        DrawText(text_.lines.legend.data(), static_cast<int>(g.textX), static_cast<int>(g.legendY), 12, kDim);
 
-        const float cell = bar.w / static_cast<float>(kSegments);
-        for (int i = 0; i < kSegments; ++i) {
-            const bool current = (static_cast<std::size_t>(i) == model_->Phase());
-            const Rectangle rect{ bar.x + cell * static_cast<float>(i), bar.y + kStripTop,
-                                  cell - 2.0f, kStripHeight };
-            DrawRectangleRec(rect, current ? Color{ 60, 120, 190, 255 } : Color{ 40, 44, 54, 255 });
-            DrawRectangleLinesEx(rect, 1.0f, Color{ 90, 100, 120, 255 });
+        // Phase header: six segments of six frames; the current one highlighted.
+        const float phaseW = g.cellW * 6.0f;
+        for (std::size_t p = 0; p < kInferenceRebuildPhases; ++p) {
+            const float x = g.header.x + phaseW * static_cast<float>(p);
+            const bool here = model_->Phase() == p;
+            DrawRectangleRec(Rectangle{ x + 1.0f, g.header.y, phaseW - 2.0f, g.header.h },
+                             here ? Color{ 50, 90, 140, 255 } : Color{ 34, 38, 48, 255 });
+            const std::string_view name = text_.lines.phaseNames[p];
+            const float tx = x + std::max(0.0f, (phaseW - static_cast<float>(MeasureText(name.data(), 11))) * 0.5f);
+            DrawText(name.data(), static_cast<int>(tx), static_cast<int>(g.header.y + 3.0f), 11,
+                     here ? kText : kDim);
         }
 
-        DrawText(overlayText_.lines.frame.data(), static_cast<int>(frame.x),
-                 static_cast<int>(frame.y), 14, Color{ 226, 232, 244, 255 });
+        // Event rows: a filled cell where that step happened on that frame.
+        for (std::size_t r = 0; r < kInferenceRebuildRows; ++r) {
+            const Rect& row = g.rows[r];
+            DrawText(text_.lines.rowLabels[r].data(), static_cast<int>(row.x), static_cast<int>(row.y + 2.0f), 12,
+                     kRowColors[r]);
+            for (std::size_t f = 0; f < kInferenceRebuildFrames; ++f) {
+                const auto& rec = history[f];
+                const float x = g.gridX + g.cellW * static_cast<float>(f);
+                const bool on = rec.applied && (r == 0   ? rec.gate
+                                                : r == 1 ? rec.cacheHit
+                                                : r == 2 ? rec.inference
+                                                : r == 3 ? rec.rebuilt
+                                                         : rec.kept);
+                const Rectangle cell{ x + 1.0f, row.y + 2.0f, std::max(1.0f, g.cellW - 2.0f), row.h - 4.0f };
+                DrawRectangleRec(cell, on ? kRowColors[r] : (rec.applied ? Color{ 38, 42, 52, 255 }
+                                                                         : Color{ 24, 27, 34, 255 }));
+            }
+        }
+
+        // Cost strip: per frame, the live tree vs SAH on the same rays, as a bar
+        // from the 1.0 line (down = cheaper, green; up = dearer, red).
+        const Rect& plot = g.plot;
+        DrawText(text_.lines.plotLabel.data(), static_cast<int>(g.textX), static_cast<int>(g.plotLabelY), 12, kText);
+        DrawText(text_.lines.plotLabel2.data(), static_cast<int>(g.textX), static_cast<int>(g.plotLegendY), 11, kDim);
+        double range = 0.02;
+        for (const auto& rec : history) {
+            if (rec.applied) range = std::max(range, std::fabs(rec.costRatio - 1.0));
+        }
+        const float mid = plot.y + plot.h * 0.5f;
+        const float half = plot.h * 0.5f - 2.0f;
+        DrawLine(static_cast<int>(g.gridX), static_cast<int>(mid), static_cast<int>(plot.x + plot.w),
+                 static_cast<int>(mid), Color{ 150, 160, 178, 255 });
+        for (std::size_t f = 0; f < kInferenceRebuildFrames; ++f) {
+            const auto& rec = history[f];
+            if (!rec.applied) continue;
+            const float len = static_cast<float>((rec.costRatio - 1.0) / range) * half;
+            const float x = g.gridX + g.cellW * static_cast<float>(f);
+            const float top = (len >= 0.0f) ? mid - len : mid;
+            DrawRectangleRec(Rectangle{ x + 1.0f, top, std::max(1.0f, g.cellW - 2.0f), std::fabs(len) },
+                             len > 0.0f ? Color{ 230, 120, 110, 255 } : Color{ 110, 210, 140, 255 });
+        }
+
+        // The current frame: an outline through the whole grid.
+        if (current < kInferenceRebuildFrames && history[current].applied) {
+            const float x = g.gridX + g.cellW * static_cast<float>(current);
+            DrawRectangleLinesEx(Rectangle{ x, g.header.y, g.cellW, plot.y + plot.h - g.header.y }, 1.0f,
+                                 Color{ 255, 255, 255, 200 });
+        }
+
+        const bool done = model_->AppliedFrames() == InferenceRebuildModel::kFrameCount;
+        DrawText(text_.lines.verdict.data(), static_cast<int>(g.textX), static_cast<int>(g.verdictY), 13,
+                 done ? Color{ 255, 226, 120, 255 } : kText);
+        DrawText(text_.lines.verdict2.data(), static_cast<int>(g.textX), static_cast<int>(g.verdict2Y), 13,
+                 done ? Color{ 255, 226, 120, 255 } : kText);
     }
 
-    /// One screen-visible statement of the blocked stage. The narration panel
-    /// carries the same slug; this badge exists so the honesty claim is visible
-    /// even with the narration panel scrolled.
-    void DrawUnavailableBadge() {
-        if (!overlayText_.badgeShown) return; // the declaration skipped it too
-
-        const Rect& badge = Overlay(kUnavailable);
-        const Rect& text = Overlay(kUnavailableText);
-        const Rectangle area{ badge.x, badge.y, badge.w, badge.h };
-        DrawRectangleRec(area, Color{ 60, 26, 26, 225 });
-        DrawRectangleLinesEx(area, 1.0f, Color{ 220, 120, 120, 255 });
-        DrawText(overlayText_.lines.badge.data(), static_cast<int>(text.x),
-                 static_cast<int>(text.y), 14, Color{ 255, 190, 190, 255 });
+    void DrawBadge() const {
+        Rect badge{};
+        Rect text{};
+        std::array<NamedRect, kInferenceRebuildOverlayCount> rects{};
+        const std::size_t n = InferenceRebuildOverlayRects(text_.lines, layout_, rects);
+        for (std::size_t i = 0; i < n; ++i) {
+            if (rects[i].name == overlay::kBadge) badge = rects[i].rect;
+            if (rects[i].name == overlay::kBadgeText) text = rects[i].rect;
+        }
+        const bool good = model_->BoundModelAvailable();
+        DrawRectangleRec(Rectangle{ badge.x, badge.y, badge.w, badge.h },
+                         good ? Color{ 20, 52, 34, 225 } : Color{ 60, 26, 26, 225 });
+        DrawRectangleLinesEx(Rectangle{ badge.x, badge.y, badge.w, badge.h }, 1.0f,
+                             good ? Color{ 110, 220, 160, 255 } : Color{ 220, 120, 120, 255 });
+        DrawText(text_.lines.badge.data(), static_cast<int>(text.x), static_cast<int>(text.y), 14,
+                 good ? Color{ 190, 255, 215, 255 } : Color{ 255, 190, 190, 255 });
     }
 
     InferenceRebuildModel* model_ = nullptr;
@@ -287,11 +407,7 @@ private:
     OrbitCameraState orbit_{};
     Camera3D camera_{};
     HudLayout layout_{};
-    /// The per-frame overlay state: the fitted strings, the declared rectangles
-    /// and their count. All fixed-size members -- `Draw` allocates nothing.
-    OverlayText overlayText_{};
-    std::array<NamedRect, kExampleOverlayCapacity> overlays_{};
-    std::size_t overlayCount_ = 0;
+    OverlayText text_{};
     std::vector<BoundingBox> nodeBoxes_{};
     std::size_t drawnRefits_ = static_cast<std::size_t>(-1);
     int width_ = 1280;

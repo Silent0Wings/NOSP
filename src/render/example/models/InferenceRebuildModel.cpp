@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <cstdio>
 #include <ostream>
 #include <string>
@@ -283,6 +284,7 @@ void InferenceRebuildModel::InternalReset() {
     staticPhaseInferences_ = 0;
     costSahSameRays_ = 0.0;
     costRatioSum_ = 0.0;
+    history_.fill(FrameRecord{});
 
     level_ = kLevelPerFrame;
     step_ = 0;
@@ -443,6 +445,17 @@ void InferenceRebuildModel::ApplyFrame(std::size_t f) {
     }
     // Every frame: the live tree and the SAH tree on this frame's rays.
     MeasureCost();
+
+    FrameRecord& record = history_[f];
+    record.applied = true;
+    record.gate = gateFired_;
+    record.cacheHit = cacheHit_;
+    record.inference = inferenceRan_;
+    record.rebuilt = refitRan_;
+    record.kept = gateFired_ && !refitRan_;
+    record.proposedAxis = proposedAxis_;
+    record.proposedOffset = proposedOffset_;
+    record.costRatio = (costSahSameRays_ > 0.0) ? costPrimary_ / costSahSameRays_ : 1.0;
 }
 
 void InferenceRebuildModel::MeasureCost() {
@@ -599,8 +612,9 @@ void InferenceRebuildModel::Narrate(NarrationSink& out) const {
 
     // ---- rebuild ------------------------------------------------------------
     const nosp::neural::DynamicPartitionController::ControllerStats& stats = controller_->Stats();
-    out.FieldF("rebuild", "%s", refitRan_ ? (refitNeural_ ? "neural forced root" : "SAH baseline")
-                                         : "not run (gate held)");
+    out.FieldF("rebuild", "%s",
+               refitRan_ ? (refitNeural_ ? "neural forced root" : "SAH baseline")
+                         : (gateFired_ ? "not run (stabilizer kept the tree)" : "not run (gate held)"));
     out.FieldF("refits (total / neural / sah)", "%llu / %llu / %llu",
                static_cast<unsigned long long>(stats.refitCount),
                static_cast<unsigned long long>(stats.neuralRefitCount),
@@ -619,13 +633,28 @@ void InferenceRebuildModel::Narrate(NarrationSink& out) const {
         out.Field("cost (Ct*box + Ci*tri)", "not measured yet (no rebuild)");
     }
 
-    // ---- the unavailable half: named, never substituted ---------------------
-    out.Line("unavailable: runtime-inference-replay-runner");
-    out.Line("  reason: no bound Model 1 ONNX under assets/neural/");
-    out.Line("  not produced: axis logits, split offset, view depth");
-    out.Line("  not produced: stabilizer accept/reject (needs a prediction)");
-    out.Line("  not produced: cost_tree vs cost_sah (needs the neural tree)");
-    out.Line("  produced instead: nothing -- the SAH baseline above is real");
+    out.FieldF("tree / SAH (same rays)", "%.4f (mean %.4f)",
+               costSahSameRays_ > 0.0 ? costPrimary_ / costSahSameRays_ : 1.0, MeanCostRatio());
+
+    if (modelLoaded_) {
+        static const char* const kAxis[3] = { "X", "Y", "Z" };
+        const auto axisName = [](int a) { return (a >= 0 && a < 3) ? kAxis[a] : "-"; };
+        out.Field("model", std::filesystem::path(modelPath_).filename().string());
+        out.FieldF("model dataset", "%.16s...", modelDatasetStamp_.c_str());
+        out.FieldF("this frame", "cache %s, inference %s, stabilizer %s", cacheHit_ ? "hit" : "-",
+                   inferenceRan_ ? "ran" : "-", gateFired_ ? (stabilizerAccepted_ ? "accept" : "keep") : "-");
+        if (proposedAxis_ >= 0) {
+            out.FieldF("proposed split", "%s @ %.4f", axisName(proposedAxis_), static_cast<double>(proposedOffset_));
+        }
+        out.FieldF("built split", "%s @ %.4f", axisName(splitAxis_), static_cast<double>(splitOffset_));
+        out.FieldF("totals", "%zu inferences, %zu hits, %zu kept, %zu rebuilt", inferenceCount_, cacheHitCount_,
+                   suppressedCount_, refitsPerformed_);
+        return;
+    }
+    // ---- no model: named, never substituted ---------------------------------
+    out.Line("no model: gate + SAH rebuild only");
+    out.Field("  reason", modelStatus_);
+    out.Line("  not produced: axis logits, split offset, stabilizer decision");
 }
 
 // ---------------------------------------------------------------------------
@@ -669,9 +698,8 @@ void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
             return CheckResult::Fail(detail);
         }
         char detail[192];
-        std::snprintf(detail, sizeof(detail),
-                      "entry '%s' reported; neuralRefits 0, cache inserts 0",
-                      kInferenceRebuildBlockingEntry);
+        std::snprintf(detail, sizeof(detail), "no model (%.80s); neuralRefits 0, cache inserts 0",
+                      modelStatus_.c_str());
         return CheckResult::Pass(detail);
     });
 
@@ -939,7 +967,20 @@ void InferenceRebuildModel::WriteSnapshotJson(std::ostream& os) const {
     const nosp::neural::CacheTelemetry& telemetry = cache_.GetTelemetry();
 
     os << "{";
-    os << "\"blocking_entry\": \"" << kInferenceRebuildBlockingEntry << "\", ";
+    os << "\"blocking_entry\": \"" << BlockingEntry() << "\", ";
+    os << "\"model_status\": \"" << (modelLoaded_ ? "loaded" : "none") << "\", ";
+    os << "\"model_dataset_sha256\": \"" << modelDatasetStamp_ << "\", ";
+    os << "\"inference_ran\": " << (inferenceRan_ ? "true" : "false") << ", ";
+    os << "\"stabilizer_accepted\": " << (stabilizerAccepted_ ? "true" : "false") << ", ";
+    os << "\"proposed_axis\": " << proposedAxis_ << ", ";
+    os << "\"proposed_offset\": " << FormatFloat(proposedOffset_) << ", ";
+    os << "\"split_axis\": " << splitAxis_ << ", ";
+    os << "\"split_offset\": " << FormatFloat(splitOffset_) << ", ";
+    os << "\"inferences\": " << inferenceCount_ << ", ";
+    os << "\"runtime_cache_hits\": " << cacheHitCount_ << ", ";
+    os << "\"suppressed\": " << suppressedCount_ << ", ";
+    os << "\"cost_sah_same_rays\": " << FormatFloat(costSahSameRays_) << ", ";
+    os << "\"mean_cost_ratio\": " << FormatFloat(MeanCostRatio()) << ", ";
     os << "\"bound_model_available\": " << (BoundModelAvailable() ? "true" : "false") << ", ";
     os << "\"neural_tree_available\": " << (NeuralTreeAvailable() ? "true" : "false") << ", ";
     os << "\"mesh_file\": \"" << meshFile_ << "\", ";
