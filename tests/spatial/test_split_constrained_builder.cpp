@@ -1311,6 +1311,36 @@ void TestLayoutContractSeededCorruption() {
 
 } // namespace
 
+// project-sah-weak-on-hdc regression (2026-10-17): two coplanar quads side by
+// side (all four triangles at y = 0, so the root box is FLAT: dy = 0). The old
+// AreaFrom returned 0 for any box with a zero extent, FindBestSplit called the
+// root degenerate and the whole scene became ONE leaf of 4 triangles. A flat box
+// has a real SAH area; the builder must separate the two far-apart quads.
+void TestFlatBoxSplits() {
+    auto quad = [](float x0, float x1) {
+        const Vector3 a{ x0, 0.0f, 0.0f }, b{ x1, 0.0f, 0.0f }, c{ x1, 0.0f, 1.0f }, d{ x0, 0.0f, 1.0f };
+        return std::vector<Triangle>{ Triangle{ a, b, c }, Triangle{ a, c, d } };
+    };
+    std::vector<Triangle> tris = quad(0.0f, 1.0f);
+    const std::vector<Triangle> right = quad(9.0f, 10.0f);
+    tris.insert(tris.end(), right.begin(), right.end());
+    BuildConfig cfg;
+    cfg.leafSize = 1;
+    BuildArena arena;
+    const FlatBVH bvh = SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg, arena);
+    CHECK(nosp::spatial::HasUsableRoot(bvh)); // the root is an internal node
+    CHECK(bvh.nodes.size() >= 3);
+    bool quadsSeparated = false;
+    if (bvh.nodes.size() >= 3 && bvh.nodes[0].count == 0) {
+        const auto& l = bvh.nodes[bvh.nodes[0].leftOrFirst];
+        const auto& r = bvh.nodes[bvh.nodes[0].leftOrFirst + 1];
+        quadsSeparated = (l.box.max.x <= 1.0f && r.box.min.x >= 9.0f) || (r.box.max.x <= 1.0f && l.box.min.x >= 9.0f);
+    }
+    CHECK(quadsSeparated);
+    std::printf("flat-box: two coplanar quads (root box dy = 0) -> %zu nodes, root splits the quads apart: %s\n",
+                bvh.nodes.size(), quadsSeparated ? "yes (PASS)" : "NO (FAIL)");
+}
+
 int main() {
     TestReachability();
     TestDeterminism();
@@ -1324,6 +1354,7 @@ int main() {
     TestConfigEdge();
     TestAdversarialMutation();
     TestLayoutContractSeededCorruption();
+    TestFlatBoxSplits();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

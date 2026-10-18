@@ -277,32 +277,36 @@ private:
 
     /// Format every overlay line into its fixed member buffer (not yet fitted).
     void FormatRawLines() {
-        std::snprintf(rawCurveTitle_, sizeof(rawCurveTitle_), "%s over %zu epochs (metrics.csv)",
+        // Short lines: the two panels are ~290 px wide, and the long forms were
+        // cut with "..." (owner's V-E09 run, 2026-10-17).
+        std::snprintf(rawCurveTitle_, sizeof(rawCurveTitle_), "%s per epoch (%zu)",
                       model_->Monitor().empty() ? "val_expected_cost_ratio"
                                                 : model_->Monitor().c_str(),
                       model_->Epochs().size());
-        std::snprintf(rawCurveDetail_, sizeof(rawCurveDetail_), "no curve is drawn: the run has "
-                                                                "no per-epoch metrics rows");
+        std::snprintf(rawCurveDetail_, sizeof(rawCurveDetail_), "this run has no metrics.csv");
         std::snprintf(rawCurveStatus_, sizeof(rawCurveStatus_),
                       "run status '%s', epochs_run %zu", model_->SummaryStatus().c_str(),
                       model_->SummaryEpochsRun());
-        std::snprintf(rawCurveMax_, sizeof(rawCurveMax_), "%.6f", model_->CurveMax());
-        std::snprintf(rawCurveMin_, sizeof(rawCurveMin_), "%.6f", model_->CurveMin());
+        std::snprintf(rawCurveMax_, sizeof(rawCurveMax_), "%.4f", model_->CurveMax());
+        std::snprintf(rawCurveMin_, sizeof(rawCurveMin_), "%.4f", model_->CurveMin());
 
-        std::snprintf(rawRadarTitle_, sizeof(rawRadarTitle_),
-                      "Lambert viewpoint radar (predictions vs labels)");
-        std::snprintf(rawRadarDetail_, sizeof(rawRadarDetail_),
-                      "%zu / %zu held-out views shown   axis matches %zu / %zu",
-                      std::min(model_->RevealedHeldOut(), model_->HeldOut().size()),
-                      model_->HeldOut().size(), model_->HeldOutAxisMatches(),
+        std::snprintf(rawRadarTitle_, sizeof(rawRadarTitle_), "predicted axis vs label");
+        std::snprintf(rawRadarDetail_, sizeof(rawRadarDetail_), "%zu held-out views",
                       model_->HeldOut().size());
-        std::snprintf(rawRadarStatus_, sizeof(rawRadarStatus_),
-                      "no predictions are drawn: no exported CSV names this run's checkpoint");
-        std::snprintf(rawRadarLegend_, sizeof(rawRadarLegend_),
-                      "%zu / %zu held-out views shown   axis matches %zu / %zu",
-                      std::min(model_->RevealedHeldOut(), model_->HeldOut().size()),
-                      model_->HeldOut().size(), model_->HeldOutAxisMatches(),
-                      model_->HeldOut().size());
+        std::snprintf(rawRadarStatus_, sizeof(rawRadarStatus_), "no predictions for this run");
+        // The legend says what the dots mean and counts the dots ON SCREEN.
+        const std::size_t shown = std::min(model_->RevealedHeldOut(), model_->HeldOut().size());
+        std::size_t right = 0;
+        for (std::size_t i = 0; i < shown; ++i) {
+            const auto& view = model_->HeldOut()[i];
+            if (view.labelResolved && view.predictedAxis == view.labelAxis) ++right;
+        }
+        if (shown == 0) {
+            std::snprintf(rawRadarLegend_, sizeof(rawRadarLegend_), "after training: level 2");
+        } else {
+            std::snprintf(rawRadarLegend_, sizeof(rawRadarLegend_), "green right %zu, red wrong %zu", right,
+                          shown - right);
+        }
 
         std::snprintf(rawChain_, sizeof(rawChain_), "PROVENANCE %s   dataset -> run -> ONNX",
                       model_->StatusName());

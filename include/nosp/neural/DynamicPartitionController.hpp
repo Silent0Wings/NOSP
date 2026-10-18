@@ -134,6 +134,11 @@ struct FrameTelemetry {
     bool rebuildRan = false;         ///< a tree was built (neural or SAH)
     int axis = -1;                   ///< split used for the build (-1: SAH / none)
     float offset = 0.0f;
+    /// The split the cache or the predictor proposed this frame, BEFORE the
+    /// stabilizer (-1: no neural proposal). With `stabilizerAccepted == false`
+    /// this is the split that was NOT built.
+    int proposedAxis = -1;
+    float proposedOffset = 0.0f;
     float inferenceMs = 0.0f;        ///< timing columns (never compared for determinism)
     float rebuildMs = 0.0f;
 };

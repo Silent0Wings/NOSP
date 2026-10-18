@@ -14,21 +14,21 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
   "report": null,
   "detail": "stopped early: G1: mean free-oriented headroom 0.969 % < 1.0 %; nothing to learn",
-  "finished_utc": "2026-10-17T05:37:33+00:00",
+  "finished_utc": "2026-10-18T00:17:27+00:00",
   "provenance": {
     "flow_sha256": "24625777c3b3fff7614b7684e8056736fae81de579e3cbccb68cb662b279b4aa",
     "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "5f157c542b803fd0225118f29fca4511aed35a09",
+    "git_commit": "18e344b67d0c8f1fefaddc6a784d5f40225c99a9",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_datagen.exe",
-        "sha256": "339b8c11b620b5e16d4216fd515a7f31fcff686c38c1e6c5d6ac79fc0a4be53b",
+        "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
         "stage": "dataset"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "6acd6b43592b9c93527390eed21d93999da1b9b9adbff055e4f0ca8b879b1b9b",
+        "sha256": "2be3058e4eb39666f8c2a5fc9ed15d7ea64b928350fd069a8504c224c2866fc3",
         "stage": "ordering_residual"
       }
     ],
@@ -37,25 +37,25 @@
         "name": "dataset",
         "status": "ran",
         "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-        "finished_utc": "2026-10-17T05:37:03+00:00"
+        "finished_utc": "2026-10-18T00:15:53+00:00"
       },
       {
         "name": "ordering_residual",
         "status": "ran",
         "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-        "finished_utc": "2026-10-17T05:37:33+00:00"
+        "finished_utc": "2026-10-18T00:17:27+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
         "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-        "finished_utc": "2026-10-17T05:37:33+00:00"
+        "finished_utc": "2026-10-18T00:17:27+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
         "code_sha256": "8b0a523023bb3c01d24f2d348544d76cd83c73530b0cbdb41e9fbaa982031df4",
-        "finished_utc": "2026-10-17T05:37:33+00:00"
+        "finished_utc": "2026-10-18T00:17:27+00:00"
       }
     ],
     "gate_spec": {

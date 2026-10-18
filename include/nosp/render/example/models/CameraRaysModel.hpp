@@ -69,7 +69,9 @@ public:
     static constexpr std::uint32_t kGridResolution = 16;
     static constexpr float kAspectRatio = 1.0f;
     /// The profiler's frozen clip planes (ViewpointMetricProfiler.cpp).
-    static constexpr float kNearPlane = 0.01f;
+    // Draws the profiled ray frustum: must be the collector's frozen ray-grid near
+    // plane (frozen-near-plane-coupling, 2026-10-17), never an independent literal.
+    static constexpr float kNearPlane = static_cast<float>(nosp::camera::ViewpointMetricProfiler::kRayGridNearPlane);
     static constexpr float kFarPlane = 1000.0f;
     /// Orbit pose parameters used to place the profiled camera.
     static constexpr float kFovyDeg = 45.0f;

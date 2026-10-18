@@ -12,6 +12,8 @@
 
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/neural/OnnxMetadata.hpp"
+#include "nosp/neural/RuntimeReplay.hpp"
 #include "nosp/render/example/SceneDrawMath.hpp"
 
 #include <algorithm>
@@ -73,12 +75,21 @@ bool InferenceRebuildModel::SetMesh(nosp::render::MeshData&& mesh, std::string_v
     orbitRadius_ = nosp::camera::OrbitRig::AutoRadius(bounds_, kFovyDeg, 1.3f);
 
     // Controller configuration: the real scene sphere, the real pinched offsets
-    // and the real feature mode. Deliberately NO predictor is installed and NO
-    // ONNX model path is set -- there is no bound Model 1 (see the header).
+    // and the real feature mode. A bound Model 1 (if one was given) is wired in
+    // by `LoadModel` below; without one no predictor is installed.
+    config_ = nosp::neural::DynamicPartitionController::Config{};
     config_.bounds = nosp::neural::BoundingSphere{ center_, sceneRadius };
     config_.maxPositionDeltaR = 0.25f;  // in scene radii
     config_.maxDirectionAngleDeg = 3.0f;
     config_.featureMode = nosp::neural::DynamicPartitionController::FeatureMode::Fourier28;
+
+    // The SAH reference for C / C_SAH: built once, on the same triangles.
+    {
+        nosp::spatial::BuildArena arena;
+        sahReference_ = nosp::spatial::SplitConstrainedBuilder::BuildDefaultSAH(
+            triangles_, nosp::spatial::BuildConfig{}, arena);
+    }
+    LoadModel();
 
     // Cache quantization is scaled to the real scene radius (the default is a
     // unit scene), so the revisit phase really does revisit cache keys.
@@ -90,6 +101,34 @@ bool InferenceRebuildModel::SetMesh(nosp::render::MeshData&& mesh, std::string_v
     RunGateOrderProbe();
     Reset();
     return true;
+}
+
+void InferenceRebuildModel::LoadModel() {
+    modelLoaded_ = false;
+    modelDatasetStamp_.clear();
+    modelEncoder_.clear();
+    if (modelPath_.empty()) {
+        modelStatus_ = "not requested";
+        return;
+    }
+    // The production setup (shared with nosp_runtime_replay and the neural
+    // runtime demo): a missing or UNBOUND model is refused, never replaced.
+    nosp::neural::DynamicPartitionController::Config candidate = config_;
+    const nosp::neural::Model1Setup setup = nosp::neural::ConfigureModel1(modelPath_, candidate);
+    if (setup.exitCode != 0) {
+        modelStatus_ = setup.error;
+        return;
+    }
+    nosp::neural::DynamicPartitionController probe(candidate);
+    if (!probe.HasModel1Predictor()) {
+        modelStatus_ = "the model could not be loaded as Model 1 (contract mismatch or no ONNX Runtime)";
+        return;
+    }
+    config_ = candidate;
+    modelLoaded_ = true;
+    modelStatus_ = "loaded";
+    modelEncoder_ = setup.encoder;
+    modelDatasetStamp_ = nosp::neural::ReadOnnxMetadataStampFromFile(modelPath_, "nosp.dataset_sha256");
 }
 
 void InferenceRebuildModel::SetSeed(std::uint64_t seed) {
@@ -223,6 +262,27 @@ void InferenceRebuildModel::InternalReset() {
     controller_ = std::make_unique<nosp::neural::DynamicPartitionController>(config_);
     cache_.Clear();
     cache_.SetConfig(quantization_);
+    stabilizer_ = nosp::neural::SplitStabilizer{};
+    if (modelLoaded_) {
+        // Hooked in exactly as RunReplay hooks its own; warmed up before frame 0
+        // as an engine does at load.
+        controller_->SetPredictionCache(&cache_);
+        controller_->SetStabilizer(&stabilizer_);
+        (void)controller_->WarmUpPredictor();
+    }
+    inferenceRan_ = false;
+    stabilizerAccepted_ = true;
+    splitNeural_ = false;
+    splitAxis_ = -1;
+    splitOffset_ = 0.0f;
+    proposedAxis_ = -1;
+    proposedOffset_ = 0.0f;
+    inferenceCount_ = 0;
+    cacheHitCount_ = 0;
+    suppressedCount_ = 0;
+    staticPhaseInferences_ = 0;
+    costSahSameRays_ = 0.0;
+    costRatioSum_ = 0.0;
 
     level_ = kLevelPerFrame;
     step_ = 0;
@@ -305,6 +365,8 @@ void InferenceRebuildModel::ApplyFrame(std::size_t f) {
     }
 
     // ---- 1. refit gate (the real decision, in the real order) --------------
+    controller_->AdvanceFrame();
+    controller_->SetFrameTimeSec(static_cast<double>(f) / kFrameHz);
     gateFired_ = controller_->ShouldRefit(camera_);
     if (gateFired_) {
         ++gateTrueFrames_;
@@ -315,37 +377,72 @@ void InferenceRebuildModel::ApplyFrame(std::size_t f) {
     if (phase_ == 3) ++jitterPhaseFrames_;
     if (phase_ == 5) ++teleportPhaseFrames_;
 
-    // ---- 2. prediction cache (the real quantized viewpoint cache) ----------
     cacheKey_ = cache_.ComputeHashKey(camera_);
     cameraDirty_ = cache_.IsCameraDirty(camera_);
-    nosp::SpatialSplit cachedSplit{};
-    float cachedConfidence = 0.0f;
-    cacheHit_ = cache_.Lookup(camera_, cachedSplit, cachedConfidence);
-    (void)cachedSplit;
-    (void)cachedConfidence;
-
-    // ---- 3./4. inference and stabilizer: NOT BUILT, NEVER FAKED -------------
-    // There is no bound Model 1 ONNX, so there is no SplitPrediction to submit to
-    // `SplitStabilizer` and no ONNX output to report. Nothing is called here and
-    // nothing is invented: the narration names the blocking entry instead.
-
-    // ---- 5. rebuild (real; SAH fallback because no predictor is installed) --
     refitRan_ = false;
     refitNeural_ = false;
-    if (gateFired_) {
-        const std::uint64_t before = controller_->Stats().refitCount;
-        refitNeural_ = controller_->Refit(triangles_, camera_);
-        refitRan_ = controller_->Stats().refitCount > before;
-        if (refitRan_) {
-            ++refitsPerformed_;
-            if (phase_ == 0) ++staticPhaseRefitCount_;
-            lastRefitCamera_ = camera_;
-            hasLastRefitPose_ = true;
-            MeasureCost();
+    inferenceRan_ = false;
+    stabilizerAccepted_ = true;
+    cacheHit_ = false;
+    proposedAxis_ = -1;
+    proposedOffset_ = 0.0f;
+
+    if (modelLoaded_) {
+        // ---- 2.-5. the REAL chain, inside Refit (cache -> inference ->
+        // stabilizer -> rebuild), read back from its telemetry -- the same
+        // calls RunReplay makes on a gated frame.
+        if (gateFired_) {
+            const std::uint64_t before = controller_->Stats().refitCount;
+            refitNeural_ = controller_->Refit(triangles_, camera_);
+            const nosp::neural::FrameTelemetry& t = controller_->LastFrameTelemetry();
+            cacheHit_ = t.cacheHit;
+            inferenceRan_ = t.inferenceRan;
+            stabilizerAccepted_ = t.stabilizerAccepted;
+            proposedAxis_ = t.proposedAxis;
+            proposedOffset_ = t.proposedOffset;
+            refitRan_ = controller_->Stats().refitCount > before;
+            if (t.rebuildRan) {
+                splitNeural_ = t.neural && t.axis >= 0;
+                splitAxis_ = t.axis;
+                splitOffset_ = t.offset;
+            }
+            if (inferenceRan_) {
+                ++inferenceCount_;
+                if (phase_ == 0) ++staticPhaseInferences_;
+            }
+            if (cacheHit_) ++cacheHitCount_;
+            if (!stabilizerAccepted_) ++suppressedCount_;
         }
+    } else {
+        // ---- 2. prediction cache (driven by hand: nothing to insert) --------
+        nosp::SpatialSplit cachedSplit{};
+        float cachedConfidence = 0.0f;
+        cacheHit_ = cache_.Lookup(camera_, cachedSplit, cachedConfidence);
+        (void)cachedSplit;
+        (void)cachedConfidence;
+        // ---- 3./4. no model: no inference, no stabilizer decision ----------
+        // ---- 5. rebuild (the controller's SAH fallback) --------------------
+        if (gateFired_) {
+            const std::uint64_t before = controller_->Stats().refitCount;
+            refitNeural_ = controller_->Refit(triangles_, camera_);
+            refitRan_ = controller_->Stats().refitCount > before;
+        }
+        cache_.UpdateLastCamera(camera_);
     }
 
-    cache_.UpdateLastCamera(camera_);
+    if (refitRan_) {
+        ++refitsPerformed_;
+        if (phase_ == 0) ++staticPhaseRefitCount_;
+    }
+    if (gateFired_) {
+        // The gate compares against the camera of its last ACCEPTED decision,
+        // which advances on a gated frame even when the stabilizer keeps the
+        // tree (DynamicPartitionController: "the refit camera still advances").
+        lastRefitCamera_ = camera_;
+        hasLastRefitPose_ = true;
+    }
+    // Every frame: the live tree and the SAH tree on this frame's rays.
+    MeasureCost();
 }
 
 void InferenceRebuildModel::MeasureCost() {
@@ -367,6 +464,15 @@ void InferenceRebuildModel::MeasureCost() {
     costRays_ = rayScratch_.size();
     costCamera_ = camera_;
     costMeasured_ = true;
+
+    // The SAH reference on the SAME rays (fresh hit records).
+    std::fill(hitScratch_.begin(), hitScratch_.begin() + static_cast<std::ptrdiff_t>(rayScratch_.size()),
+              nosp::spatial::RayHit{});
+    costSahSameRays_ = nosp::camera::ViewpointMetricProfiler::ProfileViewpoint(
+                           sahReference_, triangles_, rayScratch_,
+                           std::span<nosp::spatial::RayHit>(hitScratch_.data(), rayScratch_.size()))
+                           .primaryCost;
+    costRatioSum_ += (costSahSameRays_ > 0.0) ? costPrimary_ / costSahSameRays_ : 1.0;
 }
 
 // ---------------------------------------------------------------------------

@@ -283,7 +283,9 @@ void InvariantPanel::Draw(const InvariantRegistry& registry, Rectangle area,
 
     if (failedStep != StepPlayer::kNoStep) {
         char banner[96];
-        std::snprintf(banner, sizeof(banner), "AUTO-PAUSED at step %zu", failedStep);
+        // "RED since", not "AUTO-PAUSED": the player pauses once per red
+        // invariant, so after a resume it may be red and playing.
+        std::snprintf(banner, sizeof(banner), "RED since step %zu", failedStep);
         const Color bannerColor = flash ? Color{ 255, 90, 90, 255 } : Color{ 230, 140, 90, 255 };
         DrawText(banner, static_cast<int>(area.x + style.padding),
                  static_cast<int>(area.y + style.headerTop +

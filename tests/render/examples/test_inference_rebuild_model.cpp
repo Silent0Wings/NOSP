@@ -20,6 +20,7 @@
 #include "nosp/render/example/StepPlayer.hpp"
 
 #include <cstdio>
+#include <cstdlib>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -301,9 +302,45 @@ void TestLevelMapping() {
     CHECK_EQ(model.Phase(), 2u);
 }
 
+/// The bound Model 1 (NOSP_E10_MODEL, set by CMake when the documented runtime
+/// model exists). Without it this block says NOT RUN instead of passing.
+void TestBoundModel() {
+    const char* path = std::getenv("NOSP_E10_MODEL");
+    if (path == nullptr || path[0] == '\0') {
+        std::printf("e10 bound-model block: NOT RUN (NOSP_E10_MODEL unset; no model)\n");
+        return;
+    }
+    InferenceRebuildModel model;
+    model.SetModelPath(path);
+    CHECK(LoadBunny(model, kSeed));
+    std::printf("e10 bound model: %s -> %s (dataset %.12s, encoder %s)\n", path, model.ModelStatus().c_str(),
+                model.ModelDatasetStamp().c_str(), model.ModelEncoder().c_str());
+    CHECK(model.BoundModelAvailable());
+    InvariantRegistry registry;
+    model.RegisterInvariants(registry);
+    StepPlayer player(model);
+    player.BindInvariants(registry);
+    player.SetPaused(true);
+    player.Restart();
+    std::printf("  frame phase      gate hit inf acc rebuild  proposed     built      C/C_SAH\n");
+    for (std::size_t k = 0; k < model.StepCount(0); ++k) {
+        player.SeekTo(k);
+        std::printf("  %5zu %-10s %4d %3d %3d %3d %7d  %2d @ %6.4f  %2d @ %6.4f %8.5f\n", model.Frame(),
+                    model.PhaseName(), model.GateFired(), model.CacheHit(), model.InferenceRan(),
+                    model.StabilizerAccepted(), model.RefitRan(), model.ProposedAxis(),
+                    static_cast<double>(model.ProposedOffset()), model.SplitAxis(),
+                    static_cast<double>(model.SplitOffset()),
+                    model.CostSahSameRays() > 0.0 ? model.CostTree() / model.CostSahSameRays() : 1.0);
+    }
+    std::printf("  totals: inferences %zu, cache hits %zu, suppressed %zu, rebuilds %zu, mean C/C_SAH %.5f\n",
+                model.InferenceCount(), model.CacheHitCount(), model.SuppressedCount(), model.RefitsPerformed(),
+                model.MeanCostRatio());
+}
+
 } // namespace
 
 int main() {
+    TestBoundModel();
     TestShapeAndHonestyFlags();
     TestScriptedPathIsDeterministic();
     TestGateOrderProbeAndFullSweep();

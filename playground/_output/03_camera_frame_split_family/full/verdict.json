@@ -13,16 +13,16 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
   "report": null,
   "detail": "stopped early: G1: mean camera-frame headroom -0.812 % < 1.0 %; nothing to learn",
-  "finished_utc": "2026-10-17T05:57:39+00:00",
+  "finished_utc": "2026-10-18T00:37:11+00:00",
   "provenance": {
     "flow_sha256": "a38f6edbadfdcfc1b5c0c91d4f9652a53c96637c7666b1ac7904eec2ffd00fc4",
     "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "5f157c542b803fd0225118f29fca4511aed35a09",
+    "git_commit": "18e344b67d0c8f1fefaddc6a784d5f40225c99a9",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_datagen.exe",
-        "sha256": "339b8c11b620b5e16d4216fd515a7f31fcff686c38c1e6c5d6ac79fc0a4be53b",
+        "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
         "stage": "dataset"
       }
     ],
@@ -31,19 +31,19 @@
         "name": "dataset",
         "status": "ran",
         "code_sha256": "2f37f006a6bb246ef07ee0026a95e953c6970a36c108478c4e0c927c2a022d4e",
-        "finished_utc": "2026-10-17T05:57:39+00:00"
+        "finished_utc": "2026-10-18T00:37:10+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
         "code_sha256": "2f37f006a6bb246ef07ee0026a95e953c6970a36c108478c4e0c927c2a022d4e",
-        "finished_utc": "2026-10-17T05:57:39+00:00"
+        "finished_utc": "2026-10-18T00:37:10+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
         "code_sha256": "2f37f006a6bb246ef07ee0026a95e953c6970a36c108478c4e0c927c2a022d4e",
-        "finished_utc": "2026-10-17T05:57:39+00:00"
+        "finished_utc": "2026-10-18T00:37:10+00:00"
       }
     ],
     "gate_spec": {

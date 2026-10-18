@@ -919,7 +919,7 @@
           }
         ]
       },
-      "seconds": 20.6,
+      "seconds": 20.0,
       "metrics": {
         "probe_passed": 0.0,
         "probe_anchor_lut_efficiency": 1.0045,
@@ -933,16 +933,16 @@
         "probe_outside_a25_lut_efficiency": 1.0183
       },
       "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T20:59:32+00:00",
+      "finished_utc": "2026-10-17T23:51:37+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
-          "sha256": "339b8c11b620b5e16d4216fd515a7f31fcff686c38c1e6c5d6ac79fc0a4be53b",
+          "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
           "stage": "probe"
         },
         {
           "path": "build/bin/nosp_pred_eval.exe",
-          "sha256": "6acd6b43592b9c93527390eed21d93999da1b9b9adbff055e4f0ca8b879b1b9b",
+          "sha256": "2be3058e4eb39666f8c2a5fc9ed15d7ea64b928350fd069a8504c224c2866fc3",
           "stage": "probe"
         }
       ]
@@ -956,29 +956,29 @@
           "max_size_mb_budget": 2.0,
           "passed_size_budget": true,
           "num_runs": 1000,
-          "mean_latency_ms": 0.015763100003823638,
-          "mean_latency_us": 15.763100003823638,
+          "mean_latency_ms": 0.015194800042081624,
+          "mean_latency_us": 15.194800042081624,
           "max_latency_ms_target": 0.02,
           "passed_latency_budget": true,
           "passed": true
         },
         "onnx_model": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\06_budget\\nosp_model2_lut.onnx"
       },
-      "seconds": 10.0,
+      "seconds": 12.9,
       "metrics": {
         "power_ac": 1.0,
-        "cpu_load_pct_at_budget": 0.0,
-        "latency_run0_ms": 0.016792,
-        "latency_run1_ms": 0.028069,
-        "latency_run2_ms": 0.01578,
-        "latency_run3_ms": 0.015763,
-        "latency_run4_ms": 0.015776,
+        "cpu_load_pct_at_budget": 15.0,
+        "latency_run0_ms": 0.015195,
+        "latency_run1_ms": 0.025558,
+        "latency_run2_ms": 0.017788,
+        "latency_run3_ms": 0.020742,
+        "latency_run4_ms": 0.023392,
         "onnx_size_mb": 0.0048,
-        "cpu_latency_us": 15.76,
-        "cpu_latency_ms": 0.0158
+        "cpu_latency_us": 15.19,
+        "cpu_latency_ms": 0.0152
       },
       "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T20:59:42+00:00",
+      "finished_utc": "2026-10-17T23:51:50+00:00",
       "binaries": []
     },
     "summary": {
@@ -994,7 +994,7 @@
       "seconds": 0.0,
       "metrics": {},
       "code_sha256": "56fbb40663adcbb11e62dc655b45866e7bd9aa024b82ed4076dcc9f48330174a",
-      "finished_utc": "2026-10-17T20:59:42+00:00",
+      "finished_utc": "2026-10-17T23:51:50+00:00",
       "binaries": []
     }
   }

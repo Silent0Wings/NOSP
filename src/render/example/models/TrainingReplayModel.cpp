@@ -19,6 +19,7 @@
 #include "nosp/spatial/DatasetProvenance.hpp"
 
 #include <algorithm>
+#include <vector>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -297,6 +298,19 @@ std::vector<std::pair<std::string, std::string>> CommentTokens(const std::string
 // ReadOnnxMetadataStamp: nosp/neural/OnnxMetadata.hpp (shared with nosp_runtime_replay).
 using nosp::neural::ReadOnnxMetadataStamp;
 
+/// The trailing `YYYYMMDD-HHMMSS` of a run directory name, or "" when the name
+/// does not end with one.
+std::string RunTimestamp(const std::string& name) {
+    constexpr std::size_t kLen = 15;
+    if (name.size() < kLen) return {};
+    const std::string stamp = name.substr(name.size() - kLen);
+    for (std::size_t i = 0; i < kLen; ++i) {
+        const char c = stamp[i];
+        if (i == 8 ? c != '-' : (c < '0' || c > '9')) return {};
+    }
+    return stamp;
+}
+
 bool IsPredictionCsvName(const std::string& name) {
     return name.rfind("m2_predictions_", 0) == 0 && name.size() > 4 &&
            name.compare(name.size() - 4, 4, ".csv") == 0;
@@ -350,11 +364,18 @@ void TrainingReplayModel::Reset() {
 void TrainingReplayModel::Apply(std::uint32_t level, std::size_t k) {
     level_ = level;
     step_ = k;
+    // Each level is a function of its step alone. The held-out predictions come
+    // from the FINISHED model, so on that level the whole curve is shown; on the
+    // epoch level no prediction is shown yet. (Each level used to keep whatever
+    // the other left behind: started on the held-out level, the curve was empty
+    // and `e09_replay_reaches_last_epoch` went red with "0 of 49 epochs".)
     if (level == kLevelPerHeldOutView) {
         revealedHeldOut_ =
             heldOutAvailable_ ? std::min(k + 1, heldOut_.size()) : std::size_t{ 0 };
+        revealedEpochs_ = epochSeriesAvailable_ ? epochRows_.size() : std::size_t{ 0 };
         return;
     }
+    revealedHeldOut_ = 0;
     revealedEpochs_ =
         epochSeriesAvailable_ ? std::min(k + 1, epochRows_.size()) : std::size_t{ 0 };
 }
@@ -396,16 +417,24 @@ void TrainingReplayModel::Load() {
     loaded_ = false;
 
     if (runDir_.empty()) {
-        // The newest run under the default root: the directory names are
-        // timestamps, so the lexicographically greatest name is the newest.
+        // The newest run under the default root, by the `YYYYMMDD-HHMMSS`
+        // timestamp the run names END with. Comparing whole names (as this used
+        // to) let the config prefix decide: "model1_soft_ce_20261006-..." sorted
+        // after "model1_cost_aware_20261009-..." and the older run was shown.
         const std::string root = ResolveRepoDirectory(kDefaultRunRoot);
         std::string best;
+        std::string bestStamp;
         std::error_code ec;
         if (!root.empty()) {
             for (const auto& entry : std::filesystem::directory_iterator(root, ec)) {
                 if (!entry.is_directory()) continue;
                 const std::string name = entry.path().filename().string();
-                if (name > best) best = name;
+                const std::string stamp = RunTimestamp(name);
+                if (stamp.empty()) continue;
+                if (stamp > bestStamp || (stamp == bestStamp && name > best)) {
+                    best = name;
+                    bestStamp = stamp;
+                }
             }
             if (!best.empty()) runDir_ = root + "/" + best;
         }
@@ -701,18 +730,31 @@ void TrainingReplayModel::LoadHeldOutPredictions() {
     labelMaxViewId_ = 0;
     heldOutAxisMatches_ = 0;
 
-    const std::string directory = ResolveRepoDirectory(".ignore/benchmark_results");
-    if (directory.empty() || runName_.empty()) return;
+    if (runName_.empty()) return;
+
+    // Where predictions live: the run's own directory first (a run that
+    // exported its own held-out predictions, e.g. the bound fixture), then the
+    // shared .ignore/benchmark_results. Each directory in sorted name order, so
+    // the first match never depends on the file system's listing order.
+    std::vector<std::filesystem::path> candidates;
+    for (const std::string& directory :
+         { runDir_, ResolveRepoDirectory(".ignore/benchmark_results") }) {
+        if (directory.empty()) continue;
+        std::vector<std::filesystem::path> here;
+        std::error_code ec;
+        for (const auto& entry : std::filesystem::directory_iterator(directory, ec)) {
+            std::error_code isFileError;
+            if (!std::filesystem::is_regular_file(entry.path(), isFileError)) continue;
+            if (IsPredictionCsvName(entry.path().filename().string())) here.push_back(entry.path());
+        }
+        std::sort(here.begin(), here.end());
+        candidates.insert(candidates.end(), here.begin(), here.end());
+    }
 
     std::string matched;
-    std::error_code ec;
-    for (const auto& entry : std::filesystem::directory_iterator(directory, ec)) {
-        std::error_code isFileError;
-        if (!std::filesystem::is_regular_file(entry.path(), isFileError)) continue;
-        const std::string name = entry.path().filename().string();
-        if (!IsPredictionCsvName(name)) continue;
+    for (const std::filesystem::path& candidate : candidates) {
         std::string text;
-        if (!ReadTextFile(entry.path().string(), text)) continue;
+        if (!ReadTextFile(candidate.string(), text)) continue;
         // The predictions carry the checkpoint they were exported from; that is
         // how a prediction file is matched to a run, not by guessing a name.
         std::istringstream in(text);
@@ -736,7 +778,7 @@ void TrainingReplayModel::LoadHeldOutPredictions() {
         if (ReplaceBackslashes(checkpoint).find("/" + runName_ + "/") == std::string::npos) {
             continue;
         }
-        matched = entry.path().string();
+        matched = candidate.string();
         predictionsPath_ = matched;
         predictionsBinding_ = bindingLocal;
         predictionsTrainSha_ = trainShaLocal;
@@ -819,7 +861,9 @@ void TrainingReplayModel::LoadHeldOutPredictions() {
                     view.direction[2] = static_cast<float>(dz / length);
                 }
             }
-            if (predictionsBinding_ == "none") {
+            // An empty binding (a CSV with no binding= line) is unbound too: it
+            // used to print as a blank "predictions binding =" row.
+            if (predictionsBinding_ == "none" || predictionsBinding_.empty()) {
                 predictionsBinding_ = "unbound (no train/eval sha256 comments in the CSV)";
             }
         }
@@ -926,7 +970,9 @@ void TrainingReplayModel::Narrate(NarrationSink& out) const {
     }
 
     out.FieldF("fingerprint", "%s", StatusName());
-    out.FieldF("chain reason", "%s", ChainReason().c_str());
+    // Short: the full reason is in the badge and the invariant row; the long
+    // sentence overflowed the 96-char narration line ([truncated]).
+    out.Field("dataset hash recorded", manifestRecordsDatasetHash_ ? "yes" : "no");
     out.Field("chain dataset sha", datasetSha_.empty() ? "(unresolved)" : datasetSha_);
     out.Field("chain run echo sha", configEchoSha_.empty() ? "(unresolved)" : configEchoSha_);
     out.FieldF("manifest dataset hash", "%s",
@@ -939,10 +985,18 @@ void TrainingReplayModel::Narrate(NarrationSink& out) const {
                onnxStamp_.empty() ? "(no nosp.dataset_sha256 stamp)" : onnxStamp_.c_str());
 
     if (heldOutAvailable_) {
-        out.FieldF("predictions", "%s", predictionsPath_.c_str());
+        // The file name only: the absolute path overflowed the narration line.
+        out.Field("predictions", std::filesystem::path(predictionsPath_).filename().string());
         out.FieldF("predictions binding", "%s", predictionsBinding_.c_str());
         out.FieldF("held-out views", "%zu / %zu", revealedHeldOut_, heldOut_.size());
-        out.FieldF("axis matches", "%zu / %zu", heldOutAxisMatches_, heldOut_.size());
+        // Counted over the views SHOWN (it used to print the all-500 total next
+        // to "0 / 500 shown"); the all-views total follows in brackets.
+        std::size_t shownMatches = 0;
+        for (std::size_t i = 0; i < revealedHeldOut_ && i < heldOut_.size(); ++i) {
+            if (heldOut_[i].labelResolved && heldOut_[i].predictedAxis == heldOut_[i].labelAxis) ++shownMatches;
+        }
+        out.FieldF("axis matches", "%zu / %zu shown (%zu / %zu all)", shownMatches, revealedHeldOut_,
+                   heldOutAxisMatches_, heldOut_.size());
         if (revealedHeldOut_ > 0) {
             const HeldOutView& view = heldOut_[revealedHeldOut_ - 1];
             out.FieldF("last held-out view", "view %u  pred label=%d t=%.4f  dataset label=%d "

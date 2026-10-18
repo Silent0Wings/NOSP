@@ -188,7 +188,7 @@ double BoxSurfaceArea(const BoundingBox& box) {
 // bunny set: 503 of 29040 cost entries change by <= 0.26 %, no bestAxis / bestT /
 // view-depth label changes, but every dataset and verdict loses byte identity.
 // Do not replace it with MakeScaleAwareEpsilons without regenerating the datasets.
-constexpr double kNearPlane = 0.01;
+constexpr double kNearPlane = ViewpointMetricProfiler::kRayGridNearPlane;
 constexpr double kFarPlane  = 1000.0;
 
 } // namespace

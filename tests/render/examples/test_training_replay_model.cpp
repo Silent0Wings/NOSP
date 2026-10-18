@@ -14,7 +14,8 @@
 // -- no held-out view, exactly one step on the held-out level, and
 // `kHeldOutUnavailable` as the stated reason -- rather than degrade to the
 // vacuous n/a that `--verify-all-levels` rejects. Three negative tests run
-// against the BOUND fixture run (`argv[1]`), which has no predictions at all:
+// against a copy of the BOUND fixture run (`argv[1]`) with its predictions file
+// removed (since 2026-10-17 the fixture exports its own held-out predictions):
 // each injects exactly one dishonest-absence fault (a stray held-out row, a
 // second step, a blanked reason) and requires both the registry walk and the
 // real `--verify-all-levels` shell path to go red naming the absence invariant.
@@ -236,6 +237,28 @@ int main(int argc, char** argv) {
                     model.HeldOutAxisMatches(), model.HeldOut().size(),
                     model.PredictionsBinding().c_str());
 
+        // The window path, as the shell drives it: start, auto-pause on the red
+        // fingerprint at step 0, ONE Space (TogglePaused), then frames. The
+        // fingerprint stays red on every epoch (unbound run); the player must
+        // still play to the last epoch (it used to re-pause on every step).
+        {
+            StepPlayer live(model);
+            live.BindInvariants(invariants);
+            live.SetDelayMs(150.0);
+            live.SetPaused(false);
+            live.Restart();
+            CHECK(live.Paused());          // the one auto-pause
+            CHECK(live.StepIndex() == 0);
+            live.TogglePaused();           // Space
+            for (int frame = 0; frame < 2000 && live.StepIndex() + 1 < live.StepCount(); ++frame) {
+                live.Tick(16.7);
+            }
+            CHECK(live.StepIndex() + 1 == live.StepCount());
+            CHECK(!live.Paused());
+            std::printf("  live replay of the unbound run: reached epoch %zu / %zu after one Space\n",
+                        live.StepIndex() + 1, live.StepCount());
+        }
+
         // Narration names the real files it read.
         nosp::render::example::NarrationSink narration;
         StepPlayer player(model);
@@ -260,9 +283,31 @@ int main(int argc, char** argv) {
     }
 
     // =======================================================================
-    // The default run: newest under tools/training/runs (no per-epoch series)
+    // The default run: the NEWEST run under tools/training/runs, by the
+    // YYYYMMDD-HHMMSS its name ends with. The model used to compare whole
+    // names, so the config prefix decided ("model1_soft_ce_20261006-..." beat
+    // the newer "model1_cost_aware_20261009-..."); the expected run is found
+    // here independently, by scanning the timestamps.
     // =======================================================================
     {
+        std::string expected;
+        std::string expectedStamp;
+        {
+            std::error_code ec;
+            for (const auto& entry : std::filesystem::directory_iterator(kUnboundDirectory, ec)) {
+                if (!entry.is_directory()) continue;
+                const std::string name = entry.path().filename().string();
+                if (name.size() < 15) continue;
+                const std::string stamp = name.substr(name.size() - 15);
+                if (stamp[8] != '-') continue;
+                if (stamp > expectedStamp) {
+                    expectedStamp = stamp;
+                    expected = name;
+                }
+            }
+        }
+        CHECK(!expected.empty());
+
         TrainingReplayModel model;
         nosp::render::MeshLoadResult mesh2 = nosp::render::LoadBunnyMesh();
         CHECK(mesh2.ok);
@@ -270,42 +315,28 @@ int main(int argc, char** argv) {
         CHECK(!model.RunDirectory().empty());
         const std::filesystem::path selected(model.RunDirectory());
         CHECK(selected.parent_path().filename().string() == "runs");
-        CHECK(selected.filename().string().rfind("model1_soft_ce_", 0) == 0);
+        CHECK(selected.filename().string() == expected);
 
-        // This run is a dry run: it has no metrics.csv, so the per-epoch level
-        // must say so instead of drawing a curve.
-        CHECK(!model.EpochSeriesAvailable());
-        CHECK(model.Epochs().empty());
-        CHECK(model.StepCount(0) == 1);
-        CHECK(model.EpochUnavailableReason() == TrainingReplayModel::kEpochUnavailable);
-        // The default run is unbound (its manifest records no dataset hash), so
-        // the fingerprint invariant is red on every step (B4): the example must
-        // agree with export_predictions.py, which refuses this run with exit 4.
+        // The curve is there exactly when the run has a metrics.csv.
+        const bool hasMetrics = std::filesystem::is_regular_file(selected / "metrics.csv");
+        CHECK(model.EpochSeriesAvailable() == hasMetrics);
+        if (!hasMetrics) {
+            CHECK(model.StepCount(0) == 1);
+            CHECK(model.EpochUnavailableReason() == TrainingReplayModel::kEpochUnavailable);
+        }
+        // Every checked-in run is unbound (its manifest records no dataset hash),
+        // so the fingerprint invariant is red on every step (B4): the example
+        // must agree with export_predictions.py, which refuses such runs (exit 4).
         CHECK(model.Status() == TrainingReplayModel::ChainStatus::Unbound);
-
-        // No prediction file matches this run either, so the honest-absence
-        // invariant is the one registered, and the absent level is one step.
-        CHECK(!model.HeldOutAvailable());
-        CHECK(model.HeldOut().empty());
-        CHECK(model.StepCount(1) == 1);
-        CHECK(model.HeldOutUnavailableReason() == TrainingReplayModel::kHeldOutUnavailable);
 
         InvariantRegistry invariants;
         model.RegisterInvariants(invariants);
         std::size_t redSteps = 0;
         (void)WalkLevel0(model, invariants, redSteps);
         CHECK(redSteps == model.StepCount(0));
-
         CHECK(invariants.Count() == 6);
-        const std::size_t absence = InvariantIndex(invariants, "e09_held_out_absence_is_honest");
-        CHECK(absence != kNotFound);
-        if (absence != kNotFound) {
-            // Applicable on every step: a Pass, never the vacuous n/a that
-            // --verify-all-levels rejects.
-            CHECK(invariants.Result(absence).status == CheckStatus::Pass);
-        }
-        std::printf("e09 default run: %s (no metrics.csv -> honest unavailable per-epoch step)\n",
-                    model.RunDirectory().c_str());
+        std::printf("e09 default run: %s (%s, %zu epochs)\n", model.RunDirectory().c_str(),
+                    model.StatusName(), model.Epochs().size());
     }
 
     // =======================================================================
@@ -371,27 +402,57 @@ int main(int argc, char** argv) {
         CHECK(WalkLevel0(model, invariants, redSteps));
         CHECK(redSteps == 0);
 
-        // Six invariants on a run without predictions: the per-epoch curve, the
-        // honest-absence check, the fingerprint chain, the ONNX artifact, the
-        // run identity, and the replay-to-last-epoch check.
+        // Since 2026-10-17 the fixture exports its own held-out predictions
+        // (make_bound_run_fixture.py step 4) into the run directory, bound to
+        // the same dataset hash: the radar has real predictions vs labels.
+        CHECK(model.HeldOutAvailable());
+        CHECK(model.HeldOut().size() == 40); // 400 views, interleaved test = i % 10 == 5
+        CHECK(model.StepCount(1) == 40);
+        CHECK(std::filesystem::path(model.PredictionsPath()).parent_path() ==
+              std::filesystem::path(argv[1]));
+        CHECK(model.PredictionsBinding() == "MATCH");
         CHECK(invariants.Count() == 6);
-        const std::size_t absence = InvariantIndex(invariants, "e09_held_out_absence_is_honest");
-        CHECK(absence != kNotFound);
-        if (absence != kNotFound) {
-            CHECK(invariants.Result(absence).status == CheckStatus::Pass);
+        const std::size_t state = InvariantIndex(invariants, "e09_held_out_state_is_honest");
+        CHECK(state != kNotFound);
+        if (state != kNotFound) {
+            CHECK(invariants.Result(state).status == CheckStatus::Pass);
         }
         CHECK(invariants.NotApplicableCount() == 0);
         std::printf("e09 bound fixture run: %s -> status %s, %zu epochs, %zu red steps\n",
                     model.RunDirectory().c_str(), model.StatusName(), model.Epochs().size(),
                     redSteps);
 
+        // The whole bound run verifies green on both levels: 12 epochs + 40
+        // held-out views = 52 steps x 6 invariants.
+        {
+            TrainingReplayModel full;
+            CHECK(full.SetRunDirectory(argv[1]));
+            std::ostringstream fullOut;
+            std::ostringstream fullErr;
+            CHECK(RunVerifyAllLevels(full, fullOut, fullErr) == ExampleShell::kExitOk);
+            CHECK(fullOut.str().find("VERIFY OK (52 steps, 312 checks: 312 pass, 0 red, 0 n/a, 2 level(s))") !=
+                  std::string::npos);
+        }
+
         // -------------------------------------------------------------------
         // Negative tests: break each of the three honest-absence checks on
-        // purpose and require the invariant to catch it. The baseline below is
-        // green with no fault, so each exit code 1 is caused by the fault.
+        // purpose and require the invariant to catch it. They need a bound run
+        // WITHOUT predictions: a copy of the fixture with its predictions file
+        // removed. The baseline below is green with no fault, so each exit code
+        // 1 is caused by the fault.
         // -------------------------------------------------------------------
         {
-            const std::string runDir = argv[1];
+            const std::filesystem::path source(argv[1]);
+            const std::filesystem::path copy = source.parent_path() / "bound_run_no_predictions";
+            std::error_code ec;
+            std::filesystem::remove_all(copy, ec);
+            std::filesystem::copy(source, copy, std::filesystem::copy_options::recursive, ec);
+            CHECK(!ec);
+            for (const auto& entry : std::filesystem::directory_iterator(copy, ec)) {
+                const std::string name = entry.path().filename().string();
+                if (name.rfind("m2_predictions_", 0) == 0) std::filesystem::remove(entry.path(), ec);
+            }
+            const std::string runDir = copy.string();
             TrainingReplayModel baseline;
             CHECK(baseline.SetRunDirectory(runDir));
             std::ostringstream baseOut;
@@ -399,10 +460,10 @@ int main(int argc, char** argv) {
             const int baseRc = RunVerifyAllLevels(baseline, baseOut, baseErr);
             CHECK(baseRc == ExampleShell::kExitOk);
             CHECK(baseOut.str().find("VERIFY OK") != std::string::npos);
-            // Pinned P/F/A (example-pfa-counts-pinned-all; measured 2026-10-15 by
-            // tools/measure_example_pfa.py through CTest's verify command on the
-            // bound fixture run): 0 n/a, so nothing to justify.
-            CHECK(baseOut.str().find("VERIFY OK (4 steps, 24 checks: 24 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
+            // Pinned P/F/A: 12 epochs + 1 honest "unavailable" held-out step =
+            // 13 steps x 6 invariants, 0 n/a (measured 2026-10-17 on the
+            // 400-view / 12-epoch fixture; was 3 + 1 steps on the 40 / 3 one).
+            CHECK(baseOut.str().find("VERIFY OK (13 steps, 78 checks: 78 pass, 0 red, 0 n/a, 2 level(s))") != std::string::npos);
             if (baseRc != ExampleShell::kExitOk) {
                 std::fprintf(stderr, "baseline verify stdout:\n%s\nbaseline verify stderr:\n%s\n",
                              baseOut.str().c_str(), baseErr.str().c_str());

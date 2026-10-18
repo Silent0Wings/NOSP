@@ -113,11 +113,18 @@ inline void ExpandByBox(PadBox& dst, bool& dstSeen,
 /// budget (phase profile: "prefix"/"saOther"). MeshSplitter::SurfaceArea is
 /// untouched — its public contract and every other consumer stay as-is.
 [[nodiscard]] inline double AreaFrom(const float* mn, const float* mx) {
-    const double dx = double(mx[0]) - double(mn[0]);
-    const double dy = double(mx[1]) - double(mn[1]);
-    const double dz = double(mx[2]) - double(mn[2]);
-    if (dx <= 0.0 || dy <= 0.0 || dz <= 0.0) return 0.0;
-    return double(float(2.0 * (dx * dy + dy * dz + dx * dz)));
+    // project-sah-weak-on-hdc (fixed 2026-10-17): this used to return 0 when ANY
+    // extent was <= 0, so a FLAT box (triangles of one axis-aligned plane, one zero
+    // extent) read as degenerate and FindBestSplit made it a leaf -- every leaf on
+    // high_depth_complexity (32 stacked quads). A flat box has a real SAH area
+    // (2 * dx * dz); only a line or a point (>= 2 zero extents) has none. Negative
+    // extents (an empty / inverted box) clamp to 0.
+    const double dx = std::max(0.0, double(mx[0]) - double(mn[0]));
+    const double dy = std::max(0.0, double(mx[1]) - double(mn[1]));
+    const double dz = std::max(0.0, double(mx[2]) - double(mn[2]));
+    const double area = 2.0 * (dx * dy + dy * dz + dx * dz);
+    if (!(area > 0.0)) return 0.0;
+    return double(float(area));
 }
 
 [[nodiscard]] inline double SurfaceAreaSah(const BoundingBox& box) {
