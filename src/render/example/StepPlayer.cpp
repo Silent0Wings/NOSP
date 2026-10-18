@@ -230,14 +230,25 @@ void StepPlayer::RefreshInvariants() {
     invariants_->EvaluateAll(step_);
     if (invariants_->AllPass()) {
         failedStep_ = kNoStep;
+        pausedOnRed_.clear();
         return;
     }
-    // Auto-pause on the step that broke it. Keep the earliest red step so the
-    // banner does not drift while the user walks forward through the failure.
+    // Keep the earliest red step so the banner does not drift while the user
+    // walks forward through the failure.
     if (failedStep_ == kNoStep || step_ < failedStep_) {
         failedStep_ = step_;
     }
-    paused_ = true;
+    // Auto-pause ONCE per red invariant. It used to pause on every red step, so
+    // an invariant that stays red by design (E09 on an unbound run: the
+    // fingerprint is red on all 49 epochs) re-paused after every Space and the
+    // level could not be played at all. A DIFFERENT red invariant, or the same
+    // one turning red again after a green step, still pauses.
+    const InvariantResult* first = invariants_->FirstFailure();
+    const std::string_view name = (first != nullptr) ? first->name : std::string_view{};
+    if (name != pausedOnRed_) {
+        paused_ = true;
+        pausedOnRed_.assign(name.data(), name.size());
+    }
 }
 
 const InvariantResult* StepPlayer::Failure() const noexcept {

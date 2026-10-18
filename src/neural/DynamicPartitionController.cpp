@@ -288,6 +288,12 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
             cache_->Insert(camera, SpatialSplit{ prediction_.axis, prediction_.offset }, 1.0f);
         }
         frameTelemetry_.neural = neural;
+        if (neural) {
+            // What the cache or the predictor proposed, BEFORE the stabilizer
+            // (which may keep the live tree or smooth the offset).
+            frameTelemetry_.proposedAxis = prediction_.axis;
+            frameTelemetry_.proposedOffset = prediction_.offset;
+        }
         if (neural && stabilizer_ != nullptr) {
             SpatialSplit stable{};
             const bool rebuild = stabilizer_->Filter(SpatialSplit{ prediction_.axis, prediction_.offset }, 1.0f,

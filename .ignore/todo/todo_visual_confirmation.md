@@ -153,15 +153,17 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     7. Invariants: views level 5 ok + 1 n/a at the end; shells level 3 ok + 3 n/a (`checked on level 1/2 'views' only`).
   - **Verdict:** **MATCH** (owner: "ok mark it done", 2026-10-17, Release, AC, work tree on top of `17919ff`), on the REDESIGNED view (`e08-5000-steps-unwatchable`, `e08-shell-level-history`, `e08-readability-redesign`). Owner checked both levels (views: oracle +0.69% / +0.70%, NOTHING TO LEARN on bunny_dataset_5000; 8.0x shell +1.08% / +1.07%, LEARNABLE, borderline). Owner questions answered: the audit covers only the 153 root X/Y/Z planes (no view-depth, no deeper splits, one dataset); oracle = a perfect network (upper bound, no network runs), best constant / SAH = static; the 1% is the threshold, not a measurement. Open: `e08-say-axis-planes`.
 
-- [ ] **V-E09 training replay**: `build/examples/training_evaluation/nosp_ex_training_replay.exe` (optionally `--run-dir <path>`)
+- [x] **V-E09 training replay**: `build/examples/training_evaluation/nosp_ex_training_replay.exe` (optionally `--run-dir <path>`)
   - **Source:** [TrainingReplayExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/training_evaluation/TrainingReplayExample.cpp) · levels `per-epoch` / `per-held-out-view`
   - **Pre-run note (2026-10-16):** `--verify-all-levels` is VERIFY FAILED (4 red) on the default run, a **data** problem (no dataset hash in the manifest, no per-epoch metrics). Expect a red provenance badge and red invariants until `e09-default-run-unbound` is decided.
+  - **Run for the owner (2026-10-17, decided):** `--run-dir .ignore/training_runs/model1_generalizer_20261002-211128` (the real M2 run: 49 epochs, 500 held-out predictions; UNBOUND, so the badge and `e09_fingerprint_chain` are honestly red). The green path is CTest's bound fixture (`build/fixtures/e09/bound_run`: 12 epochs, 40 predictions, all green).
+  - **Expect after the 2026-10-17 fixes:** level 1 `per-epoch`: `val_loss per epoch (49)` growing one epoch per step, radar empty with `after training: level 2`; level 2 `per-held-out-view`: the full curve stays, dots appear one view per step, green = predicted axis equals the label, red = not, legend `green right N, red wrong M` (at 500: 412 / 88); red banner fitted inside the window; red badge `PROVENANCE UNBOUND`.
   - **Confirms:** E09, `e09-held-out-absence-invariant`
   - **Expect (from code):**
     1. A curve panel `<metric> over N epochs (metrics.csv)`: a blue polyline growing one epoch per step, with a yellow head dot and max/min labels (`:87-130`, `:276`). Or, with no per-epoch rows, a red panel: `no curve is drawn: the run has no per-epoch metrics rows` (`:280`).
     2. A radar panel `Lambert viewpoint radar (predictions vs labels)`: two rings and a crosshair; small green dots where the axis matches, larger red dots where it doesn't; the legend `k / N held-out views shown   axis matches m / k` (`:134-162`, `:289-291`). Or a red panel: `no predictions are drawn: no exported CSV names this run's checkpoint` (`:296`).
     3. A provenance badge `PROVENANCE <status>   dataset -> run -> ONNX` with `dataset … run echo … onnx …` (or `(unresolved)`). Green border/text only when bound; **red** otherwise (`:232-242`, `:303-310`).
-  - **Verdict:** _pending_
+  - **Verdict:** **MATCH** (owner: "clean work mark as done", 2026-10-17, Release, AC, work tree on top of `17919ff`), on the BOUND demo run `.ignore/training_runs/model1_generalizer_20261018-004539` (24 epochs, 500 held-out predictions, 473 right, MATCH_RECORDED, VERIFY 3144/3144). Fixed before the verdict: `e09-default-run-unbound` (decided; newest run by timestamp), `e09-red-banner-unfitted`, `e09-levels-wipe-each-other`, `e09-radar-never-shown`, `e09-text-cut`, `e09-narration-oddities`, `shell-red-repauses-every-step` (shell-wide), `e09-bound-demo-run`. Open observation: `e09-heldout-vs-val-accuracy` (old M2 run).
 
 - [ ] **V-E10 inference & rebuild loop**: `build/examples/neural_runtime/nosp_ex_inference_rebuild.exe`
   - **Source:** [InferenceRebuildExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/neural_runtime/InferenceRebuildExample.cpp) · levels `per-frame` / `per-phase`
@@ -436,14 +438,18 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
 | F11 | shell (E00–E12) | bug, fixed 2026-10-16 | `-` could not leave 0 ms; `running` shown at the last step; keys only behind H (`example-shell-delay-zero-deadend`, `example-shell-level-discoverability`) |
 | F12 | all windows | request, partly done | Not resizable/fullscreen: shell fixed; 22 other windows open (`example-window-resizable-fullscreen`) |
 | F13 | shell (E00–E12) | bug, fixed 2026-10-16 | HUD UI scale: the shell HUD was double-scaled above 1920×1080; fixed, with a leak guard + 14 `hud_scale_*` CTests (`example-hud-ui-scale`) |
-| F16 | V-E09 | bug | Red-invariant banner overflows the window width (`e09-red-banner-unfitted`) |
+| F16 | V-E09 | bug, fixed 2026-10-17 | Red-invariant banner overflows the window width (`e09-red-banner-unfitted`): now fitted with `FitText` |
 | F14 | V-E02 | bug, fixed in code | Relax lines invisible; tour-pose off-by-one (`e02-relax-lines-invisible`, `e02-tour-pose-off-by-one`) |
-| F15 | V-E09 | data | Default run UNBOUND, verify 4 red (`e09-default-run-unbound`) |
+| F15 | V-E09 | data, decided 2026-10-17 | Default run UNBOUND, verify 4 red (`e09-default-run-unbound`): every checked-in run is unbound by design; visual check done on a new bound run (`e09-bound-demo-run`) |
+| F17 | V-E07 | bug, fixed 2026-10-17 | The 16 "cameras" were the orbit's first 16 poses, all under the bunny (`e07-cameras-all-under-mesh`); no visible conclusion (`e07-no-conclusion-redesign`) |
+| F18 | V-E08 | bug, fixed 2026-10-17 | 5000 one-view steps (~42 min); shells level history-dependent (zeros, "gain 100 %") (`e08-5000-steps-unwatchable`, `e08-shell-level-history`) |
+| F19 | V-E09 | bug, fixed 2026-10-17 | Levels wiped each other (spurious red); radar never shown on a green run (`e09-levels-wipe-each-other`, `e09-radar-never-shown`) |
+| F20 | shell (E00-E12) | bug, fixed 2026-10-17 | A red invariant re-paused on every step, so a by-design red made a level unplayable (`shell-red-repauses-every-step`) |
 
 ## Progress
 
 | Group | Total | MATCH | MISMATCH | Pending |
 |---|---|---|---|---|
-| A: E00–E12 | 13 | 9 (E00–E08) | 0 | 4 |
+| A: E00–E12 | 13 | 10 (E00–E09) | 0 | 3 |
 | B: legacy demos | 17 | 0 | 0 | 17 |
 | C: app | 1 | 0 | 0 | 1 |

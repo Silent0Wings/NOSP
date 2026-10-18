@@ -189,6 +189,9 @@ private:
     std::size_t step_ = 0;
     std::size_t replayCount_ = 0;
     std::size_t failedStep_ = kNoStep;
+    /// The red invariant the player already auto-paused on (empty when green):
+    /// while that same invariant stays red the user's resume is honoured.
+    std::string pausedOnRed_;
     bool paused_ = false;
     bool stateValid_ = false;
 };

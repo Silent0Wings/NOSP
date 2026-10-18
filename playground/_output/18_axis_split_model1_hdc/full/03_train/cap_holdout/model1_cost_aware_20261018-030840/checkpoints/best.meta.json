@@ -1,0 +1,9 @@
+{
+  "config_sha256": "26200425568f1bdb5cb0861f6faac28ce4d8c70e18af9e5391828fb135072aa7",
+  "manifest_sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+  "saved_utc": "2026-10-18T03:13:49.454689+00:00",
+  "epoch": 159,
+  "monitor": "val_expected_cost_ratio",
+  "monitor_value": 1.002691755107805,
+  "monitor_mode": "min"
+}

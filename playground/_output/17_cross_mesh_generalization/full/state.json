@@ -103,14 +103,14 @@
           }
         }
       },
-      "seconds": 0.1,
+      "seconds": 0.6,
       "metrics": {},
       "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
-      "finished_utc": "2026-10-17T05:39:04+00:00",
+      "finished_utc": "2026-10-18T00:20:48+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_headroom_audit.exe",
-          "sha256": "1f622b48d61cb90a22b46dda993f4b13ff9d8473db6f7af58063c708ae2dca76",
+          "sha256": "92c9153d014f40894cfe7ef8a7c4ea278356bbd397a83fff830c663db26e7302",
           "stage": "audit"
         }
       ]
@@ -239,7 +239,7 @@
           }
         ]
       },
-      "seconds": 3.5,
+      "seconds": 12.7,
       "metrics": {
         "lomo_mean_eta": -13.764290954514433,
         "lomo_eta_pooled": -4.0758274153058265,
@@ -248,7 +248,7 @@
         "lomo_regression_pct": 81.75
       },
       "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
-      "finished_utc": "2026-10-17T05:39:07+00:00",
+      "finished_utc": "2026-10-18T00:21:01+00:00",
       "binaries": []
     },
     "summary": {
@@ -264,7 +264,7 @@
       "seconds": 0.0,
       "metrics": {},
       "code_sha256": "159618af3c5675b30cae14dce3802c0fe2ca705c1aa3e26887c61571d15ce34d",
-      "finished_utc": "2026-10-17T05:39:07+00:00",
+      "finished_utc": "2026-10-18T00:21:01+00:00",
       "binaries": []
     }
   }

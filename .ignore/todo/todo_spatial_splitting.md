@@ -558,3 +558,6 @@
 - `ray-epsilon-unused`
 - `vendored-library-authenticity-audit`
 - `baseline-strength-sbvh`
+
+## Path-specialized partition (2026-10-17, mirror of `todo.md` §M)
+- [ ] 🆕 **path-specialized-partition**: One static BVH built for a guaranteed camera path: split cost blends the path's measured ray-entry probability (rays clipped at first hit) with SAH's surface-area term by α; rarely hit regions become shallow, coarse leaves. Pose-file input, fingerprinted `.nosppt` output, train and held-out cost vs SAH and the best root plane on the same rays (mirror of todo.md, 2026-10-17) — plan: [`.ignore/implementation/plan_path_specialized_partition.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_path_specialized_partition.md) (Stage 1, Item 1)

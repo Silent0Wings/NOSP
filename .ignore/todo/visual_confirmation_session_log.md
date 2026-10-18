@@ -11,7 +11,7 @@
 ## Session state
 - Started: 2026-10-16 · HEAD `edcf889` · build Release · power **battery 51%** (timing/FPS numbers on screen are not representative)
 - Build check (2026-10-16): 31/31 exes present (V-E00 now built).
-- Current stage: **10 (V-E09 training replay)**. Stages 1–9 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
+- Current stage: **11 (V-E10 inference rebuild)**. Stages 1–10 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
 - Check-in format: one AskUserQuestion per stage, with the full checklist inside the option previews (the user asked for labels and explanations in the dialog itself).
 
 ## Stages
@@ -29,7 +29,7 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 | 7 | V-E06 | `examples/data_collection/nosp_ex_collection_loop` | MATCH | 2026-10-17 (owner: "i validate this step") on the redesigned readable view | `e06-state-depends-on-history`, `e06-live-dataset-test-race`, `e06-off-by-one-and-cut-rows`, `e06-readability-redesign`, `e06-depth-column` (optional) |
 | 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | MATCH | 2026-10-17 (owner: "mark this as done") on the redesigned per-camera view | `e07-numbering-and-placeholder`, `e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow` (fixed); `e07-ties-credited-to-axis`, `e07-free-oriented-contains-axis` (open) |
 | 9 | V-E08 | `examples/training_evaluation/nosp_ex_headroom_audit` | MATCH | 2026-10-17 (owner: "ok mark it done") on the redesigned view | `e08-5000-steps-unwatchable`, `e08-shell-level-history`, `e08-readability-redesign` (fixed); `e08-say-axis-planes`, `panel-text-fitting-table-stale` (open) |
-| 10 | V-E09 | `examples/training_evaluation/nosp_ex_training_replay` | todo | | |
+| 10 | V-E09 | `examples/training_evaluation/nosp_ex_training_replay` | MATCH | 2026-10-17 (owner: "clean work mark as done") on the bound demo run | `e09-*` (8 fixed), `shell-red-repauses-every-step` (shell-wide); `e09-heldout-vs-val-accuracy` (open) |
 | 11 | V-E10 | `examples/neural_runtime/nosp_ex_inference_rebuild` | todo | | |
 | 12 | V-E11 | `examples/spatial_indexing/nosp_ex_instance_culling` | todo | | |
 | 13 | V-E12 | `examples/benchmark/nosp_ex_compare_backends` | todo | | |
@@ -136,3 +136,9 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 - Pre-check by the agent (2026-10-17): 5000 one-view steps (~42 min to the verdict), the shells level drew 0.000000 bars and "gain 100 %" when started on its own (history-dependent), an unlabeled 0.98..1.05 bar window, and nearly every line cut with "...". Fixed: `e08-5000-steps-unwatchable`, `e08-shell-level-history`, `e08-readability-redesign`; logged `panel-text-fitting-table-stale`.
 - Owner questions: "is this for the axis split?" (yes: the 153 root X/Y/Z planes only), "inference vs static?" (oracle = perfect network, an upper bound; best constant / SAH = static; no network runs here), "at best 1% for depth, 0.69 for the other?" (no: 1% is the threshold, there is no depth in E08; per-distance ceilings 0.4x +2.20, 0.6x +0.83, 1.0x +0.68, 2.0x +1.03, 4.0x +1.57, 8.0x +1.08 %).
 - Verdict: **MATCH** (owner: "ok mark it done", 2026-10-17).
+
+### Stage 10: V-E09 training replay
+- Pre-check (2026-10-17): every checked-in run is unbound (red by design); the default picked an older run by name sort; the radar was never shown (no bound run with predictions); levels wiped each other (a spurious red at level 2); text cut. Owner chose "recommended": fix the code, give the CTest fixture its own predictions (small, honest, green), and check visuals on the real M2 run (red, honest).
+- Fixed: `e09-default-run-unbound` (decided + newest-by-timestamp), `e09-red-banner-unfitted`, `e09-levels-wipe-each-other`, `e09-radar-never-shown`, `e09-text-cut`; observation `e09-heldout-vs-val-accuracy` logged. Tests: model 106 / 0, overlay 23003 / 0, `ctest -L examples` 64/64.
+- Owner: the unbound M2 run looked broken (red everywhere, paused at step 0, "no model loaded"). Fixed the shell re-pause (`shell-red-repauses-every-step`), then trained a bound demo run (`e09-bound-demo-run`): all green, 473 / 500 right.
+- Verdict: **MATCH** (owner: "clean work mark as done", 2026-10-17).

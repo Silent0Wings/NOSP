@@ -5,14 +5,14 @@
       "outputs": {
         "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds"
       },
-      "seconds": 459.1,
+      "seconds": 540.6,
       "metrics": {},
       "code_sha256": "2f37f006a6bb246ef07ee0026a95e953c6970a36c108478c4e0c927c2a022d4e",
-      "finished_utc": "2026-10-17T05:57:39+00:00",
+      "finished_utc": "2026-10-18T00:37:10+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
-          "sha256": "339b8c11b620b5e16d4216fd515a7f31fcff686c38c1e6c5d6ac79fc0a4be53b",
+          "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
           "stage": "dataset"
         }
       ]
@@ -27,7 +27,7 @@
         "g1_pooled_headroom_pct": -1.3853
       },
       "code_sha256": "2f37f006a6bb246ef07ee0026a95e953c6970a36c108478c4e0c927c2a022d4e",
-      "finished_utc": "2026-10-17T05:57:39+00:00",
+      "finished_utc": "2026-10-18T00:37:10+00:00",
       "binaries": []
     }
   }

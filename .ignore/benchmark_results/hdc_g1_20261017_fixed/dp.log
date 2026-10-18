@@ -1,0 +1,9 @@
+nosp_depthplane_datagen
+  out           .ignore/benchmark_results/hdc_g1_20261017_fixed/hdc_v1000.nospdp
+  views         6000 (invalid 0)
+  rays          64x64
+  budgets       D in {0..3}
+  shells        6
+  threads       14
+  elapsed       105.0 s
+  dataset sha   4ec0bc8a9e67a14449503479b66554da78c7b6539bf8cab413cabc2836717909

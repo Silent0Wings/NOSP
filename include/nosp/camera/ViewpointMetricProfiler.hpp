@@ -45,6 +45,12 @@ struct ViewpointMetrics {
 /// (section 2.1) and performs ZERO heap allocations (section 2.2 rules L1-L5).
 class ViewpointMetricProfiler {
 public:
+    /// FROZEN collection constant: GenerateRayGrid puts every ray origin on this
+    /// near plane, so it is part of every recorded dataset (owner decision
+    /// 2026-10-16, scale-aware-epsilons-unwired; measurement in the .cpp). Viewers
+    /// that draw the profiled frustum read THIS constant (frozen-near-plane-coupling).
+    static constexpr double kRayGridNearPlane = 0.01;
+
     /// Headless ray grid generation: unprojects an M x M grid of pixel-center
     /// camera rays using inverse View-Projection matrix math (zero Raylib
     /// windowing call dependencies).

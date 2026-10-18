@@ -48,6 +48,11 @@ set(_nosp_ex_e10_modules
     src/spatial/ViewAlignedSplitter.cpp
     src/camera/OrbitRig.cpp
     src/camera/ViewpointMetricProfiler.cpp
+    # The bound Model 1 path (2026-10-17): ConfigureModel1 + the ONNX bridge.
+    src/neural/RuntimeReplay.cpp
+    src/neural/OnnxRuntimeBridge.cpp
+    src/spatial/OptimalSliceEvaluator.cpp
+    src/spatial/SplitFamily.cpp
 )
 set(_nosp_ex_e11_modules
     src/spatial/NOSPNeuralIndex.cpp
@@ -111,6 +116,11 @@ if(EXISTS "${_nosp_ex_e10_view}" AND EXISTS "${_nosp_ex_e10_model}")
         VERIFY
     )
     _nosp_ex_e10_e12_tighten(nosp_ex_inference_rebuild)
+    # The bound Model 1 runs through ONNX Runtime, like nosp_runtime_replay.
+    if(NOSP_HAVE_ONNXRUNTIME)
+        target_link_libraries(nosp_ex_inference_rebuild PRIVATE onnxruntime)
+        target_compile_definitions(nosp_ex_inference_rebuild PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+    endif()
 endif()
 
 # -----------------------------------------------------------------------------
@@ -203,6 +213,21 @@ if(NOSP_BUILD_TESTS)
         "${_nosp_ex_e10_test}"
         src/render/example/models/InferenceRebuildModel.cpp
         ${_nosp_ex_e10_modules})
+    if(TARGET nosp_inference_rebuild_model_tests AND NOSP_HAVE_ONNXRUNTIME)
+        target_link_libraries(nosp_inference_rebuild_model_tests PRIVATE onnxruntime)
+        target_compile_definitions(nosp_inference_rebuild_model_tests PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
+        # The bound-model block runs against the documented runtime model
+        # (runtime_replay_bunny.md). It is a build artifact, so its absence is
+        # stated at configure time, not hidden behind a green test.
+        set(_nosp_e10_model "${CMAKE_SOURCE_DIR}/build/runtime_replay/model1_bunny.onnx")
+        if(EXISTS "${_nosp_e10_model}")
+            set_tests_properties(inference_rebuild_model PROPERTIES
+                ENVIRONMENT "NOSP_E10_MODEL=${_nosp_e10_model}")
+        else()
+            message(STATUS "NOSP E10: ${_nosp_e10_model} not found -- the bound-model block of "
+                           "inference_rebuild_model will report itself NOT RUN")
+        endif()
+    endif()
 
     _nosp_ex_e10_e12_add_test(nosp_instance_culling_model_tests instance_culling_model
         "${_nosp_ex_e11_test}"

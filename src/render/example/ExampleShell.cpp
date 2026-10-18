@@ -27,6 +27,7 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <span>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -339,11 +340,19 @@ void DrawShellHud(const ShellRuntime& rt, bool showHelp) {
     if (const InvariantResult* failure = rt.player->Failure()) {
         char banner[320];
         std::snprintf(banner, sizeof(banner),
-                      "RED INVARIANT '%.*s' at step %zu -- auto-advance paused: %.*s",
+                      "RED INVARIANT '%.*s' at step %zu -- %s: %.*s",
                       static_cast<int>(failure->name.size()), failure->name.data(),
-                      rt.player->FailedStep(), static_cast<int>(failure->detail.size()),
+                      rt.player->FailedStep(),
+                      rt.player->Paused() ? "auto-advance paused" : "still red, playing on",
+                      static_cast<int>(failure->detail.size()),
                       failure->detail.data());
-        DrawText(banner, static_cast<int>(layout.redBanner.x + 4.0f),
+        // Fitted to its band like every overlay line: it used to run past the
+        // window's right edge, cut mid-word (e09-red-banner-unfitted). The full
+        // detail stays in the invariant row and the --verify output.
+        char fitted[320];
+        const std::string_view shown =
+            FitText(banner, 16, std::max(0.0f, layout.redBanner.w - 8.0f), std::span<char>(fitted));
+        DrawText(shown.data(), static_cast<int>(layout.redBanner.x + 4.0f),
                  static_cast<int>(layout.redBanner.y), 16, Color{ 255, 120, 120, 255 });
     }
 

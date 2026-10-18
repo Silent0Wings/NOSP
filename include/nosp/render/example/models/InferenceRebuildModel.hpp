@@ -24,24 +24,28 @@
 //     composite traversal cost (Ct*boxTests + Ci*triTests) of that tree, on real
 //     rays generated from the very camera the rebuild was framed with.
 //
-// WHAT IS NOT BUILT YET, AND IS DELIBERATELY NOT FAKED
-// ----------------------------------------------------
-// `runtime-inference-replay-runner` (`.ignore/todo/todo.md`, `todo_raylib_integration.md`)
-// owns the missing half: a BOUND Model 1 ONNX. `assets/neural/` holds only Model 2
-// exports, so there is no Model 1 to install as the controller's predictor.
-// Therefore this example produces NO axis logits, NO split offset, NO view depth,
-// NO stabilizer decision and NO neural forced-root tree. It reports the blocking
-// entry in its narration (`BlockingEntry()`) instead of inventing any of them, and
-// `BoundModelAvailable()` / `NeuralTreeAvailable()` are both `false` so the view
-// has no substitute branch to draw.
+// WITH A BOUND MODEL 1 (2026-10-17; `runtime-inference-replay-runner` is done)
+// ------------------------------------------------------------------------------
+// `SetModelPath()` before `SetMesh()` installs a bound Model 1 ONNX through the
+// production `nosp::neural::ConfigureModel1` (the call `nosp_runtime_replay`
+// makes: a missing file or one without `nosp.dataset_sha256` is refused, never
+// replaced). The controller then runs the REAL chain on every gated frame, with
+// the model's own PredictionCache and SplitStabilizer hooked in exactly as
+// `RunReplay` hooks them: cache hit / inference / stabilizer accept / rebuild
+// come from `LastFrameTelemetry()`, and every frame scores the live tree AND
+// the SAH tree on the SAME rays (C / C_SAH). The example's default model is the
+// documented runtime model `build/runtime_replay/model1_bunny.onnx`
+// (`.ignore/benchmark_results/runtime_replay_bunny.md`).
 //
-// The stand-in invariant is NOT the plan's "static path -> 1 inference" (there is
-// no inference to count): it is the closest honest analogue that the real code can
-// prove -- the static path exercises the gate exactly once, rebuilds exactly once,
-// and installs no predictor and inserts no prediction anywhere.
+// WITHOUT A MODEL (no path, missing file, unbound, or an inert contract) the
+// example runs the gate-only loop below and says why in `ModelStatus()`: NO
+// axis logits, NO split offset, NO stabilizer decision and NO neural tree are
+// produced or drawn; the static-path invariant is then the gate analogue
+// (exactly one gate, one rebuild, no predictor, no cache insert).
 
 #include "nosp/neural/DynamicPartitionController.hpp"
 #include "nosp/neural/PredictionCache.hpp"
+#include "nosp/neural/SplitStabilizer.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/StepModel.hpp"
@@ -129,20 +133,63 @@ public:
                                                 std::size_t k) const noexcept override;
 
     // -----------------------------------------------------------------------
-    // Honesty flags -- the unavailable half (see the header comment)
+    // The bound model (see the header comment)
     // -----------------------------------------------------------------------
 
-    /// False: no Model 1 ONNX is bound, so the controller has no predictor.
-    [[nodiscard]] bool BoundModelAvailable() const noexcept { return false; }
-    /// False: no predictor => no forced-root (neural) tree has ever been built.
-    [[nodiscard]] bool NeuralTreeAvailable() const noexcept { return false; }
-    [[nodiscard]] const char* BlockingEntry() const noexcept {
-        return kInferenceRebuildBlockingEntry;
+    /// The documented runtime model (runtime_replay_bunny.md), repo-relative.
+    static constexpr const char* kDefaultModelPath = "build/runtime_replay/model1_bunny.onnx";
+    /// Simulated frame rate of the stabilizer's clock (RunReplay's default).
+    static constexpr double kFrameHz = 60.0;
+
+    /// Call before `SetMesh`. An empty path means "no model" (gate-only loop).
+    void SetModelPath(std::string path) { modelPath_ = std::move(path); }
+    [[nodiscard]] const std::string& ModelPath() const noexcept { return modelPath_; }
+    /// "loaded", "not requested", or why the model was refused.
+    [[nodiscard]] const std::string& ModelStatus() const noexcept { return modelStatus_; }
+    /// The model's `nosp.dataset_sha256` stamp (empty without a model).
+    [[nodiscard]] const std::string& ModelDatasetStamp() const noexcept { return modelDatasetStamp_; }
+    [[nodiscard]] const std::string& ModelEncoder() const noexcept { return modelEncoder_; }
+
+    /// True when a bound Model 1 is installed as a READY predictor.
+    [[nodiscard]] bool BoundModelAvailable() const noexcept { return modelLoaded_; }
+    /// True once the controller has built at least one neural (forced-root) tree.
+    [[nodiscard]] bool NeuralTreeAvailable() const noexcept {
+        return modelLoaded_ && controller_ != nullptr && controller_->Stats().neuralRefitCount > 0;
     }
-    /// The chain stages that have no input to consume today.
-    [[nodiscard]] bool InferenceStageAvailable() const noexcept { return false; }
-    [[nodiscard]] bool StabilizerStageAvailable() const noexcept { return false; }
-    [[nodiscard]] bool NeuralCostComparisonAvailable() const noexcept { return false; }
+    [[nodiscard]] const char* BlockingEntry() const noexcept {
+        return modelLoaded_ ? "" : kInferenceRebuildBlockingEntry;
+    }
+    [[nodiscard]] bool InferenceStageAvailable() const noexcept { return modelLoaded_; }
+    [[nodiscard]] bool StabilizerStageAvailable() const noexcept { return modelLoaded_; }
+    [[nodiscard]] bool NeuralCostComparisonAvailable() const noexcept { return modelLoaded_; }
+
+    // Per-frame chain flags (with a model: from `LastFrameTelemetry()` on a gated
+    // frame, all false on a held frame).
+    [[nodiscard]] bool InferenceRan() const noexcept { return inferenceRan_; }
+    [[nodiscard]] bool StabilizerAccepted() const noexcept { return stabilizerAccepted_; }
+    [[nodiscard]] bool SplitIsNeural() const noexcept { return splitNeural_; }
+    [[nodiscard]] int SplitAxis() const noexcept { return splitAxis_; }
+    [[nodiscard]] float SplitOffset() const noexcept { return splitOffset_; }
+    /// What the cache / model proposed THIS frame, before the stabilizer
+    /// (-1: no proposal this frame -- a held frame or no model).
+    [[nodiscard]] int ProposedAxis() const noexcept { return proposedAxis_; }
+    [[nodiscard]] float ProposedOffset() const noexcept { return proposedOffset_; }
+    /// The live tree's root plane when it is a neural (forced-root) tree.
+    [[nodiscard]] const nosp::spatial::SplitPlane& NeuralRootPlane() const noexcept {
+        return controller_->LastSplit();
+    }
+    // Running totals over the frames applied so far.
+    [[nodiscard]] std::size_t InferenceCount() const noexcept { return inferenceCount_; }
+    [[nodiscard]] std::size_t CacheHitCount() const noexcept { return cacheHitCount_; }
+    [[nodiscard]] std::size_t SuppressedCount() const noexcept { return suppressedCount_; }
+    [[nodiscard]] std::size_t StaticPhaseInferences() const noexcept { return staticPhaseInferences_; }
+    /// This frame's live-tree cost and the SAH tree's cost on the SAME rays.
+    [[nodiscard]] double CostTree() const noexcept { return costPrimary_; }
+    [[nodiscard]] double CostSahSameRays() const noexcept { return costSahSameRays_; }
+    /// Mean of C_tree / C_SAH over the frames applied so far (1 = as good as SAH).
+    [[nodiscard]] double MeanCostRatio() const noexcept {
+        return appliedFrames_ == 0 ? 1.0 : costRatioSum_ / static_cast<double>(appliedFrames_);
+    }
 
     // -----------------------------------------------------------------------
     // Live state for the view (never the source of truth for the invariants)
@@ -187,6 +234,7 @@ public:
     [[nodiscard]] ScriptedPose PoseForFrame(std::size_t f) const noexcept;
 
 private:
+    void LoadModel();
     void InternalReset();
     void ApplyFrame(std::size_t f);
     void MeasureCost();
@@ -211,6 +259,18 @@ private:
     std::vector<Ray> rayScratch_{};
     std::vector<nosp::spatial::RayHit> hitScratch_{};
 
+    // The bound model and its runtime hooks (owned here, borrowed by the
+    // controller exactly as RunReplay lends its own).
+    std::string modelPath_{};
+    std::string modelStatus_ = "not requested";
+    std::string modelDatasetStamp_{};
+    std::string modelEncoder_{};
+    bool modelLoaded_ = false;
+    nosp::neural::SplitStabilizer stabilizer_{};
+    /// The SAH reference tree, built once (static scene): every frame's
+    /// C / C_SAH compares the live tree with it on the same rays.
+    nosp::spatial::FlatBVH sahReference_{};
+
     std::uint32_t level_ = kLevelPerFrame;
     std::size_t step_ = 0;
     std::size_t appliedFrames_ = 0;
@@ -220,6 +280,19 @@ private:
     Camera3D camera_{};
 
     bool gateFired_ = false;
+    bool inferenceRan_ = false;
+    bool stabilizerAccepted_ = true;
+    bool splitNeural_ = false;
+    int splitAxis_ = -1;
+    int proposedAxis_ = -1;
+    float proposedOffset_ = 0.0f;
+    float splitOffset_ = 0.0f;
+    std::size_t inferenceCount_ = 0;
+    std::size_t cacheHitCount_ = 0;
+    std::size_t suppressedCount_ = 0;
+    std::size_t staticPhaseInferences_ = 0;
+    double costSahSameRays_ = 0.0;
+    double costRatioSum_ = 0.0;
     bool refitRan_ = false;
     bool refitNeural_ = false;
     bool cacheHit_ = false;

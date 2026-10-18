@@ -304,9 +304,32 @@ int main(int argc, char** argv) {
     InferenceRebuildModel model;
     InferenceRebuildView view(model);
 
+    // `--model PATH` / `--no-model` belong to this example (the framework CLI
+    // rejects unknown flags, so they are consumed here, as E09's --run-dir is).
+    // Default: the documented runtime model, found by walking up from the
+    // working directory; when it is absent the gate-only loop runs and says so.
+    std::string modelPath = nosp::render::ResolveAssetPath(InferenceRebuildModel::kDefaultModelPath);
+    if (modelPath.empty()) modelPath = InferenceRebuildModel::kDefaultModelPath; // reported as missing
+    std::vector<char*> forwarded;
+    forwarded.reserve(static_cast<std::size_t>(argc));
+    for (int i = 0; i < argc; ++i) {
+        const std::string_view argument = argv[i];
+        if (argument == "--model" && i + 1 < argc) {
+            modelPath = argv[++i];
+            continue;
+        }
+        if (argument == "--no-model") {
+            modelPath.clear();
+            continue;
+        }
+        forwarded.push_back(argv[i]);
+    }
+    model.SetModelPath(modelPath);
+
     ExampleShellConfig config{};
     config.title = "NOSP E10 -- Inference & Rebuild Runtime Loop";
     config.exampleId = "inference_rebuild";
 
-    return ExampleShell::Run(argc, argv, model, view, config, &model);
+    return ExampleShell::Run(static_cast<int>(forwarded.size()), forwarded.data(), model, view, config,
+                             &model);
 }

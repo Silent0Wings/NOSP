@@ -263,6 +263,47 @@ void TestRedInvariantAutoPausesAtTheBreakingStep() {
     CHECK(player.Failure() == nullptr);
 }
 
+// A red invariant pauses ONCE: after the user resumes, the same invariant
+// staying red does not re-pause every step (it used to: E09 on an unbound run
+// could not play its epoch level at all). Turning green clears it, so a new red
+// pauses again.
+void TestPersistentRedPausesOnce() {
+    PanelModel model(/*injectFailure*/ true);
+    InvariantRegistry invariants;
+    model.RegisterInvariants(invariants);
+
+    StepPlayer player(model);
+    player.BindInvariants(invariants);
+    player.SetDelayMs(500.0);
+    player.SetPaused(false);
+    player.Restart();
+
+    int ticks = 0;
+    while (!player.Paused() && ticks < 100) {
+        player.Tick(500.0);
+        ++ticks;
+    }
+    CHECK(player.AutoPausedOnFailure());
+    CHECK_EQ(player.StepIndex(), kInjectedFailureStep);
+
+    // Resume: the model stays red from step 13 to the end, and playback must
+    // run through all of it (it used to re-pause on every step).
+    player.SetPaused(false);
+    for (int i = 0; i < 100 && player.StepIndex() + 1 < kSteps; ++i) player.Tick(500.0);
+    CHECK_EQ(player.StepIndex(), kSteps - 1);
+    CHECK(!player.Paused());
+    CHECK(!invariants.AllPass());
+    CHECK_EQ(player.FailedStep(), kInjectedFailureStep); // the banner still says where it began
+
+    // Back to a green step clears it; red again -> pauses again.
+    player.SeekTo(kInjectedFailureStep - 1);
+    CHECK(invariants.AllPass());
+    CHECK(!player.Paused());
+    player.StepForward();
+    CHECK(!invariants.AllPass());
+    CHECK(player.Paused());
+}
+
 void TestGreenInvariantsNeverPause() {
     PanelModel model(/*injectFailure*/ false);
     InvariantRegistry invariants;
@@ -500,6 +541,7 @@ void TestVacuityRuleSingleLevelWarns() {
 
 int main() {
     TestRedInvariantAutoPausesAtTheBreakingStep();
+    TestPersistentRedPausesOnce();
     TestGreenInvariantsNeverPause();
     TestVerifyFailsAndNamesTheInvariant();
     TestVerifyPassesWhenGreen();

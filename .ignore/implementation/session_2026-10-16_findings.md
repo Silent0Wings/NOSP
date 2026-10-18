@@ -547,3 +547,24 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - The mesh is 32 stacked axis-aligned quads. Which box reads as zero-area is the next code read.
   - Fixing it is an owner decision, because it's a builder change.
 - **Exact cause:** `AreaFrom` returns 0 if ANY extent is ≤ 0, so a flat box (one zero extent) is treated as degenerate and becomes a leaf, although its SAH area 2·dx·dz is > 0 (`SplitConstrainedBuilder.cpp:115-121`).
+
+### 6.30 AreaFrom fixed (owner: fix + re-run everything)
+- **Fix:** `AreaFrom` returns 0 only for a line or a point; a flat box keeps its real area.
+- **Regression test:** two coplanar quads. The old builder fails it (one leaf); the fixed builder passes (3 nodes, the quads separated). Builder suite 305/305; 13 builder-dependent CTests pass.
+- **Project SAH vs tinybvh after the fix:**
+  - high_depth_complexity: **1.0000**; the 10.7 % gap is closed.
+  - bunny, curved_torus and ellipsoid_cluster: unchanged.
+  - elongated_diagonal: about 0.5 % worse.
+- **Running:** the full re-run of all 13 ideas (which also records the reproducible binaries), then the hdc G1 re-audit.
+
+### 6.31 Re-run after the AreaFrom fix + reproducible links (2026-10-17 22:08)
+- **Playground:** all 13 ideas re-run (19:51–22:08). Every verdict is **identical** to before, since the bunny never hit the flat-box path. Integrity is legitimate everywhere (REVIEW only for 09, 15 and 17).
+  - Pass: 09 (3/3).
+  - Fail: everything else (02–05 and 08 at G1; 01, 06, 10, 11, 12, 15 and 17 at their gates).
+- **high_depth_complexity re-audit** with the fixed builder (`.ignore/benchmark_results/hdc_g1_20261017_fixed/`):
+  - axis root split: 3.349 % vs SAH and vs best constant (4.015 % against the old, weaker SAH);
+  - free_oriented / PCA: 3.349 % (= axis);
+  - camera_frame: −3.58 %;
+  - view_depth: −7.16 %;
+  - depth plane: 0.43 %.
+- **Reading:** the per-view root axis split (idea 01's model) is the one remaining opportunity on that mesh, now measured against a static SAH as strong as tinybvh.

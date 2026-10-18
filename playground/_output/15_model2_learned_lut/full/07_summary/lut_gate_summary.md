@@ -11,7 +11,7 @@
 | Split Offset MAE (convergence: training stops at the first epoch <= 0.005) | <= 0.0050 | 0.00494 | PASS |
 | Off-Trajectory Probe (measured) | efficiency <= 1.20 and pooled eta > 0 per in-trust-region shell | failed (see 05_probe/probe.md) | FAIL |
 | ONNX File Size Budget | < 2.00 MB | 0.005 MB | PASS |
-| CPU Inference Latency | < 0.0200 ms (20 µs) | 15.76 µs (0.0158 ms) | PASS |
+| CPU Inference Latency | < 0.0200 ms (20 µs) | 15.19 µs (0.0152 ms) | PASS |
 
 ## Off-Trajectory Probe Summary
 - Traversal efficiency ratio threshold: `1.20x`
