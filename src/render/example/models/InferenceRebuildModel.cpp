@@ -633,10 +633,24 @@ void InferenceRebuildModel::Narrate(NarrationSink& out) const {
 // ---------------------------------------------------------------------------
 
 void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
-    reg.Add("no bound model is substituted", [this]() -> CheckResult {
+    reg.Add("the model state is honest", [this]() -> CheckResult {
         const nosp::neural::DynamicPartitionController::ControllerStats& stats =
             controller_->Stats();
         const nosp::neural::CacheTelemetry& telemetry = cache_.GetTelemetry();
+        if (modelLoaded_) {
+            // A bound model: installed as a READY predictor and stamped with the
+            // dataset it was trained on (ConfigureModel1 refuses anything else).
+            if (!controller_->HasModel1Predictor()) {
+                return CheckResult::Fail("a model is reported loaded but no Model 1 predictor is ready");
+            }
+            if (modelDatasetStamp_.size() != 64) {
+                return CheckResult::Fail("the loaded model carries no 64-hex nosp.dataset_sha256 stamp");
+            }
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "bound Model 1 installed (dataset %.12s...); %llu neural trees",
+                          modelDatasetStamp_.c_str(), static_cast<unsigned long long>(stats.neuralRefitCount));
+            return CheckResult::Pass(detail);
+        }
         if (BoundModelAvailable() || NeuralTreeAvailable()) {
             return CheckResult::Fail("the model claims a bound Model 1 / neural tree");
         }
@@ -668,10 +682,21 @@ void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
                           staticPhaseGateCount_, staticPhaseRefitCount_);
             return CheckResult::Fail(detail);
         }
+        if (modelLoaded_ && staticPhaseInferences_ != 1) {
+            // The plan's HTP row: a static camera costs exactly one inference.
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "static phase ran %zu inferences (plan: exactly 1)",
+                          staticPhaseInferences_);
+            return CheckResult::Fail(detail);
+        }
         char detail[192];
-        std::snprintf(detail, sizeof(detail),
-                      "6 identical frames: %zu gate, %zu rebuild (plan wants 1 inference)",
-                      staticPhaseGateCount_, staticPhaseRefitCount_);
+        if (modelLoaded_) {
+            std::snprintf(detail, sizeof(detail), "6 identical frames: %zu gate, %zu inference, %zu rebuild",
+                          staticPhaseGateCount_, staticPhaseInferences_, staticPhaseRefitCount_);
+        } else {
+            std::snprintf(detail, sizeof(detail), "6 identical frames: %zu gate, %zu rebuild (no model: no inference)",
+                          staticPhaseGateCount_, staticPhaseRefitCount_);
+        }
         return CheckResult::Pass(detail);
     });
 
@@ -706,8 +731,30 @@ void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
         return CheckResult::Pass(gateOrderDetail_);
     });
 
-    reg.Add("rebuild only after a gate, cache every frame", [this]() -> CheckResult {
+    reg.Add("every gated frame is decided once", [this]() -> CheckResult {
         const nosp::neural::CacheTelemetry& telemetry = cache_.GetTelemetry();
+        if (modelLoaded_) {
+            // With a model the chain runs inside Refit, on gated frames only:
+            // each gated frame is answered by the cache OR by an inference, and
+            // ends in a rebuild OR a stabilizer suppression -- never both,
+            // never neither (the order RunReplay measures).
+            if (inferenceCount_ + cacheHitCount_ != gateTrueFrames_) {
+                char detail[192];
+                std::snprintf(detail, sizeof(detail), "gated %zu != inferences %zu + cache hits %zu",
+                              gateTrueFrames_, inferenceCount_, cacheHitCount_);
+                return CheckResult::Fail(detail);
+            }
+            if (refitsPerformed_ + suppressedCount_ != gateTrueFrames_) {
+                char detail[192];
+                std::snprintf(detail, sizeof(detail), "gated %zu != rebuilds %zu + suppressed %zu",
+                              gateTrueFrames_, refitsPerformed_, suppressedCount_);
+                return CheckResult::Fail(detail);
+            }
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "%zu gated = %zu inferences + %zu hits = %zu rebuilds + %zu kept",
+                          gateTrueFrames_, inferenceCount_, cacheHitCount_, refitsPerformed_, suppressedCount_);
+            return CheckResult::Pass(detail);
+        }
         if (refitsPerformed_ != gateTrueFrames_) {
             char detail[192];
             std::snprintf(detail, sizeof(detail), "rebuilds %zu != gated frames %zu",
@@ -729,6 +776,21 @@ void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
 
     reg.Add("no cache hit without a prediction", [this]() -> CheckResult {
         const nosp::neural::CacheTelemetry& telemetry = cache_.GetTelemetry();
+        if (modelLoaded_) {
+            // A hit returns a split some earlier inference stored.
+            if (telemetry.hits != cacheHitCount_ || (telemetry.hits > 0 && telemetry.insertions == 0)) {
+                char detail[192];
+                std::snprintf(detail, sizeof(detail), "hits %llu (frames %zu) with %llu insertions",
+                              static_cast<unsigned long long>(telemetry.hits), cacheHitCount_,
+                              static_cast<unsigned long long>(telemetry.insertions));
+                return CheckResult::Fail(detail);
+            }
+            char detail[192];
+            std::snprintf(detail, sizeof(detail), "%llu hits, each on a stored prediction (%llu inserted)",
+                          static_cast<unsigned long long>(telemetry.hits),
+                          static_cast<unsigned long long>(telemetry.insertions));
+            return CheckResult::Pass(detail);
+        }
         if (telemetry.hits != 0 || cacheHit_) {
             char detail[192];
             std::snprintf(detail, sizeof(detail), "hits %llu",
@@ -781,7 +843,7 @@ void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
         return CheckResult::Pass(detail);
     });
 
-    reg.Add("cost rays belong to the rebuild camera", [this]() -> CheckResult {
+    reg.Add("cost rays belong to this frame's camera", [this]() -> CheckResult {
         if (!costMeasured_) {
             return CheckResult::NotApplicable("no cost measurement yet (no rebuild)");
         }
@@ -809,8 +871,7 @@ void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
             return CheckResult::Fail(detail);
         }
         char detail[192];
-        std::snprintf(detail, sizeof(detail), "%zu rays on the rebuild camera's near plane",
-                      rayScratch_.size());
+        std::snprintf(detail, sizeof(detail), "%zu rays on this camera's near plane", rayScratch_.size());
         return CheckResult::Pass(detail);
     });
 
@@ -825,6 +886,26 @@ void InferenceRebuildModel::RegisterInvariants(InvariantRegistry& reg) {
         std::snprintf(detail, sizeof(detail), "cost %.3f = 1.0*%llu + 1.2*%llu", costPrimary_,
                       static_cast<unsigned long long>(costBoxTests_),
                       static_cast<unsigned long long>(costTriTests_));
+        return CheckResult::Pass(detail);
+    });
+
+    reg.Add("the live tree and SAH are scored on the same rays", [this]() -> CheckResult {
+        if (!costMeasured_) return CheckResult::Fail("no cost measured this frame");
+        if (!std::isfinite(costSahSameRays_) || !(costSahSameRays_ > 0.0)) {
+            char detail[96];
+            std::snprintf(detail, sizeof(detail), "C_SAH %s", FormatFloat(costSahSameRays_).c_str());
+            return CheckResult::Fail(detail);
+        }
+        if (!modelLoaded_ && costPrimary_ != costSahSameRays_) {
+            // No model: the live tree IS the SAH build, so the two must agree.
+            char detail[128];
+            std::snprintf(detail, sizeof(detail), "no model, yet C_tree %s != C_SAH %s",
+                          FormatFloat(costPrimary_).c_str(), FormatFloat(costSahSameRays_).c_str());
+            return CheckResult::Fail(detail);
+        }
+        char detail[128];
+        std::snprintf(detail, sizeof(detail), "%zu rays: C_tree / C_SAH = %.4f (mean so far %.4f)", costRays_,
+                      costPrimary_ / costSahSameRays_, MeanCostRatio());
         return CheckResult::Pass(detail);
     });
 
