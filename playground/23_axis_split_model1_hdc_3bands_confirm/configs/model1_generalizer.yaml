@@ -1,0 +1,79 @@
+# Model 1: continuous split generalizer (tracker `model1-generalizer`).
+#
+# Interleaved split = interpolation test: every 5th viewpoint is held out, so a
+# good score here means the MLP smooths between neighbouring views. Swap
+# split.strategy to cap_holdout for the extrapolation test (top-down cap).
+name: model1_generalizer
+seed: 1337
+
+model:
+  kind: resmlp
+  hidden_width: 128
+  depth: 4
+  fourier_L: 3   # idea 19: 6 -> 3 (the one change vs idea 18)          # mirror of encoding.L (must match the exported graph)
+
+loss:
+  # expected_cost trains both heads on the deployment objective (E[C]/C_best at
+  # the predicted axis distribution and continuous offset), with lambda_offset
+  # keeping the offset anchored to bestT.
+  #
+  # Measured on the 5,000-record dataset, CPU, 3 seeds (1337/2024/7), test split:
+  #   split        accuracy          offset MAE        E[C]/C_best      seeds passing
+  #   interleaved  0.9507 +- 0.0025  0.0274 +- 0.0137  1.0010 +- 0.0002   3/3
+  #   cap_holdout  0.9458 +- 0.0067  0.0381 +- 0.0120  1.0013 +- 0.0002   2/3
+  # (oracle cost ratio 1.0001-1.0009, i.e. ~99.9% of the label-side headroom.)
+  # Axis accuracy is robust everywhere; the offset-MAE gate is the fragile one:
+  # on cap_holdout a single seed can land at 0.0550, so quote multi-seed numbers
+  # (`--seeds 1337,2024,7`) rather than one run.
+  #
+  # Alternatives, measured rather than assumed:
+  #   configs/model1_cost_aware.yaml  expected_cost + cap_holdout + the COST
+  #                                   monitor: 0.9587 / 0.0264 - passes on the
+  #                                   extrapolation split, where the cost
+  #                                   monitor proved steadier than val_loss.
+  #   configs/model1_soft_ce.yaml     soft_ce: accuracy passes (0.9660) but the
+  #                                   MAE gate cannot (0.2580) BY CONSTRUCTION -
+  #                                   its offset target is the cost-weighted
+  #                                   expectation, which sits ~0.25 from bestT
+  #                                   because the cost landscape is nearly flat.
+  #   hard_ce + val_loss              best label fidelity (0.9760 / 0.0188) at
+  #                                   ~2% worse cost: it fits bestT rather than
+  #                                   the optimum.
+  kind: expected_cost
+  tau: 0.5
+  lambda_offset: 1.0
+
+encoding:
+  enabled: true
+  L: 3                  # Fourier bands; governs the in-graph encoder
+  ablation: false       # true -> plain MLP (encoding-ablation-hook)
+
+split:
+  strategy: interleaved
+  cap_threshold: 0.7
+
+data:
+  dataset: .ignore/benchmark_results/m1_dataset_5000.nospds
+  batch_size: 64
+  distance_multiplier: 1.0
+  soft_label_tau: 0.5
+
+optim:
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  epochs: 100
+  patience: 20
+  # Early stopping on val_loss rather than the validation expected cost: on this
+  # split, monitoring cost alone selects an epoch whose offsets drift from bestT
+  # for a marginal cost gain (multi_task: 0.0629 MAE, gate FAIL, at a *worse*
+  # cost ratio), so the stopping criterion has to carry both terms. The choice
+  # is split-sensitive, not universal - see the cost-monitor alternative above.
+  # Why label fidelity and cost disagree at all: the C++ labeler flags a view
+  # near-tied when the 2nd-best candidate is within 1% of the best, which on a
+  # 153-point sweep of a smooth surface is true for 99% of views, so `bestT` is
+  # nearly flat-optimal and a cost-optimal offset need not match it.
+  monitor: val_loss
+
+logging:
+  out_dir: .ignore/training_runs
+  tensorboard: false

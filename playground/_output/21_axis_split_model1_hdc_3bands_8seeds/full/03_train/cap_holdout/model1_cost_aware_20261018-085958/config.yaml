@@ -1,0 +1,32 @@
+name: model1_cost_aware
+seed: 42
+model:
+  kind: resmlp
+  hidden_width: 128
+  depth: 4
+  fourier_L: 3
+loss:
+  kind: expected_cost
+  tau: 0.5
+  lambda_offset: 1.0
+encoding:
+  enabled: true
+  L: 3
+  ablation: false
+split:
+  strategy: cap_holdout
+  cap_threshold: 0.7
+data:
+  dataset: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
+  batch_size: 64
+  distance_multiplier: 1.0
+  soft_label_tau: 0.5
+optim:
+  lr: 0.001
+  weight_decay: 0.0001
+  epochs: 200
+  patience: 30
+  monitor: val_expected_cost_ratio
+logging:
+  out_dir: C:\Users\silent\Github\NOSP-\playground\_output\21_axis_split_model1_hdc_3bands_8seeds\full\03_train\cap_holdout
+  tensorboard: false

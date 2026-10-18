@@ -1,0 +1,49 @@
+nosp_eval - M2 offline hypothesis check
+  dataset       : C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
+  predictions   : C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\04_export\seed505\m2_predictions_cap_holdout.csv  (headerless CSV: viewId,axis,offset)
+  report        : C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\06_eval\seed505_cap_holdout.md
+  split label   : cap_holdout seed=505
+  required eta  : 0.8500
+  min headroom  : 1.000 %
+dataset: 6000 records read (schema v2, record size 684 bytes)
+predictions: 900 rows parsed
+matched: 900 unique held-out viewIds shared by both inputs (900 prediction rows evaluated)
+population (b) filter: headroom >= 1.000 % -> 804 views
+
+Population (a) - ALL matched held-out views, no exclusion (n = 900)
+  totalViews          : 900
+  etaPooled (GATE)    : 0.6953 (required >= 0.8500)
+  costRatio (GATE)    : 0.89435 (required < 1.00000)
+  oracleCostRatio     : 0.84806
+  meanEta (diagnostic): 0.8169
+  medianEta (diag)    : 1.0000
+  p10Eta (diag)       : 0.3571
+  fractionNegEta(diag): 3.78 %
+  regressionCount     : 28 (3.11 %)
+  verdict             : FAIL (etaPooled < requiredEta && costRatio < 1.0)
+
+Population (b) - only views with headroom >= 1.000 % (n = 804)
+  totalViews          : 804
+  etaPooled (GATE)    : 0.6953 (required >= 0.8500)
+  costRatio (GATE)    : 0.89298 (required < 1.00000)
+  oracleCostRatio     : 0.84608
+  meanEta (diagnostic): 0.8205
+  medianEta (diag)    : 1.0000
+  p10Eta (diag)       : 0.3825
+  fractionNegEta(diag): 3.23 %
+  regressionCount     : 24 (2.99 %)
+  verdict             : FAIL (etaPooled < requiredEta && costRatio < 1.0)
+
+Rejected-candidate diagnostic: 0 / 900 prediction rows in population (a) and 0 / 804 in population (b) landed on a grid slot whose stored cost is +inf (rejected candidate); each of those rows scores eta = -inf and drags meanEta to -inf.
+
+Headroom distribution over the evaluated views (population (a), n = 900)
+  min / P10 / median / mean / P90 / max (%): 0.3544 / 0.9528 / 6.5180 / 9.6794 / 25.7775 / 27.5229
+  headroom > 0  : 900 / 900
+  headroom >= 1%: 804 / 900
+
+report written: C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\06_eval\seed505_cap_holdout.md
+M2 GATE (population a, required eta 0.8500): FAIL  (exit code 1)
+  etaPooled = 0.6953 (required >= 0.8500)
+  costRatio = 0.89435 (required < 1.00000)
+  oracleCostRatio = 0.84806
+NOTE: population (b) median eta = 1.0000, P10 = 0.3825 over 804 views with headroom >= 1.000 %

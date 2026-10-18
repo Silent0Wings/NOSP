@@ -1,0 +1,3 @@
+nosp_headroom_audit: 6000 views, oracle 0.96651 x SAH, best constant 1.00000 x SAH, random 1.20093 x SAH
+VERDICT: LEARNABLE -- the per-view oracle beats SAH by 3.349% and the best constant cell by 3.349% (>= 1.000% threshold)
+report: C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\02_audit\headroom_audit.md / C:\Users\silent\Github\NOSP-\playground\_output\23_axis_split_model1_hdc_3bands_confirm\full\02_audit\headroom_audit.csv

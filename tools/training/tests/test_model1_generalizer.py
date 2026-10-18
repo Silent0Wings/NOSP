@@ -615,6 +615,18 @@ def test_payload_fn_is_checkpoint_store_compatible(config):
 # I. Determinism (reproducible run directories)
 # ---------------------------------------------------------------------------
 
+def test_session_init_ignores_prior_rng_state(config):
+    """The CLI builds the session before train.run seeds (model1-first-seed-nondeterminism)."""
+    torch.manual_seed(12345)
+    torch.rand(17)
+    s1 = model1.TrainingSession(config)
+    torch.manual_seed(999)
+    torch.rand(3)
+    s2 = model1.TrainingSession(config)
+    for key, value in s2.model.state_dict().items():
+        assert torch.equal(value, s1.model.state_dict()[key]), key
+
+
 def test_same_seed_gives_identical_init_and_identical_epoch(config):
     seed_everything(config.seed)
     s1 = model1.TrainingSession(config)

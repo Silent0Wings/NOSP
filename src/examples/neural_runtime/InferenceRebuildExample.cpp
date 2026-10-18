@@ -241,7 +241,7 @@ private:
             t.lines.phaseNames[p] =
                 FitFirst({ kPhaseNames[p], kPhaseShort[p] }, 11, std::max(0.0f, phaseW - 4.0f), t.phases[p]);
         }
-        t.lines.plotLabel = FitText("tree vs SAH", 12, std::max(0.0f, g.labelW - 6.0f), t.plot);
+        t.lines.plotLabel = FitText("NOSP vs SAH", 12, std::max(0.0f, g.labelW - 6.0f), t.plot);
         t.lines.plotLabel2 = FitFirst({ "down = cheaper", "down=cheap" }, 11, std::max(0.0f, g.labelW - 6.0f), t.plot2);
 
         // Totals over the frames applied so far.
@@ -278,14 +278,14 @@ private:
             std::snprintf(t.verdictShort, sizeof(t.verdictShort), "asked %zu, cache %zu, rebuilt %zu, kept %zu", asked,
                           hits, rebuilt, kept);
             if (axis >= 0 && oneAxis) {
-                std::snprintf(t.verdict2Raw, sizeof(t.verdict2Raw), "answer always %s @ %.2f-%.2f -> tree %.1f%% %s SAH",
+                std::snprintf(t.verdict2Raw, sizeof(t.verdict2Raw), "answer %s @ %.2f-%.2f -> NOSP tree %.1f%% %s SAH",
                               AxisName(axis), static_cast<double>(lo), static_cast<double>(hi),
                               std::fabs(mean - 1.0) * 100.0, mean <= 1.0 ? "cheaper than" : "dearer than");
             } else {
-                std::snprintf(t.verdict2Raw, sizeof(t.verdict2Raw), "tree vs SAH (mean over the frames): %.3f (%s %.1f%%)",
+                std::snprintf(t.verdict2Raw, sizeof(t.verdict2Raw), "NOSP tree vs static SAH: %.3f (%s %.1f%%)",
                               mean, mean <= 1.0 ? "cheaper by" : "dearer by", std::fabs(mean - 1.0) * 100.0);
             }
-            std::snprintf(t.verdict2Short, sizeof(t.verdict2Short), "tree vs SAH %.3f", mean);
+            std::snprintf(t.verdict2Short, sizeof(t.verdict2Short), "NOSP / SAH %.3f", mean);
         }
         t.lines.verdict = FitFirst({ t.verdictRaw, t.verdictShort }, 13, g.textW, t.verdict);
         t.lines.verdict2 = FitFirst({ t.verdict2Raw, t.verdict2Short }, 13, g.textW, t.verdict2);

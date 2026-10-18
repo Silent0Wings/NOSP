@@ -536,10 +536,10 @@ void TestGrid() {
                 for (std::size_t i = 0; i < 6; ++i) {
                     e10.phaseNames[i] = FitText(phases[i], 11, std::max(0.0f, g.cellW * 6.0f - 4.0f), e10Cells[5 + i]);
                 }
-                e10.plotLabel = FitText("tree vs SAH", 12, std::max(0.0f, g.labelW - 6.0f), e10Cells[11]);
+                e10.plotLabel = FitText("NOSP vs SAH", 12, std::max(0.0f, g.labelW - 6.0f), e10Cells[11]);
                 e10.plotLabel2 = FitText("down = cheaper", 11, std::max(0.0f, g.labelW - 6.0f), e10Bufs[4]);
                 e10.verdict = FitText("network asked 15, cache 2 -> rebuilt 1, kept 16", 13, g.textW, e10Bufs[2]);
-                e10.verdict2 = FitText("answer always X @ 0.32-0.36 -> tree 1.8% dearer than SAH", 13, g.textW,
+                e10.verdict2 = FitText("answer X @ 0.30-0.36 -> NOSP tree 1.6% dearer than SAH", 13, g.textW,
                                        e10Bufs[3]);
                 e10.badge = "bound Model 1: model1_bunny.onnx (dataset 6fd9d151...)";
                 CheckOverlays("e10", spanOf(InferenceRebuildOverlayRects(e10, l, out)), l);
