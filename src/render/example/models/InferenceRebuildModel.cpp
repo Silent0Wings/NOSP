@@ -158,17 +158,38 @@ std::int64_t InferenceRebuildModel::CanonicalIndexOf(std::uint32_t level,
 }
 
 StepInfo InferenceRebuildModel::Describe(std::uint32_t level, std::size_t k) const {
+    // The stage follows what the step REALLY did (2026-10-17: it used to be a
+    // fixed "rebuild" per frame and "infer" per phase, so the strip lit
+    // "rebuild" on the 16 frames where nothing was rebuilt): "rebuild" when a
+    // tree was built, "infer" when the network ran or the cache answered and
+    // the tree was kept, "rebuild" (the gate) on a held frame. A phase reports
+    // the furthest stage any of its frames reached.
+    bool built = false;
+    bool inferred = false;
     if (level == kLevelPerPhase) {
-        // Per phase the example reports the state of the whole runtime chain; the
-        // inference half of that chain has no model to run.
-        return StepInfo{ "infer", "runtime chain: gate -> cache -> inference -> stabilizer -> rebuild",
-                         level };
+        const std::size_t first = std::min(k, kPhaseCount - 1) * kFramesPerPhase;
+        for (std::size_t f = first; f < first + kFramesPerPhase; ++f) {
+            built = built || history_[f].rebuilt;
+            inferred = inferred || history_[f].inference || history_[f].cacheHit;
+        }
+        if (built) {
+            return StepInfo{ "rebuild", "runtime chain (phase): gate -> cache -> network -> stabilizer -> REBUILD", level };
+        }
+        if (inferred) {
+            return StepInfo{ "infer", "runtime chain (phase): gate -> cache/network -> stabilizer kept the tree", level };
+        }
+        return StepInfo{ "rebuild", "runtime chain (phase): the gate held on every frame", level };
     }
     (void)k;
-    const bool gated = gateFired_;
+    if (refitRan_) return StepInfo{ "rebuild", "DynamicPartitionController::Refit (tree rebuilt)", level };
+    if (inferenceRan_ || cacheHit_) {
+        return StepInfo{ "infer",
+                         inferenceRan_ ? "DynamicPartitionController::Refit (network asked; tree kept)"
+                                       : "DynamicPartitionController::Refit (cache answered; tree kept)",
+                         level };
+    }
     return StepInfo{ "rebuild",
-                     gated ? "DynamicPartitionController::Refit"
-                           : "DynamicPartitionController::ShouldRefit",
+                     gateFired_ ? "DynamicPartitionController::Refit" : "DynamicPartitionController::ShouldRefit (held)",
                      level };
 }
 
@@ -633,7 +654,7 @@ void InferenceRebuildModel::Narrate(NarrationSink& out) const {
         out.Field("cost (Ct*box + Ci*tri)", "not measured yet (no rebuild)");
     }
 
-    out.FieldF("tree / SAH (same rays)", "%.4f (mean %.4f)",
+    out.FieldF("NOSP tree / static SAH", "%.4f (mean %.4f)",
                costSahSameRays_ > 0.0 ? costPrimary_ / costSahSameRays_ : 1.0, MeanCostRatio());
 
     if (modelLoaded_) {

@@ -11,7 +11,7 @@
 ## Session state
 - Started: 2026-10-16 · HEAD `edcf889` · build Release · power **battery 51%** (timing/FPS numbers on screen are not representative)
 - Build check (2026-10-16): 31/31 exes present (V-E00 now built).
-- Current stage: **11 (V-E10 inference rebuild)**. Stages 1–10 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
+- Current stage: **12 (V-E11 culling stand-in)**. Stages 1–11 MATCH. Power: AC. Pending owner answer: re-run playground idea 06.
 - Check-in format: one AskUserQuestion per stage, with the full checklist inside the option previews (the user asked for labels and explanations in the dialog itself).
 
 ## Stages
@@ -30,7 +30,7 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 | 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | MATCH | 2026-10-17 (owner: "mark this as done") on the redesigned per-camera view | `e07-numbering-and-placeholder`, `e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow` (fixed); `e07-ties-credited-to-axis`, `e07-free-oriented-contains-axis` (open) |
 | 9 | V-E08 | `examples/training_evaluation/nosp_ex_headroom_audit` | MATCH | 2026-10-17 (owner: "ok mark it done") on the redesigned view | `e08-5000-steps-unwatchable`, `e08-shell-level-history`, `e08-readability-redesign` (fixed); `e08-say-axis-planes`, `panel-text-fitting-table-stale` (open) |
 | 10 | V-E09 | `examples/training_evaluation/nosp_ex_training_replay` | MATCH | 2026-10-17 (owner: "clean work mark as done") on the bound demo run | `e09-*` (8 fixed), `shell-red-repauses-every-step` (shell-wide); `e09-heldout-vs-val-accuracy` (open) |
-| 11 | V-E10 | `examples/neural_runtime/nosp_ex_inference_rebuild` | running | | |
+| 11 | V-E10 | `examples/neural_runtime/nosp_ex_inference_rebuild` | MATCH | 2026-10-17 (owner: "ok update todo ...") on the timeline view with the bound runtime model | `e10-stale-unavailable-claim`, `e10-timeline-redesign`, `e10-stage-labels-and-wording` (fixed); `e10-default-model-reproducible`, `model1-single-distance-out-of-range` (open) |
 | 12 | V-E11 | `examples/spatial_indexing/nosp_ex_instance_culling` | todo | | |
 | 13 | V-E12 | `examples/benchmark/nosp_ex_compare_backends` | todo | | |
 | 14 | V-L01 | `examples/camera_rig/nosp_orbit_demo` | todo | | |
@@ -145,4 +145,5 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 
 ### Stage 11: V-E10 inference rebuild
 - Pre-check (2026-10-17): the "unavailable: runtime-inference-replay-runner" badge was stale (the runner was done 2026-10-16). Owner: "do the logical thing" -> E10 wired to the bound runtime model (`e10-stale-unavailable-claim`); finding: the model proposes ~the same split for every camera so the stabilizer keeps the frame-0 tree. Opened `e10-default-model-reproducible`, `model1-single-distance-out-of-range`.
-- Verdict: _pending_ (launched)
+- Owner: "not visually clear" -> timeline redesign (`e10-timeline-redesign`); questions on infer vs rebuild and tree vs SAH -> `e10-stage-labels-and-wording`.
+- Verdict: **MATCH** (owner: "ok update todo and all that needs to be updated", 2026-10-17).

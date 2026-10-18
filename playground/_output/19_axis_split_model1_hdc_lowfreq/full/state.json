@@ -269,6 +269,16 @@
       "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
       "finished_utc": "2026-10-18T03:39:17+00:00",
       "binaries": []
+    },
+    "direction_encoding": {
+      "outputs": {
+        "direction_encoding_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\full\\09_direction_encoding\\direction_encoding.md"
+      },
+      "seconds": 294.9,
+      "metrics": {},
+      "code_sha256": "b02f32ddb9bef009c916678292eab022b3286c4ae40ef9d0582790f0b270b726",
+      "finished_utc": "2026-10-18T03:44:12+00:00",
+      "binaries": []
     }
   }
 }

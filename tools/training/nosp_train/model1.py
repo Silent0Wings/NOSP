@@ -65,7 +65,7 @@ from dataset_preprocessor import (
     prepare,
 )
 from nosp_train import losses as losses_mod
-from nosp_train.experiment import ExperimentConfig
+from nosp_train.experiment import ExperimentConfig, seed_everything
 
 try:
     import torch
@@ -773,6 +773,12 @@ class TrainingSession:
         self.bundle = bundle if bundle is not None else build_data(config)
         self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+        # The session owns its initialization: seed BEFORE the weights are drawn.
+        # `train.run` seeds again, but only after the session exists, so without
+        # this the first run of a process initialized from torch's random
+        # per-process seed and every later run from the previous run's leftover
+        # RNG state (model1-first-seed-nondeterminism).
+        seed_everything(int(config.seed))
         self.model = model_from_config(config).to(self.device)
         optim_cfg = config.section("optim")
         self.optimizer = torch.optim.AdamW(self.model.parameters(),

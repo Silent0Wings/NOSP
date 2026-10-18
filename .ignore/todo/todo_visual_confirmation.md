@@ -165,16 +165,16 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
     3. A provenance badge `PROVENANCE <status>   dataset -> run -> ONNX` with `dataset … run echo … onnx …` (or `(unresolved)`). Green border/text only when bound; **red** otherwise (`:232-242`, `:303-310`).
   - **Verdict:** **MATCH** (owner: "clean work mark as done", 2026-10-17, Release, AC, work tree on top of `17919ff`), on the BOUND demo run `.ignore/training_runs/model1_generalizer_20261018-004539` (24 epochs, 500 held-out predictions, 473 right, MATCH_RECORDED, VERIFY 3144/3144). Fixed before the verdict: `e09-default-run-unbound` (decided; newest run by timestamp), `e09-red-banner-unfitted`, `e09-levels-wipe-each-other`, `e09-radar-never-shown`, `e09-text-cut`, `e09-narration-oddities`, `shell-red-repauses-every-step` (shell-wide), `e09-bound-demo-run`. Open observation: `e09-heldout-vs-val-accuracy` (old M2 run).
 
-- [ ] **V-E10 inference & rebuild loop**: `build/examples/neural_runtime/nosp_ex_inference_rebuild.exe`
+- [x] **V-E10 inference & rebuild loop**: `build/examples/neural_runtime/nosp_ex_inference_rebuild.exe`
   - **Source:** [InferenceRebuildExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/neural_runtime/InferenceRebuildExample.cpp) · levels `per-frame` / `per-phase`
   - **Confirms:** E10, `dynamic-partition-controller`, `cache-interpolation-and-hysteresis`
-  - **Expect (rewritten 2026-10-17, E10 wired to the bound Model 1, see `e10-stale-unavailable-claim`):**
-    1. Green badge `bound Model 1: model1_bunny.onnx (dataset 6fd9d151...)` (with `--no-model`: red `no model: ...`).
-    2. The bunny, its tree boxes, the scripted camera (dot + frustum) orbiting it; the yellow plane = the live tree's root split (X @ 0.325); a faint magenta plane when the model proposed a split the stabilizer refused.
-    3. The chain panel per frame: chips gate / cache / inference / stabilizer / rebuild lit when they ran (stabilizer orange = kept the tree); a sentence (`held: ...`, `model proposed X @ 0.356 -> kept the tree X @ 0.325 (too close)`, `cache returned ...`); `this view: tree / SAH = ... (cheaper|dearer by ...%)   mean so far ...`.
-    4. Expected over the 36 frames: 1 rebuild (frame 1), 15 inferences, 2 cache hits (revisit), 16 kept; mean tree/SAH ~1.018.
-    5. Invariants 13: 12 ok + 1 n/a (revisit check outside the revisit phase).
-  - **Verdict:** _pending_
+  - **Expect (rewritten 2026-10-17 after the timeline redesign, see `e10-timeline-redesign`):**
+    1. Green badge `bound Model 1: model1_bunny.onnx (dataset 6fd9d151...)` (`--no-model`: red `no model: ...`).
+    2. The timeline panel: phase names (static | slow | fast | jitter | revisit | teleport) over 36 columns; rows camera moved / from cache / network asked / tree rebuilt / tree kept filling in frame by frame; the white outline = the current frame.
+    3. Expected pattern: "network asked" filled on almost every gated frame, "tree rebuilt" only at frame 1, "tree kept" everywhere after; 2 cache hits in the revisit phase.
+    4. Cost strip: per frame a red bar up (tree dearer than SAH) or a green bar down (cheaper); at the end `network asked 15, cache 2 -> rebuilt 1, kept 16` and `answer always X @ 0.30-0.36 -> tree 1.6% dearer than SAH` (default seed).
+    5. 3D: the scripted camera orbiting the bunny, the tree boxes, the yellow split plane and a faint magenta plane for a refused proposal. Invariants 13: 12 ok + 1 n/a.
+  - **Verdict:** **MATCH** (owner: "ok update todo and all that needs to be updated", 2026-10-17, Release, battery 75% (no timing involved), HEAD `186f149` + work tree), on the timeline view wired to the bound runtime model, after `e10-stale-unavailable-claim`, `e10-timeline-redesign`, `e10-stage-labels-and-wording`. Owner questions answered: per-frame vs per-phase = same chain, different step size; SAH = the static standard tree, "tree" = the NOSP view-adaptive tree (network picks the root cut, SAH below). Measured on the bunny with this model: network asked 15x, cache 2x, rebuilt once, kept 16x; NOSP tree 1.6% dearer than static SAH (default seed). Open: `e10-default-model-reproducible`, `model1-single-distance-out-of-range`.
 
 - [ ] **V-E11 culling stand-in**: `build/examples/spatial_indexing/nosp_ex_instance_culling.exe`
   - **Source:** [InstanceCullingExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/spatial_indexing/InstanceCullingExample.cpp) · levels `per-sub-volume` / `per-view`
@@ -449,6 +449,6 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
 
 | Group | Total | MATCH | MISMATCH | Pending |
 |---|---|---|---|---|
-| A: E00–E12 | 13 | 10 (E00–E09) | 0 | 3 |
+| A: E00–E12 | 13 | 11 (E00–E10) | 0 | 2 |
 | B: legacy demos | 17 | 0 | 0 | 17 |
 | C: app | 1 | 0 | 0 | 1 |

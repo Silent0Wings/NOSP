@@ -31,6 +31,11 @@
 | integrity-relink-not-flagged-observation, unexplained-tool-relinks | open | §4 |
 | bunny-headroom-exhausted | open (owner decision) | §1.4 |
 | raylib-windows-h-clash-pattern, agent-shell-backslash-halving | open | §6.1, §6.10, §5 |
+| model1-first-seed-nondeterminism | DONE (fixed) | §6.36 |
+| model1-seeded-rerun-decision | DONE (21 PASS 8/8, 22 FAIL 4/8) | §6.36, §6.37 |
+| model1-3bands-confirmation | DONE (FAIL 7/8, seed 303) | §6.38 |
+| model1-rejected-slot-predictions | DONE (keep as-is) | §6.37 |
+| model1-hdc-next-step | open (owner decision) | §6.38 |
 
 
 ---
@@ -577,3 +582,67 @@ The owner chose to freeze the collection grid near plane and wire everything els
 - **Caveat:** the summary's oracle / best-constant columns contradict the gated numbers (the model's 0.953 is below the "oracle" 0.966). Entry `idea18-reference-columns`; don't quote that comparison until it's explained.
 - Also closed: `frozen-near-plane-coupling` (one constant; the rebuild changed 0 binaries).
 - **`idea18-reference-columns` explained:** the summary mixes a pooled model cost ratio (0.9529; pooled oracle 0.9469) with mean-of-ratios reference columns (oracle 0.9663, best constant 1.0000). There is no data problem. The best constant equals SAH because it coincides with the SAH tree's own root split. The summary fix lives in `_shared`, so it waits for the next planned shared change.
+
+### 6.33 Idea 19: idea 18 with 3 Fourier bands (generalization variant)
+- **Gate** (declared before the run): for every seed, interleaved passes AND cap_holdout η > 0.514.
+- **Result: FAIL** (969 s, integrity OK).
+
+  | seed | interleaved η (idea 18 → 19) | cap_holdout η (idea 18 → 19) |
+  |---:|---:|---:|
+  | 1337 | 0.8869 → 0.8866 | 0.6454 → 0.6028 |
+  | 2024 | 0.8813 → **0.8240** | 0.4404 → 0.7451 |
+  | 7 | 0.8872 → 0.8804 | 0.4565 → 0.7974 |
+
+- **Reading:** fewer bands generalize much better on two seeds (cap_holdout mean 0.715 vs 0.514), but seed 2024 loses its interleaved pass. That is the trade-off.
+- **Next options** (owner): 4 bands, or more seeds.
+
+### 6.34 Idea 20: 4 Fourier bands
+- **Result: FAIL by one check** (1427 s, integrity OK). Interleaved passes on every seed (0.860 / 0.914 / 0.883). cap_holdout is 0.570 / 0.750 / 0.494; seed 7 is below 0.514.
+- **Band count vs cap_holdout mean:** 6 bands 0.514, 4 bands 0.604, 3 bands 0.715. Fewer bands generalize better on average.
+- **But the per-seed spread** (0.49–0.80 within one setting) is as large as that effect. With 3 seeds, a pass or fail hinges on a single seed. The next step should be more seeds, not another setting.
+
+### 6.35 Ideas 21 / 22: 8 seeds at 3 and 4 Fourier bands
+- **3 bands:** interleaved mean 0.867 (7/8 pass, seed 2024 fails), cap_holdout mean **0.725** (8/8 above 0.514).
+- **4 bands:** interleaved mean **0.885** (7/8, seed 99 at 0.8492), cap_holdout mean 0.651 (7/8, seed 7 at 0.494).
+- **Both FAIL the every-seed gate by one seed.** 3 bands generalizes best. A gate decision for 8 seeds is the owner's (rule 4).
+- **New finding:** seed 1337, the first seed a flow trains, isn't reproducible across runs, while the other seeds are. Entry `model1-first-seed-nondeterminism`.
+
+### 6.36 `model1-first-seed-nondeterminism`: found and fixed
+- **Cause:** `tools/training/model1_generalizer.py` `run_one` constructs `model1.TrainingSession(config)`, which draws the weights (`model_from_config`) from the global torch RNG, before `nosp_train/train.py` `run` calls `seed_everything`. So:
+  - slot 1 of a process initialized from torch's random per-process seed (nondeterministic);
+  - slot ≥2 initialized from the RNG state the previous run left behind. That is reproducible, but it depends on the seed order, not on the seed label.
+
+  The existing determinism test seeded manually before constructing the session, so it never exercised this path.
+- **Reproduction (bunny 40-view dataset, 5 epochs, before the fix):** seeds 1337,2024 run twice gave 1337 → `eb055968` vs `f441c619` and 2024 → `4c0624b7` both times. In the order 2024,1337 they gave 2024 → `d255dd0b` and 1337 → `f0fbe943`, which are new hashes again.
+- **Fix:** `TrainingSession.__init__` calls `seed_everything(int(config.seed))` before building the model (`tools/training/nosp_train/model1.py`).
+- **Regression test:** `test_session_init_ignores_prior_rng_state` (`tools/training/tests/test_model1_generalizer.py`). It fails without the fix and passes with it.
+- **Verified after the fix:**
+  - 1337 → `208e8675`, 2024 → `4aef79dd` in both runs and in both orders (best.npz sha256 prefixes);
+  - the training suite gives 409 passed, 4 skipped.
+- **Impact:** the per-seed numbers in ideas 01 and 18–22 were produced under order-dependent initialization. Their verdict records stay valid as records of what ran, but re-running them now gives different per-seed numbers. Whether to re-run before the 8-seed gate decision is the owner's call (entry `model1-seeded-rerun-decision`). No C++ binaries were touched and `_shared` is unchanged.
+
+### 6.37 Ideas 21 / 22 re-run with the seeding fix (owner: "re-run 21 + 22")
+- **Setup:** `--force`, AC power (BatteryStatus 2 before and after), run one after the other. Idea 21 took 1813 s, idea 22 took 1522 s. Old outputs are in the session scratchpad at `pre_seedfix/`. Same gate as declared before the first runs.
+- **Idea 21 (3 bands): PASS 8/8** (old: FAIL 7/8).
+  - interleaved pooled eta 0.857–0.897 (mean 0.878, old 0.867); cap_holdout 0.566–0.814 (mean 0.712, old 0.725). All 8 are above 0.514.
+- **Idea 22 (4 bands): FAIL 4/8** (old: FAIL 6/8).
+  - cap_holdout seed 7 = −0.028, seed 1337 = 0.289, seed 23 = 0.502.
+  - Seed 99's interleaved pooled eta is **−inf**: 21 / 600 predictions landed on grid slots whose stored cost is +inf (guard-rejected candidates). `nosp_eval` scores each of those views as −inf by design. That is the documented rejected-candidate diagnostic, not a crash (`06_eval/eval_seed99_interleaved.log`).
+- **Reading:**
+  1. Changing ONLY the initialization moved per-seed numbers by up to ±0.3 (e.g. 4 bands seed 7 cap 0.494 → −0.028; 3 bands seed 2024 interleaved 0.824 → 0.888). So one 8-seed sample decides pass or fail by chance on the 4-band config, and could on the 3-band config too.
+  2. Idea 21's PASS comes from a re-run done after a FAIL. The fix was legitimate, but a confirmation on fresh seeds declared beforehand would rule out the re-run having been the lucky draw.
+  3. 3 bands beats 4 bands on cap_holdout in both samples (0.725 / 0.712 vs 0.651 / 0.581 mean of finite seeds).
+- **New entries:** `model1-3bands-confirmation` and `model1-rejected-slot-predictions` (owner decisions).
+
+### 6.38 Idea 23: 3 bands confirmed on 8 fresh seeds (owner: "8 fresh seeds")
+- **Setup:** idea 21 with only the seed list changed: 101 / 202 / 303 / 404 / 505 / 606 / 808 / 909, declared before the run.
+  - Run time 1605 s. Power was AC at the start but **battery (status 1, 78 %) at the end**. This is not a timing benchmark and the results are deterministic, so only the duration is affected.
+  - `check_integrity`: all OK (legitimate, not trivial).
+- **Result: FAIL 7/8.**
+  - interleaved passes on 8/8 (0.867–0.888, mean 0.876);
+  - cap_holdout mean 0.681; seed 303 = **0.446** < 0.514, seed 808 = 0.516 is just above;
+  - no rejected-slot predictions (0 / 600 and 0 / 900 on every eval).
+- **Across the 16 seeds of 3 bands after the fix (21 re-run + 23):** interleaved 16/16, cap_holdout 15/16 above 0.514, cap mean 0.697.
+  - The strict every-seed gate is not confirmed: about 1 seed in 16 falls below on unseen view regions.
+  - That failure rate comes from the initialization alone; the config is the same.
+- **Entry:** `model1-3bands-confirmation` closed with FAIL. The next step is the owner's (`model1-hdc-next-step`).

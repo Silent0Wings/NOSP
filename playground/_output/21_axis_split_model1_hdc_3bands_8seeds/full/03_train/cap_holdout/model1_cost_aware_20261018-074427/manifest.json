@@ -1,0 +1,29 @@
+{
+  "dataset": {
+    "path": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "resolved_path": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "exists": true,
+    "sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+    "bytes": 4104064,
+    "version": 2,
+    "record_count": 6000,
+    "crc32": "0xACE83DCC",
+    "provenance": {
+      "present": true,
+      "sha256": "b352093587b27380afad9deec7eca85a041932c6b6e9d4c3d3d80b04829f7842",
+      "mesh_sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+      "scene_geometry_sha256": "38a6848d10bef32b393f841e02e38b58b5fc8d609d72d36d70cfbbe5f6448e76",
+      "scene_source": "file",
+      "triangle_count": 192,
+      "parse_ok": true
+    }
+  },
+  "seed": {
+    "seed": 1337,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "created_utc": "2026-10-18T07:44:27.400154+00:00"
+}

@@ -1,0 +1,143 @@
+{
+  "seeds": [
+    1337,
+    2024,
+    7,
+    11,
+    23,
+    42,
+    99,
+    314
+  ],
+  "axis_accuracy": {
+    "mean": 1.0,
+    "std": 0.0,
+    "min": 1.0,
+    "max": 1.0
+  },
+  "offset_mae": {
+    "mean": 0.07541418277555041,
+    "std": 0.037390600970872524,
+    "min": 0.0449441925684611,
+    "max": 0.16955773029062482
+  },
+  "expected_cost_ratio": {
+    "mean": 1.0858209629853568,
+    "std": 0.11775047270280979,
+    "min": 1.020987066162957,
+    "max": 1.3954518932766384
+  },
+  "passing_seeds": 1,
+  "runs": [
+    {
+      "seed": 1337,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\22_axis_split_model1_hdc_4bands_8seeds\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-092138",
+      "epochs": 41,
+      "best_epoch": 11,
+      "passed": false,
+      "failures": [
+        "offset MAE 0.0573 is not < 0.05"
+      ],
+      "axis_accuracy": 1.0,
+      "offset_mae": 0.057331035998132496,
+      "expected_cost_ratio": 1.3954518932766384,
+      "oracle_cost_ratio": 1.0479579819573297
+    },
+    {
+      "seed": 2024,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\22_axis_split_model1_hdc_4bands_8seeds\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-092211",
+      "epochs": 67,
+      "best_epoch": 37,
+      "passed": false,
+      "failures": [
+        "offset MAE 0.0622 is not < 0.05"
+      ],
+      "axis_accuracy": 1.0,
+      "offset_mae": 0.06216889421145121,
+      "expected_cost_ratio": 1.029879117541843,
+      "oracle_cost_ratio": 1.0292191325293647
+    },
+    {
+      "seed": 7,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\22_axis_split_model1_hdc_4bands_8seeds\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-092305",
+      "epochs": 31,
+      "best_epoch": 1,
+      "passed": false,
+      "failures": [
+        "offset MAE 0.1696 is not < 0.05"
+      ],
+      "axis_accuracy": 1.0,
+      "offset_mae": 0.16955773029062482,
+      "expected_cost_ratio": 1.0593309757444593,
+      "oracle_cost_ratio": 1.0545333957672118
+    },
+    {
+      "seed": 11,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\22_axis_split_model1_hdc_4bands_8seeds\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-092330",
+      "epochs": 81,
+      "best_epoch": 51,
+      "passed": false,
+      "failures": [
+        "offset MAE 0.0667 is not < 0.05"
+      ],
+      "axis_accuracy": 1.0,
+      "offset_mae": 0.06672846052381727,
+      "expected_cost_ratio": 1.0423790539635551,
+      "oracle_cost_ratio": 1.0409811470243666
+    },
+    {
+      "seed": 23,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\22_axis_split_model1_hdc_4bands_8seeds\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-092435",
+      "epochs": 200,
+      "best_epoch": 190,
+      "passed": false,
+      "failures": [
+        "offset MAE 0.0594 is not < 0.05"
+      ],
+      "axis_accuracy": 1.0,
+      "offset_mae": 0.059365092317263286,
+      "expected_cost_ratio": 1.0480336168077258,
+      "oracle_cost_ratio": 1.0480291748046875
+    },
+    {
+      "seed": 42,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\22_axis_split_model1_hdc_4bands_8seeds\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-092718",
+      "epochs": 154,
+      "best_epoch": 124,
+      "passed": true,
+      "failures": [],
+      "axis_accuracy": 1.0,
+      "offset_mae": 0.0449441925684611,
+      "expected_cost_ratio": 1.0309556113349068,
+      "oracle_cost_ratio": 1.0305300495359633
+    },
+    {
+      "seed": 99,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\22_axis_split_model1_hdc_4bands_8seeds\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-092922",
+      "epochs": 85,
+      "best_epoch": 55,
+      "passed": false,
+      "failures": [
+        "offset MAE 0.0879 is not < 0.05"
+      ],
+      "axis_accuracy": 1.0,
+      "offset_mae": 0.08786659777164459,
+      "expected_cost_ratio": 1.0595503690507677,
+      "oracle_cost_ratio": 1.0588615316814847
+    },
+    {
+      "seed": 314,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\22_axis_split_model1_hdc_4bands_8seeds\\full\\03_train\\cap_holdout\\model1_cost_aware_20261018-093031",
+      "epochs": 105,
+      "best_epoch": 75,
+      "passed": false,
+      "failures": [
+        "offset MAE 0.0554 is not < 0.05"
+      ],
+      "axis_accuracy": 1.0,
+      "offset_mae": 0.05535145852300856,
+      "expected_cost_ratio": 1.020987066162957,
+      "oracle_cost_ratio": 1.0202525589201186
+    }
+  ]
+}
