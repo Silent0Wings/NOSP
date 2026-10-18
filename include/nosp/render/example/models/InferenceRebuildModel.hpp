@@ -50,6 +50,7 @@
 #include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/StepModel.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <iosfwd>
@@ -186,6 +187,17 @@ public:
     /// This frame's live-tree cost and the SAH tree's cost on the SAME rays.
     [[nodiscard]] double CostTree() const noexcept { return costPrimary_; }
     [[nodiscard]] double CostSahSameRays() const noexcept { return costSahSameRays_; }
+    /// What happened on one frame, kept for every frame applied so far: the
+    /// view's timeline is drawn from this (a function of the frames applied,
+    /// rebuilt by the replay like every other piece of state).
+    struct FrameRecord {
+        bool applied = false;
+        bool gate = false, cacheHit = false, inference = false, rebuilt = false, kept = false;
+        int proposedAxis = -1;
+        float proposedOffset = 0.0f;
+        double costRatio = 1.0; ///< C_tree / C_SAH on this frame's rays
+    };
+    [[nodiscard]] const std::array<FrameRecord, kFrameCount>& History() const noexcept { return history_; }
     /// Mean of C_tree / C_SAH over the frames applied so far (1 = as good as SAH).
     [[nodiscard]] double MeanCostRatio() const noexcept {
         return appliedFrames_ == 0 ? 1.0 : costRatioSum_ / static_cast<double>(appliedFrames_);
@@ -197,6 +209,8 @@ public:
 
     [[nodiscard]] const Camera3D& Camera() const noexcept { return camera_; }
     [[nodiscard]] const BoundingBox& Bounds() const noexcept { return bounds_; }
+    /// The scripted camera's orbit radius around the mesh centre.
+    [[nodiscard]] float OrbitRadius() const noexcept { return orbitRadius_; }
     [[nodiscard]] std::span<const nosp::spatial::Triangle> Triangles() const noexcept {
         return triangles_;
     }
@@ -293,6 +307,7 @@ private:
     std::size_t staticPhaseInferences_ = 0;
     double costSahSameRays_ = 0.0;
     double costRatioSum_ = 0.0;
+    std::array<FrameRecord, kFrameCount> history_{};
     bool refitRan_ = false;
     bool refitNeural_ = false;
     bool cacheHit_ = false;

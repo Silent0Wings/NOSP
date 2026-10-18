@@ -30,7 +30,7 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 | 8 | V-E07 | `examples/spatial_indexing/nosp_ex_split_gallery` | MATCH | 2026-10-17 (owner: "mark this as done") on the redesigned per-camera view | `e07-numbering-and-placeholder`, `e07-no-conclusion-redesign`, `e07-cameras-all-under-mesh`, `e07-ranking-rows-overflow` (fixed); `e07-ties-credited-to-axis`, `e07-free-oriented-contains-axis` (open) |
 | 9 | V-E08 | `examples/training_evaluation/nosp_ex_headroom_audit` | MATCH | 2026-10-17 (owner: "ok mark it done") on the redesigned view | `e08-5000-steps-unwatchable`, `e08-shell-level-history`, `e08-readability-redesign` (fixed); `e08-say-axis-planes`, `panel-text-fitting-table-stale` (open) |
 | 10 | V-E09 | `examples/training_evaluation/nosp_ex_training_replay` | MATCH | 2026-10-17 (owner: "clean work mark as done") on the bound demo run | `e09-*` (8 fixed), `shell-red-repauses-every-step` (shell-wide); `e09-heldout-vs-val-accuracy` (open) |
-| 11 | V-E10 | `examples/neural_runtime/nosp_ex_inference_rebuild` | todo | | |
+| 11 | V-E10 | `examples/neural_runtime/nosp_ex_inference_rebuild` | running | | |
 | 12 | V-E11 | `examples/spatial_indexing/nosp_ex_instance_culling` | todo | | |
 | 13 | V-E12 | `examples/benchmark/nosp_ex_compare_backends` | todo | | |
 | 14 | V-L01 | `examples/camera_rig/nosp_orbit_demo` | todo | | |
@@ -142,3 +142,7 @@ Status legend: `todo` · `running` · `MATCH` · `PARTIAL` · `MISMATCH` · `ski
 - Fixed: `e09-default-run-unbound` (decided + newest-by-timestamp), `e09-red-banner-unfitted`, `e09-levels-wipe-each-other`, `e09-radar-never-shown`, `e09-text-cut`; observation `e09-heldout-vs-val-accuracy` logged. Tests: model 106 / 0, overlay 23003 / 0, `ctest -L examples` 64/64.
 - Owner: the unbound M2 run looked broken (red everywhere, paused at step 0, "no model loaded"). Fixed the shell re-pause (`shell-red-repauses-every-step`), then trained a bound demo run (`e09-bound-demo-run`): all green, 473 / 500 right.
 - Verdict: **MATCH** (owner: "clean work mark as done", 2026-10-17).
+
+### Stage 11: V-E10 inference rebuild
+- Pre-check (2026-10-17): the "unavailable: runtime-inference-replay-runner" badge was stale (the runner was done 2026-10-16). Owner: "do the logical thing" -> E10 wired to the bound runtime model (`e10-stale-unavailable-claim`); finding: the model proposes ~the same split for every camera so the stabilizer keeps the frame-0 tree. Opened `e10-default-model-reproducible`, `model1-single-distance-out-of-range`.
+- Verdict: _pending_ (launched)

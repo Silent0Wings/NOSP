@@ -568,3 +568,12 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - view_depth: −7.16 %;
   - depth plane: 0.43 %.
 - **Reading:** the per-view root axis split (idea 01's model) is the one remaining opportunity on that mesh, now measured against a static SAH as strong as tinybvh.
+
+### 6.32 Idea 18: axis Model 1 on high_depth_complexity (owner decision)
+- **Setup:** `playground/18_axis_split_model1_hdc/` has idea 01's stages and gate unchanged, on the full-size hdc dataset collected with the fixed builder. 1439 s, integrity legitimate.
+- **Verdict: FAIL 3/6.**
+  - Interleaved split **passes on every seed** (pooled η 0.887 / 0.881 / 0.887 ≥ 0.85, cost ratio ≈ 0.953). This is the first split in the project where a model clears the η gate.
+  - cap_holdout fails (0.645 / 0.440 / 0.457). The model doesn't generalize to unseen view regions, and its cost ratio there is mostly worse than the best constant (0.9066).
+- **Caveat:** the summary's oracle / best-constant columns contradict the gated numbers (the model's 0.953 is below the "oracle" 0.966). Entry `idea18-reference-columns`; don't quote that comparison until it's explained.
+- Also closed: `frozen-near-plane-coupling` (one constant; the rebuild changed 0 binaries).
+- **`idea18-reference-columns` explained:** the summary mixes a pooled model cost ratio (0.9529; pooled oracle 0.9469) with mean-of-ratios reference columns (oracle 0.9663, best constant 1.0000). There is no data problem. The best constant equals SAH because it coincides with the SAH tree's own root split. The summary fix lives in `_shared`, so it waits for the next planned shared change.

@@ -1308,74 +1308,139 @@ inline std::size_t HeadroomAuditOverlayRects(const HeadroomAuditLines& lines, co
 }
 
 // ---------------------------------------------------------------------------
-// E10 -- nosp_ex_inference_rebuild: the scripted-path phase bar and the
-// unavailable badge.
+// E10 -- nosp_ex_inference_rebuild: the runtime timeline (redesigned
+// 2026-10-17).
 // ---------------------------------------------------------------------------
+// The owner: "not visually clear, doesn't allow me to draw the conclusion from
+// just looking at it". The per-frame chips changed every frame, so the PATTERN
+// -- which is the conclusion -- was never on screen. Now ONE panel at the
+// bottom of the scene column shows ALL 36 frames at once and fills in as the
+// camera moves:
+//   * a phase header (static | slow orbit | fast orbit | jitter | revisit |
+//     teleport) over 36 frame columns;
+//   * five event rows -- camera moved enough (gate), answer from cache,
+//     network asked, tree rebuilt, tree kept -- one cell per frame;
+//   * a cost strip: per frame, the live tree's cost vs SAH on the same rays as
+//     a bar from the 1.0 line (down = cheaper, up = dearer);
+//   * two verdict lines in words (running, then the final one).
+// Each row, the header and the strip are ONE child box; the view draws the
+// cells inside them at the columns of `InferenceRebuildTimeline`. The model
+// badge stays in the top band.
 
-/// The phase bar's fitted text lines plus the badged reason the stage is
-/// blocked. Every string here is ALREADY fitted to the width of the box it is
-/// declared inside, and the view hands the same `string_view` to `DrawText`.
+inline constexpr std::size_t kInferenceRebuildRows = 5;   ///< gate, cache, network, rebuilt, kept
+inline constexpr std::size_t kInferenceRebuildPhases = 6;
+inline constexpr std::size_t kInferenceRebuildFrames = 36;
+
+/// Every line of one E10 frame, ALREADY fitted to the box it is declared in.
 struct InferenceRebuildLines {
-    std::string_view caption{}; ///< the six scripted phases, font 13
-    std::string_view frame{};   ///< the per-frame counters, font 14
-    std::string_view badge{};   ///< "unavailable: <entry> (no bound Model 1 ONNX)", font 14
+    std::string_view title{};                                            ///< font 14
+    std::string_view legend{};                                           ///< font 12
+    std::array<std::string_view, kInferenceRebuildRows> rowLabels{};     ///< font 12, fitted to the label column
+    std::array<std::string_view, kInferenceRebuildPhases> phaseNames{};  ///< font 11, fitted to the phase width
+    std::string_view plotLabel{};                                        ///< font 12, fitted to the label column
+    std::string_view plotLabel2{};                                       ///< font 11, the strip's legend
+    std::string_view verdict{};                                          ///< font 13
+    std::string_view verdict2{};                                         ///< font 13
+    std::string_view badge{};                                            ///< font 14
 };
 
-/// Rect names this view declares, in the order they are written.
 namespace inference_rebuild_overlay {
-inline constexpr std::string_view kPhaseBar = "e10.phase-bar";
-inline constexpr std::string_view kPhaseCaption = "e10.phase-caption";
-inline constexpr std::string_view kPhaseFrame = "e10.phase-frame";
-inline constexpr std::string_view kUnavailable = "e10.unavailable";
-inline constexpr std::string_view kUnavailableText = "e10.unavailable-text";
+inline constexpr std::string_view kPanel = "e10.panel";
+inline constexpr std::string_view kTitle = "e10.title";
+inline constexpr std::string_view kLegend = "e10.legend";
+inline constexpr std::string_view kHeader = "e10.phases";
+inline constexpr std::string_view kRowNames[kInferenceRebuildRows] = {
+    "e10.row.gate", "e10.row.cache", "e10.row.network", "e10.row.rebuilt", "e10.row.kept",
+};
+inline constexpr std::string_view kPlot = "e10.cost-strip";
+inline constexpr std::string_view kPlotLabel = "e10.cost-strip.label";
+inline constexpr std::string_view kPlotLegend = "e10.cost-strip.legend";
+inline constexpr std::string_view kVerdict = "e10.verdict";
+inline constexpr std::string_view kVerdict2 = "e10.verdict2";
+inline constexpr std::string_view kBadge = "e10.badge";
+inline constexpr std::string_view kBadgeText = "e10.badge-text";
 } // namespace inference_rebuild_overlay
 
-/// Declare every E10 overlay rect for the current frame: ONE compound phase-bar
-/// box holding its caption and its frame line, plus the unavailable badge.
-///
-/// The bar is a compound row, so its box has to be tall enough for all three of
-/// its rows, and they are laid out from the box top: caption at +0 (font 13 ->
-/// 17 px), the six segment cells at +18 (12 px, carved out of the box by the
-/// view) and the frame line at +30 (font 14 -> 18 px) -- 48 px of the 52 px box.
-/// The old view drew the caption at `barTop - 18`, i.e. 18 px ABOVE the box it
-/// declared, and the segment strip 4 px BELOW it, so the collision test was
-/// checking one row of pixels while the screen showed a different one. Both text
-/// lines are children of the bar box: if either is ever drawn unfitted, its
-/// measured extent leaves the box and the containment check fails.
-///
-/// The six cells need no rect of their own: they are a fixed division of the
-/// segment row, which the view derives from the declared box (offsets inside a
-/// declared rect), exactly as it derives them today.
-inline std::size_t InferenceRebuildOverlayRects(bool badgeShown,
-                                                const InferenceRebuildLines& lines,
-                                                const HudLayout& layout,
+/// Where every part of the E10 panel goes: ONE function for the declaration
+/// and for the view's drawing and fitting.
+struct InferenceRebuildTimelineGeometry {
+    Rect panel{};
+    float textX = 0.0f;
+    float textW = 0.0f;
+    float titleY = 0.0f;
+    float legendY = 0.0f;
+    float labelW = 0.0f;   ///< the row-label column
+    float gridX = 0.0f;    ///< x of frame column 0
+    float cellW = 0.0f;    ///< width of one frame column
+    Rect header{};
+    std::array<Rect, kInferenceRebuildRows> rows{};
+    Rect plot{};
+    float plotLabelY = 0.0f;  ///< the strip's label, in the label column left of the bars
+    float plotLegendY = 0.0f; ///< its second line
+    float verdictY = 0.0f;
+    float verdict2Y = 0.0f;
+};
+
+[[nodiscard]] inline InferenceRebuildTimelineGeometry InferenceRebuildTimeline(const HudLayout& layout) noexcept {
+    constexpr float kPad = 10.0f;
+    constexpr float kRow = 15.0f;
+    constexpr float kPlotH = 56.0f;
+    InferenceRebuildTimelineGeometry g{};
+    const Rect scene = Inset(layout.sceneRect, 8.0f);
+    const float w = std::min(scene.w, 720.0f);
+    const float h = 8.0f + 20.0f + 16.0f + 4.0f + 16.0f + kRow * static_cast<float>(kInferenceRebuildRows) + 6.0f +
+                    kPlotH + 6.0f + 18.0f + 18.0f + 8.0f;
+    g.panel = ClampInto(Rect{ scene.x, scene.y + scene.h - h, w, h }, scene);
+    g.textX = g.panel.x + kPad;
+    g.textW = std::max(0.0f, g.panel.w - 2.0f * kPad);
+    g.titleY = g.panel.y + 8.0f;
+    g.legendY = g.titleY + 20.0f;
+    g.labelW = std::min(130.0f, g.textW * 0.35f);
+    g.gridX = g.textX + g.labelW;
+    g.cellW = std::max(0.0f, (g.textW - g.labelW) / static_cast<float>(kInferenceRebuildFrames));
+    const float gridW = g.cellW * static_cast<float>(kInferenceRebuildFrames);
+    const float headerY = g.legendY + 16.0f + 4.0f;
+    g.header = Rect{ g.gridX, headerY, gridW, 16.0f };
+    for (std::size_t r = 0; r < kInferenceRebuildRows; ++r) {
+        g.rows[r] = Rect{ g.textX, headerY + 16.0f + kRow * static_cast<float>(r), g.labelW + gridW, kRow };
+    }
+    // The strip's box holds the bars only; its two labels sit in the label
+    // column to its left (declared as text, so the two never overlap).
+    g.plot = Rect{ g.gridX, headerY + 16.0f + kRow * static_cast<float>(kInferenceRebuildRows) + 6.0f, gridW,
+                   kPlotH };
+    g.plotLabelY = g.plot.y + 2.0f;
+    g.plotLegendY = g.plot.y + 20.0f;
+    g.verdictY = g.plot.y + kPlotH + 6.0f;
+    g.verdict2Y = g.verdictY + 18.0f;
+    return g;
+}
+
+/// Every rect E10 declares: panel, title, legend, phase header, 5 rows, the
+/// cost strip, 2 verdict lines and the badge (box + text).
+inline constexpr std::size_t kInferenceRebuildOverlayCount = 1 + 2 + 1 + kInferenceRebuildRows + 3 + 2 + 2;
+static_assert(kInferenceRebuildOverlayCount <= kExampleOverlayCapacity);
+
+inline std::size_t InferenceRebuildOverlayRects(const InferenceRebuildLines& lines, const HudLayout& layout,
                                                 std::span<NamedRect> out) noexcept {
     using namespace inference_rebuild_overlay;
     RectSink s{out};
+    const InferenceRebuildTimelineGeometry g = InferenceRebuildTimeline(layout);
+    s.box(kPanel, g.panel);
+    s.text(kTitle, kPanel, g.textX, g.titleY, lines.title, 14);
+    s.text(kLegend, kPanel, g.textX, g.legendY, lines.legend, 12);
+    s.child(kHeader, kPanel, g.header);
+    for (std::size_t r = 0; r < kInferenceRebuildRows; ++r) s.child(kRowNames[r], kPanel, g.rows[r]);
+    s.child(kPlot, kPanel, g.plot);
+    s.text(kPlotLabel, kPanel, g.textX, g.plotLabelY, lines.plotLabel, 12);
+    s.text(kPlotLegend, kPanel, g.textX, g.plotLegendY, lines.plotLabel2, 11);
+    s.text(kVerdict, kPanel, g.textX, g.verdictY, lines.verdict, 13);
+    s.text(kVerdict2, kPanel, g.textX, g.verdict2Y, lines.verdict2, 13);
 
-    const Rect slot = Inset(layout.bottomRight, 4.0f);
-    const Rect bar =
-        s.box(kPhaseBar, ClampInto(Rect{ slot.x, slot.y + slot.h - 52.0f, slot.w, 52.0f }, slot));
-    s.text(kPhaseCaption, kPhaseBar, bar.x, bar.y, lines.caption, 13);
-    // The frame line starts where the segment row ends (strip + its 12 px), so
-    // caption, strip and frame line tile the box without touching: 0..17,
-    // 18..30 and 30..48. Touching edges are disjoint to the open-interval test.
-    s.text(kPhaseFrame, kPhaseBar, bar.x, bar.y + 30.0f, lines.frame, 14);
-
-    if (badgeShown) {
-        // One line naming the blocked dependency, at the right end of the top
-        // band so it never reaches the shell's own text on the left. The badge
-        // width comes from the frozen `TextWidthUpperBound`; the view fits the
-        // text to `badge.w - 16` and draws the badge box itself, so the drawn
-        // box is this one (it used to be built from `MeasureText` at a
-        // different x).
-        const float w = BadgeWidth(lines.badge, 14, std::max(0.0f, layout.topBand.w - 8.0f));
-        const Rect badge =
-            s.box(kUnavailable, Rect{ layout.topBand.x + layout.topBand.w - w - 4.0f,
-                                      layout.topBand.y, w, 22.0f });
-        s.text(kUnavailableText, kUnavailable, badge.x + 8.0f, badge.y + 2.0f, lines.badge, 14);
-    }
-
+    // The model badge: which model drives the loop, or why none does. Right end
+    // of the top band so it never reaches the shell's text on the left.
+    const float w = BadgeWidth(lines.badge, 14, std::max(0.0f, layout.topBand.w - 8.0f));
+    const Rect badge = s.box(kBadge, Rect{ layout.topBand.x + layout.topBand.w - w - 4.0f, layout.topBand.y, w, 22.0f });
+    s.text(kBadgeText, kBadge, badge.x + 8.0f, badge.y + 2.0f, lines.badge, 14);
     return s.count();
 }
 

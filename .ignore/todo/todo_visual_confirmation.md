@@ -168,13 +168,12 @@ Build state (2026-10-16): 31/31 built. The loop is driven from [visual_confirmat
 - [ ] **V-E10 inference & rebuild loop**: `build/examples/neural_runtime/nosp_ex_inference_rebuild.exe`
   - **Source:** [InferenceRebuildExample.cpp](file:///c:/Users/silent/Github/NOSP-/src/examples/neural_runtime/InferenceRebuildExample.cpp) · levels `per-frame` / `per-phase`
   - **Confirms:** E10, `dynamic-partition-controller`, `cache-interpolation-and-hysteresis`
-  - **Expect (from code):**
-    1. The bunny `(150,172,205)`, the scene box, and the real SAH tree's node boxes in green, which change only when a rebuild happens (`:115-145`).
-    2. The scripted camera: a blue frustum, a faint cyan ray fan and a yellow look line. The eye sphere is **orange-red when the refit gate fired** and green otherwise (`:150-156`).
-    3. A phase bar captioned `scripted path: static | slow orbit | fast orbit | jitter | revisit | teleport` with a frame line (`:74`, `:240-264`).
-    4. A bottom-right badge `unavailable: runtime-inference-replay-runner (no bound Model 1 ONNX)` (`:211`, `:270-279`).
-    5. **No** axis/offset gizmo, prediction overlay or neural tree is drawn (`:158-160`).
-  - **Gap vs task:** the neural half of E10 cannot be judged until a bound ONNX lands.
+  - **Expect (rewritten 2026-10-17, E10 wired to the bound Model 1, see `e10-stale-unavailable-claim`):**
+    1. Green badge `bound Model 1: model1_bunny.onnx (dataset 6fd9d151...)` (with `--no-model`: red `no model: ...`).
+    2. The bunny, its tree boxes, the scripted camera (dot + frustum) orbiting it; the yellow plane = the live tree's root split (X @ 0.325); a faint magenta plane when the model proposed a split the stabilizer refused.
+    3. The chain panel per frame: chips gate / cache / inference / stabilizer / rebuild lit when they ran (stabilizer orange = kept the tree); a sentence (`held: ...`, `model proposed X @ 0.356 -> kept the tree X @ 0.325 (too close)`, `cache returned ...`); `this view: tree / SAH = ... (cheaper|dearer by ...%)   mean so far ...`.
+    4. Expected over the 36 frames: 1 rebuild (frame 1), 15 inferences, 2 cache hits (revisit), 16 kept; mean tree/SAH ~1.018.
+    5. Invariants 13: 12 ok + 1 n/a (revisit check outside the revisit phase).
   - **Verdict:** _pending_
 
 - [ ] **V-E11 culling stand-in**: `build/examples/spatial_indexing/nosp_ex_instance_culling.exe`

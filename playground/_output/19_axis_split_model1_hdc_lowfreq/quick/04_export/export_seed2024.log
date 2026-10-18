@@ -1,0 +1,21 @@
+config : C:\Users\silent\Github\NOSP-\playground\19_axis_split_model1_hdc_lowfreq\configs\model1_generalizer.yaml
+dataset: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds
+  schema v2, 240 records, crc32=0x8903d491, sha256=5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d
+  norm: center=[-0.016767, 0.110168, -0.001515] radius=2.997645
+model : model_from_config(model1_generalizer.yaml)
+[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\quick\03_train\interleaved\model1_generalizer_20261018-032740
+[interleaved] acceptance: passed=False axis_acc=0.5 offset_mae=0.19600770870844522
+[interleaved] monitor: value=2.249688148498535 mode=min epoch=3
+  offsets in [0,1]: OK (min=0.310675, max=0.584276)
+[interleaved] wrote 24 rows -> C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\quick\04_export\seed2024\m2_predictions_interleaved.csv
+[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\quick\03_train\cap_holdout\model1_cost_aware_20261018-032745_2
+[cap_holdout] acceptance: passed=False axis_acc=0.43333333333333335 offset_mae=0.2200479030609131
+[cap_holdout] monitor: value=1.0605435144333613 mode=min epoch=1
+  offsets in [0,1]: OK (min=0.315603, max=0.702447)
+[cap_holdout] wrote 30 rows -> C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\quick\04_export\seed2024\m2_predictions_cap_holdout.csv
+
+SUMMARY
+  interleaved  rows=24 (test split n=24) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\quick\04_export\seed2024\m2_predictions_interleaved.csv
+               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\quick\03_train\interleaved\model1_generalizer_20261018-032740
+  cap_holdout  rows=30 (test split n=30) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\quick\04_export\seed2024\m2_predictions_cap_holdout.csv
+               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\quick\03_train\cap_holdout\model1_cost_aware_20261018-032745_2
