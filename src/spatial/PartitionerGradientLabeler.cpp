@@ -202,12 +202,27 @@ void PartitionerGradientLabeler::MakeFrame(const Camera3D& camera, LayoutFrame& 
     out.nearT = 0.0f;
     out.farT = 1e30f;
 
-    // View-depth range the mesh can occupy: its bounding sphere's entry and exit
-    // along the forward axis, clamped to the frustum's own near/far distances.
+    // View-depth range the mesh can occupy along the forward axis, clamped to the
+    // frustum's own near/far distances: the bounding sphere's entry and exit
+    // (default), or the exact vertex-depth extent (GradientConfig::sliceRange).
     const Vector3 forward = NormalizeOr(Sub(camera.target, camera.position), Vector3{ 0.0f, 0.0f, -1.0f });
-    const float centerDepth = Dot(Sub(sceneCenter_, camera.position), forward);
-    out.sliceNear = std::max(centerDepth - sceneRadius_, gcfg_.nearDist);
-    out.sliceFar = std::min(centerDepth + sceneRadius_, gcfg_.farDist);
+    if (gcfg_.sliceRange == GradientConfig::SliceRange::Exact && !triangles_.empty()) {
+        float lo = std::numeric_limits<float>::infinity();
+        float hi = -std::numeric_limits<float>::infinity();
+        for (const Triangle& tri : triangles_) {
+            for (const Vector3& v : { tri.v0, tri.v1, tri.v2 }) {
+                const float depth = Dot(Sub(v, camera.position), forward);
+                lo = std::min(lo, depth);
+                hi = std::max(hi, depth);
+            }
+        }
+        out.sliceNear = std::max(lo, gcfg_.nearDist);
+        out.sliceFar = std::min(hi, gcfg_.farDist);
+    } else {
+        const float centerDepth = Dot(Sub(sceneCenter_, camera.position), forward);
+        out.sliceNear = std::max(centerDepth - sceneRadius_, gcfg_.nearDist);
+        out.sliceFar = std::min(centerDepth + sceneRadius_, gcfg_.farDist);
+    }
     if (out.sliceFar < out.sliceNear) out.sliceFar = out.sliceNear; // mesh not in depth range
     out.sceneRadius = sceneRadius_;
 }

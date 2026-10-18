@@ -1,0 +1,21 @@
+{
+  "fingerprint": "3a3b9f68c0e6e6da",
+  "stages": {
+    "layout_tests": {
+      "outputs": {
+        "layout_tests_summary": "frustum_cell_layout: 444400 checks, 0 failures"
+      },
+      "seconds": 18.3,
+      "metrics": {},
+      "code_sha256": "c188693a053780030df34b56bd574d8491e62c7db8ca8c6d0d229c49372093d1",
+      "finished_utc": "2026-10-18T18:18:37+00:00",
+      "binaries": [
+        {
+          "path": "build/tests/nosp_frustum_cell_layout_tests.exe",
+          "sha256": "4923bce8306b4580c1572e1027715de6d5873c55316c377c1580ff29ef7b94f3",
+          "stage": "layout_tests"
+        }
+      ]
+    }
+  }
+}

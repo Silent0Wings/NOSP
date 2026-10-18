@@ -281,6 +281,17 @@ struct Options {
             std::string value;
             if (!next(value)) return false;
             options.config.seed = std::stoull(value);
+        } else if (arg == "--slice-range") {
+            std::string value;
+            if (!next(value)) return false;
+            if (value == "sphere") {
+                options.config.sliceRange = GradientConfig::SliceRange::Sphere;
+            } else if (value == "exact") {
+                options.config.sliceRange = GradientConfig::SliceRange::Exact;
+            } else {
+                std::cerr << "--slice-range must be sphere or exact, got '" << value << "'\n";
+                return false;
+            }
         } else if (arg == "-h" || arg == "--help") {
             std::cout
                 << "nosp_partitioner_gradient — partitioner-gradient dataset + Gate 1 tournament\n\n"
@@ -296,6 +307,7 @@ struct Options {
                 << "  --look-offsets a,b                                  look-direction offsets in degrees\n"
                 << "  --look-azimuths N                                   azimuths per non-zero look offset\n"
                 << "  --seed N                                            framework relaxation seed\n"
+                << "  --slice-range <sphere|exact>                        frustum-cell depth range (default sphere)\n"
                 << "  --smoke                                             tiny collection (wiring check)\n"
                 << "  --tournament DIR [DIR ...]                          run Gate 1 over collected dirs\n"
                 << "  --baseline DIR                                      tournament: whole-view collection over the\n"
@@ -717,6 +729,8 @@ struct Options {
         }
         manifest << "],\n  \"lookAzimuths\": " << config.lookAzimuths << ",\n";
         manifest << "  \"seed\": " << config.seed << ",\n";
+        manifest << "  \"sliceRange\": \""
+                 << (config.sliceRange == GradientConfig::SliceRange::Exact ? "exact" : "sphere") << "\",\n";
         manifest << "  \"weights\": {\"ct\": " << config.ct << ", \"ci\": " << config.ci
                  << ", \"cn\": " << config.cn << ", \"co\": " << config.co << "},\n";
         manifest << "  \"mesh\": \"" << JsonEscape(loaded.path) << "\",\n";
