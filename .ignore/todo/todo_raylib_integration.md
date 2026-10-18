@@ -474,3 +474,7 @@ Open items discovered during the investigation (the four below are cross-cutting
 - `frozen-near-plane-coupling`
 - `integrity-relink-not-flagged-observation`
 - `unexplained-tool-relinks`
+
+## Path segment swap scheduler (2026-10-18): mirror of `todo.md` section N
+
+- [ ] 🆕 **path-segment-swap-scheduler** (runtime part): `nosp::neural::SwapScheduler`: one resident + one staging `FlatBVH` slot reserved to the largest bucket tree, Model 5 inference and tree prefetch on a worker thread, slot swap at a frame boundary, late loads counted as stall frames, `Update` noexcept and allocation-free; `nosp_runtime_replay --predictor swap --bucket FILE --poses FILE` (Difficulty: Hard, Effort: Medium — `include/nosp/neural/SwapScheduler.hpp`, `src/neural/SwapScheduler.cpp`, `src/tools/RuntimeReplay.cpp`, `tests/neural/test_swap_scheduler.cpp`) — plan: [`.ignore/implementation/plan_path_segment_swap_scheduler.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_path_segment_swap_scheduler.md) (Stage 2, Item 7)

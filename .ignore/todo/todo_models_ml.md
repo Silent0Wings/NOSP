@@ -463,3 +463,7 @@
 - `idea01-prediction-provenance`
 - `hier-datagen-regen-slowdown`
 - `idea17-grid-lookup-scoring` (sub-task of playground-issue-idea-17)
+
+## Path segment swap scheduler (2026-10-18): mirror of `todo.md` section N
+
+- [ ] 🆕 **path-segment-swap-scheduler** (model part): Model 5 predicts the next swap event `(Δ = n_y − n_x or none within H = 8, k_to ∈ 5 cached trees)` from pose, velocity, arc position and the active tree; expected-regret loss from the DP regret table + 0.1 CE; 3 seeds; separate R1 (same path, half-frame held-out) and R2 (perturbed runs, held-out seeds) models; ablations no-arc / no-active-tree / no-velocity; ONNX export with parity ≤ 1e-5. **Trains only if Gate 1 passes** (Difficulty: Hard, Effort: Medium — `tools/training/nosp_train/model5_swap_scheduler.py`, `tools/training/train_model5.py`, `tools/training/export_model5_onnx.py`, `tools/training/tests/test_model5.py`) — plan: [`.ignore/implementation/plan_path_segment_swap_scheduler.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_path_segment_swap_scheduler.md) (Stage 2, Item 6)

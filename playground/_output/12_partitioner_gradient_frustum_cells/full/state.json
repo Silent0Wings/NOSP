@@ -5,89 +5,17 @@
       "outputs": {
         "layout_tests_summary": "frustum_cell_layout: 444400 checks, 0 failures"
       },
-      "seconds": 34.7,
+      "seconds": 27.9,
       "metrics": {},
       "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-      "finished_utc": "2026-10-18T13:48:52+00:00",
+      "finished_utc": "2026-10-18T19:36:11+00:00",
       "binaries": [
         {
           "path": "build/tests/nosp_frustum_cell_layout_tests.exe",
-          "sha256": "573840b59d0ffffd5f36a0f6f0841bc9de55dfe4451d4762f78b69160c0abb61",
+          "sha256": "4923bce8306b4580c1572e1027715de6d5873c55316c377c1580ff29ef7b94f3",
           "stage": "layout_tests"
         }
       ]
-    },
-    "collect": {
-      "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect",
-        "baseline_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\baseline_whole-view",
-        "config_dirs": {
-          "C_T2_S2_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S2_uniform",
-          "C_T2_S2_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S2_log",
-          "C_T2_S3_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S3_uniform",
-          "C_T2_S3_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S3_log",
-          "C_T2_S4_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S4_uniform",
-          "C_T2_S4_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S4_log",
-          "C_T4_S2_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S2_uniform",
-          "C_T4_S2_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S2_log",
-          "C_T4_S3_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S3_uniform",
-          "C_T4_S3_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S3_log",
-          "C_T4_S4_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S4_uniform",
-          "C_T4_S4_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S4_log"
-        }
-      },
-      "seconds": 4070.7,
-      "metrics": {},
-      "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-      "finished_utc": "2026-10-18T14:56:43+00:00",
-      "binaries": [
-        {
-          "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "5faf2a9231c0eff9c16f625fd155928ab6c67a23a823f94dbe46cf85d134f478",
-          "stage": "collect"
-        }
-      ]
-    },
-    "tournament": {
-      "outputs": {
-        "tournament_json": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\03_tournament\\tournament.json",
-        "tournament_md": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\03_tournament\\tournament.md"
-      },
-      "seconds": 15.0,
-      "metrics": {},
-      "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-      "finished_utc": "2026-10-18T14:56:58+00:00",
-      "binaries": [
-        {
-          "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "5faf2a9231c0eff9c16f625fd155928ab6c67a23a823f94dbe46cf85d134f478",
-          "stage": "tournament"
-        }
-      ]
-    },
-    "gate1_decision": {
-      "outputs": {
-        "_decision": {
-          "verdict": "FAIL",
-          "passed": 0,
-          "total": 24,
-          "report": "04_gate1_decision/gate1_summary.md",
-          "detail": "at least 1 configuration x workload must satisfy bestLevelNetGainPct >= 1: 0/24 pass; rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -14.00% (best level -8.20%); W_cull: C_T2_S2_log pooled -77.16% (best level -45.06%)"
-        }
-      },
-      "seconds": 3.3,
-      "metrics": {
-        "bestPooledNetGainPct_W_ray": -14.0011,
-        "bestLevelNetGainPct_W_ray": -8.1956,
-        "bestPooledNetGainPct_W_cull": -77.1615,
-        "bestLevelNetGainPct_W_cull": -45.0626,
-        "rowsComplete": 24,
-        "rowsExpected": 24,
-        "unionMissingTotal": 0
-      },
-      "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-      "finished_utc": "2026-10-18T14:57:01+00:00",
-      "binaries": []
     }
   }
 }
