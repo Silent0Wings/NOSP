@@ -58,6 +58,12 @@ def layout_tests(ctx: Context):
            log=ctx.stage_dir / "layout_tests.log")
 
     text = report.read_text(encoding="utf-8")
+    # The child script picks and runs the suite binary itself, so fc.run cannot see it:
+    # record the one its report names (integrity-ledger-bypass-09-11).
+    binary_match = re.search(r"- binary: `([^`]+)`", text)
+    if not binary_match:
+        raise fc.StepFailed("layout_tests report names no binary")
+    fc._record_binary(binary_match.group(1))
     checks_match = re.search(r"- checks: (-?\d+)", text)
     failures_match = re.search(r"- failures: (-?\d+)", text)
     checks = int(checks_match.group(1)) if checks_match else -1

@@ -62,7 +62,8 @@ if(TARGET nosp_example_framework AND NOSP_BUILD_TESTS)
     _nosp_hud_add_test(nosp_font_calibration_tests font_calibration
         "${_nosp_hud_tests}/test_font_calibration.cpp")
     if(TARGET nosp_font_calibration_tests)
-        set_tests_properties(font_calibration PROPERTIES LABELS "smoke")
+        # gui: the test calls InitWindow(64, 64) to measure the default font.
+        set_tests_properties(font_calibration PROPERTIES LABELS "smoke;gui")
     endif()
 
     _nosp_hud_add_test(nosp_panel_text_fitting_tests panel_text_fitting

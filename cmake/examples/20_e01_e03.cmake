@@ -131,7 +131,7 @@ if(TARGET nosp_example_framework
             )
             set_tests_properties(hud_scale_tour_nosp_ex_fibonacci_orbit PROPERTIES
                 TIMEOUT 180
-                LABELS "smoke;examples"
+                LABELS "smoke;examples;gui"
                 PASS_REGULAR_EXPRESSION "SMOKE OK"
                 FAIL_REGULAR_EXPRESSION "HUD matrix leak"
             )

@@ -1,6 +1,6 @@
-collected 384 poses x 8 cell(s) x 6 slot(s); both workloads counted; 37.0567 s
+collected 384 poses x 8 cell(s) x 6 slot(s); both workloads counted; 51.7928 s
 bucket: 6 slots, 518112 bytes; 8 entrant(s) excluded with a reason (see bucket_table.json)
-collected 384 poses x 23 cell(s) x 6 slot(s); both workloads counted; 56.1884 s
+collected 384 poses x 23 cell(s) x 6 slot(s); both workloads counted; 66.6989 s
 bucket: 6 slots, 518112 bytes; 8 entrant(s) excluded with a reason (see bucket_table.json)
-collected 384 poses x 45 cell(s) x 6 slot(s); both workloads counted; 85.9993 s
+collected 384 poses x 45 cell(s) x 6 slot(s); both workloads counted; 97.9659 s
 bucket: 6 slots, 518112 bytes; 8 entrant(s) excluded with a reason (see bucket_table.json)

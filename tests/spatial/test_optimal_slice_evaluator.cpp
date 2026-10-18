@@ -783,7 +783,18 @@ void TestArgminFlipRate() {
 struct JitterFamilyStats {
     std::vector<double> regret, regretNonTie, rho, rhoNonTie;
     std::size_t pairs = 0, nonTie = 0, flips = 0, flipsNonTie = 0, flips2 = 0, noHeadroom = 0;
+    // Winner's curse (oracle-integrity `winners-curse-heldout-rays`): the seed-0
+    // winner's gain over SAH on the rays it was SELECTED on vs on fresh seed-s
+    // rays, pooled over pairs so near-zero per-view headroom cannot dominate.
+    double sahIn = 0.0, winIn = 0.0, sahOut = 0.0, winOut = 0.0;
 };
+
+void AccumulateCurse(JitterFamilyStats& st, double sah0, double win0, double sahS, double winS) {
+    st.sahIn += sah0;
+    st.winIn += win0;
+    st.sahOut += sahS;
+    st.winOut += winS;
+}
 
 double Percentile(std::vector<double> v, double q) {
     if (v.empty()) return std::numeric_limits<double>::quiet_NaN();
@@ -848,6 +859,13 @@ void PrintFamily(const char* set, const char* family, const JitterFamilyStats& s
     const double flipNT = st.nonTie ? 100.0 * double(st.flipsNonTie) / double(st.nonTie) : 0.0;
     std::printf("jitter[%s/%s] pairs=%zu nonTie=%zu flips=%.1f%% nonTieFlips=%.1f%% flips>=2steps=%zu noHeadroom=%zu\n",
                 set, family, st.pairs, st.nonTie, flipAll, flipNT, st.flips2, st.noHeadroom);
+    if (st.sahIn > 0.0 && st.sahOut > 0.0) {
+        const double in = 100.0 * (st.sahIn - st.winIn) / st.sahIn;
+        const double out = 100.0 * (st.sahOut - st.winOut) / st.sahOut;
+        std::printf("jitter[%s/%s] winners-curse (pooled over %zu pairs): seed-0 winner's gain over SAH "
+                    "in-sample %.4f%% vs held-out %.4f%% (optimism %.4f pp)\n",
+                    set, family, st.pairs, in, out, in - out);
+    }
     std::printf("jitter[%s/%s] regret%% all: mean=%.4f p95=%.4f max=%.4f | nonTie: mean=%.4f p95=%.4f max=%.4f\n",
                 set, family, 100.0 * Mean(st.regret), 100.0 * Percentile(st.regret, 0.95),
                 100.0 * Percentile(st.regret, 1.0), 100.0 * Mean(st.regretNonTie),
@@ -926,6 +944,7 @@ void RunJitterStudy(const char* set, const std::vector<Triangle>& tris, const Bo
                     const bool flip2 = rs.bestSplit.axis != r0.bestSplit.axis || std::abs(stepS - step0) >= 2;
                     AccumulatePair(axisStats, c0.composite, cs.composite, rs.sahCost, flip, flip2,
                                    !r0.nearTie && !rs.nearTie);
+                    AccumulateCurse(axisStats, r0.sahCost, r0.bestSplit.cost, rs.sahCost, c0.composite);
                 }
             }
             if (r0.viewDepthValid && rs.viewDepthValid) {
@@ -938,6 +957,7 @@ void RunJitterStudy(const char* set, const std::vector<Triangle>& tris, const Bo
                     const int d = static_cast<int>(rs.viewDepthBestIndex) - static_cast<int>(r0.viewDepthBestIndex);
                     AccumulatePair(depthStats, c0.composite, cs.composite, rs.sahCost, d != 0, std::abs(d) >= 2,
                                    !r0DepthTie && !DepthNearTie(rs));
+                    AccumulateCurse(depthStats, r0.sahCost, r0.viewDepthBestCost, rs.sahCost, c0.composite);
                 }
             }
         }

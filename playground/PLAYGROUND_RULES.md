@@ -173,3 +173,10 @@ reports per idea, each check OK / BROKEN / REVIEW / N/A with file:line evidence:
   as `UNTRUSTED (...)`; its exit code is 1 while any idea is BROKEN.
 - A verdict written before 2026-10-10 has no provenance and is BROKEN ("cannot
   verify") until the flow is re-run.
+- Every executable a flow runs is a verdict input, and that includes CTest
+  executables. Ideas 11 and 12 run `nosp_mesh_chunk_layout_tests` and
+  `nosp_frustum_cell_layout_tests` as stages. Adding a test case to either
+  source changes that binary (even a comment shifts the `__LINE__` its checks
+  embed), so the verdict becomes BROKEN until the idea is re-run. Put unrelated
+  tests in another test file. To see which verdicts record a binary, grep
+  `playground/_output/*/full/verdict.json` for its name.

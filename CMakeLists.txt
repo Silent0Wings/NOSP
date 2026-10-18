@@ -1777,8 +1777,9 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
             COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:nosp_neural_index_demo> -DMODE=report
                     -P ${CMAKE_SOURCE_DIR}/cmake/scripts/neural_index_demo_check.cmake
         )
+        # gui: both modes draw real frames in a window (--bench-frames / --smoke).
         set_tests_properties(neural_index_demo_bench_smoke PROPERTIES
-            LABELS "bench;smoke"
+            LABELS "bench;smoke;gui"
             TIMEOUT 60
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         )
@@ -1790,7 +1791,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
                     -P ${CMAKE_SOURCE_DIR}/cmake/scripts/neural_index_demo_check.cmake
         )
         set_tests_properties(neural_index_demo_bench_shot_parity PROPERTIES
-            LABELS "bench;smoke"
+            LABELS "bench;smoke;gui"
             TIMEOUT 120
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         )
@@ -1812,6 +1813,11 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/TinyBVHDemo.cpp")
             src/spatial/BruteForceIndex.cpp
             src/spatial/PartitionConfigSchema.cpp
     )
+    # Not gui: TinyBVHDemo.cpp skips InitWindow when --smoke is given, so its smoke
+    # test is headless (the helper labels every smoke test gui).
+    if(NOSP_BUILD_TESTS AND TEST smoke_nosp_tinybvh_demo)
+        set_tests_properties(smoke_nosp_tinybvh_demo PROPERTIES LABELS "smoke;examples")
+    endif()
 endif()
 
 # Continuous SAH vs neural-prediction efficiency ratio (eta) visualizer (Item 2.3)
@@ -2092,7 +2098,7 @@ endif()
 add_test(NAME runtime_replay_visual_smoke
     COMMAND nosp_runtime_replay --baseline-only --path static --frames 30 --rays 16
             --out "${CMAKE_BINARY_DIR}/runtime_replay_visual_smoke" --visual --smoke 20)
-set_tests_properties(runtime_replay_visual_smoke PROPERTIES LABELS "smoke" TIMEOUT 120
+set_tests_properties(runtime_replay_visual_smoke PROPERTIES LABELS "smoke;gui" TIMEOUT 120
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
 # collection-flow-viewer `replay-and-verify-all`: re-evaluate a .nospds from
@@ -2158,9 +2164,10 @@ add_test(NAME split_gallery_export
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/split_gallery_export.cmake")
 add_test(NAME split_gallery_smoke
     COMMAND nosp_split_gallery --dataset "${CMAKE_BINARY_DIR}/cv_fixture.nospds" --pose 3 --smoke 20)
-set_tests_properties(split_gallery_export PROPERTIES FIXTURES_REQUIRED cv_dataset LABELS "smoke"
+# gui: --export-png renders each pose in a window before writing it (SplitGalleryMain.cpp).
+set_tests_properties(split_gallery_export PROPERTIES FIXTURES_REQUIRED cv_dataset LABELS "smoke;gui"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
-set_tests_properties(split_gallery_smoke PROPERTIES FIXTURES_REQUIRED cv_dataset LABELS "smoke"
+set_tests_properties(split_gallery_smoke PROPERTIES FIXTURES_REQUIRED cv_dataset LABELS "smoke;gui"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
 # A real 32-view bunny collection (view_depth camera_to_far sidecar) as the fixture
 # for the viewer's CLI: --verify-all must report every record MATCH (exit 0), and
@@ -2181,7 +2188,7 @@ set_tests_properties(collection_viewer_collect PROPERTIES FIXTURES_REQUIRED cv_c
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 300)
 set_tests_properties(collection_viewer_verify_all PROPERTIES FIXTURES_REQUIRED cv_dataset
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 300)
-set_tests_properties(collection_viewer_smoke PROPERTIES FIXTURES_REQUIRED cv_dataset LABELS "smoke"
+set_tests_properties(collection_viewer_smoke PROPERTIES FIXTURES_REQUIRED cv_dataset LABELS "smoke;gui"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
 
 add_executable(nosp_family_compare

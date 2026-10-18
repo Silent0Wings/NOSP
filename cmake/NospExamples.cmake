@@ -283,9 +283,11 @@ function(nosp_add_example target)
                 COMMAND ${target} --smoke 30
                 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
             )
+            # gui: --smoke opens a raylib window (needs a desktop + OpenGL 3.3), so a
+            # headless runner excludes it with -LE gui (ci-workflow-minimal).
             set_tests_properties(smoke_${target} PROPERTIES
                 TIMEOUT 180
-                LABELS "smoke;examples"
+                LABELS "smoke;examples;gui"
                 PASS_REGULAR_EXPRESSION "SMOKE OK"
             )
         endif()
@@ -313,7 +315,7 @@ function(nosp_add_example target)
             )
             set_tests_properties(hud_scale_${target} PROPERTIES
                 TIMEOUT 180
-                LABELS "smoke;examples"
+                LABELS "smoke;examples;gui"
                 PASS_REGULAR_EXPRESSION "SMOKE OK"
                 FAIL_REGULAR_EXPRESSION "HUD matrix leak"
             )
