@@ -1,0 +1,34 @@
+{
+  "fingerprint": "82eb23fcf7649177",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T10:37:02+00:00",
+      "binaries": []
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\full\\02_audit\\headroom_audit.md",
+        "learnable": true
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "audit_oracle_gain_vs_const_pct": 3.3488
+      },
+      "code_sha256": "6317bb43a1cc1780122957c807b92d6dafd5df0f310348cf296d85b6f2aa9996",
+      "finished_utc": "2026-10-18T10:37:02+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_headroom_audit.exe",
+          "sha256": "92c9153d014f40894cfe7ef8a7c4ea278356bbd397a83fff830c663db26e7302",
+          "stage": "audit"
+        }
+      ]
+    }
+  }
+}

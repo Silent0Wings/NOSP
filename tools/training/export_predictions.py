@@ -37,6 +37,12 @@ Default checkpoints (chosen by acceptance.json, see notes in the summary):
                   identical to model1_generalizer.yaml: width 128, depth 4,
                   Fourier L=6)
 
+Seed ensembles (idea 24, owner decision 2026-10-18): --run-interleaved / --run-cap
+accept a comma-separated list of run directories. With K > 1 members the axis is
+argmax of the MEAN softmax(axis_logits) over members and the offset is the MEAN
+split_offset; every member is fingerprint-checked like a single run. With one run
+the original single-model path (argmax of the logits) is used unchanged.
+
 Usage:
     python export_predictions.py [--dataset PATH] [--run-interleaved NAME_OR_PATH]
                                  [--run-cap NAME_OR_PATH] [--outdir DIR]
@@ -194,6 +200,28 @@ def load_state_strict_compat(model, arrays: Dict[str, np.ndarray],
               f"loaded trunk+axis+offset strictly, left untrained: {missing}")
 
 
+def check_binding(strategy: str, run_dir: Path, eval_sha: str,
+                  allow_forensics: bool):
+    """dataset-fingerprint-chain: the checkpoint must have been trained on exactly
+    the dataset its predictions will be graded against. -> (binding, train_sha);
+    binding None = refuse to export."""
+    train_sha = training_dataset_sha(run_dir)
+    if train_sha == eval_sha:
+        return "MATCH", train_sha
+    why = ("run manifest records no dataset hash (unbound run)" if train_sha is None
+           else "run was trained on a different dataset")
+    print(f"[{strategy}] FINGERPRINT {'UNBOUND' if train_sha is None else 'MISMATCH'}: {why}",
+          file=sys.stderr)
+    print(f"[{strategy}]   checkpoint : {run_dir}", file=sys.stderr)
+    print(f"[{strategy}]   trained on : {train_sha or '(absent)'}", file=sys.stderr)
+    print(f"[{strategy}]   evaluating : {eval_sha}", file=sys.stderr)
+    if not allow_forensics:
+        print(f"[{strategy}] refusing to export (exit {EXIT_FINGERPRINT_MISMATCH}); "
+              "--allow-unbound-forensics exports a FORENSIC csv instead", file=sys.stderr)
+        return None, train_sha
+    return "FORENSIC", train_sha
+
+
 def acceptance_of(run_dir: Path) -> Dict:
     path = run_dir / "acceptance.json"
     if not path.is_file():
@@ -202,6 +230,24 @@ def acceptance_of(run_dir: Path) -> Dict:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {}
+
+
+def run_probabilities(model, poses: np.ndarray, batch_size: int
+                      ) -> Tuple[np.ndarray, np.ndarray]:
+    """-> (softmax(axis_logits) float64 (N, 3), offset float64 (N,)) on CPU, no_grad."""
+    import torch
+    model.eval()
+    probs, offsets = [], []
+    with torch.no_grad():
+        for start in range(0, len(poses), int(batch_size)):
+            x = torch.from_numpy(np.ascontiguousarray(poses[start:start + batch_size]))
+            axis_logits, split_offset, _depth = model(x)  # SplitResMLP 3-tuple
+            probs.append(torch.softmax(axis_logits.double(), dim=1).cpu().numpy())
+            offsets.append(np.asarray(split_offset.reshape(-1).cpu().numpy(),
+                                      dtype=np.float64))
+    if not probs:
+        raise ValueError("inference got an empty index set")
+    return np.concatenate(probs), np.concatenate(offsets)
 
 
 def run_inference(model, poses: np.ndarray, batch_size: int
@@ -280,43 +326,48 @@ def main(argv: Sequence[str] | None = None) -> int:
             ("cap_holdout", args.run_cap))
     summary = []
     for strategy, run_arg in plan:
-        run_dir = resolve_run(run_arg)
-
-        # dataset-fingerprint-chain: the checkpoint must have been trained on
-        # exactly the dataset its predictions will be graded against.
-        train_sha = training_dataset_sha(run_dir)
-        if train_sha == eval_sha:
-            binding = "MATCH"
-        else:
-            binding = "FORENSIC"
-            why = ("run manifest records no dataset hash (unbound run)" if train_sha is None
-                   else "run was trained on a different dataset")
-            print(f"[{strategy}] FINGERPRINT {'UNBOUND' if train_sha is None else 'MISMATCH'}: {why}",
-                  file=sys.stderr)
-            print(f"[{strategy}]   trained on : {train_sha or '(absent)'}", file=sys.stderr)
-            print(f"[{strategy}]   evaluating : {eval_sha}", file=sys.stderr)
-            if not args.allow_unbound_forensics:
-                print(f"[{strategy}] refusing to export (exit {EXIT_FINGERPRINT_MISMATCH}); "
-                      "--allow-unbound-forensics exports a FORENSIC csv instead", file=sys.stderr)
-                return EXIT_FINGERPRINT_MISMATCH
-
-        arrays, meta = load_best_state(run_dir)
-        # npz layout: CheckpointStore.save stores payload_fn() (= state_dict)
-        # directly, so npz keys ARE the parameter/buffer names; values are
-        # numpy arrays and get converted to tensors with a strict whitelist.
-        load_state_strict_compat(model, arrays, run_dir)
-        print(f"[{strategy}] checkpoint: {run_dir}")
-        acc = acceptance_of(run_dir)
-        if acc:
-            g = acc.get("gates", {})
-            print(f"[{strategy}] acceptance: passed={g.get('passed')} "
-                  f"axis_acc={g.get('axis_accuracy')} offset_mae={g.get('offset_mae')}")
-        if meta.get("monitor_value") is not None:
-            print(f"[{strategy}] monitor: value={meta['monitor_value']} "
-                  f"mode={meta.get('monitor_mode')} epoch={meta.get('epoch')}")
-
+        members = [resolve_run(a.strip()) for a in str(run_arg).split(",") if a.strip()]
+        if not members:
+            raise ValueError(f"[{strategy}] no run directory given")
         test_idx = np.asarray(splits[strategy].test, dtype=np.int64)
-        axes, offsets = run_inference(model, poses[test_idx], args.batch_size)
+        prob_sum = None
+        offset_sum = None
+        bindings, train_shas, ckpt_notes = [], [], []
+        for run_dir in members:
+            binding, train_sha = check_binding(strategy, run_dir, eval_sha,
+                                               args.allow_unbound_forensics)
+            if binding is None:
+                return EXIT_FINGERPRINT_MISMATCH
+            arrays, meta = load_best_state(run_dir)
+            # npz layout: CheckpointStore.save stores payload_fn() (= state_dict)
+            # directly, so npz keys ARE the parameter/buffer names; values are
+            # numpy arrays and get converted to tensors with a strict whitelist.
+            load_state_strict_compat(model, arrays, run_dir)
+            print(f"[{strategy}] checkpoint: {run_dir}")
+            acc = acceptance_of(run_dir)
+            if acc:
+                g = acc.get("gates", {})
+                print(f"[{strategy}] acceptance: passed={g.get('passed')} "
+                      f"axis_acc={g.get('axis_accuracy')} offset_mae={g.get('offset_mae')}")
+            if meta.get("monitor_value") is not None:
+                print(f"[{strategy}] monitor: value={meta['monitor_value']} "
+                      f"mode={meta.get('monitor_mode')} epoch={meta.get('epoch')}")
+            if len(members) == 1:
+                axes, offsets = run_inference(model, poses[test_idx], args.batch_size)
+            else:
+                probs, offs = run_probabilities(model, poses[test_idx], args.batch_size)
+                prob_sum = probs if prob_sum is None else prob_sum + probs
+                offset_sum = offs if offset_sum is None else offset_sum + offs
+            bindings.append(binding)
+            train_shas.append(train_sha or "")
+            ckpt_notes.append(f"{run_dir / 'checkpoints' / 'best.npz'} "
+                              + (f"monitor_value={meta.get('monitor_value')}" if meta else ""))
+        if len(members) > 1:
+            axes = prob_sum.argmax(axis=1).astype(np.int64)
+            offsets = offset_sum / float(len(members))
+        binding = "MATCH" if all(b == "MATCH" for b in bindings) else "FORENSIC"
+        train_sha = train_shas[0] if len(set(train_shas)) == 1 else ";".join(train_shas)
+        run_dir = members[0] if len(members) == 1 else Path(";".join(str(m) for m in members))
 
         out_path = Path(args.outdir) / f"m2_predictions_{strategy}.csv"
         comments = [
@@ -333,13 +384,24 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"cap_threshold={cap} "
             + ("rule=i%10==5" if strategy == "interleaved"
                else "rule=unit_direction_y>cap"),
-            f"checkpoint={run_dir / 'checkpoints' / 'best.npz'} "
-            + (f"monitor_value={meta.get('monitor_value')}" if meta else ""),
-            "columns=viewId,axis,offset "
-            "(HEADERLESS: no column-name row; '#' and blank lines are comments)",
-            "axis=argmax(axis_logits); offset=split_offset head, sigmoid in [0,1]; "
-            "cpp_lookup=axis*51+round(offset*50) clamped to [0,50]",
         ]
+        if len(members) == 1:
+            comments += [
+                f"checkpoint={ckpt_notes[0]}",
+                "columns=viewId,axis,offset "
+                "(HEADERLESS: no column-name row; '#' and blank lines are comments)",
+                "axis=argmax(axis_logits); offset=split_offset head, sigmoid in [0,1]; "
+                "cpp_lookup=axis*51+round(offset*50) clamped to [0,50]",
+            ]
+        else:
+            comments += [f"ensemble_members={len(members)}"]
+            comments += [f"checkpoint[{k}]={note}" for k, note in enumerate(ckpt_notes)]
+            comments += [
+                "columns=viewId,axis,offset "
+                "(HEADERLESS: no column-name row; '#' and blank lines are comments)",
+                "axis=argmax(mean over members of softmax(axis_logits)); offset=mean over members "
+                "of split_offset, in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]",
+            ]
         rows = write_csv(out_path, view_ids_all[test_idx], axes, offsets, comments)
         summary.append((strategy, run_dir, out_path, rows, len(test_idx)))
         print(f"[{strategy}] wrote {rows} rows -> {out_path}")

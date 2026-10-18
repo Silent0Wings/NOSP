@@ -1,0 +1,89 @@
+{
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004
+  ],
+  "axis_accuracy": {
+    "mean": 0.34166666666666673,
+    "std": 0.10103629710818451,
+    "min": 0.2,
+    "max": 0.4666666666666667
+  },
+  "offset_mae": {
+    "mean": 0.22819786866505942,
+    "std": 0.018308326188684533,
+    "min": 0.20159939130147297,
+    "max": 0.247181765238444
+  },
+  "expected_cost_ratio": {
+    "mean": 1.0527227719624836,
+    "std": 0.0013901110479121927,
+    "min": 1.0512889862060546,
+    "max": 1.0541175842285155
+  },
+  "passing_seeds": 0,
+  "runs": [
+    {
+      "seed": 1001,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261018-103144",
+      "epochs": 3,
+      "best_epoch": 3,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.4667 is not > 0.90",
+        "offset MAE 0.2016 is not < 0.05"
+      ],
+      "axis_accuracy": 0.4666666666666667,
+      "offset_mae": 0.20159939130147297,
+      "expected_cost_ratio": 1.0541175842285155,
+      "oracle_cost_ratio": 1.0343851725260416
+    },
+    {
+      "seed": 1002,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261018-103144_2",
+      "epochs": 3,
+      "best_epoch": 2,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.2000 is not > 0.90",
+        "offset MAE 0.2430 is not < 0.05"
+      ],
+      "axis_accuracy": 0.2,
+      "offset_mae": 0.24304873148600262,
+      "expected_cost_ratio": 1.0512889862060546,
+      "oracle_cost_ratio": 1.0340971628824869
+    },
+    {
+      "seed": 1003,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261018-103144_3",
+      "epochs": 3,
+      "best_epoch": 2,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.4000 is not > 0.90",
+        "offset MAE 0.2472 is not < 0.05"
+      ],
+      "axis_accuracy": 0.4,
+      "offset_mae": 0.247181765238444,
+      "expected_cost_ratio": 1.051377042134603,
+      "oracle_cost_ratio": 1.0338741938273113
+    },
+    {
+      "seed": 1004,
+      "run_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\24_axis_split_model1_hdc_3bands_ensemble\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261018-103145",
+      "epochs": 3,
+      "best_epoch": 1,
+      "passed": false,
+      "failures": [
+        "axis accuracy 0.3000 is not > 0.90",
+        "offset MAE 0.2210 is not < 0.05"
+      ],
+      "axis_accuracy": 0.3,
+      "offset_mae": 0.22096158663431803,
+      "expected_cost_ratio": 1.0541074752807618,
+      "oracle_cost_ratio": 1.0316664377848308
+    }
+  ]
+}
