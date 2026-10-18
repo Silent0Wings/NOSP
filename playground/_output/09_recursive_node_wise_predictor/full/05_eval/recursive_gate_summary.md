@@ -216,7 +216,7 @@ A depth-2 tree beats a depth-1 tree for almost any non-degenerate split, so the 
 ## Depth-latency budget
 
 - runtime: onnx (reported by nosp_recursive_eval)
-- D=4 inference P99: 991.700000 us (mean 301.804000 us; four Runs, one per level)
+- D=4 inference P99: 1080.300000 us (mean 676.202000 us; four Runs, one per level)
 - latency samples: 200
 
 Budget reference: `P99 < 0.2 ms` (`200 us`) for `levels = 4` is the measured target of the `depth-latency-budget` sub-task; the measurement is taken at depth 4 regardless of the gate's depth.
@@ -228,7 +228,7 @@ GATE: PASS — mean ratio 0.5930 (< 1.0 required)
 ```
 
 <!-- machine-readable; these six spellings appear nowhere else in this file, and the order is leak-proof for a newline-spanning numeric scan -->
-latencyP99_us_D4: 991.7000
+latencyP99_us_D4: 1080.3000
 meanRatio: 0.5930
 viewsImproved: 180
 viewsTotal: 180

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "ee43de1e9da66f28",
+  "fingerprint": "0479db41f08c7fac",
   "stages": {
     "layout_tests": {
       "outputs": {
@@ -7,14 +7,20 @@
         "layout_checks": 317446,
         "layout_failures": 0
       },
-      "seconds": 0.5,
+      "seconds": 0.4,
       "metrics": {
         "layout_checks": 317446,
         "layout_failures": 0
       },
-      "code_sha256": "a8f735f8c589a64ec94695c220a8a46f209ca44dae8f0d24514c397386376479",
-      "finished_utc": "2026-10-17T05:37:35+00:00",
-      "binaries": []
+      "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
+      "finished_utc": "2026-10-18T12:01:17+00:00",
+      "binaries": [
+        {
+          "path": "build/tests/nosp_mesh_chunk_layout_tests.exe",
+          "sha256": "e101c4f853ab37c77455d635bffbe04c5b0df1d1b692cbc1c4a16be7c4bf42f4",
+          "stage": "layout_tests"
+        }
+      ]
     },
     "collection": {
       "outputs": {
@@ -22,14 +28,14 @@
         "collection_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
         "collection_exit": 0
       },
-      "seconds": 181.3,
+      "seconds": 218.6,
       "metrics": {},
-      "code_sha256": "a8f735f8c589a64ec94695c220a8a46f209ca44dae8f0d24514c397386376479",
-      "finished_utc": "2026-10-18T00:20:30+00:00",
+      "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
+      "finished_utc": "2026-10-18T13:15:26+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "5c579dc84609490129e067bf9ada00e34ae3ffcf466b308667a56cd421b51442",
+          "sha256": "5faf2a9231c0eff9c16f625fd155928ab6c67a23a823f94dbe46cf85d134f478",
           "stage": "collection"
         }
       ]
@@ -746,14 +752,14 @@
           }
         }
       },
-      "seconds": 0.7,
+      "seconds": 0.3,
       "metrics": {},
-      "code_sha256": "a8f735f8c589a64ec94695c220a8a46f209ca44dae8f0d24514c397386376479",
-      "finished_utc": "2026-10-18T00:20:30+00:00",
+      "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
+      "finished_utc": "2026-10-18T13:15:26+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "5c579dc84609490129e067bf9ada00e34ae3ffcf466b308667a56cd421b51442",
+          "sha256": "5faf2a9231c0eff9c16f625fd155928ab6c67a23a823f94dbe46cf85d134f478",
           "stage": "tournament"
         }
       ]
@@ -789,8 +795,8 @@
         "netGainPct_pooled_k4_W_cull": 0.810118,
         "viewDepIndex_pooled_k4_W_cull": 0.099826
       },
-      "code_sha256": "a8f735f8c589a64ec94695c220a8a46f209ca44dae8f0d24514c397386376479",
-      "finished_utc": "2026-10-18T00:20:30+00:00",
+      "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
+      "finished_utc": "2026-10-18T13:15:26+00:00",
       "binaries": []
     }
   }

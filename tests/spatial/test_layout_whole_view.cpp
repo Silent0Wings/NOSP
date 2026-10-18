@@ -42,6 +42,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <limits>
 #include <string>
 #include <vector>
@@ -556,6 +557,50 @@ void TestNoAllocPerPose(std::span<const Triangle> tris, const BoundingBox& bound
 
 } // namespace
 
+// oracle-integrity `azimuth-cone-rotation`: a look offset of theta degrees at azimuth
+// k of A must tilt the view direction by exactly theta away from forward, with the
+// A tilted directions spread evenly AROUND forward (a cone), and theta == 0 must
+// return the camera bit-for-bit.
+void TestLookOffsetIsAConeAroundForward() {
+    Camera3D camera{};
+    camera.position = { 3.0f, 1.5f, -2.0f };
+    camera.target = { 0.2f, 0.1f, 0.3f };
+    camera.up = { 0.0f, 1.0f, 0.0f };
+    camera.fovy = 45.0f;
+
+    const auto dir = [](const Camera3D& c) {
+        const Vector3 d{ c.target.x - c.position.x, c.target.y - c.position.y, c.target.z - c.position.z };
+        const float n = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+        return Vector3{ d.x / n, d.y / n, d.z / n };
+    };
+    const auto dot = [](Vector3 a, Vector3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; };
+    const Vector3 forward = dir(camera);
+
+    const Camera3D same = nosp::spatial::ApplyLookOffset(camera, 0.0f, 3, 4);
+    CHECK(std::memcmp(&same, &camera, sizeof(Camera3D)) == 0);
+
+    constexpr float kOffsetDeg = 10.0f;
+    constexpr std::uint32_t kAzimuths = 4;
+    const float wantCos = std::cos(kOffsetDeg * 3.14159265358979f / 180.0f);
+    std::vector<Vector3> radial;
+    for (std::uint32_t k = 0; k < kAzimuths; ++k) {
+        const Camera3D out = nosp::spatial::ApplyLookOffset(camera, kOffsetDeg, k, kAzimuths);
+        CHECK(std::memcmp(&out.position, &camera.position, sizeof(Vector3)) == 0); // eye stays put
+        const Vector3 d = dir(out);
+        const float c = dot(d, forward);
+        std::printf("look offset az %u: angle to forward %.4f deg\n", k,
+                    std::acos(std::clamp(c, -1.0f, 1.0f)) * 180.0f / 3.14159265358979f);
+        CHECK(std::fabs(c - wantCos) < 1e-4f); // tilted by exactly the offset
+        // Component around forward: consecutive azimuths 360/A degrees apart.
+        radial.push_back(Vector3{ d.x - c * forward.x, d.y - c * forward.y, d.z - c * forward.z });
+    }
+    for (std::uint32_t k = 0; k < kAzimuths; ++k) {
+        const Vector3 a = radial[k], b = radial[(k + 1) % kAzimuths];
+        const float cosAB = dot(a, b) / std::sqrt(dot(a, a) * dot(b, b));
+        CHECK(std::fabs(cosAB - std::cos(2.0f * 3.14159265358979f / kAzimuths)) < 1e-3f);
+    }
+}
+
 int main() {
     const std::vector<Triangle> tris = LoadBunny();
     if (tris.empty()) {
@@ -567,6 +612,7 @@ int main() {
 
     std::printf("layout_whole_view: %zu triangles\n", tris.size());
 
+    TestLookOffsetIsAConeAroundForward();
     TestTrivialLayout();
     TestRayHitParity(tris, bounds);
     TestEqualsStructureSelector(tris, bounds);

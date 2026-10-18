@@ -43,6 +43,10 @@ This directory provides utility scripts for building, executing, and benchmarkin
 |---|---|
 | **Correctness suite** (load-independent, the default for CI and agents) | `ctest --test-dir build -C Release -j 8 -LE perf --output-on-failure` |
 | **Wall-clock budgets** (serial, on a quiet machine) | `ctest --test-dir build -C Release -L perf --output-on-failure` |
+| **Headless suite** (CI job A: no window, no timing budget, no end-to-end pipeline) | `ctest --test-dir build -C Release -j 8 -LE "gui\|perf\|pipeline_e2e" --output-on-failure` |
+| **Windowed tests only** (needs a desktop session with OpenGL 3.3) | `ctest --test-dir build -C Release -L gui --output-on-failure` |
+
+`gui` marks every test that opens a raylib window: each example's `smoke_` / `hud_scale_` test (from `nosp_add_example`), the neural-index demo's bench tests, the replay / split-gallery / collection-viewer smokes, `split_gallery_export` and `font_calibration`. The list came from the sources and was checked against a run log. `verify_*` (`--verify` never opens a window), the `*_model` unit tests and `smoke_nosp_tinybvh_demo` (its `--smoke` skips `InitWindow`) are headless. `ctest -L gui` also runs the two collection-viewer fixture tests, because the gui smokes require their fixtures.
 
 Wall-clock budgets are never asserted in the correctness suite. Each budget lives behind `--perf` in its test executable, registered as `<name>_perf` with `LABELS perf` and `RUN_SERIAL`. The budget formula is in `tests/PerfHarness.hpp`, and the `no_wallclock_budget_lint` test refuses new timing assertions outside `--perf`.
 

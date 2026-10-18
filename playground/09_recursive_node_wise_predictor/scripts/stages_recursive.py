@@ -165,6 +165,9 @@ def recursive_eval(name: str = "eval") -> Stage:
                # grid the .hier was labelled with (quick runs use 8, not 64).
                "--rays", str(ctx.p["rays"]),
                *_mesh_args(ctx.p.get("mesh"))]
+        # The child script runs this binary itself (eval_recursive_predictor.EVAL_BINARY),
+        # so fc.run cannot see it: record it here (integrity-ledger-bypass-09-11).
+        fc._record_binary(str(fc.BIN / "nosp_recursive_eval.exe"))
         # Exit 1 is a MEASURED gate failure, not a crash: parse the report either way.
         fc.run(cmd, log=ctx.stage_dir / "eval.log", ok_codes=(0, 1))
         if not report.is_file():

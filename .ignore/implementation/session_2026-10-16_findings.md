@@ -36,7 +36,16 @@
 | model1-3bands-confirmation | DONE (FAIL 7/8, seed 303) | §6.38 |
 | model1-rejected-slot-predictions | DONE (keep as-is) | §6.37 |
 | model1-hdc-next-step | DONE (idea 24 FAIL 3/4) | §6.38, §6.39 |
-| model1-hdc-cap-holdout-degenerate | open (owner decision) | §6.40 |
+| model1-hdc-cap-holdout-degenerate | DONE (closed: interleaved-only) | §6.40, §6.41 |
+| integrity-ledger-bypass-09-11 | DONE (both verdicts reproduced) | §6.42 |
+| stale-build-variants-trees | DONE (deleted, 373 MB) | §6.42 |
+| no-ci-workflow: gui-label-pass, local-repro-command, bunny check | DONE (job A 147/147 locally) | §6.43 |
+| oracle-integrity: unsigned-underflow-guards | DONE (already guarded; no change) | §6.44 |
+| test-binaries-are-verdict-inputs | DONE (PLAYGROUND_RULES rule 10) | §6.44 |
+| oracle-integrity: float-tolerance-parity | DONE (owner: keep exact) | §6.45 |
+| oracle-integrity: azimuth-cone-rotation | DONE (fixed; 10/11/12 reproduced) | §6.45 |
+| oracle-integrity: sah-control-zero-headroom | DONE (already existed, 24/24 exact) | §6.46 |
+| oracle-integrity: winners-curse-heldout-rays | implemented; full run pending AC | §6.46 |
 | test-model3-order-coupling | DONE (fixtures) | §6.39 |
 
 
@@ -689,3 +698,94 @@ The owner chose to freeze the collection grid near plane and wire everything els
 
   So the optimum is essentially a function of elevation, and the headroom sits in the two caps. An azimuth holdout would only test interpolation (rejected). Both cap holdouts are single-value targets (0.02 / 0.94).
 - **Entry:** `model1-hdc-cap-holdout-degenerate` (owner decision).
+
+### 6.41 Model 1 on high_depth_complexity: closed as an interleaved-only result (owner decision 2026-10-18)
+- **Interleaved (seen view regions):** passes reliably.
+  - Single 3-band models after the seeding fix pass on 31/32 seeds (ideas 21 re-run, 23, 24 members; seed 1013 is at 0.848); ensembles pass 4/4.
+  - Pooled eta 0.85–0.90. Every model beats the best constant (cost ratio about 0.953 vs 1.000).
+- **cap_holdout (extrapolation to the top cap):** unreliable. 29/32 single models are above 0.514; the 3 that fail are seed 303 (0.446), 1003 (0.224) and 1016 (−inf, rejected slots). The task is a single-value target (§6.40).
+- **Verdicts:** ideas 18–24 keep theirs. No new runs.
+- **Correction:** my question to the owner said cap fails "about 1 in 8". The measured rate is 3/32, about 1 in 11.
+
+### 6.42 Integrity ledger sweep: direct subprocess launches
+- **Swept:** every `subprocess.run/Popen/call/check_*` and `os.system` in `playground/**/*.py`, plus the repo scripts that flows call.
+- **Bypasses (a repo binary run from a child process, so it never reaches the verdict's binary ledger):**
+  - idea 09: `tools/training/eval_recursive_predictor.py:286` runs `build/bin/nosp_recursive_eval`;
+  - idea 11: `playground/11_.../scripts/check_mesh_chunk_layout.py:91` runs `nosp_mesh_chunk_layout_tests.exe`.
+- **Not bypasses:** idea 15's PowerShell power-state query, `_shared/compare_all.py` (runs `run_all.bat`) and `integrity.py --describe-gate` start no repo binary. Idea 15's `probe.py` was already fixed.
+- **`build-variants/`:** I first flagged it as a forbidden root `build-*` folder. That was wrong: AGENTS.md §6 and execute_prompt.md name `build-variants/<name>/` as the place for every non-canonical tree. Its three 2026-10-09 trees (373 MB) are stale. Idea 11's fallback `build-variants/idea11-mesh-chunks` does not exist.
+- **Entries:** `integrity-ledger-bypass-09-11` and `stale-build-variants-trees` (owner decisions).
+- **Owner decisions 2026-10-18:**
+  - ledger: idea-local fix + re-run of 11 and 09 (in progress);
+  - stale trees: deleted all three. `build-variants/` keeps only its README.md.- **Re-runs after the ledger fix:**
+  - idea 11: FAIL 2/6 in 85 s, the same survivors (k2/W_cull, k4/W_cull);
+  - idea 09: PASS 3/3 in 582 s, the same ratios (0.9601 / 0.9821 / 0.9449).
+  - Both verdicts now list the child-run binary, and integrity is legitimate for both.
+  - Power: idea 11 started on AC and ended on battery; idea 09 ran on battery. Neither gate is a timing. Idea 09 also reports a latency, which is not gated and was measured on battery this time.
+
+### 6.43 CI prep: `gui` label and the headless job-A suite (`no-ci-workflow` sub-tasks)
+- **Candidates:** 87 CTests reach an `InitWindow` source through their objects or linked static libraries (`ctest --show-only=json-v1` + `build.ninja`). That over-approximates:
+  - raylib is static and `InitWindow` sits in rcore, so even `*_model` unit tests contain the symbol;
+  - raylib's "Initializing raylib" log line is missing whenever a demo calls `SetTraceLogLevel(LOG_WARNING)` (the mesh viewer), so the log alone can't prove "no window" either.
+- **Decided from the sources plus a run:**
+  - **windowed:** every `--smoke` run (`smoke_*`, `hud_scale_*`, the replay / split-gallery / collection-viewer smokes), the neural-index bench tests (they draw frames), `split_gallery_export` (InitWindow before the PNG export) and `font_calibration` (InitWindow 64×64);
+  - **headless:** `verify_*` (ExampleShell `--verify`), `collection_viewer_verify_all`, `benchmark_gui_demo_selftest`, `gate_inputs_refusal` (documented headless contracts), the model / layout unit tests, and `smoke_nosp_tinybvh_demo` (its `--smoke` skips InitWindow).
+  - A verbose run of the 90 candidates (714 s on battery while another repository's build was running; the cost data said about 41 s on a quiet machine) passed 100 %. Every test whose log shows raylib initializing is in the gui list.
+- **Result:** 50 tests labelled `gui`. `ctest -L gui` also runs the two collection-viewer fixture tests, because they are setup dependencies. The headless selection `-LE "gui|perf|pipeline_e2e"` is 147 tests. The reconfigure relinked 0 of 150 executables (sha256 before = after).
+- **Bunny in CI:** `external/3d/bunny.obj.txt` is git-ignored. `scripts/setup_dependencies.ps1` downloads it with a sha256 check equal to `kBunnyAssetSha256`, so CI must run that step first.
+- **Side observation:** a `cmake --build build` for another repository (targets `test_hover_tooltip_tracker`, …) was running from another Claude Code shell during the run. It is not NOSP's `build/` (none of those targets are in its `build.ninja`), so it didn't touch this build, but it slowed the run.
+- `scripts/README.md` documents the headless and windowed commands.
+- **Local job-A run:** `-LE "gui|perf|pipeline_e2e" -j 8` passed **147/147** in 566 s wall, on battery.
+
+### 6.44 `unsigned-underflow-guards` (oracle-integrity entry): already guarded, closed with no code change
+- **Code:** `src/spatial/PartitionerGradientLabeler.cpp:382-389` (ray) and `:430-441` (cull) subtract repeat-query overhead from uint64 `CellCounts`.
+- **Why it is safe:**
+  - Bookkeeping runs only when `allSlotsHaveTrees_`, which `:182-186` sets false for a null **or empty** tree.
+  - For non-empty trees, `TraverseCountedTree` and `QueryCountedTree` count the root first.
+  - `QueryCountedTree` has no fully-inside shortcut and object-tests every returned object, so `objectTests >= visible >= duplicates` under oracle parity. Every decrement is covered by the same query's own count.
+- **Measured:** 52 CSVs and 108,158,976 counter values from ideas 10 / 11 / 12's full outputs. Max 20,348,928; none wrapped.
+- **My error and what it cost:**
+  - My first write-up said the guard covered only null trees and called empty trees "a real gap". The owner chose "fix + re-run" on that wrong premise.
+  - While preparing the fix I found the empty-tree clause, reverted the header field I had added, and fixed nothing.
+  - I also wrote an empty-mesh test. A mutation check (guard clause removed) showed it does NOT exercise the guard, because an empty mesh restarts nothing.
+  - Building that test changed `nosp_frustum_cell_layout_tests.exe`, which idea 12's verdict records, so idea 12's integrity went BROKEN. I removed the test, and the rebuild reproduced the original sha256 (`d7d66d0a…`).
+  - Final state: all 150 executables byte-identical to before; ideas 10 / 11 / 12 verdict-is-legitimate OK; no source change. The test is kept in the session scratchpad as `empty_mesh_test.patch`.
+- **Lesson (new):** a CTest executable that a playground flow runs (idea 11 `nosp_mesh_chunk_layout_tests`, idea 12 `nosp_frustum_cell_layout_tests`) is a verdict-recorded binary. Adding a test case to it invalidates that verdict just like a tool change. Entry `test-binaries-are-verdict-inputs`.
+
+### 6.45 Oracle-integrity: float tolerance (keep exact) and the look-offset cone bug (confirmed)
+- **`float-tolerance-parity`: keep exact.**
+  - The plan claims `hit.t != segmentHitT` produces false mismatches from 1-ULP drift across tree layouts.
+  - Measured: 0 `rayHitMismatches` in 87,168 pose records across all 17 collections of ideas 10 / 11 / 12.
+  - Every slot calls the same intersection routine on the same segment-shifted ray, so the hit `t` of the closest triangle is bit-identical.
+  - A tolerance would only weaken a check that never misfired.
+- **`azimuth-cone-rotation`: real bug.**
+  - `ApplyLookOffset` (`src/spatial/PartitionerGradientLabeler.cpp:137-138`) rotates `forward` about the tilt axis by `roll`, then about the same axis by the offset: one rotation by roll+offset in one plane, not a cone around forward.
+  - Measured (offset 10°, 4 azimuths): **10.0 / 100.0 / 170.0 / 80.0°** from forward. At azimuth 2 the camera looks almost straight away from the mesh.
+  - New test `TestLookOffsetIsAConeAroundForward` in `tests/spatial/test_layout_whole_view.cpp` (no verdict records that binary) asserts exactly theta from forward, an even spread around forward, and theta = 0 bit-identical. It **fails 7 checks** on the current code.
+  - Impact: all 17 recorded collections used `lookOffsetsDeg [0]`, which returns before the faulty math, so no recorded data or verdict is affected. A future run with non-zero offsets would have been wrong.
+  - Fix: roll the tilt axis about `forward`, then tilt `forward` about the rolled axis. It relinks `nosp_partitioner_gradient`, so ideas 10 / 11 / 12 must be re-run (their outputs cannot change: offset 0 returns early).- **Owner decisions 2026-10-18:** float tolerance closed (keep exact); cone rotation fix + re-run now.
+- **Fix** (`PartitionerGradientLabeler.cpp`): `rolledAxis = RotateAbout(axis, forward, roll)`, then `tilted = RotateAbout(forward, rolledAxis, offset)`.
+  - The test passes: 10.0000° on all 4 azimuths, 397 checks, 0 failures.
+  - Relinked: `nosp_app`, `nosp_benchmark`, `nosp_partitioner_gradient`, `nosp_retrain_e2e`, `nosp_runtime_replay`, `nosp_view_depth_ab`, and the frustum-cell / whole-view / runtime-replay test executables. Their 11 CTests pass in 103 s.
+  - Re-runs of ideas 11 → 10 → 12 started on battery (52 %, the owner's choice).- **Re-runs after the fix** (on battery, 51 % → 19 %):
+  - idea 11: FAIL 2/6 (222 s);
+  - idea 10: FAIL 0/2 (1969 s; W_cull best level 5.0172 %, pooled 0.8362 %);
+  - idea 12: FAIL 0/24 NOTHING TO LEARN (4126 s; pooled −14.00 % / −77.16 %).
+
+  All three are identical to the previous verdicts, as expected (offset 0 returns early). Integrity is legitimate and not trivial for all three.
+
+### 6.46 Oracle-integrity: SAH-forced control (already existed) and the winner's-curse measurement (implemented, full run pending)
+- **`sah-control-zero-headroom`: already covered.**
+  - `TestForcedSahRootReproducesSahCost` (`tests/spatial/test_optimal_slice_evaluator.cpp:603`) forces SAH's own root plane through `SplitConstrainedBuilder::BuildWithSplit`, with both normals, and requires an exactly equal traversal cost.
+  - Run today: 24/24 and 24/24 poses, sum 239400.4 = 239400.4. That is a 0.00 % delta, stricter than the plan's ±0.05 %.
+- **`winners-curse-heldout-rays`:**
+  - The 2026-10-14 jitter study already scored the seed-0 winner on fresh rays, but only as regret against each seed's own optimum (mean 0.34–0.80 %, p95 ≤ 2.39 %). It never reported the optimism of the selected winner itself.
+  - Added `AccumulateCurse`: the pooled gain over SAH of the seed-0 winner on its selection rays vs on fresh seed-s rays, pooled so tiny per-view headroom cannot dominate (the ρ failure mode).
+  - Only `nosp_evaluator_tests.exe` relinked; no verdict records it.
+  - **Smoke subset (8 poses × 2 seeds = 16 pairs, not reportable):** axis 0.8195 % in-sample vs 0.5993 % held-out (optimism 0.2201 pp, about 27 % of the in-sample gain); depth −3.80 % vs −4.08 %.
+  - **Full study** (432 pairs per set; `NOSP_JITTER_FULL=1 build/tests/nosp_evaluator_tests.exe`) waits for AC power (battery at 18 % now).
+
+### 6.47 PAUSED 2026-10-18 (owner: halt, wait for instructions)
+- Nothing is running.
+- **Open from this stretch:** the full winner's-curse study (needs AC; command in §6.46).
+- **Next candidates:** the remaining oracle-integrity sub-tasks (`tight-obb-depth-intervals`, `cost-weight-sensitivity-and-calibration`), the CI YAML steps, and owner-decision entries.

@@ -134,8 +134,13 @@ Camera3D ApplyLookOffset(const Camera3D& camera,
 
     const std::uint32_t azimuth = azimuthIdx % azimuths;
     const float roll = 2.0f * kPi * static_cast<float>(azimuth) / static_cast<float>(azimuths);
-    const Vector3 rolled = RotateAbout(forward, axis, roll);
-    const Vector3 tilted = RotateAbout(rolled, axis, offsetDeg * kPi / 180.0f);
+    // Roll the tilt axis AROUND forward (it stays perpendicular to it), then tilt
+    // forward about that rolled axis: the azimuths sweep a cone of half-angle
+    // offsetDeg around the view direction. (Rotating forward about the unrolled
+    // axis twice tilted by roll+offset in one plane -- up to 170 deg off for
+    // 4 azimuths; oracle-integrity `azimuth-cone-rotation`.)
+    const Vector3 rolledAxis = RotateAbout(axis, forward, roll);
+    const Vector3 tilted = RotateAbout(forward, rolledAxis, offsetDeg * kPi / 180.0f);
 
     Camera3D out = camera;
     // Only the target moves: the eye stays put, so the depth level (a distance)

@@ -21,8 +21,8 @@
     "viewsImproved": 180.0,
     "viewsTotal": 180.0,
     "axisAccuracy_holdout": 0.6056,
-    "latencyP99_us_D4": 991.7,
-    "latency_measured_on_ac": 1.0,
+    "latencyP99_us_D4": 1080.3,
+    "latency_measured_on_ac": 0.0,
     "ratio_vs_heuristic_seed1337": 0.96015,
     "ratio_vs_label_seed1337": 0.97947,
     "heldout_views_seed1337": 60.0,
@@ -37,13 +37,18 @@
   "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "gate_summary.md",
   "detail": "every seed must satisfy ratio_vs_heuristic < 1: 3/3 pass; model / heuristic depth-2 cost per seed: seed 1337 0.9601, seed 42 0.9821, seed 7 0.9449 (reported, not gated: depth-2 / depth-1 0.5930)",
-  "finished_utc": "2026-10-18T01:28:31+00:00",
+  "finished_utc": "2026-10-18T12:12:22+00:00",
   "provenance": {
-    "flow_sha256": "8536218b1ae0730c61f5c2492d78e807037eda37e5420451b2af360a5a30f424",
+    "flow_sha256": "7ace9e7590ddd781928fa88bfb66bc4468c6f94d140a387f157a0218472059f1",
     "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "18e344b67d0c8f1fefaddc6a784d5f40225c99a9",
+    "git_commit": "2f81257333a2e81fa6233f0268e6fa9454cf4ee4",
     "git_dirty": true,
     "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "685f7a20c0b06d9146e480984c11557736174178b48e64f10a69ea828c29e942",
+        "stage": "dataset"
+      },
       {
         "path": "build/bin/nosp_hier_datagen.exe",
         "sha256": "a64766efb144f7e94df18fc61578000adc7908835072cc0ab9d57c0e0876c1dc",
@@ -53,44 +58,49 @@
         "path": "build/bin/nosp_headroom_audit.exe",
         "sha256": "92c9153d014f40894cfe7ef8a7c4ea278356bbd397a83fff830c663db26e7302",
         "stage": "audit"
+      },
+      {
+        "path": "build/bin/nosp_recursive_eval.exe",
+        "sha256": "6afa9058df257b34282ad0ad1d60159ce4dd08f5dc086bbf06b023106e512b39",
+        "stage": "eval"
       }
     ],
     "stages": [
       {
         "name": "dataset",
-        "status": "resumed",
-        "code_sha256": "48a672e6255216087f9102b04d642c60b0b59a6ff8f74c6e7f1c0c95bba469a1",
-        "finished_utc": "2026-10-17T20:56:17+00:00"
+        "status": "ran",
+        "code_sha256": "3700c7c4995a807d24c08e8125d322539b20a5bbac871ae914476426f66847d9",
+        "finished_utc": "2026-10-18T12:04:12+00:00"
       },
       {
         "name": "hier-datagen",
         "status": "ran",
-        "code_sha256": "48a672e6255216087f9102b04d642c60b0b59a6ff8f74c6e7f1c0c95bba469a1",
-        "finished_utc": "2026-10-18T01:27:07+00:00"
+        "code_sha256": "3700c7c4995a807d24c08e8125d322539b20a5bbac871ae914476426f66847d9",
+        "finished_utc": "2026-10-18T12:05:32+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "48a672e6255216087f9102b04d642c60b0b59a6ff8f74c6e7f1c0c95bba469a1",
-        "finished_utc": "2026-10-18T01:27:07+00:00"
+        "code_sha256": "3700c7c4995a807d24c08e8125d322539b20a5bbac871ae914476426f66847d9",
+        "finished_utc": "2026-10-18T12:05:33+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "48a672e6255216087f9102b04d642c60b0b59a6ff8f74c6e7f1c0c95bba469a1",
-        "finished_utc": "2026-10-18T01:28:28+00:00"
+        "code_sha256": "3700c7c4995a807d24c08e8125d322539b20a5bbac871ae914476426f66847d9",
+        "finished_utc": "2026-10-18T12:12:15+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
-        "code_sha256": "48a672e6255216087f9102b04d642c60b0b59a6ff8f74c6e7f1c0c95bba469a1",
-        "finished_utc": "2026-10-18T01:28:31+00:00"
+        "code_sha256": "3700c7c4995a807d24c08e8125d322539b20a5bbac871ae914476426f66847d9",
+        "finished_utc": "2026-10-18T12:12:22+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "48a672e6255216087f9102b04d642c60b0b59a6ff8f74c6e7f1c0c95bba469a1",
-        "finished_utc": "2026-10-18T01:28:31+00:00"
+        "code_sha256": "3700c7c4995a807d24c08e8125d322539b20a5bbac871ae914476426f66847d9",
+        "finished_utc": "2026-10-18T12:12:22+00:00"
       }
     ],
     "gate_spec": {
