@@ -35,7 +35,8 @@
 | model1-seeded-rerun-decision | DONE (21 PASS 8/8, 22 FAIL 4/8) | §6.36, §6.37 |
 | model1-3bands-confirmation | DONE (FAIL 7/8, seed 303) | §6.38 |
 | model1-rejected-slot-predictions | DONE (keep as-is) | §6.37 |
-| model1-hdc-next-step | in progress (idea 24 ensembles) | §6.38, §6.39 |
+| model1-hdc-next-step | DONE (idea 24 FAIL 3/4) | §6.38, §6.39 |
+| model1-hdc-cap-holdout-degenerate | open (owner decision) | §6.40 |
 | test-model3-order-coupling | DONE (fixtures) | §6.39 |
 
 
@@ -648,7 +649,7 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - That failure rate comes from the initialization alone; the config is the same.
 - **Entry:** `model1-3bands-confirmation` closed with FAIL. The next step is the owner's (`model1-hdc-next-step`).
 
-### 6.39 Idea 24: seed ensembles (owner: "seed ensemble idea"), IN PROGRESS
+### 6.39 Idea 24: seed ensembles (owner: "seed ensemble idea")
 - **Exporter:** `tools/training/export_predictions.py` takes comma-separated runs for `--run-interleaved` / `--run-cap`.
   - axis = argmax of the mean softmax over the members; offset = the mean of the members' offsets.
   - Every member is fingerprint-checked (helper `check_binding`).
@@ -663,3 +664,28 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - Diagnostics after the decision: every member is exported and scored on its own (`member_comparison.md`), plus the kNN baseline.
   - Static integrity OK. Quick smoke: all 11 stages ran in 19 s.
 - **Side finding:** `pytest -k export` fails `test_model3::test_export_contract_and_parity` and `::test_export_refuses_a_run_whose_dataset_changed` with `KeyError: 'run'`. They read `data["run"]`, which the earlier training test sets, and `-k` deselects that test. This is test-order coupling; they pass in a normal run (7/7). Entry `test-model3-order-coupling`. **Fixed:** the new fixtures `trained_run` and `exported_onnx` build the run and the ONNX on demand. `-k export`, `-k predict` and the full file now all pass.
+
+#### 6.39a Idea 24 result: FAIL 3/4
+- **Run:** 3527 s, AC power at start and end (BatteryStatus 2). The estimate of 43 min was 1.4× too low. Integrity: all OK.
+- **Ensembles:** interleaved passes 4/4 (0.874 / 0.878 / 0.892 / 0.884). cap_holdout is 0.532 / 0.633 / 0.804 / **0.390** (E4 fails).
+- **Members (diagnostic):** interleaved 15/16 (seed 1013 at 0.848); cap_holdout > 0.514 on 14/16 (seed 1003 at 0.224; seed 1016 at −inf, which hits rejected slots on its own).
+- **The ensemble does not beat its typical member.** E4's ensemble (0.390) is below all three finite members (0.61–0.76). E1's (0.532) is below 3 of 4 members.
+- **Combiner diagnostic** (post hoc, scratchpad `combiner_diag.py`, never a verdict):
+  - members never disagree on the axis (0.0 % of views), so mean-offset vs agreeing-members-offset is identical;
+  - picking the "most confident member" per view gives E1 0.635 and E4 0.580 but E2 0.601 and E3 0.754. That is mixed, not a fix.
+
+#### 6.40 cap_holdout on high_depth_complexity is a single-target extrapolation test
+- **The test region is degenerate.** All 900 cap_holdout test views (unit direction y > 0.7) have bestAxis = Y and bestT = 0.94 (P10 = P90 = 0.94). The training views (y ≤ 0.7) have bestAxis Y on all 4080 and a median bestT of 0.48.
+- **Baselines on the test views** (my own cost sums, sahCost-normalized):
+  - a constant fit on the training views (Y, t = 0.42): pooled eta **−0.41** (cost ratio 1.063);
+  - a constant picked on the test views (Y, t = 0.94): eta 0.944. It is not deployable: it uses test labels. `nosp_eval`'s "best constant cell" row is this test-picked constant (0.90658 vs oracle 0.90321 in its normalization).
+  - So the models (0.22–0.89) beat the deployable constant. They learned that the optimum shifts toward 0.94 for top-down views (median predicted offsets 0.93–0.97; seed 1003 0.84, seed 1016 0.67).
+  - But no model of ideas 21 / 23 / 24 (36 models, 4 ensembles) beats the test-picked constant.
+- **Consequence:** the cap_holdout gate on hdc measures how close one extrapolated scalar lands to 0.94 on a sharp cost landscape. That is why the per-seed spread is so large and why averaging (idea 24) does not help.
+- **My own error:** I first compared population-(a) `costRatio` to the all-views constant and oracle rows, which made models look better than the oracle. That comparison was wrong and is not used; the like-for-like rows are the ones above.
+- **Where the labels vary** (all 6000 views):
+  - by elevation band y (bottom → top): bestT median 0.02 / 0.34 / 0.48 / 0.62 / 0.94, headroom median 6.96 / 0.55 / 0.00 / 0.31 / 6.55 %;
+  - by the four azimuth sectors (|y| < 0.7): identical (median 0.48, P10 0.22, P90 0.74, headroom 0.18–0.19 %).
+
+  So the optimum is essentially a function of elevation, and the headroom sits in the two caps. An azimuth holdout would only test interpolation (rejected). Both cap holdouts are single-value targets (0.02 / 0.94).
+- **Entry:** `model1-hdc-cap-holdout-degenerate` (owner decision).

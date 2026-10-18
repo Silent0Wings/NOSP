@@ -1,0 +1,39 @@
+config : C:\Users\silent\Github\NOSP-\playground\24_axis_split_model1_hdc_3bands_ensemble\configs\model1_generalizer.yaml
+dataset: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
+  schema v2, 6000 records, crc32=0xace83dcc, sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68
+  norm: center=[1.1e-05, -4.7e-05, 4.7e-05] radius=12.478124
+model : model_from_config(model1_generalizer.yaml)
+[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261018-103705
+[interleaved] acceptance: passed=True axis_acc=1.0 offset_mae=0.04614477167526881
+[interleaved] monitor: value=1.0084731260935464 mode=min epoch=86
+[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261018-103952
+[interleaved] acceptance: passed=True axis_acc=1.0 offset_mae=0.0456157182653745
+[interleaved] monitor: value=1.0081337769826253 mode=min epoch=64
+[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261018-104141
+[interleaved] acceptance: passed=False axis_acc=1.0 offset_mae=0.05078861057758331
+[interleaved] monitor: value=1.0090026410420736 mode=min epoch=50
+[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261018-104313
+[interleaved] acceptance: passed=True axis_acc=1.0 offset_mae=0.045586872001489004
+[interleaved] monitor: value=1.0080377880732219 mode=min epoch=83
+  offsets in [0,1]: OK (min=0.022677, max=0.962244)
+[interleaved] wrote 600 rows -> C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\04_export\E1\m2_predictions_interleaved.csv
+[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261018-110434
+[cap_holdout] acceptance: passed=True axis_acc=0.9988888888888889 offset_mae=0.028602437178293864
+[cap_holdout] monitor: value=1.002884771309647 mode=min epoch=136
+[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261018-110649
+[cap_holdout] acceptance: passed=True axis_acc=1.0 offset_mae=0.037778223488065935
+[cap_holdout] monitor: value=1.0032479604085287 mode=min epoch=139
+[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261018-110903
+[cap_holdout] acceptance: passed=False axis_acc=1.0 offset_mae=0.07502026034726036
+[cap_holdout] monitor: value=1.0051769555783738 mode=min epoch=18
+[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261018-110955
+[cap_holdout] acceptance: passed=True axis_acc=1.0 offset_mae=0.02797905829217699
+[cap_holdout] monitor: value=1.002892385744581 mode=min epoch=121
+  offsets in [0,1]: OK (min=0.222245, max=0.960792)
+[cap_holdout] wrote 900 rows -> C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\04_export\E1\m2_predictions_cap_holdout.csv
+
+SUMMARY
+  interleaved  rows=600 (test split n=600) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\04_export\E1\m2_predictions_interleaved.csv
+               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261018-103705;C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261018-103952;C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261018-104141;C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261018-104313
+  cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\04_export\E1\m2_predictions_cap_holdout.csv
+               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261018-110434;C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261018-110649;C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261018-110903;C:\Users\silent\Github\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261018-110955
