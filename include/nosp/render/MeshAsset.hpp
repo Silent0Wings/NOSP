@@ -86,8 +86,8 @@ struct MeshData {
     /// Centre of `bounds`; the origin for an empty mesh.
     [[nodiscard]] Vector3 Center() const noexcept;
 
-    /// Half the diagonal of `bounds` (0 for an empty mesh). This is the `R` that
-    /// `MakeScaleAwareEpsilons` consumes.
+    /// Half the diagonal of `bounds`, the `R` MakeScaleAwareEpsilons consumes. Returns 0 when `triangles` is EMPTY
+    /// even though `bounds` stays valid: call it BEFORE moving `triangles` out (example models' SetMesh do).
     [[nodiscard]] float BoundingRadius() const noexcept;
 };
 

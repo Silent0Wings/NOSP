@@ -36,11 +36,40 @@ def test_build_bat_does_not_hardcode_benchmarks_off():
     assert "NOSP_BUILD_BENCHMARKS=OFF" not in content, "scripts/build.bat must not hardcode NOSP_BUILD_BENCHMARKS=OFF"
 
 
-def test_build_ps1_defaults_to_preset():
+def benchmarks_off_outside_switch(content):
+    """1-based line numbers of every `-DNOSP_BUILD_BENCHMARKS=OFF` NOT inside an
+    `if ($NoBenchmarks) { ... }` block. Benchmarks are ON by default; only the
+    explicit -NoBenchmarks switch may turn them off (build-ps1-lint-vacuous)."""
+    # Brace-matched spans of every `if ($NoBenchmarks) { ... }` body.
+    spans = []
+    for m in re.finditer(r"if\s*\(\s*\$NoBenchmarks\s*\)\s*\{", content, re.I):
+        depth, i = 1, m.end()
+        while i < len(content) and depth:
+            depth += {"{": 1, "}": -1}.get(content[i], 0)
+            i += 1
+        spans.append((m.end(), i))
+    bad = []
+    for m in re.finditer(r"-DNOSP_BUILD_BENCHMARKS=OFF", content, re.I):
+        if not any(a <= m.start() < b for a, b in spans):
+            bad.append(content.count("\n", 0, m.start()) + 1)
+    return bad
+
+
+def test_build_ps1_benchmarks_off_only_behind_switch():
     ps1_file = REPO_ROOT / "scripts" / "build.ps1"
     assert ps1_file.is_file(), "scripts/build.ps1 must exist"
     content = ps1_file.read_text(encoding="utf-8")
-    assert "$EnableBenchmarks = $false" not in content, "scripts/build.ps1 must not default benchmarks to OFF"
+    bad = benchmarks_off_outside_switch(content)
+    assert not bad, f"scripts/build.ps1 turns benchmarks OFF outside `if ($NoBenchmarks)` at line(s) {bad}"
+
+
+def test_benchmarks_off_check_catches_a_seeded_violation():
+    good = "if ($NoBenchmarks) {\n    cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF\n} else {\n    cmake --preset release\n}\n"
+    bad = "cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF\n"
+    else_branch = "if ($NoBenchmarks) {\n    cmake --preset release\n} else {\n    cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF\n}\n"
+    assert benchmarks_off_outside_switch(good) == []
+    assert benchmarks_off_outside_switch(bad) == [1]
+    assert benchmarks_off_outside_switch(else_branch) == [4]
 
 
 def build_ps1_switches():

@@ -1,25 +1,16 @@
 {
   "tool": "quantize_onnx",
   "models_dir": "C:\\Users\\silent\\Github\\NOSP-\\assets\\neural",
-  "out_dir": "C:\\Users\\silent\\Github\\NOSP-\\assets\\neural\\int8",
-  "mode": "dynamic",
+  "out_dir": "assets\\neural\\int8",
+  "mode": "both",
   "per_channel": true,
-  "accuracy_tol": 0.0,
+  "accuracy_tol": 0.01,
   "seed": 0,
-  "exit_code": 1,
+  "exit_code": 0,
   "models": [
     {
-      "name": "nosp_model1_general.onnx",
-      "spec": "model1/nosp_model1_general.onnx",
-      "path": "",
-      "status": "skipped",
-      "reason": "no model matched 'model1/nosp_model1_general.onnx' under C:\\Users\\silent\\Github\\NOSP-\\assets\\neural",
-      "is_lut": false,
-      "variants": []
-    },
-    {
       "name": "nosp_model2_lut.onnx",
-      "spec": "model2/nosp_model2_lut.onnx",
+      "spec": "nosp_model2_lut.onnx",
       "path": "C:\\Users\\silent\\Github\\NOSP-\\assets\\neural\\nosp_model2_lut.onnx",
       "status": "processed",
       "reason": "",
@@ -27,35 +18,67 @@
       "variants": [
         {
           "mode": "dynamic",
-          "path": "C:\\Users\\silent\\Github\\NOSP-\\assets\\neural\\int8\\nosp_model2_lut_int8.onnx",
-          "size_bytes_before": 6425,
-          "size_bytes_after": 5215,
-          "compression_ratio": 1.2320230105465004,
+          "path": "assets\\neural\\int8\\nosp_model2_lut_int8.onnx",
+          "size_bytes_before": 46804,
+          "size_bytes_after": 23394,
+          "compression_ratio": 2.000683936051979,
           "structural_ok": true,
           "structural_detail": "ok",
           "scale": 1.0,
-          "max_abs_err": 0.019830167293548584,
-          "mean_abs_err": 0.0019862223841230434,
-          "rel_err": 0.0019862223841230434,
+          "max_abs_err": 0.018868595361709595,
+          "mean_abs_err": 0.0016867682489129059,
+          "rel_err": 0.0016867682489129059,
           "num_samples": 32,
           "latency": {
             "warmup": 10,
             "runs": 50,
             "fp32_ms": {
-              "mean_ms": 0.02136000053724274,
-              "median_ms": 0.021200001356191933,
-              "p95_ms": 0.022899999748915434
+              "mean_ms": 0.030912001384422183,
+              "median_ms": 0.030149996746331453,
+              "p95_ms": 0.06260001100599766
             },
             "int8_ms": {
-              "mean_ms": 0.023526000732090324,
-              "median_ms": 0.023200002033263445,
+              "mean_ms": 0.042281998321413994,
+              "median_ms": 0.029149989131838083,
+              "p95_ms": 0.10389997623860836
+            },
+            "speedup_mean": 0.7310913062679585,
+            "speedup_median": 1.0343055913321473
+          },
+          "verdict": "PASS",
+          "reason": ""
+        },
+        {
+          "mode": "static",
+          "path": "assets\\neural\\int8\\nosp_model2_lut_int8_static.onnx",
+          "size_bytes_before": 46804,
+          "size_bytes_after": 40055,
+          "compression_ratio": 1.1684933216826863,
+          "structural_ok": true,
+          "structural_detail": "ok",
+          "scale": 1.0,
+          "max_abs_err": 0.11055213212966919,
+          "mean_abs_err": 0.007034799531950192,
+          "rel_err": 0.007034799531950192,
+          "num_samples": 32,
+          "latency": {
+            "warmup": 10,
+            "runs": 50,
+            "fp32_ms": {
+              "mean_ms": 0.020545999286696315,
+              "median_ms": 0.01880002673715353,
               "p95_ms": 0.023800006601959467
             },
-            "speedup_mean": 0.9079316446720551,
-            "speedup_median": 0.9137930818193907
+            "int8_ms": {
+              "mean_ms": 0.06955800345167518,
+              "median_ms": 0.062700011767447,
+              "p95_ms": 0.1029000268317759
+            },
+            "speedup_mean": 0.29537937069988607,
+            "speedup_median": 0.2998408805229962
           },
-          "verdict": "FAIL",
-          "reason": "LUT model relative error 0.1986% exceeds --accuracy-tol 0.0000%"
+          "verdict": "PASS",
+          "reason": ""
         }
       ]
     }

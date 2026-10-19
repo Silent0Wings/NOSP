@@ -33,6 +33,20 @@ Composite objective (backlog `consolidate-loss-and-architecture-duplication`):
                                configuration/curriculum adapters over this
                                function and must not re-implement any term.
 
+Non-finite candidate policy (cost-vector-degenerate-candidates-policy). The
+labeler marks a rejected (degenerate) candidate with cost +inf in `costVector`
+(OptimalSliceEvaluator.hpp); every row carries 19 of them at the t-grid extremes.
+Two policies coexist ON PURPOSE:
+  - TRAINING (`expected_cost_at_offset`, hence `composite_model1_loss`): MASKED --
+    zero value and zero gradient, so the model is never pushed by a number that
+    is not a cost.
+  - FROZEN METRICS (`expected_cost_loss`, `interpolated_offset_cost`): CAPPED at
+    10 x the row's max finite cost (`_cap_infinite`), so probability mass on a
+    rejected candidate is always penalized more than any valid choice and the
+    historical metric values stay comparable.
+Unifying them would change reported metric values (owner decision); until then
+the split is documented here and in `_cap_infinite`.
+
 Two backends per loss:
   *_numpy : pure NumPy reference (always available, unit-tested in CI).
   plain names: differentiable torch implementations, defined only when torch
