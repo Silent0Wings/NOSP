@@ -83,13 +83,11 @@ def test_regeneration_artifact_loads_with_view_depth_labels():
     if not DATASET_PATH.is_file():
         pytest.skip(f"dataset artefact not present: {DATASET_PATH}")
 
-    # Peek at the header before the full load: the checked-in artefact may
-    # still be the OLD schema-v1 file, which the v2 reader (correctly)
-    # rejects. That state is the backlog entry `regenerate-dataset-schema-v2`
-    # being open -- a fact about the artefact, not a defect in the reader or
-    # this round-trip check, so it SKIPS with that citation instead of failing
-    # (the same "absent artefact" semantics this test already uses). The test
-    # asserts v2 only once the regeneration it validates has actually happened.
+    # Peek at the header before the full load, so a wrong file fails with a
+    # clear reason instead of a reader error. `regenerate-dataset-schema-v2` is
+    # closed and v2 is canonical: a present file with bad magic or any other
+    # version is a REGRESSION and fails. Only an ABSENT artefact skips (above;
+    # the gitignored-CI case) -- dataset-version-mismatch-skips-instead-of-failing.
     import struct as _struct
 
     from nosp_schema import MAGIC
@@ -99,12 +97,8 @@ def test_regeneration_artifact_loads_with_view_depth_labels():
     if _magic != MAGIC:
         pytest.fail(f"unrecognised dataset magic in {DATASET_PATH}: {_magic!r}")
     if _version != 2:
-        pytest.skip(
-            f"artefact {DATASET_PATH} is still schema v{_version}; regeneration "
-            "is tracked by backlog entry `regenerate-dataset-schema-v2`. This "
-            "test validates the REGENERATED (v2) artefact and activates "
-            "automatically once it exists."
-        )
+        pytest.fail(f"artefact {DATASET_PATH} is schema v{_version}, expected v2 "
+                    "(regenerate-dataset-schema-v2 is closed: v2 is canonical)")
 
     header, records = load_nosp_dataset(DATASET_PATH)
 

@@ -45,8 +45,9 @@
 | oracle-integrity: float-tolerance-parity | DONE (owner: keep exact) | §6.45 |
 | oracle-integrity: azimuth-cone-rotation | DONE (fixed; 10/11/12 reproduced) | §6.45 |
 | oracle-integrity: sah-control-zero-headroom | DONE (already existed, 24/24 exact) | §6.46 |
-| oracle-integrity: winners-curse-heldout-rays | implemented; full run pending AC | §6.46 |
-| oracle-integrity: tight-obb-depth-intervals | idea 25 built; full run + 10/11/12 re-runs pending | §6.48 |
+| oracle-integrity: winners-curse-heldout-rays | DONE (fixed48 axis: 52 % of gain is optimism) | §6.46, §6.49 |
+| oracle-integrity: tight-obb-depth-intervals | DONE (idea 25 FAIL 0/24; 10/11/12 reproduced) | §6.48 |
+| oracle-integrity: cost-weight-sensitivity-and-calibration | DONE: sweep + timing; idea 10 FAIL stands in measured time | §6.50, §6.51 |
 | test-model3-order-coupling | DONE (fixtures) | §6.39 |
 
 
@@ -810,4 +811,95 @@ The owner chose to freeze the collection grid near plane and wire everything els
   - Implemented `GradientConfig::SliceRange` (Sphere = default, unchanged; Exact = min / max vertex depth along forward, about 15k dot products per pose, no allocation) and `--slice-range`, recorded as `sliceRange` in each manifest.
   - Test `TestSliceRangeExact` (`nosp_layout_whole_view_tests`, not verdict-recorded): the exact / sphere width is 0.7265 over 48 poses; 638 checks, 0 failures. The related CTests pass 5/5.
   - Idea 25 is idea 12 plus `--slice-range exact` on its 12 frustum-cell collections; the whole-view baseline does not slice and is unchanged. Static integrity OK; the quick smoke ran all stages (12 manifests say exact, the baseline says sphere).
-  - Python's `write_text` saved the edited files with CRLF. `core.autocrlf=true` normalizes them, and the diffs show only the real changes.
+  - Python's `write_text` saved the edited files with CRLF. `core.autocrlf=true` normalizes them, and the diffs show only the real changes.- **Idea 25 result: FAIL 0/24, NOTHING TO LEARN** (3439 s; started on battery, the owner plugged in during the run).
+
+  | best row | idea 12 (sphere) | idea 25 (exact) |
+  |---|---:|---:|
+  | W_ray C_T4_S2_uniform, pooled / best level | −14.00 % / −8.20 % | −13.63 % / −7.74 % |
+  | W_cull C_T2_S2_log, pooled / best level | −77.16 % / −45.06 % | −78.55 % / −50.18 % |
+
+  Tight slices move W_ray by +0.37 pp and W_cull by −1.39 pp. No configuration comes near the +1 % gate; the decomposition's restart and duplicate cost still dominates.
+- **Re-runs after the relink:** idea 11 FAIL 2/6 (119 s), idea 10 FAIL 0/2 (1087 s, 0.8362 %) and idea 12 FAIL 0/24 (−14.00 % / −77.16 %) are all identical to before. Integrity is legitimate and not trivial for 10, 11, 12 and 25.
+
+### 6.49 Winner's curse, full study (`jitter_label_stability.md` §6)
+- 5 min 36 s on battery. The §2 numbers reproduce exactly.
+- **Pooled gain of the seed-0 winner over SAH, on its selection rays vs on fresh rays:**
+  - fixed48 / axis: 0.6669 % vs 0.3170 %, so **52 % of the in-sample gain is optimism**;
+  - shells8x6 / axis: 1.5395 % vs 1.3507 % (12 %);
+  - the depth family loses to SAH either way.
+- **Consequence:** a bunny per-view axis headroom quoted at the canonical distance from the selection rays alone is about 2× what survives on fresh rays. This bears on every bunny headroom figure (`bunny-headroom-exhausted`), and it is consistent with that entry's conclusion.
+- **Remaining oracle-integrity work:** `cost-weight-sensitivity-and-calibration`. Its calibration half depends on `headroom-cost-basis-audit` (the tool does not exist yet; it needs wall-clock timing on AC).
+
+### 6.50 Cost-weight sensitivity (sweep half): idea 10's W_cull FAIL is weight-sensitive
+- **Tool:** `tools/bench/cost_weight_sweep.py` re-derives winners and gains from `costs.csv` raw counters for any Ci/Ct or Co/Cn.
+  - The per-level gain is measured against the ONE pooled global-best slot, as the tournament does. My first version compared each level to its own best slot and gave 1.7471 % instead of the recorded 5.0172 %; fixed, and it now reproduces 0.8362 % / 5.0172 % exactly.
+- **Idea 10 (whole view):**
+  - W_ray has 0 gain at every ratio 0.5–3.0, so the ray FAIL is robust;
+  - **W_cull pooled gain is 0.8362 % at the recorded Co/Cn = 1.0 but 1.14–2.34 % for every Co/Cn ≥ 1.2.** Idea 10's 1 % gate flips from FAIL to PASS within the sweep range.
+- **Consequence:** idea 10's W_cull verdict rests on an uncalibrated weight. The calibration (`headroom-cost-basis-audit` wall-clock fit) decides it, and it needs a new tool plus AC timing. The recorded verdict is unchanged and no gate is re-declared. Report: `.ignore/benchmark_results/cost_weight_sensitivity_20261018/`.
+
+### 6.51 Cost calibration in measured time (owner: "build the timing tool")
+- **New tool** `src/tools/CostCalibrationMain.cpp` (+ `PowerStatusWin.cpp`, which keeps `windows.h` away from raylib; DEPENDENCIES §3a):
+  - it times idea 10's bunny kernels per (pose, slot) and fits ns = a·nodes + b·leaves;
+  - it refuses to run on battery;
+  - it writes `calibration.json` and `samples.csv`.
+  - Only the new binary was added; all existing binaries are unchanged.
+- **Two runs on AC agree:** Ci/Ct 1.43 / 1.40 (origin fit), 2.00 / 2.09 (with intercept); Co/Cn 0.47 / 0.49, 0.96 / 0.84 (cull R² 0.59–0.63).
+- **The proxy has no single valid ratio:** per-structure fits are ill-conditioned (the cull object count is nearly constant; the ray ratios range 0.02–2.9).
+- **Idea 10's metric in wall time** (48 poses):
+  - W_cull: brute force is fastest on every pose, gain 0.000 %;
+  - W_ray: pooled 0.66 %, with far-level per-level gains that do not exceed the noise floor (two identical trees differ by 1.6–6.4 %).
+- **Conclusion:** idea 10's FAIL stands under measured time for both workloads. The weight-conditional PASS at Co/Cn ≥ 1.2 (§6.50) does not appear in wall time.
+- **Caveats:** 48 of 6144 poses, and a 1.6–6.4 % timing noise floor.
+- **Mistake:** the first full calibration run's output was overwritten by a smoke run into the same folder; it was re-run into its own folder.
+
+### 6.52 Three quick backlog entries closed
+- **`python-tests-order-dependent-import`:**
+  - `tools/training/tests/conftest.py` now inserts `tools/training` and the repo root into `sys.path`.
+  - All 30 test files pass standalone; before, `test_family_schema.py` failed with `No module named 'tools'`. The full suite gives 411 passed, 4 skipped.
+- **`dataset-version-mismatch-skips-instead-of-failing`:**
+  - A present v≠2 artifact now fails; an absent one still skips.
+  - Verified by pointing the test at a temporary v1 file (FAILED) and a missing one (SKIPPED); the real artifact passes.
+- **`session-scratch-and-build-tree-cleanup`:**
+  - The root build trees were already gone.
+  - `.ignore/models_ml.txt` was moved to `.ignore/implementation/session_2026-10-06_models_ml_report.txt` (git sees a delete plus an untracked file).
+  - Other folders now at the `.ignore/` root are the owner's and were left alone.
+
+### 6.53 `frozen-sweep-table-identity-is-fixture-conditional` closed
+- The two evaluator assertions (`test_optimal_slice_evaluator.cpp`) now check `viewDepthBestT` against the sweep the evaluator actually ran (helper `SweepTAt`, mirroring `ViewDepthFamily::Generate`). The frozen `kViewDepthSweep` identity is checked only when the band is the full outer clamp.
+- The header already stated the band condition at both places.
+- A repo-wide search finds no evaluator index mapped through the frozen table; the other uses build their own outer-clamp sweeps.
+- `nosp_evaluator_tests` is not verdict-recorded; the CTest passes.
+
+### 6.54 Two more entries closed
+- **`degenerate-fallback-outcome-surface`:** `HasUsableRoot` was already the shared production predicate, and no suite keeps a private copy of the gate.
+  - The `BuildWithSplit` doc now states the trap (the fallback's box tests equal the ray count; never score it; gate with HasUsableRoot).
+  - It was rewritten in place, so the line count is unchanged; a full rebuild changed 0 binaries.
+- **`int8-model2-artifacts-stale`:** confirmed stale (1 output vs today's 2; the old report was a failing gate run on a 6,425 B graph).
+  - Regenerated: dynamic rel_err 0.169 % (2.00× smaller), static 0.703 % (1.17×), both PASS the 1 % gate, deterministic across two runs.
+  - INT8 is slower than fp32 for this tiny model (0.3–0.73×). No runtime consumer.
+
+### 6.55 Two more entries closed
+- **`mode-head-eval-split-unbalanced`:** already implemented (stratified held-out split; per-class precision / recall, macro-F1 and the majority baseline in the report; tested). The checkbox had never been ticked.
+- **`cost-vector-degenerate-candidates-policy`:** closed by documenting the split.
+  - Training masks +inf candidates; the frozen metrics cap them at 10× the max finite cost.
+  - Documented in `losses.py` and on `costVector` (in place; 0 binaries changed).
+  - Unifying the two would change reported metric values, so it stays an owner option.
+
+### 6.56 Mirror sync and three more entries
+- **Mirror sync:** `int8-model2-artifacts-stale` is now ticked in `todo_models_ml.md`.
+  - Three older entries are `[x]` in todo.md with the owner's "(not sure … confirmation)" note but `[ ]` in their domain file (`model1-generalizer`, `view-aligned-depth-slicing`, `warning-levels-unenforced-and-msvc-unverified`). Left for the owner: `mirror-tick-mismatch-owner-closes`.
+- **`build-ps1-lint-vacuous`:** a real brace-matched check plus a seeded-violation test; CTest `benchmark_option_lint` passes.
+- **`comparison-harness-stale-run-comments`:** the entry's suggested wording (naming `CompareBackendsModel`) would have been false, because nothing fills those structs. The comments now say so. The header has no includer.
+- **`meshdata-boundingradius-empty-trap`:** the trap is documented on the declaration (0 binaries changed). All 4 callers are safe today.
+
+### 6.57 Three more entries closed
+- **`build-scripts-config-arg-ignored`:** `build.bat` and `build.ps1` reject non-Release types (exit 2, pointing at the debug preset). Both paths were demonstrated; all callers use the default.
+- **`datagen-smoke-refusal-side-effects`:** the caller audit is clean (the only `--smoke` caller is the guard test). The temp-path default is not needed.
+- **`evidence-retention-outside-build`:** the evidence-location rule was added to `.agents/plan_prompt.md`.
+
+### 6.58 `reverify-spot-read-closures`: four closures checked against runs
+- **`pca-oriented-partitioner`: confirmed** (3 scenes × 256 frusta, exact parity, 200 checks / 0 failures).
+- **`benchmark-scenario-suite`: confirmed** (6863 checks / 0 failures, exactly as claimed).
+- **`view-aligned-depth-slicing`: superseded.** It claimed 103,032 checks; it now runs 524,840 with 0 failures.
+- **`model1-generalizer`: not reproducible as recorded.** Its per-seed figures predate the seeding fix (§6.36).

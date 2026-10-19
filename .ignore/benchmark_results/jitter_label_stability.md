@@ -77,3 +77,25 @@ Non-tie rows (shells8x6 / axis only has a defined ρ): regret mean / p95 / max 0
 **Reading (bounded to this scope).** Averaging lowers out-of-sample regret in every row: mean by 34-52 %, max by 15-41 %, and p95 below 2 % everywhere. It does not change the near-tie nature of the optimum. **Cost of adoption:** K = 9 evaluations per view, i.e. about 9× dataset generation time, and the dataset is no longer the single-grid labelling the schema assumes. Adoption (regeneration plus training impact) is a separate decision with its own playground gate (`k-seed-label-averaging-adoption`), not taken here.
 
 > **Measurement-conditions caveat (2026-10-14):** every absolute timing measured on 2026-10-14 in this session (perf budgets, `nosp_benchmark` figures, the jitter-study runtimes, load runs) was taken **on battery power (8 % and discharging at the time it was noticed), with ~3× throttling** relative to the 2026-10-06/08 measurements. Ratios inside one run (cache hit vs miss, phase shares, seed-0 vs averaged regret) are unaffected; absolute ms / µs / views-per-second are battery-throttled figures. Re-measure on AC power before quoting absolutes. Tracked as `perf-remeasure-on-ac-power`.
+
+## 6. Winner's curse: in-sample vs held-out gain (2026-10-18)
+
+**Producer:** the same `TestJitterLabelStabilityBunny` run (`NOSP_JITTER_FULL=1 build/tests/nosp_evaluator_tests.exe`, 5 min 36 s, battery). Its regret and flip figures reproduce §2 exactly. Entry: oracle-integrity `winners-curse-heldout-rays`.
+
+**Measure:** the seed-0 winner π_0 was SELECTED on the seed-0 rays. Its gain over SAH is pooled over all 432 (pose, seed) pairs of a set:
+- **in-sample:** 1 − Σ C_0(π_0) / Σ SAH_0, on the selection rays;
+- **held-out:** 1 − Σ C_s(π_0) / Σ SAH_s, on fresh seed-s rays.
+
+Pooling keeps near-zero per-view headroom from dominating (the ρ failure mode of §4).
+
+| Set / family | gain in-sample | gain held-out | optimism | share of the in-sample gain that is optimism |
+|---|---:|---:|---:|---:|
+| fixed48 / axis | 0.6669 % | 0.3170 % | 0.3499 pp | **52 %** |
+| shells8x6 / axis | 1.5395 % | 1.3507 % | 0.1888 pp | 12 % |
+| fixed48 / depth | −4.6363 % | −4.8631 % | 0.2268 pp | (the winner loses to SAH) |
+| shells8x6 / depth | −3.9745 % | −4.1211 % | 0.1466 pp | (the winner loses to SAH) |
+
+**Reading (bounded to this scope):**
+- At the auto-fit radius (fixed48), about **half of the measured per-view axis-split gain over SAH on the bunny is selection optimism**: the winner keeps only 0.32 % on fresh rays.
+- Across distance shells, 88 % of the gain survives.
+- A headroom number quoted from the selection rays alone overstates what a deployed label would deliver by these amounts.

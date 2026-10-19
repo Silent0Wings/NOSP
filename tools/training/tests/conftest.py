@@ -10,7 +10,19 @@ run them serially on a quiet machine on AC power:
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pytest
+
+# Import roots for every test file, so each one also passes when run on its own
+# (python-tests-order-dependent-import): `tools/training` for the flat imports
+# (`nosp_schema`, `dataset_preprocessor`, `nosp_train.*`) and the repository root
+# for `tools.training.*` package imports.
+_TRAINING = Path(__file__).resolve().parents[1]
+for _root in (_TRAINING, _TRAINING.parents[1]):
+    if str(_root) not in sys.path:
+        sys.path.insert(0, str(_root))
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:

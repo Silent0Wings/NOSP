@@ -100,6 +100,9 @@ The plan must include:
      - Oracle parity verification against `BruteForceIndex`
 6. **Definite Acceptance Criteria:**
    - Measurable exit gates (e.g. latency $< 0.1$ ms, 100% oracle parity, 0 warnings under MSVC `/W4`).
+   - Evidence location: every run output a plan or backlog entry cites (reports, CSVs,
+     logs) is stored under `.ignore/benchmark_results/<name>/`, never under `build/`.
+     A rebuild or a fresh tree deletes `build/` and leaves the citation pointing at nothing.
 
 ===============================================================================
 STEP 2 — BACKLOG LINKING & TRACEABILITY

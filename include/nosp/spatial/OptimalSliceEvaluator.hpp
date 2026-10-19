@@ -40,7 +40,7 @@ struct EvaluationResult {
     float sahCost = 0.0f;             ///< Viewpoint traversal cost of standard unconstrained SAH BVH
     float headroomPct = 0.0f;         ///< Headroom delta: (sahCost - bestSplit.cost) / sahCost * 100.0f
     bool nearTie = false;             ///< True if 2nd best candidate cost is within 1% of bestSplit.cost
-    std::vector<float> costVector;    ///< Full cost vector for all candidates (size = 3 * (stepCount + 1))
+    std::vector<float> costVector;    ///< Full cost vector for all candidates (size = 3 * (stepCount + 1)); +inf = rejected (degenerate) candidate, never a cost (training masks it, metrics cap it: nosp_train/losses.py)
     std::vector<CandidateSplit> topK; ///< Top-K valid candidates sorted ascending by cost
 
     /// @name View-aligned depth family

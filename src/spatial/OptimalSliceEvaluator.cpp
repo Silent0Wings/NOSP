@@ -3,6 +3,7 @@
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
 
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <limits>
@@ -194,9 +195,9 @@ std::vector<FamilyResult> OptimalSliceEvaluator::EvaluateFamilies(
         return results;
     }
 
-#ifndef NDEBUG
-    assert(IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio) &&
-           "Camera pose and cached ray grid are not coherent!");
+#ifndef NDEBUG // Only a ray set of the configured grid size can be the full grid; a filtered subset (HierarchicalLabeler children) is not verifiable.
+    assert((cachedRays.size() != std::size_t(config.rayGridResolution) * config.rayGridResolution ||
+            IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio)) && "Camera pose and cached ray grid are not coherent!");
 #endif
 
     camera::ViewpointProfilerConfig profCfg;
@@ -313,9 +314,9 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
     EvaluationResult result{};
     if (tris.empty() || cachedRays.empty()) return result;
 
-#ifndef NDEBUG
-    assert(IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio) &&
-           "Camera pose and cached ray grid are not coherent!");
+#ifndef NDEBUG // Only a ray set of the configured grid size can be the full grid; a filtered subset (HierarchicalLabeler children) is not verifiable.
+    assert((cachedRays.size() != std::size_t(config.rayGridResolution) * config.rayGridResolution ||
+            IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio)) && "Camera pose and cached ray grid are not coherent!");
 #endif
 
     // 1. Measure default static SAH baseline traversal cost

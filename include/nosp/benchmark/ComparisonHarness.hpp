@@ -63,8 +63,8 @@ struct HarnessConfig {
     unsigned    updateSeed    = 0xC3C3u; ///< Deterministic update RNG seed
 };
 
-/// Per-backend result of one Run(). Timing values are wall-clock microseconds;
-/// queryTimesUs holds one sample per viewpoint.
+/// Per-backend result of one harness run (no code fills it yet: see the note at the end of
+/// this file). Timing values are wall-clock microseconds; queryTimesUs: one sample per viewpoint.
 struct BackendBenchmark {
     std::string name;                    ///< Backend Name() (update-semantics tag included)
     bool        isOracle = false;        ///< true for the parity reference (backends[0])
@@ -86,8 +86,8 @@ struct BackendBenchmark {
     std::size_t totalVisible    = 0;     ///< Sum of visible counts across viewpoints
 };
 
-/// Aggregate result of one Run(). backends[0] is the oracle; parityPassed is
-/// the AND of every backend's parityPassed (the oracle is trivially true).
+/// Aggregate result of one harness run (unfilled today, as above). backends[0] is the oracle;
+/// parityPassed is the AND of every backend's parityPassed (the oracle is trivially true).
 struct HarnessReport {
     std::size_t objectCount    = 0;      ///< Scene size used for the run
     std::size_t viewpointCount = 0;      ///< Frusta actually replayed (0 for empty scene)

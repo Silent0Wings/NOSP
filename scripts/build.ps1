@@ -7,6 +7,14 @@ param (
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
 
+# build\ is a single-config Ninja tree (CMAKE_BUILD_TYPE=Release), where --config is
+# ignored: refuse any other type instead of building Release under a Debug banner.
+if ($BuildType -ne "Release") {
+    Write-Host "[NOSP] build.ps1 builds only the Release tree build\ - '$BuildType' would be silently ignored." -ForegroundColor Red
+    Write-Host "[NOSP] For a Debug build use: cmake --preset debug; cmake --build --preset debug" -ForegroundColor Red
+    exit 2
+}
+
 Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host "[NOSP] Building Engine (Target: $BuildType)" -ForegroundColor Cyan
 Write-Host "===================================================" -ForegroundColor Cyan

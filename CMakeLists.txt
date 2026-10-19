@@ -2353,6 +2353,34 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/PartitionerGradientMain.cpp"
     target_link_libraries(nosp_partitioner_gradient PRIVATE raylib)
 endif()
 
+# nosp_cost_calibration (oracle-integrity `cost-weight-sensitivity-and-calibration`):
+# times the partitioner-gradient kernels on idea 10's bunny setup and fits the
+# Ci/Ct and Co/Cn cost weights. A timing tool: refuses to run on battery.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/CostCalibrationMain.cpp")
+    add_executable(nosp_cost_calibration
+        src/tools/CostCalibrationMain.cpp
+        src/tools/PowerStatusWin.cpp
+        src/spatial/PartitionerGradientLabeler.cpp
+        src/spatial/PartitionerBucket.cpp
+        src/spatial/GradientCellLayout.cpp
+        src/spatial/StructureExporters.cpp
+        src/spatial/CountedTree.cpp
+        src/spatial/CountedFrustumQuery.cpp
+        src/spatial/TraversalKernel.cpp
+        src/spatial/SplitConstrainedBuilder.cpp
+        src/spatial/MeshSplitter.cpp
+        src/spatial/PartitionConfigSchema.cpp
+        src/spatial/BruteForceIndex.cpp
+        src/spatial/PCAOrientedIndex.cpp
+        src/camera/OrbitRig.cpp
+        src/render/FrustumExtractor.cpp
+        ${NOSP_MESH_ASSET_SOURCES}
+    )
+    target_include_directories(nosp_cost_calibration PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(nosp_cost_calibration SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+    target_link_libraries(nosp_cost_calibration PRIVATE raylib)
+endif()
+
 # nosp_validity_heatmap CLI (plan plane-validity-radius-heatmap, Stage 2 item 3)
 # Output directory is bin/ (set above). Measures per-anchor validity radii and
 # writes the .nospvrm map. Not part of the core glob (src/tools/ is not globbed).

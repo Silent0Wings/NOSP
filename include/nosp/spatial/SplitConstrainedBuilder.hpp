@@ -113,9 +113,9 @@ public:
     /// assumes. Which side of the plane is h >= 0 therefore does NOT decide
     /// the slot. Consequence: forcing SAH's own root partition reproduces
     /// BuildDefaultSAH's traversal cost exactly (pinned by a regression test).
-    /// Degenerate roots (one side empty, e.g. t=0/1 candidates) fall back to
-    /// a single-leaf tree with a one-shot stderr log — never a childless
-    /// internal node, never a silent empty tree.
+    /// Degenerate roots (one side empty, e.g. t=0/1) fall back to a single-leaf tree (one stderr log). That
+    /// tree's box tests equal the ray count, so it wins any box-test sweep: NEVER score it as a candidate --
+    /// gate every result with HasUsableRoot() (TraversalKernel.hpp), which is false for this fallback.
     [[nodiscard]] static FlatBVH BuildWithSplit(std::span<const Triangle> tris,
                                                 const SplitPlane& rootPlane,
                                                 const BuildConfig& cfg,

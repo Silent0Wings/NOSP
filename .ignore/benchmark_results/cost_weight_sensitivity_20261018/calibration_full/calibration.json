@@ -1,0 +1,8 @@
+{
+  "tool": "nosp_cost_calibration",
+  "power": {"start": 1, "end": 1, "reportable": true},
+  "setup": {"mesh": "bunny", "slots": 6, "levels": 6, "posesPerLevel": 8, "rays": 64, "repeats": 25, "samplesPerWorkload": 288},
+  "seconds": 220.448,
+  "W_ray": {"origin": {"a_ns_per_node": 12.2017, "b_ns_per_leaf": 17.0625, "c_ns": 0, "ratio_b_over_a": 1.39837, "r2": 0.993071}, "intercept": {"a_ns_per_node": 8.14747, "b_ns_per_leaf": 17.0366, "c_ns": 455899, "ratio_b_over_a": 2.09103, "r2": 0.993089}},
+  "W_cull": {"origin": {"a_ns_per_node": 61.6146, "b_ns_per_leaf": 30.3453, "c_ns": 0, "ratio_b_over_a": 0.492501, "r2": 0.615245}, "intercept": {"a_ns_per_node": 63.3418, "b_ns_per_leaf": 53.2035, "c_ns": -113376, "ratio_b_over_a": 0.839943, "r2": 0.629819}}
+}

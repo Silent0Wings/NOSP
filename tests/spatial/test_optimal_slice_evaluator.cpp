@@ -22,6 +22,25 @@ using namespace nosp::spatial;
 
 namespace {
 
+/// The t of view-depth candidate `k` exactly as ViewDepthFamily::Generate builds
+/// it: the sweep inside the pose's geometry-derived band, not the frozen
+/// outer-clamp table (frozen-sweep-table-identity-is-fixture-conditional). The
+/// two coincide only when the band equals [kMinViewDepthT, kMaxViewDepthT];
+/// `bandIsOuterClamp` reports that, so a caller can still pin the frozen table
+/// on exactly the poses where the identity holds. NaN for k outside the sweep.
+float SweepTAt(std::span<const Triangle> tris, const Camera3D& camera, const BoundingBox& bounds,
+               const EvaluatorConfig& cfg, std::uint32_t k, bool& bandIsOuterClamp) {
+    bandIsOuterClamp = false;
+    const ViewDepthInterval interval = ComputeViewDepthInterval(camera, bounds);
+    if (interval.degenerate) return std::numeric_limits<float>::quiet_NaN();
+    const ViewDepthBand band = ComputeViewDepthBand(interval, tris, cfg.minTriangleRatio);
+    if (band.degenerate) return std::numeric_limits<float>::quiet_NaN();
+    bandIsOuterClamp = band.tMin == kMinViewDepthT && band.tMax == kMaxViewDepthT;
+    std::vector<float> sweep(cfg.viewDepthSteps);
+    const std::uint32_t written = BuildViewDepthSweep(sweep, cfg.viewDepthSteps, band);
+    return k < written ? ClampViewDepthT(sweep[k]) : std::numeric_limits<float>::quiet_NaN();
+}
+
 int g_failures = 0;
 int g_checks = 0;
 // perf-budget-tests-serial: budgets asserted only under --perf; see tests/PerfHarness.hpp.
@@ -277,12 +296,19 @@ void TestViewDepthSweepCoverage() {
     CHECK(result.viewDepthBestIndex == minIndex);
     CHECK(result.viewDepthCostVector[result.viewDepthBestIndex] == result.viewDepthBestCost);
 
-    // Slider inside the band, and exactly the candidate the index names: the
-    // sweep is the frozen kViewDepthSweep table, so candidate k means the same
-    // t here as it does in the runtime controller.
+    // Slider inside the clamp, and exactly the candidate the index names in the
+    // sweep the evaluator ACTUALLY ran (the pose's band). The frozen
+    // kViewDepthSweep table is that sweep only when the band is the full outer
+    // clamp, so it is pinned only then.
     CHECK(result.viewDepthBestT >= kMinViewDepthT);
     CHECK(result.viewDepthBestT <= kMaxViewDepthT);
-    CHECK(result.viewDepthBestT == kViewDepthSweep[result.viewDepthBestIndex]);
+    {
+        bool outerClamp = false;
+        const float want = SweepTAt(tris, camera, OptimalSliceEvaluator::ComputeSceneBounds(tris), cfg,
+                                    result.viewDepthBestIndex, outerClamp);
+        CHECK(result.viewDepthBestT == want);
+        if (outerClamp) CHECK(result.viewDepthBestT == kViewDepthSweep[result.viewDepthBestIndex]);
+    }
 
     // Distance exact against the camera-derived interval. The depth family
     // takes the camera pose explicitly -- nothing is recovered from the ray
@@ -409,7 +435,10 @@ void TestViewDepthJitteredGridExactness() {
             if (std::isfinite(cost)) ++finiteCount;
         }
         CHECK(finiteCount > 0);
-        CHECK(result.viewDepthBestT == kViewDepthSweep[result.viewDepthBestIndex]);
+        bool outerClamp = false;
+        CHECK(result.viewDepthBestT ==
+              SweepTAt(tris, camera, bounds, cfg, result.viewDepthBestIndex, outerClamp));
+        if (outerClamp) CHECK(result.viewDepthBestT == kViewDepthSweep[result.viewDepthBestIndex]);
         CHECK(result.viewDepthBestDistance == interval.DepthAt(result.viewDepthBestT));
     }
 
