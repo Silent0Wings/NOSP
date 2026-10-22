@@ -903,3 +903,45 @@ The owner chose to freeze the collection grid near plane and wire everything els
 - **`benchmark-scenario-suite`: confirmed** (6863 checks / 0 failures, exactly as claimed).
 - **`view-aligned-depth-slicing`: superseded.** It claimed 103,032 checks; it now runs 524,840 with 0 failures.
 - **`model1-generalizer`: not reproducible as recorded.** Its per-seed figures predate the seeding fix (§6.36).
+
+### 6.59 First Debug pass (owner: "build + test now") and the nesting-guard death test
+- **Debug preset** (`build-variants/debug`): configure 52 s, full build 547 s, headless CTest 1690 s (Release: 566 s).
+- **Two Debug-only defects, both fixed** (Release binaries byte-identical after each fix):
+  1. `OptimalSliceEvaluator.cpp` called `assert` without `#include <cassert>`. Release compiled only because the header arrived transitively; the Debug build failed at step 41 of 1834.
+  2. The camera-ray coherence assert false-fired in `hierarchical_labeler`. A child node's ray set is a filtered subset of the root grid, and when its size happened to be a perfect square in [16², 128²], the probe treated it as a full grid.
+     - The assert now verifies only ray sets of exactly `rayGridResolution²` rays (both sites, inside `#ifndef NDEBUG`).
+     - The labels themselves were never wrong; this was a guard heuristic error.
+- **Result:** Debug 147/147.
+- **Nesting guard, red half:** `build_nesting_guard_death` nests a real build through a test-only hook, appended last in the .cpp and compiled only into that target. `cmake/scripts/expect_abort.cmake` requires a non-zero abort plus the guard's message. It passes, and a mutation without the outer guard fails it.
+- **Owner decision 2026-10-19:** a Debug pass is mandatory when a change touches assert / NDEBUG code or a debug-only guard. Written into `.agents/execute_prompt.md` Step 3 item 4.
+- **Still open (owner):** the guard's `unverifiable-grids` / `release-policy` items.
+
+### 6.60 Owner decisions 2026-10-19
+- **Coherence guard:** keep the silent accept for unverifiable grids, and keep the check debug-only. `coherence-guard-policy-review` is closed.
+- **Mirror ticks:** `model1-generalizer`, `view-aligned-depth-slicing` and `warning-levels-unenforced-and-msvc-unverified` are reopened in todo.md, so todo.md and the domain files agree. `mirror-tick-mismatch-owner-closes` is closed.
+
+### 6.61 Corrections: a premature close and a broken entry structure
+- **`int8-model2-artifacts-stale` reopened** (both files). I had closed it from the todo.md copy without reading the master's sub-tasks.
+  - **Decoded identity FAILS:** on the 32 seed-0 inputs, the decoded label matches fp32 on 28/32 (dynamic) and 18/32 (static), although both pass the 1 % rel_err gate.
+  - The report is not labelled `binding: UNBOUND`.
+  - Delete vs a stricter gate is the owner's decision.
+- **Entry structure:** my inserts had split `integrity-relink-not-flagged-observation` from its sub-tasks, so its "Reproduce: relink …" sub-task showed under `stale-build-variants-trees`. Fixed by moving the 4 inserted entries below the parent's sub-lines.
+- **Tick-consistency scan:** 66 parents in 7 todo files are `[x]` with open sub-tasks (todo.md 50). This feeds `backlog-tick-consistency-lint`.
+
+### 6.62 `backlog-tick-consistency-lint` closed (ratchet)
+- CTest `todo_tick_consistency_lint` (`tests/lint/test_todo_tick_consistency.py`) checks every `.ignore/todo/todo*.md`.
+- **Baseline:** 63 existing violations, all pre-session, in `tests/lint/todo_tick_baseline.txt`.
+  - A new ticked parent with open sub-tasks fails the test, and so does a baseline row that has been fixed. The list only shrinks.
+  - Proven on a temp copy of the todo files, both directions.
+- Before landing it I fixed my own two violations: the split `integrity-relink` entry and the misplaced `model1-first-seed` sub-task (§6.61).
+
+### 6.63 `audit-citation-lint` closed (ratchet)
+- CTest `audit_citation_lint` checks every file and line citation in `audits/*.md`.
+- 635 citations in 61 audits; 30 raw misses became 18 genuine ones after resolving the paths audits use relative to `tools/training/` and to idea folders, and accepting directories (`.venv`).
+- The 18 (moved or deleted files, 2 lines past EOF, the fabricated `e12_backend_comparison.cpp`) are baselined, so new audits must cite cleanly.
+- Proven both ways. The lint suite passes 20/20.
+
+### 6.64 `ctest-rewrites-tracked-benchmark-artifacts` closed
+- `test_bunny_view_depth_headroom.cpp` wrote 3 published reports into `.ignore/benchmark_results/` on every CTest run. It had happened during the 2026-10-18 Debug pass, with identical content.
+- **Now:** the default is `<cwd>/bench_out/` (`build/bench_out/` under CTest). Publishing needs `NOSP_PUBLISH_EVIDENCE=1`, and the `.md` records the command.
+- **Verified:** a plain run leaves the published files untouched; the outputs reproduce them exactly; the explicit publish added only the command note (2 lines in `bunny_view_depth_headroom.md`).

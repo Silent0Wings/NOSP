@@ -1919,6 +1919,22 @@ if(NOSP_BUILD_TESTS)
         )
         set_tests_properties(benchmark_option_lint PROPERTIES LABELS "lint" TIMEOUT 60)
 
+        # backlog-tick-consistency-lint: a ticked [x] parent may not keep open [ ]
+        # sub-tasks. Ratchet against tests/lint/todo_tick_baseline.txt (may only shrink).
+        add_test(NAME todo_tick_consistency_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_todo_tick_consistency.py"
+        )
+        set_tests_properties(todo_tick_consistency_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
+        # audit-citation-lint: every path / path:line an audit cites must exist and be in
+        # range. Ratchet against tests/lint/audit_citation_baseline.txt (may only shrink).
+        add_test(NAME audit_citation_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_audit_citations.py"
+        )
+        set_tests_properties(audit_citation_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
         # orbit-generator-reconciliation stage 2: the camera quaternion
         # conventions have one implementation (CameraQuaternion.hpp).
         add_test(NAME one_quaternion_lint
@@ -2614,6 +2630,26 @@ if(NOSP_BUILD_TESTS)
         )
         target_link_libraries(nosp_build_nesting_guard_tests PRIVATE raylib nosp_warnings)
         add_test(NAME build_nesting_guard COMMAND nosp_build_nesting_guard_tests)
+    endif()
+    # nesting-guard-positive-proof: the red half. A deliberate nested build must trip the
+    # guard's assert; the test passes only if the assert's own message is printed.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_build_nesting_guard_death.cpp")
+        add_executable(nosp_build_nesting_guard_death
+            tests/spatial/test_build_nesting_guard_death.cpp
+            src/spatial/SplitConstrainedBuilder.cpp
+            src/spatial/MeshSplitter.cpp
+        )
+        target_include_directories(nosp_build_nesting_guard_death PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_include_directories(nosp_build_nesting_guard_death SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/raylib/src)
+        target_compile_definitions(nosp_build_nesting_guard_death PRIVATE NOSP_NESTING_GUARD_DEATH_TEST)
+        target_compile_options(nosp_build_nesting_guard_death PRIVATE
+            $<IF:$<CXX_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>)
+        target_link_libraries(nosp_build_nesting_guard_death PRIVATE raylib nosp_warnings)
+        add_test(NAME build_nesting_guard_death
+            COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:nosp_build_nesting_guard_death>
+                    -DEXPECT=re-entrantly -P ${CMAKE_SOURCE_DIR}/cmake/scripts/expect_abort.cmake)
+        set_tests_properties(build_nesting_guard_death PROPERTIES TIMEOUT 60)
     endif()
 
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_depth_plane_predictor.cpp"

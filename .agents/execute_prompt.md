@@ -82,6 +82,17 @@ EXECUTION PROTOCOL (STAGE-BY-STAGE)
    ```powershell
    tools\training\.venv\Scripts\python.exe -m pytest tools/training/tests/
    ```
+4. Debug pass, REQUIRED when a change touches `assert(...)`, `#ifndef NDEBUG` / `#ifdef NDEBUG`
+   code, or a debug-only guard. Release defines `NDEBUG` and compiles all of that out, so only
+   a Debug build executes it:
+   ```powershell
+   cmake --preset debug
+   cmake --build --preset debug
+   ctest --test-dir build-variants/debug -j 8 -LE "gui|perf|pipeline_e2e" --output-on-failure
+   ```
+   Measured 2026-10-18 (first full pass): configure 52 s, build 547 s, tests 1690 s; later
+   builds are incremental. That pass caught a missing `<cassert>` and a guard false positive
+   that Release could not see (`debug-build-never-tested`).
 
 ### Step 4: Backlog & Plan Synchronization
 1. Check off each completed item in `.ignore/implementation/plan_<feature_name>.md` (`- [x]`).

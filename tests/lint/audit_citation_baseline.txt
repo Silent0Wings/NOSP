@@ -1,0 +1,19 @@
+# audit-citation-lint baseline: may only shrink
+audit_20260929-013849_Model2_LUT_Description_Vs_Code.md::include/nosp/camera/PoseTensorEncoder.hpp
+audit_20260929-013849_Model2_LUT_Description_Vs_Code.md::include/nosp/camera/PoseTensorEncoder.hpp:50-54
+audit_20260929-013849_Model2_LUT_Description_Vs_Code.md::src/camera/PoseTensorEncoder.cpp
+audit_20261002-143151_Workers_7_8_9_Audit.md::tests/benchmark/test_automated_report_exporter.cpp
+audit_20261002-143151_Workers_7_8_9_Audit.md::tests/neural/test_onnxruntime_runtime_bridge.cpp
+audit_20261002-143151_Workers_7_8_9_Audit.md::tests/render/test_partition_gizmo_visualizer.cpp
+audit_20261002-194548_Full_NOSP_25_Task_Suite_Audit.md::src/camera/PoseTensorEncoder.cpp:1
+audit_20261002-194548_Full_NOSP_25_Task_Suite_Audit.md::src/camera/ViewpointSampler.cpp:1
+audit_20261002-194548_Full_NOSP_25_Task_Suite_Audit.md::tools/training/nosp_train/eval_headroom.py:1
+audit_20261002-194548_Full_NOSP_25_Task_Suite_Audit.md::tools/training/nosp_train/train_model2.py:1
+audit_20261008-223130_M2_Rerun_on_Bunny_Multi_Distance_Evaluation.md::tools/training/nosp_train/data.py:45
+audit_20261009-152558_Degenerate_Frustum_And_Cull_Mailbox_Contract.md::tests/spatial/_probe_cull_capacity.cpp
+audit_20261009-152558_Degenerate_Frustum_And_Cull_Mailbox_Contract.md::tests/spatial/_probe_cull_capacity.cpp:1-25
+audit_20261009-152558_Degenerate_Frustum_And_Cull_Mailbox_Contract.md::tests/spatial/_probe_frustum.cpp
+audit_20261009-152913_Recursive_Node_Wise_Predictor.md::tools/training/eval_recursive_predictor.py:845-858
+audit_20261009-152922_Depth_And_Plane_Predictor_Idea_08.md::scripts/run_flow.py:84-131
+audit_20261013-021100_Long_Horizon_Backlog_Execution_26_Tasks.md::src/examples/evaluation/e12_backend_comparison.cpp
+audit_20261013-024921_Re_Audit_Long_Horizon_26_Task_Execution.md::src/examples/evaluation/e12_backend_comparison.cpp

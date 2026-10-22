@@ -1161,3 +1161,15 @@ FlatBVH SplitConstrainedBuilder::BuildWithSplitTree(std::span<const Triangle> tr
 }
 
 } // namespace nosp::spatial
+
+#if defined(NOSP_NESTING_GUARD_DEATH_TEST) && !defined(NDEBUG)
+// nesting-guard-positive-proof: a deliberate same-thread NESTED build. Compiled only
+// into nosp_build_nesting_guard_death (CMakeLists.txt); every other target defines
+// neither macro and is unchanged. Appended last so no line above it moves.
+namespace nosp::spatial {
+void NestedBuildForDeathTest(std::span<const Triangle> tris, BuildArena& arena) {
+    const NestingScopeGuard outer; // an outer build is in progress on this thread...
+    (void)SplitConstrainedBuilder::BuildDefaultSAH(tris, BuildConfig{}, arena); // ...so this must assert
+}
+} // namespace nosp::spatial
+#endif

@@ -1,5 +1,7 @@
 # Benchmark: View-Aligned Depth Traversal Headroom
 
+> Published with `NOSP_PUBLISH_EVIDENCE=1 build/tests/nosp_bunny_headroom_tests.exe` (a plain CTest run writes to build/bench_out/ instead).
+
 > Criterion (plan_view_aligned_depth_slicing.md section 4.3): view-aligned depth
 > partition achieves >= 15% fewer box traversal tests on the Stanford Bunny for
 > views with high depth complexity.
