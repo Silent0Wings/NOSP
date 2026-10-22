@@ -54,6 +54,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <limits>
@@ -991,6 +992,22 @@ std::filesystem::path FindRepoRoot() {
     return {};
 }
 
+/// Where the report files go (ctest-rewrites-tracked-benchmark-artifacts). A routine
+/// CTest run must not rewrite published evidence, so the default is `bench_out/` under
+/// the working directory (CTest runs this test in the build tree). Only an explicit
+/// NOSP_PUBLISH_EVIDENCE=1 writes into `.ignore/benchmark_results/`.
+bool PublishEvidence() {
+    const char* v = std::getenv("NOSP_PUBLISH_EVIDENCE");
+    return v != nullptr && v[0] != '\0' && v[0] != '0';
+}
+
+std::filesystem::path EvidenceDir(const std::filesystem::path& root) {
+    if (PublishEvidence()) return root / ".ignore" / "benchmark_results";
+    std::error_code ec;
+    const std::filesystem::path cwd = std::filesystem::current_path(ec);
+    return (ec ? root / "build" : cwd) / "bench_out";
+}
+
 double Mean(const std::vector<double>& v) {
     if (v.empty()) return 0.0;
     double sum = 0.0;
@@ -1675,7 +1692,7 @@ int main() {
     if (root.empty()) {
         std::printf("[warn] repository root not found; benchmark artefact not written\n");
     } else {
-        const std::filesystem::path dir = root / ".ignore" / "benchmark_results";
+        const std::filesystem::path dir = EvidenceDir(root);
         std::error_code ec;
         std::filesystem::create_directories(dir, ec);
 
@@ -1706,6 +1723,10 @@ int main() {
 
         std::ofstream md(dir / "bunny_view_depth_headroom.md");
         md << "# Benchmark: View-Aligned Depth Traversal Headroom\n\n";
+        if (PublishEvidence()) {
+            md << "> Published with `NOSP_PUBLISH_EVIDENCE=1 build/tests/nosp_bunny_headroom_tests.exe`"
+                  " (a plain CTest run writes to build/bench_out/ instead).\n\n";
+        }
         md << "> Criterion (plan_view_aligned_depth_slicing.md section 4.3): view-aligned depth\n";
         md << "> partition achieves >= 15% fewer box traversal tests on the Stanford Bunny for\n";
         md << "> views with high depth complexity.\n\n";
@@ -1866,7 +1887,7 @@ int main() {
     if (root.empty()) {
         std::printf("[warn] repository root not found; root-plane CSV not written\n");
     } else {
-        const std::filesystem::path dir = root / ".ignore" / "benchmark_results";
+        const std::filesystem::path dir = EvidenceDir(root);
         std::error_code ec;
         std::filesystem::create_directories(dir, ec);
 
