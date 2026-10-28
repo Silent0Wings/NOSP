@@ -1,0 +1,170 @@
+{
+  "idea": "33_gaussian_splat_view_culling",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "G1 headroom (02_headroom, pre-check): at least one family (scalar or grid) must, averaged over the dataset's views, remove >= 25% of the frustum-surviving splats and >= 25% of the sorted tile keys, else FAIL (exit 4; stages 03-06 do not run). G2/G3 (06_summary, decides): at least one method (pred_scalar or pred_grid), on the held-out views and through the deployed ONNX, must keep >= 99% of views at >= 40 dB with none below 35 dB, reach a mean eta >= 0.70 of the oracle's removed tile keys, remove >= 15% of tile keys relative to b0_frustum, and use fewer tile keys than b1_teleport.",
+  "passed": 0,
+  "total": 2,
+  "key_metrics": {
+    "g1_mean_red_splats_scalar": 0.16006951390278057,
+    "g1_mean_red_keys_scalar": 0.15659694426752457,
+    "g1_mean_red_splats_grid": 0.2949214842968594,
+    "g1_mean_red_keys_grid": 0.26027984107265445,
+    "onnx_parity_max_abs_err": 1.1920928955078125e-07,
+    "pred_scalar_frac_views_40db": 1.0,
+    "pred_scalar_min_psnr_db": 200.0,
+    "pred_scalar_mean_eta": 0.0,
+    "pred_scalar_key_reduction_vs_b0": 0.0,
+    "pred_grid_frac_views_40db": 1.0,
+    "pred_grid_min_psnr_db": 200.0,
+    "pred_grid_mean_eta": 0.0,
+    "pred_grid_key_reduction_vs_b0": 0.0
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\01_dataset\\splat_dataset.csv",
+  "report": "reports/summary.md",
+  "detail": "at least one method must satisfy frac_views_at_g2_psnr >= 0.99 and min_psnr_db >= 35 and mean_eta >= 0.7 and key_reduction_vs_b0 >= 0.15 and beats_b1_teleport >= 1: 0/2 pass; G1 PASS; 1.1920928955078125e-07 ONNX parity",
+  "finished_utc": "2026-10-28T09:24:23+00:00",
+  "provenance": {
+    "flow_sha256": "0a1962911b64c8f6937098ed609a95f384633a218ed4b5c085e984ab743ddc80",
+    "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
+    "git_commit": "fc335e20d2245d1468ad1e8fa15b2019958a992b",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_splat_datagen.exe",
+        "sha256": "02b0522d004ebb2042b7670db12f585e11ead75ba472c941752bae61dabb35ef",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_splat_datagen.exe",
+        "sha256": "02b0522d004ebb2042b7670db12f585e11ead75ba472c941752bae61dabb35ef",
+        "stage": "eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
+        "finished_utc": "2026-10-28T09:24:18+00:00"
+      },
+      {
+        "name": "headroom",
+        "status": "ran",
+        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
+        "finished_utc": "2026-10-28T09:24:18+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
+        "finished_utc": "2026-10-28T09:24:21+00:00"
+      },
+      {
+        "name": "export",
+        "status": "ran",
+        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
+        "finished_utc": "2026-10-28T09:24:22+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
+        "finished_utc": "2026-10-28T09:24:23+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
+        "finished_utc": "2026-10-28T09:24:23+00:00"
+      }
+    ],
+    "gate_spec": {
+      "G1": {
+        "quantifier": "any",
+        "unit": "family",
+        "criteria": [
+          {
+            "metric": "mean_reduction_splats",
+            "op": ">=",
+            "threshold": 0.25
+          },
+          {
+            "metric": "mean_reduction_keys",
+            "op": ">=",
+            "threshold": 0.25
+          }
+        ],
+        "quantifier_phrase": "at least one family",
+        "at_least": null,
+        "required_units": [],
+        "min_units": 2,
+        "baseline": "no cutoff: the frustum-surviving splats and their sorted tile keys",
+        "baseline_nested": false,
+        "model_scored": false,
+        "min_views_full": 256,
+        "min_seeds_full": 3,
+        "notes": "",
+        "describe": "at least one family: mean_reduction_splats >= 0.25 and mean_reduction_keys >= 0.25"
+      },
+      "G23": {
+        "quantifier": "any",
+        "unit": "method",
+        "criteria": [
+          {
+            "metric": "frac_views_at_g2_psnr",
+            "op": ">=",
+            "threshold": 0.99
+          },
+          {
+            "metric": "min_psnr_db",
+            "op": ">=",
+            "threshold": 35.0
+          },
+          {
+            "metric": "mean_eta",
+            "op": ">=",
+            "threshold": 0.7
+          },
+          {
+            "metric": "key_reduction_vs_b0",
+            "op": ">=",
+            "threshold": 0.15
+          },
+          {
+            "metric": "beats_b1_teleport",
+            "op": ">=",
+            "threshold": 1
+          }
+        ],
+        "quantifier_phrase": "at least one method",
+        "at_least": null,
+        "required_units": [],
+        "min_units": 2,
+        "baseline": "b0_frustum (G3 reduction), b1_teleport (G3 comparison), oracle_scalar (eta reference)",
+        "baseline_nested": false,
+        "model_scored": true,
+        "min_views_full": 256,
+        "min_seeds_full": 3,
+        "notes": "",
+        "describe": "at least one method: frac_views_at_g2_psnr >= 0.99 and min_psnr_db >= 35 and mean_eta >= 0.7 and key_reduction_vs_b0 >= 0.15 and beats_b1_teleport >= 1"
+      }
+    },
+    "units": {
+      "views": 16,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\05_eval\\predictions.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\04_export\\splat_cutoff.onnx",
+        "mode": "splat_cutoff_v1",
+        "rows": 4,
+        "model_sha256": "d927cbe78545e4ce3f2dc24ff0fdef88916234d1cab912fa1e9d0913a2b45e8e",
+        "train_dataset_sha256": "b0993d8dc0c1de91219b826f73c27f204d70617a97524c86ae752412ba30b41a",
+        "eval_dataset_sha256": "b0993d8dc0c1de91219b826f73c27f204d70617a97524c86ae752412ba30b41a"
+      }
+    ]
+  }
+}

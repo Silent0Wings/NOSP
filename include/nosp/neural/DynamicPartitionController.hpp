@@ -121,6 +121,7 @@ enum class ModelSource : std::uint8_t {
 /// allocation failure inside it terminates (pre-existing builder policy this
 /// class cannot intercept).
 class PredictionCache;  // PredictionCache.hpp
+class InferenceCache;   // InferenceCache.hpp (full type needed only in the .cpp)
 class SplitStabilizer;  // SplitStabilizer.hpp
 
 /// One Refit()'s decisions (runtime-inference-replay-runner `controller-hooks`),
@@ -128,6 +129,8 @@ class SplitStabilizer;  // SplitStabilizer.hpp
 /// inference -> stabilizer -> rebuild. Reset at the start of every Refit().
 struct FrameTelemetry {
     bool cacheHit = false;           ///< the split came from the PredictionCache
+    bool inferenceCacheHit = false;  ///< the split came from the InferenceCache (populated offline); no predictor ran for it
+    bool inferenceCacheOutOfBand = false; ///< the InferenceCache reported OutOfBand for this pose (live inference followed)
     bool inferenceRan = false;       ///< a predictor was called
     bool neural = false;             ///< an accepted neural split exists (cached or predicted)
     bool stabilizerAccepted = true;  ///< false: the stabilizer suppressed the rebuild
@@ -221,10 +224,11 @@ public:
     struct ControllerStats {
         std::uint64_t refitCount = 0;              ///< Trees produced (neural or SAH)
         std::uint64_t neuralRefitCount = 0;        ///< Forced-root BuildWithSplit trees
-        std::uint64_t sahFallbackCount = 0;        ///< BuildDefaultSAH trees: baseline selection, no predictor, rejected prediction, or failed neural build
+        std::uint64_t sahFallbackCount = 0;        ///< BuildDefaultSAH trees: baseline selection, no predictor, rejected prediction, degenerate forced root, or failed neural build
         std::uint64_t clampCount = 0;              ///< Finite offsets moved into [kMinOffset, kMaxOffset]
         std::uint64_t rejectedPredictionCount = 0; ///< valid==false / non-finite offset / axis outside [0,2] / throwing predictor (NOT counted for baseline or missing-predictor refits)
         std::uint64_t model1FallbackCount = 0;     ///< Neural refits where Model 2 was rejected and Model 1 produced the split (counted inside neuralRefitCount)
+        std::uint64_t degenerateRootCount = 0;     ///< Predicted planes whose forced-root build came back as a single leaf (one side empty, no split to publish). Each one is rejected to the SAH fallback (counted inside sahFallbackCount, never inside neuralRefitCount); empty input is not counted
         float lastInferenceLatencyMs = 0.0f;       ///< Wall time of the most recent Predict() attempt; unchanged when no predictor ran
         float lastBuildLatencyMs = 0.0f;           ///< Wall time of the most recent successful build + copy into the live tree (T_build)
     };
@@ -302,8 +306,10 @@ public:
     /// tree still stands — LastError() then explains).
     ///
     /// Never rethrows. Failure policy, in order: rejected prediction -> SAH;
-    /// neural build threw -> SAH (previous tree intact until SAH lands);
-    /// SAH threw too -> previous tree intact, no counter moves, return false.
+    /// degenerate forced root (single-leaf build from a non-empty input) ->
+    /// SAH, counted in degenerateRootCount; neural build threw -> SAH (previous
+    /// tree intact until SAH lands); SAH threw too -> previous tree intact, no
+    /// counter moves, return false.
     ///
     /// Allocation policy (what the zero-allocation test measures): the
     /// feature buffer is a member std::array, the prediction scratch is a
@@ -328,6 +334,10 @@ public:
     /// ONNX); an inert one (failed contract) does not count.
     [[nodiscard]] bool HasModel1Predictor() const noexcept { return model1_ != nullptr && model1_->Ready(); }
     void SetPredictionCache(PredictionCache* cache) noexcept { cache_ = cache; }
+    /// BORROWED, may be null (null = no InferenceCache; Refit behaves as before).
+    /// Consulted before the PredictionCache block: a Hit supplies the split and
+    /// skips the predictor; Miss / OutOfBand / NotApplicable fall through.
+    void SetInferenceCache(InferenceCache* cache) noexcept { inferenceCache_ = cache; }
     void SetStabilizer(SplitStabilizer* stabilizer) noexcept { stabilizer_ = stabilizer; }
     void SetFrameTimeSec(double t) noexcept { frameTimeSec_ = t; }
     /// The decisions of the most recent Refit().
@@ -460,6 +470,7 @@ private:
     std::array<char, 192> lastError_{}; ///< Fixed error buffer — never a std::string
     ModelSource modelSource_ = ModelSource::Model1; ///< Default: use an injected predictor when present
     PredictionCache* cache_ = nullptr;     ///< BORROWED, optional
+    InferenceCache* inferenceCache_ = nullptr; ///< BORROWED, optional (SetInferenceCache)
     SplitStabilizer* stabilizer_ = nullptr; ///< BORROWED, optional
     double frameTimeSec_ = 0.0;
     FrameTelemetry frameTelemetry_{};

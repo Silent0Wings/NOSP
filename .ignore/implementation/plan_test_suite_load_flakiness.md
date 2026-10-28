@@ -41,7 +41,7 @@ Three distinct mechanisms, each verified in the working tree:
 - **Informational means not asserted.** A printed figure labelled informational may never fail a test.
 - **A skip is not a pass.** Missing asset or binary → `SKIP_RETURN_CODE` with a message, never exit 0.
 - **Diagnose from the log, not from the pattern.** "Not Run" is closed only with the literal reason quoted from `LastTest.log`.
-- **Build trees stay in `build/` or `build-variants/<name>/`** (AGENTS.md §6).
+- **Build trees stay in `build/` or `build-variants/<name>/`** (AGENTS.md §7).
 
 ## 3. Already-Implemented / Baseline State
 - `test_split_constrained_builder.cpp`: 9 sections (`parity-with-traversal`, `sah-quality`, `leaf-termination`, `budget`, …); the budget section sweeps 3 axes × 51 offsets = 153 builds three times and takes the median (`:955-973`).
@@ -78,4 +78,4 @@ Three distinct mechanisms, each verified in the working tree:
 2. Each of the three "Not Run" tests has its `LastTest.log` reason quoted on the backlog entry, and the fix addresses that reason.
 3. `batch_data_collector` resolves `nosp_datagen` from `$<TARGET_FILE>`; absent binary → CTest **Skipped**, never Passed.
 4. Three consecutive `ctest -j<cores>` runs immediately after a clean build, under induced CPU load, are green (evidence archived in `.ignore/benchmark_results/ctest_load/`).
-5. No root `build-*` folder is created during the work (AGENTS.md §6).
+5. No root `build-*` folder is created during the work (AGENTS.md §7).

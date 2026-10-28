@@ -16,9 +16,10 @@
 //   * the object set -- one AABB per triangle of the LOADED mesh, in mesh order.
 //     It is real geometry reduced from real data. It is NOT the harness's
 //     generated scenario scene, which has not landed (see below).
-//   * four real `SpatialIndex` backends, built over that one object span:
+//   * five real `SpatialIndex` backends, built over that one object span:
 //     `BruteForceIndex` (the oracle), `UniformGridIndex`, `OctreeIndex`,
-//     `BVHIndex`;
+//     `BVHIndex`, and `NOSPNeuralIndex` (view-dependent: each view's camera is
+//     handed to it through `PrepareBackendForView` before its timed Query);
 //   * the real `Query` contract: the oracle's output is ascending and unique,
 //     and every backend must return EXACTLY the oracle's visible set.
 //
@@ -44,9 +45,11 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/StepModel.hpp"
-// All four backends (BruteForceIndex, UniformGridIndex, OctreeIndex, BVHIndex)
-// are declared in this one header in this repository.
+// The four static backends (BruteForceIndex, UniformGridIndex, OctreeIndex,
+// BVHIndex) are declared in this one header in this repository.
 #include "nosp/spatial/SpatialIndex.hpp"
+// The view-dependent backend (NOSPNeuralIndex, "NOSPNeural" in the table).
+#include "nosp/spatial/NOSPNeuralIndex.hpp"
 
 #include <array>
 #include <cstddef>
@@ -72,7 +75,7 @@ public:
     static constexpr std::uint32_t kLevelCount = 2;
 
     static constexpr std::size_t kViewCount = 12;
-    static constexpr std::size_t kBackendCount = 4;
+    static constexpr std::size_t kBackendCount = 5;
 
     static constexpr float kFovyDeg = 45.0f;
     static constexpr float kAspect = 16.0f / 9.0f;
@@ -198,6 +201,7 @@ private:
     nosp::spatial::UniformGridIndex uniformGrid_{};
     nosp::spatial::OctreeIndex octree_{};
     nosp::spatial::BVHIndex bvh_{};
+    nosp::spatial::NOSPNeuralIndex neural_{};
     std::array<nosp::spatial::SpatialIndex*, kBackendCount> backends_{};
     std::array<std::size_t, kBackendCount> memoryUsage_{};
     std::array<std::size_t, kBackendCount> totalMismatches_{};

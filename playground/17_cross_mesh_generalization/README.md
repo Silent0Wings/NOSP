@@ -42,7 +42,7 @@
 run_all.bat            A-to-Z entry point (obeying PLAYGROUND_RULES.md)
 scripts/run_flow.py    Pipeline declaration (assets -> datasets -> audits -> LOMO eval -> summary)
 configs/               Idea configuration (cross_mesh.yaml)
-reports/               Tracked reports (lomo_summary.md, verdict.json)
+(outputs)              Not in the code folder: playground/_output/17_cross_mesh_generalization/<mode>/ (verdict.json, 05_summary/lomo_summary.md)
 ```
 
 ## Results Summary
@@ -55,5 +55,5 @@ reports/               Tracked reports (lomo_summary.md, verdict.json)
 | `curved_torus` | 80 | -2.3063 | -13.8560 | -0.9609 | 1.0480 | 1.0330 | 90.0% | FAIL |
 | `ellipsoid_cluster` | 80 | -0.6603 | -0.7197 | -0.6831 | 1.0637 | 1.0244 | 77.5% | FAIL |
 
-- **Report:** [reports/lomo_summary.md](reports/lomo_summary.md)
-- **Verdict:** [reports/verdict.json](reports/verdict.json)
+- **Report:** `playground/_output/17_cross_mesh_generalization/full/05_summary/lomo_summary.md`
+- **Verdict:** `playground/_output/17_cross_mesh_generalization/full/verdict.json`

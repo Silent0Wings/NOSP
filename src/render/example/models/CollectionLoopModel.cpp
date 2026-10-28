@@ -486,6 +486,7 @@ void CollectionLoopModel::Narrate(NarrationSink& out) const {
         out.FieldF("record depth valid", "%s",
                    (live->viewDepthBestDistance != 0.0f || live->viewDepthBestT != 0.5f) ? "yes"
                                                                                          : "no");
+        out.Field("record depth vs axis", DepthVerdict(*live));
     } else {
         out.Field("record fields", "not written yet");
     }

@@ -16,6 +16,24 @@
 #include <thread>
 #include <vector>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+// raylib (via ModelHotReload.hpp -> Core.hpp) declares Rectangle / CloseWindow /
+// ShowCursor; only MoveFileExW is needed here, so GDI and USER are excluded.
+#ifndef NOGDI
+#define NOGDI
+#endif
+#ifndef NOUSER
+#define NOUSER
+#endif
+#include <windows.h>
+#endif
+
 using nosp::neural::HotReloadConfig;
 using nosp::neural::HotReloadTelemetry;
 using nosp::neural::ModelHotReload;
@@ -39,6 +57,42 @@ bool g_perf = false;
             std::fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);     \
         }                                                                            \
     } while (0)
+
+/// Renames `from` over `to` (replacing it). The watcher polls `to`, so a rewrite
+/// must never be observable half-written: callers write a sibling and rename it.
+/// On Windows this is MoveFileExW with MOVEFILE_REPLACE_EXISTING, which is what the
+/// rename-over step needs. A briefly sharing-locked target is retried, not skipped.
+bool RenameOverTarget(const std::filesystem::path& from, const std::filesystem::path& to) {
+    for (int attempt = 0; attempt < 50; ++attempt) {
+#ifdef _WIN32
+        if (MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+            return true;
+        }
+#else
+        std::error_code renameEc;
+        std::filesystem::rename(from, to, renameEc);
+        if (!renameEc) return true;
+#endif
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return false;
+}
+
+/// Atomically replaces `target` with `bytes`: writes `<target>.tmp` in full (closed
+/// before the rename), then renames it over `target`. A polling watcher sees either
+/// the old file or the complete new one, never a truncated or partly written model.
+bool ReplaceFileAtomically(const std::filesystem::path& target, const std::string& bytes) {
+    std::filesystem::path tmp = target;
+    tmp += ".tmp";
+    {
+        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+        if (!out) return false;
+        out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+        out.close();
+        if (!out) return false;
+    }
+    return RenameOverTarget(tmp, target);
+}
 
 void TestLifecycleAndManualTrigger() {
     std::filesystem::path tempDir = std::filesystem::temp_directory_path() / "nosp_test_hotreload";
@@ -74,9 +128,11 @@ void TestLifecycleAndManualTrigger() {
     // Bounded poll instead of a single fixed sleep: the worker thread only
     // needs to observe the trigger, and a loaded machine can take longer than
     // one 120 ms window, which made this check fail intermittently. Poll up to
-    // 2 s, then report the real state (a reloader that never invokes the
+    // 10 s (2026-10-28: the test failed once in a loaded full-suite run, 38 s
+    // wall, and passed alone in 1.6 s; every bounded wait in this file was
+    // widened from 0.5-2 s to ~10 s), then report the real state (a reloader that never invokes the
     // factory is a genuine failure, not a scheduling artifact).
-    for (int waitedMs = 0; waitedMs < 2000 && factoryCallCount < 1; waitedMs += 5) {
+    for (int waitedMs = 0; waitedMs < 10000 && factoryCallCount < 1; waitedMs += 5) {
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
     CHECK(factoryCallCount >= 1);
@@ -112,17 +168,15 @@ void TestFileModificationDetection() {
 
     std::this_thread::sleep_for(std::chrono::milliseconds(80));
 
-    // Modify file
-    {
-        std::ofstream out(dummyModel, std::ios::app);
-        out << "_UPDATED_V2";
-    }
+    // Modify file: the same content as appending "_UPDATED_V2", written atomically
+    // because the watcher is polling dummyModel right now.
+    CHECK(ReplaceFileAtomically(dummyModel, "VERSION_1_UPDATED_V2"));
     std::error_code ec;
     auto newTime = std::filesystem::last_write_time(dummyModel, ec) + std::chrono::seconds(2);
     std::filesystem::last_write_time(dummyModel, newTime, ec);
 
     // Give time for watcher to detect modification
-    for (int retry = 0; retry < 25; ++retry) {
+    for (int retry = 0; retry < 500; ++retry) {
         if (reloader.GetTelemetry().reloadCount >= 1 || reloader.GetTelemetry().failedReloadCount >= 1) {
             break;
         }
@@ -161,15 +215,14 @@ void TestTimestampPreservingRewriteDetected() {
     std::this_thread::sleep_for(std::chrono::milliseconds(80));
     CHECK(loads.load() == 0);  // control: an unchanged file triggers nothing
 
-    {
-        std::ofstream out(model, std::ios::binary | std::ios::trunc);
-        out << "VERSION_2_DIFFERENT_WEIGHTS";
-    }
+    // Atomic replace (the watcher is polling `model`); the stamp is restored after
+    // the rename so it is the target's stamp that is preserved.
+    CHECK(ReplaceFileAtomically(model, "VERSION_2_DIFFERENT_WEIGHTS"));
     std::filesystem::last_write_time(model, originalTime, ec);
     CHECK(!ec);
     CHECK(std::filesystem::last_write_time(model, ec) == originalTime);  // control: stamp preserved
 
-    for (int retry = 0; retry < 25 && loads.load() == 0; ++retry) {
+    for (int retry = 0; retry < 500 && loads.load() == 0; ++retry) {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
     CHECK(loads.load() >= 1);
@@ -559,20 +612,13 @@ void TestValidatedSwapFrameTimes() {
     }
     CHECK(!modelBytes.empty());
     auto rewrite = [&](bool valid) {
-        // Write next to the file, then rename over it: the watcher never sees a
-        // half-written model (size and timestamp change together).
-        const std::filesystem::path tmp = dir / "model.onnx.tmp";
-        if (valid) {
-            // Write the bytes fresh, as an exporter does: the OS stamps the file at
-            // native precision. (copy_file keeps the source mtime on Windows, and
-            // MinGW's last_write_time setter truncates to whole seconds, so two
-            // rewrites within one second would carry identical stamps.)
-            std::ofstream(tmp, std::ios::binary | std::ios::trunc)
-                .write(modelBytes.data(), static_cast<std::streamsize>(modelBytes.size()));
-        } else {
-            std::ofstream(tmp, std::ios::binary) << "not an onnx graph";
-        }
-        std::filesystem::rename(tmp, live, ec);
+        // Written fresh, as an exporter does: the OS stamps the file at native
+        // precision. (copy_file keeps the source mtime on Windows, and MinGW's
+        // last_write_time setter truncates to whole seconds, so two rewrites within
+        // one second would carry identical stamps.) Both the valid and the invalid
+        // rewrite go through the sibling-then-rename path, so the watcher never
+        // parses a half-written model.
+        CHECK(ReplaceFileAtomically(live, valid ? modelBytes : std::string("not an onnx graph")));
     };
 
     constexpr int kFrames = 220;
@@ -599,7 +645,7 @@ void TestValidatedSwapFrameTimes() {
         frameMs.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
         if (f == 100 || f == 180) {
             // Give the watcher time to build both sessions inside the run.
-            for (int w = 0; w < 400 && !reloader.HasPendingReload(); ++w) {
+            for (int w = 0; w < 2000 && !reloader.HasPendingReload(); ++w) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
         }
@@ -638,7 +684,7 @@ void TestValidatedSwapFrameTimes() {
     // failure is counted, and the active session still infers.
     const std::uint64_t failedBefore = reloader.GetTelemetry().failedReloadCount;
     rewrite(false);
-    for (int w = 0; w < 400 && reloader.GetTelemetry().failedReloadCount == failedBefore; ++w) {
+    for (int w = 0; w < 2000 && reloader.GetTelemetry().failedReloadCount == failedBefore; ++w) {
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
     CHECK(reloader.GetTelemetry().failedReloadCount == failedBefore + 1);

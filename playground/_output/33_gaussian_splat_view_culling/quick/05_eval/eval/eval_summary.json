@@ -1,0 +1,25 @@
+{
+  "tool": "nosp_splat_datagen",
+  "schema_version": "splat_eval/1",
+  "mode": "eval",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\01_dataset\\splat_dataset.csv",
+  "predictions": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\05_eval\\predictions.csv",
+  "predictions_rows": 4,
+  "pred_grid_present": true,
+  "splat_count": 4999,
+  "mesh_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+  "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+  "resolution": 128,
+  "psnr_floor_db": 40,
+  "teleport_seed": 7,
+  "b1_ring_note": "b1_prev_row: previous prediction row (not a smooth ring path)",
+  "methods": {
+    "full": {"rows": 4, "psnr_mean": 200, "psnr_min": 200, "frac_ge_floor": 1, "tile_keys_mean": 9889.25, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0},
+    "b0_frustum": {"rows": 4, "psnr_mean": 200, "psnr_min": 200, "frac_ge_floor": 1, "tile_keys_mean": 9889.25, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0},
+    "oracle_scalar": {"rows": 4, "psnr_mean": 85.4764864, "psnr_min": 43.8414797, "frac_ge_floor": 1, "tile_keys_mean": 8354.75, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0.157395029},
+    "pred_scalar": {"rows": 4, "psnr_mean": 200, "psnr_min": 200, "frac_ge_floor": 1, "tile_keys_mean": 9889.25, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0},
+    "pred_grid": {"rows": 4, "psnr_mean": 200, "psnr_min": 200, "frac_ge_floor": 1, "tile_keys_mean": 9889.25, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0},
+    "b1_ring": {"rows": 4, "psnr_mean": 119.969662, "psnr_min": 31.2889037, "frac_ge_floor": 0.75, "tile_keys_mean": 8435.5, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0.145439783},
+    "b1_teleport": {"rows": 4, "psnr_mean": 125.302056, "psnr_min": 34.1849908, "frac_ge_floor": 0.75, "tile_keys_mean": 9423.5, "splats_frustum_mean": 4999, "reduction_vs_full_mean": 0.0456755613}
+  }
+}

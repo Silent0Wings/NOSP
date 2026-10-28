@@ -244,7 +244,7 @@ bool SplatRasterizerRef::Render(const SplatCloud& cloud, const SplatView& view,
         return false;
     }
 
-    const spatial::Frustum fr = MakeFrustumFromCamera(
+    const math::Frustum fr = MakeFrustumFromCamera(
         view.cam, static_cast<float>(w) / static_cast<float>(h), view.nearDist, view.farDist);
     if (IsDegenerateFrustum(fr)) {
         return false;

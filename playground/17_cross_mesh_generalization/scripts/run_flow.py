@@ -275,18 +275,14 @@ def lomo_summary_stage(name: str = "summary") -> Stage:
 
         report_content = "\n".join(lines) + "\n"
 
-        # Write report to stage dir and playground reports dir
+        # Write report to this stage's dir under _output/<idea>/<mode>/ (never the code folder)
         report_path = ctx.stage_dir / "lomo_summary.md"
         report_path.write_text(report_content, encoding="utf-8")
 
-        tracked_report = IDEA / "reports" / "lomo_summary.md"
-        tracked_report.parent.mkdir(parents=True, exist_ok=True)
-        tracked_report.write_text(report_content, encoding="utf-8")
-
-        print(f"\nReport written to:\n  {report_path}\n  {tracked_report}")
+        print(f"\nReport written to:\n  {report_path}")
 
         detail_msg = f"LOMO across 5 meshes: mean_eta={mean_eta:.4f}, pooled_eta={eta_pooled:.4f}, cost_ratio={cost_ratio:.4f}"
-        return ctx.decide_gate(result, report="reports/lomo_summary.md",
+        return ctx.decide_gate(result, report=report_path.relative_to(ctx.root).as_posix(),
                                note=f"{detail_msg}; folds clearing eta_pooled >= {REQUIRED_ETA} "
                                     f"and cost_ratio <= {MAX_COST_RATIO}: {passed_folds}/{total_folds}")
 

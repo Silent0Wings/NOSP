@@ -88,7 +88,7 @@ if(TARGET nosp_example_framework
             CATEGORY "Spatial Indexing"
             TITLE "E07 Split Gallery"
             SUMMARY "Split families side by side, one delay-stepped pose at a time: the real evaluator's candidate ranking and view-depth forward slide, plus a family gallery: one ranked tile per registry family (axis, view_depth, camera_frame, free_oriented, pca), each the registry's own score, with level 1 drawing each family's best plane."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  ,/. scrub  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  ,/. scrub  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 700
             EXAMPLE_ID E07
             SOURCES
@@ -124,7 +124,7 @@ if(TARGET nosp_example_framework
             CATEGORY "Training & Evaluation"
             TITLE "E08 Headroom Audit"
             SUMMARY "The audit that runs before training, view by view: the real AuditHeadroom rows (oracle, best constant, spatial median, random) against SAH, running means, an updating verdict, and each camera-distance shell checked against its own real reference CSV."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 800
             EXAMPLE_ID E08
             SOURCES
@@ -192,7 +192,7 @@ if(TARGET nosp_example_framework
             CATEGORY "Training & Evaluation"
             TITLE "E09 Training Replay"
             SUMMARY "Training and export replay from a real run directory: the run's own metrics.csv curve growing epoch by epoch (or an explicit 'unavailable: no per-epoch metrics in this run'), held-out predictions against dataset labels on the Lambert viewpoint radar, and a dataset -> run -> ONNX provenance badge that goes red for an unbound run."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 900
             EXAMPLE_ID E09
             SOURCES

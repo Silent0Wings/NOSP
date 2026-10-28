@@ -69,6 +69,8 @@ venv/
 .venv/
 ENV/
 build/
+# scripts/build/ holds the build and clean scripts (scripts-modular-folder-restructure), not build output
+!scripts/build/
 develop-eggs/
 dist/
 downloads/
@@ -118,3 +120,6 @@ build-*.log
 # Benchmark / test report output written to the working directory by
 # test_bunny_view_depth_headroom when run from the repo root (not published evidence).
 bench_out/
+
+# CTest scratch written when ctest runs from the repository root
+/Testing/

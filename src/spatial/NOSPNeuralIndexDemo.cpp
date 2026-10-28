@@ -23,6 +23,10 @@
 //                         print the phase report after the window closes:
 //                         set-view, index query, oracle query, compare, draw
 //                         submit, [gpu draw], present, total frame.
+//                         Every bench frame also runs the bench-only no-cull
+//                         DrawMesh loop ("Draw All"), so Total Frame and Forced
+//                         Sync include it; the report labels this and prints an
+//                         estimate of the interactive frame without it.
 //   --instances 1000|10000   scene size at start-up (default 1000).
 //   --view-depth on|off   view-depth slicing at start-up (default off).
 //   --path orbit|flythrough|pan   camera path (default orbit; flythrough is an
@@ -59,6 +63,7 @@
 #include "nosp/spatial/SpatialIndex.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 #include "nosp/camera/OrbitRig.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "NeuralIndexDemoScene.hpp"
 
@@ -217,7 +222,7 @@ const char* BenchGpuName(BenchGpu mode) {
 // GL_TIMESTAMP markers (glQueryCounter) at the render-pass boundaries; a pass
 // time is t[i+1] - t[i]. No nested GL_TIME_ELAPSED and no glFinish: results
 // are read from a ring of kRing frames, 2 or more frames late, only once
-// GL_QUERY_RESULT_AVAILABLE says so.
+// GL_QUERY_RESULT_AVAILABLE says so for every marker of that frame.
 
 constexpr unsigned int kGlTimestamp = 0x8E28;
 constexpr unsigned int kGlQueryCounterBits = 0x8864;
@@ -255,6 +260,21 @@ constexpr const char* kGpuIntervalNames[] = {
 static_assert(sizeof(kGpuIntervalNames) / sizeof(kGpuIntervalNames[0]) ==
               static_cast<std::size_t>(GpuInterval::Count));
 
+/// Probe faults selected by NOSP_GPU_TIMER_FORCE_UNAVAILABLE (CTest / HTP N).
+/// Shortcut skips probing entirely (kept for the existing CTest regex);
+/// NullEntry and ZeroBits drop the value a real probe would return, so the
+/// same refusal branches in GpuTimer::Init report them.
+enum class TimerProbeFault { None, Shortcut, NullEntry, ZeroBits };
+
+TimerProbeFault TimerProbeFaultFromEnv() {
+    const char* force = std::getenv("NOSP_GPU_TIMER_FORCE_UNAVAILABLE");
+    if (force == nullptr) return TimerProbeFault::None;
+    if (std::strcmp(force, "1") == 0) return TimerProbeFault::Shortcut;
+    if (std::strcmp(force, "null-entry") == 0) return TimerProbeFault::NullEntry;
+    if (std::strcmp(force, "zero-bits") == 0) return TimerProbeFault::ZeroBits;
+    return TimerProbeFault::None;
+}
+
 class GpuTimer {
 public:
     static constexpr std::uint64_t kRing = 8;
@@ -273,10 +293,11 @@ public:
     /// Loads the entry points and creates the query ring. Call with a live
     /// window. On failure `error` names the missing piece and nothing is created.
     bool Init(std::string& error) {
-        // Test hook for the refusal path (HTP N): a GPU with timer queries
-        // cannot otherwise reach it.
-        const char* force = std::getenv("NOSP_GPU_TIMER_FORCE_UNAVAILABLE");
-        if (force != nullptr && std::strcmp(force, "1") == 0) {
+        // Test hooks for the refusal path (HTP N). "1" is a shortcut that
+        // skips the probe; "null-entry" and "zero-bits" inject the faults
+        // below into the real checks.
+        const TimerProbeFault fault = TimerProbeFaultFromEnv();
+        if (fault == TimerProbeFault::Shortcut) {
             error = "GPU timer unavailable: forced by NOSP_GPU_TIMER_FORCE_UNAVAILABLE=1";
             return false;
         }
@@ -288,6 +309,8 @@ public:
         getQueryObjectui64v_ =
             reinterpret_cast<PfnGetQueryObjectui64v>(glfwGetProcAddress("glGetQueryObjectui64v"));
         getQueryiv_ = reinterpret_cast<PfnGetQueryiv>(glfwGetProcAddress("glGetQueryiv"));
+        // Simulates glfwGetProcAddress("glQueryCounter") returning null.
+        if (fault == TimerProbeFault::NullEntry) queryCounter_ = nullptr;
         const struct { bool loaded; const char* name; } required[] = {
             { genQueries_ != nullptr, "glGenQueries" },
             { deleteQueries_ != nullptr, "glDeleteQueries" },
@@ -304,6 +327,8 @@ public:
         }
         int bits = 0;
         getQueryiv_(kGlTimestamp, kGlQueryCounterBits, &bits);
+        // Simulates a driver that reports 0 counter bits for GL_TIMESTAMP.
+        if (fault == TimerProbeFault::ZeroBits) bits = 0;
         if (bits <= 0) {
             error = "GPU timer unavailable: GL_TIMESTAMP has 0 counter bits";
             return false;
@@ -330,18 +355,15 @@ public:
     }
 
     /// Start of frame `frame` (frames are consecutive from 0): reads every slot
-    /// that is at least kReadLag frames old and already available, in frame
-    /// order; if this frame's slot still holds an unread frame, that read
-    /// blocks and is counted as a stalled read (expected 0). The CPU cost of
-    /// the poll is recorded for recorded frames.
+    /// that is at least kReadLag frames old and whose markers are ALL available,
+    /// in frame order; if this frame's slot still holds an unread frame, that
+    /// read blocks and is counted as a stalled read (expected 0). The CPU cost
+    /// of the poll is recorded for recorded frames.
     void BeginFrame(std::uint64_t frame, bool record) {
         const auto t0 = std::chrono::steady_clock::now();
         while (nextToRead_ < issued_ && nextToRead_ + kReadLag <= frame) {
             Slot& slot = slots_[nextToRead_ % kRing];
-            int available = 0;
-            getQueryObjectiv_(Id(nextToRead_ % kRing, GpuMark::Baseline), kGlQueryResultAvailable,
-                              &available);
-            if (available == 0) break;
+            if (!AllMarkersAvailable(nextToRead_ % kRing)) break;
             ReadSlot(slot);
         }
         Slot& mine = slots_[frame % kRing];
@@ -404,6 +426,21 @@ private:
 
     unsigned int Id(std::uint64_t slot, GpuMark m) const {
         return ids_[static_cast<std::size_t>(slot) * kMarks + static_cast<std::size_t>(m)];
+    }
+
+    /// True when GL_QUERY_RESULT_AVAILABLE is set for every marker of the ring
+    /// slot. Checked per marker, not just on the last one: the spec gives no
+    /// guarantee that a later query object becoming available implies that an
+    /// earlier one has, so a last-marker check could let ReadSlot block on an
+    /// earlier marker. Cost: kMarks availability queries per read attempt.
+    bool AllMarkersAvailable(std::uint64_t ringIndex) {
+        for (std::size_t m = 0; m < kMarks; ++m) {
+            int available = 0;
+            getQueryObjectiv_(Id(ringIndex, static_cast<GpuMark>(m)), kGlQueryResultAvailable,
+                              &available);
+            if (available == 0) return false;
+        }
+        return true;
     }
 
     /// Reads one slot (it must be the oldest pending one, nextToRead_) with
@@ -489,6 +526,8 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
                 static_cast<unsigned long long>(cfg.instances), cfg.viewDepth ? "on" : "off",
                 cap, BenchGpuName(cfg.gpu), cfg.frames, cfg.path, (double)cfg.fovDeg);
     std::printf("renderer: %s\n", cfg.renderer);
+    std::printf("frames: culled + no-cull (Total Frame, Forced Sync and GPU Period include "
+                "the bench-only no-cull loop, \"Draw All\")\n");
     const double frames = static_cast<double>(res.samples[0].size());
     if (frames > 0.0) {
         std::printf("per frame: visible %.1f  drawn %.1f  (cap bound on %llu of %.0f frames)\n",
@@ -523,6 +562,11 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
         const double speedup = sCull.mean > 0.0 ? sAll.mean / sCull.mean : 0.0;
         std::printf("draw no-cull vs with-cull: %.4f vs %.4f ms (speedup %.2fx, same cap)\n",
                     sAll.mean, sCull.mean, speedup);
+        // Estimate only: removes the measured CPU no-cull loop from Total Frame.
+        const Stats sTotal = CalculateStats(res.samples[static_cast<std::size_t>(Phase::Total)]);
+        std::printf("estimate (not measured): interactive Total Frame ~ %.4f ms "
+                    "(Total Frame %.4f - Draw All %.4f)\n",
+                    sTotal.mean - sAll.mean, sTotal.mean, sAll.mean);
     }
     std::printf("------------------------\n");
 }
@@ -542,6 +586,7 @@ void PrintGpuTimerReport(GpuTimer& timer, double drawnPerFrame, std::size_t noCu
                 static_cast<unsigned long long>(timer.StalledReads()),
                 static_cast<unsigned long long>(timer.NonMonotonic()));
     std::printf("draws per frame: bunnies %.1f  no-cull %zu\n", drawnPerFrame, noCullPerFrame);
+    std::printf("frames: culled + no-cull (GPU Period includes the bench-only GPU No-Cull pass)\n");
     std::printf("Phase        | Mean (ms) | P50 (ms)  | P95 (ms)  | Max (ms)\n");
     std::printf("-------------|-----------|-----------|-----------|-----------\n");
     for (std::size_t i = 0; i < static_cast<std::size_t>(GpuInterval::Count); ++i) {
@@ -554,6 +599,14 @@ void PrintGpuTimerReport(GpuTimer& timer, double drawnPerFrame, std::size_t noCu
                 poll.max);
     std::printf("note: GPU In-Frame is GPU time inside one frame (no present, no idle);\n"
                 "      GPU Period = t0(n+1) - t0(n) is the number comparable with Total Frame.\n");
+    if (!timer[GpuInterval::Period].empty() && !timer[GpuInterval::NoCull].empty()) {
+        // Estimate only: removes the measured GPU no-cull pass from the GPU period.
+        const Stats period = CalculateStats(timer[GpuInterval::Period]);
+        const Stats noCull = CalculateStats(timer[GpuInterval::NoCull]);
+        std::printf("estimate (not measured): interactive GPU frame ~ %.4f ms "
+                    "(GPU Period %.4f - GPU No-Cull %.4f)\n",
+                    period.mean - noCull.mean, period.mean, noCull.mean);
+    }
     std::printf("------------------------\n");
 }
 
@@ -591,31 +644,6 @@ constexpr int kBenchWarmupFrames = 60;
 // raylib defines MAGENTA but not CYAN in this version; the plan names the NEAR
 // sub-volume Cyan and the FAR sub-volume Magenta, so pin Cyan explicitly here.
 constexpr Color kCyan = { 0, 255, 255, 255 };
-
-Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float farD) {
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    Frustum fr{};
-    auto setPlane = [&](int i, Vector3 n, float d) {
-        fr.planes[i].normal = n;
-        fr.planes[i].distance = d;
-    };
-    setPlane(0, f,                 -Vector3DotProduct(f, cam.position) - nearD);
-    setPlane(1, Vector3Negate(f),   Vector3DotProduct(f, cam.position) + farD);
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    setPlane(2, nL, -Vector3DotProduct(nL, cam.position));
-    setPlane(3, nR, -Vector3DotProduct(nR, cam.position));
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    setPlane(4, nB, -Vector3DotProduct(nB, cam.position));
-    setPlane(5, nT, -Vector3DotProduct(nT, cam.position));
-    return fr;
-}
 
 /// Build a raylib `Model` from the unit-sphere bunny triangle soup (flat-normals
 /// plus a baked two-light shade, so it renders without any texture or material
@@ -1042,8 +1070,8 @@ int main(int argc, char** argv) {
         neuralIndex.SetView(cam);
         const auto tSetViewEnd = Clock::now();
 
-        const Frustum frustum = FrustumFromCamera(cam, static_cast<float>(kScreenW) / kScreenH,
-                                                  pathNear, pathFar);
+        const Frustum frustum = nosp::render::MakeFrustumFromCamera(cam, static_cast<float>(kScreenW) / kScreenH,
+                                                                    pathNear, pathFar);
 
         const bool recording = (benchFrames > 0 && frameCount >= kBenchWarmupFrames);
 

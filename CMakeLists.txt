@@ -179,7 +179,7 @@ else()
     FetchContent_Declare(
         raylib
         GIT_REPOSITORY https://github.com/raysan5/raylib.git
-        GIT_TAG master
+        GIT_TAG debc1f6b1f86ca12119824f15974758d2d875394  # raylib 6.2-45 (6.5-dev), the master revision build/ and the gcc / debug variants fetched
     )
     set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
     set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
@@ -295,6 +295,8 @@ endfunction()
 # frozen: the folder, the smoke test, the DLL copy and the manifest row all
 # derive from the CATEGORY passed there.
 # -----------------------------------------------------------------------------
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/HeaderSmoke.cmake")
+nosp_add_header_smoke()
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/NospExamples.cmake")
 
 # -----------------------------------------------------------------------------
@@ -411,12 +413,38 @@ list(FILTER NOSP_CORE_SOURCES EXCLUDE REGEX "src/render/example/")
 nosp_assert_entry_points(NOSP_CORE_SOURCES 0 WITH_BENCHMARK_HEADER FILES ${NOSP_CORE_SOURCES})
 
 # -----------------------------------------------------------------------------
+# Core library (cmake-target-architecture: core-library-target)
+# -----------------------------------------------------------------------------
+# NOSP_CORE_SOURCES compile ONCE into nosp_core; nosp_app, nosp_benchmark,
+# nosp_view_depth_ab, nosp_runtime_replay(_tests), nosp_structsel and
+# nosp_retrain_e2e link it instead of recompiling the glob each. Usage
+# requirements are PUBLIC so a consumer gets the same include dirs and the
+# same NOSP_ENABLE_ONNXRUNTIME value the library was compiled with (an ODR
+# mismatch otherwise: DynamicPartitionController's layout depends on it).
+# Test targets that compile a hand-picked subset of src/ are unchanged.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ThirdParty.cmake")
+add_library(nosp_core STATIC ${NOSP_CORE_SOURCES})
+target_include_directories(nosp_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_include_directories(nosp_core SYSTEM PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/external
+)
+target_link_libraries(nosp_core PUBLIC
+    raylib nosp::octree nosp::bvh nosp::spatial_hash nosp::indexicon
+)
+if(NOSP_HAVE_ONNXRUNTIME)
+    target_link_libraries(nosp_core PUBLIC onnxruntime)
+    target_compile_definitions(nosp_core PUBLIC NOSP_ENABLE_ONNXRUNTIME=1)
+endif()
+
+# -----------------------------------------------------------------------------
 # Main Interactive Raylib Application Target
 # -----------------------------------------------------------------------------
 add_executable(nosp_app
     src/main.cpp
-    ${NOSP_CORE_SOURCES}
 )
+target_link_libraries(nosp_app PRIVATE nosp_core)
 
 target_include_directories(nosp_app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -489,8 +517,8 @@ if(NOSP_BUILD_BENCHMARKS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/B
 
     add_executable(nosp_benchmark
         src/benchmark/BenchmarkMain.cpp
-        ${NOSP_CORE_SOURCES}
     )
+    target_link_libraries(nosp_benchmark PRIVATE nosp_core)
     target_include_directories(nosp_benchmark PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
     )
@@ -535,8 +563,8 @@ endif()
 # trip the entry-point guard above (same rationale as nosp_benchmark).
 add_executable(nosp_view_depth_ab
     tools/bench/view_depth_ab.cpp
-    ${NOSP_CORE_SOURCES}
 )
+target_link_libraries(nosp_view_depth_ab PRIVATE nosp_core)
 target_include_directories(nosp_view_depth_ab PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
@@ -682,6 +710,41 @@ if(NOSP_BUILD_TESTS)
     target_link_libraries(nosp_traversal_tests PRIVATE raylib)
 
     add_test(NAME traversal_kernel COMMAND nosp_traversal_tests)
+
+    # core-geometry-math Stage 1: nosp::math shared primitives (Geometry.hpp),
+    # bit-exact against the originals they mirror (MeshSplitter, TraversalKernel).
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/math/test_geometry.cpp")
+        add_executable(nosp_geometry_tests
+            tests/math/test_geometry.cpp
+            src/spatial/MeshSplitter.cpp
+            src/spatial/TraversalKernel.cpp
+        )
+        target_include_directories(nosp_geometry_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_geometry_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_geometry_tests PRIVATE raylib)
+        add_test(NAME geometry COMMAND nosp_geometry_tests)
+    endif()
+
+    # CRC-32 shared utility (nosp::math::Crc32, crc32-and-provenance-duplication):
+    # known answers + bit-exact parity against the seven pre-migration CRC-32
+    # implementations (verbatim copies in ref::).
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/math/test_crc32.cpp")
+        add_executable(nosp_crc32_tests
+            tests/math/test_crc32.cpp
+        )
+        target_include_directories(nosp_crc32_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_crc32_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_crc32_tests PRIVATE raylib)
+        add_test(NAME crc32 COMMAND nosp_crc32_tests)
+    endif()
 
     # Separate executable: each test file owns its own main().
     add_executable(nosp_compact_bvh_compressor_tests
@@ -842,7 +905,8 @@ if(NOSP_BUILD_TESTS)
     add_test(NAME prediction_evaluator COMMAND nosp_pred_eval_tests)
 
     # runtime-inference-replay-runner: the replay loop with a fake predictor.
-    add_executable(nosp_runtime_replay_tests tests/neural/test_runtime_replay.cpp ${NOSP_CORE_SOURCES})
+    add_executable(nosp_runtime_replay_tests tests/neural/test_runtime_replay.cpp)
+    target_link_libraries(nosp_runtime_replay_tests PRIVATE nosp_core)
     target_include_directories(nosp_runtime_replay_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_include_directories(nosp_runtime_replay_tests SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
@@ -1998,6 +2062,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
             src/camera/TrajectorySmoother.cpp
             src/benchmark/SceneGenerator.cpp
             src/render/MeshAsset.cpp
+            src/render/FrustumExtractor.cpp
     )
     # Off by default: the driver's GPU choice stays the default, so numbers
     # from a default build remain comparable. ON exports the hybrid-graphics
@@ -2051,6 +2116,28 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/spatial/NOSPNeuralIndexDemo.cpp")
             LABELS "bench;smoke;gui"
             ENVIRONMENT "NOSP_GPU_TIMER_FORCE_UNAVAILABLE=1"
             PASS_REGULAR_EXPRESSION "GPU timer unavailable: forced by NOSP_GPU_TIMER_FORCE_UNAVAILABLE=1"
+            TIMEOUT 60
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        )
+        # gpu-timer-residual-checks: the hook values below inject each real failure
+        # condition into the SAME refusal branch the driver would reach.
+        add_test(NAME neural_index_demo_bench_gpu_timer_null_entry
+            COMMAND nosp_neural_index_demo --bench-frames 5 --bench-gpu timer
+        )
+        set_tests_properties(neural_index_demo_bench_gpu_timer_null_entry PROPERTIES
+            LABELS "bench;smoke;gui"
+            ENVIRONMENT "NOSP_GPU_TIMER_FORCE_UNAVAILABLE=null-entry"
+            PASS_REGULAR_EXPRESSION "GPU timer unavailable: glQueryCounter could not be loaded"
+            TIMEOUT 60
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        )
+        add_test(NAME neural_index_demo_bench_gpu_timer_zero_bits
+            COMMAND nosp_neural_index_demo --bench-frames 5 --bench-gpu timer
+        )
+        set_tests_properties(neural_index_demo_bench_gpu_timer_zero_bits PROPERTIES
+            LABELS "bench;smoke;gui"
+            ENVIRONMENT "NOSP_GPU_TIMER_FORCE_UNAVAILABLE=zero-bits"
+            PASS_REGULAR_EXPRESSION "GPU timer unavailable: GL_TIMESTAMP has 0 counter bits"
             TIMEOUT 60
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         )
@@ -2128,6 +2215,13 @@ endif()
 # -----------------------------------------------------------------------------
 if(NOSP_BUILD_TESTS)
     find_package(Python3 QUIET COMPONENTS Interpreter)
+    # ctest-python-version-mismatch: .agents/dependencies.md asks for Python >= 3.10, but
+    # both dev machines run 3.9 (the training venv too) and the lint tests pass there, so
+    # an older interpreter is reported, not refused.
+    if(Python3_Interpreter_FOUND AND Python3_VERSION VERSION_LESS 3.10)
+        message(WARNING "NOSP: Python ${Python3_VERSION} at ${Python3_EXECUTABLE} is older than the "
+                        "documented minimum 3.10; the Python lint tests still run on it.")
+    endif()
     if(Python3_Interpreter_FOUND)
         add_test(NAME examples_manifest_lint
             COMMAND "${Python3_EXECUTABLE}"
@@ -2179,6 +2273,15 @@ if(NOSP_BUILD_TESTS)
         )
         set_tests_properties(playground_rule9_lint PROPERTIES LABELS "lint" TIMEOUT 120)
 
+        # root-directory-hygiene-cleanup: no loose files or folders at the
+        # repository root beyond tests/lint/root_allowlist.txt.
+        add_test(NAME root_hygiene_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_root_hygiene.py"
+                    "${CMAKE_CURRENT_SOURCE_DIR}"
+        )
+        set_tests_properties(root_hygiene_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
         # benchmark-option-default-alignment: option, presets and build scripts
         # must agree on the NOSP_BUILD_BENCHMARKS default.
         add_test(NAME benchmark_option_lint
@@ -2205,6 +2308,38 @@ if(NOSP_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_todo_tick_consistency.py"
         )
         set_tests_properties(todo_tick_consistency_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
+        # placeholder-elimination-guard: no placeholder token (StubPredictor, SynthesizeData,
+        # GenerateSyntheticScene, dummy ONNX, ...) outside tests/ unless allowlisted with an
+        # owner entry; stale allowlist lines fail too (tests/lint/placeholder_allowlist.txt).
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_no_placeholders.py")
+            add_test(NAME placeholder_guard_lint
+                COMMAND "${Python3_EXECUTABLE}"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_no_placeholders.py"
+                        "${CMAKE_CURRENT_SOURCE_DIR}"
+            )
+            set_tests_properties(placeholder_guard_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+            # The lint's own seeded checks (new hit fails, tests/ ignored, allowlist
+            # passes, stale and malformed allowlist lines fail).
+            add_test(NAME placeholder_guard_selftest
+                COMMAND "${Python3_EXECUTABLE}"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_no_placeholders.py" --selftest
+            )
+            set_tests_properties(placeholder_guard_selftest PROPERTIES LABELS "lint" TIMEOUT 60)
+        endif()
+
+        # critical-path-graph-regeneration (drift-check): the generated block between the
+        # critical-path markers in todo.md must equal what the Depends on / Blocks data produce.
+        find_program(NOSP_NODE_EXECUTABLE node)
+        if(NOSP_NODE_EXECUTABLE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.ignore/scripts/critical-path.mjs")
+            add_test(NAME todo_critical_path_drift_lint
+                COMMAND "${NOSP_NODE_EXECUTABLE}"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/.ignore/scripts/critical-path.mjs"
+                        --check "${CMAKE_CURRENT_SOURCE_DIR}/.ignore/todo/todo.md"
+                WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+            )
+            set_tests_properties(todo_critical_path_drift_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+        endif()
 
         # audit-citation-lint: every path / path:line an audit cites must exist and be in
         # range. Ratchet against tests/lint/audit_citation_baseline.txt (may only shrink).
@@ -2274,7 +2409,9 @@ if(NOSP_BUILD_TESTS)
                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_playground_integrity.py"
                     "${CMAKE_CURRENT_SOURCE_DIR}"
         )
-        set_tests_properties(playground_integrity_selftest PROPERTIES LABELS "lint" TIMEOUT 300)
+        # decide-selftest-saturation-timeout: ~48 s alone but past 300 s with every core
+        # busy, so it runs alone rather than with a larger timeout.
+        set_tests_properties(playground_integrity_selftest PROPERTIES LABELS "lint" TIMEOUT 300 RUN_SERIAL TRUE)
         # perf-budget-tests-serial: its P1 wall-clock budget (< 30 s) runs only here.
         add_test(NAME playground_integrity_selftest_perf
             COMMAND "${NOSP_PLAYGROUND_PY}"
@@ -2342,7 +2479,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
 # per-view-structure-selection (playground/14): every entrant traced per view,
 # written to a .nospstruct sidecar. Links the core glob (all backends).
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/StructSelectMain.cpp")
-    add_executable(nosp_structsel src/tools/StructSelectMain.cpp ${NOSP_CORE_SOURCES})
+    add_executable(nosp_structsel src/tools/StructSelectMain.cpp)
+    target_link_libraries(nosp_structsel PRIVATE nosp_core)
     target_include_directories(nosp_structsel PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_include_directories(nosp_structsel SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
@@ -2368,7 +2506,8 @@ target_link_libraries(nosp_pred_eval PRIVATE raylib)
 # online-retraining-trigger (plan Stage 3 Item 3): end-to-end drift -> shard ->
 # real trainer -> hot reload -> recovery driver. Run by hand (minutes, Python).
 if(NOSP_HAVE_ONNXRUNTIME)
-    add_executable(nosp_retrain_e2e src/tools/RetrainE2EMain.cpp ${NOSP_CORE_SOURCES})
+    add_executable(nosp_retrain_e2e src/tools/RetrainE2EMain.cpp)
+    target_link_libraries(nosp_retrain_e2e PRIVATE nosp_core)
     target_include_directories(nosp_retrain_e2e PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_include_directories(nosp_retrain_e2e SYSTEM PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external
@@ -2390,7 +2529,8 @@ if(NOSP_HAVE_ONNXRUNTIME)
     endif()
 endif()
 
-add_executable(nosp_runtime_replay src/tools/RuntimeReplayMain.cpp src/tools/RuntimeReplayVisual.cpp ${NOSP_CORE_SOURCES})
+add_executable(nosp_runtime_replay src/tools/RuntimeReplayMain.cpp src/tools/RuntimeReplayVisual.cpp)
+target_link_libraries(nosp_runtime_replay PRIVATE nosp_core)
 target_include_directories(nosp_runtime_replay PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(nosp_runtime_replay SYSTEM PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/external
@@ -2455,6 +2595,14 @@ add_test(NAME three_mesh_reproduce
             "-DOUT=${CMAKE_BINARY_DIR}/three_mesh" "-DREPO=${CMAKE_SOURCE_DIR}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/three_mesh_reproduce.cmake")
 set_tests_properties(three_mesh_reproduce PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+
+# run-config-and-determinism: a dataset regenerates byte for byte from its
+# PATH.config.json alone; defaults < --config file < command line.
+add_test(NAME datagen_config_replay
+    COMMAND "${CMAKE_COMMAND}" "-DDATAGEN=$<TARGET_FILE:nosp_datagen>"
+            "-DOUT=${CMAKE_BINARY_DIR}/datagen_config_replay"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/datagen_config_replay.cmake")
+set_tests_properties(datagen_config_replay PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
 # knn-active-labelling `knn-active-label-tool`: label only the listed pose ids of a
 # collected pool through the collector's per-pose path (+ OUT.active_label.json).
@@ -3188,6 +3336,7 @@ if(NOSP_BUILD_TESTS)
         add_executable(nosp_pca_oriented_tests
             tests/spatial/test_pca_oriented_index.cpp
             tests/NoAllocTestHarness.cpp
+            src/render/FrustumExtractor.cpp
             src/spatial/PCAOrientedIndex.cpp
             src/spatial/BruteForceIndex.cpp
         )
@@ -3201,6 +3350,26 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME pca_oriented_index COMMAND nosp_pca_oriented_tests)
     endif()
 
+    # Oriented BSP builder (oriented-bsp-builder, Stage 1): sanitizer, guarantee-
+    # enforcing build, fuzz, determinism, oracle parity, zero allocation.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_oriented_bsp_builder.cpp")
+        add_executable(nosp_oriented_bsp_builder_tests
+            tests/spatial/test_oriented_bsp_builder.cpp
+            tests/NoAllocTestHarness.cpp
+            src/render/FrustumExtractor.cpp
+            src/spatial/OrientedBSPBuilder.cpp
+            src/spatial/BruteForceIndex.cpp
+        )
+        target_include_directories(nosp_oriented_bsp_builder_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_oriented_bsp_builder_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_oriented_bsp_builder_tests PRIVATE raylib)
+        add_test(NAME oriented_bsp_builder COMMAND nosp_oriented_bsp_builder_tests)
+    endif()
+
     # -----------------------------------------------------------------------------
     # Oriented coordinate transform test suite (todo `oriented-coordinate-transform`).
     # The wrapper is a template; the suite instantiates it over the oracle and
@@ -3210,6 +3379,7 @@ if(NOSP_BUILD_TESTS)
         add_executable(nosp_oriented_wrapper_tests
             tests/spatial/test_oriented_tree_wrapper.cpp
             tests/NoAllocTestHarness.cpp
+            src/render/FrustumExtractor.cpp
             src/spatial/OrientedTreeWrapper.cpp
             src/spatial/BruteForceIndex.cpp
         )
@@ -3235,6 +3405,7 @@ if(NOSP_BUILD_TESTS)
             tests/NoAllocTestHarness.cpp
             src/neural/DynamicPartitionController.cpp
             src/neural/PredictionCache.cpp
+            src/neural/InferenceCache.cpp
             src/neural/SplitStabilizer.cpp
             src/neural/PoseTensorEncoder.cpp
             src/spatial/SplitConstrainedBuilder.cpp
@@ -3474,6 +3645,25 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME prediction_cache COMMAND nosp_prediction_cache_tests)
     endif()
 
+    # Inference cache seam (inference-cache-interface): NoOp / Populated / PredictionCache
+    # adapter behind one InferenceCache interface; zero-allocation Lookup.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_inference_cache.cpp")
+        add_executable(nosp_inference_cache_tests
+            tests/neural/test_inference_cache.cpp
+            tests/NoAllocTestHarness.cpp
+            src/neural/InferenceCache.cpp
+            src/neural/PredictionCache.cpp
+        )
+        target_include_directories(nosp_inference_cache_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_inference_cache_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_inference_cache_tests PRIVATE raylib)
+        add_test(NAME inference_cache COMMAND nosp_inference_cache_tests)
+    endif()
+
     # -----------------------------------------------------------------------------
     # Model hot reload test suite (model-hot-reload)
     # -----------------------------------------------------------------------------
@@ -3656,6 +3846,8 @@ if(NOSP_BUILD_TESTS)
         add_executable(nosp_instanced_renderer_tests
             tests/render/test_instanced_renderer.cpp
             src/render/InstancedRenderer.cpp
+            # raylib-instanced-renderer: submitted count vs a real backend query.
+            src/spatial/BruteForceIndex.cpp
         )
         target_include_directories(nosp_instanced_renderer_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -3688,6 +3880,24 @@ if(NOSP_BUILD_TESTS)
         add_test(NAME viewer_presets COMMAND nosp_viewer_presets_tests)
     endif()
 
+    # Shared headless frustum extractor (shared-frustum-extractor): the
+    # ComputeViewProjection + Gribb-Hartmann matrix path vs a clip-space oracle
+    # and vs MakeFrustumFromCamera.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/test_frustum_extractor.cpp")
+        add_executable(nosp_frustum_extractor_tests
+            tests/render/test_frustum_extractor.cpp
+            src/render/FrustumExtractor.cpp
+        )
+        target_include_directories(nosp_frustum_extractor_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_frustum_extractor_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_frustum_extractor_tests PRIVATE raylib)
+        add_test(NAME frustum_extractor COMMAND nosp_frustum_extractor_tests)
+    endif()
+
     # -----------------------------------------------------------------------------
     # NOSP neural index test suite (nosp-neural-index)
     # -----------------------------------------------------------------------------
@@ -3695,6 +3905,7 @@ if(NOSP_BUILD_TESTS)
         add_executable(nosp_neural_index_tests
             tests/spatial/test_nosp_neural_index.cpp
             tests/NoAllocTestHarness.cpp
+            src/render/FrustumExtractor.cpp
             src/spatial/NOSPNeuralIndex.cpp
             src/spatial/BruteForceIndex.cpp
             src/spatial/ViewAlignedSplitter.cpp

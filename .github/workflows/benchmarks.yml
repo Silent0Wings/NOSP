@@ -4,7 +4,7 @@
 # Runs nightly, on workflow_dispatch, and on a PR labelled `benchmarks`.
 # Plan: .ignore/implementation/plan_ci_workflow_minimal.md (Stage 2, Item 2).
 # Local reproduction:
-#   scripts\setup_dependencies.ps1 -CheckOnnxRuntime:$false
+#   scripts\setup\setup_dependencies.ps1 -CheckOnnxRuntime:$false
 #   cmake -S . -B build-variants/ci-bench -G Ninja -DCMAKE_BUILD_TYPE=Release -DNOSP_BUILD_BENCHMARKS=ON
 #   cmake --build build-variants/ci-bench --target nosp_benchmark
 #   build-variants/ci-bench/bin/nosp_benchmark.exe --benchmark_min_time=0.05s --benchmark_out=bench-results/bench.json --benchmark_out_format=json
@@ -37,11 +37,11 @@ jobs:
         uses: actions/checkout@v4
 
       # See build.yml for why -CheckOnnxRuntime:$false and the raylib note.
-      - name: Fetch dependencies (scripts/setup_dependencies.ps1)
+      - name: Fetch dependencies (scripts/setup/setup_dependencies.ps1)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          & ./scripts/setup_dependencies.ps1 -CheckOnnxRuntime:$false
+          & ./scripts/setup/setup_dependencies.ps1 -CheckOnnxRuntime:$false
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Set up MSYS2 UCRT64 toolchain

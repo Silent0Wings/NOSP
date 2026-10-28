@@ -284,8 +284,10 @@ private:
         } else {
             lines_.title = FitFirst({ "Before training: is there anything to learn?", "Anything to learn?" }, 15,
                                     g.textW, titleBuf_);
-            lines_.intro = FitFirst({ "a network can at best pick each view's cheapest split (oracle)",
-                                      "best possible network = oracle" },
+            // The long form is 72 chars (~720 px at font 12); the panel's text
+            // column is at most 660 px, so the short form shows at every size.
+            lines_.intro = FitFirst({ "best possible network = each view's cheapest of 153 axis planes (oracle)",
+                                      "best network = cheapest axis plane (oracle)" },
                                     12, g.textW, introBuf_);
         }
         std::snprintf(raw, sizeof(raw), "worth training only if it beats SAH AND one fixed split by >= %.0f%%",

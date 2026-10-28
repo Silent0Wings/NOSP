@@ -20,10 +20,11 @@
 //   the slot exactly as it was, and a slot is never half-overwritten on the
 //   runtime swap path.
 //
-// * The CRC table is a constexpr array, so it costs nothing at run time and
-//   cannot allocate or race on first use.
+// * The CRC-32 is the shared constexpr table in nosp/math/Crc32.hpp, so it
+//   costs nothing at run time and cannot allocate or race on first use.
 
 #include "nosp/spatial/FlatBvhSerialize.hpp"
+#include "nosp/math/Crc32.hpp"
 
 #include <array>
 #include <bit>
@@ -49,21 +50,6 @@ inline constexpr std::size_t kOffVersion = 8;
 inline constexpr std::size_t kOffNodeCount = 12;
 inline constexpr std::size_t kOffPrimCount = 16;
 inline constexpr std::size_t kOffCrc = 20;
-
-/// Table for the reflected IEEE polynomial 0xEDB88320 (zlib crc32).
-[[nodiscard]] constexpr std::array<std::uint32_t, 256> MakeCrcTable() noexcept {
-    std::array<std::uint32_t, 256> table{};
-    for (std::uint32_t i = 0; i < 256; ++i) {
-        std::uint32_t c = i;
-        for (int bit = 0; bit < 8; ++bit) {
-            c = (c & 1u) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
-        }
-        table[i] = c;
-    }
-    return table;
-}
-
-inline constexpr std::array<std::uint32_t, 256> kCrcTable = MakeCrcTable();
 
 void PutU16(std::byte* dst, std::uint16_t value) noexcept {
     std::memcpy(dst, &value, sizeof(value));
@@ -196,12 +182,7 @@ bool DeserializeInto(std::span<const std::byte> in, FlatBVH& reserved) noexcept 
 }
 
 std::uint32_t FlatBvhCrc32(std::span<const std::byte> data) noexcept {
-    std::uint32_t crc = 0xFFFFFFFFu;
-    for (const std::byte b : data) {
-        const auto index = (crc ^ std::to_integer<std::uint32_t>(b)) & 0xFFu;
-        crc = kCrcTable[index] ^ (crc >> 8);
-    }
-    return crc ^ 0xFFFFFFFFu;
+    return ::nosp::math::Crc32(data);
 }
 
 } // namespace nosp::spatial

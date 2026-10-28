@@ -670,6 +670,12 @@ void InferenceRebuildModel::Narrate(NarrationSink& out) const {
         out.FieldF("built split", "%s @ %.4f", axisName(splitAxis_), static_cast<double>(splitOffset_));
         out.FieldF("totals", "%zu inferences, %zu hits, %zu kept, %zu rebuilt", inferenceCount_, cacheHitCount_,
                    suppressedCount_, refitsPerformed_);
+        // The stabilizer's own rebuild budget (SplitStabilizer::GetTelemetry).
+        const nosp::neural::StabilizerTelemetry& stab = stabilizer_.GetTelemetry();
+        out.FieldF("stabilizer", "%llu rebuilds, %llu suppressed, %llu axis switches",
+                   static_cast<unsigned long long>(stab.rebuildCount),
+                   static_cast<unsigned long long>(stab.suppressedRebuildCount),
+                   static_cast<unsigned long long>(stab.axisSwitches));
         return;
     }
     // ---- no model: named, never substituted ---------------------------------

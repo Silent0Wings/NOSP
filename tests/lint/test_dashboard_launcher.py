@@ -1,5 +1,5 @@
 """
-Launcher contract + hardening for scripts/dashboard_server.ps1
+Launcher contract + hardening for scripts/dashboard/dashboard_server.ps1
 (audit_20261006-182259: W1 launcher test, B5 security fix).
 
     python tests/lint/test_dashboard_launcher.py <repo_root>
@@ -50,7 +50,7 @@ def main() -> int:
     base = f"http://127.0.0.1:{port}"
     server = subprocess.Popen(
         ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-         str(repo / "scripts" / "dashboard_server.ps1"), "-Port", str(port), "-NoBrowser"],
+         str(repo / "scripts" / "dashboard" / "dashboard_server.ps1"), "-Port", str(port), "-NoBrowser"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     failures: list[str] = []
     try:

@@ -602,7 +602,7 @@ def measure_size_and_latency_budget(
         input_names=[INPUT_NAME],
         output_names=[OUTPUT_NAME, DEPTH_OUTPUT_NAME],
         dynamic_axes=dynamic_axes,
-        opset_version=14,
+        opset_version=17,  # same opset as export_model2_onnx.OPSET_VERSION
         do_constant_folding=True,
     )
 

@@ -59,6 +59,17 @@ published −2.93 % *composite cost* figure prices the box-test winner; this rep
 cost columns use each family's cost winner, which gives −2.951 % mean composite cost for
 the same subset — a selection-convention difference, not a behavioural change.)
 
+> **Update 2026-10-28 (`winner-selection-convention-diverges-from-labeler`):**
+> `bunny_view_depth_headroom.md` now selects every family's winner by minimum composite
+> cost (the labeler's rule), so the box-winner −2.93 % figure no longer exists and both
+> reports use the same convention. That report's headline also moved to the production
+> configuration (uniform-in-band family + 5 % guard): **−1.30 % mean box tests vs the
+> median axis on the high-depth subset (UNMET)**; the uniform-outer family is kept there
+> as a labelled historical series (−1.28 %). The −4.13 % figure above is stale (see
+> `view-depth-bunny-figure-stale`, closed 2026-10-28: later code, not the toolchain). That
+> closure measured −1.48 % under the old box-winner rule; −1.30 % is the same subset under
+> the composite-cost winner rule and the production band, so the two do not conflict.
+
 **Degenerate single-leaf candidates rejected** (per pose × 19): `depth` **133 of 912**
 (bunny), **76 of 304** (elongated), **24 of 304** (stacked plates); `depthlog` 0, `median`
 0, `tuned` 0 on every mesh. The pre-existing band audit agrees: raw AABB sweep single-leaf

@@ -2,10 +2,10 @@
 # Toolchain: MSYS2 UCRT64 GCC (the verified path; see .agents/AGENTS.md section 6).
 # Plan: .ignore/implementation/plan_ci_workflow_minimal.md (Stage 2, Item 1).
 # Local reproduction (same commands, same filter):
-#   scripts\setup_dependencies.ps1 -CheckOnnxRuntime:$false
+#   scripts\setup\setup_dependencies.ps1 -CheckOnnxRuntime:$false
 #   cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
 #   cmake --build build
-#   ctest --test-dir build -C Release -LE "gui|perf|pipeline_e2e" --output-on-failure
+#   ctest --test-dir build -C Release -LE "gui|perf|pipeline" --output-on-failure
 
 name: build
 
@@ -37,11 +37,11 @@ jobs:
       # The script's raylib branch expects raylib-master.zip, which CI does not
       # have; CMake then FetchContent-s raylib (CMakeLists.txt, Raylib block),
       # so that branch's failure is non-fatal here.
-      - name: Fetch dependencies (scripts/setup_dependencies.ps1)
+      - name: Fetch dependencies (scripts/setup/setup_dependencies.ps1)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          & ./scripts/setup_dependencies.ps1 -CheckOnnxRuntime:$false
+          & ./scripts/setup/setup_dependencies.ps1 -CheckOnnxRuntime:$false
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Set up MSYS2 UCRT64 toolchain
@@ -71,14 +71,14 @@ jobs:
             echo "- Toolchain: \`$(gcc --version | head -n 1)\`"
             echo "- CMake: \`$(cmake --version | head -n 1)\`"
             echo "- Ninja: \`$(ninja --version)\`"
-            echo "- Filter: \`-LE \"gui|perf|pipeline_e2e\"\`"
+            echo "- Filter: \`-LE \"gui|perf|pipeline\"\`"
             echo
           } >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
 
           cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
           cmake --build build --parallel
           ctest --test-dir build -C Release \
-            -LE "gui|perf|pipeline_e2e" \
+            -LE "gui|perf|pipeline" \
             -j 4 \
             --timeout 900 \
             --no-tests=error \

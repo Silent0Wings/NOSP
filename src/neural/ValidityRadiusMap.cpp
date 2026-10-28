@@ -1,4 +1,5 @@
 #include "nosp/neural/ValidityRadiusMap.hpp"
+#include "nosp/math/Crc32.hpp"
 
 #include <algorithm>
 #include <array>
@@ -22,14 +23,7 @@ constexpr std::uint32_t kMaxNearest = 8;
 constexpr float kRadToDeg = 180.0f / 3.14159265358979f;
 
 std::uint32_t Crc32(std::span<const std::uint8_t> bytes) noexcept {
-    std::uint32_t crc = 0xFFFFFFFFu;
-    for (const std::uint8_t b : bytes) {
-        crc ^= b;
-        for (int bit = 0; bit < 8; ++bit) {
-            crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
-        }
-    }
-    return ~crc;
+    return ::nosp::math::Crc32(bytes);
 }
 
 /// Append-only little-endian writer over a caller-owned byte vector.

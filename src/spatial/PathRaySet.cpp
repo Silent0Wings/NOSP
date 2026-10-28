@@ -31,7 +31,12 @@ std::uint32_t JitterSeedOfFrame(std::uint32_t seed, std::uint32_t frame) {
 
 /// Appends a 32-bit value in little-endian byte order (canonical, host-independent).
 void AppendU32(std::vector<std::uint8_t>& bytes, std::uint32_t v) {
-    for (int i = 0; i < 4; ++i) bytes.push_back(static_cast<std::uint8_t>((v >> (8 * i)) & 0xFFu));
+    // resize + index rather than push_back: GCC 14 reports a false
+    // -Wfree-nonheap-object on the inlined push_back reallocation path.
+    const std::size_t at = bytes.size();
+    bytes.resize(at + 4);
+    for (std::size_t i = 0; i < 4; ++i)
+        bytes[at + i] = static_cast<std::uint8_t>((v >> (8 * i)) & 0xFFu);
 }
 
 void AppendF32(std::vector<std::uint8_t>& bytes, float v) {

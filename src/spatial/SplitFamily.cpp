@@ -1,4 +1,5 @@
 #include "nosp/spatial/SplitFamily.hpp"
+#include "nosp/math/Icosphere.hpp"
 #include "nosp/spatial/SymmetricEigen3.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include <limits>
@@ -398,72 +399,7 @@ CameraBasis ComputeCameraBasis(const Camera3D& camera) noexcept {
 }
 
 std::vector<Vector3> IcosphereNormals(std::uint32_t level) {
-    // Icosahedron (golden-ratio rectangles), then `level` midpoint subdivisions.
-    const double phi = (1.0 + std::sqrt(5.0)) / 2.0;
-    std::vector<std::array<double, 3>> v = {
-        { -1, phi, 0 }, { 1, phi, 0 }, { -1, -phi, 0 }, { 1, -phi, 0 },
-        { 0, -1, phi }, { 0, 1, phi }, { 0, -1, -phi }, { 0, 1, -phi },
-        { phi, 0, -1 }, { phi, 0, 1 }, { -phi, 0, -1 }, { -phi, 0, 1 },
-    };
-    std::vector<std::array<int, 3>> f = {
-        { 0, 11, 5 }, { 0, 5, 1 }, { 0, 1, 7 }, { 0, 7, 10 }, { 0, 10, 11 },
-        { 1, 5, 9 }, { 5, 11, 4 }, { 11, 10, 2 }, { 10, 7, 6 }, { 7, 1, 8 },
-        { 3, 9, 4 }, { 3, 4, 2 }, { 3, 2, 6 }, { 3, 6, 8 }, { 3, 8, 9 },
-        { 4, 9, 5 }, { 2, 4, 11 }, { 6, 2, 10 }, { 8, 6, 7 }, { 9, 8, 1 },
-    };
-    auto norm = [](std::array<double, 3> p) {
-        const double l = std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
-        return std::array<double, 3>{ p[0] / l, p[1] / l, p[2] / l };
-    };
-    for (auto& p : v) p = norm(p);
-    for (std::uint32_t s = 0; s < level; ++s) {
-        std::vector<std::array<int, 3>> nf;
-        std::vector<std::pair<std::pair<int, int>, int>> mids;
-        auto mid = [&](int a, int b) {
-            const auto key = std::make_pair(std::min(a, b), std::max(a, b));
-            for (const auto& m : mids) if (m.first == key) return m.second;
-            const auto& pa = v[std::size_t(a)];
-            const auto& pb = v[std::size_t(b)];
-            v.push_back(norm({ (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, (pa[2] + pb[2]) / 2 }));
-            mids.push_back({ key, int(v.size()) - 1 });
-            return int(v.size()) - 1;
-        };
-        for (const auto& t : f) {
-            const int a = mid(t[0], t[1]), b = mid(t[1], t[2]), c = mid(t[2], t[0]);
-            nf.push_back({ t[0], a, c });
-            nf.push_back({ t[1], b, a });
-            nf.push_back({ t[2], c, b });
-            nf.push_back({ a, b, c });
-        }
-        f = std::move(nf);
-    }
-    // Sign-canonical, antipode-deduplicated, axis-augmented, sorted.
-    std::vector<std::array<double, 3>> out;
-    auto canon = [](std::array<double, 3> p) {
-        for (int k = 0; k < 3; ++k) {
-            if (std::fabs(p[std::size_t(k)]) > 1e-9) {
-                if (p[std::size_t(k)] < 0) { p[0] = -p[0]; p[1] = -p[1]; p[2] = -p[2]; }
-                break;
-            }
-        }
-        return p;
-    };
-    auto addUnique = [&](std::array<double, 3> p) {
-        p = canon(p);
-        for (const auto& q : out) {
-            if (std::fabs(q[0] - p[0]) < 1e-9 && std::fabs(q[1] - p[1]) < 1e-9 && std::fabs(q[2] - p[2]) < 1e-9) return;
-        }
-        out.push_back(p);
-    };
-    for (const auto& p : v) addUnique(p);
-    addUnique({ 1, 0, 0 });
-    addUnique({ 0, 1, 0 });
-    addUnique({ 0, 0, 1 });
-    std::sort(out.begin(), out.end());
-    std::vector<Vector3> result;
-    result.reserve(out.size());
-    for (const auto& p : out) result.push_back(Vector3{ float(p[0]), float(p[1]), float(p[2]) });
-    return result;
+    return nosp::math::IcosphereHemisphere(level);
 }
 
 std::array<float, 4> NormalAngleDiagnostics(const Vector3& n, const CameraBasis& cam,

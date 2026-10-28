@@ -110,6 +110,19 @@ def test_model1_export_pins_input_and_output_names(tmp_path):
     assert inputs == [CANONICAL_INPUT_NAME]
 
 
+def test_model1_export_strips_invocation_dependent_node_metadata(tmp_path):
+    """Node `namespace` / `pkg.torch.*` metadata carries the exporting module
+    path, so it must not survive into the file: identical weights exported as
+    a script or as an import would otherwise hash differently."""
+    path = _export_model1(tmp_path)
+    graph = onnx.load(str(path)).graph
+    assert len(graph.node) > 0
+    for node in graph.node:
+        keys = {entry.key for entry in node.metadata_props}
+        assert "namespace" not in keys, node.name
+        assert not any(k.startswith("pkg.torch.") for k in keys), node.name
+
+
 def test_model1_export_pins_output_widths(tmp_path):
     onnx_mod = pytest.importorskip("onnx")
     graph, _inputs, outputs = _graph_io(_export_model1(tmp_path))

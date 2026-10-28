@@ -19,6 +19,8 @@
 // of math (orbit pivots, centroids, bounds folds) is local.
 
 #include "nosp/neural/DynamicPartitionController.hpp"
+#include "nosp/neural/PredictionCache.hpp"
+#include "nosp/neural/InferenceCache.hpp"
 #include "../NoAllocTestHarness.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
@@ -758,25 +760,27 @@ void TestDegenerate() {
     }
 
     // (c) single triangle: the forced root always leaves one side empty, so
-    // the builder's documented single-leaf fallback applies — still not a
-    // controller error, and every fresh instance produces the same tree.
+    // the builder returns a single leaf. That is a degenerate forced root:
+    // rejected to SAH (counted in degenerateRootCount), and every fresh
+    // instance produces the same SAH tree.
     {
         const std::vector<Triangle> one = MakeScene(777u, 1);
         StubPredictor stub;
         DynamicPartitionController ctrl(MakeConfig());
         ctrl.SetPredictor(&stub);
-        CHECK(ctrl.Refit(one, cam) == true);
+        CHECK(ctrl.Refit(one, cam) == false);
         const FlatBVH& tree = ctrl.CurrentTree();
         CHECK(tree.nodes.size() == 1u);
         CHECK(tree.nodes[0].count == 1);
         CHECK(tree.primIndices.size() == 1u && tree.primIndices[0] == 0u);
-        CHECK(ctrl.LastError()[0] == '\0');
-        CHECK(ctrl.Stats().neuralRefitCount == 1 && ctrl.Stats().sahFallbackCount == 0);
+        CHECK(ctrl.LastError()[0] != '\0');
+        CHECK(ctrl.Stats().degenerateRootCount == 1);
+        CHECK(ctrl.Stats().neuralRefitCount == 0 && ctrl.Stats().sahFallbackCount == 1);
 
         StubPredictor stub2;
         DynamicPartitionController ctrl2(MakeConfig());
         ctrl2.SetPredictor(&stub2);
-        CHECK(ctrl2.Refit(one, cam) == true);
+        CHECK(ctrl2.Refit(one, cam) == false);
         CHECK(SameTree(tree, ctrl2.CurrentTree()));
 
         DynamicPartitionController ctrl3(MakeConfig()); // no predictor -> SAH
@@ -1079,6 +1083,286 @@ void TestRefitCooldown() {
                 "invalidate bypasses; break-even 300 / 334 (PASS when no FAIL above)\n");
 }
 
+// ---------------------------------------------------------------------------
+// 14 — degenerate predicted plane (neural-degenerate-root-silent-noop).
+//      One outlier triangle with vertex y = -10, 10, 10 fixes the box's y
+//      extent to [-10, 10]; the other 64 triangles cluster in y in [-1, 1].
+//      At offset 0.95 the plane sits at y = 9, above every centroid (max
+//      ~3.33), so the h >= 0 side is empty and the forced build returns a
+//      single leaf. That must NOT count as a neural refit: it is rejected to
+//      SAH, counted in degenerateRootCount, and the published child boxes are
+//      the SAH root's real children (not the root box twice). A non-degenerate
+//      plane on the same controller then neural-refits and clears the error.
+// ---------------------------------------------------------------------------
+void TestDegenerateForcedRoot() {
+    std::vector<Triangle> tris;
+    {
+        Triangle outlier{};
+        outlier.v0 = { 0.0f, -10.0f, 0.0f };
+        outlier.v1 = { 1.0f, 10.0f, 0.0f };
+        outlier.v2 = { -1.0f, 10.0f, 0.0f };
+        tris.push_back(outlier);
+    }
+    std::mt19937 rng(20261028u);
+    std::uniform_real_distribution<float> pos(-10.0f, 10.0f);
+    std::uniform_real_distribution<float> cyDist(-0.5f, 0.5f);
+    std::uniform_real_distribution<float> sz(0.3f, 1.0f);
+    for (int i = 0; i < 64; ++i) {
+        const float cx = pos(rng), cy = cyDist(rng), cz = pos(rng);
+        const float h = 0.5f * sz(rng);
+        Triangle t{};
+        t.v0 = { cx + h, cy, cz };
+        t.v1 = { cx, cy + h, cz };
+        t.v2 = { cx - h, cy - h, cz };
+        tris.push_back(t);
+    }
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    // Control: the scene really produces a degenerate forced root at t = 0.95.
+    BoundingBox box{};
+    CHECK(TriangleBounds(tris, box));
+    CHECK(box.min.y == -10.0f && box.max.y == 10.0f);
+    const SplitPlane degenerate = SplitPlane::AxisAligned(1, box, 0.95f);
+    std::size_t nonNeg = 0;
+    for (const Triangle& t : tris) {
+        if (degenerate.SignedDistance(Centroid(t)) >= 0.0f) ++nonNeg;
+    }
+    CHECK(nonNeg == 0);
+    {
+        BuildArena arena;
+        const FlatBVH forced = SplitConstrainedBuilder::BuildWithSplit(
+            tris, degenerate, MakeConfig().build, arena);
+        CHECK(!nosp::spatial::HasUsableRoot(forced));
+    }
+
+    // Controller: the degenerate prediction is rejected to SAH and counted.
+    const DynamicPartitionController::Config cfg = MakeConfig();
+    BuildArena directArena;
+    const FlatBVH expectedSah = SplitConstrainedBuilder::BuildDefaultSAH(tris, cfg.build,
+                                                                         directArena);
+    CHECK(nosp::spatial::HasUsableRoot(expectedSah));
+
+    StubPredictor stub;
+    stub.axis = 1;
+    stub.offset = 0.95f; // exactly kMaxOffset: not clamped, so clampCount stays 0
+    DynamicPartitionController ctrl(cfg);
+    ctrl.SetPredictor(&stub);
+    CHECK(ctrl.Refit(tris, cam) == false);
+    CHECK(stub.calls == 1);
+
+    const DynamicPartitionController::ControllerStats& st = ctrl.Stats();
+    CHECK(st.degenerateRootCount == 1);
+    CHECK(st.neuralRefitCount == 0);
+    CHECK(st.sahFallbackCount == 1);
+    CHECK(st.refitCount == 1);
+    CHECK(st.rejectedPredictionCount == 0);
+    CHECK(st.clampCount == 0);
+    CHECK(st.refitCount == st.neuralRefitCount + st.sahFallbackCount);
+    CHECK(std::strstr(ctrl.LastError(), "degenerate") != nullptr);
+    CHECK(SameTree(ctrl.CurrentTree(), expectedSah));
+    CHECK(ctrl.LastFrameTelemetry().neural == false);
+    CHECK(ctrl.LastFrameTelemetry().rebuildRan == true);
+
+    // Published child boxes are the SAH root's real children, not the root twice.
+    const std::size_t leftIdx = static_cast<std::size_t>(expectedSah.nodes[0].leftOrFirst);
+    CHECK(ctrl.ChildBounds().size() == 2u);
+    CHECK(BoxEq(ctrl.ChildBounds()[0], expectedSah.nodes[leftIdx].box));
+    CHECK(BoxEq(ctrl.ChildBounds()[1], expectedSah.nodes[leftIdx + 1].box));
+    CHECK(!BoxEq(ctrl.ChildBounds()[0], ctrl.ChildBounds()[1]));
+
+    // Recovery: a non-degenerate plane neural-refits and clears the error; the
+    // degenerate counter keeps its history.
+    stub.offset = 0.5f;
+    CHECK(ctrl.Refit(tris, cam) == true);
+    CHECK(ctrl.LastError()[0] == '\0');
+    CHECK(ctrl.Stats().neuralRefitCount == 1);
+    CHECK(ctrl.Stats().degenerateRootCount == 1);
+    CHECK(nosp::spatial::HasUsableRoot(ctrl.CurrentTree()));
+
+    std::printf("degenerate-forced-root: plane at t=0.95 leaves h>=0 empty -> SAH "
+                "fallback, degenerateRootCount 1, SAH children published (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 15 — prediction-cache through the controller (backlog prediction-cache,
+//      Done-when "static camera -> 0 inferences / frame", wired via
+//      SetPredictionCache). Refit runs EVERY frame here, so the cache lookup in
+//      the gating order (DynamicPartitionController.cpp:266-276) is exercised
+//      each time: frame 1 misses and infers once; N static frames hit and infer
+//      zero times; a move beyond the refit threshold (and the cache cell) misses
+//      and infers exactly once; the moved pose then hits again.
+// ---------------------------------------------------------------------------
+void TestPredictionCacheStaticCamera() {
+    const std::vector<Triangle> tris = MakeScene(20261029u, 256);
+    const Camera3D camStatic = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor stub; // counts every Predict() call
+    stub.axis = 1;
+    stub.offset = 0.6f;
+
+    nosp::neural::PredictionCache cache; // default quantization (0.05 world-unit cells)
+    DynamicPartitionController ctrl(MakeConfig());
+    ctrl.SetPredictor(&stub);
+    ctrl.SetPredictionCache(&cache);
+
+    // Frame 1: cold cache -> one inference, one insertion.
+    CHECK(ctrl.Refit(tris, camStatic) == true);
+    CHECK(stub.calls == 1);
+    CHECK(ctrl.LastFrameTelemetry().cacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(cache.GetTelemetry().insertions == 1);
+    CHECK(cache.GetTelemetry().misses == 1);
+
+    // N static frames: every one is a cache hit and the predictor never runs.
+    constexpr int kStaticFrames = 30;
+    for (int f = 0; f < kStaticFrames; ++f) {
+        ctrl.AdvanceFrame();
+        CHECK(ctrl.Refit(tris, camStatic) == true);
+        CHECK(ctrl.LastFrameTelemetry().cacheHit == true);
+        CHECK(ctrl.LastFrameTelemetry().inferenceRan == false);
+    }
+    CHECK(stub.calls == 1); // 0 inferences across the N static frames
+    CHECK(cache.GetTelemetry().hits == static_cast<std::uint64_t>(kStaticFrames));
+    CHECK(cache.GetTelemetry().misses == 1);
+    CHECK(cache.GetTelemetry().insertions == 1);
+
+    // Control: the static camera is inside the refit gate, the move below is not.
+    CHECK(ctrl.ShouldRefit(camStatic) == false);
+
+    // Move 2.0 world units along +X (threshold is 0.5 wu = maxPositionDeltaR * 12),
+    // shifting the target by the same amount so the view direction is unchanged.
+    Camera3D camMoved = camStatic;
+    camMoved.position.x += 2.0f;
+    camMoved.target.x += 2.0f;
+    CHECK(ctrl.ShouldRefit(camMoved) == true); // beyond the dirty threshold
+
+    ctrl.AdvanceFrame();
+    CHECK(ctrl.Refit(tris, camMoved) == true);
+    CHECK(ctrl.LastFrameTelemetry().cacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(stub.calls == 2); // exactly one new inference for the move
+    CHECK(cache.GetTelemetry().insertions == 2);
+
+    // The moved pose is now cached: the next frame at that pose infers nothing.
+    ctrl.AdvanceFrame();
+    CHECK(ctrl.Refit(tris, camMoved) == true);
+    CHECK(ctrl.LastFrameTelemetry().cacheHit == true);
+    CHECK(stub.calls == 2);
+
+    std::printf("prediction-cache-controller: %d static frames -> 0 inferences, "
+                "one move -> exactly 1 inference (PASS when no FAIL above)\n",
+                kStaticFrames);
+}
+
+// ---------------------------------------------------------------------------
+// 16 — inference cache through the controller (backlog inference-cache-
+//      interface, controller integration). A PopulatedInferenceCache filled
+//      offline over a small pose set answers a populated pose with ZERO live
+//      predictor calls (inferenceCacheHit, same split as the live path). A pose
+//      outside the populated radius band falls back to live inference (the
+//      predictor runs once, inferenceCacheOutOfBand). With SetInferenceCache
+//      (nullptr) the controller is byte-for-byte the pre-integration path.
+//      refitCount == neuralRefitCount + sahFallbackCount holds throughout.
+// ---------------------------------------------------------------------------
+void TestInferenceCacheIntegration() {
+    const std::vector<Triangle> tris = MakeScene(20261028u, 256);
+    const DynamicPartitionController::Config cfg = MakeConfig();
+
+    StubPredictor stub; // counts every Predict() call, Populate's included
+    stub.axis = 1;
+    stub.offset = 0.6f;
+
+    // Small pose set around the static camera: radii from bounds.center stay in
+    // a narrow band, so the populated band is [min, max] of these poses.
+    const Camera3D camStatic = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+    std::vector<Camera3D> poses;
+    for (int i = 0; i < 5; ++i) {
+        Camera3D p = camStatic;
+        p.position.x += 0.4f * static_cast<float>(i);
+        p.target.x += 0.4f * static_cast<float>(i);
+        poses.push_back(p);
+    }
+
+    const nosp::neural::PoseFeatureEncoder encode =
+        [&cfg](const Camera3D& pose, std::span<float> out) {
+            nosp::neural::PoseTensorEncoder::Encode(pose, cfg.bounds, out, true);
+            return true;
+        };
+
+    nosp::neural::PopulatedInferenceCache cache(nosp::neural::QuantizationConfig{}, cfg.bounds);
+    const nosp::neural::PopulateReport rep =
+        cache.Populate(stub, 1u, std::span<const Camera3D>(poses),
+                       nosp::neural::PoseTensorEncoder::kFourierFeatureDim, encode);
+    CHECK(rep.accepted);
+    CHECK(rep.stored == poses.size());
+    CHECK(cache.Bound());
+    stub.calls = 0; // Populate predicted once per pose; count live calls from zero
+
+    // Reference: the same controller with no cache, same predictor settings.
+    StubPredictor plainStub;
+    plainStub.axis = 1;
+    plainStub.offset = 0.6f;
+    DynamicPartitionController plain(cfg);
+    plain.SetPredictor(&plainStub);
+    CHECK(plain.Refit(tris, poses[2]) == true);
+    const FlatBVH plainTree = plain.CurrentTree();
+
+    DynamicPartitionController ctrl(cfg);
+    ctrl.SetPredictor(&stub);
+    ctrl.SetInferenceCache(&cache);
+
+    // (a) Populated pose: Hit, zero live predictor calls, same tree as live.
+    CHECK(ctrl.Refit(tris, poses[2]) == true);
+    CHECK(stub.calls == 0);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheHit == true);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheOutOfBand == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == false);
+    CHECK(ctrl.LastFrameTelemetry().cacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().neural == true);
+    CHECK(ctrl.LastFrameTelemetry().proposedAxis == 1);
+    CHECK(ctrl.LastFrameTelemetry().proposedOffset == 0.6f);
+    CHECK(SameTree(ctrl.CurrentTree(), plainTree));
+    CHECK(ctrl.Stats().neuralRefitCount == 1);
+    CHECK(cache.GetTelemetry().hits == 1);
+    CHECK(cache.GetTelemetry().outOfBand == 0);
+
+    // (b) Pose outside the populated radius band: OutOfBand, live inference once.
+    const Camera3D farPose = MakeCamera(0.0f, 4.0f, 60.0f, 0.0f, 0.0f, 0.0f);
+    CHECK(ctrl.Refit(tris, farPose) == true);
+    CHECK(stub.calls == 1);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheOutOfBand == true);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(ctrl.LastFrameTelemetry().neural == true);
+    CHECK(cache.GetTelemetry().outOfBand == 1);
+    CHECK(cache.GetTelemetry().lookups ==
+          cache.GetTelemetry().hits + cache.GetTelemetry().misses +
+              cache.GetTelemetry().outOfBand + cache.GetTelemetry().notApplicable);
+
+    // (c) SetInferenceCache(nullptr): the populated pose runs live again and the
+    //     telemetry flags stay clear; the detached cache sees no further lookups.
+    ctrl.SetInferenceCache(nullptr);
+    stub.calls = 0;
+    const std::uint64_t lookupsBefore = cache.GetTelemetry().lookups;
+    CHECK(ctrl.Refit(tris, poses[2]) == true);
+    CHECK(stub.calls == 1);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheHit == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceCacheOutOfBand == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(SameTree(ctrl.CurrentTree(), plainTree));
+    CHECK(cache.GetTelemetry().lookups == lookupsBefore);
+
+    // Invariant across the whole sequence (3 hit/out-of-band/live refits).
+    const DynamicPartitionController::ControllerStats& st = ctrl.Stats();
+    CHECK(st.refitCount == 3);
+    CHECK(st.neuralRefitCount == 3);
+    CHECK(st.sahFallbackCount == 0);
+    CHECK(st.refitCount == st.neuralRefitCount + st.sahFallbackCount);
+
+    std::printf("inference-cache-controller: populated pose -> 0 live inferences (hit), "
+                "out-of-band -> 1 live inference, nullptr -> unchanged (PASS when no FAIL above)\n");
+}
+
 int main() {
     std::printf("Running dynamic-partition-controller tests...\n");
     std::fflush(nullptr); // warm stdio before any allocation-counting test
@@ -1097,6 +1381,9 @@ int main() {
     TestModel1FallbackAndPositionUnits(); // 11
     TestLogitsPayloadReset(); // 12
     TestRefitCooldown();      // 13
+    TestDegenerateForcedRoot(); // 14
+    TestPredictionCacheStaticCamera(); // 15
+    TestInferenceCacheIntegration();   // 16
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

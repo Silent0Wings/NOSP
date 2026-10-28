@@ -1,3 +1,4 @@
 @echo off
-rem NOSP Demonstrator 1-Press Dashboard Launcher
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0dashboard_server.ps1"
+rem Thin wrapper: real script is scripts\dashboard\dashboard.bat
+call "%~dp0dashboard\dashboard.bat" %*
+exit /b %ERRORLEVEL%

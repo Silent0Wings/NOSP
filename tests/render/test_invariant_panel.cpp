@@ -65,10 +65,12 @@ constexpr std::size_t kInjectedFailureStep = 13;
 constexpr const char* kInjectedName = "every candidate scored exactly once";
 
 /// A tiny rewindable model. Two invariants: one that always holds and one that
-/// can be told to go red from `kInjectedFailureStep` on.
+/// can be told to go red from `failFrom` on (default `kInjectedFailureStep`; 0 =
+/// red already at the first step).
 class PanelModel final : public IStepModel, public IExampleHost {
 public:
-    explicit PanelModel(bool injectFailure) : injectFailure_(injectFailure) {}
+    explicit PanelModel(bool injectFailure, std::size_t failFrom = kInjectedFailureStep)
+        : injectFailure_(injectFailure), failFrom_(failFrom) {}
 
     [[nodiscard]] std::size_t StepCount(std::uint32_t) const override { return kSteps; }
     [[nodiscard]] std::uint32_t LevelCount() const override { return 1; }
@@ -96,7 +98,7 @@ public:
         });
 
         reg.Add(kInjectedName, [this]() -> CheckResult {
-            if (injectFailure_ && step_ >= kInjectedFailureStep) {
+            if (injectFailure_ && step_ >= failFrom_) {
                 char detail[96];
                 std::snprintf(detail, sizeof(detail), "candidate %zu is out of order", step_ + 1);
                 return CheckResult::Fail(detail);
@@ -118,6 +120,7 @@ public:
 
 private:
     bool injectFailure_ = false;
+    std::size_t failFrom_ = kInjectedFailureStep;
     std::size_t step_ = 0;
 };
 
@@ -302,6 +305,38 @@ void TestPersistentRedPausesOnce() {
     player.StepForward();
     CHECK(!invariants.AllPass());
     CHECK(player.Paused());
+}
+
+// A red that is already present at the FIRST step is not something the replay
+// ran into: it does not auto-pause (E09 on an unbound run opened paused on a
+// red banner, read as "all broken"). The banner and the red row still show it,
+// and playback runs to the end with no keypress. Stepping back to step 0 does
+// not pause either.
+void TestRedAtStartDoesNotAutoPause() {
+    PanelModel model(/*injectFailure*/ true, /*failFrom*/ 0);
+    InvariantRegistry invariants;
+    model.RegisterInvariants(invariants);
+
+    StepPlayer player(model);
+    player.BindInvariants(invariants);
+    player.SetDelayMs(0.0);
+    player.SetPaused(false);
+    player.Restart();
+
+    CHECK(!player.Paused());
+    CHECK(!invariants.AllPass());
+    CHECK_EQ(player.StepIndex(), 0u);
+    CHECK_EQ(player.FailedStep(), 0u); // the banner still says red since step 0
+    CHECK(player.Failure() != nullptr);
+
+    for (int i = 0; i < 100 && player.StepIndex() + 1 < kSteps; ++i) player.Tick(16.0);
+    CHECK_EQ(player.StepIndex(), kSteps - 1);
+    CHECK(!player.Paused());
+    CHECK_EQ(player.FailedStep(), 0u);
+
+    player.SeekTo(0);
+    CHECK(!player.Paused());
+    CHECK_EQ(player.FailedStep(), 0u);
 }
 
 void TestGreenInvariantsNeverPause() {
@@ -542,6 +577,7 @@ void TestVacuityRuleSingleLevelWarns() {
 int main() {
     TestRedInvariantAutoPausesAtTheBreakingStep();
     TestPersistentRedPausesOnce();
+    TestRedAtStartDoesNotAutoPause();
     TestGreenInvariantsNeverPause();
     TestVerifyFailsAndNamesTheInvariant();
     TestVerifyPassesWhenGreen();

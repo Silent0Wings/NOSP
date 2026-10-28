@@ -104,10 +104,8 @@ std::vector<BoundingBox> GenerateBoxes(std::size_t count, float extent) {
     return boxes;
 }
 
-/// Camera-derived view frustum, identical for every backend and scale. Own copy
-/// of the per-demo FrustumFromCamera helper (see BenchmarkGuiDemo.cpp):
-/// nosp::spatial::Frustum is a plain struct of six inward-normal planes — there
-/// is no ExtractPlanes(Matrix) method.
+/// Camera-derived view frustum, identical for every backend and scale, built by
+/// the shared nosp::render::MakeFrustumFromCamera (FrustumExtractor.hpp).
 Frustum CreateTestFrustum() {
     Camera3D cam{};
     cam.position = Vector3{ 0.0f, 15.0f, 35.0f };
@@ -116,33 +114,7 @@ Frustum CreateTestFrustum() {
     cam.fovy     = 45.0f;
     cam.projection = CAMERA_PERSPECTIVE;
 
-    const float aspect = 16.0f / 9.0f;
-    const float nearD = 0.1f;
-    const float farD = 100.0f;
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    Frustum frustum{};
-    frustum.planes[0].normal = f;
-    frustum.planes[0].distance = -Vector3DotProduct(f, cam.position) - nearD;
-    frustum.planes[1].normal = Vector3Negate(f);
-    frustum.planes[1].distance = Vector3DotProduct(f, cam.position) + farD;
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    frustum.planes[2].normal = nL;
-    frustum.planes[2].distance = -Vector3DotProduct(nL, cam.position);
-    frustum.planes[3].normal = nR;
-    frustum.planes[3].distance = -Vector3DotProduct(nR, cam.position);
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    frustum.planes[4].normal = nB;
-    frustum.planes[4].distance = -Vector3DotProduct(nB, cam.position);
-    frustum.planes[5].normal = nT;
-    frustum.planes[5].distance = -Vector3DotProduct(nT, cam.position);
-    return frustum;
+    return render::MakeFrustumFromCamera(cam, 16.0f / 9.0f, 0.1f, 100.0f);
 }
 
 // ---------------------------------------------------------------------------
@@ -822,7 +794,7 @@ void BM_KnnConfidenceGateDecide(::benchmark::State& state) {
     std::array<KnnHit, kKnnGateMaxK> scratch{};
     std::size_t q = 0, accepted = 0;
     for (auto _ : state) {
-        const KnnGateDecision d = gate.Decide(keys[q], std::nullopt, scratch);
+        KnnGateDecision d = gate.Decide(keys[q], std::nullopt, scratch);
         accepted += d.accept ? 1u : 0u;
         ::benchmark::DoNotOptimize(d);
         q = (q + 97) % kKeys;

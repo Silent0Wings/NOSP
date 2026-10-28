@@ -1,4 +1,5 @@
 #include "nosp/benchmark/SceneGenerator.hpp"
+#include "nosp/math/Geometry.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -45,39 +46,6 @@ namespace {
     // -inf would poison the transform with NaN.
     if (u1 < 1e-12f) u1 = 1e-12f;
     return std::sqrt(-2.0f * std::log(u1)) * std::cos(6.28318530718f * u2);
-}
-
-/// Arvo's exact AABB of an affine-transformed AABB. The linear part is the
-/// upper-left 3x3 of the (column-major) raylib matrix; the translation is in
-/// m12/m13/m14. Exact for any affine transform, so the precomputed world AABB
-/// is the true AABB of the transformed local box, not an approximation.
-[[nodiscard]] BoundingBox TransformAABB(const BoundingBox& local, const Matrix& m) noexcept {
-    Vector3 lo{ m.m12, m.m13, m.m14 };
-    Vector3 hi{ m.m12, m.m13, m.m14 };
-
-    const float a[3] = { local.min.x, local.min.y, local.min.z };
-    const float b[3] = { local.max.x, local.max.y, local.max.z };
-
-    // Column-major linear part: row i of the 3x3 is { m.mi, m.m(i+4), m.m(i+8) }.
-    const float mat[3][3] = {
-        { m.m0, m.m4, m.m8 },
-        { m.m1, m.m5, m.m9 },
-        { m.m2, m.m6, m.m10 }
-    };
-
-    for (int i = 0; i < 3; ++i) {
-        for (int j = 0; j < 3; ++j) {
-            const float e = mat[i][j] * a[j];
-            const float f = mat[i][j] * b[j];
-            float loTerm = 0.0f;
-            float hiTerm = 0.0f;
-            if (e < f) { loTerm = e; hiTerm = f; } else { loTerm = f; hiTerm = e; }
-            if (i == 0) { lo.x += loTerm; hi.x += hiTerm; }
-            else if (i == 1) { lo.y += loTerm; hi.y += hiTerm; }
-            else { lo.z += loTerm; hi.z += hiTerm; }
-        }
-    }
-    return BoundingBox{ lo, hi };
 }
 
 /// Per-instance uniform scale range, relative to the mesh's local frame.
@@ -192,7 +160,7 @@ std::vector<SceneInstance> GenerateScene(const SceneSpec& spec) {
             MatrixMultiply(MatrixScale(scale, scale, scale), MatrixRotate(axis, angle)),
             MatrixTranslate(pos.x, pos.y, pos.z));
 
-        instances.push_back(SceneInstance{ transform, TransformAABB(spec.meshLocalBounds, transform) });
+        instances.push_back(SceneInstance{ transform, nosp::math::TransformAABB(spec.meshLocalBounds, transform) });
     }
 
     return instances;

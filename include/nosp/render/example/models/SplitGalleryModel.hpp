@@ -120,12 +120,15 @@ public:
 
     /// Over cameras 1..k (k = the current camera): how often each family's best
     /// plane was the cheapest of the five, and its mean saving vs SAH. A camera
-    /// where two families share the cheapest cost bit for bit counts as a win
-    /// for the lower family id and as one of `tiedCameras`.
+    /// where two or more families share the cheapest cost bit for bit is a TIE:
+    /// it is no family's win. It counts once in `tiedCameras` and once in
+    /// `ties[i]` for every family that shares the cheapest cost, so
+    /// sum(wins) + tiedCameras == cameras (for cameras with a valid family).
     struct FamilyScoreboard {
         std::size_t cameras = 0;
         std::size_t tiedCameras = 0;
         std::array<std::size_t, kSplitFamilyCount> wins{};
+        std::array<std::size_t, kSplitFamilyCount> ties{};
         std::array<double, kSplitFamilyCount> meanSavingPct{};
     };
 

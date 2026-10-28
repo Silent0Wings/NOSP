@@ -36,6 +36,7 @@
 // parity/visible-counts are identical run-to-run for a fixed HarnessConfig.
 // Timing is wall-clock and therefore varies; only the counts are pinned.
 
+#include "nosp/spatial/NOSPNeuralIndex.hpp" // IViewDependent
 #include "nosp/spatial/SpatialIndex.hpp"
 
 #include <cstddef>
@@ -101,8 +102,24 @@ struct HarnessReport {
     std::size_t emptyViewpoints    = 0;  ///< Viewpoints where the oracle saw nothing
 };
 
+/// Per-viewpoint backend preparation. Every backend must see the same camera
+/// before its Query(): view-dependent backends (IViewDependent, e.g.
+/// NOSPNeuralIndex) repartition in SetView(), static backends are left alone.
+/// Call this OUTSIDE the timed Query window, so the repartition cost is not
+/// folded into query time; it is available separately via
+/// NOSPNeuralIndex::GetLastRepartitionUs() (E12 does not display it yet). Only
+/// the dynamic_cast runs here; no allocation.
+inline void PrepareBackendForView(nosp::spatial::SpatialIndex& index, const Camera3D& camera) {
+    if (auto* viewDependent = dynamic_cast<nosp::spatial::IViewDependent*>(&index)) {
+        viewDependent->SetView(camera);
+    }
+}
+
 /// Note: ComparisonHarness runner implementation is owned by
 /// .ignore/implementation/plan_comparison_harness.md (feature `comparison-harness`).
 /// The runner declarations and their implementation will be introduced together.
+/// As of this note there is NO src/benchmark/ComparisonHarness.cpp; the live
+/// backend list is CompareBackendsModel (src/render/example/models), which
+/// must register NOSPNeuralIndex and call PrepareBackendForView before Query.
 
 } // namespace nosp::benchmark

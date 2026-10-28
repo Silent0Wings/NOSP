@@ -64,3 +64,28 @@ Steps:
 3. `stats-snapshot` — `todo-entries.mjs both --stats`. Recorded (open/closed, with/without plan, byDifficulty); it fails only if it cannot run.
 
 "Clean" means steps 1 and 2 report zero failures; exit code `0` = clean, `1` = at least one check failed or a check script could not run. Capture the text output (its stats block) alongside any tracker commit. Fix findings by repairing the reference, not by editing around the checker.
+
+### 7. `critical-path.mjs` (generated critical path)
+Read-only. Builds the dependency graph from every `.ignore/todo/todo*.md` entry's `**Depends on:**` / `**Blocks:**` lines and computes the longest chain of **open** entries. It never writes todo files; `--out` writes only to the path you name (refused for `todo*.md`).
+```bash
+# Default: dependency-scrape report + path-compute report
+node .ignore/scripts/critical-path.mjs
+
+# dependency-scrape only; --strict exits 1 on dangling edges or edges to SUPERSEDED/VOID entries
+node .ignore/scripts/critical-path.mjs scrape --strict
+
+# longest open chain, overall and per root
+node .ignore/scripts/critical-path.mjs path
+
+# artifact-emit: mermaid `graph TD` block + one-line prose chain to stdout ...
+node .ignore/scripts/critical-path.mjs emit
+# ... or to a file (the orchestrator pastes it between the markers)
+node .ignore/scripts/critical-path.mjs emit --out PATH
+
+# drift-check: compare the mermaid block between the markers in FILE with the generated one
+#   <!-- critical-path:begin -->  ...  <!-- critical-path:end -->
+node .ignore/scripts/critical-path.mjs --check .ignore/todo/todo.md
+```
+Model: a node is an entry with a bold or backticked lowercase id; `Depends on: X` on entry O gives `X -> O`, `Blocks: Y` gives `O -> Y`. A Depends/Blocks line belongs to the nearest entry above it with a smaller indent. Entries sharing an id (mirrored into a `todo_*.md` file) are merged. "Superseded/VOID" means the uppercase word in the first 120 characters of an entry's text; check the flagged list in the scrape report, since this is a heuristic. Milestones (M2/M3/M4) are not machine-readable, so chains are computed overall and per root.
+
+Exit codes: `0` ok, `1` `--strict` violation or drift, `2` usage / IO error or markers missing for `--check`.

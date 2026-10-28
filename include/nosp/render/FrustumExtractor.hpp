@@ -9,20 +9,20 @@
 // same shared Frustum extraction and exact AABB-Frustum intersection test").
 // Before this header landed the extraction existed as private copies inside
 // interactive example models, which made that guarantee unverifiable. This is
-// the one implementation; `SpatialIndex.hpp`'s `Frustum::Intersects` is the one
+// the one implementation; `nosp/math/Frustum.hpp`'s `math::Frustum::Intersects` is the one
 // intersection test.
 //
-// No window, no OpenGL, no Raylib function calls: only Raylib data types are
-// referenced, so the extractor is usable from benchmarks, tests and offline
+// No window, no OpenGL, no rlgl calls: only Raylib data types and inline raymath
+// helpers are used, so the extractor is usable from benchmarks, tests and offline
 // dataset collection.
 //
-// PLANE CONVENTION (must match `nosp::spatial::Frustum::Intersects`):
+// PLANE CONVENTION (must match `nosp::math::Frustum::Intersects`):
 // inward normals, normalized, `SignedDistance(p) >= 0` means "p is on the
 // inside of this plane". `Intersects` keeps a box whose positive vertex is
 // inside every plane, which is the standard conservative AABB-vs-frustum test.
 
 #include "nosp/Core.hpp"
-#include "nosp/spatial/SpatialIndex.hpp" // spatial::Frustum, spatial::FrustumPlane
+#include "nosp/math/Frustum.hpp" // math::Frustum, math::FrustumPlane
 
 #include <cstddef>
 #include <span>
@@ -41,7 +41,7 @@ struct FrustumExtractionParams {
     [[nodiscard]] static FrustumExtractionParams Default() noexcept;
 };
 
-/// Number of planes in `spatial::Frustum` (6) and corners of the truncated
+/// Number of planes in `math::Frustum` (6) and corners of the truncated
 /// pyramid (8); named so callers never spell the literals.
 inline constexpr std::size_t kFrustumPlaneCount = 6;
 inline constexpr std::size_t kFrustumCornerCount = 8;
@@ -73,11 +73,11 @@ inline constexpr std::size_t kFrustumCornerCount = 8;
 /// A caller that needs a hard failure rather than a silent tie must check the
 /// INPUT (a valid camera and params) or call `IsDegenerateFrustum` on the
 /// result. `nosp_partitioner_gradient` does the latter and refuses the pose.
-[[nodiscard]] spatial::Frustum MakeFrustumFromCamera(
+[[nodiscard]] math::Frustum MakeFrustumFromCamera(
     const Camera3D& camera, const FrustumExtractionParams& params) noexcept;
 
 /// Convenience overload for callers that hold the three scalars directly.
-[[nodiscard]] spatial::Frustum MakeFrustumFromCamera(
+[[nodiscard]] math::Frustum MakeFrustumFromCamera(
     const Camera3D& camera, float aspect, float nearDist, float farDist) noexcept;
 
 /// The eight corners of the truncated pyramid, in this fixed order:
@@ -101,8 +101,48 @@ inline constexpr std::size_t kFrustumCornerCount = 8;
 /// 0 when the planes exactly contain their own corners. This is the invariant
 /// the extractor's unit test asserts, and the same number is available to any
 /// caller that wants to re-verify the planes it was handed.
-[[nodiscard]] float FrustumCornerResidual(const spatial::Frustum& frustum,
+[[nodiscard]] float FrustumCornerResidual(const math::Frustum& frustum,
                                           std::span<const Vector3> corners) noexcept;
+
+/// Composed view-projection matrix of a PERSPECTIVE `camera`, in raylib's own
+/// conventions so it can be checked against anything that calls raylib directly:
+///   view   = MatrixLookAt(position, target, up)
+///   proj   = MatrixPerspective(fovy in radians, aspect, nearZ, farZ)
+///   result = MatrixMultiply(view, proj)   // view applied first, then projection
+/// Clip coordinates are `clip = result * [p, 1]`. The layout is raylib's
+/// column-major one (element at row r, column c is `m[4*c + r]`) and the clip
+/// volume is OpenGL's `-w <= x, y, z <= w`, which is what MatrixPerspective emits.
+///
+/// Pure math: reads no rlgl or GL state, so it is headless-safe.
+///
+/// ORTHOGRAPHIC IS REFUSED, NOT BUILT. `MakeFrustumFromCamera` is perspective-only,
+/// and every backend must read the same planes, so a parallel-projection frustum
+/// must not reach one backend while the others get a perspective one. The
+/// all-zero matrix is returned for: `camera.projection != CAMERA_PERSPECTIVE`,
+/// `aspect <= 0`, `nearZ <= 0`, `farZ <= nearZ`, `fovy` outside (0, 180), and the
+/// poses `MakeFrustumFromCamera` also rejects (position == target, or `up`
+/// parallel to the view direction). `FrustumFromViewProjection` of the all-zero
+/// matrix is the degenerate plane set, so `IsDegenerateFrustum` reports the refusal.
+[[nodiscard]] Matrix ComputeViewProjection(const Camera3D& camera,
+                                           float aspect,
+                                           float nearZ,
+                                           float farZ) noexcept;
+
+/// Gribb-Hartmann plane extraction from a clip-space matrix `M` in raylib's
+/// layout (`M(r,c) = m[4*c + r]`). Row r is `(m[r], m[4+r], m[8+r], m[12+r])`.
+/// Planes are returned in this fixed order, which is the same order as
+/// `math::Frustum` and `MakeFrustumFromCamera`:
+///   0 Left   = row3 + row0      1 Right  = row3 - row0
+///   2 Bottom = row3 + row1      3 Top    = row3 - row1
+///   4 Near   = row3 + row2      5 Far    = row3 - row2
+/// Each normal is normalized and the distance is scaled by the same factor, so
+/// `SignedDistance(p) >= 0` means "inside", as in `MakeFrustumFromCamera`. For any
+/// point, all six planes are non-negative exactly when `-w <= x, y, z <= w` for
+/// `clip = M * [p, 1]`.
+///
+/// A matrix that gives a zero or non-finite plane normal (the all-zero matrix is
+/// the usual case) returns the all-zero plane set. See `MakeFrustumFromCamera`.
+[[nodiscard]] math::Frustum FrustumFromViewProjection(const Matrix& viewProjection) noexcept;
 
 /// True when \p frustum is the degenerate all-zero plane set returned for
 /// invalid input (every normal is exactly zero). See `MakeFrustumFromCamera` for
@@ -110,6 +150,6 @@ inline constexpr std::size_t kFrustumCornerCount = 8;
 ///
 /// This exists so an offline pipeline can turn "the camera was unusable" into a
 /// refusal instead of a silently tied measurement.
-[[nodiscard]] bool IsDegenerateFrustum(const spatial::Frustum& frustum) noexcept;
+[[nodiscard]] bool IsDegenerateFrustum(const math::Frustum& frustum) noexcept;
 
 } // namespace nosp::render

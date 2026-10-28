@@ -11,6 +11,11 @@ audit_20261002-194548_Full_NOSP_25_Task_Suite_Audit.md::src/camera/PoseTensorEnc
 audit_20261002-194548_Full_NOSP_25_Task_Suite_Audit.md::src/camera/ViewpointSampler.cpp:1
 audit_20261002-194548_Full_NOSP_25_Task_Suite_Audit.md::tools/training/nosp_train/eval_headroom.py:1
 audit_20261002-194548_Full_NOSP_25_Task_Suite_Audit.md::tools/training/nosp_train/train_model2.py:1
+audit_20261006-012557_Git_Status_Conformity.md::scripts/build.ps1:34
+audit_20261006-012557_Git_Status_Conformity.md::scripts/run_app.ps1:9
+audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md::scripts/dashboard_server.ps1:190-243
+audit_20261006-182259_Example_Categories_StepPlayer_Pipeline_Examples.md::scripts/dashboard_server.ps1:310-318
+audit_20261007-222345_NeuralIndexDemo_Frame_Time_Evidence.md::scripts/dashboard.html:553-575
 audit_20261008-223130_M2_Rerun_on_Bunny_Multi_Distance_Evaluation.md::tools/training/nosp_train/data.py:45
 audit_20261009-152558_Degenerate_Frustum_And_Cull_Mailbox_Contract.md::tests/spatial/_probe_cull_capacity.cpp
 audit_20261009-152558_Degenerate_Frustum_And_Cull_Mailbox_Contract.md::tests/spatial/_probe_cull_capacity.cpp:1-25

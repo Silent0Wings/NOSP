@@ -231,19 +231,22 @@ struct FitArena {
     }
 };
 
-constexpr CompareBackendsRow kE12Steps[3][4] = {
+constexpr CompareBackendsRow kE12Steps[3][5] = {
     { { "BruteForce", "4286", "0", 0.25f, 0.10f },
       { "UniformGrid", "4286", "0", 0.55f, 0.35f },
       { "Octree", "4286", "0", 0.40f, 0.20f },
-      { "BVH", "4286", "0", 0.30f, 0.15f } },
+      { "BVH", "4286", "0", 0.30f, 0.15f },
+      { "NOSPNeural", "4286", "0", 0.45f, 0.22f } },
     { { "BruteForce", "4286", "0", 1.00f, 1.00f },
       { "UniformGrid", "4286", "0", 1.00f, 1.00f },
       { "Octree", "4286", "0", 1.00f, 1.00f },
-      { "BVH", "4286", "0", 1.00f, 1.00f } },
+      { "BVH", "4286", "0", 1.00f, 1.00f },
+      { "NOSPNeural", "4286", "0", 1.00f, 1.00f } },
     { { "BruteForce", "4286", "0", 1.00f, 1.00f },
       { "UniformGrid", "4286", "42", 0.62f, 0.44f },
       { "Octree", "4286", "12345", 0.51f, 0.37f },
-      { "BVH", "4286", "7", 0.33f, 0.29f } },
+      { "BVH", "4286", "7", 0.33f, 0.29f },
+      { "NOSPNeural", "4286", "0", 0.48f, 0.31f } },
 };
 
 constexpr std::string_view kE12Summary = "view 6/11   instances 4968";
@@ -377,6 +380,17 @@ void TestGrid() {
             e06.proof = "records identical: 3 of 3";
             e06.proof2 = "file checksum: pending";
             CheckOverlays("e06", spanOf(CollectionLoopOverlayRects(e06, l, out)), l);
+            // E06 cells at 960 px: the longest camera cell and every depth code
+            // must fit their columns whole (FitCell keeps 6 px inside each cell).
+            {
+                const auto g = nosp::render::example::CollectionLoopTable(l);
+                if (l.width >= 960.0f) {
+                    CHECK(nosp::render::example::TextWidthUpperBound("120/-70", 13) <= g.colW[1] - 6.0f);
+                    for (const char* code : { "dep", "axi", "tie", "n/a" }) {
+                        CHECK(nosp::render::example::TextWidthUpperBound(code, 13) <= g.colW[6] - 6.0f);
+                    }
+                }
+            }
 
             // E07 level 2 with as many rows as the view hands in at this layout
             // (the rows that fit the clamped boxes), each as long as the view's.
@@ -422,15 +436,15 @@ void TestGrid() {
                 SplitGalleryFamilyTableLines e07{};
                 e07.title = FitText("camera 16/16, 70 deg above: which cut is cheapest?", 14, g.textW, bufs[0]);
                 e07.legend = FitText("bars = this camera: best plane vs the SAH tree", 12, g.textW, bufs[1]);
-                e07.legend2 = FitText("wins, avg = cameras 1..16; colours = planes in 3D", 12, g.textW, bufs[2]);
+                e07.legend2 = FitText("wins, ties, avg = cameras 1..16; colours = planes in 3D", 12, g.textW, bufs[2]);
                 const std::array<const char*, kSplitGalleryFamilyColumns> header = {
-                    "", "family", "dearer | cheaper", "saving", "wins", "avg"
+                    "", "family", "dearer | cheaper", "saving", "wins", "tie", "avg"
                 };
                 for (std::size_t c = 0; c < kSplitGalleryFamilyColumns; ++c) {
                     e07.header[c] = FitText(header[c], 12, g.colW[c], cellBufs[0][c]);
                 }
                 const std::array<const char*, kSplitGalleryFamilyColumns> cells = {
-                    "", "free_oriented", "", "-12.34%", "16", "-12.34%"
+                    "", "free_oriented", "", "-12.34%", "16", "2", "+12.3%"
                 };
                 for (std::size_t r = 0; r < kSplitGalleryFamilyRows; ++r) {
                     for (std::size_t c = 0; c < kSplitGalleryFamilyColumns; ++c) {
@@ -439,7 +453,7 @@ void TestGrid() {
                 }
                 e07.winner = FitText("tie: free_oriented = camera_frame, 12.21 % below SAH", 13, g.textW,
                                      bufs[3]);
-                e07.conclusion = FitText("on high_depth_complexity: free_oriented cheapest on 12 of 16 cameras (2 ties)", 13,
+                e07.conclusion = FitText("on high_depth_complexity: free_oriented cheapest on 12 of 16 cameras (2 tied)", 13,
                                          g.textW, bufs[4]);
                 e07.conclusion2 = FitText("best avg: free_oriented -12.16 %, 2nd camera_frame -10.79 %", 13,
                                           g.textW, bufs[5]);
@@ -452,13 +466,16 @@ void TestGrid() {
                 const auto& row = g.rows[0];
                 CHECK(g.colX[kSplitGalleryFamilyColumns - 1] + g.colW[kSplitGalleryFamilyColumns - 1] <=
                       row.x + row.w + 0.01f);
-                CHECK(g.colW[2] >= 60.0f || g.textW < 60.0f);
+                CHECK(g.colW[2] >= nosp::render::example::kSplitGalleryMinBarW ||
+                      g.textW < nosp::render::example::kSplitGalleryMinBarW);
                 // Every family name fits whole down to 960 px (the column used to
                 // ellipsise "free_ori..." there).
                 if (l.width >= 960.0f) {
                     for (const char* name : { "axis", "view_depth", "camera_frame", "free_oriented", "pca" }) {
                         CHECK(nosp::render::example::TextWidthUpperBound(name, 13) <= g.colW[1]);
                     }
+                    // The avg cell is "%+.1f%%": its longest value is whole in its column.
+                    CHECK(nosp::render::example::TextWidthUpperBound("+12.3%", 13) <= g.colW[6]);
                 }
             }
 
@@ -659,7 +676,7 @@ void TestE02TourInsetContained() {
 // Failure lines name both rects.
 void CheckE12CellBarOverlap(const HudLayout& l, std::span<const CompareBackendsRow> rows,
                             int step) {
-    std::array<NamedRect, 48> out;
+    std::array<NamedRect, kCompareBackendsOverlayCapacity> out;
     const CompareBackendsLines lines = E12LinesFixture();
     const std::size_t n = CompareBackendsOverlayRects(false, lines, rows, l, out);
     for (std::size_t i = 0; i < n; ++i) {
@@ -682,15 +699,19 @@ void CheckE12CellBarOverlap(const HudLayout& l, std::span<const CompareBackendsR
     }
 }
 
-/// E12's worst case (4 backend rows, badge shown) declares exactly the count
+/// E12's worst case (5 backend rows, badge shown) declares exactly the count
 /// the header documents, and the view's buffer holds all of it -- so `kSummary`
 /// and `kParity`, the LAST names declared, resolve to real rects.
 void TestE12OverlayCapacity() {
     const HudLayout l = ComputeHudLayout(1280.0f, 720.0f, false);
+    static_assert(sizeof(kE12Steps[1]) / sizeof(kE12Steps[1][0]) ==
+                      nosp::render::example::kCompareBackendsRowCount,
+                  "the E12 fixtures must carry one row per model backend");
     std::array<NamedRect, kGridProbeCapacity> probe{};
     const std::size_t n =
         CompareBackendsOverlayRects(true, E12LinesFixture(), kE12Steps[1], l, probe);
     CHECK(n == kCompareBackendsOverlayMaxRects);
+    CHECK(FindRect(std::span<const NamedRect>(probe.data(), n), "e12.bar.r4.latency") != nullptr);
     CHECK(kCompareBackendsOverlayMaxRects <= kCompareBackendsOverlayCapacity);
 
     // Declared into a buffer of the VIEW's size, the summary/parity lines exist.
@@ -729,7 +750,7 @@ void TestSeededE12Regression() {
     // bar passes the same rule.
     const HudLayout l = ComputeHudLayout(1280.0f, 720.0f, false);
     const Rect slot = Inset(l.sceneRect, 8.0f);
-    std::array<NamedRect, 48> out;
+    std::array<NamedRect, kCompareBackendsOverlayCapacity> out;
     const CompareBackendsLines lines = E12LinesFixture();
     const std::size_t n = CompareBackendsOverlayRects(false, lines, kE12Steps[1], l, out);
 

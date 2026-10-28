@@ -64,6 +64,24 @@
 #include <system_error>
 #include <vector>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+// raylib (via nosp/Core.hpp) declares Rectangle / CloseWindow / ShowCursor;
+// only GetModuleFileNameW is needed here, so GDI and USER are excluded.
+#ifndef NOGDI
+#define NOGDI
+#endif
+#ifndef NOUSER
+#define NOUSER
+#endif
+#include <windows.h>
+#endif
+
 using namespace nosp;
 using namespace nosp::spatial;
 using namespace nosp::render;
@@ -97,27 +115,32 @@ struct Pose {
     float depthComplexity = 0.0f; ///< Mean triangle intersections per ray
 };
 
-/// One family's best valid candidate.
+/// One family's winner and its measurements.
 ///
-/// The ORIGINAL selection rule is untouched: the winner is the candidate with
-/// the fewest box tests, so every number previously published from this suite
-/// stays bit-comparable. The trailing fields are additive measurement added for
-/// backlog `view-depth-traversal-optimization`: they record the composite cost
-/// of EVERY valid candidate (the diagnosis' "spread") and the family's best
-/// candidate under the COMPOSITE-COST metric independently of the box-test
-/// winner, so a cost verdict compares per-metric minima rather than one
-/// metric's winner borrowed for the other.
+/// SELECTION RULE (backlog `winner-selection-convention-diverges-from-labeler`,
+/// plan_winner_selection_convention_diverges_from_labeler.md): the PRIMARY winner
+/// -- `valid`, `boxTests`, `triTests`, `cost`, `t`, `axis` -- is the candidate
+/// with the minimum composite cost Ct*boxTests + Ci*triTests. That is the rule
+/// OptimalSliceEvaluator's ScoreFamilyCandidates uses for dataset labels
+/// (strict less-than, first minimum wins). The former box-test minimum is kept
+/// only as the labeled diagnostic `diag*` fields and feeds no headline.
+///
+/// `guarded*` is the winner under the PRODUCTION PRE-SCORING GUARD
+/// (backlog `benchmark-gate-weaker-than-production-guard`): candidates that
+/// MeshSplitter::ValidateSplit refuses at the 5% min-ratio are excluded before
+/// the cost comparison, exactly as OptimalSliceEvaluator refuses them before
+/// scoring. It is reported side by side with the two-sided primary winner.
 struct FamilyScore {
     bool valid = false;
     std::uint64_t boxTests = 0;
     std::uint64_t triTests = 0;
-    double cost = 0.0;   ///< Ct*boxTests + Ci*triTests
+    double cost = 0.0;   ///< Ct*boxTests + Ci*triTests of the primary winner
     float t = 0.0f;
     int axis = -1;
     int degenerateRejected = 0; ///< Candidates dropped as single-leaf fallbacks
     int candidates = 0;         ///< Candidates evaluated
 
-    // --- additive measurement (view-depth-root-plane diagnosis) ---------------
+    // --- spread and cost-winner bookkeeping (view-depth-root-plane diagnosis) --
     std::vector<double> candidateCosts; ///< Composite cost of every VALID candidate
     bool costValid = false;             ///< At least one candidate produced a usable tree
     double bestCost = 0.0;              ///< Minimum composite cost over valid candidates
@@ -126,8 +149,33 @@ struct FamilyScore {
     float costT = 0.0f;                 ///< t of that min-cost candidate
     int costAxis = -1;                  ///< axis of that candidate (-1 = view-aligned)
 
-    /// True when this family won the box-test metric AND has a cost winner.
+    // --- diagnostic: box-test minimum (the pre-convention rule; NOT a headline) --
+    bool diagValid = false;
+    std::uint64_t diagBoxTests = 0;
+    std::uint64_t diagTriTests = 0;
+    double diagCost = 0.0;
+    float diagT = 0.0f;
+    int diagAxis = -1;
+
+    // --- production 5% guard: candidates refused before scoring are excluded ----
+    int guardRejected = 0;              ///< Two-sided-or-built candidates refused by ValidateSplit
+    bool guardedValid = false;          ///< Some guard-clean candidate produced a usable tree
+    double guardedCost = 0.0;           ///< Min composite cost over guard-clean candidates
+    std::uint64_t guardedBoxTests = 0;
+    std::uint64_t guardedTriTests = 0;
+    float guardedT = 0.0f;
+    int guardedAxis = -1;
+
+    /// True when this family has a primary (cost-selected) winner.
     [[nodiscard]] bool Usable() const noexcept { return valid && costValid; }
+};
+
+/// One (ok, box-test, composite-cost) triple picked from a PoseResult for a
+/// report series. `ok == false` leaves the pose out of that series.
+struct Pick {
+    bool ok = false;
+    double box = 0.0;
+    double cost = 0.0;
 };
 
 /// Production pre-scoring guard on ONE plane: MeshSplitter::ValidateSplit at
@@ -169,6 +217,7 @@ struct PoseResult {
     FamilyScore tuned;  ///< Best-tuned world-axis baseline (conservative)
     // --- view-depth-root-plane additions -------------------------------------
     FamilyScore depthlog;      ///< Same 19 view candidates, log-spaced in the band
+    FamilyScore depthBand;     ///< PRODUCTION config: 19 uniform candidates INSIDE the band
     FamilyScore unconstrained; ///< UNCONSTRAINED default-SAH tree (root is free)
     float bandTMin = kMinViewDepthT; ///< Geometry band of this pose (diagnosis)
     float bandTMax = kMaxViewDepthT;
@@ -177,6 +226,7 @@ struct PoseResult {
     // (measurements only -- see GuardPlane).
     GuardOutcome guardDepthBox, guardDepthCost, guardDepthLogBox;
     GuardOutcome guardMedianBox, guardTunedBox, guardTunedCost;
+    GuardOutcome guardDepthBand;
 };
 
 /// Per-pose guard verdicts of every family winner quoted in the report
@@ -191,6 +241,9 @@ void MeasureWinnerGuards(PoseResult& r, const ViewDepthInterval& interval,
     }
     if (r.depthlog.Usable()) {
         r.guardDepthLogBox = GuardPlane(BuildViewDepthSplit(interval, r.depthlog.t), tris, scratch);
+    }
+    if (r.depthBand.Usable()) {
+        r.guardDepthBand = GuardPlane(BuildViewDepthSplit(interval, r.depthBand.t), tris, scratch);
     }
     if (r.median.Usable()) {
         r.guardMedianBox =
@@ -606,8 +659,15 @@ bool GateLayout(const FlatBVH& bvh, std::size_t triCount, const char* label) {
 // --- family sweep -------------------------------------------------------------
 
 /// Sweep candidate planes, discarding any whose root degenerates to a single
-/// leaf, and keep the one with the fewest box tests among the survivors.
-/// \p makePlane returns the candidate plane for index \p k.
+/// leaf, and select the winner by MINIMUM COMPOSITE COST Ct*boxTests + Ci*triTests
+/// -- the labeler's rule (OptimalSliceEvaluator::ScoreFamilyCandidates, strict
+/// less-than, first minimum wins). \p makePlane returns the candidate plane for
+/// index \p k.
+///
+/// Also records (without changing the primary winner):
+///   * the box-test minimum, as the labeled diagnostic `diag*`;
+///   * the production 5% guard verdict of every built candidate, and the
+///     composite-cost winner over guard-clean candidates only (`guarded*`).
 template <typename MakePlane>
 FamilyScore SweepFamily(std::span<const Triangle> tris, std::span<const Ray> rays,
                         const BuildConfig& cfg, BuildArena& arena, int candidates,
@@ -616,6 +676,7 @@ FamilyScore SweepFamily(std::span<const Triangle> tris, std::span<const Ray> ray
     FamilyScore score;
     score.candidates = candidates;
     score.valid = false;
+    std::vector<std::uint32_t> guardScratch(tris.size());
 
     for (int k = 0; k < candidates; ++k) {
         float t = 0.0f;
@@ -624,9 +685,14 @@ FamilyScore SweepFamily(std::span<const Triangle> tris, std::span<const Ray> ray
 
         FlatBVH bvh = SplitConstrainedBuilder::BuildWithSplit(tris, plane, cfg, arena);
         if (!GateLayout(bvh, tris.size(), "sweep candidate")) continue; // never scored
+
+        // Production pre-scoring guard, evaluated on this candidate's plane.
+        const bool guardOk = GuardPlane(plane, tris, guardScratch).rejected == 0;
+        if (!guardOk) ++score.guardRejected;
+
         if (!HasUsableRoot(bvh)) {
             ++score.degenerateRejected;
-            continue; // single-leaf fallback: excluded from BOTH families
+            continue; // single-leaf fallback: excluded from EVERY selection
         }
 
         const TraversalStats stats = TraceRaySet(bvh, tris, rays);
@@ -645,9 +711,25 @@ FamilyScore SweepFamily(std::span<const Triangle> tris, std::span<const Ray> ray
         // diagnosis can ask how much the root choice mattered at all.
         score.candidateCosts.push_back(cost);
 
-        // Box-test winner: the ORIGINAL selection rule, unchanged.
-        if (!score.valid || stats.boxTests < score.boxTests) {
+        // Diagnostic: the box-test minimum (the pre-convention rule). Not a headline.
+        if (!score.diagValid || stats.boxTests < score.diagBoxTests) {
+            score.diagValid = true;
+            score.diagBoxTests = stats.boxTests;
+            score.diagTriTests = stats.triTests;
+            score.diagCost = cost;
+            score.diagT = t;
+            score.diagAxis = axis;
+        }
+
+        // PRIMARY: composite-cost minimum, the labeler's rule.
+        if (!score.costValid || cost < score.bestCost) {
+            score.costValid = true;
             score.valid = true;
+            score.bestCost = cost;
+            score.costBoxTests = stats.boxTests;
+            score.costTriTests = stats.triTests;
+            score.costT = t;
+            score.costAxis = axis;
             score.boxTests = stats.boxTests;
             score.triTests = stats.triTests;
             score.cost = cost;
@@ -655,15 +737,14 @@ FamilyScore SweepFamily(std::span<const Triangle> tris, std::span<const Ray> ray
             score.axis = axis;
         }
 
-        // Composite-cost winner: tracked independently so a cost verdict
-        // compares each family's own minimum under that metric.
-        if (!score.costValid || cost < score.bestCost) {
-            score.costValid = true;
-            score.bestCost = cost;
-            score.costBoxTests = stats.boxTests;
-            score.costTriTests = stats.triTests;
-            score.costT = t;
-            score.costAxis = axis;
+        // GUARDED: composite-cost minimum over guard-clean candidates only.
+        if (guardOk && (!score.guardedValid || cost < score.guardedCost)) {
+            score.guardedValid = true;
+            score.guardedCost = cost;
+            score.guardedBoxTests = stats.boxTests;
+            score.guardedTriTests = stats.triTests;
+            score.guardedT = t;
+            score.guardedAxis = axis;
         }
     }
 
@@ -994,19 +1075,41 @@ std::filesystem::path FindRepoRoot() {
 }
 
 /// Where the report files go (ctest-rewrites-tracked-benchmark-artifacts). A routine
-/// CTest run must not rewrite published evidence, so the default is `bench_out/` under
-/// the working directory (CTest runs this test in the build tree). Only an explicit
-/// NOSP_PUBLISH_EVIDENCE=1 writes into `.ignore/benchmark_results/`.
+/// CTest run must not rewrite published evidence, so the default is `bench_out/` next to
+/// the build tree (`<test exe dir>/../bench_out`), independent of the working directory.
+/// Only an explicit NOSP_PUBLISH_EVIDENCE=1 writes into `.ignore/benchmark_results/`.
 bool PublishEvidence() {
     const char* v = std::getenv("NOSP_PUBLISH_EVIDENCE");
     return v != nullptr && v[0] != '\0' && v[0] != '0';
 }
 
+/// Directory containing the running test executable, or empty when it cannot be read.
+std::filesystem::path ExeDir() {
+#ifdef _WIN32
+    std::wstring buf(MAX_PATH, L'\0');
+    for (;;) {
+        const DWORD n = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
+        if (n == 0) return {};
+        if (n < buf.size()) {
+            buf.resize(n);
+            break;
+        }
+        buf.resize(buf.size() * 2);
+    }
+    return std::filesystem::path(buf).parent_path();
+#else
+    std::error_code ec;
+    const std::filesystem::path exe = std::filesystem::read_symlink("/proc/self/exe", ec);
+    if (ec) return {};
+    return exe.parent_path();
+#endif
+}
+
 std::filesystem::path EvidenceDir(const std::filesystem::path& root) {
     if (PublishEvidence()) return root / ".ignore" / "benchmark_results";
-    std::error_code ec;
-    const std::filesystem::path cwd = std::filesystem::current_path(ec);
-    return (ec ? root / "build" : cwd) / "bench_out";
+    const std::filesystem::path exeDir = ExeDir();
+    if (exeDir.empty()) return root / "build" / "bench_out";
+    return (exeDir / ".." / "bench_out").lexically_normal();
 }
 
 double Mean(const std::vector<double>& v) {
@@ -1505,6 +1608,33 @@ int main() {
                     // so no log candidate may collapse to a single leaf.
                     CHECK(result.depthlog.degenerateRejected == 0);
                 }
+
+                // PRODUCTION-CONFIG family (backlog criterion-measures-non-production-
+                // depth-sweep): the 19 candidates OptimalSliceEvaluator actually scores
+                // for a label, i.e. BuildViewDepthSweep(steps, band) with the band from
+                // ComputeViewDepthBand (5% guard ratio). Same planes, same selection.
+                std::array<float, kDefaultViewDepthSteps> bandT{};
+                const std::uint32_t bandWritten =
+                    BuildViewDepthSweep(bandT, kDefaultViewDepthSteps, band);
+                CHECK(bandWritten == kDefaultViewDepthSteps);
+                if (bandWritten == kDefaultViewDepthSteps) {
+                    float t = 0.0f;
+                    int axis = -1;
+                    result.depthBand = SweepFamily(
+                        tris, rays, cfg, arena, static_cast<int>(bandWritten),
+                        [&](int k, float& tOut, int& axisOut) {
+                            tOut = bandT[static_cast<std::size_t>(k)];
+                            axisOut = -1;
+                            return BuildViewDepthSplit(interval, tOut);
+                        },
+                        t, axis, /*verifyDeterminism=*/true);
+                    CHECK(result.depthBand.valid);
+                    CHECK(result.depthBand.degenerateRejected == 0);
+                    // The production guard is a HARD gate on this family: every band
+                    // candidate must pass ValidateSplit at 5%, or the band no longer
+                    // matches what the evaluator scores.
+                    CHECK(result.depthBand.guardRejected == 0);
+                }
             }
         }
 
@@ -1582,6 +1712,24 @@ int main() {
             CHECK(result.depth.triTests > 0u);
         }
 
+        // Oracle parity for the production-config winner (same guarantee as the
+        // other winners: every ray, misses included).
+        if (result.depthBand.valid) {
+            const FlatBVH bvhBand = SplitConstrainedBuilder::BuildWithSplit(
+                tris, BuildViewDepthSplit(interval, result.depthBand.t), cfg, arena);
+            (void)GateLayout(bvhBand, tris.size(), "depth-band winner");
+            CHECK(HasUsableRoot(bvhBand));
+            std::vector<RayHit> hitsBand(rays.size());
+            (void)TraceRaySet(bvhBand, tris, rays, hitsBand);
+            for (std::size_t r = 0; r < rays.size(); ++r) {
+                const OracleHit oracle = BruteForceClosest(tris, rays[r]);
+                CHECK((hitsBand[r].t >= 0.0f) == (oracle.t >= 0.0f));
+                if (oracle.t >= 0.0f) {
+                    CHECK(std::fabs(hitsBand[r].t - oracle.t) < 1.0e-4f);
+                }
+            }
+        }
+
         results.push_back(result);
     }
 
@@ -1616,56 +1764,87 @@ int main() {
 
     // --- verdict ---------------------------------------------------------------
     // The literal criterion: box tests, on the high-depth-complexity subset,
-    // against the median world-axis baseline.
-    std::vector<double> highBoxMedian;
-    std::vector<double> highBoxTuned;
-    std::vector<double> highCostMedian;
-    std::vector<double> allBoxMedian;
-    std::vector<double> allBoxTuned;
-    std::vector<double> allCostMedian;
-    std::map<std::string, std::vector<double>> familyBoxMedian;
+    // against the median world-axis baseline, measured on the PRODUCTION-CONFIG
+    // depth family (uniform inside the geometry band = what OptimalSliceEvaluator
+    // scores; backlog criterion-measures-non-production-depth-sweep). The
+    // uniform-over-outer-clamp series is kept as the HISTORICAL figure, and the
+    // outer family re-selected under the production 5% guard is reported beside
+    // them (backlog benchmark-gate-weaker-than-production-guard).
+    struct RedSeries {
+        std::vector<double> boxMedian;
+        std::vector<double> boxTuned;
+        std::vector<double> costMedian;
+    };
+    const auto pctOf = [](double base, double x) { return 100.0 * (base - x) / base; };
+    // A pose enters every series only when ALL families are usable, so the
+    // subsets are identical across series and the comparison is paired.
+    const auto gather = [&](const auto& pick, bool highOnly) {
+        RedSeries out;
+        for (const PoseResult& r : results) {
+            if (!r.depth.valid || !r.depthBand.valid || !r.median.valid || !r.tuned.valid) continue;
+            if (highOnly && r.pose.depthComplexity < complexityThreshold) continue;
+            const Pick p = pick(r);
+            if (!p.ok) continue;
+            out.boxMedian.push_back(pctOf(static_cast<double>(r.median.boxTests), p.box));
+            out.boxTuned.push_back(pctOf(static_cast<double>(r.tuned.boxTests), p.box));
+            out.costMedian.push_back(pctOf(r.median.cost, p.cost));
+        }
+        return out;
+    };
+    const auto pickBand = [](const PoseResult& r) {
+        return Pick{ r.depthBand.valid, static_cast<double>(r.depthBand.boxTests), r.depthBand.cost };
+    };
+    const auto pickHist = [](const PoseResult& r) {
+        return Pick{ r.depth.valid, static_cast<double>(r.depth.boxTests), r.depth.cost };
+    };
+    const auto pickGuard = [](const PoseResult& r) {
+        return Pick{ r.depth.guardedValid, static_cast<double>(r.depth.guardedBoxTests),
+                     r.depth.guardedCost };
+    };
+
+    const RedSeries bandAll = gather(pickBand, false);
+    const RedSeries bandHigh = gather(pickBand, true);
+    const RedSeries histHigh = gather(pickHist, true);
+    const RedSeries guardHigh = gather(pickGuard, true);
+
+    const ReductionStats highMedian = Summarize(bandHigh.boxMedian);
+    const ReductionStats highTuned = Summarize(bandHigh.boxTuned);
+    const ReductionStats highCost = Summarize(bandHigh.costMedian);
+    const ReductionStats allMedian = Summarize(bandAll.boxMedian);
+    const ReductionStats allCost = Summarize(bandAll.costMedian);
+    const ReductionStats histHighMedian = Summarize(histHigh.boxMedian);
+    const ReductionStats histHighTuned = Summarize(histHigh.boxTuned);
+    const ReductionStats histHighCost = Summarize(histHigh.costMedian);
+    const ReductionStats guardHighMedian = Summarize(guardHigh.boxMedian);
+    const ReductionStats guardHighTuned = Summarize(guardHigh.boxTuned);
+    const ReductionStats guardHighCost = Summarize(guardHigh.costMedian);
+
+    // Diagnostic only: the box-test-minimum winner of the production-config
+    // family (the pre-convention rule), so the artifact can show what the
+    // selection change moved. Never a headline.
+    std::vector<double> diagBandBoxMedian;
+    for (const PoseResult& r : results) {
+        if (!r.depthBand.valid || !r.median.valid || !r.depthBand.diagValid) continue;
+        diagBandBoxMedian.push_back(
+            pctOf(static_cast<double>(r.median.boxTests),
+                  static_cast<double>(r.depthBand.diagBoxTests)));
+    }
+    const ReductionStats diagBandMedian = Summarize(diagBandBoxMedian);
 
     int degenerateDepthRejected = 0;
     int degenerateAxisRejected = 0;
+    int guardRefusedDepth = 0;   // outer (two-sided) winners the production guard refuses
+    int guardRefusedBand = 0;    // production-config winners the guard refuses (must be 0)
     std::size_t highCount = 0;
-
     for (const PoseResult& r : results) {
         if (!r.depth.valid || !r.median.valid || !r.tuned.valid) continue;
-
-        const double redBoxMedian =
-            100.0 * (static_cast<double>(r.median.boxTests) - static_cast<double>(r.depth.boxTests)) /
-            static_cast<double>(r.median.boxTests);
-        const double redBoxTuned =
-            100.0 * (static_cast<double>(r.tuned.boxTests) - static_cast<double>(r.depth.boxTests)) /
-            static_cast<double>(r.tuned.boxTests);
-        const double redCostMedian =
-            100.0 * (r.median.cost - r.depth.cost) / r.median.cost;
-
-        allBoxMedian.push_back(redBoxMedian);
-        allBoxTuned.push_back(redBoxTuned);
-        allCostMedian.push_back(redCostMedian);
-        familyBoxMedian[r.pose.family].push_back(redBoxMedian);
-
         degenerateDepthRejected += r.depth.degenerateRejected;
         degenerateAxisRejected += r.median.degenerateRejected + r.tuned.degenerateRejected;
-
-        if (r.pose.depthComplexity >= complexityThreshold) {
-            highBoxMedian.push_back(redBoxMedian);
-            highBoxTuned.push_back(redBoxTuned);
-            highCostMedian.push_back(redCostMedian);
-            ++highCount;
-        }
+        guardRefusedDepth += r.guardDepthBox.rejected;
+        guardRefusedBand += r.guardDepthBand.rejected;
+        if (r.pose.depthComplexity >= complexityThreshold) ++highCount;
     }
-
-    const ReductionStats highMedian = Summarize(highBoxMedian);
-    const ReductionStats highTuned = Summarize(highBoxTuned);
-    const ReductionStats highCost = Summarize(highCostMedian);
-    const ReductionStats allMedian = Summarize(allBoxMedian);
-    const ReductionStats allCost = Summarize(allCostMedian);
-    (void)highTuned;
-    (void)highCost;
-    (void)allMedian;
-    (void)allCost;
+    CHECK(guardRefusedBand == 0);
 
     const bool criterionMet = highMedian.mean >= 15.0;
 
@@ -1676,18 +1855,39 @@ int main() {
                 static_cast<double>(complexityThreshold), highCount);
     std::printf("Degenerate single-leaf candidates rejected: depth=%d, axis=%d\n",
                 degenerateDepthRejected, degenerateAxisRejected);
-    std::printf("High-depth-complexity subset (n=%zu):\n", highMedian.n);
+    std::printf("Production 5%% guard refusals of winners: outer two-sided depth=%d, "
+                "production-config band depth=%d (must be 0)\n",
+                guardRefusedDepth, guardRefusedBand);
+    std::printf("High-depth-complexity subset (n=%zu) -- PRODUCTION config (uniform in geometry band):\n",
+                highMedian.n);
     std::printf("  box tests vs median axis : mean %+.2f%%  median %+.2f%%  [%.2f%%, %.2f%%]\n",
                 highMedian.mean, highMedian.median, highMedian.min, highMedian.max);
     std::printf("  box tests vs tuned axis  : mean %+.2f%%  median %+.2f%%  [%.2f%%, %.2f%%]\n",
                 highTuned.mean, highTuned.median, highTuned.min, highTuned.max);
     std::printf("  composite cost vs median : mean %+.2f%%  median %+.2f%%\n",
                 highCost.mean, highCost.median);
-    std::printf("All poses (n=%zu):\n", allMedian.n);
+    std::printf("High-depth subset, HISTORICAL uniform over outer clamp (n=%zu):\n", histHighMedian.n);
+    std::printf("  box tests vs median axis : mean %+.2f%%  median %+.2f%%\n",
+                histHighMedian.mean, histHighMedian.median);
+    std::printf("  box tests vs tuned axis  : mean %+.2f%%  median %+.2f%%\n",
+                histHighTuned.mean, histHighTuned.median);
+    std::printf("  composite cost vs median : mean %+.2f%%  median %+.2f%%\n",
+                histHighCost.mean, histHighCost.median);
+    std::printf("High-depth subset, outer clamp re-selected under the production 5%% guard (n=%zu):\n",
+                guardHighMedian.n);
+    std::printf("  box tests vs median axis : mean %+.2f%%  median %+.2f%%\n",
+                guardHighMedian.mean, guardHighMedian.median);
+    std::printf("  box tests vs tuned axis  : mean %+.2f%%  median %+.2f%%\n",
+                guardHighTuned.mean, guardHighTuned.median);
+    std::printf("  composite cost vs median : mean %+.2f%%  median %+.2f%%\n",
+                guardHighCost.mean, guardHighCost.median);
+    std::printf("All poses, PRODUCTION config (n=%zu):\n", allMedian.n);
     std::printf("  box tests vs median axis : mean %+.2f%%  median %+.2f%%\n",
                 allMedian.mean, allMedian.median);
     std::printf("  composite cost vs median : mean %+.2f%%  median %+.2f%%\n",
                 allCost.mean, allCost.median);
+    std::printf("Diagnostic only, production config box-test-minimum winner (all poses): "
+                "box tests vs median axis mean %+.2f%%\n", diagBandMedian.mean);
 
     const std::filesystem::path root = FindRepoRoot();
     if (root.empty()) {
@@ -1702,9 +1902,13 @@ int main() {
                "depth_boxTests,depth_t,depth_triTests,depth_cost,"
                "median_boxTests,median_triTests,median_cost,"
                "tuned_boxTests,tuned_triTests,tuned_cost,"
-               "red_box_median,red_box_tuned,red_cost_median\n";
+               "red_box_median,red_box_tuned,red_cost_median,"
+               "band_boxTests,band_triTests,band_t,band_cost,"
+               "red_box_band_median,red_box_band_tuned,red_cost_band_median,"
+               "guard_refused_depth_box,guard_refused_band,"
+               "guarded_outer_valid,guarded_outer_boxTests,guarded_outer_t,guarded_outer_cost\n";
         for (const PoseResult& r : results) {
-            if (!r.depth.valid || !r.median.valid || !r.tuned.valid) continue;
+            if (!r.depth.valid || !r.depthBand.valid || !r.median.valid || !r.tuned.valid) continue;
             const double rb = 100.0 * (static_cast<double>(r.median.boxTests) -
                                        static_cast<double>(r.depth.boxTests)) /
                               static_cast<double>(r.median.boxTests);
@@ -1718,7 +1922,17 @@ int main() {
                 << r.depth.boxTests << ',' << r.depth.t << ',' << r.depth.triTests << ',' << r.depth.cost << ','
                 << r.median.boxTests << ',' << r.median.triTests << ',' << r.median.cost << ','
                 << r.tuned.boxTests << ',' << r.tuned.triTests << ',' << r.tuned.cost << ','
-                << rb << ',' << rt << ',' << rc << '\n';
+                << rb << ',' << rt << ',' << rc << ','
+                << r.depthBand.boxTests << ',' << r.depthBand.triTests << ','
+                << r.depthBand.t << ',' << r.depthBand.cost << ','
+                << pctOf(static_cast<double>(r.median.boxTests),
+                         static_cast<double>(r.depthBand.boxTests)) << ','
+                << pctOf(static_cast<double>(r.tuned.boxTests),
+                         static_cast<double>(r.depthBand.boxTests)) << ','
+                << pctOf(r.median.cost, r.depthBand.cost) << ','
+                << r.guardDepthBox.rejected << ',' << r.guardDepthBand.rejected << ','
+                << (r.depth.guardedValid ? 1 : 0) << ',' << r.depth.guardedBoxTests << ','
+                << r.depth.guardedT << ',' << r.depth.guardedCost << '\n';
         }
         csv.close();
 
@@ -1726,7 +1940,7 @@ int main() {
         md << "# Benchmark: View-Aligned Depth Traversal Headroom\n\n";
         if (PublishEvidence()) {
             md << "> Published with `NOSP_PUBLISH_EVIDENCE=1 build/tests/nosp_bunny_headroom_tests.exe`"
-                  " (a plain CTest run writes to build/bench_out/ instead).\n\n";
+                  " (a plain CTest run writes to <test exe dir>/../bench_out/ instead).\n\n";
         }
         md << "> Criterion (plan_view_aligned_depth_slicing.md section 4.3): view-aligned depth\n";
         md << "> partition achieves >= 15% fewer box traversal tests on the Stanford Bunny for\n";
@@ -1735,8 +1949,9 @@ int main() {
         md << "## Run soundness\n\n";
         if (g_failures == 0) {
             md << "Soundness gate PASSED: every candidate's root is a real two-sided split, every\n";
-            md << "build is deterministic, and both families agree with a brute-force oracle for\n";
-            md << "every ray in the set (misses included).\n\n";
+            md << "production-config candidate passes the 5% `ValidateSplit` guard the evaluator applies\n";
+            md << "before scoring, every build is deterministic, and every family's winner agrees with a\n";
+            md << "brute-force oracle for every ray in the set (misses included).\n\n";
         } else {
             md << "**Soundness gate FAILED** (" << g_failures << " failures).\n\n";
             md << "> This run is NOT valid evidence. No verdict is recorded: a failed gate means\n";
@@ -1758,8 +1973,15 @@ int main() {
         md << "- " << (kRayGrid * kRayGrid) << " rays per pose (" << kRayGrid << "x" << kRayGrid << " grid)\n";
         md << "- One builder (`SplitConstrainedBuilder::BuildWithSplit`) and one traversal\n";
         md << "  kernel (`TraceRaySet`) for every family, so the only variable is the root plane\n";
-        md << "- Depth family: all " << kViewDepthSweep.size()
-           << " candidates of `kViewDepthSweep` (t in [0.05, 0.95])\n";
+        md << "- Depth family, PRODUCTION config (the headline): " << kDefaultViewDepthSteps
+           << " candidates uniform INSIDE the geometry band, `BuildViewDepthSweep(steps, band)`\n";
+        md << "  with `band = ComputeViewDepthBand(interval, tris)` (5% guard ratio). These are the\n";
+        md << "  planes `OptimalSliceEvaluator` scores for a dataset label.\n";
+        md << "- Depth family, HISTORICAL: all " << kViewDepthSweep.size()
+           << " candidates of `kViewDepthSweep` (t in [0.05, 0.95], uniform over the outer clamp).\n";
+        md << "  Kept only so the published -4.13% / -6.55% series stays comparable.\n";
+        md << "- Depth family, GUARDED: the historical outer candidates re-selected after refusing\n";
+        md << "  every candidate that `MeshSplitter::ValidateSplit` (5%) would refuse before scoring.\n";
         md << "- Median baseline: `SplitPlane::AxisAligned(axis, box, 0.5f)` for each axis\n";
         md << "- Tuned baseline: 3 axes x " << kViewDepthSweep.size()
            << " offsets (a HARDER baseline than the criterion asks for)\n";
@@ -1767,7 +1989,11 @@ int main() {
         md << "- High-depth-complexity threshold: " << complexityThreshold
            << " (top quartile, " << highCount << " poses) -- computed before any tree exists\n";
         md << "- Composite cost: Ct*boxTests + Ci*triTests, with Ct=" << cfg.traversalCost
-           << ", Ci=" << cfg.intersectionCost << "\n\n";
+           << ", Ci=" << cfg.intersectionCost << "\n";
+        md << "- **Winner selection: minimum composite cost Ct*boxTests + Ci*triTests**, the same rule\n";
+        md << "  `OptimalSliceEvaluator` uses for dataset labels (strict less-than, first minimum wins).\n";
+        md << "  Every reduction below is computed from the cost-selected winner of each family. The\n";
+        md << "  former box-test-minimum winner is reported only as a labeled diagnostic.\n\n";
 
         md << "## Degenerate candidates excluded\n\n";
         md << "A forced root that leaves one side empty makes `BuildWithSplit` fall back to a\n";
@@ -1784,7 +2010,38 @@ int main() {
            << " candidates (pre-fix, raw sweep on this ring) to "
            << bunnyAudit.bandSingleLeaf << " of " << bunnyAudit.bandCandidates << ".\n\n";
 
+        // Production 5% guard: how many quoted winners the evaluator would refuse.
+        int guardRefusedTuned = 0;
+        int guardPoses = 0;
+        double worstSideBand = 0.0;
+        double worstSideOuter = 0.0;
+        for (const PoseResult& r : results) {
+            if (!r.depth.valid || !r.depthBand.valid || !r.median.valid || !r.tuned.valid) continue;
+            ++guardPoses;
+            guardRefusedTuned += r.guardTunedBox.rejected;
+            worstSideBand += static_cast<double>(r.guardDepthBand.worstSideRatio);
+            worstSideOuter += static_cast<double>(r.guardDepthBox.worstSideRatio);
+        }
+        if (guardPoses > 0) {
+            worstSideBand /= guardPoses;
+            worstSideOuter /= guardPoses;
+        }
+        md << "## Production 5% guard (refusal counts of the quoted winners)\n\n";
+        md << "`OptimalSliceEvaluator` refuses a split whose side holds under 5% of the triangles\n";
+        md << "BEFORE scoring it. The two-sided gate above is weaker, so the refusals are counted here\n";
+        md << "for every winner the report quotes (`MeshSplitter::ValidateSplit`, default 5% ratio).\n\n";
+        md << "| Winner | Refused by the 5% guard | Mean worst-side share |\n| --- | --- | --- |\n";
+        md << "| Outer clamp, two-sided winner (historical) | " << guardRefusedDepth << " / "
+           << guardPoses << " | " << 100.0 * worstSideOuter << "% |\n";
+        md << "| Production config (geometry band) winner | " << guardRefusedBand << " / "
+           << guardPoses << " | " << 100.0 * worstSideBand << "% |\n";
+        md << "| Tuned world-axis box winner | " << guardRefusedTuned << " / "
+           << guardPoses << " | -- |\n\n";
+        md << "The outer family re-selected under the guard (its cost winner among guard-clean\n";
+        md << "candidates) is reported in the results below, side by side with the two-sided winner.\n\n";
+
         md << "## Results -- high-depth-complexity subset (n=" << highMedian.n << ")\n\n";
+        md << "**Production config (geometry-band uniform family) -- the headline series.**\n\n";
         md << "| Reduction in | Mean | Median | Min | Max |\n| --- | --- | --- | --- | --- |\n";
         md << "| box tests vs median axis | " << highMedian.mean << "% | " << highMedian.median
            << "% | " << highMedian.min << "% | " << highMedian.max << "% |\n";
@@ -1792,23 +2049,47 @@ int main() {
            << "% | " << highTuned.min << "% | " << highTuned.max << "% |\n";
         md << "| composite cost vs median axis | " << highCost.mean << "% | " << highCost.median
            << "% | " << highCost.min << "% | " << highCost.max << "% |\n\n";
+        md << "**Historical: uniform over the outer clamp (two-sided winner, n="
+           << histHighMedian.n << ").** Not the production configuration; kept for comparability.\n\n";
+        md << "| Reduction in | Mean | Median |\n| --- | --- | --- |\n";
+        md << "| box tests vs median axis | " << histHighMedian.mean << "% | " << histHighMedian.median << "% |\n";
+        md << "| box tests vs tuned axis | " << histHighTuned.mean << "% | " << histHighTuned.median << "% |\n";
+        md << "| composite cost vs median axis | " << histHighCost.mean << "% | " << histHighCost.median << "% |\n\n";
+        md << "**Outer clamp re-selected under the production 5% guard (n="
+           << guardHighMedian.n << ").**\n\n";
+        md << "| Reduction in | Mean | Median |\n| --- | --- | --- |\n";
+        md << "| box tests vs median axis | " << guardHighMedian.mean << "% | " << guardHighMedian.median << "% |\n";
+        md << "| box tests vs tuned axis | " << guardHighTuned.mean << "% | " << guardHighTuned.median << "% |\n";
+        md << "| composite cost vs median axis | " << guardHighCost.mean << "% | " << guardHighCost.median << "% |\n\n";
+        md << "Diagnostic only (not a headline): the box-test-minimum winner of the production-config\n";
+        md << "family, box tests vs median axis over all poses: mean " << diagBandMedian.mean
+           << "%, median " << diagBandMedian.median << "%.\n\n";
 
         md << "## Results -- all poses (n=" << allMedian.n << ")\n\n";
-        md << "| Family | n | Mean box red. vs median | Mean composite-cost red. |\n";
-        md << "| --- | --- | --- | --- |\n";
-        for (const auto& entry : familyBoxMedian) {
+        md << "| Family | n | Mean box red. vs median (production config) | Mean composite-cost red. (production config) | Mean box red. vs median (historical outer clamp) |\n";
+        md << "| --- | --- | --- | --- | --- |\n";
+        std::map<std::string, std::vector<double>> famBox;
+        std::map<std::string, std::vector<double>> famCost;
+        std::map<std::string, std::vector<double>> famHist;
+        std::vector<double> overallHist;
+        for (const PoseResult& r : results) {
+            if (!r.depth.valid || !r.depthBand.valid || !r.median.valid || !r.tuned.valid) continue;
+            const double hist = pctOf(static_cast<double>(r.median.boxTests),
+                                      static_cast<double>(r.depth.boxTests));
+            famBox[r.pose.family].push_back(pctOf(static_cast<double>(r.median.boxTests),
+                                                  static_cast<double>(r.depthBand.boxTests)));
+            famCost[r.pose.family].push_back(pctOf(r.median.cost, r.depthBand.cost));
+            famHist[r.pose.family].push_back(hist);
+            overallHist.push_back(hist);
+        }
+        for (const auto& entry : famBox) {
             const std::string& name = entry.first;
-            std::vector<double> costs;
-            for (const PoseResult& r : results) {
-                if (r.pose.family != name) continue;
-                if (!r.depth.valid || !r.median.valid) continue;
-                costs.push_back(100.0 * (r.median.cost - r.depth.cost) / r.median.cost);
-            }
             md << "| " << name << " | " << entry.second.size() << " | "
-               << Mean(entry.second) << "% | " << Mean(costs) << "% |\n";
+               << Mean(entry.second) << "% | " << Mean(famCost[name]) << "% | "
+               << Mean(famHist[name]) << "% |\n";
         }
         md << "| **Overall** | " << allMedian.n << " | **" << allMedian.mean
-           << "%** | **" << allCost.mean << "%** |\n\n";
+           << "%** | **" << allCost.mean << "%** | **" << Mean(overallHist) << "%** |\n\n";
         md << "Median reduction across all poses: box tests " << allMedian.median
            << "%, composite cost " << allCost.median << "%.\n\n";
 
@@ -1819,11 +2100,17 @@ int main() {
             md << "**VERDICT: " << (criterionMet ? "MET" : "UNMET")
                << "** -- " << highMedian.mean
                << "% mean reduction in box traversal tests on the high-depth-complexity subset,\n";
-            md << "measured against the median world-axis baseline (threshold 15%).\n\n";
+            md << "measured against the median world-axis baseline (threshold 15%), using the\n";
+            md << "PRODUCTION-CONFIG depth family (uniform inside the geometry band, the planes the\n";
+            md << "evaluator scores for a label), with winners selected by minimum composite cost.\n\n";
             md << "Caveat to read alongside it: against the HARDER best-tuned world-axis baseline\n";
             md << "the figure is " << highTuned.mean << "% (median " << highTuned.median
                << "%), and on the composite cost metric it is " << highCost.mean
-               << "% (median " << highCost.median << "%).\n";
+               << "% (median " << highCost.median << "%).\n\n";
+            md << "Historical figures, NOT the criterion: the uniform-over-outer-clamp family gives "
+               << histHighMedian.mean << "% (box vs median, high subset), and the same family under the\n";
+            md << "production 5% guard gives " << guardHighMedian.mean
+               << "%. The historical series is kept for comparability with earlier reports.\n";
         }
         md.close();
 

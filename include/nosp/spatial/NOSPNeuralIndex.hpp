@@ -59,6 +59,15 @@ public:
     [[nodiscard]] std::size_t GetRightCount() const noexcept { return indicesRight_.size(); }
     [[nodiscard]] std::size_t GetTotalObjects() const noexcept { return boxes_.size(); }
 
+    // Cost accounting. Repartition cost is the wall time of the most recent
+    // SetView() call (the view-driven re-partition), in microseconds; 0 until
+    // the first SetView(). It is written outside Query(), so it adds no clock
+    // read to the query path. Query time is NOT recorded here: the caller
+    // times Query() itself, so it stays separate from the repartition figure.
+    // There is no learned inference step in this index yet (the split is
+    // closed-form), so no inference field exists.
+    [[nodiscard]] double GetLastRepartitionUs() const noexcept { return lastRepartitionUs_; }
+
     // --- View-aligned depth mode (view-aligned-depth-slicing) ----------------
     //
     // When enabled, the object set is additionally partitioned by the frozen
@@ -139,6 +148,8 @@ private:
     std::size_t straddleCount_ = 0; ///< objects the plane cut on the last recompute
     BoundingBox boundsNear_{};
     BoundingBox boundsFar_{};
+
+    double lastRepartitionUs_ = 0.0; ///< wall time of the last SetView(), microseconds
 };
 
 } // namespace nosp::spatial

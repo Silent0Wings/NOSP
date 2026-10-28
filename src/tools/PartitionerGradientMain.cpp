@@ -30,6 +30,7 @@
 #include "nosp/spatial/MeshChunkLayout.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 #include "nosp/spatial/PartitionerGradientLabeler.hpp"
+#include "nosp/math/Crc32.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -126,16 +127,7 @@ struct CellLabelDisk {
 }
 
 [[nodiscard]] std::uint32_t Crc32(const void* data, std::size_t size) {
-    const auto* bytes = static_cast<const unsigned char*>(data);
-    std::uint32_t crc = 0xFFFFFFFFu;
-    for (std::size_t i = 0; i < size; ++i) {
-        crc ^= bytes[i];
-        for (int bit = 0; bit < 8; ++bit) {
-            const std::uint32_t mask = (crc & 1u) ? 0xEDB88320u : 0u;
-            crc = (crc >> 1) ^ mask;
-        }
-    }
-    return ~crc;
+    return ::nosp::math::Crc32(data, size);
 }
 
 void WriteAll(std::ofstream& out, const void* data, std::size_t size) {

@@ -9,6 +9,7 @@
 ## Directory Roles & Boundaries
 
 1. **`include/nosp/` & `src/` (Primary Target for Production C++ Code)**
+   - `math/` — Shared geometry utilities (`nosp::math`: AABB ops, ray–slab, ray–triangle, plane ops in `Geometry.hpp`; `Frustum.hpp` (`Frustum` / `FrustumPlane`, re-exported into `nosp::spatial`); `Crc32.hpp` (the one CRC-32); `Icosphere.hpp`; header-only, there is no `src/math/`). Every module uses these instead of local copies.
    - `camera/` — Orbit camera rig, spherical viewpoint sampler, camera pose serialization.
    - `spatial/` — Core `SpatialIndex` interface, `BruteForceIndex` (oracle), `UniformGridIndex` (`sparse_spatial_hash`), `OctreeIndex` (`attcs/Octree`), `BVHIndex` (`madmann91/bvh`), `MeshSplitter`, and `OptimalSliceEvaluator`.
    - `neural/` — ONNX Runtime C++ engine (`OnnxRuntimeBridge`), camera pose tensor encoder (`PoseTensorEncoder`), and runtime `DynamicPartitionController`.
@@ -30,14 +31,17 @@
    - Each `playground/NN_idea_name/` holds one end-to-end idea: its own `run_all.bat` (runs the whole flow A to Z), `scripts/`, `configs/`, generated `data/` + `runs/` (git-ignored) and `reports/`. See `playground/README.md`.
    - New experimental flows go here, not into `tools/training/` or `.ignore/`. Shared engine code (`src/`, `include/nosp/`, `tools/training/`) is reused in place, never copied into an idea folder.
    - A backlog entry that is an idea carries a `**Playground:**` line in `todo.md` naming its folder; work for that entry happens there.
-   - **Every flow obeys `playground/PLAYGROUND_RULES.md`:** `run_all.bat` exits 0 PASS / 4 FAIL / 3 INCOMPLETE / 1 ERROR / 2 env, and writes `reports/verdict.json` via `_shared/flow_common.write_verdict`. Exit 0 means PASS, never "it ran". Flows are `Pipeline` declarations on the shared engine (`playground/_shared/pipeline.py` + reusable stages in `stages.py`), never hand-written loops.
+   - **Every flow obeys `playground/PLAYGROUND_RULES.md`:** `run_all.bat` exits 0 PASS / 4 FAIL / 3 INCOMPLETE / 1 ERROR / 2 env, and writes `playground/_output/<idea>/<mode>/verdict.json` (never into the idea folder) via `_shared/flow_common.write_verdict`. Exit 0 means PASS, never "it ran". Flows are `Pipeline` declarations on the shared engine (`playground/_shared/pipeline.py` + reusable stages in `stages.py`), never hand-written loops.
 
-6. **`build/` and `build-variants/` (Build Trees)**
+6. **`tests/` (C++ and Lint Tests)**
+   - `tests/{math,camera,spatial,neural,render,benchmark}/` mirror `include/nosp/`; `tests/lint/` holds the Python repository lints, `tests/playground/` the playground selftests, `tests/viewer/` the viewer tests; the shared zero-allocation harness is `tests/NoAllocTestHarness.{hpp,cpp}`. Every test is registered with CTest in `CMakeLists.txt` and run through `scripts/run_tests.ps1` / `.bat`.
+
+7. **`build/` and `build-variants/` (Build Trees)**
    - `build/` is the ONE canonical build (`cmake --preset release`); tools, tests and playground flows read `build/bin`.
    - Every other build tree goes under `build-variants/<name>/`: a named preset (`debug`, `tracy`, `warnings-noerror` in `CMakePresets.json`) or a one-off isolated build via `cmake --preset release -B build-variants/<task-name>`, deleted when the task ends.
    - **Never create `build-*` / `build_*` folders at the repository root.**
 
-7. **`.ignore/` (Documentation & Scratch Planning)**
+8. **`.ignore/` (Documentation & Scratch Planning)**
    - Reserved exclusively for local task tracking (`.ignore/todo/`), implementation plans (`.ignore/implementation/`), benchmark result exports (`.ignore/benchmark_results/`), timestamped audit reports (`.ignore/audit/audit_<YYYY-MM-DD_HHMMSS>*.md`, see `.agents/audit_prompt.md`), workflow prompts (`.ignore/WORKFLOW_PROMPTS.md`), and system architecture specifications (`.ignore/architectural_solution.md`).
    - Do not place production C++ code or runtime assets inside `.ignore/`.
 
@@ -66,5 +70,5 @@
 
 4. **Namespaces & Modern C++ Idioms**
    - Structure all C++ code under `nosp::*` namespaces:
-     - `nosp::camera`, `nosp::spatial`, `nosp::neural`, `nosp::render`, `nosp::benchmark`.
+     - `nosp::math`, `nosp::camera`, `nosp::spatial`, `nosp::neural`, `nosp::render`, `nosp::benchmark`.
    - Adhere to modern C++20 conventions: `std::span` for non-owning array views, `constexpr` math constants, standard library concepts where applicable.

@@ -12,14 +12,23 @@
 |---|---|---|---|
 | **Raylib** | FetchContent / Submodule | 5.0+ | Window management, OpenGL 3.3 abstraction, `DrawMeshInstanced`, math primitives. |
 | **ONNX Runtime C++** | `external/onnxruntime` | 1.16+ | Low-latency CPU/DirectML neural inference engine (`Ort::Env`, `Ort::Session`). |
-| **attcs/Octree** | `external/Octree/include` | Header-only | High-performance OrthoTree octree baseline adapter (`OctreeIndex`). |
-| **madmann91/bvh** | `external/bvh/include` | Header-only | Fast SAH BVH builder and linear traversal baseline (`BVHIndex`). |
-| **sparse_spatial_hash** | `external/sparse_spatial_hash` | Header-only | Uniform grid spatial hashing baseline (`UniformGridIndex`). |
-| **Indexicon** | `external/Indexicon/include` | Header-only | Single-file spatial templates (`KDTree`, `Quadtree`, `RTreeMBR`). |
-| **nlohmann/json** | `external/nlohmann/json.hpp` | v3.11.3 | Config parsing, pose serialization, and manifest input/output. |
+| **attcs/Octree** | `external/Octree` (include: `external/Octree/include`, `external/Octree/single_include`) | `082c9304ea477a7f723e53b3d90f4106717d4ca8` (commit) | High-performance OrthoTree octree baseline adapter (`OctreeIndex`). |
+| **madmann91/bvh** | `external/bvh` (include: `external/bvh/src`) | `ad9f7ee3fa54014cef8e789a8d45a3c2e7a117d0` (commit) | Fast SAH BVH builder and linear traversal baseline (`BVHIndex`). |
+| **sparse_spatial_hash** | `external/sparse_spatial_hash` (include: `external/sparse_spatial_hash/include`) | `dc16ac17c8fc0ec3e59dc739da390c63e7431b83` (commit) | Uniform grid spatial hashing baseline (`UniformGridIndex`). |
+| **Indexicon** | `external/Indexicon-Spatial-Library-main` (include: `external/Indexicon-Spatial-Library-main/indexes`) | `1cb460953bc2af4967db8d398af8a20ff71f552e` (commit) + local `FixedVector` guard patch | Single-file spatial templates (`KDTree`, `Quadtree`, `RTreeMBR`). |
+| **tinybvh (jbikker)** | `external/tinybvh` | `bfd3e819` (commit, abbreviated) | Binned-SAH BVH ray-query backend (`TinyBVHIndex`, `sbvh-ray-cost-baseline`). |
+| **nlohmann/json** | `external/nlohmann/json.hpp` | v3.11.3 (single header, SHA-256 pinned) | Config parsing, pose serialization, and manifest input/output. |
 | **Google Benchmark** | FetchContent (`nosp_benchmark`) | v1.8.3 | Headless microbenchmark runner and metrics collection. |
 | **Google Test** | FetchContent (`tests`) | v1.14.0 | Unit test framework and allocation regression testing. |
 | **Tracy Profiler** | FetchContent (opt-in) | v0.10 | Zero-overhead CPU/GPU frame profiling and timeline inspection. |
+
+**Pin notes** (these mirror `scripts/setup_dependencies.ps1`; a pin change must be made in both places):
+
+- The header-only libraries (Octree, bvh, sparse_spatial_hash, Indexicon) are pinned to the upstream HEADs they were restored at on 2026-10-11. Their original revisions were never recorded, so they are not verified originals.
+- **Indexicon local patch (not upstream):** upstream HEAD redefines `FixedVector` when `rtree_mbr.hpp` and `kdtree.hpp` are both included. The script wraps `FixedVector` in `rtree_mbr.hpp` with the `FIXED_VECTOR_DEFINED` guard. The patch is re-applied after every fresh clone and is recorded in `external/Indexicon-Spatial-Library-main/VENDOR.md`.
+- **tinybvh:** the pin `bfd3e819` is owner-confirmed (2026-10-28). `external/tinybvh/VENDOR.md` still names `53076ad6`; that file is outside this registry and is not updated here.
+- **nlohmann/json:** SHA-256 `9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6`. The hash was taken from the restored local copy and is **not yet checked against the upstream release asset** (`https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp`). A mismatch makes the script delete the file.
+- Every checkout is detached at its pin. An existing checkout is never rewritten; the script only warns when HEAD differs from the pin.
 
 ---
 

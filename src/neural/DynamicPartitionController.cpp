@@ -1,6 +1,7 @@
 #include "nosp/neural/DynamicPartitionController.hpp"
 #include "nosp/neural/SplitStabilizer.hpp"
 #include "nosp/neural/PredictionCache.hpp"
+#include "nosp/neural/InferenceCache.hpp"
 
 #include "nosp/benchmark/ProfilingHooks.hpp"
 
@@ -260,10 +261,29 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
         // before the SAH fallback. Model 1 is never tried for other sources.
         bool neural = false;
         SplitPredictor* const active = ActivePredictor();
-        // Gating order (fixed): cache -> inference -> stabilizer -> rebuild.
-        // A cache only applies when a predictor would run (never to the
-        // BaselineSAH source).
-        if (cache_ != nullptr && active != nullptr) {
+        // Gating order (fixed): inference cache -> PredictionCache -> inference
+        // -> stabilizer -> rebuild. Caches only apply when a predictor would run
+        // (never to the BaselineSAH source).
+        //
+        // OPEN OWNER QUESTION (inference-cache-interface, question 1): this policy
+        // infers live on EVERY non-Hit (Miss, OutOfBand and NotApplicable all fall
+        // through to the PredictionCache and then to RunPredictor, unchanged).
+        // The alternative, live inference only on OutOfBand, would change the
+        // fall-through condition below and nothing on the Hit path.
+        if (inferenceCache_ != nullptr && active != nullptr) {
+            SpatialSplit cached{};
+            const LookupStatus status = inferenceCache_->Lookup(camera, cached);
+            if (status == LookupStatus::Hit) {
+                prediction_.valid = true;
+                prediction_.axis = cached.axis;
+                prediction_.offset = cached.offset;
+                neural = true;
+                frameTelemetry_.inferenceCacheHit = true;
+            } else if (status == LookupStatus::OutOfBand) {
+                frameTelemetry_.inferenceCacheOutOfBand = true;
+            }
+        }
+        if (!neural && cache_ != nullptr && active != nullptr) {
             SpatialSplit cached{};
             float confidence = 0.0f;
             if (cache_->Lookup(camera, cached, confidence)) {
@@ -284,7 +304,10 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
             neural = RunPredictor(model1_, camera);
             if (neural) ++stats_.model1FallbackCount;
         }
-        if (neural && cache_ != nullptr && !frameTelemetry_.cacheHit) {
+        // Only live predictions enter the PredictionCache: an InferenceCache hit
+        // is already a stored offline answer, so it is not re-inserted here.
+        if (neural && cache_ != nullptr && !frameTelemetry_.cacheHit &&
+            !frameTelemetry_.inferenceCacheHit) {
             cache_->Insert(camera, SpatialSplit{ prediction_.axis, prediction_.offset }, 1.0f);
         }
         frameTelemetry_.neural = neural;
@@ -331,6 +354,7 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
         if (neural) {
             const nosp::spatial::SplitPlane plane = nosp::spatial::SplitPlane::AxisAligned(
                 prediction_.axis, rootBox, prediction_.offset);
+            bool degenerate = false;
             try {
                 // Build into the BACK buffer, then copy into tree_
                 // (double-buffered-bvh-refit). Both keep their capacity, so a
@@ -340,31 +364,45 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
                 const auto b0 = std::chrono::steady_clock::now();
                 nosp::spatial::SplitConstrainedBuilder::BuildWithSplit(
                     triangles, plane, config_.build, arena_, treeBack_);
-                tree_.nodes.assign(treeBack_.nodes.begin(), treeBack_.nodes.end());
-                tree_.primIndices.assign(treeBack_.primIndices.begin(),
-                                         treeBack_.primIndices.end());
-                lastSplit_ = plane;
-                RebuildChildBounds(rootBox, plane, childBounds_[0], childBounds_[1]);
-                stats_.lastBuildLatencyMs = std::chrono::duration<float, std::milli>(
-                    std::chrono::steady_clock::now() - b0).count();
-                frameTelemetry_.rebuildRan = true;
-                frameTelemetry_.axis = prediction_.axis;
-                frameTelemetry_.offset = prediction_.offset;
-                frameTelemetry_.rebuildMs = stats_.lastBuildLatencyMs;
-                ++stats_.neuralRefitCount;
-                ++stats_.refitCount;
-                lastRefitCamera_ = camera;
-                hasRefitCamera_ = true;
-                lastRefitFrame_ = frameIndex_;
-                return true;
+                // Degenerate forced root: the predicted plane left one side
+                // empty, so the builder returned a single leaf. Publishing it
+                // would count a neural refit whose child boxes describe a split
+                // the tree does not have, so it is rejected to SAH below
+                // (tree_ stays untouched). Empty input has no root to split and
+                // is not degenerate.
+                degenerate = !triangles.empty() && !nosp::spatial::HasUsableRoot(treeBack_);
+                if (!degenerate) {
+                    tree_.nodes.assign(treeBack_.nodes.begin(), treeBack_.nodes.end());
+                    tree_.primIndices.assign(treeBack_.primIndices.begin(),
+                                             treeBack_.primIndices.end());
+                    lastSplit_ = plane;
+                    RebuildChildBounds(rootBox, plane, childBounds_[0], childBounds_[1]);
+                    stats_.lastBuildLatencyMs = std::chrono::duration<float, std::milli>(
+                        std::chrono::steady_clock::now() - b0).count();
+                    frameTelemetry_.rebuildRan = true;
+                    frameTelemetry_.axis = prediction_.axis;
+                    frameTelemetry_.offset = prediction_.offset;
+                    frameTelemetry_.rebuildMs = stats_.lastBuildLatencyMs;
+                    ++stats_.neuralRefitCount;
+                    ++stats_.refitCount;
+                    lastRefitCamera_ = camera;
+                    hasRefitCamera_ = true;
+                    lastRefitFrame_ = frameIndex_;
+                    return true;
+                }
             } catch (const std::exception& e) {
                 SetError("neural build failed: %s (SAH fallback)", e.what());
             } catch (...) {
                 SetError("neural build failed (unknown exception; SAH fallback)");
             }
-            // Fall through to SAH. The failed build already reset arena_, but
-            // tree_ was NOT touched — CurrentTree() still serves the previous
-            // tree until (and unless) the SAH build below succeeds.
+            if (degenerate) {
+                ++stats_.degenerateRootCount;
+                frameTelemetry_.neural = false; // the proposed split was not accepted
+                SetError("neural forced root degenerate (one side empty; SAH fallback)");
+            }
+            // Fall through to SAH. A failed or degenerate build left tree_
+            // untouched — CurrentTree() still serves the previous tree until
+            // (and unless) the SAH build below succeeds.
         }
 
         // --- SAH: the universal fallback (baseline, missing/failed predictor,

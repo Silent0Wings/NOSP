@@ -1,0 +1,10 @@
+# rule9 imported-module baseline (backlog rule9-lint-scan-imported-modules): may only shrink
+tools/training/dataset_preprocessor.py::random-in-eval::return np.random.default_rng(self.seed).permutation(n)
+tools/training/model2_learned_lut.py::random-in-eval::dummy_input = torch.randn(1, INPUT_FEATURE_DIM, dtype=torch.float32)
+tools/training/model2_learned_lut.py::random-in-eval::raw_input = np.random.randn(1, INPUT_FEATURE_DIM).astype(np.float32)
+tools/training/model2_learned_lut.py::random-in-eval::rng = np.random.RandomState(seed)
+tools/training/train_splat_cutoff.py::random-in-eval::order = torch.randperm(n_train, generator=gen)
+tools/training/view_parameter_predictor.py::constant-added-to-measured::beats_aa = float(np.mean(np.array(costs_nosp) <= np.array(costs_aa_sah) + 1e-4)) * 100.0
+tools/training/view_parameter_predictor.py::constant-added-to-measured::beats_pca = float(np.mean(np.array(costs_nosp) <= np.array(costs_pca) + 1e-4)) * 100.0
+tools/training/view_parameter_predictor.py::random-in-eval::dummy_input = torch.randn(1, INPUT_FEATURE_DIM, dtype=torch.float32)
+tools/training/view_parameter_predictor.py::random-in-eval::rng = np.random.default_rng(seed)
