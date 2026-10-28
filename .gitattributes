@@ -1,0 +1,5 @@
+# todo-files-line-endings-and-concurrency: the backlog files are edited by
+# several tools and sessions; store and check them out as LF everywhere so a
+# CRLF working copy can never produce whole-file diffs.
+.ignore/todo/*.md text eol=lf
+.ignore/todo/**/*.md text eol=lf

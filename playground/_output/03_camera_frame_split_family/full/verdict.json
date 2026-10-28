@@ -13,7 +13,7 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
   "report": null,
   "detail": "stopped early: G1: mean camera-frame headroom -0.812 % < 1.0 %; nothing to learn",
-  "finished_utc": "2026-10-28T15:44:03+00:00",
+  "finished_utc": "2026-10-28T16:20:45+00:00",
   "provenance": {
     "flow_sha256": "03b13dc4306ff88be7dc68edd552de2050a6a125f05833e31d2d5a7edaf60a10",
     "shared_sha256": "71dae4f19f02ac4238d03eed0a863e94c7c82edae6f05c84ddf960b6b8b91eec",
@@ -22,7 +22,7 @@
     "binaries": [
       {
         "path": "build/bin/nosp_datagen.exe",
-        "sha256": "46b277bbcfcc4febf4b8541893b77900b3d3177d7fbc019ca315852f77d768be",
+        "sha256": "d6ca90c6b993bc13e9470a368252d2b5b6f8369c2807eccaf4d4744b4aa949f7",
         "stage": "dataset"
       },
       {
@@ -30,7 +30,7 @@
         "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
         "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
         "generator": "build/bin/nosp_datagen.exe",
-        "generator_sha256": "46b277bbcfcc4febf4b8541893b77900b3d3177d7fbc019ca315852f77d768be",
+        "generator_sha256": "d6ca90c6b993bc13e9470a368252d2b5b6f8369c2807eccaf4d4744b4aa949f7",
         "source": "generated",
         "stage": "dataset"
       }
@@ -40,19 +40,19 @@
         "name": "dataset",
         "status": "ran",
         "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
-        "finished_utc": "2026-10-28T15:44:02+00:00"
+        "finished_utc": "2026-10-28T16:20:45+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
         "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
-        "finished_utc": "2026-10-28T15:44:02+00:00"
+        "finished_utc": "2026-10-28T16:20:45+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
         "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
-        "finished_utc": "2026-10-28T15:44:02+00:00"
+        "finished_utc": "2026-10-28T16:20:45+00:00"
       }
     ],
     "gate_spec": {
