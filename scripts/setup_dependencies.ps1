@@ -6,6 +6,43 @@ param (
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
 
+# Clones $Url into $Dir and detaches at $Ref (full or abbreviated commit, or a tag).
+# Verifies HEAD against the pin for existing git checkouts and warns on mismatch; it
+# never rewrites an existing checkout, because a local patch may live there. A
+# directory without .git is reported as unverifiable, since `git -C` there would act
+# on the parent repository instead.
+function Install-PinnedRepo {
+    param([string]$Dir, [string]$Url, [string]$Ref)
+    $dest = Join-Path $ProjectRoot $Dir
+    $label = "$Dir @ $($Ref.Substring(0, [Math]::Min(8, $Ref.Length)))"
+    if (Test-Path $dest) {
+        if (-not (Test-Path (Join-Path $dest ".git"))) {
+            Write-Host "  [OK] $Dir present (not a git checkout; pin not verifiable)." -ForegroundColor Yellow
+            return
+        }
+        $want = git -C $dest rev-parse --verify --quiet "$Ref^{commit}" 2>$null
+        $have = git -C $dest rev-parse HEAD 2>$null
+        if ($want -and $want -eq $have) {
+            Write-Host "  [OK] $label verified." -ForegroundColor Green
+        } else {
+            Write-Host "  [WARN] $Dir is at $have, pin is $Ref. Not changed; check out the pin by hand." -ForegroundColor Red
+        }
+        return
+    }
+    Write-Host "  [CLONING] $Url -> $label..." -ForegroundColor Yellow
+    git clone --quiet $Url $dest
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "  [WARN] Failed to clone $Url" -ForegroundColor Red
+        return
+    }
+    git -C $dest checkout --quiet --detach $Ref
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  [OK] Cloned $label" -ForegroundColor Green
+    } else {
+        Write-Host "  [WARN] $Ref not found in $Url; $Dir is left on the default branch." -ForegroundColor Red
+    }
+}
+
 Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host "[NOSP] Verifying & Setting Up Dependencies" -ForegroundColor Cyan
 Write-Host "===================================================" -ForegroundColor Cyan
@@ -36,24 +73,86 @@ if (Test-Path "$ProjectRoot\external\raylib\src\raylib.h") {
 # 3. Spatial Partition Libraries
 if ($DownloadSpatialLibs) {
     Write-Host "`n--- Spatial Partition Libraries (C++20 Header-Only) ---" -ForegroundColor Yellow
-    $spatialLibs = @{
-        "external\Octree"             = "https://github.com/attcs/Octree.git";
-        "external\sparse_spatial_hash" = "https://github.com/queelius/sparse_spatial_hash.git";
-        "external\bvh"                 = "https://github.com/madmann91/bvh.git"
+    # Every library is cloned and detached at its pin. The pins for the header-only
+    # libraries are the upstream HEADs they were restored at on 2026-10-11, because
+    # their original revisions were never recorded (they are not verified originals).
+    # tinybvh's pin is the one recorded in the original vendoring (todo vendor-and-wire);
+    # the restored copy's VENDOR.md names 53076ad6 instead, so confirm before relying on it.
+    # A change to any pin must also be made in .agents/dependencies.md.
+    $spatialLibs = @(
+        @{ Dir = "external\Octree";                         Url = "https://github.com/attcs/Octree.git";                 Ref = "082c9304ea477a7f723e53b3d90f4106717d4ca8" },
+        @{ Dir = "external\sparse_spatial_hash";            Url = "https://github.com/queelius/sparse_spatial_hash.git"; Ref = "dc16ac17c8fc0ec3e59dc739da390c63e7431b83" },
+        @{ Dir = "external\bvh";                            Url = "https://github.com/madmann91/bvh.git";                Ref = "ad9f7ee3fa54014cef8e789a8d45a3c2e7a117d0" },
+        @{ Dir = "external\Indexicon-Spatial-Library-main"; Url = "https://github.com/psimatis/Indexicon-Spatial-Library.git"; Ref = "1cb460953bc2af4967db8d398af8a20ff71f552e" },
+        @{ Dir = "external\tinybvh";                        Url = "https://github.com/jbikker/tinybvh.git";              Ref = "bfd3e819" }
+    )
+
+    foreach ($lib in $spatialLibs) {
+        Install-PinnedRepo -Dir $lib.Dir -Url $lib.Url -Ref $lib.Ref
     }
 
-    foreach ($entry in $spatialLibs.GetEnumerator()) {
-        $dest = Join-Path $ProjectRoot $entry.Key
-        if (Test-Path $dest) {
-            Write-Host "  [OK] $($entry.Key) present." -ForegroundColor Green
+    # Local patch, Indexicon only (NOT upstream). Upstream HEAD redefines FixedVector when
+    # rtree_mbr.hpp and kdtree.hpp are both included. Wrap it in the FIXED_VECTOR_DEFINED
+    # guard that kdtree.hpp already uses. Re-applied after every fresh clone; recorded in
+    # external/Indexicon-Spatial-Library-main/VENDOR.md.
+    $rtreeHeader = "$ProjectRoot\external\Indexicon-Spatial-Library-main\indexes\rtree_mbr.hpp"
+    if (Test-Path $rtreeHeader) {
+        $text = [System.IO.File]::ReadAllText($rtreeHeader)
+        if ($text.Contains("#ifndef FIXED_VECTOR_DEFINED")) {
+            Write-Host "  [OK] Indexicon FixedVector guard present (local patch)." -ForegroundColor Green
         } else {
-            Write-Host "  [CLONING] $($entry.Value) -> $($entry.Key)..." -ForegroundColor Yellow
-            git clone --depth 1 $entry.Value $dest
-            if ($LASTEXITCODE -eq 0) {
-                Write-Host "  [OK] Cloned $($entry.Key)" -ForegroundColor Green
+            $nl = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
+            $open  = "template <typename T, size_t Capacity>$nl" + "struct FixedVector {"
+            $close = "    void resize(size_t new_size) { count = new_size; }$nl" + "};$nl"
+            $openCount  = ([regex]::Matches($text, [regex]::Escape($open))).Count
+            $closeCount = ([regex]::Matches($text, [regex]::Escape($close))).Count
+            if ($openCount -eq 1 -and $closeCount -eq 1) {
+                $text = $text.Replace($open, "#ifndef FIXED_VECTOR_DEFINED$nl#define FIXED_VECTOR_DEFINED$nl" + $open)
+                $text = $text.Replace($close, $close + "#endif$nl")
+                [System.IO.File]::WriteAllText($rtreeHeader, $text)
+                Write-Host "  [WARN] Applied Indexicon local FixedVector guard to rtree_mbr.hpp (not upstream)." -ForegroundColor Yellow
             } else {
-                Write-Host "  [WARN] Failed to clone $($entry.Value)" -ForegroundColor Red
+                Write-Host "  [WARN] Indexicon FixedVector anchors not found; rtree_mbr.hpp differs from the pin." -ForegroundColor Red
+                Write-Host "         Add the FIXED_VECTOR_DEFINED guard by hand (see external/Indexicon-Spatial-Library-main/VENDOR.md)." -ForegroundColor Gray
             }
+        }
+    } else {
+        Write-Host "  [WARN] Indexicon not present; its FixedVector patch was not applied." -ForegroundColor Red
+    }
+
+    # nlohmann/json v3.11.3: single header, pinned by SHA-256 (same policy as the bunny
+    # below). The hash comes from the restored copy and is NOT yet checked against the
+    # upstream release asset. A mismatch removes the file so it cannot be used silently.
+    Write-Host "`n--- Header-Only JSON (nlohmann/json v3.11.3) ---" -ForegroundColor Yellow
+    $jsonPath = "$ProjectRoot\external\nlohmann\json.hpp"
+    $jsonUrl  = "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp"
+    $jsonSha  = "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6"
+
+    if ((Test-Path $jsonPath) -and ((Get-FileHash -Algorithm SHA256 $jsonPath).Hash.ToLower() -eq $jsonSha)) {
+        Write-Host "  [OK] external/nlohmann/json.hpp present and verified." -ForegroundColor Green
+    } else {
+        if (Test-Path $jsonPath) {
+            Write-Host "  [WARN] external/nlohmann/json.hpp SHA-256 MISMATCH; removing it." -ForegroundColor Red
+            Remove-Item $jsonPath -Force -ErrorAction SilentlyContinue
+        }
+        Write-Host "  [DOWNLOADING] $jsonUrl" -ForegroundColor Yellow
+        New-Item -ItemType Directory -Path (Split-Path -Parent $jsonPath) -Force | Out-Null
+        try {
+            Invoke-WebRequest -Uri $jsonUrl -OutFile $jsonPath -UseBasicParsing
+        } catch {
+            Write-Host "  [WARN] Download failed: $($_.Exception.Message)" -ForegroundColor Red
+        }
+        if (Test-Path $jsonPath) {
+            $actual = (Get-FileHash -Algorithm SHA256 $jsonPath).Hash.ToLower()
+            if ($actual -eq $jsonSha) {
+                Write-Host "  [OK] Downloaded and verified nlohmann/json.hpp" -ForegroundColor Green
+            } else {
+                Write-Host "  [WARN] Downloaded nlohmann/json.hpp FAILED SHA-256 verification (actual $actual)." -ForegroundColor Red
+                Remove-Item $jsonPath -Force -ErrorAction SilentlyContinue
+            }
+        } else {
+            Write-Host "         Fetch it manually from $jsonUrl" -ForegroundColor Gray
+            Write-Host "         and place it at external/nlohmann/json.hpp." -ForegroundColor Gray
         }
     }
 }

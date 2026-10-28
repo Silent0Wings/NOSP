@@ -1,0 +1,115 @@
+# Job A: headless build + correctness suite, benchmarks OFF, on every push and PR.
+# Toolchain: MSYS2 UCRT64 GCC (the verified path; see .agents/AGENTS.md section 6).
+# Plan: .ignore/implementation/plan_ci_workflow_minimal.md (Stage 2, Item 1).
+# Local reproduction (same commands, same filter):
+#   scripts\setup_dependencies.ps1 -CheckOnnxRuntime:$false
+#   cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
+#   cmake --build build
+#   ctest --test-dir build -C Release -LE "gui|perf|pipeline_e2e" --output-on-failure
+
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  headless:
+    name: Headless build and ctest (GCC UCRT64, benchmarks OFF)
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # external/ is git-ignored, so dependencies are fetched by the repo's own
+      # script. -CheckOnnxRuntime:$false: ONNX Runtime is optional and its
+      # download is a Windows MSVC package the UCRT64 GCC build does not use.
+      # The script's raylib branch expects raylib-master.zip, which CI does not
+      # have; CMake then FetchContent-s raylib (CMakeLists.txt, Raylib block),
+      # so that branch's failure is non-fatal here.
+      - name: Fetch dependencies (scripts/setup_dependencies.ps1)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          & ./scripts/setup_dependencies.ps1 -CheckOnnxRuntime:$false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Set up MSYS2 UCRT64 toolchain
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-python
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: fetchcontent-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**') }}
+
+      - name: Configure, build and run headless ctest
+        shell: msys2 {0}
+        run: |
+          {
+            echo "### Headless CTest (GCC UCRT64, benchmarks OFF)"
+            echo
+            echo "- Toolchain: \`$(gcc --version | head -n 1)\`"
+            echo "- CMake: \`$(cmake --version | head -n 1)\`"
+            echo "- Ninja: \`$(ninja --version)\`"
+            echo "- Filter: \`-LE \"gui|perf|pipeline_e2e\"\`"
+            echo
+          } >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
+
+          cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
+          cmake --build build --parallel
+          ctest --test-dir build -C Release \
+            -LE "gui|perf|pipeline_e2e" \
+            -j 4 \
+            --timeout 900 \
+            --no-tests=error \
+            --output-on-failure \
+            --output-junit ctest-headless.xml
+
+      - name: Summarize results
+        if: always()
+        shell: pwsh
+        run: |
+          $lines = @()
+          $junit = Join-Path $env:GITHUB_WORKSPACE 'ctest-headless.xml'
+          if (Test-Path $junit) {
+            [xml]$report = Get-Content $junit -Raw
+            $cases = @($report.SelectNodes('//testcase'))
+            $failed = @($cases | Where-Object { $null -ne $_.SelectSingleNode('failure|error') } | ForEach-Object { $_.name })
+            $lines += "- Tests run: $($cases.Count)"
+            $lines += "- Failed: $($failed.Count)"
+            foreach ($name in $failed) { $lines += "  - ``$name``" }
+          } else {
+            $lines += "- No CTest JUnit report: configure, build or ctest did not reach the test run."
+          }
+          $lines | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctest-headless-${{ github.run_id }}
+          path: |
+            ctest-headless.xml
+            build/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
+          retention-days: 14

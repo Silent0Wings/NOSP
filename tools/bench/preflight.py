@@ -29,7 +29,10 @@ Checks (each PASS / WARN / FAIL; any FAIL -> exit 4):
   P6 thermal    recorded: NVIDIA clocks / temperature / clock-event reasons
                 (nvidia-smi, when present), the CPU "% Processor Performance"
                 counter, CPU temperature when readable. An active power or
-                thermal slowdown reason: WARN.
+                thermal slowdown reason: WARN in any pstate, except the SW
+                power cap, which is recorded but not judged at idle (P3 and
+                deeper; NV_IDLE_NOISE). After a run, check_after_run() judges
+                the wrapper's nvidia_after reading the same way.
 The question "did the code that produced a compared number exist when it was
 measured" is a git question; the warning file keeps it manual.
 
@@ -66,6 +69,12 @@ NON_GPU = re.compile(r"virtual|basic display|remote|mirage|parsec|meta ", re.IGN
 # (0x1 idle, 0x2 application clocks and 0x20 sync boost are not throttling).
 NV_SLOWDOWN = {0x4: "SW power cap", 0x8: "HW slowdown", 0x40: "SW thermal slowdown",
                0x80: "HW thermal slowdown", 0x100: "HW power brake"}
+# pstates in which the GPU is running a load (P0 max performance, P2 balanced 3D).
+NV_LOADED_PSTATES = {"P0", "P2"}
+# Reasons that are noise at idle (P3 and deeper): the SW power cap bit reads set on
+# the laptop RTX 3080 with nothing to cap (2026-10-11). Only this one is masked at idle;
+# every other slowdown reason WARNs in any pstate.
+NV_IDLE_NOISE = {"SW power cap"}
 
 _PS_FACTS = r"""
 $ErrorActionPreference = 'Stop'
@@ -271,6 +280,34 @@ def parse_report(text):
     return out
 
 
+def thermal_check(nv, cpu_txt="", label="P6 thermal"):
+    """P6 for one NVIDIA reading (`nvidia_state()`, None without nvidia-smi).
+    Every slowdown reason WARNs in any pstate, except NV_IDLE_NOISE reasons
+    (SW power cap) while the GPU is idle (not in NV_LOADED_PSTATES): those are
+    recorded, not judged, and the PASS says so."""
+    tail = f"; {cpu_txt}" if cpu_txt else ""
+    if nv is None:
+        return (label, "PASS", "no nvidia-smi" + tail)
+    pstate = (nv.get("pstate") or "").strip().upper()
+    loaded = pstate in NV_LOADED_PSTATES
+    slowdown = nv.get("slowdown") or []
+    judged = [r for r in slowdown if loaded or r not in NV_IDLE_NOISE]
+    masked = [r for r in slowdown if r not in judged]
+    if judged:
+        return (label, "WARN", f"NVIDIA slowdown active: {', '.join(judged)} "
+                f"({nv['temp_c']} C, {nv['clock_mhz']} of {nv['clock_max_mhz']}){tail}")
+    nv_txt = f"NVIDIA {nv['pstate']} {nv['temp_c']} C {nv['clock_mhz']} of {nv['clock_max_mhz']}, reasons {nv['event_reasons']}"
+    if masked:
+        nv_txt += f" (pstate {nv['pstate']}, idle: {', '.join(masked)} not judged)"
+    return (label, "PASS", nv_txt + tail)
+
+
+def check_after_run(nv_after):
+    """P6 after a run: the wrapper's `nvidia_after` reading (run_measured.py),
+    judged the same way. Pass it straight from the record: None means no nvidia-smi."""
+    return thermal_check(nv_after, label="P6 thermal (after run)")
+
+
 def run_checks(facts, machines, *, baseline=None, expect_gpu=None, report=None, claim=None,
                max_cpu_load=None):
     """Returns [(id, status, message)]; pure function of its inputs."""
@@ -344,13 +381,7 @@ def run_checks(facts, machines, *, baseline=None, expect_gpu=None, report=None, 
     temp = facts.get("cpu_temp_c")
     cpu_txt = (f"CPU performance {perf:g} % of base" if perf is not None else "CPU performance counter unreadable") + \
               (f", CPU {temp:g} C" if temp is not None else ", CPU temperature unreadable (needs admin)")
-    if nv and nv.get("slowdown"):
-        res.append(("P6 thermal", "WARN", f"NVIDIA slowdown active: {', '.join(nv['slowdown'])} "
-                    f"({nv['temp_c']} C, {nv['clock_mhz']} of {nv['clock_max_mhz']}); {cpu_txt}"))
-    else:
-        nv_txt = (f"NVIDIA {nv['pstate']} {nv['temp_c']} C {nv['clock_mhz']} of {nv['clock_max_mhz']}, reasons {nv['event_reasons']}"
-                  if nv else "no nvidia-smi")
-        res.append(("P6 thermal", "PASS", f"{nv_txt}; {cpu_txt}"))
+    res.append(thermal_check(nv, cpu_txt))
     return res
 
 
@@ -426,6 +457,12 @@ def self_test():
     hot = dict(quiet, nvidia={"name": "n", "pstate": "P0", "temp_c": "87", "clock_mhz": "900 MHz",
                               "clock_max_mhz": "2100 MHz", "event_reasons": "0x40", "slowdown": ["SW thermal slowdown"]})
     expect(status(run_checks(hot, machines), "P6 thermal") == "WARN", "NVIDIA thermal slowdown -> WARN")
+    idle = dict(hot, nvidia=dict(hot["nvidia"], pstate="P3", clock_mhz="1245 MHz", event_reasons="0x4",
+                                 slowdown=["SW power cap"]))
+    expect(status(run_checks(idle, machines), "P6 thermal") == "PASS", "SW power cap at idle (P3) -> PASS, not judged")
+    idle_thermal = dict(hot, nvidia=dict(hot["nvidia"], pstate="P3", clock_mhz="1245 MHz"))
+    expect(status(run_checks(idle_thermal, machines), "P6 thermal") == "WARN",
+           "SW thermal slowdown at idle (P3) -> WARN (only SW power cap is masked at idle)")
     live = facts["load"]
     expect(isinstance(live.get("foreign_pct"), (int, float)) and 0 <= live["foreign_pct"] <= 100,
            f"live foreign-load sample is a percentage ({live.get('foreign_pct')} %)")

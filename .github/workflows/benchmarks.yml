@@ -1,0 +1,111 @@
+# Job B: benchmarks ON. Builds nosp_benchmark (Google Benchmark, v1.8.3 via
+# FetchContent), lists its cases, runs a short headless pass, and uploads the
+# JSON. Only exit codes are gated: shared runners are too noisy for timings.
+# Runs nightly, on workflow_dispatch, and on a PR labelled `benchmarks`.
+# Plan: .ignore/implementation/plan_ci_workflow_minimal.md (Stage 2, Item 2).
+# Local reproduction:
+#   scripts\setup_dependencies.ps1 -CheckOnnxRuntime:$false
+#   cmake -S . -B build-variants/ci-bench -G Ninja -DCMAKE_BUILD_TYPE=Release -DNOSP_BUILD_BENCHMARKS=ON
+#   cmake --build build-variants/ci-bench --target nosp_benchmark
+#   build-variants/ci-bench/bin/nosp_benchmark.exe --benchmark_min_time=0.05s --benchmark_out=bench-results/bench.json --benchmark_out_format=json
+
+name: benchmarks
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmarks-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  benchmarks:
+    name: Benchmarks ON, short headless run (GCC UCRT64)
+    if: github.event_name != 'pull_request' || github.event.label.name == 'benchmarks'
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # See build.yml for why -CheckOnnxRuntime:$false and the raylib note.
+      - name: Fetch dependencies (scripts/setup_dependencies.ps1)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          & ./scripts/setup_dependencies.ps1 -CheckOnnxRuntime:$false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Set up MSYS2 UCRT64 toolchain
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-python
+
+      - name: Cache FetchContent sources
+        uses: actions/cache@v4
+        with:
+          path: build-variants/ci-bench/_deps
+          key: fetchcontent-bench-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'cmake/**') }}
+
+      - name: Configure and build nosp_benchmark (benchmarks ON)
+        shell: msys2 {0}
+        run: |
+          {
+            echo "### Benchmarks (GCC UCRT64, NOSP_BUILD_BENCHMARKS=ON)"
+            echo
+            echo "- Toolchain: \`$(gcc --version | head -n 1)\`"
+            echo "- CMake: \`$(cmake --version | head -n 1)\`"
+            echo "- Ninja: \`$(ninja --version)\`"
+            echo "- Build tree: \`build-variants/ci-bench\`"
+            echo "- Numbers are recorded, not gated (shared runner)."
+            echo
+          } >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
+
+          cmake -S . -B build-variants/ci-bench -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DNOSP_BUILD_BENCHMARKS=ON \
+            -DNOSP_WARNINGS_AS_ERRORS=ON
+          cmake --build build-variants/ci-bench --target nosp_benchmark --parallel
+
+      - name: List benchmark cases (exit code gated)
+        shell: msys2 {0}
+        run: |
+          build-variants/ci-bench/bin/nosp_benchmark.exe --benchmark_list_tests=true > benchmark-list.txt
+          count=$(wc -l < benchmark-list.txt)
+          echo "- Benchmark cases listed: $count" >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
+
+      - name: Short headless benchmark run (exit code gated)
+        shell: msys2 {0}
+        run: |
+          mkdir -p bench-results
+          build-variants/ci-bench/bin/nosp_benchmark.exe \
+            --benchmark_min_time=0.05s \
+            --benchmark_out=bench-results/bench.json \
+            --benchmark_out_format=json
+          echo "- Short run: exit 0, JSON written to the \`nosp-benchmark-json\` artifact." >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
+
+      - name: Upload benchmark JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nosp-benchmark-json
+          path: |
+            bench-results/bench.json
+            benchmark-list.txt
+          if-no-files-found: warn
+          retention-days: 30

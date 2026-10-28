@@ -114,3 +114,7 @@ build-*.log
 /build-*.log
 /build-*_*.log
 /.dsh-scratch
+
+# Benchmark / test report output written to the working directory by
+# test_bunny_view_depth_headroom when run from the repo root (not published evidence).
+bench_out/
