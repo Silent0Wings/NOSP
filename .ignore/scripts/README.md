@@ -45,3 +45,22 @@ Diagnostic utility that reads and parses conversation transcript JSONL logs from
 ```bash
 node .ignore/scripts/check_prompt.js
 ```
+
+### 6. `validate-tracker.mjs` (tracker integrity routine)
+Run after **every** edit to `.ignore/todo/*.md` or `.ignore/implementation/*.md`. Runs the checks above in order (reusing them, read-only), aggregates the results, and exits non-zero on failure.
+```bash
+# Run from the repository root
+node .ignore/scripts/validate-tracker.mjs
+
+# Machine-readable aggregated result
+node .ignore/scripts/validate-tracker.mjs --json
+
+# Or via the package script (cwd can be anywhere)
+npm --prefix .ignore/scripts run validate-tracker
+```
+Steps:
+1. `orphan-reference-check` — `check-orphan-references.js`. **Fails on dead links** (`missingReferencesCount` > 0). Planned references and placeholders are reported as counts only.
+2. `orphan-plan-check` — `check-orphaned-plans.js`. **Fails on any orphaned plan** (`orphanedCount` > 0).
+3. `stats-snapshot` — `todo-entries.mjs both --stats`. Recorded (open/closed, with/without plan, byDifficulty); it fails only if it cannot run.
+
+"Clean" means steps 1 and 2 report zero failures; exit code `0` = clean, `1` = at least one check failed or a check script could not run. Capture the text output (its stats block) alongside any tracker commit. Fix findings by repairing the reference, not by editing around the checker.

@@ -6,19 +6,27 @@ Python 3, STDLIB ONLY. Windows.
 
     python tools/bench/run_measured.py --record-dir DIR [--record-prefix NAME]
         [--baseline-machine ID] [--expect-gpu TEXT] [--max-cpu-load PCT]
-        [--sample-interval S] [--allow-preflight-fail] [--record-only] -- COMMAND ARGS...
+        [--sample-interval S] [--sampler {powershell,ctypes}] [--allow-preflight-fail]
+        [--record-only] -- COMMAND ARGS...
     python tools/bench/run_measured.py --playground IDEA_DIR [run_all.bat args...]
 
 1. Preflight (P1-P4, P6 of preflight.py) BEFORE launching. A FAIL writes
    DIR/NAME.PREFLIGHT_FAILED and exits 4 without launching.
 2. The command runs; FOREIGN CPU load (everything outside this wrapper's own
    process tree) is sampled every --sample-interval seconds (default 120) and
-   once after the command exits. Each sample costs ~2.5 s of one core.
+   once after the command exits. --sampler powershell (default) spawns PowerShell per
+   sample (~2.5 s of one core); --sampler ctypes (tools/bench/load_sampler.py) reads the
+   same numbers through GetSystemTimes / Toolhelp in a few milliseconds.
 3. Any sample above the machine's limit makes the run's numbers INVALID: the
    record says so, DIR/NAME.LOAD_INVALID is written, and the wrapper exits 6.
    A clean run returns the command's own exit code.
 Records: DIR/NAME.md and DIR/NAME.json (machine facts, checks before, load
-samples during, the command, its exit code, NVIDIA state before / after).
+samples during, the command, its exit code, NVIDIA state before / after and the
+"P6 thermal (after run)" row, check_after).
+The after-run NVIDIA reading is taken right after the command exits, before the
+end load sample. The GPU may already be idle by then: an idle reading does not
+judge the SW power cap bit, and the P6 (after run) row says "not judged" for it.
+Other slowdown bits still WARN.
 Marker files exist so a caller can detect a FAIL even when an exit code is lost
 (cmd /c without call).
 
@@ -46,6 +54,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import load_sampler  # noqa: E402  (same folder; stdlib only)
 import preflight  # noqa: E402  (same folder; stdlib only)
 
 EXIT_PREFLIGHT_FAIL = 4
@@ -91,6 +100,9 @@ def write_record(path_md, path_json, data):
         lines += ["", f"NVIDIA after the run: {nv_a['pstate']} {nv_a['temp_c']} C {nv_a['clock_mhz']} of "
                       f"{nv_a['clock_max_mhz']}, reasons {nv_a['event_reasons']}"
                       + (f" -- slowdown: {', '.join(nv_a['slowdown'])}" if nv_a.get("slowdown") else "")]
+    if data.get("check_after"):
+        cid, st, msg = data["check_after"]
+        lines += ["", "| Check | Status | Detail |", "|---|---|---|", f"| {cid} | {st} | {msg} |"]
     path_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
     path_json.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
@@ -108,6 +120,8 @@ def main(argv=None):
     ap.add_argument("--expect-gpu", metavar="TEXT")
     ap.add_argument("--max-cpu-load", type=float, default=None)
     ap.add_argument("--sample-interval", type=float, default=120.0)
+    ap.add_argument("--sampler", choices=("powershell", "ctypes"), default="powershell",
+                    help="foreign-load sampler: powershell (preflight.py) or ctypes (load_sampler.py)")
     ap.add_argument("--allow-preflight-fail", action="store_true")
     ap.add_argument("--record-only", action="store_true")
     ap.add_argument("--enforce", action="store_true", help="with --playground: gate instead of record-only")
@@ -150,7 +164,8 @@ def main(argv=None):
                                   max_cpu_load=args.max_cpu_load)
     limit = preflight.load_limit(facts, machines, args.max_cpu_load)
     data = {"command": command, "started_utc": _utc(), "record_only": record_only, "load_limit_pct": limit,
-            "facts_before": facts, "checks_before": checks, "status": "RUNNING", "exit": None}
+            "load_sampler": args.sampler, "facts_before": facts, "checks_before": checks,
+            "status": "RUNNING", "exit": None}
     pre_failed = [c for c, s, _ in checks if s == "FAIL"]
     print(preflight.markdown(facts, checks, title="Before the run"), end="")
 
@@ -162,16 +177,23 @@ def main(argv=None):
             print(f"PREFLIGHT FAIL: {', '.join(pre_failed)} -- nothing launched; record {md}", file=sys.stderr)
             return EXIT_PREFLIGHT_FAIL
 
-    monitor = preflight.LoadMonitor([os.getpid()], args.sample_interval).start()
+    if args.sampler == "ctypes":
+        monitor = load_sampler.LoadMonitor([os.getpid()], args.sample_interval, load_sampler.sample_load).start()
+    else:
+        monitor = preflight.LoadMonitor([os.getpid()], args.sample_interval).start()
     try:
         rc = subprocess.call(command)
     except OSError as e:
         print(f"run_measured: cannot launch {command[0]}: {e}", file=sys.stderr)
         rc = 3
+    # NVIDIA state read right after the command exits, BEFORE the end load sample
+    # (monitor.stop() takes ~2.5 s more); the GPU may already be idle by then.
+    nv_after = preflight.nvidia_state()
     samples = monitor.stop()
     during = preflight.check_during(samples, limit)
     data.update(ended_utc=_utc(), duration_s=monitor.duration_s, command_exit=rc, samples=samples,
-                sample_errors=monitor.errors, check_during=during, nvidia_after=preflight.nvidia_state())
+                sample_errors=monitor.errors, check_during=during, nvidia_after=nv_after,
+                check_after=list(preflight.check_after_run(nv_after)))
 
     invalid = during[1] == "FAIL"
     if invalid:
