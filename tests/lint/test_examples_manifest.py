@@ -11,7 +11,7 @@ row. This lint is the independent half of that contract -- it reads the
     manifest (build/examples/examples_manifest.json)
         <-> executables on disk (build/examples/**)
         <-> CTests actually registered (build/CTestTestfile.cmake)
-        <-> scripts/dashboard.html (the manifest-driven dashboard)
+        <-> scripts/dashboard/dashboard.html (the manifest-driven dashboard)
         <-> build/examples/README.txt (the old-flat-path -> new-path map)
 
 Usage:
@@ -386,7 +386,7 @@ def check_dashboard(lint: Lint, source: Path, rows: list[dict]) -> None:
     and counts from the manifest, because there is nowhere else for them to come
     from.
     """
-    dashboard = source / "scripts" / "dashboard.html"
+    dashboard = source / "scripts" / "dashboard" / "dashboard.html"
     if not dashboard.is_file():
         lint.skip("dashboard_is_manifest_driven", f"{dashboard} not found")
         return

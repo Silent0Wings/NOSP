@@ -4,9 +4,10 @@
 //
 // House CHECK harness (pattern: tests/spatial/test_baseline_static_partitioner.cpp
 // — own main(), g_checks/g_failures, process-wide operator new counter,
-// fixed-seed mt19937, frusta synthesized locally and handed BYTE-EQUAL to
-// every index under test). No GoogleTest, no raylib/raymath FUNCTION calls —
-// POD types (Vector3 / BoundingBox) only.
+// fixed-seed mt19937, frusta built once by the shared
+// nosp::render::MakeFrustumFromCamera and handed BYTE-EQUAL to every index
+// under test). No GoogleTest; besides that shared extractor, only POD raylib
+// types (Vector3 / BoundingBox) are used.
 //
 // Backends under test:
 //   * BruteForceIndex (src/spatial/BruteForceIndex.cpp) — the real
@@ -16,6 +17,7 @@
 //     UniformGridIndex) are still stub placeholders, so the wrapper's
 //     pruning + conservative-recheck payoff is proven against this tree.
 
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/spatial/OrientedTreeWrapper.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
@@ -285,46 +287,21 @@ std::span<const BoundingBox> SpanOf(const std::vector<BoundingBox>& v) {
 }
 
 // ---------------------------------------------------------------------------
-// Frustum-builder helper (copied from the baseline harness's structure — all
-// frusta are synthesized locally; plan §5 of the baseline suite records that
-// no shared frustum extractor exists). Local camera -> 6 planes via
-// Gribb-Hartmann with an identity projection; normals point INWARD, matching
-// Frustum::Intersects' p-vertex convention (reject when the p-vertex signed
-// distance is < 0).
+// Frustum-builder helper: camera -> 6 planes through the shared
+// nosp::render::MakeFrustumFromCamera. Planes are INWARD-facing (left, right,
+// bottom, top, near, far), matching Frustum::Intersects' p-vertex convention
+// (reject when the p-vertex signed distance is < 0).
 // ---------------------------------------------------------------------------
 Frustum BuildViewFrustum(const Vector3& position, const Vector3& target,
                          const Vector3& up, float fovyDeg, float aspect,
                          float nearZ, float farZ) {
-    const Vector3 zAxis = Norm3(Sub3(position, target)); // backward (view -Z)
-    const Vector3 xAxis = Norm3(Cross3(up, zAxis));      // right
-    const Vector3 yAxis = Cross3(zAxis, xAxis);          // up (right-handed)
-
-    const float t  = static_cast<float>(std::tan(
-                        static_cast<double>(fovyDeg) * 0.5 * kPi / 180.0));
-    const float tx = t * aspect;
-    const float ty = t;
-
-    struct Row { float a, b, c, k; };
-    const Row rows[6] = {
-        {  1.0f,  0.0f, -tx, 0.0f       }, // left
-        { -1.0f,  0.0f, -tx, 0.0f       }, // right
-        {  0.0f,  1.0f, -ty, 0.0f       }, // bottom
-        {  0.0f, -1.0f, -ty, 0.0f       }, // top
-        {  0.0f,  0.0f, -1.0f, -nearZ   }, // near
-        {  0.0f,  0.0f,  1.0f,  farZ    }, // far
-    };
-
-    Frustum f{};
-    for (int i = 0; i < 6; ++i) {
-        const Row& r = rows[i];
-        Vector3 nRaw = { r.a * xAxis.x + r.b * yAxis.x + r.c * zAxis.x,
-                         r.a * xAxis.y + r.b * yAxis.y + r.c * zAxis.y,
-                         r.a * xAxis.z + r.b * yAxis.z + r.c * zAxis.z };
-        const float len = std::sqrt(r.a * r.a + r.b * r.b + r.c * r.c);
-        f.planes[i].normal = { nRaw.x / len, nRaw.y / len, nRaw.z / len };
-        f.planes[i].distance = (-Dot3(nRaw, position) + r.k) / len;
-    }
-    return f;
+    Camera3D cam{};
+    cam.position   = position;
+    cam.target     = target;
+    cam.up         = up;
+    cam.fovy       = fovyDeg;
+    cam.projection = CAMERA_PERSPECTIVE;
+    return nosp::render::MakeFrustumFromCamera(cam, aspect, nearZ, farZ);
 }
 
 // --- scene presets ------------------------------------------------------------

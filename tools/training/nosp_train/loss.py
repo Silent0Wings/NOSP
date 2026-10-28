@@ -67,9 +67,12 @@ class HybridMultiTaskLoss(nn.Module):
         candidate cost, identical to the record's `bestCost`). This is the CHOSEN
         training scale: `train_model1.py` uses it by default, and it is the same
         objective `model1.compute_loss` deploys.
-      * "raw": the raw expectation, ~4e4 on the bunny. Kept for reproduction and
-        as this constructor's default, so the parity tests in
-        test_composite_loss.py stay unchanged.
+      * "raw": the raw expectation, ~4e4 on the bunny. Kept for reproduction
+        only; the parity tests that pin it pass cost_scale="raw" explicitly
+        (test_composite_loss.py). This constructor's default is "c_best", the
+        same scale train_model1.py uses (backlog
+        `hybrid-loss-default-scale-ambiguity`; the default is a decision
+        recorded for owner revision).
     Evidence (bunny_dataset_5000, 8 epochs, warmup 5, so alpha = 1/3, 2/3, 1 on
     epochs 6-8; seeds 42 / 1337 / 2024; values at alpha = 1):
       raw:    val loss 39744 / 39839 / 39761 (= alpha * E[C]: the order-1
@@ -95,7 +98,7 @@ class HybridMultiTaskLoss(nn.Module):
         temperature: float = 1.0,
         lambda_depth: float = 1.0,
         lambda_mode: float = 1.0,
-        cost_scale: str = "raw",
+        cost_scale: str = "c_best",
     ) -> None:
         super().__init__()
         if cost_scale not in COST_SCALES:

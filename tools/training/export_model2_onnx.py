@@ -107,7 +107,7 @@ DEPTH_OUTPUT_DIM = 1     # camera-relative view-aligned split position
 # test_model2_lut_export.py pins the three values together.
 VIEW_DEPTH_T_MIN = 0.05
 VIEW_DEPTH_T_MAX = 0.95
-OPSET_VERSION = 14
+OPSET_VERSION = 17
 DUMMY_SEED = 20261003  # deterministic weights for the --dummy reference export
 
 
@@ -373,7 +373,7 @@ class Model2LUTExporter:
                     # deprecates `dynamic_axes`/`do_constant_folding` and saves
                     # external-data sidecars. This module's contract checks are
                     # written against the TorchScript exporter's semantics
-                    # (stable output_names order, inlined weights, opset 14),
+                    # (stable output_names order, inlined weights, opset 17),
                     # so pin that path explicitly.
                     dynamo=False,
                 )

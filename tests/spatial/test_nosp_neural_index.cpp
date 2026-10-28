@@ -1,4 +1,6 @@
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/benchmark/ComparisonHarness.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
 #include "../NoAllocTestHarness.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
@@ -146,6 +148,69 @@ void TestOracleParity() {
             CHECK(matches);
         }
     }
+}
+
+/// Fixed-orbit replay: every camera of a deterministic orbit is pushed through
+/// SetView() before its Query(), exactly as a harness would. For each camera the
+/// NOSPNeuralIndex visible SET must equal BruteForceIndex's, with the view-depth
+/// mode off and on. Non-vacuity: the orbit must see both empty and partial
+/// frusta, so an always-empty or always-full pass cannot pass by accident.
+void TestOrbitReplayParity() {
+    constexpr int kOrbitCount = 64;
+    constexpr float kRadius = 60.0f;
+    constexpr float kHeight = 15.0f;
+    constexpr float kAspect = 16.0f / 9.0f;
+    constexpr float kNear = 0.1f;
+    constexpr float kFar = 500.0f;
+    const float kTwoPi = 6.28318530717959f;
+
+    auto boxes = GenerateRandomScene(300, 2026);
+    BruteForceIndex oracle;
+    oracle.Build(boxes);
+    NOSPNeuralIndex nospIndex;
+    nospIndex.Build(boxes);
+
+    std::vector<std::size_t> oracleVisible;
+    std::vector<std::size_t> nospVisible;
+    oracleVisible.reserve(boxes.size());
+    nospVisible.reserve(boxes.size());
+
+    bool sawPartial = false;
+
+    for (int mode = 0; mode < 2; ++mode) {
+        nospIndex.SetViewDepthEnabled(mode == 1);
+        nospIndex.SetViewDepthT(0.5f);
+
+        for (int i = 0; i < kOrbitCount; ++i) {
+            const float angle = kTwoPi * static_cast<float>(i) / static_cast<float>(kOrbitCount);
+            const Camera3D cam = OrbitCamera(angle, kRadius, kHeight);
+
+            // Through the harness hook (dynamic_cast to IViewDependent), as a
+            // comparison harness would call it before the timed Query.
+            nosp::benchmark::PrepareBackendForView(nospIndex, cam);
+            CHECK(std::isfinite(nospIndex.GetLastRepartitionUs()));
+            CHECK(nospIndex.GetLastRepartitionUs() >= 0.0);
+
+            const nosp::spatial::Frustum frustum =
+                nosp::render::MakeFrustumFromCamera(cam, kAspect, kNear, kFar);
+
+            oracleVisible.clear();
+            nospVisible.clear();
+            oracle.Query(frustum, oracleVisible);
+            nospIndex.Query(frustum, nospVisible);
+
+            if (!oracleVisible.empty() && oracleVisible.size() < boxes.size()) sawPartial = true;
+
+            const bool exact = SameSet(nospVisible, oracleVisible);
+            if (!exact) {
+                std::fprintf(stderr, "orbit parity failure: mode=%s camera=%d oracle=%zu index=%zu\n",
+                             (mode == 1) ? "depth" : "axis", i, oracleVisible.size(), nospVisible.size());
+            }
+            CHECK(exact);
+        }
+    }
+
+    CHECK(sawPartial);
 }
 
 void TestIViewDependentInterface() {
@@ -793,6 +858,7 @@ int main() {
     std::printf("Running nosp neural index unit tests...\n");
 
     TestOracleParity();
+    TestOrbitReplayParity();
     TestIViewDependentInterface();
     TestSubvolumeRejection();
     TestDynamicUpdate();

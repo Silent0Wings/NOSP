@@ -672,6 +672,10 @@ void HeadroomAuditModel::Narrate(NarrationSink& out) const {
     // The running numbers belong to the views level only (the shells level
     // used to print them as zeros).
     if (level_ == kLevelPerView) {
+        // What the audit can and cannot show: only the 153 root axis cuts of each
+        // view (the dataset costVector), not view-depth, other families or deeper cuts.
+        out.Field("claim", "a network can at best pick each view's cheapest axis plane "
+                           "(153 X/Y/Z cuts, oracle)");
         out.FieldF("views", "%zu / %zu", viewsApplied_, records_.size());
         out.FieldF("oracle mean", "%s", FormatDouble(RunningOracleMean(), 6).c_str());
         out.FieldF("best constant mean", "%s", FormatDouble(RunningBestConstantMean(), 6).c_str());

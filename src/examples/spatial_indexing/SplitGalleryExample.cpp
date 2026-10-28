@@ -381,6 +381,7 @@ private:
             DrawText(familyLines_.cells[r][3].data(), static_cast<int>(g.colX[3]), ty, 13, savingColor);
             DrawText(familyLines_.cells[r][4].data(), static_cast<int>(g.colX[4]), ty, 13, text);
             DrawText(familyLines_.cells[r][5].data(), static_cast<int>(g.colX[5]), ty, 13, text);
+            DrawText(familyLines_.cells[r][6].data(), static_cast<int>(g.colX[6]), ty, 13, text);
         }
 
         const Color winColor = (winner < kFamilyColors.size()) ? kFamilyColors[winner] : text;
@@ -411,12 +412,12 @@ private:
         familyLines_.title = FitFirst({ raw, shortRaw }, 14, g.textW, std::span<char>(titleBuf_));
         familyLines_.legend = FitFirst({ "bars = this camera: best plane vs the SAH tree", "bars: best plane vs SAH tree" },
                                        12, g.textW, std::span<char>(legendBuf_));
-        std::snprintf(raw, sizeof(raw), "wins, avg = cameras 1..%zu; colours = planes in 3D", cam);
-        std::snprintf(shortRaw, sizeof(shortRaw), "wins/avg: cameras 1..%zu; colour = 3D plane", cam);
+        std::snprintf(raw, sizeof(raw), "wins, ties, avg = cameras 1..%zu; colours = planes in 3D", cam);
+        std::snprintf(shortRaw, sizeof(shortRaw), "wins/ties/avg: cameras 1..%zu; colour = 3D plane", cam);
         familyLines_.legend2 = FitFirst({ raw, shortRaw }, 12, g.textW, std::span<char>(legend2Buf_));
 
         static constexpr std::array<const char*, kSplitGalleryFamilyColumns> kHeader = {
-            "", "family", "dearer | cheaper", "saving", "wins", "avg"
+            "", "family", "dearer | cheaper", "saving", "wins", "tie", "avg"
         };
         for (std::size_t c = 0; c < kSplitGalleryFamilyColumns; ++c) {
             familyLines_.header[c] =
@@ -439,8 +440,11 @@ private:
             cells[3] = FitText(raw, 13, g.colW[3], std::span<char>(cellBufs_[r][3]));
             std::snprintf(raw, sizeof(raw), "%zu", sb.wins[r]);
             cells[4] = FitText(raw, 13, g.colW[4], std::span<char>(cellBufs_[r][4]));
-            std::snprintf(raw, sizeof(raw), "%+.2f%%", sb.meanSavingPct[r]);
+            // Cameras where this family shares the cheapest cost (no win).
+            std::snprintf(raw, sizeof(raw), "%zu", sb.ties[r]);
             cells[5] = FitText(raw, 13, g.colW[5], std::span<char>(cellBufs_[r][5]));
+            std::snprintf(raw, sizeof(raw), "%+.1f%%", sb.meanSavingPct[r]);
+            cells[6] = FitText(raw, 13, g.colW[6], std::span<char>(cellBufs_[r][6]));
         }
 
         // This camera's winner, in words (a tie is named, not hidden).
@@ -483,20 +487,26 @@ private:
             familyLines_.conclusion = {};
             familyLines_.conclusion2 = {};
         } else {
-            char ties[32] = "";
-            if (sb.tiedCameras > 0) {
-                std::snprintf(ties, sizeof(ties), " (%zu tie%s)", sb.tiedCameras, sb.tiedCameras == 1 ? "" : "s");
-            }
             // The result belongs to THIS mesh and these cameras only: the line
             // names the mesh instead of claiming a general verdict.
             std::string_view mesh = model_->MeshFile();
             mesh = mesh.substr(0, mesh.find('.'));
             const int meshLen = static_cast<int>(std::min<std::size_t>(mesh.size(), 40));
-            std::snprintf(raw, sizeof(raw), "%s %.*s: %s cheapest on %zu of %zu cameras%s",
-                          last ? "on" : "so far on", meshLen, mesh.data(), tiles[lead].name.c_str(), sb.wins[lead],
-                          sb.cameras, ties);
-            std::snprintf(shortRaw, sizeof(shortRaw), "%.*s: %s best on %zu/%zu", meshLen, mesh.data(),
-                          tiles[lead].name.c_str(), sb.wins[lead], sb.cameras);
+            const char* when = last ? "on" : "so far on";
+            if (sb.tiedCameras == sb.cameras) {
+                // Every camera is a tie: no family is the cheapest alone, so the
+                // line names no winner and no lead.
+                std::snprintf(raw, sizeof(raw), "%s %.*s: all %zu cameras tie, no family cheapest alone", when,
+                              meshLen, mesh.data(), sb.cameras);
+                std::snprintf(shortRaw, sizeof(shortRaw), "%.*s: all %zu cameras tie", meshLen, mesh.data(),
+                              sb.cameras);
+            } else {
+                std::snprintf(raw, sizeof(raw), "%s %.*s: %s cheapest on %zu of %zu cameras (%zu tied)", when,
+                              meshLen, mesh.data(), tiles[lead].name.c_str(), sb.wins[lead], sb.cameras,
+                              sb.tiedCameras);
+                std::snprintf(shortRaw, sizeof(shortRaw), "%.*s: %s best on %zu/%zu (%zu tied)", meshLen,
+                              mesh.data(), tiles[lead].name.c_str(), sb.wins[lead], sb.cameras, sb.tiedCameras);
+            }
             familyLines_.conclusion = FitFirst({ raw, shortRaw }, 13, g.textW, std::span<char>(conclusionBuf_));
             if (next < tiles.size()) {
                 std::snprintf(raw, sizeof(raw), "best avg: %s %+.2f%%, 2nd %s %+.2f%%",

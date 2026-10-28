@@ -14,6 +14,7 @@
 #include "nosp/render/example/ExampleShell.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <vector>
 #include <cstring>
@@ -140,7 +141,7 @@ int main() {
     CHECK(maxElevation > 45.0f);
 
     // --- level 1 "families": every camera has 5 tiles; the scoreboard over all
-    // 16 cameras counts each camera's winner once --------------------------------
+    // 16 cameras counts each camera's winner once, or a tie once (no win) -------
     player.SetLevel(SplitGalleryModel::kLevelFamilies);
     player.SeekTo(SplitGalleryModel::kPoseCount - 1);
     CHECK(model.TileCount() == 5);
@@ -149,21 +150,31 @@ int main() {
         std::size_t wins = 0;
         for (const std::size_t w : sb.wins) wins += w;
         CHECK(sb.cameras == SplitGalleryModel::kPoseCount);
-        CHECK(wins == SplitGalleryModel::kPoseCount);
-        // The tie count, recounted from each camera's ranked tiles.
+        // A tied camera is no family's win: wins + tied cameras covers every camera.
+        CHECK(wins + sb.tiedCameras == SplitGalleryModel::kPoseCount);
+        // The tie count, and each family's tie column, recounted from each
+        // camera's ranked tiles (a tie: the two cheapest valid costs are equal).
         std::size_t ties = 0;
+        std::array<std::size_t, 5> tiesPerFamily{};
         for (std::size_t k = 0; k < SplitGalleryModel::kPoseCount; ++k) {
             player.SeekTo(k);
             const auto rank = model.TileRanking();
             const auto tiles = model.Tiles();
-            if (rank.size() > 1 && tiles[rank[1]].valid && tiles[rank[1]].cost == tiles[rank[0]].cost) ++ties;
+            if (rank.size() > 1 && tiles[rank[1]].valid && tiles[rank[1]].cost == tiles[rank[0]].cost) {
+                ++ties;
+                for (std::size_t i = 0; i < 5; ++i) {
+                    if (tiles[i].valid && tiles[i].cost == tiles[rank[0]].cost) ++tiesPerFamily[i];
+                }
+            }
         }
         player.SeekTo(SplitGalleryModel::kPoseCount - 1);
         CHECK(model.Scoreboard().tiedCameras == ties);
+        for (std::size_t i = 0; i < 5; ++i) CHECK(sb.ties[i] == tiesPerFamily[i]);
         std::printf("E07 scoreboard over %zu cameras (%zu tied):", sb.cameras, sb.tiedCameras);
         for (std::size_t i = 0; i < 5; ++i) {
-            std::printf("  %s %zu wins / mean %.2f%%", SplitGalleryModel::FamilyDescription(static_cast<std::uint16_t>(i)),
-                        sb.wins[i], sb.meanSavingPct[i]);
+            std::printf("  %s %zu wins / %zu ties / mean %.2f%%",
+                        SplitGalleryModel::FamilyDescription(static_cast<std::uint16_t>(i)),
+                        sb.wins[i], sb.ties[i], sb.meanSavingPct[i]);
         }
         std::printf("\n");
     }

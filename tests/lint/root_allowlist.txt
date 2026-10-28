@@ -1,0 +1,36 @@
+# Repository-root allowlist for tests/lint/test_root_hygiene.py
+# (root-directory-hygiene-cleanup: verify-root-sanctioned-files).
+# One top-level name per line; a new root entry must be added here on purpose.
+
+# Canonical root files
+.gitignore
+CMakeLists.txt
+CMakePresets.json
+README.md
+REFERENCES.md
+DEPENDENCIES.md
+
+# Sanctioned directories (.agents/AGENTS.md "Directory Roles & Boundaries")
+.agents
+.github
+.ignore
+assets
+build-variants      # only build-variants/README.md is tracked; trees under it are ignored
+cmake
+external
+include
+playground
+scripts
+src
+tests
+tools
+
+# Present before this lint, not named by AGENTS.md (owner decision pending:
+# keep and document, or move under .ignore/ / doc/)
+.dsh
+PDF
+audits
+doc
+knowledge-graph.md
+notebooks
+Testing             # CTest scratch (Temporary/LastTest.log, CTestCostData.txt) committed by mistake; owner: git rm --cached -r Testing

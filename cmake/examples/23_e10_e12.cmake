@@ -66,6 +66,10 @@ set(_nosp_ex_e12_modules
     src/spatial/UniformGridIndex.cpp
     src/spatial/OctreeIndex.cpp
     src/spatial/BVHIndex.cpp
+    # nosp-neural-index harness registration (2026-10-28): the fifth backend.
+    src/spatial/NOSPNeuralIndex.cpp
+    src/spatial/ViewAlignedSplitter.cpp
+    src/spatial/MeshSplitter.cpp
     src/camera/OrbitRig.cpp
 )
 
@@ -107,7 +111,7 @@ if(EXISTS "${_nosp_ex_e10_view}" AND EXISTS "${_nosp_ex_e10_model}")
         ORDER 1000
         TITLE "Inference & Rebuild Runtime Loop"
         SUMMARY "Per-frame runtime loop over a scripted camera path: the real DynamicPartitionController refit gate, the real PredictionCache bookkeeping, the real SAH rebuild and its real traversal cost on real rays. The bound Model 1 ONNX has not landed, so the ONNX outputs, the stabilizer decision and the neural forced-root tree are reported as 'unavailable: runtime-inference-replay-runner' and never fabricated."
-        KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+        KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
         SOURCES
             src/examples/neural_runtime/InferenceRebuildExample.cpp
             src/render/example/models/InferenceRebuildModel.cpp
@@ -133,7 +137,7 @@ if(EXISTS "${_nosp_ex_e11_view}" AND EXISTS "${_nosp_ex_e11_model}")
         ORDER 1100
         TITLE "Culling Stand-in: per-triangle AABBs (instances unavailable)"
         SUMMARY "STAND-IN: placed bunny instances are unavailable (test-scene-generator), so this culls ONE AABB PER BUNNY TRIANGLE instead. Frustum culling of that mesh-derived set driven through NOSPNeuralIndex's two real sub-volume partitions -- dominant axis and view-aligned depth -- with the per-sub-volume AABB test and the counts. The visible set is compared with the real BruteForceIndex oracle for every view, and 0 mismatches is enforced. Deterministic multi-instance scenes and a real predictor have not landed, so they are reported as 'unavailable: test-scene-generator' and 'unavailable: neural-index-real-predictor'."
-        KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+        KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
         SOURCES
             src/examples/spatial_indexing/InstanceCullingExample.cpp
             src/render/example/models/InstanceCullingModel.cpp
@@ -158,8 +162,8 @@ if(EXISTS "${_nosp_ex_e12_view}" AND EXISTS "${_nosp_ex_e12_model}")
         EXAMPLE_ID "E12"
         ORDER 1200
         TITLE "Backend Comparison (identical views, oracle parity)"
-        SUMMARY "STAND-IN object set: one AABB per bunny triangle (placed instances unavailable: test-scene-generator). The same shared view set pushed through BruteForceIndex, UniformGridIndex, OctreeIndex and BVHIndex, with per-backend visible counts, memory, live query latency and oracle-parity results. One Frustum per view is fed unchanged to every backend, and every backend must return exactly the BruteForceIndex visible set. The comparison-harness scenario catalogue has not landed, so it is reported as 'unavailable: comparison-harness'."
-        KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+        SUMMARY "STAND-IN object set: one AABB per bunny triangle (placed instances unavailable: test-scene-generator). The same shared view set pushed through BruteForceIndex, UniformGridIndex, OctreeIndex, BVHIndex and NOSPNeuralIndex (view-dependent: repartitioned per view by SetView, outside the timed query), with per-backend visible counts, memory, live query latency and oracle-parity results. One Frustum per view is fed unchanged to every backend, and every backend must return exactly the BruteForceIndex visible set. The comparison-harness scenario catalogue has not landed, so it is reported as 'unavailable: comparison-harness'."
+        KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
         SYSTEM_INCLUDE_DIRS
             ${CMAKE_CURRENT_SOURCE_DIR}/external/Octree/include
             ${CMAKE_CURRENT_SOURCE_DIR}/external/sparse_spatial_hash/include

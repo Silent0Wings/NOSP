@@ -738,7 +738,8 @@ inline std::size_t ForcedBuildTraverseOverlayRects(const ForcedBuildTraverseLine
 //   * a results line (rays | SAH | valid planes | record);
 //   * the DATASET TABLE: a header and one row per pose, filled in as each
 //     record is written -- columns # | camera | SAH | best plane | best |
-//     saving | file;
+//     saving | depth | file (depth: does the view-depth family beat the axis
+//     plane for this camera: dep / axi / tie / n/a);
 //   * two proof lines in plain words (records identical to the collector's
 //     file; dataset checksum complete and matching).
 // Each table row is declared as ONE child box of the panel; the view draws the
@@ -746,11 +747,13 @@ inline std::size_t ForcedBuildTraverseOverlayRects(const ForcedBuildTraverseLine
 // column), so the declaration stays small (14 rects).
 
 inline constexpr std::size_t kCollectionLoopTableRows = 8;
-inline constexpr std::size_t kCollectionLoopColumns = 7;
+inline constexpr std::size_t kCollectionLoopColumns = 8;
 /// Column widths in characters at font 13 (10 px/char upper bound):
-/// # | camera | SAH | best plane | best | saving | file.
+/// # | camera | SAH | best plane | best | saving | depth | file. The camera cell
+/// is "az/el" as "120/-70" (7 chars). The depth cell is a 3-char code: dep
+/// (view-depth beats the axis plane), axi (axis is cheaper), tie, n/a.
 inline constexpr std::array<int, kCollectionLoopColumns> kCollectionLoopColumnChars = {
-    3, 14, 7, 13, 7, 7, 6
+    3, 13, 7, 13, 7, 7, 6, 6
 };
 
 /// The text of one E06 frame, every line and cell ALREADY fitted.
@@ -859,7 +862,8 @@ inline std::size_t CollectionLoopOverlayRects(const CollectionLoopLines& lines,
 //   * the FAMILY TABLE: a header and one row per family -- colour swatch (the
 //     same colour as that family's plane in the 3D view) | family | a bar of
 //     this camera's saving vs the SAH tree (zero line in the middle: right =
-//     cheaper, left = dearer) | saving | wins so far | average saving so far;
+//     cheaper, left = dearer) | saving | wins so far | ties so far | average
+//     saving so far;
 //   * the winner of this camera in one sentence, and the running conclusion
 //     (on the last camera: the verdict over all 16).
 // Each table row is ONE child box of the panel; the view draws the cells
@@ -875,20 +879,23 @@ inline std::size_t CollectionLoopOverlayRects(const CollectionLoopLines& lines,
 // between rows -- and the title keeps the top 17 px (+4 .. +21) to itself.
 
 inline constexpr std::size_t kSplitGalleryFamilyRows = 5;
-/// Family-table columns: swatch | family | bar | saving | wins | avg.
-inline constexpr std::size_t kSplitGalleryFamilyColumns = 6;
+/// Family-table columns: swatch | family | bar | saving | wins | ties | avg.
+inline constexpr std::size_t kSplitGalleryFamilyColumns = 7;
 inline constexpr std::size_t kSplitGalleryBarColumn = 2;
 /// Natural column widths in px (text at font 13, 10 px/char upper bound):
-/// "free_oriented" = 130, "-12.34%" = 70, "16" in a 40 px column. The bar
-/// column takes what is left of the panel, at least `kSplitGalleryMinBarW`;
-/// when even that does not fit, the text columns shrink together (their text
-/// is fitted to the shrunk width, never drawn past it). The fixed columns sum
-/// to 328 px, so with the 60 px bar the table needs 388 px -- exactly the text
-/// width at 960x540, the narrowest window: every family name fits there.
+/// "free_oriented" = 130, saving "-12.34%" = 70, avg "+12.3%" = 60 (one decimal:
+/// the avg cell is "%+.1f%%"), "16" and the "wins" header in a 40 px column,
+/// the "tie" column 30 px, the swatch 14 px (it draws 12 px).
+/// The bar column takes what is left of the panel, at least
+/// `kSplitGalleryMinBarW`; when even that does not fit, the text columns shrink
+/// together (their text is fitted to the shrunk width, never drawn past it).
+/// The fixed columns sum to 344 px, so with the 40 px bar the table needs 384
+/// px -- within the text width at 960x540, the narrowest window (388 px): every
+/// family name fits there, and the bar is 44 px wide at that size.
 inline constexpr std::array<float, kSplitGalleryFamilyColumns> kSplitGalleryFamilyColumnW = {
-    18.0f, 130.0f, 0.0f, 70.0f, 40.0f, 70.0f
+    14.0f, 130.0f, 0.0f, 70.0f, 40.0f, 30.0f, 60.0f
 };
-inline constexpr float kSplitGalleryMinBarW = 60.0f;
+inline constexpr float kSplitGalleryMinBarW = 40.0f;
 inline constexpr float kSplitGalleryNaturalBarW = 220.0f;
 
 /// The text of one level-1 frame, every line and cell ALREADY fitted (the bar
@@ -1538,14 +1545,14 @@ inline constexpr std::size_t kCompareBackendsColumnCount = 5;
 /// Text columns per row (backend / visible / mismatches); the last two
 /// columns ("memory" / "mean query") hold bars, not text cells.
 inline constexpr std::size_t kCompareBackendsTextColumnCount = 3;
-inline constexpr std::size_t kCompareBackendsRowCount = 4;
+inline constexpr std::size_t kCompareBackendsRowCount = 5;
 inline constexpr int kCompareBackendsFontSize = 13;
 inline constexpr float kCompareBackendsRowHeight = 22.0f;
 inline constexpr float kCompareBackendsColGap = 10.0f;
 inline constexpr float kCompareBackendsBarHeight = 11.0f;
 /// Height of the fixed table band (the panel's own extent; the content is
-/// 152 px of it: 22 header + 4 x 22 rows + 42 footer).
-inline constexpr float kCompareBackendsTableHeight = 160.0f;
+/// 174 px of it: 22 header + 5 x 22 rows + 42 footer).
+inline constexpr float kCompareBackendsTableHeight = 174.0f;
 /// Font of the two summary lines below the rows.
 inline constexpr int kCompareBackendsSummaryFontSize = 14;
 
@@ -1568,6 +1575,7 @@ inline constexpr std::string_view
         { "e12.cell.r1.backend", "e12.cell.r1.visible", "e12.cell.r1.mismatches" },
         { "e12.cell.r2.backend", "e12.cell.r2.visible", "e12.cell.r2.mismatches" },
         { "e12.cell.r3.backend", "e12.cell.r3.visible", "e12.cell.r3.mismatches" },
+        { "e12.cell.r4.backend", "e12.cell.r4.visible", "e12.cell.r4.mismatches" },
     };
 /// One name per cell LINE: the measured text drawn inside the cell band above,
 /// which is the rect the containment check holds to the band's own column.
@@ -1586,12 +1594,15 @@ inline constexpr std::string_view
           "e12.cell-text.r2.mismatches" },
         { "e12.cell-text.r3.backend", "e12.cell-text.r3.visible",
           "e12.cell-text.r3.mismatches" },
+        { "e12.cell-text.r4.backend", "e12.cell-text.r4.visible",
+          "e12.cell-text.r4.mismatches" },
     };
 inline constexpr std::string_view kCompareBackendsBarNames[kCompareBackendsRowCount][2] = {
     { "e12.bar.r0.memory", "e12.bar.r0.latency" },
     { "e12.bar.r1.memory", "e12.bar.r1.latency" },
     { "e12.bar.r2.memory", "e12.bar.r2.latency" },
     { "e12.bar.r3.memory", "e12.bar.r3.latency" },
+    { "e12.bar.r4.memory", "e12.bar.r4.latency" },
 };
 
 /// One backend row's table data, passed as primitives so this header needs no
@@ -1623,7 +1634,7 @@ struct CompareBackendsLines {
 /// and its 2 lines, and the badge box and its line.
 inline constexpr std::size_t kCompareBackendsOverlayMaxRects =
     1 + kCompareBackendsColumnCount + kCompareBackendsRowCount * 8 + 3 + 2;
-/// Capacity of the E12 view's overlay member: its worst case (43) is larger than
+/// Capacity of the E12 view's overlay member: its worst case (51 at 5 rows) is larger than
 /// the shared 32, which dropped the foot, summary, parity and most of row 3.
 inline constexpr std::size_t kCompareBackendsOverlayCapacity = kCompareBackendsOverlayMaxRects;
 
@@ -1751,7 +1762,7 @@ struct CompareBackendsTable {
 /// Declare every E12 overlay rect for the current model state: one rect per
 /// header, cell and bar (from `ComputeCompareBackendsTable`, the same geometry
 /// the view draws from), the summary/parity lines below the rows, and the
-/// unavailable badge in the topBand -- all inside the fixed 160 px table band
+/// unavailable badge in the topBand -- all inside the fixed 174 px table band
 /// the scene column was inset to.
 ///
 /// A cell is declared as the COLUMN BAND the shared layout derived for it -- the
@@ -1824,7 +1835,7 @@ inline std::size_t CompareBackendsOverlayRects(bool badgeShown,
 
     // The two lines below the rows, in a text-only box of their own: 18 px per
     // line (font 14 + 4) with a 2 px gap, so the box is 38 px and the whole
-    // table ends 152 px below the band's top, inside its 160 px.
+    // table ends 174 px below the band's top, inside its 174 px.
     const float footLineH = static_cast<float>(kCompareBackendsSummaryFontSize) + 4.0f;
     const Rect foot = s.box(kFoot, Rect{ table.x, t.rowsEnd + 4.0f, table.w,
                                          2.0f * footLineH + 2.0f });

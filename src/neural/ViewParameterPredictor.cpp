@@ -1,4 +1,5 @@
 #include "nosp/neural/ViewParameterPredictor.hpp"
+#include "nosp/math/Geometry.hpp"
 
 #include <algorithm>
 #include <array>
@@ -24,14 +25,6 @@ namespace {
 
 constexpr int kMaxJacobiSweeps = 8;
 constexpr double kAmbiguousEigenGapRatio = 1e-3;
-
-[[nodiscard]] inline Vector3 BoxCentroid(const BoundingBox& b) noexcept {
-    return {
-        (b.min.x + b.max.x) * 0.5f,
-        (b.min.y + b.max.y) * 0.5f,
-        (b.min.z + b.max.z) * 0.5f
-    };
-}
 
 [[nodiscard]] inline float DotProduct(const Vector3& a, const Vector3& b) noexcept {
     return a.x * b.x + a.y * b.y + a.z * b.z;
@@ -273,7 +266,7 @@ GeometryDescriptors ViewParameterPredictor::ComputeGeometryDescriptors(
         desc.maxBox.y = std::max(desc.maxBox.y, b.max.y);
         desc.maxBox.z = std::max(desc.maxBox.z, b.max.z);
 
-        const Vector3 c = BoxCentroid(b);
+        const Vector3 c = nosp::math::Centroid(b);
         sumX += static_cast<double>(c.x);
         sumY += static_cast<double>(c.y);
         sumZ += static_cast<double>(c.z);
@@ -294,7 +287,7 @@ GeometryDescriptors ViewParameterPredictor::ComputeGeometryDescriptors(
 
     double cov[3][3] = { { 0.0, 0.0, 0.0 }, { 0.0, 0.0, 0.0 }, { 0.0, 0.0, 0.0 } };
     for (const auto& b : boxes) {
-        const Vector3 c = BoxCentroid(b);
+        const Vector3 c = nosp::math::Centroid(b);
         const double dx = static_cast<double>(c.x) - static_cast<double>(desc.centroid.x);
         const double dy = static_cast<double>(c.y) - static_cast<double>(desc.centroid.y);
         const double dz = static_cast<double>(c.z) - static_cast<double>(desc.centroid.z);
@@ -668,7 +661,7 @@ void ViewParameterPredictor::PartitionPrimitives(
     float maxProj = -std::numeric_limits<float>::infinity();
 
     for (const auto& box : primitives) {
-        const Vector3 c = BoxCentroid(box);
+        const Vector3 c = nosp::math::Centroid(box);
         const float proj = DotProduct(split.normal, c);
         minProj = std::min(minProj, proj);
         maxProj = std::max(maxProj, proj);
@@ -680,7 +673,7 @@ void ViewParameterPredictor::PartitionPrimitives(
                                  : minProj;
 
     for (std::size_t i = 0; i < primitives.size(); ++i) {
-        const Vector3 c = BoxCentroid(primitives[i]);
+        const Vector3 c = nosp::math::Centroid(primitives[i]);
         const float proj = DotProduct(split.normal, c);
         if (proj <= splitPlane) {
             leftIndices.push_back(i);
@@ -729,7 +722,7 @@ float ViewParameterPredictor::EvaluateTraversalCost(
     float maxProj = -std::numeric_limits<float>::infinity();
 
     for (const auto& box : primitives) {
-        const Vector3 c = BoxCentroid(box);
+        const Vector3 c = nosp::math::Centroid(box);
         const float proj = DotProduct(split.normal, c);
         minProj = std::min(minProj, proj);
         maxProj = std::max(maxProj, proj);
@@ -748,7 +741,7 @@ float ViewParameterPredictor::EvaluateTraversalCost(
     std::size_t rightPrims = 0;
 
     for (const auto& box : primitives) {
-        const Vector3 c = BoxCentroid(box);
+        const Vector3 c = nosp::math::Centroid(box);
         const float proj = DotProduct(split.normal, c);
         if (proj <= splitPlane) {
             if (!hasLeft) {

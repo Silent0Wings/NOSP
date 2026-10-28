@@ -23,51 +23,60 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
   "report": "10_summary/gate_summary.md",
   "detail": "every seed x split must satisfy meanEta >= 0.85: 0/6 pass; model not cheaper than the best fixed tree",
-  "finished_utc": "2026-10-11T09:55:30+00:00",
+  "finished_utc": "2026-10-28T14:22:03+00:00",
   "provenance": {
     "flow_sha256": "c16d21e9bbd53f192f75284a742ad3cba6d6b7722e82a4ab8182fb26b73728ce",
-    "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
-    "git_commit": "2264ef344393df5824d21ad9dd69464b1e6248c1",
+    "shared_sha256": "71dae4f19f02ac4238d03eed0a863e94c7c82edae6f05c84ddf960b6b8b91eec",
+    "git_commit": "fc335e20d2245d1468ad1e8fa15b2019958a992b",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_datagen.exe",
-        "sha256": "5f4fd416d4c260aff69999853c96b4368acd62e9f43b7036d2fb277047fc41d9",
+        "sha256": "165470c8eda1adc76adba70018ef97d987ff61e54367849a9fe8ec51a61f6f53",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_fixed.nospds",
+        "sha256": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "165470c8eda1adc76adba70018ef97d987ff61e54367849a9fe8ec51a61f6f53",
+        "source": "generated",
         "stage": "dataset"
       },
       {
         "path": "build/bin/nosp_hier_datagen.exe",
-        "sha256": "a3bd3ef2159f73edb531896d145086fdbb0b807d24eabf767e4fbb835ac91b93",
+        "sha256": "b7118777aa58c1615cf967a8a88f54d48c77c54fc68bcd2be8f7dde3b8c25e73",
         "stage": "hier"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "4b93dfd39fb9970fe8c74cee7aa873ebfbf33953e790dae3f0fb4e759b4491ab",
+        "sha256": "815076a965cbf8ea201f5f4d324bb42fc4e40193247df2be90fbf8a221dd2048",
         "stage": "audit"
       },
       {
         "path": "build/bin/nosp_hier_datagen.exe",
-        "sha256": "a3bd3ef2159f73edb531896d145086fdbb0b807d24eabf767e4fbb835ac91b93",
+        "sha256": "b7118777aa58c1615cf967a8a88f54d48c77c54fc68bcd2be8f7dde3b8c25e73",
         "stage": "crosscheck_08"
       },
       {
         "path": "build/bin/nosp_depthplane_datagen.exe",
-        "sha256": "3796f165e2eb84bc338d58b63c8025332a936c51d7743b61dee5258743f21b9a",
+        "sha256": "d872199f41e7bc5aeaeeebe266fc7c8ba37b0f3fdac4a70c800da8248b5884a6",
         "stage": "crosscheck_08"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "4b93dfd39fb9970fe8c74cee7aa873ebfbf33953e790dae3f0fb4e759b4491ab",
+        "sha256": "815076a965cbf8ea201f5f4d324bb42fc4e40193247df2be90fbf8a221dd2048",
         "stage": "crosscheck_08"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "4b93dfd39fb9970fe8c74cee7aa873ebfbf33953e790dae3f0fb4e759b4491ab",
+        "sha256": "815076a965cbf8ea201f5f4d324bb42fc4e40193247df2be90fbf8a221dd2048",
         "stage": "eval"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
-        "sha256": "4b93dfd39fb9970fe8c74cee7aa873ebfbf33953e790dae3f0fb4e759b4491ab",
+        "sha256": "815076a965cbf8ea201f5f4d324bb42fc4e40193247df2be90fbf8a221dd2048",
         "stage": "baselines"
       }
     ],
@@ -75,62 +84,62 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:38:21+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:05:04+00:00"
       },
       {
         "name": "hier",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:46:53+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:13:36+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:47:21+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:14:01+00:00"
       },
       {
         "name": "crosscheck_08",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:51:04+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:17:34+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:51:04+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:17:34+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:51:58+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:18:28+00:00"
       },
       {
         "name": "predict",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:51:59+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:18:28+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:52:06+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:18:35+00:00"
       },
       {
         "name": "baselines",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:55:30+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:22:03+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "5fec34f490a00b05fa8f1e90bba48454fab2741f35d6e9e683bab5b65c86b048",
-        "finished_utc": "2026-10-11T09:55:30+00:00"
+        "code_sha256": "af7ed55d7c5d00ea8c200040cc82a3715465e06b07d44d71a5c894cdf5a7ad34",
+        "finished_utc": "2026-10-28T14:22:03+00:00"
       }
     ],
     "gate_spec": {

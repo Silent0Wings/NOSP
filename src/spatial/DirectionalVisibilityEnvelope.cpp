@@ -1,4 +1,6 @@
 #include "nosp/spatial/DirectionalVisibilityEnvelope.hpp"
+#include "nosp/math/Crc32.hpp"
+#include "nosp/math/Icosphere.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -8,7 +10,6 @@
 #include <initializer_list>
 #include <iterator>
 #include <limits>
-#include <map>
 #include <stdexcept>
 #include <utility>
 
@@ -205,55 +206,7 @@ float EnvelopeUpper(const NodeEnvelope& env, const ShBasis16& basis) noexcept {
 // --- icosphere ----------------------------------------------------------------------
 
 std::vector<Vector3> IcosphereDirections(std::uint32_t level) {
-    const double t = (1.0 + std::sqrt(5.0)) / 2.0;
-    std::vector<std::array<double, 3>> v = {
-        { -1, t, 0 }, { 1, t, 0 }, { -1, -t, 0 }, { 1, -t, 0 },
-        { 0, -1, t }, { 0, 1, t }, { 0, -1, -t }, { 0, 1, -t },
-        { t, 0, -1 }, { t, 0, 1 }, { -t, 0, -1 }, { -t, 0, 1 },
-    };
-    for (auto& p : v) {
-        const double l = std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
-        for (double& c : p) c /= l;
-    }
-    std::vector<std::array<std::uint32_t, 3>> f = {
-        { 0, 11, 5 }, { 0, 5, 1 }, { 0, 1, 7 }, { 0, 7, 10 }, { 0, 10, 11 },
-        { 1, 5, 9 }, { 5, 11, 4 }, { 11, 10, 2 }, { 10, 7, 6 }, { 7, 1, 8 },
-        { 3, 9, 4 }, { 3, 4, 2 }, { 3, 2, 6 }, { 3, 6, 8 }, { 3, 8, 9 },
-        { 4, 9, 5 }, { 2, 4, 11 }, { 6, 2, 10 }, { 8, 6, 7 }, { 9, 8, 1 },
-    };
-    for (std::uint32_t l = 0; l < level; ++l) {
-        std::map<std::pair<std::uint32_t, std::uint32_t>, std::uint32_t> mid;
-        const auto midpoint = [&](std::uint32_t a, std::uint32_t b) {
-            const auto key = std::minmax(a, b);
-            const auto it = mid.find(key);
-            if (it != mid.end()) return it->second;
-            std::array<double, 3> m{ v[a][0] + v[b][0], v[a][1] + v[b][1], v[a][2] + v[b][2] };
-            const double len = std::sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
-            for (double& c : m) c /= len;
-            v.push_back(m);
-            const auto idx = static_cast<std::uint32_t>(v.size() - 1);
-            mid.emplace(key, idx);
-            return idx;
-        };
-        std::vector<std::array<std::uint32_t, 3>> next;
-        next.reserve(f.size() * 4);
-        for (const auto& tri : f) {
-            const std::uint32_t a = midpoint(tri[0], tri[1]);
-            const std::uint32_t b = midpoint(tri[1], tri[2]);
-            const std::uint32_t c = midpoint(tri[2], tri[0]);
-            next.push_back({ tri[0], a, c });
-            next.push_back({ tri[1], b, a });
-            next.push_back({ tri[2], c, b });
-            next.push_back({ a, b, c });
-        }
-        f = std::move(next);
-    }
-    std::vector<Vector3> out;
-    out.reserve(v.size());
-    for (const auto& p : v) {
-        out.push_back({ static_cast<float>(p[0]), static_cast<float>(p[1]), static_cast<float>(p[2]) });
-    }
-    return out;
+    return nosp::math::IcosphereFullSphere(level);
 }
 
 // --- bake ---------------------------------------------------------------------------
@@ -385,12 +338,7 @@ EnvelopeSet BakeEnvelopes(const FlatBVH& unitBvh, std::uint32_t unitCount, const
 // --- file format -------------------------------------------------------------------
 
 std::uint32_t EnvelopeCrc32(std::span<const std::uint8_t> data) noexcept {
-    std::uint32_t crc = 0xFFFFFFFFu;
-    for (const std::uint8_t b : data) {
-        crc ^= b;
-        for (int k = 0; k < 8; ++k) crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
-    }
-    return crc ^ 0xFFFFFFFFu;
+    return ::nosp::math::Crc32(data);
 }
 
 const char* EnvelopeFileErrorName(EnvelopeFileError e) noexcept {

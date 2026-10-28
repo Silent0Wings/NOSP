@@ -42,6 +42,7 @@
 #include <cstdint>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace nosp::render::example {
@@ -144,6 +145,19 @@ public:
     /// The pose's best axis plane (the record's bestAxis/bestT/bestCost), once
     /// this step has reached the candidate scoring; false before that.
     [[nodiscard]] bool PoseBest(std::size_t index, int& axis, float& t, float& cost) const noexcept;
+    /// E06 table `depth` column for one written record: "dep" when the
+    /// view-depth family's best plane saves more vs SAH than the axis plane,
+    /// "axi" when it saves less, "tie" when exactly equal, and "n/a" when the
+    /// record carries no view-depth label (the schema's default values). Three
+    /// characters, because the table's 960 px width fits no more.
+    [[nodiscard]] static std::string_view DepthVerdict(
+        const nosp::spatial::DatasetRecord& rec) noexcept {
+        const bool labelled = rec.viewDepthBestDistance != 0.0f || rec.viewDepthBestT != 0.5f;
+        if (!labelled) return "n/a";
+        if (rec.viewDepthHeadroomPct > rec.headroomPct) return "dep";
+        if (rec.viewDepthHeadroomPct < rec.headroomPct) return "axi";
+        return "tie";
+    }
     [[nodiscard]] std::size_t PoseCandidateCount() const noexcept {
         return nosp::spatial::kCandidateCount;
     }

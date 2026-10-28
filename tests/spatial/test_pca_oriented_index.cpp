@@ -15,6 +15,7 @@
 // only meaningful under byte-identical inputs.
 
 #include "nosp/spatial/PCAOrientedIndex.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
 #include "../NoAllocTestHarness.hpp"
 
@@ -64,28 +65,13 @@ constexpr int kDegenerateFrusta = 64; // smaller sweep for the degenerate scenes
 constexpr int kUpdateCount = 100;     // seeded updates (matches baseline T3)
 constexpr float kPi = 3.14159265358979323846f;
 
-// --- small local math (tests must not call raylib/raymath functions) ---------
-float Dot3(const Vector3& a, const Vector3& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
+// --- small local math (frusta come from the shared extractor; no raymath) ----
 Vector3 Sub3(const Vector3& a, const Vector3& b) {
     return { a.x - b.x, a.y - b.y, a.z - b.z };
 }
 
-Vector3 Cross3(const Vector3& a, const Vector3& b) {
-    return { a.y * b.z - a.z * b.y,
-             a.z * b.x - a.x * b.z,
-             a.x * b.y - a.y * b.x };
-}
-
 float Len3(const Vector3& v) {
     return std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
-Vector3 Norm3(const Vector3& v) {
-    const float len = Len3(v);
-    return { v.x / len, v.y / len, v.z / len };
 }
 
 Vector3 Centroid3(const BoundingBox& b) {
@@ -95,46 +81,20 @@ Vector3 Centroid3(const BoundingBox& b) {
 }
 
 // ---------------------------------------------------------------------------
-// Frustum-builder helper (feeds EVERY other test) — copied approach from the
-// baseline suite: local camera (position/target/up/fovy/aspect/near/far) ->
-// 6 planes via Gribb-Hartmann with an identity projection. The shared
-// Frustum::Intersects rejects a box only when EVERY vertex is negative along
-// a plane normal, i.e. normals must point INWARD; this builder does that.
+// Frustum-builder helper (feeds EVERY other test): camera -> 6 planes through
+// the shared nosp::render::MakeFrustumFromCamera. Planes are inward-facing
+// (left, right, bottom, top, near, far), which Frustum::Intersects requires.
 // ---------------------------------------------------------------------------
 Frustum BuildViewFrustum(const Vector3& position, const Vector3& target,
                          const Vector3& up, float fovyDeg, float aspect,
                          float nearZ, float farZ) {
-    const Vector3 zAxis = Norm3(Sub3(position, target)); // backward (view -Z)
-    const Vector3 xAxis = Norm3(Cross3(up, zAxis));      // right
-    const Vector3 yAxis = Cross3(zAxis, xAxis);          // up (right-handed)
-
-    const float t = static_cast<float>(
-        std::tan(static_cast<double>(fovyDeg) * 0.5 * kPi / 180.0));
-    const float tx = t * aspect;
-    const float ty = t;
-
-    // View-space half-space rows: inside the frustum is a*vx+b*vy+c*vz+k >= 0.
-    struct Row { float a, b, c, k; };
-    const Row rows[6] = {
-        {  1.0f,  0.0f, -tx,     0.0f    }, // left
-        { -1.0f,  0.0f, -tx,     0.0f    }, // right
-        {  0.0f,  1.0f, -ty,     0.0f    }, // bottom
-        {  0.0f, -1.0f, -ty,     0.0f    }, // top
-        {  0.0f,  0.0f, -1.0f,  -nearZ   }, // near
-        {  0.0f,  0.0f,  1.0f,   farZ    }, // far
-    };
-
-    Frustum f{};
-    for (int i = 0; i < 6; ++i) {
-        const Row& r = rows[i];
-        Vector3 nRaw = { r.a * xAxis.x + r.b * yAxis.x + r.c * zAxis.x,
-                         r.a * xAxis.y + r.b * yAxis.y + r.c * zAxis.y,
-                         r.a * xAxis.z + r.b * yAxis.z + r.c * zAxis.z };
-        const float len = std::sqrt(r.a * r.a + r.b * r.b + r.c * r.c);
-        f.planes[i].normal = { nRaw.x / len, nRaw.y / len, nRaw.z / len };
-        f.planes[i].distance = (-Dot3(nRaw, position) + r.k) / len;
-    }
-    return f;
+    Camera3D cam{};
+    cam.position   = position;
+    cam.target     = target;
+    cam.up         = up;
+    cam.fovy       = fovyDeg;
+    cam.projection = CAMERA_PERSPECTIVE;
+    return nosp::render::MakeFrustumFromCamera(cam, aspect, nearZ, farZ);
 }
 
 // --- scene presets (>= 3 required by the task: uniform / diagonal band / clustered)

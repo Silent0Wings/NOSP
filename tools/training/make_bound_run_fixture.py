@@ -13,8 +13,13 @@ m1_dataset_5000 (473/500 held-out correct); its original script is not in the re
 
 Steps, all real code paths, nothing fabricated:
   1. `nosp_datagen` collects a small dataset on the canonical bunny
-     (`<out>/bunny_fixture.nospds` + provenance sidecar). With `--no-datagen`
-     this step is skipped and `--dataset` is trained on instead;
+     (`<out>/bunny_fixture.nospds` + provenance sidecar), 400 views at
+     `--rays 64` by default. With `--no-datagen` this step is skipped and
+     `--dataset` is trained on instead. Why 64 and not 16 (measured
+     2026-10-28): at 16 rays the labels are noisy: tie-aware held-out
+     accuracy 71 % at rays 16 vs 97 % at rays 64 on 2000 views; at 400 views
+     exact accuracy 0.45 -> 0.575. Rays 64 costs only ~3 s more datagen at
+     400 views. `--rays 16` restores the old fixture behaviour;
   2. `nosp_train.train.run` trains Model 1 on it for a few epochs; the run's
      manifest.json records the dataset sha256 (dataset-fingerprint-chain);
   3. the produced run directory is moved to the fixed path `<out>/bound_run`, so
@@ -57,8 +62,12 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True, type=Path)
     # 400 views -> 40 interleaved held-out views on the radar; 12 epochs -> a
     # curve with a visible shape (was 40 / 3: a 3-point curve, no radar).
-    # --views and the 12-epoch default apply only to the datagen step.
+    # 64 rays, not 16: 16-ray labels were noisy (measured 2026-10-28, see the
+    # module docstring). --views, --rays and the 12-epoch default apply only
+    # to the datagen step.
     ap.add_argument("--views", type=int, default=400)
+    ap.add_argument("--rays", type=int, default=64,
+                    help="datagen rays per pixel (default 64; 16 = old fixture behaviour, noisy labels)")
     ap.add_argument("--epochs", type=int, default=None,
                     help="training epochs (datagen default 12; --no-datagen default: config optim.epochs)")
     args = ap.parse_args(argv)
@@ -79,7 +88,7 @@ def main(argv=None) -> int:
             return 2
     else:
         dataset = out / "bunny_fixture.nospds"
-        proc = subprocess.run([str(args.datagen.resolve()), "--views", str(args.views), "--rays", "16",
+        proc = subprocess.run([str(args.datagen.resolve()), "--views", str(args.views), "--rays", str(args.rays),
                                "--threads", "0", "--out", str(dataset)],
                               cwd=str(REPO), capture_output=True, text=True)
         if proc.returncode != 0:

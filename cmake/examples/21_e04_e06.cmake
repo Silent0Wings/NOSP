@@ -80,7 +80,7 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
         CATEGORY "Spatial Indexing"
         TITLE "Candidate Sweep (E04)"
         SUMMARY "Delay-stepped candidate scoring for one orbit pose. The real OptimalSliceEvaluator cost vector grows point by point against the SAH reference line, the production degenerate-split guard flashes on rejection, and every recomputed cost is checked bit-for-bit against bunny_dataset_5000.nospds. split-family-registry is reported unavailable rather than substituted."
-        KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+        KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
         ORDER 400
         EXAMPLE_ID E04
         SOURCES
@@ -99,7 +99,7 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
         CATEGORY "Spatial Indexing"
         TITLE "Forced Build & Traverse (E05)"
         SUMMARY "What a BVH costs a camera, and whether a forced root plane changes it. Level 1: one of E04's 16 poses traced row by row (64x64 rays), each ray coloured by its cost, a heat map of the image, and the sum checked bit-for-bit against the scorer. Level 2: the same rays through the SAH tree vs the tree with the pose's best root plane (E04's winner): three heat maps (SAH | best | difference). Level 3: the pose's costliest ray walked node by node against the production kernel and brute force. Level 4: the forced tree built one depth at a time."
-        KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+        KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
         ORDER 500
         EXAMPLE_ID E05
         SOURCES
@@ -118,7 +118,7 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
         CATEGORY "Data Collection"
         TITLE "Collection Loop (E06)"
         SUMMARY "Delay-stepped per-pose collection loop (rays, SAH baseline, candidates, record) with a running CRC. The live record is rebuilt from the same functions BatchDataCollector uses and must memcmp-equal the record the real collector wrote, with a parity badge per pose in replay mode."
-        KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+        KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
         ORDER 600
         EXAMPLE_ID E06
         SOURCES

@@ -18,6 +18,7 @@
 //   --smoke N  run N frames, then take the clean-exit path and
 //              print "SMOKE OK" to stdout.
 
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
@@ -61,32 +62,6 @@ constexpr Color kDepthColors[6] = {
     { 255, 90, 90, 255 }, { 90, 255, 140, 255 }, { 90, 150, 255, 255 },
     { 255, 220, 80, 255 }, { 200, 120, 255, 255 }, { 120, 255, 220, 255 }
 };
-
-/// View frustum from a raylib perspective camera (inward normals).
-Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float farD) {
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    Frustum fr{};
-    auto setPlane = [&](int i, Vector3 n, float d) {
-        fr.planes[i].normal = n;
-        fr.planes[i].distance = d;
-    };
-    setPlane(0, f,                 -Vector3DotProduct(f, cam.position) - nearD);
-    setPlane(1, Vector3Negate(f),   Vector3DotProduct(f, cam.position) + farD);
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    setPlane(2, nL, -Vector3DotProduct(nL, cam.position));
-    setPlane(3, nR, -Vector3DotProduct(nR, cam.position));
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    setPlane(4, nB, -Vector3DotProduct(nB, cam.position));
-    setPlane(5, nT, -Vector3DotProduct(nT, cam.position));
-    return fr;
-}
 
 using nosp::spatial::Triangle;
 
@@ -375,7 +350,7 @@ int main(int argc, char** argv) {
         }
 
         const float aspect = static_cast<float>(kScreenW) / static_cast<float>(kScreenH);
-        const Frustum fr = FrustumFromCamera(cam, aspect, kNearD, kFarD);
+        const Frustum fr = nosp::render::MakeFrustumFromCamera(cam, aspect, kNearD, kFarD);
 
         std::fill(visibleFlag.begin(), visibleFlag.end(), 0u);
         visible.clear();

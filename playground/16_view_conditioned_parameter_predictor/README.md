@@ -24,5 +24,5 @@
 ```
 run_all.bat          A-to-Z entry point
 scripts/run_flow.py  the flow: dataset -> geometry_features -> train_proposal -> export_onnx -> eval_baselines -> verdict
-reports/             results & five_baseline_report.md
+(outputs)            results & five_baseline_report.md in playground/_output/16_view_conditioned_parameter_predictor/<mode>/ (not in the code folder)
 ```

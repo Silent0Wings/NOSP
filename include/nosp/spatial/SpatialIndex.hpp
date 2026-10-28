@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nosp/Core.hpp"
+#include "nosp/math/Frustum.hpp" // FrustumPlane, Frustum (moved to nosp::math)
 #include <algorithm>
 #include <cstdint>
 #include <memory>
@@ -13,37 +14,9 @@ struct PartitionConfig; // defined in PartitionConfigSchema.hpp (ctors take it b
 struct ExportResult;    // StructureExporters.hpp — read-only structure exports (friends below)
 struct CountedTree;     // CountedTree.hpp
 
-struct FrustumPlane {
-    Vector3 normal;
-    float distance;
-
-    [[nodiscard]] constexpr float SignedDistance(Vector3 point) const noexcept {
-        return (normal.x * point.x + normal.y * point.y + normal.z * point.z) + distance;
-    }
-};
-
-struct Frustum {
-    FrustumPlane planes[6]; // Left, Right, Bottom, Top, Near, Far
-
-    [[nodiscard]] bool Intersects(const BoundingBox& box) const noexcept {
-        for (const auto& plane : planes) {
-            // Compute positive vertex (p-vertex) in direction of plane normal
-            Vector3 p = {
-                (plane.normal.x >= 0.0f) ? box.max.x : box.min.x,
-                (plane.normal.y >= 0.0f) ? box.max.y : box.min.y,
-                (plane.normal.z >= 0.0f) ? box.max.z : box.min.z
-            };
-
-            // Written negated so a NaN distance (a box with a NaN coordinate)
-            // is REJECTED instead of passing every plane: such a box has no
-            // position and is never visible (robust-frustum-coherency).
-            if (!(plane.SignedDistance(p) >= 0.0f)) {
-                return false; // Entirely outside this plane
-            }
-        }
-        return true;
-    }
-};
+// Re-exported so every existing `nosp::spatial::Frustum` spelling still compiles.
+using nosp::math::Frustum;
+using nosp::math::FrustumPlane;
 
 /// Caller-owned query scratch for CONCURRENT queries of one index
 /// (runtime-latency-zero-alloc-bridge `thread-safe-scratch-and-wrap`).

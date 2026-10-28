@@ -93,14 +93,15 @@
 
 #include "../../src/spatial/NeuralIndexDemoScene.hpp"
 #include "nosp/camera/OrbitRig.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
 
 namespace {
 
 using Clock = std::chrono::steady_clock;
 
-// Frustum construction identical to NOSPNeuralIndexDemo.cpp (private copy on
-// purpose: shared headers stay untouched). Inside-frustum = SignedDistance >= 0.
+// Frustum extraction is the shared nosp::render::MakeFrustumFromCamera.
+// Inside-frustum = SignedDistance >= 0.
 constexpr float kAspect = 1280.0f / 720.0f;
 constexpr float kNearD = 0.1f;
 constexpr float kFarD = 1000.0f;
@@ -112,31 +113,6 @@ constexpr std::size_t kCsvReserveBytes = 8u * 1024u * 1024u;
 
 [[nodiscard]] double ToMs(Clock::duration d) {
     return std::chrono::duration<double, std::milli>(d).count();
-}
-
-nosp::spatial::Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float farD) {
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    nosp::spatial::Frustum fr{};
-    auto setPlane = [&](int i, Vector3 n, float d) {
-        fr.planes[i].normal = n;
-        fr.planes[i].distance = d;
-    };
-    setPlane(0, f,                 -Vector3DotProduct(f, cam.position) - nearD);
-    setPlane(1, Vector3Negate(f),   Vector3DotProduct(f, cam.position) + farD);
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    setPlane(2, nL, -Vector3DotProduct(nL, cam.position));
-    setPlane(3, nR, -Vector3DotProduct(nR, cam.position));
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    setPlane(4, nB, -Vector3DotProduct(nB, cam.position));
-    setPlane(5, nT, -Vector3DotProduct(nT, cam.position));
-    return fr;
 }
 
 // --- CLI --------------------------------------------------------------------
@@ -622,7 +598,7 @@ int RunScene(const Options& opt, std::uint64_t instanceCount, const BoundingBox&
     std::vector<nosp::spatial::Frustum> frusta;
     frusta.reserve(poses.size());
     for (const nosp::camera::OrbitPose& pose : poses) {
-        frusta.push_back(FrustumFromCamera(pose.camera, kAspect, kNearD, kFarD));
+        frusta.push_back(nosp::render::MakeFrustumFromCamera(pose.camera, kAspect, kNearD, kFarD));
     }
 
     // Zero-alloc query loop: buffers reserved once, cleared per call.

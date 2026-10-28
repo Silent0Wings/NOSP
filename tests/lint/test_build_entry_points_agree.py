@@ -1,5 +1,5 @@
 """
-Lint test ensuring build entry points (CMakeLists.txt, CMakePresets.json, scripts/build.bat, scripts/build.ps1)
+Lint test ensuring build entry points (CMakeLists.txt, CMakePresets.json, scripts/build/build.bat, scripts/build/build.ps1)
 agree on the intended default for NOSP_BUILD_BENCHMARKS.
 """
 
@@ -30,10 +30,10 @@ def test_cmakelists_option_default_is_on():
 
 
 def test_build_bat_does_not_hardcode_benchmarks_off():
-    bat_file = REPO_ROOT / "scripts" / "build.bat"
-    assert bat_file.is_file(), "scripts/build.bat must exist"
+    bat_file = REPO_ROOT / "scripts" / "build" / "build.bat"
+    assert bat_file.is_file(), "scripts/build/build.bat must exist"
     content = bat_file.read_text(encoding="utf-8")
-    assert "NOSP_BUILD_BENCHMARKS=OFF" not in content, "scripts/build.bat must not hardcode NOSP_BUILD_BENCHMARKS=OFF"
+    assert "NOSP_BUILD_BENCHMARKS=OFF" not in content, "scripts/build/build.bat must not hardcode NOSP_BUILD_BENCHMARKS=OFF"
 
 
 def benchmarks_off_outside_switch(content):
@@ -56,11 +56,11 @@ def benchmarks_off_outside_switch(content):
 
 
 def test_build_ps1_benchmarks_off_only_behind_switch():
-    ps1_file = REPO_ROOT / "scripts" / "build.ps1"
-    assert ps1_file.is_file(), "scripts/build.ps1 must exist"
+    ps1_file = REPO_ROOT / "scripts" / "build" / "build.ps1"
+    assert ps1_file.is_file(), "scripts/build/build.ps1 must exist"
     content = ps1_file.read_text(encoding="utf-8")
     bad = benchmarks_off_outside_switch(content)
-    assert not bad, f"scripts/build.ps1 turns benchmarks OFF outside `if ($NoBenchmarks)` at line(s) {bad}"
+    assert not bad, f"scripts/build/build.ps1 turns benchmarks OFF outside `if ($NoBenchmarks)` at line(s) {bad}"
 
 
 def test_benchmarks_off_check_catches_a_seeded_violation():
@@ -73,10 +73,10 @@ def test_benchmarks_off_check_catches_a_seeded_violation():
 
 
 def build_ps1_switches():
-    """The parameter names declared in scripts/build.ps1's param() block."""
-    content = (REPO_ROOT / "scripts" / "build.ps1").read_text(encoding="utf-8")
+    """The parameter names declared in scripts/build/build.ps1's param() block."""
+    content = (REPO_ROOT / "scripts" / "build" / "build.ps1").read_text(encoding="utf-8")
     block = re.search(r"param\s*\((.*?)\)\s*\n", content, re.S | re.I)
-    assert block is not None, "scripts/build.ps1 has no param() block"
+    assert block is not None, "scripts/build/build.ps1 has no param() block"
     return {name.lower() for name in re.findall(r"\]\s*\$(\w+)", block.group(1))}
 
 
@@ -84,7 +84,7 @@ def find_stale_build_ps1_switches(declared, texts):
     """(file, switch) for every `build.ps1 -Switch` call naming an undeclared switch.
 
     build.ps1 has no [CmdletBinding()], so PowerShell does NOT reject an unknown
-    switch: it lands in $args and is silently ignored. scripts/run_benchmarks.*
+    switch: it lands in $args and is silently ignored. scripts/run/run_benchmarks.*
     passed `-EnableBenchmarks` for that reason long after the switch was renamed
     (found 2026-10-15), working only because ON is the default.
     """
@@ -100,7 +100,7 @@ def find_stale_build_ps1_switches(declared, texts):
 def test_build_ps1_callers_use_declared_switches():
     declared = build_ps1_switches()
     texts = []
-    for pattern in ("scripts/*.bat", "scripts/*.ps1", "playground/**/*.bat", "playground/**/*.ps1"):
+    for pattern in ("scripts/**/*.bat", "scripts/**/*.ps1", "playground/**/*.bat", "playground/**/*.ps1"):
         for path in REPO_ROOT.glob(pattern):
             if path.name == "build.ps1":
                 continue

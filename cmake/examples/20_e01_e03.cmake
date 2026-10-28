@@ -74,7 +74,7 @@ if(TARGET nosp_example_framework
             CATEGORY "Data Collection"
             TITLE "E01 Mesh Asset Load"
             SUMMARY "Stage-by-stage mesh load of the pinned Stanford Bunny: file read, SHA-256 identity against kBunnyAssetSha256, OBJ parse counts, triangle soup, AABB and bounding sphere, each revealed one delay-stepped step at a time and checked live by its own invariants."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 100
             EXAMPLE_ID E01
             SOURCES
@@ -110,7 +110,7 @@ if(TARGET nosp_example_framework
             CATEGORY "Camera & Rig"
             TITLE "E02 Fibonacci Orbit Sampling"
             SUMMARY "The real OrbitRig sampler one step at a time: raw golden-angle poses appearing per pose, the annealed repulsion relaxation per iteration with a growing minimum-spacing graph, and a camera tour of every final pose in order with an inset view through it."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 200
             EXAMPLE_ID E02
             SOURCES
@@ -161,7 +161,7 @@ if(TARGET nosp_example_framework
             CATEGORY "Camera & Rig"
             TITLE "E03 Camera Ray Generation"
             SUMMARY "The M x M camera ray grid from ViewpointMetricProfiler::GenerateRayGrid emitted row by row and ray by ray, with the camera basis, the frustum, green hits versus grey misses and hit-point markers, every revealed ray checked against the brute-force oracle and the BruteForceIndex visible set."
-            KEYS "SPACE pause  N/B step  +/- delay  [/] level  S snapshot  H help  ESC quit"
+            KEYS "SPACE pause  N/B step  + faster / - slower  [/] level  Home replay  End last  TAB panels  S snapshot  F11 fullscreen  H help  ESC quit"
             ORDER 300
             EXAMPLE_ID E03
             SOURCES

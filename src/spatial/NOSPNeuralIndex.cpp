@@ -1,31 +1,14 @@
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/math/Geometry.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <limits>
 
 namespace nosp::spatial {
 
 namespace {
-
-constexpr float kInfinity = std::numeric_limits<float>::infinity();
-
-BoundingBox MakeEmptyBox() noexcept {
-    return BoundingBox{
-        Vector3{ kInfinity, kInfinity, kInfinity },
-        Vector3{ -kInfinity, -kInfinity, -kInfinity }
-    };
-}
-
-void ExpandBox(BoundingBox& box, const BoundingBox& other) noexcept {
-    box.min.x = std::min(box.min.x, other.min.x);
-    box.min.y = std::min(box.min.y, other.min.y);
-    box.min.z = std::min(box.min.z, other.min.z);
-
-    box.max.x = std::max(box.max.x, other.max.x);
-    box.max.y = std::max(box.max.y, other.max.y);
-    box.max.z = std::max(box.max.z, other.max.z);
-}
 
 float GetBoxMinComponent(const BoundingBox& b, int axis) noexcept {
     switch (axis) {
@@ -62,9 +45,9 @@ NOSPNeuralIndex::NOSPNeuralIndex(const PartitionConfig& /*cfg*/)
 void NOSPNeuralIndex::Build(std::span<const BoundingBox> objects) {
     boxes_.assign(objects.begin(), objects.end());
 
-    sceneBounds_ = MakeEmptyBox();
+    sceneBounds_ = nosp::math::EmptyBox();
     for (const auto& box : boxes_) {
-        ExpandBox(sceneBounds_, box);
+        sceneBounds_ = nosp::math::UnionBox(sceneBounds_, box);
     }
     if (boxes_.empty()) {
         sceneBounds_ = BoundingBox{ {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} };
@@ -91,9 +74,9 @@ void NOSPNeuralIndex::Update(std::size_t id, const BoundingBox& bounds) {
     boxes_[id] = bounds;
 
     // Recalculate scene bounds
-    sceneBounds_ = MakeEmptyBox();
+    sceneBounds_ = nosp::math::EmptyBox();
     for (const auto& b : boxes_) {
-        ExpandBox(sceneBounds_, b);
+        sceneBounds_ = nosp::math::UnionBox(sceneBounds_, b);
     }
 
     RecomputeSubVolumes();
@@ -107,6 +90,10 @@ void NOSPNeuralIndex::SetSplit(const SpatialSplit& split) {
 }
 
 void NOSPNeuralIndex::SetView(const Camera3D& camera) {
+    // Repartition cost accounting: one clock pair per SetView, never per object
+    // and never inside Query(). Outside Query(), so no allocation budget applies.
+    const auto repartitionStart = std::chrono::steady_clock::now();
+
     // The view-dependent pose feeds both partitions: the axis-aligned one keeps
     // its dominant-axis heuristic, and the view-depth one needs the full pose.
     viewCamera_ = camera;
@@ -134,6 +121,10 @@ void NOSPNeuralIndex::SetView(const Camera3D& camera) {
 
     RecomputeSubVolumes();
     RecomputeViewDepth();
+
+    const auto repartitionEnd = std::chrono::steady_clock::now();
+    lastRepartitionUs_ =
+        std::chrono::duration<double, std::micro>(repartitionEnd - repartitionStart).count();
 }
 
 void NOSPNeuralIndex::SetViewDepthEnabled(bool enabled) {
@@ -172,8 +163,8 @@ void NOSPNeuralIndex::RecomputeSubVolumes() {
     const float maxVal = GetBoxMaxComponent(sceneBounds_, axis);
     const float splitCoord = minVal + offset * (maxVal - minVal);
 
-    boundsLeft_ = MakeEmptyBox();
-    boundsRight_ = MakeEmptyBox();
+    boundsLeft_ = nosp::math::EmptyBox();
+    boundsRight_ = nosp::math::EmptyBox();
 
     for (std::size_t i = 0; i < boxes_.size(); ++i) {
         const auto& box = boxes_[i];
@@ -182,11 +173,11 @@ void NOSPNeuralIndex::RecomputeSubVolumes() {
 
         if (bMin <= splitCoord) {
             indicesLeft_.push_back(i);
-            ExpandBox(boundsLeft_, box);
+            boundsLeft_ = nosp::math::UnionBox(boundsLeft_, box);
         }
         if (bMax >= splitCoord) {
             indicesRight_.push_back(i);
-            ExpandBox(boundsRight_, box);
+            boundsRight_ = nosp::math::UnionBox(boundsRight_, box);
         }
     }
 
@@ -256,14 +247,14 @@ void NOSPNeuralIndex::RecomputeViewDepth() {
     // oracle's exact set: a frustum that misses a container box misses every
     // box inside it, because the p-vertex plane test rejects a cube only when
     // all of it lies on the negative side.
-    boundsNear_ = MakeEmptyBox();
-    boundsFar_ = MakeEmptyBox();
+    boundsNear_ = nosp::math::EmptyBox();
+    boundsFar_ = nosp::math::EmptyBox();
     for (std::uint32_t i = 0; i < total; ++i) {
         const BoundingBox& box = boxes_[depthIndices_[i]];
         if (i < nearCount) {
-            ExpandBox(boundsNear_, box);
+            boundsNear_ = nosp::math::UnionBox(boundsNear_, box);
         } else {
-            ExpandBox(boundsFar_, box);
+            boundsFar_ = nosp::math::UnionBox(boundsFar_, box);
         }
     }
     if (nearCount == 0) boundsNear_ = ZeroBox();

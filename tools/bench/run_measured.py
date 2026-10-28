@@ -54,7 +54,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import load_sampler  # noqa: E402  (same folder; stdlib only)
 import preflight  # noqa: E402  (same folder; stdlib only)
 
 EXIT_PREFLIGHT_FAIL = 4
@@ -154,9 +153,15 @@ def main(argv=None):
     for stale in (m_pre, m_load):
         stale.unlink(missing_ok=True)
 
+    # load_sampler loads kernel32/ntdll at import (Windows only): import it only for --sampler ctypes.
+    sampler = None
+    if args.sampler == "ctypes":
+        import load_sampler  # noqa: E402  (same folder; stdlib only)
+        sampler = load_sampler.sample_load
+
     machines = preflight.load_machines()
     try:
-        facts = preflight.collect()
+        facts = preflight.collect(sampler=sampler)
     except RuntimeError as e:
         print(f"run_measured: preflight could not run: {e}", file=sys.stderr)
         return 3
@@ -177,8 +182,8 @@ def main(argv=None):
             print(f"PREFLIGHT FAIL: {', '.join(pre_failed)} -- nothing launched; record {md}", file=sys.stderr)
             return EXIT_PREFLIGHT_FAIL
 
-    if args.sampler == "ctypes":
-        monitor = load_sampler.LoadMonitor([os.getpid()], args.sample_interval, load_sampler.sample_load).start()
+    if sampler is not None:
+        monitor = load_sampler.LoadMonitor([os.getpid()], args.sample_interval, sampler).start()
     else:
         monitor = preflight.LoadMonitor([os.getpid()], args.sample_interval).start()
     try:

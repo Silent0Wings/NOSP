@@ -26,6 +26,7 @@
 
 #include "nosp/spatial/SymmetricEigen3.hpp"
 #include "nosp/spatial/PCAOrientedIndex.hpp"
+#include "nosp/math/Geometry.hpp"
 
 #include <algorithm>
 #include <array>
@@ -69,12 +70,6 @@ constexpr std::size_t kStackSlack = 2;
 /// into the same test instead of needing a special branch.
 constexpr double kAmbiguousEigenGapRatio = 1e-3;
 
-
-[[nodiscard]] Vector3 Centroid(const BoundingBox& box) noexcept {
-    return { (box.min.x + box.max.x) * 0.5f,
-             (box.min.y + box.max.y) * 0.5f,
-             (box.min.z + box.max.z) * 0.5f };
-}
 
 /// Tight union of the boxes referenced by prims[begin, end): the conservative
 /// child AABB covering ONLY this node's primitives (todo `recursive-node-builder`).
@@ -222,13 +217,13 @@ void PCAOrientedIndex::RebuildTree() {
         float extMin[3];
         float extMax[3];
         {
-            const Vector3 first = Centroid(boxes_[primIndices_[frame.begin]]);
+            const Vector3 first = nosp::math::Centroid(boxes_[primIndices_[frame.begin]]);
             extMin[0] = extMax[0] = first.x;
             extMin[1] = extMax[1] = first.y;
             extMin[2] = extMax[2] = first.z;
         }
         for (std::uint32_t i = frame.begin; i < frame.end; ++i) {
-            const Vector3 c = Centroid(boxes_[primIndices_[i]]);
+            const Vector3 c = nosp::math::Centroid(boxes_[primIndices_[i]]);
             const float cx[3] = { c.x, c.y, c.z };
             for (int k = 0; k < 3; ++k) {
                 sum[k] += static_cast<double>(cx[k]);
@@ -242,7 +237,7 @@ void PCAOrientedIndex::RebuildTree() {
         // Pass 2: C = (1/N) * sum (p - pBar)(p - pBar)^T (symmetric half).
         double s00 = 0.0, s01 = 0.0, s02 = 0.0, s11 = 0.0, s12 = 0.0, s22 = 0.0;
         for (std::uint32_t i = frame.begin; i < frame.end; ++i) {
-            const Vector3 c = Centroid(boxes_[primIndices_[i]]);
+            const Vector3 c = nosp::math::Centroid(boxes_[primIndices_[i]]);
             const double d0 = static_cast<double>(c.x) - mean[0];
             const double d1 = static_cast<double>(c.y) - mean[1];
             const double d2 = static_cast<double>(c.z) - mean[2];
@@ -284,7 +279,7 @@ void PCAOrientedIndex::RebuildTree() {
         // --- oriented-halfspace-split ------------------------------------
         for (std::uint32_t i = frame.begin; i < frame.end; ++i) {
             const std::uint32_t prim = primIndices_[i];
-            const Vector3 c = Centroid(boxes_[prim]);
+            const Vector3 c = nosp::math::Centroid(boxes_[prim]);
             float p = direction.x * c.x + direction.y * c.y + direction.z * c.z;
             // Non-finite boxes yield non-finite projections, and a single NaN
             // would violate nth_element's strict-weak-ordering precondition

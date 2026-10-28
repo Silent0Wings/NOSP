@@ -157,7 +157,8 @@ def test_hybrid_curriculum_blend_matches_direct_term_math():
     logits = torch.randn(6, 3)
     offset = torch.rand(6, 1)
 
-    crit = HybridMultiTaskLoss(lambda_offset=0.5, warmup_epochs=1, total_epochs=10)
+    crit = HybridMultiTaskLoss(lambda_offset=0.5, warmup_epochs=1, total_epochs=10,
+                               cost_scale="raw")
     total, metrics = crit(logits, offset, b["axis"], b["offset"][:, 0],
                           b["costs"], current_epoch=6)
     alpha = crit.get_alpha(6)
@@ -367,6 +368,12 @@ def test_cost_scale_c_best_trains_on_the_normalized_term():
     # Both scales are reported whichever one trains.
     assert metrics["loss_cost"] == pytest.approx(float(raw), rel=1e-5)
     assert metrics["loss_cost_norm"] == pytest.approx(float(norm), rel=1e-5)
+
+
+def test_default_cost_scale_is_c_best():
+    # backlog `hybrid-loss-default-scale-ambiguity`: a direct construction gets
+    # the scale train_model1.py trains with, not the rejected raw expectation.
+    assert HybridMultiTaskLoss().cost_scale == "c_best"
 
 
 def test_normalized_metric_only_when_cost_active_and_scale_validated():

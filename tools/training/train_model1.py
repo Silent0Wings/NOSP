@@ -313,6 +313,42 @@ def pose_norm_metadata(stats) -> dict:
             "nosp.pose_norm_radius": repr(float(stats.radius))}
 
 
+#: Node-level metadata written by torch.onnx.export whose value is the Python
+#: module path of the exporting process (``python train_model1.py`` vs
+#: ``import train_model1`` give different values). Left in place they make
+#: identical weights export to different bytes / SHA-256 values.
+INVOCATION_NODE_METADATA_KEYS = ("namespace",)
+INVOCATION_NODE_METADATA_PREFIXES = ("pkg.torch.",)
+
+
+def _is_invocation_node_metadata(key: str) -> bool:
+    return key in INVOCATION_NODE_METADATA_KEYS or key.startswith(INVOCATION_NODE_METADATA_PREFIXES)
+
+
+def strip_invocation_node_metadata(onnx_path) -> int:
+    """Remove invocation-dependent node metadata from an exported ONNX file.
+
+    Only ``node.metadata_props`` entries matching INVOCATION_NODE_METADATA_KEYS
+    or INVOCATION_NODE_METADATA_PREFIXES are dropped; graph, initializers,
+    opset and model-level metadata_props (the runtime-read ``nosp.*`` keys) are
+    untouched. The file is re-saved. Returns the number of entries removed.
+    """
+    import onnx
+
+    path = Path(onnx_path)
+    model = onnx.load(str(path))
+    removed = 0
+    for node in model.graph.node:
+        kept = [entry for entry in node.metadata_props
+                if not _is_invocation_node_metadata(entry.key)]
+        removed += len(node.metadata_props) - len(kept)
+        if len(kept) != len(node.metadata_props):
+            del node.metadata_props[:]
+            node.metadata_props.extend(kept)
+    onnx.save(model, str(path))
+    return removed
+
+
 def export_model1_onnx(model: Model1ResMLP, onnx_path, provenance=None) -> Path:
     """
     Export `model` under the 4-output contract `EXPORT_OUTPUT_NAMES`.
@@ -340,6 +376,7 @@ def export_model1_onnx(model: Model1ResMLP, onnx_path, provenance=None) -> Path:
         dynamic_axes=dynamic_axes,
         opset_version=14,
     )
+    strip_invocation_node_metadata(path)
     if provenance:
         from onnx_provenance import stamp_onnx
         stamp_onnx(path, provenance)

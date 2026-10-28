@@ -222,11 +222,8 @@ def stage_eval_baselines(ctx: Context) -> Dict[str, Any]:
 
     rep_file = ctx.stage_dir / "five_baseline_report.md"
     rep_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-    # Also write to playground reports directory
-    reports_dir = IDEA / "reports"
-    reports_dir.mkdir(parents=True, exist_ok=True)
-    (reports_dir / "five_baseline_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Relative to the mode root (_output/<idea>/<mode>/), as verdict.json "report" expects.
+    bench["report"] = rep_file.relative_to(ctx.root).as_posix()
 
     print("\n" + "\n".join(lines) + "\n")
     return bench
@@ -241,7 +238,7 @@ def stage_verdict(ctx: Context) -> Dict[str, Any]:
                              ("nosp_vs_aa_ratio", "nosp_vs_pca_ratio", "inference_latency_us")}}
     result = GATE_SPEC.evaluate([row])
     return ctx.decide_gate(
-        result, report="reports/five_baseline_report.md",
+        result, report=ctx.out.get("report"),
         note=(f"nosp_vs_aa={row['nosp_vs_aa_ratio']}, nosp_vs_pca={row['nosp_vs_pca_ratio']}, "
               f"latency_us={row['inference_latency_us']}; 'view-smoothness regularized' is a "
               f"training property, not a measured criterion"))

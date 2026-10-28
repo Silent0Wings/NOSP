@@ -342,11 +342,18 @@ void SplitGalleryModel::UpdateScoreboard(std::size_t pose) {
             if (winner == kSplitFamilyCount || t.cost < f.tiles[winner].cost) winner = i;
         }
         if (winner < kSplitFamilyCount) {
-            ++scoreboard_.wins[winner];
-            for (std::size_t i = winner + 1; i < kSplitFamilyCount; ++i) {
-                if (f.tiles[i].valid && f.tiles[i].cost == f.tiles[winner].cost) {
-                    ++scoreboard_.tiedCameras;
-                    break;
+            // Exact ties are their own column, not a win for the lower id.
+            const float cheapest = f.tiles[winner].cost;
+            std::size_t sharing = 0;
+            for (std::size_t i = 0; i < kSplitFamilyCount; ++i) {
+                if (f.tiles[i].valid && f.tiles[i].cost == cheapest) ++sharing;
+            }
+            if (sharing == 1) {
+                ++scoreboard_.wins[winner];
+            } else {
+                ++scoreboard_.tiedCameras;
+                for (std::size_t i = 0; i < kSplitFamilyCount; ++i) {
+                    if (f.tiles[i].valid && f.tiles[i].cost == cheapest) ++scoreboard_.ties[i];
                 }
             }
         }
@@ -551,7 +558,7 @@ void SplitGalleryModel::Narrate(NarrationSink& out) const {
             std::snprintf(label, sizeof(label), "%s is", t.name.c_str());
             out.Field(label, FamilyDescription(t.familyId));
         }
-        out.FieldF("ties so far", "%zu (go to the lower id)", scoreboard_.tiedCameras);
+        out.FieldF("ties so far", "%zu (shared cheapest, no win)", scoreboard_.tiedCameras);
         out.FieldF("mesh triangles", "%zu", triangles_.size());
         out.Field("mesh file", meshFile_);
         return;
@@ -831,6 +838,8 @@ void SplitGalleryModel::WriteSnapshotJson(std::ostream& os) const {
     os << "\"scoreboard\": {\"cameras\": " << scoreboard_.cameras
        << ", \"tied_cameras\": " << scoreboard_.tiedCameras << ", \"wins\": [";
     for (std::size_t i = 0; i < kSplitFamilyCount; ++i) os << (i ? ", " : "") << scoreboard_.wins[i];
+    os << "], \"ties\": [";
+    for (std::size_t i = 0; i < kSplitFamilyCount; ++i) os << (i ? ", " : "") << scoreboard_.ties[i];
     os << "], \"mean_saving_pct\": [";
     for (std::size_t i = 0; i < kSplitFamilyCount; ++i) {
         if (i) os << ", ";

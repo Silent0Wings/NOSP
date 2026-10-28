@@ -243,10 +243,15 @@ void StepPlayer::RefreshInvariants() {
     // fingerprint is red on all 49 epochs) re-paused after every Space and the
     // level could not be played at all. A DIFFERENT red invariant, or the same
     // one turning red again after a green step, still pauses.
+    //
+    // A red already present at the FIRST step (step 0) is not something the
+    // replay ran into, so it does not pause: the banner and the red row still
+    // show it, and playback runs on. It is recorded as the paused-on invariant
+    // so it cannot pause later while it stays red from the start.
     const InvariantResult* first = invariants_->FirstFailure();
     const std::string_view name = (first != nullptr) ? first->name : std::string_view{};
     if (name != pausedOnRed_) {
-        paused_ = true;
+        if (step_ != 0) paused_ = true;
         pausedOnRed_.assign(name.data(), name.size());
     }
 }

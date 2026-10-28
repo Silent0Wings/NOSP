@@ -39,6 +39,7 @@
 #include "../PowerStatus.hpp"
 
 #include "nosp/camera/OrbitRig.hpp"
+#include "nosp/math/Icosphere.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/ConditionalSurfaceField.hpp"
@@ -208,47 +209,11 @@ FieldParams SmokeSyntheticField(const BoundingBox& bounds) {
     return p;
 }
 
-/// The 162 U2b direction bins: the vertices of an icosahedron subdivided twice
-/// (12 -> 42 -> 162), i.e. the full-sphere set whose antipode-deduplicated half
-/// is SplitFamily's IcosphereNormals(2) (81). Built here so the tool does not
-/// link the split-family module.
+/// The 162 U2b direction bins: the full-sphere icosphere at level 2 (12 -> 42
+/// -> 162), shared with U4 via nosp/math/Icosphere.hpp. Its antipode-
+/// deduplicated half is SplitFamily's IcosphereNormals(2) (81).
 std::vector<Vector3> BinDirections() {
-    const double t = (1.0 + std::sqrt(5.0)) / 2.0;
-    std::vector<std::array<double, 3>> v = {
-        { -1, t, 0 }, { 1, t, 0 }, { -1, -t, 0 }, { 1, -t, 0 }, { 0, -1, t }, { 0, 1, t },
-        { 0, -1, -t }, { 0, 1, -t }, { t, 0, -1 }, { t, 0, 1 }, { -t, 0, -1 }, { -t, 0, 1 } };
-    std::vector<std::array<int, 3>> faces = {
-        { 0, 11, 5 }, { 0, 5, 1 }, { 0, 1, 7 }, { 0, 7, 10 }, { 0, 10, 11 }, { 1, 5, 9 }, { 5, 11, 4 },
-        { 11, 10, 2 }, { 10, 7, 6 }, { 7, 1, 8 }, { 3, 9, 4 }, { 3, 4, 2 }, { 3, 2, 6 }, { 3, 6, 8 },
-        { 3, 8, 9 }, { 4, 9, 5 }, { 2, 4, 11 }, { 6, 2, 10 }, { 8, 6, 7 }, { 9, 8, 1 } };
-    auto norm = [](std::array<double, 3> p) {
-        const double l = std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
-        return std::array<double, 3>{ p[0] / l, p[1] / l, p[2] / l };
-    };
-    for (auto& p : v) p = norm(p);
-    for (int level = 0; level < 2; ++level) {
-        std::vector<std::pair<std::uint64_t, int>> mids;
-        auto mid = [&](int a, int b) {
-            const std::uint64_t key = (std::uint64_t(std::min(a, b)) << 32) | std::uint64_t(std::max(a, b));
-            for (const auto& m : mids) if (m.first == key) return m.second;
-            v.push_back(norm({ v[a][0] + v[b][0], v[a][1] + v[b][1], v[a][2] + v[b][2] }));
-            mids.push_back({ key, int(v.size()) - 1 });
-            return int(v.size()) - 1;
-        };
-        std::vector<std::array<int, 3>> next;
-        for (const auto& f : faces) {
-            const int ab = mid(f[0], f[1]), bc = mid(f[1], f[2]), ca = mid(f[2], f[0]);
-            next.push_back({ f[0], ab, ca });
-            next.push_back({ f[1], bc, ab });
-            next.push_back({ f[2], ca, bc });
-            next.push_back({ ab, bc, ca });
-        }
-        faces.swap(next);
-    }
-    std::vector<Vector3> dirs;
-    dirs.reserve(v.size());
-    for (const auto& p : v) dirs.push_back({ float(p[0]), float(p[1]), float(p[2]) });
-    return dirs; // 162 unit directions
+    return nosp::math::IcosphereFullSphere(2); // 162 unit directions
 }
 
 std::size_t NearestBin(const std::vector<Vector3>& bins, Vector3 dir) {

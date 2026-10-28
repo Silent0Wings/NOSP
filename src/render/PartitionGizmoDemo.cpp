@@ -18,6 +18,7 @@
 //     called (no vector growth in the loop).
 //   * The Frustum is rebuilt each frame from the camera (stack-only math).
 
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/PartitionGizmoVisualizer.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
@@ -51,33 +52,6 @@ constexpr int kScreenH = 720;
 constexpr std::uint32_t kSeed = 20261004u;
 constexpr float kNearD = 0.1f;
 constexpr float kFarD = 100.0f;
-
-/// View frustum from a raylib perspective camera. Planes use INWARD normals
-/// (inside => SignedDistance >= 0), matching nosp::spatial::Frustum::Intersects.
-Frustum FrustumFromCamera(const Camera3D& cam, float aspect, float nearD, float farD) {
-    const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-    const Vector3 r = Vector3Normalize(Vector3CrossProduct(f, cam.up));
-    const Vector3 u = Vector3CrossProduct(r, f);
-    const float tanHalfV = tanf(cam.fovy * DEG2RAD * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    Frustum fr{};
-    auto setPlane = [&](int i, Vector3 n, float d) {
-        fr.planes[i].normal = n;
-        fr.planes[i].distance = d;
-    };
-    setPlane(0, f,                 -Vector3DotProduct(f, cam.position) - nearD);
-    setPlane(1, Vector3Negate(f),   Vector3DotProduct(f, cam.position) + farD);
-    const Vector3 nL = Vector3Normalize(Vector3Add(r, Vector3Scale(f, tanHalfH)));
-    const Vector3 nR = Vector3Normalize(Vector3Add(Vector3Negate(r), Vector3Scale(f, tanHalfH)));
-    setPlane(2, nL, -Vector3DotProduct(nL, cam.position));
-    setPlane(3, nR, -Vector3DotProduct(nR, cam.position));
-    const Vector3 nB = Vector3Normalize(Vector3Add(u, Vector3Scale(f, tanHalfV)));
-    const Vector3 nT = Vector3Normalize(Vector3Add(Vector3Negate(u), Vector3Scale(f, tanHalfV)));
-    setPlane(4, nB, -Vector3DotProduct(nB, cam.position));
-    setPlane(5, nT, -Vector3DotProduct(nT, cam.position));
-    return fr;
-}
 
 using nosp::spatial::Triangle;
 
@@ -198,7 +172,7 @@ int main(int argc, char** argv) {
         if (IsKeyPressed(KEY_ESCAPE)) break;
 
         const float aspect = static_cast<float>(kScreenW) / static_cast<float>(kScreenH);
-        const Frustum fr = FrustumFromCamera(cam, aspect, kNearD, kFarD);
+        const Frustum fr = nosp::render::MakeFrustumFromCamera(cam, aspect, kNearD, kFarD);
 
         std::size_t visible = 0;
         for (std::size_t i = 0; i < boxes.size(); ++i) {

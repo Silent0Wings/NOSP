@@ -66,4 +66,12 @@ So the expected count is 8 of the 10 applicable entrants Ok, one above the G1 ba
 
 ## Results
 
-None yet. Nothing has run.
+**Full run 2026-10-28** (MSVC `build/bin`, `run_all.bat`, 6000 views: 1000 directions × 6 shells; `playground/_output/14_per_view_structure_selection/full/`). **Verdict: PASS (exit 0)**: 9 of 11 entrants Ok (G1 needs 7).
+
+- Not Ok: `octree` and `kdtree` are Uncounted (their trees cannot be exported soundly to `CountedTree`; reasons in the report), `quadtree` NotApplicable.
+- Global best over all views: `uniform-grid` at the backend cell size (mean composite 55004; paired ratio 0.951 vs `flatbvh-sah`). `nosp-oracle` 0.984, `tinybvh` 1.206, `bvh-index` 1.431, `pca-oriented` 1.432, `rtree` 5.549, `bruteforce` 165.4.
+- **View-dependence index 0.4962**: the per-view winner differs from the global best on 49.6 % of views; choosing per view would cut mean composite by **4.369 %** against the global best.
+- Grid cell-size sweep: the backend cell size (× 1) is the best sweep point (55004 vs 56136 at × 0.75 and 65980 at × 1.5).
+- The report does not print an explicit brute-force set-parity count; `bruteforce` is Ok on all 6000 views.
+
+The VDI is well above 0.05, so the structure-class model follow-up is opened in the backlog.

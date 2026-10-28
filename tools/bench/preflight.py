@@ -182,13 +182,14 @@ def nvidia_state():
             "slowdown": None if bits is None else [v for k, v in NV_SLOWDOWN.items() if bits & k]}
 
 
-def collect(exclude_pids=None):
-    """Machine facts of THIS machine. Raises RuntimeError."""
+def collect(exclude_pids=None, sampler=None):
+    """Machine facts of THIS machine. Raises RuntimeError. `sampler` takes the load
+    sample (default: sample_load, the PowerShell sampler)."""
     facts = _powershell(_PS_FACTS)
     m = re.search(r"\(([^)]*)\)\s*$", facts.get("power_plan") or "")
     facts["power_plan"] = m.group(1) if m else (facts.get("power_plan") or "").strip()
     facts["nvidia"] = nvidia_state()
-    facts["load"] = sample_load(exclude_pids)
+    facts["load"] = (sampler or sample_load)(exclude_pids)
     facts["collected_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     return facts
 

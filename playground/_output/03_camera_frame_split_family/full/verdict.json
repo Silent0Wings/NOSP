@@ -13,16 +13,25 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
   "report": null,
   "detail": "stopped early: G1: mean camera-frame headroom -0.812 % < 1.0 %; nothing to learn",
-  "finished_utc": "2026-10-11T09:16:01+00:00",
+  "finished_utc": "2026-10-28T15:44:03+00:00",
   "provenance": {
     "flow_sha256": "03b13dc4306ff88be7dc68edd552de2050a6a125f05833e31d2d5a7edaf60a10",
-    "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
-    "git_commit": "2264ef344393df5824d21ad9dd69464b1e6248c1",
+    "shared_sha256": "71dae4f19f02ac4238d03eed0a863e94c7c82edae6f05c84ddf960b6b8b91eec",
+    "git_commit": "fc335e20d2245d1468ad1e8fa15b2019958a992b",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_datagen.exe",
-        "sha256": "5f4fd416d4c260aff69999853c96b4368acd62e9f43b7036d2fb277047fc41d9",
+        "sha256": "46b277bbcfcc4febf4b8541893b77900b3d3177d7fbc019ca315852f77d768be",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
+        "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "46b277bbcfcc4febf4b8541893b77900b3d3177d7fbc019ca315852f77d768be",
+        "source": "generated",
         "stage": "dataset"
       }
     ],
@@ -30,20 +39,20 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "49d572f7f9593906bd28ac246c6d559ecda2d45c977ba7d44f26847ee0df7c79",
-        "finished_utc": "2026-10-11T09:16:01+00:00"
+        "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
+        "finished_utc": "2026-10-28T15:44:02+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "49d572f7f9593906bd28ac246c6d559ecda2d45c977ba7d44f26847ee0df7c79",
-        "finished_utc": "2026-10-11T09:16:01+00:00"
+        "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
+        "finished_utc": "2026-10-28T15:44:02+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
-        "code_sha256": "49d572f7f9593906bd28ac246c6d559ecda2d45c977ba7d44f26847ee0df7c79",
-        "finished_utc": "2026-10-11T09:16:01+00:00"
+        "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
+        "finished_utc": "2026-10-28T15:44:02+00:00"
       }
     ],
     "gate_spec": {

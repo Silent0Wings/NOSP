@@ -1,4 +1,5 @@
 #include "nosp/benchmark/Scenario.hpp"
+#include "nosp/math/Geometry.hpp"
 #include "nlohmann/json.hpp"
 
 #include <cmath>
@@ -9,39 +10,6 @@
 namespace nosp::benchmark {
 
 namespace {
-
-// Deterministic Arvo's algorithm to compute exact world-space AABB of a transformed local AABB
-BoundingBox TransformAABB(const BoundingBox& localBox, const Matrix& m) {
-    Vector3 minAABB = { m.m12, m.m13, m.m14 };
-    Vector3 maxAABB = { m.m12, m.m13, m.m14 };
-
-    const float a[3] = { localBox.min.x, localBox.min.y, localBox.min.z };
-    const float b[3] = { localBox.max.x, localBox.max.y, localBox.max.z };
-
-    const float mat[3][3] = {
-        { m.m0, m.m4, m.m8 },
-        { m.m1, m.m5, m.m9 },
-        { m.m2, m.m6, m.m10 }
-    };
-
-    for (int i = 0; i < 3; ++i) {
-        for (int j = 0; j < 3; ++j) {
-            float e = mat[i][j] * a[j];
-            float f = mat[i][j] * b[j];
-            if (e < f) {
-                if (i == 0) { minAABB.x += e; maxAABB.x += f; }
-                else if (i == 1) { minAABB.y += e; maxAABB.y += f; }
-                else { minAABB.z += e; maxAABB.z += f; }
-            } else {
-                if (i == 0) { minAABB.x += f; maxAABB.x += e; }
-                else if (i == 1) { minAABB.y += f; maxAABB.y += e; }
-                else { minAABB.z += f; maxAABB.z += e; }
-            }
-        }
-    }
-
-    return BoundingBox{ minAABB, maxAABB };
-}
 
 Matrix CreateTranslationMatrix(float x, float y, float z) {
     Matrix m{};
@@ -149,7 +117,7 @@ std::vector<InstanceData> Scenario::GenerateInstances(const BoundingBox& meshLoc
         }
 
         Matrix transform = CreateTranslationMatrix(pos.x, pos.y, pos.z);
-        BoundingBox worldBox = TransformAABB(meshLocalBounds, transform);
+        BoundingBox worldBox = nosp::math::TransformAABB(meshLocalBounds, transform);
 
         instances.push_back(InstanceData{
             .id = i,

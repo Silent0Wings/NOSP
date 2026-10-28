@@ -1,4 +1,5 @@
 #include "nosp/spatial/StructureDatasetSchema.hpp"
+#include "nosp/math/Crc32.hpp"
 
 #include <array>
 #include <bit>
@@ -25,21 +26,6 @@ constexpr std::size_t kHeaderSize = sizeof(StructFileHeader);
 constexpr std::size_t kViewRecordSize = sizeof(StructViewRecordV1);
 constexpr std::size_t kMaxStringBytes = 0xFFFFu; // length prefix is a u16
 constexpr std::uint8_t kMaxStatus = static_cast<std::uint8_t>(ExportStatus::NotApplicable);
-
-/// Reflected CRC-32 table for polynomial 0xEDB88320 (IEEE / zlib).
-[[nodiscard]] constexpr std::array<std::uint32_t, 256> MakeCrcTable() noexcept {
-    std::array<std::uint32_t, 256> table{};
-    for (std::uint32_t n = 0; n < 256; ++n) {
-        std::uint32_t c = n;
-        for (int k = 0; k < 8; ++k) {
-            c = ((c & 1u) != 0u) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
-        }
-        table[n] = c;
-    }
-    return table;
-}
-
-constexpr std::array<std::uint32_t, 256> kCrcTable = MakeCrcTable();
 
 void AppendBytes(std::vector<std::uint8_t>& out, const void* src, std::size_t count) {
     const auto* p = static_cast<const std::uint8_t*>(src);
@@ -123,11 +109,7 @@ private:
 } // namespace
 
 std::uint32_t StructCrc32(std::span<const std::uint8_t> bytes) noexcept {
-    std::uint32_t crc = 0xFFFFFFFFu;
-    for (const std::uint8_t byte : bytes) {
-        crc = kCrcTable[(crc ^ byte) & 0xFFu] ^ (crc >> 8);
-    }
-    return crc ^ 0xFFFFFFFFu;
+    return ::nosp::math::Crc32(bytes);
 }
 
 bool StructureDatasetFile::Write(const std::filesystem::path& path,

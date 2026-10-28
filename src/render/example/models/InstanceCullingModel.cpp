@@ -9,6 +9,7 @@
 
 #include "nosp/render/example/models/InstanceCullingModel.hpp"
 
+#include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/example/SceneDrawMath.hpp"
 
 #include <algorithm>
@@ -32,48 +33,6 @@ std::string FormatFloat(double value) {
 
 Vec3 ToVec3(const Vector3& v) noexcept { return Vec3{ v.x, v.y, v.z }; }
 Vector3 ToVector3(const Vec3& v) noexcept { return Vector3{ v.x, v.y, v.z }; }
-
-/// Gribb-Hartmann frustum extraction, INWARD normals (inside => signed distance
-/// >= 0), matching `nosp::spatial::Frustum::Intersects`.
-///
-/// This is the same local extraction the existing demos carry. It is a local
-/// copy on purpose: the entry that promotes one shared implementation,
-/// `shared-frustum-extractor` (`.ignore/todo/todo.md` line 244,
-/// `include/nosp/render/FrustumExtractor.hpp`), has not landed, and this
-/// example may not create new shared headers outside its own file set. The
-/// extraction is not taken on trust: the "frustum contains the framework's
-/// frustum corners" invariant below cross-checks every plane against the
-/// independent, unit-tested `SceneDrawMath::FrustumCorners` from the example
-/// framework, for every view.
-nosp::spatial::Frustum MakeFrustumFromCamera(const Camera3D& camera, float aspect, float nearDist,
-                                            float farDist) noexcept {
-    const Vec3 forward = Normalize(ToVec3(camera.target) - ToVec3(camera.position));
-    const Vec3 up = ToVec3(camera.up);
-    const Vec3 right = Normalize(Cross(forward, up));
-    const Vec3 cameraUp = Cross(right, forward);
-    const float tanHalfV = std::tan(camera.fovy * kDegToRad * 0.5f);
-    const float tanHalfH = tanHalfV * aspect;
-
-    nosp::spatial::Frustum frustum{};
-    const Vec3 position = ToVec3(camera.position);
-
-    const Vec3 left = Normalize(right + forward * tanHalfH);
-    const Vec3 rightPlane = Normalize(-right + forward * tanHalfH);
-    const Vec3 bottom = Normalize(cameraUp + forward * tanHalfV);
-    const Vec3 top = Normalize(-cameraUp + forward * tanHalfV);
-
-    frustum.planes[0] = nosp::spatial::FrustumPlane{ ToVector3(left), -Dot(left, position) };
-    frustum.planes[1] = nosp::spatial::FrustumPlane{ ToVector3(rightPlane), -Dot(rightPlane, position) };
-    frustum.planes[2] = nosp::spatial::FrustumPlane{ ToVector3(bottom), -Dot(bottom, position) };
-    frustum.planes[3] = nosp::spatial::FrustumPlane{ ToVector3(top), -Dot(top, position) };
-    frustum.planes[4] = nosp::spatial::FrustumPlane{
-        ToVector3(forward), -(Dot(forward, position) + nearDist)
-    };
-    frustum.planes[5] = nosp::spatial::FrustumPlane{
-        ToVector3(-forward), Dot(forward, position) + farDist
-    };
-    return frustum;
-}
 
 /// How many of the framework's 8 independent frustum corners fall outside any
 /// plane of `frustum`. Zero means the two implementations agree.
@@ -199,9 +158,13 @@ bool InstanceCullingModel::SetMesh(nosp::render::MeshData&& mesh, std::string_vi
     viewFrusta_.clear();
     viewCameras_.reserve(poses_.size());
     viewFrusta_.reserve(poses_.size());
+    // ONE frustum per view, from the shared extractor (the same function every
+    // backend comparison uses). Each view's planes are cross-checked against the
+    // independent SceneDrawMath::FrustumCorners by CountCornerFailures.
     for (const nosp::camera::OrbitPose& pose : poses_) {
         viewCameras_.push_back(pose.camera);
-        viewFrusta_.push_back(MakeFrustumFromCamera(pose.camera, kAspect, kNearDist, kFarDist));
+        viewFrusta_.push_back(
+            nosp::render::MakeFrustumFromCamera(pose.camera, kAspect, kNearDist, kFarDist));
     }
 
     indicesBuilt_ = false;
