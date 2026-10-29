@@ -310,6 +310,11 @@ void TestOrientedInvalidAndNoAlloc() {
     const BoundingBox box = TestBox();
     const OctahedralBinSpec sp{ 8, 8 };
     const OrientedPlaneBin none{ kNoOrientedBin };
+    // A spec whose bin count does not fit below kNoOrientedBin is invalid (ids would wrap).
+    CHECK(!(OctahedralBinSpec{ 65535, 2 }.Valid()));
+    CHECK((OctahedralBinSpec{ 4096, 255 }.Valid()));
+    CHECK(EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 1, 0, 0 }, 0.0f), box, OctahedralBinSpec{ 65535, 2 }).id ==
+          kNoOrientedBin);
     CHECK(EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 0, 0, 0 }, 0.0f), box, sp).id == kNoOrientedBin);
     CHECK(EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 1, 0, 0 }, std::numeric_limits<float>::quiet_NaN()),
                               box, sp).id == kNoOrientedBin);

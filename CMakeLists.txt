@@ -4747,6 +4747,22 @@ if(NOSP_BUILD_TESTS AND TARGET nosp_runtime_replay AND TARGET nosp_partitioner_g
     set_tests_properties(gradient_replay_cli PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
 
+# onion-knn-prototype-solver: `nosp_runtime_replay --predictor knn-proto`
+# (KnnProtoReplay in nosp_core) + refusal CLI checks.
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_knn_proto_replay.cpp")
+    add_executable(nosp_knn_proto_replay_tests tests/neural/test_knn_proto_replay.cpp)
+    target_link_libraries(nosp_knn_proto_replay_tests PRIVATE nosp_core)
+    add_test(NAME knn_proto_replay COMMAND nosp_knn_proto_replay_tests)
+    set_tests_properties(knn_proto_replay PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+if(NOSP_BUILD_TESTS AND TARGET nosp_runtime_replay)
+    add_test(NAME knn_proto_replay_cli
+        COMMAND "${CMAKE_COMMAND}" "-DREPLAY=$<TARGET_FILE:nosp_runtime_replay>"
+                "-DOUT=${CMAKE_BINARY_DIR}/knn_proto_replay_cli"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/knn_proto_replay_cli.cmake")
+    set_tests_properties(knn_proto_replay_cli PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
 # frame-plateau-diagnosis + cross-gpu-transfer-benchmark: pure flag parsing,
 # frame-time histogram and 1 % / 0.1 % low helpers (header-only).
 if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/test_frame_diagnostics.cpp")
