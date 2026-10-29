@@ -2933,6 +2933,9 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/PartitionerGradientMain.cpp"
         src/spatial/PartitionerGradientLabeler.cpp
         src/spatial/GradientTournament.cpp
         src/spatial/PartitionerBucket.cpp
+        # --pairs (records v2) and --depth-audit (Gate D): partitioner-gradient-algorithm-depth.
+        src/spatial/DepthLadder.cpp
+        src/spatial/DepthAudit.cpp
         src/spatial/GradientCellLayout.cpp
         src/spatial/MeshChunkLayout.cpp
         src/spatial/FrustumCellLayout.cpp
@@ -4820,6 +4823,23 @@ if(NOSP_BUILD_TESTS AND TARGET nosp_runtime_replay AND TARGET nosp_partitioner_g
                 "-DREPLAY=$<TARGET_FILE:nosp_runtime_replay>" "-DOUT=${CMAKE_BINARY_DIR}/gradient_replay_cli"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/gradient_replay_cli.cmake")
     set_tests_properties(gradient_replay_cli PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
+# partitioner-gradient-algorithm-depth pair-collection: records v2 loader (C++)
+# and the --pairs / --depth-audit / v1-identity pytest on the real binary.
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_records_v2_loader.cpp")
+    add_executable(nosp_records_v2_loader_tests tests/neural/test_records_v2_loader.cpp)
+    target_link_libraries(nosp_records_v2_loader_tests PRIVATE nosp_core)
+    add_test(NAME records_v2_loader COMMAND nosp_records_v2_loader_tests)
+endif()
+if(NOSP_BUILD_TESTS AND TARGET nosp_partitioner_gradient
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/tests/test_gradient_pairs.py")
+    add_test(NAME gradient_pairs_pytest
+        COMMAND "${CMAKE_COMMAND}" -E env "NOSP_PARTITIONER_GRADIENT_EXE=$<TARGET_FILE:nosp_partitioner_gradient>"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe" -m pytest -q
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/tests/test_gradient_pairs.py")
+    set_tests_properties(gradient_pairs_pytest PROPERTIES TIMEOUT 600 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
 
 # ablation-study-matrix: ray-grid / orientation / stabilizer arms (model-free; the
