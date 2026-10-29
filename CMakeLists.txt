@@ -4634,6 +4634,18 @@ if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_g
     add_test(NAME gradient_tournament COMMAND nosp_gradient_tournament_tests)
 endif()
 
+# partitioner-gradient-algorithm-depth: depth ladders, Gate D audit, pair pruner
+# (DepthLadder / DepthAudit / PairPruner in nosp_core via the glob).
+if(NOSP_BUILD_TESTS)
+    foreach(_nosp_pg2 IN ITEMS depth_ladder gate_d_and_pruner)
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_${_nosp_pg2}.cpp")
+            add_executable(nosp_${_nosp_pg2}_tests tests/spatial/test_${_nosp_pg2}.cpp)
+            target_link_libraries(nosp_${_nosp_pg2}_tests PRIVATE nosp_core)
+            add_test(NAME ${_nosp_pg2} COMMAND nosp_${_nosp_pg2}_tests)
+        endif()
+    endforeach()
+endif()
+
 # partitioner-gradient switch-controller-and-index: StructureSwitchController +
 # lookup predictor + GradientSwitchIndex (all in nosp_core via the glob).
 if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_structure_switch_controller.cpp")

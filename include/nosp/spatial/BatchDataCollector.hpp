@@ -14,6 +14,13 @@
 
 namespace nosp::spatial {
 
+/// How fovy interacts with the orbit radius (orbit-target-fov-roll-sweeps §1.4.4).
+/// Refit (default, today's behaviour): the auto-fit radius is recomputed from
+/// the configured fovy (constant framing, protocol "refit_radius"). FixedRadius:
+/// the radius stays the one AutoRadius(45 deg) gives, whatever fovy is, so the
+/// object's apparent size changes with fovy (protocol "fixed_radius").
+enum class FitMode : int { Refit = 0, FixedRadius = 1 };
+
 /// Everything one collection run needs (plan_batch_data_collector.md §3).
 /// CLI flags map 1:1 onto these fields; no JSON config in this milestone
 /// (run-config-and-determinism is a later task).
@@ -27,6 +34,12 @@ struct DatasetGenConfig {
     std::uint32_t gridSteps       = 50;    ///< candidates = 3*(gridSteps+1) = 153 (schema v2: MUST be 50)
     float         orbitRadius     = 0.0f;  ///< Fixed mode only: 0 = OrbitRig auto-fit
     float         fovyDeg         = 45.0f;
+    // Camera-dimension sweeps (orbit-target-fov-roll-sweeps); defaults leave
+    // every existing dataset byte-identical. Scatter orbit only. See OrbitParams.
+    float         rollDeg           = 0.0f;  ///< roll about the view axis; != 0 records "basis" quaternions
+    float         targetOffsetFrac  = 0.0f;  ///< pan offset of the target, bounding-sphere radii
+    float         targetBearingDeg  = 0.0f;  ///< pan direction in the image plane
+    FitMode       fitMode           = FitMode::Refit;
     /// Camera-distance sampling mode; see nosp::camera::RadiusMode. Default
     /// Fixed keeps every existing single-radius dataset bit-identical.
     camera::RadiusMode radiusMode = camera::RadiusMode::Fixed;

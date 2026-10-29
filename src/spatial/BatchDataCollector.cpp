@@ -12,6 +12,7 @@
 #include "nosp/spatial/HierarchicalLabeler.hpp"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -34,11 +35,18 @@ using Clock = std::chrono::steady_clock;
 /// yaw = atan2(dir.z, dir.x), pitch = asin(dir.y), quaternion
 /// q = Ry(yaw) * Rx(pitch), canonicalized to qw >= 0. Pure double math;
 /// deterministic across platforms and thread counts.
-CameraPoseRecord MakePoseRecord(const Camera3D& cam, std::uint32_t id) {
-    return camera::MakePoseRecordWith(cam, id, camera::PoseQuatConvention::DirectionYawPitch);
+
+
+/// Record for an orbit pose. A rolled pose (rollDeg != 0) is written with the
+/// basis quaternion, because the direction yaw/pitch form ignores `camera.up`
+/// and would alias different rolls onto identical 7D features (plan
+/// orbit-target-fov-roll-sweeps 1.4.1; provenance pose_quat_convention "basis").
+/// Every unrolled pose keeps the frozen direction_yaw_pitch bytes.
+CameraPoseRecord MakePoseRecordFor(const camera::OrbitPose& pose, std::uint32_t id) {
+    return camera::MakePoseRecordWith(pose.camera, id,
+                                      pose.rollDeg != 0.0f ? camera::PoseQuatConvention::Basis
+                                                           : camera::PoseQuatConvention::DirectionYawPitch);
 }
-
-
 
 /// Write the final 64-byte header (count, CRC, grid descriptor) at offset 0.
 [[nodiscard]] bool PatchHeader(const std::filesystem::path& path,
@@ -382,7 +390,7 @@ bool EvaluatePoseForDataset(std::span<const Triangle> scene, const camera::Orbit
     }
 
     rec = DatasetRecord{};
-    rec.pose = MakePoseRecord(pose.camera, idx);
+    rec.pose = MakePoseRecordFor(pose, idx);
     rec.bestAxis = static_cast<std::uint32_t>(result.bestSplit.axis);
     rec.bestT = result.bestSplit.offset;
     rec.bestCost = result.bestSplit.cost;
@@ -410,7 +418,7 @@ namespace {
 
 /// The scatter-orbit parameters of a collection config (shared by GeneratePoses
 /// and the provenance Collect records).
-camera::OrbitParams OrbitParamsFor(const DatasetGenConfig& config) {
+camera::OrbitParams OrbitParamsFor(const DatasetGenConfig& config, const BoundingBox& bounds) {
     camera::OrbitParams params{};
     params.count = static_cast<int>(config.viewCount);
     params.radius = config.orbitRadius;
@@ -421,14 +429,90 @@ camera::OrbitParams OrbitParamsFor(const DatasetGenConfig& config) {
     params.radiusMax = config.radiusMax;
     params.radiusAbsolute = config.radiusAbsolute;
     params.radiusSeed = config.radiusSeed;
+    params.rollDeg = config.rollDeg;
+    params.targetOffsetFrac = config.targetOffsetFrac;
+    params.targetBearingDeg = config.targetBearingDeg;
+    // fovy protocol P1 ("fixed_radius"): keep the radius AutoRadius(45 deg) gives,
+    // whatever fovy is. Resolved to absolute world units here so OrbitRig (which
+    // would refit to params.fovyDeg) sees the same radii. A no-op at fovy = 45
+    // and for Refit (the default), so existing datasets are untouched.
+    if (config.fitMode == FitMode::FixedRadius && config.fovyDeg != 45.0f && !params.radiusAbsolute) {
+        const float r45 = camera::OrbitRig::AutoRadius(bounds, 45.0f, params.fitMargin);
+        switch (params.radiusMode) {
+            case camera::RadiusMode::Fixed:
+                if (params.radius <= 0.0f) params.radius = r45;
+                break;
+            case camera::RadiusMode::Shells:
+                for (float& sc : params.radiusScales) sc *= r45;
+                params.radiusAbsolute = true;
+                break;
+            case camera::RadiusMode::LogUniform:
+                params.radiusMin *= r45;
+                params.radiusMax *= r45;
+                params.radiusAbsolute = true;
+                break;
+        }
+    }
     return params;
+}
+
+/// Refuses a pan/roll configuration whose frustum contains NO triangle centroid
+/// on more than 5 % of the poses (orbit-target-fov-roll-sweeps 2.1: the
+/// framing fraction phi = 0). The full phi (fraction of centroids inside) is an
+/// audit-side quantity; phi == 0 is cheap here because the scan exits at the
+/// first centroid found inside, so a healthy pose costs a handful of tests.
+bool CheckFramingNotLost(std::span<const Triangle> scene, const std::vector<camera::OrbitPose>& poses,
+                         const DatasetGenConfig& config, std::string& err) {
+    using V3 = std::array<double, 3>;
+    if (poses.empty() || scene.empty()) return true;
+    constexpr double kDegToRad = 3.14159265358979323846 / 180.0;
+    const double tanHalf = std::tan(double(config.fovyDeg) * kDegToRad * 0.5);
+    const double tanHalfX = tanHalf * double(config.aspectRatio);
+    auto norm = [](V3 v) {
+        const double l = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        return l > 0.0 ? V3{ v[0] / l, v[1] / l, v[2] / l } : v;
+    };
+    auto cross = [](const V3& a, const V3& b) {
+        return V3{ a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] };
+    };
+    std::size_t lost = 0;
+    for (const camera::OrbitPose& pose : poses) {
+        const Camera3D& cam = pose.camera;
+        const V3 f = norm(V3{ double(cam.target.x) - cam.position.x, double(cam.target.y) - cam.position.y,
+                              double(cam.target.z) - cam.position.z });
+        const V3 r = norm(cross(f, V3{ double(cam.up.x), double(cam.up.y), double(cam.up.z) }));
+        const V3 u = cross(r, f);
+        bool anyInside = false;
+        for (const Triangle& t : scene) {
+            const double cx = (double(t.v0.x) + t.v1.x + t.v2.x) / 3.0 - cam.position.x;
+            const double cy = (double(t.v0.y) + t.v1.y + t.v2.y) / 3.0 - cam.position.y;
+            const double cz = (double(t.v0.z) + t.v1.z + t.v2.z) / 3.0 - cam.position.z;
+            const double depth = cx * f[0] + cy * f[1] + cz * f[2];
+            if (depth <= 0.0) continue;
+            const double x = cx * r[0] + cy * r[1] + cz * r[2];
+            const double y = cx * u[0] + cy * u[1] + cz * u[2];
+            if (std::abs(x) <= depth * tanHalfX && std::abs(y) <= depth * tanHalf) { anyInside = true; break; }
+        }
+        if (!anyInside) ++lost;
+    }
+    const double frac = double(lost) / double(poses.size());
+    if (frac > 0.05) {
+        char buf[256];
+        std::snprintf(buf, sizeof(buf),
+                      "target offset delta=%.6g (bearing %.6g deg) leaves no triangle in the frustum on "
+                      "%.1f %% of the poses (limit 5 %%); refusing, never clamping",
+                      double(config.targetOffsetFrac), double(config.targetBearingDeg), 100.0 * frac);
+        err = buf;
+        return false;
+    }
+    return true;
 }
 
 } // namespace
 
 bool BatchDataCollector::GeneratePoses(const DatasetGenConfig& config, const BoundingBox& bounds,
                                        CollectorPoses& out, std::string& err) {
-    const camera::OrbitParams params = OrbitParamsFor(config);
+    const camera::OrbitParams params = OrbitParamsFor(config, bounds);
     const bool isPath = config.orbitPath != "scatter";
     if (isPath && config.radiusMode != camera::RadiusMode::Fixed) {
         err = "an ordered --path uses the Fixed radius only (not --radius-scales / "
@@ -438,6 +522,10 @@ bool BatchDataCollector::GeneratePoses(const DatasetGenConfig& config, const Bou
     if (isPath && config.orbitPath != "great_circle" && config.orbitPath != "helix" &&
         config.orbitPath != "poses_file") {
         err = "unknown orbit path '" + config.orbitPath + "'";
+        return false;
+    }
+    if (isPath && (config.rollDeg != 0.0f || config.targetOffsetFrac != 0.0f)) {
+        err = "--roll-deg / --target-offset apply to the scatter orbit only, not to --path / --poses";
         return false;
     }
     std::vector<camera::OrbitPose>& poses = out.poses;
@@ -501,6 +589,11 @@ bool BatchDataCollector::GeneratePoses(const DatasetGenConfig& config, const Bou
     if (!isPath) {
         camera::OrbitParams dirParams = params;
         dirParams.radiusMode = camera::RadiusMode::Fixed;
+        // Spacing is a property of the direction set: measure it on the unpanned,
+        // unrolled poses (a pan moves `target` and would skew position - target).
+        dirParams.rollDeg = 0.0f;
+        dirParams.targetOffsetFrac = 0.0f;
+        dirParams.targetBearingDeg = 0.0f;
         camera::OrbitParams rawParams = dirParams;
         rawParams.relaxSteps = 0;
         const auto relaxedDirs = camera::OrbitRig::Generate(bounds, dirParams);
@@ -568,11 +661,15 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     // PER SHELL, totalViews = viewCount * radiusScales.size()) -- is known
     // before any size validation against a checkpoint.
     const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(scene);
-    const camera::OrbitParams params = OrbitParamsFor(config);
+    const camera::OrbitParams params = OrbitParamsFor(config, bounds);
     CollectorPoses generated;
     {
         std::string poseErr;
         if (!GeneratePoses(config, bounds, generated, poseErr)) return fail(poseErr);
+        if (config.targetOffsetFrac != 0.0f || config.rollDeg != 0.0f) {
+            std::string frameErr;
+            if (!CheckFramingNotLost(scene, generated.poses, config, frameErr)) return fail(frameErr);
+        }
     }
     const std::vector<camera::OrbitPose>& poses = generated.poses;
     const std::string& pathParams = generated.pathParams;
@@ -812,7 +909,7 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     prov.triangleCount = static_cast<std::uint32_t>(scene.size());
     prov.sceneBounds = bounds;
     prov.orbitViewCount = config.orbitPath == "poses_file" ? totalViews : config.viewCount;
-    prov.orbitRadiusRequested = config.orbitRadius;
+    prov.orbitRadiusRequested = params.radius; // == config.orbitRadius unless fit_mode fixed_radius resolved it
     // Fixed mode: every pose shares one radius, recorded as-is. Multi-distance
     // modes have no single "effective radius" -- 0 here signals "see radius_*
     // fields below" (radius_mode discriminates; never silently misleading).
@@ -833,8 +930,9 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     prov.radiusAbsolute = params.radiusAbsolute;
     // v3 camera conventions: the facts of this collector today (owner decision
     // 2026-10-15: direction_yaw_pitch unless roll != 0; no roll exists yet).
-    prov.poseQuatConvention =
-        camera::PoseQuatConventionName(camera::PoseQuatConvention::DirectionYawPitch);
+    prov.poseQuatConvention = camera::PoseQuatConventionName(
+        config.rollDeg != 0.0f ? camera::PoseQuatConvention::Basis
+                               : camera::PoseQuatConvention::DirectionYawPitch);
     prov.orbitPathKind = config.orbitPath;
     prov.orbitPathParams = pathParams;
     prov.orbitMinNnDegRaw = static_cast<float>(minNnRaw);
@@ -843,11 +941,12 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     for (const std::string& name : config.extraFamilies) {
         prov.splitFamilies += "," + (name == "view_depth" ? viewDepthToken : name);
     }
-    prov.orbitRollDeg = 0.0f;
-    prov.orbitTargetOffsetFrac = 0.0f;
-    prov.orbitTargetBearingDeg = 0.0f;
+    prov.orbitRollDeg = config.rollDeg;
+    prov.orbitTargetOffsetFrac = config.targetOffsetFrac;
+    prov.orbitTargetBearingDeg = config.targetBearingDeg;
     prov.orbitUpMode = "world_pole_safe";
-    prov.fovyProtocol = (config.orbitRadius > 0.0f) ? "fixed_radius" : "refit_radius";
+    prov.fovyProtocol = (config.orbitRadius > 0.0f || config.fitMode == FitMode::FixedRadius)
+                            ? "fixed_radius" : "refit_radius";
     {
         std::string csv;
         for (std::size_t i = 0; i < params.radiusScales.size(); ++i) {
@@ -1136,7 +1235,7 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                                                      " field " + field + " differs from the flat record");
                         }
                     }
-                    hierSlots[idx].block = EncodeHierBlock(idx, MakePoseRecord(pose.camera, idx), label);
+                    hierSlots[idx].block = EncodeHierBlock(idx, MakePoseRecordFor(pose, idx), label);
                     hierSlots[idx].nodeCount = static_cast<std::uint32_t>(label.nodes.size());
                 }
                 states[idx].store(1, std::memory_order_release);

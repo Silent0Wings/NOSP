@@ -175,6 +175,7 @@ def lomo_evaluation_stage(name: str = "lomo_eval") -> Stage:
             "lomo_cost_ratio": summary["mean_lomo_cost_ratio"],
             "lomo_sah_ratio": summary["mean_lomo_sah_ratio"],
             "lomo_regression_pct": summary["mean_lomo_regression_pct"],
+            "lomo_skipped_nonfinite": summary["total_skipped_nonfinite"],
         })
 
         return {
@@ -265,6 +266,8 @@ def lomo_summary_stage(name: str = "summary") -> Stage:
             f"- **Average Cost Ratio (C_pred / C_opt):** `{cost_ratio:.4f}`",
             f"- **Average SAH Ratio (C_pred / C_SAH):** `{sah_ratio:.4f}`",
             f"- **Average Regression Rate:** `{regr_pct:.1f}%`",
+            f"- **Views skipped (non-finite looked-up cost):** `{summary['total_skipped_nonfinite']}` "
+            f"(per fold: {[f['skipped_nonfinite'] for f in fold_metrics_data]})",
             "",
             "---",
             "",

@@ -207,6 +207,50 @@ void RelaxAngles(std::vector<double>& azs, std::vector<double>& els,
     }
 }
 
+inline DVec3 DSub(const DVec3& a, const DVec3& b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
+inline DVec3 DCross(const DVec3& a, const DVec3& b) {
+    return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
+}
+inline double DLen(const DVec3& a) { return std::sqrt(a.x * a.x + a.y * a.y + a.z * a.z); }
+inline DVec3 DNorm(const DVec3& a) {
+    const double l = DLen(a);
+    return l > 0.0 ? DVec3{ a.x / l, a.y / l, a.z / l } : a;
+}
+
+/// Camera-dimension sweep construction (orbit-target-fov-roll-sweeps §2.1), all
+/// in double and cast once. Only reached when roll or pan is non-default.
+///   base basis: f = norm(c - p), r = norm(f x uw), u = r x f
+///   pan:        t = c + delta*R_bs*(cos(beta) r + sin(beta) u); f' = norm(t - p);
+///               (r', u') re-derived from f' and uw
+///   roll:       u_rho = cos(rho) u' + sin(rho) r'
+void ApplyTargetPanRoll(const Vector3& pos, const Vector3& center, Vector3 worldUp, bool yUp,
+                        double halfDiag, double delta, double betaRad, double rollRad,
+                        Vector3& outTarget, Vector3& outUp) {
+    const DVec3 p{ pos.x, pos.y, pos.z };
+    const DVec3 c{ center.x, center.y, center.z };
+    DVec3 uw{ worldUp.x, worldUp.y, worldUp.z };
+    const DVec3 alt = yUp ? DVec3{ 0.0, 0.0, -1.0 } : DVec3{ 0.0, 1.0, 0.0 };
+    auto basisRight = [&](const DVec3& f) {
+        DVec3 r = DCross(f, uw);
+        if (DLen(r) < 1e-9) r = DCross(f, alt); // forward parallel to up (pan at a pole)
+        return DNorm(r);
+    };
+    const DVec3 f = DNorm(DSub(c, p));
+    const DVec3 r = basisRight(f);
+    const DVec3 u = DCross(r, f);
+    const double k = delta * halfDiag;
+    const double cb = std::cos(betaRad), sb = std::sin(betaRad);
+    const DVec3 t{ c.x + k * (cb * r.x + sb * u.x), c.y + k * (cb * r.y + sb * u.y),
+                   c.z + k * (cb * r.z + sb * u.z) };
+    const DVec3 f2 = DNorm(DSub(t, p));
+    const DVec3 r2 = basisRight(f2);
+    const DVec3 u2 = DCross(r2, f2);
+    const double cr = std::cos(rollRad), sr = std::sin(rollRad);
+    const DVec3 ur{ cr * u2.x + sr * r2.x, cr * u2.y + sr * r2.y, cr * u2.z + sr * r2.z };
+    outTarget = { float(t.x), float(t.y), float(t.z) };
+    outUp = { float(ur.x), float(ur.y), float(ur.z) };
+}
+
 } // namespace
 
 Vector3 OrbitRig::SphericalToCartesian(float radius, float azRad, float elRad, bool yUp) {
@@ -258,6 +302,14 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
         !std::isfinite(p.elevMaxDeg) || !std::isfinite(p.azimuthOffsetDeg)) {
         // A non-finite parameter would otherwise propagate NaN into every pose.
         std::fprintf(stderr, "[OrbitRig] Generate: non-finite parameter in OrbitParams\n");
+        return {};
+    }
+    if (!std::isfinite(p.rollDeg) || !std::isfinite(p.targetOffsetFrac) ||
+        !std::isfinite(p.targetBearingDeg) || p.targetOffsetFrac < 0.0f) {
+        std::fprintf(stderr,
+                     "[OrbitRig] Generate: roll/target-offset/bearing must be finite and the offset >= 0 "
+                     "(roll %g, offset %g, bearing %g)\n",
+                     double(p.rollDeg), double(p.targetOffsetFrac), double(p.targetBearingDeg));
         return {};
     }
     if (!(p.fovyDeg > 1.0f && p.fovyDeg < 179.0f)) {
@@ -429,6 +481,22 @@ std::vector<OrbitPose> OrbitRig::Generate(const BoundingBox& bounds, const Orbit
         cam.up = up;
         cam.fovy = camFovy;
         cam.projection = p.projection;
+        // Roll / target pan: skipped entirely at the defaults so the legacy
+        // path above is byte-for-byte what it was.
+        if (p.rollDeg != 0.0f || p.targetOffsetFrac != 0.0f) {
+            Vector3 panTarget = center;
+            Vector3 rolledUp = up;
+            ApplyTargetPanRoll(pos, center, up, p.yUp, HalfDiagonal(bounds),
+                               double(p.targetOffsetFrac), double(p.targetBearingDeg) * kDegToRad,
+                               double(p.rollDeg) * kDegToRad, panTarget, rolledUp);
+            pose.target = panTarget;
+            pose.up = rolledUp;
+            cam.target = panTarget;
+            cam.up = rolledUp;
+            pose.rollDeg = p.rollDeg;
+            pose.targetOffsetFrac = p.targetOffsetFrac;
+            pose.targetBearingDeg = p.targetBearingDeg;
+        }
         pose.camera = cam;
         return pose;
     };
