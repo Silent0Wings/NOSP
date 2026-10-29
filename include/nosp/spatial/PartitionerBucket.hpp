@@ -38,6 +38,10 @@ struct BucketSlotSpec {
     std::uint16_t entrantId = 0; ///< Frozen `EntrantId`
     std::size_t bucketSize = 8;  ///< Leaf size for SAH-building entrants; ignored otherwise
     std::string label;           ///< Unique display label, e.g. "flatbvh-sah-leaf8"
+    /// Build depth for this slot (a depth-ladder rung, partitioner-gradient-algorithm-depth
+    /// `pair-collection`). 0 = use `PartitionConfig::maxDepth`, so every existing spec
+    /// builds exactly as before.
+    std::size_t maxDepth = 0;
 };
 
 /// One slot's outcome: always present in the table, whether or not it got a slot.

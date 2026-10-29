@@ -2373,6 +2373,23 @@ if(NOSP_BUILD_TESTS)
         )
         set_tests_properties(todo_mirror_consistency_lint PROPERTIES LABELS "lint" TIMEOUT 60)
 
+        # concurrent-unattributed-writes-to-backlog done-when-consistency-gate: a
+        # ticked entry whose Done-when / Result says UNMET / NOT MET fails (baseline
+        # of today's offenders, shrink-only).
+        add_test(NAME todo_done_when_consistency_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_todo_done_when_consistency.py"
+        )
+        set_tests_properties(todo_done_when_consistency_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
+        # integrity-relink-not-flagged-observation: a rebuilt / deleted recorded
+        # binary makes integrity.py report BROKEN (temp tree, _shared untouched).
+        add_test(NAME integrity_relink_flagged
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_integrity_relink_flagged.py"
+        )
+        set_tests_properties(integrity_relink_flagged PROPERTIES LABELS "lint" TIMEOUT 60)
+
         # placeholder-elimination-guard: no placeholder token (StubPredictor, SynthesizeData,
         # GenerateSyntheticScene, dummy ONNX, ...) outside tests/ unless allowlisted with an
         # owner entry; stale allowlist lines fail too (tests/lint/placeholder_allowlist.txt).
@@ -4379,6 +4396,27 @@ if(NOSP_BUILD_TESTS)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/occ_split_cli.cmake")
     set_tests_properties(occ_split_cli PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
+# occ-cluster-buckets: 64-tri clusters presorted per 162 direction bins (near set =
+# a prefix range) + nosp_occ_buckets fidelity vs the exact per-triangle cut.
+add_executable(nosp_occ_buckets
+    src/tools/OccClusterBucketsMain.cpp
+    src/spatial/OccClusterBuckets.cpp
+    ${_nosp_svm_u1_core_sources}
+)
+target_include_directories(nosp_occ_buckets PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_occ_buckets SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_occ_buckets PRIVATE raylib)
+set_target_properties(nosp_occ_buckets PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+if(NOSP_BUILD_TESTS)
+    add_executable(nosp_occ_cluster_buckets_tests
+        tests/spatial/test_occ_cluster_buckets.cpp tests/NoAllocTestHarness.cpp)
+    target_link_libraries(nosp_occ_cluster_buckets_tests PRIVATE nosp_core)
+    add_test(NAME occ_cluster_buckets COMMAND nosp_occ_cluster_buckets_tests)
+    set_tests_properties(occ_cluster_buckets PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
 # ---- end U1 ----
 
 # ---- svm-curved-occlusion-split: U3 ----
@@ -4645,6 +4683,20 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/DepthBudgetSweepMain.cpp")
     add_executable(nosp_depth_budget_sweep src/tools/DepthBudgetSweepMain.cpp src/tools/MeshCatalog.cpp)
     target_link_libraries(nosp_depth_budget_sweep PRIVATE nosp_core)
 endif()
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_depth_budget_sweep.cpp")
+    # Mode B, pre-gate verdict, Pareto readout and REPORT.md (header-only pure parts).
+    add_executable(nosp_depth_budget_sweep_tests tests/spatial/test_depth_budget_sweep.cpp)
+    target_include_directories(nosp_depth_budget_sweep_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_link_libraries(nosp_depth_budget_sweep_tests PRIVATE nosp_warnings)
+    add_test(NAME depth_budget_sweep COMMAND nosp_depth_budget_sweep_tests)
+    if(TARGET nosp_depth_budget_sweep)
+        add_test(NAME depth_budget_sweep_cli
+            COMMAND ${CMAKE_COMMAND} "-DSWEEP=$<TARGET_FILE:nosp_depth_budget_sweep>"
+                "-DOUT=${CMAKE_BINARY_DIR}/depth_budget_sweep_cli"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/depth_budget_sweep_cli.cmake")
+        set_tests_properties(depth_budget_sweep_cli PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    endif()
+endif()
 if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_sided_split_builder.cpp")
     add_executable(nosp_sided_split_tests tests/spatial/test_sided_split_builder.cpp)
     target_link_libraries(nosp_sided_split_tests PRIVATE nosp_core)
@@ -4657,6 +4709,29 @@ if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_g
     add_executable(nosp_gradient_tournament_tests tests/spatial/test_gradient_tournament.cpp)
     target_link_libraries(nosp_gradient_tournament_tests PRIVATE nosp_core)
     add_test(NAME gradient_tournament COMMAND nosp_gradient_tournament_tests)
+endif()
+
+# multi-distance-orbit-sampling runtime-encoder-parity-m3: EncodePose7 vs the
+# Python training normalization on 100 multi-distance poses (fixture).
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_pose7_parity.cpp")
+    add_executable(nosp_pose7_parity_tests tests/neural/test_pose7_parity.cpp)
+    target_link_libraries(nosp_pose7_parity_tests PRIVATE nosp_core)
+    add_test(NAME pose7_parity COMMAND nosp_pose7_parity_tests)
+    set_tests_properties(pose7_parity PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
+# interactive-app-shell: key table, camera modes, pose-delta gate, resize
+# (AppShellState in nosp_core via the glob) + a smoke of nosp_app itself.
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/test_app_shell_state.cpp")
+    add_executable(nosp_app_shell_state_tests tests/render/test_app_shell_state.cpp)
+    target_link_libraries(nosp_app_shell_state_tests PRIVATE nosp_core)
+    add_test(NAME app_shell_state COMMAND nosp_app_shell_state_tests)
+endif()
+if(NOSP_BUILD_TESTS AND TARGET nosp_app)
+    add_test(NAME nosp_app_smoke COMMAND nosp_app --smoke 30)
+    set_tests_properties(nosp_app_smoke PROPERTIES
+        LABELS "smoke;gui" PASS_REGULAR_EXPRESSION "SMOKE OK" TIMEOUT 60
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
 
 # gaussian-splat-view-culling splat-smooth-path-b1: nearest held-out pose for
@@ -4747,6 +4822,19 @@ if(NOSP_BUILD_TESTS AND TARGET nosp_runtime_replay AND TARGET nosp_partitioner_g
     set_tests_properties(gradient_replay_cli PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
 
+# ablation-study-matrix: ray-grid / orientation / stabilizer arms (model-free; the
+# measurements are a RUN, commands in plan_ablation_study_matrix.md section 8).
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/AblationArmsMain.cpp")
+    add_executable(nosp_ablation_arms src/tools/AblationArmsMain.cpp)
+    target_link_libraries(nosp_ablation_arms PRIVATE nosp_core)
+endif()
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_ablation_arms.cpp")
+    add_executable(nosp_ablation_arms_tests tests/neural/test_ablation_arms.cpp)
+    target_link_libraries(nosp_ablation_arms_tests PRIVATE nosp_core)
+    add_test(NAME ablation_arms COMMAND nosp_ablation_arms_tests)
+    set_tests_properties(ablation_arms PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
 # onion-knn-prototype-solver: `nosp_runtime_replay --predictor knn-proto`
 # (KnnProtoReplay in nosp_core) + refusal CLI checks.
 if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_knn_proto_replay.cpp")
@@ -4761,6 +4849,36 @@ if(NOSP_BUILD_TESTS AND TARGET nosp_runtime_replay)
                 "-DOUT=${CMAKE_BINARY_DIR}/knn_proto_replay_cli"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/knn_proto_replay_cli.cmake")
     set_tests_properties(knn_proto_replay_cli PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
+# cached-partition-buckets bucket-partition-cache: .nospbkt codec (Save / Load).
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_bucket_partition_file.cpp")
+    add_executable(nosp_bucket_partition_file_tests tests/spatial/test_bucket_partition_file.cpp)
+    target_link_libraries(nosp_bucket_partition_file_tests PRIVATE nosp_core)
+    add_test(NAME bucket_partition_file COMMAND nosp_bucket_partition_file_tests)
+endif()
+# plane-validity-radius-heatmap path-test + cached-partition-buckets heldout-and-paths:
+# `nosp_runtime_replay --predictor oracle --refit-gate ...` and `--predictor buckets`.
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_refit_gate.cpp")
+    add_executable(nosp_refit_gate_tests tests/neural/test_refit_gate.cpp)
+    target_link_libraries(nosp_refit_gate_tests PRIVATE nosp_core)
+    add_test(NAME refit_gate COMMAND nosp_refit_gate_tests)
+    set_tests_properties(refit_gate PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    if(TARGET nosp_runtime_replay AND TARGET nosp_validity_heatmap AND TARGET nosp_datagen AND TARGET nosp_bucket_select)
+        add_test(NAME refit_gate_replay_cli
+            COMMAND "${CMAKE_COMMAND}" "-DREPLAY=$<TARGET_FILE:nosp_runtime_replay>"
+                "-DHEATMAP=$<TARGET_FILE:nosp_validity_heatmap>" "-DDATAGEN=$<TARGET_FILE:nosp_datagen>"
+                "-DSELECT=$<TARGET_FILE:nosp_bucket_select>" "-DOUT=${CMAKE_BINARY_DIR}/refit_gate_replay_cli"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/refit_gate_replay_cli.cmake")
+        set_tests_properties(refit_gate_replay_cli PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    endif()
+endif()
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/tests/test_buckets.py")
+    add_test(NAME plot_buckets_pytest
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe" -m pytest -q
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/tests/test_buckets.py")
+    set_tests_properties(plot_buckets_pytest PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
 
 # frame-plateau-diagnosis + cross-gpu-transfer-benchmark: pure flag parsing,

@@ -19,6 +19,7 @@
 // Usage: nosp_operational_benchmark [--smoke] [--frames N] [--hz F] [--infer-ms F]
 //                                   [--out-dir DIR]
 // --smoke: tiny sizes, no files unless --out-dir is given, exit 0 iff invariants hold.
+// Without --smoke, --out-dir is required (exit 3 otherwise).
 
 #include "nosp/neural/AnisotropicRadiusMap.hpp"
 #include "nosp/neural/OnlineVerifier.hpp"
@@ -235,7 +236,12 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "usage: nosp_operational_gate_sim [--smoke] [--frames N] [--hz F] [--infer-ms F] [--out-dir DIR]\n");
         return 2;
     }
-    if (!o.smoke && o.outDir.empty()) o.outDir = "operational_benchmark";
+    // A full run must say where its report goes: a default relative directory
+    // landed in whatever the working directory was (the repo root, once).
+    if (!o.smoke && o.outDir.empty()) {
+        std::fprintf(stderr, "nosp_operational_gate_sim: --out-dir DIR is required without --smoke\n");
+        return 3;
+    }
 
     const AnisotropicRadiusMap map = MakeMap();
     std::vector<Stats> all;

@@ -258,9 +258,27 @@ std::string FormatToolCsv(const AuditReport& report) {
 
 /// True when the recomputed report re-serialises to exactly the reference file's
 /// bytes, line endings excepted (the reference text is stored LF-normalised).
+/// The reference text without `cell,` rows. Since 2026-10-28 (batch 40)
+/// nosp_headroom_audit also writes the 153-cell fixed-cell cost surface as `cell`
+/// rows; E08 re-serialises the summary rows only, so those are compared and the
+/// cell rows are left to the tool's own headroom_audit test. A reference written
+/// before the cell rows existed is unchanged by this filter.
+std::string WithoutCellRows(const std::string& text) {
+    std::string out;
+    out.reserve(text.size());
+    std::size_t pos = 0;
+    while (pos < text.size()) {
+        std::size_t end = text.find('\n', pos);
+        const std::size_t next = (end == std::string::npos) ? text.size() : end + 1;
+        if (text.compare(pos, 5, "cell,") != 0) out.append(text, pos, next - pos);
+        pos = next;
+    }
+    return out;
+}
+
 bool CsvIsByteIdentical(const AuditReport& report, const AuditReference& reference) {
     if (reference.status != "loaded" || reference.fileText.empty()) return false;
-    return FormatToolCsv(report) == reference.fileText;
+    return FormatToolCsv(report) == WithoutCellRows(reference.fileText);
 }
 
 } // namespace
@@ -359,6 +377,17 @@ bool HeadroomAuditModel::SetMesh(nosp::render::MeshData&& mesh, std::string_view
     (void)mesh;
     meshFile_ = std::filesystem::path(std::string(resolvedPath)).filename().string();
     Load();
+    // An explicit override is never replaced by the default (exit 2 via the shell).
+    if (!datasetOverride_.empty() && datasetStatus_ != "loaded") {
+        std::fprintf(stderr, "headroom_audit: --dataset '%s': %s (no fallback to the default dataset)\n",
+                     datasetOverride_.c_str(), datasetStatus_.c_str());
+        return false;
+    }
+    if (!auditCsvOverride_.empty() && canonicalReference_.status != "loaded") {
+        std::fprintf(stderr, "headroom_audit: --audit-csv '%s': %s (no fallback to the default CSV)\n",
+                     auditCsvOverride_.c_str(), canonicalReference_.status.c_str());
+        return false;
+    }
     return true;
 }
 
@@ -389,7 +418,9 @@ void HeadroomAuditModel::Load() {
 
     // --- the canonical bunny dataset (E08's ground truth) -------------------
     const char* envDataset = std::getenv("NOSP_E08_DATASET");
-    if (envDataset != nullptr && *envDataset != '\0') {
+    if (!datasetOverride_.empty()) {
+        datasetPath_ = datasetOverride_;
+    } else if (envDataset != nullptr && *envDataset != '\0') {
         datasetPath_ = envDataset;
     } else {
         datasetPath_ = nosp::render::ResolveAssetPath(
@@ -422,7 +453,8 @@ void HeadroomAuditModel::Load() {
                                                                             : nullptr);
 
     canonicalReference_ = ParseReferenceCsv(
-        nosp::render::ResolveAssetPath(kCanonicalReferenceCsv));
+        auditCsvOverride_.empty() ? nosp::render::ResolveAssetPath(kCanonicalReferenceCsv)
+                                  : auditCsvOverride_);
     canonicalMaxAbsDiff_ = MaxRowMeanDiff(fullReport_, canonicalReference_);
     canonicalRoundedExact_ =
         canonicalReference_.status == "loaded" &&
@@ -488,7 +520,20 @@ void HeadroomAuditModel::Load() {
 
     dataLoaded_ = true;
 
-    prefixCheckpointViews_ = { 1000, 2000, 3000, 4000 };
+    // Prefix checkpoints at k * N / 5 views (k = 1..4), rounded down to a whole
+    // step so a level-1 step can land on them: { 1000, 2000, 3000, 4000 } for the
+    // canonical 5,000-view dataset, { 100, 200, 300 } for a 400-view --dataset.
+    prefixCheckpointViews_.clear();
+    for (std::size_t k = 1; k <= 4; ++k) {
+        const std::size_t views = (k * records_.size() / 5) / kViewsPerStep * kViewsPerStep;
+        if (views == 0 || views >= records_.size()) continue;
+        if (!prefixCheckpointViews_.empty() && prefixCheckpointViews_.back() == views) continue;
+        prefixCheckpointViews_.push_back(views);
+    }
+    // A dataset too small for any proper prefix (under ~2 steps, e.g. the pipeline
+    // e2e run) still gets one check: the running means against the audit of the
+    // whole set at the last step, instead of an invariant that can never apply.
+    if (prefixCheckpointViews_.empty() && !records_.empty()) prefixCheckpointViews_.push_back(records_.size());
     prefixReports_.assign(prefixCheckpointViews_.size(), AuditReport{});
     prefixComputed_.assign(prefixCheckpointViews_.size(), false);
 

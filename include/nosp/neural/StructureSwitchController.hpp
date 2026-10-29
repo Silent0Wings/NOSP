@@ -129,6 +129,20 @@ struct RecordsInfo {
     std::vector<float> radiusScales;            ///< levelCount entries: shell radius / auto-fit radius
     std::vector<std::string> slotLabels;        ///< slotCount entries
     std::vector<std::uint16_t> slotEntrantIds;  ///< slotCount entries
+    // ---- records v2 (pair slots; empty / zero for a v1 file, where a slot is one
+    // entrant at its default build and every rung index is 0) ----
+    std::vector<std::uint16_t> slotRungs;           ///< slotCount: rung index in the entrant's ladder
+    std::vector<std::uint16_t> slotRequested;       ///< slotCount: requested knob value
+    std::vector<std::uint16_t> slotEffectiveDepth;  ///< slotCount: measured max leaf depth
+    std::vector<std::uint8_t> slotIsDefaultRung;    ///< slotCount: 1 = the Phase 1 setting
+    std::vector<std::uint64_t> slotMemoryBytes;     ///< slotCount
+    std::vector<std::uint16_t> entrantIds;          ///< distinct entrants, ascending (pairs only)
+    std::vector<std::uint16_t> entrantDefaultRung;  ///< parallel to entrantIds
+    std::vector<std::uint16_t> entrantRungCount;    ///< parallel to entrantIds
+    /// bestRungPerEntrant of the loaded workload: [pose][cell][entrant] row-major
+    /// (empty for v1). Rung index within the entrant's ladder.
+    std::vector<std::uint8_t> bestRungPerEntrant;
+    [[nodiscard]] bool IsPairs() const noexcept { return version == 2; }
 };
 
 /// As above, and additionally reports the validated header in \p info (left

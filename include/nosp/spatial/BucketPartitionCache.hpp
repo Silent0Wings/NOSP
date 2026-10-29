@@ -18,6 +18,18 @@
 // candidate region (all four in-face neighbours carry the same bucket). A
 // frame that does not agree with the pending candidate resets the run. Flip =
 // index swap between prebuilt trees; Lookup and Update allocate nothing.
+//
+// `.nospbkt` (bucket-partition-cache): Save / Load persist the bucket planes and
+// the cube map so a replay reuses the exact region table the selector produced.
+// Layout (host byte order, little-endian on all supported targets):
+//   char[8] magic "NOSPBKT\0" . u32 version(1) . u64 meshHash . u64 provenanceHash
+//   f32 center[3] . u32 faces(6) . u32 resolution(64) . u32 bucketCount
+//   bucketCount x { f32 normal[3] . f32 d }
+//   u8 cube[faces * resolution * resolution]
+//   u32 crc32 (nosp::math::Crc32) over every preceding byte
+// The trees are NOT stored: Load rebuilds them with BuildWithSplit from the planes
+// (the same call Build uses), so a loaded cache equals a freshly built one.
+// The cube map is direction-only (no radius bands; open decision of the module).
 
 #include "nosp/Core.hpp"
 #include "nosp/spatial/MeshSplitter.hpp"
@@ -26,6 +38,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <span>
 #include <vector>
 
@@ -68,6 +81,34 @@ public:
                                                     Vector3 center,
                                                     const BucketCacheConfig& config = {});
 
+    /// Writes the `.nospbkt` file (see the layout above). `meshHash` is
+    /// neural::ComputeMeshHash of the mesh the planes were selected on; `provenanceHash` is any
+    /// caller-chosen id of the selection input (0 = none).
+    /// @throws std::runtime_error when the file cannot be written.
+    void Save(const std::filesystem::path& path, std::uint64_t meshHash, std::uint64_t provenanceHash = 0) const;
+
+    /// Reads and verifies a `.nospbkt`, then builds the n trees over `tris`.
+    /// @throws std::runtime_error on a missing / short file, bad magic, CRC mismatch, unsupported
+    ///         version, bad dimensions or size; and, when `expectedMeshHash` is non-zero and
+    ///         differs from the file's, with a message containing "mesh mismatch".
+    /// @throws std::invalid_argument when a stored plane is degenerate on `tris` (see Build).
+    [[nodiscard]] static BucketPartitionCache Load(const std::filesystem::path& path, std::span<const Triangle> tris,
+                                                   std::uint64_t expectedMeshHash = 0,
+                                                   const BucketCacheConfig& config = {});
+
+    /// Mesh / provenance hashes read by Load (0 for a cache made by Build).
+    [[nodiscard]] std::uint64_t FileMeshHash() const noexcept { return fileMeshHash_; }
+    [[nodiscard]] std::uint64_t FileProvenanceHash() const noexcept { return fileProvenanceHash_; }
+
+    /// Forget the hysteresis state and the telemetry (the next Update initialises again).
+    /// Trees and the cube map are untouched. Lets one loaded cache serve several paths.
+    void ResetRuntimeState() noexcept;
+
+    /// Stored bucket planes (slot order), the look centre and the raw cube map.
+    [[nodiscard]] std::span<const SplitPlane> Planes() const noexcept { return planes_; }
+    [[nodiscard]] Vector3 Center() const noexcept { return center_; }
+    [[nodiscard]] std::span<const std::uint8_t> CubeMap() const noexcept { return cube_; }
+
     /// Region of a camera: the bucket of its cube-map cell. O(1), no allocation.
     [[nodiscard]] std::uint8_t Lookup(const Camera3D& camera) const noexcept;
 
@@ -95,6 +136,7 @@ private:
 
     Vector3 center_{ 0.0f, 0.0f, 0.0f };
     BucketCacheConfig config_{};
+    std::vector<SplitPlane> planes_;        ///< bucket planes, slot order (what Save writes)
     std::vector<FlatBVH> trees_;
     std::vector<std::uint8_t> cube_;        ///< [6 x 64 x 64] bucket per cell, index (face * R + j) * R + i
     std::uint8_t activeSlot_ = 0;
@@ -102,6 +144,8 @@ private:
     std::uint32_t pendingRun_ = 0;
     bool initialised_ = false;
     BucketCacheTelemetry telemetry_{};
+    std::uint64_t fileMeshHash_ = 0;
+    std::uint64_t fileProvenanceHash_ = 0;
 };
 
 } // namespace nosp::spatial

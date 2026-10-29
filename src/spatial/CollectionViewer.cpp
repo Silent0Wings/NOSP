@@ -9,17 +9,50 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <numeric>
 
 namespace nosp::spatial {
 
+void AssignShells(std::span<const float> radii, std::span<const float> scales, bool absolute,
+                  std::vector<std::uint16_t>& out) {
+    out.assign(radii.size(), 0);
+    if (scales.size() < 2 || radii.empty()) return;
+    float minScale = scales[0], minRadius = radii[0];
+    for (const float s : scales) minScale = std::min(minScale, s);
+    for (const float r : radii) minRadius = std::min(minRadius, r);
+    const double base = absolute ? 1.0 : double(minRadius) / double(minScale);
+    for (std::size_t i = 0; i < radii.size(); ++i) {
+        double best = std::numeric_limits<double>::infinity();
+        for (std::size_t k = 0; k < scales.size(); ++k) {
+            const double d = std::fabs(double(radii[i]) - double(scales[k]) * base);
+            if (d < best) { best = d; out[i] = static_cast<std::uint16_t>(k); }
+        }
+    }
+}
+
 DatasetVerifyStatus CollectionViewerModel::Load(const std::filesystem::path& dataset, std::span<const Triangle> tris,
                                                 std::string& err) {
     tris_ = tris;
     if (const DatasetVerifyStatus st = LoadDatasetForReplay(dataset, tris, data_, err); st != DatasetVerifyStatus::Ok) {
         return st;
+    }
+    {
+        // viewer-shells: shell index per pose, once (the HUD / colouring only read it).
+        std::vector<float> scales, radii(data_.poses.size());
+        const std::string& csv = data_.provenance.radiusScalesCsv;
+        for (std::size_t pos = 0; pos < csv.size();) {
+            std::size_t end = csv.find(',', pos);
+            if (end == std::string::npos) end = csv.size();
+            if (end > pos) scales.push_back(std::strtof(csv.substr(pos, end - pos).c_str(), nullptr));
+            pos = end + 1;
+        }
+        for (std::size_t i = 0; i < radii.size(); ++i) radii[i] = data_.poses[i].radius;
+        AssignShells(radii, scales, data_.provenance.radiusAbsolute, shell_);
+        shellCounts_.assign(std::max<std::size_t>(1, scales.size()), 0);
+        for (const std::uint16_t s : shell_) ++shellCounts_[s];
     }
     descriptors_.clear();
     famViews_.clear();

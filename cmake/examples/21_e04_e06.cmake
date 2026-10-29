@@ -183,6 +183,26 @@ if(EXISTS "${_nosp_e0406_example_dir}/spatial_indexing/CandidateSweepExample.cpp
             endif()
         endforeach()
         set_tests_properties(${_nosp_e06_writers} PROPERTIES RESOURCE_LOCK e06_live_dataset)
+
+        # section-i artifact-overrides: E06 --dataset replays a given .nospds; a
+        # missing one exits 2 with no fallback to the default dataset.
+        if(TARGET nosp_ex_collection_loop)
+            add_test(NAME verify_nosp_ex_collection_loop_dataset_override
+                COMMAND nosp_ex_collection_loop --verify-all-levels
+                        --dataset "${CMAKE_BINARY_DIR}/fixtures/e09/bunny_fixture.nospds"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(verify_nosp_ex_collection_loop_dataset_override PROPERTIES
+                FIXTURES_REQUIRED e09_bound_run RESOURCE_LOCK e06_live_dataset
+                PASS_REGULAR_EXPRESSION "VERIFY OK" TIMEOUT 900 LABELS "verify;examples")
+            add_test(NAME e06_dataset_override_missing_no_fallback
+                COMMAND nosp_ex_collection_loop --verify-all-levels
+                        --dataset "${CMAKE_BINARY_DIR}/fixtures/e09/absent.nospds"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(e06_dataset_override_missing_no_fallback PROPERTIES
+                RESOURCE_LOCK e06_live_dataset
+                PASS_REGULAR_EXPRESSION "no fallback to the default dataset" FAIL_REGULAR_EXPRESSION "VERIFY OK"
+                LABELS "verify;examples")
+        endif()
     endif()
 
 endif()

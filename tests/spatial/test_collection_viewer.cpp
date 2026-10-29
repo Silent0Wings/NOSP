@@ -63,7 +63,24 @@ void Remove(const fs::path& ds) {
 
 } // namespace
 
+// viewer-shells known answer: 3 constructed poses at radii 0.8 / 0.2 / 0.4, scale
+// list {2, 0.5, 1} of the auto-fit radius (recovered as 0.2 / 0.5 = 0.4) ->
+// shells 0, 1, 2; absolute scales {0.2, 0.4, 0.8} -> 2, 0, 1; no scales -> all 0.
+void TestShellAssignment() {
+    const float radii[3] = { 0.8f, 0.2f, 0.4f };
+    const float scales[3] = { 2.0f, 0.5f, 1.0f };
+    std::vector<std::uint16_t> out;
+    AssignShells(radii, scales, false, out);
+    CHECK(out.size() == 3 && out[0] == 0 && out[1] == 1 && out[2] == 2);
+    const float absScales[3] = { 0.2f, 0.4f, 0.8f };
+    AssignShells(radii, absScales, true, out);
+    CHECK(out.size() == 3 && out[0] == 2 && out[1] == 0 && out[2] == 1);
+    AssignShells(radii, std::span<const float>{}, false, out);
+    CHECK(out.size() == 3 && out[0] == 0 && out[1] == 0 && out[2] == 0);
+}
+
 int main() {
+    TestShellAssignment();
     const render::MeshLoadResult mesh = render::LoadBunnyMesh();
     CHECK(mesh.ok);
     if (!mesh.ok) return 1;
@@ -85,6 +102,7 @@ int main() {
     CHECK(m.Load(ds, tris, err) == DatasetVerifyStatus::Ok);
     CHECK(m.Count() == 10 && m.HasSidecar());
     if (m.Count() != 10) return 1;
+    CHECK(m.ShellCount() == 1 && m.ShellPoseCount(0) == 10 && m.Shell(3) == 0); // fixed-radius dataset
 
     int argminBad = 0, tieDiffers = 0, planeBad = 0, costBad = 0, countBad = 0, curveBad = 0;
     std::vector<FamilyDescriptorRecord> desc;

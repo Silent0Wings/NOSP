@@ -123,8 +123,9 @@ void TestNoAlloc() {
     }
     const double us =
         std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count() / 100000.0;
+    // Reported, not asserted: wall-clock budgets belong to --perf runs only
+    // (no_wallclock_budget_lint).
     std::printf("  submit+poll: %.3f us per call pair\n", us);
-    CHECK(us < 5.0);
     ++g_checks;
     if (nosp::test::GetFailureCount() > 0) ++g_failures;
 }

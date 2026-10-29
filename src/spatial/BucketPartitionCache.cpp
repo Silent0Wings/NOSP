@@ -1,6 +1,11 @@
 #include "nosp/spatial/BucketPartitionCache.hpp"
 
+#include "nosp/math/Crc32.hpp"
+
 #include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <fstream>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -12,6 +17,32 @@ namespace {
 
 constexpr std::uint32_t kR = kBucketCubeResolution;
 constexpr std::uint32_t kFaceCells = kR * kR;
+
+constexpr char kBktMagic[8] = { 'N', 'O', 'S', 'P', 'B', 'K', 'T', '\0' };
+constexpr std::uint32_t kBktVersion = 1;
+/// magic + version + meshHash + provenanceHash + center(3 f32) + faces + resolution + count
+constexpr std::size_t kBktHeaderBytes = 8 + 4 + 8 + 8 + 12 + 4 + 4 + 4;
+constexpr std::size_t kBktPlaneBytes = 16;
+
+template <typename T>
+void Put(std::vector<std::uint8_t>& buf, const T& v) {
+    const auto* p = reinterpret_cast<const std::uint8_t*>(&v);
+    buf.insert(buf.end(), p, p + sizeof(T));
+}
+
+template <typename T>
+T Get(const std::vector<std::uint8_t>& buf, std::size_t& off) {
+    T v;
+    std::memcpy(&v, buf.data() + off, sizeof(T));
+    off += sizeof(T);
+    return v;
+}
+
+std::string Hex64(std::uint64_t v) {
+    char b[24];
+    std::snprintf(b, sizeof b, "%016llx", static_cast<unsigned long long>(v));
+    return b;
+}
 
 /// Cube-map cell of (face, i, j): i runs along the first in-face axis, j along the second.
 constexpr std::uint32_t CellIndex(std::uint32_t face, std::uint32_t i, std::uint32_t j) noexcept {
@@ -93,6 +124,7 @@ BucketPartitionCache BucketPartitionCache::Build(std::span<const Triangle> tris,
     BucketPartitionCache out;
     out.center_ = center;
     out.config_ = config;
+    out.planes_.assign(bucketPlanes.begin(), bucketPlanes.end());
 
     // One tree per bucket, built once. Flips later only swap an index.
     BuildArena arena;
@@ -136,6 +168,133 @@ BucketPartitionCache BucketPartitionCache::Build(std::span<const Triangle> tris,
                 out.cube_[CellIndex(face, i, j)] = labelBuckets[bestLabel];
             }
         }
+    }
+    return out;
+}
+
+void BucketPartitionCache::ResetRuntimeState() noexcept {
+    activeSlot_ = 0;
+    pendingSlot_ = 0;
+    pendingRun_ = 0;
+    initialised_ = false;
+    telemetry_ = BucketCacheTelemetry{};
+}
+
+void BucketPartitionCache::Save(const std::filesystem::path& path, std::uint64_t meshHash,
+                                std::uint64_t provenanceHash) const {
+    std::vector<std::uint8_t> buf;
+    buf.reserve(kBktHeaderBytes + planes_.size() * kBktPlaneBytes + cube_.size() + 4);
+    buf.insert(buf.end(), kBktMagic, kBktMagic + 8);
+    Put(buf, kBktVersion);
+    Put(buf, meshHash);
+    Put(buf, provenanceHash);
+    Put(buf, center_.x);
+    Put(buf, center_.y);
+    Put(buf, center_.z);
+    Put(buf, kBucketCubeFaces);
+    Put(buf, kBucketCubeResolution);
+    Put(buf, static_cast<std::uint32_t>(planes_.size()));
+    for (const SplitPlane& p : planes_) {
+        Put(buf, p.normal.x);
+        Put(buf, p.normal.y);
+        Put(buf, p.normal.z);
+        Put(buf, p.d);
+    }
+    buf.insert(buf.end(), cube_.begin(), cube_.end());
+    Put(buf, nosp::math::Crc32(buf.data(), buf.size()));
+
+    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    if (!out.is_open()) throw std::runtime_error("BucketPartitionCache::Save: cannot open " + path.string());
+    out.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(buf.size()));
+    if (!out.good()) throw std::runtime_error("BucketPartitionCache::Save: write failed for " + path.string());
+}
+
+BucketPartitionCache BucketPartitionCache::Load(const std::filesystem::path& path, std::span<const Triangle> tris,
+                                                std::uint64_t expectedMeshHash, const BucketCacheConfig& config) {
+    std::ifstream in(path, std::ios::binary | std::ios::ate);
+    if (!in.is_open()) throw std::runtime_error("BucketPartitionCache::Load: cannot open " + path.string());
+    const std::streamsize size = in.tellg();
+    if (size < static_cast<std::streamsize>(kBktHeaderBytes + 4)) {
+        throw std::runtime_error("BucketPartitionCache::Load: file too short (" + std::to_string(size) + " bytes)");
+    }
+    std::vector<std::uint8_t> buf(static_cast<std::size_t>(size));
+    in.seekg(0);
+    in.read(reinterpret_cast<char*>(buf.data()), size);
+    if (!in.good()) throw std::runtime_error("BucketPartitionCache::Load: read failed for " + path.string());
+
+    if (std::memcmp(buf.data(), kBktMagic, 8) != 0) {
+        throw std::runtime_error("BucketPartitionCache::Load: bad magic (not a .nospbkt)");
+    }
+    // The CRC covers every byte before it; check it before trusting any field below.
+    std::uint32_t storedCrc = 0;
+    std::memcpy(&storedCrc, buf.data() + buf.size() - 4, 4);
+    if (nosp::math::Crc32(buf.data(), buf.size() - 4) != storedCrc) {
+        throw std::runtime_error("BucketPartitionCache::Load: CRC-32 mismatch (file corrupt)");
+    }
+    std::size_t off = 8;
+    const std::uint32_t version = Get<std::uint32_t>(buf, off);
+    if (version != kBktVersion) {
+        throw std::runtime_error("BucketPartitionCache::Load: unsupported version " + std::to_string(version) +
+                                 " (this build reads " + std::to_string(kBktVersion) + ")");
+    }
+    const std::uint64_t meshHash = Get<std::uint64_t>(buf, off);
+    const std::uint64_t provenance = Get<std::uint64_t>(buf, off);
+    Vector3 center{};
+    center.x = Get<float>(buf, off);
+    center.y = Get<float>(buf, off);
+    center.z = Get<float>(buf, off);
+    const std::uint32_t faces = Get<std::uint32_t>(buf, off);
+    const std::uint32_t res = Get<std::uint32_t>(buf, off);
+    const std::uint32_t count = Get<std::uint32_t>(buf, off);
+    if (faces != kBucketCubeFaces || res != kBucketCubeResolution) {
+        throw std::runtime_error("BucketPartitionCache::Load: cube map is " + std::to_string(faces) + "x" +
+                                 std::to_string(res) + "x" + std::to_string(res) + ", this build reads 6x64x64");
+    }
+    if (count == 0 || count > kBucketMaxCount) {
+        throw std::runtime_error("BucketPartitionCache::Load: bucket count " + std::to_string(count) + " out of range");
+    }
+    const std::size_t cubeBytes = static_cast<std::size_t>(faces) * res * res;
+    const std::size_t expected = kBktHeaderBytes + static_cast<std::size_t>(count) * kBktPlaneBytes + cubeBytes + 4;
+    if (buf.size() != expected) {
+        throw std::runtime_error("BucketPartitionCache::Load: size " + std::to_string(buf.size()) + " != expected " +
+                                 std::to_string(expected));
+    }
+    if (expectedMeshHash != 0 && meshHash != expectedMeshHash) {
+        throw std::runtime_error("BucketPartitionCache::Load: mesh mismatch: file is for " + Hex64(meshHash) +
+                                 ", replay mesh is " + Hex64(expectedMeshHash));
+    }
+    if (tris.empty()) throw std::invalid_argument("BucketPartitionCache::Load: no triangles");
+
+    BucketPartitionCache out;
+    out.center_ = center;
+    out.config_ = config;
+    out.fileMeshHash_ = meshHash;
+    out.fileProvenanceHash_ = provenance;
+    out.planes_.resize(count);
+    for (SplitPlane& p : out.planes_) {
+        p.normal.x = Get<float>(buf, off);
+        p.normal.y = Get<float>(buf, off);
+        p.normal.z = Get<float>(buf, off);
+        p.d = Get<float>(buf, off);
+    }
+    out.cube_.assign(buf.begin() + static_cast<std::ptrdiff_t>(off),
+                     buf.begin() + static_cast<std::ptrdiff_t>(off + cubeBytes));
+    for (const std::uint8_t b : out.cube_) {
+        if (b >= count) {
+            throw std::runtime_error("BucketPartitionCache::Load: cube map names bucket " + std::to_string(b) +
+                                     " but the file holds " + std::to_string(count));
+        }
+    }
+    BuildArena arena;
+    arena.Reserve(static_cast<std::uint32_t>(tris.size()));
+    out.trees_.reserve(count);
+    for (std::size_t slot = 0; slot < out.planes_.size(); ++slot) {
+        FlatBVH bvh = SplitConstrainedBuilder::BuildWithSplit(tris, out.planes_[slot], config.build, arena);
+        if (!HasUsableRoot(bvh)) {
+            throw std::invalid_argument("BucketPartitionCache::Load: bucket " + std::to_string(slot) +
+                                        " is degenerate on this mesh (no usable root split)");
+        }
+        out.trees_.push_back(std::move(bvh));
     }
     return out;
 }
