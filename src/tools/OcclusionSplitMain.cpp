@@ -48,6 +48,19 @@ using namespace nosp::spatial;
 
 namespace {
 
+/// JSON string body: escapes quotes, backslashes (Windows paths) and control bytes.
+std::string JsonEscape(const std::string& s) {
+    std::string out;
+    out.reserve(s.size() + 8);
+    for (const char ch : s) {
+        const unsigned char c = static_cast<unsigned char>(ch);
+        if (ch == '"' || ch == '\\') { out += '\\'; out += ch; }
+        else if (c < 0x20) { char buf[8]; std::snprintf(buf, sizeof(buf), "\\u%04x", c); out += buf; }
+        else out += ch;
+    }
+    return out;
+}
+
 constexpr int kExitOk = 0;
 constexpr int kExitInput = 2;
 constexpr int kExitUsage = 3;
@@ -347,7 +360,7 @@ int RunAudit(const std::vector<OccMesh>& meshes, const std::vector<std::uint32_t
           << "  \"meshes\": [\n";
         for (std::size_t i = 0; i < meshes.size(); ++i) {
             const WindingReport& w = meshes[i].winding;
-            f << "    {\"name\": \"" << meshes[i].name << "\", \"path\": \"" << meshes[i].path
+            f << "    {\"name\": \"" << meshes[i].name << "\", \"path\": \"" << JsonEscape(meshes[i].path)
               << "\", \"triangles\": " << meshes[i].tris.size() << ", \"winding_consistent\": "
               << (w.consistent ? "true" : "false") << ", \"flipped\": " << w.flippedCount
               << ", \"boundary_edges\": " << w.boundaryEdges << ", \"non_manifold_edges\": "

@@ -73,7 +73,11 @@ struct OctahedralBinSpec {
     [[nodiscard]] constexpr std::uint32_t BinCount() const noexcept {
         return std::uint32_t(normalRes) * normalRes * offsetBuckets;
     }
-    [[nodiscard]] constexpr bool Valid() const noexcept { return normalRes >= 1 && offsetBuckets >= 1; }
+    /// Also requires the bin count to fit in 32 bits below kNoOrientedBin, so ids never wrap.
+    [[nodiscard]] constexpr bool Valid() const noexcept {
+        return normalRes >= 1 && offsetBuckets >= 1 &&
+               std::uint64_t(normalRes) * normalRes * offsetBuckets < std::uint64_t(kNoOrientedBin);
+    }
     /// Conservative bound (radians) on the angle between a unit normal and its cell-centre
     /// normal: 3 * sqrt(2) / normalRes (verified by random and grid sweeps in the tests).
     [[nodiscard]] float MaxNormalErrorRad() const noexcept;
