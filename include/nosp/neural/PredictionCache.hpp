@@ -40,16 +40,25 @@ public:
 
     /// Lookup a predicted split for the given camera pose.
     /// Returns true if hit (outSplit and outConfidence are populated), false if miss.
+    /// A pose with a non-finite component (or one too far for the cell index) is
+    /// never cacheable: it always misses.
     bool Lookup(const Camera3D& camera,
                 SpatialSplit& outSplit,
                 float& outConfidence) noexcept;
 
-    /// Insert a new prediction into the cache.
+    /// Insert a new prediction into the cache. Silently skipped for a
+    /// non-cacheable pose (see Lookup), so a NaN pose can never be stored and
+    /// later answer a finite query.
     void Insert(const Camera3D& camera,
                 const SpatialSplit& split,
                 float confidence) noexcept;
 
     /// Check if the camera has moved beyond threshold relative to the last recorded pose.
+    /// Thresholds: position in units of QuantizationConfig::sceneRadius, angle in
+    /// degrees. A non-finite pose (or a missing last camera) counts as DIRTY:
+    /// NaN comparisons are written negated so they can never read as "unchanged".
+    /// This includes a camera whose target equals its position (no view direction,
+    /// angle NaN), which therefore always reads as dirty.
     [[nodiscard]] bool IsCameraDirty(const Camera3D& camera,
                                      float posDeltaThreshold = 0.05f,
                                      float angleDeltaDegThreshold = 2.5f) const noexcept;
@@ -80,6 +89,11 @@ private:
     };
     [[nodiscard]] QuantizedPose Quantize(const Camera3D& camera) const noexcept;
     [[nodiscard]] static std::uint64_t HashQuantized(const QuantizedPose& q) noexcept;
+    /// Position cell edge (positionVoxelSize * sceneRadius, guarded against ~0).
+    [[nodiscard]] float CellStep() const noexcept;
+    /// True when every component is finite and every position cell index fits
+    /// the int64 range llround can represent. Quantize() requires this.
+    [[nodiscard]] bool Cacheable(const Camera3D& camera) const noexcept;
     void InvalidateEntries() noexcept;
 
     struct Entry {

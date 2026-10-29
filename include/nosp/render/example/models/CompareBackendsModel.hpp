@@ -48,8 +48,9 @@
 // The four static backends (BruteForceIndex, UniformGridIndex, OctreeIndex,
 // BVHIndex) are declared in this one header in this repository.
 #include "nosp/spatial/SpatialIndex.hpp"
-// The view-dependent backend (NOSPNeuralIndex, "NOSPNeural" in the table).
-#include "nosp/spatial/NOSPNeuralIndex.hpp"
+// The view-dependent backend (DominantAxisIndex, the NOSPNeuralIndex baseline
+// with the dominant-axis split; "DominantAxis" in the table).
+#include "nosp/spatial/DominantAxisIndex.hpp"
 
 #include <array>
 #include <cstddef>
@@ -201,7 +202,7 @@ private:
     nosp::spatial::UniformGridIndex uniformGrid_{};
     nosp::spatial::OctreeIndex octree_{};
     nosp::spatial::BVHIndex bvh_{};
-    nosp::spatial::NOSPNeuralIndex neural_{};
+    nosp::spatial::DominantAxisIndex neural_{};
     std::array<nosp::spatial::SpatialIndex*, kBackendCount> backends_{};
     std::array<std::size_t, kBackendCount> memoryUsage_{};
     std::array<std::size_t, kBackendCount> totalMismatches_{};

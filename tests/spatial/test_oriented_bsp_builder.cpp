@@ -34,6 +34,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <random>
@@ -74,7 +75,8 @@ constexpr float kNaN = std::numeric_limits<float>::quiet_NaN();
 constexpr float kInf = std::numeric_limits<float>::infinity();
 constexpr float kFltMax = std::numeric_limits<float>::max();
 constexpr std::uint32_t kSeedBase = 20261028u;
-constexpr int kFuzzCases = 1000;      // CI size (plan Stage 3 item 11); the 100k run is deferred
+// CI size (plan Stage 3 item 11). The plan's 100k run: --fuzz-cases 100000.
+int g_fuzzCases = 1000;
 constexpr int kParityFrusta = 96;
 
 // Scene kinds.
@@ -714,7 +716,7 @@ void TestFuzzInvariants() {
     std::size_t visibleTotal = 0;
     int parityFailures = 0;
 
-    for (int c = 0; c < kFuzzCases; ++c) {
+    for (int c = 0; c < g_fuzzCases; ++c) {
         std::mt19937 caseRng(kSeedBase + static_cast<std::uint32_t>(c));
         std::uniform_int_distribution<int> sizeDist(0, 300);
         std::uniform_int_distribution<int> kindDist(0, kSceneKinds - 1);
@@ -763,7 +765,7 @@ void TestFuzzInvariants() {
     }
 
     std::printf("  fuzz: %d cases, %d with violations; parity frusta %zu, visible ids %zu\n",
-                kFuzzCases, violatingCases, totalParityFrusta, visibleTotal);
+                g_fuzzCases, violatingCases, totalParityFrusta, visibleTotal);
     std::printf("  fuzz paths exercised: normal fallbacks %zu, median fallbacks %zu, stop leaves %zu, predicted splits %zu\n",
                 totalNormalFallbacks, totalMedianFallbacks, totalStopLeaves, totalPredicted);
     CHECK(violatingCases == 0);
@@ -877,7 +879,14 @@ void TestZeroAllocation() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::strcmp(argv[i], "--fuzz-cases") == 0) g_fuzzCases = std::atoi(argv[i + 1]);
+    }
+    if (g_fuzzCases <= 0) {
+        std::fprintf(stderr, "--fuzz-cases must be a positive integer\n");
+        return 2;
+    }
     std::printf("Running oriented-bsp-builder tests...\n");
     std::fflush(nullptr); // warm stdio before any allocation-counting test
 

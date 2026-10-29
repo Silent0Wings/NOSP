@@ -24,6 +24,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <map>
+#include <random>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -241,6 +242,10 @@ const char* const kCreatedFiles[] = {
     "temp/report_exporter_test/nested/deeper/nosp_benchmark_nest.csv",
     "temp/report_exporter_test/nested/deeper/nosp_benchmark_nest.md",
     "temp/report_exporter_test/nested/deeper/nosp_benchmark_nest_summary.md",
+    "temp/report_exporter_test/long.csv",
+    "temp/report_exporter_test/long_quoted.csv",
+    "temp/report_exporter_test/provenance.md",
+    "temp/report_exporter_test/provenance_default.md",
 };
 
 void RemoveCreatedArtifacts() {
@@ -733,6 +738,270 @@ void TestRecursiveDirectoryCreation() {
                 "created, 3 reports written (PASS)\n");
 }
 
+// --- long CSV / bootstrap / provenance helpers ----------------------------------
+
+bool HasLine(const std::vector<std::string>& lines, const std::string& text) {
+    for (const std::string& l : lines) {
+        if (l == text) return true;
+    }
+    return false;
+}
+
+/// Uniform(0,1) draws from a fixed-seed mt19937_64 (53-bit mantissa). Local to
+/// the test so fixtures never depend on the helper under test.
+std::vector<double> UniformSamples(std::uint64_t seed, std::size_t n) {
+    std::mt19937_64 gen(seed);
+    std::vector<double> out;
+    out.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        out.push_back(static_cast<double>(gen() >> 11) * (1.0 / 9007199254740992.0));
+    }
+    return out;
+}
+
+/// Value of the long-CSV row (backend, metric, rep); false when absent.
+bool FindLongRow(const std::vector<std::string>& lines, const std::string& backend,
+                 const std::string& metric, const std::string& rep, double& value) {
+    for (std::size_t i = 1; i < lines.size(); ++i) {
+        const std::vector<std::string> cells = SplitChar(lines[i], ',');
+        if (cells.size() == 5 && cells[1] == backend && cells[2] == metric && cells[3] == rep) {
+            return ParseNum(cells[4], value);
+        }
+    }
+    return false;
+}
+
+// ---------------------------------------------------------------------------
+// 9 — Long-format CSV: header scenario,backend,metric,rep,value; one row per
+// (viewpoint, metric), rep = viewpoint id. Known answers are the reference
+// fixture's hand-computed values. Shortest round-trip rendering pins "40",
+// "251.5". A backend name containing a comma is quoted so the row keeps 5 fields.
+// ---------------------------------------------------------------------------
+void TestLongCsvKnownAnswer() {
+    AutomatedReportExporter ex = MakeReferenceExporter();
+    CHECK(ex.ExportLongCSV("scn", "long"));
+    const std::string path = InTestDir("long.csv");
+    CHECK(FileExists(path));
+
+    const std::vector<std::string> lines = SplitLines(ReadFile(path));
+    // header + 5 viewpoints x 7 metrics
+    CHECK(lines.size() == 36);
+    if (!lines.empty()) {
+        CHECK(lines[0] == "scenario,backend,metric,rep,value");
+    }
+
+    bool shapeOk = true;
+    for (std::size_t i = 1; i < lines.size(); ++i) {
+        const std::vector<std::string> cells = SplitChar(lines[i], ',');
+        shapeOk = shapeOk && cells.size() == 5 && cells[0] == "scn";
+    }
+    CHECK(shapeOk);
+
+    struct Known {
+        const char* backend;
+        const char* metric;
+        const char* rep;
+        double value;
+    };
+    const Known known[] = {
+        { "Brute Force", "query_time_us", "0", 40.0 },
+        { "Brute Force", "query_time_us", "1", 60.0 },
+        { "Brute Force", "update_time_us", "1", 4.0 },
+        { "Brute Force", "culling_ratio", "1", 0.85 },        // 1 - 30/200
+        { "Uniform Grid", "build_time_us", "0", 8.0 },
+        { "Uniform Grid", "culling_ratio", "0", 0.725 },      // 1 - 55/200
+        { "NOSP Model 1", "neural_inference_latency_us", "1", 251.5 },
+        { "NOSP Model 1", "sah_headroom_percent", "0", 12.5 },
+    };
+    for (const Known& k : known) {
+        double v = 0.0;
+        CHECK(FindLongRow(lines, k.backend, k.metric, k.rep, v) && Near(v, k.value, kCsvTol));
+    }
+
+    // Exact text of one whole row: integers and halves render without noise.
+    bool exactFound = false;
+    for (const std::string& l : lines) {
+        exactFound = exactFound || l == "scn,NOSP Model 1,neural_inference_latency_us,1,251.5";
+    }
+    CHECK(exactFound);
+
+    // Quoting: a comma inside a backend name must not split the row.
+    ReportConfig cfg;
+    cfg.outputDirectory = InTestDir("/");
+    AutomatedReportExporter comma(cfg);
+    comma.AddViewpointMetrics("Fast, Tiny", MakeVp(0, 5.0, 1, 2, 0.0, 0.0, 0.0, 0.0));
+    CHECK(comma.ExportLongCSV("scn", "long_quoted"));
+    const std::vector<std::string> qlines = SplitLines(ReadFile(InTestDir("long_quoted.csv")));
+    CHECK(qlines.size() == 8); // header + 7 metrics for one viewpoint
+    if (qlines.size() > 1) {
+        CHECK(qlines[1] == "scn,\"Fast, Tiny\",query_time_us,0,5");
+    }
+
+    std::printf("long-csv: 36 rows (header + 5x7), known values, \"251.5\" exact, "
+                "comma-quoting (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 10 — Bootstrap 95% CI: determinism, containment of the symmetric centre,
+// width shrinkage with N, and the degenerate-input sentinels. Expectations are
+// properties (not literal bounds), because bounds are data-dependent.
+// ---------------------------------------------------------------------------
+void TestBootstrapCI() {
+    using nosp::benchmark::BootstrapMeanCI95;
+    using nosp::benchmark::ConfidenceInterval;
+    using nosp::benchmark::kDefaultBootstrapResamples;
+    using nosp::benchmark::kDefaultBootstrapSeed;
+
+    // Determinism: same seed -> identical bounds; different seed -> different.
+    const std::vector<double> s20 = UniformSamples(11, 20);
+    const ConfidenceInterval a = BootstrapMeanCI95(s20, 42, 2000);
+    const ConfidenceInterval b = BootstrapMeanCI95(s20, 42, 2000);
+    CHECK(a.lo == b.lo && a.hi == b.hi);
+    const ConfidenceInterval c = BootstrapMeanCI95(s20, 43, 2000);
+    CHECK(a.lo != c.lo || a.hi != c.hi);
+    CHECK(a.lo < a.hi);
+
+    // Defaults are the documented constants.
+    const ConfidenceInterval def = BootstrapMeanCI95(s20);
+    const ConfidenceInterval explicitDef =
+        BootstrapMeanCI95(s20, kDefaultBootstrapSeed, kDefaultBootstrapResamples);
+    CHECK(def.lo == explicitDef.lo && def.hi == explicitDef.hi);
+    CHECK(kDefaultBootstrapResamples == 2000);
+
+    // Symmetric sample {1..21}: median = mean = 11 lies inside the interval.
+    std::vector<double> sym;
+    for (int k = 1; k <= 21; ++k) sym.push_back(static_cast<double>(k));
+    const ConfidenceInterval symCi = BootstrapMeanCI95(sym);
+    CHECK(symCi.lo <= 11.0 && 11.0 <= symCi.hi);
+    CHECK(symCi.lo < symCi.hi);
+
+    // Width shrinks with N: same U(0,1) distribution, N=20 vs N=2000. Expected
+    // ratio is ~sqrt(100) = 10x; the assertion only demands > 3x.
+    const ConfidenceInterval ciSmall = BootstrapMeanCI95(UniformSamples(101, 20));
+    const ConfidenceInterval ciLarge = BootstrapMeanCI95(UniformSamples(202, 2000));
+    const double widthSmall = ciSmall.hi - ciSmall.lo;
+    const double widthLarge = ciLarge.hi - ciLarge.lo;
+    CHECK(widthSmall > 0.0 && widthLarge > 0.0);
+    CHECK(widthLarge < widthSmall / 3.0);
+
+    // Degenerate inputs.
+    const ConfidenceInterval none = BootstrapMeanCI95(std::vector<double>());
+    CHECK(std::isnan(none.lo) && std::isnan(none.hi));
+    const ConfidenceInterval one = BootstrapMeanCI95(std::vector<double>{ 7.5 });
+    CHECK(Near(one.lo, 7.5, kStatTol) && Near(one.hi, 7.5, kStatTol));
+    const ConfidenceInterval noResamples = BootstrapMeanCI95(sym, 42, 0);
+    CHECK(std::isnan(noResamples.lo) && std::isnan(noResamples.hi));
+
+    // Member form over the reference fixture: Brute Force query times {40, 60}.
+    AutomatedReportExporter ex = MakeReferenceExporter();
+    const ConfidenceInterval bf = ex.CalculateMeanCI95("Brute Force");
+    CHECK(bf.lo <= 50.0 && 50.0 <= bf.hi);
+    const ConfidenceInterval missing = ex.CalculateMeanCI95("No Such Backend");
+    CHECK(std::isnan(missing.lo) && std::isnan(missing.hi));
+
+    std::printf("bootstrap-ci: same seed identical, other seed differs, "
+                "symmetric centre inside, N=20 wider than N=2000, NaN/point sentinels (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 11 — Speedup with CI. Test times t sum to 100 (mean 10); baseline = 2t, so
+// the point ratio of means is exactly 2.0. The bootstrap interval must bracket
+// it and exclude 1.0 (no speedup). Degenerate single-value case: 5/10 -> 0.5.
+// ---------------------------------------------------------------------------
+void TestSpeedupWithCI() {
+    using nosp::benchmark::BootstrapSpeedupCI95;
+    using nosp::benchmark::ConfidenceInterval;
+    using nosp::benchmark::SpeedupWithCI;
+
+    const double t[] = { 10.0, 12.0, 8.0, 11.0, 9.0, 10.0, 13.0, 7.0, 10.0, 10.0 };
+    std::vector<double> test(t, t + 10);
+    std::vector<double> base;
+    for (double v : test) base.push_back(2.0 * v);
+
+    const ConfidenceInterval ci = BootstrapSpeedupCI95(base, test);
+    CHECK(ci.lo < 2.0 && 2.0 < ci.hi);
+    CHECK(ci.lo > 1.0);
+    const ConfidenceInterval again = BootstrapSpeedupCI95(base, test);
+    CHECK(ci.lo == again.lo && ci.hi == again.hi);
+
+    const ConfidenceInterval single = BootstrapSpeedupCI95(std::vector<double>{ 5.0 },
+                                                           std::vector<double>{ 10.0 });
+    CHECK(Near(single.lo, 0.5, kStatTol) && Near(single.hi, 0.5, kStatTol));
+    const ConfidenceInterval empty = BootstrapSpeedupCI95(std::vector<double>(), test);
+    CHECK(std::isnan(empty.lo) && std::isnan(empty.hi));
+
+    // Exporter path: per-backend point estimates equal CalculateSpeedupFactors.
+    ReportConfig cfg;
+    cfg.outputDirectory = InTestDir("/");
+    AutomatedReportExporter ex(cfg);
+    for (std::size_t i = 0; i < 10; ++i) {
+        ex.AddViewpointMetrics("Baseline", MakeVp(static_cast<std::uint32_t>(i), 2.0 * t[i], 1, 2,
+                                                  0.0, 0.0, 0.0, 0.0));
+        ex.AddViewpointMetrics("NOSP", MakeVp(static_cast<std::uint32_t>(i), t[i], 1, 2,
+                                              0.0, 0.0, 0.0, 0.0));
+    }
+    const std::map<std::string, SpeedupWithCI> speedups = ex.CalculateSpeedupFactorsWithCI("Baseline");
+    CHECK(speedups.size() == 2);
+    if (speedups.count("NOSP") == 1 && speedups.count("Baseline") == 1) {
+        const SpeedupWithCI& nosp = speedups.at("NOSP");
+        CHECK(Near(nosp.speedup, 2.0, kStatTol));
+        CHECK(nosp.lo <= nosp.speedup && nosp.speedup <= nosp.hi);
+        CHECK(nosp.lo < 2.0 && 2.0 < nosp.hi);
+
+        // Baseline against itself: point 1.0, interval centred on 1.0.
+        const SpeedupWithCI& self = speedups.at("Baseline");
+        CHECK(Near(self.speedup, 1.0, kStatTol));
+        CHECK(self.lo <= 1.0 && 1.0 <= self.hi);
+    }
+    CHECK(ex.CalculateSpeedupFactorsWithCI("No Such Backend").empty());
+
+    // Point estimates agree with the existing (CI-free) API.
+    const std::map<std::string, double> bare = ex.CalculateSpeedupFactors("Baseline");
+    CHECK(bare.size() == speedups.size());
+    for (const auto& [name, entry] : speedups) {
+        CHECK(bare.count(name) == 1 && Near(bare.at(name), entry.speedup, kStatTol));
+    }
+
+    std::printf("speedup-ci: point 2.0 bracketed by bootstrap CI, baseline-vs-self "
+                "contains 1.0, unknown baseline -> empty (PASS)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 12 — Markdown provenance header: caller values appear verbatim, empty fields
+// render "unknown", and the default (no provenance) config is all "unknown".
+// ---------------------------------------------------------------------------
+void TestProvenanceHeader() {
+    ReportConfig cfg;
+    cfg.outputDirectory = InTestDir("/");
+    cfg.provenance.gitSha = "deadbeef1234";
+    cfg.provenance.configHash = "";            // empty -> "unknown"
+    cfg.provenance.machineInfo = "Test Rig 8C";
+    AutomatedReportExporter ex(cfg);
+    SeedBackendType(ex, "Brute Force", BackendType::BRUTE_FORCE);
+    ex.AddViewpointMetrics("Brute Force", MakeVp(0, 40.0, 50, 200, 10.0, 2.0, 0.0, 0.0));
+
+    CHECK(ex.ExportMarkdown("provenance"));
+    const std::vector<std::string> lines = SplitLines(ReadFile(InTestDir("provenance.md")));
+    CHECK(HasLine(lines, "## Provenance"));
+    CHECK(HasLine(lines, "- **Git SHA:** deadbeef1234"));
+    CHECK(HasLine(lines, "- **Config hash:** unknown"));
+    CHECK(HasLine(lines, "- **Machine:** Test Rig 8C"));
+
+    ReportConfig bareCfg;
+    bareCfg.outputDirectory = InTestDir("/");
+    AutomatedReportExporter bare(bareCfg);
+    SeedBackendType(bare, "Brute Force", BackendType::BRUTE_FORCE);
+    bare.AddViewpointMetrics("Brute Force", MakeVp(0, 40.0, 50, 200, 10.0, 2.0, 0.0, 0.0));
+    CHECK(bare.ExportMarkdown("provenance_default"));
+    const std::vector<std::string> bareLines =
+        SplitLines(ReadFile(InTestDir("provenance_default.md")));
+    CHECK(HasLine(bareLines, "- **Git SHA:** unknown"));
+    CHECK(HasLine(bareLines, "- **Config hash:** unknown"));
+    CHECK(HasLine(bareLines, "- **Machine:** unknown"));
+
+    std::printf("provenance: Git SHA / Machine verbatim, empty fields -> unknown (PASS)\n");
+}
+
 } // namespace
 
 int main() {
@@ -747,6 +1016,10 @@ int main() {
     TestNanosecondFormatting();
     TestCalculateSpeedupFactor();
     TestRecursiveDirectoryCreation();
+    TestLongCsvKnownAnswer();
+    TestBootstrapCI();
+    TestSpeedupWithCI();
+    TestProvenanceHeader();
 
     RemoveCreatedArtifacts(); // leave temp/report_exporter_test/ file-free (dir kept)
 

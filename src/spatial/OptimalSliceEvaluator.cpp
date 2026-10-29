@@ -255,6 +255,13 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpoint(
 
 bool OptimalSliceEvaluator::IsCameraRayGridCoherent(
     const Camera3D& camera, std::span<const Ray> cachedRays, float aspectRatio) {
+    std::vector<Ray> probe; // allocated only if the grid check actually runs
+    return IsCameraRayGridCoherent(camera, cachedRays, aspectRatio, probe);
+}
+
+bool OptimalSliceEvaluator::IsCameraRayGridCoherent(
+    const Camera3D& camera, std::span<const Ray> cachedRays, float aspectRatio,
+    std::vector<Ray>& probe) {
     if (cachedRays.empty()) return true;
     const std::size_t n = cachedRays.size();
     const std::size_t res = static_cast<std::size_t>(std::sqrt(static_cast<double>(n)));
@@ -268,8 +275,8 @@ bool OptimalSliceEvaluator::IsCameraRayGridCoherent(
     // one pixel step (measured on the regenerated grid itself, so the bound is
     // projection- and scale-independent): sub-pixel jitter moves a ray by at
     // most half a step, while a stale camera moves every probe by far more.
-    // The probe buffer grows once per thread, then is reused.
-    thread_local std::vector<Ray> probe;
+    // The probe is caller-owned scratch: regenerated on every call, its capacity
+    // kept by the caller (BuildArena::coherenceProbe on the evaluator paths).
     camera::ViewpointMetricProfiler::GenerateRayGrid(camera, static_cast<std::uint32_t>(res),
                                                      aspectRatio, probe, 0);
     if (probe.size() != n) return false; // camera cannot produce this grid
@@ -325,7 +332,7 @@ std::vector<FamilyResult> OptimalSliceEvaluator::EvaluateFamilies(
 
 #ifndef NDEBUG // Only a ray set of the configured grid size can be the full grid; a filtered subset (HierarchicalLabeler children) is not verifiable.
     assert((cachedRays.size() != std::size_t(config.rayGridResolution) * config.rayGridResolution ||
-            IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio)) && "Camera pose and cached ray grid are not coherent!");
+            IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio, arena.coherenceProbe)) && "Camera pose and cached ray grid are not coherent!");
 #endif
 
     camera::ViewpointProfilerConfig profCfg;
@@ -414,7 +421,7 @@ EvaluationResult OptimalSliceEvaluator::EvaluateViewpointWithCachedRays(
 
 #ifndef NDEBUG // Only a ray set of the configured grid size can be the full grid; a filtered subset (HierarchicalLabeler children) is not verifiable.
     assert((cachedRays.size() != std::size_t(config.rayGridResolution) * config.rayGridResolution ||
-            IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio)) && "Camera pose and cached ray grid are not coherent!");
+            IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio, arena.coherenceProbe)) && "Camera pose and cached ray grid are not coherent!");
 #endif
 
     // 1. Measure default static SAH baseline traversal cost
@@ -466,7 +473,7 @@ EvaluationResult OptimalSliceEvaluator::EvaluateMasked(
 
 #ifndef NDEBUG // Same coherence contract as EvaluateViewpointWithCachedRays.
     assert((cachedRays.size() != std::size_t(config.rayGridResolution) * config.rayGridResolution ||
-            IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio)) && "Camera pose and cached ray grid are not coherent!");
+            IsCameraRayGridCoherent(camera, cachedRays, config.aspectRatio, arena.coherenceProbe)) && "Camera pose and cached ray grid are not coherent!");
 #endif
 
     result.sahCost = ScoreDefaultSah(tris, cachedRays, scratchHits, arena, config);

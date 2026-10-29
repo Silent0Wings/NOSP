@@ -327,7 +327,11 @@ def test_real_checkpoint_export_is_stamped_with_its_dataset(tmp_path):
     out = tmp_path / "bound.onnx"
     assert export_model2.main([str(ckpt), str(out), "--dataset", str(ds)]) == 0
     props = read_onnx_provenance(out)
-    assert props == provenance_for_dataset(ds, ckpt)
+    # Build identity keys (feature contract version, build commit) ride along on
+    # every export; the dataset binding itself is what must match.
+    from onnx_provenance import IDENTITY_KEYS
+    binding = {k: v for k, v in props.items() if k not in IDENTITY_KEYS}
+    assert binding == provenance_for_dataset(ds, ckpt)
     assert is_bound(props) and props["nosp.mesh_sha256"] == "a" * 64
 
 
@@ -351,7 +355,10 @@ def test_manifest_naming_another_dataset_is_refused(tmp_path):
 
 
 def test_dummy_export_stays_unstamped(tmp_path):
-    from onnx_provenance import read_onnx_provenance
+    from onnx_provenance import IDENTITY_KEYS, is_bound, read_onnx_provenance
     out = tmp_path / "dummy.onnx"
     assert export_model2.main(["unused.pt", str(out), "--dummy"]) == 0
-    assert read_onnx_provenance(out) == {}
+    props = read_onnx_provenance(out)
+    # No dataset binding on the dummy; only the build identity keys are present.
+    assert set(props) <= set(IDENTITY_KEYS)
+    assert not is_bound(props)

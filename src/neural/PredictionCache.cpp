@@ -16,6 +16,14 @@ inline std::uint64_t SplitMix64(std::uint64_t x) noexcept {
     return x;
 }
 
+/// Largest |position / cell| that std::llround converts without overflow
+/// (llround is undefined outside the int64 range).
+constexpr float kMaxCellIndex = 9.0e18f;
+
+[[nodiscard]] inline bool AllFinite(const Vector3& v) noexcept {
+    return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
+}
+
 } // namespace
 
 PredictionCache::PredictionCache(QuantizationConfig config)
@@ -40,7 +48,35 @@ void PredictionCache::SetConfig(const QuantizationConfig& config) noexcept {
     InvalidateEntries();
 }
 
+float PredictionCache::CellStep() const noexcept {
+    float step = config_.positionVoxelSize * config_.sceneRadius;
+    // Written as a negated comparison so a NaN step falls back too.
+    if (!(step > 1e-5f)) step = 0.05f;
+    return step;
+}
+
+bool PredictionCache::Cacheable(const Camera3D& camera) const noexcept {
+    if (!AllFinite(camera.position) || !AllFinite(camera.target)) return false;
+
+    // Same float arithmetic as Quantize(), so the range guard and the cell
+    // index agree on every input.
+    const float step = CellStep();
+    const float qx = camera.position.x / step;
+    const float qy = camera.position.y / step;
+    const float qz = camera.position.z / step;
+    if (!(std::fabs(qx) < kMaxCellIndex) || !(std::fabs(qy) < kMaxCellIndex) ||
+        !(std::fabs(qz) < kMaxCellIndex)) {
+        return false;
+    }
+
+    const float dx = camera.target.x - camera.position.x;
+    const float dy = camera.target.y - camera.position.y;
+    const float dz = camera.target.z - camera.position.z;
+    return std::isfinite(std::sqrt(dx * dx + dy * dy + dz * dz));
+}
+
 std::uint64_t PredictionCache::ComputeHashKey(const Camera3D& camera) const noexcept {
+    if (!Cacheable(camera)) return 0;
     return HashQuantized(Quantize(camera));
 }
 
@@ -54,8 +90,8 @@ std::uint64_t PredictionCache::HashQuantized(const QuantizedPose& q) noexcept {
 }
 
 PredictionCache::QuantizedPose PredictionCache::Quantize(const Camera3D& camera) const noexcept {
-    float step = config_.positionVoxelSize * config_.sceneRadius;
-    if (step <= 1e-5f) step = 0.05f;
+    // Callers guard with Cacheable(): llround is only defined inside int64 range.
+    const float step = CellStep();
 
     auto qx = static_cast<std::int64_t>(std::llround(camera.position.x / step));
     auto qy = static_cast<std::int64_t>(std::llround(camera.position.y / step));
@@ -87,6 +123,10 @@ bool PredictionCache::Lookup(const Camera3D& camera,
                              SpatialSplit& outSplit,
                              float& outConfidence) noexcept {
     telemetry_.lookups++;
+    if (!Cacheable(camera)) {
+        telemetry_.misses++;
+        return false;
+    }
     const QuantizedPose pose = Quantize(camera);
     const std::uint64_t key = HashQuantized(pose);
 
@@ -96,6 +136,9 @@ bool PredictionCache::Lookup(const Camera3D& camera,
     for (std::size_t p = 0; p < kMaxProbes; ++p) {
         std::size_t idx = (baseIdx + p) % kCapacity;
         const auto& entry = entries_[idx];
+        // Exact-key compare: the 64-bit key is only a fast reject; a hit needs
+        // the stored quantized pose to equal the query's, so two distinct
+        // poses that share a slot (or a key) can never answer each other.
         if (entry.valid && entry.key == key && entry.pose == pose) {
             telemetry_.hits++;
             outSplit = entry.split;
@@ -114,13 +157,14 @@ bool PredictionCache::Lookup(const Camera3D& camera,
 void PredictionCache::Insert(const Camera3D& camera,
                              const SpatialSplit& split,
                              float confidence) noexcept {
+    if (!Cacheable(camera)) return;
     telemetry_.insertions++;
     const QuantizedPose pose = Quantize(camera);
     const std::uint64_t key = HashQuantized(pose);
 
     constexpr std::size_t kMaxProbes = 4;
     std::size_t baseIdx = key % kCapacity;
-    std::size_t targetIdx = baseIdx;
+    std::size_t targetIdx = baseIdx; // full probe window: evict the base slot
 
     for (std::size_t p = 0; p < kMaxProbes; ++p) {
         std::size_t idx = (baseIdx + p) % kCapacity;
@@ -143,6 +187,8 @@ bool PredictionCache::IsCameraDirty(const Camera3D& camera,
                                     float posDeltaThreshold,
                                     float angleDeltaDegThreshold) const noexcept {
     if (!hasLastCamera_) return true;
+    // A non-finite or out-of-range pose cannot be compared, so it is dirty.
+    if (!Cacheable(camera)) return true;
 
     float dx = camera.position.x - lastCamera_.position.x;
     float dy = camera.position.y - lastCamera_.position.y;
@@ -150,7 +196,8 @@ bool PredictionCache::IsCameraDirty(const Camera3D& camera,
     float dist = std::sqrt(dx * dx + dy * dy + dz * dz);
 
     float thresholdDist = posDeltaThreshold * config_.sceneRadius;
-    if (dist > thresholdDist) return true;
+    // Negated: a NaN distance (non-finite last camera) must read as dirty.
+    if (!(dist <= thresholdDist)) return true;
 
     // Forward angle delta
     float f1x = camera.target.x - camera.position.x;
@@ -169,7 +216,8 @@ bool PredictionCache::IsCameraDirty(const Camera3D& camera,
     dot = std::clamp(dot, -1.0f, 1.0f);
     float angleDeg = std::acos(dot) * 57.2957795f;
 
-    return angleDeg > angleDeltaDegThreshold;
+    // Negated for the same reason: a NaN angle is dirty, not "unchanged".
+    return !(angleDeg <= angleDeltaDegThreshold);
 }
 
 void PredictionCache::UpdateLastCamera(const Camera3D& camera) noexcept {

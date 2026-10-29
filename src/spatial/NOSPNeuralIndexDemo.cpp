@@ -11,8 +11,11 @@
 //   H      : toggle help
 //   G      : toggle wireframe (culled instances drawn as dim AABBs)
 //   TAB    : toggle view-depth slicing mode
-//   D      : cycle the scene distribution
-//   C      : toggle 1k <-> 10k instances
+//   D      : cycle the scene distribution (refused while the Oracle is active)
+//   C      : toggle 1k <-> 10k instances (refused while the Oracle is active)
+//   P      : cycle the predictor DominantAxis <-> NOSPOracle. The Oracle is
+//            available only with --labels, and only for the scene the labels
+//            were made from; otherwise P says so on screen and changes nothing.
 //   [ / ]  : decrease / increase view-depth split t
 //   R      : reset camera
 //
@@ -27,7 +30,16 @@
 //                         DrawMesh loop ("Draw All"), so Total Frame and Forced
 //                         Sync include it; the report labels this and prints an
 //                         estimate of the interactive frame without it.
-//   --instances 1000|10000   scene size at start-up (default 1000).
+//   --instances 1000|10000   scene size at start-up (default 1000). The scene is
+//                         the canonical bunny instanced by BuildBunnyInstanceScene
+//                         with its GAUSSIAN_CLUSTER default (seed 20261006, extent
+//                         20); a .nospinst for it is made with
+//                         `nosp_instance_label --distribution gaussian`.
+//   --labels FILE         a .nospinst file (nosp_instance_label). Loads the labels
+//                         and makes the NOSPOracle predictor available (P key).
+//                         Unreadable or corrupt files exit 3.
+//   --predictor dominant|oracle   predictor at start-up (default dominant).
+//                         oracle needs --labels and a matching scene, else exit 3.
 //   --view-depth on|off   view-depth slicing at start-up (default off).
 //   --path orbit|flythrough|pan   camera path (default orbit; flythrough is an
 //                         interior spline through the densest k-means cells,
@@ -52,20 +64,37 @@
 //                                 sync points make Total Frame incomparable with
 //                                 an off run.
 //                         on    : alias of finish (older command lines).
+//   Diagnostic flags (plan_frame_plateau_diagnosis.md; none changes a default path,
+//   every one is inert unless passed; Total Frame under them is NOT a benchmark row):
+//   --swap-interval 0|1   glfwSwapInterval via raylib's FLAG_VSYNC_HINT (1 = forced
+//                         vsync contrast run; 0 = the default made explicit).
+//   --fullscreen on|off   ToggleFullscreen after InitWindow; the report logs
+//                         IsWindowFullscreen() and the render size.
+//   --phase-finish on|off bench only, exclusive with --bench-gpu: glFinish after
+//                         each CPU phase; the wait is printed per phase and is
+//                         NOT added to the existing phase rows.
+//   --frame-histogram PATH   bench only: at exit writes PATH (0.5 ms bins of Total
+//                         Frame + counts near 16.7 / 33.3 ms) and PATH.frames.csv
+//                         (per-frame Total Frame, CPU-phase sum, gap).
+//   --gpu-load N          0..1000 synthetic full-screen quads per frame into an
+//                         off-screen target (GPU-clock scaling test).
 //   --shot-frame K --shot PATH   after drawing frame K (0-based), write the frame
 //                         to PATH (full path honoured). The FPS counter is not
 //                         drawn on that frame so a --smoke shot and a
 //                         --bench-frames shot of the same frame can be compared.
-// Exit codes: 0 ok, 2 canonical bunny unavailable, 3 bad CLI or GPU timer
-// queries unavailable.
+// Exit codes: 0 ok, 2 canonical bunny unavailable, 3 bad CLI, unreadable or
+// mismatched labels, or GPU timer queries unavailable.
 
-#include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/spatial/DominantAxisIndex.hpp" // the demo's view-driven split is the baseline heuristic (NOSPNeuralIndex needs a predictor)
+#include "nosp/spatial/InstanceCullingLabeler.hpp" // .nospinst reader, SceneFingerprint
+#include "nosp/spatial/OracleSplitPredictor.hpp"   // NOSPOracleIndex: nearest labelled pose's argmin split
 #include "nosp/spatial/SpatialIndex.hpp"
 #include "nosp/spatial/PartitionConfigSchema.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "NeuralIndexDemoScene.hpp"
+#include "FrameDiagnostics.hpp"
 
 #if defined(__GNUC__)
 #pragma GCC diagnostic push
@@ -89,6 +118,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <memory>
 #include <numeric>
 #include <span>
 #include <string>
@@ -135,7 +166,7 @@ namespace {
 /// Per-frame phase samples, one vector per phase, each reserved to the bench
 /// frame count before the loop so recording never allocates.
 enum class Phase : std::size_t {
-    SetView,      ///< neuralIndex.SetView: the per-frame view-dependent re-partition
+    SetView,      ///< activeIndex->SetView: the per-frame view-dependent re-partition
     IndexQuery,   ///< NOSPNeuralIndex::Query only
     OracleQuery,  ///< BruteForceIndex::Query only (the parity oracle, not the index)
     Compare,      ///< sort both visible sets + set-exact comparison
@@ -205,6 +236,18 @@ Stats CalculateStats(std::vector<double>& values) {
     s.max = values.back();
     return s;
 }
+
+/// Which SplitPredictor drives NOSPNeuralIndex::SetView. DominantAxis is the
+/// closed-form heuristic (always available); Oracle is NOSPOracleIndex, which
+/// needs --labels and a scene the labels were made from.
+enum class PredictorKind { DominantAxis, Oracle };
+
+const char* PredictorKindName(PredictorKind kind) {
+    return kind == PredictorKind::Oracle ? "NOSPOracle" : "DominantAxis";
+}
+
+/// How long a status message (predictor switch refusals and results) stays on screen.
+constexpr double kStatusSeconds = 4.0;
 
 /// --bench-gpu: how (and whether) GPU time is measured in bench mode.
 enum class BenchGpu { Off, Timer, Finish };
@@ -514,6 +557,7 @@ struct BenchConfig {
     const char* path = "orbit"; ///< camera path (--path)
     float fovDeg = 45.0f;       ///< effective camera FOV after per-path defaults
     const char* renderer = "";  ///< GL_RENDERER, so every report names its GPU
+    const char* predictor = "DominantAxis"; ///< predictor active when the run ended
 };
 
 void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
@@ -522,9 +566,9 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
     if (cfg.drawCap == SIZE_MAX) std::snprintf(cap, sizeof(cap), "all");
     else std::snprintf(cap, sizeof(cap), "%zu", cfg.drawCap);
     std::printf("\n--- BENCHMARK REPORT ---\n");
-    std::printf("config: instances=%llu view-depth=%s draw-cap=%s bench-gpu=%s frames=%d path=%s fov=%.1f\n",
+    std::printf("config: instances=%llu view-depth=%s draw-cap=%s bench-gpu=%s frames=%d path=%s fov=%.1f predictor=%s\n",
                 static_cast<unsigned long long>(cfg.instances), cfg.viewDepth ? "on" : "off",
-                cap, BenchGpuName(cfg.gpu), cfg.frames, cfg.path, (double)cfg.fovDeg);
+                cap, BenchGpuName(cfg.gpu), cfg.frames, cfg.path, (double)cfg.fovDeg, cfg.predictor);
     std::printf("renderer: %s\n", cfg.renderer);
     std::printf("frames: culled + no-cull (Total Frame, Forced Sync and GPU Period include "
                 "the bench-only no-cull loop, \"Draw All\")\n");
@@ -544,6 +588,23 @@ void PrintBenchReport(BenchResults& res, const BenchConfig& cfg) {
                     s.p95, s.max);
     }
     std::printf("------------------------\n");
+    {
+        // 1 % / 0.1 % low and CV of Total Frame (cross-gpu-transfer-benchmark): a pure
+        // addition; the rows above are unchanged.
+        const auto lows = nosp::spatial::demo::ComputeLowStats(
+            res.samples[static_cast<std::size_t>(Phase::Total)]);
+        if (lows.n > 0) {
+            std::printf("Total Frame lows (n=%zu): 1%% low %.4f ms = %.1f FPS (mean of worst %zu)",
+                        lows.n, lows.low1Ms, lows.low1Fps, lows.k1);
+            if (lows.low01Valid) {
+                std::printf(" | 0.1%% low %.4f ms = %.1f FPS (worst %zu)", lows.low01Ms,
+                            lows.low01Fps, lows.k01);
+            } else {
+                std::printf(" | 0.1%% low n/a (needs >= 1000 frames)");
+            }
+            std::printf(" | SD %.4f ms CV %.4f\n", lows.sd, lows.cv);
+        }
+    }
 
     // Culling summary (plan Stage 2, Item 2): visible fraction, no-cull vs
     // with-cull submission, and index precision/recall against the oracle.
@@ -641,6 +702,7 @@ constexpr std::uint64_t kLargeInstances = 10000;
 constexpr std::size_t kDefaultDrawCap = 2000; // bunny DrawMesh calls per frame (--draw-cap)
 constexpr int kBenchWarmupFrames = 60;
 
+
 // raylib defines MAGENTA but not CYAN in this version; the plan names the NEAR
 // sub-volume Cyan and the FAR sub-volume Magenta, so pin Cyan explicitly here.
 constexpr Color kCyan = { 0, 255, 255, 255 };
@@ -700,9 +762,10 @@ void DrawSubVolume(const BoundingBox& box, Color color, const Frustum& frustum) 
 }
 
 void DrawHUD(const nosp::spatial::demo::DemoScene& scene, SceneDistribution distribution,
-             bool showHelp, bool viewDepthMode, float viewT, float splitDist,
-             const nosp::spatial::demo::ParityResult& parity, std::size_t visibleCount,
-             std::size_t oracleCount, std::size_t drawnCount, std::size_t cappedCount) {
+             bool showHelp, bool viewDepthMode, PredictorKind predictor, float viewT,
+             float splitDist, const nosp::spatial::demo::ParityResult& parity,
+             std::size_t visibleCount, std::size_t bruteCount, std::size_t drawnCount,
+             std::size_t cappedCount, const char* status) {
     const int panelH = 190;
     DrawRectangle(10, 10, 460, panelH, ColorAlpha(BLACK, 0.6f));
     DrawRectangleLines(10, 10, 460, panelH, GRAY);
@@ -715,18 +778,20 @@ void DrawHUD(const nosp::spatial::demo::DemoScene& scene, SceneDistribution dist
                   nosp::benchmark::SceneDistributionName(distribution), kSeed);
     DrawText(buf, 20, 44, 17, RAYWHITE);
 
-    std::snprintf(buf, sizeof(buf), "visible: index %zu  oracle %zu", visibleCount, oracleCount);
+    // "brute-force" is the parity reference (BruteForceIndex), not the predictor.
+    std::snprintf(buf, sizeof(buf), "visible: index %zu  brute-force %zu", visibleCount, bruteCount);
     DrawText(buf, 20, 66, 17, SKYBLUE);
 
-    // Honest partitioner label (todo finding F8): the index is a dominant-axis
-    // heuristic with no network; the view-depth mode is the same index's
-    // view-aligned slicing.
-    const char* partitioner = viewDepthMode
-        ? "partitioner: view-aligned depth slicing (no network)"
-        : "partitioner: dominant-axis heuristic (no network)";
-    DrawText(partitioner, 20, 88, 16, GRAY);
+    // Honest predictor label (todo finding F8): the active predictor is named
+    // as it is; neither has a network.
+    const char* predictorLine = predictor == PredictorKind::Oracle
+        ? "predictor: NOSPOracle (nearest labelled pose, no network)"
+        : "predictor: DominantAxis heuristic (no network)";
+    DrawText(predictorLine, 20, 88, 16, GRAY);
 
-    if (!viewDepthMode) {
+    if (viewDepthMode) {
+        DrawText("mode: view-aligned depth slicing", 20, 108, 16, SKYBLUE);
+    } else {
         std::snprintf(buf, sizeof(buf), "t: %.2f  Split Dist: %.2f", (double)viewT, (double)splitDist);
         DrawText(buf, 20, 108, 16, SKYBLUE);
     }
@@ -750,8 +815,8 @@ void DrawHUD(const nosp::spatial::demo::DemoScene& scene, SceneDistribution dist
     }
 
     if (showHelp) {
-        DrawRectangle(kScreenW - 400, 10, 390, 230, ColorAlpha(BLACK, 0.6f));
-        DrawRectangleLines(kScreenW - 400, 10, 390, 230, GRAY);
+        DrawRectangle(kScreenW - 400, 10, 390, 260, ColorAlpha(BLACK, 0.6f));
+        DrawRectangleLines(kScreenW - 400, 10, 390, 260, GRAY);
         DrawText("CONTROLS", kScreenW - 390, 20, 18, GOLD);
         DrawText("SPACE: Pause Orbit", kScreenW - 390, 50, 16, RAYWHITE);
         DrawText("TAB: Toggle View-Depth Mode", kScreenW - 390, 75, 16, RAYWHITE);
@@ -761,8 +826,15 @@ void DrawHUD(const nosp::spatial::demo::DemoScene& scene, SceneDistribution dist
         DrawText("[: Decrease View T", kScreenW - 390, 175, 16, RAYWHITE);
         DrawText("]: Increase View T", kScreenW - 390, 200, 16, RAYWHITE);
         DrawText("R: Reset Camera", kScreenW - 390, 225, 16, RAYWHITE);
+        DrawText("P: Cycle Predictor (DominantAxis / Oracle)", kScreenW - 390, 250, 16, RAYWHITE);
     } else {
         DrawText("Press H for Help", kScreenW - 150, 20, 16, GRAY);
+    }
+
+    if (status != nullptr) {
+        const int width = MeasureText(status, 18) + 24;
+        DrawRectangle(10, kScreenH - 44, width, 32, ColorAlpha(BLACK, 0.75f));
+        DrawText(status, 22, kScreenH - 38, 18, YELLOW);
     }
 }
 
@@ -779,6 +851,9 @@ int main(int argc, char** argv) {
     std::string shotPath;
     std::string pathArg = "orbit"; ///< orbit | flythrough | pan
     float fovArg = 0.0f;           ///< 0 = unset: each path keeps its designed default
+    std::string labelsPath;        ///< --labels: .nospinst file (empty = no Oracle)
+    PredictorKind startPredictor = PredictorKind::DominantAxis; ///< --predictor
+    nosp::spatial::demo::FrameDiagnosticsOptions diag; ///< diagnostic flags; default = all inert
 
     // Every flag takes one value; the whole value must parse (no "12abc").
     const auto badCli = [](const char* message, const char* value) {
@@ -801,7 +876,14 @@ int main(int argc, char** argv) {
                            std::strcmp(flag, "--path") == 0 ||
                            std::strcmp(flag, "--fov") == 0 ||
                            std::strcmp(flag, "--shot-frame") == 0 ||
-                           std::strcmp(flag, "--shot") == 0;
+                           std::strcmp(flag, "--shot") == 0 ||
+                           std::strcmp(flag, "--labels") == 0 ||
+                           std::strcmp(flag, "--predictor") == 0 ||
+                           std::strcmp(flag, "--swap-interval") == 0 ||
+                           std::strcmp(flag, "--fullscreen") == 0 ||
+                           std::strcmp(flag, "--phase-finish") == 0 ||
+                           std::strcmp(flag, "--frame-histogram") == 0 ||
+                           std::strcmp(flag, "--gpu-load") == 0;
         if (!known) return badCli("unknown flag", flag);
         if (i + 1 >= argc) return badCli("flag needs a value", nullptr);
         const char* val = argv[++i];
@@ -842,6 +924,25 @@ int main(int argc, char** argv) {
             } else {
                 return badCli("--bench-gpu must be off, timer or finish", val);
             }
+        } else if (std::strcmp(flag, "--swap-interval") == 0) {
+            if (!nosp::spatial::demo::ParseSwapInterval(val, diag.swapInterval)) {
+                return badCli("--swap-interval must be 0 or 1", val);
+            }
+        } else if (std::strcmp(flag, "--fullscreen") == 0) {
+            if (!nosp::spatial::demo::ParseOnOffValue(val, diag.fullscreen)) {
+                return badCli("--fullscreen must be on or off", val);
+            }
+        } else if (std::strcmp(flag, "--phase-finish") == 0) {
+            if (!nosp::spatial::demo::ParseOnOffValue(val, diag.phaseFinish)) {
+                return badCli("--phase-finish must be on or off", val);
+            }
+        } else if (std::strcmp(flag, "--frame-histogram") == 0) {
+            if (val[0] == '\0') return badCli("--frame-histogram needs a path", val);
+            diag.histogramPath = val;
+        } else if (std::strcmp(flag, "--gpu-load") == 0) {
+            if (!nosp::spatial::demo::ParseGpuLoad(val, diag.gpuLoad)) {
+                return badCli("--gpu-load must be an integer 0..1000", val);
+            }
         } else if (std::strcmp(flag, "--path") == 0) {
             if (std::strcmp(val, "orbit") != 0 && std::strcmp(val, "flythrough") != 0 &&
                 std::strcmp(val, "pan") != 0) {
@@ -858,6 +959,17 @@ int main(int argc, char** argv) {
                 return badCli("--shot-frame needs a frame index", val);
             }
             shotFrame = static_cast<long long>(n);
+        } else if (std::strcmp(flag, "--labels") == 0) {
+            if (val[0] == '\0') return badCli("--labels needs a .nospinst path", val);
+            labelsPath = val;
+        } else if (std::strcmp(flag, "--predictor") == 0) {
+            if (std::strcmp(val, "dominant") == 0) {
+                startPredictor = PredictorKind::DominantAxis;
+            } else if (std::strcmp(val, "oracle") == 0) {
+                startPredictor = PredictorKind::Oracle;
+            } else {
+                return badCli("--predictor must be dominant or oracle", val);
+            }
         } else { // --shot
             if (val[0] == '\0') return badCli("--shot needs a path", val);
             shotPath = val;
@@ -868,6 +980,34 @@ int main(int argc, char** argv) {
     }
     if (benchGpu != BenchGpu::Off && benchFrames <= 0) {
         return badCli("--bench-gpu only applies with --bench-frames", nullptr);
+    }
+    if (const char* diagError = nosp::spatial::demo::ValidateDiagnostics(
+            diag, benchFrames > 0, benchGpu != BenchGpu::Off)) {
+        return badCli(diagError, nullptr);
+    }
+    if (startPredictor == PredictorKind::Oracle && labelsPath.empty()) {
+        std::fprintf(stderr, "Error: --predictor oracle needs --labels <file.nospinst>\n");
+        return 3;
+    }
+
+    // --labels is read before any window opens: an unreadable or corrupt file
+    // is a refusal (exit 3), never a silently missing Oracle. The Oracle is
+    // built from the labels; it is used only while the scene matches them.
+    std::shared_ptr<const InstanceLabelSet> labels;
+    std::unique_ptr<NOSPOracleIndex> oracleIndex;
+    if (!labelsPath.empty()) {
+        std::string labelError;
+        InstanceLabelSet loaded;
+        if (!ReadInstanceLabels(labelsPath, loaded, labelError)) {
+            std::fprintf(stderr, "Error: --labels %s: %s\n", labelsPath.c_str(), labelError.c_str());
+            return 3;
+        }
+        if (loaded.poses.empty()) {
+            std::fprintf(stderr, "Error: --labels %s holds no labelled poses\n", labelsPath.c_str());
+            return 3;
+        }
+        labels = std::make_shared<InstanceLabelSet>(std::move(loaded));
+        oracleIndex = std::make_unique<NOSPOracleIndex>(labels);
     }
 
     InitWindow(kScreenW, kScreenH, "NOSP Neural Index Demo");
@@ -881,6 +1021,13 @@ int main(int argc, char** argv) {
     } else {
         SetTargetFPS(60);
     }
+    // Diagnostic flags (inert unless passed). raylib maps FLAG_VSYNC_HINT to
+    // glfwSwapInterval(1) and clearing it to glfwSwapInterval(0).
+    if (diag.swapInterval == 1) SetWindowState(FLAG_VSYNC_HINT);
+    else if (diag.swapInterval == 0) ClearWindowState(FLAG_VSYNC_HINT);
+    if (diag.fullscreen) ToggleFullscreen();
+    RenderTexture2D gpuLoadTarget{};
+    if (diag.gpuLoad > 0) gpuLoadTarget = LoadRenderTexture(kScreenW, kScreenH);
 
     // --- Load the canonical bunny once; no synthetic fallback --------------
     std::string error;
@@ -894,11 +1041,21 @@ int main(int argc, char** argv) {
     const nosp::render::ModelHandle bunnyModel = BuildBunnyGpuModel(bunnyMesh.triangles);
 
     // --- Scene state and the tested window-free builder ---------------------
+    // The demo keeps its original GAUSSIAN_CLUSTER default (its frame-parity
+    // CTest is pinned to that scene); labels for it come from
+    // `nosp_instance_label --distribution gaussian`.
     SceneDistribution distribution = SceneDistribution::GAUSSIAN_CLUSTER;
     std::uint64_t instanceCount = instanceCountArg;
 
-    NOSPNeuralIndex neuralIndex;
+    // Predictors. neuralIndex (DominantAxis) is always there; oracleIndex exists
+    // only with --labels. activeIndex is the one SetView / Query / the view-depth
+    // calls run on, and it always matches `predictor`.
+    DominantAxisIndex neuralIndex;
     BruteForceIndex bruteIndex;
+    PredictorKind predictor = PredictorKind::DominantAxis;
+    NOSPNeuralIndex* activeIndex = &neuralIndex;
+    std::string statusText;   ///< on-screen message for the last predictor / scene key
+    double statusUntil = 0.0; ///< GetTime() until which statusText is drawn
 
     // The camera path: built window-free by NeuralIndexDemoScene.hpp so the
     // unit test checks the exact same poses. Orbit is the see-everything
@@ -911,6 +1068,13 @@ int main(int argc, char** argv) {
     float pathNear = 0.1f;
     float pathFar = 1000.0f;
     nosp::spatial::demo::DemoScene scene;
+
+    // The labels fit exactly one scene: same instance count and same box fingerprint.
+    const auto labelsFitScene = [&]() {
+        return labels != nullptr &&
+               static_cast<std::size_t>(labels->instanceCount) == scene.instances.size() &&
+               labels->sceneFingerprint == SceneFingerprint(scene.worldBounds);
+    };
 
     // --fov overrides the path's designed default (orbit 45, flythrough 35,
     // pan 30); the flythrough clamps anything into its 30-45 deg band.
@@ -930,6 +1094,9 @@ int main(int argc, char** argv) {
         }
         neuralIndex.Build(scene.worldBounds);
         bruteIndex.Build(scene.worldBounds);
+        // The Oracle is rebuilt only for a scene its labels describe; for any
+        // other scene it is left unbuilt and P refuses to select it.
+        if (oracleIndex && labelsFitScene()) oracleIndex->Build(scene.worldBounds);
 
         pathCameras.clear();
         pathNear = 0.1f;
@@ -977,6 +1144,34 @@ int main(int argc, char** argv) {
     neuralIndex.SetViewDepthEnabled(viewDepthMode);
     float viewDepthT = 0.5f;
 
+    // Switching predictors hands the demo's current view state to the new index,
+    // so the Oracle never runs with the DominantAxis index's stale settings.
+    const auto applyViewState = [&](NOSPNeuralIndex& index) {
+        index.SetViewDepthEnabled(viewDepthMode);
+        index.SetViewDepthT(viewDepthT);
+    };
+    if (startPredictor == PredictorKind::Oracle) {
+        if (!labelsFitScene()) {
+            std::fprintf(stderr,
+                         "Error: --predictor oracle: --labels describe a different scene "
+                         "(%u instances, this run has %zu); use the default flags of nosp_instance_label\n",
+                         labels->instanceCount, scene.instances.size());
+            CloseWindow();
+            return 3;
+        }
+        predictor = PredictorKind::Oracle;
+        activeIndex = oracleIndex.get();
+        applyViewState(*activeIndex);
+    }
+
+    // Refuses a scene change while the Oracle is active (its labels fit one scene).
+    const auto oracleRefusesSceneChange = [&]() {
+        if (predictor != PredictorKind::Oracle) return false;
+        statusText = "oracle is active: press P for DominantAxis before changing the scene";
+        statusUntil = GetTime() + kStatusSeconds;
+        return true;
+    };
+
     // Every per-frame buffer is reserved once to the largest scene so the query,
     // compare and draw-list fill never allocate.
     std::vector<std::size_t> visibleNeural;
@@ -1013,6 +1208,26 @@ int main(int argc, char** argv) {
         glFinish();
     };
 
+    // --phase-finish: glFinish after each CPU phase; the wait is recorded apart
+    // from the phase rows. Points: after Set View / Index Query / Oracle Query /
+    // Compare / Draw Submit / Draw All / HUD.
+    constexpr std::size_t kFinishPoints = 7;
+    constexpr const char* kFinishNames[kFinishPoints] = {
+        "after Set View", "after Index Query", "after Oracle Query", "after Compare",
+        "after Draw Submit", "after Draw All", "after HUD" };
+    std::array<std::vector<double>, kFinishPoints> finishSamples;
+    std::array<double, kFinishPoints> finishMs{};
+    if (diag.phaseFinish) {
+        for (auto& v : finishSamples) v.reserve(static_cast<std::size_t>(benchFrames));
+    }
+    const auto finishPoint = [&](std::size_t point, bool flushBatch) {
+        if (!diag.phaseFinish) return;
+        const auto t0 = Clock::now();
+        if (flushBatch) rlDrawRenderBatchActive();
+        glFinish();
+        finishMs[point] = toMs(Clock::now() - t0);
+    };
+
     int frameCount = 0;
     bool shotWritten = false;
     const bool interactive = smokeFrames <= 0 && benchFrames <= 0 && shotPath.empty();
@@ -1031,15 +1246,37 @@ int main(int argc, char** argv) {
             if (IsKeyPressed(KEY_G)) wireframe = !wireframe;
             if (IsKeyPressed(KEY_TAB)) {
                 viewDepthMode = !viewDepthMode;
-                neuralIndex.SetViewDepthEnabled(viewDepthMode);
+                activeIndex->SetViewDepthEnabled(viewDepthMode);
             }
-            if (IsKeyPressed(KEY_D)) {
+            if (IsKeyPressed(KEY_P)) {
+                if (predictor == PredictorKind::DominantAxis) {
+                    // Each refusal names its reason on screen; the predictor is unchanged.
+                    if (!labels) {
+                        statusText = "oracle unavailable: pass --labels <file.nospinst>";
+                    } else if (!labelsFitScene()) {
+                        statusText = "oracle unavailable: --labels were made for a different "
+                                     "scene (" + std::to_string(labels->instanceCount) + " instances)";
+                    } else {
+                        predictor = PredictorKind::Oracle;
+                        activeIndex = oracleIndex.get();
+                        applyViewState(*activeIndex);
+                        statusText = "predictor: NOSPOracle";
+                    }
+                } else {
+                    predictor = PredictorKind::DominantAxis;
+                    activeIndex = &neuralIndex;
+                    applyViewState(*activeIndex);
+                    statusText = "predictor: DominantAxis";
+                }
+                statusUntil = GetTime() + kStatusSeconds;
+            }
+            if (IsKeyPressed(KEY_D) && !oracleRefusesSceneChange()) {
                 distribution = static_cast<SceneDistribution>(
                     (static_cast<int>(distribution) + 1) % 4);
                 if (!rebuildScene()) { CloseWindow(); return 2; }
                 currentPoseIdx = 0;
             }
-            if (IsKeyPressed(KEY_C)) {
+            if (IsKeyPressed(KEY_C) && !oracleRefusesSceneChange()) {
                 instanceCount = (instanceCount == kSmallInstances) ? kLargeInstances : kSmallInstances;
                 if (!rebuildScene()) { CloseWindow(); return 2; }
                 currentPoseIdx = 0;
@@ -1047,15 +1284,15 @@ int main(int argc, char** argv) {
             if (IsKeyPressed(KEY_R)) {
                 currentPoseIdx = 0;
                 viewDepthT = 0.5f;
-                neuralIndex.SetViewDepthT(viewDepthT);
+                activeIndex->SetViewDepthT(viewDepthT);
             }
             if (IsKeyDown(KEY_LEFT_BRACKET)) {
                 viewDepthT = std::max(0.0f, viewDepthT - 0.01f);
-                neuralIndex.SetViewDepthT(viewDepthT);
+                activeIndex->SetViewDepthT(viewDepthT);
             }
             if (IsKeyDown(KEY_RIGHT_BRACKET)) {
                 viewDepthT = std::min(1.0f, viewDepthT + 0.01f);
-                neuralIndex.SetViewDepthT(viewDepthT);
+                activeIndex->SetViewDepthT(viewDepthT);
             }
         }
 
@@ -1067,8 +1304,9 @@ int main(int argc, char** argv) {
 
         const Camera3D cam = pathCameras[static_cast<std::size_t>(currentPoseIdx)];
         const auto tSetViewStart = Clock::now();
-        neuralIndex.SetView(cam);
+        activeIndex->SetView(cam);
         const auto tSetViewEnd = Clock::now();
+        finishPoint(0, false);
 
         const Frustum frustum = nosp::render::MakeFrustumFromCamera(cam, static_cast<float>(kScreenW) / kScreenH,
                                                                     pathNear, pathFar);
@@ -1081,10 +1319,14 @@ int main(int argc, char** argv) {
         // The index and the oracle are timed separately: the oracle is the parity
         // reference, not part of the index's cost.
         const auto tIndexStart = Clock::now();
-        neuralIndex.Query(frustum, visibleNeural);
+        activeIndex->Query(frustum, visibleNeural);
         const auto tIndexEnd = Clock::now();
+        finishPoint(1, false);
+        // Oracle starts at tIndexEnd as always; under --phase-finish it starts after the wait.
+        const auto tOracleStart = diag.phaseFinish ? Clock::now() : tIndexEnd;
         bruteIndex.Query(frustum, visibleBrute);
         const auto tOracleEnd = Clock::now();
+        finishPoint(2, false);
 
         const auto tCompareStart = Clock::now();
         std::sort(visibleNeural.begin(), visibleNeural.end());
@@ -1092,6 +1334,7 @@ int main(int argc, char** argv) {
         const nosp::spatial::demo::ParityResult parity =
             nosp::spatial::demo::CompareVisibleSets(visibleNeural, visibleBrute);
         const auto tCompareEnd = Clock::now();
+        finishPoint(3, false);
 
         // Wireframe overlay: mark the visible ids so culled instances can be
         // drawn as dim AABBs (opt-in, so the frame cost is off by default).
@@ -1106,6 +1349,15 @@ int main(int argc, char** argv) {
         // timestamp, which changes submission order (checked pixel-exact by
         // neural_index_demo_bench_shot_parity).
         if (gpuTimed) gpuTimer.BeginFrame(static_cast<std::uint64_t>(frameCount), recording);
+        if (diag.gpuLoad > 0) {
+            // Synthetic GPU work (diagnostic only): N alpha-blended full-screen quads
+            // into an off-screen target; never visible, never a benchmark row.
+            BeginTextureMode(gpuLoadTarget);
+            for (std::uint32_t q = 0; q < diag.gpuLoad; ++q) {
+                DrawRectangle(0, 0, kScreenW, kScreenH, Color{ 40, 80, 120, 8 });
+            }
+            EndTextureMode();
+        }
         BeginDrawing();
         if (gpuTimed) gpuTimer.Mark(GpuMark::FrameStart);
         ClearBackground(Color{ 20, 20, 25, 255 });
@@ -1127,6 +1379,7 @@ int main(int argc, char** argv) {
                      scene.instances[id].transform);
         }
         const auto tDrawEnd = Clock::now();
+        if (diag.phaseFinish) finishPoint(4, true);
         if (gpuTimed) gpuTimer.Mark(GpuMark::Bunnies);
 
         // T_no-cull: bench only, so interactive frames never pay for it. The
@@ -1142,6 +1395,7 @@ int main(int argc, char** argv) {
             }
         }
         const auto tDrawAllEnd = Clock::now();
+        if (diag.phaseFinish) finishPoint(5, true);
         if (gpuTimed) gpuTimer.Mark(GpuMark::NoCull);
 
         if (benchGpu == BenchGpu::Finish) gpuSync();
@@ -1155,20 +1409,23 @@ int main(int argc, char** argv) {
         }
 
         if (viewDepthMode) {
-            DrawSubVolume(neuralIndex.GetNearBounds(), kCyan, frustum);
-            DrawSubVolume(neuralIndex.GetFarBounds(), MAGENTA, frustum);
+            DrawSubVolume(activeIndex->GetNearBounds(), kCyan, frustum);
+            DrawSubVolume(activeIndex->GetFarBounds(), MAGENTA, frustum);
         } else {
-            DrawSubVolume(neuralIndex.GetLeftBounds(), kCyan, frustum);
-            DrawSubVolume(neuralIndex.GetRightBounds(), MAGENTA, frustum);
+            DrawSubVolume(activeIndex->GetLeftBounds(), kCyan, frustum);
+            DrawSubVolume(activeIndex->GetRightBounds(), MAGENTA, frustum);
         }
 
         EndMode3D();
         if (gpuTimed) gpuTimer.Mark(GpuMark::SubVolumes);
 
-        DrawHUD(scene, distribution, showHelp, viewDepthMode, neuralIndex.GetViewDepthT(),
-                neuralIndex.GetViewDepthPartition().splitDistance, parity, visibleNeural.size(),
+        const char* statusLine =
+            (!statusText.empty() && GetTime() < statusUntil) ? statusText.c_str() : nullptr;
+        DrawHUD(scene, distribution, showHelp, viewDepthMode, predictor,
+                activeIndex->GetViewDepthT(),
+                activeIndex->GetViewDepthPartition().splitDistance, parity, visibleNeural.size(),
                 visibleBrute.size(), drawnCount,
-                (visibleNeural.size() > drawCap) ? visibleNeural.size() : 0);
+                (visibleNeural.size() > drawCap) ? visibleNeural.size() : 0, statusLine);
 
         // The live FPS counter is the one thing that depends on wall-clock time,
         // so it is left off the frame a --shot captures.
@@ -1186,6 +1443,7 @@ int main(int argc, char** argv) {
             if (!shotWritten) std::fprintf(stderr, "Error: could not write %s\n", shotPath.c_str());
         }
 
+        finishPoint(6, true);
         const auto tPresentStart = Clock::now();
         EndDrawing();
         const auto tFrameEnd = Clock::now();
@@ -1193,13 +1451,16 @@ int main(int argc, char** argv) {
         if (recording) {
             benchResults[Phase::SetView].push_back(toMs(tSetViewEnd - tSetViewStart));
             benchResults[Phase::IndexQuery].push_back(toMs(tIndexEnd - tIndexStart));
-            benchResults[Phase::OracleQuery].push_back(toMs(tOracleEnd - tIndexEnd));
+            benchResults[Phase::OracleQuery].push_back(toMs(tOracleEnd - tOracleStart));
             benchResults[Phase::Compare].push_back(toMs(tCompareEnd - tCompareStart));
             benchResults[Phase::DrawSubmit].push_back(toMs(tDrawEnd - tDrawStart));
             benchResults[Phase::DrawAll].push_back(toMs(tDrawAllEnd - tDrawAllStart));
             benchResults[Phase::ForcedSync].push_back(toMs(tGpuEnd - tDrawStart));
             benchResults[Phase::Present].push_back(toMs(tFrameEnd - tPresentStart));
             benchResults[Phase::Total].push_back(toMs(tFrameEnd - tFrameStart));
+            if (diag.phaseFinish) {
+                for (std::size_t k = 0; k < kFinishPoints; ++k) finishSamples[k].push_back(finishMs[k]);
+            }
             benchResults.visibleSum += visibleNeural.size();
             benchResults.drawnSum += drawnCount;
             if (drawnCount < visibleNeural.size()) ++benchResults.cappedFrames;
@@ -1233,12 +1494,77 @@ int main(int argc, char** argv) {
         gpuTimer.Drain();
         gpuTimer.Release();
     }
+    // Read before the window closes, printed with the report below.
+    const bool fullscreenNow = diag.fullscreen && IsWindowFullscreen();
+    const int renderW = GetRenderWidth();
+    const int renderH = GetRenderHeight();
+    const bool vsyncHintNow = IsWindowState(FLAG_VSYNC_HINT);
+    if (diag.gpuLoad > 0) UnloadRenderTexture(gpuLoadTarget);
     CloseWindow();
     if (smokeFrames > 0) std::printf("SMOKE OK\n");
+    // PrintBenchReport sorts the samples in place, so the in-order Total Frame and
+    // CPU-phase-sum series are copied first (only when --frame-histogram asked).
+    std::vector<double> frameTotals, frameCpuSums;
+    if (!diag.histogramPath.empty()) {
+        frameTotals = benchResults[Phase::Total];
+        const Phase cpuPhases[] = { Phase::SetView, Phase::IndexQuery, Phase::OracleQuery,
+                                    Phase::Compare, Phase::DrawSubmit, Phase::DrawAll };
+        frameCpuSums.assign(frameTotals.size(), 0.0);
+        for (const Phase ph : cpuPhases) {
+            const auto& series = benchResults[ph];
+            for (std::size_t k = 0; k < frameCpuSums.size() && k < series.size(); ++k) {
+                frameCpuSums[k] += series[k];
+            }
+        }
+    }
     if (benchFrames > 0) {
         PrintBenchReport(benchResults,
                          BenchConfig{ instanceCountArg, viewDepthArg, drawCap, benchGpu, benchFrames,
-                                      pathArg.c_str(), FovFor(), renderer.c_str() });
+                                      pathArg.c_str(), FovFor(), renderer.c_str(),
+                                      PredictorKindName(predictor) });
+    }
+    int exitCode = 0;
+    if (diag.AnyActive()) {
+        std::printf("\n--- DIAGNOSTICS (frame-plateau-diagnosis; synthetic/diagnostic runs, not benchmark rows) ---\n");
+        std::printf("flags: swap-interval=%s fullscreen=%s phase-finish=%s gpu-load=%u frame-histogram=%s\n",
+                    diag.swapInterval < 0 ? "unset" : (diag.swapInterval ? "1" : "0"),
+                    diag.fullscreen ? "on" : "off", diag.phaseFinish ? "on" : "off", diag.gpuLoad,
+                    diag.histogramPath.empty() ? "off" : diag.histogramPath.c_str());
+        std::printf("window: FLAG_VSYNC_HINT=%s IsWindowFullscreen=%s render=%dx%d\n",
+                    vsyncHintNow ? "set" : "clear", fullscreenNow ? "yes" : "no", renderW, renderH);
+        if (diag.gpuLoad > 0) {
+            std::printf("gpu-load: %u full-screen %dx%d quads per frame (synthetic work)\n",
+                        diag.gpuLoad, kScreenW, kScreenH);
+        }
+        if (diag.phaseFinish) {
+            std::printf("phase-finish: glFinish wait per boundary (NOT included in the phase rows; Total Frame includes it)\n");
+            std::printf("Boundary           | Mean (ms) | P50 (ms)  | P95 (ms)  | Max (ms)\n");
+            for (std::size_t k = 0; k < kFinishPoints; ++k) {
+                const Stats fs = CalculateStats(finishSamples[k]);
+                std::printf("%-18s | %9.4f | %9.4f | %9.4f | %9.4f\n", kFinishNames[k], fs.mean,
+                            fs.p50, fs.p95, fs.max);
+            }
+        }
+        if (!diag.histogramPath.empty()) {
+            // frameTotals / frameCpuSums are the in-order copies taken before the report sorted the samples.
+            const std::string& hp = diag.histogramPath;
+            const bool okHist = nosp::spatial::demo::WriteTextFile(
+                hp, nosp::spatial::demo::FormatHistogramCsv(frameTotals));
+            const bool okFrames = nosp::spatial::demo::WriteTextFile(
+                hp + ".frames.csv", nosp::spatial::demo::FormatFramesCsv(frameTotals, frameCpuSums));
+            if (!okHist || !okFrames) {
+                std::fprintf(stderr, "Error: could not write %s (or %s.frames.csv)\n", hp.c_str(), hp.c_str());
+                exitCode = 1;
+            } else {
+                std::printf("frame histogram: %s (+ .frames.csv), near 16.7 ms: %llu, near 33.3 ms: %llu of %zu frames\n",
+                            hp.c_str(),
+                            static_cast<unsigned long long>(nosp::spatial::demo::CountNear(
+                                frameTotals, nosp::spatial::demo::kVsync60Ms)),
+                            static_cast<unsigned long long>(nosp::spatial::demo::CountNear(
+                                frameTotals, nosp::spatial::demo::kVsync30Ms)),
+                            frameTotals.size());
+            }
+        }
     }
     if (gpuTimed) {
         const double recorded = static_cast<double>(benchResults[Phase::Total].size());
@@ -1255,5 +1581,5 @@ int main(int argc, char** argv) {
         std::printf("SHOT %s (frame %lld)\n", shotPath.c_str(), shotFrame);
     }
 
-    return 0;
+    return exitCode;
 }

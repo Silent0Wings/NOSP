@@ -46,7 +46,7 @@ collected into); the ONNX then carries nosp.dataset_sha256 / nosp.mesh_sha256 /
 nosp.checkpoint_sha256 / nosp.scene_source (onnx_provenance.py). When the
 checkpoint's run directory has a manifest.json that records a dataset sha256, it
 must equal --dataset's (else exit 2). `--allow-unbound` exports without the
-stamps and says so (UNBOUND: never gate-grade); `--dummy` is never stamped.
+stamps and says so (UNBOUND: never gate-grade); `--dummy` carries only the build-identity keys (no dataset binding).
 
 Exit codes: 0 success, 1 export/validation failure, 2 usage/config error,
 3 missing dependency.
@@ -381,6 +381,10 @@ class Model2LUTExporter:
                   f"(opset={opset_version}, "
                   f"batch={'dynamic' if dynamic_batch else 'static 1'}, "
                   f"constant_folding={optimize})")
+            # Build identity (feature contract version, build git commit), read
+            # at export time. Dataset provenance is stamped by main() when given.
+            from onnx_provenance import identity_props, stamp_onnx
+            stamp_onnx(self.output_path, identity_props())
         except Exception as exc:
             print(f"{LOG} ONNX export failed: {exc}", file=sys.stderr)
             return False
@@ -395,12 +399,18 @@ class Model2LUTExporter:
     def validate_onnx_graph(self, onnx_path: str) -> bool:
         """Structural validation of an exported graph against the contract."""
         _require_onnx()
+        from onnx_validation import check_ops_supported
         try:
             onnx_model = onnx.load(onnx_path)
             onnx.checker.check_model(onnx_model)
         except Exception as exc:
             print(f"{LOG} onnx.checker rejected '{onnx_path}': {exc}",
                   file=sys.stderr)
+            return False
+        try:
+            check_ops_supported(onnx_model)
+        except ValueError as exc:
+            print(f"{LOG} '{onnx_path}': {exc}", file=sys.stderr)
             return False
 
         graph = onnx_model.graph

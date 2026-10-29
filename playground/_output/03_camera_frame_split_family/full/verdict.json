@@ -13,16 +13,22 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
   "report": null,
   "detail": "stopped early: G1: mean camera-frame headroom -0.812 % < 1.0 %; nothing to learn",
-  "finished_utc": "2026-10-28T16:20:45+00:00",
+  "finished_utc": "2026-10-29T00:50:32+00:00",
   "provenance": {
     "flow_sha256": "03b13dc4306ff88be7dc68edd552de2050a6a125f05833e31d2d5a7edaf60a10",
-    "shared_sha256": "71dae4f19f02ac4238d03eed0a863e94c7c82edae6f05c84ddf960b6b8b91eec",
-    "git_commit": "fc335e20d2245d1468ad1e8fa15b2019958a992b",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "1da4ea898bec2118433b2dd09d20f2c0e66bd138a79e3f6fe26dff7de2ef2011",
+      "tools/training/nosp_family_schema.py": "e2aabbfaec451d11424fc5e521a54e4d31eab5ca1037b47c50a21b9904c639e9",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "aef2a7300ddaa8459ac72f247a6f2081b81f9243",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_datagen.exe",
-        "sha256": "d6ca90c6b993bc13e9470a368252d2b5b6f8369c2807eccaf4d4744b4aa949f7",
+        "sha256": "7d93d3773dac2313e6826b21704d897e7f73f845d1386996d73be495e5ed5bd9",
         "stage": "dataset"
       },
       {
@@ -30,7 +36,7 @@
         "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
         "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
         "generator": "build/bin/nosp_datagen.exe",
-        "generator_sha256": "d6ca90c6b993bc13e9470a368252d2b5b6f8369c2807eccaf4d4744b4aa949f7",
+        "generator_sha256": "7d93d3773dac2313e6826b21704d897e7f73f845d1386996d73be495e5ed5bd9",
         "source": "generated",
         "stage": "dataset"
       }
@@ -39,20 +45,20 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
-        "finished_utc": "2026-10-28T16:20:45+00:00"
+        "code_sha256": "5b4ce727243c19785ee3855cee90def0bfa4bf433c4fcba6e4022e9fd7a1ab4e",
+        "finished_utc": "2026-10-29T00:50:31+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
-        "finished_utc": "2026-10-28T16:20:45+00:00"
+        "code_sha256": "5b4ce727243c19785ee3855cee90def0bfa4bf433c4fcba6e4022e9fd7a1ab4e",
+        "finished_utc": "2026-10-29T00:50:32+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
-        "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
-        "finished_utc": "2026-10-28T16:20:45+00:00"
+        "code_sha256": "5b4ce727243c19785ee3855cee90def0bfa4bf433c4fcba6e4022e9fd7a1ab4e",
+        "finished_utc": "2026-10-29T00:50:32+00:00"
       }
     ],
     "gate_spec": {

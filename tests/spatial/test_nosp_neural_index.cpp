@@ -1,4 +1,5 @@
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/spatial/DominantAxisIndex.hpp" // the view-driven baseline (predictor = dominant axis)
 #include "nosp/benchmark/ComparisonHarness.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
 #include "../NoAllocTestHarness.hpp"
@@ -8,14 +9,18 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <limits>
 #include <new>
 #include <random>
+#include <span>
+#include <stdexcept>
 #include <vector>
 
 using nosp::spatial::BruteForceIndex;
+using nosp::spatial::DominantAxisIndex;
 using nosp::spatial::Frustum;
 using nosp::spatial::FrustumPlane;
 using nosp::spatial::NOSPNeuralIndex;
@@ -167,7 +172,7 @@ void TestOrbitReplayParity() {
     auto boxes = GenerateRandomScene(300, 2026);
     BruteForceIndex oracle;
     oracle.Build(boxes);
-    NOSPNeuralIndex nospIndex;
+    DominantAxisIndex nospIndex;
     nospIndex.Build(boxes);
 
     std::vector<std::size_t> oracleVisible;
@@ -188,8 +193,6 @@ void TestOrbitReplayParity() {
             // Through the harness hook (dynamic_cast to IViewDependent), as a
             // comparison harness would call it before the timed Query.
             nosp::benchmark::PrepareBackendForView(nospIndex, cam);
-            CHECK(std::isfinite(nospIndex.GetLastRepartitionUs()));
-            CHECK(nospIndex.GetLastRepartitionUs() >= 0.0);
 
             const nosp::spatial::Frustum frustum =
                 nosp::render::MakeFrustumFromCamera(cam, kAspect, kNear, kFar);
@@ -215,7 +218,7 @@ void TestOrbitReplayParity() {
 
 void TestIViewDependentInterface() {
     auto boxes = GenerateRandomScene(50, 999);
-    NOSPNeuralIndex nospIndex;
+    DominantAxisIndex nospIndex;
     nospIndex.Build(boxes);
 
     Camera3D cam{};
@@ -368,7 +371,7 @@ void TestViewDepthSetParityWithOracle() {
     BruteForceIndex oracle;
     oracle.Build(boxes);
 
-    NOSPNeuralIndex nospIndex;
+    DominantAxisIndex nospIndex;
     nospIndex.Build(boxes);
     nospIndex.SetViewDepthEnabled(true);
     CHECK(nospIndex.IsViewDepthEnabled());
@@ -434,7 +437,7 @@ void TestViewDepthNearFirstOrdering() {
     BruteForceIndex oracle;
     oracle.Build(boxes);
 
-    NOSPNeuralIndex nospIndex;
+    DominantAxisIndex nospIndex;
     nospIndex.Build(boxes);
 
     std::vector<std::size_t> oracleVisible;
@@ -518,7 +521,7 @@ void TestViewDepthNearFirstOrdering() {
     BruteForceIndex farOracle;
     farOracle.Build(farOnly);
 
-    NOSPNeuralIndex farIndex;
+    DominantAxisIndex farIndex;
     farIndex.Build(farOnly);
     farIndex.SetView(cam);
     farIndex.SetViewDepthEnabled(true);
@@ -545,7 +548,7 @@ void TestViewDepthSliderAndDegeneratePaths() {
     BruteForceIndex oracle;
     oracle.Build(boxes);
 
-    NOSPNeuralIndex nospIndex;
+    DominantAxisIndex nospIndex;
     nospIndex.Build(boxes);
 
     // Default slider is 0.5, and enabling the mode without ever supplying a
@@ -623,7 +626,7 @@ void TestViewDepthDynamicUpdate() {
     BruteForceIndex oracle;
     oracle.Build(boxes);
 
-    NOSPNeuralIndex nospIndex;
+    DominantAxisIndex nospIndex;
     nospIndex.Build(boxes);
     nospIndex.SetView(cam);
     nospIndex.SetViewDepthEnabled(true);
@@ -681,7 +684,7 @@ void TestViewDepthZeroAllocationQuery() {
     constexpr int kFrusta = 256;
     const auto boxes = GenerateRandomScene(1500, 555);
 
-    NOSPNeuralIndex nospIndex;
+    DominantAxisIndex nospIndex;
     nospIndex.Build(boxes);
     nospIndex.SetView(OrbitCamera(0.7f, 70.0f, 30.0f));
     nospIndex.SetViewDepthT(0.5f);
@@ -738,6 +741,192 @@ void TestViewDepthZeroAllocationQuery() {
     CHECK(g_allocCount - before == 0);
 
     std::printf("test_view_depth_zero_allocation: Query allocates nothing in either mode (PASS)\n");
+}
+
+/// Group repartition on a split change touches only the group whose membership
+/// flipped. Scene: an anchor spanning X in [-100, 100] (a member of both groups
+/// for every split in range) plus four boxes with minimum X in [10, 11] and
+/// maximum X in [12, 13]. Moving the split from X = 0 to X = 10.5 flips the
+/// minimum-X test for two boxes (left group only). Every maximum-X test still
+/// passes, so the right group must not be rebuilt.
+void TestRepartitionTouchesOnlyChangedGroups() {
+    std::vector<BoundingBox> boxes = {
+        { { -100.0f, -1.0f, -1.0f }, { 100.0f, 1.0f, 1.0f } }, // anchor
+        { { 10.0f, -1.0f, -1.0f }, { 12.0f, 1.0f, 1.0f } },
+        { { 10.2f, -1.0f, -1.0f }, { 12.2f, 1.0f, 1.0f } },
+        { { 10.8f, -1.0f, -1.0f }, { 12.5f, 1.0f, 1.0f } },
+        { { 11.0f, -1.0f, -1.0f }, { 13.0f, 1.0f, 1.0f } }
+    };
+
+    BruteForceIndex oracle;
+    oracle.Build(boxes);
+    NOSPNeuralIndex nospIndex;
+    nospIndex.Build(boxes);
+
+    // Build's split is X = 0: only the anchor has minimum X <= 0; all five have maximum X >= 0.
+    CHECK(nospIndex.GetLeftCount() == 1);
+    CHECK(nospIndex.GetRightCount() == 5);
+
+    // The same split again: the pass must find nothing to rebuild.
+    nospIndex.SetSplit(SpatialSplit{ 0, 0.5f });
+    CHECK(nospIndex.GetTelemetry().lastGroupRebuilds == 0);
+    CHECK(nospIndex.GetLeftCount() == 1);
+
+    // Offset 0.5525 over [-100, 100] gives X = -100 + 110.5 = 10.5.
+    nospIndex.SetSplit(SpatialSplit{ 0, 0.5525f });
+    CHECK(nospIndex.GetTelemetry().lastGroupRebuilds == 1);
+    CHECK(nospIndex.GetLeftCount() == 3); // anchor + the boxes with minimum X 10 and 10.2
+    CHECK(nospIndex.GetRightCount() == 5);
+
+    // Parity with the oracle after the partial repartition.
+    std::vector<std::size_t> oracleVisible;
+    std::vector<std::size_t> nospVisible;
+    const float centres[] = { -50.0f, 0.0f, 10.6f, 11.5f, 12.3f, 30.0f };
+    for (const float cx : centres) {
+        const Frustum f = MakeBoxFrustum({ cx, 0.0f, 0.0f }, 1.0f);
+        oracleVisible.clear();
+        nospVisible.clear();
+        oracle.Query(f, oracleVisible);
+        nospIndex.Query(f, nospVisible);
+        CHECK(SameSet(nospVisible, oracleVisible));
+    }
+}
+
+/// Seeded camera path, checked every frame against the oracle. Each frame:
+/// an orbit camera (SetView via the harness hook), a split change on odd
+/// frames, one instance moved (Update on both indices) on every third frame,
+/// and the view-depth mode toggled every five frames. Every Query must return
+/// exactly the oracle's SET after the group repartitions that frame.
+void TestGroupRepartitionParityOverSeededPath() {
+    constexpr int kFrames = 240;
+    constexpr float kAspect = 16.0f / 9.0f;
+    constexpr float kNear = 0.1f;
+    constexpr float kFar = 500.0f;
+    const float kTwoPi = 6.28318530717959f;
+
+    std::vector<BoundingBox> current = GenerateRandomScene(400, 7331);
+    BruteForceIndex oracle;
+    oracle.Build(current);
+    DominantAxisIndex nospIndex;
+    nospIndex.Build(current);
+
+    std::mt19937 rng(8642);
+    std::uniform_real_distribution<float> angleDist(0.0f, kTwoPi);
+    std::uniform_real_distribution<float> radiusDist(40.0f, 80.0f);
+    std::uniform_real_distribution<float> heightDist(-20.0f, 30.0f);
+    std::uniform_real_distribution<float> offsetDist(0.05f, 0.95f);
+    std::uniform_real_distribution<float> moveDist(-6.0f, 6.0f);
+    std::uniform_int_distribution<int> axisDist(0, 2);
+    std::uniform_int_distribution<std::size_t> idDist(0, current.size() - 1);
+
+    std::vector<std::size_t> oracleVisible;
+    std::vector<std::size_t> nospVisible;
+    oracleVisible.reserve(current.size());
+    nospVisible.reserve(current.size());
+
+    int partialFrames = 0;
+    for (int frame = 0; frame < kFrames; ++frame) {
+        if (frame % 3 == 0) {
+            const std::size_t id = idDist(rng);
+            const float dx = moveDist(rng);
+            const float dy = moveDist(rng);
+            const float dz = moveDist(rng);
+            const BoundingBox before = current[id];
+            current[id] = BoundingBox{
+                Vector3{ before.min.x + dx, before.min.y + dy, before.min.z + dz },
+                Vector3{ before.max.x + dx, before.max.y + dy, before.max.z + dz } };
+            oracle.Update(id, current[id]);
+            nospIndex.Update(id, current[id]);
+        }
+
+        const Camera3D cam = OrbitCamera(angleDist(rng), radiusDist(rng), heightDist(rng));
+        nospIndex.SetViewDepthEnabled((frame / 5) % 2 == 1);
+        nosp::benchmark::PrepareBackendForView(nospIndex, cam);
+        if (frame % 2 == 1) {
+            nospIndex.SetSplit(SpatialSplit{ axisDist(rng), offsetDist(rng) });
+        }
+
+        const Frustum frustum = nosp::render::MakeFrustumFromCamera(cam, kAspect, kNear, kFar);
+        oracleVisible.clear();
+        nospVisible.clear();
+        oracle.Query(frustum, oracleVisible);
+        nospIndex.Query(frustum, nospVisible);
+
+        if (!oracleVisible.empty() && oracleVisible.size() < current.size()) ++partialFrames;
+
+        const bool exact = SameSet(nospVisible, oracleVisible);
+        if (!exact) {
+            std::fprintf(stderr, "seeded path parity failure: frame=%d oracle=%zu index=%zu\n",
+                         frame, oracleVisible.size(), nospVisible.size());
+        }
+        CHECK(exact);
+    }
+
+    CHECK(partialFrames > 0); // non-vacuity: some frames cull something
+    CHECK(nospIndex.GetTelemetry().queryCalls == static_cast<std::uint64_t>(kFrames));
+    CHECK(nospIndex.GetTelemetry().inferenceCalls == static_cast<std::uint64_t>(kFrames));
+    CHECK(nospIndex.GetTelemetry().groupRebuilds > 0);
+    std::printf("group repartition seeded path: %d frames, %d partial, %llu group rebuilds (PASS)\n",
+                kFrames, partialFrames,
+                static_cast<unsigned long long>(nospIndex.GetTelemetry().groupRebuilds));
+}
+
+/// Steady-state SetView + SetSplit + Query, with the view-depth mode on, must
+/// allocate nothing once each path has run once. Every input is generated
+/// before the measured region.
+void TestSteadyStateRepartitionZeroAllocation() {
+    constexpr int kFrames = 256;
+    const auto boxes = GenerateRandomScene(1500, 3141);
+
+    DominantAxisIndex nospIndex;
+    nospIndex.Build(boxes);
+    nospIndex.SetViewDepthEnabled(true);
+
+    std::vector<Camera3D> cams;
+    std::vector<SpatialSplit> splits;
+    std::vector<Frustum> frusta;
+    cams.reserve(kFrames);
+    splits.reserve(kFrames);
+    frusta.reserve(kFrames);
+
+    std::mt19937 rng(2024);
+    std::uniform_real_distribution<float> angleDist(0.0f, 6.28318530717959f);
+    std::uniform_real_distribution<float> centerDist(-35.0f, 35.0f);
+    std::uniform_real_distribution<float> extentDist(8.0f, 35.0f);
+    std::uniform_real_distribution<float> offsetDist(0.05f, 0.95f);
+    std::uniform_int_distribution<int> axisDist(0, 2);
+    for (int i = 0; i < kFrames; ++i) {
+        cams.push_back(OrbitCamera(angleDist(rng), 70.0f, 25.0f));
+        splits.push_back(SpatialSplit{ axisDist(rng), offsetDist(rng) });
+        frusta.push_back(MakeBoxFrustum({ centerDist(rng), centerDist(rng), centerDist(rng) },
+                                        extentDist(rng)));
+    }
+
+    std::vector<std::size_t> out;
+    out.reserve(boxes.size());
+
+    // Warm-up: the first call down each path.
+    nospIndex.SetView(cams[0]);
+    nospIndex.SetSplit(splits[0]);
+    nospIndex.Query(frusta[0], out);
+    std::fflush(nullptr);
+
+    const std::size_t before = g_allocCount;
+    std::size_t accumulated = 0;
+    for (int i = 0; i < kFrames; ++i) {
+        const auto idx = static_cast<std::size_t>(i);
+        nospIndex.SetView(cams[idx]);
+        nospIndex.SetSplit(splits[idx]);
+        nospIndex.Query(frusta[idx], out);
+        accumulated += out.size();
+    }
+    const std::size_t delta = g_allocCount - before;
+
+    CHECK(delta == 0);
+    CHECK(accumulated > 0); // the sweep is not vacuously empty
+    std::printf("steady-state repartition + query: %d frames -> %zu heap allocations, "
+                "%zu visible total (PASS)\n",
+                kFrames, delta, accumulated);
 }
 
 } // namespace
@@ -827,7 +1016,7 @@ void TestViewDepthStraddlePolicy() {
         { { -1.0f, 3.0f, -3.0f }, { 1.0f, 5.0f, 3.0f } },      // straddles z = 0
         { { 5.0f, -1.0f, -4.0f }, { 7.0f, 1.0f, 2.0f } },      // straddles, centre behind
     };
-    NOSPNeuralIndex index;
+    DominantAxisIndex index;
     index.Build(boxes);
     index.SetView(cam);
     index.SetViewDepthEnabled(true);
@@ -854,6 +1043,217 @@ void TestViewDepthStraddlePolicy() {
                 static_cast<double>(index.GetFarBounds().max.z));
 }
 
+// ---- predictor injection (neural-index-real-predictor) ----------------------
+
+namespace {
+
+/// Scripted SplitPredictor. Answers (axis, offset) as given, rejects
+/// (valid == false), or throws; counts its calls and records the feature length.
+class FakePredictor final : public nosp::neural::SplitPredictor {
+public:
+    enum class Mode { Answer, Reject, Throw };
+
+    FakePredictor(int axis, float offset, Mode mode = Mode::Answer) noexcept
+        : axis_(axis), offset_(offset), mode_(mode) {}
+
+    bool Predict(std::span<const float> features, nosp::neural::SplitPrediction& out) override {
+        ++calls;
+        lastFeatureCount = features.size();
+        if (mode_ == Mode::Throw) {
+            throw std::runtime_error("FakePredictor: scripted failure");
+        }
+        if (mode_ == Mode::Reject) {
+            out.valid = false;
+            return true;
+        }
+        out.axis = axis_;
+        out.offset = offset_;
+        out.valid = true;
+        return true;
+    }
+    [[nodiscard]] const char* Name() const noexcept override { return "FakePredictor"; }
+
+    int calls = 0;
+    std::size_t lastFeatureCount = 0;
+
+private:
+    int axis_;
+    float offset_;
+    Mode mode_;
+};
+
+} // namespace
+
+/// U: the injected predictor's answer is the split, and it is fed the encoded pose.
+void TestInjectedPredictorDrivesSplit() {
+    auto boxes = GenerateRandomScene(50, 999);
+    FakePredictor fake(2, 0.3f);
+    NOSPNeuralIndex nospIndex(&fake);
+    nospIndex.Build(boxes);
+    CHECK(nospIndex.GetPredictor() == &fake);
+
+    nospIndex.SetView(OrbitCamera(0.4f, 60.0f, 10.0f));
+    CHECK(fake.calls == 1);
+    CHECK(fake.lastFeatureCount == nosp::neural::PoseTensorEncoder::kBaseFeatureDim);
+    CHECK(nospIndex.GetActiveSplit().axis == 2);
+    CHECK(nospIndex.GetActiveSplit().offset == 0.3f);
+    CHECK(nospIndex.GetTelemetry().inferenceCalls == 1);
+    CHECK(nospIndex.GetTelemetry().rejectedPredictions == 0);
+}
+
+/// N: no predictor means SetView() throws and leaves the index untouched.
+void TestNoPredictorThrows() {
+    auto boxes = GenerateRandomScene(50, 999);
+    NOSPNeuralIndex nospIndex;
+    nospIndex.Build(boxes);
+    const SpatialSplit before = nospIndex.GetActiveSplit();
+    const Camera3D cam = OrbitCamera(0.4f, 60.0f, 10.0f);
+
+    bool threw = false;
+    try {
+        nospIndex.SetView(cam);
+    } catch (const std::logic_error&) {
+        threw = true;
+    }
+    CHECK(threw);
+    CHECK(nospIndex.GetActiveSplit().axis == before.axis);
+    CHECK(nospIndex.GetActiveSplit().offset == before.offset);
+    CHECK(nospIndex.GetTelemetry().inferenceCalls == 0);
+
+    // A manual split needs no predictor.
+    nospIndex.SetSplit({ 1, 0.5f });
+    CHECK(nospIndex.GetActiveSplit().axis == 1);
+
+    // Installing a predictor lifts the refusal; clearing it restores the refusal.
+    FakePredictor fake(0, 0.5f);
+    nospIndex.SetPredictor(&fake);
+    nospIndex.SetView(cam);
+    CHECK(nospIndex.GetActiveSplit().axis == 0);
+
+    nospIndex.SetPredictor(nullptr);
+    threw = false;
+    try {
+        nospIndex.SetView(cam);
+    } catch (const std::logic_error&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
+/// U: a predictor answer that fails the sanity checks keeps the previous split
+/// and is counted; an offset outside [0, 1] is clamped, not rejected.
+void TestRejectedPredictionKeepsSplit() {
+    auto boxes = GenerateRandomScene(50, 999);
+    const Camera3D cam = OrbitCamera(0.4f, 60.0f, 10.0f);
+    NOSPNeuralIndex nospIndex;
+    nospIndex.Build(boxes);
+    nospIndex.SetSplit({ 2, 0.3f });
+
+    FakePredictor reject(0, 0.5f, FakePredictor::Mode::Reject);
+    nospIndex.SetPredictor(&reject);
+    nospIndex.SetView(cam);
+    CHECK(nospIndex.GetActiveSplit().axis == 2);
+    CHECK(nospIndex.GetActiveSplit().offset == 0.3f);
+
+    FakePredictor badAxis(3, 0.5f);
+    nospIndex.SetPredictor(&badAxis);
+    nospIndex.SetView(cam);
+    CHECK(nospIndex.GetActiveSplit().axis == 2);
+
+    FakePredictor nanOffset(1, kNaN);
+    nospIndex.SetPredictor(&nanOffset);
+    nospIndex.SetView(cam);
+    CHECK(nospIndex.GetActiveSplit().axis == 2);
+    CHECK(nospIndex.GetActiveSplit().offset == 0.3f);
+
+    CHECK(nospIndex.GetTelemetry().rejectedPredictions == 3);
+    CHECK(nospIndex.GetTelemetry().inferenceCalls == 3); // three SetView calls so far, one inference each
+
+    FakePredictor wide(1, 1.7f);
+    nospIndex.SetPredictor(&wide);
+    nospIndex.SetView(cam);
+    CHECK(nospIndex.GetActiveSplit().axis == 1);
+    CHECK(nospIndex.GetActiveSplit().offset == 1.0f);
+    CHECK(nospIndex.GetTelemetry().rejectedPredictions == 3);
+}
+
+/// U: a predictor that throws propagates the exception; nothing is applied.
+void TestPredictorThrowPropagates() {
+    auto boxes = GenerateRandomScene(50, 999);
+    FakePredictor thrower(0, 0.5f, FakePredictor::Mode::Throw);
+    NOSPNeuralIndex nospIndex(&thrower);
+    nospIndex.Build(boxes);
+    nospIndex.SetSplit({ 2, 0.3f });
+
+    bool threw = false;
+    try {
+        nospIndex.SetView(OrbitCamera(0.4f, 60.0f, 10.0f));
+    } catch (const std::runtime_error&) {
+        threw = true;
+    }
+    CHECK(threw);
+    CHECK(nospIndex.GetActiveSplit().axis == 2);
+    CHECK(nospIndex.GetActiveSplit().offset == 0.3f);
+    CHECK(nospIndex.GetTelemetry().inferenceCalls == 0);
+    CHECK(nospIndex.GetTelemetry().rejectedPredictions == 0);
+}
+
+/// G: whatever split an injected predictor returns, the visible SET equals
+/// BruteForceIndex's, with the view-depth mode off and on, over 64 orbit cameras
+/// and 1k boxes. Non-vacuity: the orbit must still see partial frusta.
+void TestParityAllPredictors() {
+    constexpr int kOrbitCount = 64;
+    constexpr float kRadius = 60.0f;
+    constexpr float kHeight = 15.0f;
+    constexpr float kAspect = 16.0f / 9.0f;
+    constexpr float kNear = 0.1f;
+    constexpr float kFar = 500.0f;
+    const float kTwoPi = 6.28318530717959f;
+
+    auto boxes = GenerateRandomScene(1000, 1234);
+    BruteForceIndex oracle;
+    oracle.Build(boxes);
+
+    struct Case { int axis; float offset; };
+    const Case cases[] = { { 0, 0.05f }, { 1, 0.5f }, { 2, 0.95f }, { 1, 0.0f }, { 0, 1.0f }, { 2, 0.25f } };
+
+    std::vector<std::size_t> oracleVisible;
+    std::vector<std::size_t> nospVisible;
+    oracleVisible.reserve(boxes.size());
+    nospVisible.reserve(boxes.size());
+    bool sawPartial = false;
+
+    for (const Case& c : cases) {
+        FakePredictor fake(c.axis, c.offset);
+        NOSPNeuralIndex nospIndex(&fake);
+        nospIndex.Build(boxes);
+
+        for (int mode = 0; mode < 2; ++mode) {
+            nospIndex.SetViewDepthEnabled(mode == 1);
+            nospIndex.SetViewDepthT(0.5f);
+            for (int i = 0; i < kOrbitCount; ++i) {
+                const float angle = kTwoPi * static_cast<float>(i) / static_cast<float>(kOrbitCount);
+                const Camera3D cam = OrbitCamera(angle, kRadius, kHeight);
+                nosp::benchmark::PrepareBackendForView(nospIndex, cam);
+
+                const Frustum frustum = nosp::render::MakeFrustumFromCamera(cam, kAspect, kNear, kFar);
+                oracleVisible.clear();
+                nospVisible.clear();
+                oracle.Query(frustum, oracleVisible);
+                nospIndex.Query(frustum, nospVisible);
+
+                if (!oracleVisible.empty() && oracleVisible.size() < boxes.size()) sawPartial = true;
+                CHECK(SameSet(nospVisible, oracleVisible));
+            }
+        }
+
+        CHECK(fake.calls == 2 * kOrbitCount);
+        CHECK(nospIndex.GetActiveSplit().axis == c.axis);
+        CHECK(nospIndex.GetActiveSplit().offset == c.offset);
+    }
+    CHECK(sawPartial);
+}
+
 int main() {
     std::printf("Running nosp neural index unit tests...\n");
 
@@ -869,8 +1269,16 @@ int main() {
     TestViewDepthSliderAndDegeneratePaths();
     TestViewDepthDynamicUpdate();
     TestViewDepthZeroAllocationQuery();
+    TestRepartitionTouchesOnlyChangedGroups();
+    TestGroupRepartitionParityOverSeededPath();
+    TestSteadyStateRepartitionZeroAllocation();
     TestViewDepthBoxClassifier();
     TestViewDepthStraddlePolicy();
+    TestInjectedPredictorDrivesSplit();
+    TestNoPredictorThrows();
+    TestRejectedPredictionKeepsSplit();
+    TestPredictorThrowPropagates();
+    TestParityAllPredictors();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

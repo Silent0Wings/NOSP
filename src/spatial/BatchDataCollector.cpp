@@ -8,6 +8,8 @@
 #include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
+#include "nosp/spatial/HierarchicalDatasetExporter.hpp"
+#include "nosp/spatial/HierarchicalLabeler.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -96,6 +98,261 @@ CameraPoseRecord MakePoseRecord(const Camera3D& cam, std::uint32_t id) {
     return true;
 }
 
+// --- Hierarchical sidecar (hierarchical-collector-integration, --hier) -------
+// PATH.hier.journal is the resume state of PATH.hier: one block per view, appended
+// by the ordered writer in ascending viewId, so a resumed run never re-labels a
+// checkpointed view. Block = HierJournalViewHeader, then nodeCount x
+// (HierJournalNode followed by costCount floats). Finalize decodes the journal into
+// HierarchicalExportView and hands the whole list to HierarchicalDatasetFile::Write,
+// the one NOSPHIE serializer, so PATH.hier holds the exporter's own bytes.
+// PATH.hier.ckpt (32 bytes) is written at the flat checkpoint cadence, right AFTER
+// the flat PATH.ckpt, so it never runs ahead of the flat checkpoint.
+// Memory: a view's block lives from labelling until the writer appends it; finalize
+// holds the decoded views (about 65 MB for a 6,144-view bunny orbit).
+
+constexpr std::uint32_t kHierCheckpointMagic = 0x504B4348u; // 'HCKP'
+
+#pragma pack(push, 1)
+/// PATH.hier.ckpt: 32 bytes.
+struct HierCheckpointSidecar {
+    std::uint32_t magic;        ///< kHierCheckpointMagic
+    std::uint32_t lastViewId;   ///< highest viewId whose journal block is checkpointed
+    std::uint32_t viewsWritten; ///< == lastViewId + 1
+    std::uint32_t nodesWritten; ///< node records in the journal up to journalBytes
+    std::uint64_t journalBytes; ///< exact journal length at this checkpoint
+    std::uint32_t crc32;        ///< CRC32 over exactly journalBytes
+    std::uint32_t maxDepth;     ///< --hier-max-depth of the run (a change is refused)
+};
+/// Journal block header, one per view (52 bytes).
+struct HierJournalViewHeader {
+    std::uint32_t viewId;
+    std::uint32_t nodeCount;
+    std::uint32_t appliedDepth;
+    float footprint;
+    CameraPoseRecord pose;
+};
+/// Journal node: the LabelNode fields NOSPHIE v1 serializes, plus the cost count.
+struct HierJournalNode {
+    float boxMin[3];
+    float boxMax[3];
+    std::uint32_t depth;
+    std::uint32_t parent;
+    std::uint32_t child[2];
+    std::int32_t axis;
+    float t;
+    float cost;
+    float sahCost;
+    float headroomPct;
+    std::uint8_t nearTie;
+    std::uint8_t isLeaf;
+    std::uint16_t reserved16;
+    std::uint32_t triCount;
+    std::uint32_t rayCount;
+    std::uint32_t costCount;    ///< 0 (no split scored here) or kCandidateCount
+};
+#pragma pack(pop)
+static_assert(sizeof(HierCheckpointSidecar) == 32, "HierCheckpointSidecar must be 32 bytes.");
+static_assert(sizeof(HierJournalViewHeader) == 52, "HierJournalViewHeader must be 52 bytes.");
+
+/// One view's journal block as its worker encoded it, awaiting the ordered writer.
+struct HierSlot {
+    std::vector<char> block;
+    std::uint32_t nodeCount = 0;
+};
+
+/// Encodes one view's label as its journal block (worker thread; pure).
+[[nodiscard]] std::vector<char> EncodeHierBlock(std::uint32_t viewId, const CameraPoseRecord& pose,
+                                                const HierarchicalLabel& label) {
+    HierJournalViewHeader vh{};
+    vh.viewId = viewId;
+    vh.nodeCount = static_cast<std::uint32_t>(label.nodes.size());
+    vh.appliedDepth = label.appliedDepth;
+    vh.footprint = label.footprint;
+    vh.pose = pose;
+
+    std::size_t bytes = sizeof(vh);
+    for (const LabelNode& node : label.nodes) {
+        bytes += sizeof(HierJournalNode) + node.costVector.size() * sizeof(float);
+    }
+    std::vector<char> out(bytes);
+    char* dst = out.data();
+    std::memcpy(dst, &vh, sizeof(vh));
+    dst += sizeof(vh);
+    for (const LabelNode& node : label.nodes) {
+        HierJournalNode jn{};
+        jn.boxMin[0] = node.bounds.min.x;
+        jn.boxMin[1] = node.bounds.min.y;
+        jn.boxMin[2] = node.bounds.min.z;
+        jn.boxMax[0] = node.bounds.max.x;
+        jn.boxMax[1] = node.bounds.max.y;
+        jn.boxMax[2] = node.bounds.max.z;
+        jn.depth = node.depth;
+        jn.parent = node.parent;
+        jn.child[0] = node.child[0];
+        jn.child[1] = node.child[1];
+        jn.axis = node.axis;
+        jn.t = node.t;
+        jn.cost = node.cost;
+        jn.sahCost = node.sahCost;
+        jn.headroomPct = node.headroomPct;
+        jn.nearTie = static_cast<std::uint8_t>(node.nearTie ? 1u : 0u);
+        jn.isLeaf = static_cast<std::uint8_t>(node.isLeaf ? 1u : 0u);
+        jn.triCount = node.triCount;
+        jn.rayCount = node.rayCount;
+        jn.costCount = static_cast<std::uint32_t>(node.costVector.size());
+        std::memcpy(dst, &jn, sizeof(jn));
+        dst += sizeof(jn);
+        if (!node.costVector.empty()) {
+            std::memcpy(dst, node.costVector.data(), node.costVector.size() * sizeof(float));
+            dst += node.costVector.size() * sizeof(float);
+        }
+    }
+    return out;
+}
+
+/// Decodes a whole journal (exactly `expectedViews` blocks, ascending viewId,
+/// `expectedNodes` node records in total) into export views. False + err on any
+/// structural problem.
+[[nodiscard]] bool DecodeHierJournal(const std::vector<char>& bytes, std::uint32_t expectedViews,
+                                     std::uint64_t expectedNodes, std::vector<HierarchicalExportView>& out,
+                                     std::string& err) {
+    out.clear();
+    out.reserve(expectedViews);
+    std::size_t pos = 0;
+    std::uint64_t nodesSeen = 0;
+    const auto left = [&]() { return bytes.size() - pos; };
+    for (std::uint32_t v = 0; v < expectedViews; ++v) {
+        if (left() < sizeof(HierJournalViewHeader)) {
+            err = "hierarchical journal ends inside the header of view " + std::to_string(v);
+            return false;
+        }
+        HierJournalViewHeader vh{};
+        std::memcpy(&vh, bytes.data() + pos, sizeof(vh));
+        pos += sizeof(vh);
+        if (vh.viewId != v) {
+            err = "hierarchical journal out of order: expected view " + std::to_string(v) + ", found " +
+                  std::to_string(vh.viewId);
+            return false;
+        }
+        if (vh.nodeCount > left() / sizeof(HierJournalNode)) {
+            err = "hierarchical journal is truncated inside view " + std::to_string(v);
+            return false;
+        }
+        HierarchicalExportView view{};
+        view.pose = vh.pose;
+        view.label.valid = true;
+        view.label.appliedDepth = vh.appliedDepth;
+        view.label.footprint = vh.footprint;
+        view.label.nodes.reserve(vh.nodeCount);
+        for (std::uint32_t k = 0; k < vh.nodeCount; ++k) {
+            if (left() < sizeof(HierJournalNode)) {
+                err = "hierarchical journal is truncated inside view " + std::to_string(v);
+                return false;
+            }
+            HierJournalNode jn{};
+            std::memcpy(&jn, bytes.data() + pos, sizeof(jn));
+            pos += sizeof(jn);
+            if (jn.costCount != 0 && jn.costCount != kCandidateCount) {
+                err = "hierarchical journal node has " + std::to_string(jn.costCount) + " costs at view " +
+                      std::to_string(v) + " (expected 0 or " + std::to_string(kCandidateCount) + ")";
+                return false;
+            }
+            const std::size_t costBytes = std::size_t(jn.costCount) * sizeof(float);
+            if (left() < costBytes) {
+                err = "hierarchical journal is truncated inside view " + std::to_string(v);
+                return false;
+            }
+            LabelNode node{};
+            node.bounds = { { jn.boxMin[0], jn.boxMin[1], jn.boxMin[2] },
+                            { jn.boxMax[0], jn.boxMax[1], jn.boxMax[2] } };
+            node.depth = jn.depth;
+            node.parent = jn.parent;
+            node.child[0] = jn.child[0];
+            node.child[1] = jn.child[1];
+            node.axis = jn.axis;
+            node.t = jn.t;
+            node.cost = jn.cost;
+            node.sahCost = jn.sahCost;
+            node.headroomPct = jn.headroomPct;
+            node.nearTie = jn.nearTie != 0;
+            node.isLeaf = jn.isLeaf != 0;
+            node.triCount = jn.triCount;
+            node.rayCount = jn.rayCount;
+            node.costVector.resize(jn.costCount);
+            if (costBytes > 0) std::memcpy(node.costVector.data(), bytes.data() + pos, costBytes);
+            pos += costBytes;
+            view.label.nodes.push_back(std::move(node));
+            ++nodesSeen;
+        }
+        out.push_back(std::move(view));
+    }
+    if (pos != bytes.size()) {
+        err = "hierarchical journal has trailing bytes after view " + std::to_string(expectedViews - 1);
+        return false;
+    }
+    if (nodesSeen != expectedNodes) {
+        err = "hierarchical journal holds " + std::to_string(nodesSeen) + " nodes; the run expects " +
+              std::to_string(expectedNodes);
+        return false;
+    }
+    return true;
+}
+
+/// Atomic-enough checkpoint replace: write PATH.tmp, then rename over PATH.
+[[nodiscard]] bool WriteHierCheckpoint(const std::filesystem::path& path, const HierCheckpointSidecar& ck) {
+    const std::filesystem::path tmp(path.string() + ".tmp");
+    {
+        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+        if (!out) return false;
+        out.write(reinterpret_cast<const char*>(&ck), sizeof(ck));
+        out.flush();
+        if (!out.good()) return false;
+    }
+    std::error_code ec;
+    std::filesystem::rename(tmp, path, ec); // replaces the previous checkpoint
+    return !ec;
+}
+
+/// CRC32 over the first `byteCount` bytes of a file (chunked).
+[[nodiscard]] bool CrcFilePrefix(const std::filesystem::path& path, std::uint64_t byteCount,
+                                 std::uint32_t& outCrc) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return false;
+    std::vector<char> buf(64 * 1024);
+    std::uint64_t remaining = byteCount;
+    std::uint32_t crc = 0;
+    while (remaining > 0) {
+        const std::size_t chunk = static_cast<std::size_t>(
+            std::min<std::uint64_t>(remaining, buf.size()));
+        in.read(buf.data(), static_cast<std::streamsize>(chunk));
+        if (in.gcount() != static_cast<std::streamsize>(chunk)) return false;
+        crc = ComputeCRC32(buf.data(), chunk, crc);
+        remaining -= chunk;
+    }
+    outCrc = crc;
+    return true;
+}
+
+[[nodiscard]] bool SameBits(float a, float b) {
+    return std::memcmp(&a, &b, sizeof(float)) == 0;
+}
+
+/// Root parity gate (Stage 3 item 3): the tree root is scored on the same rays,
+/// camera and evaluator config as the flat record, so it must agree with it bit for
+/// bit. nullptr when it does, else the first field that differs.
+[[nodiscard]] const char* RootParityMismatch(const LabelNode& root, const DatasetRecord& rec) {
+    if (static_cast<std::uint32_t>(root.axis) != rec.bestAxis) return "bestAxis";
+    if (!SameBits(root.t, rec.bestT)) return "bestT";
+    if (!SameBits(root.cost, rec.bestCost)) return "bestCost";
+    if (!SameBits(root.sahCost, rec.sahCost)) return "sahCost";
+    if ((root.nearTie ? 1u : 0u) != rec.nearTie) return "nearTie";
+    if (root.costVector.size() != kCandidateCount ||
+        std::memcmp(root.costVector.data(), rec.costVector, kCandidateCount * sizeof(float)) != 0) {
+        return "costVector";
+    }
+    return nullptr;
+}
+
 } // namespace
 
 bool EvaluatePoseForDataset(std::span<const Triangle> scene, const camera::OrbitPose& pose, std::uint32_t idx,
@@ -147,42 +404,6 @@ bool EvaluatePoseForDataset(std::span<const Triangle> scene, const camera::Orbit
     }
     sahCost = result.sahCost;
     return true;
-}
-
-std::vector<Triangle> BatchDataCollector::GenerateSyntheticScene(std::uint64_t seed,
-                                                                 std::uint32_t triangleCount) {
-    std::vector<Triangle> tris;
-    if (triangleCount == 0) return tris;
-    tris.reserve(triangleCount);
-
-    // splitmix64: platform-identical integer arithmetic (no libm, no UB).
-    std::uint64_t s = (seed == 0) ? 0x9E3779B97F4A7C15ull : seed;
-    auto nextUnit = [&s]() {
-        s += 0x9E3779B97F4A7C15ull;
-        std::uint64_t z = s;
-        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
-        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
-        z = z ^ (z >> 31);
-        return double(z >> 11) * (1.0 / 9007199254740992.0); // [0,1), 2^53
-    };
-
-    // Two clusters around x = -1.5 / +1.5 so axis-0 splits at t ~ 0.5 are
-    // non-degenerate and the SAH headroom is measurable.
-    for (std::uint32_t i = 0; i < triangleCount; ++i) {
-        const bool rightSide = (i % 2) != 0;
-        const float cx = rightSide ? 1.5f : -1.5f;
-        const float x = cx + float(nextUnit() - 0.5) * 0.8f;
-        const float y = float(nextUnit() - 0.5) * 2.0f;
-        const float z = float(nextUnit() - 0.5) * 2.0f;
-        const float sz = 0.08f + 0.04f * float(nextUnit());
-
-        Triangle t{};
-        t.v0 = { x, y, z };
-        t.v1 = { x + sz, y, z };
-        t.v2 = { x + sz * 0.5f, y + sz, z + sz * 0.3f };
-        tris.push_back(t);
-    }
-    return tris;
 }
 
 namespace {
@@ -327,6 +548,9 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                     std::to_string(config.gridSteps));
     }
     if (config.rayGrid < 1) return fail("rayGrid must be >= 1");
+    if (config.hierarchical && (config.hierMaxDepth < 1 || config.hierMaxDepth > 3)) {
+        return fail("hier-max-depth must be in [1, 3]; got " + std::to_string(config.hierMaxDepth));
+    }
 
     const auto t0 = Clock::now();
 
@@ -431,6 +655,94 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
         std::filesystem::remove(ckPath, ec); // stale sidecar from a prior run
     }
 
+    // --- Hierarchical sidecar resume state (hierarchical-collector-integration) --
+    // The hier checkpoint may lag the flat one by one cadence (a crash between the
+    // two sidecars), so the hier writer starts at hierStart <= startView. Views in
+    // [hierStart, startView) are re-labelled hier-only: their flat records are on
+    // disk already and are not rewritten. Resume trusts only the journal prefix that
+    // the hier checkpoint's CRC covers.
+    const std::filesystem::path hierPath(outPath.string() + ".hier");
+    const std::filesystem::path hierCkPath(outPath.string() + ".hier.ckpt");
+    const std::filesystem::path hierJournalPath(outPath.string() + ".hier.journal");
+    const bool hierResumed = config.hierarchical && config.resume && startView > 0;
+    std::uint32_t hierStart = 0;
+    std::uint32_t hierCrcResume = 0;
+    std::uint64_t hierBytesResume = 0;
+    std::uint64_t hierNodesResume = 0;
+    if (!config.hierarchical) {
+        // A non-hier resume would extend PATH but leave PATH.hier describing the old prefix.
+        if (config.resume && std::filesystem::exists(hierCkPath)) {
+            return fail("resume: PATH.hier.ckpt exists but --hier is not given; resuming without it would "
+                        "leave the hierarchical sidecar stale: pass --hier, or delete PATH.hier*");
+        }
+        if (!config.resume) {
+            // A fresh flat run replaces PATH: a PATH.hier* left by an earlier --hier run
+            // now describes another dataset (a later --hier --resume would accept it).
+            std::error_code ec;
+            std::filesystem::remove(hierPath, ec);
+            std::filesystem::remove(hierCkPath, ec);
+            std::filesystem::remove(hierJournalPath, ec);
+        }
+    } else if (hierResumed) {
+        HierCheckpointSidecar hk{};
+        {
+            std::ifstream hkIn(hierCkPath, std::ios::binary);
+            if (!hkIn) return fail("resume: hierarchical sidecar missing - rerun without --hier or start fresh");
+            hkIn.read(reinterpret_cast<char*>(&hk), sizeof(hk));
+            if (!hkIn.good() || hk.magic != kHierCheckpointMagic) {
+                return fail("resume: corrupt or incompatible hierarchical checkpoint (PATH.hier.ckpt)");
+            }
+        }
+        if (hk.viewsWritten != hk.lastViewId + 1u) {
+            return fail("resume: hierarchical checkpoint record count inconsistent");
+        }
+        if (hk.maxDepth != config.hierMaxDepth) {
+            return fail("resume: --hier-max-depth " + std::to_string(config.hierMaxDepth) +
+                        " differs from the checkpointed run (" + std::to_string(hk.maxDepth) + ")");
+        }
+        if (hk.lastViewId >= startView) {
+            return fail("resume: hierarchical checkpoint is ahead of the flat checkpoint; PATH.hier does not "
+                        "belong to this dataset");
+        }
+        std::error_code ec;
+        const bool journalPresent = std::filesystem::exists(hierJournalPath, ec);
+        if (!journalPresent && startView >= totalViews && hk.viewsWritten == totalViews) {
+            // Resume of a FINISHED run: finalize deleted the journal after writing
+            // PATH.hier; the finalize-only fast path below re-validates PATH.hier.
+            hierStart = totalViews;
+            hierCrcResume = hk.crc32;
+            hierBytesResume = hk.journalBytes;
+            hierNodesResume = hk.nodesWritten;
+        } else {
+        const std::uintmax_t jsize = std::filesystem::file_size(hierJournalPath, ec);
+        if (ec) return fail("resume: hierarchical sidecar missing - rerun without --hier or start fresh");
+        if (jsize < hk.journalBytes) {
+            return fail("resume: hierarchical journal truncated below its checkpoint");
+        }
+        if (jsize > hk.journalBytes) {
+            // Uncheckpointed tail from an interrupted run: discard it.
+            std::filesystem::resize_file(hierJournalPath, hk.journalBytes, ec);
+            if (ec) return fail("resume: cannot trim the hierarchical journal tail: " + ec.message());
+        }
+        std::uint32_t jcrc = 0;
+        if (!CrcFilePrefix(hierJournalPath, hk.journalBytes, jcrc)) {
+            return fail("resume: failed to read the hierarchical journal");
+        }
+        if (jcrc != hk.crc32) {
+            return fail("resume: CRC32 mismatch in the hierarchical journal (corrupt PATH.hier.journal)");
+        }
+        hierStart = hk.lastViewId + 1;
+        hierCrcResume = hk.crc32;
+        hierBytesResume = hk.journalBytes;
+        hierNodesResume = hk.nodesWritten;
+        }
+    } else {
+        // Fresh collection: discard hierarchical state left by an earlier run.
+        std::error_code ec;
+        std::filesystem::remove(hierCkPath, ec);
+        std::filesystem::remove(hierJournalPath, ec);
+    }
+
     // --- Extra split families (families-register-and-cli) -------------------
     SplitFamilyRegistry extraReg;
     const bool denseRange = config.extraViewDepthRange == "camera_to_far";
@@ -472,6 +784,17 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     evalCfg.stepCount = config.gridSteps;
     evalCfg.rayGridResolution = config.rayGrid;
     evalCfg.aspectRatio = config.aspectRatio;
+
+    // The labeler's configuration, derived ONCE from the flat evaluator config
+    // (plan Stage 1 item 3): same stepCount, ray grid resolution, aspect and ct/ci as
+    // the flat record, which is what makes the root parity gate provable. Footprint
+    // bands and minLeafTriangles stay at the header defaults.
+    HierarchicalLabelerConfig hierCfg{};
+    hierCfg.maxDepth = config.hierMaxDepth;
+    hierCfg.evaluator = evalCfg;
+    // The labeler overrides the evaluator ratio with its own (HierarchicalLabeler.cpp);
+    // keep them equal so the root parity gate stays provable if the flat ratio changes.
+    hierCfg.minTriangleRatio = evalCfg.minTriangleRatio;
 
     // --- Provenance sidecar (bunny-ground-truth-dataset) --------------------
     // Identity of the scored geometry + every effective parameter. Written
@@ -589,9 +912,104 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
         if (!out) return fail("cannot reopen output file for appending: " + outPath.string());
     }
 
+    // --- Hierarchical journal and finalize (opt-in) ------------------------
+    std::ofstream hierJournal;
+    std::uint32_t hierCrc = hierCrcResume;        // running CRC32 over the journal
+    std::uint64_t hierJournalBytes = hierBytesResume;
+    std::uint64_t hierNodes = hierNodesResume;
+    // A finished run resumed (hierStart == totalViews) has no journal to extend:
+    // opening one would recreate an empty file that finalize then rejects.
+    if (config.hierarchical && hierStart < totalViews) {
+        hierJournal.open(hierJournalPath, std::ios::binary | (hierResumed ? std::ios::app : std::ios::trunc));
+        if (!hierJournal) return fail("cannot open hierarchical journal for writing: " + hierJournalPath.string());
+    }
+    // Hier-only views (resume between the checkpoints) start the claim; otherwise
+    // the claim starts where the flat file ends, exactly as before.
+    const std::uint32_t claimStart = config.hierarchical ? hierStart : startView;
+
+    // Decodes the journal (or validates an already-finalized PATH.hier), writes
+    // PATH.hier through HierarchicalDatasetFile::Write, reads it back with full
+    // validation, then writes the final hier checkpoint and removes the journal.
+    auto finalizeHier = [&](std::string& herr) -> bool {
+        hierJournal.close();
+        std::error_code ec;
+        if (std::filesystem::exists(hierJournalPath, ec)) {
+            std::vector<char> journal;
+            {
+                std::ifstream in(hierJournalPath, std::ios::binary | std::ios::ate);
+                if (!in) {
+                    herr = "cannot read the hierarchical journal: " + hierJournalPath.string();
+                    return false;
+                }
+                const std::streamoff size = in.tellg();
+                journal.resize(static_cast<std::size_t>(size));
+                in.seekg(0);
+                in.read(journal.data(), size);
+                if (in.gcount() != size) {
+                    herr = "short read of the hierarchical journal";
+                    return false;
+                }
+            }
+            if (static_cast<std::uint64_t>(journal.size()) != hierJournalBytes ||
+                ComputeCRC32(journal.data(), journal.size()) != hierCrc) {
+                herr = "hierarchical journal does not match its checkpoint (length or CRC32)";
+                return false;
+            }
+            std::vector<HierarchicalExportView> views;
+            if (!DecodeHierJournal(journal, totalViews, hierNodes, views, herr)) return false;
+            journal.clear();
+            journal.shrink_to_fit();
+            std::string werr;
+            if (!HierarchicalDatasetFile::Write(hierPath, views, evalCfg.ct, evalCfg.ci, &werr)) {
+                herr = "cannot write " + hierPath.string() + ": " + werr;
+                return false;
+            }
+        } else if (!std::filesystem::exists(hierPath, ec)) {
+            herr = "hierarchical output and its journal are both missing (PATH.hier)";
+            return false;
+        }
+
+        HierarchicalDatasetHeader hdr{};
+        std::vector<HierarchicalExportView> back;
+        std::string rerr;
+        if (!HierarchicalDatasetFile::Read(hierPath, hdr, back, &rerr)) {
+            herr = "PATH.hier failed read-back validation: " + rerr;
+            return false;
+        }
+        back.clear();
+        back.shrink_to_fit();
+        if (hdr.viewCount != totalViews || hdr.nodeCount != hierNodes) {
+            herr = "PATH.hier holds " + std::to_string(hdr.viewCount) + " views and " +
+                   std::to_string(hdr.nodeCount) + " nodes; the run expects " + std::to_string(totalViews) +
+                   " and " + std::to_string(hierNodes);
+            return false;
+        }
+        stats.hierNodesWritten = hdr.nodeCount;
+        stats.hierCrc32 = hdr.payloadCrc32;
+
+        HierCheckpointSidecar hk{};
+        hk.magic = kHierCheckpointMagic;
+        hk.lastViewId = totalViews - 1;
+        hk.viewsWritten = totalViews;
+        hk.nodesWritten = hdr.nodeCount;
+        hk.journalBytes = hierJournalBytes;
+        hk.crc32 = hierCrc;
+        hk.maxDepth = config.hierMaxDepth;
+        if (!WriteHierCheckpoint(hierCkPath, hk)) {
+            herr = "cannot write the final hierarchical checkpoint";
+            return false;
+        }
+        std::filesystem::remove(hierJournalPath, ec);
+        return true;
+    };
+
     // --- Finalize-only fast path (resume of a completed run) ---------------
-    if (startView >= totalViews) {
+    if (claimStart >= totalViews) {
         out.close();
+        if (config.hierarchical) {
+            std::string herr;
+            if (!finalizeHier(herr)) return fail(herr);
+        }
         if (!PatchHeader(outPath, totalViews, resumeCrc)) {
             return fail("failed to finalize dataset header");
         }
@@ -610,17 +1028,19 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     }
 
     // --- Worker pool (plan §4.1): atomic claim, per-worker arenas ---------
-    const std::uint32_t remaining = totalViews - startView;
+    const std::uint32_t remaining = totalViews - claimStart;
     std::uint32_t threadCount = config.threadCount;
     if (threadCount == 0) threadCount = std::thread::hardware_concurrency();
     if (threadCount == 0) threadCount = 1;
     if (threadCount > remaining) threadCount = remaining;
 
     std::vector<DatasetRecord> slots(totalViews);
+    std::vector<HierSlot> hierSlots(config.hierarchical ? totalViews : 0);
+    std::atomic<std::uint32_t> hierRootDemoted{0};
     std::vector<std::atomic<std::uint8_t>> states(totalViews);
     for (auto& st : states) st.store(0, std::memory_order_relaxed);
 
-    std::atomic<std::uint32_t> claim{startView};
+    std::atomic<std::uint32_t> claim{claimStart};
     std::atomic<bool> aborted{false};
     std::mutex errMutex;
     std::string workerError;
@@ -645,13 +1065,23 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                 if (idx >= totalViews) break;
 
                 const camera::OrbitPose& pose = poses[idx];
+                // Views in [claimStart, startView) are hier-only (resume between the two
+                // checkpoints): their flat records are on disk, so only the cached ray grid
+                // is rebuilt for the labeler.
+                const bool flatHere = idx >= startView;
 
                 DatasetRecord rec{};
                 float sahCost = 0.0f;
-                std::string evalErr;
-                if (!EvaluatePoseForDataset(scene, pose, idx, bounds, config.rayGrid, config.aspectRatio, evalCfg,
-                                            scratch, rec, sahCost, evalErr)) {
-                    throw std::runtime_error(evalErr);
+                if (flatHere) {
+                    std::string evalErr;
+                    if (!EvaluatePoseForDataset(scene, pose, idx, bounds, config.rayGrid, config.aspectRatio,
+                                                evalCfg, scratch, rec, sahCost, evalErr)) {
+                        throw std::runtime_error(evalErr);
+                    }
+                } else {
+                    rays.clear();
+                    camera::ViewpointMetricProfiler::GenerateRayGrid(pose.camera, config.rayGrid,
+                                                                     config.aspectRatio, rays, 0);
                 }
 
                 if (withFamilies) {
@@ -678,7 +1108,37 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                     }
                 }
 
-                slots[idx] = rec;
+                if (flatHere) slots[idx] = rec;
+
+                if (config.hierarchical) {
+                    // Same cached rays the flat record was scored on (the evaluator leaves
+                    // `rays` unchanged), same camera, labeler config derived from evalCfg.
+                    const HierarchicalLabel label =
+                        HierarchicalLabeler::LabelViewpointWithCachedRays(scene, pose.camera, bounds, rays, hierCfg);
+                    if (!label.valid || label.nodes.empty()) {
+                        throw std::runtime_error("hierarchical labeler returned no tree for view " +
+                                                 std::to_string(idx));
+                    }
+                    for (const LabelNode& node : label.nodes) {
+                        if (!node.costVector.empty() && node.costVector.size() != kCandidateCount) {
+                            throw std::runtime_error("hierarchical node cost vector has " +
+                                                     std::to_string(node.costVector.size()) +
+                                                     " entries at view " + std::to_string(idx));
+                        }
+                    }
+                    const LabelNode& root = label.nodes.front();
+                    if (root.axis < 0) {
+                        // Degenerate-split guard demoted the root: counted and reported, not hidden.
+                        hierRootDemoted.fetch_add(1, std::memory_order_relaxed);
+                    } else if (flatHere) {
+                        if (const char* field = RootParityMismatch(root, rec)) {
+                            throw std::runtime_error("hierarchical root parity: view " + std::to_string(idx) +
+                                                     " field " + field + " differs from the flat record");
+                        }
+                    }
+                    hierSlots[idx].block = EncodeHierBlock(idx, MakePoseRecord(pose.camera, idx), label);
+                    hierSlots[idx].nodeCount = static_cast<std::uint32_t>(label.nodes.size());
+                }
                 states[idx].store(1, std::memory_order_release);
             }
         } catch (const std::exception& e) {
@@ -702,9 +1162,9 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
 
     // --- Ordered writer (plan §4.2): ascending viewId, state-array spin ---
     std::uint32_t crc = startView > 0 ? resumeCrc : 0;
-    std::uint32_t written = startView;
+    std::uint32_t written = claimStart;
     std::uint32_t writtenThisRun = 0;
-    const std::uint32_t totalThisRun = remaining;
+    const std::uint32_t totalThisRun = totalViews - startView; // flat records this run
     double headroomSum = 0.0;
     const auto writerStart = Clock::now();
 
@@ -736,21 +1196,40 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
             return fail("worker failed at view " + std::to_string(written) + ": " + msg);
         }
 
-        const DatasetRecord& rec = slots[written];
-        out.write(reinterpret_cast<const char*>(&rec), sizeof(rec));
-        if (!out.good()) {
-            aborted.store(true, std::memory_order_release); // unblock workers
-            out.close();
-            return fail("I/O error writing record " + std::to_string(written));
+        // Flat record (views >= startView), then this view's journal block. A hier-only
+        // view (resume between the checkpoints) appends its block and nothing else.
+        const bool flatHere = written >= startView;
+        if (flatHere) {
+            const DatasetRecord& rec = slots[written];
+            out.write(reinterpret_cast<const char*>(&rec), sizeof(rec));
+            if (!out.good()) {
+                aborted.store(true, std::memory_order_release); // unblock workers
+                out.close();
+                return fail("I/O error writing record " + std::to_string(written));
+            }
+            crc = ComputeCRC32(&rec, sizeof(rec), crc);
+            headroomSum += double(rec.headroomPct);
         }
-        crc = ComputeCRC32(&rec, sizeof(rec), crc);
-        headroomSum += double(rec.headroomPct);
+        if (config.hierarchical) {
+            HierSlot& hs = hierSlots[written];
+            hierJournal.write(hs.block.data(), static_cast<std::streamsize>(hs.block.size()));
+            if (!hierJournal.good()) {
+                aborted.store(true, std::memory_order_release);
+                out.close();
+                return fail("I/O error writing the hierarchical journal at view " + std::to_string(written));
+            }
+            hierCrc = ComputeCRC32(hs.block.data(), hs.block.size(), hierCrc);
+            hierJournalBytes += hs.block.size();
+            hierNodes += hs.nodeCount;
+            std::vector<char>().swap(hs.block); // the journal holds it now
+        }
 
         ++written;
-        ++writtenThisRun;
+        if (flatHere) ++writtenThisRun;
 
-        // Checkpoint every `checkpointEvery` contiguous records (plan §4.3).
-        if (config.checkpointEvery > 0 && (writtenThisRun % config.checkpointEvery == 0)) {
+        // Checkpoint every `checkpointEvery` flat records (plan §4.3). The hier checkpoint
+        // is written right after the flat one, so it never runs ahead of PATH.ckpt.
+        if (flatHere && config.checkpointEvery > 0 && (writtenThisRun % config.checkpointEvery == 0)) {
             out.flush();
             if (!out.good()) {
                 aborted.store(true, std::memory_order_release);
@@ -762,9 +1241,30 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
                 out.close();
                 return fail("cannot write checkpoint sidecar at view " + std::to_string(written));
             }
+            if (config.hierarchical) {
+                hierJournal.flush();
+                if (!hierJournal.good()) {
+                    aborted.store(true, std::memory_order_release);
+                    out.close();
+                    return fail("I/O error flushing the hierarchical journal at view " + std::to_string(written));
+                }
+                HierCheckpointSidecar hk{};
+                hk.magic = kHierCheckpointMagic;
+                hk.lastViewId = written - 1;
+                hk.viewsWritten = written;
+                hk.nodesWritten = static_cast<std::uint32_t>(hierNodes);
+                hk.journalBytes = hierJournalBytes;
+                hk.crc32 = hierCrc;
+                hk.maxDepth = config.hierMaxDepth;
+                if (!WriteHierCheckpoint(hierCkPath, hk)) {
+                    aborted.store(true, std::memory_order_release);
+                    out.close();
+                    return fail("cannot write hierarchical checkpoint at view " + std::to_string(written));
+                }
+            }
         }
 
-        if (progress) progress(writtenThisRun, totalThisRun);
+        if (flatHere && progress) progress(writtenThisRun, totalThisRun);
 
         // Telemetry every 16 views and at completion (plan §4.4, writer-only).
         if ((writtenThisRun % 16 == 0) || (written == totalViews)) {
@@ -791,6 +1291,11 @@ CollectStats BatchDataCollector::Collect(const DatasetGenConfig& config,
     }
     if (!finalizeProvenance(totalViews, crc)) {
         return fail("failed to finalize provenance sidecar");
+    }
+    if (config.hierarchical) {
+        std::string herr;
+        if (!finalizeHier(herr)) return fail("hierarchical sidecar: " + herr);
+        stats.hierRootDemoted = hierRootDemoted.load(std::memory_order_relaxed);
     }
     if (withFamilies) {
         // PATH.nospfam: one descriptor per extra family, one record per view in

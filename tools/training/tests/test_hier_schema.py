@@ -91,6 +91,7 @@ from nosp_hier_features import (  # noqa: E402
     reconstruct_triangle_subsets,
 )
 import eval_recursive_predictor as eval_cli  # noqa: E402
+from nosp_schema import load_nosp_dataset  # noqa: E402
 
 TESTS_DIR = Path(__file__).resolve().parent
 FIXTURE = TESTS_DIR / "fixtures" / "hier_export_fixture.hier"
@@ -2037,3 +2038,96 @@ def test_v1_still_rejects_axis3(tmp_path):
     path = _write(tmp_path, _build_hier_bytes(views, nodes))
     with pytest.raises(HierDatasetError, match="not 0..2"):
         load_hier_dataset(path)
+
+
+# ---------------------------------------------------------------------------
+# 4. Python-side root parity against a fresh `nosp_datagen --hier` run
+#    (todo python-cross-check; determinism-contract root-parity-gate).
+#    The C++ collector enforces RootParityMismatch while writing; these tests
+#    re-check the WRITTEN files with the readers the training pipeline uses.
+#    Skips (with the reason) when the binary or the canonical bunny is absent.
+# ---------------------------------------------------------------------------
+
+HIER_DATAGEN = REPO_ROOT / "build" / "bin" / "nosp_datagen.exe"
+BUNNY_MESH = REPO_ROOT / "external" / "3d" / "bunny.obj.txt"
+PARITY_VIEWS = 6
+PARITY_RAYS = 16
+
+
+def _f32_bits(value) -> int:
+    """IEEE-754 bit pattern of one float32 (NaN-safe; -0.0 differs from 0.0)."""
+    return int(np.asarray(value, dtype=np.float32).view(np.uint32))
+
+
+def _f32_bits_array(values) -> np.ndarray:
+    return np.asarray(values, dtype=np.float32).view(np.uint32)
+
+
+@pytest.fixture(scope="module")
+def hier_datagen_run(tmp_path_factory):
+    """A tiny bunny collection (6 views, 16 rays) written by the real CLI with --hier."""
+    if not HIER_DATAGEN.is_file():
+        pytest.skip(f"nosp_datagen not built: {HIER_DATAGEN} is absent")
+    if not BUNNY_MESH.is_file():
+        pytest.skip(f"canonical bunny mesh absent: {BUNNY_MESH}")
+    out_dir = tmp_path_factory.mktemp("hier_python_cross_check")
+    flat = out_dir / "cross_check.nospds"
+    proc = subprocess.run(
+        [str(HIER_DATAGEN), "--mesh", str(BUNNY_MESH), "--out", str(flat),
+         "--views", str(PARITY_VIEWS), "--rays", str(PARITY_RAYS),
+         "--threads", "1", "--hier"],
+        capture_output=True, text=True, cwd=str(REPO_ROOT), timeout=600)
+    assert proc.returncode == 0, proc.stderr
+    hier = Path(str(flat) + ".hier")  # datagen writes PATH.hier beside PATH
+    assert hier.is_file(), f"nosp_datagen --hier did not write {hier}"
+    return flat, hier
+
+
+def test_hier_root_parity_against_flat_nospds(hier_datagen_run):
+    """
+    Per view: the tree root (nodes[firstNodeIndex], nodeIndex 0) carries the flat
+    record's axis / t / cost / sahCost / nearTie bit-for-bit and its costVector
+    bit-identical. A root the labeler demoted to a leaf (axis < 0) is skipped, as
+    the C++ gate skips it; it is counted and reported, not excused.
+    """
+    flat, hier = hier_datagen_run
+    _, flat_records = load_nosp_dataset(flat)
+    hier_header, views, nodes = load_hier_dataset(hier)
+    assert hier_header.view_count == len(flat_records) == PARITY_VIEWS
+
+    compared = demoted = empty = 0
+    for v in range(hier_header.view_count):
+        rec = flat_records[v]
+        assert int(rec["pose"]["viewpointId"]) == v, "flat records are not in view order"
+        view = views[v]
+        if int(view["nodeCount"]) == 0:
+            empty += 1
+            continue
+        root = nodes[int(view["firstNodeIndex"])]
+        assert int(root["nodeIndex"]) == 0 and int(root["parent"]) == HIER_INVALID_NODE, (
+            f"view {v}: first node of the range is not a root")
+        if int(root["axis"]) < 0:
+            demoted += 1
+            continue
+        compared += 1
+        assert int(root["axis"]) == int(rec["bestAxis"]), f"view {v}: axis differs"
+        assert _f32_bits(root["t"]) == _f32_bits(rec["bestT"]), f"view {v}: t differs"
+        assert _f32_bits(root["cost"]) == _f32_bits(rec["bestCost"]), f"view {v}: cost differs"
+        assert _f32_bits(root["sahCost"]) == _f32_bits(rec["sahCost"]), f"view {v}: sahCost differs"
+        assert int(root["nearTie"]) == int(rec["nearTie"]), f"view {v}: nearTie differs"
+        assert np.array_equal(_f32_bits_array(root["costVector"]),
+                              _f32_bits_array(rec["costVector"])), f"view {v}: costVector differs"
+
+    assert compared + demoted + empty == hier_header.view_count
+    assert compared >= 1, "no view had a non-demoted root; the parity check would be vacuous"
+    print(f"root parity: {compared} compared, {demoted} demoted (skipped), {empty} empty")
+
+
+def test_hier_view_poses_match_flat_records(hier_datagen_run):
+    """The hierarchical view records and the flat records share the pose bytes view by view."""
+    flat, hier = hier_datagen_run
+    _, flat_records = load_nosp_dataset(flat)
+    hier_header, views, _ = load_hier_dataset(hier)
+    for v in range(hier_header.view_count):
+        assert views[v]["pose"].tobytes() == flat_records[v]["pose"].tobytes(), (
+            f"view {v}: pose record differs between .hier and .nospds")

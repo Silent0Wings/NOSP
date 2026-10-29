@@ -58,6 +58,9 @@ EXPORT_OUTPUT_NAMES = ("axis_logits", "split_offset", "view_depth_distance",
 # export was realigned here from the old `pose_features` name to the canonical
 # `camera_pose`. No C++ change is involved; test_onnx_contract.py pins it.
 EXPORT_INPUT_NAME = "camera_pose"
+# Model 1 ONNX opset (backlog `onnx-exporter-validator` `torch-onnx-export`): the
+# same opset 17 as Model 2 (export_model2_onnx.OPSET_VERSION) and Model 3/5.
+ONNX_OPSET_VERSION = 17
 
 # Names of the 4 split-mode classes, for human-readable reports.
 MODE_CLASS_NAMES = ("X", "Y", "Z", "VIEW_DEPTH")
@@ -349,24 +352,41 @@ def strip_invocation_node_metadata(onnx_path) -> int:
     return removed
 
 
-def export_model1_onnx(model: Model1ResMLP, onnx_path, provenance=None) -> Path:
+def export_model1_onnx(model: Model1ResMLP, onnx_path, provenance=None,
+                       dynamic_batch: bool = True,
+                       opset_version: int = ONNX_OPSET_VERSION) -> Path:
     """
     Export `model` under the 4-output contract `EXPORT_OUTPUT_NAMES`.
 
     Returns the written path. The graph's output-name set is exactly
     {axis_logits, split_offset, view_depth_distance, mode_logits}.
 
+    `dynamic_batch` (default True, the historical behaviour): a dynamic batch
+    axis. False exports a static batch of 1 (the shape the runtime feeds per
+    split query).
+
     `provenance` (dataset-fingerprint-chain): mapping written into the ONNX
-    metadata_props (see onnx_provenance.py); None leaves the model unstamped,
-    i.e. UNBOUND -- runtimes and evaluators refuse unbound models.
+    metadata_props (see onnx_provenance.py); None leaves the dataset binding
+    absent, i.e. UNBOUND -- runtimes and evaluators refuse unbound models. The
+    build identity keys (feature contract version, build git commit) are always
+    stamped.
+
+    After export the graph must pass onnx.checker and the op whitelist
+    (onnx_validation.ALLOWED_OPS); either failure raises.
     """
+    import onnx
+    from onnx_provenance import identity_props, stamp_onnx
+    from onnx_validation import check_ops_supported
+
     path = Path(onnx_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     wrapper = _ExportWrapper(model)
     wrapper.eval()
     dummy_input = torch.randn(1, 7)
-    dynamic_axes = {EXPORT_INPUT_NAME: {0: "batch_size"}}
-    dynamic_axes.update({name: {0: "batch_size"} for name in EXPORT_OUTPUT_NAMES})
+    dynamic_axes = None
+    if dynamic_batch:
+        dynamic_axes = {EXPORT_INPUT_NAME: {0: "batch_size"}}
+        dynamic_axes.update({name: {0: "batch_size"} for name in EXPORT_OUTPUT_NAMES})
     torch.onnx.export(
         wrapper,
         dummy_input,
@@ -374,12 +394,13 @@ def export_model1_onnx(model: Model1ResMLP, onnx_path, provenance=None) -> Path:
         input_names=[EXPORT_INPUT_NAME],
         output_names=list(EXPORT_OUTPUT_NAMES),
         dynamic_axes=dynamic_axes,
-        opset_version=14,
+        opset_version=opset_version,
     )
     strip_invocation_node_metadata(path)
-    if provenance:
-        from onnx_provenance import stamp_onnx
-        stamp_onnx(path, provenance)
+    stamp_onnx(path, {**identity_props(), **(provenance or {})})
+
+    onnx.checker.check_model(onnx.load(str(path)))
+    check_ops_supported(path)
     return path
 
 
@@ -416,6 +437,7 @@ def train(
     out_onnx: Optional[str] = None,
     seed: int = 42,
     cost_scale: str = "c_best",
+    onnx_dynamic_batch: bool = True,
 ) -> Model1ResMLP:
     """
     Execute full training loop with HybridMultiTaskLoss.
@@ -580,7 +602,8 @@ def train(
             from dataset_preprocessor import compute_norm_stats, read_dataset
             stats = compute_norm_stats(read_dataset(dataset_path)[1])
             provenance.update(pose_norm_metadata(stats))
-        onnx_path = export_model1_onnx(model, out_onnx, provenance=provenance)
+        onnx_path = export_model1_onnx(model, out_onnx, provenance=provenance,
+                                       dynamic_batch=onnx_dynamic_batch)
         print(f"Exported ONNX model to: {onnx_path}")
 
     return model
@@ -614,6 +637,9 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42, help="Seed for the whole run")
     parser.add_argument("--cost-scale", choices=("c_best", "raw"), default="c_best",
                         help="Stage-2 expected-cost scale (default c_best = E[C]/C_best)")
+    parser.add_argument("--onnx-static-batch", action="store_true",
+                        help="export the --out-onnx graph with a static batch of 1 "
+                             "(default: dynamic batch axis)")
 
     args = parser.parse_args()
     train(
@@ -627,6 +653,7 @@ def main() -> None:
         out_onnx=args.out_onnx,
         seed=args.seed,
         cost_scale=args.cost_scale,
+        onnx_dynamic_batch=not args.onnx_static_batch,
     )
 
 

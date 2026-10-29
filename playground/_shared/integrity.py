@@ -13,7 +13,10 @@ by compare_all.py (full set).
 
 Checks (each OK / BROKEN / REVIEW / N/A, with file:line evidence):
   C1 no-fake-data           rule-9 patterns (shared with the playground_rule9_lint CTest)
-  C2 launcher               run_all.bat: no %errorlevel% inside a ( ) block; calls this
+                            over the flow's scripts AND the tools/ modules they import
+                            (import_scan): a new hit in an imported module is BROKEN, a
+                            hit listed in tests/lint/rule9_imported_baseline.txt is REVIEW
+  C2 launcher              run_all.bat: no %errorlevel% inside a ( ) block; calls this
                             checker before the flow; returns the flow's exit code
   C3 exit-code-propagates   the launcher, run against stub flows, returns 0/1/3/4 as given
                             and 3 for a missing flow
@@ -21,7 +24,12 @@ Checks (each OK / BROKEN / REVIEW / N/A, with file:line evidence):
                             spec quotes the declared gate's quantifier over its own unit
   C5 verdict-is-legitimate  the full verdict carries provenance that matches today's code
                             and binaries, ran no stage from older code, and (when the
-                            gate is model-scored) names the predictions it scored
+                            gate is model-scored) names the predictions it scored.
+                            imported_sha256 (the tools/ modules the flow imports): a
+                            record that differs from today's is BROKEN; a verdict with
+                            NO such record (written before it existed) is REVIEW, not
+                            BROKEN. Resumed stages are not re-hashed against imports
+                            (only flow/shared code is in the stage code_sha256).
   C6 verdict-is-not-trivial REVIEW (never BROKEN) when the baseline is undeclared or
                             nested in the model's choices, or the sample is small
 
@@ -43,15 +51,19 @@ import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 SHARED = Path(__file__).resolve().parent
 sys.path.insert(0, str(SHARED))
 
 import flow_common as fc  # noqa: E402
 import gate_spec as gs  # noqa: E402
+import import_scan as scan  # noqa: E402
 import rule9_patterns as r9  # noqa: E402
 from pipeline import code_hashes  # noqa: E402
+
+# Grandfathered rule-9 hits in imported tools/ modules (shared with the rule-9 lint test).
+IMPORTED_BASELINE = Path("tests") / "lint" / "rule9_imported_baseline.txt"
 
 PLAYGROUND = SHARED.parent
 # Where verdicts are read from; the self-test points this at a scratch tree.
@@ -89,6 +101,23 @@ def _scripts(idea: Path) -> List[Path]:
 
 
 # -- C1 ---------------------------------------------------------------------------
+def _imported_rule9(files: List[Path]):
+    """(new, grandfathered) rule-9 hits in the tools/ modules `files` import. Same
+    grandfathering as the rule-9 lint: each baseline row absorbs one matching hit."""
+    hits = [v for v in r9.check_files(scan.imported_modules(files, fc.REPO))
+            if v.rule not in r9.WARNING_RULES]
+    budget = scan.read_baseline(fc.REPO / IMPORTED_BASELINE)
+    new, old = [], []
+    for v in sorted(hits, key=lambda x: (str(x.path), x.line)):
+        key = scan.baseline_key(v, fc.REPO)
+        if budget[key] > 0:
+            budget[key] -= 1
+            old.append(v)
+        else:
+            new.append(v)
+    return new, old
+
+
 def check_no_fake_data(idea: Path) -> CheckResult:
     files = _scripts(idea)
     if not files:
@@ -97,6 +126,7 @@ def check_no_fake_data(idea: Path) -> CheckResult:
         found = r9.check_files(files)
         shared = sorted(SHARED.glob("*.py"))
         found += [v for v in r9.decorative_check(files + shared) if v.path in files]
+        new, old = _imported_rule9(files)
     except SyntaxError as exc:
         return CheckResult("no-fake-data", "BROKEN", f"cannot verify: {exc.msg}",
                            f"{_rel(Path(exc.filename or ''))}:{exc.lineno}")
@@ -105,6 +135,16 @@ def check_no_fake_data(idea: Path) -> CheckResult:
         rules = ", ".join(sorted({x.rule for x in found}))
         return CheckResult("no-fake-data", "BROKEN", f"{rules} ({len(found)} hit(s)): {v.snippet}",
                            f"{_rel(v.path)}:{v.line}")
+    if new:
+        v = new[0]
+        return CheckResult("no-fake-data", "BROKEN",
+                           f"{v.rule} in an imported tools module, not in the rule-9 baseline "
+                           f"({len(new)} hit(s)): {v.snippet}", f"{_rel(v.path)}:{v.line}")
+    if old:
+        v = old[0]
+        return CheckResult("no-fake-data", "REVIEW",
+                           f"{len(old)} grandfathered rule-9 hit(s) in imported tools module(s): "
+                           f"{v.snippet}", f"{_rel(v.path)}:{v.line}")
     return CheckResult("no-fake-data", "OK")
 
 
@@ -294,6 +334,21 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
         if prov.get(key) != now[key]:
             return CheckResult("verdict-is-legitimate", "BROKEN",
                                f"{key} differs from today's code: the verdict came from older code", ev)
+    # imported_sha256 (backlog rule9-lint-scan-imported-modules): the tools/ modules the
+    # flow imports. A recorded set that differs from today's means the verdict came from
+    # other code; a verdict written before the record existed is REVIEW, never BROKEN.
+    import_notes: List[str] = []
+    rec_imp = prov.get("imported_sha256")
+    if rec_imp is None:
+        import_notes.append("no imported_sha256 record (verdict predates it): the tools/ "
+                            "modules it imported cannot be checked")
+    else:
+        now_imp = now.get("imported_sha256", {})
+        changed = sorted(k for k in set(rec_imp) | set(now_imp) if rec_imp.get(k) != now_imp.get(k))
+        if changed:
+            return CheckResult("verdict-is-legitimate", "BROKEN",
+                               f"imported tools module(s) differ from the verdict's record "
+                               f"(changed after the run, or a different import set): {changed}", ev)
     combined = hashlib.sha256((now["flow_sha256"] + now["shared_sha256"]).encode()).hexdigest()
     stale = [s["name"] for s in prov.get("stages", []) if s.get("code_sha256") != combined]
     if stale:
@@ -322,7 +377,7 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
     # FAIL. That verdict has no gate rows and no model by construction, so the
     # rows / model checks below do not apply to it; everything above still does.
     if v.get("verdict") == "FAIL" and not v.get("total") and str(v.get("detail", "")).startswith("stopped early"):
-        return _legit_ok(unverified, ev, "early FAIL from a pre-check (rule 4)")
+        return _legit_ok(unverified, ev, "early FAIL from a pre-check (rule 4)", import_notes)
     total = v.get("total") or 0
     for one in specs:
         if total < int(one.get("min_units", 1)):
@@ -334,7 +389,7 @@ def check_verdict_is_legitimate(idea: Path) -> CheckResult:
                 return CheckResult("verdict-is-legitimate", "BROKEN",
                                    "model-scored gate, but no predictions with a model_sha256 "
                                    "were recorded (was the trained model actually evaluated?)", ev)
-    return _legit_ok(unverified, ev)
+    return _legit_ok(unverified, ev, "", import_notes)
 
 
 def _dataset_problem(b: Dict[str, Any]) -> Optional[str]:
@@ -357,11 +412,15 @@ def _dataset_problem(b: Dict[str, Any]) -> Optional[str]:
     return None
 
 
-def _legit_ok(unverified: List[str], ev: str, reason: str = "") -> CheckResult:
+def _legit_ok(unverified: List[str], ev: str, reason: str = "",
+              notes: Sequence[str] = ()) -> CheckResult:
+    msgs: List[str] = []
     if unverified:
-        return CheckResult("verdict-is-legitimate", "REVIEW",
-                           f"dataset(s) {unverified} have no .datagen_sha256 stamp: the "
-                           "nosp_datagen that made them cannot be checked", ev)
+        msgs.append(f"dataset(s) {unverified} have no .datagen_sha256 stamp: the "
+                    "nosp_datagen that made them cannot be checked")
+    msgs += list(notes)
+    if msgs:
+        return CheckResult("verdict-is-legitimate", "REVIEW", "; ".join(msgs), ev)
     return CheckResult("verdict-is-legitimate", "OK", reason)
 
 

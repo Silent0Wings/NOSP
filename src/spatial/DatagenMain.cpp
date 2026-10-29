@@ -122,7 +122,7 @@ void PrintUsage() {
                  "                   order = path order; Fixed radius only. great_circle[:INCL\n"
                  "                   [:PHASE]] (deg, defaults 0:0) or helix[:TURNS[:BAND]]\n"
                  "                   (defaults 4:80 deg). --views is the pose count.\n"
-                 "  --seed S         scene/orbit determinism seed (default 1337)\n"
+                 "  --seed S         recorded in the provenance; the Fixed / Shells / LogUniform scatter is deterministic and does not use it\n"
                  "  --checkpoint K   records per checkpoint flush (default 16)\n"
                  "  --poses F        collect exactly the poses of F (the --dump-poses CSV format;\n"
                  "                   its sha256 is recorded in the provenance)\n"
@@ -133,7 +133,12 @@ void PrintUsage() {
                  "                   window and collects no dataset; ignores --out.\n"
                  "  --smoke          smoke test mode: runs collection and cleans up scratch\n"
                  "                   output on exit (no stray artefacts left in build tree)\n"
-                 "  --resume         continue from an existing checkpoint\n");
+                 "  --resume         continue from an existing checkpoint\n"
+                 "  --hier           also write PATH.hier: the NOSPHIE label tree of every view\n"
+                 "                   (HierarchicalLabeler on the same cached ray grid), in pose order.\n"
+                 "                   Resume and checkpoints cover it. Off by default: without it the\n"
+                 "                   .nospds, .ckpt and provenance bytes are unchanged\n"
+                 "  --hier-max-depth D  deepest label tree per view, [1,3] (default 3); needs --hier\n");
 }
 
 [[nodiscard]] bool ParseU32(const char* text, std::uint32_t& out) {
@@ -326,6 +331,9 @@ void RemoveSmokeScratch(const std::filesystem::path& out) {
     std::filesystem::remove(out.string() + ".ckpt", ec);
     std::filesystem::remove(nosp::spatial::ProvenancePathFor(out), ec);
     std::filesystem::remove(ConfigPathFor(out), ec);
+    std::filesystem::remove(out.string() + ".hier", ec);
+    std::filesystem::remove(out.string() + ".hier.ckpt", ec);
+    std::filesystem::remove(out.string() + ".hier.journal", ec);
 }
 
 } // namespace
@@ -357,6 +365,7 @@ int main(int rawArgc, char** rawArgv) {
     bool radiusRangeGiven = false;
     std::string radiusDistArg; // "" or "log-uniform"
     bool smokeMode = false;
+    bool hierDepthGiven = false;
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -553,6 +562,16 @@ int main(int rawArgc, char** rawArgv) {
             smokeMode = true;
         } else if (arg == "--resume") {
             cfg.resume = true;
+        } else if (arg == "--hier") {
+            cfg.hierarchical = true;
+        } else if (arg == "--hier-max-depth") {
+            const char* v = needValue("--hier-max-depth");
+            if (!v) return 3;
+            if (!ParseU32(v, cfg.hierMaxDepth) || cfg.hierMaxDepth < 1 || cfg.hierMaxDepth > 3) {
+                std::fprintf(stderr, "[datagen] --hier-max-depth must be in [1, 3], got: %s\n", v);
+                return 3;
+            }
+            hierDepthGiven = true;
         } else if (arg == "--help" || arg == "-h") {
             PrintUsage();
             return 0;
@@ -621,6 +640,9 @@ int main(int rawArgc, char** rawArgv) {
             std::filesystem::path(cfg.outputPath.string() + ".ckpt"),
             nosp::spatial::ProvenancePathFor(cfg.outputPath),
             ConfigPathFor(cfg.outputPath),
+            std::filesystem::path(cfg.outputPath.string() + ".hier"),
+            std::filesystem::path(cfg.outputPath.string() + ".hier.ckpt"),
+            std::filesystem::path(cfg.outputPath.string() + ".hier.journal"),
         };
         for (const std::filesystem::path& p : sidecars) {
             if (std::filesystem::exists(p, ec)) {
@@ -631,6 +653,10 @@ int main(int rawArgc, char** rawArgv) {
                 return 3;
             }
         }
+    }
+    if (hierDepthGiven && !cfg.hierarchical) {
+        std::fprintf(stderr, "[datagen] --hier-max-depth needs --hier\n");
+        return 3;
     }
     // OrbitRig would silently auto-fit a negative radius; reject it here so
     // an impossible config is a usage error, never a silent coercion.
@@ -776,6 +802,14 @@ int main(int rawArgc, char** rawArgv) {
                      static_cast<unsigned long long>(stats.recordsWritten),
                      stats.crc32, stats.elapsedMs,
                      nosp::spatial::ProvenancePathFor(cfg.outputPath).string().c_str());
+
+        if (cfg.hierarchical) {
+            std::fprintf(stderr,
+                         "[datagen] hier: file=%s.hier nodes=%llu crc32=0x%08X root_demoted=%u (labelled this run)\n",
+                         cfg.outputPath.string().c_str(),
+                         static_cast<unsigned long long>(stats.hierNodesWritten), stats.hierCrc32,
+                         stats.hierRootDemoted);
+        }
 
         std::string configErr;
         if (!WriteRunConfig(cfg.outputPath, tokens, cfg.buildGitCommit, configErr)) {

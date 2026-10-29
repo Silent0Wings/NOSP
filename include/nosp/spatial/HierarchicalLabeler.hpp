@@ -57,6 +57,9 @@ inline constexpr std::uint32_t kHierMinLeafTriangles = 64;
 inline constexpr std::uint32_t kHierMaxTreeNodes     = 15;
 /// Sentinel for absent parent/child links (LabelNode / serialization).
 inline constexpr std::uint32_t kInvalidLabelNode     = 0xFFFFFFFFu;
+/// Sentinel for HierarchicalLabelerConfig::{nearDepth, farDepth}: use the
+/// footprint-derived single budget (today's behaviour).
+inline constexpr std::uint32_t kHierUseFootprint     = 0xFFFFFFFFu;
 
 /// Per-viewpoint configuration for the hierarchical labeler.
 ///
@@ -105,6 +108,17 @@ struct HierarchicalLabelerConfig {
     /// default) = the axis-only labeler, bit-identical to the pre-change output.
     /// Names must pass ValidateLabelerFamilies.
     std::vector<std::string> families;
+    /// Per-side depth budgets (asymmetric-split-depth-experiment, plan section 1.2 (A)).
+    /// Number of greedy view-optimal levels BELOW the root on the near side and on
+    /// the far side, each in [0, kHierMaxDepth]. The root split is always labelled
+    /// (it is the view-optimal root every mode shares); a node on a side at depth d
+    /// (root = 0) is split iff d <= that side's budget. Both fields must be set
+    /// together (kHierUseFootprint on both = today's single footprint budget, the
+    /// bit-identical default). Near child = the root child whose box is nearer the
+    /// camera (NearIsFirst in nosp/spatial/SidedSplitBuilder.hpp). Set fields are
+    /// checked by ValidateSideBudgets; an invalid pair yields valid == false.
+    std::uint32_t nearDepth = kHierUseFootprint;
+    std::uint32_t farDepth = kHierUseFootprint;
 };
 
 /// One node of the greedy top-down label tree.
@@ -160,6 +174,12 @@ public:
     /// false with \p err naming the first unknown or repeated one.
     [[nodiscard]] static bool ValidateLabelerFamilies(const std::vector<std::string>& families,
                                                       std::string& err);
+
+    /// Per-side budgets: both nearDepth and farDepth unset (kHierUseFootprint) or
+    /// both set to a value in [0, kHierMaxDepth]; a single set field is refused.
+    /// False with \p err naming the violation.
+    [[nodiscard]] static bool ValidateSideBudgets(const HierarchicalLabelerConfig& cfg,
+                                                  std::string& err);
 
     /// Screen-space footprint -> clamped depth in [minDepth, maxDepth]:
     ///   footprint < footprintSmallMax  -> minDepth

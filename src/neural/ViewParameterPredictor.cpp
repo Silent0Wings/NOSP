@@ -1,5 +1,6 @@
 #include "nosp/neural/ViewParameterPredictor.hpp"
 #include "nosp/math/Geometry.hpp"
+#include "nosp/spatial/SymmetricEigen3.hpp"
 
 #include <algorithm>
 #include <array>
@@ -23,7 +24,6 @@ namespace nosp::neural {
 
 namespace {
 
-constexpr int kMaxJacobiSweeps = 8;
 constexpr double kAmbiguousEigenGapRatio = 1e-3;
 
 [[nodiscard]] inline float DotProduct(const Vector3& a, const Vector3& b) noexcept {
@@ -39,78 +39,9 @@ constexpr double kAmbiguousEigenGapRatio = 1e-3;
     return { v.x * invLen, v.y * invLen, v.z * invLen };
 }
 
-/// Self-contained symmetric 3x3 cyclic Jacobi solver.
-/// Outputs eigenvalues sorted descending, and corresponding orthonormal eigenvectors in columns.
-void SymmetricEigen3(double a[3][3], double eval[3], double evec[3][3]) noexcept {
-    double v[3][3] = { { 1.0, 0.0, 0.0 }, { 0.0, 1.0, 0.0 }, { 0.0, 0.0, 1.0 } };
-
-    double scale = 0.0;
-    for (int r = 0; r < 3; ++r) {
-        for (int c = 0; c < 3; ++c) {
-            scale = std::max(scale, std::abs(a[r][c]));
-        }
-    }
-
-    for (int sweep = 0; sweep < kMaxJacobiSweeps; ++sweep) {
-        const double off = std::abs(a[0][1]) + std::abs(a[0][2]) + std::abs(a[1][2]);
-        if (off <= 1e-15 * scale) {
-            break;
-        }
-
-        static constexpr int kPairs[3][2] = { { 0, 1 }, { 0, 2 }, { 1, 2 } };
-        for (const auto& pair : kPairs) {
-            const int p = pair[0];
-            const int q = pair[1];
-            if (!(std::abs(a[p][q]) > 1e-16 * scale)) {
-                continue;
-            }
-
-            const double tau = (a[q][q] - a[p][p]) / (2.0 * a[p][q]);
-            const double mag = std::abs(tau);
-            const double t = (tau >= 0.0 ? 1.0 : -1.0) / (mag + std::sqrt(mag * mag + 1.0));
-            const double c = 1.0 / std::sqrt(t * t + 1.0);
-            const double s = t * c;
-
-            for (int i = 0; i < 3; ++i) {
-                if (i == p || i == q) continue;
-                const double aip = a[i][p];
-                const double aiq = a[i][q];
-                a[i][p] = a[p][i] = c * aip - s * aiq;
-                a[i][q] = a[q][i] = s * aip + c * aiq;
-            }
-            const double apq = a[p][q];
-            a[p][p] -= t * apq;
-            a[q][q] += t * apq;
-            a[p][q] = a[q][p] = 0.0;
-
-            for (int i = 0; i < 3; ++i) {
-                const double vip = v[i][p];
-                const double viq = v[i][q];
-                v[i][p] = c * vip - s * viq;
-                v[i][q] = s * vip + c * viq;
-            }
-        }
-    }
-
-    const double diag[3] = { a[0][0], a[1][1], a[2][2] };
-    int order[3] = { 0, 1, 2 };
-    for (int i = 1; i < 3; ++i) {
-        const int key = order[i];
-        int j = i;
-        while (j > 0 && diag[order[j - 1]] < diag[key]) {
-            order[j] = order[j - 1];
-            --j;
-        }
-        order[j] = key;
-    }
-
-    for (int k = 0; k < 3; ++k) {
-        eval[k] = diag[order[k]];
-        for (int r = 0; r < 3; ++r) {
-            evec[r][k] = v[r][order[k]];
-        }
-    }
-}
+// The one symmetric 3x3 eigen-solver (view-predictor-eigen-duplicate,
+// 2026-10-28): this file carried an operation-for-operation copy of it.
+using nosp::spatial::detail::SymmetricEigen3;
 
 } // namespace
 

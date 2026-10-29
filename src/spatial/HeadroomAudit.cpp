@@ -104,6 +104,13 @@ RatioStats OracleRatioStats(std::span<const DatasetRecord> records) {
     return Summarize(ratios, nonFinite);
 }
 
+std::vector<CellRow> FixedCellProfile(std::span<const DatasetRecord> records) {
+    std::vector<CellRow> profile;
+    profile.reserve(kCandidateCount);
+    for (std::uint32_t k = 0; k < kCandidateCount; ++k) profile.push_back(MakeCellRow(records, k));
+    return profile;
+}
+
 AuditReport AuditHeadroom(std::span<const DatasetRecord> records, const AuditConfig& config,
                           const BoundingBox* sceneBounds) {
     AuditReport rep;
@@ -139,6 +146,14 @@ AuditReport AuditHeadroom(std::span<const DatasetRecord> records, const AuditCon
     }
     rep.cellsFiniteEverywhere = finiteEverywhere;
     if (finiteEverywhere > 0) rep.bestConstant = MakeCellRow(records, bestIdx);
+
+    // "How many fixed cells beat SAH on average" (mean over each cell's finite views).
+    for (std::uint32_t k = 0; k < kCandidateCount; ++k) {
+        const RatioStats s = CellRatioStats(records, k);
+        if (s.n == 0) continue;
+        ++rep.cellsScoredOnMean;
+        if (s.mean < 1.0) ++rep.cellsBelowSahOnMean;
+    }
 
     // Spatial median: largest-extent axis at t = 0.50.
     if (sceneBounds != nullptr) {
@@ -247,6 +262,8 @@ std::string FormatAuditMarkdown(const AuditReport& rep) {
     md << "## Label diagnostics\n\n";
     md << "| | Value |\n|---|---:|\n";
     md << "| cells finite on every view | " << rep.cellsFiniteEverywhere << " / " << kCandidateCount << " |\n";
+    md << "| fixed cells with mean C/C_SAH < 1.000 | " << rep.cellsBelowSahOnMean << " of "
+       << rep.cellsScoredOnMean << " scored |\n";
     md << "| near-tie views (2nd best within 1 %) | " << F(rep.nearTiePct, 2) << " % |\n";
     md << "| rejected (+inf) cells, X / Y / Z | " << F(rep.infPctPerAxis[0], 2) << " % / "
        << F(rep.infPctPerAxis[1], 2) << " % / " << F(rep.infPctPerAxis[2], 2) << " % |\n";

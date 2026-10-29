@@ -5,8 +5,8 @@
 //
 // HONESTY STRUCTURE OF THIS VIEW
 // ------------------------------
-// `comparison-harness` owns the scenario catalogue, and its implementation has
-// not landed (its header is a set of dead declarations). This view therefore
+// `comparison-harness` owns the scenario catalogue. Its headless runner now
+// exists (src/benchmark/ComparisonHarness.cpp, RunComparison), but this view does not drive it yet. This view therefore
 // draws NO scenario list, NO scenario selector and NO aggregated harness report:
 // `ScenarioCatalogueAvailable()` is false and there is no branch that draws one.
 // What it does draw is real -- the shared view set, the real frustum handed to

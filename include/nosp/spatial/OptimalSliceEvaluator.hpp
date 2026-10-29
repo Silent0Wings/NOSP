@@ -184,13 +184,22 @@ public:
     /// \p cachedRays to lie within one pixel step of it (origin and direction),
     /// so any sub-pixel jitter seed passes and a moved or pivoted camera fails.
     /// Non-square grids and grids outside [16, 128] cannot be regenerated and
-    /// are accepted. Uses a per-thread probe buffer that grows once.
+    /// are accepted. This overload allocates its own probe buffer per call.
     /// Release policy: Coherence is asserted in debug builds (#ifndef NDEBUG). In release builds,
     /// verification is omitted for zero-allocation performance.
     [[nodiscard]] static bool IsCameraRayGridCoherent(
         const Camera3D& camera,
         std::span<const Ray> cachedRays,
         float aspectRatio = 1.0f);
+
+    /// Same check with a caller-owned probe buffer, grown once and then reused.
+    /// The evaluator's own debug asserts pass BuildArena::coherenceProbe, so a
+    /// warm arena stays allocation-free and no thread_local state is needed.
+    [[nodiscard]] static bool IsCameraRayGridCoherent(
+        const Camera3D& camera,
+        std::span<const Ray> cachedRays,
+        float aspectRatio,
+        std::vector<Ray>& probe);
 
     [[nodiscard]] static EvaluationResult EvaluateViewpointWithCachedRays(
         std::span<const Triangle> tris,

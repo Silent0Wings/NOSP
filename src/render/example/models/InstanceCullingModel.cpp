@@ -378,7 +378,7 @@ void InstanceCullingModel::Narrate(NarrationSink& out) const {
     out.Line("  not produced: placed bunny instances (count = 0)");
     out.Line("  not produced: per-instance culling of placed copies");
     out.Line("unavailable: neural-index-real-predictor");
-    out.Line("  reason: NOSPNeuralIndex still uses its dominant-axis heuristic");
+    out.Line("  reason: no learned predictor injected; the live split is DominantAxisIndex's heuristic");
     out.Line("  produced instead: nothing -- the oracle comparison above is real");
 }
 

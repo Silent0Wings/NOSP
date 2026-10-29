@@ -7,12 +7,6 @@
 # Owner must be a backlog entry id; reason must say why the hit is tolerated.
 
 # Unit-test fixture; no CLI or demo calls it (plan section 1.3).
-include/nosp/spatial/BatchDataCollector.hpp:GenerateSyntheticScene  # placeholder-elimination-guard  unit-test fixture (declaration); no CLI or demo caller, tests/spatial only
-src/spatial/BatchDataCollector.cpp:GenerateSyntheticScene  # placeholder-elimination-guard  unit-test fixture (definition); no CLI or demo caller, tests/spatial only
-
-# HeadroomEvaluatorDemo still runs on synthesized views (plan stage 3: replace with --dataset + --predictions).
-src/spatial/HeadroomEvaluatorDemo.cpp:SynthesizeData  # placeholder-elimination-guard  demo still synthesizes its 32 views; to be replaced by dataset loading (plan stage 3)
-src/spatial/HeadroomEvaluatorDemo.cpp:Synthetic Data Mode  # placeholder-elimination-guard  demo banner naming the synthetic mode; removed with SynthesizeData
 
 # Word "placeholder" in comments/docstrings. Several are real stand-ins; each is tracked here until its owner work lands.
 include/nosp/spatial/PlacementBoxes.hpp:placeholder  # placeholder-elimination-guard  comment: oracle's treatment of a placeholder record; algorithmic term, not a stand-in

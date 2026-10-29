@@ -138,7 +138,10 @@ function(nosp_add_example target)
     set(_one_value CATEGORY TITLE SUMMARY KEYS ORDER EXAMPLE_ID MOVED_FROM)
     # VERIFY_ARGS: extra argv for the verify_<target> CTest (e.g. --run-dir <bound run>).
     # VERIFY_FIXTURES: CTest fixtures the verify test requires (FIXTURES_REQUIRED).
-    set(_multi_value SOURCES LIBS INCLUDE_DIRS SYSTEM_INCLUDE_DIRS DEFINES VERIFY_ARGS VERIFY_FIXTURES)
+    # SMOKE_ARGS / SMOKE_FIXTURES: the same for the smoke_<target> CTest (a demo that
+    # needs real input files, e.g. --dataset / --predictions from a fixture).
+    set(_multi_value SOURCES LIBS INCLUDE_DIRS SYSTEM_INCLUDE_DIRS DEFINES VERIFY_ARGS VERIFY_FIXTURES
+                     SMOKE_ARGS SMOKE_FIXTURES)
     cmake_parse_arguments(ARG "${_options}" "${_one_value}" "${_multi_value}" ${ARGN})
 
     if(ARG_UNPARSED_ARGUMENTS)
@@ -280,7 +283,7 @@ function(nosp_add_example target)
             # Run from the source root so external/3d/bunny.obj.txt resolves
             # through the examples' first relative-path candidate.
             add_test(NAME smoke_${target}
-                COMMAND ${target} --smoke 30
+                COMMAND ${target} --smoke 30 ${ARG_SMOKE_ARGS}
                 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
             )
             # gui: --smoke opens a raylib window (needs a desktop + OpenGL 3.3), so a
@@ -290,6 +293,9 @@ function(nosp_add_example target)
                 LABELS "smoke;examples;gui"
                 PASS_REGULAR_EXPRESSION "SMOKE OK"
             )
+            if(ARG_SMOKE_FIXTURES)
+                set_tests_properties(smoke_${target} PROPERTIES FIXTURES_REQUIRED "${ARG_SMOKE_FIXTURES}")
+            endif()
         endif()
         if(ARG_VERIFY)
             add_test(NAME verify_${target}

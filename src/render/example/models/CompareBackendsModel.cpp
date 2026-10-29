@@ -133,7 +133,7 @@ CompareBackendsModel::~CompareBackendsModel() = default;
 
 const char* CompareBackendsModel::ShortBackendName(std::size_t index) noexcept {
     static const char* const kNames[kBackendCount] = { "BruteForce", "UniformGrid", "Octree",
-                                                       "BVH", "NOSPNeural" };
+                                                       "BVH", "DominantAxis" };
     return (index < kBackendCount) ? kNames[index] : "unknown";
 }
 
@@ -363,7 +363,7 @@ void CompareBackendsModel::Narrate(NarrationSink& out) const {
 
     // ---- the unavailable half: named, never substituted ---------------------
     out.Line("unavailable: comparison-harness");
-    out.Line("  reason: no src/benchmark/ComparisonHarness.cpp (dead declarations)");
+    out.Line("  reason: this view does not drive the headless RunComparison yet");
     out.Line("  not produced: scenario catalogue, viewpoint/update phases");
     out.Line("  not produced: aggregated harness report");
     out.Line("  produced instead: nothing -- the parity table above is real");
