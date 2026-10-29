@@ -179,6 +179,14 @@ public:
     }
 
     // --- replay of a pre-existing dataset (the "parity badge" source) ------
+    /// `--dataset PATH`: replay (read back, payload CRC checked) THIS .nospds
+    /// instead of the default `.ignore/benchmark_results/bunny_dataset_5000.nospds`
+    /// (section-i-examples-closure-gate, artifact-overrides). Call before
+    /// `SetMesh`. With an override, a missing / unreadable / CRC-bad file makes
+    /// `SetMesh` return false (the shell exits 2, kExitMeshUnavailable) and never
+    /// falls back to the default; without one nothing changes.
+    void SetDatasetOverride(std::string path) { datasetOverride_ = std::move(path); }
+    [[nodiscard]] const std::string& DatasetOverride() const noexcept { return datasetOverride_; }
     [[nodiscard]] const std::string& ReplayDatasetPath() const noexcept {
         return replayDatasetPath_;
     }
@@ -237,6 +245,7 @@ private:
     std::size_t reconstructionsChecked_ = 0;
 
     // Replayed pre-existing dataset.
+    std::string datasetOverride_{};
     std::string replayDatasetPath_{};
     std::string replayDatasetStatus_{ "not checked"};
     bool replayDatasetLoaded_ = false;

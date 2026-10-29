@@ -46,6 +46,17 @@ public:
         const Camera3D& camera,
         const BoundingSphere& bounds);
 
+    // FROZEN CONVENTION (runtime-encoder-parity-m3) -- the 7D training feature is
+    //   [p_hat(3), q(4)],  p_hat = (position - center) / radius  (float64, then float),
+    //   q = the dataset record's unit quaternion (w, x, y, z), qw >= 0, in float64
+    //   then float. `center` / `radius` come from norm_stats.json (center = mean
+    //   camera position, radius = max |p - center|); p_hat is ONE global linear
+    //   scale, so |p_hat| ratios across shells equal the camera-distance ratios.
+    //   q follows the dataset's provenance pose_quat_convention (direction_yaw_pitch
+    //   for v1/v2 datasets; the basis quaternion for v3+). Pinned against
+    //   normalize_poses on 100 multi-distance poses to 1e-6 by
+    //   tests/neural/test_pose7_parity.cpp (fixture:
+    //   tests/neural/fixtures/pose7_parity_multidist.txt).
     /// The TRAINING-side 7D pose (runtime-encoder-parity, owner decision
     /// 2026-10-15): exactly `dataset_preprocessor.normalize_poses` --
     /// p_hat = (position - center) / radius, then the dataset's

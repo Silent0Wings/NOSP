@@ -72,3 +72,11 @@
    - Structure all C++ code under `nosp::*` namespaces:
      - `nosp::math`, `nosp::camera`, `nosp::spatial`, `nosp::neural`, `nosp::render`, `nosp::benchmark`.
    - Adhere to modern C++20 conventions: `std::span` for non-owning array views, `constexpr` math constants, standard library concepts where applicable.
+
+---
+
+## Shell Rules for Agents (Windows harness)
+- Backslashes in Bash heredocs and double-quoted strings can be halved before execution, and GNU `sed` treats the alternation escape differently than expected. Write scripts, JSON and any text containing a backslash with the file-write tool, not a heredoc or `sed`.
+- Build Windows paths with `cygpath -w` (or use forward slashes); never hand-escape them.
+- Never run a filesystem-wide `find /` (or any search outside the repository root). Search only inside the repo.
+- Full delegation rules (allow-list briefs, bounded workers, attributed `git status`): `.agents/parallel_prompt.md` 'AGENT WORKFLOW RULES'.

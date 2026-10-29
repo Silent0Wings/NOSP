@@ -226,6 +226,7 @@ c:/Users/silent/Github/NOSP-/
 │   ├── render/
 │   │   ├── FrustumExtractor.hpp        # Gribb-Hartmann 6-plane extraction
 │   │   ├── InstancedRenderer.hpp       # Raylib DrawMeshInstanced submission
+│   │   ├── PartitionGizmo.hpp          # Full gizmo: hierarchy tiers, OBBs, view-depth plane
 │   │   ├── PartitionGizmoVisualizer.hpp# Wireframe 3D bounds & plane rendering
 │   │   └── TelemetryOverlayHud.hpp     # Raylib 2D on-screen metrics HUD
 │   └── benchmark/

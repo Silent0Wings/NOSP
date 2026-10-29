@@ -32,6 +32,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 using nosp::render::example::ComputeHudLayout;
 using nosp::render::example::ExampleShell;
@@ -399,9 +400,40 @@ int main(int argc, char** argv) {
     HeadroomAuditModel model;
     HeadroomAuditView view(model);
 
+    // `--dataset PATH` / `--audit-csv PATH` belong to this example (the framework
+    // CLI rejects unknown flags, so they are consumed here, as E09's --run-dir
+    // is): audit THIS dataset against THIS nosp_headroom_audit CSV instead of the
+    // checked-in bunny files. A missing / unreadable / corrupt file exits 2.
+    std::vector<char*> forwarded;
+    forwarded.reserve(static_cast<std::size_t>(argc));
+    for (int i = 0; i < argc; ++i) {
+        const std::string_view argument = argv[i];
+        const bool isDataset = argument == "--dataset";
+        const bool isCsv = argument == "--audit-csv";
+        if (isDataset || isCsv) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "headroom_audit: %s needs a PATH\n", isDataset ? "--dataset" : "--audit-csv");
+                return ExampleShell::kExitBadCli;
+            }
+            if (isDataset) model.SetDatasetOverride(argv[++i]);
+            else model.SetAuditCsvOverride(argv[++i]);
+            continue;
+        }
+        if (argument.rfind("--dataset=", 0) == 0) {
+            model.SetDatasetOverride(std::string(argument.substr(std::string_view("--dataset=").size())));
+            continue;
+        }
+        if (argument.rfind("--audit-csv=", 0) == 0) {
+            model.SetAuditCsvOverride(std::string(argument.substr(std::string_view("--audit-csv=").size())));
+            continue;
+        }
+        forwarded.push_back(argv[i]);
+    }
+
     ExampleShellConfig config{};
     config.title = "NOSP E08 -- Headroom Audit (before training)";
     config.exampleId = "headroom_audit";
 
-    return ExampleShell::Run(argc, argv, model, view, config, &model);
+    return ExampleShell::Run(static_cast<int>(forwarded.size()), forwarded.data(), model, view,
+                             config, &model);
 }

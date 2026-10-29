@@ -21,6 +21,21 @@
 //       counts as an inference NEEDED (none runs) and the tree falls back to SAH. Also writes
 //       PREFIX_<path>_knnproto.csv and a hit/miss section in PREFIX.md. A .nospknn built for
 //       another mesh is exit 4; missing / corrupt is exit 2.
+//   nosp_runtime_replay --predictor oracle --refit-gate every-frame|fixed|radius-map [--map M.nospvrm]
+//                       [--fixed-every N] [--fixed-pos R=0.05] [--fixed-angle DEG=2.5] --out PREFIX ...
+//       plane-validity-radius-heatmap `path-test`: no model. The labeler (PlaneRetentionProbe::ScorePose)
+//       is the "inference"; the gate decides per frame whether the held plane is re-inferred (every-frame:
+//       always; fixed: past 0.05 R / 2.5 deg of the last inferred pose, or every N frames with --fixed-every;
+//       radius-map: past the stored validity radius r* / look tolerance of the last inferred pose, fixed
+//       thresholds outside the sampled band). Every frame is scored against the oracle: rho of the held
+//       plane, pass at rho >= 0.97. Also writes PREFIX_<path>_gate.csv and a per-gate table in PREFIX.md.
+//       --refit-gate defaults to every-frame; --map is required by (and only valid with) radius-map.
+//       A map built for another mesh is exit 4; missing / corrupt is exit 2.
+//   nosp_runtime_replay --predictor buckets --buckets PATH.nospbkt --out PREFIX ...
+//       cached-partition-buckets `heldout-and-paths`: no model, no inference, no build. The camera
+//       direction picks a bucket from the stored cube map (BucketPartitionCache, K = 3 hysteresis); the
+//       active prebuilt tree is the live one. Also writes PREFIX_<path>_buckets.csv (lookup, active, flipped)
+//       and a flips table in PREFIX.md. A .nospbkt for another mesh is exit 4; missing / corrupt is exit 2.
 //
 // Writes PREFIX_<path>.csv (deterministic columns), PREFIX_<path>_timing.csv and
 // PREFIX.md. No stub: a missing model or one the predictor cannot load is exit
@@ -32,10 +47,12 @@
 // or prototypes missing or corrupt, 3 usage or I/O, 4 unbound model / records that do not match
 // the bucket (slot table, mesh hash, non-whole-view) / prototypes built for another mesh.
 
+#include "nosp/neural/BucketReplay.hpp"
 #include "nosp/neural/DynamicPartitionController.hpp"
 #include "nosp/neural/GradientReplay.hpp"
 #include "nosp/neural/KnnProtoReplay.hpp"
 #include "nosp/neural/OnnxMetadata.hpp"
+#include "nosp/neural/RefitGateReplay.hpp"
 #include "nosp/neural/RuntimeReplay.hpp"
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
@@ -58,6 +75,10 @@ void Usage() {
                  "       nosp_runtime_replay --predictor gradient --records records.bin [--workload ray|cull]\n"
                  "       [--switch-k K] [--switch-margin X] --out PREFIX [--path ...] [--frames N] [--rays M] [--mesh OBJ]\n"
                  "       nosp_runtime_replay --predictor knn-proto --prototypes P.nospknn --out PREFIX [--path ...]\n"
+                 "       [--frames N] [--rays M] [--mesh OBJ]\n"
+                 "       nosp_runtime_replay --predictor oracle [--refit-gate every-frame|fixed|radius-map] [--map M.nospvrm]\n"
+                 "       [--fixed-every N] [--fixed-pos R] [--fixed-angle DEG] --out PREFIX [--path ...] [--frames N] [--rays M] [--mesh OBJ]\n"
+                 "       nosp_runtime_replay --predictor buckets --buckets PATH.nospbkt --out PREFIX [--path ...]\n"
                  "       [--frames N] [--rays M] [--mesh OBJ]\n");
 }
 
@@ -72,6 +93,9 @@ int main(int argc, char** argv) {
     std::string model, modelType = "model1", out, pathArg = "all", meshArg;
     bool baselineOnly = false, visual = false;
     std::string predictor = "model", recordsArg, workloadArg = "ray", prototypesArg;
+    std::string refitGateArg, mapArg, bucketsArg;
+    nosp::neural::RefitGateReplayOptions gateOpts;
+    bool gateOptsTouched = false;
     nosp::neural::SwitchConfig switchCfg;
     nosp::tools::ReplayVisualOptions visualOpts;
     nosp::neural::ReplayConfig base;
@@ -91,6 +115,12 @@ int main(int argc, char** argv) {
         else if (a == "--workload") { const char* v = next(); if (!v) { Usage(); return 3; } workloadArg = v; }
         else if (a == "--switch-k") { const char* v = next(); if (!v) { Usage(); return 3; } switchCfg.hysteresis.consecutiveFrameThreshold = std::uint32_t(std::strtoul(v, nullptr, 10)); }
         else if (a == "--switch-margin") { const char* v = next(); if (!v) { Usage(); return 3; } switchCfg.marginThreshold = std::strtof(v, nullptr); }
+        else if (a == "--refit-gate") { const char* v = next(); if (!v) { Usage(); return 3; } refitGateArg = v; }
+        else if (a == "--map") { const char* v = next(); if (!v) { Usage(); return 3; } mapArg = v; }
+        else if (a == "--buckets") { const char* v = next(); if (!v) { Usage(); return 3; } bucketsArg = v; }
+        else if (a == "--fixed-every") { const char* v = next(); if (!v) { Usage(); return 3; } gateOpts.fixedEveryFrames = std::uint32_t(std::strtoul(v, nullptr, 10)); gateOptsTouched = true; }
+        else if (a == "--fixed-pos") { const char* v = next(); if (!v) { Usage(); return 3; } gateOpts.fixedPositionR = std::strtof(v, nullptr); gateOptsTouched = true; }
+        else if (a == "--fixed-angle") { const char* v = next(); if (!v) { Usage(); return 3; } gateOpts.fixedAngleDeg = std::strtof(v, nullptr); gateOptsTouched = true; }
         else if (a == "--no-cache") base.useCache = false;
         else if (a == "--no-stabilizer") base.useStabilizer = false;
         else if (a == "--baseline-only") baselineOnly = true;
@@ -104,9 +134,36 @@ int main(int argc, char** argv) {
         else if (a == "--smoke-shot") { const char* v = next(); if (!v) { Usage(); return 3; } visualOpts.screenshot = v; }
         else { Usage(); return 3; }
     }
-    if (predictor != "model" && predictor != "baseline" && predictor != "gradient" && predictor != "knn-proto") {
+    if (predictor != "model" && predictor != "baseline" && predictor != "gradient" && predictor != "knn-proto" &&
+        predictor != "oracle" && predictor != "buckets") {
         Usage();
         return 3;
+    }
+    const bool oracle = predictor == "oracle";
+    const bool buckets = predictor == "buckets";
+    // The oracle / buckets modes take no model, records, prototypes or window; their own flags belong to them alone.
+    if (oracle || buckets) {
+        if (!model.empty() || baselineOnly || visual || !recordsArg.empty() || !prototypesArg.empty() ||
+            workloadArg != "ray") {
+            Usage();
+            return 3;
+        }
+    }
+    if (!oracle && (!refitGateArg.empty() || !mapArg.empty() || gateOptsTouched)) {
+        Usage();
+        return 3;
+    }
+    if (buckets ? bucketsArg.empty() : !bucketsArg.empty()) {
+        Usage();
+        return 3;
+    }
+    if (oracle) {
+        if (refitGateArg.empty()) refitGateArg = "every-frame";
+        if (!nosp::neural::ParseRefitGateKind(refitGateArg, gateOpts.gate)) {
+            Usage();
+            return 3;
+        }
+        gateOpts.mapPath = mapArg;
     }
     if (predictor == "baseline") baselineOnly = true;
     const bool gradient = predictor == "gradient";
@@ -123,7 +180,7 @@ int main(int argc, char** argv) {
         Usage();
         return 3;
     }
-    if (out.empty() || base.frames == 0 || base.rayGrid == 0 || (model.empty() && !baselineOnly && !gradient && !knnProto) ||
+    if (out.empty() || base.frames == 0 || base.rayGrid == 0 || (model.empty() && !baselineOnly && !gradient && !knnProto && !oracle && !buckets) ||
         (modelType != "model1" && modelType != "model2")) {
         Usage();
         return 3;
@@ -142,6 +199,78 @@ int main(int argc, char** argv) {
     if (!mesh.ok) {
         std::fprintf(stderr, "nosp_runtime_replay: cannot load the mesh\n");
         return 3;
+    }
+    if (oracle) {
+        const nosp::neural::RefitGateReplaySetup setup =
+            nosp::neural::PrepareRefitGateReplay(mesh.mesh.triangles, gateOpts, base.rayGrid);
+        if (setup.exitCode != 0) {
+            std::fprintf(stderr, "nosp_runtime_replay: %s\n", setup.error.c_str());
+            return setup.exitCode;
+        }
+        std::printf("oracle: %s\n", setup.summary.c_str());
+        std::vector<nosp::neural::ReplaySummary> osummaries;
+        std::vector<nosp::neural::RefitGateReplayRun> oruns;
+        for (const nosp::neural::ReplayPath p : paths) {
+            nosp::neural::ReplayConfig cfg = base;
+            cfg.path = p;
+            nosp::neural::RefitGateReplayRun run = nosp::neural::RunRefitGateReplay(mesh.mesh.triangles, cfg, setup);
+            const std::string stem = out + "_" + std::string(nosp::neural::ReplayPathName(p));
+            if (!WriteText(stem + ".csv", nosp::neural::ReplayCsv(run.rows)) ||
+                !WriteText(stem + "_timing.csv", nosp::neural::ReplayTimingCsv(run.rows)) ||
+                !WriteText(stem + "_gate.csv", nosp::neural::RefitGateReplayCsv(run))) {
+                std::fprintf(stderr, "nosp_runtime_replay: cannot write %s.csv\n", stem.c_str());
+                return 3;
+            }
+            osummaries.push_back(nosp::neural::Summarize(cfg, run.rows));
+            const auto& s = osummaries.back();
+            std::printf("%-10s frames %u  inferences %u (%.4f/frame)  switches %u  pass %.4f  fallbacks %llu  mean C/C_SAH %.5f\n",
+                        s.path.c_str(), s.frames, run.inferences, s.inferencesPerFrame, run.switches, run.passRate,
+                        static_cast<unsigned long long>(run.gateFallbacks), s.meanCostRatio);
+            oruns.push_back(std::move(run));
+        }
+        const std::string md =
+            nosp::neural::ReplaySummaryMarkdown(osummaries, "(oracle, gate " + refitGateArg + ")") +
+            nosp::neural::RefitGateReplayMarkdown(setup, osummaries, oruns);
+        if (!WriteText(out + ".md", md)) {
+            std::fprintf(stderr, "nosp_runtime_replay: cannot write %s.md\n", out.c_str());
+            return 3;
+        }
+        return 0;
+    }
+    if (buckets) {
+        const nosp::neural::BucketReplaySetup setup = nosp::neural::PrepareBucketReplay(mesh.mesh.triangles, bucketsArg);
+        if (setup.exitCode != 0) {
+            std::fprintf(stderr, "nosp_runtime_replay: %s\n", setup.error.c_str());
+            return setup.exitCode;
+        }
+        std::printf("buckets: %s\n", setup.summary.c_str());
+        std::vector<nosp::neural::ReplaySummary> bsummaries;
+        std::vector<nosp::neural::BucketReplayRun> bruns;
+        for (const nosp::neural::ReplayPath p : paths) {
+            nosp::neural::ReplayConfig cfg = base;
+            cfg.path = p;
+            nosp::neural::BucketReplayRun run = nosp::neural::RunBucketReplay(mesh.mesh.triangles, cfg, setup);
+            const std::string stem = out + "_" + std::string(nosp::neural::ReplayPathName(p));
+            if (!WriteText(stem + ".csv", nosp::neural::ReplayCsv(run.rows)) ||
+                !WriteText(stem + "_timing.csv", nosp::neural::ReplayTimingCsv(run.rows)) ||
+                !WriteText(stem + "_buckets.csv", nosp::neural::BucketReplayCsv(run))) {
+                std::fprintf(stderr, "nosp_runtime_replay: cannot write %s.csv\n", stem.c_str());
+                return 3;
+            }
+            bsummaries.push_back(nosp::neural::Summarize(cfg, run.rows));
+            const auto& s = bsummaries.back();
+            std::printf("%-10s frames %u  flips %llu (%.3f/s)  buckets used %u  held %llu  mean C/C_SAH %.5f\n",
+                        s.path.c_str(), s.frames, static_cast<unsigned long long>(run.flips), run.flipsPerSec,
+                        run.distinctBuckets, static_cast<unsigned long long>(run.heldFrames), s.meanCostRatio);
+            bruns.push_back(std::move(run));
+        }
+        const std::string md = nosp::neural::ReplaySummaryMarkdown(bsummaries, "(buckets: " + bucketsArg + ")") +
+                               nosp::neural::BucketReplayMarkdown(setup, bsummaries, bruns, bucketsArg);
+        if (!WriteText(out + ".md", md)) {
+            std::fprintf(stderr, "nosp_runtime_replay: cannot write %s.md\n", out.c_str());
+            return 3;
+        }
+        return 0;
     }
     if (knnProto) {
         const nosp::neural::KnnProtoReplaySetup setup = nosp::neural::PrepareKnnProtoReplay(mesh.mesh.triangles, prototypesArg);

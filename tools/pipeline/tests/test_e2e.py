@@ -302,6 +302,100 @@ def replay_static(man: Dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# stage 11: the section-I examples verify THIS run's artifacts
+# (backlog `section-i-examples-closure-gate`, sub-task e2e-stage-11)
+# ---------------------------------------------------------------------------
+EXAMPLES_MANIFEST = REPO / "build" / "examples" / "examples_manifest.json"
+VERIFY_OK = re.compile(r"VERIFY OK \((\d+) steps, (\d+) checks")
+EXIT_BAD_ARTIFACT = 2           # ExampleShell::kExitMeshUnavailable: an override that cannot be loaded
+
+
+def example_exe(target: str) -> Optional[Path]:
+    """The built example binary, found through the examples manifest (category folders)."""
+    if not EXAMPLES_MANIFEST.is_file():
+        return None
+    for ex in load_json(EXAMPLES_MANIFEST).get("examples", []):
+        if ex.get("target") == target:
+            p = REPO / "build" / ex["rel_path"]
+            return p if p.is_file() else None
+    return None
+
+
+def verify_example(label: str, exe_path: Optional[Path], *flags: Any) -> None:
+    if exe_path is None:
+        check(False, f"stage 11: {label} binary is not built (examples_manifest.json / build/examples)")
+        return
+    code, out = run_tool([exe_path, "--verify-all-levels", *flags])
+    m = VERIFY_OK.search(out)
+    check(code == 0 and bool(m) and int(m[1]) > 0 and int(m[2]) > 0,
+          f"stage 11: {label} --verify-all-levels on the run's artifact exits 0 "
+          f"({m.group(0) if m else 'exit ' + str(code)})", entry="section-i-examples-closure-gate")
+    if code != 0:
+        print("  --- " + label + " output tail ---\n" + "\n".join(out.splitlines()[-8:]))
+
+
+def flip(src: Path, dst: Path, index: int) -> None:
+    """Copy `src` to `dst` with exactly one byte (at `index`, negative from the end) inverted."""
+    b = bytearray(src.read_bytes())
+    b[index] ^= 0xFF
+    dst.write_bytes(bytes(b))
+
+
+def stage11_examples(tmp: Path, man: Dict[str, Any]) -> None:
+    print("stage 11: E06 / E08 / E09 verify this run's own artifacts")
+    ds, csv_p = art(man, "collect", "dataset"), art(man, "audit-headroom", "audit_csv")
+    train = art(man, "train", "run_interleaved")
+    e06 = example_exe("nosp_ex_collection_loop")
+    e08 = example_exe("nosp_ex_headroom_audit")
+    e09 = example_exe("nosp_ex_training_replay")
+    if not (ds and ds.is_file() and csv_p and csv_p.is_file() and train and train.is_dir()):
+        check(False, "stage 11: the run has its dataset, audit csv and interleaved training run")
+        return
+    # Positive: each example loads the run's artifact (an override never falls back) and walks all levels.
+    verify_example("E06 collection_loop", e06, "--dataset", ds)
+    verify_example("E08 headroom_audit", e08, "--dataset", ds, "--audit-csv", csv_p)
+    # The manifest records the resolved run directory (it holds manifest.json); an
+    # older manifest that records the strategy folder is resolved one level down.
+    run_dir = train if (Path(train) / "manifest.json").is_file() else S.run_dir_of(Path(train))
+    verify_example("E09 training_replay", e09, "--run-dir", run_dir)
+    # Negative: ONE flipped byte must turn E06 red. Two places, as a byte outside the CRC-covered payload
+    # would stay green (plan section 9): a payload byte (CRC check) and the first magic byte (format
+    # check). Exit 2 = the artifact cannot be loaded.
+    if e06 is not None:
+        for what, index in (("a payload byte", -5), ("the header magic byte", 0)):
+            bad = tmp / ("e11_tamper_%d.nospds" % (index & 0xFF))
+            flip(ds, bad, index)
+            code, out = run_tool([e06, "--verify-all-levels", "--dataset", bad])
+            check(code == EXIT_BAD_ARTIFACT and "VERIFY OK" not in out and "--dataset" in out,
+                  f"stage 11 N: E06 on a dataset with {what} flipped exits {EXIT_BAD_ARTIFACT} "
+                  f"naming the file (got {code}: {out.strip().splitlines()[0] if out.strip() else 'no output'})",
+                  entry="section-i-examples-closure-gate")
+        code, _ = run_tool([e06, "--verify-all-levels", "--dataset", tmp / "absent.nospds"])
+        check(code == EXIT_BAD_ARTIFACT, f"stage 11 N: E06 --dataset of a missing file exits {EXIT_BAD_ARTIFACT} "
+                                         f"(got {code}), no fallback to the default dataset",
+              entry="section-i-examples-closure-gate")
+    # Negative: one flipped digit in the audit csv must turn E08 red (exit 1: the invariant, or 2: unparseable).
+    if e08 is not None:
+        txt = csv_p.read_bytes()
+        # Flip a digit inside the ORACLE summary row: the trailing `cell,` rows (the
+        # fixed-cell surface) are not part of E08's comparison, so a digit there
+        # would leave E08 green on a healthy run.
+        row_at = txt.find(b"\noracle,")
+        row_end = txt.find(b"\n", row_at + 1)
+        digit = max(txt.rfind(c, row_at + 1, row_end) for c in b"0123456789")
+        check(row_at >= 0 and digit > row_at, "stage 11 N: the audit csv has an oracle row to tamper with",
+              entry="section-i-examples-closure-gate")
+        bad_csv = tmp / "e11_tamper_audit.csv"
+        b = bytearray(txt)
+        b[digit] ^= 0x01                      # a digit toggles to another digit: parses, but differs
+        bad_csv.write_bytes(bytes(b))
+        code, out = run_tool([e08, "--verify-all-levels", "--dataset", ds, "--audit-csv", bad_csv])
+        check(code in (1, EXIT_BAD_ARTIFACT) and "VERIFY OK" not in out,
+              f"stage 11 N: E08 on an audit csv with one digit flipped is red (got {code})",
+              entry="section-i-examples-closure-gate")
+
+
+# ---------------------------------------------------------------------------
 # determinism (run B, same seed, same settings)
 # ---------------------------------------------------------------------------
 def determinism(man_a: Dict[str, Any], man_b: Dict[str, Any], code_a: int, code_b: int) -> None:
@@ -517,6 +611,7 @@ def main() -> int:
         headroom(man_a)
         orbit_relaxation(man_a)
         replay_static(man_a)
+        stage11_examples(tmp, man_a)        # before neg_tamper_between_stages mutates run A
 
         print("run B (same seed, determinism)")
         t0 = time.monotonic()

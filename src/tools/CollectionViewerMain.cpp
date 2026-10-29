@@ -11,7 +11,8 @@
 // cost / SAH, left / right counts), the camera-to-object slide curve when the
 // sidecar holds view_depth camera_to_far, and a parity badge (P re-evaluates the
 // pose through the collector's own path: MATCH or the first differing field).
-// Keys: LEFT/RIGHT pose, SPACE autoplay, F family, R rays, P parity, S screenshot.
+// Keys: LEFT/RIGHT pose, SPACE autoplay, F family, R rays, P parity, S screenshot,
+// 1-9 toggle a camera-distance shell (poses coloured by shell, per-shell counts in the HUD).
 //
 // --verify-all: headless, every record (or the first N) re-evaluated; exit 0 all
 // MATCH, 1 any MISMATCH (each printed). --smoke N: draw N frames (checking parity
@@ -145,9 +146,18 @@ int main(int argc, char** argv) {
     std::vector<nosp::spatial::SplitReject> slideReasons;
     std::size_t slideReasonsFor = std::size_t(-1);
     char line[256];
+    // viewer-shells: palette + toggles are fixed arrays (no per-frame allocation).
+    constexpr std::size_t kMaxShells = 9;
+    constexpr Color kShellCol[kMaxShells] = {
+        { 230, 90, 80, 255 }, { 240, 160, 60, 255 }, { 235, 215, 80, 255 }, { 110, 200, 100, 255 }, { 70, 200, 200, 255 },
+        { 90, 150, 235, 255 }, { 150, 110, 235, 255 }, { 220, 110, 220, 255 }, { 200, 200, 210, 255 } };
+    bool shellOn[kMaxShells] = { true, true, true, true, true, true, true, true, true };
+    const std::size_t shells = model.ShellCount();
     if (smoke > 0 && !model.CheckParity(cur, err)) std::fprintf(stderr, "parity: %s\n", err.c_str());
 
     while (!WindowShouldClose()) {
+        for (std::size_t s = 0; s < std::min(shells, kMaxShells); ++s)
+            if (IsKeyPressed(KEY_ONE + int(s))) shellOn[s] = !shellOn[s];
         if (IsKeyPressed(KEY_RIGHT)) cur = (cur + 1) % model.Count();
         if (IsKeyPressed(KEY_LEFT)) cur = (cur + model.Count() - 1) % model.Count();
         if (IsKeyPressed(KEY_SPACE)) autoplay = !autoplay;
@@ -195,6 +205,10 @@ int main(int argc, char** argv) {
             nosp::render::example::DrawPlaneQuad(nosp::render::example::ToPlane3(sel.plane),
                                                  nosp::render::example::ToBox3(b),
                                                  Color{ 255, 230, 120, 60 }, Color{ 255, 230, 120, 255 });
+        }
+        for (std::size_t i = 0; i < model.Count(); ++i) { // every pose, coloured by shell; hidden shells skipped
+            const std::size_t s = model.Shell(i);
+            if (s < kMaxShells && shellOn[s]) DrawPoint3D(model.Pose(i).camera.position, kShellCol[s]);
         }
         DrawSphere(pc.position, ext * 0.025f, Color{ 255, 226, 120, 255 });
         DrawLine3D(pc.position, pc.target, Color{ 255, 226, 120, 200 });
@@ -296,7 +310,15 @@ int main(int argc, char** argv) {
                 }
             }
         }
-        DrawText("LEFT/RIGHT pose  SPACE autoplay  F family  R rays  P parity  S screenshot  ESC quit", 540, kH - 22, 14,
+        if (shells > 1) {
+            int x = 14;
+            for (std::size_t s = 0; s < std::min(shells, kMaxShells); ++s) {
+                std::snprintf(line, sizeof(line), "[%zu] %u%s", s + 1, model.ShellPoseCount(s), shellOn[s] ? "" : " off");
+                DrawText(line, x, kH - 22, 14, shellOn[s] ? kShellCol[s] : Color{ 90, 90, 100, 255 });
+                x += 100;
+            }
+        }
+        DrawText("LEFT/RIGHT pose  SPACE autoplay  F family  R rays  P parity  S screenshot  ESC quit", 700, kH - 22, 14,
                  Color{ 150, 150, 160, 255 });
         EndDrawing();
         if (IsKeyPressed(KEY_S)) {

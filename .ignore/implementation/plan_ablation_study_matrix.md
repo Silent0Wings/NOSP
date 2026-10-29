@@ -125,3 +125,36 @@ The matrix answers "which design choice produces the gains?" on axis accuracy, t
 - Stage 1: not started (plan only). Decisions in §6 pending.
 - Stage 2: not started.
 - Stage 3: not started. Run items are to be added to `.ignore/todo/todo.md` as 🔥 HIGH PRIORITY sub-entries by the owner or orchestrator; the existing `ablation-matrix-run` covers only the completed run.
+
+---
+
+## 8. Geometry ablation arms (CODE built 2026-10-29; NOT run)
+
+Covers `ray-grid-sensitivity`, `orientation-ablation`, `stabilizer-ablation`. Model-free; no `nosp_datagen`, no ONNX, no dataset.
+Files: `include/nosp/neural/AblationArms.hpp`, `src/neural/AblationArms.cpp` (picked up by the `NOSP_CORE_SOURCES` glob), `src/tools/AblationArmsMain.cpp` (tool `nosp_ablation_arms`), `tests/neural/test_ablation_arms.cpp`.
+
+What each arm measures (and does not):
+- ray-grid: relabels the SAME poses (ReplayCamera paths, every `--stride`-th frame) with `OptimalSliceEvaluator::EvaluateViewpoint` at each `--grids` M (axis family only, 153 candidates); reports exact / axis argmin agreement against the last (finest) grid, near-tie share, and cost regret of each grid's pick read from the reference grid's cost vector, with a bootstrap CI.
+- orientation: axis-aligned oracle winner vs a PCA-median plane (pose independent) vs the oracle view-depth winner, all traced on the same rays by `PlaneRetentionProbe`. `depth_oracle` is the labeler CEILING of a neural-oriented split, NOT a trained model's prediction; a trained-model arm is not wired (needs predicted depth sliders from Model 3 in a CSV).
+- stabilizer: the oracle axis winner of every frame fed through `SplitStabilizer` (default config, confidence 1.0 as `DynamicPartitionController` passes) vs rebuild-on-every-change; reports rebuilds, rebuilds/s, suppressed, axis switches, cost / C_SAH and regret vs the oracle, and the paired cost delta. `nosp_runtime_replay --model M.onnx [--no-stabilizer]` already measures the same switch with a real model (no new flag was added there).
+
+RUN commands (bunny; run when CPU is free; the ray-grid one is the expensive one: 153 BVH builds x 3 grids x poses):
+```
+nosp_ablation_arms ray-grid    --out .ignore/benchmark_results/ablation_ray_grid    --grids 16,32,64 --path all --frames 60 --stride 10
+nosp_ablation_arms orientation --out .ignore/benchmark_results/ablation_orientation --rays 32 --path all --frames 120 --stride 4
+nosp_ablation_arms stabilizer  --out .ignore/benchmark_results/ablation_stabilizer  --rays 32 --path all --frames 300 --hz 60
+```
+Each writes `PREFIX.md` (report with CI table and an unfilled conclusion line) and a deterministic `PREFIX.csv` (stabilizer: `PREFIX_<path>.csv`).
+
+CMake blocks to add (NOT applied; CMakeLists.txt / cmake/ untouched):
+```
+add_executable(nosp_ablation_arms src/tools/AblationArmsMain.cpp)
+target_link_libraries(nosp_ablation_arms PRIVATE nosp_core)
+
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_ablation_arms.cpp")
+    add_executable(nosp_ablation_arms_tests tests/neural/test_ablation_arms.cpp)
+    target_link_libraries(nosp_ablation_arms_tests PRIVATE nosp_core)
+    add_test(NAME ablation_arms COMMAND nosp_ablation_arms_tests)
+    set_tests_properties(ablation_arms PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+```

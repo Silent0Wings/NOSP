@@ -4,6 +4,15 @@
 //
 //   nosp_bucket_select --dataset X.nospds --out DIR [--retention 0.9]
 //                      [--heldout-every 5] [--buckets n] [--max-buckets 32]
+//                      [--write-buckets PATH.nospbkt [--mesh OBJ]]
+//
+// --write-buckets also writes the chosen buckets as a runtime `.nospbkt`
+// (BucketPartitionCache::Save: bucket planes + the 6x64x64 cube map, CRC-32). The planes are
+// built on the bounds of --mesh (default: the bunny), which must be the mesh the dataset was
+// labelled on; the cube map is labelled from the SELECTION poses only (held-out poses are
+// left out so `nosp_runtime_replay --predictor buckets` can be judged on them), each pose
+// carrying its assigned slot; poses with no slot are skipped. The look centre is the mesh
+// bounds centre. `nosp_runtime_replay --predictor buckets --buckets PATH.nospbkt` replays it.
 //
 // Reads a collected .nospds (DatasetFile), builds the pose x axis-candidate
 // retention matrix (no ray is traced), and writes into DIR:
@@ -19,7 +28,11 @@
 //
 // Exit codes: 0 ok, 1 usage, 2 input/output failure.
 
+#include "nosp/neural/ValidityRadiusMap.hpp" // ComputeMeshHash
+#include "nosp/render/MeshAsset.hpp"
+#include "nosp/spatial/BucketPartitionCache.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
+#include "nosp/spatial/OptimalSliceEvaluator.hpp"
 #include "nosp/spatial/RetentionMatrix.hpp"
 
 #include <cmath>
@@ -42,6 +55,8 @@ namespace {
 struct Args {
     std::string datasetPath;
     std::string outDir;
+    std::string writeBuckets;       ///< --write-buckets PATH.nospbkt ("" = none)
+    std::string meshPath;           ///< --mesh OBJ for --write-buckets ("" = bunny)
     float retention = 0.90f;
     std::uint32_t heldoutEvery = 5;
     std::uint32_t buckets = 0;      ///< 0 = use the knee
@@ -52,12 +67,15 @@ void Usage() {
     std::fprintf(stderr,
                  "usage: nosp_bucket_select --dataset X.nospds --out DIR [--retention 0.9]\n"
                  "                          [--heldout-every 5] [--buckets n] [--max-buckets 32]\n"
+                 "                          [--write-buckets PATH.nospbkt [--mesh OBJ]]\n"
                  "  --dataset X.nospds   collected dataset (required)\n"
                  "  --out DIR            output directory (required)\n"
                  "  --retention R        gain-retention threshold in (0, 1] (default 0.9)\n"
                  "  --heldout-every K    hold out poses with index %% K == 0; 0 disables; K >= 2 (default 5)\n"
                  "  --buckets n          override the suggested n (1..max-buckets)\n"
-                 "  --max-buckets N      largest n in the coverage curve (default 32, <= 255)\n");
+                 "  --max-buckets N      largest n in the coverage curve (default 32, <= 255)\n"
+                 "  --write-buckets P    also write the chosen buckets as a runtime .nospbkt\n"
+                 "  --mesh OBJ           mesh the dataset was labelled on, for --write-buckets (default: bunny)\n");
 }
 
 bool ParseArgs(int argc, char** argv, Args& out) {
@@ -90,6 +108,14 @@ bool ParseArgs(int argc, char** argv, Args& out) {
             const char* v = next("--buckets");
             if (!v) return false;
             out.buckets = static_cast<std::uint32_t>(std::strtoul(v, nullptr, 10));
+        } else if (flag == "--write-buckets") {
+            const char* v = next("--write-buckets");
+            if (!v) return false;
+            out.writeBuckets = v;
+        } else if (flag == "--mesh") {
+            const char* v = next("--mesh");
+            if (!v) return false;
+            out.meshPath = v;
         } else if (flag == "--max-buckets") {
             const char* v = next("--max-buckets");
             if (!v) return false;
@@ -100,6 +126,10 @@ bool ParseArgs(int argc, char** argv, Args& out) {
         }
     }
     if (out.datasetPath.empty() || out.outDir.empty()) return false;
+    if (!out.meshPath.empty() && out.writeBuckets.empty()) {
+        std::fprintf(stderr, "--mesh only applies with --write-buckets\n");
+        return false;
+    }
     if (!(out.retention > 0.0f && out.retention <= 1.0f)) {
         std::fprintf(stderr, "--retention must be in (0, 1]\n");
         return false;
@@ -344,6 +374,44 @@ int Run(const Args& args) {
             std::fprintf(stderr, "nosp_bucket_select: cannot write suggestion.json\n");
             return 2;
         }
+    }
+
+    // --write-buckets: the chosen planes + a cube map labelled from the selection poses.
+    if (!args.writeBuckets.empty()) {
+        const nosp::render::MeshLoadResult mesh =
+            args.meshPath.empty() ? nosp::render::LoadBunnyMesh() : nosp::render::LoadObjMesh(args.meshPath);
+        if (!mesh.ok) {
+            std::fprintf(stderr, "nosp_bucket_select: --write-buckets cannot load the mesh\n");
+            return 2;
+        }
+        const std::span<const Triangle> tris(mesh.mesh.triangles);
+        const BoundingBox bounds = OptimalSliceEvaluator::ComputeSceneBounds(tris);
+        std::vector<SplitPlane> planes;
+        planes.reserve(n);
+        for (std::uint32_t k = 0; k < n; ++k) planes.push_back(AxisCandidatePlane(selection.buckets[k], bounds));
+        std::vector<Vector3> labelPos;
+        std::vector<std::uint8_t> labelBucket;
+        for (std::uint32_t p = 0; p < pCount; ++p) {
+            if (heldMask[p] != 0u || selection.assignment[p] == kNoBucket) continue;
+            labelPos.push_back(Vector3{ records[p].pose.posX, records[p].pose.posY, records[p].pose.posZ });
+            labelBucket.push_back(static_cast<std::uint8_t>(selection.assignment[p]));
+        }
+        if (labelPos.empty()) {
+            std::fprintf(stderr, "nosp_bucket_select: --write-buckets: no selection pose has a bucket\n");
+            return 2;
+        }
+        const Vector3 center{ (bounds.min.x + bounds.max.x) * 0.5f, (bounds.min.y + bounds.max.y) * 0.5f,
+                              (bounds.min.z + bounds.max.z) * 0.5f };
+        try {
+            const BucketPartitionCache cache = BucketPartitionCache::Build(tris, planes, labelPos, labelBucket, center);
+            const fs::path target(args.writeBuckets);
+            if (target.has_parent_path()) fs::create_directories(target.parent_path());
+            cache.Save(target, nosp::neural::ComputeMeshHash(tris), header.payloadCrc32);
+        } catch (const std::exception& e) {
+            std::fprintf(stderr, "nosp_bucket_select: --write-buckets: %s\n", e.what());
+            return 2;
+        }
+        std::printf("  wrote %s (%u buckets, %zu cube-map labels)\n", args.writeBuckets.c_str(), n, labelPos.size());
     }
 
     std::printf("nosp_bucket_select: %u poses (%u held out), %u axis candidates\n", pCount, heldCount,

@@ -92,6 +92,7 @@ PartitionerBucket PartitionerBucket::Build(std::span<const Triangle> domainTris,
 
         CountedTree tree;
         inputs.bucketSize = (spec.bucketSize == 0) ? cfg.bucketSize : spec.bucketSize;
+        inputs.maxDepth = (spec.maxDepth == 0) ? cfg.maxDepth : spec.maxDepth;
 
         const auto t0 = std::chrono::steady_clock::now();
         ExportResult result = BuildCountedEntrant(spec.entrantId, inputs, tree);

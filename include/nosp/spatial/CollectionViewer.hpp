@@ -49,6 +49,16 @@ enum class ViewerParity : std::uint8_t { Unchecked, Match, Mismatch };
 /// (for view_depth: camera side empty), "far side empty", "under the guard".
 [[nodiscard]] const char* CandidateReasonLabel(SplitReject r, bool viewDepth) noexcept;
 
+/// Shell index of every pose (viewer-shells). `radii` = each pose's camera
+/// distance; `scales` = the provenance radius_scales_csv (in units of the
+/// auto-fit radius unless `absolute`). The auto-fit radius is recovered as
+/// min(radii) / min(scales) (1 when `absolute`), then each pose takes the index
+/// (position in `scales`) of the scale whose radius is nearest. Fewer than two
+/// scales (fixed / log-uniform mode) puts every pose in shell 0. Writes `out`;
+/// called once at load, never per frame.
+void AssignShells(std::span<const float> radii, std::span<const float> scales, bool absolute,
+                  std::vector<std::uint16_t>& out);
+
 /// Ranking of a pose's family bests (split-gallery-viewer): valid tiles by
 /// ascending cost, equal costs keep their slot order (stable), tiles without a
 /// finite candidate last. Returns slot indices.
@@ -71,6 +81,12 @@ public:
     /// is bestAxis and whose evaluator-grid t (GenerateCandidateGrid) equals
     /// bestT bit for bit (-1 when none does).
     [[nodiscard]] int LabelerAxisIndex(std::size_t i) const;
+
+    /// viewer-shells: the shell of pose i (index into radius_scales_csv; 0 for
+    /// fixed / log-uniform datasets), computed once in Load.
+    [[nodiscard]] std::uint16_t Shell(std::size_t i) const { return shell_[i]; }
+    [[nodiscard]] std::size_t ShellCount() const noexcept { return shellCounts_.size(); }
+    [[nodiscard]] std::uint32_t ShellPoseCount(std::size_t s) const { return shellCounts_[s]; }
 
     /// Axis family first, then every sidecar family in sidecar order.
     [[nodiscard]] std::vector<ViewerFamilyBest> FamilyBests(std::size_t i) const;
@@ -152,6 +168,8 @@ private:
     PoseEvalScratch scratch_;
     SahRoot sahRoot_;
     std::vector<HierarchicalLabel> hierLabels_;
+    std::vector<std::uint16_t> shell_;       ///< per pose, set in Load
+    std::vector<std::uint32_t> shellCounts_; ///< poses per shell, set in Load
 };
 
 } // namespace nosp::spatial

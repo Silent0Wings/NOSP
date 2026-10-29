@@ -1,6 +1,7 @@
 #include "nosp/neural/StructureSwitchController.hpp"
 
 #include "nosp/math/Crc32.hpp"
+#include "nosp/spatial/GradientRecordsV2.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -169,20 +170,41 @@ bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
         error = recordsFile.string() + ": bad magic";
         return false;
     }
-    if (header.version != 1) {
+    if (header.version != 1 && header.version != spatial::records::kVersionPairs) {
         error = recordsFile.string() + ": unsupported records version " + std::to_string(header.version);
         return false;
     }
+    // Version 2 (pair slots, see GradientRecordsV2.hpp): a larger header and two
+    // extra u8 tables per pose. The first 120 header bytes are shared with v1.
+    const bool pairs = (header.version == spatial::records::kVersionPairs);
+    spatial::records::RecordHeaderV2 h2{};
+    std::size_t headerBytes = sizeof(RecordHeaderDisk);
+    std::size_t entrantCount = 0;
+    if (pairs) {
+        headerBytes = sizeof(spatial::records::RecordHeaderV2);
+        if (bytes.size() < headerBytes + sizeof(stored)) {
+            error = recordsFile.string() + " is too small to be a v2 record stream";
+            return false;
+        }
+        std::memcpy(&h2, bytes.data(), sizeof(h2));
+        entrantCount = h2.entrantCount;
+        if (entrantCount == 0 || entrantCount > spatial::records::kMaxEntrants) {
+            error = recordsFile.string() + ": v2 entrant count is zero or exceeds the layout limits";
+            return false;
+        }
+    }
+    const std::size_t slotLimit = pairs ? spatial::records::kMaxPairSlots : kMaxSlots;
     if (header.cellCount == 0 || header.slotCount == 0 || header.levelCount == 0 ||
-        header.slotCount > kMaxSlots || header.levelCount > kMaxLevels) {
+        header.slotCount > slotLimit || header.levelCount > kMaxLevels) {
         error = recordsFile.string() + ": header counts are zero or exceed the layout limits";
         return false;
     }
     const std::size_t perPose = sizeof(PoseRecordDisk) +
                                 static_cast<std::size_t>(header.cellCount) * header.slotCount * sizeof(CellCountsDisk) +
                                 static_cast<std::size_t>(header.cellCount) * sizeof(CellCountsDisk) +
-                                2u * static_cast<std::size_t>(header.cellCount) * sizeof(CellLabelDisk);
-    const std::size_t payload = bytes.size() - sizeof(stored) - sizeof(RecordHeaderDisk);
+                                2u * static_cast<std::size_t>(header.cellCount) * sizeof(CellLabelDisk) +
+                                (pairs ? 2u * static_cast<std::size_t>(header.cellCount) * entrantCount : 0u);
+    const std::size_t payload = bytes.size() - sizeof(stored) - headerBytes;
     // Compare by division: `perPose * poseCount` can wrap for a crafted header
     // (cellCount near 2^32) and land on `payload`, which the memcpy below trusts.
     if (perPose == 0 || payload % perPose != 0 || payload / perPose != header.poseCount) {
@@ -191,7 +213,7 @@ bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
     }
 
     // Pass 1: rig centre = mean look target. Pass 2: rows.
-    const unsigned char* base = bytes.data() + sizeof(RecordHeaderDisk);
+    const unsigned char* base = bytes.data() + headerBytes;
     Vector3 center{ 0.0f, 0.0f, 0.0f };
     for (std::uint32_t p = 0; p < header.poseCount; ++p) {
         PoseRecordDisk pose{};
@@ -213,6 +235,9 @@ bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
             (static_cast<std::size_t>(header.cellCount) * header.slotCount + header.cellCount) * sizeof(CellCountsDisk);
         const std::size_t workloadOffset =
             (workload == spatial::GradientWorkload::RayTraversal ? 0u : header.cellCount * sizeof(CellLabelDisk));
+        std::vector<std::uint8_t> bestRungs;
+        const std::size_t bestOffset = labelsOffset + 2u * header.cellCount * sizeof(CellLabelDisk) +
+            (workload == spatial::GradientWorkload::RayTraversal ? 0u : header.cellCount * entrantCount);
         for (std::uint32_t p = 0; p < header.poseCount; ++p) {
             const unsigned char* rec = base + perPose * p;
             PoseRecordDisk pose{};
@@ -221,6 +246,10 @@ bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
                 CellLabelDisk label{};
                 std::memcpy(&label, rec + labelsOffset + workloadOffset + c * sizeof(CellLabelDisk), sizeof(label));
                 winners[c] = label.winner;
+            }
+            if (pairs) {
+                const std::size_t n = static_cast<std::size_t>(header.cellCount) * entrantCount;
+                bestRungs.insert(bestRungs.end(), rec + bestOffset, rec + bestOffset + n);
             }
             table.AddPose(pose.depthLevel, Vector3{ pose.posX, pose.posY, pose.posZ }, winners);
         }
@@ -238,10 +267,27 @@ bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
         info.meshHash = header.meshHash;
         for (std::uint32_t l = 0; l < header.levelCount; ++l) info.radiusScales.push_back(header.radiusScales[l]);
         for (std::uint32_t s = 0; s < header.slotCount; ++s) {
+            const char* label = pairs ? h2.slotLabels[s] : header.slotLabels[s];
+            const std::size_t cap = pairs ? sizeof(h2.slotLabels[s]) : sizeof(header.slotLabels[s]);
             std::size_t len = 0;
-            while (len < sizeof(header.slotLabels[s]) && header.slotLabels[s][len] != '\0') ++len;
-            info.slotLabels.emplace_back(header.slotLabels[s], len);
-            info.slotEntrantIds.push_back(header.slotEntrantIds[s]);
+            while (len < cap && label[len] != '\0') ++len;
+            info.slotLabels.emplace_back(label, len);
+            info.slotEntrantIds.push_back(pairs ? h2.slotEntrantIds[s] : header.slotEntrantIds[s]);
+            info.slotRungs.push_back(pairs ? h2.slotRung[s] : std::uint16_t{ 0 });
+            info.slotRequested.push_back(pairs ? h2.slotRequested[s] : std::uint16_t{ 0 });
+            info.slotEffectiveDepth.push_back(pairs ? h2.slotEffectiveDepth[s] : std::uint16_t{ 0 });
+            info.slotIsDefaultRung.push_back(
+                pairs ? static_cast<std::uint8_t>((h2.slotFlags[s] & spatial::records::kSlotFlagDefaultRung) != 0)
+                      : std::uint8_t{ 1 });
+            info.slotMemoryBytes.push_back(pairs ? h2.slotMemoryBytes[s] : std::uint64_t{ 0 });
+        }
+        if (pairs) {
+            for (std::size_t e = 0; e < entrantCount; ++e) {
+                info.entrantIds.push_back(h2.entrantIds[e]);
+                info.entrantDefaultRung.push_back(h2.entrantDefaultRung[e]);
+                info.entrantRungCount.push_back(h2.entrantRungCount[e]);
+            }
+            info.bestRungPerEntrant = std::move(bestRungs);
         }
         out = std::move(table);
         infoOut = std::move(info);

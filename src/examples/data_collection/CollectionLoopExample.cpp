@@ -27,7 +27,9 @@
 #include <cstddef>
 #include <cstdio>
 #include <span>
+#include <string>
 #include <string_view>
+#include <vector>
 
 using nosp::render::example::Box3;
 using nosp::render::example::BuildTriangleModel;
@@ -408,9 +410,32 @@ int main(int argc, char** argv) {
     CollectionLoopModel model;
     CollectionLoopView view(model);
 
+    // `--dataset PATH` belongs to this example (the framework CLI rejects unknown
+    // flags, so it is consumed here, as E09's --run-dir is): replay THIS .nospds
+    // instead of the default. A missing / unreadable / CRC-bad file exits 2.
+    std::vector<char*> forwarded;
+    forwarded.reserve(static_cast<std::size_t>(argc));
+    for (int i = 0; i < argc; ++i) {
+        const std::string_view argument = argv[i];
+        if (argument == "--dataset") {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "collection_loop: --dataset needs a PATH\n");
+                return ExampleShell::kExitBadCli;
+            }
+            model.SetDatasetOverride(argv[++i]);
+            continue;
+        }
+        if (argument.rfind("--dataset=", 0) == 0) {
+            model.SetDatasetOverride(std::string(argument.substr(std::string_view("--dataset=").size())));
+            continue;
+        }
+        forwarded.push_back(argv[i]);
+    }
+
     ExampleShellConfig config{};
     config.title = "NOSP E06 -- Writing the Training Dataset, One Camera at a Time";
     config.exampleId = "collection_loop";
 
-    return ExampleShell::Run(argc, argv, model, view, config, &model);
+    return ExampleShell::Run(static_cast<int>(forwarded.size()), forwarded.data(), model, view,
+                             config, &model);
 }

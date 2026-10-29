@@ -185,6 +185,33 @@ if(TARGET nosp_example_framework
             FIXTURES_SETUP e09_bound_run
             TIMEOUT 900
             LABELS "fixture;examples")
+
+        # section-i artifact-overrides: E08 --dataset / --audit-csv on the 40-view
+        # fixture (its audit CSV is made here; exit 5 = NOTHING TO LEARN is fine).
+        if(TARGET nosp_headroom_audit AND TARGET nosp_ex_headroom_audit)
+            add_test(NAME e08_override_audit_fixture
+                COMMAND nosp_headroom_audit --dataset "${_nosp_e09_fixture_dir}/bunny_fixture.nospds"
+                        --out "${_nosp_e09_fixture_dir}/bunny_fixture_audit"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(e08_override_audit_fixture PROPERTIES
+                FIXTURES_REQUIRED e09_bound_run FIXTURES_SETUP e08_override_csv
+                PASS_REGULAR_EXPRESSION "report: " TIMEOUT 300 LABELS "fixture;examples")
+            add_test(NAME verify_nosp_ex_headroom_audit_override
+                COMMAND nosp_ex_headroom_audit --verify-all-levels
+                        --dataset "${_nosp_e09_fixture_dir}/bunny_fixture.nospds"
+                        --audit-csv "${_nosp_e09_fixture_dir}/bunny_fixture_audit.csv"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(verify_nosp_ex_headroom_audit_override PROPERTIES
+                FIXTURES_REQUIRED "e09_bound_run;e08_override_csv" PASS_REGULAR_EXPRESSION "VERIFY OK"
+                TIMEOUT 900 LABELS "verify;examples")
+            add_test(NAME e08_override_missing_no_fallback
+                COMMAND nosp_ex_headroom_audit --verify-all-levels
+                        --dataset "${CMAKE_BINARY_DIR}/fixtures/e09/absent.nospds"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(e08_override_missing_no_fallback PROPERTIES
+                PASS_REGULAR_EXPRESSION "no fallback to the default dataset" FAIL_REGULAR_EXPRESSION "VERIFY OK"
+                LABELS "verify;examples")
+        endif()
     endif()
 
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/examples/training_evaluation/TrainingReplayExample.cpp")

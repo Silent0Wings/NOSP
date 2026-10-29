@@ -135,6 +135,19 @@ public:
     bool SetMesh(nosp::render::MeshData&& mesh, std::string_view resolvedPath) override;
     void SetSeed(std::uint64_t seed) override;
 
+    // --- artifact overrides (section-i-examples-closure-gate) ---------------
+    /// `--dataset PATH`: audit THIS .nospds as the canonical dataset instead of
+    /// the default bunny_dataset_5000 (it also beats NOSP_E08_DATASET). Call
+    /// before `SetMesh`. With an override, a missing / unreadable / CRC-bad file
+    /// makes `SetMesh` return false (the shell exits 2) and never falls back.
+    void SetDatasetOverride(std::string path) { datasetOverride_ = std::move(path); }
+    /// `--audit-csv PATH`: compare the audit against THIS nosp_headroom_audit CSV
+    /// instead of `kCanonicalReferenceCsv`. A missing / malformed file exits 2.
+    /// (A well-formed CSV that disagrees with the audit is a red invariant, exit 1.)
+    void SetAuditCsvOverride(std::string path) { auditCsvOverride_ = std::move(path); }
+    [[nodiscard]] const std::string& DatasetOverride() const noexcept { return datasetOverride_; }
+    [[nodiscard]] const std::string& AuditCsvOverride() const noexcept { return auditCsvOverride_; }
+
     // --- ground truth accessors -------------------------------------------
     [[nodiscard]] bool DataLoaded() const noexcept { return dataLoaded_; }
     [[nodiscard]] const std::string& DatasetPath() const noexcept { return datasetPath_; }
@@ -243,6 +256,8 @@ private:
 
     std::string meshFile_{};
     std::uint64_t seed_ = 0;
+    std::string datasetOverride_{};
+    std::string auditCsvOverride_{};
 
     bool dataLoaded_ = false;
     std::string datasetPath_{};
