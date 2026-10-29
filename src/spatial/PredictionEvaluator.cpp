@@ -277,6 +277,9 @@ bool RegenerateCollectorPoses(const DatasetProvenance& prov, std::vector<camera:
         p.elevMinDeg = prov.orbitElevMinDeg;
         p.elevMaxDeg = prov.orbitElevMaxDeg;
         p.radiusAbsolute = prov.radiusAbsolute;
+        p.rollDeg = prov.orbitRollDeg; // v1/v2 sidecars read as 0 (orbit-target-fov-roll-sweeps)
+        p.targetOffsetFrac = prov.orbitTargetOffsetFrac;
+        p.targetBearingDeg = prov.orbitTargetBearingDeg;
         if (prov.radiusMode == "fixed") {
             p.radiusMode = camera::RadiusMode::Fixed;
         } else if (prov.radiusMode == "shells") {

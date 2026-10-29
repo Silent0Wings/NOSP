@@ -258,6 +258,9 @@ class LomoFoldMetrics(NamedTuple):
     sah_ratio: float
     regression_pct: float
     mean_cost_reduction_pct: float
+    # Views dropped because the looked-up candidate cost (or sah/opt cost) was not
+    # finite. They are in none of the sums above; num_views counts SCORED views only.
+    skipped_nonfinite: int = 0
 
 
 def evaluate_lomo_fold(
@@ -267,6 +270,8 @@ def evaluate_lomo_fold(
     """
     Evaluate trained model on the unseen held-out mesh bundle.
     Looks up exact candidate costs in costVector matching C++ HeadroomEvaluator.
+    A view whose looked-up candidate cost, sahCost or bestCost is NaN/inf is skipped
+    (not scored as 0, not clamped) and counted in ``skipped_nonfinite``.
     """
     model.eval()
     x_tensor = torch.from_numpy(held_out_bundle.features).float()
@@ -284,6 +289,7 @@ def evaluate_lomo_fold(
     regression_count = 0
     etas: List[float] = []
     view_details = []
+    skipped_nonfinite = 0
 
     for i in range(num_views):
         ax = int(np.clip(pred_axes[i], 0, 2))
@@ -294,6 +300,15 @@ def evaluate_lomo_fold(
         pred_cost = float(held_out_bundle.cost_vectors[i, cand_idx])
         sah = float(held_out_bundle.sah_cost[i])
         opt = float(held_out_bundle.best_cost[i])
+
+        if not (math.isfinite(pred_cost) and math.isfinite(sah) and math.isfinite(opt)):
+            skipped_nonfinite += 1
+            view_details.append({
+                "viewId": int(held_out_bundle.viewpoint_ids[i]),
+                "pred_axis": ax, "pred_offset": off, "pred_cost": pred_cost,
+                "opt_cost": opt, "sah_cost": sah, "eta": float("nan"), "skipped_nonfinite": 1,
+            })
+            continue
 
         headroom = sah - opt
         if headroom > 1e-6:
@@ -321,19 +336,23 @@ def evaluate_lomo_fold(
             "opt_cost": opt,
             "sah_cost": sah,
             "eta": eta,
+            "skipped_nonfinite": 0,
         })
 
+    scored_views = num_views - skipped_nonfinite
+    if skipped_nonfinite:
+        print(f"    WARNING: {skipped_nonfinite}/{num_views} views skipped: non-finite candidate/SAH/opt cost")
     eta_pooled = (d_pred / d_opt) if d_opt > 1e-9 else 0.0
     cost_ratio = (sum_pred / sum_opt) if sum_opt > 1e-9 else 1.0
     sah_ratio = (sum_pred / sum_sah) if sum_sah > 1e-9 else 1.0
     mean_eta = float(np.mean(etas)) if etas else 0.0
     median_eta = float(np.median(etas)) if etas else 0.0
-    regression_pct = (regression_count / float(max(num_views, 1))) * 100.0
+    regression_pct = (regression_count / float(max(scored_views, 1))) * 100.0
     mean_cost_reduction_pct = ((sum_sah - sum_pred) / max(sum_sah, 1e-6)) * 100.0
 
     metrics = LomoFoldMetrics(
         held_out_mesh=held_out_bundle.mesh_name,
-        num_views=num_views,
+        num_views=scored_views,
         eta_pooled=eta_pooled,
         mean_eta=mean_eta,
         median_eta=median_eta,
@@ -341,6 +360,7 @@ def evaluate_lomo_fold(
         sah_ratio=sah_ratio,
         regression_pct=regression_pct,
         mean_cost_reduction_pct=mean_cost_reduction_pct,
+        skipped_nonfinite=skipped_nonfinite,
     )
 
     return metrics, view_details
@@ -411,6 +431,7 @@ def run_leave_one_mesh_out(
         "mean_lomo_cost_ratio": float(np.mean([m.cost_ratio for m in fold_metrics])),
         "mean_lomo_sah_ratio": float(np.mean([m.sah_ratio for m in fold_metrics])),
         "mean_lomo_regression_pct": float(np.mean([m.regression_pct for m in fold_metrics])),
+        "total_skipped_nonfinite": int(sum(m.skipped_nonfinite for m in fold_metrics)),
     }
 
     return fold_metrics, summary

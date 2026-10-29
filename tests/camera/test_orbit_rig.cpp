@@ -746,6 +746,140 @@ void MeasureRelaxSeedStability() {
     }
 }
 
+
+// --- orbit-target-fov-roll-sweeps (plan sections 2.1, 5) ---------------------
+
+std::uint64_t FnvBytes(std::uint64_t h, const void* p, std::size_t n) {
+    const unsigned char* b = static_cast<const unsigned char*>(p);
+    for (std::size_t i = 0; i < n; ++i) { h ^= b[i]; h *= 1099511628211ull; }
+    return h;
+}
+std::uint64_t FnvFloat(std::uint64_t h, float v) { return FnvBytes(h, &v, sizeof v); }
+std::uint64_t FnvVec(std::uint64_t h, Vector3 v) { return FnvFloat(FnvFloat(FnvFloat(h, v.x), v.y), v.z); }
+
+/// FNV-1a over every field of every pose (field by field: no padding bytes).
+std::uint64_t HashPoses(const std::vector<OrbitPose>& poses) {
+    std::uint64_t h = 14695981039346656037ull;
+    for (const OrbitPose& p : poses) {
+        const std::int32_t idx = p.index;
+        h = FnvBytes(h, &idx, sizeof idx);
+        h = FnvVec(h, p.position); h = FnvVec(h, p.target); h = FnvVec(h, p.up);
+        h = FnvFloat(h, p.azimuthDeg); h = FnvFloat(h, p.elevationDeg); h = FnvFloat(h, p.radius);
+        h = FnvVec(h, p.camera.position); h = FnvVec(h, p.camera.target); h = FnvVec(h, p.camera.up);
+        h = FnvFloat(h, p.camera.fovy);
+        const std::int32_t pr = p.camera.projection;
+        h = FnvBytes(h, &pr, sizeof pr);
+    }
+    return h;
+}
+
+// HTP D: the new roll / pan fields at their defaults reproduce the PRE-CHANGE
+// generator byte for byte. Goldens were captured from the generator at commit
+// eb6a25a (before roll/pan existed) on the Stanford Bunny bounds, then compared
+// with the post-change generator; row order = n {16,256} x mode {fixed, shells
+// 0.4/1/4, log-uniform 0.4..8} x up {Y, Z}.
+void TestDefaultsBitIdenticalAfterRollPanFields() {
+    const BoundingBox b{ { -0.0943804234f, 0.0333098993f, -0.0616791695f },
+                         { 0.0607788004f, 0.186996013f, 0.0587146394f } };
+    const std::uint64_t golden[12] = {
+        0x5470f5d65185b85full, 0x72771005c34510bfull, 0xfc05d007272c6773ull, 0x68b7a36d79683eabull,
+        0xd9d47756ee8fbb72ull, 0xeef1469a5eb4931eull, 0xcf1290453b450f1bull, 0x0e7c284d898fb407ull,
+        0x12adc0d14ffcf0e3ull, 0x049431340f496307ull, 0xd5d980a1484786deull, 0x4f22c4856de9190aull };
+    int row = 0;
+    for (int n : { 16, 256 }) {
+        for (int mode = 0; mode < 3; ++mode) {
+            for (int zup = 0; zup < 2; ++zup) {
+                OrbitParams p;
+                p.count = n;
+                p.yUp = (zup == 0);
+                if (mode == 1) { p.radiusMode = nosp::camera::RadiusMode::Shells; p.radiusScales = { 0.4f, 1.0f, 4.0f }; }
+                if (mode == 2) { p.radiusMode = nosp::camera::RadiusMode::LogUniform; p.radiusMin = 0.4f; p.radiusMax = 8.0f; }
+                const auto poses = OrbitRig::Generate(b, p);
+                CHECK(!poses.empty());
+                CHECK(HashPoses(poses) == golden[row]);
+                for (const OrbitPose& q : poses) {
+                    CHECK(q.rollDeg == 0.0f && q.targetOffsetFrac == 0.0f && q.targetBearingDeg == 0.0f);
+                }
+                ++row;
+            }
+        }
+    }
+}
+
+/// Signed angle (deg) of v about unit axis a, measured from u0 (both perpendicular to a).
+double SignedAngleDeg(Vector3 u0, Vector3 v, Vector3 a) {
+    const double cx = double(u0.y) * v.z - double(u0.z) * v.y;
+    const double cy = double(u0.z) * v.x - double(u0.x) * v.z;
+    const double cz = double(u0.x) * v.y - double(u0.y) * v.x;
+    const double s = cx * a.x + cy * a.y + cz * a.z;
+    const double c = double(u0.x) * v.x + double(u0.y) * v.y + double(u0.z) * v.z;
+    return std::atan2(s, c) * 180.0 / kPi;
+}
+
+// HTP U: roll rotates `up` about the forward axis by exactly rho.
+void TestRollRotatesUpAboutForward() {
+    OrbitParams base;
+    base.count = 64;
+    const auto ref = OrbitRig::Generate(UnitBounds(), base);
+    for (float rho : { -180.0f, -90.0f, -45.0f, 0.0f, 30.0f, 90.0f, 180.0f }) {
+        OrbitParams p = base;
+        p.rollDeg = rho;
+        const auto poses = OrbitRig::Generate(UnitBounds(), p);
+        CHECK(poses.size() == ref.size());
+        for (std::size_t i = 0; i < poses.size() && i < ref.size(); ++i) {
+            if (std::abs(double(ref[i].elevationDeg)) >= 85.0) continue;
+            if (rho == 0.0f) {
+                // rho = 0 with no pan is the legacy path: up stays the (non-perpendicular) world up, bit for bit.
+                CHECK(std::memcmp(&poses[i].up, &ref[i].up, sizeof(Vector3)) == 0);
+                continue;
+            }
+            const Vector3 d = VecSub(poses[i].target, poses[i].position);
+            const float l = VecLen(d);
+            const Vector3 f{ d.x / l, d.y / l, d.z / l };
+            CHECK_NEAR(Dot(poses[i].up, f), 0.0, 1e-6);
+            CHECK_NEAR(VecLen(poses[i].up), 1.0, 1e-6);
+            // Orthogonalised base up (the unrolled pose's up is the world up, not perpendicular to f).
+            Vector3 u0 = ref[i].up;
+            const float k = Dot(u0, f);
+            u0 = { u0.x - k * f.x, u0.y - k * f.y, u0.z - k * f.z };
+            const float l0 = VecLen(u0);
+            u0 = { u0.x / l0, u0.y / l0, u0.z / l0 };
+            const double ang = SignedAngleDeg(u0, poses[i].up, f);
+            const double diff = std::fmod(ang - double(rho) + 540.0, 360.0) - 180.0; // +-180 are the same roll
+            CHECK(std::abs(diff) < 1e-3);
+            CHECK(poses[i].rollDeg == rho);
+        }
+    }
+}
+
+// HTP U: the pan target lies at delta*R_bs from the centre, in the image plane.
+void TestTargetPanGeometry() {
+    const BoundingBox b = UnitBounds();
+    const double rbs = 0.5 * std::sqrt(2.0 * 2.0 + 1.0 * 1.0 + 3.0 * 3.0);
+    const Vector3 c{ 0.0f, 0.0f, 0.0f };
+    OrbitParams base;
+    base.count = 32;
+    const auto ref = OrbitRig::Generate(b, base);
+    for (float delta : { 0.25f, 0.5f, 1.0f }) {
+        for (int k = 0; k < 8; ++k) {
+            OrbitParams p = base;
+            p.targetOffsetFrac = delta;
+            p.targetBearingDeg = 45.0f * float(k);
+            const auto poses = OrbitRig::Generate(b, p);
+            CHECK(poses.size() == ref.size());
+            for (std::size_t i = 0; i < poses.size() && i < ref.size(); ++i) {
+                // Same position as the unpanned pose: only the aim point moves.
+                CHECK(std::memcmp(&poses[i].position, &ref[i].position, sizeof(Vector3)) == 0);
+                const Vector3 d = VecSub(poses[i].target, c);
+                CHECK_NEAR(VecLen(d), double(delta) * rbs, 1e-5);
+                const Vector3 fo = VecSub(c, poses[i].position);
+                const float lf = VecLen(fo);
+                CHECK_NEAR(Dot(d, Vector3{ fo.x / lf, fo.y / lf, fo.z / lf }), 0.0, 1e-5);
+            }
+        }
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -787,6 +921,9 @@ int main(int argc, char** argv) {
     TestDeterministicAllModes();
     TestCameraInsideGeometryRefused();
     TestBadScaleLists();
+    TestDefaultsBitIdenticalAfterRollPanFields();
+    TestRollRotatesUpAboutForward();
+    TestTargetPanGeometry();
 
     if (g_failures == 0) {
         std::printf("PASS: %d checks\n", g_checks);

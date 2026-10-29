@@ -56,6 +56,18 @@ struct OrbitParams {
     bool  radiusAbsolute = false;
     /// Seed for the LogUniform per-pose stratified jitter (independent of relaxSeed).
     std::uint64_t radiusSeed = 2027;
+
+    // --- camera roll / target pan (orbit-target-fov-roll-sweeps §2.1) --------
+    // Applied AFTER direction generation, so the direction set is identical in
+    // every configuration. Defaults (0, 0, 0) take the pre-existing code path
+    // untouched: `Generate` output stays bit-identical (golden-tested).
+    /// Roll about the view axis, degrees (u_rho = cos(rho)*u' + sin(rho)*r').
+    float rollDeg = 0.0f;
+    /// Target pan in the image plane, in bounding-sphere radii (half bounds
+    /// diagonal): t = c + delta*R_bs*(cos(beta)*r + sin(beta)*u). Must be >= 0.
+    float targetOffsetFrac = 0.0f;
+    /// Direction of that pan in the image plane, degrees (0 = camera right).
+    float targetBearingDeg = 0.0f;
 };
 
 /// Spacing statistics of a pose set, measured as great-circle angles between
@@ -76,6 +88,11 @@ struct OrbitPose {
     float   elevationDeg; ///< Elevation angle in degrees
     float   radius;       ///< Distance from target
     Camera3D camera;      ///< Ready for BeginMode3D
+    // Camera-dimension sweep metadata (orbit-target-fov-roll-sweeps). All zero
+    // for every pose produced without roll / pan (and for ordered paths).
+    float   rollDeg = 0.0f;           ///< roll about the view axis, degrees
+    float   targetOffsetFrac = 0.0f;  ///< pan offset of `target`, in bounding-sphere radii
+    float   targetBearingDeg = 0.0f;  ///< pan direction in the image plane, degrees
 };
 
 /// Deterministic spherical camera-orbit generator.

@@ -122,6 +122,15 @@ void PrintUsage() {
                  "                   order = path order; Fixed radius only. great_circle[:INCL\n"
                  "                   [:PHASE]] (deg, defaults 0:0) or helix[:TURNS[:BAND]]\n"
                  "                   (defaults 4:80 deg). --views is the pose count.\n"
+                 "  --fovy D         vertical field of view, degrees, in (1,179) (default 45)\n"
+                 "  --aspect A       ray-grid / viewport aspect in [0.25,4] (default 1)\n"
+                 "  --roll-deg R     camera roll about the view axis, [-180,180] (default 0);\n"
+                 "                   non-zero records basis quaternions. Scatter orbit only\n"
+                 "  --target-offset F  pan the aim point F bounding-sphere radii across the image\n"
+                 "                   plane, [0,2] (default 0); refused if the object leaves the frame\n"
+                 "  --target-bearing-deg B  direction of that pan, [0,360) (default 0)\n"
+                 "  --fit-mode M     fixed_radius (radius = auto-fit at 45 deg whatever --fovy) |\n"
+                 "                   refit (auto-fit recomputed from --fovy; default)\n"
                  "  --seed S         recorded in the provenance; the Fixed / Shells / LogUniform scatter is deterministic and does not use it\n"
                  "  --checkpoint K   records per checkpoint flush (default 16)\n"
                  "  --poses F        collect exactly the poses of F (the --dump-poses CSV format;\n"
@@ -386,6 +395,40 @@ int main(int rawArgc, char** rawArgv) {
             if (!v) return 3;
             cfg.outputPath = v;
             outGiven = true;
+        } else if (arg == "--fovy" || arg == "--aspect" || arg == "--roll-deg" ||
+                   arg == "--target-offset" || arg == "--target-bearing-deg") {
+            // orbit-target-fov-roll-sweeps: camera dimensions. Validated ranges; a bad
+            // value is a usage error (exit 3), never coerced. Defaults are the
+            // pre-existing constants, so omitting these flags changes no byte.
+            const char* v = needValue(arg.c_str());
+            if (!v) return 3;
+            float x = 0.0f;
+            float lo = 0.0f, hi = 0.0f;
+            bool loOpen = false, hiOpen = false;
+            float* dst = nullptr;
+            if (arg == "--fovy") { dst = &cfg.fovyDeg; lo = 1.0f; hi = 179.0f; loOpen = hiOpen = true; }
+            else if (arg == "--aspect") { dst = &cfg.aspectRatio; lo = 0.25f; hi = 4.0f; }
+            else if (arg == "--roll-deg") { dst = &cfg.rollDeg; lo = -180.0f; hi = 180.0f; }
+            else if (arg == "--target-offset") { dst = &cfg.targetOffsetFrac; lo = 0.0f; hi = 2.0f; }
+            else { dst = &cfg.targetBearingDeg; lo = 0.0f; hi = 360.0f; hiOpen = true; }
+            const bool ok = ParseFloat(v, x) && std::isfinite(x) &&
+                            (loOpen ? x > lo : x >= lo) && (hiOpen ? x < hi : x <= hi);
+            if (!ok) {
+                std::fprintf(stderr, "[datagen] invalid %s value: %s (must be in %c%g, %g%c)\n",
+                             arg.c_str(), v, loOpen ? '(' : '[', double(lo), double(hi), hiOpen ? ')' : ']');
+                return 3;
+            }
+            *dst = x;
+        } else if (arg == "--fit-mode") {
+            const char* v = needValue("--fit-mode");
+            if (!v) return 3;
+            const std::string m = v;
+            if (m == "fixed_radius") cfg.fitMode = nosp::spatial::FitMode::FixedRadius;
+            else if (m == "refit") cfg.fitMode = nosp::spatial::FitMode::Refit;
+            else {
+                std::fprintf(stderr, "[datagen] invalid --fit-mode value: %s (fixed_radius | refit)\n", v);
+                return 3;
+            }
         } else if (arg == "--views") {
             const char* v = needValue("--views");
             if (!v) return 3;

@@ -133,7 +133,7 @@ public:
 
     // ---- configuration --------------------------------------------------------
     LogQuantizer quantizer;          ///< Persisted (rMin, rMax).
-    float lipschitz = 0.5f;          ///< L. Persisted. Placeholder default; use EstimateLipschitz().
+    float lipschitz = 0.5f;          ///< L. Persisted. Uncalibrated default; Calibrate() sets it from EstimateLipschitz().
     float alpha = 0.05f;             ///< Calibration miscoverage. Persisted.
     float calibratedCoverage = 0.0f; ///< Holdout coverage recorded at calibration. Persisted.
     int kNearest = kAnisoMaxK;       ///< 0 = min over ALL anchors; otherwise window (<= kAnisoMaxK). Not persisted.
