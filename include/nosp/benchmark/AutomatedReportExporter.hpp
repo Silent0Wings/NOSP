@@ -98,6 +98,40 @@ struct BackendDataset {
     BenchmarkMetrics aggregated;
 };
 
+/// Caller-supplied provenance for the Markdown report header. The exporter never
+/// shells out to git or inspects the machine itself; every empty field renders
+/// as "unknown".
+struct ProvenanceInfo {
+    std::string gitSha;      ///< Git commit SHA the benchmarked binary was built from
+    std::string configHash;  ///< Hash of the benchmark configuration / inputs
+    std::string machineInfo; ///< Free-form machine description (CPU, GPU, OS)
+};
+
+/// Default seed for the bootstrap resampler (ASCII "NOSP"). The same seed and
+/// resample count always produce bit-identical bounds.
+constexpr std::uint64_t kDefaultBootstrapSeed = 0x4E4F5350ULL;
+
+/// Default number of bootstrap resamples.
+constexpr std::size_t kDefaultBootstrapResamples = 2000;
+
+/// Two-sided confidence interval [lo, hi]. Undefined input (no samples, or zero
+/// resamples) yields {NaN, NaN} rather than a fabricated bound; a single sample
+/// yields {v, v}.
+struct ConfidenceInterval {
+    double lo = 0.0;
+    double hi = 0.0;
+};
+
+/// Speedup of a test backend over a baseline with a 95% bootstrap interval.
+/// `speedup` is the point estimate (CalculateSpeedupFactor semantics: ratio of
+/// MEAN query times, baseline/test, > 1 = test is faster); lo/hi bound the
+/// bootstrap distribution of that same ratio.
+struct SpeedupWithCI {
+    double speedup = 1.0;
+    double lo = 0.0;
+    double hi = 0.0;
+};
+
 /// Report configuration
 struct ReportConfig {
     std::string outputDirectory = ".ignore/benchmark_results/"; ///< Output directory for reports
@@ -112,6 +146,9 @@ struct ReportConfig {
     // Formatting options
     int decimalPrecision = 4;                         ///< Decimal precision for numeric values
     bool useScientificNotation = false;               ///< Use scientific notation for small values
+
+    // Provenance header (appended so existing aggregate initializers keep compiling).
+    ProvenanceInfo provenance;                        ///< Rendered in the Markdown "Provenance" block; empty fields show "unknown"
 };
 
 /// Automated report exporter for benchmark results
@@ -193,11 +230,46 @@ public:
     /// <reportPrefix><timestamp>_timings.csv
     /// @return true if the file was generated successfully
     bool ExportTimingBreakdown(const std::string& filename = "");
-    
+
+    /// Generate and export the long-format CSV: header
+    /// scenario,backend,metric,rep,value, one row per (viewpoint, metric).
+    /// rep is the viewpoint id; metrics are, in fixed order, query/build/update
+    /// time (us), neural inference latency (us), SAH headroom (%), culling ratio
+    /// and cost metric. Values use shortest round-trip rendering (std::to_chars).
+    /// The wide CSV from ExportCSV is unchanged.
+    /// @param scenario Scenario label written into every row ("" -> empty field)
+    /// @param filename Output filename; same resolution as ExportCSV (bare name
+    /// -> <outputDirectory>/<name>.csv), "" uses <reportPrefix><timestamp>_long.csv
+    /// @return true if the file was generated successfully
+    bool ExportLongCSV(const std::string& scenario = "", const std::string& filename = "");
+
     /// Calculate speedup factors relative to a baseline backend
     /// @param baselineBackend Name of the baseline backend
     /// @return Map of backend names to speedup factors
     std::map<std::string, double> CalculateSpeedupFactors(const std::string& baselineBackend) const;
+
+    /// Speedup of each backend over a baseline, with a 95% bootstrap interval.
+    /// Point estimates are identical to CalculateSpeedupFactors (statistic: ratio
+    /// of MEAN query times, baseline/test). The interval resamples each backend's
+    /// per-viewpoint query times independently (percentile method) and takes the
+    /// ratio of the resampled means. Backends are skipped exactly when
+    /// CalculateSpeedupFactors skips them; a backend with no viewpoint samples
+    /// keeps its point estimate and gets {NaN, NaN} bounds.
+    /// @param baselineBackend Name of the baseline backend (unknown -> empty map)
+    /// @param seed Bootstrap RNG seed
+    /// @param resamples Number of bootstrap resamples
+    std::map<std::string, SpeedupWithCI> CalculateSpeedupFactorsWithCI(
+        const std::string& baselineBackend,
+        std::uint64_t seed = kDefaultBootstrapSeed,
+        std::size_t resamples = kDefaultBootstrapResamples) const;
+
+    /// 95% percentile-bootstrap interval for the MEAN query time of a backend,
+    /// resampled over its per-viewpoint query times.
+    /// @return {NaN, NaN} for an unknown backend or one without viewpoints
+    ConfidenceInterval CalculateMeanCI95(
+        const std::string& backendName,
+        std::uint64_t seed = kDefaultBootstrapSeed,
+        std::size_t resamples = kDefaultBootstrapResamples) const;
     
     /// Calculate statistical percentiles for query times
     /// @param backendName Name of the backend
@@ -282,6 +354,9 @@ private:
     
     /// Generate CSV content
     std::string GenerateCSVContent() const;
+
+    /// Generate the long-format CSV content (scenario,backend,metric,rep,value)
+    std::string GenerateLongCSVContent(const std::string& scenario) const;
     
     /// Generate Markdown content
     std::string GenerateMarkdownContent() const;
@@ -318,5 +393,24 @@ BackendType StringToBackendType(const std::string& name);
 /// test backend is FASTER than the baseline (e.g. baseline 100 us, test 25 us
 /// -> 4x speedup). Non-positive inputs return 1.0 (no meaningful ratio).
 double CalculateSpeedupFactor(double baselineTime, double testTime);
+
+/// Bootstrap 95% CI (percentile method) for the MEAN of `samples`: draws
+/// `resamples` with-replacement resamples from std::mt19937_64(seed), records
+/// each resample's mean, and returns the 2.5th / 97.5th percentiles (linear
+/// interpolation). Deterministic for a given seed and resample count.
+/// Empty input or resamples == 0 -> {NaN, NaN}; a single sample -> {v, v}.
+ConfidenceInterval BootstrapMeanCI95(const std::vector<double>& samples,
+                                     std::uint64_t seed = kDefaultBootstrapSeed,
+                                     std::size_t resamples = kDefaultBootstrapResamples);
+
+/// Bootstrap 95% CI for the speedup mean(baseline) / mean(test), same direction
+/// as CalculateSpeedupFactor (> 1 = test is faster). Each set is resampled
+/// independently; a resample whose mean is non-positive has no defined ratio and
+/// is skipped (not clamped). Either set empty, resamples == 0, or every resample
+/// skipped -> {NaN, NaN}.
+ConfidenceInterval BootstrapSpeedupCI95(const std::vector<double>& baselineSamples,
+                                        const std::vector<double>& testSamples,
+                                        std::uint64_t seed = kDefaultBootstrapSeed,
+                                        std::size_t resamples = kDefaultBootstrapResamples);
 
 } // namespace nosp::benchmark

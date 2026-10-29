@@ -17,6 +17,7 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/DatasetSchema.hpp"
+#include "nosp/spatial/HierarchicalDatasetExporter.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp" // kMinViewDepthT / kMaxViewDepthT
 
@@ -1041,6 +1042,303 @@ void TestExtraFamiliesSidecar() {
                 "and --resume refused\n", bestMismatch);
 }
 
+// ---------------------------------------------------------------------------
+// hierarchical-collector-integration (--hier, in-process). An interruption is a
+// progress callback that throws: the writer calls it after each flat record, so
+// the throw leaves the on-disk state a crash would leave, past the last checkpoint.
+// ---------------------------------------------------------------------------
+
+namespace {
+
+struct HierTestInterrupt {};
+std::uint32_t g_hierInterruptAt = 0;
+
+void InterruptAtProgress(std::uint32_t done, std::uint32_t) {
+    if (done == g_hierInterruptAt) throw HierTestInterrupt{};
+}
+
+fs::path HierPathOf(const fs::path& p) { return fs::path(p.string() + ".hier"); }
+
+void RemoveHier(const fs::path& p) {
+    std::error_code ec;
+    fs::remove(HierPathOf(p), ec);
+    fs::remove(fs::path(p.string() + ".hier.ckpt"), ec);
+    fs::remove(fs::path(p.string() + ".hier.journal"), ec);
+}
+
+void RemoveAllFor(const fs::path& p) {
+    RemoveQuiet(p);
+    RemoveHier(p);
+}
+
+/// Collect that is expected to be interrupted at view `at`; true when it was.
+bool CollectInterrupted(const DatasetGenConfig& cfg, const std::vector<Triangle>& scene, std::uint32_t at) {
+    g_hierInterruptAt = at;
+    try {
+        (void)BatchDataCollector::Collect(cfg, scene, &InterruptAtProgress);
+    } catch (const HierTestInterrupt&) {
+        return true;
+    }
+    return false;
+}
+
+} // namespace
+
+void TestHierSidecar() {
+    const std::vector<Triangle> scene = MakeSyntheticScene(1337);
+    const std::uint32_t kViews = 24;
+
+    auto hierConfig = [&](const fs::path& p, std::uint32_t threads) {
+        DatasetGenConfig c = MakeConfig(p, kViews);
+        c.rayGrid = 16;
+        c.checkpointEvery = 8;
+        c.hierarchical = true;
+        c.threadCount = threads;
+        return c;
+    };
+
+    const fs::path flat = TempPath("nosp_bdc_hier_flat.nospds");
+    const fs::path t1 = TempPath("nosp_bdc_hier_t1.nospds");
+    const fs::path t4 = TempPath("nosp_bdc_hier_t4.nospds");
+    RemoveAllFor(flat);
+    RemoveAllFor(t1);
+    RemoveAllFor(t4);
+
+    // 1. Opt-in isolation and the determinism contract (threads 1 vs 4).
+    DatasetGenConfig flatCfg = hierConfig(flat, 1);
+    flatCfg.hierarchical = false;
+    const CollectStats sFlat = BatchDataCollector::Collect(flatCfg, scene);
+    CHECK(sFlat.ok);
+    CHECK(!fs::exists(HierPathOf(flat)));
+
+    const CollectStats s1 = BatchDataCollector::Collect(hierConfig(t1, 1), scene);
+    CHECK(s1.ok);
+    CHECK(FilesIdentical(flat, t1));                 // .nospds bytes unchanged by --hier
+    CHECK(s1.hierNodesWritten >= kViews);
+    CHECK(!fs::exists(fs::path(t1.string() + ".hier.journal"))); // journal dropped at finalize
+
+    const CollectStats s4 = BatchDataCollector::Collect(hierConfig(t4, 4), scene);
+    CHECK(s4.ok);
+    CHECK(FilesIdentical(t1, t4));
+    CHECK(FilesIdentical(HierPathOf(t1), HierPathOf(t4)));
+    CHECK(s4.hierCrc32 == s1.hierCrc32);
+
+    // The sidecar reads back through the exporter's own strict reader.
+    {
+        nosp::spatial::HierarchicalDatasetHeader hdr{};
+        std::vector<nosp::spatial::HierarchicalExportView> views;
+        std::string err;
+        CHECK(nosp::spatial::HierarchicalDatasetFile::Read(HierPathOf(t1), hdr, views, &err));
+        CHECK(hdr.viewCount == kViews);
+        CHECK(views.size() == kViews);
+        CHECK(hdr.nodeCount == s1.hierNodesWritten);
+    }
+
+    // 2. Interrupt after view 12 (checkpoint at 8), then resume to completion.
+    const fs::path r = TempPath("nosp_bdc_hier_resume.nospds");
+    RemoveAllFor(r);
+    CHECK(CollectInterrupted(hierConfig(r, 2), scene, 13));
+    CHECK(fs::exists(fs::path(r.string() + ".hier.ckpt")));
+    DatasetGenConfig resumeCfg = hierConfig(r, 2);
+    resumeCfg.resume = true;
+    const CollectStats sr = BatchDataCollector::Collect(resumeCfg, scene);
+    CHECK(sr.ok);
+    CHECK(sr.viewsSkipped == 8);                     // flat checkpoint at 8 views
+    CHECK(FilesIdentical(flat, r));
+    CHECK(FilesIdentical(HierPathOf(t1), HierPathOf(r)));
+    CHECK(sr.hierCrc32 == s1.hierCrc32);
+
+    // 3. Crash between the sidecars: flat checkpoint at 16, hier checkpoint at 8.
+    //    Resume must re-label views 8..15 hier-only and still match byte for byte.
+    const fs::path x = TempPath("nosp_bdc_hier_x.nospds");
+    const fs::path y = TempPath("nosp_bdc_hier_y.nospds");
+    RemoveAllFor(x);
+    RemoveAllFor(y);
+    CHECK(CollectInterrupted(hierConfig(x, 2), scene, 9));       // hier checkpoint 8
+    const fs::path staleHierCkpt = TempPath("nosp_bdc_hier_stale.ckpt");
+    std::error_code copyEc;
+    // remove() first: MinGW libstdc++ copy_file(overwrite_existing) fails when the target exists.
+    fs::remove(staleHierCkpt, copyEc);
+    fs::copy_file(fs::path(x.string() + ".hier.ckpt"), staleHierCkpt, fs::copy_options::overwrite_existing, copyEc);
+    CHECK(!copyEc);
+    CHECK(CollectInterrupted(hierConfig(y, 3), scene, 17));      // flat and hier at 16
+    fs::remove(fs::path(y.string() + ".hier.ckpt"), copyEc);
+    fs::copy_file(staleHierCkpt, fs::path(y.string() + ".hier.ckpt"), fs::copy_options::overwrite_existing, copyEc);
+    CHECK(!copyEc);
+    DatasetGenConfig crashCfg = hierConfig(y, 2);
+    crashCfg.resume = true;
+    const CollectStats sy = BatchDataCollector::Collect(crashCfg, scene);
+    CHECK(sy.ok);
+    CHECK(sy.viewsSkipped == 16);
+    CHECK(FilesIdentical(flat, y));
+    CHECK(FilesIdentical(HierPathOf(t1), HierPathOf(y)));
+
+    // 4. Refusals: a different depth, and a non-hier resume over PATH.hier.ckpt.
+    DatasetGenConfig badDepth = hierConfig(y, 2);
+    badDepth.hierMaxDepth = 2;
+    badDepth.resume = true;
+    CHECK(!BatchDataCollector::Collect(badDepth, scene).ok);
+    DatasetGenConfig plainResume = hierConfig(y, 2);
+    plainResume.hierarchical = false;
+    plainResume.resume = true;
+    CHECK(!BatchDataCollector::Collect(plainResume, scene).ok);
+    CHECK(FilesIdentical(HierPathOf(t1), HierPathOf(y)));
+
+    // 5. A flipped byte inside the checkpointed journal prefix is refused by CRC.
+    const fs::path z = TempPath("nosp_bdc_hier_z.nospds");
+    RemoveAllFor(z);
+    CHECK(CollectInterrupted(hierConfig(z, 2), scene, 13));
+    {
+        const fs::path journal(z.string() + ".hier.journal");
+        std::fstream f(journal, std::ios::binary | std::ios::in | std::ios::out);
+        char c = 0;
+        f.seekg(40);
+        f.read(&c, 1);
+        c = static_cast<char>(c ^ 0xFF);
+        f.seekp(40);
+        f.write(&c, 1);
+    }
+    DatasetGenConfig zResume = hierConfig(z, 2);
+    zResume.resume = true;
+    CHECK(!BatchDataCollector::Collect(zResume, scene).ok);
+
+    std::printf("hier-sidecar: opt-in bytes identical, threads 1/4 identical, interrupt+resume and "
+                "crash-between-sidecars identical, refusals OK (PASS)\n");
+
+    RemoveAllFor(flat);
+    RemoveAllFor(t1);
+    RemoveAllFor(t4);
+    RemoveAllFor(r);
+    RemoveAllFor(x);
+    RemoveAllFor(y);
+    RemoveAllFor(z);
+    std::error_code ec;
+    fs::remove(staleHierCkpt, ec);
+}
+
+// ---------------------------------------------------------------------------
+// multidistance_bunny_collection (multi-distance-orbit-sampling §1.2, Shells mode
+// on the bunny): 3 shells x 8 directions -> 24 records. Pose index (= viewpointId)
+// is shell * N + direction; every shell replays the same direction set; each
+// record sits on its shell's sphere (radius ratios follow the scales); provenance
+// lists the shells; the file is byte-identical at 1 and 4 threads. Radii are
+// measured about the scene-bounds midpoint, the centre OrbitRig uses.
+// ---------------------------------------------------------------------------
+double OffsetNorm(const double (&o)[3]) {
+    return std::sqrt(o[0] * o[0] + o[1] * o[1] + o[2] * o[2]);
+}
+
+void TestMultiDistanceBunnyCollection() {
+    const std::vector<Triangle> bunny = LoadBunnyTriangles();
+    CHECK(!bunny.empty());
+    if (bunny.empty()) return;
+
+    constexpr std::uint32_t kDirs = 8;
+    const std::vector<float> scales = { 1.0f, 1.5f, 2.0f };
+    const std::size_t kShells = scales.size();
+    const std::size_t kTotal = kShells * kDirs;
+
+    const fs::path a = TempPath("nosp_bdc_multidist_t1.nospds");
+    const fs::path b = TempPath("nosp_bdc_multidist_t4.nospds");
+    RemoveQuiet(a);
+    RemoveQuiet(b);
+
+    DatasetGenConfig ca = MakeBunnyConfig(a, kDirs);
+    ca.radiusMode = nosp::camera::RadiusMode::Shells;
+    ca.radiusScales = scales;
+    ca.threadCount = 1;
+    DatasetGenConfig cb = MakeBunnyConfig(b, kDirs);
+    cb.radiusMode = nosp::camera::RadiusMode::Shells;
+    cb.radiusScales = scales;
+    cb.threadCount = 4;
+
+    const CollectStats sa = BatchDataCollector::Collect(ca, bunny);
+    const CollectStats sb = BatchDataCollector::Collect(cb, bunny);
+    if (!sa.ok) std::fprintf(stderr, "multidist collect (1 thread) failed: %s\n", sa.errorMessage.c_str());
+    if (!sb.ok) std::fprintf(stderr, "multidist collect (4 threads) failed: %s\n", sb.errorMessage.c_str());
+    CHECK(sa.ok && sb.ok);
+    CHECK(sa.recordsWritten == kTotal);
+    CHECK(sb.recordsWritten == kTotal);
+    CHECK(FilesIdentical(a, b)); // bytes identical at 1 and 4 threads
+
+    DatasetHeader hdr{};
+    std::vector<DatasetRecord> recs;
+    CHECK(DatasetFile::Read(a, hdr, recs, nullptr));
+    CHECK(recs.size() == kTotal);
+    if (recs.size() != kTotal) {
+        Cleanup(a);
+        Cleanup(b);
+        return;
+    }
+
+    DatasetProvenance prov;
+    std::string err;
+    CHECK(nosp::spatial::ReadProvenance(nosp::spatial::ProvenancePathFor(a), prov, &err));
+    CHECK(prov.complete);
+    CHECK(prov.recordCount == kTotal);
+    CHECK(prov.radiusMode == "shells");
+    CHECK(prov.radiusScalesCsv == "1,1.5,2");
+    CHECK(prov.orbitRadiusEffective == 0.0f); // no single radius in a multi-distance run
+
+    // Shell-major layout: record i = shell * kDirs + direction.
+    const double cx = 0.5 * (double(prov.sceneBounds.min.x) + double(prov.sceneBounds.max.x));
+    const double cy = 0.5 * (double(prov.sceneBounds.min.y) + double(prov.sceneBounds.max.y));
+    const double cz = 0.5 * (double(prov.sceneBounds.min.z) + double(prov.sceneBounds.max.z));
+    auto offsetOf = [&](const DatasetRecord& r, double (&o)[3]) {
+        o[0] = double(r.pose.posX) - cx;
+        o[1] = double(r.pose.posY) - cy;
+        o[2] = double(r.pose.posZ) - cz;
+    };
+
+    std::vector<double> shellRadius(kShells, 0.0);
+    for (std::size_t s = 0; s < kShells; ++s) {
+        double sum = 0.0;
+        for (std::size_t d = 0; d < kDirs; ++d) {
+            double o[3];
+            offsetOf(recs[s * kDirs + d], o);
+            sum += OffsetNorm(o);
+        }
+        shellRadius[s] = sum / double(kDirs);
+    }
+
+    int pidBad = 0, radiusBad = 0, scaleBad = 0, dirBad = 0;
+    for (std::size_t s = 0; s < kShells; ++s) {
+        // Shell radii are in the ratio of the scales (the auto-fit radius is the common factor).
+        const double want = double(scales[s]) / double(scales[0]);
+        const double got = shellRadius[s] / shellRadius[0];
+        if (std::fabs(got - want) > 1e-5 * want) ++scaleBad;
+
+        for (std::size_t d = 0; d < kDirs; ++d) {
+            const std::size_t i = s * kDirs + d;
+            if (recs[i].pose.viewpointId != i) ++pidBad;
+
+            double o[3], o0[3];
+            offsetOf(recs[i], o);
+            offsetOf(recs[d], o0); // shell 0, same direction index
+            const double r = OffsetNorm(o);
+            const double r0 = OffsetNorm(o0);
+            if (std::fabs(r - shellRadius[s]) > 1e-5 * shellRadius[s]) ++radiusBad;
+            for (int k = 0; k < 3; ++k) {
+                if (std::fabs(o[k] / r - o0[k] / r0) > 1e-5) {
+                    ++dirBad;
+                    break;
+                }
+            }
+        }
+    }
+    CHECK(pidBad == 0);    // pose index = shell * N + direction
+    CHECK(radiusBad == 0); // every record lies on its shell's sphere (1e-5 relative)
+    CHECK(scaleBad == 0);  // shell radii follow the scale ratios (1e-5 relative)
+    CHECK(dirBad == 0);    // every shell replays the same direction set
+    std::printf("multidistance bunny: %zu shells x %u directions = %llu records; pose-index mismatches %d, "
+                "radius outliers %d, scale-ratio outliers %d, direction mismatches %d; 1 vs 4 threads compared\n",
+                kShells, kDirs, static_cast<unsigned long long>(sa.recordsWritten), pidBad, radiusBad,
+                scaleBad, dirBad);
+
+    Cleanup(a);
+    Cleanup(b);
+}
+
 int main() {
     std::printf("Running batch-data-collector tests...\n");
     std::fflush(nullptr);
@@ -1059,6 +1357,8 @@ int main() {
     TestInMemorySceneIsMarked();
     TestOrderedPathCollection();
     TestExtraFamiliesSidecar();
+    TestHierSidecar();
+    TestMultiDistanceBunnyCollection();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

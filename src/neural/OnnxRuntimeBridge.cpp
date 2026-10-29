@@ -14,6 +14,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <stdexcept>
 #include <vector>
@@ -21,24 +22,49 @@
 
 namespace nosp::neural {
 
+namespace {
+
+/// ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, spelled out so the binding code
+/// does not need the ORT headers.
+constexpr int kOnnxFloat32 = 1;
+
+#if HAS_ONNXRUNTIME
+/// The one ORT environment of the process (ort-environment-init). Created on
+/// first use (function-local static: thread-safe one-time init under C++11)
+/// and intentionally never destroyed, so no ORT global teardown can race
+/// process exit. The logging level of the FIRST session created wins; later
+/// sessions share the same environment.
+Ort::Env& ProcessEnv(int loggingLevel) {
+    static Ort::Env* env =
+        new Ort::Env(static_cast<OrtLoggingLevel>(loggingLevel), "NOSP");
+    return *env;
+}
+#endif
+
+} // namespace
+
 /// Everything RunInferenceZeroAllocation used to rebuild per call, resolved
 /// once at session load (runtime-latency-zero-alloc-bridge
 /// `onnx-zeroalloc-binding-cache`). The names are an OWN copy, so `namePtrs`
 /// stays valid when the bridge is moved (the struct lives behind a unique_ptr
-/// and never moves itself). `values` holds one output tensor per session
-/// output; a call points each at the caller's buffer (or at `discard[i]` when
-/// the caller passed none), runs the in-place `Session::Run` overload and
-/// releases the tensors again, so no output Ort::Value outlives the call.
+/// and never moves itself).
+///
+/// `discard[i]` is the STORAGE of output i for every call: `values[i]` is an
+/// Ort::Value created once over it (persistent output tensor), so a steady-
+/// state call creates no output tensor. A caller's buffer is filled by copying
+/// from `discard[i]` after the run. `discard` vectors are sized once at build
+/// and never resized, so the data pointers stay valid for the bridge's life.
+/// Infer() returns a view of `discard[i]` directly.
 struct OnnxRunBinding {
-#if HAS_ONNXRUNTIME
     std::vector<std::string> names;
     std::vector<const char*> namePtrs;
     std::vector<std::vector<std::int64_t>> shapes; ///< dynamic batch pinned to 1
     std::vector<std::size_t> elements;              ///< product of `shapes[i]`
-    std::vector<std::vector<float>> discard;        ///< targets for null buffers
-    std::vector<Ort::Value> values;
-    bool dynamicBatch = false; ///< some output's dim 0 was dynamic
+    std::vector<std::vector<float>> discard;        ///< persistent output storage
+#if HAS_ONNXRUNTIME
+    std::vector<Ort::Value> values;                 ///< one per output, over discard
 #endif
+    bool dynamicBatch = false; ///< some output's dim 0 was dynamic
 };
 
 // --- Constructors and Destructor -----------------------------------------------
@@ -46,7 +72,7 @@ struct OnnxRunBinding {
 OnnxRuntimeBridge::OnnxRuntimeBridge(const std::string& modelPath) {
     OnnxSessionConfig config;
     config.modelPath = modelPath;
-    config.loggingLevel = 0; // Warning level
+    config.loggingLevel = 2; // ORT_LOGGING_LEVEL_WARNING (0 would be VERBOSE)
     
     if (!Initialize(config)) {
         throw std::runtime_error("Failed to initialize ONNX Runtime session for model: " + modelPath);
@@ -64,8 +90,7 @@ OnnxRuntimeBridge::~OnnxRuntimeBridge() {
 }
 
 OnnxRuntimeBridge::OnnxRuntimeBridge(OnnxRuntimeBridge&& other) noexcept
-    : env_(std::move(other.env_)),
-      session_(std::move(other.session_)),
+    : session_(std::move(other.session_)),
       sessionOptions_(std::move(other.sessionOptions_)),
       memoryInfo_(std::move(other.memoryInfo_)),
       config_(std::move(other.config_)),
@@ -73,8 +98,10 @@ OnnxRuntimeBridge::OnnxRuntimeBridge(OnnxRuntimeBridge&& other) noexcept
       binding_(std::move(other.binding_)),
       inferenceCount_(other.inferenceCount_),
       lastInferenceLatencyMs_(other.lastInferenceLatencyMs_),
-      initialized_(other.initialized_) {
+      initialized_(other.initialized_),
+      mockBackend_(other.mockBackend_) {
     other.initialized_ = false;
+    other.mockBackend_ = false;
     other.inferenceCount_ = 0;
     other.lastInferenceLatencyMs_ = 0.0f;
 }
@@ -82,8 +109,7 @@ OnnxRuntimeBridge::OnnxRuntimeBridge(OnnxRuntimeBridge&& other) noexcept
 OnnxRuntimeBridge& OnnxRuntimeBridge::operator=(OnnxRuntimeBridge&& other) noexcept {
     if (this != &other) {
         Cleanup();
-        
-        env_ = std::move(other.env_);
+
         session_ = std::move(other.session_);
         sessionOptions_ = std::move(other.sessionOptions_);
         memoryInfo_ = std::move(other.memoryInfo_);
@@ -93,8 +119,10 @@ OnnxRuntimeBridge& OnnxRuntimeBridge::operator=(OnnxRuntimeBridge&& other) noexc
         inferenceCount_ = other.inferenceCount_;
         lastInferenceLatencyMs_ = other.lastInferenceLatencyMs_;
         initialized_ = other.initialized_;
-        
+        mockBackend_ = other.mockBackend_;
+
         other.initialized_ = false;
+        other.mockBackend_ = false;
         other.inferenceCount_ = 0;
         other.lastInferenceLatencyMs_ = 0.0f;
     }
@@ -110,21 +138,46 @@ bool OnnxRuntimeBridge::Initialize(const OnnxSessionConfig& config) {
     return InitializeSession(config);
 }
 
+void OnnxRuntimeBridge::InitializeMockBackend() {
+    mockBackend_ = true;
+    initialized_ = true;
+
+    sessionInfo_ = SessionInfo{};
+    sessionInfo_.modelPath = config_.modelPath;
+    sessionInfo_.inputCount = 1;
+    sessionInfo_.inputNames = {"camera_pose"};
+    sessionInfo_.inputShapes = {{1, 28}};
+    sessionInfo_.inputElementTypes = {kOnnxFloat32};
+    sessionInfo_.outputCount = 2;
+    sessionInfo_.outputNames = {"axis_offset", "view_depth_distance"};
+    sessionInfo_.outputShapes = {{1, 4}, {1, 1}};
+    sessionInfo_.outputElementTypes = {kOnnxFloat32, kOnnxFloat32};
+    sessionInfo_.isValid = true;
+    BuildRunBinding();
+}
+
+bool OnnxRuntimeBridge::IsReady() const {
+    return initialized_ && (session_ || mockBackend_);
+}
+
 bool OnnxRuntimeBridge::InitializeSession(const OnnxSessionConfig& config) {
+    if (config.useMockBackend) {
+        InitializeMockBackend();
+        return true;
+    }
 #if HAS_ONNXRUNTIME
     try {
-        // Create ONNX Runtime environment
-        env_ = std::make_unique<Ort::Env>(
-            static_cast<OrtLoggingLevel>(config.loggingLevel),
-            "NOSP");
-        
-        // Create session options
+        // Session options (the environment is process-wide: ProcessEnv)
         sessionOptions_ = std::make_unique<Ort::SessionOptions>();
-        
+
+        // ORT_ENABLE_ALL is also the library default; it is set explicitly so
+        // the reference contract (Python ORT, make_ort_reference.py) is pinned.
+        sessionOptions_->SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
+
         // Configure thread counts
         sessionOptions_->SetIntraOpNumThreads(config.intraOpNumThreads);
         sessionOptions_->SetInterOpNumThreads(config.interOpNumThreads);
-        
+
         // Enable memory arena for zero-allocation inference
         if (config.enableMemoryArena) {
             sessionOptions_->SetExecutionMode(ExecutionMode::ORT_SEQUENTIAL);
@@ -148,8 +201,8 @@ bool OnnxRuntimeBridge::InitializeSession(const OnnxSessionConfig& config) {
         
         // Create session from model file
         session_ = std::make_unique<Ort::Session>(
-            *env_, 
-            modelPathWide.c_str(), 
+            ProcessEnv(config.loggingLevel),
+            modelPathWide.c_str(),
             *sessionOptions_);
         
         // Extract session information
@@ -179,9 +232,9 @@ void OnnxRuntimeBridge::Cleanup() {
     session_.reset();
     sessionOptions_.reset();
     memoryInfo_.reset();
-    env_.reset();
-    
+
     initialized_ = false;
+    mockBackend_ = false;
     inferenceCount_ = 0;
     lastInferenceLatencyMs_ = 0.0f;
     
@@ -256,7 +309,6 @@ void OnnxRuntimeBridge::ExtractSessionInfo() {
 
 void OnnxRuntimeBridge::BuildRunBinding() {
     binding_.reset();
-#if HAS_ONNXRUNTIME
     const std::size_t count = sessionInfo_.outputCount;
     if (count == 0 || sessionInfo_.outputShapes.size() != count ||
         sessionInfo_.outputNames.size() != count ||
@@ -269,8 +321,7 @@ void OnnxRuntimeBridge::BuildRunBinding() {
     b->elements.resize(count);
     b->discard.resize(count);
     for (std::size_t i = 0; i < count; ++i) {
-        if (sessionInfo_.outputElementTypes[i] !=
-            static_cast<int>(ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT)) {
+        if (sessionInfo_.outputElementTypes[i] != kOnnxFloat32) {
             return; // non-float output: fallback path
         }
         std::vector<std::int64_t> shape = sessionInfo_.outputShapes[i];
@@ -289,10 +340,20 @@ void OnnxRuntimeBridge::BuildRunBinding() {
     }
     b->namePtrs.reserve(count);
     for (const std::string& name : b->names) b->namePtrs.push_back(name.c_str());
-    b->values.reserve(count);
-    for (std::size_t i = 0; i < count; ++i) b->values.emplace_back(nullptr);
-    binding_ = std::move(b);
+#if HAS_ONNXRUNTIME
+    // Persistent output tensors: one Ort::Value per output over its discard
+    // storage. The storage never moves (the struct is heap-owned and the
+    // vectors are never resized), so these stay valid until binding_ is reset.
+    if (memoryInfo_) {
+        b->values.reserve(count);
+        for (std::size_t i = 0; i < count; ++i) {
+            b->values.push_back(Ort::Value::CreateTensor<float>(
+                *memoryInfo_, b->discard[i].data(), b->elements[i],
+                b->shapes[i].data(), b->shapes[i].size()));
+        }
+    }
 #endif
+    binding_ = std::move(b);
 }
 
 // --- Public Methods ------------------------------------------------------------
@@ -372,7 +433,6 @@ bool OnnxRuntimeBridge::ValidateModel2LUTSignature() const {
     constexpr std::int64_t kPoseFeatureCount = 28;
     constexpr std::int64_t kAxisOffsetCount = 4;
     constexpr std::int64_t kViewDepthDistanceCount = 1;
-    constexpr int kOnnxFloat32 = 1; // ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT
     
     if (!initialized_ || !sessionInfo_.isValid) {
         std::fprintf(stderr, "[ValidateModel2LUTSignature] Session not initialized\n");
@@ -675,6 +735,98 @@ InferenceResult OnnxRuntimeBridge::RunInference(
     return result;
 }
 
+bool OnnxRuntimeBridge::RunBoundPass(
+    const std::string& inputName,
+    const float* inputData,
+    const std::vector<std::int64_t>& inputShape) const {
+    if (!binding_) {
+        return false;
+    }
+    OnnxRunBinding& b = *binding_;
+    const auto startTime = std::chrono::high_resolution_clock::now();
+
+    if (mockBackend_) {
+        // Deterministic median split for the Model 2 LUT contract. Only the
+        // outputs of the mock contract are written; any other name gets zeros.
+        (void)inputName;
+        (void)inputData;
+        (void)inputShape;
+        for (std::size_t i = 0; i < b.discard.size(); ++i) {
+            const std::string& name = sessionInfo_.outputNames[i];
+            std::vector<float>& out = b.discard[i];
+            if (name == "axis_offset" && out.size() == 4) {
+                out[0] = out[1] = out[2] = 1.0f / 3.0f;
+                out[3] = 0.5f;
+            } else if (name == "view_depth_distance" && out.size() == 1) {
+                out[0] = 0.5f;
+            } else {
+                std::fill(out.begin(), out.end(), 0.0f);
+            }
+        }
+    } else {
+#if HAS_ONNXRUNTIME
+        if (!session_ || b.values.size() != b.elements.size()) {
+            return false;
+        }
+        std::size_t inputSize = 1;
+        for (const std::int64_t dim : inputShape) {
+            inputSize *= static_cast<std::size_t>(dim);
+        }
+        // The input tensor wraps the caller's pose buffer (zero-copy); it is
+        // the only tensor created per call. Outputs are the persistent values.
+        Ort::Value inputTensor = Ort::Value::CreateTensor<float>(
+            *memoryInfo_,
+            const_cast<float*>(inputData),
+            inputSize,
+            inputShape.data(),
+            inputShape.size());
+        const char* boundInputName = inputName.c_str();
+        session_->Run(Ort::RunOptions{ nullptr }, &boundInputName, &inputTensor, 1,
+                      b.namePtrs.data(), b.values.data(), b.values.size());
+#else
+        (void)inputName;
+        (void)inputData;
+        (void)inputShape;
+        return false;
+#endif
+    }
+
+    const auto endTime = std::chrono::high_resolution_clock::now();
+    const auto duration = std::chrono::duration_cast<std::chrono::microseconds>(endTime - startTime);
+    lastInferenceLatencyMs_ = static_cast<float>(duration.count()) / 1000.0f;
+    inferenceCount_++;
+    return true;
+}
+
+std::span<const float> OnnxRuntimeBridge::Infer(
+    const std::string& inputName,
+    const float* inputData,
+    const std::vector<std::int64_t>& inputShape,
+    std::size_t outputIndex) const {
+    NOSP_PROFILE_ZONE("Neural Inference");
+
+    if (!IsReady() || !binding_ || inputData == nullptr ||
+        outputIndex >= binding_->elements.size()) {
+        return {};
+    }
+    // Single-pose only: the bound outputs are batch 1. Batches go through
+    // RunInferenceZeroAllocation / RunModel2InferenceBatch.
+    const bool batchOne = inputShape.empty() || inputShape[0] == 1;
+    if (!batchOne) {
+        return {};
+    }
+    try {
+        if (!RunBoundPass(inputName, inputData, inputShape)) {
+            return {};
+        }
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "[OnnxRuntimeBridge] Infer error: %s\n", e.what());
+        return {};
+    }
+    return std::span<const float>(binding_->discard[outputIndex].data(),
+                                  binding_->elements[outputIndex]);
+}
+
 bool OnnxRuntimeBridge::RunInferenceZeroAllocation(
     const std::string& inputName,
     const float* inputData,
@@ -682,25 +834,61 @@ bool OnnxRuntimeBridge::RunInferenceZeroAllocation(
     std::vector<float*>& outputBuffers,
     const std::vector<std::size_t>& outputBufferSizes) const {
     NOSP_PROFILE_ZONE("Neural Inference");
-    
-#if HAS_ONNXRUNTIME
-    if (!initialized_ || !session_) {
+
+    if (!IsReady()) {
         return false;
     }
-    
     if (outputBuffers.size() != outputBufferSizes.size()) {
         return false;
     }
-    
+
+    // Bound path: names, shapes, the persistent output tensors and their
+    // storage were resolved at load. The run writes into binding storage and
+    // each caller buffer receives a copy of the rows it asked for. A batch
+    // other than 1 against a dynamic-batch graph cannot use the static shapes,
+    // so it takes the general path below.
+    const bool batchOne = inputShape.empty() || inputShape[0] == 1;
+    if (binding_ && (batchOne || !binding_->dynamicBatch)) {
+        OnnxRunBinding& b = *binding_;
+        const std::size_t count = b.elements.size();
+        for (std::size_t i = 0; i < count && i < outputBuffers.size(); ++i) {
+            if (outputBuffers[i] != nullptr && outputBufferSizes[i] < b.elements[i]) {
+                std::fprintf(stderr,
+                             "[OnnxRuntimeBridge] Output buffer %zu too small: %zu < %zu\n",
+                             i, outputBufferSizes[i], b.elements[i]);
+                return false;
+            }
+        }
+        try {
+            if (!RunBoundPass(inputName, inputData, inputShape)) {
+                return false;
+            }
+        } catch (const std::exception& e) {
+            std::fprintf(stderr, "[OnnxRuntimeBridge] Zero-allocation inference error: %s\n", e.what());
+            return false;
+        }
+        for (std::size_t i = 0; i < count && i < outputBuffers.size(); ++i) {
+            if (outputBuffers[i] != nullptr) {
+                std::memcpy(outputBuffers[i], b.discard[i].data(), b.elements[i] * sizeof(float));
+            }
+        }
+        return true;
+    }
+
+#if HAS_ONNXRUNTIME
+    if (!session_) {
+        return false;
+    }
+
     try {
         auto startTime = std::chrono::high_resolution_clock::now();
-        
+
         // Create input tensor
         std::size_t inputSize = 1;
         for (auto dim : inputShape) {
             inputSize *= static_cast<std::size_t>(dim);
         }
-        
+
         Ort::Value inputTensor = Ort::Value::CreateTensor<float>(
             *memoryInfo_,
             const_cast<float*>(inputData),
@@ -708,49 +896,8 @@ bool OnnxRuntimeBridge::RunInferenceZeroAllocation(
             inputShape.data(),
             static_cast<int>(inputShape.size()));
 
-        // Bound path: names, shapes and discard targets were resolved at load,
-        // and Run writes straight into the caller's buffers -- no name vector,
-        // no returned std::vector<Ort::Value>, no copy. A batch other than 1
-        // against a dynamic-batch graph cannot use the static shapes, so it
-        // takes the general path below.
-        const bool batchOne = inputShape.empty() || inputShape[0] == 1;
-        if (binding_ && (batchOne || !binding_->dynamicBatch)) {
-            OnnxRunBinding& b = *binding_;
-            const std::size_t count = b.values.size();
-            for (std::size_t i = 0; i < count; ++i) {
-                float* target = b.discard[i].data();
-                if (i < outputBuffers.size() && outputBuffers[i] != nullptr) {
-                    if (outputBufferSizes[i] < b.elements[i]) {
-                        std::fprintf(stderr,
-                                     "[OnnxRuntimeBridge] Output buffer %zu too small: %zu < %zu\n",
-                                     i, outputBufferSizes[i], b.elements[i]);
-                        for (std::size_t k = 0; k < i; ++k) b.values[k] = Ort::Value{ nullptr };
-                        return false;
-                    }
-                    target = outputBuffers[i];
-                }
-                b.values[i] = Ort::Value::CreateTensor<float>(*memoryInfo_, target, b.elements[i],
-                                                              b.shapes[i].data(),
-                                                              b.shapes[i].size());
-            }
-            const char* boundInputName = inputName.c_str();
-            try {
-                session_->Run(Ort::RunOptions{ nullptr }, &boundInputName, &inputTensor, 1,
-                              b.namePtrs.data(), b.values.data(), count);
-            } catch (...) {
-                for (Ort::Value& v : b.values) v = Ort::Value{ nullptr };
-                throw; // reported by the handlers below
-            }
-            for (Ort::Value& v : b.values) v = Ort::Value{ nullptr };
-
-            auto endTime = std::chrono::high_resolution_clock::now();
-            auto duration =
-                std::chrono::duration_cast<std::chrono::microseconds>(endTime - startTime);
-            lastInferenceLatencyMs_ = static_cast<float>(duration.count()) / 1000.0f;
-            inferenceCount_++;
-            return true;
-        }
-
+        // General path (dynamic batch other than 1, or no binding): names are
+        // resolved per call and every output tensor is returned by Run.
         // Get output names
         auto outputNames = session_->GetOutputNames();
         std::vector<const char*> outputNameChars;
@@ -950,7 +1097,7 @@ bool OnnxRuntimeBridge::RunModel2Inference(
     
     constexpr std::int64_t kPoseFeatureCount = 28;
     
-    if (!initialized_ || !session_) {
+    if (!IsReady()) {
         std::fprintf(stderr, "[RunModel2Inference] Session not initialized\n");
         return false;
     }
@@ -1035,8 +1182,151 @@ bool OnnxRuntimeBridge::RunModel2Inference(
     // Camera-relative view-aligned split position, squashed into the slider
     // band by the head (same contract as Model 1's "view_depth_distance").
     viewDepthDistance = depthOutput[0];
-    
+
     return true;
+}
+
+// --- Model 2 LUT Batched Inference -----------------------------------------------
+
+bool OnnxRuntimeBridge::RunModel2InferenceBatch(
+    std::span<const float> inputs,
+    std::size_t batch,
+    std::size_t poseWidth,
+    std::span<float> outAxisOffset,
+    std::span<float> outViewDepthDistance,
+    std::string& errorMessage) const {
+    NOSP_PROFILE_ZONE("Neural Inference Batch");
+
+    constexpr std::size_t kPoseFeatureCount = 28; // Model 2 LUT contract width
+    constexpr std::size_t kAxisOffsetWidth = 4;   // [axis_x, axis_y, axis_z, offset]
+    constexpr std::size_t kDepthWidth = 1;
+
+    errorMessage.clear();
+    if (!initialized_ || !session_) {
+        errorMessage = "RunModel2InferenceBatch: session not initialized";
+        return false;
+    }
+    if (batch == 0) {
+        errorMessage = "RunModel2InferenceBatch: empty batch (batch = 0) refused";
+        return false;
+    }
+    if (poseWidth != kPoseFeatureCount) {
+        errorMessage = "RunModel2InferenceBatch: camera_pose width " + std::to_string(poseWidth) +
+                       " does not match the Model 2 LUT contract width " +
+                       std::to_string(kPoseFeatureCount);
+        return false;
+    }
+    // Caller-side argument checks first, then what the loaded model can run.
+    const std::size_t expectedInputs = batch * kPoseFeatureCount;
+    if (inputs.size() != expectedInputs) {
+        errorMessage = "RunModel2InferenceBatch: inputs hold " + std::to_string(inputs.size()) +
+                       " floats, expected batch * 28 = " + std::to_string(expectedInputs);
+        return false;
+    }
+    if (outAxisOffset.size() != batch * kAxisOffsetWidth) {
+        errorMessage = "RunModel2InferenceBatch: outAxisOffset must hold batch * 4 = " +
+                       std::to_string(batch * kAxisOffsetWidth) + " floats";
+        return false;
+    }
+    if (outViewDepthDistance.size() != batch * kDepthWidth) {
+        errorMessage = "RunModel2InferenceBatch: outViewDepthDistance must hold batch = " +
+                       std::to_string(batch) + " floats";
+        return false;
+    }
+
+    // The session's camera_pose shape: [batch, width]. A -1 dimension is
+    // dynamic; a fixed width must equal the one the caller encoded.
+    const std::vector<std::int64_t> inputShape = GetInputShape("camera_pose");
+    if (inputShape.size() != 2) {
+        errorMessage = "RunModel2InferenceBatch: model has no rank-2 camera_pose input";
+        return false;
+    }
+    if (inputShape[1] > 0 && inputShape[1] != static_cast<std::int64_t>(poseWidth)) {
+        errorMessage = "RunModel2InferenceBatch: camera_pose width " + std::to_string(poseWidth) +
+                       " does not match the loaded model's width " + std::to_string(inputShape[1]);
+        return false;
+    }
+    // A static batch dimension is never looped over: only batch 1 can run.
+    if (inputShape[0] != -1 && batch != 1) {
+        errorMessage = "RunModel2InferenceBatch: model has a static batch dimension (" +
+                       std::to_string(inputShape[0]) + "); a batch of " + std::to_string(batch) +
+                       " needs a dynamic-batch export (export_model2_onnx.py without --static-batch)";
+        return false;
+    }
+
+#if HAS_ONNXRUNTIME
+    try {
+        auto startTime = std::chrono::high_resolution_clock::now();
+
+        const std::int64_t dims[2] = { static_cast<std::int64_t>(batch),
+                                       static_cast<std::int64_t>(kPoseFeatureCount) };
+        Ort::Value inputTensor = Ort::Value::CreateTensor<float>(
+            *memoryInfo_,
+            const_cast<float*>(inputs.data()), // external data, zero-copy
+            expectedInputs,
+            dims,
+            2);
+
+        // Outputs requested in kModel2OutputNames order, so index 0 is
+        // "axis_offset" and index 1 is "view_depth_distance".
+        const char* inputNameCStr = "camera_pose";
+        const char* outputNameChars[2] = { kModel2OutputNames[0], kModel2OutputNames[1] };
+        std::vector<Ort::Value> outputs = session_->Run(
+            Ort::RunOptions{ nullptr },
+            &inputNameCStr,
+            &inputTensor,
+            1,
+            outputNameChars,
+            2);
+        if (outputs.size() != 2) {
+            errorMessage = "RunModel2InferenceBatch: session returned " +
+                           std::to_string(outputs.size()) + " outputs, expected 2";
+            return false;
+        }
+
+        const float* axisData = outputs[0].GetTensorData<float>();
+        const std::size_t axisCount = outputs[0].GetTensorTypeAndShapeInfo().GetElementCount();
+        const float* depthData = outputs[1].GetTensorData<float>();
+        const std::size_t depthCount = outputs[1].GetTensorTypeAndShapeInfo().GetElementCount();
+        if (axisCount != batch * kAxisOffsetWidth || depthCount != batch * kDepthWidth) {
+            errorMessage = "RunModel2InferenceBatch: output element counts " +
+                           std::to_string(axisCount) + " / " + std::to_string(depthCount) +
+                           " do not match batch " + std::to_string(batch);
+            return false;
+        }
+        for (std::size_t i = 0; i < axisCount; ++i) {
+            if (!std::isfinite(axisData[i])) {
+                errorMessage = "RunModel2InferenceBatch: non-finite value in axis_offset output";
+                return false;
+            }
+        }
+        for (std::size_t i = 0; i < depthCount; ++i) {
+            if (!std::isfinite(depthData[i])) {
+                errorMessage = "RunModel2InferenceBatch: non-finite value in view_depth_distance output";
+                return false;
+            }
+        }
+        std::copy(axisData, axisData + axisCount, outAxisOffset.begin());
+        std::copy(depthData, depthData + depthCount, outViewDepthDistance.begin());
+
+        auto endTime = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(endTime - startTime);
+        lastInferenceLatencyMs_ = static_cast<float>(duration.count()) / 1000.0f;
+        inferenceCount_++;
+        return true;
+    } catch (const Ort::Exception& e) {
+        errorMessage = std::string("RunModel2InferenceBatch: ") + e.what();
+        std::fprintf(stderr, "[RunModel2InferenceBatch] Inference error: %s\n", e.what());
+        return false;
+    } catch (const std::exception& e) {
+        errorMessage = std::string("RunModel2InferenceBatch: ") + e.what();
+        std::fprintf(stderr, "[RunModel2InferenceBatch] Inference error: %s\n", e.what());
+        return false;
+    }
+#else
+    errorMessage = "RunModel2InferenceBatch: ONNX Runtime not available";
+    return false;
+#endif
 }
 
 // --- Convenience Functions ------------------------------------------------------

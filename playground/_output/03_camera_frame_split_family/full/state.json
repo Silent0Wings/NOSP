@@ -1,18 +1,18 @@
 {
-  "fingerprint": "4ca4b504abcb08b9",
+  "fingerprint": "139debc75dcb818a",
   "stages": {
     "dataset": {
       "outputs": {
         "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds"
       },
-      "seconds": 328.2,
+      "seconds": 317.2,
       "metrics": {},
-      "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
-      "finished_utc": "2026-10-28T16:20:45+00:00",
+      "code_sha256": "5b4ce727243c19785ee3855cee90def0bfa4bf433c4fcba6e4022e9fd7a1ab4e",
+      "finished_utc": "2026-10-29T00:50:31+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
-          "sha256": "d6ca90c6b993bc13e9470a368252d2b5b6f8369c2807eccaf4d4744b4aa949f7",
+          "sha256": "7d93d3773dac2313e6826b21704d897e7f73f845d1386996d73be495e5ed5bd9",
           "stage": "dataset"
         },
         {
@@ -20,7 +20,7 @@
           "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
           "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
           "generator": "build/bin/nosp_datagen.exe",
-          "generator_sha256": "d6ca90c6b993bc13e9470a368252d2b5b6f8369c2807eccaf4d4744b4aa949f7",
+          "generator_sha256": "7d93d3773dac2313e6826b21704d897e7f73f845d1386996d73be495e5ed5bd9",
           "source": "generated",
           "stage": "dataset"
         }
@@ -30,13 +30,13 @@
       "outputs": {
         "g1_mean_headroom_pct": -0.8117823990778478
       },
-      "seconds": 0.0,
+      "seconds": 0.1,
       "metrics": {
         "g1_mean_headroom_pct": -0.8118,
         "g1_pooled_headroom_pct": -1.3853
       },
-      "code_sha256": "e0652f47dbeb2a6130cbccf21b2c8e2952ff6e1e4604fdbe64a1e283596bc4d8",
-      "finished_utc": "2026-10-28T16:20:45+00:00",
+      "code_sha256": "5b4ce727243c19785ee3855cee90def0bfa4bf433c4fcba6e4022e9fd7a1ab4e",
+      "finished_utc": "2026-10-29T00:50:32+00:00",
       "binaries": []
     }
   }

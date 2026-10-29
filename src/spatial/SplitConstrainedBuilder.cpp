@@ -77,10 +77,8 @@ inline void ExpandByVertex(BoundingBox& box, bool& seen, const Vector3& v) {
 /// process an entire corner pair per instruction. Lane 3 is a deterministic
 /// scratch pad (kept 0 by the operations below) — it is NEVER read back as
 /// geometry: every consumer (SurfaceArea, node emission) reads lanes 0..2.
-struct PadBox {
-    float mn[4]; ///< min.x, min.y, min.z, scratch
-    float mx[4]; ///< max.x, max.y, max.z, scratch
-};
+/// Declared in the public header (detail::PadBox) so BuildArena can hold records.
+using detail::PadBox;
 
 /// Union of two boxes under the same seen-protocol: an unseen source
 /// contributes nothing, an unseen destination adopts the source verbatim.
@@ -275,18 +273,14 @@ void LogLeafCountClampOnce() {
 /// (first-encountered zero wins, and an equal-valued zero never satisfies
 /// '<'). Ties and NaN behave identically because no arithmetic is involved,
 /// only value selection over the same vertex set in the same relative order.
-struct PrimRec {
-    Vector3 centroid;  ///< same double-then-cast value as Centroid()
-    PadBox box;        ///< tight AABB of finite vertices (v0, v1, v2 fold)
-    bool seen;         ///< any finite vertex; false => contributes nothing
-};
+/// Fields: centroid is the same double-then-cast value as Centroid(); box is the
+/// tight AABB of the finite vertices (v0, v1, v2 fold); seen is false when no
+/// vertex is finite, in which case the record contributes nothing.
+/// Storage: BuildArena::primRecs (declared in the public header).
+using PrimRec = detail::PrimRecord;
 
-/// Per-thread record buffer: allocated on the first build (warm-up), then
-/// reused — the "no heap after warm-up" promise extends to it. Per-thread
-/// buffers make concurrent builds on DIFFERENT threads safe; same-thread
-/// nesting is forbidden and asserted in debug builds.
-static thread_local std::vector<PrimRec> gPrimRecs;
-
+/// Re-entrancy depth, per thread. A trivially destructible thread_local int is
+/// safe at thread exit; only the non-trivial containers were a problem.
 #ifndef NDEBUG
 static thread_local int gBuildDepth = 0;
 struct NestingScopeGuard {
@@ -300,11 +294,11 @@ struct NestingScopeGuard {
 };
 #endif
 
-/// Per-thread byte-exact snapshot of the triangle span gPrimRecs was derived
-/// from (Triangle is the 36-byte POD from TraversalKernel.hpp — 3 Vector3, no
-/// padding). Same warm-up policy as gPrimRecs: the resize() below allocates on
-/// the first or a larger build of a thread only — zero heap growth after
-/// warm-up. This snapshot is the cache's ENTIRE validity state; the span's
+/// Byte-exact snapshot of the triangle span the arena's records (primRecs) were
+/// derived from (Triangle is the 36-byte POD from TraversalKernel.hpp — 3
+/// Vector3, no padding). Stored as BuildArena::primRecsSrc; Build*() reserves
+/// it at entry (Reserve), so the resize() in PrepareArena never allocates on a
+/// warm arena. This snapshot is the cache's ENTIRE validity state; the span's
 /// data pointer is deliberately NOT part of it (the records are a pure
 /// function of span content, so the address the content lives at is
 /// irrelevant).
@@ -339,18 +333,16 @@ struct NestingScopeGuard {
 /// fields, MakePrimRecKey and SameKey are gone in favour of the byte compare.
 ///
 /// Cost: one O(N) byte comparison per build. Memory: one extra 36-byte-per-
-/// triangle thread_local snapshot.
+/// triangle snapshot in the arena (BuildArena::primRecsSrc).
 static_assert(std::is_trivially_copyable_v<Triangle> && sizeof(Triangle) == 36,
-              "gPrimRecsSrc snapshot assumes the 36-byte POD Triangle");
-static thread_local std::vector<Triangle> gPrimRecsSrc;
+              "primRecsSrc snapshot assumes the 36-byte POD Triangle");
 
 // --- Build context -----------------------------------------------------------
 
-/// Per-build state threaded through the recursion. No globals other than the
-/// per-thread prim-record buffer and its content snapshot above; mutation
-/// flows through the arena reference (a reference member in a const context
-/// still designates mutable storage). \p recs aliases gPrimRecs.data() for
-/// the current build.
+/// Per-build state threaded through the recursion. No globals: all mutable
+/// state (index scratch, record cache, content snapshot) flows through the
+/// arena reference (a reference member in a const context still designates
+/// mutable storage). \p recs aliases arena.primRecs.data() for the current build.
 struct BuildCtx {
     std::span<const Triangle> tris;
     const SahConfig cfg;
@@ -940,19 +932,19 @@ void PrepareArena(BuildArena& arena, std::span<const Triangle> tris) {
     arena.centroidsOrder.resize(n);
 
     // Per-primitive records (see PrimRec): same loop pass as the index and
-    // centroid fill. resize() only allocates on the first, larger build of a
-    // thread — every later build lands inside the warm capacity.
+    // centroid fill. Storage is arena-owned; Reserve() above already grew it to
+    // n, so these resize() calls never allocate on a warm arena.
     //
     // The derivation below is a pure function of the triangle span's CONTENT,
     // NOT of the candidate plane, so a sweep that rebuilds once per candidate
     // over the same mesh would otherwise redo it 19-153 times. Validity is the
-    // exact byte comparison against the gPrimRecsSrc snapshot (contract above):
+    // exact byte comparison against the primRecsSrc snapshot (contract above):
     // on a hit only arena.indices (the identity permutation) needs refilling.
     // The data pointer is not consulted — records depend on content, not on
     // where that content happens to live.
     const bool recordsValid =
-        !tris.empty() && gPrimRecs.size() == n && gPrimRecsSrc.size() == n &&
-        std::memcmp(tris.data(), gPrimRecsSrc.data(), n * sizeof(Triangle)) == 0;
+        !tris.empty() && arena.primRecs.size() == n && arena.primRecsSrc.size() == n &&
+        std::memcmp(tris.data(), arena.primRecsSrc.data(), n * sizeof(Triangle)) == 0;
 
     if (recordsValid) {
         for (std::size_t i = 0; i < n; ++i) {
@@ -961,7 +953,7 @@ void PrepareArena(BuildArena& arena, std::span<const Triangle> tris) {
         return;
     }
 
-    gPrimRecs.resize(n);
+    arena.primRecs.resize(n);
 
     for (std::size_t i = 0; i < n; ++i) {
         arena.indices[i] = static_cast<std::uint32_t>(i);
@@ -975,7 +967,7 @@ void PrepareArena(BuildArena& arena, std::span<const Triangle> tris) {
         // paths used to run per visit — hoisted to once per build. The xyz
         // lanes copy the scalar fold verbatim (bit-identical); pad lanes stay
         // 0 forever and are never read as geometry.
-        PrimRec& rec = gPrimRecs[i];
+        PrimRec& rec = arena.primRecs[i];
         rec.centroid = c;
         BoundingBox bb{};
         bool bbSeen = false;
@@ -998,9 +990,9 @@ void PrepareArena(BuildArena& arena, std::span<const Triangle> tris) {
     // snapshot alongside the records it validates). Raw byte copy so the
     // comparison sees exactly the bytes this build derived from — padding
     // included, which at worst costs one conservative miss (see the contract).
-    gPrimRecsSrc.resize(n);
+    arena.primRecsSrc.resize(n);
     if (n > 0) {
-        std::memcpy(gPrimRecsSrc.data(), tris.data(), n * sizeof(Triangle));
+        std::memcpy(arena.primRecsSrc.data(), tris.data(), n * sizeof(Triangle));
     }
 }
 
@@ -1037,15 +1029,22 @@ void BuildArena::Reserve(std::uint32_t triangleCount) noexcept {
     if (indices.capacity() < n) indices.reserve(n);
     if (centroidsOrder.capacity() < n) centroidsOrder.reserve(n);
     if (centroids.capacity() < 3 * n) centroids.reserve(3 * n);
+    // Record cache (PrepareArena resizes to n): grown here so the first build
+    // of a fresh arena allocates at the same entry point as the scratch above.
+    if (primRecs.capacity() < n) primRecs.reserve(n);
+    if (primRecsSrc.capacity() < n) primRecsSrc.reserve(n);
 }
 
 void BuildArena::Reset() noexcept {
     // Drop contents, keep capacity — the reuse contract (R3): a second
-    // build on a warm arena must not allocate.
+    // build on a warm arena must not allocate. primRecs / primRecsSrc are NOT
+    // cleared: they are the content-validated record cache, and keeping them
+    // is what lets a repeat build over the same triangles skip the derivation.
     nodes.clear();
     indices.clear();
     centroidsOrder.clear();
     centroids.clear();
+    coherenceProbe.clear();
 }
 
 // --- SplitConstrainedBuilder -------------------------------------------------
@@ -1069,7 +1068,7 @@ void SplitConstrainedBuilder::BuildDefaultSAH(std::span<const Triangle> tris,
     PrepareArena(arena, tris);
 
     if (!tris.empty()) {
-        const BuildCtx ctx{ tris, config, arena, gPrimRecs.data() };
+        const BuildCtx ctx{ tris, config, arena, arena.primRecs.data() };
         assert(arena.nodes.size() + 1 <= arena.nodes.capacity() &&
                "mid-build allocation: BuildArena::Reserve node bound (2N-1) violated");
         arena.nodes.push_back(BvhNode{}); // root slot, filled by EmitSubtree
@@ -1095,7 +1094,7 @@ void SplitConstrainedBuilder::BuildWithSplit(std::span<const Triangle> tris,
     PrepareArena(arena, tris);
 
     if (!tris.empty()) {
-        const BuildCtx ctx{ tris, config, arena, gPrimRecs.data() };
+        const BuildCtx ctx{ tris, config, arena, arena.primRecs.data() };
         assert(arena.nodes.size() + 1 <= arena.nodes.capacity() &&
                "mid-build allocation: BuildArena::Reserve node bound (2N-1) violated");
         arena.nodes.push_back(BvhNode{}); // root slot, filled by EmitSubtree
@@ -1144,7 +1143,7 @@ FlatBVH SplitConstrainedBuilder::BuildWithSplitTree(std::span<const Triangle> tr
     PrepareArena(arena, tris);
 
     if (!tris.empty()) {
-        const BuildCtx ctx{ tris, config, arena, gPrimRecs.data() };
+        const BuildCtx ctx{ tris, config, arena, arena.primRecs.data() };
         assert(arena.nodes.size() + 1 <= arena.nodes.capacity() &&
                "mid-build allocation: BuildArena::Reserve node bound (2N-1) violated");
         arena.nodes.push_back(BvhNode{}); // root slot, filled by EmitSubtree

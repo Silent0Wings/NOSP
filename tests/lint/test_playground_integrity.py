@@ -105,8 +105,13 @@ def real_tree() -> None:
     pg = REPO / "playground"
     idea = lambda prefix: next(pg.glob(f"{prefix}_*"))  # noqa: E731
     r01 = results(idea("01"))
-    for c in ("no-fake-data", "launcher", "exit-code-propagates", "verdict-matches-gate"):
+    for c in ("launcher", "exit-code-propagates", "verdict-matches-gate"):
         expect(r01[c].status == "OK", f"G2: idea 01 {c} OK  [got {r01[c].text()}]")
+    # no-fake-data also scans the tools/ modules a flow imports (2026-10-28): idea 01
+    # imports dataset_preprocessor.py, whose one rule-9 hit is grandfathered in
+    # tests/lint/rule9_imported_baseline.txt, which reads REVIEW (never BROKEN).
+    expect(r01["no-fake-data"].status in ("OK", "REVIEW"),
+           f"G2: idea 01 no-fake-data OK or REVIEW (grandfathered import)  [got {r01['no-fake-data'].text()}]")
     # Ideas 02-06 were rebuilt on measured data (2026-10-15/16): a full verdict that
     # exists must be a TRUSTED one (the integrity check finds nothing broken); a
     # missing one (fresh checkout, no run yet) is fine. (Before the rebuild this row

@@ -1,6 +1,10 @@
 param (
     [switch]$DownloadSpatialLibs = $true,
-    [switch]$CheckOnnxRuntime = $true
+    [switch]$CheckOnnxRuntime = $true,
+    # Opt-in (torch is a large download): create tools/training/.venv and install
+    # the training package. CMake's E09 bound-run fixture and every training /
+    # pipeline script need it (setup-deps-fresh-machine, 2026-10-28).
+    [switch]$TrainingVenv
 )
 
 $ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -63,11 +67,16 @@ foreach ($t in $tools) {
 Write-Host "`n--- Raylib ---" -ForegroundColor Yellow
 if (Test-Path "$ProjectRoot\external\raylib\src\raylib.h") {
     Write-Host "  [OK] Raylib source verified in external/raylib" -ForegroundColor Green
-} else {
+} elseif (Test-Path "$ProjectRoot\raylib-master.zip") {
     Write-Host "  [NOTICE] Extracting Raylib from raylib-master.zip..." -ForegroundColor Yellow
     Expand-Archive -Path "$ProjectRoot\raylib-master.zip" -DestinationPath "$ProjectRoot\external\temp" -Force
     Move-Item "$ProjectRoot\external\temp\raylib-master\*" "$ProjectRoot\external\raylib" -Force
     Remove-Item "$ProjectRoot\external\temp" -Recurse -Force
+} else {
+    # setup-deps-fresh-machine (2026-10-28): a fresh checkout has neither
+    # external/raylib nor the old raylib-master.zip. That is fine: CMakeLists.txt
+    # FetchContent-s raylib at its pinned commit when external/raylib is absent.
+    Write-Host "  [OK] external/raylib absent: CMake fetches raylib at its pinned commit (FetchContent)." -ForegroundColor Green
 }
 
 # 3. Spatial Partition Libraries
@@ -244,6 +253,38 @@ if ($DownloadSpatialLibs) {
 
     Write-Host "  [OK] Expected geometry: 2,503 vertices / 4,968 triangles." -ForegroundColor Gray
     Write-Host "       Verify headless with: .\build\bin\nosp_datagen.exe --check-mesh" -ForegroundColor Gray
+}
+
+# 7. Training venv (tools/training/.venv)
+Write-Host "`n--- Training venv (tools/training/.venv) ---" -ForegroundColor Yellow
+$venvPy = "$ProjectRoot\tools\training\.venv\Scripts\python.exe"
+if (Test-Path $venvPy) {
+    Write-Host "  [OK] $venvPy present" -ForegroundColor Green
+} elseif ($TrainingVenv) {
+    $basePy = $null
+    if (Get-Command py -ErrorAction SilentlyContinue) { $basePy = @("py", "-3") }
+    elseif (Get-Command python -ErrorAction SilentlyContinue) { $basePy = @("python") }
+    if (-not $basePy) {
+        Write-Host "  [WARN] no Python 3 found (py launcher or python on PATH); install Python 3.9+ first" -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  [CREATING] tools/training/.venv with $($basePy -join ' ')" -ForegroundColor Yellow
+    & $basePy[0] @($basePy | Select-Object -Skip 1) -m venv "$ProjectRoot\tools\training\.venv"
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $venvPy)) {
+        Write-Host "  [WARN] venv creation failed" -ForegroundColor Red
+        exit 1
+    }
+    & $venvPy -m pip install --upgrade pip
+    & $venvPy -m pip install -e "$ProjectRoot\tools\training[dev]"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "  [WARN] pip install of tools/training failed (see above)" -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  [OK] training venv created and tools/training installed" -ForegroundColor Green
+} else {
+    Write-Host "  [NOTICE] absent. CMake with NOSP_BUILD_TESTS=ON (E09 fixture) and the training /" -ForegroundColor Yellow
+    Write-Host "           pipeline scripts need it: rerun with -TrainingVenv (large torch download)," -ForegroundColor Yellow
+    Write-Host "           or configure with -DNOSP_BUILD_TESTS=OFF." -ForegroundColor Yellow
 }
 
 Write-Host "`n[NOSP] Dependency setup check complete." -ForegroundColor Green

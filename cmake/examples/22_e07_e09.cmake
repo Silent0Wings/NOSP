@@ -171,7 +171,7 @@ if(TARGET nosp_example_framework
         if(NOT EXISTS "${_nosp_e09_venv_python}" OR NOT TARGET nosp_datagen)
             message(FATAL_ERROR
                 "NOSP E09: the bound-run fixture needs tools/training/.venv (with torch) and the "
-                "nosp_datagen target. Create the venv (scripts/setup_dependencies.ps1) or "
+                "nosp_datagen target. Create the venv (scripts/setup/setup_dependencies.ps1 -TrainingVenv) or "
                 "configure with -DNOSP_BUILD_TESTS=OFF.")
         endif()
         add_test(NAME e09_bound_run_fixture

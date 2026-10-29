@@ -12,12 +12,21 @@ Keys (all strings):
   nosp.checkpoint_sha256  -- SHA-256 of the checkpoint file exported ("" when the
                              export came straight from an in-memory model)
   nosp.scene_source       -- "file" | "in-memory" | "unknown" (sidecar value)
+
+Build identity keys (stamped on every Model 1 / Model 2 export, bound or not):
+  nosp.feature_contract_version -- FEATURE_CONTRACT_VERSION: the version of the
+                                   input-feature contract the graph was exported
+                                   against (bump when the feature layout changes)
+  nosp.build_git_commit         -- `git rev-parse HEAD` read at EXPORT time, or
+                                   "unknown" (never a configure-time value)
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
+import subprocess
 from pathlib import Path
 from typing import Dict, Mapping, Optional, Union
 
@@ -28,6 +37,38 @@ KEY_MESH = "nosp.mesh_sha256"
 KEY_CHECKPOINT = "nosp.checkpoint_sha256"
 KEY_SCENE_SOURCE = "nosp.scene_source"
 REQUIRED_KEYS = (KEY_DATASET, KEY_MESH, KEY_CHECKPOINT, KEY_SCENE_SOURCE)
+
+# Single definition of the Model 1 / Model 2 input-feature contract version.
+# Model 1 (7-D pose + Fourier lift) and Model 2 (28 pre-encoded Fourier features)
+# are both at version "1"; bump it only when the feature layout or encoding changes.
+FEATURE_CONTRACT_VERSION = "1"
+KEY_FEATURE_CONTRACT_VERSION = "nosp.feature_contract_version"
+KEY_BUILD_GIT_COMMIT = "nosp.build_git_commit"
+IDENTITY_KEYS = (KEY_FEATURE_CONTRACT_VERSION, KEY_BUILD_GIT_COMMIT)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+_GIT_SHA_RE = re.compile(r"[0-9a-f]{40,64}")
+
+
+def build_git_commit(repo_dir: PathLike = REPO_ROOT) -> str:
+    """`git rev-parse HEAD` of `repo_dir`, read at run time; "unknown" on any
+    failure (no git, not a checkout, non-hex output). Same policy as
+    src/spatial/DatagenMain.cpp RunTimeGitHead: never a configure-time value."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo_dir),
+                             capture_output=True, text=True, timeout=15, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    head = out.stdout.strip() if out.returncode == 0 else ""
+    return head if _GIT_SHA_RE.fullmatch(head) else "unknown"
+
+
+def identity_props() -> Dict[str, str]:
+    """Build-identity metadata_props every exported Model 1 / Model 2 carries."""
+    return {
+        KEY_FEATURE_CONTRACT_VERSION: FEATURE_CONTRACT_VERSION,
+        KEY_BUILD_GIT_COMMIT: build_git_commit(),
+    }
 
 
 def _sha256(path: PathLike) -> str:

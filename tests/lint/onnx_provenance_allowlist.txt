@@ -1,0 +1,17 @@
+# onnx_provenance_allowlist.txt -- legacy register for the ONNX-provenance check in
+# tests/lint/test_no_placeholders.py (backlog placeholder-elimination-guard, sub-item onnx-provenance-row).
+#
+# Every assets/neural/**/*.onnx must carry nosp.checkpoint_sha256 and nosp.dataset_sha256.
+# A file without them needs one line here; its reason must name a deletion entry.
+# Format, one entry per line:   path.onnx  # owner-entry-id  reason
+# A line whose file is gone or already stamped FAILS the lint: remove it then.
+#
+# Provenance as found 2026-10-28 (no nosp.* metadata stamp of any kind in either file):
+#   nosp_model2_lut.onnx          .dsh/FINAL_COMPLETION_REPORT.md names `export_model2_onnx.py --dummy`
+#                                 as its generator; the initializer-shape comparison that would confirm it
+#                                 (retire-root-onnx-scripts) has NOT been run.
+#   nosp_view_param_predictor.onnx produced by tools/training/view_parameter_predictor.py --export-onnx (a training
+#                                 export); no stamp, so it predates the stamping.
+
+assets/neural/nosp_model2_lut.onnx  # placeholder-elimination-guard  legacy: no nosp.* stamp; generator unverified (.dsh report says --dummy export); deletion entry: retire-root-onnx-scripts (placeholder-elimination-guard)
+assets/neural/nosp_view_param_predictor.onnx  # placeholder-elimination-guard  legacy: no nosp.* stamp; trained-export predates stamping; deletion entry: retire-root-onnx-scripts (placeholder-elimination-guard) unless re-exported with stamps

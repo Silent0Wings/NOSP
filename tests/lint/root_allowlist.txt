@@ -4,6 +4,7 @@
 
 # Canonical root files
 .gitignore
+.gitattributes
 CMakeLists.txt
 CMakePresets.json
 README.md

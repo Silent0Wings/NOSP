@@ -19,7 +19,7 @@
 #include "../../src/spatial/NeuralIndexDemoScene.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
-#include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/spatial/DominantAxisIndex.hpp" // view-driven split = the dominant-axis baseline
 #include "nosp/spatial/ViewAlignedSplitter.hpp"
 #include "../NoAllocTestHarness.hpp"
 
@@ -210,7 +210,7 @@ void RunParity(std::uint64_t count, const nosp::spatial::demo::BunnyInstanceMesh
     CHECK(error.empty());
     CHECK(scene.worldBounds.size() == count);
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -279,7 +279,7 @@ void TestNoAllocationHotPath() {
     const DemoScene scene = BuildBunnyInstanceScene(spec, error);
     CHECK(scene.worldBounds.size() == 1000);
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -377,7 +377,7 @@ void TestCameraPathDeterminism() {
 /// Runs one path frame-by-frame against the index and the oracle, requiring
 /// set-exact parity on every frame and accumulating the visible fraction.
 /// Returns the mean visible fraction; fills min/max.
-double RunPathFractionStats(const DemoScene& scene, nosp::spatial::NOSPNeuralIndex& nospIndex,
+double RunPathFractionStats(const DemoScene& scene, nosp::spatial::DominantAxisIndex& nospIndex,
                             nosp::spatial::BruteForceIndex& oracle,
                             const nosp::spatial::demo::CameraPath& path,
                             std::size_t stride, double& outMin, double& outMax) {
@@ -434,7 +434,7 @@ void TestFlythroughExercisesCulling() {
     const DemoScene scene = BuildBunnyInstanceScene(spec, error);
     CHECK(error.empty());
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -463,7 +463,7 @@ void TestOrbitBaselineVisibleFraction() {
     const DemoScene scene = BuildBunnyInstanceScene(spec, error);
     CHECK(error.empty());
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -499,7 +499,7 @@ void TestPanPathParity() {
     const DemoScene scene = BuildBunnyInstanceScene(spec, error);
     CHECK(error.empty());
 
-    nosp::spatial::NOSPNeuralIndex nospIndex;
+    nosp::spatial::DominantAxisIndex nospIndex;
     nosp::spatial::BruteForceIndex oracle;
     nospIndex.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);
@@ -615,7 +615,7 @@ void TestViewDepthExtentAwareAudit() {
     CHECK(error.empty());
     const std::size_t n = scene.worldBounds.size();
 
-    nosp::spatial::NOSPNeuralIndex index;
+    nosp::spatial::DominantAxisIndex index;
     nosp::spatial::BruteForceIndex oracle;
     index.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);

@@ -112,10 +112,10 @@ void TestShapeAndHonestyFlags() {
     // The oracle is the brute-force backend, and every backend was built over the
     // one shared object span.
     CHECK(std::strstr(model.BackendName(0), "brute-force") != nullptr);
-    // Backend 4 is the view-dependent NOSPNeuralIndex.
-    CHECK(std::strstr(model.BackendName(4), "NOSPNeural") != nullptr);
+    // Backend 4 is the view-dependent DominantAxisIndex (the NOSPNeuralIndex baseline).
+    CHECK(std::strstr(model.BackendName(4), "DominantAxisIndex") != nullptr);
     CHECK(std::string_view(CompareBackendsModel::ShortBackendName(4)) ==
-          std::string_view("NOSPNeural"));
+          std::string_view("DominantAxis"));
     for (std::size_t b = 0; b < CompareBackendsModel::kBackendCount; ++b) {
         CHECK(model.MemoryUsage(b) > 0u);
         CHECK(model.BackendName(b) != nullptr);

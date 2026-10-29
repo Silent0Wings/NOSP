@@ -6,6 +6,7 @@
 #include "nosp/spatial/DatasetSchema.hpp"
 #include "nosp/spatial/HeadroomAudit.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -180,6 +181,61 @@ std::vector<DatasetRecord> ReadIfPresent(const char* rel, bool& present) {
     return recs;
 }
 
+/// Checks one held-out split against the published M2 re-scope row: fixed-cell means
+/// (const X t=0.50 = cell 25, const X t=0.22 = cell 11), the per-view oracle, the
+/// beats-SAH rates, and "0 of 153 fixed cells beat SAH on average".
+void CheckSplitAgainstPublished(const char* name, const std::vector<DatasetRecord>& v, std::size_t wantN,
+                                double constX050, double constX022, double oracleMean,
+                                double constBeatsPct, double oracleBeatsPct) {
+    CHECK(v.size() == wantN);
+    const RatioStats c = CellRatioStats(v, 25);   // X, t = 0.50
+    const RatioStats c22 = CellRatioStats(v, 11); // X, t = 0.22
+    const RatioStats o = OracleRatioStats(v);
+    const AuditReport rep = AuditHeadroom(v, AuditConfig{});
+    std::printf("m2-rescope %s (n=%zu): const(X,0.50) %.5f (published %.5f), const(X,0.22) %.5f, "
+                "oracle %.5f (published %.5f), cells below SAH %u/%u\n",
+                name, v.size(), c.mean, constX050, c22.mean, o.mean, oracleMean,
+                rep.cellsBelowSahOnMean, rep.cellsScoredOnMean);
+    CHECK_NEAR(c.mean, constX050, 1e-5);
+    CHECK_NEAR(c22.mean, constX022, 1e-5);
+    CHECK_NEAR(o.mean, oracleMean, 1e-5);
+    CHECK_NEAR(c.beatsSahPct, constBeatsPct, 0.01);
+    CHECK_NEAR(o.beatsSahPct, oracleBeatsPct, 0.01);
+    CHECK(rep.cellsBelowSahOnMean == 0u);
+    CHECK(rep.cellsScoredOnMean > 0u && rep.cellsScoredOnMean <= kCandidateCount);
+}
+
+void TestCellsBelowSahAndProfile() {
+    // 4 views, every cell 1.10 x SAH except:
+    //   cell 3: 0.98 everywhere            -> mean < 1, counted
+    //   cell 4: 1.02 everywhere            -> mean > 1, not counted
+    //   cell 5: 0.97 on 3 views, +inf on 1 -> mean over finite views 0.97, counted
+    //   cell 7: +inf on every view         -> no finite view, not scored
+    std::vector<DatasetRecord> recs;
+    for (std::uint32_t i = 0; i < 4; ++i) {
+        DatasetRecord r = Rec(i, 1.10f);
+        r.costVector[3] = 98.0f;
+        r.costVector[4] = 102.0f;
+        r.costVector[5] = (i == 2) ? kInf : 97.0f;
+        r.costVector[7] = kInf;
+        recs.push_back(r);
+    }
+    const AuditReport rep = AuditHeadroom(recs, AuditConfig{});
+    CHECK(rep.cellsScoredOnMean == kCandidateCount - 1);
+    CHECK(rep.cellsBelowSahOnMean == 2u);
+
+    const std::vector<CellRow> profile = FixedCellProfile(recs);
+    CHECK(profile.size() == kCandidateCount);
+    if (profile.size() == kCandidateCount) {
+        for (std::uint32_t k = 0; k < kCandidateCount; ++k) CHECK(profile[k].index == k);
+        CHECK_NEAR(profile[3].stats.mean, 0.98, 1e-6);
+        CHECK_NEAR(profile[5].stats.mean, 0.97, 1e-6);
+        CHECK(profile[5].stats.nonFinite == 1u);
+        CHECK(profile[7].stats.n == 0u);
+        CHECK(profile[51 + 25].axis == 1 && std::fabs(profile[51 + 25].t - 0.5f) < 1e-6f);
+    }
+}
+
 void TestReproducesPublishedM2RescopeNumbers() {
     // The 2026-10-06 M2 re-scope (build/m2_rescope_metrics.py) published, for
     // the interleaved held-out views (viewId % 10 == 5) of the synthetic
@@ -188,18 +244,154 @@ void TestReproducesPublishedM2RescopeNumbers() {
     bool present = false;
     const std::vector<DatasetRecord> all = ReadIfPresent(".ignore/benchmark_results/m1_dataset_5000.nospds", present);
     if (!present) {
-        std::printf("m2-rescope reproduction: skipped (synthetic forensic dataset absent)\n");
+        std::printf("m2-rescope reproduction: INCOMPLETE (m1_dataset_5000.nospds absent or unreadable); "
+                    "published rows not compared\n");
         return;
     }
+    // Published rows: todo.md "Re-scope analysis (2026-10-06)" tables. Expected values were
+    // also reproduced by tools/training/scratch/headroom_port_crosscheck.py on this file.
     std::vector<DatasetRecord> held;
     for (const auto& r : all) if (r.pose.viewpointId % 10 == 5) held.push_back(r);
-    CHECK(held.size() == 500);
-    const RatioStats c = CellRatioStats(held, 25); // X, t = 0.50
-    const RatioStats o = OracleRatioStats(held);
-    std::printf("m2-rescope reproduction: const(X,0.50) %.5f (published 1.00179), oracle %.5f (published 0.99720)\n",
-                c.mean, o.mean);
-    CHECK_NEAR(c.mean, 1.00179, 1e-5);
-    CHECK_NEAR(o.mean, 0.99720, 1e-5);
+    CheckSplitAgainstPublished("interleaved", held, 500, 1.00179, 1.00179, 0.99720, 74.20, 88.60);
+
+    // cap_holdout: unit direction (p - c) / |p - c| has y > 0.7, c = mean camera position
+    // over all records (CAP_DEFAULT in dataset_preprocessor.py). Published n = 750.
+    double cx = 0, cy = 0, cz = 0;
+    for (const auto& r : all) { cx += r.pose.posX; cy += r.pose.posY; cz += r.pose.posZ; }
+    const double n = double(all.size());
+    cx /= n; cy /= n; cz /= n;
+    std::vector<DatasetRecord> cap;
+    for (const auto& r : all) {
+        const double dx = r.pose.posX - cx, dy = r.pose.posY - cy, dz = r.pose.posZ - cz;
+        const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
+        if (len > 1e-12 && dy / len > 0.7) cap.push_back(r);
+    }
+    CheckSplitAgainstPublished("cap_holdout", cap, 750, 1.00000, 1.00000, 0.99995, 100.00, 100.00);
+    // The published random rows (1.06503 / 1.08061) use the Python generator's RNG and are
+    // not reproducible by the splitmix64 baseline; only seeded determinism is checked.
+}
+
+// --- GroupByRadius (multi-distance-orbit-sampling §1.2 per-distance audit) ----
+
+/// One record per (direction, shell): the six axis directions on spheres of the
+/// given radii about the origin, interleaved shell-fastest so the grouping has to
+/// sort. Shell s carries a cheap cell (10 + s) at 0.90 x SAH; every other cell is
+/// 1.05 x SAH. Per shell: best constant = cell 10 + s, oracle = 0.90, so the shell
+/// is "nothing to learn". Pooled: the oracle is still 0.90 but no single cell is
+/// below 1.00, so the verdict flips to LEARNABLE.
+std::vector<DatasetRecord> MakeShellRecords(const std::vector<float>& radii) {
+    static const float kDirs[6][3] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 },
+                                        { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
+    std::vector<DatasetRecord> recs;
+    std::uint32_t id = 0;
+    for (const auto& dir : kDirs) {
+        for (std::size_t s = 0; s < radii.size(); ++s) {
+            DatasetRecord r = Rec(id, 1.05f);
+            r.costVector[10 + s] = 90.0f;
+            r.pose.posX = dir[0] * radii[s];
+            r.pose.posY = dir[1] * radii[s];
+            r.pose.posZ = dir[2] * radii[s];
+            recs.push_back(r);
+            ++id;
+        }
+    }
+    return recs;
+}
+
+void TestGroupByRadiusReproducesSweep() {
+    const AuditConfig cfg{};
+    const Vector3 origin = { 0.0f, 0.0f, 0.0f };
+    const std::vector<float> radii = { 1.0f, 2.0f, 4.0f };
+    const std::vector<DatasetRecord> recs = MakeShellRecords(radii);
+
+    const std::vector<RadiusGroup> groups = GroupByRadius(recs, origin, cfg);
+    CHECK(groups.size() == radii.size());
+    std::size_t covered = 0;
+    if (groups.size() == radii.size()) {
+        for (std::size_t s = 0; s < radii.size(); ++s) {
+            // The per-shell sweep: this shell's records audited directly.
+            std::vector<DatasetRecord> shell;
+            for (const auto& r : recs) {
+                if (r.pose.viewpointId % radii.size() == s) shell.push_back(r);
+            }
+            const AuditReport sweep = AuditHeadroom(shell, cfg);
+            const RadiusGroup& g = groups[s];
+            CHECK_NEAR(g.radius, radii[s], 1e-9);
+            CHECK(g.report.views == 6 && sweep.views == 6);
+            CHECK(g.report.bestConstant.valid);
+            CHECK(g.report.bestConstant.index == static_cast<std::uint32_t>(10 + s));
+            CHECK(g.report.bestConstant.index == sweep.bestConstant.index);
+            CHECK(g.report.oracle.mean == sweep.oracle.mean);
+            CHECK(g.report.bestConstant.stats.mean == sweep.bestConstant.stats.mean);
+            CHECK(g.report.learnable == sweep.learnable);
+            CHECK_NEAR(g.report.oracle.mean, 0.90, 1e-6);
+            CHECK(!g.report.learnable); // within a shell the constant cell already reaches the oracle
+            covered += g.report.views;
+        }
+    }
+    CHECK(covered == recs.size()); // every record in exactly one group
+
+    // Pooled over all shells the verdict flips: no single cell serves every shell.
+    const AuditReport pooled = AuditHeadroom(recs, cfg);
+    CHECK(pooled.learnable);
+    CHECK_NEAR(pooled.oracle.mean, 0.90, 1e-6);
+    CHECK_NEAR(pooled.bestConstant.stats.mean, 1.00, 1e-6);
+
+    // Radii within relTol (1e-3, relative) chain into one group.
+    CHECK(GroupByRadius(MakeShellRecords({ 2.0f, 2.0002f }), origin, cfg).size() == 1);
+
+    // Bunny artefact: per-shell oracle x SAH and pooled rows from the published
+    // multidist audit. INCOMPLETE (never PASS) when the dataset is absent.
+    const char* kRel = ".ignore/benchmark_results/bunny_dataset_multidist.nospds";
+    const std::string path = nosp::render::ResolveAssetPath(kRel);
+    DatasetHeader bh{};
+    std::vector<DatasetRecord> bunny;
+    if (path.empty() || !DatasetFile::Read(path, bh, bunny, nullptr)) {
+        std::printf("group_by_radius bunny: INCOMPLETE (%s absent or unreadable); "
+                    "per-shell rows not compared\n", kRel);
+        return;
+    }
+    // Scene bounds as the CLI derives them (ComputeSceneBounds over the bunny's
+    // triangle vertices); the provenance sidecar is not linked into this target.
+    const nosp::render::MeshLoadResult mesh = nosp::render::LoadBunnyMesh();
+    if (!mesh.ok) {
+        std::printf("group_by_radius bunny: INCOMPLETE (canonical bunny mesh not loadable)\n");
+        return;
+    }
+    BoundingBox sceneBounds{};
+    sceneBounds.min = { 1e30f, 1e30f, 1e30f };
+    sceneBounds.max = { -1e30f, -1e30f, -1e30f };
+    for (const auto& tri : mesh.mesh.triangles) {
+        const Vector3 pts[3] = { tri.v0, tri.v1, tri.v2 };
+        for (const auto& p : pts) {
+            sceneBounds.min = { std::min(sceneBounds.min.x, p.x), std::min(sceneBounds.min.y, p.y),
+                                std::min(sceneBounds.min.z, p.z) };
+            sceneBounds.max = { std::max(sceneBounds.max.x, p.x), std::max(sceneBounds.max.y, p.y),
+                                std::max(sceneBounds.max.z, p.z) };
+        }
+    }
+    const Vector3 centre = { (sceneBounds.min.x + sceneBounds.max.x) * 0.5f,
+                             (sceneBounds.min.y + sceneBounds.max.y) * 0.5f,
+                             (sceneBounds.min.z + sceneBounds.max.z) * 0.5f };
+    const std::vector<RadiusGroup> bgroups = GroupByRadius(bunny, centre, cfg, &sceneBounds);
+    // headroom_audit_bunny_multidist.md, per-distance table (5 d.p.).
+    static const double kShellRadius[6] = { 0.14988, 0.22482, 0.37470, 0.74940, 1.49880, 2.99760 };
+    static const double kShellOracle[6] = { 0.97803, 0.99171, 0.99321, 0.98968, 0.98431, 0.98920 };
+    CHECK(bgroups.size() == 6);
+    if (bgroups.size() == 6) {
+        for (std::size_t s = 0; s < 6; ++s) {
+            CHECK(bgroups[s].report.views == 1000);
+            CHECK_NEAR(bgroups[s].radius, kShellRadius[s], 1e-5);
+            CHECK_NEAR(bgroups[s].report.oracle.mean, kShellOracle[s], 1e-5);
+        }
+    }
+    // headroom_audit_bunny_multidist.csv, pooled rows (6 d.p.).
+    const AuditReport bunnyPooled = AuditHeadroom(bunny, cfg, &sceneBounds);
+    CHECK_NEAR(bunnyPooled.oracle.mean, 0.987690, 1e-5);
+    CHECK_NEAR(bunnyPooled.bestConstant.stats.mean, 1.000151, 1e-5);
+    CHECK(bunnyPooled.bestConstant.axis == 1);
+    CHECK_NEAR(bunnyPooled.bestConstant.t, 0.44, 1e-6);
+    CHECK(bunnyPooled.learnable);
 }
 
 // --- CLI ---------------------------------------------------------------------
@@ -262,12 +454,14 @@ int main() {
     TestConstantCellArgmin();
     TestInfCellsExcluded();
     TestOracleIsLowerBound();
+    TestCellsBelowSahAndProfile();
     TestFlatSurfaceSaysNothingToLearn();
     TestSahAlreadyOptimalSaysNothingToLearn();
     TestLearnableFixturePasses();
     TestRandomBaselineSeeded();
     TestSpatialMedianUsesLargestExtent();
     TestReproducesPublishedM2RescopeNumbers();
+    TestGroupByRadiusReproducesSweep();
     TestCliExitCodes();
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

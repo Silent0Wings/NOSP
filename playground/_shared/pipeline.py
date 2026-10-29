@@ -42,6 +42,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flow_common as fc  # noqa: E402
+import import_scan  # noqa: E402
 
 
 class GateFailed(Exception):
@@ -87,7 +88,11 @@ def code_hashes(idea: Path) -> Dict[str, str]:
     idea = Path(idea).resolve()
     flow = [p for p in (idea / "scripts").rglob("*.py") if "__pycache__" not in p.parts]
     shared = [p for p in SHARED.glob("*.py")]
-    return {"flow_sha256": _hash_files(flow, idea), "shared_sha256": _hash_files(shared, SHARED)}
+    # imported_sha256: the tools/ modules the flow imports (backlog rule9-lint-scan-imported-modules).
+    # Recorded in verdict provenance; a verdict without it is REVIEW in integrity C5, not BROKEN.
+    imported = import_scan.imported_hashes(flow, fc.REPO)
+    return {"flow_sha256": _hash_files(flow, idea), "shared_sha256": _hash_files(shared, SHARED),
+            "imported_sha256": imported}
 
 
 def _git_state() -> Dict[str, Any]:

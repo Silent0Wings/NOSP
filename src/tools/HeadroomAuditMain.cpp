@@ -5,7 +5,7 @@
 //                       [--min-headroom-pct F] [--seed S]
 //
 // Writes PREFIX.md (verdict + baseline tables) and PREFIX.csv (one row per
-// baseline). Reads PATH.provenance.json when present to report the scene
+// baseline, then one "cell" row per fixed (axis, t) cell = the cost surface). Reads PATH.provenance.json when present to report the scene
 // identity and to compute the spatial-median row from the scene bounds.
 //
 // Exit codes: 0 LEARNABLE, 5 NOTHING TO LEARN, 2 usage error, 3 I/O failure.
@@ -236,6 +236,8 @@ int main(int argc, char** argv) {
         if (rep.bestConstant.valid) line("best_constant", rep.bestConstant.axis, rep.bestConstant.t, rep.bestConstant.stats);
         if (rep.spatialMedian.valid) line("spatial_median", rep.spatialMedian.axis, 0.5, rep.spatialMedian.stats);
         line("random", -1, -1.0, rep.random);
+        // Fixed-cell cost surface (M2 re-scope cost-surface table): one row per cell.
+        for (const CellRow& c : FixedCellProfile(records)) line("cell", c.axis, c.t, c.stats);
     }
 
     std::cout << "nosp_headroom_audit: " << records.size() << " views, oracle " << Fx(rep.oracle.mean, 5)

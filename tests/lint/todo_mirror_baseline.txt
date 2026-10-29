@@ -1,0 +1,2 @@
+# todo-mirror-consistency baseline: may only shrink
+classify::.ignore/todo/todo.md=open,.ignore/todo/todo_benchmarking.md=x,.ignore/todo/todo_raylib_integration.md=open

@@ -1,6 +1,7 @@
 #include "nosp/spatial/HierarchicalLabeler.hpp"
 
 #include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/spatial/SidedSplitBuilder.hpp" // NearIsFirst (shared near/far rule)
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/SplitFamily.hpp"
 
@@ -81,6 +82,13 @@ namespace {
 /// only ever traces its own penetrating subset, never re-traces the parent's
 /// full frustum, and levels are never jointly optimized (exponential, and
 /// explicitly rejected by the spec decision).
+/// Absolute depth limits of the two root children under per-side budgets
+/// (asymmetric-split-depth-experiment). Only the root split reads them.
+struct SideLimits {
+    std::uint32_t nearLimit; ///< nearDepth + 1: nodes on the near side split iff depth < nearLimit
+    std::uint32_t farLimit;  ///< farDepth + 1
+};
+
 void BuildSubtree(HierarchicalLabel& label,
                   std::uint32_t nodeIdx,
                   std::uint32_t depthLimit,
@@ -89,7 +97,8 @@ void BuildSubtree(HierarchicalLabel& label,
                   const Camera3D& camera,
                   const HierarchicalLabelerConfig& cfg,
                   const EvaluatorConfig& eval,
-                  const SplitFamilyRegistry* families) {
+                  const SplitFamilyRegistry* families,
+                  const SideLimits* sides) {
     LabelNode& node = label.nodes[nodeIdx];
     node.triCount = static_cast<std::uint32_t>(tris.size());
     node.rayCount = static_cast<std::uint32_t>(nodeRays.size());
@@ -207,7 +216,7 @@ void BuildSubtree(HierarchicalLabel& label,
     if (!planeOk ||
         MeshSplitter::ValidateSplit(leftCount, rightCount, cfg.minTriangleRatio) !=
             SplitReject::None ||
-        label.nodes.size() + 2 > kHierMaxTreeNodes) {
+        label.nodes.size() + 2 > ((1u << (label.appliedDepth + 1u)) - 1u)) {
         LabelNode& demoted = label.nodes[nodeIdx];
         demoted.axis = -1;
         demoted.t = 0.5f;
@@ -257,6 +266,17 @@ void BuildSubtree(HierarchicalLabel& label,
     // Push children in PREORDER (left subtree fully before the right child
     // is created), so every child index exceeds its parent and the right
     // child's index also exceeds every index inside the left subtree.
+    // Per-side budgets (root split only): child[0] is the h >= 0 side (the
+    // left box here), child[1] the h < 0 side. The nearer root child takes the
+    // near budget, the other the far budget; deeper nodes inherit their side's
+    // limit through depthLimit. Without sides both children keep depthLimit.
+    std::uint32_t childLimit[2] = { depthLimit, depthLimit };
+    if (sides != nullptr) {
+        const bool firstIsNear = NearIsFirst(stats.leftBox, stats.rightBox, camera);
+        childLimit[0] = firstIsNear ? sides->nearLimit : sides->farLimit;
+        childLimit[1] = firstIsNear ? sides->farLimit : sides->nearLimit;
+    }
+
     LabelNode leftChild{};
     leftChild.bounds = stats.leftBox;
     leftChild.depth = parentDepth + 1;
@@ -266,8 +286,8 @@ void BuildSubtree(HierarchicalLabel& label,
     const auto leftIdx = static_cast<std::uint32_t>(label.nodes.size());
     label.nodes.push_back(std::move(leftChild));
 
-    BuildSubtree(label, leftIdx, depthLimit, std::move(leftTris),
-                 std::move(leftRays), camera, cfg, eval, families);
+    BuildSubtree(label, leftIdx, childLimit[0], std::move(leftTris),
+                 std::move(leftRays), camera, cfg, eval, families, nullptr);
 
     LabelNode rightChild{};
     rightChild.bounds = stats.rightBox;
@@ -278,8 +298,8 @@ void BuildSubtree(HierarchicalLabel& label,
     const auto rightIdx = static_cast<std::uint32_t>(label.nodes.size());
     label.nodes.push_back(std::move(rightChild));
 
-    BuildSubtree(label, rightIdx, depthLimit, std::move(rightTris),
-                 std::move(rightRays), camera, cfg, eval, families);
+    BuildSubtree(label, rightIdx, childLimit[1], std::move(rightTris),
+                 std::move(rightRays), camera, cfg, eval, families, nullptr);
 
     // Index-based, NOT reference-based: the recursive pushes above reallocated
     // the vector, so `node` (and any other LabelNode&) has been dangling
@@ -302,6 +322,21 @@ bool HierarchicalLabeler::ValidateLabelerFamilies(const std::vector<std::string>
                 return false;
             }
         }
+    }
+    return true;
+}
+
+bool HierarchicalLabeler::ValidateSideBudgets(const HierarchicalLabelerConfig& cfg, std::string& err) {
+    const bool nearSet = cfg.nearDepth != kHierUseFootprint;
+    const bool farSet = cfg.farDepth != kHierUseFootprint;
+    if (!nearSet && !farSet) return true;
+    if (nearSet != farSet) {
+        err = "per-side budgets must be set together (nearDepth and farDepth)";
+        return false;
+    }
+    if (cfg.nearDepth > kHierMaxDepth || cfg.farDepth > kHierMaxDepth) {
+        err = "per-side budget must be in [0, " + std::to_string(kHierMaxDepth) + "] levels below the root";
+        return false;
     }
     return true;
 }
@@ -376,7 +411,19 @@ HierarchicalLabel HierarchicalLabeler::LabelViewpointWithCachedRays(
     HierarchicalLabelerConfig config = cfg;
     config.minDepth = std::clamp(config.minDepth, kHierMinDepth, kHierMaxDepth);
     config.maxDepth = std::clamp(config.maxDepth, config.minDepth, kHierMaxDepth);
-    const std::uint32_t depthLimit = ClampDepth(out.footprint, config);
+    std::string budgetErr;
+    if (!ValidateSideBudgets(cfg, budgetErr)) return out; // invalid per-side budgets: valid == false
+
+    // Single footprint budget (default) or per-side budgets. Per-side: the root
+    // is always split; the near and far sides get nearDepth / farDepth further
+    // levels, i.e. absolute depth limits nearDepth + 1 and farDepth + 1.
+    const bool sided = cfg.nearDepth != kHierUseFootprint;
+    SideLimits sideLimits{};
+    std::uint32_t depthLimit = ClampDepth(out.footprint, config);
+    if (sided) {
+        sideLimits = { cfg.nearDepth + 1u, cfg.farDepth + 1u };
+        depthLimit = std::max(sideLimits.nearLimit, sideLimits.farLimit);
+    }
     out.appliedDepth = depthLimit; // the budget this viewpoint actually got
     out.valid = true;
 
@@ -406,7 +453,8 @@ HierarchicalLabel HierarchicalLabeler::LabelViewpointWithCachedRays(
     std::vector<Triangle> rootTris(scene.begin(), scene.end());
     std::vector<Ray> rootRays(rays.begin(), rays.end());
     BuildSubtree(out, 0u, depthLimit, std::move(rootTris), std::move(rootRays),
-                 camera, config, eval, registry.Count() > 0 ? &registry : nullptr);
+                 camera, config, eval, registry.Count() > 0 ? &registry : nullptr,
+                 sided ? &sideLimits : nullptr);
     return out;
 }
 

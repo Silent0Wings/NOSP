@@ -79,6 +79,16 @@ struct DatasetGenConfig {
     std::string   meshSha256;             ///< SHA-256 of that file ("" = in-memory scene)
     std::string   tool            = "BatchDataCollector"; ///< producing tool name
     std::string   buildGitCommit  = "unknown";            ///< configure-time commit of the producing build
+    // Hierarchical sidecar (hierarchical-collector-integration, --hier). When
+    // true, every view is also labelled by HierarchicalLabeler on the SAME
+    // cached ray grid and PATH.hier (NOSPHIE v1) is written in pose order,
+    // with its own journal (PATH.hier.journal) and checkpoint (PATH.hier.ckpt)
+    // honouring resume. Off (default): nothing hierarchical is computed or
+    // written, and every .nospds / .ckpt / provenance byte is unchanged.
+    bool          hierarchical    = false;
+    /// Deepest label tree per view, in [1, 3] (--hier-max-depth). The labeler's
+    /// footprint bands pick the applied depth per view up to this clamp.
+    std::uint32_t hierMaxDepth    = 3;
 };
 
 /// Aggregate result of one Collect() run.
@@ -90,6 +100,10 @@ struct CollectStats {
     std::uint64_t recordsWritten = 0;    ///< total records in the output file
     double        elapsedMs      = 0.0;
     std::uint32_t crc32          = 0;    ///< CRC32 (IEEE 802.3) of the full record stream
+    // Hierarchical sidecar (hierarchical runs only; all zero otherwise).
+    std::uint64_t hierNodesWritten = 0;  ///< node records in PATH.hier
+    std::uint32_t hierCrc32      = 0;    ///< payloadCrc32 of PATH.hier, as read back after the write
+    std::uint32_t hierRootDemoted = 0;   ///< views (labelled THIS run) whose tree root the labeler demoted to a leaf
 };
 
 /// Checkpoint sidecar (PATH.ckpt), fixed 24-byte packed layout.
@@ -173,12 +187,6 @@ public:
         const DatasetGenConfig& config,
         std::span<const Triangle> scene,
         void (*progress)(std::uint32_t done, std::uint32_t total) = nullptr);
-
-    /// Deterministic seed-driven synthetic scene (two triangle clusters on
-    /// the ±X side so axis-0 splits are non-trivial). Same (seed, count)
-    /// -> bit-identical triangles on every platform/thread.
-    [[nodiscard]] static std::vector<Triangle> GenerateSyntheticScene(
-        std::uint64_t seed, std::uint32_t triangleCount = 64);
 };
 
 } // namespace nosp::spatial

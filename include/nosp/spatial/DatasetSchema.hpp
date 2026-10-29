@@ -18,6 +18,8 @@ namespace nosp::spatial {
 /// so it is REJECTED rather than reinterpreted (see DatasetFile::Read).
 constexpr std::uint16_t kDatasetSchemaVersion = 2;
 constexpr std::size_t kCandidateCount = 153;
+static_assert(kCandidateCount == 3u * nosp::kSplitOffsetCount,
+              "the axis candidate vector is 3 axes x the frozen offset grid (Core.hpp)");
 
 /// IEEE 802.3 CRC32 calculation matching Python zlib.crc32. `initialCrc` is the
 /// previous FINAL CRC (zlib running-value form), so chunked calls chain:

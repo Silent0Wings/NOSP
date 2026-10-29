@@ -26,6 +26,7 @@
 #include "nosp/spatial/SplitConstrainedBuilder.hpp"
 #include "nosp/spatial/TraversalKernel.hpp"
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -154,6 +155,8 @@ struct StubPredictor : SplitPredictor {
     bool valid = true;
     bool throwOnPredict = false;
     int calls = 0;
+    // Default margin: softmax top-1 minus top-2 of these logits = 0.2079.
+    std::array<float, 3> logits{ 0.25f, 0.75f, -0.5f };
 
     bool Predict(std::span<const float> features, SplitPrediction& out) override {
         ++calls;
@@ -161,7 +164,7 @@ struct StubPredictor : SplitPredictor {
         out.axis = axis;
         out.offset = offset;
         out.valid = valid;
-        out.axisLogits = { 0.25f, 0.75f, -0.5f };
+        out.axisLogits = logits;
         out.axisLogitCount = 3;
         (void)features;
         return valid;
@@ -1094,7 +1097,10 @@ void TestRefitCooldown() {
 //      the SAH root's real children (not the root box twice). A non-degenerate
 //      plane on the same controller then neural-refits and clears the error.
 // ---------------------------------------------------------------------------
-void TestDegenerateForcedRoot() {
+/// The degenerate-root scene: one outlier spanning y in [-10, 10] plus 64
+/// triangles whose centroids sit in y in [-0.5, 0.5]. A predicted plane at
+/// t = 0.95 on y leaves the h >= 0 side empty.
+std::vector<Triangle> MakeDegenerateScene() {
     std::vector<Triangle> tris;
     {
         Triangle outlier{};
@@ -1116,6 +1122,11 @@ void TestDegenerateForcedRoot() {
         t.v2 = { cx - h, cy - h, cz };
         tris.push_back(t);
     }
+    return tris;
+}
+
+void TestDegenerateForcedRoot() {
+    std::vector<Triangle> tris = MakeDegenerateScene();
     const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
 
     // Control: the scene really produces a degenerate forced root at t = 0.95.
@@ -1363,6 +1374,314 @@ void TestInferenceCacheIntegration() {
                 "out-of-band -> 1 live inference, nullptr -> unchanged (PASS when no FAIL above)\n");
 }
 
+// ---------------------------------------------------------------------------
+// 17 — low-confidence gate (backlog dynamic-partition-controller
+//      `low-confidence-fallback`, `split-parameter-decoder` confidence).
+//      The default logits {0.25, 0.75, -0.5} give a softmax margin of 0.2079.
+//      Gate off -> accepted and reported; SAH action -> SAH tree; KeepPrevious
+//      -> the live tree stands; KeepPrevious with no tree -> SAH.
+// ---------------------------------------------------------------------------
+void TestSoftmaxMarginGate() {
+    const std::vector<Triangle> tris = MakeScene(20261030u, 256);
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+    constexpr float kDefaultMargin = 0.2079f;
+
+    // (a) Gate off (default): accepted, and the margin is reported.
+    {
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == false);
+        CHECK(std::fabs(ctrl.LastFrameTelemetry().confidenceMargin - kDefaultMargin) <= 1e-3f);
+        CHECK(ctrl.Stats().lowConfidenceCount == 0);
+    }
+
+    // (a2) A probability vector (Model 2 emits softmax output) is used as is:
+    // {0.1, 0.8, 0.1} has margin 0.7, which passes a 0.5 gate; softmaxing it
+    // again would give ~0.24 and wrongly reject it.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.5f;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        stub.logits = { 0.1f, 0.8f, 0.1f };
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(std::fabs(ctrl.LastFrameTelemetry().confidenceMargin - 0.7f) <= 1e-4f);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == false);
+    }
+
+    // (b) Threshold 0.5, SAH action: rejected to the SAH tree.
+    BuildArena arena;
+    const FlatBVH expectedSah = SplitConstrainedBuilder::BuildDefaultSAH(tris, MakeConfig().build, arena);
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.5f;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(stub.calls == 1);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == true);
+        CHECK(ctrl.LastFrameTelemetry().neural == false);
+        CHECK(ctrl.Stats().lowConfidenceCount == 1);
+        CHECK(ctrl.Stats().sahFallbackCount == 1);
+        CHECK(ctrl.Stats().neuralRefitCount == 0);
+        CHECK(ctrl.Stats().refitCount == ctrl.Stats().neuralRefitCount + ctrl.Stats().sahFallbackCount);
+        CHECK(SameTree(ctrl.CurrentTree(), expectedSah));
+    }
+
+    // (c) Threshold below the margin: accepted.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.1f;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == false);
+        CHECK(ctrl.Stats().lowConfidenceCount == 0);
+    }
+
+    // (d) KeepPrevious: a confident refit builds the tree; a low-margin proposal
+    //     from a moved camera keeps that tree and advances the refit camera.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.5f;
+        cfg.lowConfidenceAction = nosp::neural::LowConfidenceAction::KeepPrevious;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        stub.logits = { 5.0f, 0.0f, 0.0f }; // margin ~0.98
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        const FlatBVH kept = ctrl.CurrentTree();
+        CHECK(ctrl.Stats().neuralRefitCount == 1);
+
+        stub.logits = { 0.25f, 0.75f, -0.5f }; // margin 0.2079 < 0.5
+        Camera3D moved = cam;
+        moved.position.x += 2.0f;
+        moved.target.x += 2.0f;
+        CHECK(ctrl.Refit(tris, moved) == true);
+        CHECK(SameTree(ctrl.CurrentTree(), kept));
+        CHECK(ctrl.Stats().keptPreviousCount == 1);
+        CHECK(ctrl.Stats().lowConfidenceCount == 1);
+        CHECK(ctrl.Stats().refitCount == 1);
+        CHECK(ctrl.Stats().neuralRefitCount == 1);
+        CHECK(ctrl.LastFrameTelemetry().neural == false);
+        CHECK(ctrl.LastFrameTelemetry().lowConfidence == true);
+        CHECK(ctrl.ShouldRefit(moved) == false); // the refit camera advanced
+    }
+
+    // (e) KeepPrevious with no tree yet: SAH, nothing kept.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.minSoftmaxMargin = 0.5f;
+        cfg.lowConfidenceAction = nosp::neural::LowConfidenceAction::KeepPrevious;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.6f;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(ctrl.Stats().keptPreviousCount == 0);
+        CHECK(ctrl.Stats().sahFallbackCount == 1);
+        CHECK(SameTree(ctrl.CurrentTree(), expectedSah));
+    }
+
+    std::printf("low-confidence-gate: default margin 0.208 reported, SAH and KeepPrevious "
+                "actions pinned, counters consistent (PASS when no FAIL above)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 18 — degenerate proposals never enter the PredictionCache (backlog
+//      count-or-reject-degenerate-roots, known gap closed). The degenerate plane
+//      is rejected to SAH; the cache must not store it, so the next frame at the
+//      same pose re-infers and the rejection is counted again. With
+//      cameraDirtySkip, a rejected anchor is dropped and never reused.
+// ---------------------------------------------------------------------------
+void TestDegenerateProposalNotCached() {
+    const std::vector<Triangle> tris = MakeDegenerateScene();
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    // (a) Cache attached: rejected, nothing stored, next frame re-infers.
+    {
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.95f;
+        nosp::neural::PredictionCache cache;
+        DynamicPartitionController ctrl(MakeConfig());
+        ctrl.SetPredictor(&stub);
+        ctrl.SetPredictionCache(&cache);
+
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(cache.GetTelemetry().insertions == 0);
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(stub.calls == 2);                   // no cache hit repeated the degenerate split
+        CHECK(cache.GetTelemetry().hits == 0);
+        CHECK(ctrl.Stats().degenerateRootCount == 2);
+        CHECK(ctrl.Stats().refitCount == ctrl.Stats().neuralRefitCount + ctrl.Stats().sahFallbackCount);
+
+        // A non-degenerate plane is accepted and cached; the next frame hits.
+        stub.offset = 0.5f;
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(cache.GetTelemetry().insertions == 1);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.LastFrameTelemetry().cacheHit == true);
+        CHECK(stub.calls == 3);
+    }
+
+    // (b) cameraDirtySkip: the rejected anchor is dropped, so an unmoved camera
+    //     re-infers instead of reusing the degenerate plane.
+    {
+        DynamicPartitionController::Config cfg = MakeConfig();
+        cfg.cameraDirtySkip = true;
+        StubPredictor stub;
+        stub.axis = 1;
+        stub.offset = 0.95f;
+        nosp::neural::PredictionCache cache;
+        DynamicPartitionController ctrl(cfg);
+        ctrl.SetPredictor(&stub);
+        ctrl.SetPredictionCache(&cache);
+
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(ctrl.Refit(tris, cam) == false);
+        CHECK(stub.calls == 2);
+        CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == false);
+        CHECK(ctrl.Stats().dirtySkipCount == 0);
+        CHECK(ctrl.Stats().degenerateRootCount == 2);
+    }
+
+    std::printf("degenerate-not-cached: rejected planes are never stored, re-inferred and "
+                "counted each time (PASS when no FAIL above)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 19 — camera-dirty check on the controller path (backlog prediction-cache
+//      `camera-dirty-check`, Done-when "static camera -> 0 inferences/frame").
+//      A static camera reuses the anchor (no lookup, no inference). Slow drift
+//      accumulates against the anchor, not the last frame: 6 steps of 0.008 wu
+//      (0.048) stay reused, the 7th (0.056 > 0.05) re-infers. The hit rate is
+//      exposed through PredictionCacheHitRate().
+// ---------------------------------------------------------------------------
+void TestCameraDirtySkip() {
+    const std::vector<Triangle> tris = MakeScene(20261031u, 256);
+    const Camera3D camStatic = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor stub; // default logits: margin 0.2079
+    stub.axis = 1;
+    stub.offset = 0.6f;
+
+    nosp::neural::PredictionCache cache;
+    DynamicPartitionController::Config cfg = MakeConfig();
+    cfg.cameraDirtySkip = true;
+    DynamicPartitionController ctrl(cfg);
+    ctrl.SetPredictor(&stub);
+    ctrl.SetPredictionCache(&cache);
+
+    // Frame 1: cold -> one lookup, one inference; the anchor is set.
+    CHECK(ctrl.Refit(tris, camStatic) == true);
+    CHECK(stub.calls == 1);
+    CHECK(cache.GetTelemetry().lookups == 1);
+
+    // 30 static frames: reused, no lookup, no inference.
+    for (int f = 0; f < 30; ++f) {
+        ctrl.AdvanceFrame();
+        CHECK(ctrl.Refit(tris, camStatic) == true);
+        CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == true);
+        CHECK(ctrl.LastFrameTelemetry().inferenceRan == false);
+        CHECK(ctrl.LastFrameTelemetry().neural == true);
+    }
+    CHECK(stub.calls == 1);
+    CHECK(cache.GetTelemetry().lookups == 1);
+    CHECK(ctrl.Stats().dirtySkipCount == 30);
+    CHECK(std::fabs(ctrl.LastFrameTelemetry().confidenceMargin - 0.2079f) <= 1e-3f);
+
+    // Slow drift measured against the anchor (the frame-1 camera).
+    for (int k = 1; k <= 6; ++k) {
+        Camera3D cam = camStatic;
+        cam.position.x += 0.008f * static_cast<float>(k);
+        cam.target.x += 0.008f * static_cast<float>(k);
+        CHECK(ctrl.Refit(tris, cam) == true);
+        CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == true);
+    }
+    CHECK(stub.calls == 1);
+
+    // Step 7: 0.056 > 0.05 from the anchor -> dirty -> one lookup (a miss) and one inference.
+    Camera3D cam7 = camStatic;
+    cam7.position.x += 0.056f;
+    cam7.target.x += 0.056f;
+    CHECK(ctrl.Refit(tris, cam7) == true);
+    CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == false);
+    CHECK(ctrl.LastFrameTelemetry().inferenceRan == true);
+    CHECK(stub.calls == 2);
+
+    // The new anchor is cam7: the same pose is reused again.
+    CHECK(ctrl.Refit(tris, cam7) == true);
+    CHECK(ctrl.LastFrameTelemetry().cameraDirtySkip == true);
+    CHECK(stub.calls == 2);
+
+    CHECK(std::fabs(ctrl.PredictionCacheHitRate() - cache.GetTelemetry().GetHitRate()) <= 1e-12);
+
+    std::printf("camera-dirty-skip: static camera -> 0 inferences over 30 frames, slow drift "
+                "re-infers exactly at the anchor threshold (PASS when no FAIL above)\n");
+}
+
+// ---------------------------------------------------------------------------
+// 20 — ModelSource::Oracle (backlog model-switch-handler, oracle source). The
+//      oracle slot is separate from Model 1: selecting Oracle consults only the
+//      injected oracle predictor, and with no oracle installed the refit is SAH.
+// ---------------------------------------------------------------------------
+void TestOracleSource() {
+    const std::vector<Triangle> tris = MakeScene(20261032u, 256);
+    const Camera3D cam = MakeCamera(0.0f, 4.0f, 12.0f, 0.0f, 0.0f, 0.0f);
+
+    StubPredictor model1;
+    model1.axis = 1;
+    model1.offset = 0.55f;
+    StubPredictor oracle;
+    oracle.axis = 0;
+    oracle.offset = 0.30f;
+
+    DynamicPartitionController ctrl(MakeConfig());
+    ctrl.SetPredictor(&model1);                 // Model 1 slot (default source)
+    ctrl.SetModelSource(ModelSource::Oracle);
+    ctrl.SetPredictor(&oracle);                 // oracle slot
+    CHECK(ctrl.ModelSource() == ModelSource::Oracle);
+    CHECK(ctrl.Refit(tris, cam) == true);
+    CHECK(oracle.calls == 1);
+    CHECK(model1.calls == 0);                   // Oracle never touches Model 1
+    CHECK(ctrl.LastFrameTelemetry().proposedAxis == 0);
+    CHECK(ctrl.LastFrameTelemetry().proposedOffset == 0.30f);
+
+    ctrl.SetModelSource(ModelSource::Model1);
+    CHECK(ctrl.Refit(tris, cam) == true);
+    CHECK(model1.calls == 1);
+    CHECK(oracle.calls == 1);
+
+    // Oracle selected with no oracle installed: SAH, Model 1 not consulted.
+    DynamicPartitionController empty(MakeConfig());
+    empty.SetPredictor(&model1);
+    empty.SetModelSource(ModelSource::Oracle);
+    const int model1Before = model1.calls;
+    CHECK(empty.Refit(tris, cam) == false);
+    CHECK(model1.calls == model1Before);
+    CHECK(empty.Stats().sahFallbackCount == 1);
+
+    std::printf("oracle-source: Oracle slot isolated from Model 1, SAH when empty "
+                "(PASS when no FAIL above)\n");
+}
+
 int main() {
     std::printf("Running dynamic-partition-controller tests...\n");
     std::fflush(nullptr); // warm stdio before any allocation-counting test
@@ -1384,6 +1703,10 @@ int main() {
     TestDegenerateForcedRoot(); // 14
     TestPredictionCacheStaticCamera(); // 15
     TestInferenceCacheIntegration();   // 16
+    TestSoftmaxMarginGate();           // 17
+    TestDegenerateProposalNotCached(); // 18
+    TestCameraDirtySkip();             // 19
+    TestOracleSource();                // 20
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

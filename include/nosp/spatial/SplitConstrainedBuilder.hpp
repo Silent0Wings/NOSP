@@ -32,6 +32,26 @@ struct BuildConfig {
     float minTriangleRatio = MeshSplitter::kDefaultMinTriangleRatio;
 };
 
+namespace detail {
+
+/// Padded 4-lane box for the SAH sweep's SSE fold (lane 3 is scratch and is
+/// never read as geometry). Defined here, not in the .cpp, because
+/// PrimRecord is stored by value in BuildArena and must be a complete type.
+struct PadBox {
+    float mn[4]; ///< min.x, min.y, min.z, scratch
+    float mx[4]; ///< max.x, max.y, max.z, scratch
+};
+
+/// Per-primitive build record, filled and read only by SplitConstrainedBuilder.cpp
+/// (its PrimRec alias): centroid plus the tight AABB of the finite vertices.
+struct PrimRecord {
+    Vector3 centroid;
+    PadBox box;
+    bool seen;
+};
+
+} // namespace detail
+
 /// Reusable build arena: capacities survive across builds, contents do not.
 /// Reserve once per worker; every Build*() clears and reuses storage, so a
 /// warm arena performs zero heap allocations for its own scratch (R3) — but
@@ -42,6 +62,20 @@ struct BuildArena {
     std::vector<std::uint32_t> indices;        ///< Scratch: current primitive set
     std::vector<std::uint32_t> centroidsOrder; ///< Scratch: binning order
     std::vector<float> centroids;              ///< Scratch: 3N centroid coords
+
+    /// Per-primitive record cache and the byte snapshot of the triangle span it
+    /// was derived from (SplitConstrainedBuilder.cpp). Arena-owned, not
+    /// thread_local: a thread_local std::vector is destroyed at thread exit,
+    /// which crashed MinGW g++ 14 worker threads (backlog
+    /// mingw-thread-exit-heap-corruption). A hit is validated by an exact byte
+    /// comparison in PrepareArena, so the cache can only ever be content-correct.
+    /// Reset() leaves both members alone so the cache survives across builds.
+    std::vector<detail::PrimRecord> primRecs;
+    std::vector<Triangle> primRecsSrc;
+
+    /// Scratch for OptimalSliceEvaluator's debug-only camera coherence probe
+    /// (five probe rays regenerated per call). Arena-owned for the same reason.
+    std::vector<Ray> coherenceProbe;
 
     /// Idempotent growth: reserves enough for a build over \p triangleCount
     /// triangles. Called once at Build* entry; mid-build growth is a bug
@@ -72,8 +106,8 @@ struct BuildArena {
 /// content byte-exactly against a snapshot, so any change — in place or via a
 /// fresh span — invalidates it and the records are recomputed.
 /// There is no silent wrong-tree path for any caller. Cost: one O(N) byte
-/// comparison per build. Memory: one extra 36-byte-per-triangle thread_local
-/// snapshot.
+/// comparison per build. Memory: one extra 36-byte-per-triangle snapshot, owned
+/// by the arena (BuildArena::primRecsSrc).
 class SplitConstrainedBuilder {
 public:
     /// Unconstrained binned-SAH baseline.
@@ -85,7 +119,7 @@ public:
     /// should budget for it rather than expect an arena-backed view.
     ///
     /// Precondition: MUST NOT be called re-entrantly on the same thread. A nested
-    /// call would resize the shared thread_local prim-record buffers and dangle
+    /// call would resize the prim-record cache (BuildArena::primRecs) and dangle
     /// the outer BuildCtx::recs alias (asserted in debug builds).
     [[nodiscard]] static FlatBVH BuildDefaultSAH(std::span<const Triangle> tris,
                                                  const BuildConfig& cfg,
@@ -103,7 +137,7 @@ public:
     /// both children recurse with standard binned SAH.
     ///
     /// Precondition: MUST NOT be called re-entrantly on the same thread. A nested
-    /// call would resize the shared thread_local prim-record buffers and dangle
+    /// call would resize the prim-record cache (BuildArena::primRecs) and dangle
     /// the outer BuildCtx::recs alias (asserted in debug builds).
     ///
     /// Child-slot contract (forced-root-child-order, 2026-10-06): the root's
@@ -186,7 +220,7 @@ public:
     /// inherited unchanged from BuildWithSplit.
     ///
     /// Precondition: MUST NOT be called re-entrantly on the same thread (same
-    /// thread_local prim-record cache as the other Build*() entries).
+    /// prim-record cache, BuildArena::primRecs, as the other Build*() entries).
     [[nodiscard]] static FlatBVH BuildWithSplitTree(std::span<const Triangle> tris,
                                                     std::span<const PlaneNode> preorderPlanes,
                                                     const BuildConfig& cfg,

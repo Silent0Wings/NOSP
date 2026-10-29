@@ -57,6 +57,11 @@ Model1Setup ConfigureModel1(const std::string& path, DynamicPartitionController:
         out.error = "model '" + path + "' not found (no fallback predictor)";
         return out;
     }
+    if (!LooksLikeOnnxModelFile(path)) {
+        out.exitCode = 2;
+        out.error = "model '" + path + "' is not an ONNX model (not loadable)";
+        return out;
+    }
     if (ReadOnnxMetadataStampFromFile(path, "nosp.dataset_sha256").empty()) {
         out.exitCode = 4;
         out.error = "model '" + path + "' is UNBOUND (no nosp.dataset_sha256 stamp); refusing to run it";

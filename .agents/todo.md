@@ -34,16 +34,16 @@
 - [x] **performance-acceptance-gate**: Automated CI/CD gate enforcing performance thresholds (`include/nosp/benchmark/AcceptanceGate.hpp`, `src/benchmark/AcceptanceGate.cpp`)
 
 ### Raylib Engine Integration & Runtime
-- [x] **split-temporal-stabilizer**: Hysteresis and offset smoothing (`include/nosp/neural/SplitStabilizer.hpp`, `src/neural/SplitStabilizer.cpp`)
-- [x] **prediction-cache**: Quantized pose spatial hash memoization ring cache (`include/nosp/neural/PredictionCache.hpp`, `src/neural/PredictionCache.cpp`)
+- [ ] **split-temporal-stabilizer**: Hysteresis and offset smoothing (`include/nosp/neural/SplitStabilizer.hpp`, `src/neural/SplitStabilizer.cpp`) (REOPENED 2026-10-28 batch 30 by the mirror-consistency pass: the master todo.md entry records open work)
+- [ ] **prediction-cache**: Quantized pose spatial hash memoization ring cache (`include/nosp/neural/PredictionCache.hpp`, `src/neural/PredictionCache.cpp`) (REOPENED 2026-10-28 batch 30 by the mirror-consistency pass: the master todo.md entry records open work)
 - [x] **model-hot-reload**: Background file-watcher and atomic model swapping (`include/nosp/neural/ModelHotReload.hpp`, `src/neural/ModelHotReload.cpp`)
 - [x] **viewpoint-coverage-radar**: 2D Lambert projection HUD overlay (`include/nosp/render/ViewpointRadar.hpp`, `src/render/ViewpointRadar.cpp`)
-- [x] **raylib-instanced-renderer**: High-performance `DrawMeshInstanced` pipeline (`include/nosp/render/InstancedRenderer.hpp`, `src/render/InstancedRenderer.cpp`)
+- [ ] **raylib-instanced-renderer**: High-performance `DrawMeshInstanced` pipeline (`include/nosp/render/InstancedRenderer.hpp`, `src/render/InstancedRenderer.cpp`) (REOPENED 2026-10-28 batch 30 by the mirror-consistency pass: the master todo.md entry records open work) [ambigious] [need revision] (CPU/GPU timing open per todo.md)
 - [x] **interactive-viewer-templates**: Specialized visualizer preset templates (`include/nosp/render/ViewerPresets.hpp`, `src/render/ViewerPresets.cpp`)
 - [x] **run-app-launcher-path-defect**: Fix `scripts/run_app.bat` and `run_app.ps1` binary path from `build/nosp_app.exe` to `build/bin/nosp_app.exe` (`scripts/run_app.bat`, `scripts/run_app.ps1`) — DONE 2026-10-06 (master todo.md:1551); `.agents/todo.md` tick synced 2026-10-15
 
 ### Spatial Splitting & Baselines
-- [x] **nosp-neural-index**: View-conditioned `SpatialIndex` adapter for instance culling (`include/nosp/spatial/NOSPNeuralIndex.hpp`, `src/spatial/NOSPNeuralIndex.cpp`)
+- [ ] **nosp-neural-index**: View-conditioned `SpatialIndex` adapter for instance culling (`include/nosp/spatial/NOSPNeuralIndex.hpp`, `src/spatial/NOSPNeuralIndex.cpp`) (REOPENED 2026-10-28 batch 30 by the mirror-consistency pass: the master todo.md entry records open work)
 - [x] **tinybvh-backend**: Integration of `tinybvh` (binned SAH / SBVH) baseline (`include/nosp/spatial/TinyBVHIndex.hpp`, `src/spatial/TinyBVHIndex.cpp`)
 - [x] **hierarchical-split-recursion**: Multi-level greedy top-down labels (`include/nosp/spatial/HierarchicalSplitter.hpp`, `src/spatial/HierarchicalSplitter.cpp`)
 - [x] **view-aligned-depth-slicing**: Camera-aligned slicing plane sliding forward/backward to optimize split distance from viewpoint (Difficulty: Medium, Effort: Medium — `include/nosp/spatial/ViewAlignedSplitter.hpp`, `src/spatial/ViewAlignedSplitter.cpp`) — plan: [`.ignore/implementation/plan_view_aligned_depth_slicing.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_view_aligned_depth_slicing.md) (Stage 1, Item 1) — plan 🟢 Completed, all five stages in, 36/36 CTest suites and 121/121 Python tests green. The plan's ≥15% traversal-reduction acceptance measurement is deferred to `mesh-asset-pipeline` (no loadable bunny mesh here); see `.ignore/todo/todo.md`.
@@ -61,8 +61,8 @@
 - [x] **ablation-study-matrix**: Systematic ablation matrix runner (`tools/training/nosp_train/ablations.py`, `tools/training/run_ablations.py`)
 - [x] **view-aligned-depth-training**: Multi-head model architecture and loss training for camera-relative split distance (`tools/training/nosp_train/model1.py`, `tools/training/train_model1.py`)
 - [x] **regenerate-dataset-schema-v2**: Re-run `DatagenMain.cpp` to emit 5,000-record v2 dataset with populated `viewDepthBestT`/`Distance`/`HeadroomPct` (`src/spatial/DatagenMain.cpp`) — DONE (master todo.md:1274); `.agents/todo.md` tick synced 2026-10-15
-- [ ] **view-depth-mode-classification-head**: Add 4-way learned split mode classification head alongside 3-wide axis head (`tools/training/nosp_train/model1.py`)
-- [ ] **model2-lut-view-depth-output**: Extend Model 2's learned LUT with continuous camera-relative view-aligned split distance (`tools/training/export_model2_onnx.py`)
+- [x] **view-depth-mode-classification-head**: Add 4-way learned split mode classification head alongside 3-wide axis head (`tools/training/nosp_train/model1.py`) (synced 2026-10-28 batch 30: done; the mirror-consistency evidence pass found it implemented, see the other tracker copy)
+- [x] **model2-lut-view-depth-output**: Extend Model 2's learned LUT with continuous camera-relative view-aligned split distance (`tools/training/export_model2_onnx.py`) (synced 2026-10-28 batch 30: done; the mirror-consistency evidence pass found it implemented, see the other tracker copy)
 - [x] **train-model1-dataset-branch-fix**: Fix non-synthetic dataset tuple unpacking in `train_model1.py` (`tools/training/train_model1.py`) — DONE (master todo.md:1264); `.agents/todo.md` tick synced 2026-10-15
 
 ### Interactive Feature Examples (`build/examples/`)
@@ -75,7 +75,7 @@
   - [x] `nosp_headroom_evaluator_demo` (`src/spatial/HeadroomEvaluatorDemo.cpp` $\to$ `build/examples/nosp_headroom_evaluator_demo.exe`)
 
 ### Scripts & Developer Tooling Scaffolding
-- [ ] **scripts-modular-folder-restructure**: Restructure loose root scripts in `scripts/` into specialized focused sub-directories (`build/`, `setup/`, `run/`, `dashboard/`, `ml/`) with root delegation wrappers (`scripts/`)
+- [x] **scripts-modular-folder-restructure** (synced 2026-10-28: done in batch 18, see .ignore/todo/todo.md): Restructure loose root scripts in `scripts/` into specialized focused sub-directories (`build/`, `setup/`, `run/`, `dashboard/`, `ml/`) with root delegation wrappers (`scripts/`)
 - [ ] **root-directory-hygiene-cleanup**: Relocate loose scratch scripts, third-party vendor zips/installers, and misplaced task docs out of repository root (`tools/training/scratch/`, `external/archive/`, `.ignore/todo/ambiguity/`, `scripts/`)
 
 ---

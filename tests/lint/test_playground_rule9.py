@@ -12,11 +12,11 @@ plan_playground_fake_data_purge.md Stage 2 Item 4).
    rule9_imported_baseline.txt (backlog entry rule9-lint-scan-imported-modules): a new one
    fails, and a baseline line that no longer occurs fails too, so the baseline only shrinks.
    'decorative-training' is a warning only.
+The import resolver lives in playground/_shared/import_scan.py (shared with integrity C1/C5).
 Exit 0 = clean, 1 = violation or self-test failure.
 """
 from __future__ import annotations
 
-import ast
 import sys
 from collections import Counter
 from pathlib import Path
@@ -25,6 +25,7 @@ _ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 REPO = Path(_ARGS[0]).resolve() if _ARGS else Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "playground" / "_shared"))
 
+import import_scan as scan  # noqa: E402
 import rule9_patterns as r9  # noqa: E402
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "rule9_seeded_violation.py"
@@ -41,95 +42,9 @@ def selftest() -> list[str]:
     return [rule for rule in r9.RULES if rule not in found]
 
 
-def _resolve_file(base: Path) -> Path | None:
-    """`base.py` or `base/__init__.py` when it exists, else None."""
-    for cand in (base.with_suffix(".py"), base / "__init__.py"):
-        if cand.is_file():
-            return cand.resolve()
-    return None
-
-
-def _roots(repo: Path, flow_dir: Path) -> list[Path]:
-    """sys.path roots a flow sets up: its scripts/ dir, playground/_shared (flow_common),
-    tools/training (flows insert it) and the nosp_train package dir (fallback)."""
-    training = repo / "tools" / "training"
-    return [flow_dir, repo / "playground" / "_shared", training, training / "nosp_train"]
-
-
-def _import_targets(path: Path, tree: ast.AST, roots: list[Path]) -> list[Path]:
-    """Files the import statements in `path` resolve to. Absolute imports search `roots`
-    in order (first hit wins, like sys.path); relative imports resolve against the package dir."""
-    out: list[Path] = []
-
-    def absolute(name: str) -> None:
-        for root in roots:
-            hit = _resolve_file(root.joinpath(*name.split(".")))
-            if hit:
-                out.append(hit)
-                return
-
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                absolute(alias.name)
-        elif isinstance(node, ast.ImportFrom):
-            mod = node.module or ""
-            names = [a.name for a in node.names if a.name != "*"]
-            if node.level == 0:
-                if mod:
-                    absolute(mod)
-                for name in names:  # `from pkg import submodule` also names pkg.submodule
-                    absolute(f"{mod}.{name}" if mod else name)
-            else:
-                base = path.parent
-                for _ in range(node.level - 1):
-                    base = base.parent
-                if mod:
-                    hit = _resolve_file(base.joinpath(*mod.split(".")))
-                    if hit:
-                        out.append(hit)
-                    base = base.joinpath(*mod.split("."))
-                for name in names:
-                    hit = _resolve_file(base / name)
-                    if hit:
-                        out.append(hit)
-    return out
-
-
-def _under(path: Path, root: Path) -> bool:
-    try:
-        path.relative_to(root)
-        return True
-    except ValueError:
-        return False
-
-
 def imported_modules(flow_files: list[Path], repo: Path) -> list[Path]:
-    """tools/ modules the flow scripts import, transitively (bounded by a visited set).
-    Helpers in playground/_shared and in the flow's own scripts/ dir are followed for their
-    imports but are not returned: they are already scanned as playground files."""
-    tools = (repo / "tools").resolve()
-    shared = (repo / "playground" / "_shared").resolve()
-    found: set[Path] = set()
-    for flow in flow_files:
-        flow = flow.resolve()
-        flow_dir = flow.parent
-        roots = _roots(repo, flow_dir)
-        seen = {flow}
-        queue = [flow]
-        while queue:
-            cur = queue.pop()
-            tree = ast.parse(cur.read_text(encoding="utf-8"), filename=str(cur))
-            for target in _import_targets(cur, tree, roots):
-                if target in seen:
-                    continue
-                seen.add(target)
-                if _under(target, tools):
-                    found.add(target)
-                    queue.append(target)
-                elif _under(target, shared) or target.parent == flow_dir:
-                    queue.append(target)
-    return sorted(found)
+    """tools/ modules the flow scripts import, transitively (see import_scan)."""
+    return scan.imported_modules(flow_files, repo)
 
 
 def import_selftest(repo: Path) -> str | None:
@@ -147,15 +62,11 @@ def import_selftest(repo: Path) -> str | None:
 
 def _key(v: r9.Violation) -> str:
     """Stable baseline key: relpath::rule::line-snippet (no line numbers)."""
-    rel = v.path.resolve().relative_to(REPO).as_posix()
-    return f"{rel}::{v.rule}::{v.snippet}"
+    return scan.baseline_key(v, REPO)
 
 
 def read_baseline() -> Counter:
-    if not BASELINE.is_file():
-        return Counter()
-    return Counter(line.strip() for line in BASELINE.read_text(encoding="utf-8").splitlines()
-                   if line.strip() and not line.startswith("#"))
+    return scan.read_baseline(BASELINE)
 
 
 def main() -> int:

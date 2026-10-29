@@ -11,7 +11,7 @@
 | Dependency | Location / Fetch Mode | Version / Tag | Purpose |
 |---|---|---|---|
 | **Raylib** | FetchContent / Submodule | 5.0+ | Window management, OpenGL 3.3 abstraction, `DrawMeshInstanced`, math primitives. |
-| **ONNX Runtime C++** | `external/onnxruntime` | 1.16+ | Low-latency CPU/DirectML neural inference engine (`Ort::Env`, `Ort::Session`). |
+| **ONNX Runtime C++** | `external/onnxruntime` | 1.30.0 (fetched by scripts/setup/setup_dependencies.ps1) | Low-latency CPU/DirectML neural inference engine (`Ort::Env`, `Ort::Session`). |
 | **attcs/Octree** | `external/Octree` (include: `external/Octree/include`, `external/Octree/single_include`) | `082c9304ea477a7f723e53b3d90f4106717d4ca8` (commit) | High-performance OrthoTree octree baseline adapter (`OctreeIndex`). |
 | **madmann91/bvh** | `external/bvh` (include: `external/bvh/src`) | `ad9f7ee3fa54014cef8e789a8d45a3c2e7a117d0` (commit) | Fast SAH BVH builder and linear traversal baseline (`BVHIndex`). |
 | **sparse_spatial_hash** | `external/sparse_spatial_hash` (include: `external/sparse_spatial_hash/include`) | `dc16ac17c8fc0ec3e59dc739da390c63e7431b83` (commit) | Uniform grid spatial hashing baseline (`UniformGridIndex`). |
@@ -46,8 +46,8 @@
 
 | Artifact File | Model Target | Input Tensor | Output Tensor | Status |
 |---|---|---|---|---|
-| `nosp_model1_general.onnx` | Model 1 (Generalizer) | `camera_pose` `[1, 28]` | `axis_logits` `[1, 3]`, `split_offset` `[1, 1]` | Active |
-| `nosp_model2_lut.onnx` | Model 2 (Learned LUT) | `camera_pose` `[1, 28]` | `axis_offset` `[1, 4]` | Active |
+| `nosp_model1_general.onnx` | Model 1 (Generalizer) | `camera_pose` `[batch, 7]` (raw pose; Fourier lift inside the graph) | `axis_logits` `[batch, 3]`, `split_offset`, `view_depth_distance`, `mode_logits` | Not shipped (no artifact in assets/neural yet) |
+| `nosp_model2_lut.onnx` | Model 2 (Learned LUT) | `camera_pose` `[1, 28]` (Fourier features from PoseTensorEncoder; static batch 1) | `axis_offset` `[1, 4]` (axis softmax + offset), `view_depth_distance` `[1, 1]` | Active |
 
 ---
 

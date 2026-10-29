@@ -36,8 +36,9 @@
 //     this example places none: `PlacedInstanceSceneAvailable()` is false, the
 //     placed-instance count is 0, and the view draws no instance transforms.
 //   * `neural-index-real-predictor` (`.ignore/todo/todo.md` line 2090) owns the
-//     real predictor injection. `NOSPNeuralIndex` still falls back to its
-//     dominant-axis heuristic, so `RealPredictorAvailable()` is false, the
+//     real predictor injection. The live index is `DominantAxisIndex`, the
+//     named dominant-axis baseline, because `NOSPNeuralIndex` has no predictor
+//     to fall back on. So `RealPredictorAvailable()` is false, the
 //     narration says "heuristic, not a network", and no network output is
 //     invented anywhere in this example.
 
@@ -45,7 +46,7 @@
 #include "nosp/render/MeshAsset.hpp"
 #include "nosp/render/example/ExampleShell.hpp"
 #include "nosp/render/example/StepModel.hpp"
-#include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/spatial/DominantAxisIndex.hpp"
 // `BruteForceIndex` / `UniformGridIndex` / `OctreeIndex` / `BVHIndex` are all
 // declared in `SpatialIndex.hpp`: the four backends the plan names as separate
 // headers share one header in this repository.
@@ -196,7 +197,7 @@ private:
     std::uint64_t seed_ = 0;
     bool indicesBuilt_ = false;
 
-    mutable nosp::spatial::NOSPNeuralIndex neural_{};
+    mutable nosp::spatial::DominantAxisIndex neural_{};
     mutable nosp::spatial::BruteForceIndex oracle_{};
 
     std::vector<std::size_t> oracleVisible_{};

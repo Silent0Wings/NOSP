@@ -91,9 +91,17 @@ struct CostScratch {
     std::size_t                rayStride = 0;
 };
 
+/// Per-thread cost scratch, reached through a trivially destructible thread_local
+/// POINTER. The object is allocated on the thread's first kernel call and then
+/// deliberately never freed: a thread_local std::vector would run its destructor
+/// at thread exit, the MinGW g++ 14 crash path in backlog
+/// mingw-thread-exit-heap-corruption. Cost: one small block per thread that ever
+/// runs the kernel. Warm reuse across calls is what the zero-allocation contract
+/// needs, and RecursiveTreeCost has no caller-owned scratch to thread through.
 [[nodiscard]] CostScratch& CostBuffers() noexcept {
-    static thread_local CostScratch scratch;
-    return scratch;
+    static thread_local CostScratch* scratch = nullptr;
+    if (scratch == nullptr) scratch = new CostScratch(); // intentionally never deleted
+    return *scratch;
 }
 
 struct CostContext {

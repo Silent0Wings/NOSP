@@ -644,8 +644,11 @@ void TestValidatedSwapFrameTimes() {
         }
         frameMs.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
         if (f == 100 || f == 180) {
-            // Give the watcher time to build both sessions inside the run.
-            for (int w = 0; w < 2000 && !reloader.HasPendingReload(); ++w) {
+            // Give the watcher time to build both sessions inside the run: wait
+            // only while this rewrite's swap is neither applied nor pending (a
+            // fast session build has often swapped already, e.g. at frame 80).
+            const int expectedSwaps = (f == 100) ? 1 : 2;
+            for (int w = 0; w < 2000 && swaps < expectedSwaps && !reloader.HasPendingReload(); ++w) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
         }

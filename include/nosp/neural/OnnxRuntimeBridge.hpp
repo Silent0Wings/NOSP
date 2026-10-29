@@ -3,8 +3,10 @@
 #include "nosp/Core.hpp"
 #include <array>
 #include <memory>
+#include <span>
 #include <string>
 #include <vector>
+#include <cstddef>
 #include <cstdint>
 
 // Forward declaration for ONNX Runtime types
@@ -28,7 +30,13 @@ struct OnnxSessionConfig {
     bool enableMemoryArena = true;     ///< Enable memory arena for zero-allocation inference
     bool useDirectML = false;          ///< Use DirectML provider (Windows only)
     bool useCUDA = false;              ///< Use CUDA provider
-    int loggingLevel = 0;               ///< ONNX Runtime logging level (0=Warning, 1=Info, 2=Verbose)
+    int loggingLevel = 2;               ///< OrtLoggingLevel: 0=Verbose, 1=Info, 2=Warning (default), 3=Error, 4=Fatal
+    /// Serve the Model 2 LUT contract from a deterministic in-process backend
+    /// instead of ONNX Runtime (no session, no model file read). Opt-in only:
+    /// the default false keeps every existing caller's behaviour (including
+    /// nullptr from the factories when ORT is absent). Outputs: axis_offset =
+    /// {1/3, 1/3, 1/3, 0.5} and view_depth_distance = 0.5 (the median split).
+    bool useMockBackend = false;
 };
 
 /// Input tensor specification
@@ -170,6 +178,23 @@ public:
         const std::vector<std::string>& outputNames
     );
     
+    /// Zero-allocation single-pose inference that returns a view of the
+    /// bridge-owned output tensor instead of copying into caller buffers.
+    /// Uses the pre-bound output tensors (see binding_), so after the first
+    /// call a steady-state call performs no heap allocation.
+    /// @param inputName Name of the input tensor (e.g. "camera_pose")
+    /// @param inputData Pointer to input data (must remain valid during the call)
+    /// @param inputShape Input shape; batch 1 (or a static batch-1 graph)
+    /// @param outputIndex Index into GetOutputNames() of the output to view
+    /// @return View of the output elements, valid until the next call on this
+    ///         bridge; an EMPTY span if the bridge is not ready, the shape is
+    ///         not supported by the bound path, or the run failed
+    [[nodiscard]] std::span<const float> Infer(
+        const std::string& inputName,
+        const float* inputData,
+        const std::vector<std::int64_t>& inputShape,
+        std::size_t outputIndex = 0) const;
+
     /// Execute inference with pre-allocated output buffers (zero-allocation version)
     /// @param inputName Name of the input tensor
     /// @param inputData Pointer to input data
@@ -269,7 +294,42 @@ public:
         float& axisX, float& axisY, float& axisZ, float& offset,
         float& viewDepthDistance
     ) const;
-    
+
+    /// Batched Model 2 LUT inference: the dynamic-batch input variant of
+    /// RunModel2Inference. One session Run covers `batch` poses; row r of the
+    /// outputs is exactly what RunModel2Inference returns for row r of the
+    /// inputs (same contract, same finiteness rules, same output names).
+    ///
+    /// Layout (row-major, one row per pose):
+    ///   inputs             : batch x poseWidth float32 (Fourier features, the
+    ///                        rows PoseTensorEncoder::Encode writes)
+    ///   outAxisOffset      : batch x 4  ("axis_offset": axis_x, axis_y, axis_z, offset)
+    ///   outViewDepthDistance: batch x 1 ("view_depth_distance")
+    ///
+    /// Refusals (return false, errorMessage set, outputs untouched):
+    ///   - batch == 0;
+    ///   - poseWidth != 28 or != the session's camera_pose width;
+    ///   - the session's batch dimension is static (not -1) and batch != 1,
+    ///     so a static-batch graph is never looped over silently;
+    ///   - any buffer size that does not match batch / poseWidth;
+    ///   - a non-finite output value (the same rule as RunModel2Inference).
+    ///
+    /// Allocation: this path is the startup / populate path, not the frame
+    /// path. It allocates the session's output tensors and the input tensor
+    /// wrapper per call (the input data itself is zero-copy). Unlike the
+    /// single-pose path it does not reuse the pre-allocated binding_ buffers,
+    /// because their shapes are pinned to batch 1.
+    ///
+    /// @return true if inference succeeded and every output was finite
+    [[nodiscard]] bool RunModel2InferenceBatch(
+        std::span<const float> inputs,
+        std::size_t batch,
+        std::size_t poseWidth,
+        std::span<float> outAxisOffset,
+        std::span<float> outViewDepthDistance,
+        std::string& errorMessage
+    ) const;
+
     /// Convenience factory for Model 2 LUT models.
     /// Creates a bridge and validates the strict Model 2 LUT signature
     /// (names, shapes, and float32 element types).
@@ -306,8 +366,23 @@ private:
     /// allocating path.
     void BuildRunBinding();
 
-    // ONNX Runtime objects (unique_ptr for RAII cleanup)
-    std::unique_ptr<Ort::Env> env_;
+    /// Serve the mock contract (OnnxSessionConfig::useMockBackend): fills
+    /// sessionInfo_ with the Model 2 LUT contract and builds binding_ without
+    /// creating an ONNX Runtime session.
+    void InitializeMockBackend();
+
+    /// True when inference can run: initialized, and either a live session or
+    /// the mock backend.
+    bool IsReady() const;
+
+    /// Runs the pre-bound single-pose path: writes every output into the
+    /// binding's own storage (binding_->discard[i]). Caller holds the checks.
+    bool RunBoundPass(const std::string& inputName,
+                      const float* inputData,
+                      const std::vector<std::int64_t>& inputShape) const;
+
+    // ONNX Runtime objects (unique_ptr for RAII cleanup). The Ort::Env is
+    // process-wide (see ProcessEnv in the .cpp) and is not owned here.
     std::unique_ptr<Ort::Session> session_;
     std::unique_ptr<Ort::SessionOptions> sessionOptions_;
     std::unique_ptr<Ort::MemoryInfo> memoryInfo_;
@@ -328,6 +403,9 @@ private:
     
     // Flag to track initialization state
     bool initialized_ = false;
+
+    // True when the session was served by the mock backend (no ORT session).
+    bool mockBackend_ = false;
 };
 
 /// Convenience function to create an ONNX Runtime bridge for NOSP Model 1

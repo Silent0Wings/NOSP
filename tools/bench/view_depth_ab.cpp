@@ -94,7 +94,7 @@
 #include "../../src/spatial/NeuralIndexDemoScene.hpp"
 #include "nosp/camera/OrbitRig.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
-#include "nosp/spatial/NOSPNeuralIndex.hpp"
+#include "nosp/spatial/DominantAxisIndex.hpp"
 
 namespace {
 
@@ -574,7 +574,7 @@ int RunScene(const Options& opt, std::uint64_t instanceCount, const BoundingBox&
         return 2;
     }
 
-    nosp::spatial::NOSPNeuralIndex index;
+    nosp::spatial::DominantAxisIndex index;
     nosp::spatial::BruteForceIndex oracle;
     index.Build(scene.worldBounds);
     oracle.Build(scene.worldBounds);

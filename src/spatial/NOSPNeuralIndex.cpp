@@ -1,14 +1,20 @@
 #include "nosp/spatial/NOSPNeuralIndex.hpp"
 #include "nosp/math/Geometry.hpp"
+#include "nosp/neural/DynamicPartitionController.hpp" // SplitPredictor, SplitPrediction
+#include "nosp/neural/PoseTensorEncoder.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <limits>
+#include <stdexcept>
 
 namespace nosp::spatial {
 
 namespace {
+
+using Clock = std::chrono::steady_clock;
 
 float GetBoxMinComponent(const BoundingBox& b, int axis) noexcept {
     switch (axis) {
@@ -33,12 +39,52 @@ BoundingBox ZeroBox() noexcept {
     return BoundingBox{ Vector3{ 0.0f, 0.0f, 0.0f }, Vector3{ 0.0f, 0.0f, 0.0f } };
 }
 
+double ElapsedUs(Clock::time_point start, Clock::time_point end) noexcept {
+    return std::chrono::duration<double, std::micro>(end - start).count();
+}
+
+/// Bounding sphere of an AABB (centre + half diagonal): the scene sphere the
+/// pose encoder normalises positions by. A degenerate box gives radius 0, which
+/// the encoder clamps itself.
+neural::BoundingSphere SphereOf(const BoundingBox& b) noexcept {
+    const float dx = b.max.x - b.min.x;
+    const float dy = b.max.y - b.min.y;
+    const float dz = b.max.z - b.min.z;
+    return neural::BoundingSphere{
+        Vector3{ (b.min.x + b.max.x) * 0.5f, (b.min.y + b.max.y) * 0.5f, (b.min.z + b.max.z) * 0.5f },
+        0.5f * std::sqrt(dx * dx + dy * dy + dz * dz)
+    };
+}
+
+/// Rebuilds one group's id list and bounds from the membership bits. Called only
+/// for a group that changed. Ids come out ascending, as before. Writes stay
+/// inside the capacity reserved in Build(), so nothing allocates.
+void RebuildGroup(std::span<const BoundingBox> boxes, std::span<const std::uint8_t> flags,
+                  std::uint8_t bit, std::vector<std::size_t>& ids, BoundingBox& bounds) {
+    ids.clear();
+    bounds = nosp::math::EmptyBox();
+    for (std::size_t i = 0; i < boxes.size(); ++i) {
+        if ((flags[i] & bit) != 0) {
+            ids.push_back(i);
+            bounds = nosp::math::UnionBox(bounds, boxes[i]);
+        }
+    }
+    if (ids.empty()) {
+        bounds = ZeroBox();
+    }
+}
+
 } // namespace
 
 NOSPNeuralIndex::NOSPNeuralIndex() = default;
 
 NOSPNeuralIndex::NOSPNeuralIndex(const PartitionConfig& /*cfg*/)
     : NOSPNeuralIndex()
+{
+}
+
+NOSPNeuralIndex::NOSPNeuralIndex(neural::SplitPredictor* predictor)
+    : predictor_(predictor)
 {
 }
 
@@ -59,18 +105,34 @@ void NOSPNeuralIndex::Build(std::span<const BoundingBox> objects) {
     stamps_.assign(boxes_.size(), 0);
     currentStamp_ = 1;
 
+    // Membership bits are sized here too: repartition compares against them and
+    // never grows them.
+    flags_.assign(boxes_.size(), std::uint8_t{ 0 });
+    groupsValid_ = false;
+    flagsStale_ = false;
+    leftStale_ = false;
+    rightStale_ = false;
+
     // View-depth scratch is sized here for the same reason: the mode can be
     // toggled at runtime and Query() must never observe a growable buffer.
     depthIndices_.resize(boxes_.size());
 
-    RecomputeSubVolumes();
-    RecomputeViewDepth();
+    Repartition();
 }
 
 void NOSPNeuralIndex::Update(std::size_t id, const BoundingBox& bounds) {
     if (id >= boxes_.size()) {
         return;
     }
+
+    // The object's old membership says which group bounds include its box, so
+    // those groups must be rebuilt. A non-member may become a member, so the
+    // membership of every object is re-derived.
+    const std::uint8_t previous = flags_[id];
+    if ((previous & kLeftGroupBit) != 0) leftStale_ = true;
+    if ((previous & kRightGroupBit) != 0) rightStale_ = true;
+    flagsStale_ = true;
+
     boxes_[id] = bounds;
 
     // Recalculate scene bounds
@@ -79,52 +141,51 @@ void NOSPNeuralIndex::Update(std::size_t id, const BoundingBox& bounds) {
         sceneBounds_ = nosp::math::UnionBox(sceneBounds_, b);
     }
 
-    RecomputeSubVolumes();
-    RecomputeViewDepth();
+    Repartition();
 }
 
 void NOSPNeuralIndex::SetSplit(const SpatialSplit& split) {
     split_ = split;
-    RecomputeSubVolumes();
-    RecomputeViewDepth();
+    Repartition();
 }
 
 void NOSPNeuralIndex::SetView(const Camera3D& camera) {
-    // Repartition cost accounting: one clock pair per SetView, never per object
-    // and never inside Query(). Outside Query(), so no allocation budget applies.
-    const auto repartitionStart = std::chrono::steady_clock::now();
-
-    // The view-dependent pose feeds both partitions: the axis-aligned one keeps
-    // its dominant-axis heuristic, and the view-depth one needs the full pose.
-    viewCamera_ = camera;
-
-    // Automatically orient split plane perpendicular to dominant camera viewing axis
-    const Vector3 fwd = {
-        camera.target.x - camera.position.x,
-        camera.target.y - camera.position.y,
-        camera.target.z - camera.position.z
-    };
-
-    const float ax = std::fabs(fwd.x);
-    const float ay = std::fabs(fwd.y);
-    const float az = std::fabs(fwd.z);
-
-    int dominantAxis = 0;
-    if (ay >= ax && ay >= az) {
-        dominantAxis = 1;
-    } else if (az >= ax && az >= ay) {
-        dominantAxis = 2;
+    // No heuristic fallback: a view-dependent split needs a predictor. Checked
+    // before any state is touched, so a refused call leaves the index as it was.
+    if (predictor_ == nullptr) {
+        throw std::logic_error(
+            "NOSPNeuralIndex: no predictor installed (inject a neural::SplitPredictor, "
+            "or use DominantAxisIndex for the dominant-axis baseline)");
     }
 
-    split_.axis = dominantAxis;
-    split_.offset = 0.5f;
+    // Inference bucket: encode the pose, ask the predictor, sanity-check its
+    // answer. Timed on its own so it is not folded into the repartition figure.
+    const auto inferenceStart = Clock::now();
 
-    RecomputeSubVolumes();
-    RecomputeViewDepth();
+    const std::array<float, neural::PoseTensorEncoder::kBaseFeatureDim> features =
+        neural::PoseTensorEncoder::EncodeBase(camera, SphereOf(sceneBounds_));
+    neural::SplitPrediction prediction{};
+    // Predict() may throw: that propagates, and the split is left unchanged.
+    const bool answered = predictor_->Predict(features, prediction);
+    const bool accepted = answered && prediction.valid &&
+                          prediction.axis >= 0 && prediction.axis <= 2 &&
+                          std::isfinite(prediction.offset);
+    if (accepted) {
+        split_.axis = prediction.axis;
+        split_.offset = std::clamp(prediction.offset, 0.0f, 1.0f);
+    } else {
+        ++telemetry_.rejectedPredictions;
+    }
 
-    const auto repartitionEnd = std::chrono::steady_clock::now();
-    lastRepartitionUs_ =
-        std::chrono::duration<double, std::micro>(repartitionEnd - repartitionStart).count();
+    const double inferenceUs = ElapsedUs(inferenceStart, Clock::now());
+    ++telemetry_.inferenceCalls;
+    telemetry_.lastInferenceUs = inferenceUs;
+    telemetry_.inferenceUs += inferenceUs;
+
+    // The view-dependent pose feeds the view-depth partition too, which needs
+    // the full pose. Stored only once the predictor has answered.
+    viewCamera_ = camera;
+    Repartition();
 }
 
 void NOSPNeuralIndex::SetViewDepthEnabled(bool enabled) {
@@ -132,7 +193,7 @@ void NOSPNeuralIndex::SetViewDepthEnabled(bool enabled) {
         return;
     }
     viewDepthEnabled_ = enabled;
-    RecomputeViewDepth();
+    Repartition();
 }
 
 void NOSPNeuralIndex::SetViewDepthT(float tDepth) {
@@ -143,16 +204,31 @@ void NOSPNeuralIndex::SetViewDepthT(float tDepth) {
         return;
     }
     viewDepthT_ = clamped;
+    Repartition();
+}
+
+void NOSPNeuralIndex::Repartition() {
+    // Repartition bucket: one clock pair per pass, never per object and never
+    // inside Query().
+    const auto start = Clock::now();
+
+    RecomputeSubVolumes();
     RecomputeViewDepth();
+
+    const double us = ElapsedUs(start, Clock::now());
+    ++telemetry_.repartitionCalls;
+    telemetry_.lastRepartitionUs = us;
+    telemetry_.repartitionUs += us;
 }
 
 void NOSPNeuralIndex::RecomputeSubVolumes() {
-    indicesLeft_.clear();
-    indicesRight_.clear();
+    telemetry_.lastGroupRebuilds = 0;
 
     if (boxes_.empty()) {
-        boundsLeft_ = BoundingBox{ {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} };
-        boundsRight_ = BoundingBox{ {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} };
+        indicesLeft_.clear();
+        indicesRight_.clear();
+        boundsLeft_ = ZeroBox();
+        boundsRight_ = ZeroBox();
         return;
     }
 
@@ -163,30 +239,65 @@ void NOSPNeuralIndex::RecomputeSubVolumes() {
     const float maxVal = GetBoxMaxComponent(sceneBounds_, axis);
     const float splitCoord = minVal + offset * (maxVal - minVal);
 
-    boundsLeft_ = nosp::math::EmptyBox();
-    boundsRight_ = nosp::math::EmptyBox();
+    const bool splitChanged = !groupsValid_ || axis != appliedAxis_ || splitCoord != appliedCoord_;
+    if (!splitChanged && !flagsStale_ && !leftStale_ && !rightStale_) {
+        // Same split, no box edits since the last pass: no group changed.
+        ++telemetry_.unchangedPasses;
+        return;
+    }
 
-    for (std::size_t i = 0; i < boxes_.size(); ++i) {
-        const auto& box = boxes_[i];
-        const float bMin = GetBoxMinComponent(box, axis);
-        const float bMax = GetBoxMaxComponent(box, axis);
+    bool leftDirty = leftStale_ || !groupsValid_;
+    bool rightDirty = rightStale_ || !groupsValid_;
 
-        if (bMin <= splitCoord) {
-            indicesLeft_.push_back(i);
-            boundsLeft_ = nosp::math::UnionBox(boundsLeft_, box);
+    // Re-derive membership. Membership is compared bit by bit against the stored
+    // flags, so a group is dirty only when one of its members actually flipped.
+    if (splitChanged || flagsStale_) {
+        const std::size_t n = boxes_.size();
+        for (std::size_t i = 0; i < n; ++i) {
+            const BoundingBox& box = boxes_[i];
+            std::uint8_t next = 0;
+            if (GetBoxMinComponent(box, axis) <= splitCoord) {
+                next = static_cast<std::uint8_t>(next | kLeftGroupBit);
+            }
+            if (GetBoxMaxComponent(box, axis) >= splitCoord) {
+                next = static_cast<std::uint8_t>(next | kRightGroupBit);
+            }
+
+            const std::uint8_t previous = flags_[i];
+            if (next != previous) {
+                const std::uint8_t changed = static_cast<std::uint8_t>(next ^ previous);
+                if ((changed & kLeftGroupBit) != 0) leftDirty = true;
+                if ((changed & kRightGroupBit) != 0) rightDirty = true;
+                ++telemetry_.membershipFlips;
+                flags_[i] = next;
+            }
         }
-        if (bMax >= splitCoord) {
-            indicesRight_.push_back(i);
-            boundsRight_ = nosp::math::UnionBox(boundsRight_, box);
-        }
     }
 
-    if (indicesLeft_.empty()) {
-        boundsLeft_ = BoundingBox{ {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} };
+    // Rebuild only the groups that changed. An untouched group keeps its list
+    // and its bounds, which are unions of unchanged members.
+    std::size_t rebuilt = 0;
+    if (leftDirty) {
+        RebuildGroup(boxes_, flags_, kLeftGroupBit, indicesLeft_, boundsLeft_);
+        ++rebuilt;
     }
-    if (indicesRight_.empty()) {
-        boundsRight_ = BoundingBox{ {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} };
+    if (rightDirty) {
+        RebuildGroup(boxes_, flags_, kRightGroupBit, indicesRight_, boundsRight_);
+        ++rebuilt;
     }
+
+    telemetry_.lastGroupRebuilds = rebuilt;
+    telemetry_.groupRebuilds += rebuilt;
+    if (rebuilt == 0) {
+        ++telemetry_.unchangedPasses;
+    }
+
+    leftStale_ = false;
+    rightStale_ = false;
+    flagsStale_ = false;
+    groupsValid_ = true;
+    appliedAxis_ = axis;
+    appliedCoord_ = splitCoord;
 }
 
 void NOSPNeuralIndex::RecomputeViewDepth() {
@@ -275,6 +386,16 @@ void NOSPNeuralIndex::RecomputeViewDepth() {
 }
 
 void NOSPNeuralIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visibleOutput) const {
+    // Query bucket: one clock pair around the whole call, not per object.
+    const auto start = Clock::now();
+    QueryImpl(frustum, visibleOutput);
+    const double us = ElapsedUs(start, Clock::now());
+    ++telemetry_.queryCalls;
+    telemetry_.lastQueryUs = us;
+    telemetry_.queryUs += us;
+}
+
+void NOSPNeuralIndex::QueryImpl(const Frustum& frustum, std::vector<std::size_t>& visibleOutput) const {
     visibleOutput.clear();
     if (boxes_.empty()) {
         return;
@@ -369,6 +490,7 @@ std::size_t NOSPNeuralIndex::MemoryUsage() const {
     mem += boxes_.capacity() * sizeof(BoundingBox);
     mem += indicesLeft_.capacity() * sizeof(std::size_t);
     mem += indicesRight_.capacity() * sizeof(std::size_t);
+    mem += flags_.capacity() * sizeof(std::uint8_t);
     mem += stamps_.capacity() * sizeof(std::uint32_t);
     mem += depthIndices_.capacity() * sizeof(std::uint32_t);
     return mem;
