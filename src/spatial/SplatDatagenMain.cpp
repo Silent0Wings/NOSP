@@ -28,7 +28,7 @@
 //   Methods per prediction row (file order = ring order): full, b0_frustum,
 //   oracle_scalar (MakeScalar(z_scalar)), pred_scalar, pred_grid (if grid
 //   columns exist), b1_ring, b1_teleport (std::mt19937 seed 7).
-//   b1_ring = b1_prev_row: the previous prediction row, not a smooth ring path.
+//   b1_ring = b1_nearest_pose: oracle t of the spatially nearest other held-out view.
 //   Writes DIR/eval.csv and DIR/eval_summary.json only after every row has been
 //   rendered; an error earlier in the run writes no eval outputs.
 //
@@ -45,6 +45,7 @@
 #include "nosp/render/SplatRasterizerRef.hpp"
 #include "nosp/spatial/DatasetProvenance.hpp"
 #include "nosp/spatial/SplatCutoffOracle.hpp"
+#include "nosp/spatial/SplatPoseNeighbour.hpp"
 #include "nosp/spatial/ViewAlignedSplitter.hpp" // ComputeViewDepthInterval
 
 #include <algorithm>
@@ -1011,6 +1012,14 @@ int RunEval(const Options& o, const Config& cfg) {
     const std::vector<std::string> methodOrder = { "full", "b0_frustum", "oracle_scalar", "pred_scalar",
                                                    "pred_grid", "b1_ring", "b1_teleport" };
 
+    std::vector<spatial::SplatPoseKey> poseKeys(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t k = 0; k < 3; ++k) {
+            poseKeys[i].pos[k] = rowOf[i]->pos[k];
+            poseKeys[i].tgt[k] = rowOf[i]->tgt[k];
+        }
+    }
+
     for (std::size_t i = 0; i < n; ++i) {
         const DatasetRow& cur = *rowOf[i];
         const Prediction& pred = preds[i];
@@ -1047,12 +1056,14 @@ int RunEval(const Options& o, const Config& cfg) {
             return Fail(kExitOverflow, "render overflow on view " + std::to_string(pred.viewId));
         }
 
-        // b1_ring (b1_prev_row): the previous PREDICTION row's oracle t, re-denormalised
-        // with this view's z range. It is the previous row, not a smooth ring path:
-        // Fibonacci-adjacent indices are not spatial neighbours.
-        const render::DepthCutoff ring = (i == 0)
+        // b1_ring (b1_nearest_pose): the oracle t of the spatially NEAREST other
+        // held-out view (position + target distance), re-denormalised with this
+        // view's z range. Fibonacci-adjacent ids are not spatial neighbours, so
+        // the previous row is NOT used.
+        const std::size_t nnIdx = spatial::NearestPoseNeighbour(poseKeys, i);
+        const render::DepthCutoff ring = (nnIdx == spatial::kNoPoseNeighbour)
             ? render::DepthCutoff::MakeNone()
-            : ScalarAt(rowOf[i - 1]->tScalar, zMin, zMax);
+            : ScalarAt(rowOf[nnIdx]->tScalar, zMin, zMax);
         if (!record("b1_ring", ring)) {
             return Fail(kExitOverflow, "render overflow on view " + std::to_string(pred.viewId));
         }
@@ -1149,7 +1160,7 @@ int RunEval(const Options& o, const Config& cfg) {
         { "resolution", I(cfg.res) },
         { "psnr_floor_db", JNum(cfg.psnrFloorDb) },
         { "teleport_seed", U(kTeleportSeed) },
-        { "b1_ring_note", JStr("b1_prev_row: previous prediction row (not a smooth ring path)") },
+        { "b1_ring_note", JStr("b1_nearest_pose: nearest other held-out view by (position,target) distance") },
         { "methods", methodsJson },
     };
     if (!WriteText(outDir / "eval_summary.json", JsonDocument(summary), err)) {

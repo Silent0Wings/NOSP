@@ -138,24 +138,30 @@ DepthAuditResult RunDepthAudit(const DepthAuditInput& input, const DepthAuditCon
         std::vector<std::uint64_t> off(layout.entrants.size(), 0);
         for (const DepthAuditCell* c : cells) {
             if (level != kPooledDepthLevel && c->depthLevel != level) continue;
-            ++row.cells;
             double a = kInf, b = kInf, cc = kInf;
+            for (std::size_t e = 0; e < layout.entrants.size(); ++e) {
+                a = std::min(a, MinOver(*c, layout.slotsOf[e], nullptr));
+                b = std::min(b, Cost(*c, fixedSlot[e]));
+                cc = std::min(cc, Cost(*c, defaultSlot[e]));
+            }
+            const double d = Cost(*c, result.bestFixedPairSlot);
+            if (!std::isfinite(a) || !std::isfinite(b) || !std::isfinite(cc) || !std::isfinite(d)) {
+                ++row.cellsSkippedNonFinite;
+                continue;
+            }
+            ++row.cells;
             for (std::size_t e = 0; e < layout.entrants.size(); ++e) {
                 std::uint32_t arg = 0;
                 const double best = MinOver(*c, layout.slotsOf[e], &arg);
-                a = std::min(a, best);
-                b = std::min(b, Cost(*c, fixedSlot[e]));
-                cc = std::min(cc, Cost(*c, defaultSlot[e]));
                 if (std::isfinite(best) && arg != fixedSlot[e] &&
                     Cost(*c, arg) < Cost(*c, fixedSlot[e])) {
                     ++off[e]; // strictly better rung exists; a tie keeps the fixed rung
                 }
             }
-            row.costA += std::isfinite(a) ? a : 0.0;
-            row.costB += std::isfinite(b) ? b : 0.0;
-            row.costC += std::isfinite(cc) ? cc : 0.0;
-            const double d = Cost(*c, result.bestFixedPairSlot);
-            row.costD += std::isfinite(d) ? d : 0.0;
+            row.costA += a;
+            row.costB += b;
+            row.costC += cc;
+            row.costD += d;
         }
         row.gainDepthPct = PctGain(row.costA, row.costB);
         row.gainPhase1Pct = PctGain(row.costA, row.costC);

@@ -9,6 +9,7 @@
 #include "nosp/spatial/PairPruner.hpp"
 
 #include <cmath>
+#include <limits>
 #include <cstdint>
 #include <cstdio>
 #include <stdexcept>
@@ -163,6 +164,31 @@ void TestWorthLearningAndBoundary() {
         const DepthAuditResult r = RunDepthAudit(MakeInput(cells));
         CHECK(r.levelsReachingThreshold == 1);
         CHECK(!r.depthWorthLearning);
+    }
+}
+
+constexpr double kInfCost = std::numeric_limits<double>::infinity();
+
+// A cell where every entrant's fixed slot is rejected (+inf) must leave ALL of
+// A/B/C/D, not only the infinite ones: before the fix X added 10 to A and 0 to B.
+//   X = {inf, 10, inf, inf}: (b) = inf -> skipped.
+//   Y = {100, inf, 500, 500}: makes slot 1's total inf too, so e1 stays on slot 0.
+//   A = 99*100 + 0 (special) + 100 (Y) = 10000; B = 100*100 + 100 = 10100.
+void TestNonFiniteCellsSkippedConsistently() {
+    std::vector<DepthAuditCell> cells = LevelCells(0, 0, 0.0);
+    cells.push_back(Cell(0, 500, { kInfCost, 10.0, kInfCost, kInfCost }));
+    cells.push_back(Cell(0, 501, { 100.0, kInfCost, 500.0, 500.0 }));
+    const DepthAuditResult r = RunDepthAudit(MakeInput(cells));
+    const DepthAuditRow* level0 = nullptr;
+    for (const DepthAuditRow& row : r.rows) {
+        if (row.depthLevel == 0) level0 = &row;
+    }
+    CHECK(level0 != nullptr);
+    if (level0) {
+        CHECK(level0->cellsSkippedNonFinite == 1u);
+        CHECK(level0->cells == 101u);
+        CHECK_NEAR(level0->costA, 10000.0, 1e-9);
+        CHECK_NEAR(level0->costB, 10100.0, 1e-9);
     }
 }
 
@@ -329,6 +355,7 @@ int main() {
     TestRowsAndFixedRungSufficeVerdict();
     TestWorthLearningAndBoundary();
     TestEmittersAndDegenerate();
+    TestNonFiniteCellsSkippedConsistently();
     TestGreedyFixture();
     TestKneeOnKnownCurve();
     TestFitOnTrainOnly();

@@ -1082,6 +1082,150 @@ bool CollectInterrupted(const DatasetGenConfig& cfg, const std::vector<Triangle>
     return false;
 }
 
+
+// ---------------------------------------------------------------------------
+// orbit-target-fov-roll-sweeps (plan_orbit_target_fov_roll_sweeps.md section 5).
+// The known-answer rows run on the real bunny through the collector's own
+// per-pose path (EvaluatePoseForDataset), so they gate the whole pipeline.
+// ---------------------------------------------------------------------------
+
+/// The collector's per-pose record for `pose` on the bunny (rayGrid^2 rays).
+bool EvalBunnyPose(const std::vector<Triangle>& bunny, const BoundingBox& bounds,
+                   const nosp::camera::OrbitPose& pose, std::uint32_t idx, std::uint32_t rayGrid,
+                   float aspect, DatasetRecord& rec) {
+    nosp::spatial::EvaluatorConfig ec{};
+    ec.rayGridResolution = rayGrid;
+    ec.aspectRatio = aspect;
+    nosp::spatial::PoseEvalScratch scratch;
+    std::string err;
+    float sah = 0.0f;
+    const bool ok = nosp::spatial::EvaluatePoseForDataset(bunny, pose, idx, bounds, rayGrid, aspect, ec,
+                                                          scratch, rec, sah, err);
+    if (!ok) std::fprintf(stderr, "EvaluatePoseForDataset failed: %s\n", err.c_str());
+    return ok;
+}
+
+bool SameCosts(const DatasetRecord& a, const DatasetRecord& b) {
+    return std::memcmp(a.costVector, b.costVector, sizeof(a.costVector)) == 0;
+}
+
+/// 8 unpanned, unrolled directions around the bunny at the 1x auto-fit radius.
+std::vector<nosp::camera::OrbitPose> BunnySweepPoses(const BoundingBox& bounds, float rollDeg) {
+    nosp::camera::OrbitParams p;
+    p.count = 8;
+    p.rollDeg = rollDeg;
+    return nosp::camera::OrbitRig::Generate(bounds, p);
+}
+
+// HTP G: target = p + k (c - p) is the same forward axis, so labels must not move.
+// Float arithmetic makes p + k (c - p) inexact in general (one rounding of the target flips a grazing
+// ray: measured 22 / 24 identical, max relative cost difference 4.6e-5, with unquantised poses), so
+// the camera is snapped to a 2^-20 grid first: then p, d = c - p and p + k d (k = 0.5, 1, 2, 4) are
+// all exactly representable, t - p = k d exactly, and normalisation by a power of two is bit-exact.
+void TestForwardTargetScalingIsNoop() {
+    const std::vector<Triangle> bunny = LoadBunnyTriangles();
+    CHECK(!bunny.empty());
+    if (bunny.empty()) return;
+    const BoundingBox bounds = nosp::spatial::OptimalSliceEvaluator::ComputeSceneBounds(bunny);
+    const auto poses = BunnySweepPoses(bounds, 0.0f);
+    CHECK(poses.size() == 8);
+    const auto snap = [](float v) { return std::nearbyint(v * 1048576.0f) / 1048576.0f; };
+    int identical = 0, total = 0;
+    for (std::size_t i = 0; i < poses.size(); ++i) {
+        const Vector3 p{ snap(poses[i].position.x), snap(poses[i].position.y), snap(poses[i].position.z) };
+        const Vector3 c = poses[i].target;
+        const Vector3 d{ snap(c.x - p.x), snap(c.y - p.y), snap(c.z - p.z) };
+        DatasetRecord ref{};
+        bool haveRef = false;
+        for (float k : { 1.0f, 0.5f, 2.0f, 4.0f }) { // k = 1 is the reference
+            nosp::camera::OrbitPose q = poses[i];
+            q.position = p;
+            q.camera.position = p;
+            q.target = { p.x + k * d.x, p.y + k * d.y, p.z + k * d.z };
+            q.camera.target = q.target;
+            DatasetRecord rec{};
+            if (!EvalBunnyPose(bunny, bounds, q, std::uint32_t(i), 64, 1.0f, rec)) { CHECK(false); continue; }
+            if (!haveRef) { ref = rec; haveRef = true; continue; }
+            ++total;
+            const bool same = SameCosts(ref, rec);
+            if (same) ++identical;
+            else {
+                double maxRel = 0.0;
+                for (int ci = 0; ci < int(nosp::spatial::kCandidateCount); ++ci) {
+                    const double a = ref.costVector[ci], b = rec.costVector[ci];
+                    maxRel = std::max(maxRel, std::abs(a - b) / std::max(1e-30, std::abs(a)));
+                }
+                std::fprintf(stderr, "  view %zu k=%g: cost vectors differ, max relative difference %.3g\n", i,
+                             double(k), maxRel);
+            }
+            CHECK(same);
+        }
+    }
+    std::printf("forward_target_scaling_is_noop: %d / %d cost vectors byte-identical across k\n", identical, total);
+}
+
+// HTP G: at aspect 1.0 the pixel-centre grid is symmetric under 90 degree rotations, so the
+// ray SET is unchanged and the integer-count cost vectors must be identical. At 16:9 it is not.
+void TestRoll90PermutesSquareGrid() {
+    const std::vector<Triangle> bunny = LoadBunnyTriangles();
+    CHECK(!bunny.empty());
+    if (bunny.empty()) return;
+    const BoundingBox bounds = nosp::spatial::OptimalSliceEvaluator::ComputeSceneBounds(bunny);
+    const auto base = BunnySweepPoses(bounds, 0.0f);
+    const float rolls[] = { 90.0f, 180.0f, 270.0f };
+    int identical = 0, total = 0;
+    int wideDiffers = 0;
+    for (const float rho : rolls) {
+        const auto rolled = BunnySweepPoses(bounds, rho);
+        CHECK(rolled.size() == base.size());
+        for (std::size_t i = 0; i < base.size() && i < rolled.size(); ++i) {
+            DatasetRecord r0{}, rr{};
+            if (!EvalBunnyPose(bunny, bounds, base[i], std::uint32_t(i), 64, 1.0f, r0) ||
+                !EvalBunnyPose(bunny, bounds, rolled[i], std::uint32_t(i), 64, 1.0f, rr)) { CHECK(false); continue; }
+            ++total;
+            const bool same = SameCosts(r0, rr);
+            if (same) ++identical;
+            CHECK(same);
+            if (rho == 90.0f) {
+                DatasetRecord w0{}, wr{};
+                const float wide = 16.0f / 9.0f;
+                if (!EvalBunnyPose(bunny, bounds, base[i], std::uint32_t(i), 64, wide, w0) ||
+                    !EvalBunnyPose(bunny, bounds, rolled[i], std::uint32_t(i), 64, wide, wr)) { CHECK(false); continue; }
+                if (!SameCosts(w0, wr)) ++wideDiffers;
+            }
+        }
+    }
+    CHECK(wideDiffers >= 1); // otherwise the aspect ratio does not reach the ray grid
+    std::printf("roll_90_permutes_square_grid: %d / %d identical at aspect 1.0; %d / %zu views differ at 16:9 (rho=90)\n",
+                identical, total, wideDiffers, base.size());
+}
+
+// HTP G (the aliasing detector): rho = 45 must change the record's quaternion and NOT its
+// position. With the direction yaw/pitch quaternion every roll aliases onto one 7D feature;
+// the collector writes the basis quaternion for rolled poses (provenance pose_quat_convention
+// "basis"), which is what makes this pass. If the basis wiring is removed this test FAILS by design.
+void TestRollChangesQuaternionNotPosition() {
+    const std::vector<Triangle> bunny = LoadBunnyTriangles();
+    CHECK(!bunny.empty());
+    if (bunny.empty()) return;
+    const BoundingBox bounds = nosp::spatial::OptimalSliceEvaluator::ComputeSceneBounds(bunny);
+    const auto base = BunnySweepPoses(bounds, 0.0f);
+    const auto rolled = BunnySweepPoses(bounds, 45.0f);
+    int quatDiffers = 0;
+    for (std::size_t i = 0; i < base.size() && i < rolled.size(); ++i) {
+        DatasetRecord r0{}, rr{};
+        if (!EvalBunnyPose(bunny, bounds, base[i], std::uint32_t(i), 16, 1.0f, r0) ||
+            !EvalBunnyPose(bunny, bounds, rolled[i], std::uint32_t(i), 16, 1.0f, rr)) { CHECK(false); continue; }
+        CHECK(r0.pose.posX == rr.pose.posX && r0.pose.posY == rr.pose.posY && r0.pose.posZ == rr.pose.posZ);
+        const bool qSame = r0.pose.rotW == rr.pose.rotW && r0.pose.rotX == rr.pose.rotX &&
+                           r0.pose.rotY == rr.pose.rotY && r0.pose.rotZ == rr.pose.rotZ;
+        if (!qSame) ++quatDiffers;
+    }
+    CHECK(quatDiffers == int(base.size()));
+    std::printf("roll_changes_quaternion_not_position: %d / %zu quaternions differ, positions identical\n",
+                quatDiffers, base.size());
+}
+
 } // namespace
 
 void TestHierSidecar() {
@@ -1359,6 +1503,9 @@ int main() {
     TestExtraFamiliesSidecar();
     TestHierSidecar();
     TestMultiDistanceBunnyCollection();
+    TestForwardTargetScalingIsNoop();
+    TestRoll90PermutesSquareGrid();
+    TestRollChangesQuaternionNotPosition();
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

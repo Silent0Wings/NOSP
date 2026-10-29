@@ -43,11 +43,12 @@ GRID_CELLS = 64
 PARITY_TOL = 1e-5
 ONNX_INPUT = "features"
 PRED_METHODS = ("pred_scalar", "pred_grid")
-# b1_ring is the previous held-out prediction row (view ids are Fibonacci-ordered, so adjacent rows
-# are not spatial neighbours): a teleport-like baseline, not a smooth ring path. Not gated (G3 uses
-# b1_teleport only); the smooth-path B1 comparison is a recorded follow-up.
+# b1_ring reuses the oracle cutoff of the NEAREST other held-out view by (position, target)
+# distance (nosp_splat_datagen --eval, 2026-10-28; before that it was the previous prediction row,
+# which is teleport-like because Fibonacci-adjacent ids are not spatial neighbours). Not gated
+# (G3 uses b1_teleport only); a rendered ring pose set (plan section 2.2) is still a follow-up.
 METHOD_LABEL = {
-    "b1_ring": "b1_ring (previous held-out prediction row; teleport-like, not a smooth ring path)",
+    "b1_ring": "b1_ring (nearest other held-out view by position + target; not a rendered ring path)",
     "b1_teleport": "b1_teleport (random previous view)",
 }
 REQUIRED_METHODS = ("full", "b0_frustum", "oracle_scalar", "pred_scalar", "pred_grid", "b1_ring", "b1_teleport")
@@ -442,9 +443,9 @@ def summary_stage(name: str = "summary") -> Stage:
                          f"{row['mean_eta']:.4f} | {row['key_reduction_vs_b0']:.4f} | "
                          f"{'yes' if row['beats_b1_teleport'] else 'no'} | {'yes' if ok else 'no'} |")
         lines += ["", "## Methods (held-out views)", "",
-                  "b1_ring is a teleport-like baseline (the previous held-out prediction row), not a smooth "
-                  "camera path. It is reported and not gated. The smooth-path B1 comparison is a recorded "
-                  "follow-up.", "",
+                  "b1_ring reuses the oracle cutoff of the nearest other held-out view (position + target), "
+                  "a nearest-pose baseline rather than a rendered ring path. It is reported and not gated. "
+                  "A rendered ring pose set is a recorded follow-up.", "",
                   "| method | mean PSNR | median | p05 | min | views >= 40 dB | tile keys (sum) | key red. vs b0 | mean eta |",
                   "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for m in REQUIRED_METHODS:

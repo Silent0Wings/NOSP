@@ -18,7 +18,7 @@ The C++ side (`nosp_splat_datagen`, not in this folder) measures, per view:
 - the **oracle** cutoff (scalar, one per view, and grid, 8x8 cells), found by sweeping 64 quantile stations
   and keeping the nearest one that and every farther one pass PSNR >= 40 dB;
 - counted work for the unculled frame, frustum-only (**b0_frustum**), the oracle, the model's predictions
-  (**pred_scalar**, **pred_grid**), the previous pose on a ring path (**b1_ring**) and a random previous view
+  (**pred_scalar**, **pred_grid**), the nearest other held-out pose (**b1_ring**) and a random previous view
   (**b1_teleport**): splats after frustum, tile keys, blend operations, and PSNR against the unculled image.
 
 The model is `tools/training/train_splat_cutoff.py`: a nosp_train pose lift and ResMLP trunk with a scalar
@@ -93,10 +93,11 @@ A stage that finished with the same parameters and the same code is skipped on t
 - **Grid don't-care fill.** Grid targets for screen cells with no visible content are set to the scalar
   oracle's t by the C++ tool. The loss is NOT masked on those cells: they are trained like any other cell,
   on that fill value.
-- **b1_ring is teleport-like, not a smooth path.** It is the previous held-out prediction row. View ids are
-  Fibonacci-ordered, so adjacent rows are not spatial neighbours. It is reported in the summary and not
-  gated: G3 uses b1_teleport only. The smooth-path B1 comparison (previous pose on a continuous camera path)
-  is a recorded follow-up.
+- **b1_ring is a nearest-pose baseline, not a rendered ring path.** Since 2026-10-28 it reuses the oracle
+  cutoff of the nearest other held-out view by (position, target) distance; before, it was the previous
+  prediction row, which is teleport-like (Fibonacci-adjacent ids are not spatial neighbours). It is reported
+  in the summary and not gated: G3 uses b1_teleport only. A rendered ring pose set (previous pose on a
+  continuous camera path) is a recorded follow-up.
 - Quick mode uses the C++ smoke settings only (`--smoke`, with no explicit res, stations or splat count).
   Full mode passes them explicitly. The bunny is not passed by path: the tool verifies its canonical SHA-256.
 - Performance is counted, not timed (plan §2 rule 4). Wall clock is not gated and not reported here.

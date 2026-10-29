@@ -6,7 +6,9 @@
 
 #include "../NoAllocTestHarness.hpp"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -166,6 +168,178 @@ void TestNoAlloc() {
     (void)sink;
 }
 
+// -----------------------------------------------------------------------------
+// Oriented (octahedral) bins (knn-proto-octahedral-bins): additive, own id space.
+// -----------------------------------------------------------------------------
+float Dot3(const Vector3& a, const Vector3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
+/// Deterministic LCG in [0,1).
+struct Lcg {
+    std::uint64_t s = 0x9E3779B97F4A7C15ull;
+    float Next() {
+        s = s * 6364136223846793005ull + 1442695040888963407ull;
+        return float((s >> 40) & 0xFFFFFF) / float(0x1000000);
+    }
+};
+
+Vector3 RandomUnit(Lcg& r) {
+    for (;;) {
+        const Vector3 v{ r.Next() * 2.0f - 1.0f, r.Next() * 2.0f - 1.0f, r.Next() * 2.0f - 1.0f };
+        const float l2 = Dot3(v, v);
+        if (l2 > 1e-4f && l2 <= 1.0f) {
+            const float l = std::sqrt(l2);
+            return Vector3{ v.x / l, v.y / l, v.z / l };
+        }
+    }
+}
+
+BoundingBox TestBox() { return BoundingBox{ Vector3{ -1.0f, -2.0f, -0.5f }, Vector3{ 3.0f, 1.0f, 2.5f } }; }
+
+void TestOctahedralRoundTrip() {
+    // Continuous map: decode(encode(n)) = n for unit vectors, incl. the lower hemisphere and axes.
+    Lcg rng;
+    float worst = 0.0f;
+    for (int i = 0; i < 20000; ++i) {
+        const Vector3 n = RandomUnit(rng);
+        float u = 0, v = 0;
+        OctahedralEncodeUnit(n, u, v);
+        CHECK(u >= 0.0f && u <= 1.0f && v >= 0.0f && v <= 1.0f);
+        const Vector3 m = OctahedralDecodeUnit(u, v);
+        worst = std::max(worst, std::fabs(1.0f - Dot3(n, m)));
+    }
+    CHECK(worst < 1e-5f);
+    const Vector3 axes[6] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
+    for (const Vector3& a : axes) {
+        float u = 0, v = 0;
+        OctahedralEncodeUnit(a, u, v);
+        const Vector3 m = OctahedralDecodeUnit(u, v);
+        CHECK(Dot3(a, m) > 0.99999f);
+    }
+    float u = 0, v = 0;
+    OctahedralEncodeUnit(Vector3{ 0, 0, 0 }, u, v);
+    CHECK(u == 0.5f && v == 0.5f);
+
+    // Every bin of several specs: Encode(Decode(id)) == id, decoded normal is unit.
+    const OctahedralBinSpec specs[] = { { 1, 1 }, { 4, 3 }, { 8, 16 }, { 17, 5 } };
+    const BoundingBox box = TestBox();
+    for (const OctahedralBinSpec& sp : specs) {
+        CHECK(sp.Valid());
+        std::uint32_t bad = 0, nonUnit = 0;
+        for (std::uint32_t id = 0; id < sp.BinCount(); ++id) {
+            const SplitPlane p = DecodeOrientedBin(OrientedPlaneBin{ id }, box, sp);
+            const float l = std::sqrt(Dot3(p.normal, p.normal));
+            nonUnit += std::fabs(l - 1.0f) > 1e-5f;
+            bad += EncodeOrientedPlane(p, box, sp).id != id;
+        }
+        CHECK(bad == 0 && nonUnit == 0);
+    }
+}
+
+void TestOrientedErrorBound() {
+    // Angular error and offset error of a round trip stay within the documented bounds.
+    const BoundingBox box = TestBox();
+    for (const std::uint16_t res : { std::uint16_t(8), std::uint16_t(16), std::uint16_t(32), std::uint16_t(64) }) {
+        const OctahedralBinSpec sp{ res, 64 };
+        Lcg rng;
+        float worstAngle = 0.0f;
+        bool offsetOk = true;
+        for (int i = 0; i < 20000; ++i) {
+            const Vector3 n = RandomUnit(rng);
+            float lo = 0, hi = 0;
+            BoxExtentAlong(box, n, lo, hi);
+            const float d = lo + rng.Next() * (hi - lo);
+            const OrientedPlaneBin b = EncodeOrientedPlane(SplitPlane::Oriented(n, d), box, sp);
+            CHECK(IsValidOrientedBin(b, sp));
+            const SplitPlane out = DecodeOrientedBin(b, box, sp);
+            worstAngle = std::max(worstAngle, std::acos(std::min(1.0f, Dot3(n, out.normal))));
+            // |d' - d| <= half a bucket (along the cell normal) + the tilt of the normal over the box corners
+            float olo = 0, ohi = 0;
+            BoxExtentAlong(box, out.normal, olo, ohi);
+            const float half = 0.5f * (ohi - olo) / float(sp.offsetBuckets);
+            const float tilt = std::sqrt(Dot3(Vector3{ n.x - out.normal.x, n.y - out.normal.y, n.z - out.normal.z },
+                                              Vector3{ n.x - out.normal.x, n.y - out.normal.y, n.z - out.normal.z })) *
+                               3.5f;  // |corner| <= sqrt(3^2 + 2^2 + 2.5^2) < 3.5 ... cube corner bound
+            offsetOk = offsetOk && std::fabs(out.d - d) <= 2.0f * half + tilt + 1e-4f;
+        }
+        CHECK(worstAngle <= sp.MaxNormalErrorRad());
+        CHECK(offsetOk);
+    }
+    // Grid sweep over the octahedral square (hits cell corners and seams).
+    const OctahedralBinSpec sp{ 16, 8 };
+    float worst = 0.0f;
+    for (int i = 0; i <= 160; ++i) {
+        for (int j = 0; j <= 160; ++j) {
+            const Vector3 n = OctahedralDecodeUnit(float(i) / 160.0f, float(j) / 160.0f);
+            const OrientedPlaneBin b = EncodeOrientedPlane(SplitPlane::Oriented(n, 0.0f), TestBox(), sp);
+            const SplitPlane o = DecodeOrientedBin(b, TestBox(), sp);
+            worst = std::max(worst, std::acos(std::min(1.0f, Dot3(n, o.normal))));
+        }
+    }
+    CHECK(worst <= sp.MaxNormalErrorRad());
+}
+
+void TestOrientedRhoPreservation() {
+    // Synthetic cost with a known optimum: gain(p) = max(0, 1 - a*theta^2 - b*(dd/extent)^2),
+    // cost = sah - gain; rho = gain(bin plane) / gain(exact plane) = gain(bin plane).
+    // The default spec keeps rho >= 0.97 for every exact plane; a coarse spec does not.
+    const BoundingBox box = TestBox();
+    const float a = 1.5f, b = 4.0f;
+    auto worstRho = [&](const OctahedralBinSpec& sp) {
+        Lcg rng;
+        float worst = 1.0f;
+        for (int i = 0; i < 20000; ++i) {
+            const Vector3 n = RandomUnit(rng);
+            float lo = 0, hi = 0;
+            BoxExtentAlong(box, n, lo, hi);
+            const float d = lo + rng.Next() * (hi - lo);
+            const SplitPlane out = DecodeOrientedBin(EncodeOrientedPlane(SplitPlane::Oriented(n, d), box, sp), box, sp);
+            const float theta = std::acos(std::min(1.0f, Dot3(n, out.normal)));
+            const float dd = (out.d - d) / (hi - lo);
+            worst = std::min(worst, std::max(0.0f, 1.0f - a * theta * theta - b * dd * dd));
+        }
+        return worst;
+    };
+    const float fine = worstRho(OctahedralBinSpec{ 32, 64 });
+    const float coarse = worstRho(OctahedralBinSpec{ 4, 4 });
+    std::printf("oriented bins: worst synthetic rho fine(32x64) %.4f coarse(4x4) %.4f\n", double(fine), double(coarse));
+    CHECK(fine >= 0.97f);
+    CHECK(coarse < 0.97f);
+}
+
+void TestOrientedInvalidAndNoAlloc() {
+    const BoundingBox box = TestBox();
+    const OctahedralBinSpec sp{ 8, 8 };
+    const OrientedPlaneBin none{ kNoOrientedBin };
+    CHECK(EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 0, 0, 0 }, 0.0f), box, sp).id == kNoOrientedBin);
+    CHECK(EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 1, 0, 0 }, std::numeric_limits<float>::quiet_NaN()),
+                              box, sp).id == kNoOrientedBin);
+    CHECK(EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 1, 0, 0 }, 0.0f), box, OctahedralBinSpec{ 0, 4 }).id ==
+          kNoOrientedBin);
+    CHECK(!IsValidOrientedBin(none, sp));
+    CHECK(!IsValidOrientedBin(OrientedPlaneBin{ sp.BinCount() }, sp));
+    CHECK(IsValidOrientedBin(OrientedPlaneBin{ sp.BinCount() - 1 }, sp));
+    const SplitPlane d = DecodeOrientedBin(none, box, sp);
+    CHECK(d.normal.x == 1.0f && d.normal.y == 0.0f && d.d == 0.0f);
+    // A non-unit normal bins like its unit version (d scales with it).
+    const OrientedPlaneBin b1 = EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 0, 2, 0 }, 1.0f), box, sp);
+    const OrientedPlaneBin b2 = EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 0, 1, 0 }, 0.5f), box, sp);
+    CHECK(b1.id == b2.id);
+    // d outside the box extent clamps to the first / last bucket.
+    const OrientedPlaneBin lo = EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 0, 0, 1 }, -100.0f), box, sp);
+    const OrientedPlaneBin hi = EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 0, 0, 1 }, 100.0f), box, sp);
+    CHECK(lo.id % sp.offsetBuckets == 0 && hi.id % sp.offsetBuckets == std::uint32_t(sp.offsetBuckets - 1));
+    // Additive: the axis encoding is untouched by the new API.
+    CHECK(EncodeAxisPlane(1, 7).id == 58 && kPlaneBinCount == 153u);
+
+    volatile std::uint32_t sink = 0;
+    NOSP_EXPECT_NO_ALLOC({
+        const OrientedPlaneBin e = EncodeOrientedPlane(SplitPlane::Oriented(Vector3{ 0.6f, 0.0f, 0.8f }, 0.3f), box, sp);
+        const SplitPlane p = DecodeOrientedBin(e, box, sp);
+        sink = sink + e.id + std::uint32_t(p.d > 0.0f);
+    });
+    (void)sink;
+}
+
 } // namespace
 
 int main() {
@@ -177,6 +351,10 @@ int main() {
     TestDecodeMatchesAxisFamily();
     TestInvalidInputs();
     TestNoAlloc();
+    TestOctahedralRoundTrip();
+    TestOrientedErrorBound();
+    TestOrientedRhoPreservation();
+    TestOrientedInvalidAndNoAlloc();
 
     std::printf("%d/%d checks passed\n", g_checks - g_failures, g_checks);
     const int allocFailures = nosp::test::GetFailureCount();
