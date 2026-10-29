@@ -131,6 +131,13 @@ void LabelTable::AddPose(std::uint8_t depthLevel, Vector3 cameraPosition,
 bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
                                spatial::GradientWorkload workload,
                                LabelTable& out, std::string& error) {
+    RecordsInfo info;
+    return LoadLabelTableFromRecords(recordsFile, workload, out, info, error);
+}
+
+bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
+                               spatial::GradientWorkload workload,
+                               LabelTable& out, RecordsInfo& infoOut, std::string& error) {
     std::ifstream in(recordsFile, std::ios::binary);
     if (!in) {
         error = "cannot open " + recordsFile.string();
@@ -217,7 +224,27 @@ bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
             }
             table.AddPose(pose.depthLevel, Vector3{ pose.posX, pose.posY, pose.posZ }, winners);
         }
+        RecordsInfo info;
+        info.version = header.version;
+        info.variant = header.variant;
+        info.cellCount = header.cellCount;
+        info.slotCount = header.slotCount;
+        info.poseCount = header.poseCount;
+        info.levelCount = header.levelCount;
+        info.ct = header.ct;
+        info.ci = header.ci;
+        info.cn = header.cn;
+        info.co = header.co;
+        info.meshHash = header.meshHash;
+        for (std::uint32_t l = 0; l < header.levelCount; ++l) info.radiusScales.push_back(header.radiusScales[l]);
+        for (std::uint32_t s = 0; s < header.slotCount; ++s) {
+            std::size_t len = 0;
+            while (len < sizeof(header.slotLabels[s]) && header.slotLabels[s][len] != '\0') ++len;
+            info.slotLabels.emplace_back(header.slotLabels[s], len);
+            info.slotEntrantIds.push_back(header.slotEntrantIds[s]);
+        }
         out = std::move(table);
+        infoOut = std::move(info);
     } catch (const std::invalid_argument& e) {
         error = recordsFile.string() + ": " + e.what();
         return false;

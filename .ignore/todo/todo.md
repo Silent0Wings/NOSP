@@ -237,149 +237,146 @@ graph TD
     n12["dynamic-partition-controller"]
     n13["example-hud-overlay-layout"]
     n14["example-step-player-framework"]
-    n15["examples-category-folders"]
-    n16["gaussian-splat-view-culling"]
-    n17["headroom-ceiling-precheck"]
-    n18["hierarchical-collector-integration"]
-    n19["hud-overlay-rects-single-source"]
-    n20["inference-cache-interface"]
-    n21["interactive-app-shell"]
-    n22["jitter-label-stability"]
-    n23["knn-confidence-gate"]
-    n24["layout-review"]
-    n25["model2-learned-lut"]
-    n26["multi-distance-orbit-sampling"]
-    n27["multi-level-mixed-family-labels"]
-    n28["near-far-split-score"]
-    n29["neural-index-real-predictor"]
-    n30["nosp-neural-index"]
-    n31["occ-mesh-winding-check"]
-    n32["occlusion-aware-near-far-split"]
-    n33["occlusion-split-oracle"]
-    n34["offline-bake-tool"]
-    n35["onion-knn-prototype-solver"]
-    n36["onion-operational-inference-layer"]
-    n37["onnx-exporter-validator"]
-    n38["onnxruntime-runtime-bridge"]
-    n39["orbit-generator-reconciliation"]
-    n40["orbit-target-fov-roll-sweeps"]
-    n41["oriented-bsp-builder"]
-    n42["partition-target-clarification"]
-    n43["partitioner-gradient"]
-    n44["partitioner-gradient-algorithm-depth"]
-    n45["path-segment-swap-scheduler"]
-    n46["path-specialized-partition"]
-    n47["per-view-structure-selection"]
-    n48["pipeline-runner-orchestrator"]
-    n49["pipeline-stage-examples"]
-    n50["placeholder-elimination-guard"]
-    n51["plane-validity-radius-heatmap"]
-    n52["pose-delta-hysteresis"]
-    n53["prediction-cache"]
-    n54["raylib-instanced-renderer"]
-    n55["retention-matrix"]
-    n56["run-config-and-determinism"]
-    n57["runtime-latency-zero-alloc-bridge"]
-    n58["scripts-specialization-scaffolding"]
-    n59["section-i-examples-closure-gate"]
-    n60["spec-contract-reconciliation"]
-    n61["split-temporal-stabilizer"]
-    n62["svm-curved-occlusion-split"]
-    n63["unit-test-framework"]
-    n64["view-conditioned-parameter-predictor"]
-    n65["view-depth-shift-predictor"]
-    n66["view-overlay-migration"]
-    n67["visibility-id-buffer"]
+    n15["gaussian-splat-view-culling"]
+    n16["headroom-ceiling-precheck"]
+    n17["hierarchical-collector-integration"]
+    n18["hud-overlay-rects-single-source"]
+    n19["inference-cache-interface"]
+    n20["interactive-app-shell"]
+    n21["jitter-label-stability"]
+    n22["knn-confidence-gate"]
+    n23["layout-review"]
+    n24["model2-learned-lut"]
+    n25["multi-distance-orbit-sampling"]
+    n26["multi-level-mixed-family-labels"]
+    n27["near-far-split-score"]
+    n28["neural-index-real-predictor"]
+    n29["nosp-neural-index"]
+    n30["occ-mesh-winding-check"]
+    n31["occlusion-aware-near-far-split"]
+    n32["occlusion-split-oracle"]
+    n33["offline-bake-tool"]
+    n34["onion-knn-prototype-solver"]
+    n35["onion-operational-inference-layer"]
+    n36["onnx-exporter-validator"]
+    n37["onnxruntime-runtime-bridge"]
+    n38["orbit-generator-reconciliation"]
+    n39["orbit-target-fov-roll-sweeps"]
+    n40["oriented-bsp-builder"]
+    n41["partition-target-clarification"]
+    n42["partitioner-gradient"]
+    n43["partitioner-gradient-algorithm-depth"]
+    n44["path-segment-swap-scheduler"]
+    n45["path-specialized-partition"]
+    n46["per-view-structure-selection"]
+    n47["pipeline-runner-orchestrator"]
+    n48["pipeline-stage-examples"]
+    n49["placeholder-elimination-guard"]
+    n50["plane-validity-radius-heatmap"]
+    n51["pose-delta-hysteresis"]
+    n52["prediction-cache"]
+    n53["raylib-instanced-renderer"]
+    n54["retention-matrix"]
+    n55["run-config-and-determinism"]
+    n56["runtime-latency-zero-alloc-bridge"]
+    n57["scripts-specialization-scaffolding"]
+    n58["section-i-examples-closure-gate"]
+    n59["spec-contract-reconciliation"]
+    n60["split-temporal-stabilizer"]
+    n61["svm-curved-occlusion-split"]
+    n62["unit-test-framework"]
+    n63["view-conditioned-parameter-predictor"]
+    n64["view-depth-shift-predictor"]
+    n65["view-overlay-migration"]
+    n66["visibility-id-buffer"]
     n1 --> n11
     n2 --> n3
-    n2 --> n34
+    n2 --> n33
     n3 --> n5
-    n3 --> n34
+    n3 --> n33
     n6 --> n3
-    n6 --> n35
-    n7 --> n38
-    n7 --> n63
+    n6 --> n34
+    n7 --> n37
+    n7 --> n62
     n8 --> n6
-    n8 --> n47
-    n8 --> n51
+    n8 --> n46
+    n8 --> n50
     n9 --> n0
-    n12 --> n20
-    n12 --> n53
-    n12 --> n57
-    n12 --> n61
-    n13 --> n59
+    n12 --> n19
+    n12 --> n52
+    n12 --> n56
+    n12 --> n60
+    n13 --> n58
     n14 --> n13
-    n14 --> n49
-    n15 --> n14
-    n15 --> n49
+    n14 --> n48
+    n16 --> n11
+    n16 --> n25
+    n16 --> n39
+    n16 --> n42
+    n16 --> n47
     n17 --> n11
     n17 --> n26
-    n17 --> n40
-    n17 --> n43
-    n17 --> n48
-    n18 --> n11
-    n18 --> n27
-    n19 --> n13
-    n19 --> n24
-    n19 --> n66
-    n20 --> n2
-    n20 --> n4
-    n22 --> n51
-    n25 --> n37
-    n26 --> n11
-    n26 --> n39
-    n26 --> n40
-    n26 --> n43
-    n26 --> n65
-    n28 --> n62
-    n29 --> n50
-    n29 --> n59
-    n30 --> n9
-    n31 --> n62
-    n32 --> n62
-    n33 --> n62
-    n37 --> n16
-    n37 --> n32
-    n37 --> n38
-    n37 --> n62
-    n38 --> n2
-    n38 --> n12
-    n38 --> n45
-    n38 --> n57
-    n38 --> n64
-    n39 --> n40
-    n41 --> n64
-    n42 --> n29
-    n42 --> n30
-    n43 --> n44
-    n46 --> n45
-    n47 --> n8
-    n47 --> n43
-    n48 --> n59
-    n51 --> n3
-    n51 --> n6
-    n51 --> n23
-    n51 --> n35
-    n51 --> n36
-    n52 --> n4
+    n18 --> n13
+    n18 --> n23
+    n18 --> n65
+    n19 --> n2
+    n19 --> n4
+    n21 --> n50
+    n24 --> n36
+    n25 --> n11
+    n25 --> n38
+    n25 --> n39
+    n25 --> n42
+    n25 --> n64
+    n27 --> n61
+    n28 --> n49
+    n28 --> n58
+    n29 --> n9
+    n30 --> n61
+    n31 --> n61
+    n32 --> n61
+    n36 --> n15
+    n36 --> n31
+    n36 --> n37
+    n36 --> n61
+    n37 --> n2
+    n37 --> n12
+    n37 --> n44
+    n37 --> n56
+    n37 --> n63
+    n38 --> n39
+    n40 --> n63
+    n41 --> n28
+    n41 --> n29
+    n42 --> n43
+    n45 --> n44
+    n46 --> n8
+    n46 --> n42
+    n47 --> n58
+    n50 --> n3
+    n50 --> n6
+    n50 --> n22
+    n50 --> n34
+    n50 --> n35
+    n51 --> n4
+    n52 --> n19
     n53 --> n20
-    n54 --> n21
-    n55 --> n35
-    n57 --> n32
-    n57 --> n62
-    n58 --> n7
-    n58 --> n10
-    n58 --> n56
-    n60 --> n30
-    n60 --> n58
-    n61 --> n30
-    n63 --> n16
-    n63 --> n32
-    n63 --> n62
-    n67 --> n62
+    n54 --> n34
+    n56 --> n31
+    n56 --> n61
+    n57 --> n7
+    n57 --> n10
+    n57 --> n55
+    n59 --> n29
+    n59 --> n57
+    n60 --> n29
+    n62 --> n15
+    n62 --> n31
+    n62 --> n61
+    n66 --> n61
     classDef crit fill:#fde68a,stroke:#b45309,stroke-width:2px
-    class n60,n58,n7,n38,n12,n61,n30,n9,n0 crit
-    linkStyle 7,12,16,44,53,77,81,82 stroke:#b45309,stroke-width:3px
+    class n59,n57,n7,n37,n12,n60,n29,n9,n0 crit
+    linkStyle 7,12,16,42,51,75,79,80 stroke:#b45309,stroke-width:3px
 ```
 
 Critical path (open entries, longest chain, 9 nodes): spec-contract-reconciliation -> scripts-specialization-scaffolding -> cmake-target-architecture -> onnxruntime-runtime-bridge -> dynamic-partition-controller -> split-temporal-stabilizer -> nosp-neural-index -> comparison-harness -> ablation-study-matrix
@@ -606,7 +603,7 @@ Rule for this whole section: no result from any of these ideas may be cited, or 
   - [x] Run `run_all.bat` in `full` mode (DONE 2026-10-16, 977 s, AC power): **FAIL at G1, NOTHING_TO_LEARN** (`_output/08_depth_and_plane_predictor/full/verdict.json`, integrity OK): per-view depth choice gains 0.318 % pooled over the best fixed depth (D=3), 0 shells pass (need 2) for any lambda.
   - [x] If G1 passes: ... (MOOT 2026-10-16: G1 failed on the full run, so Model 3 is not trained on idea 08; the train/export/eval code exists and is tested on fixtures)
   - [ ] Hand-off from idea 07 (2026-10-10): once `asymmetric-split-depth-experiment` produces measured best (dNear, dFar) budgets, train the budget model on them and score its predictions with `nosp_pred_eval --mode side_budget`. `interleaved` and `cap_holdout` must use different index sets.
-  - [ ] `eval_model3` calls `nosp_eval.exe --depthplane`, which does not exist. `nosp_headroom_audit --depthplane` is the audit (G1) only. Point the stage at `nosp_pred_eval --mode tree` once it exists, or keep it ending INCOMPLETE.
+  - [ ] [ambigious] [need revision] `eval_model3` calls `nosp_eval.exe --depthplane`, which does not exist. `nosp_headroom_audit --depthplane` is the audit (G1) only. Point the stage at `nosp_pred_eval --mode tree` once it exists, or keep it ending INCOMPLETE. (2026-10-28 batch 43: STALE as written: the committed flow already calls `nosp_pred_eval --labels --hier --predictions` (tree mode is selected by the CSV `# mode=tree` + `--hier`; there is no `--mode` flag) and raises Incomplete when the tree predictions are missing; only the `summary` docstring still named `--depthplane` (fixed). Found: `summary` reads `r['seed'] / r['model'] / r['sah']`, which the eval rows do not have (KeyError once G2 pooling exists; unreachable today). OWNER: define the pooled G2 rows before fixing summary; Model 3 never trained (G1 NOTHING TO LEARN).)
 
 - [x] **playground-issue-idea-09** (DONE 2026-10-16: full FAIL->PASS under the RE-DECLARED gate, integrity legitimate (REVIEW: 240 views < 256, owner-chosen size); details below): Idea 09 (recursive node-wise predictor): verdict **PASS 1/1** is **unverified**, and its gate is too weak to mean much (Difficulty: Medium, Effort: Medium — `playground/09_recursive_node_wise_predictor/`)
   - **Issues found (static, 2026-10-09):**
@@ -666,7 +663,7 @@ Rule for this whole section: no result from any of these ideas may be cited, or 
   - **Issue:** **Launcher bug:** `run_all.bat` wraps the flow in `if exist (...)` with `exit /b %errorlevel%` inside the block; `%errorlevel%` expands at parse time, so the launcher returns **0 on a FAIL** (reproduced 2026-10-09). Fix: use idea 08's `goto` pattern and verify that exit 4 propagates.
   - [x] Fix the launcher now, before a flow lands, so the first real FAIL is not reported as 0. (Done 2026-10-10: canonical launcher, `playground-integrity-check`.)
   - [ ] When the flow is built: rule 9 applies from day one (deploy the real model; measure every gate number).
-  - [x] Full re-run for provenance (DONE 2026-10-17: FAIL, mean LOMO eta -13.7643, pooled -4.0758, cost ratio 1.1916, 0/5 folds clear; reproduces 2026-09-29 exactly (seeded); integrity legitimate after adding fold model + prediction provenance (`scripts/cross_mesh_model.py` `out_dir` / `provenance`); REVIEW: 80 views < 256), then the rule-9 audit of the LOMO stages (DONE: measured costs, caveat -- predicted (axis, t) is SNAPPED to the 51-step grid and its cost LOOKED UP in the held-out dataset's measured costVector, not a C++ rebuild of the exact plane as ideas 04 / 06 do; see `idea17-grid-lookup-scoring`).
+  - [x] Full re-run for provenance (DONE 2026-10-17: FAIL, mean LOMO eta -13.7643, pooled -4.0758, cost ratio 1.1916, 0/5 folds clear; reproduces 2026-09-29 exactly (seeded); integrity legitimate after adding fold model + prediction provenance (`scripts/cross_mesh_model.py` `out_dir` / `provenance`); REVIEW: 80 views < 256), then the rule-9 audit of the LOMO stages (DONE: measured costs, caveat -- predicted (axis, t) is SNAPPED to the 51-step grid and its cost LOOKED UP in the held-out dataset's measured costVector, not a C++ rebuild of the exact plane as ideas 04 / 06 do; see `idea17-grid-lookup-scoring`). (2026-10-28 batch 43: the non-finite guard is DONE (`scripts/cross_mesh_model.py`: views whose looked-up pred / SAH / best cost is NaN or inf are skipped and counted, `skipped_nonfinite` per fold, `lomo_skipped_nonfinite` in run_flow.py; static integrity OK). Exact-plane scoring is BLOCKED: `nosp_pred_eval` requires the CSV's train and eval dataset sha256 to equal `--labels`, but LOMO trains on 4 meshes and evaluates on the 5th (exit 4, or exit 6 'not a verdict' with --allow-unbound-forensics). OWNER: extend nosp_pred_eval fingerprints for cross-mesh folds, or accept grid-lookup scoring; whether a skipped view should fail the flow. Idea 17's flow sha changed -> its verdict re-run is in `rerun-kept-verdicts`.)
   - [ ] 🆕 `idea17-grid-lookup-scoring`: score the exact predicted plane with `nosp_pred_eval` (root mode) instead of the grid lookup; also guard non-finite costVector candidates (the lookup does not check `isfinite`).
 
 ## Master Feature Roadmap & Implementation Tasks
@@ -2151,7 +2148,7 @@ Rule for this whole section: no result from any of these ideas may be cited, or 
 #### Follow-ups from the `svm-curved-occlusion-split` session (2026-10-11)
 Source for every entry below: [`session_2026-10-11_svm_curved_occlusion_split_findings.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/session_2026-10-11_svm_curved_occlusion_split_findings.md) (section IDs in brackets). All numbers are smoke / quick runs, never gate verdicts.
 
-- [ ] 🆕 **svm-u1-review-and-clean-build** [E3]: U1 was stopped before its self-report. Review its code (idea 19 Phase I modules, `TriangleClusterSet`, `VisibilityLabelFile`, `ConditionalSurfaceField`, `SurfaceCoefficientPredictor`, `nosp_svm_surface` labels / audit / eval, Python trainer / exporter), rebuild cleanly to check for 0 `/W4` warnings, and run the Debug pass if any `assert` / NDEBUG code was touched. The parent's re-run already shows 8/8 U1 CTests + 8 pytest passing (Difficulty: Medium, Effort: Medium — `src/spatial/*` U1 files, `src/tools/svm_surface/Mode{Labels,Audit,Eval}.cpp`, `tools/training/*svm_surface*`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 1, Item 1)
+- [ ] 🆕 **svm-u1-review-and-clean-build** [E3]: U1 was stopped before its self-report. Review its code (idea 19 Phase I modules, `TriangleClusterSet`, `VisibilityLabelFile`, `ConditionalSurfaceField`, `SurfaceCoefficientPredictor`, `nosp_svm_surface` labels / audit / eval, Python trainer / exporter), rebuild cleanly to check for 0 `/W4` warnings, and run the Debug pass if any `assert` / NDEBUG code was touched. The parent's re-run already shows 8/8 U1 CTests + 8 pytest passing (Difficulty: Medium, Effort: Medium — `src/spatial/*` U1 files, `src/tools/svm_surface/Mode{Labels,Audit,Eval}.cpp`, `tools/training/*svm_surface*`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 1, Item 1) **2026-10-28 batch 44 [ambigious] [need revision] (review DONE, fixes are the owner's):** read-only review of the U1 code. No `assert` / NDEBUG code in the U1 C++ files, so no Debug pass is needed on that basis; MSVC /W4 and MinGW -Werror builds are clean. Findings: (1) MEDIUM: the `.nospvis` CRC covers only the payload (`VisibilityLabelFile.cpp:131-141`, `svm_surface_dataset.py:118`), so a flipped header byte (frameRadius, frameCenter, fovyDeg, seed, sha) is accepted by both readers; fixing it is a format change (version bump). (2) LOW: a crafted header can wrap the size check (`VisibilityLabelFile.cpp:127`). (3) LOW: `std::stoll` / `std::stod` / `std::stoull` throw on `--views abc` (`Common.cpp:41,46`, `ModeEval.cpp:50`) instead of exiting with the usage code; `train_svm_surface.py:88` raises struct.error on a field file < 4 bytes. (4) LOW: empty error text when train / eval unit counts differ (`ModeEval.cpp:102-106`). (5) doc: `SurfaceCoefficientPredictor.hpp:11-13` claims zero allocation for N > 1 (false on the dynamic-batch path). (6) the `quat_invariance` test only checks determinism. Formats cross-checked as consistent C++ <-> Python (`.nospvis` layout, `.nospfield` offsets and CRC, cut convention, AUC). Any fix relinks `nosp_svm_surface` and voids idea 27's verdict, so none was applied.
 - [x] 🆕 **svm-flow-stage-wiring** [completed by [session 346d687d-61f9-4ab6-94f1-1d75c070b1c9]] **DONE 2026-10-16:** stages 06-09 wired to `stage_query/bench/occluders/envelope.py` through a `phase()` wrapper (missing prerequisite → `<label>_not_reached` with reason; `StepFailed` still ERROR); 10_summary decides on G2c alone via `decide_gate`, U2-U4 verdicts are context in the phase table only (declared gate, README gate and `gate.yaml` unchanged); `04_export` rebuilds `fields/<mesh>.nospfield` (cap split, first seed from `runs()`) and publishes `field_dir`, `field_source`, `field_sha256`; all stage modules honour `NOSP_SVM_SURFACE_EXE`; envelope uses `--field-dir` + `--cluster`; quick mode never yields a G-Q / G3c / G-U3 / G-U4 verdict; U3 runs only after a G3c-pre PASS; non-finite AUC → NOT_REACHED; `orbit_seed` used (was a nonexistent `seed` key). Verified: two opus conformity audits (REVISE → PASS), `py_compile` 5/5, `pytest test_svm_surface.py` 8 passed. **Not run** (owner instruction: concurrent sessions, no CPU for collection) — see `svm-idea27-full-run`. [B1] (bug): `run_flow.py` lines 285–288 still declare stages 06–09 `not_implemented`, although `stage_query.py`, `stage_bench.py`, `stage_occluders.py` and `stage_envelope.py` exist, so every flow run ends INCOMPLETE (exit 3). Wire them in using their documented `ctx.out` keys (`field_dir` / `field_path`, `labels_cluster`) and add the 10_summary roll-up (Difficulty: Low, Effort: Low — `playground/27_svm_curved_occlusion_split/scripts/run_flow.py`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 2, Item 12)
 - [ ] 🆕 **svm-flow-double-prefix-stage-dirs** (2026-10-16 partial, session 346d687d-61f9-4ab6-94f1-1d75c070b1c9: the current flow **cannot** produce `NN_NN_` dirs (`enter_stage` prefixes bare stage names; none carries a number), so no code fix was needed. A C7 `stage-dirs-match-flow` REVIEW check was written but **not applied**: any edit to `playground/_shared/*.py` changes `shared_sha256` and voids every idea's verdict; patch saved as `.ignore/implementation/patch_integrity_c7_stage_dirs.patch` (`git apply` it at a planned re-certification). Stale dirs **not deleted** (owner).) [B2] (bug): `playground/_output/27_.../quick/` has duplicate stage directories with a double prefix (`01_01_labels` … `06_06_query`) next to `01_labels` …, so an earlier run passed already-numbered names to the auto-numbering pipeline. Confirm the current flow is clean, check whether `check_integrity.bat` flags stale stage directories (and add the check if not), and delete the stale directories (Difficulty: Low, Effort: Low — `playground/27_.../scripts/run_flow.py`, `playground/_shared/pipeline.py`, `playground/check_integrity.bat`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 2, Item 12)
 - [x] 🆕 **svm-u4-ctest-never-built** [completed by [session 346d687d-61f9-4ab6-94f1-1d75c070b1c9]] **DONE 2026-10-16:** `nosp_directional_visibility_envelope_tests` built in the main `build/` tree (0 warnings); CTest `directional_visibility_envelope` passed (2.41 s). [B3] (bug): CTest `directional_visibility_envelope` is registered, but its executable was never built in any CMake tree ("Not Run" in `build-variants/svm-u1`). The 783/783 result came from a direct `cl.exe` build because the disk was full. Build it in a CMake tree and run it (Difficulty: Low, Effort: Low — `CMakeLists.txt` U4 block, `tests/spatial/test_directional_visibility_envelope.cpp`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 3, Item 15)
@@ -2161,7 +2158,7 @@ Source for every entry below: [`session_2026-10-11_svm_curved_occlusion_split_fi
 - [x] 🆕 **svm-envelope-fidelity-s-ff** [completed by [session 346d687d-61f9-4ab6-94f1-1d75c070b1c9]] **DONE 2026-10-16:** `ModeEnvelope.cpp` scores on the winding-repaired mesh (`MeshWindingCheck::CheckAndRepair`), aggregates per-triangle `Gather` stats into cluster stats like ModeLabels and scores with `NearFarSplitScore::EvaluateKey` / `EvaluateMask` like ModeEval; `fidelity_dS_pp` is now S_ff in cluster units, S_all reported as context (`fidelity_dS_all_pp`, `*_s_all_median`); degenerate views skipped and counted (`degenerate_views`); per-view near/far = ModeLabels; new flags `--cluster N`, `--expected-units N`; per-view accumulators reserved, in-place median. Builds with 0 `/W4` warnings; no run (no trained field). Note (by inspection, unmeasured): the repair makes envelope cluster centroids identical to the trained field's and makes the normal-cone baseline correct on badly wound meshes. `u4_envelope_smoke.md` annotated as pre-S_ff. [B5, A6]: the `envelope` mode scores fidelity with S_all, but the plan defines S as S_ff (§4.1). Feed it the winding-repaired mesh (`MeshWindingCheck`) and report S_ff, with S_all as context (Difficulty: Low, Effort: Low — `src/tools/svm_surface/ModeEnvelope.cpp`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 3, Item 14)
 - [x] 🆕 **icosphere-generator-consolidation** [F9]: the repo now has three icosphere generators: `IcosphereNormals` (hemisphere only, `SplitFamily.hpp`), U4's full-sphere `IcosphereDirections`, and U2's local 162-direction generator in `ModeQuery.cpp`. Consolidate them into one shared header with hemisphere and full-sphere variants, and test that both bake grids are unchanged (Difficulty: Low, Effort: Low — `include/nosp/spatial/SplitFamily.hpp`, `src/spatial/DirectionalVisibilityEnvelope.cpp`, `src/tools/svm_surface/ModeQuery.cpp`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 1, Item 9)
   - **Evidence (2026-10-28, session c226c6d8, batch 2):** new header-only `include/nosp/math/Icosphere.hpp` (IcosphereVertices / IcosphereFullSphere / IcosphereHemisphere); `IcosphereNormals` (SplitFamily.cpp), `IcosphereDirections` (DirectionalVisibilityEnvelope.cpp) and `BinDirections` (src/tools/svm_surface/ModeQuery.cpp) forward to it. `TestIcosphereBitIdenticalToLegacy` memcmp's levels 0-3 against verbatim legacy copies: `ctest -R split_families_ext` Passed; `directional_visibility_envelope` Passed; fable audit confirmed the midpoint-halving exactness argument.
-- [ ] 🆕 **crc32-and-provenance-duplication** [B7, A7]: `DirectionalVisibilityEnvelope.cpp` carries its own CRC32 and writes `.nospenv` provenance as a flat key=value block instead of the provenance v3 JSON sidecar. Decide on one CRC32 utility and one provenance writer without pulling nlohmann into hot modules, then migrate (Difficulty: Low, Effort: Medium — `src/spatial/DirectionalVisibilityEnvelope.cpp`, `include/nosp/spatial/DatasetProvenance.hpp`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 1, Item 9) **PARTIAL 2026-10-28 batch 20 (CRC half DONE):** new header-only `include/nosp/math/Crc32.hpp` (`nosp::math::Crc32Update` raw running state + `Crc32` zlib value; constexpr table, no allocation, no nlohmann) replaces all SEVEN local CRC-32s (PoseSerializer, StructureDatasetFile, PartitionerGradientMain, FlatBvhSerialize, DatasetSchema `ComputeCRC32` (incremental: `Crc32Update(~initialCrc, ...) ^ 0xFFFFFFFF`), DirectionalVisibilityEnvelope, ValidityRadiusMap); each keeps its public signature and forwards. New CTest `crc32` compares verbatim HEAD copies of all seven against the utility on 2000 seeded buffers each (+ chaining, + `"123456789"` -> 0xCBF43926 at compile time); crc32 / pose_serializer / structure_dataset_file / validity_radius_map / directional_visibility_envelope / batch_data_collector / three_mesh_reproduce Passed (MSVC), and a nosp_datagen dataset's sha256 is unchanged across the migration (e0bbea26...). Fable audit PASS (algebraic bit-identity per site). STILL OPEN: the provenance half (`.nospenv` key=value block vs the provenance v3 JSON sidecar) — a file-format decision for the owner.
+- [ ] [ambigious] [need revision] 🆕 **crc32-and-provenance-duplication** [B7, A7]: `DirectionalVisibilityEnvelope.cpp` carries its own CRC32 and writes `.nospenv` provenance as a flat key=value block instead of the provenance v3 JSON sidecar. Decide on one CRC32 utility and one provenance writer without pulling nlohmann into hot modules, then migrate (Difficulty: Low, Effort: Medium — `src/spatial/DirectionalVisibilityEnvelope.cpp`, `include/nosp/spatial/DatasetProvenance.hpp`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 1, Item 9) **PARTIAL 2026-10-28 batch 20 (CRC half DONE):** new header-only `include/nosp/math/Crc32.hpp` (`nosp::math::Crc32Update` raw running state + `Crc32` zlib value; constexpr table, no allocation, no nlohmann) replaces all SEVEN local CRC-32s (PoseSerializer, StructureDatasetFile, PartitionerGradientMain, FlatBvhSerialize, DatasetSchema `ComputeCRC32` (incremental: `Crc32Update(~initialCrc, ...) ^ 0xFFFFFFFF`), DirectionalVisibilityEnvelope, ValidityRadiusMap); each keeps its public signature and forwards. New CTest `crc32` compares verbatim HEAD copies of all seven against the utility on 2000 seeded buffers each (+ chaining, + `"123456789"` -> 0xCBF43926 at compile time); crc32 / pose_serializer / structure_dataset_file / validity_radius_map / directional_visibility_envelope / batch_data_collector / three_mesh_reproduce Passed (MSVC), and a nosp_datagen dataset's sha256 is unchanged across the migration (e0bbea26...). Fable audit PASS (algebraic bit-identity per site). STILL OPEN: the provenance half (`.nospenv` key=value block vs the provenance v3 JSON sidecar) — a file-format decision for the owner. **2026-10-28 batch 44 (provenance half, NOT done, owner):** migrating `.nospenv` provenance from the flat key=value block to the v3 JSON sidecar changes `DirectionalVisibilityEnvelope.cpp`, which relinks `nosp_svm_surface` and voids idea 27's verdict (integrity OK today). Decide: migrate now + re-run idea 27, or batch it with the next idea-27 run.
 - [x] 🆕 **svm-plan-sync-deviations** [completed by [session 346d687d-61f9-4ab6-94f1-1d75c070b1c9]] **DONE 2026-10-16:** deviations folded into `plan_svm_curved_occlusion_split.md` in place (Stage 1 Items 6/7/9, Stage 2 Items 7/8/11/12, Stage 3 Items 14/15, §3, §4.6, §4.8) plus a dated "Deviations folded in (2026-10-16)" list at the end of §5; each claim checked against the code; no gate text changed. Open owner decisions flagged there: O1 (state in the gate text that the flow verdict is G2c alone) and A4. [§5]: fold the agents' recorded deviations back into the plan text: bench as the `nosp_svm_surface bench` mode (the core glob forbids a second `main()`), `TwoPassOcclusionBench` with hardware occlusion queries, `CpuHiZ::Build(frame)`, `BoundKind::NodeDeviation`, `--smoke-synthetic-field`, the τ syntax (`frozen` / `qNN` / number), `IcosphereDirections`, the corrected normal-cone formula (Difficulty: Low, Effort: Low — `.ignore/implementation/plan_svm_curved_occlusion_split.md`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 1, Item 1)
 - [ ] [ambigious] [need revision] 🆕 **svm-g1c-complexity-smoke-then-full** [F1, A1] (open decision): the quick G1c gives Δ = +1.64 pp on the bunny (fails the 10 pp bar) and +14.23 pp on dragon_res4 (passes), with S_ceil at 45–66 %. Run the Stage 0 Item 2 complexity smoke (σ_x × D on seed 9101) to see whether the bunny is limited by the σ_x floor. **Owner decides** whether "both meshes required" stands, then freezes the gate and approves the full G1c run (Difficulty: Medium, Effort: Medium — `nosp_svm_surface audit`, `configs/gate.yaml`, `configs/field.yaml`) — plan: [`plan_svm_curved_occlusion_split.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_svm_curved_occlusion_split.md) (Stage 0, Item 2)
   - **Status (2026-10-28 classification pass, session c226c6d8):** DECISION NEEDED. whether "both meshes required" stands. Recommended: run the smoke first (a RUN, needs approval), then decide.
@@ -2178,7 +2175,7 @@ Source for every entry below: [`session_2026-10-11_svm_curved_occlusion_split_fi
 - [ ] [ambigious] [need revision] 🆕 **disk-space-blocks-builds** [E1, A9] (environment, owner action): drive C: had 69–86 MB free, and a CMake configure failed with "No space left on device". Candidates: `build-variants/gcc` (900 MB), `build-variants/dgpu` (256 MB), and this session's `build-variants/svm-u1`, `svm-u2` and `svm-u3`. Nothing was deleted without the owner's OK (Difficulty: Low, Effort: Low — `build-variants/`) — plan: [`session_2026-10-11_svm_curved_occlusion_split_findings.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/session_2026-10-11_svm_curved_occlusion_split_findings.md) (§4 E1)
   - **Status (2026-10-28 classification pass, session c226c6d8):** DECISION NEEDED. which build-variants/ trees to delete when space runs low. Recommended: keep `gcc` (used every batch) and delete stale one-off variants (e.g. `svm-u3`) after checking they hold nothing unique.
   - **2026-10-16:** C: fell to ~130 MB free during a full `cmake --build build`; the build was stopped to avoid filling the disk (other sessions were writing). Consequence: the full build is incomplete, and 10 svm CTests (`visibility_id_buffer`, `mesh_winding_check`, `near_far_split_score`, `exact_key_cut`, `triangle_cluster_set`, `vis_label_file`, `conditional_surface_field`, `cpu_hiz`, `occluder_selection`, `surface_pruned_query`) are "Not Run" in `build/` (executables only exist in `build-variants/svm-u1`). **Resolved 2026-10-16 (owner freed space, 54 GB free):** full `cmake --build build` 817/817, 0 compiler warnings (one `LNK1106` on an object truncated during the earlier disk-full, deleted and relinked); all 12 idea 27 CTests pass; `ctest -LE "gui|perf|pipeline_e2e"` 177/179. The two reds: `examples_manifest_deterministic` passes when CTest runs inside the VS developer environment (its scratch configure needs `rc.exe`; environment only), and `playground_integrity_selftest` I1 flags ideas 02-06 BROKEN: `build/bin/nosp_datagen.exe was rebuilt after the run`. The datagen sources changed after those runs (commit `5f157c5` by another session), so any build would do this; only re-running ideas 02-06 re-certifies them (not done: owner rule, no runs while sessions edit concurrently). Also learned: restoring a `playground/_shared/*.py` file with `git show HEAD:` writes LF bytes, while the working tree is CRLF (`core.autocrlf=true`). The hash is over raw bytes, so this alone changes `shared_sha256`; it was corrected the same day.
-- [ ] [ambigious] [need revision] 🆕 **wip-auto-commits-under-owner-identity** [E2, A10] (process, owner action): commits `eb022ab`, `b64eb29`, `412d77d` and `1526bfe` (07:32–07:48, author Silent0Wings) captured work-in-progress agent files on `master` while the agents were still running. The agents ran no git commands that change anything. Identify the auto-commit process and decide whether it should pause during agent runs (Difficulty: Low, Effort: Low — git workflow) — plan: [`session_2026-10-11_svm_curved_occlusion_split_findings.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/session_2026-10-11_svm_curved_occlusion_split_findings.md) (§4 E2)
+- [ ] [ambigious] [need revision] 🆕 **wip-auto-commits-under-owner-identity** [E2, A10] (process, owner action): commits `eb022ab`, `b64eb29`, `412d77d` and `1526bfe` (07:32–07:48, author Silent0Wings) captured work-in-progress agent files on `master` while the agents were still running. The agents ran no git commands that change anything. Identify the auto-commit process and decide whether it should pause during agent runs (Difficulty: Low, Effort: Low — git workflow) — plan: [`session_2026-10-11_svm_curved_occlusion_split_findings.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/session_2026-10-11_svm_curved_occlusion_split_findings.md) (§4 E2) **2026-10-28 (session c226c6d8, batches 42-43):** two more commits under the owner identity appeared while agents were editing: `eb6a25a` (21:55) and `94291f5` (22:17), the second containing mid-edit lane work (orbit roll / pan, headroom audit stats). No agent in this session ran `git commit` (every lane reports none). If these are the owner's IDE auto-commits, nothing to do; otherwise find the committer.
   - **Status (2026-10-28 classification pass, session c226c6d8):** DECISION NEEDED. identify the auto-commit process and pause it during agent sessions. Recommended: pause it. (2026-10-28 note: 265 files were found STAGED in the index during this session by something other than the agent.)
 
 ### Phase 6: Tracker & Documentation Hygiene
@@ -2834,13 +2831,13 @@ No entry below may be ticked until **every HTP category in its plan has passing 
         - [x] `test_headroom_audit.cpp :: group_by_radius_reproduces_sweep` — **absent**; `GroupByRadius` has zero tests. Per-shell rows equal `headroom_audit_bunny_multidist.csv` to 1e-5 and the pooled 0.98769 / 1.00015; INCOMPLETE (never PASS) when the file is absent. (DONE 2026-10-28 batch 38: new TestGroupByRadiusReproducesSweep in tests/spatial/test_headroom_audit.cpp: synthetic 3-shell data -> 3 groups, each equal to a direct AuditHeadroom on that shell, relTol merges close radii; bunny part checks the 6 per-shell radii + oracle x SAH against headroom_audit_bunny_multidist.md and the pooled CSV rows (oracle 0.987690, best constant 1.000151, axis 1, t 0.44), INCOMPLETE when the dataset is absent; CTest headroom_audit Passed MSVC. NOTE: the CSV publishes POOLED rows only, so "per-shell best-constant rows equal the CSV" cannot hold as written; per-shell best constants are not in any artifact.)
         - [ ] `bunny_dataset_multidist_provenance.md` — the E artifact is **absent**; only the `.provenance.json` sidecar and the audit md/csv exist.
         - [ ] `runtime_matches_training_normalization` is pending, not green; see `runtime-encoder-parity-m3`.
-      - [ ] `group-by-radius-log-uniform-degeneracy`: `GroupByRadius` (`HeadroomAudit.cpp:256-290`) chains sorted radii while `r[k] ≤ r[k−1]·(1+relTol)`; on a LogUniform dataset (mean consecutive ratio ≈ 1.003 at 1,000 views) **every record chains into one group**. The promised decade bins were never implemented. Owned by `orbit-target-fov-roll-sweeps` Stage 2, Item 2.4 (`--group-by radius-decade` + regression test).
-      - [ ] `learnable-verdict-confidence-interval`: the 1 % threshold is applied to point estimates; 2× (1.02 %) and 8× (1.07 %) are within plausible noise at n = 1,000. Deterministic bootstrap CI (B = 2000, seed 1337) in `AuditHeadroom`; restate the per-shell table and "4 of 6 LEARNABLE" at the scope the CI supports. The pooled 1.25 % (n = 6,000) stays the headline.
-      - [ ] `agreement-metric-is-tie-sensitive`: "matches the 1× choice on only 3–39 % of views" is weak under 96.6 % near-ties. Compute the transfer-regret matrix (shell A's best cell applied to shell B's view) on the existing records (no new collection); keep the agreement column labelled tie-sensitive.
+      - [ ] [ambigious] [need revision] `group-by-radius-log-uniform-degeneracy`: `GroupByRadius` (`HeadroomAudit.cpp:256-290`) chains sorted radii while `r[k] ≤ r[k−1]·(1+relTol)`; on a LogUniform dataset (mean consecutive ratio ≈ 1.003 at 1,000 views) **every record chains into one group**. The promised decade bins were never implemented. Owned by `orbit-target-fov-roll-sweeps` Stage 2, Item 2.4 (`--group-by radius-decade` + regression test). (2026-10-28 batch 43: `nosp_headroom_audit --group-by radius-decade` (`PartitionByRadiusDecade`, base 2 = octaves of r / orbitRadiusEffective, per plan section 2.3); 3000 radii at consecutive ratio 1.0007 -> old GroupByRadius 1 group, radius-decade 3 (test). Default output byte-identical (golden test vs the pre-change code). OWNER: 'decade' (todo) vs log2 (plan); base 10 is in the library, not a flag.)
+      - [ ] [ambigious] [need revision] `learnable-verdict-confidence-interval`: the 1 % threshold is applied to point estimates; 2× (1.02 %) and 8× (1.07 %) are within plausible noise at n = 1,000. Deterministic bootstrap CI (B = 2000, seed 1337) in `AuditHeadroom`; restate the per-shell table and "4 of 6 LEARNABLE" at the scope the CI supports. The pooled 1.25 % (n = 6,000) stays the headline. (2026-10-28 batch 43: `--ci [--ci-samples B --ci-seed S]` (B = 2000, seed 1337): percentile bootstrap of oracle gain vs best constant (the existing verdict's quantity), best constant re-selected per resample; `learnableByCi` printed beside the point verdict; deterministic per seed (test). OWNER: whether the 1 % rule should use the CI lower bound (the CI can sit below the point on tiny data: n = 8 fixture point 13.1, CI [7.5, 11.25]).)
+      - [ ] [ambigious] [need revision] `agreement-metric-is-tie-sensitive`: "matches the 1× choice on only 3–39 % of views" is weak under 96.6 % near-ties. Compute the transfer-regret matrix (shell A's best cell applied to shell B's view) on the existing records (no new collection); keep the agreement column labelled tie-sensitive. (2026-10-28 batch 43: `--transfer-regret` writes the matrix rho_AB = mean_v[C(cell*_A(v)|B,v) / C(cell*_B(v)|B,v)] - 1 (`ComputeTransferRegret`; diagonal exactly 0; views paired by viewpointId rank; unequal groups -> NaN; dropped views counted); toy hand values 0.5 / 0.1 (test). Not run on the shells dataset (a RUN). OWNER: rank pairing assumes pose id = shell x N + direction.)
       - [ ] `interleaved-split-direction-identity`: `i % 5 == 0` with `pose index = shell·N + direction` and N = 1000 holds out the same 200 directions in every shell (a direction-generalisation test, undocumented) and changes meaning when `N % 5 ≠ 0`.
         - [ ] [ambigious] [need revision] `make_splits("interleaved")` selects by `direction = i mod N` (provenance `orbit_view_count`) on shells datasets. (2026-10-28 batch 38: characterisation tests tools/training/tests/test_make_splits_direction.py (N = 999 / 1000 / 1001, 3 shells) show make_splits selects by POSE index (held out iff i % 5 == 0), so held-out DIRECTIONS coincide across shells only when N % 5 == 0 (N = 1000: 200 per shell); otherwise the set shifts by (shell*N) % 5. DECISION: switching to direction-based selection changes every training split; owner.)
         - [ ] [ambigious] [need revision] test: held-out direction set identical across shells for N ∈ {999, 1000, 1001}; semantics documented. (2026-10-28 batch 38: characterisation tests tools/training/tests/test_make_splits_direction.py (N = 999 / 1000 / 1001, 3 shells) show make_splits selects by POSE index (held out iff i % 5 == 0), so held-out DIRECTIONS coincide across shells only when N % 5 == 0 (N = 1000: 200 per shell); otherwise the set shifts by (shell*N) % 5. DECISION: switching to direction-based selection changes every training split; owner.)
-      - [ ] `framing-fraction-per-shell`: at 0.4× the camera is at 1.2·R_bs with a frustum fitted at 3.0·R_bs, so the 2.27 % gain conflates distance with partial framing. Recompute per-view φ from the existing dataset + mesh (headless), add mean/P10 per shell, restate the shell findings with φ.
+      - [ ] [ambigious] [need revision] `framing-fraction-per-shell`: at 0.4× the camera is at 1.2·R_bs with a frustum fitted at 3.0·R_bs, so the 2.27 % gain conflates distance with partial framing. Recompute per-view φ from the existing dataset + mesh (headless), add mean/P10 per shell, restate the shell findings with φ. (2026-10-28 batch 43: `--framing [--mesh PATH.obj]`: phi = share of triangle centroids inside the frustum (eye = pose, aim = scene centre, world-up), per-view CSV + mean / P10 / min per group; hand cases 3/6, 4/6, 1/6, 1.0, 0.0 (test); `nosp_headroom_audit` now links the mesh loader. Audit fix: fovy / aspect come from each file's own provenance, and roll / pan datasets get NO phi (listed with the reason) instead of an unpanned phi. Not run on real data. No occlusion, no near / far.)
       - [ ] `runtime-encoder-parity-m3`: concrete M3 content — freeze the training convention (7D `[p̂, q]`, `q` = basis quaternion per `orbit-generator-reconciliation` R5, `p̂` from `norm_stats.json`); parity test = 100 poses from `bunny_dataset_multidist` → C++ == Python `normalize_poses` to 1e-6 incl. the quaternion-convention check; the fate of `nosp::neural::PoseTensorEncoder` is decided by `feature-vector-contract`.
   - **Test Suite (HTP, exhaustive parameterization per the user's standing "test, never assume" preference):**
     - `U` shells_share_directions (N ∈ {16, 64, 256, 1024} × 3 shell lists, bit-identical directions); shell_radii_exact (1e-5 rel); log_uniform_coverage (per-decade share ≥ 0.8 × expected, KS < 0.05 at N = 4096); relaxation unaffected by distance mode.
@@ -2881,19 +2878,19 @@ No entry below may be ticked until **every HTP category in its plan has passing 
 - [ ] **orbit-target-fov-roll-sweeps**: Measure, one dimension at a time and on the real bunny, whether the camera target (always the bounds centre), field of view (always 45°; `nosp_datagen` has no `--fovy` flag) and roll (always 0) carry information for the split choice, the way the radius sweep did for distance — with known-answer invariances, CI-bounded verdicts, a framing fraction and a transfer-regret matrix, and a two-phase cost gate approved by the user before each launch (Difficulty: Medium, Effort: High — `src/camera/OrbitRig.cpp`, `src/spatial/BatchDataCollector.cpp`, `src/spatial/DatagenMain.cpp`, `src/spatial/DatasetProvenance.cpp`, `src/spatial/HeadroomAudit.cpp`, `src/tools/HeadroomAuditMain.cpp`, `tools/pipeline/camera_dim_sweep.py`, `tools/training/nosp_schema.py`) — plan: [`.ignore/implementation/plan_orbit_target_fov_roll_sweeps.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_orbit_target_fov_roll_sweeps.md) (Stage 1, Item 1)
   - **Depends on:** `orbit-generator-reconciliation` Stage 2 (hard: without the basis quaternion a roll sweep writes identical 7D features with different labels — aliasing, unlearnable by construction and unattributable on FAIL), `multi-distance-orbit-sampling`, `headroom-ceiling-precheck`. **Feeds:** `view-depth-shift-predictor` (which camera dimensions its dataset must contain; nothing is added or removed on assumption).
   - **Logical pre-checks (plan §1.4), pinned as tests before any sweep row is read:**
-    - [ ] `forward_target_scaling_is_noop`: `target = p + k(c − p)`, k ∈ {0.5, 1, 2, 4} (powers of two: bit-exact normalisation) → cost vectors byte-identical; only *pan* offsets are swept.
-    - [ ] `roll_90_permutes_square_grid`: aspect 1.0, ρ ∈ {0, 90, 180, 270} → identical cost vectors (the pixel-centre grid is symmetric); at 16:9, ρ = 90 ≠ ρ = 0 on ≥ 1 view. Roll is swept at both aspects, never pooled.
-    - [ ] `roll_changes_quaternion_not_position`: fails by design until the basis quaternion lands.
+    - [x] `forward_target_scaling_is_noop`: `target = p + k(c − p)`, k ∈ {0.5, 1, 2, 4} (powers of two: bit-exact normalisation) → cost vectors byte-identical; only *pan* offsets are swept. (2026-10-28 batch 43: test in `batch_data_collector`: 24 / 24 cost vectors byte-identical for k in {0.5, 1, 2, 4}. Note: the camera is snapped to a 2^-20 grid first; without it 22 / 24 matched (one float rounding of the target flipped a grazing ray, max relative cost difference 4.6e-5).)
+    - [x] `roll_90_permutes_square_grid`: aspect 1.0, ρ ∈ {0, 90, 180, 270} → identical cost vectors (the pixel-centre grid is symmetric); at 16:9, ρ = 90 ≠ ρ = 0 on ≥ 1 view. Roll is swept at both aspects, never pooled. (2026-10-28 batch 43: test in `batch_data_collector`: aspect 1.0, rho in {0, 90, 180, 270}: 24 / 24 identical; 16:9: all 8 views differ at rho = 90.)
+    - [ ] [ambigious] [need revision] `roll_changes_quaternion_not_position`: fails by design until the basis quaternion lands. (2026-10-28 batch 43: PASSES (8 / 8 quaternions differ, positions identical) instead of failing by design: the collector already records rolled poses with the basis quaternion. OWNER: keep (as built) or remove the `pose.rollDeg != 0` basis branch to restore the plan's expected failure.)
     - [ ] FOV is entangled with framing (`AutoRadius ∝ 1/sin(fovy/2)`): protocols P1 (fixed radius) and P2 (re-fit per fovy) are run and reported separately, each with the framing fraction φ.
     - [ ] "best-cell agreement %" is tie-sensitive under 96.6 % near-ties; the information measure is the transfer regret `ρ_AB = mean_v[C(cell*_A(v)|B,v)/C(cell*_B(v)|B,v)] − 1`.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `stage1-contracts`: `OrbitParams::{rollDeg, targetOffsetFrac, targetBearingDeg}` (defaults bit-identical, golden); `CollectorConfig::{rollDeg, targetOffsetFrac, targetBearingDeg, fitMode}`; `AuditConfig::{bootstrapSamples = 2000, bootstrapSeed = 1337}`; `GroupStats`, `TransferRegret`.
-    - [ ] `stage2-core`:
-      - [ ] camera construction: pan `t = c + δ·R_bs·(cos β·r + sin β·u)`, roll `u_ρ = cos ρ·u' + sin ρ·r'` (Raylib look-at re-derives right from `up`); a configuration with φ = 0 on > 5 % of directions is refused, never clamped.
-      - [ ] datagen flags `--fovy --aspect --roll-deg --target-offset --target-bearing-deg --fit-mode fixed_radius|refit`, validated ranges.
-      - [ ] provenance v3 (`fovy_protocol`, `orbit_roll_deg`, `orbit_target_offset_frac`, `orbit_target_bearing_deg`, `orbit_up_mode`, plus `pose_quat_convention` and the spacing keys shared with the other two entries); v1/v2 defaults; Python `PROVENANCE_KEYS_V3` pinned to the C++ order.
-      - [ ] audit: `GroupBy` generalisation (`radius` bit-identical to today's per-shell output; `radius-decade` fixing the LogUniform degeneracy; `file` across `--datasets`), bootstrap CI, framing fraction φ (triangle centroids inside the frustum, headless), transfer-regret matrix; Markdown + CSV.
-      - [ ] `tools/pipeline/camera_dim_sweep.py`: emits the exact `nosp_datagen` + `nosp_headroom_audit` commands, prints the time estimate from the measured 1× per-view time, exits 3 unless `--approved`.
+    - [x] `stage1-contracts`: `OrbitParams::{rollDeg, targetOffsetFrac, targetBearingDeg}` (defaults bit-identical, golden); `CollectorConfig::{rollDeg, targetOffsetFrac, targetBearingDeg, fitMode}`; `AuditConfig::{bootstrapSamples = 2000, bootstrapSeed = 1337}`; `GroupStats`, `TransferRegret`. (2026-10-28 batch 43: `OrbitParams` / `OrbitPose` gain rollDeg, targetOffsetFrac, targetBearingDeg; `DatasetGenConfig` (the plan's CollectorConfig) gains them + `FitMode fitMode`; golden test `defaults_bit_identical_after_roll_pan_fields` pins 12 OrbitRig configs to the pre-change hashes; `datagen_config_replay` keeps the bunny sha256 e0bbea26... (MSVC build + standalone MinGW build). The AuditConfig part is the audit bullet below.)
+    - [ ] [ambigious] [need revision] `stage2-core`: (2026-10-28 batch 43: camera construction (pan t = c + delta R_bs (cos b r + sin b u), roll u_rho = cos rho u' + sin rho r', only entered when roll or pan is non-zero), datagen flags `--fovy (1,179) --aspect [0.25,4] --roll-deg [-180,180] --target-offset [0,2] --target-bearing-deg [0,360) --fit-mode fixed_radius|refit` (bad value exit 3), the framing refusal (exit 2 when > 5 % of poses see no centroid; delta 2 on 6 poses lost 33 %), provenance v3 values, `RegenerateCollectorPoses` reads roll / pan back, `tools/pipeline/camera_dim_sweep.py` (exit 3 without --approved; audit fix: the reference dataset now leads `--datasets`, so it is in every group and rho_ref,X; new test). Audit side (GroupBy, CI, phi): see multi-distance-orbit-sampling. OWNER: provenance tokens kept as `refit_radius` / `world_pole_safe` (plan says refit / safe_world_up); `orbit_radius_requested` records the resolved radius under fixed_radius; `--fit-mode fixed_radius --fovy 45` records fovy_protocol fixed_radius with requested radius 0 (provenance-only inconsistency); roll / pan refused with --path / --poses. Datagen relinked -> ideas 02-06 re-run needed (see the HIGH PRIORITY entry).)
+      - [x] camera construction: pan `t = c + δ·R_bs·(cos β·r + sin β·u)`, roll `u_ρ = cos ρ·u' + sin ρ·r'` (Raylib look-at re-derives right from `up`); a configuration with φ = 0 on > 5 % of directions is refused, never clamped. (batch 43: OrbitRig.cpp, see stage2-core.)
+      - [x] datagen flags `--fovy --aspect --roll-deg --target-offset --target-bearing-deg --fit-mode fixed_radius|refit`, validated ranges. (batch 43: DatagenMain.cpp, ranges validated, bad value exit 3.)
+      - [x] provenance v3 (`fovy_protocol`, `orbit_roll_deg`, `orbit_target_offset_frac`, `orbit_target_bearing_deg`, `orbit_up_mode`, plus `pose_quat_convention` and the spacing keys shared with the other two entries); v1/v2 defaults; Python `PROVENANCE_KEYS_V3` pinned to the C++ order. (batch 43: values written by the collector, read back by RegenerateCollectorPoses; keys already existed.)
+      - [ ] [ambigious] [need revision] audit: `GroupBy` generalisation (`radius` bit-identical to today's per-shell output; `radius-decade` fixing the LogUniform degeneracy; `file` across `--datasets`), bootstrap CI, framing fraction φ (triangle centroids inside the frustum, headless), transfer-regret matrix; Markdown + CSV. (batch 43: built in `nosp_headroom_audit`, see multi-distance-orbit-sampling; pooled information gain per configuration with CI is NOT built.)
+      - [x] `tools/pipeline/camera_dim_sweep.py`: emits the exact `nosp_datagen` + `nosp_headroom_audit` commands, prints the time estimate from the measured 1× per-view time, exits 3 unless `--approved`. (batch 43: built + tested, 6 unittest cases.)
     - [ ] `stage3-sweeps` (each phase needs the user's go — standing rule: no long re-runs without asking):
       - [ ] Phase A, N = 250 relaxed directions (same set in every configuration), 1× shell, 64×64 rays: FOV 12 configs (fovy ∈ {20, 30, 45, 60, 75, 90} × P1/P2), TARGET 25 (δ ∈ {0.25, 0.5, 1} × 8 bearings + ref), ROLL 11 (ρ ∈ {0, 15, 30, 45, 60, 75, 90, 180} at 1.0 + {0, 45, 90} at 16:9) ≈ 12,000 views ≈ 10–15 min.
       - [ ] Phase B, N = 1000 plus the 0.4× and 4× shells, only for a dimension whose Phase A pooled information gain has CI lower bound ≥ 1 %.
@@ -3102,11 +3099,11 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Sub-Tasks & Implementation Steps:**
     - [ ] [ambigious] [need revision] `anisotropic-radius-map`: 16 directional bins per anchor, octahedral projection, log-quantized 8-bit radii, conformal 5th-percentile calibration, and continuous Lipschitz interpolation. (2026-10-28 batch 42: `include/nosp/neural/AnisotropicRadiusMap.hpp` / `src/neural/AnisotropicRadiusMap.cpp`: 16-bin octahedral (4x4, bin = ix + 4*iy), log 8-bit quantizer that rounds down (decode never exceeds the true radius), split-conformal lower bound (k = ceil((n+1)(1-alpha)); cells with < 19 samples at alpha 0.05 stay radius 0 = always infer), Lipschitz envelope min_i(r_i - L*d_i) over the k = 8 nearest anchors, L from `EstimateLipschitz` (p95). CTest `anisotropic_radius_map` (325,630 checks) Passed MSVC + MinGW: octahedral round trip 0.04 deg, conformal coverage 0.9585 split / 0.9504 mean of 300 trials, Lipschitz bound on isotropic anchors, never above an anchor's bound, NOSP_EXPECT_NO_ALLOC on `RadiusAt`. OWNER: quantizer step 2.76 % misses the plan's < 1.5 % (needs rMax/rMin <= 50); per-cell vs pooled calibration for sparse probes; the envelope is only exactly L-Lipschitz for isotropic anchors (bin edges jump; bin interpolation is a design change); nothing reads `.nospvrm` yet.)
     - [x] `workload-fingerprint`: Embed 64-bit mesh and ray-distribution workload hash in map header; graceful adaptive fallback on mismatch. (2026-10-28 batch 42: 64-bit FNV-1a mesh + ray-distribution hashes in the `.nospanr` header (magic NSAR v1, CRC-32 trailer); stale mesh hash refused with the output untouched; ray-hash mismatch loads in fallback (radius 0, infer now); bad magic / version / truncation / ~40 single-bit corruptions refused (CTest `anisotropic_radius_map`). The plan's SHA-256 for the mesh was replaced by the 64-bit hash this sub-task names.)
-    - [ ] `speculative-inference-queue`: Lock-free worker thread queue for background ONNX inference, double-buffered pending plane slot, $\mathcal{O}(1)$ swap. (2026-10-28 batch 42: not started; depends on the radius map above being wired to a real `.nospvrm` + predictor.)
+    - [ ] [ambigious] [need revision] `speculative-inference-queue`: Lock-free worker thread queue for background ONNX inference, double-buffered pending plane slot, $\mathcal{O}(1)$ swap. (2026-10-28 batch 42: not started; depends on the radius map above being wired to a real `.nospvrm` + predictor.) (2026-10-28 batch 44: `include/nosp/neural/SpeculativeInferenceQueue.hpp` / `src/neural/SpeculativeInferenceQueue.cpp`: one worker thread, lock-free TRIPLE-buffer mailbox in both directions (atomic exchanges, no mutex, no CAS), `Submit` / `Poll` O(1) and allocation-free (NOSP_EXPECT_NO_ALLOC over 1000 pairs, 0.02 us per pair), `Poll` returns only the latest generation (older results counted in `staleDropped`), idempotent `Shutdown` (a running job finishes, a pending one is dropped), predictor interface with fixed 16-in / 16-out arrays. CTest `speculative_queue` Passed MSVC + MinGW, 0 failures in 20 repeats; audit fix: a race in the test (gen 5 published before the first Poll) no longer fails a correct queue. OWNER: triple instead of the plan's double buffer (latest-wins without a lock); the worker idles by yield + 100 us sleep. Not yet driven by a real ONNX predictor.)
     - [x] `velocity-gating`: Track $(\mathbf{v}, \boldsymbol{\omega})$ in object space, estimate boundary exit time $t_{\text{exit}}$, pre-dispatch speculative jobs before boundary breach. (2026-10-28 batch 42: header-only `include/nosp/neural/VelocityGate.hpp`: `ObjectSpaceTransform` (M_obj^-1 p_cam / R0), `PoseTracker` (finite-difference velocity), `EvaluateVelocityGate` (margin = radius - distance to the held anchor, t_exit = margin / outward speed, dispatch at 80 % of the radius or t_exit < 1.5 x latency, infer now at margin <= 0 or fallback). Tests: bit-exact extrapolation on a dyadic constant-velocity path, analytic t_exit, the 80 % threshold, no allocation. Angular velocity (omega) is not tracked.)
     - [ ] [ambigious] [need revision] `tiered-refit-engine`: Tier 1 fast 1D golden-section SAH search along existing plane normal ($< 2\,\mu\text{s}$) for marginal decay ($\rho \in [0.85, 0.97)$). (2026-10-28 batch 42: decision logic only, header-only `include/nosp/spatial/TieredRefitEngine.hpp` (`DecideTier`: hold / cheap refit / full inference from rho-hat and margin; `Tier1RecoveryGate`, 60 % recovery). The Tier-1 golden-section 1D SAH refit is NOT built: `OptimalSliceEvaluator` exposes no 1D cost along a normal, so it needs new evaluator code (a `nosp_datagen` source: editing it relinks datagen and voids ideas 02-06). rho-hat estimation is not built (input only).)
-    - [ ] `online-self-healing`: 1–2% random verification sampling against sparse ray grid; dynamic radius contraction factor $\gamma = 0.8$ on drift; switching penalty $C_{\text{switch}}$. (2026-10-28 batch 42: not started; depends on the radius map above being wired to a real `.nospvrm` + predictor.)
-    - [ ] `operational-benchmark`: Scripted path-replay tool (`slow_orbit`, `fast_flick`, `fly_through`, `subpixel_jitter`) reporting skip rate, mean/worst $\rho$, p99 frame latency, and stall events. (2026-10-28 batch 42: not started; depends on the radius map above being wired to a real `.nospvrm` + predictor.)
+    - [ ] [ambigious] [need revision] `online-self-healing`: 1–2% random verification sampling against sparse ray grid; dynamic radius contraction factor $\gamma = 0.8$ on drift; switching penalty $C_{\text{switch}}$. (2026-10-28 batch 42: not started; depends on the radius map above being wired to a real `.nospvrm` + predictor.) (2026-10-28 batch 44: header-only `include/nosp/neural/OnlineVerifier.hpp`: deterministic sampler (splitmix64 of seed + counter; measured 1.01 / 1.53 / 2.03 % at 1 / 1.5 / 2 %), `DriftViolated` (NaN counts as a violation), `ContractNearest` (gamma 0.8 on the nearest anchor's bin; codes never increase; gamma >= 1 is now a true no-op, audit fix), `SwitchGain` / `ShouldReinfer` (C_switch). CTest `online_verifier` (551 checks) Passed MSVC + MinGW. OWNER: contraction is <= 0.8x and within one quantizer step (~2.8 %) of it, not bit-exact; the map's Lipschitz constant is not re-estimated after a contraction; overlay decay + `suggested_rebake.json` (plan 3.5) NOT built; no ray-grid verification against a real probe.)
+    - [ ] [ambigious] [need revision] `operational-benchmark`: Scripted path-replay tool (`slow_orbit`, `fast_flick`, `fly_through`, `subpixel_jitter`) reporting skip rate, mean/worst $\rho$, p99 frame latency, and stall events. (2026-10-28 batch 42: not started; depends on the radius map above being wired to a real `.nospvrm` + predictor.) (2026-10-28 batch 44: `nosp_operational_benchmark` (oracle-scored, `src/tools/OperationalLayerBenchmark.cpp`) already existed; NEW simulator `nosp_operational_gate_sim` (`src/tools/OperationalGateSim.cpp`): the 4 scripted paths through the velocity gate + tier decision with a mock rho proxy and simulated inference latency; skip rate, tier counts, stalls, decision latency p50 / p99. Synthetic run (3600 frames, 10 ms inference): skip 99.97 % on slow_orbit / fly_through / subpixel_jitter, 86.67 % on fast_flick with 303 stalls; decision p99 < 1 us. NOT a gated result (synthetic map, mock rho). CTest `operational_gate_sim_smoke` Passed; audit fixes: `--hz` below 1 no longer divides by zero, `--frames` range-checked. OWNER: merge the simulator into the existing tool as a mode, or keep two tools; the plan's gates (>= 92 % skip, zero > 8 ms stalls, >= 25 % frame time) need the real map + predictor (a RUN).)
     - [ ] `dashboard-path-replay`: Enhance `onion_dashboard.html` with real-time path replay traces, directional radar overlays, and noise-floor confidence bands. (2026-10-28 batch 42: not started; depends on the radius map above being wired to a real `.nospvrm` + predictor.)
   - **Test Suite (HTP):** `G` Zero heap allocation inside `EvaluateFrame` loop (`NOSP_EXPECT_NO_ALLOC`); main-thread swap latency $< 1\,\mu\text{s}$ · `U` Octahedral bin decoding analytical check; conformal quantile coverage $\ge 95\%$; Lipschitz bound $|r^*(x_1) - r^*(x_2)| \le L\|x_1 - x_2\|$; velocity extrapolation exact · `N` Stale mesh SHA256 rejected; workload hash mismatch triggers graceful fallback · `D` Bit-identical telemetry across runs on fixed seed · `V` Interactive path trace in `onion_dashboard.html` · `I` Stanford Bunny and held-out test meshes across all 4 path scripts · `E` `operational_inference_layer_benchmark.md` ($\ge 92\%$ skip rate on slow orbit, zero $> 8.0\,\text{ms}$ frame stalls on fast flick, $\ge 25\%$ end-to-end frame time reduction).
   - **Done when:** the operational inference layer achieves $\ge 92\%$ inference skips with mean $\rho \ge 0.985$ and zero main-thread hitching on scripted paths, validated across both C++ benchmark and WebGL dashboard.
@@ -3354,6 +3351,7 @@ Neither idea has been measured. Both entries below decide by test, with exhausti
     - `E`: `depth_budget_sweep/REPORT.md`.
   - **Done when:** the full grid has run and the computed gate is recorded. Asymmetry is declared useful **only if** at equal budget it beats the best symmetric setting by ≥ 1 % mean C/C_SAH on ≥ 2 of 6 shells for the bunny **and** one contrasting mesh, with the build-time cost reported. Otherwise the negative result closes the idea. The occlusion hypothesis is decided separately, by the `far-share-diagnostic` pre-gate and then the Pareto gate: pre-gate fail = occlusion false on these meshes; pre-gate pass + Pareto fail = the far side is idle but coarsening it still costs C; both pass = a claim limited to primary rays and the meshes/shells measured.
 
+- [ ] **HIGH PRIORITY: rerun-ideas-02-06-after-batch-43** (run, not started; build done): batch 43 relinked `nosp_datagen` (22:25) and `nosp_depthplane_datagen` (22:29) with the orbit roll / pan / FOV flags, so the recorded verdicts of ideas 02-06 are stale. Default output is byte-identical (bunny sha256 e0bbea26... in `datagen_config_replay`), so the verdicts are expected to reproduce. Run `playground\0N_*\run_all.bat` for 02, 03, 04, 05, 06 (about 50 min total; exit 4 = their normal FAIL verdict). Not run by the agent: the run was refused by the permission classifier (it overwrites `playground/_output`) and the build-only rule.
 - [ ] **HIGH PRIORITY: asymmetric-depth-budget-sweep-run** (run, not started; blocked on build + CTest of `side_budget`/`sided_split_builder` tests): for each mesh (bunny, elongated_diagonal, high_depth_complexity) run `nosp_depth_budget_sweep --mesh <name> --far-share-only --out .ignore/benchmark_results/depth_budget_sweep/<name>/far` first (pre-gate), then the full (A) grid `--directions 256 --shells 0.4,0.6,1,2,4,8 --out .ignore/benchmark_results/depth_budget_sweep/<name>`, then write `REPORT.md` with the computed verdict. Part of `asymmetric-split-depth-experiment` (sub-tasks `full-grid-run`, `occlusion-pareto-readout`).
 - [ ] **depth-and-plane-predictor**: Alternative research approach ("Model 3"): per camera view, predict the **split depth budget** (symmetric D ∈ {0..3}, or per-side if the asymmetry experiment says so) **and the split plane at every node of that budget**, instead of one root plane. New ONNX contract `nosp_model3_depth_plane.onnx` (`depth_logits`, `node_axis_logits [7×3]`, `node_offset [7]`, `node_present [7]`) on the same 7-D pose input; Model 1/2 contracts untouched (Difficulty: Hard, Effort: High — `src/spatial/DepthPlaneLabeler.cpp`, `src/spatial/DepthPlaneDatasetFile.cpp`, `src/spatial/SplitConstrainedBuilder.cpp`, `src/neural/DepthPlanePredictor.cpp`, `tools/training/nosp_train/model3_depth_plane.py`, `tools/training/train_model3.py`, `tools/training/export_model3_onnx.py`, `tools/training/nosp_depthplane_schema.py`) — plan: [`.ignore/implementation/plan_depth_and_plane_predictor.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_depth_and_plane_predictor.md) (Stage 1, Item 1)
   - **REOPENED (2026-10-09, audit `audits/audit_20261009-152922_Depth_And_Plane_Predictor_Idea_08.md`, verdict BAD / 45 %).** The earlier "closed by negative result" claim is **withdrawn**: G1 was measured on broken D ≥ 2 trees. `DepthPlaneLabeler` mapped the labeler's `child[0]` (the h ≥ 0 = upper side) to slot `2s+1`, which `BuildWithSplitTree` applies to the lower side, so every child plane was replayed on its sibling.
@@ -3397,13 +3395,13 @@ Verified state before writing (2026-10-06):
 - about 10 demos copy-paste the same draw/orbit helpers;
 - demos free-run or key-step, and none checks its own behaviour.
 
-- [ ] **examples-category-folders**: Build every example into `build/examples/<category>/` (`camera_rig`, `spatial_indexing`, `render_engine`, `neural_runtime`, `benchmark`, `data_collection`, `training_evaluation`) through one CMake helper `nosp_add_example(<target> CATEGORY ... TITLE ... SUMMARY ... KEYS ...)`, which also writes `examples_manifest.json`, copies `onnxruntime.dll` per folder and registers the smoke test. The dashboard cards, filters and counts plus the launcher's exe path are all driven by the manifest (Difficulty: Medium, Effort: Medium — `CMakeLists.txt`, `cmake/NospExamples.cmake`, `scripts/dashboard.html`, `scripts/dashboard_server.ps1`, `tests/lint/test_examples_manifest.py`) — plan: [`.ignore/implementation/plan_examples_category_folders.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_examples_category_folders.md) (Stage 1, Item 1)
+- [x] **examples-category-folders**: Build every example into `build/examples/<category>/` (`camera_rig`, `spatial_indexing`, `render_engine`, `neural_runtime`, `benchmark`, `data_collection`, `training_evaluation`) through one CMake helper `nosp_add_example(<target> CATEGORY ... TITLE ... SUMMARY ... KEYS ...)`, which also writes `examples_manifest.json`, copies `onnxruntime.dll` per folder and registers the smoke test. The dashboard cards, filters and counts plus the launcher's exe path are all driven by the manifest (Difficulty: Medium, Effort: Medium — `CMakeLists.txt`, `cmake/NospExamples.cmake`, `scripts/dashboard.html`, `scripts/dashboard_server.ps1`, `tests/lint/test_examples_manifest.py`) — plan: [`.ignore/implementation/plan_examples_category_folders.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_examples_category_folders.md) (Stage 1, Item 1)
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `cmake-example-helper`: `nosp_add_example` + a closed category → folder table (an unknown category is a `FATAL_ERROR`) + manifest writer.
-    - [ ] `migrate-16-demos`: every existing demo moves to its dashboard category; `headroom_evaluator` → Training & Evaluation, recorded in `moved_from`. The hand list `NOSP_DEMO_SMOKE_TESTS` is removed (smoke tests come from the helper).
-    - [ ] `dll-per-folder`: extend the ORT DLL copy loop to all 7 folders.
-    - [ ] `manifest-driven-dashboard`: `/manifest` endpoint; `/launch` resolves via the manifest (unknown → 404); cwd = repo root, like the smoke tests; cards / filters / counts rendered from the manifest.
-    - [ ] `relocation-readme`: a generated `build/examples/README.txt` mapping old flat paths → new paths.
+    - [x] `cmake-example-helper`: `nosp_add_example` + a closed category → folder table (an unknown category is a `FATAL_ERROR`) + manifest writer. (verified 2026-10-28 batch 43: delivered by the 2026-10-07 result below; `build/examples/` holds the 7 category folders + `examples_manifest.json` + `README.txt`; `nosp_mesh_viewer` now goes through `nosp_add_example`; the `G` rule is enforced by `examples_manifest_lint` (`check_no_demo_without_helper`, source scan) and the fragment guard; full suite incl. dashboard_launcher / examples_manifest_deterministic Passed.)
+    - [x] `migrate-16-demos`: every existing demo moves to its dashboard category; `headroom_evaluator` → Training & Evaluation, recorded in `moved_from`. The hand list `NOSP_DEMO_SMOKE_TESTS` is removed (smoke tests come from the helper). (verified 2026-10-28 batch 43: delivered by the 2026-10-07 result below; `build/examples/` holds the 7 category folders + `examples_manifest.json` + `README.txt`; `nosp_mesh_viewer` now goes through `nosp_add_example`; the `G` rule is enforced by `examples_manifest_lint` (`check_no_demo_without_helper`, source scan) and the fragment guard; full suite incl. dashboard_launcher / examples_manifest_deterministic Passed.)
+    - [x] `dll-per-folder`: extend the ORT DLL copy loop to all 7 folders. (verified 2026-10-28 batch 43: delivered by the 2026-10-07 result below; `build/examples/` holds the 7 category folders + `examples_manifest.json` + `README.txt`; `nosp_mesh_viewer` now goes through `nosp_add_example`; the `G` rule is enforced by `examples_manifest_lint` (`check_no_demo_without_helper`, source scan) and the fragment guard; full suite incl. dashboard_launcher / examples_manifest_deterministic Passed.)
+    - [x] `manifest-driven-dashboard`: `/manifest` endpoint; `/launch` resolves via the manifest (unknown → 404); cwd = repo root, like the smoke tests; cards / filters / counts rendered from the manifest. (verified 2026-10-28 batch 43: delivered by the 2026-10-07 result below; `build/examples/` holds the 7 category folders + `examples_manifest.json` + `README.txt`; `nosp_mesh_viewer` now goes through `nosp_add_example`; the `G` rule is enforced by `examples_manifest_lint` (`check_no_demo_without_helper`, source scan) and the fragment guard; full suite incl. dashboard_launcher / examples_manifest_deterministic Passed.)
+    - [x] `relocation-readme`: a generated `build/examples/README.txt` mapping old flat paths → new paths. (verified 2026-10-28 batch 43: delivered by the 2026-10-07 result below; `build/examples/` holds the 7 category folders + `examples_manifest.json` + `README.txt`; `nosp_mesh_viewer` now goes through `nosp_add_example`; the `G` rule is enforced by `examples_manifest_lint` (`check_no_demo_without_helper`, source scan) and the fragment guard; full suite incl. dashboard_launcher / examples_manifest_deterministic Passed.)
   - **Test Suite (HTP):**
     - `U`: unknown category fails configure.
     - `I`: manifest ↔ binaries (no orphan, nothing left in the flat root); dashboard card and per-category counts == manifest.
@@ -3952,7 +3950,7 @@ Decisions (user, 2026-10-06):
     - [x] `gradient-maps`: per-level winner / boundary / margin maps + the `|x_06||x_02|…` text table. (DONE, verified 2026-10-28 batch 42: `playground/10_partitioner_gradient_whole_view/scripts/plot_partitioner_gradient.py` writes `gradient_<W>_d<L>.png` + the binned majority `gradient_<W>_d<L>.txt` table in the `|x_06||x_02|` style; output for all 6 levels x both workloads in `playground/_output/10_partitioner_gradient_whole_view/full/03_plots/`.)
     - [x] `gate1-tournament`: computed drops + workload recommendation; if every pair fails → negative result, no training. (DONE 2026-10-28 batch 42: `GradientTournament.hpp/.cpp` (`--tournament`) computed Gate 1 for variants A, B and C (ideas 10/11/12, rows in the entries below). New CTest `gradient_tournament` (`tests/spatial/test_gradient_tournament.cpp`, the plan's HTP `U` "tournament rules on a hand table"): hand-computed net / gross gain, per-level vs pooled threshold, drop-the-worst, tie -> higher memory dropped, lone variant never dropped, all-NOTHING-TO-LEARN -> recommendation none, whole-view baseline vs own-cells global best, mismatched baseline ignored; 70 checks, 0 failures; two mutations (tie rule inverted, pooled-only threshold) each fail it.)
     - [ ] [ambigious] [need revision] `model4-train-export`: expected-cost loss, 3 seeds × {interleaved, cap_holdout, distance_holdout}, ablations (no depth input, no look offsets, weight ratios); refuses on NOTHING TO LEARN unless forced + recorded. (2026-10-28 batch 42: CODE built + tested, NOT trained: `tools/training/nosp_train/model4_structure_selector.py` (GELU MLP, `camera_pose` [B,7] = eye + look-at quaternion, `depth_level` [B,1] ordinal, `structure_logits` [B,C,n], expected-cost loss on normalised regret, uncounted slots masked), `train_model4.py` (3 seeds x {interleaved, cap_holdout, distance_holdout}, `--no-depth`, `--no-look-offsets`, `--weight-scale`; refuses with exit 3 unless the Gate 1 verdict is PASS with pooled gain >= 1 % for the workload, NaN included; `--force` needs `--force-reason`, recorded in every log), `export_model4_onnx.py` (opset 17, nosp.model4.* stamps, ORT parity 1e-5). CTest `model4_training` (pytest, 12 tests, synthetic data) Passed. Audit fix: realized / oracle metrics now exclude uncounted slots (they gave ~90 % fake oracle gain); the new regression test fails without the fix. The on-disk idea-10 verdict (FAIL, W_cull 0.836 %) is refused. OWNER: quaternion convention vs Model 1, ordinal depth vs embedding, plain MLP instead of the shared ResMLP, all-zero-counter slots treated as uncounted (no status in the file), split definitions, Gate-1 check uses pooled >= 1 % (run_flow.py) not best-level. Training is a RUN and Gate 1 currently refuses it.)
-    - [ ] [ambigious] [need revision] `switch-controller-and-index`: ONNX + lookup predictors, hysteresis, `GradientSwitchIndex` in `ComparisonHarness`, `nosp_runtime_replay --predictor gradient`. (2026-10-28 batch 42: CODE built + tested: `include/nosp/neural/StructureSwitchController.hpp` / `src/neural/StructureSwitchController.cpp` (predictor interface: logits or costs; lookup predictor = nearest labelled direction per depth level; `LoadLabelTableFromRecords` reads `records.bin` with CRC / magic / version / overflow-safe size checks; `DepthLevelForDistance`; hysteresis = K stable frames + softmax margin; a switch is one uint16 write, no allocation after construction), `include/nosp/spatial/GradientSwitchIndex.hpp` / `.cpp` (`SpatialIndex` over a prebuilt `PartitionerBucket`, `SetView` -> controller, `Query` on the active slot). CTest `structure_switch_controller` (970 checks: BruteForce parity every slot x 128 frusta, no flicker on a jitter path, 1 switch after 3 stable frames, margin gate, index swap keeps tree addresses, tie determinism, refusals, NOSP_EXPECT_NO_ALLOC loop with real switches) Passed MSVC + MinGW. NOT built: ONNX predictor (no Model 4 export to validate against), dirty-gated inference, multi-cell (variants B / C) dispatch, `ComparisonHarness` registration, `nosp_runtime_replay --predictor gradient`. OWNER: `Build(boxes)` is a no-op (the bucket needs triangles), controller signature (predictor, slotCount, config) instead of the plan's (buckets, layout, ...), direction-only lookup (linear scan).)
+    - [ ] [ambigious] [need revision] `switch-controller-and-index`: ONNX + lookup predictors, hysteresis, `GradientSwitchIndex` in `ComparisonHarness`, `nosp_runtime_replay --predictor gradient`. (2026-10-28 batch 42: CODE built + tested: `include/nosp/neural/StructureSwitchController.hpp` / `src/neural/StructureSwitchController.cpp` (predictor interface: logits or costs; lookup predictor = nearest labelled direction per depth level; `LoadLabelTableFromRecords` reads `records.bin` with CRC / magic / version / overflow-safe size checks; `DepthLevelForDistance`; hysteresis = K stable frames + softmax margin; a switch is one uint16 write, no allocation after construction), `include/nosp/spatial/GradientSwitchIndex.hpp` / `.cpp` (`SpatialIndex` over a prebuilt `PartitionerBucket`, `SetView` -> controller, `Query` on the active slot). CTest `structure_switch_controller` (970 checks: BruteForce parity every slot x 128 frusta, no flicker on a jitter path, 1 switch after 3 stable frames, margin gate, index swap keeps tree addresses, tie determinism, refusals, NOSP_EXPECT_NO_ALLOC loop with real switches) Passed MSVC + MinGW. NOT built: ONNX predictor (no Model 4 export to validate against), dirty-gated inference, multi-cell (variants B / C) dispatch, `ComparisonHarness` registration, `nosp_runtime_replay --predictor gradient`. OWNER: `Build(boxes)` is a no-op (the bucket needs triangles), controller signature (predictor, slotCount, config) instead of the plan's (buckets, layout, ...), direction-only lookup (linear scan).) **Batch 44:** `nosp_runtime_replay --predictor model|baseline|gradient` with `--records`, `--workload ray|cull`, `--switch-k`, `--switch-margin` (`include/nosp/neural/GradientReplay.hpp` / `.cpp`; existing --model / --baseline-only unchanged): builds the default bucket from the replay mesh, refuses a slot-table / mesh-hash / multi-cell mismatch (exit 4) and a bad records file (exit 2), per-path CSV with depth level, active slot, switched flag; `cost_sah` is the bucket's `flatbvh-sah-leaf8` slot (labelled C/C_ref). `MakeGradientSwitchFactory` in ComparisonHarness (opt-in; the default registry is unchanged). CTests `gradient_replay` (522 checks) and `gradient_replay_cli` (real bunny: `nosp_partitioner_gradient --smoke` -> replay, 6 paths, deterministic CSVs, refusals) Passed MSVC + MinGW. Bunny smoke: 0 switches on every path (all labels pick one slot, as idea 10's W_ray NOTHING TO LEARN predicts). No playground verdict records `nosp_runtime_replay`. OWNER: exit 4 vs 2 for a slot-table mismatch; refusing on a mesh-hash mismatch; depth level from `AutoRadius(45 deg, 1.15) x radiusScales` (the records header does not store the fit margin).
     - [ ] `gate2-pick-variant`: held-out + 5 paths, 3 seeds, per level and pooled.
   - **Test Suite (HTP):**
     - `G`: BruteForce parity for every slot × variant × workload; variant A W_ray bit-equal to `StructureSelector`; separability exhaustive per variant; single-counter static check; switch-index parity on paths.
@@ -4036,10 +4034,10 @@ Decisions (user, 2026-10-06):
   - **Depends on:** `partitioner-gradient` (all contracts; starts after its Gate 1 and runs on the surviving variant(s) / workload(s)).
   - **Open confirmation:** the per-entrant depth knob table (plan §1.2) is a scoped decision awaiting user confirmation.
   - **Sub-Tasks & Implementation Steps:**
-    - [ ] `depth-ladders`: knob per entrant, measured effective depth, collapses, no-knob reasons.
+    - [ ] [ambigious] [need revision] `depth-ladders`: knob per entrant, measured effective depth, collapses, no-knob reasons. (2026-10-28 batch 43: `include/nosp/spatial/DepthLadder.hpp` / `src/spatial/DepthLadder.cpp`: 11 ladders in EntrantId order from plan section 1.2, no-knob reasons (BruteForce, NospOracle, Quadtree), effective depth recomputed from the built tree's nodes, collapse = tree identical to the previous rung, boundary rule (extend when the end rung wins > 5 %: MaxDepth x1.5 clamped 64, FanOut x2, GridLevel +1). CTest `depth_ladder` (237 checks) Passed MSVC + MinGW: the default rung is node-for-node equal to the Phase-1 bucket slot for BruteForce / FlatBvhSah / PcaOriented; a collapse occurs on the synthetic mesh. Only those 3 entrants export today; the others keep their ladders with measured=false. OWNER: default rungs for octree (8), fan-out (8) and grid level (4) are guesses; boundary step sizes (the plan says only "extend"); `PartitionerBucket::DefaultSpecTable()` lists `pca-oriented` TWICE (left as-is: changing it changes idea 10's slot table).)
     - [ ] `pair-collection`: `.nospgrad` v2 (pair slots, `bestRungPerEntrant`); v1 still readable.
-    - [ ] `gate-d-depth-audit`: rows (a)–(e), computed verdict.
-    - [ ] `pair-pruner`: coverage curve vs memory, knee, fit on the training split only.
+    - [ ] [ambigious] [need revision] `gate-d-depth-audit`: rows (a)–(e), computed verdict. (2026-10-28 batch 43: `include/nosp/spatial/DepthAudit.hpp` / `src/spatial/DepthAudit.cpp` (`RunDepthAudit`, Markdown + JSON): rows (a)-(e) per level and pooled; verdict "depth worth learning" iff 1 - A/B >= 1 % on >= 2 levels (pooled never counts; exactly 1 % counts). Audit fix: a cell where (a)-(d) is not finite now leaves every sum (`cellsSkippedNonFinite`); before, it added to A and not to B. CTest `gate_d_and_pruner` Passed MSVC + MinGW (hand tables, 1.00 % vs 0.99 % boundary, the non-finite cell). OWNER: best fixed rung is chosen over the WHOLE input (pooled), as the plan reads; a slot rejected on any cell has an infinite total and cannot be the fixed rung. Not wired into a CLI (`--depth-audit`), no real data.)
+    - [ ] [ambigious] [need revision] `pair-pruner`: coverage curve vs memory, knee, fit on the training split only. (2026-10-28 batch 43: `include/nosp/spatial/PairPruner.hpp` / `src/spatial/PairPruner.cpp`: greedy max coverage (ties -> lower slot), coverage-vs-memory curve with mean regret, full-coverage k, Kneedle knee (reuses `KneedleKnee` from RetentionMatrix.hpp), fit reads only the training indices (throws on empty / out of range), `EvaluatePairSubset` on held-out cells. Tested in `gate_d_and_pruner` (identical fit when held-out costs change). Input is a plain `PairCostTable` because `.nospgrad` v2 does not exist (`pair-collection` open).)
     - [ ] `model5-train-export-runtime`: joint loss, per-algorithm rung auxiliaries, pair decode with cached fallback.
     - [ ] `phase2-eval`: vs Phase 1 Model 4, Model 4 at best fixed rungs, pair oracle (full / pruned), best fixed pair, lookup, random.
   - **Test Suite (HTP):**
@@ -4307,7 +4305,7 @@ Opened from the user's idea (2026-10-18): the user plugs in a defined camera pat
   - **Status (2026-10-28 classification pass, session c226c6d8):** RUN ONLY: code + 10 CTest suites done; `path-segment-swap-scheduler-run` (collect, gate1, train, deploy, validate). Blocked on that run: the owner's standing rule for agents is build + small tests only, no collection / training / playground-flow / timing-campaign runs (approve it to unblock).
   - **Implementation:** `[completed by [session 63656693-9639-4532-9863-498b706d901d]]` 2026-10-16 — every C++ / Python / playground part of the plan plus the section M builder it needs (`PathRaySet`, `PathWeightedBuilder`) is written, built warning-free under MSVC /W4 /WX in `build-variants/idea26/`, conformity-audited (Opus, REVISE -> all 17 findings fixed) and unit-tested (10 CTest suites 100 %, pytest `test_model5.py` 19 passed, a 48-frame toy smoke of build -> label -> gate1 -> train 2 epochs -> export -> eval network / lookup ran end to end; toy numbers are not results). Nothing was collected, trained or timed for real (owner rule 2026-10-16: concurrent sessions, not enough cores). Deviations: replay lives in `nosp_swap_scheduler eval` (not `nosp_runtime_replay --predictor swap`); `write-path` lives in `nosp_swap_scheduler` (section M `nosp_path_tree` not built); per-frame realization is segment-granular (audit finding 1, documented in SwapScheduleOracle.hpp).
   - [ ] 🔥 **HIGH PRIORITY** 🆕 **path-segment-swap-scheduler-run** (added 2026-10-16): actually run idea 26 end to end — the code is done, nothing has been measured. Ask the owner first (long run; check AC power and that no other session is collecting / timing — see `concurrent-agent-collisions`).
-    - [ ] `build-canonical`: build `nosp_swap_scheduler` (+ the 10 idea-26 CTest suites) in the canonical `build/` tree so `build\bin\nosp_swap_scheduler.exe` exists for the flow; re-run `ctest -R "path_segmentation|flatbvh_serialize|swap_schedule_oracle|path_perturber|path_ray_set|path_weighted_builder|segment_cost_matrix|swap_bucket_builder|swap_dataset|swap_scheduler"`; then delete `build-variants/idea26/`.
+    - [x] `build-canonical`: build `nosp_swap_scheduler` (+ the 10 idea-26 CTest suites) in the canonical `build/` tree so `build\bin\nosp_swap_scheduler.exe` exists for the flow; re-run `ctest -R "path_segmentation|flatbvh_serialize|swap_schedule_oracle|path_perturber|path_ray_set|path_weighted_builder|segment_cost_matrix|swap_bucket_builder|swap_dataset|swap_scheduler"`; then delete `build-variants/idea26/`. (DONE, verified 2026-10-28 batch 45: `build\bin\nosp_swap_scheduler.exe` exists in the canonical MSVC tree; the 10 idea-26 CTests pass there: path_segmentation, flatbvh_serialize, swap_schedule_oracle, path_perturber, path_ray_set, path_weighted_builder, segment_cost_matrix, swap_dataset, swap_bucket_builder, swap_scheduler. The collect / train / validate steps below remain a RUN.)
     - [ ] `collect`: `playground\26_path_segment_swap_scheduler\run_all.bat --quick` first (N = 16, 16x16 rays, 8 R2 runs), report its measured time, then the full run with the owner's go: write paths (great_circle 720 frames headline, front_arc, revisit), build bucket + cost matrix, label with the lambda sweep and measured load times (31 reps, AC recorded).
     - [ ] `gate1`: record Gate 1 per regime x lambda (D8: >= 1 % pooled vs best single AND whole-path tree); it must pass at the headline lambda x1 to authorize training. NOTHING TO LEARN -> close the entry with the measured result (exit 4, no training).
     - [ ] `train`: Model 5, R1 and R2, 3 seeds each (+ ablations no_arc / no_active / no_velocity if Gate 1 passes).

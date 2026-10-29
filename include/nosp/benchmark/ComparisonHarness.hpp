@@ -64,6 +64,9 @@
 namespace nosp::spatial {
 struct InstanceLabelSet; // InstanceCullingLabeler.hpp (MakeNOSPOracleFactory takes it by shared_ptr)
 } // namespace nosp::spatial
+namespace nosp::neural {
+struct GradientReplaySetup; // GradientReplay.hpp (MakeGradientSwitchFactory takes it by shared_ptr)
+} // namespace nosp::neural
 
 namespace nosp::benchmark {
 
@@ -191,6 +194,25 @@ struct BackendFactory {
 /// make() shares the labels; the index's Build() refuses an instance set that the
 /// labels were not made from.
 [[nodiscard]] BackendFactory MakeNOSPOracleFactory(std::shared_ptr<const nosp::spatial::InstanceLabelSet> labels);
+
+/// "GradientSwitch": GradientSwitchIndex (partitioner-gradient) behind the harness's
+/// view hook. NOT in RegisterDefaultBackends: it needs triangles plus a labelled
+/// records.bin, which the harness does not own, so the caller runs
+/// neural::PrepareGradientReplay (which refuses a records/bucket mismatch) and passes
+/// the result. Constraints, all enforced rather than documented away:
+///   * the instance set given to RunComparison must be the bucket's own object boxes
+///     (the triangle AABBs, in mesh order); Build() throws std::invalid_argument for any
+///     other set, because the structures were built over triangles and cannot be rebuilt;
+///   * Update() throws (static bucket), so the harness records updateSupported = false;
+///     run it with updateCount = 0 for a clean comparison;
+///   * SetView(camera) derives the depth level from the camera's distance to the bucket
+///     centre against the records' shell radii and drives the K-frame hysteresis
+///     (hysteresisK, marginThreshold), so repeated views in a repetition share one
+///     controller state, exactly like a live camera.
+/// make() copies the bucket and label table, so each call is an independent index.
+[[nodiscard]] BackendFactory MakeGradientSwitchFactory(std::shared_ptr<const nosp::neural::GradientReplaySetup> setup,
+                                                       std::uint32_t hysteresisK = 3,
+                                                       float marginThreshold = 0.0f);
 
 /// Backend execution order for one repetition: a permutation of
 /// [0, backendCount) produced by Fisher-Yates over mt19937(shuffleSeed + repetition).

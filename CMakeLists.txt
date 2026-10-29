@@ -3153,7 +3153,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/HeadroomAuditMain.cpp")
         # already understands. The flat path is untouched and stays bit-identical.
         src/spatial/DepthPlaneAudit.cpp
         src/spatial/DepthPlaneDatasetFile.cpp
+        # `--framing --mesh PATH`: per-view framing fraction needs the mesh loader.
+        ${NOSP_MESH_ASSET_SOURCES}
     )
+    target_compile_definitions(nosp_headroom_audit PRIVATE NOSP_HEADROOM_AUDIT_WITH_MESH)
     target_include_directories(nosp_headroom_audit PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
     )
@@ -4354,6 +4357,28 @@ if(NOSP_BUILD_TESTS)
         nosp_register_onnx_test(surface_coefficient_predictor nosp_surface_coefficient_predictor_tests)
     endif()
 endif()
+
+# occlusion-aware-near-far-split (idea 19): nosp_occ_split audit (G1 gate) and
+# curve (64 stations per view) on the Phase I modules above; its own target so
+# the idea-27 binary (nosp_svm_surface) is not relinked by it.
+add_executable(nosp_occ_split
+    src/tools/OcclusionSplitMain.cpp
+    ${_nosp_svm_u1_core_sources}
+)
+target_include_directories(nosp_occ_split PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(nosp_occ_split SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
+target_link_libraries(nosp_occ_split PRIVATE raylib)
+set_target_properties(nosp_occ_split PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+if(NOSP_BUILD_TESTS)
+    add_test(NAME occ_split_cli
+        COMMAND ${CMAKE_COMMAND} "-DOCC=$<TARGET_FILE:nosp_occ_split>"
+            "-DOUT=${CMAKE_BINARY_DIR}/occ_split_cli"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/occ_split_cli.cmake")
+    set_tests_properties(occ_split_cli PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
 # ---- end U1 ----
 
 # ---- svm-curved-occlusion-split: U3 ----
@@ -4634,6 +4659,49 @@ if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_g
     add_test(NAME gradient_tournament COMMAND nosp_gradient_tournament_tests)
 endif()
 
+# gaussian-splat-view-culling splat-smooth-path-b1: nearest held-out pose for
+# the B1 baseline (header-only helper used by nosp_splat_datagen --eval).
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_splat_pose_neighbour.cpp")
+    add_executable(nosp_splat_pose_neighbour_tests tests/spatial/test_splat_pose_neighbour.cpp)
+    target_include_directories(nosp_splat_pose_neighbour_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_link_libraries(nosp_splat_pose_neighbour_tests PRIVATE nosp_warnings)
+    add_test(NAME splat_pose_neighbour COMMAND nosp_splat_pose_neighbour_tests)
+endif()
+
+# onion-operational-inference-layer: speculative inference queue, online
+# self-healing verifier, and the four-path gate / tier simulator (no mesh, no
+# ONNX; the oracle-scored tool stays nosp_operational_benchmark).
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_speculative_queue.cpp")
+    add_executable(nosp_speculative_queue_tests tests/neural/test_speculative_queue.cpp tests/NoAllocTestHarness.cpp)
+    target_link_libraries(nosp_speculative_queue_tests PRIVATE nosp_core)
+    add_test(NAME speculative_queue COMMAND nosp_speculative_queue_tests)
+endif()
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_online_verifier.cpp")
+    add_executable(nosp_online_verifier_tests tests/neural/test_online_verifier.cpp)
+    target_link_libraries(nosp_online_verifier_tests PRIVATE nosp_core)
+    add_test(NAME online_verifier COMMAND nosp_online_verifier_tests)
+endif()
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/OperationalGateSim.cpp")
+    add_executable(nosp_operational_gate_sim src/tools/OperationalGateSim.cpp)
+    target_link_libraries(nosp_operational_gate_sim PRIVATE nosp_core)
+    if(NOSP_BUILD_TESTS)
+        add_test(NAME operational_gate_sim_smoke COMMAND nosp_operational_gate_sim --smoke)
+        set_tests_properties(operational_gate_sim_smoke PROPERTIES LABELS smoke)
+    endif()
+endif()
+
+# runtime-latency-zero-alloc-bridge: frame-boundary tearing test (300 scripted
+# frames vs the oracle on the active tree) and the break-even model.
+if(NOSP_BUILD_TESTS)
+    foreach(_nosp_lat IN ITEMS double_buffer_tearing bunny_latency_model)
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_${_nosp_lat}.cpp")
+            add_executable(nosp_${_nosp_lat}_tests tests/neural/test_${_nosp_lat}.cpp)
+            target_link_libraries(nosp_${_nosp_lat}_tests PRIVATE nosp_core)
+            add_test(NAME ${_nosp_lat} COMMAND nosp_${_nosp_lat}_tests)
+        endif()
+    endforeach()
+endif()
+
 # partitioner-gradient-algorithm-depth: depth ladders, Gate D audit, pair pruner
 # (DepthLadder / DepthAudit / PairPruner in nosp_core via the glob).
 if(NOSP_BUILD_TESTS)
@@ -4662,6 +4730,21 @@ if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_an
         tests/neural/test_anisotropic_radius_map.cpp tests/NoAllocTestHarness.cpp)
     target_link_libraries(nosp_anisotropic_radius_map_tests PRIVATE nosp_core)
     add_test(NAME anisotropic_radius_map COMMAND nosp_anisotropic_radius_map_tests)
+endif()
+
+# partitioner-gradient: `nosp_runtime_replay --predictor gradient` library path
+# (GradientReplay in nosp_core) + the opt-in ComparisonHarness factory.
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_gradient_replay.cpp")
+    add_executable(nosp_gradient_replay_tests tests/neural/test_gradient_replay.cpp)
+    target_link_libraries(nosp_gradient_replay_tests PRIVATE nosp_core)
+    add_test(NAME gradient_replay COMMAND nosp_gradient_replay_tests)
+endif()
+if(NOSP_BUILD_TESTS AND TARGET nosp_runtime_replay AND TARGET nosp_partitioner_gradient)
+    add_test(NAME gradient_replay_cli
+        COMMAND "${CMAKE_COMMAND}" "-DGRADIENT=$<TARGET_FILE:nosp_partitioner_gradient>"
+                "-DREPLAY=$<TARGET_FILE:nosp_runtime_replay>" "-DOUT=${CMAKE_BINARY_DIR}/gradient_replay_cli"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/gradient_replay_cli.cmake")
+    set_tests_properties(gradient_replay_cli PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
 
 # frame-plateau-diagnosis + cross-gpu-transfer-benchmark: pure flag parsing,

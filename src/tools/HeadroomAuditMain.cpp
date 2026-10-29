@@ -297,6 +297,22 @@ int main(int argc, char** argv) {
         }
         std::vector<RecordGroup> groups;
         std::string groupNote;
+        // Framing camera per group. FramingPerView models a roll-0, pan-0 orbit
+        // aimed at the scene centre, so a group whose provenance has roll or pan
+        // gets no phi (and says why) instead of a phi for a camera it never used;
+        // fovy and aspect come from each file's OWN provenance under --group-by file.
+        struct FramingCam { double fovy = 45.0; double aspect = 1.0; std::string skip; };
+        const auto camFrom = [](bool have, const DatasetProvenance& p) {
+            FramingCam c;
+            if (!have) { c.skip = "no provenance sidecar"; return c; }
+            if (p.orbitFovyDeg > 0.0f) c.fovy = double(p.orbitFovyDeg);
+            if (p.aspectRatio > 0.0f) c.aspect = double(p.aspectRatio);
+            if (p.orbitTargetOffsetFrac != 0.0f || p.orbitRollDeg != 0.0f)
+                c.skip = "roll / pan dataset (phi models a roll-0, pan-0 orbit only)";
+            return c;
+        };
+        const FramingCam primaryCam = camFrom(haveProv, prov);
+        std::vector<FramingCam> groupCams;
         if (groupKey == "file") {
             for (const std::string& path : extraDatasets) {
                 DatasetHeader h2{};
@@ -309,6 +325,10 @@ int main(int argc, char** argv) {
                 g.label = path;
                 g.key = double(groups.size());
                 groups.push_back(std::move(g));
+                DatasetProvenance p2;
+                std::string pe2;
+                const bool have2 = ReadProvenance(ProvenancePathFor(path), p2, &pe2);
+                groupCams.push_back(camFrom(have2, p2));
             }
         } else if (groupKey == "radius-decade") {
             if (!haveProv) groupNote = "--group-by radius-decade requires the provenance sidecar (scene centre); skipped";
@@ -340,8 +360,6 @@ int main(int argc, char** argv) {
 #endif
             if (!framingNote.empty()) std::cerr << "nosp_headroom_audit: " << framingNote << "\n";
         }
-        const double fovy = (haveProv && prov.orbitFovyDeg > 0.0f) ? double(prov.orbitFovyDeg) : 45.0;
-        const double aspect = (haveProv && prov.aspectRatio > 0.0f) ? double(prov.aspectRatio) : 1.0;
         const bool framingOk = wantFraming && framingNote.empty() && !centroids.empty();
 
         md << "\n## Opt-in statistics\n\n";
@@ -350,11 +368,14 @@ int main(int argc, char** argv) {
 
         struct Row { std::string label; double key; AuditReport rep; GainCI ci; FramingStats fs; bool haveFs; };
         std::vector<Row> rows;
-        auto makeRow = [&](const std::string& label, double key, const std::vector<DatasetRecord>& recs) {
+        std::string framingSkips;
+        auto makeRow = [&](const std::string& label, double key, const std::vector<DatasetRecord>& recs,
+                           const FramingCam& cam) {
             Row r{ label, key, AuditHeadroom(recs, cfg, bounds), GainCI{}, FramingStats{}, false };
             if (wantCi) r.ci = BootstrapGainCI(recs, cfg, boot);
-            if (framingOk) {
-                const auto phi = FramingPerView(recs, centroids, center, fovy, aspect);
+            if (framingOk && !cam.skip.empty()) framingSkips += "- " + label + ": " + cam.skip + "\n";
+            if (framingOk && cam.skip.empty()) {
+                const auto phi = FramingPerView(recs, centroids, center, cam.fovy, cam.aspect);
                 r.fs = SummarizeFraming(phi);
                 r.haveFs = true;
                 for (size_t v = 0; v < phi.size(); ++v)
@@ -362,8 +383,10 @@ int main(int argc, char** argv) {
             }
             rows.push_back(std::move(r));
         };
-        if (groupKey != "file") makeRow("pooled", 0.0, records);
-        for (const auto& g : groups) makeRow(g.label, g.key, g.records);
+        if (groupKey != "file") makeRow("pooled", 0.0, records, primaryCam);
+        for (size_t gi = 0; gi < groups.size(); ++gi)
+            makeRow(groups[gi].label, groups[gi].key, groups[gi].records,
+                    gi < groupCams.size() ? groupCams[gi] : primaryCam);
 
         md << "Grouping: " << (groupKey.empty() ? (groups.empty() ? "none (pooled only)" : "radius") : groupKey)
            << "; verdict columns: `point` = AuditHeadroom's rule, `CI verdict` = bootstrap lower bound >= threshold"
@@ -396,8 +419,9 @@ int main(int argc, char** argv) {
         }
         md << "\n";
         if (framingOk) {
-            md << "phi = share of triangle centroids inside the view frustum (eye = pose, aim = scene centre, world-up, fovy "
-               << Fx(fovy, 1) << " deg, aspect " << Fx(aspect, 3) << "); no occlusion, no near/far.\n\n";
+            md << "phi = share of triangle centroids inside the view frustum (eye = pose, aim = scene centre, world-up; "
+                  "fovy and aspect from each group's own provenance); no occlusion, no near/far.\n\n";
+            if (!framingSkips.empty()) md << "phi not computed for:\n" << framingSkips << "\n";
         }
 
         if (wantRegret) {

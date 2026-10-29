@@ -22,7 +22,9 @@
 
 #include "nosp/benchmark/ComparisonHarness.hpp"
 
+#include "nosp/neural/GradientReplay.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
+#include "nosp/spatial/GradientSwitchIndex.hpp"
 #include "nosp/spatial/IndexiconAdapters.hpp"
 #include "nosp/spatial/DominantAxisIndex.hpp"
 #include "nosp/spatial/OracleSplitPredictor.hpp"
@@ -309,6 +311,68 @@ std::vector<BackendFactory> RegisterDefaultBackends() {
     backends.push_back(MakeFactory<IndexiconQuadtreeIndex>("IndexiconQuadtree"));
     backends.push_back(MakeFactory<IndexiconRTreeMBRIndex>("IndexiconRTreeMBR"));
     return backends;
+}
+
+namespace {
+
+/// GradientSwitchIndex + the harness's view hook (see MakeGradientSwitchFactory).
+class GradientSwitchBackend final : public nosp::spatial::SpatialIndex, public nosp::spatial::IViewDependent {
+public:
+    GradientSwitchBackend(const nosp::neural::GradientReplaySetup& setup, const nosp::neural::SwitchConfig& cfg)
+        : shellRadii_(setup.shellRadii),
+          index_(setup.bucket, std::make_unique<nosp::neural::LookupStructurePredictor>(setup.table), cfg) {
+        const BoundingBox& d = index_.Bucket().DomainBounds();
+        centre_ = Vector3{ (d.min.x + d.max.x) * 0.5f, (d.min.y + d.max.y) * 0.5f, (d.min.z + d.max.z) * 0.5f };
+    }
+
+    void Build(std::span<const BoundingBox> objects) override {
+        const auto own = index_.Bucket().ObjectBoxes();
+        bool same = objects.size() == own.size();
+        for (std::size_t i = 0; same && i < own.size(); ++i) {
+            same = std::memcmp(&objects[i], &own[i], sizeof(BoundingBox)) == 0;
+        }
+        if (!same) {
+            throw std::invalid_argument(
+                "GradientSwitch: the instance set is not the boxes of the triangles the bucket was built over");
+        }
+    }
+    void Update(std::size_t, const BoundingBox&) override {
+        throw std::logic_error("GradientSwitch: the bucket is static (no Update)");
+    }
+    void Query(const nosp::spatial::Frustum& f, std::vector<std::size_t>& out) const override { index_.Query(f, out); }
+    std::size_t MemoryUsage() const override { return index_.MemoryUsage(); }
+    const char* Name() const noexcept override { return index_.Name(); }
+
+    void SetView(const Camera3D& camera) override {
+        const float dx = camera.position.x - centre_.x, dy = camera.position.y - centre_.y,
+                    dz = camera.position.z - centre_.z;
+        const std::uint8_t level = nosp::neural::DepthLevelForDistance(std::sqrt(dx * dx + dy * dy + dz * dz), shellRadii_);
+        index_.SetView(camera, level);
+    }
+    void SetSplit(const SpatialSplit&) override {} // no split plane: the slot is the structure
+
+private:
+    std::vector<float> shellRadii_;
+    nosp::spatial::GradientSwitchIndex index_;
+    Vector3 centre_{};
+};
+
+} // namespace
+
+BackendFactory MakeGradientSwitchFactory(std::shared_ptr<const nosp::neural::GradientReplaySetup> setup,
+                                         std::uint32_t hysteresisK, float marginThreshold) {
+    if (!setup || setup->exitCode != 0) {
+        throw std::invalid_argument("MakeGradientSwitchFactory: setup is null or was refused");
+    }
+    nosp::neural::SwitchConfig cfg;
+    cfg.hysteresis.consecutiveFrameThreshold = hysteresisK;
+    cfg.marginThreshold = marginThreshold;
+    BackendFactory factory;
+    factory.name = "GradientSwitch";
+    factory.make = [setup, cfg]() -> std::unique_ptr<nosp::spatial::SpatialIndex> {
+        return std::make_unique<GradientSwitchBackend>(*setup, cfg);
+    };
+    return factory;
 }
 
 BackendFactory MakeNOSPOracleFactory(std::shared_ptr<const nosp::spatial::InstanceLabelSet> labels) {

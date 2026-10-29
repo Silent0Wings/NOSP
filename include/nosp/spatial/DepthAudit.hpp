@@ -62,6 +62,10 @@ struct DepthAuditConfig {
 struct DepthAuditRow {
     std::int32_t depthLevel = kPooledDepthLevel;
     std::uint64_t cells = 0;
+    /// Cells left out of every cost sum because (a), (b), (c) or (d) was not
+    /// finite there (every slot of that row rejected): summing the finite ones
+    /// only would compare A and B over different cells.
+    std::uint64_t cellsSkippedNonFinite = 0;
     double costA = 0.0;              ///< (a) pair oracle
     double costB = 0.0;              ///< (b) oracle at per-entrant best fixed rungs
     double costC = 0.0;              ///< (c) Phase 1 oracle at default rungs

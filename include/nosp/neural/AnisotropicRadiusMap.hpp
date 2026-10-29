@@ -142,6 +142,9 @@ public:
     // ---- building -------------------------------------------------------------
     void SetAnchors(std::vector<AnisoAnchor> anchors);
     [[nodiscard]] const std::vector<AnisoAnchor>& anchors() const noexcept { return anchors_; }
+    /// Additive mutator for online self-healing (OnlineVerifier): in-place edit of
+    /// existing anchor codes only; callers must not resize.
+    [[nodiscard]] std::vector<AnisoAnchor>& mutableAnchors() noexcept { return anchors_; }
 
     /// Builds the map from calibration samples (one conformal bound per
     /// (anchor, direction bin) cell; cells with too few samples get radius 0).

@@ -118,6 +118,25 @@ private:
                                              spatial::GradientWorkload workload,
                                              LabelTable& out, std::string& error);
 
+/// The header fields of a `records.bin` a consumer needs to check the file
+/// against the structures it is about to switch between (the slot table the
+/// labels index into, the mesh they were measured on, the depth shells and the
+/// cost weights). Filled by the overload below.
+struct RecordsInfo {
+    std::uint32_t version = 0, variant = 0, cellCount = 0, slotCount = 0, poseCount = 0, levelCount = 0;
+    double ct = 1.0, ci = 1.2, cn = 1.0, co = 1.0;
+    std::uint64_t meshHash = 0;                 ///< FNV-1a over the mesh triangles' raw bytes
+    std::vector<float> radiusScales;            ///< levelCount entries: shell radius / auto-fit radius
+    std::vector<std::string> slotLabels;        ///< slotCount entries
+    std::vector<std::uint16_t> slotEntrantIds;  ///< slotCount entries
+};
+
+/// As above, and additionally reports the validated header in \p info (left
+/// untouched on failure). Same failure contract.
+[[nodiscard]] bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
+                                             spatial::GradientWorkload workload,
+                                             LabelTable& out, RecordsInfo& info, std::string& error);
+
 /// Score vector = one-hot logits of the nearest labelled pose: the winning slot
 /// of each cell gets `kLookupWinnerLogit`, every other slot 0. Nearest is by
 /// camera DIRECTION from the table centre (radius ignored; the depth level
