@@ -236,7 +236,7 @@ bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
         const std::size_t workloadOffset =
             (workload == spatial::GradientWorkload::RayTraversal ? 0u : header.cellCount * sizeof(CellLabelDisk));
         std::vector<std::uint8_t> bestRungs;
-        const std::size_t bestOffset = labelsOffset + 2u * header.cellCount * sizeof(CellLabelDisk) +
+        const std::size_t bestOffset = labelsOffset + 2u * static_cast<std::size_t>(header.cellCount) * sizeof(CellLabelDisk) +
             (workload == spatial::GradientWorkload::RayTraversal ? 0u : header.cellCount * entrantCount);
         for (std::uint32_t p = 0; p < header.poseCount; ++p) {
             const unsigned char* rec = base + perPose * p;
@@ -266,6 +266,22 @@ bool LoadLabelTableFromRecords(const std::filesystem::path& recordsFile,
         info.co = header.co;
         info.meshHash = header.meshHash;
         for (std::uint32_t l = 0; l < header.levelCount; ++l) info.radiusScales.push_back(header.radiusScales[l]);
+        if (pairs) {
+            // Same cross-checks as the Python reader: every pair slot names an
+            // entrant of the ladder table and a rung inside that entrant's ladder.
+            for (std::uint32_t s = 0; s < header.slotCount; ++s) {
+                std::size_t e = 0;
+                while (e < entrantCount && h2.entrantIds[e] != h2.slotEntrantIds[s]) ++e;
+                if (e == entrantCount) {
+                    error = recordsFile.string() + ": pair slot " + std::to_string(s) + " names an entrant outside the ladder table";
+                    return false;
+                }
+                if (h2.slotRung[s] >= h2.entrantRungCount[e]) {
+                    error = recordsFile.string() + ": pair slot " + std::to_string(s) + " has a rung outside its ladder";
+                    return false;
+                }
+            }
+        }
         for (std::uint32_t s = 0; s < header.slotCount; ++s) {
             const char* label = pairs ? h2.slotLabels[s] : header.slotLabels[s];
             const std::size_t cap = pairs ? sizeof(h2.slotLabels[s]) : sizeof(header.slotLabels[s]);

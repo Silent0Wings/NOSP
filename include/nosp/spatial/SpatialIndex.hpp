@@ -2,6 +2,7 @@
 
 #include "nosp/Core.hpp"
 #include "nosp/math/Frustum.hpp" // FrustumPlane, Frustum (moved to nosp::math)
+#include "nosp/math/FrustumClassify.hpp" // FrustumQueryStats (QueryScratch counters)
 #include <algorithm>
 #include <cstdint>
 #include <memory>
@@ -35,6 +36,15 @@ struct QueryScratch {
     std::vector<std::uint64_t> stack;  ///< backend-encoded traversal stack
     std::uint32_t gen = 0;             ///< this scratch's query generation
     std::uint64_t build = 0;           ///< build serial it was prepared for (0 = never)
+
+    /// robust-frustum-coherency, speed half. The scratch overload of Query()
+    /// of UniformGridIndex / OctreeIndex / BVHIndex tests the plane that last
+    /// rejected first and emits a fully-inside node / cell without per-box
+    /// tests; both are result-identical to the plain per-box test. Defaults
+    /// keep the new path on.
+    bool legacyFrustumTest = false;    ///< true: old per-box Frustum::Intersects path (A/B only)
+    bool countTests = false;           ///< true: accumulate `stats` during Query
+    nosp::math::FrustumQueryStats stats{}; ///< test counters (only when countTests)
 };
 
 class SpatialIndex {

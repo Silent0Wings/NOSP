@@ -927,6 +927,8 @@ if(NOSP_BUILD_TESTS)
         tests/spatial/test_prediction_evaluator.cpp
         src/spatial/BatchDataCollector.cpp
         src/spatial/HierarchicalLabeler.cpp
+        src/spatial/SideBudgetEvaluator.cpp
+        src/spatial/SidedSplitBuilder.cpp
         ${_nosp_pred_eval_sources}
     )
     target_include_directories(nosp_pred_eval_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -2577,7 +2579,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/StructSelectMain.cpp")
     endif()
 endif()
 
-add_executable(nosp_pred_eval src/tools/PredEvalMain.cpp ${_nosp_pred_eval_sources})
+# side_budget mode (SideBudgetEvaluator + SidedSplitBuilder + HierarchicalLabeler) is
+# linked here only, not through _nosp_pred_eval_sources (~15 other targets).
+add_executable(nosp_pred_eval src/tools/PredEvalMain.cpp ${_nosp_pred_eval_sources}
+    src/spatial/SideBudgetEvaluator.cpp src/spatial/SidedSplitBuilder.cpp src/spatial/HierarchicalLabeler.cpp)
 target_include_directories(nosp_pred_eval PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(nosp_pred_eval SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
 target_link_libraries(nosp_pred_eval PRIVATE raylib)
@@ -3141,6 +3146,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/KnnPrototypeMain.cpp"
         src/neural/ValidityRadiusMap.cpp
         src/spatial/PlaneBinCodec.cpp
         src/spatial/OutcomeCondenser.cpp
+        src/spatial/OutcomeSimilarity.cpp
         src/spatial/PlaneRetentionProbe.cpp
         src/spatial/DatasetVerifier.cpp
         src/spatial/BatchDataCollector.cpp
@@ -4685,6 +4691,11 @@ endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/DepthBudgetSweepMain.cpp")
     add_executable(nosp_depth_budget_sweep src/tools/DepthBudgetSweepMain.cpp src/tools/MeshCatalog.cpp)
     target_link_libraries(nosp_depth_budget_sweep PRIVATE nosp_core)
+    # Playground idea 07 resolves the tool under build/bin like the other flow tools.
+    set_target_properties(nosp_depth_budget_sweep PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
 endif()
 if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_depth_budget_sweep.cpp")
     # Mode B, pre-gate verdict, Pareto readout and REPORT.md (header-only pure parts).
@@ -4768,6 +4779,22 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/OperationalGateSim.cpp")
     endif()
 endif()
 
+# runtime-latency-zero-alloc-bridge sub-frame-refit-criterion: the named counted
+# kernel (SubFrameRefit in nosp_core) + its bench CLI (the timing run is a RUN).
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/subframe_refit_bench.cpp")
+    add_executable(nosp_subframe_refit_bench tools/bench/subframe_refit_bench.cpp)
+    target_link_libraries(nosp_subframe_refit_bench PRIVATE nosp_core)
+    if(NOSP_BUILD_TESTS)
+        add_test(NAME subframe_refit_bench_smoke COMMAND nosp_subframe_refit_bench --smoke)
+        set_tests_properties(subframe_refit_bench_smoke PROPERTIES LABELS smoke WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    endif()
+endif()
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_subframe_refit.cpp")
+    add_executable(nosp_subframe_refit_tests tests/neural/test_subframe_refit.cpp tests/NoAllocTestHarness.cpp)
+    target_link_libraries(nosp_subframe_refit_tests PRIVATE nosp_core)
+    add_test(NAME subframe_refit COMMAND nosp_subframe_refit_tests)
+endif()
+
 # runtime-latency-zero-alloc-bridge: frame-boundary tearing test (300 scripted
 # frames vs the oracle on the active tree) and the break-even model.
 if(NOSP_BUILD_TESTS)
@@ -4825,6 +4852,33 @@ if(NOSP_BUILD_TESTS AND TARGET nosp_runtime_replay AND TARGET nosp_partitioner_g
     set_tests_properties(gradient_replay_cli PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 endif()
 
+# view-conditioned-parameter-predictor five-baseline-benchmark: idea 16's pure flow
+# pieces (family-3 normals, snapping, label targets, features) on a synthetic fixture.
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/16_view_conditioned_parameter_predictor/tests/test_oriented_bunny.py")
+    add_test(NAME idea16_oriented_bunny_py
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe" -m pytest -q
+                "${CMAKE_CURRENT_SOURCE_DIR}/playground/16_view_conditioned_parameter_predictor/tests")
+    set_tests_properties(idea16_oriented_bunny_py PROPERTIES TIMEOUT 300 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
+# partitioner-gradient-algorithm-depth model5-train-export-runtime: the pair decoder
+# (AlgoDepthDecoder in nosp_core) + the algo_depth trainer / exporter pytest.
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_algo_depth_decoder.cpp")
+    add_executable(nosp_algo_depth_decoder_tests
+        tests/neural/test_algo_depth_decoder.cpp tests/NoAllocTestHarness.cpp)
+    target_link_libraries(nosp_algo_depth_decoder_tests PRIVATE nosp_core)
+    add_test(NAME algo_depth_decoder COMMAND nosp_algo_depth_decoder_tests)
+endif()
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/tests/test_algo_depth.py")
+    add_test(NAME algo_depth_training
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe" -m pytest -q
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/tests/test_algo_depth.py")
+    set_tests_properties(algo_depth_training PROPERTIES TIMEOUT 300
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tools/training")
+endif()
+
 # partitioner-gradient-algorithm-depth pair-collection: records v2 loader (C++)
 # and the --pairs / --depth-audit / v1-identity pytest on the real binary.
 if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_records_v2_loader.cpp")
@@ -4840,6 +4894,25 @@ if(NOSP_BUILD_TESTS AND TARGET nosp_partitioner_gradient
                 "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe" -m pytest -q
                 "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/tests/test_gradient_pairs.py")
     set_tests_properties(gradient_pairs_pytest PROPERTIES TIMEOUT 600 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+endif()
+
+# playground-issue-idea-10 robustness audit: reproduction formula + bootstrap CI
+# determinism of tools/bench/gradient_level_robustness.py on a synthetic records file.
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/tests/test_gradient_level_robustness.py")
+    add_test(NAME gradient_level_robustness_py
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe" -m pytest -q
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/tests/test_gradient_level_robustness.py")
+    set_tests_properties(gradient_level_robustness_py PROPERTIES TIMEOUT 300
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench")
+endif()
+
+# onion-knn-prototype-solver outcome-similarity: symmetric rho >= 0.97 graph (CSR,
+# components, kept coverage) behind `nosp_knn_prototype condense --similarity-csv`.
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_outcome_similarity.cpp")
+    add_executable(nosp_outcome_similarity_tests tests/spatial/test_outcome_similarity.cpp)
+    target_link_libraries(nosp_outcome_similarity_tests PRIVATE nosp_core)
+    add_test(NAME outcome_similarity COMMAND nosp_outcome_similarity_tests)
 endif()
 
 # ablation-study-matrix: ray-grid / orientation / stabilizer arms (model-free; the
@@ -4936,6 +5009,14 @@ if(_nosp_swap_core_ready)
     endif()
 endif()
 # ---- end idea 26 ----
+
+# Playground idea 34 (directional-scene-buckets): all of its code lives under the
+# idea folder (namespace nosp::dsb, library dsb_core); this is the only edit
+# outside it (plan_directional_scene_buckets.md Stage 1, Item 1).
+option(NOSP_BUILD_PLAYGROUND_DSB "Build playground idea 34 (directional scene buckets)" ON)
+if(NOSP_BUILD_PLAYGROUND_DSB AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/34_directional_scene_buckets/cpp/CMakeLists.txt")
+    add_subdirectory(playground/34_directional_scene_buckets/cpp)
+endif()
 
 # =============================================================================
 # Additive example fragments (plan_example_step_player_framework.md,

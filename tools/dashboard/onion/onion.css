@@ -508,7 +508,8 @@ button.primary:hover {
   color: var(--text-strong);
 }
 
-#file-input {
+#file-input,
+#proto-input {
   display: none;
 }
 

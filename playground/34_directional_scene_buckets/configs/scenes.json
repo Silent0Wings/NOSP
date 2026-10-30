@@ -1,0 +1,294 @@
+{
+  "schema": "dsb-scenes-v1",
+  "triangleBudget": 262144,
+  "scenes": [
+    {
+      "id": "S01",
+      "split": "train",
+      "triangles": 4968,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 0,
+          "extent": 1.0
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "split": "train",
+      "triangles": 198720,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+          "instanceCount": 40,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 2002,
+          "extent": 10.0
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "split": "train",
+      "triangles": 196608,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c",
+          "instanceCount": 256,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 2003,
+          "extent": 10.0
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "split": "train",
+      "triangles": 184320,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d",
+          "instanceCount": 256,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 2004,
+          "extent": 10.0
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "split": "train",
+      "triangles": 98304,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+          "instanceCount": 512,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 2005,
+          "extent": 10.0
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "split": "train",
+      "triangles": 133120,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419",
+          "instanceCount": 512,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 2006,
+          "extent": 10.0
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "split": "train",
+      "triangles": 197664,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+          "instanceCount": 20,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 2007,
+          "extent": 10.0
+        },
+        {
+          "catalogName": "curved_torus",
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c",
+          "instanceCount": 128,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 2107,
+          "extent": 10.0
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "split": "held_out",
+      "triangles": 202520,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "dragon_res2",
+          "path": "external/3d/dragon_res2.obj.txt",
+          "sha256": "25bfb47864703c514cef37a5906af93e4c95e975c66ec6b2d6265f070702d7c8",
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 0,
+          "extent": 1.0
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "split": "held_out",
+      "triangles": 141312,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d",
+          "instanceCount": 128,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 9009,
+          "extent": 10.0
+        },
+        {
+          "catalogName": "high_depth_complexity",
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+          "instanceCount": 256,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 9109,
+          "extent": 10.0
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "split": "held_out",
+      "triangles": 158976,
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+          "instanceCount": 32,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 9010,
+          "extent": 10.0
+        }
+      ]
+    }
+  ]
+}

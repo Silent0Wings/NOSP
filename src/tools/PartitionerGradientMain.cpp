@@ -399,6 +399,7 @@ struct PairPlan {
             if (rung.collapsedIntoPrevious) continue;
             BucketSlotSpec spec{};
             spec.entrantId = ladder.entrantId;
+            spec.bucketSize = cfg.bucketSize; // the leaf size MeasureLadder measured with
             spec.maxDepth = (ladder.knob == DepthKnob::MaxDepth) ? rung.requested : 0;
             spec.label = std::string(EntrantName(ladder.entrantId));
             if (ladder.knob != DepthKnob::None) spec.label += "-d" + std::to_string(rung.requested);
