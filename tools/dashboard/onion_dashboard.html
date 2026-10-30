@@ -42,6 +42,13 @@
         Load Custom anchors.csv
       </label>
       <input type="file" id="file-input" accept=".csv">
+      <label class="dropzone-bar" for="proto-input" title="nosp_knn_prototype condense --prototypes-csv output">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        Load prototypes.csv
+      </label>
+      <input type="file" id="proto-input" accept=".csv">
+      <span class="pill" id="proto-status">No prototypes loaded</span>
+      <button id="btn-proto-cells" style="display:none" title="Show or hide the Voronoi cell colouring">Cells</button>
       <button id="theme-toggle" title="Switch theme">Light</button>
     </div>
   </header>
@@ -178,6 +185,7 @@
   <script src="onion/state.js"></script>
   <script src="onion/colors.js"></script>
   <script src="onion/scene3d.js"></script>
+  <script src="onion/prototypes.js"></script>
   <script src="onion/map2d.js"></script>
   <script src="onion/radar.js"></script>
   <script src="onion/csv_loader.js"></script>

@@ -113,6 +113,9 @@ struct OctreeState {
     std::vector<std::uint32_t> tested;  // per-id query generation stamp (dedupe)
     std::vector<Tree::NodeValue> stack; // explicit traversal stack, reserved in Build
     std::vector<std::size_t> unplaced;  // ids with NaN/inf coordinates, exact-tested every query
+    bool hasInverted = false;           // some box has min > max on an axis: the fully-inside
+                                        // shortcut needs per-axis containment, so it is off
+                                        // (monotone until the next Build; FrustumClassify.hpp)
     std::uint32_t gen = 0;              // current query generation (0 = no query yet)
     std::uint64_t serial = 0;           // process-unique build serial (QueryScratch::build)
 
@@ -163,6 +166,10 @@ void BuildOctree(detail::OctreeState& st, std::size_t maxDepth, std::size_t buck
     // stay in st.boxes for the exact test. Build may allocate freely.
     std::vector<::BoundingBox> placed;
     detail::SanitizeForPlacement(st.boxes, placed, st.unplaced);
+    st.hasInverted = false;
+    for (const ::BoundingBox& b : placed) {
+        if (b.min.x > b.max.x || b.min.y > b.max.y || b.min.z > b.max.z) st.hasInverted = true;
+    }
     std::vector<TreeBox> tboxes;
     tboxes.reserve(placed.size());
     float min0[3] = { 1.0e30f, 1.0e30f, 1.0e30f };
@@ -239,6 +246,10 @@ void OctreeIndex::Update(std::size_t id, const BoundingBox& bounds) {
         return;
     }
 
+    if (bounds.min.x > bounds.max.x || bounds.min.y > bounds.max.y || bounds.min.z > bounds.max.z) {
+        st.hasInverted = true;
+    }
+
     // Refit (documented in Name()): erase + re-place into the existing
     // structure + cascade MBR refit upward. May allocate (new node / pooled
     // segment) — permitted for Update (todo `update-semantics`).
@@ -283,7 +294,8 @@ void TraverseOctree(const detail::OctreeState::Tree& tree,
                     const std::vector<::BoundingBox>& boxes,
                     const std::vector<std::size_t>& unplaced, std::vector<std::uint32_t>& tested,
                     std::uint32_t& genCounter, Stack& stack, const Frustum& frustum,
-                    std::vector<std::size_t>& visibleOutput) {
+                    std::vector<std::size_t>& visibleOutput, bool hasInverted,
+                    bool legacy = false, nosp::math::FrustumQueryStats* stats = nullptr) {
     using Elem = typename Stack::value_type;
     // Fresh generation: stamps from older queries stop matching; wrapping
     // re-clears the stamp array with std::fill -- never an allocation.
@@ -291,6 +303,23 @@ void TraverseOctree(const detail::OctreeState::Tree& tree,
     if (gen == 0) {
         std::fill(tested.begin(), tested.end(), 0u);
         gen = ++genCounter;
+    }
+
+    nosp::math::FrustumProbe probe;
+    probe.frustum = &frustum;
+    probe.stats = stats;
+    probe.legacy = legacy;
+    probe.allowInside = !hasInverted;
+
+    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
+    // in any useful place: exact-test them first, on every query
+    // (PlacementBoxes.hpp). The stamp is what lets a fully-inside node emit
+    // its subtree untested: their tree proxy box is a finite point, their
+    // real box is not, and the stamp skips them there.
+    for (const std::size_t id : unplaced) {
+        if (tested[id] == gen) continue;
+        tested[id] = gen;
+        if (probe.Visible(boxes[id])) visibleOutput.push_back(id);
     }
 
     // Explicit-stack DFS (no recursion, no library traversal helper): push the
@@ -304,7 +333,44 @@ void TraverseOctree(const detail::OctreeState::Tree& tree,
         const OctNode node = ToNode(stack.back());
         stack.pop_back();
 
-        if (!frustum.Intersects(FromTreeBox(tree.GetNodeBox(node)))) {
+        // OrthoTree stores a node MBR as (min, size) and returns min + size, which
+        // can round 1 ulp BELOW the true max: widen by one ulp each way so the box
+        // stays a superset (an Inside verdict must hold for every entity below;
+        // an Outside verdict only gets more conservative).
+        BoundingBox nodeBox = FromTreeBox(tree.GetNodeBox(node));
+        nodeBox.min = { std::nextafter(nodeBox.min.x, -INFINITY), std::nextafter(nodeBox.min.y, -INFINITY),
+                        std::nextafter(nodeBox.min.z, -INFINITY) };
+        nodeBox.max = { std::nextafter(nodeBox.max.x, INFINITY), std::nextafter(nodeBox.max.y, INFINITY),
+                        std::nextafter(nodeBox.max.z, INFINITY) };
+        const nosp::math::FrustumClass cls = probe.Classify(nodeBox);
+        if (cls == nosp::math::FrustumClass::Outside) {
+            continue;
+        }
+
+        if (cls == nosp::math::FrustumClass::Inside) {
+            // The node box is the tight MBR of its subtree (file header), so
+            // every entity below sits inside it, and the node box is wholly
+            // inside the frustum: each passes Frustum::Intersects. Emit the
+            // whole subtree with no per-box test (FrustumClassify.hpp). Drain
+            // on the same stack above `base`: every node is pushed once, so
+            // the node-count reserve still bounds it.
+            if (stats != nullptr) ++stats->insideSubtrees;
+            const std::size_t base = stack.size();
+            stack.push_back(FromNode<Elem>(node));
+            while (stack.size() > base) {
+                const OctNode sub = ToNode(stack.back());
+                stack.pop_back();
+                for (const auto entity : tree.GetNodeEntities(sub)) {
+                    const std::size_t idx = static_cast<std::size_t>(entity);
+                    if (tested[idx] == gen) continue;
+                    tested[idx] = gen;
+                    visibleOutput.push_back(idx);
+                    if (stats != nullptr) ++stats->idsWithoutTest;
+                }
+                for (const auto& childId : tree.GetNodeChildren(sub)) {
+                    stack.push_back(FromNode<Elem>(tree.GetNodeValue(childId)));
+                }
+            }
             continue;
         }
 
@@ -315,20 +381,12 @@ void TraverseOctree(const detail::OctreeState::Tree& tree,
             }
             tested[idx] = gen;
             // Emit on the first exact test (unordered-query-production).
-            if (frustum.Intersects(boxes[idx])) visibleOutput.push_back(idx);
+            if (probe.Visible(boxes[idx])) visibleOutput.push_back(idx);
         }
 
         for (const auto& childId : tree.GetNodeChildren(node)) {
             stack.push_back(FromNode<Elem>(tree.GetNodeValue(childId)));
         }
-    }
-
-    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
-    // in any useful place: exact-test them on every query (PlacementBoxes.hpp).
-    for (const std::size_t id : unplaced) {
-        if (tested[id] == gen) continue;
-        tested[id] = gen;
-        if (frustum.Intersects(boxes[id])) visibleOutput.push_back(id);
     }
 }
 
@@ -343,7 +401,7 @@ void OctreeIndex::Query(const Frustum& frustum,
     }
     detail::OctreeState& st = *state_;
     TraverseOctree(st.tree, st.boxes, st.unplaced, st.tested, st.gen, st.stack, frustum,
-                   visibleOutput);
+                   visibleOutput, st.hasInverted);
 }
 
 void OctreeIndex::PrepareScratch(QueryScratch& scratch) const {
@@ -368,7 +426,8 @@ void OctreeIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visibl
     const detail::OctreeState& st = *state_;
     TraverseOctree(st.tree, st.boxes, st.unplaced, scratch.tested, scratch.gen, scratch.stack,
                    frustum,
-                   visibleOutput);
+                   visibleOutput, st.hasInverted, scratch.legacyFrustumTest,
+                   scratch.countTests ? &scratch.stats : nullptr);
 }
 
 std::size_t OctreeIndex::MemoryUsage() const {

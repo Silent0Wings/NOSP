@@ -266,7 +266,8 @@ namespace {
 /// `tested` and `genCounter` (thread-safe-scratch-and-wrap).
 void WalkGrid(const detail::UniformGridState& st, std::vector<std::uint32_t>& tested,
               std::uint32_t& genCounter, const Frustum& frustum,
-              std::vector<std::size_t>& visibleOutput) {
+              std::vector<std::size_t>& visibleOutput, bool legacy = false,
+              nosp::math::FrustumQueryStats* stats = nullptr) {
     // Fresh generation: stamps from older queries stop matching, which is the
     // dedupe gate (todo L416). Wrapping to 0 re-clears the stamp array --
     // std::fill, no allocation.
@@ -274,6 +275,22 @@ void WalkGrid(const detail::UniformGridState& st, std::vector<std::uint32_t>& te
     if (gen == 0) {
         std::fill(tested.begin(), tested.end(), 0u);
         gen = ++genCounter;
+    }
+
+    nosp::math::FrustumProbe probeQ;
+    probeQ.frustum = &frustum;
+    probeQ.stats = stats;
+    probeQ.legacy = legacy;
+
+    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
+    // in any useful place: exact-test them first, on every query
+    // (PlacementBoxes.hpp). Stamping them BEFORE the walk is what lets a
+    // fully-inside cell emit its ids untested: their grid proxy box is a
+    // finite point, their real box is not, and the stamp skips them there.
+    for (const std::size_t id : st.unplaced) {
+        if (tested[id] == gen) continue;
+        tested[id] = gen;
+        if (probeQ.Visible(st.boxes[id])) visibleOutput.push_back(id);
     }
 
     const auto& config = st.grid.config();
@@ -296,7 +313,23 @@ void WalkGrid(const detail::UniformGridState& st, std::vector<std::uint32_t>& te
         probe.max.x += st.maxHalf[0] + config.cell_size[0];
         probe.max.y += st.maxHalf[1] + config.cell_size[1];
         probe.max.z += st.maxHalf[2] + config.cell_size[2];
-        if (!frustum.Intersects(probe)) {
+        const nosp::math::FrustumClass cls = probeQ.Classify(probe);
+        if (cls == nosp::math::FrustumClass::Outside) {
+            continue;
+        }
+
+        if (cls == nosp::math::FrustumClass::Inside) {
+            // The padded probe contains every box bucketed in this cell (the
+            // parity proof above), and the probe is wholly inside the
+            // frustum, so each box here passes Frustum::Intersects: emit the
+            // ids with no per-box test (FrustumClassify.hpp, exactness note).
+            if (stats != nullptr) ++stats->insideSubtrees;
+            for (const std::size_t id : entry.second) {
+                if (tested[id] == gen) continue;
+                tested[id] = gen;
+                visibleOutput.push_back(id);
+                if (stats != nullptr) ++stats->idsWithoutTest;
+            }
             continue;
         }
 
@@ -308,16 +341,8 @@ void WalkGrid(const detail::UniformGridState& st, std::vector<std::uint32_t>& te
             // Emit on the FIRST exact test (unordered-query-production): the
             // stamp makes each id's test happen once, so the output is the
             // oracle SET with no O(N) sweep; its order follows the cell walk.
-            if (frustum.Intersects(st.boxes[id])) visibleOutput.push_back(id);
+            if (probeQ.Visible(st.boxes[id])) visibleOutput.push_back(id);
         }
-    }
-
-    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
-    // in any useful place: exact-test them on every query (PlacementBoxes.hpp).
-    for (const std::size_t id : st.unplaced) {
-        if (tested[id] == gen) continue;
-        tested[id] = gen;
-        if (frustum.Intersects(st.boxes[id])) visibleOutput.push_back(id);
     }
 }
 
@@ -353,7 +378,8 @@ void UniformGridIndex::Query(const Frustum& frustum, std::vector<std::size_t>& v
         scratch.tested.size() != state_->boxes.size()) {
         return; // unprepared, or prepared for another build: no stale read
     }
-    WalkGrid(*state_, scratch.tested, scratch.gen, frustum, visibleOutput);
+    WalkGrid(*state_, scratch.tested, scratch.gen, frustum, visibleOutput,
+             scratch.legacyFrustumTest, scratch.countTests ? &scratch.stats : nullptr);
 }
 
 std::size_t UniformGridIndex::MemoryUsage() const {

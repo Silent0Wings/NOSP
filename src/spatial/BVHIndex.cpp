@@ -158,6 +158,9 @@ struct BvhState {
     std::vector<std::uint32_t> tested;  // per-id query generation stamp (dedupe)
     std::vector<NodeT::Index> stack;    // explicit traversal stack, reserved in Build
     std::vector<std::size_t> unplaced;  // ids with NaN/inf coordinates, exact-tested every query
+    bool hasInverted = false;           // some box has min > max on an axis: the fully-inside
+                                        // shortcut needs per-axis containment, so it is off
+                                        // (recomputed on every build; FrustumClassify.hpp)
     std::uint32_t gen = 0;              // current query generation (0 = no query yet)
     std::uint64_t serial = 0;           // process-unique build serial (QueryScratch::build);
                                         // a heap address can be reused, a serial cannot
@@ -197,6 +200,10 @@ void BuildBvhTree(detail::BvhState& st, std::size_t bucketSize, std::size_t binC
     // the exact test (PlacementBoxes.hpp).
     std::vector<::BoundingBox> placed;
     detail::SanitizeForPlacement(st.boxes, placed, st.unplaced);
+    st.hasInverted = false;
+    for (const ::BoundingBox& b : placed) {
+        if (b.min.x > b.max.x || b.min.y > b.max.y || b.min.z > b.max.z) st.hasInverted = true;
+    }
     std::vector<BBoxT> bboxes;
     std::vector<VecT> centers;
     bboxes.reserve(placed.size());
@@ -292,7 +299,9 @@ template <class Stack>
 void TraverseBvh(const BvhT& bvh, const std::vector<::BoundingBox>& boxes,
                  const std::vector<std::size_t>& unplaced,
                  std::vector<std::uint32_t>& tested, std::uint32_t& genCounter, Stack& stack,
-                 const Frustum& frustum, std::vector<std::size_t>& visibleOutput) {
+                 const Frustum& frustum, std::vector<std::size_t>& visibleOutput,
+                 bool hasInverted, bool legacy = false,
+                 nosp::math::FrustumQueryStats* stats = nullptr) {
     using Elem = typename Stack::value_type;
     // Fresh generation: stamps from older queries stop matching; wrapping
     // re-clears the stamp array with std::fill -- never an allocation.
@@ -302,27 +311,71 @@ void TraverseBvh(const BvhT& bvh, const std::vector<::BoundingBox>& boxes,
         gen = ++genCounter;
     }
 
-    // Iterative (explicit-stack) frustum-vs-node visitor, plan L418: an inner
-    // node is accepted only when the shared p-vertex test accepts its child's
-    // box -- child boxes are unions of the real primitive boxes, so a rejected
-    // child cannot contain a visible id. Leaves exact-test their primitives.
+    nosp::math::FrustumProbe probe;
+    probe.frustum = &frustum;
+    probe.stats = stats;
+    probe.legacy = legacy;
+    probe.allowInside = !hasInverted;
+
+    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
+    // in any useful place: exact-test them first, on every query
+    // (PlacementBoxes.hpp). The stamp is what lets a fully-inside subtree
+    // emit its ids untested: their tree proxy box is a finite point, their
+    // real box is not, and the stamp skips them there.
+    for (const std::size_t id : unplaced) {
+        if (tested[id] == gen) continue;
+        tested[id] = gen;
+        if (probe.Visible(boxes[id])) visibleOutput.push_back(id);
+    }
+
+    // Iterative (explicit-stack) frustum-vs-node visitor, plan L418: a node is
+    // entered only when the shared p-vertex test accepts its box -- boxes are
+    // unions of the real primitive boxes, so a rejected node cannot contain a
+    // visible id. A node wholly inside the frustum (Inside) emits its whole
+    // subtree with no per-box test; leaves otherwise exact-test their
+    // primitives. Both the plane-coherent order and the Inside shortcut leave
+    // the visible SET unchanged (FrustumClassify.hpp).
     stack.clear();
+    const auto enter = [&](const NodeT& n) {
+        const nosp::math::FrustumClass cls = probe.Classify(FromBvhBox(n.get_bbox()));
+        if (cls == nosp::math::FrustumClass::Outside) return;
+        if (cls == nosp::math::FrustumClass::Intersecting) {
+            stack.push_back(FromIndex<Elem>(n.index));
+            return;
+        }
+        if (stats != nullptr) ++stats->insideSubtrees;
+        // Drain the subtree on the same stack above `base`: each node is
+        // pushed once, so the node-count reserve still bounds it.
+        const std::size_t base = stack.size();
+        stack.push_back(FromIndex<Elem>(n.index));
+        while (stack.size() > base) {
+            const NodeT::Index sub = ToIndex(stack.back());
+            stack.pop_back();
+            if (sub.prim_count() == 0) {
+                stack.push_back(FromIndex<Elem>(bvh.nodes[sub.first_id()].index));
+                stack.push_back(FromIndex<Elem>(bvh.nodes[sub.first_id() + 1].index));
+                continue;
+            }
+            const std::size_t f = sub.first_id();
+            for (std::size_t k = f; k < f + sub.prim_count(); ++k) {
+                const std::size_t id = bvh.prim_ids[k];
+                if (tested[id] == gen) continue;
+                tested[id] = gen;
+                visibleOutput.push_back(id);
+                if (stats != nullptr) ++stats->idsWithoutTest;
+            }
+        }
+    };
     if (!bvh.nodes.empty()) {
-        stack.push_back(FromIndex<Elem>(bvh.nodes[0].index));
+        enter(bvh.nodes[0]);
     }
     while (!stack.empty()) {
         const NodeT::Index index = ToIndex(stack.back());
         stack.pop_back();
 
         if (index.prim_count() == 0) { // inner node: two children at first_id
-            const NodeT& left = bvh.nodes[index.first_id()];
-            const NodeT& right = bvh.nodes[index.first_id() + 1];
-            if (frustum.Intersects(FromBvhBox(left.get_bbox()))) {
-                stack.push_back(FromIndex<Elem>(left.index));
-            }
-            if (frustum.Intersects(FromBvhBox(right.get_bbox()))) {
-                stack.push_back(FromIndex<Elem>(right.index));
-            }
+            enter(bvh.nodes[index.first_id()]);
+            enter(bvh.nodes[index.first_id() + 1]);
             continue;
         }
 
@@ -335,16 +388,8 @@ void TraverseBvh(const BvhT& bvh, const std::vector<::BoundingBox>& boxes,
             }
             tested[id] = gen;
             // Emit on the first exact test (unordered-query-production).
-            if (frustum.Intersects(boxes[id])) visibleOutput.push_back(id);
+            if (probe.Visible(boxes[id])) visibleOutput.push_back(id);
         }
-    }
-
-    // Unplaceable boxes (NaN / infinite coordinates) are not in the structure
-    // in any useful place: exact-test them on every query (PlacementBoxes.hpp).
-    for (const std::size_t id : unplaced) {
-        if (tested[id] == gen) continue;
-        tested[id] = gen;
-        if (frustum.Intersects(boxes[id])) visibleOutput.push_back(id);
     }
 }
 
@@ -359,7 +404,7 @@ void BVHIndex::Query(const Frustum& frustum,
     }
     detail::BvhState& st = *state_;
     TraverseBvh(st.bvh, st.boxes, st.unplaced, st.tested, st.gen, st.stack, frustum,
-                visibleOutput);
+                visibleOutput, st.hasInverted);
 }
 
 void BVHIndex::PrepareScratch(QueryScratch& scratch) const {
@@ -383,7 +428,8 @@ void BVHIndex::Query(const Frustum& frustum, std::vector<std::size_t>& visibleOu
     }
     const detail::BvhState& st = *state_;
     TraverseBvh(st.bvh, st.boxes, st.unplaced, scratch.tested, scratch.gen, scratch.stack, frustum,
-                visibleOutput);
+                visibleOutput, st.hasInverted, scratch.legacyFrustumTest,
+                scratch.countTests ? &scratch.stats : nullptr);
 }
 
 std::size_t BVHIndex::MemoryUsage() const {

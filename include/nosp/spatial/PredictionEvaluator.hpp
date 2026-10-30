@@ -8,8 +8,8 @@
 //  * Input: predictions CSV v1 (five fingerprint comment lines, then rows);
 //    ROOT mode rows `viewId,familyId,p0,p1,p2,p3` in the family's own
 //    parameter layout, turned into a plane by ISplitFamily::PlaneFromParams
-//    (grid identity tested for every family). TREE and SIDE_BUDGET modes are
-//    reported as unavailable (their builders are not compiled in yet).
+//    (grid identity tested for every family). TREE mode: EvaluateTreePredictions;
+//    SIDE_BUDGET mode: EvaluateSideBudgetPredictions (SideBudgetEvaluator.cpp).
 //  * Poses are regenerated from the labels' provenance; per view the SAH
 //    baseline is rebuilt and must match the stored sahCost (relative
 //    tolerance), else the run is refused naming the view.
@@ -58,6 +58,16 @@ struct TreePrediction {
     std::array<float, 4> params{};
 };
 
+/// One side_budget row `viewId,dNear,dFar` (integers 0..kSideBudgetMax): the
+/// number of greedy view-optimal plane levels below the root on the camera-near
+/// and the camera-far root child (HierarchicalLabelerConfig::nearDepth/farDepth).
+struct SideBudgetPrediction {
+    std::uint32_t viewId = 0;
+    std::uint32_t dNear = 0;
+    std::uint32_t dFar = 0;
+};
+inline constexpr std::uint32_t kSideBudgetMax = 3;
+
 /// A parsed predictions CSV v1.
 struct PredictionsCsv {
     PredictionMode mode = PredictionMode::Root;
@@ -66,6 +76,7 @@ struct PredictionsCsv {
     std::string modelSha256;
     std::vector<RootPrediction> rows;     ///< root mode
     std::vector<TreePrediction> treeRows; ///< tree mode
+    std::vector<SideBudgetPrediction> sideRows; ///< side_budget mode
 };
 
 // --- Tree mode (multi-level-mixed-family-labels) ------------------------------
@@ -179,6 +190,25 @@ enum class PredEvalStatus : std::uint8_t { Ok, IoError, ParityRefused, ModeUnava
                                                      const PredictionsCsv& csv, const PredEvalOptions& opts,
                                                      std::vector<ViewScore>& perView, PredEvalReport& report,
                                                      std::string& err);
+
+/// Score side_budget predictions against `labels` (.nospds + provenance: poses,
+/// rays, SAH parity). Per view and per budget pair (dNear, dFar) the structure is
+/// REBUILT, never looked up: the greedy view-optimal labeler is run with those
+/// per-side budgets on the view's own rays, its root plane and labelled planes
+/// force the tree through SidedSplitBuilder::BuildWithSplitSided, and the tree is
+/// traced with the labels' cost (ct/ci, ray grid, ViewpointMetricProfiler).
+/// C_pred = that cost for the predicted pair; C_opt = the minimum of the same
+/// measured cost over all 16 pairs in {0..3}^2 (the best budget); C_SAH = the
+/// stored sahCost (parity-checked). A pair with no root plane / a degenerate root
+/// is scored as the SAH fallback and flagged `degenerate`. Views without a row
+/// are skipped; a duplicate view, a view outside the labels or a budget above 3
+/// is an error (IoError). Needs mode=side_budget.
+[[nodiscard]] PredEvalStatus EvaluateSideBudgetPredictions(const std::filesystem::path& labels,
+                                                           std::span<const Triangle> tris,
+                                                           const PredictionsCsv& csv,
+                                                           const PredEvalOptions& opts,
+                                                           std::vector<ViewScore>& perView,
+                                                           PredEvalReport& report, std::string& err);
 
 [[nodiscard]] std::string PredEvalJson(const PredEvalReport& r);
 [[nodiscard]] std::string PredEvalMarkdown(const PredEvalReport& r, const std::string& splitName);

@@ -17,6 +17,7 @@
 // IDENTICAL Frustum objects in every test — the parity comparisons are only
 // meaningful if the oracle and the backends see byte-equal inputs.
 
+#include "nosp/math/FrustumClassify.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
 #include "../NoAllocTestHarness.hpp"
 
@@ -1053,6 +1054,220 @@ void TestHostileBoxes() {
                 nanSeen, infSeen);
 }
 
+// ---------------------------------------------------------------------------
+// T11 — plane coherency + fully-inside shortcut (robust-frustum-coherency,
+// speed half). The default Query path tests the last rejecting plane first and
+// emits a fully-inside node / cell without per-box tests; the legacy path
+// (QueryScratch::legacyFrustumTest) is the old per-box Frustum::Intersects.
+// Asserts, with COUNTERS (never wall-clock): (a) set parity vs the oracle on
+// 4 scenes x kFrusta frusta for both paths and the plain Query, (b) strictly
+// fewer exact box tests on a wide frustum, never more overall, (c) parity on
+// hostile scenes (NaN / infinite / inverted boxes, infinite far plane).
+// ---------------------------------------------------------------------------
+struct ShortcutBackend {
+    const char* name;
+    const nosp::spatial::SpatialIndex* index;
+    void (*prepare)(const nosp::spatial::SpatialIndex&, nosp::spatial::QueryScratch&);
+    void (*query)(const nosp::spatial::SpatialIndex&, const Frustum&,
+                  std::vector<std::size_t>&, nosp::spatial::QueryScratch&);
+};
+
+template <class Index>
+ShortcutBackend MakeShortcutBackend(const char* name, const Index& index) {
+    return ShortcutBackend{
+        name, &index,
+        [](const nosp::spatial::SpatialIndex& i, nosp::spatial::QueryScratch& s) {
+            static_cast<const Index&>(i).PrepareScratch(s);
+        },
+        [](const nosp::spatial::SpatialIndex& i, const Frustum& f,
+           std::vector<std::size_t>& o, nosp::spatial::QueryScratch& s) {
+            static_cast<const Index&>(i).Query(f, o, s);
+        } };
+}
+
+struct ShortcutTotals {
+    nosp::math::FrustumQueryStats coherent;
+    nosp::math::FrustumQueryStats legacy;
+    int mismatches = 0;
+};
+
+ShortcutTotals RunShortcutSweep(const ShortcutBackend& be, BruteForceIndex& brute,
+                                const std::vector<Frustum>& frusta) {
+    ShortcutTotals t;
+    nosp::spatial::QueryScratch fresh;
+    nosp::spatial::QueryScratch old;
+    be.prepare(*be.index, fresh);
+    be.prepare(*be.index, old);
+    fresh.countTests = true;
+    old.countTests = true;
+    old.legacyFrustumTest = true;
+    std::vector<std::size_t> oracle;
+    std::vector<std::size_t> a;
+    std::vector<std::size_t> b;
+    std::vector<std::size_t> plain;
+    for (const Frustum& fr : frusta) {
+        brute.Query(fr, oracle);
+        std::sort(oracle.begin(), oracle.end());
+        be.query(*be.index, fr, a, fresh);
+        be.query(*be.index, fr, b, old);
+        be.index->Query(fr, plain);
+        std::sort(a.begin(), a.end());
+        std::sort(b.begin(), b.end());
+        std::sort(plain.begin(), plain.end());
+        if (a != oracle || b != oracle || plain != oracle) ++t.mismatches;
+        // no id may be emitted twice (the stamp dedupe covers the shortcut too)
+        if (std::adjacent_find(a.begin(), a.end()) != a.end()) ++t.mismatches;
+    }
+    t.coherent = fresh.stats;
+    t.legacy = old.stats;
+    return t;
+}
+
+unsigned long long U64(std::uint64_t v) { return static_cast<unsigned long long>(v); }
+
+// T11b: OrthoTree returns a node box as min + size, which can round 1 ulp below the
+// true max (audit 2026-10-30). Box B sits exactly on that max, just outside a plane
+// placed between the rounded and the true max: BruteForce rejects B, so an Inside
+// verdict on the unwidened root would emit it untested.
+void TestOctreeNodeBoxUlp() {
+    std::vector<BoundingBox> boxes = {
+        BoundingBox{ Vector3{ -0.93122256f, -1.0f, -1.0f }, Vector3{ -0.5f, 1.0f, 1.0f } },
+        BoundingBox{ Vector3{ 255.58395f, 0.0f, 0.0f }, Vector3{ 255.58395f, 0.0f, 0.0f } },
+    };
+    Frustum f{};
+    f.planes[0].normal = { -1.0f, 0.0f, 0.0f };
+    f.planes[0].distance = 255.58394f;
+    const Vector3 others[5] = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
+    for (int i = 0; i < 5; ++i) {
+        f.planes[i + 1].normal = others[i];
+        f.planes[i + 1].distance = 1.0e6f;
+    }
+    CHECK(!f.Intersects(boxes[1]));
+    Bundle b;
+    BuildAll(b, boxes);
+    const ShortcutBackend octree = MakeShortcutBackend("octree", b.octree);
+    const std::vector<Frustum> frusta = { f };
+    const ShortcutTotals t = RunShortcutSweep(octree, b.brute, frusta);
+    CHECK(t.mismatches == 0);
+}
+
+void TestFrustumShortcut() {
+    std::vector<Scene> scenes = MakeScenes();
+    scenes.resize(4); // uniform-1k, clustered-1k, grid-2k, degenerate-10
+    for (std::size_t si = 0; si < scenes.size(); ++si) {
+        Scene& sc = scenes[si];
+        const std::vector<Frustum> frusta = MakeOrbitFrusta(
+            SceneBox(sc.boxes), 31337u + static_cast<unsigned>(si), kFrusta, FrustumShape::kMixed);
+        Bundle b;
+        BuildAll(b, sc.boxes);
+        const ShortcutBackend backends[3] = { MakeShortcutBackend("grid", b.grid),
+                                              MakeShortcutBackend("octree", b.octree),
+                                              MakeShortcutBackend("bvh", b.bvh) };
+        for (const ShortcutBackend& be : backends) {
+            const ShortcutTotals t = RunShortcutSweep(be, b.brute, frusta);
+            CHECK(t.mismatches == 0);
+            CHECK(t.coherent.boxTests <= t.legacy.boxTests);
+            std::printf("shortcut[%s/%s]: %d frusta, %d mismatches | box tests %llu (legacy %llu), "
+                        "node tests %llu (legacy %llu), plane evals %llu (legacy %llu), "
+                        "inside subtrees %llu, ids without a test %llu\n",
+                        sc.name, be.name, kFrusta, t.mismatches,
+                        U64(t.coherent.boxTests), U64(t.legacy.boxTests),
+                        U64(t.coherent.nodeTests), U64(t.legacy.nodeTests),
+                        U64(t.coherent.planeTests), U64(t.legacy.planeTests),
+                        U64(t.coherent.insideSubtrees), U64(t.coherent.idsWithoutTest));
+        }
+    }
+
+    // Wide frustum on a 4000-box scene: it contains the whole scene (fovy 80
+    // from 3x the scene extent), so the shortcut must remove exact tests.
+    {
+        const std::vector<BoundingBox> boxes = MakeUniformScene(5150u, 4000);
+        const std::vector<Frustum> all =
+            MakeOrbitFrusta(SceneBox(boxes), 777u, 8, FrustumShape::kMixed);
+        const std::vector<Frustum> wide = { all[4] }; // i%5==4 -> 80 deg, i%4==0 -> near/far wrap the scene
+        Bundle b;
+        BuildAll(b, boxes);
+        const ShortcutBackend backends[3] = { MakeShortcutBackend("grid", b.grid),
+                                              MakeShortcutBackend("octree", b.octree),
+                                              MakeShortcutBackend("bvh", b.bvh) };
+        for (const ShortcutBackend& be : backends) {
+            const ShortcutTotals t = RunShortcutSweep(be, b.brute, wide);
+            CHECK(t.mismatches == 0);
+            CHECK(t.coherent.boxTests < t.legacy.boxTests);
+            CHECK(t.coherent.idsWithoutTest > 0);
+            CHECK(t.coherent.insideSubtrees > 0);
+            CHECK(t.legacy.insideSubtrees == 0);
+            std::printf("shortcut-wide[%s]: box tests %llu vs legacy %llu (node tests %llu vs %llu), "
+                        "ids emitted without a test %llu of %zu\n",
+                        be.name, U64(t.coherent.boxTests), U64(t.legacy.boxTests),
+                        U64(t.coherent.nodeTests), U64(t.legacy.nodeTests),
+                        U64(t.coherent.idsWithoutTest), boxes.size());
+        }
+    }
+
+    // Hostile scenes through the new path: NaN, infinite and inverted boxes,
+    // half the frusta with an infinite far plane (T10 covers the plain Query).
+    {
+        const float qnan = std::numeric_limits<float>::quiet_NaN();
+        const float inf = std::numeric_limits<float>::infinity();
+        const std::vector<BoundingBox> clean = MakeUniformScene(7171u, 800);
+        std::vector<Frustum> frusta =
+            MakeOrbitFrusta(SceneBox(clean), 4545u, 64, FrustumShape::kMixed);
+        const std::size_t finiteCount = frusta.size();
+        for (std::size_t i = 0; i < finiteCount; ++i) {
+            Frustum f = frusta[i];
+            f.planes[5].distance = inf;
+            frusta.push_back(f);
+        }
+        for (int kind = 0; kind < 4; ++kind) {
+            std::vector<BoundingBox> boxes = clean;
+            if (kind == 0) {
+                boxes[20].min = { qnan, qnan, qnan };
+                boxes[20].max = { qnan, qnan, qnan };
+            }
+            if (kind == 1) boxes[40].max.x = inf;
+            if (kind == 2) std::swap(boxes[30].min, boxes[30].max);
+            if (kind == 3) boxes[10].min.x = qnan;
+            Bundle b;
+            BuildAll(b, boxes);
+            const ShortcutBackend backends[3] = { MakeShortcutBackend("grid", b.grid),
+                                                  MakeShortcutBackend("octree", b.octree),
+                                                  MakeShortcutBackend("bvh", b.bvh) };
+            for (const ShortcutBackend& be : backends) {
+                const ShortcutTotals t = RunShortcutSweep(be, b.brute, frusta);
+                CHECK(t.mismatches == 0);
+                std::printf("shortcut-hostile[kind %d/%s]: %d mismatches over %zu frusta "
+                            "(inside subtrees %llu)\n",
+                            kind, be.name, t.mismatches, frusta.size(),
+                            U64(t.coherent.insideSubtrees));
+            }
+        }
+    }
+
+    // An Update that makes a box inverted switches the shortcut off for that
+    // build; parity must hold across it on every backend.
+    {
+        const std::vector<BoundingBox> clean = MakeUniformScene(8181u, 600);
+        const std::vector<Frustum> frusta =
+            MakeOrbitFrusta(SceneBox(clean), 99u, 64, FrustumShape::kMixed);
+        Bundle b;
+        BuildAll(b, clean);
+        BoundingBox flipped = clean[7];
+        std::swap(flipped.min, flipped.max);
+        for (int i = 0; i < kBackendCount; ++i) b.backends[i]->Update(7, flipped);
+        const ShortcutBackend backends[3] = { MakeShortcutBackend("grid", b.grid),
+                                              MakeShortcutBackend("octree", b.octree),
+                                              MakeShortcutBackend("bvh", b.bvh) };
+        int mism = 0;
+        for (const ShortcutBackend& be : backends) {
+            mism += RunShortcutSweep(be, b.brute, frusta).mismatches;
+        }
+        CHECK(mism == 0);
+        std::printf("shortcut-update-inverted: %d mismatches on grid/octree/bvh after Update(7, inverted)\n",
+                    mism);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1069,6 +1284,8 @@ int main() {
     TestStampWrap();          // T8
     TestConcurrentScratch();  // T9
     TestHostileBoxes();       // T10
+    TestFrustumShortcut();    // T11
+    TestOctreeNodeBoxUlp();   // T11b
 
     std::printf("Checks: %d, Failures: %d\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

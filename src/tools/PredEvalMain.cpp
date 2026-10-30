@@ -6,6 +6,10 @@
 //                  [--mesh OBJ] [--required-eta 0.85] [--min-headroom-pct 1.0]
 //                  [--split-name S] [--allow-unbound-forensics] [--hier PATH.hier]
 //
+// Side-budget mode (CSV `# mode=side_budget`, rows viewId,dNear,dFar) needs nothing
+// extra: each (dNear, dFar) structure is rebuilt (labeler per-side budgets ->
+// SidedSplitBuilder) and the oracle is the best of the 16 pairs, measured alike.
+//
 // Tree mode (CSV `# mode=tree`) also needs --hier: the .hier label trees of the
 // same views (nosp_hier_datagen); C_opt is then the label tree's whole-tree cost.
 //
@@ -113,6 +117,8 @@ int main(int argc, char** argv) {
     }
     const auto status = csv.mode == nosp::spatial::PredictionMode::Tree
         ? nosp::spatial::EvaluateTreePredictions(labels, hierPath, mesh.mesh.triangles, csv, opts, per, report, err)
+        : csv.mode == nosp::spatial::PredictionMode::SideBudget
+        ? nosp::spatial::EvaluateSideBudgetPredictions(labels, mesh.mesh.triangles, csv, opts, per, report, err)
         : nosp::spatial::EvaluateRootPredictions(labels, mesh.mesh.triangles, csv, opts, per, report, err);
     if (status != nosp::spatial::PredEvalStatus::Ok) {
         std::fprintf(stderr, "nosp_pred_eval: %s\n", err.c_str());

@@ -11,7 +11,7 @@
 //
 //   condense --dataset P.nospds --split S.csv --k K [--eps-flat 0.005] [--retention 0.97]
 //            [--order-seed 0] [--mesh OBJ] --out M.nospknn [--report R.json]
-//            [--prototypes-csv C.csv]
+//            [--prototypes-csv C.csv] [--similarity-csv S.csv]
 //     Anchors = train fold, ascending record id. CondenseOutcome (k, rhoMin = retention,
 //     epsilonFlat, orderSeed); the lossless invariant is re-checked with the unserved anchors
 //     exempt (false -> exit 1). Prototype label = CostVectorWinner. Saved with OPEN hit thresholds.
@@ -20,6 +20,12 @@
 //     invariant_ok, k, order_seed, epsilon_flat, retention, distinct_winners_train,
 //     distinct_bins_kept, seconds.
 //     Prototypes CSV: proto,record_id,bin,axis,offset_index,ux,uy,uz,log_r,unremovable
+//     --similarity-csv: the outcome-space similarity graph over the train anchors (OutcomeSimilarity.hpp,
+//     S(a,b) = rho(plane_b @ pose_a) >= retention AND rho(plane_a @ pose_b) >= retention, rho =
+//     EffectiveRetention; O(n^2)). One row per anchor: anchor,record_id,degree,component,component_size,
+//     neighbours (anchor indices, space separated). With --report, adds sim_edges, sim_components,
+//     sim_largest_component, sim_isolated, sim_min_degree, sim_max_degree, sim_mean_degree,
+//     sim_kept_covered (anchors that are kept or have a kept similar neighbour).
 //
 //   signals  --model M.nospknn --dataset P.nospds --split S.csv --fold calib|test
 //            [--mesh OBJ] --out signals.csv
@@ -68,6 +74,7 @@
 #include "nosp/spatial/MeshSplitter.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 #include "nosp/spatial/OutcomeCondenser.hpp"
+#include "nosp/spatial/OutcomeSimilarity.hpp"
 #include "nosp/spatial/PlaneBinCodec.hpp"
 #include "nosp/spatial/PlaneRetentionProbe.hpp"
 #include "nosp/spatial/SplitFamily.hpp"
@@ -134,7 +141,7 @@ void PrintUsage(std::FILE* f) {
         "usage:\n"
         "  nosp_knn_prototype condense --dataset P.nospds --split S.csv --k K [--eps-flat 0.005]\n"
         "      [--retention 0.97] [--order-seed 0] [--mesh OBJ] --out M.nospknn [--report R.json]\n"
-        "      [--prototypes-csv C.csv]\n"
+        "      [--prototypes-csv C.csv] [--similarity-csv S.csv]\n"
         "  nosp_knn_prototype signals --model M.nospknn --dataset P.nospds --split S.csv\n"
         "      --fold calib|test [--mesh OBJ] --out signals.csv\n"
         "  nosp_knn_prototype heldout --model M.nospknn --dataset P.nospds --split S.csv\n"
@@ -644,7 +651,7 @@ int RunCondense(int argc, char** argv) {
     std::string err;
     if (!ParseFlags(argc, argv,
                     { "dataset", "split", "k", "eps-flat", "retention", "order-seed", "mesh", "out", "report",
-                      "prototypes-csv" },
+                      "prototypes-csv", "similarity-csv" },
                     flags, err) ||
         !RequireFlags(flags, { "dataset", "split", "k", "out" }, err)) {
         return UsageFail(err);
@@ -783,6 +790,37 @@ int RunCondense(int argc, char** argv) {
         if (!csv) return Fail("cannot write prototypes CSV");
     }
 
+    // Outcome-space similarity graph (explicit, separate from the condenser's k-NN vote test).
+    // rho(a, b) = retention of anchor b's winner at anchor a's pose; tabulated per (anchor, plane)
+    // once so the O(n^2) pair loop is a table lookup.
+    const bool wantSimilarity = flags.find("similarity-csv") != flags.end();
+    SimilarityStats simStats{};
+    std::size_t simCovered = 0;
+    if (wantSimilarity) {
+        const std::uint32_t kCand = neural::kKnnGateCandidates;
+        std::vector<float> rhoTable(nTrain * kCand);
+        for (std::size_t a = 0; a < nTrain; ++a) {
+            for (std::uint32_t c = 0; c < kCand; ++c) {
+                rhoTable[a * kCand + c] =
+                    neural::EffectiveRetention(train.costs[a], train.sah[a], static_cast<std::uint16_t>(c), eps, ret);
+            }
+        }
+        std::vector<std::uint8_t> hasPlane(nTrain, 0);
+        for (std::size_t a = 0; a < nTrain; ++a) hasPlane[a] = winners[a] < kCand ? 1 : 0;
+        const OutcomeSimilarityGraph graph = BuildOutcomeSimilarity(
+            static_cast<std::uint32_t>(nTrain),
+            [&](std::uint32_t a, std::uint32_t b) { return rhoTable[static_cast<std::size_t>(a) * kCand + winners[b]]; },
+            ret, hasPlane);
+        const SimilarityComponents comps = ConnectedComponents(graph);
+        simStats = ComputeSimilarityStats(graph, comps);
+        for (const std::uint8_t c : CoveredByKept(graph, res.kept)) simCovered += c;
+        std::ofstream simCsv;
+        if (!OpenOutput(GetFlag(flags, "similarity-csv"), simCsv, err)) return Fail(err);
+        WriteSimilarityCsv(simCsv, graph, comps, train.recordIds);
+        simCsv.flush();
+        if (!simCsv) return Fail("cannot write similarity CSV");
+    }
+
     if (flags.find("report") != flags.end()) {
         nlohmann::json j;
         j["n_train"] = nTrain;
@@ -799,6 +837,16 @@ int RunCondense(int argc, char** argv) {
         j["distinct_winners_train"] = distinctTrain;
         j["distinct_bins_kept"] = distinctKept;
         j["seconds"] = seconds;
+        if (wantSimilarity) {
+            j["sim_edges"] = simStats.edges;
+            j["sim_components"] = simStats.components;
+            j["sim_largest_component"] = simStats.largestComponent;
+            j["sim_isolated"] = simStats.isolated;
+            j["sim_min_degree"] = simStats.minDegree;
+            j["sim_max_degree"] = simStats.maxDegree;
+            j["sim_mean_degree"] = simStats.meanDegree;
+            j["sim_kept_covered"] = simCovered;
+        }
         std::string reportErr;
         if (!WriteJsonFile(GetFlag(flags, "report"), j, reportErr)) return Fail(reportErr);
     }
