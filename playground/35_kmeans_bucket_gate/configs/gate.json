@@ -1,0 +1,26 @@
+{
+  "schema": "kbg-gate-config-v1",
+  "kmeans": { "restarts": 8, "max_iterations": 100, "seed": 35 },
+  "labels": { "min_rows": 12, "min_bases": 2 },
+  "constraint": { "pooled_regret_max": 0.0075, "worst_fold_regret_max": 0.01 },
+  "grid": {
+    "full": {
+      "k": [4, 8, 12, 16, 24, 32],
+      "static_gain_max": [0.005, 0.01, 0.02],
+      "param_regret_max": [0.005, 0.01, 0.02],
+      "radius_quantile": [0.90, 0.95, 1.00]
+    },
+    "quick": {
+      "k": [2, 4],
+      "static_gain_max": [0.01],
+      "param_regret_max": [0.01],
+      "radius_quantile": [0.95]
+    },
+    "control": {
+      "k": [1],
+      "static_gain_max": [0.005, 0.01, 0.02],
+      "param_regret_max": [0.005, 0.01, 0.02],
+      "radius_quantile": [0.90, 0.95, 1.00]
+    }
+  }
+}

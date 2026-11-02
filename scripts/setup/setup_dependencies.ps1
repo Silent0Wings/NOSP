@@ -225,6 +225,22 @@ if ($DownloadSpatialLibs) {
         }
     }
 
+    # The tracked copy is the same bytes, and the upstream host can be unreachable
+    # (it failed every CI run): prefer it, and let the digest check below verify it.
+    $bunnyPinned = "$ProjectRoot\assets\canonical\bunny.obj.txt"
+    if ($needsDownload -and (Test-Path $bunnyPinned)) {
+        New-Item -ItemType Directory -Path (Split-Path -Parent $bunnyPath) -Force | Out-Null
+        Copy-Item $bunnyPinned $bunnyPath -Force
+        $actual = (Get-FileHash -Algorithm SHA256 $bunnyPath).Hash.ToLower()
+        if ($actual -eq $bunnySha) {
+            Write-Host "  [OK] bunny.obj.txt restored from assets/canonical (SHA-256 verified)" -ForegroundColor Green
+            $needsDownload = $false
+        } else {
+            Write-Host "  [WARN] assets/canonical/bunny.obj.txt SHA-256 mismatch; trying the download" -ForegroundColor Red
+            Remove-Item $bunnyPath -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     if ($needsDownload) {
         Write-Host "  [DOWNLOADING] $bunnyUrl" -ForegroundColor Yellow
         Write-Host "                -> external/3d/bunny.obj.txt" -ForegroundColor Yellow

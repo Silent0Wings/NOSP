@@ -1,8 +1,12 @@
 #include "nosp/dsb/FaceWorkload.hpp"
 
+#include "nosp/camera/ViewpointMetricProfiler.hpp"
+#include "nosp/render/FrustumExtractor.hpp"
+
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <vector>
 
 using namespace nosp;
 using namespace nosp::dsb;
@@ -68,6 +72,37 @@ int main() {
               std::memcmp(w1[f].rays.data(), w2[f].rays.data(), w1[f].rays.size() * sizeof(Ray)) == 0);
         CHECK(w1[f].frusta.empty() ||
               std::memcmp(w1[f].frusta.data(), w2[f].frusta.data(), w1[f].frusta.size() * sizeof(math::Frustum)) == 0);
+    }
+
+    // The culling view must reject geometry that the full orbit camera keeps in frame at radius scale >= 1.
+    {
+        const float diag = Vector3Length(Vector3Subtract(scene.bounds.max, scene.bounds.min));
+        const float autoR = camera::OrbitRig::AutoRadius(scene.bounds, 45.0f, 1.15f);
+        std::vector<BoundingBox> probes;
+        for (int ix = 0; ix <= 8; ++ix)
+            for (int iy = 0; iy <= 8; ++iy)
+                for (int iz = 0; iz <= 8; ++iz) {
+                    const Vector3 p{-1.0f + 0.25f * ix, -0.5f + 0.125f * iy, -2.0f + 0.5f * iz};
+                    probes.push_back(BoundingBox{{p.x - 1e-3f, p.y - 1e-3f, p.z - 1e-3f},
+                                                 {p.x + 1e-3f, p.y + 1e-3f, p.z + 1e-3f}});
+                }
+        std::size_t culledVisible = 0;
+        for (const FaceWorkload& w : w1) {
+            for (std::size_t i = 0; i < w.poses.size(); ++i) {
+                const camera::OrbitPose& pose = w.poses[i];
+                std::size_t cullHits = 0, fullHits = 0;
+                const math::Frustum full = render::MakeFrustumFromCamera(
+                    pose.camera, 1.0f, float(camera::ViewpointMetricProfiler::kRayGridNearPlane), pose.radius + diag);
+                for (const BoundingBox& b : probes) {
+                    if (w.frusta[i].Intersects(b)) ++cullHits;
+                    if (full.Intersects(b)) ++fullHits;
+                }
+                CHECK(cullHits < probes.size());
+                if (pose.radius >= 0.99f * autoR) CHECK(fullHits == probes.size());
+                culledVisible += cullHits;
+            }
+        }
+        CHECK(culledVisible > 0);
     }
 
     // M = 16 -> 256 rays per pose

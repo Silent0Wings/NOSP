@@ -5018,6 +5018,15 @@ if(NOSP_BUILD_PLAYGROUND_DSB AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/
     add_subdirectory(playground/34_directional_scene_buckets/cpp)
 endif()
 
+# Playground idea 35 (kmeans-bucket-gate): all of its code lives under the idea
+# folder (namespace nosp::kbg, library kbg_core); it links idea 34's dsb_core and
+# edits nothing there. This is the only edit outside the folder
+# (plan_kmeans_bucket_gate.md Stage 1, Item 1).
+option(NOSP_BUILD_PLAYGROUND_KBG "Build playground idea 35 (k-means bucket gate)" ON)
+if(NOSP_BUILD_PLAYGROUND_KBG AND TARGET dsb_core AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/35_kmeans_bucket_gate/cpp/CMakeLists.txt")
+    add_subdirectory(playground/35_kmeans_bucket_gate/cpp)
+endif()
+
 # =============================================================================
 # Additive example fragments (plan_example_step_player_framework.md,
 # plan_pipeline_stage_examples.md)

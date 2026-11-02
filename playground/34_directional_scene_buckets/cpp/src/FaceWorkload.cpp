@@ -32,6 +32,24 @@ Vector3 FaceAxis(std::uint8_t face) noexcept {
     }
 }
 
+math::Frustum MakeCullFrustum(const Camera3D& camera, std::uint32_t poseIndex, float sceneRadius,
+                              float farDist, const PoseSetConfig& cfg) noexcept {
+    constexpr float kGoldenAngle = 2.39996323f;
+    const Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+    const Vector3 right = Vector3Normalize(Vector3CrossProduct(forward, camera.up));
+    const Vector3 up = Vector3CrossProduct(right, forward);
+    const float bearing = kGoldenAngle * float(poseIndex);
+    const float pan = cfg.cullPanFrac * sceneRadius;
+
+    Camera3D view = camera;
+    view.fovy = camera.fovy * cfg.cullFovyScale;
+    view.target = Vector3Add(camera.target, Vector3Add(Vector3Scale(right, pan * std::cos(bearing)),
+                                                       Vector3Scale(up, pan * std::sin(bearing))));
+    view.up = up;   // perpendicular to the unpanned view, so a pan toward a pole cannot make it degenerate
+    return render::MakeFrustumFromCamera(view, kAspect, float(camera::ViewpointMetricProfiler::kRayGridNearPlane),
+                                         farDist);
+}
+
 bool BuildFaceWorkloads(const DsbScene& scene, const PoseSetConfig& cfg,
                         std::array<FaceWorkload, kFaceCount>& out, std::string& err) {
     err.clear();
@@ -71,8 +89,7 @@ bool BuildFaceWorkloads(const DsbScene& scene, const PoseSetConfig& cfg,
                 return false;
             }
             const float farDist = pose.radius + diag;
-            const math::Frustum fr = render::MakeFrustumFromCamera(
-                pose.camera, kAspect, float(camera::ViewpointMetricProfiler::kRayGridNearPlane), farDist);
+            const math::Frustum fr = MakeCullFrustum(pose.camera, std::uint32_t(pose.index), 0.5f * diag, farDist, cfg);
             w.poses.push_back(pose);
             w.rays.insert(w.rays.end(), grid.begin(), grid.end());
             w.frusta.push_back(fr);
