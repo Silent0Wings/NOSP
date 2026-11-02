@@ -25,6 +25,110 @@
           "stage": "dataset"
         }
       ]
+    },
+    "hier": {
+      "outputs": {
+        "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds.d3_all.hier"
+      },
+      "seconds": 607.1,
+      "metrics": {},
+      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
+      "finished_utc": "2026-11-02T18:53:00+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_hier_datagen.exe",
+          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+          "stage": "hier"
+        }
+      ]
+    },
+    "audit": {
+      "outputs": {
+        "g1_mean_headroom_pct": 2.1898588893674122,
+        "label_ladder": {
+          "1": 0.9928249554085743,
+          "2": 0.9852712779279904,
+          "3": 0.978101411106326
+        }
+      },
+      "seconds": 37.0,
+      "metrics": {
+        "g1_pooled_headroom_pct": 2.1539,
+        "g1_mean_headroom_pct": 2.1899,
+        "label_meanRatio_d1": 0.99282,
+        "label_meanRatio_d2": 0.98527,
+        "label_meanRatio_d3": 0.9781
+      },
+      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
+      "finished_utc": "2026-11-02T18:53:37+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "audit"
+        }
+      ]
+    },
+    "crosscheck_08": {
+      "outputs": {
+        "crosscheck_08": {
+          "comparable": true,
+          "sah_max_rel_diff": 0.0,
+          "rows": [
+            {
+              "depth": 1,
+              "ours": 0.993211864624343,
+              "idea08": 0.9932118646245515,
+              "gap_pts": -2.084998840246044e-11
+            },
+            {
+              "depth": 2,
+              "ours": 0.9868590947951186,
+              "idea08": 0.9868590948105275,
+              "gap_pts": -1.540889638107501e-09
+            },
+            {
+              "depth": 3,
+              "ours": 0.9807579029609,
+              "idea08": 0.9807599721540736,
+              "gap_pts": -0.00020691931735816738
+            }
+          ]
+        }
+      },
+      "seconds": 278.6,
+      "metrics": {
+        "crosscheck_08_worst_gap_pts": 0.0002
+      },
+      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
+      "finished_utc": "2026-11-02T18:58:15+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_hier_datagen.exe",
+          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+          "stage": "crosscheck_08"
+        },
+        {
+          "path": "build/bin/nosp_depthplane_datagen.exe",
+          "sha256": "77432fa27282af9bea201df566c8fd68d580a0def9f922931d3b9713eec839e7",
+          "stage": "crosscheck_08"
+        },
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "crosscheck_08"
+        }
+      ]
+    },
+    "reaudit": {
+      "outputs": {
+        "g1_passed": true
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
+      "finished_utc": "2026-11-02T18:58:15+00:00",
+      "binaries": []
     }
   }
 }

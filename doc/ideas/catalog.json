@@ -1,0 +1,286 @@
+{
+  "families": [
+    {"id": "splits", "title": "Root splits and split families", "intro": "Which plane should split the root for a given view, and does a richer family of planes leave anything to learn?"},
+    {"id": "predictors", "title": "View-conditioned predictors", "intro": "Models that map a camera pose to partition parameters, from depth budgets to whole-tree recursion."},
+    {"id": "hdc", "title": "Model 1 on the high-depth-complexity mesh", "intro": "Idea 01's model moved to the mesh with the most measured per-view root-split headroom, then varied one setting at a time."},
+    {"id": "gradient", "title": "Partitioner gradient and structure selection", "intro": "Which whole partitioning structure is cheapest per view or per cell, after the cost of switching is charged?"},
+    {"id": "knn", "title": "kNN and the onion", "intro": "Non-neural use of measured neighbours: as a planner, a validity signal, a labelling budget, a cross-mesh transfer, or a plane cache."},
+    {"id": "path", "title": "Paths and scene-start buckets", "intro": "Cached sets of trees chosen along a known path or once at scene start, with little or no per-frame inference."},
+    {"id": "culling", "title": "Occlusion and culling", "intro": "Skipping work behind visible content, with curved surfaces or a pose-to-depth-cutoff predictor."}
+  ],
+  "ideas": [
+    {
+      "id": "01_axis_split_model1", "family": "splits",
+      "one_line": "Predict one axis-aligned root split from the camera pose.",
+      "abstract": "The baseline learned partitioner. From a camera pose, Model 1 predicts one root split plane: which world axis and where along it. SAH builds everything below that plane, and the predicted tree is rebuilt and traced to measure its real cost against the per-view oracle. Later ideas in this repository reuse its stages and its M2 gate.",
+      "plans": ["plan_model1_generalizer.md", "plan_m2_rerun_on_bunny.md"],
+      "backlog": ["m2-rerun-on-bunny", "model1-multidistance-accuracy-collapse"]
+    },
+    {
+      "id": "02_view_depth_shift", "family": "splits",
+      "one_line": "One camera-facing split plane; the model predicts only its depth.",
+      "abstract": "The split plane always faces the camera, so its normal is the view direction and the model predicts a single number: how far the plane sits from the camera. A headroom audit first checks whether the best camera-to-far station beats SAH at all. Only then is a depth-shift model trained and compared with SAH and the best constant shift on held-out views.",
+      "plans": ["plan_view_depth_camera_to_object_slide.md", "plan_fake_data_idea_02.md"],
+      "backlog": ["view-depth-shift-predictor", "view-depth-camera-to-object-slide"]
+    },
+    {
+      "id": "03_camera_frame_split_family", "family": "splits",
+      "one_line": "Root planes along the camera's right, up and forward axes.",
+      "abstract": "Tests a family of root planes aligned to the camera frame instead of the world: 3 camera axes at 25 offsets each. A headroom audit measures whether this family can beat SAH at all before any training. If it can, a predictor is trained from pose to (sub-family, offset) and its own predicted planes are rebuilt and traced.",
+      "plans": ["plan_camera_frame_split_family.md", "plan_fake_data_idea_03.md"],
+      "backlog": ["camera-frame-split-family"]
+    },
+    {
+      "id": "04_free_oriented_split_family", "family": "splits",
+      "one_line": "Root planes along 21 icosphere normals.",
+      "abstract": "Widens the choice of root plane to 21 icosphere-hemisphere normals at 25 offsets each; the three world axes are among the 21. The audit asks whether free orientation adds enough headroom over SAH to be worth learning. If it does, a predictor from pose to (normal, offset) is trained and scored against the family's oracle.",
+      "plans": ["plan_fake_data_idea_04.md"],
+      "backlog": ["free-oriented-split-family"]
+    },
+    {
+      "id": "05_pca_split_family", "family": "splits",
+      "one_line": "Root planes along the mesh's principal axes.",
+      "abstract": "Scores root planes along the mesh's 3 PCA axes at 25 offsets each, under the shared cost metric. The family depends on the mesh's shape instead of on the camera. Below 1 % audited headroom the flow stops; above it, a predictor from pose to (PCA axis, offset) is trained and its predicted trees are traced.",
+      "plans": ["plan_pca_split_family.md", "plan_fake_data_idea_05.md"],
+      "backlog": ["pca-split-family"]
+    },
+    {
+      "id": "06_multi_level_mixed_family_labels", "family": "splits",
+      "one_line": "Depth 1-3 label trees where each node picks across all 5 families.",
+      "abstract": "Asks whether choosing a split family per view pays off below the root. Greedy label trees of depth 1 to 3 let each node pick the cheapest split across all 5 families: axis, view depth, camera frame, free oriented and PCA. Whole trees are built and traced, then a multi-level predictor is trained and scored against the label tree's cost.",
+      "plans": ["plan_multi_level_mixed_family_labels.md", "plan_fake_data_idea_06.md"],
+      "backlog": ["multi-level-mixed-family-labels"]
+    },
+    {
+      "id": "07_asymmetric_split_depth", "family": "splits",
+      "one_line": "Measure whether near and far sides should be refined to different depths.",
+      "abstract": "A measurement experiment with no model training. It asks whether refining the near-camera side and the far side to different depths beats symmetric refinement at an equal budget. Two meanings of depth are swept, view-optimized plane levels and SAH granularity, over distance shells, directions and meshes. Every row carries a symmetric reference at the same budget.",
+      "plans": ["plan_asymmetric_split_depth_experiment.md", "plan_fake_data_idea_07.md"],
+      "backlog": ["asymmetric-split-depth-experiment"]
+    },
+    {
+      "id": "08_depth_and_plane_predictor", "family": "predictors",
+      "one_line": "Model 3: predict a depth budget and the plane at every node.",
+      "abstract": "Model 3 predicts, per camera view, a symmetric split depth budget from 0 to 3 and the split plane at every node of that budget, instead of one root plane. A pre-training audit first checks that choosing depth per view beats the best fixed depth. Only then is the model trained and compared with SAH, the best fixed configuration and Model 1, including inference and rebuild time.",
+      "plans": ["plan_depth_and_plane_predictor.md"],
+      "backlog": ["depth-and-plane-predictor"]
+    },
+    {
+      "id": "09_recursive_node_wise_predictor", "family": "predictors",
+      "one_line": "One shared step function applied level by level down the tree.",
+      "abstract": "A shared node model applied recursively down the partition tree. One lightweight step function runs once per tree level on the whole level's node batch, and the recursion is unrolled to a fixed depth so the exported ONNX graph stays static and deterministic. Cost is the repository's frozen traversal measure over each held-out view's ray grid, compared with a depth-2 heuristic.",
+      "plans": ["plan_recursive_node_wise_predictor.md"],
+      "backlog": ["recursive-node-wise-predictor"],
+      "gate_note": "This gate covers traversal cost only. The separate `depth-latency-budget` sub-task was not met (p99 988.9 µs), as recorded in the idea's README."
+    },
+    {
+      "id": "15_model2_learned_lut", "family": "predictors",
+      "one_line": "Model 2: memorize a known camera trajectory as a small network.",
+      "abstract": "Model 2 acts as a high-capacity lookup table for discrete camera trajectories, in contrast to Model 1's generalization. It is trained to memorize a recorded trajectory, within strict size and latency budgets. A measured probe then checks behaviour on poses off the trajectory, which is where a memorizing model can fail.",
+      "plans": ["plan_model2_learned_lut.md"],
+      "backlog": ["model2-learned-lut"],
+      "gate_note": "An earlier verdict was withdrawn as fake data under rule 9, because the off-trajectory probe was not measured. Memorization, size and latency passing alone does not pass this gate."
+    },
+    {
+      "id": "16_view_conditioned_parameter_predictor", "family": "predictors",
+      "one_line": "Predict oriented split parameters, wrapped around a deterministic builder.",
+      "abstract": "A neural proposal network predicts oriented split parameters, and a deterministic C++ partition builder turns them into a valid tree. The predicted normal is snapped to the 21 family-3 icosphere normals. It is compared on the bunny with axis-aligned SAH and PCA splits, with every cost measured, and must also meet an inference latency budget.",
+      "plans": ["plan_view_conditioned_parameter_predictor.md"],
+      "backlog": ["view-conditioned-parameter-predictor"],
+      "gate_note": "An earlier PASS, based on a hand formula over a generated point cloud, is void. The flow was rebuilt on measured costs on 2026-10-30."
+    },
+    {
+      "id": "17_cross_mesh_generalization", "family": "predictors",
+      "one_line": "One model across meshes, conditioned on geometry descriptors.",
+      "abstract": "Conditions the partition predictor on invariant geometry descriptors concatenated with the camera viewpoint, so that one model can generalize across meshes. It uses leave-one-mesh-out evaluation over 5 meshes with deliberately different shapes. Idea 31 later reuses this protocol as its comparison baseline.",
+      "plans": ["plan_cross_mesh_generalization.md"],
+      "backlog": ["cross-mesh-generalization"]
+    },
+    {
+      "id": "18_axis_split_model1_hdc", "family": "hdc",
+      "one_line": "Idea 01 unchanged, on the high_depth_complexity mesh.",
+      "abstract": "Runs idea 01's axis-split Model 1 and its M2 gate on the high_depth_complexity mesh instead of the bunny. The per-view root axis split was measured at 3.349 % over the best constant on this mesh, against 1.28 % on the bunny, making it the largest opportunity measured at the time. It opens the series of ideas 19 to 24.",
+      "plans": ["plan_model1_generalizer.md"],
+      "plan_note": "No dedicated plan: this idea reuses idea 01's stages. Its decisions are in `scripts/run_flow.py` and the backlog entry.",
+      "backlog": ["baseline-strength-sbvh"]
+    },
+    {
+      "id": "19_axis_split_model1_hdc_lowfreq", "family": "hdc",
+      "one_line": "Idea 18 with 3 Fourier bands instead of 6.",
+      "abstract": "Idea 18 with one change: the pose's Fourier encoding uses 3 bands instead of 6. Idea 18 learned interleaved views but not unseen view regions, and high-frequency bands are a common cause of that kind of extrapolation failure. The gate requires both results on every seed, so a variant cannot improve cap holdout by giving up the interleaved pass.",
+      "plans": ["plan_model1_generalizer.md"],
+      "plan_note": "No dedicated plan: a one-change variant of idea 18. Its decisions are in `scripts/run_flow.py` and the backlog entry.",
+      "backlog": ["baseline-strength-sbvh"]
+    },
+    {
+      "id": "20_axis_split_model1_hdc_4bands", "family": "hdc",
+      "one_line": "Idea 18 with 4 Fourier bands, between ideas 18 and 19.",
+      "abstract": "Idea 18 with one change: the pose's Fourier encoding uses 4 bands, between idea 18's 6 and idea 19's 3. Idea 18 passed interleaved but scored low on cap holdout, and idea 19 improved cap holdout while one seed lost its interleaved pass. This idea tests whether a middle setting keeps both, under the same gate as idea 19.",
+      "plans": ["plan_model1_generalizer.md"],
+      "plan_note": "No dedicated plan: a one-change variant of idea 18. Its decisions are in `scripts/run_flow.py` and the backlog entry.",
+      "backlog": ["baseline-strength-sbvh"]
+    },
+    {
+      "id": "21_axis_split_model1_hdc_3bands_8seeds", "family": "hdc",
+      "one_line": "Idea 19's 3 bands re-run on 8 seeds.",
+      "abstract": "Idea 19's 3-band setting re-run with 8 seeds. With only 3 seeds, the per-seed spread in ideas 18 to 20 was as large as the effect of the band count, so those runs could not separate the settings. The stages and bands are unchanged, and the both-splits gate must hold on every one of the 8 seeds.",
+      "plans": ["plan_model1_generalizer.md"],
+      "plan_note": "No dedicated plan: a seed-count variant of idea 19. Its decisions are in `scripts/run_flow.py` and the backlog entry.",
+      "backlog": ["baseline-strength-sbvh", "model1-3bands-confirmation"]
+    },
+    {
+      "id": "22_axis_split_model1_hdc_4bands_8seeds", "family": "hdc",
+      "one_line": "Idea 20's 4 bands re-run on 8 seeds.",
+      "abstract": "Idea 20's 4-band setting re-run with 8 seeds, for the same reason as idea 21: with 3 seeds the spread between seeds was as large as the effect of the band count. The stages and bands are unchanged, and the both-splits gate must hold on every one of the 8 seeds. Together, ideas 21 and 22 compare the two band counts on equal terms.",
+      "plans": ["plan_model1_generalizer.md"],
+      "plan_note": "No dedicated plan: a seed-count variant of idea 20. Its decisions are in `scripts/run_flow.py` and the backlog entry.",
+      "backlog": ["baseline-strength-sbvh"]
+    },
+    {
+      "id": "23_axis_split_model1_hdc_3bands_confirm", "family": "hdc",
+      "one_line": "Confirmation of idea 21 on 8 fresh seeds.",
+      "abstract": "A confirmation of idea 21 on 8 fresh seeds, declared before the run. Idea 21 reached its result only on a re-run after a seeding fix, and changing the initialization alone had moved per-seed numbers by up to 0.3 eta. The seed list is the only change, so the run shows whether the earlier result was a lucky draw.",
+      "plans": ["plan_model1_generalizer.md"],
+      "plan_note": "No dedicated plan: a fresh-seed confirmation of idea 21. Its decisions are in `scripts/run_flow.py` and the backlog entry.",
+      "backlog": ["model1-3bands-confirmation"]
+    },
+    {
+      "id": "24_axis_split_model1_hdc_3bands_ensemble", "family": "hdc",
+      "one_line": "Seed ensembles of the 3-band model, to average out initialization variance.",
+      "abstract": "Four ensembles of 4 models each, trained on 16 fresh seeds with the 3-band configuration. The axis is the argmax of the mean softmax over members, and the offset is the mean of their offsets. Only initialization differs between the seeds, so averaging members targets the remaining seed-to-seed failures directly. Idea 21's criteria apply to each ensemble.",
+      "plans": ["plan_model1_generalizer.md"],
+      "plan_note": "No dedicated plan: its declared setup is in the docstring of `scripts/run_flow.py`, with the owner decision in the backlog entry.",
+      "backlog": ["model1-hdc-next-step"]
+    },
+    {
+      "id": "10_partitioner_gradient_whole_view", "family": "gradient",
+      "one_line": "Variant A: the cell is the whole view.",
+      "abstract": "Variant A of the partitioner gradient. For every camera pose, orientation and depth level, it records which cached structure is cheapest for the whole mesh, under two separate workloads: ray traversal and frustum culling. A tournament then compares the per-view oracle with the single best global structure, after switching overhead, to decide whether there is anything to learn.",
+      "plans": ["plan_partitioner_gradient_whole_view.md", "plan_partitioner_gradient.md"],
+      "backlog": ["partitioner-gradient-whole-view"],
+      "gate_note": "An earlier PASS (2026-10-09) came from one depth level of one workload and predates the integrity check. The README's narrative may still refer to that older gate wording."
+    },
+    {
+      "id": "11_partitioner_gradient_mesh_chunks", "family": "gradient",
+      "one_line": "Variant B: each K x K x K mesh chunk picks its own structure.",
+      "abstract": "Variant B of the partitioner gradient. A cell is a K x K x K centroid chunk of the mesh with its own bucket of structures, and K of 2, 3 and 4 are swept. The cost of testing chunk boxes is charged as overhead, so the question is whether local structure choice still wins after dispatch costs.",
+      "plans": ["plan_partitioner_gradient_mesh_chunks.md", "plan_partitioner_gradient.md"],
+      "backlog": ["partitioner-gradient-mesh-chunks"],
+      "gate_note": "A 2026-10-09 PASS is void: it came from old any-pair decision code that contradicted this every-pair gate."
+    },
+    {
+      "id": "12_partitioner_gradient_frustum_cells", "family": "gradient",
+      "one_line": "Variant C: screen tiles times view-depth slices.",
+      "abstract": "Variant C of the partitioner gradient. The view is cut into screen tiles and view-depth slices across 12 configurations, and each cell may pick its own structure from one global bucket. The price of the decomposition is charged to the cost: rays restart at the root when they cross a slice, later cell queries re-test the root, and objects visible in several cells are tested in each.",
+      "plans": ["plan_partitioner_gradient_frustum_cells.md", "plan_partitioner_gradient.md"],
+      "backlog": ["partitioner-gradient-frustum-cells"]
+    },
+    {
+      "id": "13_partitioner_gradient_algorithm_depth", "family": "gradient",
+      "one_line": "Phase 2: predict the best (algorithm, build depth) pair. Not implemented.",
+      "abstract": "Phase 2 of the partitioner gradient, planned and not implemented. Phase 1 labels which algorithm is cheapest per cell, with each algorithm at its default build depth. This phase labels which (algorithm, build depth) pair is cheapest, and a second-stage model would predict both. It starts only after Phase 1's Gate 1, on the variants and workloads that survived it.",
+      "plans": ["plan_partitioner_gradient_algorithm_depth.md", "plan_partitioner_gradient.md"],
+      "backlog": ["partitioner-gradient-algorithm-depth"],
+      "gate_note": "No gate is declared, because no flow exists. The plan describes a future Gate D, a depth audit before training. Under rule 4 it must be declared before the first full run."
+    },
+    {
+      "id": "14_per_view_structure_selection", "family": "gradient",
+      "one_line": "Trace every structure per view and measure how view-dependent the winner is.",
+      "abstract": "For every pose, the same ray grid is traced through every partitioning structure with one counted kernel over exported trees: BVH-SAH variants, octree, uniform grid, k-d tree, R-tree, PCA-oriented, the NOSP oracle root and a brute-force oracle. It records the cheapest structure per view, then measures a view-dependence index: the share of views whose winner is not the single global best.",
+      "plans": ["plan_per_view_structure_selection.md"],
+      "backlog": ["per-view-structure-selection"],
+      "gate_note": "A PASS means enough entrants ran and the report exists. It does not mean per-view selection wins: the view-dependence index is a finding, not part of the pass condition."
+    },
+    {
+      "id": "25_partitioner_gradient_frustum_cells_exact_depth", "family": "gradient",
+      "one_line": "Idea 12 with depth slices fitted to the mesh's exact extent.",
+      "abstract": "Idea 12 with one change: depth slices span the mesh's exact vertex-depth extent along the view axis, not its bounding sphere's entry and exit. On the bunny, the mesh was measured to fill a median 72 % of the bounding-sphere depth range, so idea 12's slices spend about 28 % of their depth on empty space. The idea tests whether tight slices create a measurable net gain.",
+      "plans": ["plan_partitioner_gradient_frustum_cells.md", "plan_partitioner_gradient.md"],
+      "plan_note": "No dedicated plan: a one-change variant of idea 12, using its plan and gate. The owner decision is in the backlog entry.",
+      "backlog": ["tight-obb-depth-intervals"]
+    },
+    {
+      "id": "28_knn_warm_start_split_search", "family": "knn",
+      "one_line": "kNN variant B: nearby labelled poses narrow the split search.",
+      "abstract": "A labelled pose's winning plane is usually shared by its neighbours. The 3 nearest labelled poses' winners, widened by a few offsets on the same axis, form a candidate window, and the exact evaluator scores only that window. The result is always a measured winner and never a copied label. It is compared with same-budget baselines and must make labelling several times faster.",
+      "plans": ["plan_knn_warm_start_split_search.md"],
+      "backlog": ["knn-warm-start-split-search"],
+      "gate_note": "Proposed: the idea's README records owner confirmation as pending."
+    },
+    {
+      "id": "29_knn_confidence_gate", "family": "knn",
+      "one_line": "kNN variant C: neighbours decide whether a plane can be trusted.",
+      "abstract": "Uses kNN as a validity signal and not as the planner. Three cheap signals from neighbours' measured cost vectors (distance, vote margin and agreement) decide whether a proposed split plane can be accepted or must be re-inferred. Thresholds are calibrated on a separate fold, and held-out poses are re-measured live on the real mesh. It must beat a distance-only gate tuned to the same precision.",
+      "plans": ["plan_knn_confidence_gate.md"],
+      "backlog": ["knn-confidence-gate"],
+      "gate_note": "The idea's README records owner confirmation of this gate as pending."
+    },
+    {
+      "id": "30_knn_active_labelling", "family": "knn",
+      "one_line": "kNN variant D: spend labels only where neighbours disagree.",
+      "abstract": "Labelling one pose costs a full 153-candidate sweep, and uniform sampling spends most labels where the answer is already known. This variant scores unlabelled poses from their labelled neighbours, by vote disagreement and by whether neighbours' winners serve each other, then labels the top poses in batches. A live relabel check confirms that acquired labels match the stored records.",
+      "plans": ["plan_knn_active_labelling.md"],
+      "backlog": ["knn-active-labelling"]
+    },
+    {
+      "id": "31_knn_cross_mesh_transfer", "family": "knn",
+      "one_line": "kNN variant E: borrow winning planes from similar meshes.",
+      "abstract": "Borrows labelled poses from geometrically similar meshes with no neural training. A two-level kNN picks the nearest training meshes by a descriptor, then the nearest labelled poses inside them. The winning plane is transferred in bounding-box-normalized coordinates and re-measured on the held-out mesh. It uses idea 17's protocol and thresholds, but decides per held-out mesh.",
+      "plans": ["plan_knn_cross_mesh_transfer.md"],
+      "backlog": ["knn-cross-mesh-transfer"]
+    },
+    {
+      "id": "32_onion_knn_prototype_solver", "family": "knn",
+      "one_line": "kNN variant A: a lossless prototype cache in front of ONNX.",
+      "abstract": "A plane cache that sits in front of neural inference. Training anchors on multi-shell camera data are condensed to a smaller prototype set without losing service at rho >= 0.97, and each prototype carries a plane bin. A calibrated hit rule reuses a plane with no inference, and a miss falls through to ONNX. Its value is the inference skipped on scripted paths against the radius-map gate.",
+      "plans": ["plan_onion_knn_prototype_solver.md"],
+      "backlog": ["onion-knn-prototype-solver"],
+      "gate_note": "Owner confirmation is pending, including two readings of the path criterion: every path, and every seed x split."
+    },
+    {
+      "id": "36_onion_kmedoids_prototype_solver", "family": "knn",
+      "one_line": "Variant of idea 32: prototypes from k-medoids on measured cost vectors.",
+      "abstract": "A variant of idea 32 that replaces lossless condensing with clustering. k-medoids groups training anchors by how much each loses using another's plane, based on measured cost vectors. Because a query has only a pose, each cluster is split into pose-connected regions, and each region keeps one real anchor as a prototype. The hit rule, calibration and evaluation tools are idea 32's, unchanged.",
+      "plans": ["plan_onion_kmedoids_prototype_solver.md"],
+      "backlog": ["onion-kmedoids-prototype-solver"],
+      "gate_note": "Owner confirmed both strict readings for this idea on 2026-11-02: every path and every seed x split. This is idea 32's gate without the lossless criterion."
+    },
+    {
+      "id": "26_path_segment_swap_scheduler", "family": "path",
+      "one_line": "K = 5 cached trees along a path; a network predicts when to swap.",
+      "abstract": "The user supplies a camera path. Along it, 5 spatial partitions of one mesh are built and cached in a bucket, and only one is resident at a time, so a swap costs a measured load time. A small network, Model 5, predicts when to swap and which tree to load, and it is tested on the same path and on perturbed runs of it.",
+      "plans": ["plan_path_segment_swap_scheduler.md"],
+      "backlog": ["path-segment-swap-scheduler"]
+    },
+    {
+      "id": "34_directional_scene_buckets", "family": "path",
+      "one_line": "Six face trees built once at scene start, with no per-frame inference.",
+      "abstract": "For each scene, six trees, one per camera face, are built once at scene start. A small network, Model D, reads a (scene, face) descriptor and picks each face's build parameters: root mode, path-weight alpha and leaf size. At run time, the system only swaps which tree is active using hysteresis, so there is no inference per frame.",
+      "plans": ["plan_directional_scene_buckets.md"],
+      "backlog": ["directional-scene-buckets"]
+    },
+    {
+      "id": "35_kmeans_bucket_gate", "family": "path",
+      "one_line": "k-means decides per bucket whether idea 34's Model D runs at all.",
+      "abstract": "Idea 34 runs Model D for all six face buckets at scene start. This idea asks whether k-means on each bucket's own descriptor can decide, before the model is consulted, whether the model is needed. Each bucket then reuses the static tree, builds from its cluster's stored parameters, or runs Model D. Its flow needs idea 34's full outputs before it can reach a result.",
+      "plans": ["plan_kmeans_bucket_gate.md"],
+      "backlog": ["kmeans-bucket-gate"],
+      "card_deferred": "Another session has this idea marked as being worked on and is editing its README. Remove this field and re-run the generator when that entry is released."
+    },
+    {
+      "id": "27_svm_curved_occlusion_split", "family": "culling",
+      "one_line": "A curved visibility surface instead of a planar near/far cut.",
+      "abstract": "A plane cannot follow a concave visibility boundary, such as the bunny's ears and body interleaving in depth. This idea replaces a planar near/far cut with a curved surface: one conditional kernel SVM, built from random Fourier features plus a linear depth term. For a camera position, units on one side of the surface are drawn and the rest are skipped.",
+      "plans": ["plan_svm_curved_occlusion_split.md"],
+      "backlog": ["svm-curved-occlusion-split"],
+      "gate_note": "The idea's README marks these gate values as proposed until its Stage 0 smoke run."
+    },
+    {
+      "id": "33_gaussian_splat_view_culling", "family": "culling",
+      "one_line": "Predict a per-view depth cutoff that skips hidden Gaussian splats.",
+      "abstract": "A static splat scene is rendered front to back, and many splats behind solid content are processed and then never change the image. For each pose there is a depth cutoff beyond which splats do not matter, within 40 dB PSNR against the unculled render. A cheap predictor from pose to cutoff keeps those splats out of projection, tile duplication and sorting, and the deployed ONNX is what gets scored.",
+      "plans": ["plan_gaussian_splat_view_culling.md"],
+      "backlog": ["gaussian-splat-view-culling"]
+    }
+  ]
+}
