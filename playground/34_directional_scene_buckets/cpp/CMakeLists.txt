@@ -58,9 +58,6 @@ dsb_add_tool(dsb_bench   src/tools/dsb_bench.cpp)
 if(TARGET dsb_bench AND TARGET onnxruntime)
     target_compile_definitions(dsb_bench PRIVATE DSB_HAVE_ONNX=1)   # E2 (RunSceneStart) needs the ONNX bridge
 endif()
-if(TARGET onnxruntime)
-    dsb_add_tool(dsb_scene_start src/tools/dsb_scene_start.cpp)
-endif()
 
 # ---- tests ------------------------------------------------------------------
 # dsb_add_test(<name>): tests/test_<name>.cpp -> nosp_dsb_<name>_tests, CTest "dsb_<name>".
@@ -79,6 +76,9 @@ function(dsb_add_test name)
              COMMAND ${_target}
              WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     set_tests_properties(dsb_${_short} PROPERTIES LABELS dsb)
+    if(TARGET onnxruntime)   # dsb_core links it: DLL beside the test + SKIP_RETURN_CODE 77
+        nosp_register_onnx_test(dsb_${_short} ${_target})
+    endif()
 endfunction()
 
 dsb_add_test(contracts)
@@ -92,15 +92,8 @@ dsb_add_test(dsb_dataset_file)
 dsb_add_test(dsb_bucket_runtime)
 dsb_add_test(dsb_collect)
 if(TARGET onnxruntime)
+    # Exits 77 (skipped) only when the committed Model D fixture is missing.
     dsb_add_test(dsb_scene_start)
-    # The end-to-end RunSceneStart check skips (exit 77) until a Model D ONNX
-    # fixture exists (NOSP_DSB_MODEL); the pure decode / snap / fallback checks
-    # still run and fail the test on their own.
-    if(TEST dsb_dsb_scene_start)
-        set_tests_properties(dsb_dsb_scene_start PROPERTIES SKIP_RETURN_CODE 77)
-    elseif(TEST dsb_scene_start)
-        set_tests_properties(dsb_scene_start PROPERTIES SKIP_RETURN_CODE 77)
-    endif()
 endif()
 
 # Model D (scripts/model): reader, tie-set loss, determinism, ONNX contract + parity

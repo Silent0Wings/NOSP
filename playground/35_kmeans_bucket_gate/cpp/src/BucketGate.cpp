@@ -1,6 +1,8 @@
 // k-means Bucket Gate (idea 35), Stage 1 Item 7: the allocation-free decision for one bucket.
 #include "nosp/kbg/BucketGate.hpp"
 
+#include "nosp/kbg/KMeans.hpp"
+
 #include <utility>
 
 namespace nosp::kbg {

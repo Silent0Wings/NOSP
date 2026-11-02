@@ -169,6 +169,33 @@ int main() {
         CHECK(allNonEmpty);
     }
 
+    // Fewer distinct locations than k: {A, A, B}, k = 3. Whatever the seed, the third centre duplicates A, so its
+    // cluster is empty and RepairEmpty runs. A repaired row ties back to the lower id, so the loop ends at
+    // maxIterations with that cluster still empty. The result stays valid: the stale centroid equals a lower-id
+    // centroid, so it can never win a NearestCentroid tie.
+    {
+        const std::vector<GateFeatures> rows{Pt(0.0, 0.0), Pt(0.0, 0.0), Pt(5.0, 5.0)};
+        for (std::uint64_t seed = 1; seed <= 10; ++seed) {
+            KMeansConfig cfg = Cfg(3, 1, seed);
+            cfg.maxIterations = 5;
+            KMeansResult r;
+            std::string err;
+            CHECK(FitKMeans(rows, cfg, r, err));
+            CHECK(r.iterations == 5);
+            CHECK(r.inertia < 1e-12);
+            std::vector<std::uint32_t> cnt(3, 0u);
+            for (std::size_t i = 0; i < rows.size(); ++i) {
+                ++cnt[r.assignment[i]];
+                CHECK(r.centroids[r.assignment[i]] == rows[i]);
+                double dist = 0.0;
+                CHECK(NearestCentroid(r.centroids, rows[i], dist) == r.assignment[i]);
+                CHECK(dist < 1e-12);
+            }
+            CHECK(cnt[2] == 0);
+            CHECK(r.centroids[2] == rows[0]);
+        }
+    }
+
     // k = 1 gives the mean, every row in cluster 0, and inertia = sum of squared deviations.
     {
         std::vector<GateFeatures> rows;

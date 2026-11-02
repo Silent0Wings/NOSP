@@ -101,5 +101,5 @@ Outputs: `playground/_output/35_kmeans_bucket_gate/<mode>/`. The full run also c
 ## Decisions made while building (flagged for the owner)
 
 1. **Quick mode** reads idea 34's quick outputs and the same gate formula on one scene. It never states a verdict in its report.
-2. **Tier counts** come from the one-hot `t0`, `t1`, `t2` columns of the per-face rows. The `tier` column of `bench.csv` is empty by contract, so it is not used.
+2. **Tier counts** come from the `tier` column of the per-face rows of `bench.csv` and are reconciled with the per-scene `t0`, `t1`, `t2` counts. A mismatch fails the stage.
 3. **Stale-input guard:** the digests are computed at import for both modes, so every `run_flow.py` import hashes idea 34's full-mode files (including the `--describe-gate` call from the integrity check).
