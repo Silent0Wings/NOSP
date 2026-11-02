@@ -6,9 +6,7 @@
 
 **Current status:** **FAIL** (0/6 units, full run 2026-11-02).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: binary build/bin/nosp_datagen.exe was rebuilt after the run
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

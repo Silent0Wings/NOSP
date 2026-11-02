@@ -6,7 +6,7 @@
 
 **Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
 
-**Integrity check (2026-11-02):** BROKEN: exit-code-propagates: no run_flow.py: expected exit 3 (NOT_IMPLEMENTED), got 2
+**Integrity check (2026-11-02):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

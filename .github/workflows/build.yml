@@ -2,7 +2,7 @@
 # Toolchain: MSYS2 UCRT64 GCC (the verified path; see .agents/AGENTS.md section 6).
 # Plan: .ignore/implementation/plan_ci_workflow_minimal.md (Stage 2, Item 1).
 # Local reproduction (same commands, same filter):
-#   scripts\setup\setup_dependencies.ps1 -CheckOnnxRuntime:$false
+#   scripts\setup\setup_dependencies.ps1 -CheckOnnxRuntime:$false -TrainingVenv
 #   cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
 #   cmake --build build
 #   ctest --test-dir build -C Release -LE "gui|perf|pipeline" --output-on-failure
@@ -25,7 +25,7 @@ jobs:
   headless:
     name: Headless build and ctest (GCC UCRT64, benchmarks OFF)
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
 
     steps:
       - name: Check out repository
@@ -37,11 +37,20 @@ jobs:
       # The script's raylib branch expects raylib-master.zip, which CI does not
       # have; CMake then FetchContent-s raylib (CMakeLists.txt, Raylib block),
       # so that branch's failure is non-fatal here.
+      # -TrainingVenv: the E09 bound-run fixture needs tools/training/.venv, and
+      # CMake refuses to configure tests without it (no green-by-skip,
+      # cmake/examples/22_e07_e09.cmake). The script skips an existing venv.
+      - name: Cache training venv
+        uses: actions/cache@v4
+        with:
+          path: tools/training/.venv
+          key: training-venv-${{ runner.os }}-${{ hashFiles('tools/training/pyproject.toml', 'tools/training/requirements.lock') }}
+
       - name: Fetch dependencies (scripts/setup/setup_dependencies.ps1)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          & ./scripts/setup/setup_dependencies.ps1 -CheckOnnxRuntime:$false
+          & ./scripts/setup/setup_dependencies.ps1 -CheckOnnxRuntime:$false -TrainingVenv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Set up MSYS2 UCRT64 toolchain

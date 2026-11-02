@@ -122,6 +122,7 @@
 
 - [x] 🆕 **recursive-node-wise-predictor**: Version 2 shared node model applied recursively down the hierarchy (Difficulty: Hard, Effort: High — `tools/training/nosp_train/models_recursive.py`, `src/neural/RecursivePredictor.cpp`) — plan: `.ignore/implementation/plan_recursive_node_wise_predictor.md` (Stage 1, Item 1)
   - **Playground:** `c:\Users\silent\Github\NOSP-\playground\09_recursive_node_wise_predictor\` (Governed by [`playground/PLAYGROUND_RULES.md`](file:///c:/Users/silent/Github/NOSP-/playground/PLAYGROUND_RULES.md))
+  - **Integrity (2026-11-02):** the recorded full PASS (3/3, run 2026-10-18) does **not** currently count: BROKEN, `verdict-is-legitimate`, flow code changed after the run (rule 10). The PASS results on this entry record what was measured then. Re-run tracked by `rerun-broken-verdicts` in `.agents/todo.md`.
   - **Interface contract:** `playground/09_recursive_node_wise_predictor/CONTRACT.md` (frozen node-feature order, ONNX step-graph, CLI flags, gate metric)
   - **Depends on:** `hierarchical-split-recursion`, `view-conditioned-parameter-predictor`, `hierarchical-dataset-python-reader`
   - **Spec:** `.ignore/Spatial partitioning/view_conditioned_parameter_predictor.md` §4.2
