@@ -2448,6 +2448,14 @@ if(NOSP_BUILD_TESTS)
         )
         set_tests_properties(cmake_entry_point_allowlist_lint PROPERTIES LABELS "lint" TIMEOUT 60)
 
+        # doc/ideas: every playground idea has a catalog entry and a README card, and their
+        # links resolve (tools/docs/build_ideas_docs.py generates them).
+        add_test(NAME ideas_docs_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_ideas_docs.py"
+        )
+        set_tests_properties(ideas_docs_lint PROPERTIES LABELS "lint" TIMEOUT 60)
+
         # plan_partition_gizmo_vs_visualizer_name_collision.md: the target lists in
         # the PartitionGizmo / PartitionGizmoVisualizer doc-comments match this file.
         add_test(NAME gizmo_role_comments_lint
