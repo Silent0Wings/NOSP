@@ -27,6 +27,10 @@ struct PoseSetConfig {
     std::uint32_t relaxSteps = 75;
     std::uint32_t seed = 1;
     std::uint32_t gridM = 32;
+    // Culling view only (rays keep the full camera). The orbit camera frames the whole scene, so its own
+    // frustum rejects almost nothing and C_cull would measure tree size. See MakeCullFrustum.
+    float cullFovyScale = 1.0f / 3.0f;   // fovy multiplier
+    float cullPanFrac = 0.5f;            // aim offset, in scene bounding-sphere radii
 };
 
 struct FaceWorkload {
@@ -39,6 +43,11 @@ struct FaceWorkload {
         return std::span<const Ray>(rays).subspan(i * raysPerPose, raysPerPose);
     }
 };
+
+/// Shared-extractor frustum of the culling view of one camera: fovy * cfg.cullFovyScale, aim panned in the image
+/// plane by cfg.cullPanFrac * sceneRadius, at a golden-angle bearing from `poseIndex` (deterministic).
+[[nodiscard]] math::Frustum MakeCullFrustum(const Camera3D& camera, std::uint32_t poseIndex, float sceneRadius,
+                                            float farDist, const PoseSetConfig& cfg) noexcept;
 
 /// Every face must receive >= 1 pose; an empty face is refused.
 [[nodiscard]] bool BuildFaceWorkloads(const DsbScene& scene, const PoseSetConfig& cfg,

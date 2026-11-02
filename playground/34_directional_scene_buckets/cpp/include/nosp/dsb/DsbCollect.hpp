@@ -319,7 +319,8 @@ inline void SetSceneId(char (&dst)[16], const std::string& id, const char* suffi
       << ";faceMask=" << o.faceMask;
     auto pose = [&](const char* n, const PoseSetConfig& p) {
         s << ";" << n << "=" << p.directions << "x" << p.radiusScale[0] << "," << p.radiusScale[1] << ","
-          << p.radiusScale[2] << ",relax" << p.relaxSteps << ",seed" << p.seed << ",M" << p.gridM;
+          << p.radiusScale[2] << ",relax" << p.relaxSteps << ",seed" << p.seed << ",M" << p.gridM
+          << ",cullFovy" << p.cullFovyScale << ",cullPan" << p.cullPanFrac;
     };
     pose("PL", o.labelPose);
     pose("PE", o.evalPose);

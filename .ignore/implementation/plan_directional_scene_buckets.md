@@ -1,7 +1,7 @@
 # Implementation Plan: Directional Scene Buckets (NOSP runs once at scene start, 6 world-direction trees, no per-frame inference)
 
 **Feature Name:** `directional-scene-buckets`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟠 Built, not run (implemented and unit-tested 2026-10-30, batch 50, commit `ff771c1`; no collection, training or flow run exists). See `playground/34_directional_scene_buckets/README.md` for build-time deviations from this text and `todo.md` §O `dsb-cull-workload-whole-scene-frusta` for the culling-view change (owner decision 2026-11-02, supersedes the "their frusta" wording in §1.3: `C_cull` uses a narrower panned view of each pose; edit not yet compiled).
 **Backlog entry:** `.ignore/todo/todo.md` → section **O. Directional scene buckets** (entry `directional-scene-buckets`); mirrored in `.ignore/todo/todo_spatial_splitting.md` → *Directional scene buckets (2026-10-30, mirror of `todo.md` §O)*
 **Playground:** `playground/34_directional_scene_buckets/` (governed by `playground/PLAYGROUND_RULES.md`; rule 9 from day one)
 **Isolation (user, 2026-10-30):** this is a **separate idea**. Every other idea, module, flow and verdict stays **unchanged**. All new code (C++ and Python) lives inside the idea folder. Existing engine code is **called, never edited**. The only file touched outside the idea folder is one guarded `add_subdirectory` line in the root `CMakeLists.txt` (Stage 1, Item 1).

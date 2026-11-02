@@ -35,7 +35,8 @@ int main() {
     const DsbRuntimeConfig cfg{};
     if (cfg.hysteresisFrames != 3 || cfg.marginFlip != 1.0f / 32.0f) { std::puts("runtime cfg wrong"); ++fails; }
     const PoseSetConfig pc{};
-    if (pc.directions != 256 || pc.gridM != 32 || pc.seed != 1 || pc.relaxSteps != 75) { std::puts("pose cfg wrong"); ++fails; }
+    if (pc.directions != 256 || pc.gridM != 32 || pc.seed != 1 || pc.relaxSteps != 75 ||
+        pc.cullFovyScale != 1.0f / 3.0f || pc.cullPanFrac != 0.5f) { std::puts("pose cfg wrong"); ++fails; }
     FaceWorkload w;
     if (w.raysPerPose != 0 || !w.poses.empty()) { std::puts("workload wrong"); ++fails; }
     std::puts(fails == 0 ? "dsb contracts OK" : "dsb contracts FAILED");

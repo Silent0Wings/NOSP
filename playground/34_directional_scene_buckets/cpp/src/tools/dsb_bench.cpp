@@ -515,8 +515,7 @@ bool BenchScene(const DsbSceneSpec& spec, const Ctx& c, SceneRes& res, std::stri
             camera::ViewpointMetricProfiler::GenerateRayGrid(cams.back(), c.pathGridM, 1.0f, grid, 0);
             w.rays = grid;
             w.raysPerPose = c.pathGridM * c.pathGridM;
-            w.frusta.push_back(render::MakeFrustumFromCamera(
-                cams.back(), 1.0f, float(camera::ViewpointMetricProfiler::kRayGridNearPlane), r0 + diag));
+            w.frusta.push_back(MakeCullFrustum(cams.back(), i, 0.5f * diag, r0 + diag, c.opt.evalPose));
             frameWl.push_back(std::move(w));
         }
         for (auto& sp2 : slots) {
@@ -660,7 +659,8 @@ void WriteJson(const fs::path& dir, const std::vector<SceneRes>& scenes, const C
     cfg["P_L"] = {{"directions", c.opt.labelPose.directions}, {"gridM", c.opt.labelPose.gridM},
                   {"seed", c.opt.labelPose.seed}, {"relaxSteps", c.opt.labelPose.relaxSteps}};
     cfg["P_E"] = {{"directions", c.opt.evalPose.directions}, {"gridM", c.opt.evalPose.gridM},
-                  {"seed", c.opt.evalPose.seed}, {"relaxSteps", c.opt.evalPose.relaxSteps}};
+                  {"seed", c.opt.evalPose.seed}, {"relaxSteps", c.opt.evalPose.relaxSteps},
+                  {"cullFovyScale", c.opt.evalPose.cullFovyScale}, {"cullPanFrac", c.opt.evalPose.cullPanFrac}};
     cfg["path_frames"] = c.pathFrames;
     cfg["path_gridM"] = c.pathGridM;
     cfg["parity_rays_per_face"] = c.parityRays;

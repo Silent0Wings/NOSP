@@ -3,3 +3,6 @@
 # CRLF working copy can never produce whole-file diffs.
 .ignore/todo/*.md text eol=lf
 .ignore/todo/**/*.md text eol=lf
+
+# The pinned bunny is SHA-256 checked byte for byte: never normalize its CRLF.
+assets/canonical/bunny.obj.txt -text
