@@ -264,8 +264,7 @@
       "one_line": "k-means decides per bucket whether idea 34's Model D runs at all.",
       "abstract": "Idea 34 runs Model D for all six face buckets at scene start. This idea asks whether k-means on each bucket's own descriptor can decide, before the model is consulted, whether the model is needed. Each bucket then reuses the static tree, builds from its cluster's stored parameters, or runs Model D. Its flow needs idea 34's full outputs before it can reach a result.",
       "plans": ["plan_kmeans_bucket_gate.md"],
-      "backlog": ["kmeans-bucket-gate"],
-      "card_deferred": "Another session has this idea marked as being worked on and is editing its README. Remove this field and re-run the generator when that entry is released."
+      "backlog": ["kmeans-bucket-gate"]
     },
     {
       "id": "27_svm_curved_occlusion_split", "family": "culling",

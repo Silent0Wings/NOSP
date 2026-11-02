@@ -29,7 +29,7 @@ Compare all ideas: `compare_all.bat` (read verdicts) or
 `compare_all.bat --run [--quick]` (run every flow first).
 
 Review every idea's verdict, gate, stage plots and reports in the browser, and record
-keep / omit decisions: `scriptsiewer.bat` (see `tools/viewer/README.md`).
+keep / omit decisions: `scripts\viewer.bat` (see `tools/viewer/README.md`).
 
 Shared engine code (C++ tools, `tools/training/`) is used in place, not
 copied into each folder. Idea folders own their scripts, configs, data,

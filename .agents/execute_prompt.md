@@ -106,3 +106,30 @@ EXECUTION PROTOCOL (STAGE-BY-STAGE)
 
 # =========================== COMPLETION SIGNAL ===========================
 At the completion of the execution run, execute `scripts/play_sound.bat 1` to signal pipeline completion.
+
+---
+
+<!-- idea-docs-footer -->
+## Ideas & Documentation
+
+**Where the ideas are.** An "idea" is one experimental implementation we are running or building: its playground folder plus the project code that belongs to it (`.agents/AGENTS.md`, "What Idea Means").
+- **Start here:** `doc/ideas/README.md` lists every idea with its status, integrity, document, folder and plan.
+- **Idea folder and document:** `playground/NN_idea_name/` and its `README.md`, which opens with a generated card: abstract, formal declaration, status, links.
+- **Run outputs:** `playground/_output/NN_idea_name/<mode>/`, including `verdict.json`.
+- **Plan:** `.ignore/implementation/plan_<feature>.md`.
+- **Backlog:** `.ignore/todo/todo.md`, its domain `todo_*.md` file, and `.agents/todo.md`.
+- **Abstracts and families:** `doc/ideas/catalog.json`.
+- **Binding rules:** `playground/PLAYGROUND_RULES.md`.
+
+**If you plan something, document it in the right path.**
+- Write the plan to `.ignore/implementation/plan_<feature>.md` and link it from its backlog entry, as the planning prompt requires.
+- For a new idea, also state its declared gate in the plan and add a `**Playground:**` line naming `playground/NN_idea_name/` to the entry. Check `playground/` and the backlog for numbers already claimed by another session.
+- Add the idea to `doc/ideas/catalog.json` when its folder is created, not before: the generator and the `ideas_docs_lint` test require a folder for every entry.
+
+**If you implement something, check the todo and update the documentation.**
+- **Before starting:** read the entry in `.ignore/todo/todo.md`, its domain file and `.agents/todo.md`. Skip anything another session has marked as occupied, and reserve the entry you take.
+- **When done:** update the plan status and tick the entries you finished. Add anything you found and did not fix to `.agents/todo.md`.
+- **Documentation:** update `doc/ideas/catalog.json` if the idea's purpose, plans or backlog keys changed, and update the hand-written README text outside the card. Then run `tools/training/.venv/Scripts/python.exe -B tools/docs/build_ideas_docs.py`.
+- **Never edit by hand:** `doc/ideas/README.md`, the idea cards, and the idea path list in `.agents/AGENTS.md` are generated.
+
+**In this prompt:** do this in Step 1 (check and reserve) and Step 4 (synchronize). A new idea's catalog entry is added as soon as its folder exists.
