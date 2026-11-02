@@ -54,10 +54,10 @@ Question: **is choosing the split depth PER VIEW worth anything over fixing one 
 
 | lambda | best fixed D | fixed mean C/C_SAH | root-only mean | oracle D* mean | gain % | random mean | views | gate (>= 1.0 %) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 0.00000 | 3 | 0.97624 | 0.98968 | 0.97563 | **0.060** | 0.98689 | 1000 | fail |
-| 0.00050 | 3 | 0.97624 | 0.98968 | 0.97860 | **0.114** | 0.98796 | 1000 | fail |
-| 0.00100 | 3 | 0.97624 | 0.98968 | 0.98130 | **0.193** | 0.98735 | 1000 | fail |
-| 0.00200 | 2 | 0.98310 | 0.98968 | 0.98561 | **0.349** | 0.98761 | 1000 | fail |
+| 0.00000 | 3 | 0.97623 | 0.98968 | 0.97563 | **0.060** | 0.98688 | 1000 | fail |
+| 0.00050 | 3 | 0.97623 | 0.98968 | 0.97859 | **0.114** | 0.98796 | 1000 | fail |
+| 0.00100 | 3 | 0.97623 | 0.98968 | 0.98130 | **0.193** | 0.98734 | 1000 | fail |
+| 0.00200 | 2 | 0.98310 | 0.98968 | 0.98561 | **0.350** | 0.98761 | 1000 | fail |
 | 0.00500 | 1 | 0.98968 | 0.98968 | 0.99222 | **0.246** | 0.98693 | 1000 | fail |
 
 ### shell 4 (mean radius 1.4988, 1000 views)
@@ -76,7 +76,7 @@ Question: **is choosing the split depth PER VIEW worth anything over fixing one 
 |---:|---:|---:|---:|---:|---:|---:|---:|---|
 | 0.00000 | 3 | 0.98188 | 0.98920 | 0.98169 | **0.020** | 0.98934 | 1000 | fail |
 | 0.00050 | 3 | 0.98188 | 0.98920 | 0.98465 | **0.074** | 0.98966 | 1000 | fail |
-| 0.00100 | 2 | 0.98545 | 0.98920 | 0.98698 | **0.147** | 0.98915 | 1000 | fail |
+| 0.00100 | 2 | 0.98545 | 0.98920 | 0.98698 | **0.147** | 0.98914 | 1000 | fail |
 | 0.00200 | 1 | 0.98920 | 0.98920 | 0.98983 | **0.137** | 0.98931 | 1000 | fail |
 | 0.00500 | 1 | 0.98920 | 0.98920 | 0.99373 | **0.047** | 0.98902 | 1000 | fail |
 
@@ -84,4 +84,4 @@ Question: **is choosing the split depth PER VIEW worth anything over fixing one 
 
 Plan section 1.2 row (d), "best fixed depth with the best constant planes", needs the cost of a tree built from ONE pose-independent (axis, t) set. That number cannot be derived from the stored cost vectors -- it requires rebuilding the tree per view with the constant planes and re-tracing that view's rays -- so this audit does not print a number for it rather than estimating one.
 
-nosp_headroom_audit --depthplane: NOTHING TO LEARN -> C:\Users\silent\Github\NOSP-\playground\_output\08_depth_and_plane_predictor\full\02_audit\depthplane_audit.md / C:\Users\silent\Github\NOSP-\playground\_output\08_depth_and_plane_predictor\full\02_audit\depthplane_audit.json
+nosp_headroom_audit --depthplane: NOTHING TO LEARN -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\08_depth_and_plane_predictor\full\02_audit\depthplane_audit.md / C:\Users\Gica\Github_Clones\NOSP-\playground\_output\08_depth_and_plane_predictor\full\02_audit\depthplane_audit.json

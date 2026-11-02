@@ -53,15 +53,15 @@ FlatBVH MakeStatic() {
     return st;
 }
 
-nosp::Camera3D CamAt(float x, float y, float z) {
-    nosp::Camera3D c{};
-    c.position = nosp::Vector3{x, y, z};
+Camera3D CamAt(float x, float y, float z) {
+    Camera3D c{};
+    c.position = Vector3{x, y, z};
     return c;
 }
 
 // Barely dominant (margin 0.01, below 1/32): X over Y, then Y over X.
-nosp::Camera3D NearX() { return CamAt(10.0f, 9.9f, 0.0f); }   // face 0
-nosp::Camera3D NearY() { return CamAt(9.9f, 10.0f, 0.0f); }   // face 2
+Camera3D NearX() { return CamAt(10.0f, 9.9f, 0.0f); }   // face 0
+Camera3D NearY() { return CamAt(9.9f, 10.0f, 0.0f); }   // face 2
 
 // Deterministic scene, same generators as idea 34's tree builder test.
 struct Lcg {
@@ -76,22 +76,22 @@ std::vector<spatial::Triangle> MakeMesh(std::size_t n, std::uint64_t seed) {
     Lcg r{seed};
     std::vector<spatial::Triangle> t;
     for (std::size_t i = 0; i < n; ++i) {
-        const nosp::Vector3 c{r.next() * 10.f - 5.f, r.next() * 10.f - 5.f, r.next() * 10.f - 5.f};
-        auto o = [&] { return nosp::Vector3{(r.next() - .5f) * .6f, (r.next() - .5f) * .6f, (r.next() - .5f) * .6f}; };
-        const nosp::Vector3 a = o(), b = o(), d = o();
+        const Vector3 c{r.next() * 10.f - 5.f, r.next() * 10.f - 5.f, r.next() * 10.f - 5.f};
+        auto o = [&] { return Vector3{(r.next() - .5f) * .6f, (r.next() - .5f) * .6f, (r.next() - .5f) * .6f}; };
+        const Vector3 a = o(), b = o(), d = o();
         t.push_back({{c.x + a.x, c.y + a.y, c.z + a.z}, {c.x + b.x, c.y + b.y, c.z + b.z},
                      {c.x + d.x, c.y + d.y, c.z + d.z}});
     }
     return t;
 }
 
-std::vector<nosp::Ray> MakeRays(std::size_t n, std::uint64_t seed) {
+std::vector<Ray> MakeRays(std::size_t n, std::uint64_t seed) {
     Lcg r{seed};
-    std::vector<nosp::Ray> rays;
+    std::vector<Ray> rays;
     for (std::size_t i = 0; i < n; ++i) {
-        nosp::Ray ray{};
+        Ray ray{};
         ray.position = {-12.f, (r.next() - .5f) * 10.f, (r.next() - .5f) * 10.f};
-        nosp::Vector3 d{1.f, (r.next() - .5f) * .5f, (r.next() - .5f) * .5f};
+        Vector3 d{1.f, (r.next() - .5f) * .5f, (r.next() - .5f) * .5f};
         const float l = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
         ray.direction = {d.x / l, d.y / l, d.z / l};
         rays.push_back(ray);
@@ -99,14 +99,14 @@ std::vector<nosp::Ray> MakeRays(std::size_t n, std::uint64_t seed) {
     return rays;
 }
 
-std::vector<nosp::Camera3D> OracleCams() {
-    std::vector<nosp::Camera3D> cams;
+std::vector<Camera3D> OracleCams() {
+    std::vector<Camera3D> cams;
     for (int k = 0; k < 6; ++k) {
-        nosp::Camera3D cam{};
+        Camera3D cam{};
         const float ang = 0.5f * static_cast<float>(k);
-        cam.position = nosp::Vector3{18.f * std::cos(ang), 3.f * static_cast<float>(k % 4) - 4.f, 18.f * std::sin(ang)};
-        cam.target = nosp::Vector3{0.f, 0.f, 0.f};
-        cam.up = nosp::Vector3{0.f, 1.f, 0.f};
+        cam.position = Vector3{18.f * std::cos(ang), 3.f * static_cast<float>(k % 4) - 4.f, 18.f * std::sin(ang)};
+        cam.target = Vector3{0.f, 0.f, 0.f};
+        cam.up = Vector3{0.f, 1.f, 0.f};
         cam.fovy = 50.f;
         cam.projection = CAMERA_PERSPECTIVE;
         cams.push_back(cam);
@@ -115,9 +115,9 @@ std::vector<nosp::Camera3D> OracleCams() {
 }
 
 // Closest hit vs a brute force over every triangle; culled set vs BruteForceIndex (idea 34's parity rules).
-void CheckOracle(const FlatBVH& t, const std::vector<spatial::Triangle>& tris, const std::vector<nosp::Ray>& rays,
-                 const std::vector<nosp::BoundingBox>& boxes, spatial::BruteForceIndex& bf,
-                 const std::vector<nosp::Camera3D>& cams) {
+void CheckOracle(const FlatBVH& t, const std::vector<spatial::Triangle>& tris, const std::vector<Ray>& rays,
+                 const std::vector<BoundingBox>& boxes, spatial::BruteForceIndex& bf,
+                 const std::vector<Camera3D>& cams) {
     for (std::size_t i = 0; i < rays.size(); i += 3) {
         const spatial::RayHit h = spatial::TraverseRay<false>(t, tris, rays[i], nullptr);
         float best = -1.f;
@@ -133,7 +133,7 @@ void CheckOracle(const FlatBVH& t, const std::vector<spatial::Triangle>& tris, c
     spatial::CullScratch cs;
     cs.Reserve(ct, boxes.size());
     std::vector<std::uint32_t> vis(boxes.size());
-    for (const nosp::Camera3D& cam : cams) {
+    for (const Camera3D& cam : cams) {
         const nosp::math::Frustum f = nosp::render::MakeFrustumFromCamera(cam, 1.0f, 0.1f, 60.f);
         std::uint32_t n = 0;
         spatial::QueryCountedTree<true>(ct, boxes, f, cs, vis, n);
@@ -152,7 +152,7 @@ int main() {
 
     // T0 faces are served the static tree, the others their own tree
     {
-        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), nosp::Vector3{0, 0, 0});
+        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), Vector3{0, 0, 0});
         CHECK(kb.StaticTree().primIndices.size() == 100);
         for (std::size_t fi = 0; fi < dsb::kFaceCount; ++fi) {
             const auto f = static_cast<std::uint8_t>(fi);
@@ -184,8 +184,8 @@ int main() {
 
     // identical ActiveFace, served tree and telemetry to a bare DsbBucketRuntime over a camera sequence
     {
-        dsb::DsbBucketRuntime bare(MakeTrees(), MakeStatic(), nosp::Vector3{0, 0, 0});
-        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), nosp::Vector3{0, 0, 0});
+        dsb::DsbBucketRuntime bare(MakeTrees(), MakeStatic(), Vector3{0, 0, 0});
+        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), Vector3{0, 0, 0});
         std::uint64_t s = 99;
         auto rnd = [&s]() {
             s = s * 6364136223846793005ull + 1442695040888963407ull;
@@ -193,7 +193,7 @@ int main() {
         };
         bool sameActive = true, sameServed = true;
         for (int i = 0; i < 400; ++i) {
-            const nosp::Camera3D cam = CamAt(rnd() * 20.f - 10.f, rnd() * 20.f - 10.f, rnd() * 20.f - 10.f);
+            const Camera3D cam = CamAt(rnd() * 20.f - 10.f, rnd() * 20.f - 10.f, rnd() * 20.f - 10.f);
             const FlatBVH& served = kb.Update(cam);
             (void)bare.Update(cam);
             const std::uint8_t f = kb.ActiveFace();
@@ -213,7 +213,7 @@ int main() {
 
     // MemoryBytes: static (100) + non-T0 trees (1 + 3 + 5 + 6); the two empty T0 trees count 0 bytes
     {
-        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), nosp::Vector3{0, 0, 0});
+        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), Vector3{0, 0, 0});
         CHECK(kb.MemoryBytes() == (100 + 1 + 3 + 5 + 6) * sizeof(std::uint32_t));
         (void)kb.Update(NearX());
         (void)kb.Update(NearY());
@@ -222,7 +222,7 @@ int main() {
 
     // ResetRuntimeState: telemetry, active face and priming restart
     {
-        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), nosp::Vector3{0, 0, 0});
+        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), Vector3{0, 0, 0});
         (void)kb.Update(CamAt(10, 1, 0));
         (void)kb.Update(CamAt(1, 10, 0));   // margin flip to face 2
         CHECK(kb.ActiveFace() == 2);
@@ -237,8 +237,8 @@ int main() {
 
     // zero allocation over 10,000 Update calls
     {
-        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), nosp::Vector3{0, 0, 0});
-        const std::array<nosp::Camera3D, 4> cams = {NearX(), NearY(), CamAt(-5, 1, 1), CamAt(1, 10, 0)};
+        kbg::KbgBucketRuntime kb(MakeTrees(), kUsesStatic, MakeStatic(), Vector3{0, 0, 0});
+        const std::array<Camera3D, 4> cams = {NearX(), NearY(), CamAt(-5, 1, 1), CamAt(1, 10, 0)};
         (void)kb.Update(cams[0]);
         nosp::test::ResetAllocCounters();
         NOSP_EXPECT_NO_ALLOC({
@@ -252,7 +252,7 @@ int main() {
     {
         const auto tris = MakeMesh(800, 9);
         const auto rays = MakeRays(100, 10);
-        std::vector<nosp::BoundingBox> boxes;
+        std::vector<BoundingBox> boxes;
         spatial::ComputeTriangleBounds(tris, boxes);
         spatial::BruteForceIndex bf;
         bf.Build(boxes);
@@ -269,9 +269,9 @@ int main() {
         for (std::size_t f = 0; f < dsb::kFaceCount; ++f) {
             if (!kUsesStatic[f]) trees[f] = builtTree;
         }
-        kbg::KbgBucketRuntime kb(std::move(trees), kUsesStatic, std::move(staticTree), nosp::Vector3{0, 0, 0});
+        kbg::KbgBucketRuntime kb(std::move(trees), kUsesStatic, std::move(staticTree), Vector3{0, 0, 0});
 
-        const std::vector<nosp::Camera3D> cams = OracleCams();
+        const std::vector<Camera3D> cams = OracleCams();
         CHECK(&kb.ServedTree(1) == &kb.StaticTree());
         CheckOracle(kb.ServedTree(1), tris, rays, boxes, bf, cams);   // T0 face: static tree
         CheckOracle(kb.ServedTree(2), tris, rays, boxes, bf, cams);   // built face

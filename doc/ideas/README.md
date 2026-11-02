@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 37 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 55 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,7 +13,7 @@ This index covers all 37 ideas. Project overview: [root README](../../README.md)
 | PASS | 2 |
 | FAIL | 21 |
 | NOT RUN | 12 |
-| NOT IMPLEMENTED | 2 |
+| NOT IMPLEMENTED | 20 |
 
 **18 of the 23 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -49,6 +49,16 @@ Models that map a camera pose to partition parameters, from depth budgets to who
 | 15 | [model2_learned_lut](../../playground/15_model2_learned_lut/README.md) | Model 2: memorize a known camera trajectory as a small network. | **FAIL** (0/1 units) | BROKEN | [folder](../../playground/15_model2_learned_lut/) | [plan](../../.ignore/implementation/plan_model2_learned_lut.md) |
 | 16 | [view_conditioned_parameter_predictor](../../playground/16_view_conditioned_parameter_predictor/README.md) | Predict oriented split parameters, wrapped around a deterministic builder. | Not run (smoke: INCOMPLETE) | REVIEW | [folder](../../playground/16_view_conditioned_parameter_predictor/) | [plan](../../.ignore/implementation/plan_view_conditioned_parameter_predictor.md) |
 | 17 | [cross_mesh_generalization](../../playground/17_cross_mesh_generalization/README.md) | One model across meshes, conditioned on geometry descriptors. | **FAIL** (0/1 units) | BROKEN | [folder](../../playground/17_cross_mesh_generalization/) | [plan](../../.ignore/implementation/plan_cross_mesh_generalization.md) |
+| 38 | [recursive_node_wise_with_view_selection](../../playground/38_recursive_node_wise_with_view_selection/README.md) | Pick a split family per view, then run the recursive predictor only inside it. | Not implemented | not checked | [folder](../../playground/38_recursive_node_wise_with_view_selection/) | [plan](../../.ignore/implementation/plan_recursive_node_wise_with_view_selection.md) |
+| 39 | [recursive_node_wise_adaptive_depth](../../playground/39_recursive_node_wise_adaptive_depth/README.md) | Idea 09 plus a learned stop decision at each node, under a node budget. | Not implemented | not checked | [folder](../../playground/39_recursive_node_wise_adaptive_depth/) | [plan](../../.ignore/implementation/plan_recursive_node_wise_adaptive_depth.md) |
+| 41 | [recursive_node_wise_with_memory](../../playground/41_recursive_node_wise_with_memory/README.md) | Give each node its parent's prediction and a geometric residual as explicit inputs. | Not implemented | not checked | [folder](../../playground/41_recursive_node_wise_with_memory/) | [plan](../../.ignore/implementation/plan_recursive_node_wise_with_memory.md) |
+| 42 | [recursive_node_wise_beam_search](../../playground/42_recursive_node_wise_beam_search/README.md) | Keep the top-k splits per node and keep the full tree with the lowest measured cost. | Not implemented | not checked | [folder](../../playground/42_recursive_node_wise_beam_search/) | [plan](../../.ignore/implementation/plan_recursive_node_wise_beam_search.md) |
+| 43 | [recursive_node_wise_rollback](../../playground/43_recursive_node_wise_rollback/README.md) | Discard a split when it makes the measured whole-view cost worse. | Not implemented | not checked | [folder](../../playground/43_recursive_node_wise_rollback/) | [plan](../../.ignore/implementation/plan_recursive_node_wise_rollback.md) |
+| 47 | [hybrid_global_local_split](../../playground/47_hybrid_global_local_split/README.md) | One fixed root split for all views, with node-wise prediction below it. | Not implemented | not checked | [folder](../../playground/47_hybrid_global_local_split/) | [plan](../../.ignore/implementation/plan_hybrid_global_local_split.md) |
+| 48 | [failure_mining_curriculum](../../playground/48_failure_mining_curriculum/README.md) | Reweight training toward the views the model gets most wrong, without leaking test views. | Not implemented | not checked | [folder](../../playground/48_failure_mining_curriculum/) | [plan](../../.ignore/implementation/plan_failure_mining_curriculum.md) |
+| 49 | [mesh_embedding_conditioning](../../playground/49_mesh_embedding_conditioning/README.md) | Add a mesh descriptor to the recursive model, under leave-one-mesh-out. | Not implemented | not checked | [folder](../../playground/49_mesh_embedding_conditioning/) | [plan](../../.ignore/implementation/plan_mesh_embedding_conditioning.md) |
+| 50 | [leave_one_mesh_out_protocol](../../playground/50_leave_one_mesh_out_protocol/README.md) | A reusable leave-one-mesh-out harness, first applied to idea 09 unchanged. | Not implemented | not checked | [folder](../../playground/50_leave_one_mesh_out_protocol/) | [plan](../../.ignore/implementation/plan_leave_one_mesh_out_protocol.md) |
+| 54 | [uncertainty_ensemble_vote](../../playground/54_uncertainty_ensemble_vote/README.md) | Small node-level ensembles vote on each split; disagreement calls an exact sweep. | Not implemented | not checked | [folder](../../playground/54_uncertainty_ensemble_vote/) | [plan](../../.ignore/implementation/plan_uncertainty_ensemble_vote.md) |
 
 ## Model 1 on the high-depth-complexity mesh
 
@@ -76,6 +86,13 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 13 | [partitioner_gradient_algorithm_depth](../../playground/13_partitioner_gradient_algorithm_depth/README.md) | Phase 2: predict the best (algorithm, build depth) pair. Not implemented. | Not implemented | OK | [folder](../../playground/13_partitioner_gradient_algorithm_depth/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_algorithm_depth.md) |
 | 14 | [per_view_structure_selection](../../playground/14_per_view_structure_selection/README.md) | Trace every structure per view and measure how view-dependent the winner is. | **PASS** (9/11 units) | BROKEN | [folder](../../playground/14_per_view_structure_selection/) | [plan](../../.ignore/implementation/plan_per_view_structure_selection.md) |
 | 25 | [partitioner_gradient_frustum_cells_exact_depth](../../playground/25_partitioner_gradient_frustum_cells_exact_depth/README.md) | Idea 12 with depth slices fitted to the mesh's exact extent. | **FAIL** (0/24 units) | BROKEN | [folder](../../playground/25_partitioner_gradient_frustum_cells_exact_depth/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) |
+| 40 | [per_view_selection_with_knn_fallback](../../playground/40_per_view_selection_with_knn_fallback/README.md) | A per-view selector that falls back to same-mesh kNN or the global best when unsure. | Not implemented | not checked | [folder](../../playground/40_per_view_selection_with_knn_fallback/) | [plan](../../.ignore/implementation/plan_per_view_selection_with_knn_fallback.md) |
+| 44 | [per_view_selection_top_k_rerank](../../playground/44_per_view_selection_top_k_rerank/README.md) | The selector proposes its top structures; a small real trace picks the winner. | Not implemented | not checked | [folder](../../playground/44_per_view_selection_top_k_rerank/) | [plan](../../.ignore/implementation/plan_per_view_selection_top_k_rerank.md) |
+| 45 | [per_view_selection_temporal_coherence](../../playground/45_per_view_selection_temporal_coherence/README.md) | Penalize structure switches between frames to cut flicker and rebuild cost. | Not implemented | not checked | [folder](../../playground/45_per_view_selection_temporal_coherence/) | [plan](../../.ignore/implementation/plan_per_view_selection_temporal_coherence.md) |
+| 46 | [per_view_selection_regret_loss](../../playground/46_per_view_selection_regret_loss/README.md) | Build the per-view selector and train it on cost regret, not on accuracy. | Not implemented | not checked | [folder](../../playground/46_per_view_selection_regret_loss/) | [plan](../../.ignore/implementation/plan_per_view_selection_regret_loss.md) |
+| 51 | [cost_model_distillation](../../playground/51_cost_model_distillation/README.md) | A small network that predicts measured cost, used only to rank candidates. | Not implemented | not checked | [folder](../../playground/51_cost_model_distillation/) | [plan](../../.ignore/implementation/plan_cost_model_distillation.md) |
+| 52 | [frustum_cell_node_wise](../../playground/52_frustum_cell_node_wise/README.md) | Let each frustum cell choose its own split depth, if overhead leaves any room. | Not implemented | not checked | [folder](../../playground/52_frustum_cell_node_wise/) | [plan](../../.ignore/implementation/plan_frustum_cell_node_wise.md) |
+| 55 | [speed_quality_pareto_policy](../../playground/55_speed_quality_pareto_policy/README.md) | Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. | Not implemented | not checked | [folder](../../playground/55_speed_quality_pareto_policy/) | [plan](../../.ignore/implementation/plan_speed_quality_pareto_policy.md) |
 
 ## kNN and the onion
 
@@ -100,6 +117,7 @@ Cached sets of trees chosen along a known path or once at scene start, with litt
 | 34 | [directional_scene_buckets](../../playground/34_directional_scene_buckets/README.md) | Six face trees built once at scene start, with no per-frame inference. | Not run | OK | [folder](../../playground/34_directional_scene_buckets/) | [plan](../../.ignore/implementation/plan_directional_scene_buckets.md) |
 | 35 | [kmeans_bucket_gate](../../playground/35_kmeans_bucket_gate/README.md) | k-means decides per bucket whether idea 34's Model D runs at all. | Not run | OK | [folder](../../playground/35_kmeans_bucket_gate/) | [plan](../../.ignore/implementation/plan_kmeans_bucket_gate.md) |
 | 37 | [per_instance_view_bucket](../../playground/37_per_instance_view_bucket/README.md) | One shared bucket of 12 view-optimized trees; each instance picks by its own angle. | Not implemented | OK | [folder](../../playground/37_per_instance_view_bucket/) | [plan](../../.ignore/implementation/plan_per_instance_view_bucket.md) |
+| 53 | [path_segment_swap_with_selector](../../playground/53_path_segment_swap_with_selector/README.md) | Idea 26's cached trees, with a per-view selector deciding when a swap pays off. | Not implemented | not checked | [folder](../../playground/53_path_segment_swap_with_selector/) | [plan](../../.ignore/implementation/plan_path_segment_swap_with_selector.md) |
 
 ## Occlusion and culling
 
