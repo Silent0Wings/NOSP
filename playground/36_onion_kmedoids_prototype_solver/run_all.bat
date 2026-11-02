@@ -1,0 +1,18 @@
+@echo off
+rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
+rem Idea 36 - onion k-medoids prototype solver, a variant of idea 32 (plan_onion_kmedoids_prototype_solver.md)
+rem   run_all.bat               full run (3 seeds x 2 splits, multi-shell)
+rem   run_all.bat --quick       smoke run (cached v1000, 1 seed, 2 units; never a verdict)
+rem   run_all.bat --list        list the stages
+rem The exit code of scripts\run_flow.py must reach the caller: `exit /b %errorlevel%`
+rem inside an `if exist ( ... )` block is expanded when the block is parsed and would
+rem always return 0, so the flow call sits outside any block.
+setlocal
+call "%~dp0..\_shared\env.bat"
+if errorlevel 1 exit /b %errorlevel%
+rem Integrity check first (PLAYGROUND_RULES.md rule 10), outside the flow so a flow
+rem cannot certify itself. BROKEN -> verdict.json ERROR with the reason, exit 1.
+call "%~dp0..\check_integrity.bat" "%~dp0." --static --write-verdict %*
+if errorlevel 1 exit /b 1
+"%NOSP_PY%" "%~dp0scripts\run_flow.py" %*
+exit /b %errorlevel%
