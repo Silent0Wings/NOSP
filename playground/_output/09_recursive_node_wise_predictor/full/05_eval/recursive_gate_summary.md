@@ -2,9 +2,9 @@
 
 Gate: **depth-2 recursive cost < depth-1 single-split root cost on held-out views** (mean ratio < 1.0 required).
 
-- hierarchical dataset: `C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\02_hier-datagen\trees.hier`
-- mesh: `C:\Users\silent\Github\NOSP-\external\3d\bunny.obj.txt`
-- run dirs: `C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed1337`, `C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed7`, `C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed42`
+- hierarchical dataset: `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\02_hier-datagen\trees.hier`
+- mesh: `C:\Users\Gica\Github_Clones\NOSP-\external\3d\bunny.obj.txt`
+- run dirs: `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed1337`, `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed7`, `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed42`
 - measurer: `build/bin/nosp_recursive_eval.exe` (the cost is measured by the C++ `RecursiveTreeCost` on autoregressively predicted trees; this report only aggregates)
 
 ## Per-view measured costs
@@ -216,7 +216,7 @@ A depth-2 tree beats a depth-1 tree for almost any non-degenerate split, so the 
 ## Depth-latency budget
 
 - runtime: onnx (reported by nosp_recursive_eval)
-- D=4 inference P99: 1080.300000 us (mean 676.202000 us; four Runs, one per level)
+- D=4 inference P99: 265.600000 us (mean 234.365000 us; four Runs, one per level)
 - latency samples: 200
 
 Budget reference: `P99 < 0.2 ms` (`200 us`) for `levels = 4` is the measured target of the `depth-latency-budget` sub-task; the measurement is taken at depth 4 regardless of the gate's depth.
@@ -228,7 +228,7 @@ GATE: PASS — mean ratio 0.5930 (< 1.0 required)
 ```
 
 <!-- machine-readable; these six spellings appear nowhere else in this file, and the order is leak-proof for a newline-spanning numeric scan -->
-latencyP99_us_D4: 1080.3000
+latencyP99_us_D4: 265.6000
 meanRatio: 0.5930
 viewsImproved: 180
 viewsTotal: 180

@@ -29,7 +29,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 179.183
+      "collectionSeconds": 128.182
     },
     {
       "config": "C_T2_S2_uniform",
@@ -59,7 +59,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 179.183
+      "collectionSeconds": 128.182
     },
     {
       "config": "C_T2_S2_log",
@@ -89,7 +89,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 204.35
+      "collectionSeconds": 144.668
     },
     {
       "config": "C_T2_S2_log",
@@ -119,7 +119,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 204.35
+      "collectionSeconds": 144.668
     },
     {
       "config": "C_T2_S3_uniform",
@@ -149,7 +149,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 210.562
+      "collectionSeconds": 157.69
     },
     {
       "config": "C_T2_S3_uniform",
@@ -179,7 +179,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 210.562
+      "collectionSeconds": 157.69
     },
     {
       "config": "C_T2_S3_log",
@@ -209,7 +209,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 245.679
+      "collectionSeconds": 172.35
     },
     {
       "config": "C_T2_S3_log",
@@ -239,7 +239,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 245.679
+      "collectionSeconds": 172.35
     },
     {
       "config": "C_T2_S4_uniform",
@@ -269,7 +269,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 254.425
+      "collectionSeconds": 180.407
     },
     {
       "config": "C_T2_S4_uniform",
@@ -299,7 +299,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 254.425
+      "collectionSeconds": 180.407
     },
     {
       "config": "C_T2_S4_log",
@@ -329,7 +329,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 301.534
+      "collectionSeconds": 194.474
     },
     {
       "config": "C_T2_S4_log",
@@ -359,7 +359,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 301.534
+      "collectionSeconds": 194.474
     },
     {
       "config": "C_T4_S2_uniform",
@@ -389,7 +389,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 181.61
+      "collectionSeconds": 124.155
     },
     {
       "config": "C_T4_S2_uniform",
@@ -419,7 +419,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 181.61
+      "collectionSeconds": 124.155
     },
     {
       "config": "C_T4_S2_log",
@@ -449,7 +449,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 206.333
+      "collectionSeconds": 139.043
     },
     {
       "config": "C_T4_S2_log",
@@ -479,7 +479,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 206.333
+      "collectionSeconds": 139.043
     },
     {
       "config": "C_T4_S3_uniform",
@@ -509,7 +509,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 252.612
+      "collectionSeconds": 155.223
     },
     {
       "config": "C_T4_S3_uniform",
@@ -539,7 +539,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 252.612
+      "collectionSeconds": 155.223
     },
     {
       "config": "C_T4_S3_log",
@@ -569,7 +569,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 244.356
+      "collectionSeconds": 170.607
     },
     {
       "config": "C_T4_S3_log",
@@ -599,7 +599,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 244.356
+      "collectionSeconds": 170.607
     },
     {
       "config": "C_T4_S4_uniform",
@@ -629,7 +629,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 295.528
+      "collectionSeconds": 179.89
     },
     {
       "config": "C_T4_S4_uniform",
@@ -659,7 +659,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 295.528
+      "collectionSeconds": 179.89
     },
     {
       "config": "C_T4_S4_log",
@@ -689,7 +689,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 440.607
+      "collectionSeconds": 195.12
     },
     {
       "config": "C_T4_S4_log",
@@ -719,7 +719,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 440.607
+      "collectionSeconds": 195.12
     }
   ],
   "missingRows": [],
@@ -752,7 +752,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 181.61
+      "collectionSeconds": 124.155
     },
     "W_cull": {
       "config": "C_T2_S2_log",
@@ -782,7 +782,7 @@
       "unionExtra": 0,
       "rayHitMismatches": 0,
       "poses": 6144,
-      "collectionSeconds": 204.35
+      "collectionSeconds": 144.668
     }
   },
   "rayHitMismatches": 0

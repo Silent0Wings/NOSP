@@ -1,29 +1,29 @@
 {
-  "fingerprint": "92f8a28e7989ced3",
+  "fingerprint": "7500b96ef0b6ec3d",
   "stages": {
     "collect": {
       "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
-        "collect_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+        "collect_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
         "collect_nothing_to_learn": false,
         "collect_exit": 0
       },
-      "seconds": 1075.8,
+      "seconds": 879.4,
       "metrics": {},
-      "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-      "finished_utc": "2026-10-18T19:35:32+00:00",
+      "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+      "finished_utc": "2026-11-02T19:58:31+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+          "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
           "stage": "collect"
         }
       ]
     },
     "tournament": {
       "outputs": {
-        "tournament_json": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\02_tournament\\tournament.json",
-        "tournament_md": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\02_tournament\\tournament.md",
+        "tournament_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\02_tournament\\tournament.json",
+        "tournament_md": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\02_tournament\\tournament.md",
         "tournament": {
           "gate": "Gate 1",
           "rows": [
@@ -270,26 +270,26 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-      "finished_utc": "2026-10-18T19:35:32+00:00",
+      "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+      "finished_utc": "2026-11-02T19:58:31+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+          "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
           "stage": "tournament"
         }
       ]
     },
     "plots": {
       "outputs": {
-        "plots_status": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots\\plots_status.json",
+        "plots_status": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots\\plots_status.json",
         "plots_png": true,
-        "plots_report": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots\\gradient_summary.md"
+        "plots_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots\\gradient_summary.md"
       },
-      "seconds": 8.4,
+      "seconds": 7.7,
       "metrics": {},
-      "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-      "finished_utc": "2026-10-18T19:35:41+00:00",
+      "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+      "finished_utc": "2026-11-02T19:58:39+00:00",
       "binaries": []
     },
     "gate1_decision": {
@@ -301,11 +301,11 @@
           "report": "04_gate1_decision/gate1_summary.md",
           "detail": "at least 1 workload must satisfy pooledNetGainPct >= 1 and rowsComplete >= 1: 0/2 pass; variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; ; rules from tournament.json"
         },
-        "gate1_summary": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\04_gate1_decision\\gate1_summary.md",
-        "gate1_rules": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\04_gate1_decision\\gate1_rules.json",
+        "gate1_summary": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\04_gate1_decision\\gate1_summary.md",
+        "gate1_rules": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\04_gate1_decision\\gate1_rules.json",
         "gate1_rules_source": "tournament.json"
       },
-      "seconds": 0.9,
+      "seconds": 2.6,
       "metrics": {
         "netGainPct_pooled_W_ray": 0.0,
         "netGainPct_pooled_W_cull": 0.836207,
@@ -318,8 +318,8 @@
         "survivingWorkloads": 1,
         "bucketMemoryBytes": 518112
       },
-      "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-      "finished_utc": "2026-10-18T19:35:42+00:00",
+      "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+      "finished_utc": "2026-11-02T19:58:41+00:00",
       "binaries": []
     }
   }

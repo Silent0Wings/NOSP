@@ -3932,6 +3932,8 @@ if(NOSP_BUILD_TESTS)
             target_include_directories(nosp_inference_cache_parity_tests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external)
             target_link_libraries(nosp_inference_cache_parity_tests PRIVATE raylib)
             add_test(NAME inference_cache_parity COMMAND nosp_inference_cache_parity_tests)
+            # Both parity tests use the same temp folder (TempDir() in the test).
+            set_tests_properties(inference_cache_parity PROPERTIES RESOURCE_LOCK inference_cache_tempdir)
             set_tests_properties(inference_cache_parity PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
             if(NOSP_HAVE_ONNXRUNTIME)
                 target_link_libraries(nosp_inference_cache_parity_tests PRIVATE onnxruntime)
@@ -3941,6 +3943,7 @@ if(NOSP_BUILD_TESTS)
                     add_test(NAME inference_cache_parity_dynamic
                         COMMAND nosp_inference_cache_parity_tests
                                 "${CMAKE_BINARY_DIR}/fixtures/m2_dynamic/nosp_model2_dummy_dynamic.onnx")
+                    set_tests_properties(inference_cache_parity_dynamic PROPERTIES RESOURCE_LOCK inference_cache_tempdir)
                     set_tests_properties(inference_cache_parity_dynamic PROPERTIES FIXTURES_REQUIRED m2_dynamic)
                     nosp_register_onnx_test(inference_cache_parity_dynamic nosp_inference_cache_parity_tests)
                 endif()

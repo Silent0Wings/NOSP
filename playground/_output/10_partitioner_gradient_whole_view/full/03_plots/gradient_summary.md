@@ -1,7 +1,7 @@
-# Gradient maps — C:\Users\silent\Github\NOSP-\playground\_output\10_partitioner_gradient_whole_view\full\01_collect\whole-view_both
+# Gradient maps — C:\Users\Gica\Github_Clones\NOSP-\playground\_output\10_partitioner_gradient_whole_view\full\01_collect\whole-view_both
 
 - cells: 12288 rows, workloads: W_cull, W_ray, cell index: 0
-- PNG maps: yes (matplotlib 3.11.2)
+- PNG maps: yes (matplotlib 3.9.4)
 - table style: 6 (latitude) x 12 (longitude) majority winner
 
 | slot | entrant | name | status | memory (bytes) |

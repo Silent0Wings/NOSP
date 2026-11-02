@@ -37,6 +37,7 @@ the per-view oracle beats SAH by 3.349% and the best constant cell by 3.349% (>=
 | | Value |
 |---|---:|
 | cells finite on every view | 149 / 153 |
+| fixed cells with mean C/C_SAH < 1.000 | 0 of 149 scored |
 | near-tie views (2nd best within 1 %) | 100.00 % |
 | rejected (+inf) cells, X / Y / Z | 1.96 % / 3.92 % / 1.96 % |
 ## Per-distance breakdown (6 shells)

@@ -39,6 +39,7 @@ For each fold m, the predictor is trained on the other 4 meshes and evaluated st
 - **Average Cost Ratio (C_pred / C_opt):** `1.1916`
 - **Average SAH Ratio (C_pred / C_SAH):** `1.1571`
 - **Average Regression Rate:** `81.8%`
+- **Views skipped (non-finite looked-up cost):** `0` (per fold: [0, 0, 0, 0, 0])
 
 ---
 
