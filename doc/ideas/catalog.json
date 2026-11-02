@@ -267,6 +267,14 @@
       "backlog": ["kmeans-bucket-gate"]
     },
     {
+      "id": "37_per_instance_view_bucket", "family": "path",
+      "one_line": "One shared bucket of 12 view-optimized trees; each instance picks by its own angle.",
+      "abstract": "One camera renders many instances of the same mesh, and each instance is seen from a different angle in its own local frame. One immutable bucket per mesh holds 12 trees, each optimized for one face normal of a regular dodecahedron used as a viewpoint. Instances hold only a transform, a bucket reference and one active-variant byte, and each frame they pick a tree from their local view direction with hysteresis, so several trees are in use within one frame. There is no network and no inference.",
+      "plans": ["plan_per_instance_view_bucket.md"],
+      "backlog": ["per-instance-view-bucket"],
+      "gate_note": "Planned gate, declared in the plan and the README before any result: on held-out scenes H01 to H06, the camera-selected variants with hysteresis must reduce pooled ray cost by at least 5 % versus one shared SAH tree and by at least 1 % versus the best single variant, and no scene's ray or culling cost may be more than 1 % worse than the shared SAH tree."
+    },
+    {
       "id": "27_svm_curved_occlusion_split", "family": "culling",
       "one_line": "A curved visibility surface instead of a planar near/far cut.",
       "abstract": "A plane cannot follow a concave visibility boundary, such as the bunny's ears and body interleaving in depth. This idea replaces a planar near/far cut with a curved surface: one conditional kernel SVM, built from random Fourier features plus a linear depth term. For a camera position, units on one side of the surface are drawn and the rest are skipped.",

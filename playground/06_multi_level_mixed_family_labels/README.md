@@ -4,7 +4,7 @@
 
 **Abstract:** Asks whether choosing a split family per view pays off below the root. Greedy label trees of depth 1 to 3 let each node pick the cheapest split across all 5 families: axis, view depth, camera frame, free oriented and PCA. Whole trees are built and traced, then a multi-level predictor is trained and scored against the label tree's cost.
 
-**Current status:** **FAIL** (0/6 units, full run 2026-10-29).
+**Current status:** **FAIL** (0/6 units, full run 2026-11-02).
 
 **Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: binary build/bin/nosp_datagen.exe was rebuilt after the run
 
@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-10-16, measured): G1 passed (+2.19 %), but the trained predictor clears meanEta >= 0.85 on 0/6 seed × split runs and is costlier than SAH.** Output: `playground/_output/06_multi_level_mixed_family_labels/full/`.
+**Status: FAIL (full run 2026-11-02, measured): G1 passed (+2.19 %), but the trained predictor clears meanEta >= 0.85 on 0/6 seed × split runs and is costlier than SAH.** Output: `playground/_output/06_multi_level_mixed_family_labels/full/`.
 
 **Idea:** Depth 1–3 greedy label trees in which **each node picks the cheapest split across all 5 families** (axis, view_depth, camera_frame, free_oriented, pca). The idea asks whether choosing per view pays off below the root.
 

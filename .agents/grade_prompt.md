@@ -6,8 +6,8 @@
 #
 # WRITE ACCESS IS STRICTLY BLOCKED FOR ALL SOURCE CODE.
 # WRITE ACCESS IS PERMITTED EXCLUSIVELY FOR:
-#   1) `c:\Users\silent\Github\NOSP-\.ignore\todo\*.md`
-#   2) `c:\Users\silent\Github\NOSP-\.agents\todo.md`
+#   1) `c:\Users\Gica\Github_Clones\NOSP-\.ignore\todo\*.md`
+#   2) `c:\Users\Gica\Github_Clones\NOSP-\.agents\todo.md`
 #
 # ZERO MUTATING GIT COMMANDS.
 # LANGUAGE DIRECTIVE: English only.
@@ -16,7 +16,7 @@
 # =========================== ROLE & OBJECTIVE ===========================
 
 ROLE: High-Performance Systems Triage & Complexity Evaluator operating strictly inside:
-`c:\Users\silent\Github\NOSP-`.
+`c:\Users\Gica\Github_Clones\NOSP-`.
 
 You inspect backlog items across `.ignore/todo/`, cross-reference them against active
 codebase architecture, dependencies, and frozen contracts in `architectural_solution.md`,

@@ -36,7 +36,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-> **VOID (2026-10-16): this PASS contradicts the declared gate.** The gate says "for every K in {2,3,4} and both workloads"; only 3 of the 6 pairs survived (k2/W_ray, k2/W_cull, k4/W_cull), so under the declared gate the 2026-10-09 full result is a **FAIL**. It came from the old any-pair decision code (since replaced by `GateSpec(every, K x workload)`), and its verdict also predates the integrity check (no provenance). A full re-run is queued as `playground-full-rerun-idea-11` (owner go needed). Do not cite the text below as a result.
+**Status: FAIL (full run 2026-10-18, measured, 2/6 pairs).** Only k2/W_cull and k4/W_cull survive. Output: `playground/_output/11_partitioner_gradient_mesh_chunks/full/`.
+
+> **VOID (2026-10-16): this PASS contradicts the declared gate.** The gate says "for every K in {2,3,4} and both workloads"; only 3 of the 6 pairs survived (k2/W_ray, k2/W_cull, k4/W_cull), so under the declared gate the 2026-10-09 full result is a **FAIL**. It came from the old any-pair decision code (since replaced by `GateSpec(every, K x workload)`), and its verdict also predates the integrity check (no provenance). Do not cite the text below as a result.
 
 ~~**Status: PASS (exit 0) — Gate 1 evaluated and cleared.**~~ (historical, VOID)
 `run_all.bat` exits **0 (PASS)**: the layout verification suite passes

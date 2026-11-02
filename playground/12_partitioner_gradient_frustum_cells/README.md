@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 <!-- idea-card:end -->
 
 **Status: DONE — Gate 1 rows complete (24/24); verdict FAIL (exit 4), NOTHING TO LEARN.**
-Full run 2026-10-09: no (T, S, spacing) configuration reaches +1 % net oracle gain on any
+Full run 2026-10-18: no (T, S, spacing) configuration reaches +1 % net oracle gain on any
 depth level of either workload. The decomposition's restarts and per-cell re-queries cost
 more than per-cell structure choice saves.
 

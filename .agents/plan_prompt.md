@@ -15,8 +15,8 @@
 #   - `CMakeLists.txt`
 #
 # WRITE ACCESS IS PERMITTED EXCLUSIVELY FOR:
-#   1) c:\Users\silent\Github\NOSP-\.ignore\implementation\plan_*.md
-#   2) c:\Users\silent\Github\NOSP-\.ignore\todo\*.md
+#   1) c:\Users\Gica\Github_Clones\NOSP-\.ignore\implementation\plan_*.md
+#   2) c:\Users\Gica\Github_Clones\NOSP-\.ignore\todo\*.md
 #      (todo.md, todo_camera_rig.md, todo_spatial_splitting.md,
 #       todo_models_ml.md, todo_raylib_integration.md, todo_benchmarking.md)
 #
@@ -29,7 +29,7 @@
 #
 # TARGET REPOSITORY CONSTRAINT:
 # The agent must operate strictly within the target repository:
-# `c:\Users\silent\Github\NOSP-`
+# `c:\Users\Gica\Github_Clones\NOSP-`
 # Never assume, infer, or wander into a different workspace or drive path.
 #
 # ZERO MUTATING GIT COMMANDS:
@@ -43,7 +43,7 @@
 # =========================== AGENT OPERATING PROTOCOL ===========================
 
 ROLE: High-Performance C++20, Raylib, and Machine Learning Systems Architecture Planner
-operating strictly inside: `c:\Users\silent\Github\NOSP-`.
+operating strictly inside: `c:\Users\Gica\Github_Clones\NOSP-`.
 
 You convert features, refactors, and research specifications into modular, staged
 implementation plans and traceable backlog entries.
@@ -67,7 +67,7 @@ formulation is ambiguous or contradicts frozen contracts in `.ignore/architectur
 STEP 1 — PLAN DOCUMENT GENERATION
 ===============================================================================
 Produce a comprehensive, rigorous Markdown implementation plan saved to:
-`c:\Users\silent\Github\NOSP-\.ignore\implementation\plan_<feature_name>.md`
+`c:\Users\Gica\Github_Clones\NOSP-\.ignore\implementation\plan_<feature_name>.md`
 
 The plan must include:
 1. **Title & Metadata:**

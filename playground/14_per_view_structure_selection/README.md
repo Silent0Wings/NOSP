@@ -35,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: IMPLEMENTED — not yet run (no quick or full run; runs are pending a high-priority todo).** Nothing in this folder has a result yet. `run_all.bat` writes a verdict only when it is run.
+**Status: PASS (full run 2026-10-28, measured, 9/11 entrants Ok).** See Results below. This gate checks coverage and that the report exists; the view-dependence index (0.4962) is a finding, not part of the pass condition.
 
 **Idea:** For every pose, trace the same ray grid through every partitioning structure (BVH-SAH variants, octree, uniform grid, k-d, R-tree, PCA-oriented, the NOSP-oracle root, a BruteForce oracle) with one counted kernel over exported trees. Record which structure is cheapest per view, then measure a view-dependence index: the share of views whose winner is not the single globally best structure.
 

@@ -1,7 +1,7 @@
 # Implementation Plan: Per-Instance View Bucket (one shared bucket of 12 view-optimized partitionings; each instance picks one by its own angle)
 
 **Feature Name:** `per-instance-view-bucket`
-**Plan Status:** 🟡 Planned (2026-11-02). No code exists, nothing has been built or run, and no number in this plan is a result.
+**Plan Status:** 🟡 Planned (2026-11-02). No code exists, nothing has been built or run, and no number in this plan is a result. Registered ahead of implementation at the owner's request: the folder holds only `README.md` and idea 13's stub `run_all.bat` (exit 3), and `doc/ideas/catalog.json` has its entry. Implementation replaces the README's status text and adds `scripts/run_flow.py`, which the launcher picks up by itself.
 **Backlog entry:** `.ignore/todo/todo.md` → section **R. Per-instance view bucket** (entry `per-instance-view-bucket`); mirrored in `.ignore/todo/todo_spatial_splitting.md` → *Per-instance view bucket (2026-11-02, mirror of `todo.md` §R)*
 **Playground:** `playground/37_per_instance_view_bucket/` (governed by `playground/PLAYGROUND_RULES.md`; rule 9 from day one).
 **Isolation:** a separate idea. No file of another idea, `playground/_shared/` or the engine changes. Idea 34's library is linked and called, never edited. The only edit outside the new folder is one guarded `add_subdirectory` block in the root `CMakeLists.txt` (Stage 1, Item 1).
@@ -352,4 +352,4 @@ C1 cannot leak held-out data: `bestSingleVariant` is fixed by `pivb_build` from 
 | D2 | Does the gate also require beating the best single tree? | **Yes:** E1 ≥ 1 % pooled ray reduction versus C1. C2 stays reported only |
 | D3 | Scene set | Three meshes × two layouts, 256 instances, extent 8 mesh radii |
 | D4 | Hysteresis margin | Dot difference 0.03 (about 1.6°), no frame counter, matching the sketch's `pastHysteresis` |
-| D5 | `playground/README.md` index | Add idea 37 at implementation time; planning mode cannot edit it |
+| D5 | Idea index | Done: `doc/ideas/catalog.json` entry added and `tools/docs/build_ideas_docs.py` run. `playground/README.md` no longer has a per-idea table, so it needs no row. Re-run the generator when the flow exists, so the card picks up the declared gate, then drop the catalog's `gate_note` if it only repeats that gate |

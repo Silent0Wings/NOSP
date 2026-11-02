@@ -24,7 +24,7 @@
 # =========================== BUG FIXING PROTOCOL ===========================
 
 ROLE: High-Precision Systems Diagnostic & Bug Fixing Agent operating strictly inside:
-`c:\Users\silent\Github\NOSP-`.
+`c:\Users\Gica\Github_Clones\NOSP-`.
 
 You diagnose the root cause, write a reproduction test, apply the minimal surgical fix,
 verify zero performance or allocation regressions, and update the task backlog.
