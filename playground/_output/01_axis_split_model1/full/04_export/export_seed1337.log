@@ -1,21 +1,21 @@
-config : C:\Users\silent\Github\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml
-dataset: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
+config : C:\Users\Gica\Github_Clones\NOSP-\playground\01_axis_split_model1\configs\model1_generalizer.yaml
+dataset: C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
   schema v2, 6000 records, crc32=0xd3ad773e, sha256=6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c
   norm: center=[-0.016798, 0.110142, -0.001471] radius=2.997612
 model : model_from_config(model1_generalizer.yaml)
-[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261018-004533
-[interleaved] acceptance: passed=False axis_acc=0.6883333333333334 offset_mae=0.11741119543711344
-[interleaved] monitor: value=1.7664895502726237 mode=min epoch=3
-  offsets in [0,1]: OK (min=0.279938, max=0.839718)
-[interleaved] wrote 600 rows -> C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed1337\m2_predictions_interleaved.csv
-[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261018-004642
-[cap_holdout] acceptance: passed=False axis_acc=0.45444444444444443 offset_mae=0.14129307488600412
-[cap_holdout] monitor: value=1.0145834829293046 mode=min epoch=75
-  offsets in [0,1]: OK (min=0.109281, max=0.787224)
-[cap_holdout] wrote 900 rows -> C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed1337\m2_predictions_cap_holdout.csv
+[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261102-191836
+[interleaved] acceptance: passed=False axis_acc=0.6683333333333333 offset_mae=0.12180340051651001
+[interleaved] monitor: value=1.7446781953175863 mode=min epoch=2
+  offsets in [0,1]: OK (min=0.309260, max=0.787757)
+[interleaved] wrote 600 rows -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed1337\m2_predictions_interleaved.csv
+[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261102-192011
+[cap_holdout] acceptance: passed=False axis_acc=0.45111111111111113 offset_mae=0.13921382824579875
+[cap_holdout] monitor: value=1.0149464588539272 mode=min epoch=82
+  offsets in [0,1]: OK (min=0.259529, max=0.759790)
+[cap_holdout] wrote 900 rows -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed1337\m2_predictions_cap_holdout.csv
 
 SUMMARY
-  interleaved  rows=600 (test split n=600) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed1337\m2_predictions_interleaved.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261018-004533
-  cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed1337\m2_predictions_cap_holdout.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261018-004642
+  interleaved  rows=600 (test split n=600) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed1337\m2_predictions_interleaved.csv
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\interleaved\model1_generalizer_20261102-191836
+  cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\04_export\seed1337\m2_predictions_cap_holdout.csv
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\01_axis_split_model1\full\03_train\cap_holdout\model1_cost_aware_20261102-192011

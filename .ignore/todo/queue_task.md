@@ -60,6 +60,7 @@ Order: cheap verification first, then analysis and training, then GPU / timing b
 | `svm-idea27-full-run` | owner said "keep waiting"; needs gate freeze |
 | `path-segment-swap-scheduler-run` | "ask the owner first" |
 | `per-instance-view-bucket-run` (idea 37, added 2026-11-02) | not implemented yet, and "ask the owner first" |
+| `<key>-run` for ideas 38-55 (`todo.md` §S, added 2026-11-02) | not implemented yet, gates unconfirmed, and "ask the owner first" |
 | `splat-idea33-full-run` (`--full`) | needs user approval and owner threshold confirmation |
 | `svm-g1c-complexity-smoke-then-full` (full part) | owner decides the gate first |
 | `svm-envelope-margin-tightening` | needs the trained field from idea 27 |

@@ -506,3 +506,33 @@
 - `svm-u1-review-and-clean-build`
 - `svm-g1c-complexity-smoke-then-full`
 - `idea19-planar-oracle-below-floor`
+
+## Series x_1 to x_18 (2026-11-02, mirror of `todo.md` §S)
+- [ ] 🆕 **recursive-node-wise-with-view-selection**: (idea 38, x_1) Pick a split family per view, then run the recursive predictor only inside it. — plan: .ignore/implementation/plan_recursive_node_wise_with_view_selection.md
+  - **Playground:** `playground/38_recursive_node_wise_with_view_selection/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **recursive-node-wise-adaptive-depth**: (idea 39, x_2) Idea 09 plus a learned stop decision at each node, under a node budget. — plan: .ignore/implementation/plan_recursive_node_wise_adaptive_depth.md
+  - **Playground:** `playground/39_recursive_node_wise_adaptive_depth/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **per-view-selection-with-knn-fallback**: (idea 40, x_3) A per-view selector that falls back to same-mesh kNN or the global best when unsure. — plan: .ignore/implementation/plan_per_view_selection_with_knn_fallback.md
+  - **Playground:** `playground/40_per_view_selection_with_knn_fallback/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **recursive-node-wise-with-memory**: (idea 41, x_4) Give each node its parent's prediction and a geometric residual as explicit inputs. — plan: .ignore/implementation/plan_recursive_node_wise_with_memory.md
+  - **Playground:** `playground/41_recursive_node_wise_with_memory/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **recursive-node-wise-beam-search**: (idea 42, x_5) Keep the top-k splits per node and keep the full tree with the lowest measured cost. — plan: .ignore/implementation/plan_recursive_node_wise_beam_search.md
+  - **Playground:** `playground/42_recursive_node_wise_beam_search/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **recursive-node-wise-rollback**: (idea 43, x_6) Discard a split when it makes the measured whole-view cost worse. — plan: .ignore/implementation/plan_recursive_node_wise_rollback.md
+  - **Playground:** `playground/43_recursive_node_wise_rollback/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **per-view-selection-top-k-rerank**: (idea 44, x_7) The selector proposes its top structures; a small real trace picks the winner. — plan: .ignore/implementation/plan_per_view_selection_top_k_rerank.md
+  - **Playground:** `playground/44_per_view_selection_top_k_rerank/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **per-view-selection-temporal-coherence**: (idea 45, x_8) Penalize structure switches between frames to cut flicker and rebuild cost. — plan: .ignore/implementation/plan_per_view_selection_temporal_coherence.md
+  - **Playground:** `playground/45_per_view_selection_temporal_coherence/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **per-view-selection-regret-loss**: (idea 46, x_9) Build the per-view selector and train it on cost regret, not on accuracy. — plan: .ignore/implementation/plan_per_view_selection_regret_loss.md
+  - **Playground:** `playground/46_per_view_selection_regret_loss/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **failure-mining-curriculum**: (idea 48, x_11) Reweight training toward the views the model gets most wrong, without leaking test views. — plan: .ignore/implementation/plan_failure_mining_curriculum.md
+  - **Playground:** `playground/48_failure_mining_curriculum/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **mesh-embedding-conditioning**: (idea 49, x_12) Add a mesh descriptor to the recursive model, under leave-one-mesh-out. — plan: .ignore/implementation/plan_mesh_embedding_conditioning.md
+  - **Playground:** `playground/49_mesh_embedding_conditioning/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **cost-model-distillation**: (idea 51, x_14) A small network that predicts measured cost, used only to rank candidates. — plan: .ignore/implementation/plan_cost_model_distillation.md
+  - **Playground:** `playground/51_cost_model_distillation/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **path-segment-swap-with-selector**: (idea 53, x_16) Idea 26's cached trees, with a per-view selector deciding when a swap pays off. — plan: .ignore/implementation/plan_path_segment_swap_with_selector.md
+  - **Playground:** `playground/53_path_segment_swap_with_selector/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **uncertainty-ensemble-vote**: (idea 54, x_17) Small node-level ensembles vote on each split; disagreement calls an exact sweep. — plan: .ignore/implementation/plan_uncertainty_ensemble_vote.md
+  - **Playground:** `playground/54_uncertainty_ensemble_vote/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).

@@ -263,3 +263,7 @@
 - `tinybvh-backend (done)`
 - `hardcoded-metric-sweep (done)`
 - `hot-reload-perf-swap-window-gate`
+
+## Series x_1 to x_18 (2026-11-02, mirror of `todo.md` §S)
+- [ ] 🆕 **leave-one-mesh-out-protocol**: (idea 50, x_13) A reusable leave-one-mesh-out harness, first applied to idea 09 unchanged. — plan: .ignore/implementation/plan_leave_one_mesh_out_protocol.md
+  - **Playground:** `playground/50_leave_one_mesh_out_protocol/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).

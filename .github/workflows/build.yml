@@ -2,7 +2,7 @@
 # Toolchain: MSYS2 UCRT64 GCC (the verified path; see .agents/AGENTS.md section 6).
 # Plan: .ignore/implementation/plan_ci_workflow_minimal.md (Stage 2, Item 1).
 # Local reproduction (same commands, same filter):
-#   scripts\setup\setup_dependencies.ps1 -CheckOnnxRuntime:$false -TrainingVenv
+#   scripts\setup\setup_dependencies.ps1 -TrainingVenv
 #   cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
 #   cmake --build build
 #   ctest --test-dir build -C Release -LE "gui|perf|pipeline" --output-on-failure
@@ -32,8 +32,8 @@ jobs:
         uses: actions/checkout@v4
 
       # external/ is git-ignored, so dependencies are fetched by the repo's own
-      # script. -CheckOnnxRuntime:$false: ONNX Runtime is optional and its
-      # download is a Windows MSVC package the UCRT64 GCC build does not use.
+      # script, ONNX Runtime included: the local MinGW build links it too, and
+      # OnnxRuntimeBridge.cpp does not compile with it absent (a recorded bug).
       # The script's raylib branch expects raylib-master.zip, which CI does not
       # have; CMake then FetchContent-s raylib (CMakeLists.txt, Raylib block),
       # so that branch's failure is non-fatal here.
@@ -50,7 +50,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          & ./scripts/setup/setup_dependencies.ps1 -CheckOnnxRuntime:$false -TrainingVenv
+          & ./scripts/setup/setup_dependencies.ps1 -TrainingVenv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Set up MSYS2 UCRT64 toolchain

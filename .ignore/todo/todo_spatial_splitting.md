@@ -621,3 +621,11 @@
 - `svm-envelope-margin-tightening`
 - `disk-space-blocks-builds`
 - `wip-auto-commits-under-owner-identity`
+
+## Series x_1 to x_18 (2026-11-02, mirror of `todo.md` §S)
+- [ ] 🆕 **hybrid-global-local-split**: (idea 47, x_10) One fixed root split for all views, with node-wise prediction below it. — plan: .ignore/implementation/plan_hybrid_global_local_split.md
+  - **Playground:** `playground/47_hybrid_global_local_split/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **frustum-cell-node-wise**: (idea 52, x_15) Let each frustum cell choose its own split depth, if overhead leaves any room. — plan: .ignore/implementation/plan_frustum_cell_node_wise.md
+  - **Playground:** `playground/52_frustum_cell_node_wise/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).
+- [ ] 🆕 **speed-quality-pareto-policy**: (idea 55, x_18) Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. — plan: .ignore/implementation/plan_speed_quality_pareto_policy.md
+  - **Playground:** `playground/55_speed_quality_pareto_policy/`. **Mirror:** gate, dependencies and run entry are in `todo.md` §S. Planned, no code (2026-11-02).

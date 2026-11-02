@@ -97,6 +97,86 @@
       "backlog": ["cross-mesh-generalization"]
     },
     {
+      "id": "38_recursive_node_wise_with_view_selection", "family": "predictors",
+      "one_line": "Pick a split family per view, then run the recursive predictor only inside it.",
+      "abstract": "Combines idea 09's recursive node model with per-view selection. A classifier first picks one split family for the view, and a recursive model then predicts every node's split inside that family only, so it cannot choose a family that is wrong for the view. An ablation compares this with one recursive model that receives the family as an input feature. Costs come from whole trees traced on held-out views.",
+      "plans": ["plan_recursive_node_wise_with_view_selection.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["recursive-node-wise-with-view-selection"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled A1 (select then recurse) cost / pooled A0 (axis-only recursive) cost on the held-out views <= 0.98. Pre-check: Label-tree oracle gain of per-view family choice >= 2 % on training views."
+    },
+    {
+      "id": "39_recursive_node_wise_adaptive_depth", "family": "predictors",
+      "one_line": "Idea 09 plus a learned stop decision at each node, under a node budget.",
+      "abstract": "Adds a learned stop criterion to idea 09's recursive predictor. Each node predicts whether to split further or stop, given its remaining node budget, so depth can differ across the tree and across views. The comparison holds total node count equal to fixed-depth idea 09, and whole trees are traced on held-out views. It covers what idea 07 set out to probe, through a predictor instead of a sweep.",
+      "plans": ["plan_recursive_node_wise_adaptive_depth.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["recursive-node-wise-adaptive-depth"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled adaptive-depth cost / pooled fixed-depth cost at equal total node count on the held-out views <= 0.98. Pre-check: Oracle stop policy gain >= 2 % at a node cap of 15."
+    },
+    {
+      "id": "41_recursive_node_wise_with_memory", "family": "predictors",
+      "one_line": "Give each node its parent's prediction and a geometric residual as explicit inputs.",
+      "abstract": "Tests whether explicit memory helps idea 09's recursive model correct upstream mistakes. Each node already inherits a hidden state; this idea adds its parent's chosen axis and offset plus a residual computed from the geometry the split actually produced, such as triangle imbalance and a surface-area estimate. Arms add one input at a time, and each is scored on whole trees at depth 3 on held-out views.",
+      "plans": ["plan_recursive_node_wise_with_memory.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["recursive-node-wise-with-memory"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled M2 (parent prediction + geometric residual) cost / pooled M0 (hidden state only) cost at depth 3 on the held-out views <= 0.99. Pre-check: If M3 (measured residual) does not reach 0.99, the flow ends FAIL, because no deployable arm can do better than the upper bound."
+    },
+    {
+      "id": "42_recursive_node_wise_beam_search", "family": "predictors",
+      "one_line": "Keep the top-k splits per node and keep the full tree with the lowest measured cost.",
+      "abstract": "Replaces idea 09's greedy per-node choice with a beam search over full trees. The model proposes its top-k splits at each node, and candidate trees are built and traced so that the cheapest whole tree wins. Because that scoring traces rays, it is an offline or scene-start method and not a per-frame one. A second arm ranks trees by model score alone, showing how much of the gain survives without tracing.",
+      "plans": ["plan_recursive_node_wise_beam_search.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["recursive-node-wise-beam-search"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled B1 (beam, k = 3, chosen by measured cost) cost / pooled greedy model cost on the held-out views <= 0.98. Pre-check: None: B1 contains the greedy tree, so it cannot lose. That nesting is why the threshold must be a real margin (expect a REVIEW flag)."
+    },
+    {
+      "id": "43_recursive_node_wise_rollback", "family": "predictors",
+      "one_line": "Discard a split when it makes the measured whole-view cost worse.",
+      "abstract": "Adds rollback to idea 09's trees: when a split makes the measured whole-view cost worse than keeping the parent as a leaf, the split is removed. A pre-check first counts how often that happens, since whole-tree results suggest it may be rare. An oracle arm uses measured costs as an upper bound. A second arm learns to predict rollback from inputs available at inference, so the gain can be separated from the measuring cost.",
+      "plans": ["plan_recursive_node_wise_rollback.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["recursive-node-wise-rollback"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views <= 0.99. Pre-check: Firing rate >= 5 % of internal nodes and oracle gain >= 1 % on training views."
+    },
+    {
+      "id": "47_hybrid_global_local_split", "family": "predictors",
+      "one_line": "One fixed root split for all views, with node-wise prediction below it.",
+      "abstract": "Tests whether a fixed split works at the root while view-dependent splits are only needed lower down. One root axis split is chosen on training views and used for all views, and idea 09-style prediction fills in below it. Compared with idea 09, this removes the root from per-frame inference. A pass needs the hybrid to cost no more than idea 09, which would show the root does not need to depend on the view.",
+      "plans": ["plan_hybrid_global_local_split.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["hybrid-global-local-split"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views <= 1.0, and pooled H1 cost / pooled depth-2 heuristic cost < 1.0. Pre-check: None."
+    },
+    {
+      "id": "48_failure_mining_curriculum", "family": "predictors",
+      "one_line": "Reweight training toward the views the model gets most wrong, without leaking test views.",
+      "abstract": "Trains idea 09's recursive model with extra weight on the training views it handles worst. Hard views are found by out-of-fold evaluation inside the training set, so no held-out view influences training. Weights are capped so a few extreme views cannot dominate. Results are read both pooled and on the worst decile of views, because hard-example mining can help the tail while hurting the average.",
+      "plans": ["plan_failure_mining_curriculum.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["failure-mining-curriculum"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled curriculum cost / pooled control cost on the held-out views <= 0.99, and pooled worst-decile curriculum cost / pooled worst-decile control cost <= 0.97. Pre-check: None."
+    },
+    {
+      "id": "49_mesh_embedding_conditioning", "family": "predictors",
+      "one_line": "Add a mesh descriptor to the recursive model, under leave-one-mesh-out.",
+      "abstract": "Conditions idea 09's recursive node model on a small mesh descriptor and tests it on meshes it never saw. Idea 17 already tried descriptor conditioning on a root predictor and failed, so this idea asks a narrower question: does it help a model that already sees each node's local geometry? It is scored by comparing against the same model with no descriptor, under idea 50's leave-one-mesh-out protocol.",
+      "plans": ["plan_mesh_embedding_conditioning.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["mesh-embedding-conditioning"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every held-out mesh: pooled conditioned-model cost / pooled depth-2 heuristic cost < 1.0, and pooled over all folds conditioned-model cost / no-descriptor cost <= 0.99. Pre-check: None: idea 50's result is the control."
+    },
+    {
+      "id": "50_leave_one_mesh_out_protocol", "family": "predictors",
+      "one_line": "A reusable leave-one-mesh-out harness, first applied to idea 09 unchanged.",
+      "abstract": "Builds a reusable leave-one-mesh-out evaluation and applies it first to idea 09's recursive model, unchanged. The harness fixes the five meshes, proves that folds are disjoint, and reports one row per held-out mesh against that mesh's own heuristic. It shows whether idea 09's PASS holds on meshes the model never saw. New ideas import it as a reported row; changing existing ideas or the shared engine is left to the owner.",
+      "plans": ["plan_leave_one_mesh_out_protocol.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["leave-one-mesh-out-protocol"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every held-out mesh x seed: pooled depth-2 model cost / pooled depth-2 heuristic cost on the held-out mesh < 1.0. Pre-check: None: a FAIL here is the useful finding."
+    },
+    {
+      "id": "54_uncertainty_ensemble_vote", "family": "predictors",
+      "one_line": "Small node-level ensembles vote on each split; disagreement calls an exact sweep.",
+      "abstract": "Runs several small copies of idea 09's recursive model, and at each node takes the majority axis and the mean offset of the agreeing members. Where members disagree, that node's split comes from an exact candidate sweep on its own triangles. Idea 24 ensembled root predictions, and this moves the vote to node level. Vote-only and vote-plus-sweep arms show how much of any gain comes from averaging and how much from the sweep.",
+      "plans": ["plan_uncertainty_ensemble_vote.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["uncertainty-ensemble-vote"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every ensemble: pooled vote-plus-sweep cost / pooled mean member cost on the held-out views <= 0.99, pooled vote-plus-sweep cost / pooled depth-2 heuristic cost < 1.0, and exact-sweep rate <= 0.2 of nodes. Pre-check: None."
+    },
+    {
       "id": "18_axis_split_model1_hdc", "family": "hdc",
       "one_line": "Idea 01 unchanged, on the high_depth_complexity mesh.",
       "abstract": "Runs idea 01's axis-split Model 1 and its M2 gate on the high_depth_complexity mesh instead of the bunny. The per-view root axis split was measured at 3.349 % over the best constant on this mesh, against 1.28 % on the bunny, making it the largest opportunity measured at the time. It opens the series of ideas 19 to 24.",
@@ -200,6 +280,62 @@
       "backlog": ["tight-obb-depth-intervals"]
     },
     {
+      "id": "40_per_view_selection_with_knn_fallback", "family": "gradient",
+      "one_line": "A per-view selector that falls back to same-mesh kNN or the global best when unsure.",
+      "abstract": "Idea 46's per-view structure selector, gated by idea 29's confidence signals. When confidence is low, the choice falls back to a vote from the nearest measured views on the same mesh, then to the global best structure. Thresholds are calibrated on a separate fold, and held-out views score the final choice using measured costs. Logging how often the fallback fires makes the failure rate itself measurable.",
+      "plans": ["plan_per_view_selection_with_knn_fallback.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["per-view-selection-with-knn-fallback"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0. Pre-check: None: idea 46's result decides whether this is worth running."
+    },
+    {
+      "id": "44_per_view_selection_top_k_rerank", "family": "gradient",
+      "one_line": "The selector proposes its top structures; a small real trace picks the winner.",
+      "abstract": "Idea 46's selector proposes its top structures for a view, and a small measured trace with few rays picks among them. The rays used for that estimate are charged to the method's cost, which is decisive: the whole per-view gain available on the bunny is only about 4.4 %. The arms therefore vary how often reranking runs and how many structures it compares, and report the net result after charging the estimate.",
+      "plans": ["plan_per_view_selection_top_k_rerank.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["per-view-selection-top-k-rerank"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled net rerank cost (estimate rays charged) / pooled global-best cost on the held-out views <= 0.985, and pooled net rerank cost / pooled top-1 selector cost <= 1.0. Pre-check: If charged oracle rerank (perfect choice, estimate charged) cannot reach 0.985, the flow ends FAIL."
+    },
+    {
+      "id": "45_per_view_selection_temporal_coherence", "family": "gradient",
+      "one_line": "Penalize structure switches between frames to cut flicker and rebuild cost.",
+      "abstract": "Runs idea 46's selector along scripted camera paths and penalizes switching structures between consecutive frames. An online hysteresis policy is compared with an offline dynamic-programming schedule, which serves as the bound. Switch counts and measured trace costs are reported together. The question is whether most switches can be removed while keeping nearly all of the per-view gain, once switching has a real price.",
+      "plans": ["plan_per_view_selection_temporal_coherence.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["per-view-selection-temporal-coherence"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every path: hysteresis switch count / raw selector switch count <= 0.5, and pooled hysteresis trace cost / pooled raw selector trace cost <= 1.005. Pre-check: If the raw selector switches on fewer than 5 % of frames, the flow ends FAIL \"nothing to learn\"."
+    },
+    {
+      "id": "46_per_view_selection_regret_loss", "family": "gradient",
+      "one_line": "Build the per-view selector and train it on cost regret, not on accuracy.",
+      "abstract": "Builds the per-view structure selector that idea 14 only motivated, from a pose to the cheapest structure, using idea 14's measured per-view costs. It trains two versions: one on classification accuracy and one on regret, the extra cost compared with the best structure for that view. With a regret loss, near-ties stop counting as errors. The selector code here is also what ideas 40, 44, 45 and 53 reuse.",
+      "plans": ["plan_per_view_selection_regret_loss.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["per-view-selection-regret-loss"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled regret-arm cost / pooled global-best cost on the held-out views <= 0.985, and pooled regret-arm cost / pooled CE-arm cost <= 1.0. Pre-check: Idea 14's own threshold: below a view-dependence index of 0.05 no selector is opened."
+    },
+    {
+      "id": "51_cost_model_distillation", "family": "gradient",
+      "one_line": "A small network that predicts measured cost, used only to rank candidates.",
+      "abstract": "Trains a small network to predict the measured traversal cost of a view and a candidate, so candidates can be ranked without building and tracing each one. The surrogate only steers: the choice it makes is always rebuilt and traced, and its predicted numbers never reach a gate. It is compared with a direct classifier of the same size, because a surrogate is only useful if ranking costs beats predicting the winner.",
+      "plans": ["plan_cost_model_distillation.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["cost-model-distillation"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled eta of the surrogate's measured picks on the held-out views >= 0.5, and surrogate scoring is at least 100 times faster per candidate than build-and-trace. Pre-check: None."
+    },
+    {
+      "id": "52_frustum_cell_node_wise", "family": "gradient",
+      "one_line": "Let each frustum cell choose its own split depth, if overhead leaves any room.",
+      "abstract": "Applies idea 09's recursion to the frustum cells of ideas 12 and 25, so each cell can choose its own split depth. Those ideas found that decomposition overhead outweighed per-cell choice in every configuration. A pre-check therefore first asks whether a perfect per-cell depth choice could clear that overhead. Only if it can is a model trained. An early FAIL at the pre-check is the most likely and still useful outcome.",
+      "plans": ["plan_frustum_cell_node_wise.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["frustum-cell-node-wise"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled per-cell model net gain (restart and duplicate overhead charged) over the whole-view tree at equal node count on the held-out views >= 1 %. Pre-check: Oracle per-cell depth net gain >= 1 % on at least one configuration."
+    },
+    {
+      "id": "55_speed_quality_pareto_policy", "family": "gradient",
+      "one_line": "Keep a build-versus-traversal Pareto set per view and pick by a runtime budget.",
+      "abstract": "Measures build time and traversal cost for each structure and keeps, per view, the structures that are not beaten on both. A runtime budget then picks one from that set. The build cost is amortized over how many frames a structure stays in use, since a structure built once costs far less per frame. The gate still reaches one decision: at each declared budget, the policy must beat the best single structure that fits it.",
+      "plans": ["plan_speed_quality_pareto_policy.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["speed-quality-pareto-policy"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every budget: pooled policy time / pooled time of the best single structure within that budget on the held-out views <= 0.985. Pre-check: If the front has one point on more than 95 % of views at every residency, the flow ends FAIL \"nothing to learn\"."
+    },
+    {
       "id": "28_knn_warm_start_split_search", "family": "knn",
       "one_line": "kNN variant B: nearby labelled poses narrow the split search.",
       "abstract": "A labelled pose's winning plane is usually shared by its neighbours. The 3 nearest labelled poses' winners, widened by a few offsets on the same axis, form a candidate window, and the exact evaluator scores only that window. The result is always a measured winner and never a copied label. It is compared with same-budget baselines and must make labelling several times faster.",
@@ -273,6 +409,14 @@
       "plans": ["plan_per_instance_view_bucket.md"],
       "backlog": ["per-instance-view-bucket"],
       "gate_note": "Planned gate, declared in the plan and the README before any result: on held-out scenes H01 to H06, the camera-selected variants with hysteresis must reduce pooled ray cost by at least 5 % versus one shared SAH tree and by at least 1 % versus the best single variant, and no scene's ray or culling cost may be more than 1 % worse than the shared SAH tree."
+    },
+    {
+      "id": "53_path_segment_swap_with_selector", "family": "path",
+      "one_line": "Idea 26's cached trees, with a per-view selector deciding when a swap pays off.",
+      "abstract": "Pairs idea 26's cached path trees with a per-view selector. Idea 26's Model 5 directly predicts when to swap and to which tree. Here a selector scores the cached trees for the current view instead, and a swap happens only when the expected saving exceeds the swap's measured load cost. Both are compared on the same paths, with trace and swap costs charged, against idea 26's oracle schedule.",
+      "plans": ["plan_path_segment_swap_with_selector.md", "plan_x_series_ideas_38_55.md"],
+      "backlog": ["path-segment-swap-with-selector"],
+      "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99. Pre-check: Idea 26's Gate 1 must pass on the headline path."
     },
     {
       "id": "27_svm_curved_occlusion_split", "family": "culling",
