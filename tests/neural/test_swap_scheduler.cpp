@@ -62,8 +62,12 @@ constexpr std::uint32_t kSegments = 10;
 constexpr std::uint32_t kGridResolution = 16;
 constexpr std::uint32_t kPoseCount = 40;
 constexpr std::uint32_t kTrees = spatial::kSwapBucketK;
-constexpr std::uint32_t kAsyncMaxWaits = 20000;  ///< Boundary re-crossings per boundary before giving up
-constexpr std::chrono::microseconds kAsyncWait{ 100 };  ///< Wall time between re-crossings (worker progress)
+/// Wall-clock budget per stalled boundary before giving up. A deadline, not a loop
+/// count: sleep_for(100 us) returns immediately under MinGW GCC (winpthreads rounds it
+/// down to 0), so a count of re-crossings can burn out in milliseconds, before the
+/// worker thread has even been scheduled.
+constexpr std::chrono::seconds kAsyncMaxWait{ 5 };
+constexpr std::chrono::microseconds kAsyncWait{ 100 };  ///< Pause between re-crossings (worker progress)
 
 /// Everything the tests share: a bunny great-circle path, its segmentation,
 /// the nominal Train rays, the K + 1 trees and the bucket file on disk.
@@ -393,15 +397,17 @@ void TestAsyncFixed(const Fixture& fx) {
             frameOf(f, p, s);
             const bool boundary = f > 0 && fx.seg.SegmentOfFrame(f) != fx.seg.SegmentOfFrame(f - 1);
             if (!boundary) continue;
-            std::uint32_t waits = 0;
-            while (s.StallFrames() > before && waits < kAsyncMaxWaits) {
+            const auto deadline = std::chrono::steady_clock::now() + kAsyncMaxWait;
+            bool timedOut = false;
+            while (s.StallFrames() > before && !timedOut) {
                 std::this_thread::sleep_for(kAsyncWait);
+                std::this_thread::yield();  // sleep_for may not yield on every toolchain
                 frameOf(f - 1, p, s);
                 before = s.StallFrames();
                 frameOf(f, p, s);
-                ++waits;
+                timedOut = std::chrono::steady_clock::now() >= deadline;
             }
-            if (waits == kAsyncMaxWaits) ++gaveUp;
+            if (timedOut && s.StallFrames() > before) ++gaveUp;
         }
     };
 

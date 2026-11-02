@@ -18,24 +18,27 @@
     "bucketMemoryBytes": 518112
   },
   "mode": "full",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
   "report": "04_gate1_decision/gate1_summary.md",
   "detail": "at least 1 workload must satisfy pooledNetGainPct >= 1 and rowsComplete >= 1: 0/2 pass; variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; ; rules from tournament.json",
-  "finished_utc": "2026-10-18T19:35:42+00:00",
+  "finished_utc": "2026-11-02T19:58:41+00:00",
   "provenance": {
-    "flow_sha256": "1f2e4d785e237ec34e371a22843edd08a1f23b7328529a4cdbe908c26522d7be",
-    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "da3bc7422835fb4ebf5748ca81494a4eee0037c6",
+    "flow_sha256": "7ed890ee5b78a2b488cdeac9544e2fc11f463d4175a774763c0a27e2d6fc0385",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "9390638a43ee577d5b864dd6cfb9d135dfd16615",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "collect"
       },
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "tournament"
       }
     ],
@@ -43,26 +46,26 @@
       {
         "name": "collect",
         "status": "ran",
-        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-        "finished_utc": "2026-10-18T19:35:32+00:00"
+        "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+        "finished_utc": "2026-11-02T19:58:31+00:00"
       },
       {
         "name": "tournament",
         "status": "ran",
-        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-        "finished_utc": "2026-10-18T19:35:32+00:00"
+        "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+        "finished_utc": "2026-11-02T19:58:31+00:00"
       },
       {
         "name": "plots",
         "status": "ran",
-        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-        "finished_utc": "2026-10-18T19:35:41+00:00"
+        "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+        "finished_utc": "2026-11-02T19:58:39+00:00"
       },
       {
         "name": "gate1_decision",
         "status": "ran",
-        "code_sha256": "b4a2f71cb3502ff1d257bb163d6a0ba9192fe1e5fb319766a6e15d3a212756c2",
-        "finished_utc": "2026-10-18T19:35:42+00:00"
+        "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+        "finished_utc": "2026-11-02T19:58:41+00:00"
       }
     ],
     "gate_spec": {

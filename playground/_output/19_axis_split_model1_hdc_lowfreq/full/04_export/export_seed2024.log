@@ -1,21 +1,21 @@
-config : C:\Users\silent\Github\NOSP-\playground\19_axis_split_model1_hdc_lowfreq\configs\model1_generalizer.yaml
-dataset: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
+config : C:\Users\Gica\Github_Clones\NOSP-\playground\19_axis_split_model1_hdc_lowfreq\configs\model1_generalizer.yaml
+dataset: C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds
   schema v2, 6000 records, crc32=0xace83dcc, sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68
   norm: center=[1.1e-05, -4.7e-05, 4.7e-05] radius=12.478124
 model : model_from_config(model1_generalizer.yaml)
-[interleaved] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261018-032942
-[interleaved] acceptance: passed=False axis_acc=1.0 offset_mae=0.06201466053724289
-[interleaved] monitor: value=1.009735426902771 mode=min epoch=20
-  offsets in [0,1]: OK (min=0.011123, max=0.979548)
-[interleaved] wrote 600 rows -> C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\04_export\seed2024\m2_predictions_interleaved.csv
-[cap_holdout] checkpoint: C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\cap_holdout\model1_cost_aware_20261018-033351
-[cap_holdout] acceptance: passed=True axis_acc=1.0 offset_mae=0.0447260144021776
-[cap_holdout] monitor: value=1.003634235905666 mode=min epoch=62
-  offsets in [0,1]: OK (min=0.059721, max=0.961494)
-[cap_holdout] wrote 900 rows -> C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\04_export\seed2024\m2_predictions_cap_holdout.csv
+[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261102-205152
+[interleaved] acceptance: passed=False axis_acc=1.0 offset_mae=0.05035030871629715
+[interleaved] monitor: value=1.0091519943873088 mode=min epoch=45
+  offsets in [0,1]: OK (min=0.017185, max=0.961461)
+[interleaved] wrote 600 rows -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\04_export\seed2024\m2_predictions_interleaved.csv
+[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\cap_holdout\model1_cost_aware_20261102-205524
+[cap_holdout] acceptance: passed=True axis_acc=1.0 offset_mae=0.04264578335815006
+[cap_holdout] monitor: value=1.0029840544158337 mode=min epoch=172
+  offsets in [0,1]: OK (min=0.052886, max=0.958457)
+[cap_holdout] wrote 900 rows -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\04_export\seed2024\m2_predictions_cap_holdout.csv
 
 SUMMARY
-  interleaved  rows=600 (test split n=600) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\04_export\seed2024\m2_predictions_interleaved.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261018-032942
-  cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\04_export\seed2024\m2_predictions_cap_holdout.csv
-               checkpoint=C:\Users\silent\Github\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\cap_holdout\model1_cost_aware_20261018-033351
+  interleaved  rows=600 (test split n=600) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\04_export\seed2024\m2_predictions_interleaved.csv
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261102-205152
+  cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\04_export\seed2024\m2_predictions_cap_holdout.csv
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\cap_holdout\model1_cost_aware_20261102-205524

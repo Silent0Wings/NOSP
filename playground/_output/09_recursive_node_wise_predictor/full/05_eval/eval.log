@@ -1,4 +1,4 @@
-[recursive-eval] run C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed1337: held-out views [0, 5, 12, 13, 15, 17, 19, 22, 27, 31, 33, 37, 40, 46, 52, 54, 58, 63, 67, 68, 69, 70, 73, 74, 76, 78, 91, 93, 96, 104, 106, 113, 115, 126, 127, 133, 134, 135, 136, 141, 148, 149, 165, 168, 172, 178, 180, 182, 186, 188, 193, 205, 206, 207, 215, 219, 225, 230, 234, 238] axisAccuracy_holdout=0.6214
+[recursive-eval] run C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed1337: held-out views [0, 5, 12, 13, 15, 17, 19, 22, 27, 31, 33, 37, 40, 46, 52, 54, 58, 63, 67, 68, 69, 70, 73, 74, 76, 78, 91, 93, 96, 104, 106, 113, 115, 126, 127, 133, 134, 135, 136, 141, 148, 149, 165, 168, 172, 178, 180, 182, 186, 188, 193, 205, 206, 207, 215, 219, 225, 230, 234, 238] axisAccuracy_holdout=0.6214
 [recursive-eval]   evaluator reported 240 view(s)
 [recursive-eval]   view 0: cost_depth2=2818633.750000 cost_depth1=5222469.500000 ratio=0.539713
 [recursive-eval]   view 5: cost_depth2=2952250.500000 cost_depth1=5183036.500000 ratio=0.569599
@@ -60,7 +60,7 @@
 [recursive-eval]   view 230: cost_depth2=2905700.500000 cost_depth1=4239327.500000 ratio=0.685415
 [recursive-eval]   view 234: cost_depth2=3376033.250000 cost_depth1=4687152.500000 ratio=0.720274
 [recursive-eval]   view 238: cost_depth2=2754755.000000 cost_depth1=3896242.500000 ratio=0.707029
-[recursive-eval] run C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed7: held-out views [0, 5, 12, 13, 15, 17, 19, 22, 27, 31, 33, 37, 40, 46, 52, 54, 58, 63, 67, 68, 69, 70, 73, 74, 76, 78, 91, 93, 96, 104, 106, 113, 115, 126, 127, 133, 134, 135, 136, 141, 148, 149, 165, 168, 172, 178, 180, 182, 186, 188, 193, 205, 206, 207, 215, 219, 225, 230, 234, 238] axisAccuracy_holdout=0.6024
+[recursive-eval] run C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed7: held-out views [0, 5, 12, 13, 15, 17, 19, 22, 27, 31, 33, 37, 40, 46, 52, 54, 58, 63, 67, 68, 69, 70, 73, 74, 76, 78, 91, 93, 96, 104, 106, 113, 115, 126, 127, 133, 134, 135, 136, 141, 148, 149, 165, 168, 172, 178, 180, 182, 186, 188, 193, 205, 206, 207, 215, 219, 225, 230, 234, 238] axisAccuracy_holdout=0.6024
 [recursive-eval]   evaluator reported 240 view(s)
 [recursive-eval]   view 0: cost_depth2=2881886.000000 cost_depth1=5196439.000000 ratio=0.554589
 [recursive-eval]   view 5: cost_depth2=3035176.000000 cost_depth1=4253318.500000 ratio=0.713602
@@ -122,7 +122,7 @@
 [recursive-eval]   view 230: cost_depth2=3037344.000000 cost_depth1=4451785.000000 ratio=0.682276
 [recursive-eval]   view 234: cost_depth2=2792320.500000 cost_depth1=4701575.500000 ratio=0.593912
 [recursive-eval]   view 238: cost_depth2=2647597.500000 cost_depth1=4524200.000000 ratio=0.585208
-[recursive-eval] run C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed42: held-out views [0, 5, 12, 13, 15, 17, 19, 22, 27, 31, 33, 37, 40, 46, 52, 54, 58, 63, 67, 68, 69, 70, 73, 74, 76, 78, 91, 93, 96, 104, 106, 113, 115, 126, 127, 133, 134, 135, 136, 141, 148, 149, 165, 168, 172, 178, 180, 182, 186, 188, 193, 205, 206, 207, 215, 219, 225, 230, 234, 238] axisAccuracy_holdout=0.5929
+[recursive-eval] run C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed42: held-out views [0, 5, 12, 13, 15, 17, 19, 22, 27, 31, 33, 37, 40, 46, 52, 54, 58, 63, 67, 68, 69, 70, 73, 74, 76, 78, 91, 93, 96, 104, 106, 113, 115, 126, 127, 133, 134, 135, 136, 141, 148, 149, 165, 168, 172, 178, 180, 182, 186, 188, 193, 205, 206, 207, 215, 219, 225, 230, 234, 238] axisAccuracy_holdout=0.5929
 [recursive-eval]   evaluator reported 240 view(s)
 [recursive-eval]   view 0: cost_depth2=2733900.000000 cost_depth1=5210801.500000 ratio=0.524660
 [recursive-eval]   view 5: cost_depth2=3035983.750000 cost_depth1=4252211.000000 ratio=0.713978
@@ -184,10 +184,10 @@
 [recursive-eval]   view 230: cost_depth2=3099650.000000 cost_depth1=4643406.000000 ratio=0.667538
 [recursive-eval]   view 234: cost_depth2=3618295.500000 cost_depth1=4717201.000000 ratio=0.767043
 [recursive-eval]   view 238: cost_depth2=3334768.500000 cost_depth1=4454178.000000 ratio=0.748683
-[recursive-eval] latency (levels=4, --latency-repeats=200): {"level": 4, "p99_us": 1080.3, "mean_us": 676.202, "p50_us": 617.3, "samples": 200, "runtime": "onnx", "runtime_source": "reported by nosp_recursive_eval"}
+[recursive-eval] latency (levels=4, --latency-repeats=200): {"level": 4, "p99_us": 265.6, "mean_us": 234.365, "p50_us": 233.6, "samples": 200, "runtime": "onnx", "runtime_source": "reported by nosp_recursive_eval"}
 [recursive-eval] viewsImproved=180/180 meanRatio=0.593046 ratioOfSums=0.588981
 [recursive-eval] mean_ratio_vs_heuristic=0.963445 (reference, not gating)
 [recursive-eval] mean_ratio_vs_label=0.998384 (reference, not gating)
 [recursive-eval] axisAccuracy_holdout=0.605556 (mean over 3 run dir(s))
-[recursive-eval] report: C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\05_eval\recursive_gate_summary.md
+[recursive-eval] report: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\05_eval\recursive_gate_summary.md
 GATE: PASS — mean ratio 0.5930 (< 1.0 required)

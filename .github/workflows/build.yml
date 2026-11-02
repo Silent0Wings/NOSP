@@ -5,7 +5,7 @@
 #   scripts\setup\setup_dependencies.ps1 -TrainingVenv
 #   cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
 #   cmake --build build
-#   ctest --test-dir build -C Release -LE "gui|perf|pipeline" --output-on-failure
+#   ctest --test-dir build -C Release -LE "gui|perf|pipeline" -E "^playground_integrity_selftest$" --output-on-failure
 
 name: build
 
@@ -86,8 +86,11 @@ jobs:
 
           cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
           cmake --build build --parallel
+          # playground_integrity_selftest compares recorded verdicts with the local
+          # build's binaries, so it can only hold on the machine that ran them.
           ctest --test-dir build -C Release \
             -LE "gui|perf|pipeline" \
+            -E "^playground_integrity_selftest$" \
             -j 4 \
             --timeout 900 \
             --no-tests=error \

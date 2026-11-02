@@ -1,66 +1,66 @@
 {
-  "fingerprint": "d8d81a4b3f6be573",
+  "fingerprint": "32f0ad8b81020b9b",
   "stages": {
     "layout_tests": {
       "outputs": {
         "layout_tests_summary": "frustum_cell_layout: 444400 checks, 0 failures"
       },
-      "seconds": 27.9,
+      "seconds": 13.4,
       "metrics": {},
-      "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-      "finished_utc": "2026-10-18T19:36:11+00:00",
+      "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
+      "finished_utc": "2026-11-02T20:00:26+00:00",
       "binaries": [
         {
           "path": "build/tests/nosp_frustum_cell_layout_tests.exe",
-          "sha256": "4923bce8306b4580c1572e1027715de6d5873c55316c377c1580ff29ef7b94f3",
+          "sha256": "b25d197828407281d1b45e78a7265920e77d9e87e008158137b4657909bad421",
           "stage": "layout_tests"
         }
       ]
     },
     "collect": {
       "outputs": {
-        "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect",
-        "baseline_dir": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\baseline_whole-view",
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect",
+        "baseline_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\baseline_whole-view",
         "config_dirs": {
-          "C_T2_S2_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S2_uniform",
-          "C_T2_S2_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S2_log",
-          "C_T2_S3_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S3_uniform",
-          "C_T2_S3_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S3_log",
-          "C_T2_S4_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S4_uniform",
-          "C_T2_S4_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S4_log",
-          "C_T4_S2_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S2_uniform",
-          "C_T4_S2_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S2_log",
-          "C_T4_S3_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S3_uniform",
-          "C_T4_S3_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S3_log",
-          "C_T4_S4_uniform": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S4_uniform",
-          "C_T4_S4_log": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S4_log"
+          "C_T2_S2_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S2_uniform",
+          "C_T2_S2_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S2_log",
+          "C_T2_S3_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S3_uniform",
+          "C_T2_S3_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S3_log",
+          "C_T2_S4_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S4_uniform",
+          "C_T2_S4_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T2_S4_log",
+          "C_T4_S2_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S2_uniform",
+          "C_T4_S2_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S2_log",
+          "C_T4_S3_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S3_uniform",
+          "C_T4_S3_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S3_log",
+          "C_T4_S4_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S4_uniform",
+          "C_T4_S4_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect\\C_T4_S4_log"
         }
       },
-      "seconds": 3263.8,
+      "seconds": 2130.4,
       "metrics": {},
-      "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-      "finished_utc": "2026-10-18T20:30:35+00:00",
+      "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
+      "finished_utc": "2026-11-02T20:35:57+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+          "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
           "stage": "collect"
         }
       ]
     },
     "tournament": {
       "outputs": {
-        "tournament_json": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\03_tournament\\tournament.json",
-        "tournament_md": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\03_tournament\\tournament.md"
+        "tournament_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\03_tournament\\tournament.json",
+        "tournament_md": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\03_tournament\\tournament.md"
       },
-      "seconds": 9.9,
+      "seconds": 2.3,
       "metrics": {},
-      "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-      "finished_utc": "2026-10-18T20:30:45+00:00",
+      "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
+      "finished_utc": "2026-11-02T20:35:59+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
-          "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+          "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
           "stage": "tournament"
         }
       ]
@@ -85,8 +85,8 @@
         "rowsExpected": 24,
         "unionMissingTotal": 0
       },
-      "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-      "finished_utc": "2026-10-18T20:30:46+00:00",
+      "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
+      "finished_utc": "2026-11-02T20:36:00+00:00",
       "binaries": []
     }
   }

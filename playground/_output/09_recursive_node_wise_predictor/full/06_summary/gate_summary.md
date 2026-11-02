@@ -1,7 +1,7 @@
 # 09_recursive_node_wise_predictor — recursive gate summary (full run)
 
-hier trees: `C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\02_hier-datagen\trees.hier`  
-dataset: `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds`  
+hier trees: `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\02_hier-datagen\trees.hier`  
+dataset: `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds`  
 seeds: [1337, 7, 42]  levels: 2 (baseline 1)  held-out views: 180
 
 **Verdict: PASS — every seed's pooled model / heuristic depth-2 cost must be < 1.0**
@@ -12,7 +12,7 @@ seeds: [1337, 7, 42]  levels: 2 (baseline 1)  held-out views: 180
 
 - (reported, not gated) mean depth-2 / depth-1 ratio 0.5930; views improved over the single-split root model: 180/180
 - held-out axis accuracy: 0.6056
-- D=4 inference P99: 1080.3000 us (onnx runtime; budget 200 us)
+- D=4 inference P99: 265.6000 us (onnx runtime; budget 200 us)
 
 ## Per-view measurement (written by the evaluator)
 
@@ -20,9 +20,9 @@ seeds: [1337, 7, 42]  levels: 2 (baseline 1)  held-out views: 180
 
 Gate: **depth-2 recursive cost < depth-1 single-split root cost on held-out views** (mean ratio < 1.0 required).
 
-- hierarchical dataset: `C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\02_hier-datagen\trees.hier`
-- mesh: `C:\Users\silent\Github\NOSP-\external\3d\bunny.obj.txt`
-- run dirs: `C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed1337`, `C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed7`, `C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed42`
+- hierarchical dataset: `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\02_hier-datagen\trees.hier`
+- mesh: `C:\Users\Gica\Github_Clones\NOSP-\external\3d\bunny.obj.txt`
+- run dirs: `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed1337`, `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed7`, `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\04_train\seed42`
 - measurer: `build/bin/nosp_recursive_eval.exe` (the cost is measured by the C++ `RecursiveTreeCost` on autoregressively predicted trees; this report only aggregates)
 
 ## Per-view measured costs
@@ -234,7 +234,7 @@ A depth-2 tree beats a depth-1 tree for almost any non-degenerate split, so the 
 ## Depth-latency budget
 
 - runtime: onnx (reported by nosp_recursive_eval)
-- D=4 inference P99: 1080.300000 us (mean 676.202000 us; four Runs, one per level)
+- D=4 inference P99: 265.600000 us (mean 234.365000 us; four Runs, one per level)
 - latency samples: 200
 
 Budget reference: `P99 < 0.2 ms` (`200 us`) for `levels = 4` is the measured target of the `depth-latency-budget` sub-task; the measurement is taken at depth 4 regardless of the gate's depth.
@@ -246,7 +246,7 @@ GATE: PASS — mean ratio 0.5930 (< 1.0 required)
 ```
 
 <!-- machine-readable; these six spellings appear nowhere else in this file, and the order is leak-proof for a newline-spanning numeric scan -->
-latencyP99_us_D4: 1080.3000
+latencyP99_us_D4: 265.6000
 meanRatio: 0.5930
 viewsImproved: 180
 viewsTotal: 180

@@ -6,7 +6,7 @@
   "passed": 2,
   "total": 6,
   "key_metrics": {
-    "layout_checks": 317446,
+    "layout_checks": 317457,
     "layout_failures": 0,
     "netGainPct_pooled_k2_W_ray": 0.007229,
     "viewDepIndex_pooled_k2_W_ray": 0.173177,
@@ -25,56 +25,59 @@
     "viewDepIndex_pooled_k4_W_cull": 0.099826
   },
   "mode": "full",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
   "report": "04_gate1_decision/gate1_decision.md",
   "detail": "every K x workload must satisfy survives >= 1 and rowsComplete >= 1: 2/6 pass; 2 pair(s) survive (>= 1% net gain on some depth level): k2/W_cull, k4/W_cull; recommended W_cull",
-  "finished_utc": "2026-10-18T19:17:35+00:00",
+  "finished_utc": "2026-11-02T20:00:12+00:00",
   "provenance": {
-    "flow_sha256": "369c62044a5971c561ce52d358cb0d54f556b0797f7b4bc4a5eb06d729051f3f",
-    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "da3bc7422835fb4ebf5748ca81494a4eee0037c6",
+    "flow_sha256": "fae9cd7b050ff5908c8530dc2830a0599b8aeaa152eb5514838aad1c773c825c",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "9390638a43ee577d5b864dd6cfb9d135dfd16615",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/tests/nosp_mesh_chunk_layout_tests.exe",
-        "sha256": "e101c4f853ab37c77455d635bffbe04c5b0df1d1b692cbc1c4a16be7c4bf42f4",
+        "sha256": "91b22d1476c0c717b94c0ec998236c894b9763d87a3b9bd94498f9680a3aa159",
         "stage": "layout_tests"
       },
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "collection"
       },
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "tournament"
       }
     ],
     "stages": [
       {
         "name": "layout_tests",
-        "status": "resumed",
-        "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
-        "finished_utc": "2026-10-18T12:01:17+00:00"
+        "status": "ran",
+        "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
+        "finished_utc": "2026-11-02T19:58:43+00:00"
       },
       {
         "name": "collection",
         "status": "ran",
-        "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
-        "finished_utc": "2026-10-18T19:17:35+00:00"
+        "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
+        "finished_utc": "2026-11-02T20:00:11+00:00"
       },
       {
         "name": "tournament",
         "status": "ran",
-        "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
-        "finished_utc": "2026-10-18T19:17:35+00:00"
+        "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
+        "finished_utc": "2026-11-02T20:00:11+00:00"
       },
       {
         "name": "gate1_decision",
         "status": "ran",
-        "code_sha256": "f06edce351034ec426d6463b528a82c8e42717c2db0f52dd64ee58f12c9f5187",
-        "finished_utc": "2026-10-18T19:17:35+00:00"
+        "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
+        "finished_utc": "2026-11-02T20:00:11+00:00"
       }
     ],
     "gate_spec": {

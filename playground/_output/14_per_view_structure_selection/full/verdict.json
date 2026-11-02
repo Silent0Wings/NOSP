@@ -15,21 +15,25 @@
   "dataset": null,
   "report": "03_report/structure_selection_bunny.md",
   "detail": "at least 7 applicable entrant must satisfy ok >= 1 (required: report): 9/11 pass; view-dependence index 0.4962 (finding, not gated)",
-  "finished_utc": "2026-10-28T09:00:00+00:00",
+  "finished_utc": "2026-11-02T20:40:51+00:00",
   "provenance": {
     "flow_sha256": "e872db9a54940079218e818c124b71ccf8d3337446b50f02c9ec35e26384c36d",
-    "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
-    "git_commit": "fc335e20d2245d1468ad1e8fa15b2019958a992b",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "9390638a43ee577d5b864dd6cfb9d135dfd16615",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_datagen.exe",
-        "sha256": "882fd91428ca88e25b095c1fdb22f49a08cd5cd760ff0242888cec38069e9c16",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
         "stage": "poses"
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "5ac0da6a21093bbd19a8409987231883416a017bfd0172bb2db72f03aed44a0f",
+        "sha256": "066d2b85d17cb5c82d0850b6b6cded4af7477b192922dc6817f244dca60a3cf0",
         "stage": "select"
       }
     ],
@@ -37,26 +41,26 @@
       {
         "name": "poses",
         "status": "ran",
-        "code_sha256": "f212f035373056eaf6c0c0eeddf71cf747247b978bece8975f09f2415dd16601",
-        "finished_utc": "2026-10-28T08:55:37+00:00"
+        "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
+        "finished_utc": "2026-11-02T20:36:02+00:00"
       },
       {
         "name": "select",
         "status": "ran",
-        "code_sha256": "f212f035373056eaf6c0c0eeddf71cf747247b978bece8975f09f2415dd16601",
-        "finished_utc": "2026-10-28T08:59:59+00:00"
+        "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
+        "finished_utc": "2026-11-02T20:40:51+00:00"
       },
       {
         "name": "report",
         "status": "ran",
-        "code_sha256": "f212f035373056eaf6c0c0eeddf71cf747247b978bece8975f09f2415dd16601",
-        "finished_utc": "2026-10-28T08:59:59+00:00"
+        "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
+        "finished_utc": "2026-11-02T20:40:51+00:00"
       },
       {
         "name": "gate",
         "status": "ran",
-        "code_sha256": "f212f035373056eaf6c0c0eeddf71cf747247b978bece8975f09f2415dd16601",
-        "finished_utc": "2026-10-28T08:59:59+00:00"
+        "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
+        "finished_utc": "2026-11-02T20:40:51+00:00"
       }
     ],
     "gate_spec": {

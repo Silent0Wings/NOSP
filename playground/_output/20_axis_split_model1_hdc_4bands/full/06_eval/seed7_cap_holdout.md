@@ -1,19 +1,19 @@
 # NOSP Offline Headroom Evaluation Report
 
-**Model / Candidate Evaluated:** Model 1 Generalizer; split=cap_holdout seed=7; requiredEta=0.8500; predictions=C:\Users\silent\Github\NOSP-\playground\_output\20_axis_split_model1_hdc_4bands\full\04_export\seed7\m2_predictions_cap_holdout.csv
+**Model / Candidate Evaluated:** Model 1 Generalizer; split=cap_holdout seed=7; requiredEta=0.8500; predictions=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\20_axis_split_model1_hdc_4bands\full\04_export\seed7\m2_predictions_cap_holdout.csv
 **Exit Gate Status:** 🔴 FAIL
 
 | Metric | Evaluated Value | Target Gate | Status |
 |---|:---:|:---:|:---:|
-| **Pooled Efficiency Ratio (etaPooled)** | `0.49358` | `>= 0.85` | FAIL |
-| **Model Cost Ratio (sum C_pred / sum C_SAH)** | `0.925005` | `< 1.0000` | PASS |
+| **Pooled Efficiency Ratio (etaPooled)** | `-0.0277472` | `>= 0.85` | FAIL |
+| **Model Cost Ratio (sum C_pred / sum C_SAH)** | `1.00422` | `< 1.0000` | FAIL |
 | **Oracle Cost Ratio (sum C_opt / sum C_SAH)** | `0.848059` | `--` | INFO |
-| **Median Efficiency Ratio (diagnostic)** | `1` | `>= 0.80` | PASS |
-| **P10 Worst-Decile Ratio (diagnostic)** | `0.012458` | `>= 0.50` | FAIL |
-| **P90 Best-Decile Ratio (diagnostic)** | `1` | `--` | INFO |
-| **Negative eta Views Fraction (diagnostic)** | `6.11111%` | `--` | INFO |
-| **Mean Cost Reduction** | `6.15322%` | `> 0.0%` | PASS |
-| **Regressed Views Count (C_pred > 1.001*C_SAH)** | `50 / 900 (5.55556%)` | `<= 5.0%` | FAIL |
+| **Median Efficiency Ratio (diagnostic)** | `-0.00220913` | `>= 0.80` | FAIL |
+| **P10 Worst-Decile Ratio (diagnostic)** | `-0.375` | `>= 0.50` | FAIL |
+| **P90 Best-Decile Ratio (diagnostic)** | `0.3125` | `--` | INFO |
+| **Negative eta Views Fraction (diagnostic)** | `51%` | `--` | INFO |
+| **Mean Cost Reduction** | `-0.336306%` | `> 0.0%` | FAIL |
+| **Regressed Views Count (C_pred > 1.001*C_SAH)** | `388 / 900 (43.1111%)` | `<= 5.0%` | FAIL |
 
 > **Verdict:** Fails M2 Headroom Exit Gate (etaPooled >= 0.85 && costRatio < 1.0). Hyperparameter retuning required.
 
@@ -33,9 +33,9 @@
 
 | Parameter | Value |
 |---|---|
-| dataset | `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds` |
-| predictions | `C:\Users\silent\Github\NOSP-\playground\_output\20_axis_split_model1_hdc_4bands\full\04_export\seed7\m2_predictions_cap_holdout.csv` |
-| report | `C:\Users\silent\Github\NOSP-\playground\_output\20_axis_split_model1_hdc_4bands\full\06_eval\seed7_cap_holdout.md` |
+| dataset | `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds` |
+| predictions | `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\20_axis_split_model1_hdc_4bands\full\04_export\seed7\m2_predictions_cap_holdout.csv` |
+| report | `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\20_axis_split_model1_hdc_4bands\full\06_eval\seed7_cap_holdout.md` |
 | split name | cap_holdout seed=7 |
 | required eta (authoritative M2 gate) | 0.8500 |
 | min headroom pct (population b filter) | 1.000 |
@@ -56,13 +56,13 @@ Mean C / C_SAH over population (a) (1.00000 = SAH, lower is better).
 
 | row | mean C/C_SAH | views |
 |---|---:|---:|
-| **model predictions** | **0.93847** | 900 |
+| **model predictions** | **1.00336** | 900 |
 | oracle (per-view best cell) | 0.90321 | 900 |
 | best constant cell (Y, t=0.94) | 0.90658 | 900 |
 | random finite cell (seed 1337) | 1.20483 | 900 |
 | SAH | 1.00000 | 900 |
 
-**Model vs best constant cell:** WORSE by 3.1884 % of C_SAH. A pose-independent split does at least as well as the model.
+**Model vs best constant cell:** WORSE by 9.6779 % of C_SAH. A pose-independent split does at least as well as the model.
 
 ## eta conditioning (eta-gate-conditioning)
 
@@ -71,11 +71,11 @@ Per-view eta divides by the view's oracle headroom, so near-zero-headroom views 
 | headroom band | views | mean eta | min eta | pooled eta (model) | pooled eta (best const) | C/C_SAH (model) | C/C_SAH (best const) |
 |---|---|---|---|---|---|---|---|
 | headroom <= 0 % | 0 | n/a | n/a | n/a | n/a | n/a | n/a |
-| 0 < headroom <= 0.5 % | 6 | 1.000 | 1.00 | 1.0000 | 1.0000 | 0.99609 | 0.99609 |
-| 0.5 < headroom <= 1 % | 90 | 0.804 | -0.20 | 0.7854 | 0.9911 | 0.99430 | 0.99281 |
-| 1 < headroom <= 5 % | 280 | 0.786 | -2.16 | 0.3710 | -0.1817 | 0.98675 | 1.00649 |
-| headroom > 5 % | 524 | 0.681 | -1.44 | 0.4976 | 0.9827 | 0.91361 | 0.82937 |
-| all views | 900 | 0.728 | -2.16 | 0.4936 | 0.9442 | 0.92500 | 0.85654 |
+| 0 < headroom <= 0.5 % | 6 | -0.001 | -0.25 | 0.0038 | 1.0000 | 0.99999 | 0.99609 |
+| 0.5 < headroom <= 1 % | 90 | -0.120 | -1.04 | -0.1272 | 0.9911 | 1.00092 | 0.99281 |
+| 1 < headroom <= 5 % | 280 | -0.068 | -1.04 | 0.1674 | -0.1817 | 0.99402 | 1.00649 |
+| headroom > 5 % | 524 | -0.014 | -0.78 | -0.0344 | 0.9827 | 1.00597 | 0.82937 |
+| all views | 900 | -0.041 | -1.04 | -0.0277 | 0.9442 | 1.00422 | 0.85654 |
 
 Flat-view guard: relative tolerance 0 (legacy absolute 1e-6); 0 / 900 population (a) views treated as flat (eta = 1 if C_pred <= C_SAH, else 0).
 
@@ -84,19 +84,19 @@ Flat-view guard: relative tolerance 0 (legacy absolute 1e-6); 0 / 900 population
 | Metric | Value |
 |---|---:|
 | totalViews | 900 |
-| etaPooled | 0.4936 |
-| costRatio | 0.92500 |
+| etaPooled | -0.0277 |
+| costRatio | 1.00422 |
 | oracleCostRatio | 0.84806 |
-| meanEta | 0.7279 |
-| medianEta | 1.0000 |
-| p10Eta | 0.0125 |
-| p90Eta | 1.0000 |
-| fractionNegativeEta | 6.11 % |
-| regressionCount | 50 |
-| regressionPct | 5.56 % |
-| meanCostReductionPct | 6.1532 % |
+| meanEta | -0.0411 |
+| medianEta | -0.0022 |
+| p10Eta | -0.3750 |
+| p90Eta | 0.3125 |
+| fractionNegativeEta | 51.00 % |
+| regressionCount | 388 |
+| regressionPct | 43.11 % |
+| meanCostReductionPct | -0.3363 % |
 | requiredEta | 0.8500 |
-| verdict | FAIL (etaPooled < requiredEta && costRatio < 1.0) |
+| verdict | FAIL (etaPooled < requiredEta && costRatio >= 1.0) |
 
 
 ## Population (b) - only views with headroom >= 1.000 % (n = 804)
@@ -104,19 +104,19 @@ Flat-view guard: relative tolerance 0 (legacy absolute 1e-6); 0 / 900 population
 | Metric | Value |
 |---|---:|
 | totalViews | 804 |
-| etaPooled | 0.4934 |
-| costRatio | 0.92406 |
+| etaPooled | -0.0277 |
+| costRatio | 1.00426 |
 | oracleCostRatio | 0.84608 |
-| meanEta | 0.7173 |
-| medianEta | 1.0000 |
-| p10Eta | 0.0078 |
-| p90Eta | 1.0000 |
-| fractionNegativeEta | 6.34 % |
-| regressionCount | 48 |
-| regressionPct | 5.97 % |
-| meanCostReductionPct | 6.8213 % |
+| meanEta | -0.0326 |
+| medianEta | 0.0000 |
+| p10Eta | -0.3600 |
+| p90Eta | 0.3208 |
+| fractionNegativeEta | 49.88 % |
+| regressionCount | 356 |
+| regressionPct | 44.28 % |
+| meanCostReductionPct | -0.3661 % |
 | requiredEta | 0.8500 |
-| verdict | FAIL (etaPooled < requiredEta && costRatio < 1.0) |
+| verdict | FAIL (etaPooled < requiredEta && costRatio >= 1.0) |
 
 
 ## Headroom distribution over the evaluated views (population (a))

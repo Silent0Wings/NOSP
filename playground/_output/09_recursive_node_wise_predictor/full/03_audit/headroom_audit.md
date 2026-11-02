@@ -4,13 +4,13 @@
 
 | Input | Value |
 |---|---|
-| dataset | `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds` |
+| dataset | `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds` |
 | dataset SHA-256 | `36432aff7007e687b059e283b2f28922678261f7c743387f1807095fd7ea705b` |
 | records | 1440 (schema v2, CRC32 0x1626CFA3) |
 | scene source | file |
 | mesh SHA-256 | `e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c` |
 | triangles | 4968 |
-| command | `nosp_headroom_audit --dataset C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds --out C:\Users\silent\Github\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\03_audit\headroom_audit --min-headroom-pct 1.000 --seed 1337 --group-by-radius` |
+| command | `nosp_headroom_audit --dataset C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\09_recursive_node_wise_predictor\full\03_audit\headroom_audit --min-headroom-pct 1.000 --seed 1337 --group-by-radius` |
 
 ## Verdict: LEARNABLE
 
@@ -37,6 +37,7 @@ the per-view oracle beats SAH by 1.239% and the best constant cell by 1.254% (>=
 | | Value |
 |---|---:|
 | cells finite on every view | 121 / 153 |
+| fixed cells with mean C/C_SAH < 1.000 | 0 of 121 scored |
 | near-tie views (2nd best within 1 %) | 96.32 % |
 | rejected (+inf) cells, X / Y / Z | 17.65 % / 15.69 % / 29.41 % |
 ## Per-distance breakdown (6 shells)

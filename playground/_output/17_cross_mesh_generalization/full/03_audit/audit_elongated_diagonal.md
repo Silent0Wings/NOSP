@@ -4,13 +4,13 @@
 
 | Input | Value |
 |---|---|
-| dataset | `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\elongated_diagonal_v80_r32_seed1337.nospds` |
+| dataset | `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\elongated_diagonal_v80_r32_seed1337.nospds` |
 | dataset SHA-256 | `0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5` |
 | records | 80 (schema v2, CRC32 0x2389235A) |
 | scene source | file |
 | mesh SHA-256 | `27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419` |
 | triangles | 260 |
-| command | `nosp_headroom_audit --dataset C:\Users\silent\Github\NOSP-\playground\_cache\datasets\elongated_diagonal_v80_r32_seed1337.nospds --out C:\Users\silent\Github\NOSP-\playground\_output\17_cross_mesh_generalization\full\03_audit\audit_elongated_diagonal --min-headroom-pct 1.000 --seed 1337` |
+| command | `nosp_headroom_audit --dataset C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\elongated_diagonal_v80_r32_seed1337.nospds --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\17_cross_mesh_generalization\full\03_audit\audit_elongated_diagonal --min-headroom-pct 1.000 --seed 1337` |
 
 ## Verdict: LEARNABLE
 
@@ -37,5 +37,6 @@ the per-view oracle beats SAH by 1.785% and the best constant cell by 1.709% (>=
 | | Value |
 |---|---:|
 | cells finite on every view | 136 / 153 |
+| fixed cells with mean C/C_SAH < 1.000 | 1 of 136 scored |
 | near-tie views (2nd best within 1 %) | 63.75 % |
 | rejected (+inf) cells, X / Y / Z | 15.69 % / 1.96 % / 15.69 % |

@@ -1,8 +1,8 @@
 {
-  "directory": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
-  "out": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots",
-  "python": "C:\\Users\\silent\\Github\\NOSP-\\tools\\training\\.venv\\Scripts\\python.exe",
-  "matplotlib": "3.11.2",
+  "directory": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+  "out": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\03_plots",
+  "python": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\tools\\training\\.venv\\Scripts\\python.exe",
+  "matplotlib": "3.9.4",
   "png": true,
   "png_skipped_reason": null,
   "cellRows": 12288,

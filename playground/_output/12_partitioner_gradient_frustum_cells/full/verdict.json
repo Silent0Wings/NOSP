@@ -15,29 +15,32 @@
     "unionMissingTotal": 0
   },
   "mode": "full",
-  "dataset": "C:\\Users\\silent\\Github\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect",
   "report": "04_gate1_decision/gate1_summary.md",
   "detail": "at least 1 configuration x workload must satisfy bestLevelNetGainPct >= 1: 0/24 pass; rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -14.00% (best level -8.20%); W_cull: C_T2_S2_log pooled -77.16% (best level -45.06%)",
-  "finished_utc": "2026-10-18T20:30:46+00:00",
+  "finished_utc": "2026-11-02T20:36:00+00:00",
   "provenance": {
-    "flow_sha256": "011007450a020e2df21d8d7a9dd4e0110ab137acf3570064a459387d275e9520",
-    "shared_sha256": "8ae9282881b17f0570bc6b2b0687145d612eb08ea652e6ae3c79f95b3509b23c",
-    "git_commit": "9028d57969119f93bda7f2b9e8854e5a6f878c5d",
+    "flow_sha256": "90ea2a32534e34fcba7c784037dbfad5f475f839e8334d8349472e7c7e2d3cfd",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "9390638a43ee577d5b864dd6cfb9d135dfd16615",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/tests/nosp_frustum_cell_layout_tests.exe",
-        "sha256": "4923bce8306b4580c1572e1027715de6d5873c55316c377c1580ff29ef7b94f3",
+        "sha256": "b25d197828407281d1b45e78a7265920e77d9e87e008158137b4657909bad421",
         "stage": "layout_tests"
       },
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "collect"
       },
       {
         "path": "build/bin/nosp_partitioner_gradient.exe",
-        "sha256": "f6a24b9fb376ed5591d6de5fbe5b711f3f95d619315b302180381b1e659551a2",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
         "stage": "tournament"
       }
     ],
@@ -45,26 +48,26 @@
       {
         "name": "layout_tests",
         "status": "ran",
-        "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-        "finished_utc": "2026-10-18T19:36:11+00:00"
+        "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
+        "finished_utc": "2026-11-02T20:00:26+00:00"
       },
       {
         "name": "collect",
         "status": "ran",
-        "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-        "finished_utc": "2026-10-18T20:30:35+00:00"
+        "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
+        "finished_utc": "2026-11-02T20:35:57+00:00"
       },
       {
         "name": "tournament",
         "status": "ran",
-        "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-        "finished_utc": "2026-10-18T20:30:45+00:00"
+        "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
+        "finished_utc": "2026-11-02T20:35:59+00:00"
       },
       {
         "name": "gate1_decision",
         "status": "ran",
-        "code_sha256": "6fa8f97a18283ff535c872da5c464397dd53f0092584611e766aa8ac66b36b26",
-        "finished_utc": "2026-10-18T20:30:46+00:00"
+        "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
+        "finished_utc": "2026-11-02T20:36:00+00:00"
       }
     ],
     "gate_spec": {

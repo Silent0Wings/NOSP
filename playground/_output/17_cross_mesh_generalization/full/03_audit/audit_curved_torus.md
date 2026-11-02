@@ -4,13 +4,13 @@
 
 | Input | Value |
 |---|---|
-| dataset | `C:\Users\silent\Github\NOSP-\playground\_cache\datasets\curved_torus_v80_r32_seed1337.nospds` |
+| dataset | `C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\curved_torus_v80_r32_seed1337.nospds` |
 | dataset SHA-256 | `c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64` |
 | records | 80 (schema v2, CRC32 0xDAC28CF4) |
 | scene source | file |
-| mesh SHA-256 | `0ed75106721700c13f0379fed5350b86aae305655643593c9a7f603441e80b43` |
+| mesh SHA-256 | `14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c` |
 | triangles | 768 |
-| command | `nosp_headroom_audit --dataset C:\Users\silent\Github\NOSP-\playground\_cache\datasets\curved_torus_v80_r32_seed1337.nospds --out C:\Users\silent\Github\NOSP-\playground\_output\17_cross_mesh_generalization\full\03_audit\audit_curved_torus --min-headroom-pct 1.000 --seed 1337` |
+| command | `nosp_headroom_audit --dataset C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\curved_torus_v80_r32_seed1337.nospds --out C:\Users\Gica\Github_Clones\NOSP-\playground\_output\17_cross_mesh_generalization\full\03_audit\audit_curved_torus --min-headroom-pct 1.000 --seed 1337` |
 
 ## Verdict: LEARNABLE
 
@@ -37,5 +37,6 @@ the per-view oracle beats SAH by 1.760% and the best constant cell by 1.752% (>=
 | | Value |
 |---|---:|
 | cells finite on every view | 135 / 153 |
+| fixed cells with mean C/C_SAH < 1.000 | 3 of 135 scored |
 | near-tie views (2nd best within 1 %) | 73.75 % |
 | rejected (+inf) cells, X / Y / Z | 15.69 % / 3.92 % / 15.69 % |

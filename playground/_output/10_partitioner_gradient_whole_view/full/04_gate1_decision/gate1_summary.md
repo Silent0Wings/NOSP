@@ -1,6 +1,6 @@
 # 10_partitioner_gradient_whole_view — Gate 1 tournament (whole-view_both)
 
-collection: `C:\Users\silent\Github\NOSP-\playground\_output\10_partitioner_gradient_whole_view\full\01_collect\whole-view_both`  
+collection: `C:\Users\Gica\Github_Clones\NOSP-\playground\_output\10_partitioner_gradient_whole_view\full\01_collect\whole-view_both`  
 variant under test: **whole-view** (variant A: the cell is the whole view)  
 cell rows: 12288, cost rows: 73728, slots: [0, 1, 2, 3, 4, 5]  
 runtime memory (summed bucket memory): 518112 bytes
