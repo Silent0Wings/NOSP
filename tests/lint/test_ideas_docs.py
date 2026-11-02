@@ -103,6 +103,18 @@ class Index(unittest.TestCase):
         block = re.search(r"<!-- idea-paths:start -->(.*?)<!-- idea-paths:end -->", text, re.DOTALL).group(1)
         self.assertEqual(sorted(re.findall(r"`playground/(\d\d_[^/`]+)/`", block)), playground_ideas())
 
+    def test_agent_prompts_carry_the_docs_footer(self):
+        for name in ("audit_prompt", "bugfix_prompt", "debug", "dependencies", "execute_prompt", "grade_prompt",
+                     "loop_prompt", "parallel_prompt", "plan_prompt"):
+            path = REPO / ".agents" / f"{name}.md"
+            if not path.is_file():  # audit_prompt and parallel_prompt are untracked, so a fresh clone lacks them.
+                continue
+            with self.subTest(prompt=name):
+                text = path.read_text(encoding="utf-8")
+                self.assertIn("<!-- idea-docs-footer -->", text)
+                self.assertIn("doc/ideas/README.md", text)
+                self.assertIn("build_ideas_docs.py", text)
+
     def test_is_reachable_from_the_main_entries(self):
         for doc in ("README.md", "playground/README.md", ".agents/AGENTS.md"):
             with self.subTest(doc=doc):

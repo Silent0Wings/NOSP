@@ -62,7 +62,7 @@ NOSP-/
 │   ├── Model view/          # Panel-by-panel figure descriptions (authoritative intent)
 │   ├── architectural_solution.md
 │   ├── todo/                # Sub-task backlogs (camera, spatial, models, render, benchmark)
-│   ├── implementation/      # 23 Staged implementation plans
+│   ├── implementation/      # Staged implementation plans
 │   ├── Model architecture/  # Neural network formulations & C++ training pipeline
 │   ├── Camera sampling/     # Spherical Fibonacci sampling & 2D map projections
 │   ├── Spatial partitioning/# Parametric trees, orientation control & Indexicon
@@ -93,7 +93,7 @@ scripts\setup_dependencies.bat
 ```cmd
 scripts\build.bat
 ```
-Artifacts are generated in `build/nosp_app.exe`.
+Artifacts are generated in `build/bin/` (for example, `build/bin/nosp_app.exe`).
 
 ### Running the Interactive Engine
 ```cmd
@@ -114,7 +114,7 @@ NOSP maintains strict 4-way traceability between system architecture, task backl
 node .ignore/scripts/check-orphan-references.js
 node .ignore/scripts/check-orphaned-plans.js
 ```
-Both audit tools currently report **100% clean status (0 broken references, 0 orphaned plans)**.
+Each tool prints its current findings: broken references and orphaned plans.
 
 ---
 
