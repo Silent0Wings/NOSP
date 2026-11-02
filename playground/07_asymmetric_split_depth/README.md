@@ -36,9 +36,9 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 `near_advantage` (2.8/1.1) and its eval scored simulated model costs. Voided per
 `playground-fake-data-purge` → `void-fake-verdicts`.
 
-**Current state (2026-10-10):** the 2026-10-09 rebuild has not produced a verdict yet;
-`nosp_depth_budget_sweep` is not built (no source or CMake target). The flow therefore
-returns **INCOMPLETE** (exit 3). The stale fake verdicts are archived as
+**Current state (2026-11-02):** the rebuilt flow has no full verdict yet. `nosp_depth_budget_sweep`
+now has a CMake target and a binary in `build/bin`. The only recorded run is an older quick smoke
+run that ended **INCOMPLETE** (exit 3) because the tool was missing then. The stale fake verdicts are archived as
 `reports/verdict.voided-20261010.json` under `playground/_output/07_asymmetric_split_depth/`.
 A verdict comes only from the sweep's JSON (`gatePassed`, `bestGainPct`, `passingShells`,
 `buildTimeIncreasePct`); a missing JSON is ERROR, never a decision from prose.

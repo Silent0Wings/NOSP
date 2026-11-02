@@ -36,7 +36,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: IMPLEMENTED — quick (smoke) pass runs end to end; no full run yet.**
+**Status: FAIL (full run 2026-10-18, measured, 0/2 workloads).** Output: `playground/_output/10_partitioner_gradient_whole_view/full/`.
 
 Idea 10 is variant A of the "partitioner gradient": **the cell IS the whole view**.
 For every (camera pose, orientation, depth level) the tool records which cached spatial
@@ -45,7 +45,7 @@ workloads — `W_ray` (triangle ray traversal, `Ct*nodeTests + Ci*triTests`) and
 (frustum culling, `Cn*nodeTests + Co*objectTests`) — and this folder turns those
 measurements into the **Gate 1** tournament table and the keep/drop decision.
 
-> **Verdict status (2026-10-16):** the on-disk full verdict (PASS 1/2, 2026-10-09) predates the integrity check (no provenance) and is **unverified**. Read it with its pooled numbers: the PASS comes from ONE depth level of ONE workload — `W_cull` best level **5.02 %** — while `W_cull` pooled is **0.84 %** (< the 1 % threshold) and `W_ray` is **0.0 %** with flat share 1.0 (no view dependence). "PASS" here does not mean the idea works. A full re-run is queued as `playground-full-rerun-idea-10`; whether this "at least one level / at least one workload" gate is re-declared is an owner decision (rule 4).
+> **Verdict status:** the gate now decides on the pooled net gain. Pooled, `W_ray` is **0.0 %** with flat share 1.0 (no view dependence) and `W_cull` is **0.84 %**, below the 1 % threshold. `W_cull`'s best single depth level is **5.02 %**, which is reported and not gated. An earlier PASS (2026-10-09) came from that one level of one workload, predated the integrity check, and no longer stands.
 
 **Gate (declared before results):** `Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% on at least one depth level in at least one workload; otherwise the pair is NOTHING TO LEARN and the idea is a recorded FAIL (exit 4), never an ERROR`
 

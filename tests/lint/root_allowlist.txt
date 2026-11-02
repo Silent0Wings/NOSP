@@ -32,6 +32,5 @@ tools
 PDF
 audits
 doc
-knowledge-graph.md
 notebooks
 Testing             # CTest scratch (Temporary/LastTest.log, CTestCostData.txt) committed by mistake; owner: git rm --cached -r Testing

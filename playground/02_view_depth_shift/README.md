@@ -32,7 +32,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-10-15, measured): G1 not met; the flow stops before training.** Output: `playground/_output/02_view_depth_shift/full/`.
+**Status: FAIL (full run 2026-11-02, measured): G1 not met; the flow stops before training.** Output: `playground/_output/02_view_depth_shift/full/`.
 
 **Idea:** one split plane that always faces the camera (normal = view direction). The model predicts a single number: how far that plane sits from the camera.
 

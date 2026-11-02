@@ -36,7 +36,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: implemented through the pre-training gate; G1 NOT YET DECIDED.** The earlier "G1 FAILED" result was measured on broken D ≥ 2 trees and is **withdrawn** (see below). No `full` run exists yet; `run_all.bat --quick` exits 4 on the smoke dataset, which is a wiring check, not a verdict (PLAYGROUND_RULES rule 5).
+**Status: FAIL (full run 2026-10-18, measured): G1 not met, so the flow stops before training.** The per-view depth choice gains 0.318 % over the best fixed depth (D = 3), on 0 shells where 2 are required: NOTHING TO LEARN. An earlier "G1 FAILED" result, measured on broken D >= 2 trees, was withdrawn (see below) and is not this result. Output: `playground/_output/08_depth_and_plane_predictor/full/`.
 
 **Idea:** Alternative research approach ("Model 3"): per camera view, predict the **split depth budget** (symmetric D ∈ {0..3}) **and the split plane at every node of that budget**, instead of one root plane. New ONNX contract `nosp_model3_depth_plane.onnx` (`depth_logits`, `node_axis_logits [7×3]`, `node_offset [7]`, `node_present [7]`) on the same 7-D pose input; Model 1/2 contracts untouched.
 
@@ -53,9 +53,9 @@ the per-view depth choice gains **≥ 1.0 %** mean C/C_SAH over the best **fixed
 
 G1 runs *before* any training by design (plan §5): a depth head that cannot beat a constant depth is not worth training.
 
-## Result — pending a `full` run
+## Result
 
-No `"mode": "full"` result exists, so per PLAYGROUND_RULES rule 5 nothing here is a verdict.
+The current verdict is the 2026-10-18 full run above. Anything below it is earlier history.
 
 ### Withdrawn: the first "G1 FAILS" result (2026-10-09)
 

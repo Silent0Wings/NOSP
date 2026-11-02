@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 36 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 37 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,7 +13,7 @@ This index covers all 36 ideas. Project overview: [root README](../../README.md)
 | PASS | 2 |
 | FAIL | 21 |
 | NOT RUN | 12 |
-| NOT IMPLEMENTED | 1 |
+| NOT IMPLEMENTED | 2 |
 
 **19 of the 23 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -21,7 +21,6 @@ This index covers all 36 ideas. Project overview: [root README](../../README.md)
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
 - **Integrity** is `playground/_shared/integrity.py`, last checked 2026-11-02.
 - **A PASS only means that idea's own gate held.** Read the gate before citing it.
-- [`doc/wining_ideas.md`](../wining_ideas.md) records older claims that do not match the current verdicts. Use this page for status.
 
 Each idea's document opens with its abstract, formal declaration, status and links.
 
@@ -100,6 +99,7 @@ Cached sets of trees chosen along a known path or once at scene start, with litt
 | 26 | [path_segment_swap_scheduler](../../playground/26_path_segment_swap_scheduler/README.md) | K = 5 cached trees along a path; a network predicts when to swap. | Not run | OK | [folder](../../playground/26_path_segment_swap_scheduler/) | [plan](../../.ignore/implementation/plan_path_segment_swap_scheduler.md) |
 | 34 | [directional_scene_buckets](../../playground/34_directional_scene_buckets/README.md) | Six face trees built once at scene start, with no per-frame inference. | Not run | OK | [folder](../../playground/34_directional_scene_buckets/) | [plan](../../.ignore/implementation/plan_directional_scene_buckets.md) |
 | 35 | [kmeans_bucket_gate](../../playground/35_kmeans_bucket_gate/README.md) | k-means decides per bucket whether idea 34's Model D runs at all. | Not run | OK | [folder](../../playground/35_kmeans_bucket_gate/) | [plan](../../.ignore/implementation/plan_kmeans_bucket_gate.md) |
+| 37 | [per_instance_view_bucket](../../playground/37_per_instance_view_bucket/README.md) | One shared bucket of 12 view-optimized trees; each instance picks by its own angle. | Not implemented | not checked | [folder](../../playground/37_per_instance_view_bucket/) | [plan](../../.ignore/implementation/plan_per_instance_view_bucket.md) |
 
 ## Occlusion and culling
 

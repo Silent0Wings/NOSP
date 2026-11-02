@@ -31,7 +31,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: FAIL (full run 2026-10-15, measured): G1 not met; the flow stops before training.** Output: `playground/_output/03_camera_frame_split_family/full/` (verdict.json, `02_audit/camera_frame_audit.md`). The stage folders `04_train` … `06_summary` in that directory are leftovers of the voided 2026-10-10 runs, not of this run.
+**Status: FAIL (full run 2026-11-02, measured): G1 not met; the flow stops before training.** Output: `playground/_output/03_camera_frame_split_family/full/` (verdict.json, `02_audit/camera_frame_audit.md`). The stage folders `04_train` … `06_summary` in that directory are leftovers of the voided 2026-10-10 runs, not of this run.
 
 **Idea:** Score root planes along the camera's right / up / forward axes (family 2: 3 × 25 offsets), and train a pose → (subFamily, t) predictor.
 

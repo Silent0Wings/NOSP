@@ -231,7 +231,6 @@ def render_index(catalog: Dict[str, Any], rows: Dict[str, Dict[str, Any]], integ
               "- **Integrity** is `playground/_shared/integrity.py`"
               + (f", last checked {integrity['checked']}." if integrity["checked"] else ", not yet checked."),
               "- **A PASS only means that idea's own gate held.** Read the gate before citing it.",
-              "- [`doc/wining_ideas.md`](../wining_ideas.md) records older claims that do not match the current verdicts. Use this page for status.",
               "",
               "Each idea's document opens with its abstract, formal declaration, status and links.", ""]
     for family in catalog["families"]:

@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: NOT RUN YET. Code built, flow not executed.** (owner 2026-10-16: shared machine; the run is tracked as a high-priority todo.)
+**Status: FAIL (full run 2026-10-28, measured, 0/5 held-out meshes).** See Results below.
 
 **Idea:** Borrow labelled poses from geometrically similar meshes. A two-level kNN (family variant E, cross-mesh transfer) first picks the nearest training meshes by a 24D descriptor, then the nearest labelled poses inside them. The winning plane bin is borrowed in AABB-normalised coordinates (axis, t) and re-measured on the held-out mesh. No neural training.
 
