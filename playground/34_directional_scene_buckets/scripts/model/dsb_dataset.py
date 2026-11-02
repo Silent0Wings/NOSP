@@ -10,6 +10,7 @@ Footer : u32 crc32 over every preceding byte (zlib.crc32 == nosp::math::Crc32).
 from __future__ import annotations
 
 import hashlib
+import math
 import struct
 import zlib
 from dataclasses import dataclass, field
@@ -86,8 +87,13 @@ def t_value(step: int) -> float:
     return T_LO + T_SPAN * step / (ROOT_T_STEPS - 1)
 
 
+def round_half_up(x: float) -> int:
+    """std::round / lround for x >= 0 (the C++ decode), not Python's half-to-even round."""
+    return math.floor(x + 0.5)
+
+
 def snap_t_step(t: float) -> int:
-    s = round((min(max(t, T_LO), T_LO + T_SPAN) - T_LO) / T_SPAN * (ROOT_T_STEPS - 1))
+    s = round_half_up((min(max(t, T_LO), T_LO + T_SPAN) - T_LO) / T_SPAN * (ROOT_T_STEPS - 1))
     return int(min(max(s, 0), ROOT_T_STEPS - 1))
 
 

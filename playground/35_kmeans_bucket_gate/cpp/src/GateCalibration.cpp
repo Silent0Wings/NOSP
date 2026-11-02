@@ -21,7 +21,8 @@ namespace nosp::kbg {
 namespace {
 
 bool IsHeldOutScene(std::string_view id) noexcept {
-    return id == "S08" || id == "S09" || id == "S10" || id == "S08@E" || id == "S09@E" || id == "S10@E";
+    // By base number, so V08_* to V10_* would be refused too; idea 34 generates variants only for train bases 1..7.
+    return BaseOfSceneId(id) >= 8;
 }
 
 bool EndsWithE(std::string_view id) noexcept {

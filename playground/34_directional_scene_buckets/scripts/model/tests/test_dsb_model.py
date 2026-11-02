@@ -223,3 +223,9 @@ def test_export_refuses_mismatch(tmp_path, dsb_path):
     dd.write_dsb(other, make_ds(10, 9))
     assert ex.main(["--checkpoint", str(ck), "--dataset", str(other), "--out", str(tmp_path / "x.onnx")]) == 2
     assert not (tmp_path / "x.onnx").exists()
+
+
+def test_snap_rounds_midpoints_like_the_cpp_decode():
+    assert [dd.round_half_up(x) for x in (0.5, 1.5, 2.5, 2.49)] == [1, 2, 3, 2]
+    assert dd.snap_t_step(dd.t_value(0)) == 0
+    assert dd.snap_t_step(dd.t_value(dd.ROOT_T_STEPS - 1)) == dd.ROOT_T_STEPS - 1

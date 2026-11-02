@@ -27,7 +27,8 @@ struct GatedStartReport {
     std::array<GateDecision, dsb::kFaceCount> decisions{};
     std::array<dsb::DirectionalBuildParams, dsb::kFaceCount> params{};   // final build params (T0: the static params)
     std::uint32_t t0 = 0, t1 = 0, t2 = 0, onnxCalls = 0, treesBuilt = 0;
-    std::uint32_t guardFallbacks = 0, nonFiniteFallbacks = 0;
+    // fallbacks = guardFallbacks + nonFiniteFallbacks (a face can count in both), as dsb::SceneStartReport.
+    std::uint32_t fallbacks = 0, guardFallbacks = 0, nonFiniteFallbacks = 0;
     double staticBuildMs = 0, descriptorMs = 0, gateMs = 0, inferenceMs = 0, workloadMs = 0, buildMs = 0;
 };
 

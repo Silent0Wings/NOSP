@@ -178,8 +178,9 @@ void TestNothingFeasible() {
     CHECK(!out.anyFeasible);
 }
 
-// Under the strict constraint the sg = 0.01 setting skips everything but is infeasible. sg = 0.0005 skips nothing
-// (gain 0.001 > 0.0005) and is feasible, so it is the chosen one despite the lower skip rate.
+// Under the strict constraint the sg = 0.01 setting skips everything (T0) but is infeasible. sg = 0.0005 skips nothing
+// (gain 0.001 > 0.0005) and is feasible, so it is the chosen one despite the lower skip rate. paramRegretMax = -1 rules
+// out T1: candidate 0 is a Stage A id and the winner, so its regret is 0 and it would otherwise qualify.
 void TestChosenIsHighestFeasibleSkipRate() {
     std::vector<DsbRow> store = GroupStore({"S01", "S02", "S03"});
     const std::vector<const DsbRow*> rows = Ptrs(store);
@@ -187,7 +188,7 @@ void TestChosenIsHighestFeasibleSkipRate() {
     strict.pooledRegretMax = 0.0001;
     CalibrationResult out;
     std::string err;
-    CHECK(Calibrate(rows, Grid({1}, {0.0005, 0.01}, {0.01}, {0.95}), strict, KMeansConfig{}, BaseTh(), 1, out, err));
+    CHECK(Calibrate(rows, Grid({1}, {0.0005, 0.01}, {-1.0}, {0.95}), strict, KMeansConfig{}, BaseTh(), 1, out, err));
     CHECK(out.rows.size() == 2);
     CHECK(out.anyFeasible);
     CHECK(out.chosen.th.staticGainMax == 0.0005);

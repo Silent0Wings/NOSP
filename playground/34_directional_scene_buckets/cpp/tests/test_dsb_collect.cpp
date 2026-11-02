@@ -187,6 +187,18 @@ int main() {
 
     // ---- variants: seed scheme -----------------------------------------------------------------
     {
+        std::vector<DsbSceneSpec> scenes;
+        std::string sceneErr;
+        CHECK(LoadSceneSpecs("playground/34_directional_scene_buckets/configs/scenes.json", scenes, sceneErr));
+        int heldOutParts = 0;
+        for (const DsbSceneSpec& s : scenes) {
+            if (s.id != "S08" && s.id != "S09" && s.id != "S10") continue;
+            for (const auto& part : s.parts) {
+                CHECK(part.layoutSeed >= kHeldOutSeedFloor);
+                ++heldOutParts;
+            }
+        }
+        CHECK(heldOutParts == 4);
         for (int b = 1; b <= 7; ++b)
             for (int v = 1; v <= 16; ++v) {
                 CHECK(VariantRngSeed(b, v) < kHeldOutSeedFloor);

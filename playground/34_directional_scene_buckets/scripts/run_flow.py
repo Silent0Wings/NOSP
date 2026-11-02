@@ -106,10 +106,20 @@ def _pose_args(p: Dict[str, Any]) -> List[Any]:
 
 # -- 01 build_check ---------------------------------------------------------------------------
 
+def _require_fresh_tools(tools: List[Path]) -> None:
+    """A tool older than the idea's C++ sources would silently measure the previous code."""
+    sources = [p for d in ("src", "include") for p in (IDEA / "cpp" / d).rglob("*") if p.is_file()]
+    newest = max(sources, key=lambda p: p.stat().st_mtime)
+    stale = [t.name for t in tools if t.stat().st_mtime < newest.stat().st_mtime]
+    if stale:
+        raise Incomplete(f"{', '.join(stale)} older than {newest.relative_to(IDEA).as_posix()}: rebuild with "
+                         "cmake --build build --config Release --target dsb_collect dsb_bench")
+
+
 def build_check_stage(name: str = "build_check") -> Stage:
     def fn(ctx: Context):
-        S.require_binary(COLLECT_EXE, "playground idea 34 (dsb_collect)")
-        S.require_binary(BENCH_EXE, "playground idea 34 (dsb_bench)")
+        _require_fresh_tools([S.require_binary(COLLECT_EXE, "playground idea 34 (dsb_collect)"),
+                              S.require_binary(BENCH_EXE, "playground idea 34 (dsb_bench)")])
         for f in (SCENES, MODEL_DIR / "train_dsb.py", MODEL_DIR / "export_dsb_onnx.py"):
             if not f.is_file():
                 raise Incomplete(f"missing {f}")
@@ -121,7 +131,7 @@ def build_check_stage(name: str = "build_check") -> Stage:
             raise Incomplete(f"{exc}: torch, onnx and onnxruntime are required in tools/training/.venv; "
                              "there is no stand-in model (rule 9)")
         return {"collect_exe": str(_collect_exe()), "bench_exe": str(_bench_exe())}
-    return Stage(name, fn, "binaries present, configs present, torch / onnx importable")
+    return Stage(name, fn, "binaries present and not older than the sources, configs present, torch / onnx importable")
 
 
 # -- 02 collect_train_variants ------------------------------------------------------------------
@@ -180,7 +190,7 @@ def gate0_stage(name: str = "gate0") -> Stage:
         improvement = float(g["pooled_improvement"])
         ctx.metrics["gate0_pooled_improvement"] = improvement
         for scene, v in sorted(g.get("per_scene", {}).items()):
-            ctx.metrics[f"gate0_improvement_{scene.replace('@', '_')}"] = float(v)
+            ctx.metrics[f"gate0_improvement_{scene.removesuffix('@E')}"] = float(v)
         if g.get("verdict") != "PASS":
             raise GateFailed(f"Gate 0 NOTHING TO LEARN: direct-optimized buckets improve the pooled mean ray composite "
                              f"on S01-S07 P_E by {100 * improvement:.2f} % < {100 * GATE0_MIN_IMPROVEMENT:.0f} %; "

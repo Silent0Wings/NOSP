@@ -52,6 +52,9 @@ function(kbg_add_test name)
              COMMAND ${_target}
              WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     set_tests_properties(kbg_${_short} PROPERTIES LABELS kbg)
+    if(TARGET onnxruntime)   # kbg_core links it through dsb_core: DLL beside the test + SKIP_RETURN_CODE 77
+        nosp_register_onnx_test(kbg_${_short} ${_target})
+    endif()
 endfunction()
 
 kbg_add_test(gate_features)
@@ -62,7 +65,6 @@ kbg_add_test(kbg_file)
 kbg_add_test(bucket_gate)
 kbg_add_test(kbg_bucket_runtime)
 if(TARGET onnxruntime)
-    kbg_add_test(gated_scene_start)
     # The fixture is idea 34's tiny Model D; exit 77 skips when it is absent.
-    set_tests_properties(kbg_gated_scene_start PROPERTIES SKIP_RETURN_CODE 77)
+    kbg_add_test(gated_scene_start)
 endif()

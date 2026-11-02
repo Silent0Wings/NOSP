@@ -73,6 +73,7 @@ int Fail(const std::string& m) {
 
 // Same number format as dsb_bench.
 std::string Num(double v) {
+    if (std::isinf(v)) return v > 0 ? "inf" : "-inf";   // an unbounded regret on an infeasible calibration row
     if (!std::isfinite(v)) return "nan";
     char b[48];
     std::snprintf(b, sizeof b, "%.12g", v);

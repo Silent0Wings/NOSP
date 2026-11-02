@@ -1,7 +1,7 @@
 # Implementation Plan: Directional Scene Buckets (NOSP runs once at scene start, 6 world-direction trees, no per-frame inference)
 
 **Feature Name:** `directional-scene-buckets`
-**Plan Status:** 🟠 Built, not run (implemented and unit-tested 2026-10-30, batch 50, commit `ff771c1`; no collection, training or flow run exists). See `playground/34_directional_scene_buckets/README.md` for build-time deviations from this text and `todo.md` §O `dsb-cull-workload-whole-scene-frusta` for the culling-view change (owner decision 2026-11-02, supersedes the "their frusta" wording in §1.3: `C_cull` uses a narrower panned view of each pose; edit not yet compiled).
+**Plan Status:** 🟠 Built, not run (implemented and unit-tested 2026-10-30, batch 50, commit `ff771c1`; no collection, training or flow run exists). See `playground/34_directional_scene_buckets/README.md` for build-time deviations from this text and `todo.md` §O `dsb-cull-workload-whole-scene-frusta` for the culling-view change (owner decision 2026-11-02, supersedes the "their frusta" wording in §1.3: `C_cull` uses a narrower panned view of each pose). The `dsb_scene_start` tool in the target list was dropped: `dsb_bench` exercises `RunSceneStart`.
 **Backlog entry:** `.ignore/todo/todo.md` → section **O. Directional scene buckets** (entry `directional-scene-buckets`); mirrored in `.ignore/todo/todo_spatial_splitting.md` → *Directional scene buckets (2026-10-30, mirror of `todo.md` §O)*
 **Playground:** `playground/34_directional_scene_buckets/` (governed by `playground/PLAYGROUND_RULES.md`; rule 9 from day one)
 **Isolation (user, 2026-10-30):** this is a **separate idea**. Every other idea, module, flow and verdict stays **unchanged**. All new code (C++ and Python) lives inside the idea folder. Existing engine code is **called, never edited**. The only file touched outside the idea folder is one guarded `add_subdirectory` line in the root `CMakeLists.txt` (Stage 1, Item 1).
@@ -56,8 +56,8 @@ Resolving neural inference **at runtime, per frame**, fails often (cadence, cach
 - **Look centre** `c`: the scene AABB centre. **Orbit radius** `r₀`: the `OrbitRig` auto-fit for the scene bounds (the R1 rule, `camera_viewpoint_sampling.md` §7).
 - **Face of a camera** `F(p)`: for `u = normalize(p − c)`, the axis with the largest `|u_i|` (ties → lower axis index) and its sign. This gives 6 faces in the order `+X, −X, +Y, −Y, +Z, −Z` (ids 0..5). Rays of a face-k camera travel roughly along `−axis_k`. This is the same convention as `BucketPartitionCache::Lookup` (direction from the look centre to the camera).
 - **Face workload** `W_k(scene, set)`: the poses of a pose set with `F(p) = k`, their M × M ray grids (`ViewpointMetricProfiler::GenerateRayGrid`) and their frusta (shared extraction).
-  - **Label set** `P_L`: 256 relaxed Fibonacci directions × 3 radii {0.8, 1.0, 1.25}·r₀ = 768 poses, M = 32, seed 1.
-  - **Evaluation set** `P_E`: 1,024 directions × 3 radii = 3,072 poses, M = 64, **seed 2** (disjoint from `P_L`).
+  - **Label set** `P_L`: 256 relaxed Fibonacci directions × 3 radii {0.8, 1.0, 1.25}·r₀ = 768 poses, M = 32, seed 1001.
+  - **Evaluation set** `P_E`: 1,024 directions × 3 radii = 3,072 poses, M = 64, **seed 2002** (disjoint from `P_L`).
 - **Static baseline** `T_static`: `SplitConstrainedBuilder::BuildDefaultSAH` (leaf 4, 16 bins, default costs), one tree per scene, used for every face. This is "the normal spatial partitioning render".
 - **Bucket set** `{T_0..T_5}`: one tree per face. A pose is served by `T_{F(p)}` (static pose sets) or by the runtime's active tree (scripted paths, with hysteresis).
 - **Cost of a tree on a workload:** `C_ray(T, W) = mean over poses of CompositeTraversalCost(TraceRaySet(T, tris, rays_pose))`, and `C_cull(T, W) = mean over poses of (nodeTests + objectTests)` from `QueryCountedTree` with the pose frustum.

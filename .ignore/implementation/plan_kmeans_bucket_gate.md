@@ -1,9 +1,9 @@
 # Implementation Plan: k-means Bucket Gate (decide per bucket, at scene start, whether Model D runs at all)
 
 **Feature Name:** `kmeans-bucket-gate`
-**Plan Status:** 🟡 Planned
+**Plan Status:** 🟠 Code written and audited by reading (2026-11-02); never compiled or run, by owner instruction. Next: `kmeans-bucket-gate-build`.
 **Backlog entry:** `.ignore/todo/todo.md` → section **P. k-means bucket gate** (entry `kmeans-bucket-gate`); mirrored in `.ignore/todo/todo_spatial_splitting.md` → *k-means bucket gate (2026-11-02, mirror of `todo.md` §P)*
-**Playground:** `playground/35_kmeans_bucket_gate/` (governed by `playground/PLAYGROUND_RULES.md`; rule 9 from day one). The folder is created at execution, not by this planning pass.
+**Playground:** `playground/35_kmeans_bucket_gate/` (governed by `playground/PLAYGROUND_RULES.md`; rule 9 from day one).
 **Isolation (user, 2026-11-02):** this is a **separate, separately registered idea**. Idea 34 (`directional-scene-buckets`) **stays intact**: no file under `playground/34_directional_scene_buckets/` changes, and neither do its flow, gate, datasets or verdict. Idea 34's library and output files are **called and read, never edited**. The only file touched outside the new folder is one guarded `add_subdirectory` block in the root `CMakeLists.txt` (Stage 1, Item 1).
 
 **Target Files (all new, all under `playground/35_kmeans_bucket_gate/`):**
