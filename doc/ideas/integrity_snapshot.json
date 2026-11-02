@@ -6,7 +6,7 @@
   "03_camera_frame_split_family": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "04_free_oriented_split_family": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "05_pca_split_family": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
-  "06_multi_level_mixed_family_labels": "BROKEN: verdict-is-legitimate: binary build/bin/nosp_datagen.exe was rebuilt after the run",
+  "06_multi_level_mixed_family_labels": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "07_asymmetric_split_depth": "OK",
   "08_depth_and_plane_predictor": "BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code",
   "09_recursive_node_wise_predictor": "BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code",
@@ -32,10 +32,11 @@
   "29_knn_confidence_gate": "OK",
   "30_knn_active_labelling": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "31_knn_cross_mesh_transfer": "BROKEN: verdict-is-legitimate: shared_sha256 differs from today's code: the verdict came from older code",
-  "32_onion_knn_prototype_solver": "BROKEN: exit-code-propagates: no run_flow.py: expected exit 3 (NOT_IMPLEMENTED), got 2",
+  "32_onion_knn_prototype_solver": "OK",
   "33_gaussian_splat_view_culling": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): order = torch.randperm(n_train, generator=gen)",
   "34_directional_scene_buckets": "OK",
   "35_kmeans_bucket_gate": "OK",
-  "36_onion_kmedoids_prototype_solver": "OK"
+  "36_onion_kmedoids_prototype_solver": "OK",
+  "37_per_instance_view_bucket": "OK"
  }
 }

@@ -76,7 +76,8 @@ jobs:
             echo
           } >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
 
-          cmake -S . -B build-variants/ci-bench -G Ninja \
+          # Only nosp_benchmark is built: no tests, so no training venv (see build.yml).
+          cmake -S . -B build-variants/ci-bench -G Ninja -DNOSP_BUILD_TESTS=OFF \
             -DCMAKE_BUILD_TYPE=Release \
             -DNOSP_BUILD_BENCHMARKS=ON \
             -DNOSP_WARNINGS_AS_ERRORS=ON
