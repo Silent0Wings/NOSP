@@ -5018,6 +5018,13 @@ if(NOSP_BUILD_PLAYGROUND_DSB AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/
     add_subdirectory(playground/34_directional_scene_buckets/cpp)
 endif()
 
+# Playground idea 36 (onion-kmedoids-prototype-solver, a variant of idea 32): all of its
+# code lives under the idea folder (namespace nosp::onionkm); this is the only edit outside it.
+option(NOSP_BUILD_PLAYGROUND_ONIONKM "Build playground idea 36 (onion k-medoids prototype solver)" ON)
+if(NOSP_BUILD_PLAYGROUND_ONIONKM AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/36_onion_kmedoids_prototype_solver/cpp/CMakeLists.txt")
+    add_subdirectory(playground/36_onion_kmedoids_prototype_solver/cpp)
+endif()
+
 # Playground idea 35 (kmeans-bucket-gate): all of its code lives under the idea
 # folder (namespace nosp::kbg, library kbg_core); it links idea 34's dsb_core and
 # edits nothing there. This is the only edit outside the folder

@@ -82,7 +82,7 @@ int main() {
         for (int ix = 0; ix <= 8; ++ix)
             for (int iy = 0; iy <= 8; ++iy)
                 for (int iz = 0; iz <= 8; ++iz) {
-                    const Vector3 p{-1.0f + 0.25f * ix, -0.5f + 0.125f * iy, -2.0f + 0.5f * iz};
+                    const Vector3 p{-1.0f + 0.25f * float(ix), -0.5f + 0.125f * float(iy), -2.0f + 0.5f * float(iz)};
                     probes.push_back(BoundingBox{{p.x - 1e-3f, p.y - 1e-3f, p.z - 1e-3f},
                                                  {p.x + 1e-3f, p.y + 1e-3f, p.z + 1e-3f}});
                 }
