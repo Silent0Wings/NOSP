@@ -1,0 +1,78 @@
+{
+  "idea": "07_asymmetric_split_depth",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "computed by nosp_depth_budget_sweep (plan section 5): at equal plane/node budget, some asymmetric setting beats the best symmetric setting by >= 1.0 % mean C/C_SAH on >= 2/6 shells, on the bunny and >= 1 contrasting mesh, build time reported alongside",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "gain_pct_bunny": 0.685,
+    "passing_shells_bunny": 0,
+    "gain_pct_elongated_diagonal": 0.892,
+    "passing_shells_elongated_diagonal": 0,
+    "gain_pct_high_depth_complexity": 0.146,
+    "passing_shells_high_depth_complexity": 0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "02_summary/gate_summary.md",
+  "detail": "at least 1 mesh must satisfy gatePassed >= 1 (required: bunny): 0/3 pass; required unit(s) failed: ['bunny']; per-mesh verdicts computed by nosp_depth_budget_sweep (plan section 5)",
+  "finished_utc": "2026-11-03T09:14:23+00:00",
+  "provenance": {
+    "flow_sha256": "34f61eda17a5722339e29a1c2cbd3e8d73beeacd96ed07a2ece0180c68c70fb8",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {},
+    "git_commit": "a1c42f1315ae2d39abd0270f4fbc02089f6498f8",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_depth_budget_sweep.exe",
+        "sha256": "a635657db90566ef4319107baac712bcf335ab783e4f931877beaf660debf43b",
+        "stage": "sweep"
+      }
+    ],
+    "stages": [
+      {
+        "name": "sweep",
+        "status": "ran",
+        "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
+        "finished_utc": "2026-11-03T09:14:23+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
+        "finished_utc": "2026-11-03T09:14:23+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "gatePassed",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "on the bunny and >= 1 contrasting mesh",
+      "at_least": 1,
+      "required_units": [
+        "bunny"
+      ],
+      "min_units": 3,
+      "baseline": "best symmetric setting at equal plane/node budget",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "at least 1 mesh, including bunny: gatePassed >= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}
