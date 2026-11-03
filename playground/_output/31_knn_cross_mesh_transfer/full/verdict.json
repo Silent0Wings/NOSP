@@ -16,31 +16,27 @@
   "dataset": null,
   "report": "reports/knn_lomo_summary.md",
   "detail": "every held-out mesh must satisfy eta_pooled >= 0.2 and cost_ratio <= 1.05: 0/5 pass; zero-shot eta_pooled mean over folds -36.1411, cost ratio mean 1.7355; dragon sanity (not gated) target dragon_res1",
-  "finished_utc": "2026-10-28T09:23:13+00:00",
+  "finished_utc": "2026-11-02T23:39:22+00:00",
   "provenance": {
     "flow_sha256": "0e3f3920eb7abe492db50cb4d992d734d866e665f4d46828e8417658fd811d2f",
-    "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
-    "git_commit": "fc335e20d2245d1468ad1e8fa15b2019958a992b",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {},
+    "git_commit": "86d6d9c73f121a8f7f2ae70016131aae815046f6",
     "git_dirty": true,
     "binaries": [
       {
-        "path": "build/bin/nosp_datagen.exe",
-        "sha256": "882fd91428ca88e25b095c1fdb22f49a08cd5cd760ff0242888cec38069e9c16",
-        "stage": "datasets"
-      },
-      {
         "path": "build/bin/nosp_knn_cross_mesh.exe",
-        "sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71",
+        "sha256": "2b9d5b9fa444502572c09807b100787f8dc782f6ff81986bd09bb3a26b2c2e93",
         "stage": "descriptors"
       },
       {
         "path": "build/bin/nosp_knn_cross_mesh.exe",
-        "sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71",
+        "sha256": "2b9d5b9fa444502572c09807b100787f8dc782f6ff81986bd09bb3a26b2c2e93",
         "stage": "lomo"
       },
       {
         "path": "build/bin/nosp_knn_cross_mesh.exe",
-        "sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71",
+        "sha256": "2b9d5b9fa444502572c09807b100787f8dc782f6ff81986bd09bb3a26b2c2e93",
         "stage": "dragon_sanity"
       }
     ],
@@ -48,38 +44,38 @@
       {
         "name": "assets",
         "status": "ran",
-        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-        "finished_utc": "2026-10-28T09:11:16+00:00"
+        "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+        "finished_utc": "2026-11-02T23:39:17+00:00"
       },
       {
         "name": "datasets",
         "status": "ran",
-        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-        "finished_utc": "2026-10-28T09:23:09+00:00"
+        "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+        "finished_utc": "2026-11-02T23:39:17+00:00"
       },
       {
         "name": "descriptors",
         "status": "ran",
-        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-        "finished_utc": "2026-10-28T09:23:09+00:00"
+        "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+        "finished_utc": "2026-11-02T23:39:18+00:00"
       },
       {
         "name": "lomo",
         "status": "ran",
-        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-        "finished_utc": "2026-10-28T09:23:10+00:00"
+        "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+        "finished_utc": "2026-11-02T23:39:18+00:00"
       },
       {
         "name": "dragon_sanity",
         "status": "ran",
-        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-        "finished_utc": "2026-10-28T09:23:13+00:00"
+        "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+        "finished_utc": "2026-11-02T23:39:21+00:00"
       },
       {
         "name": "gate",
         "status": "ran",
-        "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-        "finished_utc": "2026-10-28T09:23:13+00:00"
+        "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+        "finished_utc": "2026-11-02T23:39:21+00:00"
       }
     ],
     "gate_spec": {
@@ -120,7 +116,7 @@
         "checkpoint": "",
         "mode": "knn-cross-mesh-lookup",
         "rows": 80,
-        "model_sha256": "3a1333af5d084b836f7a9428b8213427368ac5dca657fcb98239605ba1550a7e",
+        "model_sha256": "c737382ff1c153a3d15b472e939c18c671e714704ee6eec3b7b846d936d95505",
         "train_dataset_sha256": "0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
         "eval_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3",
         "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
@@ -131,7 +127,7 @@
         "checkpoint": "",
         "mode": "knn-cross-mesh-lookup",
         "rows": 80,
-        "model_sha256": "43865ca4350f243e2624219beb2c25c355db4c525213582572d786235c88f66c",
+        "model_sha256": "f43e59cead7ab7e526d36731e48cb52c3c862f531ae951b1745abf48cfb8580c",
         "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
         "eval_dataset_sha256": "0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5",
         "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
@@ -142,7 +138,7 @@
         "checkpoint": "",
         "mode": "knn-cross-mesh-lookup",
         "rows": 80,
-        "model_sha256": "90232a10e232db190fba9cf71480b4cae8637e201298589171124cbaf50fe7b2",
+        "model_sha256": "52508bc71028aa215c83fff4177ca1d2319c0e64a37bdb36dee1d67e64f5ee61",
         "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
         "eval_dataset_sha256": "6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e",
         "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
@@ -153,7 +149,7 @@
         "checkpoint": "",
         "mode": "knn-cross-mesh-lookup",
         "rows": 80,
-        "model_sha256": "8a981b853a7676f1fa1eecbc4668a2985fd0859ec26e312df86ab0a936f2eb4e",
+        "model_sha256": "4d48421d7c41ce16f58c0c67432a29c21a5926eec5b258f5f6ce58d7fe33bf9b",
         "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
         "eval_dataset_sha256": "c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64",
         "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
@@ -164,7 +160,7 @@
         "checkpoint": "",
         "mode": "knn-cross-mesh-lookup",
         "rows": 80,
-        "model_sha256": "8f5767516125294fc05f92aa39375e10d0913b84954520b87c27b9696f88d75a",
+        "model_sha256": "c6dd70b86cae02c22b5e668987845d59654f9922e0682695dc78bceaffb63180",
         "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64",
         "eval_dataset_sha256": "ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
         "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"

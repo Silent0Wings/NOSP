@@ -4,11 +4,9 @@
 
 **Abstract:** A shared node model applied recursively down the partition tree. One lightweight step function runs once per tree level on the whole level's node batch, and the recursion is unrolled to a fixed depth so the exported ONNX graph stays static and deterministic. Cost is the repository's frozen traversal measure over each held-out view's ray grid, compared with a depth-2 heuristic.
 
-**Current status:** **PASS** (3/3 units, full run 2026-10-18).
+**Current status:** **PASS** (3/3 units, full run 2026-11-02).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

@@ -4,11 +4,9 @@
 
 **Abstract:** Variant A of the partitioner gradient. For every camera pose, orientation and depth level, it records which cached structure is cheapest for the whole mesh, under two separate workloads: ray traversal and frustum culling. A tournament then compares the per-view oracle with the single best global structure, after switching overhead, to decide whether there is anything to learn.
 
-**Current status:** **FAIL** (0/2 units, full run 2026-10-18).
+**Current status:** **FAIL** (0/2 units, full run 2026-11-02).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

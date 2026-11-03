@@ -285,6 +285,74 @@ std::string ParetoMarkdown(std::vector<sw::BAgg> rows) {
     return md;
 }
 
+/// One mesh's decision-gate fields as JSON, from its rows.csv: gatePassed (mode A winning shells
+/// >= kMinWinningShells), the best off-diagonal gain over its exact-budget reference on any shell, and
+/// that cell's build time against its references. A gain or time with no data is null, never 0.
+std::string ModeAVerdictJson(const std::string& rowsCsv) {
+    const std::vector<sw::ModeAShell> shells = sw::AggregateModeA({ rowsCsv });
+    int passing = 0;
+    double bestRatio = sw::Nan();
+    int bestShell = -1, bestNear = -1, bestFar = -1;
+    for (const sw::ModeAShell& s : shells) {
+        passing += s.win ? 1 : 0;
+        for (int dn = 0; dn < 4; ++dn) {
+            for (int df = 0; df < 4; ++df) {
+                const sw::CellAgg& c = s.cell[static_cast<std::size_t>(dn)][static_cast<std::size_t>(df)];
+                if (dn == df || c.nExact == 0) continue;
+                if (!std::isfinite(bestRatio) || c.meanRatioRefExact < bestRatio) {
+                    bestRatio = c.meanRatioRefExact;
+                    bestShell = s.shell;
+                    bestNear = dn;
+                    bestFar = df;
+                }
+            }
+        }
+    }
+
+    // Paired by view: the best cell's build_ms against the same view's reference diagonal cell.
+    const sw::CsvTable t = sw::ParseCsv(rowsCsv);
+    const int cPose = t.Col("pose_index"), cShell = t.Col("shell"), cDn = t.Col("d_near"), cDf = t.Col("d_far"),
+              cSt = t.Col("status"), cEx = t.Col("budget_exact"), cRef = t.Col("sym_ref_c"), cMs = t.Col("build_ms");
+    std::map<std::pair<long long, int>, double> diagonalMs;
+    for (const auto& r : t.rows) {
+        const int dn = static_cast<int>(sw::ToDouble(r, cDn));
+        if (dn == static_cast<int>(sw::ToDouble(r, cDf)) && sw::ToStr(r, cSt) == "ok") {
+            diagonalMs[{ static_cast<long long>(sw::ToDouble(r, cPose)), dn }] = sw::ToDouble(r, cMs);
+        }
+    }
+    double cellMs = 0.0, refMs = 0.0;
+    for (const auto& r : t.rows) {
+        if (static_cast<int>(sw::ToDouble(r, cShell)) != bestShell || sw::ToStr(r, cSt) != "ok" ||
+            static_cast<int>(sw::ToDouble(r, cDn)) != bestNear || static_cast<int>(sw::ToDouble(r, cDf)) != bestFar ||
+            sw::ToDouble(r, cEx) != 1.0) continue;
+        const auto ref = diagonalMs.find({ static_cast<long long>(sw::ToDouble(r, cPose)),
+                                           static_cast<int>(sw::ToDouble(r, cRef)) });
+        const double ms = sw::ToDouble(r, cMs);
+        if (ref == diagonalMs.end() || !std::isfinite(ms) || !std::isfinite(ref->second)) continue;
+        cellMs += ms;
+        refMs += ref->second;
+    }
+
+    const auto number = [](double v) {
+        char b[64];
+        std::snprintf(b, sizeof b, "%.6f", v);
+        return std::isfinite(v) ? std::string(b) : std::string("null");
+    };
+    const double gainPct = (1.0 - bestRatio) * 100.0;
+    const double buildPct = refMs > 0.0 ? (cellMs / refMs - 1.0) * 100.0 : sw::Nan();
+    std::string json = "{\n  \"gatePassed\": ";
+    json += passing >= sw::kMinWinningShells ? "true" : "false";
+    json += ",\n  \"bestGainPct\": " + number(gainPct);
+    json += ",\n  \"passingShells\": " + std::to_string(passing);
+    json += ",\n  \"totalShells\": " + std::to_string(shells.size());
+    json += ",\n  \"buildTimeIncreasePct\": " + number(buildPct);
+    json += ",\n  \"bestShell\": " + std::to_string(bestShell);
+    json += ",\n  \"bestNear\": " + std::to_string(bestNear);
+    json += ",\n  \"bestFar\": " + std::to_string(bestFar);
+    json += "\n}\n";
+    return json;
+}
+
 /// Runs the no-mesh post-processing modes. Returns an exit code.
 int RunPostProcess(const Options& o) {
     const std::filesystem::path outDir(o.outDir);
@@ -327,6 +395,9 @@ int RunPostProcess(const Options& o) {
         if (!in.farShareCsv.empty()) {
             WriteText(outDir / "pregate.json", sw::PreGateJson(sw::ComputePreGate(sw::FarShareMedians(in.farShareCsv))));
         }
+        // Only for --report: one run is one mesh. --report-from may pool several meshes.
+        if (o.report && in.modeACsv.size() == 1 &&
+            !WriteText(outDir / "verdict.json", ModeAVerdictJson(in.modeACsv.front()))) return kExitFailure;
         std::printf("[depth_budget_sweep] report %s\n", (outDir / "REPORT.md").string().c_str());
     }
     return 0;

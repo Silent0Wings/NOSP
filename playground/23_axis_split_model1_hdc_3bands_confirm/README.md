@@ -4,11 +4,9 @@
 
 **Abstract:** A confirmation of idea 21 on 8 fresh seeds, declared before the run. Idea 21 reached its result only on a re-run after a seeding fix, and changing the initialization alone had moved per-seed numbers by up to 0.3 eta. The seed list is the only change, so the run shows whether the earlier result was a lucky draw.
 
-**Current status:** **FAIL** (7/8 units, full run 2026-10-18).
+**Current status:** **PASS** (8/8 units, full run 2026-11-03).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

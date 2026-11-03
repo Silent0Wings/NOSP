@@ -4,11 +4,9 @@
 
 **Abstract:** Variant B of the partitioner gradient. A cell is a K x K x K centroid chunk of the mesh with its own bucket of structures, and K of 2, 3 and 4 are swept. The cost of testing chunk boxes is charged as overhead, so the question is whether local structure choice still wins after dispatch costs.
 
-**Current status:** **FAIL** (2/6 units, full run 2026-10-18).
+**Current status:** **FAIL** (2/6 units, full run 2026-11-02).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

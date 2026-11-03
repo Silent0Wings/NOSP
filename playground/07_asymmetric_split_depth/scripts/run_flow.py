@@ -72,7 +72,7 @@ def run_sweep(ctx):
     exe = fc.BIN / SWEEP_BIN
     help_text = sweep_preflight(exe, ctx.stage_dir)
     documented = set(re.findall(r"--[a-z0-9][a-z0-9-]*", help_text))
-    required = ["--out", "--shells", "--directions", "--mode"]
+    required = ["--out", "--shells", "--directions", "--mode", "--report"]
     missing = [f for f in required if f not in documented]
     if missing:
         raise fc.StepFailed(
@@ -97,7 +97,7 @@ def run_sweep(ctx):
                "--shells", str(p["shells"]),
                "--directions", str(p["directions"]),
                "--mode", str(p["mode"]),
-               "--seed", str(p["sweep_seed"]),
+               "--report",
                "--out", str(out)]
         fc.run(cmd, log=ctx.stage_dir / f"sweep_{mesh}.log")
         # The gate is decided from the tool's JSON only. Prose (report.md) and stdout are never parsed.
@@ -119,6 +119,9 @@ def _mesh_verdict(data) -> dict:
     missing = [k for k in REQUIRED_GATE_KEYS if k not in data]
     if missing:
         raise fc.StepFailed(f"sweep JSON lacks required gate key(s) {missing}")
+    empty = [k for k in REQUIRED_GATE_KEYS if data[k] is None]
+    if empty:
+        raise fc.StepFailed(f"sweep measured no exact-budget asymmetric cell: {empty} are null")
     return {
         "gatePassed": bool(data["gatePassed"]),
         "bestGainPct": float(data["bestGainPct"]),
@@ -180,7 +183,7 @@ PIPE = Pipeline(
           f"reported alongside"),
     gate_spec=GATE_SPEC,
     params=Params(
-        common=dict(shells="0.4,0.6,1,2,4,8", sweep_seed=1337, mode="both"),
+        common=dict(shells="0.4,0.6,1,2,4,8", mode="both"),
         full=dict(directions=256),
         quick=dict(directions=16, shells="1,2", mode="A"),
     ),

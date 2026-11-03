@@ -6,7 +6,7 @@
 
 **Current status:** **Not implemented**: no flow exists yet.
 
-**Integrity check (2026-11-02):** not checked
+**Integrity check (2026-11-02):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

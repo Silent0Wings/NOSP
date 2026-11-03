@@ -1,14 +1,14 @@
 # NOSP M2 Model 1 held-out predictions (tools/training/export_predictions.py)
-# generated_utc=2026-11-02T23:03:58+00:00
+# generated_utc=2026-11-03T02:04:29+00:00
 # dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds records=6000 schema=v2 crc32=0xace83dcc
 # train_dataset_sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68 eval_dataset_sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68 binding=MATCH
 # config=C:\Users\Gica\Github_Clones\NOSP-\playground\24_axis_split_model1_hdc_3bands_ensemble\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=3
 # split_strategy=interleaved test_indices=600 cap_threshold=0.7 rule=i%10==5
 # ensemble_members=4
-# checkpoint[0]=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261102-222641\checkpoints\best.npz monitor_value=1.008214570681254
-# checkpoint[1]=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261102-222747\checkpoints\best.npz monitor_value=1.0088335943222047
-# checkpoint[2]=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261102-222833\checkpoints\best.npz monitor_value=1.0080905485153198
-# checkpoint[3]=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261102-222948\checkpoints\best.npz monitor_value=1.0075989866256714
+# checkpoint[0]=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012829\checkpoints\best.npz monitor_value=1.008214570681254
+# checkpoint[1]=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012933\checkpoints\best.npz monitor_value=1.0088335943222047
+# checkpoint[2]=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-013018\checkpoints\best.npz monitor_value=1.0080905485153198
+# checkpoint[3]=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-013129\checkpoints\best.npz monitor_value=1.0075989866256714
 # columns=viewId,axis,offset (HEADERLESS: no column-name row; '#' and blank lines are comments)
 # axis=argmax(mean over members of softmax(axis_logits)); offset=mean over members of split_offset, in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]
 5,1,0.030700
