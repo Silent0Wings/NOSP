@@ -1,0 +1,76 @@
+{
+  "fingerprint": "1cdb15863e94df37",
+  "stages": {
+    "sweep": {
+      "outputs": {
+        "sweep_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\07_asymmetric_split_depth\\quick\\01_sweep\\sweep",
+        "per_mesh": {
+          "bunny": {
+            "gatePassed": false,
+            "bestGainPct": 0.111888,
+            "passingShells": 0,
+            "totalShells": 2,
+            "buildTimeIncreasePct": -0.482088,
+            "bestShell": 0,
+            "bestNear": 3,
+            "bestFar": 0
+          },
+          "elongated_diagonal": {
+            "gatePassed": false,
+            "bestGainPct": 0.149755,
+            "passingShells": 0,
+            "totalShells": 2,
+            "buildTimeIncreasePct": 2.300699,
+            "bestShell": 1,
+            "bestNear": 2,
+            "bestFar": 0
+          },
+          "high_depth_complexity": {
+            "gatePassed": false,
+            "bestGainPct": 0.138906,
+            "passingShells": 0,
+            "totalShells": 2,
+            "buildTimeIncreasePct": 0.101643,
+            "bestShell": 1,
+            "bestNear": 2,
+            "bestFar": 0
+          }
+        }
+      },
+      "seconds": 432.9,
+      "metrics": {},
+      "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
+      "finished_utc": "2026-11-03T02:17:36+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_depth_budget_sweep.exe",
+          "sha256": "a635657db90566ef4319107baac712bcf335ab783e4f931877beaf660debf43b",
+          "stage": "sweep"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "02_summary/gate_summary.md",
+          "detail": "at least 1 mesh must satisfy gatePassed >= 1 (required: bunny): 0/3 pass; required unit(s) failed: ['bunny']; per-mesh verdicts computed by nosp_depth_budget_sweep (plan section 5)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "gain_pct_bunny": 0.112,
+        "passing_shells_bunny": 0,
+        "gain_pct_elongated_diagonal": 0.15,
+        "passing_shells_elongated_diagonal": 0,
+        "gain_pct_high_depth_complexity": 0.139,
+        "passing_shells_high_depth_complexity": 0
+      },
+      "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
+      "finished_utc": "2026-11-03T02:17:36+00:00",
+      "binaries": []
+    }
+  }
+}

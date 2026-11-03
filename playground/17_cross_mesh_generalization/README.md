@@ -4,11 +4,9 @@
 
 **Abstract:** Conditions the partition predictor on invariant geometry descriptors concatenated with the camera viewpoint, so that one model can generalize across meshes. It uses leave-one-mesh-out evaluation over 5 meshes with deliberately different shapes. Idea 31 later reuses this protocol as its comparison baseline.
 
-**Current status:** **FAIL** (0/1 units, full run 2026-10-18).
+**Current status:** **FAIL** (0/1 units, full run 2026-11-02).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** REVIEW: verdict-is-not-trivial: 80 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

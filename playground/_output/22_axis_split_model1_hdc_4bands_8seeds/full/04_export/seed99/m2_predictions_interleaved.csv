@@ -1,10 +1,10 @@
 # NOSP M2 Model 1 held-out predictions (tools/training/export_predictions.py)
-# generated_utc=2026-11-02T21:50:46+00:00
+# generated_utc=2026-11-03T00:52:29+00:00
 # dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds records=6000 schema=v2 crc32=0xace83dcc
 # train_dataset_sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68 eval_dataset_sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68 binding=MATCH
 # config=C:\Users\Gica\Github_Clones\NOSP-\playground\22_axis_split_model1_hdc_4bands_8seeds\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=4
 # split_strategy=interleaved test_indices=600 cap_threshold=0.7 rule=i%10==5
-# checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\22_axis_split_model1_hdc_4bands_8seeds\full\03_train\interleaved\model1_generalizer_20261102-213837\checkpoints\best.npz monitor_value=1.009054215749105
+# checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\22_axis_split_model1_hdc_4bands_8seeds\full\03_train\interleaved\model1_generalizer_20261103-004023\checkpoints\best.npz monitor_value=1.009054215749105
 # columns=viewId,axis,offset (HEADERLESS: no column-name row; '#' and blank lines are comments)
 # axis=argmax(axis_logits); offset=split_offset head, sigmoid in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]
 5,1,0.018282

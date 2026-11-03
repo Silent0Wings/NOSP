@@ -4,11 +4,9 @@
 
 **Abstract:** Model 3 predicts, per camera view, a symmetric split depth budget from 0 to 3 and the split plane at every node of that budget, instead of one root plane. A pre-training audit first checks that choosing depth per view beats the best fixed depth. Only then is the model trained and compared with SAH, the best fixed configuration and Model 1, including inference and rebuild time.
 
-**Current status:** **FAIL** (full run 2026-10-18).
+**Current status:** **FAIL** (full run 2026-11-02).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

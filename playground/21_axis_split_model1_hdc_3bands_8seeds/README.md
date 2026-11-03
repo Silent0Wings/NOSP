@@ -4,11 +4,9 @@
 
 **Abstract:** Idea 19's 3-band setting re-run with 8 seeds. With only 3 seeds, the per-seed spread in ideas 18 to 20 was as large as the effect of the band count, so those runs could not separate the settings. The stages and bands are unchanged, and the both-splits gate must hold on every one of the 8 seeds.
 
-**Current status:** **FAIL** (7/8 units, full run 2026-10-28).
+**Current status:** **FAIL** (7/8 units, full run 2026-11-03).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: shared_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

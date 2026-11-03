@@ -1,5 +1,5 @@
 {
-  "fingerprint": "327ccd424997b19a",
+  "fingerprint": "09f5758d3cae2bb5",
   "stages": {
     "assets": {
       "outputs": {
@@ -25,12 +25,12 @@
           "dragon_res3": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed",
           "dragon_res4": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
         },
-        "tool_sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71"
+        "tool_sha256": "2b9d5b9fa444502572c09807b100787f8dc782f6ff81986bd09bb3a26b2c2e93"
       },
-      "seconds": 0.0,
+      "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-      "finished_utc": "2026-10-28T09:11:16+00:00",
+      "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+      "finished_utc": "2026-11-02T23:39:17+00:00",
       "binaries": []
     },
     "datasets": {
@@ -58,17 +58,11 @@
           "dragon_res4": "82ff52db1c58ea9cea9eefbd982e2f00a4a14810a2529c7123a983ca2cd13809"
         }
       },
-      "seconds": 713.1,
+      "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-      "finished_utc": "2026-10-28T09:23:09+00:00",
-      "binaries": [
-        {
-          "path": "build/bin/nosp_datagen.exe",
-          "sha256": "882fd91428ca88e25b095c1fdb22f49a08cd5cd760ff0242888cec38069e9c16",
-          "stage": "datasets"
-        }
-      ]
+      "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+      "finished_utc": "2026-11-02T23:39:17+00:00",
+      "binaries": []
     },
     "descriptors": {
       "outputs": {
@@ -243,14 +237,14 @@
         ],
         "descriptor_md": "Dims 0..7 of the tool descriptor were checked against `geometry_descriptors.extract_mesh_descriptors` within abs 1e-05 (passed). The 24D vector is the idea-17 8D descriptor plus a 16-bin sorted silhouette signature.\n\n### 1a. Idea-17 8D descriptor (tool output)\n\n| Mesh | aspect_ratio_y | aspect_ratio_z | compactness | pca_lambda_1 | pca_lambda_2 | pca_lambda_3 | log_triangles | density_factor |\n|:---|---:|---:|---:|---:|---:|---:|---:|---:|\n| `bunny` | 0.9905 | 0.7759 | 0.3536 | 0.5589 | 0.2700 | 0.1711 | 0.7393 | 1.1524 |\n| `elongated_diagonal` | 0.1048 | 1.0000 | 0.0702 | 0.9651 | 0.0174 | 0.0174 | 0.4833 | 0.5670 |\n| `high_depth_complexity` | 1.5200 | 1.0000 | 0.3244 | 0.3508 | 0.3508 | 0.2983 | 0.4571 | 0.4956 |\n| `curved_torus` | 0.2500 | 1.0000 | 0.1612 | 0.4750 | 0.4750 | 0.0500 | 0.5772 | 0.5631 |\n| `ellipsoid_cluster` | 0.5091 | 0.3636 | 0.2154 | 0.6285 | 0.2884 | 0.0831 | 0.5716 | 0.6127 |\n\n### 1b. Silhouette signature (dims 8..23)\n\n| Mesh | min | max | mean |\n|:---|---:|---:|---:|\n| `bunny` | 0.1765 | 0.2483 | 0.2108 |\n| `elongated_diagonal` | 0.0298 | 0.0962 | 0.0725 |\n| `high_depth_complexity` | 0.3223 | 0.5264 | 0.4424 |\n| `curved_torus` | 0.1284 | 0.2734 | 0.2092 |\n| `ellipsoid_cluster` | 0.1367 | 0.2754 | 0.2062 |\n\n### 1c. Pairwise distance (24D, z-scored over the 5 LOMO meshes, Euclidean)\n\n| | `bunny` | `elongated_diagonal` | `high_depth_complexity` | `curved_torus` | `ellipsoid_cluster` |\n|:---|---:|---:|---:|---:|---:|\n| `bunny` | 0.000 | 7.438 | 8.910 | 4.404 | 3.876 |\n| `elongated_diagonal` | 7.438 | 0.000 | 13.685 | 6.121 | 6.022 |\n| `high_depth_complexity` | 8.910 | 13.685 | 0.000 | 8.846 | 9.062 |\n| `curved_torus` | 4.404 | 6.121 | 8.846 | 0.000 | 3.077 |\n| `ellipsoid_cluster` | 3.876 | 6.022 | 9.062 | 3.077 | 0.000 |\n"
       },
-      "seconds": 0.1,
+      "seconds": 0.9,
       "metrics": {},
-      "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-      "finished_utc": "2026-10-28T09:23:09+00:00",
+      "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+      "finished_utc": "2026-11-02T23:39:18+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_knn_cross_mesh.exe",
-          "sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71",
+          "sha256": "2b9d5b9fa444502572c09807b100787f8dc782f6ff81986bd09bb3a26b2c2e93",
           "stage": "descriptors"
         }
       ]
@@ -2356,7 +2350,7 @@
             "checkpoint": "",
             "mode": "knn-cross-mesh-lookup",
             "rows": 80,
-            "model_sha256": "3a1333af5d084b836f7a9428b8213427368ac5dca657fcb98239605ba1550a7e",
+            "model_sha256": "c737382ff1c153a3d15b472e939c18c671e714704ee6eec3b7b846d936d95505",
             "train_dataset_sha256": "0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
             "eval_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3",
             "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
@@ -2367,7 +2361,7 @@
             "checkpoint": "",
             "mode": "knn-cross-mesh-lookup",
             "rows": 80,
-            "model_sha256": "43865ca4350f243e2624219beb2c25c355db4c525213582572d786235c88f66c",
+            "model_sha256": "f43e59cead7ab7e526d36731e48cb52c3c862f531ae951b1745abf48cfb8580c",
             "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
             "eval_dataset_sha256": "0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5",
             "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
@@ -2378,7 +2372,7 @@
             "checkpoint": "",
             "mode": "knn-cross-mesh-lookup",
             "rows": 80,
-            "model_sha256": "90232a10e232db190fba9cf71480b4cae8637e201298589171124cbaf50fe7b2",
+            "model_sha256": "52508bc71028aa215c83fff4177ca1d2319c0e64a37bdb36dee1d67e64f5ee61",
             "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
             "eval_dataset_sha256": "6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e",
             "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
@@ -2389,7 +2383,7 @@
             "checkpoint": "",
             "mode": "knn-cross-mesh-lookup",
             "rows": 80,
-            "model_sha256": "8a981b853a7676f1fa1eecbc4668a2985fd0859ec26e312df86ab0a936f2eb4e",
+            "model_sha256": "4d48421d7c41ce16f58c0c67432a29c21a5926eec5b258f5f6ce58d7fe33bf9b",
             "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
             "eval_dataset_sha256": "c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64",
             "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
@@ -2400,7 +2394,7 @@
             "checkpoint": "",
             "mode": "knn-cross-mesh-lookup",
             "rows": 80,
-            "model_sha256": "8f5767516125294fc05f92aa39375e10d0913b84954520b87c27b9696f88d75a",
+            "model_sha256": "c6dd70b86cae02c22b5e668987845d59654f9922e0682695dc78bceaffb63180",
             "train_dataset_sha256": "2507dff4308c359b3e70d36f2259be45bd3a8a9b975ad30bd4ee69a13b518ea3,0b769f7893cd64ecdf0217658a2277da5513f789888ad6ced83b9c896badc5b5,6fc96e7cfbf92b440729b89a6af7a6b8481f03594c42a8351a6b86fcad98184e,c12a7af6d07814ef20341b30bdb317f74df84dec45e5b60a8fa973b4ed7d1c64",
             "eval_dataset_sha256": "ba5ead389e012ebab3fe2eb723a326bafa0ae82265e7c6d9e27bd9fcd3c44ec0",
             "note": "non-parametric kNN index; predicted bin cost looked up in the held-out dataset's measured costVector (same as idea 17)"
@@ -2415,12 +2409,12 @@
         "zero_shot_regression_pct_mean": 84.0,
         "few_shot_16_eta_pooled_mean": -26.0871820694
       },
-      "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-      "finished_utc": "2026-10-28T09:23:10+00:00",
+      "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+      "finished_utc": "2026-11-02T23:39:18+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_knn_cross_mesh.exe",
-          "sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71",
+          "sha256": "2b9d5b9fa444502572c09807b100787f8dc782f6ff81986bd09bb3a26b2c2e93",
           "stage": "lomo"
         }
       ]
@@ -2825,12 +2819,12 @@
       },
       "seconds": 3.4,
       "metrics": {},
-      "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-      "finished_utc": "2026-10-28T09:23:13+00:00",
+      "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+      "finished_utc": "2026-11-02T23:39:21+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_knn_cross_mesh.exe",
-          "sha256": "2d6051e99b2b256bc5d45a1bd94fbc75a26edfdf1455e31c347abfd955befa71",
+          "sha256": "2b9d5b9fa444502572c09807b100787f8dc782f6ff81986bd09bb3a26b2c2e93",
           "stage": "dragon_sanity"
         }
       ]
@@ -2847,8 +2841,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "1440ffb7d8e6a81e6ac83bc1bfc7add4bfd4b777e2658d542cdab1448ce68bd8",
-      "finished_utc": "2026-10-28T09:23:13+00:00",
+      "code_sha256": "2e2d2d858ae2f10b9a3b38384237541086efbb9ef479e59bfedf9a0d6aadc450",
+      "finished_utc": "2026-11-02T23:39:21+00:00",
       "binaries": []
     }
   }

@@ -4,11 +4,9 @@
 
 **Abstract:** Idea 18 with one change: the pose's Fourier encoding uses 4 bands, between idea 18's 6 and idea 19's 3. Idea 18 passed interleaved but scored low on cap holdout, and idea 19 improved cap holdout while one seed lost its interleaved pass. This idea tests whether a middle setting keeps both, under the same gate as idea 19.
 
-**Current status:** **FAIL** (2/3 units, full run 2026-10-18).
+**Current status:** **FAIL** (1/3 units, full run 2026-11-03).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

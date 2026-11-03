@@ -4,11 +4,9 @@
 
 **Abstract:** Runs idea 01's axis-split Model 1 and its M2 gate on the high_depth_complexity mesh instead of the bunny. The per-view root axis split was measured at 3.349 % over the best constant on this mesh, against 1.28 % on the bunny, making it the largest opportunity measured at the time. It opens the series of ideas 19 to 24.
 
-**Current status:** **FAIL** (3/6 units, full run 2026-10-18).
+**Current status:** **FAIL** (3/6 units, full run 2026-11-02).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: flow_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

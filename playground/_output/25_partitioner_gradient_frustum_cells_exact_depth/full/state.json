@@ -16,6 +16,78 @@
           "stage": "layout_tests"
         }
       ]
+    },
+    "collect": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect",
+        "baseline_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\baseline_whole-view",
+        "config_dirs": {
+          "C_T2_S2_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T2_S2_uniform",
+          "C_T2_S2_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T2_S2_log",
+          "C_T2_S3_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T2_S3_uniform",
+          "C_T2_S3_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T2_S3_log",
+          "C_T2_S4_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T2_S4_uniform",
+          "C_T2_S4_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T2_S4_log",
+          "C_T4_S2_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T4_S2_uniform",
+          "C_T4_S2_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T4_S2_log",
+          "C_T4_S3_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T4_S3_uniform",
+          "C_T4_S3_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T4_S3_log",
+          "C_T4_S4_uniform": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T4_S4_uniform",
+          "C_T4_S4_log": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\02_collect\\C_T4_S4_log"
+        }
+      },
+      "seconds": 2054.4,
+      "metrics": {},
+      "code_sha256": "9c0c07de017f0ab4ed95613072b37099090b53f6259f70841ec7ce1dc7d11435",
+      "finished_utc": "2026-11-02T23:39:12+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_partitioner_gradient.exe",
+          "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+          "stage": "collect"
+        }
+      ]
+    },
+    "tournament": {
+      "outputs": {
+        "tournament_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\03_tournament\\tournament.json",
+        "tournament_md": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\25_partitioner_gradient_frustum_cells_exact_depth\\full\\03_tournament\\tournament.md"
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "9c0c07de017f0ab4ed95613072b37099090b53f6259f70841ec7ce1dc7d11435",
+      "finished_utc": "2026-11-02T23:39:14+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_partitioner_gradient.exe",
+          "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+          "stage": "tournament"
+        }
+      ]
+    },
+    "gate1_decision": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 24,
+          "report": "04_gate1_decision/gate1_summary.md",
+          "detail": "at least 1 configuration x workload must satisfy bestLevelNetGainPct >= 1: 0/24 pass; rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -13.63% (best level -7.74%); W_cull: C_T2_S2_log pooled -78.55% (best level -50.18%)"
+        }
+      },
+      "seconds": 1.3,
+      "metrics": {
+        "bestPooledNetGainPct_W_ray": -13.6294,
+        "bestLevelNetGainPct_W_ray": -7.736,
+        "bestPooledNetGainPct_W_cull": -78.5471,
+        "bestLevelNetGainPct_W_cull": -50.1798,
+        "rowsComplete": 24,
+        "rowsExpected": 24,
+        "unionMissingTotal": 0
+      },
+      "code_sha256": "9c0c07de017f0ab4ed95613072b37099090b53f6259f70841ec7ce1dc7d11435",
+      "finished_utc": "2026-11-02T23:39:15+00:00",
+      "binaries": []
     }
   }
 }

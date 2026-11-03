@@ -4,11 +4,9 @@
 
 **Abstract:** For every pose, the same ray grid is traced through every partitioning structure with one counted kernel over exported trees: BVH-SAH variants, octree, uniform grid, k-d tree, R-tree, PCA-oriented, the NOSP oracle root and a brute-force oracle. It records the cheapest structure per view, then measures a view-dependence index: the share of views whose winner is not the single global best.
 
-**Current status:** **PASS** (9/11 units, full run 2026-10-28).
+**Current status:** **PASS** (9/11 units, full run 2026-11-02).
 
-**Integrity check (2026-11-02):** BROKEN: verdict-is-legitimate: shared_sha256 differs from today's code: the verdict came from older code
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-02):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
