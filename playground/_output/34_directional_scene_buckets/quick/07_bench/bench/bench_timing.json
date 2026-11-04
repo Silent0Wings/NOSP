@@ -1,0 +1,95 @@
+{
+  "note": "wall-clock milliseconds; NOT deterministic",
+  "scenes": [
+    {
+      "entrants": [
+        {
+          "build_ms": 0.0,
+          "descriptor_ms": 0.0,
+          "id": "E0",
+          "inference_ms": 0.0
+        },
+        {
+          "build_ms": 296.0031,
+          "descriptor_ms": 0.0,
+          "id": "E1",
+          "inference_ms": 0.0
+        },
+        {
+          "build_ms": 299.6562,
+          "descriptor_ms": 3.1334,
+          "id": "E2_s0",
+          "inference_ms": 1.5247
+        },
+        {
+          "build_ms": 285.5825,
+          "descriptor_ms": 0.0,
+          "id": "E3",
+          "inference_ms": 0.0
+        }
+      ],
+      "id": "S01",
+      "wall_ms": 1409.2372
+    },
+    {
+      "entrants": [
+        {
+          "build_ms": 0.0,
+          "descriptor_ms": 0.0,
+          "id": "E0",
+          "inference_ms": 0.0
+        },
+        {
+          "build_ms": 1462.2435,
+          "descriptor_ms": 0.0,
+          "id": "E1",
+          "inference_ms": 0.0
+        },
+        {
+          "build_ms": 1490.1102,
+          "descriptor_ms": 47.0275,
+          "id": "E2_s0",
+          "inference_ms": 0.1916
+        },
+        {
+          "build_ms": 1493.7,
+          "descriptor_ms": 0.0,
+          "id": "E3",
+          "inference_ms": 0.0
+        }
+      ],
+      "id": "S03",
+      "wall_ms": 13663.9883
+    },
+    {
+      "entrants": [
+        {
+          "build_ms": 0.0,
+          "descriptor_ms": 0.0,
+          "id": "E0",
+          "inference_ms": 0.0
+        },
+        {
+          "build_ms": 1508.811,
+          "descriptor_ms": 0.0,
+          "id": "E1",
+          "inference_ms": 0.0
+        },
+        {
+          "build_ms": 1464.1526,
+          "descriptor_ms": 55.868,
+          "id": "E2_s0",
+          "inference_ms": 0.1903
+        },
+        {
+          "build_ms": 1436.7889,
+          "descriptor_ms": 0.0,
+          "id": "E3",
+          "inference_ms": 0.0
+        }
+      ],
+      "id": "S08",
+      "wall_ms": 19641.1383
+    }
+  ]
+}

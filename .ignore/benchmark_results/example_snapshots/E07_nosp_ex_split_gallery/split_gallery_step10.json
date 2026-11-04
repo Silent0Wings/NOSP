@@ -1,0 +1,42 @@
+{
+  "schema": "nosp.example.snapshot",
+  "version": 1,
+  "example": "split_gallery",
+  "step": 10,
+  "step_count": 16,
+  "level": 0,
+  "level_name": "families",
+  "stage": "split families",
+  "function": "OptimalSliceEvaluator::EvaluateFamilies (5 families, one camera)",
+  "delay_ms": 0,
+  "paused": false,
+  "failed_step": null,
+  "model": {"mesh_file": "bunny.obj.txt", "mesh_triangles": 4968, "seed": 0, "level": 0, "step": 10, "pose": 10, "orbit_index": 3281, "elevation_deg": 18.2100983, "pose_count": 16, "candidate_count": 172, "best_candidate": 73, "best_axis": 1, "best_t": 0.439999998, "best_cost": 42072.3984, "scrub_candidate": 73, "sah_cost": 42109.6016, "headroom_pct": 0.0883483216, "valid_candidates": 140, "rejected_candidates": 32, "view_depth_family_scored": true, "families_registered": 5, "family_tiles_drawn": 5, "scoreboard": {"cameras": 11, "tied_cameras": 2, "wins": [7, 0, 0, 2, 0], "ties": [2, 0, 0, 2, 0], "mean_saving_pct": [0.681031108, -3.17553806, -1.76846087, 0.467049658, -2.70108652]}, "tiles": [{"family_id": 0, "name": "axis", "valid": true, "cost": 42072.3984, "best_index": 73, "candidates": 153, "degenerate": 6}, {"family_id": 1, "name": "view_depth", "valid": true, "cost": 44672.3984, "best_index": 8, "candidates": 19, "degenerate": 0}, {"family_id": 2, "name": "camera_frame", "valid": true, "cost": 43139.1992, "best_index": 8, "candidates": 75, "degenerate": 0}, {"family_id": 3, "name": "free_oriented", "valid": true, "cost": 42221.6016, "best_index": 86, "candidates": 525, "degenerate": 0}, {"family_id": 4, "name": "pca", "valid": true, "cost": 43710.8008, "best_index": 16, "candidates": 75, "degenerate": 0}], "camera_position": [0.0291302595, 0.227247447, 0.351475149], "candidates": [null, null, null, 44874.3984, 44742, 44692.3984, 43763.1992, 44256.3984, 44155.6016, 44104.8008, 43844.3984, 43864.3984, 43481.6016, 43101.1992, 43731.1992, 43183.6016, 42717.1992, 43461.1992, 42692, 43015.6016, 42581.6016, 43221.1992, 43093.6016, 42818.3984, 43640.3984, 43562, 43155.6016, 43816.3984, 42482, 42786.8008, 42956.8008, 42707.6016, 43056.3984, 42922.3984, 43388.3984, 43323.1992, 43008.3984, 43192.3984, 43044.3984, 43377.1992, 43142, 43564.8008, 43677.6016, 44301.1992, 44501.1992, null, null, null, null, null, null, null, 45436, 45096, 44420.8008, 44502, 44921.6016, 43962.3984, 44284.8008, 44663.6016, 44341.6016, 43897.6016, 44123.6016, 43718.3984, 44002.8008, 43112.3984, 42735.6016, 42592.8008, 43156.3984, 43372.8008, 43173.6016, 42914.3984, 42881.1992, 42072.3984, 42224.3984, 42316, 42573.6016, 42406, 42997.1992, 43392.8008, 43177.1992, 43032, 43436.3984, 42702.3984, 43365.6016, 42995.1992, 43121.6016, 42687.1992, 43241.6016, 43324.8008, 43427.1992, 43668, 43682.8008, 44353.1992, 44459.6016, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 45389.6016, 45378.3984, 45614.8008, 45366, 44936.3984, 45282.3984, 45037.1992, 44981.1992, 44386.3984, 44828.8008, 43900.3984, 44062.3984, 44297.1992, 43360, 43962.3984, 43178, 43764.3984, 43275.1992, 43220.3984, 42965.1992, 42990.3984, 43290.8008, 43340, 43907.6016, 43786, 43632, 43898.8008, 43596, 43483.1992, 43760.3984, 44802.8008, 45198.3984, 45040.3984, 45620.3984, 45244.8008, 45711.1992, null, null, null, 46130, 46360, 45799.1992, 45396, 45270.8008, 45065.6016, 44845.1992, 44995.6016, 44672.3984, 44932, 44878, 45038.3984, 45198, 44981.1992, 45140.3984, 45203.1992, 45190.3984, 45852.8008, 45346.8008]},
+  "narration": [
+    "stage = split families",
+    "function = OptimalSliceEvaluator::EvaluateFamilies (5 families, one camera)",
+    "camera = 11 / 16 (orbit pose 3281)",
+    "camera height = +18 deg (above the mesh)",
+    "SAH tree cost = 42109.6",
+    "axis = 42072.4 (plane 74/153)",
+    "view_depth = 44672.4 (plane 9/19)",
+    "camera_frame = 43139.2 (plane 9/75)",
+    "free_oriented = 42221.6 (plane 87/525)",
+    "pca = 43710.8 (plane 17/75)",
+    "axis is = world X/Y/Z",
+    "view_depth is = facing the camera",
+    "camera_frame is = camera right/up/fwd",
+    "free_oriented is = 21 tilted directions",
+    "pca is = bunny's own axes",
+    "ties so far = 2 (shared cheapest, no win)",
+    "mesh triangles = 4968",
+    "mesh file = bunny.obj.txt"
+  ],
+  "invariants": [
+    { "name": "family tiles are the registry's results", "ok": true, "status": "pass", "detail": "camera 11: 5 tiles, same SAH, axis == per-camera best, 5 planes rebuild to their costs", "step": 10 },
+    { "name": "family ranking is sorted, unavailable last", "ok": true, "status": "pass", "detail": "best family axis 42072.4", "step": 10 },
+    { "name": "candidate ranking is sorted ascending", "ok": true, "status": "pass", "detail": "172 candidates sorted, best #74 cost 42072.4", "step": 10 },
+    { "name": "best candidate is the argmin", "ok": true, "status": "pass", "detail": "#74 Y t=0.4400 cost 42072.4", "step": 10 },
+    { "name": "candidate quad vertices lie on the plane", "ok": true, "status": "pass", "detail": "best #74 -> 4 vertices on the plane and inside the box", "step": 10 }
+  ]
+}

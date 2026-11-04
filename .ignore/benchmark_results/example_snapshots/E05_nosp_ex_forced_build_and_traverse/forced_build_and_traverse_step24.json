@@ -1,0 +1,34 @@
+{
+  "schema": "nosp.example.snapshot",
+  "version": 1,
+  "example": "forced_build_and_traverse",
+  "step": 24,
+  "step_count": 1024,
+  "level": 0,
+  "level_name": "whole-view",
+  "stage": "traversal",
+  "function": "ViewpointMetricProfiler: 64 rays of one image row",
+  "delay_ms": 0,
+  "paused": false,
+  "failed_step": null,
+  "model": {"mesh_file": "bunny.obj.txt", "mesh_triangles": 4968, "seed": 0, "level": 0, "step": 24, "forced_nodes": 3265, "sah_nodes": 3265, "sah_root_plane_derived": true, "sah_root_axis": 1, "sah_root_d": 0.100541487, "parity_nodes_matched": 3265, "parity_nodes_total": 3265, "rays_identical": 4096, "rays_compared": 4096, "slot_contract_violations": 0, "slot_contract_nodes": 1632, "chosen_ray": 2660, "visits": 109, "walk_box_tests": 109, "walk_tri_tests": 22, "kernel_box_tests": 109, "kernel_tri_tests": 22, "walk_hit_t": 0.355076909, "walk_hit_prim": 519, "brute_hit_t": 0.355076909, "brute_hit_prim": 519, "pose": 0, "revealed_rows": 25, "view_sah_cost": 36404, "view_scorer_sah_cost": 36404, "view_best_ready": false, "view_best_index": 0, "view_best_cost": 0, "build_level_count": 15, "revealed_nodes": 3265},
+  "narration": [
+    "stage = traversal",
+    "function = ViewpointMetricProfiler: 64 rays of one image row",
+    "pose = 1 / 16 (E04's poses)",
+    "rays = 64 x 64 = 4096 (E04's grid)",
+    "cost of a ray = box tests x 1.0 + triangle tests x 1.2",
+    "rows revealed = 25 / 64",
+    "hits so far = 14 of 1600 rays",
+    "SAH so far = box 4628 + tri 224 -> 4896.8",
+    "whole view (SAH) = 36404.0 (scorer 36404.0)"
+  ],
+  "invariants": [
+    { "name": "forced SAH-root reproduces SAH cost", "ok": true, "status": "pass", "detail": "4096/4096 rays identical counters, 3265/3265 nodes", "step": 24 },
+    { "name": "near child is the lower side on the node axis", "ok": true, "status": "pass", "detail": "0 violations over 1632 internal nodes", "step": 24 },
+    { "name": "closest hit equals brute force", "ok": true, "status": "pass", "detail": "walk and brute force agree (prim 519, t=0.355077)", "step": 24 },
+    { "name": "counters match the production kernel", "ok": true, "status": "pass", "detail": "109 visits, 109 box + 22 tri tests match kernel", "step": 24 },
+    { "name": "view cost == scorer", "ok": true, "status": "pass", "detail": "pose 1: 4096 rays sum to 36404.0, bit-equal to the scorer", "step": 24 },
+    { "name": "best plane == E04 winner, rays sum to its cost", "ok": false, "status": "n/a", "detail": "checked on level 2 only", "step": 24 }
+  ]
+}

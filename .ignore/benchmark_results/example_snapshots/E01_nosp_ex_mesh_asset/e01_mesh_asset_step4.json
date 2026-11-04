@@ -15,7 +15,7 @@
   "narration": [
     "stage = mesh",
     "step stage = bounding sphere",
-    "mesh file = C:\\Users\\silent\\Github\\NOSP-\\external/3d/bunny.obj.txt",
+    "mesh file = C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
     "seed = 0",
     "file bytes = 205917",
     "sha256 = e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",

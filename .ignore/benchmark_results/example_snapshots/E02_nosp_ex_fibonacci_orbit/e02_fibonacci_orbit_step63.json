@@ -30,7 +30,7 @@
     "shown min spacing = 24.485635 deg",
     "shown mean spacing = 25.569117 deg",
     "deterministic replay = yes (same seed -> bit-identical)",
-    "multi-distance shells = unavailable: multi-distance-orbit-sampling"
+    "multi-distance shells = not built yet: one sphere only (task multi-distance-orbit-sampling)"
   ],
   "invariants": [
     { "name": "every relaxed pose lies on the sphere", "ok": true, "status": "pass", "detail": "worst |dist - R| = 2.140e-08 < 3.747e-06 (R = 0.374700)", "step": 63 },
@@ -38,6 +38,6 @@
     { "name": "every pose is inside the elevation band", "ok": true, "status": "pass", "detail": "elevation [-80.0000, 80.0000] within [-80, 80]", "step": 63 },
     { "name": "min spacing after relax >= raw", "ok": true, "status": "pass", "detail": "relaxed 24.485635 deg >= raw 22.780981 deg", "step": 63 },
     { "name": "same seed reproduces the same poses", "ok": true, "status": "pass", "detail": "re-Generate with relaxSeed 1337 is bit-identical", "step": 63 },
-    { "name": "tour visits the final poses in order", "ok": false, "status": "n/a", "detail": "n/a at level 'per-pose'", "step": 63 }
+    { "name": "tour visits the final poses in order", "ok": false, "status": "n/a", "detail": "checked on level 3/3 'per-pose-tour' only", "step": 63 }
   ]
 }

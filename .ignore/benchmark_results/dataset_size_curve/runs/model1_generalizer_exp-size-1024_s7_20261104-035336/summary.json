@@ -1,0 +1,57 @@
+{
+  "status": "complete",
+  "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\dataset_size_curve\\runs\\model1_generalizer_exp-size-1024_s7_20261104-035336",
+  "config_sha256": "008cab35d1165236e1ac604b72f52ec04d507d0754c7d7c5bf2f38bf29770124",
+  "dataset_manifest": {
+    "path": ".ignore/benchmark_results/m1_dataset_16000.nospds",
+    "resolved_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\m1_dataset_16000.nospds",
+    "exists": true,
+    "sha256": "480dbf2d88da0ea1348ed6489a9efa4f9109596f97c7233738b5b76fedcbd53d",
+    "bytes": 10944064,
+    "version": 2,
+    "record_count": 16000,
+    "crc32": "0xA053948A",
+    "provenance": {
+      "present": true,
+      "sha256": "ffd6fb57fec30f1722b28247eda154f4e3219f60e587f4ed7e82e906041f0437",
+      "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+      "scene_geometry_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+      "scene_source": "file",
+      "triangle_count": 4968,
+      "parse_ok": true
+    }
+  },
+  "seed": {
+    "seed": 7,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "monitor": "val_loss",
+  "early_stopped": true,
+  "epochs_run": 23,
+  "best_epoch": 3,
+  "best_monitor_value": 1.4494167566299438,
+  "ablation": {
+    "exp_id": "EXP-SIZE-1024",
+    "variation_name": "N = 1024 Viewpoints",
+    "seed": 7,
+    "train_samples": 1024,
+    "test_metrics": {
+      "loss": 1.4251489925384522,
+      "axis_accuracy": 0.578125,
+      "tie_aware_axis_accuracy": 0.900625,
+      "mode_accuracy": 0.810625,
+      "offset_mae": 0.11048758089542389,
+      "depth_mae": 0.05362337291240692,
+      "depth_labeled": 1600,
+      "expected_cost_ratio": 1.0171526765823364,
+      "oracle_cost_ratio": 1.0128195810317993,
+      "samples": 1600,
+      "cost_ratio_sah": 1.0102263259887696,
+      "best_constant_cost_ratio_sah": 1.000186767578125,
+      "regret_vs_best_constant": 0.010039558410644522
+    }
+  }
+}

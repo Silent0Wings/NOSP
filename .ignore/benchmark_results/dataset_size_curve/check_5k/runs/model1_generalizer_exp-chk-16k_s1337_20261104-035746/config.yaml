@@ -1,0 +1,32 @@
+name: model1_generalizer_exp-chk-16k_s1337
+seed: 1337
+model:
+  kind: resmlp
+  hidden_width: 128
+  depth: 4
+  fourier_L: 6
+loss:
+  kind: expected_cost
+  tau: 0.5
+  lambda_offset: 1.0
+encoding:
+  enabled: true
+  L: 6
+  ablation: false
+split:
+  strategy: interleaved
+  cap_threshold: 0.7
+data:
+  dataset: .ignore/benchmark_results/m1_dataset_16000.nospds
+  batch_size: 64
+  distance_multiplier: 1.0
+  soft_label_tau: 0.5
+optim:
+  lr: 0.001
+  weight_decay: 0.0001
+  epochs: 100
+  patience: 20
+  monitor: val_loss
+logging:
+  out_dir: C:\Users\Gica\Github_Clones\NOSP-\.ignore\benchmark_results\dataset_size_curve\check_5k\runs
+  tensorboard: false

@@ -1,0 +1,420 @@
+{
+  "fingerprint": "a877e1076cfc61b4",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+        "datasets": [
+          {
+            "seed": 1337,
+            "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds"
+          },
+          {
+            "seed": 2027,
+            "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed2027_shells0.4-1-4.nospds"
+          },
+          {
+            "seed": 4242,
+            "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed4242_shells0.4-1-4.nospds"
+          }
+        ]
+      },
+      "seconds": 247.8,
+      "metrics": {},
+      "code_sha256": "8fdbaea512db5631a5e1c974a1802add6283d6136ceece47d799014f0bb493f2",
+      "finished_utc": "2026-11-03T22:23:31+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+          "sha256": "2ebb355f2305f69f39e09ecdd3a4a60c876beadca93e9ba1bc285b7a684d54c3",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        },
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "dataset"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed2027_shells0.4-1-4.nospds",
+          "sha256": "2ebb355f2305f69f39e09ecdd3a4a60c876beadca93e9ba1bc285b7a684d54c3",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "dataset"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed4242_shells0.4-1-4.nospds",
+          "sha256": "2ebb355f2305f69f39e09ecdd3a4a60c876beadca93e9ba1bc285b7a684d54c3",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "split": {
+      "outputs": {
+        "units": [
+          {
+            "unit": "seed1337_interleaved",
+            "seed": 1337,
+            "split": "interleaved",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\02_split\\seed1337_interleaved\\split.csv",
+            "n": 3000,
+            "counts": {
+              "train": 2100,
+              "calib": 450,
+              "test": 450
+            }
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "seed": 1337,
+            "split": "cap_holdout",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\02_split\\seed1337_cap_holdout\\split.csv",
+            "n": 3000,
+            "counts": {
+              "train": 2100,
+              "calib": 450,
+              "test": 450
+            }
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "seed": 2027,
+            "split": "interleaved",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed2027_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\02_split\\seed2027_interleaved\\split.csv",
+            "n": 3000,
+            "counts": {
+              "train": 2100,
+              "calib": 450,
+              "test": 450
+            }
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "seed": 2027,
+            "split": "cap_holdout",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed2027_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\02_split\\seed2027_cap_holdout\\split.csv",
+            "n": 3000,
+            "counts": {
+              "train": 2100,
+              "calib": 450,
+              "test": 450
+            }
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "seed": 4242,
+            "split": "interleaved",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed4242_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\02_split\\seed4242_interleaved\\split.csv",
+            "n": 3000,
+            "counts": {
+              "train": 2100,
+              "calib": 450,
+              "test": 450
+            }
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "seed": 4242,
+            "split": "cap_holdout",
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed4242_shells0.4-1-4.nospds",
+            "split_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\02_split\\seed4242_cap_holdout\\split.csv",
+            "n": 3000,
+            "counts": {
+              "train": 2100,
+              "calib": 450,
+              "test": 450
+            }
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "8fdbaea512db5631a5e1c974a1802add6283d6136ceece47d799014f0bb493f2",
+      "finished_utc": "2026-11-03T22:23:31+00:00",
+      "binaries": []
+    },
+    "signals": {
+      "outputs": {
+        "signals": {
+          "seed1337_interleaved": {
+            "3": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_interleaved\\signals_calib_k3.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_interleaved\\signals_test_k3.csv"
+            },
+            "5": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_interleaved\\signals_calib_k5.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_interleaved\\signals_test_k5.csv"
+            },
+            "8": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_interleaved\\signals_calib_k8.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_interleaved\\signals_test_k8.csv"
+            }
+          },
+          "seed1337_cap_holdout": {
+            "3": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_cap_holdout\\signals_calib_k3.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_cap_holdout\\signals_test_k3.csv"
+            },
+            "5": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_cap_holdout\\signals_calib_k5.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_cap_holdout\\signals_test_k5.csv"
+            },
+            "8": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_cap_holdout\\signals_calib_k8.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed1337_cap_holdout\\signals_test_k8.csv"
+            }
+          },
+          "seed2027_interleaved": {
+            "3": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_interleaved\\signals_calib_k3.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_interleaved\\signals_test_k3.csv"
+            },
+            "5": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_interleaved\\signals_calib_k5.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_interleaved\\signals_test_k5.csv"
+            },
+            "8": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_interleaved\\signals_calib_k8.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_interleaved\\signals_test_k8.csv"
+            }
+          },
+          "seed2027_cap_holdout": {
+            "3": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_cap_holdout\\signals_calib_k3.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_cap_holdout\\signals_test_k3.csv"
+            },
+            "5": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_cap_holdout\\signals_calib_k5.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_cap_holdout\\signals_test_k5.csv"
+            },
+            "8": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_cap_holdout\\signals_calib_k8.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed2027_cap_holdout\\signals_test_k8.csv"
+            }
+          },
+          "seed4242_interleaved": {
+            "3": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_interleaved\\signals_calib_k3.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_interleaved\\signals_test_k3.csv"
+            },
+            "5": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_interleaved\\signals_calib_k5.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_interleaved\\signals_test_k5.csv"
+            },
+            "8": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_interleaved\\signals_calib_k8.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_interleaved\\signals_test_k8.csv"
+            }
+          },
+          "seed4242_cap_holdout": {
+            "3": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_cap_holdout\\signals_calib_k3.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_cap_holdout\\signals_test_k3.csv"
+            },
+            "5": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_cap_holdout\\signals_calib_k5.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_cap_holdout\\signals_test_k5.csv"
+            },
+            "8": {
+              "calib": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_cap_holdout\\signals_calib_k8.csv",
+              "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\03_signals\\seed4242_cap_holdout\\signals_test_k8.csv"
+            }
+          }
+        }
+      },
+      "seconds": 1.8,
+      "metrics": {},
+      "code_sha256": "8fdbaea512db5631a5e1c974a1802add6283d6136ceece47d799014f0bb493f2",
+      "finished_utc": "2026-11-03T22:23:33+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_confidence.exe",
+          "sha256": "a516a0b8b45fbe0fd401673c92d167044a1f3cfd9f828768cec1d04f7692f505",
+          "stage": "signals"
+        }
+      ]
+    },
+    "calibrate": {
+      "outputs": {
+        "thresholds": {
+          "seed1337_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_interleaved\\thresholds.json",
+          "seed1337_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_cap_holdout\\thresholds.json",
+          "seed2027_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_interleaved\\thresholds.json",
+          "seed2027_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_cap_holdout\\thresholds.json",
+          "seed4242_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_interleaved\\thresholds.json",
+          "seed4242_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_cap_holdout\\thresholds.json"
+        },
+        "sweeps": {
+          "seed1337_interleaved": {
+            "3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_interleaved\\sweep_k3.json",
+            "5": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_interleaved\\thresholds.json",
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_interleaved\\sweep_k8.json"
+          },
+          "seed1337_cap_holdout": {
+            "3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_cap_holdout\\sweep_k3.json",
+            "5": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_cap_holdout\\thresholds.json",
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_cap_holdout\\sweep_k8.json"
+          },
+          "seed2027_interleaved": {
+            "3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_interleaved\\sweep_k3.json",
+            "5": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_interleaved\\thresholds.json",
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_interleaved\\sweep_k8.json"
+          },
+          "seed2027_cap_holdout": {
+            "3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_cap_holdout\\sweep_k3.json",
+            "5": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_cap_holdout\\thresholds.json",
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_cap_holdout\\sweep_k8.json"
+          },
+          "seed4242_interleaved": {
+            "3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_interleaved\\sweep_k3.json",
+            "5": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_interleaved\\thresholds.json",
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_interleaved\\sweep_k8.json"
+          },
+          "seed4242_cap_holdout": {
+            "3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_cap_holdout\\sweep_k3.json",
+            "5": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_cap_holdout\\thresholds.json",
+            "8": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_cap_holdout\\sweep_k8.json"
+          }
+        },
+        "conformal": {
+          "seed1337_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_interleaved\\conformal.json",
+          "seed1337_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed1337_cap_holdout\\conformal.json",
+          "seed2027_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_interleaved\\conformal.json",
+          "seed2027_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed2027_cap_holdout\\conformal.json",
+          "seed4242_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_interleaved\\conformal.json",
+          "seed4242_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\04_calibrate\\seed4242_cap_holdout\\conformal.json"
+        }
+      },
+      "seconds": 74.5,
+      "metrics": {},
+      "code_sha256": "8fdbaea512db5631a5e1c974a1802add6283d6136ceece47d799014f0bb493f2",
+      "finished_utc": "2026-11-03T22:24:47+00:00",
+      "binaries": []
+    },
+    "heldout_cpp": {
+      "outputs": {
+        "heldout": {
+          "seed1337_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\05_heldout_cpp\\seed1337_interleaved\\heldout\\heldout_summary.csv",
+          "seed1337_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\05_heldout_cpp\\seed1337_cap_holdout\\heldout\\heldout_summary.csv",
+          "seed2027_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\05_heldout_cpp\\seed2027_interleaved\\heldout\\heldout_summary.csv",
+          "seed2027_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\05_heldout_cpp\\seed2027_cap_holdout\\heldout\\heldout_summary.csv",
+          "seed4242_interleaved": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\05_heldout_cpp\\seed4242_interleaved\\heldout\\heldout_summary.csv",
+          "seed4242_cap_holdout": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\05_heldout_cpp\\seed4242_cap_holdout\\heldout\\heldout_summary.csv"
+        }
+      },
+      "seconds": 100.2,
+      "metrics": {},
+      "code_sha256": "8fdbaea512db5631a5e1c974a1802add6283d6136ceece47d799014f0bb493f2",
+      "finished_utc": "2026-11-03T22:26:28+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_confidence.exe",
+          "sha256": "a516a0b8b45fbe0fd401673c92d167044a1f3cfd9f828768cec1d04f7692f505",
+          "stage": "heldout_cpp"
+        }
+      ]
+    },
+    "paths": {
+      "outputs": {
+        "paths_summary": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\06_paths\\paths\\summary.csv",
+        "paths_unit": "seed1337_interleaved",
+        "radius_map": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\29_knn_confidence_gate\\full\\06_paths\\radius_map\\map.nospvrm"
+      },
+      "seconds": 1002.5,
+      "metrics": {},
+      "code_sha256": "8fdbaea512db5631a5e1c974a1802add6283d6136ceece47d799014f0bb493f2",
+      "finished_utc": "2026-11-03T22:43:10+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_validity_heatmap.exe",
+          "sha256": "b7efc82e2fb0480e25f39002ce00af3bfa2f1cf3973b5ddad0766e49189e3dc3",
+          "stage": "paths"
+        },
+        {
+          "path": "build/bin/nosp_knn_confidence.exe",
+          "sha256": "a516a0b8b45fbe0fd401673c92d167044a1f3cfd9f828768cec1d04f7692f505",
+          "stage": "paths"
+        }
+      ]
+    },
+    "gate": {
+      "outputs": {
+        "gate_rows": [
+          {
+            "unit": "seed1337_interleaved",
+            "precision_nonflat": null,
+            "coverage_nonflat": 0.0,
+            "coverage_distance_only": 0.0,
+            "coverage_gain_pp": 0.0
+          },
+          {
+            "unit": "seed1337_cap_holdout",
+            "precision_nonflat": null,
+            "coverage_nonflat": 0.0,
+            "coverage_distance_only": 0.0,
+            "coverage_gain_pp": 0.0
+          },
+          {
+            "unit": "seed2027_interleaved",
+            "precision_nonflat": null,
+            "coverage_nonflat": 0.0,
+            "coverage_distance_only": 0.0,
+            "coverage_gain_pp": 0.0
+          },
+          {
+            "unit": "seed2027_cap_holdout",
+            "precision_nonflat": null,
+            "coverage_nonflat": 0.0,
+            "coverage_distance_only": 0.0,
+            "coverage_gain_pp": 0.0
+          },
+          {
+            "unit": "seed4242_interleaved",
+            "precision_nonflat": null,
+            "coverage_nonflat": 0.0,
+            "coverage_distance_only": 0.0,
+            "coverage_gain_pp": 0.0
+          },
+          {
+            "unit": "seed4242_cap_holdout",
+            "precision_nonflat": null,
+            "coverage_nonflat": 0.0,
+            "coverage_distance_only": 0.0,
+            "coverage_gain_pp": 0.0
+          }
+        ],
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 6,
+          "report": "07_gate/reports/knn_confidence_summary.md",
+          "detail": "every seed x split must satisfy precision_nonflat >= 0.97 and coverage_nonflat >= 0.35 and coverage_gain_pp >= 10: 0/6 pass; gate rows: 6; parity mismatches (g1): 0"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "min_coverage_nonflat": 0.0,
+        "min_coverage_gain_pp": 0.0,
+        "units_measured": 6.0,
+        "parity_mismatches_g1": 0.0
+      },
+      "code_sha256": "8fdbaea512db5631a5e1c974a1802add6283d6136ceece47d799014f0bb493f2",
+      "finished_utc": "2026-11-03T22:43:10+00:00",
+      "binaries": []
+    }
+  }
+}

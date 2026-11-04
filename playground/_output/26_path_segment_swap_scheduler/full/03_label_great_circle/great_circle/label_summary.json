@@ -1,0 +1,149 @@
+{
+  "H": 8,
+  "K": 5,
+  "N": 64,
+  "allow_battery": false,
+  "best_static_tree_nominal": 1,
+  "bucket": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\26_path_segment_swap_scheduler\\full\\02_build_great_circle\\great_circle\\bucket.nospswb",
+  "built_runs": {
+    "R1HalfFrameTest": 1,
+    "R1NominalTrain": 1,
+    "R2Test": 32,
+    "R2Train": 64,
+    "R2Val": 8
+  },
+  "datasets": [
+    {
+      "dataset": "schedule_lambda0.nospsws",
+      "lambda": 0.0,
+      "lookup_dropped_events": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      },
+      "multiplier": 0.0,
+      "nominal_events": 5,
+      "runs": 106,
+      "skipped_runs": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      }
+    },
+    {
+      "dataset": "schedule_lambda0.25.nospsws",
+      "lambda": 305371.6872212018,
+      "lookup_dropped_events": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      },
+      "multiplier": 0.25,
+      "nominal_events": 5,
+      "runs": 106,
+      "skipped_runs": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      }
+    },
+    {
+      "dataset": "schedule_lambda1.nospsws",
+      "lambda": 1221486.748884807,
+      "lookup_dropped_events": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      },
+      "multiplier": 1.0,
+      "nominal_events": 2,
+      "runs": 106,
+      "skipped_runs": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      }
+    },
+    {
+      "dataset": "schedule_lambda4.nospsws",
+      "lambda": 4885946.995539228,
+      "lookup_dropped_events": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      },
+      "multiplier": 4.0,
+      "nominal_events": 1,
+      "runs": 106,
+      "skipped_runs": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      }
+    },
+    {
+      "dataset": "schedule_lambda16.nospsws",
+      "lambda": 19543787.982156914,
+      "lookup_dropped_events": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      },
+      "multiplier": 16.0,
+      "nominal_events": 0,
+      "runs": 106,
+      "skipped_runs": {
+        "R1HalfFrameTest": 0,
+        "R1NominalTrain": 0,
+        "R2Test": 0,
+        "R2Train": 0,
+        "R2Val": 0
+      }
+    }
+  ],
+  "grid_resolution_M": 64,
+  "lambda_multipliers": [
+    0.0,
+    0.25,
+    1.0,
+    4.0,
+    16.0
+  ],
+  "lambda_unit_cost_per_ms": 1221486.748884807,
+  "load_ms_pinned_file": null,
+  "load_ms_pinned_sha256": null,
+  "load_reps": 31,
+  "load_timing": "measured",
+  "median_load_ms": 0.3811,
+  "mesh_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+  "pose_sha256": "6bb08c343b1d977ec4e8b782c374f2ab4d10d155806e845ffc3c83b7e27e42ca",
+  "power_ac_line_status": 1,
+  "quick": false,
+  "skipped_runs": {
+    "R1HalfFrameTest": 0,
+    "R2Test": 0,
+    "R2Train": 0,
+    "R2Val": 0
+  },
+  "store": "disk",
+  "subcommand": "label",
+  "tool": "nosp_swap_scheduler"
+}

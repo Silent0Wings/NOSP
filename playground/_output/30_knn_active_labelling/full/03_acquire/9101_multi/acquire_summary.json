@@ -1,0 +1,271 @@
+{
+  "pool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+  "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+  "seed": 9101,
+  "k": 5,
+  "pool_ids": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\02_partition\\unit_9101_pool_ids.txt",
+  "n_pool": 4002,
+  "budgets": [
+    5.0,
+    10.0,
+    20.0,
+    30.0,
+    50.0
+  ],
+  "curve": [
+    {
+      "arm": "random",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.33166666666666667,
+      "serve_nonflat": 0.23842592592592593,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "random",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.39666666666666667,
+      "serve_nonflat": 0.2847222222222222,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "random",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.42333333333333334,
+      "serve_nonflat": 0.3101851851851852,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "random",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.46166666666666667,
+      "serve_nonflat": 0.3541666666666667,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "random",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.52,
+      "serve_nonflat": 0.4236111111111111,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.3983333333333333,
+      "serve_nonflat": 0.2962962962962963,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.44,
+      "serve_nonflat": 0.34953703703703703,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.485,
+      "serve_nonflat": 0.39814814814814814,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.49333333333333335,
+      "serve_nonflat": 0.3958333333333333,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.5433333333333333,
+      "serve_nonflat": 0.46064814814814814,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.3433333333333333,
+      "serve_nonflat": 0.2199074074074074,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.4,
+      "serve_nonflat": 0.29398148148148145,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.475,
+      "serve_nonflat": 0.38425925925925924,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.5083333333333333,
+      "serve_nonflat": 0.4097222222222222,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.54,
+      "serve_nonflat": 0.43287037037037035,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.34,
+      "serve_nonflat": 0.2361111111111111,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.38666666666666666,
+      "serve_nonflat": 0.28935185185185186,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.42,
+      "serve_nonflat": 0.32407407407407407,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.44166666666666665,
+      "serve_nonflat": 0.3449074074074074,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.53,
+      "serve_nonflat": 0.4351851851851852,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.34,
+      "serve_nonflat": 0.2337962962962963,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.37,
+      "serve_nonflat": 0.2662037037037037,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.45,
+      "serve_nonflat": 0.3402777777777778,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.4683333333333333,
+      "serve_nonflat": 0.35648148148148145,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.5033333333333333,
+      "serve_nonflat": 0.39351851851851855,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "full-pool",
+      "budget_pct": 100.0,
+      "labels": 4002,
+      "serve_all": 0.5833333333333334,
+      "serve_nonflat": 0.4976851851851852,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    }
+  ],
+  "oracle_reveals": {
+    "random": {
+      "5": 200,
+      "10": 400,
+      "20": 800,
+      "30": 1201,
+      "50": 2001
+    },
+    "fibonacci-uniform": {
+      "5": 200,
+      "10": 400,
+      "20": 800,
+      "30": 1201,
+      "50": 2001
+    },
+    "farthest-first": 2001,
+    "knn-vote": 2001,
+    "knn-outcome": 2001,
+    "full-pool": 4002
+  }
+}

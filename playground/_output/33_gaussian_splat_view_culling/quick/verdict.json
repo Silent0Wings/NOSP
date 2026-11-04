@@ -24,21 +24,27 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\quick\\01_dataset\\splat_dataset.csv",
   "report": "reports/summary.md",
   "detail": "at least one method must satisfy frac_views_at_g2_psnr >= 0.99 and min_psnr_db >= 35 and mean_eta >= 0.7 and key_reduction_vs_b0 >= 0.15 and beats_b1_teleport >= 1: 0/2 pass; G1 PASS; 1.1920928955078125e-07 ONNX parity",
-  "finished_utc": "2026-10-28T09:24:23+00:00",
+  "finished_utc": "2026-11-03T23:33:33+00:00",
   "provenance": {
-    "flow_sha256": "0a1962911b64c8f6937098ed609a95f384633a218ed4b5c085e984ab743ddc80",
-    "shared_sha256": "5e2993863898815358e5b245b5284e012c158b8a3515f837b38c512e5905bc7b",
-    "git_commit": "fc335e20d2245d1468ad1e8fa15b2019958a992b",
+    "flow_sha256": "581bf76a43e63f93c44bfb0742c56b033593c0529f5bea1059ef6076f281ac54",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/feature_encoder.py": "fad250c4c8098b1d016808645a8828dbaf484234d1613b01eb41d65d744920d9",
+      "tools/training/nosp_train/model1_architecture.py": "e0c4bd9bb84542499f160be494cb41c632be8abaa19805e2e249b740581d991a",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a",
+      "tools/training/train_splat_cutoff.py": "439b94d17854cc70d0095cb644571dc63f570b24ce4ba25fbf48ce5215a2400e"
+    },
+    "git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_splat_datagen.exe",
-        "sha256": "02b0522d004ebb2042b7670db12f585e11ead75ba472c941752bae61dabb35ef",
+        "sha256": "5b24785cb89cfeb582d84805c9b5e43684a47d309deffd7c2559b65006352d4f",
         "stage": "dataset"
       },
       {
         "path": "build/bin/nosp_splat_datagen.exe",
-        "sha256": "02b0522d004ebb2042b7670db12f585e11ead75ba472c941752bae61dabb35ef",
+        "sha256": "5b24785cb89cfeb582d84805c9b5e43684a47d309deffd7c2559b65006352d4f",
         "stage": "eval"
       }
     ],
@@ -46,38 +52,38 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
-        "finished_utc": "2026-10-28T09:24:18+00:00"
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-03T23:33:27+00:00"
       },
       {
         "name": "headroom",
         "status": "ran",
-        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
-        "finished_utc": "2026-10-28T09:24:18+00:00"
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-03T23:33:27+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
-        "finished_utc": "2026-10-28T09:24:21+00:00"
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-03T23:33:31+00:00"
       },
       {
         "name": "export",
         "status": "ran",
-        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
-        "finished_utc": "2026-10-28T09:24:22+00:00"
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-03T23:33:31+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
-        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
-        "finished_utc": "2026-10-28T09:24:23+00:00"
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-03T23:33:33+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "a1173ecb3b733153cea34310af2224aea2f77188d155c029046e7105a26b53ae",
-        "finished_utc": "2026-10-28T09:24:23+00:00"
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-03T23:33:33+00:00"
       }
     ],
     "gate_spec": {

@@ -171,3 +171,12 @@ Growth x1.54 then x2.06. Forced Sync spans both draw loops and their CPU submiss
 
 ### Environment gap in sections 4-5 (found 2026-10-11)
 CPU load was not recorded during these runs (the preflight did not exist yet). All of them finished by 07:16:47 local; a `model1_tune.py screen --round 2` job (about 8 cores) started at 07:23, so it did not overlap, but other load cannot be ruled out. Future runs record it: `tools/bench/preflight.py` (see `.ignore/HARDWARE_ENVIRONMENT_WARNING.md`).
+
+### Re-run under the preflight (2026-11-03)
+
+Sections 4-5 were re-measured with `tools/bench/gpu_timer_a6.py` under the preflight, so the environment gap above is closed for these runs. Both on AC, Performance plan, preflight P1-P6 PASS or WARN (P2 hybrid GPU on the Radeon run).
+
+| GPU | Record | Foreign load | Per-draw (cap 500 / 2000) | A6 |
+|---|---|---:|---:|---|
+| Radeon iGPU | `gpu_timer_a6_v2/preflight.md` | 2.4 % | 7.79 / 7.81 us | ratio 1.002, LINEAR (same as section 4) |
+| RTX 3080 Laptop | `gpu_timer_a6_v2_rtx3080/preflight.md` | 1.5 % | 1.10 / 1.69 us | INVALID, GPU-STARVED at cap 500 (same as section 5) |

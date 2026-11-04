@@ -105,10 +105,10 @@
     - [ ] provenance v3 (`fovy_protocol`, `orbit_roll_deg`, `orbit_target_offset_frac`, `orbit_target_bearing_deg`, `orbit_up_mode`, plus the keys shared with the other two entries), v1/v2 defaults, Python mirror pinned.
     - [ ] audit: `GroupBy` generalisation (`radius` bit-identical to today, `radius-decade`, `file`), bootstrap CI, framing fraction φ, transfer-regret matrix; Markdown + CSV.
     - [ ] `camera_dim_sweep.py`: emits exact commands, prints the time estimate from the measured 1× per-view time, exits 3 unless `--approved`.
-  - [ ] `stage3-sweeps` (each phase needs the user's go):
-    - [ ] Phase A, N = 250, 1× shell, 64×64 rays: FOV 12 configs (6 fovy × P1/P2), TARGET 25 (3 δ × 8 bearings + ref), ROLL 11 (8 at aspect 1.0 + 3 at 16:9) ≈ 12,000 views ≈ 10–15 min.
-    - [ ] Phase B, N = 1000 + 0.4× and 4× shells, only for a dimension whose Phase A pooled information gain has CI lower bound ≥ 1 %.
-    - [ ] reports `camera_dim_sweeps/{FOV,TARGET,ROLL}_SWEEP_REPORT.md` with one verdict per dimension: INFORMATION-BEARING (CI low ≥ 1 % and mean off-diagonal regret ≥ 0.5 %), HEADROOM-ONLY (headroom varies, regret < 0.5 %: the choice transfers), or NO EFFECT — at measured scope only, with a "proven / not proven" section.
+  - [x] `stage3-sweeps` (RAN 2026-11-03, session c226c6d8: Phase A done, no dimension reaches a pooled CI lower bound of 1 %, so Phase B does not run; results and the open verdict question in `todo.md`) (each phase needs the user's go):
+    - [x] (RAN 2026-11-03) Phase A, N = 250, 1× shell, 64×64 rays: FOV 12 configs (6 fovy × P1/P2), TARGET 25 (3 δ × 8 bearings + ref), ROLL 11 (8 at aspect 1.0 + 3 at 16:9) ≈ 12,000 views ≈ 10–15 min.
+    - [x] (NOT NEEDED 2026-11-03: condition not met) Phase B, N = 1000 + 0.4× and 4× shells, only for a dimension whose Phase A pooled information gain has CI lower bound ≥ 1 %.
+    - [x] (WRITTEN 2026-11-03) reports `camera_dim_sweeps/{FOV,TARGET,ROLL}_SWEEP_REPORT.md` with one verdict per dimension: INFORMATION-BEARING (CI low ≥ 1 % and mean off-diagonal regret ≥ 0.5 %), HEADROOM-ONLY (headroom varies, regret < 0.5 %: the choice transfers), or NO EFFECT — at measured scope only, with a "proven / not proven" section.
   - **Prohibited:** synthetic scenes (the beam/plates meshes of `test_bunny_view_depth_headroom.cpp` are procedurally generated and excluded from learnability claims); pooling P1 with P2; pooling aspect 1.0 with 16:9; interpreting agreement % as information under 96.6 % near-ties.
   - **Done when:** the three dimensions are provenance-recorded camera parameters with bit-identical defaults; the audit gives CI-bounded verdicts, φ and regret for any grouping; three reports exist and the successor model entry cites them when choosing its dataset dimensions.
 

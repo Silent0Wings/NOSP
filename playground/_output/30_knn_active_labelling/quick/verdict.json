@@ -1,0 +1,177 @@
+{
+  "idea": "30_knn_active_labelling",
+  "verdict": "INCOMPLETE",
+  "exit_code": 3,
+  "gate": "for at least 4 of 5 pool subsets, knn-outcome at B = 30 % keeps rho >= 0.97 on non-flat test views within 2 pp of full-pool and >= 5 pp above fibonacci-uniform at the same budget",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "mean_ms_per_label": 35.482,
+    "mean_gap_to_full_pp": 1.8181818181818188,
+    "mean_lead_over_fib_pp": 3.6363636363636362,
+    "mean_kept_frac": 0.7951388888888888
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r16_seed1337_fixed.nospds",
+  "report": null,
+  "detail": "quick run: wiring only, no gate decision (rule 5); summary at C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\quick\\09_gate\\active_labelling_summary.md. Quick verdict would have been FAIL",
+  "finished_utc": "2026-11-03T22:43:45+00:00",
+  "provenance": {
+    "flow_sha256": "da437ab4088f47afb3dc83ffa6c6d14e58fc113d0c58150757252520d52ba66c",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "1da4ea898bec2118433b2dd09d20f2c0e66bd138a79e3f6fe26dff7de2ef2011",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v240_r16_seed1337_fixed.nospds",
+        "sha256": "cf72818f03930f215c31ae26250e6a5086a5572be91f51a3d6dc4a95a274bbbe",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v60_r16_seed4242_fixed.nospds",
+        "sha256": "a0f06c745a596029f41aa4826f727f00bd359d76ad7e91c5b930f7269ec71041",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_knn_active_label.exe",
+        "sha256": "74057ffc10359c712b35de4198d01084f2507f26a813baaf79bca1ffaf8210ad",
+        "stage": "relabel_check"
+      },
+      {
+        "path": "build/bin/nosp_knn_active_label.exe",
+        "sha256": "74057ffc10359c712b35de4198d01084f2507f26a813baaf79bca1ffaf8210ad",
+        "stage": "train_model1_arm"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "model1_eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:43:22+00:00"
+      },
+      {
+        "name": "partition",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:43:22+00:00"
+      },
+      {
+        "name": "acquire",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:43:22+00:00"
+      },
+      {
+        "name": "relabel_check",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:43:24+00:00"
+      },
+      {
+        "name": "condense",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:43:24+00:00"
+      },
+      {
+        "name": "train_model1_arm",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:43:44+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:43:44+00:00"
+      },
+      {
+        "name": "model1_eval",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:43:45+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+        "finished_utc": "2026-11-03T22:43:45+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "pool subset",
+      "criteria": [
+        {
+          "metric": "gap_to_full_pp",
+          "op": "<=",
+          "threshold": 2.0
+        },
+        {
+          "metric": "lead_over_fib_pp",
+          "op": ">=",
+          "threshold": 5.0
+        }
+      ],
+      "quantifier_phrase": "for at least 4 of 5 pool subsets",
+      "at_least": 4,
+      "required_units": [],
+      "min_units": 5,
+      "baseline": "fibonacci-uniform at equal budget (and full-pool as the upper reference)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "gap_to_full_pp = 100 * (full-pool.serve_nonflat - knn-outcome@B.serve_nonflat); lead_over_fib_pp = 100 * (knn-outcome@B.serve_nonflat - fibonacci-uniform@B.serve_nonflat); serve_nonflat = fraction of non-flat test views served at rho >= 0.97 (learning_curve.csv). A NaN (no non-flat test views) fails the criterion. Units are disjoint seeded subsets of one master multi-shell pool (D6: nosp_datagen --seed does not change the poses; D7: all units multi-shell). Stage 0 freeze pending owner confirmation (configs/gate.yaml).",
+      "describe": "at least 4 pool subset: gap_to_full_pp <= 2 and lead_over_fib_pp >= 5"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\quick\\07_predict\\pred_knn-outcome_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\quick\\06_train_model1_arm\\knn-outcome_seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 60,
+        "model_sha256": "0148b9634b62d2f21625abf217c75f286906ee7fdb7933cb6b5801eda47bb82f",
+        "train_dataset_sha256": "e724981f28b417845f37b1c3b5fd45902525c2ca360493997299045b1cee9994",
+        "eval_dataset_sha256": "a0f06c745a596029f41aa4826f727f00bd359d76ad7e91c5b930f7269ec71041"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\quick\\07_predict\\pred_random_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\quick\\06_train_model1_arm\\random_seed1337\\model.onnx",
+        "mode": "root",
+        "rows": 60,
+        "model_sha256": "e2020bd862a073efe92ac886759ee8a4c164381008ae1747720c1b9ddcda6e0d",
+        "train_dataset_sha256": "3bd1d61e3b1b3d57b987b55ec8c6243c6249b70b258b8c03af43692d7c139951",
+        "eval_dataset_sha256": "a0f06c745a596029f41aa4826f727f00bd359d76ad7e91c5b930f7269ec71041"
+      }
+    ]
+  }
+}

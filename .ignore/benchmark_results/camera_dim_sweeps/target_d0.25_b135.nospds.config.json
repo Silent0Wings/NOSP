@@ -1,0 +1,12 @@
+{
+  "_build_git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+  "_compiler": "MSVC 194435229",
+  "_replay": "nosp_datagen --config <this file> --out NEW.nospds",
+  "_tool": "nosp_datagen",
+  "_written_utc": "2026-11-04T03:36:08Z",
+  "rays": "64",
+  "seed": "1337",
+  "target-bearing-deg": "135",
+  "target-offset": "0.25",
+  "views": "250"
+}

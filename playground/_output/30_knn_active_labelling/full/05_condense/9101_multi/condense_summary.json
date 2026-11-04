@@ -1,0 +1,53 @@
+{
+  "pool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+  "pool_ids": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\02_partition\\unit_9101_pool_ids.txt",
+  "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+  "seed": 9101,
+  "k": 5,
+  "shuffles": 5,
+  "n_pool": 4002,
+  "sets": {
+    "full": {
+      "n_train": 4002,
+      "n_servable": 3294,
+      "shuffles": 5,
+      "kept_frac": {
+        "mean": 0.48455772113943035,
+        "min": 0.4817591204397801,
+        "max": 0.4885057471264368
+      },
+      "order_spread": 0.006746626686656709,
+      "test_serve_all": {
+        "mean": 0.5573333333333333,
+        "min": 0.5383333333333333,
+        "max": 0.5666666666666667
+      },
+      "test_serve_nonflat": {
+        "mean": 0.46712962962962956,
+        "min": 0.4513888888888889,
+        "max": 0.4791666666666667
+      }
+    },
+    "knn-outcome": {
+      "n_train": 1201,
+      "n_servable": 1006,
+      "shuffles": 5,
+      "kept_frac": {
+        "mean": 0.4542880932556203,
+        "min": 0.4487926727726894,
+        "max": 0.4621149042464613
+      },
+      "order_spread": 0.013322231473771873,
+      "test_serve_all": {
+        "mean": 0.442,
+        "min": 0.43833333333333335,
+        "max": 0.44666666666666666
+      },
+      "test_serve_nonflat": {
+        "mean": 0.3300925925925926,
+        "min": 0.32407407407407407,
+        "max": 0.3425925925925926
+      }
+    }
+  }
+}

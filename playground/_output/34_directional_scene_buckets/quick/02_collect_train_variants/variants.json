@@ -1,0 +1,3611 @@
+{
+  "scenes": [
+    {
+      "base": "S01",
+      "id": "S01",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 1.0,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 0,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 0
+    },
+    {
+      "base": "S01",
+      "id": "V01_01",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 1.052047848701477,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10001,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.4454570412635803,
+        -0.2638505697250366,
+        0.7304781079292297,
+        -0.4453679323196411
+      ],
+      "scale": [
+        1.1914387941360474,
+        1.1964459419250488,
+        1.1596406698226929
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 1
+    },
+    {
+      "base": "S01",
+      "id": "V01_02",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 1.0344388484954834,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10002,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.8819782137870789,
+        0.04722130671143532,
+        -0.45433321595191956,
+        0.11604263633489609
+      ],
+      "scale": [
+        1.0056785345077515,
+        1.1647307872772217,
+        1.053247332572937
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 2
+    },
+    {
+      "base": "S01",
+      "id": "V01_03",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 0.8888563513755798,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10003,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.0031452178955078125,
+        -0.2606866955757141,
+        -0.5057281851768494,
+        -0.8223572969436646
+      ],
+      "scale": [
+        1.2406198978424072,
+        0.8691686987876892,
+        1.0561468601226807
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 3
+    },
+    {
+      "base": "S01",
+      "id": "V01_04",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 0.9143051505088806,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10004,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.14671601355075836,
+        0.2502131164073944,
+        -0.7210607528686523,
+        -0.6292370557785034
+      ],
+      "scale": [
+        1.0033798217773438,
+        0.9317395091056824,
+        0.8083100318908691
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 4
+    },
+    {
+      "base": "S01",
+      "id": "V01_05",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 1.0171740055084229,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10005,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.5457008481025696,
+        -0.6806017756462097,
+        0.4737522602081299,
+        0.12062569707632065
+      ],
+      "scale": [
+        1.2355296611785889,
+        1.1141557693481445,
+        0.8291476964950562
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 5
+    },
+    {
+      "base": "S01",
+      "id": "V01_06",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 1.1556262969970703,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10006,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.4618779420852661,
+        -0.6680502891540527,
+        0.4233665466308594,
+        0.4014204144477844
+      ],
+      "scale": [
+        1.0537883043289185,
+        1.2425378561019897,
+        1.0632084608078003
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 6
+    },
+    {
+      "base": "S01",
+      "id": "V01_07",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 0.8709308505058289,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10007,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.7788684964179993,
+        0.414431631565094,
+        -0.3606298565864563,
+        0.30258285999298096
+      ],
+      "scale": [
+        1.1941778659820557,
+        1.1843751668930054,
+        0.9679862260818481
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 7
+    },
+    {
+      "base": "S01",
+      "id": "V01_08",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 1.1166373491287231,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10008,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.5350856781005859,
+        0.5913960337638855,
+        0.6030519604682922,
+        -0.01619875617325306
+      ],
+      "scale": [
+        1.0653648376464844,
+        0.843024492263794,
+        0.8725746273994446
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 8
+    },
+    {
+      "base": "S01",
+      "id": "V01_09",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 0.8655985593795776,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10009,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.1485166996717453,
+        0.1556152105331421,
+        -0.658947229385376,
+        0.7207740545272827
+      ],
+      "scale": [
+        1.0239958763122559,
+        0.9625357985496521,
+        0.8414365649223328
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 9
+    },
+    {
+      "base": "S01",
+      "id": "V01_10",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 1.1932737827301025,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10010,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.264304518699646,
+        -0.8381040692329407,
+        -0.2215326428413391,
+        0.4226676821708679
+      ],
+      "scale": [
+        0.8752047419548035,
+        1.0546290874481201,
+        0.9520376324653625
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 10
+    },
+    {
+      "base": "S01",
+      "id": "V01_11",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 1.104384422302246,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10011,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.7297656536102295,
+        -0.4962928891181946,
+        0.33388593792915344,
+        0.3311429023742676
+      ],
+      "scale": [
+        0.9654251337051392,
+        1.086953043937683,
+        1.2067142724990845
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 11
+    },
+    {
+      "base": "S01",
+      "id": "V01_12",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 0.9781419634819031,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10012,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.9041789174079895,
+        0.16336257755756378,
+        -0.06838337332010269,
+        0.3887117803096771
+      ],
+      "scale": [
+        1.0672696828842163,
+        0.915054202079773,
+        1.1121327877044678
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 12
+    },
+    {
+      "base": "S01",
+      "id": "V01_13",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 1.1571685075759888,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10013,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.24807535111904144,
+        0.9032589197158813,
+        0.12385321408510208,
+        0.3274787962436676
+      ],
+      "scale": [
+        1.176188349723816,
+        1.133068323135376,
+        1.0769492387771606
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 13
+    },
+    {
+      "base": "S01",
+      "id": "V01_14",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 0.8367139101028442,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10014,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.403081476688385,
+        -0.5232381820678711,
+        0.5122405886650085,
+        0.5489596724510193
+      ],
+      "scale": [
+        0.9538435339927673,
+        1.1597237586975098,
+        1.1017483472824097
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 14
+    },
+    {
+      "base": "S01",
+      "id": "V01_15",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 0.8311159610748291,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10015,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.26864558458328247,
+        -0.41743549704551697,
+        0.8678434491157532,
+        -0.020613236352801323
+      ],
+      "scale": [
+        1.2289623022079468,
+        0.8595685958862305,
+        1.1785207986831665
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 15
+    },
+    {
+      "base": "S01",
+      "id": "V01_16",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 0.9849744439125061,
+          "instanceCount": 1,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 10016,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.46896740794181824,
+        0.0011922729900106788,
+        0.5629832148551941,
+        -0.6805277466773987
+      ],
+      "scale": [
+        1.056517481803894,
+        0.8451892137527466,
+        1.1602760553359985
+      ],
+      "split": "train",
+      "triangles": 4968,
+      "variant": 16
+    },
+    {
+      "base": "S02",
+      "id": "S02",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.0,
+          "instanceCount": 40,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 2002,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "triangles": 198720,
+      "variant": 0
+    },
+    {
+      "base": "S02",
+      "id": "V02_01",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.843316078186035,
+          "instanceCount": 30,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20001,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.5161948204040527,
+        0.5587329268455505,
+        -0.648993194103241,
+        -0.012971669435501099
+      ],
+      "scale": [
+        0.9969764947891235,
+        1.0346410274505615,
+        1.2133747339248657
+      ],
+      "split": "train",
+      "triangles": 149040,
+      "variant": 1
+    },
+    {
+      "base": "S02",
+      "id": "V02_02",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.5690336227417,
+          "instanceCount": 44,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20002,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.16065199673175812,
+        -0.00880319532006979,
+        0.7470083236694336,
+        0.645051896572113
+      ],
+      "scale": [
+        1.2153234481811523,
+        1.0746241807937622,
+        1.0779802799224854
+      ],
+      "split": "train",
+      "triangles": 218592,
+      "variant": 2
+    },
+    {
+      "base": "S02",
+      "id": "V02_03",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.783941268920898,
+          "instanceCount": 44,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20003,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.17532524466514587,
+        0.957256555557251,
+        -0.2277468889951706,
+        -0.0324389785528183
+      ],
+      "scale": [
+        1.2365416288375854,
+        0.9526122808456421,
+        0.9243398904800415
+      ],
+      "split": "train",
+      "triangles": 218592,
+      "variant": 3
+    },
+    {
+      "base": "S02",
+      "id": "V02_04",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.332015037536621,
+          "instanceCount": 41,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20004,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.43088269233703613,
+        -0.21898037195205688,
+        0.11394210904836655,
+        0.8679890036582947
+      ],
+      "scale": [
+        0.844971776008606,
+        0.8863474130630493,
+        1.0305545330047607
+      ],
+      "split": "train",
+      "triangles": 203688,
+      "variant": 4
+    },
+    {
+      "base": "S02",
+      "id": "V02_05",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.655487060546875,
+          "instanceCount": 37,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20005,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.558799147605896,
+        0.6963830590248108,
+        0.3885725736618042,
+        -0.22760823369026184
+      ],
+      "scale": [
+        0.945014238357544,
+        1.0021471977233887,
+        0.917375922203064
+      ],
+      "split": "train",
+      "triangles": 183816,
+      "variant": 5
+    },
+    {
+      "base": "S02",
+      "id": "V02_06",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 8.236342430114746,
+          "instanceCount": 31,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20006,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.9865790605545044,
+        0.12822650372982025,
+        -0.054316822439432144,
+        -0.08526093512773514
+      ],
+      "scale": [
+        0.9901172518730164,
+        0.9334795475006104,
+        1.0783942937850952
+      ],
+      "split": "train",
+      "triangles": 154008,
+      "variant": 6
+    },
+    {
+      "base": "S02",
+      "id": "V02_07",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.633149147033691,
+          "instanceCount": 45,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20007,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.7081066966056824,
+        0.36891624331474304,
+        -0.19658862054347992,
+        -0.5690682530403137
+      ],
+      "scale": [
+        1.2116889953613281,
+        0.82660973072052,
+        1.1251417398452759
+      ],
+      "split": "train",
+      "triangles": 223560,
+      "variant": 7
+    },
+    {
+      "base": "S02",
+      "id": "V02_08",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.106847763061523,
+          "instanceCount": 34,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20008,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.49170348048210144,
+        -0.10508417338132858,
+        0.2420920878648758,
+        0.8298050165176392
+      ],
+      "scale": [
+        1.0402992963790894,
+        1.014095425605774,
+        0.9984514713287354
+      ],
+      "split": "train",
+      "triangles": 168912,
+      "variant": 8
+    },
+    {
+      "base": "S02",
+      "id": "V02_09",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 11.996444702148438,
+          "instanceCount": 39,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20009,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.5993304252624512,
+        0.5800067782402039,
+        0.529909074306488,
+        -0.15359540283679962
+      ],
+      "scale": [
+        0.9849636554718018,
+        0.9693334102630615,
+        1.1356159448623657
+      ],
+      "split": "train",
+      "triangles": 193752,
+      "variant": 9
+    },
+    {
+      "base": "S02",
+      "id": "V02_10",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 11.336320877075195,
+          "instanceCount": 32,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20010,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.8114075660705566,
+        0.327674925327301,
+        0.4710288643836975,
+        0.11125987768173218
+      ],
+      "scale": [
+        0.8595737814903259,
+        1.1594364643096924,
+        1.0637614727020264
+      ],
+      "split": "train",
+      "triangles": 158976,
+      "variant": 10
+    },
+    {
+      "base": "S02",
+      "id": "V02_11",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.519012451171875,
+          "instanceCount": 33,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20011,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.20507323741912842,
+        -0.45323261618614197,
+        -0.6792578101158142,
+        0.5395683646202087
+      ],
+      "scale": [
+        0.9617571234703064,
+        0.9513405561447144,
+        1.0538935661315918
+      ],
+      "split": "train",
+      "triangles": 163944,
+      "variant": 11
+    },
+    {
+      "base": "S02",
+      "id": "V02_12",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.71547794342041,
+          "instanceCount": 32,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20012,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.8528279066085815,
+        -0.422164648771286,
+        0.3070692718029022,
+        -0.013041241094470024
+      ],
+      "scale": [
+        0.8645410537719727,
+        1.134203553199768,
+        1.238358974456787
+      ],
+      "split": "train",
+      "triangles": 158976,
+      "variant": 12
+    },
+    {
+      "base": "S02",
+      "id": "V02_13",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 8.37902545928955,
+          "instanceCount": 36,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20013,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.41523098945617676,
+        0.0941823199391365,
+        0.5803418755531311,
+        -0.6942018866539001
+      ],
+      "scale": [
+        0.9670621156692505,
+        0.8734612464904785,
+        1.2320623397827148
+      ],
+      "split": "train",
+      "triangles": 178848,
+      "variant": 13
+    },
+    {
+      "base": "S02",
+      "id": "V02_14",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 11.844522476196289,
+          "instanceCount": 43,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20014,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.7763360738754272,
+        -0.2076949030160904,
+        0.5509745478630066,
+        -0.2249268740415573
+      ],
+      "scale": [
+        1.1812788248062134,
+        1.0536940097808838,
+        1.2141149044036865
+      ],
+      "split": "train",
+      "triangles": 213624,
+      "variant": 14
+    },
+    {
+      "base": "S02",
+      "id": "V02_15",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 8.722160339355469,
+          "instanceCount": 36,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20015,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        -0.4417407810688019,
+        -0.18688297271728516,
+        0.6933693289756775,
+        -0.5377535223960876
+      ],
+      "scale": [
+        1.0966278314590454,
+        1.1557223796844482,
+        1.0117450952529907
+      ],
+      "split": "train",
+      "triangles": 178848,
+      "variant": 15
+    },
+    {
+      "base": "S02",
+      "id": "V02_16",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 8.888639450073242,
+          "instanceCount": 50,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 20016,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        }
+      ],
+      "rotation": [
+        0.7341111302375793,
+        0.43114936351776123,
+        -0.5088414549827576,
+        -0.12755945324897766
+      ],
+      "scale": [
+        0.8468982577323914,
+        1.1495013236999512,
+        0.8474628329277039
+      ],
+      "split": "train",
+      "triangles": 248400,
+      "variant": 16
+    },
+    {
+      "base": "S03",
+      "id": "S03",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 10.0,
+          "instanceCount": 256,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 2003,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "triangles": 196608,
+      "variant": 0
+    },
+    {
+      "base": "S03",
+      "id": "V03_01",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.62169075012207,
+          "instanceCount": 312,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30001,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.12022367119789124,
+        0.8316932916641235,
+        -0.1614498794078827,
+        0.5174615979194641
+      ],
+      "scale": [
+        0.9771882891654968,
+        1.2157158851623535,
+        0.8652160167694092
+      ],
+      "split": "train",
+      "triangles": 239616,
+      "variant": 1
+    },
+    {
+      "base": "S03",
+      "id": "V03_02",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 8.53665542602539,
+          "instanceCount": 312,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30002,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.8052330017089844,
+        0.35225141048431396,
+        -0.3941434621810913,
+        0.26864418387413025
+      ],
+      "scale": [
+        1.132142186164856,
+        1.1358702182769775,
+        0.8044679164886475
+      ],
+      "split": "train",
+      "triangles": 239616,
+      "variant": 2
+    },
+    {
+      "base": "S03",
+      "id": "V03_03",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.746088981628418,
+          "instanceCount": 251,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30003,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.5360236167907715,
+        -0.53932785987854,
+        0.4254346489906311,
+        -0.49072346091270447
+      ],
+      "scale": [
+        1.2372955083847046,
+        0.9030477404594421,
+        0.8038479685783386
+      ],
+      "split": "train",
+      "triangles": 192768,
+      "variant": 3
+    },
+    {
+      "base": "S03",
+      "id": "V03_04",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.515609741210938,
+          "instanceCount": 232,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30004,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.24521493911743164,
+        -0.6210696697235107,
+        0.7313915491104126,
+        -0.1385946422815323
+      ],
+      "scale": [
+        0.8230078220367432,
+        0.8046415448188782,
+        0.9376175403594971
+      ],
+      "split": "train",
+      "triangles": 178176,
+      "variant": 4
+    },
+    {
+      "base": "S03",
+      "id": "V03_05",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 8.725968360900879,
+          "instanceCount": 199,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30005,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.07924626022577286,
+        -0.42356282472610474,
+        -0.4028860628604889,
+        -0.807463526725769
+      ],
+      "scale": [
+        1.0368094444274902,
+        1.2347630262374878,
+        0.822729766368866
+      ],
+      "split": "train",
+      "triangles": 152832,
+      "variant": 5
+    },
+    {
+      "base": "S03",
+      "id": "V03_06",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 10.201700210571289,
+          "instanceCount": 203,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30006,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.6928651928901672,
+        -0.5072917342185974,
+        -0.4855039119720459,
+        -0.1639476716518402
+      ],
+      "scale": [
+        0.8781355023384094,
+        1.1780917644500732,
+        1.0018750429153442
+      ],
+      "split": "train",
+      "triangles": 155904,
+      "variant": 6
+    },
+    {
+      "base": "S03",
+      "id": "V03_07",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 10.94333267211914,
+          "instanceCount": 193,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30007,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.5138168334960938,
+        0.6713593602180481,
+        0.030753104016184807,
+        -0.533219575881958
+      ],
+      "scale": [
+        1.2290904521942139,
+        1.0587632656097412,
+        0.8214983940124512
+      ],
+      "split": "train",
+      "triangles": 148224,
+      "variant": 7
+    },
+    {
+      "base": "S03",
+      "id": "V03_08",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.952367782592773,
+          "instanceCount": 194,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30008,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.4500732123851776,
+        0.4948168098926544,
+        -0.7425187230110168,
+        -0.03544575348496437
+      ],
+      "scale": [
+        0.9567441344261169,
+        1.2302618026733398,
+        1.0835800170898438
+      ],
+      "split": "train",
+      "triangles": 148992,
+      "variant": 8
+    },
+    {
+      "base": "S03",
+      "id": "V03_09",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 8.328917503356934,
+          "instanceCount": 281,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30009,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.4552023112773895,
+        0.6443820595741272,
+        0.07245431840419769,
+        -0.6101745367050171
+      ],
+      "scale": [
+        1.1561466455459595,
+        1.035616397857666,
+        1.1486576795578003
+      ],
+      "split": "train",
+      "triangles": 215808,
+      "variant": 9
+    },
+    {
+      "base": "S03",
+      "id": "V03_10",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.032898902893066,
+          "instanceCount": 269,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30010,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.6635487079620361,
+        0.6209604740142822,
+        0.41672906279563904,
+        -0.021169599145650864
+      ],
+      "scale": [
+        1.1148878335952759,
+        1.0445241928100586,
+        0.8716093301773071
+      ],
+      "split": "train",
+      "triangles": 206592,
+      "variant": 10
+    },
+    {
+      "base": "S03",
+      "id": "V03_11",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.118924140930176,
+          "instanceCount": 254,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30011,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.6675226092338562,
+        -0.09725591540336609,
+        -0.35130515694618225,
+        -0.6492607593536377
+      ],
+      "scale": [
+        0.9047377109527588,
+        0.9634686708450317,
+        0.8749624490737915
+      ],
+      "split": "train",
+      "triangles": 195072,
+      "variant": 11
+    },
+    {
+      "base": "S03",
+      "id": "V03_12",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.566313743591309,
+          "instanceCount": 318,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30012,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.1009409949183464,
+        -0.43729090690612793,
+        0.33009713888168335,
+        -0.8304356932640076
+      ],
+      "scale": [
+        1.0764186382293701,
+        0.8743913769721985,
+        1.0717471837997437
+      ],
+      "split": "train",
+      "triangles": 244224,
+      "variant": 12
+    },
+    {
+      "base": "S03",
+      "id": "V03_13",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.880880355834961,
+          "instanceCount": 270,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30013,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.2297603040933609,
+        0.6835314631462097,
+        -0.42295196652412415,
+        -0.548731803894043
+      ],
+      "scale": [
+        1.0239489078521729,
+        0.9766033291816711,
+        1.0762238502502441
+      ],
+      "split": "train",
+      "triangles": 207360,
+      "variant": 13
+    },
+    {
+      "base": "S03",
+      "id": "V03_14",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 8.864846229553223,
+          "instanceCount": 247,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30014,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.04734252393245697,
+        -0.5562033653259277,
+        0.7807269096374512,
+        0.28082382678985596
+      ],
+      "scale": [
+        0.9503471851348877,
+        1.10439133644104,
+        0.8067976236343384
+      ],
+      "split": "train",
+      "triangles": 189696,
+      "variant": 14
+    },
+    {
+      "base": "S03",
+      "id": "V03_15",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.39892864227295,
+          "instanceCount": 294,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30015,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.09673866629600525,
+        -0.09355417639017105,
+        0.9886906743049622,
+        -0.06618165224790573
+      ],
+      "scale": [
+        0.8872665762901306,
+        0.8365393877029419,
+        0.9066352248191833
+      ],
+      "split": "train",
+      "triangles": 225792,
+      "variant": 15
+    },
+    {
+      "base": "S03",
+      "id": "V03_16",
+      "parts": [
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.676168441772461,
+          "instanceCount": 274,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 30016,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.09157273173332214,
+        -0.555323600769043,
+        0.2726374566555023,
+        0.7803198099136353
+      ],
+      "scale": [
+        0.8713587522506714,
+        1.0780131816864014,
+        0.8855161070823669
+      ],
+      "split": "train",
+      "triangles": 210432,
+      "variant": 16
+    },
+    {
+      "base": "S04",
+      "id": "S04",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 10.0,
+          "instanceCount": 256,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 2004,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "triangles": 184320,
+      "variant": 0
+    },
+    {
+      "base": "S04",
+      "id": "V04_01",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 8.985782623291016,
+          "instanceCount": 280,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40001,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        0.4797372817993164,
+        0.5727779865264893,
+        -0.21877822279930115,
+        -0.6276253461837769
+      ],
+      "scale": [
+        0.8119320869445801,
+        1.2398258447647095,
+        1.121094822883606
+      ],
+      "split": "train",
+      "triangles": 201600,
+      "variant": 1
+    },
+    {
+      "base": "S04",
+      "id": "V04_02",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 8.642951965332031,
+          "instanceCount": 311,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40002,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        0.6250020861625671,
+        0.13438959419727325,
+        -0.14429038763046265,
+        0.7553092837333679
+      ],
+      "scale": [
+        1.1474968194961548,
+        0.9710431098937988,
+        1.1435165405273438
+      ],
+      "split": "train",
+      "triangles": 223920,
+      "variant": 2
+    },
+    {
+      "base": "S04",
+      "id": "V04_03",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 11.192378044128418,
+          "instanceCount": 253,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40003,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        0.21823696792125702,
+        -0.594317615032196,
+        0.5672897100448608,
+        0.5266323089599609
+      ],
+      "scale": [
+        0.902652382850647,
+        0.9933179020881653,
+        0.855720579624176
+      ],
+      "split": "train",
+      "triangles": 182160,
+      "variant": 3
+    },
+    {
+      "base": "S04",
+      "id": "V04_04",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 11.909562110900879,
+          "instanceCount": 227,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40004,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        -0.1701313853263855,
+        0.311651349067688,
+        0.8169704675674438,
+        0.45440953969955444
+      ],
+      "scale": [
+        1.1635639667510986,
+        1.0950714349746704,
+        1.210964560508728
+      ],
+      "split": "train",
+      "triangles": 163440,
+      "variant": 4
+    },
+    {
+      "base": "S04",
+      "id": "V04_05",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 10.969789505004883,
+          "instanceCount": 287,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40005,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        -0.3513373136520386,
+        0.5213080644607544,
+        0.655924916267395,
+        -0.4178067445755005
+      ],
+      "scale": [
+        0.9777657389640808,
+        0.8787657618522644,
+        1.0448189973831177
+      ],
+      "split": "train",
+      "triangles": 206640,
+      "variant": 5
+    },
+    {
+      "base": "S04",
+      "id": "V04_06",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 9.012794494628906,
+          "instanceCount": 313,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40006,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        -0.6218342781066895,
+        0.7441936135292053,
+        0.11565397679805756,
+        0.21476060152053833
+      ],
+      "scale": [
+        1.135236382484436,
+        1.0369409322738647,
+        0.987937331199646
+      ],
+      "split": "train",
+      "triangles": 225360,
+      "variant": 6
+    },
+    {
+      "base": "S04",
+      "id": "V04_07",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 9.889503479003906,
+          "instanceCount": 295,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40007,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        -0.592728853225708,
+        0.17301207780838013,
+        -0.5050902366638184,
+        0.6030117869377136
+      ],
+      "scale": [
+        1.162859559059143,
+        0.8405869603157043,
+        1.2112960815429688
+      ],
+      "split": "train",
+      "triangles": 212400,
+      "variant": 7
+    },
+    {
+      "base": "S04",
+      "id": "V04_08",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 8.92603588104248,
+          "instanceCount": 209,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40008,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        0.8311139345169067,
+        0.5469462275505066,
+        -0.07495519518852234,
+        0.06694154441356659
+      ],
+      "scale": [
+        0.8478338122367859,
+        1.1069841384887695,
+        1.2376068830490112
+      ],
+      "split": "train",
+      "triangles": 150480,
+      "variant": 8
+    },
+    {
+      "base": "S04",
+      "id": "V04_09",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 10.075973510742188,
+          "instanceCount": 264,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40009,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        -0.31089353561401367,
+        0.8154303431510925,
+        0.48617833852767944,
+        0.045268330723047256
+      ],
+      "scale": [
+        1.2258492708206177,
+        0.9083004593849182,
+        1.2223669290542603
+      ],
+      "split": "train",
+      "triangles": 190080,
+      "variant": 9
+    },
+    {
+      "base": "S04",
+      "id": "V04_10",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 8.441008567810059,
+          "instanceCount": 208,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40010,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        0.5351850390434265,
+        0.04653129354119301,
+        0.660180389881134,
+        -0.524951159954071
+      ],
+      "scale": [
+        1.1450331211090088,
+        1.1247128248214722,
+        1.0897672176361084
+      ],
+      "split": "train",
+      "triangles": 149760,
+      "variant": 10
+    },
+    {
+      "base": "S04",
+      "id": "V04_11",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 9.690354347229004,
+          "instanceCount": 269,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40011,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        0.2742496430873871,
+        -0.4565211832523346,
+        -0.8020877838134766,
+        0.27024197578430176
+      ],
+      "scale": [
+        0.8851518630981445,
+        1.1702706813812256,
+        0.968377947807312
+      ],
+      "split": "train",
+      "triangles": 193680,
+      "variant": 11
+    },
+    {
+      "base": "S04",
+      "id": "V04_12",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 8.367116928100586,
+          "instanceCount": 219,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40012,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        -0.1748708337545395,
+        -0.07918411493301392,
+        0.9271951913833618,
+        0.3216506540775299
+      ],
+      "scale": [
+        0.9286509156227112,
+        1.2376257181167603,
+        0.9660267233848572
+      ],
+      "split": "train",
+      "triangles": 157680,
+      "variant": 12
+    },
+    {
+      "base": "S04",
+      "id": "V04_13",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 11.452805519104004,
+          "instanceCount": 291,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40013,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        0.14575067162513733,
+        -0.32920166850090027,
+        -0.5456045866012573,
+        0.756768524646759
+      ],
+      "scale": [
+        1.0496869087219238,
+        1.0762428045272827,
+        1.0175447463989258
+      ],
+      "split": "train",
+      "triangles": 209520,
+      "variant": 13
+    },
+    {
+      "base": "S04",
+      "id": "V04_14",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 11.000998497009277,
+          "instanceCount": 274,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40014,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        0.7646846175193787,
+        -0.1568460464477539,
+        0.6241980791091919,
+        0.032148174941539764
+      ],
+      "scale": [
+        0.9873011708259583,
+        1.2062534093856812,
+        0.8579296469688416
+      ],
+      "split": "train",
+      "triangles": 197280,
+      "variant": 14
+    },
+    {
+      "base": "S04",
+      "id": "V04_15",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 9.121560096740723,
+          "instanceCount": 250,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40015,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        -0.5353097319602966,
+        0.7573999762535095,
+        -0.2763078510761261,
+        0.2518784999847412
+      ],
+      "scale": [
+        0.9696947336196899,
+        0.9532538652420044,
+        1.2471139430999756
+      ],
+      "split": "train",
+      "triangles": 180000,
+      "variant": 15
+    },
+    {
+      "base": "S04",
+      "id": "V04_16",
+      "parts": [
+        {
+          "catalogName": "ellipsoid_cluster",
+          "extent": 9.218235969543457,
+          "instanceCount": 303,
+          "layout": "DIAGONAL_BAND",
+          "layoutSeed": 40016,
+          "path": "assets/models/ellipsoid_cluster.obj.txt",
+          "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+        }
+      ],
+      "rotation": [
+        -0.28089576959609985,
+        -0.24745459854602814,
+        0.4955537021160126,
+        0.7837667465209961
+      ],
+      "scale": [
+        1.2091639041900635,
+        1.198779821395874,
+        1.013965368270874
+      ],
+      "split": "train",
+      "triangles": 218160,
+      "variant": 16
+    },
+    {
+      "base": "S05",
+      "id": "S05",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 10.0,
+          "instanceCount": 512,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 2005,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "triangles": 98304,
+      "variant": 0
+    },
+    {
+      "base": "S05",
+      "id": "V05_01",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 10.666831016540527,
+          "instanceCount": 390,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50001,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.4921853244304657,
+        -0.3042510747909546,
+        -0.3653848171234131,
+        0.7291631102561951
+      ],
+      "scale": [
+        1.2313083410263062,
+        0.8795165419578552,
+        1.0639574527740479
+      ],
+      "split": "train",
+      "triangles": 74880,
+      "variant": 1
+    },
+    {
+      "base": "S05",
+      "id": "V05_02",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 11.634530067443848,
+          "instanceCount": 390,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50002,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        -0.06261000782251358,
+        0.043980326503515244,
+        0.17941918969154358,
+        -0.980792760848999
+      ],
+      "scale": [
+        1.0544064044952393,
+        0.9376314282417297,
+        1.0706907510757446
+      ],
+      "split": "train",
+      "triangles": 74880,
+      "variant": 2
+    },
+    {
+      "base": "S05",
+      "id": "V05_03",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 11.884380340576172,
+          "instanceCount": 586,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50003,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.4416877031326294,
+        -0.41533902287483215,
+        0.4311012625694275,
+        -0.6682493090629578
+      ],
+      "scale": [
+        1.1712924242019653,
+        1.2281662225723267,
+        1.20230233669281
+      ],
+      "split": "train",
+      "triangles": 112512,
+      "variant": 3
+    },
+    {
+      "base": "S05",
+      "id": "V05_04",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 8.10567855834961,
+          "instanceCount": 590,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50004,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        -0.2117493748664856,
+        0.45995473861694336,
+        -0.8277656435966492,
+        0.2416771799325943
+      ],
+      "scale": [
+        0.8720946907997131,
+        1.162777066230774,
+        1.0293900966644287
+      ],
+      "split": "train",
+      "triangles": 113280,
+      "variant": 4
+    },
+    {
+      "base": "S05",
+      "id": "V05_05",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 9.39867877960205,
+          "instanceCount": 571,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50005,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        -0.07199031859636307,
+        -0.49622049927711487,
+        0.8501614332199097,
+        0.16064921021461487
+      ],
+      "scale": [
+        1.212682843208313,
+        1.1817405223846436,
+        1.0743438005447388
+      ],
+      "split": "train",
+      "triangles": 109632,
+      "variant": 5
+    },
+    {
+      "base": "S05",
+      "id": "V05_06",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 8.480117797851563,
+          "instanceCount": 582,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50006,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        -0.7529635429382324,
+        -0.33013588190078735,
+        0.5403921008110046,
+        0.17897643148899078
+      ],
+      "scale": [
+        0.9120165109634399,
+        1.089836597442627,
+        0.88196861743927
+      ],
+      "split": "train",
+      "triangles": 111744,
+      "variant": 6
+    },
+    {
+      "base": "S05",
+      "id": "V05_07",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 11.327117919921875,
+          "instanceCount": 542,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50007,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        -0.4341123700141907,
+        -0.48850932717323303,
+        -0.5415881276130676,
+        0.5287601947784424
+      ],
+      "scale": [
+        1.0561766624450684,
+        1.1562198400497437,
+        0.8809081315994263
+      ],
+      "split": "train",
+      "triangles": 104064,
+      "variant": 7
+    },
+    {
+      "base": "S05",
+      "id": "V05_08",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 10.53042221069336,
+          "instanceCount": 487,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50008,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.06725963205099106,
+        0.895041823387146,
+        -0.4353443682193756,
+        -0.06965315341949463
+      ],
+      "scale": [
+        0.983712911605835,
+        1.147315502166748,
+        0.9114630818367004
+      ],
+      "split": "train",
+      "triangles": 93504,
+      "variant": 8
+    },
+    {
+      "base": "S05",
+      "id": "V05_09",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 8.784284591674805,
+          "instanceCount": 491,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50009,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        -0.5630443096160889,
+        0.11115606129169464,
+        0.6928918957710266,
+        -0.4364931285381317
+      ],
+      "scale": [
+        1.0958887338638306,
+        0.9077292680740356,
+        0.9207126498222351
+      ],
+      "split": "train",
+      "triangles": 94272,
+      "variant": 9
+    },
+    {
+      "base": "S05",
+      "id": "V05_10",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 8.199033737182617,
+          "instanceCount": 441,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50010,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.6433191299438477,
+        0.7639541625976563,
+        0.028298599645495415,
+        0.04139730706810951
+      ],
+      "scale": [
+        1.1072373390197754,
+        1.062551498413086,
+        1.2320712804794312
+      ],
+      "split": "train",
+      "triangles": 84672,
+      "variant": 10
+    },
+    {
+      "base": "S05",
+      "id": "V05_11",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 9.913350105285645,
+          "instanceCount": 607,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50011,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.7929003238677979,
+        -0.09945470094680786,
+        0.08926752209663391,
+        0.5945159196853638
+      ],
+      "scale": [
+        1.0238492488861084,
+        0.9829308986663818,
+        0.8778905868530273
+      ],
+      "split": "train",
+      "triangles": 116544,
+      "variant": 11
+    },
+    {
+      "base": "S05",
+      "id": "V05_12",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 11.403815269470215,
+          "instanceCount": 497,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50012,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        -0.3332625925540924,
+        -0.06866279244422913,
+        -0.013551382347941399,
+        0.9402328729629517
+      ],
+      "scale": [
+        0.8144002556800842,
+        0.837253749370575,
+        1.0482863187789917
+      ],
+      "split": "train",
+      "triangles": 95424,
+      "variant": 12
+    },
+    {
+      "base": "S05",
+      "id": "V05_13",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 8.307974815368652,
+          "instanceCount": 510,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50013,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.5722347497940063,
+        0.4320071041584015,
+        0.32652509212493896,
+        -0.6158722639083862
+      ],
+      "scale": [
+        0.8342263698577881,
+        1.1197428703308105,
+        0.9959147572517395
+      ],
+      "split": "train",
+      "triangles": 97920,
+      "variant": 13
+    },
+    {
+      "base": "S05",
+      "id": "V05_14",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 11.440245628356934,
+          "instanceCount": 541,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50014,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.5350880026817322,
+        -0.4235990345478058,
+        0.6446568369865417,
+        0.3444738984107971
+      ],
+      "scale": [
+        0.8484999537467957,
+        0.8678401112556458,
+        0.8533535599708557
+      ],
+      "split": "train",
+      "triangles": 103872,
+      "variant": 14
+    },
+    {
+      "base": "S05",
+      "id": "V05_15",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 10.081369400024414,
+          "instanceCount": 408,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50015,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.8628653883934021,
+        0.015556578524410725,
+        0.48713788390159607,
+        -0.13385815918445587
+      ],
+      "scale": [
+        1.2481673955917358,
+        0.8751686215400696,
+        1.2244971990585327
+      ],
+      "split": "train",
+      "triangles": 78336,
+      "variant": 15
+    },
+    {
+      "base": "S05",
+      "id": "V05_16",
+      "parts": [
+        {
+          "catalogName": "high_depth_complexity",
+          "extent": 10.235886573791504,
+          "instanceCount": 586,
+          "layout": "TOWER_STACK",
+          "layoutSeed": 50016,
+          "path": "assets/models/high_depth_complexity.obj.txt",
+          "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+        }
+      ],
+      "rotation": [
+        0.4198661148548126,
+        -0.21566277742385864,
+        -0.0879421979188919,
+        0.8771933317184448
+      ],
+      "scale": [
+        1.032484769821167,
+        1.0362627506256104,
+        0.9753798246383667
+      ],
+      "split": "train",
+      "triangles": 112512,
+      "variant": 16
+    },
+    {
+      "base": "S06",
+      "id": "S06",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 10.0,
+          "instanceCount": 512,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 2006,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "triangles": 133120,
+      "variant": 0
+    },
+    {
+      "base": "S06",
+      "id": "V06_01",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 11.292526245117188,
+          "instanceCount": 477,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60001,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        -0.2143377661705017,
+        0.5574250817298889,
+        -0.6342851519584656,
+        0.4909367859363556
+      ],
+      "scale": [
+        1.2400333881378174,
+        1.0871427059173584,
+        1.1372812986373901
+      ],
+      "split": "train",
+      "triangles": 124020,
+      "variant": 1
+    },
+    {
+      "base": "S06",
+      "id": "V06_02",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 8.051846504211426,
+          "instanceCount": 552,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60002,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        0.2784586250782013,
+        0.0323178693652153,
+        0.8856375217437744,
+        0.37021952867507935
+      ],
+      "scale": [
+        0.8335553407669067,
+        0.8622429370880127,
+        1.0941427946090698
+      ],
+      "split": "train",
+      "triangles": 143520,
+      "variant": 2
+    },
+    {
+      "base": "S06",
+      "id": "V06_03",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 10.370992660522461,
+          "instanceCount": 461,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60003,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        -0.49752694368362427,
+        0.3261728882789612,
+        -0.42790359258651733,
+        0.6804239153862
+      ],
+      "scale": [
+        0.9840595126152039,
+        1.1397945880889893,
+        1.1982945203781128
+      ],
+      "split": "train",
+      "triangles": 119860,
+      "variant": 3
+    },
+    {
+      "base": "S06",
+      "id": "V06_04",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 11.363096237182617,
+          "instanceCount": 518,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60004,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        -0.49036911129951477,
+        -0.22308695316314697,
+        0.2473735809326172,
+        -0.8053425550460815
+      ],
+      "scale": [
+        0.8965027928352356,
+        0.9370671510696411,
+        1.0481886863708496
+      ],
+      "split": "train",
+      "triangles": 134680,
+      "variant": 4
+    },
+    {
+      "base": "S06",
+      "id": "V06_05",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 8.261348724365234,
+          "instanceCount": 524,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60005,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        -0.5074266195297241,
+        -0.5349997282028198,
+        -0.5883010029792786,
+        0.3319569528102875
+      ],
+      "scale": [
+        0.9154611229896545,
+        0.8707782030105591,
+        1.1713244915008545
+      ],
+      "split": "train",
+      "triangles": 136240,
+      "variant": 5
+    },
+    {
+      "base": "S06",
+      "id": "V06_06",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 11.465864181518555,
+          "instanceCount": 450,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60006,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        0.9217628240585327,
+        0.24305221438407898,
+        -0.2900225520133972,
+        0.08465126901865005
+      ],
+      "scale": [
+        0.9099482297897339,
+        0.8614057898521423,
+        0.9406610727310181
+      ],
+      "split": "train",
+      "triangles": 117000,
+      "variant": 6
+    },
+    {
+      "base": "S06",
+      "id": "V06_07",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 11.68095588684082,
+          "instanceCount": 606,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60007,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        0.21839044988155365,
+        0.732473611831665,
+        0.5651661157608032,
+        0.3104437589645386
+      ],
+      "scale": [
+        1.1566121578216553,
+        1.2129364013671875,
+        0.9440739750862122
+      ],
+      "split": "train",
+      "triangles": 157560,
+      "variant": 7
+    },
+    {
+      "base": "S06",
+      "id": "V06_08",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 8.616891860961914,
+          "instanceCount": 517,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60008,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        -0.1698295772075653,
+        -0.7745416164398193,
+        -0.11670231074094772,
+        -0.5980165600776672
+      ],
+      "scale": [
+        0.9255393743515015,
+        0.9321838617324829,
+        1.0397119522094727
+      ],
+      "split": "train",
+      "triangles": 134420,
+      "variant": 8
+    },
+    {
+      "base": "S06",
+      "id": "V06_09",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 9.525147438049316,
+          "instanceCount": 628,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60009,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        0.3817242383956909,
+        -0.5070573091506958,
+        -0.42174801230430603,
+        0.6475400328636169
+      ],
+      "scale": [
+        0.8967465162277222,
+        0.8591693639755249,
+        0.9056938886642456
+      ],
+      "split": "train",
+      "triangles": 163280,
+      "variant": 9
+    },
+    {
+      "base": "S06",
+      "id": "V06_10",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 10.426610946655273,
+          "instanceCount": 552,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60010,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        -0.6603842377662659,
+        0.15975399315357208,
+        0.07992532104253769,
+        0.7293718457221985
+      ],
+      "scale": [
+        1.0405064821243286,
+        1.0891940593719482,
+        0.9373555183410645
+      ],
+      "split": "train",
+      "triangles": 143520,
+      "variant": 10
+    },
+    {
+      "base": "S06",
+      "id": "V06_11",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 10.747374534606934,
+          "instanceCount": 529,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60011,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        0.22712808847427368,
+        -0.8371897339820862,
+        0.2157234251499176,
+        0.44831863045692444
+      ],
+      "scale": [
+        1.1828112602233887,
+        0.8231002688407898,
+        1.1454802751541138
+      ],
+      "split": "train",
+      "triangles": 137540,
+      "variant": 11
+    },
+    {
+      "base": "S06",
+      "id": "V06_12",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 11.383654594421387,
+          "instanceCount": 577,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60012,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        0.906409740447998,
+        0.3325207829475403,
+        0.2556630074977875,
+        0.049876708537340164
+      ],
+      "scale": [
+        1.2294623851776123,
+        1.0768011808395386,
+        1.068945050239563
+      ],
+      "split": "train",
+      "triangles": 150020,
+      "variant": 12
+    },
+    {
+      "base": "S06",
+      "id": "V06_13",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 8.490495681762695,
+          "instanceCount": 535,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60013,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        -0.0004574516788125038,
+        -0.9749183654785156,
+        0.22184696793556213,
+        -0.017830386757850647
+      ],
+      "scale": [
+        1.0340291261672974,
+        0.8872409462928772,
+        1.1965237855911255
+      ],
+      "split": "train",
+      "triangles": 139100,
+      "variant": 13
+    },
+    {
+      "base": "S06",
+      "id": "V06_14",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 11.440642356872559,
+          "instanceCount": 513,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60014,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        -0.29355448484420776,
+        -0.23981088399887085,
+        0.4370051324367523,
+        0.8156856298446655
+      ],
+      "scale": [
+        1.0847184658050537,
+        1.2152937650680542,
+        0.8838422298431396
+      ],
+      "split": "train",
+      "triangles": 133380,
+      "variant": 14
+    },
+    {
+      "base": "S06",
+      "id": "V06_15",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 9.909034729003906,
+          "instanceCount": 520,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60015,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        -0.35684922337532043,
+        0.5368137359619141,
+        -0.13058412075042725,
+        -0.7532843947410583
+      ],
+      "scale": [
+        1.0132499933242798,
+        0.9367143511772156,
+        1.232832908630371
+      ],
+      "split": "train",
+      "triangles": 135200,
+      "variant": 15
+    },
+    {
+      "base": "S06",
+      "id": "V06_16",
+      "parts": [
+        {
+          "catalogName": "elongated_diagonal",
+          "extent": 10.998236656188965,
+          "instanceCount": 583,
+          "layout": "UNIFORM_BOX",
+          "layoutSeed": 60016,
+          "path": "assets/models/elongated_diagonal.obj.txt",
+          "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+        }
+      ],
+      "rotation": [
+        0.1398535519838333,
+        -0.3833456337451935,
+        -0.9117963314056396,
+        0.045984040945768356
+      ],
+      "scale": [
+        0.9587971568107605,
+        1.1721198558807373,
+        1.0368521213531494
+      ],
+      "split": "train",
+      "triangles": 151580,
+      "variant": 16
+    },
+    {
+      "base": "S07",
+      "id": "S07",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.0,
+          "instanceCount": 20,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 2007,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 10.0,
+          "instanceCount": 128,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 2107,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "triangles": 197664,
+      "variant": 0
+    },
+    {
+      "base": "S07",
+      "id": "V07_01",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 11.527209281921387,
+          "instanceCount": 22,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70001,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.527209281921387,
+          "instanceCount": 138,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71001,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.23098419606685638,
+        0.9545497894287109,
+        -0.1519213765859604,
+        -0.11135932803153992
+      ],
+      "scale": [
+        0.813164472579956,
+        0.8110265135765076,
+        1.1417675018310547
+      ],
+      "split": "train",
+      "triangles": 215280,
+      "variant": 1
+    },
+    {
+      "base": "S07",
+      "id": "V07_02",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.760917663574219,
+          "instanceCount": 20,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70002,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.760917663574219,
+          "instanceCount": 126,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71002,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.46551087498664856,
+        0.6462873816490173,
+        -0.0969311073422432,
+        -0.5968388915061951
+      ],
+      "scale": [
+        1.2059203386306763,
+        1.1893435716629028,
+        0.9185600280761719
+      ],
+      "split": "train",
+      "triangles": 196128,
+      "variant": 2
+    },
+    {
+      "base": "S07",
+      "id": "V07_03",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.716656684875488,
+          "instanceCount": 15,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70003,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 10.716656684875488,
+          "instanceCount": 96,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71003,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.9057887196540833,
+        0.4061761498451233,
+        -0.08546116203069687,
+        0.08522990345954895
+      ],
+      "scale": [
+        1.0733517408370972,
+        0.9093647599220276,
+        1.0964840650558472
+      ],
+      "split": "train",
+      "triangles": 148248,
+      "variant": 3
+    },
+    {
+      "base": "S07",
+      "id": "V07_04",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.97901725769043,
+          "instanceCount": 23,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70004,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.97901725769043,
+          "instanceCount": 148,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71004,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.38616931438446045,
+        0.27959734201431274,
+        -0.23730351030826569,
+        0.8463956713676453
+      ],
+      "scale": [
+        0.8143523931503296,
+        0.9789186716079712,
+        1.220734715461731
+      ],
+      "split": "train",
+      "triangles": 227928,
+      "variant": 4
+    },
+    {
+      "base": "S07",
+      "id": "V07_05",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.591665267944336,
+          "instanceCount": 19,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70005,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.591665267944336,
+          "instanceCount": 121,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71005,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.68935227394104,
+        -0.14505243301391602,
+        0.6976103186607361,
+        0.13074032962322235
+      ],
+      "scale": [
+        1.0626024007797241,
+        0.958850622177124,
+        1.1837221384048462
+      ],
+      "split": "train",
+      "triangles": 187320,
+      "variant": 5
+    },
+    {
+      "base": "S07",
+      "id": "V07_06",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.24313735961914,
+          "instanceCount": 16,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70006,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.24313735961914,
+          "instanceCount": 104,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71006,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.785915732383728,
+        0.0497264564037323,
+        0.5880275368690491,
+        0.18462753295898438
+      ],
+      "scale": [
+        0.8278409838676453,
+        1.101539134979248,
+        1.1477384567260742
+      ],
+      "split": "train",
+      "triangles": 159360,
+      "variant": 6
+    },
+    {
+      "base": "S07",
+      "id": "V07_07",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 11.669168472290039,
+          "instanceCount": 18,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70007,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.669168472290039,
+          "instanceCount": 118,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71007,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.28582313656806946,
+        -0.3264017403125763,
+        -0.15732720494270325,
+        0.8871387839317322
+      ],
+      "scale": [
+        0.980244517326355,
+        1.2279196977615356,
+        0.9104886651039124
+      ],
+      "split": "train",
+      "triangles": 180048,
+      "variant": 7
+    },
+    {
+      "base": "S07",
+      "id": "V07_08",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 11.762459754943848,
+          "instanceCount": 21,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70008,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.762459754943848,
+          "instanceCount": 132,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71008,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.6736248731613159,
+        -0.35592120885849,
+        0.6315696239471436,
+        0.14376866817474365
+      ],
+      "scale": [
+        0.8870137333869934,
+        1.1831485033035278,
+        1.107423186302185
+      ],
+      "split": "train",
+      "triangles": 205704,
+      "variant": 8
+    },
+    {
+      "base": "S07",
+      "id": "V07_09",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.882497787475586,
+          "instanceCount": 17,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70009,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.882497787475586,
+          "instanceCount": 108,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71009,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.668383002281189,
+        -0.3517153859138489,
+        -0.17452098429203033,
+        0.6317459344863892
+      ],
+      "scale": [
+        1.1996064186096191,
+        0.8379650712013245,
+        0.95924973487854
+      ],
+      "split": "train",
+      "triangles": 167400,
+      "variant": 9
+    },
+    {
+      "base": "S07",
+      "id": "V07_10",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.387478828430176,
+          "instanceCount": 23,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70010,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 10.387478828430176,
+          "instanceCount": 149,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71010,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.9406844973564148,
+        0.07433626055717468,
+        0.3307779133319855,
+        0.013144740834832191
+      ],
+      "scale": [
+        1.0424110889434814,
+        0.9474267363548279,
+        1.0152870416641235
+      ],
+      "split": "train",
+      "triangles": 228696,
+      "variant": 10
+    },
+    {
+      "base": "S07",
+      "id": "V07_11",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 11.569533348083496,
+          "instanceCount": 20,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70011,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.569533348083496,
+          "instanceCount": 126,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71011,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.3858036994934082,
+        0.010130241513252258,
+        0.5363935232162476,
+        -0.7505564093589783
+      ],
+      "scale": [
+        0.9058399200439453,
+        0.8094611763954163,
+        1.0633841753005981
+      ],
+      "split": "train",
+      "triangles": 196128,
+      "variant": 11
+    },
+    {
+      "base": "S07",
+      "id": "V07_12",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.087308883666992,
+          "instanceCount": 21,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70012,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 10.087308883666992,
+          "instanceCount": 137,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71012,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.14136368036270142,
+        -0.1830822080373764,
+        0.6028437614440918,
+        0.7635945081710815
+      ],
+      "scale": [
+        0.8660908341407776,
+        1.1991664171218872,
+        1.176537036895752
+      ],
+      "split": "train",
+      "triangles": 209544,
+      "variant": 12
+    },
+    {
+      "base": "S07",
+      "id": "V07_13",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 11.953656196594238,
+          "instanceCount": 23,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70013,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.953656196594238,
+          "instanceCount": 149,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71013,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.3294171988964081,
+        -0.6242237091064453,
+        0.5553019046783447,
+        -0.43985089659690857
+      ],
+      "scale": [
+        1.0858393907546997,
+        0.8082982301712036,
+        1.2177139520645142
+      ],
+      "split": "train",
+      "triangles": 228696,
+      "variant": 13
+    },
+    {
+      "base": "S07",
+      "id": "V07_14",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 11.12138557434082,
+          "instanceCount": 19,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70014,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 11.12138557434082,
+          "instanceCount": 121,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71014,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        -0.07932605594396591,
+        -0.47348058223724365,
+        -0.84031081199646,
+        -0.25179603695869446
+      ],
+      "scale": [
+        0.9911597371101379,
+        0.9746614098548889,
+        0.981155514717102
+      ],
+      "split": "train",
+      "triangles": 187320,
+      "variant": 14
+    },
+    {
+      "base": "S07",
+      "id": "V07_15",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 10.18840503692627,
+          "instanceCount": 17,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70015,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 10.18840503692627,
+          "instanceCount": 110,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71015,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.22189351916313171,
+        -0.941696047782898,
+        -0.2383207082748413,
+        0.0847058892250061
+      ],
+      "scale": [
+        0.8255559206008911,
+        0.9409311413764954,
+        1.0789742469787598
+      ],
+      "split": "train",
+      "triangles": 168936,
+      "variant": 15
+    },
+    {
+      "base": "S07",
+      "id": "V07_16",
+      "parts": [
+        {
+          "catalogName": "bunny",
+          "extent": 9.621075630187988,
+          "instanceCount": 15,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 70016,
+          "path": "external/3d/bunny.obj.txt",
+          "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"
+        },
+        {
+          "catalogName": "curved_torus",
+          "extent": 9.621075630187988,
+          "instanceCount": 98,
+          "layout": "GAUSSIAN_CLUSTER",
+          "layoutSeed": 71016,
+          "path": "assets/models/curved_torus.obj.txt",
+          "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+        }
+      ],
+      "rotation": [
+        0.31719425320625305,
+        -0.6986050009727478,
+        -0.3617682456970215,
+        -0.5295872092247009
+      ],
+      "scale": [
+        0.9647613167762756,
+        0.8761049509048462,
+        0.8296993374824524
+      ],
+      "split": "train",
+      "triangles": 149784,
+      "variant": 16
+    }
+  ],
+  "schema": "dsb-scenes-v1",
+  "seedScheme": "variant v of base b: mt19937_64 seed b*1000003+v; layoutSeed(part p)=10000*b+v+1000*p; held-out seeds >= 9000000. See DsbCollect.hpp.",
+  "triangleBudget": 262144
+}

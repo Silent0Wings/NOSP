@@ -11,36 +11,37 @@
   "delay_ms": 0,
   "paused": false,
   "failed_step": null,
-  "model": {"mesh_file": "bunny.obj.txt", "mesh_triangles": 4968, "seed": 0, "level": 0, "step": 31, "pose": 7, "pose_count": 8, "sub_step": 3, "rays": 4096, "sah_cost": 38248.3984, "valid_candidates": 140, "candidate_count": 153, "collector_ok": true, "records_compared": 1, "records_identical": 1, "poses_completed": 0, "running_crc": 0, "file_payload_crc": 2705590620, "max_reconstruction_error": 5.96046448e-08, "replay_dataset_loaded": true, "replay_dataset_records": 5000, "replay_dataset_crc": 131891994, "pose_parity": [false, false, false, false, false, false, false, true]},
+  "model": {"mesh_file": "bunny.obj.txt", "mesh_triangles": 4968, "seed": 0, "level": 0, "step": 31, "pose": 7, "pose_count": 8, "sub_step": 3, "rays": 4096, "sah_cost": 38248.3984, "valid_candidates": 140, "candidate_count": 153, "collector_ok": true, "records_compared": 8, "records_identical": 8, "poses_completed": 8, "running_crc": 2705590620, "file_payload_crc": 2705590620, "max_reconstruction_error": 5.96046448e-08, "replay_dataset_loaded": true, "replay_dataset_records": 5000, "replay_dataset_crc": 131891994, "pose_parity": [true, true, true, true, true, true, true, true]},
   "narration": [
     "stage = collection loop",
     "function = BatchDataCollector::Collect <-> EvaluateViewpointWithCachedRays",
-    "pose = 7 / 8",
+    "pose = 8 / 8",
     "sub-step = record (4/4)",
     "rays = 4096 (64x64)",
     "state = record written",
     "sah cost = 38248.398",
-    "valid candidates = 140 / 153",
+    "valid candidates = 140 / 172",
     "record pose id = 7",
     "record best axis / t = 0 / 0.3200",
     "record best cost = 38059.6016",
     "record sah cost = 38248.3984",
     "record near tie = yes",
     "record depth valid = yes",
-    "record parity = 1 / 1 byte-identical",
-    "running crc = 0x00000000",
+    "record depth vs axis = axi",
+    "record parity = 8 / 8 byte-identical",
+    "running crc = 0xA144095C",
     "file payload crc = 0xA144095C",
-    "poses completed = 0 / 8",
+    "poses completed = 8 / 8",
     "pose reconstruction error = 5.96e-08",
     "collector = ok (BatchDataCollector::Collect)",
-    "output = build-d/e06_live/collection_loop.nospds",
-    "replay source = replay 5000 records, payload CRC 0x07DC831A verified"
+    "output = build/e06_live/collection_loop.nospds",
+    "replay source = replay: 5000 records, CRC 0x07DC831A ok"
   ],
   "invariants": [
     { "name": "collector produced the records", "ok": true, "status": "pass", "detail": "8 records, payload CRC 0xA144095C", "step": 31 },
-    { "name": "live record memcmp-equals collector record", "ok": true, "status": "pass", "detail": "1/1 poses byte-identical (684 bytes each)", "step": 31 },
+    { "name": "live record memcmp-equals collector record", "ok": true, "status": "pass", "detail": "8/8 poses byte-identical (684 bytes each)", "step": 31 },
     { "name": "pose reconstruction round-trips within 1e-6", "ok": true, "status": "pass", "detail": "max error 5.96e-08 over 8 poses <= 1e-6", "step": 31 },
-    { "name": "running CRC equals the file CRC", "ok": false, "status": "n/a", "detail": "0/8 records chained, running CRC 0x00000000 (file 0xA144095C)", "step": 31 },
-    { "name": "existing dataset verifies", "ok": true, "status": "pass", "detail": "replay 5000 records, payload CRC 0x07DC831A verified", "step": 31 }
+    { "name": "running CRC equals the file CRC", "ok": true, "status": "pass", "detail": "0xA144095C over all 8 records", "step": 31 },
+    { "name": "existing dataset verifies", "ok": true, "status": "pass", "detail": "replay: 5000 records, CRC 0x07DC831A ok", "step": 31 }
   ]
 }

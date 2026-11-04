@@ -24,14 +24,14 @@
         "sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\14_per_view_structure_selection\\full\\02_select\\structures.nospstruct",
         "entrants_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\14_per_view_structure_selection\\full\\02_select\\entrants.csv"
       },
-      "seconds": 288.5,
+      "seconds": 305.8,
       "metrics": {},
       "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-      "finished_utc": "2026-11-02T20:40:51+00:00",
+      "finished_utc": "2026-11-04T04:58:26+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "066d2b85d17cb5c82d0850b6b6cded4af7477b192922dc6817f244dca60a3cf0",
+          "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
           "stage": "select"
         }
       ]
@@ -47,7 +47,7 @@
         "applicable_entrants_ok": 8
       },
       "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-      "finished_utc": "2026-11-02T20:40:51+00:00",
+      "finished_utc": "2026-11-04T04:58:26+00:00",
       "binaries": []
     },
     "gate": {
@@ -63,7 +63,7 @@
       "seconds": 0.0,
       "metrics": {},
       "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-      "finished_utc": "2026-11-02T20:40:51+00:00",
+      "finished_utc": "2026-11-04T04:58:26+00:00",
       "binaries": []
     }
   }

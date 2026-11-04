@@ -17,7 +17,7 @@ eta = (b0_frustum keys - method keys) / (b0_frustum keys - oracle_scalar keys), 
 
 ## Methods (held-out views)
 
-b1_ring is a teleport-like baseline (the previous held-out prediction row), not a smooth camera path. It is reported and not gated. The smooth-path B1 comparison is a recorded follow-up.
+b1_ring reuses the oracle cutoff of the nearest other held-out view (position + target), a nearest-pose baseline rather than a rendered ring path. It is reported and not gated. A rendered ring pose set is a recorded follow-up.
 
 | method | mean PSNR | median | p05 | min | views >= 40 dB | tile keys (sum) | key red. vs b0 | mean eta |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -26,7 +26,7 @@ b1_ring is a teleport-like baseline (the previous held-out prediction row), not 
 | oracle_scalar | 85.48 | 49.03 | 43.92 | 43.84 | 1.0000 | 33419 | 0.1552 | 1.0000 |
 | pred_scalar | 200.00 | 200.00 | 200.00 | 200.00 | 1.0000 | 39557 | 0.0000 | 0.0000 |
 | pred_grid | 200.00 | 200.00 | 200.00 | 200.00 | 1.0000 | 39557 | 0.0000 | 0.0000 |
-| b1_ring (previous held-out prediction row; teleport-like, not a smooth ring path) | 119.97 | 124.29 | 33.88 | 31.29 | 0.7500 | 33742 | 0.1470 | 0.9175 |
+| b1_ring (nearest other held-out view by position + target; not a rendered ring path) | 36.60 | 33.26 | 31.45 | 31.29 | 0.2500 | 30233 | 0.2357 | 1.5278 |
 | b1_teleport (random previous view) | 125.30 | 133.51 | 39.11 | 34.18 | 0.7500 | 37694 | 0.0471 | 0.0356 |
 
 Held-out views: 4. Teleport check: 4 b1_teleport rows (passed: True).

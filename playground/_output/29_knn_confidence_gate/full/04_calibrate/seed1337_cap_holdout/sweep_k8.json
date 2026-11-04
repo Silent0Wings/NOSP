@@ -1,0 +1,86 @@
+{
+  "k": 8,
+  "epsilon_flat": 0.005,
+  "retention": 0.97,
+  "confidence": 0.95,
+  "precision_target": 0.97,
+  "arms": {
+    "g1": {
+      "k": 8,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "feasible": false,
+      "calib_accepted_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_coverage_nonflat": null
+    },
+    "distance_only": {
+      "k": 8,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "feasible": false,
+      "calib_accepted_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_coverage_nonflat": null
+    },
+    "agree_only": {
+      "k": 8,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "feasible": false,
+      "calib_accepted_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_coverage_nonflat": null
+    },
+    "margin_only": {
+      "k": 8,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "feasible": false,
+      "calib_accepted_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_coverage_nonflat": null
+    },
+    "agree_margin": {
+      "k": 8,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "feasible": false,
+      "calib_accepted_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_coverage_nonflat": null
+    },
+    "agree_dist": {
+      "k": 8,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "feasible": false,
+      "calib_accepted_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_coverage_nonflat": null
+    },
+    "margin_dist": {
+      "k": 8,
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "feasible": false,
+      "calib_accepted_nonflat": null,
+      "calib_precision_nonflat": null,
+      "calib_cp_lower": null,
+      "calib_coverage_nonflat": null
+    }
+  }
+}

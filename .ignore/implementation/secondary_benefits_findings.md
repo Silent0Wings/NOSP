@@ -109,3 +109,7 @@ Measured on `bunny_dataset_5000.nospds`, 8 epochs (warmup 5), seeds 42 / 1337 / 
 1. **Run the occlusion benchmark** (`plan_occlusion_aware_near_far_split.md`, S_ff at bounded P) on the view-aligned plane. It is the one test that can turn the near-cell hint into a measured win.
 2. **Add more seeds** to the band-count result before using fewer bands for extrapolation.
 3. **Report cost regret beside axis accuracy** in Model 1 runs. `model1.evaluate` now reports `cost_ratio_sah` and `regret_vs_best_constant` for this purpose.
+
+## 2026-11-03: the ablation study's dataset is not the canonical bunny
+
+Found while running `dataset-size-curve`. `m1_dataset_5000.nospds` comes from the older built-in scene (orbit radius 7.33, axis winners 3777 / 692 / 531), not `assets` bunny at radius 0.386 (7183 / 8816 / 1). With today's code and seed 1337: 5k full C/C_SAH 0.99997; bunny at N = 4000 1.00640. So `.ignore/benchmark_results/ablation_study.md` does not describe the bunny, and its better-than-SAH reading does not carry over.

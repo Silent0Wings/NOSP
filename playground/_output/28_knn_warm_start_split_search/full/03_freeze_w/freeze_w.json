@@ -1,0 +1,70 @@
+{
+  "frozen_w": 10,
+  "reached_target": false,
+  "k": 3,
+  "target_nonflat_frac": 0.95,
+  "rho_threshold": 0.97,
+  "rule": "smallest W in the grid whose training-fold leave-one-out non-flat rho>=0.97 share is >= target on every seed (worst seed); if none reaches it, the largest W and the gate decides",
+  "seeds": [
+    1337,
+    7331,
+    9101
+  ],
+  "per_w": {
+    "1": {
+      "per_seed_nonflat_pass_frac": {
+        "1337": 0.6496616345653305,
+        "7331": 0.6496616345653305,
+        "9101": 0.6496616345653305
+      },
+      "worst_seed": 0.6496616345653305,
+      "reached": false
+    },
+    "2": {
+      "per_seed_nonflat_pass_frac": {
+        "1337": 0.7204580947423217,
+        "7331": 0.7204580947423217,
+        "9101": 0.7204580947423217
+      },
+      "worst_seed": 0.7204580947423217,
+      "reached": false
+    },
+    "3": {
+      "per_seed_nonflat_pass_frac": {
+        "1337": 0.7595002602811036,
+        "7331": 0.7595002602811036,
+        "9101": 0.7595002602811036
+      },
+      "worst_seed": 0.7595002602811036,
+      "reached": false
+    },
+    "5": {
+      "per_seed_nonflat_pass_frac": {
+        "1337": 0.799583550234253,
+        "7331": 0.799583550234253,
+        "9101": 0.799583550234253
+      },
+      "worst_seed": 0.799583550234253,
+      "reached": false
+    },
+    "8": {
+      "per_seed_nonflat_pass_frac": {
+        "1337": 0.8526808953669963,
+        "7331": 0.8526808953669963,
+        "9101": 0.8526808953669963
+      },
+      "worst_seed": 0.8526808953669963,
+      "reached": false
+    },
+    "10": {
+      "per_seed_nonflat_pass_frac": {
+        "1337": 0.8709005726184279,
+        "7331": 0.8709005726184279,
+        "9101": 0.8709005726184279
+      },
+      "worst_seed": 0.8709005726184279,
+      "reached": false
+    }
+  },
+  "source": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\28_knn_warm_start_split_search\\full\\02_offline_window\\freeze_loo.csv"
+}

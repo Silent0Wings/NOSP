@@ -1,0 +1,44 @@
+# arm=fibonacci-uniform
+# budget_pct=30
+# m=36
+# seed=1337
+# pool=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v240_r16_seed1337_fixed.nospds
+# pool_ids=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\30_knn_active_labelling\quick\02_partition\unit_1337_pool_ids.txt
+# k=5
+# ids are MASTER pool ids (viewpointId of C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v240_r16_seed1337_fixed.nospds)
+100
+150
+53
+176
+103
+92
+205
+27
+160
+145
+24
+223
+64
+110
+208
+1
+199
+127
+34
+239
+25
+136
+182
+10
+233
+80
+60
+219
+20
+162
+143
+65
+180
+75
+99
+159

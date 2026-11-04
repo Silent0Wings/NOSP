@@ -1,16 +1,18 @@
-[datagen] mesh C:\Users\silent\Github\NOSP-\external/3d/bunny.obj.txt
+[datagen] orbit spacing (30 directions, relax 50 steps): min NN 32.7402 -> 36.5813 deg, mean NN 35.2455 -> 37.3657 deg, min/mean 0.9289 -> 0.9790
+[datagen] mesh C:\Users\Gica\Github_Clones\NOSP-\external/3d/bunny.obj.txt
 [datagen]   sha256 e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c  triangles 4968  vertices 2503
-[datagen] 16/180 views, 10.0 views/s, ETA 16s, mean headroom 3.6%
-[datagen] 32/180 views, 9.0 views/s, ETA 17s, mean headroom 3.1%
-[datagen] 48/180 views, 8.9 views/s, ETA 15s, mean headroom 2.8%
-[datagen] 64/180 views, 6.8 views/s, ETA 17s, mean headroom 2.6%
-[datagen] 80/180 views, 6.3 views/s, ETA 16s, mean headroom 3.3%
-[datagen] 96/180 views, 6.3 views/s, ETA 13s, mean headroom 3.8%
-[datagen] 112/180 views, 5.7 views/s, ETA 12s, mean headroom 3.9%
-[datagen] 128/180 views, 5.7 views/s, ETA 9s, mean headroom 4.4%
-[datagen] 144/180 views, 5.8 views/s, ETA 6s, mean headroom 4.6%
-[datagen] 160/180 views, 5.4 views/s, ETA 4s, mean headroom 4.5%
-[datagen] 176/180 views, 6.0 views/s, ETA 1s, mean headroom 4.2%
-[datagen] 180/180 views, 5.9 views/s, ETA 0s, mean headroom 4.1%
-[datagen] ok: file=C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v30_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds views=180 skipped=0 records=180 crc32=0xE919A44D elapsed=30732.2 ms
-[datagen] provenance: C:\Users\silent\Github\NOSP-\playground\_cache\datasets\bunny_v30_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds.provenance.json
+[datagen] 16/180 views, 31.4 views/s, ETA 5s, mean headroom 3.6%
+[datagen] 32/180 views, 30.8 views/s, ETA 5s, mean headroom 3.1%
+[datagen] 48/180 views, 31.5 views/s, ETA 4s, mean headroom 2.8%
+[datagen] 64/180 views, 31.9 views/s, ETA 4s, mean headroom 2.6%
+[datagen] 80/180 views, 31.8 views/s, ETA 3s, mean headroom 3.3%
+[datagen] 96/180 views, 31.9 views/s, ETA 3s, mean headroom 3.8%
+[datagen] 112/180 views, 32.1 views/s, ETA 2s, mean headroom 3.9%
+[datagen] 128/180 views, 32.0 views/s, ETA 2s, mean headroom 4.4%
+[datagen] 144/180 views, 32.3 views/s, ETA 1s, mean headroom 4.6%
+[datagen] 160/180 views, 32.7 views/s, ETA 1s, mean headroom 4.5%
+[datagen] 176/180 views, 33.2 views/s, ETA 0s, mean headroom 4.2%
+[datagen] 180/180 views, 33.7 views/s, ETA 0s, mean headroom 4.1%
+[datagen] ok: file=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v30_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds views=180 skipped=0 records=180 crc32=0xE919A44D elapsed=5352.4 ms
+[datagen] provenance: C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v30_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds.provenance.json
+[datagen] config: C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v30_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds.config.json

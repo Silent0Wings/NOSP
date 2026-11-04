@@ -1,0 +1,101 @@
+INFO: Initializing raylib 6.5-dev
+INFO: Platform backend: DESKTOP (GLFW)
+INFO: Supported raylib modules:
+INFO:     > rcore:..... loaded (mandatory)
+INFO:     > rlgl:...... loaded (mandatory)
+INFO:     > rshapes:... loaded (optional)
+INFO:     > rtextures:. loaded (optional)
+INFO:     > rtext:..... loaded (optional)
+INFO:     > rmodels:... loaded (optional)
+INFO:     > raudio:.... loaded (optional)
+INFO: DISPLAY: Device initialized successfully 
+INFO:     > Display size: 2560 x 1440
+INFO:     > Screen size:  1280 x 720
+INFO:     > Render size:  1280 x 720
+INFO:     > Viewport offsets: 0, 0
+INFO: GLAD: OpenGL extensions loaded successfully
+INFO: GL: Supported extensions count: 286
+INFO: GL: OpenGL device information:
+INFO:     > Vendor:   ATI Technologies Inc.
+INFO:     > Renderer: AMD Radeon(TM) Graphics
+INFO:     > Version:  3.3.0 Core Profile Context 26.1.1.251211
+INFO:     > GLSL:     4.60
+INFO: GL: VAO extension detected, VAO functions loaded successfully
+INFO: GL: NPOT textures extension detected, full NPOT textures supported
+INFO: GL: DXT compressed textures supported
+INFO: GL: ETC2/EAC compressed textures supported
+INFO: PLATFORM: DESKTOP (GLFW - Win32): Initialized successfully
+INFO: TEXTURE: [ID 1] Texture loaded successfully (1x1 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Default texture loaded successfully
+INFO: SHADER: [ID 1] Vertex shader compiled successfully
+INFO: SHADER: [ID 2] Fragment shader compiled successfully
+INFO: SHADER: [ID 3] Program shader loaded successfully
+INFO: SHADER: [ID 3] Default shader loaded successfully
+INFO: RLGL: Render batch vertex buffers loaded successfully in RAM (CPU)
+INFO: RLGL: Render batch vertex buffers loaded successfully in VRAM (GPU)
+INFO: RLGL: Default OpenGL state initialized successfully
+INFO: TEXTURE: [ID 2] Texture loaded successfully (128x128 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Default font loaded successfully (224 glyphs)
+INFO: SYSTEM: Working Directory: C:\Users\Gica\Github_Clones\NOSP-
+INFO: TIMER: Target time per frame: 0.000 milliseconds
+INFO: TEXTURE: [ID 3] Texture loaded successfully (1280x720 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 1] Framebuffer object created successfully
+INFO: VAO: [ID 2] Mesh uploaded successfully to VRAM (GPU)
+INFO: FBO: [ID 1] Unloaded framebuffer from VRAM (GPU)
+INFO: TEXTURE: [ID 2] Unloaded texture data from VRAM (GPU)
+INFO: SHADER: [ID 3] Default shader unloaded successfully
+INFO: TEXTURE: [ID 1] Default texture unloaded successfully
+INFO: Window closed successfully
+
+--- BENCHMARK REPORT ---
+config: instances=1000 view-depth=off draw-cap=2000 bench-gpu=timer frames=300 path=orbit fov=45.0 predictor=DominantAxis
+renderer: AMD Radeon(TM) Graphics
+frames: culled + no-cull (Total Frame, Forced Sync and GPU Period include the bench-only no-cull loop, "Draw All")
+per frame: visible 1000.0  drawn 1000.0  (cap bound on 0 of 300 frames)
+Phase        | Mean (ms) | P50 (ms)  | P95 (ms)  | Max (ms)
+-------------|-----------|-----------|-----------|-----------
+Set View     |    0.0124 |    0.0070 |    0.0270 |    0.0468
+Index Query  |    0.0468 |    0.0416 |    0.0708 |    0.1963
+Oracle Query |    0.0209 |    0.0180 |    0.0337 |    0.0773
+Compare      |    0.0132 |    0.0110 |    0.0219 |    0.0724
+Draw Submit  |    0.6308 |    0.5903 |    0.8465 |    1.3676
+Draw All     |    0.6284 |    0.6184 |    0.7876 |    1.0116
+Present      |   15.3409 |   15.3005 |   15.8860 |   18.1711
+Total Frame  |   16.8296 |   16.7726 |   17.2875 |   20.0733
+------------------------
+Total Frame lows (n=300): 1% low 19.1361 ms = 52.3 FPS (mean of worst 3) | 0.1% low n/a (needs >= 1000 frames) | SD 0.3985 ms CV 0.0237
+culling: visible fraction mean 1.000 min 1.000 max 1.000 over 300 frames
+index vs oracle: precision 1.0000 recall 1.0000 (mean per frame)
+draw no-cull vs with-cull: 0.6284 vs 0.6308 ms (speedup 1.00x, same cap)
+estimate (not measured): interactive Total Frame ~ 16.2011 ms (Total Frame 16.8296 - Draw All 0.6284)
+------------------------
+
+--- DIAGNOSTICS (frame-plateau-diagnosis; synthetic/diagnostic runs, not benchmark rows) ---
+flags: swap-interval=unset fullscreen=off phase-finish=off gpu-load=4 frame-histogram=off
+window: FLAG_VSYNC_HINT=clear IsWindowFullscreen=no render=1280x720
+gpu-load: 4 full-screen 1280x720 quads per frame (synthetic work)
+
+--- GPU TIMER REPORT (GL_TIMESTAMP markers, read >= 2 frames late) ---
+gpu: vendor=ATI Technologies Inc. renderer=AMD Radeon(TM) Graphics version=3.3.0 Core Profile Context 26.1.1.251211 timestamp-bits=64
+frames read 360  recorded 300  stalled reads 0  non-monotonic 0
+draws per frame: bunnies 1000.0  no-cull 1000
+frames: culled + no-cull (GPU Period includes the bench-only GPU No-Cull pass)
+Phase        | Mean (ms) | P50 (ms)  | P95 (ms)  | Max (ms)
+-------------|-----------|-----------|-----------|-----------
+GPU Clear    |    0.1343 |    0.1250 |    0.1826 |    0.2228
+GPU Grid     |    0.0309 |    0.0316 |    0.0441 |    0.0550
+GPU Bunnies  |    7.8117 |    7.8059 |    7.8356 |    8.3919
+GPU No-Cull  |    7.8219 |    7.8146 |    7.8528 |    8.0770
+GPU Sub-Vol  |    0.0491 |    0.0491 |    0.0655 |    0.0828
+GPU HUD      |    0.0196 |    0.0193 |    0.0221 |    0.0346
+GPU Baseline |    0.0008 |    0.0007 |    0.0015 |    0.0062
+GPU In-Frame |   15.8675 |   15.8564 |   15.9412 |   16.4755
+GPU Period   |   16.7896 |   16.7148 |   17.1446 |   19.8735
+Poll CPU     |    0.0095 |    0.0078 |    0.0185 |    0.0251
+note: GPU In-Frame is GPU time inside one frame (no present, no idle);
+      GPU Period = t0(n+1) - t0(n) is the number comparable with Total Frame.
+estimate (not measured): interactive GPU frame ~ 8.9677 ms (GPU Period 16.7896 - GPU No-Cull 7.8219)
+------------------------
+INFO: VAO: [ID 2] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM

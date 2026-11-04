@@ -1,0 +1,176 @@
+{
+  "idea": "33_gaussian_splat_view_culling",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "G1 headroom (02_headroom, pre-check): at least one family (scalar or grid) must, averaged over the dataset's views, remove >= 25% of the frustum-surviving splats and >= 25% of the sorted tile keys, else FAIL (exit 4; stages 03-06 do not run). G2/G3 (06_summary, decides): at least one method (pred_scalar or pred_grid), on the held-out views and through the deployed ONNX, must keep >= 99% of views at >= 40 dB with none below 35 dB, reach a mean eta >= 0.70 of the oracle's removed tile keys, remove >= 15% of tile keys relative to b0_frustum, and use fewer tile keys than b1_teleport.",
+  "passed": 0,
+  "total": 2,
+  "key_metrics": {
+    "g1_mean_red_splats_scalar": 0.2819594791666686,
+    "g1_mean_red_keys_scalar": 0.2821677474260354,
+    "g1_mean_red_splats_grid": 0.3856113932291667,
+    "g1_mean_red_keys_grid": 0.37244576428385856,
+    "onnx_parity_max_abs_err": 1.7881393432617188e-07,
+    "pred_scalar_frac_views_40db": 0.9862258953168044,
+    "pred_scalar_min_psnr_db": 37.7082843,
+    "pred_scalar_mean_eta": 0.5244649767804591,
+    "pred_scalar_key_reduction_vs_b0": 0.17182360598748003,
+    "pred_grid_frac_views_40db": 0.9614325068870524,
+    "pred_grid_min_psnr_db": 34.9710705,
+    "pred_grid_mean_eta": 0.5688978138243622,
+    "pred_grid_key_reduction_vs_b0": 0.15382346817734238
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\01_dataset\\splat_dataset.csv",
+  "report": "reports/summary.md",
+  "detail": "at least one method must satisfy frac_views_at_g2_psnr >= 0.99 and min_psnr_db >= 35 and mean_eta >= 0.7 and key_reduction_vs_b0 >= 0.15 and beats_b1_teleport >= 1: 0/2 pass; G1 PASS; 1.7881393432617188e-07 ONNX parity",
+  "finished_utc": "2026-11-04T03:26:58+00:00",
+  "provenance": {
+    "flow_sha256": "581bf76a43e63f93c44bfb0742c56b033593c0529f5bea1059ef6076f281ac54",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/feature_encoder.py": "fad250c4c8098b1d016808645a8828dbaf484234d1613b01eb41d65d744920d9",
+      "tools/training/nosp_train/model1_architecture.py": "e0c4bd9bb84542499f160be494cb41c632be8abaa19805e2e249b740581d991a",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a",
+      "tools/training/train_splat_cutoff.py": "439b94d17854cc70d0095cb644571dc63f570b24ce4ba25fbf48ce5215a2400e"
+    },
+    "git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_splat_datagen.exe",
+        "sha256": "5b24785cb89cfeb582d84805c9b5e43684a47d309deffd7c2559b65006352d4f",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_splat_datagen.exe",
+        "sha256": "5b24785cb89cfeb582d84805c9b5e43684a47d309deffd7c2559b65006352d4f",
+        "stage": "eval"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-04T03:25:33+00:00"
+      },
+      {
+        "name": "headroom",
+        "status": "ran",
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-04T03:25:34+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-04T03:25:50+00:00"
+      },
+      {
+        "name": "export",
+        "status": "ran",
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-04T03:25:50+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-04T03:26:57+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
+        "finished_utc": "2026-11-04T03:26:57+00:00"
+      }
+    ],
+    "gate_spec": {
+      "G1": {
+        "quantifier": "any",
+        "unit": "family",
+        "criteria": [
+          {
+            "metric": "mean_reduction_splats",
+            "op": ">=",
+            "threshold": 0.25
+          },
+          {
+            "metric": "mean_reduction_keys",
+            "op": ">=",
+            "threshold": 0.25
+          }
+        ],
+        "quantifier_phrase": "at least one family",
+        "at_least": null,
+        "required_units": [],
+        "min_units": 2,
+        "baseline": "no cutoff: the frustum-surviving splats and their sorted tile keys",
+        "baseline_nested": false,
+        "model_scored": false,
+        "min_views_full": 256,
+        "min_seeds_full": 3,
+        "notes": "",
+        "describe": "at least one family: mean_reduction_splats >= 0.25 and mean_reduction_keys >= 0.25"
+      },
+      "G23": {
+        "quantifier": "any",
+        "unit": "method",
+        "criteria": [
+          {
+            "metric": "frac_views_at_g2_psnr",
+            "op": ">=",
+            "threshold": 0.99
+          },
+          {
+            "metric": "min_psnr_db",
+            "op": ">=",
+            "threshold": 35.0
+          },
+          {
+            "metric": "mean_eta",
+            "op": ">=",
+            "threshold": 0.7
+          },
+          {
+            "metric": "key_reduction_vs_b0",
+            "op": ">=",
+            "threshold": 0.15
+          },
+          {
+            "metric": "beats_b1_teleport",
+            "op": ">=",
+            "threshold": 1
+          }
+        ],
+        "quantifier_phrase": "at least one method",
+        "at_least": null,
+        "required_units": [],
+        "min_units": 2,
+        "baseline": "b0_frustum (G3 reduction), b1_teleport (G3 comparison), oracle_scalar (eta reference)",
+        "baseline_nested": false,
+        "model_scored": true,
+        "min_views_full": 256,
+        "min_seeds_full": 3,
+        "notes": "",
+        "describe": "at least one method: frac_views_at_g2_psnr >= 0.99 and min_psnr_db >= 35 and mean_eta >= 0.7 and key_reduction_vs_b0 >= 0.15 and beats_b1_teleport >= 1"
+      }
+    },
+    "units": {
+      "views": 512,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\05_eval\\predictions.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\04_export\\splat_cutoff.onnx",
+        "mode": "splat_cutoff_v1",
+        "rows": 363,
+        "model_sha256": "14c5485fe1df7c7d65e0d94ed42b75780eb4c27248719e5f4fb1304ff8f0be0f",
+        "train_dataset_sha256": "90ac60c3d9e6fc62ede22e3afed189728f5656c381cba188d2a2d981884800f3",
+        "eval_dataset_sha256": "90ac60c3d9e6fc62ede22e3afed189728f5656c381cba188d2a2d981884800f3"
+      }
+    ]
+  }
+}

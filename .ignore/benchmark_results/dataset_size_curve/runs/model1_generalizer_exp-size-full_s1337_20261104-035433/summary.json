@@ -1,0 +1,57 @@
+{
+  "status": "complete",
+  "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\dataset_size_curve\\runs\\model1_generalizer_exp-size-full_s1337_20261104-035433",
+  "config_sha256": "3738af58bd559f792bc496d3f67c58c1cc822be7158f04db0a73bc7dfd388a5a",
+  "dataset_manifest": {
+    "path": ".ignore/benchmark_results/m1_dataset_16000.nospds",
+    "resolved_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\benchmark_results\\m1_dataset_16000.nospds",
+    "exists": true,
+    "sha256": "480dbf2d88da0ea1348ed6489a9efa4f9109596f97c7233738b5b76fedcbd53d",
+    "bytes": 10944064,
+    "version": 2,
+    "record_count": 16000,
+    "crc32": "0xA053948A",
+    "provenance": {
+      "present": true,
+      "sha256": "ffd6fb57fec30f1722b28247eda154f4e3219f60e587f4ed7e82e906041f0437",
+      "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+      "scene_geometry_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+      "scene_source": "file",
+      "triangle_count": 4968,
+      "parse_ok": true
+    }
+  },
+  "seed": {
+    "seed": 1337,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "monitor": "val_loss",
+  "early_stopped": true,
+  "epochs_run": 25,
+  "best_epoch": 5,
+  "best_monitor_value": 1.3399102783203125,
+  "ablation": {
+    "exp_id": "EXP-SIZE-FULL",
+    "variation_name": "Full training split of the 16k dataset",
+    "seed": 1337,
+    "train_samples": 12800,
+    "test_metrics": {
+      "loss": 1.3480892705917358,
+      "axis_accuracy": 0.849375,
+      "tie_aware_axis_accuracy": 0.999375,
+      "mode_accuracy": 0.856875,
+      "offset_mae": 0.08194535717368126,
+      "depth_mae": 0.03813897214829922,
+      "depth_labeled": 1600,
+      "expected_cost_ratio": 1.0121990203857423,
+      "oracle_cost_ratio": 1.0109342050552368,
+      "samples": 1600,
+      "cost_ratio_sah": 1.005241265296936,
+      "best_constant_cost_ratio_sah": 1.000186767578125,
+      "regret_vs_best_constant": 0.005054497718810946
+    }
+  }
+}

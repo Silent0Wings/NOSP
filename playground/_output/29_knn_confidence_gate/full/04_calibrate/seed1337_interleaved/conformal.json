@@ -1,0 +1,20 @@
+{
+  "k": 5,
+  "resplits": 200,
+  "seed": 1337,
+  "precision_target": 0.97,
+  "confidence": 0.95,
+  "pool_rows": 900,
+  "resplits_with_acceptance": 0,
+  "resplits_pass": 0,
+  "resplits_no_acceptance": 200,
+  "resplits_infeasible_fit": 200,
+  "fraction_pass_of_accepting": null,
+  "fraction_pass_of_all": 0.0,
+  "median_precision": null,
+  "min_precision": null,
+  "signals": [
+    "signals_calib_k5.csv",
+    "signals_test_k5.csv"
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "pool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+  "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+  "seed": 7,
+  "k": 5,
+  "pool_ids": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\02_partition\\unit_7_pool_ids.txt",
+  "n_pool": 4002,
+  "budgets": [
+    5.0,
+    10.0,
+    20.0,
+    30.0,
+    50.0
+  ],
+  "curve": [
+    {
+      "arm": "random",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.3233333333333333,
+      "serve_nonflat": 0.23148148148148148,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "random",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.38166666666666665,
+      "serve_nonflat": 0.2986111111111111,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "random",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.43166666666666664,
+      "serve_nonflat": 0.3472222222222222,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "random",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.495,
+      "serve_nonflat": 0.41203703703703703,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "random",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.5266666666666666,
+      "serve_nonflat": 0.44907407407407407,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.385,
+      "serve_nonflat": 0.2986111111111111,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.43833333333333335,
+      "serve_nonflat": 0.3402777777777778,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.47333333333333333,
+      "serve_nonflat": 0.37962962962962965,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.52,
+      "serve_nonflat": 0.42592592592592593,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "fibonacci-uniform",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.55,
+      "serve_nonflat": 0.45601851851851855,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.33666666666666667,
+      "serve_nonflat": 0.25462962962962965,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.40166666666666667,
+      "serve_nonflat": 0.30324074074074076,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.49333333333333335,
+      "serve_nonflat": 0.4166666666666667,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.515,
+      "serve_nonflat": 0.4398148148148148,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "farthest-first",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.5533333333333333,
+      "serve_nonflat": 0.4675925925925926,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.3383333333333333,
+      "serve_nonflat": 0.2337962962962963,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.3883333333333333,
+      "serve_nonflat": 0.2824074074074074,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.41833333333333333,
+      "serve_nonflat": 0.3148148148148148,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.43666666666666665,
+      "serve_nonflat": 0.3333333333333333,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-vote",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.525,
+      "serve_nonflat": 0.4305555555555556,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 5.0,
+      "labels": 200,
+      "serve_all": 0.3283333333333333,
+      "serve_nonflat": 0.22453703703703703,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 10.0,
+      "labels": 400,
+      "serve_all": 0.37166666666666665,
+      "serve_nonflat": 0.2708333333333333,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 20.0,
+      "labels": 800,
+      "serve_all": 0.45,
+      "serve_nonflat": 0.35185185185185186,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 30.0,
+      "labels": 1201,
+      "serve_all": 0.475,
+      "serve_nonflat": 0.3773148148148148,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "knn-outcome",
+      "budget_pct": 50.0,
+      "labels": 2001,
+      "serve_all": 0.525,
+      "serve_nonflat": 0.4236111111111111,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    },
+    {
+      "arm": "full-pool",
+      "budget_pct": 100.0,
+      "labels": 4002,
+      "serve_all": 0.605,
+      "serve_nonflat": 0.5277777777777778,
+      "n_test": 600,
+      "n_test_nonflat": 432
+    }
+  ],
+  "oracle_reveals": {
+    "random": {
+      "5": 200,
+      "10": 400,
+      "20": 800,
+      "30": 1201,
+      "50": 2001
+    },
+    "fibonacci-uniform": {
+      "5": 200,
+      "10": 400,
+      "20": 800,
+      "30": 1201,
+      "50": 2001
+    },
+    "farthest-first": 2001,
+    "knn-vote": 2001,
+    "knn-outcome": 2001,
+    "full-pool": 4002
+  }
+}
