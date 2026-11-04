@@ -1,0 +1,20 @@
+# arm=random
+# budget_pct=10
+# m=12
+# seed=1337
+# pool=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v240_r16_seed1337_fixed.nospds
+# pool_ids=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\30_knn_active_labelling\quick\02_partition\unit_1337_pool_ids.txt
+# k=5
+# ids are MASTER pool ids (viewpointId of C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v240_r16_seed1337_fixed.nospds)
+182
+12
+125
+145
+17
+98
+24
+239
+0
+81
+67
+25

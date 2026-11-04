@@ -8,6 +8,12 @@
 #define HAS_ONNXRUNTIME 1
 #else
 #define HAS_ONNXRUNTIME 0
+// The class holds these by unique_ptr, whose destructor needs complete types.
+namespace Ort {
+class Session {};
+class SessionOptions {};
+class MemoryInfo {};
+}
 #endif
 
 #include <algorithm>
@@ -547,8 +553,10 @@ InferenceResult OnnxRuntimeBridge::RunInference(
 
     InferenceResult result;
     result.success = false;
-    
-#if HAS_ONNXRUNTIME
+
+#if !HAS_ONNXRUNTIME
+    (void)inputName; (void)inputData; (void)inputShape; (void)outputNames;
+#else
     if (!initialized_ || !session_) {
         result.errorMessage = "ONNX Runtime session not initialized";
         return result;
@@ -638,8 +646,10 @@ InferenceResult OnnxRuntimeBridge::RunInference(
 
     InferenceResult result;
     result.success = false;
-    
-#if HAS_ONNXRUNTIME
+
+#if !HAS_ONNXRUNTIME
+    (void)inputs; (void)inputShapes; (void)outputNames;
+#else
     if (!initialized_ || !session_) {
         result.errorMessage = "ONNX Runtime session not initialized";
         return result;

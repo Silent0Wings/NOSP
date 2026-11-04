@@ -1,0 +1,15 @@
+{
+  "command": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_knn_prototype.exe paths --model C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\32_onion_knn_prototype_solver\\full\\02_condense\\seed2027_interleaved\\k5_o0\\model.nospknn --dataset C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed2027_shells0.4-1-4.nospds --split C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\32_onion_knn_prototype_solver\\full\\01_dataset\\seed2027_interleaved\\split.csv --thresholds C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\32_onion_knn_prototype_solver\\full\\03_calibrate\\seed2027_interleaved\\thresholds.json --paths slow_orbit,fly_through,subpixel_jitter,fast_flick --hz 60 --duration 10 --rays 32 --seed 1337 --out C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\32_onion_knn_prototype_solver\\full\\05_paths\\seed2027_interleaved\\paths --radius-map C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\32_onion_knn_prototype_solver\\full\\05_paths\\radius_map\\map.nospvrm",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed2027_shells0.4-1-4.nospds",
+  "duration_sec": 10.0,
+  "hz": 60.0,
+  "mesh_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+  "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+  "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\32_onion_knn_prototype_solver\\full\\02_condense\\seed2027_interleaved\\k5_o0\\model.nospknn",
+  "radius_map": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\32_onion_knn_prototype_solver\\full\\05_paths\\radius_map\\map.nospvrm",
+  "rays": 32,
+  "seed": 1337,
+  "subcommand": "paths",
+  "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\32_onion_knn_prototype_solver\\full\\03_calibrate\\seed2027_interleaved\\thresholds.json",
+  "tool": "nosp_knn_prototype"
+}

@@ -1,0 +1,499 @@
+{
+  "fingerprint": "658e8b3142a76b95",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "master": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+        "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+        "master_size": 20010,
+        "overlap": {
+          "test_positions": 600,
+          "master_positions": 20010,
+          "matches": 0
+        }
+      },
+      "seconds": 855.9,
+      "metrics": {},
+      "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+      "finished_utc": "2026-11-03T22:58:03+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "dataset"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+          "sha256": "5d3f964a5f314dda67bec5b026d13f30352235eefb02f441a3ca3fb02bc8c637",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "dataset"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+          "sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "partition": {
+      "outputs": {
+        "units": {
+          "1337/multi": {
+            "pool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+            "pool_ids": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\02_partition\\unit_1337_pool_ids.txt",
+            "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+            "seed": 1337,
+            "shellset": "multi"
+          },
+          "7331/multi": {
+            "pool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+            "pool_ids": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\02_partition\\unit_7331_pool_ids.txt",
+            "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+            "seed": 7331,
+            "shellset": "multi"
+          },
+          "9101/multi": {
+            "pool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+            "pool_ids": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\02_partition\\unit_9101_pool_ids.txt",
+            "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+            "seed": 9101,
+            "shellset": "multi"
+          },
+          "2024/multi": {
+            "pool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+            "pool_ids": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\02_partition\\unit_2024_pool_ids.txt",
+            "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+            "seed": 2024,
+            "shellset": "multi"
+          },
+          "7/multi": {
+            "pool": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
+            "pool_ids": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\02_partition\\unit_7_pool_ids.txt",
+            "test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+            "seed": 7,
+            "shellset": "multi"
+          }
+        },
+        "partition": {
+          "master_size": 20010,
+          "unit_size": 4002,
+          "partition_seed": 20261016,
+          "unit_seeds": [
+            1337,
+            7331,
+            9101,
+            2024,
+            7
+          ],
+          "disjoint": true
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+      "finished_utc": "2026-11-03T22:58:03+00:00",
+      "binaries": []
+    },
+    "acquire": {
+      "outputs": {
+        "acquire_dirs": {
+          "1337/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\03_acquire\\1337_multi",
+          "7331/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\03_acquire\\7331_multi",
+          "9101/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\03_acquire\\9101_multi",
+          "2024/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\03_acquire\\2024_multi",
+          "7/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\03_acquire\\7_multi"
+        }
+      },
+      "seconds": 134.2,
+      "metrics": {},
+      "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+      "finished_utc": "2026-11-03T23:00:17+00:00",
+      "binaries": []
+    },
+    "relabel_check": {
+      "outputs": {
+        "relabel": {
+          "1337/multi": {
+            "subset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\04_relabel_check\\relabel_1337_multi.nospds",
+            "matches": 1201,
+            "ids": 1201,
+            "ms_per_label": 44.379
+          },
+          "7331/multi": {
+            "subset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\04_relabel_check\\relabel_7331_multi.nospds",
+            "matches": 1201,
+            "ids": 1201,
+            "ms_per_label": 43.598
+          },
+          "9101/multi": {
+            "subset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\04_relabel_check\\relabel_9101_multi.nospds",
+            "matches": 1201,
+            "ids": 1201,
+            "ms_per_label": 45.492
+          },
+          "2024/multi": {
+            "subset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\04_relabel_check\\relabel_2024_multi.nospds",
+            "matches": 1201,
+            "ids": 1201,
+            "ms_per_label": 45.883
+          },
+          "7/multi": {
+            "subset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\04_relabel_check\\relabel_7_multi.nospds",
+            "matches": 1201,
+            "ids": 1201,
+            "ms_per_label": 46.084
+          }
+        }
+      },
+      "seconds": 272.8,
+      "metrics": {
+        "mean_ms_per_label": 45.0872
+      },
+      "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+      "finished_utc": "2026-11-03T23:04:50+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_active_label.exe",
+          "sha256": "74057ffc10359c712b35de4198d01084f2507f26a813baaf79bca1ffaf8210ad",
+          "stage": "relabel_check"
+        }
+      ]
+    },
+    "condense": {
+      "outputs": {
+        "condense_dirs": {
+          "1337/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\05_condense\\1337_multi",
+          "7331/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\05_condense\\7331_multi",
+          "9101/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\05_condense\\9101_multi",
+          "2024/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\05_condense\\2024_multi",
+          "7/multi": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\05_condense\\7_multi"
+        }
+      },
+      "seconds": 85.8,
+      "metrics": {},
+      "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+      "finished_utc": "2026-11-03T23:06:16+00:00",
+      "binaries": []
+    },
+    "train_model1_arm": {
+      "outputs": {
+        "onnx_exports": {
+          "knn-outcome": [
+            {
+              "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed1337\\model.onnx",
+              "seed": 1337,
+              "train_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\04_relabel_check\\relabel_1337_multi.nospds"
+            },
+            {
+              "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed2024\\model.onnx",
+              "seed": 2024,
+              "train_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\04_relabel_check\\relabel_1337_multi.nospds"
+            },
+            {
+              "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed7\\model.onnx",
+              "seed": 7,
+              "train_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\04_relabel_check\\relabel_1337_multi.nospds"
+            }
+          ],
+          "random": [
+            {
+              "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed1337\\model.onnx",
+              "seed": 1337,
+              "train_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_30_1337_multi.nospds"
+            },
+            {
+              "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed2024\\model.onnx",
+              "seed": 2024,
+              "train_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_30_1337_multi.nospds"
+            },
+            {
+              "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed7\\model.onnx",
+              "seed": 7,
+              "train_dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_30_1337_multi.nospds"
+            }
+          ]
+        },
+        "model1_test": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+        "test_labels": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v200_r64_seed4242_shells0.4-1-4.nospds",
+        "model1_unit": "1337/multi"
+      },
+      "seconds": 81.7,
+      "metrics": {},
+      "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+      "finished_utc": "2026-11-03T23:07:37+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_active_label.exe",
+          "sha256": "74057ffc10359c712b35de4198d01084f2507f26a813baaf79bca1ffaf8210ad",
+          "stage": "train_model1_arm"
+        }
+      ]
+    },
+    "predict": {
+      "outputs": {
+        "predictions": {
+          "knn-outcome": {
+            "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed1337.csv",
+            "2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed2024.csv",
+            "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed7.csv"
+          },
+          "random": {
+            "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed1337.csv",
+            "2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed2024.csv",
+            "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed7.csv"
+          }
+        },
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed1337\\model.onnx",
+            "mode": "root",
+            "rows": 600,
+            "model_sha256": "1bce96bcf754ea117b05450bdc0c5eff07366e9b603e75b5e798b3c626fc0402",
+            "train_dataset_sha256": "7d8e246d8a88139ab7f8caa435ed713483932081cbccfdafe1c8f5aa2bc8e6a9",
+            "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed2024.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed2024\\model.onnx",
+            "mode": "root",
+            "rows": 600,
+            "model_sha256": "b305b03a88b8b33d6a06d95b7a6d967ff7bccc60c7b1f8613690171fa443b2dd",
+            "train_dataset_sha256": "7d8e246d8a88139ab7f8caa435ed713483932081cbccfdafe1c8f5aa2bc8e6a9",
+            "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_knn-outcome_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\knn-outcome_seed7\\model.onnx",
+            "mode": "root",
+            "rows": 600,
+            "model_sha256": "f42fc4701bc661a5eacaeb01c356b933dac4454592a983b237d510731191e0d9",
+            "train_dataset_sha256": "7d8e246d8a88139ab7f8caa435ed713483932081cbccfdafe1c8f5aa2bc8e6a9",
+            "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed1337\\model.onnx",
+            "mode": "root",
+            "rows": 600,
+            "model_sha256": "fc48f8313456dc64ca7764a662fb9dd6581199e2c3f5f27eadb4a51e13d48682",
+            "train_dataset_sha256": "ea4b9239814bbc197b8a1e254b8e6b28c5e02e0e89f9bd06bb81528b4c423a25",
+            "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed2024.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed2024\\model.onnx",
+            "mode": "root",
+            "rows": 600,
+            "model_sha256": "878e9e50426b19b9f74fdd7a28d0c661efb730875cada672b524bfb7371eeb2a",
+            "train_dataset_sha256": "ea4b9239814bbc197b8a1e254b8e6b28c5e02e0e89f9bd06bb81528b4c423a25",
+            "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\07_predict\\pred_random_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\06_train_model1_arm\\random_seed7\\model.onnx",
+            "mode": "root",
+            "rows": 600,
+            "model_sha256": "23bf3ddf0bc3e5129e97f45d5c86f682db611e7799d2060f8cb87c40d7e536b6",
+            "train_dataset_sha256": "ea4b9239814bbc197b8a1e254b8e6b28c5e02e0e89f9bd06bb81528b4c423a25",
+            "eval_dataset_sha256": "ffe466b784d493ee7e84fe7308920b5141723f20baf78a9b479d5913ea882b7b"
+          }
+        ]
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+      "finished_utc": "2026-11-03T23:07:37+00:00",
+      "binaries": []
+    },
+    "model1_eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "mode": "root",
+            "views": 600,
+            "meanEta": -3.53469168,
+            "medianEta": -0.440072581,
+            "p10Eta": -5.13918934,
+            "etaPooled": -0.453834646,
+            "costRatio": 1.00885133,
+            "oracleCostRatio": 0.980496583,
+            "regressionCount": 423,
+            "degenerateCount": 0,
+            "sahParityMaxRelErr": 0,
+            "populationB": {
+              "views": 322,
+              "meanEta": -0.340145016,
+              "minHeadroomPct": 1
+            },
+            "gatePassed": false,
+            "requiredEta": 0.850000024,
+            "unit": "knn-outcome/1337",
+            "split": "knn-outcome",
+            "seed": 1337,
+            "views_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\08_model1_eval\\seed1337_knn-outcome_views.csv"
+          },
+          {
+            "mode": "root",
+            "views": 600,
+            "meanEta": -3.39923954,
+            "medianEta": -0.342251226,
+            "p10Eta": -5.66520014,
+            "etaPooled": -0.450591927,
+            "costRatio": 1.00878808,
+            "oracleCostRatio": 0.980496583,
+            "regressionCount": 411,
+            "degenerateCount": 0,
+            "sahParityMaxRelErr": 0,
+            "populationB": {
+              "views": 322,
+              "meanEta": -0.298811961,
+              "minHeadroomPct": 1
+            },
+            "gatePassed": false,
+            "requiredEta": 0.850000024,
+            "unit": "knn-outcome/2024",
+            "split": "knn-outcome",
+            "seed": 2024,
+            "views_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\08_model1_eval\\seed2024_knn-outcome_views.csv"
+          },
+          {
+            "mode": "root",
+            "views": 600,
+            "meanEta": -3.26170485,
+            "medianEta": -0.272906303,
+            "p10Eta": -5.22323298,
+            "etaPooled": -0.377184608,
+            "costRatio": 1.00735639,
+            "oracleCostRatio": 0.980496583,
+            "regressionCount": 419,
+            "degenerateCount": 0,
+            "sahParityMaxRelErr": 0,
+            "populationB": {
+              "views": 322,
+              "meanEta": -0.274511332,
+              "minHeadroomPct": 1
+            },
+            "gatePassed": false,
+            "requiredEta": 0.850000024,
+            "unit": "knn-outcome/7",
+            "split": "knn-outcome",
+            "seed": 7,
+            "views_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\08_model1_eval\\seed7_knn-outcome_views.csv"
+          },
+          {
+            "mode": "root",
+            "views": 600,
+            "meanEta": -3.55686112,
+            "medianEta": -0.272097155,
+            "p10Eta": -5.31347237,
+            "etaPooled": -0.489809041,
+            "costRatio": 1.00955295,
+            "oracleCostRatio": 0.980496583,
+            "regressionCount": 418,
+            "degenerateCount": 0,
+            "sahParityMaxRelErr": 0,
+            "populationB": {
+              "views": 322,
+              "meanEta": -0.249587875,
+              "minHeadroomPct": 1
+            },
+            "gatePassed": false,
+            "requiredEta": 0.850000024,
+            "unit": "random/1337",
+            "split": "random",
+            "seed": 1337,
+            "views_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\08_model1_eval\\seed1337_random_views.csv"
+          },
+          {
+            "mode": "root",
+            "views": 600,
+            "meanEta": -3.5712331,
+            "medianEta": -0.270381749,
+            "p10Eta": -6.05560098,
+            "etaPooled": -0.446861795,
+            "costRatio": 1.00871533,
+            "oracleCostRatio": 0.980496583,
+            "regressionCount": 406,
+            "degenerateCount": 0,
+            "sahParityMaxRelErr": 0,
+            "populationB": {
+              "views": 322,
+              "meanEta": -0.18715853,
+              "minHeadroomPct": 1
+            },
+            "gatePassed": false,
+            "requiredEta": 0.850000024,
+            "unit": "random/2024",
+            "split": "random",
+            "seed": 2024,
+            "views_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\08_model1_eval\\seed2024_random_views.csv"
+          },
+          {
+            "mode": "root",
+            "views": 600,
+            "meanEta": -2.87640519,
+            "medianEta": -0.414321929,
+            "p10Eta": -5.78793263,
+            "etaPooled": -0.587438603,
+            "costRatio": 1.01145706,
+            "oracleCostRatio": 0.980496583,
+            "regressionCount": 433,
+            "degenerateCount": 0,
+            "sahParityMaxRelErr": 0,
+            "populationB": {
+              "views": 322,
+              "meanEta": -0.367961236,
+              "minHeadroomPct": 1
+            },
+            "gatePassed": false,
+            "requiredEta": 0.850000024,
+            "unit": "random/7",
+            "split": "random",
+            "seed": 7,
+            "views_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\30_knn_active_labelling\\full\\08_model1_eval\\seed7_random_views.csv"
+          }
+        ]
+      },
+      "seconds": 19.7,
+      "metrics": {},
+      "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+      "finished_utc": "2026-11-03T23:07:57+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "model1_eval"
+        }
+      ]
+    },
+    "gate": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 5,
+          "report": "09_gate/active_labelling_summary.md",
+          "detail": "at least 4 pool subset must satisfy gap_to_full_pp <= 2 and lead_over_fib_pp >= 5: 0/5 pass"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "mean_gap_to_full_pp": 13.657407407407407,
+        "mean_lead_over_fib_pp": -5.185185185185185,
+        "mean_kept_frac": 0.4824879442044174
+      },
+      "code_sha256": "69256adf53aad9666ec38350ec81b8c62e57a46f25b42ca806f62cd38d98be60",
+      "finished_utc": "2026-11-03T23:07:57+00:00",
+      "binaries": []
+    }
+  }
+}

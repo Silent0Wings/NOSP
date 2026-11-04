@@ -1,0 +1,146 @@
+{
+  "fingerprint": "7b7c8f6f2147c53f",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
+        "datasets": [
+          {
+            "seed": 1337,
+            "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds"
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "64ac5a6901a993eab447a4779cb841783f397ab148239737167149825bbf7f5a",
+      "finished_utc": "2026-11-03T21:24:29+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_fixed.nospds",
+          "sha256": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "offline_window": {
+      "outputs": {
+        "offline_window_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\28_knn_warm_start_split_search\\quick\\02_offline_window\\offline_window.md"
+      },
+      "seconds": 0.5,
+      "metrics": {},
+      "code_sha256": "64ac5a6901a993eab447a4779cb841783f397ab148239737167149825bbf7f5a",
+      "finished_utc": "2026-11-03T21:24:30+00:00",
+      "binaries": []
+    },
+    "freeze_w": {
+      "outputs": {
+        "frozen_w": 10,
+        "frozen_reached": true,
+        "freeze_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\28_knn_warm_start_split_search\\quick\\03_freeze_w\\freeze_w.json"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "frozen_w": 10.0
+      },
+      "code_sha256": "64ac5a6901a993eab447a4779cb841783f397ab148239737167149825bbf7f5a",
+      "finished_utc": "2026-11-03T21:24:30+00:00",
+      "binaries": []
+    },
+    "masked_cpp": {
+      "outputs": {
+        "window_metrics": {
+          "1337/interleaved": {
+            "rows": 100,
+            "arms": [
+              "window"
+            ],
+            "mean_evaluated": 31.11,
+            "mean_evaluated_frac": 0.20333333333333334,
+            "n_nonflat": 52,
+            "pass_nonflat_frac": 0.9423076923076923,
+            "pass_all_frac": 0.97,
+            "p50_masked_us": 65258.7,
+            "p95_masked_us": 116133.0,
+            "p50_full_us": 297200.9,
+            "p95_full_us": 345036.0,
+            "speedup_p50": 4.55419583902223,
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\28_knn_warm_start_split_search\\quick\\04_masked_cpp\\1337_interleaved_window.csv"
+          }
+        },
+        "window_units": [
+          "1337/interleaved"
+        ]
+      },
+      "seconds": 150.5,
+      "metrics": {},
+      "code_sha256": "64ac5a6901a993eab447a4779cb841783f397ab148239737167149825bbf7f5a",
+      "finished_utc": "2026-11-03T21:27:00+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_warm_start.exe",
+          "sha256": "057f07329006576e99f0bad43a7e845c0fbf575bb745fc2cd516d04f08aa3eca",
+          "stage": "masked_cpp"
+        }
+      ]
+    },
+    "baselines": {
+      "outputs": {
+        "baseline_metrics": {
+          "1337/interleaved": {
+            "budget_m": 31,
+            "global_top": {
+              "rows": 100,
+              "arms": [
+                "global_top"
+              ],
+              "mean_evaluated": 31.0,
+              "mean_evaluated_frac": 0.20261437908496732,
+              "n_nonflat": 52,
+              "pass_nonflat_frac": 0.9807692307692307,
+              "pass_all_frac": 0.99,
+              "p50_masked_us": 77306.4,
+              "p95_masked_us": 84298.2,
+              "p50_full_us": 0.0,
+              "p95_full_us": 0.0,
+              "speedup_p50": 0.0,
+              "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\28_knn_warm_start_split_search\\quick\\05_baselines\\1337_interleaved_global_top.csv"
+            },
+            "stride": {
+              "rows": 100,
+              "arms": [
+                "stride"
+              ],
+              "mean_evaluated": 31.0,
+              "mean_evaluated_frac": 0.20261437908496732,
+              "n_nonflat": 52,
+              "pass_nonflat_frac": 0.17307692307692307,
+              "pass_all_frac": 0.27,
+              "p50_masked_us": 62568.6,
+              "p95_masked_us": 67136.7,
+              "p50_full_us": 0.0,
+              "p95_full_us": 0.0,
+              "speedup_p50": 0.0,
+              "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\28_knn_warm_start_split_search\\quick\\05_baselines\\1337_interleaved_stride.csv"
+            }
+          }
+        }
+      },
+      "seconds": 14.3,
+      "metrics": {},
+      "code_sha256": "64ac5a6901a993eab447a4779cb841783f397ab148239737167149825bbf7f5a",
+      "finished_utc": "2026-11-03T21:27:15+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_knn_warm_start.exe",
+          "sha256": "057f07329006576e99f0bad43a7e845c0fbf575bb745fc2cd516d04f08aa3eca",
+          "stage": "baselines"
+        }
+      ]
+    }
+  }
+}

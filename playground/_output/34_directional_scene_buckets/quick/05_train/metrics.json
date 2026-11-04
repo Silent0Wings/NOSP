@@ -1,0 +1,12 @@
+{
+  "train_rows": 36,
+  "heldout_rows": 0,
+  "train_sha256": "ce72120ef249877e5a9fb921f8ee3d42bcf5d9b03eaabff90c7b63199662b36c",
+  "seeds": {
+    "0": {
+      "weights_sha256": "fcd1137e2d645b512cb533e0edca798df8c1ae9f2680e9412d6698481cb1e9ef",
+      "train_tie_acc": 0.3333333333333333
+    }
+  },
+  "predictions_sha256": "378f40f1ca17766f7835501d4645d731d9e591ce4b6d91428cdd45727119d2f8"
+}

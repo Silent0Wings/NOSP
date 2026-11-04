@@ -208,16 +208,11 @@ def gate1_metrics(kind: str, doc: Dict[str, Any]) -> Dict[str, float]:
         out[f"{stem}_gain_vs_best_single_pct"] = round(100.0 * float(cell["gain_vs_best_single"]), 4)
         out[f"{stem}_gain_vs_whole_path_pct"] = round(100.0 * float(cell["gain_vs_whole_path"]), 4)
     for regime_name, skipped_value in (doc.get("skipped_runs") or {}).items():
-        regime = GATE1_REGIME_SHORT.get(regime_name)
-        if regime is None:
-            raise fc.StepFailed(f"gate1.json: unknown skipped_runs regime {regime_name!r}")
-        base = f"gate1_{kind}_skipped_runs_{regime}"
-        if isinstance(skipped_value, dict):
-            for field, value in skipped_value.items():
-                if isinstance(value, (int, float)) and not isinstance(value, bool):
-                    out[f"{base}_{field}"] = float(value)
-        else:
-            out[base] = float(skipped_value)
+        # The tool reports all five regimes, per dataset path. One total per regime: a path
+        # in a metric key would differ between machines.
+        regime = GATE1_REGIME_SHORT.get(regime_name, regime_name)
+        total = sum(skipped_value.values()) if isinstance(skipped_value, dict) else skipped_value
+        out[f"gate1_{kind}_skipped_runs_{regime}"] = float(total)
     return out
 
 

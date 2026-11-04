@@ -1,0 +1,28 @@
+{
+  "fingerprint": "c5a4b42941d4c59c",
+  "stages": {
+    "labels": {
+      "outputs": {
+        "label_dirs": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\full\\01_labels\\bunny",
+          "dragon_res4": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\full\\01_labels\\dragon_res4"
+        },
+        "labels_cluster": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\full\\01_labels\\bunny\\labels_cluster.nospvis",
+          "dragon_res4": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\27_svm_curved_occlusion_split\\full\\01_labels\\dragon_res4\\labels_cluster.nospvis"
+        }
+      },
+      "seconds": 3.6,
+      "metrics": {},
+      "code_sha256": "e24c1004f0aa4e8ba5d1eb2ed919db1fafe40dcac9acc6b657fd3e661ddcda64",
+      "finished_utc": "2026-11-04T05:04:02+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_svm_surface.exe",
+          "sha256": "91e35d343af0a053a2ce456d55bbf9ae2c1b113023a3dc6453a738a4e6357152",
+          "stage": "labels"
+        }
+      ]
+    }
+  }
+}

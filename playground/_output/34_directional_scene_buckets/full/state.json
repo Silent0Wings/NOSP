@@ -1,0 +1,51 @@
+{
+  "fingerprint": "e4460cbbe96ba30b",
+  "stages": {
+    "build_check": {
+      "outputs": {
+        "collect_exe": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\dsb_collect.exe",
+        "bench_exe": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\dsb_bench.exe"
+      },
+      "seconds": 1.7,
+      "metrics": {},
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-03T23:41:49+00:00",
+      "binaries": []
+    },
+    "collect_train_variants": {
+      "outputs": {
+        "train_dsb": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\full\\02_collect_train_variants\\train.nospdsb",
+        "variants_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\full\\02_collect_train_variants\\variants.json",
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\full\\02_collect_train_variants\\train.nospdsb"
+      },
+      "seconds": 8071.0,
+      "metrics": {},
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-04T01:56:20+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/dsb_collect.exe",
+          "sha256": "a3603148a8ec5be25c4b045b3f72b727f0b548bd85dec351de4ed216a2933aaf",
+          "stage": "collect_train_variants"
+        }
+      ]
+    },
+    "collect_benchmark": {
+      "outputs": {
+        "benchmark_dsb": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\full\\03_collect_benchmark\\benchmark.nospdsb",
+        "heldout_dsb": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\full\\03_collect_benchmark\\heldout.nospdsb"
+      },
+      "seconds": 1779.8,
+      "metrics": {},
+      "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+      "finished_utc": "2026-11-04T02:26:00+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/dsb_collect.exe",
+          "sha256": "a3603148a8ec5be25c4b045b3f72b727f0b548bd85dec351de4ed216a2933aaf",
+          "stage": "collect_benchmark"
+        }
+      ]
+    }
+  }
+}
