@@ -1877,7 +1877,7 @@ nosp_add_example(nosp_partition_gizmo_demo
         src/render/PartitionGizmoDemo.cpp
         src/render/PartitionGizmoVisualizer.cpp
 )
-if(BUILD_TESTING)
+if(NOSP_BUILD_TESTS)
     # The fixture's nearest predicted viewpoint to the demo's default camera is view 12.
     add_test(NAME partition_gizmo_demo_samples
         COMMAND nosp_partition_gizmo_demo --smoke 5
@@ -2071,7 +2071,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/InstancedRendererDemo.cpp")
     )
 endif()
 
-if(BUILD_TESTING AND TARGET nosp_viewpoint_radar_demo)
+if(NOSP_BUILD_TESTS AND TARGET nosp_viewpoint_radar_demo)
     add_test(NAME viewpoint_radar_demo_cap
         COMMAND nosp_viewpoint_radar_demo --smoke 5 --pitch 1.3)
     set_tests_properties(viewpoint_radar_demo_cap PROPERTIES
@@ -2653,6 +2653,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
         COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/test_plot_path_tree.py")
     set_tests_properties(plot_path_tree_smoke PROPERTIES TIMEOUT 120)
+    add_test(NAME tune_recursive_predictor_selection
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/test_tune_recursive_predictor.py")
+    set_tests_properties(tune_recursive_predictor_selection PROPERTIES TIMEOUT 120)
 endif()
 
 # side_budget mode (SideBudgetEvaluator + SidedSplitBuilder + HierarchicalLabeler) is

@@ -15,7 +15,7 @@
   "dataset": null,
   "report": "03_report/structure_selection_bunny.md",
   "detail": "at least 7 applicable entrant must satisfy ok >= 1 (required: report): 9/11 pass; view-dependence index 0.4962 (finding, not gated)",
-  "finished_utc": "2026-11-04T04:58:26+00:00",
+  "finished_utc": "2026-11-05T01:53:21+00:00",
   "provenance": {
     "flow_sha256": "e872db9a54940079218e818c124b71ccf8d3337446b50f02c9ec35e26384c36d",
     "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
@@ -23,7 +23,7 @@
       "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
     "git_dirty": true,
     "binaries": [
       {
@@ -33,7 +33,7 @@
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
         "stage": "select"
       }
     ],
@@ -48,19 +48,19 @@
         "name": "select",
         "status": "ran",
         "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-        "finished_utc": "2026-11-04T04:58:26+00:00"
+        "finished_utc": "2026-11-05T01:53:21+00:00"
       },
       {
         "name": "report",
         "status": "ran",
         "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-        "finished_utc": "2026-11-04T04:58:26+00:00"
+        "finished_utc": "2026-11-05T01:53:21+00:00"
       },
       {
         "name": "gate",
         "status": "ran",
         "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-        "finished_utc": "2026-11-04T04:58:26+00:00"
+        "finished_utc": "2026-11-05T01:53:21+00:00"
       }
     ],
     "gate_spec": {

@@ -95,7 +95,7 @@
               "ratio_vs_global_best": 0.9949676001447948
             }
           },
-          "latency_us": 19.450000024789915,
+          "latency_us": 20.599999970727367,
           "onnx_bytes": 20187
         },
         "regret": {
@@ -163,7 +163,7 @@
               "ratio_vs_global_best": 0.9977424547632963
             }
           },
-          "latency_us": 20.899999981338624,
+          "latency_us": 21.500000002561137,
           "onnx_bytes": 20187
         }
       },
@@ -233,7 +233,7 @@
               "ratio_vs_global_best": 0.9946950486767636
             }
           },
-          "latency_us": 16.099999982088775,
+          "latency_us": 16.100000010510485,
           "onnx_bytes": 20187
         },
         "regret": {
@@ -301,7 +301,7 @@
               "ratio_vs_global_best": 0.9977153072755682
             }
           },
-          "latency_us": 15.300000029583316,
+          "latency_us": 15.24999998991916,
           "onnx_bytes": 20187
         }
       },
@@ -371,7 +371,7 @@
               "ratio_vs_global_best": 0.9948603031920035
             }
           },
-          "latency_us": 14.99999999055035,
+          "latency_us": 15.399999995224789,
           "onnx_bytes": 20187
         },
         "regret": {
@@ -439,7 +439,7 @@
               "ratio_vs_global_best": 0.9978372551981471
             }
           },
-          "latency_us": 15.50000001770968,
+          "latency_us": 15.399999995224789,
           "onnx_bytes": 20187
         }
       }
@@ -511,7 +511,7 @@
               "ratio_vs_global_best": 0.9931187065039871
             }
           },
-          "latency_us": 18.09999997703926,
+          "latency_us": 14.799999974002276,
           "onnx_bytes": 20187
         },
         "regret": {
@@ -579,7 +579,7 @@
               "ratio_vs_global_best": 0.9954153301160347
             }
           },
-          "latency_us": 15.450000006467235,
+          "latency_us": 15.850000011141674,
           "onnx_bytes": 20187
         }
       },
@@ -649,7 +649,7 @@
               "ratio_vs_global_best": 0.9936717031987099
             }
           },
-          "latency_us": 14.599999985875911,
+          "latency_us": 31.40000001167209,
           "onnx_bytes": 20187
         },
         "regret": {
@@ -717,7 +717,7 @@
               "ratio_vs_global_best": 0.9954347736581557
             }
           },
-          "latency_us": 15.299999972739897,
+          "latency_us": 23.049999981594738,
           "onnx_bytes": 20187
         }
       },
@@ -787,7 +787,7 @@
               "ratio_vs_global_best": 0.9935676231431595
             }
           },
-          "latency_us": 16.14999999333122,
+          "latency_us": 15.800000028320937,
           "onnx_bytes": 20187
         },
         "regret": {
@@ -855,7 +855,7 @@
               "ratio_vs_global_best": 0.9954685138937023
             }
           },
-          "latency_us": 14.99999996212864,
+          "latency_us": 20.500000005085894,
           "onnx_bytes": 20187
         }
       }

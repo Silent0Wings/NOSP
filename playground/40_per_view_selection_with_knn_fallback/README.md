@@ -4,20 +4,29 @@
 
 **Abstract:** Idea 46's per-view structure selector, gated by idea 29's confidence signals. When confidence is low, the choice falls back to a vote from the nearest measured views on the same mesh, then to the global best structure. Thresholds are calibrated on a separate fold, and held-out views score the final choice using measured costs. Logging how often the fallback fires makes the failure rate itself measurable.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0
+
+Decided by `GateSpec`: **every** `seed x split`, minimum 6 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_global_best` | `<= 0.985` |
+| `ratio_vs_selector` | `<= 1` |
+
+Baseline: global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0. Pre-check: None: idea 46's result decides whether this is worth running.
 
 - **Folder:** [`playground/40_per_view_selection_with_knn_fallback/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_per_view_selection_with_knn_fallback.md`](../../.ignore/implementation/plan_per_view_selection_with_knn_fallback.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `per-view-selection-with-knn-fallback` in `.ignore/todo/todo.md`
 

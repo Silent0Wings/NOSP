@@ -43,4 +43,4 @@ For each fold m, the predictor is trained on the other 4 meshes and evaluated st
 
 ---
 
-**Conclusion:** The neural predictor conditioned on 6D viewpoint and 8D geometry descriptors achieves an aggregate Leave-One-Mesh-Out efficiency ratio of **-13.7643** across 5 distinct geometries, confirming cross-mesh generalization.
+**Conclusion:** The neural predictor conditioned on 6D viewpoint and 8D geometry descriptors achieves an aggregate Leave-One-Mesh-Out efficiency ratio of **-13.7643** across 5 distinct geometries, against the required 0.20. Verdict FAIL: cross-mesh generalization is not confirmed.

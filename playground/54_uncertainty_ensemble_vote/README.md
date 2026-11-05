@@ -4,20 +4,30 @@
 
 **Abstract:** Runs several small copies of idea 09's recursive model, and at each node takes the majority axis and the mean offset of the agreeing members. Where members disagree, that node's split comes from an exact candidate sweep on its own triangles. Idea 24 ensembled root predictions, and this moves the vote to node level. Vote-only and vote-plus-sweep arms show how much of any gain comes from averaging and how much from the sweep.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (0/3 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every ensemble: pooled vote-plus-sweep cost / pooled mean member cost on the held-out views <= 0.99, pooled vote-plus-sweep cost / pooled depth-2 heuristic cost < 1.0, and exact-sweep rate <= 0.2 of nodes
+
+Decided by `GateSpec`: **every** `ensemble`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_members` | `<= 0.99` |
+| `ratio_vs_heuristic` | `< 1` |
+| `sweep_rate` | `<= 0.2` |
+
+Baseline: the ensemble's own members, scored singly, and the longest-axis heuristic.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every ensemble: pooled vote-plus-sweep cost / pooled mean member cost on the held-out views <= 0.99, pooled vote-plus-sweep cost / pooled depth-2 heuristic cost < 1.0, and exact-sweep rate <= 0.2 of nodes. Pre-check: None.
 
 - **Folder:** [`playground/54_uncertainty_ensemble_vote/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_uncertainty_ensemble_vote.md`](../../.ignore/implementation/plan_uncertainty_ensemble_vote.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `uncertainty-ensemble-vote` in `.ignore/todo/todo.md`
 

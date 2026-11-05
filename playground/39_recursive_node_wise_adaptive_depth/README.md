@@ -4,20 +4,28 @@
 
 **Abstract:** Adds a learned stop criterion to idea 09's recursive predictor. Each node predicts whether to split further or stop, given its remaining node budget, so depth can differ across the tree and across views. The comparison holds total node count equal to fixed-depth idea 09, and whole trees are traced on held-out views. It covers what idea 07 set out to probe, through a predictor instead of a sweep.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed: pooled adaptive-depth cost / pooled fixed-depth cost at equal total node count on the held-out views <= 0.98
+
+Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_fixed_depth` | `<= 0.98` |
+
+Baseline: fixed-depth recursive model at the same node cap.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled adaptive-depth cost / pooled fixed-depth cost at equal total node count on the held-out views <= 0.98. Pre-check: Oracle stop policy gain >= 2 % at a node cap of 15.
 
 - **Folder:** [`playground/39_recursive_node_wise_adaptive_depth/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_recursive_node_wise_adaptive_depth.md`](../../.ignore/implementation/plan_recursive_node_wise_adaptive_depth.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `recursive-node-wise-adaptive-depth` in `.ignore/todo/todo.md`
 

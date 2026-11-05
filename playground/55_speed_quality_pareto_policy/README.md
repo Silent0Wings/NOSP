@@ -4,20 +4,28 @@
 
 **Abstract:** Measures build time and traversal cost for each structure and keeps, per view, the structures that are not beaten on both. A runtime budget then picks one from that set. The build cost is amortized over how many frames a structure stays in use, since a structure built once costs far less per frame. The gate still reaches one decision: at each declared budget, the policy must beat the best single structure that fits it.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (0/3 units, full run 2026-11-05).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every budget: pooled policy time / pooled time of the best single structure within that budget on the held-out views <= 0.985
+
+Decided by `GateSpec`: **every** `budget`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_best_single` | `<= 0.985` |
+
+Baseline: the single structure that fits each budget with the lowest measured time on the same held-out views.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every budget: pooled policy time / pooled time of the best single structure within that budget on the held-out views <= 0.985. Pre-check: If the front has one point on more than 95 % of views at every residency, the flow ends FAIL "nothing to learn".
 
 - **Folder:** [`playground/55_speed_quality_pareto_policy/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_speed_quality_pareto_policy.md`](../../.ignore/implementation/plan_speed_quality_pareto_policy.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `speed-quality-pareto-policy` in `.ignore/todo/todo.md`
 

@@ -4,20 +4,29 @@
 
 **Abstract:** Conditions idea 09's recursive node model on a small mesh descriptor and tests it on meshes it never saw. Idea 17 already tried descriptor conditioning on a root predictor and failed, so this idea asks a narrower question: does it help a model that already sees each node's local geometry? It is scored by comparing against the same model with no descriptor, under idea 50's leave-one-mesh-out protocol.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (0/5 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every held-out mesh: pooled conditioned-model cost / pooled depth-2 heuristic cost < 1.0, and pooled over all folds conditioned-model cost / no-descriptor cost <= 0.99
+
+Decided by `GateSpec`: **every** `held-out mesh`, minimum 5 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_heuristic` | `< 1` |
+| `ratio_vs_no_descriptor` | `<= 0.99` |
+
+Baseline: the same recursive model with no descriptor, on the same folds.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every held-out mesh: pooled conditioned-model cost / pooled depth-2 heuristic cost < 1.0, and pooled over all folds conditioned-model cost / no-descriptor cost <= 0.99. Pre-check: None: idea 50's result is the control.
 
 - **Folder:** [`playground/49_mesh_embedding_conditioning/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_mesh_embedding_conditioning.md`](../../.ignore/implementation/plan_mesh_embedding_conditioning.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `mesh-embedding-conditioning` in `.ignore/todo/todo.md`
 

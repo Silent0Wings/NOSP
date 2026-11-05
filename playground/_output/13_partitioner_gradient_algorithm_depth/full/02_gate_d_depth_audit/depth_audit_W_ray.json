@@ -1,0 +1,19 @@
+{
+  "name": "whole-view_both",
+  "workload": "W_ray",
+  "valid": true,
+  "verdict": "fixed rungs suffice",
+  "depth_worth_learning": false,
+  "levels_reaching_threshold": 0,
+  "best_fixed_pair_slot": 5,
+  "entrants": [{"id": 0, "name": "bruteforce", "best_fixed_rung": 0}, {"id": 3, "name": "flatbvh-sah", "best_fixed_rung": 4}, {"id": 8, "name": "pca-oriented", "best_fixed_rung": 4}],
+  "rows": [
+    {"level": 0, "cells": 1024, "cost_a": 170346730.000000, "cost_b": 170346730.000000, "cost_c": 170346730.000000, "cost_d": 170346730.000000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 1, "cells": 1024, "cost_a": 117478886.000000, "cost_b": 117478886.000000, "cost_c": 117478886.000000, "cost_d": 117478886.000000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 2, "cells": 1024, "cost_a": 42906198.800000, "cost_b": 42906198.800000, "cost_c": 42906198.800000, "cost_d": 42906198.800000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 3, "cells": 1024, "cost_a": 13472287.200000, "cost_b": 13472287.200000, "cost_c": 13472287.200000, "cost_d": 13472287.200000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 4, "cells": 1024, "cost_a": 6478250.400000, "cost_b": 6478250.400000, "cost_c": 6478250.400000, "cost_d": 6478250.400000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 5, "cells": 1024, "cost_a": 4769262.000000, "cost_b": 4769332.000000, "cost_c": 4769332.000000, "cost_d": 4769332.000000, "gain_depth_pct": 0.001468, "gain_phase1_pct": 0.001468, "spread": [0.000000, 0.030273, 0.000000]},
+    {"level": -1, "cells": 6144, "cost_a": 355451614.400000, "cost_b": 355451684.400000, "cost_c": 355451684.400000, "cost_d": 355451684.400000, "gain_depth_pct": 0.000020, "gain_phase1_pct": 0.000020, "spread": [0.000000, 0.005046, 0.000000]}
+  ]
+}

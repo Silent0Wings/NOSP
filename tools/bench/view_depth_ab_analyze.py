@@ -22,6 +22,11 @@ Statistics per (scene size, metric):
   * Verdict: "real loss" if CI low > +threshold, "real gain" if CI high <
     -threshold, otherwise "indistinguishable at the threshold". Whether the CI
     excludes 0 at all is reported separately as statistical significance.
+  * A4 is answered by SetView+Query only; the SetView and Query rows are
+    descriptive, so they are not extra tests of the question.
+  * Rows marked after_toggle=1 (the first timed call after a mode toggle) stay
+    out of the per-repeat medians and are reported separately. A CSV without
+    that column predates it, and all its rows count.
 
 Usage:
     python tools/bench/view_depth_ab_analyze.py <run.csv> [--out PATH]
@@ -184,6 +189,7 @@ def load_csv(path):
             "setview_ms": float(row["setview_ms"]),
             "query_ms": float(row["query_ms"]),
             "visible_count": int(row["visible_count"]),
+            "after_toggle": int(row.get("after_toggle") or 0),
         })
     for row in rows:
         if row["view_depth"] not in ("on", "off"):
@@ -203,7 +209,7 @@ def per_repeat_medians(rows, instances):
     """
     buckets = {}
     for row in rows:
-        if row["instances"] != instances:
+        if row["instances"] != instances or row["after_toggle"]:
             continue
         bucket = buckets.setdefault(row["repeat"], {
             "mode": row["view_depth"], "values": {m: [] for m in METRICS},
@@ -232,6 +238,19 @@ def per_repeat_medians(rows, instances):
                 f"error: instances={instances} has no '{mode}' repeats "
                 "(need alternating repeats >= 2)")
     return samples, table
+
+
+def after_toggle_medians(rows, instances):
+    """Median over repeats of the first timed call after each toggle, per mode.
+    Returns mode -> (call count, metric -> median); empty when no row is marked."""
+    values = {}
+    for row in rows:
+        if row["instances"] == instances and row["after_toggle"]:
+            target = values.setdefault(row["view_depth"], {m: [] for m in METRICS})
+            for metric in METRICS:
+                target[metric].append(row[metric])
+    return {mode: (len(found[METRICS[0]]), {m: median(found[m]) for m in METRICS})
+            for mode, found in values.items()}
 
 
 def visible_consistency(rows, instances):
@@ -302,7 +321,8 @@ def build_report(meta, rows, resamples, seed, csv_path):
                 "config.warmup_passes_per_mode", "config.seed",
                 "config.scene_distribution", "config.alternation",
                 "machine.os", "machine.cpu", "machine.cpu_logical",
-                "machine.compiler", "thread.affinity", "power.plan",
+                "machine.compiler", "thread.affinity", "thread.processor_number",
+                "thread.core_type", "config.toggle_isolation", "power.plan",
                 "check.parity", "check.determinism"):
         out(f"| `{key}` | {meta.get(key, 'n/a')} |")
     out("")
@@ -345,6 +365,22 @@ def build_report(meta, rows, resamples, seed, csv_path):
                 f"{METRIC_LABELS[m]}: "
                 + ("yes" if stats[m]["significant"] else "no")
                 for m in METRICS) + ".")
+        out("")
+        out("Only the SetView+Query row answers A4; the SetView and Query rows are descriptive.")
+        out("")
+
+        out("### First timed call after each toggle (excluded above, descriptive)")
+        out("")
+        toggled = after_toggle_medians(rows, instances)
+        if toggled:
+            out("| mode | calls | SetView ms | Query ms | total ms |")
+            out("|---|---|---|---|---|")
+            for mode in sorted(toggled):
+                count, med = toggled[mode]
+                out(f"| {mode} | {count} | {fmt_ms(med['setview_ms'])} | "
+                    f"{fmt_ms(med['query_ms'])} | {fmt_ms(med['total_ms'])} |")
+        else:
+            out("This CSV has no after_toggle rows: every call is in the statistics above.")
         out("")
 
         out("### Per-repeat medians (raw evidence)")

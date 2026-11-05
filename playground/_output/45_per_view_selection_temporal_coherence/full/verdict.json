@@ -24,7 +24,7 @@
   "dataset": null,
   "report": null,
   "detail": "stopped early: nothing to learn: the raw selector switches on 0.00516 of the held-out frames, below 0.05; pre-check reading (implementer's choice): switches / frames over the held-out perturbed runs, pooled over paths and seeds, because the gate's raw switch counts are measured there; a rate depends on the frames per path, here idea 26's; PROVISIONAL: the gate's thresholds await owner confirmation",
-  "finished_utc": "2026-11-04T18:23:06+00:00",
+  "finished_utc": "2026-11-05T02:42:46+00:00",
   "provenance": {
     "flow_sha256": "97b5134c39396f6b8666735f31f7e0759a4d847aa590ac8e3e6c71f68c99203d",
     "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
@@ -32,7 +32,7 @@
       "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
     "git_dirty": true,
     "binaries": [
       {
@@ -47,25 +47,25 @@
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
         "stage": "orbit_select"
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
         "stage": "path_select"
       }
     ],
     "stages": [
       {
         "name": "paths",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
         "finished_utc": "2026-11-04T18:00:01+00:00"
       },
       {
         "name": "orbit_poses",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
         "finished_utc": "2026-11-04T18:00:01+00:00"
       },
@@ -73,31 +73,31 @@
         "name": "orbit_select",
         "status": "ran",
         "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-04T18:01:39+00:00"
+        "finished_utc": "2026-11-05T02:21:22+00:00"
       },
       {
         "name": "train",
         "status": "ran",
         "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-04T18:02:07+00:00"
+        "finished_utc": "2026-11-05T02:21:51+00:00"
       },
       {
         "name": "path_select",
         "status": "ran",
         "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-04T18:23:05+00:00"
+        "finished_utc": "2026-11-05T02:42:45+00:00"
       },
       {
         "name": "tune",
         "status": "ran",
         "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-04T18:23:05+00:00"
+        "finished_utc": "2026-11-05T02:42:45+00:00"
       },
       {
         "name": "precheck",
         "status": "ran",
         "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-04T18:23:06+00:00"
+        "finished_utc": "2026-11-05T02:42:46+00:00"
       }
     ],
     "gate_spec": {

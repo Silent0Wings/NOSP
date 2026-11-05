@@ -4,20 +4,29 @@
 
 **Abstract:** Runs idea 46's selector along scripted camera paths and penalizes switching structures between consecutive frames. An online hysteresis policy is compared with an offline dynamic-programming schedule, which serves as the bound. Switch counts and measured trace costs are reported together. The question is whether most switches can be removed while keeping nearly all of the per-view gain, once switching has a real price.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (full run 2026-11-05).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'the same selector with no penalty, trained by this flow, on the same held-out runs' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every path: hysteresis switch count / raw selector switch count <= 0.5, and pooled hysteresis trace cost / pooled raw selector trace cost <= 1.005
+
+Decided by `GateSpec`: **every** `path`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `switch_ratio` | `<= 0.5` |
+| `cost_ratio` | `<= 1.005` |
+
+Baseline: the same selector with no penalty, trained by this flow, on the same held-out runs.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every path: hysteresis switch count / raw selector switch count <= 0.5, and pooled hysteresis trace cost / pooled raw selector trace cost <= 1.005. Pre-check: If the raw selector switches on fewer than 5 % of frames, the flow ends FAIL "nothing to learn".
 
 - **Folder:** [`playground/45_per_view_selection_temporal_coherence/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_per_view_selection_temporal_coherence.md`](../../.ignore/implementation/plan_per_view_selection_temporal_coherence.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `per-view-selection-temporal-coherence` in `.ignore/todo/todo.md`
 

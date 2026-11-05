@@ -4,9 +4,9 @@
 
 **Abstract:** A plane cache that sits in front of neural inference. Training anchors on multi-shell camera data are condensed to a smaller prototype set without losing service at rho >= 0.97, and each prototype carries a plane bin. A calibrated hit rule reuses a plane with no inference, and a miss falls through to ONNX. Its value is the inference skipped on scripted paths against the radius-map gate.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/6 units, full run 2026-11-03).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

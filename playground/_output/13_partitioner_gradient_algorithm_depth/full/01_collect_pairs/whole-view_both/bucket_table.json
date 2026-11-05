@@ -1,0 +1,24 @@
+{
+  "variant": "whole-view",
+  "domain": "whole mesh (Stanford Bunny)",
+  "mesh": "C:/Users/Gica/Github_Clones/NOSP-/external/3d/bunny.obj.txt",
+  "triangles": 4968,
+  "domainBounds": {"min": [-0.0943804, 0.0333099, -0.0616792], "max": [0.0607788, 0.186996, 0.0587146]},
+  "totalMemoryBytes": 511912,
+  "slots": [
+    {"slot": 0, "label": "bruteforce", "entrantId": 0},
+    {"slot": 1, "label": "flatbvh-sah-d4", "entrantId": 3},
+    {"slot": 2, "label": "flatbvh-sah-d6", "entrantId": 3},
+    {"slot": 3, "label": "flatbvh-sah-d8", "entrantId": 3},
+    {"slot": 4, "label": "flatbvh-sah-d10", "entrantId": 3},
+    {"slot": 5, "label": "flatbvh-sah-d12", "entrantId": 3},
+    {"slot": 6, "label": "pca-oriented-d4", "entrantId": 8},
+    {"slot": 7, "label": "pca-oriented-d6", "entrantId": 8},
+    {"slot": 8, "label": "pca-oriented-d8", "entrantId": 8},
+    {"slot": 9, "label": "pca-oriented-d10", "entrantId": 8},
+    {"slot": 10, "label": "pca-oriented-d12", "entrantId": 8}
+  ],
+  "excluded": [
+
+  ]
+}

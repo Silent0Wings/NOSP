@@ -18,19 +18,19 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect",
   "report": "04_gate1_decision/gate1_summary.md",
   "detail": "at least 1 configuration x workload must satisfy bestLevelNetGainPct >= 1: 0/24 pass; rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -14.00% (best level -8.20%); W_cull: C_T2_S2_log pooled -77.16% (best level -45.06%)",
-  "finished_utc": "2026-11-02T20:36:00+00:00",
+  "finished_utc": "2026-11-05T03:58:01+00:00",
   "provenance": {
     "flow_sha256": "90ea2a32534e34fcba7c784037dbfad5f475f839e8334d8349472e7c7e2d3cfd",
     "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
     "imported_sha256": {
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "9390638a43ee577d5b864dd6cfb9d135dfd16615",
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/tests/nosp_frustum_cell_layout_tests.exe",
-        "sha256": "b25d197828407281d1b45e78a7265920e77d9e87e008158137b4657909bad421",
+        "sha256": "caeb2dc3a6bcd3d5b1b12d1891efe21d65fbc6139c31cafdc9ff81ff7d257c23",
         "stage": "layout_tests"
       },
       {
@@ -49,25 +49,25 @@
         "name": "layout_tests",
         "status": "ran",
         "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
-        "finished_utc": "2026-11-02T20:00:26+00:00"
+        "finished_utc": "2026-11-05T03:20:20+00:00"
       },
       {
         "name": "collect",
         "status": "ran",
         "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
-        "finished_utc": "2026-11-02T20:35:57+00:00"
+        "finished_utc": "2026-11-05T03:57:57+00:00"
       },
       {
         "name": "tournament",
         "status": "ran",
         "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
-        "finished_utc": "2026-11-02T20:35:59+00:00"
+        "finished_utc": "2026-11-05T03:57:59+00:00"
       },
       {
         "name": "gate1_decision",
         "status": "ran",
         "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
-        "finished_utc": "2026-11-02T20:36:00+00:00"
+        "finished_utc": "2026-11-05T03:58:01+00:00"
       }
     ],
     "gate_spec": {

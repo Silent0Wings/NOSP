@@ -1,0 +1,15 @@
+{
+  "name": "whole-view_both",
+  "workload": "W_ray",
+  "valid": true,
+  "verdict": "fixed rungs suffice",
+  "depth_worth_learning": false,
+  "levels_reaching_threshold": 0,
+  "best_fixed_pair_slot": 5,
+  "entrants": [{"id": 0, "name": "bruteforce", "best_fixed_rung": 0}, {"id": 3, "name": "flatbvh-sah", "best_fixed_rung": 4}, {"id": 8, "name": "pca-oriented", "best_fixed_rung": 4}],
+  "rows": [
+    {"level": 0, "cells": 16, "cost_a": 165821.200000, "cost_b": 165821.200000, "cost_c": 165821.200000, "cost_d": 165821.200000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": 1, "cells": 16, "cost_a": 4192.000000, "cost_b": 4192.000000, "cost_c": 4192.000000, "cost_d": 4202.000000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]},
+    {"level": -1, "cells": 32, "cost_a": 170013.200000, "cost_b": 170013.200000, "cost_c": 170013.200000, "cost_d": 170023.200000, "gain_depth_pct": 0.000000, "gain_phase1_pct": 0.000000, "spread": [0.000000, 0.000000, 0.000000]}
+  ]
+}

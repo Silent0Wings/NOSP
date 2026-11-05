@@ -10,7 +10,6 @@ todo.md::forced-root-child-order-bias
 todo.md::gate-p99-cold-start
 todo.md::headroom-ccr-compression-lossy
 todo.md::model1-multidistance-accuracy-collapse
-todo.md::partition-gizmo-visualizer
 todo.md::pca-oriented-partitioner
 todo.md::python-training-environment
 todo.md::recursive-node-wise-predictor

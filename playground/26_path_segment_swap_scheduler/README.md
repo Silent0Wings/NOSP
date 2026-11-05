@@ -4,9 +4,9 @@
 
 **Abstract:** The user supplies a camera path. Along it, 5 spatial partitions of one mesh are built and cached in a bucket, and only one is resident at a time, so a swap costs a measured load time. A small network, Model 5, predicts when to swap and which tree to load, and it is tested on the same path and on perturbed runs of it.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

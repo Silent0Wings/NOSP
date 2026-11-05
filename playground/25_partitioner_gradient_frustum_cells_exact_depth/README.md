@@ -4,9 +4,9 @@
 
 **Abstract:** Idea 12 with one change: depth slices span the mesh's exact vertex-depth extent along the view axis, not its bounding sphere's entry and exit. On the bunny, the mesh was measured to fill a median 72 % of the bounding-sphere depth range, so idea 12's slices spend about 28 % of their depth on empty space. The idea tests whether tight slices create a measurable net gain.
 
-**Current status:** **FAIL** (0/24 units, full run 2026-11-02).
+**Current status:** **FAIL** (0/24 units, full run 2026-11-05).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

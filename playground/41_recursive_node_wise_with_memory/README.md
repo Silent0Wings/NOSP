@@ -4,20 +4,28 @@
 
 **Abstract:** Tests whether explicit memory helps idea 09's recursive model correct upstream mistakes. Each node already inherits a hidden state; this idea adds its parent's chosen axis and offset plus a residual computed from the geometry the split actually produced, such as triangle imbalance and a surface-area estimate. Arms add one input at a time, and each is scored on whole trees at depth 3 on held-out views.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed: pooled M2 (parent prediction + geometric residual) cost / pooled M0 (hidden state only) cost at depth 3 on the held-out views <= 0.99
+
+Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_hidden_only` | `<= 0.99` |
+
+Baseline: idea 09's architecture, retrained at depth 3.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled M2 (parent prediction + geometric residual) cost / pooled M0 (hidden state only) cost at depth 3 on the held-out views <= 0.99. Pre-check: If M3 (measured residual) does not reach 0.99, the flow ends FAIL, because no deployable arm can do better than the upper bound.
 
 - **Folder:** [`playground/41_recursive_node_wise_with_memory/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_recursive_node_wise_with_memory.md`](../../.ignore/implementation/plan_recursive_node_wise_with_memory.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `recursive-node-wise-with-memory` in `.ignore/todo/todo.md`
 

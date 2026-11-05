@@ -4,20 +4,29 @@
 
 **Abstract:** Trains idea 09's recursive model with extra weight on the training views it handles worst. Hard views are found by out-of-fold evaluation inside the training set, so no held-out view influences training. Weights are capped so a few extreme views cannot dominate. Results are read both pooled and on the worst decile of views, because hard-example mining can help the tail while hurting the average.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (0/3 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed: pooled curriculum cost / pooled control cost on the held-out views <= 0.99, and pooled worst-decile curriculum cost / pooled worst-decile control cost <= 0.97
+
+Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_control` | `<= 0.99` |
+| `worst_decile_ratio` | `<= 0.97` |
+
+Baseline: idea 09's recipe with uniform weights.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled curriculum cost / pooled control cost on the held-out views <= 0.99, and pooled worst-decile curriculum cost / pooled worst-decile control cost <= 0.97. Pre-check: None.
 
 - **Folder:** [`playground/48_failure_mining_curriculum/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_failure_mining_curriculum.md`](../../.ignore/implementation/plan_failure_mining_curriculum.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `failure-mining-curriculum` in `.ignore/todo/todo.md`
 
