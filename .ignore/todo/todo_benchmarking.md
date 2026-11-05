@@ -5,7 +5,7 @@
 
 ## Features & Task Specifications
 
-- [ ] **comparison-harness** (REOPENED 2026-10-28 batch 28 by the mirror-consistency lint: todo.md is the live entry; see its batch-24 evidence for what is done and what stays open): Unified test harness executing side-by-side benchmarking across all spatial partition backends (Difficulty: Medium, Effort: Medium — `src/benchmark/ComparisonHarness.cpp`, `include/nosp/benchmark/ComparisonHarness.hpp`) — plan: `.ignore/implementation/plan_comparison_harness.md` (Stage 1, Item 1)
+- [x] **comparison-harness** (REOPENED 2026-10-28 batch 28 by the mirror-consistency lint: todo.md is the live entry; see its batch-24 evidence for what is done and what stays open): Unified test harness executing side-by-side benchmarking across all spatial partition backends (Difficulty: Medium, Effort: Medium — `src/benchmark/ComparisonHarness.cpp`, `include/nosp/benchmark/ComparisonHarness.hpp`) — plan: `.ignore/implementation/plan_comparison_harness.md` (Stage 1, Item 1) (OWNER DECIDED 2026-11-05; see `todo.md`)
   - **Targeted Goals:**
     - Provide automated, repeatable comparative runs across all 6 backends: `BruteForceIndex`, `UniformGridIndex`, `OctreeIndex`, `BVHIndex`, `IndexiconAdapters`, and `NOSPNeuralIndex`.
     - Ensure zero bias: enforce identical camera paths, identical candidate objects, and shared frustum intersection functions.

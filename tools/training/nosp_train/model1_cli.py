@@ -2,6 +2,9 @@
 """
 Model 1 Generalizer Standalone Training CLI (tools/training/train_model1.py).
 
+This is the main Model 1 trainer. nosp_train/train_model1.py is a second one, kept on purpose
+(owner decision 2026-11-05, see .ignore/owner_decisions.md).
+
 Trains the continuous split generalizer ResMLP using the two-stage curriculum:
   Stage 1: Warmup supervised loss (Axis CE + Offset SmoothL1)
   Stage 2: Cost-aware expected cost optimization over the continuous partition candidate grid.

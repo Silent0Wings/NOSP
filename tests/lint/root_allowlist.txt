@@ -16,21 +16,15 @@ DEPENDENCIES.md
 .github
 .ignore
 assets
+audits
 build-variants      # only build-variants/README.md is tracked; trees under it are ignored
 cmake
+doc
 external
 include
+notebooks
 playground
 scripts
 src
 tests
 tools
-
-# Present before this lint, not named by AGENTS.md (owner decision pending:
-# keep and document, or move under .ignore/ / doc/)
-.dsh
-PDF
-audits
-doc
-notebooks
-Testing             # CTest scratch (Temporary/LastTest.log, CTestCostData.txt) committed by mistake; owner: git rm --cached -r Testing

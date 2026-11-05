@@ -23,7 +23,7 @@
     - Encode 6 base scalars (position, Euler yaw/pitch, FOV) + 4-band Fourier harmonics into 28-dim or 54-dim tensors.
     - Divisor-based normalization with zero-allocation span writes.
 
-- [ ] **dynamic-partition-controller**: Bridge ONNX predictions to real-time spatial partition bounds and sub-volume selection (Difficulty: Hard, Effort: High — `src/neural/DynamicPartitionController.cpp`, `include/nosp/neural/DynamicPartitionController.hpp`) — plan: `.ignore/implementation/plan_dynamic_partition_controller.md` (Stage 1, Item 1) (REOPENED 2026-10-28 batch 30 by the mirror-consistency pass: the master todo.md entry records open work)
+- [x] **dynamic-partition-controller**: Bridge ONNX predictions to real-time spatial partition bounds and sub-volume selection (Difficulty: Hard, Effort: High — `src/neural/DynamicPartitionController.cpp`, `include/nosp/neural/DynamicPartitionController.hpp`) — plan: `.ignore/implementation/plan_dynamic_partition_controller.md` (Stage 1, Item 1) (REOPENED 2026-10-28 batch 30 by the mirror-consistency pass: the master todo.md entry records open work) (OWNER DECIDED 2026-11-05; see `todo.md`)
   - **Targeted Goals:**
     - Consume predicted split parameters $(\text{axis}, \text{offset})$ and dynamically reconstruct view-optimal child bounding boxes.
     - Enable real-time dynamic switching between Model 1 (continuous), Model 2 (LUT), and classical baselines.

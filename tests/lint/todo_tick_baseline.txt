@@ -1,19 +1,13 @@
 # backlog-tick-consistency-lint baseline: may only shrink
-todo.md::cross-mesh-generalization
 todo.md::example-panel-text-fitting
 todo.md::fake-data-idea-02
 todo.md::fake-data-idea-03
 todo.md::fake-data-idea-04
 todo.md::fake-data-idea-05
-todo.md::fake-data-idea-07
 todo.md::forced-root-child-order-bias
 todo.md::gate-p99-cold-start
 todo.md::headroom-ccr-compression-lossy
 todo.md::model1-multidistance-accuracy-collapse
-todo.md::pca-oriented-partitioner
-todo.md::python-training-environment
-todo.md::recursive-node-wise-predictor
-todo.md::viewpoint-coverage-radar
 todo_benchmarking.md::family-comparison-report
 todo_benchmarking.md::reconfigure-triggers-full-rebuild
 todo_models_ml.md::fake-data-idea-02
@@ -28,4 +22,3 @@ todo_raylib_integration.md::render-demo-link-graph-latent-gap
 todo_raylib_integration.md::runtime-inference-replay-runner
 todo_raylib_integration.md::viewer-presets-api-defects
 todo_spatial_splitting.md::noalloc-guard-comment-names-wrong-symbol
-todo_spatial_splitting.md::recursive-node-wise-predictor

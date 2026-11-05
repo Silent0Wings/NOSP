@@ -44,7 +44,7 @@
         "neural_index_demo_bunny_instances.md section 4 (Radeon) and section 5 (RTX 3080), 2026-10-11"
       ],
       "note": "Hybrid laptop: OpenGL programs get the Radeon iGPU unless built with NOSP_DEMO_PREFER_DISCRETE_GPU=ON or set to High performance in Windows Graphics settings.",
-      "max_cpu_load_pct": 15,
+      "max_cpu_load_pct": 8,
       "power_plan": "Performance"
     }
   ]

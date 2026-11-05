@@ -8,6 +8,7 @@
  *   node .ignore/scripts/check-orphan-references.js [--json] [--verbose] [--output <file>]
  */
 
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, resolve } from 'node:path'
 
@@ -140,6 +141,16 @@ function checkOrphanReferences() {
   const missingReferences = []
   const plannedReferences = []
   const placeholderReferences = []
+  // A git-ignored target is machine-local: it may exist elsewhere, so it isn't a dead link.
+  const localOnlyReferences = []
+  const isGitIgnored = (ref) => {
+    try {
+      execFileSync('git', ['check-ignore', '-q', ref], { cwd: ROOT, stdio: 'ignore' })
+      return true
+    } catch {
+      return false
+    }
+  }
   const validReferences = []
 
   for (const todoPath of todoFiles) {
@@ -207,6 +218,8 @@ function checkOrphanReferences() {
           validReferences.push(record)
         } else if (/[<>{}*\s]/.test(cleanedRef)) {
           placeholderReferences.push(record)
+        } else if (isGitIgnored(cleanedRef)) {
+          localOnlyReferences.push(record)
         } else if (lineOpen) {
           plannedReferences.push(record)
         } else {
@@ -223,7 +236,8 @@ function checkOrphanReferences() {
     timestamp: new Date().toISOString(),
     totalTodoFilesScanned: todoFiles.length,
     totalMdReferencesFound: validReferences.length + missingReferences.length + plannedReferences.length +
-      placeholderReferences.length,
+      placeholderReferences.length + localOnlyReferences.length,
+    localOnlyReferencesCount: localOnlyReferences.length,
     validReferencesCount: validReferences.length,
     missingReferencesCount: missingReferences.length,
     plannedReferencesCount: plannedReferences.length,
@@ -252,6 +266,7 @@ function checkOrphanReferences() {
   lines.push(`- **Missing / Broken Target References (dead links)**: ${summary.missingReferencesCount}`)
   lines.push(`- **Planned (missing target on a still-open item)**: ${summary.plannedReferencesCount}`)
   lines.push(`- **Placeholders (templates / globs / commands)**: ${summary.placeholderReferencesCount}`)
+  lines.push(`- **Machine-local (git-ignored target, not checked)**: ${summary.localOnlyReferencesCount}`)
   lines.push('')
   lines.push('---')
   lines.push('')
