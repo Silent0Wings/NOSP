@@ -59,7 +59,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 MACHINES = REPO / ".ignore" / "benchmark_results" / "machines.json"
-DEFAULT_MAX_CPU_LOAD = 15.0  # percent; PROVISIONAL (warning file section 3)
+DEFAULT_MAX_CPU_LOAD = 8.0  # percent; owner 2026-11-05: quiet runs measured 1.5-3.7, OneDrive syncing 11-13.5
 
 # Win32_Battery.BatteryStatus values that mean "running on battery".
 ON_BATTERY = {1, 4, 5}

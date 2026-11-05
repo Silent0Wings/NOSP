@@ -37,6 +37,8 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
+> **Limit (owner decision 2026-11-05):** this flow trains on an azimuth sort of the views, not on a real camera path. The verdict stands for that input only and says nothing about a real path. Path trajectories are covered separately in `.ignore/benchmark_results/model2_great_circle/`.
+
 **Status: FAIL (full run 2026-10-17, measured, 4/5 criteria).** The off-trajectory probe does not pass (`probe_passed` = 0). An earlier verdict was withdrawn on 2026-10-10 as fake data under rule 9, because the probe priced perturbed poses with the unperturbed poses' cost tables; see `audits/audit_20261010-154335_Playground_Rule9_Ideas_09_17.md`. The probe is now measured.
 
 **Gate:** LUT Memorization: axis accuracy > 99.5%, offset MAE < 0.005 (a convergence check, owner decision 2026-10-16: `train_memorized_lut` stops at the first epoch >= 50 with acc >= 99.5 % and MAE <= 0.005, so the reported MAE lands just under 0.005 by construction), ONNX size < 2MB, latency < 0.02ms, and the measured off-trajectory probe passes (LUT mean efficiency <= 1.20 and pooled eta > 0 on every in-trust-region shell). Current verdict: `_output/15_model2_learned_lut/full/verdict.json`.
