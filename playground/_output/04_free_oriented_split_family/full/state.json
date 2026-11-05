@@ -1,27 +1,22 @@
 {
-  "fingerprint": "11e55738e8e97f99",
+  "fingerprint": "81dcbbf16c849b7a",
   "stages": {
     "dataset": {
       "outputs": {
         "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds"
       },
-      "seconds": 1227.2,
+      "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "ff25ea4de74cd79f83d6e0466b4d376d9339e34818c365765d681a06af852ec1",
-      "finished_utc": "2026-11-02T18:34:20+00:00",
+      "code_sha256": "3585dcdcccd36fa61397cfb067f6516c076e3b543562093d8daee824f5f5a52e",
+      "finished_utc": "2026-11-05T15:17:59+00:00",
       "binaries": [
-        {
-          "path": "build/bin/nosp_datagen.exe",
-          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "stage": "dataset"
-        },
         {
           "kind": "dataset",
           "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
           "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
           "generator": "build/bin/nosp_datagen.exe",
           "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "source": "generated",
+          "source": "cached",
           "stage": "dataset"
         }
       ]
@@ -37,12 +32,12 @@
           "caveat_frac": 0.05
         }
       },
-      "seconds": 45.7,
+      "seconds": 29.2,
       "metrics": {
         "ordering_mismatch_mean_frac": 0.00998
       },
-      "code_sha256": "ff25ea4de74cd79f83d6e0466b4d376d9339e34818c365765d681a06af852ec1",
-      "finished_utc": "2026-11-02T18:35:06+00:00",
+      "code_sha256": "3585dcdcccd36fa61397cfb067f6516c076e3b543562093d8daee824f5f5a52e",
+      "finished_utc": "2026-11-05T15:18:28+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -60,8 +55,8 @@
         "g1_mean_headroom_pct": 0.9691,
         "g1_pooled_headroom_pct": 1.2154
       },
-      "code_sha256": "ff25ea4de74cd79f83d6e0466b4d376d9339e34818c365765d681a06af852ec1",
-      "finished_utc": "2026-11-02T18:35:06+00:00",
+      "code_sha256": "3585dcdcccd36fa61397cfb067f6516c076e3b543562093d8daee824f5f5a52e",
+      "finished_utc": "2026-11-05T15:18:28+00:00",
       "binaries": []
     }
   }

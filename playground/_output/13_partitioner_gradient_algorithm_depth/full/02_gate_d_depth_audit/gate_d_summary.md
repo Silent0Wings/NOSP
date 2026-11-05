@@ -82,8 +82,8 @@ Status: match.
 | idea | verdict | finished | recorded metrics |
 |---|---|---|---|
 | 10_partitioner_gradient_whole_view | FAIL | 2026-11-02T19:58:41+00:00 | {'netGainPct_pooled_W_ray': 0.0, 'netGainPct_pooled_W_cull': 0.836207} |
-| 11_partitioner_gradient_mesh_chunks | FAIL | 2026-11-05T01:45:50+00:00 | {'netGainPct_pooled_k2_W_cull': 0.827412} |
-| 12_partitioner_gradient_frustum_cells | FAIL | 2026-11-02T20:36:00+00:00 | {'bestPooledNetGainPct_W_ray': -14.0011, 'bestPooledNetGainPct_W_cull': -77.1615} |
-| 25_partitioner_gradient_frustum_cells_exact_depth | FAIL | 2026-11-02T23:39:15+00:00 | {'bestPooledNetGainPct_W_ray': -13.6294, 'bestPooledNetGainPct_W_cull': -78.5471} |
-| 39_recursive_node_wise_adaptive_depth | FAIL | 2026-11-04T16:34:50+00:00 | {'precheck_oracle_gain_pct': 0.5659} |
+| 11_partitioner_gradient_mesh_chunks | FAIL | 2026-11-05T13:03:11+00:00 | {'netGainPct_pooled_k2_W_cull': 0.827412} |
+| 12_partitioner_gradient_frustum_cells | FAIL | 2026-11-05T03:58:01+00:00 | {'bestPooledNetGainPct_W_ray': -14.0011, 'bestPooledNetGainPct_W_cull': -77.1615} |
+| 25_partitioner_gradient_frustum_cells_exact_depth | FAIL | 2026-11-05T03:20:06+00:00 | {'bestPooledNetGainPct_W_ray': -13.6294, 'bestPooledNetGainPct_W_cull': -78.5471} |
+| 39_recursive_node_wise_adaptive_depth | FAIL | 2026-11-05T13:01:30+00:00 | {'precheck_oracle_gain_pct': 0.5659} |
 | 52_frustum_cell_node_wise | FAIL | 2026-11-04T22:06:15+00:00 | {'precheck_best_net_gain_pct': -11.2772, 'precheck_best_oracle_vs_sah_pct': -7.5087} |

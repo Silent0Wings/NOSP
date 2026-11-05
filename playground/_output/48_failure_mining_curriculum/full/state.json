@@ -1,5 +1,5 @@
 {
-  "fingerprint": "f5d9443fac4bed37",
+  "fingerprint": "fcf3da3e7cbbf486",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-      "finished_utc": "2026-11-04T20:01:12+00:00",
+      "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+      "finished_utc": "2026-11-05T14:06:48+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -26,10 +26,10 @@
         "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\02_labels\\trees.hier",
         "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt"
       },
-      "seconds": 23.6,
+      "seconds": 22.4,
       "metrics": {},
-      "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-      "finished_utc": "2026-11-04T20:01:36+00:00",
+      "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+      "finished_utc": "2026-11-05T14:07:10+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_hier_datagen.exe",
@@ -290,14 +290,14 @@
           238
         ]
       },
-      "seconds": 76.2,
+      "seconds": 71.6,
       "metrics": {
         "control_holdout_axis_accuracy_seed1337": 0.62143,
         "control_holdout_axis_accuracy_seed7": 0.60238,
         "control_holdout_axis_accuracy_seed42": 0.59286
       },
-      "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-      "finished_utc": "2026-11-04T20:02:52+00:00",
+      "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+      "finished_utc": "2026-11-05T14:08:22+00:00",
       "binaries": []
     },
     "mine": {
@@ -441,7 +441,7 @@
           }
         ]
       },
-      "seconds": 268.2,
+      "seconds": 255.3,
       "metrics": {
         "hardness_max_seed1337": 1.11685,
         "weight_max_seed1337": 2.58976,
@@ -453,12 +453,12 @@
         "weight_max_seed42": 2.06157,
         "weight_zero_views_seed42": 1.0
       },
-      "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-      "finished_utc": "2026-11-04T20:07:20+00:00",
+      "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+      "finished_utc": "2026-11-05T14:12:37+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "mine"
         },
         {
@@ -476,14 +476,14 @@
           "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\48_failure_mining_curriculum\\full\\05_train_curriculum\\seed42\\model.onnx"
         }
       },
-      "seconds": 67.7,
+      "seconds": 62.4,
       "metrics": {
         "curriculum_holdout_axis_accuracy_seed1337": 0.60476,
         "curriculum_holdout_axis_accuracy_seed7": 0.60952,
         "curriculum_holdout_axis_accuracy_seed42": 0.61429
       },
-      "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-      "finished_utc": "2026-11-04T20:08:28+00:00",
+      "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+      "finished_utc": "2026-11-05T14:13:40+00:00",
       "binaries": []
     },
     "rollouts": {
@@ -492,12 +492,12 @@
       },
       "seconds": 0.8,
       "metrics": {},
-      "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-      "finished_utc": "2026-11-04T20:08:28+00:00",
+      "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+      "finished_utc": "2026-11-05T14:13:40+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "rollouts"
         }
       ]
@@ -697,10 +697,10 @@
           }
         ]
       },
-      "seconds": 3.3,
+      "seconds": 3.2,
       "metrics": {},
-      "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-      "finished_utc": "2026-11-04T20:08:32+00:00",
+      "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+      "finished_utc": "2026-11-05T14:13:44+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -711,18 +711,18 @@
     },
     "parity": {
       "outputs": {},
-      "seconds": 4.8,
+      "seconds": 4.6,
       "metrics": {
         "parity_rays": 49152.0,
         "parity_hits": 7302.0,
         "parity_mismatches": 0.0
       },
-      "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-      "finished_utc": "2026-11-04T20:08:37+00:00",
+      "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+      "finished_utc": "2026-11-05T14:13:48+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "parity"
         }
       ]
@@ -764,8 +764,8 @@
         "control_vs_sah_worst_decile_seed42": 1.02881,
         "views_improved_seed42": 26.0
       },
-      "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-      "finished_utc": "2026-11-04T20:08:37+00:00",
+      "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+      "finished_utc": "2026-11-05T14:13:48+00:00",
       "binaries": []
     }
   }

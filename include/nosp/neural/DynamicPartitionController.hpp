@@ -88,6 +88,18 @@ public:
     [[nodiscard]] virtual bool Ready() const noexcept { return true; }
 };
 
+/// Optional consumer of the splits the controller accepted (oriented-bsp-builder
+/// Stage 2; OrientedBSPController in OrientedBSPWiring.hpp is the implementation).
+/// Called once per neural refit that produced a tree, after that tree is live. It
+/// builds beside the FlatBVH and cannot change it. noexcept: Refit's failure policy
+/// must not see this consumer's errors.
+class AcceptedSplitSink {
+public:
+    virtual ~AcceptedSplitSink() = default;
+    virtual void OnAcceptedSplit(std::span<const nosp::spatial::Triangle> triangles, int axis,
+                                 float offset) noexcept = 0;
+};
+
 /// Which split-decision backend the controller consults on the next Refit.
 ///
 /// Namespace-scope on purpose: DynamicPartitionController::ModelSource() is
@@ -388,6 +400,9 @@ public:
     /// skips the predictor; Miss / OutOfBand / NotApplicable fall through.
     void SetInferenceCache(InferenceCache* cache) noexcept { inferenceCache_ = cache; }
     void SetStabilizer(SplitStabilizer* stabilizer) noexcept { stabilizer_ = stabilizer; }
+    /// BORROWED, may be null (null, the default, = off: nothing is called and Refit
+    /// behaves exactly as without it). See AcceptedSplitSink.
+    void SetAcceptedSplitSink(AcceptedSplitSink* sink) noexcept { acceptedSplitSink_ = sink; }
     void SetFrameTimeSec(double t) noexcept { frameTimeSec_ = t; }
     /// The decisions of the most recent Refit().
     [[nodiscard]] const FrameTelemetry& LastFrameTelemetry() const noexcept { return frameTelemetry_; }
@@ -537,6 +552,7 @@ private:
     PredictionCache* cache_ = nullptr;     ///< BORROWED, optional
     InferenceCache* inferenceCache_ = nullptr; ///< BORROWED, optional (SetInferenceCache)
     SplitStabilizer* stabilizer_ = nullptr; ///< BORROWED, optional
+    AcceptedSplitSink* acceptedSplitSink_ = nullptr; ///< BORROWED, optional (SetAcceptedSplitSink)
     double frameTimeSec_ = 0.0;
     FrameTelemetry frameTelemetry_{};
 

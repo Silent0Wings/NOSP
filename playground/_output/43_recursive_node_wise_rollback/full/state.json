@@ -1,5 +1,5 @@
 {
-  "fingerprint": "648765febcb845d9",
+  "fingerprint": "90c5b50ab42b01f5",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "db7285b41a734df2a483c1a9444be5a88cc0c583672cf77ecd1266edc0d3f093",
-      "finished_utc": "2026-11-04T19:24:23+00:00",
+      "code_sha256": "f8f698b719d7346acab84f1ede6b581a9f223d263a86db1814e67102213920b4",
+      "finished_utc": "2026-11-05T13:05:38+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -26,10 +26,10 @@
         "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\02_labels\\trees.hier",
         "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt"
       },
-      "seconds": 22.7,
+      "seconds": 22.1,
       "metrics": {},
-      "code_sha256": "db7285b41a734df2a483c1a9444be5a88cc0c583672cf77ecd1266edc0d3f093",
-      "finished_utc": "2026-11-04T19:24:46+00:00",
+      "code_sha256": "f8f698b719d7346acab84f1ede6b581a9f223d263a86db1814e67102213920b4",
+      "finished_utc": "2026-11-05T13:06:01+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_hier_datagen.exe",
@@ -290,28 +290,28 @@
           238
         ]
       },
-      "seconds": 76.0,
+      "seconds": 71.4,
       "metrics": {
         "holdout_axis_accuracy_seed1337": 0.62143,
         "holdout_axis_accuracy_seed7": 0.60238,
         "holdout_axis_accuracy_seed42": 0.59286
       },
-      "code_sha256": "db7285b41a734df2a483c1a9444be5a88cc0c583672cf77ecd1266edc0d3f093",
-      "finished_utc": "2026-11-04T19:26:02+00:00",
+      "code_sha256": "f8f698b719d7346acab84f1ede6b581a9f223d263a86db1814e67102213920b4",
+      "finished_utc": "2026-11-05T13:07:12+00:00",
       "binaries": []
     },
     "rollouts": {
       "outputs": {
         "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\04_rollouts\\trees.pkl"
       },
-      "seconds": 2.0,
+      "seconds": 2.4,
       "metrics": {},
-      "code_sha256": "db7285b41a734df2a483c1a9444be5a88cc0c583672cf77ecd1266edc0d3f093",
-      "finished_utc": "2026-11-04T19:26:04+00:00",
+      "code_sha256": "f8f698b719d7346acab84f1ede6b581a9f223d263a86db1814e67102213920b4",
+      "finished_utc": "2026-11-05T13:07:14+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "rollouts"
         }
       ]
@@ -349,7 +349,7 @@
           }
         ]
       },
-      "seconds": 8.8,
+      "seconds": 8.5,
       "metrics": {
         "firing_rate_seed1337": 0.62857,
         "oracle_gain_seed1337": 0.03219,
@@ -358,8 +358,8 @@
         "firing_rate_seed42": 0.69133,
         "oracle_gain_seed42": 0.03177
       },
-      "code_sha256": "db7285b41a734df2a483c1a9444be5a88cc0c583672cf77ecd1266edc0d3f093",
-      "finished_utc": "2026-11-04T19:26:13+00:00",
+      "code_sha256": "f8f698b719d7346acab84f1ede6b581a9f223d263a86db1814e67102213920b4",
+      "finished_utc": "2026-11-05T13:07:23+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -368,7 +368,7 @@
         },
         {
           "path": "build/bin/x39_adaptive_tree.exe",
-          "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+          "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
           "stage": "precheck"
         }
       ]
@@ -381,14 +381,14 @@
           "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\06_train_heads\\seed42\\head.onnx"
         }
       },
-      "seconds": 2.7,
+      "seconds": 2.5,
       "metrics": {
         "head_final_loss_seed1337": 0.46749,
         "head_final_loss_seed7": 0.48262,
         "head_final_loss_seed42": 0.52296
       },
-      "code_sha256": "db7285b41a734df2a483c1a9444be5a88cc0c583672cf77ecd1266edc0d3f093",
-      "finished_utc": "2026-11-04T19:26:15+00:00",
+      "code_sha256": "f8f698b719d7346acab84f1ede6b581a9f223d263a86db1814e67102213920b4",
+      "finished_utc": "2026-11-05T13:07:25+00:00",
       "binaries": []
     },
     "score_arms": {
@@ -505,14 +505,14 @@
           }
         ]
       },
-      "seconds": 6.5,
+      "seconds": 6.3,
       "metrics": {},
-      "code_sha256": "db7285b41a734df2a483c1a9444be5a88cc0c583672cf77ecd1266edc0d3f093",
-      "finished_utc": "2026-11-04T19:26:22+00:00",
+      "code_sha256": "f8f698b719d7346acab84f1ede6b581a9f223d263a86db1814e67102213920b4",
+      "finished_utc": "2026-11-05T13:07:32+00:00",
       "binaries": [
         {
           "path": "build/bin/x39_adaptive_tree.exe",
-          "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+          "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
           "stage": "score_arms"
         },
         {
@@ -524,18 +524,18 @@
     },
     "parity": {
       "outputs": {},
-      "seconds": 7.1,
+      "seconds": 6.8,
       "metrics": {
         "parity_rays": 73728.0,
         "parity_hits": 10953.0,
         "parity_mismatches": 0.0
       },
-      "code_sha256": "db7285b41a734df2a483c1a9444be5a88cc0c583672cf77ecd1266edc0d3f093",
-      "finished_utc": "2026-11-04T19:26:29+00:00",
+      "code_sha256": "f8f698b719d7346acab84f1ede6b581a9f223d263a86db1814e67102213920b4",
+      "finished_utc": "2026-11-05T13:07:39+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "parity"
         }
       ]
@@ -565,8 +565,8 @@
         "heldout_oracle_firing_seed42": 0.64524,
         "heldout_head_firing_seed42": 0.80714
       },
-      "code_sha256": "db7285b41a734df2a483c1a9444be5a88cc0c583672cf77ecd1266edc0d3f093",
-      "finished_utc": "2026-11-04T19:26:29+00:00",
+      "code_sha256": "f8f698b719d7346acab84f1ede6b581a9f223d263a86db1814e67102213920b4",
+      "finished_utc": "2026-11-05T13:07:39+00:00",
       "binaries": []
     }
   }

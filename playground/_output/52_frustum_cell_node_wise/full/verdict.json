@@ -26,16 +26,40 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": null,
   "detail": "stopped early: nothing to learn: best oracle per-cell depth net gain -11.277 % (C_T4_S2_uniform_exact, W_ray) < 1.0 % on every one of 48 ranked configuration x workload rows, on training views; that oracle against the whole view on plain SAH -7.509 %, the baseline against SAH 3.387 %; PROVISIONAL: the gate's thresholds await owner confirmation",
-  "finished_utc": "2026-11-04T22:06:15+00:00",
+  "finished_utc": "2026-11-05T13:22:09+00:00",
   "provenance": {
     "flow_sha256": "5138b3ffd30b4126051b29127863162677f7ec6bbebb7438247a84b1998cb16f",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/nosp_train/models_recursive.py": "cd1f0c6c76c7d7d3464359411816e6249c1e2f663bee087ce7683dcb192cd6ea",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "kind": "dataset",
@@ -48,17 +72,17 @@
       },
       {
         "path": "build/bin/x39_adaptive_tree.exe",
-        "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+        "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
         "stage": "labels"
       },
       {
         "path": "build/bin/fcn_cell_depth_sweep.exe",
-        "sha256": "7ee8fb2860cb8f5381caaf320a82b2ff396fbccad7da2f09f498b88c338cd5e9",
+        "sha256": "4925a47353968354f2e3fb3afdb91028ea44359be1c98ee309368ca57cc1ddd6",
         "stage": "sweep"
       },
       {
         "path": "build/bin/x39_adaptive_tree.exe",
-        "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+        "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
         "stage": "sweep"
       }
     ],
@@ -66,26 +90,26 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
-        "finished_utc": "2026-11-04T22:02:57+00:00"
+        "code_sha256": "6562669d2ce74b728778c4c52d0ce543aac5873207205783abd77a9e5fc05982",
+        "finished_utc": "2026-11-05T13:18:52+00:00"
       },
       {
         "name": "labels",
         "status": "ran",
-        "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
-        "finished_utc": "2026-11-04T22:05:37+00:00"
+        "code_sha256": "6562669d2ce74b728778c4c52d0ce543aac5873207205783abd77a9e5fc05982",
+        "finished_utc": "2026-11-05T13:21:23+00:00"
       },
       {
         "name": "sweep",
         "status": "ran",
-        "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
-        "finished_utc": "2026-11-04T22:06:06+00:00"
+        "code_sha256": "6562669d2ce74b728778c4c52d0ce543aac5873207205783abd77a9e5fc05982",
+        "finished_utc": "2026-11-05T13:21:51+00:00"
       },
       {
         "name": "precheck",
         "status": "ran",
-        "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
-        "finished_utc": "2026-11-04T22:06:15+00:00"
+        "code_sha256": "6562669d2ce74b728778c4c52d0ce543aac5873207205783abd77a9e5fc05982",
+        "finished_utc": "2026-11-05T13:22:00+00:00"
       }
     ],
     "gate_spec": {

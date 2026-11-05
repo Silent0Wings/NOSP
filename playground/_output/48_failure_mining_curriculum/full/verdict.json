@@ -53,10 +53,10 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_fixed.nospds",
   "report": "09_summary/gate_summary.md",
   "detail": "every seed must satisfy ratio_vs_control <= 0.99 and worst_decile_ratio <= 0.97: 0/3 pass; cost / SAH (reported, not gated): seed 1337 curriculum 1.0236, control 1.0204; seed 7 curriculum 1.0183, control 1.0174; seed 42 curriculum 1.0206, control 1.0206; PROVISIONAL: the gate's thresholds await owner confirmation",
-  "finished_utc": "2026-11-04T20:08:37+00:00",
+  "finished_utc": "2026-11-05T14:13:58+00:00",
   "provenance": {
     "flow_sha256": "4a369b5327e58044fd56b30e8bebe5f3b27ebc0526ece42876b9c73191bc3723",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/nosp_hier_features.py": "10937d9a16973e4c330f38741feaea673f00dd57999438f4db83e2de91a547c7",
       "tools/training/nosp_hier_schema.py": "3b12ed223eca391f648e9153f02302279547ecbe0d5d738cca2a97fc8b9ad188",
@@ -64,8 +64,32 @@
       "tools/training/nosp_train/models_recursive.py": "cd1f0c6c76c7d7d3464359411816e6249c1e2f663bee087ce7683dcb192cd6ea",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "kind": "dataset",
@@ -83,7 +107,7 @@
       },
       {
         "path": "build/bin/x38_family_tree.exe",
-        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
         "stage": "mine"
       },
       {
@@ -93,7 +117,7 @@
       },
       {
         "path": "build/bin/x38_family_tree.exe",
-        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
         "stage": "rollouts"
       },
       {
@@ -103,7 +127,7 @@
       },
       {
         "path": "build/bin/x38_family_tree.exe",
-        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
         "stage": "parity"
       }
     ],
@@ -111,56 +135,56 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-        "finished_utc": "2026-11-04T20:01:12+00:00"
+        "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+        "finished_utc": "2026-11-05T14:06:48+00:00"
       },
       {
         "name": "labels",
         "status": "ran",
-        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-        "finished_utc": "2026-11-04T20:01:36+00:00"
+        "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+        "finished_utc": "2026-11-05T14:07:10+00:00"
       },
       {
         "name": "train_control",
         "status": "ran",
-        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-        "finished_utc": "2026-11-04T20:02:52+00:00"
+        "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+        "finished_utc": "2026-11-05T14:08:22+00:00"
       },
       {
         "name": "mine",
         "status": "ran",
-        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-        "finished_utc": "2026-11-04T20:07:20+00:00"
+        "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+        "finished_utc": "2026-11-05T14:12:37+00:00"
       },
       {
         "name": "train_curriculum",
         "status": "ran",
-        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-        "finished_utc": "2026-11-04T20:08:28+00:00"
+        "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+        "finished_utc": "2026-11-05T14:13:40+00:00"
       },
       {
         "name": "rollouts",
         "status": "ran",
-        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-        "finished_utc": "2026-11-04T20:08:28+00:00"
+        "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+        "finished_utc": "2026-11-05T14:13:40+00:00"
       },
       {
         "name": "score_arms",
         "status": "ran",
-        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-        "finished_utc": "2026-11-04T20:08:32+00:00"
+        "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+        "finished_utc": "2026-11-05T14:13:44+00:00"
       },
       {
         "name": "parity",
         "status": "ran",
-        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-        "finished_utc": "2026-11-04T20:08:37+00:00"
+        "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+        "finished_utc": "2026-11-05T14:13:48+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "c48758cff4948d0b295ae928e2259a0315de4e0902c609668a58aedc08504935",
-        "finished_utc": "2026-11-04T20:08:37+00:00"
+        "code_sha256": "851e9cf7708725a0027f7972d3b4fd775901adf8ec3690def9e73506e4c41081",
+        "finished_utc": "2026-11-05T14:13:48+00:00"
       }
     ],
     "gate_spec": {

@@ -15,18 +15,18 @@
     "gate1_great_circle_r1_lam0_gain_vs_whole_path_pct": 1.7229,
     "gate1_great_circle_r2_lam0_gain_vs_best_single_pct": 15.0267,
     "gate1_great_circle_r2_lam0_gain_vs_whole_path_pct": 0.9038,
-    "gate1_great_circle_r1_lam0.25_gain_vs_best_single_pct": 14.395,
-    "gate1_great_circle_r1_lam0.25_gain_vs_whole_path_pct": -0.5007,
-    "gate1_great_circle_r2_lam0.25_gain_vs_best_single_pct": 13.0032,
-    "gate1_great_circle_r2_lam0.25_gain_vs_whole_path_pct": -1.456,
-    "gate1_great_circle_r1_lam1_gain_vs_best_single_pct": 10.9055,
-    "gate1_great_circle_r1_lam1_gain_vs_whole_path_pct": -4.5973,
-    "gate1_great_circle_r2_lam1_gain_vs_best_single_pct": 9.9575,
-    "gate1_great_circle_r2_lam1_gain_vs_whole_path_pct": -5.0079,
-    "gate1_great_circle_r1_lam4_gain_vs_best_single_pct": 5.5516,
-    "gate1_great_circle_r1_lam4_gain_vs_whole_path_pct": -10.8828,
-    "gate1_great_circle_r2_lam4_gain_vs_best_single_pct": 4.6947,
-    "gate1_great_circle_r2_lam4_gain_vs_whole_path_pct": -11.1455,
+    "gate1_great_circle_r1_lam0.25_gain_vs_best_single_pct": 14.3895,
+    "gate1_great_circle_r1_lam0.25_gain_vs_whole_path_pct": -0.5071,
+    "gate1_great_circle_r2_lam0.25_gain_vs_best_single_pct": 12.9973,
+    "gate1_great_circle_r2_lam0.25_gain_vs_whole_path_pct": -1.4629,
+    "gate1_great_circle_r1_lam1_gain_vs_best_single_pct": 10.9044,
+    "gate1_great_circle_r1_lam1_gain_vs_whole_path_pct": -4.5986,
+    "gate1_great_circle_r2_lam1_gain_vs_best_single_pct": 9.9589,
+    "gate1_great_circle_r2_lam1_gain_vs_whole_path_pct": -5.0064,
+    "gate1_great_circle_r1_lam4_gain_vs_best_single_pct": 5.6077,
+    "gate1_great_circle_r1_lam4_gain_vs_whole_path_pct": -10.8169,
+    "gate1_great_circle_r2_lam4_gain_vs_best_single_pct": 4.7312,
+    "gate1_great_circle_r2_lam4_gain_vs_whole_path_pct": -11.1029,
     "gate1_great_circle_r1_lam16_gain_vs_best_single_pct": -0.0,
     "gate1_great_circle_r1_lam16_gain_vs_whole_path_pct": -17.4004,
     "gate1_great_circle_r2_lam16_gain_vs_best_single_pct": 0.0,
@@ -41,34 +41,58 @@
   "dataset": null,
   "report": null,
   "detail": "stopped early: Gate 1 does not pass at the headline lambda x1; passing lambdas: [0.0]",
-  "finished_utc": "2026-11-04T05:03:56+00:00",
+  "finished_utc": "2026-11-05T13:41:10+00:00",
   "provenance": {
     "flow_sha256": "331ccd77c77fba0edd495f6d69c97b39b51176ba1b7b0e584a947f732af2366f",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "path": "build/bin/nosp_swap_scheduler.exe",
-        "sha256": "87b719e7e46a65c1f79faa675b373df28a7f0fc5f131c03659914312631e439a",
+        "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
         "stage": "write_paths"
       },
       {
         "path": "build/bin/nosp_swap_scheduler.exe",
-        "sha256": "87b719e7e46a65c1f79faa675b373df28a7f0fc5f131c03659914312631e439a",
+        "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
         "stage": "build_great_circle"
       },
       {
         "path": "build/bin/nosp_swap_scheduler.exe",
-        "sha256": "87b719e7e46a65c1f79faa675b373df28a7f0fc5f131c03659914312631e439a",
+        "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
         "stage": "label_great_circle"
       },
       {
         "path": "build/bin/nosp_swap_scheduler.exe",
-        "sha256": "87b719e7e46a65c1f79faa675b373df28a7f0fc5f131c03659914312631e439a",
+        "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
         "stage": "gate1_great_circle"
       }
     ],
@@ -76,26 +100,26 @@
       {
         "name": "write_paths",
         "status": "ran",
-        "code_sha256": "6ac7768980c15c0cdf26603e4a2b43e7cab9ed1c12a369af1ab1027b796de144",
-        "finished_utc": "2026-11-04T04:58:30+00:00"
+        "code_sha256": "85a87588a7c999ab64e79dec249be1f626c044c35c42b288c61844336967c6e0",
+        "finished_utc": "2026-11-05T13:35:48+00:00"
       },
       {
         "name": "build_great_circle",
         "status": "ran",
-        "code_sha256": "6ac7768980c15c0cdf26603e4a2b43e7cab9ed1c12a369af1ab1027b796de144",
-        "finished_utc": "2026-11-04T04:59:08+00:00"
+        "code_sha256": "85a87588a7c999ab64e79dec249be1f626c044c35c42b288c61844336967c6e0",
+        "finished_utc": "2026-11-05T13:36:23+00:00"
       },
       {
         "name": "label_great_circle",
         "status": "ran",
-        "code_sha256": "6ac7768980c15c0cdf26603e4a2b43e7cab9ed1c12a369af1ab1027b796de144",
-        "finished_utc": "2026-11-04T05:03:55+00:00"
+        "code_sha256": "85a87588a7c999ab64e79dec249be1f626c044c35c42b288c61844336967c6e0",
+        "finished_utc": "2026-11-05T13:41:00+00:00"
       },
       {
         "name": "gate1_great_circle",
         "status": "ran",
-        "code_sha256": "6ac7768980c15c0cdf26603e4a2b43e7cab9ed1c12a369af1ab1027b796de144",
-        "finished_utc": "2026-11-04T05:03:56+00:00"
+        "code_sha256": "85a87588a7c999ab64e79dec249be1f626c044c35c42b288c61844336967c6e0",
+        "finished_utc": "2026-11-05T13:41:00+00:00"
       }
     ],
     "gate_spec": {

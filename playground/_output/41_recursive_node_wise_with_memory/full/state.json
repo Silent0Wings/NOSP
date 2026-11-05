@@ -1,5 +1,5 @@
 {
-  "fingerprint": "fec1ab58979bd10a",
+  "fingerprint": "83e34f22064ab13a",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "5a3bf319f502e4c8fc99e57ed61245804ca2013c9ef0eef2aef00045e3a80ca9",
-      "finished_utc": "2026-11-04T18:43:26+00:00",
+      "code_sha256": "3a0a71d17ef4b9891f609dc85c618ad03a073343cd46f2045fdad9d33e5573a1",
+      "finished_utc": "2026-11-05T14:39:08+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -27,12 +27,12 @@
         "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\41_recursive_node_wise_with_memory\\full\\02_labels\\axis.hier",
         "view_count": 240
       },
-      "seconds": 69.6,
+      "seconds": 69.5,
       "metrics": {
         "labels_checked_against_hier": 1680.0
       },
-      "code_sha256": "5a3bf319f502e4c8fc99e57ed61245804ca2013c9ef0eef2aef00045e3a80ca9",
-      "finished_utc": "2026-11-04T18:44:36+00:00",
+      "code_sha256": "3a0a71d17ef4b9891f609dc85c618ad03a073343cd46f2045fdad9d33e5573a1",
+      "finished_utc": "2026-11-05T14:40:18+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_hier_datagen.exe",
@@ -41,7 +41,7 @@
         },
         {
           "path": "build/bin/x41_memory_tree.exe",
-          "sha256": "cb00a4e052ec131f0c2c5312278473ec0b9efe0d489d49b95bd03ff8f08c79b9",
+          "sha256": "2495732a7157f8f5ebbdf969c3d083bf92bbec31f21c8284c7d80375811ad025",
           "stage": "labels"
         }
       ]
@@ -63,14 +63,14 @@
           }
         }
       },
-      "seconds": 504.5,
+      "seconds": 484.1,
       "metrics": {},
-      "code_sha256": "5a3bf319f502e4c8fc99e57ed61245804ca2013c9ef0eef2aef00045e3a80ca9",
-      "finished_utc": "2026-11-04T18:53:01+00:00",
+      "code_sha256": "3a0a71d17ef4b9891f609dc85c618ad03a073343cd46f2045fdad9d33e5573a1",
+      "finished_utc": "2026-11-05T14:48:22+00:00",
       "binaries": [
         {
           "path": "build/bin/x41_memory_tree.exe",
-          "sha256": "cb00a4e052ec131f0c2c5312278473ec0b9efe0d489d49b95bd03ff8f08c79b9",
+          "sha256": "2495732a7157f8f5ebbdf969c3d083bf92bbec31f21c8284c7d80375811ad025",
           "stage": "train_bound"
         }
       ]
@@ -135,14 +135,14 @@
           }
         ]
       },
-      "seconds": 17.3,
+      "seconds": 16.8,
       "metrics": {},
-      "code_sha256": "5a3bf319f502e4c8fc99e57ed61245804ca2013c9ef0eef2aef00045e3a80ca9",
-      "finished_utc": "2026-11-04T18:53:18+00:00",
+      "code_sha256": "3a0a71d17ef4b9891f609dc85c618ad03a073343cd46f2045fdad9d33e5573a1",
+      "finished_utc": "2026-11-05T14:48:39+00:00",
       "binaries": [
         {
           "path": "build/bin/x41_memory_tree.exe",
-          "sha256": "cb00a4e052ec131f0c2c5312278473ec0b9efe0d489d49b95bd03ff8f08c79b9",
+          "sha256": "2495732a7157f8f5ebbdf969c3d083bf92bbec31f21c8284c7d80375811ad025",
           "stage": "score_bound"
         },
         {

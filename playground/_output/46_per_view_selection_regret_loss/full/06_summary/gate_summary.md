@@ -73,6 +73,6 @@ Means are heavy-tailed across shells, so the pooled gate is mostly the near shel
 
 ## What a selector costs
 
-- Inference: median 16.0 us for one pose on the CPU, ONNX Runtime, over every graph.
+- Inference: median 15.3 us for one pose on the CPU, ONNX Runtime, over every graph.
 - Selector size: 20187 bytes of ONNX.
 - Memory and build time of keeping the entrants resident: **not measured**. nosp_structsel records neither, and no number stands in for them (rule 9). Neither is in the composite.

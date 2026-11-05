@@ -1,27 +1,22 @@
 {
-  "fingerprint": "139debc75dcb818a",
+  "fingerprint": "7debdf7236a952a2",
   "stages": {
     "dataset": {
       "outputs": {
         "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds"
       },
-      "seconds": 386.2,
+      "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "5b4ce727243c19785ee3855cee90def0bfa4bf433c4fcba6e4022e9fd7a1ab4e",
-      "finished_utc": "2026-11-02T18:13:49+00:00",
+      "code_sha256": "a4bccd76af8fdf0efd3fe14c7fa42d0361019754296aa07892898748a64a9ec2",
+      "finished_utc": "2026-11-05T13:52:44+00:00",
       "binaries": [
-        {
-          "path": "build/bin/nosp_datagen.exe",
-          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "stage": "dataset"
-        },
         {
           "kind": "dataset",
           "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-camera_frame.nospds",
           "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
           "generator": "build/bin/nosp_datagen.exe",
           "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "source": "generated",
+          "source": "cached",
           "stage": "dataset"
         }
       ]
@@ -30,13 +25,13 @@
       "outputs": {
         "g1_mean_headroom_pct": -0.8117823990778478
       },
-      "seconds": 0.1,
+      "seconds": 0.0,
       "metrics": {
         "g1_mean_headroom_pct": -0.8118,
         "g1_pooled_headroom_pct": -1.3853
       },
-      "code_sha256": "5b4ce727243c19785ee3855cee90def0bfa4bf433c4fcba6e4022e9fd7a1ab4e",
-      "finished_utc": "2026-11-02T18:13:49+00:00",
+      "code_sha256": "a4bccd76af8fdf0efd3fe14c7fa42d0361019754296aa07892898748a64a9ec2",
+      "finished_utc": "2026-11-05T13:52:44+00:00",
       "binaries": []
     }
   }

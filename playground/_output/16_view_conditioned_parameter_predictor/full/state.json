@@ -1,5 +1,5 @@
 {
-  "fingerprint": "0aadb046e3c74fed",
+  "fingerprint": "b44796403c03e7c1",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
-      "finished_utc": "2026-11-04T14:47:25+00:00",
+      "code_sha256": "f50cd34d46b55a64729ca415f282771646682844a5ba4a9c58d6b0bfb2388092",
+      "finished_utc": "2026-11-05T12:59:25+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -27,8 +27,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
-      "finished_utc": "2026-11-04T14:47:25+00:00",
+      "code_sha256": "f50cd34d46b55a64729ca415f282771646682844a5ba4a9c58d6b0bfb2388092",
+      "finished_utc": "2026-11-05T12:59:25+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -58,8 +58,8 @@
         "pca_lambda_max": 0.002408,
         "pca_lambda_2": 0.001163
       },
-      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
-      "finished_utc": "2026-11-04T14:47:26+00:00",
+      "code_sha256": "f50cd34d46b55a64729ca415f282771646682844a5ba4a9c58d6b0bfb2388092",
+      "finished_utc": "2026-11-05T12:59:27+00:00",
       "binaries": []
     },
     "train_proposal": {
@@ -70,15 +70,15 @@
         "final_train_loss": 0.5802151505152384,
         "best_val_loss": 0.5756224989891052
       },
-      "seconds": 24.2,
+      "seconds": 24.8,
       "metrics": {
         "final_train_loss": 0.5802,
         "best_val_loss": 0.5756,
         "val_snapped_normal_acc": 0.6233,
         "val_offset_mae": 0.1066
       },
-      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
-      "finished_utc": "2026-11-04T14:47:51+00:00",
+      "code_sha256": "f50cd34d46b55a64729ca415f282771646682844a5ba4a9c58d6b0bfb2388092",
+      "finished_utc": "2026-11-05T12:59:52+00:00",
       "binaries": []
     },
     "export_onnx": {
@@ -98,8 +98,8 @@
       "metrics": {
         "onnx_size_bytes": 220132
       },
-      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
-      "finished_utc": "2026-11-04T14:47:51+00:00",
+      "code_sha256": "f50cd34d46b55a64729ca415f282771646682844a5ba4a9c58d6b0bfb2388092",
+      "finished_utc": "2026-11-05T12:59:52+00:00",
       "binaries": []
     },
     "predict": {
@@ -123,8 +123,8 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
-      "finished_utc": "2026-11-04T14:47:51+00:00",
+      "code_sha256": "f50cd34d46b55a64729ca415f282771646682844a5ba4a9c58d6b0bfb2388092",
+      "finished_utc": "2026-11-05T12:59:52+00:00",
       "binaries": []
     },
     "eval": {
@@ -157,10 +157,10 @@
           }
         ]
       },
-      "seconds": 3.0,
+      "seconds": 3.1,
       "metrics": {},
-      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
-      "finished_utc": "2026-11-04T14:47:54+00:00",
+      "code_sha256": "f50cd34d46b55a64729ca415f282771646682844a5ba4a9c58d6b0bfb2388092",
+      "finished_utc": "2026-11-05T12:59:55+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -173,15 +173,15 @@
       "outputs": {
         "report": "08_eval_baselines/five_baseline_report.md",
         "latency": {
-          "mean_us": 27.795099999999998,
-          "p50_us": 26.6,
-          "p99_us": 41.102,
+          "mean_us": 28.068550000000002,
+          "p50_us": 26.1,
+          "p99_us": 47.3,
           "iters": 2000
         },
         "median": "not_implemented",
         "median_reason": "not implemented: the median baseline is a family-1 (view-depth) plane at the median primitive depth; a measured row needs the collector's camera depth interval and per-view triangle depths, which are C++ geometry (re-implementing ComputeViewDepthInterval in Python is more than ~40 lines and a mismatch would silently price the wrong plane). Needs a median mode in nosp_pred_eval."
       },
-      "seconds": 3.3,
+      "seconds": 3.2,
       "metrics": {
         "views_scored": 600,
         "views_test": 600,
@@ -194,11 +194,11 @@
         "exhaustive_vs_aa_ratio": 0.9886,
         "beats_aa_percent": 31.3,
         "beats_pca_percent": 65.2,
-        "inference_latency_us": 27.8,
-        "inference_latency_p99_us": 41.1
+        "inference_latency_us": 28.07,
+        "inference_latency_p99_us": 47.3
       },
-      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
-      "finished_utc": "2026-11-04T14:47:57+00:00",
+      "code_sha256": "f50cd34d46b55a64729ca415f282771646682844a5ba4a9c58d6b0bfb2388092",
+      "finished_utc": "2026-11-05T12:59:58+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -214,13 +214,13 @@
           "passed": 0,
           "total": 1,
           "report": "08_eval_baselines/five_baseline_report.md",
-          "detail": "every run must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100: 0/1 pass; nosp_vs_aa=1.016, nosp_vs_pca=0.9855, latency_us=27.8; 'view-smoothness regularized' is a training property (nearest-view smoothness term), not a measured criterion; median baseline not implemented"
+          "detail": "every run must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100: 0/1 pass; nosp_vs_aa=1.016, nosp_vs_pca=0.9855, latency_us=28.07; 'view-smoothness regularized' is a training property (nearest-view smoothness term), not a measured criterion; median baseline not implemented"
         }
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
-      "finished_utc": "2026-11-04T14:47:57+00:00",
+      "code_sha256": "f50cd34d46b55a64729ca415f282771646682844a5ba4a9c58d6b0bfb2388092",
+      "finished_utc": "2026-11-05T12:59:58+00:00",
       "binaries": []
     }
   }

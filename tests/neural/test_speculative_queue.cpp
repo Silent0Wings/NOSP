@@ -138,7 +138,9 @@ void TestShutdownPending() {
     while (!g.entered.load()) std::this_thread::yield();
     q.Submit(&a, 1); // pending, never run
     std::thread rel([&] {
-        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        // Long enough for Shutdown to set its stop flag first, even on a saturated machine:
+        // released earlier, the worker would run the pending job.
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
         g.release.store(true);
     });
     q.Shutdown(); // joins after the running job finishes

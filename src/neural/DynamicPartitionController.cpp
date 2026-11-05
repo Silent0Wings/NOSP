@@ -512,6 +512,9 @@ bool DynamicPartitionController::Refit(std::span<const nosp::spatial::Triangle> 
                     lastRefitCamera_ = camera;
                     hasRefitCamera_ = true;
                     lastRefitFrame_ = frameIndex_;
+                    if (acceptedSplitSink_ != nullptr) {
+                        acceptedSplitSink_->OnAcceptedSplit(triangles, prediction_.axis, prediction_.offset);
+                    }
                     return true;
                 }
             } catch (const std::exception& e) {

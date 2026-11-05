@@ -25,13 +25,24 @@ struct HotReloadConfig {
 struct HotReloadTelemetry {
     std::uint64_t checkCount = 0;
     std::uint64_t reloadCount = 0;
+    /// File versions (or manual triggers) whose first load failed. A version retried
+    /// later is not counted again, so a refused file adds exactly one.
     std::uint64_t failedReloadCount = 0;
+    std::uint64_t loadRetryCount = 0;  ///< Later attempts after a failed load of the same version
+    std::uint64_t lockedCheckCount = 0; ///< Checks that found the changed file locked and did not try to load it
     std::string lastError;
 };
 
 /// Non-blocking, thread-safe runtime hot-reloader for neural models.
 /// Monitors on-disk ONNX artifacts, loads new sessions asynchronously
 /// in the background, and atomically swaps pointers at frame boundaries.
+///
+/// A file's stamp is recorded before it is loaded, so a load failure needs its own
+/// retry path. While another process holds the file open for writing (a transient
+/// lock, Windows error 13 from ONNX Runtime), every later check waits, without calling
+/// the factory, until the lock is gone. A load that fails on a readable file is retried
+/// at most kMaxLoadAttempts times per file version, on checks 1, 2, 4 and 8 later, then
+/// refused until the file changes again. The active session is kept throughout.
 class ModelHotReload {
 public:
     /// Runs on the watcher thread. It should validate the model (e.g. the strict
@@ -40,6 +51,9 @@ public:
     /// uses the swapped-in model (measured 2026-10-16, Model 2 LUT, 2 ms frames:
     /// unwarmed swap frames reached 3.0-4.3 ms; warmed, 30 / 30 runs stayed <= 2.59 ms).
     using BridgeFactory = std::function<std::shared_ptr<OnnxRuntimeBridge>(const std::filesystem::path&)>;
+
+    /// Factory calls allowed for one file version whose load keeps failing.
+    static constexpr int kMaxLoadAttempts = 5;
 
     explicit ModelHotReload(BridgeFactory factory = nullptr);
     ~ModelHotReload();

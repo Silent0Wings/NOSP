@@ -32,6 +32,8 @@ Checks (each OK / BROKEN / REVIEW / N/A, with file:line evidence):
                             (only flow/shared code is in the stage code_sha256).
   C6 verdict-is-not-trivial REVIEW (never BROKEN) when the baseline is undeclared or
                             nested in the model's choices, or the sample is small
+  C7 stage-dirs-match-flow  REVIEW (never BROKEN) when _output/<idea>/<mode>/ holds a
+                            folder that matches no stage of the current flow (stale output)
 
 Static set (pre-run): C1, C2, C4. Exit 0 when nothing is BROKEN, else 1.
 --write-verdict (pre-run use): a BROKEN idea gets verdict.json = ERROR naming the
@@ -69,7 +71,7 @@ PLAYGROUND = SHARED.parent
 # Where verdicts are read from; the self-test points this at a scratch tree.
 OUTPUT = fc.OUTPUT
 CHECKS = ("no-fake-data", "launcher", "exit-code-propagates", "verdict-matches-gate",
-          "verdict-is-legitimate", "verdict-is-not-trivial")
+          "verdict-is-legitimate", "verdict-is-not-trivial", "stage-dirs-match-flow")
 STATIC = ("no-fake-data", "launcher", "verdict-matches-gate")
 DECIDED = ("PASS", "FAIL")
 
@@ -450,6 +452,27 @@ def check_verdict_is_not_trivial(idea: Path) -> CheckResult:
     return CheckResult("verdict-is-not-trivial", "OK")
 
 
+# -- C7 ---------------------------------------------------------------------------
+def check_stage_dirs_match_flow(idea: Path) -> CheckResult:
+    """REVIEW (never BROKEN): a folder under _output/<idea>/<mode>/ that no stage of the current
+    flow would write is stale output of an older flow (e.g. 01_01_labels from when stage names
+    carried their own number). Nothing reads it; the owner deletes it."""
+    if not (idea / "scripts" / "run_flow.py").is_file():
+        return CheckResult("stage-dirs-match-flow", "N/A", "no flow yet")
+    stages = describe_gate(idea).get("stages", [])
+    expected = {f"{i:02d}_{name}" for i, name in enumerate(stages, start=1)}
+    roots = [_out(idea, mode) for mode in ("full", "quick") if _out(idea, mode).is_dir()]
+    if not roots:
+        return CheckResult("stage-dirs-match-flow", "N/A", "no output yet")
+    stale = [d for root in roots for d in sorted(root.iterdir()) if d.is_dir() and d.name not in expected]
+    if not stale:
+        return CheckResult("stage-dirs-match-flow", "OK")
+    names = ", ".join(f"{d.parent.name}/{d.name}" for d in stale)
+    return CheckResult("stage-dirs-match-flow", "REVIEW",
+                       f"{len(stale)} stage folder(s) match no stage of the current flow ({names}); "
+                       "stale output of an older flow, delete by hand", _rel(stale[0]))
+
+
 # -- driver -----------------------------------------------------------------------
 RUNNERS = {
     "no-fake-data": check_no_fake_data,
@@ -458,6 +481,7 @@ RUNNERS = {
     "verdict-matches-gate": check_verdict_matches_gate,
     "verdict-is-legitimate": check_verdict_is_legitimate,
     "verdict-is-not-trivial": check_verdict_is_not_trivial,
+    "stage-dirs-match-flow": check_stage_dirs_match_flow,
 }
 
 

@@ -15,18 +15,42 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_fixed.nospds",
   "report": null,
   "detail": "stopped early: the measured-residual upper bound does not reach 0.99: seed 1337 0.99576, seed 7 0.99956, seed 42 0.99509; PROVISIONAL: the gate's thresholds await owner confirmation",
-  "finished_utc": "2026-11-04T18:53:18+00:00",
+  "finished_utc": "2026-11-05T14:48:48+00:00",
   "provenance": {
     "flow_sha256": "08165592e0d0bc2718ec6a662e53b6c6d7de481d2dc10a8fa2f780a80f70fa28",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/nosp_hier_schema.py": "3b12ed223eca391f648e9153f02302279547ecbe0d5d738cca2a97fc8b9ad188",
       "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
       "tools/training/nosp_train/models_recursive.py": "cd1f0c6c76c7d7d3464359411816e6249c1e2f663bee087ce7683dcb192cd6ea",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "kind": "dataset",
@@ -44,17 +68,17 @@
       },
       {
         "path": "build/bin/x41_memory_tree.exe",
-        "sha256": "cb00a4e052ec131f0c2c5312278473ec0b9efe0d489d49b95bd03ff8f08c79b9",
+        "sha256": "2495732a7157f8f5ebbdf969c3d083bf92bbec31f21c8284c7d80375811ad025",
         "stage": "labels"
       },
       {
         "path": "build/bin/x41_memory_tree.exe",
-        "sha256": "cb00a4e052ec131f0c2c5312278473ec0b9efe0d489d49b95bd03ff8f08c79b9",
+        "sha256": "2495732a7157f8f5ebbdf969c3d083bf92bbec31f21c8284c7d80375811ad025",
         "stage": "train_bound"
       },
       {
         "path": "build/bin/x41_memory_tree.exe",
-        "sha256": "cb00a4e052ec131f0c2c5312278473ec0b9efe0d489d49b95bd03ff8f08c79b9",
+        "sha256": "2495732a7157f8f5ebbdf969c3d083bf92bbec31f21c8284c7d80375811ad025",
         "stage": "score_bound"
       },
       {
@@ -67,32 +91,32 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "5a3bf319f502e4c8fc99e57ed61245804ca2013c9ef0eef2aef00045e3a80ca9",
-        "finished_utc": "2026-11-04T18:43:26+00:00"
+        "code_sha256": "3a0a71d17ef4b9891f609dc85c618ad03a073343cd46f2045fdad9d33e5573a1",
+        "finished_utc": "2026-11-05T14:39:08+00:00"
       },
       {
         "name": "labels",
         "status": "ran",
-        "code_sha256": "5a3bf319f502e4c8fc99e57ed61245804ca2013c9ef0eef2aef00045e3a80ca9",
-        "finished_utc": "2026-11-04T18:44:36+00:00"
+        "code_sha256": "3a0a71d17ef4b9891f609dc85c618ad03a073343cd46f2045fdad9d33e5573a1",
+        "finished_utc": "2026-11-05T14:40:18+00:00"
       },
       {
         "name": "train_bound",
         "status": "ran",
-        "code_sha256": "5a3bf319f502e4c8fc99e57ed61245804ca2013c9ef0eef2aef00045e3a80ca9",
-        "finished_utc": "2026-11-04T18:53:01+00:00"
+        "code_sha256": "3a0a71d17ef4b9891f609dc85c618ad03a073343cd46f2045fdad9d33e5573a1",
+        "finished_utc": "2026-11-05T14:48:22+00:00"
       },
       {
         "name": "score_bound",
         "status": "ran",
-        "code_sha256": "5a3bf319f502e4c8fc99e57ed61245804ca2013c9ef0eef2aef00045e3a80ca9",
-        "finished_utc": "2026-11-04T18:53:18+00:00"
+        "code_sha256": "3a0a71d17ef4b9891f609dc85c618ad03a073343cd46f2045fdad9d33e5573a1",
+        "finished_utc": "2026-11-05T14:48:39+00:00"
       },
       {
         "name": "precheck",
         "status": "ran",
-        "code_sha256": "5a3bf319f502e4c8fc99e57ed61245804ca2013c9ef0eef2aef00045e3a80ca9",
-        "finished_utc": "2026-11-04T18:53:18+00:00"
+        "code_sha256": "3a0a71d17ef4b9891f609dc85c618ad03a073343cd46f2045fdad9d33e5573a1",
+        "finished_utc": "2026-11-05T14:48:39+00:00"
       }
     ],
     "gate_spec": {

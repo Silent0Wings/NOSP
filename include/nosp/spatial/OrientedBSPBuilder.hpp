@@ -1,6 +1,6 @@
 #pragma once
 
-// OrientedBSPBuilder -- todo `oriented-bsp-builder`, Stage 1
+// OrientedBSPBuilder -- todo `oriented-bsp-builder`, Stages 1 and 2
 // (plan .ignore/implementation/plan_oriented_bsp_builder.md; spec decision
 // .ignore/todo/ambiguity/ambiguity_oriented_split_strategy.md: OBVH mode is the
 // default, zero geometry duplication, zero heap allocation after Reserve()).
@@ -164,6 +164,21 @@ struct OrientedBuildReport {
     std::size_t poolFullLeaves = 0;
 };
 
+/// Per-node proposal source (Stage 2 wiring): a predictor that needs the node's own
+/// primitives, which a params array cannot express because node ids and ranges only
+/// exist once the parent has split. Called once per node that may split, in build
+/// order; \p primIds are the node's primitives, valid only during the call. Whatever
+/// it returns passes the same sanitizer as any proposal. noexcept so a throwing
+/// predictor cannot leave a half-built tree: return a NaN proposal to stop the node.
+/// A virtual call, not a std::function, so Build stays free of allocation.
+class OrientedSplitProposer {
+public:
+    virtual ~OrientedSplitProposer() = default;
+    [[nodiscard]] virtual OrientedSplitParams Propose(std::uint32_t nodeId,
+                                                      std::span<const std::uint32_t> primIds,
+                                                      const BoundingBox& nodeBox) noexcept = 0;
+};
+
 /// Guarantee-enforcing oriented builder. Derives from SpatialIndex so the same
 /// oracle parity harness can drive it: the SpatialIndex::Build override builds
 /// with the default proposals; the overload below takes predicted parameters.
@@ -191,6 +206,13 @@ public:
     /// (see the file header); excess entries are ignored. Returns the report.
     OrientedBuildReport Build(std::span<const BoundingBox> prims,
                               std::span<const OrientedSplitParams> params,
+                              OrientedBuildMode mode = OrientedBuildMode::Obvh);
+
+    /// Builds with proposals asked per node. The answers are stored by node id, so
+    /// Update() rebuilds from them without calling \p proposer again (a node id that
+    /// was never asked falls back to its extent axis there). The proposer is not kept.
+    OrientedBuildReport Build(std::span<const BoundingBox> prims,
+                              OrientedSplitProposer& proposer,
                               OrientedBuildMode mode = OrientedBuildMode::Obvh);
 
     /// SpatialIndex contract: builds with no proposals (median along the extent axis).
@@ -222,6 +244,7 @@ private:
     std::size_t nodeUsed_ = 0;
     std::vector<std::uint32_t> primIndices_;
     std::vector<float> projection_;             ///< per-primitive projection, indexed by primitive id
+    OrientedSplitProposer* proposer_ = nullptr; ///< set only during Build(prims, proposer)
     OrientedBuildReport report_{};
 };
 

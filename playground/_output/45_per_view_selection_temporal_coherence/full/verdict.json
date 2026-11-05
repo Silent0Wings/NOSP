@@ -24,20 +24,44 @@
   "dataset": null,
   "report": null,
   "detail": "stopped early: nothing to learn: the raw selector switches on 0.00516 of the held-out frames, below 0.05; pre-check reading (implementer's choice): switches / frames over the held-out perturbed runs, pooled over paths and seeds, because the gate's raw switch counts are measured there; a rate depends on the frames per path, here idea 26's; PROVISIONAL: the gate's thresholds await owner confirmation",
-  "finished_utc": "2026-11-05T02:42:46+00:00",
+  "finished_utc": "2026-11-05T16:06:21+00:00",
   "provenance": {
     "flow_sha256": "97b5134c39396f6b8666735f31f7e0759a4d847aa590ac8e3e6c71f68c99203d",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "path": "build/bin/nosp_swap_scheduler.exe",
-        "sha256": "87b719e7e46a65c1f79faa675b373df28a7f0fc5f131c03659914312631e439a",
+        "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
         "stage": "paths"
       },
       {
@@ -47,57 +71,57 @@
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
+        "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
         "stage": "orbit_select"
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
+        "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
         "stage": "path_select"
       }
     ],
     "stages": [
       {
         "name": "paths",
-        "status": "resumed",
-        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-04T18:00:01+00:00"
+        "status": "ran",
+        "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+        "finished_utc": "2026-11-05T15:44:10+00:00"
       },
       {
         "name": "orbit_poses",
-        "status": "resumed",
-        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-04T18:00:01+00:00"
+        "status": "ran",
+        "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+        "finished_utc": "2026-11-05T15:44:10+00:00"
       },
       {
         "name": "orbit_select",
         "status": "ran",
-        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-05T02:21:22+00:00"
+        "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+        "finished_utc": "2026-11-05T15:45:44+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-05T02:21:51+00:00"
+        "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+        "finished_utc": "2026-11-05T15:46:12+00:00"
       },
       {
         "name": "path_select",
         "status": "ran",
-        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-05T02:42:45+00:00"
+        "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+        "finished_utc": "2026-11-05T16:06:09+00:00"
       },
       {
         "name": "tune",
         "status": "ran",
-        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-05T02:42:45+00:00"
+        "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+        "finished_utc": "2026-11-05T16:06:10+00:00"
       },
       {
         "name": "precheck",
         "status": "ran",
-        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-        "finished_utc": "2026-11-05T02:42:46+00:00"
+        "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+        "finished_utc": "2026-11-05T16:06:11+00:00"
       }
     ],
     "gate_spec": {

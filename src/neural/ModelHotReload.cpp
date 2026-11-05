@@ -47,6 +47,27 @@ bool ReadFileStamp(const std::filesystem::path& path, std::uint64_t& stamp, std:
 #endif
 }
 
+/// True while another process's handle stops a reader from opening the file: the
+/// transient lock behind ONNX Runtime's "system error number 13". The share mode is
+/// the one ONNX Runtime opens model files with, so a writer that still has the file
+/// open counts as a lock. A missing file is not a lock: the factory reports that one.
+/// POSIX has no mandatory lock to wait for.
+bool IsFileLockedForRead(const std::filesystem::path& path) noexcept {
+#ifdef _WIN32
+    const HANDLE handle = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+                                      FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (handle != INVALID_HANDLE_VALUE) {
+        CloseHandle(handle);
+        return false;
+    }
+    const DWORD error = GetLastError();
+    return error == ERROR_SHARING_VIOLATION || error == ERROR_LOCK_VIOLATION || error == ERROR_ACCESS_DENIED;
+#else
+    (void)path;
+    return false;
+#endif
+}
+
 } // namespace
 
 ModelHotReload::ModelHotReload(BridgeFactory factory)
@@ -97,6 +118,11 @@ HotReloadTelemetry ModelHotReload::GetTelemetry() const noexcept {
 }
 
 void ModelHotReload::WatcherLoop() {
+    // Retry state of the current file version, owned by this thread.
+    bool waitingForLock = false;   // the changed file was locked: try on the next check
+    int failedAttempts = 0;        // factory calls that failed for this version
+    int checksUntilRetry = 0;      // > 0: a retry is scheduled; doubles after each failure
+
     while (isRunning_.load()) {
         const auto slice = std::chrono::milliseconds(25);
         auto elapsed = std::chrono::milliseconds(0);
@@ -132,10 +158,31 @@ void ModelHotReload::WatcherLoop() {
             lastFileSize_ = currentSize;
         }
 
+        // A new version or a manual trigger starts over with a full retry budget.
+        if (shouldReload) {
+            failedAttempts = 0;
+            checksUntilRetry = 0;
+        } else if (waitingForLock) {
+            shouldReload = true;
+        } else if (checksUntilRetry > 0 && --checksUntilRetry == 0) {
+            shouldReload = true;
+            std::lock_guard<std::mutex> lock(telemetryMutex_);
+            telemetry_.loadRetryCount++;
+        }
+
         if (shouldReload) {
             // Settle time to ensure file flush is complete
             std::this_thread::sleep_for(std::chrono::milliseconds(30));
 
+            waitingForLock = IsFileLockedForRead(config_.modelPath);
+            if (waitingForLock) {
+                std::lock_guard<std::mutex> lock(telemetryMutex_);
+                telemetry_.lockedCheckCount++;
+                telemetry_.lastError = "Model file is locked; retrying on the next check";
+                continue;
+            }
+
+            std::string loadError;
             try {
                 auto newBridge = factory_(config_.modelPath);
                 if (newBridge) {
@@ -148,15 +195,22 @@ void ModelHotReload::WatcherLoop() {
                         std::lock_guard<std::mutex> lock(telemetryMutex_);
                         telemetry_.reloadCount++;
                     }
+                    failedAttempts = 0;
+                    checksUntilRetry = 0;
                 } else {
-                    std::lock_guard<std::mutex> lock(telemetryMutex_);
-                    telemetry_.failedReloadCount++;
-                    telemetry_.lastError = "Factory returned null bridge";
+                    loadError = "Factory returned null bridge";
                 }
             } catch (const std::exception& e) {
+                loadError = e.what();
+            }
+
+            if (!loadError.empty()) {
+                ++failedAttempts;
+                // Backoff of 1, 2, 4, 8 checks, then no retry until the file changes.
+                checksUntilRetry = failedAttempts < kMaxLoadAttempts ? 1 << (failedAttempts - 1) : 0;
                 std::lock_guard<std::mutex> lock(telemetryMutex_);
-                telemetry_.failedReloadCount++;
-                telemetry_.lastError = e.what();
+                if (failedAttempts == 1) telemetry_.failedReloadCount++;
+                telemetry_.lastError = std::move(loadError);
             }
         }
     }

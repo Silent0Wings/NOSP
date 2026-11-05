@@ -37,7 +37,8 @@
 //       active prebuilt tree is the live one. Also writes PREFIX_<path>_buckets.csv (lookup, active, flipped)
 //       and a flips table in PREFIX.md. A .nospbkt for another mesh is exit 4; missing / corrupt is exit 2.
 //
-// Writes PREFIX_<path>.csv (deterministic columns), PREFIX_<path>_timing.csv and
+// Writes PREFIX_<path>.csv (deterministic columns), PREFIX_<path>_counts.csv (box and
+// triangle test counts, plain model runs only), PREFIX_<path>_timing.csv and
 // PREFIX.md. No stub: a missing model or one the predictor cannot load is exit
 // 2, an ONNX without the nosp.dataset_sha256 stamp (unbound) is exit 4.
 // --visual (runtime-inference-replay-runner `visual-mode`): after measuring and
@@ -389,7 +390,8 @@ int main(int argc, char** argv) {
         const auto rows = nosp::neural::RunReplay(mesh.mesh.triangles, cfg, controller);
         const std::string stem = out + "_" + std::string(nosp::neural::ReplayPathName(p));
         if (!WriteText(stem + ".csv", nosp::neural::ReplayCsv(rows)) ||
-            !WriteText(stem + "_timing.csv", nosp::neural::ReplayTimingCsv(rows))) {
+            !WriteText(stem + "_timing.csv", nosp::neural::ReplayTimingCsv(rows)) ||
+            !WriteText(stem + "_counts.csv", nosp::neural::ReplayCountsCsv(rows))) {
             std::fprintf(stderr, "nosp_runtime_replay: cannot write %s.csv\n", stem.c_str());
             return 3;
         }

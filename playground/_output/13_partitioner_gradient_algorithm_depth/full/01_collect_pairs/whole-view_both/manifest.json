@@ -26,7 +26,7 @@
   "cellsPerPose": 1,
   "slots": 11,
   "rayTraces": 276824064,
-  "collectionSeconds": 142.556,
+  "collectionSeconds": 138.628,
   "recordsCrc32": 2826929240,
   "recordsBytes": 2840896,
   "notImplementedInThisStage": ["Model 4 training", "StructureSwitchController", "GradientSwitchIndex", "scripted-path switch rate (needs runtime-inference-replay-runner)", "orientation ablation run", "weight-ratio sweep", ".nospgrad container framing"],

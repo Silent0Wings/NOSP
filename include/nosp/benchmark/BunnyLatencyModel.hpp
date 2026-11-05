@@ -21,6 +21,14 @@ struct BunnyLatencyRows {
     std::uint32_t queryFrusta = 16; ///< "frusta" counter of that row
 };
 
+/// One pass of BM_BunnyLatency_TreeQuery: the time to trace \p views ray grids.
+/// Arg 0 is the fresh tree (built for each view), arg 1 the stale baseline (the tree
+/// from the last refit pose, owner decision 2026-11-05).
+struct BunnyTreeQueryRow {
+    double passUs = 0.0;       ///< BM_BunnyLatency_TreeQuery/i, one pass of views
+    std::uint32_t views = 16;  ///< "views" counter of that row
+};
+
 /// Refit cost in microseconds: T_infer + T_build + T_copyout.
 [[nodiscard]] inline double RefitCostUs(const BunnyLatencyRows& r) noexcept {
     return r.inferUs + r.buildUs + r.copyOutUs;
@@ -44,6 +52,19 @@ struct BunnyLatencyRows {
     return nosp::neural::DynamicPartitionController::BreakEvenQueries(
         static_cast<float>(refitRows.inferUs * toMs),
         static_cast<float>((refitRows.buildUs + refitRows.copyOutUs) * toMs), gainUs);
+}
+
+/// N_break-even from the measured pair of tree rows: the refit's cost comes from
+/// \p refitRows, the per-query saving from stale - fresh on the same views and rays.
+/// \p refitRows' own query fields are not read. views == 0 yields UINT64_MAX.
+[[nodiscard]] inline std::uint64_t BreakEvenFromTreeRows(const BunnyLatencyRows& refitRows,
+                                                         const BunnyTreeQueryRow& fresh,
+                                                         const BunnyTreeQueryRow& stale) noexcept {
+    if (fresh.views == 0 || stale.views == 0) return UINT64_MAX;
+    BunnyLatencyRows rows = refitRows;
+    rows.queryPassUs = fresh.passUs;
+    rows.queryFrusta = fresh.views;
+    return BreakEvenFromRows(rows, stale.passUs / static_cast<double>(stale.views));
 }
 
 } // namespace nosp::benchmark

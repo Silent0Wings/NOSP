@@ -51,6 +51,42 @@ def _held_directions(held: np.ndarray, shell: int, n_dirs: int) -> set:
     return set((inside - lo).tolist())
 
 
+def _shell_records_at_radii(n_shells: int, n_dirs: int) -> np.ndarray:
+    """Records on real shells: radius 1, 2, 3... with directions fanned around each."""
+    recs = _shell_records(n_shells, n_dirs)
+    for i in range(len(recs)):
+        shell, direction = divmod(i, n_dirs)
+        angle = 2.0 * np.pi * direction / n_dirs
+        recs["pose"]["posX"][i] = (shell + 1.0) * np.cos(angle)
+        recs["pose"]["posZ"][i] = (shell + 1.0) * np.sin(angle)
+    return recs
+
+
+@pytest.mark.parametrize("n_dirs", (998, 1001))
+@pytest.mark.parametrize("strategy", ("interleaved", "cap_holdout", "distance_holdout"))
+def test_warns_when_n_mod_5_is_not_zero_and_indices_are_unchanged(n_dirs, strategy):
+    recs = _shell_records_at_radii(SHELLS, n_dirs)
+    with pytest.warns(UserWarning, match=r"N % 5 != 0"):
+        warned = dp.make_splits(recs, strategy=strategy)
+    # The rule is unchanged: the warning path decides nothing about the indices.
+    n = len(recs)
+    if strategy == "interleaved":
+        assert np.array_equal(warned.val, np.flatnonzero(np.arange(n) % 10 == 0))
+        assert np.array_equal(warned.test, np.flatnonzero(np.arange(n) % 10 == 5))
+        assert np.array_equal(warned.train, np.flatnonzero(np.arange(n) % 5 != 0))
+    assert len(warned.train) + len(warned.val) + len(warned.test) == n
+
+
+@pytest.mark.parametrize("recs", (
+    _shell_records_at_radii(SHELLS, 1000),       # N % 5 == 0
+    _shell_records_at_radii(1, 998),             # one radius: not a shell dataset
+    _shell_records(SHELLS, 1001),                # every position equal
+), ids=("n-mod-5-zero", "single-shell", "no-positions"))
+def test_no_warning_otherwise(recs, recwarn):
+    dp.make_splits(recs, strategy="interleaved")
+    assert not [w for w in recwarn.list if "N % 5" in str(w.message)]
+
+
 @pytest.mark.parametrize("n_dirs", N_VALUES)
 def test_interleaved_split_is_a_rule_on_pose_index(n_dirs):
     recs = _shell_records(SHELLS, n_dirs)

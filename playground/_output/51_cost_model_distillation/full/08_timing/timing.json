@@ -18,12 +18,12 @@
     [
       "P4 load",
       "PASS",
-      "foreign CPU load 1.7 % (limit 15 %, provisional); top: Antigravity IDE 14.8 % of a core, Antigravity IDE 4.7 % of a core, CrossDeviceService 3.1 % of a core"
+      "foreign CPU load 1 % (limit 8 %, provisional); top: claude 3.1 % of a core, Antigravity IDE 3.1 % of a core, syncthing 3.1 % of a core"
     ],
     [
       "P6 thermal",
       "PASS",
-      "NVIDIA P0 55 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 112 % of base, CPU temperature unreadable (needs admin)"
+      "NVIDIA P0 53 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 119 % of base, CPU temperature unreadable (needs admin)"
     ]
   ],
   "load_after_each_unit": [
@@ -31,105 +31,105 @@
       "check_after": [
         "P4 load (during)",
         "PASS",
-        "foreign load after the timing 4.2 % (limit 15 %)"
+        "foreign load after the timing 2.3 % (limit 8 %)"
       ]
     },
     {
       "check_after": [
         "P4 load (during)",
         "PASS",
-        "foreign load after the timing 4.7 % (limit 15 %)"
+        "foreign load after the timing 1.9 % (limit 8 %)"
       ]
     },
     {
       "check_after": [
         "P4 load (during)",
         "PASS",
-        "foreign load after the timing 4.4 % (limit 15 %)"
+        "foreign load after the timing 1.5 % (limit 8 %)"
       ]
     },
     {
       "check_after": [
         "P4 load (during)",
         "PASS",
-        "foreign load after the timing 1.4 % (limit 15 %)"
+        "foreign load after the timing 1.4 % (limit 8 %)"
       ]
     },
     {
       "check_after": [
         "P4 load (during)",
         "PASS",
-        "foreign load after the timing 1.8 % (limit 15 %)"
+        "foreign load after the timing 1 % (limit 8 %)"
       ]
     },
     {
       "check_after": [
         "P4 load (during)",
         "PASS",
-        "foreign load after the timing 1.9 % (limit 15 %)"
+        "foreign load after the timing 0.3 % (limit 8 %)"
       ]
     }
   ],
   "units": {
     "interleaved/1337": {
       "views": 32.0,
-      "tool_s_planes": 0.24402620000000042,
-      "tool_s_no_planes": 0.1599649000000003,
-      "per_candidate_us": 2626.9156250000037,
-      "surrogate_view_us": 50.200000000444334,
-      "surrogate_candidate_us": 0.41487603306152343,
-      "classifier_view_us": 15.100000000600744,
-      "speedup": 6331.808578131216
+      "tool_s_planes": 0.23549109999999018,
+      "tool_s_no_planes": 0.15707850000001145,
+      "per_candidate_us": 2450.3937499993353,
+      "surrogate_view_us": 50.19999997557534,
+      "surrogate_candidate_us": 0.4148760328559945,
+      "classifier_view_us": 15.50000001770968,
+      "speedup": 5906.327567613141
     },
     "interleaved/7": {
       "views": 32.0,
-      "tool_s_planes": 0.24167509999999837,
-      "tool_s_no_planes": 0.16904129999999995,
-      "per_candidate_us": 2269.8062499999505,
-      "surrogate_view_us": 50.65000000037401,
-      "surrogate_candidate_us": 0.41859504132540504,
-      "classifier_view_us": 15.499999999946112,
-      "speedup": 5422.439412595577
+      "tool_s_planes": 0.23713640000005398,
+      "tool_s_no_planes": 0.1592999000000077,
+      "per_candidate_us": 2432.390625001446,
+      "surrogate_view_us": 50.600000008671486,
+      "surrogate_candidate_us": 0.4181818182534834,
+      "classifier_view_us": 15.50000001770968,
+      "speedup": 5816.586276180564
     },
     "interleaved/42": {
       "views": 32.0,
-      "tool_s_planes": 0.239146599999998,
-      "tool_s_no_planes": 0.16087659999999815,
-      "per_candidate_us": 2445.937499999995,
-      "surrogate_view_us": 50.900000001519174,
-      "surrogate_candidate_us": 0.4206611570373486,
-      "classifier_view_us": 15.450000001138164,
-      "speedup": 5814.507612793048
+      "tool_s_planes": 0.23842600000000402,
+      "tool_s_no_planes": 0.15525109999998676,
+      "per_candidate_us": 2599.215625000539,
+      "surrogate_view_us": 50.29999999806023,
+      "surrogate_candidate_us": 0.4157024793228118,
+      "classifier_view_us": 15.600000040194573,
+      "speedup": 6252.586294974032
     },
     "cap_holdout/1337": {
       "views": 32.0,
-      "tool_s_planes": 0.24419500000000127,
-      "tool_s_no_planes": 0.16197950000000105,
-      "per_candidate_us": 2569.234375000007,
-      "surrogate_view_us": 50.99999999913507,
-      "surrogate_candidate_us": 0.42148760329863694,
-      "classifier_view_us": 15.399999998777503,
-      "speedup": 6095.634497652414
+      "tool_s_planes": 0.23585789999998497,
+      "tool_s_no_planes": 0.16463110000000825,
+      "per_candidate_us": 2225.8374999992725,
+      "surrogate_view_us": 50.84999997961859,
+      "surrogate_candidate_us": 0.4202479337158561,
+      "classifier_view_us": 15.799999971477519,
+      "speedup": 5296.4864819638515
     },
     "cap_holdout/7": {
       "views": 32.0,
-      "tool_s_planes": 0.2461979999999997,
-      "tool_s_no_planes": 0.16768820000000062,
-      "per_candidate_us": 2453.431249999971,
-      "surrogate_view_us": 50.400000001005196,
-      "surrogate_candidate_us": 0.41652892562814214,
-      "classifier_view_us": 15.299999997608893,
-      "speedup": 5890.182167541184
+      "tool_s_planes": 0.23963419999995494,
+      "tool_s_no_planes": 0.1634406999999669,
+      "per_candidate_us": 2381.046874999626,
+      "surrogate_view_us": 51.05000002458837,
+      "surrogate_candidate_us": 0.4219008266494907,
+      "classifier_view_us": 15.599999983351154,
+      "speedup": 5643.617467897892
     },
     "cap_holdout/42": {
       "views": 32.0,
-      "tool_s_planes": 0.24422859999999957,
-      "tool_s_no_planes": 0.16429490000000158,
-      "per_candidate_us": 2497.9281249999376,
-      "surrogate_view_us": 51.55000000200971,
-      "surrogate_candidate_us": 0.42603305786784884,
-      "classifier_view_us": 15.400000002330216,
-      "speedup": 5863.226054572436
+      "tool_s_planes": 0.23619029999997565,
+      "tool_s_no_planes": 0.1622021000000018,
+      "per_candidate_us": 2312.131249999183,
+      "surrogate_view_us": 50.40000002054512,
+      "surrogate_candidate_us": 0.4165289257896291,
+      "classifier_view_us": 15.399999995224789,
+      "speedup": 5550.95002253683
     }
   }
 }

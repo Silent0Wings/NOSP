@@ -1,5 +1,5 @@
 {
-  "fingerprint": "fccba0f64d9e4a2b",
+  "fingerprint": "14c6fd6f5623e1b0",
   "stages": {
     "poses": {
       "outputs": {
@@ -9,8 +9,8 @@
       "metrics": {
         "poses": 6000
       },
-      "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-      "finished_utc": "2026-11-04T17:10:45+00:00",
+      "code_sha256": "9d6992f98deba361d529a0425cd5089c1b493cdafff4a10f61633fd2fee47724",
+      "finished_utc": "2026-11-05T14:49:00+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
@@ -24,17 +24,17 @@
         "sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\02_select\\structures.nospstruct",
         "global_best": "uniform-grid"
       },
-      "seconds": 303.0,
+      "seconds": 288.6,
       "metrics": {
         "view_dependence_index": 0.4962,
         "oracle_gain_pct": 4.369
       },
-      "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-      "finished_utc": "2026-11-05T02:13:52+00:00",
+      "code_sha256": "9d6992f98deba361d529a0425cd5089c1b493cdafff4a10f61633fd2fee47724",
+      "finished_utc": "2026-11-05T14:53:49+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
+          "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
           "stage": "select"
         }
       ]
@@ -54,20 +54,20 @@
           }
         }
       },
-      "seconds": 38.8,
+      "seconds": 36.0,
       "metrics": {},
-      "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-      "finished_utc": "2026-11-05T02:14:31+00:00",
+      "code_sha256": "9d6992f98deba361d529a0425cd5089c1b493cdafff4a10f61633fd2fee47724",
+      "finished_utc": "2026-11-05T14:54:25+00:00",
       "binaries": []
     },
     "calibrate": {
       "outputs": {
         "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\04_calibrate\\thresholds.json"
       },
-      "seconds": 7.0,
+      "seconds": 6.8,
       "metrics": {},
-      "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-      "finished_utc": "2026-11-05T02:14:38+00:00",
+      "code_sha256": "9d6992f98deba361d529a0425cd5089c1b493cdafff4a10f61633fd2fee47724",
+      "finished_utc": "2026-11-05T14:54:32+00:00",
       "binaries": []
     },
     "score": {
@@ -130,22 +130,22 @@
           }
         ]
       },
-      "seconds": 5.1,
+      "seconds": 5.0,
       "metrics": {},
-      "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-      "finished_utc": "2026-11-05T02:14:43+00:00",
+      "code_sha256": "9d6992f98deba361d529a0425cd5089c1b493cdafff4a10f61633fd2fee47724",
+      "finished_utc": "2026-11-05T14:54:37+00:00",
       "binaries": []
     },
     "other_meshes": {
       "outputs": {
         "other_meshes": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\06_other_meshes\\other_meshes.json"
       },
-      "seconds": 295.2,
+      "seconds": 283.1,
       "metrics": {
         "other_meshes_measured": 4.0
       },
-      "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-      "finished_utc": "2026-11-05T02:19:38+00:00",
+      "code_sha256": "9d6992f98deba361d529a0425cd5089c1b493cdafff4a10f61633fd2fee47724",
+      "finished_utc": "2026-11-05T14:59:20+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
@@ -154,7 +154,7 @@
         },
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
+          "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
           "stage": "other_meshes"
         }
       ]
@@ -210,8 +210,8 @@
         "feasible_selector_tier_units": 3.0,
         "feasible_knn_tier_units": 3.0
       },
-      "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-      "finished_utc": "2026-11-05T02:19:38+00:00",
+      "code_sha256": "9d6992f98deba361d529a0425cd5089c1b493cdafff4a10f61633fd2fee47724",
+      "finished_utc": "2026-11-05T14:59:20+00:00",
       "binaries": []
     }
   }

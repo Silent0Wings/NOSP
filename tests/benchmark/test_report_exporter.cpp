@@ -473,6 +473,40 @@ void TestMarkdownHighlightAndSpeedup() {
         CHECK(Near(grid, 1.6666666666666667, kMdTol));
         CHECK(nosp > 1.0 && grid > 1.0); // direction: baseline/test, faster -> >1
 
+        // speedup-with-ci: each row shows BootstrapSpeedupCI95's interval, the same
+        // numbers the API returns, and the interval brackets the point estimate.
+        bool ciHeader = false;
+        for (std::size_t i = static_cast<std::size_t>(speedupIdx); i < lines.size() && !ciHeader; ++i) {
+            ciHeader = lines[i].find("| Speedup Factor | 95% CI (bootstrap) |") != std::string::npos;
+        }
+        CHECK(ciHeader);
+        const std::map<std::string, nosp::benchmark::SpeedupWithCI> withCi =
+            ex.CalculateSpeedupFactorsWithCI("Brute Force");
+        for (const char* backend : { "NOSP Model 1", "Uniform Grid" }) {
+            const std::string prefix = std::string("| ") + backend + " |";
+            bool sawRow = false;
+            for (std::size_t i = static_cast<std::size_t>(speedupIdx); i < lines.size() && !sawRow; ++i) {
+                if (lines[i].rfind(prefix, 0) != 0) continue;
+                sawRow = true;
+                const std::vector<std::string> cells = SplitChar(lines[i], '|');
+                CHECK(cells.size() >= 4);
+                if (cells.size() < 4) break;
+                const std::string ci = Trim(cells[3]);
+                const std::size_t comma = ci.find(", ");
+                CHECK(ci.size() > 2 && ci.front() == '[' && ci.back() == ']' && comma != std::string::npos);
+                if (comma == std::string::npos) break;
+                double lo = 0.0;
+                double hi = 0.0;
+                CHECK(ParseNum(ci.substr(1, comma - 1), lo));
+                CHECK(ParseNum(ci.substr(comma + 2, ci.size() - comma - 3), hi));
+                const nosp::benchmark::SpeedupWithCI api = withCi.at(backend);
+                CHECK(Near(lo, api.lo, kMdTol));
+                CHECK(Near(hi, api.hi, kMdTol));
+                CHECK(lo <= api.speedup + kMdTol && api.speedup <= hi + kMdTol);
+            }
+            CHECK(sawRow);
+        }
+
         // The baseline itself is excluded from its own speedup table.
         bool baselineRow = false;
         for (std::size_t i = static_cast<std::size_t>(speedupIdx); i < lines.size(); ++i) {

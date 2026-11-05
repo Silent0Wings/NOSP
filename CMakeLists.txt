@@ -256,7 +256,7 @@ if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
         endforeach()
     endif()
 else()
-    message(STATUS "NOSP: ONNX Runtime not detected in external/onnxruntime. Neural inference mock fallback enabled.")
+    message(STATUS "NOSP: ONNX Runtime not detected in external/onnxruntime. Neural inference is unavailable: CreateModel2LUTBridge returns nullptr. The deterministic mock is opt-in only, via OnnxSessionConfig::useMockBackend.")
     set(NOSP_HAVE_ONNXRUNTIME FALSE)
 endif()
 
@@ -2647,7 +2647,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
     add_test(NAME bench_tools_pytest
         COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe" -m pytest -q
                 -p no:cacheprovider "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/tests/test_run_measured_launch.py"
-                "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/tests/test_view_depth_ab_report.py")
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/tests/test_view_depth_ab_report.py"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/tests/test_collect_gate_inputs.py")
     set_tests_properties(bench_tools_pytest PROPERTIES LABELS "lint" TIMEOUT 120)
     add_test(NAME plot_path_tree_smoke
         COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
@@ -3684,6 +3685,7 @@ if(NOSP_BUILD_TESTS)
             src/render/FrustumExtractor.cpp
             src/spatial/OrientedBSPBuilder.cpp
             src/spatial/BruteForceIndex.cpp
+            src/spatial/PCAOrientedIndex.cpp
         )
         target_include_directories(nosp_oriented_bsp_builder_tests PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -4880,6 +4882,48 @@ if(NOSP_BUILD_TESTS)
             add_test(NAME ${_nosp_bk} COMMAND nosp_${_nosp_bk}_tests)
         endif()
     endforeach()
+endif()
+
+# oriented-bsp-builder Stage 2: the proposer path, the ViewParameterPredictor wiring and
+# the controller sink (OrientedBSPWiring in nosp_core via the glob).
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/test_oriented_bsp_wiring.cpp")
+    add_executable(nosp_oriented_bsp_wiring_tests tests/neural/test_oriented_bsp_wiring.cpp tests/NoAllocTestHarness.cpp)
+    target_link_libraries(nosp_oriented_bsp_wiring_tests PRIVATE nosp_core)
+    add_test(NAME oriented_bsp_wiring COMMAND nosp_oriented_bsp_wiring_tests)
+    nosp_register_onnx_test(oriented_bsp_wiring nosp_oriented_bsp_wiring_tests)
+endif()
+
+# nosp_cost_basis_audit (headroom-cost-basis-audit `wall-clock-correlation`): times real
+# traversal per split family on the bunny and fits Ci/Ct. A timing tool: refuses to run
+# on battery. Links nosp_core only; the full-size run stays on the backlog.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/CostBasisAuditMain.cpp")
+    add_executable(nosp_cost_basis_audit
+        src/tools/CostBasisAuditMain.cpp
+        src/tools/CostBasisAudit.cpp
+        src/tools/PowerStatusWin.cpp
+    )
+    target_link_libraries(nosp_cost_basis_audit PRIVATE nosp_core)
+    set_target_properties(nosp_cost_basis_audit PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+    if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_cost_basis_audit.cpp")
+        add_executable(nosp_cost_basis_audit_tests
+            tests/spatial/test_cost_basis_audit.cpp
+            src/tools/CostBasisAudit.cpp
+        )
+        target_include_directories(nosp_cost_basis_audit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/tools)
+        target_link_libraries(nosp_cost_basis_audit_tests PRIVATE nosp_core)
+        add_test(NAME cost_basis_audit COMMAND nosp_cost_basis_audit_tests)
+        set_tests_properties(cost_basis_audit PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" TIMEOUT 120)
+        nosp_register_onnx_test(cost_basis_audit nosp_cost_basis_audit_tests)
+        # N: no correlation without timing. --out names a path that is never written.
+        add_test(NAME cost_basis_audit_refuses_untimed
+            COMMAND nosp_cost_basis_audit --smoke-views 1 --repeats 0
+                    --out "${CMAKE_BINARY_DIR}/cost_basis_audit_refused")
+        set_tests_properties(cost_basis_audit_refuses_untimed PROPERTIES
+            PASS_REGULAR_EXPRESSION "--repeats must be at least 1" TIMEOUT 30)
+    endif()
 endif()
 
 # asymmetric-split-depth-experiment: per-side depth budgets (SidedSplitBuilder in

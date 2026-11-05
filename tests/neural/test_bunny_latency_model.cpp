@@ -24,6 +24,17 @@ int main() {
     r.queryFrusta = 0;
     CHECK(std::isnan(PerQueryUs(r)));
     CHECK(BreakEvenFromRows(r, 20.0) == UINT64_MAX);
+
+    // The stale-tree baseline: per-query saving = (stale - fresh) / views.
+    BunnyLatencyRows cost;
+    cost.inferUs = 100.0; cost.buildUs = 1800.0; cost.copyOutUs = 100.0; // cost 2000 us
+    const BunnyTreeQueryRow fresh{ 160.0, 16 };  // 10 us / query
+    const BunnyTreeQueryRow stale{ 320.0, 16 };  // 20 us / query
+    CHECK(BreakEvenFromTreeRows(cost, fresh, stale) == 200u);
+    CHECK(BreakEvenFromTreeRows(cost, fresh, fresh) == UINT64_MAX); // no saving
+    CHECK(BreakEvenFromTreeRows(cost, stale, fresh) == UINT64_MAX); // the refit is slower
+    CHECK(BreakEvenFromTreeRows(cost, BunnyTreeQueryRow{ 160.0, 0 }, stale) == UINT64_MAX);
+    CHECK(BreakEvenFromTreeRows(cost, fresh, BunnyTreeQueryRow{ 320.0, 0 }) == UINT64_MAX);
     std::printf("bunny_latency_model: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

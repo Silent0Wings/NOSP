@@ -64,8 +64,16 @@ struct SessionInfo {
     std::vector<std::vector<std::int64_t>> outputShapes;
     std::vector<int> inputElementTypes;   ///< ONNX element types per input (1 = float32)
     std::vector<int> outputElementTypes;  ///< ONNX element types per output (1 = float32)
+    std::string featureContractVersion;   ///< metadata_props nosp.feature_contract_version; "" when the model has none
     bool isValid = false;
 };
+
+/// The input-feature contract this runtime encodes (model-metadata). Keep equal to
+/// FEATURE_CONTRACT_VERSION in tools/training/onnx_provenance.py, which stamps it as
+/// `nosp.feature_contract_version` on every export. A model stamped with another
+/// version is refused at load; a model with no stamp loads with a warning, because
+/// every shipped asset predates the key.
+inline constexpr const char* kFeatureContractVersion = "1";
 
 /// Inference result containing output tensors
 struct InferenceResult {

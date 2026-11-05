@@ -119,6 +119,16 @@ int main() {
         // (RunReplay -> WarmUpPredictor, gate-p99-cold-start 2026-10-17).
         CHECK(calls == 2);
         CHECK(rows[0].inferenceRan && rows[0].rebuildRan);
+        // Supply box / tri test counts to the gate: the counts are the costs' own
+        // inputs, Ct = 1 and Ci = 1.2 as the profiler defaults, one row per frame.
+        for (const ReplayRow& r : rows) {
+            CHECK(r.boxTestsTree > 0 && r.boxTestsSah > 0);
+            CHECK(r.costTree == float(double(r.boxTestsTree) + 1.2 * double(r.triTestsTree)));
+            CHECK(r.costSah == float(double(r.boxTestsSah) + 1.2 * double(r.triTestsSah)));
+        }
+        const std::string countsCsv = ReplayCountsCsv(rows);
+        CHECK(countsCsv.rfind("frame,box_tests_tree,tri_tests_tree,box_tests_sah,tri_tests_sah\n", 0) == 0);
+        CHECK(std::size_t(std::count(countsCsv.begin(), countsCsv.end(), '\n')) == rows.size() + 1);
         std::printf("U %s: %u inference(s), %u rebuild(s) over %u frames\n", s.path.c_str(), s.inferences,
                     s.rebuilds, s.frames);
     }

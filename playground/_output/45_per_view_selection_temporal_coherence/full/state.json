@@ -1,5 +1,5 @@
 {
-  "fingerprint": "97a1048edf3bf986",
+  "fingerprint": "958e7bbe417213f0",
   "stages": {
     "paths": {
       "outputs": {
@@ -162,12 +162,12 @@
         "heldout_frames_front_arc": 21232,
         "heldout_frames_revisit": 42450
       },
-      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-04T18:00:01+00:00",
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-05T15:44:10+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_swap_scheduler.exe",
-          "sha256": "87b719e7e46a65c1f79faa675b373df28a7f0fc5f131c03659914312631e439a",
+          "sha256": "86cccf853df0d9ae1df13d60b64d6a2f4b81ebb5d729e7b91f57a25f78a40993",
           "stage": "paths"
         }
       ]
@@ -180,8 +180,8 @@
       "metrics": {
         "orbit_poses": 6000
       },
-      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-04T18:00:01+00:00",
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-05T15:44:10+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
@@ -194,17 +194,17 @@
       "outputs": {
         "orbit_sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\03_orbit_select\\structures.nospstruct"
       },
-      "seconds": 98.9,
+      "seconds": 94.4,
       "metrics": {
         "orbit_view_dependence_index": 0.4962,
         "orbit_oracle_gain_pct": 4.369
       },
-      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-05T02:21:22+00:00",
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-05T15:45:44+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
+          "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
           "stage": "orbit_select"
         }
       ]
@@ -217,10 +217,10 @@
           "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\04_train\\seed42\\selector.onnx"
         }
       },
-      "seconds": 29.0,
+      "seconds": 27.7,
       "metrics": {},
-      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-05T02:21:51+00:00",
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-05T15:46:12+00:00",
       "binaries": []
     },
     "path_select": {
@@ -238,14 +238,14 @@
           }
         }
       },
-      "seconds": 1253.5,
+      "seconds": 1197.7,
       "metrics": {},
-      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-05T02:42:45+00:00",
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-05T16:06:09+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
+          "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
           "stage": "path_select"
         }
       ]
@@ -254,10 +254,10 @@
       "outputs": {
         "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\06_tune\\thresholds.json"
       },
-      "seconds": 0.1,
+      "seconds": 0.2,
       "metrics": {},
-      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-05T02:42:45+00:00",
+      "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
+      "finished_utc": "2026-11-05T16:06:10+00:00",
       "binaries": []
     }
   }

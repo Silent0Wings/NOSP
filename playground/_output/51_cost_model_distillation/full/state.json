@@ -1,5 +1,5 @@
 {
-  "fingerprint": "4c2d836c2cbb4895",
+  "fingerprint": "7f2940264df81351",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-      "finished_utc": "2026-11-04T20:56:56+00:00",
+      "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+      "finished_utc": "2026-11-05T13:47:21+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -10677,8 +10677,8 @@
         "heldout_views_cap_holdout": 900.0,
         "constant_cell_cap_holdout": 73.0
       },
-      "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-      "finished_utc": "2026-11-04T20:56:56+00:00",
+      "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+      "finished_utc": "2026-11-05T13:47:21+00:00",
       "binaries": []
     },
     "train": {
@@ -10710,23 +10710,23 @@
           }
         }
       },
-      "seconds": 269.9,
+      "seconds": 197.7,
       "metrics": {
         "parameters_surrogate": 8401.0,
         "parameters_classifier": 8353.0
       },
-      "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-      "finished_utc": "2026-11-04T21:01:26+00:00",
+      "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+      "finished_utc": "2026-11-05T13:50:39+00:00",
       "binaries": []
     },
     "picks": {
       "outputs": {
         "picks": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\51_cost_model_distillation\\full\\04_picks\\picks.json"
       },
-      "seconds": 0.6,
+      "seconds": 0.5,
       "metrics": {},
-      "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-      "finished_utc": "2026-11-04T21:01:26+00:00",
+      "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+      "finished_utc": "2026-11-05T13:50:39+00:00",
       "binaries": []
     },
     "score": {
@@ -10843,13 +10843,13 @@
           }
         ]
       },
-      "seconds": 63.9,
+      "seconds": 60.1,
       "metrics": {
         "oracle_trace_vs_label_max_rel_error_interleaved": 4.329042803479588e-09,
         "oracle_trace_vs_label_max_rel_error_cap_holdout": 4.3263545268223205e-09
       },
-      "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-      "finished_utc": "2026-11-04T21:02:30+00:00",
+      "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+      "finished_utc": "2026-11-05T13:51:39+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -10860,18 +10860,18 @@
     },
     "parity": {
       "outputs": {},
-      "seconds": 9.2,
+      "seconds": 8.9,
       "metrics": {
         "parity_rays": 98304.0,
         "parity_hits": 72354.0,
         "parity_mismatches": 0.0
       },
-      "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-      "finished_utc": "2026-11-04T21:02:39+00:00",
+      "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+      "finished_utc": "2026-11-05T13:51:48+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "parity"
         }
       ]
@@ -10917,20 +10917,20 @@
         "constant_vs_sah_cap_holdout": 0.99963,
         "oracle_vs_sah_cap_holdout": 0.98647
       },
-      "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-      "finished_utc": "2026-11-04T21:02:39+00:00",
+      "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+      "finished_utc": "2026-11-05T13:51:48+00:00",
       "binaries": []
     },
     "timing": {
       "outputs": {
         "timing": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\51_cost_model_distillation\\full\\08_timing\\timing.json"
       },
-      "seconds": 37.2,
+      "seconds": 37.4,
       "metrics": {
         "timing_valid": 1.0
       },
-      "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-      "finished_utc": "2026-11-04T21:06:37+00:00",
+      "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+      "finished_utc": "2026-11-05T13:52:26+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -10951,27 +10951,27 @@
       },
       "seconds": 0.0,
       "metrics": {
-        "speedup_interleaved_seed1337": 6331.8,
-        "build_and_trace_us_interleaved_seed1337": 2626.9,
+        "speedup_interleaved_seed1337": 5906.3,
+        "build_and_trace_us_interleaved_seed1337": 2450.4,
         "surrogate_candidate_us_interleaved_seed1337": 0.415,
-        "speedup_interleaved_seed7": 5422.4,
-        "build_and_trace_us_interleaved_seed7": 2269.8,
-        "surrogate_candidate_us_interleaved_seed7": 0.419,
-        "speedup_interleaved_seed42": 5814.5,
-        "build_and_trace_us_interleaved_seed42": 2445.9,
-        "surrogate_candidate_us_interleaved_seed42": 0.421,
-        "speedup_cap_holdout_seed1337": 6095.6,
-        "build_and_trace_us_cap_holdout_seed1337": 2569.2,
-        "surrogate_candidate_us_cap_holdout_seed1337": 0.421,
-        "speedup_cap_holdout_seed7": 5890.2,
-        "build_and_trace_us_cap_holdout_seed7": 2453.4,
-        "surrogate_candidate_us_cap_holdout_seed7": 0.417,
-        "speedup_cap_holdout_seed42": 5863.2,
-        "build_and_trace_us_cap_holdout_seed42": 2497.9,
-        "surrogate_candidate_us_cap_holdout_seed42": 0.426
+        "speedup_interleaved_seed7": 5816.6,
+        "build_and_trace_us_interleaved_seed7": 2432.4,
+        "surrogate_candidate_us_interleaved_seed7": 0.418,
+        "speedup_interleaved_seed42": 6252.6,
+        "build_and_trace_us_interleaved_seed42": 2599.2,
+        "surrogate_candidate_us_interleaved_seed42": 0.416,
+        "speedup_cap_holdout_seed1337": 5296.5,
+        "build_and_trace_us_cap_holdout_seed1337": 2225.8,
+        "surrogate_candidate_us_cap_holdout_seed1337": 0.42,
+        "speedup_cap_holdout_seed7": 5643.6,
+        "build_and_trace_us_cap_holdout_seed7": 2381.0,
+        "surrogate_candidate_us_cap_holdout_seed7": 0.422,
+        "speedup_cap_holdout_seed42": 5551.0,
+        "build_and_trace_us_cap_holdout_seed42": 2312.1,
+        "surrogate_candidate_us_cap_holdout_seed42": 0.417
       },
-      "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-      "finished_utc": "2026-11-04T21:06:37+00:00",
+      "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+      "finished_utc": "2026-11-05T13:52:26+00:00",
       "binaries": []
     }
   }

@@ -22,10 +22,15 @@
 //   T9 oracle parity: Query (through SpatialIndex::QuerySorted) equals
 //      BruteForceIndex on random frusta, for every scene kind and proposal mode.
 //   T10 zero allocation: Build after Reserve, and Query after one warm-up.
+//   T11 plan item 10: leaf membership parity with PCAOrientedIndex.
+// CheckTree also holds the per-node minimum child ratio, so T7's fuzz checks it on every case.
 
 #include "nosp/spatial/OrientedBSPBuilder.hpp"
+#include "nosp/math/Geometry.hpp"
 #include "nosp/render/FrustumExtractor.hpp"
+#include "nosp/spatial/PCAOrientedIndex.hpp"
 #include "nosp/spatial/SpatialIndex.hpp"
+#include "nosp/spatial/SymmetricEigen3.hpp"
 #include "../NoAllocTestHarness.hpp"
 
 #include <algorithm>
@@ -53,6 +58,7 @@ using nosp::spatial::OrientedLeafReason;
 using nosp::spatial::OrientedNodePoolCapacity;
 using nosp::spatial::OrientedPlane;
 using nosp::spatial::OrientedSplitParams;
+using nosp::spatial::OrientedSplitProposer;
 using nosp::spatial::SanitizedSplit;
 using nosp::spatial::SanitizeSplitParams;
 using nosp::spatial::SpatialIndex;
@@ -461,8 +467,102 @@ int CheckTree(const OrientedBSPBuilder& builder, std::span<const BoundingBox> bo
     if (cursor != n) fail("leaf ranges do not cover PrimIndices");
     if (rep.leafCount != leafRanges.size()) fail("report leafCount mismatch");
     if (rep.maxDepthReached > lim.maxDepth) fail("report maxDepthReached above maxDepth");
+
+    // G2, per node: every split leaves each child at least max(1, floor(ratio * count))
+    // primitives. Child ids are always above their parent's, so one reverse pass gets
+    // each subtree's primitive count before its parent needs it.
+    if (visitedCount == nodes.size()) {
+        std::vector<std::size_t> below(nodes.size(), 0);
+        for (std::size_t id = nodes.size(); id-- > 0;) {
+            const OrientedBSPNode& node = nodes[id];
+            if (node.count != 0) {
+                below[id] = node.count;
+                continue;
+            }
+            const std::size_t left = below[node.childOrFirst];
+            const std::size_t right = below[node.childOrFirst + 1];
+            below[id] = left + right;
+            const double scaled = std::floor(static_cast<double>(lim.minChildRatio) * static_cast<double>(below[id]));
+            const std::size_t minChild = std::max<std::size_t>(1, static_cast<std::size_t>(scaled));
+            if (left < minChild || right < minChild) fail("a child is below the minimum child ratio");
+        }
+    }
     return bad;
 }
+
+/// Sets of primitive ids per leaf, sorted, so two trees compare by membership alone.
+template <typename Tree>
+std::vector<std::vector<std::uint32_t>> LeafMembership(const Tree& tree) {
+    std::vector<std::vector<std::uint32_t>> leaves;
+    for (const auto& node : tree.Nodes()) {
+        if (node.count == 0) continue;
+        const auto first = tree.PrimIndices().begin() + static_cast<std::ptrdiff_t>(node.childOrFirst);
+        std::vector<std::uint32_t> ids(first, first + static_cast<std::ptrdiff_t>(node.count));
+        std::sort(ids.begin(), ids.end());
+        leaves.push_back(std::move(ids));
+    }
+    std::sort(leaves.begin(), leaves.end());
+    return leaves;
+}
+
+/// The frame PCAOrientedIndex::RebuildTree computes for a node: the leading eigenvector
+/// of its centroids' covariance, or the largest-extent axis when the eigen-gap is
+/// ambiguous. Offset 0 sits below every centroid, so the plane is refused and the
+/// builder takes the median along that normal: PCAOrientedIndex's own split.
+class PcaFrameProposer final : public OrientedSplitProposer {
+public:
+    explicit PcaFrameProposer(std::span<const BoundingBox> boxes) : boxes_(boxes) {}
+
+    OrientedSplitParams Propose(std::uint32_t, std::span<const std::uint32_t> primIds,
+                                const BoundingBox&) noexcept override {
+        double sum[3] = { 0.0, 0.0, 0.0 };
+        float extMin[3] = { kFltMax, kFltMax, kFltMax };
+        float extMax[3] = { -kFltMax, -kFltMax, -kFltMax };
+        for (const std::uint32_t id : primIds) {
+            const Vector3 c = nosp::math::Centroid(boxes_[id]);
+            const float cx[3] = { c.x, c.y, c.z };
+            for (int k = 0; k < 3; ++k) {
+                sum[k] += static_cast<double>(cx[k]);
+                extMin[k] = std::min(extMin[k], cx[k]);
+                extMax[k] = std::max(extMax[k], cx[k]);
+            }
+        }
+        const double inv = 1.0 / static_cast<double>(primIds.size());
+        double s00 = 0.0, s01 = 0.0, s02 = 0.0, s11 = 0.0, s12 = 0.0, s22 = 0.0;
+        for (const std::uint32_t id : primIds) {
+            const Vector3 c = nosp::math::Centroid(boxes_[id]);
+            const double d0 = static_cast<double>(c.x) - sum[0] * inv;
+            const double d1 = static_cast<double>(c.y) - sum[1] * inv;
+            const double d2 = static_cast<double>(c.z) - sum[2] * inv;
+            s00 += d0 * d0; s01 += d0 * d1; s02 += d0 * d2;
+            s11 += d1 * d1; s12 += d1 * d2; s22 += d2 * d2;
+        }
+        double cov[3][3] = { { s00 * inv, s01 * inv, s02 * inv },
+                             { s01 * inv, s11 * inv, s12 * inv },
+                             { s02 * inv, s12 * inv, s22 * inv } };
+        double eval[3];
+        double evec[3][3];
+        nosp::spatial::detail::SymmetricEigen3(cov, eval, evec);
+
+        OrientedSplitParams proposal;
+        if (eval[0] - eval[1] <= 1e-3 * std::abs(eval[0])) {
+            const float ext[3] = { extMax[0] - extMin[0], extMax[1] - extMin[1], extMax[2] - extMin[2] };
+            int axis = 0;
+            if (ext[1] > ext[axis]) axis = 1;
+            if (ext[2] > ext[axis]) axis = 2;
+            proposal.normal = { axis == 0 ? 1.0f : 0.0f, axis == 1 ? 1.0f : 0.0f, axis == 2 ? 1.0f : 0.0f };
+        } else {
+            proposal.normal = { static_cast<float>(evec[0][0]), static_cast<float>(evec[1][0]),
+                                static_cast<float>(evec[2][0]) };
+        }
+        proposal.offset = 0.0f;
+        proposal.splitProbability = 1.0f;
+        return proposal;
+    }
+
+private:
+    std::span<const BoundingBox> boxes_;
+};
 
 /// Oracle parity through the SpatialIndex contract (QuerySorted on both sides).
 int CheckParity(SpatialIndex& index, std::span<const BoundingBox> boxes, std::mt19937& rng,
@@ -808,6 +908,50 @@ void TestDeterminism() {
     CHECK(mismatches == 0);
 }
 
+/// Plan item 10: PCA-frame proposals at the median reproduce PCAOrientedIndex's leaves,
+/// and both match the oracle.
+///
+/// Where this holds exactly: every node count even (256 objects, bucket 8), or a scene
+/// whose frames are all the positive axis. The builder canonicalizes the normal's sign
+/// (n and -n are one plane) and PCAOrientedIndex keeps the eigenvector's sign, so at an
+/// odd count with a flipped frame the extra median object lands on the other side. The
+/// tree is valid and parity with the oracle still holds; only the leaf split differs.
+void TestPcaLeafMembershipParity() {
+    nosp::spatial::PartitionConfig cfg;
+    cfg.bucketSize = 8;
+    cfg.maxDepth = 12;
+    OrientedBuildLimits limits;
+    limits.bucketSize = cfg.bucketSize;
+    limits.maxDepth = cfg.maxDepth;
+
+    std::mt19937 rng(6060);
+    std::size_t visibleTotal = 0;
+    const auto check = [&](std::size_t n, int kind, const char* tag) {
+        const std::vector<BoundingBox> boxes = MakeScene(rng, n, kind);
+        nosp::spatial::PCAOrientedIndex pca(cfg);
+        pca.Build(boxes);
+
+        PcaFrameProposer proposer(boxes);
+        OrientedBSPBuilder builder(limits);
+        const OrientedBuildReport rep = builder.Build(boxes, proposer, OrientedBuildMode::Obvh);
+        CHECK(CheckTree(builder, boxes, tag) == 0);
+        CHECK(rep.predictedSplits == 0);  // every split is the median, as in PCAOrientedIndex
+        CHECK(rep.medianFallbacks == rep.leafCount - 1);
+        CHECK(LeafMembership(builder) == LeafMembership(pca));
+
+        SpatialIndex& index = builder;
+        CHECK(CheckParity(index, boxes, rng, 32, visibleTotal, tag) == 0);
+        SpatialIndex& pcaIndex = pca;
+        CHECK(CheckParity(pcaIndex, boxes, rng, 32, visibleTotal, tag) == 0);
+    };
+    check(256, kUniform, "pca-parity-uniform");
+    check(256, kDiagonal, "pca-parity-diagonal");
+    check(256, kClustered, "pca-parity-clustered");
+    check(256, kFlat, "pca-parity-flat");
+    check(300, kIdenticalCentres, "pca-parity-identical"); // odd counts: every frame is +x
+    CHECK(visibleTotal > 0);
+}
+
 void QueryAll(const SpatialIndex& index, const std::vector<Frustum>& frusta,
               std::vector<std::size_t>& out) {
     for (const Frustum& f : frusta) {
@@ -900,6 +1044,7 @@ int main(int argc, char** argv) {
     TestDeterminism();        // T8
     TestOracleParity();       // T9
     TestZeroAllocation();     // T10
+    TestPcaLeafMembershipParity(); // T11
 
     const int harnessFailures = nosp::test::GetFailureCount();
     const int failures = g_failures + harnessFailures;

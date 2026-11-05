@@ -1,5 +1,5 @@
 {
-  "fingerprint": "c59b7504c21e2acb",
+  "fingerprint": "ad7a499dfa38e331",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:45:45+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:22:21+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -26,10 +26,10 @@
         "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\02_labels\\trees.hier",
         "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt"
       },
-      "seconds": 22.3,
+      "seconds": 22.0,
       "metrics": {},
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:46:07+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:22:43+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_hier_datagen.exe",
@@ -290,14 +290,14 @@
           238
         ]
       },
-      "seconds": 75.0,
+      "seconds": 70.4,
       "metrics": {
         "h0_holdout_axis_accuracy_seed1337": 0.62143,
         "h0_holdout_axis_accuracy_seed7": 0.60238,
         "h0_holdout_axis_accuracy_seed42": 0.59286
       },
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:47:22+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:23:53+00:00",
       "binaries": []
     },
     "choose_root": {
@@ -314,22 +314,22 @@
         "fixed_root_t": 0.44,
         "fixed_root_regret_train": 1.00683
       },
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:47:22+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:23:53+00:00",
       "binaries": []
     },
     "label_below_root": {
       "outputs": {
         "below_hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\05_label_below_root\\below_root.hier"
       },
-      "seconds": 15.8,
+      "seconds": 16.1,
       "metrics": {},
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:47:38+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:24:09+00:00",
       "binaries": [
         {
           "path": "build/bin/hgl_label_below_root.exe",
-          "sha256": "b00b89e801aac9025b699e8379c65f9627efcb87c7a2a725c609e9d103fc87f3",
+          "sha256": "dcd9566f3f7ac023ae4715b9a38e83cd73c0bc45fc5ffe7963e58aa57e72aa04",
           "stage": "label_below_root"
         }
       ]
@@ -342,28 +342,28 @@
           "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\06_train_below_root\\seed42\\model.onnx"
         }
       },
-      "seconds": 75.2,
+      "seconds": 71.3,
       "metrics": {
         "h1_holdout_axis_accuracy_seed1337": 0.65952,
         "h1_holdout_axis_accuracy_seed7": 0.69286,
         "h1_holdout_axis_accuracy_seed42": 0.67381
       },
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:48:53+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:25:20+00:00",
       "binaries": []
     },
     "rollouts": {
       "outputs": {
         "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\07_rollouts\\trees.json"
       },
-      "seconds": 0.9,
+      "seconds": 0.8,
       "metrics": {},
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:48:54+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:25:21+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "rollouts"
         }
       ]
@@ -455,10 +455,10 @@
           }
         ]
       },
-      "seconds": 5.5,
+      "seconds": 5.3,
       "metrics": {},
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:49:00+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:25:27+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -469,18 +469,18 @@
     },
     "parity": {
       "outputs": {},
-      "seconds": 7.9,
+      "seconds": 7.6,
       "metrics": {
         "parity_rays": 81920.0,
         "parity_hits": 12170.0,
         "parity_mismatches": 0.0
       },
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:49:08+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:25:34+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "parity"
         }
       ]
@@ -521,8 +521,8 @@
         "h2_vs_h0_seed42": 0.98745,
         "h1_labels_vs_h0_labels_seed42": 0.999
       },
-      "code_sha256": "d41c061172fa5635a22960dfb141654bb507388bab284e5cce7dfaf1abe43210",
-      "finished_utc": "2026-11-04T19:49:08+00:00",
+      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
+      "finished_utc": "2026-11-05T13:25:34+00:00",
       "binaries": []
     }
   }

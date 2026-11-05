@@ -41,6 +41,14 @@ from nosp_train.model1_architecture import Model1ResMLP  # noqa: E402
 GIT_SHA_RE = re.compile(r"[0-9a-f]{40,64}|unknown")
 
 
+def test_cpp_runtime_expects_the_stamped_contract_version():
+    """OnnxRuntimeBridge refuses any other version, so the two constants must agree."""
+    header = Path(__file__).resolve().parents[3] / "include" / "nosp" / "neural" / "OnnxRuntimeBridge.hpp"
+    match = re.search(r'kFeatureContractVersion = "([^"]*)"', header.read_text(encoding="utf-8"))
+    assert match is not None, "kFeatureContractVersion not found in OnnxRuntimeBridge.hpp"
+    assert match.group(1) == prov.FEATURE_CONTRACT_VERSION
+
+
 def _assert_identity(props: dict) -> None:
     assert props.get(prov.KEY_FEATURE_CONTRACT_VERSION) == prov.FEATURE_CONTRACT_VERSION
     assert prov.FEATURE_CONTRACT_VERSION == "1"

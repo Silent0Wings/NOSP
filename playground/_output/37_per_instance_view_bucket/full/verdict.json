@@ -15,24 +15,48 @@
   "dataset": null,
   "report": "03_gate/reports/summary.md",
   "detail": "every held-out scene must satisfy pooled_ray_reduction >= 0.05 and pooled_ray_reduction_vs_c1 >= 0.01 and ray_worse_frac <= 0.01 and cull_worse_frac <= 0.01: 0/6 pass; Provisional: the owner has not confirmed this gate.; REVIEW: the view-table ceiling is below 1 % on ['bunny', 'curved_torus']: these meshes have no view dependence to exploit, whatever the selection rule.",
-  "finished_utc": "2026-11-04T15:42:26+00:00",
+  "finished_utc": "2026-11-05T13:05:30+00:00",
   "provenance": {
     "flow_sha256": "a96f521fc5631953fd2c17be1ae069e1b65732cf959d743dc608deab4ac20091",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "path": "build/bin/pivb_build.exe",
-        "sha256": "cbc205fcefbbeafa5c3e55035838da11107b1126c62852cb40694a95538191ab",
+        "sha256": "0712002cd48eb219f0fb5fca0424fa4b9d260bd4aeb176609e0086028695da7e",
         "stage": "bucket"
       },
       {
         "path": "build/bin/pivb_bench.exe",
-        "sha256": "c46447deeb197ee8e14a32f5a7db95cf9d9d172f87fa31f2a50e1bc7a89e7c8e",
+        "sha256": "5afc1f83c291f33ac666245c70ffefb8ff764770386ea8753702dc7510d9c734",
         "stage": "bench"
       }
     ],
@@ -40,20 +64,20 @@
       {
         "name": "bucket",
         "status": "ran",
-        "code_sha256": "fd044415a0a3e7c2d649f7928d87c91c6e2eb1596be3ebcd0404a0adfe08a5b4",
-        "finished_utc": "2026-11-04T15:40:40+00:00"
+        "code_sha256": "52793d21db12883062a18b460b05847da4c1ca1fb3eb5d0d62a798239456fc8c",
+        "finished_utc": "2026-11-05T13:03:35+00:00"
       },
       {
         "name": "bench",
         "status": "ran",
-        "code_sha256": "fd044415a0a3e7c2d649f7928d87c91c6e2eb1596be3ebcd0404a0adfe08a5b4",
-        "finished_utc": "2026-11-04T15:42:25+00:00"
+        "code_sha256": "52793d21db12883062a18b460b05847da4c1ca1fb3eb5d0d62a798239456fc8c",
+        "finished_utc": "2026-11-05T13:05:21+00:00"
       },
       {
         "name": "gate",
         "status": "ran",
-        "code_sha256": "fd044415a0a3e7c2d649f7928d87c91c6e2eb1596be3ebcd0404a0adfe08a5b4",
-        "finished_utc": "2026-11-04T15:42:25+00:00"
+        "code_sha256": "52793d21db12883062a18b460b05847da4c1ca1fb3eb5d0d62a798239456fc8c",
+        "finished_utc": "2026-11-05T13:05:21+00:00"
       }
     ],
     "gate_spec": {
