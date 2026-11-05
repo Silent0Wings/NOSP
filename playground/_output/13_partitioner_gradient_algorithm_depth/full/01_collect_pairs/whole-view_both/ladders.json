@@ -1,0 +1,32 @@
+{
+  "recordsVersion": 2,
+  "smoke": false,
+  "entrants": [
+    {"entrantId": 0, "name": "bruteforce", "knob": "none", "defaultRung": 0, "reason": "linear scan: no hierarchy, so no depth knob", "rungs": [{"requested": 0, "effectiveDepth": 0, "collapsedIntoPrevious": false}]},
+    {"entrantId": 3, "name": "flatbvh-sah", "knob": "max-depth", "defaultRung": 4, "reason": "", "rungs": [{"requested": 4, "effectiveDepth": 4, "collapsedIntoPrevious": false}, {"requested": 6, "effectiveDepth": 6, "collapsedIntoPrevious": false}, {"requested": 8, "effectiveDepth": 8, "collapsedIntoPrevious": false}, {"requested": 10, "effectiveDepth": 10, "collapsedIntoPrevious": false}, {"requested": 12, "effectiveDepth": 12, "collapsedIntoPrevious": false}, {"requested": 16, "effectiveDepth": 12, "collapsedIntoPrevious": true}, {"requested": 24, "effectiveDepth": 12, "collapsedIntoPrevious": true}, {"requested": 32, "effectiveDepth": 12, "collapsedIntoPrevious": true}, {"requested": 48, "effectiveDepth": 12, "collapsedIntoPrevious": true}]},
+    {"entrantId": 8, "name": "pca-oriented", "knob": "max-depth", "defaultRung": 4, "reason": "", "rungs": [{"requested": 4, "effectiveDepth": 3, "collapsedIntoPrevious": false}, {"requested": 6, "effectiveDepth": 5, "collapsedIntoPrevious": false}, {"requested": 8, "effectiveDepth": 7, "collapsedIntoPrevious": false}, {"requested": 10, "effectiveDepth": 9, "collapsedIntoPrevious": false}, {"requested": 12, "effectiveDepth": 10, "collapsedIntoPrevious": false}, {"requested": 16, "effectiveDepth": 10, "collapsedIntoPrevious": true}]}
+  ],
+  "slots": [
+    {"slot": 0, "label": "bruteforce", "entrantId": 0, "rung": 0, "requested": 0, "effectiveDepth": 0, "defaultRung": true},
+    {"slot": 1, "label": "flatbvh-sah-d4", "entrantId": 3, "rung": 0, "requested": 4, "effectiveDepth": 4, "defaultRung": false},
+    {"slot": 2, "label": "flatbvh-sah-d6", "entrantId": 3, "rung": 1, "requested": 6, "effectiveDepth": 6, "defaultRung": false},
+    {"slot": 3, "label": "flatbvh-sah-d8", "entrantId": 3, "rung": 2, "requested": 8, "effectiveDepth": 8, "defaultRung": false},
+    {"slot": 4, "label": "flatbvh-sah-d10", "entrantId": 3, "rung": 3, "requested": 10, "effectiveDepth": 10, "defaultRung": false},
+    {"slot": 5, "label": "flatbvh-sah-d12", "entrantId": 3, "rung": 4, "requested": 12, "effectiveDepth": 12, "defaultRung": true},
+    {"slot": 6, "label": "pca-oriented-d4", "entrantId": 8, "rung": 0, "requested": 4, "effectiveDepth": 3, "defaultRung": false},
+    {"slot": 7, "label": "pca-oriented-d6", "entrantId": 8, "rung": 1, "requested": 6, "effectiveDepth": 5, "defaultRung": false},
+    {"slot": 8, "label": "pca-oriented-d8", "entrantId": 8, "rung": 2, "requested": 8, "effectiveDepth": 7, "defaultRung": false},
+    {"slot": 9, "label": "pca-oriented-d10", "entrantId": 8, "rung": 3, "requested": 10, "effectiveDepth": 9, "defaultRung": false},
+    {"slot": 10, "label": "pca-oriented-d12", "entrantId": 8, "rung": 4, "requested": 12, "effectiveDepth": 10, "defaultRung": true}
+  ],
+  "excluded": [
+    "bvh-index: vendored node set has no read-only accessor yet (plan_per_view_structure_selection.md Stage 1 Item 3); not substituted, not scored",
+    "tinybvh: vendored node set has no read-only accessor yet (plan_per_view_structure_selection.md Stage 1 Item 3); not substituted, not scored",
+    "octree: attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have",
+    "uniform-grid: the sparse hash stores no per-cell box (it is derived, and the adapter pads it at query time) and exposes no root, so there is nothing to count cells against",
+    "kdtree: indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable",
+    "rtree: vendored node set has no read-only accessor yet (plan_per_view_structure_selection.md Stage 1 Item 3); not substituted, not scored",
+    "nosp-oracle: view-dependent: built per pose, never cacheable, so never a label",
+    "quadtree: 2-D structure; neither W_ray nor W_cull is 2-D"
+  ]
+}

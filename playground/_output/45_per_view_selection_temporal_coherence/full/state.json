@@ -194,17 +194,17 @@
       "outputs": {
         "orbit_sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\03_orbit_select\\structures.nospstruct"
       },
-      "seconds": 97.8,
+      "seconds": 98.9,
       "metrics": {
         "orbit_view_dependence_index": 0.4962,
         "orbit_oracle_gain_pct": 4.369
       },
       "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-04T18:01:39+00:00",
+      "finished_utc": "2026-11-05T02:21:22+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+          "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
           "stage": "orbit_select"
         }
       ]
@@ -217,10 +217,10 @@
           "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\04_train\\seed42\\selector.onnx"
         }
       },
-      "seconds": 28.8,
+      "seconds": 29.0,
       "metrics": {},
       "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-04T18:02:07+00:00",
+      "finished_utc": "2026-11-05T02:21:51+00:00",
       "binaries": []
     },
     "path_select": {
@@ -238,14 +238,14 @@
           }
         }
       },
-      "seconds": 1257.5,
+      "seconds": 1253.5,
       "metrics": {},
       "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-04T18:23:05+00:00",
+      "finished_utc": "2026-11-05T02:42:45+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+          "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
           "stage": "path_select"
         }
       ]
@@ -254,10 +254,10 @@
       "outputs": {
         "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\06_tune\\thresholds.json"
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "metrics": {},
       "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
-      "finished_utc": "2026-11-04T18:23:05+00:00",
+      "finished_utc": "2026-11-05T02:42:45+00:00",
       "binaries": []
     }
   }

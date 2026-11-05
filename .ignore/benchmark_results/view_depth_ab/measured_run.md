@@ -1,11 +1,11 @@
 # Measured run: VALID
 
-- command: `build\bin\nosp_view_depth_ab.exe`
-- started 2026-11-04T22:32:46+00:00, ended 2026-11-04T22:33:01+00:00, 15 s; command exit code 0
+- command: `C:\Users\Gica\Github_Clones\NOSP-\build\bin\nosp_view_depth_ab.exe --out .ignore/benchmark_results/view_depth_ab/view_depth_ab.csv`
+- started 2026-11-05T04:35:36+00:00, ended 2026-11-05T04:35:51+00:00, 15 s; command exit code 0
 - mode: enforced; wrapper exit code 0
 
 ### Before the run
-- collected: 2026-11-04T22:32:46+00:00
+- collected: 2026-11-05T04:35:36+00:00
 - CPU: AMD Ryzen 9 5900HS with Radeon Graphics (8 cores / 16 threads); RAM 31.4 GB
 - OS: Microsoft Windows 11 Pro 10.0.26200
 - GPUs: Meta Virtual Monitor (driver 11.1.45.729); NVIDIA GeForce RTX 3080 Laptop GPU (driver 32.0.16.1088); AMD Radeon(TM) Graphics (driver 31.0.21924.61)
@@ -16,21 +16,21 @@
 | P1 machine | PASS | amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics) |
 | P2 gpu | WARN | hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line |
 | P3 power | PASS | AC (BatteryStatus 2); plan Performance = registry |
-| P4 load | PASS | foreign CPU load 2.8 % (limit 15 %, provisional); top: claude 28.9 % of a core, Antigravity IDE 10.9 % of a core, Antigravity IDE 5.5 % of a core |
-| P6 thermal | PASS | NVIDIA P0 55 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 122 % of base, CPU temperature unreadable (needs admin) |
+| P4 load | PASS | foreign CPU load 1.9 % (limit 15 %, provisional); top: Antigravity IDE 20.3 % of a core, Antigravity IDE 7 % of a core, claude 2.3 % of a core |
+| P6 thermal | PASS | NVIDIA P0 57 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 126.6 % of base, CPU temperature unreadable (needs admin) |
 
 ### During the run
 
 | Check | Status | Detail |
 |---|---|---|
-| P4 load (during) | PASS | foreign load end 1.1 % (limit 15 %) |
+| P4 load (during) | PASS | foreign load end 1.5 % (limit 15 %) |
 
 | Sample | UTC | Foreign load | Top foreign processes |
 |---|---|---|---|
-| end | 2026-11-04T22:33:01Z | 1.1 % | Antigravity IDE 12.5 % of a core, Antigravity IDE 3.1 % of a core, syncthing 0.8 % of a core |
+| end | 2026-11-05T04:35:51Z | 1.5 % | Antigravity IDE 12.5 % of a core, Antigravity IDE 3.9 % of a core, claude 2.3 % of a core |
 
-NVIDIA after the run: P0 56 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001
+NVIDIA after the run: P0 57 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001
 
 | Check | Status | Detail |
 |---|---|---|
-| P6 thermal (after run) | PASS | NVIDIA P0 56 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001 |
+| P6 thermal (after run) | PASS | NVIDIA P0 57 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001 |

@@ -4,20 +4,29 @@
 
 **Abstract:** Builds the per-view structure selector that idea 14 only motivated, from a pose to the cheapest structure, using idea 14's measured per-view costs. It trains two versions: one on classification accuracy and one on regret, the extra cost compared with the best structure for that view. With a regret loss, near-ties stop counting as errors. The selector code here is also what ideas 40, 44, 45 and 53 reuse.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed x split: pooled regret-arm cost / pooled global-best cost on the held-out views <= 0.985, and pooled regret-arm cost / pooled CE-arm cost <= 1.0
+
+Decided by `GateSpec`: **every** `seed x split`, minimum 6 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_global_best` | `<= 0.985` |
+| `ratio_vs_ce` | `<= 1` |
+
+Baseline: global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled regret-arm cost / pooled global-best cost on the held-out views <= 0.985, and pooled regret-arm cost / pooled CE-arm cost <= 1.0. Pre-check: Idea 14's own threshold: below a view-dependence index of 0.05 no selector is opened.
 
 - **Folder:** [`playground/46_per_view_selection_regret_loss/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_per_view_selection_regret_loss.md`](../../.ignore/implementation/plan_per_view_selection_regret_loss.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `per-view-selection-regret-loss` in `.ignore/todo/todo.md`
 

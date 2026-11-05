@@ -57,7 +57,7 @@
   "dataset": null,
   "report": "08_summary/gate_summary.md",
   "detail": "every seed x split must satisfy net_ratio_vs_global_best <= 0.985 and net_ratio_vs_top1 <= 1: 0/6 pass; PROVISIONAL: the gate's thresholds await owner confirmation; the estimate is 16 x 16 rays, not the plan's 8 x 8: GenerateRayGrid clamps to 16, so nosp_structsel --rays 8 traces 256 rays and its header's 64 is wrong; pre-check reading (implementer's choice): the best declared arm, each charged only on the views it fires on; charging every view would rule out the margin-gated arms the plan exists to try, so that figure is reported, not used; a unit that reranked no held-out view has measured no rerank, so its net_ratio_vs_top1 is NaN and it fails, rather than passing at exactly 1.0",
-  "finished_utc": "2026-11-04T17:42:36+00:00",
+  "finished_utc": "2026-11-05T02:08:43+00:00",
   "provenance": {
     "flow_sha256": "00665caae96774eb871434d74cb8e079ba63617555b1eb733b546d96b2a07523",
     "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
@@ -65,7 +65,7 @@
       "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
     "git_dirty": true,
     "binaries": [
       {
@@ -75,19 +75,19 @@
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
         "stage": "select"
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
         "stage": "estimate"
       }
     ],
     "stages": [
       {
         "name": "poses",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
         "finished_utc": "2026-11-04T17:34:22+00:00"
       },
@@ -95,43 +95,43 @@
         "name": "select",
         "status": "ran",
         "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
-        "finished_utc": "2026-11-04T17:39:23+00:00"
+        "finished_utc": "2026-11-05T02:05:30+00:00"
       },
       {
         "name": "estimate",
         "status": "ran",
         "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
-        "finished_utc": "2026-11-04T17:41:56+00:00"
+        "finished_utc": "2026-11-05T02:08:02+00:00"
       },
       {
         "name": "train",
         "status": "ran",
         "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
-        "finished_utc": "2026-11-04T17:42:34+00:00"
+        "finished_utc": "2026-11-05T02:08:41+00:00"
       },
       {
         "name": "calibrate",
         "status": "ran",
         "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
-        "finished_utc": "2026-11-04T17:42:34+00:00"
+        "finished_utc": "2026-11-05T02:08:42+00:00"
       },
       {
         "name": "precheck",
         "status": "ran",
         "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
-        "finished_utc": "2026-11-04T17:42:35+00:00"
+        "finished_utc": "2026-11-05T02:08:42+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
-        "finished_utc": "2026-11-04T17:42:36+00:00"
+        "finished_utc": "2026-11-05T02:08:43+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
-        "finished_utc": "2026-11-04T17:42:36+00:00"
+        "finished_utc": "2026-11-05T02:08:43+00:00"
       }
     ],
     "gate_spec": {

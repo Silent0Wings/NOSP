@@ -7,17 +7,17 @@
         "layout_checks": 317457,
         "layout_failures": 0
       },
-      "seconds": 0.4,
+      "seconds": 0.3,
       "metrics": {
         "layout_checks": 317457,
         "layout_failures": 0
       },
       "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
-      "finished_utc": "2026-11-02T19:58:43+00:00",
+      "finished_utc": "2026-11-05T01:44:27+00:00",
       "binaries": [
         {
           "path": "build/tests/nosp_mesh_chunk_layout_tests.exe",
-          "sha256": "91b22d1476c0c717b94c0ec998236c894b9763d87a3b9bd94498f9680a3aa159",
+          "sha256": "cf3f4faf9126fe0d85bf5d0524d6aa83a75979dcf55feede48816aba36d17cc5",
           "stage": "layout_tests"
         }
       ]
@@ -28,10 +28,10 @@
         "collection_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
         "collection_exit": 0
       },
-      "seconds": 87.9,
+      "seconds": 83.5,
       "metrics": {},
       "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
-      "finished_utc": "2026-11-02T20:00:11+00:00",
+      "finished_utc": "2026-11-05T01:45:50+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
@@ -755,7 +755,7 @@
       "seconds": 0.1,
       "metrics": {},
       "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
-      "finished_utc": "2026-11-02T20:00:11+00:00",
+      "finished_utc": "2026-11-05T01:45:50+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
@@ -796,7 +796,7 @@
         "viewDepIndex_pooled_k4_W_cull": 0.099826
       },
       "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
-      "finished_utc": "2026-11-02T20:00:11+00:00",
+      "finished_utc": "2026-11-05T01:45:50+00:00",
       "binaries": []
     }
   }

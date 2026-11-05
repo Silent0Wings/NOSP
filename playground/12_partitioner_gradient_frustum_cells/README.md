@@ -4,9 +4,9 @@
 
 **Abstract:** Variant C of the partitioner gradient. The view is cut into screen tiles and view-depth slices across 12 configurations, and each cell may pick its own structure from one global bucket. The price of the decomposition is charged to the cost: rays restart at the root when they cross a slice, later cell queries re-test the root, and objects visible in several cells are tested in each.
 
-**Current status:** **FAIL** (0/24 units, full run 2026-11-02).
+**Current status:** **FAIL** (0/24 units, full run 2026-11-05).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

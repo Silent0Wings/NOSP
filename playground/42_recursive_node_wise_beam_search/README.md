@@ -4,20 +4,28 @@
 
 **Abstract:** Replaces idea 09's greedy per-node choice with a beam search over full trees. The model proposes its top-k splits at each node, and candidate trees are built and traced so that the cheapest whole tree wins. Because that scoring traces rays, it is an offline or scene-start method and not a per-frame one. A second arm ranks trees by model score alone, showing how much of the gain survives without tracing.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (0/3 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'idea 09's greedy tree from the same model' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed: pooled B1 (beam, k = 3, chosen by measured cost) cost / pooled greedy model cost on the held-out views <= 0.98
+
+Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_greedy` | `<= 0.98` |
+
+Baseline: idea 09's greedy tree from the same model.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled B1 (beam, k = 3, chosen by measured cost) cost / pooled greedy model cost on the held-out views <= 0.98. Pre-check: None: B1 contains the greedy tree, so it cannot lose. That nesting is why the threshold must be a real margin (expect a REVIEW flag).
 
 - **Folder:** [`playground/42_recursive_node_wise_beam_search/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_recursive_node_wise_beam_search.md`](../../.ignore/implementation/plan_recursive_node_wise_beam_search.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `recursive-node-wise-beam-search` in `.ignore/todo/todo.md`
 

@@ -1,0 +1,468 @@
+{
+  "status": {
+    "status": "suffices",
+    "workloads": [],
+    "unresolved": []
+  },
+  "audits": {
+    "W_ray": {
+      "rows": [
+        {
+          "level": 0,
+          "cells": 1024,
+          "cost_a": 170346730.0,
+          "cost_b": 170346730.0,
+          "cost_c": 170346730.0,
+          "cost_d": 170346730.0,
+          "cost_sah": 170346730.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 0.0,
+          "b_vs_sah_pct": 0.0,
+          "c_vs_sah_pct": 0.0,
+          "d_vs_sah_pct": 0.0
+        },
+        {
+          "level": 1,
+          "cells": 1024,
+          "cost_a": 117478886.0,
+          "cost_b": 117478886.0,
+          "cost_c": 117478886.0,
+          "cost_d": 117478886.0,
+          "cost_sah": 117478886.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 0.0,
+          "b_vs_sah_pct": 0.0,
+          "c_vs_sah_pct": 0.0,
+          "d_vs_sah_pct": 0.0
+        },
+        {
+          "level": 2,
+          "cells": 1024,
+          "cost_a": 42906198.8,
+          "cost_b": 42906198.8,
+          "cost_c": 42906198.8,
+          "cost_d": 42906198.8,
+          "cost_sah": 42906198.8,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 0.0,
+          "b_vs_sah_pct": 0.0,
+          "c_vs_sah_pct": 0.0,
+          "d_vs_sah_pct": 0.0
+        },
+        {
+          "level": 3,
+          "cells": 1024,
+          "cost_a": 13472287.2,
+          "cost_b": 13472287.2,
+          "cost_c": 13472287.2,
+          "cost_d": 13472287.2,
+          "cost_sah": 13472287.2,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 0.0,
+          "b_vs_sah_pct": 0.0,
+          "c_vs_sah_pct": 0.0,
+          "d_vs_sah_pct": 0.0
+        },
+        {
+          "level": 4,
+          "cells": 1024,
+          "cost_a": 6478250.4,
+          "cost_b": 6478250.4,
+          "cost_c": 6478250.4,
+          "cost_d": 6478250.4,
+          "cost_sah": 6478250.4,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 0.0,
+          "b_vs_sah_pct": 0.0,
+          "c_vs_sah_pct": 0.0,
+          "d_vs_sah_pct": 0.0
+        },
+        {
+          "level": 5,
+          "cells": 1024,
+          "cost_a": 4769262.0,
+          "cost_b": 4769332.0,
+          "cost_c": 4769332.0,
+          "cost_d": 4769332.0,
+          "cost_sah": 4769332.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0302734375,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.001467710782143694,
+          "gain_phase1_pct": 0.001467710782143694,
+          "reaches": false,
+          "a_vs_sah_pct": 0.001467710782143694,
+          "b_vs_sah_pct": 0.0,
+          "c_vs_sah_pct": 0.0,
+          "d_vs_sah_pct": 0.0
+        },
+        {
+          "level": -1,
+          "cells": 6144,
+          "cost_a": 355451614.40000004,
+          "cost_b": 355451684.40000004,
+          "cost_c": 355451684.40000004,
+          "cost_d": 355451684.40000004,
+          "cost_sah": 355451684.40000004,
+          "spread": {
+            "0": 0.0,
+            "3": 0.005045572916666667,
+            "8": 0.0
+          },
+          "gain_depth_pct": 1.9693253139330125e-05,
+          "gain_phase1_pct": 1.9693253139330125e-05,
+          "reaches": false,
+          "a_vs_sah_pct": 1.9693253139330125e-05,
+          "b_vs_sah_pct": 0.0,
+          "c_vs_sah_pct": 0.0,
+          "d_vs_sah_pct": 0.0
+        }
+      ],
+      "levels_reaching": 0,
+      "depth_worth_learning": false,
+      "best_fixed_slot": {
+        "0": 0,
+        "3": 5,
+        "8": 10
+      },
+      "default_slot": {
+        "0": 0,
+        "3": 5,
+        "8": 10
+      },
+      "best_pair_slot": 5,
+      "sah_slot": 5
+    },
+    "W_cull": {
+      "rows": [
+        {
+          "level": 0,
+          "cells": 1024,
+          "cost_a": 4765400.0,
+          "cost_b": 5088256.0,
+          "cost_c": 5032707.0,
+          "cost_d": 5088256.0,
+          "cost_sah": 5476163.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.8916015625,
+            "8": 0.845703125
+          },
+          "gain_depth_pct": 6.345121000201248,
+          "gain_phase1_pct": 5.311396033983307,
+          "reaches": true,
+          "a_vs_sah_pct": 12.979215556585878,
+          "b_vs_sah_pct": 7.083554671400394,
+          "c_vs_sah_pct": 8.097932804410679,
+          "d_vs_sah_pct": 7.083554671400394
+        },
+        {
+          "level": 1,
+          "cells": 1024,
+          "cost_a": 5088256.0,
+          "cost_b": 5088256.0,
+          "cost_c": 5088256.0,
+          "cost_d": 5088256.0,
+          "cost_sah": 6873206.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 25.969685762364758,
+          "b_vs_sah_pct": 25.969685762364758,
+          "c_vs_sah_pct": 25.969685762364758,
+          "d_vs_sah_pct": 25.969685762364758
+        },
+        {
+          "level": 2,
+          "cells": 1024,
+          "cost_a": 5088256.0,
+          "cost_b": 5088256.0,
+          "cost_c": 5088256.0,
+          "cost_d": 5088256.0,
+          "cost_sah": 6884352.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 26.08954335861966,
+          "b_vs_sah_pct": 26.08954335861966,
+          "c_vs_sah_pct": 26.08954335861966,
+          "d_vs_sah_pct": 26.08954335861966
+        },
+        {
+          "level": 3,
+          "cells": 1024,
+          "cost_a": 5088256.0,
+          "cost_b": 5088256.0,
+          "cost_c": 5088256.0,
+          "cost_d": 5088256.0,
+          "cost_sah": 6884352.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 26.08954335861966,
+          "b_vs_sah_pct": 26.08954335861966,
+          "c_vs_sah_pct": 26.08954335861966,
+          "d_vs_sah_pct": 26.08954335861966
+        },
+        {
+          "level": 4,
+          "cells": 1024,
+          "cost_a": 5088256.0,
+          "cost_b": 5088256.0,
+          "cost_c": 5088256.0,
+          "cost_d": 5088256.0,
+          "cost_sah": 6884352.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 26.08954335861966,
+          "b_vs_sah_pct": 26.08954335861966,
+          "c_vs_sah_pct": 26.08954335861966,
+          "d_vs_sah_pct": 26.08954335861966
+        },
+        {
+          "level": 5,
+          "cells": 1024,
+          "cost_a": 5088256.0,
+          "cost_b": 5088256.0,
+          "cost_c": 5088256.0,
+          "cost_d": 5088256.0,
+          "cost_sah": 6884352.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 26.08954335861966,
+          "b_vs_sah_pct": 26.08954335861966,
+          "c_vs_sah_pct": 26.08954335861966,
+          "d_vs_sah_pct": 26.08954335861966
+        },
+        {
+          "level": -1,
+          "cells": 6144,
+          "cost_a": 30206680.0,
+          "cost_b": 30529536.0,
+          "cost_c": 30473987.0,
+          "cost_d": 30529536.0,
+          "cost_sah": 39886777.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.14860026041666666,
+            "8": 0.14095052083333334
+          },
+          "gain_depth_pct": 1.0575201667002099,
+          "gain_phase1_pct": 0.8771645141149365,
+          "reaches": false,
+          "a_vs_sah_pct": 24.26893754789965,
+          "b_vs_sah_pct": 23.459506392306405,
+          "c_vs_sah_pct": 23.598773097159498,
+          "d_vs_sah_pct": 23.459506392306405
+        }
+      ],
+      "levels_reaching": 1,
+      "depth_worth_learning": false,
+      "best_fixed_slot": {
+        "0": 0,
+        "3": 1,
+        "8": 6
+      },
+      "default_slot": {
+        "0": 0,
+        "3": 5,
+        "8": 10
+      },
+      "best_pair_slot": 0,
+      "sah_slot": 5
+    }
+  },
+  "boundary": {
+    "W_ray": [
+      {
+        "entrant": 3,
+        "first_requested": 4,
+        "last_requested": 12,
+        "share_low": 0.0,
+        "share_top": 0.0,
+        "top_saturated": true,
+        "low_triggered": false,
+        "high_triggered": false
+      },
+      {
+        "entrant": 8,
+        "first_requested": 4,
+        "last_requested": 12,
+        "share_low": 0.0,
+        "share_top": 0.0,
+        "top_saturated": true,
+        "low_triggered": false,
+        "high_triggered": false
+      }
+    ],
+    "W_cull": [
+      {
+        "entrant": 3,
+        "first_requested": 4,
+        "last_requested": 12,
+        "share_low": 0.8513997395833334,
+        "share_top": 0.0,
+        "top_saturated": true,
+        "low_triggered": true,
+        "high_triggered": false
+      },
+      {
+        "entrant": 8,
+        "first_requested": 4,
+        "last_requested": 12,
+        "share_low": 0.8590494791666666,
+        "share_top": 0.0,
+        "top_saturated": true,
+        "low_triggered": true,
+        "high_triggered": false
+      }
+    ]
+  },
+  "bounds": {
+    "W_cull": {
+      "0": 26.505348787482387,
+      "1": 0.46129754477761686,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0
+    },
+    "W_ray": null
+  },
+  "phase1_parity": {
+    "status": "match",
+    "slots": {
+      "bruteforce = bruteforce": true,
+      "flatbvh-sah-d12 = flatbvh-sah-leaf8": true,
+      "pca-oriented-d12 = pca-oriented": true
+    },
+    "records_sha256": "8df81a7d5293dc8e9d2ec8cbfffc4c984d39fb3c0912f4b84418dfa1d926a1d9",
+    "bucket_oracle_cost": {
+      "W_ray": 335679268.0,
+      "W_cull": 30274246.0
+    },
+    "pair_oracle_vs_bucket_oracle_pct": {
+      "W_ray": -5.89024949851833,
+      "W_cull": 0.22317979446953018
+    }
+  },
+  "records_sha256": "4c7f04fbdc82cea718d69cc7259e22890056df4708dc769730f6f9319a1919bf",
+  "context": [
+    {
+      "idea": "10_partitioner_gradient_whole_view",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-02T19:58:41+00:00",
+      "metrics": {
+        "netGainPct_pooled_W_ray": 0.0,
+        "netGainPct_pooled_W_cull": 0.836207
+      }
+    },
+    {
+      "idea": "11_partitioner_gradient_mesh_chunks",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-05T01:45:50+00:00",
+      "metrics": {
+        "netGainPct_pooled_k2_W_cull": 0.827412
+      }
+    },
+    {
+      "idea": "12_partitioner_gradient_frustum_cells",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-02T20:36:00+00:00",
+      "metrics": {
+        "bestPooledNetGainPct_W_ray": -14.0011,
+        "bestPooledNetGainPct_W_cull": -77.1615
+      }
+    },
+    {
+      "idea": "25_partitioner_gradient_frustum_cells_exact_depth",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-02T23:39:15+00:00",
+      "metrics": {
+        "bestPooledNetGainPct_W_ray": -13.6294,
+        "bestPooledNetGainPct_W_cull": -78.5471
+      }
+    },
+    {
+      "idea": "39_recursive_node_wise_adaptive_depth",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-04T16:34:50+00:00",
+      "metrics": {
+        "precheck_oracle_gain_pct": 0.5659
+      }
+    },
+    {
+      "idea": "52_frustum_cell_node_wise",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-04T22:06:15+00:00",
+      "metrics": {
+        "precheck_best_net_gain_pct": -11.2772,
+        "precheck_best_oracle_vs_sah_pct": -7.5087
+      }
+    }
+  ]
+}

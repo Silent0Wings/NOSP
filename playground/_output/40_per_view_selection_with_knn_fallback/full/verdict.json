@@ -53,14 +53,14 @@
   "dataset": null,
   "report": "07_summary/gate_summary.md",
   "detail": "every seed x split must satisfy ratio_vs_global_best <= 0.985 and ratio_vs_selector <= 1: 0/6 pass; PROVISIONAL: the gate's thresholds await owner confirmation; idea 29's gate FAILED on 2026-11-03, so its signal is not calibrated; the thresholds here are fitted on entrant costs by this flow",
-  "finished_utc": "2026-11-04T17:21:36+00:00",
+  "finished_utc": "2026-11-05T02:19:38+00:00",
   "provenance": {
     "flow_sha256": "5412d9950049962e025d1e6db9e0bc9ee4c8d47cc7a6296dc64c7bc9cd25353e",
     "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
     "imported_sha256": {
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
     "git_dirty": true,
     "binaries": [
       {
@@ -70,7 +70,7 @@
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
         "stage": "select"
       },
       {
@@ -80,14 +80,14 @@
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
         "stage": "other_meshes"
       }
     ],
     "stages": [
       {
         "name": "poses",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
         "finished_utc": "2026-11-04T17:10:45+00:00"
       },
@@ -95,37 +95,37 @@
         "name": "select",
         "status": "ran",
         "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-        "finished_utc": "2026-11-04T17:15:49+00:00"
+        "finished_utc": "2026-11-05T02:13:52+00:00"
       },
       {
         "name": "train",
         "status": "ran",
         "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-        "finished_utc": "2026-11-04T17:16:27+00:00"
+        "finished_utc": "2026-11-05T02:14:31+00:00"
       },
       {
         "name": "calibrate",
         "status": "ran",
         "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-        "finished_utc": "2026-11-04T17:16:34+00:00"
+        "finished_utc": "2026-11-05T02:14:38+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-        "finished_utc": "2026-11-04T17:16:39+00:00"
+        "finished_utc": "2026-11-05T02:14:43+00:00"
       },
       {
         "name": "other_meshes",
         "status": "ran",
         "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-        "finished_utc": "2026-11-04T17:21:36+00:00"
+        "finished_utc": "2026-11-05T02:19:38+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
-        "finished_utc": "2026-11-04T17:21:36+00:00"
+        "finished_utc": "2026-11-05T02:19:38+00:00"
       }
     ],
     "gate_spec": {

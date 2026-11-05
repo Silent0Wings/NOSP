@@ -4,9 +4,9 @@
 
 **Abstract:** A labelled pose's winning plane is usually shared by its neighbours. The 3 nearest labelled poses' winners, widened by a few offsets on the same axis, form a candidate window, and the exact evaluator scores only that window. The result is always a measured winner and never a copied label. It is compared with same-budget baselines and must make labelling several times faster.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/6 units, full run 2026-11-03).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

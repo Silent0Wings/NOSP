@@ -4,9 +4,9 @@
 
 **Abstract:** Idea 34 runs Model D for all six face buckets at scene start. This idea asks whether k-means on each bucket's own descriptor can decide, before the model is consulted, whether the model is needed. Each bucket then reuses the static tree, builds from its cluster's stored parameters, or runs Model D. Its flow needs idea 34's full outputs before it can reach a result.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **INCOMPLETE** (full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

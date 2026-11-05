@@ -1,0 +1,298 @@
+{
+  "status": {
+    "status": "undetermined",
+    "workloads": [],
+    "unresolved": [
+      "W_ray"
+    ]
+  },
+  "audits": {
+    "W_ray": {
+      "rows": [
+        {
+          "level": 0,
+          "cells": 16,
+          "cost_a": 165821.2,
+          "cost_b": 165821.2,
+          "cost_c": 165821.2,
+          "cost_d": 165821.2,
+          "cost_sah": 165821.2,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 0.0,
+          "b_vs_sah_pct": 0.0,
+          "c_vs_sah_pct": 0.0,
+          "d_vs_sah_pct": 0.0
+        },
+        {
+          "level": 1,
+          "cells": 16,
+          "cost_a": 4192.0,
+          "cost_b": 4192.0,
+          "cost_c": 4192.0,
+          "cost_d": 4202.0,
+          "cost_sah": 4202.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 0.2379819133745853,
+          "b_vs_sah_pct": 0.2379819133745853,
+          "c_vs_sah_pct": 0.2379819133745853,
+          "d_vs_sah_pct": 0.0
+        },
+        {
+          "level": -1,
+          "cells": 32,
+          "cost_a": 170013.2,
+          "cost_b": 170013.2,
+          "cost_c": 170013.2,
+          "cost_d": 170023.2,
+          "cost_sah": 170023.2,
+          "spread": {
+            "0": 0.0,
+            "3": 0.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 0.00588155028254933,
+          "b_vs_sah_pct": 0.00588155028254933,
+          "c_vs_sah_pct": 0.00588155028254933,
+          "d_vs_sah_pct": 0.0
+        }
+      ],
+      "levels_reaching": 0,
+      "depth_worth_learning": false,
+      "best_fixed_slot": {
+        "0": 0,
+        "3": 5,
+        "8": 10
+      },
+      "default_slot": {
+        "0": 0,
+        "3": 5,
+        "8": 10
+      },
+      "best_pair_slot": 5,
+      "sah_slot": 5
+    },
+    "W_cull": {
+      "rows": [
+        {
+          "level": 0,
+          "cells": 16,
+          "cost_a": 74648.0,
+          "cost_b": 77368.0,
+          "cost_c": 78783.0,
+          "cost_d": 79504.0,
+          "cost_sah": 85055.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.75,
+            "8": 0.75
+          },
+          "gain_depth_pct": 3.515665391376277,
+          "gain_phase1_pct": 5.248594239874082,
+          "reaches": true,
+          "a_vs_sah_pct": 12.235612250896477,
+          "b_vs_sah_pct": 9.037681500205752,
+          "c_vs_sah_pct": 7.374052083945681,
+          "d_vs_sah_pct": 6.526365293045677
+        },
+        {
+          "level": 1,
+          "cells": 16,
+          "cost_a": 79504.0,
+          "cost_b": 79504.0,
+          "cost_c": 79504.0,
+          "cost_d": 79504.0,
+          "cost_sah": 107568.0,
+          "spread": {
+            "0": 0.0,
+            "3": 1.0,
+            "8": 0.0
+          },
+          "gain_depth_pct": 0.0,
+          "gain_phase1_pct": 0.0,
+          "reaches": false,
+          "a_vs_sah_pct": 26.08954335861966,
+          "b_vs_sah_pct": 26.08954335861966,
+          "c_vs_sah_pct": 26.08954335861966,
+          "d_vs_sah_pct": 26.08954335861966
+        },
+        {
+          "level": -1,
+          "cells": 32,
+          "cost_a": 154152.0,
+          "cost_b": 156872.0,
+          "cost_c": 158287.0,
+          "cost_d": 159008.0,
+          "cost_sah": 192623.0,
+          "spread": {
+            "0": 0.0,
+            "3": 0.875,
+            "8": 0.375
+          },
+          "gain_depth_pct": 1.7338977000357025,
+          "gain_phase1_pct": 2.6123434015427716,
+          "reaches": false,
+          "a_vs_sah_pct": 19.972173624125887,
+          "b_vs_sah_pct": 18.56008887827518,
+          "c_vs_sah_pct": 17.825493321150642,
+          "d_vs_sah_pct": 17.45118703373948
+        }
+      ],
+      "levels_reaching": 1,
+      "depth_worth_learning": false,
+      "best_fixed_slot": {
+        "0": 0,
+        "3": 2,
+        "8": 6
+      },
+      "default_slot": {
+        "0": 0,
+        "3": 5,
+        "8": 10
+      },
+      "best_pair_slot": 0,
+      "sah_slot": 5
+    }
+  },
+  "boundary": {
+    "W_ray": [
+      {
+        "entrant": 3,
+        "first_requested": 4,
+        "last_requested": 12,
+        "share_low": 0.4375,
+        "share_top": 0.0,
+        "top_saturated": true,
+        "low_triggered": true,
+        "high_triggered": false
+      },
+      {
+        "entrant": 8,
+        "first_requested": 4,
+        "last_requested": 12,
+        "share_low": 0.40625,
+        "share_top": 0.0,
+        "top_saturated": true,
+        "low_triggered": true,
+        "high_triggered": false
+      }
+    ],
+    "W_cull": [
+      {
+        "entrant": 3,
+        "first_requested": 4,
+        "last_requested": 12,
+        "share_low": 0.53125,
+        "share_top": 0.0,
+        "top_saturated": true,
+        "low_triggered": true,
+        "high_triggered": false
+      },
+      {
+        "entrant": 8,
+        "first_requested": 4,
+        "last_requested": 12,
+        "share_low": 0.625,
+        "share_top": 0.0,
+        "top_saturated": true,
+        "low_triggered": true,
+        "high_triggered": false
+      }
+    ]
+  },
+  "bounds": {
+    "W_cull": {
+      "0": 27.30931777017509,
+      "1": 0.0
+    },
+    "W_ray": null
+  },
+  "phase1_parity": {
+    "status": "match",
+    "slots": {
+      "bruteforce = bruteforce": true,
+      "flatbvh-sah-d12 = flatbvh-sah-leaf8": true,
+      "pca-oriented-d12 = pca-oriented": true
+    },
+    "records_sha256": "25bd04ed10f7480f70449ef11a3fb47697177046a078ef844d781cb65d6aa518",
+    "bucket_oracle_cost": {
+      "W_ray": 160199.2,
+      "W_cull": 154960.0
+    },
+    "pair_oracle_vs_bucket_oracle_pct": {
+      "W_ray": -6.126122976893766,
+      "W_cull": 0.521424883840993
+    }
+  },
+  "records_sha256": "0d4eb3aadd4f7d6f4d91588d9d4292d70a92397671c7bb24b37abc5a56b1d2c5",
+  "context": [
+    {
+      "idea": "10_partitioner_gradient_whole_view",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-02T19:58:41+00:00",
+      "metrics": {
+        "netGainPct_pooled_W_ray": 0.0,
+        "netGainPct_pooled_W_cull": 0.836207
+      }
+    },
+    {
+      "idea": "11_partitioner_gradient_mesh_chunks",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-02T20:00:12+00:00",
+      "metrics": {
+        "netGainPct_pooled_k2_W_cull": 0.827412
+      }
+    },
+    {
+      "idea": "12_partitioner_gradient_frustum_cells",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-02T20:36:00+00:00",
+      "metrics": {
+        "bestPooledNetGainPct_W_ray": -14.0011,
+        "bestPooledNetGainPct_W_cull": -77.1615
+      }
+    },
+    {
+      "idea": "25_partitioner_gradient_frustum_cells_exact_depth",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-02T23:39:15+00:00",
+      "metrics": {
+        "bestPooledNetGainPct_W_ray": -13.6294,
+        "bestPooledNetGainPct_W_cull": -78.5471
+      }
+    },
+    {
+      "idea": "39_recursive_node_wise_adaptive_depth",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-04T16:34:50+00:00",
+      "metrics": {
+        "precheck_oracle_gain_pct": 0.5659
+      }
+    },
+    {
+      "idea": "52_frustum_cell_node_wise",
+      "verdict": "FAIL",
+      "finished_utc": "2026-11-04T22:06:15+00:00",
+      "metrics": {
+        "precheck_best_net_gain_pct": -11.2772,
+        "precheck_best_oracle_vs_sah_pct": -7.5087
+      }
+    }
+  ]
+}

@@ -4,20 +4,29 @@
 
 **Abstract:** Idea 46's selector proposes its top structures for a view, and a small measured trace with few rays picks among them. The rays used for that estimate are charged to the method's cost, which is decisive: the whole per-view gain available on the bunny is only about 4.4 %. The arms therefore vary how often reranking runs and how many structures it compares, and report the net result after charging the estimate.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'global best entrant (uniform-grid on the bunny, idea 14's definition) and the top-1 selector trained by this flow' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed x split: pooled net rerank cost (estimate rays charged) / pooled global-best cost on the held-out views <= 0.985, and pooled net rerank cost / pooled top-1 selector cost <= 1.0
+
+Decided by `GateSpec`: **every** `seed x split`, minimum 6 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `net_ratio_vs_global_best` | `<= 0.985` |
+| `net_ratio_vs_top1` | `<= 1` |
+
+Baseline: global best entrant (uniform-grid on the bunny, idea 14's definition) and the top-1 selector trained by this flow.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled net rerank cost (estimate rays charged) / pooled global-best cost on the held-out views <= 0.985, and pooled net rerank cost / pooled top-1 selector cost <= 1.0. Pre-check: If charged oracle rerank (perfect choice, estimate charged) cannot reach 0.985, the flow ends FAIL.
 
 - **Folder:** [`playground/44_per_view_selection_top_k_rerank/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_per_view_selection_top_k_rerank.md`](../../.ignore/implementation/plan_per_view_selection_top_k_rerank.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `per-view-selection-top-k-rerank` in `.ignore/todo/todo.md`
 

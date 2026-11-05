@@ -34,7 +34,7 @@ The prior run's code edits are small, and most of them are correct (`HasUsableRo
 | R6 | viewer-presets-api-defects | todo.md:1705 | GOOD | include/nosp/render/ViewerPresets.hpp:125-136; src/render/ViewerPresetsDemo.cpp:333 | Single `Update()` call; doc matches hotkeys. |
 | R7 | duplicate-type-declarations-odr-risk | todo.md:1741 | MEDIUM | include/nosp/benchmark/ReportExporter.hpp:11 | Types unified; `src/benchmark/ReportExporter.cpp` is in no CMake target, so the fix is compile-unverified by the build (see M1). |
 | R8 | agent-stray-probe-file | todo.md:1918 | GOOD | `.agents/` listing | No probe file. |
-| R9 | train-model1-export-console-utf8 | todo.md:1948 | GOOD | tools/training/train_model1.py:432-445 | |
+| R9 | train-model1-export-console-utf8 | todo.md:1948 | GOOD | tools/training/nosp_train/model1_cli.py:432-445 | |
 | R10 | benchmark-option-default-alignment | todo.md:1973 | NEEDS WORK | CMakeLists.txt:374-395 | Defaults aligned; offline `FATAL_ERROR` (plan Stage 2 Item 2) absent; lint not run by CTest. W4. |
 | R11 | python-tests-need-venv-interpreter | todo.md:1855 | GOOD | .agents/execute_prompt.md (Step 3) | |
 | R12 | headroom-grep-misattribution | todo_raylib_integration.md:205 | NEEDS WORK | todo_raylib_integration.md:211,213 | `upstream-channel` ticked although plan says "not as done"; `re-check-after-harness-update` ticked with no version recorded. W3. |

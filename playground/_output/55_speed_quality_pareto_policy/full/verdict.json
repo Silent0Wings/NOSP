@@ -20,21 +20,21 @@
     "trace_only_vs_sah_cap_holdout_seed42": 0.99754,
     "view_dependence_index": 0.4962,
     "timing_valid": 1.0,
-    "ms_per_composite_unit_gate": 1.2866e-05,
-    "build_ms_bruteforce": 0.0154,
-    "ms_per_composite_unit_bruteforce": 1.2866e-05,
-    "build_ms_bvh-index": 2.3708,
-    "ms_per_composite_unit_bvh-index": 1.3272e-05,
-    "build_ms_tinybvh": 2.5141,
-    "ms_per_composite_unit_tinybvh": 1.2287e-05,
-    "build_ms_flatbvh-sah": 1.8857,
-    "ms_per_composite_unit_flatbvh-sah": 1.2473e-05,
-    "build_ms_uniform-grid": 0.4691,
-    "ms_per_composite_unit_uniform-grid": 1.906e-05,
-    "build_ms_rtree": 17.1587,
-    "ms_per_composite_unit_rtree": 1.3191e-05,
-    "build_ms_pca-oriented": 1.5551,
-    "ms_per_composite_unit_pca-oriented": 1.1909e-05,
+    "ms_per_composite_unit_gate": 1.3131e-05,
+    "build_ms_bruteforce": 0.0155,
+    "ms_per_composite_unit_bruteforce": 1.3131e-05,
+    "build_ms_bvh-index": 2.3876,
+    "ms_per_composite_unit_bvh-index": 1.3159e-05,
+    "build_ms_tinybvh": 2.4848,
+    "ms_per_composite_unit_tinybvh": 1.2202e-05,
+    "build_ms_flatbvh-sah": 1.9574,
+    "ms_per_composite_unit_flatbvh-sah": 1.2468e-05,
+    "build_ms_uniform-grid": 0.4997,
+    "ms_per_composite_unit_uniform-grid": 1.898e-05,
+    "build_ms_rtree": 17.7706,
+    "ms_per_composite_unit_rtree": 1.3134e-05,
+    "build_ms_pca-oriented": 1.5975,
+    "ms_per_composite_unit_pca-oriented": 1.1927e-05,
     "one_point_share_residency1": 0.0,
     "one_point_share_without_bruteforce_residency1": 0.5038,
     "one_point_share_residency200": 0.0,
@@ -42,7 +42,7 @@
     "one_point_share_residency3600": 0.0,
     "one_point_share_without_bruteforce_residency3600": 0.5038,
     "ratio_vs_best_single_budget_0.1x": 0.99753,
-    "ratio_own_factors_budget_0.1x": 0.99457,
+    "ratio_own_factors_budget_0.1x": 0.99353,
     "scored_cells_budget_0.1x": 12.0,
     "unscored_cells_budget_0.1x": 6.0,
     "ratio_vs_best_single_budget_1x": 1.0,
@@ -50,15 +50,15 @@
     "scored_cells_budget_1x": 18.0,
     "unscored_cells_budget_1x": 0.0,
     "ratio_vs_best_single_budget_10x": 1.0,
-    "ratio_own_factors_budget_10x": 1.01273,
+    "ratio_own_factors_budget_10x": 1.0169,
     "scored_cells_budget_10x": 18.0,
     "unscored_cells_budget_10x": 0.0
   },
   "mode": "full",
   "dataset": null,
   "report": "10_summary/gate_summary.md",
-  "detail": "every budget must satisfy ratio_vs_best_single <= 0.985: 0/3 pass; policy / SAH (flatbvh-sah; reported, not gated): budget 0.1x trace: time 0.9065-0.9975, trace 0.9112-0.9996; budget 1x trace: time 0.4475-0.9975, trace 0.9112-1.0878; budget 10x trace: time 0.4475-0.9975, trace 0.9112-1.0878; gate reading (implementer's, the plan leaves it open): a budget's row is its worst scored residency x split x seed cell, and a cell where fewer than two structures fit is reported, not scored; PROVISIONAL: the gate's thresholds await owner confirmation",
-  "finished_utc": "2026-11-04T22:13:43+00:00",
+  "detail": "every budget must satisfy ratio_vs_best_single <= 0.985: 0/3 pass; policy / SAH (flatbvh-sah; reported, not gated): budget 0.1x trace: time 0.9064-0.9975, trace 0.9112-0.9996; budget 1x trace: time 0.4498-0.9975, trace 0.9112-1.0878; budget 10x trace: time 0.4498-0.9975, trace 0.9112-1.0878; gate reading (implementer's, the plan leaves it open): a budget's row is its worst scored residency x split x seed cell, and a cell where fewer than two structures fit is reported, not scored; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-05T04:04:51+00:00",
   "provenance": {
     "flow_sha256": "2a0e6592d1fe3f631b257da615fb862adcf8ea9f8f3d92659bab78546e9a9a2f",
     "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
@@ -66,7 +66,7 @@
       "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
     "git_dirty": true,
     "binaries": [
       {
@@ -76,7 +76,7 @@
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
         "stage": "select"
       },
       {
@@ -88,7 +88,7 @@
     "stages": [
       {
         "name": "poses",
-        "status": "ran",
+        "status": "resumed",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
         "finished_utc": "2026-11-04T22:07:05+00:00"
       },
@@ -96,55 +96,55 @@
         "name": "select",
         "status": "ran",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
-        "finished_utc": "2026-11-04T22:12:09+00:00"
+        "finished_utc": "2026-11-05T04:03:21+00:00"
       },
       {
         "name": "prepare",
         "status": "ran",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
-        "finished_utc": "2026-11-04T22:12:09+00:00"
+        "finished_utc": "2026-11-05T04:03:21+00:00"
       },
       {
         "name": "train",
         "status": "ran",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
-        "finished_utc": "2026-11-04T22:13:02+00:00"
+        "finished_utc": "2026-11-05T04:04:10+00:00"
       },
       {
         "name": "predict",
         "status": "ran",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
-        "finished_utc": "2026-11-04T22:13:02+00:00"
+        "finished_utc": "2026-11-05T04:04:10+00:00"
       },
       {
         "name": "cost_report",
         "status": "ran",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
-        "finished_utc": "2026-11-04T22:13:02+00:00"
+        "finished_utc": "2026-11-05T04:04:10+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
-        "finished_utc": "2026-11-04T22:13:41+00:00"
+        "finished_utc": "2026-11-05T04:04:49+00:00"
       },
       {
         "name": "precheck",
         "status": "ran",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
-        "finished_utc": "2026-11-04T22:13:42+00:00"
+        "finished_utc": "2026-11-05T04:04:50+00:00"
       },
       {
         "name": "score",
         "status": "ran",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
-        "finished_utc": "2026-11-04T22:13:42+00:00"
+        "finished_utc": "2026-11-05T04:04:50+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
-        "finished_utc": "2026-11-04T22:13:42+00:00"
+        "finished_utc": "2026-11-05T04:04:50+00:00"
       }
     ],
     "gate_spec": {

@@ -4,20 +4,28 @@
 
 **Abstract:** Pairs idea 26's cached path trees with a per-view selector. Idea 26's Model 5 directly predicts when to swap and to which tree. Here a selector scores the cached trees for the current view instead, and a swap happens only when the expected saving exceeds the swap's measured load cost. Both are compared on the same paths, with trace and swap costs charged, against idea 26's oracle schedule.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99
+
+Decided by `GateSpec`: **every** `regime x seed`, minimum 6 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_model5` | `<= 0.99` |
+
+Baseline: idea 26's Model 5 on the same held-out runs, with its oracle schedule and best fixed tree reported.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99. Pre-check: Idea 26's Gate 1 must pass on the headline path.
 
 - **Folder:** [`playground/53_path_segment_swap_with_selector/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_path_segment_swap_with_selector.md`](../../.ignore/implementation/plan_path_segment_swap_with_selector.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `path-segment-swap-with-selector` in `.ignore/todo/todo.md`
 

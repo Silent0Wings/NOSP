@@ -4,20 +4,29 @@
 
 **Abstract:** Trains a small network to predict the measured traversal cost of a view and a candidate, so candidates can be ranked without building and tracing each one. The surrogate only steers: the choice it makes is always rebuilt and traced, and its predicted numbers never reach a gate. It is compared with a direct classifier of the same size, because a surrogate is only useful if ranking costs beats predicting the winner.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (2/6 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed x split: pooled eta of the surrogate's measured picks on the held-out views >= 0.5, and surrogate scoring is at least 100 times faster per candidate than build-and-trace
+
+Decided by `GateSpec`: **every** `seed x split`, minimum 6 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `eta_pooled` | `>= 0.5` |
+| `speedup` | `>= 100` |
+
+Baseline: best constant cell on the training views (eta 0) and the per-view oracle (eta 1); direct classifier reported.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed x split: pooled eta of the surrogate's measured picks on the held-out views >= 0.5, and surrogate scoring is at least 100 times faster per candidate than build-and-trace. Pre-check: None.
 
 - **Folder:** [`playground/51_cost_model_distillation/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_cost_model_distillation.md`](../../.ignore/implementation/plan_cost_model_distillation.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `cost-model-distillation` in `.ignore/todo/todo.md`
 

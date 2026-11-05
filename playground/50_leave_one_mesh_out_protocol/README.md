@@ -4,20 +4,28 @@
 
 **Abstract:** Builds a reusable leave-one-mesh-out evaluation and applies it first to idea 09's recursive model, unchanged. The harness fixes the five meshes, proves that folds are disjoint, and reports one row per held-out mesh against that mesh's own heuristic. It shows whether idea 09's PASS holds on meshes the model never saw. New ideas import it as a reported row; changing existing ideas or the shared engine is left to the owner.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (3/15 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every held-out mesh x seed: pooled depth-2 model cost / pooled depth-2 heuristic cost on the held-out mesh < 1.0
+
+Decided by `GateSpec`: **every** `held-out mesh x seed`, minimum 15 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_heuristic` | `< 1` |
+
+Baseline: the longest-axis heuristic (t = 0.5) on the same held-out mesh.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every held-out mesh x seed: pooled depth-2 model cost / pooled depth-2 heuristic cost on the held-out mesh < 1.0. Pre-check: None: a FAIL here is the useful finding.
 
 - **Folder:** [`playground/50_leave_one_mesh_out_protocol/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_leave_one_mesh_out_protocol.md`](../../.ignore/implementation/plan_leave_one_mesh_out_protocol.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `leave-one-mesh-out-protocol` in `.ignore/todo/todo.md`
 

@@ -10,7 +10,7 @@
 
 | Field | Value |
 |---|---|
-| `generated` | 2026-11-04 17:32:46 |
+| `generated` | 2026-11-04 23:35:36 |
 | `config.instances` | 1000,10000 |
 | `config.poses` | 512 |
 | `config.repeats` | 30 |
@@ -22,7 +22,10 @@
 | `machine.cpu` | AMD Ryzen 9 5900HS with Radeon Graphics |
 | `machine.cpu_logical` | 16 |
 | `machine.compiler` | MSVC 1944 |
-| `thread.affinity` | pinned to logical CPU mask=0x1 |
+| `thread.affinity` | pinned to logical CPU mask=0x4 |
+| `thread.processor_number` | 2 |
+| `thread.core_type` | no P/E distinction (8 physical cores, all EfficiencyClass 0); core logical CPUs mask=0xC |
+| `config.toggle_isolation` | SetViewDepthEnabled and its Repartition run outside the timers; pose 0 of each repeat is the first timed call after the toggle, marked after_toggle=1, excluded from the per-repeat medians and reported separately |
 | `power.plan` | Power Scheme GUID: 27fa6203-3987-4dcc-918d-748559d549ec  (Performance) |
 | `check.parity` | PASS (comparisons=2048 mismatches=0 set-exact vs BruteForceIndex) |
 | `check.determinism` | PASS (checks=10 failures=0 poses-regen+scene-rebuild+pass-rerun-per-mode+cross-mode-counts) |
@@ -35,51 +38,60 @@ Poses per repeat: 512; repeats per mode: 15 off / 15 on (alternating). Visible-c
 
 | Metric | median OFF | median ON | delta (on-off) | bootstrap 95% CI | threshold | MWU U(off) | p (2-sided) | verdict |
 |---|---|---|---|---|---|---|---|---|
-| SetView | 0.0003 | 0.0290 | 0.0286 | [0.0285, 0.0288] | 0.0500 | 0.0 | 6.69e-07 | **indistinguishable at the threshold** |
-| Query | 0.0201 | 0.0108 | -0.0093 | [-0.0093, -0.0092] | 0.0500 | 225.0 | 1.454e-06 | **indistinguishable at the threshold** |
-| SetView+Query | 0.0204 | 0.0398 | 0.0194 | [0.0192, 0.0195] | 0.0500 | 0.0 | 2.928e-06 | **indistinguishable at the threshold** |
+| SetView | 0.0003 | 0.0300 | 0.0297 | [0.0295, 0.0298] | 0.0500 | 0.0 | 6.327e-07 | **indistinguishable at the threshold** |
+| Query | 0.0206 | 0.0112 | -0.0094 | [-0.0095, -0.0094] | 0.0500 | 225.0 | 1.397e-06 | **indistinguishable at the threshold** |
+| SetView+Query | 0.0210 | 0.0412 | 0.0202 | [0.0200, 0.0203] | 0.0500 | 0.0 | 2.709e-06 | **indistinguishable at the threshold** |
 
 CI excludes 0: SetView: yes, Query: yes, SetView+Query: yes.
+
+Only the SetView+Query row answers A4; the SetView and Query rows are descriptive.
+
+### First timed call after each toggle (excluded above, descriptive)
+
+| mode | calls | SetView ms | Query ms | total ms |
+|---|---|---|---|---|
+| off | 15 | 0.0003 | 0.0259 | 0.0261 |
+| on | 15 | 0.0253 | 0.0112 | 0.0365 |
 
 ### Per-repeat medians (raw evidence)
 
 | repeat | mode | SetView ms | Query ms | total ms |
 |---|---|---|---|---|
-| 0 | off | 0.0003 | 0.0202 | 0.0205 |
-| 1 | on | 0.0290 | 0.0109 | 0.0398 |
-| 2 | off | 0.0003 | 0.0201 | 0.0206 |
-| 3 | on | 0.0289 | 0.0108 | 0.0398 |
+| 0 | off | 0.0003 | 0.0202 | 0.0206 |
+| 1 | on | 0.0295 | 0.0110 | 0.0406 |
+| 2 | off | 0.0003 | 0.0202 | 0.0205 |
+| 3 | on | 0.0292 | 0.0109 | 0.0403 |
 | 4 | off | 0.0003 | 0.0201 | 0.0205 |
-| 5 | on | 0.0290 | 0.0109 | 0.0398 |
-| 6 | off | 0.0003 | 0.0200 | 0.0204 |
-| 7 | on | 0.0290 | 0.0108 | 0.0399 |
-| 8 | off | 0.0003 | 0.0201 | 0.0204 |
-| 9 | on | 0.0291 | 0.0108 | 0.0399 |
-| 10 | off | 0.0003 | 0.0201 | 0.0205 |
-| 11 | on | 0.0289 | 0.0108 | 0.0397 |
-| 12 | off | 0.0003 | 0.0201 | 0.0205 |
-| 13 | on | 0.0294 | 0.0111 | 0.0406 |
-| 14 | off | 0.0003 | 0.0207 | 0.0211 |
-| 15 | on | 0.0294 | 0.0109 | 0.0405 |
-| 16 | off | 0.0003 | 0.0201 | 0.0205 |
-| 17 | on | 0.0290 | 0.0108 | 0.0399 |
-| 18 | off | 0.0003 | 0.0200 | 0.0204 |
-| 19 | on | 0.0288 | 0.0108 | 0.0396 |
-| 20 | off | 0.0003 | 0.0200 | 0.0204 |
-| 21 | on | 0.0289 | 0.0108 | 0.0400 |
-| 22 | off | 0.0003 | 0.0200 | 0.0204 |
-| 23 | on | 0.0333 | 0.0108 | 0.0450 |
-| 24 | off | 0.0003 | 0.0200 | 0.0204 |
-| 25 | on | 0.0287 | 0.0108 | 0.0396 |
-| 26 | off | 0.0003 | 0.0200 | 0.0204 |
-| 27 | on | 0.0287 | 0.0108 | 0.0396 |
-| 28 | off | 0.0003 | 0.0200 | 0.0204 |
-| 29 | on | 0.0288 | 0.0108 | 0.0396 |
+| 5 | on | 0.0294 | 0.0110 | 0.0403 |
+| 6 | off | 0.0003 | 0.0207 | 0.0211 |
+| 7 | on | 0.0301 | 0.0112 | 0.0413 |
+| 8 | off | 0.0003 | 0.0208 | 0.0211 |
+| 9 | on | 0.0301 | 0.0112 | 0.0414 |
+| 10 | off | 0.0003 | 0.0207 | 0.0211 |
+| 11 | on | 0.0302 | 0.0112 | 0.0414 |
+| 12 | off | 0.0003 | 0.0206 | 0.0210 |
+| 13 | on | 0.0300 | 0.0112 | 0.0413 |
+| 14 | off | 0.0003 | 0.0206 | 0.0210 |
+| 15 | on | 0.0301 | 0.0112 | 0.0413 |
+| 16 | off | 0.0003 | 0.0206 | 0.0210 |
+| 17 | on | 0.0300 | 0.0112 | 0.0412 |
+| 18 | off | 0.0003 | 0.0206 | 0.0211 |
+| 19 | on | 0.0300 | 0.0112 | 0.0412 |
+| 20 | off | 0.0003 | 0.0208 | 0.0211 |
+| 21 | on | 0.0300 | 0.0112 | 0.0413 |
+| 22 | off | 0.0003 | 0.0207 | 0.0210 |
+| 23 | on | 0.0299 | 0.0112 | 0.0412 |
+| 24 | off | 0.0003 | 0.0206 | 0.0210 |
+| 25 | on | 0.0300 | 0.0112 | 0.0412 |
+| 26 | off | 0.0003 | 0.0207 | 0.0211 |
+| 27 | on | 0.0299 | 0.0112 | 0.0412 |
+| 28 | off | 0.0003 | 0.0207 | 0.0211 |
+| 29 | on | 0.0298 | 0.0112 | 0.0410 |
 
 ### Verdict @ 1000: **indistinguishable at the threshold**
 
-- Total (SetView+Query): delta = 0.0194 ms, 95% CI [0.0192, 0.0195], threshold 0.0500 ms, MWU p = 2.928e-06 (significant vs 0).
-- Split: SetView delta 0.0286 ms (CI [0.0285, 0.0288], indistinguishable at the threshold); Query delta -0.0093 ms (CI [-0.0093, -0.0092], indistinguishable at the threshold).
+- Total (SetView+Query): delta = 0.0202 ms, 95% CI [0.0200, 0.0203], threshold 0.0500 ms, MWU p = 2.709e-06 (significant vs 0).
+- Split: SetView delta 0.0297 ms (CI [0.0295, 0.0298], indistinguishable at the threshold); Query delta -0.0094 ms (CI [-0.0095, -0.0094], indistinguishable at the threshold).
 
 ## Scene: 10000 instances
 
@@ -89,56 +101,65 @@ Poses per repeat: 512; repeats per mode: 15 off / 15 on (alternating). Visible-c
 
 | Metric | median OFF | median ON | delta (on-off) | bootstrap 95% CI | threshold | MWU U(off) | p (2-sided) | verdict |
 |---|---|---|---|---|---|---|---|---|
-| SetView | 0.0006 | 0.2881 | 0.2875 | [0.2860, 0.2896] | 0.0500 | 0.0 | 2.433e-06 | **real loss** |
-| Query | 0.3010 | 0.1080 | -0.1930 | [-0.1936, -0.1927] | 0.0500 | 225.0 | 3.283e-06 | **real gain** |
-| SetView+Query | 0.3033 | 0.3996 | 0.0963 | [0.0939, 0.0978] | 0.0500 | 0.0 | 3.375e-06 | **real loss** |
+| SetView | 0.0005 | 0.2895 | 0.2890 | [0.2877, 0.2929] | 0.0500 | 0.0 | 6.822e-07 | **real loss** |
+| Query | 0.3029 | 0.1092 | -0.1937 | [-0.1975, -0.1929] | 0.0500 | 225.0 | 3.201e-06 | **real gain** |
+| SetView+Query | 0.3039 | 0.3989 | 0.0950 | [0.0895, 0.0980] | 0.0500 | 0.0 | 3.383e-06 | **real loss** |
 
 CI excludes 0: SetView: yes, Query: yes, SetView+Query: yes.
+
+Only the SetView+Query row answers A4; the SetView and Query rows are descriptive.
+
+### First timed call after each toggle (excluded above, descriptive)
+
+| mode | calls | SetView ms | Query ms | total ms |
+|---|---|---|---|---|
+| off | 15 | 0.0003 | 0.3216 | 0.3219 |
+| on | 15 | 0.2383 | 0.1082 | 0.3465 |
 
 ### Per-repeat medians (raw evidence)
 
 | repeat | mode | SetView ms | Query ms | total ms |
 |---|---|---|---|---|
-| 0 | off | 0.0007 | 0.3008 | 0.3028 |
-| 1 | on | 0.2891 | 0.1078 | 0.3976 |
-| 2 | off | 0.0005 | 0.2998 | 0.3021 |
-| 3 | on | 0.2885 | 0.1078 | 0.4002 |
-| 4 | off | 0.0006 | 0.3038 | 0.3073 |
-| 5 | on | 0.2866 | 0.1081 | 0.4001 |
-| 6 | off | 0.0007 | 0.3021 | 0.3053 |
-| 7 | on | 0.2912 | 0.1083 | 0.4006 |
-| 8 | off | 0.0006 | 0.3014 | 0.3035 |
-| 9 | on | 0.2908 | 0.1080 | 0.4022 |
-| 10 | off | 0.0006 | 0.3005 | 0.3042 |
-| 11 | on | 0.2881 | 0.1077 | 0.3996 |
-| 12 | off | 0.0007 | 0.3010 | 0.3034 |
-| 13 | on | 0.2852 | 0.1078 | 0.3954 |
-| 14 | off | 0.0006 | 0.3009 | 0.3031 |
-| 15 | on | 0.2864 | 0.1079 | 0.3970 |
-| 16 | off | 0.0006 | 0.3011 | 0.3027 |
-| 17 | on | 0.2902 | 0.1080 | 0.4022 |
-| 18 | off | 0.0006 | 0.3010 | 0.3033 |
-| 19 | on | 0.2875 | 0.1082 | 0.3993 |
-| 20 | off | 0.0006 | 0.3019 | 0.3048 |
-| 21 | on | 0.2854 | 0.1079 | 0.3981 |
-| 22 | off | 0.0006 | 0.3000 | 0.3019 |
-| 23 | on | 0.2877 | 0.1081 | 0.3964 |
-| 24 | off | 0.0005 | 0.3002 | 0.3021 |
-| 25 | on | 0.2895 | 0.1081 | 0.4010 |
-| 26 | off | 0.0005 | 0.3069 | 0.3119 |
-| 27 | on | 0.2908 | 0.1083 | 0.4022 |
-| 28 | off | 0.0006 | 0.3012 | 0.3022 |
-| 29 | on | 0.2875 | 0.1077 | 0.3973 |
+| 0 | off | 0.0005 | 0.3040 | 0.3059 |
+| 1 | on | 0.2912 | 0.1092 | 0.4008 |
+| 2 | off | 0.0005 | 0.3020 | 0.3027 |
+| 3 | on | 0.2882 | 0.1089 | 0.3971 |
+| 4 | off | 0.0005 | 0.3023 | 0.3031 |
+| 5 | on | 0.2895 | 0.1090 | 0.3989 |
+| 6 | off | 0.0005 | 0.3029 | 0.3039 |
+| 7 | on | 0.2937 | 0.1114 | 0.4050 |
+| 8 | off | 0.0005 | 0.3104 | 0.3112 |
+| 9 | on | 0.2983 | 0.1126 | 0.4110 |
+| 10 | off | 0.0005 | 0.3100 | 0.3117 |
+| 11 | on | 0.2880 | 0.1092 | 0.3977 |
+| 12 | off | 0.0005 | 0.3024 | 0.3033 |
+| 13 | on | 0.2899 | 0.1093 | 0.4008 |
+| 14 | off | 0.0005 | 0.3065 | 0.3090 |
+| 15 | on | 0.2954 | 0.1119 | 0.4082 |
+| 16 | off | 0.0005 | 0.3105 | 0.3116 |
+| 17 | on | 0.2934 | 0.1109 | 0.4038 |
+| 18 | off | 0.0005 | 0.3024 | 0.3033 |
+| 19 | on | 0.2884 | 0.1092 | 0.3981 |
+| 20 | off | 0.0005 | 0.3022 | 0.3034 |
+| 21 | on | 0.2885 | 0.1092 | 0.3985 |
+| 22 | off | 0.0005 | 0.3029 | 0.3041 |
+| 23 | on | 0.2899 | 0.1091 | 0.4013 |
+| 24 | off | 0.0005 | 0.3069 | 0.3089 |
+| 25 | on | 0.2882 | 0.1092 | 0.3976 |
+| 26 | off | 0.0005 | 0.3021 | 0.3031 |
+| 27 | on | 0.2877 | 0.1088 | 0.3970 |
+| 28 | off | 0.0005 | 0.3018 | 0.3027 |
+| 29 | on | 0.2863 | 0.1088 | 0.3960 |
 
 ### Verdict @ 10000: **real loss**
 
-- Total (SetView+Query): delta = 0.0963 ms, 95% CI [0.0939, 0.0978], threshold 0.0500 ms, MWU p = 3.375e-06 (significant vs 0).
-- Split: SetView delta 0.2875 ms (CI [0.2860, 0.2896], real loss); Query delta -0.1930 ms (CI [-0.1936, -0.1927], real gain).
+- Total (SetView+Query): delta = 0.0950 ms, 95% CI [0.0895, 0.0980], threshold 0.0500 ms, MWU p = 3.383e-06 (significant vs 0).
+- Split: SetView delta 0.2890 ms (CI [0.2877, 0.2929], real loss); Query delta -0.1937 ms (CI [-0.1975, -0.1929], real gain).
 
 ## Acceptance summary (A4)
 
-- **1000 instances: indistinguishable at the threshold** (delta 0.0194 ms, CI [0.0192, 0.0195], threshold 0.0500 ms, p=2.928e-06).
-- **10000 instances: real loss** (delta 0.0963 ms, CI [0.0939, 0.0978], threshold 0.0500 ms, p=3.375e-06).
+- **1000 instances: indistinguishable at the threshold** (delta 0.0202 ms, CI [0.0200, 0.0203], threshold 0.0500 ms, p=2.709e-06).
+- **10000 instances: real loss** (delta 0.0950 ms, CI [0.0895, 0.0980], threshold 0.0500 ms, p=3.383e-06).
 
 HTP checks: parity = PASS (comparisons=2048 mismatches=0 set-exact vs BruteForceIndex); determinism = PASS (checks=10 failures=0 poses-regen+scene-rebuild+pass-rerun-per-mode+cross-mode-counts).
 

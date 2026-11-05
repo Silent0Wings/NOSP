@@ -4,20 +4,28 @@
 
 **Abstract:** Adds rollback to idea 09's trees: when a split makes the measured whole-view cost worse than keeping the parent as a leaf, the split is removed. A pre-check first counts how often that happens, since whole-tree results suggest it may be rare. An oracle arm uses measured costs as an upper bound. A second arm learns to predict rollback from inputs available at inference, so the gain can be separated from the measuring cost.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **PASS** (3/3 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'the same model's tree with no rollback' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed: pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views <= 0.99
+
+Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_no_rollback` | `<= 0.99` |
+
+Baseline: the same model's tree with no rollback.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views <= 0.99. Pre-check: Firing rate >= 5 % of internal nodes and oracle gain >= 1 % on training views.
 
 - **Folder:** [`playground/43_recursive_node_wise_rollback/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_recursive_node_wise_rollback.md`](../../.ignore/implementation/plan_recursive_node_wise_rollback.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `recursive-node-wise-rollback` in `.ignore/todo/todo.md`
 

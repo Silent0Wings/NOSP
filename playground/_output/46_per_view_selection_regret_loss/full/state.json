@@ -23,14 +23,14 @@
       "outputs": {
         "sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\02_select\\structures.nospstruct"
       },
-      "seconds": 303.2,
+      "seconds": 303.8,
       "metrics": {},
       "code_sha256": "02164fac644bd311266ddb4ca686351751c0c340674ed6ce93715c57706d0846",
-      "finished_utc": "2026-11-04T16:55:03+00:00",
+      "finished_utc": "2026-11-05T01:58:30+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+          "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
           "stage": "select"
         }
       ]
@@ -46,7 +46,7 @@
         "views_won_outside_entrants": 0.0
       },
       "code_sha256": "02164fac644bd311266ddb4ca686351751c0c340674ed6ce93715c57706d0846",
-      "finished_utc": "2026-11-04T16:55:03+00:00",
+      "finished_utc": "2026-11-05T01:58:30+00:00",
       "binaries": []
     },
     "train": {
@@ -82,10 +82,10 @@
           }
         }
       },
-      "seconds": 108.0,
+      "seconds": 109.6,
       "metrics": {},
       "code_sha256": "02164fac644bd311266ddb4ca686351751c0c340674ed6ce93715c57706d0846",
-      "finished_utc": "2026-11-04T16:56:51+00:00",
+      "finished_utc": "2026-11-05T02:00:20+00:00",
       "binaries": []
     },
     "score": {
@@ -205,7 +205,7 @@
       "seconds": 0.4,
       "metrics": {},
       "code_sha256": "02164fac644bd311266ddb4ca686351751c0c340674ed6ce93715c57706d0846",
-      "finished_utc": "2026-11-04T16:56:51+00:00",
+      "finished_utc": "2026-11-05T02:00:20+00:00",
       "binaries": []
     },
     "summary": {
@@ -238,11 +238,11 @@
         "unmeasured_choices_cap_holdout_seed42": 0.0,
         "ratio_vs_global_best_cap_holdout_seed42": 0.91901,
         "ratio_vs_ce_cap_holdout_seed42": 1.00651,
-        "inference_latency_us_median": 15.48,
+        "inference_latency_us_median": 15.98,
         "selector_onnx_bytes": 20187.0
       },
       "code_sha256": "02164fac644bd311266ddb4ca686351751c0c340674ed6ce93715c57706d0846",
-      "finished_utc": "2026-11-04T16:56:51+00:00",
+      "finished_utc": "2026-11-05T02:00:20+00:00",
       "binaries": []
     }
   }

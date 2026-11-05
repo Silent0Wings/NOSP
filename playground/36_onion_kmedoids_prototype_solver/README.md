@@ -4,9 +4,9 @@
 
 **Abstract:** A variant of idea 32 that replaces lossless condensing with clustering. k-medoids groups training anchors by how much each loses using another's plane, based on measured cost vectors. Because a query has only a pose, each cluster is split into pose-connected regions, and each region keeps one real anchor as a prototype. The hit rule, calibration and evaluation tools are idea 32's, unchanged.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/6 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

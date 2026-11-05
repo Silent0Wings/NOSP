@@ -4,9 +4,9 @@
 
 **Abstract:** A measurement experiment with no model training. It asks whether refining the near-camera side and the far side to different depths beats symmetric refinement at an equal budget. Two meanings of depth are swept, view-optimized plane levels and SAH granularity, over distance shells, directions and meshes. Every row carries a symmetric reference at the same budget.
 
-**Current status:** No full run. Quick smoke run only: ERROR (wiring check, never a verdict).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

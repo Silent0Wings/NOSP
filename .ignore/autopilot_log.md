@@ -3,7 +3,7 @@
 Record of what is running, done and next, so work can resume after a session restart.
 
 ## Running
-- Background agent on code batch C (demo fixes, debris, report restatement, plots, gizmo visuals, plan backfill, comment damage, `package-layout`, recursive `hparam-tuning`), started 2026-11-04 19:35. Then idea 13.
+- Nothing. The goal's done condition was met on 2026-11-04.
 
 ## Results so far (2026-11-04)
 - Idea 53 FAIL at pre-check, provisional (reads idea 26's Gate 1; later stages deliberately unbuilt). Idea 55 FAIL, provisional: worst policy / best single 0.9975-1.0000 (needs 0.985), timing VALID.
@@ -31,9 +31,7 @@ Record of what is running, done and next, so work can resume after a session res
 - Idea 52 FAIL at pre-check, provisional: oracle net gain -11.28 % (needs 1 %).
 
 ## Next
-1. Grep `2026-11-04 audit: CODE` in `todo.md` for what remains. After batch A: experiments and tools (`oracle-predictor-and-benchmark`, recursive `hparam-tuning`, `obvh-mode-hardening`, `greedy-vs-joint-check`, PCA baseline row, `cache-interpolation-and-hysteresis`, `view-aligned-occlusion-measurement`, `raylib-instanced-renderer`), then tidying and visuals. Also idea 13, tagged OWNER because a ticked child claims a flow that does not exist.
-2. Full build once, suite, re-run stale verdicts one at a time (the last full build staled 07, 14, 26, 27, 34; idea 07 takes 6.5 hours), integrity, regenerate idea cards with `tools/docs/build_ideas_docs.py`.
-3. Final table as a private Artifact.
+- Owner: decisions in the final table (private Artifact, NOSP Run Ledger). Check CI after pushing.
 
 ## Watch
 One Monitor at a time, on scratchpad `watch_runs3.sh <task output>`. It exits by itself after 29 min; re-arm it. Before re-arming on a new chain, kill any leftover script: a stopped monitor's script keeps running.
@@ -44,7 +42,7 @@ One Monitor at a time, on scratchpad `watch_runs3.sh <task output>`. It exits by
 - `python playground/_shared/integrity.py` on 2026-11-04 09:44: exit 0, 33 OK, 22 REVIEW, 0 BROKEN.
 
 ## Measurements (2026-11-04)
-- View-depth A/B: VALID; 1000 instances +0.019 ms (within threshold), 10000 instances +0.096 ms (real loss).
+- View-depth A/B: VALID, rerun pinned to CPU 2; 1000 instances +0.0202 ms (within threshold), 10000 instances +0.0950 ms (real loss).
 - Path-specialized partition, bunny: held-out vs SAH front_arc 0.9625, great_circle 0.9749, helix 0.9910, VALID but mostly on-path; culling scene paths blocked (generators do not exist).
 - Swap scheduler: tool says PASS only at lambda x0 on all four paths; none at x1. 0 stall frames in lookup replay.
 
@@ -58,6 +56,13 @@ One Monitor at a time, on scratchpad `watch_runs3.sh <task output>`. It exits by
 ## Code batch B done (2026-11-04)
 - Ticked: `greedy-vs-joint-check` (gap mean 0.76 %), PCA row (1.07216), `cache-interpolation-and-hysteresis` (provisional), `view-aligned-occlusion-measurement`, `raylib-instanced-renderer`, `oracle-predictor-and-benchmark`. Open: `obvh-mode-hardening` (one allocation per rebuild), `model2-learned-lut`. `nosp_core` untouched, no verdict stale from this batch.
 - Owner: adopt blended lookup in the engine? accept one allocation per rebuild? move idea 15 to a real path?
+
+## Code batch C done (2026-11-04)
+- 8 of 10 items done, 2 partly. Audit premises false for several: the code was already fixed. `view_depth_root_plane_report.md` regenerated: its one positive cell (+8.646 %) is gone. Recursive tuning: 120 epochs gives model / heuristic 0.93443 against the default 0.96240 (idea 09's flow not changed; owner decides). Human visual review of gizmo work still open.
+- Owner: apply 120 epochs to idea 09? plans for three ticked entries? thin more scripts?
+
+## Final build (2026-11-04 20:30)
+- Build exit 0, no errors, first MSVC link of the new code. Correctness suite 384/384 passed. `nosp_datagen` was NOT relinked, so the feared mass rerun is not needed: 10 BROKEN only (11, 12, 14, 17, 25, 40, 44, 45, 46, 55).
 
 ## Decisions recorded
 - Ideas 16, 35, 36 run before the code entries, so the machine is not idle while code is written. They need no code changes first.

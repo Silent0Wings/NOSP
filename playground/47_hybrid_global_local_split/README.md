@@ -4,20 +4,29 @@
 
 **Abstract:** Tests whether a fixed split works at the root while view-dependent splits are only needed lower down. One root axis split is chosen on training views and used for all views, and idea 09-style prediction fills in below it. Compared with idea 09, this removes the root from per-frame inference. A pass needs the hybrid to cost no more than idea 09, which would show the root does not need to depend on the view.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **PASS** (3/3 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views <= 1.0, and pooled H1 cost / pooled depth-2 heuristic cost < 1.0
+
+Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_node_wise` | `<= 1` |
+| `ratio_vs_heuristic` | `< 1` |
+
+Baseline: idea 09's recipe and the longest-axis heuristic.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views <= 1.0, and pooled H1 cost / pooled depth-2 heuristic cost < 1.0. Pre-check: None.
 
 - **Folder:** [`playground/47_hybrid_global_local_split/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_hybrid_global_local_split.md`](../../.ignore/implementation/plan_hybrid_global_local_split.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `hybrid-global-local-split` in `.ignore/todo/todo.md`
 

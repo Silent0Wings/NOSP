@@ -1,0 +1,226 @@
+{
+ "quick": false,
+ "hier": "playground/_output/09_recursive_node_wise_predictor/full/02_hier-datagen/trees.hier",
+ "hier_sha256": "474db98cc8cf0d25aea58a5d0511c6586eceeff8be013f66ba89d368de826785",
+ "views": {
+  "fit": 144,
+  "select": 36,
+  "gate": 60
+ },
+ "gate_views": [
+  0,
+  5,
+  12,
+  13,
+  15,
+  17,
+  19,
+  22,
+  27,
+  31,
+  33,
+  37,
+  40,
+  46,
+  52,
+  54,
+  58,
+  63,
+  67,
+  68,
+  69,
+  70,
+  73,
+  74,
+  76,
+  78,
+  91,
+  93,
+  96,
+  104,
+  106,
+  113,
+  115,
+  126,
+  127,
+  133,
+  134,
+  135,
+  136,
+  141,
+  148,
+  149,
+  165,
+  168,
+  172,
+  178,
+  180,
+  182,
+  186,
+  188,
+  193,
+  205,
+  206,
+  207,
+  215,
+  219,
+  225,
+  230,
+  234,
+  238
+ ],
+ "select_views": [
+  18,
+  21,
+  23,
+  25,
+  30,
+  34,
+  45,
+  48,
+  49,
+  50,
+  51,
+  60,
+  71,
+  72,
+  85,
+  89,
+  107,
+  117,
+  122,
+  139,
+  143,
+  146,
+  147,
+  155,
+  169,
+  171,
+  179,
+  181,
+  184,
+  194,
+  202,
+  203,
+  214,
+  216,
+  233,
+  236
+ ],
+ "trial_seed": 1337,
+ "min_gain": 0.002,
+ "eval_levels": 2,
+ "reference_runs": "playground/_output/09_recursive_node_wise_predictor/full/04_train",
+ "default": {
+  "lr": 0.001,
+  "epochs": 60
+ },
+ "winner": {
+  "epochs": 120,
+  "lr": 0.001
+ },
+ "trials": [
+  {
+   "params": {
+    "epochs": 60,
+    "lr": 0.0003
+   },
+   "select_ratio": 0.9871789955876619,
+   "seconds": 20.4908396
+  },
+  {
+   "params": {
+    "epochs": 60,
+    "lr": 0.001
+   },
+   "select_ratio": 0.9519675554559945,
+   "seconds": 24.256949199999998
+  },
+  {
+   "params": {
+    "epochs": 60,
+    "lr": 0.003
+   },
+   "select_ratio": 0.938386887123418,
+   "seconds": 19.646771699999995
+  },
+  {
+   "params": {
+    "epochs": 120,
+    "lr": 0.0003
+   },
+   "select_ratio": 1.0451060729088026,
+   "seconds": 47.562965500000004
+  },
+  {
+   "params": {
+    "epochs": 120,
+    "lr": 0.001
+   },
+   "select_ratio": 0.933881468916197,
+   "seconds": 39.550678700000006
+  },
+  {
+   "params": {
+    "epochs": 120,
+    "lr": 0.003
+   },
+   "select_ratio": 0.9400398516088606,
+   "seconds": 37.6996302
+  }
+ ],
+ "report": [
+  {
+   "name": "default",
+   "params": {
+    "lr": 0.001,
+    "epochs": 60
+   },
+   "seeds": [
+    {
+     "seed": 1337,
+     "select_ratio": 0.9574920368415317,
+     "gate_ratio": 0.9601494578128564,
+     "reproduces_reference": true
+    },
+    {
+     "seed": 7,
+     "select_ratio": 0.9514929780651596,
+     "gate_ratio": 0.9449371896262359,
+     "reproduces_reference": true
+    },
+    {
+     "seed": 42,
+     "select_ratio": 0.9853602546101594,
+     "gate_ratio": 0.982106143153824,
+     "reproduces_reference": true
+    }
+   ]
+  },
+  {
+   "name": "winner",
+   "params": {
+    "epochs": 120,
+    "lr": 0.001
+   },
+   "seeds": [
+    {
+     "seed": 1337,
+     "select_ratio": 0.934105755792276,
+     "gate_ratio": 0.9367285757194498
+    },
+    {
+     "seed": 7,
+     "select_ratio": 0.938210255276618,
+     "gate_ratio": 0.9321636828739426
+    },
+    {
+     "seed": 42,
+     "select_ratio": 0.9421136945212528,
+     "gate_ratio": 0.9344051802777505
+    }
+   ]
+  }
+ ],
+ "wall_s": 388.96374050000003
+}

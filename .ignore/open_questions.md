@@ -124,7 +124,12 @@ Source: `.ignore/benchmark_results/neural_index_demo_bunny_instances.md` and `_r
   - **Not applicable here:** the received text mentions a "shadow pass". This demo has none; its passes are grid, bunnies, sub-volumes and HUD.
 - **Owner:** none yet.
 
-### A4. Is view-depth really a net loss at 10k? (UNVERIFIED at scale)
+### A4. Is view-depth really a net loss at 10k? (ANSWERED 2026-11-04 on the AMD Ryzen 9 5900HS: yes at 10k, not at 1k)
+- **Result (2026-11-04, `nosp_view_depth_ab` under `run_measured`, VALID, evidence `benchmark_results/view_depth_ab/report.md`):** threshold fixed in advance at max(0.05 ms, 5 % of the view-depth-off median), which is **0.05 ms** at both scales. The verdict is on SetView + Query, comparing 15 per-repeat medians per mode; a verdict needs the whole CI past the threshold.
+  - **10,000 instances: real loss.** 0.3039 ms off, 0.3989 ms on, **+0.0950 ms**, 95 % CI [+0.0895, +0.0980], MWU p = 3.4e-06.
+  - **1,000 instances: indistinguishable at the threshold.** 0.0210 ms off, 0.0412 ms on, **+0.0202 ms**, 95 % CI [+0.0200, +0.0203], MWU p = 2.7e-06. The CI excludes 0, so the cost is real, but it is below the threshold.
+  - **Split (descriptive):** at 10k, SetView costs +0.2890 ms and Query saves 0.1937 ms. At 1k, +0.0297 ms and 0.0094 ms.
+  - **Still pure overhead here:** parity and determinism PASS, so view-depth returns the same visible set in both modes. The +0.095 ms is close to the windowed +0.11 ms below. One machine only (A7).
 - **Backlog entry:** `view-depth-headless-ab-benchmark` (todo.md, 2026-10-07).
 - **Known:**
   - Index Query + Set View: 0.77 ms with view-depth off vs 0.88 ms with it on.

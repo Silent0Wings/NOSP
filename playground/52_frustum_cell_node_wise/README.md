@@ -4,20 +4,28 @@
 
 **Abstract:** Applies idea 09's recursion to the frustum cells of ideas 12 and 25, so each cell can choose its own split depth. Those ideas found that decomposition overhead outweighed per-cell choice in every configuration. A pre-check therefore first asks whether a perfect per-cell depth choice could clear that overhead. Only if it can is a model trained. An early FAIL at the pre-check is the most likely and still useful outcome.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed: pooled per-cell model net gain (restart and duplicate overhead charged) over the whole-view tree at equal node count on the held-out views >= 1 %
+
+Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `net_gain_pct` | `>= 1` |
+
+Baseline: whole-view tree of equal node count over the same poses.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled per-cell model net gain (restart and duplicate overhead charged) over the whole-view tree at equal node count on the held-out views >= 1 %. Pre-check: Oracle per-cell depth net gain >= 1 % on at least one configuration.
 
 - **Folder:** [`playground/52_frustum_cell_node_wise/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_frustum_cell_node_wise.md`](../../.ignore/implementation/plan_frustum_cell_node_wise.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `frustum-cell-node-wise` in `.ignore/todo/todo.md`
 

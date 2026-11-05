@@ -4,20 +4,28 @@
 
 **Abstract:** Combines idea 09's recursive node model with per-view selection. A classifier first picks one split family for the view, and a recursive model then predicts every node's split inside that family only, so it cannot choose a family that is wrong for the view. An ablation compares this with one recursive model that receives the family as an input feature. Costs come from whole trees traced on held-out views.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> for every seed: pooled A1 (select then recurse) cost / pooled A0 (axis-only recursive) cost on the held-out views <= 0.98
+
+Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `ratio_vs_axis_recursive` | `<= 0.98` |
+
+Baseline: axis-only recursive model scored by the same tool.
 
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled A1 (select then recurse) cost / pooled A0 (axis-only recursive) cost on the held-out views <= 0.98. Pre-check: Label-tree oracle gain of per-view family choice >= 2 % on training views.
 
 - **Folder:** [`playground/38_recursive_node_wise_with_view_selection/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_recursive_node_wise_with_view_selection.md`](../../.ignore/implementation/plan_recursive_node_wise_with_view_selection.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `recursive-node-wise-with-view-selection` in `.ignore/todo/todo.md`
 

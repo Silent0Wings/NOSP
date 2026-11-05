@@ -4,20 +4,31 @@
 
 **Abstract:** One camera renders many instances of the same mesh, and each instance is seen from a different angle in its own local frame. One immutable bucket per mesh holds 12 trees, each optimized for one face normal of a regular dodecahedron used as a viewpoint. Instances hold only a transform, a bucket reference and one active-variant byte, and each frame they pick a tree from their local view direction with hysteresis, so several trees are in use within one frame. There is no network and no inference.
 
-**Current status:** **Not implemented**: no flow exists yet.
+**Current status:** **FAIL** (0/6 units, full run 2026-11-04).
 
-**Integrity check (2026-11-02):** OK
+**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'E0 static SAH (BuildDefaultSAH, one tree shared by all instances)' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
 **Formal declaration**
 
-No gate is declared in code.
+> PASS when, on the held-out scenes H01 to H06, per-instance camera-selected variants with hysteresis (E1) reduce the mean composite ray cost versus one static SAH tree shared by all instances (E0) by at least 5 % pooled over the six scenes and versus the best single variant shared by all instances (C1) by at least 1 % pooled over the six scenes, and on every held-out scene E1's mean composite ray cost and mean culling cost are each no more than 1 % worse than E0.
+
+Decided by `GateSpec`: **every** `held-out scene`, minimum 6 unit(s).
+
+| Criterion | Must be |
+|---|---|
+| `pooled_ray_reduction` | `>= 0.05` |
+| `pooled_ray_reduction_vs_c1` | `>= 0.01` |
+| `ray_worse_frac` | `<= 0.01` |
+| `cull_worse_frac` | `<= 0.01` |
+
+Baseline: E0 static SAH (BuildDefaultSAH, one tree shared by all instances).
 
 Note: Planned gate, declared in the plan and the README before any result: on held-out scenes H01 to H06, the camera-selected variants with hysteresis must reduce pooled ray cost by at least 5 % versus one shared SAH tree and by at least 1 % versus the best single variant, and no scene's ray or culling cost may be more than 1 % worse than the shared SAH tree.
 
 - **Folder:** [`playground/37_per_instance_view_bucket/`](./)
-- **Flow:** not written yet
+- **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_per_instance_view_bucket.md`](../../.ignore/implementation/plan_per_instance_view_bucket.md)
 - **Backlog:** `per-instance-view-bucket` in `.ignore/todo/todo.md`
 

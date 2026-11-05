@@ -1,0 +1,21 @@
+{
+  "fingerprint": "dec445db00ec3789",
+  "stages": {
+    "collect_pairs": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\13_partitioner_gradient_algorithm_depth\\full\\01_collect_pairs\\whole-view_both"
+      },
+      "seconds": 143.1,
+      "metrics": {},
+      "code_sha256": "b18391394f2b1bf5f925c0009dfedc689083aa0cdd92e60952bf3e67246e3452",
+      "finished_utc": "2026-11-05T01:48:15+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_partitioner_gradient.exe",
+          "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+          "stage": "collect_pairs"
+        }
+      ]
+    }
+  }
+}
