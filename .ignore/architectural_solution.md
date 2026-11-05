@@ -3,6 +3,19 @@
 
 > **Design intent authority:** [design_intent.md](file:///c:/Users/silent/Github/NOSP-/.ignore/design_intent.md). This specification implements the author's model/view figure. Where this document conflicts with the *concept or flow* of a figure panel, the figure wins. **Exception:** viewpoint sampling uses the Fibonacci lattice + repulsion relaxation (§3.1), which supersedes the figure's latitude-ring sketch. Target mesh: Stanford Bunny at `external/3d/bunny.obj.txt` (2,503 vertices / 4,968 triangles, Y-up).
 
+> **Frozen contracts (owner decision 2026-11-05).** Where this document differs, these win. They match the code, so nothing had to change to meet them.
+>
+> | Contract | Frozen value |
+> |---|---|
+> | Pose record | 36-byte packed little-endian: position, rotation, fov, viewpoint id |
+> | Split offset | Domain [0, 1], step 0.02, runtime clamp [0.05, 0.95] (section 3.1 says [0.1, 0.9]) |
+> | Network input | Model 1: raw pose with in-graph Fourier encoding (L = 6). Model 2: C++ encoder, 28 features |
+> | Rotation | Camera-to-world quaternion with q_w >= 0; existing datasets stay labelled by their recorded convention |
+> | Polar axis | Y-up (the formula in section 3.1 is written Z-up) |
+> | Ground truth cost | Ct * box tests + Ci * triangle tests, Ct = 1, Ci = 1.2; other terms are auxiliary |
+> | Partition levels | Mesh level for labels and ray cost; instance level measured on culling only. A ray gain isn't assumed to carry over to instances |
+> | Artifacts | `nosp_model1_general.onnx`, `nosp_model2_lut.onnx`; tensors `camera_pose`, `axis_offset` |
+
 ---
 
 ## 1. Executive Summary & Core Concept
@@ -49,7 +62,7 @@ flowchart TB
             M2["Model 2: Learned Lookup Table\n(High-capacity memorized/quantized LUT)"]
         end
         
-        ONNX["ONNX Export & Validation\n(nosp_model1.onnx / nosp_model2.onnx)"]
+        ONNX["ONNX Export & Validation\n(nosp_model1_general.onnx / nosp_model2_lut.onnx)"]
         
         GT_Data --> Train
         Train --> M1 & M2
@@ -247,7 +260,7 @@ c:/Users/silent/Github/NOSP-/
 │   └── export_onnx.py                  # ONNX export, shape checker & validator
 ├── assets/
 │   ├── models/                         # Additional 3D meshes (test_scene.obj); canonical bunny lives in external/3d/bunny.obj.txt
-│   └── neural/                         # nosp_model1.onnx, nosp_model2.onnx
+│   └── neural/                         # nosp_model1_general.onnx, nosp_model2_lut.onnx
 ├── external/                           # Raylib, Octree, sparse_spatial_hash, bvh
 ├── .agents/
 │   └── AGENTS.md                       # Raylib C++20 development rules

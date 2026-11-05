@@ -51,9 +51,23 @@
 
 ---
 
+## Local tree hashes (2026-11-05)
+
+Taken on the owner's main machine, from the libraries as they sit in `external/` (git-ignored, so not in history). Each hash is the sha256 of the sorted lines `relative/path sha256-of-file`, skipping any `.git` folder. They show whether another machine has the same files. They don't prove a copy matches upstream, and nlohmann isn't compared with its release asset.
+
+| Tree | Files | sha256 |
+|---|---|---|
+| `external/bvh` | 44 | `64c52b3377c7ad314b15388fa9d5e1916997e731c0476a6c428e57fd2f24117e` |
+| `external/Indexicon-Spatial-Library-main` | 25 | `27494295d12205ed2201e29106311cb91af62ce7a9e64a2ecce1f7c69ce0105c` |
+| `external/nlohmann` | 1 | `5647cdf815fd086913245a433cd9e6e98d1485780b966d4e230cf1580fe2fee3` |
+| `external/Octree` | 135 | `d6e077babcc4d697886c29d7578b33911d414aef0a4704d98e2c497160314cc1` |
+| `external/onnxruntime` | 31 | `3b96a83583447e59ae598a980cf74bcfe2ec997339b689ffe9f91e6f3853fa28` |
+| `external/sparse_spatial_hash` | 58 | `4aafe854d0b71c90f8ec0434763115929ec15e74136eaeb82ce770c0c2fa04f3` |
+| `external/tinybvh` | 8 | `f43dd407d564598a4b9c20569d0d21c93d648dd64bb59a1983c2afcb41719d63` |
+
 ## 4. Python Machine Learning Environment (`tools/training/`)
 
-- Python version: $\ge 3.10$
+- Python version: $\ge 3.9$ (owner decision 2026-11-05: 3.9.13 is what the venv, CTest and every recorded run on the main machine use; training numbers aren't verified on newer versions)
 - Core packages:
   - `torch >= 2.0.0`
   - `onnx >= 1.14.0`

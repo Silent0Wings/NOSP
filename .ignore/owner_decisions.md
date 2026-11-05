@@ -13,6 +13,7 @@ Decided changes that edit nosp_core or relink recorded binaries. Do them togethe
 - Gate box and triangle test counts: ReplayRow counts, a new CSV, `collect_gate_inputs.py` (round 6).
 - `.ignore/implementation/patch_integrity_c7_stage_dirs.patch`: apply at the next planned re-certification, because it edits `_shared` (round 7).
 - `make_splits` warning for shell datasets where N % 5 != 0: the module is imported by flows, so check which verdicts hash it first (round 10).
+- `bunny-latency-rows`: add a stale-tree benchmark row, using the tree from the last refit pose (round 14).
 - `eta-gate-conditioning`: extend the eta table to the other summaries, in the same re-certification, because it also edits `_shared` (round 9).
 
 Also still open from these rounds, as heavy runs or code work: the `model1-cost-gate` re-run (`rerun-top-configs`, gate fixed: regret_vs_best_constant < 0 on all 3 seeds) and `oriented-bsp-builder` Stage 2, plus the `ablation_arms` measurements (`ray-grid`, `orientation`, `stabilizer`), each report stating its limit.
@@ -28,6 +29,10 @@ Owner task: paste the CI log after the next push, for `ci-first-push` (round 9).
 Heavy run: `nosp_subframe_refit_bench --frames 1000 --instances 1000` on AC power (round 12).
 
 Owner task: the `cross-gpu-transfer-benchmark` runs on other hardware, such as the Intel 155U (round 12).
+
+Heavy runs: the full-size bunny `nosp_pipeline` run, which can unblock `orbit-generator-reconciliation`; and the bucket table against the oracle and SAH, with each report stating that Model 1, Model 2 and the radius-map gate are excluded (round 13).
+
+Owner task: open `viewer-ui` once, then accept it or list defects (round 13).
 
 Owner task: review and file `.ignore/implementation/upstream_draft_maya_projection.md`, or discard it (round 7).
 
@@ -253,3 +258,26 @@ The other 8 of the 9 rows stay in `tests/lint/todo_done_when_baseline.txt`. Rewo
 - **sequence-neural-index-entries**: Which comes first? **Confirmed: center-proxy classification follows neural-index-real-predictor** (close)
 - **model1-tie-aware-criterion**: Judge on tie-aware accuracy? **Settled in round 4: cost decides, tie-aware accuracy is a secondary report** (close)
 - **neural-index-real-predictor**: closed automatically, all children resolved.
+
+## Round 13 (2026-11-05)
+
+- **ctest-python-version-mismatch**: Supported Python minimum? **3.9, what actually ran; pyproject and dependencies.md updated** (close)
+- **utf8-test-two-torch**: Add a torch 2.14 venv? **No; tested on 2.8, the version in use** (close)
+- **release-preset-compiler-unpinned**: Pin a compiler? **No pin; documented. Verdicts are tied to binaries by hash and stay per machine** (close)
+- **decide-serialization**: Add a RESOURCE_LOCK? **No change until it recurs; induced-load-rerun is the trigger** (close)
+- **pipeline-runner-orchestrator**: -Visual and the full run? **Drop -Visual; the entry stays open for the full-size bunny run** (keep)
+- **heldout-and-paths**: What should the table compare? **Buckets against the oracle and SAH; the run stays on the backlog** (keep)
+- **viewer-ui**: Visual acceptance? **Stays open as an owner task: open it once, then accept or list defects** (keep)
+- **setup-deps-fresh-machine**: What counts as a fresh machine? **A green CI run closes it; waits on the owner's CI log** (keep)
+- **vendor-docs-reconcile**: Remaining vendor items? **Pin moved to 53076ad6; local tree hashes recorded; the upstream nlohmann comparison is skipped** (close)
+- **hybrid-loss-default-scale-ambiguity**: Default cost scale? **No decision left: the constructor's default is already c_best** (close)
+- **console-utf8-test-torch-version**: closed automatically, all children resolved.
+
+## Round 14 (2026-11-05)
+
+- **Already built, answers confirm them:** `e07-ties-credited-to-axis` (own `tie` column), `e08-say-axis-planes` (proposed wording), `shell-red-at-start-pause` (no pause on a red at step 0).
+- **Closed as not wanted:** `e06-depth-column`, `e05-plane-fixed-by-design`, `e07-camera-tilted-family`, `e07-free-oriented-contains-axis`.
+- **Accepted as they are:** `example-keys-docs-stale` (`+` stays faster), `e09-fixture-does-not-learn`, `opt-in-isolation-sha`.
+- **Recorded:** `model1-single-distance-out-of-range`, relevant when choosing a runtime model.
+- **`bunny-latency-rows`:** The stale baseline is the tree from the last refit pose. Waits for the next forced rebuild and a run on AC power.
+- **Round 2 document corrections:** Done in `.ignore/architectural_solution.md`. `plan_pose_serializer.md` already said 36 bytes. The `Core.hpp` comment wasn't edited, because that would relink recorded binaries.
