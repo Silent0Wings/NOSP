@@ -1,5 +1,5 @@
 {
-  "fingerprint": "a1845e67bd07cfb8",
+  "fingerprint": "41b9f6c4118d5343",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
-      "finished_utc": "2026-11-04T22:02:57+00:00",
+      "code_sha256": "6562669d2ce74b728778c4c52d0ce543aac5873207205783abd77a9e5fc05982",
+      "finished_utc": "2026-11-05T13:18:52+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -26,14 +26,14 @@
         "label_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\full\\02_labels\\labels.csv",
         "view_count": 1440
       },
-      "seconds": 159.9,
+      "seconds": 150.7,
       "metrics": {},
-      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
-      "finished_utc": "2026-11-04T22:05:37+00:00",
+      "code_sha256": "6562669d2ce74b728778c4c52d0ce543aac5873207205783abd77a9e5fc05982",
+      "finished_utc": "2026-11-05T13:21:23+00:00",
       "binaries": [
         {
           "path": "build/bin/x39_adaptive_tree.exe",
-          "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+          "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
           "stage": "labels"
         }
       ]
@@ -42,21 +42,21 @@
       "outputs": {
         "sweep_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\full\\03_sweep\\tables"
       },
-      "seconds": 29.0,
+      "seconds": 28.1,
       "metrics": {
         "whole_view_checked_against_x39": 1380.0
       },
-      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
-      "finished_utc": "2026-11-04T22:06:06+00:00",
+      "code_sha256": "6562669d2ce74b728778c4c52d0ce543aac5873207205783abd77a9e5fc05982",
+      "finished_utc": "2026-11-05T13:21:51+00:00",
       "binaries": [
         {
           "path": "build/bin/fcn_cell_depth_sweep.exe",
-          "sha256": "7ee8fb2860cb8f5381caaf320a82b2ff396fbccad7da2f09f498b88c338cd5e9",
+          "sha256": "4925a47353968354f2e3fb3afdb91028ea44359be1c98ee309368ca57cc1ddd6",
           "stage": "sweep"
         },
         {
           "path": "build/bin/x39_adaptive_tree.exe",
-          "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+          "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
           "stage": "sweep"
         }
       ]

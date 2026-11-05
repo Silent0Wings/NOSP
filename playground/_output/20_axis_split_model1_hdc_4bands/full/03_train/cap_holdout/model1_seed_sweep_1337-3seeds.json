@@ -38,7 +38,7 @@
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261103-000553",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261105-134354",
       "epochs": 41,
       "best_epoch": 11,
       "passed": false,
@@ -55,7 +55,7 @@
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261103-000620",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261105-134417",
       "epochs": 103,
       "best_epoch": 73,
       "passed": false,
@@ -72,7 +72,7 @@
     },
     {
       "seed": 7,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261103-000726",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\20_axis_split_model1_hdc_4bands\\full\\03_train\\cap_holdout\\model1_cost_aware_20261105-134515",
       "epochs": 31,
       "best_epoch": 1,
       "passed": false,

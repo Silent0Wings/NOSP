@@ -27,11 +27,11 @@ The surrogate's eta is the gate's. Its best constant is 0 and its oracle is 1. T
 
 | split | seed | speedup (GATE) | build and trace, us per candidate | surrogate, us per candidate | surrogate, us per view (all candidates) | classifier, us per view | views timed |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| interleaved | 1337 | 6332 | 2627 | 0.415 | 50 | 15 | 32 |
-| interleaved | 7 | 5422 | 2270 | 0.419 | 51 | 15 | 32 |
-| interleaved | 42 | 5815 | 2446 | 0.421 | 51 | 15 | 32 |
-| cap_holdout | 1337 | 6096 | 2569 | 0.421 | 51 | 15 | 32 |
-| cap_holdout | 7 | 5890 | 2453 | 0.417 | 50 | 15 | 32 |
-| cap_holdout | 42 | 5863 | 2498 | 0.426 | 52 | 15 | 32 |
+| interleaved | 1337 | 5906 | 2450 | 0.415 | 50 | 16 | 32 |
+| interleaved | 7 | 5817 | 2432 | 0.418 | 51 | 16 | 32 |
+| interleaved | 42 | 6253 | 2599 | 0.416 | 50 | 16 | 32 |
+| cap_holdout | 1337 | 5296 | 2226 | 0.420 | 51 | 16 | 32 |
+| cap_holdout | 7 | 5644 | 2381 | 0.422 | 51 | 16 | 32 |
+| cap_holdout | 42 | 5551 | 2312 | 0.417 | 50 | 15 | 32 |
 
 One thread each. Build and trace is the difference between two nosp_pred_eval runs, with and without the planes, so it holds one candidate's build and trace and none of the tool's load time. The surrogate's side is one view's pick() in Python and ONNX Runtime, divided by the candidates. The speedup says scoring is cheaper; it says nothing about whether the scores are good. That is the eta.

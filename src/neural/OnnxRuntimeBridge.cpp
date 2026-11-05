@@ -213,7 +213,31 @@ bool OnnxRuntimeBridge::InitializeSession(const OnnxSessionConfig& config) {
         
         // Extract session information
         ExtractSessionInfo();
-        
+
+        // Feature contract (model-metadata): refuse a mismatched version, warn on a
+        // missing one (every shipped asset predates the key and must still load).
+        {
+            Ort::AllocatorWithDefaultOptions allocator;
+            const Ort::ModelMetadata metadata = session_->GetModelMetadata();
+            const Ort::AllocatedStringPtr stamped =
+                metadata.LookupCustomMetadataMapAllocated("nosp.feature_contract_version", allocator);
+            if (!stamped) {
+                std::fprintf(stderr, "[OnnxRuntimeBridge] Warning: model %s has no "
+                             "nosp.feature_contract_version stamp; loading it unchecked.\n",
+                             config.modelPath.c_str());
+            } else {
+                sessionInfo_.featureContractVersion = stamped.get();
+                if (sessionInfo_.featureContractVersion != kFeatureContractVersion) {
+                    std::fprintf(stderr, "[OnnxRuntimeBridge] Refusing model %s: its "
+                                 "nosp.feature_contract_version is \"%s\", this runtime expects \"%s\".\n",
+                                 config.modelPath.c_str(), sessionInfo_.featureContractVersion.c_str(),
+                                 kFeatureContractVersion);
+                    Cleanup();
+                    return false;
+                }
+            }
+        }
+
         initialized_ = true;
         return true;
         
@@ -253,6 +277,7 @@ void OnnxRuntimeBridge::Cleanup() {
     sessionInfo_.outputShapes.clear();
     sessionInfo_.inputElementTypes.clear();
     sessionInfo_.outputElementTypes.clear();
+    sessionInfo_.featureContractVersion.clear();
 }
 
 // --- Session Information --------------------------------------------------------

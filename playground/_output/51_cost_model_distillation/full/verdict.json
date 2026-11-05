@@ -54,40 +54,64 @@
     "constant_vs_sah_cap_holdout": 0.99963,
     "oracle_vs_sah_cap_holdout": 0.98647,
     "timing_valid": 1.0,
-    "speedup_interleaved_seed1337": 6331.8,
-    "build_and_trace_us_interleaved_seed1337": 2626.9,
+    "speedup_interleaved_seed1337": 5906.3,
+    "build_and_trace_us_interleaved_seed1337": 2450.4,
     "surrogate_candidate_us_interleaved_seed1337": 0.415,
-    "speedup_interleaved_seed7": 5422.4,
-    "build_and_trace_us_interleaved_seed7": 2269.8,
-    "surrogate_candidate_us_interleaved_seed7": 0.419,
-    "speedup_interleaved_seed42": 5814.5,
-    "build_and_trace_us_interleaved_seed42": 2445.9,
-    "surrogate_candidate_us_interleaved_seed42": 0.421,
-    "speedup_cap_holdout_seed1337": 6095.6,
-    "build_and_trace_us_cap_holdout_seed1337": 2569.2,
-    "surrogate_candidate_us_cap_holdout_seed1337": 0.421,
-    "speedup_cap_holdout_seed7": 5890.2,
-    "build_and_trace_us_cap_holdout_seed7": 2453.4,
-    "surrogate_candidate_us_cap_holdout_seed7": 0.417,
-    "speedup_cap_holdout_seed42": 5863.2,
-    "build_and_trace_us_cap_holdout_seed42": 2497.9,
-    "surrogate_candidate_us_cap_holdout_seed42": 0.426
+    "speedup_interleaved_seed7": 5816.6,
+    "build_and_trace_us_interleaved_seed7": 2432.4,
+    "surrogate_candidate_us_interleaved_seed7": 0.418,
+    "speedup_interleaved_seed42": 6252.6,
+    "build_and_trace_us_interleaved_seed42": 2599.2,
+    "surrogate_candidate_us_interleaved_seed42": 0.416,
+    "speedup_cap_holdout_seed1337": 5296.5,
+    "build_and_trace_us_cap_holdout_seed1337": 2225.8,
+    "surrogate_candidate_us_cap_holdout_seed1337": 0.42,
+    "speedup_cap_holdout_seed7": 5643.6,
+    "build_and_trace_us_cap_holdout_seed7": 2381.0,
+    "surrogate_candidate_us_cap_holdout_seed7": 0.422,
+    "speedup_cap_holdout_seed42": 5551.0,
+    "build_and_trace_us_cap_holdout_seed42": 2312.1,
+    "surrogate_candidate_us_cap_holdout_seed42": 0.417
   },
   "mode": "full",
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "09_summary/gate_summary.md",
   "detail": "every seed x split must satisfy eta_pooled >= 0.5 and speedup >= 100: 2/6 pass; cost / SAH (reported, not gated): interleaved/1337 surrogate 0.9920, classifier 0.9896; interleaved/7 surrogate 0.9925, classifier 0.9890; interleaved/42 surrogate 0.9929, classifier 0.9890; cap_holdout/1337 surrogate 0.9984, classifier 0.9975; cap_holdout/7 surrogate 1.0028, classifier 0.9975; cap_holdout/42 surrogate 0.9983, classifier 0.9972; PROVISIONAL: the gate's thresholds await owner confirmation",
-  "finished_utc": "2026-11-04T21:06:38+00:00",
+  "finished_utc": "2026-11-05T13:52:35+00:00",
   "provenance": {
     "flow_sha256": "b9bbdfbb633109f0a8241a09c593058478c4a63c64dd83606affca86315dac18",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
-      "tools/training/dataset_preprocessor.py": "1da4ea898bec2118433b2dd09d20f2c0e66bd138a79e3f6fe26dff7de2ef2011",
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
       "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "kind": "dataset",
@@ -105,7 +129,7 @@
       },
       {
         "path": "build/bin/x38_family_tree.exe",
-        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
         "stage": "parity"
       },
       {
@@ -117,57 +141,57 @@
     "stages": [
       {
         "name": "dataset",
-        "status": "resumed",
-        "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-        "finished_utc": "2026-11-04T20:56:56+00:00"
+        "status": "ran",
+        "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+        "finished_utc": "2026-11-05T13:47:21+00:00"
       },
       {
         "name": "prepare",
-        "status": "resumed",
-        "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-        "finished_utc": "2026-11-04T20:56:56+00:00"
+        "status": "ran",
+        "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+        "finished_utc": "2026-11-05T13:47:21+00:00"
       },
       {
         "name": "train",
-        "status": "resumed",
-        "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-        "finished_utc": "2026-11-04T21:01:26+00:00"
+        "status": "ran",
+        "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+        "finished_utc": "2026-11-05T13:50:39+00:00"
       },
       {
         "name": "picks",
-        "status": "resumed",
-        "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-        "finished_utc": "2026-11-04T21:01:26+00:00"
+        "status": "ran",
+        "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+        "finished_utc": "2026-11-05T13:50:39+00:00"
       },
       {
         "name": "score",
-        "status": "resumed",
-        "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-        "finished_utc": "2026-11-04T21:02:30+00:00"
+        "status": "ran",
+        "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+        "finished_utc": "2026-11-05T13:51:39+00:00"
       },
       {
         "name": "parity",
-        "status": "resumed",
-        "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-        "finished_utc": "2026-11-04T21:02:39+00:00"
+        "status": "ran",
+        "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+        "finished_utc": "2026-11-05T13:51:48+00:00"
       },
       {
         "name": "cost_report",
-        "status": "resumed",
-        "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-        "finished_utc": "2026-11-04T21:02:39+00:00"
+        "status": "ran",
+        "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+        "finished_utc": "2026-11-05T13:51:48+00:00"
       },
       {
         "name": "timing",
         "status": "ran",
-        "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-        "finished_utc": "2026-11-04T21:06:37+00:00"
+        "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+        "finished_utc": "2026-11-05T13:52:26+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "84eef0623c31525f1273ff56b5ef6fc21e99118e3e2abcb5ba7292ffeca8e4ef",
-        "finished_utc": "2026-11-04T21:06:37+00:00"
+        "code_sha256": "7aaed81bb1be59a37e534919d954a9d6db166f690f4385355839258cc8a6ce88",
+        "finished_utc": "2026-11-05T13:52:26+00:00"
       }
     ],
     "gate_spec": {

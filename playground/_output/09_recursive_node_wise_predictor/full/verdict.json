@@ -11,56 +11,75 @@
     "hier_max_depth": 3,
     "hier_bytes": 2474944,
     "audit_oracle_gain_vs_const_pct": 1.2537,
-    "best_holdout_axis_accuracy_seed1337": 0.6214285714285714,
-    "final_loss_seed1337": 0.8593643307685852,
-    "best_holdout_axis_accuracy_seed7": 0.6023809523809524,
-    "final_loss_seed7": 0.8416873216629028,
-    "best_holdout_axis_accuracy_seed42": 0.5928571428571429,
-    "final_loss_seed42": 0.8225454092025757,
-    "meanCostRatio_d2_d1": 0.593,
+    "best_holdout_axis_accuracy_seed1337": 0.65,
+    "final_loss_seed1337": 0.721209704875946,
+    "best_holdout_axis_accuracy_seed7": 0.6428571428571429,
+    "final_loss_seed7": 0.7142969369888306,
+    "best_holdout_axis_accuracy_seed42": 0.6452380952380953,
+    "final_loss_seed42": 0.7221662402153015,
+    "meanCostRatio_d2_d1": 0.5771,
     "viewsImproved": 180.0,
     "viewsTotal": 180.0,
-    "axisAccuracy_holdout": 0.6056,
-    "latencyP99_us_D4": 265.6,
+    "axisAccuracy_holdout": 0.646,
+    "latencyP99_us_D4": 304.0,
     "latency_measured_on_ac": 1.0,
-    "ratio_vs_heuristic_seed1337": 0.96015,
-    "ratio_vs_label_seed1337": 0.97947,
+    "ratio_vs_heuristic_seed1337": 0.93673,
+    "ratio_vs_label_seed1337": 0.95557,
     "heldout_views_seed1337": 60.0,
-    "ratio_vs_heuristic_seed42": 0.98211,
-    "ratio_vs_label_seed42": 1.00186,
+    "ratio_vs_heuristic_seed42": 0.93441,
+    "ratio_vs_label_seed42": 0.9532,
     "heldout_views_seed42": 60.0,
-    "ratio_vs_heuristic_seed7": 0.94494,
-    "ratio_vs_label_seed7": 0.96395,
+    "ratio_vs_heuristic_seed7": 0.93216,
+    "ratio_vs_label_seed7": 0.95092,
     "heldout_views_seed7": 60.0
   },
   "mode": "full",
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
   "report": "gate_summary.md",
-  "detail": "every seed must satisfy ratio_vs_heuristic < 1: 3/3 pass; model / heuristic depth-2 cost per seed: seed 1337 0.9601, seed 42 0.9821, seed 7 0.9449 (reported, not gated: depth-2 / depth-1 0.5930)",
-  "finished_utc": "2026-11-02T19:43:49+00:00",
+  "detail": "every seed must satisfy ratio_vs_heuristic < 1: 3/3 pass; model / heuristic depth-2 cost per seed: seed 1337 0.9367, seed 42 0.9344, seed 7 0.9322 (reported, not gated: depth-2 / depth-1 0.5771)",
+  "finished_utc": "2026-11-05T13:15:43+00:00",
   "provenance": {
-    "flow_sha256": "755683a773b3396f520dab3472532da157b6e11d833e5eaf951d4b6326c1f5d1",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "flow_sha256": "ee80cb8e5513f0f392e571589954cfc04e2d836e1b9fb9b0c6451487d2a6c412",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/nosp_hier_schema.py": "3b12ed223eca391f648e9153f02302279547ecbe0d5d738cca2a97fc8b9ad188",
       "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "9390638a43ee577d5b864dd6cfb9d135dfd16615",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
-      {
-        "path": "build/bin/nosp_datagen.exe",
-        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-        "stage": "dataset"
-      },
       {
         "kind": "dataset",
         "path": "playground/_cache/datasets/bunny_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
         "sha256": "36432aff7007e687b059e283b2f28922678261f7c743387f1807095fd7ea705b",
         "generator": "build/bin/nosp_datagen.exe",
         "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-        "source": "generated",
+        "source": "cached",
         "stage": "dataset"
       },
       {
@@ -83,38 +102,38 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "417a84455b395a5801a5464d7959190b981a1502bc4179591e13c71bbb18e363",
-        "finished_utc": "2026-11-02T19:41:12+00:00"
+        "code_sha256": "99e19e7d4a3480005089c62bb5f055ee6eabb2e6b7f127e6708bde47e2ee95cf",
+        "finished_utc": "2026-11-05T13:12:57+00:00"
       },
       {
         "name": "hier-datagen",
         "status": "ran",
-        "code_sha256": "417a84455b395a5801a5464d7959190b981a1502bc4179591e13c71bbb18e363",
-        "finished_utc": "2026-11-02T19:41:42+00:00"
+        "code_sha256": "99e19e7d4a3480005089c62bb5f055ee6eabb2e6b7f127e6708bde47e2ee95cf",
+        "finished_utc": "2026-11-05T13:13:19+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "417a84455b395a5801a5464d7959190b981a1502bc4179591e13c71bbb18e363",
-        "finished_utc": "2026-11-02T19:41:42+00:00"
+        "code_sha256": "99e19e7d4a3480005089c62bb5f055ee6eabb2e6b7f127e6708bde47e2ee95cf",
+        "finished_utc": "2026-11-05T13:13:19+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "417a84455b395a5801a5464d7959190b981a1502bc4179591e13c71bbb18e363",
-        "finished_utc": "2026-11-02T19:43:45+00:00"
+        "code_sha256": "99e19e7d4a3480005089c62bb5f055ee6eabb2e6b7f127e6708bde47e2ee95cf",
+        "finished_utc": "2026-11-05T13:15:30+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
-        "code_sha256": "417a84455b395a5801a5464d7959190b981a1502bc4179591e13c71bbb18e363",
-        "finished_utc": "2026-11-02T19:43:49+00:00"
+        "code_sha256": "99e19e7d4a3480005089c62bb5f055ee6eabb2e6b7f127e6708bde47e2ee95cf",
+        "finished_utc": "2026-11-05T13:15:33+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "417a84455b395a5801a5464d7959190b981a1502bc4179591e13c71bbb18e363",
-        "finished_utc": "2026-11-02T19:43:49+00:00"
+        "code_sha256": "99e19e7d4a3480005089c62bb5f055ee6eabb2e6b7f127e6708bde47e2ee95cf",
+        "finished_utc": "2026-11-05T13:15:33+00:00"
       }
     ],
     "gate_spec": {
@@ -149,7 +168,7 @@
         "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\04_train\\seed1337\\model.onnx",
         "mode": "tree",
         "rows": null,
-        "model_sha256": "9040f4d3e3c343b09a45e8e6439e257912d5ea3df97805950ac28aaf19dc8380",
+        "model_sha256": "c5379386fd790c329e533a86a6953f427d550de110cd8b4ab9463b4f89d82610",
         "train_dataset_sha256": "474db98cc8cf0d25aea58a5d0511c6586eceeff8be013f66ba89d368de826785",
         "eval_dataset_sha256": "474db98cc8cf0d25aea58a5d0511c6586eceeff8be013f66ba89d368de826785"
       },
@@ -158,7 +177,7 @@
         "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\04_train\\seed7\\model.onnx",
         "mode": "tree",
         "rows": null,
-        "model_sha256": "39b32289052ccc331e1a93a6e2acfdf16dd3b81f5b049c2169949f1c12a06c3d",
+        "model_sha256": "30548ee92ee7a1d1b554c0e391201838406104f41c437f509931bc28a52a8301",
         "train_dataset_sha256": "474db98cc8cf0d25aea58a5d0511c6586eceeff8be013f66ba89d368de826785",
         "eval_dataset_sha256": "474db98cc8cf0d25aea58a5d0511c6586eceeff8be013f66ba89d368de826785"
       },
@@ -167,7 +186,7 @@
         "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\09_recursive_node_wise_predictor\\full\\04_train\\seed42\\model.onnx",
         "mode": "tree",
         "rows": null,
-        "model_sha256": "53f867640ce17a474855697281b372199ae43eb6594bb0f4930ea180e049ab4b",
+        "model_sha256": "0124822c9ca96be804b6aceb055f8e8c648c9b1136177e77384155f38aaab9d9",
         "train_dataset_sha256": "474db98cc8cf0d25aea58a5d0511c6586eceeff8be013f66ba89d368de826785",
         "eval_dataset_sha256": "474db98cc8cf0d25aea58a5d0511c6586eceeff8be013f66ba89d368de826785"
       }

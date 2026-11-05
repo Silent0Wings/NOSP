@@ -1,5 +1,5 @@
 {
-  "fingerprint": "bfee90f41c93ce5c",
+  "fingerprint": "f5872d7a3e46e2a6",
   "stages": {
     "layout_tests": {
       "outputs": {
@@ -7,13 +7,13 @@
         "layout_checks": 317457,
         "layout_failures": 0
       },
-      "seconds": 0.3,
+      "seconds": 0.4,
       "metrics": {
         "layout_checks": 317457,
         "layout_failures": 0
       },
-      "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
-      "finished_utc": "2026-11-05T01:44:27+00:00",
+      "code_sha256": "75e6a02a1c99a6cf2da86991c5922b1482b5c4da9f2b08d68933b2d4d6ff0304",
+      "finished_utc": "2026-11-05T13:01:39+00:00",
       "binaries": [
         {
           "path": "build/tests/nosp_mesh_chunk_layout_tests.exe",
@@ -28,10 +28,10 @@
         "collection_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
         "collection_exit": 0
       },
-      "seconds": 83.5,
+      "seconds": 82.1,
       "metrics": {},
-      "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
-      "finished_utc": "2026-11-05T01:45:50+00:00",
+      "code_sha256": "75e6a02a1c99a6cf2da86991c5922b1482b5c4da9f2b08d68933b2d4d6ff0304",
+      "finished_utc": "2026-11-05T13:03:01+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
@@ -754,8 +754,8 @@
       },
       "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
-      "finished_utc": "2026-11-05T01:45:50+00:00",
+      "code_sha256": "75e6a02a1c99a6cf2da86991c5922b1482b5c4da9f2b08d68933b2d4d6ff0304",
+      "finished_utc": "2026-11-05T13:03:01+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_partitioner_gradient.exe",
@@ -795,8 +795,8 @@
         "netGainPct_pooled_k4_W_cull": 0.810118,
         "viewDepIndex_pooled_k4_W_cull": 0.099826
       },
-      "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
-      "finished_utc": "2026-11-05T01:45:50+00:00",
+      "code_sha256": "75e6a02a1c99a6cf2da86991c5922b1482b5c4da9f2b08d68933b2d4d6ff0304",
+      "finished_utc": "2026-11-05T13:03:01+00:00",
       "binaries": []
     }
   }

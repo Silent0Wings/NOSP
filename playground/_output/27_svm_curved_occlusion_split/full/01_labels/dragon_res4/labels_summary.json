@@ -12,7 +12,7 @@
   "meanZeroPixelFrontFacingFraction": 0.368622662,
   "meanCoveredPixels": 33522.6504,
   "threads": 16,
-  "seconds": 1.8076741,
+  "seconds": 1.7145886,
   "smoke": false,
   "winding": {
     "consistent": true,

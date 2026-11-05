@@ -117,8 +117,10 @@ function Own($procs, $roots) {
 $roots = @(ROOTS) + @($PID)
 $before = @(Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, CommandLine)
 $t0 = @{}; foreach ($p in Get-Process) { if ($null -ne $p.CPU) { $t0[$p.Id] = $p.CPU } }
+$sw = [Diagnostics.Stopwatch]::StartNew()
 Start-Sleep -Milliseconds 2000
 $snap = @(Get-Process)
+$secs = $sw.Elapsed.TotalSeconds
 $after = @(Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, CommandLine)
 $own = Own ($before + $after) $roots
 $own[0] = $true
@@ -131,11 +133,11 @@ foreach ($p in $snap) {
   $foreign += $d
   $c = $cmd[$p.Id]
   if ($c -and $c.Length -gt 160) { $c = $c.Substring(0, 160) }
-  $rows += [pscustomobject]@{ name = $p.ProcessName; pid = $p.Id; core_pct = [math]::Round($d / 2.0 * 100, 1); cmd = $c }
+  $rows += [pscustomobject]@{ name = $p.ProcessName; pid = $p.Id; core_pct = [math]::Round($d / $secs * 100, 1); cmd = $c }
 }
 [pscustomobject]@{
   utc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-  foreign_pct = [math]::Round($foreign / 2.0 / [Environment]::ProcessorCount * 100, 1)
+  foreign_pct = [math]::Min(100.0, [math]::Round($foreign / $secs / [Environment]::ProcessorCount * 100, 1))
   top = @($rows | Sort-Object core_pct -Descending | Select-Object -First 5)
 } | ConvertTo-Json -Depth 3
 """

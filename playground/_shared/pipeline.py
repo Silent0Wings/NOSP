@@ -95,6 +95,24 @@ def code_hashes(idea: Path) -> Dict[str, str]:
             "imported_sha256": imported}
 
 
+def _hardware() -> Dict[str, Any]:
+    """The machine behind this verdict (option-a-later). A record for reading a verdict
+    later: no check reads it and it never gates. Never raises, so a failed PowerShell
+    call costs this block and not the verdict."""
+    bench = str(fc.REPO / "tools" / "bench")
+    if bench not in sys.path:
+        sys.path.insert(0, bench)
+    try:
+        import preflight
+        facts = preflight.collect()
+        machine = preflight.identify(facts, preflight.load_machines())
+        return {"machine_id": machine.get("id") if machine else None,
+                **{k: facts.get(k) for k in ("cpu", "cores", "threads", "ram_gb", "os", "gpus",
+                                             "power_plan", "battery_status")}}
+    except Exception as exc:  # noqa: BLE001 -- a record must not stop the flow
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
 def _git_state() -> Dict[str, Any]:
     """Read-only git inspection; None when git is unavailable."""
     def git(*args: str) -> Optional[str]:
@@ -315,6 +333,7 @@ class Pipeline:
         seeds = ctx.p.get("seeds")
         return {
             **self._code, **_git_state(),
+            "hardware": _hardware(),
             "binaries": binaries,
             "stages": [{k: v for k, v in st.items() if k != "binaries"} for st in self._stage_log],
             "gate_spec": spec,

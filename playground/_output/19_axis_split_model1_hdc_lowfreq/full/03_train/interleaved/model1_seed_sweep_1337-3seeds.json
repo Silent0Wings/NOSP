@@ -38,7 +38,7 @@
   "runs": [
     {
       "seed": 1337,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\full\\03_train\\interleaved\\model1_generalizer_20261102-235403",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\full\\03_train\\interleaved\\model1_generalizer_20261105-143043",
       "epochs": 91,
       "best_epoch": 71,
       "passed": true,
@@ -53,7 +53,7 @@
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\full\\03_train\\interleaved\\model1_generalizer_20261102-235506",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\full\\03_train\\interleaved\\model1_generalizer_20261105-143140",
       "epochs": 65,
       "best_epoch": 45,
       "passed": false,
@@ -70,7 +70,7 @@
     },
     {
       "seed": 7,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\full\\03_train\\interleaved\\model1_generalizer_20261102-235551",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\19_axis_split_model1_hdc_lowfreq\\full\\03_train\\interleaved\\model1_generalizer_20261105-143221",
       "epochs": 97,
       "best_epoch": 77,
       "passed": true,

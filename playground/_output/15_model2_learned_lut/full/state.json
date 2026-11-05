@@ -1,30 +1,15 @@
 {
-  "fingerprint": "73da0da03f71a3e9",
+  "fingerprint": "3f8be624e56ba6f9",
   "stages": {
     "dataset": {
       "outputs": {
         "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
       },
-      "seconds": 9.3,
+      "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "8d44f193e29c5082632428477a2cceaeab5269c573164005aef568f0cd608f6e",
-      "finished_utc": "2026-11-02T20:41:06+00:00",
-      "binaries": [
-        {
-          "path": "build/bin/nosp_datagen.exe",
-          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "stage": "dataset"
-        },
-        {
-          "kind": "dataset",
-          "path": "playground/_cache/datasets/bunny_v40_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
-          "sha256": "fe497ac5a9d701ef7e7e18a8565ec71101c98bed34b7db488a1fd6db4af6cea1",
-          "generator": "build/bin/nosp_datagen.exe",
-          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "source": "generated",
-          "stage": "dataset"
-        }
-      ]
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:58:46+00:00",
+      "binaries": []
     },
     "trajectory": {
       "outputs": {
@@ -34,8 +19,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "8d44f193e29c5082632428477a2cceaeab5269c573164005aef568f0cd608f6e",
-      "finished_utc": "2026-11-02T20:41:06+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:58:46+00:00",
       "binaries": []
     },
     "train_lut": {
@@ -43,7 +28,7 @@
         "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
         "training_result": {
           "epochs_trained": 98,
-          "training_time_sec": 0.31468725204467773,
+          "training_time_sec": 0.2217566967010498,
           "final_loss": 0.8278794288635254,
           "final_accuracy": 1.0,
           "final_offset_mae": 0.004943239502608776,
@@ -738,7 +723,7 @@
           ]
         }
       },
-      "seconds": 1.6,
+      "seconds": 1.4,
       "metrics": {
         "lut_train_seed": 1337.0,
         "lut_train_epochs": 98.0,
@@ -746,8 +731,8 @@
         "lut_train_acc": 1.0,
         "lut_train_mae": 0.004943239502608776
       },
-      "code_sha256": "8d44f193e29c5082632428477a2cceaeab5269c573164005aef568f0cd608f6e",
-      "finished_utc": "2026-11-02T20:41:07+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:58:47+00:00",
       "binaries": []
     },
     "verify_lut": {
@@ -770,8 +755,8 @@
         "offset_mae": 0.00494,
         "misclassifications": 0.0
       },
-      "code_sha256": "8d44f193e29c5082632428477a2cceaeab5269c573164005aef568f0cd608f6e",
-      "finished_utc": "2026-11-02T20:41:07+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:58:47+00:00",
       "binaries": []
     },
     "probe": {
@@ -928,13 +913,13 @@
             "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\03_train_lut\\model2_learned_lut.pt",
             "mode": "root",
             "rows": 360,
-            "model_sha256": "d2675d0e8eac8c4b948fdfe923d581a4b203721ebf562b8bdba858940cda5b85",
+            "model_sha256": "fdb975c59ea077121f8c1e97d3698b601d598a37a357e5596e9f76d4fa29fffe",
             "train_dataset_sha256": "fe497ac5a9d701ef7e7e18a8565ec71101c98bed34b7db488a1fd6db4af6cea1",
             "eval_dataset_sha256": "71f4372f59d63fd36d056f0b2ab49dcd99ce06ffb9fce9b4bf6b1f8b7b5806a7"
           }
         ]
       },
-      "seconds": 17.0,
+      "seconds": 17.3,
       "metrics": {
         "probe_passed": 0.0,
         "probe_anchor_lut_efficiency": 1.0045,
@@ -947,8 +932,8 @@
         "probe_outside_r0.40_lut_efficiency": 1.0339,
         "probe_outside_a25_lut_efficiency": 1.0183
       },
-      "code_sha256": "8d44f193e29c5082632428477a2cceaeab5269c573164005aef568f0cd608f6e",
-      "finished_utc": "2026-11-02T20:41:24+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:59:04+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
@@ -971,29 +956,29 @@
           "max_size_mb_budget": 2.0,
           "passed_size_budget": true,
           "num_runs": 1000,
-          "mean_latency_ms": 0.015135399999998356,
-          "mean_latency_us": 15.135399999998356,
+          "mean_latency_ms": 0.014372999999999081,
+          "mean_latency_us": 14.372999999999081,
           "max_latency_ms_target": 0.02,
           "passed_latency_budget": true,
           "passed": true
         },
         "onnx_model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\15_model2_learned_lut\\full\\06_budget\\nosp_model2_lut.onnx"
       },
-      "seconds": 3.4,
+      "seconds": 2.7,
       "metrics": {
         "power_ac": 1.0,
-        "cpu_load_pct_at_budget": 3.0,
-        "latency_run0_ms": 0.022221,
-        "latency_run1_ms": 0.022338,
-        "latency_run2_ms": 0.015786,
-        "latency_run3_ms": 0.015985,
-        "latency_run4_ms": 0.015135,
+        "cpu_load_pct_at_budget": 6.0,
+        "latency_run0_ms": 0.014373,
+        "latency_run1_ms": 0.015196,
+        "latency_run2_ms": 0.014927,
+        "latency_run3_ms": 0.014802,
+        "latency_run4_ms": 0.014914,
         "onnx_size_mb": 0.0446,
-        "cpu_latency_us": 15.14,
-        "cpu_latency_ms": 0.0151
+        "cpu_latency_us": 14.37,
+        "cpu_latency_ms": 0.0144
       },
-      "code_sha256": "8d44f193e29c5082632428477a2cceaeab5269c573164005aef568f0cd608f6e",
-      "finished_utc": "2026-11-02T20:41:28+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:59:07+00:00",
       "binaries": []
     },
     "summary": {
@@ -1008,8 +993,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "8d44f193e29c5082632428477a2cceaeab5269c573164005aef568f0cd608f6e",
-      "finished_utc": "2026-11-02T20:41:28+00:00",
+      "code_sha256": "e5969ea2a0cfc850a344a45403a5799c3714c98974bfab7b6ca38fb2671b55ce",
+      "finished_utc": "2026-11-05T12:59:07+00:00",
       "binaries": []
     }
   }

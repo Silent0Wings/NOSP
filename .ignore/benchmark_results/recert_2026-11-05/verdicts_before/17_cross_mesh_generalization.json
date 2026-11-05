@@ -1,0 +1,155 @@
+{
+  "idea": "17_cross_mesh_generalization",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Cross-mesh generalization: mean LOMO eta >= 0.2 across 5 held-out meshes",
+  "passed": 0,
+  "total": 1,
+  "key_metrics": {
+    "lomo_mean_eta": -13.764290954514433,
+    "lomo_eta_pooled": -4.0758274153058265,
+    "lomo_cost_ratio": 1.1915572737398268,
+    "lomo_sah_ratio": 1.1571354779884877,
+    "lomo_regression_pct": 81.75,
+    "lomo_skipped_nonfinite": 0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "05_summary/lomo_summary.md",
+  "detail": "every run must satisfy mean_lomo_mean_eta >= 0.2 and folds >= 5: 0/1 pass; LOMO across 5 meshes: mean_eta=-13.7643, pooled_eta=-4.0758, cost_ratio=1.1916; folds clearing eta_pooled >= 0.2 and cost_ratio <= 1.05: 0/5",
+  "finished_utc": "2026-11-05T01:44:25+00:00",
+  "provenance": {
+    "flow_sha256": "c8b40f0d1ff6b544b5286b3ba19bd8997ff70361b54084dd62243aef0a37f3fb",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {},
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_headroom_audit.exe",
+        "sha256": "de2722ad011f48e49fa76fc06164d79aa76704a16cd49ed3dcc93bbb31e49e52",
+        "stage": "audit"
+      }
+    ],
+    "stages": [
+      {
+        "name": "assets_and_descriptors",
+        "status": "ran",
+        "code_sha256": "c0410341b75bafa282f6696eabb1a461bb00faaf6cf8e3b9c8a7f9c6f2772fe6",
+        "finished_utc": "2026-11-05T01:44:21+00:00"
+      },
+      {
+        "name": "datasets",
+        "status": "ran",
+        "code_sha256": "c0410341b75bafa282f6696eabb1a461bb00faaf6cf8e3b9c8a7f9c6f2772fe6",
+        "finished_utc": "2026-11-05T01:44:21+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "c0410341b75bafa282f6696eabb1a461bb00faaf6cf8e3b9c8a7f9c6f2772fe6",
+        "finished_utc": "2026-11-05T01:44:21+00:00"
+      },
+      {
+        "name": "lomo_eval",
+        "status": "ran",
+        "code_sha256": "c0410341b75bafa282f6696eabb1a461bb00faaf6cf8e3b9c8a7f9c6f2772fe6",
+        "finished_utc": "2026-11-05T01:44:24+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "c0410341b75bafa282f6696eabb1a461bb00faaf6cf8e3b9c8a7f9c6f2772fe6",
+        "finished_utc": "2026-11-05T01:44:24+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "mean_lomo_mean_eta",
+          "op": ">=",
+          "threshold": 0.2
+        },
+        {
+          "metric": "folds",
+          "op": ">=",
+          "threshold": 5
+        }
+      ],
+      "quantifier_phrase": "across 5 held-out meshes",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "SAH (eta = 0) and the per-view oracle (eta = 1) on each held-out mesh",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "every run: mean_lomo_mean_eta >= 0.2 and folds >= 5"
+    },
+    "units": {
+      "views": 80,
+      "seeds": null
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold0_bunny_predictions.csv",
+        "onnx": "",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold0_bunny.pt",
+        "mode": "root-grid-lookup",
+        "rows": 80,
+        "model_sha256": "058264814a0467f9ef8c01251d44e5e92ca79caf926b7a2f578085ee8cd794ce",
+        "train_dataset_sha256": "curved_torus,ellipsoid_cluster,elongated_diagonal,high_depth_complexity",
+        "eval_dataset_sha256": "bunny",
+        "note": "predicted (axis, t) snapped to the 51-step grid; cost looked up in the held-out dataset's measured costVector (not a C++ rebuild of the exact plane)"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold1_elongated_diagonal_predictions.csv",
+        "onnx": "",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold1_elongated_diagonal.pt",
+        "mode": "root-grid-lookup",
+        "rows": 80,
+        "model_sha256": "d180f24120a37dc63171d67ac7d5881384f4ec1e2e9ab93337c28833b7ecc35f",
+        "train_dataset_sha256": "bunny,curved_torus,ellipsoid_cluster,high_depth_complexity",
+        "eval_dataset_sha256": "elongated_diagonal",
+        "note": "predicted (axis, t) snapped to the 51-step grid; cost looked up in the held-out dataset's measured costVector (not a C++ rebuild of the exact plane)"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold2_high_depth_complexity_predictions.csv",
+        "onnx": "",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold2_high_depth_complexity.pt",
+        "mode": "root-grid-lookup",
+        "rows": 80,
+        "model_sha256": "b9057a23fa3576878a3936fbe34498d17673064ad772352a31ec3d3ddfd7b7de",
+        "train_dataset_sha256": "bunny,curved_torus,ellipsoid_cluster,elongated_diagonal",
+        "eval_dataset_sha256": "high_depth_complexity",
+        "note": "predicted (axis, t) snapped to the 51-step grid; cost looked up in the held-out dataset's measured costVector (not a C++ rebuild of the exact plane)"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold3_curved_torus_predictions.csv",
+        "onnx": "",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold3_curved_torus.pt",
+        "mode": "root-grid-lookup",
+        "rows": 80,
+        "model_sha256": "f2dfe829194eb43cb16b4d235d6edcbc5f35f0f521e77281f8603d5afbc0beee",
+        "train_dataset_sha256": "bunny,ellipsoid_cluster,elongated_diagonal,high_depth_complexity",
+        "eval_dataset_sha256": "curved_torus",
+        "note": "predicted (axis, t) snapped to the 51-step grid; cost looked up in the held-out dataset's measured costVector (not a C++ rebuild of the exact plane)"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold4_ellipsoid_cluster_predictions.csv",
+        "onnx": "",
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\17_cross_mesh_generalization\\full\\04_lomo_eval\\fold4_ellipsoid_cluster.pt",
+        "mode": "root-grid-lookup",
+        "rows": 80,
+        "model_sha256": "f793fbeac557be2de491aa3e0b7180aecc760eebab8b6845341b1c5e0db9c166",
+        "train_dataset_sha256": "bunny,curved_torus,elongated_diagonal,high_depth_complexity",
+        "eval_dataset_sha256": "ellipsoid_cluster",
+        "note": "predicted (axis, t) snapped to the 51-step grid; cost looked up in the held-out dataset's measured costVector (not a C++ rebuild of the exact plane)"
+      }
+    ]
+  }
+}

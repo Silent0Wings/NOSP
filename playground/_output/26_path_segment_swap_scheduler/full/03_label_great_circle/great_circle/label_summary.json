@@ -36,7 +36,7 @@
     },
     {
       "dataset": "schedule_lambda0.25.nospsws",
-      "lambda": 305371.6872212018,
+      "lambda": 319893.2105552501,
       "lookup_dropped_events": {
         "R1HalfFrameTest": 0,
         "R1NominalTrain": 0,
@@ -57,7 +57,7 @@
     },
     {
       "dataset": "schedule_lambda1.nospsws",
-      "lambda": 1221486.748884807,
+      "lambda": 1279572.8422210005,
       "lookup_dropped_events": {
         "R1HalfFrameTest": 0,
         "R1NominalTrain": 0,
@@ -78,7 +78,7 @@
     },
     {
       "dataset": "schedule_lambda4.nospsws",
-      "lambda": 4885946.995539228,
+      "lambda": 5118291.368884002,
       "lookup_dropped_events": {
         "R1HalfFrameTest": 0,
         "R1NominalTrain": 0,
@@ -99,7 +99,7 @@
     },
     {
       "dataset": "schedule_lambda16.nospsws",
-      "lambda": 19543787.982156914,
+      "lambda": 20473165.475536007,
       "lookup_dropped_events": {
         "R1HalfFrameTest": 0,
         "R1NominalTrain": 0,
@@ -127,12 +127,12 @@
     4.0,
     16.0
   ],
-  "lambda_unit_cost_per_ms": 1221486.748884807,
+  "lambda_unit_cost_per_ms": 1279572.8422210005,
   "load_ms_pinned_file": null,
   "load_ms_pinned_sha256": null,
   "load_reps": 31,
   "load_timing": "measured",
-  "median_load_ms": 0.3811,
+  "median_load_ms": 0.3638,
   "mesh_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
   "pose_sha256": "6bb08c343b1d977ec4e8b782c374f2ab4d10d155806e845ffc3c83b7e27e42ca",
   "power_ac_line_status": 1,

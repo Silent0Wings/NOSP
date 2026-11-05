@@ -1,0 +1,36 @@
+{
+  "status": "complete",
+  "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\pipeline_runs\\full_bunny_forced_2026-11-05\\train\\cap_holdout\\model1_generalizer_20261105-112656",
+  "config_sha256": "a0a68930e14ab824f3f2c61707286f73b1dc23e504cfc38cddb5c7da4cdcf0f0",
+  "dataset_manifest": {
+    "path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\pipeline_runs\\full_bunny_forced_2026-11-05\\dataset.nospds",
+    "resolved_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\.ignore\\pipeline_runs\\full_bunny_forced_2026-11-05\\dataset.nospds",
+    "exists": true,
+    "sha256": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e",
+    "bytes": 684064,
+    "version": 2,
+    "record_count": 1000,
+    "crc32": "0xC25D7671",
+    "provenance": {
+      "present": true,
+      "sha256": "fe5c386c4750258b3114caf140bb17ddc843faacfa3a370f753d547ebb8ca8b4",
+      "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+      "scene_geometry_sha256": "856d20b21999d576f71f8aaee2d926df22fb10c800d7b8f7cbda13f65c030a9f",
+      "scene_source": "file",
+      "triangle_count": 4968,
+      "parse_ok": true
+    }
+  },
+  "seed": {
+    "seed": 1337,
+    "python": true,
+    "numpy": true,
+    "torch": true,
+    "cudnn_deterministic": true
+  },
+  "monitor": "val_loss",
+  "early_stopped": true,
+  "epochs_run": 22,
+  "best_epoch": 2,
+  "best_monitor_value": 1.5302566444172578
+}

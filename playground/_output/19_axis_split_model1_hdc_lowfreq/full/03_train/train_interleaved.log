@@ -2,7 +2,7 @@
 [model1] train: bestT mean=0.486 std=0.299 near-tie=100.0% | MAE(constant)=0.2257 MAE(soft expectation)=0.0251 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.482 std=0.299 near-tie=100.0% | MAE(constant)=0.2251 MAE(soft expectation)=0.0245 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.485 std=0.297 near-tie=100.0% | MAE(constant)=0.2253 MAE(soft expectation)=0.0261 | gate 0.05 beats the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261102-235403
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261105-143043
 [model1] epochs=91 best_epoch=71 best_val_loss=1.0089978615442912
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -14,7 +14,7 @@
 [model1] train: bestT mean=0.486 std=0.299 near-tie=100.0% | MAE(constant)=0.2257 MAE(soft expectation)=0.0251 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.482 std=0.299 near-tie=100.0% | MAE(constant)=0.2251 MAE(soft expectation)=0.0245 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.485 std=0.297 near-tie=100.0% | MAE(constant)=0.2253 MAE(soft expectation)=0.0261 | gate 0.05 beats the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261102-235506
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261105-143140
 [model1] epochs=65 best_epoch=45 best_val_loss=1.0091519943873088
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -26,7 +26,7 @@
 [model1] train: bestT mean=0.486 std=0.299 near-tie=100.0% | MAE(constant)=0.2257 MAE(soft expectation)=0.0251 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.482 std=0.299 near-tie=100.0% | MAE(constant)=0.2251 MAE(soft expectation)=0.0245 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.485 std=0.297 near-tie=100.0% | MAE(constant)=0.2253 MAE(soft expectation)=0.0261 | gate 0.05 beats the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261102-235551
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\19_axis_split_model1_hdc_lowfreq\full\03_train\interleaved\model1_generalizer_20261105-143221
 [model1] epochs=97 best_epoch=77 best_val_loss=1.008101086616516
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)

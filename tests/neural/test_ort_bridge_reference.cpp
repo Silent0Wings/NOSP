@@ -31,6 +31,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <span>
 #include <sstream>
@@ -305,6 +306,67 @@ void TestMockBackend(const std::vector<ReferenceRow>& rows) {
     CHECK(OnnxRuntimeBridge::CreateModel2LUTBridge("does-not-exist/nosp_model2_lut.onnx") == nullptr);
 }
 
+// D. Feature contract version (model-metadata, model-loading-and-validation): a
+// mismatched nosp.feature_contract_version is refused, a missing one still loads.
+#ifdef NOSP_ENABLE_ONNXRUNTIME
+/// The shipped model's bytes plus one metadata_props entry. Protobuf repeated fields
+/// may appear anywhere, so appending ModelProto field 14 (tag 0x72) is a valid edit;
+/// each StringStringEntryProto holds key = field 1 and value = field 2.
+std::filesystem::path WriteStampedCopy(const std::string& version) {
+    std::ifstream in(ModelPath(), std::ios::binary);
+    std::string bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    const std::string key = "nosp.feature_contract_version";
+    std::string entry;
+    entry += '\x0A';
+    entry += static_cast<char>(key.size());
+    entry += key;
+    entry += '\x12';
+    entry += static_cast<char>(version.size());
+    entry += version;
+    bytes += '\x72';
+    bytes += static_cast<char>(entry.size());
+    bytes += entry;
+    const std::filesystem::path out =
+        std::filesystem::temp_directory_path() / ("nosp_contract_" + version + ".onnx");
+    std::ofstream(out, std::ios::binary) << bytes;
+    return out;
+}
+
+void TestFeatureContractVersion() {
+    // Shipped asset: no key, and it must still load (the warning goes to stderr).
+    const std::string shipped = ModelPath().string();
+    auto legacy = OnnxRuntimeBridge::CreateModel2LUTBridge(shipped);
+    CHECK(legacy != nullptr);
+    if (legacy) CHECK(legacy->GetSessionInfo().featureContractVersion.empty());
+
+    // Stamped with this runtime's version: loads, and the stamp is readable.
+    const std::filesystem::path matching = WriteStampedCopy(nosp::neural::kFeatureContractVersion);
+    auto good = OnnxRuntimeBridge::CreateModel2LUTBridge(matching.string());
+    CHECK(good != nullptr);
+    if (good) {
+        CHECK(good->GetSessionInfo().featureContractVersion == nosp::neural::kFeatureContractVersion);
+        CHECK(good->ValidateModel2LUTSignature());
+    }
+
+    // Any other version: refused by the constructor and by every factory.
+    const std::filesystem::path mismatched = WriteStampedCopy("999");
+    CHECK(OnnxRuntimeBridge::CreateModel2LUTBridge(mismatched.string()) == nullptr);
+    CHECK(nosp::neural::CreateModel2Bridge(mismatched.string()) == nullptr);
+    bool threw = false;
+    try {
+        OnnxRuntimeBridge bridge(mismatched.string());
+    } catch (const std::exception&) {
+        threw = true;
+    }
+    CHECK(threw);
+
+    good.reset();
+    std::error_code ec;
+    std::filesystem::remove(matching, ec);
+    std::filesystem::remove(mismatched, ec);
+}
+#endif
+
 } // namespace
 
 int main() {
@@ -322,6 +384,9 @@ int main() {
 
     TestMockBackend(rows);
     TestReferenceParityAndAllocation(rows);
+#ifdef NOSP_ENABLE_ONNXRUNTIME
+    TestFeatureContractVersion();
+#endif
 
     std::printf("ort_bridge_reference: %d checks, %d failures\n", g_checks, g_failures);
     return (g_failures == 0 && nosp::test::GetFailureCount() == 0) ? 0 : 1;

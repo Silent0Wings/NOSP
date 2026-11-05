@@ -22,54 +22,48 @@
       ],
       "battery_status": 2,
       "power_plan": "Performance",
-      "cpu_perf_pct": 111.8,
+      "cpu_perf_pct": 115.4,
       "cpu_temp_c": null,
       "nvidia": {
         "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
         "pstate": "P0",
-        "temp_c": "59",
+        "temp_c": "56",
         "clock_mhz": "1245 MHz",
         "clock_max_mhz": "2100 MHz",
         "event_reasons": "0x0000000000000001",
         "slowdown": []
       },
       "load": {
-        "utc": "2026-11-05T04:04:19Z",
-        "foreign_pct": 1.9,
+        "utc": "2026-11-05T13:58:48Z",
+        "foreign_pct": 0.5,
         "top": [
+          {
+            "name": "AMDRSServ",
+            "pid": 7312,
+            "core_pct": 3.9,
+            "cmd": null
+          },
           {
             "name": "Antigravity IDE",
             "pid": 24612,
-            "core_pct": 16.4,
+            "core_pct": 3.1,
             "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
           },
           {
-            "name": "Antigravity IDE",
-            "pid": 24780,
-            "core_pct": 7,
-            "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
-          },
-          {
-            "name": "agy",
-            "pid": 21876,
-            "core_pct": 3.9,
-            "cmd": "C:\\Users\\Gica\\.gemini\\bin\\agy.exe --hub --hub-port=51820 --app_data_dir=antigravity --csrf_token=b6cc8fab-d6ea-4a99-9b3b-97c44de576e3 --add-dir=c:\\Users\\Gica\\Gi"
+            "name": "OVRServer_x64",
+            "pid": 16712,
+            "core_pct": 0.8,
+            "cmd": "1d4 218"
           },
           {
             "name": "claude",
             "pid": 8152,
-            "core_pct": 1.6,
-            "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
-          },
-          {
-            "name": "SpotifyLauncher",
-            "pid": 20876,
             "core_pct": 0.8,
-            "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.306.1921.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
+            "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
           }
         ]
       },
-      "collected_utc": "2026-11-05T04:04:19+00:00"
+      "collected_utc": "2026-11-05T13:58:48+00:00"
     },
     "checks": [
       [
@@ -90,12 +84,12 @@
       [
         "P4 load",
         "PASS",
-        "foreign CPU load 1.9 % (limit 15 %, provisional); top: Antigravity IDE 16.4 % of a core, Antigravity IDE 7 % of a core, agy 3.9 % of a core"
+        "foreign CPU load 0.5 % (limit 8 %, provisional); top: AMDRSServ 3.9 % of a core, Antigravity IDE 3.1 % of a core, OVRServer_x64 0.8 % of a core"
       ],
       [
         "P6 thermal",
         "PASS",
-        "NVIDIA P0 59 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 111.8 % of base, CPU temperature unreadable (needs admin)"
+        "NVIDIA P0 56 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 115.4 % of base, CPU temperature unreadable (needs admin)"
       ]
     ]
   },
@@ -103,7 +97,7 @@
     "check_after": [
       "P4 load (during)",
       "PASS",
-      "foreign load after the timing 3.1 % (limit 15 %)"
+      "foreign load after the timing 2.4 % (limit 8 %)"
     ]
   },
   "timer": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\07_timing\\timer.json"

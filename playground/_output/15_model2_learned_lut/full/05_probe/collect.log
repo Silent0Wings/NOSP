@@ -2,29 +2,29 @@ C:\Users\Gica\Github_Clones\NOSP-\build\bin\nosp_datagen.exe --out C:\Users\Gica
 [datagen] orbit path poses_file (sha256=f4aa7a8327987810d765ab54d282f60824fb17dea004370803432954dc0991c2;path=C:/Users/Gica/Github_Clones/NOSP-/playground/_output/15_model2_learned_lut/full/05_probe/probe_poses.csv): 360 poses, record order = path order
 [datagen] mesh C:\Users\Gica\Github_Clones\NOSP-\external/3d/bunny.obj.txt
 [datagen]   sha256 e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c  triangles 4968  vertices 2503
-[datagen] 16/360 views, 17.6 views/s, ETA 20s, mean headroom 1.2%
-[datagen] 32/360 views, 22.1 views/s, ETA 15s, mean headroom 1.4%
-[datagen] 48/360 views, 21.1 views/s, ETA 15s, mean headroom 1.3%
-[datagen] 64/360 views, 22.0 views/s, ETA 13s, mean headroom 1.4%
-[datagen] 80/360 views, 23.7 views/s, ETA 12s, mean headroom 1.3%
-[datagen] 96/360 views, 22.7 views/s, ETA 12s, mean headroom 1.4%
-[datagen] 112/360 views, 25.0 views/s, ETA 10s, mean headroom 1.4%
-[datagen] 128/360 views, 23.9 views/s, ETA 10s, mean headroom 1.3%
-[datagen] 144/360 views, 24.7 views/s, ETA 9s, mean headroom 1.4%
-[datagen] 160/360 views, 25.7 views/s, ETA 8s, mean headroom 1.3%
+[datagen] 16/360 views, 18.1 views/s, ETA 19s, mean headroom 1.2%
+[datagen] 32/360 views, 22.9 views/s, ETA 14s, mean headroom 1.4%
+[datagen] 48/360 views, 22.6 views/s, ETA 14s, mean headroom 1.3%
+[datagen] 64/360 views, 23.1 views/s, ETA 13s, mean headroom 1.4%
+[datagen] 80/360 views, 25.8 views/s, ETA 11s, mean headroom 1.3%
+[datagen] 96/360 views, 24.4 views/s, ETA 11s, mean headroom 1.4%
+[datagen] 112/360 views, 25.7 views/s, ETA 10s, mean headroom 1.4%
+[datagen] 128/360 views, 24.5 views/s, ETA 9s, mean headroom 1.3%
+[datagen] 144/360 views, 25.0 views/s, ETA 9s, mean headroom 1.4%
+[datagen] 160/360 views, 25.8 views/s, ETA 8s, mean headroom 1.3%
 [datagen] 176/360 views, 25.2 views/s, ETA 7s, mean headroom 1.3%
-[datagen] 192/360 views, 26.2 views/s, ETA 6s, mean headroom 1.3%
-[datagen] 208/360 views, 25.8 views/s, ETA 6s, mean headroom 1.3%
-[datagen] 224/360 views, 26.1 views/s, ETA 5s, mean headroom 1.3%
-[datagen] 240/360 views, 26.8 views/s, ETA 4s, mean headroom 1.3%
-[datagen] 256/360 views, 26.3 views/s, ETA 4s, mean headroom 1.3%
-[datagen] 272/360 views, 27.0 views/s, ETA 3s, mean headroom 1.3%
-[datagen] 288/360 views, 26.6 views/s, ETA 3s, mean headroom 1.3%
-[datagen] 304/360 views, 26.5 views/s, ETA 2s, mean headroom 1.4%
-[datagen] 320/360 views, 26.7 views/s, ETA 1s, mean headroom 1.4%
-[datagen] 336/360 views, 26.7 views/s, ETA 1s, mean headroom 1.4%
-[datagen] 352/360 views, 27.3 views/s, ETA 0s, mean headroom 1.4%
-[datagen] 360/360 views, 27.5 views/s, ETA 0s, mean headroom 1.4%
-[datagen] ok: file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\15_model2_learned_lut\full\05_probe\probe.nospds views=360 skipped=0 records=360 crc32=0xA1FCF019 elapsed=13133.6 ms
+[datagen] 192/360 views, 26.3 views/s, ETA 6s, mean headroom 1.3%
+[datagen] 208/360 views, 25.7 views/s, ETA 6s, mean headroom 1.3%
+[datagen] 224/360 views, 25.7 views/s, ETA 5s, mean headroom 1.3%
+[datagen] 240/360 views, 26.7 views/s, ETA 5s, mean headroom 1.3%
+[datagen] 256/360 views, 26.2 views/s, ETA 4s, mean headroom 1.3%
+[datagen] 272/360 views, 26.7 views/s, ETA 3s, mean headroom 1.3%
+[datagen] 288/360 views, 26.3 views/s, ETA 3s, mean headroom 1.3%
+[datagen] 304/360 views, 26.0 views/s, ETA 2s, mean headroom 1.4%
+[datagen] 320/360 views, 26.4 views/s, ETA 2s, mean headroom 1.4%
+[datagen] 336/360 views, 26.1 views/s, ETA 1s, mean headroom 1.4%
+[datagen] 352/360 views, 26.7 views/s, ETA 0s, mean headroom 1.4%
+[datagen] 360/360 views, 26.8 views/s, ETA 0s, mean headroom 1.4%
+[datagen] ok: file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\15_model2_learned_lut\full\05_probe\probe.nospds views=360 skipped=0 records=360 crc32=0xA1FCF019 elapsed=13439.9 ms
 [datagen] provenance: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\15_model2_learned_lut\full\05_probe\probe.nospds.provenance.json
 [datagen] config: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\15_model2_learned_lut\full\05_probe\probe.nospds.config.json

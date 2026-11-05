@@ -1,22 +1,16 @@
 {
-  "fingerprint": "4a02966a9f9f8baa",
+  "fingerprint": "0d375f51e3ad683a",
   "stages": {
     "datagen": {
       "outputs": {
         "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\depthplane_lv2_v1000_r64_seed1337_maxD3_shells0.4-0.6-1-2-4-8.nospdp",
         "dataset_tag": "depthplane_lv2_v1000_r64_seed1337_maxD3_shells0.4-0.6-1-2-4-8"
       },
-      "seconds": 758.3,
+      "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "48ed514f225955647ecafe32190bb047dd27dbaf5f372a2eeef8aabaa1dcc58d",
-      "finished_utc": "2026-11-02T19:40:00+00:00",
-      "binaries": [
-        {
-          "path": "build/bin/nosp_depthplane_datagen.exe",
-          "sha256": "77432fa27282af9bea201df566c8fd68d580a0def9f922931d3b9713eec839e7",
-          "stage": "datagen"
-        }
-      ]
+      "code_sha256": "6de231728d271653f329d3981b13237e9a73357f308218d1513bdad288320872",
+      "finished_utc": "2026-11-05T14:59:39+00:00",
+      "binaries": []
     }
   }
 }

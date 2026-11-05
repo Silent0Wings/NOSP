@@ -4,7 +4,7 @@
 
 **Abstract:** A shared node model applied recursively down the partition tree. One lightweight step function runs once per tree level on the whole level's node batch, and the recursion is unrolled to a fixed depth so the exported ONNX graph stays static and deterministic. Cost is the repository's frozen traversal measure over each held-out view's ray grid, compared with a depth-2 heuristic.
 
-**Current status:** **PASS** (3/3 units, full run 2026-11-02).
+**Current status:** **PASS** (3/3 units, full run 2026-11-05).
 
 **Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
 

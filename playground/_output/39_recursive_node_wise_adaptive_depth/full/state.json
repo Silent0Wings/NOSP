@@ -1,5 +1,5 @@
 {
-  "fingerprint": "121d75d82efc5556",
+  "fingerprint": "c6d70f1571bf2cb7",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "bff74ef7d6dec0a56b4c966e396ef5546f66260fc6d486bacfb19e0de0757f85",
-      "finished_utc": "2026-11-04T16:33:46+00:00",
+      "code_sha256": "66cbd5322334be71949c41bbd96959d90142a1aa04e365fba72d20474ae207a6",
+      "finished_utc": "2026-11-05T13:00:17+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -27,16 +27,16 @@
         "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\39_recursive_node_wise_adaptive_depth\\full\\02_labels\\axis.hier",
         "view_count": 240
       },
-      "seconds": 53.2,
+      "seconds": 53.5,
       "metrics": {
         "labels_checked_against_hier": 1680.0
       },
-      "code_sha256": "bff74ef7d6dec0a56b4c966e396ef5546f66260fc6d486bacfb19e0de0757f85",
-      "finished_utc": "2026-11-04T16:34:39+00:00",
+      "code_sha256": "66cbd5322334be71949c41bbd96959d90142a1aa04e365fba72d20474ae207a6",
+      "finished_utc": "2026-11-05T13:01:10+00:00",
       "binaries": [
         {
           "path": "build/bin/x39_adaptive_tree.exe",
-          "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+          "sha256": "a9c6dc5c5ca13a2d1401d49dc47591964fd8b9c48068bd949a2b5178b1c1c6eb",
           "stage": "labels"
         },
         {

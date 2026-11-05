@@ -1,5 +1,5 @@
 {
-  "fingerprint": "239711cede2de746",
+  "fingerprint": "f7098be12cb26f98",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "53c4dcb3e4ab413fee2b40f3e5711b3438da07645bb1666fd0a524d64566bbbb",
-      "finished_utc": "2026-11-04T19:07:33+00:00",
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:15:51+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -26,10 +26,10 @@
         "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\02_labels\\trees.hier",
         "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt"
       },
-      "seconds": 22.3,
+      "seconds": 22.1,
       "metrics": {},
-      "code_sha256": "53c4dcb3e4ab413fee2b40f3e5711b3438da07645bb1666fd0a524d64566bbbb",
-      "finished_utc": "2026-11-04T19:07:55+00:00",
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:16:13+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_hier_datagen.exe",
@@ -108,28 +108,28 @@
           238
         ]
       },
-      "seconds": 76.9,
+      "seconds": 70.8,
       "metrics": {
         "holdout_axis_accuracy_seed1337": 0.62143,
         "holdout_axis_accuracy_seed7": 0.60238,
         "holdout_axis_accuracy_seed42": 0.59286
       },
-      "code_sha256": "53c4dcb3e4ab413fee2b40f3e5711b3438da07645bb1666fd0a524d64566bbbb",
-      "finished_utc": "2026-11-04T19:09:12+00:00",
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:17:24+00:00",
       "binaries": []
     },
     "expand": {
       "outputs": {
         "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\42_recursive_node_wise_beam_search\\full\\04_expand\\trees.pkl"
       },
-      "seconds": 5.1,
+      "seconds": 5.2,
       "metrics": {},
-      "code_sha256": "53c4dcb3e4ab413fee2b40f3e5711b3438da07645bb1666fd0a524d64566bbbb",
-      "finished_utc": "2026-11-04T19:09:17+00:00",
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:17:29+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "expand"
         }
       ]
@@ -869,10 +869,10 @@
           }
         ]
       },
-      "seconds": 43.8,
+      "seconds": 42.7,
       "metrics": {},
-      "code_sha256": "53c4dcb3e4ab413fee2b40f3e5711b3438da07645bb1666fd0a524d64566bbbb",
-      "finished_utc": "2026-11-04T19:10:01+00:00",
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:18:12+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -1751,10 +1751,10 @@
           }
         ]
       },
-      "seconds": 8.1,
+      "seconds": 8.0,
       "metrics": {},
-      "code_sha256": "53c4dcb3e4ab413fee2b40f3e5711b3438da07645bb1666fd0a524d64566bbbb",
-      "finished_utc": "2026-11-04T19:10:09+00:00",
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:18:20+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -1765,18 +1765,18 @@
     },
     "parity": {
       "outputs": {},
-      "seconds": 10.8,
+      "seconds": 10.7,
       "metrics": {
         "parity_rays": 122880.0,
         "parity_hits": 18255.0,
         "parity_mismatches": 0.0
       },
-      "code_sha256": "53c4dcb3e4ab413fee2b40f3e5711b3438da07645bb1666fd0a524d64566bbbb",
-      "finished_utc": "2026-11-04T19:10:20+00:00",
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:18:30+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "parity"
         }
       ]
@@ -1812,8 +1812,8 @@
         "trees_traced_per_view_k2_seed42": 8.0,
         "trees_traced_per_view_k3_seed42": 27.0
       },
-      "code_sha256": "53c4dcb3e4ab413fee2b40f3e5711b3438da07645bb1666fd0a524d64566bbbb",
-      "finished_utc": "2026-11-04T19:10:20+00:00",
+      "code_sha256": "2e04c8a7f7a74811357a3b33b3625d5f9c03ea06dba9d4fde2c283a9c3d21ee1",
+      "finished_utc": "2026-11-05T13:18:30+00:00",
       "binaries": []
     }
   }

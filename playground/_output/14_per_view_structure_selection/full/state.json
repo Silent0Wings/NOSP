@@ -1,5 +1,5 @@
 {
-  "fingerprint": "9ef2e6992cc90dcb",
+  "fingerprint": "0f7b57dcedb7fdce",
   "stages": {
     "poses": {
       "outputs": {
@@ -9,8 +9,8 @@
       "metrics": {
         "poses": 6000
       },
-      "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-      "finished_utc": "2026-11-02T20:36:02+00:00",
+      "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
+      "finished_utc": "2026-11-05T13:30:43+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
@@ -24,14 +24,14 @@
         "sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\14_per_view_structure_selection\\full\\02_select\\structures.nospstruct",
         "entrants_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\14_per_view_structure_selection\\full\\02_select\\entrants.csv"
       },
-      "seconds": 304.2,
+      "seconds": 289.9,
       "metrics": {},
-      "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-      "finished_utc": "2026-11-05T01:53:21+00:00",
+      "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
+      "finished_utc": "2026-11-05T13:35:33+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "2f06052154d89dfe6c4b14482a70a9eaae8bbd95082f973457737bc456afa9f6",
+          "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
           "stage": "select"
         }
       ]
@@ -46,8 +46,8 @@
         "oracle_gain_pct": 4.369,
         "applicable_entrants_ok": 8
       },
-      "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-      "finished_utc": "2026-11-05T01:53:21+00:00",
+      "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
+      "finished_utc": "2026-11-05T13:35:33+00:00",
       "binaries": []
     },
     "gate": {
@@ -62,8 +62,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "fa0504c7173bd614eb7c40e2c8823b5304ac60dc4e17ae1135bd296e390f0e26",
-      "finished_utc": "2026-11-05T01:53:21+00:00",
+      "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
+      "finished_utc": "2026-11-05T13:35:33+00:00",
       "binaries": []
     }
   }

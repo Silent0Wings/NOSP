@@ -31,6 +31,7 @@ exercised only when torch is importable.
 from __future__ import annotations
 
 import json
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Sequence, Tuple, Union
@@ -323,6 +324,32 @@ def detect_shells(radii: np.ndarray, rel_tol: float = 1e-3) -> np.ndarray:
     return shell_of
 
 
+def _warn_if_shell_split_shifts(records: np.ndarray,
+                                stats: Optional[NormalizationStats],
+                                strategy: str,
+                                rel_tol: float) -> None:
+    """Warn when i % 5 holds out different directions per shell (N % 5 != 0).
+
+    Only warns; never changes a split. Skipped unless the records form >= 2 shells of
+    equal size N >= 5, so a single-radius dataset or continuous radii stay silent.
+    """
+    if len(records) == 0 or "pose" not in (records.dtype.names or ()):
+        return
+    positions = _positions_from(records)
+    center = stats.center if stats is not None else positions.mean(axis=0)
+    radii = np.linalg.norm(positions - center, axis=1)
+    counts = np.bincount(detect_shells(radii, rel_tol=rel_tol))
+    n_dirs = int(counts[0]) if len(counts) else 0
+    if len(counts) < 2 or n_dirs < 5 or not np.all(counts == n_dirs) or n_dirs % 5 == 0:
+        return
+    warnings.warn(
+        f"make_splits({strategy!r}): {len(counts)} shells of N = {n_dirs} directions with N % 5 != 0. "
+        f"The held-out rule is on pose index (i % 5 == 0), so the held-out directions shift by "
+        f"(shell * N) % 5 between shells and the split is not one direction subset across "
+        f"distances. Use N % 5 == 0 for a direction-generalisation split at every distance.",
+        UserWarning, stacklevel=3)
+
+
 def make_splits(records: np.ndarray,
                 strategy: str = "interleaved",
                 stats: Optional[NormalizationStats] = None,
@@ -332,6 +359,15 @@ def make_splits(records: np.ndarray,
     """
     Deterministic train/val/test index sets. Disjoint by construction and the
     union is the full dataset (tested).
+
+    What "interleaved" tests: the rule is on POSE INDEX, i % 5 == 0 held out. In a
+    Shells dataset i = shell * N + direction, so with N % 5 == 0 the same 1 in 5
+    directions are held out at every distance: generalisation to unseen directions,
+    never to an unseen distance. With N % 5 != 0 the held-out directions shift by
+    (shell * N) % 5 per shell, so the same name means a different test per shell; a
+    UserWarning says so and the indices stay as they are (owner decision 2026-11-05,
+    pinned by tests/test_make_splits_direction.py). Unseen distances are what
+    "distance_holdout" tests.
 
     strategy="distance_holdout": test = every record in camera-distance shell
     `holdout_shell` (0-based, ascending by radius; -1 = the outermost shell --
@@ -343,6 +379,7 @@ def make_splits(records: np.ndarray,
         raise ValueError(f"unknown strategy {strategy!r}; expected one of {ALL_STRATEGIES}")
     n = len(records)
     idx = np.arange(n, dtype=np.int64)
+    _warn_if_shell_split_shifts(records, stats, strategy, shell_rel_tol)
 
     if strategy == "interleaved":
         # Every 5th point is held out (spec section 5.1); alternating val/test

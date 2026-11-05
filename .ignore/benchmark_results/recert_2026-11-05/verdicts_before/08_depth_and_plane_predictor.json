@@ -1,0 +1,97 @@
+{
+  "idea": "08_depth_and_plane_predictor",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "G1: per-view depth choice gains >= 1.0 % mean C/C_SAH over the best fixed depth on >= 2 shells for some lambda (nosp_headroom_audit --depthplane, exit 5 = NOTHING TO LEARN). G2: Model 3 beats SAH, the best fixed (depth, planes) and Model 1 root-only by >= 0.5 % pooled on held-out views, with replayed frame time below SAH.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "audit_pooled_gain_pct": 0.317875,
+    "audit_passing_shells": 0.0,
+    "audit_best_lambda": 0.002,
+    "audit_best_fixed_depth": 3.0
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\depthplane_lv2_v1000_r64_seed1337_maxD3_shells0.4-0.6-1-2-4-8.nospdp",
+  "report": null,
+  "detail": "stopped early: G1 failed: per-view depth choice gains 0.318 % over the best fixed depth (D=3) on only 0 shell(s) (need 2) for any lambda; verdict: NOTHING_TO_LEARN",
+  "finished_utc": "2026-11-02T19:40:00+00:00",
+  "provenance": {
+    "flow_sha256": "9d3fbcc6fb1fb133a8e92c3e5920eafb87c231cd3ae87c4de04538615bded48a",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/nosp_depthplane_schema.py": "ebe1b3a9f3fdf1ecadb3c32835508358f3b0fb0c294d5d7b0398a1d5fc4c416b",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d"
+    },
+    "git_commit": "14842caf267140752305f2f4eff8f834181384c7",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_depthplane_datagen.exe",
+        "sha256": "77432fa27282af9bea201df566c8fd68d580a0def9f922931d3b9713eec839e7",
+        "stage": "datagen"
+      },
+      {
+        "path": "build/bin/nosp_headroom_audit.exe",
+        "sha256": "de2722ad011f48e49fa76fc06164d79aa76704a16cd49ed3dcc93bbb31e49e52",
+        "stage": "audit"
+      }
+    ],
+    "stages": [
+      {
+        "name": "datagen",
+        "status": "ran",
+        "code_sha256": "48ed514f225955647ecafe32190bb047dd27dbaf5f372a2eeef8aabaa1dcc58d",
+        "finished_utc": "2026-11-02T19:40:00+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "48ed514f225955647ecafe32190bb047dd27dbaf5f372a2eeef8aabaa1dcc58d",
+        "finished_utc": "2026-11-02T19:40:00+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "run",
+      "criteria": [
+        {
+          "metric": "gain_vs_sah_pct",
+          "op": ">=",
+          "threshold": 0.5
+        },
+        {
+          "metric": "gain_vs_best_fixed_pct",
+          "op": ">=",
+          "threshold": 0.5
+        },
+        {
+          "metric": "gain_vs_root_only_pct",
+          "op": ">=",
+          "threshold": 0.5
+        },
+        {
+          "metric": "replay_frame_cost_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "pooled on held-out views",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 1,
+      "baseline": "SAH, the best fixed (depth, planes), Model 1 root-only",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "",
+      "describe": "every run: gain_vs_sah_pct >= 0.5 and gain_vs_best_fixed_pct >= 0.5 and gain_vs_root_only_pct >= 0.5 and replay_frame_cost_vs_sah < 1"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

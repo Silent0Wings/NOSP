@@ -62,8 +62,8 @@ Share of the vote-only arm's decided nodes at or above each threshold:
 
 | ensemble | one member's graph per tree, p50 / p99 (us) | all members per tree, one after the other | one swept node | members and sweeps per tree |
 |---|---:|---:|---:|---:|
-| E1 | 182 / 314 | 542 / 989 | 269652 / 325873 | 569 / 650354 |
-| E2 | 187 / 330 | 549 / 995 | 463891 / 498257 | 597 / 658189 |
-| E3 | 179 / 310 | 537 / 954 | 114356 / 273838 | 549 / 325727 |
+| E1 | 175 / 288 | 538 / 858 | 257366 / 330530 | 553 / 652126 |
+| E2 | 175 / 306 | 527 / 851 | 437176 / 460326 | 546 / 598980 |
+| E3 | 173 / 264 | 518 / 828 | 111798 / 279098 | 523 / 305536 |
 
 Wall time on this machine, whatever else it was doing: Python and ONNX Runtime for the graphs, the labeler inside uev_node_sweep for a swept node, threads sharing cores. The walk is not included, and neither number compares with the C++ engine's inference p99. A degenerate view has a refused split, or none: SAH from that node down.

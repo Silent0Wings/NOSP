@@ -1,0 +1,112 @@
+{
+  "idea": "34_directional_scene_buckets",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "PASS when, on the held-out scenes S08, S09 and S10, model-built directional buckets (E2, the mean over the three training seeds) reduce the mean composite ray cost versus static SAH (E0) by at least 5 % pooled over the three scenes, and on every held-out scene E2's mean composite ray cost and mean culling cost are each no more than 1 % worse than E0. Pre-check (Gate 0): if the direct-optimized buckets (E1) do not improve the pooled mean ray composite on S01-S07 by at least 5 % over static SAH, the flow ends FAIL 'NOTHING TO LEARN' (exit 4) and no model is trained.",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "gate0_pooled_improvement": 0.010504760258191581,
+    "gate0_improvement_S01": 0.024606589039076754,
+    "gate0_improvement_S02": -0.026708380312629343,
+    "gate0_improvement_S03": -0.005964915915136482,
+    "gate0_improvement_S04": -0.034561844691225474,
+    "gate0_improvement_S05": 0.029020661304346662,
+    "gate0_improvement_S06": 0.014660789637589322,
+    "gate0_improvement_S07": 0.0032672509015895246
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\full\\02_collect_train_variants\\train.nospdsb",
+  "report": null,
+  "detail": "stopped early: Gate 0 NOTHING TO LEARN: direct-optimized buckets improve the pooled mean ray composite on S01-S07 P_E by 1.05 % < 5 %; no model is trained",
+  "finished_utc": "2026-11-04T08:03:26+00:00",
+  "provenance": {
+    "flow_sha256": "31c97489aae8c11e3d8d48f2dc7645b0ce865c657bb0fffc842849817f1a09e3",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/dsb_collect.exe",
+        "sha256": "0fa2359b09da9098b56fb7e3a7f4717ca034e24d0809eca58ceccfbebd8ce94a",
+        "stage": "collect_train_variants"
+      },
+      {
+        "path": "build/bin/dsb_collect.exe",
+        "sha256": "0fa2359b09da9098b56fb7e3a7f4717ca034e24d0809eca58ceccfbebd8ce94a",
+        "stage": "collect_benchmark"
+      },
+      {
+        "path": "build/bin/dsb_collect.exe",
+        "sha256": "0fa2359b09da9098b56fb7e3a7f4717ca034e24d0809eca58ceccfbebd8ce94a",
+        "stage": "gate0"
+      }
+    ],
+    "stages": [
+      {
+        "name": "build_check",
+        "status": "resumed",
+        "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+        "finished_utc": "2026-11-03T23:41:49+00:00"
+      },
+      {
+        "name": "collect_train_variants",
+        "status": "ran",
+        "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+        "finished_utc": "2026-11-04T07:33:51+00:00"
+      },
+      {
+        "name": "collect_benchmark",
+        "status": "ran",
+        "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+        "finished_utc": "2026-11-04T08:03:26+00:00"
+      },
+      {
+        "name": "gate0",
+        "status": "ran",
+        "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
+        "finished_utc": "2026-11-04T08:03:26+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "held-out scene",
+      "criteria": [
+        {
+          "metric": "pooled_ray_reduction",
+          "op": ">=",
+          "threshold": 0.05
+        },
+        {
+          "metric": "ray_worse_frac",
+          "op": "<=",
+          "threshold": 0.01
+        },
+        {
+          "metric": "cull_worse_frac",
+          "op": "<=",
+          "threshold": 0.01
+        }
+      ],
+      "quantifier_phrase": "on every held-out scene",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "E0 static SAH (BuildDefaultSAH, one tree for every face)",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled_ray_reduction = 1 - sum(E2 C_ray) / sum(E0 C_ray) over the held-out scenes, repeated on every row; ray_worse_frac / cull_worse_frac = E2 / E0 - 1 per scene. E2 per scene = mean over seeds.",
+      "describe": "every held-out scene: pooled_ray_reduction >= 0.05 and ray_worse_frac <= 0.01 and cull_worse_frac <= 0.01"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

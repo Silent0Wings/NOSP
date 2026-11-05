@@ -1,27 +1,22 @@
 {
-  "fingerprint": "b773d809ef3e2dcc",
+  "fingerprint": "34b06fedff6d3d36",
   "stages": {
     "dataset": {
       "outputs": {
         "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds"
       },
-      "seconds": 46.3,
+      "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T18:42:53+00:00",
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:18:43+00:00",
       "binaries": [
-        {
-          "path": "build/bin/nosp_datagen.exe",
-          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "stage": "dataset"
-        },
         {
           "kind": "dataset",
           "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_fixed.nospds",
           "sha256": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e",
           "generator": "build/bin/nosp_datagen.exe",
           "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "source": "generated",
+          "source": "cached",
           "stage": "dataset"
         }
       ]
@@ -30,17 +25,11 @@
       "outputs": {
         "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds.d3_all.hier"
       },
-      "seconds": 607.1,
+      "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T18:53:00+00:00",
-      "binaries": [
-        {
-          "path": "build/bin/nosp_hier_datagen.exe",
-          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
-          "stage": "hier"
-        }
-      ]
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:18:43+00:00",
+      "binaries": []
     },
     "audit": {
       "outputs": {
@@ -51,7 +40,7 @@
           "3": 0.978101411106326
         }
       },
-      "seconds": 37.0,
+      "seconds": 23.9,
       "metrics": {
         "g1_pooled_headroom_pct": 2.1539,
         "g1_mean_headroom_pct": 2.1899,
@@ -59,8 +48,8 @@
         "label_meanRatio_d2": 0.98527,
         "label_meanRatio_d3": 0.9781
       },
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T18:53:37+00:00",
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:19:07+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -96,23 +85,13 @@
           ]
         }
       },
-      "seconds": 278.6,
+      "seconds": 23.9,
       "metrics": {
         "crosscheck_08_worst_gap_pts": 0.0002
       },
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T18:58:15+00:00",
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:19:31+00:00",
       "binaries": [
-        {
-          "path": "build/bin/nosp_hier_datagen.exe",
-          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
-          "stage": "crosscheck_08"
-        },
-        {
-          "path": "build/bin/nosp_depthplane_datagen.exe",
-          "sha256": "77432fa27282af9bea201df566c8fd68d580a0def9f922931d3b9713eec839e7",
-          "stage": "crosscheck_08"
-        },
         {
           "path": "build/bin/nosp_pred_eval.exe",
           "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
@@ -126,8 +105,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T18:58:15+00:00",
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:19:31+00:00",
       "binaries": []
     },
     "train": {
@@ -242,10 +221,10 @@
         },
         "split_indices": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\06_multi_level_mixed_family_labels\\full\\06_train\\split_indices.json"
       },
-      "seconds": 100.5,
+      "seconds": 48.6,
       "metrics": {},
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T18:59:56+00:00",
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:20:19+00:00",
       "binaries": []
     },
     "predict": {
@@ -319,10 +298,10 @@
           }
         ]
       },
-      "seconds": 0.3,
+      "seconds": 0.2,
       "metrics": {},
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T18:59:56+00:00",
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:20:20+00:00",
       "binaries": []
     },
     "eval": {
@@ -486,10 +465,10 @@
           }
         ]
       },
-      "seconds": 8.0,
+      "seconds": 6.7,
       "metrics": {},
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T19:00:04+00:00",
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:20:26+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -595,10 +574,10 @@
           }
         ]
       },
-      "seconds": 224.0,
+      "seconds": 199.8,
       "metrics": {},
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T19:03:48+00:00",
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:23:46+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -626,8 +605,8 @@
         "costRatio_cap_holdout": 1.05106,
         "costRatio_fixed_cap_holdout": 1.00896
       },
-      "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-      "finished_utc": "2026-11-02T19:03:48+00:00",
+      "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+      "finished_utc": "2026-11-05T15:23:46+00:00",
       "binaries": []
     }
   }

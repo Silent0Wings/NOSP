@@ -1,0 +1,116 @@
+{
+  "idea": "11_partitioner_gradient_mesh_chunks",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Gate 1 (variant B rows): for every K in {2,3,4} and both workloads, net oracle gain with the chunk-box dispatch overhead charged >= 1 % on at least one depth level",
+  "passed": 2,
+  "total": 6,
+  "key_metrics": {
+    "layout_checks": 317457,
+    "layout_failures": 0,
+    "netGainPct_pooled_k2_W_ray": 0.007229,
+    "viewDepIndex_pooled_k2_W_ray": 0.173177,
+    "memoryBytes_k2": 538276,
+    "netGainPct_pooled_k2_W_cull": 0.827412,
+    "viewDepIndex_pooled_k2_W_cull": 0.101562,
+    "netGainPct_pooled_k3_W_ray": 0.014384,
+    "viewDepIndex_pooled_k3_W_ray": 0.400136,
+    "memoryBytes_k3": 538848,
+    "netGainPct_pooled_k3_W_cull": 0.803938,
+    "viewDepIndex_pooled_k3_W_cull": 0.098505,
+    "netGainPct_pooled_k4_W_ray": 0.015148,
+    "viewDepIndex_pooled_k4_W_ray": 0.471296,
+    "memoryBytes_k4": 539760,
+    "netGainPct_pooled_k4_W_cull": 0.810118,
+    "viewDepIndex_pooled_k4_W_cull": 0.099826
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\11_partitioner_gradient_mesh_chunks\\full\\02_collection",
+  "report": "04_gate1_decision/gate1_decision.md",
+  "detail": "every K x workload must satisfy survives >= 1 and rowsComplete >= 1: 2/6 pass; 2 pair(s) survive (>= 1% net gain on some depth level): k2/W_cull, k4/W_cull; recommended W_cull",
+  "finished_utc": "2026-11-05T01:45:50+00:00",
+  "provenance": {
+    "flow_sha256": "fae9cd7b050ff5908c8530dc2830a0599b8aeaa152eb5514838aad1c773c825c",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/tests/nosp_mesh_chunk_layout_tests.exe",
+        "sha256": "cf3f4faf9126fe0d85bf5d0524d6aa83a75979dcf55feede48816aba36d17cc5",
+        "stage": "layout_tests"
+      },
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+        "stage": "collection"
+      },
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+        "stage": "tournament"
+      }
+    ],
+    "stages": [
+      {
+        "name": "layout_tests",
+        "status": "ran",
+        "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
+        "finished_utc": "2026-11-05T01:44:27+00:00"
+      },
+      {
+        "name": "collection",
+        "status": "ran",
+        "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
+        "finished_utc": "2026-11-05T01:45:50+00:00"
+      },
+      {
+        "name": "tournament",
+        "status": "ran",
+        "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
+        "finished_utc": "2026-11-05T01:45:50+00:00"
+      },
+      {
+        "name": "gate1_decision",
+        "status": "ran",
+        "code_sha256": "748fa848961a194f8a97ad9cb80337fa5e708c432bed12593fd5a3bcbdd49b6d",
+        "finished_utc": "2026-11-05T01:45:50+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "K x workload",
+      "criteria": [
+        {
+          "metric": "survives",
+          "op": ">=",
+          "threshold": 1
+        },
+        {
+          "metric": "rowsComplete",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "for every K in {2,3,4} and both workloads",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "global best single structure (chunk-box dispatch overhead charged)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "every K x workload: survives >= 1 and rowsComplete >= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

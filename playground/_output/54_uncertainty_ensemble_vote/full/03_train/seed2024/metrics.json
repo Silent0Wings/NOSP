@@ -18,8 +18,8 @@
   "quick": false,
   "seed": 2024,
   "timing": {
-    "feature_build_seconds": 0.918125,
-    "train_seconds": 21.853169
+    "feature_build_seconds": 0.895052,
+    "train_seconds": 20.02266
   },
   "train": {
     "first_epoch": {

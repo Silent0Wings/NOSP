@@ -23,54 +23,58 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
   "report": "10_summary/gate_summary.md",
   "detail": "every seed x split must satisfy meanEta >= 0.85: 0/6 pass; model not cheaper than the best fixed tree",
-  "finished_utc": "2026-11-02T19:03:48+00:00",
+  "finished_utc": "2026-11-05T15:23:56+00:00",
   "provenance": {
     "flow_sha256": "c16d21e9bbd53f192f75284a742ad3cba6d6b7722e82a4ab8182fb26b73728ce",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
-      "tools/training/dataset_preprocessor.py": "1da4ea898bec2118433b2dd09d20f2c0e66bd138a79e3f6fe26dff7de2ef2011",
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
       "tools/training/nosp_depthplane_schema.py": "ebe1b3a9f3fdf1ecadb3c32835508358f3b0fb0c294d5d7b0398a1d5fc4c416b",
       "tools/training/nosp_family_schema.py": "e2aabbfaec451d11424fc5e521a54e4d31eab5ca1037b47c50a21b9904c639e9",
       "tools/training/nosp_hier_schema.py": "3b12ed223eca391f648e9153f02302279547ecbe0d5d738cca2a97fc8b9ad188",
       "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "f5a16eb6d91e5a7a36da6cc89b8043ef65e0619c",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
-      {
-        "path": "build/bin/nosp_datagen.exe",
-        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-        "stage": "dataset"
-      },
       {
         "kind": "dataset",
         "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_fixed.nospds",
         "sha256": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e",
         "generator": "build/bin/nosp_datagen.exe",
         "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-        "source": "generated",
+        "source": "cached",
         "stage": "dataset"
-      },
-      {
-        "path": "build/bin/nosp_hier_datagen.exe",
-        "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
-        "stage": "hier"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
         "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
         "stage": "audit"
-      },
-      {
-        "path": "build/bin/nosp_hier_datagen.exe",
-        "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
-        "stage": "crosscheck_08"
-      },
-      {
-        "path": "build/bin/nosp_depthplane_datagen.exe",
-        "sha256": "77432fa27282af9bea201df566c8fd68d580a0def9f922931d3b9713eec839e7",
-        "stage": "crosscheck_08"
       },
       {
         "path": "build/bin/nosp_pred_eval.exe",
@@ -92,62 +96,62 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T18:42:53+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:18:43+00:00"
       },
       {
         "name": "hier",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T18:53:00+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:18:43+00:00"
       },
       {
         "name": "audit",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T18:53:37+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:19:07+00:00"
       },
       {
         "name": "crosscheck_08",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T18:58:15+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:19:31+00:00"
       },
       {
         "name": "reaudit",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T18:58:15+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:19:31+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T18:59:56+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:20:19+00:00"
       },
       {
         "name": "predict",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T18:59:56+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:20:20+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T19:00:04+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:20:26+00:00"
       },
       {
         "name": "baselines",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T19:03:48+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:23:46+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "2932e3a1bf67dc9a3cfc2c8c5421e1e73ce1c6de9626cd0f56eb87727c310634",
-        "finished_utc": "2026-11-02T19:03:48+00:00"
+        "code_sha256": "3bdd338ed1b609c9a8e517af19007013f95ccd91e709dc4c6fd152f921bfeba9",
+        "finished_utc": "2026-11-05T15:23:46+00:00"
       }
     ],
     "gate_spec": {

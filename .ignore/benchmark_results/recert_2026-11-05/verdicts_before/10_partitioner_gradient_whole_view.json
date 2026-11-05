@@ -1,0 +1,104 @@
+{
+  "idea": "10_partitioner_gradient_whole_view",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "Gate 1: variant A (whole-view) has complete rows for both workloads (W_ray, W_cull) and its POOLED net oracle gain 1 - C_oracle(with overhead)/C_globalBest >= 1% in at least one workload (best depth level reported, not gated); otherwise a recorded FAIL (exit 4), never an ERROR",
+  "passed": 0,
+  "total": 2,
+  "key_metrics": {
+    "netGainPct_pooled_W_ray": 0.0,
+    "netGainPct_pooled_W_cull": 0.836207,
+    "netGainPct_bestLevel_W_ray": 0.0,
+    "netGainPct_bestLevel_W_cull": 5.01724,
+    "viewDependence_pooled_W_ray": 0.0,
+    "viewDependence_pooled_W_cull": 0.104329,
+    "flatShare_pooled_W_ray": 1.0,
+    "flatShare_pooled_W_cull": 0.899089,
+    "survivingWorkloads": 1,
+    "bucketMemoryBytes": 518112
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\10_partitioner_gradient_whole_view\\full\\01_collect\\whole-view_both",
+  "report": "04_gate1_decision/gate1_summary.md",
+  "detail": "at least 1 workload must satisfy pooledNetGainPct >= 1 and rowsComplete >= 1: 0/2 pass; variant whole-view: net oracle gain 0.0000 % (best level, W_ray) / 5.0172 % (best level, W_cull); pooled 0.0000 % / 0.8362 %; ; rules from tournament.json",
+  "finished_utc": "2026-11-02T19:58:41+00:00",
+  "provenance": {
+    "flow_sha256": "7ed890ee5b78a2b488cdeac9544e2fc11f463d4175a774763c0a27e2d6fc0385",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "9390638a43ee577d5b864dd6cfb9d135dfd16615",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+        "stage": "collect"
+      },
+      {
+        "path": "build/bin/nosp_partitioner_gradient.exe",
+        "sha256": "c305a0ee7391dd24cc3ad87475a9ce4884e5522c4953cd27094639fe31f477a3",
+        "stage": "tournament"
+      }
+    ],
+    "stages": [
+      {
+        "name": "collect",
+        "status": "ran",
+        "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+        "finished_utc": "2026-11-02T19:58:31+00:00"
+      },
+      {
+        "name": "tournament",
+        "status": "ran",
+        "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+        "finished_utc": "2026-11-02T19:58:31+00:00"
+      },
+      {
+        "name": "plots",
+        "status": "ran",
+        "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+        "finished_utc": "2026-11-02T19:58:39+00:00"
+      },
+      {
+        "name": "gate1_decision",
+        "status": "ran",
+        "code_sha256": "95e43eca661e6e628268d2ad62a70af965a684b61f56ca0a6a4fb799d42282d4",
+        "finished_utc": "2026-11-02T19:58:41+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "at_least",
+      "unit": "workload",
+      "criteria": [
+        {
+          "metric": "pooledNetGainPct",
+          "op": ">=",
+          "threshold": 1.0
+        },
+        {
+          "metric": "rowsComplete",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "quantifier_phrase": "in at least one workload (best depth level reported, not gated);",
+      "at_least": 1,
+      "required_units": [],
+      "min_units": 2,
+      "baseline": "global best single structure (net of dispatch overhead)",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 1,
+      "notes": "",
+      "describe": "at least 1 workload: pooledNetGainPct >= 1 and rowsComplete >= 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

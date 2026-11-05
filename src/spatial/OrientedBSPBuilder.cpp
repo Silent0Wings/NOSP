@@ -1,4 +1,4 @@
-// OrientedBSPBuilder -- todo `oriented-bsp-builder`, Stage 1
+// OrientedBSPBuilder -- todo `oriented-bsp-builder`, Stages 1 and 2
 // (header carries the guarantees and the Q1-Q7 decisions).
 //
 // Sub-task mapping (plan_oriented_bsp_builder.md, Stage 2):
@@ -280,6 +280,26 @@ OrientedBuildReport OrientedBSPBuilder::Build(std::span<const BoundingBox> prims
     return report_;
 }
 
+OrientedBuildReport OrientedBSPBuilder::Build(std::span<const BoundingBox> prims,
+                                              OrientedSplitProposer& proposer,
+                                              OrientedBuildMode mode) {
+    if (mode == OrientedBuildMode::Bsp || prims.empty()) {
+        return Build(prims, std::span<const OrientedSplitParams>{}, mode);
+    }
+
+    boxes_.assign(prims.begin(), prims.end());
+    // A zero normal sanitizes to the node's extent axis: the slot of a node id the
+    // proposer was never asked about, reachable only through a later Update().
+    OrientedSplitParams unasked;
+    unasked.normal = Vector3{ 0.0f, 0.0f, 0.0f };
+    params_.assign(OrientedNodePoolCapacity(prims.size(), limits_.maxDepth), unasked);
+
+    proposer_ = &proposer;
+    RebuildTree();
+    proposer_ = nullptr;
+    return report_;
+}
+
 void OrientedBSPBuilder::Build(std::span<const BoundingBox> objects) {
     (void)Build(objects, std::span<const OrientedSplitParams>{}, OrientedBuildMode::Obvh);
 }
@@ -370,6 +390,12 @@ void OrientedBSPBuilder::RebuildTree() {
 
         // --- G1: sanitize the proposal (or take the default) ------------------
         const Vector3 fallbackNormal = AxisVector(DominantAxisOfExtent(nodes_[frame.node].box));
+        if (proposer_ != nullptr) {
+            params_[frame.node] = proposer_->Propose(
+                frame.node,
+                std::span<const std::uint32_t>(primIndices_).subspan(frame.begin, count),
+                nodes_[frame.node].box);
+        }
         const bool predicted = frame.node < params_.size();
         SanitizedSplit split{};
         if (predicted) {

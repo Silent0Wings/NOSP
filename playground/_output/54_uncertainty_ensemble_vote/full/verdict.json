@@ -30,10 +30,10 @@
     "mean_member_vs_sah_E1": 1.02117,
     "vote_vs_members_E1": 0.99885,
     "member_spread_E1": 0.00367,
-    "single_member_tree_us_p99_E1": 314.5,
-    "all_members_tree_us_p99_E1": 989.4,
-    "sweep_node_us_p99_E1": 325873.0,
-    "tree_total_us_p99_E1": 650353.8,
+    "single_member_tree_us_p99_E1": 287.9,
+    "all_members_tree_us_p99_E1": 858.1,
+    "sweep_node_us_p99_E1": 330530.3,
+    "tree_total_us_p99_E1": 652125.8,
     "ratio_vs_members_E2": 0.99082,
     "ratio_vs_heuristic_E2": 0.98833,
     "sweep_rate_E2": 0.16667,
@@ -42,10 +42,10 @@
     "mean_member_vs_sah_E2": 1.02439,
     "vote_vs_members_E2": 1.00056,
     "member_spread_E2": 0.00708,
-    "single_member_tree_us_p99_E2": 329.8,
-    "all_members_tree_us_p99_E2": 995.1,
-    "sweep_node_us_p99_E2": 498257.2,
-    "tree_total_us_p99_E2": 658189.2,
+    "single_member_tree_us_p99_E2": 305.7,
+    "all_members_tree_us_p99_E2": 851.0,
+    "sweep_node_us_p99_E2": 460325.7,
+    "tree_total_us_p99_E2": 598980.4,
     "ratio_vs_members_E3": 0.99691,
     "ratio_vs_heuristic_E3": 0.99353,
     "sweep_rate_E3": 0.06667,
@@ -54,24 +54,48 @@
     "mean_member_vs_sah_E3": 1.0235,
     "vote_vs_members_E3": 1.00057,
     "member_spread_E3": 0.00226,
-    "single_member_tree_us_p99_E3": 310.1,
-    "all_members_tree_us_p99_E3": 953.9,
-    "sweep_node_us_p99_E3": 273837.5,
-    "tree_total_us_p99_E3": 325726.6
+    "single_member_tree_us_p99_E3": 264.0,
+    "all_members_tree_us_p99_E3": 828.4,
+    "sweep_node_us_p99_E3": 279098.2,
+    "tree_total_us_p99_E3": 305535.7
   },
   "mode": "full",
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_fixed.nospds",
   "report": "08_summary/gate_summary.md",
   "detail": "every ensemble must satisfy ratio_vs_members <= 0.99 and ratio_vs_heuristic < 1 and sweep_rate <= 0.2: 0/3 pass; vote+sweep / SAH (reported, not gated): E1 1.0139, E2 1.0150, E3 1.0203; member spread in training noise: E1 0.0037, E2 0.0071, E3 0.0023, a smaller gain cannot be told apart from it; PROVISIONAL: the gate's thresholds await owner confirmation",
-  "finished_utc": "2026-11-04T20:51:37+00:00",
+  "finished_utc": "2026-11-05T13:30:34+00:00",
   "provenance": {
     "flow_sha256": "308a2ef822e0b681e6d736471632fe2a8df5393df3b8cdad5cec0342a776a5ee",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "kind": "dataset",
@@ -89,12 +113,12 @@
       },
       {
         "path": "build/bin/x38_family_tree.exe",
-        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
         "stage": "calibrate"
       },
       {
         "path": "build/bin/uev_node_sweep.exe",
-        "sha256": "af9688fa2a36fa5cec6e4e75fa6e561ba2897481a442ad3c46df3dd042298fc0",
+        "sha256": "2e448a49aca57f683cd50c5eb06c3ce8c8f28b08e041e7337117c18f3fd57845",
         "stage": "calibrate"
       },
       {
@@ -104,12 +128,12 @@
       },
       {
         "path": "build/bin/x38_family_tree.exe",
-        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
         "stage": "rollouts"
       },
       {
         "path": "build/bin/uev_node_sweep.exe",
-        "sha256": "af9688fa2a36fa5cec6e4e75fa6e561ba2897481a442ad3c46df3dd042298fc0",
+        "sha256": "2e448a49aca57f683cd50c5eb06c3ce8c8f28b08e041e7337117c18f3fd57845",
         "stage": "rollouts"
       },
       {
@@ -119,7 +143,7 @@
       },
       {
         "path": "build/bin/x38_family_tree.exe",
-        "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
         "stage": "parity"
       }
     ],
@@ -127,50 +151,50 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
-        "finished_utc": "2026-11-04T20:46:43+00:00"
+        "code_sha256": "62295f2b8856e5e2750441128423d9e55a89b1e06a32ea0a7c28bc0643b1da9a",
+        "finished_utc": "2026-11-05T13:25:56+00:00"
       },
       {
         "name": "labels",
         "status": "ran",
-        "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
-        "finished_utc": "2026-11-04T20:47:07+00:00"
+        "code_sha256": "62295f2b8856e5e2750441128423d9e55a89b1e06a32ea0a7c28bc0643b1da9a",
+        "finished_utc": "2026-11-05T13:26:18+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
-        "finished_utc": "2026-11-04T20:51:02+00:00"
+        "code_sha256": "62295f2b8856e5e2750441128423d9e55a89b1e06a32ea0a7c28bc0643b1da9a",
+        "finished_utc": "2026-11-05T13:29:51+00:00"
       },
       {
         "name": "calibrate",
         "status": "ran",
-        "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
-        "finished_utc": "2026-11-04T20:51:14+00:00"
+        "code_sha256": "62295f2b8856e5e2750441128423d9e55a89b1e06a32ea0a7c28bc0643b1da9a",
+        "finished_utc": "2026-11-05T13:30:03+00:00"
       },
       {
         "name": "rollouts",
         "status": "ran",
-        "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
-        "finished_utc": "2026-11-04T20:51:18+00:00"
+        "code_sha256": "62295f2b8856e5e2750441128423d9e55a89b1e06a32ea0a7c28bc0643b1da9a",
+        "finished_utc": "2026-11-05T13:30:07+00:00"
       },
       {
         "name": "score_arms",
         "status": "ran",
-        "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
-        "finished_utc": "2026-11-04T20:51:24+00:00"
+        "code_sha256": "62295f2b8856e5e2750441128423d9e55a89b1e06a32ea0a7c28bc0643b1da9a",
+        "finished_utc": "2026-11-05T13:30:13+00:00"
       },
       {
         "name": "parity",
         "status": "ran",
-        "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
-        "finished_utc": "2026-11-04T20:51:37+00:00"
+        "code_sha256": "62295f2b8856e5e2750441128423d9e55a89b1e06a32ea0a7c28bc0643b1da9a",
+        "finished_utc": "2026-11-05T13:30:25+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
-        "finished_utc": "2026-11-04T20:51:37+00:00"
+        "code_sha256": "62295f2b8856e5e2750441128423d9e55a89b1e06a32ea0a7c28bc0643b1da9a",
+        "finished_utc": "2026-11-05T13:30:25+00:00"
       }
     ],
     "gate_spec": {

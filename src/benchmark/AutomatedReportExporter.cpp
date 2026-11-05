@@ -617,13 +617,21 @@ std::string AutomatedReportExporter::GenerateMarkdownContent() const {
     // Speedup factors
     if (!datasets_.empty()) {
         oss << "## Speedup Factors (Relative to Brute Force)\n\n";
-        oss << "| Backend | Speedup Factor |\n";
-        oss << "|---------|----------------|\n";
-        
-        auto speedupFactors = CalculateSpeedupFactors("Brute Force");
-        for (const auto& [backendName, speedup] : speedupFactors) {
+        oss << "| Backend | Speedup Factor | 95% CI (bootstrap) |\n";
+        oss << "|---------|----------------|--------------------|\n";
+
+        // Same point estimate as CalculateSpeedupFactors; the interval is
+        // BootstrapSpeedupCI95 over the per-viewpoint query times, with the
+        // default seed, so the column is deterministic for a fixed dataset.
+        const auto speedupFactors = CalculateSpeedupFactorsWithCI("Brute Force");
+        for (const auto& [backendName, entry] : speedupFactors) {
             if (backendName != "Brute Force") {
-                oss << "| " << backendName << " | " << FormatValue(speedup) << "x |\n";
+                oss << "| " << backendName << " | " << FormatValue(entry.speedup) << "x | ";
+                if (std::isfinite(entry.lo) && std::isfinite(entry.hi)) {
+                    oss << "[" << FormatValue(entry.lo) << ", " << FormatValue(entry.hi) << "] |\n";
+                } else {
+                    oss << "n/a |\n"; // too few viewpoint samples to resample
+                }
             }
         }
         oss << "\n";

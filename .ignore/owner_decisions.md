@@ -13,6 +13,7 @@ Decided changes that edit nosp_core or relink recorded binaries. Do them togethe
 - Gate box and triangle test counts: ReplayRow counts, a new CSV, `collect_gate_inputs.py` (round 6).
 - `.ignore/implementation/patch_integrity_c7_stage_dirs.patch`: apply at the next planned re-certification, because it edits `_shared` (round 7).
 - `make_splits` warning for shell datasets where N % 5 != 0: the module is imported by flows, so check which verdicts hash it first (round 10).
+- `model_hot_reload`: `ModelHotReload.cpp` records a file's stamp before loading it, so a transient lock (error 13) is never retried. Retry on the next check (found by the induced-load test, 2026-11-05).
 - `bunny-latency-rows`: add a stale-tree benchmark row, using the tree from the last refit pose (round 14).
 - `eta-gate-conditioning`: extend the eta table to the other summaries, in the same re-certification, because it also edits `_shared` (round 9).
 
@@ -292,3 +293,11 @@ These were in the run ledger but carried no tracker tag, so earlier rounds misse
 - **FOV and TARGET sweeps:** "Not decided" stands, because the plan's rule didn't cover this outcome. ROLL stays no effect.
 - **Choices made where plans were silent:** Accepted as stated in each idea's README. Ideas 40 and 44 chose their calibration after reading idea 46's results, so don't use either as a baseline without checking that.
 - **Python packages:** `-TrainingVenv` installs from `requirements.lock` on Python 3.9. On any other version it warns and uses ranges, because the lock was frozen on 3.9. `-PythonRanges` forces ranges.
+
+## Goal progress (2026-11-05)
+
+Results recorded as they came. No threshold changed.
+
+- **Idea 09 (120 epochs):** PASS 3/3, model / heuristic 0.9322-0.9367.
+- **Model 1 cost gate:** FAIL, 0 of 6 configs. Regret +0.00608 to +0.00858, so Model 1 stays frozen. `.ignore/benchmark_results/model1_cost_gate/report.md`.
+- **Induced-load test:** not green, 14, 14 and 12 failures of 392. The accepted `RUN_SERIAL` fix does not stop `playground_integrity_selftest` timing out under saturation. `.ignore/benchmark_results/ctest_load/run_2026-11-05/`.

@@ -57,6 +57,7 @@
 #include <cstdint>
 #include <random>
 #include <cstring>
+#include <limits>
 #include <numeric>
 #include <chrono>
 #include <memory>
@@ -763,6 +764,90 @@ void BM_BunnyLatency_Query(::benchmark::State& state) {
     state.counters["visible_per_pass"] = static_cast<double>(visible);
 }
 BENCHMARK(BM_BunnyLatency_Query)->Arg(0)->Arg(1)->Arg(2)->Unit(::benchmark::kMicrosecond);
+
+// The stale-tree baseline of the break-even model (bunny-latency-rows, owner decision
+// 2026-11-05: the stale tree is the one from the last refit pose). One iteration traces
+// a ray grid at each of 16 orbit views, on one forced-root tree per view:
+//   /0 fresh: the tree built for that view (a refit just ran)
+//   /1 stale: the tree built for the last refit pose, kRefitAgeDeg of azimuth earlier,
+//             the controller's default direction threshold (the oldest tree it still serves)
+// The two rows trace the same rays, so BreakEvenFromTreeRows reads stale - fresh as the
+// per-query saving. The split for a pose is the cheapest of 9 axis planes on that pose's
+// rays: a coarse stand-in for a predictor, picked in setup, outside the timed loop.
+void BM_BunnyLatency_TreeQuery(::benchmark::State& state) {
+    const render::MeshLoadResult mesh = render::LoadBunnyMesh();
+    if (!mesh.ok) {
+        state.SkipWithError("SKIPPED (asset missing: external/3d/bunny.obj.txt)");
+        return;
+    }
+    const std::vector<Triangle>& tris = mesh.mesh.triangles;
+    const BoundingBox bounds = BunnyBounds(tris);
+    constexpr std::uint32_t kViews = 16;
+    constexpr std::uint32_t kGrid = 32;
+    constexpr float kRefitAgeDeg = 15.0f;
+    constexpr float kPi = 3.14159265358979f;
+    const bool staleTree = state.range(0) != 0;
+
+    const Vector3 c{ (bounds.min.x + bounds.max.x) * 0.5f, (bounds.min.y + bounds.max.y) * 0.5f,
+                     (bounds.min.z + bounds.max.z) * 0.5f };
+    const float radius = camera::OrbitRig::AutoRadius(bounds, 45.0f, 1.15f);
+    const auto cameraAt = [&](float azimuthDeg) {
+        const float a = azimuthDeg * kPi / 180.0f;
+        const float e = 20.0f * kPi / 180.0f;
+        Camera3D cam{};
+        cam.position = { c.x + radius * std::cos(e) * std::cos(a), c.y + radius * std::sin(e),
+                         c.z + radius * std::cos(e) * std::sin(a) };
+        cam.target = c;
+        cam.up = { 0.0f, 1.0f, 0.0f };
+        cam.fovy = 45.0f;
+        cam.projection = CAMERA_PERSPECTIVE;
+        return cam;
+    };
+
+    BuildArena arena;
+    std::vector<RayHit> hits;
+    std::vector<std::uint32_t> indices(tris.size());
+    const auto bestPlaneFor = [&](const Camera3D& cam) {
+        std::vector<Ray> rays;
+        camera::ViewpointMetricProfiler::GenerateRayGrid(cam, kGrid, 1.0f, rays, 0);
+        hits.assign(rays.size(), RayHit{});
+        SplitPlane best = SplitPlane::AxisAligned(1, bounds, 0.5f);
+        double bestCost = std::numeric_limits<double>::infinity();
+        for (int axis = 0; axis < 3; ++axis) {
+            for (const float t : { 0.25f, 0.5f, 0.75f }) {
+                const SplitPlane plane = SplitPlane::AxisAligned(axis, bounds, t);
+                const OptimalSliceEvaluator::FixedPlaneScore score =
+                    OptimalSliceEvaluator::ScoreFixedPlane(tris, plane, rays, hits, indices, arena);
+                if (score.valid && score.composite < bestCost) {
+                    bestCost = score.composite;
+                    best = plane;
+                }
+            }
+        }
+        return best;
+    };
+
+    std::vector<std::vector<Ray>> rays(kViews);
+    std::vector<FlatBVH> trees(kViews);
+    for (std::uint32_t v = 0; v < kViews; ++v) {
+        const float azimuth = 360.0f * static_cast<float>(v) / static_cast<float>(kViews);
+        camera::ViewpointMetricProfiler::GenerateRayGrid(cameraAt(azimuth), kGrid, 1.0f, rays[v], 0);
+        const SplitPlane plane = bestPlaneFor(cameraAt(staleTree ? azimuth - kRefitAgeDeg : azimuth));
+        SplitConstrainedBuilder::BuildWithSplit(tris, plane, BuildConfig{}, arena, trees[v]);
+    }
+
+    float sink = 0.0f;
+    for (auto _ : state) {
+        for (std::uint32_t v = 0; v < kViews; ++v) {
+            for (const Ray& ray : rays[v]) sink += TraverseRay<false>(trees[v], tris, ray, nullptr).t;
+        }
+        ::benchmark::DoNotOptimize(sink);
+    }
+    state.SetLabel(staleTree ? "stale tree (last refit pose)" : "fresh tree");
+    state.counters["views"] = static_cast<double>(kViews);
+    state.counters["rays_per_view"] = static_cast<double>(kGrid * kGrid);
+}
+BENCHMARK(BM_BunnyLatency_TreeQuery)->Arg(0)->Arg(1)->Unit(::benchmark::kMicrosecond);
 
 // knn-confidence-gate (idea 29, plan Stage 3 Item 3): one KnnConfidenceGate::Decide
 // at 4,096 keys, k = range(0). It reports the mean per call (and the max of 5

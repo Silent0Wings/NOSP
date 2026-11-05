@@ -3,7 +3,7 @@
   "format_version": 3,
   "complete": true,
   "tool": "nosp_datagen",
-  "build_git_commit": "9390638a43ee577d5b864dd6cfb9d135dfd16615",
+  "build_git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
   "scene_source": "file",
   "mesh_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
   "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",

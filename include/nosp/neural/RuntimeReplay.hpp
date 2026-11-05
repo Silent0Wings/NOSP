@@ -73,6 +73,9 @@ struct ReplayRow {
     float costTree = 0.0f;      ///< the CURRENT tree on this frame's rays
     float costSah = 0.0f;       ///< the SAH tree on the same rays
     float inferenceMs = 0.0f, rebuildMs = 0.0f; ///< timing (separate file; not deterministic)
+    /// The counters behind costTree / costSah (separate file, ReplayCountsCsv).
+    /// Filled by RunReplay; the other replay runners leave them at 0.
+    std::uint64_t boxTestsTree = 0, triTestsTree = 0, boxTestsSah = 0, triTestsSah = 0;
 };
 
 struct ReplaySummary {
@@ -95,6 +98,9 @@ struct ReplaySummary {
 [[nodiscard]] std::string ReplayCsv(std::span<const ReplayRow> rows);
 /// frame,inference_ms,rebuild_ms.
 [[nodiscard]] std::string ReplayTimingCsv(std::span<const ReplayRow> rows);
+/// frame,box_tests_tree,tri_tests_tree,box_tests_sah,tri_tests_sah (deterministic).
+/// A file of its own, so ReplayCsv's columns stay byte-identical.
+[[nodiscard]] std::string ReplayCountsCsv(std::span<const ReplayRow> rows);
 [[nodiscard]] std::string ReplaySummaryMarkdown(std::span<const ReplaySummary> rows, const std::string& model);
 
 } // namespace nosp::neural
