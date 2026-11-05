@@ -281,3 +281,14 @@ The other 8 of the 9 rows stay in `tests/lint/todo_done_when_baseline.txt`. Rewo
 - **Recorded:** `model1-single-distance-out-of-range`, relevant when choosing a runtime model.
 - **`bunny-latency-rows`:** The stale baseline is the tree from the last refit pose. Waits for the next forced rebuild and a run on AC power.
 - **Round 2 document corrections:** Done in `.ignore/architectural_solution.md`. `plan_pose_serializer.md` already said 36 bytes. The `Core.hpp` comment wasn't edited, because that would relink recorded binaries.
+
+## Round 15 (2026-11-05)
+
+These were in the run ledger but carried no tracker tag, so earlier rounds missed them.
+
+- **Next research:** New idea testing the classifier against SAH, with unseen directions as the main test: `classifier-vs-sah-idea`.
+- **Idea 09:** Apply 120 epochs and re-run: `idea09-120-epochs-rerun`. Its verdict reads stale until then.
+- **Idea 07:** The FAIL stands. The Pareto readout's precondition failed (0.2085 against 0.2), so it stays unofficial.
+- **FOV and TARGET sweeps:** "Not decided" stands, because the plan's rule didn't cover this outcome. ROLL stays no effect.
+- **Choices made where plans were silent:** Accepted as stated in each idea's README. Ideas 40 and 44 chose their calibration after reading idea 46's results, so don't use either as a baseline without checking that.
+- **Python packages:** `-TrainingVenv` installs from `requirements.lock` on Python 3.9. On any other version it warns and uses ranges, because the lock was frozen on 3.9. `-PythonRanges` forces ranges.

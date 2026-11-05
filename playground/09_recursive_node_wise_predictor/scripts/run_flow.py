@@ -73,7 +73,7 @@ PARAMS = Params(
         # its own rays). See CONTRACT.md 7 for why the two orbits differ today.
         "shells": "0.4,0.6,1,2,4,8",
     },
-    full={"views": 240, "rays": 64, "epochs": 60, "views_holdout": 60},
+    full={"views": 240, "rays": 64, "epochs": 120, "views_holdout": 60},
     quick={"views": 6, "rays": 8, "epochs": 2, "views_holdout": 2, "latency_repeats": 20},
 )
 
