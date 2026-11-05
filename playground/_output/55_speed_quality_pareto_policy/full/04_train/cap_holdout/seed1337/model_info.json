@@ -1,0 +1,8 @@
+{
+  "seed": 1337,
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\04_train\\cap_holdout\\seed1337\\trace_model.onnx",
+  "train_views": 5100,
+  "epochs": 60,
+  "first_train_loss": 0.18013505620626258,
+  "final_train_loss": 0.0005407661511836683
+}

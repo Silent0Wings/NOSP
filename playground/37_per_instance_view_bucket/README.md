@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: IMPLEMENTED, full run pending (2026-11-04).** The tools, unit tests and flow exist, and `run_all.bat --quick` runs end to end. That smoke run proves the wiring only (rule 5). No full run has happened, so nothing below is a result. The gate has not been confirmed by the owner, so its first verdict will be provisional.
 
 ## Idea
 
@@ -43,7 +43,7 @@ Ideas 10, 26 and 34 use one structure at a time for the whole view. Here, severa
 
 ## Gate (declared before any result; rule 4)
 
-Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > PASS when, on the held-out scenes H01 to H06, per-instance camera-selected variants with hysteresis (E1) reduce the mean composite ray cost versus one static SAH tree shared by all instances (E0) by at least 5 % pooled over the six scenes and versus the best single variant shared by all instances (C1) by at least 1 % pooled over the six scenes, and on every held-out scene E1's mean composite ray cost and mean culling cost are each no more than 1 % worse than E0.
 
@@ -64,8 +64,23 @@ The check against C1 is there so that one generally better tree cannot PASS on i
 ## Run
 
 ```bat
-playground\37_per_instance_view_bucket\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target pivb_build pivb_bench
+playground\37_per_instance_view_bucket\run_all.bat            rem full: pivb_build per mesh, pivb_bench on H01-H06
+playground\37_per_instance_view_bucket\run_all.bat --quick    rem smoke: H01, 16 instances, one path, reduced search
+ctest --test-dir build -L pivb
 ```
+
+| Stage | What it does | Outputs under `playground/_output/37_per_instance_view_bucket/<mode>/` |
+|---|---|---|
+| `bucket` | `pivb_build` per mesh, from the mesh alone. A missing binary or mesh ends `Incomplete` | `01_bucket/<mesh>/`: `bucket.json`, `view_table.csv`, `build_report.json` |
+| `bench` | `pivb_bench`: all seven entrants on identical frames along four scripted paths. A parity miss is an `ERROR` | `02_bench/bench/`: `bench.csv`, `bench.json`, `bench.md`, `bench_timing.json` |
+| `gate` | the one deciding stage | `03_gate/reports/summary.md` |
+
+Full runs also copy the summary, CSVs and bucket files to `.ignore/benchmark_results/per_instance_view_bucket/`. Quick runs never publish.
+
+The report states next to the verdict how to read it: E1 beating E0 but not C1 is a FAIL that points at one generally better tree; E1 within 1 % of C2 means the angle mapping adds nothing (`REVIEW`, never changes the verdict); a near-zero view-table ceiling means the mesh has no view dependence to exploit.
+
+**Choices the plan left open, fixed before any full run:** the top-level tree is built here with `BinnedSAHSplitter::Evaluate`, because `BuildCountedSahTree` refuses an empty triangle span (the plan's stated fallback), with leaf size 4. Ray parity samples a 4 x 4 block of the image on every 8th frame (`parityRaysPerFrame`), because brute force over 256 instances on all 4096 rays would dominate the run; the oracle's hits are reported so the check is visibly not vacuous. `pivb_build` gained `--search full|quick` for the plan's reduced quick search.
 
 ## Results
 

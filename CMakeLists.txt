@@ -624,10 +624,12 @@ if(NOSP_BUILD_TESTS)
     # must be compiled into every test executable that includes the header,
     # exactly once. Omitting it fails at link time with unresolved externals
     # (loud) rather than silently disabling the zero-allocation gate. With the
-    # NOSP_EXPECT_NO_ALLOC helper set as it stands today, the linker names
-    # nosp::test::ResetAllocCounters(), nosp::test::CaptureAllocSnapshot() and
-    # nosp::test::g_failureCount; helpers added to the macro later would show
-    # up in that diagnostic too. The two-TU regression target
+    # NOSP_EXPECT_NO_ALLOC helper set as it stands today, the linker names at
+    # least nosp::test::ResetAllocCounters(), nosp::test::CaptureAllocSnapshot()
+    # and nosp::test::g_failureCount; helpers added to the macro later would show
+    # up in that diagnostic too, as does any harness symbol the test calls itself
+    # (a main() returning nosp::test::GetFailureCount() adds that name). The
+    # two-TU regression target
     # nosp_noalloc_harness_tests proves multi-TU inclusion counts correctly.
     # -----------------------------------------------------------------------------
 
@@ -1660,6 +1662,8 @@ if(NOSP_BUILD_TESTS)
         )
         target_link_libraries(nosp_bunny_headroom_tests PRIVATE raylib)
         add_test(NAME bunny_view_depth_headroom COMMAND nosp_bunny_headroom_tests)
+        # Rewrites the CSV that view_depth_report_drift_lint reads.
+        set_tests_properties(bunny_view_depth_headroom PROPERTIES RESOURCE_LOCK view_depth_evidence)
     endif()
 
     # -----------------------------------------------------------------------------
@@ -1726,7 +1730,8 @@ if(NOSP_BUILD_TESTS)
     # that multi-TU inclusion links cleanly and both TUs observe one shared
     # allocation counter (forgetting tests/NoAllocTestHarness.cpp fails at link
     # time with unresolved externals naming nosp::test::ResetAllocCounters(),
-    # nosp::test::CaptureAllocSnapshot(), and nosp::test::g_failureCount).
+    # nosp::test::CaptureAllocSnapshot(), nosp::test::g_failureCount and, because
+    # this test's own main() calls it, nosp::test::GetFailureCount()).
     # Needs only the harness -- no raylib, no other modules.
     # -----------------------------------------------------------------------------
     add_executable(nosp_noalloc_harness_tests
@@ -1872,6 +1877,20 @@ nosp_add_example(nosp_partition_gizmo_demo
         src/render/PartitionGizmoDemo.cpp
         src/render/PartitionGizmoVisualizer.cpp
 )
+if(BUILD_TESTING)
+    # The fixture's nearest predicted viewpoint to the demo's default camera is view 12.
+    add_test(NAME partition_gizmo_demo_samples
+        COMMAND nosp_partition_gizmo_demo --smoke 5
+                --samples ${CMAKE_CURRENT_SOURCE_DIR}/tests/render/fixtures/gizmo_samples.csv)
+    set_tests_properties(partition_gizmo_demo_samples PROPERTIES
+        LABELS "smoke;gui" TIMEOUT 60 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        PASS_REGULAR_EXPRESSION "GIZMO samples=3 view=12 best_axis=1 pred_axis=2")
+    add_test(NAME partition_gizmo_demo_bad_samples
+        COMMAND nosp_partition_gizmo_demo --smoke 5 --samples ${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt)
+    set_tests_properties(partition_gizmo_demo_bad_samples PROPERTIES
+        LABELS "smoke" TIMEOUT 60 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        PASS_REGULAR_EXPRESSION "bad --samples file")
+endif()
 
 # Neural Runtime & Dynamic Adaptation: the real Model 1 ONNX (--model), no stub
 # (runtime-inference-replay-runner `demo-migration`).
@@ -2047,8 +2066,22 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/render/InstancedRendererDemo.cpp")
         SOURCES
             src/render/InstancedRendererDemo.cpp
             src/render/InstancedRenderer.cpp
+            src/spatial/BruteForceIndex.cpp
             src/camera/OrbitRig.cpp
     )
+endif()
+
+if(BUILD_TESTING AND TARGET nosp_viewpoint_radar_demo)
+    add_test(NAME viewpoint_radar_demo_cap
+        COMMAND nosp_viewpoint_radar_demo --smoke 5 --pitch 1.3)
+    set_tests_properties(viewpoint_radar_demo_cap PROPERTIES
+        LABELS "smoke;gui" TIMEOUT 60
+        PASS_REGULAR_EXPRESSION "RADAR cap_radius=0.3873 extrapolating=1")
+    add_test(NAME viewpoint_radar_demo_outside_cap
+        COMMAND nosp_viewpoint_radar_demo --smoke 5 --pitch 0.2)
+    set_tests_properties(viewpoint_radar_demo_outside_cap PROPERTIES
+        LABELS "smoke;gui" TIMEOUT 60
+        PASS_REGULAR_EXPRESSION "RADAR cap_radius=0.3873 extrapolating=0")
 endif()
 
 # Interactive preset switcher showcase (Item 1.3)
@@ -2367,6 +2400,15 @@ if(NOSP_BUILD_TESTS)
         )
         set_tests_properties(todo_tick_consistency_lint PROPERTIES LABELS "lint" TIMEOUT 60)
 
+        # view-depth-report-md-restatement: the report is generated from the CSV that
+        # bunny_view_depth_headroom rewrites; a changed CSV without a regenerated report fails.
+        add_test(NAME view_depth_report_drift_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tools/docs/build_view_depth_root_plane_report.py" --check
+        )
+        set_tests_properties(view_depth_report_drift_lint PROPERTIES
+            LABELS "lint" TIMEOUT 60 RESOURCE_LOCK view_depth_evidence)
+
         # subcategory-sync (2026-10-28): an entry mirrored across backlog files must
         # carry one tick state (shrink-only baseline of today's mismatches).
         add_test(NAME todo_mirror_consistency_lint
@@ -2585,6 +2627,32 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/tools/StructSelectMain.cpp")
         target_link_libraries(nosp_structsel PRIVATE onnxruntime)
         target_compile_definitions(nosp_structsel PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
     endif()
+    # The sidecar header must record the ray count actually traced (GenerateRayGrid's bounds).
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
+        add_test(NAME structsel_rays_header
+            COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/test_structsel_rays_header.py"
+                    "$<TARGET_FILE:nosp_structsel>")
+        set_tests_properties(structsel_rays_header PROPERTIES TIMEOUT 120)
+    endif()
+endif()
+
+# ci-smoke: training environment (schema, lock file, one epoch on a 64-record fixture),
+# and the measured-run wrapper's and A/B report's own tests. No binary needed.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
+    add_test(NAME training_env_smoke
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe" -m pytest -q
+                -p no:cacheprovider "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/tests/test_env_smoke.py")
+    set_tests_properties(training_env_smoke PROPERTIES TIMEOUT 300)
+    add_test(NAME bench_tools_pytest
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe" -m pytest -q
+                -p no:cacheprovider "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/tests/test_run_measured_launch.py"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/tests/test_view_depth_ab_report.py")
+    set_tests_properties(bench_tools_pytest PROPERTIES LABELS "lint" TIMEOUT 120)
+    add_test(NAME plot_path_tree_smoke
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/tools/test_plot_path_tree.py")
+    set_tests_properties(plot_path_tree_smoke PROPERTIES TIMEOUT 120)
 endif()
 
 # side_budget mode (SideBudgetEvaluator + SidedSplitBuilder + HierarchicalLabeler) is
@@ -2893,6 +2961,104 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/hier_datagen.cpp")
                     -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/hier_datagen_threads.cmake")
         set_tests_properties(hier_datagen_threads PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_greedy_joint_check (greedy-vs-joint-check): depth-2 greedy label tree against
+# the exact joint search. Lives outside the core glob, so nosp_core is untouched.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/greedy_joint_check.cpp")
+    add_executable(nosp_greedy_joint_check tools/bench/greedy_joint_check.cpp)
+    target_link_libraries(nosp_greedy_joint_check PRIVATE nosp_core)
+    if(NOSP_BUILD_TESTS)
+        add_executable(nosp_greedy_joint_tests tests/spatial/test_greedy_joint_check.cpp)
+        target_include_directories(nosp_greedy_joint_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tools/bench)
+        target_link_libraries(nosp_greedy_joint_tests PRIVATE nosp_core)
+        add_test(NAME greedy_joint_check COMMAND nosp_greedy_joint_tests)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_pca_baseline_row (baseline-rows): the PCA-median split on a dataset's own views.
+# Lives outside the core glob, so nosp_core is untouched.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/pca_baseline_row.cpp")
+    add_executable(nosp_pca_baseline_row tools/bench/pca_baseline_row.cpp)
+    target_link_libraries(nosp_pca_baseline_row PRIVATE nosp_core)
+    if(NOSP_BUILD_TESTS)
+        add_executable(nosp_pca_baseline_tests tests/spatial/test_pca_baseline_row.cpp)
+        target_include_directories(nosp_pca_baseline_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tools/bench)
+        target_link_libraries(nosp_pca_baseline_tests PRIVATE nosp_core)
+        add_test(NAME pca_baseline_row COMMAND nosp_pca_baseline_tests)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_cache_blend_compare (cache-interpolation-and-hysteresis): nearest-cell against
+# blended cache lookup. Lives outside the core glob, so nosp_core is untouched. The
+# tool runs a model, so it needs ONNX Runtime; the table and its test do not.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/cache_blend_compare.cpp")
+    if(NOSP_HAVE_ONNXRUNTIME)
+        add_executable(nosp_cache_blend_compare tools/bench/cache_blend_compare.cpp)
+        target_link_libraries(nosp_cache_blend_compare PRIVATE nosp_core)
+    endif()
+    if(NOSP_BUILD_TESTS)
+        add_executable(nosp_cache_blend_core_tests tests/neural/test_cache_blend_core.cpp tests/NoAllocTestHarness.cpp)
+        target_include_directories(nosp_cache_blend_core_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tools/bench)
+        target_link_libraries(nosp_cache_blend_core_tests PRIVATE nosp_core)
+        add_test(NAME cache_blend_core COMMAND nosp_cache_blend_core_tests)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_occ_axis_compare (view-aligned-occlusion-measurement): S_ff and P of the
+# camera-forward cut against world-axis cuts. Outside the core glob: nosp_core untouched.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/occ_axis_compare.cpp")
+    add_executable(nosp_occ_axis_compare tools/bench/occ_axis_compare.cpp)
+    target_link_libraries(nosp_occ_axis_compare PRIVATE nosp_core)
+    if(NOSP_BUILD_TESTS)
+        add_executable(nosp_occ_axis_tests tests/spatial/test_occ_axis_compare.cpp)
+        target_include_directories(nosp_occ_axis_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tools/bench)
+        target_link_libraries(nosp_occ_axis_tests PRIVATE nosp_core)
+        add_test(NAME occ_axis_compare COMMAND nosp_occ_axis_tests)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# raylib-instanced-renderer: 100k instances against real backend queries. Links
+# nosp_core for the backends; a test only, so nosp_core is untouched.
+# -----------------------------------------------------------------------------
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/render/test_instanced_100k_backends.cpp")
+    add_executable(nosp_instanced_100k_backends_tests tests/render/test_instanced_100k_backends.cpp)
+    target_link_libraries(nosp_instanced_100k_backends_tests PRIVATE nosp_core)
+    add_test(NAME instanced_100k_backends COMMAND nosp_instanced_100k_backends_tests)
+endif()
+
+# -----------------------------------------------------------------------------
+# nosp_instance_oracle_bench (oracle-predictor-and-benchmark): reads a .nospinst and
+# runs the oracle with the other backends. Outside the core glob: nosp_core untouched.
+# -----------------------------------------------------------------------------
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/bench/instance_oracle_bench.cpp")
+    add_executable(nosp_instance_oracle_bench tools/bench/instance_oracle_bench.cpp)
+    target_link_libraries(nosp_instance_oracle_bench PRIVATE nosp_core)
+    if(NOSP_BUILD_TESTS)
+        add_executable(nosp_instance_oracle_core_tests tests/spatial/test_instance_oracle_core.cpp)
+        target_include_directories(nosp_instance_oracle_core_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tools/bench)
+        target_link_libraries(nosp_instance_oracle_core_tests PRIVATE nosp_core)
+        add_test(NAME instance_oracle_core COMMAND nosp_instance_oracle_core_tests)
+    endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# obvh-mode-hardening: RefittingPCAIndex is header-only and no core source includes it,
+# so nosp_core is untouched. Links nosp_core for PCAOrientedIndex and BruteForceIndex.
+# -----------------------------------------------------------------------------
+if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/spatial/test_refitting_pca_index.cpp")
+    add_executable(nosp_refitting_pca_tests tests/spatial/test_refitting_pca_index.cpp tests/NoAllocTestHarness.cpp)
+    target_link_libraries(nosp_refitting_pca_tests PRIVATE nosp_core)
+    add_test(NAME refitting_pca_index COMMAND nosp_refitting_pca_tests)
 endif()
 
 # -----------------------------------------------------------------------------
@@ -4114,6 +4280,21 @@ if(NOSP_BUILD_TESTS)
         )
         target_link_libraries(nosp_viewpoint_radar_tests PRIVATE raylib)
         add_test(NAME viewpoint_radar COMMAND nosp_viewpoint_radar_tests)
+
+        # GizmoOverlays.hpp: header-only, deliberately not a nosp_core source.
+        add_executable(nosp_gizmo_overlays_tests
+            tests/render/test_gizmo_overlays.cpp
+            src/render/FrustumExtractor.cpp
+            src/render/ViewpointRadar.cpp
+        )
+        target_include_directories(nosp_gizmo_overlays_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_include_directories(nosp_gizmo_overlays_tests SYSTEM PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/external
+        )
+        target_link_libraries(nosp_gizmo_overlays_tests PRIVATE raylib)
+        add_test(NAME gizmo_overlays COMMAND nosp_gizmo_overlays_tests)
     endif()
 
     # -----------------------------------------------------------------------------
@@ -5043,6 +5224,69 @@ endif()
 option(NOSP_BUILD_PLAYGROUND_KBG "Build playground idea 35 (k-means bucket gate)" ON)
 if(NOSP_BUILD_PLAYGROUND_KBG AND TARGET dsb_core AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/35_kmeans_bucket_gate/cpp/CMakeLists.txt")
     add_subdirectory(playground/35_kmeans_bucket_gate/cpp)
+endif()
+
+# Playground idea 37 (per-instance-view-bucket): all of its code lives under the idea
+# folder (namespace nosp::pivb, library pivb_core); it links idea 34's dsb_core and
+# edits nothing there. This is the only edit outside the folder
+# (plan_per_instance_view_bucket.md Stage 1, Item 1).
+option(NOSP_BUILD_PLAYGROUND_PIVB "Build playground idea 37 (per-instance view bucket)" ON)
+if(NOSP_BUILD_PLAYGROUND_PIVB AND TARGET dsb_core AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/37_per_instance_view_bucket/cpp/CMakeLists.txt")
+    add_subdirectory(playground/37_per_instance_view_bucket/cpp)
+endif()
+
+# Playground idea 38 (recursive-node-wise-with-view-selection): all of its code lives under
+# the idea folder (namespace nosp::x38, library x38_core); it links nosp_core and edits
+# nothing there. This is the only edit outside the folder.
+option(NOSP_BUILD_PLAYGROUND_X38 "Build playground idea 38 (recursive node-wise with view selection)" ON)
+if(NOSP_BUILD_PLAYGROUND_X38 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/38_recursive_node_wise_with_view_selection/cpp/CMakeLists.txt")
+    add_subdirectory(playground/38_recursive_node_wise_with_view_selection/cpp)
+endif()
+
+# Playground idea 39 (recursive-node-wise-adaptive-depth): all of its code lives under the
+# idea folder (namespace nosp::x39, library x39_core); it links idea 38's x38_core and edits
+# nothing there. This is the only edit outside the folder.
+option(NOSP_BUILD_PLAYGROUND_X39 "Build playground idea 39 (recursive node-wise adaptive depth)" ON)
+if(NOSP_BUILD_PLAYGROUND_X39 AND TARGET x38_core AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/39_recursive_node_wise_adaptive_depth/cpp/CMakeLists.txt")
+    add_subdirectory(playground/39_recursive_node_wise_adaptive_depth/cpp)
+endif()
+
+# Playground idea 41 (recursive-node-wise-with-memory): all of its code lives under the idea
+# folder (namespace nosp::x41, library x41_core); it links ideas 38 and 39's libraries and edits
+# nothing there. This is the only edit outside the folder.
+option(NOSP_BUILD_PLAYGROUND_X41 "Build playground idea 41 (recursive node-wise with memory)" ON)
+if(NOSP_BUILD_PLAYGROUND_X41 AND TARGET x39_core AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/41_recursive_node_wise_with_memory/cpp/CMakeLists.txt")
+    add_subdirectory(playground/41_recursive_node_wise_with_memory/cpp)
+endif()
+
+# Playground idea 47 (hybrid-global-local-split): all of its code lives under the idea folder
+# (namespace nosp::spatial::hgl, library hgl_core); its tests link idea 38's x38_core for the
+# ray parity check and edit nothing there. This is the only edit outside the folder.
+option(NOSP_BUILD_PLAYGROUND_X47 "Build playground idea 47 (hybrid global local split)" ON)
+if(NOSP_BUILD_PLAYGROUND_X47 AND TARGET x38_core AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/47_hybrid_global_local_split/cpp/CMakeLists.txt")
+    add_subdirectory(playground/47_hybrid_global_local_split/cpp)
+endif()
+
+# Playground idea 52 (frustum-cell-node-wise): all of its code lives under the idea folder
+# (namespace nosp::spatial::fcn, library fcn_core); it links idea 39's x39_core and edits
+# nothing there. This is the only edit outside the folder.
+option(NOSP_BUILD_PLAYGROUND_X52 "Build playground idea 52 (frustum cell node-wise)" ON)
+if(NOSP_BUILD_PLAYGROUND_X52 AND TARGET x39_core AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/52_frustum_cell_node_wise/cpp/CMakeLists.txt")
+    add_subdirectory(playground/52_frustum_cell_node_wise/cpp)
+endif()
+
+# Playground idea 54 (uncertainty-ensemble-vote): all of its code lives under the idea folder
+# (one tool, uev_node_sweep, linking nosp_core). This is the only edit outside the folder.
+option(NOSP_BUILD_PLAYGROUND_X54 "Build playground idea 54 (uncertainty ensemble vote)" ON)
+if(NOSP_BUILD_PLAYGROUND_X54 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/54_uncertainty_ensemble_vote/cpp/CMakeLists.txt")
+    add_subdirectory(playground/54_uncertainty_ensemble_vote/cpp)
+endif()
+
+# Playground idea 55 (speed-quality-pareto-policy): all of its code lives under the idea folder
+# (one tool, spp_build_timer, linking nosp_core). This is the only edit outside the folder.
+option(NOSP_BUILD_PLAYGROUND_X55 "Build playground idea 55 (speed quality pareto policy)" ON)
+if(NOSP_BUILD_PLAYGROUND_X55 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/55_speed_quality_pareto_policy/cpp/CMakeLists.txt")
+    add_subdirectory(playground/55_speed_quality_pareto_policy/cpp)
 endif()
 
 # =============================================================================

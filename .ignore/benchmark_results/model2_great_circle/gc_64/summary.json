@@ -1,0 +1,45 @@
+{
+  "dataset": ".ignore\\benchmark_results\\model2_great_circle\\gc_64.nospds",
+  "path_kind": "great_circle",
+  "views": 64,
+  "path_mean_step_deg": 5.625000000000847,
+  "distinct_best_axes": 2,
+  "best_axis_changes_along_path": 14,
+  "hparams": {
+    "epochs": 250,
+    "lr": 0.003,
+    "hidden": 128,
+    "depth": 2,
+    "seed": 1337
+  },
+  "azimuth_sort_mean_step_deg": 39.880803996853686,
+  "azimuth_sort_source": ".ignore\\benchmark_results\\bunny_dataset_5000.nospds",
+  "train": {
+    "epochs_trained": 250,
+    "training_time_sec": 0.6208183765411377,
+    "final_loss": 0.0006185159436427057,
+    "final_accuracy": 1.0,
+    "final_offset_mae": 0.01183534599840641,
+    "passed_memorization": false
+  },
+  "verify": {
+    "total_viewpoints": 64,
+    "misclassifications": 0,
+    "axis_accuracy": 1.0,
+    "offset_mae": 0.01183534599840641,
+    "offset_max_err": 0.046825110912323,
+    "passed_accuracy_gate": true,
+    "passed_mae_gate": false,
+    "passed": false,
+    "depth_mae": 0.005943733733147383
+  },
+  "cost": {
+    "non_finite_cells": 0,
+    "mean_c_pred_over_c_best": 1.0063646528715875,
+    "mean_c_pred_over_c_sah": 0.998385555439204,
+    "mean_c_best_over_c_sah": 0.9920684278297606
+  },
+  "memorization_targets_met": false,
+  "onnx": ".ignore\\benchmark_results\\model2_great_circle\\gc_64\\model2_path.onnx",
+  "file_size_mb": 0.1471843719482422
+}

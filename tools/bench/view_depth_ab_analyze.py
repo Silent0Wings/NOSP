@@ -315,7 +315,7 @@ def build_report(meta, rows, resamples, seed, csv_path):
         out(f"## Scene: {instances} instances")
         out("")
         out(f"Poses per repeat: {meta.get('config.poses', 'n/a')}; "
-            f"repeats per mode: {len(samples['off'])} off / {len(samples['on'])} on "
+            f"repeats per mode: {len(samples['off'][METRICS[0]])} off / {len(samples['on'][METRICS[0]])} on "
             f"(alternating). Visible-count consistency across modes/repeats: "
             + (f"OK ({pose_count} poses, 0 mismatches)"
                if visible_mismatch == 0 else

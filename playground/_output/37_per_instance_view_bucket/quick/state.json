@@ -1,0 +1,127 @@
+{
+  "fingerprint": "7f5584fc5b266338",
+  "stages": {
+    "bucket": {
+      "outputs": {
+        "buckets_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\37_per_instance_view_bucket\\quick\\01_bucket",
+        "build_reports": {
+          "bunny": {
+            "antipodal_diff": 0.04979184867473533,
+            "antipodal_regret": 0.06132121758419362,
+            "best_single_gain": -0.20549304495547338,
+            "best_single_variant": 4,
+            "bucket_bytes": 794224,
+            "ceiling_gain": -0.16517366221298257,
+            "mean_gain_at_cell_edge": -0.22571179590482035,
+            "mean_gain_at_normal": 0.22035686220539283,
+            "mean_ray": [
+              1507.3020833333337,
+              1565.9729166666668,
+              1471.914583333333,
+              1541.6208333333332,
+              1469.24375,
+              1582.4145833333328,
+              1556.6354166666663,
+              1561.4749999999997,
+              1547.6125000000002,
+              1541.6625,
+              1525.6083333333336,
+              1559.4541666666664
+            ],
+            "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+            "nearest_gain": -0.19992106735862847,
+            "nearest_regret": 0.0296397561410378,
+            "parity": {
+              "cull_n": 72,
+              "cull_ok": 72,
+              "full": true,
+              "ray_hits": 133,
+              "ray_n": 2304,
+              "ray_ok": 2304
+            },
+            "refused_candidates": 0,
+            "schema": "pivb-build-report-v1",
+            "static_tree_bytes": 150472,
+            "theta_deg": [
+              6.669717931275985,
+              0.0,
+              37.20306170460788,
+              11.40473392966735,
+              46.7723160266012,
+              0.0,
+              15.16659435794781,
+              19.97055457606943,
+              12.414969381522532,
+              24.53332492015877,
+              34.552826300055756,
+              11.40434872254958
+            ],
+            "timing": {
+              "build_seconds": 1.7971949
+            },
+            "triangles": 4968
+          }
+        }
+      },
+      "seconds": 2.3,
+      "metrics": {
+        "ceiling_gain_mean": -0.16517366221298257
+      },
+      "code_sha256": "fd044415a0a3e7c2d649f7928d87c91c6e2eb1596be3ebcd0404a0adfe08a5b4",
+      "finished_utc": "2026-11-04T15:36:33+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/pivb_build.exe",
+          "sha256": "cbc205fcefbbeafa5c3e55035838da11107b1126c62852cb40694a95538191ab",
+          "stage": "bucket"
+        }
+      ]
+    },
+    "bench": {
+      "outputs": {
+        "bench_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\37_per_instance_view_bucket\\quick\\02_bench\\bench"
+      },
+      "seconds": 0.9,
+      "metrics": {},
+      "code_sha256": "fd044415a0a3e7c2d649f7928d87c91c6e2eb1596be3ebcd0404a0adfe08a5b4",
+      "finished_utc": "2026-11-04T15:36:34+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/pivb_bench.exe",
+          "sha256": "c46447deeb197ee8e14a32f5a7db95cf9d9d172f87fa31f2a50e1bc7a89e7c8e",
+          "stage": "bench"
+        }
+      ]
+    },
+    "gate": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "03_gate/reports/summary.md",
+          "detail": "every held-out scene must satisfy pooled_ray_reduction >= 0.05 and pooled_ray_reduction_vs_c1 >= 0.01 and ray_worse_frac <= 0.01 and cull_worse_frac <= 0.01: 0/1 pass; Provisional: the owner has not confirmed this gate."
+        },
+        "summary_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\37_per_instance_view_bucket\\quick\\03_gate\\reports\\summary.md",
+        "gate_rows": [
+          {
+            "unit": "H01",
+            "pooled_ray_reduction": -0.05503605371111164,
+            "pooled_ray_reduction_vs_c1": -0.0066613181630319485,
+            "ray_worse_frac": 0.05503605371111164,
+            "cull_worse_frac": -0.24541372834346975
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "pooled_ray_reduction_e1_vs_e0": -0.05503605371111164,
+        "pooled_ray_reduction_e1_vs_c1": -0.0066613181630319485,
+        "pooled_ray_e1_vs_c2": -0.010514493273113934
+      },
+      "code_sha256": "fd044415a0a3e7c2d649f7928d87c91c6e2eb1596be3ebcd0404a0adfe08a5b4",
+      "finished_utc": "2026-11-04T15:36:34+00:00",
+      "binaries": []
+    }
+  }
+}

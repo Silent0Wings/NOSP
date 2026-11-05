@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, no full run yet (2026-11-04).** The flow, its C++ tool and its tests exist; `--quick` proves the wiring only. There is no result yet. The gate below is provisional: its thresholds await owner confirmation.
 
 ## Idea
 
@@ -45,9 +45,33 @@ These points came from checking the proposal against the repository on 2026-11-0
 - **"Structure family, as 14 does" does not map directly.** Idea 14 chooses among whole structures (uniform-grid, flatbvh-sah, tinybvh), and idea 09 only predicts `(axis, t)` inside a binary tree. A uniform grid has no recursive split to predict. This plan therefore uses the **split families** from idea 06, the only reading where recursion inside a family is defined. Using idea 14's entrants would be a different idea.
 - Ideas 02-05 measured less than 1 % root-plane headroom over SAH on the bunny, and idea 06 is FAIL 0/6 ("model not cheaper than the best fixed tree"). The pre-check can therefore end this idea early.
 
+## Plan corrections found while building
+
+- **`nosp_hier_datagen --families pca` does not label a pca-only tree.** `HierarchicalLabeler` always scores the axis family and lets it compete, so the file mixes axis and pca nodes (`tests/test_family_tools.py` shows this). Single-family labels therefore come from this idea's own tool, `x38_family_tree label`. The axis file is still `nosp_hier_datagen --families axis`.
+- **The plan said Python only.** A recursive model's child features depend on its parent's plane, and only the engine's `ISplitFamily::PlaneFromParams` can resolve one. `x38_family_tree features` does that, so no plane generator is mirrored in Python. This needs `cpp/` and one block in the root `CMakeLists.txt`.
+- **`BruteForceIndex` has no ray API** (it answers frustum queries over boxes). The ray-sample check compares each built tree with a loop over all triangles.
+- **`predict_tree` takes a view id and a walker** instead of a pose: the geometry that needs the pose lives in the tool.
+
+## How it works
+
+| Stage | What it does |
+|---|---|
+| `dataset` | shared fixed-radius dataset: the poses, the rays and the SAH cost |
+| `labels` | one single-family `.hier` per family, each checked to hold only its family |
+| `precheck` | builds and traces every label tree (`nosp_pred_eval`); per-view best family on training views; below 2 % the flow ends FAIL "nothing to learn" |
+| `train` | per seed: view classifier on the measured best family, one recursive model per family, arm A2's shared model |
+| `predict` | autoregressive rollout of the deployed ONNX graphs on the held-out views |
+| `score` | `nosp_pred_eval` tree mode on every arm and seed |
+| `parity` | every arm's built trees against an all-triangles loop on a ray sample; a mismatch is ERROR |
+| `summary` | the one deciding stage |
+
+Arms (`configs/families.json`): **A0** axis-only recursive model, **A1** classifier then that family's own model, **A2** classifier then one shared model given the family as a one-hot input. A1 may pick the axis family, whose model is A0's, so the gate's baseline is nested and integrity reports REVIEW for that reason.
+
+Views, rays, epochs and held-out views are the control's (idea 09): 240, 64, 60, 60. Trees have 3 levels, the labels' depth and all a tree-mode row can hold. A `--quick` run does not stop at the pre-check, because it has to prove the stages after it.
+
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/families.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled A1 (select then recurse) cost / pooled A0 (axis-only recursive) cost on the held-out views <= 0.98
 
@@ -61,9 +85,13 @@ Proposed. Thresholds are the agent's and await owner confirmation. Declared here
 ## Run
 
 ```bat
-playground\38_recursive_node_wise_with_view_selection\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target x38_family_tree
+playground\38_recursive_node_wise_with_view_selection\run_all.bat --quick    rem wiring only, never a result
+playground\38_recursive_node_wise_with_view_selection\run_all.bat
 ```
+
+Tests: `ctest --test-dir build -L x38` runs the C++ suite and `tests/` (pytest).
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

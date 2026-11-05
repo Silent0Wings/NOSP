@@ -19,7 +19,8 @@
 // CLI:
 //   --instances N   instance count (1..200000, default 10000)
 //   --smoke FRAMES  render FRAMES frames, then take the clean-exit path and
-//                   print "SMOKE OK" to stdout
+//                   print "SMOKE OK" to stdout. Each smoke frame also checks the
+//                   culled list against BruteForceIndex; a mismatch fails the run.
 
 
 #include "nosp/Core.hpp"
@@ -324,6 +325,17 @@ int main(int argc, char** argv) {
     float sweepPhase = 0.0f;
     long frameCount = 0;
 
+    // Smoke runs only: the backend query the culled list must equal. Interactive
+    // runs skip this, so their frame loop keeps its zero-allocation guarantee.
+    nosp::spatial::BruteForceIndex backend;
+    std::vector<std::size_t> backendIds;
+    std::size_t backendMismatches = 0;
+    std::size_t lastVisible = 0;
+    if (opts.smokeFrames >= 0) {
+        backend.Build(instanceBoxes);
+        backendIds.reserve(opts.instanceCount);
+    }
+
     // --- Frame loop: zero heap allocations ---------------------------------
     while (!WindowShouldClose()) {
         if (opts.smokeFrames >= 0 && frameCount >= opts.smokeFrames) break;
@@ -353,6 +365,12 @@ int main(int argc, char** argv) {
             if (frustum.Intersects(instanceBoxes[i])) {
                 visibleIds.push_back(i);
             }
+        }
+
+        if (opts.smokeFrames >= 0) {
+            backend.QuerySorted(frustum, backendIds);
+            if (backendIds != visibleIds) ++backendMismatches;
+            lastVisible = visibleIds.size();
         }
 
         // 3) Gather visible transforms and submit chunked instanced batches.
@@ -404,12 +422,21 @@ int main(int argc, char** argv) {
     }
 
     // --- Deterministic shutdown (same path for ESC and --smoke) ------------
+    const InstancedSubmissionStats finalStats = renderer.GetLastStats();
     if (opts.smokeFrames >= 0 && opts.smokeShot != nullptr) TakeScreenshot(opts.smokeShot);
     renderer.UnloadGpuResources();
     UnloadMesh(cubeMesh);
     CloseWindow();
 
     if (opts.smokeFrames >= 0) {
+        std::printf("smoke: %zu instances, %ld frames, last frame visible %zu, gathered %zu, batches %zu, backend mismatches %zu\n",
+                    opts.instanceCount, frameCount, lastVisible, finalStats.gatheredInstances, finalStats.batchCount,
+                    backendMismatches);
+        if (backendMismatches != 0 || finalStats.gatheredInstances != lastVisible) {
+            std::printf("SMOKE FAILED: the culled list and the backend disagree\n");
+            std::fflush(stdout);
+            return 1;
+        }
         std::printf("SMOKE OK\n");
         std::fflush(stdout);
     }

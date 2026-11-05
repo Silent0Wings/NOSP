@@ -25,11 +25,11 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, not yet run in full (2026-11-04).** The flow, its tests and a `--quick` wiring run exist. There is no full run, so nothing below is a result of this idea. Numbers quoted from other ideas are their recorded outputs.
 
 ## Idea
 
-Builds a reusable leave-one-mesh-out evaluation and applies it first to idea 09's recursive model, unchanged. The harness fixes the five meshes, proves that folds are disjoint, and reports one row per held-out mesh against that mesh's own heuristic. It shows whether idea 09's PASS holds on meshes the model never saw. New ideas import it as a reported row; changing existing ideas or the shared engine is left to the owner.
+Builds a reusable leave-one-mesh-out evaluation and applies it first to idea 09's recursive model, unchanged. The harness fixes the five meshes, proves that folds are disjoint, and reports one row per held-out mesh against that mesh's own heuristic. It shows whether idea 09's PASS holds on meshes the model never saw. New ideas can import it for a reported row; changing existing ideas or the shared engine is left to the owner.
 
 **As proposed by the owner (label x_13):** Make leave-one-mesh-out the standard evaluation for every new idea. It is a benchmark change, not a model change, but it shows which passes are real.
 
@@ -38,33 +38,72 @@ Builds a reusable leave-one-mesh-out evaluation and applies it first to idea 09'
 - **Backlog:** `leave-one-mesh-out-protocol` and `leave-one-mesh-out-protocol-run` in `.ignore/todo/todo.md` §S
 - **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
 
+## The harness
+
+`scripts/lomo_protocol.py` imports only numpy and the standard library, and it decides nothing. Its docstring shows the calls an importing flow makes.
+
+| Name | What it does |
+|---|---|
+| `load_config()`, `checked_mesh_paths()` | The five meshes of `configs/meshes.json`, refused if a file is not the pinned bytes |
+| `folds(meshes)` -> `[Fold(held_out, train)]` | One fold per mesh, disjoint |
+| `manifest_entry()`, `fold_manifest()` | What a fold's data is, by the hash of each file read |
+| `assert_no_mesh_leak(fold, manifest)` | Raises `MeshLeak` if a training entry shares a name, mesh bytes or label bytes with the held-out mesh, or if the entries are not the fold's |
+| `pool_by_mesh(fold, by_mesh)` | One view dictionary for a trainer; it reads only `fold.train` |
+| `split_views()`, `pooled()` | The recipe's view split; a pooled cost that refuses a missing or non-finite value |
+| `row(fold, seed, cost, baseline)` | One gate row, with `RATIO_METRIC` for a `Criterion` to read |
+
+## Choices this build made
+
+The plan does not settle these, and each could shape the result. They are recorded before any full run.
+
+- **Every view of the held-out mesh is scored.** The gate sentence says "on the held-out mesh", so its pool is all 240 views. Idea 17 scores all of them too.
+- **Each training mesh keeps idea 09's view split: 180 of its 240 views, 720 views per model.** Idea 17 trains on all views. This one keeps the recipe's training set per mesh unchanged. It also leaves 60 camera directions that no model saw on any mesh, because a view index is the same direction on every mesh (the flow checks this). The report gives the ratio on those 60 as a stricter reading, and the training meshes' accuracy on them as a comparison. Neither decides anything.
+- **Every view counts the same, so a mesh with fewer label nodes counts for less.** Bunny has 3600 nodes at 240 views and `ellipsoid_cluster` has 3292. That is what the recipe's loss does when given more views; no balancing was added.
+- **The recipe's epochs, 60, unchanged.** The recipe is full-batch, so a model takes the same number of optimizer steps on four times the data.
+- **Each fold starts from the same weights for a given seed.** Idea 17 uses seed + fold index on one seed per fold. Here the seeds are the plan's three, in every fold.
+
 ## Read this first
 
-These points came from checking the proposal against the repository on 2026-11-02:
-
-- **"Standard for every idea" cannot be done from this folder alone.** Changing `_shared/` stales every verdict and breaks the isolation rule. This idea provides the harness inside its own folder. Ideas 38-55 import it. Making it a binding rule is an owner decision.
+- **"Standard for every idea" cannot be done from this folder alone.** Changing `_shared/` stales every verdict and breaks the isolation rule. This idea provides the harness inside its own folder. It binds no other idea: making it a rule is an owner decision.
 - **Ideas 17 and 31 already use this protocol**, on other models. What is new is a reusable harness and its first use on a model that passed.
+- **The recipe's script cannot run this.** `train_recursive_predictor.py` reads one `.hier`. Idea 48's `train_weighted.py` is that recipe with a weight per view over any set of views, checked against the script to the byte on one mesh, so this flow calls it at weight 1.0. Its hash, idea 47's `train_hybrid.py` and the recipe's script are parameters, so a change to any of them re-runs the flow.
+- **The script cannot be imported either.** Its `run_seed` seeds numpy outside a function the rule-9 scan allows, which breaks integrity (idea 48 hit this). `split_views` restates its split, and a test compares the two.
+- **Labels are idea 09's, to the byte.** This flow gives `nosp_hier_datagen` a `--dataset`, which idea 09 does not, so that `nosp_pred_eval` can read the same poses. Checked on 2026-11-04: bunny at 240 views and 64 rays is byte-identical to idea 09's recorded `trees.hier`.
+- **Two tools, two meanings of cost.** The gate is `nosp_recursive_eval`, as the plan says: the model's depth-2 tree and the heuristic's, stopped at depth 2. The SAH ratio is `nosp_pred_eval`: the predicted levels with SAH below them, against plain SAH. The two do not compare. Ideas 43 and 47 measured idea 09's model at about 1.02-1.03 x SAH that way, so **a PASS here does not mean beating SAH**.
+- **`nosp_pred_eval` runs as a forensic run.** It binds a model to the dataset it scores, and a held-out mesh is by design not what the model trained on. Stating the true fingerprints makes it exit 4 without `--allow-unbound-forensics`, and exit 6 with it, with its report written. Its numbers are reported only, which is what that mode allows.
+- **Added beyond the plan's list, for the SAH line and the parity check:** a flat dataset per mesh (`nosp_datagen`, shared cache).
+- **`BruteForceIndex` has no ray API**, so parity uses idea 38's all-triangles loop, as ideas 47 and 48 do.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. The threshold is the plan's and awaits owner confirmation, so any verdict is provisional and says so in its detail. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every held-out mesh x seed: pooled depth-2 model cost / pooled depth-2 heuristic cost on the held-out mesh < 1.0
 
 - **GateSpec:** every held-out mesh x seed, min 15 units, `ratio_vs_heuristic < 1.0`, baseline: the longest-axis heuristic on the same held-out mesh.
 - **Pre-check:** None: a FAIL here is the useful finding.
+- **Reported, not gated:** model / SAH, the never-seen-direction ratio, model / label tree, views improved, axis accuracy.
+
+At 240 views the integrity check will report REVIEW (240 < 256), as it does for idea 09. The plan keeps idea 09's view count.
 
 ## Depends on
 
-- Re-run idea 09 to confirm its single-mesh result.
-- Owner decision before this becomes a binding rule.
+- Re-run idea 09 to confirm its single-mesh result: done 2026-11-02, PASS, REVIEW at 240 views.
+- Owner decision before this becomes a binding rule. Not made, and nothing here assumes it.
 
 ## Run
 
 ```bat
-playground\50_leave_one_mesh_out_protocol\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+playground\50_leave_one_mesh_out_protocol\run_all.bat            rem full: 5 meshes, 3 seeds, 15 models
+playground\50_leave_one_mesh_out_protocol\run_all.bat --quick    rem wiring only, never a verdict
+```
+
+Tests, no full run needed:
+
+```bat
+tools\training\.venv\Scripts\python.exe -m pytest playground\50_leave_one_mesh_out_protocol\tests -q
 ```
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not been run in full. Quick runs prove wiring and are not results (rule 5).

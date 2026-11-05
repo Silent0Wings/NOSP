@@ -1,0 +1,136 @@
+{
+  "idea": "45_per_view_selection_temporal_coherence",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every path: hysteresis switch count / raw selector switch count <= 0.5, and pooled hysteresis trace cost / pooled raw selector trace cost <= 1.005",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "heldout_frames_great_circle": 21232,
+    "heldout_frames_front_arc": 21232,
+    "heldout_frames_revisit": 42450,
+    "orbit_poses": 6000,
+    "orbit_view_dependence_index": 0.4962,
+    "orbit_oracle_gain_pct": 4.369,
+    "raw_switch_rate_great_circle": 0.00893,
+    "raw_switch_rate_nominal_great_circle": 0.00694,
+    "raw_switch_rate_front_arc": 0.00551,
+    "raw_switch_rate_nominal_front_arc": 0.00139,
+    "raw_switch_rate_revisit": 0.00309,
+    "raw_switch_rate_nominal_revisit": 0.00139,
+    "raw_switch_rate": 0.00516
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": null,
+  "detail": "stopped early: nothing to learn: the raw selector switches on 0.00516 of the held-out frames, below 0.05; pre-check reading (implementer's choice): switches / frames over the held-out perturbed runs, pooled over paths and seeds, because the gate's raw switch counts are measured there; a rate depends on the frames per path, here idea 26's; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-04T18:23:06+00:00",
+  "provenance": {
+    "flow_sha256": "97b5134c39396f6b8666735f31f7e0759a4d847aa590ac8e3e6c71f68c99203d",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "87b719e7e46a65c1f79faa675b373df28a7f0fc5f131c03659914312631e439a",
+        "stage": "paths"
+      },
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "orbit_poses"
+      },
+      {
+        "path": "build/bin/nosp_structsel.exe",
+        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "stage": "orbit_select"
+      },
+      {
+        "path": "build/bin/nosp_structsel.exe",
+        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "stage": "path_select"
+      }
+    ],
+    "stages": [
+      {
+        "name": "paths",
+        "status": "ran",
+        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+        "finished_utc": "2026-11-04T18:00:01+00:00"
+      },
+      {
+        "name": "orbit_poses",
+        "status": "ran",
+        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+        "finished_utc": "2026-11-04T18:00:01+00:00"
+      },
+      {
+        "name": "orbit_select",
+        "status": "ran",
+        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+        "finished_utc": "2026-11-04T18:01:39+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+        "finished_utc": "2026-11-04T18:02:07+00:00"
+      },
+      {
+        "name": "path_select",
+        "status": "ran",
+        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+        "finished_utc": "2026-11-04T18:23:05+00:00"
+      },
+      {
+        "name": "tune",
+        "status": "ran",
+        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+        "finished_utc": "2026-11-04T18:23:05+00:00"
+      },
+      {
+        "name": "precheck",
+        "status": "ran",
+        "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+        "finished_utc": "2026-11-04T18:23:06+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "path",
+      "criteria": [
+        {
+          "metric": "switch_ratio",
+          "op": "<=",
+          "threshold": 0.5
+        },
+        {
+          "metric": "cost_ratio",
+          "op": "<=",
+          "threshold": 1.005
+        }
+      ],
+      "quantifier_phrase": "for every path:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the same selector with no penalty, trained by this flow, on the same held-out runs",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "a path's row pools its held-out runs and every seed; thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every path: switch_ratio <= 0.5 and cost_ratio <= 1.005"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "_comment": "Meshes, depth, split and gate threshold of idea 50, recorded before the first full run (plan Stage 1, Item 3). The five meshes and their order are idea 17's CANONICAL_MESHES; the sha256 pins are of the files on 2026-11-04, so a changed mesh stops the flow rather than changing what the folds mean. levels, baseline_levels and label_depth are idea 09's; the split seed is the one idea 09's trainer fixes, restated so that the test can refuse a trainer that changed it. max_ratio_vs_heuristic is the plan's and awaits owner confirmation.",
+  "meshes": [
+    {"name": "bunny", "path": "external/3d/bunny.obj.txt", "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c"},
+    {"name": "elongated_diagonal", "path": "assets/models/elongated_diagonal.obj.txt", "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"},
+    {"name": "high_depth_complexity", "path": "assets/models/high_depth_complexity.obj.txt", "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"},
+    {"name": "curved_torus", "path": "assets/models/curved_torus.obj.txt", "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"},
+    {"name": "ellipsoid_cluster", "path": "assets/models/ellipsoid_cluster.obj.txt", "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"}
+  ],
+  "levels": 2,
+  "baseline_levels": 1,
+  "label_depth": 3,
+  "split": {"seed": 1337},
+  "gate": {"max_ratio_vs_heuristic": 1.0}
+}

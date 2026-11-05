@@ -1,0 +1,8 @@
+test_noalloc_harness_multitu.cpp
+test_noalloc_harness_multitu_helper.cpp
+Generating Code...
+test_noalloc_harness_multitu.obj : error LNK2019: unresolved external symbol "void __cdecl nosp::test::ResetAllocCounters(void)" (?ResetAllocCounters@test@nosp@@YAXXZ) referenced in function main
+test_noalloc_harness_multitu.obj : error LNK2019: unresolved external symbol "unsigned __int64 __cdecl nosp::test::CaptureAllocSnapshot(void)" (?CaptureAllocSnapshot@test@nosp@@YA_KXZ) referenced in function main
+test_noalloc_harness_multitu.obj : error LNK2019: unresolved external symbol "int __cdecl nosp::test::GetFailureCount(void)" (?GetFailureCount@test@nosp@@YAHXZ) referenced in function main
+test_noalloc_harness_multitu.obj : error LNK2019: unresolved external symbol "struct std::atomic<int> nosp::test::g_failureCount" (?g_failureCount@test@nosp@@3U?$atomic@H@std@@A) referenced in function main
+misuse_msvc.exe : fatal error LNK1120: 4 unresolved externals

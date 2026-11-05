@@ -113,3 +113,22 @@ Measured on `bunny_dataset_5000.nospds`, 8 epochs (warmup 5), seeds 42 / 1337 / 
 ## 2026-11-03: the ablation study's dataset is not the canonical bunny
 
 Found while running `dataset-size-curve`. `m1_dataset_5000.nospds` comes from the older built-in scene (orbit radius 7.33, axis winners 3777 / 692 / 531), not `assets` bunny at radius 0.386 (7183 / 8816 / 1). With today's code and seed 1337: 5k full C/C_SAH 0.99997; bunny at N = 4000 1.00640. So `.ignore/benchmark_results/ablation_study.md` does not describe the bunny, and its better-than-SAH reading does not carry over.
+
+## 2026-11-04: `nosp_structsel --rays` under 16 misreports its ray count
+
+Found while building idea 44. `src/tools/StructSelectMain.cpp` documents `--rays` clamped to [8,128], but `GenerateRayGrid` in `src/camera/ViewpointMetricProfiler.cpp` clamps M to at least 16, so `--rays 8` traces 256 rays and the sidecar header records the wrong count. A `--rays 8` run gives composites identical to `--rays 16`. Fixed 2026-11-04: `--rays` now clamps to [16,128], so the header records the count traced. Test: `tests/tools/test_structsel_rays_header.py`. The comments in ideas 14 and 44 that mention the old bound were left alone, because their `scripts/` are hashed.
+
+## 2026-11-04: `nosp_structsel --no-nosp-oracle` keeps the selector's costs and is about 3.4 times faster
+
+Found while building idea 45. On the 720-frame great circle at 64 x 64 rays and 16 threads, a run took 32.7 s with the `nosp-oracle` entrant and 9.5 s without it. Composites of `flatbvh-sah`, `uniform-grid`, `tinybvh` and `bvh-index`, and the winner of every view, were identical. That entrant is reported as Uncounted, so it can never win. Measured on that one path only. Ideas 40, 44 and 46 could use the flag; they are not changed, because that would re-run them.
+
+## 2026-11-04: stray control characters in two more idea launchers
+
+Found while fixing idea 40's comment. `playground/39_recursive_node_wise_adaptive_depth/run_all.bat` and `playground/52_frustum_cell_node_wise/run_all.bat` have the same shell-escape damage in line 7 (`build<BS>in`, plus a lost `\3` and a form feed). Comment only, so nothing misbehaves. Not fixed: outside the batch.
+
+## 2026-11-04: `tools/bench/tests` had no CTest entry
+
+Found while fixing `run_measured.py`. The new launch-failure and A/B report tests now run as CTest `bench_tools_pytest` (label `lint`). `test_preflight_p6.py` and `test_gradient_level_robustness.py` in the same folder are still not registered.
+| Cache lookup comparison (`cache-interpolation-and-hysteresis`, batch B, 2026-11-04) | Nearest-cell versus blended lookup | ⭐ SIDE BENEFIT: a bake of 512 poses, the size of `PopulatedInferenceCache::kCapacity`, gave 0 % coverage of 500 held-out sphere poses in both modes on a 0.05R / 2.5 deg cell. Coverage needs tens of thousands of cells (49.6 % nearest at 32,345). This is a likely reading of idea 36's hit rate of 0, not a proof of it. |
+| Instanced renderer check (`raylib-instanced-renderer`, batch B, 2026-11-04) | Prove 100k instances with a backend count | ⭐ SIDE BENEFIT: `nosp_instanced_renderer_demo --smoke` now fails if its culled list differs from `BruteForceIndex`, so every example smoke run also checks culling wiring. Only smoke runs pay for it; the interactive frame loop stays allocation-free. |
+| Occlusion comparison (`view-aligned-occlusion-measurement`, batch B, 2026-11-04) | S_ff and P against the best world axis | ⭐ SIDE BENEFIT: the new tool's view-aligned rows reproduce the recorded G1 audit independently (bunny 0.0396, dragon_res4 0.0340, feasible 2042 of 2048), a cross-check of `occ_split_audit.md` that did not exist before. |

@@ -1,0 +1,153 @@
+{
+  "command": [
+    "build\\bin\\nosp_view_depth_ab.exe"
+  ],
+  "started_utc": "2026-11-04T22:32:46+00:00",
+  "record_only": false,
+  "load_limit_pct": 15.0,
+  "load_sampler": "powershell",
+  "facts_before": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Performance",
+    "cpu_perf_pct": 122,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "55",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-04T22:32:46Z",
+      "foreign_pct": 2.8,
+      "top": [
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 28.9,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 10.9,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 5.5,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        }
+      ]
+    },
+    "collected_utc": "2026-11-04T22:32:46+00:00"
+  },
+  "checks_before": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Performance = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 2.8 % (limit 15 %, provisional); top: claude 28.9 % of a core, Antigravity IDE 10.9 % of a core, Antigravity IDE 5.5 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 55 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 122 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "status": "VALID",
+  "exit": 0,
+  "ended_utc": "2026-11-04T22:33:01+00:00",
+  "duration_s": 15.09299999999348,
+  "command_exit": 0,
+  "samples": [
+    {
+      "utc": "2026-11-04T22:33:01Z",
+      "foreign_pct": 1.1,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 24612,
+          "core_pct": 12.5,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 24780,
+          "core_pct": 3.1,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "syncthing",
+          "pid": 13924,
+          "core_pct": 0.8,
+          "cmd": "C:\\Users\\Gica\\AppData\\Local\\Programs\\Syncthing\\syncthing.exe --no-browser"
+        },
+        {
+          "name": "claude",
+          "pid": 8152,
+          "core_pct": 0.8,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        }
+      ],
+      "label": "end"
+    }
+  ],
+  "sample_errors": [],
+  "check_during": [
+    "P4 load (during)",
+    "PASS",
+    "foreign load end 1.1 % (limit 15 %)"
+  ],
+  "nvidia_after": {
+    "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "pstate": "P0",
+    "temp_c": "56",
+    "clock_mhz": "1245 MHz",
+    "clock_max_mhz": "2100 MHz",
+    "event_reasons": "0x0000000000000001",
+    "slowdown": []
+  },
+  "check_after": [
+    "P6 thermal (after run)",
+    "PASS",
+    "NVIDIA P0 56 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001"
+  ]
+}

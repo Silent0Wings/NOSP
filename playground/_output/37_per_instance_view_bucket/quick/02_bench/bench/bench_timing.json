@@ -1,0 +1,39 @@
+{
+  "note": "wall clock, not deterministic; reported, never gated",
+  "scenes": [
+    {
+      "entrants": [
+        {
+          "id": "E0",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "E1",
+          "select_ms_per_frame": 0.0010625
+        },
+        {
+          "id": "E2",
+          "select_ms_per_frame": 0.0009624999999999999
+        },
+        {
+          "id": "E3",
+          "select_ms_per_frame": 0.001175
+        },
+        {
+          "id": "E4",
+          "select_ms_per_frame": null
+        },
+        {
+          "id": "C1",
+          "select_ms_per_frame": 0.00017499999999999997
+        },
+        {
+          "id": "C2",
+          "select_ms_per_frame": 0.000125
+        }
+      ],
+      "id": "H01",
+      "wall_seconds": 0.4824932
+    }
+  ]
+}

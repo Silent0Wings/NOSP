@@ -1,0 +1,14 @@
+{
+  "idea": "48_failure_mining_curriculum",
+  "verdict": "ERROR",
+  "exit_code": 1,
+  "gate": "(not evaluated: integrity check failed)",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "integrity BROKEN: no-fake-data: random-in-eval (1 hit(s)): order = np.random.default_rng(int(seed)).permutation(views)",
+  "finished_utc": "2026-11-04T19:56:57+00:00"
+}

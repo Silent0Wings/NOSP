@@ -1,0 +1,17 @@
+{
+  "_comment": "Paths, arm and sweeps of idea 45, recorded before the first full run (plan Stage 1, Item 3). The plan fixes the three paths, the seeds, hysteresis tuned on one path set and scored on held-out perturbed runs, and the gate. The rest is the implementer's choice, stated here, and all of it was made after the recorded full results of ideas 40, 44 and 46 had been read, but before any selector schedule of this idea had been looked at. selector_arm: idea 46's plain cross-entropy arm, as in ideas 40 and 44. The plan names no arm; idea 46 measured CE cheaper than regret on every seed x split. training_views: every orbit view. The folds of idea 46 test generalization over the orbit; here the paths are the test, and holding orbit views back would only weaken the selector. frames, heldout_runs and heldout_seed_base are idea 26's: 720 frames, 32 held-out runs, seed block 20000 and up. tuning_set: the three nominal paths. A tuned margin takes the fewest nominal switches among margins whose pooled cost ratio stays within the gate's limit on every nominal path; a tie takes the smaller margin, and margin 0 (the raw selector) is always eligible. hysteresis_margins_logits is a coarse grid chosen with no measurement of this idea. penalty_multipliers are idea 26's D2 sweep; a multiplier's unit is the median per-frame cost of the path's global best on its nominal path, the per-frame form of idea 26's lambda unit. These penalties are declared, not measured, and reach only the sweep table, never the gate. perturbation is PerturbConfig's defaults; path_poses.py reproduces PerturbPath and checks it against values written by the C++ function. precheck_scope: the 5 % reads the held-out perturbed runs, pooled over paths and seeds, because the gate's raw switch counts are measured there; the rate on nominal paths is reported too. The gate thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run.",
+  "paths": ["great_circle", "front_arc", "revisit"],
+  "mesh": "bunny",
+  "selector_arm": "ce",
+  "training_views": "all",
+  "model": {"hidden": 64},
+  "train": {"learning_rate": 0.001, "batch": 32},
+  "heldout_seed_base": 20000,
+  "perturbation": {"speed_min": 0.5, "speed_max": 2.0, "speed_blocks": 16, "lateral_max": 0.25, "look_jitter_deg": 8.0},
+  "orbit_fit_margin": 1.15,
+  "hysteresis_margins_logits": [0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0],
+  "penalty_multipliers": [0.0, 0.25, 1.0, 4.0, 16.0],
+  "precheck_min_switch_rate": 0.05,
+  "gate_max_switch_ratio": 0.5,
+  "gate_max_cost_ratio": 1.005
+}

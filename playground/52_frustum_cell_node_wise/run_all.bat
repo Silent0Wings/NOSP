@@ -1,6 +1,10 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 52 - frustum_cell_node_wise. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 52 - frustum cell node-wise (each frustum cell chooses its own split depth, on idea 09's recursion).
+rem   run_all.bat               full run (240 views, 24 configurations, 3 seeds if the pre-check clears)
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
+rem Needs buildincn_cell_depth_sweep.exe (cmake --build build --target fcn_cell_depth_sweep) and x39_adaptive_tree.exe.
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

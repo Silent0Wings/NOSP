@@ -1,0 +1,119 @@
+{
+  "fingerprint": "759ae448e48091d9",
+  "stages": {
+    "build_check": {
+      "outputs": {
+        "fit_exe": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\kbg_fit.exe",
+        "bench_exe": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\kbg_bench.exe"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+      "finished_utc": "2026-11-04T15:13:25+00:00",
+      "binaries": []
+    },
+    "inputs_check": {
+      "outputs": {
+        "train_dsb": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\02_collect_train_variants\\train.nospdsb",
+        "heldout_dsb": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\03_collect_benchmark\\heldout.nospdsb",
+        "benchmark_dsb": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\03_collect_benchmark\\benchmark.nospdsb",
+        "bench_csv34": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\07_bench\\bench\\bench.csv",
+        "onnx_models": [
+          "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\06_export\\model_d_seed0.onnx"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+      "finished_utc": "2026-11-04T15:13:25+00:00",
+      "binaries": []
+    },
+    "fit": {
+      "outputs": {
+        "fit_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\03_fit",
+        "gate": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\03_fit\\gate.nospkbg",
+        "gate_k1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\03_fit\\gate_k1.nospkbg",
+        "calibration_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\03_fit\\calibration.json",
+        "calibration_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\03_fit\\calibration.csv",
+        "clusters_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\03_fit\\clusters.csv",
+        "any_feasible": true,
+        "control_any_feasible": true,
+        "train_rows": 36
+      },
+      "seconds": 0.8,
+      "metrics": {
+        "any_feasible": 1.0,
+        "control_any_feasible": 1.0
+      },
+      "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+      "finished_utc": "2026-11-04T15:13:26+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/kbg_fit.exe",
+          "sha256": "fa8603fe9cf48bace54fe52605d8f9d14c4540441454d3c22b7d47a074e028e4",
+          "stage": "fit"
+        }
+      ]
+    },
+    "bench": {
+      "outputs": {
+        "bench_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\04_bench\\bench",
+        "bench_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\04_bench\\bench\\bench.csv",
+        "bench_json": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\04_bench\\bench\\bench.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\04_bench\\bench\\bench.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\06_export\\model_d_seed0.onnx",
+            "mode": "kbg_scene_start_v1",
+            "rows": 105,
+            "model_sha256": "c713f47fa4ce70987127171f1ebc11149cbd9b079bad76620a601c8ba694b22e",
+            "train_dataset_sha256": "ce72120ef249877e5a9fb921f8ee3d42bcf5d9b03eaabff90c7b63199662b36c",
+            "eval_dataset_sha256": "27df4b5618c2c42adcb0d1cb52cfd96fca1f196e61038ee11cdca308139212b1"
+          }
+        ]
+      },
+      "seconds": 25.5,
+      "metrics": {},
+      "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+      "finished_utc": "2026-11-04T15:13:52+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/kbg_bench.exe",
+          "sha256": "6cf5daf48b05bb2d980b1ddf6286d8837d8f660df57343b5a10882cfa8303157",
+          "stage": "bench"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "reports/summary.md",
+          "detail": "every held-out scene must satisfy pooled_skip_rate >= 0.3 and pooled_ray_worse_vs_e2 <= 0.01 and ray_worse_vs_e0 <= 0.01 and cull_worse_vs_e0 <= 0.01: 0/1 pass; REVIEW: 6 buckets from 1 scenes; one bucket moves the skip rate by 16.7 percentage points."
+        },
+        "summary_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\reports\\summary.md",
+        "gate_rows": [
+          {
+            "unit": "S08",
+            "pooled_skip_rate": 0.0,
+            "pooled_ray_worse_vs_e2": 0.0,
+            "ray_worse_vs_e0": -0.1085239307056568,
+            "cull_worse_vs_e0": -0.2605730064646815
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "pooled_skip_rate_G": 0.0,
+        "pooled_ray_worse_vs_e2_G": 0.0,
+        "e2_reduction_vs_e0_heldout": 0.1085239307056568,
+        "decide_p99_ms_max": 0.0001
+      },
+      "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+      "finished_utc": "2026-11-04T15:13:52+00:00",
+      "binaries": []
+    }
+  }
+}

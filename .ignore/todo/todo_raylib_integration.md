@@ -36,7 +36,7 @@
     - Recompute child AABBs for the target mesh based on predicted split plane.
     - Expose predicted split to rendering and culling subsystems.
 
-- [ ] **raylib-instanced-renderer**: High-performance Raylib rendering pipeline using DrawMeshInstanced with controlled submission (Difficulty: Hard, Effort: Medium — `src/render/DrawInstancedMesh.cpp`, `include/nosp/render/DrawInstancedMesh.hpp`) — plan: `.ignore/implementation/plan_raylib_instanced_renderer.md` (Stage 1, Item 1) (REOPENED 2026-10-28 batch 30 by the mirror-consistency pass: the master todo.md entry records open work) [ambigious] [need revision]
+- [x] **raylib-instanced-renderer**: High-performance Raylib rendering pipeline using DrawMeshInstanced with controlled submission (Difficulty: Hard, Effort: Medium — `src/render/DrawInstancedMesh.cpp`, `include/nosp/render/DrawInstancedMesh.hpp`) — plan: `.ignore/implementation/plan_raylib_instanced_renderer.md` (Stage 1, Item 1) (REOPENED 2026-10-28 batch 30 by the mirror-consistency pass: the master todo.md entry records open work) [ambigious] [need revision] (2026-11-04 batch B: closed, see the entry in todo.md: CTest instanced_100k_backends and the demo's backend-checked --smoke at 100k.)
   - **Targeted Goals:**
     - Eliminate draw call bottlenecks by rendering visible instances via Raylib `DrawMeshInstanced()`.
     - Provide transparent, explicit submission with zero hidden engine culling.

@@ -1,0 +1,65 @@
+{
+  "schema": "pivb-scenes-v1",
+  "scenes": [
+    {
+      "id": "H01",
+      "mesh": "bunny",
+      "path": "external/3d/bunny.obj.txt",
+      "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+      "distribution": "UNIFORM_BOX",
+      "instanceCount": 256,
+      "layoutSeed": 3701,
+      "extentInMeshRadii": 8.0
+    },
+    {
+      "id": "H02",
+      "mesh": "bunny",
+      "path": "external/3d/bunny.obj.txt",
+      "sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+      "distribution": "GAUSSIAN_CLUSTER",
+      "instanceCount": 256,
+      "layoutSeed": 3702,
+      "extentInMeshRadii": 8.0
+    },
+    {
+      "id": "H03",
+      "mesh": "high_depth_complexity",
+      "path": "assets/models/high_depth_complexity.obj.txt",
+      "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+      "distribution": "UNIFORM_BOX",
+      "instanceCount": 256,
+      "layoutSeed": 3703,
+      "extentInMeshRadii": 8.0
+    },
+    {
+      "id": "H04",
+      "mesh": "high_depth_complexity",
+      "path": "assets/models/high_depth_complexity.obj.txt",
+      "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8",
+      "distribution": "GAUSSIAN_CLUSTER",
+      "instanceCount": 256,
+      "layoutSeed": 3704,
+      "extentInMeshRadii": 8.0
+    },
+    {
+      "id": "H05",
+      "mesh": "curved_torus",
+      "path": "assets/models/curved_torus.obj.txt",
+      "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c",
+      "distribution": "UNIFORM_BOX",
+      "instanceCount": 256,
+      "layoutSeed": 3705,
+      "extentInMeshRadii": 8.0
+    },
+    {
+      "id": "H06",
+      "mesh": "curved_torus",
+      "path": "assets/models/curved_torus.obj.txt",
+      "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c",
+      "distribution": "GAUSSIAN_CLUSTER",
+      "instanceCount": 256,
+      "layoutSeed": 3706,
+      "extentInMeshRadii": 8.0
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "any_feasible": true,
+  "chosen": {
+    "k": 2,
+    "param_regret_max": 0.01,
+    "pooled_regret": 0.0,
+    "radius_quantile": 0.95,
+    "skip_rate": 0.0,
+    "static_gain_max": 0.01,
+    "worst_fold_regret": 0.0
+  },
+  "control_any_feasible": true,
+  "control_chosen": {
+    "k": 1,
+    "param_regret_max": 0.005,
+    "pooled_regret": 0.0,
+    "radius_quantile": 0.9,
+    "skip_rate": 0.0,
+    "static_gain_max": 0.005,
+    "worst_fold_regret": 0.0
+  },
+  "schema": "kbg-fit-v1",
+  "train_rows": 36
+}

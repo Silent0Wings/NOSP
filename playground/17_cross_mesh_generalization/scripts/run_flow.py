@@ -190,6 +190,16 @@ def lomo_evaluation_stage(name: str = "lomo_eval") -> Stage:
 # -----------------------------------------------------------------------------
 # Stage 5: Summary Report & Verdict Decision
 # -----------------------------------------------------------------------------
+def conclusion_text(verdict: str, mean_eta: float) -> str:
+    """The report's closing line. Only a PASS may claim generalization."""
+    measured = (f"The neural predictor conditioned on 6D viewpoint and 8D geometry descriptors achieves "
+                f"an aggregate Leave-One-Mesh-Out efficiency ratio of **{mean_eta:.4f}** across 5 distinct geometries")
+    if verdict == "PASS":
+        return f"**Conclusion:** {measured}, confirming cross-mesh generalization."
+    return (f"**Conclusion:** {measured}, against the required {REQUIRED_ETA:.2f}. "
+            f"Verdict {verdict}: cross-mesh generalization is not confirmed.")
+
+
 def lomo_summary_stage(name: str = "summary") -> Stage:
     def fn(ctx: Context) -> Dict[str, Any]:
         fc.banner("Stage 5: Leave-One-Mesh-Out Summary Report & Gate Decision")
@@ -271,9 +281,7 @@ def lomo_summary_stage(name: str = "summary") -> Stage:
             "",
             "---",
             "",
-            f"**Conclusion:** The neural predictor conditioned on 6D viewpoint and 8D geometry descriptors achieves "
-            f"an aggregate Leave-One-Mesh-Out efficiency ratio of **{mean_eta:.4f}** across 5 distinct geometries, "
-            f"confirming cross-mesh generalization.",
+            conclusion_text(verdict, mean_eta),
         ])
 
         report_content = "\n".join(lines) + "\n"

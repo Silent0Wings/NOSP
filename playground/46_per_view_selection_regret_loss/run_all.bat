@@ -1,6 +1,10 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 46 - per_view_selection_regret_loss. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 46 - per-view selection trained on regret, not on accuracy (CE and regret arms on idea 14's costs).
+rem   run_all.bat               full run (1000 directions x 6 shells, 3 seeds, 2 splits)
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
+rem Needs nosp_datagen.exe and nosp_structsel.exe in build\bin.
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

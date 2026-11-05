@@ -1,0 +1,1452 @@
+{
+  "interleaved": {
+    "1337": {
+      "best": 0,
+      "calibration_views": 1200,
+      "calibration_top1": 52733.98963805358,
+      "arms": [
+        {
+          "label": "k=2, lowest 1% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.06482768058776855
+          },
+          "calibration_net": 52771.15730454723
+        },
+        {
+          "label": "k=2, lowest 2% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.1313210129737854
+          },
+          "calibration_net": 52822.44330318511
+        },
+        {
+          "label": "k=2, lowest 5% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.3352649211883545
+          },
+          "calibration_net": 52976.52513611456
+        },
+        {
+          "label": "k=2, lowest 10% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.5939798355102539
+          },
+          "calibration_net": 53193.782969590626
+        },
+        {
+          "label": "k=2, lowest 20% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 1.181441307067871
+          },
+          "calibration_net": 53717.90880221963
+        },
+        {
+          "label": "k=2, lowest 35% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 2.204632043838501
+          },
+          "calibration_net": 54501.4133090053
+        },
+        {
+          "label": "k=2, lowest 50% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 3.602347254753113
+          },
+          "calibration_net": 55472.51931895316
+        },
+        {
+          "label": "k=2, lowest 75% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 6.765717267990112
+          },
+          "calibration_net": 57301.38217315912
+        },
+        {
+          "label": "k=2, lowest 100% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 59678.984540884296
+        },
+        {
+          "label": "k=2, 1 view in 2",
+          "config": {
+            "k": 2,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 56203.00983964383
+        },
+        {
+          "label": "k=2, 1 view in 4",
+          "config": {
+            "k": 2,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 54473.366486496525
+        },
+        {
+          "label": "k=2, 1 view in 8",
+          "config": {
+            "k": 2,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 53604.28331257582
+        },
+        {
+          "label": "k=2, 1 view in 16",
+          "config": {
+            "k": 2,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 53164.7621416688
+        },
+        {
+          "label": "k=3, lowest 1% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.06482768058776855
+          },
+          "calibration_net": 52800.202471420766
+        },
+        {
+          "label": "k=3, lowest 2% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.1313210129737854
+          },
+          "calibration_net": 52892.73747035881
+        },
+        {
+          "label": "k=3, lowest 5% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.3352649211883545
+          },
+          "calibration_net": 53137.8398039943
+        },
+        {
+          "label": "k=3, lowest 10% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.5939798355102539
+          },
+          "calibration_net": 53495.4013050731
+        },
+        {
+          "label": "k=3, lowest 20% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 1.181441307067871
+          },
+          "calibration_net": 54332.66580704232
+        },
+        {
+          "label": "k=3, lowest 35% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 2.204632043838501
+          },
+          "calibration_net": 55582.193316503166
+        },
+        {
+          "label": "k=3, lowest 50% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 3.602347254753113
+          },
+          "calibration_net": 57141.200163716276
+        },
+        {
+          "label": "k=3, lowest 75% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 6.765717267990112
+          },
+          "calibration_net": 60063.6870267123
+        },
+        {
+          "label": "k=3, lowest 100% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 64022.96173869471
+        },
+        {
+          "label": "k=3, 1 view in 2",
+          "config": {
+            "k": 3,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 58373.62918844561
+        },
+        {
+          "label": "k=3, 1 view in 4",
+          "config": {
+            "k": 3,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 55554.727327773966
+        },
+        {
+          "label": "k=3, 1 view in 8",
+          "config": {
+            "k": 3,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 54140.82631639639
+        },
+        {
+          "label": "k=3, 1 view in 16",
+          "config": {
+            "k": 3,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 53436.55697702507
+        }
+      ]
+    },
+    "7": {
+      "best": 0,
+      "calibration_views": 1200,
+      "calibration_top1": 52700.45911778947,
+      "arms": [
+        {
+          "label": "k=2, lowest 1% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.0787208080291748
+          },
+          "calibration_net": 52741.8984529386
+        },
+        {
+          "label": "k=2, lowest 2% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.15393969416618347
+          },
+          "calibration_net": 52813.12662181636
+        },
+        {
+          "label": "k=2, lowest 5% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.2770810127258301
+          },
+          "calibration_net": 52979.033955866296
+        },
+        {
+          "label": "k=2, lowest 10% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.6408519148826599
+          },
+          "calibration_net": 53263.22312882642
+        },
+        {
+          "label": "k=2, lowest 20% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 1.2430086135864258
+          },
+          "calibration_net": 53726.428297642866
+        },
+        {
+          "label": "k=2, lowest 35% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 2.2006720453500748
+          },
+          "calibration_net": 54549.60830678165
+        },
+        {
+          "label": "k=2, lowest 50% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 3.5706332325935364
+          },
+          "calibration_net": 55493.691149652004
+        },
+        {
+          "label": "k=2, lowest 75% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 6.776253402233124
+          },
+          "calibration_net": 57115.805336532394
+        },
+        {
+          "label": "k=2, lowest 100% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 59678.50303974271
+        },
+        {
+          "label": "k=2, 1 view in 2",
+          "config": {
+            "k": 2,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 56193.37366246541
+        },
+        {
+          "label": "k=2, 1 view in 4",
+          "config": {
+            "k": 2,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 54450.37713869591
+        },
+        {
+          "label": "k=2, 1 view in 8",
+          "config": {
+            "k": 2,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 53576.27429447631
+        },
+        {
+          "label": "k=2, 1 view in 16",
+          "config": {
+            "k": 2,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 53136.945456513764
+        },
+        {
+          "label": "k=3, lowest 1% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.0787208080291748
+          },
+          "calibration_net": 52775.38161976973
+        },
+        {
+          "label": "k=3, lowest 2% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.15393969416618347
+          },
+          "calibration_net": 52893.06545563241
+        },
+        {
+          "label": "k=3, lowest 5% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.2770810127258301
+          },
+          "calibration_net": 53159.94929048022
+        },
+        {
+          "label": "k=3, lowest 10% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.6408519148826599
+          },
+          "calibration_net": 53624.27329785744
+        },
+        {
+          "label": "k=3, lowest 20% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 1.2430086135864258
+          },
+          "calibration_net": 54371.91463534117
+        },
+        {
+          "label": "k=3, lowest 35% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 2.2006720453500748
+          },
+          "calibration_net": 55687.344314801296
+        },
+        {
+          "label": "k=3, lowest 50% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 3.5706332325935364
+          },
+          "calibration_net": 57175.033161878586
+        },
+        {
+          "label": "k=3, lowest 75% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 6.776253402233124
+          },
+          "calibration_net": 59778.34135686219
+        },
+        {
+          "label": "k=3, lowest 100% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 64030.793405247925
+        },
+        {
+          "label": "k=3, 1 view in 2",
+          "config": {
+            "k": 3,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 58367.09501199206
+        },
+        {
+          "label": "k=3, 1 view in 4",
+          "config": {
+            "k": 3,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 55535.22631383995
+        },
+        {
+          "label": "k=3, 1 view in 8",
+          "config": {
+            "k": 3,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 54116.61179831366
+        },
+        {
+          "label": "k=3, 1 view in 16",
+          "config": {
+            "k": 3,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 53413.123791804515
+        }
+      ]
+    },
+    "42": {
+      "best": 0,
+      "calibration_views": 1200,
+      "calibration_top1": 52766.22077221612,
+      "arms": [
+        {
+          "label": "k=2, lowest 1% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.05439651012420654
+          },
+          "calibration_net": 52849.60494109273
+        },
+        {
+          "label": "k=2, lowest 2% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.11147403717041016
+          },
+          "calibration_net": 52893.08727621913
+        },
+        {
+          "label": "k=2, lowest 5% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.3021785020828247
+          },
+          "calibration_net": 53094.29628587186
+        },
+        {
+          "label": "k=2, lowest 10% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.5996623039245605
+          },
+          "calibration_net": 53289.134956754446
+        },
+        {
+          "label": "k=2, lowest 20% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 1.1575016379356384
+          },
+          "calibration_net": 53824.41429717461
+        },
+        {
+          "label": "k=2, lowest 35% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 2.1554784774780273
+          },
+          "calibration_net": 54555.788305694856
+        },
+        {
+          "label": "k=2, lowest 50% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 3.5025694370269775
+          },
+          "calibration_net": 55548.9101510336
+        },
+        {
+          "label": "k=2, lowest 75% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 6.899676442146301
+          },
+          "calibration_net": 57202.35683747689
+        },
+        {
+          "label": "k=2, lowest 100% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 59685.03037259837
+        },
+        {
+          "label": "k=2, 1 view in 2",
+          "config": {
+            "k": 2,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 56214.87198763271
+        },
+        {
+          "label": "k=2, 1 view in 4",
+          "config": {
+            "k": 2,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 54499.50912805835
+        },
+        {
+          "label": "k=2, 1 view in 8",
+          "config": {
+            "k": 2,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 53639.14528240363
+        },
+        {
+          "label": "k=2, 1 view in 16",
+          "config": {
+            "k": 2,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 53203.64411010484
+        },
+        {
+          "label": "k=3, lowest 1% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.05439651012420654
+          },
+          "calibration_net": 52904.27727469981
+        },
+        {
+          "label": "k=3, lowest 2% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.11147403717041016
+          },
+          "calibration_net": 52969.28194388012
+        },
+        {
+          "label": "k=3, lowest 5% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.3021785020828247
+          },
+          "calibration_net": 53325.26362120231
+        },
+        {
+          "label": "k=3, lowest 10% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.5996623039245605
+          },
+          "calibration_net": 53663.00329310656
+        },
+        {
+          "label": "k=3, lowest 20% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 1.1575016379356384
+          },
+          "calibration_net": 54538.43813541631
+        },
+        {
+          "label": "k=3, lowest 35% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 2.1554784774780273
+          },
+          "calibration_net": 55710.88448025386
+        },
+        {
+          "label": "k=3, lowest 50% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 3.5025694370269775
+          },
+          "calibration_net": 57277.372163211905
+        },
+        {
+          "label": "k=3, lowest 75% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 6.899676442146301
+          },
+          "calibration_net": 59920.21102438112
+        },
+        {
+          "label": "k=3, lowest 100% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 64044.590904871024
+        },
+        {
+          "label": "k=3, 1 view in 2",
+          "config": {
+            "k": 3,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 58401.56550329745
+        },
+        {
+          "label": "k=3, 1 view in 4",
+          "config": {
+            "k": 3,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 55589.12446937422
+        },
+        {
+          "label": "k=3, 1 view in 8",
+          "config": {
+            "k": 3,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 54179.99345284402
+        },
+        {
+          "label": "k=3, 1 view in 16",
+          "config": {
+            "k": 3,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 53479.77811206361
+        }
+      ]
+    }
+  },
+  "cap_holdout": {
+    "1337": {
+      "best": 0,
+      "calibration_views": 906,
+      "calibration_top1": 55880.9755351275,
+      "arms": [
+        {
+          "label": "k=2, lowest 1% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.043770790100097656
+          },
+          "calibration_net": 55939.759860588485
+        },
+        {
+          "label": "k=2, lowest 2% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.1352999210357666
+          },
+          "calibration_net": 55971.523436842115
+        },
+        {
+          "label": "k=2, lowest 5% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.3052058219909668
+          },
+          "calibration_net": 56055.663171675296
+        },
+        {
+          "label": "k=2, lowest 10% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.6065630912780762
+          },
+          "calibration_net": 56336.96228134079
+        },
+        {
+          "label": "k=2, lowest 20% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 1.0805079936981201
+          },
+          "calibration_net": 57118.202462459245
+        },
+        {
+          "label": "k=2, lowest 35% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 1.9550498723983765
+          },
+          "calibration_net": 58144.475758079396
+        },
+        {
+          "label": "k=2, lowest 50% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 2.7280025482177734
+          },
+          "calibration_net": 59177.30336318084
+        },
+        {
+          "label": "k=2, lowest 75% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 4.458434224128723
+          },
+          "calibration_net": 60888.545759817884
+        },
+        {
+          "label": "k=2, lowest 100% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 62908.92260521374
+        },
+        {
+          "label": "k=2, 1 view in 2",
+          "config": {
+            "k": 2,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 59449.68372891491
+        },
+        {
+          "label": "k=2, 1 view in 4",
+          "config": {
+            "k": 2,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 57674.61086848635
+        },
+        {
+          "label": "k=2, 1 view in 8",
+          "config": {
+            "k": 2,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 56784.91881069679
+        },
+        {
+          "label": "k=2, 1 view in 16",
+          "config": {
+            "k": 2,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 56331.1943020118
+        },
+        {
+          "label": "k=3, lowest 1% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.043770790100097656
+          },
+          "calibration_net": 55986.96913234866
+        },
+        {
+          "label": "k=3, lowest 2% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.1352999210357666
+          },
+          "calibration_net": 56040.92741088625
+        },
+        {
+          "label": "k=3, lowest 5% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.3052058219909668
+          },
+          "calibration_net": 56182.012841284406
+        },
+        {
+          "label": "k=3, lowest 10% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.6065630912780762
+          },
+          "calibration_net": 56693.750583816574
+        },
+        {
+          "label": "k=3, lowest 20% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 1.0805079936981201
+          },
+          "calibration_net": 58045.42564681929
+        },
+        {
+          "label": "k=3, lowest 35% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 1.9550498723983765
+          },
+          "calibration_net": 59797.59717843812
+        },
+        {
+          "label": "k=3, lowest 50% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 2.7280025482177734
+          },
+          "calibration_net": 61530.2475233428
+        },
+        {
+          "label": "k=3, lowest 75% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 4.458434224128723
+          },
+          "calibration_net": 64316.894561168374
+        },
+        {
+          "label": "k=3, lowest 100% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 67487.62991108115
+        },
+        {
+          "label": "k=3, 1 view in 2",
+          "config": {
+            "k": 3,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 61739.492569029724
+        },
+        {
+          "label": "k=3, 1 view in 4",
+          "config": {
+            "k": 3,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 58819.378203056505
+        },
+        {
+          "label": "k=3, 1 view in 8",
+          "config": {
+            "k": 3,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 57358.9084376752
+        },
+        {
+          "label": "k=3, 1 view in 16",
+          "config": {
+            "k": 3,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 56619.43227289581
+        }
+      ]
+    },
+    "7": {
+      "best": 0,
+      "calibration_views": 906,
+      "calibration_top1": 55651.79247777746,
+      "arms": [
+        {
+          "label": "k=2, lowest 1% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.05119466781616211
+          },
+          "calibration_net": 55709.71279106577
+        },
+        {
+          "label": "k=2, lowest 2% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.10605764389038086
+          },
+          "calibration_net": 55782.192927738164
+        },
+        {
+          "label": "k=2, lowest 5% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.24336421489715576
+          },
+          "calibration_net": 55970.42030485708
+        },
+        {
+          "label": "k=2, lowest 10% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.47258901596069336
+          },
+          "calibration_net": 56417.89779895452
+        },
+        {
+          "label": "k=2, lowest 20% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 1.0904772281646729
+          },
+          "calibration_net": 57210.04482661704
+        },
+        {
+          "label": "k=2, lowest 35% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 1.8338745832443237
+          },
+          "calibration_net": 58064.34350967302
+        },
+        {
+          "label": "k=2, lowest 50% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 2.66929829120636
+          },
+          "calibration_net": 59072.85169482257
+        },
+        {
+          "label": "k=2, lowest 75% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 4.560035705566406
+          },
+          "calibration_net": 60719.149507516006
+        },
+        {
+          "label": "k=2, lowest 100% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 62872.500522052476
+        },
+        {
+          "label": "k=2, 1 view in 2",
+          "config": {
+            "k": 2,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 59264.90422112131
+        },
+        {
+          "label": "k=2, 1 view in 4",
+          "config": {
+            "k": 2,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 57466.29316039143
+        },
+        {
+          "label": "k=2, 1 view in 8",
+          "config": {
+            "k": 2,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 56551.438625109906
+        },
+        {
+          "label": "k=2, 1 view in 16",
+          "config": {
+            "k": 2,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 56105.084314036845
+        },
+        {
+          "label": "k=3, lowest 1% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.05119466781616211
+          },
+          "calibration_net": 55767.766875197296
+        },
+        {
+          "label": "k=3, lowest 2% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.10605764389038086
+          },
+          "calibration_net": 55908.21522410553
+        },
+        {
+          "label": "k=3, lowest 5% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.24336421489715576
+          },
+          "calibration_net": 56251.76114493753
+        },
+        {
+          "label": "k=3, lowest 10% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.47258901596069336
+          },
+          "calibration_net": 57018.906631909726
+        },
+        {
+          "label": "k=3, lowest 20% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 1.0904772281646729
+          },
+          "calibration_net": 58373.12364062937
+        },
+        {
+          "label": "k=3, lowest 35% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 1.8338745832443237
+          },
+          "calibration_net": 59802.43822082094
+        },
+        {
+          "label": "k=3, lowest 50% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 2.66929829120636
+          },
+          "calibration_net": 61444.432942362284
+        },
+        {
+          "label": "k=3, lowest 75% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 4.560035705566406
+          },
+          "calibration_net": 64129.881754947026
+        },
+        {
+          "label": "k=3, lowest 100% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 67487.94470140529
+        },
+        {
+          "label": "k=3, 1 view in 2",
+          "config": {
+            "k": 3,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 61579.77178502978
+        },
+        {
+          "label": "k=3, 1 view in 4",
+          "config": {
+            "k": 3,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 58625.2953754545
+        },
+        {
+          "label": "k=3, 1 view in 8",
+          "config": {
+            "k": 3,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 57133.69403726507
+        },
+        {
+          "label": "k=3, 1 view in 16",
+          "config": {
+            "k": 3,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 56396.365552163545
+        }
+      ]
+    },
+    "42": {
+      "best": 0,
+      "calibration_views": 906,
+      "calibration_top1": 55736.328049593416,
+      "arms": [
+        {
+          "label": "k=2, lowest 1% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.06673812866210938
+          },
+          "calibration_net": 55789.30134055867
+        },
+        {
+          "label": "k=2, lowest 2% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.0923612117767334
+          },
+          "calibration_net": 55854.363812843694
+        },
+        {
+          "label": "k=2, lowest 5% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.21036028861999512
+          },
+          "calibration_net": 56071.157411494525
+        },
+        {
+          "label": "k=2, lowest 10% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.4159831702709198
+          },
+          "calibration_net": 56366.90841258757
+        },
+        {
+          "label": "k=2, lowest 20% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 0.9799774587154388
+          },
+          "calibration_net": 56967.23314172095
+        },
+        {
+          "label": "k=2, lowest 35% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 1.8451459407806396
+          },
+          "calibration_net": 58014.526309989145
+        },
+        {
+          "label": "k=2, lowest 50% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 2.7735144793987274
+          },
+          "calibration_net": 58850.875322407446
+        },
+        {
+          "label": "k=2, lowest 75% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": 4.729364633560181
+          },
+          "calibration_net": 60432.93383238805
+        },
+        {
+          "label": "k=2, lowest 100% margins",
+          "config": {
+            "k": 2,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 62929.74026103209
+        },
+        {
+          "label": "k=2, 1 view in 2",
+          "config": {
+            "k": 2,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 59315.94044632522
+        },
+        {
+          "label": "k=2, 1 view in 4",
+          "config": {
+            "k": 2,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 57534.56802078351
+        },
+        {
+          "label": "k=2, 1 view in 8",
+          "config": {
+            "k": 2,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 56639.324308318806
+        },
+        {
+          "label": "k=2, 1 view in 16",
+          "config": {
+            "k": 2,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 56188.745051582126
+        },
+        {
+          "label": "k=3, lowest 1% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.06673812866210938
+          },
+          "calibration_net": 55822.178824261064
+        },
+        {
+          "label": "k=3, lowest 2% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.0923612117767334
+          },
+          "calibration_net": 55934.51215770176
+        },
+        {
+          "label": "k=3, lowest 5% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.21036028861999512
+          },
+          "calibration_net": 56311.96028254258
+        },
+        {
+          "label": "k=3, lowest 10% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.4159831702709198
+          },
+          "calibration_net": 56813.359186501955
+        },
+        {
+          "label": "k=3, lowest 20% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 0.9799774587154388
+          },
+          "calibration_net": 57812.29848718301
+        },
+        {
+          "label": "k=3, lowest 35% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 1.8451459407806396
+          },
+          "calibration_net": 59526.49673619518
+        },
+        {
+          "label": "k=3, lowest 50% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 2.7735144793987274
+          },
+          "calibration_net": 60958.57003458183
+        },
+        {
+          "label": "k=3, lowest 75% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": 4.729364633560181
+          },
+          "calibration_net": 63565.67932141011
+        },
+        {
+          "label": "k=3, lowest 100% margins",
+          "config": {
+            "k": 3,
+            "every_n": 1,
+            "margin_threshold": null
+          },
+          "calibration_net": 67487.5815667014
+        },
+        {
+          "label": "k=3, 1 view in 2",
+          "config": {
+            "k": 3,
+            "every_n": 2,
+            "margin_threshold": null
+          },
+          "calibration_net": 61594.91242322648
+        },
+        {
+          "label": "k=3, 1 view in 4",
+          "config": {
+            "k": 3,
+            "every_n": 4,
+            "margin_threshold": null
+          },
+          "calibration_net": 58670.88083012872
+        },
+        {
+          "label": "k=3, 1 view in 8",
+          "config": {
+            "k": 3,
+            "every_n": 8,
+            "margin_threshold": null
+          },
+          "calibration_net": 57209.93755554969
+        },
+        {
+          "label": "k=3, 1 view in 16",
+          "config": {
+            "k": 3,
+            "every_n": 16,
+            "margin_threshold": null
+          },
+          "calibration_net": 56473.76955664947
+        }
+      ]
+    }
+  }
+}

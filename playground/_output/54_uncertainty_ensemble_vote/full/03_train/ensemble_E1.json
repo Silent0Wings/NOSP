@@ -1,0 +1,8 @@
+{
+  "ensemble": "E1",
+  "member_sha256": {
+    "1337": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+    "7": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+    "42": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a"
+  }
+}

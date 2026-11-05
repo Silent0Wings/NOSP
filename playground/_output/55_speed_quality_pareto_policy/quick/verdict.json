@@ -1,0 +1,213 @@
+{
+  "idea": "55_speed_quality_pareto_policy",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every budget: pooled policy time / pooled time of the best single structure within that budget on the held-out views <= 0.985",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "poses": 180,
+    "train_views_interleaved": 144.0,
+    "heldout_views_interleaved": 36.0,
+    "train_views_cap_holdout": 162.0,
+    "heldout_views_cap_holdout": 18.0,
+    "entrants": 7.0,
+    "trace_only_vs_sah_interleaved_seed1337": 0.95525,
+    "trace_only_vs_sah_interleaved_seed7": 1.0,
+    "trace_only_vs_sah_cap_holdout_seed1337": 1.07665,
+    "trace_only_vs_sah_cap_holdout_seed7": 1.0,
+    "view_dependence_index": 0.5944,
+    "timing_valid": 1.0,
+    "ms_per_composite_unit_gate": 1.6356e-05,
+    "build_ms_bruteforce": 0.0152,
+    "ms_per_composite_unit_bruteforce": 1.4828e-05,
+    "build_ms_bvh-index": 2.2943,
+    "ms_per_composite_unit_bvh-index": 1.6541e-05,
+    "build_ms_tinybvh": 2.415,
+    "ms_per_composite_unit_tinybvh": 1.7013e-05,
+    "build_ms_flatbvh-sah": 1.8054,
+    "ms_per_composite_unit_flatbvh-sah": 1.6356e-05,
+    "build_ms_uniform-grid": 0.4748,
+    "ms_per_composite_unit_uniform-grid": 2.5023e-05,
+    "build_ms_rtree": 16.8505,
+    "ms_per_composite_unit_rtree": 1.535e-05,
+    "build_ms_pca-oriented": 1.5494,
+    "ms_per_composite_unit_pca-oriented": 1.5846e-05,
+    "one_point_share_residency1": 0.0556,
+    "one_point_share_without_bruteforce_residency1": 0.4444,
+    "one_point_share_residency200": 0.0556,
+    "one_point_share_without_bruteforce_residency200": 0.4444,
+    "one_point_share_residency3600": 0.0556,
+    "one_point_share_without_bruteforce_residency3600": 0.4444,
+    "ratio_vs_best_single_budget_0.1x": 1.0692,
+    "ratio_own_factors_budget_0.1x": 1.10862,
+    "scored_cells_budget_0.1x": 8.0,
+    "unscored_cells_budget_0.1x": 4.0,
+    "ratio_vs_best_single_budget_1x": 1.09209,
+    "ratio_own_factors_budget_1x": 1.10862,
+    "scored_cells_budget_1x": 8.0,
+    "unscored_cells_budget_1x": 4.0,
+    "ratio_vs_best_single_budget_10x": 1.09209,
+    "ratio_own_factors_budget_10x": 1.10862,
+    "scored_cells_budget_10x": 12.0,
+    "unscored_cells_budget_10x": 0.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "10_summary/gate_summary.md",
+  "detail": "every budget must satisfy ratio_vs_best_single <= 0.985: 0/3 pass; policy / SAH (flatbvh-sah; reported, not gated): budget 0.1x trace: time 0.8634-1.0692, trace 0.9548-1.0767; budget 1x trace: time 0.8634-1.0692, trace 0.9548-1.0767; budget 10x trace: time 0.2850-1.0692, trace 0.9548-1.0767; gate reading (implementer's, the plan leaves it open): a budget's row is its worst scored residency x split x seed cell, and a cell where fewer than two structures fit is reported, not scored; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-04T22:06:50+00:00",
+  "provenance": {
+    "flow_sha256": "2a0e6592d1fe3f631b257da615fb862adcf8ea9f8f3d92659bab78546e9a9a2f",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "poses"
+      },
+      {
+        "path": "build/bin/nosp_structsel.exe",
+        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "stage": "select"
+      },
+      {
+        "path": "build/bin/spp_build_timer.exe",
+        "sha256": "efff3982d9090c4d72530313f171c09ffb060ab0cebb17e2935a94850c29a472",
+        "stage": "timing"
+      }
+    ],
+    "stages": [
+      {
+        "name": "poses",
+        "status": "resumed",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T21:24:43+00:00"
+      },
+      {
+        "name": "select",
+        "status": "resumed",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T21:24:48+00:00"
+      },
+      {
+        "name": "prepare",
+        "status": "resumed",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T21:24:48+00:00"
+      },
+      {
+        "name": "train",
+        "status": "resumed",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T21:24:50+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "resumed",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T21:24:50+00:00"
+      },
+      {
+        "name": "cost_report",
+        "status": "resumed",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T21:24:50+00:00"
+      },
+      {
+        "name": "timing",
+        "status": "ran",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T22:06:49+00:00"
+      },
+      {
+        "name": "precheck",
+        "status": "ran",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T22:06:49+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T22:06:50+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+        "finished_utc": "2026-11-04T22:06:50+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "budget",
+      "criteria": [
+        {
+          "metric": "ratio_vs_best_single",
+          "op": "<=",
+          "threshold": 0.985
+        }
+      ],
+      "quantifier_phrase": "for every budget:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the single structure that fits each budget with the lowest measured time on the same held-out views",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "a budget's row is its worst ratio over residency x split x seed, each pooled over that cell's held-out views; a cell where fewer than two structures fit is not scored; thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every budget: ratio_vs_best_single <= 0.985"
+    },
+    "units": {
+      "views": 30,
+      "seeds": 2
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\interleaved_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\interleaved\\seed1337\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 36,
+        "model_sha256": "fa9925384800158d7aac5e7a9b12f5648464ad17a35e08cba5475bb2104b09f3",
+        "train_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21",
+        "eval_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\interleaved_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\interleaved\\seed7\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 36,
+        "model_sha256": "b323f986c9c5f45bd2851eeb3f3c4ffcdc93438f366e79e1a34520b3500a7f91",
+        "train_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21",
+        "eval_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\cap_holdout_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\cap_holdout\\seed1337\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 18,
+        "model_sha256": "8fe029d094a41f9194003c2a39b191e3f639f06855078fab6ecc259c667c6e10",
+        "train_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21",
+        "eval_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\cap_holdout_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\cap_holdout\\seed7\\trace_model.onnx",
+        "mode": "structure_trace_cost",
+        "rows": 18,
+        "model_sha256": "779cb0635ca1dbbb08f7f334fbe0a452835a4a505352af83f9689b817e9648a6",
+        "train_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21",
+        "eval_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21"
+      }
+    ]
+  }
+}

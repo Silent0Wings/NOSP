@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, no full run yet (2026-11-04).** `run_all.bat` runs the whole flow. Quick runs prove the wiring and are never a result.
 
 ## Idea
 
@@ -38,6 +38,23 @@ Trains a small network to predict the measured traversal cost of a view and a ca
 - **Backlog:** `cost-model-distillation` and `cost-model-distillation-run` in `.ignore/todo/todo.md` §S
 - **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
 
+## Arms
+
+Per seed x split, all scored by `nosp_pred_eval` root mode on the same held-out views and rays, with Ct = 1.0 and Ci = 1.2.
+
+| Arm | Choice on a held-out view | Role |
+|---|---|---|
+| surrogate | the cell it ranks cheapest, of those measured on a training view | **the gate's arm** |
+| classifier | its largest logit | the plan's control, reported |
+| constant | the best constant cell on the training views | the gate's eta 0 |
+| oracle | the view's measured cheapest cell | the gate's eta 1 |
+
+`eta_pooled = (sum C_constant - sum C_surrogate) / (sum C_constant - sum C_oracle)`
+
+**Stages:** dataset, prepare, train, picks, score, parity against a loop over all triangles, cost report, timing, summary.
+
+`scripts/rank_candidates.py` keeps the surrogate's output to itself: `pick()` returns a candidate id. A lint-style test checks that `run_flow.py` hands a scorer only to `pick()` and `pick_direct()`.
+
 ## Read this first
 
 These points came from checking the proposal against the repository on 2026-11-02:
@@ -46,14 +63,39 @@ These points came from checking the proposal against the repository on 2026-11-0
 - **Rule 9 limits how it can be used.** Surrogate output standing in for a measurement is forbidden, so every reported number is a real trace of the surrogate's pick.
 - Using it inside ideas 09 or 14 is left to those ideas' follow-ups, since other ideas stay unchanged.
 
+Added when the flow was built:
+
+- **The plan's scoring tool does not measure.** It names `nosp_eval` to re-measure a pick, but `nosp_eval` looks the cell up in the dataset (`HeadroomEvaluator::LookupCandidateCost`). This flow uses `nosp_pred_eval`, which rebuilds and traces. As a check, the oracle's trace must reproduce the dataset's best cost, or the flow ends ERROR.
+- **On this dataset, SAH sits near eta 0.** By the dataset's labels (a lookup, not a result of this idea), the best constant cell is axis 1, t = 0.44, at 1.0003 of SAH on the interleaved held-out views and 0.9996 on the cap. The oracle is at 0.9855 and 0.9865. So the room the gate measures is under 1.5 % of cost, and an eta of 0.5 should mean beating SAH, by well under 1 %. The gate does not check that, so the report and the verdict state each arm's cost against SAH.
+- **The speedup says nothing about ranking quality.** It compares a small network's forward pass with building and tracing a tree, so expect the eta to be the criterion that decides this gate.
+
+**Choices the plan leaves open, made here and recorded in `configs/surrogate.json`, for the owner to check before the full run:**
+
+- **Candidates:** the 153 axis cells of the `.nospds` cost vector, not the `.nospstruct` entrants. The sidecar's few structures don't need a scorer.
+- **Which cells the surrogate ranks:** those measured on a training view (121 of 153 on the bunny). The other 32 never reach its loss, so its ranking of them would be its starting weights.
+- **Target and losses:** log(cost / the view's cheapest measured cost), least squares. The classifier uses cross-entropy on the measured winner.
+- **Same size:** 8401 and 8353 parameters. The classifier's width gives the closest count.
+- **Best constant:** the repository's definition (`HeadroomAudit`): the lowest mean cost / SAH among the cells finite on every view, here the training views.
+- **Training:** 60 epochs, learning rate 0.001 and 32 views per batch, from idea 46. Both models see the same views in the same order for a seed. No validation view is read.
+- **Dataset:** idea 01's 1000 directions x 6 shells, 64 rays.
+- **Parity:** idea 38's all-triangles check on the picked planes (`BruteForceIndex` has no ray API).
+
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed x split: pooled eta of the surrogate's measured picks on the held-out views >= 0.5, and surrogate scoring is at least 100 times faster per candidate than build-and-trace
 
 - **GateSpec:** every seed x split, min 6 units, `eta_pooled >= 0.5` and `speedup >= 100`, baseline: best constant (eta 0) and per-view oracle (eta 1); direct classifier reported.
 - **Pre-check:** None.
+
+The spec marks its baseline as nested, because the constant cell is one of the surrogate's choices, so the integrity check `verdict-is-not-trivial` will say REVIEW on a decided full run. `no-fake-data` also says REVIEW: `dataset_preprocessor.py` carries one grandfathered hit, as for every idea that imports it.
+
+## Timing
+
+**The speedup needs a quiet machine.** The `timing` stage runs `tools/bench/preflight.py`'s checks itself right before it measures, and samples foreign load after every seed x split. If a check FAILs, or load appears, the flow ends **INCOMPLETE (exit 3)**, keeps no number and decides nothing, because an unmeasured criterion must not become a FAIL. Costs up to that point are in `07_cost_report/cost_report.md`. The next run resumes there, so it repeats only the timing and the summary. A refused quick run drives the timing code once on one view, to prove the wiring, and drops what it read.
+
+Both sides run on one thread. Build and trace per candidate is the time of two `nosp_pred_eval` runs, with planes and without, subtracted and divided by the views, so the tool's load time and SAH work cancel. The surrogate's side is one view's `pick()`, divided by the candidates it ranks.
 
 ## Depends on
 
@@ -62,9 +104,21 @@ Proposed. Thresholds are the agent's and await owner confirmation. Declared here
 ## Run
 
 ```bat
-playground\51_cost_model_distillation\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+rem The recorded run: stops before launching if the preflight fails, and marks the run if load appears during it.
+set NOSP_MEASURED_ENFORCE=1
+playground\run_measured.bat 51_cost_model_distillation
+
+playground\51_cost_model_distillation\run_all.bat --quick    rem wiring only, never a result
+```
+
+With `NOSP_MEASURED_ENFORCE=1`, exit 4 can mean the wrapper's preflight FAIL as well as the gate's: `hardware_run.PREFLIGHT_FAILED` next to `verdict.json` tells them apart. Exit 6 means load during the run (`hardware_run.LOAD_INVALID`).
+
+## Tests
+
+```bat
+tools\training\.venv\Scripts\python.exe -m pytest playground\51_cost_model_distillation\tests
 ```
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

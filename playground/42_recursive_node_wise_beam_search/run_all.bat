@@ -1,6 +1,10 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 42 - recursive_node_wise_beam_search. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 42 - recursive node-wise beam search (idea 09's model, top-k splits per node, the best whole tree).
+rem   run_all.bat               full run (240 views, 3 seeds, k = 3 at depth 2: up to 27 traced trees per view)
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
+rem Needs x38_family_tree.exe in the build's bin folder (cmake --build build --target x38_family_tree).
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

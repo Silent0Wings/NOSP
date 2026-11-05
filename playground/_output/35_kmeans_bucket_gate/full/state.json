@@ -1,0 +1,16 @@
+{
+  "fingerprint": "3cff61363a148873",
+  "stages": {
+    "build_check": {
+      "outputs": {
+        "fit_exe": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\kbg_fit.exe",
+        "bench_exe": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\kbg_bench.exe"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+      "finished_utc": "2026-11-04T15:13:53+00:00",
+      "binaries": []
+    }
+  }
+}

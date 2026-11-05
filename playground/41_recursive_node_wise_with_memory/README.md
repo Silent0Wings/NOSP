@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: built 2026-11-04, no full run.** The flow, the `x41_memory_tree` tool and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate (`recursive-node-wise-with-memory-run`).
 
 ## Idea
 
@@ -46,9 +46,50 @@ These points came from checking the proposal against the repository on 2026-11-0
 - **The true residual error is not available at inference.** Measuring it means tracing rays per node. This plan uses a residual computed from geometry, and reports the measured-residual arm only as an upper bound.
 - **Headroom is small.** Model / label-tree cost is already 0.964-1.002 at depth 2, so the threshold here is 1 %, and depth 3 is required to give memory more than one level to act on.
 
+## Plan corrections found while building
+
+- **Depth 3 fits the existing tools.** Idea 39 found that `nosp_pred_eval`, `x38_family_tree` and the labeler stop at heap nodes 0..6. A depth-3 tree is exactly that table (7 splits, 15 nodes), so this idea scores with `nosp_pred_eval` and checks rays with `x38_family_tree parity`, unchanged.
+- **The plan said Python only, and that cannot work.** Training on predicted parents needs the labeler's answer on a node a predicted parent produced, and M3 needs rays traced on such a node. `nosp_hier_datagen`, `x38_family_tree label` and `x39_adaptive_tree label` all label greedy trees from the root, so none of them can supply either. `cpp/` holds `x41_memory_tree walk`, one block in the root `CMakeLists.txt` adds it. It links `x38_core` and `x39_core` and edits nothing there: the features are `x38::WalkTree`'s, the labels `x39::LabelDeepAxisTree`'s at one level, and every node's triangle and ray counts are checked against the walk.
+- **`nosp_recursive_eval --levels` cannot score M1, M2 or M3.** It runs the frozen 12-lane graph. Scoring the arms through it would have needed an engine change.
+- **`geometric_residual`'s `left_tris` and `right_tris` are the children's node records,** not triangle lists: the counts and boxes it reads are in the walk's records, the same ones the model reads.
+- **One more script holds the tool wrapper:** `scripts/memory_tool.py`.
+
+## Choices this build made
+
+The plan does not pin these, and each could shape the result. They are stated so the owner can overrule them before the full run.
+
+| Choice | Value | Why |
+|---|---|---|
+| Target of a node under a predicted parent | the labeler's answer on the node the tree actually reached | The label tree's node at the same heap index holds other triangles once a parent differs. Trained on that target, a child could not learn to compensate, which is the whole idea, and a FAIL would say nothing about memory. |
+| Sampling schedule | 4 rounds, predicted-parent rate 0, 0.33, 0.67, 1 (`configs/arms.json`), per node | The plan names scheduled sampling only. It starts on the label tree and ends on what inference sees. A round costs one tool walk per level, so the rate changes per round, not per epoch. |
+| Epochs and data | the control's 60 epochs split evenly, 15 per round; each round trains on its trees and all earlier rounds' | Keeps idea 09's total, and keeps the earlier rounds' labelled trees in the loss. |
+| M0 trained the same way | yes, same schedule and seeds | The plan says M0 is retrained as the control. If only memory arms got the schedule, the gate would measure the schedule. |
+| Arms | cumulative: M1 adds the parent prediction, M2 the geometric residual, M3 the measured residual | The plan's list, read as the README's "arms add one input at a time". M2's gate text names both inputs. |
+| Parent prediction lanes | axis one-hot, t, has-a-parent (5) | The applied split, so label or model, whichever the node's parent used. A root's lanes are zero. |
+| Geometric residual lanes | count imbalance signed toward the reading child, SAH proxy `(A_l n_l + A_r n_r) / (A_p n_p)` (2) | The plan's "count imbalance, SAH-proxy". Areas come from feature lanes 3-5. |
+| Measured residual | `applied cost / labeler's split cost - 1` on the parent's triangles and rays, one forced plane and SAH below (1) | The plan says only "measured residual". This is the applied split's regret, traced. The reference is SAH's cost where the labeler would not split. |
+| Pre-check quantifier | M3 / M0 <= 0.99 on every seed, run before M1 and M2 are trained | The plan says "does not reach 0.99" without a quantifier, so it reads the gate's. |
+
+M3 is an upper bound by argument, as the plan says: it holds M2's inputs and one more. Two trained models can still land in either order, so a run where M2 beats M3 would be noise worth reporting.
+
+## How it works
+
+| Stage | What it does |
+|---|---|
+| `dataset` | shared fixed-radius dataset: the poses, the rays and the SAH cost |
+| `labels` | label trees one level at a time through `x41_memory_tree`, checked plane for plane against `nosp_hier_datagen` |
+| `train_bound` | per seed: the control M0 and the upper bound M3, under the schedule |
+| `score_bound` | autoregressive rollout of their deployed ONNX graphs on the held-out views; `nosp_pred_eval` tree mode |
+| `precheck` | M3 / M0 must reach 0.99 on every seed, or the flow ends FAIL. A `--quick` run reports it and continues |
+| `train_other`, `score_other` | the same for M1 and M2 |
+| `parity` | every arm's built trees against an all-triangles loop on a ray sample (`x38_family_tree parity`); a mismatch is ERROR |
+| `summary` | the one deciding stage, through `GATE_SPEC.evaluate` and `ctx.decide_gate` |
+
+Each arm is idea 09's `RecursiveNodeModel` with its lanes after the camera's, so its graph is idea 09's frozen graph with `camera_features` wider, and M0's is that graph. `residual_features.memory_lanes` builds the lanes for training and inference alike. Views, rays, epochs and held-out views are the control's (idea 09): 240, 64, 60, 60.
+
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/arms.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled M2 (parent prediction + geometric residual) cost / pooled M0 (hidden state only) cost at depth 3 on the held-out views <= 0.99
 
@@ -57,14 +98,18 @@ Proposed. Thresholds are the agent's and await owner confirmation. Declared here
 
 ## Depends on
 
-- Re-run idea 09 to confirm the base.
+- Re-run idea 09 to confirm the base: done 2026-11-02 (PASS, flagged for review at 240 views). The flow retrains its own control, so it does not read idea 09's outputs.
 
 ## Run
 
 ```bat
-playground\41_recursive_node_wise_with_memory\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target x41_memory_tree
+playground\41_recursive_node_wise_with_memory\run_all.bat --quick    rem wiring only, never a result
+playground\41_recursive_node_wise_with_memory\run_all.bat
 ```
+
+Tests: `ctest --test-dir build -L x41` runs the C++ suite and `tests/` (pytest).
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

@@ -1,0 +1,15 @@
+{
+  "arm": "regret",
+  "seed": 7,
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\quick\\04_train\\interleaved\\seed7\\regret\\selector.onnx",
+  "train_views": 144,
+  "epochs": 2,
+  "first_train_loss": 0.17314062847031486,
+  "final_train_loss": 0.1590080956617991,
+  "entrants": [
+    "flatbvh-sah",
+    "uniform-grid",
+    "tinybvh",
+    "bvh-index"
+  ]
+}

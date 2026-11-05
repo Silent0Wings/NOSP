@@ -1,6 +1,13 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 55 - speed_quality_pareto_policy. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 55 - speed quality pareto policy (a per-view build-versus-trace front, picked from by a runtime build budget).
+rem   run_all.bat               full run (1000 directions x 6 shells, 3 seeds x 2 splits, 3 budgets x 3 residencies)
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
+rem Needs spp_build_timer.exe in the build's bin folder (cmake --build build --target spp_build_timer).
+rem The timing needs a quiet machine: on one the hardware preflight refuses, the flow ends INCOMPLETE (exit 3) at its
+rem timing stage, and a later run resumes from there. Recorded timing, with its load sampled:
+rem   set NOSP_MEASURED_ENFORCE=1 and playground\run_measured.bat 55_speed_quality_pareto_policy --from timing
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

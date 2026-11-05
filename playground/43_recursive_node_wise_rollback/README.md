@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: built 2026-11-04, no full run.** The flow and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate (`recursive-node-wise-rollback-run`).
 
 ## Idea
 
@@ -45,25 +45,78 @@ These points came from checking the proposal against the repository on 2026-11-0
 - **Rollback may almost never fire.** Depth-2 / depth-1 cost is 0.593 and improved 180 of 180 held-out views, so splits at shallow depth nearly always pay. The pre-check measures this before anything is trained, and depth 3 is included because that is where it is most likely to fire.
 - **"Child cost versus parent cost" must be a whole-view measure.** Idea 09's contract forbids summing per-node costs, so each test retraces the view with that subtree collapsed.
 
+## Plan corrections found while building
+
+- **A rollback cannot keep the parent as a leaf. For the owner to decide.** The proposal and the plan say a discarded split leaves the parent as a leaf. `nosp_pred_eval` tree mode, `x38_family_tree` and `x39_adaptive_tree` all build SAH below the rows they are given, so here a collapse drops the node's predicted plane and everything predicted below it, and SAH builds that subtree. The test is therefore "the predicted subtree against SAH on the same triangles", not "split against no split". The plan's scorer and its "Python only" point this way, and idea 39 made the same call for its stop head, so this build keeps them. A true leaf would need a new tool around `RecursiveTreeCost`, and is not measured here. Stated plainly: this idea answers a different question from the literal proposal.
+- **The premise's number is from another measure.** "Rollback may almost never fire" rests on depth-2 / depth-1 = 0.593 from `nosp_recursive_eval`, where a tree's leaves hold their triangles. It does not bound how often a predicted subtree loses to SAH, so that expectation carries no weight here. The pre-check measures it.
+- **"Before anything is trained" means before the head.** The pre-check needs a tree to collapse, so idea 09's model trains first, and the head trains only if the pre-check passes.
+- **The ratio is not idea 09's ratio.** Both arms use `nosp_pred_eval` (SAH below the levels), so the gate is fair, but its numbers do not compare with idea 09's 0.94-0.98.
+- **`rollback_oracle(view, tree)` is `rollback_oracle(tree, cost_of)`.** The geometry lives in the tool, and one `x39_adaptive_tree collapse` run traces all 26 rooted masks of a view, so the oracle reads a table.
+- **`BruteForceIndex` has no ray API** (idea 39 found this). The ray check compares each built tree with a loop over all triangles.
+
+No C++ was needed, as the plan said: `x38_family_tree features` walks a tree, `x38_family_tree parity` checks rays, `x39_adaptive_tree collapse` traces masks and `nosp_pred_eval` scores.
+
+## Choices this build made
+
+The plan does not pin these, and each could shape the result. They are stated so the owner can overrule them before the full run.
+
+| Choice | Value | Why |
+|---|---|---|
+| Firing rate | collapses the oracle kept / internal nodes tested, pooled per seed | The plan says "% of internal nodes". Every split of the tree is tested once, deepest first. A kept collapse still counts if an ancestor's collapse later removes it. |
+| What "falls" means | strictly lower traced cost; a tie keeps the split | The plan's rule, with no margin added. A tiny fall counts as firing, which is why the gain is checked as well. |
+| Pre-check quantifier | every seed must clear both numbers | The plan names none, so it reads the gate's. Idea 41 did the same. |
+| The head's target | a node's target is its own deepest-first test | Every node then has a decision, including one an ancestor later removed. |
+| Head | one hidden layer of 64 with SiLU, on `[h, g_local, v_cam]` | The plan gives the inputs only. It matches the step's width and activation. The plane the node applied is not an input, as in the plan; it is a function of `h`. |
+| Head loss and threshold | plain BCE; fires at P >= 0.5 | The plan names neither. No class weight, so the head estimates the probability. If firing is rare it may never reach 0.5, and the report's "head fired" column shows that. Weighting would make it fire more, and a wrong collapse costs real rays, so it is left to the owner. |
+| Head training | 500 full-batch Adam steps at 1e-3 (20 in quick) | Idea 09's optimizer and rate. Its 60 steps are not enough for a new head from scratch, by judgment: no convergence was measured on real labels, since that needs a full run. The report gives the final loss. |
+| `h` | the base graph's own last hidden state, exposed as a fourth output | The trainer writes no checkpoint and the graph has no such output. A test checks the three contract outputs do not change and that `h` equals the torch model's. |
+| Head firing on several nodes | the union: any node at or above threshold collapses its subtree | A node's inputs depend on its ancestors only, so all decisions can be made while the tree is built. |
+| `baseline_nested` | true | Not in the plan's spec line. The head may fire nowhere, so the baseline is one of its choices. It adds a REVIEW flag to a full verdict and changes nothing else. |
+
+The head trains on the views the base model trained on, and its trees there may be cleaner than on held-out views. `verdict.json` holds the oracle's firing on both sets, so a gap is visible.
+
+## How it works
+
+| Stage | What it does |
+|---|---|
+| `dataset` | shared fixed-radius dataset: the poses, the rays and the SAH cost |
+| `labels` | idea 09's depth-3 label trees, on the dataset's poses |
+| `train` | idea 09's recipe per seed, on the training views |
+| `rollouts` | autoregressive depth-3 tree of the deployed graph, on training and held-out views |
+| `precheck` | traces every rooted collapse of each training tree; firing rate and oracle gain per seed; below 5 % or 1 % the flow ends FAIL "nothing to learn". A `--quick` run reports them and continues |
+| `train_heads` | the rollback head per seed on the oracle's decisions, exported to ONNX |
+| `score_arms` | no-rollback, oracle and learned trees on the held-out views by `nosp_pred_eval` tree mode; each cost must equal the same tree's traced table entry |
+| `parity` | every arm's built trees against an all-triangles loop on a ray sample, and every walked tree's leaves against its root's triangles; a mismatch is ERROR |
+| `summary` | the one deciding stage, through `GATE_SPEC.evaluate` and `ctx.decide_gate` |
+
+Views, rays, epochs and held-out views are the control's (idea 09): 240, 64, 60, 60. The oracle is offline: it traces up to 26 trees per view on the rays it is scored on, so it cannot lose and only indicates what the learned arm could gain.
+
+**A related result.** Idea 42's full run (2026-11-04, FAIL) picked the best of 27 trees by measured cost and reached 0.985-0.991 against the greedy tree, on a different search space: other axes at depth 2. It does not predict this idea's oracle, but it is a recent sign that measured selection over idea 09's trees has little headroom, and the learned arm here has to clear 0.99 without tracing. The gate stays as declared.
+
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/rollback.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views <= 0.99
 
-- **GateSpec:** every seed, min 3 units, `ratio_vs_no_rollback <= 0.99`, baseline: the same model's tree with no rollback.
+- **GateSpec:** every seed, min 3 units, `ratio_vs_no_rollback <= 0.99`, baseline: the same model's tree with no rollback, declared `baseline_nested` (see above).
 - **Pre-check:** Firing rate >= 5 % of internal nodes and oracle gain >= 1 % on training views.
 
 ## Depends on
 
-- Re-run idea 09 to confirm the base.
+- Re-run idea 09 to confirm the base: done 2026-11-02 (PASS, flagged for review at 240 views). The flow retrains its own control, so it does not read idea 09's outputs.
+- `x38_family_tree` and `x39_adaptive_tree` from ideas 38 and 39, called as they are.
 
 ## Run
 
 ```bat
-playground\43_recursive_node_wise_rollback\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target x39_adaptive_tree
+playground\43_recursive_node_wise_rollback\run_all.bat --quick    rem wiring only, never a result
+playground\43_recursive_node_wise_rollback\run_all.bat
 ```
+
+Tests: `tools\training\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider playground\43_recursive_node_wise_rollback\tests`. The plan keeps this Python only, so there is no CTest target.
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

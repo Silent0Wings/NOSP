@@ -14,7 +14,12 @@
 //   R           : reset camera to the default pose
 //   ESC         : quit (clean teardown: unload model, then CloseWindow)
 //
-// Usage: nosp_viewpoint_radar_demo [--smoke <frames>]
+// The orange ring on the radar is the held-out cap boundary (cap_holdout's y > 0.7);
+// inside it the camera is extrapolating and an EXTRAPOLATING badge shows.
+//
+// Usage: nosp_viewpoint_radar_demo [--smoke <frames>] [--smoke-shot PNG] [--pitch RAD]
+//   --smoke-shot PNG  with --smoke, write the last frame.
+//   --pitch RAD       start at this orbit pitch instead of the default.
 //   --smoke N  run N frames headless-ish, then take the clean-exit path and
 //              print "SMOKE OK" to stdout.
 
@@ -25,6 +30,7 @@
 #include <cstring>
 #include <vector>
 
+#include "nosp/render/GizmoOverlays.hpp"
 #include "nosp/render/ViewpointRadar.hpp"
 #include "nosp/render/example/SceneDraw.hpp"
 #include "raylib.h"
@@ -233,10 +239,18 @@ void DrawOutOfBoundsBadge(float distance, float timeSec) {
 
 int main(int argc, char** argv) {
     int smokeFrames = -1;
+    const char* smokeShotPath = nullptr;
+    bool hasPitch = false;
+    float startPitch = 0.0f;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--smoke") == 0 && i + 1 < argc) {
             const long v = std::strtol(argv[++i], nullptr, 10);
             smokeFrames = (v > 0) ? static_cast<int>(v) : 1;
+        } else if (std::strcmp(argv[i], "--smoke-shot") == 0 && i + 1 < argc) {
+            smokeShotPath = argv[++i];
+        } else if (std::strcmp(argv[i], "--pitch") == 0 && i + 1 < argc) {
+            startPitch = std::strtof(argv[++i], nullptr);
+            hasPitch = true;
         }
     }
 
@@ -259,8 +273,10 @@ int main(int argc, char** argv) {
     cam.projection = CAMERA_PERSPECTIVE;
 
     OrbitState orbit = MakeDefaultOrbit();
+    if (hasPitch) orbit.pitchRad = startPitch;
     ApplyOrbitCamera(orbit, cam);
 
+    bool extrapolating = false;
     bool paused = false;
     bool showHud = true;
     bool showGizmos = true;
@@ -301,6 +317,7 @@ int main(int argc, char** argv) {
             ApplyOrbitCamera(orbit, cam);
 
             radar.UpdateCamera(cam, cam.target);
+            extrapolating = nosp::render::IsInHeldOutCap(cam.position, cam.target, nosp::render::kHeldOutCapY);
 
             // ---- 3D pass ----
             BeginDrawing();
@@ -320,6 +337,14 @@ int main(int argc, char** argv) {
             if (showHud) {
                 DrawTopBar(paused, layer);
                 radar.Draw();
+                nosp::render::DrawHeldOutCapBoundary(radarCfg.centerX, radarCfg.centerY, radarCfg.radius,
+                                                     nosp::render::kHeldOutCapY, Color{ 255, 150, 40, 230 });
+                if (extrapolating) {
+                    const int bx = static_cast<int>(radarCfg.centerX - 55.0f);
+                    const int by = static_cast<int>(radarCfg.centerY - radarCfg.radius - 24.0f);
+                    DrawRectangle(bx, by, 110, 18, Color{ 255, 150, 40, 240 });
+                    DrawText("EXTRAPOLATING", bx + 8, by + 4, 10, BLACK);
+                }
                 DrawTelemetryCard(radar, paused);
                 DrawHelpCard();
                 if (radar.IsOutOfBounds()) {
@@ -334,9 +359,12 @@ int main(int argc, char** argv) {
     }
 
     // ---- Clean teardown (same path for ESC and --smoke) ----
+    if (smokeFrames > 0 && smokeShotPath != nullptr) TakeScreenshot(smokeShotPath);
     CloseWindow();
 
     if (smokeFrames > 0) {
+        std::printf("RADAR cap_radius=%.4f extrapolating=%d\n",
+                    nosp::render::LambertRadiusOfLatitude(nosp::render::kHeldOutCapY), extrapolating ? 1 : 0);
         std::printf("SMOKE OK\n");
         std::fflush(stdout);
     }

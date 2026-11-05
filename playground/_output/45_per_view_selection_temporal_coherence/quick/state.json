@@ -1,0 +1,262 @@
+{
+  "fingerprint": "60d111838774baba",
+  "stages": {
+    "paths": {
+      "outputs": {
+        "nominal_poses": {
+          "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\01_paths\\nominal_great_circle.csv",
+          "front_arc": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\01_paths\\nominal_front_arc.csv",
+          "revisit": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\01_paths\\nominal_revisit.csv"
+        },
+        "heldout_poses": {
+          "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\01_paths\\heldout_great_circle.csv",
+          "front_arc": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\01_paths\\heldout_front_arc.csv",
+          "revisit": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\01_paths\\heldout_revisit.csv"
+        },
+        "heldout_offsets": {
+          "great_circle": [
+            0,
+            43,
+            86
+          ],
+          "front_arc": [
+            0,
+            43,
+            86
+          ],
+          "revisit": [
+            0,
+            92,
+            181
+          ]
+        },
+        "mesh_radius": 0.12468807998582954,
+        "heldout_seeds": [
+          20000,
+          20001
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "heldout_frames_great_circle": 86,
+        "heldout_frames_front_arc": 86,
+        "heldout_frames_revisit": 181
+      },
+      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+      "finished_utc": "2026-11-04T17:58:57+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_swap_scheduler.exe",
+          "sha256": "87b719e7e46a65c1f79faa675b373df28a7f0fc5f131c03659914312631e439a",
+          "stage": "paths"
+        }
+      ]
+    },
+    "orbit_poses": {
+      "outputs": {
+        "orbit_poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\02_orbit_poses\\poses.csv"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "orbit_poses": 180
+      },
+      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+      "finished_utc": "2026-11-04T17:58:57+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "orbit_poses"
+        }
+      ]
+    },
+    "orbit_select": {
+      "outputs": {
+        "orbit_sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\03_orbit_select\\structures.nospstruct"
+      },
+      "seconds": 0.8,
+      "metrics": {
+        "orbit_view_dependence_index": 0.5389,
+        "orbit_oracle_gain_pct": 4.566
+      },
+      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+      "finished_utc": "2026-11-04T17:58:58+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+          "stage": "orbit_select"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\04_train\\seed1337\\selector.onnx",
+          "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\04_train\\seed7\\selector.onnx"
+        }
+      },
+      "seconds": 1.3,
+      "metrics": {},
+      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+      "finished_utc": "2026-11-04T17:58:59+00:00",
+      "binaries": []
+    },
+    "path_select": {
+      "outputs": {
+        "path_sidecars": {
+          "nominal": {
+            "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\05_path_select\\nominal\\great_circle\\structures.nospstruct",
+            "front_arc": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\05_path_select\\nominal\\front_arc\\structures.nospstruct",
+            "revisit": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\05_path_select\\nominal\\revisit\\structures.nospstruct"
+          },
+          "heldout": {
+            "great_circle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\05_path_select\\heldout\\great_circle\\structures.nospstruct",
+            "front_arc": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\05_path_select\\heldout\\front_arc\\structures.nospstruct",
+            "revisit": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\05_path_select\\heldout\\revisit\\structures.nospstruct"
+          }
+        }
+      },
+      "seconds": 2.4,
+      "metrics": {},
+      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+      "finished_utc": "2026-11-04T17:59:02+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+          "stage": "path_select"
+        }
+      ]
+    },
+    "tune": {
+      "outputs": {
+        "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\06_tune\\thresholds.json"
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+      "finished_utc": "2026-11-04T17:59:02+00:00",
+      "binaries": []
+    },
+    "precheck": {
+      "outputs": {
+        "precheck": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\07_precheck\\precheck.md"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "raw_switch_rate_great_circle": 0.02326,
+        "raw_switch_rate_nominal_great_circle": 0.02083,
+        "raw_switch_rate_front_arc": 0.01163,
+        "raw_switch_rate_nominal_front_arc": 0.01042,
+        "raw_switch_rate_revisit": 0.01105,
+        "raw_switch_rate_nominal_revisit": 0.01053,
+        "raw_switch_rate": 0.01416
+      },
+      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+      "finished_utc": "2026-11-04T17:59:02+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\08_score\\scores.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\08_score\\great_circle_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\04_train\\seed1337\\selector.onnx",
+            "mode": "structure_schedule",
+            "rows": 86,
+            "model_sha256": "68c17a9d95396cc80dd2d84ec8cd043237843f26a90366047019f761711d7e05",
+            "train_dataset_sha256": "63193cda1c765754a9878e6ace28743d5d8ca9f96a47859a67d4459e78a4cf07",
+            "eval_dataset_sha256": "6b187b2b0755db25e3ef0801f3ae0592e4ded7d762b5ef2f4fd4dd4255b790d7"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\08_score\\great_circle_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\04_train\\seed7\\selector.onnx",
+            "mode": "structure_schedule",
+            "rows": 86,
+            "model_sha256": "01a342a5666ff997a86142dd07159fb9c2290844172548077de6fc365ce651b8",
+            "train_dataset_sha256": "63193cda1c765754a9878e6ace28743d5d8ca9f96a47859a67d4459e78a4cf07",
+            "eval_dataset_sha256": "6b187b2b0755db25e3ef0801f3ae0592e4ded7d762b5ef2f4fd4dd4255b790d7"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\08_score\\front_arc_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\04_train\\seed1337\\selector.onnx",
+            "mode": "structure_schedule",
+            "rows": 86,
+            "model_sha256": "68c17a9d95396cc80dd2d84ec8cd043237843f26a90366047019f761711d7e05",
+            "train_dataset_sha256": "63193cda1c765754a9878e6ace28743d5d8ca9f96a47859a67d4459e78a4cf07",
+            "eval_dataset_sha256": "0bfcc70678a2ce137733770ef0b346b296c1bc27244cb870db0ab4eed0a59d61"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\08_score\\front_arc_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\04_train\\seed7\\selector.onnx",
+            "mode": "structure_schedule",
+            "rows": 86,
+            "model_sha256": "01a342a5666ff997a86142dd07159fb9c2290844172548077de6fc365ce651b8",
+            "train_dataset_sha256": "63193cda1c765754a9878e6ace28743d5d8ca9f96a47859a67d4459e78a4cf07",
+            "eval_dataset_sha256": "0bfcc70678a2ce137733770ef0b346b296c1bc27244cb870db0ab4eed0a59d61"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\08_score\\revisit_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\04_train\\seed1337\\selector.onnx",
+            "mode": "structure_schedule",
+            "rows": 181,
+            "model_sha256": "68c17a9d95396cc80dd2d84ec8cd043237843f26a90366047019f761711d7e05",
+            "train_dataset_sha256": "63193cda1c765754a9878e6ace28743d5d8ca9f96a47859a67d4459e78a4cf07",
+            "eval_dataset_sha256": "47078ef40b8ea666581523981d9b720ad70aa43bc2bfd5068f309c1ff47b5041"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\08_score\\revisit_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\04_train\\seed7\\selector.onnx",
+            "mode": "structure_schedule",
+            "rows": 181,
+            "model_sha256": "01a342a5666ff997a86142dd07159fb9c2290844172548077de6fc365ce651b8",
+            "train_dataset_sha256": "63193cda1c765754a9878e6ace28743d5d8ca9f96a47859a67d4459e78a4cf07",
+            "eval_dataset_sha256": "47078ef40b8ea666581523981d9b720ad70aa43bc2bfd5068f309c1ff47b5041"
+          }
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+      "finished_utc": "2026-11-04T17:59:02+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "09_summary/gate_summary.md",
+          "detail": "every path must satisfy switch_ratio <= 0.5 and cost_ratio <= 1.005: 0/3 pass; PROVISIONAL: the gate's thresholds await owner confirmation; a path's two ratios pool its held-out runs and all seeds (implementer's reading: the gate names paths as its only unit); a path with no raw switch has nothing to remove, so its switch_ratio is NaN and it fails; pre-check reading (implementer's choice): switches / frames over the held-out perturbed runs, pooled over paths and seeds, because the gate's raw switch counts are measured there; a rate depends on the frames per path, here idea 26's; perturbed runs move and tilt the camera off the orbit's centred views: the selector only sees eye minus target, so the lateral offset is invisible to it and the look jitter reads as a change of direction"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "switch_ratio_great_circle": 1.0,
+        "cost_ratio_great_circle": 1.0,
+        "raw_ratio_vs_global_best_great_circle": 0.99573,
+        "hysteresis_ratio_vs_global_best_great_circle": 0.99573,
+        "unmeasured_great_circle": 0.0,
+        "views_won_outside_entrants_great_circle": 0.0,
+        "switch_ratio_front_arc": 1.0,
+        "cost_ratio_front_arc": 1.0,
+        "raw_ratio_vs_global_best_front_arc": 0.99204,
+        "hysteresis_ratio_vs_global_best_front_arc": 0.99204,
+        "unmeasured_front_arc": 0.0,
+        "views_won_outside_entrants_front_arc": 0.0,
+        "switch_ratio_revisit": 1.0,
+        "cost_ratio_revisit": 1.0,
+        "raw_ratio_vs_global_best_revisit": 0.99157,
+        "hysteresis_ratio_vs_global_best_revisit": 0.99157,
+        "unmeasured_revisit": 0.0,
+        "views_won_outside_entrants_revisit": 0.0
+      },
+      "code_sha256": "1801a4498c83858c44194c97425e809a71898140b77f2c0e0ca7b70fba9eabf6",
+      "finished_utc": "2026-11-04T17:59:02+00:00",
+      "binaries": []
+    }
+  }
+}

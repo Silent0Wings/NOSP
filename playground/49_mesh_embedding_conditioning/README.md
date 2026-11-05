@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, not yet run in full (2026-11-04).** The flow, its tests and a `--quick` wiring run exist. There is no full run, so nothing below is a result of this idea. Numbers quoted from other ideas are their recorded outputs.
 
 ## Idea
 
@@ -38,33 +38,67 @@ Conditions idea 09's recursive node model on a small mesh descriptor and tests i
 - **Backlog:** `mesh-embedding-conditioning` and `mesh-embedding-conditioning-run` in `.ignore/todo/todo.md` §S
 - **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
 
+## The arms
+
+| Arm | What it is |
+|---|---|
+| `no_descriptor` | Idea 50's arm: idea 09's recipe, by idea 48's `train_weighted.py` at weight 1.0, retrained here with the same seeds and pool (plan section 2, own control). A test checks that its quick graphs are byte-identical to idea 50's. |
+| `conditioned` | `h_child = SiLU(fc2(SiLU(fc1([h_parent, g_local, v_cam]) + W_d d)))`, in `scripts/train_conditioned.py`. `d` is the eight descriptors of `scripts/geometry_descriptors.py`, as a z-score against the fold's training meshes. |
+
+**The deployed graph is idea 09's contract, with no new input.** `CONTRACT.md` section 4 fixes the graph's inputs, and `nosp_recursive_eval` and the walks feed only those. For one mesh `d` is a constant, so `W_d d` is a constant added to `fc1`, which is a change of `fc1`'s bias. `train_conditioned.export_graph` writes that through the repository's own exporter, one graph per held-out mesh, using that mesh's z. A test checks the graph's output against the conditioned model's. It also makes plain what this conditioning can do: on one mesh, it shifts one bias vector.
+
+## Choices this build made
+
+The plan does not settle these, and each could shape the result. They are recorded before any full run.
+
+- **Z-score, population std, no clipping.** The plan says "normalize using training meshes only, per fold" and names no method. A z-score is the usual reading. Clipping would add a threshold the plan does not have, so the report instead shows each held-out mesh's largest |z|. They are large: 14.2 on bunny's `density_factor`, because the other four meshes sit close together on that feature. That is an extrapolation, and the value does not depend on a run.
+- **All eight descriptors.** Idea 17's set, which the plan points to. `pca_lambda_1 + 2 + 3 = 1`, so one is redundant; nothing was removed, so that no feature is chosen by results.
+- **`W_d` starts at zero and draws no random numbers.** For a given seed the arm starts from the no-descriptor model's weights exactly. A test checks that a descriptor of zeros writes the no-descriptor trainer's graph to the byte, so the two arms differ only by the descriptor. Random weights would start the arms apart, and would send a z of 14 straight into the held-out mesh's first layer.
+- **The descriptor enters the first layer only**, once per step, matching the plan's `forward(h, g_local, v_cam, mesh_descriptor)` and idea 17's concatenation.
+- **The unit is the mesh, so a mesh's ratio pools its seeds.** The gate sentence and the plan's "min 5 units" say this. It is looser than idea 50's 15 mesh x seed units, so a bad seed can hide inside a mesh. The report prints every mesh x seed row and counts the units below the heuristic for both arms.
+- **`ratio_vs_no_descriptor` is one number on every row.** The plan's GateSpec line lists it per unit, and its sentence says "pooled over all folds". The sentence won, as rule 8 says it does. So if it misses 0.99, every unit fails and the verdict reads 0/5. The report gives each mesh's own ratio beside it.
+- **The rest is idea 50's:** every view of the held-out mesh scored, idea 09's view split on each training mesh, the recipe's 60 epochs, and the same weights per seed in every fold.
+
 ## Read this first
 
-These points came from checking the proposal against the repository on 2026-11-02:
-
-- **Idea 17 already is this idea, for a root predictor, and failed.** It concatenated geometry descriptors to the viewpoint and scored LOMO eta_pooled -4.08 and cost ratio 1.19, 0/5 folds. Repeating that would add nothing. What is new here is the base: idea 09's node model already receives `g_local`, which may transfer better.
-- **Five meshes give four training meshes per fold**, too few to learn an embedding. v1 uses hand-built descriptors only. A learned embedding needs more meshes, such as procedural variants of the training meshes, and is a follow-up.
-- **Order is reversed from the proposal.** This idea's control is idea 50's result, so idea 50 runs first.
+- **Idea 17 already is this idea, for a root predictor, and failed** (LOMO eta_pooled -4.08, cost ratio 1.19, 0/5 folds). What is new here is the base: idea 09's node model already receives `g_local`.
+- **Five meshes give four training meshes per fold**, too few to learn an embedding. v1 uses hand-built descriptors only. The model sees four descriptor values, so a descriptor can act as a mesh name during training.
+- **The control has already failed.** Idea 50's full run on 2026-11-04 ended FAIL, 3/15 units, with up to 5.65 x heuristic on `elongated_diagonal`. This gate also asks every mesh to beat its heuristic, so a descriptor would have to fix that as well as add a gain.
+- **A gain has to be read against the seed noise.** Idea 50's recorded full run has bunny at 0.968-1.250 x heuristic by seed, and its total cost over all folds moves by 21.5% between seeds, against this gate's 1% gain. The report prints the spread of this run's own control next to every gain and says when a gain is inside it. The arms share starting weights, which may reduce the noise in a seed's paired ratio; that is not measured yet. The spread decides nothing, and the gate is unchanged.
+- **The all-folds ratio is mostly bunny.** It sums raw costs, and in idea 50's recorded full run bunny is 70.9% of that sum. The report shows each mesh's share and each mesh's own ratio.
+- **Two tools, two meanings of cost.** The gate is `nosp_recursive_eval`: the arm's depth-2 tree and the heuristic's, stopped at depth 2. The SAH lines are `nosp_pred_eval`: the predicted levels with SAH below them, against plain SAH, as a forensic run because a held-out mesh is by design not what the model trained on. The two do not compare, and the report names the scorer of every table. **A PASS here does not mean beating SAH.** Idea 50's arm measured 1.02-1.84 x SAH that way.
+- **Imports outside the flow hash are pinned.** `lomo_protocol.py` (plan Stage 1 Item 4), `train_hybrid.py`, `train_weighted.py`, `geometry_descriptors.py` and the recipe's script go into `Params` by sha256, and idea 50's mesh config by value, so a change re-runs the flow.
+- **`BruteForceIndex` has no ray API**, so parity uses idea 38's all-triangles loop, as ideas 47, 48 and 50 do.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. The thresholds are the plan's and await owner confirmation, so any verdict is provisional and says so in its detail. Declared here, in the plan, in `configs/descriptors.json`, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every held-out mesh: pooled conditioned-model cost / pooled depth-2 heuristic cost < 1.0, and pooled over all folds conditioned-model cost / no-descriptor cost <= 0.99
 
-- **GateSpec:** every held-out mesh, min 5 units, `ratio_vs_heuristic < 1.0` and `ratio_vs_no_descriptor <= 0.99`, baseline: the same recursive model with no descriptor, on the same folds.
+- **GateSpec:** every held-out mesh, min 5 units, `ratio_vs_heuristic < 1.0` and `ratio_vs_no_descriptor <= 0.99`, baseline: the same recursive model with no descriptor, on the same folds. Scorer: `nosp_recursive_eval`, every view.
 - **Pre-check:** None: idea 50's result is the control.
+- **Reported, not gated:** each arm / SAH, the seed-to-seed spread, the mesh x seed table, never-seen directions, views improved, axis accuracy, largest |z|.
+
+At 240 views the integrity check will report REVIEW (240 < 256), as it does for ideas 09 and 50. The plan keeps the control's view count.
 
 ## Depends on
 
-- Idea 50 built and run (imports `lomo_protocol.py`).
+- Idea 50 built and run (imports `lomo_protocol.py`): done 2026-11-04, FAIL 3/15, integrity REVIEW at 240 views.
 
 ## Run
 
 ```bat
-playground\49_mesh_embedding_conditioning\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+playground\49_mesh_embedding_conditioning\run_all.bat            rem full: 5 meshes, 3 seeds, 2 arms, 30 models
+playground\49_mesh_embedding_conditioning\run_all.bat --quick    rem wiring only, never a verdict
+```
+
+Tests, no full run needed:
+
+```bat
+tools\training\.venv\Scripts\python.exe -m pytest playground\49_mesh_embedding_conditioning\tests -q
 ```
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not been run in full. Quick runs prove wiring and are not results (rule 5).

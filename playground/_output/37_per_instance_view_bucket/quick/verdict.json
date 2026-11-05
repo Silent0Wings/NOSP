@@ -1,0 +1,102 @@
+{
+  "idea": "37_per_instance_view_bucket",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "PASS when, on the held-out scenes H01 to H06, per-instance camera-selected variants with hysteresis (E1) reduce the mean composite ray cost versus one static SAH tree shared by all instances (E0) by at least 5 % pooled over the six scenes and versus the best single variant shared by all instances (C1) by at least 1 % pooled over the six scenes, and on every held-out scene E1's mean composite ray cost and mean culling cost are each no more than 1 % worse than E0.",
+  "passed": 0,
+  "total": 1,
+  "key_metrics": {
+    "ceiling_gain_mean": -0.16517366221298257,
+    "pooled_ray_reduction_e1_vs_e0": -0.05503605371111164,
+    "pooled_ray_reduction_e1_vs_c1": -0.0066613181630319485,
+    "pooled_ray_e1_vs_c2": -0.010514493273113934
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "03_gate/reports/summary.md",
+  "detail": "every held-out scene must satisfy pooled_ray_reduction >= 0.05 and pooled_ray_reduction_vs_c1 >= 0.01 and ray_worse_frac <= 0.01 and cull_worse_frac <= 0.01: 0/1 pass; Provisional: the owner has not confirmed this gate.",
+  "finished_utc": "2026-11-04T15:40:20+00:00",
+  "provenance": {
+    "flow_sha256": "a96f521fc5631953fd2c17be1ae069e1b65732cf959d743dc608deab4ac20091",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/pivb_build.exe",
+        "sha256": "cbc205fcefbbeafa5c3e55035838da11107b1126c62852cb40694a95538191ab",
+        "stage": "bucket"
+      },
+      {
+        "path": "build/bin/pivb_bench.exe",
+        "sha256": "c46447deeb197ee8e14a32f5a7db95cf9d9d172f87fa31f2a50e1bc7a89e7c8e",
+        "stage": "bench"
+      }
+    ],
+    "stages": [
+      {
+        "name": "bucket",
+        "status": "resumed",
+        "code_sha256": "fd044415a0a3e7c2d649f7928d87c91c6e2eb1596be3ebcd0404a0adfe08a5b4",
+        "finished_utc": "2026-11-04T15:36:33+00:00"
+      },
+      {
+        "name": "bench",
+        "status": "resumed",
+        "code_sha256": "fd044415a0a3e7c2d649f7928d87c91c6e2eb1596be3ebcd0404a0adfe08a5b4",
+        "finished_utc": "2026-11-04T15:36:34+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "resumed",
+        "code_sha256": "fd044415a0a3e7c2d649f7928d87c91c6e2eb1596be3ebcd0404a0adfe08a5b4",
+        "finished_utc": "2026-11-04T15:36:34+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "held-out scene",
+      "criteria": [
+        {
+          "metric": "pooled_ray_reduction",
+          "op": ">=",
+          "threshold": 0.05
+        },
+        {
+          "metric": "pooled_ray_reduction_vs_c1",
+          "op": ">=",
+          "threshold": 0.01
+        },
+        {
+          "metric": "ray_worse_frac",
+          "op": "<=",
+          "threshold": 0.01
+        },
+        {
+          "metric": "cull_worse_frac",
+          "op": "<=",
+          "threshold": 0.01
+        }
+      ],
+      "quantifier_phrase": "on every held-out scene",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "E0 static SAH (BuildDefaultSAH, one tree shared by all instances)",
+      "baseline_nested": true,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled_ray_reduction = 1 - sum(E1 C_ray) / sum(E0 C_ray), repeated on every row; pooled_ray_reduction_vs_c1 = 1 - sum(E1 C_ray) / sum(C1 C_ray), repeated on every row; ray_worse_frac / cull_worse_frac = E1 / E0 - 1 per scene.",
+      "describe": "every held-out scene: pooled_ray_reduction >= 0.05 and pooled_ray_reduction_vs_c1 >= 0.01 and ray_worse_frac <= 0.01 and cull_worse_frac <= 0.01"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

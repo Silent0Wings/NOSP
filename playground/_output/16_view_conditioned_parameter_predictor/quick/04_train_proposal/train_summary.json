@@ -1,0 +1,34 @@
+{
+  "epochs": 3,
+  "train_views": 192,
+  "val_views": 24,
+  "final_train_loss": 1.2143429517745972,
+  "best_val_loss": 1.151477336883545,
+  "val_loss_normal": 0.5661764740943909,
+  "val_loss_offset": 0.02087555266916752,
+  "val_snapped_normal_acc": 0.125,
+  "val_offset_mae": 0.16627906262874603,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.457737406094869,
+      "val_loss": 1.151477336883545,
+      "val_loss_normal": 0.522811233997345,
+      "val_loss_offset": 0.021080361679196358
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.305000940958659,
+      "val_loss": 1.2175884246826172,
+      "val_loss_normal": 0.5583027601242065,
+      "val_loss_offset": 0.020909011363983154
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.2143429517745972,
+      "val_loss": 1.2317239046096802,
+      "val_loss_normal": 0.5661764740943909,
+      "val_loss_offset": 0.02087555266916752
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "_comment": "Arms, split and gate of idea 38, recorded before the first full run (plan Stage 1, Item 3). The thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run.",
+  "families": ["axis", "camera_frame", "pca", "view_depth"],
+  "family_ids": {"axis": 0, "view_depth": 1, "camera_frame": 2, "pca": 4},
+  "arms": [
+    {"name": "A0_axis", "families": ["axis"]},
+    {"name": "A1_select_recurse", "families": ["axis", "camera_frame", "pca", "view_depth"]},
+    {"name": "A2_family_feature", "families": ["axis", "camera_frame", "pca", "view_depth"]}
+  ],
+  "split": {"seed": 1337},
+  "gate_max_ratio": 0.98,
+  "precheck_min_gain_pct": 2.0
+}

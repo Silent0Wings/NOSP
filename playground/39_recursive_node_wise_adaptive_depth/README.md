@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, no full run yet (2026-11-04).** The flow, its C++ tool and its tests exist; `--quick` proves the wiring only. There is no result yet. The gate below is provisional: its thresholds await owner confirmation.
 
 ## Idea
 
@@ -46,9 +46,36 @@ These points came from checking the proposal against the repository on 2026-11-0
 - **Equal node count needs a hard cap.** Idea 09's depth-2 tree is 7 nodes and its depth-3 tree is 15. The adaptive tree gets the same per-view cap, so it cannot win by simply using more nodes.
 - Depth-2 / depth-1 cost is 0.593 and improved 180 of 180 views, so stopping early at shallow depth will rarely help. The experiment must allow depth 3 or 4 to have anything to reallocate.
 
+## Plan corrections found while building
+
+- **`nosp_pred_eval` tree mode cannot score the trees this idea needs.** It stops at heap nodes 0..6 (`kFamilyTreeInternalNodes`), and so do `x38_family_tree` and `ResolveFamilyTree`. A cap of 15 nodes is 7 splits, which is that whole table, so inside it the adaptive tree could only equal the fixed shape or use less. The builder takes any heap-ordered table, so this idea's tool `x39_adaptive_tree` resolves and traces heap nodes 0..14 (four levels) through the same `OptimalSliceEvaluator::ScoreTree`. Every view `nosp_pred_eval` can hold is also scored by it, and any difference ends the flow.
+- **The labeler stops at depth 3** (`kHierMaxDepth`). `x39_adaptive_tree label` calls it one level at a time on each node's own triangles, box and rays. The flow checks nodes 0..6 against `nosp_hier_datagen`, plane for plane.
+- **The plan said Python only.** The two points above need `cpp/` and one block in the root `CMakeLists.txt`. It links idea 38's `x38_core` for `SceneFrame` and the ray check, and edits nothing there.
+- **"Node count" is the predicted tree's.** Tree mode builds with SAH below every predicted node, so a cap limits the nodes the model decides, not the BVH. Both arms end up with a BVH of about the same size, and the report measures that ratio. Stopping a node hands it to SAH; it does not make it a leaf holding all its triangles.
+- **Two caps, one gate.** The plan scores caps 7 and 15, and its gate sentence names no cap. The gate reads cap 15, the pre-check's cap (`gate_node_cap` in `configs/budgets.json`). Cap 7 is reported: its 3 splits can reach depth 3 at most.
+- **`BruteForceIndex` has no ray API** (it answers frustum queries over boxes). As in idea 38, the ray-sample check compares each built tree with a loop over all triangles.
+- **`expand` takes a view id and a walker** instead of a view object, because the geometry lives in the tool. One more script holds the tool wrapper: `scripts/tree_tool.py`.
+
+## How it works
+
+| Stage | What it does |
+|---|---|
+| `dataset` | shared fixed-radius dataset: the poses, the rays and the SAH cost |
+| `labels` | greedy axis trees four levels deep; nodes 0..6 checked against `nosp_hier_datagen` |
+| `precheck` | traces the whole view once per rooted shape of at most 7 splits (162 shapes); the cheapest within budget is the oracle stop policy; below 2 % at cap 15 on training views the flow ends FAIL "nothing to learn" |
+| `train` | per seed: the fixed-depth control, and the adaptive step on the oracle's stop decisions |
+| `predict` | autoregressive rollout of the deployed ONNX graphs on the held-out views, every arm and cap |
+| `score` | `x39_adaptive_tree score` on every arm, cross-checked against `nosp_pred_eval` where it can hold the tree |
+| `parity` | every arm's built trees against an all-triangles loop on a ray sample; a mismatch is ERROR |
+| `summary` | the one deciding stage |
+
+The adaptive step is idea 09's `RecursiveNodeModel` with one more lane after the camera's (remaining nodes / 15) and its leaf head trained as the stop head, so its graph is idea 09's frozen graph one lane wider. Stop labels replay the oracle's shape top-down: at each step, which frontier nodes it splits, at that step's budget. The rollout is best-first: each step scores the whole frontier at the current budget and splits the node least likely to stop, until the budget is spent or every frontier node says stop. A node's budget lane keeps the value it was decided at. A split the resolver refuses still spends its budget.
+
+Views, rays, epochs and held-out views are the control's (idea 09): 240, 64, 60, 60. A `--quick` run does not stop at the pre-check, because it has to prove the stages after it.
+
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/budgets.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled adaptive-depth cost / pooled fixed-depth cost at equal total node count on the held-out views <= 0.98
 
@@ -57,14 +84,18 @@ Proposed. Thresholds are the agent's and await owner confirmation. Declared here
 
 ## Depends on
 
-- Re-run idea 09 to confirm the base. Idea 13 stays on hold until this has a result, as the owner proposed.
+- Re-run idea 09 to confirm the base: done 2026-11-02 (PASS, flagged for review at 240 views). The flow retrains its own control, so it does not read idea 09's outputs. Idea 13 stays on hold until this has a result, as the owner proposed.
 
 ## Run
 
 ```bat
-playground\39_recursive_node_wise_adaptive_depth\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target x39_adaptive_tree
+playground\39_recursive_node_wise_adaptive_depth\run_all.bat --quick    rem wiring only, never a result
+playground\39_recursive_node_wise_adaptive_depth\run_all.bat
 ```
+
+Tests: `ctest --test-dir build -L x39` runs the C++ suite and `tests/` (pytest).
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

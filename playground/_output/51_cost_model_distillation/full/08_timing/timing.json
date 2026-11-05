@@ -1,0 +1,135 @@
+{
+  "preflight": [
+    [
+      "P1 machine",
+      "PASS",
+      "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    ],
+    [
+      "P2 gpu",
+      "WARN",
+      "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    ],
+    [
+      "P3 power",
+      "PASS",
+      "AC (BatteryStatus 2); plan Performance = registry"
+    ],
+    [
+      "P4 load",
+      "PASS",
+      "foreign CPU load 1.7 % (limit 15 %, provisional); top: Antigravity IDE 14.8 % of a core, Antigravity IDE 4.7 % of a core, CrossDeviceService 3.1 % of a core"
+    ],
+    [
+      "P6 thermal",
+      "PASS",
+      "NVIDIA P0 55 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 112 % of base, CPU temperature unreadable (needs admin)"
+    ]
+  ],
+  "load_after_each_unit": [
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 4.2 % (limit 15 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 4.7 % (limit 15 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 4.4 % (limit 15 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 1.4 % (limit 15 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 1.8 % (limit 15 %)"
+      ]
+    },
+    {
+      "check_after": [
+        "P4 load (during)",
+        "PASS",
+        "foreign load after the timing 1.9 % (limit 15 %)"
+      ]
+    }
+  ],
+  "units": {
+    "interleaved/1337": {
+      "views": 32.0,
+      "tool_s_planes": 0.24402620000000042,
+      "tool_s_no_planes": 0.1599649000000003,
+      "per_candidate_us": 2626.9156250000037,
+      "surrogate_view_us": 50.200000000444334,
+      "surrogate_candidate_us": 0.41487603306152343,
+      "classifier_view_us": 15.100000000600744,
+      "speedup": 6331.808578131216
+    },
+    "interleaved/7": {
+      "views": 32.0,
+      "tool_s_planes": 0.24167509999999837,
+      "tool_s_no_planes": 0.16904129999999995,
+      "per_candidate_us": 2269.8062499999505,
+      "surrogate_view_us": 50.65000000037401,
+      "surrogate_candidate_us": 0.41859504132540504,
+      "classifier_view_us": 15.499999999946112,
+      "speedup": 5422.439412595577
+    },
+    "interleaved/42": {
+      "views": 32.0,
+      "tool_s_planes": 0.239146599999998,
+      "tool_s_no_planes": 0.16087659999999815,
+      "per_candidate_us": 2445.937499999995,
+      "surrogate_view_us": 50.900000001519174,
+      "surrogate_candidate_us": 0.4206611570373486,
+      "classifier_view_us": 15.450000001138164,
+      "speedup": 5814.507612793048
+    },
+    "cap_holdout/1337": {
+      "views": 32.0,
+      "tool_s_planes": 0.24419500000000127,
+      "tool_s_no_planes": 0.16197950000000105,
+      "per_candidate_us": 2569.234375000007,
+      "surrogate_view_us": 50.99999999913507,
+      "surrogate_candidate_us": 0.42148760329863694,
+      "classifier_view_us": 15.399999998777503,
+      "speedup": 6095.634497652414
+    },
+    "cap_holdout/7": {
+      "views": 32.0,
+      "tool_s_planes": 0.2461979999999997,
+      "tool_s_no_planes": 0.16768820000000062,
+      "per_candidate_us": 2453.431249999971,
+      "surrogate_view_us": 50.400000001005196,
+      "surrogate_candidate_us": 0.41652892562814214,
+      "classifier_view_us": 15.299999997608893,
+      "speedup": 5890.182167541184
+    },
+    "cap_holdout/42": {
+      "views": 32.0,
+      "tool_s_planes": 0.24422859999999957,
+      "tool_s_no_planes": 0.16429490000000158,
+      "per_candidate_us": 2497.9281249999376,
+      "surrogate_view_us": 51.55000000200971,
+      "surrogate_candidate_us": 0.42603305786784884,
+      "classifier_view_us": 15.400000002330216,
+      "speedup": 5863.226054572436
+    }
+  }
+}

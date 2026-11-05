@@ -1,6 +1,9 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 53 - path_segment_swap_with_selector. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 53 - path segment swap with selector (idea 26's cached trees; a selector decides when a swap pays off).
+rem   run_all.bat               full run: reads idea 26's recorded Gate 1, ends FAIL or INCOMPLETE; later stages are not built
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

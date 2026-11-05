@@ -1,0 +1,235 @@
+{
+  "fingerprint": "e1fb696ad74f841f",
+  "stages": {
+    "poses": {
+      "outputs": {
+        "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\01_poses\\poses.csv"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "poses": 180
+      },
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T21:24:43+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "poses"
+        }
+      ]
+    },
+    "select": {
+      "outputs": {
+        "sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\02_select\\structures.nospstruct"
+      },
+      "seconds": 5.3,
+      "metrics": {},
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T21:24:48+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+          "stage": "select"
+        }
+      ]
+    },
+    "prepare": {
+      "outputs": {
+        "entrants": [
+          "bruteforce",
+          "bvh-index",
+          "tinybvh",
+          "flatbvh-sah",
+          "uniform-grid",
+          "rtree",
+          "pca-oriented"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "train_views_interleaved": 144.0,
+        "heldout_views_interleaved": 36.0,
+        "train_views_cap_holdout": 162.0,
+        "heldout_views_cap_holdout": 18.0,
+        "entrants": 7.0
+      },
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T21:24:48+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "interleaved/1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\interleaved\\seed1337\\trace_model.onnx",
+          "interleaved/7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\interleaved\\seed7\\trace_model.onnx",
+          "cap_holdout/1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\cap_holdout\\seed1337\\trace_model.onnx",
+          "cap_holdout/7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\cap_holdout\\seed7\\trace_model.onnx"
+        }
+      },
+      "seconds": 1.7,
+      "metrics": {},
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T21:24:50+00:00",
+      "binaries": []
+    },
+    "predict": {
+      "outputs": {
+        "predictions": {
+          "interleaved/1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\interleaved_seed1337.csv",
+          "interleaved/7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\interleaved_seed7.csv",
+          "cap_holdout/1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\cap_holdout_seed1337.csv",
+          "cap_holdout/7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\cap_holdout_seed7.csv"
+        },
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\interleaved_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\interleaved\\seed1337\\trace_model.onnx",
+            "mode": "structure_trace_cost",
+            "rows": 36,
+            "model_sha256": "fa9925384800158d7aac5e7a9b12f5648464ad17a35e08cba5475bb2104b09f3",
+            "train_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21",
+            "eval_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\interleaved_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\interleaved\\seed7\\trace_model.onnx",
+            "mode": "structure_trace_cost",
+            "rows": 36,
+            "model_sha256": "b323f986c9c5f45bd2851eeb3f3c4ffcdc93438f366e79e1a34520b3500a7f91",
+            "train_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21",
+            "eval_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\cap_holdout_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\cap_holdout\\seed1337\\trace_model.onnx",
+            "mode": "structure_trace_cost",
+            "rows": 18,
+            "model_sha256": "8fe029d094a41f9194003c2a39b191e3f639f06855078fab6ecc259c667c6e10",
+            "train_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21",
+            "eval_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\05_predict\\cap_holdout_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\04_train\\cap_holdout\\seed7\\trace_model.onnx",
+            "mode": "structure_trace_cost",
+            "rows": 18,
+            "model_sha256": "779cb0635ca1dbbb08f7f334fbe0a452835a4a505352af83f9689b817e9648a6",
+            "train_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21",
+            "eval_dataset_sha256": "298ce006c03274de68e4467d3a465ea89e5db1a61698d096409c859da346bd21"
+          }
+        ]
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T21:24:50+00:00",
+      "binaries": []
+    },
+    "cost_report": {
+      "outputs": {
+        "cost_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\06_cost_report\\cost_report.md"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "trace_only_vs_sah_interleaved_seed1337": 0.95525,
+        "trace_only_vs_sah_interleaved_seed7": 1.0,
+        "trace_only_vs_sah_cap_holdout_seed1337": 1.07665,
+        "trace_only_vs_sah_cap_holdout_seed7": 1.0,
+        "view_dependence_index": 0.5944
+      },
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T21:24:50+00:00",
+      "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timer": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\07_timing\\timer.json",
+        "timing": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\07_timing\\timing.json"
+      },
+      "seconds": 14.2,
+      "metrics": {
+        "timing_valid": 1.0,
+        "ms_per_composite_unit_gate": 1.6356e-05,
+        "build_ms_bruteforce": 0.0152,
+        "ms_per_composite_unit_bruteforce": 1.4828e-05,
+        "build_ms_bvh-index": 2.2943,
+        "ms_per_composite_unit_bvh-index": 1.6541e-05,
+        "build_ms_tinybvh": 2.415,
+        "ms_per_composite_unit_tinybvh": 1.7013e-05,
+        "build_ms_flatbvh-sah": 1.8054,
+        "ms_per_composite_unit_flatbvh-sah": 1.6356e-05,
+        "build_ms_uniform-grid": 0.4748,
+        "ms_per_composite_unit_uniform-grid": 2.5023e-05,
+        "build_ms_rtree": 16.8505,
+        "ms_per_composite_unit_rtree": 1.535e-05,
+        "build_ms_pca-oriented": 1.5494,
+        "ms_per_composite_unit_pca-oriented": 1.5846e-05
+      },
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T22:06:49+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/spp_build_timer.exe",
+          "sha256": "efff3982d9090c4d72530313f171c09ffb060ab0cebb17e2935a94850c29a472",
+          "stage": "timing"
+        }
+      ]
+    },
+    "precheck": {
+      "outputs": {},
+      "seconds": 0.0,
+      "metrics": {
+        "one_point_share_residency1": 0.0556,
+        "one_point_share_without_bruteforce_residency1": 0.4444,
+        "one_point_share_residency200": 0.0556,
+        "one_point_share_without_bruteforce_residency200": 0.4444,
+        "one_point_share_residency3600": 0.0556,
+        "one_point_share_without_bruteforce_residency3600": 0.4444
+      },
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T22:06:49+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\quick\\09_score\\scores.json"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T22:06:50+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "10_summary/gate_summary.md",
+          "detail": "every budget must satisfy ratio_vs_best_single <= 0.985: 0/3 pass; policy / SAH (flatbvh-sah; reported, not gated): budget 0.1x trace: time 0.8634-1.0692, trace 0.9548-1.0767; budget 1x trace: time 0.8634-1.0692, trace 0.9548-1.0767; budget 10x trace: time 0.2850-1.0692, trace 0.9548-1.0767; gate reading (implementer's, the plan leaves it open): a budget's row is its worst scored residency x split x seed cell, and a cell where fewer than two structures fit is reported, not scored; PROVISIONAL: the gate's thresholds await owner confirmation"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "ratio_vs_best_single_budget_0.1x": 1.0692,
+        "ratio_own_factors_budget_0.1x": 1.10862,
+        "scored_cells_budget_0.1x": 8.0,
+        "unscored_cells_budget_0.1x": 4.0,
+        "ratio_vs_best_single_budget_1x": 1.09209,
+        "ratio_own_factors_budget_1x": 1.10862,
+        "scored_cells_budget_1x": 8.0,
+        "unscored_cells_budget_1x": 4.0,
+        "ratio_vs_best_single_budget_10x": 1.09209,
+        "ratio_own_factors_budget_10x": 1.10862,
+        "scored_cells_budget_10x": 12.0,
+        "unscored_cells_budget_10x": 0.0
+      },
+      "code_sha256": "ccc09915795378022cec1ea4cfa136485edbbe1a0e9cce302566e83611a8899a",
+      "finished_utc": "2026-11-04T22:06:50+00:00",
+      "binaries": []
+    }
+  }
+}

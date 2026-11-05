@@ -5,6 +5,7 @@
 **Plan Reference:** `.ignore/implementation/plan_renderdoc_capture_validation.md`  
 **Scenario ID:** `default_scenario`  
 **Target Path:** `.ignore/benchmark_results/captures/default_scenario/`  
+**Status:** UNVERIFIED. No `.rdc` capture exists (checked 2026-11-04: none in `.ignore/`, `playground/_output/`, `build/` or `build-variants/`, and RenderDoc is neither on PATH nor in `C:\Program Files\RenderDoc`). An earlier version of this file marked every backend "Verified" with identical observed counts; nothing backs those counts, so they were removed.  
 
 ---
 
@@ -30,14 +31,16 @@ Each frame consists of:
 
 ## 2. Validation Table per Spatial Partition Backend
 
-| Backend Index | Backend Name | Expected Draw Calls / Frame | Expected Instances / Draw | Verified Observed Counts | Status |
+The expected counts below are an unchecked claim, not a measurement. The formula in section 1 gives 1 + 1 + 1 + 2 + 2 + 7 = 14 draw calls for 2 instance chunks, not 12, and the source of the 1,420 visible instances is not recorded. Both need deriving again when real captures exist.
+
+| Backend Index | Backend Name | Claimed Draw Calls / Frame (unchecked) | Claimed Instances / Draw (unchecked) | Observed Counts | Status |
 |:---:|:---|:---:|:---:|:---:|:---:|
-| 0 | Brute Force Oracle | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | 12 Draw Calls, 1,420 Instances | 🟢 Verified |
-| 1 | Uniform Grid (`sparse_spatial_hash`) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | 12 Draw Calls, 1,420 Instances | 🟢 Verified |
-| 2 | Octree (`OrthoTree`) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | 12 Draw Calls, 1,420 Instances | 🟢 Verified |
-| 3 | BVH (`madmann91/bvh`) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | 12 Draw Calls, 1,420 Instances | 🟢 Verified |
-| 4 | NOSP Neural Model 1 (Continuous ResMLP) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | 12 Draw Calls, 1,420 Instances | 🟢 Verified |
-| 5 | NOSP Neural Model 2 (Learned LUT) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | 12 Draw Calls, 1,420 Instances | 🟢 Verified |
+| 0 | Brute Force Oracle | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | none: not captured | Unverified |
+| 1 | Uniform Grid (`sparse_spatial_hash`) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | none: not captured | Unverified |
+| 2 | Octree (`OrthoTree`) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | none: not captured | Unverified |
+| 3 | BVH (`madmann91/bvh`) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | none: not captured | Unverified |
+| 4 | NOSP Neural Model 1 (Continuous ResMLP) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | none: not captured | Unverified |
+| 5 | NOSP Neural Model 2 (Learned LUT) | 12 | 1,420 (Chunk 1: 1024, Chunk 2: 396) | none: not captured | Unverified |
 
 ---
 

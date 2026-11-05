@@ -1,0 +1,496 @@
+{
+  "results": {
+    "great_circle": {
+      "frames": 86,
+      "runs": 2,
+      "global_best": "uniform-grid",
+      "global_best_cost": 9818.769928122676,
+      "oracle_cost": 9555.195461295372,
+      "penalty_unit": 9911.300177574158,
+      "sweep": [
+        {
+          "multiplier": 0.0,
+          "penalty": 0.0,
+          "viterbi_switches": 22,
+          "viterbi_cost": 9555.195461295372,
+          "viterbi_objective": 9555.195461295372
+        },
+        {
+          "multiplier": 0.25,
+          "penalty": 2477.8250443935394,
+          "viterbi_switches": 4,
+          "viterbi_cost": 9611.069891364075,
+          "viterbi_objective": 9726.317567847496
+        },
+        {
+          "multiplier": 1.0,
+          "penalty": 9911.300177574158,
+          "viterbi_switches": 0,
+          "viterbi_cost": 9818.769928122676,
+          "viterbi_objective": 9818.769928122676
+        },
+        {
+          "multiplier": 4.0,
+          "penalty": 39645.20071029663,
+          "viterbi_switches": 0,
+          "viterbi_cost": 9818.769928122676,
+          "viterbi_objective": 9818.769928122676
+        },
+        {
+          "multiplier": 16.0,
+          "penalty": 158580.80284118652,
+          "viterbi_switches": 0,
+          "viterbi_cost": 9818.769928122676,
+          "viterbi_objective": 9818.769928122676
+        }
+      ],
+      "seeds": {
+        "1337": {
+          "margin": 0.0,
+          "raw_switches": 0,
+          "hysteresis_switches": 0,
+          "raw_cost": 9818.769928122676,
+          "hysteresis_cost": 9818.769928122676,
+          "raw_unmeasured": 0,
+          "hysteresis_unmeasured": 0,
+          "raw_share": {
+            "flatbvh-sah": 0.0,
+            "uniform-grid": 1.0,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "winner_accuracy": 0.5116279069767442,
+          "by_margin": [
+            {
+              "margin": 0.0,
+              "switches": 0,
+              "cost": 9818.769928122676
+            },
+            {
+              "margin": 0.25,
+              "switches": 0,
+              "cost": 9818.769928122676
+            },
+            {
+              "margin": 0.5,
+              "switches": 0,
+              "cost": 9818.769928122676
+            },
+            {
+              "margin": 1.0,
+              "switches": 0,
+              "cost": 9818.769928122676
+            },
+            {
+              "margin": 2.0,
+              "switches": 0,
+              "cost": 9818.769928122676
+            },
+            {
+              "margin": 4.0,
+              "switches": 0,
+              "cost": 9818.769928122676
+            },
+            {
+              "margin": 8.0,
+              "switches": 0,
+              "cost": 9818.769928122676
+            },
+            {
+              "margin": 16.0,
+              "switches": 0,
+              "cost": 9818.769928122676
+            }
+          ]
+        },
+        "7": {
+          "margin": 0.0,
+          "raw_switches": 4,
+          "hysteresis_switches": 4,
+          "raw_cost": 9734.995474208234,
+          "hysteresis_cost": 9734.995474208234,
+          "raw_unmeasured": 0,
+          "hysteresis_unmeasured": 0,
+          "raw_share": {
+            "flatbvh-sah": 0.6511627906976745,
+            "uniform-grid": 0.3488372093023256,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "winner_accuracy": 0.4883720930232558,
+          "by_margin": [
+            {
+              "margin": 0.0,
+              "switches": 4,
+              "cost": 9734.995474208234
+            },
+            {
+              "margin": 0.25,
+              "switches": 0,
+              "cost": 10091.148939393288
+            },
+            {
+              "margin": 0.5,
+              "switches": 0,
+              "cost": 10091.148939393288
+            },
+            {
+              "margin": 1.0,
+              "switches": 0,
+              "cost": 10091.148939393288
+            },
+            {
+              "margin": 2.0,
+              "switches": 0,
+              "cost": 10091.148939393288
+            },
+            {
+              "margin": 4.0,
+              "switches": 0,
+              "cost": 10091.148939393288
+            },
+            {
+              "margin": 8.0,
+              "switches": 0,
+              "cost": 10091.148939393288
+            },
+            {
+              "margin": 16.0,
+              "switches": 0,
+              "cost": 10091.148939393288
+            }
+          ]
+        }
+      },
+      "wins_outside_entrants": 0
+    },
+    "front_arc": {
+      "frames": 86,
+      "runs": 2,
+      "global_best": "uniform-grid",
+      "global_best_cost": 9668.651326082474,
+      "oracle_cost": 9368.107086079066,
+      "penalty_unit": 9767.900147080421,
+      "sweep": [
+        {
+          "multiplier": 0.0,
+          "penalty": 0.0,
+          "viterbi_switches": 13,
+          "viterbi_cost": 9368.107086079066,
+          "viterbi_objective": 9368.107086079066
+        },
+        {
+          "multiplier": 0.25,
+          "penalty": 2441.9750367701054,
+          "viterbi_switches": 2,
+          "viterbi_cost": 9383.211738483851,
+          "viterbi_objective": 9440.00185561804
+        },
+        {
+          "multiplier": 1.0,
+          "penalty": 9767.900147080421,
+          "viterbi_switches": 1,
+          "viterbi_cost": 9492.19083154756,
+          "viterbi_objective": 9605.771065815936
+        },
+        {
+          "multiplier": 4.0,
+          "penalty": 39071.600588321686,
+          "viterbi_switches": 0,
+          "viterbi_cost": 9668.651326082474,
+          "viterbi_objective": 9668.651326082474
+        },
+        {
+          "multiplier": 16.0,
+          "penalty": 156286.40235328674,
+          "viterbi_switches": 0,
+          "viterbi_cost": 9668.651326082474,
+          "viterbi_objective": 9668.651326082474
+        }
+      ],
+      "seeds": {
+        "1337": {
+          "margin": 0.0,
+          "raw_switches": 0,
+          "hysteresis_switches": 0,
+          "raw_cost": 9668.651326082474,
+          "hysteresis_cost": 9668.651326082474,
+          "raw_unmeasured": 0,
+          "hysteresis_unmeasured": 0,
+          "raw_share": {
+            "flatbvh-sah": 0.0,
+            "uniform-grid": 1.0,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "winner_accuracy": 0.5116279069767442,
+          "by_margin": [
+            {
+              "margin": 0.0,
+              "switches": 0,
+              "cost": 9668.651326082474
+            },
+            {
+              "margin": 0.25,
+              "switches": 0,
+              "cost": 9668.651326082474
+            },
+            {
+              "margin": 0.5,
+              "switches": 0,
+              "cost": 9668.651326082474
+            },
+            {
+              "margin": 1.0,
+              "switches": 0,
+              "cost": 9668.651326082474
+            },
+            {
+              "margin": 2.0,
+              "switches": 0,
+              "cost": 9668.651326082474
+            },
+            {
+              "margin": 4.0,
+              "switches": 0,
+              "cost": 9668.651326082474
+            },
+            {
+              "margin": 8.0,
+              "switches": 0,
+              "cost": 9668.651326082474
+            },
+            {
+              "margin": 16.0,
+              "switches": 0,
+              "cost": 9668.651326082474
+            }
+          ]
+        },
+        "7": {
+          "margin": 0.0,
+          "raw_switches": 2,
+          "hysteresis_switches": 2,
+          "raw_cost": 9514.800140558287,
+          "hysteresis_cost": 9514.800140558287,
+          "raw_unmeasured": 0,
+          "hysteresis_unmeasured": 0,
+          "raw_share": {
+            "flatbvh-sah": 0.4186046511627907,
+            "uniform-grid": 0.5813953488372093,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "winner_accuracy": 0.5813953488372093,
+          "by_margin": [
+            {
+              "margin": 0.0,
+              "switches": 2,
+              "cost": 9514.800140558287
+            },
+            {
+              "margin": 0.25,
+              "switches": 0,
+              "cost": 10133.837311716967
+            },
+            {
+              "margin": 0.5,
+              "switches": 0,
+              "cost": 10133.837311716967
+            },
+            {
+              "margin": 1.0,
+              "switches": 0,
+              "cost": 10133.837311716967
+            },
+            {
+              "margin": 2.0,
+              "switches": 0,
+              "cost": 10133.837311716967
+            },
+            {
+              "margin": 4.0,
+              "switches": 0,
+              "cost": 10133.837311716967
+            },
+            {
+              "margin": 8.0,
+              "switches": 0,
+              "cost": 10133.837311716967
+            },
+            {
+              "margin": 16.0,
+              "switches": 0,
+              "cost": 10133.837311716967
+            }
+          ]
+        }
+      },
+      "wins_outside_entrants": 0
+    },
+    "revisit": {
+      "frames": 181,
+      "runs": 2,
+      "global_best": "uniform-grid",
+      "global_best_cost": 9636.652094253519,
+      "oracle_cost": 9330.64098571809,
+      "penalty_unit": 9690.000146865845,
+      "sweep": [
+        {
+          "multiplier": 0.0,
+          "penalty": 0.0,
+          "viterbi_switches": 29,
+          "viterbi_cost": 9330.64098571809,
+          "viterbi_objective": 9330.64098571809
+        },
+        {
+          "multiplier": 0.25,
+          "penalty": 2422.500036716461,
+          "viterbi_switches": 4,
+          "viterbi_cost": 9344.162528522766,
+          "viterbi_objective": 9397.698440936389
+        },
+        {
+          "multiplier": 1.0,
+          "penalty": 9690.000146865845,
+          "viterbi_switches": 4,
+          "viterbi_cost": 9344.162528522766,
+          "viterbi_objective": 9558.30617817726
+        },
+        {
+          "multiplier": 4.0,
+          "penalty": 38760.00058746338,
+          "viterbi_switches": 0,
+          "viterbi_cost": 9636.652094253519,
+          "viterbi_objective": 9636.652094253519
+        },
+        {
+          "multiplier": 16.0,
+          "penalty": 155040.00234985352,
+          "viterbi_switches": 0,
+          "viterbi_cost": 9636.652094253519,
+          "viterbi_objective": 9636.652094253519
+        }
+      ],
+      "seeds": {
+        "1337": {
+          "margin": 0.0,
+          "raw_switches": 0,
+          "hysteresis_switches": 0,
+          "raw_cost": 9636.652094253519,
+          "hysteresis_cost": 9636.652094253519,
+          "raw_unmeasured": 0,
+          "hysteresis_unmeasured": 0,
+          "raw_share": {
+            "flatbvh-sah": 0.0,
+            "uniform-grid": 1.0,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "winner_accuracy": 0.46408839779005523,
+          "by_margin": [
+            {
+              "margin": 0.0,
+              "switches": 0,
+              "cost": 9636.652094253519
+            },
+            {
+              "margin": 0.25,
+              "switches": 0,
+              "cost": 9636.652094253519
+            },
+            {
+              "margin": 0.5,
+              "switches": 0,
+              "cost": 9636.652094253519
+            },
+            {
+              "margin": 1.0,
+              "switches": 0,
+              "cost": 9636.652094253519
+            },
+            {
+              "margin": 2.0,
+              "switches": 0,
+              "cost": 9636.652094253519
+            },
+            {
+              "margin": 4.0,
+              "switches": 0,
+              "cost": 9636.652094253519
+            },
+            {
+              "margin": 8.0,
+              "switches": 0,
+              "cost": 9636.652094253519
+            },
+            {
+              "margin": 16.0,
+              "switches": 0,
+              "cost": 9636.652094253519
+            }
+          ]
+        },
+        "7": {
+          "margin": 0.0,
+          "raw_switches": 4,
+          "hysteresis_switches": 4,
+          "raw_cost": 9474.19350807838,
+          "hysteresis_cost": 9474.19350807838,
+          "raw_unmeasured": 0,
+          "hysteresis_unmeasured": 0,
+          "raw_share": {
+            "flatbvh-sah": 0.430939226519337,
+            "uniform-grid": 0.569060773480663,
+            "tinybvh": 0.0,
+            "bvh-index": 0.0
+          },
+          "winner_accuracy": 0.5414364640883977,
+          "by_margin": [
+            {
+              "margin": 0.0,
+              "switches": 4,
+              "cost": 9474.19350807838
+            },
+            {
+              "margin": 0.25,
+              "switches": 0,
+              "cost": 10046.994576280289
+            },
+            {
+              "margin": 0.5,
+              "switches": 0,
+              "cost": 10046.994576280289
+            },
+            {
+              "margin": 1.0,
+              "switches": 0,
+              "cost": 10046.994576280289
+            },
+            {
+              "margin": 2.0,
+              "switches": 0,
+              "cost": 10046.994576280289
+            },
+            {
+              "margin": 4.0,
+              "switches": 0,
+              "cost": 10046.994576280289
+            },
+            {
+              "margin": 8.0,
+              "switches": 0,
+              "cost": 10046.994576280289
+            },
+            {
+              "margin": 16.0,
+              "switches": 0,
+              "cost": 10046.994576280289
+            }
+          ]
+        }
+      },
+      "wins_outside_entrants": 0
+    }
+  }
+}

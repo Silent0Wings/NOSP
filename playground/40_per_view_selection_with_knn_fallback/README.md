@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, not run (2026-11-04).** The flow, unit tests and a quick smoke run exist. No full run has happened, and nothing below is a result of this idea.
 
 ## Idea
 
@@ -43,30 +43,53 @@ Idea 46's per-view structure selector, gated by idea 29's confidence signals. Wh
 These points came from checking the proposal against the repository on 2026-11-02:
 
 - No trained idea-14 selector exists. Idea 14 only measures; the predictor is the open sub-task `structure-class-model`, which idea 46 builds.
-- **Idea 29 has no run.** Its code is complete, but its gate is not frozen and no verdict exists, so its confidence signal is not yet known to be calibrated. It also works on plane-bin cost vectors, not structure entrants, so this idea computes the same three signals on the sidecar's entrant costs.
+- **Idea 29's gate FAILED on 2026-11-03: no threshold was feasible on its calibration set, so its signal is not calibrated.** The plan wanted that signal calibrated first, and it is not. This flow uses none of idea 29's thresholds. It computes the same three signals on the sidecar's entrant costs, because idea 29 works on plane-bin cost vectors, and fits its own thresholds with idea 29's unchanged `fit_gate.py`. A tier with no feasible threshold never fires, and the report says so.
 - **The safe default is uniform-grid, not the axis-split baseline.** Costs here are on idea 14's scale, where the global best is uniform-grid. Axis-split is not one of the entrants that win.
 - **A same-mesh firing rate says little about idea 17.** To serve as that diagnostic, the selector must also run on other meshes, so that arm is reported and not gated.
+- **Idea 46's full run (2026-11-04) leaves little room on interleaved views.** Its plain CE selector reaches 0.9575-0.9580 of the global best against an oracle of 0.9565, so a fallback has about 0.1 % to win there and the gate's second criterion is hard to meet. On the cap fold, always using flatbvh-sah already gives 0.919 of the global best, so that fold's global-best criterion is easy for any tier that fires. The default entrant is picked on the training views, though, and there it is uniform-grid.
+- **An infeasible tier can decide a unit.** If neither tier is feasible, the policy is the default entrant: its ratio to the global best is about 1.0, which fails the 0.985 criterion. `fit_gate.py` needs at least 99 accepted non-flat views.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation, so any verdict is provisional and says so in its detail. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0
 
 - **GateSpec:** every seed x split, min 6 units, `ratio_vs_global_best <= 0.985` and `ratio_vs_selector <= 1.0`, baseline: global best entrant (uniform-grid on the bunny).
 - **Pre-check:** None: idea 46's result decides whether this is worth running.
 
+## How it works
+
+| Stage | What it does |
+|---|---|
+| `poses` | `nosp_datagen --dump-poses`, idea 14's orbit: 1000 directions x 6 shells |
+| `select` | `nosp_structsel`: every pose through every entrant, to a `.nospstruct` sidecar |
+| `train` | idea 46's CE selector per seed x split, on the training fold only; exports ONNX bound to the sidecar |
+| `calibrate` | the three signals on the calibration fold; `fit_gate.py` fits the selector tier and the kNN tier separately |
+| `score` | the policy on held-out views, each choice looked up in the sidecar; logs the rate of each source |
+| `other_meshes` | reported, not gated: the bunny's selector and thresholds on idea 17's other four meshes, each with its own kNN index |
+| `summary` | `gate_summary.md`: gate, tiers, folds, per-shell breakdown, other meshes, pinned imports; decides through `GATE_SPEC` |
+
+- **Policy:** the selector's choice if the neighbours' signals for it pass, else the neighbours' vote if the signals for it pass, else the default entrant.
+- **Signals:** idea 29's definitions, with the default entrant where it has SAH. `s_dist` is the k-th neighbour distance over the median leave-one-out one, `s_margin` is the vote margin, and `s_agree` is the worst retention of the proposed entrant over the neighbours. k = 5, idea 29's gate k.
+- **Folds:** test is idea 46's held-out fold. `interleaved` calibrates on the poses at residue 1 of 5. `cap_holdout` calibrates on the band 0.4 < y <= 0.7 below the held-out cap. The selector and the kNN index see only what remains.
+- **Default entrant:** the cheapest on the training and calibration views. Idea 14's global best is computed over the whole sidecar, held-out views included, so it stays the gate's baseline and the policy never reads it.
+- **Pins:** `selector_core.py`, `train_selector.py`, `fit_gate.py` and the tools modules they import are hashed into `Params`, because the flow hash does not cover them. A change to any of them re-runs the flow.
+- **Training size:** this flow's selector trains on fewer views than idea 46's, since the calibration fold comes out of its training views. `policy / selector` compares against this flow's own selector.
+
 ## Depends on
 
 - Idea 46 built (imports its `selector_core.py`).
-- `knn-cg-run-and-validate` should freeze idea 29's gate first, because the owner ranked this idea as dependent on a calibrated signal.
+- `knn-cg-run-and-validate` should freeze idea 29's gate first, because the owner ranked this idea as dependent on a calibrated signal. That run ended in FAIL on 2026-11-03, so the owner should decide whether this idea still runs.
 
 ## Run
 
 ```bat
-playground\40_per_view_selection_with_knn_fallback\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+playground\40_per_view_selection_with_knn_fallback\run_all.bat --quick    rem smoke run: wiring only, never a verdict
+playground\40_per_view_selection_with_knn_fallback\run_all.bat --list     rem stages and resume status
+playground\40_per_view_selection_with_knn_fallback\run_all.bat            rem full run
 ```
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run. A quick run never reaches a tier: its calibration folds are smaller than the 99 views `fit_gate.py` needs, so it only proves the wiring. The tests cover the tiers on fixtures.

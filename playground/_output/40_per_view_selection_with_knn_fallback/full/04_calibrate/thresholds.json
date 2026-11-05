@@ -1,0 +1,180 @@
+{
+  "interleaved": {
+    "1337": {
+      "k": 5,
+      "default_entrant": 1,
+      "default_entrant_name": "uniform-grid",
+      "selector": {
+        "k": 5,
+        "agree_min": 1.0,
+        "margin_min": 1.0,
+        "dist_max": 1.1980615854263306,
+        "feasible": true,
+        "calib_accepted_nonflat": 265,
+        "calib_precision_nonflat": 0.9962264150943396,
+        "calib_cp_lower": 0.9822245819133002,
+        "calib_coverage_nonflat": 0.4809437386569873,
+        "calibration_nonflat": 551
+      },
+      "knn": {
+        "k": 5,
+        "agree_min": 1.0,
+        "margin_min": 1.0,
+        "dist_max": 1.1980615854263306,
+        "feasible": true,
+        "calib_accepted_nonflat": 270,
+        "calib_precision_nonflat": 0.9962962962962963,
+        "calib_cp_lower": 0.9825514757945655,
+        "calib_coverage_nonflat": 0.4900181488203267,
+        "calibration_nonflat": 551
+      }
+    },
+    "7": {
+      "k": 5,
+      "default_entrant": 1,
+      "default_entrant_name": "uniform-grid",
+      "selector": {
+        "k": 5,
+        "agree_min": 1.0,
+        "margin_min": 1.0,
+        "dist_max": 1.1980615854263306,
+        "feasible": true,
+        "calib_accepted_nonflat": 270,
+        "calib_precision_nonflat": 0.9962962962962963,
+        "calib_cp_lower": 0.9825514757945655,
+        "calib_coverage_nonflat": 0.4900181488203267,
+        "calibration_nonflat": 551
+      },
+      "knn": {
+        "k": 5,
+        "agree_min": 1.0,
+        "margin_min": 1.0,
+        "dist_max": 1.1980615854263306,
+        "feasible": true,
+        "calib_accepted_nonflat": 270,
+        "calib_precision_nonflat": 0.9962962962962963,
+        "calib_cp_lower": 0.9825514757945655,
+        "calib_coverage_nonflat": 0.4900181488203267,
+        "calibration_nonflat": 551
+      }
+    },
+    "42": {
+      "k": 5,
+      "default_entrant": 1,
+      "default_entrant_name": "uniform-grid",
+      "selector": {
+        "k": 5,
+        "agree_min": 1.0,
+        "margin_min": 1.0,
+        "dist_max": 1.1980615854263306,
+        "feasible": true,
+        "calib_accepted_nonflat": 270,
+        "calib_precision_nonflat": 0.9962962962962963,
+        "calib_cp_lower": 0.9825514757945655,
+        "calib_coverage_nonflat": 0.4900181488203267,
+        "calibration_nonflat": 551
+      },
+      "knn": {
+        "k": 5,
+        "agree_min": 1.0,
+        "margin_min": 1.0,
+        "dist_max": 1.1980615854263306,
+        "feasible": true,
+        "calib_accepted_nonflat": 270,
+        "calib_precision_nonflat": 0.9962962962962963,
+        "calib_cp_lower": 0.9825514757945655,
+        "calib_coverage_nonflat": 0.4900181488203267,
+        "calibration_nonflat": 551
+      }
+    }
+  },
+  "cap_holdout": {
+    "1337": {
+      "k": 5,
+      "default_entrant": 1,
+      "default_entrant_name": "uniform-grid",
+      "selector": {
+        "k": 5,
+        "agree_min": null,
+        "margin_min": null,
+        "dist_max": null,
+        "feasible": false,
+        "calib_accepted_nonflat": null,
+        "calib_precision_nonflat": null,
+        "calib_cp_lower": null,
+        "calib_coverage_nonflat": null,
+        "calibration_nonflat": 648
+      },
+      "knn": {
+        "k": 5,
+        "agree_min": null,
+        "margin_min": null,
+        "dist_max": null,
+        "feasible": false,
+        "calib_accepted_nonflat": null,
+        "calib_precision_nonflat": null,
+        "calib_cp_lower": null,
+        "calib_coverage_nonflat": null,
+        "calibration_nonflat": 648
+      }
+    },
+    "7": {
+      "k": 5,
+      "default_entrant": 1,
+      "default_entrant_name": "uniform-grid",
+      "selector": {
+        "k": 5,
+        "agree_min": null,
+        "margin_min": null,
+        "dist_max": null,
+        "feasible": false,
+        "calib_accepted_nonflat": null,
+        "calib_precision_nonflat": null,
+        "calib_cp_lower": null,
+        "calib_coverage_nonflat": null,
+        "calibration_nonflat": 648
+      },
+      "knn": {
+        "k": 5,
+        "agree_min": null,
+        "margin_min": null,
+        "dist_max": null,
+        "feasible": false,
+        "calib_accepted_nonflat": null,
+        "calib_precision_nonflat": null,
+        "calib_cp_lower": null,
+        "calib_coverage_nonflat": null,
+        "calibration_nonflat": 648
+      }
+    },
+    "42": {
+      "k": 5,
+      "default_entrant": 1,
+      "default_entrant_name": "uniform-grid",
+      "selector": {
+        "k": 5,
+        "agree_min": null,
+        "margin_min": null,
+        "dist_max": null,
+        "feasible": false,
+        "calib_accepted_nonflat": null,
+        "calib_precision_nonflat": null,
+        "calib_cp_lower": null,
+        "calib_coverage_nonflat": null,
+        "calibration_nonflat": 648
+      },
+      "knn": {
+        "k": 5,
+        "agree_min": null,
+        "margin_min": null,
+        "dist_max": null,
+        "feasible": false,
+        "calib_accepted_nonflat": null,
+        "calib_precision_nonflat": null,
+        "calib_cp_lower": null,
+        "calib_coverage_nonflat": null,
+        "calibration_nonflat": 648
+      }
+    }
+  }
+}

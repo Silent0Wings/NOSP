@@ -1,0 +1,13 @@
+{
+  "_comment": "Arms, split, depth, weighting and gate of idea 48, recorded before the first full run (plan Stage 1, Item 3). The gate's thresholds and the worst decile are the plan's; the thresholds await owner confirmation and do not move after the first full run. levels, folds, weighting and weight_cap are this build's choices, stated in the README: the plan names none of them. label_depth is idea 09's. The split is the one idea 09's trainer fixes, restated so the flow can refuse a trainer that changed it.",
+  "levels": 2,
+  "label_depth": 3,
+  "arms": ["control", "curriculum"],
+  "gate_arm": "curriculum",
+  "split": {"seed": 1337},
+  "folds": 5,
+  "weighting": "excess_over_label",
+  "weight_cap": 3.0,
+  "worst_decile_fraction": 0.1,
+  "gate": {"max_ratio_vs_control": 0.99, "max_worst_decile_ratio": 0.97}
+}

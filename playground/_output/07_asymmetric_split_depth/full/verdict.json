@@ -17,17 +17,17 @@
   "dataset": null,
   "report": "02_summary/gate_summary.md",
   "detail": "at least 1 mesh must satisfy gatePassed >= 1 (required: bunny): 0/3 pass; required unit(s) failed: ['bunny']; per-mesh verdicts computed by nosp_depth_budget_sweep (plan section 5)",
-  "finished_utc": "2026-11-03T09:14:23+00:00",
+  "finished_utc": "2026-11-04T14:42:27+00:00",
   "provenance": {
     "flow_sha256": "34f61eda17a5722339e29a1c2cbd3e8d73beeacd96ed07a2ece0180c68c70fb8",
     "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
     "imported_sha256": {},
-    "git_commit": "a1c42f1315ae2d39abd0270f4fbc02089f6498f8",
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
     "git_dirty": true,
     "binaries": [
       {
         "path": "build/bin/nosp_depth_budget_sweep.exe",
-        "sha256": "a635657db90566ef4319107baac712bcf335ab783e4f931877beaf660debf43b",
+        "sha256": "4fa0bf5e0c6c03d6c39ffe772fe18df7cce8925aabab830ae0bef94bcfd79f76",
         "stage": "sweep"
       }
     ],
@@ -36,13 +36,13 @@
         "name": "sweep",
         "status": "ran",
         "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
-        "finished_utc": "2026-11-03T09:14:23+00:00"
+        "finished_utc": "2026-11-04T14:42:27+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
         "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
-        "finished_utc": "2026-11-03T09:14:23+00:00"
+        "finished_utc": "2026-11-04T14:42:27+00:00"
       }
     ],
     "gate_spec": {

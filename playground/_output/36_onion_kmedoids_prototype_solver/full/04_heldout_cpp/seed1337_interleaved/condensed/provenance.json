@@ -1,0 +1,10 @@
+{
+  "command": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\build\\bin\\nosp_knn_prototype.exe heldout --model C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_interleaved\\condensed\\model.nospknn --dataset C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds --split C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\01_dataset\\seed1337_interleaved\\split.csv --thresholds C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_interleaved\\condensed\\thresholds.json --out C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\04_heldout_cpp\\seed1337_interleaved\\condensed",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-1-4.nospds",
+  "mesh_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt",
+  "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+  "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\02_cluster\\seed1337_interleaved\\condensed\\model.nospknn",
+  "subcommand": "heldout",
+  "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\36_onion_kmedoids_prototype_solver\\full\\03_calibrate\\seed1337_interleaved\\condensed\\thresholds.json",
+  "tool": "nosp_knn_prototype"
+}

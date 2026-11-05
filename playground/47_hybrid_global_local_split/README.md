@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: built 2026-11-04, no full run.** The flow and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate (`hybrid-global-local-split-run`).
 
 ## Idea
 
@@ -38,16 +38,40 @@ Tests whether a fixed split works at the root while view-dependent splits are on
 - **Backlog:** `hybrid-global-local-split` and `hybrid-global-local-split-run` in `.ignore/todo/todo.md` §S
 - **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
 
+## Arms
+
+All are scored by `nosp_pred_eval` tree mode on the same held-out views and rays, with Ct = 1.0 and Ci = 1.2.
+
+| Arm | Root | Below the root | Role |
+|---|---|---|---|
+| H0 | the model's | idea 09's recipe, unchanged | gate baseline |
+| H1 | the fixed plane | the same recipe, trained on labels below that plane | **the gate's arm** |
+| H2 | each view's own label root | H0's model | reported |
+| heuristic | longest axis, t = 0.5 | longest axis, t = 0.5 | gate baseline |
+
+**The root:** each view's label root holds the traced cost of all 153 sweep candidates. The fixed root is the candidate with the lowest sum over the training views. The held-out views are not read, and every seed shares the root because the labels and the split do not depend on the seed.
+
 ## Read this first
 
-These points came from checking the proposal against the repository on 2026-11-02:
+- **"Global" here means one fixed plane for all views**, chosen on training views only. A per-view root would be idea 01; H2 is the reported per-view arm.
+- `nosp_hier_datagen` has no forced-root flag, so `hgl_label_below_root` labels each root child with the engine's `HierarchicalLabeler`. It calls the engine and does not edit it.
+- **The gate does not compare against SAH.** Idea 09's model alone scores about 1.03 x SAH through `nosp_pred_eval`, so H1 can pass this gate and still cost more than a plain SAH tree. Every arm's cost against SAH is in `gate_summary.md`, and H1's is also in the verdict's detail. Read those next to any PASS.
+- **The costs are not idea 09's.** `nosp_pred_eval` builds SAH below the predicted levels; idea 09's recorded ratios come from `nosp_recursive_eval`, which stops at them. That tool cannot take a forced root (plan non-goal), so the heuristic is scored here by `nosp_pred_eval` too.
+- **Parity oracle:** `BruteForceIndex` answers frustum queries over boxes and has no ray API, so the plan's parity check uses a loop over all triangles, as idea 38 does.
 
-- **"Global" here means one fixed plane for all views**, chosen on training views only. A per-view root would be idea 01, which is reported as a separate arm.
-- `nosp_hier_datagen` has no forced-root flag, so labels below a fixed root need a small idea-local tool. It calls the engine and does not edit it.
+### Choices this build made, and why
+
+The plan leaves these open:
+
+- **Depth 2 for every arm** (`levels` in `configs/hybrid.json`). The gate names a depth-2 heuristic and idea 09's recipe scores at depth 2, so this keeps the comparison like for like. It leaves H1 one predicted level below its root. Labels stay at idea 09's depth 3.
+- **H2 uses H0's model**, because H0 was trained on trees whose root varies per view. The plan says only "per-view root label + model". H2's root is an oracle choice, so H2 is reported and decides nothing.
+- **H1 trains with idea 09's trainer unchanged**, so its root row is also a training row, with the same label on every view. The rollout never reads the model's root output.
+- **Only the chosen root candidate is traced in H1's labels.** The other 152 entries of that node's cost vector stay +inf. Nothing reads them.
+- **Layout:** the plan lists one C++ source. `cpp/src/hgl_label_below_root.cpp` is the library, so the tests can call it, and `cpp/src/tools/hgl_label_below_root_main.cpp` and `cpp/include/nosp/hgl/LabelBelowRoot.hpp` were added. The plan's `HierDataset`, `CameraPose` and `HierConfig` are `std::vector<HierarchicalExportView>`, `camera::OrbitPose` and `HierarchicalLabelerConfig`.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Also declared as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views <= 1.0, and pooled H1 cost / pooled depth-2 heuristic cost < 1.0
 
@@ -56,15 +80,19 @@ Proposed. Thresholds are the agent's and await owner confirmation. Declared here
 
 ## Depends on
 
-- Re-run idea 09 to confirm the base.
-- One guarded `add_subdirectory` block in root `CMakeLists.txt` (implementation stage only).
+- Re-run idea 09 to confirm the base (done 2026-11-02: PASS, flagged for review at 240 views).
+- One guarded `add_subdirectory` block in root `CMakeLists.txt`.
 
 ## Run
 
 ```bat
-playground\47_hybrid_global_local_split\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target hgl_label_below_root
+playground\47_hybrid_global_local_split\run_all.bat --quick    rem smoke run, never a verdict
+playground\47_hybrid_global_local_split\run_all.bat            rem full run: ask the owner first
 ```
+
+Tests: `ctest --test-dir build -L hgl` (the C++ suite and pytest in `tests/`).
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

@@ -1,0 +1,484 @@
+{
+  "fingerprint": "4aa9dffa2154c7c7",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v24_r16_seed1337_fixed.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
+      "finished_utc": "2026-11-04T20:33:22+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v24_r16_seed1337_fixed.nospds",
+          "sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "labels": {
+      "outputs": {
+        "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\02_labels\\trees.hier",
+        "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt"
+      },
+      "seconds": 2.4,
+      "metrics": {},
+      "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
+      "finished_utc": "2026-11-04T20:33:25+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_hier_datagen.exe",
+          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+          "stage": "labels"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed1337\\model.onnx",
+          "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed7\\model.onnx",
+          "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed42\\model.onnx",
+          "2024": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed2024\\model.onnx",
+          "11": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed11\\model.onnx",
+          "23": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed23\\model.onnx"
+        },
+        "manifests": {
+          "E1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+          "E2": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json"
+        },
+        "calibration_views": [
+          10,
+          16
+        ],
+        "scored_views": [
+          12,
+          14,
+          19,
+          23
+        ]
+      },
+      "seconds": 27.5,
+      "metrics": {
+        "holdout_axis_accuracy_seed1337": 0.42857,
+        "holdout_axis_accuracy_seed7": 0.52381,
+        "holdout_axis_accuracy_seed42": 0.33333,
+        "holdout_axis_accuracy_seed2024": 0.42857,
+        "holdout_axis_accuracy_seed11": 0.47619,
+        "holdout_axis_accuracy_seed23": 0.42857
+      },
+      "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
+      "finished_utc": "2026-11-04T20:33:52+00:00",
+      "binaries": []
+    },
+    "calibrate": {
+      "outputs": {
+        "thresholds": {
+          "E1": 1.0,
+          "E2": 1.0
+        },
+        "calibration": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\calibration.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 2,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 5,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          }
+        ]
+      },
+      "seconds": 5.9,
+      "metrics": {
+        "threshold_E1": 1.0,
+        "threshold_E2": 1.0
+      },
+      "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
+      "finished_utc": "2026-11-04T20:33:58+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "stage": "calibrate"
+        },
+        {
+          "path": "build/bin/uev_node_sweep.exe",
+          "sha256": "af9688fa2a36fa5cec6e4e75fa6e561ba2897481a442ad3c46df3dd042298fc0",
+          "stage": "calibrate"
+        },
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "calibrate"
+        }
+      ]
+    },
+    "rollouts": {
+      "outputs": {
+        "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\05_rollouts\\trees.json"
+      },
+      "seconds": 1.8,
+      "metrics": {},
+      "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
+      "finished_utc": "2026-11-04T20:34:00+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "stage": "rollouts"
+        },
+        {
+          "path": "build/bin/uev_node_sweep.exe",
+          "sha256": "af9688fa2a36fa5cec6e4e75fa6e561ba2897481a442ad3c46df3dd042298fc0",
+          "stage": "rollouts"
+        }
+      ]
+    },
+    "score_arms": {
+      "outputs": {
+        "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\arms.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E1_threshold4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 2,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold0.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold1.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold2.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold3.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\04_calibrate\\E2_threshold4.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 5,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": 9,
+            "model_sha256": "a1c24b9d790647e803cc7e0b417f7c0354f3680b61c9b0229b6714b4a3b9006c",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": 7,
+            "model_sha256": "56bfac8e1596963c755eef8f6cc0679dbc097e84f56951b9c993bdf89e4e9590",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\seed42.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": 11,
+            "model_sha256": "c4bcef47f5d0b3341674b69c75a67a084c0c7aadcf0cbf5f36bc702b2dacb07b",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\seed2024.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed2024\\model.onnx",
+            "mode": "tree",
+            "rows": 11,
+            "model_sha256": "be6d3767c59176cabc53bd4dbf24f404cca72dbf57e9080321e8bf9796c3ab27",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\seed11.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed11\\model.onnx",
+            "mode": "tree",
+            "rows": 12,
+            "model_sha256": "663383aa3b331303a6ad0194883361d8643b283d3e3a1ff9f22dc00df941b2ca",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\seed23.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\seed23\\model.onnx",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "17726169f4388cdb121bb2f8a49bdaa0b2b7633e77e9279923672f9a3395d17b",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\E1_vote.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 10,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\E1_vote_sweep.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E1.json",
+            "mode": "tree",
+            "rows": 10,
+            "model_sha256": "f634d2e7809da927e184717da498337b0c82f33642c5be085321cddc25f71cb3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\E2_vote.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 11,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\06_score_arms\\E2_vote_sweep.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\54_uncertainty_ensemble_vote\\quick\\03_train\\ensemble_E2.json",
+            "mode": "tree",
+            "rows": 11,
+            "model_sha256": "3d159dcec2bae3dc5fc65d54d4a0af8400c182e111d90f023dd1fe1e4f900d20",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          }
+        ]
+      },
+      "seconds": 0.8,
+      "metrics": {},
+      "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
+      "finished_utc": "2026-11-04T20:34:01+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "score_arms"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {},
+      "seconds": 0.9,
+      "metrics": {
+        "parity_rays": 1408.0,
+        "parity_hits": 176.0,
+        "parity_mismatches": 0.0
+      },
+      "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
+      "finished_utc": "2026-11-04T20:34:02+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "stage": "parity"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 2,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every ensemble must satisfy ratio_vs_members <= 0.99 and ratio_vs_heuristic < 1 and sweep_rate <= 0.2: 0/2 pass; vote+sweep / SAH (reported, not gated): E1 0.9674, E2 0.9710; member spread in training noise: E1 0.0340, E2 0.0084, a smaller gain cannot be told apart from it; PROVISIONAL: the gate's thresholds await owner confirmation"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "heuristic_vs_sah": 1.01573,
+        "ratio_vs_members_E1": 0.95475,
+        "ratio_vs_heuristic_E1": 0.95237,
+        "sweep_rate_E1": 0.41667,
+        "vote_sweep_vs_sah_E1": 0.96735,
+        "vote_vs_sah_E1": 1.00882,
+        "mean_member_vs_sah_E1": 1.0132,
+        "vote_vs_members_E1": 0.99568,
+        "member_spread_E1": 0.03404,
+        "single_member_tree_us_p99_E1": 644.3,
+        "all_members_tree_us_p99_E1": 1646.6,
+        "sweep_node_us_p99_E1": 268380.4,
+        "tree_total_us_p99_E1": 487385.2,
+        "ratio_vs_members_E2": 0.9627,
+        "ratio_vs_heuristic_E2": 0.95595,
+        "sweep_rate_E2": 0.41667,
+        "vote_sweep_vs_sah_E2": 0.97098,
+        "vote_vs_sah_E2": 0.99944,
+        "mean_member_vs_sah_E2": 1.00861,
+        "vote_vs_members_E2": 0.99091,
+        "member_spread_E2": 0.00843,
+        "single_member_tree_us_p99_E2": 616.6,
+        "all_members_tree_us_p99_E2": 1411.9,
+        "sweep_node_us_p99_E2": 226131.5,
+        "tree_total_us_p99_E2": 339187.8
+      },
+      "code_sha256": "97314e0ab392685c88d7dd8660390944e0e99273bbc71cfd57207a01dd618c67",
+      "finished_utc": "2026-11-04T20:34:02+00:00",
+      "binaries": []
+    }
+  }
+}

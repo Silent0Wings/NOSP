@@ -1,0 +1,16 @@
+{
+  "_comment": "Ensembles, thresholds, fold and gate of idea 54, recorded before the first full run (plan Stage 1, Item 3). The gate's thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run. The plan fixes 3 disjoint ensembles of 3 members and leaves the rest to this build, which states each choice and why in the README: E1 is idea 09's seeds and the others are the repository's other recorded seeds, chosen before any result; levels is 2 because the gate names a depth-2 heuristic; every calibration_every-th held-out view is the calibration fold, and only the other held-out views reach the gate; the thresholds are the grid the calibration fold picks from. The split is the one idea 09's trainer fixes, restated so the flow can refuse a trainer that changed it.",
+  "levels": 2,
+  "label_depth": 3,
+  "split": {"seed": 1337},
+  "calibration_every": 3,
+  "ensembles": {
+    "E1": [1337, 7, 42],
+    "E2": [2024, 11, 23],
+    "E3": [99, 314, 1001]
+  },
+  "thresholds": [0.1, 0.2, 0.3, 0.5, 1.0],
+  "arms": ["member", "vote", "vote_sweep", "heuristic"],
+  "gate_arm": "vote_sweep",
+  "gate": {"max_ratio_vs_members": 0.99, "below_ratio_vs_heuristic": 1.0, "max_sweep_rate": 0.2}
+}
