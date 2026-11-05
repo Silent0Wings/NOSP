@@ -280,8 +280,14 @@ if (Test-Path $venvPy) {
     Write-Host "  [OK] $venvPy present" -ForegroundColor Green
 } elseif ($TrainingVenv) {
     $basePy = $null
-    if (Get-Command py -ErrorAction SilentlyContinue) { $basePy = @("py", "-3") }
-    elseif (Get-Command python -ErrorAction SilentlyContinue) { $basePy = @("python") }
+    # Prefer 3.9, the version requirements.lock was frozen on: `py -3` can pick a release too new for onnxruntime.
+    $pathPyVer = if (Get-Command python -ErrorAction SilentlyContinue) { & python -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null }
+    if ($pathPyVer -eq "3.9") { $basePy = @("python") }
+    elseif (Get-Command py -ErrorAction SilentlyContinue) {
+        & py -3.9 --version *> $null
+        $basePy = if ($LASTEXITCODE -eq 0) { @("py", "-3.9") } else { @("py", "-3") }
+    }
+    elseif ($pathPyVer) { $basePy = @("python") }
     if (-not $basePy) {
         Write-Host "  [WARN] no Python 3 found (py launcher or python on PATH); install Python 3.9+ first" -ForegroundColor Red
         exit 1

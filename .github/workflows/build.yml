@@ -40,6 +40,13 @@ jobs:
       # -TrainingVenv: the E09 bound-run fixture needs tools/training/.venv, and
       # CMake refuses to configure tests without it (no green-by-skip,
       # cmake/examples/22_e07_e09.cmake). The script skips an existing venv.
+      # 3.9 is what requirements.lock was frozen on; the runner's default Python can be
+      # too new for onnxruntime, which stops the setup step below.
+      - name: Set up Python 3.9
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+
       - name: Cache training venv
         uses: actions/cache@v4
         with:
