@@ -92,7 +92,8 @@ jobs:
           } >> "$(cygpath -u "$GITHUB_STEP_SUMMARY")"
 
           cmake --preset release -DNOSP_BUILD_BENCHMARKS=OFF
-          cmake --build build --parallel
+          # -k 0: keep going, so one run reports every compile error (a full build takes about an hour).
+          cmake --build build --parallel -- -k 0
           # playground_integrity_selftest compares recorded verdicts with the local
           # build's binaries, so it can only hold on the machine that ran them.
           ctest --test-dir build -C Release \
