@@ -80,7 +80,7 @@ Generated data, runs and reports live outside this folder, under
 
 ```bat
 run_all.bat --quick          smoke run  (6 views, 8 rays, 2 epochs; never a verdict)
-run_all.bat                  full run   (48 views, 64 rays, 60 epochs)
+run_all.bat                  full run   (240 views, 64 rays, 120 epochs)
 run_all.bat --list           stages and their resume state
 run_all.bat --only eval      one stage, developer mode (verdict.json untouched)
 ```

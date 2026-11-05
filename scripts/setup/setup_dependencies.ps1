@@ -4,7 +4,9 @@ param (
     # Opt-in (torch is a large download): create tools/training/.venv and install
     # the training package. CMake's E09 bound-run fixture and every training /
     # pipeline script need it (setup-deps-fresh-machine, 2026-10-28).
-    [switch]$TrainingVenv
+    [switch]$TrainingVenv,
+    # With -TrainingVenv: install the newest versions pyproject.toml allows, not requirements.lock.
+    [switch]$PythonRanges
 )
 
 $ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -291,7 +293,17 @@ if (Test-Path $venvPy) {
         exit 1
     }
     & $venvPy -m pip install --upgrade pip
-    & $venvPy -m pip install -e "$ProjectRoot\tools\training[dev]"
+    # requirements.lock is what recorded results used, frozen on Python 3.9 (owner decision 2026-11-05).
+    $venvVer = & $venvPy -c "import sys; print('%d.%d' % sys.version_info[:2])"
+    if (-not $PythonRanges -and $venvVer -eq "3.9") {
+        & $venvPy -m pip install -r "$ProjectRoot\tools\training\requirements.lock"
+        if ($LASTEXITCODE -eq 0) { & $venvPy -m pip install --no-deps -e "$ProjectRoot\tools\training" }
+    } else {
+        if (-not $PythonRanges) {
+            Write-Host "  [WARN] Python $venvVer is not the 3.9 the lock was frozen on: installing from ranges, so results may differ" -ForegroundColor Yellow
+        }
+        & $venvPy -m pip install -e "$ProjectRoot\tools\training[dev]"
+    }
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  [WARN] pip install of tools/training failed (see above)" -ForegroundColor Red
         exit 1
