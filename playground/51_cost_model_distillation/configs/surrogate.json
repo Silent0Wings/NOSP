@@ -1,0 +1,10 @@
+{
+  "_comment": "Splits, models, training and gate of idea 51, recorded before the first full run (plan Stage 1, Item 3). The plan fixes the seeds, the gate and the targets; the rest are this flow's choices, stated here. Candidates: the 153 axis cells of the .nospds cost vector, because the .nospstruct sidecar has too few entrants to need a scorer. Splits: dataset_preprocessor's. Views and shells: idea 01's, the direct-model control. Epochs, learning rate and 32-view batches: idea 46's selector. Sizes: the classifier's width gives it the parameter count closest to the surrogate's. No validation view is read: training is a fixed number of epochs. The thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run.",
+  "splits": ["interleaved", "cap_holdout"],
+  "surrogate": {"hidden": 64, "embed": 16},
+  "classifier": {"hidden": 40},
+  "train": {"learning_rate": 0.001, "batch_views": 32},
+  "gate_min_eta_pooled": 0.5,
+  "gate_min_speedup": 100.0,
+  "label_parity_max_rel_error": 0.0001
+}

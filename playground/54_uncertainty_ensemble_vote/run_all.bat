@@ -1,6 +1,10 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 54 - uncertainty_ensemble_vote. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 54 - uncertainty ensemble vote (idea 09's model in voting ensembles, with the exact sweep where the members disagree).
+rem   run_all.bat               full run (240 views, 3 ensembles of 3 members)
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
+rem Needs uev_node_sweep.exe and x38_family_tree.exe in the build's bin folder (cmake --build build --target uev_node_sweep).
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

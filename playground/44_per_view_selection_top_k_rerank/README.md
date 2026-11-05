@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, not run (2026-11-04).** The flow, unit tests and a quick smoke run exist. No full run has happened, and nothing below is a result of this idea.
 
 ## Idea
 
@@ -45,15 +45,42 @@ These points came from checking the proposal against the repository on 2026-11-0
 - No trained idea-14 selector exists. Idea 14 only measures; the predictor is the open sub-task `structure-class-model`, which idea 46 builds.
 - **No cheap estimate exists yet, and the obvious one may cost more than the gain.** `nosp_structsel` clamps `--rays` to at least 8, so a small trace is 64 rays per structure. Against 4096 rays per view, tracing 3 structures on every view is about 4.7 % of a full trace (assuming cost scales with ray count, not measured), which is more than the 4.369 % oracle gain. On that estimate, reranking every view would not pay. The plan reranks only when the selector's margin is low, or once every N frames, with k = 2 as an arm.
 - This means the idea is not as cheap as the backlog proposal assumed. It needs idea 46 first.
+- **The plan's 8 x 8 estimate does not exist (checked 2026-11-04).** `nosp_structsel` clamps `--rays` to at least 8 and writes 64 rays per view in its header, but `GenerateRayGrid` clamps to 16 (`src/camera/ViewpointMetricProfiler.cpp:206`), so `--rays 8` traces 256 rays: its composites were identical, value for value, to a `--rays 16` run on the same poses. A true 64-ray estimate would need a new tool. This flow asks for `--rays 16`, so its header is true. Each candidate costs 6.25 % of a 4096-ray trace, not 1.56 %, so reranking a view costs about 12.5 % at k = 2 and 18.75 % at k = 3, if cost scales with ray count. The flow charges the measured composites, whichever way that turns out.
+- **Idea 46's full run (2026-11-04) leaves almost no room for that charge.** On interleaved views its CE selector reaches 0.9575-0.9580 of the global best against an oracle of 0.9565, about 0.15 % at most. At 12.5 % per reranked view, that pays for about 1 % of views even if every rerank lands on a view holding the gain. So the second criterion is hard to meet there, and 0.01 joined the margin grid for this reason. On the cap fold the room is larger (oracle 0.907), but always choosing flatbvh-sah already gives 0.919, so that fold's first criterion says little about reranking. Those are idea 46's numbers. This flow's selector trains on fewer views, and in idea 40, which used the same folds, the cap selector reached 0.916-0.931, so its room may be wider here.
+- **The second criterion can pass vacuously.** An arm that reranks nothing costs exactly what top-1 costs, a ratio of exactly 1.0, and on the bunny top-1 meets the first criterion too. So tuning can pick only arms that fire on the calibration fold. A unit whose tuned arm fires on no held-out view gets a NaN for that criterion and fails. The criterion's threshold is unchanged, but this is the implementer's reading, for the owner to confirm.
+- **The pre-check needs a reading, and it matters.** "Charged oracle" could mean charging every view. At these charges that misses 0.985 on every fold (about 0.96 + 0.125), which would end the flow before any margin-gated arm ran, although the plan adds those arms because every-view reranking cannot pay. So the pre-check takes the best declared arm, each charged only on the views it fires on. Read this way it will rarely fire. The every-view figures are still written to `precheck.md` and to `verdict.json`. The owner should confirm this reading.
+- **`every_n` cannot do what the plan hoped on this data.** The orbit has no frame order and a rerank carries over to no other view, so reranking 1 view in N thins the charge and the gain alike. Carry-over needs a camera path, which is idea 45's ground.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation, so any verdict is provisional and says so in its detail. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed x split: pooled net rerank cost (estimate rays charged) / pooled global-best cost on the held-out views <= 0.985, and pooled net rerank cost / pooled top-1 selector cost <= 1.0
 
 - **GateSpec:** every seed x split, min 6 units, `net_ratio_vs_global_best <= 0.985` and `net_ratio_vs_top1 <= 1.0`, baseline: global best entrant and the top-1 selector.
 - **Pre-check:** If charged oracle rerank (perfect choice, estimate charged) cannot reach 0.985, the flow ends FAIL.
+
+## How it works
+
+| Stage | What it does |
+|---|---|
+| `poses` | `nosp_datagen --dump-poses`, idea 14's orbit: 1000 directions x 6 shells |
+| `select` | `nosp_structsel`: every pose through every entrant at 64 x 64 rays, to the full-ray sidecar |
+| `estimate` | `nosp_structsel --rays 16` on the same poses, to the low-ray sidecar; refused unless it covers the same views, mesh, Ct and Ci |
+| `train` | idea 46's CE selector per seed x split, on the training fold only; exports ONNX bound to the sidecar |
+| `calibrate` | tunes k, margin threshold and `every_n` on the calibration fold, estimate charged |
+| `precheck` | ends a full run with FAIL if a unit's best arm misses 0.985 of the global best even with a perfect choice and the charge |
+| `score` | the tuned arm on held-out views, each choice looked up in the full-ray sidecar plus its charge; every arm is reported |
+| `summary` | `gate_summary.md`: gate, arms, folds, per-shell breakdown, pinned imports; decides through `GATE_SPEC` |
+
+- **Policy:** when an arm fires, each of the selector's top k entrants is traced with the low-ray grid and the lowest composite wins, with the selector's rank breaking a tie. Net cost is the choice's full-ray composite plus all k low-ray composites. A view it does not fire on costs what top-1 costs. k = 1 traces nothing and is the top-1 selector.
+- **Charge:** the plan's `net_cost` takes `estimate_tests: int`, but node and triangle tests carry different weights, so the charge here is the low-ray sidecar's composite: a float, at the same Ct and Ci.
+- **Margin:** top-1 logit minus top-2 logit, because the softmax probabilities of a trained CE model saturate and tie.
+- **Arms:** k of 2 or 3, with either a margin threshold firing on the lowest 1, 2, 5, 10, 20, 35, 50, 75 or 100 % of the calibration fold's margins, or 1 view in 2, 4, 8 or 16. Tuning takes the lowest calibration net cost.
+- **Choices the plan does not fix, made after idea 46's and idea 40's full results had been read:** the `ce` arm (the plan names none, and CE was measured cheaper, so it is the harder baseline), idea 40's calibration folds (residue 1 of 5, and the band 0.4 < y <= 0.7, which idea 40's tracker entry asks the owner to review), and the arm grid. All are recorded in `configs/rerank.json`.
+- **Pins:** `selector_core.py`, `train_selector.py` and the tools modules they import are hashed into `Params`, because the flow hash does not cover them. A change to any of them re-runs the flow.
+- **Training size:** this flow's selector trains on fewer views than idea 46's, since the calibration fold comes out of its training views. `net / top-1` compares against this flow's own selector.
+- **Not measured:** memory and build time of keeping the candidates resident, and the selector's inference time. None of them is in the net cost.
 
 ## Depends on
 
@@ -62,9 +89,11 @@ Proposed. Thresholds are the agent's and await owner confirmation. Declared here
 ## Run
 
 ```bat
-playground\44_per_view_selection_top_k_rerank\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+playground\44_per_view_selection_top_k_rerank\run_all.bat --quick    rem smoke run: wiring only, never a verdict
+playground\44_per_view_selection_top_k_rerank\run_all.bat --list     rem stages and resume status
+playground\44_per_view_selection_top_k_rerank\run_all.bat            rem full run
 ```
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: PRE-CHECK BUILT, later stages not built (2026-11-04), no full run yet.** The flow reads idea 26's recorded Gate 1 and stops there. Everything after the pre-check is declared but not implemented, because the pre-check blocks it today; see [What is not built](#what-is-not-built). `--quick` proves the wiring only. The gate below is provisional: its thresholds await owner confirmation.
 
 ## Idea
 
@@ -42,30 +42,80 @@ Pairs idea 26's cached path trees with a per-view selector. Idea 26's Model 5 di
 
 These points came from checking the proposal against the repository on 2026-11-02:
 
-- **Idea 26 has no verdict**, so there is no result to build on yet. Its run is owner-gated ("ask the owner first"), and its Gate 1 can still report nothing to learn. If it does, this idea ends with the same FAIL.
+- **Idea 26 has no verdict**, so there is no result to build on yet. Its run is owner-gated ("ask the owner first"), and its Gate 1 can still report nothing to learn. If it does, this idea ends with the same FAIL. **Superseded 2026-11-03:** idea 26's full run recorded FAIL at Gate 1, see below.
 - **Idea 14's entrants are not idea 26's trees.** Idea 14 compares generic structures, and idea 26 caches K = 5 path-weighted trees. The selector retrains on idea 26's cross-cost matrix and only reuses idea 46's code.
 - Model 5 already predicts swaps, so the gate has to beat Model 5 to be a real improvement.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99
 
 - **GateSpec:** every regime x seed, min 6 units, `ratio_vs_model5 <= 0.99`, baseline: idea 26's Model 5, with its oracle schedule and best fixed tree reported.
 - **Pre-check:** Idea 26's Gate 1 must pass on the headline path.
 
+## How the pre-check works
+
+`precheck_idea26_gate1` reads `playground/_output/26_path_segment_swap_scheduler/full/`: its `verdict.json` and the `gate1.json` of stage `gate1_great_circle`. It uses idea 26's full record in quick mode too, because a quick verdict is never a result (rule 5).
+
+| What the record says | Flow ends |
+|---|---|
+| No pass at the headline lambda | FAIL, exit 4, "nothing to learn" |
+| A pass at the headline lambda | moves on, then INCOMPLETE, exit 3, at the first unbuilt stage |
+| Either file missing or unreadable, a quick record, or no stage `gate1_great_circle` | INCOMPLETE, exit 3 |
+| `check_integrity` says idea 26's verdict is BROKEN (older code, rebuilt binary) or has no decision | INCOMPLETE, exit 3 |
+| `gate1.json` disagrees with the verdict's own metrics or with itself, more than one `gate1.json`, or no cell at the headline lambda | INCOMPLETE, exit 3 |
+
+The files the pre-check relied on go into this verdict's provenance by sha256: idea 26's two records, its flow scripts and `nosp_swap_scheduler.exe`. If idea 26 is re-run or its tool rebuilt, this idea's verdict shows as BROKEN until it is re-run, and the pre-check does not resume.
+
+## What the plan left open, and what was chosen
+
+- **"Pass" means a pass at lambda x1, not the tool's top-level result.** `gate1.json` says `"verdict": "PASS"` today, because lambda 0 passes in R1. At lambda 0 a swap costs nothing, so it cannot say when a swap pays off, and this idea exists to answer exactly that. Idea 26's own flow refuses to train on a lambda 0 pass for the same reason. Read literally, the plan's "must pass on the headline path" could accept that PASS, so **the owner may want to confirm this reading**. The flow reads `passing_lambdas` and the value lives in `configs/paths.json`.
+- **A pass in either regime clears the pre-check.** The tool's rule, kept as it is.
+- **Stale or contradictory means INCOMPLETE, like missing.** A record that cannot be trusted is not evidence of failure. The brief states this for a missing record; extending it to the other cases is the implementer's choice.
+
+## Plan corrections found while building
+
+- **Reads the record instead of running `gate1` (plan Stage 2 Item 1, and "own control").** The plan says to run `nosp_swap_scheduler gate1` in this flow. Idea 53's pre-check reads idea 26's recorded output instead, as instructed for this build, with the staleness checks above standing in for re-measuring.
+- **The premise "idea 26 has no verdict" no longer holds.** It recorded FAIL at Gate 1 on 2026-11-03 and again on the re-run.
+- **The baseline does not exist.** Idea 26 stopped before training, so no Model 5 has been trained. `tools/training/train_model5.py` and `export_model5_onnx.py` exist, but have never produced a model in idea 26's flow.
+- **`nosp_swap_scheduler eval` takes only `--policy network|lookup`.** Scoring a selector's schedule "by the same tool" will need either a selector exported in the network policy's ONNX shape or a new tool. This was not resolved, since nothing can reach it yet.
+
+## What is not built
+
+These stages are declared with `S.not_implemented`, so `--list` shows the flow's full shape. None of them runs, and no number comes from them.
+
+| Stage | Plan | Needs |
+|---|---|---|
+| `train_model5_baseline` | Section 2, own control | Model 5 trained on idea 26's dataset, seeds x R1 and R2 |
+| `train_path_selector` | Stage 2 Item 2 | `scripts/train_path_selector.py`, `selector_core.py` from idea 46 with its sha256 pinned in `Params` |
+| `tune_margin` | Stage 2 Item 3, Stage 1 Item 2 | `scripts/swap_policy.py` (`expected_saving`, `schedule`) |
+| `score_regimes` | Stage 2 Item 3, Stage 3 Item 4 | selector and Model 5 schedules scored on R1 and R2, measured trace and load costs |
+| `summary` | Section 5.1 | the one deciding stage, `GATE_SPEC.evaluate` then `ctx.decide_gate` |
+
+Also not written, because they would test code that nothing can run: `swap_policy.py` and its tests from plan Stage 3 Item 1 (no swap when the saving is below the cost; no tree outside the bucket). The plan does not say over how many frames a per-frame saving is compared to a one-off load cost. That choice shapes the result, so it should be made when the stage can run. `selector_core.py` is not imported, so nothing is pinned yet.
+
+If idea 26 is ever reopened and passes at lambda x1, the flow moves past the pre-check and ends INCOMPLETE at `train_model5_baseline`. It can't report a result until these stages exist.
+
 ## Depends on
 
-- `path-segment-swap-scheduler-run` (owner-gated).
-- Idea 46 built.
+- `path-segment-swap-scheduler-run` (owner-gated). Done: FAIL at Gate 1.
+- Idea 46 built. Needed only by the unbuilt stages.
+
+## Tests
+
+```bat
+tools\training\.venv\Scripts\python.exe -m pytest playground\53_path_segment_swap_with_selector\tests -q
+```
 
 ## Run
 
 ```bat
-playground\53_path_segment_swap_with_selector\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+playground\53_path_segment_swap_with_selector\run_all.bat            rem reads idea 26's record, about 2 s
+playground\53_path_segment_swap_with_selector\run_all.bat --quick    rem wiring only, never a result
 ```
 
 ## Results
 
-None. The idea has not been built or run.
+None yet: this idea has no full run. Idea 26's recorded full run, which the pre-check reads, passes Gate 1 only at lambda 0. At the headline lambda x1 its oracle schedule beats the best single tree (R1 10.91 %, R2 9.96 %) but loses to the whole-path tree (R1 -4.60 %, R2 -5.01 %), against a 1 % requirement over both. Those are idea 26's numbers, not this idea's.

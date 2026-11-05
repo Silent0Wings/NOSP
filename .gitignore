@@ -112,6 +112,8 @@ Thumbs.db
 
 # Stray console captures / build logs at the repo root
 /*_out.txt
+/*_debug.txt
+/*_tmp/
 build-*.log
 /build-*.log
 /build-*_*.log

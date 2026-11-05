@@ -1,0 +1,110 @@
+{
+  "1337": {
+    "best": 0,
+    "margin": 0.0,
+    "grid": [
+      {
+        "margin": 0.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 0.25,
+        "switches": 0,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 0.5,
+        "switches": 0,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 1.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 2.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 4.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 8.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 16.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      }
+    ]
+  },
+  "7": {
+    "best": 0,
+    "margin": 0.0,
+    "grid": [
+      {
+        "margin": 0.0,
+        "switches": 5,
+        "worst_cost_ratio": 1.0,
+        "eligible": true
+      },
+      {
+        "margin": 0.25,
+        "switches": 0,
+        "worst_cost_ratio": 1.0574720427331037,
+        "eligible": false
+      },
+      {
+        "margin": 0.5,
+        "switches": 0,
+        "worst_cost_ratio": 1.0574720427331037,
+        "eligible": false
+      },
+      {
+        "margin": 1.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0574720427331037,
+        "eligible": false
+      },
+      {
+        "margin": 2.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0574720427331037,
+        "eligible": false
+      },
+      {
+        "margin": 4.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0574720427331037,
+        "eligible": false
+      },
+      {
+        "margin": 8.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0574720427331037,
+        "eligible": false
+      },
+      {
+        "margin": 16.0,
+        "switches": 0,
+        "worst_cost_ratio": 1.0574720427331037,
+        "eligible": false
+      }
+    ]
+  }
+}

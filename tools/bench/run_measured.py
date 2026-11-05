@@ -20,6 +20,8 @@ Python 3, STDLIB ONLY. Windows.
 3. Any sample above the machine's limit makes the run's numbers INVALID: the
    record says so, DIR/NAME.LOAD_INVALID is written, and the wrapper exits 6.
    A clean run returns the command's own exit code.
+   A command that could not be launched measured nothing: the status says NOT MEASURED,
+   DIR/NAME.LAUNCH_FAILED is written, and the wrapper exits 3 (with --record-only too).
 Records: DIR/NAME.md and DIR/NAME.json (machine facts, checks before, load
 samples during, the command, its exit code, NVIDIA state before / after and the
 "P6 thermal (after run)" row, check_after).
@@ -42,7 +44,7 @@ so shared_sha256 / flow_sha256 and every recorded verdict stay valid.
 
 Exit codes: the command's own code on a clean run (or with --record-only);
 4 preflight FAIL (nothing launched); 6 the run was measured under foreign load;
-3 bad usage / preflight could not run.
+3 bad usage / preflight could not run / the command could not be launched.
 """
 
 import argparse
@@ -58,6 +60,7 @@ import preflight  # noqa: E402  (same folder; stdlib only)
 
 EXIT_PREFLIGHT_FAIL = 4
 EXIT_LOAD_INVALID = 6
+EXIT_LAUNCH_FAILED = 3
 
 
 def _utc():
@@ -77,8 +80,10 @@ def playground_target(idea, rest):
 
 def write_record(path_md, path_json, data):
     ran = data.get("ended_utc") is not None
+    launch_error = data.get("launch_error")
     lines = [f"# Measured run: {data['status']}", "",
              f"- command: `{' '.join(data['command'])}`",
+             f"- started {data['started_utc']}; the command could NOT be launched: {launch_error}" if launch_error else
              (f"- started {data['started_utc']}, ended {data['ended_utc']}, {data['duration_s']:.0f} s; "
               f"command exit code {data['command_exit']}") if ran else
              f"- checked {data['started_utc']}; the command was NOT launched",
@@ -150,7 +155,8 @@ def main(argv=None):
     record_dir.mkdir(parents=True, exist_ok=True)
     md, js = record_dir / f"{prefix}.md", record_dir / f"{prefix}.json"
     m_pre, m_load = record_dir / f"{prefix}.PREFLIGHT_FAILED", record_dir / f"{prefix}.LOAD_INVALID"
-    for stale in (m_pre, m_load):
+    m_launch = record_dir / f"{prefix}.LAUNCH_FAILED"
+    for stale in (m_pre, m_load, m_launch):
         stale.unlink(missing_ok=True)
 
     # load_sampler loads kernel32/ntdll at import (Windows only): import it only for --sampler ctypes.
@@ -186,17 +192,20 @@ def main(argv=None):
         monitor = load_sampler.LoadMonitor([os.getpid()], args.sample_interval, sampler).start()
     else:
         monitor = preflight.LoadMonitor([os.getpid()], args.sample_interval).start()
+    launch_error = None
     try:
         rc = subprocess.call(command)
     except OSError as e:
-        print(f"run_measured: cannot launch {command[0]}: {e}", file=sys.stderr)
-        rc = 3
+        launch_error = f"{command[0]}: {e}"
+        print(f"run_measured: cannot launch {launch_error}", file=sys.stderr)
+        rc = EXIT_LAUNCH_FAILED
     # NVIDIA state read right after the command exits, BEFORE the end load sample
     # (monitor.stop() takes ~2.5 s more); the GPU may already be idle by then.
     nv_after = preflight.nvidia_state()
     samples = monitor.stop()
     during = preflight.check_during(samples, limit)
-    data.update(ended_utc=_utc(), duration_s=monitor.duration_s, command_exit=rc, samples=samples,
+    data.update(ended_utc=_utc(), duration_s=monitor.duration_s, command_exit=None if launch_error else rc,
+                launch_error=launch_error, samples=samples,
                 sample_errors=monitor.errors, check_during=during, nvidia_after=nv_after,
                 check_after=list(preflight.check_after_run(nv_after)))
 
@@ -210,8 +219,16 @@ def main(argv=None):
     if invalid:
         state = "INVALID: measured under foreign load" + ("" if not pre_failed else f"; {state}")
     exit_code = rc if (record_only or not invalid) else EXIT_LOAD_INVALID
+    if launch_error:
+        # Nothing ran, so no load or preflight state can make these numbers valid.
+        m_launch.write_text(launch_error + "\n", encoding="utf-8")
+        state = f"NOT MEASURED: command could not be launched ({launch_error})"
+        exit_code = EXIT_LAUNCH_FAILED
     data.update(status=state, exit=exit_code)
     write_record(md, js, data)
+    if launch_error:
+        print(f"run_measured: {state}; record {md}", file=sys.stderr)
+        return exit_code
     print(f"run_measured: {state}; command exit {rc}; record {md}", file=sys.stderr if invalid else sys.stdout)
     return exit_code
 

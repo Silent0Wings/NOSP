@@ -1,0 +1,2 @@
+C_T2_S2_uniform_sphere
+C_T2_S3_log_exact

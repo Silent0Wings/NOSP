@@ -1,6 +1,10 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 40 - per_view_selection_with_knn_fallback. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 40 - a per-view selector that falls back to same-mesh kNN or the global best.
+rem   run_all.bat               full run (1000 directions x 6 shells, 3 seeds, 2 splits, 4 reported meshes)
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
+rem Needs nosp_datagen.exe and nosp_structsel.exe in build\bin.
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

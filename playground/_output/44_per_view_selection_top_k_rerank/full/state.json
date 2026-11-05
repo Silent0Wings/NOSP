@@ -1,0 +1,227 @@
+{
+  "fingerprint": "fa3e79357ece989c",
+  "stages": {
+    "poses": {
+      "outputs": {
+        "poses": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\01_poses\\poses.csv"
+      },
+      "seconds": 0.2,
+      "metrics": {
+        "poses": 6000
+      },
+      "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
+      "finished_utc": "2026-11-04T17:34:22+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "poses"
+        }
+      ]
+    },
+    "select": {
+      "outputs": {
+        "sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\02_select\\structures.nospstruct",
+        "global_best": "uniform-grid"
+      },
+      "seconds": 301.1,
+      "metrics": {
+        "view_dependence_index": 0.4962,
+        "oracle_gain_pct": 4.369
+      },
+      "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
+      "finished_utc": "2026-11-04T17:39:23+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+          "stage": "select"
+        }
+      ]
+    },
+    "estimate": {
+      "outputs": {
+        "estimate_sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\03_estimate\\structures.nospstruct"
+      },
+      "seconds": 152.5,
+      "metrics": {},
+      "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
+      "finished_utc": "2026-11-04T17:41:56+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_structsel.exe",
+          "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+          "stage": "estimate"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "interleaved": {
+            "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\interleaved\\seed1337\\selector.onnx",
+            "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\interleaved\\seed7\\selector.onnx",
+            "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\interleaved\\seed42\\selector.onnx"
+          },
+          "cap_holdout": {
+            "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\cap_holdout\\seed1337\\selector.onnx",
+            "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\cap_holdout\\seed7\\selector.onnx",
+            "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\cap_holdout\\seed42\\selector.onnx"
+          }
+        }
+      },
+      "seconds": 37.8,
+      "metrics": {},
+      "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
+      "finished_utc": "2026-11-04T17:42:34+00:00",
+      "binaries": []
+    },
+    "calibrate": {
+      "outputs": {
+        "thresholds": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\05_calibrate\\thresholds.json"
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
+      "finished_utc": "2026-11-04T17:42:34+00:00",
+      "binaries": []
+    },
+    "precheck": {
+      "outputs": {
+        "precheck": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\06_precheck\\precheck.md"
+      },
+      "seconds": 0.5,
+      "metrics": {
+        "charged_oracle_best_interleaved_seed1337": 0.95936,
+        "charged_oracle_every_view_k2_interleaved_seed1337": 1.08308,
+        "charged_oracle_best_interleaved_seed7": 0.95912,
+        "charged_oracle_every_view_k2_interleaved_seed7": 1.08319,
+        "charged_oracle_best_interleaved_seed42": 0.95892,
+        "charged_oracle_every_view_k2_interleaved_seed42": 1.08323,
+        "charged_oracle_best_cap_holdout_seed1337": 0.93186,
+        "charged_oracle_every_view_k2_cap_holdout_seed1337": 1.03271,
+        "charged_oracle_best_cap_holdout_seed7": 0.91597,
+        "charged_oracle_every_view_k2_cap_holdout_seed7": 1.02779,
+        "charged_oracle_best_cap_holdout_seed42": 0.92213,
+        "charged_oracle_every_view_k2_cap_holdout_seed42": 1.0293
+      },
+      "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
+      "finished_utc": "2026-11-04T17:42:35+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\07_score\\scores.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\07_score\\interleaved_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\interleaved\\seed1337\\selector.onnx",
+            "mode": "structure_choice",
+            "rows": 1200,
+            "model_sha256": "b7619297a4afa73c556cf995e679f4ce0ccc431a3c06e40032d4a71ebcd763d9",
+            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\07_score\\interleaved_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\interleaved\\seed7\\selector.onnx",
+            "mode": "structure_choice",
+            "rows": 1200,
+            "model_sha256": "2ca85124e433ec11d950eb24297383a21f4b1edfff2a047df4ea3113d5d4ca31",
+            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\07_score\\interleaved_seed42.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\interleaved\\seed42\\selector.onnx",
+            "mode": "structure_choice",
+            "rows": 1200,
+            "model_sha256": "47f64d6c70db0ef125775f8a837cbb671643789c14cc33a8a86260047a4893be",
+            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\07_score\\cap_holdout_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\cap_holdout\\seed1337\\selector.onnx",
+            "mode": "structure_choice",
+            "rows": 900,
+            "model_sha256": "5c90bd502dcbf19304ccd54aa4da970c0be86a352b43eb0f984fc9fd0ce06e06",
+            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\07_score\\cap_holdout_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\cap_holdout\\seed7\\selector.onnx",
+            "mode": "structure_choice",
+            "rows": 900,
+            "model_sha256": "f6dd047918d6f84058b503bd0dfdeca650ca839ee4c8d29cafafffc7acec4677",
+            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\07_score\\cap_holdout_seed42.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\44_per_view_selection_top_k_rerank\\full\\04_train\\cap_holdout\\seed42\\selector.onnx",
+            "mode": "structure_choice",
+            "rows": 900,
+            "model_sha256": "019547e6b5d59bd0f4e68e3c969ef04c97471b137d9fa13cc5c9cf1c584a21aa",
+            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+          }
+        ]
+      },
+      "seconds": 1.0,
+      "metrics": {},
+      "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
+      "finished_utc": "2026-11-04T17:42:36+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 6,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every seed x split must satisfy net_ratio_vs_global_best <= 0.985 and net_ratio_vs_top1 <= 1: 0/6 pass; PROVISIONAL: the gate's thresholds await owner confirmation; the estimate is 16 x 16 rays, not the plan's 8 x 8: GenerateRayGrid clamps to 16, so nosp_structsel --rays 8 traces 256 rays and its header's 64 is wrong; pre-check reading (implementer's choice): the best declared arm, each charged only on the views it fires on; charging every view would rule out the margin-gated arms the plan exists to try, so that figure is reported, not used; a unit that reranked no held-out view has measured no rerank, so its net_ratio_vs_top1 is NaN and it fails, rather than passing at exactly 1.0"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "net_ratio_vs_global_best_interleaved_seed1337": 0.95937,
+        "net_ratio_vs_top1_interleaved_seed1337": 1.00067,
+        "top1_ratio_vs_global_best_interleaved_seed1337": 0.95873,
+        "rerank_rate_interleaved_seed1337": 0.0092,
+        "unmeasured_interleaved_seed1337": 0.0,
+        "net_ratio_vs_global_best_interleaved_seed7": 0.95916,
+        "net_ratio_vs_top1_interleaved_seed7": 1.00157,
+        "top1_ratio_vs_global_best_interleaved_seed7": 0.95765,
+        "rerank_rate_interleaved_seed7": 0.0192,
+        "unmeasured_interleaved_seed7": 0.0,
+        "net_ratio_vs_global_best_interleaved_seed42": 0.95893,
+        "net_ratio_vs_top1_interleaved_seed42": 1.00091,
+        "top1_ratio_vs_global_best_interleaved_seed42": 0.95806,
+        "rerank_rate_interleaved_seed42": 0.0117,
+        "unmeasured_interleaved_seed42": 0.0,
+        "net_ratio_vs_global_best_cap_holdout_seed1337": 0.93186,
+        "net_ratio_vs_top1_cap_holdout_seed1337": 1.00092,
+        "top1_ratio_vs_global_best_cap_holdout_seed1337": 0.931,
+        "rerank_rate_cap_holdout_seed1337": 0.0056,
+        "unmeasured_cap_holdout_seed1337": 0.0,
+        "net_ratio_vs_global_best_cap_holdout_seed7": 0.91597,
+        "net_ratio_vs_top1_cap_holdout_seed7": 1.00049,
+        "top1_ratio_vs_global_best_cap_holdout_seed7": 0.91552,
+        "rerank_rate_cap_holdout_seed7": 0.0044,
+        "unmeasured_cap_holdout_seed7": 0.0,
+        "net_ratio_vs_global_best_cap_holdout_seed42": 0.92213,
+        "net_ratio_vs_top1_cap_holdout_seed42": 1.00195,
+        "top1_ratio_vs_global_best_cap_holdout_seed42": 0.92034,
+        "rerank_rate_cap_holdout_seed42": 0.0089,
+        "unmeasured_cap_holdout_seed42": 0.0,
+        "units_with_no_rerank": 0.0
+      },
+      "code_sha256": "d8b900e977ef6b0f754fc5482b02509fe342c4321d2776eb9befdf87dd5a4927",
+      "finished_utc": "2026-11-04T17:42:36+00:00",
+      "binaries": []
+    }
+  }
+}

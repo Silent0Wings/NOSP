@@ -1,28 +1,143 @@
 {
   "idea": "16_view_conditioned_parameter_predictor",
-  "verdict": "INCOMPLETE",
-  "exit_code": 3,
-  "gate": "NOSP-oriented beats AA-SAH and PCA (cost ratio <= 1.00), inference latency < 0.1 ms, and view-smoothness regularized.",
-  "passed": null,
-  "total": null,
-  "key_metrics": {},
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "NOSP-oriented beats AA-SAH and PCA (pooled cost ratio <= 1.00) on the bunny, with the predicted normal snapped to the 21 family-3 icosphere normals; inference latency < 0.1 ms; and view-smoothness regularized.",
+  "passed": 0,
+  "total": 1,
+  "key_metrics": {
+    "pca_lambda_max": 0.002408,
+    "pca_lambda_2": 0.001163,
+    "final_train_loss": 1.2143,
+    "best_val_loss": 1.1515,
+    "val_snapped_normal_acc": 0.125,
+    "val_offset_mae": 0.1663,
+    "onnx_size_bytes": 220132,
+    "views_scored": 24,
+    "views_test": 24,
+    "mean_cost_aa_sah": 3327.433,
+    "mean_cost_pca": 3372.167,
+    "mean_cost_exhaustive": 3231.7,
+    "mean_cost_nosp": 3569.033,
+    "nosp_vs_aa_ratio": 1.0726,
+    "nosp_vs_pca_ratio": 1.0584,
+    "exhaustive_vs_aa_ratio": 0.9712,
+    "beats_aa_percent": 8.3,
+    "beats_pca_percent": 4.2,
+    "inference_latency_us": 26.87,
+    "inference_latency_p99_us": 39.9
+  },
   "mode": "quick",
-  "dataset": null,
-  "report": null,
-  "detail": "stage 'dataset' not implemented yet: bunny dataset with free-oriented candidate costs MEASURED in C++ (free-oriented-split-family, family 3); generated point clouds are forbidden (rule 9)",
-  "finished_utc": "2026-10-10T19:52:31+00:00",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
+  "report": "08_eval_baselines/five_baseline_report.md",
+  "detail": "every run must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100: 0/1 pass; nosp_vs_aa=1.0726, nosp_vs_pca=1.0584, latency_us=26.87; 'view-smoothness regularized' is a training property (nearest-view smoothness term), not a measured criterion; median baseline not implemented",
+  "finished_utc": "2026-11-04T14:47:23+00:00",
   "provenance": {
-    "flow_sha256": "593a8b3a0b51d2e01e32be35f1fefac5e77d39d6fd7e30374fb8fc9d5148fbfe",
-    "shared_sha256": "6124c8ba47ef077cff67c14a2bccec6f7d86bd89bcbba28e37bdae5dd54b30f0",
-    "git_commit": "d2d58841f2932217c2f5b9b1f0f3e6a2ce787507",
+    "flow_sha256": "c717f2c8abb4c9afbd027c32fda9a430c9cafc8ca3fbf890ca20ae8f7c1b6eca",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "1da4ea898bec2118433b2dd09d20f2c0e66bd138a79e3f6fe26dff7de2ef2011",
+      "tools/training/nosp_family_schema.py": "e2aabbfaec451d11424fc5e521a54e4d31eab5ca1037b47c50a21b9904c639e9",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a",
+      "tools/training/view_parameter_predictor.py": "62381fd418a65044d9944ad637dc0e2237e8bc29cfd0a49a357eec496644b0ff"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
     "git_dirty": true,
-    "binaries": [],
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
+        "sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "pca_dataset"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds",
+        "sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "pca_dataset"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "eval"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "eval_baselines"
+      }
+    ],
     "stages": [
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "ff0053f711e8b04ce13cdba4199f61ff6753b7c5ed1e6042d321f082fb77ab35",
-        "finished_utc": "2026-10-10T19:52:30+00:00"
+        "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+        "finished_utc": "2026-11-04T14:47:05+00:00"
+      },
+      {
+        "name": "pca_dataset",
+        "status": "ran",
+        "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+        "finished_utc": "2026-11-04T14:47:15+00:00"
+      },
+      {
+        "name": "geometry_features",
+        "status": "ran",
+        "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+        "finished_utc": "2026-11-04T14:47:16+00:00"
+      },
+      {
+        "name": "train_proposal",
+        "status": "ran",
+        "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+        "finished_utc": "2026-11-04T14:47:22+00:00"
+      },
+      {
+        "name": "export_onnx",
+        "status": "ran",
+        "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+        "finished_utc": "2026-11-04T14:47:22+00:00"
+      },
+      {
+        "name": "predict",
+        "status": "ran",
+        "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+        "finished_utc": "2026-11-04T14:47:22+00:00"
+      },
+      {
+        "name": "eval",
+        "status": "ran",
+        "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+        "finished_utc": "2026-11-04T14:47:23+00:00"
+      },
+      {
+        "name": "eval_baselines",
+        "status": "ran",
+        "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+        "finished_utc": "2026-11-04T14:47:23+00:00"
+      },
+      {
+        "name": "verdict",
+        "status": "ran",
+        "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+        "finished_utc": "2026-11-04T14:47:23+00:00"
       }
     ],
     "gate_spec": {
@@ -49,18 +164,28 @@
       "at_least": null,
       "required_units": [],
       "min_units": 1,
-      "baseline": "AA-SAH and PCA-oriented splits on the same views",
+      "baseline": "AA-SAH (the tool's SAH cost) and the PCA family (3 principal axes x 25 offsets, best offset per view) on the same held-out views",
       "baseline_nested": false,
       "model_scored": true,
       "min_views_full": 256,
       "min_seeds_full": 1,
-      "notes": "",
+      "notes": "nosp_vs_aa_ratio = sum(model cost) / sum(SAH cost), nosp_vs_pca_ratio = sum(model cost) / sum(PCA cost), both over the held-out views where the model plane and the PCA oracle are non-degenerate; every cost is nosp_pred_eval's rebuild + ray trace",
       "describe": "every run: nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100"
     },
     "units": {
-      "views": 20,
-      "seeds": null
+      "views": 40,
+      "seeds": 1
     },
-    "predictions": []
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\quick\\06_predict\\pred_interleaved_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\quick\\05_export_onnx\\nosp_view_param_predictor.onnx",
+        "mode": "root",
+        "rows": 24,
+        "model_sha256": "9c0209a1d46b334ac44c18c93097e9343448fe4dbefc79f391a3f5cf0e0638ce",
+        "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+        "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+      }
+    ]
   }
 }

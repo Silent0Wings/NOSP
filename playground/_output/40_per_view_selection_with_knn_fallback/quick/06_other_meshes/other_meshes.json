@@ -1,0 +1,421 @@
+{
+  "measured": [
+    {
+      "mesh": "elongated_diagonal",
+      "split": "interleaved",
+      "seed": 1337,
+      "default_entrant": "tinybvh",
+      "global_best": "tinybvh",
+      "selector_ratio_vs_global_best": 1.20569295924819,
+      "views": 36,
+      "pooled_cost": 1099.0222265256775,
+      "pooled_global_best": 1099.0222265256775,
+      "pooled_oracle": 1097.388894882467,
+      "pooled_selector_only": 1325.0833605792786,
+      "ratio_vs_global_best": 1.0,
+      "ratio_vs_selector": 0.8293985565143801,
+      "unmeasured_choices": 0,
+      "tiers": {
+        "selector": {
+          "views": 0,
+          "rate": 0.0,
+          "pooled_cost": NaN,
+          "pooled_selector_only": NaN,
+          "pooled_global_best": NaN,
+          "pooled_oracle": NaN,
+          "nonflat_views": 0,
+          "nonflat_passed": 0,
+          "flat_views": 0,
+          "flat_passed": 0
+        },
+        "knn": {
+          "views": 0,
+          "rate": 0.0,
+          "pooled_cost": NaN,
+          "pooled_selector_only": NaN,
+          "pooled_global_best": NaN,
+          "pooled_oracle": NaN,
+          "nonflat_views": 0,
+          "nonflat_passed": 0,
+          "flat_views": 0,
+          "flat_passed": 0
+        },
+        "global_best": {
+          "views": 36,
+          "rate": 1.0,
+          "pooled_cost": 1099.0222265256775,
+          "pooled_selector_only": 1325.0833605792786,
+          "pooled_global_best": 1099.0222265256775,
+          "pooled_oracle": 1097.388894882467,
+          "nonflat_views": 6,
+          "nonflat_passed": 0,
+          "flat_views": 30,
+          "flat_passed": 30
+        }
+      },
+      "per_shell": {
+        "0": {
+          "views": 6,
+          "radius": 0.650879357665066,
+          "pooled_cost": 2809.5333466132483,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.7769368873886298,
+          "oracle_vs_global_best": 1.0
+        },
+        "1": {
+          "views": 6,
+          "radius": 0.9763191295382811,
+          "pooled_cost": 1938.5333416461945,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.8250365160780411,
+          "oracle_vs_global_best": 0.998590003901637
+        },
+        "2": {
+          "views": 6,
+          "radius": 1.6271984862259654,
+          "pooled_cost": 899.7333364486694,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.8791323221932849,
+          "oracle_vs_global_best": 1.0
+        },
+        "3": {
+          "views": 6,
+          "radius": 3.254396972451931,
+          "pooled_cost": 396.8000009059906,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.9613955687888319,
+          "oracle_vs_global_best": 0.9934475829033076
+        },
+        "4": {
+          "views": 6,
+          "radius": 6.508793944903862,
+          "pooled_cost": 284.60000014305115,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.996033596820222,
+          "oracle_vs_global_best": 0.9953150629155146
+        },
+        "5": {
+          "views": 6,
+          "radius": 13.01758785326356,
+          "pooled_cost": 264.9333333969116,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 1.008117706562962,
+          "oracle_vs_global_best": 0.9881731257973396
+        }
+      }
+    },
+    {
+      "mesh": "elongated_diagonal",
+      "split": "interleaved",
+      "seed": 7,
+      "default_entrant": "tinybvh",
+      "global_best": "tinybvh",
+      "selector_ratio_vs_global_best": 1.0878255516804742,
+      "views": 36,
+      "pooled_cost": 1099.0222265256775,
+      "pooled_global_best": 1099.0222265256775,
+      "pooled_oracle": 1097.388894882467,
+      "pooled_selector_only": 1195.5444598793983,
+      "ratio_vs_global_best": 1.0,
+      "ratio_vs_selector": 0.9192650406631824,
+      "unmeasured_choices": 0,
+      "tiers": {
+        "selector": {
+          "views": 0,
+          "rate": 0.0,
+          "pooled_cost": NaN,
+          "pooled_selector_only": NaN,
+          "pooled_global_best": NaN,
+          "pooled_oracle": NaN,
+          "nonflat_views": 0,
+          "nonflat_passed": 0,
+          "flat_views": 0,
+          "flat_passed": 0
+        },
+        "knn": {
+          "views": 0,
+          "rate": 0.0,
+          "pooled_cost": NaN,
+          "pooled_selector_only": NaN,
+          "pooled_global_best": NaN,
+          "pooled_oracle": NaN,
+          "nonflat_views": 0,
+          "nonflat_passed": 0,
+          "flat_views": 0,
+          "flat_passed": 0
+        },
+        "global_best": {
+          "views": 36,
+          "rate": 1.0,
+          "pooled_cost": 1099.0222265256775,
+          "pooled_selector_only": 1195.5444598793983,
+          "pooled_global_best": 1099.0222265256775,
+          "pooled_oracle": 1097.388894882467,
+          "nonflat_views": 6,
+          "nonflat_passed": 0,
+          "flat_views": 30,
+          "flat_passed": 30
+        }
+      },
+      "per_shell": {
+        "0": {
+          "views": 6,
+          "radius": 0.650879357665066,
+          "pooled_cost": 2809.5333466132483,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.8994728095551644,
+          "oracle_vs_global_best": 1.0
+        },
+        "1": {
+          "views": 6,
+          "radius": 0.9763191295382811,
+          "pooled_cost": 1938.5333416461945,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.9048419127997915,
+          "oracle_vs_global_best": 0.998590003901637
+        },
+        "2": {
+          "views": 6,
+          "radius": 1.6271984862259654,
+          "pooled_cost": 899.7333364486694,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.9452966231362258,
+          "oracle_vs_global_best": 1.0
+        },
+        "3": {
+          "views": 6,
+          "radius": 3.254396972451931,
+          "pooled_cost": 396.8000009059906,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.9743002100251362,
+          "oracle_vs_global_best": 0.9934475829033076
+        },
+        "4": {
+          "views": 6,
+          "radius": 6.508793944903862,
+          "pooled_cost": 284.60000014305115,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.9969640350548707,
+          "oracle_vs_global_best": 0.9953150629155146
+        },
+        "5": {
+          "views": 6,
+          "radius": 13.01758785326356,
+          "pooled_cost": 264.9333333969116,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 1.008117706562962,
+          "oracle_vs_global_best": 0.9881731257973396
+        }
+      }
+    },
+    {
+      "mesh": "elongated_diagonal",
+      "split": "cap_holdout",
+      "seed": 1337,
+      "default_entrant": "tinybvh",
+      "global_best": "tinybvh",
+      "selector_ratio_vs_global_best": 1.306048832746882,
+      "views": 18,
+      "pooled_cost": 1203.9111156596077,
+      "pooled_global_best": 1203.9111156596077,
+      "pooled_oracle": 1203.333338326878,
+      "pooled_selector_only": 1572.3667073382271,
+      "ratio_vs_global_best": 1.0,
+      "ratio_vs_selector": 0.7656681549163824,
+      "unmeasured_choices": 0,
+      "tiers": {
+        "selector": {
+          "views": 0,
+          "rate": 0.0,
+          "pooled_cost": NaN,
+          "pooled_selector_only": NaN,
+          "pooled_global_best": NaN,
+          "pooled_oracle": NaN,
+          "nonflat_views": 0,
+          "nonflat_passed": 0,
+          "flat_views": 0,
+          "flat_passed": 0
+        },
+        "knn": {
+          "views": 0,
+          "rate": 0.0,
+          "pooled_cost": NaN,
+          "pooled_selector_only": NaN,
+          "pooled_global_best": NaN,
+          "pooled_oracle": NaN,
+          "nonflat_views": 0,
+          "nonflat_passed": 0,
+          "flat_views": 0,
+          "flat_passed": 0
+        },
+        "global_best": {
+          "views": 18,
+          "rate": 1.0,
+          "pooled_cost": 1203.9111156596077,
+          "pooled_selector_only": 1572.3667073382271,
+          "pooled_global_best": 1203.9111156596077,
+          "pooled_oracle": 1203.333338326878,
+          "nonflat_views": 2,
+          "nonflat_passed": 0,
+          "flat_views": 16,
+          "flat_passed": 16
+        }
+      },
+      "per_shell": {
+        "0": {
+          "views": 3,
+          "radius": 0.6508793974409515,
+          "pooled_cost": 3033.200013399124,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.7276769107025898,
+          "oracle_vs_global_best": 1.0
+        },
+        "1": {
+          "views": 3,
+          "radius": 0.9763191627267341,
+          "pooled_cost": 2117.60000872612,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.7440443949967345,
+          "oracle_vs_global_best": 1.0
+        },
+        "2": {
+          "views": 3,
+          "radius": 1.6271984978916425,
+          "pooled_cost": 1082.6666708787282,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.8159573767097936,
+          "oracle_vs_global_best": 0.9980295591243113
+        },
+        "3": {
+          "views": 3,
+          "radius": 3.254396996043827,
+          "pooled_cost": 457.33333428700763,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.8486947795892951,
+          "oracle_vs_global_best": 1.0
+        },
+        "4": {
+          "views": 3,
+          "radius": 6.508793992608737,
+          "pooled_cost": 276.6666666666667,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 0.92820397769797,
+          "oracle_vs_global_best": 0.9951807228915661
+        },
+        "5": {
+          "views": 3,
+          "radius": 13.017587964586149,
+          "pooled_cost": 256.0,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 1.0,
+          "oracle_vs_global_best": 1.0
+        }
+      }
+    },
+    {
+      "mesh": "elongated_diagonal",
+      "split": "cap_holdout",
+      "seed": 7,
+      "default_entrant": "tinybvh",
+      "global_best": "tinybvh",
+      "selector_ratio_vs_global_best": 1.0,
+      "views": 18,
+      "pooled_cost": 1203.9111156596077,
+      "pooled_global_best": 1203.9111156596077,
+      "pooled_oracle": 1203.333338326878,
+      "pooled_selector_only": 1203.9111156596077,
+      "ratio_vs_global_best": 1.0,
+      "ratio_vs_selector": 1.0,
+      "unmeasured_choices": 0,
+      "tiers": {
+        "selector": {
+          "views": 0,
+          "rate": 0.0,
+          "pooled_cost": NaN,
+          "pooled_selector_only": NaN,
+          "pooled_global_best": NaN,
+          "pooled_oracle": NaN,
+          "nonflat_views": 0,
+          "nonflat_passed": 0,
+          "flat_views": 0,
+          "flat_passed": 0
+        },
+        "knn": {
+          "views": 0,
+          "rate": 0.0,
+          "pooled_cost": NaN,
+          "pooled_selector_only": NaN,
+          "pooled_global_best": NaN,
+          "pooled_oracle": NaN,
+          "nonflat_views": 0,
+          "nonflat_passed": 0,
+          "flat_views": 0,
+          "flat_passed": 0
+        },
+        "global_best": {
+          "views": 18,
+          "rate": 1.0,
+          "pooled_cost": 1203.9111156596077,
+          "pooled_selector_only": 1203.9111156596077,
+          "pooled_global_best": 1203.9111156596077,
+          "pooled_oracle": 1203.333338326878,
+          "nonflat_views": 2,
+          "nonflat_passed": 0,
+          "flat_views": 16,
+          "flat_passed": 16
+        }
+      },
+      "per_shell": {
+        "0": {
+          "views": 3,
+          "radius": 0.6508793974409515,
+          "pooled_cost": 3033.200013399124,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 1.0,
+          "oracle_vs_global_best": 1.0
+        },
+        "1": {
+          "views": 3,
+          "radius": 0.9763191627267341,
+          "pooled_cost": 2117.60000872612,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 1.0,
+          "oracle_vs_global_best": 1.0
+        },
+        "2": {
+          "views": 3,
+          "radius": 1.6271984978916425,
+          "pooled_cost": 1082.6666708787282,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 1.0,
+          "oracle_vs_global_best": 0.9980295591243113
+        },
+        "3": {
+          "views": 3,
+          "radius": 3.254396996043827,
+          "pooled_cost": 457.33333428700763,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 1.0,
+          "oracle_vs_global_best": 1.0
+        },
+        "4": {
+          "views": 3,
+          "radius": 6.508793992608737,
+          "pooled_cost": 276.6666666666667,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 1.0,
+          "oracle_vs_global_best": 0.9951807228915661
+        },
+        "5": {
+          "views": 3,
+          "radius": 13.017587964586149,
+          "pooled_cost": 256.0,
+          "ratio_vs_global_best": 1.0,
+          "ratio_vs_selector": 1.0,
+          "oracle_vs_global_best": 1.0
+        }
+      }
+    }
+  ],
+  "unmeasured": {}
+}

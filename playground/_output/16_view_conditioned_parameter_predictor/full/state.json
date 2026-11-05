@@ -1,0 +1,227 @@
+{
+  "fingerprint": "0aadb046e3c74fed",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+      "finished_utc": "2026-11-04T14:47:25+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-free_oriented.nospds",
+          "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "pca_dataset": {
+      "outputs": {
+        "dataset_pca": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+      "finished_utc": "2026-11-04T14:47:25+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8_fam-pca.nospds",
+          "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "pca_dataset"
+        }
+      ]
+    },
+    "geometry_features": {
+      "outputs": {
+        "geometry_file": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\03_geometry_features\\geometry_descriptors.json",
+        "pca_axis": [
+          -0.6525700688362122,
+          0.7430483102798462,
+          -0.1484300196170807
+        ],
+        "lambda_max": 0.002407700987532735,
+        "lambda_2": 0.0011631104862317443,
+        "bunny_vertices": 2503
+      },
+      "seconds": 1.5,
+      "metrics": {
+        "pca_lambda_max": 0.002408,
+        "pca_lambda_2": 0.001163
+      },
+      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+      "finished_utc": "2026-11-04T14:47:26+00:00",
+      "binaries": []
+    },
+    "train_proposal": {
+      "outputs": {
+        "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\04_train_proposal\\proposal_model.pt",
+        "split_indices": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\04_train_proposal\\split_indices.json",
+        "seed": 1337,
+        "final_train_loss": 0.5802151505152384,
+        "best_val_loss": 0.5756224989891052
+      },
+      "seconds": 24.2,
+      "metrics": {
+        "final_train_loss": 0.5802,
+        "best_val_loss": 0.5756,
+        "val_snapped_normal_acc": 0.6233,
+        "val_offset_mae": 0.1066
+      },
+      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+      "finished_utc": "2026-11-04T14:47:51+00:00",
+      "binaries": []
+    },
+    "export_onnx": {
+      "outputs": {
+        "onnx_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\05_export_onnx\\nosp_view_param_predictor.onnx",
+        "onnx_size_bytes": 220132,
+        "onnx_exports": {
+          "interleaved": [
+            {
+              "seed": 1337,
+              "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\05_export_onnx\\nosp_view_param_predictor.onnx"
+            }
+          ]
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "onnx_size_bytes": 220132
+      },
+      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+      "finished_utc": "2026-11-04T14:47:51+00:00",
+      "binaries": []
+    },
+    "predict": {
+      "outputs": {
+        "predictions": {
+          "interleaved": {
+            "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\06_predict\\pred_interleaved_seed1337.csv"
+          }
+        },
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\06_predict\\pred_interleaved_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\05_export_onnx\\nosp_view_param_predictor.onnx",
+            "mode": "root",
+            "rows": 600,
+            "model_sha256": "3eb7dcffe2019c7fd462d38b9aebe3cbde2accec0408e880e5545a2e2bf2aa43",
+            "train_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+            "eval_dataset_sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c"
+          }
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+      "finished_utc": "2026-11-04T14:47:51+00:00",
+      "binaries": []
+    },
+    "eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "mode": "root",
+            "views": 600,
+            "meanEta": -3.23970038,
+            "medianEta": 0,
+            "p10Eta": -4.67000766,
+            "etaPooled": -1.39835993,
+            "costRatio": 1.01596828,
+            "oracleCostRatio": 0.988580711,
+            "regressionCount": 410,
+            "degenerateCount": 0,
+            "sahParityMaxRelErr": 0,
+            "populationB": {
+              "views": 237,
+              "meanEta": -0.356857998,
+              "minHeadroomPct": 1
+            },
+            "gatePassed": false,
+            "requiredEta": 0.850000024,
+            "unit": "interleaved/1337",
+            "split": "interleaved",
+            "seed": 1337,
+            "nosp_pred_eval_pass": false,
+            "views_csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\16_view_conditioned_parameter_predictor\\full\\07_eval\\seed1337_interleaved_views.csv"
+          }
+        ]
+      },
+      "seconds": 3.0,
+      "metrics": {},
+      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+      "finished_utc": "2026-11-04T14:47:54+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "eval"
+        }
+      ]
+    },
+    "eval_baselines": {
+      "outputs": {
+        "report": "08_eval_baselines/five_baseline_report.md",
+        "latency": {
+          "mean_us": 27.795099999999998,
+          "p50_us": 26.6,
+          "p99_us": 41.102,
+          "iters": 2000
+        },
+        "median": "not_implemented",
+        "median_reason": "not implemented: the median baseline is a family-1 (view-depth) plane at the median primitive depth; a measured row needs the collector's camera depth interval and per-view triangle depths, which are C++ geometry (re-implementing ComputeViewDepthInterval in Python is more than ~40 lines and a mismatch would silently price the wrong plane). Needs a median mode in nosp_pred_eval."
+      },
+      "seconds": 3.3,
+      "metrics": {
+        "views_scored": 600,
+        "views_test": 600,
+        "mean_cost_aa_sah": 54626.813,
+        "mean_cost_pca": 56317.863,
+        "mean_cost_exhaustive": 54003.013,
+        "mean_cost_nosp": 55499.109,
+        "nosp_vs_aa_ratio": 1.016,
+        "nosp_vs_pca_ratio": 0.9855,
+        "exhaustive_vs_aa_ratio": 0.9886,
+        "beats_aa_percent": 31.3,
+        "beats_pca_percent": 65.2,
+        "inference_latency_us": 27.8,
+        "inference_latency_p99_us": 41.1
+      },
+      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+      "finished_utc": "2026-11-04T14:47:57+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "eval_baselines"
+        }
+      ]
+    },
+    "verdict": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "08_eval_baselines/five_baseline_report.md",
+          "detail": "every run must satisfy nosp_vs_aa_ratio <= 1 and nosp_vs_pca_ratio <= 1 and inference_latency_us < 100: 0/1 pass; nosp_vs_aa=1.016, nosp_vs_pca=0.9855, latency_us=27.8; 'view-smoothness regularized' is a training property (nearest-view smoothness term), not a measured criterion; median baseline not implemented"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "aea3c614d8df149cd47cab4afd0bb5fba3b589bce4eca5be8397799f68c56a95",
+      "finished_utc": "2026-11-04T14:47:57+00:00",
+      "binaries": []
+    }
+  }
+}

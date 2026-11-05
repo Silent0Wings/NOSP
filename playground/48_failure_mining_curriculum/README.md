@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, not yet run in full (2026-11-04).** The flow, its tests and a `--quick` wiring run exist. There is no full run, so nothing below is a result of this idea. Numbers quoted from other ideas are their recorded outputs.
 
 ## Idea
 
@@ -38,6 +38,19 @@ Trains idea 09's recursive model with extra weight on the training views it hand
 - **Backlog:** `failure-mining-curriculum` and `failure-mining-curriculum-run` in `.ignore/todo/todo.md` §S
 - **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
 
+## Arms
+
+Both are scored by `nosp_pred_eval` tree mode on the same held-out views and rays, with Ct = 1.0 and Ci = 1.2, per seed, at depth 2 with SAH below.
+
+| Arm | Trained by | Weights | Role |
+|---|---|---|---|
+| control | idea 09's `train_recursive_predictor.py`, unchanged | uniform | gate baseline |
+| curriculum | `scripts/train_weighted.py`, same seed and training views | mined, capped | **the gate's arm** |
+
+**Stages:** dataset, label trees, control, out-of-fold mining, curriculum, rollouts, scoring, parity against a loop over all triangles, summary.
+
+**Mining:** the training views are cut into folds, per seed. Each fold's model is the recipe at uniform weights on the other folds, and `nosp_pred_eval` scores it on its own fold. A view's hardness is that model cost / the tool's label-tree cost for that view.
+
 ## Read this first
 
 These points came from checking the proposal against the repository on 2026-11-02:
@@ -46,9 +59,27 @@ These points came from checking the proposal against the repository on 2026-11-0
 - Hard views may be hard because they have no learnable pattern. The worst-decile criterion makes that outcome visible.
 - This plan starts with idea 09, because idea 14 has no model yet. A selector arm can follow idea 46.
 
+Added when the flow was built:
+
+- **The gate does not compare against SAH.** Idea 09's model scores about 1.02-1.03 x SAH through `nosp_pred_eval`, so the curriculum can pass this gate and still cost more than a plain SAH tree. Each arm's cost against SAH, pooled and on the decile, is in `gate_summary.md` and the verdict's metrics, and the pooled ones are in the verdict's detail. Read those next to any PASS.
+- **The gate's decile favours the curriculum.** It is the control's costliest views, as the plan says, so a view can be in it partly through the control's bad luck, which does not repeat for another model. The summary also reports each arm's own worst decile, which has no such favour and decides nothing. On 60 held-out views a decile is 6 views.
+- **The costs are not idea 09's.** `nosp_pred_eval` builds SAH below the predicted levels; idea 09's recorded ratios come from `nosp_recursive_eval`, which stops at them.
+- **Parity oracle:** `BruteForceIndex` answers frustum queries over boxes and has no ray API, so the parity check uses a loop over all triangles, as idea 38 does.
+
+### Choices this build made, and why
+
+The plan leaves these open. They are in `configs/curriculum.json` and were fixed before any full run:
+
+- **A weight is in proportion to hardness - 1, the cost above the label tree, not to hardness.** The plan's `weights(hardness, cap)` gives no formula. Idea 47's recorded control (`playground/_output/47_hybrid_global_local_split/full/`, the `seed*_H0_views.csv` files) has model / label cost of 0.994-1.092 per view, so weights in proportion to hardness would run about 0.96-1.05, nearly the uniform recipe, and a FAIL would say little. The excess runs about 2.1-2.2 x its mean at the top on the same rows. Sizing the formula read another idea's held-out rows; no number of this idea and no threshold was involved. A view at or below its label tree gets weight 0. This choice can shape the result, and the owner may prefer another.
+- **Cap 3.0.** A view counts for at most 3 uniform views. On those recorded rows the cap would not bind, so it only guards against an outlier. Weight the cap removes goes to the views below it, in proportion, so the mean stays 1. The flow stops with ERROR if too few views are hard to hold that under the cap.
+- **5 folds**, re-cut per seed, with each fold model trained at that seed. Five is a common default, and the plan's signature takes a seed.
+- **Depth 2 for both arms, labels at depth 3.** Idea 09's gate is at depth 2 and its labeler at depth 3. So hardness compares a depth-2 tree with a depth-3 label tree, SAH below both, and most views sit above 1.0 partly for that reason. The differences between views are what set the weights.
+- **The decile is ranked by absolute cost**, as the plan's "control's cost" reads, not by cost against the label tree.
+- **Layout:** the plan's `out_of_fold_hardness(train_views, folds, seed)` also takes `heldout` (only to refuse it) and `fold_cost` (the caller's training and tools), so the leak rules can be tested without a model. `train_weighted.py` restates idea 09's trainer rather than importing it: its `run_seed` seeds numpy outside a function the rule-9 scan allows, and the baseline that would excuse it is outside this folder. A test requires the restatement to write the script's graph byte for byte at uniform weights. The walk, rollout and rows are idea 47's `train_hybrid.py`, called unchanged, with its sha256 pinned in the flow's parameters.
+
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Also declared as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled curriculum cost / pooled control cost on the held-out views <= 0.99, and pooled worst-decile curriculum cost / pooled worst-decile control cost <= 0.97
 
@@ -57,14 +88,17 @@ Proposed. Thresholds are the agent's and await owner confirmation. Declared here
 
 ## Depends on
 
-- Re-run idea 09 to confirm the base.
+- Re-run idea 09 to confirm the base (done 2026-11-02: PASS, flagged for review at 240 views).
 
 ## Run
 
 ```bat
-playground\48_failure_mining_curriculum\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+playground\48_failure_mining_curriculum\run_all.bat --quick    rem smoke run, never a verdict
+playground\48_failure_mining_curriculum\run_all.bat            rem full run: ask the owner first
 ```
+
+Python only: no C++ target. Needs `nosp_hier_datagen.exe`, `nosp_pred_eval.exe` and `x38_family_tree.exe` in `build/bin`. Tests: `pytest playground/48_failure_mining_curriculum/tests`.
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

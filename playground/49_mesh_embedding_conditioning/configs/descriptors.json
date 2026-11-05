@@ -1,0 +1,10 @@
+{
+  "_comment": "Arms, descriptor, normalization and gate thresholds of idea 49, recorded before the first full run (plan Stage 1, Item 3). The meshes, folds, view split, levels and label depth are idea 50's and are read from its configs/meshes.json through lomo_protocol.load_config, so they are not repeated here. The features are all eight of scripts/geometry_descriptors.py, in its order. The thresholds are the plan's and await owner confirmation. Normalization is this build's choice, stated in the README: the plan says only 'training meshes only, per fold'.",
+  "features": ["aspect_ratio_y", "aspect_ratio_z", "compactness", "pca_lambda_1", "pca_lambda_2", "pca_lambda_3", "log_triangles", "density_factor"],
+  "normalization": {"method": "z-score", "std": "population", "min_std": 1e-9},
+  "arms": {
+    "no_descriptor": "idea 09's recipe by idea 48's trainer at weight 1.0: idea 50's arm",
+    "conditioned": "the same model, seed and data, plus the normalized descriptor added to the step's first layer, its weights starting at zero"
+  },
+  "gate": {"max_ratio_vs_heuristic": 1.0, "max_ratio_vs_no_descriptor": 0.99}
+}

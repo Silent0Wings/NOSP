@@ -1,0 +1,13 @@
+{
+  "epsilon_flat": 0.005,
+  "retention": 0.97,
+  "k": 5,
+  "arms": {
+    "knn_proto": {
+      "agree_min": null,
+      "margin_min": null,
+      "dist_max": null,
+      "feasible": false
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "triangles": 4968,
+  "rays_per_view": 256,
+  "threads": 1,
+  "ct": 1,
+  "ci": 1.2000000476837158,
+  "build_repeats": 3,
+  "trace_repeats": 2,
+  "views": [0,45,90,135],
+  "entrants": [
+    {"id": 0, "name": "bruteforce", "build_ms_median": 0.0152, "build_ms": [0.0126,0.015299999999999999,0.0152], "trace_ms_median": 47.485699999999994, "trace_ms": [47.608799999999995,47.362599999999993], "composite_per_view": [1526425.6606445312,1526425.6606445312,125449.6049747467,24102.400947570801]},
+    {"id": 1, "name": "bvh-index", "build_ms_median": 2.2942999999999998, "build_ms": [2.2887,2.403,2.2942999999999998], "trace_ms_median": 0.4365, "trace_ms": [0.43909999999999999,0.43390000000000001], "composite_per_view": [16291.200201749802,8776.8001127243042,898.40000653266907,422.4000027179718]},
+    {"id": 2, "name": "tinybvh", "build_ms_median": 2.415, "build_ms": [2.4658000000000002,2.415,2.4123000000000001], "trace_ms_median": 0.49319999999999997, "trace_ms": [0.496,0.49039999999999995], "composite_per_view": [19538.400096654892,7921.2000339031219,1128.0000028610229,401.60000061988831]},
+    {"id": 3, "name": "flatbvh-sah", "build_ms_median": 1.8053999999999999, "build_ms": [1.8030999999999999,1.8053999999999999,1.8273999999999999], "trace_ms_median": 0.31340000000000001, "trace_ms": [0.3145,0.31230000000000002], "composite_per_view": [11353.200137376785,6603.6000714302063,854.80000686645508,349.20000100135803]},
+    {"id": 5, "name": "uniform-grid", "build_ms_median": 0.4748, "build_ms": [0.4748,0.47849999999999998,0.47339999999999999], "trace_ms_median": 0.36724999999999997, "trace_ms": [0.37540000000000001,0.35909999999999997], "composite_per_view": [6760.8001868724823,6652.2001113891602,897.00001358985901,366.60000228881836]},
+    {"id": 7, "name": "rtree", "build_ms_median": 16.8505, "build_ms": [16.8505,16.857800000000001,16.826899999999998], "trace_ms_median": 1.6479999999999999, "trace_ms": [1.6641999999999999,1.6317999999999999], "composite_per_view": [59612.40172791481,42724.801056861877,3840.4000906944275,1186.8000271320343]},
+    {"id": 8, "name": "pca-oriented", "build_ms_median": 1.5494000000000001, "build_ms": [1.5353000000000001,1.5764,1.5494000000000001], "trace_ms_median": 0.43264999999999998, "trace_ms": [0.44439999999999996,0.4209], "composite_per_view": [15582.800155878067,10264.800092220306,1021.6000082492828,434.00000166893005]}
+  ],
+  "not_timed": [
+    {"id": 4, "name": "octree", "reason": "attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have"},
+    {"id": 6, "name": "kdtree", "reason": "indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable"},
+    {"id": 9, "name": "nosp-oracle", "reason": "view-dependent: built per pose, never cacheable, so never a label"},
+    {"id": 10, "name": "quadtree", "reason": "2-D structure; neither W_ray nor W_cull is 2-D"}
+  ]
+}

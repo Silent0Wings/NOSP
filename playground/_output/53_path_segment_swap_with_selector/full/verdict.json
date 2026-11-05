@@ -1,0 +1,107 @@
+{
+  "idea": "53_path_segment_swap_with_selector",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "idea26_gate1_r1_lam0_gain_vs_best_single_pct": 16.2889,
+    "idea26_gate1_r1_lam0_gain_vs_whole_path_pct": 1.7229,
+    "idea26_gate1_r2_lam0_gain_vs_best_single_pct": 15.0267,
+    "idea26_gate1_r2_lam0_gain_vs_whole_path_pct": 0.9038,
+    "idea26_gate1_r1_lam0.25_gain_vs_best_single_pct": 14.395,
+    "idea26_gate1_r1_lam0.25_gain_vs_whole_path_pct": -0.5007,
+    "idea26_gate1_r2_lam0.25_gain_vs_best_single_pct": 13.0032,
+    "idea26_gate1_r2_lam0.25_gain_vs_whole_path_pct": -1.456,
+    "idea26_gate1_r1_lam1_gain_vs_best_single_pct": 10.9055,
+    "idea26_gate1_r1_lam1_gain_vs_whole_path_pct": -4.5973,
+    "idea26_gate1_r2_lam1_gain_vs_best_single_pct": 9.9575,
+    "idea26_gate1_r2_lam1_gain_vs_whole_path_pct": -5.0079,
+    "idea26_gate1_r1_lam4_gain_vs_best_single_pct": 5.5516,
+    "idea26_gate1_r1_lam4_gain_vs_whole_path_pct": -10.8828,
+    "idea26_gate1_r2_lam4_gain_vs_best_single_pct": 4.6947,
+    "idea26_gate1_r2_lam4_gain_vs_whole_path_pct": -11.1455,
+    "idea26_gate1_r1_lam16_gain_vs_best_single_pct": -0.0,
+    "idea26_gate1_r1_lam16_gain_vs_whole_path_pct": -17.4004,
+    "idea26_gate1_r2_lam16_gain_vs_best_single_pct": 0.0,
+    "idea26_gate1_r2_lam16_gain_vs_whole_path_pct": -16.6204,
+    "idea26_gate1_threshold": 0.01,
+    "idea26_gate1_headline_lambda": 1.0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": null,
+  "detail": "stopped early: nothing to learn: idea 26's recorded Gate 1 does not pass at the headline lambda x1 on great_circle (passing lambdas [0.0]; needs >= 1 % over both). At x1: r1 oracle vs best single tree 10.906 %, vs whole-path tree -4.597 %; r2 oracle vs best single tree 9.958 %, vs whole-path tree -5.008 %. Read from playground/_output/26_path_segment_swap_scheduler/full/04_gate1_great_circle/great_circle/gate1.json, recorded 2026-11-04T05:03:56+00:00; no selector is trained; PROVISIONAL: the gate's thresholds await owner confirmation",
+  "finished_utc": "2026-11-04T22:06:29+00:00",
+  "provenance": {
+    "flow_sha256": "8ff8285f027dcd7f8cc95a737adbd1b38fdddda7dd886d446f5b0b4bd0f50d4b",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "playground/_output/26_path_segment_swap_scheduler/full/verdict.json",
+        "sha256": "e3522704729576fe6e5a79e9c78da601abc79153626e29aca8ba16f30b894a3b",
+        "kind": "source_record",
+        "stage": "precheck_idea26_gate1"
+      },
+      {
+        "path": "playground/_output/26_path_segment_swap_scheduler/full/04_gate1_great_circle/great_circle/gate1.json",
+        "sha256": "30d0424c0b1e675db419cbffe290947a23b802792d37fc20fe7a6e2f209ab990",
+        "kind": "source_record",
+        "stage": "precheck_idea26_gate1"
+      },
+      {
+        "path": "playground/26_path_segment_swap_scheduler/scripts/run_flow.py",
+        "sha256": "8b6af65155a5b0c868a1d3e5d3265896449701615b08c665f4195f5cac15b8fc",
+        "kind": "source_record",
+        "stage": "precheck_idea26_gate1"
+      },
+      {
+        "path": "build/bin/nosp_swap_scheduler.exe",
+        "sha256": "87b719e7e46a65c1f79faa675b373df28a7f0fc5f131c03659914312631e439a",
+        "kind": "source_record",
+        "stage": "precheck_idea26_gate1"
+      }
+    ],
+    "stages": [
+      {
+        "name": "precheck_idea26_gate1",
+        "status": "ran",
+        "code_sha256": "c5cd881af7523161f8e4c464c545ae71a6449f914852acd1e447c59ad2f95952",
+        "finished_utc": "2026-11-04T22:06:29+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "regime x seed",
+      "criteria": [
+        {
+          "metric": "ratio_vs_model5",
+          "op": "<=",
+          "threshold": 0.99
+        }
+      ],
+      "quantifier_phrase": "for every regime x seed:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "idea 26's Model 5 on the same held-out runs, with its oracle schedule and best fixed tree reported",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "Thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every regime x seed: ratio_vs_model5 <= 0.99"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

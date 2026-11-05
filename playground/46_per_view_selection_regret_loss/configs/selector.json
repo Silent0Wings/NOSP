@@ -1,0 +1,14 @@
+{
+  "_comment": "Arms, splits, training and gate of idea 46, recorded before the first full run (plan Stage 1, Item 3). Interleaved holds out every 5th pose; with 1000 directions per shell that keeps a direction in one fold across all its shells. cap_holdout holds out unit direction y > 0.7 (tools/training/dataset_preprocessor.py). Model and optimizer follow idea 38's view classifier. The thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run.",
+  "arms": ["ce", "regret"],
+  "splits": {
+    "interleaved": {"modulus": 5},
+    "cap_holdout": {"min_direction_y": 0.7}
+  },
+  "model": {"hidden": 64},
+  "train": {"learning_rate": 0.001, "batch": 32},
+  "gate_max_ratio_vs_global_best": 0.985,
+  "gate_max_ratio_vs_ce": 1.0,
+  "precheck_min_view_dependence": 0.05,
+  "latency_repeats": 200
+}

@@ -1,6 +1,10 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 48 - failure_mining_curriculum. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 48 - failure mining curriculum (idea 09's recipe, with more weight on the training views a model handles worst).
+rem   run_all.bat               full run (240 views, 3 seeds, 5 fold models + control + curriculum per seed)
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
+rem Needs nosp_hier_datagen.exe, nosp_pred_eval.exe and x38_family_tree.exe in the build's bin folder.
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

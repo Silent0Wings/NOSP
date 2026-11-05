@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: built 2026-11-04, no full run.** The flow and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate.
 
 ## Idea
 
@@ -42,28 +42,74 @@ Replaces idea 09's greedy per-node choice with a beam search over full trees. Th
 
 These points came from checking the proposal against the repository on 2026-11-02:
 
-- **Choosing by total cost means tracing every candidate tree.** With k = 3 at depth 2 that is up to 27 full traces per view, so the measured-cost arm cannot run per frame. The plan reports trees traced per view next to the gate.
+- **Choosing by total cost means tracing every candidate tree.** With k = 3 at depth 2 that is up to 27 full traces per view, so the measured-cost arm cannot run per frame. The flow reports trees traced per view next to the gate.
 - Idea 09's label trees are greedy too (model / label 0.964-1.002), so a beam can also improve the labels. That would be a follow-up with its own gate.
+
+## Plan corrections found while building
+
+- **A "split" here is an axis.** The frozen graph has three axis logits, one `t` head and one leaf head (idea 09's `CONTRACT.md` section 4), so it ranks axes and proposes one offset per node. The top-k splits are the top-k axes at that one `t`, and k = 3 is every axis. The beam never tries another offset. The plan's k in {2, 3} fits this; anything wider would need a different model.
+- **The plan's signatures are batched.** `beam_trees(view, step_onnx, k, levels)` would start a tool process per view per partial tree. The tool holds one tree per view, so `beam_trees(view_ids, step, k, levels, walk, tag)` shares each walk across views and returns `{view: [Tree]}`. `best_by_measured_cost(trees, cost_of)` takes the costs through a callable, because the traces also run per batch.
+- **The ratio is not idea 09's ratio.** Idea 09 reads `nosp_recursive_eval`, where a depth-2 tree's leaves hold their triangles. `nosp_pred_eval` tree mode, the plan's scorer for an explicit tree, builds SAH below the predicted levels. Both arms of the gate use the latter, so the gate is fair, but its numbers do not compare with idea 09's 0.94-0.98.
+
+No C++ was needed, as the plan said: `x38_family_tree features` walks any tree, `x38_family_tree parity` checks rays, and nothing here needs a label under a predicted parent, since this idea does not retrain.
+
+## Choices this build made
+
+The plan does not pin these, and each could shape the result. They are stated so the owner can overrule them before the full run.
+
+| Choice | Value | Why |
+|---|---|---|
+| Candidate's `t` | the graph's one predicted `t`, clamped, for every axis | The only offset the graph emits. Using anything else would add candidates the model did not propose. It was trained on the label's axis, so on the other axes it is a weaker proposal, which works against B1 and not for it. |
+| A node the leaf head stops | no candidates, at every k | That is the greedy reading, and k = 1 must reproduce the greedy tree. So "up to" 27: a stop only removes trees. Candidates under idea 09's recorded models were counted (no cost computed): 27 per view, all 60 held-out views and all 3 seeds, none refused. |
+| Pruning | none beyond top-k per node | The plan's "same pruning for every view". |
+| B2's score | mean log P(axis) over the tree's splits, by softmax of the logits | The plan says "model score" only. A sum of negatives would prefer smaller trees. Trees with all splits present rank the same either way. The leaf and `t` heads carry no confidence over a candidate, so they do not enter. |
+| B2 and refused planes | a tree with a refused plane loses to any tree without one | A refused root has one term in its mean, so it could beat every tree that really splits. Refusal comes from the walk's triangle counts, so no candidate is traced. |
+| Ties | the earlier tree, so the greedy tree if it ties | A view with nothing to gain keeps the control. |
+| Control training | idea 09's own `train_recursive_predictor.py`, on depth-3 label trees from `nosp_hier_datagen` with idea 09's flags, then the dataset's fingerprint stamped into the graph | Plan Stage 2 Item 1 says the recipe. It runs unchanged, and evaluation stays at 2 levels as in idea 09. The stamp only changes metadata, and `nosp_pred_eval` needs the CSV tied to the dataset. |
+| Dataset | the shared fixed-radius dataset (`shells=None`) | The poses the `.hier` is labelled on, the same as ideas 38, 39 and 41. Idea 09's multi-shell dataset only feeds its audit. |
+
+B1 chooses on the rays it is scored on. That is the method, not a leak: an offline build can trace the view it is built for. It does mean B1's gain is a best-of-27 on those rays, which is one more reason the threshold has to be a real margin.
+
+## How it works
+
+| Stage | What it does |
+|---|---|
+| `dataset` | shared fixed-radius dataset: the poses, the rays and the SAH cost |
+| `labels` | idea 09's depth-3 label trees, on the dataset's poses |
+| `train` | idea 09's recipe per seed, on the training views |
+| `expand` | k = 3 at depth 2 on the held-out views, level by level: walk, run the graph, take the product of the new nodes' candidates |
+| `trace` | `nosp_pred_eval` tree mode on every candidate; the i-th trees of all views share a run |
+| `score_arms` | greedy, B1 and B2 at k = 2 and 3 scored once more, together, by the same tool; a tree must cost what it was chosen on |
+| `parity` | every arm's built trees against an all-triangles loop on a ray sample (`x38_family_tree parity`); a mismatch is ERROR |
+| `summary` | the one deciding stage, through `GATE_SPEC.evaluate` and `ctx.decide_gate` |
+
+A view's first tree is always the greedy tree, and narrower beams and the greedy control are subsets of the k = 3 expansion, so every arm of a seed comes from one model and one expansion. Views, rays, epochs and held-out views are the control's (idea 09): 240, 64, 60, 60.
+
+The report also shows, per seed, how many views each arm moved off the greedy tree and how many are degenerate. A degenerate tree fell back to SAH at a refused plane, and B1 may pick one if it is really the cheapest.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/beam.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled B1 (beam, k = 3, chosen by measured cost) cost / pooled greedy model cost on the held-out views <= 0.98
 
-- **GateSpec:** every seed, min 3 units, `ratio_vs_greedy <= 0.98`, baseline: idea 09's greedy tree from the same model.
+- **GateSpec:** every seed, min 3 units, `ratio_vs_greedy <= 0.98`, baseline: idea 09's greedy tree from the same model, declared `baseline_nested`.
 - **Pre-check:** None: B1 contains the greedy tree, so it cannot lose. That nesting is why the threshold must be a real margin (expect a REVIEW flag).
 
 ## Depends on
 
-- Re-run idea 09 to confirm the base.
+- Re-run idea 09 to confirm the base: done 2026-11-02 (PASS, flagged for review at 240 views). The flow retrains its own control, so it does not read idea 09's outputs.
 
 ## Run
 
 ```bat
-playground\42_recursive_node_wise_beam_search\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target x38_family_tree
+playground\42_recursive_node_wise_beam_search\run_all.bat --quick    rem wiring only, never a result
+playground\42_recursive_node_wise_beam_search\run_all.bat
 ```
+
+Tests: `tools\training\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider playground\42_recursive_node_wise_beam_search\tests`. The plan keeps this Python only, so there is no CTest target.
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

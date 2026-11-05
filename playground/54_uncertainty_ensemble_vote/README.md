@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: built 2026-11-04, no full run.** The flow and the tests exist and a `--quick` run proves the wiring. Nothing below is a result. The full run waits for the owner to confirm the gate (`uncertainty-ensemble-vote-run`).
 
 ## Idea
 
@@ -38,33 +38,75 @@ Runs several small copies of idea 09's recursive model, and at each node takes t
 - **Backlog:** `uncertainty-ensemble-vote` and `uncertainty-ensemble-vote-run` in `.ignore/todo/todo.md` §S
 - **Rules:** [`../PLAYGROUND_RULES.md`](../PLAYGROUND_RULES.md)
 
+## Arms
+
+All are scored by `nosp_pred_eval` tree mode on the same views and rays, at depth 2 with SAH below, with Ct = 1.0 and Ci = 1.2.
+
+| Arm | How a node gets its split | Role |
+|---|---|---|
+| member | one model alone, its own tree (idea 09's reading) | gate baseline, as the mean over the ensemble's members |
+| vote | the members' vote, on one shared tree | reported |
+| vote_sweep | the vote, or the exact sweep where disagreement reaches the threshold | **the gate's arm** |
+| heuristic | longest axis, t = 0.5 | gate baseline |
+
+**The vote:** every member reads the same partial tree, so a child's features and its parent's hidden state come from the voted parent. A member votes to stop when its leaf head does, and for its argmax axis otherwise. Stop needs a strict majority. Otherwise the most-voted axis wins, and t is the mean of the members that voted for it.
+
+**The sweep:** `uev_node_sweep` runs the engine's `HierarchicalLabeler` at one level on the node's own triangles, tight box and penetrating rays, so a node gets what a label tree reaching it would give it. It may leave the node a leaf. It is offline, so nothing here makes a per-frame claim.
+
 ## Read this first
 
-These points came from checking the proposal against the repository on 2026-11-02:
-
-- **Inference is already over budget.** Idea 09's p99 was 1080 µs at the last full run, not on AC power, and three members would multiply it unless batched. Latency is reported next to the gate.
+- **Inference is already over budget.** The plan records idea 09's p99 as 1080 µs at the last full run, not on AC power, and three members multiply it unless batched. Latency is reported next to the gate. The numbers here are Python and ONNX Runtime wall time on whatever the machine is doing, so they do not compare with the engine's p99.
 - **Idea 24 is mixed evidence.** Averaging helped three of four ensembles and failed on the fourth (cap eta 0.39), and its integrity is BROKEN.
-- **Members must share the voted parent.** Autoregressive inference means each level's vote must feed the next level, so members cannot just run independently and be merged at the end.
+- **The gate does not compare against SAH.** Idea 09's model alone scores about 1.02-1.03 x SAH through `nosp_pred_eval`, so an ensemble can pass this gate and still cost more than a plain SAH tree. Every arm's cost against SAH is in `gate_summary.md`, and the gate arm's is also in the verdict's detail.
+- **Training noise.** Idea 09's model / heuristic ratio ranged 0.945-0.982 across seeds. `gate_summary.md` shows each ensemble's member spread next to its gain, and a gain smaller than the spread cannot be told apart from training noise in one ensemble, even where it clears the gate. The spread is also in the verdict's detail.
+- **The costs are not idea 09's.** `nosp_pred_eval` builds SAH below the predicted levels; idea 09's recorded ratios come from `nosp_recursive_eval`, which stops at them.
+- **Parity oracle:** `BruteForceIndex` answers frustum queries over boxes and has no ray API, so the plan's parity check uses a loop over all triangles, as idea 38 does.
+
+### Choices this build made, and why
+
+The plan leaves these open. Each could shape the result, so each is here to be checked with the gate:
+
+- **Calibration fold: every third held-out view.** Of idea 09's 60 held-out views, 20 calibrate the threshold and 40 are scored for the gate, so **"the held-out views" in the gate means those 40**. The training views were not used, since a member is surer of a view it has trained on. Holding out more views would have changed the recipe's training set. The cost is a smaller scored sample. `calibration_every` in `configs/ensembles.json`.
+- **Disagreement** is the larger of the dissent, (members - largest option's votes) / (members - 1) over stop, x, y and z, and the range of t among the agreeing members. The plan asks only for a value in [0, 1]. With 3 members dissent alone has just the values 0, 0.5 and 1, and two members on one axis with very different offsets do not agree on a split.
+- **Threshold grid and rule:** 0.1, 0.2, 0.3, 0.5 and 1.0, in `configs/ensembles.json`. Each ensemble takes the cheapest within the gate's sweep rate on the calibration fold, a tie to the higher threshold. If none is within the rate, the highest stands and the report says so, and the gate then judges the rate on the scored views.
+- **Ties:** an axis tie goes to the higher mean probability over the members that split, then to the lowest axis. The plan requires only that it is deterministic.
+- **Seeds:** E1 is idea 09's 1337, 7 and 42. E2 and E3 are 2024, 11, 23, 99, 314 and 1001, seeds already recorded by ideas 21 and 24, fixed before any result.
+- **Depth 2 for every arm** (`levels`), since the gate names a depth-2 heuristic. Labels stay at idea 09's depth 3.
+- **"Small" means idea 09's own model.** The trainer has no size flag and the exported graph's shape is frozen by idea 09's contract, so each member is the recipe unchanged, and only its seed differs.
+- **Sweep rate:** swept nodes / nodes a decision was made at, on the scored views. A node whose parent stopped or was refused is not a node.
+- **Plan signatures:** the plan's `vote_level(members, h, g, v)` and `build_tree(view, ...)` became `vote_level(members, records, frontier)`, `vote_node(logits, t, leaf)` and the batched `build_trees(view_ids, ...)`. The frozen graph keeps its hidden state inside and takes the walk's rows, so `h` has no input to go to. A batch also lets one tool run serve every view of a level.
+- **Tests:** the plan's CTest registration is `uev_flow_py`, which runs pytest against the real tool. There is no C++ library to link, and the tool's check is against the labeler's own files.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Also declared as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every ensemble: pooled vote-plus-sweep cost / pooled mean member cost on the held-out views <= 0.99, pooled vote-plus-sweep cost / pooled depth-2 heuristic cost < 1.0, and exact-sweep rate <= 0.2 of nodes
 
-- **GateSpec:** every ensemble, min 3 units, `ratio_vs_members <= 0.99`, `ratio_vs_heuristic < 1.0` and `sweep_rate <= 0.2`, baseline: the ensemble's own members, scored singly.
+- **GateSpec:** every ensemble, min 3 units, `ratio_vs_members <= 0.99`, `ratio_vs_heuristic < 1.0` and `sweep_rate <= 0.2`, baseline: the ensemble's own members, scored singly, and the longest-axis heuristic.
 - **Pre-check:** None.
 
 ## Depends on
 
-- Re-run idea 09 to confirm the base.
+- Re-run idea 09 to confirm the base (done 2026-11-02: PASS, flagged for review at 240 views).
+- Idea 47's `train_hybrid.py` (the walk, the rollout, the rows), called unchanged and pinned by sha256 in `Params`, and idea 38's `x38_family_tree`.
+- One guarded `add_subdirectory` block in root `CMakeLists.txt`.
 
 ## Run
 
 ```bat
-playground\54_uncertainty_ensemble_vote\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target uev_node_sweep
+playground\54_uncertainty_ensemble_vote\run_all.bat --quick    rem smoke run, never a verdict
+playground\54_uncertainty_ensemble_vote\run_all.bat            rem full run: 9 models; deferred, see the backlog
+```
+
+## Tests
+
+```bat
+tools\training\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider playground\54_uncertainty_ensemble_vote\tests
+ctest --test-dir build -L uev
 ```
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has been built and smoke-tested, not run.

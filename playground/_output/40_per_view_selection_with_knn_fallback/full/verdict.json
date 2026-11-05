@@ -1,0 +1,219 @@
+{
+  "idea": "40_per_view_selection_with_knn_fallback",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every seed x split: pooled policy cost / pooled global-best cost on the held-out views <= 0.985, and pooled policy cost / pooled selector-only cost <= 1.0",
+  "passed": 0,
+  "total": 6,
+  "key_metrics": {
+    "poses": 6000,
+    "view_dependence_index": 0.4962,
+    "oracle_gain_pct": 4.369,
+    "other_meshes_measured": 4.0,
+    "ratio_vs_global_best_interleaved_seed1337": 0.97003,
+    "ratio_vs_selector_interleaved_seed1337": 1.01179,
+    "unmeasured_choices_interleaved_seed1337": 0.0,
+    "rate_selector_interleaved_seed1337": 0.5767,
+    "rate_knn_interleaved_seed1337": 0.005,
+    "rate_global_best_interleaved_seed1337": 0.4183,
+    "ratio_vs_global_best_interleaved_seed7": 0.97003,
+    "ratio_vs_selector_interleaved_seed7": 1.01293,
+    "unmeasured_choices_interleaved_seed7": 0.0,
+    "rate_selector_interleaved_seed7": 0.5808,
+    "rate_knn_interleaved_seed7": 0.0008,
+    "rate_global_best_interleaved_seed7": 0.4183,
+    "ratio_vs_global_best_interleaved_seed42": 0.97003,
+    "ratio_vs_selector_interleaved_seed42": 1.0125,
+    "unmeasured_choices_interleaved_seed42": 0.0,
+    "rate_selector_interleaved_seed42": 0.5808,
+    "rate_knn_interleaved_seed42": 0.0008,
+    "rate_global_best_interleaved_seed42": 0.4183,
+    "ratio_vs_global_best_cap_holdout_seed1337": 1.0,
+    "ratio_vs_selector_cap_holdout_seed1337": 1.07411,
+    "unmeasured_choices_cap_holdout_seed1337": 0.0,
+    "rate_selector_cap_holdout_seed1337": 0.0,
+    "rate_knn_cap_holdout_seed1337": 0.0,
+    "rate_global_best_cap_holdout_seed1337": 1.0,
+    "ratio_vs_global_best_cap_holdout_seed7": 1.0,
+    "ratio_vs_selector_cap_holdout_seed7": 1.09227,
+    "unmeasured_choices_cap_holdout_seed7": 0.0,
+    "rate_selector_cap_holdout_seed7": 0.0,
+    "rate_knn_cap_holdout_seed7": 0.0,
+    "rate_global_best_cap_holdout_seed7": 1.0,
+    "ratio_vs_global_best_cap_holdout_seed42": 1.0,
+    "ratio_vs_selector_cap_holdout_seed42": 1.08656,
+    "unmeasured_choices_cap_holdout_seed42": 0.0,
+    "rate_selector_cap_holdout_seed42": 0.0,
+    "rate_knn_cap_holdout_seed42": 0.0,
+    "rate_global_best_cap_holdout_seed42": 1.0,
+    "feasible_selector_tier_units": 3.0,
+    "feasible_knn_tier_units": 3.0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "07_summary/gate_summary.md",
+  "detail": "every seed x split must satisfy ratio_vs_global_best <= 0.985 and ratio_vs_selector <= 1: 0/6 pass; PROVISIONAL: the gate's thresholds await owner confirmation; idea 29's gate FAILED on 2026-11-03, so its signal is not calibrated; the thresholds here are fitted on entrant costs by this flow",
+  "finished_utc": "2026-11-04T17:21:36+00:00",
+  "provenance": {
+    "flow_sha256": "5412d9950049962e025d1e6db9e0bc9ee4c8d47cc7a6296dc64c7bc9cd25353e",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "poses"
+      },
+      {
+        "path": "build/bin/nosp_structsel.exe",
+        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "stage": "select"
+      },
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "other_meshes"
+      },
+      {
+        "path": "build/bin/nosp_structsel.exe",
+        "sha256": "198adb7095ef79e7e2b8d213da64eece0f81fab164e77fd2b49f2bebffc9434f",
+        "stage": "other_meshes"
+      }
+    ],
+    "stages": [
+      {
+        "name": "poses",
+        "status": "ran",
+        "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
+        "finished_utc": "2026-11-04T17:10:45+00:00"
+      },
+      {
+        "name": "select",
+        "status": "ran",
+        "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
+        "finished_utc": "2026-11-04T17:15:49+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
+        "finished_utc": "2026-11-04T17:16:27+00:00"
+      },
+      {
+        "name": "calibrate",
+        "status": "ran",
+        "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
+        "finished_utc": "2026-11-04T17:16:34+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
+        "finished_utc": "2026-11-04T17:16:39+00:00"
+      },
+      {
+        "name": "other_meshes",
+        "status": "ran",
+        "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
+        "finished_utc": "2026-11-04T17:21:36+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "ed24c4f20e5287f06ca15ce676a4d871e06c8c897d121dbb9a8b29e4376f9ab7",
+        "finished_utc": "2026-11-04T17:21:36+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed x split",
+      "criteria": [
+        {
+          "metric": "ratio_vs_global_best",
+          "op": "<=",
+          "threshold": 0.985
+        },
+        {
+          "metric": "ratio_vs_selector",
+          "op": "<=",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every seed x split:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled measured sidecar cost of the policy's choices over the held-out views; thresholds proposed by the plan, awaiting owner confirmation",
+      "describe": "every seed x split: ratio_vs_global_best <= 0.985 and ratio_vs_selector <= 1"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\05_score\\interleaved_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\03_train\\interleaved\\seed1337\\selector.onnx",
+        "mode": "structure_choice",
+        "rows": 1200,
+        "model_sha256": "b7619297a4afa73c556cf995e679f4ce0ccc431a3c06e40032d4a71ebcd763d9",
+        "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+        "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\05_score\\interleaved_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\03_train\\interleaved\\seed7\\selector.onnx",
+        "mode": "structure_choice",
+        "rows": 1200,
+        "model_sha256": "2ca85124e433ec11d950eb24297383a21f4b1edfff2a047df4ea3113d5d4ca31",
+        "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+        "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\05_score\\interleaved_seed42.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\03_train\\interleaved\\seed42\\selector.onnx",
+        "mode": "structure_choice",
+        "rows": 1200,
+        "model_sha256": "47f64d6c70db0ef125775f8a837cbb671643789c14cc33a8a86260047a4893be",
+        "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+        "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\05_score\\cap_holdout_seed1337.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\03_train\\cap_holdout\\seed1337\\selector.onnx",
+        "mode": "structure_choice",
+        "rows": 900,
+        "model_sha256": "5c90bd502dcbf19304ccd54aa4da970c0be86a352b43eb0f984fc9fd0ce06e06",
+        "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+        "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\05_score\\cap_holdout_seed7.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\03_train\\cap_holdout\\seed7\\selector.onnx",
+        "mode": "structure_choice",
+        "rows": 900,
+        "model_sha256": "f6dd047918d6f84058b503bd0dfdeca650ca839ee4c8d29cafafffc7acec4677",
+        "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+        "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\05_score\\cap_holdout_seed42.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\03_train\\cap_holdout\\seed42\\selector.onnx",
+        "mode": "structure_choice",
+        "rows": 900,
+        "model_sha256": "019547e6b5d59bd0f4e68e3c969ef04c97471b137d9fa13cc5c9cf1c584a21aa",
+        "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
+        "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+      }
+    ]
+  }
+}

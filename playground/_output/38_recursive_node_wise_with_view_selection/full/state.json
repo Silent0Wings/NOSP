@@ -1,0 +1,57 @@
+{
+  "fingerprint": "f684e6a45a635632",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v240_r64_seed1337_fixed.nospds"
+      },
+      "seconds": 8.7,
+      "metrics": {},
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:08:04+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "dataset"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v240_r64_seed1337_fixed.nospds",
+          "sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "labels": {
+      "outputs": {
+        "hiers": {
+          "axis": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\full\\02_labels\\axis.hier",
+          "camera_frame": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\full\\02_labels\\camera_frame.hier",
+          "pca": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\full\\02_labels\\pca.hier",
+          "view_depth": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\full\\02_labels\\view_depth.hier"
+        },
+        "view_count": 240
+      },
+      "seconds": 121.0,
+      "metrics": {},
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:10:05+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_hier_datagen.exe",
+          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+          "stage": "labels"
+        },
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "stage": "labels"
+        }
+      ]
+    }
+  }
+}

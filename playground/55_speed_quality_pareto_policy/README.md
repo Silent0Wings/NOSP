@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, no full run yet (2026-11-04).** Flow, `spp_build_timer` and tests exist. Nothing below is a result. The gate is proposed and awaits owner confirmation.
 
 ## Idea
 
@@ -40,32 +40,67 @@ Measures build time and traversal cost for each structure and keeps, per view, t
 
 ## Read this first
 
-These points came from checking the proposal against the repository on 2026-11-02:
+These points came from checking the proposal, then the code, against the repository:
 
 - **A Pareto set cannot replace the verdict.** Rules 2-4 require one declared decision with exit 0 or 4. The Pareto set is the method and the report; the gate is a sweep over budgets.
-- **Build time is not measured by `nosp_structsel`.** A small idea-local timing tool is needed. Timing also needs a quiet, identified machine.
-- **Per-view build cost only matters if structures are rebuilt.** If everything is built once at scene start, build cost is the same for every view. Amortizing over residency length makes this explicit, and the result may be that the Pareto set rarely changes per view.
+- **Build time is not measured by `nosp_structsel`, and neither is memory.** `spp_build_timer` measures build time. Memory stays **not measured** and is in no frame time.
+- **Every entrant the policy chooses among is built once, from the whole mesh.** `build_ms` is one number per entrant, so a view's front differs only through its trace axis. `nosp-oracle` is the only per-view build. It is a reference that can never be a winner, and it is not an entrant here.
+- **The pre-check's "at every residency" adds nothing.** Dividing one axis by the residency keeps every dominance relation, so a view's front is the same at every residency. The flow still checks each, as written.
+- **`bruteforce` is an entrant of the sidecar, so it is one here,** and with its near-zero build it is likely to be on every front, so the pre-check can hardly trip. The share without it is reported beside the gated one.
+- **The plan's `pick()` has no free parameter,** so "tune the pick on training views" has nothing to tune. What is fit on the training views is the model behind the front's trace axis.
+
+## How it works
+
+    frame time of entrant e on view v = trace_ms(e, v) + build_ms(e) / residency_frames
+    e fits a budget when build_ms(e) / residency_frames <= budget_ms
+
+A deployed policy cannot trace a view with every structure to see which to use. A small network (idea 46's body) predicts each entrant's log composite from the pose, on the training views only, and the deployed graph supplies the trace axis of a held-out view's front. `pick()` chooses on that front. The charge is what the sidecar measured for the choice and what the timer measured for its build, never the prediction (rule 9).
+
+`spp_build_timer` runs the calls `nosp_structsel` makes, on one thread. `trace_ms` is the sidecar's composite times one measured time per composite unit: the median over the entrants of each one's wall time per unit, from the uncounted kernel. A pooled sum would be `bruteforce`'s alone. The sweep is also scored with each entrant's own factor, which is reported and decides nothing. The timer must reproduce the sidecar's composites on the views it timed, or the flow ends ERROR.
+
+## Choices the plan leaves open
+
+Made before any ratio was computed, and recorded in `configs/budgets.json`:
+
+- **A budget limits the amortized build per frame.** The plan's problem is a runtime with a build budget, and its test says a tighter budget never picks a slower build.
+- **Budgets are 0.1, 1 and 10 times the fold's best mean frame trace on its training views.** A fixed millisecond figure would mean something else on another mesh, ray count or machine.
+- **Residencies are 1 (rebuild every frame), 200 (idea 45's raw selector switches on 0.5 % of path frames) and 3600 frames (a minute at 60 Hz).**
+- **A frame is one view's ray grid.** The plan names no other resolution, and the flow does not scale the counters to a display.
+- **The predictor regresses log composite.** The plan's `pick()` takes a front, so it needs a trace figure per entrant, which a classifier does not give. It was checked once on an inner fold of the training views of idea 46's sidecar, reading no view a gate scores.
+
+How the gate reads, for the owner to confirm:
+
+- **A budget's row is its worst ratio over residency x split x seed,** each pooled over that cell's held-out views. The plan's gate has budgets as its only unit.
+- **The best single structure that fits is chosen on the held-out views themselves,** the hardest baseline.
+- **A cell where fewer than two structures fit is reported, not scored,** since it has nothing to choose. A budget with no scored cell fails.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every budget: pooled policy time / pooled time of the best single structure within that budget on the held-out views <= 0.985
 
 - **GateSpec:** every budget, min 3 units, `ratio_vs_best_single <= 0.985`, baseline: the best single structure that fits each budget.
 - **Pre-check:** If the front has one point on more than 95 % of views at every residency, the flow ends FAIL "nothing to learn".
+- **Reported, not gated:** the policy against SAH (`flatbvh-sah`), in time and in trace alone, in the summary and in the verdict's detail.
 
 ## Depends on
 
-- Timing needs a quiet machine (`hardware-environment-preflight`).
-- Sidecar from `nosp_structsel`.
+- Timing needs a quiet machine (`hardware-environment-preflight`). The timing stage runs the preflight itself. If it refuses, or load appears during the timing, the flow ends INCOMPLETE (exit 3) and keeps no number.
+- Sidecar from `nosp_structsel`. `selector_core.py` from idea 46 is imported, pinned by sha256 in the flow's parameters.
 
 ## Run
 
 ```bat
-playground\55_speed_quality_pareto_policy\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target spp_build_timer
+playground\55_speed_quality_pareto_policy\run_all.bat --quick    rem wiring only, never a verdict; exit 3 on a busy machine
+set NOSP_MEASURED_ENFORCE=1
+playground\run_measured.bat 55_speed_quality_pareto_policy        rem the recorded run, on a quiet machine
+playground\run_measured.bat 55_speed_quality_pareto_policy --from timing    rem after an INCOMPLETE: only the timing and what follows it
 ```
+
+Under that wrapper, exit 4 is a gate FAIL or the wrapper's own preflight failing (`hardware_run.PREFLIGHT_FAILED`, nothing launched), and exit 6 means load appeared during the run. Tests: `ctest -L spp` in `build`.
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has no full run.

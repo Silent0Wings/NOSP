@@ -10,7 +10,7 @@
             "bestGainPct": 0.685449,
             "passingShells": 0,
             "totalShells": 6,
-            "buildTimeIncreasePct": -2.377025,
+            "buildTimeIncreasePct": -6.678759,
             "bestShell": 0,
             "bestNear": 2,
             "bestFar": 0
@@ -20,7 +20,7 @@
             "bestGainPct": 0.891783,
             "passingShells": 0,
             "totalShells": 6,
-            "buildTimeIncreasePct": 1.658484,
+            "buildTimeIncreasePct": 0.694516,
             "bestShell": 0,
             "bestNear": 3,
             "bestFar": 0
@@ -30,21 +30,21 @@
             "bestGainPct": 0.146053,
             "passingShells": 0,
             "totalShells": 6,
-            "buildTimeIncreasePct": 0.122211,
+            "buildTimeIncreasePct": 0.399926,
             "bestShell": 3,
             "bestNear": 2,
             "bestFar": 0
           }
         }
       },
-      "seconds": 25006.1,
+      "seconds": 23939.8,
       "metrics": {},
       "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
-      "finished_utc": "2026-11-03T09:14:23+00:00",
+      "finished_utc": "2026-11-04T14:42:27+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_depth_budget_sweep.exe",
-          "sha256": "a635657db90566ef4319107baac712bcf335ab783e4f931877beaf660debf43b",
+          "sha256": "4fa0bf5e0c6c03d6c39ffe772fe18df7cce8925aabab830ae0bef94bcfd79f76",
           "stage": "sweep"
         }
       ]
@@ -69,7 +69,7 @@
         "passing_shells_high_depth_complexity": 0
       },
       "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
-      "finished_utc": "2026-11-03T09:14:23+00:00",
+      "finished_utc": "2026-11-04T14:42:27+00:00",
       "binaries": []
     }
   }

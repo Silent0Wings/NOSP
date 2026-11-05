@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, not run (2026-11-04).** The flow, unit tests and a quick smoke run exist. No full run has happened, and nothing below is a result of this idea.
 
 ## Idea
 
@@ -45,10 +45,17 @@ These points came from checking the proposal against the repository on 2026-11-0
 - No trained idea-14 selector exists. Idea 14 only measures; the predictor is the open sub-task `structure-class-model`, which idea 46 builds.
 - **Idea 14's poses are not consecutive frames.** They are 1000 directions x 6 shells, so switches can only be measured on new path data. This plan traces paths from `nosp_swap_scheduler write-path` through `nosp_structsel --poses`.
 - **The switch price must be measured.** Idea 14 keeps all structures resident and charges nothing for switching. This plan reports results over a declared penalty sweep, as idea 26 does.
+- **No tool writes a perturbed run (checked 2026-11-04).** `nosp_swap_scheduler` builds them in memory and writes only nominal paths, and the engine must not change. `scripts/path_poses.py` therefore reproduces `PerturbPath` in Python. Its output was byte-identical to the C++ function on 3208 frames (4 runs, 2 paths), and two small C++ outputs stay in `tests/fixtures/` as a test. `src/spatial/PathPerturber.cpp` and its header are pinned in `Params`.
+- **Perturbed runs are not what the selector trained on.** The orbit looks at one centre. A perturbed run moves eye and target sideways and tilts the view by up to 8 degrees. `encode_poses` reads only eye minus target, so the lateral offset is invisible to the selector and the jitter reads as a change of direction. The gate scores these runs because the plan asks for it, so expect some of the switching and cost to come from this shift.
+- **The pre-check needs a reading, and it may decide the idea.** A smooth path at 720 frames may well switch on fewer than 5 % of its frames, and the rate falls as frames are added for the same motion. This flow reads the 5 % on the held-out perturbed runs, pooled over paths and seeds, because the gate's raw switch counts are measured there. The rate on nominal paths is reported beside it.
+- **The gate's one unit is a path.** A path's two ratios pool its held-out runs and all seeds. A path with no raw switch has nothing to remove, so its ratio is NaN and it fails.
+- **A tuned margin can be 0.** Tuning takes the fewest nominal switches within the gate's cost limit on every nominal path, and a tie takes the smaller margin. A margin of 0 is the raw selector and fails the switch criterion, which is the honest outcome if no margin helps.
+- **The penalties are declared, not prices.** `nosp_structsel` records no swap, rebuild or memory cost. The sweep table is a report and never reaches the gate. It uses idea 26's multipliers, in units of the median per-frame cost of the path's global best on its nominal path.
+- **`--no-nosp-oracle` on every sidecar.** That entrant is never counted, and skipping its per-pose tree makes a path about 3.4 times faster (32.7 s to 9.5 s for 720 frames). On that path the four entrants' composites and every winner came out identical with and without it.
 
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation, so any verdict is provisional and says so. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every path: hysteresis switch count / raw selector switch count <= 0.5, and pooled hysteresis trace cost / pooled raw selector trace cost <= 1.005
 
@@ -57,15 +64,44 @@ Proposed. Thresholds are the agent's and await owner confirmation. Declared here
 
 ## Depends on
 
-- Idea 46 built.
+- Idea 46 built. `selector_core.py` and `train_selector.py` are imported, not edited, and pinned by sha256 with the training modules they read.
 - Path tooling from idea 26 is called in place; its run is not required.
+
+## Choices the plan leaves open
+
+All are stated in `configs/paths.json`, recorded before the first full run. They were made after the recorded full results of ideas 40, 44 and 46 had been read, but before any selector schedule of this idea had been looked at.
+
+| Choice | Value | Why |
+|---|---|---|
+| Selector arm | `ce` | As in ideas 40 and 44. Idea 46 measured CE cheaper than regret on every seed x split. |
+| Training views | every orbit view | The paths are the test here, so holding orbit views back would only weaken the selector. |
+| Frames, held-out runs, seed block | 720, 32, from 20000 | Idea 26's. |
+| Tuning set | the three nominal paths | The plan says one path set, scored on held-out perturbed runs. |
+| Hysteresis scores | selector logits | Online, so it reads no cost. |
+| Margin grid | 0, 0.25, 0.5, 1, 2, 4, 8, 16 logits | Coarse, with no measurement of this idea. |
+
+## Flow
+
+| Stage | Does |
+|---|---|
+| `paths` | `nosp_swap_scheduler write-path` for great circle, front arc and revisit; perturbed runs of each |
+| `orbit_poses`, `orbit_select` | idea 14's orbit, measured by `nosp_structsel` |
+| `train` | idea 46's selector per seed, exported to ONNX bound to the orbit sidecar |
+| `path_select` | `nosp_structsel` on each nominal path and held-out set |
+| `tune` | the margin per seed, on nominal paths only |
+| `precheck` | FAIL "nothing to learn" below a 5 % raw switch rate; a quick run only reports it |
+| `score` | raw, hysteresis and Viterbi schedules on held-out runs; stops if any schedule beats the Viterbi bound |
+| `summary` | `gate_summary.md` and the one decision, through `GATE_SPEC.evaluate` and `ctx.decide_gate` |
+
+Tests: `tools\training\.venv\Scripts\python.exe -m pytest playground\45_per_view_selection_temporal_coherence\tests`.
 
 ## Run
 
 ```bat
-playground\45_per_view_selection_temporal_coherence\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+playground\45_per_view_selection_temporal_coherence\run_all.bat            rem full run
+playground\45_per_view_selection_temporal_coherence\run_all.bat --quick    rem smoke run: wiring only, never a verdict
 ```
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has been built, but no full run has happened.

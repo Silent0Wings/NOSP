@@ -1,0 +1,15 @@
+{
+  "arm": "ce",
+  "seed": 1337,
+  "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\quick\\04_train\\seed1337\\selector.onnx",
+  "train_views": 180,
+  "epochs": 2,
+  "first_train_loss": 1.3168323463863796,
+  "final_train_loss": 1.2630196385913426,
+  "entrants": [
+    "flatbvh-sah",
+    "uniform-grid",
+    "tinybvh",
+    "bvh-index"
+  ]
+}

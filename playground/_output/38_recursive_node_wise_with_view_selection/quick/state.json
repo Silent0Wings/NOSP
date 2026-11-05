@@ -1,0 +1,310 @@
+{
+  "fingerprint": "fa0df438ca2726c2",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v24_r16_seed1337_fixed.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:06:31+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v24_r16_seed1337_fixed.nospds",
+          "sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "labels": {
+      "outputs": {
+        "hiers": {
+          "axis": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\02_labels\\axis.hier",
+          "camera_frame": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\02_labels\\camera_frame.hier",
+          "pca": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\02_labels\\pca.hier",
+          "view_depth": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\02_labels\\view_depth.hier"
+        },
+        "view_count": 24
+      },
+      "seconds": 10.3,
+      "metrics": {},
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:06:41+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_hier_datagen.exe",
+          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+          "stage": "labels"
+        },
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "stage": "labels"
+        }
+      ]
+    },
+    "precheck": {
+      "outputs": {
+        "label_costs": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\03_precheck\\label_costs.json",
+        "train_best_family": {
+          "0": "axis",
+          "1": "axis",
+          "2": "axis",
+          "3": "axis",
+          "4": "axis",
+          "5": "axis",
+          "6": "axis",
+          "7": "axis",
+          "8": "axis",
+          "9": "axis",
+          "11": "axis",
+          "13": "axis",
+          "15": "axis",
+          "17": "axis",
+          "18": "axis",
+          "20": "axis",
+          "21": "axis",
+          "22": "axis"
+        },
+        "heldout_best_family": {
+          "10": "axis",
+          "12": "axis",
+          "14": "axis",
+          "16": "axis",
+          "19": "axis",
+          "23": "axis"
+        }
+      },
+      "seconds": 0.8,
+      "metrics": {
+        "precheck_oracle_gain_pct": 0.0,
+        "precheck_best_views_axis": 18.0,
+        "precheck_best_views_camera_frame": 0.0,
+        "precheck_best_views_pca": 0.0,
+        "precheck_best_views_view_depth": 0.0
+      },
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:06:42+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "precheck"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "selectors": {
+          "1337": {
+            "seed": 1337,
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\selector\\selector.onnx",
+            "stats": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\selector\\norm_stats.json",
+            "train_views": 18,
+            "epochs": 2,
+            "final_train_loss": 1.3406376838684082,
+            "train_accuracy": 0.5555555820465088,
+            "families": [
+              "axis",
+              "camera_frame",
+              "pca",
+              "view_depth"
+            ]
+          },
+          "7": {
+            "seed": 7,
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\selector\\selector.onnx",
+            "stats": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\selector\\norm_stats.json",
+            "train_views": 18,
+            "epochs": 2,
+            "final_train_loss": 1.3327497243881226,
+            "train_accuracy": 0.8888888955116272,
+            "families": [
+              "axis",
+              "camera_frame",
+              "pca",
+              "view_depth"
+            ]
+          }
+        },
+        "step_models": {
+          "1337": {
+            "axis": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\axis\\model.onnx",
+            "camera_frame": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\camera_frame\\model.onnx",
+            "pca": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\pca\\model.onnx",
+            "view_depth": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\view_depth\\model.onnx",
+            "A2_family_feature": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\A2_family_feature\\model.onnx"
+          },
+          "7": {
+            "axis": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\axis\\model.onnx",
+            "camera_frame": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\camera_frame\\model.onnx",
+            "pca": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\pca\\model.onnx",
+            "view_depth": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\view_depth\\model.onnx",
+            "A2_family_feature": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\A2_family_feature\\model.onnx"
+          }
+        }
+      },
+      "seconds": 1.8,
+      "metrics": {
+        "selector_train_accuracy_seed1337": 0.5556,
+        "selector_train_accuracy_seed7": 0.8889
+      },
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:06:44+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "stage": "train"
+        }
+      ]
+    },
+    "predict": {
+      "outputs": {
+        "rollouts": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\05_predict\\rollouts.json"
+      },
+      "seconds": 0.8,
+      "metrics": {
+        "selector_heldout_accuracy_seed1337": 0.6667,
+        "selected_views_axis_seed1337": 4.0,
+        "selected_views_camera_frame_seed1337": 0.0,
+        "selected_views_pca_seed1337": 0.0,
+        "selected_views_view_depth_seed1337": 2.0,
+        "selector_heldout_accuracy_seed7": 0.8333,
+        "selected_views_axis_seed7": 5.0,
+        "selected_views_camera_frame_seed7": 0.0,
+        "selected_views_pca_seed7": 1.0,
+        "selected_views_view_depth_seed7": 0.0
+      },
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:06:45+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "stage": "predict"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\06_score\\scores.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\06_score\\A0_axis_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\axis\\model.onnx",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "262862dacc3458a98427e2ebd754e694401f653c5433e7fa6a74349f2c0b86a5",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\06_score\\A0_axis_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\axis\\model.onnx",
+            "mode": "tree",
+            "rows": 14,
+            "model_sha256": "300be4da7ec670c6aa4062b1ca7e17b63261203d5beff65746fe229f3ded14b9",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\06_score\\A1_select_recurse_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\selector\\selector.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\axis\\model.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\camera_frame\\model.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\pca\\model.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\view_depth\\model.onnx",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "2bbbfdd5b1c82d1357668ad8f40c8d6e0564bc8a36e9acd9556528f7f252dca3",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\06_score\\A1_select_recurse_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\selector\\selector.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\axis\\model.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\camera_frame\\model.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\pca\\model.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\view_depth\\model.onnx",
+            "mode": "tree",
+            "rows": 14,
+            "model_sha256": "7f45f63c983fb330e106da92c9812158ddb9fbdef668bad11a4ea8222a23f547",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\06_score\\A2_family_feature_seed1337.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\selector\\selector.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed1337\\A2_family_feature\\model.onnx",
+            "mode": "tree",
+            "rows": 30,
+            "model_sha256": "d855fe66cb481cfb49e8f0153f2501311a797c53af661efc6986f90fe7f0632f",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\06_score\\A2_family_feature_seed7.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\selector\\selector.onnx;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\38_recursive_node_wise_with_view_selection\\quick\\04_train\\seed7\\A2_family_feature\\model.onnx",
+            "mode": "tree",
+            "rows": 6,
+            "model_sha256": "ae768f3e0dda35946e636e3a3cd2b9f5650e96e00116e686a19addafca3ae9c5",
+            "train_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575",
+            "eval_dataset_sha256": "208c5d723880264226e8cb4aa0e52c05122a6c948936264f5e285b67cb79b575"
+          }
+        ]
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:06:45+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "score"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {},
+      "seconds": 0.2,
+      "metrics": {
+        "parity_rays": 768.0,
+        "parity_hits": 96.0,
+        "parity_mismatches": 0.0
+      },
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:06:45+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x38_family_tree.exe",
+          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "stage": "parity"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 2,
+          "report": "08_summary/gate_summary.md",
+          "detail": "every seed must satisfy ratio_vs_axis_recursive <= 0.98: 0/2 pass; PROVISIONAL: the gate's thresholds await owner confirmation"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "ratio_vs_axis_recursive_seed1337": 1.0,
+        "a2_vs_a0_seed1337": 1.09278,
+        "a1_vs_a2_seed1337": 0.91509,
+        "label_oracle_vs_a0_seed1337": 0.91935,
+        "ratio_vs_axis_recursive_seed7": 1.03068,
+        "a2_vs_a0_seed7": 0.98407,
+        "a1_vs_a2_seed7": 1.04737,
+        "label_oracle_vs_a0_seed7": 0.90471
+      },
+      "code_sha256": "a0f3c622a835a1c94112ba0bc27deea12e3a184ef5de000073f92636af1344f4",
+      "finished_utc": "2026-11-04T16:06:45+00:00",
+      "binaries": []
+    }
+  }
+}

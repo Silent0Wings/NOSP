@@ -1,0 +1,126 @@
+{
+  "idea": "35_kmeans_bucket_gate",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "PASS when, on the held-out scenes S08, S09 and S10, the k-means gate (G, the mean over the three Model D seeds) avoids running Model D on at least 30 % of the 18 held-out buckets, its mean composite ray cost pooled over the three scenes is no more than 1 % worse than always running Model D (E2, same seeds), and on every held-out scene G's mean composite ray cost and mean culling cost are each no more than 1 % worse than static SAH (E0).",
+  "passed": 0,
+  "total": 1,
+  "key_metrics": {
+    "any_feasible": 1.0,
+    "control_any_feasible": 1.0,
+    "pooled_skip_rate_G": 0.0,
+    "pooled_ray_worse_vs_e2_G": 0.0,
+    "e2_reduction_vs_e0_heldout": 0.1085239307056568,
+    "decide_p99_ms_max": 0.0001
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "reports/summary.md",
+  "detail": "every held-out scene must satisfy pooled_skip_rate >= 0.3 and pooled_ray_worse_vs_e2 <= 0.01 and ray_worse_vs_e0 <= 0.01 and cull_worse_vs_e0 <= 0.01: 0/1 pass; REVIEW: 6 buckets from 1 scenes; one bucket moves the skip rate by 16.7 percentage points.",
+  "finished_utc": "2026-11-04T15:13:52+00:00",
+  "provenance": {
+    "flow_sha256": "4a2f4902d4f541a087108a87693c8952e21260b6fdc99614d771db980db7ddc5",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "path": "build/bin/kbg_fit.exe",
+        "sha256": "fa8603fe9cf48bace54fe52605d8f9d14c4540441454d3c22b7d47a074e028e4",
+        "stage": "fit"
+      },
+      {
+        "path": "build/bin/kbg_bench.exe",
+        "sha256": "6cf5daf48b05bb2d980b1ddf6286d8837d8f660df57343b5a10882cfa8303157",
+        "stage": "bench"
+      }
+    ],
+    "stages": [
+      {
+        "name": "build_check",
+        "status": "ran",
+        "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+        "finished_utc": "2026-11-04T15:13:25+00:00"
+      },
+      {
+        "name": "inputs_check",
+        "status": "ran",
+        "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+        "finished_utc": "2026-11-04T15:13:25+00:00"
+      },
+      {
+        "name": "fit",
+        "status": "ran",
+        "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+        "finished_utc": "2026-11-04T15:13:26+00:00"
+      },
+      {
+        "name": "bench",
+        "status": "ran",
+        "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+        "finished_utc": "2026-11-04T15:13:52+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
+        "finished_utc": "2026-11-04T15:13:52+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "held-out scene",
+      "criteria": [
+        {
+          "metric": "pooled_skip_rate",
+          "op": ">=",
+          "threshold": 0.3
+        },
+        {
+          "metric": "pooled_ray_worse_vs_e2",
+          "op": "<=",
+          "threshold": 0.01
+        },
+        {
+          "metric": "ray_worse_vs_e0",
+          "op": "<=",
+          "threshold": 0.01
+        },
+        {
+          "metric": "cull_worse_vs_e0",
+          "op": "<=",
+          "threshold": 0.01
+        }
+      ],
+      "quantifier_phrase": "on every held-out scene",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "E2 (always run Model D, same seeds) and E0 (static SAH, BuildDefaultSAH for every face)",
+      "baseline_nested": true,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled_skip_rate = sum(T0 + T1 buckets, seed mean, over the held-out scenes) / (6 * scenes); pooled_ray_worse_vs_e2 = ratio of sums of G over E2 minus 1; ray_worse_vs_e0 / cull_worse_vs_e0 = G / E0 - 1 per scene. G and E2 per scene = mean over seeds. Repeated on every row.",
+      "describe": "every held-out scene: pooled_skip_rate >= 0.3 and pooled_ray_worse_vs_e2 <= 0.01 and ray_worse_vs_e0 <= 0.01 and cull_worse_vs_e0 <= 0.01"
+    },
+    "units": {
+      "views": null,
+      "seeds": 1
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\35_kmeans_bucket_gate\\quick\\04_bench\\bench\\bench.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\quick\\06_export\\model_d_seed0.onnx",
+        "mode": "kbg_scene_start_v1",
+        "rows": 105,
+        "model_sha256": "c713f47fa4ce70987127171f1ebc11149cbd9b079bad76620a601c8ba694b22e",
+        "train_dataset_sha256": "ce72120ef249877e5a9fb921f8ee3d42bcf5d9b03eaabff90c7b63199662b36c",
+        "eval_dataset_sha256": "27df4b5618c2c42adcb0d1cb52cfd96fca1f196e61038ee11cdca308139212b1"
+      }
+    ]
+  }
+}

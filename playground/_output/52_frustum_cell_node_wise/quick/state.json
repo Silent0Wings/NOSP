@@ -1,0 +1,265 @@
+{
+  "fingerprint": "4ea3f535faa82130",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v24_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
+      "finished_utc": "2026-11-04T21:54:57+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v24_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "675d0bd0d35d07285df4525a949f9231d3606744c4fd9631b62297b0a0da2696",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "labels": {
+      "outputs": {
+        "label_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\02_labels\\labels.csv",
+        "view_count": 144
+      },
+      "seconds": 11.6,
+      "metrics": {},
+      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
+      "finished_utc": "2026-11-04T21:55:09+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x39_adaptive_tree.exe",
+          "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+          "stage": "labels"
+        }
+      ]
+    },
+    "sweep": {
+      "outputs": {
+        "sweep_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\03_sweep\\tables"
+      },
+      "seconds": 1.0,
+      "metrics": {
+        "whole_view_checked_against_x39": 138.0
+      },
+      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
+      "finished_utc": "2026-11-04T21:55:10+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/fcn_cell_depth_sweep.exe",
+          "sha256": "7ee8fb2860cb8f5381caaf320a82b2ff396fbccad7da2f09f498b88c338cd5e9",
+          "stage": "sweep"
+        },
+        {
+          "path": "build/bin/x39_adaptive_tree.exe",
+          "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+          "stage": "sweep"
+        }
+      ]
+    },
+    "precheck": {
+      "outputs": {
+        "chosen_config": "C_T2_S2_uniform_sphere",
+        "chosen_workload": "W_ray"
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "precheck_best_net_gain_pct_W_ray": -13.5608,
+        "precheck_best_gross_gain_pct_W_ray": -7.0595,
+        "precheck_best_shell_gain_pct_W_ray": -7.8131,
+        "precheck_oracle_vs_sah_pct_W_ray": -7.2667,
+        "precheck_whole_vs_sah_pct_W_ray": 5.5425,
+        "precheck_best_net_gain_pct_W_cull": -37.1199,
+        "precheck_best_gross_gain_pct_W_cull": -27.4718,
+        "precheck_best_shell_gain_pct_W_cull": -36.4482,
+        "precheck_oracle_vs_sah_pct_W_cull": -37.636,
+        "precheck_whole_vs_sah_pct_W_cull": -0.3764,
+        "precheck_rows_clearing": 0.0
+      },
+      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
+      "finished_utc": "2026-11-04T21:55:10+00:00",
+      "binaries": []
+    },
+    "train": {
+      "outputs": {
+        "models": {
+          "1337": {
+            "plane": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\05_train\\seed1337\\plane_model.onnx",
+            "depth": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\05_train\\seed1337\\depth_model.onnx"
+          },
+          "7": {
+            "plane": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\05_train\\seed7\\plane_model.onnx",
+            "depth": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\05_train\\seed7\\depth_model.onnx"
+          }
+        }
+      },
+      "seconds": 3.1,
+      "metrics": {},
+      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
+      "finished_utc": "2026-11-04T21:55:13+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x39_adaptive_tree.exe",
+          "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+          "stage": "train"
+        },
+        {
+          "path": "build/bin/fcn_cell_depth_sweep.exe",
+          "sha256": "7ee8fb2860cb8f5381caaf320a82b2ff396fbccad7da2f09f498b88c338cd5e9",
+          "stage": "train"
+        }
+      ]
+    },
+    "predict": {
+      "outputs": {
+        "predicted": {
+          "1337": {
+            "rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed1337\\trees.csv",
+            "picks": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed1337\\picks.csv",
+            "oracle_picks": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed1337\\oracle_picks.csv",
+            "tables": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed1337\\tables"
+          },
+          "7": {
+            "rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed7\\trees.csv",
+            "picks": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed7\\picks.csv",
+            "oracle_picks": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed7\\oracle_picks.csv",
+            "tables": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed7\\tables"
+          }
+        },
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed1337\\trees.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\05_train\\seed1337\\plane_model.onnx",
+            "mode": "tree",
+            "rows": 0,
+            "model_sha256": "9afc76a8fcb6948ce3c448adedbaed68fd465de08c340e037249e8afac2b4888",
+            "train_dataset_sha256": "675d0bd0d35d07285df4525a949f9231d3606744c4fd9631b62297b0a0da2696",
+            "eval_dataset_sha256": "675d0bd0d35d07285df4525a949f9231d3606744c4fd9631b62297b0a0da2696"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed1337\\picks.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\05_train\\seed1337\\depth_model.onnx",
+            "mode": "cell_depth",
+            "rows": 48,
+            "model_sha256": "e74b0c0dd5a6c480f9d9fed42e725dc56467560b26466801ed4186150613b7a2",
+            "train_dataset_sha256": "675d0bd0d35d07285df4525a949f9231d3606744c4fd9631b62297b0a0da2696",
+            "eval_dataset_sha256": "675d0bd0d35d07285df4525a949f9231d3606744c4fd9631b62297b0a0da2696"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed7\\trees.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\05_train\\seed7\\plane_model.onnx",
+            "mode": "tree",
+            "rows": 14,
+            "model_sha256": "6429ec4b6bf0993ed879deba84854b7ec9025896cb50ff019652e479cca0adb1",
+            "train_dataset_sha256": "675d0bd0d35d07285df4525a949f9231d3606744c4fd9631b62297b0a0da2696",
+            "eval_dataset_sha256": "675d0bd0d35d07285df4525a949f9231d3606744c4fd9631b62297b0a0da2696"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\06_predict\\seed7\\picks.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\05_train\\seed7\\depth_model.onnx",
+            "mode": "cell_depth",
+            "rows": 48,
+            "model_sha256": "1f102988980640cc4cd2dc5c9fb065ea0a977327051b67b2dbcdacfe8ca7df3e",
+            "train_dataset_sha256": "675d0bd0d35d07285df4525a949f9231d3606744c4fd9631b62297b0a0da2696",
+            "eval_dataset_sha256": "675d0bd0d35d07285df4525a949f9231d3606744c4fd9631b62297b0a0da2696"
+          }
+        ]
+      },
+      "seconds": 0.4,
+      "metrics": {},
+      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
+      "finished_utc": "2026-11-04T21:55:13+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/x39_adaptive_tree.exe",
+          "sha256": "7bc03e5451e0ac2817ad6e876054d156428e4d5d40e2fb58f8d32aa82a51a9f6",
+          "stage": "predict"
+        },
+        {
+          "path": "build/bin/fcn_cell_depth_sweep.exe",
+          "sha256": "7ee8fb2860cb8f5381caaf320a82b2ff396fbccad7da2f09f498b88c338cd5e9",
+          "stage": "predict"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": {
+          "1337": {
+            "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\07_score\\seed1337_model.csv",
+            "oracle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\07_score\\seed1337_oracle.csv"
+          },
+          "7": {
+            "model": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\07_score\\seed7_model.csv",
+            "oracle": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\52_frustum_cell_node_wise\\quick\\07_score\\seed7_oracle.csv"
+          }
+        }
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
+      "finished_utc": "2026-11-04T21:55:14+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/fcn_cell_depth_sweep.exe",
+          "sha256": "7ee8fb2860cb8f5381caaf320a82b2ff396fbccad7da2f09f498b88c338cd5e9",
+          "stage": "score"
+        }
+      ]
+    },
+    "parity": {
+      "outputs": {},
+      "seconds": 0.3,
+      "metrics": {
+        "parity_rays": 1536.0,
+        "parity_hits": 1152.0,
+        "parity_cull_queries": 24.0,
+        "parity_mismatches": 0.0
+      },
+      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
+      "finished_utc": "2026-11-04T21:55:14+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/fcn_cell_depth_sweep.exe",
+          "sha256": "7ee8fb2860cb8f5381caaf320a82b2ff396fbccad7da2f09f498b88c338cd5e9",
+          "stage": "parity"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 2,
+          "report": "09_summary/gate_summary.md",
+          "detail": "every seed must satisfy net_gain_pct >= 1: 0/2 pass; arm vs whole-view SAH cost (reported, not gated): seed 1337 -11.338 %, seed 7 -11.338 %; PROVISIONAL: the gate's thresholds await owner confirmation"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "net_gain_pct_seed1337": -11.33776,
+        "gross_gain_pct_seed1337": -7.3768,
+        "oracle_net_gain_pct_seed1337": -11.33776,
+        "arm_vs_sah_pct_seed1337": -11.33776,
+        "whole_vs_sah_pct_seed1337": 0.0,
+        "pick_nodes_ratio_seed1337": 1.0,
+        "stored_nodes_ratio_seed1337": 1.16667,
+        "net_gain_pct_seed7": -8.20549,
+        "gross_gain_pct_seed7": -4.35596,
+        "oracle_net_gain_pct_seed7": -7.12323,
+        "arm_vs_sah_pct_seed7": -11.33776,
+        "whole_vs_sah_pct_seed7": -2.89475,
+        "pick_nodes_ratio_seed7": 0.99543,
+        "stored_nodes_ratio_seed7": 0.99543
+      },
+      "code_sha256": "164a03dff3c3e1f67ea0e7ce977a7cfcb523c5233a5977e459731f2609bea992",
+      "finished_utc": "2026-11-04T21:55:14+00:00",
+      "binaries": []
+    }
+  }
+}

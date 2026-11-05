@@ -1,0 +1,150 @@
+{
+  "idea": "36_onion_kmedoids_prototype_solver",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every seed x split of the multi-shell dataset, the k-medoids prototype solver's hits keep rho >= 0.97 on >= 97 % of non-flat held-out views with a non-flat hit rate >= 35 %, and on the scripted paths it skips >= 10 pp more inferences than the radius-map gate at equal or better % frames with rho >= 0.97",
+  "passed": 0,
+  "total": 2,
+  "key_metrics": {
+    "min_hit_rate_nonflat": 0.0,
+    "min_path_skip_gain_pp": -98.3333333,
+    "mean_prototypes_chosen": 72.5,
+    "units_measured": 2.0
+  },
+  "mode": "quick",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_fixed.nospds",
+  "report": "06_gate/reports/kmedoids_prototype_summary.md",
+  "detail": "every seed x split must satisfy precision_nonflat >= 0.97 and hit_rate_nonflat >= 0.35 and path_skip_gain_pp >= 10 and path_pct_pass_ok >= 1: 0/2 pass; gate rows: 2",
+  "finished_utc": "2026-11-04T14:49:09+00:00",
+  "provenance": {
+    "flow_sha256": "1932966daafe180cd9aae72ae3c92815215e7d0157639eab4583e020731dfd8d",
+    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "imported_sha256": {
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_dirty": true,
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_fixed.nospds",
+        "sha256": "fbe884a277be4c1741f69482ddd7090918d90b1e807a111edc86acb80e2d995e",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_onion_kmedoids.exe",
+        "sha256": "fad78d4fb06b1c7921b0213dac215cb73f8f5d68f1b0b971649336e91893c5c1",
+        "stage": "cluster"
+      },
+      {
+        "path": "build/bin/nosp_knn_prototype.exe",
+        "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+        "stage": "cluster"
+      },
+      {
+        "path": "build/bin/nosp_knn_prototype.exe",
+        "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+        "stage": "calibrate"
+      },
+      {
+        "path": "build/bin/nosp_knn_prototype.exe",
+        "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+        "stage": "heldout_cpp"
+      },
+      {
+        "path": "build/bin/nosp_validity_heatmap.exe",
+        "sha256": "b7efc82e2fb0480e25f39002ce00af3bfa2f1cf3973b5ddad0766e49189e3dc3",
+        "stage": "paths"
+      },
+      {
+        "path": "build/bin/nosp_knn_prototype.exe",
+        "sha256": "4fb02461507270e016b8f58fd72d49ec31d76a3ad1b0fe3f45fa46583ec675e7",
+        "stage": "paths"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+        "finished_utc": "2026-11-04T14:47:59+00:00"
+      },
+      {
+        "name": "cluster",
+        "status": "ran",
+        "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+        "finished_utc": "2026-11-04T14:48:01+00:00"
+      },
+      {
+        "name": "calibrate",
+        "status": "ran",
+        "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+        "finished_utc": "2026-11-04T14:48:04+00:00"
+      },
+      {
+        "name": "heldout_cpp",
+        "status": "ran",
+        "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+        "finished_utc": "2026-11-04T14:48:24+00:00"
+      },
+      {
+        "name": "paths",
+        "status": "ran",
+        "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+        "finished_utc": "2026-11-04T14:49:09+00:00"
+      },
+      {
+        "name": "gate",
+        "status": "ran",
+        "code_sha256": "466bad79857807ceb778ca3d6e4d8f3b352d1fdeaa46fc781b72633418fdebbb",
+        "finished_utc": "2026-11-04T14:49:09+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "seed x split",
+      "criteria": [
+        {
+          "metric": "precision_nonflat",
+          "op": ">=",
+          "threshold": 0.97
+        },
+        {
+          "metric": "hit_rate_nonflat",
+          "op": ">=",
+          "threshold": 0.35
+        },
+        {
+          "metric": "path_skip_gain_pp",
+          "op": ">=",
+          "threshold": 10.0
+        },
+        {
+          "metric": "path_pct_pass_ok",
+          "op": ">=",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every seed x split",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 6,
+      "baseline": "radius-map gate (path skip rate and % frames) and constant plane bin",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "",
+      "describe": "every seed x split: precision_nonflat >= 0.97 and hit_rate_nonflat >= 0.35 and path_skip_gain_pp >= 10 and path_pct_pass_ok >= 1"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": 1
+    },
+    "predictions": []
+  }
+}

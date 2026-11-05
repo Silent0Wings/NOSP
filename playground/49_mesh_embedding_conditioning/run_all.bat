@@ -1,6 +1,10 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 49 - mesh_embedding_conditioning. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 49 - mesh embedding conditioning: idea 09's model with a mesh descriptor, under idea 50's protocol.
+rem   run_all.bat               full run (5 meshes, 240 views each, 3 seeds, 2 arms, 30 models)
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
+rem Needs nosp_datagen.exe, nosp_hier_datagen.exe, nosp_recursive_eval.exe, nosp_pred_eval.exe and x38_family_tree.exe in the build's bin folder.
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%

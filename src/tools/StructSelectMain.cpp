@@ -78,7 +78,7 @@ void Usage() {
                  "  --poses CSV   pose list from `nosp_datagen --dump-poses` (required)\n"
                  "  --out DIR     output directory (required)\n"
                  "  --mesh OBJ    mesh (default: the canonical bunny, SHA-256 verified)\n"
-                 "  --rays M      M x M rays per view, clamped [8,128] (default 64)\n"
+                 "  --rays M      M x M rays per view, clamped [16,128] (default 64)\n"
                  "  --threads N   worker threads (default 1; output is thread-invariant)\n"
                  "  --bucket/--depth/--bins  shared PartitionConfig (default 8/12/16)\n"
                  "  --ct/--ci     composite weights (default 1.0/1.2)\n");
@@ -130,7 +130,9 @@ bool ParseArgs(int argc, char** argv, Args& a) {
         else if (arg == "--ci") { if (!ParseF(v, a.ci)) return false; }
         else {
             if (!ParseU32(v, u)) return false;
-            if (arg == "--rays") a.rays = std::clamp<std::uint32_t>(u, 8, 128);
+            // Same bounds as ViewpointMetricProfiler::GenerateRayGrid, so the sidecar
+            // header's raysPerView is the count actually traced.
+            if (arg == "--rays") a.rays = std::clamp<std::uint32_t>(u, 16, 128);
             else if (arg == "--threads") { if (u == 0) return false; a.threads = u; }
             else if (arg == "--bucket") { if (u == 0) return false; a.bucket = u; }
             else if (arg == "--depth") { if (u == 0) return false; a.depth = u; }

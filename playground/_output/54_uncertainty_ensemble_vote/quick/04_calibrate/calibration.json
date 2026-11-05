@@ -1,0 +1,64 @@
+{
+  "E1": {
+    "within_rate": true,
+    "chosen": 1.0,
+    "trials": [
+      {
+        "threshold": 0.1,
+        "pooled_cost": 4552.0,
+        "sweep_rate": 1.0
+      },
+      {
+        "threshold": 0.2,
+        "pooled_cost": 4552.0,
+        "sweep_rate": 1.0
+      },
+      {
+        "threshold": 0.3,
+        "pooled_cost": 4552.0,
+        "sweep_rate": 1.0
+      },
+      {
+        "threshold": 0.5,
+        "pooled_cost": 4552.0,
+        "sweep_rate": 1.0
+      },
+      {
+        "threshold": 1.0,
+        "pooled_cost": 4976.80005,
+        "sweep_rate": 0.0
+      }
+    ]
+  },
+  "E2": {
+    "within_rate": true,
+    "chosen": 1.0,
+    "trials": [
+      {
+        "threshold": 0.1,
+        "pooled_cost": 4728.4001499999995,
+        "sweep_rate": 0.5
+      },
+      {
+        "threshold": 0.2,
+        "pooled_cost": 4728.4001499999995,
+        "sweep_rate": 0.5
+      },
+      {
+        "threshold": 0.3,
+        "pooled_cost": 4728.4001499999995,
+        "sweep_rate": 0.5
+      },
+      {
+        "threshold": 0.5,
+        "pooled_cost": 4728.4001499999995,
+        "sweep_rate": 0.5
+      },
+      {
+        "threshold": 1.0,
+        "pooled_cost": 4932.80005,
+        "sweep_rate": 0.0
+      }
+    ]
+  }
+}

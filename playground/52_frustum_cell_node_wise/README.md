@@ -25,7 +25,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: PLANNED, not implemented (2026-11-02).** This folder holds only this README and the standard stub launcher. `run_all.bat` writes `NOT_IMPLEMENTED` and exits 3. No code exists, nothing has been built or run, and nothing below is a result.
+**Status: BUILT, no full run yet (2026-11-04).** The flow, its C++ tool and its tests exist; `--quick` proves the wiring only. There is no result yet. The gate below is provisional: its thresholds await owner confirmation.
 
 ## Idea
 
@@ -45,9 +45,45 @@ These points came from checking the proposal against the repository on 2026-11-0
 - **Both base ideas failed by a wide margin.** Idea 25 scored 0/24, with best W_ray net gain -13.63 % pooled and -7.74 % at its best level, and best W_cull -78.55 % pooled. Per-cell depth must overcome that overhead before it can show a gain, so the oracle pre-check comes first.
 - Both verdicts have BROKEN integrity, so the pre-check re-measures here and does not reuse their numbers.
 
+## What the plan left open, and what was chosen
+
+The plan does not define "depth", the ladder, or "equal node count" for a cell. These are the implementer's choices, recorded before any full run. The owner may want to change them.
+
+- **Depth means idea 09's recursion.** A view's ladder is one whole-mesh tree per depth: depth `d` forces the top `d` levels of the view's node-wise axis tree above SAH, so depth 0 is plain SAH. Reason: the proposal says "09's recursion", and a plain SAH `maxDepth` ladder would mostly reward its deepest rung.
+- **The ladder is 0..3** (0, 1, 3 or 7 forced splits, `configs/cell_depth.json`). Reason: 3 levels fill heap nodes 0..6, which is the most `nosp_pred_eval`, `x38_family_tree` and the labeler hold.
+- **"Equal node count" is per tree.** The baseline is the whole-view tree at depth 3, and no cell's tree forces more nodes than it. The summary measures the BVH nodes of a cell's tree against the baseline's. A view whose cells use several depths stores several trees. The summary measures that too (`stored nodes / whole`), but **the gate does not charge that storage**. With whole-mesh trees there is no stricter reading: no single tree can hold as many nodes as several of them.
+- **Both slice ranges are configurations:** 12 with idea 12's sphere range and 12 with idea 25's exact range, 24 in all, each on both workloads.
+- **The pre-check reads the pooled gain on training views.** The plan's sentence names a configuration and no depth level. The best single camera distance has its own reported column and decides nothing, although ideas 12 and 25 gated on it.
+- **Poses are idea 09's dataset parameters:** 240 directions x 6 shells, 1440 poses, 60 of them held out. Idea 09's gate read a separate single-radius orbit of 240 views. The shells are kept here because ideas 12 and 25 sweep them.
+- **The depth model is new.** It is a recursive step over levels for one cell. It reads the 12 camera lanes, the cell's tile and slice, and the level, and it stops at the first level that says stop. It trains on the cheapest depth measured on the plane model's own training-view trees, on the cells where depth changes the cost. Its size (32 hidden units) is the implementer's.
+
+## Plan corrections found while building
+
+- **`SweepCellDepth(cfg, poses)` cannot exist as written.** The trees are per view, and the labeler only reads its own view-independent bucket. So the sweep takes the layout, the frame, the view's trees and the rays. Its loop is `LabelPose`'s, and a test pins it to the labeler bit for bit.
+- **`CellDepthRow` carries a second cost,** `cullComposite`, because the pre-check covers both workloads.
+- **More files than the plan lists:** `cpp/include/nosp/spatial/fcn/CellDepth.hpp`, `cpp/src/CellDepth.cpp`, `scripts/cell_tool.py`, `configs/cell_depth.json` and `tests/`. The tool links idea 39's `x39_core` for the masked plane table, and the flow calls `x39_adaptive_tree` for labels and walks. Nothing there is edited.
+- **`BruteForceIndex` has no ray API,** as ideas 38 and 39 found. It checks the visible set, and a loop over all triangles checks the rays.
+- **Idea 39's Python is not imported.** The integrity check hashes only this idea's scripts, `_shared` and `tools/`, so a change in another idea's script would not mark this verdict stale. The little this flow needs from it is written here.
+
+## How it works
+
+| Stage | What it does |
+|---|---|
+| `dataset` | the shared dataset, idea 09's parameters: the poses and the rays |
+| `labels` | greedy axis trees three levels deep, `x39_adaptive_tree label` |
+| `sweep` | `fcn_cell_depth_sweep sweep` on all 24 configurations, training views only: each cell at each depth, on both workloads. The whole-view cost must equal `x39_adaptive_tree score`, or the flow ends |
+| `precheck` | the oracle per-cell depth against the whole-view label tree at depth 3. Below 1 % on every configuration x workload, the flow ends FAIL "nothing to learn" before any training. Picks the configuration on training views only: the ray workload, unless only culling clears |
+| `train` | per seed: idea 09's plane model on the labels, its rollout on training views, a sweep of those trees, and the depth model on what that measured |
+| `predict` | per seed: both deployed ONNX graphs on the held-out views |
+| `score` | `fcn_cell_depth_sweep score`: the model's picks, the same tree whole-view and the same view on SAH, all on the same views and rays. The oracle's score must equal the table's sum |
+| `parity` | every rung against a loop over all triangles and `BruteForceIndex`, and the ray cut into cells against the whole ray. A mismatch is ERROR |
+| `summary` | the one deciding stage. Reports each seed's arm against whole-view SAH, without gating it |
+
+Ct = 1.0 and Ci = 1.2 are checked against the dataset. Epochs and held-out views are the control's (idea 09). A `--quick` run does not stop at the pre-check, because it has to prove the stages after it.
+
 ## Gate (declared before any result; rule 4)
 
-Proposed. Thresholds are the agent's and await owner confirmation. Declared here and in the plan until `scripts/run_flow.py` exists, then also as `GATE` and `GATE_SPEC` in that flow:
+Proposed. Thresholds are the agent's and await owner confirmation. Declared here, in the plan, in `configs/cell_depth.json` and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
 > for every seed: pooled per-cell model net gain (restart and duplicate overhead charged) over the whole-view tree at equal node count on the held-out views >= 1 %
 
@@ -61,9 +97,13 @@ Proposed. Thresholds are the agent's and await owner confirmation. Declared here
 ## Run
 
 ```bat
-playground\52_frustum_cell_node_wise\run_all.bat    rem today: NOT_IMPLEMENTED, exit 3
+cmake --build build --target fcn_cell_depth_sweep
+playground\52_frustum_cell_node_wise\run_all.bat --quick    rem wiring only, never a result
+playground\52_frustum_cell_node_wise\run_all.bat
 ```
+
+Tests: `ctest --test-dir build -L fcn` runs the C++ suite and `tests/` (pytest).
 
 ## Results
 
-None. The idea has not been built or run.
+None. The idea has not had a full run.

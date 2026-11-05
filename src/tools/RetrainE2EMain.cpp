@@ -28,6 +28,7 @@
 #include "nosp/neural/RetrainCoordinator.hpp"
 #include "nosp/neural/RuntimeReplay.hpp"
 #include "nosp/render/MeshAsset.hpp"
+#include "nosp/spatial/LiveViewRescorer.hpp"
 #include "nosp/spatial/OptimalSliceEvaluator.hpp"
 
 #include <chrono>
@@ -111,10 +112,17 @@ nosp::camera::OrbitPose PoseOf(const Camera3D& cam, int index) {
     return p;
 }
 
+// Brute-force drift reference (reported, never part of the exit code): every Nth frame
+// is also scored against that view's root-plane oracle (RescoreView), which costs far
+// more than the replay itself, so it is sampled.
+constexpr int kBruteForceEveryFrames = 30;
+
 struct PassStats {
     double sumTree = 0.0, sumSah = 0.0;
-    int frames = 0;
+    double sumTreeSampled = 0.0, sumOpt = 0.0;
+    int frames = 0, bruteForceFrames = 0;
     [[nodiscard]] double Ratio() const { return sumSah > 0.0 ? sumTree / sumSah : 0.0; }
+    [[nodiscard]] double BruteForceRatio() const { return sumOpt > 0.0 ? sumTreeSampled / sumOpt : 0.0; }
 };
 
 } // namespace
@@ -160,6 +168,10 @@ int main(int argc, char** argv) {
     rc.path = nosp::neural::ReplayPath::SlowOrbit;
     rc.frames = static_cast<std::uint32_t>(a.frames);
     rc.rayGrid = static_cast<std::uint32_t>(a.rays);
+    nosp::spatial::EvaluatorConfig bruteCfg;
+    bruteCfg.rayGridResolution = rc.rayGrid;
+    bruteCfg.aspectRatio = 1.0f;
+    nosp::spatial::RescoreScratch bruteScratch;
     int poseId = 0;
     auto pass = [&](DynamicPartitionController& ctl, bool feed) {
         PassStats st;
@@ -168,6 +180,16 @@ int main(int argc, char** argv) {
             st.sumTree += r.costTree;
             st.sumSah += r.costSah;
             ++st.frames;
+            if (r.frame % kBruteForceEveryFrames == 0) {
+                nosp::spatial::RescoreRequest req;
+                req.camera = nosp::neural::ReplayCamera(b, rc, r.frame);
+                const nosp::spatial::RescoreResult brute = nosp::spatial::RescoreView(tris, b, req, bruteCfg, bruteScratch);
+                if (brute.valid) {
+                    st.sumTreeSampled += r.costTree;
+                    st.sumOpt += brute.optCost;
+                    ++st.bruteForceFrames;
+                }
+            }
             if (feed) {
                 coord.OnScoredView(PoseOf(nosp::neural::ReplayCamera(b, rc, r.frame), poseId++), r.costTree,
                                    r.costSah);
@@ -208,6 +230,9 @@ int main(int argc, char** argv) {
         injected.sumTree += s.sumTree;
         injected.sumSah += s.sumSah;
         injected.frames += s.frames;
+        injected.sumTreeSampled += s.sumTreeSampled;
+        injected.sumOpt += s.sumOpt;
+        injected.bruteForceFrames += s.bruteForceFrames;
         ++injectedPasses;
     }
     const bool triggered = coord.RetrainsStarted() > 0;
@@ -260,6 +285,9 @@ int main(int argc, char** argv) {
     // retrain-e2e-generalization (2026-10-17): the shard came from slow_orbit, so the
     // recovery above is in-distribution. Report the same three models on paths the
     // shard never saw (reported, never part of the exit code).
+    std::printf("brute-force reference (slow_orbit, every %d frames, C/C_opt): healthy %.5f, injected %.5f, "
+                "recovered %.5f\n", kBruteForceEveryFrames, healthy.BruteForceRatio(), injected.BruteForceRatio(),
+                recovered.BruteForceRatio());
     std::string heldOutRows;
     for (const nosp::neural::ReplayPath p : { nosp::neural::ReplayPath::FastOrbit, nosp::neural::ReplayPath::Jitter }) {
         rc.path = p;
@@ -292,6 +320,13 @@ int main(int argc, char** argv) {
            << (ok ? "RECOVERED" : "NOT RECOVERED") << " |\n\n"
            << "Retrain wall time (datagen shard + trainer): " << retrainSec << " s. Shard: `"
            << coord.LastShard().filename().string() << "`.\n";
+        md << "\n## Brute-force drift reference (slow_orbit; reported, not gated)\n\n"
+           << "Every " << kBruteForceEveryFrames << " frames the live tree's cost is compared with that view's "
+           << "root-plane oracle (`RescoreView`, same rays and cost weights).\n\n"
+           << "| phase | sampled frames | C/C_opt |\n|---|---:|---:|\n"
+           << "| healthy | " << healthy.bruteForceFrames << " | " << healthy.BruteForceRatio() << " |\n"
+           << "| injected | " << injected.bruteForceFrames << " | " << injected.BruteForceRatio() << " |\n"
+           << "| recovered | " << recovered.bruteForceFrames << " | " << recovered.BruteForceRatio() << " |\n";
         if (!heldOutRows.empty()) {
             md << "\n## Held-out paths (the shard came from slow_orbit; reported, not gated)\n\n"
                << "| path | healthy | injected | retrained |\n|---|---:|---:|---:|\n" << heldOutRows;

@@ -1,0 +1,38 @@
+{
+  "schema": "pivb-policy-v1",
+  "hysteresisDot": 0.03,
+  "randomSeed": 37037,
+  "full": {
+    "frames": 60,
+    "gridM": 64,
+    "paritySampleEvery": 8,
+    "parityRaysPerFrame": 16,
+    "paths": [
+      "slow_orbit",
+      "fast_orbit",
+      "pole_crossing",
+      "teleport"
+    ],
+    "scenes": [
+      "H01",
+      "H02",
+      "H03",
+      "H04",
+      "H05",
+      "H06"
+    ]
+  },
+  "quick": {
+    "frames": 8,
+    "gridM": 16,
+    "paritySampleEvery": 2,
+    "parityRaysPerFrame": 64,
+    "paths": [
+      "slow_orbit"
+    ],
+    "scenes": [
+      "H01"
+    ],
+    "instanceCount": 16
+  }
+}

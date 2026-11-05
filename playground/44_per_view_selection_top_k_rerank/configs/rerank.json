@@ -1,0 +1,21 @@
+{
+  "_comment": "Arms and folds of idea 44, recorded before the first full run (plan Stage 1, Item 3). The plan fixes the seeds, k = 2 and 3, margin-gated or every-N reranking, and tuning on a calibration fold. Its 8 x 8 estimate does not exist: GenerateRayGrid clamps to 16, so the flow's estimate is 16 x 16, 6.25 % of a full trace per candidate. The rest is the implementer's choice, stated here, and all of it was made after idea 46's and idea 40's full results had been read. selector_arm: idea 46's plain cross-entropy arm, as in idea 40. The plan names no arm; idea 46 measured CE cheaper than regret on every seed x split, which makes it the harder top-1 baseline to beat. splits are idea 46's test folds. calibration is idea 40's, so its selector trains on the same views: interleaved takes residue 1, and cap_holdout takes the band just below the held-out cap. Idea 40's tracker entry asks the owner to review that band. margin_rerank_fractions and every_n are a coarse grid chosen with no measurement of this idea, except that 0.01 was added once the real charge was known: at about 12.5 % of a view for k = 2, idea 46's recorded interleaved room of about 0.15 % pays for at most about 1 % of views; tuning takes the arm with the lowest calibration net cost, and a fraction becomes a logit-margin threshold on the calibration fold. The gate thresholds are the plan's proposal and await owner confirmation; they do not move after the first full run.",
+  "selector_arm": "ce",
+  "splits": {
+    "interleaved": {"modulus": 5},
+    "cap_holdout": {"min_direction_y": 0.7}
+  },
+  "calibration": {
+    "interleaved": {"residue": 1},
+    "cap_holdout": {"min_direction_y": 0.4}
+  },
+  "model": {"hidden": 64},
+  "train": {"learning_rate": 0.001, "batch": 32},
+  "arms": {
+    "k": [2, 3],
+    "margin_rerank_fractions": [0.01, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0],
+    "every_n": [2, 4, 8, 16]
+  },
+  "gate_max_net_ratio_vs_global_best": 0.985,
+  "gate_max_net_ratio_vs_top1": 1.0
+}

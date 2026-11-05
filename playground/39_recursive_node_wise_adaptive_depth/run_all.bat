@@ -1,6 +1,10 @@
 @echo off
 rem Exit codes (PLAYGROUND_RULES.md): 0 PASS, 4 FAIL, 3 INCOMPLETE/NOT_IMPLEMENTED, 1 ERROR, 2 env missing.
-rem Idea 39 - recursive_node_wise_adaptive_depth. PLANNED: no flow yet, so this writes NOT_IMPLEMENTED and exits 3.
+rem Idea 39 - recursive node-wise adaptive depth (idea 09 plus a learned stop decision, under a node budget).
+rem   run_all.bat               full run (240 views, 3 seeds, node caps 7 and 15)
+rem   run_all.bat --quick       smoke run: wiring only, never a verdict
+rem   run_all.bat --list        list the stages
+rem Needs buildin9_adaptive_tree.exe (cmake --build build --target x39_adaptive_tree).
 setlocal
 call "%~dp0..\_shared\env.bat"
 if errorlevel 1 exit /b %errorlevel%
