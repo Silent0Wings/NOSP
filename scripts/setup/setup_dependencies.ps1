@@ -85,15 +85,15 @@ if ($DownloadSpatialLibs) {
     # Every library is cloned and detached at its pin. The pins for the header-only
     # libraries are the upstream HEADs they were restored at on 2026-10-11, because
     # their original revisions were never recorded (they are not verified originals).
-    # tinybvh's pin is the one recorded in the original vendoring (todo vendor-and-wire);
-    # the restored copy's VENDOR.md names 53076ad6 instead, so confirm before relying on it.
+    # tinybvh's pin is the revision every recorded tinybvh number was measured with
+    # (byte-identical local tiny_bvh.h, owner decision 2026-11-05; it was bfd3e819).
     # A change to any pin must also be made in .agents/dependencies.md.
     $spatialLibs = @(
         @{ Dir = "external\Octree";                         Url = "https://github.com/attcs/Octree.git";                 Ref = "082c9304ea477a7f723e53b3d90f4106717d4ca8" },
         @{ Dir = "external\sparse_spatial_hash";            Url = "https://github.com/queelius/sparse_spatial_hash.git"; Ref = "dc16ac17c8fc0ec3e59dc739da390c63e7431b83" },
         @{ Dir = "external\bvh";                            Url = "https://github.com/madmann91/bvh.git";                Ref = "ad9f7ee3fa54014cef8e789a8d45a3c2e7a117d0" },
         @{ Dir = "external\Indexicon-Spatial-Library-main"; Url = "https://github.com/psimatis/Indexicon-Spatial-Library.git"; Ref = "1cb460953bc2af4967db8d398af8a20ff71f552e" },
-        @{ Dir = "external\tinybvh";                        Url = "https://github.com/jbikker/tinybvh.git";              Ref = "bfd3e819" }
+        @{ Dir = "external\tinybvh";                        Url = "https://github.com/jbikker/tinybvh.git";              Ref = "53076ad6" }
     )
 
     foreach ($lib in $spatialLibs) {
