@@ -125,3 +125,6 @@ bench_out/
 
 # CTest scratch written when ctest runs from the repository root
 /Testing/
+
+# Exceeds GitHub's 100 MB file limit; regenerate with the 27_svm_curved_occlusion_split flow
+/playground/_output/27_svm_curved_occlusion_split/full/01_labels/dragon_res4/labels_tri.nospvis
