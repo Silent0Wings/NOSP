@@ -44,7 +44,9 @@ int main() {
     std::vector<SplatPoseKey> one(1);
     CHECK(NearestPoseNeighbour(one, 0) == kNoPoseNeighbour);
     CHECK(NearestPoseNeighbour(std::vector<SplatPoseKey>{}, 0) == kNoPoseNeighbour);
-    CHECK(NearestPoseNeighbour(Fib(4), 9) == kNoPoseNeighbour);
+    // volatile: GCC 16 inlines the call and flags poses[9] behind the bounds guard (-Warray-bounds).
+    volatile std::size_t outOfRange = 9;
+    CHECK(NearestPoseNeighbour(Fib(4), outOfRange) == kNoPoseNeighbour);
 
     // Hand-built line: nearest of 0 is 2 even though 1 is the "previous row" of 2.
     std::vector<SplatPoseKey> line(4);
