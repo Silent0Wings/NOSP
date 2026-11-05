@@ -11,8 +11,25 @@ Decided changes that edit nosp_core or relink recorded binaries. Do them togethe
 - `mock-backend-fallback`: correct the CMake "mock fallback enabled" message (round 5).
 - `speedup-with-ci`: show the CIs in the Markdown summary table (round 6).
 - Gate box and triangle test counts: ReplayRow counts, a new CSV, `collect_gate_inputs.py` (round 6).
+- `.ignore/implementation/patch_integrity_c7_stage_dirs.patch`: apply at the next planned re-certification, because it edits `_shared` (round 7).
+- `make_splits` warning for shell datasets where N % 5 != 0: the module is imported by flows, so check which verdicts hash it first (round 10).
+- `eta-gate-conditioning`: extend the eta table to the other summaries, in the same re-certification, because it also edits `_shared` (round 9).
 
 Also still open from these rounds, as heavy runs or code work: the `model1-cost-gate` re-run (`rerun-top-configs`, gate fixed: regret_vs_best_constant < 0 on all 3 seeds) and `oriented-bsp-builder` Stage 2, plus the `ablation_arms` measurements (`ray-grid`, `orientation`, `stabilizer`), each report stating its limit.
+
+Code work, in its own target: a tool that times traversal per split family, for `wall-clock-correlation`; then the timing run and `verdict-sensitivity` (round 9).
+
+Heavy runs, reusing existing records: `--transfer-regret` and framing fraction per shell (round 10).
+
+Owner task: check `nosp_split_gallery`'s focus view by eye, for `hoist-draw-helpers` (round 10).
+
+Owner task: paste the CI log after the next push, for `ci-first-push` (round 9).
+
+Heavy run: `nosp_subframe_refit_bench --frames 1000 --instances 1000` on AC power (round 12).
+
+Owner task: the `cross-gpu-transfer-benchmark` runs on other hardware, such as the Intel 155U (round 12).
+
+Owner task: review and file `.ignore/implementation/upstream_draft_maya_projection.md`, or discard it (round 7).
 
 Owner task: install RenderDoc for `renderdoc-capture-validation`, about 30 minutes by hand (round 6).
 
@@ -136,3 +153,103 @@ Owner task: install RenderDoc for `renderdoc-capture-validation`, about 30 minut
 - **svm-g1c-complexity-smoke-then-full**: Both meshes required? **Settled by the confirmed idea 27 FAIL; the gate stands as written** (close)
 - **disk-space-blocks-builds**: Disk space? **Close, delete nothing: C: has 40 GB free now** (close)
 - **wip-auto-commits-under-owner-identity**: What made these commits? **The owner's IDE or the owner** (close)
+
+### Done-when baseline audit (round 8)
+
+The other 8 of the 9 rows stay in `tests/lint/todo_done_when_baseline.txt`. Rewording an honest "UNMET" just to pass the lint would hide the result, so they aren't reworded.
+
+- **Done-when met, the UNMET is a measured result:** `criterion-measures-non-production-depth-sweep`, `measure-view-depth-traversal-headroom` (2 copies), `recursive-node-wise-predictor`.
+- **Closed on purpose against the original criterion:** `depth-sweep-latency-budget` (2 copies, re-scoped), `view-aligned-depth-slicing` (2 copies, owner decision 2026-10-11).
+- **Corrected:** `hierarchical-split-recursion`, whose status was stale. The gap was measured on 2026-11-04.
+
+## Round 8 (2026-11-05)
+
+- **relink-entries**: The 3 entries with no plan? **Mark oriented-coordinate-transform, model-hot-reload and tinybvh-backend plan-less** (close)
+- **plan-backfill-remaining**: TAB, and how much planning? **TAB stays next backend, the entry's text is superseded; plans are written only when work starts, and the Done-when's plan requirement is dropped** (close)
+- **move-scaffolding-entry**: Mirrors or a new file? **No todo_foundations.md, nothing moves** (close)
+- **index-update**: Mirrors or a new file? **No todo_foundations.md, nothing to index** (close)
+- **assign-categories**: Mirrors or a new file? **Keep mirrors plus the mirror lint** (close)
+- **subcategory-sync**: Mirrors or a new file? **Keep mirrors plus the mirror lint** (close)
+- **stats-snapshot**: Stats in the commit message? **Close as recorded in queue_task.md; commit messages stay the owner's** (close)
+- **test-suite-load-flakiness**: Accept the fix? **Accept RUN_SERIAL and no fixture; the entry stays open until induced-load-rerun is green** (keep)
+- **headroom-compression-roundtrip-overhead**: Harness finding? **Close, out of scope** (close)
+- **subagent-writes-outside-its-brief**: Are the written rules enough? **Accept the rules; no enforcing hook** (close)
+- **identify-the-second-writer**: Unidentified second writer? **Close as unattributable** (close)
+- **advisory-lock-the-backlog**: Lock or discipline? **Single-writer rule plus lints, no lock** (close)
+- **done-when-consistency-gate**: The 9 baselined rows? **Audited: no tick was wrong and none reopened; 1 stale status corrected, the other 8 stay baselined, see owner_decisions.md** (close)
+- **concurrent-unattributed-writes-to-backlog**: Second writer? **Close: single-writer rule plus lints** (close)
+- **svm-flow-double-prefix-stage-dirs**: Stale dirs and the C7 patch? **6 stale folders deleted, tracked removal staged; C7 patch waits for the next planned re-certification** (close)
+- **plan-backfill-for-new-entries**: closed automatically, all children resolved.
+
+## Round 9 (2026-11-05)
+
+- **orphan-reference-check**: The dead references? **Corrected the 7 and skip git-ignored targets; the check result is in owner_decisions.md** (close)
+- **eta-gate-conditioning**: Extend the eta table? **Batch with the next re-certification, because it edits _shared** (keep)
+- **ci-cmake-labels**: Pin the MSYS2 snapshot? **No pin until CI is green; pin later only if an upstream update breaks a build** (close)
+- **neural-degenerate-root-silent-noop**: Degenerate root policy? **Confirmed: reject like a failed prediction, count it, use the SAH build** (close)
+- **port-and-retire-adhoc-scripts**: Unported formulas? **Retire gap-decomposition and bias-probe; the random-baseline rows are flagged as not reproducible** (close)
+- **wall-clock-correlation**: Proxy against wall clock? **Build the timing tool in its own target; the run stays on the backlog** (keep)
+- **direction-log-distance-encoding**: Frozen Model 1 experiments? **Not run, Model 1 stays frozen; this is the most promising lever if it is ever reopened** (close)
+- **train-only-norm-stats**: Frozen Model 1 experiments? **Not run, Model 1 stays frozen** (close)
+- **learnability-baselines**: Frozen Model 1 experiments? **Not run, Model 1 stays frozen** (close)
+- **rerun-m2-with-fix**: Frozen Model 1 experiments? **Not run, Model 1 stays frozen** (close)
+- **validate-tracker**: closed automatically, all children resolved.
+
+## Round 9 (2026-11-05)
+
+- **group-by-radius-log-uniform-degeneracy**: Radius bin base? **Keep base 2; the flag name stays, and it means octaves of the radius** (close)
+- **learnable-verdict-confidence-interval**: Use the CI lower bound? **Report both and keep the point rule; a new gate can choose the lower bound when declared** (close)
+
+## Round 10 (2026-11-05)
+
+- **interleaved-split-direction-identity**: Split rule? **Keep pose index; document what it tests; warn on new shell datasets where N % 5 != 0** (close)
+- **make_splits("interleaved")**: Split rule? **Keep pose-index selection** (close)
+- **test: held-out direction set identical**: Split rule? **The characterisation tests stand; the set is identical only when N % 5 == 0** (close)
+- **roll_changes_quaternion_not_position**: Keep the basis branch? **Keep as built** (close)
+- **stage2-core**: Sweep details? **Accept tokens and refusals as built; document the requested radius 0 quirk** (close)
+- **GroupBy**: Pooled gain with CI? **Not built, accepted** (close)
+- **orbit-generator-reconciliation**: The pipeline_e2e clause? **Stays open until pipeline-e2e-acceptance-suite lands** (keep)
+- **agreement-metric-is-tie-sensitive**: Rank pairing? **Accept and document it; the transfer-regret run stays on the backlog** (keep)
+- **framing-fraction-per-shell**: Framing fraction? **Accept; the run on real data stays on the backlog** (keep)
+- **structure-class-model**: After idea 46's FAIL? **FAIL confirmed with thresholds as written; closed; Model 4 stays separate** (close)
+- **hparam-tuning**: Reopen idea 06 for tuning? **No; the FAIL stands** (close)
+- **multi-level-mixed-family-labels**: Reopen idea 06 for tuning? **Closed with its last child** (close)
+
+## Round 10 (2026-11-05)
+
+- **shared-pose-set**: One pose set or one direction set? **Confirmed: shared directions, radii fit per mesh** (close)
+- **hoist-draw-helpers**: How to check the focus view? **Stays open as an owner task: check nosp_split_gallery's focus view by eye** (keep)
+- **path-test**: Model 1 behind the gate? **Accept oracle only; revisit when a model passes the cost gate** (close)
+- **ci-first-push**: CI result? **Owner task: paste the CI log after the next push** (keep)
+- **[session c226c6d8] 2026-10-28 — YAML part**: CI result? **Waits on ci-first-push** (keep)
+- **collection-campaign-runner**: closed automatically, all children resolved.
+- **plane-validity-radius-heatmap**: closed automatically, all children resolved.
+
+## Round 11 (2026-11-05)
+
+- **Provisional FAILs:** Thresholds confirmed as written on every FAIL, including ideas 13, 26, 28-30, 32, 33, 36, 38-42, 44-46 and 48-55. Every FAIL stands. Verdict files aren't edited, so their PROVISIONAL text remains; this entry is the confirmation.
+- **Stages under a FAIL:** Closed as not reached. Reopening any of them needs a new idea with a gate fixed first.
+- **Idea 43:** PASS confirmed as written (0.970-0.973 of no-rollback). No gain over SAH, not adopted into the runtime.
+- **Idea 47:** PASS confirmed as written (0.993 of node-wise). 1.08-1.38 % worse than SAH, not adopted.
+- **Idea 35:** INCOMPLETE stands. Idea 34 ended at Gate 0, so it had no model to gate. It is not a FAIL.
+- **Left open on purpose:** `eta-negative-denominator-finding`, a finding about how eta behaves rather than an unreached stage.
+
+## Round 12 (2026-11-05)
+
+- **design-intent-1-3-restatement**: Update the author-owned document? **Owner allowed one edit: a dated correction note beside the old table, which stays** (close)
+- **gpu-bound-confirmed**: Drop cap 500 on the RTX 3080? **No; the criterion stays and the miss is recorded: cap 500 is CPU-bound and excluded from GPU conclusions** (close)
+- **rtx3080-gpu-cost-unmeasurable**: Instanced bench mode? **Not built; GPU conclusions on the 3080 exclude cap 500** (close)
+- **owner-decision**: Flag or label? **Keep the label and estimate lines** (close)
+- **bench-no-cull-double-draw**: Flag or label? **Keep the label and estimate lines** (close)
+- **refusal-branches**: Run on Mesa? **Accept as reviewed; a Mesa run stays optional** (close)
+- **gpu-timer-residual-checks**: Accept the residuals? **Accept as reviewed** (close)
+- **diagnostic-flags**: Accept the flag choices? **Accept; the runs on other hardware stay open as owner tasks** (keep)
+- **runner-and-metadata**: Accept the runner? **Accept scripts/run/ and the metadata as built; the runs stay open as owner tasks** (keep)
+- **sub-frame-refit-criterion**: Scope of the 50 us? **Kernel only, stated in each report; the 1000-frame run stays on the backlog** (keep)
+- **robust-frustum-coherency**: Add a timing bench? **No; close on box-test counts and parity** (close)
+- **onnx-export-hash-depends-on-invocation**: Strip the namespace? **Accept and document; comparisons use a stated invocation** (close)
+- **decide-onnx-node-namespace-metadata**: Strip the namespace? **No; accepted and documented** (close)
+- **decide-selftest-saturation-timeout**: Which timeout fix? **RUN_SERIAL, as accepted in round 8** (close)
+- **sequence-neural-index-entries**: Which comes first? **Confirmed: center-proxy classification follows neural-index-real-predictor** (close)
+- **model1-tie-aware-criterion**: Judge on tie-aware accuracy? **Settled in round 4: cost decides, tie-aware accuracy is a secondary report** (close)
+- **neural-index-real-predictor**: closed automatically, all children resolved.

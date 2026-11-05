@@ -1,7 +1,6 @@
 # todo-done-when-consistency baseline: may only shrink
 .ignore/todo/todo.md::criterion-measures-non-production-depth-sweep
 .ignore/todo/todo.md::depth-sweep-latency-budget
-.ignore/todo/todo.md::hierarchical-split-recursion
 .ignore/todo/todo.md::measure-view-depth-traversal-headroom
 .ignore/todo/todo.md::recursive-node-wise-predictor
 .ignore/todo/todo.md::view-aligned-depth-slicing

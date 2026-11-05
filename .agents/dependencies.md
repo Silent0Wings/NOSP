@@ -16,7 +16,7 @@
 | **madmann91/bvh** | `external/bvh` (include: `external/bvh/src`) | `ad9f7ee3fa54014cef8e789a8d45a3c2e7a117d0` (commit) | Fast SAH BVH builder and linear traversal baseline (`BVHIndex`). |
 | **sparse_spatial_hash** | `external/sparse_spatial_hash` (include: `external/sparse_spatial_hash/include`) | `dc16ac17c8fc0ec3e59dc739da390c63e7431b83` (commit) | Uniform grid spatial hashing baseline (`UniformGridIndex`). |
 | **Indexicon** | `external/Indexicon-Spatial-Library-main` (include: `external/Indexicon-Spatial-Library-main/indexes`) | `1cb460953bc2af4967db8d398af8a20ff71f552e` (commit) + local `FixedVector` guard patch | Single-file spatial templates (`KDTree`, `Quadtree`, `RTreeMBR`). |
-| **tinybvh (jbikker)** | `external/tinybvh` | `bfd3e819` (commit, abbreviated) | Binned-SAH BVH ray-query backend (`TinyBVHIndex`, `sbvh-ray-cost-baseline`). |
+| **tinybvh (jbikker)** | `external/tinybvh` | `53076ad6` (commit, abbreviated) | Binned-SAH BVH ray-query backend (`TinyBVHIndex`, `sbvh-ray-cost-baseline`). |
 | **nlohmann/json** | `external/nlohmann/json.hpp` | v3.11.3 (single header, SHA-256 pinned) | Config parsing, pose serialization, and manifest input/output. |
 | **Google Benchmark** | FetchContent (`nosp_benchmark`) | v1.8.3 | Headless microbenchmark runner and metrics collection. |
 | **Google Test** | FetchContent (`tests`) | v1.14.0 | Unit test framework and allocation regression testing. |
@@ -26,7 +26,7 @@
 
 - The header-only libraries (Octree, bvh, sparse_spatial_hash, Indexicon) are pinned to the upstream HEADs they were restored at on 2026-10-11. Their original revisions were never recorded, so they are not verified originals.
 - **Indexicon local patch (not upstream):** upstream HEAD redefines `FixedVector` when `rtree_mbr.hpp` and `kdtree.hpp` are both included. The script wraps `FixedVector` in `rtree_mbr.hpp` with the `FIXED_VECTOR_DEFINED` guard. The patch is re-applied after every fresh clone and is recorded in `external/Indexicon-Spatial-Library-main/VENDOR.md`.
-- **tinybvh:** the pin `bfd3e819` is owner-confirmed (2026-10-28). `external/tinybvh/VENDOR.md` still names `53076ad6`; that file is outside this registry and is not updated here.
+- **tinybvh:** the pin `53076ad6` is owner-confirmed (2026-11-05). It is the revision in `external/tinybvh/VENDOR.md` and the one every recorded tinybvh number used. It was `bfd3e819` until then, 24 commits older.
 - **nlohmann/json:** SHA-256 `9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6`. The hash was taken from the restored local copy and is **not yet checked against the upstream release asset** (`https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp`). A mismatch makes the script delete the file.
 - Every checkout is detached at its pin. An existing checkout is never rewritten; the script only warns when HEAD differs from the pin.
 

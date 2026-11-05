@@ -1,17 +1,9 @@
 # backlog-tick-consistency-lint baseline: may only shrink
 todo.md::example-panel-text-fitting
-todo.md::fake-data-idea-02
-todo.md::fake-data-idea-03
-todo.md::fake-data-idea-04
-todo.md::fake-data-idea-05
-todo.md::forced-root-child-order-bias
 todo.md::gate-p99-cold-start
 todo.md::headroom-ccr-compression-lossy
-todo.md::model1-multidistance-accuracy-collapse
 todo_benchmarking.md::family-comparison-report
 todo_benchmarking.md::reconfigure-triggers-full-rebuild
-todo_models_ml.md::fake-data-idea-02
-todo_models_ml.md::fake-data-idea-04
 todo_models_ml.md::fake-data-idea-05
 todo_models_ml.md::fake-data-idea-06
 todo_raylib_integration.md::collection-flow-viewer
