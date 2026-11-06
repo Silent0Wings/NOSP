@@ -17,17 +17,20 @@
   "dataset": null,
   "report": "02_summary/gate_summary.md",
   "detail": "at least 1 mesh must satisfy gatePassed >= 1 (required: bunny): 0/3 pass; required unit(s) failed: ['bunny']; per-mesh verdicts computed by nosp_depth_budget_sweep (plan section 5)",
-  "finished_utc": "2026-11-04T14:42:27+00:00",
+  "finished_utc": "2026-11-06T11:16:12+00:00",
   "provenance": {
     "flow_sha256": "34f61eda17a5722339e29a1c2cbd3e8d73beeacd96ed07a2ece0180c68c70fb8",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {},
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "a12b1dad8237fef130ff684bfcd9ddc058c29175",
     "git_dirty": true,
+    "hardware": {
+      "error": "RuntimeError: cannot run PowerShell: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', \"\\n$ErrorActionPreference = 'Stop'\\n$p = Get-CimInstance Win32_Processor | Select-Object -First 1\\n$bat = Get-CimInstance Win32_Battery | Select-Object -First 1\\n$plan = (powercfg /getactivescheme) -join ' '\\n$perf = $null\\ntry { $perf = [math]::Round((Get-Counter '\\\\Processor Information(_Total)\\\\% Processor Performance' -ErrorAction Stop).CounterSamples[0].CookedValue, 1) } catch { }\\n$temp = $null\\ntry { $temp = [math]::Round(((Get-CimInstance -Namespace root/wmi MSAcpi_ThermalZoneTemperature -ErrorAction Stop | Select-Object -First 1).CurrentTemperature / 10.0) - 273.15, 1) } catch { }\\n[pscustomobject]@{\\n  cpu = $p.Name.Trim()\\n  cores = $p.NumberOfCores\\n  threads = $p.NumberOfLogicalProcessors\\n  ram_gb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)\\n  os = ((Get-CimInstance Win32_OperatingSystem).Caption + ' ' + (Get-CimInstance Win32_OperatingSystem).Version)\\n  gpus = @(Get-CimInstance Win32_VideoController | ForEach-Object { [pscustomobject]@{ name = $_.Name; driver = $_.DriverVersion } })\\n  battery_status = if ($bat) { [int]$bat.BatteryStatus } else { $null }\\n  power_plan = $plan\\n  cpu_perf_pct = $perf\\n  cpu_temp_c = $temp\\n} | ConvertTo-Json -Depth 4\\n\"]' timed out after 60 seconds"
+    },
     "binaries": [
       {
         "path": "build/bin/nosp_depth_budget_sweep.exe",
-        "sha256": "4fa0bf5e0c6c03d6c39ffe772fe18df7cce8925aabab830ae0bef94bcfd79f76",
+        "sha256": "54b18443c97151f69f65dc22bb1dfe9840ae43168238c2cdf75bafd569264dc8",
         "stage": "sweep"
       }
     ],
@@ -35,14 +38,14 @@
       {
         "name": "sweep",
         "status": "ran",
-        "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
-        "finished_utc": "2026-11-04T14:42:27+00:00"
+        "code_sha256": "3c3f58db55eff35924e303758d8c1fcb6057dbfa9619eefc31343b671c091ad2",
+        "finished_utc": "2026-11-06T11:15:12+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
-        "finished_utc": "2026-11-04T14:42:27+00:00"
+        "code_sha256": "3c3f58db55eff35924e303758d8c1fcb6057dbfa9619eefc31343b671c091ad2",
+        "finished_utc": "2026-11-06T11:15:12+00:00"
       }
     ],
     "gate_spec": {

@@ -140,101 +140,100 @@ Mean C / equal-budget symmetric reference (exact-budget rows only; `-` = none):
 
 | mesh | shell | kind | near | far | role | C/C_SAH | nodes | build ms | f | front(nodes) | front(ms) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| bunny | 0 | leaf | 4 | 4 | symmetric | 0.9776 | 3293.0 | 2.317 | 0.338 | yes |  |
-| bunny | 0 | leaf | 4 | 8 | coarse_far | 0.9982 | 2355.1 | 2.078 | 0.349 | yes | yes |
-| bunny | 0 | leaf | 4 | 16 | coarse_far | 1.0641 | 1836.2 | 1.863 | 0.380 |  | yes |
-| bunny | 0 | leaf | 4 | 32 | coarse_far | 1.2194 | 1566.8 | 1.696 | 0.439 |  | yes |
-| bunny | 0 | leaf | 8 | 8 | symmetric | 1.0412 | 1746.6 | 1.926 | 0.337 | yes | yes |
-| bunny | 0 | leaf | 8 | 16 | coarse_far | 1.1071 | 1227.7 | 1.715 | 0.368 | yes | yes |
-| bunny | 0 | leaf | 8 | 32 | coarse_far | 1.2625 | 958.3 | 1.542 | 0.426 |  | yes |
-| bunny | 0 | leaf | 16 | 16 | symmetric | 1.2472 | 892.5 | 1.566 | 0.334 | yes | yes |
-| bunny | 0 | leaf | 16 | 32 | coarse_far | 1.4026 | 623.1 | 1.397 | 0.392 | yes | yes |
-| bunny | 0 | leaf | 32 | 32 | symmetric | 1.7175 | 450.6 | 1.288 | 0.334 | yes | yes |
-| bunny | 0 | depth | 4 | 4 | symmetric | 13.4274 | 31.0 | 0.772 | 0.432 | yes | yes |
-| bunny | 0 | depth | 8 | 4 | coarse_far | 6.8275 | 268.0 | 1.029 | 0.743 | yes | yes |
-| bunny | 0 | depth | 8 | 8 | symmetric | 1.6142 | 507.5 | 1.332 | 0.387 | yes | yes |
-| bunny | 0 | depth | 16 | 16 | symmetric | 0.9776 | 3293.0 | 2.329 | 0.338 | yes |  |
-| bunny | 0 | depth | 16 | 48 | coarse_near | 0.9776 | 3293.0 | 2.312 | 0.338 | yes | yes |
-| bunny | 0 | depth | 48 | 16 | coarse_far | 0.9776 | 3293.0 | 2.324 | 0.338 | yes |  |
-| bunny | 0 | depth | 48 | 48 | symmetric | 0.9776 | 3293.0 | 2.312 | 0.338 | yes |  |
-| bunny | 1 | leaf | 4 | 4 | symmetric | 0.9917 | 3289.4 | 2.299 | 0.444 | yes |  |
-| bunny | 1 | leaf | 4 | 8 | coarse_far | 1.0179 | 2332.0 | 2.066 | 0.458 | yes | yes |
-| bunny | 1 | leaf | 4 | 16 | coarse_far | 1.1041 | 1797.7 | 1.840 | 0.496 |  | yes |
-| bunny | 1 | leaf | 8 | 8 | symmetric | 1.0515 | 1747.1 | 1.909 | 0.444 | yes | yes |
-| bunny | 1 | leaf | 8 | 16 | coarse_far | 1.1376 | 1212.9 | 1.695 | 0.482 | yes | yes |
-| bunny | 1 | leaf | 8 | 32 | coarse_far | 1.3415 | 938.6 | 1.517 | 0.553 |  | yes |
-| bunny | 1 | leaf | 16 | 16 | symmetric | 1.2460 | 892.4 | 1.559 | 0.444 | yes | yes |
-| bunny | 1 | leaf | 16 | 32 | coarse_far | 1.4499 | 618.1 | 1.383 | 0.515 | yes | yes |
-| bunny | 1 | leaf | 32 | 32 | symmetric | 1.7090 | 451.2 | 1.279 | 0.443 | yes | yes |
-| bunny | 1 | depth | 4 | 4 | symmetric | 14.5731 | 31.0 | 0.765 | 0.568 | yes | yes |
-| bunny | 1 | depth | 4 | 8 | coarse_near | 7.0928 | 271.0 | 1.102 | 0.180 | yes | yes |
-| bunny | 1 | depth | 8 | 4 | coarse_far | 9.1698 | 269.5 | 1.009 | 0.873 | yes | yes |
-| bunny | 1 | depth | 8 | 8 | symmetric | 1.6896 | 509.5 | 1.319 | 0.513 | yes | yes |
-| bunny | 1 | depth | 16 | 16 | symmetric | 0.9917 | 3289.4 | 2.310 | 0.444 | yes |  |
-| bunny | 1 | depth | 16 | 48 | coarse_near | 0.9917 | 3289.4 | 2.299 | 0.444 | yes |  |
-| bunny | 1 | depth | 48 | 16 | coarse_far | 0.9917 | 3289.4 | 2.312 | 0.444 | yes |  |
-| bunny | 1 | depth | 48 | 48 | symmetric | 0.9917 | 3289.4 | 2.297 | 0.444 | yes | yes |
-| bunny | 2 | leaf | 4 | 4 | symmetric | 0.9932 | 3292.4 | 2.272 | 0.431 | yes |  |
-| bunny | 2 | leaf | 4 | 8 | coarse_far | 1.0184 | 2393.7 | 2.053 | 0.444 | yes | yes |
-| bunny | 2 | leaf | 4 | 16 | coarse_far | 1.1016 | 1892.3 | 1.846 | 0.482 |  | yes |
-| bunny | 2 | leaf | 8 | 8 | symmetric | 1.0477 | 1747.1 | 1.889 | 0.432 | yes | yes |
-| bunny | 2 | leaf | 8 | 16 | coarse_far | 1.1309 | 1245.7 | 1.679 | 0.471 | yes | yes |
-| bunny | 2 | leaf | 8 | 32 | coarse_far | 1.3285 | 988.6 | 1.523 | 0.543 |  | yes |
-| bunny | 2 | leaf | 16 | 16 | symmetric | 1.2256 | 891.4 | 1.538 | 0.438 | yes | yes |
-| bunny | 2 | leaf | 16 | 32 | coarse_far | 1.4233 | 634.2 | 1.371 | 0.509 | yes | yes |
-| bunny | 2 | leaf | 32 | 32 | symmetric | 1.6493 | 450.4 | 1.259 | 0.445 | yes | yes |
-| bunny | 2 | depth | 4 | 4 | symmetric | 14.1800 | 31.0 | 0.749 | 0.549 | yes | yes |
-| bunny | 2 | depth | 4 | 8 | coarse_near | 7.2304 | 270.5 | 1.056 | 0.182 | yes | yes |
-| bunny | 2 | depth | 8 | 4 | coarse_far | 8.6227 | 269.6 | 0.992 | 0.844 | yes | yes |
-| bunny | 2 | depth | 16 | 16 | symmetric | 0.9932 | 3292.4 | 2.281 | 0.431 | yes |  |
-| bunny | 2 | depth | 16 | 48 | coarse_near | 0.9932 | 3292.4 | 2.267 | 0.431 | yes | yes |
-| bunny | 2 | depth | 48 | 16 | coarse_far | 0.9932 | 3292.4 | 2.279 | 0.431 | yes |  |
-| bunny | 2 | depth | 48 | 48 | symmetric | 0.9932 | 3292.4 | 2.270 | 0.431 | yes |  |
-| bunny | 3 | leaf | 4 | 4 | symmetric | 0.9900 | 3294.0 | 2.276 | 0.308 | yes |  |
-| bunny | 3 | leaf | 4 | 8 | coarse_far | 1.0073 | 2469.4 | 2.074 | 0.320 | yes | yes |
-| bunny | 3 | leaf | 4 | 16 | coarse_far | 1.0654 | 2014.2 | 1.883 | 0.355 |  | yes |
-| bunny | 3 | leaf | 8 | 8 | symmetric | 1.0295 | 1744.7 | 1.886 | 0.313 | yes | yes |
-| bunny | 3 | leaf | 8 | 16 | coarse_far | 1.0875 | 1289.6 | 1.697 | 0.348 | yes | yes |
-| bunny | 3 | leaf | 16 | 16 | symmetric | 1.1587 | 891.5 | 1.530 | 0.328 | yes | yes |
-| bunny | 3 | leaf | 16 | 32 | coarse_far | 1.2990 | 656.8 | 1.383 | 0.397 | yes | yes |
-| bunny | 3 | leaf | 32 | 32 | symmetric | 1.4697 | 450.3 | 1.256 | 0.355 | yes | yes |
-| bunny | 3 | depth | 4 | 4 | symmetric | 10.9469 | 31.0 | 0.751 | 0.475 | yes | yes |
-| bunny | 3 | depth | 8 | 4 | coarse_far | 6.1088 | 270.4 | 1.009 | 0.783 | yes | yes |
-| bunny | 3 | depth | 16 | 16 | symmetric | 0.9900 | 3294.0 | 2.280 | 0.308 | yes |  |
-| bunny | 3 | depth | 16 | 48 | coarse_near | 0.9900 | 3294.0 | 2.281 | 0.308 | yes |  |
-| bunny | 3 | depth | 48 | 16 | coarse_far | 0.9900 | 3294.0 | 2.281 | 0.308 | yes |  |
-| bunny | 3 | depth | 48 | 48 | symmetric | 0.9900 | 3294.0 | 2.274 | 0.308 | yes | yes |
-| bunny | 4 | leaf | 4 | 4 | symmetric | 0.9842 | 3294.9 | 2.264 | 0.144 | yes |  |
-| bunny | 4 | leaf | 4 | 8 | coarse_far | 0.9923 | 2516.4 | 2.073 | 0.151 | yes | yes |
-| bunny | 4 | leaf | 8 | 8 | symmetric | 1.0029 | 1745.2 | 1.882 | 0.149 | yes | yes |
-| bunny | 4 | leaf | 8 | 16 | coarse_far | 1.0295 | 1315.3 | 1.704 | 0.171 | yes | yes |
-| bunny | 4 | leaf | 16 | 16 | symmetric | 1.0658 | 891.8 | 1.523 | 0.165 | yes | yes |
-| bunny | 4 | leaf | 16 | 32 | coarse_far | 1.1281 | 669.9 | 1.388 | 0.210 | yes | yes |
-| bunny | 4 | leaf | 32 | 16 | coarse_near | 1.1483 | 672.5 | 1.384 | 0.155 |  | yes |
-| bunny | 4 | leaf | 32 | 32 | symmetric | 1.2107 | 450.5 | 1.246 | 0.197 | yes | yes |
-| bunny | 4 | depth | 4 | 4 | symmetric | 5.7555 | 31.0 | 0.742 | 0.401 | yes | yes |
-| bunny | 4 | depth | 8 | 4 | coarse_far | 3.2652 | 270.6 | 1.008 | 0.636 | yes | yes |
-| bunny | 4 | depth | 16 | 16 | symmetric | 0.9842 | 3294.9 | 2.266 | 0.144 | yes |  |
-| bunny | 4 | depth | 16 | 48 | coarse_near | 0.9842 | 3294.9 | 2.262 | 0.144 | yes | yes |
-| bunny | 4 | depth | 48 | 16 | coarse_far | 0.9842 | 3294.9 | 2.263 | 0.144 | yes |  |
-| bunny | 4 | depth | 48 | 48 | symmetric | 0.9842 | 3294.9 | 2.262 | 0.144 | yes |  |
-| bunny | 5 | leaf | 4 | 4 | symmetric | 0.9892 | 3293.1 | 2.292 | 0.043 | yes |  |
-| bunny | 5 | leaf | 4 | 8 | coarse_far | 0.9915 | 2582.8 | 2.116 | 0.045 | yes | yes |
-| bunny | 5 | leaf | 8 | 4 | coarse_near | 0.9927 | 2456.2 | 2.081 | 0.043 | yes | yes |
-| bunny | 5 | leaf | 8 | 8 | symmetric | 0.9950 | 1745.9 | 1.899 | 0.045 | yes | yes |
-| bunny | 5 | leaf | 8 | 16 | coarse_far | 1.0025 | 1352.7 | 1.736 | 0.052 | yes | yes |
-| bunny | 5 | leaf | 16 | 8 | coarse_near | 1.0066 | 1284.3 | 1.709 | 0.045 | yes | yes |
-| bunny | 5 | leaf | 16 | 16 | symmetric | 1.0141 | 891.1 | 1.541 | 0.052 | yes | yes |
-| bunny | 5 | leaf | 16 | 32 | coarse_far | 1.0331 | 689.4 | 1.411 | 0.069 | yes | yes |
-| bunny | 5 | leaf | 32 | 16 | coarse_near | 1.0422 | 652.8 | 1.387 | 0.050 | yes | yes |
-| bunny | 5 | leaf | 32 | 32 | symmetric | 1.0612 | 451.1 | 1.261 | 0.067 | yes | yes |
-| bunny | 5 | depth | 4 | 4 | symmetric | 2.5733 | 31.0 | 0.750 | 0.261 | yes | yes |
-| bunny | 5 | depth | 4 | 8 | coarse_near | 1.9908 | 267.2 | 1.002 | 0.046 | yes | yes |
-| bunny | 5 | depth | 8 | 4 | coarse_far | 1.6525 | 270.3 | 1.026 | 0.348 | yes | yes |
-| bunny | 5 | depth | 16 | 16 | symmetric | 0.9892 | 3293.1 | 2.287 | 0.043 | yes |  |
-| bunny | 5 | depth | 16 | 48 | coarse_near | 0.9892 | 3293.1 | 2.286 | 0.043 | yes | yes |
-| bunny | 5 | depth | 48 | 16 | coarse_far | 0.9892 | 3293.1 | 2.287 | 0.043 | yes |  |
-| bunny | 5 | depth | 48 | 48 | symmetric | 0.9892 | 3293.1 | 2.288 | 0.043 | yes |  |
+| bunny | 0 | leaf | 4 | 4 | symmetric | 0.9776 | 3293.0 | 2.332 | 0.338 | yes |  |
+| bunny | 0 | leaf | 4 | 8 | coarse_far | 0.9982 | 2355.1 | 2.099 | 0.349 | yes | yes |
+| bunny | 0 | leaf | 4 | 16 | coarse_far | 1.0641 | 1836.2 | 1.878 | 0.380 |  | yes |
+| bunny | 0 | leaf | 4 | 32 | coarse_far | 1.2194 | 1566.8 | 1.700 | 0.439 |  | yes |
+| bunny | 0 | leaf | 8 | 8 | symmetric | 1.0412 | 1746.6 | 1.941 | 0.337 | yes | yes |
+| bunny | 0 | leaf | 8 | 16 | coarse_far | 1.1071 | 1227.7 | 1.716 | 0.368 | yes | yes |
+| bunny | 0 | leaf | 8 | 32 | coarse_far | 1.2625 | 958.3 | 1.544 | 0.426 |  | yes |
+| bunny | 0 | leaf | 16 | 16 | symmetric | 1.2472 | 892.5 | 1.572 | 0.334 | yes | yes |
+| bunny | 0 | leaf | 16 | 32 | coarse_far | 1.4026 | 623.1 | 1.393 | 0.392 | yes | yes |
+| bunny | 0 | leaf | 32 | 32 | symmetric | 1.7175 | 450.6 | 1.291 | 0.334 | yes | yes |
+| bunny | 0 | depth | 4 | 4 | symmetric | 13.4274 | 31.0 | 0.768 | 0.432 | yes | yes |
+| bunny | 0 | depth | 8 | 4 | coarse_far | 6.8275 | 268.0 | 1.020 | 0.743 | yes | yes |
+| bunny | 0 | depth | 8 | 8 | symmetric | 1.6142 | 507.5 | 1.320 | 0.387 | yes | yes |
+| bunny | 0 | depth | 16 | 16 | symmetric | 0.9776 | 3293.0 | 2.334 | 0.338 | yes |  |
+| bunny | 0 | depth | 16 | 48 | coarse_near | 0.9776 | 3293.0 | 2.319 | 0.338 | yes | yes |
+| bunny | 0 | depth | 48 | 16 | coarse_far | 0.9776 | 3293.0 | 2.337 | 0.338 | yes |  |
+| bunny | 0 | depth | 48 | 48 | symmetric | 0.9776 | 3293.0 | 2.323 | 0.338 | yes |  |
+| bunny | 1 | leaf | 4 | 4 | symmetric | 0.9917 | 3289.4 | 2.316 | 0.444 | yes | yes |
+| bunny | 1 | leaf | 4 | 8 | coarse_far | 1.0179 | 2332.0 | 2.078 | 0.458 | yes | yes |
+| bunny | 1 | leaf | 4 | 16 | coarse_far | 1.1041 | 1797.7 | 1.853 | 0.496 |  | yes |
+| bunny | 1 | leaf | 8 | 8 | symmetric | 1.0515 | 1747.1 | 1.938 | 0.444 | yes | yes |
+| bunny | 1 | leaf | 8 | 16 | coarse_far | 1.1376 | 1212.9 | 1.705 | 0.482 | yes | yes |
+| bunny | 1 | leaf | 8 | 32 | coarse_far | 1.3415 | 938.6 | 1.526 | 0.553 |  | yes |
+| bunny | 1 | leaf | 16 | 16 | symmetric | 1.2460 | 892.4 | 1.569 | 0.444 | yes | yes |
+| bunny | 1 | leaf | 16 | 32 | coarse_far | 1.4499 | 618.1 | 1.392 | 0.515 | yes | yes |
+| bunny | 1 | leaf | 32 | 32 | symmetric | 1.7090 | 451.2 | 1.280 | 0.443 | yes | yes |
+| bunny | 1 | depth | 4 | 4 | symmetric | 14.5731 | 31.0 | 0.762 | 0.568 | yes | yes |
+| bunny | 1 | depth | 4 | 8 | coarse_near | 7.0928 | 271.0 | 1.095 | 0.180 | yes | yes |
+| bunny | 1 | depth | 8 | 4 | coarse_far | 9.1698 | 269.5 | 1.006 | 0.873 | yes | yes |
+| bunny | 1 | depth | 8 | 8 | symmetric | 1.6896 | 509.5 | 1.320 | 0.513 | yes | yes |
+| bunny | 1 | depth | 16 | 16 | symmetric | 0.9917 | 3289.4 | 2.336 | 0.444 | yes |  |
+| bunny | 1 | depth | 16 | 48 | coarse_near | 0.9917 | 3289.4 | 2.317 | 0.444 | yes |  |
+| bunny | 1 | depth | 48 | 16 | coarse_far | 0.9917 | 3289.4 | 2.335 | 0.444 | yes |  |
+| bunny | 1 | depth | 48 | 48 | symmetric | 0.9917 | 3289.4 | 2.319 | 0.444 | yes |  |
+| bunny | 2 | leaf | 4 | 4 | symmetric | 0.9932 | 3292.4 | 2.318 | 0.431 | yes |  |
+| bunny | 2 | leaf | 4 | 8 | coarse_far | 1.0184 | 2393.7 | 2.092 | 0.444 | yes | yes |
+| bunny | 2 | leaf | 4 | 16 | coarse_far | 1.1016 | 1892.3 | 1.877 | 0.482 |  | yes |
+| bunny | 2 | leaf | 8 | 8 | symmetric | 1.0477 | 1747.1 | 1.929 | 0.432 | yes | yes |
+| bunny | 2 | leaf | 8 | 16 | coarse_far | 1.1309 | 1245.7 | 1.717 | 0.471 | yes | yes |
+| bunny | 2 | leaf | 8 | 32 | coarse_far | 1.3285 | 988.6 | 1.548 | 0.543 |  | yes |
+| bunny | 2 | leaf | 16 | 16 | symmetric | 1.2256 | 891.4 | 1.576 | 0.438 | yes | yes |
+| bunny | 2 | leaf | 16 | 32 | coarse_far | 1.4233 | 634.2 | 1.400 | 0.509 | yes | yes |
+| bunny | 2 | leaf | 32 | 32 | symmetric | 1.6493 | 450.4 | 1.282 | 0.445 | yes | yes |
+| bunny | 2 | depth | 4 | 4 | symmetric | 14.1800 | 31.0 | 0.765 | 0.549 | yes | yes |
+| bunny | 2 | depth | 4 | 8 | coarse_near | 7.2304 | 270.5 | 1.079 | 0.182 | yes | yes |
+| bunny | 2 | depth | 8 | 4 | coarse_far | 8.6227 | 269.6 | 1.012 | 0.844 | yes | yes |
+| bunny | 2 | depth | 16 | 16 | symmetric | 0.9932 | 3292.4 | 2.325 | 0.431 | yes |  |
+| bunny | 2 | depth | 16 | 48 | coarse_near | 0.9932 | 3292.4 | 2.317 | 0.431 | yes |  |
+| bunny | 2 | depth | 48 | 16 | coarse_far | 0.9932 | 3292.4 | 2.329 | 0.431 | yes |  |
+| bunny | 2 | depth | 48 | 48 | symmetric | 0.9932 | 3292.4 | 2.315 | 0.431 | yes | yes |
+| bunny | 3 | leaf | 4 | 4 | symmetric | 0.9900 | 3294.0 | 2.313 | 0.308 | yes |  |
+| bunny | 3 | leaf | 4 | 8 | coarse_far | 1.0073 | 2469.4 | 2.107 | 0.320 | yes | yes |
+| bunny | 3 | leaf | 4 | 16 | coarse_far | 1.0654 | 2014.2 | 1.912 | 0.355 |  | yes |
+| bunny | 3 | leaf | 8 | 8 | symmetric | 1.0295 | 1744.7 | 1.923 | 0.313 | yes | yes |
+| bunny | 3 | leaf | 8 | 16 | coarse_far | 1.0875 | 1289.6 | 1.727 | 0.348 | yes | yes |
+| bunny | 3 | leaf | 16 | 16 | symmetric | 1.1587 | 891.5 | 1.564 | 0.328 | yes | yes |
+| bunny | 3 | leaf | 16 | 32 | coarse_far | 1.2990 | 656.8 | 1.406 | 0.397 | yes | yes |
+| bunny | 3 | leaf | 32 | 32 | symmetric | 1.4697 | 450.3 | 1.272 | 0.355 | yes | yes |
+| bunny | 3 | depth | 4 | 4 | symmetric | 10.9469 | 31.0 | 0.757 | 0.475 | yes | yes |
+| bunny | 3 | depth | 8 | 4 | coarse_far | 6.1088 | 270.4 | 1.018 | 0.783 | yes | yes |
+| bunny | 3 | depth | 16 | 16 | symmetric | 0.9900 | 3294.0 | 2.316 | 0.308 | yes |  |
+| bunny | 3 | depth | 16 | 48 | coarse_near | 0.9900 | 3294.0 | 2.310 | 0.308 | yes |  |
+| bunny | 3 | depth | 48 | 16 | coarse_far | 0.9900 | 3294.0 | 2.308 | 0.308 | yes |  |
+| bunny | 3 | depth | 48 | 48 | symmetric | 0.9900 | 3294.0 | 2.305 | 0.308 | yes | yes |
+| bunny | 4 | leaf | 4 | 4 | symmetric | 0.9842 | 3294.9 | 2.313 | 0.144 | yes |  |
+| bunny | 4 | leaf | 4 | 8 | coarse_far | 0.9923 | 2516.4 | 2.126 | 0.151 | yes | yes |
+| bunny | 4 | leaf | 8 | 8 | symmetric | 1.0029 | 1745.2 | 1.929 | 0.149 | yes | yes |
+| bunny | 4 | leaf | 8 | 16 | coarse_far | 1.0295 | 1315.3 | 1.745 | 0.171 | yes | yes |
+| bunny | 4 | leaf | 16 | 16 | symmetric | 1.0658 | 891.8 | 1.559 | 0.165 | yes | yes |
+| bunny | 4 | leaf | 16 | 32 | coarse_far | 1.1281 | 669.9 | 1.411 | 0.210 | yes | yes |
+| bunny | 4 | leaf | 32 | 32 | symmetric | 1.2107 | 450.5 | 1.271 | 0.197 | yes | yes |
+| bunny | 4 | depth | 4 | 4 | symmetric | 5.7555 | 31.0 | 0.754 | 0.401 | yes | yes |
+| bunny | 4 | depth | 8 | 4 | coarse_far | 3.2652 | 270.6 | 1.022 | 0.636 | yes | yes |
+| bunny | 4 | depth | 16 | 16 | symmetric | 0.9842 | 3294.9 | 2.308 | 0.144 | yes |  |
+| bunny | 4 | depth | 16 | 48 | coarse_near | 0.9842 | 3294.9 | 2.307 | 0.144 | yes |  |
+| bunny | 4 | depth | 48 | 16 | coarse_far | 0.9842 | 3294.9 | 2.307 | 0.144 | yes | yes |
+| bunny | 4 | depth | 48 | 48 | symmetric | 0.9842 | 3294.9 | 2.310 | 0.144 | yes |  |
+| bunny | 5 | leaf | 4 | 4 | symmetric | 0.9892 | 3293.1 | 2.310 | 0.043 | yes |  |
+| bunny | 5 | leaf | 4 | 8 | coarse_far | 0.9915 | 2582.8 | 2.139 | 0.045 | yes | yes |
+| bunny | 5 | leaf | 8 | 4 | coarse_near | 0.9927 | 2456.2 | 2.102 | 0.043 | yes | yes |
+| bunny | 5 | leaf | 8 | 8 | symmetric | 0.9950 | 1745.9 | 1.918 | 0.045 | yes | yes |
+| bunny | 5 | leaf | 8 | 16 | coarse_far | 1.0025 | 1352.7 | 1.758 | 0.052 | yes | yes |
+| bunny | 5 | leaf | 16 | 8 | coarse_near | 1.0066 | 1284.3 | 1.726 | 0.045 | yes | yes |
+| bunny | 5 | leaf | 16 | 16 | symmetric | 1.0141 | 891.1 | 1.555 | 0.052 | yes | yes |
+| bunny | 5 | leaf | 16 | 32 | coarse_far | 1.0331 | 689.4 | 1.425 | 0.069 | yes | yes |
+| bunny | 5 | leaf | 32 | 16 | coarse_near | 1.0422 | 652.8 | 1.394 | 0.050 | yes | yes |
+| bunny | 5 | leaf | 32 | 32 | symmetric | 1.0612 | 451.1 | 1.265 | 0.067 | yes | yes |
+| bunny | 5 | depth | 4 | 4 | symmetric | 2.5733 | 31.0 | 0.747 | 0.261 | yes | yes |
+| bunny | 5 | depth | 4 | 8 | coarse_near | 1.9908 | 267.2 | 0.999 | 0.046 | yes | yes |
+| bunny | 5 | depth | 8 | 4 | coarse_far | 1.6525 | 270.3 | 1.028 | 0.348 | yes | yes |
+| bunny | 5 | depth | 16 | 16 | symmetric | 0.9892 | 3293.1 | 2.305 | 0.043 | yes |  |
+| bunny | 5 | depth | 16 | 48 | coarse_near | 0.9892 | 3293.1 | 2.304 | 0.043 | yes |  |
+| bunny | 5 | depth | 48 | 16 | coarse_far | 0.9892 | 3293.1 | 2.304 | 0.043 | yes | yes |
+| bunny | 5 | depth | 48 | 48 | symmetric | 0.9892 | 3293.1 | 2.305 | 0.043 | yes |  |
 
 Only Pareto-front rows are listed (full table: pareto.csv).
 
