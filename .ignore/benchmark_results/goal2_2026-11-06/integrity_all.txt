@@ -1,0 +1,457 @@
+01_axis_split_model1: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 8 stage folder(s) match no stage of the current flow (full/05_eval, full/06_summary, full/07_knn_baseline, full/08_direction_encoding, quick/05_eval, quick/06_summary, quick/07_knn_baseline, quick/08_direction_encoding); stale output of an older flow, delete by hand  [playground/_output/01_axis_split_model1/full/05_eval]
+02_view_depth_shift: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 2 stage folder(s) match no stage of the current flow (full/03_wide_sweep, quick/03_wide_sweep); stale output of an older flow, delete by hand  [playground/_output/02_view_depth_shift/full/03_wide_sweep]
+03_camera_frame_split_family: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 4 stage folder(s) match no stage of the current flow (full/05_eval, full/06_summary, quick/05_eval, quick/06_summary); stale output of an older flow, delete by hand  [playground/_output/03_camera_frame_split_family/full/05_eval]
+04_free_oriented_split_family: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 10 stage folder(s) match no stage of the current flow (full/02_audit, full/03_reaudit, full/04_train, full/05_eval, full/06_summary, quick/02_audit, quick/03_reaudit, quick/04_train, quick/05_eval, quick/06_summary); stale output of an older flow, delete by hand  [playground/_output/04_free_oriented_split_family/full/02_audit]
+05_pca_split_family: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 4 stage folder(s) match no stage of the current flow (full/05_eval, full/06_summary, quick/05_eval, quick/06_summary); stale output of an older flow, delete by hand  [playground/_output/05_pca_split_family/full/05_eval]
+06_multi_level_mixed_family_labels: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 20 stage folder(s) match no stage of the current flow (full/02_audit, full/03_reaudit, full/04_train, full/05_eval, full/05_train, full/06_predict, full/06_summary, full/07_eval, full/08_baselines, full/09_summary, quick/02_audit, quick/03_reaudit, quick/04_train, quick/05_eval, quick/05_train, quick/06_predict, quick/06_summary, quick/07_eval, quick/08_baselines, quick/09_summary); stale output of an older flow, delete by hand  [playground/_output/06_multi_level_mixed_family_labels/full/02_audit]
+07_asymmetric_split_depth: REVIEW: stage-dirs-match-flow: 10 stage folder(s) match no stage of the current flow (full/02_audit, full/03_reaudit, full/04_train, full/05_eval, full/06_summary, quick/02_audit, quick/03_reaudit, quick/04_train, quick/05_eval, quick/06_summary); stale output of an older flow, delete by hand
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 10 stage folder(s) match no stage of the current flow (full/02_audit, full/03_reaudit, full/04_train, full/05_eval, full/06_summary, quick/02_audit, quick/03_reaudit, quick/04_train, quick/05_eval, quick/06_summary); stale output of an older flow, delete by hand  [playground/_output/07_asymmetric_split_depth/full/02_audit]
+08_depth_and_plane_predictor: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+09_recursive_node_wise_predictor: REVIEW: verdict-is-not-trivial: 240 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: 240 views < 256
+    stage-dirs-match-flow    OK
+10_partitioner_gradient_whole_view: REVIEW: stage-dirs-match-flow: 3 stage folder(s) match no stage of the current flow (quick/99_selftest_gain, quick/99_selftest_nothing, quick/99_selftest_partial); stale output of an older flow, delete by hand
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 3 stage folder(s) match no stage of the current flow (quick/99_selftest_gain, quick/99_selftest_nothing, quick/99_selftest_partial); stale output of an older flow, delete by hand  [playground/_output/10_partitioner_gradient_whole_view/quick/99_selftest_gain]
+11_partitioner_gradient_mesh_chunks: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+12_partitioner_gradient_frustum_cells: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+13_partitioner_gradient_algorithm_depth: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     N/A: the flow decides no gate yet
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+14_per_view_structure_selection: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+15_model2_learned_lut: REVIEW: no-fake-data: 4 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 4 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: 40 views < 256
+    stage-dirs-match-flow    OK
+16_view_conditioned_parameter_predictor: REVIEW: no-fake-data: 5 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 5 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 10 stage folder(s) match no stage of the current flow (full/02_geometry_features, full/03_train_proposal, full/04_export_onnx, full/05_eval_baselines, full/06_verdict, quick/02_geometry_features, quick/03_train_proposal, quick/04_export_onnx, quick/05_eval_baselines, quick/06_verdict); stale output of an older flow, delete by hand  [playground/_output/16_view_conditioned_parameter_predictor/full/02_geometry_features]
+17_cross_mesh_generalization: REVIEW: verdict-is-not-trivial: 80 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: 80 views < 256
+    stage-dirs-match-flow    OK
+18_axis_split_model1_hdc: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+19_axis_split_model1_hdc_lowfreq: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+20_axis_split_model1_hdc_4bands: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+21_axis_split_model1_hdc_3bands_8seeds: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+22_axis_split_model1_hdc_4bands_8seeds: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+23_axis_split_model1_hdc_3bands_confirm: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+24_axis_split_model1_hdc_3bands_ensemble: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+25_partitioner_gradient_frustum_cells_exact_depth: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+26_path_segment_swap_scheduler: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+27_svm_curved_occlusion_split: REVIEW: verdict-is-not-trivial: baseline 'planar depth oracle (exact max-S depth cut at the same budget, same views)' is nested in the model's choices
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   REVIEW: baseline 'planar depth oracle (exact max-S depth cut at the same budget, same views)' is nested in the model's choices
+    stage-dirs-match-flow    OK
+28_knn_warm_start_split_search: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+29_knn_confidence_gate: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+30_knn_active_labelling: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+31_knn_cross_mesh_transfer: REVIEW: verdict-is-not-trivial: 80 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: 80 views < 256
+    stage-dirs-match-flow    OK
+32_onion_knn_prototype_solver: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+33_gaussian_splat_view_culling: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): order = torch.randperm(n_train, generator=gen)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): order = torch.randperm(n_train, generator=gen)  [tools/training/train_splat_cutoff.py:328]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    REVIEW: 2 stage folder(s) match no stage of the current flow (full/reports, quick/reports); stale output of an older flow, delete by hand  [playground/_output/33_gaussian_splat_view_culling/full/reports]
+34_directional_scene_buckets: REVIEW: verdict-is-not-trivial: baseline 'E0 static SAH (BuildDefaultSAH, one tree for every face)' is nested in the model's choices
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   REVIEW: baseline 'E0 static SAH (BuildDefaultSAH, one tree for every face)' is nested in the model's choices
+    stage-dirs-match-flow    REVIEW: 1 stage folder(s) match no stage of the current flow (quick/reports); stale output of an older flow, delete by hand  [playground/_output/34_directional_scene_buckets/quick/reports]
+35_kmeans_bucket_gate: REVIEW: stage-dirs-match-flow: 1 stage folder(s) match no stage of the current flow (quick/reports); stale output of an older flow, delete by hand
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    N/A: no gate decision (INCOMPLETE)  [playground/_output/35_kmeans_bucket_gate/full/verdict.json]
+    verdict-is-not-trivial   N/A: no full gate decision
+    stage-dirs-match-flow    REVIEW: 1 stage folder(s) match no stage of the current flow (quick/reports); stale output of an older flow, delete by hand  [playground/_output/35_kmeans_bucket_gate/quick/reports]
+36_onion_kmedoids_prototype_solver: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+37_per_instance_view_bucket: REVIEW: verdict-is-not-trivial: baseline 'E0 static SAH (BuildDefaultSAH, one tree shared by all instances)' is nested in the model's choices
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: baseline 'E0 static SAH (BuildDefaultSAH, one tree shared by all instances)' is nested in the model's choices
+    stage-dirs-match-flow    OK
+38_recursive_node_wise_with_view_selection: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   REVIEW: baseline 'axis-only recursive model scored by the same tool' is nested in the model's choices
+    stage-dirs-match-flow    OK
+39_recursive_node_wise_adaptive_depth: REVIEW: verdict-is-not-trivial: 240 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   REVIEW: 240 views < 256
+    stage-dirs-match-flow    OK
+40_per_view_selection_with_knn_fallback: REVIEW: verdict-is-not-trivial: baseline 'global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar' is nested in the model's choices
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: baseline 'global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar' is nested in the model's choices
+    stage-dirs-match-flow    OK
+41_recursive_node_wise_with_memory: REVIEW: verdict-is-not-trivial: 240 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   REVIEW: 240 views < 256
+    stage-dirs-match-flow    OK
+42_recursive_node_wise_beam_search: REVIEW: verdict-is-not-trivial: baseline 'idea 09's greedy tree from the same model' is nested in the model's choices
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: baseline 'idea 09's greedy tree from the same model' is nested in the model's choices
+    stage-dirs-match-flow    OK
+43_recursive_node_wise_rollback: REVIEW: verdict-is-not-trivial: baseline 'the same model's tree with no rollback' is nested in the model's choices
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: baseline 'the same model's tree with no rollback' is nested in the model's choices
+    stage-dirs-match-flow    OK
+44_per_view_selection_top_k_rerank: REVIEW: verdict-is-not-trivial: baseline 'global best entrant (uniform-grid on the bunny, idea 14's definition) and the top-1 selector trained by this flow' is nested in the model's choices
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: baseline 'global best entrant (uniform-grid on the bunny, idea 14's definition) and the top-1 selector trained by this flow' is nested in the model's choices
+    stage-dirs-match-flow    OK
+45_per_view_selection_temporal_coherence: REVIEW: verdict-is-not-trivial: baseline 'the same selector with no penalty, trained by this flow, on the same held-out runs' is nested in the model's choices
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   REVIEW: baseline 'the same selector with no penalty, trained by this flow, on the same held-out runs' is nested in the model's choices
+    stage-dirs-match-flow    OK
+46_per_view_selection_regret_loss: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: baseline 'global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar' is nested in the model's choices
+    stage-dirs-match-flow    OK
+47_hybrid_global_local_split: REVIEW: verdict-is-not-trivial: 240 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: 240 views < 256
+    stage-dirs-match-flow    OK
+48_failure_mining_curriculum: REVIEW: verdict-is-not-trivial: 240 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: 240 views < 256
+    stage-dirs-match-flow    OK
+49_mesh_embedding_conditioning: REVIEW: verdict-is-not-trivial: 240 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: 240 views < 256
+    stage-dirs-match-flow    OK
+50_leave_one_mesh_out_protocol: REVIEW: verdict-is-not-trivial: 240 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: 240 views < 256
+    stage-dirs-match-flow    OK
+51_cost_model_distillation: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: baseline 'best constant cell on the training views (eta 0) and the per-view oracle (eta 1); direct classifier reported' is nested in the model's choices
+    stage-dirs-match-flow    OK
+52_frustum_cell_node_wise: REVIEW: verdict-is-not-trivial: 240 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   REVIEW: 240 views < 256
+    stage-dirs-match-flow    OK
+53_path_segment_swap_with_selector: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     N/A: the flow decides no gate yet
+    verdict-is-legitimate    OK: early FAIL from a pre-check (rule 4)
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+54_uncertainty_ensemble_vote: REVIEW: verdict-is-not-trivial: 240 views < 256
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: 240 views < 256
+    stage-dirs-match-flow    OK
+55_speed_quality_pareto_policy: REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices
+    stage-dirs-match-flow    OK
+56_classifier_vs_sah: REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+    no-fake-data             REVIEW: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)  [tools/training/dataset_preprocessor.py:552]
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   REVIEW: baseline 'SAH, traced by nosp_pred_eval on the same views and rays; best constant cell and per-view oracle reported' is nested in the model's choices
+    stage-dirs-match-flow    OK
+57_bucket_table_vs_sah: OK
+    no-fake-data             OK
+    launcher                 OK
+    exit-code-propagates     OK
+    verdict-matches-gate     OK
+    verdict-is-legitimate    OK
+    verdict-is-not-trivial   OK
+    stage-dirs-match-flow    OK
+INTEGRITY_EXIT 0
