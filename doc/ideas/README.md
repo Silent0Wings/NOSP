@@ -4,7 +4,7 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 57 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 58 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
@@ -13,6 +13,7 @@ This index covers all 57 ideas. Project overview: [root README](../../README.md)
 | PASS | 7 |
 | FAIL | 49 |
 | INCOMPLETE | 1 |
+| NOT RUN | 1 |
 
 **0 of the 57 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -37,6 +38,7 @@ Which plane should split the root for a given view, and does a richer family of 
 | 06 | [multi_level_mixed_family_labels](../../playground/06_multi_level_mixed_family_labels/README.md) | Depth 1-3 label trees where each node picks across all 5 families. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/06_multi_level_mixed_family_labels/) | [plan](../../.ignore/implementation/plan_multi_level_mixed_family_labels.md) |
 | 07 | [asymmetric_split_depth](../../playground/07_asymmetric_split_depth/README.md) | Measure whether near and far sides should be refined to different depths. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/07_asymmetric_split_depth/) | [plan](../../.ignore/implementation/plan_asymmetric_split_depth_experiment.md) |
 | 56 | [classifier_vs_sah](../../playground/56_classifier_vs_sah/README.md) | Test idea 51's plain classifier directly against SAH on unseen directions. | **PASS** (3/3 units) | REVIEW | [folder](../../playground/56_classifier_vs_sah/) | [plan](../../.ignore/implementation/plan_classifier_vs_sah.md) |
+| 58 | [classifier_wall_clock](../../playground/58_classifier_wall_clock/README.md) | Time idea 56's classifier trees, SAH and the best constant tree in wall-clock traversal, not the proxy. | Not run | not checked | [folder](../../playground/58_classifier_wall_clock/) | [plan](../../.ignore/implementation/plan_classifier_wall_clock.md) |
 
 ## View-conditioned predictors
 

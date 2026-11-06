@@ -368,3 +368,8 @@ Results recorded as they came. No threshold changed.
 1. **PowerShell hang:** kill nothing; the owner reboots. Snapshot: `.ignore/benchmark_results/goal2_2026-11-06/powershell_hang.txt` (powershell.exe and pwsh.exe both time out on `1+1` with no profile; three pwsh.exe processes alive).
 2. **Cross-GPU:** this machine's side (AMD 5900HS laptop, RTX 3080 Laptop GPU) runs last in the post-reboot batch: `run_cross_gpu.ps1 -Approved -ExpectGpu "RTX 3080"`. The Intel 155U side stays an owner task; the comparison needs both.
 3. **Idea 58 outcomes, fixed before it runs:** PASS starts a new idea, gate declared first, that measures the classifier inside the runtime path including inference. FAIL closes the classifier line; idea 56 stays a proxy-only PASS.
+
+## Owner decisions, idea 58 build (2026-11-06, before any run)
+
+1. **"The arms alternating per view" means blocks with a rotating order:** per view, each arm (classifier, SAH, best constant) runs the audit's full 20 warm-up + 50 timed loop in turn, and the arm order rotates by one per view. Config `timing.schedule = "blocks"`. The report also splits results by timing position.
+2. **Wiring:** idea 58's own tool (`playground/58_classifier_wall_clock/cpp/`, `cwc_arm_timer`) is wired by one add_subdirectory block in the root CMakeLists.txt, as ideas 34-55 are. Build only that target, so idea 56's recorded tools are not rebuilt.
