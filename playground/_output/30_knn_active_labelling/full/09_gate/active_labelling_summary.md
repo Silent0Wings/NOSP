@@ -196,11 +196,11 @@ lossless = every servable training pose stays served; kept_frac = kept / n_train
 
 | unit | matches / ids | ms_per_label |
 |---|---|---|
-| 1337/multi | 1201 / 1201 | 44.379 |
-| 7331/multi | 1201 / 1201 | 43.598 |
-| 9101/multi | 1201 / 1201 | 45.492 |
-| 2024/multi | 1201 / 1201 | 45.883 |
-| 7/multi | 1201 / 1201 | 46.084 |
+| 1337/multi | 1201 / 1201 | 42.822 |
+| 7331/multi | 1201 / 1201 | 42.857 |
+| 9101/multi | 1201 / 1201 | 43.838 |
+| 2024/multi | 1201 / 1201 | 43.998 |
+| 7/multi | 1201 / 1201 | 45.023 |
 
 ## Model 1 arms (report, not gated; nosp_pred_eval exit 6 = forensic, binding checked by the flow; ONNX exports: 6)
 

@@ -3,30 +3,30 @@ dataset: C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_
   schema v2, 6000 records, crc32=0xace83dcc, sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68
   norm: center=[1.1e-05, -4.7e-05, 4.7e-05] radius=12.478124
 model : model_from_config(model1_generalizer.yaml)
-[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012351
+[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261105-194431
 [interleaved] acceptance: passed=True axis_acc=1.0 offset_mae=0.044732349514961245
 [interleaved] monitor: value=1.0078770812352498 mode=min epoch=85
-[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012503
+[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261105-194535
 [interleaved] acceptance: passed=True axis_acc=1.0 offset_mae=0.043879285256067914
 [interleaved] monitor: value=1.008036249478658 mode=min epoch=73
-[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012608
+[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261105-194632
 [interleaved] acceptance: passed=True axis_acc=1.0 offset_mae=0.0432127786676089
 [interleaved] monitor: value=1.0083418877919514 mode=min epoch=85
-[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012717
+[interleaved] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261105-194734
 [interleaved] acceptance: passed=True axis_acc=1.0 offset_mae=0.04547285427649816
 [interleaved] monitor: value=1.0083171208699544 mode=min epoch=91
   offsets in [0,1]: OK (min=0.019946, max=0.959714)
 [interleaved] wrote 600 rows -> C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\04_export\E1\m2_predictions_interleaved.csv
-[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-013929
+[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-195816
 [cap_holdout] acceptance: passed=True axis_acc=1.0 offset_mae=0.036801479326354136
 [cap_holdout] monitor: value=1.0027914944817038 mode=min epoch=159
-[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014126
+[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200005
 [cap_holdout] acceptance: passed=True axis_acc=1.0 offset_mae=0.028472909927368163
 [cap_holdout] monitor: value=1.0026328404744467 mode=min epoch=179
-[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014330
+[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200158
 [cap_holdout] acceptance: passed=True axis_acc=1.0 offset_mae=0.04960606482293871
 [cap_holdout] monitor: value=1.0034113079893823 mode=min epoch=130
-[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014509
+[cap_holdout] checkpoint: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200328
 [cap_holdout] acceptance: passed=True axis_acc=1.0 offset_mae=0.023065480126274955
 [cap_holdout] monitor: value=1.0030938204597024 mode=min epoch=130
   offsets in [0,1]: OK (min=0.508521, max=0.956290)
@@ -34,6 +34,6 @@ model : model_from_config(model1_generalizer.yaml)
 
 SUMMARY
   interleaved  rows=600 (test split n=600) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\04_export\E1\m2_predictions_interleaved.csv
-               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012351;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012503;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012608;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261103-012717
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261105-194431;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261105-194535;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261105-194632;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\interleaved\model1_generalizer_20261105-194734
   cap_holdout  rows=900 (test split n=900) [OK] file=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\04_export\E1\m2_predictions_cap_holdout.csv
-               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-013929;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014126;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014330;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014509
+               checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-195816;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200005;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200158;C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200328

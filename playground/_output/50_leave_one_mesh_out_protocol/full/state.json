@@ -1,5 +1,5 @@
 {
-  "fingerprint": "50f61f06fa07a829",
+  "fingerprint": "de45ed62aa0e1fe4",
   "stages": {
     "datasets": {
       "outputs": {
@@ -18,10 +18,10 @@
           "ellipsoid_cluster": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\ellipsoid_cluster_v240_r64_seed1337_fixed.nospds"
         }
       },
-      "seconds": 8.9,
+      "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "e6be644dd79a015cc9a458fd33287b8feee638672c09eff9c07ccd4c9e86cc5b",
-      "finished_utc": "2026-11-04T20:22:06+00:00",
+      "code_sha256": "896a829451708163b22129637410c8aa78a7f3957ba16ac73800cf82756ac47f",
+      "finished_utc": "2026-11-05T17:21:51+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -33,17 +33,12 @@
           "stage": "datasets"
         },
         {
-          "path": "build/bin/nosp_datagen.exe",
-          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "stage": "datasets"
-        },
-        {
           "kind": "dataset",
           "path": "playground/_cache/datasets/elongated_diagonal_v240_r64_seed1337_fixed.nospds",
           "sha256": "3ec29cf8e7997f34dafa711eb006df39ecbcfb574c73071aba674b2cf11edbb8",
           "generator": "build/bin/nosp_datagen.exe",
           "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "source": "generated",
+          "source": "cached",
           "stage": "datasets"
         },
         {
@@ -52,7 +47,7 @@
           "sha256": "d8d34354fe92f9b9f3e2ab3cd93d664af5a13532769099015ce1e9253d0c474f",
           "generator": "build/bin/nosp_datagen.exe",
           "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "source": "generated",
+          "source": "cached",
           "stage": "datasets"
         },
         {
@@ -61,7 +56,7 @@
           "sha256": "2a5d681a55377ea22cb2fa6a842117aabf84b11b491136985cce1d8884f82e7d",
           "generator": "build/bin/nosp_datagen.exe",
           "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "source": "generated",
+          "source": "cached",
           "stage": "datasets"
         },
         {
@@ -70,7 +65,7 @@
           "sha256": "801034a10b8c6ef01533f503e8045ebc5da54a6beebded7685f9e4b3e2b4f25e",
           "generator": "build/bin/nosp_datagen.exe",
           "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
-          "source": "generated",
+          "source": "cached",
           "stage": "datasets"
         }
       ]
@@ -85,7 +80,7 @@
           "ellipsoid_cluster": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\50_leave_one_mesh_out_protocol\\full\\02_labels\\ellipsoid_cluster\\trees.hier"
         }
       },
-      "seconds": 42.1,
+      "seconds": 38.9,
       "metrics": {
         "label_nodes_bunny": 3600.0,
         "label_nodes_elongated_diagonal": 2594.0,
@@ -93,8 +88,8 @@
         "label_nodes_curved_torus": 3332.0,
         "label_nodes_ellipsoid_cluster": 3292.0
       },
-      "code_sha256": "e6be644dd79a015cc9a458fd33287b8feee638672c09eff9c07ccd4c9e86cc5b",
-      "finished_utc": "2026-11-04T20:22:48+00:00",
+      "code_sha256": "896a829451708163b22129637410c8aa78a7f3957ba16ac73800cf82756ac47f",
+      "finished_utc": "2026-11-05T17:22:30+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_hier_datagen.exe",
@@ -384,7 +379,7 @@
           238
         ]
       },
-      "seconds": 1394.2,
+      "seconds": 1297.4,
       "metrics": {
         "axis_accuracy_held_out_mesh_bunny_seed1337": 0.4369,
         "axis_accuracy_training_meshes_heldout_views_bunny_seed1337": 0.56484,
@@ -417,8 +412,8 @@
         "axis_accuracy_held_out_mesh_ellipsoid_cluster_seed42": 0.49345,
         "axis_accuracy_training_meshes_heldout_views_ellipsoid_cluster_seed42": 0.5841
       },
-      "code_sha256": "e6be644dd79a015cc9a458fd33287b8feee638672c09eff9c07ccd4c9e86cc5b",
-      "finished_utc": "2026-11-04T20:46:02+00:00",
+      "code_sha256": "896a829451708163b22129637410c8aa78a7f3957ba16ac73800cf82756ac47f",
+      "finished_utc": "2026-11-05T17:44:07+00:00",
       "binaries": []
     },
     "eval": {
@@ -562,10 +557,10 @@
           }
         ]
       },
-      "seconds": 6.6,
+      "seconds": 6.4,
       "metrics": {},
-      "code_sha256": "e6be644dd79a015cc9a458fd33287b8feee638672c09eff9c07ccd4c9e86cc5b",
-      "finished_utc": "2026-11-04T20:46:09+00:00",
+      "code_sha256": "896a829451708163b22129637410c8aa78a7f3957ba16ac73800cf82756ac47f",
+      "finished_utc": "2026-11-05T17:44:14+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_recursive_eval.exe",
@@ -851,14 +846,14 @@
           }
         ]
       },
-      "seconds": 13.7,
+      "seconds": 13.3,
       "metrics": {},
-      "code_sha256": "e6be644dd79a015cc9a458fd33287b8feee638672c09eff9c07ccd4c9e86cc5b",
-      "finished_utc": "2026-11-04T20:46:23+00:00",
+      "code_sha256": "896a829451708163b22129637410c8aa78a7f3957ba16ac73800cf82756ac47f",
+      "finished_utc": "2026-11-05T17:44:27+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "vs_sah"
         },
         {
@@ -870,18 +865,18 @@
     },
     "parity": {
       "outputs": {},
-      "seconds": 4.2,
+      "seconds": 4.1,
       "metrics": {
         "parity_rays": 122880.0,
         "parity_hits": 19104.0,
         "parity_mismatches": 0.0
       },
-      "code_sha256": "e6be644dd79a015cc9a458fd33287b8feee638672c09eff9c07ccd4c9e86cc5b",
-      "finished_utc": "2026-11-04T20:46:27+00:00",
+      "code_sha256": "896a829451708163b22129637410c8aa78a7f3957ba16ac73800cf82756ac47f",
+      "finished_utc": "2026-11-05T17:44:31+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "parity"
         }
       ]
@@ -974,8 +969,8 @@
         "model_vs_sah_ellipsoid_cluster_seed42": 1.03218,
         "views_improved_ellipsoid_cluster_seed42": 46.0
       },
-      "code_sha256": "e6be644dd79a015cc9a458fd33287b8feee638672c09eff9c07ccd4c9e86cc5b",
-      "finished_utc": "2026-11-04T20:46:27+00:00",
+      "code_sha256": "896a829451708163b22129637410c8aa78a7f3957ba16ac73800cf82756ac47f",
+      "finished_utc": "2026-11-05T17:44:31+00:00",
       "binaries": []
     }
   }

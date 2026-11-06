@@ -19,56 +19,59 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\full\\02_collect_train_variants\\train.nospdsb",
   "report": null,
   "detail": "stopped early: Gate 0 NOTHING TO LEARN: direct-optimized buckets improve the pooled mean ray composite on S01-S07 P_E by 1.05 % < 5 %; no model is trained",
-  "finished_utc": "2026-11-04T08:03:26+00:00",
+  "finished_utc": "2026-11-06T00:25:34+00:00",
   "provenance": {
     "flow_sha256": "31c97489aae8c11e3d8d48f2dc7645b0ce865c657bb0fffc842849817f1a09e3",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "eaa9b7bbaca04d5674f1fda66bc32518920d89c8",
     "git_dirty": true,
+    "hardware": {
+      "error": "RuntimeError: cannot run PowerShell: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', \"\\n$ErrorActionPreference = 'Stop'\\n$p = Get-CimInstance Win32_Processor | Select-Object -First 1\\n$bat = Get-CimInstance Win32_Battery | Select-Object -First 1\\n$plan = (powercfg /getactivescheme) -join ' '\\n$perf = $null\\ntry { $perf = [math]::Round((Get-Counter '\\\\Processor Information(_Total)\\\\% Processor Performance' -ErrorAction Stop).CounterSamples[0].CookedValue, 1) } catch { }\\n$temp = $null\\ntry { $temp = [math]::Round(((Get-CimInstance -Namespace root/wmi MSAcpi_ThermalZoneTemperature -ErrorAction Stop | Select-Object -First 1).CurrentTemperature / 10.0) - 273.15, 1) } catch { }\\n[pscustomobject]@{\\n  cpu = $p.Name.Trim()\\n  cores = $p.NumberOfCores\\n  threads = $p.NumberOfLogicalProcessors\\n  ram_gb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)\\n  os = ((Get-CimInstance Win32_OperatingSystem).Caption + ' ' + (Get-CimInstance Win32_OperatingSystem).Version)\\n  gpus = @(Get-CimInstance Win32_VideoController | ForEach-Object { [pscustomobject]@{ name = $_.Name; driver = $_.DriverVersion } })\\n  battery_status = if ($bat) { [int]$bat.BatteryStatus } else { $null }\\n  power_plan = $plan\\n  cpu_perf_pct = $perf\\n  cpu_temp_c = $temp\\n} | ConvertTo-Json -Depth 4\\n\"]' timed out after 60 seconds"
+    },
     "binaries": [
       {
         "path": "build/bin/dsb_collect.exe",
-        "sha256": "0fa2359b09da9098b56fb7e3a7f4717ca034e24d0809eca58ceccfbebd8ce94a",
+        "sha256": "47040528ba48b6631a7eed75f87622b1c8fb6f1f61b32100a103b21db1bd33d7",
         "stage": "collect_train_variants"
       },
       {
         "path": "build/bin/dsb_collect.exe",
-        "sha256": "0fa2359b09da9098b56fb7e3a7f4717ca034e24d0809eca58ceccfbebd8ce94a",
+        "sha256": "47040528ba48b6631a7eed75f87622b1c8fb6f1f61b32100a103b21db1bd33d7",
         "stage": "collect_benchmark"
       },
       {
         "path": "build/bin/dsb_collect.exe",
-        "sha256": "0fa2359b09da9098b56fb7e3a7f4717ca034e24d0809eca58ceccfbebd8ce94a",
+        "sha256": "47040528ba48b6631a7eed75f87622b1c8fb6f1f61b32100a103b21db1bd33d7",
         "stage": "gate0"
       }
     ],
     "stages": [
       {
         "name": "build_check",
-        "status": "resumed",
-        "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
-        "finished_utc": "2026-11-03T23:41:49+00:00"
+        "status": "ran",
+        "code_sha256": "c6172ecc273f7604625ecc911722524f746806dfa32f4eb8ad23669db2e07083",
+        "finished_utc": "2026-11-05T21:52:04+00:00"
       },
       {
         "name": "collect_train_variants",
         "status": "ran",
-        "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
-        "finished_utc": "2026-11-04T07:33:51+00:00"
+        "code_sha256": "c6172ecc273f7604625ecc911722524f746806dfa32f4eb8ad23669db2e07083",
+        "finished_utc": "2026-11-05T23:57:45+00:00"
       },
       {
         "name": "collect_benchmark",
         "status": "ran",
-        "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
-        "finished_utc": "2026-11-04T08:03:26+00:00"
+        "code_sha256": "c6172ecc273f7604625ecc911722524f746806dfa32f4eb8ad23669db2e07083",
+        "finished_utc": "2026-11-06T00:24:34+00:00"
       },
       {
         "name": "gate0",
         "status": "ran",
-        "code_sha256": "f8aa1e25c6869cd632d67693af6e625c6a402edadde7b30de6c692749244240a",
-        "finished_utc": "2026-11-04T08:03:26+00:00"
+        "code_sha256": "c6172ecc273f7604625ecc911722524f746806dfa32f4eb8ad23669db2e07083",
+        "finished_utc": "2026-11-06T00:24:34+00:00"
       }
     ],
     "gate_spec": {

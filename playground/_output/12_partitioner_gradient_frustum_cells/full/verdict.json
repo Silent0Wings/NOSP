@@ -18,15 +18,39 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\12_partitioner_gradient_frustum_cells\\full\\02_collect",
   "report": "04_gate1_decision/gate1_summary.md",
   "detail": "at least 1 configuration x workload must satisfy bestLevelNetGainPct >= 1: 0/24 pass; rows complete (24/24); NOTHING TO LEARN: no configuration clears 1% net gain on any level of either workload once restarts and duplicates are charged; best W_ray: C_T4_S2_uniform pooled -14.00% (best level -8.20%); W_cull: C_T2_S2_log pooled -77.16% (best level -45.06%)",
-  "finished_utc": "2026-11-05T03:58:01+00:00",
+  "finished_utc": "2026-11-05T19:44:18+00:00",
   "provenance": {
     "flow_sha256": "90ea2a32534e34fcba7c784037dbfad5f475f839e8334d8349472e7c7e2d3cfd",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7cfe868e48dbdd9c699d821c29d65597c84d8bd2",
+    "git_commit": "eaa9b7bbaca04d5674f1fda66bc32518920d89c8",
     "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
     "binaries": [
       {
         "path": "build/tests/nosp_frustum_cell_layout_tests.exe",
@@ -48,26 +72,26 @@
       {
         "name": "layout_tests",
         "status": "ran",
-        "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
-        "finished_utc": "2026-11-05T03:20:20+00:00"
+        "code_sha256": "087e2757c0e3af78d7e62d451bc7387ef1b73921365f298a0ffb62e69b82abcc",
+        "finished_utc": "2026-11-05T19:07:43+00:00"
       },
       {
         "name": "collect",
         "status": "ran",
-        "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
-        "finished_utc": "2026-11-05T03:57:57+00:00"
+        "code_sha256": "087e2757c0e3af78d7e62d451bc7387ef1b73921365f298a0ffb62e69b82abcc",
+        "finished_utc": "2026-11-05T19:44:05+00:00"
       },
       {
         "name": "tournament",
         "status": "ran",
-        "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
-        "finished_utc": "2026-11-05T03:57:59+00:00"
+        "code_sha256": "087e2757c0e3af78d7e62d451bc7387ef1b73921365f298a0ffb62e69b82abcc",
+        "finished_utc": "2026-11-05T19:44:07+00:00"
       },
       {
         "name": "gate1_decision",
         "status": "ran",
-        "code_sha256": "c666dca38ec7a3a15d5f365f87bec71a8f632671a1a908deb06ee824eac4e1ad",
-        "finished_utc": "2026-11-05T03:58:01+00:00"
+        "code_sha256": "087e2757c0e3af78d7e62d451bc7387ef1b73921365f298a0ffb62e69b82abcc",
+        "finished_utc": "2026-11-05T19:44:08+00:00"
       }
     ],
     "gate_spec": {
