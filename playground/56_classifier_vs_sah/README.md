@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. This idea gates that classifier, unchanged, against a SAH tree on directions it never trained on, and every pick is rebuilt and traced. It collects a new direction lattice, because idea 51's views are what this arm was chosen on. A best constant cell and the per-view oracle are reported beside it, since a fixed plane may clear the same test.
 
-**Current status:** No full run. Quick smoke run only: FAIL (wiring check, never a verdict).
+**Current status:** **PASS** (3/3 units, full run 2026-11-06).
 
 **Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
@@ -12,7 +12,7 @@ Status comes from `verdict.json`. Text below this card may be older; if they dis
 
 **Formal declaration**
 
-> for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1
+> for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost < 1
 
 Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 
@@ -20,10 +20,11 @@ Decided by `GateSpec`: **every** `seed`, minimum 3 unit(s).
 |---|---|
 | `ratio_vs_sah` | `< 1` |
 | `ratio_vs_sah_ci_upper` | `< 1` |
+| `ratio_vs_constant_ci_upper` | `< 1` |
 
 Baseline: SAH, traced by nosp_pred_eval on the same views and rays; best constant cell and per-view oracle reported.
 
-Note: Proposed for owner confirmation, in the plan and README before any run: for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1. Interleaved views are reported, not gated. Pre-check: None.
+Note: Confirmed by the owner on 2026-11-06, before any full run, with one criterion added so that a fixed plane cannot clear it: the upper bound of the classifier / best-constant CI must also be below 1. Interleaved views are reported, not gated. Pre-check: None.
 
 - **Folder:** [`playground/56_classifier_vs_sah/`](./)
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
