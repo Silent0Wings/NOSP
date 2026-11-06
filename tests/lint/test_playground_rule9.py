@@ -21,7 +21,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-_ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+# Under pytest, sys.argv is pytest's own command line, so only a script run reads it.
+_ARGS = [a for a in sys.argv[1:] if not a.startswith("--")] if __name__ == "__main__" else []
 REPO = Path(_ARGS[0]).resolve() if _ARGS else Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "playground" / "_shared"))
 
@@ -134,6 +135,11 @@ def main() -> int:
           f"{len(play_fail) + len(new_ids)} violation(s), {len(stale)} stale baseline row(s), "
           f"{n_warn} warning(s), {grandfathered} grandfathered")
     return 1 if (play_fail or new_ids or stale) else 0
+
+
+def test_rule9() -> None:
+    """pytest entry: the same run as the script with no arguments."""
+    assert main() == 0
 
 
 if __name__ == "__main__":
