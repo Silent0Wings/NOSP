@@ -4,9 +4,9 @@
 
 **Abstract:** Borrows labelled poses from geometrically similar meshes with no neural training. A two-level kNN picks the nearest training meshes by a descriptor, then the nearest labelled poses inside them. The winning plane is transferred in bounding-box-normalized coordinates and re-measured on the held-out mesh. It uses idea 17's protocol and thresholds, but decides per held-out mesh.
 
-**Current status:** **FAIL** (0/5 units, full run 2026-11-02).
+**Current status:** **FAIL** (0/5 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 80 views < 256
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 80 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

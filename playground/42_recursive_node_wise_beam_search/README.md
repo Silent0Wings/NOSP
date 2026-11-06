@@ -4,9 +4,9 @@
 
 **Abstract:** Replaces idea 09's greedy per-node choice with a beam search over full trees. The model proposes its top-k splits at each node, and candidate trees are built and traced so that the cheapest whole tree wins. Because that scoring traces rays, it is an offline or scene-start method and not a per-frame one. A second arm ranks trees by model score alone, showing how much of the gain survives without tracing.
 
-**Current status:** **FAIL** (0/3 units, full run 2026-11-04).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'idea 09's greedy tree from the same model' is nested in the model's choices
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'idea 09's greedy tree from the same model' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

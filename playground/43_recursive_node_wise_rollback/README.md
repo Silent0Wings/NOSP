@@ -4,9 +4,9 @@
 
 **Abstract:** Adds rollback to idea 09's trees: when a split makes the measured whole-view cost worse than keeping the parent as a leaf, the split is removed. A pre-check first counts how often that happens, since whole-tree results suggest it may be rare. An oracle arm uses measured costs as an upper bound. A second arm learns to predict rollback from inputs available at inference, so the gain can be separated from the measuring cost.
 
-**Current status:** **PASS** (3/3 units, full run 2026-11-04).
+**Current status:** **PASS** (3/3 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'the same model's tree with no rollback' is nested in the model's choices
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'the same model's tree with no rollback' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

@@ -4,9 +4,9 @@
 
 **Abstract:** Builds a reusable leave-one-mesh-out evaluation and applies it first to idea 09's recursive model, unchanged. The harness fixes the five meshes, proves that folds are disjoint, and reports one row per held-out mesh against that mesh's own heuristic. It shows whether idea 09's PASS holds on meshes the model never saw. New ideas import it as a reported row; changing existing ideas or the shared engine is left to the owner.
 
-**Current status:** **FAIL** (3/15 units, full run 2026-11-04).
+**Current status:** **FAIL** (3/15 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

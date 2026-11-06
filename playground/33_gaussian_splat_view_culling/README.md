@@ -4,9 +4,9 @@
 
 **Abstract:** A static splat scene is rendered front to back, and many splats behind solid content are processed and then never change the image. For each pose there is a depth cutoff beyond which splats do not matter, within 40 dB PSNR against the unculled render. A cheap predictor from pose to cutoff keeps those splats out of projection, tile duplication and sorting, and the deployed ONNX is what gets scored.
 
-**Current status:** **FAIL** (0/2 units, full run 2026-11-04).
+**Current status:** **FAIL** (0/2 units, full run 2026-11-06).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): order = torch.randperm(n_train, generator=gen)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): order = torch.randperm(n_train, generator=gen)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

@@ -4,9 +4,9 @@
 
 **Abstract:** Applies idea 09's recursion to the frustum cells of ideas 12 and 25, so each cell can choose its own split depth. Those ideas found that decomposition overhead outweighed per-cell choice in every configuration. A pre-check therefore first asks whether a perfect per-cell depth choice could clear that overhead. Only if it can is a model trained. An early FAIL at the pre-check is the most likely and still useful outcome.
 
-**Current status:** **FAIL** (full run 2026-11-04).
+**Current status:** **FAIL** (full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

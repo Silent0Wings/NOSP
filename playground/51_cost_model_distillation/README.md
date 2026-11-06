@@ -4,9 +4,9 @@
 
 **Abstract:** Trains a small network to predict the measured traversal cost of a view and a candidate, so candidates can be ranked without building and tracing each one. The surrogate only steers: the choice it makes is always rebuilt and traced, and its predicted numbers never reach a gate. It is compared with a direct classifier of the same size, because a surrogate is only useful if ranking costs beats predicting the winner.
 
-**Current status:** **FAIL** (2/6 units, full run 2026-11-04).
+**Current status:** **FAIL** (2/6 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

@@ -19,7 +19,7 @@ This index covers all 56 ideas. Project overview: [root README](../../README.md)
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
-- **Integrity** is `playground/_shared/integrity.py`, last checked 2026-11-04.
+- **Integrity** is `playground/_shared/integrity.py`, last checked 2026-11-06.
 - **A PASS only means that idea's own gate held.** Read the gate before citing it.
 
 Each idea's document opens with its abstract, formal declaration, status and links.
@@ -36,8 +36,8 @@ Which plane should split the root for a given view, and does a richer family of 
 | 04 | [free_oriented_split_family](../../playground/04_free_oriented_split_family/README.md) | Root planes along 21 icosphere normals. | **FAIL** | REVIEW | [folder](../../playground/04_free_oriented_split_family/) | [plan](../../.ignore/implementation/plan_fake_data_idea_04.md) |
 | 05 | [pca_split_family](../../playground/05_pca_split_family/README.md) | Root planes along the mesh's principal axes. | **FAIL** | REVIEW | [folder](../../playground/05_pca_split_family/) | [plan](../../.ignore/implementation/plan_pca_split_family.md) |
 | 06 | [multi_level_mixed_family_labels](../../playground/06_multi_level_mixed_family_labels/README.md) | Depth 1-3 label trees where each node picks across all 5 families. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/06_multi_level_mixed_family_labels/) | [plan](../../.ignore/implementation/plan_multi_level_mixed_family_labels.md) |
-| 07 | [asymmetric_split_depth](../../playground/07_asymmetric_split_depth/README.md) | Measure whether near and far sides should be refined to different depths. | **FAIL** (0/3 units) | OK | [folder](../../playground/07_asymmetric_split_depth/) | [plan](../../.ignore/implementation/plan_asymmetric_split_depth_experiment.md) |
-| 56 | [classifier_vs_sah](../../playground/56_classifier_vs_sah/README.md) | Test idea 51's plain classifier directly against SAH on unseen directions. | Not run (smoke: FAIL) | not checked | [folder](../../playground/56_classifier_vs_sah/) | [plan](../../.ignore/implementation/plan_classifier_vs_sah.md) |
+| 07 | [asymmetric_split_depth](../../playground/07_asymmetric_split_depth/README.md) | Measure whether near and far sides should be refined to different depths. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/07_asymmetric_split_depth/) | [plan](../../.ignore/implementation/plan_asymmetric_split_depth_experiment.md) |
+| 56 | [classifier_vs_sah](../../playground/56_classifier_vs_sah/README.md) | Test idea 51's plain classifier directly against SAH on unseen directions. | Not run (smoke: FAIL) | REVIEW | [folder](../../playground/56_classifier_vs_sah/) | [plan](../../.ignore/implementation/plan_classifier_vs_sah.md) |
 
 ## View-conditioned predictors
 
@@ -81,7 +81,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 
 | # | Idea and document | What it tests | Status | Integrity | Folder | Plan |
 |---|---|---|---|---|---|---|
-| 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | OK | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
+| 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |
 | 12 | [partitioner_gradient_frustum_cells](../../playground/12_partitioner_gradient_frustum_cells/README.md) | Variant C: screen tiles times view-depth slices. | **FAIL** (0/24 units) | OK | [folder](../../playground/12_partitioner_gradient_frustum_cells/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) |
 | 13 | [partitioner_gradient_algorithm_depth](../../playground/13_partitioner_gradient_algorithm_depth/README.md) | Phase 2: predict the best (algorithm, build depth) pair. Not implemented. | **FAIL** | OK | [folder](../../playground/13_partitioner_gradient_algorithm_depth/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_algorithm_depth.md) |
@@ -116,7 +116,7 @@ Cached sets of trees chosen along a known path or once at scene start, with litt
 |---|---|---|---|---|---|---|
 | 26 | [path_segment_swap_scheduler](../../playground/26_path_segment_swap_scheduler/README.md) | K = 5 cached trees along a path; a network predicts when to swap. | **FAIL** | OK | [folder](../../playground/26_path_segment_swap_scheduler/) | [plan](../../.ignore/implementation/plan_path_segment_swap_scheduler.md) |
 | 34 | [directional_scene_buckets](../../playground/34_directional_scene_buckets/README.md) | Six face trees built once at scene start, with no per-frame inference. | **FAIL** | REVIEW | [folder](../../playground/34_directional_scene_buckets/) | [plan](../../.ignore/implementation/plan_directional_scene_buckets.md) |
-| 35 | [kmeans_bucket_gate](../../playground/35_kmeans_bucket_gate/README.md) | k-means decides per bucket whether idea 34's Model D runs at all. | **INCOMPLETE** | OK | [folder](../../playground/35_kmeans_bucket_gate/) | [plan](../../.ignore/implementation/plan_kmeans_bucket_gate.md) |
+| 35 | [kmeans_bucket_gate](../../playground/35_kmeans_bucket_gate/README.md) | k-means decides per bucket whether idea 34's Model D runs at all. | **INCOMPLETE** | REVIEW | [folder](../../playground/35_kmeans_bucket_gate/) | [plan](../../.ignore/implementation/plan_kmeans_bucket_gate.md) |
 | 37 | [per_instance_view_bucket](../../playground/37_per_instance_view_bucket/README.md) | One shared bucket of 12 view-optimized trees; each instance picks by its own angle. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/37_per_instance_view_bucket/) | [plan](../../.ignore/implementation/plan_per_instance_view_bucket.md) |
 | 53 | [path_segment_swap_with_selector](../../playground/53_path_segment_swap_with_selector/README.md) | Idea 26's cached trees, with a per-view selector deciding when a swap pays off. | **FAIL** | OK | [folder](../../playground/53_path_segment_swap_with_selector/) | [plan](../../.ignore/implementation/plan_path_segment_swap_with_selector.md) |
 

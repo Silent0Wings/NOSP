@@ -4,9 +4,9 @@
 
 **Abstract:** For each scene, six trees, one per camera face, are built once at scene start. A small network, Model D, reads a (scene, face) descriptor and picks each face's build parameters: root mode, path-weight alpha and leaf size. At run time, the system only swaps which tree is active using hysteresis, so there is no inference per frame.
 
-**Current status:** **FAIL** (full run 2026-11-04).
+**Current status:** **FAIL** (full run 2026-11-06).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'E0 static SAH (BuildDefaultSAH, one tree for every face)' is nested in the model's choices
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'E0 static SAH (BuildDefaultSAH, one tree for every face)' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

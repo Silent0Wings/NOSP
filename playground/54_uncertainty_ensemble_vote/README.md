@@ -4,9 +4,9 @@
 
 **Abstract:** Runs several small copies of idea 09's recursive model, and at each node takes the majority axis and the mean offset of the agreeing members. Where members disagree, that node's split comes from an exact candidate sweep on its own triangles. Idea 24 ensembled root predictions, and this moves the vote to node level. Vote-only and vote-plus-sweep arms show how much of any gain comes from averaging and how much from the sweep.
 
-**Current status:** **FAIL** (0/3 units, full run 2026-11-04).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
