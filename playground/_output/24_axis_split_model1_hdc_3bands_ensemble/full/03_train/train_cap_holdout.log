@@ -2,7 +2,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-013929
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-195816
 [model1] epochs=189 best_epoch=159 best_val_expected_cost_ratio=1.0027914944817038
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -14,7 +14,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014126
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200005
 [model1] epochs=200 best_epoch=179 best_val_expected_cost_ratio=1.0026328404744467
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -26,7 +26,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014330
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200158
 [model1] epochs=160 best_epoch=130 best_val_expected_cost_ratio=1.0034113079893823
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -38,7 +38,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014509
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200328
 [model1] epochs=160 best_epoch=130 best_val_expected_cost_ratio=1.0030938204597024
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -50,7 +50,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014653
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200459
 [model1] epochs=161 best_epoch=131 best_val_expected_cost_ratio=1.0032352484908758
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -62,7 +62,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-014832
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200629
 [model1] epochs=163 best_epoch=133 best_val_expected_cost_ratio=1.0030992994121477
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -74,7 +74,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-015019
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200801
 [model1] epochs=104 best_epoch=74 best_val_expected_cost_ratio=1.0034471287446864
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -86,7 +86,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-015123
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200900
 [model1] epochs=90 best_epoch=60 best_val_expected_cost_ratio=1.0037865807028379
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -98,7 +98,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-015219
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200952
 [model1] epochs=173 best_epoch=143 best_val_expected_cost_ratio=1.002866595399146
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -110,7 +110,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-015408
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-201134
 [model1] epochs=117 best_epoch=87 best_val_expected_cost_ratio=1.0033524232752182
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -122,7 +122,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-015525
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-201240
 [model1] epochs=166 best_epoch=136 best_val_expected_cost_ratio=1.003187224444221
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -134,7 +134,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-015710
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-201416
 [model1] epochs=185 best_epoch=155 best_val_expected_cost_ratio=1.0030900244619332
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -146,7 +146,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-015909
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-201600
 [model1] epochs=135 best_epoch=105 best_val_expected_cost_ratio=1.003173323238597
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -158,7 +158,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-020033
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-201717
 [model1] epochs=51 best_epoch=21 best_val_expected_cost_ratio=1.0043327929926853
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -170,7 +170,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-020109
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-201745
 [model1] epochs=168 best_epoch=138 best_val_expected_cost_ratio=1.003337755390242
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)
@@ -182,7 +182,7 @@
 [model1] train: bestT mean=0.408 std=0.252 near-tie=100.0% | MAE(constant)=0.1926 MAE(soft expectation)=0.0260 | gate 0.05 beats the trivial predictor
 [model1] val: bestT mean=0.404 std=0.250 near-tie=100.0% | MAE(constant)=0.1928 MAE(soft expectation)=0.0263 | gate 0.05 beats the trivial predictor
 [model1] test: bestT mean=0.932 std=0.037 near-tie=100.0% | MAE(constant)=0.0154 MAE(soft expectation)=0.0200 | gate 0.05 is ABOVE the trivial predictor
-[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-020252
+[model1] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-201920
 [model1] epochs=144 best_epoch=114 best_val_expected_cost_ratio=1.00304890052945
 [model1] test split:
     axis accuracy : 1.0000  (gate > 0.90)

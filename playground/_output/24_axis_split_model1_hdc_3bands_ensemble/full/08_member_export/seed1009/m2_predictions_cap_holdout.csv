@@ -1,10 +1,10 @@
 # NOSP M2 Model 1 held-out predictions (tools/training/export_predictions.py)
-# generated_utc=2026-11-03T02:04:55+00:00
+# generated_utc=2026-11-05T20:21:11+00:00
 # dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds records=6000 schema=v2 crc32=0xace83dcc
 # train_dataset_sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68 eval_dataset_sha256=656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68 binding=MATCH
 # config=C:\Users\Gica\Github_Clones\NOSP-\playground\24_axis_split_model1_hdc_3bands_ensemble\configs\model1_generalizer.yaml hidden_width=128 depth=4 fourier_L=3
 # split_strategy=cap_holdout test_indices=900 cap_threshold=0.7 rule=unit_direction_y>cap
-# checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261103-015219\checkpoints\best.npz monitor_value=1.002866595399146
+# checkpoint=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\24_axis_split_model1_hdc_3bands_ensemble\full\03_train\cap_holdout\model1_cost_aware_20261105-200952\checkpoints\best.npz monitor_value=1.002866595399146
 # columns=viewId,axis,offset (HEADERLESS: no column-name row; '#' and blank lines are comments)
 # axis=argmax(axis_logits); offset=split_offset head, sigmoid in [0,1]; cpp_lookup=axis*51+round(offset*50) clamped to [0,50]
 850,1,0.933003

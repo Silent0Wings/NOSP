@@ -103,9 +103,13 @@ def main() -> int:
         before = verdict(OUT / "verdicts_before" / f"{idea}.json").get("verdict", "none")
         log(f"BEGIN {idea} (was {before}, recorded {recorded_seconds(idea) / 60:.1f} min)")
         t0 = time.perf_counter()
+        launcher = REPO / "playground" / idea / "run_all.bat"
+        # Some launchers refuse a long run without an explicit --full.
+        argv = ["cmd.exe", "/c", str(launcher), "--force"]
+        if "--full is required" in launcher.read_text(encoding="utf-8", errors="replace"):
+            argv.append("--full")
         with (OUT / f"{idea}.log").open("w", encoding="utf-8", errors="replace") as fh:
-            rc = subprocess.run(["cmd.exe", "/c", str(REPO / "playground" / idea / "run_all.bat"), "--force"], cwd=REPO, stdout=fh,
-                                stderr=subprocess.STDOUT).returncode
+            rc = subprocess.run(argv, cwd=REPO, stdout=fh, stderr=subprocess.STDOUT).returncode
         secs = time.perf_counter() - t0
         v = verdict(OUTPUT / idea / "full" / "verdict.json")
         fresh = v.get("finished_utc", "") >= dt.datetime.fromtimestamp(time.time() - secs - 5, dt.timezone.utc).isoformat()

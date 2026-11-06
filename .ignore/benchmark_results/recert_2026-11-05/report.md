@@ -1,6 +1,6 @@
 # Re-certification, 2026-11-05
 
-38 of 55 ideas finished. Verdict changed on 0.
+52 of 55 ideas finished. Verdict changed on 1.
 
 | Idea | Before | After | Exit | Minutes | Integrity |
 |---|---|---|---:|---:|---|
@@ -42,3 +42,17 @@
 | 06_multi_level_mixed_family_labels | FAIL | FAIL | 4 | 5.3 | REVIEW |
 | 22_axis_split_model1_hdc_4bands_8seeds | FAIL | FAIL | 4 | 20.0 | REVIEW |
 | 45_per_view_selection_temporal_coherence | FAIL | FAIL | 4 | 22.3 | REVIEW |
+| 29_knn_confidence_gate | FAIL | FAIL | 4 | 18.2 | OK |
+| 30_knn_active_labelling | FAIL | FAIL | 4 | 9.7 | REVIEW |
+| 36_onion_kmedoids_prototype_solver | FAIL | FAIL | 4 | 24.4 | OK |
+| 32_onion_knn_prototype_solver | FAIL | FAIL | 4 | 22.8 | OK |
+| 50_leave_one_mesh_out_protocol | FAIL | FAIL | 4 | 22.9 | REVIEW |
+| 21_axis_split_model1_hdc_3bands_8seeds | FAIL | FAIL | 4 | 22.5 | REVIEW |
+| 23_axis_split_model1_hdc_3bands_confirm | PASS | PASS | 0 | 23.9 | REVIEW |
+| 25_partitioner_gradient_frustum_cells_exact_depth | FAIL | FAIL | 4 | 36.1 | OK |
+| 12_partitioner_gradient_frustum_cells | FAIL | FAIL | 4 | 36.8 | OK |
+| 33_gaussian_splat_view_culling | FAIL | NOT WRITTEN **changed** | 1 | 0.0 | BROKEN |
+| 24_axis_split_model1_hdc_3bands_ensemble | PASS | PASS | 0 | 37.2 | REVIEW |
+| 28_knn_warm_start_split_search | FAIL | FAIL | 4 | 42.7 | OK |
+| 49_mesh_embedding_conditioning | FAIL | FAIL | 4 | 47.3 | REVIEW |
+| 34_directional_scene_buckets | FAIL | FAIL | 4 | 153.6 | REVIEW |

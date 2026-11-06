@@ -1,7 +1,7 @@
 {
   "format_version": 1,
   "tool": "nosp_knn_active_label",
-  "build_git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+  "build_git_commit": "eaa9b7bbaca04d5674f1fda66bc32518920d89c8",
   "pool_path": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6670_r64_seed1337_shells0.4-1-4.nospds",
   "pool_sha256": "5d3f964a5f314dda67bec5b026d13f30352235eefb02f441a3ca3fb02bc8c637",
   "pool_provenance_sha256": "5713b1563bc5851dbe5895c08e30b6961dfd03cc96e1cc25c149b34b7ee25779",

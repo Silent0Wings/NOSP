@@ -1,5 +1,5 @@
 {
-  "fingerprint": "1cf871393b6c5165",
+  "fingerprint": "7ea04fb5f4621151",
   "stages": {
     "datasets": {
       "outputs": {
@@ -18,10 +18,10 @@
           "ellipsoid_cluster": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\ellipsoid_cluster_v240_r64_seed1337_fixed.nospds"
         }
       },
-      "seconds": 0.0,
+      "seconds": 0.1,
       "metrics": {},
-      "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
-      "finished_utc": "2026-11-04T21:06:54+00:00",
+      "code_sha256": "bb205f1f99c39b5964ac58612a8881b5a6527760abc2eb434eb6c064ba0cdd85",
+      "finished_utc": "2026-11-05T21:04:33+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -80,7 +80,7 @@
           "ellipsoid_cluster": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\49_mesh_embedding_conditioning\\full\\02_labels\\ellipsoid_cluster\\trees.hier"
         }
       },
-      "seconds": 42.9,
+      "seconds": 39.1,
       "metrics": {
         "label_nodes_bunny": 3600.0,
         "label_nodes_elongated_diagonal": 2594.0,
@@ -88,8 +88,8 @@
         "label_nodes_curved_torus": 3332.0,
         "label_nodes_ellipsoid_cluster": 3292.0
       },
-      "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
-      "finished_utc": "2026-11-04T21:07:37+00:00",
+      "code_sha256": "bb205f1f99c39b5964ac58612a8881b5a6527760abc2eb434eb6c064ba0cdd85",
+      "finished_utc": "2026-11-05T21:05:12+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_hier_datagen.exe",
@@ -483,7 +483,7 @@
           }
         }
       },
-      "seconds": 0.1,
+      "seconds": 0.4,
       "metrics": {
         "held_out_max_abs_z_bunny": 14.1971,
         "held_out_max_abs_z_elongated_diagonal": 4.4645,
@@ -491,8 +491,8 @@
         "held_out_max_abs_z_curved_torus": 1.912,
         "held_out_max_abs_z_ellipsoid_cluster": 5.9816
       },
-      "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
-      "finished_utc": "2026-11-04T21:07:37+00:00",
+      "code_sha256": "bb205f1f99c39b5964ac58612a8881b5a6527760abc2eb434eb6c064ba0cdd85",
+      "finished_utc": "2026-11-05T21:05:12+00:00",
       "binaries": []
     },
     "train": {
@@ -805,7 +805,7 @@
           238
         ]
       },
-      "seconds": 3252.0,
+      "seconds": 2733.4,
       "metrics": {
         "axis_accuracy_held_out_mesh_no_descriptor_bunny_seed1337": 0.4369,
         "axis_accuracy_training_meshes_heldout_views_no_descriptor_bunny_seed1337": 0.56484,
@@ -868,8 +868,8 @@
         "axis_accuracy_held_out_mesh_conditioned_ellipsoid_cluster_seed42": 0.29882,
         "axis_accuracy_training_meshes_heldout_views_conditioned_ellipsoid_cluster_seed42": 0.57793
       },
-      "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
-      "finished_utc": "2026-11-04T22:01:49+00:00",
+      "code_sha256": "bb205f1f99c39b5964ac58612a8881b5a6527760abc2eb434eb6c064ba0cdd85",
+      "finished_utc": "2026-11-05T21:50:46+00:00",
       "binaries": []
     },
     "eval": {
@@ -1148,10 +1148,10 @@
           }
         ]
       },
-      "seconds": 15.0,
+      "seconds": 13.0,
       "metrics": {},
-      "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
-      "finished_utc": "2026-11-04T22:02:04+00:00",
+      "code_sha256": "bb205f1f99c39b5964ac58612a8881b5a6527760abc2eb434eb6c064ba0cdd85",
+      "finished_utc": "2026-11-05T21:50:59+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_recursive_eval.exe",
@@ -1707,14 +1707,14 @@
           }
         ]
       },
-      "seconds": 27.9,
+      "seconds": 26.3,
       "metrics": {},
-      "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
-      "finished_utc": "2026-11-04T22:02:32+00:00",
+      "code_sha256": "bb205f1f99c39b5964ac58612a8881b5a6527760abc2eb434eb6c064ba0cdd85",
+      "finished_utc": "2026-11-05T21:51:25+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "vs_sah"
         },
         {
@@ -1726,18 +1726,18 @@
     },
     "parity": {
       "outputs": {},
-      "seconds": 8.5,
+      "seconds": 8.0,
       "metrics": {
         "parity_rays": 245760.0,
         "parity_hits": 38208.0,
         "parity_mismatches": 0.0
       },
-      "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
-      "finished_utc": "2026-11-04T22:02:40+00:00",
+      "code_sha256": "bb205f1f99c39b5964ac58612a8881b5a6527760abc2eb434eb6c064ba0cdd85",
+      "finished_utc": "2026-11-05T21:51:33+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
-          "sha256": "700c1356d61fe9d2d7a2d7599f0a82c6855d7febf1e5e3a013af353b6622d3ab",
+          "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
           "stage": "parity"
         }
       ]
@@ -1854,8 +1854,8 @@
         "no_descriptor_vs_sah_ellipsoid_cluster_seed42": 1.03218,
         "conditioned_vs_sah_ellipsoid_cluster_seed42": 1.05413
       },
-      "code_sha256": "3c805d18b3e69160e2d535e191cec04b495ca7a6dd972455dc2a9d1d6b33a608",
-      "finished_utc": "2026-11-04T22:02:40+00:00",
+      "code_sha256": "bb205f1f99c39b5964ac58612a8881b5a6527760abc2eb434eb6c064ba0cdd85",
+      "finished_utc": "2026-11-05T21:51:33+00:00",
       "binaries": []
     }
   }
