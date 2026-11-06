@@ -5339,6 +5339,13 @@ if(NOSP_BUILD_PLAYGROUND_X55 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/
     add_subdirectory(playground/55_speed_quality_pareto_policy/cpp)
 endif()
 
+# Playground idea 58 (classifier wall clock): idea-local C++ under its own folder
+# (one tool, cwc_arm_timer, linking nosp_core). This is the only edit outside the folder.
+option(NOSP_BUILD_PLAYGROUND_X58 "Build playground idea 58 (classifier wall clock)" ON)
+if(NOSP_BUILD_PLAYGROUND_X58 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/58_classifier_wall_clock/cpp/CMakeLists.txt")
+    add_subdirectory(playground/58_classifier_wall_clock/cpp)
+endif()
+
 # =============================================================================
 # Additive example fragments (plan_example_step_player_framework.md,
 # plan_pipeline_stage_examples.md)
