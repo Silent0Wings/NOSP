@@ -24,7 +24,8 @@ be one file, so training moves too.
 No selection exists to leak: epochs are fixed, no validation view is read, and the constant cell, the
 pose normalization and the weights come from the training views.
 
-The gate is PROVISIONAL: it is proposed and awaits owner confirmation.
+The owner confirmed the gate on 2026-11-06, before any full run, and added the classifier / constant
+criterion so that a fixed plane cannot clear it.
 
   run_all.bat [--quick] [--dataset P] [--from STAGE | --only STAGE] [--force] [--list]
 """
@@ -70,20 +71,23 @@ REPORTED_SPLITS: Tuple[str, ...] = tuple(CFG["reported_splits"])
 SPLITS: Tuple[str, ...] = (GATE_SPLIT, *REPORTED_SPLITS)
 
 GATE = ("for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, "
-        "and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1")
+        "and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1, "
+        "and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost < 1")
 
 GATE_SPEC = GateSpec(
     quantifier="every", unit="seed",
     criteria=(Criterion("ratio_vs_sah", "<", CFG["gate_max_ratio"]),
-              Criterion("ratio_vs_sah_ci_upper", "<", CFG["gate_max_ci_upper"])),
+              Criterion("ratio_vs_sah_ci_upper", "<", CFG["gate_max_ci_upper"]),
+              Criterion("ratio_vs_constant_ci_upper", "<", CFG["gate_max_vs_constant_ci_upper"])),
     quantifier_phrase="for every seed:",
     min_units=3, model_scored=True, min_seeds_full=3,
     baseline_nested=True,  # a rejected pick is scored as the SAH tree, so SAH is among the classifier's outcomes
     baseline="SAH, traced by nosp_pred_eval on the same views and rays; best constant cell and per-view oracle reported",
     notes="pooled nosp_pred_eval pred_cost / sah_cost_rebuilt over the cap_holdout held-out views of a direction lattice "
-          "new to this idea; interleaved reported, not gated; proposed, awaiting owner confirmation")
+          "new to this idea; interleaved reported, not gated; owner confirmed 2026-11-06 with the classifier / constant "
+          "criterion added, before any full run")
 
-PROVISIONAL = "PROVISIONAL: the gate is proposed and awaits owner confirmation"
+PROVISIONAL = "Gate confirmed by the owner on 2026-11-06, before any full run"
 EXPECTED_CT, EXPECTED_CI = 1.0, 1.2  # the repository's frozen cost weights
 PARITY_TOOL = "x38_family_tree.exe"  # idea 38's all-triangles check: BruteForceIndex has no ray API
 
@@ -363,11 +367,11 @@ def _split_tables(split: str, measured: Mapping[str, Any], seeds: Sequence[Any])
 
 
 def constant_note(measured: Mapping[str, Any]) -> str:
-    """Says so when a fixed plane clears the gate's own test, which a PASS alone would hide."""
+    """Says whether a fixed plane clears the SAH criteria; the classifier / constant criterion is what rules it out."""
     point, _, upper = measured["constant_vs_sah"]
     if point < CFG["gate_max_ratio"] and upper < CFG["gate_max_ci_upper"]:
-        return ("A fixed plane clears the same test here: best constant cell / SAH is below 1 and so is its CI's upper bound. A PASS "
-                "therefore does not show the classifier learned anything. Read classifier / constant for that.")
+        return ("A fixed plane clears the same test here: best constant cell / SAH is below 1 and so is its CI's upper bound. "
+                "So the gate also requires classifier / constant below 1 at its CI's upper bound.")
     return "The best constant cell does not clear the same test here."
 
 

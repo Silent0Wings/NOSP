@@ -77,10 +77,10 @@ So a PASS says this arm is cheaper than SAH on the cap. It does not say a pose-a
 ## 4. Staged Implementation
 
 ### Stage 1: Contracts
-- **Item 1: Gate.** Fixed before any run. Proposed, for owner confirmation:
-  > for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1
+- **Item 1: Gate.** Fixed before any run. Confirmed by the owner on 2026-11-06, before any full run, with the classifier / constant criterion added:
+  > for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost < 1
 
-  `GateSpec(quantifier="every", unit="seed", min_units=3, model_scored=True, baseline_nested=True)`, criteria `ratio_vs_sah < 1` and `ratio_vs_sah_ci_upper < 1`. Nested because a rejected pick is scored as the SAH tree. The strict `<` means a classifier whose picks are all rejected fails. Pre-check: none.
+  `GateSpec(quantifier="every", unit="seed", min_units=3, model_scored=True, baseline_nested=True)`, criteria `ratio_vs_sah < 1`, `ratio_vs_sah_ci_upper < 1` and `ratio_vs_constant_ci_upper < 1`. Nested because a rejected pick is scored as the SAH tree. The strict `<` means a classifier whose picks are all rejected fails. Pre-check: none.
 - **Item 2: Imports.** Idea 51's two modules are imported and pinned by sha256 in `IDEA51_PINS`. `import_scan` does not follow another idea's folder, so `flow_sha256` does not cover them. Importing changes no hash: `check_verdict_is_legitimate` for idea 51 still says OK. Their folder goes last on `sys.path`, because it holds a `run_flow.py` of its own.
 - **Item 3: Rule 9 and the bootstrap.** The lint allows random draws only in functions named `train*` or `split*`. Resamples are drawn in `split_bootstrap_draws`, which returns direction positions and never a cost.
 

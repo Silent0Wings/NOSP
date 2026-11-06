@@ -46,11 +46,11 @@ Idea 51's plain classifier reached 0.989-0.990 x SAH on interleaved views and 0.
 
 ## Gate (declared before any run; rule 4)
 
-Proposed, for owner confirmation. Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
+Confirmed by the owner on 2026-11-06, before any full run, with the third criterion added (option (a) in `.ignore/owner_decisions.md`). Declared here, in the plan, and as `GATE` and `GATE_SPEC` in `scripts/run_flow.py`:
 
-> for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1
+> for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1, and the upper bound of the same CI on pooled classifier cost / pooled best-constant cost < 1
 
-- **GateSpec:** every seed, min 3 units, `ratio_vs_sah < 1` and `ratio_vs_sah_ci_upper < 1`.
+- **GateSpec:** every seed, min 3 units, `ratio_vs_sah < 1`, `ratio_vs_sah_ci_upper < 1` and `ratio_vs_constant_ci_upper < 1`.
 - **Held-out unseen directions:** `cap_holdout`, directions above y = 0.7. None is in training at any shell, and `prepare` refuses the run otherwise.
 - **CI:** percentile, 10000 resamples, paired across arms. A direction is resampled whole, because its six shells are not independent views.
 - **Interleaved views are reported, not gated.**
@@ -60,7 +60,7 @@ The spec marks its baseline as nested, because a rejected pick is scored as the 
 
 ## Read this first
 
-- **This gate can be cleared without learning anything.** On idea 51's recorded cap views the best constant cell is 0.99963 x SAH, CI upper bound 0.99988. So the report prints classifier / constant next to the gated ratio, and says so when a fixed plane clears the test. The plan proposes a stricter gate for the owner to take or leave.
+- **The SAH criteria alone can be cleared without learning anything.** On idea 51's recorded cap views the best constant cell is 0.99963 x SAH, CI upper bound 0.99988. So the gate also requires classifier / constant below 1 at its CI's upper bound, and the report says so when a fixed plane clears the SAH criteria.
 - **The gate views are new, on purpose.** Idea 51's cap views are what this arm was chosen on, and re-running them would replay a known number. `--seed` does not help: cached datasets that differ only in it have identical costs. So this flow collects 1080 directions per shell instead of 1000, a count chosen from pose geometry with no cost read. Its cap directions are at least 1.27 degrees from any of idea 51's (median 2.99, lattice spacing about 6.3). They are new directions in the same region of the same mesh, not an independent test.
 - **Interleaved views are unseen directions too.** At N = 1000, none of the 100 held-out directions is in training. The two splits differ in that the cap extrapolates and interleaved interpolates.
 - **The pooled ratio is mostly the near shells.** On idea 51's cap views, shells 0.4 and 0.6 hold 81 % of the pooled SAH cost.

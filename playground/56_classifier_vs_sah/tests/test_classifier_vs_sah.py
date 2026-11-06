@@ -287,7 +287,7 @@ SEEDS = [1, 2, 3]
 def test_every_seed_below_sah_passes(tmp_path):
     decision, ctx = _decide(tmp_path, SEEDS, _arms(SEEDS, lambda s: [9.9, 9.9, 9.8, 9.9]))
     assert decision["verdict"] == "PASS" and decision["passed"] == 3 and decision["total"] == 3
-    assert "PROVISIONAL" in decision["detail"]
+    assert "confirmed by the owner" in decision["detail"]
     assert ctx.metrics[f"classifier_vs_sah_{F.GATE_SPLIT}_seed1"] == pytest.approx(0.9875)
 
 
@@ -329,7 +329,8 @@ def test_the_gate_reads_the_cap():
 
 
 def test_a_missing_seed_cannot_pass():
-    assert F.GATE_SPEC.evaluate([{"unit": "1", "ratio_vs_sah": 0.9, "ratio_vs_sah_ci_upper": 0.95}]).verdict == "FAIL"
+    row = {"unit": "1", "ratio_vs_sah": 0.9, "ratio_vs_sah_ci_upper": 0.95, "ratio_vs_constant_ci_upper": 0.97}
+    assert F.GATE_SPEC.evaluate([row]).verdict == "FAIL"
 
 
 def test_a_fixed_plane_clearing_the_gate_is_said_out_loud(tmp_path):
@@ -337,6 +338,14 @@ def test_a_fixed_plane_clearing_the_gate_is_said_out_loud(tmp_path):
     decision, _ = _decide(tmp_path, SEEDS, arms)
     assert decision["verdict"] == "PASS" and "A fixed plane clears the same test" in decision["detail"]
     assert "A fixed plane clears the same test" in (tmp_path / "gate_summary.md").read_text(encoding="utf-8")
+
+
+def test_beating_sah_but_not_the_constant_fails(tmp_path):
+    """The owner's criterion: a classifier no better than a fixed plane fails, even below SAH."""
+    decision, ctx = _decide(tmp_path, SEEDS, _arms(SEEDS, lambda s: [9.9] * 4, constant=9.9))
+    assert ctx.metrics[f"classifier_vs_sah_ci_upper_{F.GATE_SPLIT}_seed1"] < 1.0
+    assert ctx.metrics[f"classifier_vs_constant_ci_upper_{F.GATE_SPLIT}_seed1"] >= 1.0
+    assert decision["verdict"] == "FAIL" and decision["passed"] == 0
 
 
 def test_a_constant_above_sah_is_stated_as_such(tmp_path):
@@ -359,7 +368,8 @@ def test_gate_and_spec_agree():
 
 
 def test_thresholds_are_the_baseline_itself():
-    assert {(c.metric, c.op, c.threshold) for c in F.GATE_SPEC.criteria} == {("ratio_vs_sah", "<", 1.0), ("ratio_vs_sah_ci_upper", "<", 1.0)}
+    assert {(c.metric, c.op, c.threshold) for c in F.GATE_SPEC.criteria} == {
+        ("ratio_vs_sah", "<", 1.0), ("ratio_vs_sah_ci_upper", "<", 1.0), ("ratio_vs_constant_ci_upper", "<", 1.0)}
     assert F.CFG["ci_level"] == 0.95
 
 
