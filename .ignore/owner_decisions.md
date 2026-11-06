@@ -4,6 +4,8 @@ Answers from the MCQ rounds. The tracker carries each one on its entry.
 
 ## Next forced rebuild queue
 
+**Done 2026-11-06:** every item below was applied in one batch and re-certified. See "Goal complete" at the end.
+
 Decided changes that edit nosp_core or relink recorded binaries. Do them together, in the next batch that must rebuild anyway, then re-run what goes stale.
 
 - `option-a-later`: hardware provenance (round 1).
@@ -301,3 +303,21 @@ Results recorded as they came. No threshold changed.
 - **Idea 09 (120 epochs):** PASS 3/3, model / heuristic 0.9322-0.9367.
 - **Model 1 cost gate:** FAIL, 0 of 6 configs. Regret +0.00608 to +0.00858, so Model 1 stays frozen. `.ignore/benchmark_results/model1_cost_gate/report.md`.
 - **Induced-load test:** not green, 14, 14 and 12 failures of 392. The accepted `RUN_SERIAL` fix does not stop `playground_integrity_selftest` timing out under saturation. `.ignore/benchmark_results/ctest_load/run_2026-11-05/`.
+
+## Goal complete (2026-11-06)
+
+1. **CI green:** run 42014348398 on `aab4e68f`, 320 of 320 tests, GCC 16.2 on MSYS2. The fixes were Python 3.9 on CI, a test that tripped GCC 16's `-Warray-bounds`, building with `-k 0`, and a viewer test that assumed a fast runner. The code batch below is uncommitted, so it hasn't had its own CI run.
+2. **Idea 09:** PASS 3/3, model / heuristic 0.9322-0.9367.
+3. **Backlog runs:** results in `.ignore/benchmark_results/batch_2026-11-05_summary.md`.
+   - Model 1 cost gate: FAIL.
+   - Induced-load test: not green, timeouts under saturation.
+   - Full-size pipeline: all 10 stages run.
+   - Ablation arms: axis-aligned wins.
+   - Transfer regret and framing: choices don't transfer between shells.
+   - Sub-frame refit: PASS, p99 6.7 us.
+   - Bucket table: beats SAH with no inference. This is a lead, not a verdict.
+4. **Built:**
+   - Idea 56, classifier against SAH. Not run; its gate needs the owner.
+   - Timing tool `nosp_cost_basis_audit`.
+   - `oriented-bsp-builder` Stage 2. Stays open: leaf parity is exact only when every node count is even or every frame is a positive axis.
+5. **Forced-rebuild batch:** every queued item applied, `build/` rebuilt with MSVC (0 warnings), and all 55 ideas re-run. No verdict changed: 48 FAIL, 6 PASS, 1 INCOMPLETE. Integrity exit 0, 19.4 hours of runs. Report: `.ignore/benchmark_results/recert_2026-11-05/report.md`.
