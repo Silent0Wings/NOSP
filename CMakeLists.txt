@@ -2686,13 +2686,15 @@ if(NOSP_HAVE_ONNXRUNTIME)
     target_link_libraries(nosp_retrain_e2e PRIVATE raylib onnxruntime)
     target_compile_definitions(nosp_retrain_e2e PRIVATE NOSP_ENABLE_ONNXRUNTIME=1)
     if(NOSP_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe")
-        # The Done-when as a test: ~65 s measured (base dataset + 2 trainings).
+        # The Done-when as a test: ~65 s measured (base dataset + 2 trainings), 54 s on MSVC
+        # 2026-11-06. The GCC CI runner at -j4 took 548 s on 2026-11-05 and passed 600 s on
+        # 2026-11-06, so the timeout leaves that runner room; a local hang still ends it.
         add_test(NAME retrain_e2e
             COMMAND "${CMAKE_COMMAND}" "-DPY=${CMAKE_CURRENT_SOURCE_DIR}/tools/training/.venv/Scripts/python.exe"
                     "-DE2E=$<TARGET_FILE:nosp_retrain_e2e>" "-DDATAGEN=$<TARGET_FILE:nosp_datagen>"
                     "-DREPO=${CMAKE_CURRENT_SOURCE_DIR}" "-DOUT=${CMAKE_BINARY_DIR}/retrain_e2e"
                     -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/neural/retrain_e2e.cmake")
-        set_tests_properties(retrain_e2e PROPERTIES TIMEOUT 600 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        set_tests_properties(retrain_e2e PROPERTIES TIMEOUT 1800 WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     endif()
 endif()
 
