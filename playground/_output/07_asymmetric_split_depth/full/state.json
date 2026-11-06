@@ -1,5 +1,5 @@
 {
-  "fingerprint": "537896453f6dcdd6",
+  "fingerprint": "c6dd84129d0b15d4",
   "stages": {
     "sweep": {
       "outputs": {
@@ -10,7 +10,7 @@
             "bestGainPct": 0.685449,
             "passingShells": 0,
             "totalShells": 6,
-            "buildTimeIncreasePct": -6.678759,
+            "buildTimeIncreasePct": 0.651708,
             "bestShell": 0,
             "bestNear": 2,
             "bestFar": 0
@@ -20,7 +20,7 @@
             "bestGainPct": 0.891783,
             "passingShells": 0,
             "totalShells": 6,
-            "buildTimeIncreasePct": 0.694516,
+            "buildTimeIncreasePct": 1.419652,
             "bestShell": 0,
             "bestNear": 3,
             "bestFar": 0
@@ -30,21 +30,21 @@
             "bestGainPct": 0.146053,
             "passingShells": 0,
             "totalShells": 6,
-            "buildTimeIncreasePct": 0.399926,
+            "buildTimeIncreasePct": 0.901919,
             "bestShell": 3,
             "bestNear": 2,
             "bestFar": 0
           }
         }
       },
-      "seconds": 23939.8,
+      "seconds": 25288.8,
       "metrics": {},
-      "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
-      "finished_utc": "2026-11-04T14:42:27+00:00",
+      "code_sha256": "3c3f58db55eff35924e303758d8c1fcb6057dbfa9619eefc31343b671c091ad2",
+      "finished_utc": "2026-11-06T11:15:12+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_depth_budget_sweep.exe",
-          "sha256": "4fa0bf5e0c6c03d6c39ffe772fe18df7cce8925aabab830ae0bef94bcfd79f76",
+          "sha256": "54b18443c97151f69f65dc22bb1dfe9840ae43168238c2cdf75bafd569264dc8",
           "stage": "sweep"
         }
       ]
@@ -68,8 +68,8 @@
         "gain_pct_high_depth_complexity": 0.146,
         "passing_shells_high_depth_complexity": 0
       },
-      "code_sha256": "0c220f2d4e04ebb78eec6695e21134227eb31c5b9e1747ed2a28c07410f7ded8",
-      "finished_utc": "2026-11-04T14:42:27+00:00",
+      "code_sha256": "3c3f58db55eff35924e303758d8c1fcb6057dbfa9619eefc31343b671c091ad2",
+      "finished_utc": "2026-11-06T11:15:12+00:00",
       "binaries": []
     }
   }

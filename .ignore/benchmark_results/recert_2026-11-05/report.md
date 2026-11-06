@@ -1,6 +1,6 @@
 # Re-certification, 2026-11-05
 
-53 of 55 ideas finished. Verdict changed on 0.
+55 of 55 ideas finished. Verdict changed on 0.
 
 | Idea | Before | After | Exit | Minutes | Integrity |
 |---|---|---|---:|---:|---|
@@ -57,3 +57,5 @@
 | 34_directional_scene_buckets | FAIL | FAIL | 4 | 153.6 | REVIEW |
 | 33_gaussian_splat_view_culling | FAIL | FAIL | 4 | 38.3 | REVIEW |
 | 35_kmeans_bucket_gate | INCOMPLETE | INCOMPLETE | 3 | 1.0 | REVIEW |
+| 07_asymmetric_split_depth | FAIL | FAIL | 4 | 422.5 | REVIEW |
+| 53_path_segment_swap_with_selector | FAIL | FAIL | 4 | 1.0 | OK |
