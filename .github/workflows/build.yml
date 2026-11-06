@@ -110,7 +110,8 @@ jobs:
         shell: pwsh
         run: |
           $lines = @()
-          $junit = Join-Path $env:GITHUB_WORKSPACE 'ctest-headless.xml'
+          # ctest writes a relative --output-junit path inside --test-dir.
+          $junit = Join-Path $env:GITHUB_WORKSPACE 'build/ctest-headless.xml'
           if (Test-Path $junit) {
             [xml]$report = Get-Content $junit -Raw
             $cases = @($report.SelectNodes('//testcase'))
@@ -129,7 +130,7 @@ jobs:
         with:
           name: ctest-headless-${{ github.run_id }}
           path: |
-            ctest-headless.xml
+            build/ctest-headless.xml
             build/Testing/Temporary/LastTest.log
           if-no-files-found: warn
           retention-days: 14
