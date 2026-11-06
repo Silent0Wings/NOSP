@@ -4,18 +4,17 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 56 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 57 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 6 |
-| FAIL | 48 |
+| PASS | 7 |
+| FAIL | 49 |
 | INCOMPLETE | 1 |
-| NOT RUN | 1 |
 
-**0 of the 55 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 57 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -37,7 +36,7 @@ Which plane should split the root for a given view, and does a richer family of 
 | 05 | [pca_split_family](../../playground/05_pca_split_family/README.md) | Root planes along the mesh's principal axes. | **FAIL** | REVIEW | [folder](../../playground/05_pca_split_family/) | [plan](../../.ignore/implementation/plan_pca_split_family.md) |
 | 06 | [multi_level_mixed_family_labels](../../playground/06_multi_level_mixed_family_labels/README.md) | Depth 1-3 label trees where each node picks across all 5 families. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/06_multi_level_mixed_family_labels/) | [plan](../../.ignore/implementation/plan_multi_level_mixed_family_labels.md) |
 | 07 | [asymmetric_split_depth](../../playground/07_asymmetric_split_depth/README.md) | Measure whether near and far sides should be refined to different depths. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/07_asymmetric_split_depth/) | [plan](../../.ignore/implementation/plan_asymmetric_split_depth_experiment.md) |
-| 56 | [classifier_vs_sah](../../playground/56_classifier_vs_sah/README.md) | Test idea 51's plain classifier directly against SAH on unseen directions. | Not run (smoke: FAIL) | REVIEW | [folder](../../playground/56_classifier_vs_sah/) | [plan](../../.ignore/implementation/plan_classifier_vs_sah.md) |
+| 56 | [classifier_vs_sah](../../playground/56_classifier_vs_sah/README.md) | Test idea 51's plain classifier directly against SAH on unseen directions. | **PASS** (3/3 units) | REVIEW | [folder](../../playground/56_classifier_vs_sah/) | [plan](../../.ignore/implementation/plan_classifier_vs_sah.md) |
 
 ## View-conditioned predictors
 
@@ -119,6 +118,7 @@ Cached sets of trees chosen along a known path or once at scene start, with litt
 | 35 | [kmeans_bucket_gate](../../playground/35_kmeans_bucket_gate/README.md) | k-means decides per bucket whether idea 34's Model D runs at all. | **INCOMPLETE** | REVIEW | [folder](../../playground/35_kmeans_bucket_gate/) | [plan](../../.ignore/implementation/plan_kmeans_bucket_gate.md) |
 | 37 | [per_instance_view_bucket](../../playground/37_per_instance_view_bucket/README.md) | One shared bucket of 12 view-optimized trees; each instance picks by its own angle. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/37_per_instance_view_bucket/) | [plan](../../.ignore/implementation/plan_per_instance_view_bucket.md) |
 | 53 | [path_segment_swap_with_selector](../../playground/53_path_segment_swap_with_selector/README.md) | Idea 26's cached trees, with a per-view selector deciding when a swap pays off. | **FAIL** | OK | [folder](../../playground/53_path_segment_swap_with_selector/) | [plan](../../.ignore/implementation/plan_path_segment_swap_with_selector.md) |
+| 57 | [bucket_table_vs_sah](../../playground/57_bucket_table_vs_sah/README.md) | The bunny bucket-table lead, rerun untuned on three meshes it never saw and gated against SAH and the best single tree. | **FAIL** (2/3 units) | not checked | [folder](../../playground/57_bucket_table_vs_sah/) | [plan](../../.ignore/implementation/plan_bucket_table_vs_sah.md) |
 
 ## Occlusion and culling
 

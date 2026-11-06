@@ -427,6 +427,14 @@
       "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every regime x seed: pooled trace + swap cost of the selector schedule / pooled trace + swap cost of Model 5 on the held-out runs <= 0.99. Pre-check: Idea 26's Gate 1 must pass on the headline path."
     },
     {
+      "id": "57_bucket_table_vs_sah", "family": "path",
+      "one_line": "The bunny bucket-table lead, rerun untuned on three meshes it never saw and gated against SAH and the best single tree.",
+      "abstract": "The bucket-table lead caches a few axis-plane trees and switches between them by camera direction, with no inference and no rebuild. On the bunny's six replay paths it beat SAH, but it ran on one mesh, with no CI and no gate. This idea runs the same recipe, untuned, on dragon_res4, dragon_res3 and Suzanne: the lead's dataset settings, bucket selection and replay. Every frame's live tree is traced against SAH on the same rays. The best single candidate tree is replayed as a one-entry table, so the gate can tell switching apart from one good plane. The bunny is run and reported only.",
+      "plans": ["plan_bucket_table_vs_sah.md"],
+      "backlog": ["bucket-table-vs-sah-idea", "cached-partition-buckets"],
+      "gate_note": "Declared by the owner on 2026-11-06 (owner_decisions.md, 'Goal 2 decisions'), before any code or run. The CI is a percentile block bootstrap: 30-frame blocks resampled within each replay path, paired across the bucket table, SAH and the single tree. Bunny reported, not gated. Pre-check: none; the flow refuses to run unless the lead's settings are reproduced."
+    },
+    {
       "id": "27_svm_curved_occlusion_split", "family": "culling",
       "one_line": "A curved visibility surface instead of a planar near/far cut.",
       "abstract": "A plane cannot follow a concave visibility boundary, such as the bunny's ears and body interleaving in depth. This idea replaces a planar near/far cut with a curved surface: one conditional kernel SVM, built from random Fourier features plus a linear depth term. For a camera position, units on one side of the surface are drawn and the rest are skipped.",
