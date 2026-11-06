@@ -40,9 +40,18 @@ def recorded_seconds(idea: str) -> float:
 
 
 def on_battery() -> bool:
-    cmd = "(Get-CimInstance Win32_Battery).BatteryStatus"
-    out = subprocess.run(["powershell.exe", "-NoProfile", "-Command", cmd], capture_output=True, text=True).stdout.strip()
-    return out == "1"
+    """Ask Windows directly: a WMI query (Get-CimInstance) once hung this runner for hours."""
+    import ctypes
+
+    class PowerStatus(ctypes.Structure):
+        _fields_ = [("ACLineStatus", ctypes.c_ubyte), ("BatteryFlag", ctypes.c_ubyte),
+                    ("BatteryLifePercent", ctypes.c_ubyte), ("SystemStatusFlag", ctypes.c_ubyte),
+                    ("BatteryLifeTime", ctypes.c_ulong), ("BatteryFullLifeTime", ctypes.c_ulong)]
+
+    status = PowerStatus()
+    if not ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(status)):
+        return False
+    return status.ACLineStatus == 0
 
 
 def verdict(path: Path) -> dict:
