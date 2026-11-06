@@ -4,9 +4,9 @@
 
 **Abstract:** Idea 20's 4-band setting re-run with 8 seeds, for the same reason as idea 21: with 3 seeds the spread between seeds was as large as the effect of the band count. The stages and bands are unchanged, and the both-splits gate must hold on every one of the 8 seeds. Together, ideas 21 and 22 compare the two band counts on equal terms.
 
-**Current status:** **FAIL** (5/8 units, full run 2026-11-03).
+**Current status:** **FAIL** (5/8 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

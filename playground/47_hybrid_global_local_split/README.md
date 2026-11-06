@@ -4,9 +4,9 @@
 
 **Abstract:** Tests whether a fixed split works at the root while view-dependent splits are only needed lower down. One root axis split is chosen on training views and used for all views, and idea 09-style prediction fills in below it. Compared with idea 09, this removes the root from per-frame inference. A pass needs the hybrid to cost no more than idea 09, which would show the root does not need to depend on the view.
 
-**Current status:** **PASS** (3/3 units, full run 2026-11-04).
+**Current status:** **PASS** (3/3 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

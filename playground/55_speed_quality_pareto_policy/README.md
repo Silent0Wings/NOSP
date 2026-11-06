@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (0/3 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

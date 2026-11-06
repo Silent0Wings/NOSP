@@ -4,9 +4,9 @@
 
 **Abstract:** The baseline learned partitioner. From a camera pose, Model 1 predicts one root split plane: which world axis and where along it. SAH builds everything below that plane, and the predicted tree is rebuilt and traced to measure its real cost against the per-view oracle. Later ideas in this repository reuse its stages and its M2 gate.
 
-**Current status:** **FAIL** (0/6 units, full run 2026-11-02).
+**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

@@ -4,9 +4,9 @@
 
 **Abstract:** Idea 34 runs Model D for all six face buckets at scene start. This idea asks whether k-means on each bucket's own descriptor can decide, before the model is consulted, whether the model is needed. Each bucket then reuses the static tree, builds from its cluster's stored parameters, or runs Model D. Its flow needs idea 34's full outputs before it can reach a result.
 
-**Current status:** **INCOMPLETE** (full run 2026-11-04).
+**Current status:** **INCOMPLETE** (full run 2026-11-06).
 
-**Integrity check (2026-11-04):** OK
+**Integrity check (2026-11-06):** REVIEW: stage-dirs-match-flow: 1 stage folder(s) match no stage of the current flow (quick/reports); stale output of an older flow, delete by hand
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

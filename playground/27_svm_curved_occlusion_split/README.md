@@ -4,9 +4,9 @@
 
 **Abstract:** A plane cannot follow a concave visibility boundary, such as the bunny's ears and body interleaving in depth. This idea replaces a planar near/far cut with a curved surface: one conditional kernel SVM, built from random Fourier features plus a linear depth term. For a camera position, units on one side of the surface are drawn and the rest are skipped.
 
-**Current status:** **FAIL** (full run 2026-11-04).
+**Current status:** **FAIL** (full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'planar depth oracle (exact max-S depth cut at the same budget, same views)' is nested in the model's choices
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'planar depth oracle (exact max-S depth cut at the same budget, same views)' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

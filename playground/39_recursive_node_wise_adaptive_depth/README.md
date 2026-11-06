@@ -4,9 +4,9 @@
 
 **Abstract:** Adds a learned stop criterion to idea 09's recursive predictor. Each node predicts whether to split further or stop, given its remaining node budget, so depth can differ across the tree and across views. The comparison holds total node count equal to fixed-depth idea 09, and whole trees are traced on held-out views. It covers what idea 07 set out to probe, through a predictor instead of a sweep.
 
-**Current status:** **FAIL** (full run 2026-11-04).
+**Current status:** **FAIL** (full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

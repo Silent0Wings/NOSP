@@ -4,9 +4,9 @@
 
 **Abstract:** Asks whether choosing a split family per view pays off below the root. Greedy label trees of depth 1 to 3 let each node pick the cheapest split across all 5 families: axis, view depth, camera frame, free oriented and PCA. Whole trees are built and traced, then a multi-level predictor is trained and scored against the label tree's cost.
 
-**Current status:** **FAIL** (0/6 units, full run 2026-11-02).
+**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

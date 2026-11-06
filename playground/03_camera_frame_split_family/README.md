@@ -4,9 +4,9 @@
 
 **Abstract:** Tests a family of root planes aligned to the camera frame instead of the world: 3 camera axes at 25 offsets each. A headroom audit measures whether this family can beat SAH at all before any training. If it can, a predictor is trained from pose to (sub-family, offset) and its own predicted planes are rebuilt and traced.
 
-**Current status:** **FAIL** (full run 2026-11-02).
+**Current status:** **FAIL** (full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

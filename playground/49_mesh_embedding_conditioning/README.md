@@ -4,9 +4,9 @@
 
 **Abstract:** Conditions idea 09's recursive node model on a small mesh descriptor and tests it on meshes it never saw. Idea 17 already tried descriptor conditioning on a root predictor and failed, so this idea asks a narrower question: does it help a model that already sees each node's local geometry? It is scored by comparing against the same model with no descriptor, under idea 50's leave-one-mesh-out protocol.
 
-**Current status:** **FAIL** (0/5 units, full run 2026-11-04).
+**Current status:** **FAIL** (0/5 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

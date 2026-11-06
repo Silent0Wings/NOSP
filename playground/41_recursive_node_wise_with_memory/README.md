@@ -4,9 +4,9 @@
 
 **Abstract:** Tests whether explicit memory helps idea 09's recursive model correct upstream mistakes. Each node already inherits a hidden state; this idea adds its parent's chosen axis and offset plus a residual computed from the geometry the split actually produced, such as triangle imbalance and a surface-area estimate. Arms add one input at a time, and each is scored on whole trees at depth 3 on held-out views.
 
-**Current status:** **FAIL** (full run 2026-11-04).
+**Current status:** **FAIL** (full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

@@ -4,9 +4,9 @@
 
 **Abstract:** Idea 18 with one change: the pose's Fourier encoding uses 3 bands instead of 6. Idea 18 learned interleaved views but not unseen view regions, and high-frequency bands are a common cause of that kind of extrapolation failure. The gate requires both results on every seed, so a variant cannot improve cap holdout by giving up the interleaved pass.
 
-**Current status:** **FAIL** (2/3 units, full run 2026-11-03).
+**Current status:** **FAIL** (2/3 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

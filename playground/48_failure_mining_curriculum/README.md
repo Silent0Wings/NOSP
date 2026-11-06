@@ -4,9 +4,9 @@
 
 **Abstract:** Trains idea 09's recursive model with extra weight on the training views it handles worst. Hard views are found by out-of-fold evaluation inside the training set, so no held-out view influences training. Weights are capped so a few extreme views cannot dominate. Results are read both pooled and on the worst decile of views, because hard-example mining can help the tail while hurting the average.
 
-**Current status:** **FAIL** (0/3 units, full run 2026-11-04).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: 240 views < 256
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

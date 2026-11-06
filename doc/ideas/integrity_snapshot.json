@@ -1,5 +1,5 @@
 {
- "checked": "2026-11-04",
+ "checked": "2026-11-06",
  "ideas": {
   "01_axis_split_model1": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "02_view_depth_shift": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
@@ -7,10 +7,10 @@
   "04_free_oriented_split_family": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "05_pca_split_family": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "06_multi_level_mixed_family_labels": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
-  "07_asymmetric_split_depth": "OK",
+  "07_asymmetric_split_depth": "REVIEW: stage-dirs-match-flow: 10 stage folder(s) match no stage of the current flow (full/02_audit, full/03_reaudit, full/04_train, full/05_eval, full/06_summary, quick/02_audit, quick/03_reaudit, quick/04_train, quick/05_eval, quick/06_summary); stale output of an older flow, delete by hand",
   "08_depth_and_plane_predictor": "OK",
   "09_recursive_node_wise_predictor": "REVIEW: verdict-is-not-trivial: 240 views < 256",
-  "10_partitioner_gradient_whole_view": "OK",
+  "10_partitioner_gradient_whole_view": "REVIEW: stage-dirs-match-flow: 3 stage folder(s) match no stage of the current flow (quick/99_selftest_gain, quick/99_selftest_nothing, quick/99_selftest_partial); stale output of an older flow, delete by hand",
   "11_partitioner_gradient_mesh_chunks": "OK",
   "12_partitioner_gradient_frustum_cells": "OK",
   "13_partitioner_gradient_algorithm_depth": "OK",
@@ -35,7 +35,7 @@
   "32_onion_knn_prototype_solver": "OK",
   "33_gaussian_splat_view_culling": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): order = torch.randperm(n_train, generator=gen)",
   "34_directional_scene_buckets": "REVIEW: verdict-is-not-trivial: baseline 'E0 static SAH (BuildDefaultSAH, one tree for every face)' is nested in the model's choices",
-  "35_kmeans_bucket_gate": "OK",
+  "35_kmeans_bucket_gate": "REVIEW: stage-dirs-match-flow: 1 stage folder(s) match no stage of the current flow (quick/reports); stale output of an older flow, delete by hand",
   "36_onion_kmedoids_prototype_solver": "OK",
   "37_per_instance_view_bucket": "REVIEW: verdict-is-not-trivial: baseline 'E0 static SAH (BuildDefaultSAH, one tree shared by all instances)' is nested in the model's choices",
   "38_recursive_node_wise_with_view_selection": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
@@ -55,6 +55,7 @@
   "52_frustum_cell_node_wise": "REVIEW: verdict-is-not-trivial: 240 views < 256",
   "53_path_segment_swap_with_selector": "OK",
   "54_uncertainty_ensemble_vote": "REVIEW: verdict-is-not-trivial: 240 views < 256",
-  "55_speed_quality_pareto_policy": "REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices"
+  "55_speed_quality_pareto_policy": "REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices",
+  "56_classifier_vs_sah": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)"
  }
 }

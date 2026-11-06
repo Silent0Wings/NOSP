@@ -4,9 +4,9 @@
 
 **Abstract:** One camera renders many instances of the same mesh, and each instance is seen from a different angle in its own local frame. One immutable bucket per mesh holds 12 trees, each optimized for one face normal of a regular dodecahedron used as a viewpoint. Instances hold only a transform, a bucket reference and one active-variant byte, and each frame they pick a tree from their local view direction with hysteresis, so several trees are in use within one frame. There is no network and no inference.
 
-**Current status:** **FAIL** (0/6 units, full run 2026-11-04).
+**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: verdict-is-not-trivial: baseline 'E0 static SAH (BuildDefaultSAH, one tree shared by all instances)' is nested in the model's choices
+**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'E0 static SAH (BuildDefaultSAH, one tree shared by all instances)' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

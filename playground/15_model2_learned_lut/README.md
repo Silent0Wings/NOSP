@@ -4,9 +4,9 @@
 
 **Abstract:** Model 2 acts as a high-capacity lookup table for discrete camera trajectories, in contrast to Model 1's generalization. It is trained to memorize a recorded trajectory, within strict size and latency budgets. A measured probe then checks behaviour on poses off the trajectory, which is where a memorizing model can fail.
 
-**Current status:** **FAIL** (0/1 units, full run 2026-11-02).
+**Current status:** **FAIL** (0/1 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 4 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 4 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

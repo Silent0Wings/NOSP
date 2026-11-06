@@ -4,9 +4,9 @@
 
 **Abstract:** The split plane always faces the camera, so its normal is the view direction and the model predicts a single number: how far the plane sits from the camera. A headroom audit first checks whether the best camera-to-far station beats SAH at all. Only then is a depth-shift model trained and compared with SAH and the best constant shift on held-out views.
 
-**Current status:** **FAIL** (full run 2026-11-02).
+**Current status:** **FAIL** (full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

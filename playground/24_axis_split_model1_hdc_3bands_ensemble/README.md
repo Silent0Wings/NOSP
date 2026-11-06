@@ -4,9 +4,9 @@
 
 **Abstract:** Four ensembles of 4 models each, trained on 16 fresh seeds with the 3-band configuration. The axis is the argmax of the mean softmax over members, and the offset is the mean of their offsets. Only initialization differs between the seeds, so averaging members targets the remaining seed-to-seed failures directly. Idea 21's criteria apply to each ensemble.
 
-**Current status:** **PASS** (4/4 units, full run 2026-11-03).
+**Current status:** **PASS** (4/4 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
+**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

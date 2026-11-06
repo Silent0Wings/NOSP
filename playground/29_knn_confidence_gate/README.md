@@ -4,9 +4,9 @@
 
 **Abstract:** Uses kNN as a validity signal and not as the planner. Three cheap signals from neighbours' measured cost vectors (distance, vote margin and agreement) decide whether a proposed split plane can be accepted or must be re-inferred. Thresholds are calibrated on a separate fold, and held-out poses are re-measured live on the real mesh. It must beat a distance-only gate tuned to the same precision.
 
-**Current status:** **FAIL** (0/6 units, full run 2026-11-03).
+**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
 
-**Integrity check (2026-11-04):** OK
+**Integrity check (2026-11-06):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
