@@ -10,28 +10,31 @@
   "dataset": null,
   "report": null,
   "detail": "no model to gate: idea 34 ended at Gate 0 (NOTHING TO LEARN), so no ONNX model exists in C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\34_directional_scene_buckets\\full. This is not a FAIL of idea 35.",
-  "finished_utc": "2026-11-04T15:13:53+00:00",
+  "finished_utc": "2026-11-06T04:13:40+00:00",
   "provenance": {
     "flow_sha256": "4a2f4902d4f541a087108a87693c8952e21260b6fdc99614d771db980db7ddc5",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "7200994fb975da6ccc89d117a58c13e82e645736",
+    "git_commit": "60e767bf1f38ddbd3eda8aa21eba5556a020181b",
     "git_dirty": true,
+    "hardware": {
+      "error": "RuntimeError: cannot run PowerShell: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', \"\\n$ErrorActionPreference = 'Stop'\\n$p = Get-CimInstance Win32_Processor | Select-Object -First 1\\n$bat = Get-CimInstance Win32_Battery | Select-Object -First 1\\n$plan = (powercfg /getactivescheme) -join ' '\\n$perf = $null\\ntry { $perf = [math]::Round((Get-Counter '\\\\Processor Information(_Total)\\\\% Processor Performance' -ErrorAction Stop).CounterSamples[0].CookedValue, 1) } catch { }\\n$temp = $null\\ntry { $temp = [math]::Round(((Get-CimInstance -Namespace root/wmi MSAcpi_ThermalZoneTemperature -ErrorAction Stop | Select-Object -First 1).CurrentTemperature / 10.0) - 273.15, 1) } catch { }\\n[pscustomobject]@{\\n  cpu = $p.Name.Trim()\\n  cores = $p.NumberOfCores\\n  threads = $p.NumberOfLogicalProcessors\\n  ram_gb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)\\n  os = ((Get-CimInstance Win32_OperatingSystem).Caption + ' ' + (Get-CimInstance Win32_OperatingSystem).Version)\\n  gpus = @(Get-CimInstance Win32_VideoController | ForEach-Object { [pscustomobject]@{ name = $_.Name; driver = $_.DriverVersion } })\\n  battery_status = if ($bat) { [int]$bat.BatteryStatus } else { $null }\\n  power_plan = $plan\\n  cpu_perf_pct = $perf\\n  cpu_temp_c = $temp\\n} | ConvertTo-Json -Depth 4\\n\"]' timed out after 60 seconds"
+    },
     "binaries": [],
     "stages": [
       {
         "name": "build_check",
         "status": "ran",
-        "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
-        "finished_utc": "2026-11-04T15:13:53+00:00"
+        "code_sha256": "cce2f6353bdeb2b2bbbe512b780153dca4751e300ab33eacb86babd3d4ffa5f1",
+        "finished_utc": "2026-11-06T04:12:39+00:00"
       },
       {
         "name": "inputs_check",
         "status": "ran",
-        "code_sha256": "1a5fe4b0a5660a0dd71f469b3d8c7676f94349cd9070a86c2a7f82a6bd028064",
-        "finished_utc": "2026-11-04T15:13:53+00:00"
+        "code_sha256": "cce2f6353bdeb2b2bbbe512b780153dca4751e300ab33eacb86babd3d4ffa5f1",
+        "finished_utc": "2026-11-06T04:12:39+00:00"
       }
     ],
     "gate_spec": {

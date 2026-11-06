@@ -24,18 +24,21 @@
   "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\33_gaussian_splat_view_culling\\full\\01_dataset\\splat_dataset.csv",
   "report": "reports/summary.md",
   "detail": "at least one method must satisfy frac_views_at_g2_psnr >= 0.99 and min_psnr_db >= 35 and mean_eta >= 0.7 and key_reduction_vs_b0 >= 0.15 and beats_b1_teleport >= 1: 0/2 pass; G1 PASS; 1.7881393432617188e-07 ONNX parity",
-  "finished_utc": "2026-11-04T03:26:58+00:00",
+  "finished_utc": "2026-11-06T04:12:36+00:00",
   "provenance": {
     "flow_sha256": "581bf76a43e63f93c44bfb0742c56b033593c0529f5bea1059ef6076f281ac54",
-    "shared_sha256": "de2942cc3a582c67aa5a0933aba9b80d81a1bcd5da52775e54450cccc0f622fa",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
       "tools/training/feature_encoder.py": "fad250c4c8098b1d016808645a8828dbaf484234d1613b01eb41d65d744920d9",
       "tools/training/nosp_train/model1_architecture.py": "e0c4bd9bb84542499f160be494cb41c632be8abaa19805e2e249b740581d991a",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a",
       "tools/training/train_splat_cutoff.py": "439b94d17854cc70d0095cb644571dc63f570b24ce4ba25fbf48ce5215a2400e"
     },
-    "git_commit": "8b1213a70845f67e9b499359120862771e817f0b",
+    "git_commit": "60e767bf1f38ddbd3eda8aa21eba5556a020181b",
     "git_dirty": true,
+    "hardware": {
+      "error": "RuntimeError: cannot run PowerShell: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', \"\\n$ErrorActionPreference = 'Stop'\\n$p = Get-CimInstance Win32_Processor | Select-Object -First 1\\n$bat = Get-CimInstance Win32_Battery | Select-Object -First 1\\n$plan = (powercfg /getactivescheme) -join ' '\\n$perf = $null\\ntry { $perf = [math]::Round((Get-Counter '\\\\Processor Information(_Total)\\\\% Processor Performance' -ErrorAction Stop).CounterSamples[0].CookedValue, 1) } catch { }\\n$temp = $null\\ntry { $temp = [math]::Round(((Get-CimInstance -Namespace root/wmi MSAcpi_ThermalZoneTemperature -ErrorAction Stop | Select-Object -First 1).CurrentTemperature / 10.0) - 273.15, 1) } catch { }\\n[pscustomobject]@{\\n  cpu = $p.Name.Trim()\\n  cores = $p.NumberOfCores\\n  threads = $p.NumberOfLogicalProcessors\\n  ram_gb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)\\n  os = ((Get-CimInstance Win32_OperatingSystem).Caption + ' ' + (Get-CimInstance Win32_OperatingSystem).Version)\\n  gpus = @(Get-CimInstance Win32_VideoController | ForEach-Object { [pscustomobject]@{ name = $_.Name; driver = $_.DriverVersion } })\\n  battery_status = if ($bat) { [int]$bat.BatteryStatus } else { $null }\\n  power_plan = $plan\\n  cpu_perf_pct = $perf\\n  cpu_temp_c = $temp\\n} | ConvertTo-Json -Depth 4\\n\"]' timed out after 60 seconds"
+    },
     "binaries": [
       {
         "path": "build/bin/nosp_splat_datagen.exe",
@@ -52,38 +55,38 @@
       {
         "name": "dataset",
         "status": "ran",
-        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
-        "finished_utc": "2026-11-04T03:25:33+00:00"
+        "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+        "finished_utc": "2026-11-06T04:10:15+00:00"
       },
       {
         "name": "headroom",
         "status": "ran",
-        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
-        "finished_utc": "2026-11-04T03:25:34+00:00"
+        "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+        "finished_utc": "2026-11-06T04:10:15+00:00"
       },
       {
         "name": "train",
         "status": "ran",
-        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
-        "finished_utc": "2026-11-04T03:25:50+00:00"
+        "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+        "finished_utc": "2026-11-06T04:10:30+00:00"
       },
       {
         "name": "export",
         "status": "ran",
-        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
-        "finished_utc": "2026-11-04T03:25:50+00:00"
+        "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+        "finished_utc": "2026-11-06T04:10:30+00:00"
       },
       {
         "name": "eval",
         "status": "ran",
-        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
-        "finished_utc": "2026-11-04T03:26:57+00:00"
+        "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+        "finished_utc": "2026-11-06T04:11:35+00:00"
       },
       {
         "name": "summary",
         "status": "ran",
-        "code_sha256": "fcb608178c5e2e73e30b12a12ca9cad5c8c3b876d9ae80d5122f80333ea79005",
-        "finished_utc": "2026-11-04T03:26:57+00:00"
+        "code_sha256": "1c376633e1ee43af817265ccdacaf2821b2107a6e6cd84724b79f375bb12e26e",
+        "finished_utc": "2026-11-06T04:11:35+00:00"
       }
     ],
     "gate_spec": {
