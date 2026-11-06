@@ -1,0 +1,31 @@
+# PowerShell hang snapshot, 2026-11-06T21:55:55Z
+## tasklist (powershell, pwsh, conhost, cmd)
+"Image Name","PID","Session Name","Session#","Mem Usage"
+"conhost.exe","7140","Services","0","11,148 K"
+"conhost.exe","16660","Console","1","6,656 K"
+"conhost.exe","16872","Console","1","7,684 K"
+"conhost.exe","8132","Console","1","7,872 K"
+"pwsh.exe","21784","Console","1","89,932 K"
+"cmd.exe","27048","Console","1","19,476 K"
+"conhost.exe","15288","Console","1","6,852 K"
+"conhost.exe","17588","Services","0","7,428 K"
+"conhost.exe","7236","Console","1","7,776 K"
+"pwsh.exe","20748","Console","1","90,884 K"
+"conhost.exe","19048","Console","1","7,924 K"
+"conhost.exe","20640","Console","1","6,928 K"
+"conhost.exe","28348","Console","1","7,876 K"
+"pwsh.exe","16516","Console","1","122,812 K"
+"conhost.exe","11064","Console","1","6,840 K"
+"conhost.exe","22656","Services","0","1,016 K"
+"cmd.exe","5904","Console","1","9,064 K"
+"conhost.exe","9776","Console","1","10,332 K"
+"conhost.exe","12416","Console","1","7,372 K"
+
+## process tree (name, pid, parent, start, command line)
+/usr/bin/bash: line 33: wmic: command not found
+
+(wmic is not installed here, so there are no command lines.)
+
+## Probe at 2026-11-06T21:57:11Z
+- `powershell.exe -NoProfile -NonInteractive -Command 1+1`, stdin closed: no output, killed by a 25 s timeout (exit 124)
+- `pwsh.exe -NoProfile -NonInteractive -Command 1+1`, stdin closed: same, exit 124

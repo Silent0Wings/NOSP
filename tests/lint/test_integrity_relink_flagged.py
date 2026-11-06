@@ -29,7 +29,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-_POSITIONAL = [a for a in sys.argv[1:] if not a.startswith("--")]
+# Under pytest, sys.argv is pytest's own command line, so only a script run reads it.
+_POSITIONAL = [a for a in sys.argv[1:] if not a.startswith("--")] if __name__ == "__main__" else []
 REPO = Path(_POSITIONAL[0]).resolve() if _POSITIONAL else Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "playground" / "_shared"))
 
@@ -115,6 +116,11 @@ def main() -> int:
             integrity.OUTPUT = saved
     print(f"test_integrity_relink_flagged: {len(FAILURES)} failure(s)")
     return 1 if FAILURES else 0
+
+
+def test_relink_flagged() -> None:
+    """pytest entry: the same run as the script with no arguments."""
+    assert main() == 0
 
 
 if __name__ == "__main__":

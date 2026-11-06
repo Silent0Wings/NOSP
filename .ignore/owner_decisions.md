@@ -331,3 +331,40 @@ Results recorded as they came. No threshold changed.
   - **Fixed recipe, no tuning:** per mesh, a dataset collected with the lead's settings (1000 directions, 64 rays, shells 0.4-0.6-1-2-4-8, seed 1337). Buckets are then selected with the lead's settings (retention 0.9, flat epsilon 0.005, max 32, knee rule, every 5th pose held out), and the lead's hysteresis (K = 3 plus one-cell margin) is used. Replay runs the lead's six paths at 300 frames and the lead's ray count.
   - **Best single tree:** the one candidate with the lowest pooled cost over the selection poses, replayed as a one-entry table on the same paths and rays.
   - **CI:** percentile, 10000 resamples. 30-frame blocks are resampled within each path and paired across the arms. The ratio is a ratio of sums; the mean of per-frame ratios is reported beside it.
+
+## Goal 2 results (2026-11-06)
+
+- CI green on `a50eaf93` (run 42274341178). Idea 56 PASS 3/3. Idea 57 FAIL 2/3 (suzane_lvl_1 vs the best single tree: 1.00164, CI [0.99999, 1.00323]). Cost-basis audit reportable, fitted Ci negative. Bunny break-even not resolved. Induced-load blocked by a machine-wide PowerShell hang.
+
+## Owner decisions, round 1 (2026-11-06)
+
+1. **verdict-sensitivity:** keep the frozen Ci/Ct = 1.2 and close it. The proxy tracks wall clock (Pearson 0.988-0.991 per family), so every FAIL stands under the frozen basis.
+2. **Induced-load test:** the owner reboots; rerun `hardware_preflight_selftest` and the induced-load test in the next session.
+3. **Idea 56:** a new idea checks whether its proxy gain shows in wall-clock traversal time. Its gate is declared before any code or run.
+4. **Bunny break-even:** rerun after the reboot with more repeats; tool, method and threshold unchanged.
+5. **Parents with no open steps:** close each after checking its own text and its todo_models_ml.md mirror for extra conditions; report the ones that are not clean.
+6. **Intel 155U tasks** (machines.json row, frame-plateau runs, its side of cross-GPU): the owner still has the machine; they stay open as owner tasks.
+
+## Owner decisions, round 2 (2026-11-06)
+
+1. **Idea 58 gate, declared 2026-11-06 before any code or run:** idea 56's classifier, on every seed of idea 56's unseen-direction test split: pooled wall-clock classifier / pooled wall-clock SAH < 1, the upper bound of its 95 % CI < 1, and the upper bound of the same CI on pooled classifier / pooled best-constant-tree wall clock < 1.
+2. **Idea 58 timing (part of the gate):** traversal only. Cost-basis audit kernel (uncounted, single thread, same rays as idea 56), 20 warm-up + 50 timed repeats per view, median per view, the arms alternating per view. Preflight must pass on AC. Classifier inference time is reported, not gated.
+3. **Idea 57:** close the cached-partition-buckets lead with the FAIL and its numbers.
+4. **Push:** one or two commits after all rounds, then wait for CI green. Commit messages are a title only: no co-author line, no body.
+5. **Lints:** fix the three sys.argv lints so `pytest tests/lint` collects them; their CTest commands stay.
+6. **Maya draft:** the owner asked what it is; re-asked in round 3.
+
+## Owner decisions, round 3 (2026-11-06)
+
+1. **Maya draft:** discard. Close `splat-maya-projection-report`'s follow-up as not filed; nothing goes upstream.
+2. **Mirror lines** under playground-fake-data-purge, hierarchical-collector-integration, headroom-ceiling-precheck, multi-distance-orbit-sampling, orbit-target-fov-roll-sweeps and placeholder-elimination-guard: verify each against the code; close with evidence, or leave open with what is missing. A parent closes only when nothing under it is left.
+3. **Idea 58:** build now (small tests only); the full run waits for the reboot.
+4. **After the reboot, one queued batch:** hardware_preflight_selftest, then the induced-load test, then the bunny break-even rerun, then idea 58. Each gets a heartbeat, elapsed time and a stall check; the batch stops if preflight fails.
+5. **Break-even rerun:** 50 repetitions per benchmark (was 10), fixed before the run. Everything else unchanged.
+6. **PowerShell hang:** save a read-only process snapshot before the reboot.
+
+## Owner decisions, round 4 (2026-11-06)
+
+1. **PowerShell hang:** kill nothing; the owner reboots. Snapshot: `.ignore/benchmark_results/goal2_2026-11-06/powershell_hang.txt` (powershell.exe and pwsh.exe both time out on `1+1` with no profile; three pwsh.exe processes alive).
+2. **Cross-GPU:** this machine's side (AMD 5900HS laptop, RTX 3080 Laptop GPU) runs last in the post-reboot batch: `run_cross_gpu.ps1 -Approved -ExpectGpu "RTX 3080"`. The Intel 155U side stays an owner task; the comparison needs both.
+3. **Idea 58 outcomes, fixed before it runs:** PASS starts a new idea, gate declared first, that measures the classifier inside the runtime path including inference. FAIL closes the classifier line; idea 56 stays a proxy-only PASS.

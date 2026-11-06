@@ -29,8 +29,10 @@ from pathlib import Path
 
 # `--perf` (perf-budget-tests-serial): run only the P1 wall-clock budget and
 # assert it; the default run prints P1 as informational, never fails on it.
-PERF_MODE = "--perf" in sys.argv[1:]
-_POSITIONAL = [a for a in sys.argv[1:] if not a.startswith("--")]
+# Under pytest, sys.argv is pytest's own command line, so only a script run reads it.
+_ARGV = sys.argv[1:] if __name__ == "__main__" else []
+PERF_MODE = "--perf" in _ARGV
+_POSITIONAL = [a for a in _ARGV if not a.startswith("--")]
 REPO = Path(_POSITIONAL[0]).resolve() if _POSITIONAL else Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "playground" / "_shared"))
 
@@ -200,6 +202,11 @@ def main() -> int:
     perf()
     print(f"\n{'FAILED: ' + str(len(FAILURES)) if FAILURES else 'all integrity self-tests passed'}")
     return 1 if FAILURES else 0
+
+
+def test_integrity_selftests() -> None:
+    """pytest entry: the same run as the script with no arguments (P1 informational)."""
+    assert main() == 0
 
 
 if __name__ == "__main__":

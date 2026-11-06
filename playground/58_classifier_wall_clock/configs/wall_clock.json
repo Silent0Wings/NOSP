@@ -1,0 +1,17 @@
+{
+  "_comment": "Idea 58, fixed before any run. The gate, the timing method and the outcomes are the owner's (owner_decisions.md, 'Owner decisions, round 2 (2026-11-06)' items 1-2 and round 4 item 3), declared before any code or run; the thresholds do not move. Inputs are idea 56's full run, read and never retrained. The CI settings are idea 56's (the flow checks them against its config): percentile bootstrap over whole directions, the same draws for every arm. schedule 'blocks' is this build's reading of 'the arms alternating per view' (see the README); 'rounds' is the other reading, also implemented in cwc_arm_timer.",
+  "idea56": "56_classifier_vs_sah",
+  "gate_split": "cap_holdout",
+  "seeds": [1337, 7, 42],
+  "arms": ["classifier", "sah", "constant"],
+  "timing": {"warmup": 20, "repeats": 50, "schedule": "blocks"},
+  "inference": {"warmup": 20, "repeats": 50},
+  "gate_max_ratio": 1.0,
+  "gate_max_ci_upper": 1.0,
+  "gate_max_vs_constant_ci_upper": 1.0,
+  "ci_level": 0.95,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261105,
+  "expected_gate_views": 972,
+  "proxy_parity_max_rel_error": 1e-06
+}

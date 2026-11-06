@@ -1,6 +1,6 @@
 # Draft issue for the Maya Gaussian splatting viewport plugin (not filed)
 
-Status: draft for the owner to review. Nothing has been posted.
+Status: discarded by the owner on 2026-11-06 (`.ignore/owner_decisions.md`, round 3). Nothing was posted, and nothing will be. Kept only as a record of the measurement.
 
 Before filing:
 
