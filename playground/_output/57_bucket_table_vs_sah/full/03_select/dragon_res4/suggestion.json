@@ -1,0 +1,22 @@
+{
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\dragon_res4_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "dataset_payload_crc32": 3869283633,
+  "records": 6000,
+  "candidates": 153,
+  "retention_threshold": 0.899999976,
+  "epsilon_flat": 0.00499999989,
+  "flat_share_all": 0.045,
+  "heldout_every": 5,
+  "heldout_poses": 1200,
+  "max_buckets": 32,
+  "knee_n": 9,
+  "full_coverage_n": null,
+  "chosen_n": 9,
+  "chosen_source": "knee",
+  "buckets": [17, 19, 29, 18, 79, 59, 69, 60, 30],
+  "swaps_applied": 0,
+  "greedy_order": [17, 19, 29, 18, 79, 59, 69, 60, 30, 37, 13, 80, 66, 31, 62, 122, 81, 133, 76, 124, 63, 12, 78, 27, 130, 14, 28, 72, 26, 20, 64, 34],
+  "selection": {"n": 9, "poses": 4800, "covered": 3525, "uncovered": 1275, "coverage": 0.734375, "nonflat_poses": 4585, "nonflat_coverage": 0.724536532, "flat_share": 0.0447916667, "mean_best_rho": 0.900643558, "p10_best_rho": 0.650206447, "optimum_upper_bound": 4800},
+  "heldout": {"n": 9, "poses": 1200, "covered": 868, "uncovered": 332, "coverage": 0.723333333, "nonflat_poses": 1145, "nonflat_coverage": 0.716157205, "flat_share": 0.0458333333, "mean_best_rho": 0.905583617, "p10_best_rho": 0.673725367, "optimum_upper_bound": 1200},
+  "bound_note": "greedy coverage >= (1 - 1/e) * optimum for the same n; optimum_upper_bound = covered / (1 - 1/e)"
+}

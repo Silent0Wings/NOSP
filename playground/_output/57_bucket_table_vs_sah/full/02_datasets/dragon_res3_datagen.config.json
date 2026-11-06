@@ -1,0 +1,8 @@
+{
+  "radius-scales": "0.4,0.6,1,2,4,8",
+  "rays": "64",
+  "seed": "1337",
+  "views": "1000",
+  "mesh": "C:/Users/Gica/Github_Clones/NOSP-/external/3d/dragon_res3.obj.txt",
+  "_copied_from": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds.config.json"
+}

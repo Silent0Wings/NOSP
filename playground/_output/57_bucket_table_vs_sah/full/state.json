@@ -1,0 +1,304 @@
+{
+  "fingerprint": "cd977c37e8a5340f",
+  "stages": {
+    "meshes": {
+      "outputs": {
+        "mesh_paths": {
+          "bunny": "C:/Users/Gica/Github_Clones/NOSP-/external/3d/bunny.obj.txt",
+          "dragon_res4": "C:/Users/Gica/Github_Clones/NOSP-/external/3d/dragon_res4.obj.txt",
+          "dragon_res3": "C:/Users/Gica/Github_Clones/NOSP-/external/3d/dragon_res3.obj.txt",
+          "suzane_lvl_1": "C:/Users/Gica/Github_Clones/NOSP-/assets/canonical/suzane_lvl_1.obj"
+        },
+        "mesh_sha256": {
+          "bunny": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
+          "dragon_res4": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313",
+          "dragon_res3": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed",
+          "suzane_lvl_1": "07449af5bf9dd0712e545fac4f7fa52f68b89a6f71b92a0b29d17dcfabb68d49"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "00e54671f25d763bc3e9cd8b27f638abfa83018dca55b7db849898d0475b3604",
+      "finished_utc": "2026-11-06T17:48:44+00:00",
+      "binaries": []
+    },
+    "datasets": {
+      "outputs": {
+        "datasets": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "dragon_res4": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\dragon_res4_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "dragon_res3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\dragon_res3_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "suzane_lvl_1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\suzane_lvl_1_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+        }
+      },
+      "seconds": 2517.1,
+      "metrics": {
+        "triangles_bunny": 4968.0,
+        "triangles_dragon_res4": 11102.0,
+        "triangles_dragon_res3": 47794.0,
+        "triangles_suzane_lvl_1": 3936.0
+      },
+      "code_sha256": "00e54671f25d763bc3e9cd8b27f638abfa83018dca55b7db849898d0475b3604",
+      "finished_utc": "2026-11-06T18:30:41+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "6fd9d1512030a266fe5d1e2eefd7af24894250dce8f94d49803122d4729e702c",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "datasets"
+        },
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "datasets"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/dragon_res4_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "60ebdedb3f3f9ed5ab0ebf94bb9d7d4fb1931307515574a304667a195ddbde26",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "datasets"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/dragon_res3_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "9f2140b12dc342157facc706bcf41e618e5feee5ce1eb75a55d500dc976f3b90",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "datasets"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/suzane_lvl_1_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "b71e03bda9d994cc7b05ea26da77e73e046add6777a356423feb127b99b85ab4",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "datasets"
+        }
+      ]
+    },
+    "select": {
+      "outputs": {
+        "selections": {
+          "bunny": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\03_select\\bunny",
+            "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\03_select\\bunny\\buckets.nospbkt",
+            "buckets": [
+              73,
+              18,
+              16,
+              40,
+              87,
+              28,
+              83,
+              32,
+              19,
+              76
+            ],
+            "heldout_poses": 1200
+          },
+          "dragon_res4": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\03_select\\dragon_res4",
+            "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\03_select\\dragon_res4\\buckets.nospbkt",
+            "buckets": [
+              17,
+              19,
+              29,
+              18,
+              79,
+              59,
+              69,
+              60,
+              30
+            ],
+            "heldout_poses": 1200
+          },
+          "dragon_res3": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\03_select\\dragon_res3",
+            "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\03_select\\dragon_res3\\buckets.nospbkt",
+            "buckets": [
+              19,
+              30,
+              15,
+              13,
+              28,
+              29,
+              130,
+              20,
+              77,
+              61,
+              27
+            ],
+            "heldout_poses": 1200
+          },
+          "suzane_lvl_1": {
+            "dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\03_select\\suzane_lvl_1",
+            "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\03_select\\suzane_lvl_1\\buckets.nospbkt",
+            "buckets": [
+              130,
+              125,
+              89,
+              72,
+              35,
+              73,
+              133,
+              25
+            ],
+            "heldout_poses": 1200
+          }
+        }
+      },
+      "seconds": 1.0,
+      "metrics": {
+        "lead_selection_reproduced": 1.0,
+        "buckets_bunny": 10.0,
+        "selection_coverage_bunny": 0.645,
+        "heldout_coverage_bunny": 0.640833333,
+        "buckets_dragon_res4": 9.0,
+        "selection_coverage_dragon_res4": 0.734375,
+        "heldout_coverage_dragon_res4": 0.723333333,
+        "buckets_dragon_res3": 11.0,
+        "selection_coverage_dragon_res3": 0.67125,
+        "heldout_coverage_dragon_res3": 0.655,
+        "buckets_suzane_lvl_1": 8.0,
+        "selection_coverage_suzane_lvl_1": 0.751458333,
+        "heldout_coverage_suzane_lvl_1": 0.750833333
+      },
+      "code_sha256": "00e54671f25d763bc3e9cd8b27f638abfa83018dca55b7db849898d0475b3604",
+      "finished_utc": "2026-11-06T18:30:42+00:00",
+      "binaries": [
+        {
+          "path": "build/tests/nosp_bucket_select.exe",
+          "sha256": "4183da210b2cfeb1e313bc28012d5addda288457a6ef8b4dd1c967dd4f8c0902",
+          "stage": "select"
+        }
+      ]
+    },
+    "single_tree": {
+      "outputs": {
+        "single": {
+          "bunny": {
+            "candidate": 73,
+            "axis": 1,
+            "step": 22,
+            "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\04_single_tree\\bunny_single.nospbkt",
+            "slot_in_buckets": 0,
+            "selection_vs_sah": 1.000351038222564
+          },
+          "dragon_res4": {
+            "candidate": 18,
+            "axis": 0,
+            "step": 18,
+            "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\04_single_tree\\dragon_res4_single.nospbkt",
+            "slot_in_buckets": 3,
+            "selection_vs_sah": 0.9788757462904997
+          },
+          "dragon_res3": {
+            "candidate": 19,
+            "axis": 0,
+            "step": 19,
+            "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\04_single_tree\\dragon_res3_single.nospbkt",
+            "slot_in_buckets": 0,
+            "selection_vs_sah": 0.9919192082371495
+          },
+          "suzane_lvl_1": {
+            "candidate": 130,
+            "axis": 2,
+            "step": 28,
+            "table": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\04_single_tree\\suzane_lvl_1_single.nospbkt",
+            "slot_in_buckets": 0,
+            "selection_vs_sah": 0.9843609590165314
+          }
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "single_candidate_bunny": 73.0,
+        "single_slot_in_buckets_bunny": 0.0,
+        "single_vs_sah_selection_poses_bunny": 1.000351,
+        "single_candidate_dragon_res4": 18.0,
+        "single_slot_in_buckets_dragon_res4": 3.0,
+        "single_vs_sah_selection_poses_dragon_res4": 0.978876,
+        "single_candidate_dragon_res3": 19.0,
+        "single_slot_in_buckets_dragon_res3": 0.0,
+        "single_vs_sah_selection_poses_dragon_res3": 0.991919,
+        "single_candidate_suzane_lvl_1": 130.0,
+        "single_slot_in_buckets_suzane_lvl_1": 0.0,
+        "single_vs_sah_selection_poses_suzane_lvl_1": 0.984361
+      },
+      "code_sha256": "00e54671f25d763bc3e9cd8b27f638abfa83018dca55b7db849898d0475b3604",
+      "finished_utc": "2026-11-06T18:30:42+00:00",
+      "binaries": []
+    },
+    "replay": {
+      "outputs": {
+        "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\57_bucket_table_vs_sah\\full\\05_replay\\arms.json"
+      },
+      "seconds": 4.9,
+      "metrics": {
+        "single_tree_cross_checked_frames_bunny": 372.0,
+        "lead_replay_reproduced": 1.0,
+        "single_tree_cross_checked_frames_dragon_res4": 37.0,
+        "single_tree_cross_checked_frames_dragon_res3": 380.0,
+        "single_tree_cross_checked_frames_suzane_lvl_1": 241.0
+      },
+      "code_sha256": "00e54671f25d763bc3e9cd8b27f638abfa83018dca55b7db849898d0475b3604",
+      "finished_utc": "2026-11-06T18:30:47+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_runtime_replay.exe",
+          "sha256": "fbd88800123bc96950818e323d1c6415032fb31fc52073ec301c7689d8cb2598",
+          "stage": "replay"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 2,
+          "total": 3,
+          "report": "06_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1 and ratio_vs_single_ci_upper < 1: 2/3 pass; bucket / SAH: bunny 0.9931; dragon_res4 0.9828; dragon_res3 0.9907; suzane_lvl_1 0.9900. Gate declared by the owner on 2026-11-06 (owner_decisions.md, 'Goal 2 decisions'), before any code or run"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "bucket_vs_sah_bunny": 0.99312,
+        "bucket_vs_sah_ci_upper_bunny": 0.99424,
+        "bucket_vs_single_bunny": 0.99118,
+        "bucket_vs_single_ci_upper_bunny": 0.99195,
+        "single_vs_sah_bunny": 1.00196,
+        "bucket_mean_frame_ratio_bunny": 0.99303,
+        "bucket_vs_sah_dragon_res4": 0.98278,
+        "bucket_vs_sah_ci_upper_dragon_res4": 0.9847,
+        "bucket_vs_single_dragon_res4": 0.99105,
+        "bucket_vs_single_ci_upper_dragon_res4": 0.99264,
+        "single_vs_sah_dragon_res4": 0.99166,
+        "bucket_mean_frame_ratio_dragon_res4": 0.98261,
+        "bucket_vs_sah_dragon_res3": 0.99066,
+        "bucket_vs_sah_ci_upper_dragon_res3": 0.99233,
+        "bucket_vs_single_dragon_res3": 0.99304,
+        "bucket_vs_single_ci_upper_dragon_res3": 0.99477,
+        "single_vs_sah_dragon_res3": 0.9976,
+        "bucket_mean_frame_ratio_dragon_res3": 0.99047,
+        "bucket_vs_sah_suzane_lvl_1": 0.99001,
+        "bucket_vs_sah_ci_upper_suzane_lvl_1": 0.99163,
+        "bucket_vs_single_suzane_lvl_1": 1.00164,
+        "bucket_vs_single_ci_upper_suzane_lvl_1": 1.00323,
+        "single_vs_sah_suzane_lvl_1": 0.98839,
+        "bucket_mean_frame_ratio_suzane_lvl_1": 0.98989
+      },
+      "code_sha256": "00e54671f25d763bc3e9cd8b27f638abfa83018dca55b7db849898d0475b3604",
+      "finished_utc": "2026-11-06T18:30:47+00:00",
+      "binaries": []
+    }
+  }
+}
