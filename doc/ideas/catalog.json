@@ -64,7 +64,7 @@
       "abstract": "Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. This idea gates that classifier, unchanged, against a SAH tree on directions it never trained on, and every pick is rebuilt and traced. It collects a new direction lattice, because idea 51's views are what this arm was chosen on. A best constant cell and the per-view oracle are reported beside it, since a fixed plane may clear the same test.",
       "plans": ["plan_classifier_vs_sah.md"],
       "backlog": ["classifier-vs-sah-idea"],
-      "gate_note": "Proposed for owner confirmation, in the plan and README before any run: for every seed: on the held-out unseen directions, pooled classifier cost / pooled SAH cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1. Interleaved views are reported, not gated. Pre-check: None."
+      "gate_note": "Confirmed by the owner on 2026-11-06, before any full run, with one criterion added so that a fixed plane cannot clear it: the upper bound of the classifier / best-constant CI must also be below 1. Interleaved views are reported, not gated. Pre-check: None."
     },
     {
       "id": "08_depth_and_plane_predictor", "family": "predictors",

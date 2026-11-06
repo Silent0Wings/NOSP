@@ -115,5 +115,7 @@ def gate_rows(measured: Mapping[str, Any], seeds: Sequence[Any]) -> List[Dict[st
     rows = []
     for one in seeds:
         point, _, upper = measured["seeds"][str(one)]["vs_sah"]
-        rows.append({"unit": str(one), "ratio_vs_sah": point, "ratio_vs_sah_ci_upper": upper})
+        constant_upper = measured["seeds"][str(one)]["vs_constant"][2]
+        rows.append({"unit": str(one), "ratio_vs_sah": point, "ratio_vs_sah_ci_upper": upper,
+                     "ratio_vs_constant_ci_upper": constant_upper})
     return rows
