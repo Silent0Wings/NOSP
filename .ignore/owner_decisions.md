@@ -321,3 +321,13 @@ Results recorded as they came. No threshold changed.
    - Timing tool `nosp_cost_basis_audit`.
    - `oriented-bsp-builder` Stage 2. Stays open: leaf parity is exact only when every node count is even or every frame is a positive axis.
 5. **Forced-rebuild batch:** every queued item applied, `build/` rebuilt with MSVC (0 warnings), and all 55 ideas re-run. No verdict changed: 48 FAIL, 6 PASS, 1 INCOMPLETE. Integrity exit 0, 19.4 hours of runs. Report: `.ignore/benchmark_results/recert_2026-11-05/report.md`.
+
+## Goal 2 decisions (2026-11-06)
+
+- **Idea 56 gate: option (a).** Before any full run, the owner added a third criterion: for every seed, the upper bound of the 95 % CI on pooled classifier cost / pooled best-constant cost must be < 1. The two SAH criteria stand. Reason: on idea 51's cap views a fixed plane already clears the SAH criteria (0.99963 x SAH, CI upper 0.99988).
+- **Bucket-table lead: idea 57, gate declared 2026-11-06 before any code or run** (the agent wrote it under the goal's step 4; no data on these meshes had been read):
+  > for every mesh the lead never saw (dragon_res4, dragon_res3, suzane_lvl_1): over the six nosp_runtime_replay paths, pooled bucket cost / pooled SAH cost < 1, and the upper bound of its 95 % block-bootstrap CI < 1, and the upper bound of the same CI on pooled bucket cost / pooled best-single-tree cost < 1
+  - **Units:** every mesh, min 3. Bunny is reported, not gated, because the lead was found on its replay paths.
+  - **Fixed recipe, no tuning:** per mesh, a dataset collected with the lead's settings (1000 directions, 64 rays, shells 0.4-0.6-1-2-4-8, seed 1337). Buckets are then selected with the lead's settings (retention 0.9, flat epsilon 0.005, max 32, knee rule, every 5th pose held out), and the lead's hysteresis (K = 3 plus one-cell margin) is used. Replay runs the lead's six paths at 300 frames and the lead's ray count.
+  - **Best single tree:** the one candidate with the lowest pooled cost over the selection poses, replayed as a one-entry table on the same paths and rays.
+  - **CI:** percentile, 10000 resamples. 30-frame blocks are resampled within each path and paired across the arms. The ratio is a ratio of sums; the mean of per-frame ratios is reported beside it.
