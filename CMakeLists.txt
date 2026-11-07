@@ -5346,6 +5346,13 @@ if(NOSP_BUILD_PLAYGROUND_X58 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/
     add_subdirectory(playground/58_classifier_wall_clock/cpp)
 endif()
 
+# Playground idea 62 (classifier on re-jittered rays): idea-local C++ under its own folder
+# (one tool, rjr_scorer, linking nosp_core). This is the only edit outside the folder.
+option(NOSP_BUILD_PLAYGROUND_X62 "Build playground idea 62 (classifier on re-jittered rays)" ON)
+if(NOSP_BUILD_PLAYGROUND_X62 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/playground/62_classifier_rejittered_rays/cpp/CMakeLists.txt")
+    add_subdirectory(playground/62_classifier_rejittered_rays/cpp)
+endif()
+
 # =============================================================================
 # Additive example fragments (plan_example_step_player_framework.md,
 # plan_pipeline_stage_examples.md)
