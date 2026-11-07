@@ -300,6 +300,7 @@ ExportResult ExportTinyBvh(const TinyBVHIndex& index, CountedTree& out) {
 
     out.maxChildren = 2;
     out.maxDepth = deepest;
+    AssignNearFirstHints(out);
     return ExportResult{ ExportStatus::Ok, {} };
 }
 
