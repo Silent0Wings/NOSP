@@ -334,6 +334,23 @@ def test_only_the_gate_spec_decides():
 def test_flow_declares_the_plans_runs():
     params = flow.PIPE.params
     assert params.common["seeds"] == [1337, 7, 42]
-    assert params.full["views"] == 240 and params.full["rays"] == 64 and params.full["epochs"] == 60
+    assert params.full["views"] == 240 and params.full["rays"] == 64 and params.full["epochs"] == 120
     assert params.full["views_holdout"] == 60 and params.full["precheck_stops"] is True
     assert params.quick["precheck_stops"] is False
+
+
+def _control_full():
+    """Idea 09's full params, read from its source (never imported or edited)."""
+    src = (IDEA.parent / "09_recursive_node_wise_predictor" / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.keyword) and node.arg == "full" and isinstance(node.value, ast.Dict):
+            return ast.literal_eval(node.value)
+    raise AssertionError("idea 09 declares no full params")
+
+
+def test_the_base_model_trains_with_the_controls_settings():
+    # passing-ideas-review 2026-11-07: the full run trained 60 epochs while idea 09 had moved to
+    # 120 (2026-11-05), against this flow's own "the control's" comment.
+    control = _control_full()
+    for key in ("views", "rays", "epochs", "views_holdout"):
+        assert flow.PIPE.params.full[key] == control[key], key
