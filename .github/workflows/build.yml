@@ -60,6 +60,8 @@ jobs:
           & ./scripts/setup/setup_dependencies.ps1 -TrainingVenv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # nodejs: CMake registers todo_critical_path_drift_lint only when it finds node,
+      # and the runner's own node is not on the msys2 shell's PATH.
       - name: Set up MSYS2 UCRT64 toolchain
         uses: msys2/setup-msys2@v2
         with:
@@ -71,6 +73,7 @@ jobs:
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-nodejs
 
       - name: Cache FetchContent sources
         uses: actions/cache@v4
