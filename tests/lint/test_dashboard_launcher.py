@@ -12,13 +12,18 @@ Starts the real server on a free localhost port, then asserts:
   * POST /launch of an unknown app -> 404 naming examples_manifest.json;
   * non-allowlisted args (--snapshot-dir <path>) -> 400; unpaired args -> 400;
   * a same-origin dry run resolves the manifest row: category path, existing exe,
-    cwd = repo root, args forwarded exactly.
+    cwd = repo root, args forwarded exactly;
+  * GET /ideas -> 200 JSON, one row per playground/NN_* folder, `diagram` true exactly
+    when doc/repport/diagrams/<id>.png exists, no Access-Control-* header;
+  * GET /diagram?idea=<id> -> 200 image/png with the file's bytes; a path-like or
+    missing idea -> 400; an unknown idea -> 404.
 Exit 0 = all pass, 1 = any failure, 2 = the server never came up.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import socket
 import subprocess
 import sys
@@ -42,6 +47,14 @@ def request(url: str, method: str = "GET", headers: dict | None = None):
             return r.status, dict(r.headers), r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers), e.read().decode("utf-8", "replace")
+
+
+def request_bytes(url: str):
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r:
+            return r.status, dict(r.headers), r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), e.read()
 
 
 def main() -> int:
@@ -80,6 +93,26 @@ def main() -> int:
         st, h, _ = request(base + "/")
         check("dashboard_page_200", st == 200)
         check("no_cors_on_page", not any(k.lower().startswith("access-control") for k in h))
+
+        folders = sorted(p.name for p in (repo / "playground").iterdir()
+                         if p.is_dir() and re.fullmatch(r"[0-9]{2}_[a-z0-9_]+", p.name))
+        diagrams = repo / "doc" / "repport" / "diagrams"
+        st, h, body = request(base + "/ideas")
+        ideas = json.loads(body).get("ideas", []) if st == 200 else []
+        check("ideas_200_json", st == 200 and isinstance(ideas, list), f"{st}")
+        check("no_cors_on_ideas", not any(k.lower().startswith("access-control") for k in h))
+        check("ideas_one_row_per_folder", [r.get("id") for r in ideas] == folders,
+              f"{len(ideas)} rows vs {len(folders)} folders")
+        check("ideas_diagram_flag_matches_disk",
+              all(r.get("diagram") is (diagrams / f"{r.get('id')}.png").is_file() for r in ideas))
+        with_png = [f for f in folders if (diagrams / f"{f}.png").is_file()]
+        if with_png:
+            st, h, raw = request_bytes(base + "/diagram?idea=" + with_png[0])
+            check("diagram_200_png", st == 200 and h.get("Content-Type", "").startswith("image/png")
+                  and raw == (diagrams / f"{with_png[0]}.png").read_bytes(), f"{st}")
+        check("diagram_missing_idea_400", request_bytes(base + "/diagram")[0] == 400)
+        check("diagram_path_idea_400", request_bytes(base + "/diagram?idea=..%5C..%5CCMakeLists.txt")[0] == 400)
+        check("diagram_unknown_idea_404", request_bytes(base + "/diagram?idea=99_no_such_idea")[0] == 404)
 
         check("get_launch_405", request(launch + target + "&dryRun=1")[0] == 405)
         check("post_without_header_403", request(launch + target + "&dryRun=1", "POST")[0] == 403)
