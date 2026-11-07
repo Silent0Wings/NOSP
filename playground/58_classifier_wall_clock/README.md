@@ -35,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT, no full run yet (2026-11-06).** The full run waits for the owner's reboot (owner_decisions.md, round 3 items 3-4). It needs `cwc_arm_timer.exe` in `build/bin`, and that needs one wiring block in the root `CMakeLists.txt` (see [Build](#build)). Until the tool is built the flow ends INCOMPLETE at its timing stage.
+**Status: RUN, FAIL 0/3 (full run 2026-11-07 at 964781b5, preflight PASS on AC, foreign load after the timing 4.6 %, timing valid, integrity exit 0). Wall clock classifier / SAH: 0.99928 (CI upper 1.00800), 0.99427 (1.00586), 1.00458 (1.01129) for seeds 1337, 7, 42; classifier / best constant: 0.99254 (1.00165), 1.00414 (1.01382), 1.00791 (1.01510). Proxy was 0.99459, 0.99641, 0.99773 x SAH. Inference 15.9-16.9 us per pick, about 2.5-2.9 % of the classifier's traversal. By the round 4 rule fixed before the run, the classifier line closes and idea 56 stays a proxy-only PASS.** Report: `playground/_output/58_classifier_wall_clock/full/04_summary/`; verdict `playground/_output/58_classifier_wall_clock/full/verdict.json`. (Before the run: built 2026-11-06, waiting for the reboot.)
 
 ## Idea
 

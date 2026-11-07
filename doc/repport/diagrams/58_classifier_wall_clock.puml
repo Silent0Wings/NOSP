@@ -39,7 +39,7 @@ skinparam note {
 
 
 header NOSP Architectural Breakdown // Idea Blueprint
-title Idea 58: Classifier Wall-Clock Traversal (NOT RUN)
+title Idea 58: Classifier Wall-Clock Traversal (FAIL)
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
 top to bottom direction
@@ -56,7 +56,7 @@ package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
     rectangle "3. timing\npreflight on AC power, then cwc_arm_timer per seed\n20 warm-up + 50 timed passes, median per view\nclassifier / SAH / constant, arm order rotating" as S3 #FFFFFF
     rectangle "4. summary\nGateSpec: every seed, pooled wall clock\ngate_summary.md + verdict.json" as S4 #FFFFFF
 
-    rectangle "<b>Verdict: NOT RUN</b>\nno verdict.json yet; the full run\nwaits for the post-reboot batch" as Verdict #E2E8F0
+    rectangle "<b>Verdict: FAIL</b>\n0 of 3 seeds pass (exit 4)" as Verdict #FEF08A
 
     package "Baselines (timed on the same views and rays)" as Base #FEE2E2 {
         rectangle "SAH tree\nBuildDefaultSAH, timed by cwc_arm_timer" as B_SAH #FECACA
@@ -97,20 +97,18 @@ package "3. Gate and result" as Row3 #F0FDF4 {
     }
 
     note right of Gate
-        <b>Status: NOT RUN (no verdict.json in _output)</b>
-        cwc_arm_timer is built and wired (2026-11-06);
-        the full run is step 4 of the post-reboot batch
-        (preflight on AC first, about 10 min)
-        Outcomes fixed in advance:
+        <b>Status: RUN 2026-11-07, FAIL 0/3</b>
+        preflight PASS on AC; load after the timing 4.6 %
+        Outcomes fixed in advance (round 4):
           PASS: start an idea that times the runtime
                 path including inference
           FAIL: the classifier line closes; idea 56
-                stays a proxy-only PASS
+                stays a proxy-only PASS <b>(applied)</b>
     end note
 
-    rectangle "<b>NOT RUN</b>\nno result yet; nothing is quoted here" as Result #E2E8F0
+    rectangle "<b>FAIL: 0/3 seeds pass</b>\nclassifier / SAH wall clock 0.99928, 0.99427, 1.00458\nCI upper 1.00800, 1.00586, 1.01129 (all above 1)\nvs best constant 0.99254, 1.00414, 1.00791\ninference 15.9-16.9 us per pick (reported, not gated)" as Result #FEF08A
 
-    rectangle "Outputs once run: playground/_output/58_classifier_wall_clock/full/\nverdict.json, gate_summary.md (none yet)" as Outputs #FFFFFF
+    rectangle "Outputs: playground/_output/58_classifier_wall_clock/full/\nverdict.json, 04_summary/ (gate summary), 03_timing/ (timer CSVs)" as Outputs #FFFFFF
 
     GateRules -down-> Result
     Result -down-> Outputs
