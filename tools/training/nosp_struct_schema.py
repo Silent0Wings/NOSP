@@ -55,6 +55,7 @@ ENTRANT_NAMES: List[str] = [
     "nosp-oracle",   # 9
     "quadtree",      # 10
 ]
+NOSP_ORACLE_ID = ENTRANT_NAMES.index("nosp-oracle")  # reference row, never a winner
 
 # ExportStatus values (StructureExporters.hpp).
 STATUS_OK = 0
@@ -317,6 +318,9 @@ def summarize(ds: Mapping[str, Any]) -> Dict[str, Any]:
       composite over Ok rows only (NaN when there are none).
     - global_best: the entrant id with the lowest mean composite among entrants
       that are Ok on EVERY view (ties go to the lowest id); None when none is.
+      nosp-oracle is never a candidate: it is a per-view reference that the
+      selector never makes a winner (StructureSelector.cpp), so a global best
+      it could be would make the view-dependence index 1 and the gain negative.
     - view_dependence_index: share of views whose winner is not global_best.
     - oracle_gain_pct: 100 * (mean global-best composite - mean per-view winner
       composite) / mean global-best composite, over views whose winner is Ok.
@@ -360,10 +364,11 @@ def summarize(ds: Mapping[str, Any]) -> Dict[str, Any]:
         all_ok = ok.all(axis=0)
         if all_ok.any():
             means = [
-                float(composite[:, e].mean()) if all_ok[e] else math.inf
+                float(composite[:, e].mean()) if all_ok[e] and e != NOSP_ORACLE_ID else math.inf
                 for e in range(ENTRANT_COUNT)
             ]
-            global_best = int(np.argmin(means))
+            if min(means) < math.inf:
+                global_best = int(np.argmin(means))
 
     view_dependence_index = math.nan
     oracle_gain_pct = math.nan

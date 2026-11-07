@@ -350,10 +350,17 @@ int main(int argc, char** argv) {
         row.name = std::string(EntrantName(id));
         row.configString = EntrantConfig(id, args, backendCell);
         if (static_cast<EntrantId>(id) == EntrantId::NospOracle && args.nospOracle) {
-            // Per-view entrant: its status lives in each view row. It is
-            // measured, but as a reference only (never a winner / label).
-            row.status = ExportStatus::Ok;
-            row.reason = "measured per view; reference only, never a winner or label (not cacheable)";
+            // Per-view entrant: its status lives in each view row, so the row is
+            // Ok only when every view row is. It is measured, but as a reference
+            // only (never a winner / label).
+            const std::size_t notOk = static_cast<std::size_t>(std::count_if(
+                views.begin(), views.end(), [id](const StructViewEntry& v) {
+                    return v.result.costs[id].status != ExportStatus::Ok;
+                }));
+            row.status = notOk == 0 ? ExportStatus::Ok : ExportStatus::Uncounted;
+            row.reason = notOk == 0
+                ? "measured per view; reference only, never a winner or label (not cacheable)"
+                : std::to_string(notOk) + " view row(s) not Ok; reference only, never a winner or label";
         } else {
             row.status = r.status;
             row.reason = r.reason;

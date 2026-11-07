@@ -257,3 +257,17 @@ def test_summarize_grid_sweep_none_when_no_ok_rows(tmp_path: Path):
     # All entrants tie at 10.0, so global best is id 0; every winner is 1.
     assert summary["global_best"] == 0
     assert summary["view_dependence_index"] == pytest.approx(1.0)
+
+
+def test_global_best_never_nosp_oracle(tmp_path: Path):
+    # nosp-oracle (id 9) is the cheapest on every view, but it is a reference
+    # the selector never makes a winner, so it must not be the global best.
+    views = make_views(3)
+    views["costs"]["composite"][:, 9] = 1.0
+    views["costs"]["composite"][:, 2] = 5.0
+    views["winner"] = 2
+    path = tmp_path / "oracle.nospstruct"
+    write_nospstruct(path, make_header(), make_entrants(), GRID, views)
+    summary = summarize(read_nospstruct(path))
+    assert summary["global_best"] == 2
+    assert summary["view_dependence_index"] == pytest.approx(0.0)
