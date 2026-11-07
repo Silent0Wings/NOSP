@@ -42,86 +42,78 @@ header NOSP Architectural Breakdown // Idea Blueprint
 title Idea 09: Recursive Node-Wise Predictor
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW - INPUTS, STAGES, VERDICT
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs -> stages -> verdict (run_flow.py)" as Row1 #F8FAFC {
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Depth-2 heuristic tree\n(longest axis, t = 0.5)\nthe gate's reference" as Heur #FECACA
     }
 
-    package "NOSP Solution (09_recursive_node_wise_predictor)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Recursive Step Cell f_psi (Autoregressive Network)\nContract: nosp_recursive_node.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Local Split Axis [3] + Local Split Offset + Stop/Recurse Flag" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
+    rectangle "Inputs\nBunny (canonical Stanford Bunny)\n240 views x 64 rays, seed 1337\nshells 0.4,0.6,1,2,4,8" as Inputs #E0F2FE
 
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
-    }
+    rectangle "Stage dataset (S.datagen)\nnosp_datagen -> shared cache\n.nospds (flat v2 ground truth)" as Dataset #BAE6FD
 
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (1/1 full run, cost ratio = 0.6138 vs D1)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    rectangle "Stage hier-datagen (R.hier_datagen)\nnosp_hier_datagen -> trees.hier\n+ verify_hier_format.py" as Hier #BAE6FD
+
+    rectangle "Stage audit (S.headroom_audit)\nnosp_headroom_audit\noracle gain vs const 1.2537 %" as Audit #BAE6FD
+
+    rectangle "Stage train (R.train_recursive)\ntrain_recursive_predictor.py\none run per seed: 1337, 7, 42" as Train #BAE6FD
+
+    rectangle "Stage eval (R.recursive_eval)\nnosp_recursive_eval (C++ cost kernel)\nheld-out views, 60 per seed" as Eval #BAE6FD
+
+    rectangle "Stage summary (R.gate_summary)\nGateSpec: every seed < 1.0\n-> verdict.json, gate_summary.md" as Summary #BAE6FD
+
+    rectangle "<b>Verdict: PASS</b> (exit 0)\n3/3 seeds pass" as Verdict #FEF08A
+
+    Inputs -right-> Dataset
+    Dataset -right-> Hier : shared orbit
+    Hier -right-> Audit : pre-check
+    Audit -right-> Train : learnable
+    Train -right-> Eval : model.onnx per seed
+    Eval -right-> Summary : meanRatio, per seed
+    Summary -down-> Verdict
+    Heur -down-> Eval : reference
 }
 
 ' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
+' ROW 2: METHOD - SHARED STEP FUNCTION AND ONNX CONTRACT
 ' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: Current Node AABB Bounds + Parent Hidden State + Camera Pose" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
-    }
+package "2. Method: shared step h_child = f_psi(h_parent, g_local, v_cam)" as Row2 #F8FAFC {
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\nCurrent Node AABB Bounds + Parent Hidden State + Camera Pose" as InTensor #E0F2FE
-        rectangle "Recursive Step Cell f_psi (Autoregressive Network)\nContract: nosp_recursive_node.onnx\nGoal: Autoregressive recurrent step function applied recursively down tree nodes." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Local Split Axis [3] + Local Split Offset + Stop/Recurse Flag</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+    rectangle "RecursiveNodeModel (torch)\n2-layer MLP, hidden 64\ninput 64 + 24 + 12 = 100\nheads: axis (3), t (1), is_leaf (1)" as Model #E0F2FE
 
-    Orbit -[hidden]right-> ModelSpec
+    rectangle "ONNX step graph (CONTRACT 4)\nopset 17, unrolled to 4 levels\nstatic N = 15 nodes, one call per level\ninputs node_features [N,24], camera_features [N,12],\nparent_index [N]; outputs axis_logits, t_offset, is_leaf" as Onnx #38BDF8
+
+    rectangle "RecursivePredictor (C++)\nStepLevel once per tree level\n(batch of the whole level)\nCost C = ct*boxTests + ci*triTests\nct = 1.0, ci = 1.2" as Cpp #0284C7
+
+    Model -right-> Onnx : export_onnx
+    Onnx -right-> Cpp : Load, Predict
 }
 
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>Autoregressive Variable-Depth Growth</b>" as GeomCard #DCFCE7 {
-        rectangle "Autoregressively Generated Subdivision:\n- Step 1: Subdivides Root into Cell A & Cell B\n- Step 2: Recursively conditions on Cell A bounds\n- Step 3: Continues until termination condition" as GeomPlane #86EFAC
-        rectangle "Locally Conditioned Sub-Bounding Boxes:\n- Each child plane conditioned on actual parent geometry\n- Adaptive variable-depth tree" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (re-declared 2026-10-16, fixed)" as GateCard #DCFCE7 {
+        rectangle "For every seed: pooled depth-2 model cost /\npooled depth-2 heuristic cost\n(longest axis, t = 0.5) on held-out views < 1.0" as GateText #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Allows dynamic tree depth per branch based on local node volume\nand remaining triangle density.
-        
-        <b>Evaluation Status:</b>
-        Gate: Cost ratio < 1.0 vs depth-1 baseline
-        Verdict: <b>PASS (1/1 full run, cost ratio = 0.6138 vs D1)</b>
-    end note
+
+    card "Measured result (full run 2026-11-05)" as ResultCard #DCFCE7 {
+        rectangle "Ratio per seed: 1337 0.9367, 42 0.9344, 7 0.9322\n<b>PASS: 3/3 seeds</b>\nReported, not gated: depth-2 / depth-1 = 0.5771\nLatency p99 D4 = 304.0 us (budget 200 us, not gated)" as ResultText #86EFAC
+    }
+
+    rectangle "Outputs under playground/_output/09_recursive_node_wise_predictor/full/\n04_train/seed*/model.onnx, 05_eval/recursive_gate_summary.md\n06_summary/gate_summary.md, verdict.json" as Outputs #FFFFFF
+
+    GateText -right-> ResultText : applied to
+    ResultText -down-> Outputs
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+Cpp -[hidden]down-> Verdict
+Verdict -[hidden]down-> GateCard
 
 @enduml

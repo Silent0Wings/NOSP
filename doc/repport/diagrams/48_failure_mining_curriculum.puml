@@ -1,0 +1,133 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 48: Failure-Mining Curriculum
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs\nbunny_v240_r64_seed1337_fixed.nospds\n240 train views, 60 held-out views\n(idea 09's control split)" as Inputs #E0F2FE
+
+    package "Baseline (control)" as Baseline #FEE2E2 {
+        rectangle "Control: idea 09's recipe,\nunchanged, uniform weights\n(gate baseline)" as Control #FECACA
+    }
+
+    rectangle "dataset\nshared fixed-radius dataset" as S1 #BAE6FD
+    rectangle "labels\nnosp_hier_datagen: idea 09's\ndepth-3 label trees" as S2 #BAE6FD
+    rectangle "train_control\nidea 09's recipe per seed,\ntraining views" as S3 #BAE6FD
+    rectangle "mine\n5-fold out-of-fold model cost /\nlabel-tree cost, training views only" as S4 #7DD3FC
+    rectangle "train_curriculum\nsame recipe, seed and views,\ncapped per-view weights" as S5 #38BDF8
+    rectangle "rollouts\ncontrol and curriculum:\ndepth-2 trees, held-out views" as S6 #38BDF8
+    rectangle "score_arms\nnosp_pred_eval tree mode,\nsame views and rays" as S7 #0284C7
+    rectangle "parity\nboth arms vs all-triangles loop" as S8 #0284C7
+    rectangle "summary\nGateSpec decision\n(gate_summary.md)" as S9 #0284C7
+    rectangle "Verdict (verdict.json)\n<b>FAIL (0/3)</b>" as Verdict #FEF08A
+
+    Inputs -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> S5
+    S5 -right-> S6
+    S6 -right-> S7
+    S7 -right-> S8
+    S8 -right-> S9
+    S9 -right-> Verdict : decides
+    Baseline -[hidden]down-> S1
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method" as Row2 #F8FAFC {
+
+    package "Out-of-fold hardness (inside training set)" as Mine #E0F2FE {
+        rectangle "Each fold's model: recipe at uniform\nweights on the other folds, scored on\nits own fold by nosp_pred_eval\nhardness = model cost / label-tree cost" as Hard #7DD3FC
+    }
+
+    package "Capped weighting (excess over label)" as Weight #E0F2FE {
+        rectangle "weight proportional to hardness - 1\ncap 3.0 (a view counts for at most\n3 uniform views); mean kept at 1" as Cap #38BDF8
+    }
+
+    package "Model (idea 09 recursive step cell)" as Model #E0F2FE {
+        rectangle "train_weighted.py restates idea 09's trainer\nsame seeds (1337, 7, 42), same views,\ndepth 2 with labels at depth 3" as Train #0284C7
+    }
+
+    Hard -right-> Cap : per-view hardness
+    Cap -right-> Train : sample weights
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared, PROVISIONAL)" as GateCard #DCFCE7 {
+        rectangle "For every seed (min 3 units):\nratio vs control <= 0.99\nworst-decile ratio <= 0.97\n(held-out views)" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL (0/3)</b>\nratio vs control: 1.00316 (seed 1337),\n1.00081 (seed 7), 0.99999 (seed 42)\nworst decile: 1.00537, 1.00251, 1.00184" as Result #FCA5A5
+
+    rectangle "Outputs under playground/_output/48_failure_mining_curriculum/full/\n09_summary/gate_summary.md, 04_mine/, 07_score_arms/, verdict.json" as Outs #BBF7D0
+
+    note right of GateCard
+        <b>Read next to the FAIL:</b> cost / SAH
+        curriculum 1.0236, 1.0183, 1.0206
+        control 1.0204, 1.0174, 1.0206 (seeds
+        1337, 7, 42). The gate does not
+        compare against SAH.
+
+        <b>Decile:</b> 6 views of 60 per seed.
+    end note
+
+    Gate -right-> Result : compared
+    Result -right-> Outs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

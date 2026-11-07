@@ -1,0 +1,120 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 39: Recursive Node-Wise Adaptive Depth
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict)
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Dataset: nosp_datagen on the bunny\n240 views x 64 rays, seed 1337\nCt 1.0, Ci 1.2" as In_Data #E2E8F0
+    rectangle "configs/budgets.json\nnode caps 7 and 15 (gate 15)\nmax 4 levels; pre-check 2.0 %" as In_Cfg #E2E8F0
+
+    rectangle "01 dataset: S.datagen" as S01 #BAE6FD
+    rectangle "02 labels: x39_adaptive_tree label, 4 levels\nnodes 0..6 checked vs nosp_hier_datagen" as S02 #BAE6FD
+    rectangle "03 precheck: x39 collapse per rooted shape\noracle stop gain at cap 15: 0.566 %\n<b>< 2.0 %: STOP</b>" as S03 #FECACA
+    rectangle "04-08: train, predict, score, parity, summary\n[not run: flow stopped at precheck]" as S04 #F1F5F9
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "fixed-depth recursive model\nat the same node cap (control)" as B_Fixed #FECACA
+    }
+
+    rectangle "<b>Verdict (verdict.json): FAIL</b>\nstopped early at precheck\nno seed scored" as Verdict #FEF08A
+
+    In_Data -right-> S01 : dataset
+    In_Cfg -right-> S02 : budgets
+    S01 -down-> S02 : dataset
+    S02 -down-> S03 : deep labels
+    S03 -down-> S04 : stop
+    S04 -down-> Verdict : GateFailed
+    S03 -right-> B_Fixed : baseline
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: recursive predictor with a learned stop decision" as Row2 #F8FAFC {
+
+    package "Arms (per node cap, per seed)" as Arms #E0F2FE {
+        rectangle "fixed_capN: every level of the\nfull tree of N nodes (control)" as Fixed #7DD3FC
+        rectangle "adaptive_capN: best-first, never more\nthan N nodes, down to 4 levels" as Adaptive #38BDF8
+        Fixed -[hidden]right-> Adaptive
+    }
+
+    package "Adaptive step model (train_adaptive_depth.py)" as Step #E0F2FE {
+        rectangle "Adaptive step: budget input + stop head\nONNX per seed (1337, 7, 42)" as StepModel #7DD3FC
+    }
+
+    rectangle "C++ tool x39_adaptive_tree\nDeepTree (x39_core)\nlinks x38_core and nosp_core" as Tool #E0F2FE
+
+    Arms -[hidden]down-> StepModel
+    StepModel -[hidden]down-> Tool
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (provisional, thresholds await owner)" as GateCard #DCFCE7 {
+        rectangle "For every seed (1337, 7, 42), at cap 15:\npooled adaptive cost / pooled fixed cost\n<= 0.98 on held-out views" as Criteria #86EFAC
+    }
+
+    note right of GateCard
+        <b>Verdict: FAIL (stopped early)</b>
+        <b>Reason:</b> oracle stop policy gain 0.566 %
+        at a node cap of 15, below the 2.0 % pre-check.
+        Nothing was trained, so no seed is scored.
+    end note
+
+    rectangle "Outputs: playground/_output/39_recursive_node_wise_adaptive_depth/\nfull/03_precheck/precheck.md, collapse.csv, verdict.json" as Outputs #DCFCE7
+
+    Criteria -[hidden]right-> Outputs
+}
+
+Verdict -[hidden]down-> Fixed
+Tool -[hidden]down-> Criteria
+
+@enduml

@@ -1,0 +1,121 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 33: Gaussian Splat View Culling
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ROW 1: FLOW
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    package "Inputs (read by the flow)" as In #F1F5F9 {
+        rectangle "external/3d/bunny.obj.txt\n(bunny surface splats, 256^2, fov 45 deg)" as InBunny #E0F2FE
+        rectangle "nosp_splat_datagen.exe\n(generate, --eval)" as InDatagen #E0F2FE
+        rectangle "configs/gate.json\n(G1 >= 25 %, G2 40 dB, G3 15 %)" as InGate #E0F2FE
+    }
+
+    rectangle "dataset\nnosp_splat_datagen generate:\noracle cutoffs, PSNR, counters" as S1 #BAE6FD
+    rectangle "headroom (G1 pre-check)\nfrustum-surviving splats and tile keys\nFAIL here -> exit 4, stages 03-06 not run" as S2 #7DD3FC
+    rectangle "train\ntrain_splat_cutoff.py (torch missing\n-> exit 3, INCOMPLETE)" as S3 #7DD3FC
+    rectangle "export\nONNX checker, dataset binding,\nshapes, range, parity vs trainer (1e-5)" as S4 #7DD3FC
+    rectangle "eval\nDEPLOYED ONNX on held-out views\n-> predictions.csv -> nosp_splat_datagen --eval" as S5 #7DD3FC
+    rectangle "summary\nG2 + G3 decision (GateSpec)\nwrites reports/summary.md" as S6 #38BDF8
+
+    rectangle "<b>Verdict: FAIL</b> (exit 4)\n0 / 2 G2/G3 methods pass\nG1 headroom: PASS" as Verdict #FCA5A5
+
+    InBunny -down-> S1
+    InDatagen -down-> S1
+    InGate -down-> S2
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S6 -down-> Verdict : decide
+}
+
+package "Baseline (pale red, declared)" as Base #FEE2E2 {
+    rectangle "b0_frustum\n(frustum-only, no cutoff)" as BaseB0 #FECACA
+    rectangle "b1_teleport\n(random previous view's cutoff)" as BaseB1 #FECACA
+    rectangle "oracle_scalar\n(eta reference)" as BaseOracle #FECACA
+}
+
+' ROW 2: METHOD
+package "2. Method: pose-to-depth-cutoff predictor (deployed ONNX)" as Row2 #F8FAFC {
+    package "Model (tools/training/train_splat_cutoff.py)" as Model #F0F9FF {
+        rectangle "Input 'features' [N,14]\npose features (pos, target, up,\nmedian distance)" as Feat #E0F2FE
+        rectangle "nosp_train pose Fourier lift\n+ ResMLP trunk" as Trunk #BAE6FD
+        rectangle "Heads: t_scalar [N,1]\nand t_grid [N,64] (8x8 cells)" as Heads #7DD3FC
+        rectangle "Asymmetric SmoothL1 loss,\nconformal margin on validation views" as Loss #38BDF8
+        Feat -right-> Trunk
+        Trunk -right-> Heads
+        Heads -down-> Loss : trained on oracle cutoffs
+    }
+
+    package "Culling effect (C++ evaluator)" as Cull #F0F9FF {
+        rectangle "Splats past the predicted cutoff\nskipped before projection,\ntile duplication and sort" as Skip #7DD3FC
+        rectangle "Scored by PSNR vs the unculled\nrender, and tile keys vs b0" as Score #38BDF8
+        Skip -right-> Score
+    }
+    Model -[hidden]right-> Cull
+}
+
+' ROW 3: GATE AND RESULT
+package "3. Gate and result" as Row3 #F0FDF4 {
+    card "Gate (configs/gate.json, PROPOSED; decided on 06_summary)" as GateCard #DCFCE7 {
+        rectangle "G1 (headroom): one family removes >= 25 % of splats and of tile keys\nG2: >= 99 % of held-out views at >= 40 dB, none below 35 dB, mean eta >= 0.70\nG3: >= 15 % tile keys removed vs b0_frustum, and fewer than b1_teleport\nG2 and G3 are one decision: one head must meet all of them" as GateText #86EFAC
+    }
+
+    card "Result (playground/_output/33_gaussian_splat_view_culling/full/verdict.json)" as ResCard #DCFCE7 {
+        rectangle "<b>FAIL</b>, passed 0 of 2 units\nG1 PASS (scalar 28.2 % splats, grid 38.6 %)\npred_scalar: 98.6 % views >= 40 dB, min 37.7 dB,\neta 0.524, key reduction 17.2 %\npred_grid: 96.1 % views >= 40 dB, min 34.97 dB,\neta 0.569, key reduction 15.4 %" as ResText #86EFAC
+    }
+
+    rectangle "Main outputs under full/\nreports/summary.md\n01_dataset .. 06_summary (stage folders)\nverdict.json, state.json" as Outputs #BBF7D0
+
+    GateText -right-> ResText : decided by
+    ResText -down-> Outputs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

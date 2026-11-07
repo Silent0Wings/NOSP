@@ -42,86 +42,96 @@ header NOSP Architectural Breakdown // Idea Blueprint
 title Idea 16: View-Conditioned Parameter Predictor
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Bunny views (free_oriented)\n1000 directions x 6 shells, 64 x 64 rays\n6000 views x 525 family-3 candidates" as In #E0F2FE
+
+    rectangle "dataset\nnosp_datagen --families free_oriented" as S1 #BAE6FD
+
+    rectangle "pca_dataset\nsame views, --families pca" as S2 #BAE6FD
+
+    rectangle "train_proposal\nseed 1337, 100 epochs\ninterleaved split, 600 test views" as S3 #7DD3FC
+
+    rectangle "export_onnx\nunder _output only\n(not assets/neural)" as S4 #7DD3FC
+
+    rectangle "predict + eval\nnormal snapped to 21 normals\nnosp_pred_eval rebuild + trace" as S5 #7DD3FC
+
+    rectangle "eval_baselines\nAA-SAH, PCA, exhaustive, NOSP\n+ onnxruntime latency" as S6 #38BDF8
+
+    rectangle "<b>Verdict: FAIL (exit 4)</b>\n0/1 runs pass\nNOSP/AA-SAH = 1.016 (> 1)" as V #FEF08A
+
+    package "Baselines (pale red)" as Base #FEE2E2 {
+        rectangle "AA-SAH (tool SAH cost)\nPCA family, best offset per view\n(3 axes x 25 offsets)" as BL #FECACA
+        rectangle "Median split\nnot implemented (no median mode\nin nosp_pred_eval)" as Med #FCA5A5
     }
 
-    package "NOSP Solution (16_view_conditioned_parameter_predictor)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Parameter Proposal MLP\nContract: nosp_param_predictor.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Continuous Builder Vector theta: {CellSize, LeafCapacity, Bias}" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
-
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
-    }
-
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (2/2 gates passed, cost ratio = 0.8560 vs PCA)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    In -right-> S1 : views
+    S1 -right-> S2 : same poses
+    S2 -right-> S3 : labels
+    S3 -right-> S4 : checkpoint
+    S4 -right-> S5 : onnx
+    S5 -right-> S6 : predictions
+    S6 -right-> V : gate
+    BL -up-> S6 : compared with
+    Med -up-> S6 : not measured
 }
 
-' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
-' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: Camera View Pose + Distance Shell R" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
-    }
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\nCamera View Pose + Distance Shell R" as InTensor #E0F2FE
-        rectangle "Parameter Proposal MLP\nContract: nosp_param_predictor.onnx\nGoal: Predict continuous partitioner builder parameters theta per view." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Continuous Builder Vector theta: {CellSize, LeafCapacity, Bias}</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: predict an oriented split plane" as Row2 #F8FAFC {
 
-    Orbit -[hidden]right-> ModelSpec
+    rectangle "Input: 30 features\nview features (view_features)\nbunny geometry descriptors" as In2 #E0F2FE
+
+    rectangle "ViewConditionedParameterMLP\nTrunk: 4 x (Linear 128 + SiLU)\nfrom 30 inputs" as Core #38BDF8
+
+    rectangle "Heads\nnormal (3), offset (1), split_prob (1)\nONNX: input_features -> normal, offset, split_prob" as Heads #7DD3FC
+
+    rectangle "Loss on measured family-3 labels\nlambda_n 2.0, lambda_d 1.5, lambda_p 0.5\nlambda_smooth 0.2 (view smoothness)" as Loss #BAE6FD
+
+    In2 -right-> Core : features
+    Core -right-> Heads : predicts
+    Heads -right-> Loss : trained against
 }
 
+
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>Continuous Hyperparameter Proposal theta</b>" as GeomCard #DCFCE7 {
-        rectangle "Dynamically Parameterized C++ Partitioning:\n- Close View: Fine cell size, low leaf capacity\n- Distant View: Coarse cell size, high leaf capacity" as GeomPlane #86EFAC
-        rectangle "Continuously Tuned Sub-Volumes:\n- Builder parameters modulated by viewpoint angle\n- Standard deterministic builder execution" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared)" as GateCard #DCFCE7 {
+        rectangle "NOSP-oriented beats AA-SAH and PCA\n(cost ratio <= 1.00) on the bunny, normal snapped\nto the 21 family-3 normals; inference < 0.1 ms;\nview smoothness regularized (training property)" as GateText #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Wraps neural proposal around deterministic C++ builders;\nbeats AA-SAH and PCA baselines across orbit viewpoints.
-        
-        <b>Evaluation Status:</b>
-        Gate: Beats AA-SAH and PCA (cost ratio <= 1.0), latency < 0.1ms
-        Verdict: <b>PASS (2/2 gates passed, cost ratio = 0.8560 vs PCA)</b>
+
+    rectangle "Measured (600 held-out views)\nNOSP / AA-SAH = 1.016 (fail)\nNOSP / PCA = 0.9855 (pass)\nlatency 28.07 us (pass)\nmean cost: NOSP 55499 vs AA-SAH 54627" as Res #4ADE80
+
+    rectangle "<b>FAIL (exit 4)</b>\nAA-SAH criterion fails by 1.6 %;\nNOSP beats PCA, not AA-SAH" as Verd #FEF08A
+
+    rectangle "Output files\n08_eval_baselines/five_baseline_report.md\n04_export_onnx/nosp_view_param_predictor.onnx\nverdict.json" as Out #F1F5F9
+
+    note right of Out
+        <b>Caveat:</b> the earlier PASS (hand formula on a
+        generated point cloud) is void. The median row
+        is not measured.
     end note
+
+    GateText -right-> Res : measured
+    Res -right-> Verd : decides
+    Verd -down-> Out : recorded in
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+' Layout anchors
+Base -[hidden]down-> Core
+GateText -[hidden]right-> Out
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
 
 @enduml

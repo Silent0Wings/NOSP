@@ -1,0 +1,129 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 14: Per-View Structure Selection
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Bunny poses\n1000 directions x 6 shells\n(0.4, 0.6, 1, 2, 4, 8), seed 1337" as In #E0F2FE
+
+    rectangle "poses\nnosp_datagen --dump-poses\ncheck: 6000 poses" as S1 #BAE6FD
+
+    rectangle "select\nnosp_structsel, 64 x 64 rays per view\nevery entrant, counted kernel" as S2 #7DD3FC
+
+    rectangle "report\nstage_report.build_report\nstructure_selection_bunny.md" as S3 #7DD3FC
+
+    rectangle "<b>Verdict: PASS</b>\n9/11 units; G1 8 of 10 applicable Ok\n(needs 7); G2 report with VDI" as V #FEF08A
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Single global best entrant\nuniform-grid at backend cell size\n(mean 55004, ratio 0.951 vs flatbvh-sah)" as Glob #FECACA
+    }
+
+    In -right-> S1 : pose list
+    S1 -right-> S2 : poses.csv
+    S2 -right-> S3 : structures.nospstruct
+    S3 -right-> V : gate
+    Glob -right-> V : oracle gain against it
+}
+
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: cheapest structure per view" as Row2 #F8FAFC {
+
+    package "Entrants (10 applicable + quadtree)" as Ents #F1F5F9 {
+        rectangle "Counted and Ok (8)\nbruteforce, bvh-index, tinybvh,\nflatbvh-sah, uniform-grid, rtree,\npca-oriented, nosp-oracle" as Ok #BAE6FD
+        rectangle "Uncounted (2)\noctree, kdtree\n(no sound export to CountedTree)" as Unc #E2E8F0
+        rectangle "NotApplicable (1)\nquadtree (2-D only)" as NA #E2E8F0
+    }
+
+    rectangle "Cost per view\nCt x nodeTests + Ci x triTests\nCt = 1, Ci = 1.2\nwinner = lowest composite" as Cost #7DD3FC
+
+    rectangle "View-dependence index (VDI)\nshare of views whose winner is not\nthe global best" as VDI #38BDF8
+
+    Ok -right-> Cost : composite per view
+    Unc -down-> NA : not counted
+    Cost -right-> VDI : winner histogram
+}
+
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared)" as GateCard #DCFCE7 {
+        rectangle "G1: at least 7 of the 10 applicable entrants\nhave status Ok in structures.nospstruct\nG2: report written with a finite VDI\nVDI is a finding, not a pass/fail" as GateText #86EFAC
+    }
+
+    rectangle "Measured (verdict.json)\n6000 views (1000 x 6 shells)\n8 of 10 applicable entrants Ok\nVDI 0.4962: winner differs on 49.6 %\nper-view oracle vs global best: 4.369 %" as Res #4ADE80
+
+    rectangle "<b>PASS (exit 0)</b>\nat least 7 applicable entrant Ok and\nreport with VDI present" as Verd #FEF08A
+
+    rectangle "Output files\n02_select/structures.nospstruct, entrants.csv\n03_report/structure_selection_bunny.md\nverdict.json" as Out #F1F5F9
+
+    note right of Out
+        <b>Caveats:</b> vendored exports (bvh-index,
+        tinybvh, rtree) use the common kernel with
+        axis 0, so this is not a library benchmark.
+        PASS does not mean per-view choice wins.
+    end note
+
+    GateText -right-> Res : measured
+    Res -right-> Verd : decides
+    Verd -down-> Out : recorded in
+}
+
+' Layout anchors
+Base -[hidden]down-> Ents
+GateText -[hidden]right-> Out
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

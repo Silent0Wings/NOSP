@@ -1,0 +1,118 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 29: kNN Confidence Gate
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict) and baseline
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Bunny multi-shell datasets\nshells 0.4, 1, 4; 1000 views; 64 rays\nseeds 1337, 2027, 4242" as In #BAE6FD
+
+    rectangle "01_dataset\nnosp_datagen\n3 seeds" as S1 #E0F2FE
+    rectangle "02_split\ninterleaved 70 / 15 / 15\ncap_holdout 15 % on random axis" as S2 #E0F2FE
+    rectangle "03_signals\nnosp_knn_confidence signals\nk = 3, 5, 8 (gate k = 5)" as S3 #E0F2FE
+    rectangle "04_calibrate\nfit_gate.py fit on calib fold\nthresholds.json" as S4 #E0F2FE
+    rectangle "05_heldout_cpp\nnosp_knn_confidence heldout\nlive re-measure of test poses" as S5 #E0F2FE
+    rectangle "06_paths\nreported, not gated" as S6 #E0F2FE
+    rectangle "07_gate\nGATE_SPEC over 6 units" as S7 #E0F2FE
+    rectangle "<b>Verdict: FAIL</b>\n0 / 6 units pass" as V #FEF08A
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Distance-only gate\ncalibrated to the same precision" as B1 #FCA5A5
+    }
+
+    In -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> S5
+    S5 -right-> S6
+    S6 -right-> S7
+    S7 -right-> V
+    S4 -[hidden]down-> Base
+    B1 -up-> S5 : coverage compared
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: kNN validity signals and calibration" as Row2 #F8FAFC {
+
+    rectangle "Three signals from neighbours' cost vectors\ns_dist (distance), s_margin (vote margin),\ns_agree (agreement)" as Signals #E0F2FE
+    rectangle "Decision\naccept the proposed split plane, or\nre-infer it when the gate rejects it" as Decision #BAE6FD
+    rectangle "Calibration (fit_gate.py)\nClopper-Pearson 95 % lower bound of non-flat\nprecision >= 0.97; largest coverage wins\ngrids: agree 20, margin 6, dist 20" as Calib #7DD3FC
+    rectangle "7 arms: g1 (all three signals),\ndistance_only, agree_only, margin_only,\nagree_margin, agree_dist, margin_dist" as Arms #38BDF8
+
+    Signals -right-> Decision
+    Decision -right-> Calib : thresholds
+    Calib -right-> Arms
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate: for every seed x split" as GateCard #DCFCE7 {
+        rectangle "G1 keeps rho >= 0.97 on >= 97 % of accepted\nnon-flat test poses, non-flat coverage >= 35 %,\ncoverage >= 10 pp above distance-only gate" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL</b>, 0 / 6 pass\nmin non-flat coverage 0.0, min coverage gain 0.0 pp\nparity mismatches (g1): 0" as Res #FEF08A
+
+    rectangle "Status: README says flow not yet run and gate awaiting owner confirmation;\nverdict.json (2026-11-05) records the FAIL above" as Status #FEF3C7
+
+    rectangle "Outputs: playground/_output/\n29_knn_confidence_gate/full/\n07_gate/reports/knn_confidence_summary.md;\n04_calibrate/*/thresholds.json; verdict.json" as Out #F1F5F9
+
+    Gate -right-> Res : decides
+    Res -right-> Status
+    Status -right-> Out
+}
+
+' Layout anchors
+In -[hidden]down-> Signals
+Signals -[hidden]down-> GateCard
+
+@enduml

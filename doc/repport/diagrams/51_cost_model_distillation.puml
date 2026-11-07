@@ -1,0 +1,131 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 51: Cost Model Distillation
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs: idea 01's dataset (.nospds)\n1000 directions x 6 shells, 64 rays, Ct 1.0, Ci 1.2\n153 axis candidate cells per view (cost vector)" as Inputs #E0F2FE
+
+    rectangle "dataset\nshared datagen stage: idea 01's .nospds" as S1 #FFFFFF
+    rectangle "prepare\nsplits: interleaved, cap_holdout; Ct and Ci checked;\nnorm stats and best constant cell from training views" as S2 #FFFFFF
+    rectangle "train\nper seed x split (1337, 7, 42): surrogate and\nclassifier, 60 epochs, training views only" as S3 #FFFFFF
+    rectangle "picks\ndeployed ONNX graphs choose a candidate id\non each held-out view (only ids leave this stage)" as S4 #FFFFFF
+    rectangle "score\nnosp_pred_eval root mode: each pick rebuilt and\ntraced on the same views and rays" as S5 #FFFFFF
+    rectangle "parity\nbuilt planes vs all-triangles loop" as S6 #FFFFFF
+    rectangle "cost_report\nmeasured costs vs baselines and SAH (decides nothing)" as S7 #FFFFFF
+    rectangle "timing (GATE: speedup)\nbuild-and-trace vs surrogate per candidate, one thread;\nrefused unless the hardware preflight passes" as S8 #FFFFFF
+    rectangle "summary\nGateSpec: every seed x split, min 6 units" as S9 #FFFFFF
+
+    package "Baselines (pale red)" as Base #FEE2E2 {
+        rectangle "Best constant cell\non training views: eta = 0" as Base1 #FECACA
+        rectangle "Per-view oracle\n(measured cheapest cell): eta = 1" as Base2 #FECACA
+        rectangle "Direct classifier\nsame size; reported control" as Base3 #FECACA
+    }
+
+    rectangle "<b>Verdict: FAIL (2 of 6 seed x split units pass)</b>\nverdict.json, full run 2026-11-05" as Verdict #FEF08A
+
+    Inputs -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S6 -down-> S7
+    S7 -down-> S8
+    S8 -down-> S9
+    S2 -right-> Base1 : eta 0
+    S5 -right-> Base2 : eta 1
+    S3 -right-> Base3 : control
+    S9 -down-> Verdict : decide_gate
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: surrogate ranks candidates, never measures" as Row2 #F8FAFC {
+
+    rectangle "CostSurrogate (ranker)\nCandidate Embedding(153, 16) + pose encoding\nLinear-ReLU-Linear-ReLU-Linear(1), hidden 64\nOutput: log(cost / cheapest measured cost); 8401 params" as Surr #38BDF8
+
+    rectangle "DirectClassifier (control)\npose encoding -> Linear-ReLU(40) -> Linear-ReLU(40)\n-> Linear(153) logits; cross-entropy on measured winner\n8353 params" as Clf #7DD3FC
+
+    rectangle "rank_candidates.pick()\ncheapest candidate by surrogate score, among the cells\nmeasured on a training view; returns a candidate id only" as Pick #0284C7
+
+    rectangle "Rule 9: the surrogate's predicted numbers never\nreach a gate; only the traced cost of its pick does" as Rule #BAE6FD
+
+    Surr -right-> Pick : ranks
+    Pick -down-> Rule : pick traced
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    note as Gate
+        <b>Gate (PROVISIONAL, awaits owner confirmation):</b>
+        for every seed x split: pooled eta of the surrogate's measured
+        picks on the held-out views >= 0.5, and surrogate scoring is at
+        least 100 times faster per candidate than build-and-trace
+        eta = (sum C_constant - sum C_surrogate) / (sum C_constant - sum C_oracle)
+    end note
+
+    note as Result
+        <b>Verdict (verdict.json): FAIL, 2 of 6 units pass</b>
+        interleaved: eta 0.560 (seed 1337), 0.525 (seed 7), 0.498 (seed 42)
+        cap_holdout: eta 0.091 (1337), -0.242 (7), 0.099 (42): all fail
+        Speedup: about 5,300 to 6,250 per candidate in all six units (passes)
+        Main outputs: playground/_output/51_cost_model_distillation/full/
+        09_summary/gate_summary.md, 07_cost_report/cost_report.md, 08_timing/timing.json
+    end note
+}
+
+Verdict -[hidden]down-> Gate
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

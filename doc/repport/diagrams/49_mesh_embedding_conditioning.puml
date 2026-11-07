@@ -1,0 +1,128 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 49: Mesh Embedding Conditioning
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs: 5 meshes (idea 50's configs/meshes.json)\nbunny, elongated_diagonal, high_depth_complexity,\ncurved_torus, ellipsoid_cluster; leave-one-mesh-out folds\n(idea 50's lomo_protocol.py)" as Inputs #E0F2FE
+
+    rectangle "datasets\nnosp_datagen per mesh: 240 views, 64 rays" as S1 #FFFFFF
+    rectangle "labels\nnosp_hier_datagen: idea 09 label trees, depth 3" as S2 #FFFFFF
+    rectangle "descriptors\n8 geometry descriptors, z-scored per fold\non the 4 training meshes only" as S3 #FFFFFF
+    rectangle "train\nper fold x seed (1337, 7, 42): both arms,\n60 epochs, on the training views" as S4 #FFFFFF
+    rectangle "eval (GATE)\nnosp_recursive_eval on the held-out mesh:\nboth arms and its depth-2 heuristic" as S5 #FFFFFF
+    rectangle "vs_sah (reported, not gated)\nnosp_pred_eval, forensic: each arm vs plain SAH" as S6 #FFFFFF
+    rectangle "parity\nbuilt trees vs all-triangles loop, triangles conserved" as S7 #FFFFFF
+    rectangle "summary\nGateSpec: every held-out mesh, min 5 units" as S8 #FFFFFF
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "No-descriptor arm\nidea 09's recipe via idea 48's\ntrain_weighted.py at weight 1.0" as Base1 #FECACA
+        rectangle "Depth-2 heuristic\nlongest-axis tree, traced on the\nsame rays by nosp_recursive_eval" as Base2 #FECACA
+    }
+
+    rectangle "<b>Verdict: FAIL (0/5 held-out mesh units pass)</b>\nverdict.json, full run 2026-11-05" as Verdict #FEF08A
+
+    Inputs -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S6 -down-> S7
+    S7 -down-> S8
+    S5 -right-> Base2 : ratio denominator
+    S4 -right-> Base1 : control arm
+    S8 -down-> Verdict : decide_gate
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: conditioned recursive node model" as Row2 #F8FAFC {
+
+    rectangle "Conditioned node step (arm 'conditioned')\nh_child = SiLU(fc2(SiLU(fc1([h_parent, g_local, v_cam]) + W_d d)))\nsame inputs as idea 09's node model; d is the only new input" as Model #38BDF8
+
+    rectangle "Descriptor d (8 values, z-scored per fold)\naspect_ratio_y, aspect_ratio_z, compactness,\npca_lambda_1, pca_lambda_2, pca_lambda_3,\nlog_triangles, density_factor" as Desc #BAE6FD
+
+    rectangle "W_d: zero at start, added to fc1\nexported ONNX: for one mesh, a constant\nshift of fc1's bias (export_graph)" as Wd #7DD3FC
+
+    rectangle "Deployed graph: idea 09's contract (CONTRACT.md s.4)\nno new graph input; one ONNX per held-out mesh" as Graph #0284C7
+
+    Desc -right-> Wd : times W_d
+    Wd -down-> Model : added to fc1
+    Model -down-> Graph : exported
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    note as Gate
+        <b>Gate (PROVISIONAL, awaits owner confirmation):</b>
+        for every held-out mesh: pooled conditioned-model cost / pooled
+        depth-2 heuristic cost < 1.0, and pooled over all folds
+        conditioned-model cost / no-descriptor cost <= 0.99
+        Criteria per mesh: ratio_vs_heuristic < 1, ratio_vs_no_descriptor <= 0.99
+    end note
+
+    note as Result
+        <b>Verdict (verdict.json): FAIL, 0 of 5 meshes pass</b>
+        All-folds conditioned / no-descriptor: 1.23623 (gain -0.23623)
+        No-descriptor seed spread: 0.21540
+        Idea 50's control (same protocol, 3/15 units) is the reference point
+        Main outputs: playground/_output/49_mesh_embedding_conditioning/full/
+        08_summary/gate_summary.md, 05_eval/costs.json, verdict.json
+    end note
+}
+
+Verdict -[hidden]down-> Gate
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

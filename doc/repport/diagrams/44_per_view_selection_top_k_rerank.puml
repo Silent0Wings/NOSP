@@ -1,0 +1,136 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 44: Per-View Selection with Top-k Rerank
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs\nidea 14's orbit: 1000 directions\nx 6 shells = 6000 poses, bunny" as Inputs #E0F2FE
+
+    package "Baseline (top-1 and global best)" as Baseline #FEE2E2 {
+        rectangle "Global best entrant\n(uniform-grid, idea 14)" as GBest #FECACA
+        rectangle "Top-1 selector\n(k = 1, traces nothing)" as Top1 #FECACA
+    }
+
+    rectangle "poses\nnosp_datagen --dump-poses" as S1 #BAE6FD
+    rectangle "select\nnosp_structsel: every pose through\nevery entrant, full-ray sidecar" as S2 #BAE6FD
+    rectangle "estimate\nnosp_structsel --rays 16, low-ray\nsidecar (the charged estimate)" as S3 #BAE6FD
+    rectangle "train\nidea 46's CE selector per\nseed x split, ONNX" as S4 #7DD3FC
+    rectangle "calibrate\ntunes k, margin threshold and\nevery_n on calibration fold" as S5 #7DD3FC
+    rectangle "precheck\ncharged oracle of best arm must\nreach 0.985 of global best" as S6 #38BDF8
+    rectangle "score\ntuned arm on held-out views,\nchoices looked up + charged" as S7 #0284C7
+    rectangle "summary\ngate_summary.md, GateSpec" as S8 #0284C7
+    rectangle "Verdict (verdict.json)\n<b>FAIL (0/6)</b>" as Verdict #FEF08A
+
+    Inputs -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> S5
+    S5 -right-> S6
+    S6 -right-> S7
+    S7 -right-> S8
+    S8 -right-> Verdict : decides
+    Baseline -[hidden]down-> S1
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method" as Row2 #F8FAFC {
+
+    package "Selector (idea 46, CE arm)" as Sel #E0F2FE {
+        rectangle "MLP: pose (4) -> 64 -> 64 -> 4\nReLU, input 'pose', output 'entrant_logits'\nentrants: flatbvh-sah, uniform-grid,\ntinybvh, bvh-index" as SelNet #BAE6FD
+    }
+
+    package "Rerank policy (rerank_policy.py)" as Pol #E0F2FE {
+        rectangle "Fires when margin (top-1 minus top-2\nlogit) is low, or on 1 view in every_n\nArms: k = 2 or 3 structures" as Fire #7DD3FC
+        rectangle "Each of the top k traced with the\nlow-ray grid; lowest composite wins\nNet cost = chosen full-ray cost + k estimates" as Pick #38BDF8
+        Fire -right-> Pick
+    }
+
+    package "Tools and estimate charge" as Tools #E0F2FE {
+        rectangle "nosp_structsel (C++ engine, pinned)\nfull-ray and 16 x 16-ray sidecars\nestimate charge: 6.25 % of a full trace\nper candidate" as Struct #0284C7
+    }
+
+    SelNet -right-> Fire : top-k
+    Pol -[hidden]right-> Tools
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared, PROVISIONAL)" as GateCard #DCFCE7 {
+        rectangle "For every seed x split (min 6 units):\nnet_ratio_vs_global_best <= 0.985\nnet_ratio_vs_top1 <= 1\n(estimate rays charged)" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL (0/6)</b>\nPre-check passed: charged oracle best, interleaved,\n0.9594 / 0.9591 / 0.9589 (seeds 1337 / 7 / 42)\nNet vs top-1 interleaved seed 1337: 1.00067 > 1" as Result #FCA5A5
+
+    rectangle "Outputs under playground/_output/44_per_view_selection_top_k_rerank/full/\n08_summary/gate_summary.md, 06_precheck/, 07_score/, verdict.json" as Outs #BBF7D0
+
+    note right of GateCard
+        <b>Measured:</b> the tuned arm reranks 0.92 %
+        of interleaved views (seed 1337); its net cost
+        is 1.00067 x top-1 on that unit, so the
+        second criterion fails.
+
+        <b>Integrity card (2026-11-06):</b> REVIEW,
+        verdict-is-not-trivial: the global best and
+        the top-1 selector are nested in the
+        model's choices.
+    end note
+
+    Gate -right-> Result : compared
+    Result -right-> Outs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

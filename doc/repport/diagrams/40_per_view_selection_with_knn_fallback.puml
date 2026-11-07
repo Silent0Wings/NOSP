@@ -1,0 +1,129 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 40: Per-View Selection with kNN Fallback
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict)
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Bunny mesh, idea 14's orbit\n1000 directions x 6 shells (full)" as In_Poses #E2E8F0
+    rectangle "configs/fallback.json\nsplits: interleaved, cap_holdout\nknn k = 5; gate 0.985 and 1.0" as In_Cfg #E2E8F0
+
+    rectangle "01 poses: nosp_datagen --dump-poses" as S01 #BAE6FD
+    rectangle "02 select: nosp_structsel\nevery pose through every entrant\n-> .nospstruct sidecar" as S02 #BAE6FD
+    rectangle "03 train: idea 46 selector (CE arm)\nper seed x split, training fold\nONNX bound to the sidecar" as S03 #BAE6FD
+    rectangle "04 calibrate: idea 29 fit_gate.py\nthree signals per tier, calibration fold" as S04 #BAE6FD
+    rectangle "05 score: three-tier policy on\nheld-out views, looked up in sidecar" as S05 #BAE6FD
+    rectangle "06 other_meshes: reported, not gated\n07 summary: gate_summary.md + decision" as S06 #F1F5F9
+
+    package "Baselines (pale red)" as Base #FEE2E2 {
+        rectangle "global best entrant\n(idea 14, whole sidecar)\ngate baseline" as B_Global #FECACA
+        rectangle "selector-only\n(idea 46 choice alone)" as B_Sel #FECACA
+    }
+
+    rectangle "<b>Verdict (verdict.json): FAIL</b>\n0/6 seed x split units pass" as Verdict #FEF08A
+
+    In_Poses -right-> S01 : poses
+    In_Cfg -right-> S02 : entrants
+    S01 -down-> S02 : poses
+    S02 -down-> S03 : sidecar
+    S03 -down-> S04 : selector ONNX
+    S04 -down-> S05 : thresholds
+    S05 -down-> S06 : scores
+    S06 -down-> Verdict : decide_gate
+    S05 -right-> B_Global : baseline
+    B_Global -[hidden]down-> B_Sel
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: three-tier policy with calibrated fallback" as Row2 #F8FAFC {
+
+    package "Tiers (in order)" as Tiers #E0F2FE {
+        rectangle "selector: idea 46's choice,\nif its neighbour signals pass" as T1 #7DD3FC
+        rectangle "knn: same-mesh neighbour vote\n(k = 5), if its signals pass" as T2 #38BDF8
+        rectangle "global_best: default entrant\notherwise" as T3 #7DD3FC
+        T1 -right-> T2 : fails
+        T2 -right-> T3 : fails
+    }
+
+    package "Signals (idea 29, on entrant costs)" as Sig #E0F2FE {
+        rectangle "s_dist, s_margin, s_agree\nfit_gate precision 0.97, conf 0.95,\nflat eps 0.005, retention 0.97" as Signals #BAE6FD
+    }
+
+    rectangle "Python: fallback_policy.py, entrant_confidence.py\nlinks idea 46 and idea 29 scripts; C++ tools\nnosp_datagen, nosp_structsel" as Code #E0F2FE
+
+    Tiers -[hidden]right-> Sig
+    Sig -[hidden]down-> Code
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (provisional, thresholds await owner)" as GateCard #DCFCE7 {
+        rectangle "For every seed x split (min 6 units):\npolicy / global best <= 0.985\npolicy / selector-only <= 1.0" as Criteria #86EFAC
+    }
+
+    note right of GateCard
+        <b>Verdict: FAIL (0/6 units pass)</b>
+        <b>Detail:</b> every seed x split must meet both ratios.
+        idea 29's own gate failed on 2026-11-03, so its signal
+        is not calibrated; thresholds here are fitted by this flow.
+        Integrity flag: global best is nested in the choices.
+    end note
+
+    rectangle "Outputs: playground/_output/40_per_view_selection_with_knn_fallback/\nfull/07_summary/gate_summary.md, 05_score, 04_calibrate, verdict.json" as Outputs #DCFCE7
+
+    Criteria -[hidden]right-> Outputs
+}
+
+Verdict -[hidden]down-> T1
+Code -[hidden]down-> Criteria
+
+@enduml

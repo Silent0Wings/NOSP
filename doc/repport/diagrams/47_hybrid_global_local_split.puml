@@ -1,0 +1,137 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 47: Hybrid Global-Local Split
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs\nbunny_v240_r64_seed1337_fixed.nospds\n240 train views, 60 held-out views\n(idea 09's control split)" as Inputs #E0F2FE
+
+    package "Baselines (gate and reported)" as Baseline #FEE2E2 {
+        rectangle "H0: idea 09's recipe,\nfully node-wise (gate baseline)" as H0 #FECACA
+        rectangle "Heuristic: longest axis,\nt = 0.5 at every node" as Heur #FECACA
+    }
+
+    rectangle "dataset\nshared fixed-radius dataset" as S1 #BAE6FD
+    rectangle "labels\nnosp_hier_datagen: idea 09's\ndepth-3 label trees" as S2 #BAE6FD
+    rectangle "train_control\nH0: idea 09's recipe per seed" as S3 #BAE6FD
+    rectangle "choose_root\nlowest pooled sweep cost over\n153 candidates, training views" as S4 #7DD3FC
+    rectangle "label_below_root\nhgl_label_below_root: labels\nbelow the fixed root" as S5 #7DD3FC
+    rectangle "train_below_root\nH1: same recipe on those labels" as S6 #38BDF8
+    rectangle "rollouts\nH0, H1, H2, heuristic:\ndepth-2 trees, held-out views" as S7 #38BDF8
+    rectangle "score_arms\nnosp_pred_eval tree mode,\nsame views and rays" as S8 #0284C7
+    rectangle "parity\nevery arm vs all-triangles loop\n81,920 rays, 0 mismatches" as S9 #0284C7
+    rectangle "summary\nGateSpec decision\n(gate_summary.md)" as S10 #0284C7
+    rectangle "Verdict (verdict.json)\n<b>PASS (3/3)</b>" as Verdict #FEF08A
+
+    Inputs -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> S5
+    S5 -right-> S6
+    S6 -right-> S7
+    S7 -right-> S8
+    S8 -right-> S9
+    S9 -right-> S10
+    S10 -right-> Verdict : decides
+    Baseline -[hidden]down-> S1
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method" as Row2 #F8FAFC {
+
+    package "Fixed root (C++ tool, idea 47)" as Root #E0F2FE {
+        rectangle "hgl_core (static library)\nsrc/hgl_label_below_root.cpp\ninclude/nosp/hgl/LabelBelowRoot.hpp" as HglCore #BAE6FD
+        rectangle "hgl_label_below_root (executable)\nsrc/tools/hgl_label_below_root_main.cpp\nlinks nosp_core; tests:\nnosp_hgl_label_below_root_tests" as HglTool #38BDF8
+        HglCore -right-> HglTool : linked into
+    }
+
+    package "Learned model below the root (idea 09 recipe)" as Model #E0F2FE {
+        rectangle "Recursive step cell, STEP_INPUT_DIM = 100\nfixed root: axis 1, t = 0.44\n(H1 trains on labels below it only)" as Step #7DD3FC
+    }
+
+    package "Arms compared" as Arms #E0F2FE {
+        rectangle "H1 (gate arm): fixed root +\nlearned nodes below\nH2 (reported): per-view oracle root +\nH0's model" as H1 #0284C7
+    }
+
+    HglTool -right-> Step : labels
+    Step -right-> H1
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared, PROVISIONAL)" as GateCard #DCFCE7 {
+        rectangle "For every seed (min 3 units):\nH1 / H0 <= 1.0 (held-out views)\nH1 / heuristic < 1.0" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: PASS (3/3)</b>\nH1 / H0, seed 1337: 0.99292\nH1 / heuristic, seed 1337: 0.98632\nH1 / SAH (reported, not gated): 1.0132 (seed 1337)" as Result #4ADE80
+
+    rectangle "Outputs under playground/_output/47_hybrid_global_local_split/full/\n10_summary/gate_summary.md, 08_score_arms/, 09_parity/, verdict.json" as Outs #BBF7D0
+
+    note right of GateCard
+        <b>Read next to the PASS:</b> H1 costs more
+        than SAH on every seed (1.0108 to 1.0138).
+        The gate does not compare against SAH.
+
+        <b>Depth:</b> every arm at depth 2
+        (labels at depth 3).
+    end note
+
+    Gate -right-> Result : compared
+    Result -right-> Outs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

@@ -39,89 +39,79 @@ skinparam note {
 
 
 header NOSP Architectural Breakdown // Idea Blueprint
-title Idea 10: Partitioner Gradient (Whole-View Selection)
+title Idea 10: Partitioner Gradient, Variant A (Whole View)
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW - INPUTS, STAGES, VERDICT
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs -> stages -> verdict (run_flow.py)" as Row1 #F8FAFC {
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Global best single structure\n(one slot for the whole dataset,\nnet of dispatch overhead)" as GlobalBest #FECACA
     }
 
-    package "NOSP Solution (10_partitioner_gradient_whole_view)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Structure Topology Selector / Classifier\nContract: nosp_gradient_wholeview.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Optimal Structure ID in {BVH, Octree, UniformGrid, NOSP}" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
+    rectangle "Inputs (orbit of camera poses)\nradius scales 0.4,0.6,1,2,4,8\n1024 directions x 6 depth levels, 64^2 rays\nlook offsets 0, 4 azimuths, seed 1337" as Inputs #E0F2FE
 
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
-    }
+    rectangle "Stage collect (S.partitioner_gradient)\nnosp_partitioner_gradient --variant whole-view\n--workload both -> 01_collect/whole-view_both" as Collect #BAE6FD
 
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (1/2 full run, W_cull best level 5.02%)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    rectangle "Stage tournament\nnosp_partitioner_gradient --tournament\n-> tournament.md / tournament.json" as Tourn #BAE6FD
+
+    rectangle "Stage plots\nplot_partitioner_gradient.py\n(PNG only if matplotlib present)" as Plots #BAE6FD
+
+    rectangle "Stage gate1_decision (the decider)\nrecomputes net gain from cells/costs CSV\nand cross-checks the C++ tournament" as Decide #BAE6FD
+
+    rectangle "<b>Verdict: FAIL</b> (exit 4)\n0/2 workloads pass; rows complete" as Verdict #FEF08A
+
+    Inputs -right-> Collect
+    Collect -right-> Tourn : cells.csv, costs.csv
+    Tourn -right-> Plots
+    Plots -right-> Decide
+    Decide -down-> Verdict : GateSpec
+    GlobalBest -down-> Decide : compared against
 }
 
 ' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
+' ROW 2: METHOD - WHOLE-VIEW CELL AND TWO WORKLOADS
 ' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: Camera Viewpoint + Workload Type (W_ray or W_cull)" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
-    }
+package "2. Method: the cell is the whole view (variant A)" as Row2 #F8FAFC {
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\nCamera Viewpoint + Workload Type (W_ray or W_cull)" as InTensor #E0F2FE
-        rectangle "Structure Topology Selector / Classifier\nContract: nosp_gradient_wholeview.onnx\nGoal: Dynamically select entire spatial partitioner backend per camera view." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Optimal Structure ID in {BVH, Octree, UniformGrid, NOSP}</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+    rectangle "Cell = whole mesh for one\n(pose, orientation, depth level)\nbucket: 6 cached structures\n(bruteforce, flatbvh SAH leaf 4/8/16, pca-oriented)" as Cell #E0F2FE
 
-    Orbit -[hidden]right-> ModelSpec
+    rectangle "W_ray: ray traversal\nCt*nodeTests + Ci*triTests" as WRay #BAE6FD
+
+    rectangle "W_cull: frustum culling\nCn*nodeTests + Co*objectTests" as WCull #BAE6FD
+
+    rectangle "Oracle per cell = cheapest structure,\nminus switching overhead\nnet gain = 1 - C_oracle / C_globalBest" as Oracle #0284C7
+
+    Cell -right-> WRay
+    Cell -right-> WCull
+    WRay -down-> Oracle
+    WCull -down-> Oracle
 }
 
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>Global Acceleration Backend Switching</b>" as GeomCard #DCFCE7 {
-        rectangle "Global Structure Selection per Viewpoint:\n- Close View: Uniform Grid (Fast ray marching)\n- Oblique View: BVH (Tight surface wrapping)\n- Distant View: Octree (Fast hierarchical culling)" as GeomPlane #86EFAC
-        rectangle "Entire Mesh Assigned to Chosen Spatial Index:\n- Zero structural overhead inside the scene\n- Dynamic runtime backend switching" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate 1 (declared, fixed)" as GateCard #DCFCE7 {
+        rectangle "Complete rows for W_ray and W_cull, and POOLED\nnet oracle gain >= 1 % in at least one workload\n(best depth level reported, not gated)" as GateText #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Eliminates one-size-fits-all backend compromises by switching\nspatial algorithms based on distance and orientation.
-        
-        <b>Evaluation Status:</b>
-        Gate: Net oracle gain >= 1% on >= 1 level for both workloads
-        Verdict: <b>PASS (1/2 full run, W_cull best level 5.02%)</b>
-    end note
+
+    card "Measured result (full run 2026-11-05)" as ResultCard #DCFCE7 {
+        rectangle "W_ray pooled 0.000 %, flat share 1.0\nW_cull pooled 0.836 % (best level 5.017 %, not gated)\n<b>FAIL: 0/2 workloads pass the 1 % gate</b>" as ResultText #86EFAC
+    }
+
+    rectangle "Outputs under playground/_output/10_partitioner_gradient_whole_view/full/\n04_gate1_decision/gate1_summary.md, gate1_rules.json\n02_tournament/tournament.md, verdict.json" as Outputs #FFFFFF
+
+    GateText -right-> ResultText : applied to
+    ResultText -down-> Outputs
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+Oracle -[hidden]down-> Verdict
+Verdict -[hidden]down-> GateCard
 
 @enduml

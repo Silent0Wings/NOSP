@@ -1,0 +1,124 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 50: Leave-One-Mesh-Out Protocol
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs: 5 meshes (configs/meshes.json, sha256-pinned)\nbunny, elongated_diagonal, high_depth_complexity,\ncurved_torus, ellipsoid_cluster; idea 09's split seed 1337" as Inputs #E0F2FE
+
+    rectangle "datasets\nnosp_datagen per mesh: 240 views, 64 rays" as S1 #FFFFFF
+    rectangle "labels\nnosp_hier_datagen: idea 09 label trees, depth 3" as S2 #FFFFFF
+    rectangle "train\nper fold x seed (1337, 7, 42): idea 09's recipe,\n60 epochs, on the 4 training meshes' training views" as S3 #FFFFFF
+    rectangle "eval (GATE)\nnosp_recursive_eval on the held-out mesh,\nevery view: model and its depth-2 heuristic" as S4 #FFFFFF
+    rectangle "vs_sah (reported, not gated)\nnosp_pred_eval, forensic: model vs plain SAH" as S5 #FFFFFF
+    rectangle "parity\nbuilt trees vs all-triangles loop" as S6 #FFFFFF
+    rectangle "summary\nGateSpec: every held-out mesh x seed, min 15 units" as S7 #FFFFFF
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Longest-axis heuristic (t = 0.5)\ntraced on the same held-out mesh\n(--baseline-levels 1)" as Base1 #FECACA
+        rectangle "SAH (reported only)\nnever the gate's baseline" as Base2 #FECACA
+    }
+
+    rectangle "<b>Verdict: FAIL (3 of 15 held-out mesh x seed units pass)</b>\nverdict.json, full run 2026-11-05" as Verdict #FEF08A
+
+    Inputs -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S6 -down-> S7
+    S4 -right-> Base1 : ratio denominator
+    S5 -right-> Base2 : reported
+    S7 -down-> Verdict : decide_gate
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: leave-one-mesh-out harness (lomo_protocol.py)" as Row2 #F8FAFC {
+
+    rectangle "Folds: 5, one per held-out mesh\nfolds() keeps the 4 others as training meshes;\nassert_no_mesh_leak() proves folds are disjoint" as Folds #BAE6FD
+
+    rectangle "Model under test (idea 09's recipe, unchanged)\nrecursive node model, ONNX per fold x seed\ntrained by idea 48's train_weighted.py at weight 1.0" as Model #38BDF8
+
+    rectangle "Views: 240 per mesh, 60 held out\nidea 09's split (split seed 1337), pooled by pool_by_mesh()\nsame camera direction index on every mesh" as Views #7DD3FC
+
+    rectangle "Scorer: nosp_recursive_eval, depth 2\n(--levels 2, from configs/meshes.json)\nwith the .hier's Ct 1.0, Ci 1.2" as Scorer #0284C7
+
+    Folds -right-> Model : one model per fold
+    Model -right-> Scorer : graph per held-out mesh
+    Views -down-> Scorer : views scored
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    note as Gate
+        <b>Gate (PROVISIONAL, awaits owner confirmation):</b>
+        for every held-out mesh x seed: pooled depth-2 model cost /
+        pooled depth-2 heuristic cost on the held-out mesh < 1.0
+        Criterion: ratio_vs_heuristic < 1 (threshold from configs/meshes.json)
+    end note
+
+    note as Result
+        <b>Verdict (verdict.json): FAIL, 3 of 15 units pass</b>
+        Passing: bunny seed 1337 (0.968), high_depth_complexity seeds 1337 (0.942) and 42 (0.895)
+        Range over all 15 units: 0.895 (high_depth_complexity, seed 42) to 5.651 (elongated_diagonal, seed 42)
+        Main outputs: playground/_output/50_leave_one_mesh_out_protocol/full/
+        07_summary/gate_summary.md, 04_eval/costs.json, verdict.json
+    end note
+}
+
+Verdict -[hidden]down-> Gate
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

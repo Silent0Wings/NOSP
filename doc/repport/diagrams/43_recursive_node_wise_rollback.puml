@@ -1,0 +1,137 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 43: Recursive Node-Wise Rollback
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs\nbunny mesh, 240 train views,\n60 held-out views, 64 rays\nbunny_v240_r64_seed1337_fixed.nospds" as Inputs #E0F2FE
+
+    package "Baseline (no rollback)" as Baseline #FEE2E2 {
+        rectangle "No-rollback arm\nidea 09's depth-3 tree of the\nsame model, every split kept" as NoRb #FECACA
+    }
+
+    rectangle "dataset\nshared fixed-radius dataset:\nposes, rays, SAH cost" as S1 #BAE6FD
+    rectangle "labels\nnosp_hier_datagen: idea 09's\ndepth-3 label trees" as S2 #BAE6FD
+    rectangle "train\nidea 09's recipe per seed\n(seeds 1337, 7, 42), training views" as S3 #BAE6FD
+    rectangle "rollouts\nautoregressive depth-3 tree of\nthe deployed graph" as S4 #BAE6FD
+    rectangle "precheck\nfiring >= 5 % and oracle gain\n>= 1 % on training views" as S5 #7DD3FC
+    rectangle "train_heads\nRollbackHead per seed on the\noracle's decisions -> ONNX" as S6 #38BDF8
+    rectangle "score_arms\nno-rollback, oracle, learned:\nnosp_pred_eval tree mode" as S7 #38BDF8
+    rectangle "parity\nevery built tree vs an\nall-triangles loop" as S8 #0284C7
+    rectangle "summary\nGateSpec decision\n(gate_summary.md)" as S9 #0284C7
+    rectangle "Verdict (verdict.json)\n<b>PASS (3/3)</b>" as Verdict #FEF08A
+
+    Inputs -right-> S1 : reads
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> S5
+    S5 -down-> S6 : pass
+    S6 -right-> S7
+    S7 -right-> S8
+    S8 -right-> S9
+    S9 -right-> Verdict : decides
+    NoRb -[hidden]down-> S1
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method" as Row2 #F8FAFC {
+
+    package "Base model: idea 09 recursive step cell" as Base #E0F2FE {
+        rectangle "Step cell f(h, g_local, v_cam)\nSTEP_INPUT_DIM = 100\nproduces each node's split and stop" as Step #BAE6FD
+    }
+
+    package "Oracle (offline, measured)" as Oracle #E0F2FE {
+        rectangle "rollback_oracle.py\nevery rooted collapse of a tree\n(up to 26 masks per view), deepest first" as Orc #7DD3FC
+        rectangle "x39_adaptive_tree collapse\ntraces whole-view cost per mask;\nx38_family_tree features and parity" as Tools #38BDF8
+        Orc -right-> Tools : traced cost
+    }
+
+    package "Learned rollback head (inference, no ray traced)" as Head #E0F2FE {
+        rectangle "RollbackHead\ninput [h, g_local, v_cam] (100)\nLinear 100->64, SiLU, Linear 64->1\nBCE, 500 full-batch Adam steps, lr 1e-3" as HeadNet #38BDF8
+        rectangle "Fires at P >= 0.5\ncollapses the node's subtree" as Fire #0284C7
+        HeadNet -right-> Fire
+    }
+
+    Base -right-> Oracle : oracle labels
+    Oracle -right-> Head : decisions
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared, PROVISIONAL)" as GateCard #DCFCE7 {
+        rectangle "For every seed (min 3 units):\npooled learned-rollback cost /\npooled no-rollback cost at depth 3,\nheld-out views <= 0.99\n(ratio_vs_no_rollback)" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: PASS (3/3)</b>\nratio vs no-rollback: 0.9701 (seed 1337),\n0.9727 (seed 7), 0.9707 (seed 42)\nOracle gain 2.9 to 3.2 %, firing 63 to 69 %" as Result #4ADE80
+
+    rectangle "Outputs under playground/_output/43_recursive_node_wise_rollback/full/\n05_precheck/precheck.md, 06_train_heads/, 08_parity/,\n09_summary/gate_summary.md, verdict.json" as Outs #BBF7D0
+
+    note right of GateCard
+        <b>Integrity card (2026-11-06):</b> REVIEW,
+        verdict-is-not-trivial: the baseline
+        (same model, no rollback) is nested in
+        the model's own choices.
+
+        <b>Plan correction:</b> a rollback collapses to
+        SAH below the parent, not to a true leaf.
+    end note
+
+    Gate -right-> Result : compared
+    Result -right-> Outs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

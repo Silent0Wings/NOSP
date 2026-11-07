@@ -42,86 +42,69 @@ header NOSP Architectural Breakdown // Idea Blueprint
 title Idea 07: Asymmetric Split Depth
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW - INPUTS, STAGES, VERDICT
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Best symmetric setting\nat equal plane/node budget\n(sym_ref_c in rows.csv)" as Sym #FECACA
     }
 
-    package "NOSP Solution (07_asymmetric_split_depth)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Asymmetric Depth Budget Allocator + Split Generator\nContract: nosp_asym_depth.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Dual Depth Budget (d_near, d_far) + Sub-Tree Planes" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
+    rectangle "Inputs (run_flow.py)\nMeshes: bunny, elongated_diagonal,\nhigh_depth_complexity\nShells 0.4,0.6,1,2,4,8 x 256 dirs\n(quick: 1,2 x 16 dirs, mode A)" as Inputs #E0F2FE
 
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
-    }
+    rectangle "Stage sweep: run_sweep()\nnosp_depth_budget_sweep per mesh\n-> full/01_sweep/sweep/<mesh>/" as StageSweep #BAE6FD
 
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (6/6 full run, etaPooled = 0.9299)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    rectangle "Stage summary: summary()\nreads each mesh's verdict.json\ngate_summary.md + PASS/FAIL" as StageSummary #BAE6FD
+
+    rectangle "<b>Verdict: FAIL</b> (exit 4)\n0/3 meshes pass (bunny required)" as Verdict #FEF08A
+
+    Inputs -right-> StageSweep : run per mesh
+    StageSweep -right-> StageSummary : per-mesh JSON
+    StageSummary -down-> Verdict : GateSpec
+    Sym -down-> StageSummary : compared against
 }
 
 ' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
+' ROW 2: METHOD - WHAT THE TOOL MEASURES
 ' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: Camera Distance R + Occlusion Depth Profile" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
-    }
+package "2. Method: nosp_depth_budget_sweep (C++, src/tools/DepthBudgetSweepMain.cpp)" as Row2 #F8FAFC {
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\nCamera Distance R + Occlusion Depth Profile" as InTensor #E0F2FE
-        rectangle "Asymmetric Depth Budget Allocator + Split Generator\nContract: nosp_asym_depth.onnx\nGoal: Allocate different refinement depths to near-camera vs far-camera sides." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Dual Depth Budget (d_near, d_far) + Sub-Tree Planes</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+    rectangle "Mode A: plane levels\n(dNear, dFar) in {0..3}^2\nview-optimal root plane + levels per side" as ModeA #E0F2FE
 
-    Orbit -[hidden]right-> ModelSpec
+    rectangle "Mode B: per-side SAH\nleafSize {1..32}^2 at maxDepth 48\nmaxDepth {4,8,16,48}^2 at leafSize 4\n(52 settings per view)" as ModeB #E0F2FE
+
+    rectangle "Scoring: ViewpointMetricProfiler\n(frozen metric), cost C / C_SAH\nevery row has an equal-budget\nsymmetric reference" as Score #BAE6FD
+
+    rectangle "Per-mesh gate JSON (ModeAVerdictJson)\ngatePassed, bestGainPct,\npassingShells, buildTimeIncreasePct" as GateJson #0284C7
+
+    ModeA -right-> Score
+    ModeB -right-> Score
+    Score -down-> GateJson : rows.csv (mode A, --report)
 }
 
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>Asymmetric Depth Allocation (d_near != d_far)</b>" as GeomCard #DCFCE7 {
-        rectangle "Asymmetric Depth Tree Allocation:\n- Near-Camera Half: Deep subdivision (Depth 3, 8 cells)\n- Far-Camera Half: Shallow subdivision (Depth 1, 2 cells)" as GeomPlane #86EFAC
-        rectangle "High-Density Near Sub-Boxes (Fine-Grained)\nLow-Density Far Sub-Boxes (Coarse Leaf)" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (plan section 5, fixed)" as GateCard #DCFCE7 {
+        rectangle "Asymmetric beats best symmetric by\n>= 1.0 % mean C/C_SAH on >= 2/6 shells,\non the bunny AND >= 1 contrasting mesh.\nBuild-time increase reported alongside." as GateText #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Focuses ray partition effort where rays strike visible geometry\nwhile avoiding wasted BVH rebuild overhead on occluded rear.
-        
-        <b>Evaluation Status:</b>
-        Gate: Asymmetric gain over symmetric >= 0.5%
-        Verdict: <b>PASS (6/6 full run, etaPooled = 0.9299)</b>
-    end note
+
+    card "Measured result (full run)" as ResultCard #DCFCE7 {
+        rectangle "bunny: best gain 0.685 %, 0/6 shells\nelongated_diagonal: 0.892 %, 0/6 shells\nhigh_depth_complexity: 0.146 %, 0/6 shells\n<b>FAIL: asymmetric not useful</b>" as ResultText #86EFAC
+    }
+
+    rectangle "Outputs under playground/_output/07_asymmetric_split_depth/full/\n02_summary/gate_summary.md, verdict.json\n01_sweep/sweep/<mesh>/ (rows.csv, rows_b.csv, verdict.json)" as Outputs #FFFFFF
+
+    GateText -right-> ResultText : applied to
+    ResultText -down-> Outputs
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+Verdict -[hidden]down-> ModeA
+GateJson -[hidden]down-> GateCard
 
 @enduml
