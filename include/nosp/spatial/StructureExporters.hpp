@@ -18,10 +18,12 @@
 #include "nosp/spatial/PCAOrientedIndex.hpp"
 #include "nosp/spatial/TraversalKernel.hpp" // Triangle, FlatBVH
 
+#include <cmath>
 #include <cstdint>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace nosp::spatial {
@@ -102,7 +104,25 @@ struct ExportInputs {
 /// order, so which child is visited first depends on the sign of the ray's x and
 /// the counted cost of the same structure swings with the view's octant
 /// (passing-ideas-review, 2026-11-07). Boxes and leaf sets are untouched.
-void AssignNearFirstHints(CountedTree& tree) noexcept;
+/// Defined here, not in StructureExporters.cpp: targets that compile BVHIndex.cpp or
+/// TinyBVHIndex.cpp on their own source lists do not link the exporters.
+inline void AssignNearFirstHints(CountedTree& tree) noexcept {
+    const auto centre = [](const BoundingBox& b, std::uint8_t axis) {
+        return axis == 0 ? b.min.x + b.max.x : axis == 1 ? b.min.y + b.max.y : b.min.z + b.max.z;
+    };
+    for (CountedNode& node : tree.nodes) {
+        if (node.childCount != 2) continue;
+        CountedNode& a = tree.nodes[node.firstChild];
+        CountedNode& b = tree.nodes[node.firstChild + 1];
+        const float d[3] = { std::fabs(centre(a.box, 0) - centre(b.box, 0)),
+                             std::fabs(centre(a.box, 1) - centre(b.box, 1)),
+                             std::fabs(centre(a.box, 2) - centre(b.box, 2)) };
+        node.axis = (d[0] >= d[1] && d[0] >= d[2]) ? 0 : (d[1] >= d[2] ? 1 : 2);
+        // Siblings are allocated together, so both sit before any of their own
+        // children and swapping the two records keeps every index valid.
+        if (centre(a.box, node.axis) > centre(b.box, node.axis)) std::swap(a, b);
+    }
+}
 
 /// Build a binned-SAH `FlatBVH` over `in.objectBoxes` (via
 /// `SplitConstrainedBuilder::BuildDefaultSAH`) and export it.
