@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Clean-build a variant tree, then run ctest 3 times with every core saturated (`induced-load-rerun`).
 
-    python .ignore/scripts/induced_load_ctest.py --build-dir build-variants/gcc --cmake-bin DIR --out DIR
+    python .ignore/scripts/induced_load_ctest.py --build-dir build-variants/gcc --cmake-bin DIR --out DIR [--jobs 1]
 
 Works in a variant tree on purpose: a clean build of build/ would relink the binaries behind
 recorded verdicts. Busy-loop processes are always stopped before exit.
@@ -36,16 +36,19 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--timeout", type=int, default=900, help="ctest per-test timeout, seconds")
+    ap.add_argument("--jobs", type=int, default=0,
+                    help="ctest -j value; 0 = one per core (the 2026-11-05 procedure). The owner's 2026-11-07 rule is 1.")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     cores = os.cpu_count() or 1
+    jobs = args.jobs or cores
     cmake, ctest = str(args.cmake_bin / "cmake.exe"), str(args.cmake_bin / "ctest.exe")
 
     log(f"clean build of {args.build_dir}")
     t0 = time.perf_counter()
     with (args.out / "build.log").open("w", encoding="utf-8", errors="replace") as fh:
         rc = subprocess.run([cmake, "--build", str(args.build_dir), "--clean-first"], stdout=fh, stderr=subprocess.STDOUT).returncode
-    summary = [f"cores: {cores}", f"clean build rc {rc}, {time.perf_counter() - t0:.0f} s"]
+    summary = [f"cores: {cores}, ctest -j{jobs}", f"clean build rc {rc}, {time.perf_counter() - t0:.0f} s"]
     log(summary[-1])
     if rc != 0:
         (args.out / "run_summary.txt").write_text("\n".join(summary) + "\n", encoding="utf-8")
@@ -62,7 +65,7 @@ def main() -> int:
             log(f"ctest run {run} of {args.runs}")
             path = args.out / f"ctest_run{run}.log"
             with path.open("w", encoding="utf-8", errors="replace") as fh:
-                rc = subprocess.run([ctest, "--test-dir", str(args.build_dir), f"-j{cores}", "--timeout", str(args.timeout)],
+                rc = subprocess.run([ctest, "--test-dir", str(args.build_dir), f"-j{jobs}", "--timeout", str(args.timeout)],
                                     stdout=fh, stderr=subprocess.STDOUT).returncode
             temp = args.build_dir / "Testing" / "Temporary"
             for name in ("LastTest.log", "LastTestsFailed.log"):
