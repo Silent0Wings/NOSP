@@ -1,0 +1,235 @@
+# Review of the 7 ideas whose full run passed (2026-11-07)
+
+Owner goal of 2026-11-07, round 7 (`.ignore/owner_decisions.md`). Ideas: 09, 14, 23, 24, 43, 47, 56.
+
+**Method.**
+- Each idea was read against its gate sentence, plan, flow code, full `verdict.json`, stage outputs and integrity result, and against every finding that applies to it in `.ignore/audit/audit_2026-11-07_032828.md`. That audit skipped the PASS ideas, so only its cross-cutting `-CX-` and "Shared" findings apply.
+- Five read-only reviewers did the first pass, one per idea group. Every number below was recomputed from the run outputs; the scripts are named where used.
+- Every issue is rated **bug** (the code does something other than intended), **gate-design flaw** (the code is right, but the gate cannot fail, is too weak, or the sample is too small for the claim) or **harmless** (with the reason).
+- The old verdicts are kept in `.ignore/review/old_verdicts_2026-11-07/`.
+
+## Final table
+
+Filled in as re-runs and confirmation ideas finish (section "Results"). Integrity is `playground/_shared/integrity.py <idea>` after the last run.
+
+| idea | old verdict | new verdict | integrity | verdict.json | what ran |
+|---|---|---|---|---|---|
+| 09 | PASS 3/3 | (confirmation 59) | REVIEW | `playground/_output/09_recursive_node_wise_predictor/full/verdict.json` | not re-run (no bug); confirmation idea 59 |
+| 14 | PASS 9/11 | pending | OK | `playground/_output/14_per_view_structure_selection/full/verdict.json` | re-run after the exporter fix |
+| 23 | PASS 8/8 | (confirmation 63) | REVIEW | `playground/_output/23_axis_split_model1_hdc_3bands_confirm/full/verdict.json` | not re-run (no bug); confirmation idea 63 |
+| 24 | PASS 4/4 | (confirmation 64) | REVIEW | `playground/_output/24_axis_split_model1_hdc_3bands_ensemble/full/verdict.json` | not re-run (no bug); confirmation idea 64 |
+| 43 | PASS 3/3 | pending | REVIEW | `playground/_output/43_recursive_node_wise_rollback/full/verdict.json` | re-run after the epochs fix; confirmation idea 60 |
+| 47 | PASS 3/3 | pending | REVIEW | `playground/_output/47_hybrid_global_local_split/full/verdict.json` | re-run after the epochs fix; confirmation idea 61 |
+| 56 | PASS 3/3 | (confirmation 62) | REVIEW | `playground/_output/56_classifier_vs_sah/full/verdict.json` | not re-run (no bug); confirmation idea 62 |
+
+Ideas re-run only because they share the fixed `nosp_structsel` (all FAIL before): 40, 44, 45, 46, 55.
+
+## Shared findings (more than one idea)
+
+| # | issue | evidence | rating | action |
+|---|---|---|---|---|
+| S1 | The tinybvh and madmann91 exports leave `CountedNode::axis` at 0 and keep the library's child order, so the kernel's sign rule picks the near child from the sign of the ray's x whatever the split axis. The same structure's counted cost swings with the view's octant: tinybvh wins 45.5 % (+++) and 73.8 % (−−−) of views, against 0.4-5.6 % elsewhere (median tinybvh / sah 0.963-0.968 vs 1.238-1.255). This contradicts the plan's near-first rule (plan_per_view_structure_selection.md line 96). | `src/spatial/TinyBVHIndex.cpp:261`, `src/spatial/BVHIndex.cpp:521`, `include/nosp/spatial/CountedTree.hpp:97-103,203-209`; the correct rule already exists in `src/spatial/TinyBVHFlat.cpp:66-80` | bug (shared C++) | **Fixed** in commit 60b58b2e: `AssignNearFirstHints` (`src/spatial/StructureExporters.cpp`) gives every binary node the axis of widest child-centre separation and puts the low child first. The boxes and leaf sets are unchanged. Test `near_first_hints` in `tests/spatial/test_export_tinybvh.cpp` and `test_export_bvh_index.cpp`. Only `nosp_structsel` and the test executables were rebuilt. Every idea that recorded `nosp_structsel` is re-run: 14, 40, 44, 45, 46, 55. [ambigious] [need revision]: the header had documented axis 0 as a known caveat ("can only default to 0"), so the owner may want to confirm that this counts as a bug. |
+| S2 | The nosp-oracle entrant row is set to Ok unconditionally, whatever its per-view statuses are. | `src/tools/StructSelectMain.cpp:352-356` | bug (latent: 6000/6000 view rows were Ok) | **Fixed** in commit 12c603fc: the row is Ok only when every view row is. |
+| S3 | `summarize` can pick nosp-oracle as the global best, though it is never a per-view winner (it would give VDI 1 and a negative gain). | `tools/training/nosp_struct_schema.py:360-366` vs `src/spatial/StructureSelector.cpp:187-190` | bug (latent: 56930.8 > 55004.2) | **Fixed** in commit 12c603fc, test `test_global_best_never_nosp_oracle`. Same importers as S1, so no extra re-run. |
+| S4 | The integrity check reads `units.views` as the generated view count (240), not the scored held-out count (60, the same 60 for every seed). It also stops at the first REVIEW reason, so idea 43's "240 views < 256" is hidden behind "baseline nested". | `playground/_shared/pipeline.py:340`, `playground/_shared/integrity.py:442-448` | bug (shared Python, reporting only) | **BLOCKED for the owner.** Any edit to `playground/_shared/*.py` changes `shared_sha256` (`pipeline.py:83-95`) and turns all 58 recorded verdicts BROKEN, which would mean re-running every idea. That is not a small fix in effect. |
+| S5 | Python run as a subprocess (`model1_generalizer.py`, `export_predictions.py`, `nosp_train/*`) is never hashed into provenance, and the torch version is not recorded. | `playground/_shared/flow_common.py:100-104,145-149`, `pipeline.py:91-95` | bug (shared, provenance gap; did not change any PASS) | **BLOCKED for the owner** for the same reason as S4 (`flow_common.py` is in `_shared`). |
+| S6 | `acceptance.json` and the seed-sweep "test" metrics come from the last-epoch weights, not `best.npz` (the gate scores `best.npz`). | `tools/training/model1_generalizer.py:118-122`, `train.py:126-150` | bug (shared, diagnostics only) | Not fixed: `model1_generalizer.py` runs as a subprocess, so the fix changes no verdict and no gate. It is recorded for a planned change to that module. [ambigious] [need revision] |
+| S7 | DATA-CX-02: oracle labels are chosen and scored on the same jitter-0 ray grid. | audit `:278-284`, `:913` | applies to every idea here; its effect is rated per idea below | 56: confirmation idea 62 re-scores on fresh rays. 14: `--jitter-seed` would be needed (ungated, see 14). |
+| S8 | CPP-CX-03: the cost proxy is not validated against wall clock at decision margins. | audit `:304`, `:909` | every PASS here is a proxy-cost statement | Recorded. No PASS here claims time. Idea 58 already tested 56 in wall clock and failed. |
+
+## 09 recursive_node_wise_predictor
+
+- **Gate** (`scripts/run_flow.py:46-47`, `README.md:15`): for every seed, pooled depth-2 model cost / pooled depth-2 heuristic cost (longest axis, t = 0.5) on the held-out views < 1.0. GateSpec `run_flow.py:51-56`, `baseline_nested=False`. They match.
+- **Results** (60 held-out views per seed). The CIs are a paired view bootstrap with 20,000 resamples (reviewer script `scratchpad/ci09.py`).
+
+| seed | pooled ratio | 95 % CI | views where model < heuristic |
+|---|---|---|---|
+| 1337 | 0.93673 | [0.9191, 0.9536] | 55/60 |
+| 7 | 0.93216 | [0.9157, 0.9482] | 51/60 |
+| 42 | 0.93441 | [0.9156, 0.9523] | 51/60 |
+
+- **Does the margin hold at 60 views?** Yes. Each seed sits 6.3-6.8 points under 1.0, and the joint worst-seed 99.9th percentile is 0.963. A 256-view sample would narrow the CI by about ×0.48, so it would not plausibly flip.
+- **Baseline and leakage:** the heuristic is model-free and outside the model's choices (the model loses to it on 5-9 views). The held-out views are a fixed `SPLIT_SEED` permutation; training never reads them, and there is no early stopping. The 120-epoch setting was tuned on views carved from training.
+
+| # | issue | evidence | rating | action |
+|---|---|---|---|---|
+| 09-1 | The integrity view count is 240, but 60 views are scored | S4 | bug (shared) | BLOCKED (S4) |
+| 09-2 | 60 held-out views < 256 | CIs above | gate-design flaw (owner round 7 item 1) | Confirmation idea **59**: 1024 views, 256 held out, same gate |
+| 09-3 | Held-out views sit between training views on one orbit of one mesh; seeds change only the initialisation | `tools/training/train_recursive_predictor.py:174` | gate-design flaw (scope) | Recorded. A spatially blocked split was not added to 59, because the owner's rule changes only the view count. [ambigious] [need revision] |
+| 09-4 | Weak baseline: the midpoint rule loses about 2 % to a constant root, so the PASS does not show that view conditioning helps | `03_audit/headroom_audit.md` | gate-design flaw (too weak for the idea's claim) | 59 reports a training-chosen best constant tree (reported only) |
+| 09-5 | True-leaf depth-2 cost, not a deployable tree; with SAH completion it is 1.017-1.021 × SAH | `tools/bench/recursive_eval.cpp:605-614` | gate-design flaw (metric) | 59 reports the SAH-completed ratio |
+| 09-6 | Stale docs: README body, plan and `configs/flow.yaml` still state the old depth-1 gate, 48 views and 60 epochs | `README.md:55-58,104`, `configs/flow.yaml:11-16` | harmless (the code and verdict follow the new gate) | README note added |
+
+**Bottom line: the PASS stands, with caveats.** The model robustly beats a weak midpoint heuristic, in proxy cost, on true-leaf depth-2 trees, within one orbit.
+
+## 14 per_view_structure_selection
+
+- **Gate** (`scripts/stage_report.py:46-50`): G1, at least 7 of the 10 applicable entrants are Ok; G2, the report is written with a view-dependence index (VDI). GateSpec `stage_report.py:52-61`; the test `test_declared_gate_text_matches_spec` checks that they match.
+- **Result:** 8 of 10 entrants Ok plus the report. Octree and kdtree are refused at export (`src/spatial/StructureExporters.cpp:69,87`). The margin is one entrant, and it counts the reference rows bruteforce and nosp-oracle.
+- **Claim:** coverage only (`README.md:25`). The VDI 0.4962, oracle gain 4.369 % and uniform-grid's 50.38 % share are ungated findings.
+- **In-sample noise:**
+  - Winners are chosen and scored on the jitter-0 grid (`src/tools/StructSelectMain.cpp:296`), and the tool has no jitter flag.
+  - With a dead band the VDI is 0.455 at 0.5 % and 0.346 at 2 %.
+  - 4.312 of the 4.369 pp of gain comes from views with a gap of at least 2 %, so the winner's curse costs about 0.1 pp or less.
+- **Time pricing:** re-pricing the 6000 views with idea 55's per-entrant ns per composite unit makes flatbvh-sah the global best. Uniform-grid's share then drops from 50.38 % to 0.9 %, the gain to 1.90 % and the VDI to 0.445. Time and proxy winners agree on 45.7 % of views.
+
+| # | issue | evidence | rating | action |
+|---|---|---|---|---|
+| 14-1 | The vendored axis hint (S1): tinybvh supplies 0.072 of the VDI and 0.70 pp of the gain through the octant artifact | S1 | bug | Fixed; 14 re-run (Results) |
+| 14-2 | The proxy charges a grid cell step as one box test; time pricing flips the global best | `include/nosp/spatial/GridDdaTraversal.hpp:16-25`; `playground/_output/55_speed_quality_pareto_policy/full/verdict.json:25-37` | gate-design flaw (ungated finding not supported by the metric) | Recorded; no confirmation idea (round 7 gates, item 7) |
+| 14-3 | Winners are chosen and scored on the same rays | `src/tools/StructSelectMain.cpp:296,117-119` | gate-design flaw (in-sample; bounded, see above) | Recorded; needs an owner-declared VDI gate (item 7) |
+| 14-4 | G1 is coverage only, fixed by exporter code; its margin of 1 depends on the reference rows | `stage_report.py:197-204` | gate-design flaw (disclosed in the README) | Recorded |
+| 14-5 | nosp-oracle row hard-coded Ok | S2 | bug (latent) | Fixed |
+| 14-6 | `summarize` may choose nosp-oracle as global best | S3 | bug (latent) | Fixed |
+| 14-7 | Vendored builds ignore the shared leaf and bin config; no equal-leaf table | `entrants.csv` | harmless (declared; none is the global best) | none |
+| 14-8 | README says "9 of 11 entrants Ok" (it is 8 of 10 plus the report); the ray-clamp comment says [8,128] (it is [16,128]) | `README.md:36,102`; `run_flow.py:35` vs `StructSelectMain.cpp:135` | harmless | README note added; the `run_flow.py` comment is left alone, because editing the script would stale the verdict for a comment |
+
+**Bottom line: the coverage PASS stands.** Its headline numbers are proxy-unit, in-sample, and were partly distorted by S1. The re-run gives the corrected numbers.
+
+## 23 axis_split_model1_hdc_3bands_confirm
+
+- **Gate** (`scripts/run_flow.py:111-112`): for every seed, interleaved passes `nosp_eval` (in the code: etaPooled ≥ 0.85 and costRatio < 1; the text says "mean eta") and cap_holdout pooled eta > 0.514. GateSpec `run_flow.py:42-47`, min 8 units.
+- **Results:** 8/8. Interleaved mean 0.877 (seed 303 is +0.003 over the bar, seed 505 +0.004). Cap mean 0.730, every seed worse than the test-picked constant cell by 1.06-2.02 % of C_SAH.
+- **The finding that changes the reading:**
+  - The same declared run **failed 7/8 on the other machine on 2026-10-18**: seed 303's cap was 0.446 (`.ignore/implementation/session_2026-10-16_findings.md:654-656`; `todo.md:153`).
+  - The current PASS is the 2026-11-02/03/05 re-run on `amd-5900hs-laptop`. Same dataset sha, configs and seeds; the epoch-1 losses agree to 1e-8, and the runs diverge after about epoch 20 (floating-point rounding).
+  - Within one machine, training is deterministic.
+  - The per-seed pass rate is 28/32 on each machine, so P(8/8) ≈ 0.34. Idea 21, which 23 confirms, now fails 7/8.
+- **Seeded permutation (`tools/training/dataset_preprocessor.py:552`):** it never runs here. `NumpyDataLoader` and `make_dataloader` are called only from `tools/training/tests/test_preprocessor.py`. Training uses a torch DataLoader that shuffles the training split only (`nosp_train/model1.py:259-266,855-857`). Export is sequential under `eval()` and `no_grad` (`export_predictions.py:235-268`). `nosp_eval` looks views up by id. No evaluated number depends on order.
+- **Seeds are fresh vs 21** (disjoint sets). The diff with 21 is the docstring, the seed list and a launcher comment only.
+
+| # | issue | evidence | rating | action |
+|---|---|---|---|---|
+| 23-1 | The declared run failed 7/8 on the original machine; the PASS is a re-run on new hardware. Each seed's cap result is chaotic in rounding, and P(8/8) ≈ 0.34 | above | gate-design flaw (sample too small for a per-seed "every" gate under this variance) | Confirmation idea **63**: 8 fresh seeds, same gate. The other machine's side is the owner's. The owner should revisit `owner_decisions.md:52` ("idea 23's valid PASS settles it"). [ambigious] [need revision] |
+| 23-2 | A zero-parameter 1-NN reaches interleaved 0.9265, above every seed | reviewer script `scratchpad/knn_eta2.py` | gate-design flaw (no baseline outside the model on eta) | Recorded; a kNN eta baseline is not part of the owner's round 7 rule, so 63 keeps the gate |
+| 23-3 | The cap labels are almost one value (Y on 900/900, t = 0.94 on 847/900); every seed loses to the test-picked constant | `06_eval/seed*_cap_holdout.md` | gate-design flaw | Recorded |
+| 23-4 | The gate text says "mean eta"; the code uses etaPooled plus costRatio < 1 | `run_flow.py:20,111`; `src/spatial/HeadroomEvaluator.cpp:146-151` | bug (gate wording; the decision follows "passes nosp_eval") | README erratum added; the scripts are not edited (that would stale the verdict) |
+| 23-5 | Provenance gap for subprocess Python | S5 | bug (shared) | BLOCKED (S5) |
+| 23-6 | Last-epoch acceptance metrics | S6 | bug (shared, diagnostics) | S6 |
+| 23-7 | All seeds share one dataset and one test set | `03_train/*.log` | gate-design flaw (pseudo-replication, minor) | Recorded |
+| 23-8 | `CAP_ETA_MIN = 0.514` is stale; idea 18's current mean is 0.371 | `run_flow.py:40` | harmless (stricter) | none |
+
+**Bottom line: the PASS does not mean what it claims.** The run is legitimate and has no leakage, but it is about a 1-in-3 draw that failed on the other machine.
+
+## 24 axis_split_model1_hdc_3bands_ensemble
+
+- **Gate** (`scripts/run_flow.py:183-184`): for every ensemble of 4, the same two criteria as 23. GateSpec `run_flow.py:43-49`, min 4 units. Members, seeds, K and the combining rule were declared before the first run.
+- **Results:**
+  - 4/4. Interleaved: E3 is +0.006 over the bar. Cap: 0.631-0.767.
+  - On cap, each ensemble scores **below its members' mean, 4/4**. On interleaved the ensembles rescue 2 failing members.
+  - On the other machine, 2026-10-18: **FAIL 3/4** (E4 cap 0.390).
+- **Seeded permutation:** never runs here (same reasoning as 23). The ensemble offset equals the members' mean to within 7.5e-7.
+
+| # | issue | evidence | rating | action |
+|---|---|---|---|---|
+| 24-1 | The declared run failed 3/4 on the original machine; P(4/4) ≈ 0.59 at the pooled rate | findings `:679-681`; `todo.md:154` | gate-design flaw (sample too small; machine-dependent) | Confirmation idea **64**: 8 fresh ensembles, same gate. The other machine's side is the owner's. [ambigious] [need revision] |
+| 24-2 | The gate does not test the claim ("averaging targets the seed failures"): on cap the ensembles are below their members | `10_member_comparison/member_comparison.md` | gate-design flaw | 64 reports the member comparison |
+| 24-3 | Rows 23-2 to 23-7 apply unchanged | as 23 | as 23 | as 23 |
+| 24-4 | Stale baseline description in the GateSpec docstring | `run_flow.py:5-6,48-49` | harmless (the criteria are absolute) | README note added |
+
+**Bottom line: the PASS does not mean what it claims.** Ensembling makes interleaved more robust (8/8 ensembles pass on both machines), but "every ensemble also clears cap" failed on the original machine.
+
+## 43 recursive_node_wise_rollback
+
+- **Gate** (`README.md:15`, `run_flow.py:50`, `configs/rollback.json:11`): for every seed, pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views ≤ 0.99. GateSpec `run_flow.py:52-59`, `baseline_nested=True`. They match.
+- **Results** (60 held-out views; view bootstrap, reviewer script `scratchpad/r43.py`):
+
+| seed | learned / no-rollback | 95 % CI | learned / SAH (95 % CI) | views worse than no-rollback | learned tree = SAH tree |
+|---|---|---|---|---|---|
+| 1337 | 0.97009 | 0.9660-0.9741 | 0.99929 (0.9986-0.9998) | 0/60 | 51/60 |
+| 7 | 0.97272 | 0.9691-0.9765 | 0.99944 (0.9988-0.9999) | 4/60 | 53/60 |
+| 42 | 0.97074 | 0.9665-0.9748 | 0.99959 (0.9985-1.0005) | 0/60 | 54/60 |
+
+- **Can rollback do worse than its baseline at all?** Yes; it is not guaranteed by construction.
+  - The gated arm's decision comes from a learned head on step-graph features. The docstring of `learned_rollback` says "No ray is traced" (`scripts/train_rollback.py:243-252,118-127`).
+  - The head is trained on training views only (`run_flow.py:210-221,261-266`) and scored on held-out views (`run_flow.py:285,291-292`). Seed 7 loses on 4 views.
+  - Only the oracle arm uses the scored rays' cost table (`run_flow.py:288-289`), and it is reported, not gated.
+- **But the baseline is weak:**
+  - The no-rollback tree costs 1.027-1.030 × SAH.
+  - Collapsing the root gives the SAH tree, so a fixed "always collapse the root" rule passes too (0.971 / 0.973 / 0.971). The head learned close to that rule (51-54 root collapses of 60).
+  - Against SAH the learned arm gains 0.04-0.07 %, and seed 42's CI includes 1.0.
+
+| # | issue | evidence | rating | action |
+|---|---|---|---|---|
+| 43-1 | The baseline is a tree worse than SAH, and SAH is one of the arm's own choices, so a fixed rule passes | `README.md:58`; `scripts/rollback_oracle.py:5-8`; `07_score_arms/seed1337_learned.md` (costRatio 0.999294) | gate-design flaw (passable with no learning) | Confirmation idea **60**: the same ≤ 0.99 every-seed gate against SAH, 1024 / 256 views, 120 epochs |
+| 43-2 | The base model trained 60 epochs while idea 09 (the declared "control") moved to 120 on 2026-11-05, before 43's run; an undertrained base widens the deficit that rollback recovers | `run_flow.py:390-391` (before the fix); `09/scripts/run_flow.py:76`; audit TRAIN-41-01, CHAIN-02 (`:548`) | bug (the code does not do what its own comment declares) | **Fixed** in commit 65042951 (epochs 120, test `test_the_base_model_trains_with_the_controls_settings`); 43 re-run. [ambigious] [need revision]: changed after the results, but it restores the flow's declared intent and strengthens the baseline, which makes the gate harder |
+| 43-3 | The oracle arm is in-sample and cannot lose | `run_flow.py:288-289` | harmless (declared, not gated) | none |
+| 43-4 | Head labels are in-sample on a 64-ray grid (DATA-CX-02, DATA-46-01) | `run_flow.py:210-221` | harmless (the 2.7 % gap is far above the label noise) | none |
+| 43-5 | The seeds share one dataset and split (60 distinct views); the split is not blocked | `run_flow.py:164-169` | harmless (CI upper bound 0.9765) | none |
+| 43-6 | "Head fired" counts nodes inside subtrees that were already collapsed | `train_rollback.py:251` | harmless (reporting) | none |
+| 43-7 | The integrity check hides "240 views < 256" behind "baseline nested" | S4 | bug (shared) | BLOCKED (S4) |
+| 43-8 | Stale README: "no full run", "Results: None", "the control's" epochs | `README.md:36,100,128-130` | harmless | README updated with the results |
+
+**Bottom line: the PASS stands only in the literal sense.** The gate was met and could have failed. But the gain is the base tree's deficit to SAH; it says nothing in favour of learned rollback.
+
+## 47 hybrid_global_local_split
+
+- **Gate** (`README.md:85`, `run_flow.py:47-48`): for every seed, pooled H1 / H0 on held-out views ≤ 1.0 and pooled H1 / depth-2 heuristic < 1.0. GateSpec `run_flow.py:50-59`. They match.
+- **Results** (60 held-out views; fixed root Y, t = 0.44; reviewer scripts `scratchpad/ci47.py`, `ci47b.py`):
+
+| seed | H1/H0 | 95 % CI | H1/heuristic | 95 % CI | H1/SAH | H2/H1 (oracle root) |
+|---|---|---|---|---|---|---|
+| 1337 | 0.99292 | [0.98776, 0.99792] | 0.98632 | [0.9823, 0.9903] | 1.0132 | 0.99628 |
+| 7 | 0.99346 | [0.99021, 0.99672] | 0.98397 | [0.9799, 0.9879] | 1.0108 | 1.00052 |
+| 42 | 0.99331 | [0.98998, 0.99660] | 0.98691 | [0.9835, 0.9902] | 1.0138 | 0.99410 |
+
+- **Margin at 60 views:**
+  - Joint bootstrap P(fail) is 0.0019, so view sampling would not plausibly flip it.
+  - But the 0.7 % margin is the same size as the effect of the H0 training bug (47-1).
+- **Baseline:** H1 cannot fall back to H0 or to the heuristic, and the root is chosen from training views only (`run_flow.py:166`).
+
+| # | issue | evidence | rating | action |
+|---|---|---|---|---|
+| 47-1 | H0 is declared "idea 09's recipe, unchanged" but trained 60 epochs, while 09 uses 120. Axis accuracy is 0.593-0.621 vs 09's 0.643-0.650; under-training hurts H0 (which must also learn the root) more than H1 | `run_flow.py:371-372` (before the fix); `09/scripts/run_flow.py:76`; `03_train_control/train_seed1337.log` | bug | **Fixed** in commit 65042951 (epochs 120, test `test_h0_trains_with_the_controls_settings`); 47 re-run. [ambigious] [need revision] as 43-2 |
+| 47-2 | The gate cannot separate "the root needs no view dependence" from "H0's learned root is poor"; the oracle per-view root H2 beats H1 on 2/3 seeds | table above | gate-design flaw | Confirmation idea **61**: 1024 / 256 views, H0 at 120 epochs, same gate, H2 reported |
+| 47-3 | Pseudo-replication: all seeds share the root, views and labels (H1/H0 seed range 0.0005) | `run_flow.py:162-172` | gate-design flaw (minor) | Recorded |
+| 47-4 | 60 held-out views < 256 | joint P(fail) 0.0019 | gate-design flaw (owner round 7 item 1) | 61 |
+| 47-5 | A 0.7 % proxy margin with no timing check (CPP-CX-03) | S8 | gate-design flaw for any runtime reading | Recorded |
+| 47-6 | SAH is not part of the gate; H1 costs 1.011-1.014 × SAH | `10_summary/gate_summary.md` | harmless (declared; owner recorded "not adopted") | none |
+| 47-7 | Stale docs ("no full run", PROVISIONAL) | `README.md:37,105-107`; `run_flow.py:18,61` | harmless | README updated with the results |
+| 47-8 | The audit's DATA-38-02 premise ("control 09 passed on 6 shells") is wrong: 09's gate uses the single-radius `trees.hier`, byte-identical to 47's (sha256 `474db98c…`) | both `trees.hier` | harmless (audit text error) | Noted here |
+
+**Bottom line:** in the narrow reading ("a fixed root is no worse than 09's 60-epoch learned root"), the PASS stands. The catalog claim needs the 120-epoch re-run and confirmation idea 61.
+
+## 56 classifier_vs_sah
+
+- **Gate** (`README.md:15`, `run_flow.py:73-75`): for every seed, on the held-out unseen directions, three criteria:
+  - pooled classifier / SAH < 1;
+  - the upper bound of its 95 % direction-bootstrap CI < 1;
+  - the CI upper bound of classifier / best-constant < 1.
+- GateSpec `run_flow.py:77-88`; it matches one-to-one.
+- **Results** (cap_holdout: 972 views, 162 directions; reviewer scripts `scratchpad/decomp56.py`, `extra56.py`, `const56.py`):
+
+| seed | clf/SAH [CI] | clf/const 73 [CI] | picks = SAH | saving from non-SAH picks: gain / loss / net (% of SAH) | clf / cell 18 (best fixed plane in hindsight) |
+|---|---|---|---|---|---|
+| 1337 | 0.99459 [0.99370, 0.99543] | 0.99501 [0.99398, 0.99598] | 0.2 % | 0.637 / 0.097 / 0.541 | 1.00056 |
+| 7 | 0.99641 [0.99549, 0.99730] | 0.99683 [0.99578, 0.99782] | 0.1 % | 0.553 / 0.194 / 0.359 | 1.00239 |
+| 42 | 0.99773 [0.99664, 0.99890] | 0.99814 [0.99696, 0.99937] | 0.2 % | 0.497 / 0.270 / 0.227 | 1.00371 |
+
+- **How much of the margin comes from picks equal to SAH?** None. 1-2 views per seed reproduce SAH's partition, and they contribute 0.0000 %. The whole saving comes from non-SAH picks that beat SAH.
+- **Is SAH being a candidate a problem?** No.
+  - SAH's root is centroid-binned, while the cells sit on a 51-step lattice, so SAH is reproduced on 11.8 % of views at most and never as the oracle.
+  - The "nested" flag rests only on the rejected-pick fallback, which fired 0 times.
+  - The gate can fail: 31-37 % of picks are worse than SAH, and seed 42 clears criterion 3 by only 0.0006.
+- **Held out:**
+  - Cap directions satisfy y > 0.7, and a training direction inside the cap would refuse the run (`run_flow.py:216-219`).
+  - There is no checkpoint selection (`train_surrogate.py:100-121`).
+  - The constant cell and pose normalisation come from training rows.
+- **Seeded permutation:** `dataset_preprocessor.py:552` is never executed by 56. The shuffles that do run (`train_surrogate.py:165-176`) order training minibatches only. Picks are a deterministic argmax.
+
+| # | issue | evidence | rating | action |
+|---|---|---|---|---|
+| 56-1 | Picks are scored on the same jitter-0 grid the labels came from, and the gain (0.23-0.54 %) is smaller than the per-view re-jitter regret (p95 1.05-2.39 %) | `src/spatial/PredictionEvaluator.cpp:484`; `BatchDataCollector.cpp:374-380`; audit DATA-CX-02 | gate-design flaw | Confirmation idea **62**: idea 56's recorded picks re-scored on 4 fresh jitter grids, same three criteria |
+| 56-2 | Criterion 3's constant is one training-chosen cell; the classifier does not beat cell 18 (best fixed plane in hindsight) | `extra56.py` | gate-design flaw | Recorded; 62 reports cell 18 (reported only, since it is chosen in hindsight) |
+| 56-3 | Thin margin on seed 42 (criterion 3 cleared by 0.0006) | `verdict.json` | gate-design flaw (sample) | Covered by 62 |
+| 56-4 | The arm and cap were chosen after idea 51's cap result; the gate directions are 1-3° from 51's | `plan:19,36,43-45` | gate-design flaw (not an independent test) | Recorded; a different region or mesh would be a new owner gate. [ambigious] [need revision] |
+| 56-5 | Proxy-only; idea 58's wall-clock test failed, and inference costs more than the gain | S8; idea 58 | harmless for the declared claim | Recorded (56 = proxy-only PASS, round 4) |
+| 56-6 | The "baseline nested" REVIEW | `run_flow.py:84`; `PredictionEvaluator.cpp:504-509` | harmless (0 rejected picks; SAH-equal picks contribute nothing) | none |
+| 56-7 | The rule-9 hit at `dataset_preprocessor.py:552` | above | harmless (never called) | none |
+| 56-8 | Stale README and plan text ("no full run", "Results: None") | `README.md:38,99-101`; `plan:4` | harmless | README updated with the results |
+
+**Bottom line: the PASS stands, with caveats.** It is a proxy-cost result on the label rays' own grid, it does not beat the best fixed plane in hindsight, and it is thin on seed 42. Confirmation idea 62 tests it on fresh rays.
+
+## Results
+
+(Filled in as the runs finish.)

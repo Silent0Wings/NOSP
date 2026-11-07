@@ -38,3 +38,11 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 **Why:** idea 21 passed 8/8 only on its re-run after the seeding fix, and changing the initialization alone moved per-seed numbers by up to 0.3 eta. Fresh seeds, declared before the run, rule out that the re-run was a lucky draw (owner decision 2026-10-18, entry `model1-3bands-confirmation`).
 
 **Gate (declared before the first run):** identical to idea 21. For every seed, the interleaved run passes `nosp_eval` (mean eta >= 0.85) AND the cap_holdout pooled eta is > 0.514.
+
+## Review 2026-11-07
+
+From the review of the ideas whose full run passed (`.ignore/review/passing_ideas_2026-11-07.md`). Every issue there has file:line evidence.
+
+- Erratum: the same declared run failed 7/8 on the other machine on 2026-10-18 (seed 303, cap_holdout 0.446). The PASS in the card is the 2026-11-05 re-run on this laptop with the same code, seeds and data; per-seed cap results swing with floating-point rounding, so 8/8 was about a 1-in-3 draw at the measured per-seed rate.
+- Gate wording: "mean eta >= 0.85" in the gate text is what nosp_eval calls passing, which is etaPooled >= 0.85 and costRatio < 1; the decision uses that. A zero-parameter 1-NN reaches interleaved eta 0.9265, above every seed.
+- Confirmation on 8 more fresh seeds: idea 63.
