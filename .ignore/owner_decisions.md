@@ -373,3 +373,10 @@ Results recorded as they came. No threshold changed.
 
 1. **"The arms alternating per view" means blocks with a rotating order:** per view, each arm (classifier, SAH, best constant) runs the audit's full 20 warm-up + 50 timed loop in turn, and the arm order rotates by one per view. Config `timing.schedule = "blocks"`. The report also splits results by timing position.
 2. **Wiring:** idea 58's own tool (`playground/58_classifier_wall_clock/cpp/`, `cwc_arm_timer`) is wired by one add_subdirectory block in the root CMakeLists.txt, as ideas 34-55 are. Build only that target, so idea 56's recorded tools are not rebuilt.
+
+## Owner decisions, round 5 (2026-11-06)
+
+1. **multi-distance-orbit-sampling / `closing-e2e`:** the 2026-11-05 local pipeline_e2e pass (commit not recorded) is not accepted. `ctest -R ^pipeline_e2e$` runs at the closing commit as `post-reboot-pipeline-e2e`, before the cross-GPU run; the entry closes on that pass.
+2. **orbit-target-fov-roll-sweeps / `stage3-sweeps`, FOV and TARGET:** NOT INFORMATION-BEARING at the measured scope. Thresholds unchanged: their pooled gain CIs stay below the declared 1 % bar, so neither enters a training set. Regret >= 0.5 % and the LEARNABLE FOV 75/90 degree rows are recorded as caveats.
+3. **Same sweep, ROLL:** HEADROOM-ONLY, not NO EFFECT, by the plan's own definition (per-configuration gain 0.580-0.940 %, none learnable; regret 0.334 % < 0.5 %). Roll stays out of the model. Each report keeps its measured verdict line, with the ruling added under it. (The question quoted 0.5-0.8 %; the 16:9 rows reach 0.940 %. That doesn't change the verdict.)
+4. **placeholder-elimination-guard:** `placeholder_guard_lint` keeps its name and place; the 6-entry `tests/lint/placeholder_allowlist.txt` is the inventory, and the plan's 2026-10-06 table is marked historical. No code change; the entry closes.

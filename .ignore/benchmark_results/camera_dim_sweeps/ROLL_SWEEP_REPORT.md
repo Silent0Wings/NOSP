@@ -4,6 +4,8 @@ Measured scope only: bunny, 1x shell, N = 250 directions, axis-root family, 64x6
 
 **Verdict: NO EFFECT.** Rule: INFORMATION-BEARING needs pooled gain CI lower bound >= 1.0 % and mean off-diagonal regret >= 0.5 %; HEADROOM-ONLY means headroom varies but regret < 0.5 %.
 
+**Owner ruling 2026-11-06 (owner_decisions.md, round 5), thresholds unchanged: HEADROOM-ONLY, not NO EFFECT.** By the plan's own definition: the per-configuration gain varies (0.580-0.940 %, none learnable) and the regret 0.334 % is below 0.5 %, so the split choice transfers across roll. Roll stays out of the model, as before. The verdict line above is the measured one, kept as written.
+
 Mean off-diagonal transfer regret: 0.334 % (max 0.824 %, 110 pairs).
 
 ## Pooled information gain (oracle vs best constant per configuration)

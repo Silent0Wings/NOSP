@@ -4,6 +4,8 @@ Measured scope only: bunny, 1x shell, N = 250 directions, axis-root family, 64x6
 
 **Verdict: NOT DECIDED BY THE PLAN'S RULE.** Rule: INFORMATION-BEARING needs pooled gain CI lower bound >= 1.0 % and mean off-diagonal regret >= 0.5 %; HEADROOM-ONLY means headroom varies but regret < 0.5 %.
 
+**Owner ruling 2026-11-06 (owner_decisions.md, round 5), thresholds unchanged: NOT INFORMATION-BEARING at the measured scope.** The pooled gain CI [0.714, 0.843] % stays below the declared 1 % bar, so the target offset does not enter a training set. Caveat: regret 0.613 % >= 0.5 %. The verdict line above is the measured one, kept as written.
+
 Mean off-diagonal transfer regret: 0.613 % (max 2.609 %, 600 pairs).
 
 ## Pooled information gain (oracle vs best constant per configuration)
