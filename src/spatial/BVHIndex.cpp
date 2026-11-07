@@ -518,7 +518,7 @@ ExportResult ExportBvhIndex(const BVHIndex& index, CountedTree& out) {
 
         const NodeT& node = src[work.src];
         out.nodes[work.dst].box = FromBvhBox(node.get_bbox());
-        out.nodes[work.dst].axis = 0;
+        out.nodes[work.dst].axis = 0;  // set by AssignNearFirstHints once the pair exists
         out.nodes[work.dst].pad = 0;
 
         const NodeT::Index idx = node.index;
@@ -562,6 +562,7 @@ ExportResult ExportBvhIndex(const BVHIndex& index, CountedTree& out) {
 
     out.maxChildren = 2;
     out.maxDepth = deepest;
+    AssignNearFirstHints(out);
     return ExportOk();
 }
 

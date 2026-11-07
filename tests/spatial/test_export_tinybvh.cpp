@@ -539,6 +539,34 @@ void trace_no_alloc() {
 
 } // namespace
 
+/// Every binary node carries the near-first hint (`AssignNearFirstHints`): `axis`
+/// is the axis of widest child-centre separation and the first child is the low
+/// side on it. Without it the kernel's sign rule visits the children in the
+/// library's order whenever the ray's x is positive, whatever the split axis.
+void near_first_hints(const CountedTree& tree) {
+    std::printf("[near_first_hints]\n");
+    const auto centre = [](const BoundingBox& b, unsigned axis) {
+        return axis == 0 ? b.min.x + b.max.x : axis == 1 ? b.min.y + b.max.y : b.min.z + b.max.z;
+    };
+    std::size_t binary = 0, offX = 0, wrongAxis = 0, highFirst = 0;
+    for (const CountedNode& node : tree.nodes) {
+        if (node.childCount != 2) continue;
+        ++binary;
+        const BoundingBox& a = tree.nodes[node.firstChild].box;
+        const BoundingBox& b = tree.nodes[node.firstChild + 1].box;
+        float best = -1.0f;
+        for (unsigned k = 0; k < 3; ++k) best = std::max(best, std::fabs(centre(a, k) - centre(b, k)));
+        if (std::fabs(centre(a, node.axis) - centre(b, node.axis)) != best) ++wrongAxis;
+        if (centre(a, node.axis) > centre(b, node.axis)) ++highFirst;
+        if (node.axis != 0) ++offX;
+    }
+    CHECK(binary > 0u);
+    CHECK(wrongAxis == 0u);
+    CHECK(highFirst == 0u);
+    CHECK(offX > 0u);  // the bunny has Y and Z splits; all-0 would be the old export
+    std::printf("  binary=%zu offX=%zu wrongAxis=%zu highFirst=%zu\n", binary, offX, wrongAxis, highFirst);
+}
+
 int main() {
     std::printf("nosp tinybvh exporter verification suite\n");
 
@@ -548,6 +576,7 @@ int main() {
     oracle_parity();
     small_inputs();
     trace_no_alloc();
+    near_first_hints(GetFixture().tree);
 
     const double elapsedMs =
         std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();

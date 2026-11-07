@@ -11,8 +11,9 @@
 // What these exports are, and what they are not (StructureExporters.hpp,
 // "The caveat that must travel with any vendored export"): the node boxes and
 // leaf primitive sets are exactly the library's own. None of these libraries
-// stores a split axis, so `CountedNode::axis` stays 0, and the kernel's near-first
-// rule is the common one, not the library's native order. A cost measured here
+// stores a split axis; the two binary exports derive it from the child boxes
+// (`AssignNearFirstHints`), and the kernel's near-first rule is the common one,
+// not the library's native order. A cost measured here
 // is "that structure, traversed by the one common kernel". It must never be
 // reported as the library's native traversal cost.
 
