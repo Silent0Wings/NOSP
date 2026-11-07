@@ -103,7 +103,8 @@ WATCHED = ("tools/bench/preflight.py", "playground/56_classifier_vs_sah/configs/
 
 
 def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "missing"
+    # Over LF bytes: a Windows CI checkout (core.autocrlf) gives the same files CRLF endings.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() if path.is_file() else "missing"
 
 
 def pin_problems() -> List[str]:
