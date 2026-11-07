@@ -1,0 +1,123 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 58: Classifier Wall-Clock Traversal (NOT RUN)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW, STAGES AND VERDICT
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Input: idea 56's full run (read, never retrained)\nverdict.json (PASS), 04_picks/picks.json,\n05_score/arms.json, its graphs and constant cell\n972 cap_holdout gate views, 3 seeds" as In #E0F2FE
+
+    rectangle "1. inputs\nidea 56 full PASS checked; dataset,\ngate views, constant cell and graphs read" as S1 #FFFFFF
+    rectangle "2. inference\neach graph's picks on the gate views\nmust equal idea 56's picks.json" as S2 #FFFFFF
+    rectangle "3. timing\npreflight on AC power, then cwc_arm_timer per seed\n20 warm-up + 50 timed passes, median per view\nclassifier / SAH / constant, arm order rotating" as S3 #FFFFFF
+    rectangle "4. summary\nGateSpec: every seed, pooled wall clock\ngate_summary.md + verdict.json" as S4 #FFFFFF
+
+    rectangle "<b>Verdict: NOT RUN</b>\nno verdict.json yet; the full run\nwaits for the post-reboot batch" as Verdict #E2E8F0
+
+    package "Baselines (timed on the same views and rays)" as Base #FEE2E2 {
+        rectangle "SAH tree\nBuildDefaultSAH, timed by cwc_arm_timer" as B_SAH #FECACA
+        rectangle "best constant tree\nidea 56's constant cell, timed\nby cwc_arm_timer" as B_Const #FECACA
+    }
+
+    In -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> Verdict
+    S3 -right-> B_SAH : timed
+    S3 -right-> B_Const : timed
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: uncounted traversal kernel, one thread, wall clock" as Row2 #F8FAFC {
+
+    rectangle "cwc_arm_timer (C++, nosp_core)\nTraverseRay<false>, uncounted kernel\nover the view's whole ray grid" as M1 #E0F2FE
+    rectangle "Counted pass (not timed)\nproxy Ct x box + Ci x tri per row\nmust reproduce idea 56's arms.json" as M2 #BAE6FD
+    rectangle "Schedule: blocks (this build)\nper row: 20 warm-up, then 50 timed passes\nrounds: other reading, also implemented" as M3 #7DD3FC
+    rectangle "Inference time (reported only)\nidea 56 graph, per pick" as M4 #38BDF8
+
+    M1 -right-> M2 : rows checked
+    M2 -right-> M3 : arms per view
+    M3 -right-> M4 : per pick
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared by the owner 2026-11-06, before any code or run)" as Gate #DCFCE7 {
+        rectangle "for every seed of idea 56's cap_holdout split:\nclassifier / SAH wall clock < 1\nupper 95 % CI < 1\nupper 95 % CI of classifier / best constant < 1" as GateRules #86EFAC
+    }
+
+    note right of Gate
+        <b>Status: NOT RUN (no verdict.json in _output)</b>
+        cwc_arm_timer is built and wired (2026-11-06);
+        the full run is step 4 of the post-reboot batch
+        (preflight on AC first, about 10 min)
+        Outcomes fixed in advance:
+          PASS: start an idea that times the runtime
+                path including inference
+          FAIL: the classifier line closes; idea 56
+                stays a proxy-only PASS
+    end note
+
+    rectangle "<b>NOT RUN</b>\nno result yet; nothing is quoted here" as Result #E2E8F0
+
+    rectangle "Outputs once run: playground/_output/58_classifier_wall_clock/full/\nverdict.json, gate_summary.md (none yet)" as Outputs #FFFFFF
+
+    GateRules -down-> Result
+    Result -down-> Outputs
+}
+
+Verdict -[hidden]down-> M1
+M4 -[hidden]down-> Gate
+Row2 -[hidden]down-> Row3
+
+@enduml

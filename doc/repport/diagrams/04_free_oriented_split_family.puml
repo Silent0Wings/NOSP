@@ -39,89 +39,95 @@ skinparam note {
 
 
 header NOSP Architectural Breakdown // Idea Blueprint
-title Idea 04: Free-Oriented Split Family
+title Idea 04: Free-oriented split family
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW (inputs -> stages -> verdict) and SAH baseline
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs\nbunny mesh and camera poses\nshells 0.4 0.6 1 2 4 8 x R0, 64x64 rays" as In #BAE6FD
+
+    package "_shared/family_root.py stages (+ ordering_residual)" as Stages #F1F5F9 {
+        rectangle "1. dataset\nnosp_datagen --families free_oriented\n-> .nospfam sidecar (family 3)" as S1 #E0F2FE
+        rectangle "2. ordering_residual\nnosp_pred_eval on every oracle plane\nfar-child-first ray fraction\n(mean 1.0 %, caveat above 5 %)" as S2 #E0F2FE
+        rectangle "3. audit\nG1: family-3 oracle headroom over SAH\nper shell; residual printed beside G1" as S3 #E0F2FE
+        rectangle "4. reaudit\nG1 go/no-go: mean >= 1 % or stop" as S4 #FECACA
+        rectangle "5. train (not reached)\nMLP pose -> (normal, t), 3 seeds x 2 splits" as S5 #F1F5F9
+        rectangle "6. predict (not reached)\nONNX on held-out views" as S6 #F1F5F9
+        rectangle "7. eval (not reached)\nnosp_pred_eval rebuilds and traces\nthe predicted plane" as S7 #F1F5F9
+        rectangle "8. baselines (not reached)\nbest constant (normal, t)" as S8 #F1F5F9
+        rectangle "9. summary (not reached)\ngate_summary.md, GateSpec decision" as S9 #F1F5F9
+        S1 -down-> S2
+        S2 -down-> S3
+        S3 -down-> S4
+        S4 -down-> S5
+        S5 -down-> S6
+        S6 -down-> S7
+        S7 -down-> S8
+        S8 -down-> S9
     }
 
-    package "NOSP Solution (04_free_oriented_split_family)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Spherical Directional Classifier + Offset Regressor\nContract: nosp_free_oriented.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Normal Vector n in S^2 [nx, ny, nz] + Scalar Offset d" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
-
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
+    package "Baseline (SAH and best constant)" as Base #FEE2E2 {
+        rectangle "SAH tree\n(eta = 0)" as B1 #FECACA
+        rectangle "Best constant (normal, t)\nchosen on train views" as B2 #FCA5A5
+        B1 -[hidden]down-> B2
     }
 
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (6/6 full run, etaPooled = 0.8712)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    rectangle "Verdict: <b>FAIL</b> (exit 4)\nstopped at G1 by 0.031 points" as V #FEF08A
+
+    In -down-> S1
+    S4 -down-> V : G1 below 1 %
+    S1 -[hidden]right-> B1
 }
 
 ' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
+' ROW 2: METHOD (what the network predicts)
 ' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: Continuous Viewpoint Pose + Silhouette Vector (7D)" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
+package "2. Method: free-oriented root predictor" as Row2 #F8FAFC {
+
+    rectangle "Input: camera pose (10D)\ndirection, log-distance, rot-6D" as Pose #BAE6FD
+
+    package "MLP (_shared/family_root.py, ONNX input pose)" as Net #F0F9FF {
+        rectangle "Linear 128, ReLU\nLinear 128, ReLU" as Trunk #7DD3FC
+        rectangle "normal_logits (21)\n21 icosphere-hemisphere normals" as Logits #38BDF8
+        rectangle "normal_t (21)\nt = 0.02 + 0.96 x sigmoid" as TOut #0284C7
+        Trunk -right-> Logits : heads
+        Trunk -right-> TOut : heads
     }
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\nContinuous Viewpoint Pose + Silhouette Vector (7D)" as InTensor #E0F2FE
-        rectangle "Spherical Directional Classifier + Offset Regressor\nContract: nosp_free_oriented.onnx\nGoal: Select arbitrary continuous 3D plane orientation using geodesic icosphere normals." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Normal Vector n in S^2 [nx, ny, nz] + Scalar Offset d</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+    rectangle "Family 3: 21 normals x 25 offsets\ni.e. 525 candidate planes per view\n(the 3 world axes are among the 21)\nloss CE(normal) + 10 x MSE(t of label normal)" as Fam #E0F2FE
 
-    Orbit -[hidden]right-> ModelSpec
+    Pose -right-> Trunk : feeds
+    TOut -[hidden]down-> Fam
 }
 
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>Continuous Free-Oriented Normal Vector n in S^2</b>" as GeomCard #DCFCE7 {
-        rectangle "Splitting Plane: Arbitrary Oblique Slicing Planes\n- 21 Geodesic Hemisphere Normals + 3 World Axes (24 dirs)\n- Continuous tilt matching silhouette contour" as GeomPlane #86EFAC
-        rectangle "Arbitrary Half-Spaces:\n- Oblique Foreground Wedge\n- Slanted Background Volume" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (GateSpec, verdict.json)" as Gate #DCFCE7 {
+        rectangle "Free-oriented headroom >= 1 % over SAH (audit),\nthen a free-oriented predictor with mean eta >= 0.85\non all 3 seeds x 2 splits" as GateTxt #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Enables non-axis-aligned cuts tailored to complex non-convex\nsurface contours (e.g. bunny ears and diagonal torso).
-        
-        <b>Evaluation Status:</b>
-        Gate: M2 mean eta >= 0.85 on every seed x split
-        Verdict: <b>PASS (6/6 full run, etaPooled = 0.8712)</b>
+
+    note right of Gate
+        <b>Verdict (verdict.json, 2026-11-05):</b> <b>FAIL</b>, stopped early
+        detail: G1: mean free-oriented headroom 0.969 % < 1.0 %
+        pooled G1: 1.215 % (not the gated reading)
+        ordering residual: mean 1.0 % of rays on oracle planes
+        no training ran: stages 5-9 were not reached
     end note
+
+    rectangle "Output files\nplayground/_output/04_free_oriented_split_family/full/\nverdict.json, 03_audit/free_oriented_audit.md" as Out #BBF7D0
+
+    GateTxt -[hidden]right-> Out
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+In -[hidden]down-> Pose
+Fam -[hidden]down-> GateTxt
 
 @enduml

@@ -1,0 +1,116 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 32: Onion kNN Prototype Solver
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ROW 1: FLOW
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    package "Inputs (read by the flow)" as In #F1F5F9 {
+        rectangle "Multi-shell bunny datasets\nshells 0.4,1,4; seeds 1337, 2027, 4242\n1000 views x 64 rays" as InData #E0F2FE
+        rectangle "Splits: interleaved, cap_holdout\n70 / 15 / 15 train / calib / test" as InSplit #E0F2FE
+        rectangle "Idea 29 dataset and split logic\n(same cache and seeds)" as InIdea29 #E0F2FE
+    }
+
+    rectangle "dataset\n3 datasets + split.csv per split" as S1 #BAE6FD
+    rectangle "condense\nnosp_knn_prototype condense\nfor k = 3, 5, 8 and 5 order seeds" as S2 #7DD3FC
+    rectangle "calibrate\nsignals --fold calib at k = 5,\nthen calibrate_hit.py (thresholds)" as S3 #7DD3FC
+    rectangle "heldout_cpp\nnosp_knn_prototype heldout:\nknn_proto, nearest_proto, constant" as S4 #7DD3FC
+    rectangle "paths\nradius map (nosp_validity_heatmap)\nand knn_proto paths per unit" as S5 #7DD3FC
+    rectangle "gate\nGATE_SPEC over every seed x split\n(the one deciding stage)" as S6 #38BDF8
+
+    rectangle "<b>Verdict: FAIL</b> (exit 4)\n0 / 6 seed x split units pass\nmin hit rate (non-flat) 0.00\nmin path skip gain -80.33 pp" as Verdict #FCA5A5
+
+    InData -down-> S1
+    InSplit -down-> S1
+    InIdea29 -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S6 -down-> Verdict : decide
+}
+
+package "Baseline (pale red, declared)" as Base #FEE2E2 {
+    rectangle "Radius-map gate\n(path skip rate, % frames rho >= 0.97)" as BaseRadius #FECACA
+    rectangle "Constant plane bin" as BaseConst #FECACA
+}
+
+' ROW 2: METHOD
+package "2. Method: lossless condensed kNN prototypes in front of ONNX" as Row2 #F8FAFC {
+    package "Condensing (C++ nosp_knn_prototype)" as Cond #F0F9FF {
+        rectangle "Training anchors (70 %)\neach with a plane bin" as Anchors #E0F2FE
+        rectangle "Condense to prototypes\nso every training anchor is served\n(lossless invariant)" as Condense #BAE6FD
+        Anchors -right-> Condense
+    }
+
+    package "Hit rule (idea 32 calibrate_hit.py)" as Hit #F0F9FF {
+        rectangle "Reuse the prototype's plane when\nagree / margin / dist signals pass;\nprecision target 0.97, 95 % Clopper-Pearson" as HitRule #7DD3FC
+        rectangle "Miss: falls through to ONNX\n(inference skipped on a hit)" as Miss #38BDF8
+        HitRule -right-> Miss
+    }
+    Cond -[hidden]right-> Hit
+}
+
+' ROW 3: GATE AND RESULT
+package "3. Gate and result" as Row3 #F0FDF4 {
+    card "Gate (configs/gate.yaml; owner confirmation pending per catalog)" as GateCard #DCFCE7 {
+        rectangle "For every seed x split: the condensed kNN solver keeps the\nlossless invariant on all training anchors, hits keep rho >= 0.97\non >= 97 % of non-flat held-out views with non-flat hit rate >= 35 %,\nand on the scripted paths skips >= 10 pp more inferences than\nthe radius-map gate at equal or better % frames with rho >= 0.97" as GateText #86EFAC
+    }
+
+    card "Result (playground/_output/32_onion_knn_prototype_solver/full/verdict.json)" as ResCard #DCFCE7 {
+        rectangle "<b>FAIL</b>, passed 0 of 6\ndetail: 0/6 pass; gate rows 6;\nparity mismatches (knn_proto) 0" as ResText #86EFAC
+    }
+
+    rectangle "Main outputs under full/\n06_gate/reports/knn_prototype_summary.md\n01_dataset .. 06_gate (stage folders)\nverdict.json, state.json" as Outputs #BBF7D0
+
+    GateText -right-> ResText : decided by
+    ResText -down-> Outputs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

@@ -1,0 +1,131 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 56: Plain Classifier vs SAH on Unseen Directions
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW, STAGES AND VERDICT
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Input: bunny dataset\nbunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds\n1080 directions x 6 shells, 64 rays" as In #E0F2FE
+
+    rectangle "1. datagen\nnosp_datagen, new direction lattice" as S1 #FFFFFF
+    rectangle "2. prepare\nsplits, pose normalization, best constant cell\nfrom training views; refuses seen directions" as S2 #FFFFFF
+    rectangle "3. train\nidea 51's classifier, 3 seeds x 2 splits,\n60 epochs, training views only" as S3 #FFFFFF
+    rectangle "4. picks\ndeployed graph's candidate id per held-out view\n(only candidate ids leave this stage)" as S4 #FFFFFF
+    rectangle "5. score\nnosp_pred_eval root mode, same views and rays\nclassifier, constant, oracle, SAH" as S5 #FFFFFF
+    rectangle "6. parity\nall-triangles loop (x38_family_tree)\n49152 rays, 0 mismatches" as S6 #FFFFFF
+    rectangle "7. summary\nGateSpec: every seed, min 3\ngate_summary.md + verdict.json" as S7 #FFFFFF
+
+    rectangle "<b>Verdict: PASS</b>\n3 of 3 seeds pass (exit 0)" as Verdict #FEF08A
+
+    package "Baselines (scored the same way)" as Base #FEE2E2 {
+        rectangle "SAH\ntraced by nosp_pred_eval\non the same views (gate baseline)" as B_SAH #FECACA
+        rectangle "best constant cell\nfixed plane from training views\n(reported; must also lose)" as B_Const #FECACA
+        rectangle "per-view oracle\nmeasured cheapest cell\n(reported)" as B_Oracle #FECACA
+    }
+
+    In -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S6 -down-> S7
+    S7 -down-> Verdict
+    S5 -right-> B_SAH : baseline
+    S5 -right-> B_Const : baseline
+    S5 -right-> B_Oracle : reported
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: idea 51's classifier, unchanged, rebuilt and traced" as Row2 #F8FAFC {
+
+    rectangle "Classifier (train_surrogate.train_classifier)\nhidden 40, 8353 parameters\ninput: encoded pose (rot6d, log-distance)\noutput: one logit per candidate cell" as M1 #E0F2FE
+    rectangle "pick_direct (rank_candidates.py, idea 51)\nlargest logit -> candidate id\nno predicted value reaches a row" as M2 #BAE6FD
+    rectangle "Candidate tree\nCandidate = axis cell 0..152 of the cost vector\nrebuilt and traced by nosp_pred_eval" as M3 #7DD3FC
+    rectangle "Gate direction lattice\ncap_holdout: y > 0.7, unseen in training\ninterleaved: reported only" as M4 #38BDF8
+
+    M1 -right-> M2 : logits
+    M2 -right-> M3 : candidate id
+    M3 -right-> M4 : traced cost
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (confirmed by the owner 2026-11-06, before any run)" as Gate #DCFCE7 {
+        rectangle "for every seed, on cap_holdout:\nratio_vs_sah < 1\nratio_vs_sah_ci_upper < 1\nratio_vs_constant_ci_upper < 1\n(95 % bootstrap over whole directions)" as GateRules #86EFAC
+    }
+
+    note right of Gate
+        <b>Per seed, cap_holdout (verdict.json)</b>
+        seed 1337: ratio_vs_sah 0.9946, CI upper 0.99543
+                   vs constant CI upper 0.99598
+        seed 7:    ratio_vs_sah 0.9964, CI upper 0.9973
+                   vs constant CI upper 0.99782
+        seed 42:   ratio_vs_sah 0.9977, CI upper 0.9989
+                   vs constant CI upper 0.99937
+        Constant / SAH: 0.99958 (CI upper 0.99983)
+        Interleaved (reported): 0.9892-0.9894
+    end note
+
+    rectangle "<b>PASS: 3/3 seeds pass</b>\nclassifier beats SAH and the best constant\ncell on unseen directions" as Result #FEF08A
+
+    rectangle "Main outputs: playground/_output/56_classifier_vs_sah/full/\nverdict.json, 07_summary/gate_summary.md, 05_score/arms.json" as Outputs #FFFFFF
+
+    GateRules -down-> Result
+    Result -down-> Outputs
+}
+
+Verdict -[hidden]down-> M1
+M4 -[hidden]down-> Gate
+Row2 -[hidden]down-> Row3
+
+@enduml

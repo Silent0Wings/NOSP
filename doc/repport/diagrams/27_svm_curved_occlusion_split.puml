@@ -1,0 +1,111 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 27: SVM Curved Occlusion Split
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict) and baseline
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Meshes: bunny, dragon_res4\n2048 orbit views, 512 px (full)\ncluster = 64 triangles" as In #BAE6FD
+
+    rectangle "01_labels\nnosp_svm_surface labels\n.nospvis, triangle + cluster" as S1 #E0F2FE
+    rectangle "02_audit (G1c, early stop)\ntrain_svm_surface --per-view\nnosp_svm_surface audit" as S2 #E0F2FE
+    rectangle "03_train to 10_summary\nnot reached: flow stopped at 02_audit\n(U2-U4 phases are context only)" as Stop #FEF3C7
+    rectangle "<b>Verdict: FAIL (exit 4)</b>\nG1c: bunny +6.93 pp (needs >= 10)\ndragon_res4 +21.09 pp" as V #FEF08A
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Planar depth oracle\nexact max-S depth cut\nsame budget, same views" as B1 #FCA5A5
+    }
+
+    In -right-> S1
+    S1 -right-> S2
+    S2 -right-> Stop
+    Stop -right-> V
+    S2 -[hidden]down-> Base
+    B1 -up-> S2 : compared against
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: conditional RFF kernel SVM surface" as Row2 #F8FAFC {
+
+    rectangle "Inputs: surface point x~ (radius-scaled)\nview direction omega, log distance rho\n(camera quaternion ignored by construction)" as Inputs #E0F2FE
+    rectangle "Conditional field\nf(x,p) = a.eta + b0 + sum_k w_k cos(g_k.x~ + h_k.omega + s_k.rho + phi_k)\nD = 256 random Fourier features" as Field #BAE6FD
+    rectangle "Training: squared hinge + L2 (1e-3)\nkappa 1.0, sigma_x 0.15, sigma_omega 0.35,\nsigma_rho 0.5" as Train #7DD3FC
+    rectangle "Use: units with f >= tau are drawn,\nthe rest skipped\nw = 0 gives the planar depth cut (idea 19)" as Use #38BDF8
+
+    Inputs -right-> Field
+    Field -right-> Train : fit
+    Train -right-> Use
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "G1c, every mesh (bunny and dragon_res4)" as G1Card #DCFCE7 {
+        rectangle "Curved fit beats planar oracle by >= 10 pp median S_ff\nat B = 0.25 %, median P <= B, p95 P <= 2 %, p99 P <= 5 %,\nmedian S_ff >= 15 %. Else FAIL (exit 4, nothing to learn)" as G1 #86EFAC
+    }
+
+    card "G2c (10_summary, not reached)" as G2Card #DCFCE7 {
+        rectangle "Deployed ONNX field, every mesh x split x seed,\nsame P and S_ff limits, beats planar and kNN (k = 1, 8)" as G2 #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL</b> at 02_audit\n1 / 2 meshes pass G1c; bunny fails\nbunny delta 6.93 pp, dragon_res4 21.09 pp\nIntegrity check (catalog): REVIEW, planar baseline nested in model choices" as Res #FEF08A
+
+    rectangle "Outputs: playground/_output/\n27_svm_curved_occlusion_split/full/02_audit/\ng1c_summary.md, audit_summary.json per mesh;\nverdict.json" as Out #F1F5F9
+
+    G1 -right-> Res : decides
+    Res -right-> Out
+}
+
+' Layout anchors
+In -[hidden]down-> Inputs
+Inputs -[hidden]down-> G1Card
+
+@enduml

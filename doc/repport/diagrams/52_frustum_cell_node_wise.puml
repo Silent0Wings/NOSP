@@ -1,0 +1,123 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 52: Frustum Cell Node-Wise
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs: bunny dataset (.nospds)\nbunny_v240_r64_seed1337, shells 0.4 to 8.0\n240 views; 60 held out (split seed 1337)" as Inputs #E0F2FE
+
+    rectangle "dataset\nshared datagen stage (cached .nospds)" as S1 #FFFFFF
+    rectangle "labels\nx39_adaptive_tree label: axis trees, 3 levels" as S2 #FFFFFF
+    rectangle "sweep\nfcn_cell_depth_sweep on all 24 configurations,\ntraining views only; whole view checked vs x39 score" as S3 #FFFFFF
+    rectangle "precheck (GATE, rule 4)\noracle per-cell depth net gain >= 1 % on one row?\nRAN: 0 of 48 rows clear" as S4 #FFFFFF
+
+    rectangle "train, predict, score, parity, summary\nnot reached: the pre-check stopped the flow" as S5 #E5E7EB
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Whole-view tree at depth 3\n(equal node count, same poses)" as Base1 #FECACA
+        rectangle "Plain SAH\n(reported, not gated)" as Base2 #FECACA
+    }
+
+    rectangle "<b>Verdict: FAIL, nothing to learn (no model trained)</b>\nverdict.json, full run 2026-11-05" as Verdict #FEF08A
+
+    Inputs -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S4 -right-> Base1 : oracle vs baseline
+    S4 -right-> Base2 : reported
+    S4 -down-> Verdict : GateFailed
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: per-cell depth choice (C++ targets in cpp/)" as Row2 #F8FAFC {
+
+    rectangle "fcn_core (static library)\nsrc/CellDepth.cpp, namespace nosp::spatial::fcn\nlinks x39_core and nosp_core" as Core #BAE6FD
+
+    rectangle "fcn_cell_depth_sweep (executable)\nsub-commands: sweep, score, parity" as Sweep #38BDF8
+
+    rectangle "nosp_fcn_cell_depth_tests (executable)\ntests/test_fcn_cell_depth_sweep.cpp\nctest: fcn_cell_depth; fcn_flow_py" as Tests #7DD3FC
+
+    rectangle "Per-cell depth model (not run)\nplane model + depth model per seed;\nonly built if the pre-check passes" as Model #E5E7EB
+
+    Core -right-> Sweep : linked into
+    Core -down-> Tests : linked into
+    Sweep -right-> Model : would feed
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    note as Gate
+        <b>Gate (PROVISIONAL, awaits owner confirmation):</b>
+        for every seed: pooled per-cell model net gain (restart and
+        duplicate overhead charged) over the whole-view tree at equal
+        node count on the held-out views >= 1 %
+        Pre-check (rule 4): oracle per-cell depth net gain >= 1 % on at
+        least one configuration, or the flow stops before any training
+    end note
+
+    note as Result
+        <b>Verdict (verdict.json): FAIL, stopped at the pre-check</b>
+        Best oracle net gain: -11.277 % (C_T4_S2_uniform_exact, W_ray), 0 of 48 rows clear 1 %
+        Same oracle against whole view on plain SAH: -7.509 %; baseline vs SAH: 3.387 %
+        Main outputs: playground/_output/52_frustum_cell_node_wise/full/
+        01_dataset, 02_labels, 03_sweep, 04_precheck/precheck.md, verdict.json
+    end note
+}
+
+Verdict -[hidden]down-> Gate
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

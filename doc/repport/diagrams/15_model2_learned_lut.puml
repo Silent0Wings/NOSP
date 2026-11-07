@@ -42,86 +42,91 @@ header NOSP Architectural Breakdown // Idea Blueprint
 title Idea 15: Model 2 Learned LUT (Trajectory Memorizer)
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Bunny dataset (cache)\n40 views x 6 shells (0.4 to 8)\n64 x 64 rays, seed 1337" as In #E0F2FE
+
+    rectangle "dataset\nfc.ensure_dataset (cached .nospds)" as S1 #BAE6FD
+
+    rectangle "trajectory\nextract_trajectory_from_dataset\nmax 40 views" as S2 #BAE6FD
+
+    rectangle "train_lut\nmemorization, hidden 64, depth 2\nlr 3e-3, stops at epoch 98" as S3 #7DD3FC
+
+    rectangle "verify_lut\naxis accuracy, offset MAE\non the trajectory" as S4 #7DD3FC
+
+    rectangle "probe\nmeasured: 40 anchors x 9 shells\nnosp_pred_eval, 360 views" as S5 #7DD3FC
+
+    rectangle "budget\nONNX size, latency best of 5\nAC power only" as S6 #38BDF8
+
+    rectangle "<b>Verdict: FAIL (exit 4)</b>\n4 of 5 criteria cleared\nprobe failed" as V #FEF08A
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "SAH and best constant\n(axis 0, t = 0.32, chosen on anchors)" as Const #FECACA
     }
 
-    package "NOSP Solution (15_model2_learned_lut)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Model 2: Memorization MLP / LUT\nContract: nosp_model2_lut.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Memorized Optimal Axis [X,Y,Z] + Offset d + Off-Trajectory Flag" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
-
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
-    }
-
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (5/5 gates passed, latency = 15.33 us)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    In -right-> S1 : dataset
+    S1 -right-> S2 : views
+    S2 -right-> S3 : trajectory.npz
+    S3 -right-> S4 : checkpoint
+    S4 -right-> S5 : checkpoint
+    S5 -right-> S6 : onnx
+    S6 -right-> V : gate
+    Const -up-> S5 : probe baseline
 }
 
-' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
-' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: Camera Trajectory Pose: Position + Orientation (7D)" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
-    }
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\nCamera Trajectory Pose: Position + Orientation (7D)" as InTensor #E0F2FE
-        rectangle "Model 2: Memorization MLP / LUT\nContract: nosp_model2_lut.onnx\nGoal: Memorize exact optimal splits along discrete camera trajectories." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Memorized Optimal Axis [X,Y,Z] + Offset d + Off-Trajectory Flag</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: memorize a trajectory" as Row2 #F8FAFC {
 
-    Orbit -[hidden]right-> ModelSpec
+    rectangle "Input: 28-d Fourier pose features\n(encode_pose_numpy, 4 bands)" as In2 #E0F2FE
+
+    rectangle "Model2LearnedLUT\nstem Linear 28 -> 64\n2 residual blocks (Linear 64 + GELU)" as Core #38BDF8
+
+    rectangle "Outputs\naxis_offset [4]: softmax(3) + sigmoid offset\nview_depth [1]: in [0.05, 0.95]" as Out2 #7DD3FC
+
+    In2 -right-> Core : features
+    Core -right-> Out2 : predicts
 }
 
+
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>Trajectory Memorization (< 16 us Inference)</b>" as GeomCard #DCFCE7 {
-        rectangle "Pre-Memorized Exact Optimal Slices:\n- Recalls exact ground-truth plane for orbit positions\n- Off-trajectory fallback to heuristic" as GeomPlane #86EFAC
-        rectangle "Exact Oracle Sub-Bounding Boxes:\n- 100% axis accuracy on trajectory\n- Offset MAE < 0.005" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared)" as GateCard #DCFCE7 {
+        rectangle "LUT memorization: axis accuracy > 99.5 %, offset MAE < 0.005,\nONNX < 2 MB, latency < 0.02 ms, and the off-trajectory probe\npasses: LUT mean efficiency <= 1.20 and pooled eta > 0\non every in-trust-region shell" as GateText #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Ultra-lightweight memorizer (< 2 MB) achieving sub-16us inference\nfor scripted camera tours and cinematic paths.
-        
-        <b>Evaluation Status:</b>
-        Gate: Accuracy > 99.5%, MAE < 0.005, Size < 2MB, Latency < 0.02ms
-        Verdict: <b>PASS (5/5 gates passed, latency = 15.33 us)</b>
+
+    rectangle "Measured (verdict.json)\naxis accuracy 100 %, offset MAE 0.00494\nONNX 0.0446 MB, latency 14.37 us\nprobe: pooled eta <= 0 on 5 of 7\nin-trust-region shells" as Res #4ADE80
+
+    rectangle "<b>FAIL (exit 4)</b>\n0/1 runs pass; probe_passed = 0\n(mean efficiency stays <= 1.03)" as Verd #FEF08A
+
+    rectangle "Output files\n07_summary/lut_gate_summary.md\n05_probe/probe.md\n06_budget/nosp_model2_lut.onnx\nverdict.json" as Out #F1F5F9
+
+    note right of Out
+        <b>Limit (owner, 2026-11-05):</b> trained on an
+        azimuth sort of the views, not a real camera path.
+        Verdict holds for that input only.
     end note
+
+    GateText -right-> Res : measured
+    Res -right-> Verd : decides
+    Verd -down-> Out : recorded in
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+' Layout anchors
+Base -[hidden]down-> Core
+GateText -[hidden]right-> Out
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
 
 @enduml

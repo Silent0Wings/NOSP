@@ -1,0 +1,137 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 31: kNN Cross-Mesh Transfer (Variant E)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict) and BASELINE
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    package "Inputs (read by the flow)" as In #F1F5F9 {
+        rectangle "5 LOMO meshes (*.obj.txt)\nbunny, elongated_diagonal,\nhigh_depth_complexity, curved_torus,\nellipsoid_cluster" as InMeshes #E0F2FE
+        rectangle "Dragon meshes dragon_res1..4\n(sanity only, not gated)" as InDragon #E0F2FE
+        rectangle "nosp_knn_cross_mesh.exe\n(descriptor, transfer)" as InTool #E0F2FE
+        rectangle "Idea-17 dataset cache\n80 views x 32 rays, seed 1337" as InCache #E0F2FE
+    }
+
+    rectangle "assets\nCheck tool + 5 LOMO + 4 dragon meshes\nHash each mesh (sha256)" as S1 #BAE6FD
+    rectangle "datasets\nReuse idea-17 .nospds if hash matches,\nelse nosp_datagen.exe (idea31 suffix)" as S2 #BAE6FD
+    rectangle "descriptors\nTool 24D descriptor per mesh;\nparity dims 0..7 vs Python (1e-5);\nz-scored distance matrix" as S3 #7DD3FC
+    rectangle "lomo\n5 folds: held-out mesh = target,\nother 4 = pool. Zero-shot,\nfew-shot m = 8, 16, 32" as S4 #7DD3FC
+    rectangle "dragon_sanity\ntarget dragon_res1, pool res2..4\nreported, not gated" as S5 #7DD3FC
+    rectangle "gate\nGATE_SPEC on zero-shot rows (one per fold)\nwrites knn_lomo_summary.md" as S6 #38BDF8
+
+    rectangle "<b>Verdict: FAIL</b> (exit 4)\n0 / 5 held-out meshes pass\nmean zero-shot η_pooled -36.14,\nmean cost ratio 1.736" as Verdict #FCA5A5
+
+    InMeshes -down-> S1
+    InDragon -down-> S1
+    InTool -down-> S1
+    InCache -down-> S2
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S6 -down-> Verdict : decide
+}
+
+package "Baseline (pale red, declared)" as Base #FEE2E2 {
+    rectangle "Training-majority constant bin\n(one plane bin for every pose)" as BaseConst #FECACA
+    rectangle "Static SAH\n(eta = 0)" as BaseSah #FECACA
+    rectangle "Idea 17 (same 5-mesh LOMO,\nrun-level gate): mean eta -13.76,\ncost ratio 1.19, verdict FAIL" as BaseIdea17 #FECACA
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: two-level kNN transfer (no neural training)" as Row2 #F8FAFC {
+    package "Index and descriptor" as Idx #F0F9FF {
+        rectangle "24D geometry descriptor\n(dims 0..7 match idea 17's 8D)\nz-scored over the 5 LOMO meshes" as Desc #E0F2FE
+        rectangle "Pool = the 4 other meshes\n(labelled poses from each)" as Pool #E0F2FE
+        Desc -right-> Pool : index
+    }
+
+    package "Transfer (nosp_knn_cross_mesh transfer)" as Xfer #F0F9FF {
+        rectangle "Level 1: k_mesh = 2 nearest\ntraining meshes by descriptor\nweight w_m = 1 / (eps + d_m), eps 1e-3" as L1 #BAE6FD
+        rectangle "Level 2: k = 5 nearest labelled\nposes inside those meshes" as L2 #7DD3FC
+        rectangle "Winning plane bin borrowed in\nAABB-normalised (axis, t),\nre-measured on the held-out mesh" as Remeasure #38BDF8
+        L1 -down-> L2
+        L2 -down-> Remeasure
+    }
+
+    note right of Xfer
+        <b>Safeguards in the code:</b>
+        Leakage guard: target name and dataset hash
+        must not appear in the pool.
+        Id audit: 0 target entries in the zero-shot index.
+        Non-finite measured cost: falls back to SAH
+        (eta = 0), counted in rejected_fallbacks.
+    end note
+
+    Idx -[hidden]right-> Xfer
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+    card "Gate (configs/gate.yaml, same numbers as run_flow.py)" as GateCard #DCFCE7 {
+        rectangle "Zero-shot kNN transfer: pooled η >= 0.20\nand cost ratio <= 1.05 for every\nheld-out mesh of the 5 LOMO folds\nquantifier: every, unit: held-out mesh, min 5" as GateText #86EFAC
+    }
+
+    card "Result (playground/_output/31_knn_cross_mesh_transfer/full/verdict.json)" as ResCard #DCFCE7 {
+        rectangle "<b>FAIL</b>, passed 0 of 5\ndetail: every held-out mesh must satisfy\neta_pooled >= 0.2 and cost_ratio <= 1.05:\n0/5 pass; zero-shot eta_pooled mean -36.1411,\ncost ratio mean 1.7355" as ResText #86EFAC
+    }
+
+    rectangle "Main outputs under full/\n06_gate/knn_lomo_summary.md (report)\n01_assets .. 06_gate (stage folders)\nverdict.json, state.json" as Outputs #BBF7D0
+
+    GateText -right-> ResText : decided by
+    ResText -down-> Outputs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

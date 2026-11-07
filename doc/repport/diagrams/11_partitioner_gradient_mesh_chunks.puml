@@ -39,89 +39,79 @@ skinparam note {
 
 
 header NOSP Architectural Breakdown // Idea Blueprint
-title Idea 11: Partitioner Gradient (Mesh Chunks)
+title Idea 11: Partitioner Gradient, Variant B (Mesh Chunks)
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW - INPUTS, STAGES, VERDICT
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs -> stages -> verdict (run_flow.py)" as Row1 #F8FAFC {
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Global best single structure\n(chunk-box dispatch overhead\ncharged, as the gate states)" as GlobalBest #FECACA
     }
 
-    package "NOSP Solution (11_partitioner_gradient_mesh_chunks)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Per-Chunk Partitioner Arbiter\nContract: nosp_gradient_chunks.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Structure Type per Chunk {BVH_k, Octree_k, Grid_k}" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
+    rectangle "Inputs\nStanford Bunny (4968 triangles), chunks K = 2, 3, 4\n64 directions x 6 radius scales = 384 poses\n32^2 rays, seed 1337" as Inputs #E0F2FE
 
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
-    }
+    rectangle "Stage layout_tests\ncheck_mesh_chunk_layout.py\n317457 checks, 0 failures" as Layout #BAE6FD
 
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>PASS (3/6 full run, W_cull gain = 0.826%)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    rectangle "Stage collection\nnosp_partitioner_gradient\nvariant: mesh-chunks, chunks 2,3,4\nworkload: both\n-> collection/k<K>/" as Collect #BAE6FD
+
+    rectangle "Stage tournament\nnosp_partitioner_gradient --tournament\n-> tournament.md / tournament.json" as Tourn #BAE6FD
+
+    rectangle "Stage gate1_decision (the decider)\nGateSpec: every K x workload\nsurvives and rows complete" as Decide #BAE6FD
+
+    rectangle "<b>Verdict: FAIL</b> (exit 4)\n2/6 pairs pass: k2/W_cull, k4/W_cull" as Verdict #FEF08A
+
+    Inputs -right-> Layout
+    Layout -right-> Collect : tests pass
+    Collect -right-> Tourn
+    Tourn -right-> Decide
+    Decide -down-> Verdict
+    GlobalBest -down-> Decide : compared against
 }
 
 ' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
+' ROW 2: METHOD - CHUNK CELLS AND TWO WORKLOADS
 ' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: Camera Pose + Chunk Centroid Position & Bounds" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
-    }
+package "2. Method: cell = K x K x K centroid chunk with its own bucket" as Row2 #F8FAFC {
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\nCamera Pose + Chunk Centroid Position & Bounds" as InTensor #E0F2FE
-        rectangle "Per-Chunk Partitioner Arbiter\nContract: nosp_gradient_chunks.onnx\nGoal: Divide mesh into K^3 centroid chunks, each selecting optimal structure." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Structure Type per Chunk {BVH_k, Octree_k, Grid_k}</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+    rectangle "MeshChunkLayout (C++)\ntriangles bucketed by centroid into K^3 chunks,\ntight AABB per chunk, empty chunks dropped\nbucket: bruteforce, flatbvh SAH leaf 4/8/16, pca-oriented" as Chunk #E0F2FE
 
-    Orbit -[hidden]right-> ModelSpec
+    rectangle "W_ray: SegmentRay()\nfront-to-back segments clipped to the\nframe range and the chunk box\ncost Ct*nodeTests + Ci*triTests" as WRay #BAE6FD
+
+    rectangle "W_cull: CellFrusta()\nfull frustum per active chunk\ncost Cn*nodeTests + Co*objectTests" as WCull #BAE6FD
+
+    rectangle "Overhead charged: one chunk-box test\nper chunk per ray, one Frustum::Intersects\nper chunk per pose" as Overhead #0284C7
+
+    Chunk -right-> WRay
+    Chunk -right-> WCull
+    WRay -down-> Overhead
+    WCull -down-> Overhead
 }
 
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>K^3 Centroid Chunks with Heterogeneous Backends</b>" as GeomCard #DCFCE7 {
-        rectangle "K^3 Spatial Chunk Partitioning:\n- Foreground Chunk: BVH (Detailed geometry)\n- Background Chunk: Uniform Grid (Fast traversal)\n- Edge Chunks: Octree (Sparse culling)" as GeomPlane #86EFAC
-        rectangle "Composite Mesh Sub-Volumes:\n- Top-level Chunk Bounding Boxes (K^3)\n- Leaf Acceleration Structures per Chunk" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate 1, variant B (declared, fixed)" as GateCard #DCFCE7 {
+        rectangle "For every K in {2,3,4} and both workloads:\nnet oracle gain with chunk-box overhead\n>= 1 % on at least one depth level" as GateText #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Combines different spatial acceleration paradigms inside the\nsame mesh across distinct spatial regions.
-        
-        <b>Evaluation Status:</b>
-        Gate: For every K in {2,3,4} and both workloads, net gain >= 1%
-        Verdict: <b>PASS (3/6 full run, W_cull gain = 0.826%)</b>
-    end note
+
+    card "Measured result (full run 2026-11-05)" as ResultCard #DCFCE7 {
+        rectangle "Pooled net gain: W_ray 0.007-0.015 %\nW_cull 0.80-0.83 % pooled\nSurvivors: <b>k2/W_cull, k4/W_cull</b>\n<b>FAIL: 2/6 pairs; recommended W_cull</b>" as ResultText #86EFAC
+    }
+
+    rectangle "Outputs under playground/_output/11_partitioner_gradient_mesh_chunks/full/\n04_gate1_decision/gate1_decision.md\n03_tournament/tournament.md, verdict.json" as Outputs #FFFFFF
+
+    GateText -right-> ResultText : applied to
+    ResultText -down-> Outputs
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+Overhead -[hidden]down-> Verdict
+Verdict -[hidden]down-> GateCard
 
 @enduml

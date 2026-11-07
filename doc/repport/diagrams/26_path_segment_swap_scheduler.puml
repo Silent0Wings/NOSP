@@ -1,0 +1,117 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 26: Path Segment Swap Scheduler
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict) and baselines
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Mesh + camera path\nbunny great circle, 720 frames\nN = 64 segments, H = 8" as In #BAE6FD
+
+    rectangle "write_paths\nnosp_swap_scheduler write-path\npose CSVs" as S1 #E0F2FE
+    rectangle "build_great_circle\nnosp_swap_scheduler build\nK = 5 trees in bucket" as S2 #E0F2FE
+    rectangle "label_great_circle\nlabel --lambda-sweep\noracle schedules, load_times.csv" as S3 #E0F2FE
+    rectangle "gate1_great_circle\nnosp_swap_scheduler gate1\nexit 4 = NOTHING TO LEARN" as S4 #E0F2FE
+    rectangle "Not run (flow stopped here):\ntrain_r1 / train_r2, export, eval,\nsummary (Gate 2)" as Stop #FEF3C7
+    rectangle "<b>Verdict: FAIL (exit 4)</b>\nGate 1 does not pass at lambda 1\npassing lambdas: [0.0]" as V #FEF08A
+
+    package "Baselines (pale red)" as Base #FEE2E2 {
+        rectangle "Best single bucket tree" as B1 #FCA5A5
+        rectangle "Whole-path tree (section M)" as B2 #FCA5A5
+    }
+
+    In -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> Stop
+    Stop -right-> V
+    S4 -[hidden]down-> Base
+    B1 -up-> S4 : oracle must beat
+    B2 -up-> S4 : oracle must beat
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: cached trees, swap schedule and Model 5" as Row2 #F8FAFC {
+
+    rectangle "Oracle DP schedule\nover N = 64 path segments, horizon 8\ncost = traversal + C_swap" as Oracle #E0F2FE
+    rectangle "K = 5 path-weighted trees\nK-medoids over cross-cost matrix\nalpha = 0.75, one tree resident" as Bucket #BAE6FD
+    rectangle "Swap cost C_swap = lambda x t_load\nlambda in {0, 0.25, 1, 4, 16}\nlambda 1 = headline, lambda 0 = control" as Swap #7DD3FC
+    rectangle "Model 5 (planned, not reached)\nnext swap: delta in {0..7} or none, plus k_to\ntrain_model5.py, export_model5_onnx.py" as M5 #38BDF8
+
+    Oracle -right-> Bucket
+    Bucket -right-> Swap
+    Swap -right-> M5 : trained only after Gate 1
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate 1 (before any training)" as G1Card #DCFCE7 {
+        rectangle "Oracle beats best single tree AND whole-path tree\nby >= 1 % pooled J, per regime and lambda\nmust pass at lambda 1; lambda 0 alone cannot authorize" as G1 #86EFAC
+    }
+
+    card "Gate 2 (not reached)" as G2Card #DCFCE7 {
+        rectangle "R2 pooled realized J >= 0.5 % better than nominal-path lookup\nstall frames <= 1 %, inference p99 <= 0.1 ms, 3 seeds" as G2 #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL</b> at lambda 1\nR1 (same path): +10.90 % vs best single, -4.60 % vs whole path\nR2 (perturbed): +9.96 % vs best single, -5.01 % vs whole path\nlambda 0 passes (control only)" as Res #FEF08A
+
+    rectangle "Outputs: playground/_output/\n26_path_segment_swap_scheduler/full/\n04_gate1_great_circle/great_circle/gate1.json, gate1 log;\nverdict.json" as Out #F1F5F9
+
+    G1 -right-> Res : decides
+    Res -right-> Out
+}
+
+' Layout anchors
+In -[hidden]down-> Oracle
+Oracle -[hidden]down-> G1Card
+
+@enduml

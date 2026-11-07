@@ -1,0 +1,130 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 13: Partitioner Gradient, Algorithm and Depth (Gate D)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Pose set (idea 10 params)\n6 distance shells x 1,024 directions\n64 x 64 rays, seed 1337" as In #E0F2FE
+
+    rectangle "collect_pairs\nnosp_partitioner_gradient --pairs\nevery (entrant, rung) per pose" as S1 #BAE6FD
+
+    rectangle "gate_d_depth_audit\n--depth-audit (RunDepthAudit)\nC++ audit vs gate_d.py recompute" as S2 #7DD3FC
+
+    rectangle "Declared, not built (7 stages)\nprune_pairs, train_model4_baselines,\ntrain_model5, export_model5,\nruntime_pair_switch, phase2_eval, summary" as NB #E2E8F0
+
+    rectangle "<b>Verdict: FAIL (exit 4)</b>\nfixed per-algorithm best rungs suffice" as V #FEF08A
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Plain SAH: FlatBvhSah\ndefault rung (leaf 8, maxDepth 12)" as SAH #FECACA
+        rectangle "Default rungs = idea 10 slots\n(bit for bit, plan rule 2)" as P10 #FCA5A5
+    }
+
+    In -right-> S1 : records.bin
+    S1 -right-> S2 : counters
+    S2 -right-> V : W_ray and W_cull\nboth fail Gate D
+    S2 -down-> NB : only if a workload clears
+    SAH -right-> P10 : same poses
+    Base -down-> V : arm vs SAH (report only)
+}
+
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: pair oracle over (algorithm, split depth)" as Row2 #F8FAFC {
+
+    rectangle "Entrants measured: 3 of 9\nBruteForce (no rungs)\nFlatBvhSah (rungs by maxDepth)\nPCA-oriented (rungs by maxDepth)" as Ent #E0F2FE
+
+    rectangle "11 (entrant, rung) pair slots\nladders from DefaultLadders,\ncounted export per slot" as Slots #BAE6FD
+
+    rectangle "Arms per cell\n(a) pair oracle: min over all slots\n(b) best fixed rung per entrant\n(c) default rungs\n(d) best fixed pair\n(e) depth spread (reported)" as Arms #7DD3FC
+
+    rectangle "Workloads: W_ray, W_cull\nW_cull floor per pose:\ncn + co x visible (boundary rule)" as Wl #38BDF8
+
+    Ent -right-> Slots : ladder rungs
+    Slots -right-> Arms : per-cell cost
+    Arms -right-> Wl : measured per workload
+}
+
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (provisional, owner has not confirmed)" as GateCard #DCFCE7 {
+        rectangle "Gate D pre-check: depth is worth learning only if\n1 - C(a)/C(b) >= 1 % on >= 2 depth levels of a workload.\nOtherwise fixed rungs suffice: FAIL before training.\n\nFull gate (not evaluated, no flow exists): for every seed x split,\nModel 5 >= 0.5 % below Phase 1 Model 4 and Model 4 at best fixed rungs,\n<= 1 switch per cell, inference < 0.1 ms." as GateText #86EFAC
+    }
+
+    rectangle "Gate D levels (verdict.json)\nW_ray: 0 of 6 levels reach 1 %\n(pooled 0.000 %)\nW_cull: 1 of 6 levels reach 1 %\n(best level 6.345 %, pooled 1.058 %)" as Res #4ADE80
+
+    rectangle "<b>FAIL (exit 4)</b>\n1 level on W_cull, 0 on W_ray:\nneither workload has 2 levels at 1 %" as Verd #FEF08A
+
+    rectangle "Output files\n01_collect_pairs/whole-view_both/records.bin\n02_gate_d_depth_audit/gate_d_summary.md\nverdict.json" as Out #F1F5F9
+
+    note right of Out
+        <b>Limits:</b> only 3 of 9 entrants
+        measured; the plan's ~60 slots are 11 here.
+        Ladders saturate early (FlatBvhSah stops growing
+        at depth 12, PCA-oriented at depth 10). Boundary
+        rule fires on entrant ids 3 and 8; no extension.
+    end note
+
+    GateText -right-> Res : measured
+    Res -right-> Verd : decides
+    Verd -down-> Out : recorded in
+}
+
+' Layout anchors
+Base -[hidden]down-> Ent
+GateText -[hidden]right-> Out
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

@@ -1,0 +1,125 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 53: Path Segment Swap with Selector
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "Inputs: idea 26's recorded full run (read, not re-run)\nverdict.json and gate1.json, great_circle path\nrecorded 2026-11-05T13:41:10" as Inputs #E0F2FE
+
+    rectangle "precheck_idea26_gate1 (GATE, rule 4)\nrecorded Gate 1 must pass at the headline lambda x1\nRAN: it does not pass, so the flow stops here" as S1 #FFFFFF
+
+    rectangle "train_model5_baseline (not built)\nidea 26's Model 5 on R1 and R2, seeds x3" as S2 #E5E7EB
+    rectangle "train_path_selector (not built)\nselector on idea 26's cross-cost matrix" as S3 #E5E7EB
+    rectangle "tune_margin (not built)\nswap_policy.py: expected saving vs load cost" as S4 #E5E7EB
+    rectangle "score_regimes (not built)\nselector and Model 5 schedules, trace + swap cost" as S5 #E5E7EB
+    rectangle "summary (not built)\nGateSpec: every regime x seed, min 6 units" as S6 #E5E7EB
+
+    package "Baselines (pale red)" as Base #FEE2E2 {
+        rectangle "Idea 26's best single tree\n(reported as the gain's reference)" as Base1 #FECACA
+        rectangle "Idea 26's whole-path tree\n(reported as the gain's reference)" as Base2 #FECACA
+        rectangle "Idea 26's Model 5 (gate baseline)\nrefused by idea 26: not trained" as Base3 #FECACA
+    }
+
+    rectangle "<b>Verdict: FAIL (nothing to learn; no selector trained)</b>\nverdict.json, full run 2026-11-05" as Verdict #FEF08A
+
+    Inputs -down-> S1
+    S1 -down-> S2 : not reached
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> S5
+    S5 -down-> S6
+    S1 -right-> Base1 : gains read
+    S1 -right-> Base2 : gains read
+    S2 -right-> Base3
+    S1 -down-> Verdict : GateFailed
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: cached trees + per-view selector (planned, not built)" as Row2 #F8FAFC {
+
+    rectangle "Idea 26's K = 5 cached path trees\nfor the camera path (the candidates)" as Trees #BAE6FD
+
+    rectangle "Selector (planned)\nscores the cached trees for the current view;\nregret loss; selector_core.py not yet pinned" as Sel #38BDF8
+
+    rectangle "Swap policy (planned)\nswap only if expected saving > measured\nload cost; margin tuned on the same path" as Pol #7DD3FC
+
+    Trees -right-> Sel : candidates
+    Sel -right-> Pol : scores
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    note as Gate
+        <b>Gate (PROVISIONAL, awaits owner confirmation):</b>
+        for every regime x seed: pooled trace + swap cost of the selector
+        schedule / pooled trace + swap cost of Model 5 on the held-out
+        runs <= 0.99
+        Pre-check (rule 4): idea 26's Gate 1 must pass at lambda x1 on
+        great_circle, needs >= 1 % over both regimes
+    end note
+
+    note as Result
+        <b>Verdict (verdict.json): FAIL, pre-check only</b>
+        Passing lambdas in idea 26's gate1.json: [0.0] (a swap costs nothing there)
+        At lambda x1, r1 (R1HalfFrameTest): oracle vs best single tree 10.904 %, vs whole-path tree -4.599 %
+        At lambda x1, r2 (R2Test): oracle vs best single tree 9.959 %, vs whole-path tree -5.006 %
+        Main outputs: playground/_output/53_path_segment_swap_with_selector/full/
+        01_precheck_idea26_gate1/precheck.json, verdict.json
+    end note
+}
+
+Verdict -[hidden]down-> Gate
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

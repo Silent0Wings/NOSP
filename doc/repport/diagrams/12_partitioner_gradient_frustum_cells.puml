@@ -39,89 +39,79 @@ skinparam note {
 
 
 header NOSP Architectural Breakdown // Idea Blueprint
-title Idea 12: Partitioner Gradient (Frustum Cells)
+title Idea 12: Partitioner Gradient, Variant C (Frustum Cells)
 footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
 
-' Layout anchor
 top to bottom direction
 
 ' ====================================================================
-' ROW 1: TRADITIONAL SYSTEM vs NOSP PIPELINE & VIEWPOINT ORBIT
+' ROW 1: FLOW - INPUTS, STAGES, VERDICT
 ' ====================================================================
-package "1. Architectural Dataflow: Traditional vs NOSP Solution" as Row1 #F8FAFC {
-    
-    package "Traditional Spatial Partitioning (Baseline)" as Trad #FEE2E2 {
-        rectangle "3D Object Mesh" as T_Mesh #FECACA
-        rectangle "Standard Unconstrained SAH\n(Axis-Aligned BVH)" as T_Slice #FCA5A5
-        rectangle "Ray Traversal Test\nCost: C_SAH" as T_Test #F87171
-        T_Mesh -right-> T_Slice : build once
-        T_Slice -right-> T_Test : trace rays
+package "1. Flow: inputs -> stages -> verdict (run_flow.py)" as Row1 #F8FAFC {
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "Whole-view baseline\n(one structure for the whole mesh,\nsame poses and bucket, no layout overhead)" as WholeView #FECACA
     }
 
-    package "NOSP Solution (12_partitioner_gradient_frustum_cells)" as Nosp #E0F2FE {
-        rectangle "3D Mesh + Poses" as N_Mesh #BAE6FD
-        rectangle "NOSP Training Pipeline\n(N Viewpoints -> N Slices)" as N_Train #7DD3FC
-        rectangle "Frustum Cell Partitioner Query Engine\nContract: nosp_gradient_frustum.onnx" as N_Model #38BDF8
-        rectangle "Inference\nOutput: Optimal Index Structure per Frustum Tile/Slice Cell" as N_Infer #0284C7
-        rectangle "Ray Traversal Test\nCost: C_held" as N_Test #075985
+    rectangle "Inputs\nBunny, radius scales 0.4..8\n1024 directions x 6 radius scales (6144 poses)\n64^2 rays, seed 1337" as Inputs #E0F2FE
 
-        N_Mesh -right-> N_Train
-        N_Train -right-> N_Model
-        N_Model -right-> N_Infer
-        N_Infer -right-> N_Test
-    }
+    rectangle "Stage layout_tests\nnosp_frustum_cell_layout_tests\n444400 checks, 0 failures" as Layout #BAE6FD
 
-    rectangle "Comparative Oracle Evaluator\nGain Retention: ρ = (C_SAH - C_held) / (C_SAH - C_opt)\nVerdict: <b>FAIL (0/24 full run, overhead exceeds gain)</b>" as Comp #FEF08A
-    
-    T_Test -down-> Comp : baseline cost
-    N_Test -down-> Comp : candidate cost
+    rectangle "Stage collect\nbaseline_whole-view/ + 12 configs\nC_T{2,4}_S{2,3,4}_{uniform,log}" as Collect #BAE6FD
+
+    rectangle "Stage tournament\nnosp_partitioner_gradient --tournament\n<12 dirs> --baseline <whole-view>" as Tourn #BAE6FD
+
+    rectangle "Stage gate1_decision (the decider)\n24/24 rows complete; union vs full\nfrustum: 0 missing, 0 extra" as Decide #BAE6FD
+
+    rectangle "<b>Verdict: FAIL</b> (exit 4)\n0/24 pass; NOTHING TO LEARN" as Verdict #FEF08A
+
+    Inputs -right-> Layout
+    Layout -right-> Collect
+    Collect -right-> Tourn
+    Tourn -right-> Decide
+    Decide -down-> Verdict
+    WholeView -down-> Decide : global best
 }
 
 ' ====================================================================
-' ROW 2: VIEWPOINT ORBIT CONTEXT & MODEL SPECIFICATION
+' ROW 2: METHOD - SCREEN TILES x VIEW-DEPTH SLICES
 ' ====================================================================
-package "2. Viewpoint Orbit Context & Model Specification" as Row2 #F8FAFC {
-    
-    package "Viewpoint Sampling (Concentric Onion)" as Orbit #F1F5F9 {
-        rectangle "Concentric Spherical Shells\n(R in {0.4R₀, 0.6R₀, 1.0R₀, 2.0R₀, 4.0R₀, 8.0R₀})" as Shells #E2E8F0
-        rectangle "3D Object Center\n(Bounding Sphere R₀)" as Center #CBD5E1
-        rectangle "Active Camera Viewpoint\nPose: Frustum Tile Index (i,j) + Depth Slice Index s + Pose" as Cam #BAE6FD
-        Shells -down-> Center : surrounds
-        Shells -right-> Cam : samples pose
-    }
+package "2. Method: cell = screen tile x view-depth slice" as Row2 #F8FAFC {
 
-    package "Neural Model Specification" as ModelSpec #F0F9FF {
-        rectangle "Input Tensor:\nFrustum Tile Index (i,j) + Depth Slice Index s + Pose" as InTensor #E0F2FE
-        rectangle "Frustum Cell Partitioner Query Engine\nContract: nosp_gradient_frustum.onnx\nGoal: Partition view frustum into T x T screen tiles and S depth slices." as NetCore #38BDF8
-        rectangle "Inferred Spatial Split Output:\n<b>Optimal Index Structure per Frustum Tile/Slice Cell</b>" as OutTensor #0284C7
-        InTensor -right-> NetCore : feedforward
-        NetCore -right-> OutTensor : predicts
-    }
+    rectangle "FrustumCellLayout (C++)\nT x T screen tiles x S depth slices\nspacing uniform or log\nbucket of 6 slots, one global bucket" as Cell #E0F2FE
 
-    Orbit -[hidden]right-> ModelSpec
+    rectangle "W_ray: a ray stops at the slice of\nits first hit; crossing into a later\nslice restarts at the root" as WRay #BAE6FD
+
+    rectangle "W_cull: each cell's sub-frustum\nquery; a root re-test per cell query\nand objects seen in several cells\nare tested in each" as WCull #BAE6FD
+
+    rectangle "Overhead charged to C:\nrestart + duplicate tests\nnet gain = 1 - C_oracle / C_globalBest" as Overhead #0284C7
+
+    Cell -right-> WRay
+    Cell -right-> WCull
+    WRay -down-> Overhead
+    WCull -down-> Overhead
 }
 
 ' ====================================================================
-' ROW 3: GEOMETRIC SLICE & SUB-BOUNDING BOX PARTITIONING
+' ROW 3: GATE AND RESULT
 ' ====================================================================
-package "3. Spatial Slicing & Geometric Partitioning" as Row3 #F0FDF4 {
-    card "Splitting Characteristics: <b>Perspective Frustum Grid Decomposition</b>" as GeomCard #DCFCE7 {
-        rectangle "Perspective Frustum Grid Decomposition:\n- T x T Screen Tiles (2x2 or 4x4)\n- S Depth Slices (2, 3, or 4 linear/log slices)\n- Pyramidal Frustum Cells" as GeomPlane #86EFAC
-        rectangle "View-Dependent Frustum Sub-Pyramids:\n- Near Screen-Tile Pyramids\n- Distant Deep Slices" as SubBoxes #4ADE80
-        GeomPlane -down-> SubBoxes : partitions space into
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate 1, variant C (declared, fixed)" as GateCard #DCFCE7 {
+        rectangle "Rows exist for all 12 configurations x both workloads;\nnet oracle gain with restart + duplicate overhead\n>= 1 % on at least one depth level\n(otherwise FAIL, exit 4)" as GateText #86EFAC
     }
-    
-    note right of GeomCard
-        <b>Geometric Behavior:</b>
-        Directly couples spatial partitioning to camera projection cone;\nhowever, query overhead outweighed traversal savings.
-        
-        <b>Evaluation Status:</b>
-        Gate: Net gain >= 1% including cell-query overhead
-        Verdict: <b>FAIL (0/24 full run, overhead exceeds gain)</b>
-    end note
+
+    card "Measured result (full run 2026-11-05)" as ResultCard #DCFCE7 {
+        rectangle "Best W_ray: C_T4_S2_uniform, pooled -14.00 %\n(best level -8.20 %)\nBest W_cull: C_T2_S2_log, pooled -77.16 %\n(best level -45.06 %)\n<b>FAIL: 0/24 rows clear 1 %</b>" as ResultText #86EFAC
+    }
+
+    rectangle "Outputs under playground/_output/12_partitioner_gradient_frustum_cells/full/\n04_gate1_decision/gate1_summary.md, gate1_rows.json, cell_maps.md\n03_tournament/tournament.md, verdict.json" as Outputs #FFFFFF
+
+    GateText -right-> ResultText : applied to
+    ResultText -down-> Outputs
 }
 
-Comp -[hidden]down-> Shells
-Center -[hidden]down-> GeomPlane
+Overhead -[hidden]down-> Verdict
+Verdict -[hidden]down-> GateCard
 
 @enduml

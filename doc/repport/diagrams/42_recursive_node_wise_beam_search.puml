@@ -1,0 +1,125 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 42: Recursive Node-Wise Beam Search
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict)
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Dataset: nosp_datagen on the bunny\n240 views x 64 rays, seed 1337\nCt 1.0, Ci 1.2" as In_Data #E2E8F0
+    rectangle "configs/beam.json\nlevels 2; beam widths 2, 3; gate width 3\nseeds 1337, 7, 42" as In_Cfg #E2E8F0
+
+    rectangle "01 dataset: S.datagen" as S01 #BAE6FD
+    rectangle "02 labels: nosp_hier_datagen\nidea 09's depth-3 label trees" as S02 #BAE6FD
+    rectangle "03 train: idea 09 trainer, per seed\nrecipe unchanged, ONNX stamped\nto the dataset" as S03 #BAE6FD
+    rectangle "04 expand: top-k splits per node\nat depth 2, greedy tree first" as S04 #BAE6FD
+    rectangle "05 trace: nosp_pred_eval on\nevery candidate tree" as S05 #BAE6FD
+    rectangle "06 score_arms: greedy, B1 (traced),\nB2 (model score) at k = 2 and 3" as S06 #BAE6FD
+    rectangle "07 parity, 08 summary\ngate: B1 k=3 / greedy <= 0.98" as S07 #BAE6FD
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "greedy tree from the same\nmodel (nested: B1 contains it)" as B_Greedy #FECACA
+    }
+
+    rectangle "<b>Verdict (verdict.json): FAIL</b>\n0/3 seeds pass ratio_vs_greedy <= 0.98" as Verdict #FEF08A
+
+    In_Data -right-> S01 : dataset
+    In_Cfg -right-> S02 : beam config
+    S01 -down-> S02 : dataset
+    S02 -down-> S03 : hier
+    S03 -down-> S04 : models
+    S04 -down-> S05 : candidate trees
+    S05 -down-> S06 : candidate costs
+    S06 -down-> S07 : arms
+    S07 -down-> Verdict : decide_gate
+    S06 -right-> B_Greedy : baseline
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: beam over the top-k splits per node" as Row2 #F8FAFC {
+
+    package "Model (idea 09 recipe, per seed)" as Model #E0F2FE {
+        rectangle "Recursive predictor (ONNX)\nproposes top-k splits per node;\ncandidates feed B1 and B2" as Pred #7DD3FC
+    }
+
+    package "Selection rules" as Rules #E0F2FE {
+        rectangle "B1: cheapest candidate by traced cost\n(offline, gated arm, k = 3)" as B1 #38BDF8
+        rectangle "B2: best candidate by model score\n(no candidate traced)" as B2 #BAE6FD
+    }
+
+    rectangle "C++ tools: x38_family_tree (walks, parity)\nnosp_pred_eval (cost), nosp_hier_datagen (labels)" as Tools #E0F2FE
+
+    Model -[hidden]down-> Tools
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (provisional, threshold awaits owner)" as GateCard #DCFCE7 {
+        rectangle "For every seed (1337, 7, 42):\npooled B1 (k = 3) cost / pooled greedy cost\n<= 0.98 on held-out views" as Criteria #86EFAC
+    }
+
+    note right of GateCard
+        <b>Verdict: FAIL (0/3 seeds pass)</b>
+        <b>Reason:</b> every seed must satisfy
+        ratio_vs_greedy <= 0.98; none does.
+        Nested baseline: the threshold must be a real margin.
+        Integrity flag: greedy tree is nested in the choices.
+    end note
+
+    rectangle "Outputs: playground/_output/42_recursive_node_wise_beam_search/\nfull/08_summary/gate_summary.md, 05_trace, verdict.json" as Outputs #DCFCE7
+
+    Criteria -[hidden]right-> Outputs
+}
+
+Verdict -[hidden]down-> Pred
+Tools -[hidden]down-> Criteria
+
+@enduml

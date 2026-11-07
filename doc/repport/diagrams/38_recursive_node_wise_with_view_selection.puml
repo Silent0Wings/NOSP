@@ -1,0 +1,120 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 38: Recursive Node-Wise with View Selection
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict)
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Dataset: nosp_datagen on the bunny\n240 views x 64 rays, seed 1337\nCt 1.0, Ci 1.2" as In_Data #E2E8F0
+    rectangle "configs/families.json\nfamilies: axis, camera_frame,\npca, view_depth; gate 0.98" as In_Cfg #E2E8F0
+
+    rectangle "01 dataset: S.datagen" as S01 #BAE6FD
+    rectangle "02 labels: one .hier per family\naxis: nosp_hier_datagen\nothers: x38_family_tree label" as S02 #BAE6FD
+    rectangle "03 precheck: label-tree oracle gain\nof per-view family choice, training views\n<b>0.011 % < 2.0 %: STOP</b>" as S03 #FECACA
+    rectangle "04-08: train, predict, score, parity, summary\n[not run: flow stopped at precheck]" as S04 #F1F5F9
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "A0 axis-only recursive model\n(same tool, nested in A1)" as B_A0 #FECACA
+    }
+
+    rectangle "<b>Verdict (verdict.json): FAIL</b>\nstopped early at precheck\nno seed scored" as Verdict #FEF08A
+
+    In_Data -right-> S01 : dataset
+    In_Cfg -right-> S02 : families
+    S01 -down-> S02 : dataset
+    S02 -down-> S03 : label trees per family
+    S03 -down-> S04 : stop
+    S04 -down-> Verdict : GateFailed
+    S03 -right-> B_A0 : baseline
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: classifier picks a family, recursive model runs inside it" as Row2 #F8FAFC {
+
+    package "Selector (per view)" as Sel #E0F2FE {
+        rectangle "Classifier (family_selector.py)\nencoded poses -> one family per view\nONNX, trained on training views" as Classifier #BAE6FD
+    }
+
+    package "Recursive model (per family, idea 09 recipe)" as Rec #E0F2FE {
+        rectangle "train_family_recursive.py\none step model per family\nlevels 3, epochs 60" as StepModel #7DD3FC
+        rectangle "Arm A2: one shared model,\nfamily one-hot as input" as Shared #38BDF8
+        StepModel -[hidden]right-> Shared
+    }
+
+    rectangle "C++ tool x38_family_tree\nFamilyLabeler + TreeWalk (x38_core)\nlinks nosp_core; parity and walks" as Tool #E0F2FE
+
+    Classifier -[hidden]down-> StepModel
+    StepModel -[hidden]down-> Tool
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (provisional, thresholds await owner)" as GateCard #DCFCE7 {
+        rectangle "For every seed (1337, 7, 42):\npooled A1 cost / pooled A0 cost <= 0.98\non held-out views" as Criteria #86EFAC
+    }
+
+    note right of GateCard
+        <b>Verdict: FAIL (stopped early)</b>
+        <b>Reason:</b> label-tree oracle gain of per-view
+        family choice is 0.011 %, below the 2.0 % pre-check.
+        Nothing was trained, so no seed is scored.
+    end note
+
+    rectangle "Outputs: playground/_output/38_recursive_node_wise_with_view_selection/\nfull/03_precheck/precheck.md, label_*.csv, verdict.json" as Outputs #DCFCE7
+
+    Criteria -[hidden]right-> Outputs
+}
+
+Verdict -[hidden]down-> Classifier
+Tool -[hidden]down-> Criteria
+
+@enduml

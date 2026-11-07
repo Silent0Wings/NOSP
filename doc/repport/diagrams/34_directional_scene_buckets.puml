@@ -1,0 +1,119 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 34: Directional Scene Buckets
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ROW 1: FLOW
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    package "Inputs (read by the flow)" as In #F1F5F9 {
+        rectangle "configs/scenes.json\n10 scenes: S01-S07 train,\nS08-S10 held-out" as InScenes #E0F2FE
+        rectangle "configs/variants.json\n119 train variants" as InVariants #E0F2FE
+        rectangle "dsb_collect.exe, dsb_bench.exe\n(cpp build, bin/)" as InBins #E0F2FE
+    }
+
+    rectangle "build_check\nbinaries present, configs present,\ntorch / onnx importable" as S1 #BAE6FD
+    rectangle "collect_train_variants\ngen-variants + collect --split train\n-> train.nospdsb" as S2 #7DD3FC
+    rectangle "collect_benchmark\nS01-S07 -> benchmark.nospdsb (with @E rows)\nS08-S10 -> heldout.nospdsb" as S3 #7DD3FC
+    rectangle "gate0 (pre-check, no training)\nE1 vs E0 on S01-S07 P_E, pooled\nbelow 5 % -> NOTHING TO LEARN, exit 4" as S4 #FCA5A5
+    rectangle "train, export, bench, summary\n(not reached: Gate 0 stopped the flow)" as S5 #E2E8F0
+
+    rectangle "<b>Verdict: FAIL</b> (exit 4)\nNOTHING TO LEARN at Gate 0\npooled improvement 1.05 % < 5 %\nno model trained" as Verdict #FCA5A5
+
+    InScenes -down-> S1
+    InVariants -down-> S2
+    InBins -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> Verdict : stop
+    S4 -[dashed]right-> S5 : not run
+}
+
+package "Baseline (pale red, declared)" as Base #FEE2E2 {
+    rectangle "E0: static SAH\n(one tree for every face)" as BaseE0 #FECACA
+    rectangle "E1: direct-optimized buckets\n(oracle / teacher, Gate 0 subject)" as BaseE1 #FECACA
+    rectangle "E3: fixed heuristic\n{Sah, alpha 0.75, leaf 4}" as BaseE3 #FECACA
+}
+
+' ROW 2: METHOD
+package "2. Method: six face trees at scene start, Model D picks parameters" as Row2 #F8FAFC {
+    package "Model D (scripts/model/dsb_model.py)" as ModelD #F0F9FF {
+        rectangle "Input scene_face_descriptor\n[B,35] float32, standardized" as MIn #E0F2FE
+        rectangle "MLP 3 x 128\n(Linear, LayerNorm, GELU)" as MCore #BAE6FD
+        rectangle "Heads: root_mode_logits [4],\nroot_t [1], alpha_logits [5],\nleaf_logits [3]" as MOut #7DD3FC
+        rectangle "Trained by train_dsb.py (tie-set loss),\nexported by export_dsb_onnx.py (opset 17)" as MTrain #38BDF8
+        MIn -right-> MCore
+        MCore -right-> MOut
+        MOut -down-> MTrain : export
+    }
+
+    package "Runtime (C++ nosp::dsb)" as Rt #F0F9FF {
+        rectangle "dsb_core library\nbuild six trees per scene\nat scene start" as Core #7DD3FC
+        rectangle "DsbBucketRuntime: swaps the\nactive tree (K = 3 frame hysteresis,\n1/32 margin); no inference per frame" as Swap #38BDF8
+        Core -right-> Swap
+    }
+    ModelD -[hidden]right-> Rt
+}
+
+' ROW 3: GATE AND RESULT
+package "3. Gate and result" as Row3 #F0FDF4 {
+    card "Gate (declared before any run; scripts/run_flow.py)" as GateCard #DCFCE7 {
+        rectangle "Gate 0: E1 improves pooled ray composite on S01-S07 P_E\nby >= 5 % over static SAH, else FAIL NOTHING TO LEARN\nFinal gate: on held-out S08-S10, E2 (mean of 3 seeds) reduces\nray cost vs E0 by >= 5 % pooled, and each scene's ray and cull\ncost is no more than 1 % worse than E0" as GateText #86EFAC
+    }
+
+    card "Result (playground/_output/34_directional_scene_buckets/full/verdict.json)" as ResCard #DCFCE7 {
+        rectangle "<b>FAIL</b>, stopped early at Gate 0\nS01-S07 pooled improvement 1.05 %\n(per scene -3.5 % to +2.9 %)\nNo model trained, no held-out gate decided" as ResText #86EFAC
+    }
+
+    rectangle "Main outputs under full/\n04_gate0/gate0.json\n02_collect_train_variants/train.nospdsb\nverdict.json, state.json" as Outputs #BBF7D0
+
+    GateText -right-> ResText : decided by
+    ResText -down-> Outputs
+}
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml

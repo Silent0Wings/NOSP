@@ -1,0 +1,109 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 25: Frustum Cells with Exact Depth Slices
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW (inputs -> stages -> verdict) and baseline
+' ====================================================================
+package "1. Flow: inputs -> stages -> verdict" as Row1 #F8FAFC {
+
+    rectangle "Bunny mesh + 6144 poses\n6 radius scales x 1024 directions\n64 x 64 rays, look offset 0" as In #BAE6FD
+
+    rectangle "01_layout_tests\nnosp_frustum_cell_layout_tests\nindexing, slices, parity" as S1 #E0F2FE
+    rectangle "02_collect\nwhole-view baseline + 12 cell runs\n--slice-range exact" as S2 #E0F2FE
+    rectangle "03_tournament\nnosp_partitioner_gradient\n--tournament (12 dirs)" as S3 #E0F2FE
+    rectangle "04_gate1_decision\ngate1_summary.md\nGate 1 verdict" as S4 #E0F2FE
+    rectangle "<b>Verdict: FAIL (exit 4)</b>\n0 / 24 rows clear 1 %\nNOTHING TO LEARN" as V #FEF08A
+
+    package "Baseline: whole view (pale red)" as Base #FEE2E2 {
+        rectangle "Whole-view global best\none structure, whole bunny\nno layout overhead" as B1 #FCA5A5
+    }
+
+    In -right-> S1
+    S1 -right-> S2
+    S2 -right-> S3
+    S3 -right-> S4
+    S4 -right-> V
+    S3 -[hidden]down-> Base
+    B1 -up-> S3 : same poses, bucket
+}
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: frustum cells with exact depth slices" as Row2 #F8FAFC {
+
+    rectangle "Cell = screen tile x view-depth slice\nT in 2,4 x S in 2,3,4 x (uniform, log)\n12 configurations x 2 workloads" as Cells #E0F2FE
+    rectangle "Slice range = exact vertex-depth extent\nalong the view axis\n(idea 12: bounding-sphere entry/exit)" as Slices #BAE6FD
+    rectangle "W_ray: ray stops at slice of first hit\nW_cull: cell frustum culling,\nunion checked against full frustum" as Work #7DD3FC
+    rectangle "Overhead charged: restarts + duplicates\nNet gain = 1 - C_oracle / C_globalBest\nC++ target: nosp_partitioner_gradient" as Charge #38BDF8
+
+    Cells -right-> Slices : cut at slice planes
+    Slices -right-> Work
+    Work -right-> Charge
+}
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate 1, variant C (declared before the run)" as GateCard #DCFCE7 {
+        rectangle "Rows exist for all 12 configurations x 2 workloads\nPASS when >= 1 (config, workload) has net gain\n>= 1 % on at least one depth level\nelse FAIL (exit 4)" as Gate #86EFAC
+    }
+
+    rectangle "<b>Verdict: FAIL</b>, 0 / 24 pass\nW_ray best C_T4_S2_uniform: pooled -13.63 %, best level -7.74 %\nW_cull best C_T2_S2_log: pooled -78.55 %, best level -50.18 %\nunion missing = 0 (no flagged rows)" as Res #FEF08A
+
+    rectangle "Outputs: playground/_output/\n25_partitioner_gradient_frustum_cells_exact_depth/full/\n04_gate1_decision/gate1_summary.md, gate1_rows.json,\ncell_maps.md; verdict.json" as Out #F1F5F9
+
+    Gate -right-> Res : decides
+    Res -right-> Out
+}
+
+' Layout anchors
+In -[hidden]down-> Cells
+Cells -[hidden]down-> Gate
+
+@enduml

@@ -1,0 +1,135 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam card {
+    BorderColor #64748B
+    BackgroundColor #FFFFFF
+}
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 18: Axis-Split Model 1 on high_depth_complexity
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+' ====================================================================
+' ROW 1: FLOW
+' ====================================================================
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+
+    rectangle "high_depth_complexity dataset\n1000 directions x 6 shells, 64 x 64 rays\nseed 1337 (6000 records)" as In #E0F2FE
+
+    rectangle "headroom audit\nnosp_headroom_audit, grouped by radius\nLEARNABLE (3.349 % over best constant)" as S1 #BAE6FD
+
+    rectangle "train_model1\n2 splits x 3 seeds (1337, 2024, 7)\ninterleaved and cap_holdout" as S2 #7DD3FC
+
+    rectangle "export_predictions\nmodel1_generalizer.yaml\n+ sha256 provenance" as S3 #7DD3FC
+
+    rectangle "nosp_eval\nper seed x split\nscored on the dataset costVector" as S4 #38BDF8
+
+    rectangle "m2_summary\nM2 gate, 6 units\nkNN and encoding diagnostics after" as S5 #38BDF8
+
+    rectangle "<b>Verdict: FAIL (exit 4)</b>\n3/6 seed x split units pass" as V #FEF08A
+
+    package "Baseline (pale red)" as Base #FEE2E2 {
+        rectangle "SAH (eta = 0) and\nbest constant cell\n(3.349 % oracle headroom)" as Bsl #FECACA
+    }
+
+    In -right-> S1 : records
+    S1 -right-> S2 : LEARNABLE
+    S2 -right-> S3 : checkpoints
+    S3 -right-> S4 : prediction CSVs
+    S4 -right-> S5 : eta, cost ratio
+    S5 -right-> V : gate
+    Bsl -up-> S4 : compared with
+}
+
+
+' ====================================================================
+' ROW 2: METHOD
+' ====================================================================
+package "2. Method: Model 1 axis-split generalizer" as Row2 #F8FAFC {
+
+    rectangle "Input: 6-D viewpoint\nFourier encoding, L = 6\n(in-graph encoder)" as In2 #E0F2FE
+
+    rectangle "ResMLP (kind resmlp)\nhidden width 128, depth 4" as Core #38BDF8
+
+    rectangle "Heads\naxis {X, Y, Z} logits\noffset t (anchored to bestT)" as Heads #7DD3FC
+
+    rectangle "Loss: expected_cost\ntau 0.5, lambda_offset 1.0\nE[C]/C_best over candidates" as Loss #BAE6FD
+
+    rectangle "Two split configs\ninterleaved (model1_generalizer.yaml)\ncap_holdout, y > 0.7 (model1_cost_aware.yaml)" as Splits #E2E8F0
+
+    In2 -right-> Core : encoded pose
+    Core -right-> Heads : predicts
+    Loss -up-> Core : trains
+    Splits -right-> Loss : split and monitor
+}
+
+
+' ====================================================================
+' ROW 3: GATE AND RESULT
+' ====================================================================
+package "3. Gate and result" as Row3 #F0FDF4 {
+
+    card "Gate (declared)" as GateCard #DCFCE7 {
+        rectangle "M2: mean eta >= 0.85 (nosp_eval)\non every seed x split\nevaluated as etaPooled >= 0.85 and cost ratio < 1.0" as GateText #86EFAC
+    }
+
+    rectangle "Measured (m2_gate_summary.md)\ninterleaved: eta 0.8805, 0.8787, 0.8872 (pass)\ncap_holdout: eta 0.5101, 0.0093, 0.5940 (fail)\ncost ratio < 1.0 on all six" as Res #4ADE80
+
+    rectangle "<b>FAIL (exit 4)</b>\n3/6 pass: every interleaved run passes,\nno cap_holdout run does" as Verd #FEF08A
+
+    rectangle "Output files\n07_summary/m2_gate_summary.md\n02_audit/headroom_audit.md\n06_eval/seed*_*.md\nverdict.json" as Out #F1F5F9
+
+    note right of Out
+        <b>Scope:</b> this is idea 01 on another mesh.
+        The bunny verdict of idea 01 is untouched.
+        Quick mode is a smoke test, never a result.
+    end note
+
+    GateText -right-> Res : measured
+    Res -right-> Verd : decides
+    Verd -down-> Out : recorded in
+}
+
+' Layout anchors
+Base -[hidden]down-> Core
+GateText -[hidden]right-> Out
+
+Row1 -[hidden]down-> Row2
+Row2 -[hidden]down-> Row3
+
+@enduml
