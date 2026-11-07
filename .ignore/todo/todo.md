@@ -42,7 +42,7 @@ un_all.bat`, about 10 min.
   - [x] `post-reboot-induced-load`: `.ignore/scripts/induced_load_ctest.py` (same procedure as 2026-11-05); closes `induced-load-rerun` only on 3 green runs. (RESULT 2026-11-07: run, NOT green: run 1 15/396 failed, run 2 stopped by the owner at 383/396 with 19 failed; `induced-load-rerun` stays open, next time with `ctest -j1` under load (OWNER DECIDED 2026-11-07). Report `.ignore/benchmark_results/ctest_load/run_2026-11-07/run_summary.txt`)
   - [x] `post-reboot-break-even`: nosp_benchmark `--benchmark_filter=BM_BunnyLatency_` with `--benchmark_repetitions=50` (was 10; fixed 2026-11-06 before the run), everything else as `bunny-break-even-run`; then BreakEvenFromTreeRows and the plan's execution log. (RESULT 2026-11-07: run on AC, preflight PASS before and after, 50 repetitions: refit 2015.2 us, fresh 2466.1 vs stale 2399.7 us per pass, gain -4.149 us per view, so NO break-even by the declared formula; NOT resolved: the gap is about 1.1 standard errors and its sign flipped from 2026-11-06 (+1.27). Plan execution log updated; raw `.ignore/benchmark_results/post_reboot_2026-11-07/bunny_latency_50.json`)
   - [x] `post-reboot-idea-58`: `classifier-wall-clock-full-run`. (RESULT 2026-11-07: FAIL 0/3, see `classifier-wall-clock-full-run`)
-  - [ ] `post-reboot-pipeline-e2e` (owner decision 2026-11-06, round 5): `ctest --test-dir build -R ^pipeline_e2e$` (about 75 s, RUN_SERIAL; CI never runs it) at the closing commit, commit hash recorded with the result. Closes todo_camera_rig.md `closing-e2e` and so `multi-distance-orbit-sampling`; the 2026-11-05 local pass does not count.
+  - [x] `post-reboot-pipeline-e2e` (owner decision 2026-11-06, round 5) (RESULT 2026-11-07: `ctest --test-dir build -R ^pipeline_e2e$` PASSED at the closing commit 82d8ad7e (clean tree, 119.3 s); log `.ignore/benchmark_results/post_reboot_2026-11-07/pipeline_e2e.log`): `ctest --test-dir build -R ^pipeline_e2e$` (about 75 s, RUN_SERIAL; CI never runs it) at the closing commit, commit hash recorded with the result. Closes todo_camera_rig.md `closing-e2e` and so `multi-distance-orbit-sampling`; the 2026-11-05 local pass does not count.
   - [x] `post-reboot-dashboard-launcher` (added 2026-11-06 with the dashboard's idea diagrams) (RESULT 2026-11-07: PowerShell answered again; `python tests/lint/test_dashboard_launcher.py .` against the real server, on 8c02346c plus the uncommitted dashboard changes, gave 23/23 PASS, 0 failures: /ideas 58 rows for 58 folders, diagram flags match disk, PNG bytes equal, 400 on missing and path-like ids, 404 on an unknown id; the launch checks are unchanged): `ctest --test-dir build -R ^dashboard_launcher$`. `scripts/dashboard/dashboard_server.ps1` gained GET /ideas and GET /diagram?idea=<id>, written while PowerShell was hung, so the server side has never run; the page was checked only against a Python stand-in with the same contract (headless Edge screenshots). The extended test covers both routes (rows = playground folders, diagram flag, PNG bytes, 400 on a path-like id, 404 on an unknown id).
   - [ ] `post-reboot-cross-gpu-rtx3080`: `scripts/run/run_cross_gpu.ps1 -Approved -ExpectGpu "RTX 3080"` on this AMD 5900HS laptop, last. The Intel 155U side stays the owner's task.
 
@@ -251,29 +251,24 @@ Generated from the per-entry `Depends on:` / `Blocks:` lines of all `todo*.md` f
 graph TD
     n0["example-hud-overlay-layout"]
     n1["example-step-player-framework"]
-    n2["headroom-ceiling-precheck"]
-    n3["hud-overlay-rects-single-source"]
-    n4["layout-review"]
-    n5["multi-distance-orbit-sampling"]
-    n6["onnxruntime-runtime-bridge"]
-    n7["orbit-generator-reconciliation"]
-    n8["pipeline-stage-examples"]
-    n9["runtime-latency-zero-alloc-bridge"]
-    n10["section-i-examples-closure-gate"]
-    n0 --> n10
+    n2["hud-overlay-rects-single-source"]
+    n3["layout-review"]
+    n4["onnxruntime-runtime-bridge"]
+    n5["pipeline-stage-examples"]
+    n6["runtime-latency-zero-alloc-bridge"]
+    n7["section-i-examples-closure-gate"]
+    n0 --> n7
     n1 --> n0
-    n1 --> n8
-    n2 --> n5
-    n3 --> n0
-    n3 --> n4
-    n5 --> n7
-    n6 --> n9
+    n1 --> n5
+    n2 --> n0
+    n2 --> n3
+    n4 --> n6
     classDef crit fill:#fde68a,stroke:#b45309,stroke-width:2px
-    class n2,n5,n7 crit
-    linkStyle 3,6 stroke:#b45309,stroke-width:3px
+    class n1,n0,n7 crit
+    linkStyle 0,1 stroke:#b45309,stroke-width:3px
 ```
 
-Critical path (open entries, longest chain, 3 nodes): headroom-ceiling-precheck -> multi-distance-orbit-sampling -> orbit-generator-reconciliation
+Critical path (open entries, longest chain, 3 nodes): example-step-player-framework -> example-hud-overlay-layout -> section-i-examples-closure-gate
 <!-- critical-path:end -->
 
 ### Milestone Exit Gates
@@ -2698,7 +2693,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
     - **Corrections:** two of the plan's test expectations were wrong and were replaced with measured criteria (NN CV → min/mean ratio; the 0.5° ring window → 0.05°). Both corrections are recorded in the plan.
     - **Still open:** `reconcile-camera-orbit-generator` below.
 
-- [ ] **multi-distance-orbit-sampling**: The Fibonacci (+ relaxation) camera rig must sample **many camera distances**, not one. The fixed auto-fit radius (0.3747 on the bunny) was a bootstrap value to get the project running, not the intended system (Difficulty: Medium, Effort: High — `src/camera/OrbitRig.cpp`, `src/spatial/DatagenMain.cpp`, `src/spatial/DatasetProvenance.cpp`, `src/spatial/HeadroomAudit.cpp`, `tools/training/dataset_preprocessor.py`, `src/neural/PoseTensorEncoder.cpp`) — plan: [`.ignore/implementation/plan_multi_distance_orbit_sampling.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_multi_distance_orbit_sampling.md) (2026-11-04 audit: OWNER: 7 owner-marked step(s) open, first `group-by-radius-log-uniform-degeneracy`) (2026-11-06: OWNER: round 3 check, not closed: todo_camera_rig.md `closing-e2e` needs pipeline_e2e at the closing commit, or the owner accepts the 2026-11-05 local 3/3 pass) (OWNER DECIDED 2026-11-06: closes on `post-reboot-pipeline-e2e`, a pass at the closing commit; the 11-05 pass is not accepted)
+- [x] **multi-distance-orbit-sampling** (CLOSED 2026-11-07: its last open step, todo_camera_rig.md `closing-e2e`, passed at 82d8ad7e, per round 5): The Fibonacci (+ relaxation) camera rig must sample **many camera distances**, not one. The fixed auto-fit radius (0.3747 on the bunny) was a bootstrap value to get the project running, not the intended system (Difficulty: Medium, Effort: High — `src/camera/OrbitRig.cpp`, `src/spatial/DatagenMain.cpp`, `src/spatial/DatasetProvenance.cpp`, `src/spatial/HeadroomAudit.cpp`, `tools/training/dataset_preprocessor.py`, `src/neural/PoseTensorEncoder.cpp`) — plan: [`.ignore/implementation/plan_multi_distance_orbit_sampling.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_multi_distance_orbit_sampling.md) (2026-11-04 audit: OWNER: 7 owner-marked step(s) open, first `group-by-radius-log-uniform-degeneracy`) (2026-11-06: OWNER: round 3 check, not closed: todo_camera_rig.md `closing-e2e` needs pipeline_e2e at the closing commit, or the owner accepts the 2026-11-05 local 3/3 pass) (OWNER DECIDED 2026-11-06: closes on `post-reboot-pipeline-e2e`, a pass at the closing commit; the 11-05 pass is not accepted)
   - **Depends on:** `orbit-repulsion-relaxation` (implemented), `bunny-ground-truth-dataset` (implemented), `headroom-ceiling-precheck` (implemented). **Blocks:** `m2-rerun-on-bunny` (train on multi-distance data, not the single-radius file).
   - **Evidence (measured 2026-10-06, `.ignore/benchmark_results/radius_sweep/RADIUS_SWEEP_REPORT.md`):** the same 1,000 Fibonacci directions at 6 distances.
     - Oracle gain over the best fixed split: 0.4× **2.27 %**, 0.6× 0.85 %, **1× (the bootstrap value) 0.69 %**, 2× 1.02 %, 4× **1.58 %**, 8× 1.07 %, so 4 of 6 shells are LEARNABLE.
@@ -2750,7 +2745,7 @@ No entry below may be ticked until **every HTP category in its plan has passing 
   - **Status (2026-10-09): MOSTLY DONE, consumed by a real M2 result.** `orbit-distance-modes` through `canonical-multidistance-dataset` implemented, tested and used end-to-end by `m2-rerun-on-bunny` (3 seeds x 2 splits on the real multi-distance bunny dataset; verdict FAIL — the headroom was real, Model 1 didn't capture it). `runtime-encoder-parity` turned out to target the wrong encoder for M2 (see sub-task note) and is carried to M3; `viewer-shells` is an unstarted visualization nicety. Box stays open for those two.
   - **Follow-up (separate dimensions, same rule):** `orbit-target-fov-roll-sweeps`. The camera target (always the bounds centre), field of view (always 45°) and roll (always 0) are also still single values. Each needs its own measured sweep before any claim about it.
 
-- [ ] **orbit-generator-reconciliation**: One frozen formulation for the sampler (docs corrected to the code), one quaternion convention for the whole camera module (basis-derived, carries roll, recorded in provenance), per-run spacing telemetry, and the missing `trajectory-mode` (great circle, helix) as an `OrbitTrajectory` generator (Difficulty: Medium, Effort: Medium — `.ignore/Camera sampling/camera_viewpoint_sampling.md`, `include/nosp/Core.hpp`, `include/nosp/camera/CameraQuaternion.hpp`, `src/spatial/BatchDataCollector.cpp`, `src/camera/OrbitRig.cpp`, `src/camera/OrbitTrajectory.cpp`, `src/spatial/DatagenMain.cpp`, `src/spatial/DatasetProvenance.cpp`, `tools/training/nosp_schema.py`, `tests/camera/test_orbit_trajectory.cpp`) — plan: [`.ignore/implementation/plan_orbit_generator_reconciliation.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_orbit_generator_reconciliation.md) (Stage 1, Item 1) (OWNER DECIDED 2026-11-05: Stays open until pipeline-e2e-acceptance-suite lands)
+- [ ] **orbit-generator-reconciliation**: One frozen formulation for the sampler (docs corrected to the code), one quaternion convention for the whole camera module (basis-derived, carries roll, recorded in provenance), per-run spacing telemetry, and the missing `trajectory-mode` (great circle, helix) as an `OrbitTrajectory` generator (Difficulty: Medium, Effort: Medium — `.ignore/Camera sampling/camera_viewpoint_sampling.md`, `include/nosp/Core.hpp`, `include/nosp/camera/CameraQuaternion.hpp`, `src/spatial/BatchDataCollector.cpp`, `src/camera/OrbitRig.cpp`, `src/camera/OrbitTrajectory.cpp`, `src/spatial/DatagenMain.cpp`, `src/spatial/DatasetProvenance.cpp`, `tools/training/nosp_schema.py`, `tests/camera/test_orbit_trajectory.cpp`) — plan: [`.ignore/implementation/plan_orbit_generator_reconciliation.md`](file:///c:/Users/silent/Github/NOSP-/.ignore/implementation/plan_orbit_generator_reconciliation.md) (Stage 1, Item 1) (OWNER DECIDED 2026-11-05: Stays open until pipeline-e2e-acceptance-suite lands) [ambigious] [need revision] (2026-11-07: left open, the conservative reading: `pipeline-e2e-acceptance-suite` is ticked and `pipeline_e2e` passed at the closing commit 82d8ad7e, which looks like the only clause left, but no ruling says that closes this entry)
   - **Status (2026-10-28 classification pass, session c226c6d8):** DECISION NEEDED. stages 1-3 are ticked; the parent waits on the pipeline_e2e clause / telemetry item. Recommended: close once `pipeline-e2e-acceptance-suite` lands.
   - **Depends on:** `orbit-repulsion-relaxation`, `multi-distance-orbit-sampling`. **Blocks:** `orbit-target-fov-roll-sweeps` (its Stage 0 is this entry's Stage 2). Absorbs `reconcile-camera-orbit-generator` and the camera half of `quaternion-convention` (`spec-contract-reconciliation`).
   - **Why (verified 2026-10-10, plan §1.1):** six documented behaviours differ from the code — auto-fit radius (docs 1.5·R_bs; code 1.15·R_bs/sin(fovy/2) ≈ 3.0·R_bs at 45°), seed formula (the spec's `(N−1)` variant puts points exactly on the poles; the code's `(i+0.5)/N` does not, and equals the arch formula up to the pole axis), relaxation kernel, pole threshold (0.999 vs 0.9995), quaternion (direction-only `Ry(yaw)·Rx(pitch)` in `BatchDataCollector::MakePoseRecord` vs basis-derived in `TrajectorySmoother`; `OrbitPose` has none; roll is unrepresentable in every dataset on disk), and `trajectory-mode` (absent; `model2-learned-lut :: memorization-training` says it used it but `extract_trajectory_from_dataset` azimuth-sorts scattered Fibonacci views, `model2_learned_lut.py:236-238`, which is not a continuous path). Also: `ComputeSamplingStats` on a Shells result returns 0.
