@@ -27,6 +27,66 @@
 
 ## Active Open Task Tracking (Modular Parallel Slices)
 
+### 🔥 Failed-Idea Audit Follow-ups (opened 2026-11-07, HIGH PRIORITY)
+Source: [`.ignore/audit/audit_2026-11-07_032828.md`](../.ignore/audit/audit_2026-11-07_032828.md). Finding ids, file:line evidence and the verification status of each item are in that file. Its "Severity corrections" section overrides the appendices. Nothing below has been fixed or run yet. Under the build-only rule, every run listed here needs the owner's go-ahead.
+
+**Fixes for S0 defects (the recorded verdicts are invalid)**
+- [ ] 🔥 **audit-11-per-domain-buckets** `[CPP-11-01]`: `PartitionerGradientLabeler.cpp:162` builds one bucket for the whole mesh, and `cellDomain_` is never read. So idea 11 (mesh chunks) never gave each chunk its own bucket. Fix: build one bucket per domain. Also pass `--baseline` (`[CPP-11-03]`, `11/run_flow.py:123`) and stop counting DROPPED as failing (`[CODE-11-02]`, `run_flow.py:159-160`). Then re-run idea 11.
+- [ ] 🔥 **audit-30-acquisition-tie-break** `[CODE-30-01]`: `30/scripts/acquire.py:113,164-167`. The score saturates at the clip of 2.0, and `lexsort` then breaks ties by pool index. Acquisition degenerates into filling picks in id order (1094/1120 steps increase), and knn-vote does the same (`[CODE-30-02]`). Fix: a continuous score, a seeded tie-break, and a per-shell quota. Then re-run from the acquire stage.
+- [ ] 🔥 **audit-family-grid-superset** `[CPP-CX-01]`: `SplitFamily.cpp:289-290,364-366`. The sweep families sample the world axes on a coarser offset grid (25 offsets over the centroid range) than `AxisFamily` (51 steps over the AABB, `:100-108`). As a result family 3 (0.969 %) loses to its own axis subset (1.231 %). Fix: give the axis members the axis grid, add a superset unit test (plan V3 was never implemented, `[CPP-04-03]`), and report incremental headroom. Then re-audit G1 for 04, and re-score 03, 05, 06 and 38.
+- [ ] 🔥 **audit-cull-fully-inside-rule** `[CPP-CX-02]`: `CountedFrustumQuery.hpp:17-20` has no fully-inside shortcut, so brute force can never be beaten when the mesh is fully visible. Add a separately named rule, test it for oracle parity, and re-run W_cull for 10, 11, 12, 13, 25 and 52.
+- [ ] 🔥 **audit-noise-aware-labels** `[DATA-CX-02]` `[DATA-29-01]`: labels are chosen and scored on the same jitter-0 ray grid (`BatchDataCollector.cpp:374-380`). Re-measuring the same pose gives a median noise-floor ρ of −0.44, so the ρ ≥ 0.97 pass sits below the noise. Use K-seed-averaged labels plus scoring on held-out rays, or a noise-aware pass rule in `EffectiveRetention` / `ComputeRetentionVerdict` (`PlaneRetentionProbe.cpp:114-144` already computes `noiseFloorRho`). Re-score 28, 29, 32 and 36 offline from the existing signal CSVs. This changes a gate, so it needs an owner decision (rule 4).
+
+**S1 fixes in shared code**
+- [ ] 🔥 **audit-recursive-trainer-epochs** `[TRAIN-TR-01]`: `train_recursive_predictor.py:313-318` does one full-batch step per epoch, with no schedule, no early stop and no validation selection. Idea 09 moved to 120 epochs (`bb392c21`), but 41, 42, 47, 48, 49, 50 and 54 are still at 60 (seed std 0.0187 vs 0.0023). Make them inherit 09's epochs and add a carved, spatially blocked validation set. Also zero-initialise idea 41's extra lanes over M0's weights so its arms are paired (`[MODEL-41-02]`, `train_memory.py:58-66`).
+- [ ] 🔥 **audit-model1-cap-early-stop** `[TRAIN-18-03]` `[TRAIN-22-1]` `[TRAIN-18-01]`: cap_holdout early stopping selects on interleaved views outside the cap (`dataset_preprocessor.py:398`). The monitor caps degenerate cells at 10x while the loss masks them (`losses.py:414,486-494`), and `train.py:149` has no minimum-epoch guard. Some seeds keep their epoch-1 or epoch-11 checkpoint (18 s2024; 20 s7 and s1337). Fix: a validation band next to the cap, `min_epochs`, an EMA or grid-rounded monitor, and restore the best weights before `evaluate_test` (`[CODE-TR-06]`). Also set `lambda_mode: 0` / `lambda_depth: 0` in idea 01's configs (`[TRAIN-01-01]`, `model1.py:865`).
+- [ ] 🔥 **audit-builder-cold-leaf-overfit** `[CPP-34/37-03]` `[CPP-37-01]`: with kMin=1, any node that no build ray reaches becomes a cold leaf of 16–64 triangles (`PathWeightedBuilder.cpp:441,446,452`; `34/DirectionalTreeBuilder.cpp:62-64`). Candidates are also built and selected on the same rays (`DsbCollect.hpp:209-219`). Fix: separate build and selection rays, `leafSizeCold = leafSize`, and kMin ≈ 16–64. Build each idea-37 variant from rays sampled over its whole cell. Affects 26, 34, 35 and 37.
+- [ ] 🔥 **audit-57-cube-map-shells** `[CPP-57-1]` `[CPP-57-2]`: `BucketPartitionCache.cpp:146-168` labels each cell with the nearest direction taken across all 6 shells, ignoring distance, and ties are broken by float rounding. Suzanne's static and jitter paths therefore get the shell-0.6 bucket (estimated bucket/single ≈ 0.9985 once fixed). Fix: labelling matched to the shell, or summed cost per cell. Do it in a new idea folder and re-run the replay.
+- [ ] 🔥 **audit-46-regret-arm** `[TRAIN-46-01]` `[TRAIN-46-03]` `[TRAIN-46-04]`: the expected-regret loss saturates (`selector_core.py:184-186`), both arms reuse lr and epochs tuned for CE, and per-view relative regret does not match the pooled gate. Use a soft-target CE on regret with per-arm tuning on an inner validation fold. Re-check the CE-arm choices in 40, 44, 45 and 53 afterwards.
+- [ ] 🔥 **audit-54-threshold-grid** `[CODE-54-01]` `[TRAIN-54-01]` `[MODEL-54-01]`: with 3 members, dissent ∈ {0, 0.5, 1}, so thresholds 0.3 and 0.5 tie and part of the 0.2 sweep budget goes unused. E2 misses by only 0.0008. Pick the threshold by quantile to target a rate of about 0.18–0.20, train members bagged, and add a random-sweep control arm.
+- [ ] 🔥 **audit-16-loss** `[TRAIN-16-1]` `[TRAIN-16-2]`: `oriented_bunny.py:201-239`. SmoothL1 with beta=1 leaves the offset term at 2.45 % of the loss, and the 525-entry cost vector goes unused. Switch to a 525-way expected-cost classifier with an abstain-to-SAH head, selected on validation pooled cost, over 3 seeds.
+- [ ] 🔥 **audit-33-calibration** `[TRAIN-33-02]` `[DATA-33-03]` `[DATA-33-04]`: the conformal margin is pooled over cells, but coverage is judged per view. Grid labels depend on cell order (`SplatCutoffOracle.cpp:200-236`), and every scalar failure is at the poles (`feature_encoder.py:87`). Fix: per-view CQR with a pinball loss, an oracle with a budget per cell, and pole-safe features.
+- [ ] 🔥 **audit-58-timing-power** `[INFER-58-01/02/03]` `[CPP-58-01]`: the same tree timed against itself drifts up to 0.38 %, and SAH timing moves 10.5 % between runs. The effect being tested is only 0.2–0.5 %. Fix: one interleaved multi-seed pass, `--schedule rounds`, a pinned thread, the A/A noise floor reported, and a power check before any gate. Also mark 58's FAIL as "unresolved".
+- [ ] 🔥 **audit-evaluator-guards** `[CODE-EV-01]` `[CODE-EV-02]` `[DATA-EV-04]` `[CPP-SH-07]`:
+  - nosp_eval turns a single rejected cell into etaPooled = −inf (`HeadroomEvaluator.cpp:45-47`).
+  - Degenerate predictions are scored as SAH and are never gated.
+  - Tree mode drops views silently.
+  - family_root gates on `meanEta`, which uses an absolute epsilon of 1e-6.
+
+  Fix: an SAH fallback for rejected cells plus a count, a `degenerateFrac` criterion, an `--expected-views` argument, and gating on etaPooled.
+- [ ] 🔥 **audit-datagen-defaults-and-seed** `[DATA-DG-1]` `[DATA-DG-2]` `[DATA-PV-1]`:
+  - An unlabelled view-depth record is written with finite defaults, while Python detects unlabelled rows with `isfinite` (`DatasetSchema.hpp:74,76`).
+  - The `direction_yaw_pitch` quaternion has a ±q seam at yaw=±π (`CameraQuaternion.hpp:134,146`).
+  - `--seed` is ignored, so all 5 seed datasets share one sha256. The READMEs of 28, 29, 32 and 36 still claim 3 independent datasets.
+
+  Fix: write NaN for unlabelled records, use rot6d features, and either wire the seed through or relabel these as split seeds. Add an integrity check for identical dataset hashes across seeds.
+- [ ] 🔥 **audit-pipeline-provenance** `[CODE-SH-03]` `[DATA-PV-4]` `[CODE-SH-05]` `[DATA-PV-2]`:
+  - Stale stage folders are never cleared. This already misled one auditor.
+  - `git_dirty` is always true, because the pathspec includes tracked `_output`.
+  - Configs are not part of the code hash.
+  - 08, 17 and 31 are not in the ledger. 17 and 31 use unstamped datasets from 2026-09-29.
+
+  Fix: clear or archive stage dirs, narrow the pathspec, hash `configs/**`, and ledger every dataset.
+
+**Gate design (owner decisions, rule 4)**
+- [ ] 🔥 **audit-owner-55-baseline** `[CODE-55-02]`: idea 55's best-single baseline is chosen in hindsight on the held-out views. The deployable train-best baseline gives about 0.92 on the cap, which would pass. Decide which baseline gates. The result can be re-scored from `scores.json` with no run.
+- [ ] 🔥 **audit-owner-26-53-lambda** `[CODE-26-02]` `[CODE-53-01]`: the flow requires a pass at λ=1, while plan :91 says no single λ decides. 53's tool verdict is PASS, so a literal reading makes 53 INCOMPLETE. Decide, then calibrate a physical λ (about 0.06x) and an N ∈ {32, 128} sweep for 26.
+- [ ] 🔥 **audit-owner-45-precheck** `[CODE-45-01]`: the plan's rule of 5 % switches per frame depends on frame density, and 117–190 switches per seed were available. Redefine the rule per radian of view travel, or as a minimum count.
+- [ ] 🔥 **audit-owner-39-leaf-semantics** `[CODE-39-01]`: SAH completion caps the oracle at 1.94 % below SAH, under the 2 % bar. Add a `--stop-as-leaf` pre-check, which is cheap.
+- [ ] 🔥 **audit-owner-multiseed-gates** `[CODE-21-01]` `[DATA-21-01]` `[MODEL-18-04]`: "every seed" gates on a margin per seed. Idea 21's mean is 0.693 with CI [0.574, 0.812], and even 23's PASS was about a 60 % event. `CAP_ETA_MIN` 0.514 is stale, and every model loses to a constant on the cap. Decide whether to use a mean with CI, or a paired gate, for future ideas.
+- [ ] 🔥 **audit-owner-10-lookoffsets** `[DATA-10-02]` `[DATA-10-01]`: the plan's sweep `{0,5,10}` never ran, so 5/6 W_cull levels are flat by construction. Run the sweep plus radii below 0.6 R, and add a counted uniform grid to the bucket.
+
+**Tuning runs, ranked by chance of flipping (plans in the audit's "Model-Fit" section)**
+- [ ] 🔥 **audit-tune-ranked**: in order: 54, 21/19, 20/22, 27 (κ/reg sweep, `[TRAIN-27-04]`), 46, 16, 33, then the recursive family at 120+ epochs. No failed idea ever called `nosp_train/sweep.py`.
+
+**Docs and housekeeping**
+- [ ] **audit-docs-stale**:
+  - Idea 58's card says "Not run", but its verdict is FAIL (2026-11-07).
+  - `build_ideas_docs.py --check` crashed on 09 with an empty stderr. Most likely the environment killed it. Make the message include the return code (`:82`).
+  - Stale README bodies: 13, 16, 25, 26, 35, 40 and 52.
+  - The 27 configs still say `status: proposed`, and the full results live under `build/fixtures/t17_18/s9101/`, which a clean build wipes.
+- [ ] **audit-side-benefit-07-pareto** `[CODE-07-3]`: pooled across meshes, idea 07's Pareto result (coarse far side, same cost, ≥ 20 % fewer nodes) would PASS. Record it in `.ignore/implementation/secondary_benefits_findings.md`. The audit was read-only, so this was not done.
+
 ### Research-Idea Docs & Verdict Follow-ups (opened 2026-11-02)
 - [x] 🔥 **rerun-broken-verdicts** (DONE 2026-11-02, session c226c6d8: all re-run, `integrity.py` exits 0 with none BROKEN; PASS 09, 14, 23, 24; the rest FAIL; details under `rerun-kept-verdicts` in `.ignore/todo/todo.md`. Any later relink of a recorded binary makes them stale again): 18 of the 23 recorded full verdicts did not count under rule 10, because the code or a binary changed after the run: ideas 01, 08, 09, 10, 11, 12, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 31. This includes both PASS verdicts (09, 14), so no idea currently has a PASS that counts; treat these verdicts as what was measured then, not as standing results. Re-run on a quiet machine after the owner agrees, then run `tools/docs/build_ideas_docs.py --refresh-integrity`. Reasons per idea: `doc/ideas/integrity_snapshot.json`. Older entry for the same work: `rerun-kept-verdicts` in `.ignore/todo/todo.md`. Re-run 14 only after the last planned `nosp_core` change, because `nosp_structsel` relinks on every one.
 - [x] 🔥 **onion-kmedoids-run** (RAN 2026-11-04: FAIL, 0/6; see `.ignore/todo/todo.md`): idea 36 has no real run and `nosp_onion_kmedoids.exe` is not in `build/bin`. Build it into the canonical tree, then run `--quick`, then the full flow. Full entry: `.ignore/todo/todo.md` section Q.

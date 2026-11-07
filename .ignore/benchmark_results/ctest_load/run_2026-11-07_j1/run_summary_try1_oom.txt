@@ -1,0 +1,2 @@
+cores: 16, ctest -j1
+clean build rc 1, 139 s
