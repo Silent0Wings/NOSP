@@ -397,3 +397,10 @@ Results recorded as they came. No threshold changed.
 - **pipeline_e2e:** PASSED at the closing commit 82d8ad7e; `multi-distance-orbit-sampling` closed. `orbit-generator-reconciliation` left open and marked [ambigious] [need revision].
 - **Cross-GPU, RTX 3080:** valid record `cross_gpu/rtx3080-ac.md` from the discrete-GPU build rebuilt at HEAD; the default build's first try rendered on the Radeon iGPU and is kept as INVALID. The `-Exe` choice is marked [ambigious] [need revision]. The Intel 155U side stays the owner's.
 - **CI:** the critical-path drift lint was never registered on CI (no node in the msys2 shell); nodejs added, and it now runs and passes.
+
+## Owner decisions, round 7 (2026-11-07)
+
+Scope: a review of the 7 full-run PASS ideas (09, 14, 23, 24, 43, 47, 56) and their integrity REVIEW flags.
+
+1. **Gate-design flags (small sample in 09 and 47; baseline nested in the model's choices in 43 and 56):** the recorded runs stay as they are. Each affected idea gets a new confirmation idea in its own folder (59, 60, ...) with at least 256 views and/or a baseline outside the model's choices. Its gate keeps the original idea's thresholds and quantifier, and is written here before any code or run.
+2. **Bugs found in shared code (`playground/_shared`, `tools/`, `src/`):** fix them when the change is small and covered by a test. Then rerun every idea whose verdict depends on that code (integrity flags them BROKEN) and record the old and new verdicts side by side. A large fix is recorded as BLOCKED for the owner.
