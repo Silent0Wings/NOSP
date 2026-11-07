@@ -298,7 +298,7 @@ def test_only_decide_gate_decides_and_no_helper_is_named_decide():
 def test_flow_declares_the_plans_arms_and_params():
     params = flow.PIPE.params
     assert params.common["seeds"] == [1337, 7, 42]
-    assert params.full["views"] == 240 and params.full["rays"] == 64 and params.full["epochs"] == 60 and params.full["views_holdout"] == 60
+    assert params.full["views"] == 240 and params.full["rays"] == 64 and params.full["epochs"] == 120 and params.full["views_holdout"] == 60
     assert [s.name for s in flow.PIPE.stages] == ["dataset", "labels", "train_control", "choose_root", "label_below_root",
                                                   "train_below_root", "rollouts", "score_arms", "parity", "summary"]
 
@@ -326,3 +326,20 @@ def test_check_label_roots_reads_the_file(monkeypatch):
     monkeypatch.setattr(H, "load_hier_dataset", lambda _: (SimpleNamespace(), views, moved))
     with pytest.raises(H.TreeMismatch):
         H.check_label_roots(Path("x.hier"), root)
+
+
+def _control_full():
+    """Idea 09's full params, read from its source (never imported or edited)."""
+    src = (IDEA.parent / "09_recursive_node_wise_predictor" / "scripts" / "run_flow.py").read_text(encoding="utf-8")
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.keyword) and node.arg == "full" and isinstance(node.value, ast.Dict):
+            return ast.literal_eval(node.value)
+    raise AssertionError("idea 09 declares no full params")
+
+
+def test_h0_trains_with_the_controls_settings():
+    # passing-ideas-review 2026-11-07: H0 is "idea 09's recipe, unchanged", but the full run trained
+    # 60 epochs while idea 09 had moved to 120 (2026-11-05).
+    control = _control_full()
+    for key in ("views", "rays", "epochs", "views_holdout"):
+        assert flow.PIPE.params.full[key] == control[key], key

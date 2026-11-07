@@ -368,8 +368,9 @@ PIPE = Pipeline(
     params=Params(
         # The config is a parameter so that editing it re-runs the flow.
         common=dict(shells=None, datagen_seed=1337, seeds=[1337, 7, 42], config=json.loads(H.CONFIG.read_text(encoding="utf-8"))),
-        # Views, rays, epochs and held-out views are the control's (idea 09).
-        full=dict(views=240, rays=64, epochs=60, views_holdout=60, parity_views=8, parity_samples=1024),
+        # Views, rays, epochs and held-out views are the control's (idea 09; 120 epochs since
+        # 2026-11-05, tests/test_hybrid_flow.py checks it).
+        full=dict(views=240, rays=64, epochs=120, views_holdout=60, parity_views=8, parity_samples=1024),
         quick=dict(views=24, rays=16, seeds=[1337, 7], epochs=4, views_holdout=6, parity_views=2, parity_samples=64),
     ),
     stages=[S.datagen(), labels(), train_control(), choose_root(), label_below_root(), train_below_root(), rollouts(),
