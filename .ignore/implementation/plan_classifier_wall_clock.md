@@ -88,3 +88,7 @@ It also registers the CTest `cwc_flow_py`, which is this idea's pytest suite.
 - The `inputs` stage requires idea 56's verdict to pass integrity C5. If a tool idea 56 recorded (`nosp_datagen`, `nosp_pred_eval`, `x38_family_tree`) is rebuilt, that verdict turns BROKEN and this flow refuses until idea 56 is re-run. Build only the new target (`--target cwc_arm_timer`).
 - The preflight needs PowerShell, which is hung until the reboot. Until then the flow ends INCOMPLETE at its timing stage, by design.
 - The gain to detect is 0.2-0.5 %. A CI that straddles 1 is a FAIL by the owner's gate, not a reason to add repeats.
+
+## 6. Execution log
+
+- **2026-11-07, `classifier-wall-clock-full-run`:** FAIL 0/3 (full run 2026-11-07 at 964781b5, preflight PASS on AC, foreign load after the timing 4.6 %, timing valid, integrity exit 0). Wall clock classifier / SAH: 0.99928 (CI upper 1.00800), 0.99427 (1.00586), 1.00458 (1.01129) for seeds 1337, 7, 42; classifier / best constant: 0.99254 (1.00165), 1.00414 (1.01382), 1.00791 (1.01510). Proxy was 0.99459, 0.99641, 0.99773 x SAH. Inference 15.9-16.9 us per pick, about 2.5-2.9 % of the classifier's traversal. By the round 4 rule fixed before the run, the classifier line closes and idea 56 stays a proxy-only PASS. Raw: `playground/_output/58_classifier_wall_clock/full/03_timing/` (timer CSVs and logs per seed, `timing.json` with the preflight and the load after); run log `.ignore/benchmark_results/post_reboot_2026-11-07/idea58.log`.
