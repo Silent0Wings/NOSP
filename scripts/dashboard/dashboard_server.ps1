@@ -11,6 +11,13 @@
 #        [&dryRun=1]           return the resolved command line without starting anything
 #        [&args=<argv>]        allowlisted '<flag> <integer>' pairs only
 #                              (--smoke, --delay-ms, --step-level, --start-step, --seed)
+#   GET /ideas               -> one row per playground/NN_* folder (application/json):
+#                               id, number, name, family and one_line from
+#                               doc/ideas/catalog.json, verdict from the idea's full
+#                               verdict.json (NOT RUN when absent), diagram = whether
+#                               doc/repport/diagrams/<id>.png exists
+#   GET /diagram?idea=<id>   -> doc/repport/diagrams/<id>.png (image/png); <id> must be
+#                               an existing playground folder name, never a path
 #
 # Security (audit_20261006-182259, B5): no CORS headers are ever sent, /launch is
 # POST + custom header (so a cross-origin page needs a preflight this server
@@ -54,6 +61,11 @@ $HtmlPath     = Join-Path $PSScriptRoot "dashboard.html"
 # rel_path in the manifest ("examples/<folder>/<exe>") is relative to the CMake
 # binary directory, which is the parent of the folder that holds the manifest.
 $BuildDir     = Split-Path -Parent $ExamplesDir
+# Playground ideas and their architecture diagrams (GET /ideas, GET /diagram).
+$PlaygroundDir   = Join-Path $ProjectRoot "playground"
+$DiagramDir      = Join-Path $ProjectRoot "doc\repport\diagrams"
+$CatalogPath     = Join-Path $ProjectRoot "doc\ideas\catalog.json"
+$IdeaNamePattern = '^[0-9]{2}_[a-z0-9_]+$'
 
 # -----------------------------------------------------------------------------
 # HTTP helpers
@@ -164,6 +176,77 @@ function Invoke-ManifestRequest {
     }
     $bytes = [System.IO.File]::ReadAllBytes($ManifestPath)
     Send-Bytes $Response $bytes "application/json; charset=utf-8"
+}
+
+function Get-IdeaRows {
+    # One row per playground/NN_* folder, re-read on every request like the manifest.
+    $catalog = @{}
+    if (Test-Path -LiteralPath $CatalogPath -PathType Leaf) {
+        try {
+            $parsed = Get-Content -LiteralPath $CatalogPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            foreach ($entry in @($parsed.ideas)) { $catalog[[string]$entry.id] = $entry }
+        } catch { }
+    }
+    $rows = @()
+    $folders = @(Get-ChildItem -LiteralPath $PlaygroundDir -Directory |
+                 Where-Object { $_.Name -cmatch $IdeaNamePattern } | Sort-Object Name)
+    foreach ($folder in $folders) {
+        $id = $folder.Name
+        $entry = $catalog[$id]
+        $verdict = "NOT RUN"
+        $verdictPath = Join-Path $PlaygroundDir "_output\$id\full\verdict.json"
+        if (Test-Path -LiteralPath $verdictPath -PathType Leaf) {
+            try {
+                $verdict = [string](Get-Content -LiteralPath $verdictPath -Raw -Encoding UTF8 | ConvertFrom-Json).verdict
+            } catch {
+                $verdict = "UNREADABLE"
+            }
+        }
+        $rows += [pscustomobject]@{
+            id       = $id
+            number   = $id.Substring(0, 2)
+            name     = $id.Substring(3).Replace('_', ' ')
+            family   = $(if ($entry) { [string]$entry.family } else { "" })
+            one_line = $(if ($entry) { [string]$entry.one_line } else { "" })
+            verdict  = $verdict
+            diagram  = (Test-Path -LiteralPath (Join-Path $DiagramDir "$id.png") -PathType Leaf)
+        }
+    }
+    return ,$rows
+}
+
+function Invoke-IdeasRequest {
+    param([System.Net.HttpListenerResponse]$Response)
+    $rows = Get-IdeaRows
+    $payload = [pscustomobject]@{ version = 1; ideas = @($rows) }
+    Send-Body $Response 200 ($payload | ConvertTo-Json -Depth 4 -Compress) "application/json; charset=utf-8"
+}
+
+function Invoke-DiagramRequest {
+    param(
+        [System.Net.HttpListenerRequest]$Request,
+        [System.Net.HttpListenerResponse]$Response
+    )
+    # A strict folder name, then an existing playground folder: no path ever
+    # comes from the query, so ..\ or an absolute path cannot reach the disk.
+    $idea = Get-QueryValue $Request "idea"
+    if ([string]::IsNullOrWhiteSpace($idea) -or ($idea -cnotmatch $IdeaNamePattern)) {
+        Send-Body $Response 400 "HTTP 400: 'idea' must be a playground folder name such as 01_axis_split_model1."
+        return
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $PlaygroundDir $idea) -PathType Container)) {
+        Send-Body $Response 404 "HTTP 404: there is no playground idea '$idea'."
+        return
+    }
+    $png = Join-Path $DiagramDir "$idea.png"
+    if (-not (Test-Path -LiteralPath $png -PathType Leaf)) {
+        Send-Body $Response 404 (
+            "HTTP 404: idea '$idea' has no rendered diagram ($png).`r`n" +
+            "Render doc/repport/diagrams/$idea.puml with PlantUML first."
+        )
+        return
+    }
+    Send-Bytes $Response ([System.IO.File]::ReadAllBytes($png)) "image/png"
 }
 
 function Test-SameOrigin {
@@ -364,6 +447,12 @@ try {
             } elseif ($path -eq "/manifest") {
                 $res.AddHeader("Cache-Control", "no-store")
                 Invoke-ManifestRequest $res
+            } elseif ($path -eq "/ideas") {
+                $res.AddHeader("Cache-Control", "no-store")
+                Invoke-IdeasRequest $res
+            } elseif ($path -eq "/diagram") {
+                $res.AddHeader("Cache-Control", "no-store")
+                Invoke-DiagramRequest $req $res
             } elseif (($path -eq "/") -or ($path -eq "/index.html") -or ($path -eq "/dashboard.html")) {
                 if (Test-Path -LiteralPath $HtmlPath -PathType Leaf) {
                     Send-Bytes $res ([System.IO.File]::ReadAllBytes($HtmlPath)) "text/html; charset=utf-8"
@@ -373,7 +462,8 @@ try {
             } else {
                 Send-Body $res 404 (
                     "HTTP 404: unknown path '$path'.`r`n" +
-                    "Available: GET /, GET /manifest, POST /launch?app=<target>"
+                    "Available: GET /, GET /manifest, GET /ideas, GET /diagram?idea=<id>, " +
+                    "POST /launch?app=<target>"
                 )
             }
         } catch {

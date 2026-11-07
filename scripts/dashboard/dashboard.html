@@ -10,7 +10,11 @@
          build/examples/examples_manifest.json over GET /manifest; there is no hand-written
          card markup and no hand-typed count left in this file. Opened straight from disk
          (or under mshta) the fetch cannot succeed and the page says how to start the
-         server instead of rendering an empty grid. -->
+         server instead of rendering an empty grid.
+         The playground idea cards below the demos come the same way from GET /ideas
+         (one row per playground/NN_* folder), and each card's "Show diagram" button
+         opens GET /diagram?idea=<id>, the idea's PlantUML render from
+         doc/repport/diagrams/. -->
     <HTA:APPLICATION 
         ID="NOSPLauncherApp"
         APPLICATIONNAME="NOSP Demonstrator Dashboard"
@@ -53,6 +57,10 @@
             --badge-neural-fg: #b9a0d8;
             --badge-collection-fg: #a3a8dc;
             --badge-training-fg: #e09a9a;
+            --verdict-pass-fg: #8cc5a0;
+            --verdict-fail-fg: #e09a9a;
+            --verdict-other-fg: #d8a657;
+            --bg-backdrop: rgba(10, 10, 9, 0.72);
             color-scheme: dark;
         }
 
@@ -85,6 +93,10 @@
             --badge-neural-fg: #6d4c9c;
             --badge-collection-fg: #4a52a0;
             --badge-training-fg: #a8434a;
+            --verdict-pass-fg: #2f7a4b;
+            --verdict-fail-fg: #a8434a;
+            --verdict-other-fg: #94621a;
+            --bg-backdrop: rgba(30, 28, 25, 0.55);
             color-scheme: light;
         }
 
@@ -347,8 +359,143 @@
             transform: scale(0.99);
         }
 
+        /* Playground ideas: the same card, a secondary diagram button. */
+        .ideas-section {
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-card);
+        }
+
+        .ideas-section[hidden] {
+            display: none;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-strong);
+        }
+
+        .section-sub {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin: 4px 0 18px;
+        }
+
+        .badge-pass  { color: var(--verdict-pass-fg); }
+        .badge-fail  { color: var(--verdict-fail-fg); }
+        .badge-other { color: var(--verdict-other-fg); }
+
+        .diagram-btn {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--border-card);
+        }
+
+        .diagram-btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        .diagram-btn:disabled {
+            color: var(--text-dim);
+            background: transparent;
+            border-color: var(--border-card);
+            cursor: default;
+        }
+
+        /* Diagram viewer */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-backdrop);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 900;
+        }
+
+        .modal-backdrop[hidden] {
+            display: none;
+        }
+
+        .modal-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            box-shadow: 0 12px 40px var(--shadow-toast);
+            width: min(1400px, 100%);
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .modal-title {
+            flex: 1;
+            min-width: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-strong);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .modal-link {
+            font-size: 13px;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            border-radius: 999px;
+            width: 32px;
+            height: 32px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            overflow: auto;
+            background: #ffffff;
+        }
+
+        .modal-body img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 0 auto;
+            cursor: zoom-in;
+        }
+
+        .modal-body img.actual-size {
+            max-width: none;
+            cursor: zoom-out;
+        }
+
+        .modal-hint {
+            font-size: 12px;
+            color: var(--text-dim);
+            padding: 6px 16px;
+            border-top: 1px solid var(--border-card);
+        }
+
         .launch-btn:focus-visible,
         .filter-btn:focus-visible,
+        .modal-close:focus-visible,
         .theme-toggle:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 2px;
@@ -473,6 +620,28 @@
         <!-- Cards are rendered from the manifest's examples array by renderDashboard(). -->
     </div>
 
+    <section class="ideas-section" id="ideasSection" hidden>
+        <h2 class="section-title">Playground ideas</h2>
+        <p class="section-sub" id="ideasSubtitle"></p>
+        <div class="card-grid" id="ideaGrid">
+            <!-- Idea cards are rendered from GET /ideas by renderIdeas(). -->
+        </div>
+    </section>
+
+    <div class="modal-backdrop" id="diagramModal" hidden>
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="diagramTitle">
+            <div class="modal-header">
+                <div class="modal-title" id="diagramTitle"></div>
+                <a class="modal-link" id="diagramOpen" target="_blank" rel="noopener">Open full size</a>
+                <button class="modal-close" id="diagramClose" title="Close (Esc)" aria-label="Close">✕</button>
+            </div>
+            <div class="modal-body">
+                <img id="diagramImage" alt="">
+            </div>
+            <div class="modal-hint">Click the diagram to switch between fit-to-width and actual size. Esc closes.</div>
+        </div>
+    </div>
+
     <div id="toast"></div>
 
     <script>
@@ -484,6 +653,10 @@
         // build/examples/examples_manifest.json.
         var MANIFEST_URL = "/manifest";
         var LAUNCH_URL = "/launch?app=";
+        // Playground ideas (one row per playground/NN_* folder) and each idea's
+        // rendered PlantUML diagram, both served by the same script.
+        var IDEAS_URL = "/ideas";
+        var DIAGRAM_URL = "/diagram?idea=";
 
         // Presentation only: icon and badge colour per category *folder* (the
         // stable slug in the manifest). Cards, filters and counts all come from
@@ -609,7 +782,9 @@
                 var haystack = (card.getAttribute("data-search") || "").toLowerCase();
                 var textContent = (card.textContent || "").toLowerCase();
 
-                var matchesCategory = (currentFilter === "all" || category === currentFilter);
+                // Idea cards have no demo category: only the search box filters them.
+                var isIdea = card.getAttribute("data-idea") !== null;
+                var matchesCategory = (isIdea || currentFilter === "all" || category === currentFilter);
                 var matchesSearch = (search === "" ||
                                      haystack.indexOf(search) !== -1 ||
                                      textContent.indexOf(search) !== -1);
@@ -798,6 +973,115 @@
         }
 
         // ---------------------------------------------------------------------
+        // Playground ideas and their diagrams, all from GET /ideas.
+        // ---------------------------------------------------------------------
+        var diagramOpener = null;
+
+        function verdictBadgeClass(verdict) {
+            if (verdict === "PASS") { return "badge badge-pass"; }
+            if (verdict === "FAIL") { return "badge badge-fail"; }
+            return "badge badge-other";
+        }
+
+        function openDiagram(row, opener) {
+            var modal = document.getElementById("diagramModal");
+            var img = document.getElementById("diagramImage");
+            var url = DIAGRAM_URL + encodeURIComponent(row.id);
+            diagramOpener = opener || null;
+            document.getElementById("diagramTitle").textContent =
+                "Idea " + row.number + ": " + row.name + " (" + row.verdict + ")";
+            document.getElementById("diagramOpen").setAttribute("href", url);
+            img.className = "";
+            img.setAttribute("alt", "Architecture diagram of idea " + row.id);
+            img.onerror = function () {
+                showToast("❌ Could not load the diagram for " + row.id);
+            };
+            img.setAttribute("src", url);
+            modal.hidden = false;
+            document.getElementById("diagramClose").focus();
+        }
+
+        function closeDiagram() {
+            var modal = document.getElementById("diagramModal");
+            if (modal.hidden) { return; }
+            modal.hidden = true;
+            document.getElementById("diagramImage").removeAttribute("src");
+            if (diagramOpener) { diagramOpener.focus(); }
+            diagramOpener = null;
+        }
+
+        function buildIdeaCard(row) {
+            var card = el("div", "card");
+            card.setAttribute("data-idea", row.id);
+            card.setAttribute("data-search", [row.id, row.name, row.family, row.one_line, row.verdict].join(" "));
+
+            var body = el("div");
+            var header = el("div", "card-header");
+            var titleWrap = el("div", "card-title-wrap");
+            titleWrap.appendChild(el("span", "card-icon", "🧪"));
+            titleWrap.appendChild(el("div", "card-title", row.name));
+            header.appendChild(titleWrap);
+
+            var badges = el("div", "card-badges");
+            badges.appendChild(el("span", "badge badge-id", row.number));
+            badges.appendChild(el("span", verdictBadgeClass(row.verdict), row.verdict));
+            header.appendChild(badges);
+            body.appendChild(header);
+
+            if (row.family) {
+                body.appendChild(el("div", "exe-name", row.family));
+            }
+            if (row.one_line) {
+                body.appendChild(el("div", "card-summary", row.one_line));
+            }
+            card.appendChild(body);
+
+            var button = el("button", "launch-btn diagram-btn");
+            if (row.diagram) {
+                button.appendChild(el("span", null, "📊"));
+                button.appendChild(document.createTextNode(" Show diagram"));
+                button.addEventListener("click", function () { openDiagram(row, button); });
+            } else {
+                button.textContent = "No diagram yet";
+                button.disabled = true;
+            }
+            card.appendChild(button);
+            return card;
+        }
+
+        function renderIdeas(data) {
+            var ideas = Array.isArray(data.ideas) ? data.ideas : [];
+            var grid = document.getElementById("ideaGrid");
+            clear(grid);
+            ideas.forEach(function (row) { grid.appendChild(buildIdeaCard(row)); });
+            var withDiagram = ideas.filter(function (row) { return row.diagram; }).length;
+            document.getElementById("ideasSubtitle").textContent =
+                ideas.length + " ideas from playground/, " + withDiagram +
+                " with an architecture diagram from doc/repport/diagrams/";
+            document.getElementById("ideasSection").hidden = false;
+            filterCards();
+        }
+
+        function loadIdeas() {
+            if (typeof fetch !== "function" || window.location.protocol === "file:") {
+                return;  // the manifest status panel already explains how to start the server
+            }
+            fetch(IDEAS_URL, { cache: "no-store" })
+                .then(function (res) {
+                    if (!res.ok) {
+                        return res.text().then(function (body) { throw new Error(body || ("HTTP " + res.status)); });
+                    }
+                    return res.json();
+                })
+                .then(renderIdeas)
+                .catch(function (err) {
+                    document.getElementById("ideasSubtitle").textContent =
+                        "GET " + IDEAS_URL + " failed: " + (err && err.message ? err.message : err);
+                    document.getElementById("ideasSection").hidden = false;
+                });
+        }
+
+        // ---------------------------------------------------------------------
         // Wire up and load.
         // ---------------------------------------------------------------------
         function init() {
@@ -813,7 +1097,20 @@
                 search.addEventListener("keyup", filterCards);
             }
 
+            var modal = document.getElementById("diagramModal");
+            document.getElementById("diagramClose").addEventListener("click", closeDiagram);
+            modal.addEventListener("click", function (event) {
+                if (event.target === modal) { closeDiagram(); }
+            });
+            document.getElementById("diagramImage").addEventListener("click", function () {
+                this.className = (this.className === "actual-size") ? "" : "actual-size";
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" || event.keyCode === 27) { closeDiagram(); }
+            });
+
             loadManifest();
+            loadIdeas();
         }
 
         if (document.readyState === "loading") {
