@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontSize 12
+    FontStyle bold
+}
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+header NOSP Architectural Breakdown // Idea Blueprint
+title Idea 59: Recursive Node-Wise Confirmation (confirms 09)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • doc/repport/repport_1.tex
+
+top to bottom direction
+
+package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
+    rectangle "idea 09's flow, copied\n1024 views, 256 held out (was 240 / 60)\nsame split rule, 120 epochs, 64 rays" as In #E0F2FE
+    rectangle "1. dataset + hier-datagen" as S1 #FFFFFF
+    rectangle "2. train per seed (1337, 7, 42)" as S2 #FFFFFF
+    rectangle "3. eval: depth-2 model vs depth-2 heuristic" as S3 #FFFFFF
+    rectangle "4. summary (GateSpec)" as S4 #FFFFFF
+    rectangle "<b>Verdict: not run yet</b>" as Verdict #E2E8F0
+    In -down-> S1
+    S1 -down-> S2
+    S2 -down-> S3
+    S3 -down-> S4
+    S4 -down-> Verdict
+}
+
+package "2. Gate (declared 2026-11-07, before any code or run)" as Row2 #F0FDF4 {
+    rectangle "for every seed:\npooled depth-2 model cost /\npooled depth-2 heuristic cost\non the 256 held-out views < 1.0" as Gate #86EFAC
+    note right of Gate
+        owner_decisions.md, round 7 gates;
+        threshold and quantifier unchanged
+    end note
+}
+
+Verdict -[hidden]down-> Gate
+
+@enduml

@@ -75,6 +75,14 @@
       "gate_note": "Declared by the owner on 2026-11-06 (owner_decisions.md, 'Owner decisions, round 2' items 1-2), before any code or run. Timing: 20 warm-up + 50 timed passes per view and arm, median per view, arm order rotating per view. The CI is idea 56's percentile bootstrap over whole directions, paired across arms, on wall clock. Outcomes fixed in round 4: PASS starts an idea that measures the classifier in the runtime path including inference; FAIL closes the classifier line. Pre-check: none; the flow refuses to time unless idea 56's picks and per-view costs are reproduced and the preflight passes on AC."
     },
     {
+      "id": "62_classifier_rejittered_rays", "family": "splits",
+      "one_line": "Idea 56's classifier picks, counted on ray grids that no label was computed on.",
+      "abstract": "A confirmation of idea 56, built after the 2026-11-07 review of the passing ideas. Idea 56 scored its classifier's trees on the very ray grid its training labels came from, and its 0.2-0.5 % gain over SAH is smaller than the label regret that re-jittering the rays produces. This idea retrains nothing: it re-runs idea 56's graphs, which must reproduce its picks, and counts the classifier, SAH and constant trees on four other jitter seeds of the same views, under idea 56's own three criteria.",
+      "plans": ["plan_passing_ideas_confirmations.md"],
+      "backlog": ["passing-ideas-review"],
+      "gate_note": "Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 4), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 56's threshold and quantifier. Jitter 0, idea 56's grid, is counted only to prove the trees are idea 56's."
+    },
+    {
       "id": "08_depth_and_plane_predictor", "family": "predictors",
       "one_line": "Model 3: predict a depth budget and the plane at every node.",
       "abstract": "Model 3 predicts, per camera view, a symmetric split depth budget from 0 to 3 and the split plane at every node of that budget, instead of one root plane. A pre-training audit first checks that choosing depth per view beats the best fixed depth. Only then is the model trained and compared with SAH, the best fixed configuration and Model 1, including inference and rebuild time.",
@@ -193,6 +201,30 @@
       "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every ensemble: pooled vote-plus-sweep cost / pooled mean member cost on the held-out views <= 0.99, pooled vote-plus-sweep cost / pooled depth-2 heuristic cost < 1.0, and exact-sweep rate <= 0.2 of nodes. Pre-check: None."
     },
     {
+      "id": "59_recursive_node_wise_confirm", "family": "predictors",
+      "one_line": "Idea 09 re-run with 1024 views and 256 held out, the same gate.",
+      "abstract": "A confirmation of idea 09, built after the 2026-11-07 review of the passing ideas. Idea 09's recursive node-wise model beat the longest-axis midpoint heuristic on every seed, but on only 60 held-out views, below the 256 the integrity check asks for. This idea is idea 09's flow, copied unchanged except for the view count: 1024 generated views with 256 held out, the same split rule, epochs, rays and gate.",
+      "plans": ["plan_passing_ideas_confirmations.md"],
+      "backlog": ["passing-ideas-review"],
+      "gate_note": "Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 1), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 09's threshold and quantifier."
+    },
+    {
+      "id": "60_rollback_vs_sah", "family": "predictors",
+      "one_line": "Idea 43's learned rollback, gated against SAH instead of its own no-rollback tree.",
+      "abstract": "A confirmation of idea 43, built after the 2026-11-07 review of the passing ideas. Idea 43's learned rollback beat its own no-rollback tree by about 3 %, but that tree costs 1.03 x SAH, and a fixed collapse-the-root rule, which is the SAH tree, passes the same gate. This idea keeps idea 43's flow and its 0.99 threshold on every seed, and changes the baseline to the SAH tree on the same views and rays, with 1024 views, 256 held out and idea 09's 120 epochs.",
+      "plans": ["plan_passing_ideas_confirmations.md"],
+      "backlog": ["passing-ideas-review"],
+      "gate_note": "Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 2), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 43's threshold and quantifier. SAH is still reachable by collapsing the root, so the spec keeps baseline_nested; see the item's [ambigious] note."
+    },
+    {
+      "id": "61_hybrid_root_confirm", "family": "predictors",
+      "one_line": "Idea 47 re-run with 256 held-out views and a 120-epoch control, the same gate.",
+      "abstract": "A confirmation of idea 47, built after the 2026-11-07 review of the passing ideas. Idea 47's fixed root plus node-wise prediction below it was no worse than the fully node-wise control, but the control was trained for 60 epochs while idea 09, whose recipe it claims, had moved to 120, and only 60 views were held out. This idea is idea 47's flow with 1024 views, 256 held out, and the control at 120 epochs, under the same two criteria.",
+      "plans": ["plan_passing_ideas_confirmations.md"],
+      "backlog": ["passing-ideas-review"],
+      "gate_note": "Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 3), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 47's threshold and quantifier."
+    },
+    {
       "id": "18_axis_split_model1_hdc", "family": "hdc",
       "one_line": "Idea 01 unchanged, on the high_depth_complexity mesh.",
       "abstract": "Runs idea 01's axis-split Model 1 and its M2 gate on the high_depth_complexity mesh instead of the bunny. The per-view root axis split was measured at 3.349 % over the best constant on this mesh, against 1.28 % on the bunny, making it the largest opportunity measured at the time. It opens the series of ideas 19 to 24.",
@@ -247,6 +279,22 @@
       "plans": ["plan_model1_generalizer.md"],
       "plan_note": "No dedicated plan: its declared setup is in the docstring of `scripts/run_flow.py`, with the owner decision in the backlog entry.",
       "backlog": ["model1-hdc-next-step"]
+    },
+    {
+      "id": "63_hdc_3bands_fresh_seeds", "family": "hdc",
+      "one_line": "Idea 23 re-run on 8 more fresh seeds, the same gate.",
+      "abstract": "A confirmation of idea 23, built after the 2026-11-07 review of the passing ideas. Idea 23 passed 8 of 8 seeds on this machine, but the identical declared run failed 7 of 8 on the other machine, because each seed's cap result swings with floating-point rounding; at the measured per-seed rate, 8 of 8 is about a one-in-three draw. This idea is idea 23's flow with 8 new seeds and nothing else changed.",
+      "plans": ["plan_passing_ideas_confirmations.md"],
+      "backlog": ["passing-ideas-review"],
+      "gate_note": "Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 5), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 23's threshold and quantifier. The other machine's run stays the owner's."
+    },
+    {
+      "id": "64_hdc_ensemble_fresh_seeds", "family": "hdc",
+      "one_line": "Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate.",
+      "abstract": "A confirmation of idea 24, built after the 2026-11-07 review of the passing ideas. Idea 24's four ensembles of four models passed on this machine, but the same declared run failed 3 of 4 on the other machine, and on the cap split every ensemble scored below its own members' mean. This idea is idea 24's flow with 32 fresh seeds, so 8 ensembles, the same combining rule and the same two criteria on every ensemble.",
+      "plans": ["plan_passing_ideas_confirmations.md"],
+      "backlog": ["passing-ideas-review"],
+      "gate_note": "Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 6), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 24's threshold and quantifier. The other machine's run stays the owner's."
     },
     {
       "id": "10_partitioner_gradient_whole_view", "family": "gradient",
