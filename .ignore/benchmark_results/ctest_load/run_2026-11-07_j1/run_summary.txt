@@ -1,0 +1,9 @@
+induced-load rerun 2026-11-07 under the owner's round 6 rule (ctest -j1, 16 busy loops), commit 42af6ec5, build-variants/gcc
+build note: first clean build ran out of memory (build_try1_oom.log); retried with CMAKE_BUILD_PARALLEL_LEVEL=6; the build is not measured
+verdict: NOT green (done-when needs 3 green runs)
+cores: 16, ctest -j1
+clean build rc 0, 1889 s
+run 1: rc 8, 7846 s; 98% tests passed, 6 tests failed out of 396; 3 - orbit_rig_perf (Failed)                           perf; 109 - playground_rule9_lint (Timeout)                   lint; 129 - playground_integrity_selftest (Timeout)           lint; 130 - playground_integrity_selftest_perf (Timeout)      perf; 385 - x38_flow_py (Timeout)                             x38; 393 - fcn_flow_py (Timeout)                             fcn
+run 2: rc 8, 6096 s; 99% tests passed, 3 tests failed out of 396; 129 - playground_integrity_selftest (Timeout)           lint; 130 - playground_integrity_selftest_perf (Failed)       perf; 385 - x38_flow_py (Timeout)                             x38
+run 3: rc 8, 6035 s; 98% tests passed, 6 tests failed out of 396; 16 - viewpoint_metric_profiler_perf (Failed)           perf; 129 - playground_integrity_selftest (Timeout)           lint; 130 - playground_integrity_selftest_perf (Failed)       perf; 193 - model_hot_reload_perf (Failed)                    perf; 270 - idea16_oriented_bunny_py (Timeout); 385 - x38_flow_py (Timeout)                             x38
+busy-loop processes left: 0

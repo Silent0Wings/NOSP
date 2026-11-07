@@ -387,3 +387,13 @@ Results recorded as they came. No threshold changed.
 2. **Induced-load rerun, stopped:** run 1 failed 15 of 396 and run 2 was stopped at 383/396 (19 failed). Both are recorded as NOT green; run 3 was not run. Report: `.ignore/benchmark_results/ctest_load/run_2026-11-07/run_summary.txt`.
 3. **Induced-load procedure from the next run on:** `ctest -j1` under the same 16 busy-loop processes, so each test meets a busy machine without the tests also competing with each other. The 3-green done-when is unchanged. This rule was set after seeing this run's numbers, so it applies only to later runs.
 4. **Scheduling rule:** CPU-bound or GPU-bound work (timing, perf budgets, long flows) runs in sequence; only performance-invariant, deterministic work runs in parallel.
+
+## Post-reboot batch results (2026-11-07)
+
+- **Preflight:** `hardware_preflight_selftest` passed; live preflight PASS on AC, Performance plan.
+- **Induced-load, -j16 (same procedure as 2026-11-05):** NOT green; run 1 15/396 failed, run 2 stopped by the owner. **-j1 (round 6 rule):** NOT green; 6, 3 and 6 of 396 failed. Always failing: playground_integrity_selftest, its _perf twin and x38_flow_py. `ctest_load/run_2026-11-07*/run_summary.txt`.
+- **Bunny break-even, 50 repetitions:** not resolved again; gain -4.149 us per view (stale tree faster), so no break-even; the gap is about one standard error and flipped sign from 2026-11-06.
+- **Idea 58:** FAIL 0/3 (wall clock classifier / SAH 0.99427-1.00458, every seed has a CI upper bound above 1). The classifier line closes; idea 56 stays a proxy-only PASS.
+- **pipeline_e2e:** PASSED at the closing commit 82d8ad7e; `multi-distance-orbit-sampling` closed. `orbit-generator-reconciliation` left open and marked [ambigious] [need revision].
+- **Cross-GPU, RTX 3080:** valid record `cross_gpu/rtx3080-ac.md` from the discrete-GPU build rebuilt at HEAD; the default build's first try rendered on the Radeon iGPU and is kept as INVALID. The `-Exe` choice is marked [ambigious] [need revision]. The Intel 155U side stays the owner's.
+- **CI:** the critical-path drift lint was never registered on CI (no node in the msys2 shell); nodejs added, and it now runs and passes.
