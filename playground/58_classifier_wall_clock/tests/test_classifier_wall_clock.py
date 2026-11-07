@@ -363,6 +363,12 @@ def _need_idea56():
     _need(OUT56 / "state.json", OUT56 / "verdict.json", OUT56 / "04_picks" / "picks.json", OUT56 / "05_score" / "arms.json")
 
 
+def _need_idea56_dataset():
+    # The run's outputs are committed, its dataset (playground/_cache) is not: CI has the one and not the other.
+    _need_idea56()
+    _need(json.loads((OUT56 / "state.json").read_text(encoding="utf-8"))["stages"]["dataset"]["outputs"]["dataset"])
+
+
 def test_idea_56s_run_gives_every_seed_a_pick_and_a_cost_on_every_gate_view():
     _need_idea56()
     state = json.loads((OUT56 / "state.json").read_text(encoding="utf-8"))
@@ -377,7 +383,7 @@ def test_idea_56s_run_gives_every_seed_a_pick_and_a_cost_on_every_gate_view():
 
 def test_the_inputs_and_inference_stages_on_idea_56s_run(monkeypatch, tmp_path):
     """Quick mode: 12 gate views. The graphs are run again and must pick what idea 56 picked."""
-    _need_idea56()
+    _need_idea56_dataset()
     pytest.importorskip("onnxruntime")
     monkeypatch.setattr(fc, "OUTPUT", tmp_path)
     ctx = pipeline.Context(F.IDEA, "quick", F.PIPE.params.resolve(True), None)
@@ -400,7 +406,7 @@ def _timer_exe():
 def test_the_tool_times_idea_56s_trees_and_reproduces_their_proxy(tmp_path):
     """Two gate views, three passes, power not required: a wiring check, never a measurement."""
     exe = _timer_exe()
-    _need_idea56()
+    _need_idea56_dataset()
     state = json.loads((OUT56 / "state.json").read_text(encoding="utf-8"))
     split = state["stages"]["prepare"]["outputs"]["splits"][F.SPLIT]
     picks = json.loads((OUT56 / "04_picks" / "picks.json").read_text(encoding="utf-8"))
@@ -424,7 +430,7 @@ def test_the_tool_times_idea_56s_trees_and_reproduces_their_proxy(tmp_path):
 
 def test_the_tool_refuses_a_malformed_arms_file(tmp_path):
     exe = _timer_exe()
-    _need_idea56()
+    _need_idea56_dataset()  # a missing dataset also exits 2, which would pass this test for the wrong reason
     dataset = json.loads((OUT56 / "state.json").read_text(encoding="utf-8"))["stages"]["dataset"]["outputs"]["dataset"]
     arms = tmp_path / "arms.csv"
     for body in ("view,arm,candidate\n917,sah,-1\n919,sah,-1\n917,constant,73\n",  # view 917 not consecutive
