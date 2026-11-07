@@ -380,3 +380,10 @@ Results recorded as they came. No threshold changed.
 2. **orbit-target-fov-roll-sweeps / `stage3-sweeps`, FOV and TARGET:** NOT INFORMATION-BEARING at the measured scope. Thresholds unchanged: their pooled gain CIs stay below the declared 1 % bar, so neither enters a training set. Regret >= 0.5 % and the LEARNABLE FOV 75/90 degree rows are recorded as caveats.
 3. **Same sweep, ROLL:** HEADROOM-ONLY, not NO EFFECT, by the plan's own definition (per-configuration gain 0.580-0.940 %, none learnable; regret 0.334 % < 0.5 %). Roll stays out of the model. Each report keeps its measured verdict line, with the ruling added under it. (The question quoted 0.5-0.8 %; the 16:9 rows reach 0.940 %. That doesn't change the verdict.)
 4. **placeholder-elimination-guard:** `placeholder_guard_lint` keeps its name and place; the 6-entry `tests/lint/placeholder_allowlist.txt` is the inventory, and the plan's 2026-10-06 table is marked historical. No code change; the entry closes.
+
+## Owner decisions, round 6 (2026-11-07)
+
+1. **Post-reboot batch:** PowerShell answered again on 2026-11-07, so the batch runs now (the owner chose this over rebooting first).
+2. **Induced-load rerun, stopped:** run 1 failed 15 of 396 and run 2 was stopped at 383/396 (19 failed). Both are recorded as NOT green; run 3 was not run. Report: `.ignore/benchmark_results/ctest_load/run_2026-11-07/run_summary.txt`.
+3. **Induced-load procedure from the next run on:** `ctest -j1` under the same 16 busy-loop processes, so each test meets a busy machine without the tests also competing with each other. The 3-green done-when is unchanged. This rule was set after seeing this run's numbers, so it applies only to later runs.
+4. **Scheduling rule:** CPU-bound or GPU-bound work (timing, perf budgets, long flows) runs in sequence; only performance-invariant, deterministic work runs in parallel.

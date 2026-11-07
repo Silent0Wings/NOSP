@@ -1,0 +1,102 @@
+{
+  "facts": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Performance",
+    "cpu_perf_pct": 119.9,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P3",
+      "temp_c": "59",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000024",
+      "slowdown": [
+        "SW power cap"
+      ]
+    },
+    "load": {
+      "utc": "2026-11-07T07:16:44Z",
+      "foreign_pct": 36,
+      "top": [
+        {
+          "name": "node",
+          "pid": 28632,
+          "core_pct": 326.4,
+          "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" C:\\Users\\Gica\\Github_Clones\\deepseek-harness-private\\upstream\\apps\\cli\\lib\\bin.js --profile web"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 27060,
+          "core_pct": 61.9,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 19816,
+          "core_pct": 33.3,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 23896,
+          "core_pct": 32.5,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "AMDRSServ",
+          "pid": 23236,
+          "core_pct": 20.9,
+          "cmd": null
+        }
+      ]
+    },
+    "collected_utc": "2026-11-07T07:16:45+00:00"
+  },
+  "checks": [
+    {
+      "id": "P1 machine",
+      "status": "PASS",
+      "detail": "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    },
+    {
+      "id": "P2 gpu",
+      "status": "WARN",
+      "detail": "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    },
+    {
+      "id": "P3 power",
+      "status": "PASS",
+      "detail": "AC (BatteryStatus 2); plan Performance = registry"
+    },
+    {
+      "id": "P4 load",
+      "status": "FAIL",
+      "detail": "foreign CPU load 36 % (limit 8 %, provisional); top: node 326.4 % of a core, Antigravity IDE 61.9 % of a core, Antigravity IDE 33.3 % of a core"
+    },
+    {
+      "id": "P6 thermal",
+      "status": "PASS",
+      "detail": "NVIDIA P3 59 C 1245 MHz of 2100 MHz, reasons 0x0000000000000024 (pstate P3, idle: SW power cap not judged); CPU performance 119.9 % of base, CPU temperature unreadable (needs admin)"
+    }
+  ]
+}

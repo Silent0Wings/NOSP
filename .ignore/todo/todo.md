@@ -31,14 +31,15 @@
   - [x] 🔥 **HIGH PRIORITY** `bucket-table-vs-sah-full-run`: run `playground\57_bucket_table_vs_sah\run_all.bat` in full (about 45 min, mostly datagen). Record the verdict as it comes. (RESULT 2026-11-06: full run FAIL 2/3 meshes, exit 4, about 41 min; integrity OK. Bucket / SAH: dragon_res4 0.98278 [0.98078, 0.98470], dragon_res3 0.99066 [0.98902, 0.99233], suzane_lvl_1 0.99001 [0.98833, 0.99163]. Bucket / best single tree: 0.99105 [0.98946, 0.99264], 0.99304 [0.99144, 0.99477], 1.00164 [0.99999, 1.00323]. On Suzanne one fixed tree (0.98839 x SAH) matches the table, so the gate fails there. Bunny (reported): 0.99312 vs SAH, 0.99118 vs single tree. Report `playground/_output/57_bucket_table_vs_sah/full/`. Recorded as it came.)
 - [ ] 🆕 **classifier-wall-clock-idea** (owner decision 2026-11-06, round 2): a new idea in its own folder testing whether idea 56's proxy gain shows in measured wall-clock traversal time. Build now (small tests only); the full run waits for the owner's reboot.
   - **Playground:** `playground/58_classifier_wall_clock/`. **Plan:** `.ignore/implementation/plan_classifier_wall_clock.md`
-  - **Built 2026-11-06, no full run:** flow (inputs, inference, timing, summary), own timing tool `cwc_arm_timer` (audit's uncounted kernel; a counted pass per tree must equal the dataset's stored cost bit for bit), 32 pytest cases incl. a beats-SAH-not-constant FAIL case, static integrity exit 0 (REVIEW: grandfathered rule-9 import, as idea 56). CI: idea 56's direction bootstrap (pinned by hash). Schedule `blocks` with rotating arm order (owner, 2026-11-06). Full run: `playground8_classifier_wall_clockun_all.bat`, about 10 min.
+  - **Built 2026-11-06, no full run:** flow (inputs, inference, timing, summary), own timing tool `cwc_arm_timer` (audit's uncounted kernel; a counted pass per tree must equal the dataset's stored cost bit for bit), 32 pytest cases incl. a beats-SAH-not-constant FAIL case, static integrity exit 0 (REVIEW: grandfathered rule-9 import, as idea 56). CI: idea 56's direction bootstrap (pinned by hash). Schedule `blocks` with rotating arm order (owner, 2026-11-06). Full run: `playground8_classifier_wall_clock
+un_all.bat`, about 10 min.
   - **Gate (declared 2026-11-06 before any code or run, `.ignore/owner_decisions.md` round 2):** idea 56's classifier, on every seed of idea 56's unseen-direction test split: pooled wall-clock classifier / pooled wall-clock SAH < 1, the upper bound of its 95 % CI < 1, and the upper bound of the same CI on pooled classifier / pooled best-constant-tree wall clock < 1.
   - **Timing (part of the gate):** traversal only; cost-basis audit kernel (uncounted, single thread, idea 56's rays), 20 warm-up + 50 timed repeats per view, median per view, arms alternating per view; preflight must pass on AC; classifier inference time reported, not gated.
   - **Outcomes fixed before the run (round 4):** PASS starts a new idea, gate declared first, measuring the classifier inside the runtime path including inference. FAIL closes the classifier line; idea 56 stays a proxy-only PASS.
   - [ ] 🔥 **HIGH PRIORITY** `classifier-wall-clock-full-run`: run idea 58 in full as step 4 of `post-reboot-batch`. Record the verdict as it comes.
 - [ ] 🔥 **HIGH PRIORITY** 🆕 **post-reboot-batch** (owner decision 2026-11-06, rounds 3-4): PowerShell hangs machine-wide since about 11:58 on 2026-11-06 (snapshot `.ignore/benchmark_results/goal2_2026-11-06/powershell_hang.txt`); the owner reboots. Then one queued batch, each step with a heartbeat, elapsed time and a stall check; stop the batch if step 1 fails.
   - [ ] `post-reboot-preflight`: confirm `powershell.exe -NoProfile -Command 1+1` answers, then `ctest -R ^hardware_preflight_selftest$` on AC.
-  - [ ] `post-reboot-induced-load`: `.ignore/scripts/induced_load_ctest.py` (same procedure as 2026-11-05); closes `induced-load-rerun` only on 3 green runs.
+  - [x] `post-reboot-induced-load`: `.ignore/scripts/induced_load_ctest.py` (same procedure as 2026-11-05); closes `induced-load-rerun` only on 3 green runs. (RESULT 2026-11-07: run, NOT green: run 1 15/396 failed, run 2 stopped by the owner at 383/396 with 19 failed; `induced-load-rerun` stays open, next time with `ctest -j1` under load (OWNER DECIDED 2026-11-07). Report `.ignore/benchmark_results/ctest_load/run_2026-11-07/run_summary.txt`)
   - [ ] `post-reboot-break-even`: nosp_benchmark `--benchmark_filter=BM_BunnyLatency_` with `--benchmark_repetitions=50` (was 10; fixed 2026-11-06 before the run), everything else as `bunny-break-even-run`; then BreakEvenFromTreeRows and the plan's execution log.
   - [ ] `post-reboot-idea-58`: `classifier-wall-clock-full-run`.
   - [ ] `post-reboot-pipeline-e2e` (owner decision 2026-11-06, round 5): `ctest --test-dir build -R ^pipeline_e2e$` (about 75 s, RUN_SERIAL; CI never runs it) at the closing commit, commit hash recorded with the result. Closes todo_camera_rig.md `closing-e2e` and so `multi-distance-orbit-sampling`; the 2026-11-05 local pass does not count.
@@ -241,7 +242,7 @@ flowchart LR
 
 > **2026-10-06 re-route:** the chain above ran on a synthetic scene and a train/eval-mismatched checkpoint, so M1 is reopened and M2's FAIL is unattributable. The current critical path is `orbit-repulsion-relaxation` → `bunny-ground-truth-dataset` → `dataset-fingerprint-chain` → `headroom-ceiling-precheck` → `m2-rerun-on-bunny`, with `split-family-registry` → split families → `family-comparison-report` in parallel. See the section *Real-Data Pipeline Runners & Architectural Remediation (2026-10-06 investigation)* at the end of this file.
 
-### Generated critical path (2026-10-28, `node .ignore/scripts/critical-path.mjs emit`)
+### Generated critical path (2026-11-07, `node .ignore/scripts/critical-path.mjs emit`)
 
 Generated from the per-entry `Depends on:` / `Blocks:` lines of all `todo*.md` files (open entries only); do not edit by hand. Regenerate with `emit` and check with `--check .ignore/todo/todo.md`. Milestones are not machine-readable yet, so the chain is the overall longest one.
 
@@ -254,31 +255,25 @@ graph TD
     n3["hud-overlay-rects-single-source"]
     n4["layout-review"]
     n5["multi-distance-orbit-sampling"]
-    n6["onnx-exporter-validator"]
-    n7["onnxruntime-runtime-bridge"]
-    n8["orbit-generator-reconciliation"]
-    n9["orbit-target-fov-roll-sweeps"]
-    n10["pipeline-stage-examples"]
-    n11["runtime-latency-zero-alloc-bridge"]
-    n12["section-i-examples-closure-gate"]
-    n0 --> n12
+    n6["onnxruntime-runtime-bridge"]
+    n7["orbit-generator-reconciliation"]
+    n8["pipeline-stage-examples"]
+    n9["runtime-latency-zero-alloc-bridge"]
+    n10["section-i-examples-closure-gate"]
+    n0 --> n10
     n1 --> n0
-    n1 --> n10
+    n1 --> n8
     n2 --> n5
-    n2 --> n9
     n3 --> n0
     n3 --> n4
-    n5 --> n8
-    n5 --> n9
-    n6 --> n7
-    n7 --> n11
-    n8 --> n9
+    n5 --> n7
+    n6 --> n9
     classDef crit fill:#fde68a,stroke:#b45309,stroke-width:2px
-    class n2,n5,n8,n9 crit
-    linkStyle 3,7,11 stroke:#b45309,stroke-width:3px
+    class n2,n5,n7 crit
+    linkStyle 3,6 stroke:#b45309,stroke-width:3px
 ```
 
-Critical path (open entries, longest chain, 4 nodes): headroom-ceiling-precheck -> multi-distance-orbit-sampling -> orbit-generator-reconciliation -> orbit-target-fov-roll-sweeps
+Critical path (open entries, longest chain, 3 nodes): headroom-ceiling-precheck -> multi-distance-orbit-sampling -> orbit-generator-reconciliation
 <!-- critical-path:end -->
 
 ### Milestone Exit Gates

@@ -47,6 +47,8 @@ def request(url: str, method: str = "GET", headers: dict | None = None):
             return r.status, dict(r.headers), r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers), e.read().decode("utf-8", "replace")
+    except OSError:  # timeout or refused: status 0 fails that one check instead of aborting the rest
+        return 0, {}, ""
 
 
 def request_bytes(url: str):
@@ -55,6 +57,8 @@ def request_bytes(url: str):
             return r.status, dict(r.headers), r.read()
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers), e.read()
+    except OSError:
+        return 0, {}, b""
 
 
 def main() -> int:
