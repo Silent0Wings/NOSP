@@ -46,3 +46,11 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 - the kNN baseline.
 
 **Run:** `run_all.bat` (full) or `run_all.bat --quick` (bunny smoke, never a result).
+
+## Review 2026-11-07
+
+From the review of the ideas whose full run passed (`.ignore/review/passing_ideas_2026-11-07.md`). Every issue there has file:line evidence.
+
+- Erratum: the same declared run failed 3/4 on the other machine on 2026-10-18 (E4 cap_holdout 0.390). The PASS in the card is the 2026-11-05 re-run on this laptop. On cap_holdout every ensemble scored below its own members' mean.
+- The GateSpec baseline text ("interleaved 16/16 ... seed 303: 0.446") describes the single models as they were before the re-runs; the criteria are absolute, so it does not change the decision. The "mean eta" wording is explained in idea 23's README.
+- Confirmation on 8 fresh ensembles: idea 64.

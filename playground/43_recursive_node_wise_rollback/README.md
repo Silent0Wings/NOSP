@@ -128,3 +128,11 @@ Tests: `tools\training\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ## Results
 
 None. The idea has not had a full run.
+
+## Review 2026-11-07
+
+From the review of the ideas whose full run passed (`.ignore/review/passing_ideas_2026-11-07.md`). Every issue there has file:line evidence.
+
+- Run history: the full run of 2026-11-05 passed (learned / no rollback 0.97009, 0.97272, 0.97074). The text above that says "no full run" and "Results: None" is older than that run; the card is current.
+- Bug found and fixed (commit 65042951): the base model trained 60 epochs while idea 09, "the control", had moved to 120 on 2026-11-05. Idea 43 is re-run with 120; the card shows the new verdict.
+- Gate-design flaw: the no-rollback baseline costs 1.027-1.030 x SAH and a fixed collapse-the-root rule (the SAH tree) also passes; against SAH the learned arm gained only 0.04-0.07 %. Confirmation against SAH: idea 60.

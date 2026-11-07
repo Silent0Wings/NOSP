@@ -143,3 +143,10 @@ flow measured mean 240.3 µs / p99 259.2 µs. The spread comes from machine load
 (other jobs were running), and every figure is over budget. The mock step
 (~0.1 µs) is a harness check only and is not asserted as the budget.
 
+## Review 2026-11-07
+
+From the review of the ideas whose full run passed (`.ignore/review/passing_ideas_2026-11-07.md`). Every issue there has file:line evidence.
+
+- The PASS stands, with caveats: every seed is 6.3-6.8 points under 1.0 with paired-bootstrap upper bounds at or below 0.954, but on 60 held-out views from one orbit, against a weak midpoint heuristic, on true-leaf trees.
+- Text above this section is partly stale: the README body, the plan and `configs/flow.yaml` still state the old depth-2 / depth-1 gate, 48 views and 60 epochs. The code and the verdict follow the gate in the card (re-declared 2026-10-16) and 120 epochs.
+- Confirmation with 1024 views and 256 held out: idea 59.
