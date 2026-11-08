@@ -25,6 +25,7 @@ Baseline: depth-2 heuristic tree (longest axis, t = 0.5).
 Note: This gate covers traversal cost only. The separate `depth-latency-budget` sub-task was not met (p99 988.9 µs), as recorded in the idea's README.
 
 - **Folder:** [`playground/09_recursive_node_wise_predictor/`](./)
+- **Graduated:** [`winning_ideas/09_recursive_node_wise_predictor/`](../../winning_ideas/09_recursive_node_wise_predictor/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_recursive_node_wise_predictor.md`](../../.ignore/implementation/plan_recursive_node_wise_predictor.md)
 - **Backlog:** `recursive-node-wise-predictor` in `.ignore/todo/todo.md`

@@ -1,0 +1,70 @@
+[datagen] orbit spacing (1024 directions, relax 50 steps): min NN 5.5382 -> 6.0556 deg, mean NN 6.0422 -> 6.2532 deg, min/mean 0.9166 -> 0.9684
+[datagen] mesh C:\Users\Gica\Github_Clones\NOSP-\external/3d/bunny.obj.txt
+[datagen]   sha256 e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c  triangles 4968  vertices 2503
+[datagen] 16/1024 views, 17.9 views/s, ETA 56s, mean headroom 1.0%
+[datagen] 32/1024 views, 18.7 views/s, ETA 53s, mean headroom 1.1%
+[datagen] 48/1024 views, 21.4 views/s, ETA 46s, mean headroom 0.9%
+[datagen] 64/1024 views, 22.2 views/s, ETA 43s, mean headroom 0.9%
+[datagen] 80/1024 views, 22.5 views/s, ETA 42s, mean headroom 0.8%
+[datagen] 96/1024 views, 24.0 views/s, ETA 39s, mean headroom 0.8%
+[datagen] 112/1024 views, 22.0 views/s, ETA 41s, mean headroom 0.8%
+[datagen] 128/1024 views, 22.5 views/s, ETA 40s, mean headroom 0.8%
+[datagen] 144/1024 views, 24.0 views/s, ETA 37s, mean headroom 0.8%
+[datagen] 160/1024 views, 23.3 views/s, ETA 37s, mean headroom 0.8%
+[datagen] 176/1024 views, 23.1 views/s, ETA 37s, mean headroom 0.8%
+[datagen] 192/1024 views, 24.2 views/s, ETA 34s, mean headroom 0.8%
+[datagen] 208/1024 views, 24.2 views/s, ETA 34s, mean headroom 0.8%
+[datagen] 224/1024 views, 23.9 views/s, ETA 33s, mean headroom 0.8%
+[datagen] 240/1024 views, 24.7 views/s, ETA 32s, mean headroom 0.7%
+[datagen] 256/1024 views, 24.4 views/s, ETA 31s, mean headroom 0.7%
+[datagen] 272/1024 views, 24.3 views/s, ETA 31s, mean headroom 0.7%
+[datagen] 288/1024 views, 24.7 views/s, ETA 30s, mean headroom 0.7%
+[datagen] 304/1024 views, 24.6 views/s, ETA 29s, mean headroom 0.7%
+[datagen] 320/1024 views, 24.8 views/s, ETA 28s, mean headroom 0.7%
+[datagen] 336/1024 views, 24.3 views/s, ETA 28s, mean headroom 0.7%
+[datagen] 352/1024 views, 24.7 views/s, ETA 27s, mean headroom 0.7%
+[datagen] 368/1024 views, 24.3 views/s, ETA 27s, mean headroom 0.7%
+[datagen] 384/1024 views, 24.4 views/s, ETA 26s, mean headroom 0.7%
+[datagen] 400/1024 views, 24.3 views/s, ETA 26s, mean headroom 0.7%
+[datagen] 416/1024 views, 24.9 views/s, ETA 24s, mean headroom 0.7%
+[datagen] 432/1024 views, 24.8 views/s, ETA 24s, mean headroom 0.7%
+[datagen] 448/1024 views, 24.8 views/s, ETA 23s, mean headroom 0.7%
+[datagen] 464/1024 views, 25.1 views/s, ETA 22s, mean headroom 0.7%
+[datagen] 480/1024 views, 24.8 views/s, ETA 22s, mean headroom 0.7%
+[datagen] 496/1024 views, 24.9 views/s, ETA 21s, mean headroom 0.7%
+[datagen] 512/1024 views, 24.7 views/s, ETA 21s, mean headroom 0.7%
+[datagen] 528/1024 views, 24.9 views/s, ETA 20s, mean headroom 0.7%
+[datagen] 544/1024 views, 25.0 views/s, ETA 19s, mean headroom 0.7%
+[datagen] 560/1024 views, 24.8 views/s, ETA 19s, mean headroom 0.7%
+[datagen] 576/1024 views, 25.2 views/s, ETA 18s, mean headroom 0.7%
+[datagen] 592/1024 views, 25.1 views/s, ETA 17s, mean headroom 0.7%
+[datagen] 608/1024 views, 25.3 views/s, ETA 16s, mean headroom 0.7%
+[datagen] 624/1024 views, 25.4 views/s, ETA 16s, mean headroom 0.6%
+[datagen] 640/1024 views, 25.3 views/s, ETA 15s, mean headroom 0.6%
+[datagen] 656/1024 views, 25.2 views/s, ETA 15s, mean headroom 0.6%
+[datagen] 672/1024 views, 25.2 views/s, ETA 14s, mean headroom 0.6%
+[datagen] 688/1024 views, 25.2 views/s, ETA 13s, mean headroom 0.6%
+[datagen] 704/1024 views, 25.2 views/s, ETA 13s, mean headroom 0.6%
+[datagen] 720/1024 views, 25.1 views/s, ETA 12s, mean headroom 0.6%
+[datagen] 736/1024 views, 25.2 views/s, ETA 11s, mean headroom 0.6%
+[datagen] 752/1024 views, 25.3 views/s, ETA 11s, mean headroom 0.6%
+[datagen] 768/1024 views, 25.2 views/s, ETA 10s, mean headroom 0.6%
+[datagen] 784/1024 views, 25.1 views/s, ETA 10s, mean headroom 0.6%
+[datagen] 800/1024 views, 25.2 views/s, ETA 9s, mean headroom 0.6%
+[datagen] 816/1024 views, 25.2 views/s, ETA 8s, mean headroom 0.6%
+[datagen] 832/1024 views, 25.2 views/s, ETA 8s, mean headroom 0.6%
+[datagen] 848/1024 views, 25.3 views/s, ETA 7s, mean headroom 0.6%
+[datagen] 864/1024 views, 25.2 views/s, ETA 6s, mean headroom 0.6%
+[datagen] 880/1024 views, 25.1 views/s, ETA 6s, mean headroom 0.6%
+[datagen] 896/1024 views, 25.1 views/s, ETA 5s, mean headroom 0.6%
+[datagen] 912/1024 views, 25.3 views/s, ETA 4s, mean headroom 0.6%
+[datagen] 928/1024 views, 25.1 views/s, ETA 4s, mean headroom 0.6%
+[datagen] 944/1024 views, 25.1 views/s, ETA 3s, mean headroom 0.6%
+[datagen] 960/1024 views, 25.4 views/s, ETA 3s, mean headroom 0.6%
+[datagen] 976/1024 views, 25.3 views/s, ETA 2s, mean headroom 0.6%
+[datagen] 992/1024 views, 25.2 views/s, ETA 1s, mean headroom 0.6%
+[datagen] 1008/1024 views, 25.4 views/s, ETA 1s, mean headroom 0.6%
+[datagen] 1024/1024 views, 25.4 views/s, ETA 0s, mean headroom 0.7%
+[datagen] ok: file=C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1024_r64_seed1337_fixed.nospds views=1024 skipped=0 records=1024 crc32=0x6AC7490A elapsed=40326.3 ms
+[datagen] provenance: C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1024_r64_seed1337_fixed.nospds.provenance.json
+[datagen] config: C:\Users\Gica\Github_Clones\NOSP-\playground\_cache\datasets\bunny_v1024_r64_seed1337_fixed.nospds.config.json

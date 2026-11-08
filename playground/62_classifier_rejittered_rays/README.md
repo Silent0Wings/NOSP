@@ -27,6 +27,7 @@ Baseline: the SAH tree and idea 56's best constant cell, counted by rjr_scorer o
 Note: Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 4), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 56's threshold and quantifier. Jitter 0, idea 56's grid, is counted only to prove the trees are idea 56's.
 
 - **Folder:** [`playground/62_classifier_rejittered_rays/`](./)
+- **Graduated:** [`winning_ideas/62_classifier_rejittered_rays/`](../../winning_ideas/62_classifier_rejittered_rays/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_passing_ideas_confirmations.md`](../../.ignore/implementation/plan_passing_ideas_confirmations.md)
 - **Backlog:** `passing-ideas-review` in `.ignore/todo/todo.md`
