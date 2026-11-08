@@ -150,3 +150,5 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 - The PASS stands, with caveats: every seed is 6.3-6.8 points under 1.0 with paired-bootstrap upper bounds at or below 0.954, but on 60 held-out views from one orbit, against a weak midpoint heuristic, on true-leaf trees.
 - Text above this section is partly stale: the README body, the plan and `configs/flow.yaml` still state the old depth-2 / depth-1 gate, 48 views and 60 epochs. The code and the verdict follow the gate in the card (re-declared 2026-10-16) and 120 epochs.
 - Confirmation with 1024 views and 256 held out: idea 59.
+
+**Outcome (2026-11-07):** confirmation idea 59 (256 held-out views, same gate) **PASSED 3/3**, model / heuristic 0.932-0.939. This PASS holds.

@@ -117,3 +117,5 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 - The ungated headline numbers were distorted by a shared bug, now fixed (commit 60b58b2e): the tinybvh and madmann91 exports left the near-child hint at 0, so the counted cost of those trees swung with the view's octant. The re-run with the fix is in the card.
 - The headline numbers stay in-sample (winners chosen and scored on the jitter-0 grid) and in proxy units; priced with idea 55's measured per-entrant time, uniform-grid stops being competitive. A gate on the view-dependence index is the owner's to declare.
 - `scripts/run_flow.py:35` says the ray clamp is [8,128]; it is [16,128] (`src/tools/StructSelectMain.cpp:135`). Left as is: editing the script would stale the verdict for a comment.
+
+**Outcome (2026-11-07):** re-run after the exporter fix, **PASS 9/11** again. VDI 0.4962 → 0.3955 and oracle gain 4.369 → 5.693 % (ungated).

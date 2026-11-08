@@ -4,7 +4,7 @@
 
 **Abstract:** Adds rollback to idea 09's trees: when a split makes the measured whole-view cost worse than keeping the parent as a leaf, the split is removed. A pre-check first counts how often that happens, since whole-tree results suggest it may be rare. An oracle arm uses measured costs as an upper bound. A second arm learns to predict rollback from inputs available at inference, so the gain can be separated from the measuring cost.
 
-**Current status:** **PASS** (3/3 units, full run 2026-11-05).
+**Current status:** **PASS** (3/3 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'the same model's tree with no rollback' is nested in the model's choices
 
@@ -136,3 +136,5 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 - Run history: the full run of 2026-11-05 passed (learned / no rollback 0.97009, 0.97272, 0.97074). The text above that says "no full run" and "Results: None" is older than that run; the card is current.
 - Bug found and fixed (commit 65042951): the base model trained 60 epochs while idea 09, "the control", had moved to 120 on 2026-11-05. Idea 43 is re-run with 120; the card shows the new verdict.
 - Gate-design flaw: the no-rollback baseline costs 1.027-1.030 x SAH and a fixed collapse-the-root rule (the SAH tree) also passes; against SAH the learned arm gained only 0.04-0.07 %. Confirmation against SAH: idea 60.
+
+**Outcome (2026-11-07):** re-run with 120 epochs, **PASS 3/3** again (0.9756-0.9791). Confirmation idea 60 (baseline SAH) **FAILED 0/3**, learned / SAH 0.9997-1.0000: the margin is the fixed collapse-to-SAH rule, not the learned head.

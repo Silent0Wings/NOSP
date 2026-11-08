@@ -4,7 +4,7 @@
 
 **Abstract:** Tests whether a fixed split works at the root while view-dependent splits are only needed lower down. One root axis split is chosen on training views and used for all views, and idea 09-style prediction fills in below it. Compared with idea 09, this removes the root from per-frame inference. A pass needs the hybrid to cost no more than idea 09, which would show the root does not need to depend on the view.
 
-**Current status:** **PASS** (3/3 units, full run 2026-11-05).
+**Current status:** **PASS** (3/3 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
@@ -113,3 +113,5 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 - Run history: the full run of 2026-11-05 passed (H1/H0 0.99292, 0.99346, 0.99331). The text above that says "no full run", "Results: None" and PROVISIONAL is older; the owner confirmed the thresholds on 2026-11-05 and the card is current.
 - Bug found and fixed (commit 65042951): H0, declared as idea 09's recipe, trained 60 epochs while idea 09 uses 120. Idea 47 is re-run with 120; the card shows the new verdict.
 - Confirmation with 256 held-out views: idea 61.
+
+**Outcome (2026-11-07):** re-run with H0 at 120 epochs, **PASS 3/3** again. Confirmation idea 61 (256 held-out views) **PASSED 3/3**. This PASS holds; H1 still loses to SAH (1.010-1.011, reported).
