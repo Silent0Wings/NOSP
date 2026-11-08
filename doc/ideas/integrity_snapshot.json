@@ -64,6 +64,13 @@
   "61_hybrid_root_confirm": "OK",
   "62_classifier_rejittered_rays": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "63_hdc_3bands_fresh_seeds": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
-  "64_hdc_ensemble_fresh_seeds": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)"
+  "64_hdc_ensemble_fresh_seeds": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "65_structure_bucket_table": "OK",
+  "66_classifier_bucket_table": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "67_model_tree_bucket_table": "OK",
+  "68_model_tree_onion_cache": "BROKEN: verdict-is-legitimate: model-scored gate, but no predictions with a model_sha256 were recorded (was the trained model actually evaluated?)",
+  "69_classifier_onion_cache": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "70_onion_kmeans_fallback": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "71_structure_kmeans_swap": "REVIEW: verdict-is-not-trivial: baseline 'the best single structure: the column with the lowest pooled cost over the same training views; the worst of the 3 k-means seeds on cap_holdout is the mesh's row' is nested in the model's choices"
  }
 }

@@ -4,17 +4,17 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 64 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 71 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 10 |
-| FAIL | 53 |
+| PASS | 11 |
+| FAIL | 59 |
 | INCOMPLETE | 1 |
 
-**0 of the 64 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**1 of the 71 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -40,6 +40,8 @@ Which plane should split the root for a given view, and does a richer family of 
 | 56 | [classifier_vs_sah](../../playground/56_classifier_vs_sah/README.md) | Test idea 51's plain classifier directly against SAH on unseen directions. | **PASS** (3/3 units), [graduated](../../winning_ideas/56_classifier_vs_sah/GRADUATION.md) | REVIEW | [folder](../../playground/56_classifier_vs_sah/) | [plan](../../.ignore/implementation/plan_classifier_vs_sah.md) |
 | 58 | [classifier_wall_clock](../../playground/58_classifier_wall_clock/README.md) | Time idea 56's classifier trees, SAH and the best constant tree in wall-clock traversal, not the proxy. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/58_classifier_wall_clock/) | [plan](../../.ignore/implementation/plan_classifier_wall_clock.md) |
 | 62 | [classifier_rejittered_rays](../../playground/62_classifier_rejittered_rays/README.md) | Idea 56's classifier picks, counted on ray grids that no label was computed on. | **PASS** (3/3 units), [graduated](../../winning_ideas/62_classifier_rejittered_rays/GRADUATION.md) | REVIEW | [folder](../../playground/62_classifier_rejittered_rays/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 66 | [classifier_bucket_table](../../playground/66_classifier_bucket_table/README.md) | Store idea 56's classifier picks in a table of view directions, so no model runs at view time. | **FAIL** (2/3 units) | REVIEW | [folder](../../playground/66_classifier_bucket_table/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
+| 69 | [classifier_onion_cache](../../playground/69_classifier_onion_cache/README.md) | A nearest-neighbour cache in front of idea 56's classifier reuses a stored pick on a confident hit. | **PASS** (3/3 units) | REVIEW | [folder](../../playground/69_classifier_onion_cache/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 
 ## View-conditioned predictors
 
@@ -65,6 +67,8 @@ Models that map a camera pose to partition parameters, from depth budgets to who
 | 59 | [recursive_node_wise_confirm](../../playground/59_recursive_node_wise_confirm/README.md) | Idea 09 re-run with 1024 views and 256 held out, the same gate. | **PASS** (3/3 units), [graduated](../../winning_ideas/59_recursive_node_wise_confirm/GRADUATION.md) | OK | [folder](../../playground/59_recursive_node_wise_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 | 60 | [rollback_vs_sah](../../playground/60_rollback_vs_sah/README.md) | Idea 43's learned rollback, gated against SAH instead of its own no-rollback tree. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/60_rollback_vs_sah/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 | 61 | [hybrid_root_confirm](../../playground/61_hybrid_root_confirm/README.md) | Idea 47 re-run with 256 held-out views and a 120-epoch control, the same gate. | **PASS** (3/3 units), [graduated](../../winning_ideas/61_hybrid_root_confirm/GRADUATION.md) | OK | [folder](../../playground/61_hybrid_root_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 67 | [model_tree_bucket_table](../../playground/67_model_tree_bucket_table/README.md) | Store idea 09's model-built trees in a table of view directions, removing per-view inference. | **FAIL** (1/3 units) | OK | [folder](../../playground/67_model_tree_bucket_table/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
+| 68 | [model_tree_onion_cache](../../playground/68_model_tree_onion_cache/README.md) | A nearest-neighbour cache in front of idea 09's model reuses a stored tree on a confident hit. | **FAIL** (0/3 units) | BROKEN | [folder](../../playground/68_model_tree_onion_cache/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 
 ## Model 1 on the high-depth-complexity mesh
 
@@ -88,6 +92,8 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 
 | # | Idea and document | What it tests | Status | Integrity | Folder | Plan |
 |---|---|---|---|---|---|---|
+| 65 | [structure_bucket_table](../../playground/65_structure_bucket_table/README.md) | A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons. | **FAIL** (2/6 units) | OK | [folder](../../playground/65_structure_bucket_table/) | [plan](../../.ignore/implementation/plan_structure_bucket_table.md) |
+| 71 | [structure_kmeans_swap](../../playground/71_structure_kmeans_swap/README.md) | K-means on camera position picks one of several prebuilt structures per view, then swaps, with no model. | **FAIL** (1/3 units) | REVIEW | [folder](../../playground/71_structure_kmeans_swap/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 | 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |
 | 12 | [partitioner_gradient_frustum_cells](../../playground/12_partitioner_gradient_frustum_cells/README.md) | Variant C: screen tiles times view-depth slices. | **FAIL** (0/24 units) | OK | [folder](../../playground/12_partitioner_gradient_frustum_cells/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) |
@@ -108,6 +114,7 @@ Non-neural use of measured neighbours: as a planner, a validity signal, a labell
 
 | # | Idea and document | What it tests | Status | Integrity | Folder | Plan |
 |---|---|---|---|---|---|---|
+| 70 | [onion_kmeans_fallback](../../playground/70_onion_kmeans_fallback/README.md) | Reuse the nearest stored plane on confident views and a k-means cluster's plane otherwise, with no model. | **FAIL** (2/3 units) | REVIEW | [folder](../../playground/70_onion_kmeans_fallback/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 | 28 | [knn_warm_start_split_search](../../playground/28_knn_warm_start_split_search/README.md) | kNN variant B: nearby labelled poses narrow the split search. | **FAIL** (0/6 units) | OK | [folder](../../playground/28_knn_warm_start_split_search/) | [plan](../../.ignore/implementation/plan_knn_warm_start_split_search.md) |
 | 29 | [knn_confidence_gate](../../playground/29_knn_confidence_gate/README.md) | kNN variant C: neighbours decide whether a plane can be trusted. | **FAIL** (0/6 units) | OK | [folder](../../playground/29_knn_confidence_gate/) | [plan](../../.ignore/implementation/plan_knn_confidence_gate.md) |
 | 30 | [knn_active_labelling](../../playground/30_knn_active_labelling/README.md) | kNN variant D: spend labels only where neighbours disagree. | **FAIL** (0/5 units) | REVIEW | [folder](../../playground/30_knn_active_labelling/) | [plan](../../.ignore/implementation/plan_knn_active_labelling.md) |

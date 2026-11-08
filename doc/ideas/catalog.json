@@ -297,6 +297,62 @@
       "gate_note": "Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 6), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 24's threshold and quantifier. The other machine's run stays the owner's."
     },
     {
+      "id": "65_structure_bucket_table", "family": "gradient",
+      "one_line": "A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons.",
+      "abstract": "Idea 14 showed that picking the cheapest structure per view is worth up to 5.7 percent on the bunny, as a ceiling found by trying everything, and models that tried to reach it failed. Idea 57 switched cached trees by camera direction with no inference. This idea fits a table of 96 direction cells on training views, each storing its cheapest structure, and scores it on held-out views of the bunny and two dragons, against the best single structure.",
+      "plans": ["plan_structure_bucket_table.md"],
+      "backlog": ["structure-bucket-table-idea"],
+      "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 10) before any code or run. Counted composite decides; the dragons have no timing, because spp_build_timer has no mesh option."
+    },
+    {
+      "id": "66_classifier_bucket_table", "family": "splits",
+      "one_line": "Store idea 56's classifier picks in a table of view directions, so no model runs at view time.",
+      "abstract": "Idea 56's classifier beat SAH by 0.2 to 0.5 percent on unseen directions, but idea 58 found its inference and rebuild costs erase that in real time. This idea fills a table of 96 view-direction cells from the classifier's picks on training views and looks the plane up instead of running the model, on the bunny and two dragons, against SAH.",
+      "plans": ["plan_merge_ideas_66_70.md"],
+      "backlog": ["merge-classifier-bucket-table-idea"],
+      "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 11) before any code or run."
+    },
+    {
+      "id": "67_model_tree_bucket_table", "family": "predictors",
+      "one_line": "Store idea 09's model-built trees in a table of view directions, removing per-view inference.",
+      "abstract": "Idea 09 predicts a depth-2 tree per view, at the cost of running the model every view. This idea picks one model-built tree per view-direction cell from training views and copies it to held-out views, with SAH below, on the bunny and two dragons. The design review expected it to fail against SAH, because idea 09's trees cost more than SAH when completed.",
+      "plans": ["plan_merge_ideas_66_70.md"],
+      "backlog": ["merge-model-tree-bucket-table-idea"],
+      "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 11) before any code or run."
+    },
+    {
+      "id": "68_model_tree_onion_cache", "family": "predictors",
+      "one_line": "A nearest-neighbour cache in front of idea 09's model reuses a stored tree on a confident hit.",
+      "abstract": "An onion cache stores idea 09's depth-2 trees for training views. A held-out view reuses the nearest stored tree when its neighbours agree and it is close enough, and runs the model otherwise. It is tested on the bunny and two dragons against SAH. The design review expected it to fail, because a cache can only reuse trees that already cost more than SAH.",
+      "plans": ["plan_merge_ideas_66_70.md"],
+      "backlog": ["merge-model-tree-onion-idea"],
+      "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 11) before any code or run."
+    },
+    {
+      "id": "69_classifier_onion_cache", "family": "splits",
+      "one_line": "A nearest-neighbour cache in front of idea 56's classifier reuses a stored pick on a confident hit.",
+      "abstract": "A cache stores idea 56's classifier picks for training views, and a held-out view reuses a pick when its five nearest stored views agree and are close enough, and runs the classifier otherwise. It is tested on the bunny and two dragons against SAH. The counted gate cannot reward the inference it saves, so its best case equals the classifier.",
+      "plans": ["plan_merge_ideas_66_70.md"],
+      "backlog": ["merge-classifier-onion-idea"],
+      "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 11) before any code or run."
+    },
+    {
+      "id": "70_onion_kmeans_fallback", "family": "knn",
+      "one_line": "Reuse the nearest stored plane on confident views and a k-means cluster's plane otherwise, with no model.",
+      "abstract": "The owner's idea: the onion answers where it is confident, and k-means, not a neural network, answers everywhere else, so no inference runs. It uses recorded per-plane costs on the bunny and two dragons, and is gated on a region of view directions with no stored views, where it must be at least 1 percent cheaper than SAH.",
+      "plans": ["plan_merge_ideas_66_70.md"],
+      "backlog": ["onion-kmeans-fallback-idea"],
+      "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 11) before any code or run."
+    },
+    {
+      "id": "71_structure_kmeans_swap", "family": "gradient",
+      "one_line": "K-means on camera position picks one of several prebuilt structures per view, then swaps, with no model.",
+      "abstract": "Eight structures are prebuilt once: the default SAH tree and seven others. K-means groups training camera positions and each cluster stores its cheapest structure, so an unseen view only has to find its nearest cluster and swap. It is tested on the bunny and two dragons against the best single structure, on directions with no training views. A ceiling measured beforehand shows almost no room on unseen dragon views.",
+      "plans": ["plan_merge_ideas_66_70.md"],
+      "backlog": ["structure-kmeans-swap-idea"],
+      "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 12) before any code or run."
+    },
+    {
       "id": "10_partitioner_gradient_whole_view", "family": "gradient",
       "one_line": "Variant A: the cell is the whole view.",
       "abstract": "Variant A of the partitioner gradient. For every camera pose, orientation and depth level, it records which cached structure is cheapest for the whole mesh, under two separate workloads: ray traversal and frustum culling. A tournament then compares the per-view oracle with the single best global structure, after switching overhead, to decide whether there is anything to learn.",
