@@ -6,7 +6,7 @@
 
 **Current status:** **PASS** (3/3 units, full run 2026-11-07).
 
-**Integrity check (2026-11-06):** not checked
+**Integrity check (2026-11-08):** OK
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

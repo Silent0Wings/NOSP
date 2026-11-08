@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (3/15 units, full run 2026-11-05).
 
-**Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: 240 views < 256
+**Integrity check (2026-11-08):** REVIEW: verdict-is-not-trivial: 240 views < 256
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (0/2 units, full run 2026-11-06).
 
-**Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): order = torch.randperm(n_train, generator=gen)
+**Integrity check (2026-11-08):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): order = torch.randperm(n_train, generator=gen)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
