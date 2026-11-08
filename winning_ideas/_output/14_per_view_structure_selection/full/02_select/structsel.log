@@ -1,0 +1,13 @@
+[structsel] mesh C:\Users\Gica\Github_Clones\NOSP-\external/3d/bunny.obj.txt: 4968 triangles, 6000 views, 64x64 rays, 16 threads
+[structsel]   bruteforce     Ok
+[structsel]   bvh-index      Ok
+[structsel]   tinybvh        Ok
+[structsel]   flatbvh-sah    Ok
+[structsel]   octree         Uncounted: attcs/OrthoTree parks stucked boxes on INTERNAL nodes; CountedTree has no way to carry primitives on an internal node, so an export would have to invent children the library does not have
+[structsel]   uniform-grid   Ok
+[structsel]   kdtree         Uncounted: indexicon kd builds node regions from the full-float-range default narrowed only by cuts at primitive CENTRES, so node regions are not primitive bounds and an exported tree could not answer rays correctly; unsound to export, not merely unreachable
+[structsel]   rtree          Ok
+[structsel]   pca-oriented   Ok
+[structsel]   nosp-oracle    Uncounted: view-dependent: built per pose, never cacheable, so never a label
+[structsel]   quadtree       NotApplicable: 2-D structure; neither W_ray nor W_cull is 2-D
+[structsel] wrote C:\Users\Gica\Github_Clones\NOSP-\playground\_output\14_per_view_structure_selection\full\02_select\structures.nospstruct (6000 views)

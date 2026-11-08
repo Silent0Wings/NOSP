@@ -1,0 +1,6 @@
+[recursive] dataset=C:\Users\Gica\Github_Clones\NOSP-\playground\_output\47_hybrid_global_local_split\full\05_label_below_root\below_root.hier views=240 nodes=3600 train_views=180 holdout_views=60 split_seed=1337
+[recursive] features built in 0.993s train_nodes=2700 holdout_nodes=900 featureDim=24 maxDepth=4
+[recursive] run dir: C:\Users\Gica\Github_Clones\NOSP-\playground\_output\47_hybrid_global_local_split\full\06_train_below_root\seed42
+[recursive] seed=42 epochs=120 params=11013 loss 1.782797 -> 0.576989 (axis_ce=0.561733, t_mse=0.014387, leaf_bce=0.000869)
+[recursive] seed=42 holdout axisAccuracy_holdout=0.7548 t_mae=0.0961 leaf_accuracy=1.0000 views=60 nodes=900
+[recursive] seed=42 wrote model.onnx (sha256=76cfcb7e7366adb8, 52260 bytes) in 51.620s

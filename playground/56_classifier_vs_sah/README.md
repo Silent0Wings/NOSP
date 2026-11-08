@@ -27,6 +27,7 @@ Baseline: SAH, traced by nosp_pred_eval on the same views and rays; best constan
 Note: Confirmed by the owner on 2026-11-06, before any full run, with one criterion added so that a fixed plane cannot clear it: the upper bound of the classifier / best-constant CI must also be below 1. Interleaved views are reported, not gated. Pre-check: None.
 
 - **Folder:** [`playground/56_classifier_vs_sah/`](./)
+- **Graduated:** [`winning_ideas/56_classifier_vs_sah/`](../../winning_ideas/56_classifier_vs_sah/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_classifier_vs_sah.md`](../../.ignore/implementation/plan_classifier_vs_sah.md)
 - **Backlog:** `classifier-vs-sah-idea` in `.ignore/todo/todo.md`

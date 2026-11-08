@@ -26,6 +26,7 @@ Baseline: idea 09's recipe and the longest-axis heuristic.
 Note: Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled H1 (fixed root + node-wise below) cost / pooled H0 (fully node-wise) cost on the held-out views <= 1.0, and pooled H1 cost / pooled depth-2 heuristic cost < 1.0. Pre-check: None.
 
 - **Folder:** [`playground/47_hybrid_global_local_split/`](./)
+- **Graduated:** [`winning_ideas/47_hybrid_global_local_split/`](../../winning_ideas/47_hybrid_global_local_split/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_hybrid_global_local_split.md`](../../.ignore/implementation/plan_hybrid_global_local_split.md), [`plan_x_series_ideas_38_55.md`](../../.ignore/implementation/plan_x_series_ideas_38_55.md)
 - **Backlog:** `hybrid-global-local-split` in `.ignore/todo/todo.md`

@@ -1,0 +1,42 @@
+# 09_recursive_node_wise_predictor — flow parameters
+#
+# These mirror PARAMS in scripts/run_flow.py (the flow reads them from there, so
+# this file is the human-readable record of the same numbers, not a second
+# source of truth). Changing a parameter here does NOT change the flow.
+
+idea: 09_recursive_node_wise_predictor
+entry: recursive-node-wise-predictor
+
+# Gate, fixed before the first full run (playground/PLAYGROUND_RULES.md rule 4).
+gate:
+  metric: mean depth-2 / depth-1 composite traversal cost on held-out views
+  cost: C = ct * boxTests + ci * triTests        # TraversalKernel.hpp, frozen
+  ct: 1.0
+  ci: 1.2
+  pass_when: mean ratio < 1.0
+
+model:
+  hidden: 64                 # kHiddenSize
+  node_features: 24          # CONTRACT.md 3.3, frozen order
+  camera_features: 12
+  levels_exported: 4         # ONNX graph is unrolled to this many levels
+  max_nodes: 15              # static batch N = 2^(D+1) - 1 for D = 4
+  opset: 17
+
+quick:
+  views: 6
+  rays: 8
+  epochs: 2
+  views_holdout: 2
+  latency_repeats: 20
+
+full:
+  views: 48
+  rays: 64
+  epochs: 60
+  views_holdout: 12
+  latency_repeats: 200
+
+latency_budget:
+  levels: 4
+  p99_us_max: 200            # sub-task depth-latency-budget: D = 4 < 0.2 ms

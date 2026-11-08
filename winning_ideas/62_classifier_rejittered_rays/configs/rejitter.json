@@ -1,0 +1,16 @@
+{
+  "_comment": "Idea 62, fixed before any run (owner_decisions.md, 'Round 7 confirmation-idea gates' item 4, 2026-11-07). The thresholds and quantifier are idea 56's and do not move. Inputs are idea 56's full run, read and never retrained. Jitter 0 is idea 56's label grid: it is counted only to prove the trees are idea 56's; the gate pools jitter seeds 1-4, which no label was computed on. The CI settings are idea 56's (the flow checks them against its config).",
+  "idea56": "56_classifier_vs_sah",
+  "gate_split": "cap_holdout",
+  "seeds": [1337, 7, 42],
+  "label_jitter": 0,
+  "gate_jitters": [1, 2, 3, 4],
+  "gate_max_ratio": 1.0,
+  "gate_max_ci_upper": 1.0,
+  "gate_max_vs_constant_ci_upper": 1.0,
+  "ci_level": 0.95,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261105,
+  "expected_gate_views": 972,
+  "proxy_parity_max_rel_error": 1e-06
+}

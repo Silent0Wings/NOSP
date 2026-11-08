@@ -25,6 +25,7 @@ Baseline: the single globally best entrant (lowest mean composite among entrants
 Note: A PASS means enough entrants ran and the report exists. It does not mean per-view selection wins: the view-dependence index is a finding, not part of the pass condition.
 
 - **Folder:** [`playground/14_per_view_structure_selection/`](./)
+- **Graduated:** [`winning_ideas/14_per_view_structure_selection/`](../../winning_ideas/14_per_view_structure_selection/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_per_view_structure_selection.md`](../../.ignore/implementation/plan_per_view_structure_selection.md)
 - **Backlog:** `per-view-structure-selection` in `.ignore/todo/todo.md`

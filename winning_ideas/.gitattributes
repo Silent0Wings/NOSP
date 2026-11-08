@@ -1,0 +1,2 @@
+# Frozen byte copies: MANIFEST.sha256 checks every file byte for byte, so never normalize line endings.
+* -text

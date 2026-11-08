@@ -26,6 +26,7 @@ Baseline: idea 09's recipe and the longest-axis heuristic.
 Note: Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 3), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 47's threshold and quantifier.
 
 - **Folder:** [`playground/61_hybrid_root_confirm/`](./)
+- **Graduated:** [`winning_ideas/61_hybrid_root_confirm/`](../../winning_ideas/61_hybrid_root_confirm/GRADUATION.md), a frozen copy with its full-run data
 - **Flow:** [`scripts/run_flow.py`](./scripts/run_flow.py)
 - **Plan:** [`plan_passing_ideas_confirmations.md`](../../.ignore/implementation/plan_passing_ideas_confirmations.md)
 - **Backlog:** `passing-ideas-review` in `.ignore/todo/todo.md`

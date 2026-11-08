@@ -59,7 +59,7 @@
       "backlog": ["asymmetric-split-depth-experiment"]
     },
     {
-      "id": "56_classifier_vs_sah", "family": "splits",
+      "id": "56_classifier_vs_sah", "graduated": "winning_ideas/56_classifier_vs_sah/", "family": "splits",
       "one_line": "Test idea 51's plain classifier directly against SAH on unseen directions.",
       "abstract": "Idea 51's gate tested a surrogate, so nothing decided the plain classifier it reported as a control. This idea gates that classifier, unchanged, against a SAH tree on directions it never trained on, and every pick is rebuilt and traced. It collects a new direction lattice, because idea 51's views are what this arm was chosen on. A best constant cell and the per-view oracle are reported beside it, since a fixed plane may clear the same test.",
       "plans": ["plan_classifier_vs_sah.md"],
@@ -75,7 +75,7 @@
       "gate_note": "Declared by the owner on 2026-11-06 (owner_decisions.md, 'Owner decisions, round 2' items 1-2), before any code or run. Timing: 20 warm-up + 50 timed passes per view and arm, median per view, arm order rotating per view. The CI is idea 56's percentile bootstrap over whole directions, paired across arms, on wall clock. Outcomes fixed in round 4: PASS starts an idea that measures the classifier in the runtime path including inference; FAIL closes the classifier line. Pre-check: none; the flow refuses to time unless idea 56's picks and per-view costs are reproduced and the preflight passes on AC."
     },
     {
-      "id": "62_classifier_rejittered_rays", "family": "splits",
+      "id": "62_classifier_rejittered_rays", "graduated": "winning_ideas/62_classifier_rejittered_rays/", "family": "splits",
       "one_line": "Idea 56's classifier picks, counted on ray grids that no label was computed on.",
       "abstract": "A confirmation of idea 56, built after the 2026-11-07 review of the passing ideas. Idea 56 scored its classifier's trees on the very ray grid its training labels came from, and its 0.2-0.5 % gain over SAH is smaller than the label regret that re-jittering the rays produces. This idea retrains nothing: it re-runs idea 56's graphs, which must reproduce its picks, and counts the classifier, SAH and constant trees on four other jitter seeds of the same views, under idea 56's own three criteria.",
       "plans": ["plan_passing_ideas_confirmations.md"],
@@ -90,7 +90,7 @@
       "backlog": ["depth-and-plane-predictor"]
     },
     {
-      "id": "09_recursive_node_wise_predictor", "family": "predictors",
+      "id": "09_recursive_node_wise_predictor", "graduated": "winning_ideas/09_recursive_node_wise_predictor/", "family": "predictors",
       "one_line": "One shared step function applied level by level down the tree.",
       "abstract": "A shared node model applied recursively down the partition tree. One lightweight step function runs once per tree level on the whole level's node batch, and the recursion is unrolled to a fixed depth so the exported ONNX graph stays static and deterministic. Cost is the repository's frozen traversal measure over each held-out view's ray grid, compared with a depth-2 heuristic.",
       "plans": ["plan_recursive_node_wise_predictor.md"],
@@ -161,7 +161,7 @@
       "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every seed: pooled learned-rollback cost / pooled no-rollback cost at depth 3 on the held-out views <= 0.99. Pre-check: Firing rate >= 5 % of internal nodes and oracle gain >= 1 % on training views."
     },
     {
-      "id": "47_hybrid_global_local_split", "family": "predictors",
+      "id": "47_hybrid_global_local_split", "graduated": "winning_ideas/47_hybrid_global_local_split/", "family": "predictors",
       "one_line": "One fixed root split for all views, with node-wise prediction below it.",
       "abstract": "Tests whether a fixed split works at the root while view-dependent splits are only needed lower down. One root axis split is chosen on training views and used for all views, and idea 09-style prediction fills in below it. Compared with idea 09, this removes the root from per-frame inference. A pass needs the hybrid to cost no more than idea 09, which would show the root does not need to depend on the view.",
       "plans": ["plan_hybrid_global_local_split.md", "plan_x_series_ideas_38_55.md"],
@@ -201,7 +201,7 @@
       "gate_note": "Planned gate, in the plan and README before any result; the thresholds await owner confirmation: for every ensemble: pooled vote-plus-sweep cost / pooled mean member cost on the held-out views <= 0.99, pooled vote-plus-sweep cost / pooled depth-2 heuristic cost < 1.0, and exact-sweep rate <= 0.2 of nodes. Pre-check: None."
     },
     {
-      "id": "59_recursive_node_wise_confirm", "family": "predictors",
+      "id": "59_recursive_node_wise_confirm", "graduated": "winning_ideas/59_recursive_node_wise_confirm/", "family": "predictors",
       "one_line": "Idea 09 re-run with 1024 views and 256 held out, the same gate.",
       "abstract": "A confirmation of idea 09, built after the 2026-11-07 review of the passing ideas. Idea 09's recursive node-wise model beat the longest-axis midpoint heuristic on every seed, but on only 60 held-out views, below the 256 the integrity check asks for. This idea is idea 09's flow, copied unchanged except for the view count: 1024 generated views with 256 held out, the same split rule, epochs, rays and gate.",
       "plans": ["plan_passing_ideas_confirmations.md"],
@@ -217,7 +217,7 @@
       "gate_note": "Declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 2), before any code or run, by the agent from the review .ignore/review/passing_ideas_2026-11-07.md; it keeps idea 43's threshold and quantifier. SAH is still reachable by collapsing the root, so the spec keeps baseline_nested; see the item's [ambigious] note."
     },
     {
-      "id": "61_hybrid_root_confirm", "family": "predictors",
+      "id": "61_hybrid_root_confirm", "graduated": "winning_ideas/61_hybrid_root_confirm/", "family": "predictors",
       "one_line": "Idea 47 re-run with 256 held-out views and a 120-epoch control, the same gate.",
       "abstract": "A confirmation of idea 47, built after the 2026-11-07 review of the passing ideas. Idea 47's fixed root plus node-wise prediction below it was no worse than the fully node-wise control, but the control was trained for 60 epochs while idea 09, whose recipe it claims, had moved to 120, and only 60 views were held out. This idea is idea 47's flow with 1024 views, 256 held out, and the control at 120 epochs, under the same two criteria.",
       "plans": ["plan_passing_ideas_confirmations.md"],
@@ -328,7 +328,7 @@
       "gate_note": "No gate is declared, because no flow exists. The plan describes a future Gate D, a depth audit before training. Under rule 4 it must be declared before the first full run."
     },
     {
-      "id": "14_per_view_structure_selection", "family": "gradient",
+      "id": "14_per_view_structure_selection", "graduated": "winning_ideas/14_per_view_structure_selection/", "family": "gradient",
       "one_line": "Trace every structure per view and measure how view-dependent the winner is.",
       "abstract": "For every pose, the same ray grid is traced through every partitioning structure with one counted kernel over exported trees: BVH-SAH variants, octree, uniform grid, k-d tree, R-tree, PCA-oriented, the NOSP oracle root and a brute-force oracle. It records the cheapest structure per view, then measures a view-dependence index: the share of views whose winner is not the single global best.",
       "plans": ["plan_per_view_structure_selection.md"],

@@ -1,0 +1,3 @@
+# The global gitignore drops *.csv and *.log; a winner keeps all of its full-run data.
+!*.csv
+!*.log
