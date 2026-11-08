@@ -416,3 +416,13 @@ Written by the agent under round 7 item 1, after the review (`.ignore/review/pas
 5. **63_hdc_3bands_fresh_seeds** (confirms 23): for every seed: interleaved passes nosp_eval and cap_holdout pooled eta > 0.514. Changed: 8 fresh seeds (1101, 1202, 1303, 1404, 1505, 1606, 1707, 1808), disjoint from ideas 18-24. Unchanged: configs, dataset, flow. The other machine's run of the same idea stays the owner's.
 6. **64_hdc_ensemble_fresh_seeds** (confirms 24): for every ensemble (of 4 models, seeds in order): interleaved passes nosp_eval and cap_holdout pooled eta > 0.514. Changed: 8 ensembles from fresh seeds 2001-2032 (was 4 from 1001-1016). Unchanged: combining rule, configs, dataset, flow. The other machine's run stays the owner's.
 7. **No confirmation idea for 14:** its gate is coverage only (G1 >= 7 of 10 entrants Ok, G2 report written), so a confirmation with the same thresholds could not test the headline numbers. Idea 14 is re-run after the exporter fix instead; a gate on the view-dependence index is the owner's to declare. [ambigious] [need revision]
+
+## Owner decisions, round 8 (2026-11-08): winning ideas graduate
+
+Scope: keeping the ideas whose win held up after the passing-ideas review, with their data, in git. Asked as multiple choice; each answer below is the owner's.
+
+1. **Which ideas graduate:** the 4 winners and their confirmation ideas, 7 folders: 09 with 59, 14, 47 with 61, and 56 with 62. Ideas 23, 24 and 43 do not graduate (63, 64 and 60 FAIL).
+2. **Where:** `winning_ideas/` at the repository root. `winning_ideas/<idea>/` holds the idea and `winning_ideas/_output/<idea>/full/` holds its data, laid out like `playground/`. The playground sources stay where they are, each with a `GRADUATED.md` marker, so nothing is lost.
+3. **Which data:** the full run with everything in it, including the CSVs and logs the global gitignore drops. Quick runs are not copied.
+4. **What kind of copy:** a frozen record, not a runnable copy. Re-runs happen in `playground/`. `MANIFEST.sha256` and `tests/lint/test_winning_ideas.py` keep the copy byte-identical to what graduated.
+5. **Tracked by git:** `winning_ideas/` is committed and pushed. Its own `.gitignore` re-includes `*.csv` and `*.log`, and its `.gitattributes` (`* -text`) keeps the bytes the manifest checks.

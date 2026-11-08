@@ -272,3 +272,7 @@ un_all.bat` on a quiet machine; it resumes at the timing.
 **64, first full run: ERROR** (exit 1; `.ignore/review/reruns_2026-11-07/64.errno22.verdict.json`, log `64_hdc_ensemble_fresh_seeds.full.errno22.log`). The interleaved half finished (32 seeds, 78 min). Then the first cap_holdout seed died with `[Errno 22] Invalid argument` when it overwrote `checkpoints/best.npz`, a file it had already written several times (`np.savez`, `tools/training/nosp_train/experiment.py:408`). This is a transient Windows write error, most likely another process holding the file. It is an environment failure, not a verdict, so the flow ran once more from the train stage. [ambigious] [need revision]: one re-run after an ERROR is the conservative reading of "never retry a run hoping for a different result", which is about verdicts.
 
 **64, second full run: FAIL 7/8** (exit 4, 2026-11-08 04:27Z, log `.ignore/review/reruns_2026-11-07/64_hdc_ensemble_fresh_seeds.full.log`). The run resumed at the train stage and finished without error. E7 (seeds 2025-2028) has cap pooled eta 0.3959.
+
+## Graduation (2026-11-08, owner round 8)
+
+The confirmed winners and their confirmation ideas were copied, frozen, into `winning_ideas/` with all of their full-run data: 09 with 59, 14, 47 with 61, and 56 with 62. Each copy has a `GRADUATION.md` with its source commit, verdict, integrity and evidence, and a `MANIFEST.sha256` that `tests/lint/test_winning_ideas.py` checks. Each playground source keeps a `GRADUATED.md`. Index: `winning_ideas/README.md`. 23, 24 and 43 did not graduate.

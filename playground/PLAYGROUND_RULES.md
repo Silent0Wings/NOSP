@@ -180,3 +180,23 @@ reports per idea, each check OK / BROKEN / REVIEW / N/A with file:line evidence:
   embed), so the verdict becomes BROKEN until the idea is re-run. Put unrelated
   tests in another test file. To see which verdicts record a binary, grep
   `playground/_output/*/full/verdict.json` for its name.
+
+## 11. Winners graduate to `winning_ideas/`
+
+An idea graduates when its full run is a PASS with integrity not BROKEN, and
+that win held under a harder test: a confirmation idea with more views, fresh
+seeds or a baseline outside the model's choices (owner round 7). A confirmation
+idea that passes graduates with it.
+
+- Graduate with `tools/docs/graduate_idea.py <idea> --evidence "..."`. It
+  copies `playground/<idea>/` to `winning_ideas/<idea>/` and the full run to
+  `winning_ideas/_output/<idea>/full/`, with every CSV and log. It writes
+  `GRADUATION.md` and `MANIFEST.sha256` there, and leaves
+  `playground/<idea>/GRADUATED.md` in the source.
+- Add `"graduated": "winning_ideas/<idea>/"` to the idea's entry in
+  `doc/ideas/catalog.json`, then regenerate the docs.
+- The copy is frozen. Never edit it, build its `cpp/` or run it. The idea stays
+  runnable in `playground/`, and a later re-run there does not change the copy.
+- `tests/lint/test_winning_ideas.py` (CTest `winning_ideas_lint`) fails when a
+  copy no longer matches its manifest, or when the catalog and the folder
+  disagree.
