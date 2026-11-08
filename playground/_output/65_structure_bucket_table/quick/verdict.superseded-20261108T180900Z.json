@@ -1,0 +1,14 @@
+{
+  "idea": "65_structure_bucket_table",
+  "verdict": "ERROR",
+  "exit_code": 1,
+  "gate": "(not evaluated: integrity check failed)",
+  "passed": null,
+  "total": null,
+  "key_metrics": {},
+  "mode": "quick",
+  "dataset": null,
+  "report": null,
+  "detail": "integrity BROKEN: verdict-matches-gate: quantifier_phrase 'for every mesh and every split' is not quoted verbatim from the declared gate",
+  "finished_utc": "2026-11-08T18:08:33+00:00"
+}

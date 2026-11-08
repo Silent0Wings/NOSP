@@ -1,0 +1,49 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 70: Onion Vote with a K-means Fallback (the owner's combo)
+
+package "For each mesh: bunny, dragon_res4, dragon_res3" {
+    rectangle "<b>dataset</b>\ncached v1000 file: 6 shells x 1000\nrecorded costs, SAH per view" as dataset
+}
+
+package "For each split and k-means seed" {
+    rectangle "<b>Calibration slice</b>\n15 % of training directions\nheld out from the fit" as cal
+    rectangle "<b>Fit views</b>\nonion: 5 nearest vote\nk-means: 64 clusters,\neach its cheapest plane" as fit
+    rectangle "<b>Hit rule</b>\nagreement and distance chosen\nto minimise cost on the slice" as rule
+    rectangle "<b>Held-out views</b>\nhit: onion's plane\nmiss: k-means plane" as score
+}
+
+rectangle "<b>Gate</b>\nworst of 3 seeds, cap_holdout\ncombo / SAH <= 0.99 on every mesh" as gate #DCFCE7
+rectangle "<b>Reported, not gated</b>\ninterleaved, onion alone, k-means alone,\nbest single, oracle, hit rate, CI\nNOT COUNTED: one stored tree per plane used" as report #FEF3C7
+
+dataset --> cal
+cal --> fit
+fit --> rule
+rule --> score
+score --> gate
+score ..> report
+
+@enduml

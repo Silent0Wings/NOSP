@@ -1,0 +1,49 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 66: Classifier Picks Fill a Direction Table (ideas 56 + 65)
+
+package "For each mesh: bunny, dragon_res4, dragon_res3" {
+    rectangle "<b>dataset</b>\n1080 (bunny) or 1000 (dragons)\ndirections x 6 shells" as dataset
+    rectangle "<b>Training views only</b>\nidea 51's classifier, 60 epochs\nseeds 1337, 7, 42" as train
+}
+
+package "For each split: cap_holdout (gated), interleaved (reported)" {
+    rectangle "<b>Classifier picks</b>\non training and held-out views" as picks
+    rectangle "<b>96-cell table</b>\neach cell keeps the pick with\nthe largest SAH cost in that cell" as table
+    rectangle "<b>Held-out views</b>\neach view looks up its direction\nand takes that cell's plane" as score
+}
+
+rectangle "<b>Gate</b>\ntable / SAH < 1, CI upper < 1\nworst of 3 seeds, every mesh" as gate #DCFCE7
+rectangle "<b>Reported, not gated</b>\nclassifier per view / SAH,\nbest constant / SAH, interleaved" as report #FEF3C7
+
+dataset --> train
+train --> picks
+picks --> table
+table --> score
+score --> gate
+score ..> report
+
+@enduml

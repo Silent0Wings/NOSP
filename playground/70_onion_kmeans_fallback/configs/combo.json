@@ -1,0 +1,35 @@
+{
+  "_comment": "Fixed before any run: .ignore/implementation/plan_merge_ideas_66_70.md, idea 70. Do not change after the first full run.",
+  "datasets": {
+    "bunny": "bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "dragon_res4": "dragon_res4_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+    "dragon_res3": "dragon_res3_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+  },
+  "dataset_dir": "playground/_cache/datasets",
+  "meshes": {
+    "bunny": null,
+    "dragon_res4": {
+      "path": "external/3d/dragon_res4.obj.txt",
+      "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+    },
+    "dragon_res3": {
+      "path": "external/3d/dragon_res3.obj.txt",
+      "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+    }
+  },
+  "splits": ["interleaved", "cap_holdout"],
+  "gated_split": "cap_holdout",
+  "seeds": [1, 2, 3],
+  "gate_max_ratio": 0.99,
+  "shells": "0.4,0.6,1,2,4,8",
+  "directions_per_shell": 1000,
+  "k_clusters": 64,
+  "kmeans_iters": 25,
+  "calibration_fraction": 0.15,
+  "neighbours": 5,
+  "agreement_grid": [0.4, 0.6, 0.8, 1.0],
+  "distance_quantiles": 10,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261108,
+  "ci_level": 0.95
+}
