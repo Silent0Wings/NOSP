@@ -2498,6 +2498,14 @@ if(NOSP_BUILD_TESTS)
         )
         set_tests_properties(ideas_docs_lint PROPERTIES LABELS "lint" TIMEOUT 60)
 
+        # winning_ideas: every graduated copy still matches its MANIFEST.sha256, keeps its
+        # playground GRADUATED.md marker and its catalog key (tools/docs/graduate_idea.py).
+        add_test(NAME winning_ideas_lint
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/lint/test_winning_ideas.py"
+        )
+        set_tests_properties(winning_ideas_lint PROPERTIES LABELS "lint" TIMEOUT 120)
+
         # plan_partition_gizmo_vs_visualizer_name_collision.md: the target lists in
         # the PartitionGizmo / PartitionGizmoVisualizer doc-comments match this file.
         add_test(NAME gizmo_role_comments_lint

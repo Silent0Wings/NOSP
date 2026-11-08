@@ -28,3 +28,4 @@ scripts
 src
 tests
 tools
+winning_ideas       # frozen copies of graduated playground ideas (tools/docs/graduate_idea.py)
