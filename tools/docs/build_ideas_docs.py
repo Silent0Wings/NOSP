@@ -165,6 +165,9 @@ def render_links(idea: Dict[str, Any], up: str, folder: str, doc: Optional[str] 
     has_flow = (PLAYGROUND / idea["id"] / "scripts" / "run_flow.py").is_file()
     plans = ", ".join(f"[`{p}`]({up}/.ignore/implementation/{p})" for p in idea["plans"])
     items = [f"- **Folder:** [`playground/{idea['id']}/`]({folder}/)"]
+    if idea.get("graduated"):
+        items.append(f"- **Graduated:** [`{idea['graduated']}`]({up}/{idea['graduated']}GRADUATION.md), "
+                     "a frozen copy with its full-run data")
     if doc:
         items.append(f"- **Document:** [`README.md`]({doc})")
     items.append(f"- **Flow:** [`scripts/run_flow.py`]({flow})" if has_flow else "- **Flow:** not written yet")
@@ -231,6 +234,8 @@ def render_index(catalog: Dict[str, Any], rows: Dict[str, Dict[str, Any]], integ
               "- **Integrity** is `playground/_shared/integrity.py`"
               + (f", last checked {integrity['checked']}." if integrity["checked"] else ", not yet checked."),
               "- **A PASS only means that idea's own gate held.** Read the gate before citing it.",
+              "- **Graduated** ideas held their win under a harder confirmation; a frozen copy with their full-run "
+              "data is in [`winning_ideas/`](../../winning_ideas/README.md).",
               "",
               "Each idea's document opens with its abstract, formal declaration, status and links.", ""]
     for family in catalog["families"]:
@@ -241,8 +246,11 @@ def render_index(catalog: Dict[str, Any], rows: Dict[str, Dict[str, Any]], integ
             idea_id = idea["id"]
             folder = f"../../playground/{idea_id}"
             first = idea["plans"][0]
+            status = rows[idea_id]["status"]["short"]
+            if idea.get("graduated"):
+                status += f", [graduated](../../{idea['graduated']}GRADUATION.md)"
             lines.append(f"| {idea_id[:2]} | [{cell(idea_id[3:])}]({folder}/README.md) | {cell(idea['one_line'])} "
-                         f"| {rows[idea_id]['status']['short']} | {integrity_word(integrity['ideas'].get(idea_id))} "
+                         f"| {status} | {integrity_word(integrity['ideas'].get(idea_id))} "
                          f"| [folder]({folder}/) | [plan](../../.ignore/implementation/{first}) |")
         lines.append("")
     lines += ["## Keeping this current", "",
