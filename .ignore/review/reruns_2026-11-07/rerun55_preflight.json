@@ -21,56 +21,54 @@
     ],
     "battery_status": 2,
     "power_plan": "Performance",
-    "cpu_perf_pct": 116.5,
+    "cpu_perf_pct": 121.3,
     "cpu_temp_c": null,
     "nvidia": {
       "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
-      "pstate": "P3",
-      "temp_c": "58",
+      "pstate": "P0",
+      "temp_c": "53",
       "clock_mhz": "1245 MHz",
       "clock_max_mhz": "2100 MHz",
-      "event_reasons": "0x0000000000000024",
-      "slowdown": [
-        "SW power cap"
-      ]
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
     },
     "load": {
-      "utc": "2026-11-08T02:05:18Z",
-      "foreign_pct": 37,
+      "utc": "2026-11-08T07:48:35Z",
+      "foreign_pct": 1.9,
       "top": [
         {
-          "name": "node",
-          "pid": 40920,
-          "core_pct": 134.8,
-          "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" --experimental-import-meta-resolve --require C:/Users/Gica/Github_Clones/deepseek-harness-private/upstream/node_modules/.pnpm"
+          "name": "Taskmgr",
+          "pid": 43744,
+          "core_pct": 21.8,
+          "cmd": null
         },
         {
-          "name": "node",
-          "pid": 42376,
-          "core_pct": 131.7,
-          "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" --experimental-import-meta-resolve --require C:/Users/Gica/Github_Clones/deepseek-harness-private/upstream/node_modules/.pnpm"
+          "name": "PowerToys.MouseWithoutBorders",
+          "pid": 45232,
+          "core_pct": 2.3,
+          "cmd": "PowerToys.MouseWithoutBorders.exe"
         },
         {
-          "name": "chrome",
-          "pid": 38688,
-          "core_pct": 99.2,
-          "cmd": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=gpu-process --gpu-recent-crash-count=0 --headless=new --noerrdialogs --user-data-dir=\"C:\\Users\\Gi"
+          "name": "grep",
+          "pid": 10736,
+          "core_pct": 1.6,
+          "cmd": "\"C:\\Program Files\\Git\\usr\\bin\\grep.exe\" -E --line-buffered \"STALL|DONE|Traceback|Error|ctest run\""
         },
         {
-          "name": "node",
-          "pid": 37052,
-          "core_pct": 72.8,
-          "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" --experimental-import-meta-resolve --require C:/Users/Gica/Github_Clones/deepseek-harness-private/upstream/node_modules/.pnpm"
+          "name": "ArmouryCrate.DenoiseAI",
+          "pid": 17056,
+          "core_pct": 0.8,
+          "cmd": null
         },
         {
-          "name": "chrome",
-          "pid": 3228,
-          "core_pct": 62.8,
-          "cmd": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=renderer --noerrdialogs --user-data-dir=\"C:\\Users\\Gica\\AppData\\Local\\Temp\\claude\\c--Users-Gica-Pr"
+          "name": "SpotifyLauncher",
+          "pid": 24264,
+          "core_pct": 0.8,
+          "cmd": "\"C:\\Program Files\\WindowsApps\\SpotifyAB.SpotifyMusic_1.306.1921.0_x64__zpdnekdrzrea0\\SpotifyLauncher.exe\" /InvokerPRAID: Spotify --session-connected-task"
         }
       ]
     },
-    "collected_utc": "2026-11-08T02:05:18+00:00"
+    "collected_utc": "2026-11-08T07:48:35+00:00"
   },
   "checks": [
     {
@@ -90,13 +88,13 @@
     },
     {
       "id": "P4 load",
-      "status": "FAIL",
-      "detail": "foreign CPU load 37 % (limit 8 %, provisional); top: node 134.8 % of a core, node 131.7 % of a core, chrome 99.2 % of a core"
+      "status": "PASS",
+      "detail": "foreign CPU load 1.9 % (limit 8 %, provisional); top: Taskmgr 21.8 % of a core, PowerToys.MouseWithoutBorders 2.3 % of a core, grep 1.6 % of a core"
     },
     {
       "id": "P6 thermal",
       "status": "PASS",
-      "detail": "NVIDIA P3 58 C 1245 MHz of 2100 MHz, reasons 0x0000000000000024 (pstate P3, idle: SW power cap not judged); CPU performance 116.5 % of base, CPU temperature unreadable (needs admin)"
+      "detail": "NVIDIA P0 53 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 121.3 % of base, CPU temperature unreadable (needs admin)"
     }
   ]
 }

@@ -1,0 +1,100 @@
+{
+  "facts": {
+    "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+    "cores": 8,
+    "threads": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro 10.0.26200",
+    "gpus": [
+      {
+        "name": "Meta Virtual Monitor",
+        "driver": "11.1.45.729"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver": "32.0.16.1088"
+      },
+      {
+        "name": "AMD Radeon(TM) Graphics",
+        "driver": "31.0.21924.61"
+      }
+    ],
+    "battery_status": 2,
+    "power_plan": "Performance",
+    "cpu_perf_pct": 117.9,
+    "cpu_temp_c": null,
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+      "pstate": "P0",
+      "temp_c": "52",
+      "clock_mhz": "1245 MHz",
+      "clock_max_mhz": "2100 MHz",
+      "event_reasons": "0x0000000000000001",
+      "slowdown": []
+    },
+    "load": {
+      "utc": "2026-11-08T07:50:46Z",
+      "foreign_pct": 2.4,
+      "top": [
+        {
+          "name": "Antigravity IDE",
+          "pid": 19816,
+          "core_pct": 19.3,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
+        },
+        {
+          "name": "Antigravity IDE",
+          "pid": 23896,
+          "core_pct": 10.8,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
+        },
+        {
+          "name": "bash",
+          "pid": 41048,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Program Files\\Git\\bin\\..\\usr\\bin\\bash.exe\" -c \"source /c/Users/Gica/.claude/shell-snapshots/snapshot-bash-1794029465089-cafo20.sh 2>/dev/null || true && exp"
+        },
+        {
+          "name": "OVRServer_x64",
+          "pid": 32936,
+          "core_pct": 0.8,
+          "cmd": "1dc 21c"
+        },
+        {
+          "name": "explorer",
+          "pid": 15196,
+          "core_pct": 0.8,
+          "cmd": "C:\\WINDOWS\\Explorer.EXE"
+        }
+      ]
+    },
+    "collected_utc": "2026-11-08T07:50:46+00:00"
+  },
+  "checks": [
+    {
+      "id": "P1 machine",
+      "status": "PASS",
+      "detail": "amd-5900hs-laptop (AMD Ryzen 9 5900HS with Radeon Graphics)"
+    },
+    {
+      "id": "P2 gpu",
+      "status": "WARN",
+      "detail": "hybrid machine (NVIDIA GeForce RTX 3080 Laptop GPU, AMD Radeon(TM) Graphics): pass --expect-gpu and check the report's renderer line"
+    },
+    {
+      "id": "P3 power",
+      "status": "PASS",
+      "detail": "AC (BatteryStatus 2); plan Performance = registry"
+    },
+    {
+      "id": "P4 load",
+      "status": "PASS",
+      "detail": "foreign CPU load 2.4 % (limit 8 %, provisional); top: Antigravity IDE 19.3 % of a core, Antigravity IDE 10.8 % of a core, bash 1.5 % of a core"
+    },
+    {
+      "id": "P6 thermal",
+      "status": "PASS",
+      "detail": "NVIDIA P0 52 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 117.9 % of base, CPU temperature unreadable (needs admin)"
+    }
+  ]
+}
