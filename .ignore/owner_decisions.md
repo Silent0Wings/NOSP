@@ -435,3 +435,35 @@ Scope: LaTeX reports built from the recorded results. Asked as multiple choice; 
 2. **Baseline section:** in both reports.
 3. **Output:** `doc/repport/`, next to `repport_1.tex`, with compiled PDFs, committed and pushed.
 4. **CI stand-in (owner, 2026-11-08):** GitHub refused to start the job on `e973ed45` (billing or spending limit), so the owner chose a local run as ground truth. It uses CI's options and test filter in `build-variants/ci_local`, with MinGW-Builds GCC 14.2 rather than CI's MSYS2 UCRT64 GCC. On `e973ed45` it built cleanly and passed 327 of 327 tests. It is reported as a local run, never as CI green. [ambigious] [need revision]
+
+## Owner decisions, round 10 (2026-11-08): idea 65, a table merging ideas 14 and 57 (declared before any code or run)
+
+Asked as multiple choice; the choices below are the owner's. The merged concept: idea 14's measured per-view structure costs, chosen at runtime by a direction table in the spirit of idea 57, with no model and no per-view rebuild.
+
+1. **Gate (at least 3 % better, owner's choice):** for every mesh (bunny, dragon_res4, dragon_res3) and every split (interleaved, cap_holdout): pooled table cost / pooled best-single-structure cost on the held-out views <= 0.97. GateSpec: every `mesh x split`, at least 6 units, criterion `ratio_vs_best_single <= 0.97`.
+2. **Cost:** the counted composite decides, as in idea 14 (node tests x 1.0 + triangle tests x 1.2). A time-priced result is reported, never gated, where a timing exists: `spp_build_timer` has no mesh option, so only the bunny can be priced, from idea 55's recorded per-structure times. The dragons are reported as not timed.
+3. **Meshes:** bunny, dragon_res4 and dragon_res3, with poses generated from each mesh's own bounds.
+4. **Run:** build, audit, quick wiring run, then the full run.
+5. **Fixed recipe, set now and not tuned after a result:** nosp_structsel at idea 14's settings (1000 directions x 6 shells, 64 x 64 rays, bucket 8, depth 12, bins 16, Ct 1.0, Ci 1.2). Entrants: bruteforce, bvh-index, tinybvh, flatbvh-sah, uniform-grid, rtree, pca-oriented (idea 55's seven; nosp-oracle is a per-view reference, never a table entry). The table is a cube map of 6 x 4 x 4 = 96 direction cells. Each cell stores the entrant with the lowest pooled composite over the training views in that cell, across all shells; a cell with no training view uses the nearest cell that has one. Best single structure: the entrant with the lowest pooled composite over the same training views, Ok on every view. Both are fitted on training views only; held-out views are read only to score. Folds: idea 46's `split_views`.
+6. **Reported, not gated:** table / SAH (flatbvh-sah), per-view oracle / best single, the 95 % bootstrap CI over whole directions (10000 resamples), the entrants used, and the empty-cell count. [ambigious] [need revision]: the baseline is one of the table's own choices, so integrity is expected to say REVIEW (baseline nested); SAH is reported beside it.
+
+## Owner decisions, round 11 (2026-11-08): five merge ideas (declared before any code or run)
+
+Asked as multiple choice; the choices are the owner's. Every idea runs on bunny, dragon_res4 and dragon_res3, on counted cost, and SAH is the tree nosp_pred_eval rebuilds on the same views and rays or, for idea 70, the recorded sahCost of the same view. A rejected plane scores as the SAH tree. Recipes: `.ignore/implementation/plan_merge_ideas_66_70.md`, fixed before any full run.
+
+1. **66_classifier_bucket_table** (56 + table): for every mesh, worst of 3 seeds, on cap_holdout: pooled table cost / pooled SAH cost < 1 and the upper end of its 95 % CI, resampling whole directions, < 1.
+2. **67_model_tree_bucket_table** (09 + table): for every mesh, 3 seeds pooled, on the trainer's 256 held-out views: pooled merged cost / pooled SAH cost < 1 and the upper end of its 95 % cell-cluster CI < 1.
+3. **68_model_tree_onion_cache** (09 + onion): the same sentence as idea 67, with the merged cost being the cache-or-model tree.
+4. **69_classifier_onion_cache** (56 + onion): the same sentence as idea 66, with the merged cost being the cache-or-classifier pick.
+5. **70_onion_kmeans_fallback** (the owner's idea: onion on confident views, k-means instead of inference otherwise): for every mesh, worst of 3 seeds, on cap_holdout: pooled combo cost / pooled SAH cost <= 0.99. Interleaved is reported, not gated.
+6. **Order:** all five are built in parallel by workers, then run one at a time after idea 65. The design review expected 67, 68 and 69 to fail, and the owner chose to build them anyway. For idea 70, the owner saw exploratory interleaved numbers before this gate; cap_holdout was never looked at, which is why it decides.
+7. [ambigious] [need revision] Choices taken by the main session on the conservative side: for 66 and 69 the gated split is cap_holdout and a mesh row is the worst of 3 seeds. For 66 and 69 the owner's gate lacks a best-constant criterion, so a fixed plane could pass; constant / SAH is reported beside it.
+
+## Owner decisions, round 12 (2026-11-08): idea 71, k-means picks a prebuilt structure (declared before any code or run)
+
+Asked as multiple choice; the choices are the owner's. Idea 71 is `71_structure_kmeans_swap`.
+
+1. **Gate:** for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled k-means-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1.
+2. **Cost:** the counted composite decides. A time-priced line is reported on the bunny only, from idea 55's recorded times; the dragons cannot be timed yet.
+3. **Structures:** the default SAH tree (the dataset's `sahCost`, leaf 4, depth 48) plus idea 65's seven entrants. The best single structure is chosen on the training views and may be the default SAH.
+4. **Known before building:** a ceiling measured from recorded data shows almost no room on unseen dragon views (0.999 and 1.000 of the default SAH). The owner chose to build it anyway. [ambigious] [need revision]
