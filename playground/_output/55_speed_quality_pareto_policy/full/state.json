@@ -166,6 +166,94 @@
       "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
       "finished_utc": "2026-11-07T22:05:02+00:00",
       "binaries": []
+    },
+    "timing": {
+      "outputs": {
+        "timer": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\07_timing\\timer.json",
+        "timing": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\07_timing\\timing.json"
+      },
+      "seconds": 38.2,
+      "metrics": {
+        "timing_valid": 1.0,
+        "ms_per_composite_unit_gate": 1.1836e-05,
+        "build_ms_bruteforce": 0.0091,
+        "ms_per_composite_unit_bruteforce": 1.2567e-05,
+        "build_ms_bvh-index": 2.3221,
+        "ms_per_composite_unit_bvh-index": 1.1836e-05,
+        "build_ms_tinybvh": 2.4496,
+        "ms_per_composite_unit_tinybvh": 1.1509e-05,
+        "build_ms_flatbvh-sah": 1.7831,
+        "ms_per_composite_unit_flatbvh-sah": 1.1749e-05,
+        "build_ms_uniform-grid": 0.4794,
+        "ms_per_composite_unit_uniform-grid": 1.8054e-05,
+        "build_ms_rtree": 17.232,
+        "ms_per_composite_unit_rtree": 1.2513e-05,
+        "build_ms_pca-oriented": 1.5229,
+        "ms_per_composite_unit_pca-oriented": 1.1237e-05
+      },
+      "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+      "finished_utc": "2026-11-08T08:12:50+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/spp_build_timer.exe",
+          "sha256": "6c16535aa70d2f9a18ef96a093d5954509257b77aac009875baa4473838be8ce",
+          "stage": "timing"
+        }
+      ]
+    },
+    "precheck": {
+      "outputs": {},
+      "seconds": 0.4,
+      "metrics": {
+        "one_point_share_residency1": 0.0,
+        "one_point_share_without_bruteforce_residency1": 0.3548,
+        "one_point_share_residency200": 0.0,
+        "one_point_share_without_bruteforce_residency200": 0.3548,
+        "one_point_share_residency3600": 0.0,
+        "one_point_share_without_bruteforce_residency3600": 0.3548
+      },
+      "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+      "finished_utc": "2026-11-08T08:12:51+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\09_score\\scores.json"
+      },
+      "seconds": 0.7,
+      "metrics": {},
+      "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+      "finished_utc": "2026-11-08T08:12:51+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "10_summary/gate_summary.md",
+          "detail": "every budget must satisfy ratio_vs_best_single <= 0.985: 0/3 pass; policy / SAH (flatbvh-sah; reported, not gated): budget 0.1x trace: time 0.8867-0.9365, trace 0.8893-0.9357; budget 1x trace: time 0.4581-0.9365, trace 0.8893-1.0878; budget 10x trace: time 0.4581-0.9365, trace 0.8893-1.0878; gate reading (implementer's, the plan leaves it open): a budget's row is its worst scored residency x split x seed cell, and a cell where fewer than two structures fit is reported, not scored; PROVISIONAL: the gate's thresholds await owner confirmation"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "ratio_vs_best_single_budget_0.1x": 1.00045,
+        "ratio_own_factors_budget_0.1x": 1.00019,
+        "scored_cells_budget_0.1x": 12.0,
+        "unscored_cells_budget_0.1x": 6.0,
+        "ratio_vs_best_single_budget_1x": 1.00045,
+        "ratio_own_factors_budget_1x": 1.00019,
+        "scored_cells_budget_1x": 18.0,
+        "unscored_cells_budget_1x": 0.0,
+        "ratio_vs_best_single_budget_10x": 1.00045,
+        "ratio_own_factors_budget_10x": 1.00817,
+        "scored_cells_budget_10x": 18.0,
+        "unscored_cells_budget_10x": 0.0
+      },
+      "code_sha256": "7bddb7880dd8838c551ba1b7518a917322cf9265ee82695277ada01023682808",
+      "finished_utc": "2026-11-08T08:12:52+00:00",
+      "binaries": []
     }
   }
 }

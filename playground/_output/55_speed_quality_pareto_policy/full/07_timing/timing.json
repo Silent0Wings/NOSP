@@ -22,7 +22,7 @@
       ],
       "battery_status": 2,
       "power_plan": "Performance",
-      "cpu_perf_pct": 115.4,
+      "cpu_perf_pct": 114.6,
       "cpu_temp_c": null,
       "nvidia": {
         "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
@@ -34,36 +34,42 @@
         "slowdown": []
       },
       "load": {
-        "utc": "2026-11-05T13:58:48Z",
-        "foreign_pct": 0.5,
+        "utc": "2026-11-08T08:12:21Z",
+        "foreign_pct": 1,
         "top": [
           {
-            "name": "AMDRSServ",
-            "pid": 7312,
-            "core_pct": 3.9,
-            "cmd": null
-          },
-          {
             "name": "Antigravity IDE",
-            "pid": 24612,
-            "core_pct": 3.1,
+            "pid": 19816,
+            "core_pct": 6.2,
             "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
           },
           {
-            "name": "OVRServer_x64",
-            "pid": 16712,
-            "core_pct": 0.8,
-            "cmd": "1d4 218"
+            "name": "AMDRSServ",
+            "pid": 13868,
+            "core_pct": 5.4,
+            "cmd": null
           },
           {
-            "name": "claude",
-            "pid": 8152,
+            "name": "ArmouryCrate.UserSessionHelper",
+            "pid": 12172,
+            "core_pct": 2.3,
+            "cmd": null
+          },
+          {
+            "name": "RadeonSoftware",
+            "pid": 23796,
             "core_pct": 0.8,
-            "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+            "cmd": "\"C:\\Program Files\\AMD\\CNext\\CNext\\Radeonsoftware.exe\" atlogon"
+          },
+          {
+            "name": "OVRServer_x64",
+            "pid": 32936,
+            "core_pct": 0.8,
+            "cmd": "1dc 21c"
           }
         ]
       },
-      "collected_utc": "2026-11-05T13:58:48+00:00"
+      "collected_utc": "2026-11-08T08:12:21+00:00"
     },
     "checks": [
       [
@@ -84,12 +90,12 @@
       [
         "P4 load",
         "PASS",
-        "foreign CPU load 0.5 % (limit 8 %, provisional); top: AMDRSServ 3.9 % of a core, Antigravity IDE 3.1 % of a core, OVRServer_x64 0.8 % of a core"
+        "foreign CPU load 1 % (limit 8 %, provisional); top: Antigravity IDE 6.2 % of a core, AMDRSServ 5.4 % of a core, ArmouryCrate.UserSessionHelper 2.3 % of a core"
       ],
       [
         "P6 thermal",
         "PASS",
-        "NVIDIA P0 56 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 115.4 % of base, CPU temperature unreadable (needs admin)"
+        "NVIDIA P0 56 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 114.6 % of base, CPU temperature unreadable (needs admin)"
       ]
     ]
   },
@@ -97,7 +103,7 @@
     "check_after": [
       "P4 load (during)",
       "PASS",
-      "foreign load after the timing 2.4 % (limit 8 %)"
+      "foreign load after the timing 2 % (limit 8 %)"
     ]
   },
   "timer": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\55_speed_quality_pareto_policy\\full\\07_timing\\timer.json"
