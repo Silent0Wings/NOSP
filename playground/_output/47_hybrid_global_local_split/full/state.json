@@ -1,5 +1,5 @@
 {
-  "fingerprint": "ad7a499dfa38e331",
+  "fingerprint": "e5fb59a3a7bb2be1",
   "stages": {
     "dataset": {
       "outputs": {
@@ -7,8 +7,8 @@
       },
       "seconds": 0.0,
       "metrics": {},
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:22:21+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:12:26+00:00",
       "binaries": [
         {
           "kind": "dataset",
@@ -26,10 +26,10 @@
         "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\02_labels\\trees.hier",
         "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external/3d/bunny.obj.txt"
       },
-      "seconds": 22.0,
+      "seconds": 27.0,
       "metrics": {},
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:22:43+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:12:54+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_hier_datagen.exe",
@@ -290,14 +290,14 @@
           238
         ]
       },
-      "seconds": 70.4,
+      "seconds": 176.6,
       "metrics": {
-        "h0_holdout_axis_accuracy_seed1337": 0.62143,
-        "h0_holdout_axis_accuracy_seed7": 0.60238,
-        "h0_holdout_axis_accuracy_seed42": 0.59286
+        "h0_holdout_axis_accuracy_seed1337": 0.65,
+        "h0_holdout_axis_accuracy_seed7": 0.64286,
+        "h0_holdout_axis_accuracy_seed42": 0.64524
       },
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:23:53+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:15:50+00:00",
       "binaries": []
     },
     "choose_root": {
@@ -314,18 +314,18 @@
         "fixed_root_t": 0.44,
         "fixed_root_regret_train": 1.00683
       },
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:23:53+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:15:50+00:00",
       "binaries": []
     },
     "label_below_root": {
       "outputs": {
         "below_hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\05_label_below_root\\below_root.hier"
       },
-      "seconds": 16.1,
+      "seconds": 18.5,
       "metrics": {},
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:24:09+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:16:09+00:00",
       "binaries": [
         {
           "path": "build/bin/hgl_label_below_root.exe",
@@ -342,24 +342,24 @@
           "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\06_train_below_root\\seed42\\model.onnx"
         }
       },
-      "seconds": 71.3,
+      "seconds": 164.9,
       "metrics": {
-        "h1_holdout_axis_accuracy_seed1337": 0.65952,
-        "h1_holdout_axis_accuracy_seed7": 0.69286,
-        "h1_holdout_axis_accuracy_seed42": 0.67381
+        "h1_holdout_axis_accuracy_seed1337": 0.75,
+        "h1_holdout_axis_accuracy_seed7": 0.75714,
+        "h1_holdout_axis_accuracy_seed42": 0.75476
       },
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:25:20+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:18:54+00:00",
       "binaries": []
     },
     "rollouts": {
       "outputs": {
         "trees": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\07_rollouts\\trees.json"
       },
-      "seconds": 0.8,
+      "seconds": 0.9,
       "metrics": {},
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:25:21+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:18:54+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
@@ -377,7 +377,7 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\03_train_control\\seed1337\\model.onnx",
             "mode": "tree",
             "rows": 180,
-            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "model_sha256": "ea96018314e04e5832e497ff0ff5a6baa0438559ad6d4520ff69fd01860823a6",
             "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
             "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
           },
@@ -386,7 +386,7 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\06_train_below_root\\seed1337\\model.onnx",
             "mode": "tree",
             "rows": 180,
-            "model_sha256": "335aee4299c65edef976c45d4a421216370f2f88f4e182e502158af77653d106",
+            "model_sha256": "6eae6f3c7151518837864da6259bc03c47e25aceb318732b76bb041d82daac79",
             "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
             "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
           },
@@ -395,7 +395,7 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\03_train_control\\seed1337\\model.onnx",
             "mode": "tree",
             "rows": 180,
-            "model_sha256": "f21dd5060d928df8d2317bfb438b2c5b5bb9ffad7048f222357cd74adabeeb2b",
+            "model_sha256": "ea96018314e04e5832e497ff0ff5a6baa0438559ad6d4520ff69fd01860823a6",
             "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
             "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
           },
@@ -404,7 +404,7 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\03_train_control\\seed7\\model.onnx",
             "mode": "tree",
             "rows": 180,
-            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "model_sha256": "c5c70a81ae877d2606e27ae096ee094e822c2323e8206a09abfd4dff26be6726",
             "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
             "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
           },
@@ -413,7 +413,7 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\06_train_below_root\\seed7\\model.onnx",
             "mode": "tree",
             "rows": 180,
-            "model_sha256": "721c852ac05985dc525c4b97eef5e0cc49d48214b724d542c484246345f33400",
+            "model_sha256": "b936633e4db8675a9d23596fdc1076d9d2507856ba8ddcc1a03c59f8db8812f1",
             "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
             "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
           },
@@ -422,7 +422,7 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\03_train_control\\seed7\\model.onnx",
             "mode": "tree",
             "rows": 180,
-            "model_sha256": "0b2d875400e5fa5120da11581f7e099111189d8ac3db7d971d3ebbcb86e7ba71",
+            "model_sha256": "c5c70a81ae877d2606e27ae096ee094e822c2323e8206a09abfd4dff26be6726",
             "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
             "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
           },
@@ -431,7 +431,7 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\03_train_control\\seed42\\model.onnx",
             "mode": "tree",
             "rows": 180,
-            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "model_sha256": "c1c755dfde50dc24faf4874861ff928510bd0d1980f1fa2df27d652944da46af",
             "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
             "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
           },
@@ -440,7 +440,7 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\06_train_below_root\\seed42\\model.onnx",
             "mode": "tree",
             "rows": 180,
-            "model_sha256": "a03b69669d05774dcc7f58f0c8e764f64d175e8eb2a5e81ec8d82e2808fb0e6a",
+            "model_sha256": "c37af71e907011a7e050291f43ecc3211e1e6232eb9a0e8d0c23bf814432fe62",
             "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
             "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
           },
@@ -449,16 +449,16 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\03_train_control\\seed42\\model.onnx",
             "mode": "tree",
             "rows": 180,
-            "model_sha256": "e67cb16d320ac72471ff2bb9b22b84cb6e5f9318dd0c9cc88c1539e4277f5c0a",
+            "model_sha256": "c1c755dfde50dc24faf4874861ff928510bd0d1980f1fa2df27d652944da46af",
             "train_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0",
             "eval_dataset_sha256": "830991ad04b99d1232499020f1e08fa34ccb58c5a3b983609a48f5a4aae377f0"
           }
         ]
       },
-      "seconds": 5.3,
+      "seconds": 5.6,
       "metrics": {},
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:25:27+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:19:00+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_pred_eval.exe",
@@ -469,14 +469,14 @@
     },
     "parity": {
       "outputs": {},
-      "seconds": 7.6,
+      "seconds": 8.1,
       "metrics": {
         "parity_rays": 81920.0,
         "parity_hits": 12170.0,
         "parity_mismatches": 0.0
       },
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:25:34+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:19:08+00:00",
       "binaries": [
         {
           "path": "build/bin/x38_family_tree.exe",
@@ -492,37 +492,37 @@
           "passed": 3,
           "total": 3,
           "report": "10_summary/gate_summary.md",
-          "detail": "every seed must satisfy ratio_vs_node_wise <= 1 and ratio_vs_heuristic < 1: 3/3 pass; H1 / SAH (reported, not gated): seed 1337 1.0132, seed 7 1.0108, seed 42 1.0138; PROVISIONAL: the gate's thresholds await owner confirmation"
+          "detail": "every seed must satisfy ratio_vs_node_wise <= 1 and ratio_vs_heuristic < 1: 3/3 pass; H1 / SAH (reported, not gated): seed 1337 1.0111, seed 7 1.0090, seed 42 1.0084; PROVISIONAL: the gate's thresholds await owner confirmation"
         }
       },
       "seconds": 0.0,
       "metrics": {
         "fixed_root_regret_heldout": 1.00735,
         "heuristic_vs_sah": 1.02724,
-        "ratio_vs_node_wise_seed1337": 0.99292,
-        "ratio_vs_heuristic_seed1337": 0.98632,
-        "h1_vs_sah_seed1337": 1.01319,
-        "h0_vs_sah_seed1337": 1.02041,
-        "h2_vs_sah_seed1337": 1.00942,
-        "h2_vs_h0_seed1337": 0.98923,
+        "ratio_vs_node_wise_seed1337": 0.99001,
+        "ratio_vs_heuristic_seed1337": 0.98431,
+        "h1_vs_sah_seed1337": 1.01112,
+        "h0_vs_sah_seed1337": 1.02132,
+        "h2_vs_sah_seed1337": 1.00416,
+        "h2_vs_h0_seed1337": 0.98319,
         "h1_labels_vs_h0_labels_seed1337": 0.999,
-        "ratio_vs_node_wise_seed7": 0.99346,
-        "ratio_vs_heuristic_seed7": 0.98397,
-        "h1_vs_sah_seed7": 1.01077,
-        "h0_vs_sah_seed7": 1.01743,
-        "h2_vs_sah_seed7": 1.0113,
-        "h2_vs_h0_seed7": 0.99397,
+        "ratio_vs_node_wise_seed7": 0.99198,
+        "ratio_vs_heuristic_seed7": 0.98224,
+        "h1_vs_sah_seed7": 1.00899,
+        "h0_vs_sah_seed7": 1.01715,
+        "h2_vs_sah_seed7": 1.00645,
+        "h2_vs_h0_seed7": 0.98948,
         "h1_labels_vs_h0_labels_seed7": 0.999,
-        "ratio_vs_node_wise_seed42": 0.99331,
-        "ratio_vs_heuristic_seed42": 0.98691,
-        "h1_vs_sah_seed42": 1.01379,
-        "h0_vs_sah_seed42": 1.02061,
-        "h2_vs_sah_seed42": 1.0078,
-        "h2_vs_h0_seed42": 0.98745,
+        "ratio_vs_node_wise_seed42": 0.98935,
+        "ratio_vs_heuristic_seed42": 0.9817,
+        "h1_vs_sah_seed42": 1.00844,
+        "h0_vs_sah_seed42": 1.0193,
+        "h2_vs_sah_seed42": 1.00487,
+        "h2_vs_h0_seed42": 0.98584,
         "h1_labels_vs_h0_labels_seed42": 0.999
       },
-      "code_sha256": "511a698df2180ad174334af56f02e73f9290d438e2d7cca88b69c4253c0b2f60",
-      "finished_utc": "2026-11-05T13:25:34+00:00",
+      "code_sha256": "4d5f37ecca45cd94c354aa089fc4ea30aef369816313586380864bf3168a7eed",
+      "finished_utc": "2026-11-07T22:19:08+00:00",
       "binaries": []
     }
   }

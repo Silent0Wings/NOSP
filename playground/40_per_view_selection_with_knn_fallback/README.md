@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 46's per-view structure selector, gated by idea 29's confidence signals. When confidence is low, the choice falls back to a vote from the nearest measured views on the same mesh, then to the global best structure. Thresholds are calibrated on a separate fold, and held-out views score the final choice using measured costs. Logging how often the fallback fires makes the failure rate itself measurable.
 
-**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
+**Current status:** **FAIL** (0/6 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar' is nested in the model's choices
 

@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 56's classifier beat SAH and the best constant cell on the proxy cost, by 0.2-0.5 %, on directions it never trained on. This idea asks whether that gain shows up in measured wall-clock traversal time. It retrains nothing: idea 56's graphs are run again and must reproduce its picks. Then the classifier's tree, the SAH tree and the best constant tree are timed on the same views and rays, with the cost-basis audit's uncounted kernel, on one thread and on AC. Each timed tree's counted cost must reproduce idea 56's. Inference time is reported beside the gate.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/3 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** not checked
 

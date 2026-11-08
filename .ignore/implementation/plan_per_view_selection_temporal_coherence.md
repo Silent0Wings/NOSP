@@ -93,3 +93,12 @@ def switches(schedule: np.ndarray) -> int: ...
 - Path tooling from idea 26 is called in place; its run is not required.
 
 Heavy runs stay deferred under the owner's build-only rule: `per-view-selection-temporal-coherence-run` in the backlog holds them.
+
+## Re-run 2026-11-07 (passing-ideas review)
+
+Re-run in full (`run_all.bat --force`) after the shared fixes S1-S3 of `.ignore/review/passing_ideas_2026-11-07.md` (exporter near-first hints, the nosp-oracle row status, and global best never nosp-oracle). Gate, thresholds and view counts unchanged. Log: `.ignore/review/reruns_2026-11-07/45_per_view_selection_temporal_coherence.log`; old verdict: `.ignore/review/old_verdicts_2026-11-07/45_per_view_selection_temporal_coherence.verdict.json`.
+
+| | verdict | detail |
+|---|---|---|
+| old | FAIL | pre-check: switch rate 0.00516 < 0.05 |
+| new | FAIL | pre-check: switch rate 0.00245 < 0.05 |

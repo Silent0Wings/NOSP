@@ -1,13 +1,13 @@
 # Pre-check (full run)
 
-Limit: 0.985 of the global best on held-out views. Units that miss it: none.
+Limit: 0.985 of the global best on held-out views. Units that miss it: ['cap_holdout/1337', 'cap_holdout/7', 'cap_holdout/42'].
 pre-check reading (implementer's choice): the best declared arm, each charged only on the views it fires on; charging every view would rule out the margin-gated arms the plan exists to try, so that figure is reported, not used.
 
 | split | seed | best arm | its charged oracle / global best | every view reranked, k=2 | every view reranked, k=3 | top-1 / global best | oracle / global best |
 |---|---:|---|---:|---:|---:|---:|---:|
-| interleaved | 1337 | k=2, lowest 1% margins | 0.95936 | 1.08308 | 1.16151 | 0.95873 | 0.95648 |
-| interleaved | 7 | k=2, lowest 1% margins | 0.95912 | 1.08319 | 1.16179 | 0.95765 | 0.95648 |
-| interleaved | 42 | k=2, lowest 1% margins | 0.95892 | 1.08323 | 1.16197 | 0.95806 | 0.95648 |
-| cap_holdout | 1337 | k=2, lowest 1% margins | 0.93186 | 1.03271 | 1.10143 | 0.93100 | 0.90736 |
-| cap_holdout | 7 | k=2, lowest 1% margins | 0.91597 | 1.02779 | 1.10143 | 0.91552 | 0.90736 |
-| cap_holdout | 42 | k=2, lowest 1% margins | 0.92213 | 1.02930 | 1.10106 | 0.92034 | 0.90736 |
+| interleaved | 1337 | k=2, lowest 1% margins | 0.94429 | 1.06739 | 1.13322 | 0.94356 | 0.94294 |
+| interleaved | 7 | k=2, lowest 1% margins | 0.94417 | 1.06747 | 1.13318 | 0.94364 | 0.94294 |
+| interleaved | 42 | k=2, lowest 1% margins | 0.94462 | 1.06722 | 1.13319 | 0.94411 | 0.94294 |
+| cap_holdout | 1337 | k=2, lowest 1% margins | 1.00665 | 1.13002 | 1.19961 | 1.00684 | 0.99997 |
+| cap_holdout | 7 | k=2, lowest 5% margins | 1.00401 | 1.13176 | 1.19983 | 1.00421 | 0.99997 |
+| cap_holdout | 42 | k=2, lowest 1% margins | 1.00091 | 1.12912 | 1.19889 | 1.00040 | 0.99997 |

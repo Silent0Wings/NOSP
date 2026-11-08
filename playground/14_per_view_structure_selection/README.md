@@ -4,7 +4,7 @@
 
 **Abstract:** For every pose, the same ray grid is traced through every partitioning structure with one counted kernel over exported trees: BVH-SAH variants, octree, uniform grid, k-d tree, R-tree, PCA-oriented, the NOSP oracle root and a brute-force oracle. It records the cheapest structure per view, then measures a view-dependence index: the share of views whose winner is not the single global best.
 
-**Current status:** **PASS** (9/11 units, full run 2026-11-05).
+**Current status:** **PASS** (9/11 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** OK
 
@@ -108,3 +108,12 @@ So the expected count is 8 of the 10 applicable entrants Ok, one above the G1 ba
 - The report does not print an explicit brute-force set-parity count; `bruteforce` is Ok on all 6000 views.
 
 The VDI is well above 0.05, so the structure-class model follow-up is opened in the backlog.
+
+## Review 2026-11-07
+
+From the review of the ideas whose full run passed (`.ignore/review/passing_ideas_2026-11-07.md`). Every issue there has file:line evidence.
+
+- The coverage PASS stands: 8 of 10 applicable entrants plus the report (the card's "9/11" counts the report row).
+- The ungated headline numbers were distorted by a shared bug, now fixed (commit 60b58b2e): the tinybvh and madmann91 exports left the near-child hint at 0, so the counted cost of those trees swung with the view's octant. The re-run with the fix is in the card.
+- The headline numbers stay in-sample (winners chosen and scored on the jitter-0 grid) and in proxy units; priced with idea 55's measured per-entrant time, uniform-grid stops being competitive. A gate on the view-dependence index is the owner's to declare.
+- `scripts/run_flow.py:35` says the ray clamp is [8,128]; it is [16,128] (`src/tools/StructSelectMain.cpp:135`). Left as is: editing the script would stale the verdict for a comment.

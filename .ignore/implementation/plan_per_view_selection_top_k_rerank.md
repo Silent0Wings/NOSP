@@ -95,3 +95,12 @@ def net_cost(view, choice, estimate_tests: int) -> float:
 - Idea 46 built (imports `selector_core.py`).
 
 Heavy runs stay deferred under the owner's build-only rule: `per-view-selection-top-k-rerank-run` in the backlog holds them.
+
+## Re-run 2026-11-07 (passing-ideas review)
+
+Re-run in full (`run_all.bat --force`) after the shared fixes S1-S3 of `.ignore/review/passing_ideas_2026-11-07.md` (exporter near-first hints, the nosp-oracle row status, and global best never nosp-oracle). Gate, thresholds and view counts unchanged. Log: `.ignore/review/reruns_2026-11-07/44_per_view_selection_top_k_rerank.log`; old verdict: `.ignore/review/old_verdicts_2026-11-07/44_per_view_selection_top_k_rerank.verdict.json`.
+
+| | verdict | detail |
+|---|---|---|
+| old | FAIL 0/6 | |
+| new | FAIL | stopped at the pre-check: on cap_holdout no arm reaches 0.985 of the global best even with a perfect choice |

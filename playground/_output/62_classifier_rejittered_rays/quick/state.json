@@ -1,0 +1,236 @@
+{
+  "fingerprint": "3f06bcde4cbe39b4",
+  "stages": {
+    "inputs": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "views": [
+          917,
+          999,
+          1997,
+          2079,
+          3077,
+          3159,
+          4157,
+          4239,
+          5237,
+          5319,
+          6317,
+          6399
+        ],
+        "directions": 1080,
+        "constant": 73,
+        "stats": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\02_prepare\\norm_stats_cap_holdout.json",
+        "models": {
+          "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed1337\\model.onnx",
+          "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed7\\model.onnx",
+          "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed42\\model.onnx"
+        },
+        "picks56": {
+          "1337": [
+            133,
+            86,
+            73,
+            86,
+            73,
+            86,
+            18,
+            86,
+            18,
+            86,
+            24,
+            86
+          ],
+          "7": [
+            133,
+            122,
+            73,
+            86,
+            73,
+            86,
+            18,
+            87,
+            18,
+            86,
+            77,
+            86
+          ],
+          "42": [
+            133,
+            122,
+            73,
+            122,
+            73,
+            86,
+            18,
+            87,
+            20,
+            87,
+            12,
+            86
+          ]
+        },
+        "arms56": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\05_score\\arms.json",
+        "proxy56": {
+          "1337": 0.99459,
+          "7": 0.99641,
+          "42": 0.99773
+        }
+      },
+      "seconds": 0.4,
+      "metrics": {
+        "gate_views": 12.0,
+        "directions": 1080.0,
+        "constant_cell": 73.0,
+        "idea56_integrity_ok": 1.0
+      },
+      "code_sha256": "977060c159fa91cb2ea260e2dd68c0e7fcdc0a1e414e8d88765d947d233b896f",
+      "finished_utc": "2026-11-07T22:20:25+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v1080_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "given",
+          "stage": "inputs"
+        }
+      ]
+    },
+    "inference": {
+      "outputs": {
+        "picks": {
+          "1337": [
+            133,
+            86,
+            73,
+            86,
+            73,
+            86,
+            18,
+            86,
+            18,
+            86,
+            24,
+            86
+          ],
+          "7": [
+            133,
+            122,
+            73,
+            86,
+            73,
+            86,
+            18,
+            87,
+            18,
+            86,
+            77,
+            86
+          ],
+          "42": [
+            133,
+            122,
+            73,
+            122,
+            73,
+            86,
+            18,
+            87,
+            20,
+            87,
+            12,
+            86
+          ]
+        },
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\62_classifier_rejittered_rays\\quick\\02_inference\\cap_holdout_seed1337_classifier.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed1337\\model.onnx",
+            "mode": "root",
+            "rows": 12,
+            "model_sha256": "a97607062a1ecc1a80ab6690aac209fc15e776a931b081b051b33119fac65e64",
+            "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+            "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\62_classifier_rejittered_rays\\quick\\02_inference\\cap_holdout_seed7_classifier.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed7\\model.onnx",
+            "mode": "root",
+            "rows": 12,
+            "model_sha256": "5e9a6fde9056d8e1bd8f41b6e4d9f23e0227d3038f8b4da758df85f91f7ed0e8",
+            "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+            "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\62_classifier_rejittered_rays\\quick\\02_inference\\cap_holdout_seed42_classifier.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\56_classifier_vs_sah\\full\\03_train\\cap_holdout\\seed42\\model.onnx",
+            "mode": "root",
+            "rows": 12,
+            "model_sha256": "174c2cf402d5e8205841a65c7eecee94f7e73a5155d0c58c183e372fa71a185a",
+            "train_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c",
+            "eval_dataset_sha256": "5f7f74194380e35affbd363987baced1ff400023364def0c1b55713b7abf3e8c"
+          }
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "977060c159fa91cb2ea260e2dd68c0e7fcdc0a1e414e8d88765d947d233b896f",
+      "finished_utc": "2026-11-07T22:20:25+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scored": {
+          "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\62_classifier_rejittered_rays\\quick\\03_score\\scorer_seed1337.csv",
+          "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\62_classifier_rejittered_rays\\quick\\03_score\\scorer_seed7.csv",
+          "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\62_classifier_rejittered_rays\\quick\\03_score\\scorer_seed42.csv"
+        }
+      },
+      "seconds": 2.4,
+      "metrics": {},
+      "code_sha256": "977060c159fa91cb2ea260e2dd68c0e7fcdc0a1e414e8d88765d947d233b896f",
+      "finished_utc": "2026-11-07T22:20:27+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/rjr_scorer.exe",
+          "sha256": "60869f06d0b2f668ce211dd317dd8904369106e3593032272659500e71b1a2b0",
+          "stage": "score"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 2,
+          "total": 3,
+          "report": "04_summary/gate_summary.md",
+          "detail": "every seed must satisfy ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1 and ratio_vs_constant_ci_upper < 1: 2/3 pass; re-jittered classifier / SAH: 1337 0.99468; 7 0.99823; 42 1.00143. Gate declared 2026-11-07 under owner round 7 (owner_decisions.md, 'Round 7 confirmation-idea gates' item 4), before any code or run"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "rejitter_vs_sah_seed1337": 0.99468,
+        "rejitter_vs_sah_ci_upper_seed1337": 0.99762,
+        "rejitter_vs_constant_seed1337": 0.99514,
+        "rejitter_vs_constant_ci_upper_seed1337": 0.99984,
+        "label_grid_vs_sah_seed1337": 0.99536,
+        "rejitter_vs_sah_seed7": 0.99823,
+        "rejitter_vs_sah_ci_upper_seed7": 0.99883,
+        "rejitter_vs_constant_seed7": 0.99869,
+        "rejitter_vs_constant_ci_upper_seed7": 0.99988,
+        "label_grid_vs_sah_seed7": 0.99872,
+        "rejitter_vs_sah_seed42": 1.00143,
+        "rejitter_vs_sah_ci_upper_seed42": 1.00547,
+        "rejitter_vs_constant_seed42": 1.00189,
+        "rejitter_vs_constant_ci_upper_seed42": 1.00405,
+        "label_grid_vs_sah_seed42": 1.00191
+      },
+      "code_sha256": "977060c159fa91cb2ea260e2dd68c0e7fcdc0a1e414e8d88765d947d233b896f",
+      "finished_utc": "2026-11-07T22:20:27+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -2,14 +2,14 @@
 
 The model's cheapest predicted entrant per view, charged the sidecar's composite. No build, no budget, no time. Decides nothing.
 
-global best: `uniform-grid`  
-view-dependence index: 0.4962
+global best: `tinybvh`  
+view-dependence index: 0.3955
 
 | split | seed | model / global best | model / SAH | oracle / global best | oracle / SAH |
 |---|---:|---:|---:|---:|---:|
-| interleaved | 1337 | 0.95954 | 0.91210 | 0.95648 | 0.90919 |
-| interleaved | 7 | 0.95856 | 0.91117 | 0.95648 | 0.90919 |
-| interleaved | 42 | 0.95928 | 0.91185 | 0.95648 | 0.90919 |
-| cap_holdout | 1337 | 0.91522 | 0.99558 | 0.90736 | 0.98704 |
-| cap_holdout | 7 | 0.91572 | 0.99613 | 0.90736 | 0.98704 |
-| cap_holdout | 42 | 0.91702 | 0.99754 | 0.90736 | 0.98704 |
+| interleaved | 1337 | 0.94445 | 0.88919 | 0.94294 | 0.88776 |
+| interleaved | 7 | 0.94446 | 0.88920 | 0.94294 | 0.88776 |
+| interleaved | 42 | 0.94524 | 0.88993 | 0.94294 | 0.88776 |
+| cap_holdout | 1337 | 1.00044 | 0.93464 | 0.99997 | 0.93420 |
+| cap_holdout | 7 | 1.00012 | 0.93434 | 0.99997 | 0.93420 |
+| cap_holdout | 42 | 1.00004 | 0.93427 | 0.99997 | 0.93420 |

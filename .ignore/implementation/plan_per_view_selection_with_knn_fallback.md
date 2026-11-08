@@ -100,3 +100,12 @@ def decide(pose, selector, knn_index, thresholds) -> Choice: ...
 - `knn-cg-run-and-validate` should freeze idea 29's gate first, because the owner ranked this idea as dependent on a calibrated signal.
 
 Heavy runs stay deferred under the owner's build-only rule: `per-view-selection-with-knn-fallback-run` in the backlog holds them.
+
+## Re-run 2026-11-07 (passing-ideas review)
+
+Re-run in full (`run_all.bat --force`) after the shared fixes S1-S3 of `.ignore/review/passing_ideas_2026-11-07.md` (exporter near-first hints, the nosp-oracle row status, and global best never nosp-oracle). Gate, thresholds and view counts unchanged. Log: `.ignore/review/reruns_2026-11-07/40_per_view_selection_with_knn_fallback.log`; old verdict: `.ignore/review/old_verdicts_2026-11-07/40_per_view_selection_with_knn_fallback.verdict.json`.
+
+| | verdict | detail |
+|---|---|---|
+| old | FAIL 0/6 | |
+| new | FAIL 0/6 | |

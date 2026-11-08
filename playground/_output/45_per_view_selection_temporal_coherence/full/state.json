@@ -1,5 +1,5 @@
 {
-  "fingerprint": "958e7bbe417213f0",
+  "fingerprint": "973f8cdd742b5033",
   "stages": {
     "paths": {
       "outputs": {
@@ -156,14 +156,14 @@
           20031
         ]
       },
-      "seconds": 0.7,
+      "seconds": 0.9,
       "metrics": {
         "heldout_frames_great_circle": 21232,
         "heldout_frames_front_arc": 21232,
         "heldout_frames_revisit": 42450
       },
       "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
-      "finished_utc": "2026-11-05T15:44:10+00:00",
+      "finished_utc": "2026-11-07T21:04:09+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_swap_scheduler.exe",
@@ -181,7 +181,7 @@
         "orbit_poses": 6000
       },
       "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
-      "finished_utc": "2026-11-05T15:44:10+00:00",
+      "finished_utc": "2026-11-07T21:04:09+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
@@ -194,17 +194,17 @@
       "outputs": {
         "orbit_sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\03_orbit_select\\structures.nospstruct"
       },
-      "seconds": 94.4,
+      "seconds": 114.6,
       "metrics": {
-        "orbit_view_dependence_index": 0.4962,
-        "orbit_oracle_gain_pct": 4.369
+        "orbit_view_dependence_index": 0.3955,
+        "orbit_oracle_gain_pct": 5.693
       },
       "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
-      "finished_utc": "2026-11-05T15:45:44+00:00",
+      "finished_utc": "2026-11-07T21:06:04+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
+          "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
           "stage": "orbit_select"
         }
       ]
@@ -217,10 +217,10 @@
           "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\04_train\\seed42\\selector.onnx"
         }
       },
-      "seconds": 27.7,
+      "seconds": 52.9,
       "metrics": {},
       "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
-      "finished_utc": "2026-11-05T15:46:12+00:00",
+      "finished_utc": "2026-11-07T21:06:57+00:00",
       "binaries": []
     },
     "path_select": {
@@ -238,14 +238,14 @@
           }
         }
       },
-      "seconds": 1197.7,
+      "seconds": 1515.2,
       "metrics": {},
       "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
-      "finished_utc": "2026-11-05T16:06:09+00:00",
+      "finished_utc": "2026-11-07T21:32:12+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
+          "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
           "stage": "path_select"
         }
       ]
@@ -257,7 +257,7 @@
       "seconds": 0.2,
       "metrics": {},
       "code_sha256": "a7686ac2a1e15e3e94b8cd444087843654042b89c29009ce627cac08787c0264",
-      "finished_utc": "2026-11-05T16:06:10+00:00",
+      "finished_utc": "2026-11-07T21:32:12+00:00",
       "binaries": []
     }
   }

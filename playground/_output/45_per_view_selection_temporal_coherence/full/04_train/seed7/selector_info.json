@@ -4,8 +4,8 @@
   "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\45_per_view_selection_temporal_coherence\\full\\04_train\\seed7\\selector.onnx",
   "train_views": 6000,
   "epochs": 60,
-  "first_train_loss": 0.8249484833081563,
-  "final_train_loss": 0.23980689642826716,
+  "first_train_loss": 0.6377790143887202,
+  "final_train_loss": 0.2756916026274363,
   "entrants": [
     "flatbvh-sah",
     "uniform-grid",

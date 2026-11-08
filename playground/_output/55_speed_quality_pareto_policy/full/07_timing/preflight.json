@@ -23,48 +23,54 @@
     ],
     "battery_status": 2,
     "power_plan": "Performance",
-    "cpu_perf_pct": 115.4,
+    "cpu_perf_pct": 120.2,
     "cpu_temp_c": null,
     "nvidia": {
       "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
       "pstate": "P0",
-      "temp_c": "56",
+      "temp_c": "60",
       "clock_mhz": "1245 MHz",
       "clock_max_mhz": "2100 MHz",
       "event_reasons": "0x0000000000000001",
       "slowdown": []
     },
     "load": {
-      "utc": "2026-11-05T13:58:48Z",
-      "foreign_pct": 0.5,
+      "utc": "2026-11-07T22:05:11Z",
+      "foreign_pct": 2.5,
       "top": [
         {
-          "name": "AMDRSServ",
-          "pid": 7312,
-          "core_pct": 3.9,
-          "cmd": null
+          "name": "claude",
+          "pid": 19184,
+          "core_pct": 13.1,
+          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+        },
+        {
+          "name": "chrome",
+          "pid": 38688,
+          "core_pct": 12.3,
+          "cmd": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=gpu-process --gpu-recent-crash-count=0 --headless=new --noerrdialogs --user-data-dir=\"C:\\Users\\Gi"
         },
         {
           "name": "Antigravity IDE",
-          "pid": 24612,
-          "core_pct": 3.1,
+          "pid": 19816,
+          "core_pct": 6.9,
           "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --"
         },
         {
-          "name": "OVRServer_x64",
-          "pid": 16712,
-          "core_pct": 0.8,
-          "cmd": "1d4 218"
+          "name": "chrome",
+          "pid": 21264,
+          "core_pct": 3.9,
+          "cmd": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --headless=new --remote-debugging-port=9333 --user-data-dir=C:\\Users\\Gica\\AppData\\Local\\Temp\\claude\\c--U"
         },
         {
-          "name": "claude",
-          "pid": 8152,
-          "core_pct": 0.8,
-          "cmd": "c:\\Users\\Gica\\.antigravity-ide\\extensions\\anthropic.claude-code-2.1.311\\resources\\native-binary\\claude.exe --output-format stream-json --verbose --input-format "
+          "name": "Antigravity IDE",
+          "pid": 23896,
+          "core_pct": 1.5,
+          "cmd": "\"C:\\Users\\Gica\\AppData\\Local\\Programs\\Antigravity IDE\\Antigravity IDE.exe\" --type=renderer --user-data-dir=\"C:\\Users\\Gica\\AppData\\Roaming\\Antigravity IDE\" --sta"
         }
       ]
     },
-    "collected_utc": "2026-11-05T13:58:48+00:00"
+    "collected_utc": "2026-11-07T22:05:11+00:00"
   },
   "checks": [
     [
@@ -85,12 +91,12 @@
     [
       "P4 load",
       "PASS",
-      "foreign CPU load 0.5 % (limit 8 %, provisional); top: AMDRSServ 3.9 % of a core, Antigravity IDE 3.1 % of a core, OVRServer_x64 0.8 % of a core"
+      "foreign CPU load 2.5 % (limit 8 %, provisional); top: claude 13.1 % of a core, chrome 12.3 % of a core, Antigravity IDE 6.9 % of a core"
     ],
     [
       "P6 thermal",
       "PASS",
-      "NVIDIA P0 56 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 115.4 % of base, CPU temperature unreadable (needs admin)"
+      "NVIDIA P0 60 C 1245 MHz of 2100 MHz, reasons 0x0000000000000001; CPU performance 120.2 % of base, CPU temperature unreadable (needs admin)"
     ]
   ]
 }

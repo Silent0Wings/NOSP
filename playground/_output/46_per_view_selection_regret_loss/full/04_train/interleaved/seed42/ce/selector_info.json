@@ -4,8 +4,8 @@
   "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\interleaved\\seed42\\ce\\selector.onnx",
   "train_views": 4800,
   "epochs": 60,
-  "first_train_loss": 0.9000647773345312,
-  "final_train_loss": 0.25092372089624404,
+  "first_train_loss": 0.6831349351008733,
+  "final_train_loss": 0.28799727037549017,
   "entrants": [
     "flatbvh-sah",
     "uniform-grid",

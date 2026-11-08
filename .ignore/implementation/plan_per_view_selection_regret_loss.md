@@ -99,3 +99,12 @@ def evaluate(selector, poses, sidecar) -> dict: ...  # the model's choice -> mea
 - Takes over the open sub-task `structure-class-model`.
 
 Heavy runs stay deferred under the owner's build-only rule: `per-view-selection-regret-loss-run` in the backlog holds them.
+
+## Re-run 2026-11-07 (passing-ideas review)
+
+Re-run in full (`run_all.bat --force`) after the shared fixes S1-S3 of `.ignore/review/passing_ideas_2026-11-07.md` (exporter near-first hints, the nosp-oracle row status, and global best never nosp-oracle). Gate, thresholds and view counts unchanged. Log: `.ignore/review/reruns_2026-11-07/46_per_view_selection_regret_loss.log`; old verdict: `.ignore/review/old_verdicts_2026-11-07/46_per_view_selection_regret_loss.verdict.json`.
+
+| | verdict | detail |
+|---|---|---|
+| old | FAIL 0/6 | |
+| new | FAIL 0/6 | |

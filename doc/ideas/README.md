@@ -4,18 +4,18 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 58 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 64 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
 | PASS | 7 |
-| FAIL | 49 |
+| FAIL | 50 |
 | INCOMPLETE | 1 |
-| NOT RUN | 1 |
+| NOT RUN | 6 |
 
-**0 of the 57 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 58 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -38,7 +38,8 @@ Which plane should split the root for a given view, and does a richer family of 
 | 06 | [multi_level_mixed_family_labels](../../playground/06_multi_level_mixed_family_labels/README.md) | Depth 1-3 label trees where each node picks across all 5 families. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/06_multi_level_mixed_family_labels/) | [plan](../../.ignore/implementation/plan_multi_level_mixed_family_labels.md) |
 | 07 | [asymmetric_split_depth](../../playground/07_asymmetric_split_depth/README.md) | Measure whether near and far sides should be refined to different depths. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/07_asymmetric_split_depth/) | [plan](../../.ignore/implementation/plan_asymmetric_split_depth_experiment.md) |
 | 56 | [classifier_vs_sah](../../playground/56_classifier_vs_sah/README.md) | Test idea 51's plain classifier directly against SAH on unseen directions. | **PASS** (3/3 units) | REVIEW | [folder](../../playground/56_classifier_vs_sah/) | [plan](../../.ignore/implementation/plan_classifier_vs_sah.md) |
-| 58 | [classifier_wall_clock](../../playground/58_classifier_wall_clock/README.md) | Time idea 56's classifier trees, SAH and the best constant tree in wall-clock traversal, not the proxy. | Not run | not checked | [folder](../../playground/58_classifier_wall_clock/) | [plan](../../.ignore/implementation/plan_classifier_wall_clock.md) |
+| 58 | [classifier_wall_clock](../../playground/58_classifier_wall_clock/README.md) | Time idea 56's classifier trees, SAH and the best constant tree in wall-clock traversal, not the proxy. | **FAIL** (0/3 units) | not checked | [folder](../../playground/58_classifier_wall_clock/) | [plan](../../.ignore/implementation/plan_classifier_wall_clock.md) |
+| 62 | [classifier_rejittered_rays](../../playground/62_classifier_rejittered_rays/README.md) | Idea 56's classifier picks, counted on ray grids that no label was computed on. | Not run | not checked | [folder](../../playground/62_classifier_rejittered_rays/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 
 ## View-conditioned predictors
 
@@ -61,6 +62,9 @@ Models that map a camera pose to partition parameters, from depth budgets to who
 | 49 | [mesh_embedding_conditioning](../../playground/49_mesh_embedding_conditioning/README.md) | Add a mesh descriptor to the recursive model, under leave-one-mesh-out. | **FAIL** (0/5 units) | REVIEW | [folder](../../playground/49_mesh_embedding_conditioning/) | [plan](../../.ignore/implementation/plan_mesh_embedding_conditioning.md) |
 | 50 | [leave_one_mesh_out_protocol](../../playground/50_leave_one_mesh_out_protocol/README.md) | A reusable leave-one-mesh-out harness, first applied to idea 09 unchanged. | **FAIL** (3/15 units) | REVIEW | [folder](../../playground/50_leave_one_mesh_out_protocol/) | [plan](../../.ignore/implementation/plan_leave_one_mesh_out_protocol.md) |
 | 54 | [uncertainty_ensemble_vote](../../playground/54_uncertainty_ensemble_vote/README.md) | Small node-level ensembles vote on each split; disagreement calls an exact sweep. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/54_uncertainty_ensemble_vote/) | [plan](../../.ignore/implementation/plan_uncertainty_ensemble_vote.md) |
+| 59 | [recursive_node_wise_confirm](../../playground/59_recursive_node_wise_confirm/README.md) | Idea 09 re-run with 1024 views and 256 held out, the same gate. | Not run | not checked | [folder](../../playground/59_recursive_node_wise_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 60 | [rollback_vs_sah](../../playground/60_rollback_vs_sah/README.md) | Idea 43's learned rollback, gated against SAH instead of its own no-rollback tree. | Not run | not checked | [folder](../../playground/60_rollback_vs_sah/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 61 | [hybrid_root_confirm](../../playground/61_hybrid_root_confirm/README.md) | Idea 47 re-run with 256 held-out views and a 120-epoch control, the same gate. | Not run | not checked | [folder](../../playground/61_hybrid_root_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 
 ## Model 1 on the high-depth-complexity mesh
 
@@ -75,6 +79,8 @@ Idea 01's model moved to the mesh with the most measured per-view root-split hea
 | 22 | [axis_split_model1_hdc_4bands_8seeds](../../playground/22_axis_split_model1_hdc_4bands_8seeds/README.md) | Idea 20's 4 bands re-run on 8 seeds. | **FAIL** (5/8 units) | REVIEW | [folder](../../playground/22_axis_split_model1_hdc_4bands_8seeds/) | [plan](../../.ignore/implementation/plan_model1_generalizer.md) |
 | 23 | [axis_split_model1_hdc_3bands_confirm](../../playground/23_axis_split_model1_hdc_3bands_confirm/README.md) | Confirmation of idea 21 on 8 fresh seeds. | **PASS** (8/8 units) | REVIEW | [folder](../../playground/23_axis_split_model1_hdc_3bands_confirm/) | [plan](../../.ignore/implementation/plan_model1_generalizer.md) |
 | 24 | [axis_split_model1_hdc_3bands_ensemble](../../playground/24_axis_split_model1_hdc_3bands_ensemble/README.md) | Seed ensembles of the 3-band model, to average out initialization variance. | **PASS** (4/4 units) | REVIEW | [folder](../../playground/24_axis_split_model1_hdc_3bands_ensemble/) | [plan](../../.ignore/implementation/plan_model1_generalizer.md) |
+| 63 | [hdc_3bands_fresh_seeds](../../playground/63_hdc_3bands_fresh_seeds/README.md) | Idea 23 re-run on 8 more fresh seeds, the same gate. | Not run | not checked | [folder](../../playground/63_hdc_3bands_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 64 | [hdc_ensemble_fresh_seeds](../../playground/64_hdc_ensemble_fresh_seeds/README.md) | Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate. | Not run | not checked | [folder](../../playground/64_hdc_ensemble_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 
 ## Partitioner gradient and structure selection
 

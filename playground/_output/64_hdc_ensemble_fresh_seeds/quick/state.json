@@ -1,0 +1,465 @@
+{
+  "fingerprint": "668edf2752d63ad5",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:12:51+00:00",
+      "binaries": [
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v40_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "cached",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\02_audit\\headroom_audit.md",
+        "learnable": true
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "audit_oracle_gain_vs_const_pct": 3.6866
+      },
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:12:51+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_headroom_audit.exe",
+          "sha256": "de2722ad011f48e49fa76fc06164d79aa76704a16cd49ed3dcc93bbb31e49e52",
+          "stage": "audit"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "run_dirs": {
+          "interleaved": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261108-001254",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261108-001255",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261108-001255_2",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261108-001255_3"
+          ],
+          "cap_holdout": [
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261108-001258",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261108-001259",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261108-001259_2",
+            "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261108-001259_3"
+          ]
+        }
+      },
+      "seconds": 8.3,
+      "metrics": {},
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:12:59+00:00",
+      "binaries": []
+    },
+    "export": {
+      "outputs": {
+        "ensemble_predictions": {
+          "E1": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\04_export\\E1"
+        }
+      },
+      "seconds": 2.4,
+      "metrics": {},
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:13:02+00:00",
+      "binaries": []
+    },
+    "provenance": {
+      "outputs": {
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\04_export\\E1\\m2_predictions_interleaved.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261108-001254\\checkpoints\\best.npz;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261108-001255\\checkpoints\\best.npz;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261108-001255_2\\checkpoints\\best.npz;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\interleaved\\model1_generalizer_20261108-001255_3\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "9e32451ba8b6f79795102a61681d970bd7df6e2314b09c290dbb996806944e71",
+            "member_sha256": [
+              "6495156f523fa32debce5158209a49a9c508eb105ee7aaae9f0000420a1ea077",
+              "7d307cbf80fb48eecadbcff7d4fe1159b683b7df64fda8515cde7ad60f2cfa04",
+              "1ba8eeb5486252c749ff2cad2278f88459bf2d1b3ea5d0ff167be744828296d8",
+              "921e3ccff3c0fd4398c0c6183fe1a0930e60d993d85bbafa00556ebe164b2b17"
+            ],
+            "member_seeds": [
+              2001,
+              2002,
+              2003,
+              2004
+            ],
+            "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+            "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\04_export\\E1\\m2_predictions_cap_holdout.csv",
+            "onnx": "",
+            "checkpoint": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261108-001258\\checkpoints\\best.npz;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261108-001259\\checkpoints\\best.npz;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261108-001259_2\\checkpoints\\best.npz;C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\03_train\\cap_holdout\\model1_cost_aware_20261108-001259_3\\checkpoints\\best.npz",
+            "mode": "root",
+            "rows": null,
+            "model_sha256": "391d541b3898d2f056fee900ae226e1ae258b13afa00685bffab986765c1e71c",
+            "member_sha256": [
+              "df9191364529c49fce54669e6c73791d28effdd39e6216f050244f14161c7115",
+              "ccdbe928397fa4ad9a79c9d5cb1d9a3daf1a6858cce318115635530fcaecbe18",
+              "0553d8db734328ac217e6fc7130df2bb392f64b6afbdab39c42ee7de19269b9f",
+              "faf27cc0c98698f113e721db884f1d401273f20cb3163b6e4969a553e58db454"
+            ],
+            "member_seeds": [
+              2001,
+              2002,
+              2003,
+              2004
+            ],
+            "train_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d",
+            "eval_dataset_sha256": "5b7960966ec3c3136bec78d04c87f326ad88cbfc8b07f9f05950770d8cd4ce1d"
+          }
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:13:02+00:00",
+      "binaries": []
+    },
+    "eval": {
+      "outputs": {
+        "ensemble_eval_results": [
+          {
+            "eta_pooled": -0.5687,
+            "cost_ratio": 1.01922,
+            "eta_a": -0.5687,
+            "eta_b": -0.2407,
+            "median_b": -0.2407,
+            "p10_b": -1.9,
+            "model": 1.01922,
+            "const": 0.99524,
+            "oracle": 0.9546,
+            "oracle_pooled": 0.9662,
+            "const_pooled": 1.00214,
+            "eta_pooled_const": -0.0633,
+            "mean_eta": -0.7528,
+            "headroom_n": 24.0,
+            "headroom_median": 4.3842,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 5.0,
+            "below_1pct_frac": 0.20833333333333334,
+            "ensemble": "E1",
+            "seeds": [
+              2001,
+              2002,
+              2003,
+              2004
+            ],
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.7583,
+            "cost_ratio": 1.0194,
+            "eta_a": -0.7583,
+            "eta_b": -0.2388,
+            "median_b": -0.2388,
+            "p10_b": -1.1915,
+            "model": 1.0194,
+            "const": 0.99557,
+            "oracle": 0.96695,
+            "oracle_pooled": 0.97442,
+            "const_pooled": 0.98936,
+            "eta_pooled_const": 0.416,
+            "mean_eta": -0.5996,
+            "headroom_n": 30.0,
+            "headroom_median": 3.1477,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 7.0,
+            "below_1pct_frac": 0.23333333333333334,
+            "ensemble": "E1",
+            "seeds": [
+              2001,
+              2002,
+              2003,
+              2004
+            ],
+            "split": "cap_holdout",
+            "passed": false
+          }
+        ]
+      },
+      "seconds": 0.1,
+      "metrics": {},
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:13:02+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_eval.exe",
+          "sha256": "47a451f8ad40bb7921728a5fb5d79c166c2916f304042caa8207a49b5c2a4152",
+          "stage": "eval"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 1,
+          "report": "gate_summary.md",
+          "detail": "only 1/8 ensemble rows measured; an incomplete gate cannot pass; E1: interleaved pass 0, cap eta -0.7583"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "interleaved_eta_pooled_E1": -0.5687,
+        "cap_holdout_eta_pooled_E1": -0.7583
+      },
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:13:02+00:00",
+      "binaries": []
+    },
+    "member_export": {
+      "outputs": {
+        "predictions": {
+          "2001": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\08_member_export\\seed2001",
+          "2002": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\08_member_export\\seed2002",
+          "2003": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\08_member_export\\seed2003",
+          "2004": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\quick\\08_member_export\\seed2004"
+        }
+      },
+      "seconds": 8.6,
+      "metrics": {},
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:13:11+00:00",
+      "binaries": []
+    },
+    "member_eval": {
+      "outputs": {
+        "eval_results": [
+          {
+            "eta_pooled": 0.0176,
+            "cost_ratio": 0.9994,
+            "eta_a": 0.0176,
+            "eta_b": 0.1459,
+            "median_b": 0.1459,
+            "p10_b": -0.6479,
+            "model": 0.9994,
+            "const": 0.99524,
+            "oracle": 0.9546,
+            "oracle_pooled": 0.9662,
+            "const_pooled": 1.00214,
+            "eta_pooled_const": -0.0633,
+            "mean_eta": 0.1558,
+            "headroom_n": 24.0,
+            "headroom_median": 4.3842,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 5.0,
+            "below_1pct_frac": 0.20833333333333334,
+            "seed": 2001,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.8555,
+            "cost_ratio": 1.02189,
+            "eta_a": -0.8555,
+            "eta_b": -0.3287,
+            "median_b": -0.3287,
+            "p10_b": -3.0913,
+            "model": 1.02189,
+            "const": 0.99557,
+            "oracle": 0.96695,
+            "oracle_pooled": 0.97442,
+            "const_pooled": 0.98936,
+            "eta_pooled_const": 0.416,
+            "mean_eta": -0.7953,
+            "headroom_n": 30.0,
+            "headroom_median": 3.1477,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 7.0,
+            "below_1pct_frac": 0.23333333333333334,
+            "seed": 2001,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.3925,
+            "cost_ratio": 1.01327,
+            "eta_a": -0.3925,
+            "eta_b": -0.0364,
+            "median_b": -0.0364,
+            "p10_b": -1.3,
+            "model": 1.01327,
+            "const": 0.99524,
+            "oracle": 0.9546,
+            "oracle_pooled": 0.9662,
+            "const_pooled": 1.00214,
+            "eta_pooled_const": -0.0633,
+            "mean_eta": -0.2135,
+            "headroom_n": 24.0,
+            "headroom_median": 4.3842,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 5.0,
+            "below_1pct_frac": 0.20833333333333334,
+            "seed": 2002,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.5671,
+            "cost_ratio": 1.01451,
+            "eta_a": -0.5671,
+            "eta_b": -0.1081,
+            "median_b": -0.1081,
+            "p10_b": -1.1857,
+            "model": 1.01451,
+            "const": 0.99557,
+            "oracle": 0.96695,
+            "oracle_pooled": 0.97442,
+            "const_pooled": 0.98936,
+            "eta_pooled_const": 0.416,
+            "mean_eta": -0.4113,
+            "headroom_n": 30.0,
+            "headroom_median": 3.1477,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 7.0,
+            "below_1pct_frac": 0.23333333333333334,
+            "seed": 2002,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.4617,
+            "cost_ratio": 1.01561,
+            "eta_a": -0.4617,
+            "eta_b": 0.06,
+            "median_b": 0.06,
+            "p10_b": -1.3514,
+            "model": 1.01561,
+            "const": 0.99524,
+            "oracle": 0.9546,
+            "oracle_pooled": 0.9662,
+            "const_pooled": 1.00214,
+            "eta_pooled_const": -0.0633,
+            "mean_eta": -0.3308,
+            "headroom_n": 24.0,
+            "headroom_median": 4.3842,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 5.0,
+            "below_1pct_frac": 0.20833333333333334,
+            "seed": 2003,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_pooled": -1.207,
+            "cost_ratio": 1.03088,
+            "eta_a": -1.207,
+            "eta_b": -0.5451,
+            "median_b": -0.5451,
+            "p10_b": -1.9888,
+            "model": 1.03088,
+            "const": 0.99557,
+            "oracle": 0.96695,
+            "oracle_pooled": 0.97442,
+            "const_pooled": 0.98936,
+            "eta_pooled_const": 0.416,
+            "mean_eta": -1.0329,
+            "headroom_n": 30.0,
+            "headroom_median": 3.1477,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 7.0,
+            "below_1pct_frac": 0.23333333333333334,
+            "seed": 2003,
+            "split": "cap_holdout",
+            "passed": false
+          },
+          {
+            "eta_pooled": -0.809,
+            "cost_ratio": 1.02735,
+            "eta_a": -0.809,
+            "eta_b": -0.5087,
+            "median_b": -0.5087,
+            "p10_b": -2.1087,
+            "model": 1.02735,
+            "const": 0.99524,
+            "oracle": 0.9546,
+            "oracle_pooled": 0.9662,
+            "const_pooled": 1.00214,
+            "eta_pooled_const": -0.0633,
+            "mean_eta": -0.7569,
+            "headroom_n": 24.0,
+            "headroom_median": 4.3842,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 5.0,
+            "below_1pct_frac": 0.20833333333333334,
+            "seed": 2004,
+            "split": "interleaved",
+            "passed": false
+          },
+          {
+            "eta_pooled": -1.4385,
+            "cost_ratio": 1.0368,
+            "eta_a": -1.4385,
+            "eta_b": -0.3992,
+            "median_b": -0.3992,
+            "p10_b": -2.0,
+            "model": 1.0368,
+            "const": 0.99557,
+            "oracle": 0.96695,
+            "oracle_pooled": 0.97442,
+            "const_pooled": 0.98936,
+            "eta_pooled_const": 0.416,
+            "mean_eta": -1.2751,
+            "headroom_n": 30.0,
+            "headroom_median": 3.1477,
+            "headroom_p10": 0.0,
+            "below_1pct_count": 7.0,
+            "below_1pct_frac": 0.23333333333333334,
+            "seed": 2004,
+            "split": "cap_holdout",
+            "passed": false
+          }
+        ]
+      },
+      "seconds": 0.2,
+      "metrics": {},
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:13:11+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_eval.exe",
+          "sha256": "47a451f8ad40bb7921728a5fb5d79c166c2916f304042caa8207a49b5c2a4152",
+          "stage": "member_eval"
+        }
+      ]
+    },
+    "member_comparison": {
+      "outputs": {
+        "member_interleaved_passes": 0,
+        "member_cap_passes": 0
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:13:11+00:00",
+      "binaries": []
+    },
+    "knn_baseline": {
+      "outputs": {
+        "knn_baseline_report": null
+      },
+      "seconds": 0.3,
+      "metrics": {},
+      "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+      "finished_utc": "2026-11-08T00:13:11+00:00",
+      "binaries": []
+    }
+  }
+}
