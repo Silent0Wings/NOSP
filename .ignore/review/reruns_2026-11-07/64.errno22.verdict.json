@@ -1,0 +1,119 @@
+{
+  "idea": "64_hdc_ensemble_fresh_seeds",
+  "verdict": "ERROR",
+  "exit_code": 1,
+  "gate": "for every ensemble: (of 4 models) interleaved passes nosp_eval (mean eta >= 0.85) and cap_holdout pooled eta > 0.514",
+  "passed": null,
+  "total": null,
+  "key_metrics": {
+    "audit_oracle_gain_vs_const_pct": 3.3488
+  },
+  "mode": "full",
+  "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+  "report": null,
+  "detail": "command failed with exit 2: C:\\Users\\Gica\\Github_Clones\\NOSP-\\tools\\training\\.venv\\Scripts\\python.exe C:\\Users\\Gica\\Github_Clones\\NOSP-\\tools\\training\\model1_generalizer.py --config C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\64_hdc_ensemble_fresh_seeds\\configs\\model1_cost_aware.yaml --dataset C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds --seeds 2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032 --strategy cap_holdout --out-dir C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\cap_holdout",
+  "finished_utc": "2026-11-08T01:34:18+00:00",
+  "provenance": {
+    "flow_sha256": "b13f5986485566cb9e5e93c08958e85930d2522118fdb2e951c91d8916785faf",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "d9cfb7006325c76b8079fcbda05f5f7a90988225",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/hdc_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "656ca362145a5e1bfef417d978562d8cf785deeb54349b1e1145811dcf8cab68",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "given",
+        "stage": "dataset"
+      },
+      {
+        "path": "build/bin/nosp_headroom_audit.exe",
+        "sha256": "de2722ad011f48e49fa76fc06164d79aa76704a16cd49ed3dcc93bbb31e49e52",
+        "stage": "audit"
+      }
+    ],
+    "stages": [
+      {
+        "name": "dataset",
+        "status": "ran",
+        "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+        "finished_utc": "2026-11-08T00:14:53+00:00"
+      },
+      {
+        "name": "audit",
+        "status": "ran",
+        "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+        "finished_utc": "2026-11-08T00:14:54+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "a6dd59f6ce3040d6550bba409c1a076bf830305002bc13662aea5175f6088017",
+        "finished_utc": "2026-11-08T01:34:05+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "ensemble",
+      "criteria": [
+        {
+          "metric": "interleaved_pass",
+          "op": ">=",
+          "threshold": 1
+        },
+        {
+          "metric": "cap_holdout_eta_pooled",
+          "op": ">",
+          "threshold": 0.514
+        }
+      ],
+      "quantifier_phrase": "for every ensemble:",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 8,
+      "baseline": "single 3-band models (ideas 21 re-run + 23): interleaved 16/16, cap_holdout pooled eta > 0.514 on 15/16",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 32,
+      "notes": "",
+      "describe": "every ensemble: interleaved_pass >= 1 and cap_holdout_eta_pooled > 0.514"
+    },
+    "units": {
+      "views": 1000,
+      "seeds": 32
+    },
+    "predictions": []
+  }
+}

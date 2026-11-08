@@ -4,7 +4,7 @@
 
 **Abstract:** A confirmation of idea 56, built after the 2026-11-07 review of the passing ideas. Idea 56 scored its classifier's trees on the very ray grid its training labels came from, and its 0.2-0.5 % gain over SAH is smaller than the label regret that re-jittering the rays produces. This idea retrains nothing: it re-runs idea 56's graphs, which must reproduce its picks, and counts the classifier, SAH and constant trees on four other jitter seeds of the same views, under idea 56's own three criteria.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** not checked
 
@@ -35,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT 2026-11-07, not run yet.** Results are recorded below and in `.ignore/review/passing_ideas_2026-11-07.md` as the run finishes.
+**Status: run 2026-11-07, PASS 3/3** (confirms idea 56: PASS 3/3 on the label grid). Details below and in `.ignore/review/passing_ideas_2026-11-07.md`.
 
 ## Idea
 
@@ -56,4 +56,4 @@ A confirmation of [`56_classifier_vs_sah`](../56_classifier_vs_sah/README.md), f
 
 ## Results
 
-None yet.
+**Full run 2026-11-07: PASS 3/3** (`playground/_output/62_classifier_rejittered_rays/full/verdict.json`, log `.ignore/review/reruns_2026-11-07/62_classifier_rejittered_rays.full.log`). Every seed passed on jitter seeds 1-4 pooled (972 views). Classifier / SAH: 0.99467 (95 % CI upper 0.99549), 0.99637 (0.99723), 0.99777 (0.99893); classifier / best constant, CI upper: 0.99605, 0.99777, 0.99943 (seeds 1337, 7, 42). On the label grid the same trees give 0.99459, 0.99641, 0.99773. Jitter 0 reproduced idea 56's costs. **Idea 56's proxy PASS holds on fresh rays.** Idea 58 already found that it does not show in wall clock.

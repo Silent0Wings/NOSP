@@ -4,7 +4,7 @@
 
 **Abstract:** A confirmation of idea 23, built after the 2026-11-07 review of the passing ideas. Idea 23 passed 8 of 8 seeds on this machine, but the identical declared run failed 7 of 8 on the other machine, because each seed's cap result swings with floating-point rounding; at the measured per-seed rate, 8 of 8 is about a one-in-three draw. This idea is idea 23's flow with 8 new seeds and nothing else changed.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (6/8 units, full run 2026-11-08).
 
 **Integrity check (2026-11-06):** not checked
 
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT 2026-11-07, not run yet.** Results are recorded below and in `.ignore/review/passing_ideas_2026-11-07.md` as the run finishes.
+**Status: run 2026-11-07, FAIL 6/8** (confirms idea 23: PASS 8/8 (seeds 101-808)). Details below and in `.ignore/review/passing_ideas_2026-11-07.md`.
 
 ## Idea
 
@@ -55,4 +55,4 @@ A confirmation of [`23_axis_split_model1_hdc_3bands_confirm`](../23_axis_split_m
 
 ## Results
 
-None yet.
+**Full run 2026-11-07: FAIL 6/8** (`playground/_output/63_hdc_3bands_fresh_seeds/full/verdict.json`, log `.ignore/review/reruns_2026-11-07/63_hdc_3bands_fresh_seeds.full.log`). 6 of 8 fresh seeds passed. Seed 1303 failed the interleaved nosp_eval check (its cap eta 0.5553 would pass), and seed 1606 had cap pooled eta −0.3652. The other six had cap eta 0.5454-0.7757. **Idea 23's PASS does not reproduce on fresh seeds**, as the other machine's 7/8 on 2026-10-18 already suggested.

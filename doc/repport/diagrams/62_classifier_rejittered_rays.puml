@@ -40,7 +40,7 @@ package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
     rectangle "2. inference: picks reproduced" as S2 #FFFFFF
     rectangle "3. score: trees counted on jitter 0-4" as S3 #FFFFFF
     rectangle "4. summary: jitter 1-4 pooled, bootstrap CI" as S4 #FFFFFF
-    rectangle "<b>Verdict: not run yet</b>" as Verdict #E2E8F0
+    rectangle "<b>Verdict: PASS</b>\n3 of 3 seeds pass (exit 0)" as Verdict #FEF08A
     In -down-> S1
     S1 -down-> S2
     S2 -down-> S3

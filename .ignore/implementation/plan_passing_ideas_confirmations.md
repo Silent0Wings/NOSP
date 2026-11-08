@@ -1,6 +1,6 @@
 # Plan: confirmation ideas from the passing-ideas review (59-64)
 
-**Plan Status:** Built 2026-11-07. Full runs are recorded in section 4 as they finish.
+**Plan Status:** Done 2026-11-08. All six ran in full: 59, 61 and 62 PASS; 60, 63 and 64 FAIL (section 4).
 
 **Source:** the owner's goal of 2026-11-07 and round 7 (`.ignore/owner_decisions.md`), and the review `.ignore/review/passing_ideas_2026-11-07.md`. Backlog: `passing-ideas-review` in `.ignore/todo/todo.md`.
 
@@ -33,4 +33,14 @@ The review found gate-design flaws in five of the seven passing ideas. Round 7 i
 
 ## 4. Execution log
 
-(Filled in as runs finish: verdict, units, key numbers, verdict.json path.)
+Each idea first ran `--quick` (wiring only: all ended exit 4, never a result), then in full, one at a time (logs `.ignore/review/reruns_2026-11-07/<idea>.{quick,full}.log`).
+
+| idea | confirms | original verdict | confirmation verdict | key numbers | verdict.json |
+|---|---|---|---|---|---|
+| 59 | 09 | PASS 3/3 (60 views) | **PASS 3/3** | model / heuristic 0.93939, 0.93248, 0.93856 at 256 held-out views | `playground/_output/59_recursive_node_wise_confirm/full/verdict.json` |
+| 60 | 43 | PASS 3/3 (vs no-rollback) | **FAIL 0/3** | learned / SAH 1.00000, 0.99969, 0.99986 (gate ≤ 0.99); SAH / no-rollback 0.97502, 0.97692, 0.97339 | `playground/_output/60_rollback_vs_sah/full/verdict.json` |
+| 61 | 47 | PASS 3/3 | **PASS 3/3** | H1 / H0 0.98987, 0.99177, 0.99081; H1 / heuristic 0.98103, 0.98193, 0.98197 | `playground/_output/61_hybrid_root_confirm/full/verdict.json` |
+| 62 | 56 | PASS 3/3 (label grid) | **PASS 3/3** | re-jittered clf / SAH 0.99467, 0.99637, 0.99777 (CI upper 0.99549, 0.99723, 0.99893); clf / constant CI upper 0.99605, 0.99777, 0.99943 | `playground/_output/62_classifier_rejittered_rays/full/verdict.json` |
+| 63 | 23 | PASS 8/8 | **FAIL 6/8** | seed 1303: interleaved nosp_eval fails; seed 1606: cap eta −0.3652 | `playground/_output/63_hdc_3bands_fresh_seeds/full/verdict.json` |
+| 64 | 24 | PASS 4/4 | **FAIL 7/8** | E7 cap eta 0.3959 (gate > 0.514). The first full run was ERROR (transient `[Errno 22]` writing `best.npz`); the second run resumed at train and finished. | `playground/_output/64_hdc_ensemble_fresh_seeds/full/verdict.json` |
+
