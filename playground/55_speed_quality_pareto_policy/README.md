@@ -4,9 +4,9 @@
 
 **Abstract:** Measures build time and traversal cost for each structure and keeps, per view, the structures that are not beaten on both. A runtime budget then picks one from that set. The build cost is amortized over how many frames a structure stays in use, since a structure built once costs far less per frame. The gate still reaches one decision: at each declared budget, the policy must beat the best single structure that fits it.
 
-**Current status:** **INCOMPLETE** (full run 2026-11-07).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-08).
 
-**Integrity check (2026-11-08):** OK
+**Integrity check (2026-11-08):** REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
@@ -35,7 +35,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 **Status: BUILT, no full run yet (2026-11-04).** Flow, `spp_build_timer` and tests exist. Nothing below is a result. The gate is proposed and awaits owner confirmation.
 
-**Outcome (2026-11-08, passing-ideas review):** old verdict FAIL 0/3; no new verdict. The re-run is BLOCKED: `verdict.json` is INCOMPLETE (timing INVALID), and the last attempt's flow exited at the timing stage without writing anything. Finish it with `playground\55_speed_quality_pareto_policy\run_all.bat` on a quiet machine; it resumes at the timing. Details: `.ignore/review/passing_ideas_2026-11-07.md`.
+**Outcome (2026-11-08, passing-ideas review):** old verdict FAIL 0/3 -> new verdict **FAIL 0/3**, on a valid timing. The policy / best single structure ratio was 1.00045 at each of the 3 budgets, and the gate needs <= 0.985. Details: `.ignore/review/passing_ideas_2026-11-07.md`.
 
 ## Idea
 

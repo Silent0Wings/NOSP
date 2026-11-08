@@ -11,8 +11,8 @@ This index covers all 64 ideas. Project overview: [root README](../../README.md)
 | Status | Ideas |
 |---|---|
 | PASS | 10 |
-| FAIL | 52 |
-| INCOMPLETE | 2 |
+| FAIL | 53 |
+| INCOMPLETE | 1 |
 
 **0 of the 64 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
@@ -100,7 +100,7 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 46 | [per_view_selection_regret_loss](../../playground/46_per_view_selection_regret_loss/README.md) | Build the per-view selector and train it on cost regret, not on accuracy. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/46_per_view_selection_regret_loss/) | [plan](../../.ignore/implementation/plan_per_view_selection_regret_loss.md) |
 | 51 | [cost_model_distillation](../../playground/51_cost_model_distillation/README.md) | A small network that predicts measured cost, used only to rank candidates. | **FAIL** (2/6 units) | REVIEW | [folder](../../playground/51_cost_model_distillation/) | [plan](../../.ignore/implementation/plan_cost_model_distillation.md) |
 | 52 | [frustum_cell_node_wise](../../playground/52_frustum_cell_node_wise/README.md) | Let each frustum cell choose its own split depth, if overhead leaves any room. | **FAIL** | REVIEW | [folder](../../playground/52_frustum_cell_node_wise/) | [plan](../../.ignore/implementation/plan_frustum_cell_node_wise.md) |
-| 55 | [speed_quality_pareto_policy](../../playground/55_speed_quality_pareto_policy/README.md) | Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. | **INCOMPLETE** | OK | [folder](../../playground/55_speed_quality_pareto_policy/) | [plan](../../.ignore/implementation/plan_speed_quality_pareto_policy.md) |
+| 55 | [speed_quality_pareto_policy](../../playground/55_speed_quality_pareto_policy/README.md) | Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/55_speed_quality_pareto_policy/) | [plan](../../.ignore/implementation/plan_speed_quality_pareto_policy.md) |
 
 ## kNN and the onion
 
