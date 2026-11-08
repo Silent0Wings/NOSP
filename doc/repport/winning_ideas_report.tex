@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage[margin=2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\graphicspath{{./}}
+
+\title{Winning Ideas Report}
+\author{NOSP- idea review}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------
+\section{Summary}
+
+\subsection*{Key terms}
+\begin{itemize}
+  \item A \textbf{baseline} is the simple method that each idea must beat.
+  \item The \textbf{margin} is how far a result is from its gate. Above zero means the gate was met.
+  \item A \textbf{confirmation} is the same test, made harder, run again on the winners.
+\end{itemize}
+
+\input{figures/idea_reports/winning/tables/summary.tex}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/winning/verdict_counts.pdf}
+  \caption{Ideas per verdict in the winning group.}
+\end{figure}
+
+\subsection*{Caveats}
+\input{figures/idea_reports/winning/tables/caveats.tex}
+
+% ---------------------------------------------------------------
+\section{Baselines}
+
+Each idea is compared with one of these baselines.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{diagrams/baselines_overview.png}
+  \caption{The baseline classes and how they relate.}
+\end{figure}
+
+\input{figures/idea_reports/winning/tables/baselines.tex}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/winning/baseline_matrix.pdf}
+  \caption{Ideas by baseline class. A mark shows where a class applies.}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Overview}
+
+\subsection*{Ideas per family}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/winning/ideas_per_family.pdf}
+  \caption{Winning ideas in each family.}
+\end{figure}
+
+\subsection*{Margins}
+Bars right of the zero line passed their gate.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/winning/margins.pdf}
+  \caption{Worst margin per comparable idea. The zero line is the gate.}
+\end{figure}
+
+\subsection*{Gain against baseline}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/winning/gain_vs_baseline.pdf}
+  \caption{Gain over the baseline, grouped by baseline class.}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Ideas}
+
+Each family has its own part. Each idea shows its mechanism, its results and its seeds.
+
+\input{figures/idea_reports/winning/tables/ideas_body.tex}
+
+% ---------------------------------------------------------------
+\section{Original against confirmation}
+
+Each confirmation repeats the original test on harder conditions. The charts show both runs per seed, on the same scale.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/winning/compare_09.pdf}
+  \caption{Idea 09: original against confirmation, per seed.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/winning/compare_47.pdf}
+  \caption{Idea 47: original against confirmation, per seed.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/idea_reports/winning/compare_56.pdf}
+  \caption{Idea 56: original against confirmation, per seed.}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Conclusions}
+
+\begin{itemize}
+  \item The ideas with a confirmation run held their win under the harder test.
+  \item Idea 14 had no confirmation run, because its gate is coverage only.
+  \item The wins are small and the cost is counted, not timed.
+  \item Only some winners beat the simple baseline, so read each one against its own baseline.
+  \item A gain from an in-sample oracle is not a gain on new data.
+\end{itemize}
+
+\end{document}
