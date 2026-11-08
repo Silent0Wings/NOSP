@@ -1,0 +1,26 @@
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\caption{Root splits and split families} \\
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endfirsthead
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+01 axis split model1 & SAH & nosp\_\allowbreak{}eval\_\allowbreak{}pass $\geq$ 1 & not comparable & -- & FAIL & REVIEW \\
+02 view depth shift & SAH & meanRatio $<$ 1; beatsConstant $\geq$ 1 & not comparable & -- & FAIL & REVIEW \\
+03 camera frame split family & SAH & meanEta $\geq$ 0.85 & not comparable & -- & FAIL & REVIEW \\
+04 free oriented split family & SAH & meanEta $\geq$ 0.85 & not comparable & -- & FAIL & REVIEW \\
+05 pca split family & SAH & meanEta $\geq$ 0.85 & not comparable & -- & FAIL & REVIEW \\
+06 multi level mixed family labels & SAH & meanEta $\geq$ 0.85 & -2.9726 & -3.8226 & FAIL & REVIEW \\
+07 asymmetric split depth & Other & gatePassed $\geq$ 1 & not comparable & -- & FAIL & REVIEW \\
+58 classifier wall clock & SAH & ratio\_\allowbreak{}vs\_\allowbreak{}sah $<$ 1; ratio\_\allowbreak{}vs\_\allowbreak{}sah\_\allowbreak{}ci\_\allowbreak{}upper $<$ 1; ratio\_\allowbreak{}vs\_\allowbreak{}constant\_\allowbreak{}ci\_\allowbreak{}upper $<$ 1 & not comparable & -- & FAIL & REVIEW \\
+\end{longtable}
+}

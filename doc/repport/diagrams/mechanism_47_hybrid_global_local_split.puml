@@ -1,0 +1,63 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+header NOSP Architectural Breakdown // Idea Mechanism
+title Idea 47: Hybrid Global-Local Split (how it works)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • playground/47_hybrid_global_local_split/README.md
+
+top to bottom direction
+
+rectangle "In: the training views\nthe label of every candidate root plane on each view" as In #E0F2FE
+
+rectangle "Choose one fixed root plane\nthe candidate with the lowest total cost over the training views\nno held-out view is read" as Root #FEF08A
+
+rectangle "In: a held-out view\nthe root is already fixed, so it is not decided per frame" as View #E0F2FE
+
+rectangle "Root split is applied\nthe same fixed plane for every view" as Apply #FFFFFF
+
+rectangle "Below the root: node-wise model\nthe idea 09 recipe decides the split at each lower node" as Below #BAE6FD
+
+rectangle "Out: a depth-2 tree\nfixed root plus predicted lower level" as Tree #FFFFFF
+
+rectangle "Cost check on the held-out view's ray grid" as Check #FFFFFF
+
+rectangle "Declared gate, every seed\nagainst the fully node-wise model (H0)\nand against the longest-axis heuristic" as Gate #DCFCE7
+
+In -down-> Root
+Root -down-> View
+View -down-> Apply
+Apply -down-> Below
+Below -down-> Tree
+Tree -down-> Check
+Check -down-> Gate
+
+note right of Gate
+    The gate does not compare against SAH.
+    SAH is traced alongside and reported next to any result.
+end note
+
+@enduml

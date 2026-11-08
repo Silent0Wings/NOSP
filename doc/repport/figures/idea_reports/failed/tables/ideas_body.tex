@@ -1,0 +1,625 @@
+\subsection{Root splits and split families}
+
+\input{figures/idea_reports/failed/tables/family_splits.tex}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth,height=0.38\textheight,keepaspectratio]{figures/idea_reports/failed/family_splits.pdf}
+\end{center}
+
+\subsubsection{01 axis split model1}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/01_axis_split_model1.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_01.tex}
+
+It tested: Predict one axis-aligned root split from the camera pose. It met the gate on 0 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsubsection{02 view depth shift}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/02_view_depth_shift.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_02.tex}
+
+It tested: One camera-facing split plane; the model predicts only its depth. It did not meet its gate. The gate needed every seed x split.
+
+\subsubsection{03 camera frame split family}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/03_camera_frame_split_family.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_03.tex}
+
+It tested: Root planes along the camera's right, up and forward axes. It did not meet its gate. The gate needed every seed x split.
+
+\subsubsection{04 free oriented split family}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/04_free_oriented_split_family.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_04.tex}
+
+It tested: Root planes along 21 icosphere normals. It did not meet its gate. The gate needed every seed x split.
+
+\subsubsection{05 pca split family}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/05_pca_split_family.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_05.tex}
+
+It tested: Root planes along the mesh's principal axes. It did not meet its gate. The gate needed every seed x split.
+
+\subsubsection{06 multi level mixed family labels}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/06_multi_level_mixed_family_labels.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_06.tex}
+
+It tested: Depth 1-3 label trees where each node picks across all 5 families. It met the gate on 0 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsubsection{07 asymmetric split depth}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/07_asymmetric_split_depth.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_07.tex}
+
+It tested: Measure whether near and far sides should be refined to different depths. It met the gate on 0 of 3 meshes. The gate needed at least 1 mesh.
+
+\subsubsection{58 classifier wall clock}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/58_classifier_wall_clock.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_58.tex}
+
+It tested: Time idea 56's classifier trees, SAH and the best constant tree in wall-clock traversal, not the proxy. It met the gate on 0 of 3 seeds. The gate needed every seed.
+
+\subsection{View-conditioned predictors}
+
+\input{figures/idea_reports/failed/tables/family_predictors.tex}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth,height=0.38\textheight,keepaspectratio]{figures/idea_reports/failed/family_predictors.pdf}
+\end{center}
+
+\subsubsection{08 depth and plane predictor}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/08_depth_and_plane_predictor.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_08.tex}
+
+It tested: Model 3: predict a depth budget and the plane at every node. It did not meet its gate. The gate needed every run.
+
+\subsubsection{15 model2 learned lut}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/15_model2_learned_lut.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_15.tex}
+
+It tested: Model 2: memorize a known camera trajectory as a small network. It met the gate on 0 of 1 run. The gate needed every run.
+
+\subsubsection{16 view conditioned parameter predictor}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/16_view_conditioned_parameter_predictor.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_16.tex}
+
+It tested: Predict oriented split parameters, wrapped around a deterministic builder. It met the gate on 0 of 1 run. The gate needed every run.
+
+\subsubsection{17 cross mesh generalization}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/17_cross_mesh_generalization.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_17.tex}
+
+It tested: One model across meshes, conditioned on geometry descriptors. It met the gate on 0 of 1 run. The gate needed every run.
+
+\subsubsection{38 recursive node wise with view selection}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/38_recursive_node_wise_with_view_selection.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_38.tex}
+
+It tested: Pick a split family per view, then run the recursive predictor only inside it. It did not meet its gate. The gate needed every seed.
+
+\subsubsection{39 recursive node wise adaptive depth}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/39_recursive_node_wise_adaptive_depth.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_39.tex}
+
+It tested: Idea 09 plus a learned stop decision at each node, under a node budget. It did not meet its gate. The gate needed every seed.
+
+\subsubsection{41 recursive node wise with memory}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/41_recursive_node_wise_with_memory.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_41.tex}
+
+It tested: Give each node its parent's prediction and a geometric residual as explicit inputs. It did not meet its gate. The gate needed every seed.
+
+\subsubsection{42 recursive node wise beam search}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/42_recursive_node_wise_beam_search.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_42.tex}
+
+It tested: Keep the top-k splits per node and keep the full tree with the lowest measured cost. It met the gate on 0 of 3 seeds. The gate needed every seed.
+
+\subsubsection{43 recursive node wise rollback}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/43_recursive_node_wise_rollback.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_43.tex}
+
+It passed its own run (3 of 3), then failed its confirmation 60: 0 of 3.
+
+\subsubsection{48 failure mining curriculum}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/48_failure_mining_curriculum.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_48.tex}
+
+It tested: Reweight training toward the views the model gets most wrong, without leaking test views. It met the gate on 0 of 3 seeds. The gate needed every seed.
+
+\subsubsection{49 mesh embedding conditioning}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/49_mesh_embedding_conditioning.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_49.tex}
+
+It tested: Add a mesh descriptor to the recursive model, under leave-one-mesh-out. It met the gate on 0 of 5 held-out meshes. The gate needed every held-out mesh.
+
+\subsubsection{50 leave one mesh out protocol}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/50_leave_one_mesh_out_protocol.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_50.tex}
+
+It tested: A reusable leave-one-mesh-out harness, first applied to idea 09 unchanged. It met the gate on 3 of 15 held-out mesh x seed combinations. The gate needed every held-out mesh x seed.
+
+\subsubsection{54 uncertainty ensemble vote}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/54_uncertainty_ensemble_vote.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_54.tex}
+
+It tested: Small node-level ensembles vote on each split; disagreement calls an exact sweep. It met the gate on 0 of 3 ensembles. The gate needed every ensemble.
+
+\subsubsection{60 rollback vs sah}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/60_rollback_vs_sah.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_60.tex}
+
+It tested: Idea 43's learned rollback, gated against SAH instead of its own no-rollback tree. It met the gate on 0 of 3 seeds. The gate needed every seed.
+
+\subsection{Model 1 on the high-depth-complexity mesh}
+
+\input{figures/idea_reports/failed/tables/family_hdc.tex}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth,height=0.38\textheight,keepaspectratio]{figures/idea_reports/failed/family_hdc.pdf}
+\end{center}
+
+\subsubsection{18 axis split model1 hdc}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/18_axis_split_model1_hdc.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_18.tex}
+
+It tested: Idea 01 unchanged, on the high\_\allowbreak{}depth\_\allowbreak{}complexity mesh. It met the gate on 3 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsubsection{19 axis split model1 hdc lowfreq}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/19_axis_split_model1_hdc_lowfreq.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_19.tex}
+
+It tested: Idea 18 with 3 Fourier bands instead of 6. It met the gate on 2 of 3 seeds. The gate needed every seed.
+
+\subsubsection{20 axis split model1 hdc 4bands}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/20_axis_split_model1_hdc_4bands.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_20.tex}
+
+It tested: Idea 18 with 4 Fourier bands, between ideas 18 and 19. It met the gate on 1 of 3 seeds. The gate needed every seed.
+
+\subsubsection{21 axis split model1 hdc 3bands 8seeds}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/21_axis_split_model1_hdc_3bands_8seeds.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_21.tex}
+
+It tested: Idea 19's 3 bands re-run on 8 seeds. It met the gate on 7 of 8 seeds. The gate needed every seed.
+
+\subsubsection{22 axis split model1 hdc 4bands 8seeds}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/22_axis_split_model1_hdc_4bands_8seeds.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_22.tex}
+
+It tested: Idea 20's 4 bands re-run on 8 seeds. It met the gate on 5 of 8 seeds. The gate needed every seed.
+
+\subsubsection{23 axis split model1 hdc 3bands confirm}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/23_axis_split_model1_hdc_3bands_confirm.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_23.tex}
+
+It passed its own run (8 of 8), then failed its confirmation 63: 6 of 8.
+
+\subsubsection{24 axis split model1 hdc 3bands ensemble}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/24_axis_split_model1_hdc_3bands_ensemble.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_24.tex}
+
+It passed its own run (4 of 4), then failed its confirmation 64: 7 of 8.
+
+\subsubsection{63 hdc 3bands fresh seeds}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/63_hdc_3bands_fresh_seeds.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_63.tex}
+
+It tested: Idea 23 re-run on 8 more fresh seeds, the same gate. It met the gate on 6 of 8 seeds. The gate needed every seed.
+
+\subsubsection{64 hdc ensemble fresh seeds}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/64_hdc_ensemble_fresh_seeds.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_64.tex}
+
+It tested: Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate. It met the gate on 7 of 8 ensembles. The gate needed every ensemble.
+
+\subsection{Partitioner gradient and structure selection}
+
+\input{figures/idea_reports/failed/tables/family_gradient.tex}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth,height=0.38\textheight,keepaspectratio]{figures/idea_reports/failed/family_gradient.pdf}
+\end{center}
+
+\subsubsection{10 partitioner gradient whole view}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/10_partitioner_gradient_whole_view.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_10.tex}
+
+It tested: Variant A: the cell is the whole view. It met the gate on 0 of 2 workloads. The gate needed at least 1 workload.
+
+\subsubsection{11 partitioner gradient mesh chunks}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/11_partitioner_gradient_mesh_chunks.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_11.tex}
+
+It tested: Variant B: each K x K x K mesh chunk picks its own structure. It met the gate on 2 of 6 K x workload combinations. The gate needed every K x workload.
+
+\subsubsection{12 partitioner gradient frustum cells}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/12_partitioner_gradient_frustum_cells.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_12.tex}
+
+It tested: Variant C: screen tiles times view-depth slices. It met the gate on 0 of 24 configuration x workload combinations. The gate needed at least 1 configuration x workload.
+
+\subsubsection{13 partitioner gradient algorithm depth}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/13_partitioner_gradient_algorithm_depth.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_13.tex}
+
+It tested: Phase 2: predict the best (algorithm, build depth) pair. Not implemented. It did not meet its gate. The gate needed every seed x split.
+
+\subsubsection{25 partitioner gradient frustum cells exact depth}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/25_partitioner_gradient_frustum_cells_exact_depth.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_25.tex}
+
+It tested: Idea 12 with depth slices fitted to the mesh's exact extent. It met the gate on 0 of 24 configuration x workload combinations. The gate needed at least 1 configuration x workload.
+
+\subsubsection{40 per view selection with knn fallback}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/40_per_view_selection_with_knn_fallback.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_40.tex}
+
+It tested: A per-view selector that falls back to same-mesh kNN or the global best when unsure. It met the gate on 0 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsubsection{44 per view selection top k rerank}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/44_per_view_selection_top_k_rerank.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_44.tex}
+
+It tested: The selector proposes its top structures; a small real trace picks the winner. It did not meet its gate. The gate needed every seed x split.
+
+\subsubsection{45 per view selection temporal coherence}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/45_per_view_selection_temporal_coherence.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_45.tex}
+
+It tested: Penalize structure switches between frames to cut flicker and rebuild cost. It did not meet its gate. The gate needed every path.
+
+\subsubsection{46 per view selection regret loss}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/46_per_view_selection_regret_loss.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_46.tex}
+
+It tested: Build the per-view selector and train it on cost regret, not on accuracy. It met the gate on 0 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsubsection{51 cost model distillation}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/51_cost_model_distillation.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_51.tex}
+
+It tested: A small network that predicts measured cost, used only to rank candidates. It met the gate on 2 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsubsection{52 frustum cell node wise}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/52_frustum_cell_node_wise.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_52.tex}
+
+It tested: Let each frustum cell choose its own split depth, if overhead leaves any room. It did not meet its gate. The gate needed every seed.
+
+\subsubsection{55 speed quality pareto policy}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/55_speed_quality_pareto_policy.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_55.tex}
+
+It tested: Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. It met the gate on 0 of 3 budgets. The gate needed every budget.
+
+\subsection{kNN and the onion}
+
+\input{figures/idea_reports/failed/tables/family_knn.tex}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth,height=0.38\textheight,keepaspectratio]{figures/idea_reports/failed/family_knn.pdf}
+\end{center}
+
+\subsubsection{28 knn warm start split search}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/28_knn_warm_start_split_search.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_28.tex}
+
+It tested: kNN variant B: nearby labelled poses narrow the split search. It met the gate on 0 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsubsection{29 knn confidence gate}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/29_knn_confidence_gate.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_29.tex}
+
+It tested: kNN variant C: neighbours decide whether a plane can be trusted. It met the gate on 0 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsubsection{30 knn active labelling}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/30_knn_active_labelling.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_30.tex}
+
+It tested: kNN variant D: spend labels only where neighbours disagree. It met the gate on 0 of 5 pool subsets. The gate needed at least 4 pool subsets.
+
+\subsubsection{31 knn cross mesh transfer}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/31_knn_cross_mesh_transfer.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_31.tex}
+
+It tested: kNN variant E: borrow winning planes from similar meshes. It met the gate on 0 of 5 held-out meshes. The gate needed every held-out mesh.
+
+\subsubsection{32 onion knn prototype solver}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/32_onion_knn_prototype_solver.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_32.tex}
+
+It tested: kNN variant A: a lossless prototype cache in front of ONNX. It met the gate on 0 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsubsection{36 onion kmedoids prototype solver}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/36_onion_kmedoids_prototype_solver.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_36.tex}
+
+It tested: Variant of idea 32: prototypes from k-medoids on measured cost vectors. It met the gate on 0 of 6 seed x split combinations. The gate needed every seed x split.
+
+\subsection{Paths and scene-start buckets}
+
+\input{figures/idea_reports/failed/tables/family_path.tex}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth,height=0.38\textheight,keepaspectratio]{figures/idea_reports/failed/family_path.pdf}
+\end{center}
+
+\subsubsection{26 path segment swap scheduler}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/26_path_segment_swap_scheduler.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_26.tex}
+
+It tested: K = 5 cached trees along a path; a network predicts when to swap. It did not meet its gate. The gate needed every run.
+
+\subsubsection{34 directional scene buckets}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/34_directional_scene_buckets.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_34.tex}
+
+It tested: Six face trees built once at scene start, with no per-frame inference. It did not meet its gate. The gate needed every held-out scene.
+
+\subsubsection{35 kmeans bucket gate}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/35_kmeans_bucket_gate.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_35.tex}
+
+It has no result: no model to gate: idea 34 ended at Gate 0 (NOTHING TO LEARN), so no ONNX model exists in C:\textbackslash{}\allowbreak{}Users\textbackslash{}\allowbreak{}Gica\textbackslash{}\allowbreak{}Github\_\allowbreak{}Clones\textbackslash{}\allowbreak{}NOSP-\textbackslash{}\allowbreak{}playground\textbackslash{}\allowbreak{}\_\allowbreak{}output\textbackslash{}\allowbreak{}34\_\allowbreak{}directional\_\allowbreak{}scene\_\allowbreak{}buckets\textbackslash{}\allowbreak{}full.
+
+\subsubsection{37 per instance view bucket}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/37_per_instance_view_bucket.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_37.tex}
+
+It tested: One shared bucket of 12 view-optimized trees; each instance picks by its own angle. It met the gate on 0 of 6 held-out scenes. The gate needed every held-out scene.
+
+\subsubsection{53 path segment swap with selector}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/53_path_segment_swap_with_selector.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_53.tex}
+
+It tested: Idea 26's cached trees, with a per-view selector deciding when a swap pays off. It did not meet its gate. The gate needed every regime x seed.
+
+\subsubsection{57 bucket table vs sah}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/57_bucket_table_vs_sah.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_57.tex}
+
+It tested: The bunny bucket-table lead, rerun untuned on three meshes it never saw and gated against SAH and the best single tree. It met the gate on 2 of 3 meshes. The gate needed every mesh.
+
+\subsection{Occlusion and culling}
+
+\input{figures/idea_reports/failed/tables/family_culling.tex}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth,height=0.38\textheight,keepaspectratio]{figures/idea_reports/failed/family_culling.pdf}
+\end{center}
+
+\subsubsection{27 svm curved occlusion split}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/27_svm_curved_occlusion_split.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_27.tex}
+
+It tested: A curved visibility surface instead of a planar near/far cut. It did not meet its gate. The gate needed all its conditions.
+
+\subsubsection{33 gaussian splat view culling}
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{diagrams/33_gaussian_splat_view_culling.png}
+\end{center}
+
+\input{figures/idea_reports/failed/tables/idea_33.tex}
+
+It tested: Predict a per-view depth cutoff that skips hidden Gaussian splats. It met the gate on 0 of 2. The gate needed all its conditions.

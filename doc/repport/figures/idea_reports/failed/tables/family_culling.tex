@@ -1,0 +1,20 @@
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\caption{Occlusion and culling} \\
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endfirsthead
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+27 svm curved occlusion split & Per-view oracle & median\_\allowbreak{}delta\_\allowbreak{}pp $\geq$ 10; median\_\allowbreak{}P\_\allowbreak{}curve $\leq$ 0.0025; p95\_\allowbreak{}P\_\allowbreak{}curve $\leq$ 0.02; p99\_\allowbreak{}P\_\allowbreak{}curve $\leq$ 0.05; median\_\allowbreak{}S\_\allowbreak{}curve\_\allowbreak{}view $\geq$ 0.15; median\_\allowbreak{}P\_\allowbreak{}cond $\leq$ 0.0025; p95\_\allowbreak{}P\_\allowbreak{}cond $\leq$ 0.02; p99\_\allowbreak{}P\_\allowbreak{}cond $\leq$ 0.05; median\_\allowbreak{}S\_\allowbreak{}cond $\geq$ 0.15; S\_\allowbreak{}minus\_\allowbreak{}plane $\geq$ 0; S\_\allowbreak{}minus\_\allowbreak{}knn $\geq$ 0 & not comparable & -- & FAIL & REVIEW \\
+33 gaussian splat view culling & Per-view oracle & mean\_\allowbreak{}reduction\_\allowbreak{}splats $\geq$ 0.25; mean\_\allowbreak{}reduction\_\allowbreak{}keys $\geq$ 0.25; frac\_\allowbreak{}views\_\allowbreak{}at\_\allowbreak{}g2\_\allowbreak{}psnr $\geq$ 0.99; min\_\allowbreak{}psnr\_\allowbreak{}db $\geq$ 35; mean\_\allowbreak{}eta $\geq$ 0.7; key\_\allowbreak{}reduction\_\allowbreak{}vs\_\allowbreak{}b0 $\geq$ 0.15; beats\_\allowbreak{}b1\_\allowbreak{}teleport $\geq$ 1 & not comparable & -- & FAIL & REVIEW \\
+\end{longtable}
+}

@@ -1,0 +1,63 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+header NOSP Architectural Breakdown // Idea Mechanism
+title Idea 56: Classifier vs SAH (how it works)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • playground/56_classifier_vs_sah/README.md
+
+top to bottom direction
+
+rectangle "In: a camera view\nits encoded pose" as In #E0F2FE
+
+rectangle "Classifier (idea 51's network, unchanged)\none logit per candidate root plane" as Clf #BAE6FD
+
+rectangle "Pick: the largest logit\nthe pick is a candidate id, no predicted value is used" as Pick #FFFFFF
+
+rectangle "Rebuild the picked root plane\nwith the SAH tree below it, then trace it on the view's ray grid" as Build #FFFFFF
+
+rectangle "Rejected pick?\nthe flow's rule decides; a rejected pick is scored as the SAH tree" as Reject #FEF08A
+
+rectangle "Out: the cost of the chosen tree for this view" as Out #FFFFFF
+
+rectangle "Declared gate on unseen directions\nclassifier cost against SAH cost, with 95 % bootstrap bounds\nresampling whole directions\nand against the best constant cell (upper end of its confidence range)" as Gate #DCFCE7
+
+rectangle "Reported beside it, not gated\nthe per-view oracle" as Ref #F1F5F9
+
+In -down-> Clf
+Clf -down-> Pick
+Pick -down-> Build
+Build -down-> Reject
+Reject -down-> Out
+Out -down-> Gate
+Clf -right-> Ref : reported
+
+note right of Reject
+    The SAH tree is traced on every view by the same tool.
+    The fallback is the baseline, so the comparison is nested.
+end note
+
+@enduml

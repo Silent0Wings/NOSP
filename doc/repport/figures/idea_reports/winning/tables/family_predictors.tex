@@ -1,0 +1,22 @@
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\caption{View-conditioned predictors} \\
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endfirsthead
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+09 recursive node wise predictor & Hand-written heuristic & ratio\_\allowbreak{}vs\_\allowbreak{}heuristic $<$ 1 & 0.93673 & 0.06327 & PASS & REVIEW \\
+47 hybrid global local split & Hand-written heuristic & ratio\_\allowbreak{}vs\_\allowbreak{}node\_\allowbreak{}wise $\leq$ 1; ratio\_\allowbreak{}vs\_\allowbreak{}heuristic $<$ 1 & 0.99198 & 0.00802 & PASS & REVIEW \\
+59 recursive node wise confirm & Hand-written heuristic & ratio\_\allowbreak{}vs\_\allowbreak{}heuristic $<$ 1 & 0.93939 & 0.06061 & PASS & OK \\
+61 hybrid root confirm & Hand-written heuristic & ratio\_\allowbreak{}vs\_\allowbreak{}node\_\allowbreak{}wise $\leq$ 1; ratio\_\allowbreak{}vs\_\allowbreak{}heuristic $<$ 1 & 0.99177 & 0.00823 & PASS & OK \\
+\end{longtable}
+}
