@@ -11,11 +11,11 @@ gate reading (implementer's, the plan leaves it open): a budget's row is its wor
 
 | budget | worst ratio (GATE) | scored cells | unscored cells | worst ratio, own factors (reported) |
 |---|---:|---:|---:|---:|
-| budget 0.1x trace | 0.99754 | 12 | 6 | 0.99437 |
-| budget 1x trace | 1.00000 | 18 | 0 | 1.00000 |
-| budget 10x trace | 1.00000 | 18 | 0 | 1.00601 |
+| budget 0.1x trace | 1.00045 | 12 | 6 | 1.00019 |
+| budget 1x trace | 1.00045 | 18 | 0 | 1.00019 |
+| budget 10x trace | 1.00045 | 18 | 0 | 1.00817 |
 
-policy / SAH (flatbvh-sah; reported, not gated): budget 0.1x trace: time 0.9068-0.9975, trace 0.9112-0.9996; budget 1x trace: time 0.4654-0.9975, trace 0.9112-1.0878; budget 10x trace: time 0.4654-0.9975, trace 0.9112-1.0878.
+policy / SAH (flatbvh-sah; reported, not gated): budget 0.1x trace: time 0.8867-0.9365, trace 0.8893-0.9357; budget 1x trace: time 0.4581-0.9365, trace 0.8893-1.0878; budget 10x trace: time 0.4581-0.9365, trace 0.8893-1.0878.
 
 ## Which residency set each row
 
@@ -23,9 +23,9 @@ The worst scored ratio at each residency; nan means no cell of it was scored. Th
 
 | budget | 1 frames | 200 frames | 3600 frames |
 |---|---:|---:|---:|
-| budget 0.1x trace | nan | 0.99526 | 0.99754 |
-| budget 1x trace | 1.00000 | 0.99526 | 0.99754 |
-| budget 10x trace | 1.00000 | 0.99526 | 0.99754 |
+| budget 0.1x trace | nan | 0.99616 | 1.00045 |
+| budget 1x trace | 1.00000 | 0.99616 | 1.00045 |
+| budget 10x trace | 1.00000 | 0.99616 | 1.00045 |
 
 ## What each cell measured
 
@@ -33,74 +33,74 @@ Ratios of pooled frame times, trace plus amortized build. `oracle` picks on the 
 
 | budget | budget ms | residency | split | seed | policy / best single (GATE) | best single | oracle / best single | train best / best single | policy / SAH, time | policy / SAH, trace only | picks |
 |---|---:|---:|---|---:|---:|---|---:|---:|---:|---:|---|
-| budget 0.1x trace | 0.06859 | 1 | interleaved | 1337 | not scored: `bruteforce` fits | | | | | | |
-| budget 0.1x trace | 0.06859 | 200 | interleaved | 1337 | 0.96283 | `uniform-grid` | 0.96028 | 1.00000 | 0.90730 | 0.91238 | `tinybvh` 0.08, `flatbvh-sah` 0.19, `uniform-grid` 0.73 |
-| budget 0.1x trace | 0.06859 | 3600 | interleaved | 1337 | 0.95985 | `uniform-grid` | 0.95679 | 1.00000 | 0.91195 | 0.91213 | `tinybvh` 0.18, `flatbvh-sah` 0.25, `uniform-grid` 0.56 |
-| budget 1x trace | 0.68586 | 1 | interleaved | 1337 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.46537 | 0.95056 | `uniform-grid` 1.00 |
-| budget 1x trace | 0.68586 | 200 | interleaved | 1337 | 0.96283 | `uniform-grid` | 0.96028 | 1.00000 | 0.90730 | 0.91238 | `tinybvh` 0.08, `flatbvh-sah` 0.19, `uniform-grid` 0.73 |
-| budget 1x trace | 0.68586 | 3600 | interleaved | 1337 | 0.95985 | `uniform-grid` | 0.95679 | 1.00000 | 0.91195 | 0.91213 | `tinybvh` 0.18, `flatbvh-sah` 0.25, `uniform-grid` 0.56 |
-| budget 10x trace | 6.85858 | 1 | interleaved | 1337 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.46537 | 0.95056 | `uniform-grid` 1.00 |
-| budget 10x trace | 6.85858 | 200 | interleaved | 1337 | 0.96283 | `uniform-grid` | 0.96028 | 1.00000 | 0.90730 | 0.91238 | `tinybvh` 0.08, `flatbvh-sah` 0.19, `uniform-grid` 0.73 |
-| budget 10x trace | 6.85858 | 3600 | interleaved | 1337 | 0.95985 | `uniform-grid` | 0.95679 | 1.00000 | 0.91195 | 0.91213 | `tinybvh` 0.18, `flatbvh-sah` 0.25, `uniform-grid` 0.56 |
-| budget 0.1x trace | 0.06859 | 1 | interleaved | 7 | not scored: `bruteforce` fits | | | | | | |
-| budget 0.1x trace | 0.06859 | 200 | interleaved | 7 | 0.96235 | `uniform-grid` | 0.96028 | 1.00000 | 0.90684 | 0.91191 | `tinybvh` 0.09, `flatbvh-sah` 0.17, `uniform-grid` 0.74 |
-| budget 0.1x trace | 0.06859 | 3600 | interleaved | 7 | 0.95882 | `uniform-grid` | 0.95679 | 1.00000 | 0.91097 | 0.91119 | `bvh-index` 0.00, `tinybvh` 0.13, `flatbvh-sah` 0.23, `uniform-grid` 0.63 |
-| budget 1x trace | 0.68586 | 1 | interleaved | 7 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.46537 | 0.95056 | `uniform-grid` 1.00 |
-| budget 1x trace | 0.68586 | 200 | interleaved | 7 | 0.96235 | `uniform-grid` | 0.96028 | 1.00000 | 0.90684 | 0.91191 | `tinybvh` 0.09, `flatbvh-sah` 0.17, `uniform-grid` 0.74 |
-| budget 1x trace | 0.68586 | 3600 | interleaved | 7 | 0.95882 | `uniform-grid` | 0.95679 | 1.00000 | 0.91097 | 0.91119 | `bvh-index` 0.00, `tinybvh` 0.13, `flatbvh-sah` 0.23, `uniform-grid` 0.63 |
-| budget 10x trace | 6.85858 | 1 | interleaved | 7 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.46537 | 0.95056 | `uniform-grid` 1.00 |
-| budget 10x trace | 6.85858 | 200 | interleaved | 7 | 0.96235 | `uniform-grid` | 0.96028 | 1.00000 | 0.90684 | 0.91191 | `tinybvh` 0.09, `flatbvh-sah` 0.17, `uniform-grid` 0.74 |
-| budget 10x trace | 6.85858 | 3600 | interleaved | 7 | 0.95882 | `uniform-grid` | 0.95679 | 1.00000 | 0.91097 | 0.91119 | `bvh-index` 0.00, `tinybvh` 0.13, `flatbvh-sah` 0.23, `uniform-grid` 0.63 |
-| budget 0.1x trace | 0.06859 | 1 | interleaved | 42 | not scored: `bruteforce` fits | | | | | | |
-| budget 0.1x trace | 0.06859 | 200 | interleaved | 42 | 0.96286 | `uniform-grid` | 0.96028 | 1.00000 | 0.90732 | 0.91218 | `tinybvh` 0.10, `flatbvh-sah` 0.18, `uniform-grid` 0.72 |
-| budget 0.1x trace | 0.06859 | 3600 | interleaved | 42 | 0.95945 | `uniform-grid` | 0.95679 | 1.00000 | 0.91157 | 0.91172 | `tinybvh` 0.19, `flatbvh-sah` 0.29, `uniform-grid` 0.52 |
-| budget 1x trace | 0.68586 | 1 | interleaved | 42 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.46537 | 0.95056 | `uniform-grid` 1.00 |
-| budget 1x trace | 0.68586 | 200 | interleaved | 42 | 0.96286 | `uniform-grid` | 0.96028 | 1.00000 | 0.90732 | 0.91218 | `tinybvh` 0.10, `flatbvh-sah` 0.18, `uniform-grid` 0.72 |
-| budget 1x trace | 0.68586 | 3600 | interleaved | 42 | 0.95945 | `uniform-grid` | 0.95679 | 1.00000 | 0.91157 | 0.91172 | `tinybvh` 0.19, `flatbvh-sah` 0.29, `uniform-grid` 0.52 |
-| budget 10x trace | 6.85858 | 1 | interleaved | 42 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.46537 | 0.95056 | `uniform-grid` 1.00 |
-| budget 10x trace | 6.85858 | 200 | interleaved | 42 | 0.96286 | `uniform-grid` | 0.96028 | 1.00000 | 0.90732 | 0.91218 | `tinybvh` 0.10, `flatbvh-sah` 0.18, `uniform-grid` 0.72 |
-| budget 10x trace | 6.85858 | 3600 | interleaved | 42 | 0.95945 | `uniform-grid` | 0.95679 | 1.00000 | 0.91157 | 0.91172 | `tinybvh` 0.19, `flatbvh-sah` 0.29, `uniform-grid` 0.52 |
-| budget 0.1x trace | 0.06749 | 1 | cap_holdout | 1337 | not scored: `bruteforce` fits | | | | | | |
-| budget 0.1x trace | 0.06749 | 200 | cap_holdout | 1337 | 0.99376 | `flatbvh-sah` | 0.98500 | 1.07744 | 0.99376 | 0.99775 | `tinybvh` 0.07, `flatbvh-sah` 0.46, `uniform-grid` 0.47 |
-| budget 0.1x trace | 0.06749 | 3600 | cap_holdout | 1337 | 0.99576 | `flatbvh-sah` | 0.98706 | 1.08723 | 0.99576 | 0.99573 | `bvh-index` 0.04, `tinybvh` 0.16, `flatbvh-sah` 0.76, `uniform-grid` 0.05 |
-| budget 1x trace | 0.67486 | 1 | cap_holdout | 1337 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.49728 | 1.08781 | `uniform-grid` 1.00 |
-| budget 1x trace | 0.67486 | 200 | cap_holdout | 1337 | 0.99376 | `flatbvh-sah` | 0.98500 | 1.07744 | 0.99376 | 0.99775 | `tinybvh` 0.07, `flatbvh-sah` 0.46, `uniform-grid` 0.47 |
-| budget 1x trace | 0.67486 | 3600 | cap_holdout | 1337 | 0.99576 | `flatbvh-sah` | 0.98706 | 1.08723 | 0.99576 | 0.99573 | `bvh-index` 0.04, `tinybvh` 0.16, `flatbvh-sah` 0.76, `uniform-grid` 0.05 |
-| budget 10x trace | 6.74862 | 1 | cap_holdout | 1337 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.49728 | 1.08781 | `uniform-grid` 1.00 |
-| budget 10x trace | 6.74862 | 200 | cap_holdout | 1337 | 0.99376 | `flatbvh-sah` | 0.98500 | 1.07744 | 0.99376 | 0.99775 | `tinybvh` 0.07, `flatbvh-sah` 0.46, `uniform-grid` 0.47 |
-| budget 10x trace | 6.74862 | 3600 | cap_holdout | 1337 | 0.99576 | `flatbvh-sah` | 0.98706 | 1.08723 | 0.99576 | 0.99573 | `bvh-index` 0.04, `tinybvh` 0.16, `flatbvh-sah` 0.76, `uniform-grid` 0.05 |
-| budget 0.1x trace | 0.06749 | 1 | cap_holdout | 7 | not scored: `bruteforce` fits | | | | | | |
-| budget 0.1x trace | 0.06749 | 200 | cap_holdout | 7 | 0.99405 | `flatbvh-sah` | 0.98500 | 1.07744 | 0.99405 | 0.99790 | `tinybvh` 0.08, `flatbvh-sah` 0.47, `uniform-grid` 0.46 |
-| budget 0.1x trace | 0.06749 | 3600 | cap_holdout | 7 | 0.99617 | `flatbvh-sah` | 0.98706 | 1.08723 | 0.99617 | 0.99623 | `bvh-index` 0.00, `tinybvh` 0.12, `flatbvh-sah` 0.70, `uniform-grid` 0.18 |
-| budget 1x trace | 0.67486 | 1 | cap_holdout | 7 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.49728 | 1.08781 | `uniform-grid` 1.00 |
-| budget 1x trace | 0.67486 | 200 | cap_holdout | 7 | 0.99405 | `flatbvh-sah` | 0.98500 | 1.07744 | 0.99405 | 0.99790 | `tinybvh` 0.08, `flatbvh-sah` 0.47, `uniform-grid` 0.46 |
-| budget 1x trace | 0.67486 | 3600 | cap_holdout | 7 | 0.99617 | `flatbvh-sah` | 0.98706 | 1.08723 | 0.99617 | 0.99623 | `bvh-index` 0.00, `tinybvh` 0.12, `flatbvh-sah` 0.70, `uniform-grid` 0.18 |
-| budget 10x trace | 6.74862 | 1 | cap_holdout | 7 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.49728 | 1.08781 | `uniform-grid` 1.00 |
-| budget 10x trace | 6.74862 | 200 | cap_holdout | 7 | 0.99405 | `flatbvh-sah` | 0.98500 | 1.07744 | 0.99405 | 0.99790 | `tinybvh` 0.08, `flatbvh-sah` 0.47, `uniform-grid` 0.46 |
-| budget 10x trace | 6.74862 | 3600 | cap_holdout | 7 | 0.99617 | `flatbvh-sah` | 0.98706 | 1.08723 | 0.99617 | 0.99623 | `bvh-index` 0.00, `tinybvh` 0.12, `flatbvh-sah` 0.70, `uniform-grid` 0.18 |
-| budget 0.1x trace | 0.06749 | 1 | cap_holdout | 42 | not scored: `bruteforce` fits | | | | | | |
-| budget 0.1x trace | 0.06749 | 200 | cap_holdout | 42 | 0.99526 | `flatbvh-sah` | 0.98500 | 1.07744 | 0.99526 | 0.99955 | `tinybvh` 0.03, `flatbvh-sah` 0.49, `uniform-grid` 0.48 |
-| budget 0.1x trace | 0.06749 | 3600 | cap_holdout | 42 | 0.99754 | `flatbvh-sah` | 0.98706 | 1.08723 | 0.99754 | 0.99765 | `tinybvh` 0.09, `flatbvh-sah` 0.66, `uniform-grid` 0.25 |
-| budget 1x trace | 0.67486 | 1 | cap_holdout | 42 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.49728 | 1.08781 | `uniform-grid` 1.00 |
-| budget 1x trace | 0.67486 | 200 | cap_holdout | 42 | 0.99526 | `flatbvh-sah` | 0.98500 | 1.07744 | 0.99526 | 0.99955 | `tinybvh` 0.03, `flatbvh-sah` 0.49, `uniform-grid` 0.48 |
-| budget 1x trace | 0.67486 | 3600 | cap_holdout | 42 | 0.99754 | `flatbvh-sah` | 0.98706 | 1.08723 | 0.99754 | 0.99765 | `tinybvh` 0.09, `flatbvh-sah` 0.66, `uniform-grid` 0.25 |
-| budget 10x trace | 6.74862 | 1 | cap_holdout | 42 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.49728 | 1.08781 | `uniform-grid` 1.00 |
-| budget 10x trace | 6.74862 | 200 | cap_holdout | 42 | 0.99526 | `flatbvh-sah` | 0.98500 | 1.07744 | 0.99526 | 0.99955 | `tinybvh` 0.03, `flatbvh-sah` 0.49, `uniform-grid` 0.48 |
-| budget 10x trace | 6.74862 | 3600 | cap_holdout | 42 | 0.99754 | `flatbvh-sah` | 0.98706 | 1.08723 | 0.99754 | 0.99765 | `tinybvh` 0.09, `flatbvh-sah` 0.66, `uniform-grid` 0.25 |
+| budget 0.1x trace | 0.06445 | 1 | interleaved | 1337 | not scored: `bruteforce` fits | | | | | | |
+| budget 0.1x trace | 0.06445 | 200 | interleaved | 1337 | 0.94145 | `uniform-grid` | 0.94036 | 1.00000 | 0.88666 | 0.88984 | `tinybvh` 0.34, `uniform-grid` 0.66 |
+| budget 0.1x trace | 0.06445 | 3600 | interleaved | 1337 | 0.94417 | `tinybvh` | 0.94266 | 1.00000 | 0.88922 | 0.88927 | `bvh-index` 0.01, `tinybvh` 0.49, `flatbvh-sah` 0.01, `uniform-grid` 0.49 |
+| budget 1x trace | 0.64453 | 1 | interleaved | 1337 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.45810 | 0.95056 | `uniform-grid` 1.00 |
+| budget 1x trace | 0.64453 | 200 | interleaved | 1337 | 0.94145 | `uniform-grid` | 0.94036 | 1.00000 | 0.88666 | 0.88984 | `tinybvh` 0.34, `uniform-grid` 0.66 |
+| budget 1x trace | 0.64453 | 3600 | interleaved | 1337 | 0.94417 | `tinybvh` | 0.94266 | 1.00000 | 0.88922 | 0.88927 | `bvh-index` 0.01, `tinybvh` 0.49, `flatbvh-sah` 0.01, `uniform-grid` 0.49 |
+| budget 10x trace | 6.44530 | 1 | interleaved | 1337 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.45810 | 0.95056 | `uniform-grid` 1.00 |
+| budget 10x trace | 6.44530 | 200 | interleaved | 1337 | 0.94145 | `uniform-grid` | 0.94036 | 1.00000 | 0.88666 | 0.88984 | `tinybvh` 0.34, `uniform-grid` 0.66 |
+| budget 10x trace | 6.44530 | 3600 | interleaved | 1337 | 0.94417 | `tinybvh` | 0.94266 | 1.00000 | 0.88922 | 0.88927 | `bvh-index` 0.01, `tinybvh` 0.49, `flatbvh-sah` 0.01, `uniform-grid` 0.49 |
+| budget 0.1x trace | 0.06445 | 1 | interleaved | 7 | not scored: `bruteforce` fits | | | | | | |
+| budget 0.1x trace | 0.06445 | 200 | interleaved | 7 | 0.94159 | `uniform-grid` | 0.94036 | 1.00000 | 0.88680 | 0.88953 | `tinybvh` 0.37, `uniform-grid` 0.63 |
+| budget 0.1x trace | 0.06445 | 3600 | interleaved | 7 | 0.94425 | `tinybvh` | 0.94266 | 1.00000 | 0.88929 | 0.88925 | `bvh-index` 0.00, `tinybvh` 0.61, `flatbvh-sah` 0.00, `uniform-grid` 0.39 |
+| budget 1x trace | 0.64453 | 1 | interleaved | 7 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.45810 | 0.95056 | `uniform-grid` 1.00 |
+| budget 1x trace | 0.64453 | 200 | interleaved | 7 | 0.94159 | `uniform-grid` | 0.94036 | 1.00000 | 0.88680 | 0.88953 | `tinybvh` 0.37, `uniform-grid` 0.63 |
+| budget 1x trace | 0.64453 | 3600 | interleaved | 7 | 0.94425 | `tinybvh` | 0.94266 | 1.00000 | 0.88929 | 0.88925 | `bvh-index` 0.00, `tinybvh` 0.61, `flatbvh-sah` 0.00, `uniform-grid` 0.39 |
+| budget 10x trace | 6.44530 | 1 | interleaved | 7 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.45810 | 0.95056 | `uniform-grid` 1.00 |
+| budget 10x trace | 6.44530 | 200 | interleaved | 7 | 0.94159 | `uniform-grid` | 0.94036 | 1.00000 | 0.88680 | 0.88953 | `tinybvh` 0.37, `uniform-grid` 0.63 |
+| budget 10x trace | 6.44530 | 3600 | interleaved | 7 | 0.94425 | `tinybvh` | 0.94266 | 1.00000 | 0.88929 | 0.88925 | `bvh-index` 0.00, `tinybvh` 0.61, `flatbvh-sah` 0.00, `uniform-grid` 0.39 |
+| budget 0.1x trace | 0.06445 | 1 | interleaved | 42 | not scored: `bruteforce` fits | | | | | | |
+| budget 0.1x trace | 0.06445 | 200 | interleaved | 42 | 0.94245 | `uniform-grid` | 0.94036 | 1.00000 | 0.88760 | 0.89065 | `tinybvh` 0.35, `uniform-grid` 0.65 |
+| budget 0.1x trace | 0.06445 | 3600 | interleaved | 42 | 0.94491 | `tinybvh` | 0.94266 | 1.00000 | 0.88992 | 0.88993 | `bvh-index` 0.05, `tinybvh` 0.50, `flatbvh-sah` 0.01, `uniform-grid` 0.44 |
+| budget 1x trace | 0.64453 | 1 | interleaved | 42 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.45810 | 0.95056 | `uniform-grid` 1.00 |
+| budget 1x trace | 0.64453 | 200 | interleaved | 42 | 0.94245 | `uniform-grid` | 0.94036 | 1.00000 | 0.88760 | 0.89065 | `tinybvh` 0.35, `uniform-grid` 0.65 |
+| budget 1x trace | 0.64453 | 3600 | interleaved | 42 | 0.94491 | `tinybvh` | 0.94266 | 1.00000 | 0.88992 | 0.88993 | `bvh-index` 0.05, `tinybvh` 0.50, `flatbvh-sah` 0.01, `uniform-grid` 0.44 |
+| budget 10x trace | 6.44530 | 1 | interleaved | 42 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.45810 | 0.95056 | `uniform-grid` 1.00 |
+| budget 10x trace | 6.44530 | 200 | interleaved | 42 | 0.94245 | `uniform-grid` | 0.94036 | 1.00000 | 0.88760 | 0.89065 | `tinybvh` 0.35, `uniform-grid` 0.65 |
+| budget 10x trace | 6.44530 | 3600 | interleaved | 42 | 0.94491 | `tinybvh` | 0.94266 | 1.00000 | 0.88992 | 0.88993 | `bvh-index` 0.05, `tinybvh` 0.50, `flatbvh-sah` 0.01, `uniform-grid` 0.44 |
+| budget 0.1x trace | 0.06405 | 1 | cap_holdout | 1337 | not scored: `bruteforce` fits | | | | | | |
+| budget 0.1x trace | 0.06405 | 200 | cap_holdout | 1337 | 0.99616 | `tinybvh` | 0.99571 | 1.14533 | 0.93654 | 0.93569 | `bvh-index` 0.01, `tinybvh` 0.65, `uniform-grid` 0.34 |
+| budget 0.1x trace | 0.06405 | 3600 | cap_holdout | 1337 | 1.00045 | `tinybvh` | 0.99993 | 1.16331 | 0.93499 | 0.93471 | `bvh-index` 0.01, `tinybvh` 0.92, `uniform-grid` 0.07 |
+| budget 1x trace | 0.64050 | 1 | cap_holdout | 1337 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.48844 | 1.08781 | `uniform-grid` 1.00 |
+| budget 1x trace | 0.64050 | 200 | cap_holdout | 1337 | 0.99616 | `tinybvh` | 0.99571 | 1.14533 | 0.93654 | 0.93569 | `bvh-index` 0.01, `tinybvh` 0.65, `uniform-grid` 0.34 |
+| budget 1x trace | 0.64050 | 3600 | cap_holdout | 1337 | 1.00045 | `tinybvh` | 0.99993 | 1.16331 | 0.93499 | 0.93471 | `bvh-index` 0.01, `tinybvh` 0.92, `uniform-grid` 0.07 |
+| budget 10x trace | 6.40502 | 1 | cap_holdout | 1337 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.48844 | 1.08781 | `uniform-grid` 1.00 |
+| budget 10x trace | 6.40502 | 200 | cap_holdout | 1337 | 0.99616 | `tinybvh` | 0.99571 | 1.14533 | 0.93654 | 0.93569 | `bvh-index` 0.01, `tinybvh` 0.65, `uniform-grid` 0.34 |
+| budget 10x trace | 6.40502 | 3600 | cap_holdout | 1337 | 1.00045 | `tinybvh` | 0.99993 | 1.16331 | 0.93499 | 0.93471 | `bvh-index` 0.01, `tinybvh` 0.92, `uniform-grid` 0.07 |
+| budget 0.1x trace | 0.06405 | 1 | cap_holdout | 7 | not scored: `bruteforce` fits | | | | | | |
+| budget 0.1x trace | 0.06405 | 200 | cap_holdout | 7 | 0.99586 | `tinybvh` | 0.99571 | 1.14533 | 0.93626 | 0.93537 | `tinybvh` 0.66, `flatbvh-sah` 0.01, `uniform-grid` 0.33 |
+| budget 0.1x trace | 0.06405 | 3600 | cap_holdout | 7 | 1.00008 | `tinybvh` | 0.99993 | 1.16331 | 0.93464 | 0.93435 | `bvh-index` 0.01, `tinybvh` 0.85, `flatbvh-sah` 0.14, `uniform-grid` 0.00 |
+| budget 1x trace | 0.64050 | 1 | cap_holdout | 7 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.48844 | 1.08781 | `uniform-grid` 1.00 |
+| budget 1x trace | 0.64050 | 200 | cap_holdout | 7 | 0.99586 | `tinybvh` | 0.99571 | 1.14533 | 0.93626 | 0.93537 | `tinybvh` 0.66, `flatbvh-sah` 0.01, `uniform-grid` 0.33 |
+| budget 1x trace | 0.64050 | 3600 | cap_holdout | 7 | 1.00008 | `tinybvh` | 0.99993 | 1.16331 | 0.93464 | 0.93435 | `bvh-index` 0.01, `tinybvh` 0.85, `flatbvh-sah` 0.14, `uniform-grid` 0.00 |
+| budget 10x trace | 6.40502 | 1 | cap_holdout | 7 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.48844 | 1.08781 | `uniform-grid` 1.00 |
+| budget 10x trace | 6.40502 | 200 | cap_holdout | 7 | 0.99586 | `tinybvh` | 0.99571 | 1.14533 | 0.93626 | 0.93537 | `tinybvh` 0.66, `flatbvh-sah` 0.01, `uniform-grid` 0.33 |
+| budget 10x trace | 6.40502 | 3600 | cap_holdout | 7 | 1.00008 | `tinybvh` | 0.99993 | 1.16331 | 0.93464 | 0.93435 | `bvh-index` 0.01, `tinybvh` 0.85, `flatbvh-sah` 0.14, `uniform-grid` 0.00 |
+| budget 0.1x trace | 0.06405 | 1 | cap_holdout | 42 | not scored: `bruteforce` fits | | | | | | |
+| budget 0.1x trace | 0.06405 | 200 | cap_holdout | 42 | 0.99579 | `tinybvh` | 0.99571 | 1.14533 | 0.93619 | 0.93525 | `tinybvh` 0.67, `uniform-grid` 0.33 |
+| budget 0.1x trace | 0.06405 | 3600 | cap_holdout | 42 | 1.00004 | `tinybvh` | 0.99993 | 1.16331 | 0.93460 | 0.93427 | `bvh-index` 0.06, `tinybvh` 0.94 |
+| budget 1x trace | 0.64050 | 1 | cap_holdout | 42 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.48844 | 1.08781 | `uniform-grid` 1.00 |
+| budget 1x trace | 0.64050 | 200 | cap_holdout | 42 | 0.99579 | `tinybvh` | 0.99571 | 1.14533 | 0.93619 | 0.93525 | `tinybvh` 0.67, `uniform-grid` 0.33 |
+| budget 1x trace | 0.64050 | 3600 | cap_holdout | 42 | 1.00004 | `tinybvh` | 0.99993 | 1.16331 | 0.93460 | 0.93427 | `bvh-index` 0.06, `tinybvh` 0.94 |
+| budget 10x trace | 6.40502 | 1 | cap_holdout | 42 | 1.00000 | `uniform-grid` | 1.00000 | 1.00000 | 0.48844 | 1.08781 | `uniform-grid` 1.00 |
+| budget 10x trace | 6.40502 | 200 | cap_holdout | 42 | 0.99579 | `tinybvh` | 0.99571 | 1.14533 | 0.93619 | 0.93525 | `tinybvh` 0.67, `uniform-grid` 0.33 |
+| budget 10x trace | 6.40502 | 3600 | cap_holdout | 42 | 1.00004 | `tinybvh` | 0.99993 | 1.16331 | 0.93460 | 0.93427 | `bvh-index` 0.06, `tinybvh` 0.94 |
 
 ## Measured on a machine that passed the preflight
 
-Time per composite unit used by the gate: 12.471 ns (the median of the column below). One thread, the uncounted kernel. A build holds the structure's own build and its translation to the counted form.
+Time per composite unit used by the gate: 11.836 ns (the median of the column below). One thread, the uncounted kernel. A build holds the structure's own build and its translation to the counted form.
 
 | entrant | build ms, median | build ms, spread | trace ns per composite unit |
 |---|---:|---:|---:|
-| `bruteforce` | 0.0140 | 0.0058 - 0.0162 | 12.471 |
-| `bvh-index` | 2.3418 | 2.2005 - 2.4580 | 12.818 |
-| `tinybvh` | 2.3911 | 2.3144 - 2.5098 | 11.917 |
-| `flatbvh-sah` | 1.7601 | 1.6911 - 1.8541 | 12.104 |
-| `uniform-grid` | 0.4688 | 0.4385 - 0.5320 | 18.474 |
-| `rtree` | 16.7063 | 16.3867 - 22.9416 | 12.746 |
-| `pca-oriented` | 1.4948 | 1.4669 - 2.6708 | 11.475 |
+| `bruteforce` | 0.0091 | 0.0066 - 0.0171 | 12.567 |
+| `bvh-index` | 2.3221 | 2.0204 - 2.4397 | 11.836 |
+| `tinybvh` | 2.4496 | 2.3001 - 2.6230 | 11.509 |
+| `flatbvh-sah` | 1.7831 | 1.5996 - 1.8262 | 11.749 |
+| `uniform-grid` | 0.4794 | 0.4162 - 0.5029 | 18.054 |
+| `rtree` | 17.2320 | 16.4299 - 17.3980 | 12.513 |
+| `pca-oriented` | 1.5229 | 1.3927 - 1.5634 | 11.237 |
 
 ## What this does not say
 
