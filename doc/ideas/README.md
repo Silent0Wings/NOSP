@@ -10,12 +10,11 @@ This index covers all 64 ideas. Project overview: [root README](../../README.md)
 
 | Status | Ideas |
 |---|---|
-| PASS | 7 |
-| FAIL | 50 |
-| INCOMPLETE | 1 |
-| NOT RUN | 6 |
+| PASS | 10 |
+| FAIL | 52 |
+| INCOMPLETE | 2 |
 
-**0 of the 58 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 64 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -39,7 +38,7 @@ Which plane should split the root for a given view, and does a richer family of 
 | 07 | [asymmetric_split_depth](../../playground/07_asymmetric_split_depth/README.md) | Measure whether near and far sides should be refined to different depths. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/07_asymmetric_split_depth/) | [plan](../../.ignore/implementation/plan_asymmetric_split_depth_experiment.md) |
 | 56 | [classifier_vs_sah](../../playground/56_classifier_vs_sah/README.md) | Test idea 51's plain classifier directly against SAH on unseen directions. | **PASS** (3/3 units) | REVIEW | [folder](../../playground/56_classifier_vs_sah/) | [plan](../../.ignore/implementation/plan_classifier_vs_sah.md) |
 | 58 | [classifier_wall_clock](../../playground/58_classifier_wall_clock/README.md) | Time idea 56's classifier trees, SAH and the best constant tree in wall-clock traversal, not the proxy. | **FAIL** (0/3 units) | not checked | [folder](../../playground/58_classifier_wall_clock/) | [plan](../../.ignore/implementation/plan_classifier_wall_clock.md) |
-| 62 | [classifier_rejittered_rays](../../playground/62_classifier_rejittered_rays/README.md) | Idea 56's classifier picks, counted on ray grids that no label was computed on. | Not run | not checked | [folder](../../playground/62_classifier_rejittered_rays/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 62 | [classifier_rejittered_rays](../../playground/62_classifier_rejittered_rays/README.md) | Idea 56's classifier picks, counted on ray grids that no label was computed on. | **PASS** (3/3 units) | not checked | [folder](../../playground/62_classifier_rejittered_rays/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 
 ## View-conditioned predictors
 
@@ -62,9 +61,9 @@ Models that map a camera pose to partition parameters, from depth budgets to who
 | 49 | [mesh_embedding_conditioning](../../playground/49_mesh_embedding_conditioning/README.md) | Add a mesh descriptor to the recursive model, under leave-one-mesh-out. | **FAIL** (0/5 units) | REVIEW | [folder](../../playground/49_mesh_embedding_conditioning/) | [plan](../../.ignore/implementation/plan_mesh_embedding_conditioning.md) |
 | 50 | [leave_one_mesh_out_protocol](../../playground/50_leave_one_mesh_out_protocol/README.md) | A reusable leave-one-mesh-out harness, first applied to idea 09 unchanged. | **FAIL** (3/15 units) | REVIEW | [folder](../../playground/50_leave_one_mesh_out_protocol/) | [plan](../../.ignore/implementation/plan_leave_one_mesh_out_protocol.md) |
 | 54 | [uncertainty_ensemble_vote](../../playground/54_uncertainty_ensemble_vote/README.md) | Small node-level ensembles vote on each split; disagreement calls an exact sweep. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/54_uncertainty_ensemble_vote/) | [plan](../../.ignore/implementation/plan_uncertainty_ensemble_vote.md) |
-| 59 | [recursive_node_wise_confirm](../../playground/59_recursive_node_wise_confirm/README.md) | Idea 09 re-run with 1024 views and 256 held out, the same gate. | Not run | not checked | [folder](../../playground/59_recursive_node_wise_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
-| 60 | [rollback_vs_sah](../../playground/60_rollback_vs_sah/README.md) | Idea 43's learned rollback, gated against SAH instead of its own no-rollback tree. | Not run | not checked | [folder](../../playground/60_rollback_vs_sah/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
-| 61 | [hybrid_root_confirm](../../playground/61_hybrid_root_confirm/README.md) | Idea 47 re-run with 256 held-out views and a 120-epoch control, the same gate. | Not run | not checked | [folder](../../playground/61_hybrid_root_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 59 | [recursive_node_wise_confirm](../../playground/59_recursive_node_wise_confirm/README.md) | Idea 09 re-run with 1024 views and 256 held out, the same gate. | **PASS** (3/3 units) | not checked | [folder](../../playground/59_recursive_node_wise_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 60 | [rollback_vs_sah](../../playground/60_rollback_vs_sah/README.md) | Idea 43's learned rollback, gated against SAH instead of its own no-rollback tree. | **FAIL** (0/3 units) | not checked | [folder](../../playground/60_rollback_vs_sah/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 61 | [hybrid_root_confirm](../../playground/61_hybrid_root_confirm/README.md) | Idea 47 re-run with 256 held-out views and a 120-epoch control, the same gate. | **PASS** (3/3 units) | not checked | [folder](../../playground/61_hybrid_root_confirm/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 
 ## Model 1 on the high-depth-complexity mesh
 
@@ -79,8 +78,8 @@ Idea 01's model moved to the mesh with the most measured per-view root-split hea
 | 22 | [axis_split_model1_hdc_4bands_8seeds](../../playground/22_axis_split_model1_hdc_4bands_8seeds/README.md) | Idea 20's 4 bands re-run on 8 seeds. | **FAIL** (5/8 units) | REVIEW | [folder](../../playground/22_axis_split_model1_hdc_4bands_8seeds/) | [plan](../../.ignore/implementation/plan_model1_generalizer.md) |
 | 23 | [axis_split_model1_hdc_3bands_confirm](../../playground/23_axis_split_model1_hdc_3bands_confirm/README.md) | Confirmation of idea 21 on 8 fresh seeds. | **PASS** (8/8 units) | REVIEW | [folder](../../playground/23_axis_split_model1_hdc_3bands_confirm/) | [plan](../../.ignore/implementation/plan_model1_generalizer.md) |
 | 24 | [axis_split_model1_hdc_3bands_ensemble](../../playground/24_axis_split_model1_hdc_3bands_ensemble/README.md) | Seed ensembles of the 3-band model, to average out initialization variance. | **PASS** (4/4 units) | REVIEW | [folder](../../playground/24_axis_split_model1_hdc_3bands_ensemble/) | [plan](../../.ignore/implementation/plan_model1_generalizer.md) |
-| 63 | [hdc_3bands_fresh_seeds](../../playground/63_hdc_3bands_fresh_seeds/README.md) | Idea 23 re-run on 8 more fresh seeds, the same gate. | Not run | not checked | [folder](../../playground/63_hdc_3bands_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
-| 64 | [hdc_ensemble_fresh_seeds](../../playground/64_hdc_ensemble_fresh_seeds/README.md) | Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate. | Not run | not checked | [folder](../../playground/64_hdc_ensemble_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 63 | [hdc_3bands_fresh_seeds](../../playground/63_hdc_3bands_fresh_seeds/README.md) | Idea 23 re-run on 8 more fresh seeds, the same gate. | **FAIL** (6/8 units) | not checked | [folder](../../playground/63_hdc_3bands_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
+| 64 | [hdc_ensemble_fresh_seeds](../../playground/64_hdc_ensemble_fresh_seeds/README.md) | Idea 24's seed ensembles re-run as 8 fresh ensembles, the same gate. | **FAIL** (7/8 units) | not checked | [folder](../../playground/64_hdc_ensemble_fresh_seeds/) | [plan](../../.ignore/implementation/plan_passing_ideas_confirmations.md) |
 
 ## Partitioner gradient and structure selection
 
@@ -95,12 +94,12 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 14 | [per_view_structure_selection](../../playground/14_per_view_structure_selection/README.md) | Trace every structure per view and measure how view-dependent the winner is. | **PASS** (9/11 units) | OK | [folder](../../playground/14_per_view_structure_selection/) | [plan](../../.ignore/implementation/plan_per_view_structure_selection.md) |
 | 25 | [partitioner_gradient_frustum_cells_exact_depth](../../playground/25_partitioner_gradient_frustum_cells_exact_depth/README.md) | Idea 12 with depth slices fitted to the mesh's exact extent. | **FAIL** (0/24 units) | OK | [folder](../../playground/25_partitioner_gradient_frustum_cells_exact_depth/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) |
 | 40 | [per_view_selection_with_knn_fallback](../../playground/40_per_view_selection_with_knn_fallback/README.md) | A per-view selector that falls back to same-mesh kNN or the global best when unsure. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/40_per_view_selection_with_knn_fallback/) | [plan](../../.ignore/implementation/plan_per_view_selection_with_knn_fallback.md) |
-| 44 | [per_view_selection_top_k_rerank](../../playground/44_per_view_selection_top_k_rerank/README.md) | The selector proposes its top structures; a small real trace picks the winner. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/44_per_view_selection_top_k_rerank/) | [plan](../../.ignore/implementation/plan_per_view_selection_top_k_rerank.md) |
+| 44 | [per_view_selection_top_k_rerank](../../playground/44_per_view_selection_top_k_rerank/README.md) | The selector proposes its top structures; a small real trace picks the winner. | **FAIL** | REVIEW | [folder](../../playground/44_per_view_selection_top_k_rerank/) | [plan](../../.ignore/implementation/plan_per_view_selection_top_k_rerank.md) |
 | 45 | [per_view_selection_temporal_coherence](../../playground/45_per_view_selection_temporal_coherence/README.md) | Penalize structure switches between frames to cut flicker and rebuild cost. | **FAIL** | REVIEW | [folder](../../playground/45_per_view_selection_temporal_coherence/) | [plan](../../.ignore/implementation/plan_per_view_selection_temporal_coherence.md) |
 | 46 | [per_view_selection_regret_loss](../../playground/46_per_view_selection_regret_loss/README.md) | Build the per-view selector and train it on cost regret, not on accuracy. | **FAIL** (0/6 units) | REVIEW | [folder](../../playground/46_per_view_selection_regret_loss/) | [plan](../../.ignore/implementation/plan_per_view_selection_regret_loss.md) |
 | 51 | [cost_model_distillation](../../playground/51_cost_model_distillation/README.md) | A small network that predicts measured cost, used only to rank candidates. | **FAIL** (2/6 units) | REVIEW | [folder](../../playground/51_cost_model_distillation/) | [plan](../../.ignore/implementation/plan_cost_model_distillation.md) |
 | 52 | [frustum_cell_node_wise](../../playground/52_frustum_cell_node_wise/README.md) | Let each frustum cell choose its own split depth, if overhead leaves any room. | **FAIL** | REVIEW | [folder](../../playground/52_frustum_cell_node_wise/) | [plan](../../.ignore/implementation/plan_frustum_cell_node_wise.md) |
-| 55 | [speed_quality_pareto_policy](../../playground/55_speed_quality_pareto_policy/README.md) | Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. | **FAIL** (0/3 units) | REVIEW | [folder](../../playground/55_speed_quality_pareto_policy/) | [plan](../../.ignore/implementation/plan_speed_quality_pareto_policy.md) |
+| 55 | [speed_quality_pareto_policy](../../playground/55_speed_quality_pareto_policy/README.md) | Keep a build-versus-traversal Pareto set per view and pick by a runtime budget. | **INCOMPLETE** | REVIEW | [folder](../../playground/55_speed_quality_pareto_policy/) | [plan](../../.ignore/implementation/plan_speed_quality_pareto_policy.md) |
 
 ## kNN and the onion
 

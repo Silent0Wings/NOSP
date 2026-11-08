@@ -4,7 +4,7 @@
 
 **Abstract:** Measures build time and traversal cost for each structure and keeps, per view, the structures that are not beaten on both. A runtime budget then picks one from that set. The build cost is amortized over how many frames a structure stays in use, since a structure built once costs far less per frame. The gate still reaches one decision: at each declared budget, the policy must beat the best single structure that fits it.
 
-**Current status:** **FAIL** (0/3 units, full run 2026-11-05).
+**Current status:** **INCOMPLETE** (full run 2026-11-07).
 
 **Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices
 

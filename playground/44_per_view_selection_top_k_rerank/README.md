@@ -4,7 +4,7 @@
 
 **Abstract:** Idea 46's selector proposes its top structures for a view, and a small measured trace with few rays picks among them. The rays used for that estimate are charged to the method's cost, which is decisive: the whole per-view gain available on the bunny is only about 4.4 %. The arms therefore vary how often reranking runs and how many structures it compares, and report the net result after charging the estimate.
 
-**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
+**Current status:** **FAIL** (full run 2026-11-07).
 
 **Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'global best entrant (uniform-grid on the bunny, idea 14's definition) and the top-1 selector trained by this flow' is nested in the model's choices
 
