@@ -106,3 +106,5 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 
 - Run history: the full run of 2026-11-05 passed (classifier / SAH 0.99459, 0.99641, 0.99773). The text above that says "BUILT, no full run yet" and "Results: None" is older; the card is current. Idea 58 then timed these trees and found no wall-clock gain, so this is a proxy-only PASS.
 - None of the margin comes from picks equal to SAH, and no leak was found. But every arm was scored on the label grid, and the gain is smaller than the per-view label regret under re-jitter; seed 42 clears the constant criterion by 0.0006. Confirmation on four fresh ray grids: idea 62.
+
+**Outcome (2026-11-07):** confirmation idea 62 (jitter seeds 1-4) **PASSED 3/3**, classifier / SAH 0.9947-0.9978. This proxy PASS holds on fresh rays (idea 58: not in wall clock).

@@ -10,17 +10,19 @@ Owner goal of 2026-11-07, round 7 (`.ignore/owner_decisions.md`). Ideas: 09, 14,
 
 ## Final table
 
-Filled in as re-runs and confirmation ideas finish (section "Results"). Integrity is `playground/_shared/integrity.py <idea>` after the last run.
+Integrity is `playground/_shared/integrity.py` after the last run (2026-11-08): no idea is BROKEN (48 REVIEW, 16 OK of 64). Every REVIEW here is one already rated in its section. Confirmation verdict paths: `playground/_output/<59-64 folder>/full/verdict.json`.
+
+**Summary.** 09, 47 and 56 hold up under their confirmations (59, 61, 62); 14 still passes after its fix. 43 does not: idea 60 shows that its margin is the fixed collapse-to-SAH rule, learned / SAH 0.9997-1.0000. 23 and 24 do not reproduce on fresh seeds (63 FAIL 6/8, 64 FAIL 7/8). Their recorded PASSes stand as flow-written verdicts, but the claims they support are not confirmed.
 
 | idea | old verdict | new verdict | integrity | verdict.json | what ran |
 |---|---|---|---|---|---|
-| 09 | PASS 3/3 | (confirmation 59) | REVIEW | `playground/_output/09_recursive_node_wise_predictor/full/verdict.json` | not re-run (no bug); confirmation idea 59 |
+| 09 | PASS 3/3 | PASS 3/3 (not re-run, no bug); confirmation **59 PASS 3/3** | REVIEW (240 views < 256); 59 OK | `playground/_output/09_recursive_node_wise_predictor/full/verdict.json` | not re-run (no bug); confirmation idea 59 |
 | 14 | PASS 9/11 | **PASS 9/11** (VDI 0.4962 → 0.3955, oracle gain 4.369 → 5.693 %) | OK | `playground/_output/14_per_view_structure_selection/full/verdict.json` | re-run after the exporter fix |
-| 23 | PASS 8/8 | (confirmation 63) | REVIEW | `playground/_output/23_axis_split_model1_hdc_3bands_confirm/full/verdict.json` | not re-run (no bug); confirmation idea 63 |
-| 24 | PASS 4/4 | (confirmation 64) | REVIEW | `playground/_output/24_axis_split_model1_hdc_3bands_ensemble/full/verdict.json` | not re-run (no bug); confirmation idea 64 |
-| 43 | PASS 3/3 | pending | REVIEW | `playground/_output/43_recursive_node_wise_rollback/full/verdict.json` | re-run after the epochs fix; confirmation idea 60 |
-| 47 | PASS 3/3 | pending | REVIEW | `playground/_output/47_hybrid_global_local_split/full/verdict.json` | re-run after the epochs fix; confirmation idea 61 |
-| 56 | PASS 3/3 | (confirmation 62) | REVIEW | `playground/_output/56_classifier_vs_sah/full/verdict.json` | not re-run (no bug); confirmation idea 62 |
+| 23 | PASS 8/8 | PASS 8/8 (not re-run, no bug); confirmation **63 FAIL 6/8** | REVIEW (grandfathered rule 9); 63 REVIEW (same) | `playground/_output/23_axis_split_model1_hdc_3bands_confirm/full/verdict.json` | not re-run (no bug); confirmation idea 63 |
+| 24 | PASS 4/4 | PASS 4/4 (not re-run, no bug); confirmation **64 FAIL 7/8** | REVIEW (grandfathered rule 9); 64 REVIEW (same) | `playground/_output/24_axis_split_model1_hdc_3bands_ensemble/full/verdict.json` | not re-run (no bug); confirmation idea 64 |
+| 43 | PASS 3/3 | **PASS 3/3** after the epochs fix; confirmation **60 FAIL 0/3** | REVIEW (baseline nested); 60 REVIEW (baseline nested) | `playground/_output/43_recursive_node_wise_rollback/full/verdict.json` | re-run after the epochs fix; confirmation idea 60 |
+| 47 | PASS 3/3 | **PASS 3/3** after the epochs fix; confirmation **61 PASS 3/3** | REVIEW (240 views < 256); 61 OK | `playground/_output/47_hybrid_global_local_split/full/verdict.json` | re-run after the epochs fix; confirmation idea 61 |
+| 56 | PASS 3/3 | PASS 3/3 (not re-run, no bug); confirmation **62 PASS 3/3** | REVIEW (grandfathered rule 9); 62 REVIEW (same) | `playground/_output/56_classifier_vs_sah/full/verdict.json` | not re-run (no bug); confirmation idea 62 |
 
 Ideas re-run only because they share the fixed `nosp_structsel` (all FAIL before): 40, 44, 45, 46, 55.
 
@@ -30,7 +32,7 @@ Ideas re-run only because they share the fixed `nosp_structsel` (all FAIL before
 | 44 | FAIL 0/6 | FAIL (stopped early at its pre-check: no arm reaches 0.985 of the global best on cap_holdout, even with a perfect choice) | `playground/_output/44_per_view_selection_top_k_rerank/full/verdict.json` |
 | 45 | FAIL (pre-check: switch rate 0.00516 < 0.05) | FAIL (pre-check: switch rate 0.00245 < 0.05) | `playground/_output/45_per_view_selection_temporal_coherence/full/verdict.json` |
 | 46 | FAIL 0/6 | FAIL 0/6 | `playground/_output/46_per_view_selection_regret_loss/full/verdict.json` |
-| 55 | FAIL | pending (see Results) | `playground/_output/55_speed_quality_pareto_policy/full/verdict.json` |
+| 55 | FAIL 0/3 | **BLOCKED** (preflight refused for 30 min); INCOMPLETE on disk (timing INVALID) | `playground/_output/55_speed_quality_pareto_policy/full/verdict.json` |
 
 ## Shared findings (more than one idea)
 
@@ -240,7 +242,7 @@ Ideas re-run only because they share the fixed `nosp_structsel` (all FAIL before
 
 ## Results
 
-Logs: `.ignore/review/reruns_2026-11-07/<idea>.log`. Every re-run is `run_all.bat --force` (full), one at a time.
+Logs: `.ignore/review/reruns_2026-11-07/<idea>.log`. They are on this machine only: `*.log` is in the owner's global gitignore. The verdicts, preflight records and saved verdict copies in that folder are committed. Every re-run is `run_all.bat --force` (full), one at a time.
 
 **Batch 1: the `nosp_structsel` ideas after the S1, S2 and S3 fixes (2026-11-07, 20:25-21:56Z).**
 - **14: PASS → PASS (9/11).** 8 of 10 applicable entrants Ok plus the report, as before. The ungated findings moved: VDI 0.4962 → 0.3955, oracle gain 4.369 → 5.693 %; tinybvh now wins 60.45 % of views and uniform-grid 35.48 %. The tinybvh octant artifact (S1) is gone, so the VDI no longer carries it.
@@ -262,3 +264,11 @@ Logs: `.ignore/review/reruns_2026-11-07/<idea>.log`. Every re-run is `run_all.ba
 | 61 (confirms 47) | idea 47: PASS 3/3 | **PASS 3/3** | H1 / H0 0.98987, 0.99177, 0.99081; H1 / heuristic 0.98103, 0.98193, 0.98197 (256 held-out views); H1 / SAH (reported) 1.0102, 1.0111, 1.0112 | `playground/_output/61_hybrid_root_confirm/full/verdict.json` |
 | 60 (confirms 43) | idea 43: PASS 3/3 (vs no-rollback) | **FAIL 0/3** | learned rollback / SAH 1.00000, 0.99969, 0.99986 (gate ≤ 0.99). Learned / no-rollback 0.97502, 0.97662, 0.97326 would still pass idea 43's gate, but SAH / no-rollback alone is 0.97502, 0.97692, 0.97339: the fixed collapse-to-SAH rule gives all of it. **Idea 43's PASS does not survive a baseline outside the model's choices.** | `playground/_output/60_rollback_vs_sah/full/verdict.json` |
 | 63 (confirms 23) | idea 23: PASS 8/8 | **FAIL 6/8** | seed 1303 fails nosp_eval on interleaved (cap eta 0.5553); seed 1606 cap eta −0.3652; the other six pass (cap eta 0.545-0.776). **Idea 23's PASS does not reproduce on fresh seeds**, as the other machine's 7/8 already suggested. | `playground/_output/63_hdc_3bands_fresh_seeds/full/verdict.json` |
+| 64 (confirms 24) | idea 24: PASS 4/4 | **FAIL 7/8** | second full run (after the `[Errno 22]` ERROR): ensemble E7 cap pooled eta 0.3959 (gate > 0.514); E1-E6 and E8 have cap eta 0.5628-0.7983; every ensemble passes interleaved nosp_eval. **Idea 24's PASS does not reproduce on fresh seeds.** | `playground/_output/64_hdc_ensemble_fresh_seeds/full/verdict.json` |
+
+**55, third attempt: BLOCKED** (2026-11-08, 01:35-02:05Z). This was a timing-only resume, with no other work by this agent during it. All 40 preflight tries in 30 min were refused: P4 foreign CPU load was 10.6-63.8 % against the limit of 8 %, from chrome, node and Antigravity IDE, none of them part of this run. As the goal requires, the step is recorded **BLOCKED**, with the preflight records in `.ignore/review/reruns_2026-11-07/55_speed_quality_pareto_policy.log` and `rerun55_preflight.{json,md}` (the last try). The verdict on disk stays the second attempt's flow-written **INCOMPLETE** (timing INVALID, exit 3). The old verdict was FAIL 0/3, and no new verdict replaces it. To finish, the owner runs `playground-_speed_quality_pareto_policy
+un_all.bat` on a quiet machine; it resumes at the timing.
+
+**64, first full run: ERROR** (exit 1; `.ignore/review/reruns_2026-11-07/64.errno22.verdict.json`, log `64_hdc_ensemble_fresh_seeds.full.errno22.log`). The interleaved half finished (32 seeds, 78 min). Then the first cap_holdout seed died with `[Errno 22] Invalid argument` when it overwrote `checkpoints/best.npz`, a file it had already written several times (`np.savez`, `tools/training/nosp_train/experiment.py:408`). This is a transient Windows write error, most likely another process holding the file. It is an environment failure, not a verdict, so the flow ran once more from the train stage. [ambigious] [need revision]: one re-run after an ERROR is the conservative reading of "never retry a run hoping for a different result", which is about verdicts.
+
+**64, second full run: FAIL 7/8** (exit 4, 2026-11-08 04:27Z, log `.ignore/review/reruns_2026-11-07/64_hdc_ensemble_fresh_seeds.full.log`). The run resumed at the train stage and finished without error. E7 (seeds 2025-2028) has cap pooled eta 0.3959.

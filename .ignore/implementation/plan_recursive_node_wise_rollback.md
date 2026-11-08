@@ -90,3 +90,15 @@ class RollbackHead(nn.Module): ...  # P(collapse | h, g_local, v_cam)
 - Re-run idea 09 to confirm the base.
 
 Heavy runs stay deferred under the owner's build-only rule: `recursive-node-wise-rollback-run` in the backlog holds them.
+
+## Re-run 2026-11-07 (passing-ideas review)
+
+Bug 43-2 of `.ignore/review/passing_ideas_2026-11-07.md`: the base model trained 60 epochs, not idea 09's 120. Fixed in commit 65042951 (`scripts/run_flow.py` full `epochs=120`, test `test_the_base_model_trains_with_the_controls_settings`), then re-run in full (`run_all.bat --force`, log `.ignore/review/reruns_2026-11-07/43_recursive_node_wise_rollback.full.log`). The gate and view counts are unchanged.
+
+| | verdict | learned / no-rollback (1337, 7, 42), gate ≤ 0.99 |
+|---|---|---|
+| old | PASS 3/3 | 0.97009, 0.97272, 0.97074 |
+| new | PASS 3/3 | 0.97557, 0.97659, 0.97911 |
+
+The confirmation idea 60 (`playground/60_rollback_vs_sah/`, baseline = SAH, 1024 / 256 views) **FAILED 0/3**: learned / SAH 1.00000, 0.99969, 0.99986 against ≤ 0.99. SAH / no-rollback alone is 0.97502, 0.97692, 0.97339, so idea 43's margin is the fixed collapse-to-SAH rule, not the learned head.
+

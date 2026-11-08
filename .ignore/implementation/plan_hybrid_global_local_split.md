@@ -96,3 +96,15 @@ struct FixedRoot { std::uint8_t axis; float t; };
 - One guarded `add_subdirectory` block in root `CMakeLists.txt` (implementation stage only).
 
 Heavy runs stay deferred under the owner's build-only rule: `hybrid-global-local-split-run` in the backlog holds them.
+
+## Re-run 2026-11-07 (passing-ideas review)
+
+Bug 47-1 of `.ignore/review/passing_ideas_2026-11-07.md`: H0 trained 60 epochs, not idea 09's 120. Fixed in commit 65042951 (test `test_h0_trains_with_the_controls_settings`), then re-run in full (`run_all.bat --force`, log `.ignore/review/reruns_2026-11-07/47_hybrid_global_local_split.full.log`). The gate and view counts are unchanged.
+
+| | verdict | H1 / H0 (1337, 7, 42), gate ≤ 1 | H1 / heuristic, gate < 1 |
+|---|---|---|---|
+| old | PASS 3/3 | 0.99292, 0.99346, 0.99331 | 0.98632, 0.98397, 0.98691 |
+| new | PASS 3/3 | 0.99001, 0.99198, 0.98935 | 0.98431, 0.98224, 0.98170 |
+
+The confirmation idea 61 (`playground/61_hybrid_root_confirm/`, 1024 / 256 views) **PASSED 3/3**: H1 / H0 0.98987, 0.99177, 0.99081; H1 / heuristic 0.98103, 0.98193, 0.98197. H1 / SAH is 1.010-1.011 (reported, not gated).
+

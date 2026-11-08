@@ -46,3 +46,5 @@ From the review of the ideas whose full run passed (`.ignore/review/passing_idea
 - Erratum: the same declared run failed 7/8 on the other machine on 2026-10-18 (seed 303, cap_holdout 0.446). The PASS in the card is the 2026-11-05 re-run on this laptop with the same code, seeds and data; per-seed cap results swing with floating-point rounding, so 8/8 was about a 1-in-3 draw at the measured per-seed rate.
 - Gate wording: "mean eta >= 0.85" in the gate text is what nosp_eval calls passing, which is etaPooled >= 0.85 and costRatio < 1; the decision uses that. A zero-parameter 1-NN reaches interleaved eta 0.9265, above every seed.
 - Confirmation on 8 more fresh seeds: idea 63.
+
+**Outcome (2026-11-07):** confirmation idea 63 (8 fresh seeds, same gate) **FAILED 6/8**. This PASS does not reproduce on fresh seeds.

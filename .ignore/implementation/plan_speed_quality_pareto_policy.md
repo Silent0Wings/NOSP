@@ -100,3 +100,17 @@ def pick(front: list[Point], budget_ms: float, residency_frames: int) -> Point: 
 - Sidecar from `nosp_structsel`.
 
 Heavy runs stay deferred under the owner's build-only rule: `speed-quality-pareto-policy-run` in the backlog holds them.
+
+## Re-run 2026-11-07 (passing-ideas review)
+
+Re-run because it records `nosp_structsel`, after the shared fixes S1-S3 of `.ignore/review/passing_ideas_2026-11-07.md`. The gate, thresholds and view counts are unchanged.
+
+| attempt | verdict | what happened |
+|---|---|---|
+| old | FAIL 0/3 | `.ignore/review/old_verdicts_2026-11-07/55_speed_quality_pareto_policy.verdict.json` |
+| 1 (--force) | ERROR | `spp_build_timer.exe` predated the S1 fix, so its bvh-index composite differed from the rebuilt sidecar's by 1.15. Only that tool was rebuilt. |
+| 2 (--force) | INCOMPLETE (exit 3) | Preflight passed, but 25.5 % foreign load appeared during the timing, so no number was kept. This verdict stays on disk. |
+| 3 (resume, timing only) | **BLOCKED** | 40 preflight tries over 30 min were all refused (foreign load 10.6-63.8 %, limit 8 %: chrome, node, Antigravity IDE). Records: `.ignore/review/reruns_2026-11-07/55_speed_quality_pareto_policy.log`, `rerun55_preflight.{json,md}`. |
+
+The owner finishes it with `playground-_speed_quality_pareto_policyun_all.bat` on a quiet machine; it resumes at the timing. Before the timing, the trace-only policy / SAH proxy ratios were 0.8892-0.8899 (interleaved) and 0.9343-0.9346 (cap_holdout).
+
