@@ -55,7 +55,7 @@
   "52_frustum_cell_node_wise": "REVIEW: verdict-is-not-trivial: 240 views < 256",
   "53_path_segment_swap_with_selector": "OK",
   "54_uncertainty_ensemble_vote": "REVIEW: verdict-is-not-trivial: 240 views < 256",
-  "55_speed_quality_pareto_policy": "OK",
+  "55_speed_quality_pareto_policy": "REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices",
   "56_classifier_vs_sah": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "57_bucket_table_vs_sah": "OK",
   "58_classifier_wall_clock": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",

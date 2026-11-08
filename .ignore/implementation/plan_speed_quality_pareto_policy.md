@@ -112,6 +112,7 @@ Re-run because it records `nosp_structsel`, after the shared fixes S1-S3 of `.ig
 | 2 (--force) | INCOMPLETE (exit 3) | Preflight passed, but 25.5 % foreign load appeared during the timing, so no number was kept. This verdict stays on disk. |
 | 3 (resume, timing only) | **BLOCKED** | 40 preflight tries over 30 min were all refused (foreign load 10.6-63.8 %, limit 8 %: chrome, node, Antigravity IDE). Records: `.ignore/review/reruns_2026-11-07/55_speed_quality_pareto_policy.log`, `rerun55_preflight.{json,md}`. |
 | 4 (resume, timing only, 2026-11-08) | **BLOCKED**, no verdict written | Preflight passed at 1.9 % on try 3, then the flow exited 1 at the timing stage with no traceback and wrote nothing; `spp_build_timer` never started. It looks like an outside kill during the clean-up, unproved; not re-run. Details: the review file. New verdict: none; INCOMPLETE stays on disk. |
+| 5 (resume, timing only, 2026-11-08, approved by the owner) | **FAIL 0/3** (exit 4) | Valid timing: load 1.8 % before, 0.4 % after. Policy / best single structure 1.00045 at each of the 3 budgets (worst scored cell; gate <= 0.985). Old FAIL 0/3 -> new FAIL 0/3; final. |
 
-The owner finishes it with `playground\55_speed_quality_pareto_policy\run_all.bat` on a quiet machine; it resumes at the timing. Before the timing, the trace-only policy / SAH proxy ratios were 0.8892-0.8899 (interleaved) and 0.9343-0.9346 (cap_holdout).
+Before the timing, the trace-only policy / SAH proxy ratios were 0.8892-0.8899 (interleaved) and 0.9343-0.9346 (cap_holdout).
 
