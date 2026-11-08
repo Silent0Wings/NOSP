@@ -426,3 +426,12 @@ Scope: keeping the ideas whose win held up after the passing-ideas review, with 
 3. **Which data:** the full run with everything in it, including the CSVs and logs the global gitignore drops. Quick runs are not copied.
 4. **What kind of copy:** a frozen record, not a runnable copy. Re-runs happen in `playground/`. `MANIFEST.sha256` and `tests/lint/test_winning_ideas.py` keep the copy byte-identical to what graduated.
 5. **Tracked by git:** `winning_ideas/` is committed and pushed. Its own `.gitignore` re-includes `*.csv` and `*.log`, and its `.gitattributes` (`* -text`) keeps the bytes the manifest checks.
+
+## Owner decisions, round 9 (2026-11-08): two idea reports
+
+Scope: LaTeX reports built from the recorded results. Asked as multiple choice; each answer below is the owner's.
+
+1. **Failed report:** the 57 ideas that did not win: the 53 FAIL ideas, 23, 24 and 43 (full PASS, then failed confirmation by 63, 64 and 60, shown with both verdicts), and 35 (INCOMPLETE, shown as no result).
+2. **Baseline section:** in both reports.
+3. **Output:** `doc/repport/`, next to `repport_1.tex`, with compiled PDFs, committed and pushed.
+4. **CI stand-in (owner, 2026-11-08):** GitHub refused to start the job on `e973ed45` (billing or spending limit), so the owner chose a local run as ground truth. It uses CI's options and test filter in `build-variants/ci_local`, with MinGW-Builds GCC 14.2 rather than CI's MSYS2 UCRT64 GCC. On `e973ed45` it built cleanly and passed 327 of 327 tests. It is reported as a local run, never as CI green. [ambigious] [need revision]
