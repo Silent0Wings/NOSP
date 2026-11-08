@@ -4,7 +4,7 @@
 
 **Abstract:** Builds the per-view structure selector that idea 14 only motivated, from a pose to the cheapest structure, using idea 14's measured per-view costs. It trains two versions: one on classification accuracy and one on regret, the extra cost compared with the best structure for that view. With a regret loss, near-ties stop counting as errors. The selector code here is also what ideas 40, 44, 45 and 53 reuse.
 
-**Current status:** **FAIL** (0/6 units, full run 2026-11-05).
+**Current status:** **FAIL** (0/6 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 

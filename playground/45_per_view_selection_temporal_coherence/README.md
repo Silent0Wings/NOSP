@@ -4,7 +4,7 @@
 
 **Abstract:** Runs idea 46's selector along scripted camera paths and penalizes switching structures between consecutive frames. An online hysteresis policy is compared with an offline dynamic-programming schedule, which serves as the bound. Switch counts and measured trace costs are reported together. The question is whether most switches can be removed while keeping nearly all of the per-view gain, once switching has a real price.
 
-**Current status:** **FAIL** (full run 2026-11-05).
+**Current status:** **FAIL** (full run 2026-11-07).
 
 **Integrity check (2026-11-06):** REVIEW: verdict-is-not-trivial: baseline 'the same selector with no penalty, trained by this flow, on the same held-out runs' is nested in the model's choices
 
