@@ -1,0 +1,194 @@
+{
+  "idea": "68_model_tree_onion_cache",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every mesh (bunny, dragon_res4, dragon_res3): pooled merged cost / pooled SAH cost on the held-out views < 1, and the upper end of its 95 % cell-cluster bootstrap CI < 1",
+  "passed": 0,
+  "total": 3,
+  "key_metrics": {
+    "d_max_bunny_seed1337": 0.11148,
+    "hit_rate_bunny_seed1337": 0.73438,
+    "d_max_bunny_seed7": 0.116385,
+    "hit_rate_bunny_seed7": 0.85156,
+    "d_max_bunny_seed42": 0.14586,
+    "hit_rate_bunny_seed42": 0.86719,
+    "ratio_vs_sah_bunny": 1.020003,
+    "ci_high_bunny": 1.021961,
+    "model_vs_sah_pooled_bunny": 1.020207,
+    "hit_rate_pooled_bunny": 0.817708,
+    "d_max_dragon_res4_seed1337": 0.109963,
+    "hit_rate_dragon_res4_seed1337": 0.57031,
+    "d_max_dragon_res4_seed7": 0.116385,
+    "hit_rate_dragon_res4_seed7": 0.91016,
+    "d_max_dragon_res4_seed42": 0.107737,
+    "hit_rate_dragon_res4_seed42": 0.26953,
+    "ratio_vs_sah_dragon_res4": 1.000694,
+    "ci_high_dragon_res4": 1.003448,
+    "model_vs_sah_pooled_dragon_res4": 1.000541,
+    "hit_rate_pooled_dragon_res4": 0.583333,
+    "d_max_dragon_res3_seed1337": 0.106917,
+    "hit_rate_dragon_res3_seed1337": 0.17578,
+    "d_max_dragon_res3_seed7": 0.116385,
+    "hit_rate_dragon_res3_seed7": 0.89844,
+    "d_max_dragon_res3_seed42": 0.14586,
+    "hit_rate_dragon_res3_seed42": 0.92188,
+    "ratio_vs_sah_dragon_res3": 1.006886,
+    "ci_high_dragon_res3": 1.00892,
+    "model_vs_sah_pooled_dragon_res3": 1.006993,
+    "hit_rate_pooled_dragon_res3": 0.665365
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "06_summary/gate_summary.md",
+  "detail": "every mesh must satisfy ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1: 0/3 pass; Gate declared in .ignore/implementation/plan_merge_ideas_66_70.md (owner round 11), before any run",
+  "finished_utc": "2026-11-08T23:21:24+00:00",
+  "provenance": {
+    "flow_sha256": "019e16d771cc6c0dffda660b7f5b18eb5dd73302fd4624988ed896bb4e360610",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "1aa5cf569c6074c2c63448e02b937a235d3f3de9",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/bunny_v1024_r64_seed1337_fixed.nospds",
+        "sha256": "5ad33c0e29e8f6251376e505bcd72d4f2a192edf7d282b2af43e3c53019fba55",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datasets"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/dragon_res4_v1024_r64_seed1337_fixed.nospds",
+        "sha256": "01972565bec6bc71b701fbff5df5081155fe44f74309abb09c2fff7adaad004d",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datasets"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/dragon_res3_v1024_r64_seed1337_fixed.nospds",
+        "sha256": "33b32e818d86555cee75c37b79a187b22c8e2ff14856b5a7b271cf0331c04749",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "cached",
+        "stage": "datasets"
+      },
+      {
+        "path": "build/bin/nosp_hier_datagen.exe",
+        "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+        "stage": "labels"
+      },
+      {
+        "path": "build/bin/x38_family_tree.exe",
+        "sha256": "8a33bea7c4400e9a203a76224ddef8e43975af87b9abb5b4e004e3bc13d4893a",
+        "stage": "rollouts"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "cache"
+      }
+    ],
+    "stages": [
+      {
+        "name": "datasets",
+        "status": "ran",
+        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
+        "finished_utc": "2026-11-08T21:59:17+00:00"
+      },
+      {
+        "name": "labels",
+        "status": "ran",
+        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
+        "finished_utc": "2026-11-08T22:28:06+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
+        "finished_utc": "2026-11-08T23:10:24+00:00"
+      },
+      {
+        "name": "rollouts",
+        "status": "ran",
+        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
+        "finished_utc": "2026-11-08T23:10:51+00:00"
+      },
+      {
+        "name": "cache",
+        "status": "ran",
+        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
+        "finished_utc": "2026-11-08T23:21:17+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "761f20fb81e961607d7d50bcd55e4299f6ad8d7bf0d90f35dd08e50f80cda90b",
+        "finished_utc": "2026-11-08T23:21:17+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_sah_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every mesh (bunny, dragon_res4, dragon_res3)",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the SAH tree nosp_pred_eval rebuilds on the same held-out views and rays; the model's own tree reported beside it",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "pooled nosp_pred_eval tree-mode pred_cost of the merged trees (cache on a hit, model on a miss) / pooled sah_cost_rebuilt over the held-out views of the three seeds; 95 % CI over whole direction cells; gate declared in .ignore/implementation/plan_merge_ideas_66_70.md (owner round 11 of owner_decisions.md) before any run",
+      "describe": "every mesh: ratio_vs_sah < 1 and ratio_vs_sah_ci_upper < 1"
+    },
+    "units": {
+      "views": 1024,
+      "seeds": 3
+    },
+    "predictions": []
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "idea": "71_structure_kmeans_swap",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every mesh (bunny, dragon_res4, dragon_res3), taking the worst of 3 k-means seeds: on the held-out unseen directions (cap_holdout), pooled k-means-pick cost / pooled best-single-structure cost < 1, and the upper bound of its 95 % bootstrap CI, resampling whole directions, < 1",
+  "passed": 1,
+  "total": 3,
+  "key_metrics": {
+    "eye_gap_bunny": 4.993896407512466e-09,
+    "eye_gap_dragon_res4": 4.9984740790876e-09,
+    "eye_gap_dragon_res3": 4.999389568993706e-09,
+    "views_per_mesh": 6000,
+    "kmeans_vs_single_bunny_interleaved_seed1": 0.952786,
+    "kmeans_vs_single_bunny_interleaved_seed2": 0.952854,
+    "kmeans_vs_single_bunny_interleaved_seed3": 0.951779,
+    "kmeans_vs_single_worst_bunny_interleaved": 0.952854,
+    "kmeans_vs_single_bunny_cap_holdout_seed1": 0.885865,
+    "kmeans_vs_single_bunny_cap_holdout_seed2": 0.87787,
+    "kmeans_vs_single_bunny_cap_holdout_seed3": 0.871547,
+    "kmeans_vs_single_worst_bunny_cap_holdout": 0.885865,
+    "kmeans_vs_single_dragon_res4_interleaved_seed1": 0.974552,
+    "kmeans_vs_single_dragon_res4_interleaved_seed2": 0.976023,
+    "kmeans_vs_single_dragon_res4_interleaved_seed3": 0.974924,
+    "kmeans_vs_single_worst_dragon_res4_interleaved": 0.976023,
+    "kmeans_vs_single_dragon_res4_cap_holdout_seed1": 1.02783,
+    "kmeans_vs_single_dragon_res4_cap_holdout_seed2": 1.031459,
+    "kmeans_vs_single_dragon_res4_cap_holdout_seed3": 1.032664,
+    "kmeans_vs_single_worst_dragon_res4_cap_holdout": 1.032664,
+    "kmeans_vs_single_dragon_res3_interleaved_seed1": 0.999278,
+    "kmeans_vs_single_dragon_res3_interleaved_seed2": 0.999188,
+    "kmeans_vs_single_dragon_res3_interleaved_seed3": 0.999508,
+    "kmeans_vs_single_worst_dragon_res3_interleaved": 0.999508,
+    "kmeans_vs_single_dragon_res3_cap_holdout_seed1": 1.0,
+    "kmeans_vs_single_dragon_res3_cap_holdout_seed2": 1.0,
+    "kmeans_vs_single_dragon_res3_cap_holdout_seed3": 1.0,
+    "kmeans_vs_single_worst_dragon_res3_cap_holdout": 1.0
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "03_summary/gate_summary.md",
+  "detail": "every mesh must satisfy ratio_vs_best_single < 1 and ratio_vs_best_single_ci_upper < 1: 1/3 pass; Gate written in .ignore/implementation/plan_merge_ideas_66_70.md (idea 71, round 12), before any code or run; its bound is CFG gate_bound",
+  "finished_utc": "2026-11-08T23:22:38+00:00",
+  "provenance": {
+    "flow_sha256": "fd288ae43b674ccd51f503605745b9cb01a76481e91a7989ae7c5c146d72ec13",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d"
+    },
+    "git_commit": "1aa5cf569c6074c2c63448e02b937a235d3f3de9",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [],
+    "stages": [
+      {
+        "name": "inputs",
+        "status": "ran",
+        "code_sha256": "c28f35b4634e94e60b361751167633c3450e306aad064d4494e499e80aee5a81",
+        "finished_utc": "2026-11-08T23:22:25+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "c28f35b4634e94e60b361751167633c3450e306aad064d4494e499e80aee5a81",
+        "finished_utc": "2026-11-08T23:22:31+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "c28f35b4634e94e60b361751167633c3450e306aad064d4494e499e80aee5a81",
+        "finished_utc": "2026-11-08T23:22:31+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_best_single",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ratio_vs_best_single_ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        }
+      ],
+      "quantifier_phrase": "for every mesh (bunny, dragon_res4, dragon_res3)",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 3,
+      "baseline": "the best single structure: the column with the lowest pooled cost over the same training views; the worst of the 3 k-means seeds on cap_holdout is the mesh's row",
+      "baseline_nested": true,
+      "model_scored": false,
+      "min_views_full": 256,
+      "min_seeds_full": 3,
+      "notes": "k-means picks one prebuilt structure per region of view directions; counted composites from idea 65's recorded per-view costs; SAH and the per-view ceiling are reported beside it; declared in the plan before any code or run",
+      "describe": "every mesh: ratio_vs_best_single < 1 and ratio_vs_best_single_ci_upper < 1"
+    },
+    "units": {
+      "views": null,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}

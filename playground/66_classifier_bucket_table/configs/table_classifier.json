@@ -1,0 +1,36 @@
+{
+  "_comment": "Idea 66, fixed before any run. Meshes and their sha256 are idea 65's configs/table.json. The classifier, its training and the pick are idea 56's and idea 51's, unchanged (configs/classifier values copied from idea 56). Gate thresholds, seeds and folds: .ignore/implementation/plan_merge_ideas_66_70.md, section 66. The bootstrap seed is idea 56's, so both ideas resample the same way. Do not change after the first full run.",
+  "meshes": {
+    "bunny": null,
+    "dragon_res4": {
+      "path": "external/3d/dragon_res4.obj.txt",
+      "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+    },
+    "dragon_res3": {
+      "path": "external/3d/dragon_res3.obj.txt",
+      "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+    }
+  },
+  "views": {"bunny": 1080, "dragon_res4": 1000, "dragon_res3": 1000},
+  "quick_views": 30,
+  "rays": 64,
+  "quick_rays": 16,
+  "shells": "0.4,0.6,1,2,4,8",
+  "datagen_seed": 1337,
+  "seeds": [1337, 7, 42],
+  "epochs": 60,
+  "quick_epochs": 2,
+  "classifier": {"hidden": 40},
+  "train": {"learning_rate": 0.001, "batch_views": 32},
+  "cells_per_side": 4,
+  "gate_split": "cap_holdout",
+  "reported_splits": ["interleaved"],
+  "gate_max_ratio": 1.0,
+  "gate_max_ci_upper": 1.0,
+  "ci_level": 0.95,
+  "bootstrap_resamples": 10000,
+  "quick_bootstrap_resamples": 200,
+  "bootstrap_seed": 20261105,
+  "idea51_views": 1000,
+  "min_angle_from_idea51_deg": 1.0
+}

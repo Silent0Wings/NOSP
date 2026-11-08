@@ -1,0 +1,72 @@
+{
+  "fingerprint": "2814a7fd26eb2bc4",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "datasets": {
+          "bunny": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "dragon_res4": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\dragon_res4_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "dragon_res3": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\dragon_res3_v1000_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "records_per_mesh": 6000
+      },
+      "code_sha256": "e8e62fde6c0eb0a90c8246a6b32c304627d1ffbfbe4391162e4b1849c2bbad29",
+      "finished_utc": "2026-11-08T19:20:33+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\70_onion_kmeans_fallback\\quick\\02_score\\scores.json"
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "combo_vs_sah_bunny_interleaved_seed1": 0.989425,
+        "combo_vs_sah_bunny_interleaved_seed2": 0.991899,
+        "combo_vs_sah_bunny_interleaved_seed3": 0.997173,
+        "combo_vs_sah_worst_bunny_interleaved": 0.997173,
+        "combo_vs_sah_bunny_cap_holdout_seed1": 1.000389,
+        "combo_vs_sah_bunny_cap_holdout_seed2": 0.990537,
+        "combo_vs_sah_bunny_cap_holdout_seed3": 0.990537,
+        "combo_vs_sah_worst_bunny_cap_holdout": 1.000389,
+        "combo_vs_sah_dragon_res4_interleaved_seed1": 0.968935,
+        "combo_vs_sah_dragon_res4_interleaved_seed2": 0.971183,
+        "combo_vs_sah_dragon_res4_interleaved_seed3": 0.969853,
+        "combo_vs_sah_worst_dragon_res4_interleaved": 0.971183,
+        "combo_vs_sah_dragon_res4_cap_holdout_seed1": 0.99089,
+        "combo_vs_sah_dragon_res4_cap_holdout_seed2": 0.966657,
+        "combo_vs_sah_dragon_res4_cap_holdout_seed3": 0.966986,
+        "combo_vs_sah_worst_dragon_res4_cap_holdout": 0.99089,
+        "combo_vs_sah_dragon_res3_interleaved_seed1": 0.987144,
+        "combo_vs_sah_dragon_res3_interleaved_seed2": 0.984974,
+        "combo_vs_sah_dragon_res3_interleaved_seed3": 0.988743,
+        "combo_vs_sah_worst_dragon_res3_interleaved": 0.988743,
+        "combo_vs_sah_dragon_res3_cap_holdout_seed1": 0.991513,
+        "combo_vs_sah_dragon_res3_cap_holdout_seed2": 0.978745,
+        "combo_vs_sah_dragon_res3_cap_holdout_seed3": 0.977488,
+        "combo_vs_sah_worst_dragon_res3_cap_holdout": 0.991513
+      },
+      "code_sha256": "e8e62fde6c0eb0a90c8246a6b32c304627d1ffbfbe4391162e4b1849c2bbad29",
+      "finished_utc": "2026-11-08T19:20:33+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "03_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah <= 0.99: 0/3 pass; Gate written in .ignore/implementation/plan_merge_ideas_66_70.md (idea 70), before any code or run; its threshold is CFG gate_max_ratio"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "e8e62fde6c0eb0a90c8246a6b32c304627d1ffbfbe4391162e4b1849c2bbad29",
+      "finished_utc": "2026-11-08T19:20:33+00:00",
+      "binaries": []
+    }
+  }
+}

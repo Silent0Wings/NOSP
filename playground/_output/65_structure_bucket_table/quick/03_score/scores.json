@@ -1,0 +1,105 @@
+{
+ "bunny": {
+  "interleaved": {
+   "train_views": 144,
+   "heldout_views": 36,
+   "ratio_vs_best_single": 0.9593612584923363,
+   "ci_low": 0.8783485563641363,
+   "ci_high": 1.0,
+   "table_vs_sah": 0.9016899252023074,
+   "single_vs_sah": 0.9398856970932294,
+   "oracle_vs_best_single": 0.9479194901212158,
+   "best_single": "tinybvh",
+   "empty_cells": 72,
+   "picks": {
+    "tinybvh": 30,
+    "uniform-grid": 6
+   },
+   "time_priced_vs_best_single": 1.034023614695336
+  },
+  "cap_holdout": {
+   "train_views": 162,
+   "heldout_views": 18,
+   "ratio_vs_best_single": 1.039707018130286,
+   "ci_low": 1.0,
+   "ci_high": 1.0789814292861255,
+   "table_vs_sah": 0.9691907698055199,
+   "single_vs_sah": 0.9321768083747514,
+   "oracle_vs_best_single": 0.9988930340742859,
+   "best_single": "tinybvh",
+   "empty_cells": 69,
+   "picks": {
+    "tinybvh": 12,
+    "uniform-grid": 6
+   },
+   "time_priced_vs_best_single": 1.2550748552516848
+  }
+ },
+ "dragon_res4": {
+  "interleaved": {
+   "train_views": 144,
+   "heldout_views": 36,
+   "ratio_vs_best_single": 0.9773444352346895,
+   "ci_low": 0.9333696711706392,
+   "ci_high": 1.0017031536709367,
+   "table_vs_sah": 0.947633386892329,
+   "single_vs_sah": 0.9696002276462279,
+   "oracle_vs_best_single": 0.9143310278780125,
+   "best_single": "tinybvh",
+   "empty_cells": 72,
+   "picks": {
+    "tinybvh": 24,
+    "uniform-grid": 12
+   }
+  },
+  "cap_holdout": {
+   "train_views": 162,
+   "heldout_views": 18,
+   "ratio_vs_best_single": 1.0,
+   "ci_low": 1.0,
+   "ci_high": 1.0,
+   "table_vs_sah": 0.9812377430518985,
+   "single_vs_sah": 0.9812377430518985,
+   "oracle_vs_best_single": 0.9917006069013425,
+   "best_single": "tinybvh",
+   "empty_cells": 69,
+   "picks": {
+    "tinybvh": 18
+   }
+  }
+ },
+ "dragon_res3": {
+  "interleaved": {
+   "train_views": 144,
+   "heldout_views": 36,
+   "ratio_vs_best_single": 0.9996956395469981,
+   "ci_low": 0.9990686250409541,
+   "ci_high": 1.0,
+   "table_vs_sah": 0.7773441388538987,
+   "single_vs_sah": 0.7775808036995583,
+   "oracle_vs_best_single": 0.9750572959048546,
+   "best_single": "tinybvh",
+   "empty_cells": 72,
+   "picks": {
+    "bvh-index": 6,
+    "tinybvh": 30
+   }
+  },
+  "cap_holdout": {
+   "train_views": 162,
+   "heldout_views": 18,
+   "ratio_vs_best_single": 1.0047692571985845,
+   "ci_low": 1.0,
+   "ci_high": 1.0092461539854545,
+   "table_vs_sah": 0.8246937622088988,
+   "single_vs_sah": 0.8207792548393076,
+   "oracle_vs_best_single": 0.9949054126000211,
+   "best_single": "tinybvh",
+   "empty_cells": 69,
+   "picks": {
+    "bvh-index": 6,
+    "tinybvh": 12
+   }
+  }
+ }
+}

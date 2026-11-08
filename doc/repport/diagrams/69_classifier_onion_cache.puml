@@ -1,0 +1,55 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 69: Onion Cache over the Classifier (ideas 56 + onion)
+
+package "For each mesh: bunny, dragon_res4, dragon_res3" {
+    rectangle "<b>train</b>\nidea 56's classifier, 3 seeds\ntraining views only" as train
+    rectangle "<b>picks</b>\nclassifier pick for every\ntraining view (the cache)\nand every held-out view" as picks
+}
+
+package "For each split: cap_holdout (gated), interleaved (reported)" {
+    rectangle "<b>Inner cap</b>\ntop 15 % of training directions\nby height, cache from the rest" as cap
+    rectangle "<b>d_max</b>\nlargest distance whose hits\nkeep stored / classifier\nupper bound <= 1" as dmax
+    rectangle "<b>Held-out view</b>\n5 nearest cached views\nof other directions" as lookup
+    rectangle "<b>Hit</b>\nall 5 picks agree and\n5th distance <= d_max:\ntake the cached pick" as hit
+    rectangle "<b>Miss</b>\nrun the classifier" as miss
+}
+
+rectangle "<b>Gate</b>\nmerged cost / SAH < 1 and\nits CI upper bound < 1\nevery mesh, worst of 3 seeds" as gate #DCFCE7
+rectangle "<b>Reported, not gated</b>\nhit rate, classifier / SAH,\nmerged / classifier,\nbest constant / SAH" as report #FEF3C7
+
+train --> picks
+picks --> cap
+cap --> dmax
+picks --> lookup
+dmax --> lookup
+lookup --> hit
+lookup --> miss
+hit --> gate
+miss --> gate
+gate ..> report
+
+@enduml

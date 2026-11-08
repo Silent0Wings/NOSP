@@ -1,0 +1,50 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 65: Direction Table Picks a Structure (ideas 14 + 57)
+
+package "For each mesh: bunny, dragon_res4, dragon_res3" {
+    rectangle "<b>poses</b>\n1000 directions x 6 shells\nfrom this mesh's bounds" as poses
+    rectangle "<b>select</b>\nnosp_structsel counts 7 structures\non every view" as select
+}
+
+package "For each split: interleaved, cap_holdout" {
+    rectangle "<b>Training views only</b>\nfill 96 direction cells:\neach keeps its cheapest structure" as fit
+    rectangle "<b>Best single structure</b>\nlowest total cost\non the same training views" as single
+    rectangle "<b>Held-out views</b>\neach view looks up its direction\nand uses that cell's structure" as score
+}
+
+rectangle "<b>Gate</b>\ntable cost / best single cost <= 0.97\non every mesh and split" as gate #DCFCE7
+rectangle "<b>Reported, not gated</b>\nSAH, per-view ceiling, CI,\ntime-priced bunny only" as report #FEF3C7
+
+poses --> select
+select --> fit
+select --> single
+fit --> score
+single --> gate
+score --> gate
+score ..> report
+
+@enduml

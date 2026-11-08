@@ -1,0 +1,35 @@
+{
+  "_comment": "Idea 69, fixed before any run: .ignore/implementation/plan_merge_ideas_66_70.md, section 69 and section 0. Meshes and sha256 copied from playground/65_structure_bucket_table/configs/table.json. Classifier, train settings, gate split and idea 51 pins from idea 56 (classifier.json and run_flow.py). Quick values are wiring only. Do not change after the first full run.",
+  "meshes": {
+    "bunny": null,
+    "dragon_res4": {
+      "path": "external/3d/dragon_res4.obj.txt",
+      "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+    },
+    "dragon_res3": {
+      "path": "external/3d/dragon_res3.obj.txt",
+      "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+    }
+  },
+  "views": {"bunny": 1080, "dragon_res4": 1000, "dragon_res3": 1000},
+  "shells": "0.4,0.6,1,2,4,8",
+  "datagen_seed": 1337,
+  "rays": 64,
+  "epochs": 60,
+  "seeds": [1337, 7, 42],
+  "gate_split": "cap_holdout",
+  "reported_splits": ["interleaved"],
+  "gate_max_ratio": 1.0,
+  "gate_max_ci_upper": 1.0,
+  "classifier": {"hidden": 40},
+  "train": {"learning_rate": 0.001, "batch_views": 32},
+  "neighbours": 5,
+  "inner_cap_fraction": 0.15,
+  "d_max_upper_limit": 1.0,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261108,
+  "ci_level": 0.95,
+  "idea51_views": 1000,
+  "min_angle_from_idea51_deg": 1.0,
+  "quick": {"views": 30, "rays": 16, "epochs": 2, "seeds": [1337, 7], "resamples": 200}
+}

@@ -1,0 +1,47 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 71: K-means Picks One Structure, Then Swap
+
+package "Inputs: idea 65's recorded outputs" {
+    rectangle "<b>pose lists and sidecars</b>\nseven entrants counted on every view\nbunny, dragon_res4, dragon_res3" as inputs
+    rectangle "<b>cached datasets</b>\nsahCost of every view\n(default SAH, column 0)" as sah
+}
+
+package "For each mesh and split: interleaved, cap_holdout" {
+    rectangle "<b>Training views only</b>\nbest single column (lowest total)\nk-means: 64 clusters,\neach keeps its cheapest column" as fit
+    rectangle "<b>Held-out views</b>\neach goes to its nearest centre\nand pays that column's cost" as score
+}
+
+rectangle "<b>Gate</b>\nk-means / best single < 1\nand its CI upper bound < 1\non every mesh (worst of 3 seeds, cap_holdout)" as gate #DCFCE7
+rectangle "<b>Reported, not gated</b>\nk-means / SAH, per-view ceiling,\nstructures picked, bunny time-priced" as report #FEF3C7
+
+inputs --> fit
+sah --> fit
+fit --> score
+score --> gate
+score ..> report
+
+@enduml
