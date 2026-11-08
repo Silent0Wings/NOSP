@@ -1,16 +1,16 @@
 {
   "mode": "tree",
   "views": 60,
-  "meanEta": 0.146757711,
+  "meanEta": 0.0544375083,
   "medianEta": 0,
   "p10Eta": 0,
-  "etaPooled": 0.121351692,
-  "costRatio": 0.997729706,
+  "etaPooled": 0.0785925416,
+  "costRatio": 0.998529661,
   "oracleCostRatio": 0.981291617,
   "regressionCount": 0,
-  "degenerateCount": 43,
+  "degenerateCount": 45,
   "sahParityMaxRelErr": 0,
-  "populationB": {"views": 51, "meanEta": 0.106312977, "minHeadroomPct": 1},
+  "populationB": {"views": 51, "meanEta": 0.0637920979, "minHeadroomPct": 1},
   "gatePassed": false,
   "requiredEta": 0.850000024
 }

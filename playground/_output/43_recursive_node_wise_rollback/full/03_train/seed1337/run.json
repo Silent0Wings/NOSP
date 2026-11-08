@@ -1,6 +1,6 @@
 {
   "device": "cpu",
-  "epochs": 60,
+  "epochs": 120,
   "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\02_labels\\trees.hier",
   "hier_sha256": "474db98cc8cf0d25aea58a5d0511c6586eceeff8be013f66ba89d368de826785",
   "holdout_view_indices": [
@@ -71,7 +71,7 @@
   "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external\\3d\\bunny.obj.txt",
   "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
   "model_onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\43_recursive_node_wise_rollback\\full\\03_train\\seed1337\\model.onnx",
-  "model_onnx_sha256": "9040f4d3e3c343b09a45e8e6439e257912d5ea3df97805950ac28aaf19dc8380",
+  "model_onnx_sha256": "c5379386fd790c329e533a86a6953f427d550de110cd8b4ab9463b4f89d82610",
   "node_count": 3600,
   "quick": false,
   "seed": 1337,

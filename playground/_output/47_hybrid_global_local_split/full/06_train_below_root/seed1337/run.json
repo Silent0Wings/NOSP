@@ -1,6 +1,6 @@
 {
   "device": "cpu",
-  "epochs": 60,
+  "epochs": 120,
   "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\05_label_below_root\\below_root.hier",
   "hier_sha256": "1a414c614098d8c5aeb676a4ff3445ca1f285dbf555b6a1014ff0be86273efe1",
   "holdout_view_indices": [
@@ -71,7 +71,7 @@
   "mesh": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\external\\3d\\bunny.obj.txt",
   "mesh_sha256": "e4bfe098950c61c42190fefe8f23ad7b469da8d5d488c8f8e28a0e0b00c4c88c",
   "model_onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\47_hybrid_global_local_split\\full\\06_train_below_root\\seed1337\\model.onnx",
-  "model_onnx_sha256": "781d61892cee9698502129d9075ec7aebaf348f5c10107647b11f5e049a3b008",
+  "model_onnx_sha256": "5e6d1d1545b949561ae7fa49da304a9f1465b1894d925b4df6d4678242b9e1cd",
   "node_count": 3600,
   "quick": false,
   "seed": 1337,

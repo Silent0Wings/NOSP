@@ -12,8 +12,8 @@ Means and medians use each entrant's own Ok views; the paired ratio uses the vie
 | id | entrant | status | config | Ok views | mean composite | median composite | paired ratio vs flatbvh-sah |
 |---:|---|---|---|---:|---:|---:|---:|
 | 0 | `bruteforce` | Ok | bucket=8 depth=12 bins=16 ct=1 ci=1.2 | 6000 | 9572814.1 | 4624336.2 | 165.448 (6000 views) |
-| 1 | `bvh-index` | Ok | bucket=8 depth=12 bins=16 ct=1 ci=1.2 (madmann91: leaf clamped 1..15; common counted kernel, not native traversal) | 6000 | 82820.1 | 28967.8 | 1.431 (6000 views) |
-| 2 | `tinybvh` | Ok | bucket=8 depth=12 bins=16 ct=1 ci=1.2 (tinybvh: compile-time BVHBINS=8, own leaf policy, PartitionConfig ignored; common counted kernel, not native traversal) | 6000 | 69763.7 | 26141.8 | 1.206 (6000 views) |
+| 1 | `bvh-index` | Ok | bucket=8 depth=12 bins=16 ct=1 ci=1.2 (madmann91: leaf clamped 1..15; common counted kernel, not native traversal) | 6000 | 57088.2 | 23240.4 | 0.987 (6000 views) |
+| 2 | `tinybvh` | Ok | bucket=8 depth=12 bins=16 ct=1 ci=1.2 (tinybvh: compile-time BVHBINS=8, own leaf policy, PartitionConfig ignored; common counted kernel, not native traversal) | 6000 | 54466.0 | 22610.0 | 0.941 (6000 views) |
 | 3 | `flatbvh-sah` | Ok | bucket=8 depth=12 bins=16 ct=1 ci=1.2 | 6000 | 57860.0 | 23835.2 | 1.000 (6000 views) |
 | 4 | `octree` | Uncounted | bucket=8 depth=12 bins=16 ct=1 ci=1.2 | 0 | n/a | n/a | n/a (0 shared views) |
 | 5 | `uniform-grid` | Ok | bucket=8 depth=12 bins=16 ct=1 ci=1.2 cell=0.00607596757 (backend cell-size formula; multi-cell ray-tracing grid + counted DDA, not the sparse-hash centre layout) | 6000 | 55004.2 | 22574.0 | 0.951 (6000 views) |
@@ -34,11 +34,11 @@ Entrants that are not Ok (each with its stated reason):
 | entrant | winning views | share of views |
 |---|---:|---:|
 | `bruteforce` | 0 | 0.00 % |
-| `bvh-index` | 7 | 0.12 % |
-| `tinybvh` | 1261 | 21.02 % |
-| `flatbvh-sah` | 1709 | 28.48 % |
+| `bvh-index` | 128 | 2.13 % |
+| `tinybvh` | 3627 | 60.45 % |
+| `flatbvh-sah` | 116 | 1.93 % |
 | `octree` | 0 | 0.00 % |
-| `uniform-grid` | 3023 | 50.38 % |
+| `uniform-grid` | 2129 | 35.48 % |
 | `kdtree` | 0 | 0.00 % |
 | `rtree` | 0 | 0.00 % |
 | `pca-oriented` | 0 | 0.00 % |
@@ -49,11 +49,11 @@ Views whose winner is not Ok (no Ok entrant; excluded from the histogram): 0.
 
 ## View dependence
 
-- global best (Ok on every view, lowest mean composite): `uniform-grid`
-- view-dependence index (share of views whose winner is not the global best): 0.4962
-- oracle gain of per-view choice over the global best (mean composite): 4.369 %
+- global best (Ok on every view, lowest mean composite): `tinybvh`
+- view-dependence index (share of views whose winner is not the global best): 0.3955
+- oracle gain of per-view choice over the global best (mean composite): 5.693 %
 
-**Does the best structure change with the view? Yes: the winner differs from the global best (uniform-grid) on 49.62 % of views (view-dependence index 0.4962); choosing per view would cut mean composite cost by 4.369 % against that global best.**
+**Does the best structure change with the view? Yes: the winner differs from the global best (tinybvh) on 39.55 % of views (view-dependence index 0.3955); choosing per view would cut mean composite cost by 5.693 % against that global best.**
 
 ## Grid variants
 

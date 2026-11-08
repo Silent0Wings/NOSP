@@ -1,0 +1,170 @@
+{
+  "fingerprint": "7a7ad2da0a1b91a7",
+  "stages": {
+    "dataset": {
+      "outputs": {
+        "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\bunny_v6_r8_seed1337_shells0.4-0.6-1-2-4-8.nospds"
+      },
+      "seconds": 1.4,
+      "metrics": {},
+      "code_sha256": "19c61a6915fb31caa17ad39420203681fcb76e4240e3963b34e8c384079a84e8",
+      "finished_utc": "2026-11-07T22:26:27+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "dataset"
+        },
+        {
+          "kind": "dataset",
+          "path": "playground/_cache/datasets/bunny_v6_r8_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+          "sha256": "dd1e110fe41ba484c9356ec89eefdbe2a507b3323fc66119618abd4d784c6523",
+          "generator": "build/bin/nosp_datagen.exe",
+          "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "source": "generated",
+          "stage": "dataset"
+        }
+      ]
+    },
+    "hier-datagen": {
+      "outputs": {
+        "hier": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\02_hier-datagen\\trees.hier"
+      },
+      "seconds": 1.1,
+      "metrics": {
+        "hier_views": 6,
+        "hier_nodes": 90,
+        "hier_max_depth": 3,
+        "hier_bytes": 61936
+      },
+      "code_sha256": "19c61a6915fb31caa17ad39420203681fcb76e4240e3963b34e8c384079a84e8",
+      "finished_utc": "2026-11-07T22:26:28+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_hier_datagen.exe",
+          "sha256": "379690dfd495be7bba104d8bb207cb6d1f8806b95047ddd9eaec50eb539affb6",
+          "stage": "hier-datagen"
+        }
+      ]
+    },
+    "audit": {
+      "outputs": {
+        "audit_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\03_audit\\headroom_audit.md",
+        "learnable": true
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "audit_oracle_gain_vs_const_pct": 3.9376
+      },
+      "code_sha256": "19c61a6915fb31caa17ad39420203681fcb76e4240e3963b34e8c384079a84e8",
+      "finished_utc": "2026-11-07T22:26:28+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_headroom_audit.exe",
+          "sha256": "de2722ad011f48e49fa76fc06164d79aa76704a16cd49ed3dcc93bbb31e49e52",
+          "stage": "audit"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "run_dirs": {
+          "1337": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\04_train\\seed1337",
+          "7": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\04_train\\seed7",
+          "42": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\04_train\\seed42"
+        }
+      },
+      "seconds": 13.2,
+      "metrics": {
+        "best_holdout_axis_accuracy_seed1337": 0.5,
+        "final_loss_seed1337": 1.8618254661560059,
+        "best_holdout_axis_accuracy_seed7": 0.42857142857142855,
+        "final_loss_seed7": 1.7741672992706299,
+        "best_holdout_axis_accuracy_seed42": 0.5,
+        "final_loss_seed42": 1.8028099536895752
+      },
+      "code_sha256": "19c61a6915fb31caa17ad39420203681fcb76e4240e3963b34e8c384079a84e8",
+      "finished_utc": "2026-11-07T22:26:41+00:00",
+      "binaries": []
+    },
+    "eval": {
+      "outputs": {
+        "eval_report": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\05_eval\\recursive_gate_summary.md",
+        "eval_text": "# Recursive node-wise predictor \u2014 depth gate report\n\nGate: **depth-2 recursive cost < depth-1 single-split root cost on held-out views** (mean ratio < 1.0 required).\n\n- hierarchical dataset: `C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\02_hier-datagen\\trees.hier`\n- mesh: `C:\\Users\\Gica\\Github_Clones\\NOSP-\\external\\3d\\bunny.obj.txt`\n- run dirs: `C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\04_train\\seed1337`, `C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\04_train\\seed7`, `C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\04_train\\seed42`\n- measurer: `build/bin/nosp_recursive_eval.exe` (the cost is measured by the C++ `RecursiveTreeCost` on autoregressively predicted trees; this report only aggregates)\n\n## Per-view measured costs\n\n| run | view | cost_depth2 | cost_depth1 | ratio | improved | heuristic d2 (ref) | label d2 (ref) |\n|---|---|---|---|---|---|---|---|\n| `seed1337` | 2 | 495068.812500 | 495068.812500 | 1.000000 | no | 162958.812500 | 144776.796875 |\n| `seed1337` | 3 | 495068.812500 | 495068.812500 | 1.000000 | no | 177333.203125 | 203458.000000 |\n| `seed7` | 2 | 495068.812500 | 495068.812500 | 1.000000 | no | 162958.812500 | 144776.796875 |\n| `seed7` | 3 | 188129.218750 | 304240.406250 | 0.618357 | yes | 177333.203125 | 203458.000000 |\n| `seed42` | 2 | 224876.812500 | 267311.625000 | 0.841253 | yes | 162958.812500 | 144776.796875 |\n| `seed42` | 3 | 166846.406250 | 278156.031250 | 0.599830 | yes | 177333.203125 | 203458.000000 |\n\n## Gate columns\n\n- `cost_depth2` (sum): 2065058.875000\n- `cost_depth1` (sum): 2334914.500000\n- mean of the per-view ratios: 0.843240\n- `ratioOfSums` (depth-2 sum / depth-1 sum): 0.884426\n- views improved over the baseline: 3\n- views compared: 6\n- per-view ratio range: 0.599830 .. 1.000000\n\n## Reference comparisons (not part of the gate)\n\nA depth-2 tree beats a depth-1 tree for almost any non-degenerate split, so the gate alone cannot tell a learned model from a trivial rule. These ratios put the model's depth-2 cost against two references measured the same way:\n\n- model / heuristic (longest axis, t = 0.5), mean per-view ratio: 2.041575\n- model / label tree (the labeler's own splits), mean per-view ratio: 2.095052\n\n## Held-out accuracy\n\n- held-out axis accuracy: 0.476190\n\n## Depth-latency budget\n\n- runtime: onnx (reported by nosp_recursive_eval)\n- D=4 inference P99: 238.200000 us (mean 226.165000 us; four Runs, one per level)\n- latency samples: 20\n\nBudget reference: `P99 < 0.2 ms` (`200 us`) for `levels = 4` is the measured target of the `depth-latency-budget` sub-task; the measurement is taken at depth 4 regardless of the gate's depth.\n\n## Verdict\n\n```\nGATE: PASS \u2014 mean ratio 0.8432 (< 1.0 required)\n```\n\n<!-- machine-readable; these six spellings appear nowhere else in this file, and the order is leak-proof for a newline-spanning numeric scan -->\nlatencyP99_us_D4: 238.2000\nmeanRatio: 0.8432\nviewsImproved: 3\nviewsTotal: 6\naxisAccuracy_holdout: 0.4762\nlatencyRuntime: onnx\n",
+        "eval_rows": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\05_eval\\rows.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\05_eval\\rows.json",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\04_train\\seed1337\\model.onnx",
+            "mode": "tree",
+            "rows": null,
+            "model_sha256": "f9137957c23f78e4e9875339dae5eaa139e9a1df3f07d6810fd9bd3c89ad5443",
+            "train_dataset_sha256": "f54071decf0c40b2160bd1deb331afb6f31f7287f18992f5e74b22664799a9bf",
+            "eval_dataset_sha256": "f54071decf0c40b2160bd1deb331afb6f31f7287f18992f5e74b22664799a9bf"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\05_eval\\rows.json",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\04_train\\seed7\\model.onnx",
+            "mode": "tree",
+            "rows": null,
+            "model_sha256": "889828a1dfa995db9e256ad6ee1644cb21e349cdfdad04fb7138fb96e3be67ca",
+            "train_dataset_sha256": "f54071decf0c40b2160bd1deb331afb6f31f7287f18992f5e74b22664799a9bf",
+            "eval_dataset_sha256": "f54071decf0c40b2160bd1deb331afb6f31f7287f18992f5e74b22664799a9bf"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\05_eval\\rows.json",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\59_recursive_node_wise_confirm\\quick\\04_train\\seed42\\model.onnx",
+            "mode": "tree",
+            "rows": null,
+            "model_sha256": "95667cbc7eaa8b9272331333d509d4ed44c8db3fd5aa701ccbd3ef7126dcc319",
+            "train_dataset_sha256": "f54071decf0c40b2160bd1deb331afb6f31f7287f18992f5e74b22664799a9bf",
+            "eval_dataset_sha256": "f54071decf0c40b2160bd1deb331afb6f31f7287f18992f5e74b22664799a9bf"
+          }
+        ]
+      },
+      "seconds": 0.6,
+      "metrics": {},
+      "code_sha256": "19c61a6915fb31caa17ad39420203681fcb76e4240e3963b34e8c384079a84e8",
+      "finished_utc": "2026-11-07T22:26:42+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_recursive_eval.exe",
+          "sha256": "e0edf2534771e8e5ea92434e253818e8b2cd16078c4c3643eeb343751def9ec6",
+          "stage": "eval"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 0,
+          "total": 3,
+          "report": "gate_summary.md",
+          "detail": "every seed must satisfy ratio_vs_heuristic < 1: 0/3 pass; model / heuristic depth-2 cost per seed: seed 1337 2.9097, seed 42 1.1511, seed 7 2.0077 (reported, not gated: depth-2 / depth-1 0.8432)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {
+        "meanCostRatio_d2_d1": 0.8432,
+        "viewsImproved": 3.0,
+        "viewsTotal": 6.0,
+        "axisAccuracy_holdout": 0.4762,
+        "latencyP99_us_D4": 238.2,
+        "latency_measured_on_ac": 1.0,
+        "ratio_vs_heuristic_seed1337": 2.90967,
+        "ratio_vs_label_seed1337": 2.8433,
+        "heldout_views_seed1337": 2.0,
+        "ratio_vs_heuristic_seed42": 1.15114,
+        "ratio_vs_label_seed42": 1.12488,
+        "heldout_views_seed42": 2.0,
+        "ratio_vs_heuristic_seed7": 2.00768,
+        "ratio_vs_label_seed7": 1.96189,
+        "heldout_views_seed7": 2.0
+      },
+      "code_sha256": "19c61a6915fb31caa17ad39420203681fcb76e4240e3963b34e8c384079a84e8",
+      "finished_utc": "2026-11-07T22:26:42+00:00",
+      "binaries": []
+    }
+  }
+}

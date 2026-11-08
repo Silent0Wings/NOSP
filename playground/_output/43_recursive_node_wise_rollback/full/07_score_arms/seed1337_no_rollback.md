@@ -5,16 +5,16 @@ Every predicted cost below is MEASURED (rebuild + ray trace of the model's own p
 | metric | value |
 |---|---|
 | views | 60 |
-| etaPooled (GATE) | -1.609136 |
-| costRatio (GATE, < 1) | 1.030104 |
+| etaPooled (GATE) | -1.346269 |
+| costRatio (GATE, < 1) | 1.025187 |
 | oracleCostRatio | 0.981292 |
-| meanEta | -3.191787 |
-| medianEta | -1.500958 |
-| p10Eta | -7.633491 |
+| meanEta | -2.713346 |
+| medianEta | -1.343014 |
+| p10Eta | -3.043344 |
 | regressionCount (pred > SAH) | 58 |
-| degenerateCount | 0 |
+| degenerateCount | 2 |
 | sahParityMaxRelErr | 0.000000 |
 | population b views (headroom >= 1 %) | 51 |
-| population b meanEta | -1.523812 |
+| population b meanEta | -1.405974 |
 | requiredEta | 0.850000 |
 | verdict | FAIL (etaPooled >= requiredEta && costRatio < 1) |

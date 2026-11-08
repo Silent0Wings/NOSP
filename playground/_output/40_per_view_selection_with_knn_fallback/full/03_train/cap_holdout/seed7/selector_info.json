@@ -4,8 +4,8 @@
   "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\40_per_view_selection_with_knn_fallback\\full\\03_train\\cap_holdout\\seed7\\selector.onnx",
   "train_views": 4194,
   "epochs": 60,
-  "first_train_loss": 0.8502415581493078,
-  "final_train_loss": 0.24250491539395647,
+  "first_train_loss": 0.7633082825631884,
+  "final_train_loss": 0.31421937462178706,
   "entrants": [
     "flatbvh-sah",
     "uniform-grid",

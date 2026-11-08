@@ -7,23 +7,23 @@
   "total": 11,
   "key_metrics": {
     "poses": 6000,
-    "view_dependence_index": 0.4962,
-    "oracle_gain_pct": 4.369,
+    "view_dependence_index": 0.3955,
+    "oracle_gain_pct": 5.693,
     "applicable_entrants_ok": 8
   },
   "mode": "full",
   "dataset": null,
   "report": "03_report/structure_selection_bunny.md",
-  "detail": "at least 7 applicable entrant must satisfy ok >= 1 (required: report): 9/11 pass; view-dependence index 0.4962 (finding, not gated)",
-  "finished_utc": "2026-11-05T13:35:42+00:00",
+  "detail": "at least 7 applicable entrant must satisfy ok >= 1 (required: report): 9/11 pass; view-dependence index 0.3955 (finding, not gated)",
+  "finished_utc": "2026-11-07T20:39:10+00:00",
   "provenance": {
     "flow_sha256": "e872db9a54940079218e818c124b71ccf8d3337446b50f02c9ec35e26384c36d",
     "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
     "imported_sha256": {
-      "tools/training/nosp_struct_schema.py": "fada2af9c297b5420de155f9e8ad2db35fb0566dc9130e73fb8f52aadc38caf0",
+      "tools/training/nosp_struct_schema.py": "60438a5397e825548e35bdbadd2d17f0cda05c7f449b9199a36ad1b5a6e75c52",
       "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
     },
-    "git_commit": "aab4e68f4380cab62d1bd04af99d059881fb5553",
+    "git_commit": "059799e3b9f9fc16d20941a7e65cdf6b0488cddd",
     "git_dirty": true,
     "hardware": {
       "machine_id": "amd-5900hs-laptop",
@@ -57,7 +57,7 @@
       },
       {
         "path": "build/bin/nosp_structsel.exe",
-        "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
+        "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
         "stage": "select"
       }
     ],
@@ -66,25 +66,25 @@
         "name": "poses",
         "status": "ran",
         "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
-        "finished_utc": "2026-11-05T13:30:43+00:00"
+        "finished_utc": "2026-11-07T20:33:47+00:00"
       },
       {
         "name": "select",
         "status": "ran",
         "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
-        "finished_utc": "2026-11-05T13:35:33+00:00"
+        "finished_utc": "2026-11-07T20:38:59+00:00"
       },
       {
         "name": "report",
         "status": "ran",
         "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
-        "finished_utc": "2026-11-05T13:35:33+00:00"
+        "finished_utc": "2026-11-07T20:38:59+00:00"
       },
       {
         "name": "gate",
         "status": "ran",
         "code_sha256": "57c4a245ff6e0f05ea5ddf8435f31aba4b374ff45c9f81fda491e931c436720e",
-        "finished_utc": "2026-11-05T13:35:33+00:00"
+        "finished_utc": "2026-11-07T20:38:59+00:00"
       }
     ],
     "gate_spec": {

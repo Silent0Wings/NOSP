@@ -10,7 +10,7 @@
         "poses": 6000
       },
       "code_sha256": "688659e34afe5f47f128328d72997206bec0e5ed2ce71ff565918a68954b41f2",
-      "finished_utc": "2026-11-05T13:59:55+00:00",
+      "finished_utc": "2026-11-07T21:32:44+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_datagen.exe",
@@ -23,30 +23,30 @@
       "outputs": {
         "sidecar": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\02_select\\structures.nospstruct"
       },
-      "seconds": 288.8,
+      "seconds": 321.4,
       "metrics": {},
       "code_sha256": "688659e34afe5f47f128328d72997206bec0e5ed2ce71ff565918a68954b41f2",
-      "finished_utc": "2026-11-05T14:04:43+00:00",
+      "finished_utc": "2026-11-07T21:38:06+00:00",
       "binaries": [
         {
           "path": "build/bin/nosp_structsel.exe",
-          "sha256": "f39503aa5b1fe884147301f1dc6f41a503776e5cc71bd2bd25bd01164bae158f",
+          "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
           "stage": "select"
         }
       ]
     },
     "precheck": {
       "outputs": {
-        "global_best": "uniform-grid"
+        "global_best": "tinybvh"
       },
-      "seconds": 0.0,
+      "seconds": 0.1,
       "metrics": {
-        "view_dependence_index": 0.4962,
-        "oracle_gain_pct": 4.369,
+        "view_dependence_index": 0.3955,
+        "oracle_gain_pct": 5.693,
         "views_won_outside_entrants": 0.0
       },
       "code_sha256": "688659e34afe5f47f128328d72997206bec0e5ed2ce71ff565918a68954b41f2",
-      "finished_utc": "2026-11-05T14:04:43+00:00",
+      "finished_utc": "2026-11-07T21:38:06+00:00",
       "binaries": []
     },
     "train": {
@@ -82,10 +82,10 @@
           }
         }
       },
-      "seconds": 102.6,
+      "seconds": 132.1,
       "metrics": {},
       "code_sha256": "688659e34afe5f47f128328d72997206bec0e5ed2ce71ff565918a68954b41f2",
-      "finished_utc": "2026-11-05T14:06:26+00:00",
+      "finished_utc": "2026-11-07T21:40:18+00:00",
       "binaries": []
     },
     "score": {
@@ -97,115 +97,115 @@
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\interleaved\\seed1337\\ce\\selector.onnx",
             "mode": "structure_choice",
             "rows": 1200,
-            "model_sha256": "0935e299a19d44e4ee1ba867056fb5fe9dc71b7228e8f033890c298dec723d48",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "15c9a1c09a0135144772f794dbe56c8f085031d00beb52350d121007185ed959",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\interleaved_seed1337_regret.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\interleaved\\seed1337\\regret\\selector.onnx",
             "mode": "structure_choice",
             "rows": 1200,
-            "model_sha256": "566f4ac4b113e3e8357a38f22e24a327289351fac8f5fee4289a2f27032a1675",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "f012f1f0adc4d2d78bdca64434859927ef7c903e6f5c6597feec377d34faa99a",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\interleaved_seed7_ce.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\interleaved\\seed7\\ce\\selector.onnx",
             "mode": "structure_choice",
             "rows": 1200,
-            "model_sha256": "6f7387800f0a1063ce863e2dd74befbeec344b555222417f235f9b26e563fbf3",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "3fe76ad9d1a8ed09c40f142c1ccfa9553390494799bfb714e23853dfa309890e",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\interleaved_seed7_regret.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\interleaved\\seed7\\regret\\selector.onnx",
             "mode": "structure_choice",
             "rows": 1200,
-            "model_sha256": "932330b0aff5fad10a563e855c44aac068bb1f4dcce4ed3abd850dfb1ee2ec8a",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "30b52beae530766638511af7a49a7d8a9aebcc9eb5aeec5fef11b1a05868aab8",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\interleaved_seed42_ce.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\interleaved\\seed42\\ce\\selector.onnx",
             "mode": "structure_choice",
             "rows": 1200,
-            "model_sha256": "4e54024f40d887785992d93cd54cb1dcdd1ec4b87ab2502a5003c7d3562663d4",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "8c4f40280d44720832841cc8831ca4d9a9761bffbee356718b772abb64965037",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\interleaved_seed42_regret.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\interleaved\\seed42\\regret\\selector.onnx",
             "mode": "structure_choice",
             "rows": 1200,
-            "model_sha256": "8274fded1a5f0859f9f282d4a6280e14bb995395721f347113ef6e9c6371830d",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "0d6b0148cf7c4d26651d086206750f9d8e71b584e449a577136f9484c941df1f",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\cap_holdout_seed1337_ce.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\cap_holdout\\seed1337\\ce\\selector.onnx",
             "mode": "structure_choice",
             "rows": 900,
-            "model_sha256": "969907f64583b30e2d8d8108bdfba6e80de8d8f792889d50b3e76e7c012eb38a",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "d89830b9a6a010f3609b2a22a61e05828e8f8eaf261410741a12c5e29719b2b7",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\cap_holdout_seed1337_regret.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\cap_holdout\\seed1337\\regret\\selector.onnx",
             "mode": "structure_choice",
             "rows": 900,
-            "model_sha256": "57762c2453ad5c97156a6cdeecf5770c108cc56964ee4ac1b9b0c8ea07f236d3",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "420a6351cf2ab82ac2bd7df45d673cb1ba8a4dd8e0d26f0c526183013a82b845",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\cap_holdout_seed7_ce.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\cap_holdout\\seed7\\ce\\selector.onnx",
             "mode": "structure_choice",
             "rows": 900,
-            "model_sha256": "9cadd52d715ddf32facc2f5a21e38b469d58012189a0aff4cefa884c9485d5cf",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "d2befa6814bf7bb50580279dc6d890c8cb5dc44688543bf2e82a2d588bab5217",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\cap_holdout_seed7_regret.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\cap_holdout\\seed7\\regret\\selector.onnx",
             "mode": "structure_choice",
             "rows": 900,
-            "model_sha256": "fd62a7b481462ed20aede5e23d6b8ff72497aa4a5c64d76a930a39f82236e817",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "7e5668fd8f2722611d05ea710dc2ccb63bd92ff1528176401e6df67f525922b6",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\cap_holdout_seed42_ce.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\cap_holdout\\seed42\\ce\\selector.onnx",
             "mode": "structure_choice",
             "rows": 900,
-            "model_sha256": "75b9e1f784c3797a75f8b19823f9a313d52fe319e0c0b0c72146958005961345",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "1c4bbb0f5c8053cdabbc0247eebc3e8194dc6e051f57165a32fc697779194302",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           },
           {
             "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\05_score\\cap_holdout_seed42_regret.csv",
             "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\46_per_view_selection_regret_loss\\full\\04_train\\cap_holdout\\seed42\\regret\\selector.onnx",
             "mode": "structure_choice",
             "rows": 900,
-            "model_sha256": "a746fd5c63c7b93079c014def5e09f2c8d7178246f83a1c7fc44b4a12d7140df",
-            "train_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb",
-            "eval_dataset_sha256": "eebc437bf7d5552c297135bf99755c80ab154e5e09a8eeed66f98b3e4ad6f3cb"
+            "model_sha256": "92b09eaa9e51170b8b0e47c45cb627a4192f90ab8d6923090abe4c70db602b61",
+            "train_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6",
+            "eval_dataset_sha256": "e2f844d03521bd9e7ca9c68244fd01342652828208ae58a6102151279593b1d6"
           }
         ]
       },
       "seconds": 0.4,
       "metrics": {},
       "code_sha256": "688659e34afe5f47f128328d72997206bec0e5ed2ce71ff565918a68954b41f2",
-      "finished_utc": "2026-11-05T14:06:26+00:00",
+      "finished_utc": "2026-11-07T21:40:18+00:00",
       "binaries": []
     },
     "summary": {
@@ -221,28 +221,28 @@
       "seconds": 0.0,
       "metrics": {
         "unmeasured_choices_interleaved_seed1337": 0.0,
-        "ratio_vs_global_best_interleaved_seed1337": 0.96606,
-        "ratio_vs_ce_interleaved_seed1337": 1.00892,
+        "ratio_vs_global_best_interleaved_seed1337": 0.94514,
+        "ratio_vs_ce_interleaved_seed1337": 1.00148,
         "unmeasured_choices_interleaved_seed7": 0.0,
-        "ratio_vs_global_best_interleaved_seed7": 0.96603,
-        "ratio_vs_ce_interleaved_seed7": 1.0086,
+        "ratio_vs_global_best_interleaved_seed7": 0.94588,
+        "ratio_vs_ce_interleaved_seed7": 1.00237,
         "unmeasured_choices_interleaved_seed42": 0.0,
-        "ratio_vs_global_best_interleaved_seed42": 0.96606,
-        "ratio_vs_ce_interleaved_seed42": 1.0084,
+        "ratio_vs_global_best_interleaved_seed42": 0.94538,
+        "ratio_vs_ce_interleaved_seed42": 1.00173,
         "unmeasured_choices_cap_holdout_seed1337": 0.0,
-        "ratio_vs_global_best_cap_holdout_seed1337": 0.91916,
-        "ratio_vs_ce_cap_holdout_seed1337": 1.00541,
+        "ratio_vs_global_best_cap_holdout_seed1337": 1.0,
+        "ratio_vs_ce_cap_holdout_seed1337": 1.0,
         "unmeasured_choices_cap_holdout_seed7": 0.0,
-        "ratio_vs_global_best_cap_holdout_seed7": 0.9191,
-        "ratio_vs_ce_cap_holdout_seed7": 1.00626,
+        "ratio_vs_global_best_cap_holdout_seed7": 1.0,
+        "ratio_vs_ce_cap_holdout_seed7": 1.0,
         "unmeasured_choices_cap_holdout_seed42": 0.0,
-        "ratio_vs_global_best_cap_holdout_seed42": 0.91901,
-        "ratio_vs_ce_cap_holdout_seed42": 1.00651,
-        "inference_latency_us_median": 15.35,
+        "ratio_vs_global_best_cap_holdout_seed42": 1.0,
+        "ratio_vs_ce_cap_holdout_seed42": 1.0,
+        "inference_latency_us_median": 18.97,
         "selector_onnx_bytes": 20187.0
       },
       "code_sha256": "688659e34afe5f47f128328d72997206bec0e5ed2ce71ff565918a68954b41f2",
-      "finished_utc": "2026-11-05T14:06:26+00:00",
+      "finished_utc": "2026-11-07T21:40:18+00:00",
       "binaries": []
     }
   }
