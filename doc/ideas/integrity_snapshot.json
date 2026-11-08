@@ -1,5 +1,5 @@
 {
- "checked": "2026-11-06",
+ "checked": "2026-11-08",
  "ideas": {
   "01_axis_split_model1": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "02_view_depth_shift": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
@@ -55,7 +55,15 @@
   "52_frustum_cell_node_wise": "REVIEW: verdict-is-not-trivial: 240 views < 256",
   "53_path_segment_swap_with_selector": "OK",
   "54_uncertainty_ensemble_vote": "REVIEW: verdict-is-not-trivial: 240 views < 256",
-  "55_speed_quality_pareto_policy": "REVIEW: verdict-is-not-trivial: baseline 'the single structure that fits each budget with the lowest measured time on the same held-out views' is nested in the model's choices",
-  "56_classifier_vs_sah": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)"
+  "55_speed_quality_pareto_policy": "OK",
+  "56_classifier_vs_sah": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "57_bucket_table_vs_sah": "OK",
+  "58_classifier_wall_clock": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "59_recursive_node_wise_confirm": "OK",
+  "60_rollback_vs_sah": "REVIEW: verdict-is-not-trivial: baseline 'the SAH tree nosp_pred_eval rebuilds on the same views and rays' is nested in the model's choices",
+  "61_hybrid_root_confirm": "OK",
+  "62_classifier_rejittered_rays": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "63_hdc_3bands_fresh_seeds": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "64_hdc_ensemble_fresh_seeds": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)"
  }
 }

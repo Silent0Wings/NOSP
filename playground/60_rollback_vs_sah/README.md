@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (0/3 units, full run 2026-11-07).
 
-**Integrity check (2026-11-06):** not checked
+**Integrity check (2026-11-08):** REVIEW: verdict-is-not-trivial: baseline 'the SAH tree nosp_pred_eval rebuilds on the same views and rays' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
