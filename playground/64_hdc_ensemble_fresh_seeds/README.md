@@ -4,7 +4,7 @@
 
 **Abstract:** A confirmation of idea 24, built after the 2026-11-07 review of the passing ideas. Idea 24's four ensembles of four models passed on this machine, but the same declared run failed 3 of 4 on the other machine, and on the cap split every ensemble scored below its own members' mean. This idea is idea 24's flow with 32 fresh seeds, so 8 ensembles, the same combining rule and the same two criteria on every ensemble.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (7/8 units, full run 2026-11-08).
 
 **Integrity check (2026-11-06):** not checked
 
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT 2026-11-07, not run yet.** Results are recorded below and in `.ignore/review/passing_ideas_2026-11-07.md` as the run finishes.
+**Status: run 2026-11-08, FAIL 7/8** (confirms idea 24: PASS 4/4). Details below and in `.ignore/review/passing_ideas_2026-11-07.md`.
 
 ## Idea
 
@@ -55,4 +55,4 @@ A confirmation of [`24_axis_split_model1_hdc_3bands_ensemble`](../24_axis_split_
 
 ## Results
 
-None yet.
+**Full run 2026-11-08: FAIL 7/8** (`playground/_output/64_hdc_ensemble_fresh_seeds/full/verdict.json`, log `.ignore/review/reruns_2026-11-07/64_hdc_ensemble_fresh_seeds.full.log`). Every ensemble passed interleaved nosp_eval. Cap pooled eta: E1 0.6056, E2 0.6381, E3 0.7945, E4 0.6794, E5 0.6982, E6 0.7983, E7 **0.3959**, E8 0.5628 (gate > 0.514). **Idea 24's PASS does not reproduce on fresh seeds.** The first full run stopped with ERROR, a transient `[Errno 22]` writing `best.npz`; the second resumed at the train stage.

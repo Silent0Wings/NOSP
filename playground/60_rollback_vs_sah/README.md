@@ -4,7 +4,7 @@
 
 **Abstract:** A confirmation of idea 43, built after the 2026-11-07 review of the passing ideas. Idea 43's learned rollback beat its own no-rollback tree by about 3 %, but that tree costs 1.03 x SAH, and a fixed collapse-the-root rule, which is the SAH tree, passes the same gate. This idea keeps idea 43's flow and its 0.99 threshold on every seed, and changes the baseline to the SAH tree on the same views and rays, with 1024 views, 256 held out and idea 09's 120 epochs.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **FAIL** (0/3 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** not checked
 
@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT 2026-11-07, not run yet.** Results are recorded below and in `.ignore/review/passing_ideas_2026-11-07.md` as the run finishes.
+**Status: run 2026-11-07, FAIL 0/3** (confirms idea 43: PASS 3/3 against its own no-rollback tree). Details below and in `.ignore/review/passing_ideas_2026-11-07.md`.
 
 ## Idea
 
@@ -54,4 +54,4 @@ A confirmation of [`43_recursive_node_wise_rollback`](../43_recursive_node_wise_
 
 ## Results
 
-None yet.
+**Full run 2026-11-07: FAIL 0/3** (`playground/_output/60_rollback_vs_sah/full/verdict.json`, log `.ignore/review/reruns_2026-11-07/60_rollback_vs_sah.full.log`). No seed passed. Learned rollback / SAH: seed 1337 1.00000, seed 7 0.99969, seed 42 0.99986 (gate ≤ 0.99). Reported only: learned / no-rollback 0.97502, 0.97662, 0.97326, and SAH / no-rollback 0.97502, 0.97692, 0.97339. The learned head almost always rolls back to the SAH tree, so the gain idea 43 measured comes from the fixed collapse-to-SAH rule. **Idea 43's PASS does not survive a baseline outside the model's choices.**

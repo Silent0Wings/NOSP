@@ -67,7 +67,7 @@
   "runs": [
     {
       "seed": 2001,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-001459",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-020649",
       "epochs": 100,
       "best_epoch": 80,
       "passed": true,
@@ -82,7 +82,7 @@
     },
     {
       "seed": 2002,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-001757",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-020937",
       "epochs": 100,
       "best_epoch": 82,
       "passed": true,
@@ -97,7 +97,7 @@
     },
     {
       "seed": 2003,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-002028",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-022042",
       "epochs": 51,
       "best_epoch": 31,
       "passed": false,
@@ -114,7 +114,7 @@
     },
     {
       "seed": 2004,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-002120",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-022251",
       "epochs": 92,
       "best_epoch": 72,
       "passed": true,
@@ -129,7 +129,7 @@
     },
     {
       "seed": 2005,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-002344",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-022507",
       "epochs": 99,
       "best_epoch": 79,
       "passed": true,
@@ -144,7 +144,7 @@
     },
     {
       "seed": 2006,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-002530",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-022757",
       "epochs": 99,
       "best_epoch": 79,
       "passed": true,
@@ -159,7 +159,7 @@
     },
     {
       "seed": 2007,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-002702",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-023015",
       "epochs": 100,
       "best_epoch": 81,
       "passed": true,
@@ -174,7 +174,7 @@
     },
     {
       "seed": 2008,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-002833",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-023235",
       "epochs": 76,
       "best_epoch": 56,
       "passed": true,
@@ -189,7 +189,7 @@
     },
     {
       "seed": 2009,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-002941",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-023447",
       "epochs": 97,
       "best_epoch": 77,
       "passed": true,
@@ -204,7 +204,7 @@
     },
     {
       "seed": 2010,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-003201",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-023732",
       "epochs": 36,
       "best_epoch": 16,
       "passed": false,
@@ -221,7 +221,7 @@
     },
     {
       "seed": 2011,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-003248",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-023809",
       "epochs": 100,
       "best_epoch": 82,
       "passed": true,
@@ -236,7 +236,7 @@
     },
     {
       "seed": 2012,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-003437",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-023945",
       "epochs": 100,
       "best_epoch": 96,
       "passed": true,
@@ -251,7 +251,7 @@
     },
     {
       "seed": 2013,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-003753",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-024127",
       "epochs": 87,
       "best_epoch": 67,
       "passed": true,
@@ -266,7 +266,7 @@
     },
     {
       "seed": 2014,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-004004",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-024332",
       "epochs": 92,
       "best_epoch": 72,
       "passed": true,
@@ -281,7 +281,7 @@
     },
     {
       "seed": 2015,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-004347",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-024518",
       "epochs": 44,
       "best_epoch": 24,
       "passed": false,
@@ -298,7 +298,7 @@
     },
     {
       "seed": 2016,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-004821",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-024754",
       "epochs": 82,
       "best_epoch": 62,
       "passed": true,
@@ -313,7 +313,7 @@
     },
     {
       "seed": 2017,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-010237",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025118",
       "epochs": 85,
       "best_epoch": 65,
       "passed": true,
@@ -328,7 +328,7 @@
     },
     {
       "seed": 2018,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-010414",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025234",
       "epochs": 44,
       "best_epoch": 24,
       "passed": false,
@@ -345,7 +345,7 @@
     },
     {
       "seed": 2019,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-010505",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025312",
       "epochs": 87,
       "best_epoch": 67,
       "passed": true,
@@ -360,7 +360,7 @@
     },
     {
       "seed": 2020,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-010853",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025442",
       "epochs": 71,
       "best_epoch": 51,
       "passed": false,
@@ -377,7 +377,7 @@
     },
     {
       "seed": 2021,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-011024",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025552",
       "epochs": 29,
       "best_epoch": 9,
       "passed": false,
@@ -394,7 +394,7 @@
     },
     {
       "seed": 2022,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-011105",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025616",
       "epochs": 100,
       "best_epoch": 87,
       "passed": true,
@@ -409,7 +409,7 @@
     },
     {
       "seed": 2023,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-011328",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025801",
       "epochs": 98,
       "best_epoch": 78,
       "passed": true,
@@ -424,7 +424,7 @@
     },
     {
       "seed": 2024,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-011520",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-025940",
       "epochs": 65,
       "best_epoch": 45,
       "passed": false,
@@ -441,7 +441,7 @@
     },
     {
       "seed": 2025,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-011644",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-030046",
       "epochs": 89,
       "best_epoch": 69,
       "passed": true,
@@ -456,7 +456,7 @@
     },
     {
       "seed": 2026,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-011847",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-030230",
       "epochs": 43,
       "best_epoch": 23,
       "passed": false,
@@ -473,7 +473,7 @@
     },
     {
       "seed": 2027,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-011945",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-030322",
       "epochs": 100,
       "best_epoch": 94,
       "passed": true,
@@ -488,7 +488,7 @@
     },
     {
       "seed": 2028,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-012227",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-030507",
       "epochs": 91,
       "best_epoch": 71,
       "passed": true,
@@ -503,7 +503,7 @@
     },
     {
       "seed": 2029,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-012420",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-030851",
       "epochs": 100,
       "best_epoch": 91,
       "passed": true,
@@ -518,7 +518,7 @@
     },
     {
       "seed": 2030,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-012620",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-031219",
       "epochs": 100,
       "best_epoch": 98,
       "passed": true,
@@ -533,7 +533,7 @@
     },
     {
       "seed": 2031,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-012828",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-031344",
       "epochs": 100,
       "best_epoch": 85,
       "passed": true,
@@ -548,7 +548,7 @@
     },
     {
       "seed": 2032,
-      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-013035",
+      "run_dir": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\64_hdc_ensemble_fresh_seeds\\full\\03_train\\interleaved\\model1_generalizer_20261108-031512",
       "epochs": 100,
       "best_epoch": 88,
       "passed": true,

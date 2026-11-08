@@ -4,7 +4,7 @@
 
 **Abstract:** A confirmation of idea 47, built after the 2026-11-07 review of the passing ideas. Idea 47's fixed root plus node-wise prediction below it was no worse than the fully node-wise control, but the control was trained for 60 epochs while idea 09, whose recipe it claims, had moved to 120, and only 60 views were held out. This idea is idea 47's flow with 1024 views, 256 held out, and the control at 120 epochs, under the same two criteria.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** not checked
 
@@ -34,7 +34,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT 2026-11-07, not run yet.** Results are recorded below and in `.ignore/review/passing_ideas_2026-11-07.md` as the run finishes.
+**Status: run 2026-11-07, PASS 3/3** (confirms idea 47: PASS 3/3 at 60 views). Details below and in `.ignore/review/passing_ideas_2026-11-07.md`.
 
 ## Idea
 
@@ -55,4 +55,4 @@ A confirmation of [`47_hybrid_global_local_split`](../47_hybrid_global_local_spl
 
 ## Results
 
-None yet.
+**Full run 2026-11-07: PASS 3/3** (`playground/_output/61_hybrid_root_confirm/full/verdict.json`, log `.ignore/review/reruns_2026-11-07/61_hybrid_root_confirm.full.log`). Every seed passed at 256 held-out views. H1 / H0: 0.98987, 0.99177, 0.99081; H1 / heuristic: 0.98103, 0.98193, 0.98197 (seeds 1337, 7, 42). H1 / SAH 1.0102-1.0112 (reported, not gated: the hybrid still loses to SAH). **Idea 47's PASS holds at 256 views.**

@@ -4,7 +4,7 @@
 
 **Abstract:** A confirmation of idea 09, built after the 2026-11-07 review of the passing ideas. Idea 09's recursive node-wise model beat the longest-axis midpoint heuristic on every seed, but on only 60 held-out views, below the 256 the integrity check asks for. This idea is idea 09's flow, copied unchanged except for the view count: 1024 generated views with 256 held out, the same split rule, epochs, rays and gate.
 
-**Current status:** **Not run**: the flow exists, and it has no full or quick verdict.
+**Current status:** **PASS** (3/3 units, full run 2026-11-07).
 
 **Integrity check (2026-11-06):** not checked
 
@@ -33,7 +33,7 @@ All ideas: [`doc/ideas/README.md`](../../doc/ideas/README.md)
 
 <!-- idea-card:end -->
 
-**Status: BUILT 2026-11-07, not run yet.** Results are recorded below and in `.ignore/review/passing_ideas_2026-11-07.md` as the run finishes.
+**Status: run 2026-11-07, PASS 3/3** (confirms idea 09: PASS 3/3 at 60 views). Details below and in `.ignore/review/passing_ideas_2026-11-07.md`.
 
 ## Idea
 
@@ -54,4 +54,4 @@ A confirmation of [`09_recursive_node_wise_predictor`](../09_recursive_node_wise
 
 ## Results
 
-None yet.
+**Full run 2026-11-07: PASS 3/3** (`playground/_output/59_recursive_node_wise_confirm/full/verdict.json`, log `.ignore/review/reruns_2026-11-07/59_recursive_node_wise_confirm.full.log`). Every seed passed at 256 held-out views. Model / heuristic depth-2 cost: seed 1337 0.93939, seed 7 0.93248, seed 42 0.93856 (idea 09 at 60 views: 0.93673, 0.93216, 0.93441). **Idea 09's PASS holds at 256 views.**

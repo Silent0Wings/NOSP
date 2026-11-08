@@ -40,7 +40,7 @@ package "1. Flow: inputs → stages → verdict" as Row1 #F8FAFC {
     rectangle "2. pre-check, rollout, head training" as S2 #FFFFFF
     rectangle "3. score arms: no rollback / oracle / learned" as S3 #FFFFFF
     rectangle "4. summary: learned / SAH (GateSpec)" as S4 #FFFFFF
-    rectangle "<b>Verdict: not run yet</b>" as Verdict #E2E8F0
+    rectangle "<b>Verdict: FAIL</b>\n0 of 3 seeds pass (exit 4)" as Verdict #FEF08A
     In -down-> S1
     S1 -down-> S2
     S2 -down-> S3
