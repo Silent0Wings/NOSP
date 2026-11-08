@@ -1,0 +1,28 @@
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\caption{Model 1 on the high-depth-complexity mesh} \\
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endfirsthead
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{continued on next page}} \\
+\endfoot
+\bottomrule
+\multicolumn{7}{l}{* Only some gate conditions have a recorded number.} \\
+\endlastfoot
+18 axis split model1 hdc & SAH & nosp\_\allowbreak{}eval\_\allowbreak{}pass $\geq$ 1 & not comparable & -- & FAIL & REVIEW \\
+19 axis split model1 hdc lowfreq & Earlier idea or model & interleaved\_\allowbreak{}pass $\geq$ 1; cap\_\allowbreak{}holdout\_\allowbreak{}eta\_\allowbreak{}pooled $>$ 0.514 & 0.3892 & -0.1248 * & FAIL & REVIEW \\
+20 axis split model1 hdc 4bands & Earlier idea or model & interleaved\_\allowbreak{}pass $\geq$ 1; cap\_\allowbreak{}holdout\_\allowbreak{}eta\_\allowbreak{}pooled $>$ 0.514 & -0.0277 & -0.5417 * & FAIL & REVIEW \\
+21 axis split model1 hdc 3bands 8seeds & Earlier idea or model & interleaved\_\allowbreak{}pass $\geq$ 1; cap\_\allowbreak{}holdout\_\allowbreak{}eta\_\allowbreak{}pooled $>$ 0.514 & 0.3892 & -0.1248 * & FAIL & REVIEW \\
+22 axis split model1 hdc 4bands 8seeds & Earlier idea or model & interleaved\_\allowbreak{}pass $\geq$ 1; cap\_\allowbreak{}holdout\_\allowbreak{}eta\_\allowbreak{}pooled $>$ 0.514 & -0.0277 & -0.5417 * & FAIL & REVIEW \\
+23 axis split model1 hdc 3bands confirm & Earlier idea or model & interleaved\_\allowbreak{}pass $\geq$ 1; cap\_\allowbreak{}holdout\_\allowbreak{}eta\_\allowbreak{}pooled $>$ 0.514 & 0.6722 & 0.1582 * & PASS & REVIEW \\
+24 axis split model1 hdc 3bands ensemble & Other & interleaved\_\allowbreak{}pass $\geq$ 1; cap\_\allowbreak{}holdout\_\allowbreak{}eta\_\allowbreak{}pooled $>$ 0.514 & 0.6308 & 0.1168 * & PASS & REVIEW \\
+63 hdc 3bands fresh seeds & Earlier idea or model & interleaved\_\allowbreak{}pass $\geq$ 1; cap\_\allowbreak{}holdout\_\allowbreak{}eta\_\allowbreak{}pooled $>$ 0.514 & -0.3652 & -0.8792 * & FAIL & REVIEW \\
+64 hdc ensemble fresh seeds & Other & interleaved\_\allowbreak{}pass $\geq$ 1; cap\_\allowbreak{}holdout\_\allowbreak{}eta\_\allowbreak{}pooled $>$ 0.514 & 0.3959 & -0.1181 * & FAIL & REVIEW \\
+\end{longtable}
+}

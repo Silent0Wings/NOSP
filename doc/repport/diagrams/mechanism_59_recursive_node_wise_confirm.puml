@@ -1,0 +1,64 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+header NOSP Architectural Breakdown // Idea Mechanism
+title Idea 59: Recursive Node-Wise Confirmation (how it works)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • playground/59_recursive_node_wise_confirm/README.md
+
+top to bottom direction
+
+rectangle "In: a larger set of camera views\n1024 generated views, a split by view index" as In #E0F2FE
+
+rectangle "Held out\n256 views are kept aside for the cost check,\nthe rest are used for training" as Split #FFFFFF
+
+rectangle "Step model f_psi\nthe same shared step network as idea 09,\nrun once per tree level on the whole level's batch" as Step #BAE6FD
+
+rectangle "Decide at each node\nsplit axis and split position t,\nlearned from the labeler's splits on training views" as Decide #FFFFFF
+
+rectangle "Repeat one level down\nunrolled to a fixed depth" as Repeat #FFFFFF
+
+rectangle "Out: a depth-2 tree per held-out view" as Out #FEF08A
+
+rectangle "Cost check on each held-out view\ncounted traversal over its ray grid,\ncompared with a longest-axis midpoint tree" as Check #FFFFFF
+
+rectangle "Declared gate on the held-out views\nevery seed must pass the same criterion as idea 09" as Gate #DCFCE7
+
+In -down-> Split
+Split -down-> Step
+Step -down-> Decide
+Decide -down-> Repeat
+Repeat -down-> Out
+Out -down-> Check
+Check -down-> Gate
+
+note right of Split
+    What changed from idea 09: only the view count.
+    More views, and more of them held out.
+    Split rule, epochs, rays, heuristic and gate are idea 09's.
+end note
+
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+header NOSP Architectural Breakdown // Idea Mechanism
+title Idea 09: Recursive Node-Wise Predictor (how it works)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • playground/09_recursive_node_wise_predictor/README.md
+
+top to bottom direction
+
+rectangle "In: a camera view\nthe pose features of one view\n(the same view the ray grid is cast from)" as In #E0F2FE
+
+rectangle "Root node\nstarts from the mesh bounds and the view features" as Root #FFFFFF
+
+rectangle "Step model f_psi\none small shared network\nruns once per tree level, on all nodes of that level in one batch" as Step #BAE6FD
+
+rectangle "Decide at each node\nthe model outputs a split axis and a split position t\n(learned from the labeler's splits on training views)" as Decide #FFFFFF
+
+rectangle "Children\neach child gets features from its parent and local geometry" as Children #FFFFFF
+
+rectangle "Repeat one level down\nthe recursion is unrolled to a fixed depth,\nso the exported graph has a fixed shape" as Repeat #FFFFFF
+
+rectangle "Out: a tree of splits\ndepth 2 is the tree that is measured" as Out #FEF08A
+
+rectangle "Cost check\ncounted traversal of the held-out view's ray grid\n(cost = 1.0 per box test + 1.2 per triangle test)\ncompared with a longest-axis midpoint tree" as Check #FFFFFF
+
+In -down-> Root
+Root -down-> Step
+Step -down-> Decide
+Decide -down-> Children
+Children -down-> Repeat
+Repeat -down-> Out
+Out -down-> Check
+
+note right of Step
+    The model is not run once per node.
+    One batch per level keeps the export static and deterministic.
+end note
+
+@enduml

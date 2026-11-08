@@ -1,0 +1,54 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title What is each idea compared against?
+
+rectangle "<b>An idea</b>\nits own tree or choice" as idea
+
+package "Baselines: the thing to beat" {
+    rectangle "<b>SAH</b>\nthe standard way to build a tree" as sah
+    rectangle "<b>Hand-written heuristic</b>\na simple fixed rule, e.g. cut the longest axis" as heuristic
+    rectangle "<b>Best single structure</b>\nthe one structure that is best overall" as single
+    rectangle "<b>Best constant</b>\none fixed choice for every view" as constant
+    rectangle "<b>Earlier idea or model</b>\nan earlier experiment, run again" as prior
+}
+
+rectangle "<b>Per-view oracle</b>\nthe best choice found by trying everything.\nUsually a ceiling to compare with." as oracle
+
+rectangle "<b>Result</b>\nidea cost / baseline cost\nsmaller is better" as result
+rectangle "<b>Gate</b>\nthe target, fixed before the run" as gate
+rectangle "<b>Margin</b>\nhow far the result is from the gate\nabove zero: the gate was met" as margin
+
+idea --> result
+sah --> result
+heuristic --> result
+single --> result
+constant --> result
+prior --> result
+oracle ..> result : usually the limit
+result --> margin
+gate --> margin
+
+@enduml

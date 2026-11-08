@@ -1,0 +1,61 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+header NOSP Architectural Breakdown // Idea Mechanism
+title Idea 62: Classifier on Rejittered Rays (how it works)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • playground/62_classifier_rejittered_rays/README.md
+
+top to bottom direction
+
+rectangle "In: idea 56's recorded graphs\nthe classifier and its picks, nothing is retrained" as In #E0F2FE
+
+rectangle "Re-run the recorded graphs\nthe picks must equal idea 56's picks" as Rerun #FFFFFF
+
+rectangle "New ray grids for the same views\njitter seeds 1-4, grids the labels never saw" as Grids #BAE6FD
+
+rectangle "Count three trees on each new grid\nthe classifier's tree, the SAH tree, the best constant cell's tree" as Count #FFFFFF
+
+rectangle "Pool over views and jitter seeds\none pooled cost per arm" as Pool #FFFFFF
+
+rectangle "Same three criteria as idea 56\nclassifier against SAH and against the constant cell,\n95 % bootstrap bounds over whole directions" as Gate #DCFCE7
+
+rectangle "Out: a decision per seed of idea 56's split" as Out #FEF08A
+
+In -down-> Rerun
+Rerun -down-> Grids
+Grids -down-> Count
+Count -down-> Pool
+Pool -down-> Gate
+Gate -down-> Out
+
+note right of Grids
+    What changed from idea 56: only the ray grids.
+    Jitter 0 (idea 56's own grid) is counted only to prove
+    that the trees are idea 56's trees.
+end note
+
+@enduml

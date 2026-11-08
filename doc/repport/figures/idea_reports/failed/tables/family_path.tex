@@ -1,0 +1,25 @@
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}}
+\caption{Paths and scene-start buckets} \\
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endfirsthead
+\toprule
+Idea & Baseline & Gate & Value & Margin & Verdict & Integrity \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{continued on next page}} \\
+\endfoot
+\bottomrule
+\multicolumn{7}{l}{* Only some gate conditions have a recorded number.} \\
+\endlastfoot
+26 path segment swap scheduler & Other & r2\_\allowbreak{}pooled\_\allowbreak{}gain\_\allowbreak{}pct $\geq$ 0.5; r2\_\allowbreak{}stall\_\allowbreak{}pct $\leq$ 1; r2\_\allowbreak{}seeds $\geq$ 3; r2\_\allowbreak{}infer\_\allowbreak{}p99\_\allowbreak{}ms $\leq$ 0.1 & not comparable & -- & FAIL & OK \\
+34 directional scene buckets & SAH & pooled\_\allowbreak{}ray\_\allowbreak{}reduction $\geq$ 0.05; ray\_\allowbreak{}worse\_\allowbreak{}frac $\leq$ 0.01; cull\_\allowbreak{}worse\_\allowbreak{}frac $\leq$ 0.01 & not comparable & -- & FAIL & REVIEW \\
+35 kmeans bucket gate & SAH & pooled\_\allowbreak{}skip\_\allowbreak{}rate $\geq$ 0.3; pooled\_\allowbreak{}ray\_\allowbreak{}worse\_\allowbreak{}vs\_\allowbreak{}e2 $\leq$ 0.01; ray\_\allowbreak{}worse\_\allowbreak{}vs\_\allowbreak{}e0 $\leq$ 0.01; cull\_\allowbreak{}worse\_\allowbreak{}vs\_\allowbreak{}e0 $\leq$ 0.01 & not comparable & -- & INCOMPLETE & REVIEW \\
+37 per instance view bucket & SAH & pooled\_\allowbreak{}ray\_\allowbreak{}reduction $\geq$ 0.05; pooled\_\allowbreak{}ray\_\allowbreak{}reduction\_\allowbreak{}vs\_\allowbreak{}c1 $\geq$ 0.01; ray\_\allowbreak{}worse\_\allowbreak{}frac $\leq$ 0.01; cull\_\allowbreak{}worse\_\allowbreak{}frac $\leq$ 0.01 & -0.025993 & -0.075993 * & FAIL & REVIEW \\
+53 path segment swap with selector & Per-view oracle & ratio\_\allowbreak{}vs\_\allowbreak{}model5 $\leq$ 0.99 & not comparable & -- & FAIL & OK \\
+57 bucket table vs sah & SAH & ratio\_\allowbreak{}vs\_\allowbreak{}sah $<$ 1; ratio\_\allowbreak{}vs\_\allowbreak{}sah\_\allowbreak{}ci\_\allowbreak{}upper $<$ 1; ratio\_\allowbreak{}vs\_\allowbreak{}single\_\allowbreak{}ci\_\allowbreak{}upper $<$ 1 & not comparable & -- & FAIL & OK \\
+\end{longtable}
+}

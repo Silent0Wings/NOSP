@@ -1,0 +1,68 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+    FontSize 11
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+    FontSize 10
+}
+
+skinparam note {
+    BorderColor #D97706
+    BackgroundColor #FEF3C7
+    FontSize 10
+}
+
+header NOSP Architectural Breakdown // Idea Mechanism
+title Idea 14: Per-View Structure Selection (how it works)
+footer Neural Optimal Spatial Partitioning Engine • Raylib & C++20 • playground/14_per_view_structure_selection/README.md
+
+top to bottom direction
+
+rectangle "In: one camera pose (view)\nand the same ray grid for that view" as In #E0F2FE
+
+rectangle "Build every structure on this view\nBVH-SAH variants, octree, uniform grid, k-d tree,\nR-tree, PCA-oriented, NOSP oracle root, brute force" as Build #FFFFFF
+
+rectangle "Count the same ray grid through each one\none shared counted kernel over the exported trees" as Count #BAE6FD
+
+rectangle "Composite cost per structure\nnode tests x 1.0 + triangle tests x 1.2" as Cost #FFFFFF
+
+rectangle "Pick the cheapest structure for this view\nthe per-view winner" as Pick #FFFFFF
+
+rectangle "Repeat over all views\nthen find the one structure with the lowest mean cost" as Global #FFFFFF
+
+rectangle "View-dependence index\nshare of views whose winner is not the global best" as VDI #FEF08A
+
+rectangle "Out: a report with the entrant table, the winner histogram\nand the oracle gain of per-view choice over the global best" as Out #FFFFFF
+
+In -down-> Build
+Build -down-> Count
+Count -down-> Cost
+Cost -down-> Pick
+Pick -down-> Global
+Global -down-> VDI
+VDI -down-> Out
+
+note right of Pick
+    Structures that cannot be exported soundly are marked Uncounted.
+    They are listed with their reason and do not count toward coverage.
+end note
+
+note right of VDI
+    No model is trained. The index is a finding,
+    not part of the pass condition.
+end note
+
+@enduml
