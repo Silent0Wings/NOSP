@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (0/6 units, full run 2026-11-07).
 
-**Integrity check (2026-11-08):** REVIEW: verdict-is-not-trivial: baseline 'global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar' is nested in the model's choices
+**Integrity check (2026-11-09):** REVIEW: verdict-is-not-trivial: baseline 'global best entrant (uniform-grid on the bunny): idea 14's definition, Ok on every view with the lowest mean composite over the whole sidecar' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

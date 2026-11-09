@@ -6,7 +6,7 @@
 
 **Current status:** **INCOMPLETE** (full run 2026-11-06).
 
-**Integrity check (2026-11-08):** REVIEW: stage-dirs-match-flow: 1 stage folder(s) match no stage of the current flow (quick/reports); stale output of an older flow, delete by hand
+**Integrity check (2026-11-09):** REVIEW: stage-dirs-match-flow: 1 stage folder(s) match no stage of the current flow (quick/reports); stale output of an older flow, delete by hand
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 

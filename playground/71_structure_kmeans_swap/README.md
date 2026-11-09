@@ -6,7 +6,7 @@
 
 **Current status:** **FAIL** (1/3 units, full run 2026-11-08).
 
-**Integrity check (2026-11-08):** REVIEW: verdict-is-not-trivial: baseline 'the best single structure: the column with the lowest pooled cost over the same training views; the worst of the 3 k-means seeds on cap_holdout is the mesh's row' is nested in the model's choices
+**Integrity check (2026-11-09):** REVIEW: verdict-is-not-trivial: baseline 'the best single structure: the column with the lowest pooled cost over the same training views; the worst of the 3 k-means seeds on cap_holdout is the mesh's row' is nested in the model's choices
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
