@@ -1,0 +1,199 @@
+{
+  "fingerprint": "a778576440fca3e7",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+        "pin_digests": {
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6"
+        }
+      },
+      "seconds": 2.3,
+      "metrics": {},
+      "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+      "finished_utc": "2026-11-09T07:31:14+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+          "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+          "stage": "build"
+        }
+      ]
+    },
+    "measure": {
+      "outputs": {
+        "measured": {
+          "high_depth_complexity": {
+            "dir": "02_measure/high_depth_complexity",
+            "triangles": 192,
+            "views": 1440,
+            "seconds": 13.9,
+            "parity_error": 0.0,
+            "rejected_cells": 5760,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "elongated_diagonal": {
+            "dir": "02_measure/elongated_diagonal",
+            "triangles": 260,
+            "views": 1440,
+            "seconds": 6.3,
+            "parity_error": 0.0,
+            "rejected_cells": 24480,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "ellipsoid_cluster": {
+            "dir": "02_measure/ellipsoid_cluster",
+            "triangles": 720,
+            "views": 1440,
+            "seconds": 11.6,
+            "parity_error": 0.0,
+            "rejected_cells": 25920,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "curved_torus": {
+            "dir": "02_measure/curved_torus",
+            "triangles": 768,
+            "views": 1440,
+            "seconds": 12.8,
+            "parity_error": 0.0,
+            "rejected_cells": 25920,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "suzane_lvl_1": {
+            "dir": "02_measure/suzane_lvl_1",
+            "triangles": 1968,
+            "views": 1440,
+            "seconds": 13.5,
+            "parity_error": 0.0,
+            "rejected_cells": 53280,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "bunny": {
+            "dir": "02_measure/bunny",
+            "triangles": 4968,
+            "views": 1440,
+            "seconds": 15.9,
+            "parity_error": 0.0,
+            "rejected_cells": 46080,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "dragon_res4": {
+            "dir": "02_measure/dragon_res4",
+            "triangles": 11102,
+            "views": 1440,
+            "seconds": 14.5,
+            "parity_error": 0.0,
+            "rejected_cells": 59040,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "dragon_res3": {
+            "dir": "02_measure/dragon_res3",
+            "triangles": 47794,
+            "views": 1440,
+            "seconds": 17.1,
+            "parity_error": 0.0,
+            "rejected_cells": 60480,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "crytek_sponza": {
+            "dir": "02_measure/crytek_sponza",
+            "triangles": 262000,
+            "views": 1440,
+            "seconds": 15.2,
+            "parity_error": 0.0,
+            "rejected_cells": 105120,
+            "rejected_mismatch_vs_dataset": 0
+          }
+        },
+        "skipped": []
+      },
+      "seconds": 121.0,
+      "metrics": {
+        "parity_error_high_depth_complexity": 0.0,
+        "parity_error_elongated_diagonal": 0.0,
+        "parity_error_ellipsoid_cluster": 0.0,
+        "parity_error_curved_torus": 0.0,
+        "parity_error_suzane_lvl_1": 0.0,
+        "parity_error_bunny": 0.0,
+        "parity_error_dragon_res4": 0.0,
+        "parity_error_dragon_res3": 0.0,
+        "parity_error_crytek_sponza": 0.0,
+        "meshes_measured": 9,
+        "meshes_skipped": 0
+      },
+      "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+      "finished_utc": "2026-11-09T07:33:15+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+          "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+          "stage": "measure"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\75_root_split_bvh_index\\full\\03_score\\scores.json"
+      },
+      "seconds": 21.6,
+      "metrics": {
+        "ratio_vs_sah_high_depth_complexity": 0.944338131,
+        "ci_upper_high_depth_complexity": 0.951358953,
+        "panel_beaten_fraction_high_depth_complexity": 1.0,
+        "gated_vs_plain_high_depth_complexity": 0.928349298,
+        "ratio_vs_sah_elongated_diagonal": 0.985279999,
+        "ci_upper_elongated_diagonal": 0.988701273,
+        "panel_beaten_fraction_elongated_diagonal": 0.875,
+        "gated_vs_plain_elongated_diagonal": 0.997320728,
+        "ratio_vs_sah_ellipsoid_cluster": 0.981082736,
+        "ci_upper_ellipsoid_cluster": 0.983430269,
+        "panel_beaten_fraction_ellipsoid_cluster": 1.0,
+        "gated_vs_plain_ellipsoid_cluster": 0.984377383,
+        "ratio_vs_sah_curved_torus": 0.953011302,
+        "ci_upper_curved_torus": 0.95424803,
+        "panel_beaten_fraction_curved_torus": 0.875,
+        "gated_vs_plain_curved_torus": 0.998180924,
+        "ratio_vs_sah_suzane_lvl_1": 0.943941735,
+        "ci_upper_suzane_lvl_1": 0.950491227,
+        "panel_beaten_fraction_suzane_lvl_1": 0.875,
+        "gated_vs_plain_suzane_lvl_1": 0.981668388,
+        "ratio_vs_sah_bunny": 0.974318124,
+        "ci_upper_bunny": 0.976725999,
+        "panel_beaten_fraction_bunny": 1.0,
+        "gated_vs_plain_bunny": 0.980606853,
+        "ratio_vs_sah_dragon_res4": 0.967223148,
+        "ci_upper_dragon_res4": 0.971254614,
+        "panel_beaten_fraction_dragon_res4": 1.0,
+        "gated_vs_plain_dragon_res4": 0.979781399,
+        "ratio_vs_sah_dragon_res3": 0.976057774,
+        "ci_upper_dragon_res3": 0.979275021,
+        "panel_beaten_fraction_dragon_res3": 1.0,
+        "gated_vs_plain_dragon_res3": 0.988069819,
+        "ratio_vs_sah_crytek_sponza": 0.845222821,
+        "ci_upper_crytek_sponza": 0.849283842,
+        "panel_beaten_fraction_crytek_sponza": 0.875,
+        "gated_vs_plain_crytek_sponza": 0.95694004
+      },
+      "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+      "finished_utc": "2026-11-09T07:33:37+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 9,
+          "total": 9,
+          "report": "04_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 9/9 pass; Gate declared before any code or run (plan_enhance_top_ideas.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+      "finished_utc": "2026-11-09T07:33:37+00:00",
+      "binaries": []
+    }
+  }
+}

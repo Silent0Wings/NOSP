@@ -1,0 +1,34 @@
+{
+  "_comment": "Idea 76, fixed before any run: .ignore/implementation/plan_enhance_top_ideas.md sections 2, 3, 4 and 76_fair_knn_lookup. Meshes, paths, triangle counts and cache layout copied from playground/72_baseline_panel/configs/panel.json (idea 72's dataset cache). Classifier, train settings, epochs and seeds from idea 69's classifier_onion.json, which copies idea 56. Grids and bootstrap settings from the plan. Quick values are wiring only. Do not change after the first full run.",
+  "meshes": ["high_depth_complexity", "elongated_diagonal", "ellipsoid_cluster", "curved_torus", "suzane_lvl_1",
+             "bunny", "dragon_res4", "dragon_res3", "crytek_sponza"],
+  "triangles": {
+    "high_depth_complexity": 192,
+    "elongated_diagonal": 260,
+    "ellipsoid_cluster": 720,
+    "curved_torus": 768,
+    "suzane_lvl_1": 1968,
+    "bunny": 4968,
+    "dragon_res4": 11102,
+    "dragon_res3": 47794,
+    "crytek_sponza": 262000
+  },
+  "grid": {
+    "k": [1, 3, 5, 9, 15],
+    "beta": [0.5, 1, 2, "same_shell"],
+    "lam": [0, 0.5, 2, 8]
+  },
+  "vote_neighbours": 5,
+  "classifier": {"hidden": 40},
+  "train": {"learning_rate": 0.001, "batch_views": 32},
+  "epochs": 60,
+  "seeds": [1337, 7, 42],
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261109,
+  "ci_level": 0.95,
+  "min_free_gb": 5,
+  "max_projected_seconds": 7200,
+  "min_meshes": 8,
+  "quick_meshes": 3,
+  "quick": {"epochs": 2, "resamples": 200}
+}

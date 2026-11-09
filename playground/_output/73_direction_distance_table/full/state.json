@@ -1,0 +1,88 @@
+{
+  "fingerprint": "ed3e2906f4f58783",
+  "stages": {
+    "pins": {
+      "outputs": {
+        "pins": "ok",
+        "reused": [
+          "56_classifier_vs_sah/scripts/classifier_core.py",
+          "69_classifier_onion_cache/scripts/cache_core.py",
+          "65_structure_bucket_table/scripts/table_core.py"
+        ]
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "71abb1926d83290d66a2228b0ee9b3cc16d6be83eac63f4e5fbfd0d58466d381",
+      "finished_utc": "2026-11-09T07:29:12+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:/Users/Gica/Github_Clones/NOSP-/playground/_output/73_direction_distance_table/full/02_score/scores.json",
+        "scored": [
+          "high_depth_complexity",
+          "elongated_diagonal",
+          "ellipsoid_cluster",
+          "curved_torus",
+          "suzane_lvl_1",
+          "bunny",
+          "dragon_res4",
+          "dragon_res3",
+          "crytek_sponza"
+        ],
+        "skipped": []
+      },
+      "seconds": 1.1,
+      "metrics": {
+        "ratio_vs_sah_high_depth_complexity": 0.955029,
+        "ci_upper_high_depth_complexity": 0.96515,
+        "panel_beaten_fraction_high_depth_complexity": 1.0,
+        "ratio_vs_sah_elongated_diagonal": 0.994153,
+        "ci_upper_elongated_diagonal": 0.99622,
+        "panel_beaten_fraction_elongated_diagonal": 0.75,
+        "ratio_vs_sah_ellipsoid_cluster": 0.961448,
+        "ci_upper_ellipsoid_cluster": 0.966175,
+        "panel_beaten_fraction_ellipsoid_cluster": 1.0,
+        "ratio_vs_sah_curved_torus": 1.004484,
+        "ci_upper_curved_torus": 1.00781,
+        "panel_beaten_fraction_curved_torus": 0.625,
+        "ratio_vs_sah_suzane_lvl_1": 0.954995,
+        "ci_upper_suzane_lvl_1": 0.963223,
+        "panel_beaten_fraction_suzane_lvl_1": 0.875,
+        "ratio_vs_sah_bunny": 0.995872,
+        "ci_upper_bunny": 0.997649,
+        "panel_beaten_fraction_bunny": 0.75,
+        "ratio_vs_sah_dragon_res4": 0.973109,
+        "ci_upper_dragon_res4": 0.979207,
+        "panel_beaten_fraction_dragon_res4": 1.0,
+        "ratio_vs_sah_dragon_res3": 0.987253,
+        "ci_upper_dragon_res3": 0.99039,
+        "panel_beaten_fraction_dragon_res3": 1.0,
+        "ratio_vs_sah_crytek_sponza": 0.918663,
+        "ci_upper_crytek_sponza": 0.922034,
+        "panel_beaten_fraction_crytek_sponza": 0.75,
+        "meshes_scored": 9,
+        "meshes_skipped": 0
+      },
+      "code_sha256": "71abb1926d83290d66a2228b0ee9b3cc16d6be83eac63f4e5fbfd0d58466d381",
+      "finished_utc": "2026-11-09T07:29:13+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 8,
+          "total": 9,
+          "report": "03_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 8/9 pass; Gate declared before any code or run (plan_enhance_top_ideas.md, section 2; owner rounds 14 and 15)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "71abb1926d83290d66a2228b0ee9b3cc16d6be83eac63f4e5fbfd0d58466d381",
+      "finished_utc": "2026-11-09T07:29:13+00:00",
+      "binaries": []
+    }
+  }
+}

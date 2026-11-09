@@ -1,0 +1,115 @@
+{
+  "fingerprint": "3963a09a41a6a9af",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+        "pin_digests": {
+          "playground/73_direction_distance_table/scripts/bar_core.py": "8bae8f06c89f9cb11f320501508cdf234009aac7bb68478759017126d75eabbc",
+          "playground/76_fair_knn_lookup/scripts/knn_core.py": "d8989d4122f6d4b0f5a79bed99271c49658723133e94e586c9593acf0a13a8b6"
+        }
+      },
+      "seconds": 3.4,
+      "metrics": {},
+      "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+      "finished_utc": "2026-11-09T07:20:56+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+          "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+          "stage": "build"
+        }
+      ]
+    },
+    "measure": {
+      "outputs": {
+        "measured": {
+          "high_depth_complexity": {
+            "dir": "02_measure/high_depth_complexity",
+            "triangles": 192,
+            "views": 1440,
+            "seconds": 14.6,
+            "parity_error": 0.0,
+            "rejected_cells": 5760,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "elongated_diagonal": {
+            "dir": "02_measure/elongated_diagonal",
+            "triangles": 260,
+            "views": 1440,
+            "seconds": 6.3,
+            "parity_error": 0.0,
+            "rejected_cells": 24480,
+            "rejected_mismatch_vs_dataset": 0
+          },
+          "ellipsoid_cluster": {
+            "dir": "02_measure/ellipsoid_cluster",
+            "triangles": 720,
+            "views": 1440,
+            "seconds": 11.4,
+            "parity_error": 0.0,
+            "rejected_cells": 25920,
+            "rejected_mismatch_vs_dataset": 0
+          }
+        },
+        "skipped": []
+      },
+      "seconds": 32.4,
+      "metrics": {
+        "parity_error_high_depth_complexity": 0.0,
+        "parity_error_elongated_diagonal": 0.0,
+        "parity_error_ellipsoid_cluster": 0.0,
+        "meshes_measured": 3,
+        "meshes_skipped": 0
+      },
+      "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+      "finished_utc": "2026-11-09T07:21:28+00:00",
+      "binaries": [
+        {
+          "path": "build-variants/x75/bin/nosp_x75_root_bvh.exe",
+          "sha256": "57f5203c34a2d99ee46b42fbbf03ea5fd55cfb58357223a22939ab467f2bfb4c",
+          "stage": "measure"
+        }
+      ]
+    },
+    "score": {
+      "outputs": {
+        "scores": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\75_root_split_bvh_index\\quick\\03_score\\scores.json"
+      },
+      "seconds": 7.7,
+      "metrics": {
+        "ratio_vs_sah_high_depth_complexity": 0.944338131,
+        "ci_upper_high_depth_complexity": 0.951358953,
+        "panel_beaten_fraction_high_depth_complexity": 1.0,
+        "gated_vs_plain_high_depth_complexity": 0.928349298,
+        "ratio_vs_sah_elongated_diagonal": 0.985279999,
+        "ci_upper_elongated_diagonal": 0.988701273,
+        "panel_beaten_fraction_elongated_diagonal": 0.875,
+        "gated_vs_plain_elongated_diagonal": 0.997320728,
+        "ratio_vs_sah_ellipsoid_cluster": 0.981082736,
+        "ci_upper_ellipsoid_cluster": 0.983430269,
+        "panel_beaten_fraction_ellipsoid_cluster": 1.0,
+        "gated_vs_plain_ellipsoid_cluster": 0.984377383
+      },
+      "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+      "finished_utc": "2026-11-09T07:21:36+00:00",
+      "binaries": []
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "report": "04_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 3/3 pass; Gate declared before any code or run (plan_enhance_top_ideas.md section 2)"
+        }
+      },
+      "seconds": 0.0,
+      "metrics": {},
+      "code_sha256": "7e9c3d7e586805cd91f6838adab9f5175ac3c44b9f6acedcbf7df66ac6f31890",
+      "finished_utc": "2026-11-09T07:21:36+00:00",
+      "binaries": []
+    }
+  }
+}

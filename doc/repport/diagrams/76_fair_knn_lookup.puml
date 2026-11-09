@@ -1,0 +1,53 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 76: A Fair Cost-Averaged kNN Lookup
+
+package "Stage 1: tune, per mesh, cheapest first (9 meshes)" {
+    rectangle "<b>Guards</b>\nfree disk >= 5 GB, else INCOMPLETE\ntime projected by triangles\n> 7200 s: mesh skipped, with evidence" as guards
+    rectangle "<b>Inner cap</b>\nfit rows: training minus top 15 % by height\ngrid: k, beta, lam\nchosen by pooled cost, ties to smallest k, lam" as tune
+}
+
+package "Stage 2: score, per mesh" {
+    rectangle "<b>Lookup (gated)</b>\nk nearest fit views, inverse-distance weights\ncost / SAH averaged, shrunk to the pooled constant\nargmin, ties to lowest plane" as lookup
+    rectangle "<b>Comparators, same cap views</b>\nwinner vote, 5 neighbours (idea 70)\nclassifier, 3 seeds, worst reported (idea 56)\nbest constant, oracle" as comp
+    rectangle "<b>Panel and bootstrap</b>\neight members of idea 72\nwhole-direction bootstrap, 10000 draws\nseed 20261109" as panel
+}
+
+package "Stage 3" {
+    rectangle "<b>Summary</b>\nevery mesh, at least 8:\nratio < 1, CI upper < 1,\nbeaten by more than half the panel" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\nbest constant, oracle, vote, classifier\nlookup vs classifier head-to-head\nrank vs panel, per-shell ratios\nnot charged: memory, no rebuilds" as report #FEF3C7
+
+guards --> tune
+tune --> lookup
+lookup --> panel
+comp --> panel
+panel --> gate
+comp ..> report
+gate ..> report
+
+@enduml

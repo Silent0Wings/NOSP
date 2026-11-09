@@ -1,0 +1,172 @@
+{
+  "fingerprint": "a9be2418d83c02b5",
+  "stages": {
+    "build": {
+      "outputs": {
+        "tool": "build-variants/x74/bin/nosp_x74_avgcost.exe"
+      },
+      "seconds": 2.4,
+      "metrics": {},
+      "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+      "finished_utc": "2026-11-09T07:22:59+00:00",
+      "binaries": []
+    },
+    "measure": {
+      "outputs": {
+        "measured": {
+          "high_depth_complexity": {
+            "dir": "02_measure/high_depth_complexity",
+            "triangles": 192,
+            "seconds": 80.2,
+            "views": 1440,
+            "parity": {
+              "checked": 596,
+              "max_rel_error": 0.0,
+              "bit_mismatches": 0
+            },
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\high_depth_complexity_8c44b131_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "dataset_finite_masked_by_average": 0
+          },
+          "elongated_diagonal": {
+            "dir": "02_measure/elongated_diagonal",
+            "triangles": 260,
+            "seconds": 54.9,
+            "views": 1440,
+            "parity": {
+              "checked": 544,
+              "max_rel_error": 0.0,
+              "bit_mismatches": 0
+            },
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\elongated_diagonal_27054315_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "dataset_finite_masked_by_average": 0
+          },
+          "ellipsoid_cluster": {
+            "dir": "02_measure/ellipsoid_cluster",
+            "triangles": 720,
+            "seconds": 76.7,
+            "views": 1440,
+            "parity": {
+              "checked": 540,
+              "max_rel_error": 0.0,
+              "bit_mismatches": 0
+            },
+            "dataset": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_cache\\datasets\\ellipsoid_cluster_df22af44_v240_r64_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+            "dataset_finite_masked_by_average": 0
+          }
+        },
+        "skipped": [],
+        "tool": "build-variants/x74/bin/nosp_x74_avgcost.exe"
+      },
+      "seconds": 211.8,
+      "metrics": {
+        "parity_max_rel_error_high_depth_complexity": 0.0,
+        "parity_bit_mismatches_high_depth_complexity": 0.0,
+        "tool_rejected_cells_high_depth_complexity": 3.0,
+        "dataset_finite_masked_by_average_high_depth_complexity": 0.0,
+        "parity_max_rel_error_elongated_diagonal": 0.0,
+        "parity_bit_mismatches_elongated_diagonal": 0.0,
+        "tool_rejected_cells_elongated_diagonal": 5.0,
+        "dataset_finite_masked_by_average_elongated_diagonal": 0.0,
+        "parity_max_rel_error_ellipsoid_cluster": 0.0,
+        "parity_bit_mismatches_ellipsoid_cluster": 0.0,
+        "tool_rejected_cells_ellipsoid_cluster": 6.0,
+        "dataset_finite_masked_by_average_ellipsoid_cluster": 0.0,
+        "meshes_measured": 3,
+        "meshes_skipped": 0
+      },
+      "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+      "finished_utc": "2026-11-09T07:26:31+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_datagen.exe",
+          "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+          "stage": "measure"
+        },
+        {
+          "path": "build-variants/x74/bin/nosp_x74_avgcost.exe",
+          "sha256": "1a01049ad498fbdb5e2cad7c7a7d1052fba00eaf3d3b9b89411f851f8d1b3eff",
+          "stage": "measure"
+        }
+      ]
+    },
+    "train": {
+      "outputs": {
+        "train": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\quick\\03_train\\train.json"
+      },
+      "seconds": 8.3,
+      "metrics": {
+        "tau_high_depth_complexity_seed1337": 0.003,
+        "tau_elongated_diagonal_seed1337": 0.003,
+        "tau_ellipsoid_cluster_seed1337": 0.003
+      },
+      "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+      "finished_utc": "2026-11-09T07:26:39+00:00",
+      "binaries": []
+    },
+    "score": {
+      "outputs": {
+        "arms": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\quick\\04_score\\arms.json",
+        "prediction_provenance": [
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\quick\\04_score\\high_depth_complexity_seed1337_gated.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\quick\\03_train\\high_depth_complexity\\seed1337\\gated\\model.onnx",
+            "mode": "root",
+            "rows": 216,
+            "model_sha256": "3fb9e0b3023fb13cbcb5c95ca227579fd59050f28be3e4345169d0367a7544e0",
+            "train_dataset_sha256": "c5623b6aa53911b8f7909fe1ed57068ab6ef620c8088aa5edb4fe72900a12d50",
+            "eval_dataset_sha256": "c5623b6aa53911b8f7909fe1ed57068ab6ef620c8088aa5edb4fe72900a12d50"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\quick\\04_score\\elongated_diagonal_seed1337_gated.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\quick\\03_train\\elongated_diagonal\\seed1337\\gated\\model.onnx",
+            "mode": "root",
+            "rows": 216,
+            "model_sha256": "f2a1fae1941701b7c2c31e9d467425d74c72c04146f582d95405c9f232fcba84",
+            "train_dataset_sha256": "f0cde55a9685f2c0974b0abe9e6875db6e84f97029fbd7432643ba4efca653d6",
+            "eval_dataset_sha256": "f0cde55a9685f2c0974b0abe9e6875db6e84f97029fbd7432643ba4efca653d6"
+          },
+          {
+            "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\quick\\04_score\\ellipsoid_cluster_seed1337_gated.csv",
+            "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\quick\\03_train\\ellipsoid_cluster\\seed1337\\gated\\model.onnx",
+            "mode": "root",
+            "rows": 216,
+            "model_sha256": "c9ff1690a8cdfd494bcc4a205df31a3628162c85f667a7a2fb9506d67e03732f",
+            "train_dataset_sha256": "c2e765bf0d2f695e2a98c2bbb1fce3d4e97f769e3d55af2d7f4ae21a889d10eb",
+            "eval_dataset_sha256": "c2e765bf0d2f695e2a98c2bbb1fce3d4e97f769e3d55af2d7f4ae21a889d10eb"
+          }
+        ]
+      },
+      "seconds": 0.8,
+      "metrics": {},
+      "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+      "finished_utc": "2026-11-09T07:26:40+00:00",
+      "binaries": [
+        {
+          "path": "build/bin/nosp_pred_eval.exe",
+          "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+          "stage": "score"
+        }
+      ]
+    },
+    "summary": {
+      "outputs": {
+        "_decision": {
+          "verdict": "FAIL",
+          "passed": 2,
+          "total": 3,
+          "report": "05_summary/gate_summary.md",
+          "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 2/3 pass; Gate declared before any code or run (.ignore/implementation/plan_enhance_top_ideas.md section 2)"
+        }
+      },
+      "seconds": 0.1,
+      "metrics": {
+        "gated_ratio_high_depth_complexity/1337": 0.996424,
+        "gated_ratio_elongated_diagonal/1337": 0.99397,
+        "gated_ratio_ellipsoid_cluster/1337": 1.005048
+      },
+      "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+      "finished_utc": "2026-11-09T07:26:40+00:00",
+      "binaries": []
+    }
+  }
+}

@@ -1,0 +1,472 @@
+{
+  "idea": "74_averaged_soft_classifier",
+  "verdict": "FAIL",
+  "exit_code": 4,
+  "gate": "for every mesh measured, at least 8 meshes, taking the worst of 3 seeds where the idea has seeds: on the held-out unseen directions (cap_holdout), pooled cost / pooled default SAH cost < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, and the pooled cost is below that of more than half of the measured panel members on that mesh, on the same views and rays.",
+  "passed": 8,
+  "total": 9,
+  "key_metrics": {
+    "parity_max_rel_error_high_depth_complexity": 0.0,
+    "parity_bit_mismatches_high_depth_complexity": 0.0,
+    "tool_rejected_cells_high_depth_complexity": 3.0,
+    "dataset_finite_masked_by_average_high_depth_complexity": 0.0,
+    "parity_max_rel_error_elongated_diagonal": 0.0,
+    "parity_bit_mismatches_elongated_diagonal": 0.0,
+    "tool_rejected_cells_elongated_diagonal": 5.0,
+    "dataset_finite_masked_by_average_elongated_diagonal": 0.0,
+    "parity_max_rel_error_ellipsoid_cluster": 0.0,
+    "parity_bit_mismatches_ellipsoid_cluster": 0.0,
+    "tool_rejected_cells_ellipsoid_cluster": 6.0,
+    "dataset_finite_masked_by_average_ellipsoid_cluster": 0.0,
+    "parity_max_rel_error_curved_torus": 0.0,
+    "parity_bit_mismatches_curved_torus": 0.0,
+    "tool_rejected_cells_curved_torus": 6.0,
+    "dataset_finite_masked_by_average_curved_torus": 0.0,
+    "parity_max_rel_error_suzane_lvl_1": 0.0,
+    "parity_bit_mismatches_suzane_lvl_1": 0.0,
+    "tool_rejected_cells_suzane_lvl_1": 6.0,
+    "dataset_finite_masked_by_average_suzane_lvl_1": 0.0,
+    "parity_max_rel_error_bunny": 0.0,
+    "parity_bit_mismatches_bunny": 0.0,
+    "tool_rejected_cells_bunny": 6.0,
+    "dataset_finite_masked_by_average_bunny": 0.0,
+    "parity_max_rel_error_dragon_res4": 0.0,
+    "parity_bit_mismatches_dragon_res4": 0.0,
+    "tool_rejected_cells_dragon_res4": 6.0,
+    "dataset_finite_masked_by_average_dragon_res4": 0.0,
+    "parity_max_rel_error_dragon_res3": 0.0,
+    "parity_bit_mismatches_dragon_res3": 0.0,
+    "tool_rejected_cells_dragon_res3": 6.0,
+    "dataset_finite_masked_by_average_dragon_res3": 0.0,
+    "parity_max_rel_error_crytek_sponza": 0.0,
+    "parity_bit_mismatches_crytek_sponza": 0.0,
+    "tool_rejected_cells_crytek_sponza": 0.0,
+    "dataset_finite_masked_by_average_crytek_sponza": 0.0,
+    "meshes_measured": 9,
+    "meshes_skipped": 0,
+    "tau_high_depth_complexity_seed1337": 0.003,
+    "tau_high_depth_complexity_seed7": 0.003,
+    "tau_high_depth_complexity_seed42": 0.003,
+    "tau_elongated_diagonal_seed1337": 0.01,
+    "tau_elongated_diagonal_seed7": 0.003,
+    "tau_elongated_diagonal_seed42": 0.03,
+    "tau_ellipsoid_cluster_seed1337": 0.03,
+    "tau_ellipsoid_cluster_seed7": 0.03,
+    "tau_ellipsoid_cluster_seed42": 0.03,
+    "tau_curved_torus_seed1337": 0.003,
+    "tau_curved_torus_seed7": 0.003,
+    "tau_curved_torus_seed42": 0.003,
+    "tau_suzane_lvl_1_seed1337": 0.03,
+    "tau_suzane_lvl_1_seed7": 0.003,
+    "tau_suzane_lvl_1_seed42": 0.01,
+    "tau_bunny_seed1337": 0.003,
+    "tau_bunny_seed7": 0.003,
+    "tau_bunny_seed42": 0.01,
+    "tau_dragon_res4_seed1337": 0.01,
+    "tau_dragon_res4_seed7": 0.003,
+    "tau_dragon_res4_seed42": 0.01,
+    "tau_dragon_res3_seed1337": 0.003,
+    "tau_dragon_res3_seed7": 0.003,
+    "tau_dragon_res3_seed42": 0.003,
+    "tau_crytek_sponza_seed1337": 0.003,
+    "tau_crytek_sponza_seed7": 0.003,
+    "tau_crytek_sponza_seed42": 0.003,
+    "gated_ratio_high_depth_complexity/1337": 0.905351,
+    "gated_ratio_high_depth_complexity/7": 0.879349,
+    "gated_ratio_high_depth_complexity/42": 0.910455,
+    "gated_ratio_elongated_diagonal/1337": 0.994247,
+    "gated_ratio_elongated_diagonal/7": 0.993981,
+    "gated_ratio_elongated_diagonal/42": 0.994459,
+    "gated_ratio_ellipsoid_cluster/1337": 0.951846,
+    "gated_ratio_ellipsoid_cluster/7": 0.951771,
+    "gated_ratio_ellipsoid_cluster/42": 0.951729,
+    "gated_ratio_curved_torus/1337": 1.002952,
+    "gated_ratio_curved_torus/7": 1.003471,
+    "gated_ratio_curved_torus/42": 1.003688,
+    "gated_ratio_suzane_lvl_1/1337": 0.944074,
+    "gated_ratio_suzane_lvl_1/7": 0.946497,
+    "gated_ratio_suzane_lvl_1/42": 0.94453,
+    "gated_ratio_bunny/1337": 0.994581,
+    "gated_ratio_bunny/7": 0.994014,
+    "gated_ratio_bunny/42": 0.995112,
+    "gated_ratio_dragon_res4/1337": 0.972477,
+    "gated_ratio_dragon_res4/7": 0.971484,
+    "gated_ratio_dragon_res4/42": 0.973302,
+    "gated_ratio_dragon_res3/1337": 0.984891,
+    "gated_ratio_dragon_res3/7": 0.985049,
+    "gated_ratio_dragon_res3/42": 0.985308,
+    "gated_ratio_crytek_sponza/1337": 0.919095,
+    "gated_ratio_crytek_sponza/7": 0.91921,
+    "gated_ratio_crytek_sponza/42": 0.91921
+  },
+  "mode": "full",
+  "dataset": null,
+  "report": "05_summary/gate_summary.md",
+  "detail": "every mesh must satisfy ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5: 8/9 pass; Gate declared before any code or run (.ignore/implementation/plan_enhance_top_ideas.md section 2)",
+  "finished_utc": "2026-11-09T08:27:47+00:00",
+  "provenance": {
+    "flow_sha256": "f2cb3a1567c4c434709e010a465a106102b7d3e5f2925e39810402ddcff1fd16",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "0d874492f9572b64f8f1d4ab8ba6f0158776a51f",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "measure"
+      },
+      {
+        "path": "build-variants/x74/bin/nosp_x74_avgcost.exe",
+        "sha256": "1a01049ad498fbdb5e2cad7c7a7d1052fba00eaf3d3b9b89411f851f8d1b3eff",
+        "stage": "measure"
+      },
+      {
+        "path": "build/bin/nosp_pred_eval.exe",
+        "sha256": "9c8dc9dcc25dd1bd4c4a44c03647e940f4d278d92d2acab60ca82f85ac1bca35",
+        "stage": "score"
+      }
+    ],
+    "stages": [
+      {
+        "name": "build",
+        "status": "ran",
+        "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+        "finished_utc": "2026-11-09T07:35:19+00:00"
+      },
+      {
+        "name": "measure",
+        "status": "ran",
+        "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+        "finished_utc": "2026-11-09T07:49:15+00:00"
+      },
+      {
+        "name": "train",
+        "status": "ran",
+        "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+        "finished_utc": "2026-11-09T08:24:11+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+        "finished_utc": "2026-11-09T08:27:40+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "06e404ed91ba9aa8e89aae8563b0150de28ca50fa5de6de107e97f9de203d775",
+        "finished_utc": "2026-11-09T08:27:40+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "ratio_vs_sah",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "ci_upper",
+          "op": "<",
+          "threshold": 1.0
+        },
+        {
+          "metric": "panel_beaten_fraction",
+          "op": ">",
+          "threshold": 0.5
+        }
+      ],
+      "quantifier_phrase": "for every mesh measured",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 8,
+      "baseline": "default SAH tree, counted on the same cap views and rays; the panel members are the third criterion",
+      "baseline_nested": false,
+      "model_scored": true,
+      "min_views_full": 240,
+      "min_seeds_full": 3,
+      "notes": "pooled counted cost (node tests x 1.0 + triangle tests x 1.2) over the cap_holdout views, per mesh; the upper CI bound over whole directions; the best constant, oracle, per-shell ratios and the not-charged costs are reported beside the gate, never gated; interleaved is reported, not gated",
+      "describe": "every mesh: ratio_vs_sah < 1 and ci_upper < 1 and panel_beaten_fraction > 0.5"
+    },
+    "units": {
+      "views": null,
+      "seeds": 3
+    },
+    "predictions": [
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\high_depth_complexity_seed1337_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\high_depth_complexity\\seed1337\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "3277479fb4eafb95ebfaa2cd1bea1b5cb2644a3a418c13728fd4969daf594af0",
+        "train_dataset_sha256": "c5623b6aa53911b8f7909fe1ed57068ab6ef620c8088aa5edb4fe72900a12d50",
+        "eval_dataset_sha256": "c5623b6aa53911b8f7909fe1ed57068ab6ef620c8088aa5edb4fe72900a12d50"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\high_depth_complexity_seed7_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\high_depth_complexity\\seed7\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "9dca0c8935ca6dade097358ee910a3d0accab602c346da1f395bc8f5070592d5",
+        "train_dataset_sha256": "c5623b6aa53911b8f7909fe1ed57068ab6ef620c8088aa5edb4fe72900a12d50",
+        "eval_dataset_sha256": "c5623b6aa53911b8f7909fe1ed57068ab6ef620c8088aa5edb4fe72900a12d50"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\high_depth_complexity_seed42_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\high_depth_complexity\\seed42\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "a938d90562192e2f226e1ffd7777adf94ad0e50a928ffb755fd62e4ba1d41acb",
+        "train_dataset_sha256": "c5623b6aa53911b8f7909fe1ed57068ab6ef620c8088aa5edb4fe72900a12d50",
+        "eval_dataset_sha256": "c5623b6aa53911b8f7909fe1ed57068ab6ef620c8088aa5edb4fe72900a12d50"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\elongated_diagonal_seed1337_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\elongated_diagonal\\seed1337\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "4b7a700944aba20508b31c1f9a74898b93d77a91496b0507ab3daad1be13ad3b",
+        "train_dataset_sha256": "f0cde55a9685f2c0974b0abe9e6875db6e84f97029fbd7432643ba4efca653d6",
+        "eval_dataset_sha256": "f0cde55a9685f2c0974b0abe9e6875db6e84f97029fbd7432643ba4efca653d6"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\elongated_diagonal_seed7_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\elongated_diagonal\\seed7\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "602e431a9e50dab2ddb0ef9ce25a22f93021698ed7cd32bbdb279d5d6d753483",
+        "train_dataset_sha256": "f0cde55a9685f2c0974b0abe9e6875db6e84f97029fbd7432643ba4efca653d6",
+        "eval_dataset_sha256": "f0cde55a9685f2c0974b0abe9e6875db6e84f97029fbd7432643ba4efca653d6"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\elongated_diagonal_seed42_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\elongated_diagonal\\seed42\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "5bf598545962c9cbc7cbe76241f477776fb46c9a19e68bdbf135552ba06013ec",
+        "train_dataset_sha256": "f0cde55a9685f2c0974b0abe9e6875db6e84f97029fbd7432643ba4efca653d6",
+        "eval_dataset_sha256": "f0cde55a9685f2c0974b0abe9e6875db6e84f97029fbd7432643ba4efca653d6"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\ellipsoid_cluster_seed1337_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\ellipsoid_cluster\\seed1337\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "24706afdd3cd5bf2c4a3dc0edcc3413ae407b2c4c5854b579ddf2f6fcc127469",
+        "train_dataset_sha256": "c2e765bf0d2f695e2a98c2bbb1fce3d4e97f769e3d55af2d7f4ae21a889d10eb",
+        "eval_dataset_sha256": "c2e765bf0d2f695e2a98c2bbb1fce3d4e97f769e3d55af2d7f4ae21a889d10eb"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\ellipsoid_cluster_seed7_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\ellipsoid_cluster\\seed7\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "62dbf2afaaf8069907b570bc09f45540ba4e9f7f570b4ceb6bd4c8eb831a1fe4",
+        "train_dataset_sha256": "c2e765bf0d2f695e2a98c2bbb1fce3d4e97f769e3d55af2d7f4ae21a889d10eb",
+        "eval_dataset_sha256": "c2e765bf0d2f695e2a98c2bbb1fce3d4e97f769e3d55af2d7f4ae21a889d10eb"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\ellipsoid_cluster_seed42_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\ellipsoid_cluster\\seed42\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "79798d4a4001022595fd00aa55d99169b1550562675f01e4d14a978220f00a56",
+        "train_dataset_sha256": "c2e765bf0d2f695e2a98c2bbb1fce3d4e97f769e3d55af2d7f4ae21a889d10eb",
+        "eval_dataset_sha256": "c2e765bf0d2f695e2a98c2bbb1fce3d4e97f769e3d55af2d7f4ae21a889d10eb"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\curved_torus_seed1337_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\curved_torus\\seed1337\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "9e236f0958ad39a5da66d382770dda2637803f3ce936ea6425888eabcd06612f",
+        "train_dataset_sha256": "ba6b73fe4a69dccba891c67e2825eb32e828634bdca1422d426e177c7489a0c8",
+        "eval_dataset_sha256": "ba6b73fe4a69dccba891c67e2825eb32e828634bdca1422d426e177c7489a0c8"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\curved_torus_seed7_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\curved_torus\\seed7\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "4b8f981fc3c344f47194aa3da17e2447b6cf3f7c608c0bbfd0a3d1cddbc8cac9",
+        "train_dataset_sha256": "ba6b73fe4a69dccba891c67e2825eb32e828634bdca1422d426e177c7489a0c8",
+        "eval_dataset_sha256": "ba6b73fe4a69dccba891c67e2825eb32e828634bdca1422d426e177c7489a0c8"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\curved_torus_seed42_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\curved_torus\\seed42\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "33ce5fe267a0b2d046929672b357fc4b95251beda4397ad6d164f5c09b92c979",
+        "train_dataset_sha256": "ba6b73fe4a69dccba891c67e2825eb32e828634bdca1422d426e177c7489a0c8",
+        "eval_dataset_sha256": "ba6b73fe4a69dccba891c67e2825eb32e828634bdca1422d426e177c7489a0c8"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\suzane_lvl_1_seed1337_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\suzane_lvl_1\\seed1337\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "439b89df163be0b39275a7991fbfe980f92ffc5eebeed5298288acdb76b931b8",
+        "train_dataset_sha256": "00345babcb0434ffb0e6eef9694d23f3705cc9fa9a8a0fe1e849f21ed0f189c8",
+        "eval_dataset_sha256": "00345babcb0434ffb0e6eef9694d23f3705cc9fa9a8a0fe1e849f21ed0f189c8"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\suzane_lvl_1_seed7_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\suzane_lvl_1\\seed7\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "3ab3248894ce8604da76a74e866dc34e0bbd903ca0000ca7930c4d9233d3db7a",
+        "train_dataset_sha256": "00345babcb0434ffb0e6eef9694d23f3705cc9fa9a8a0fe1e849f21ed0f189c8",
+        "eval_dataset_sha256": "00345babcb0434ffb0e6eef9694d23f3705cc9fa9a8a0fe1e849f21ed0f189c8"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\suzane_lvl_1_seed42_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\suzane_lvl_1\\seed42\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "d6935c858cbb3286092adae31595b845a396986bdb214594e50ce56ddf674871",
+        "train_dataset_sha256": "00345babcb0434ffb0e6eef9694d23f3705cc9fa9a8a0fe1e849f21ed0f189c8",
+        "eval_dataset_sha256": "00345babcb0434ffb0e6eef9694d23f3705cc9fa9a8a0fe1e849f21ed0f189c8"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\bunny_seed1337_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\bunny\\seed1337\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "8b32c544fe656ed70bfa2b1dbfd466d828ab7002f24e09388b7eda72664e0f37",
+        "train_dataset_sha256": "36432aff7007e687b059e283b2f28922678261f7c743387f1807095fd7ea705b",
+        "eval_dataset_sha256": "36432aff7007e687b059e283b2f28922678261f7c743387f1807095fd7ea705b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\bunny_seed7_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\bunny\\seed7\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "74184459e5a545edd9eacfbc9ad9ad2cd9e60a1148bfcc0ff77c07a48ffa1b4b",
+        "train_dataset_sha256": "36432aff7007e687b059e283b2f28922678261f7c743387f1807095fd7ea705b",
+        "eval_dataset_sha256": "36432aff7007e687b059e283b2f28922678261f7c743387f1807095fd7ea705b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\bunny_seed42_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\bunny\\seed42\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "4a22d8787c4275754b77cb40268870c7b58781d76f2ee4b2c943b5aad03df5ae",
+        "train_dataset_sha256": "36432aff7007e687b059e283b2f28922678261f7c743387f1807095fd7ea705b",
+        "eval_dataset_sha256": "36432aff7007e687b059e283b2f28922678261f7c743387f1807095fd7ea705b"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\dragon_res4_seed1337_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\dragon_res4\\seed1337\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "326163e745d24b00f34e80b3f4e1db85a3789b3aaf73c695813927a73d728054",
+        "train_dataset_sha256": "a8cd331ba443f788292e7aa56b9a588f9653418e44b11ca893437c87d4158b36",
+        "eval_dataset_sha256": "a8cd331ba443f788292e7aa56b9a588f9653418e44b11ca893437c87d4158b36"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\dragon_res4_seed7_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\dragon_res4\\seed7\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "15880f47bfb13332efc00a79a9f189c4673495270c274d7dec096504574d0aa2",
+        "train_dataset_sha256": "a8cd331ba443f788292e7aa56b9a588f9653418e44b11ca893437c87d4158b36",
+        "eval_dataset_sha256": "a8cd331ba443f788292e7aa56b9a588f9653418e44b11ca893437c87d4158b36"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\dragon_res4_seed42_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\dragon_res4\\seed42\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "0681ca0f4b49a6a7742fe40c05052ba1bd15a385f3d0a870ecd0a51356e71a1b",
+        "train_dataset_sha256": "a8cd331ba443f788292e7aa56b9a588f9653418e44b11ca893437c87d4158b36",
+        "eval_dataset_sha256": "a8cd331ba443f788292e7aa56b9a588f9653418e44b11ca893437c87d4158b36"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\dragon_res3_seed1337_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\dragon_res3\\seed1337\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "6e6091bcba91a1b30e1247d19e80e311954b9cda7a4ffe577f51c9727797626e",
+        "train_dataset_sha256": "7bdb32f0304c36f6e421ca5d034353f70aee46db87e110f7a2feaddd3281b3f4",
+        "eval_dataset_sha256": "7bdb32f0304c36f6e421ca5d034353f70aee46db87e110f7a2feaddd3281b3f4"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\dragon_res3_seed7_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\dragon_res3\\seed7\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "04e0107ae249f9833f383fd7c6e6f9490e4646b713f310cfb3ebd9c4b623b036",
+        "train_dataset_sha256": "7bdb32f0304c36f6e421ca5d034353f70aee46db87e110f7a2feaddd3281b3f4",
+        "eval_dataset_sha256": "7bdb32f0304c36f6e421ca5d034353f70aee46db87e110f7a2feaddd3281b3f4"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\dragon_res3_seed42_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\dragon_res3\\seed42\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "69ff8833b97e2f71de036e67e25ab418d1ae6c1e4532b9e351f8de0460efa55d",
+        "train_dataset_sha256": "7bdb32f0304c36f6e421ca5d034353f70aee46db87e110f7a2feaddd3281b3f4",
+        "eval_dataset_sha256": "7bdb32f0304c36f6e421ca5d034353f70aee46db87e110f7a2feaddd3281b3f4"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\crytek_sponza_seed1337_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\crytek_sponza\\seed1337\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "4d2a35e2fbccef3e097101ef456c201948da30ad88cafda756a22a830eff289a",
+        "train_dataset_sha256": "a800d197d6f8f88f5a64de745a33d29c461f9f119ca2e124383d84381ba0bf45",
+        "eval_dataset_sha256": "a800d197d6f8f88f5a64de745a33d29c461f9f119ca2e124383d84381ba0bf45"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\crytek_sponza_seed7_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\crytek_sponza\\seed7\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "a96ff59ac1bfe024d1d626199e89248ba6276d7ceaf68b29e91115461e4f4538",
+        "train_dataset_sha256": "a800d197d6f8f88f5a64de745a33d29c461f9f119ca2e124383d84381ba0bf45",
+        "eval_dataset_sha256": "a800d197d6f8f88f5a64de745a33d29c461f9f119ca2e124383d84381ba0bf45"
+      },
+      {
+        "csv": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\04_score\\crytek_sponza_seed42_gated.csv",
+        "onnx": "C:\\Users\\Gica\\Github_Clones\\NOSP-\\playground\\_output\\74_averaged_soft_classifier\\full\\03_train\\crytek_sponza\\seed42\\gated\\model.onnx",
+        "mode": "root",
+        "rows": 216,
+        "model_sha256": "d4e0e5e5ddde8bdccbddadd7a5365247c24d849ca80495464258deeb6e571eca",
+        "train_dataset_sha256": "a800d197d6f8f88f5a64de745a33d29c461f9f119ca2e124383d84381ba0bf45",
+        "eval_dataset_sha256": "a800d197d6f8f88f5a64de745a33d29c461f9f119ca2e124383d84381ba0bf45"
+      }
+    ]
+  }
+}
