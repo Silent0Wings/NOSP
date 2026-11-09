@@ -1,0 +1,59 @@
+@startuml
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI", Arial, sans-serif
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BorderColor #0284C7
+    BackgroundColor #F0F9FF
+}
+
+skinparam package {
+    BorderColor #334155
+    BackgroundColor #F8FAFC
+    FontStyle bold
+}
+
+skinparam arrow {
+    Color #0284C7
+    FontColor #334155
+}
+
+title Idea 77: Timing Idea 75's Root Split over bvh-index
+
+package "Stage 1: build" {
+    rectangle "<b>nosp_x77_timer</b>\nstandalone CMake project in cpp/\nbuild-variants/x77/bin\n--self-check: join, hints, arm rotation" as tool
+}
+
+package "Stage 2: picks (per mesh)" {
+    rectangle "<b>Idea 75's picks</b>\njoined.npz -> knn_core.tune, fit_predict\nmust equal 03_score/scores.json\nelse StepFailed" as picks
+}
+
+package "Stage 3: time (per mesh, cheapest first)" {
+    rectangle "<b>Guards</b>\nfree disk >= 5 GB, else INCOMPLETE\nAC power, else exit 3" as guards
+    rectangle "<b>Four arms per cap view</b>\nsah, sah_b (same tree, A/A),\nplain bvh-index, pick (joined tree)\n20 warm-up, 50 timed rounds, rotating order\nmedian ns, one thread" as arms
+    rectangle "<b>Counted parity</b>\ncounted pass per arm vs the recorded cost\nmismatch = StepFailed" as parity
+}
+
+package "Stages 4 and 5" {
+    rectangle "<b>A/A check</b>\nCI half-width <= 0.5 %\nelse INCOMPLETE, BLOCKED, naming the mesh" as aa #FEF3C7
+    rectangle "<b>Score</b>\npick / SAH and pick / plain\nwhole-direction bootstrap CI" as score
+    rectangle "<b>Gate</b>\nevery one of bunny, dragon_res4,\ndragon_res3, crytek_sponza:\nfour ratios and CI uppers < 1" as gate #DCFCE7
+}
+
+rectangle "<b>Reported, not gated</b>\ncounted vs time delta (r, slope)\nfit_predict ms per view, tree bytes\nbuild time, break-even rays" as report #FEF3C7
+
+tool --> arms
+picks --> guards
+guards --> arms
+arms --> parity
+parity --> aa
+aa --> score
+score --> gate
+score ..> report
+
+@enduml
