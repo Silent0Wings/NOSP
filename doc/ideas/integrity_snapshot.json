@@ -76,6 +76,8 @@
   "73_direction_distance_table": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "74_averaged_soft_classifier": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "75_root_split_bvh_index": "OK",
-  "76_fair_knn_lookup": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)"
+  "76_fair_knn_lookup": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "77_root_bvh_timing": "OK",
+  "78_root_bvh_wider_meshes": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)"
  }
 }
