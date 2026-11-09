@@ -493,3 +493,21 @@ Set by the owner's goal of 2026-11-09, after audit `.ignore/audit/audit_2026-11-
 2. **Item 4 is merged into idea 74**, because idea 51's listwise loss equals the classifier's existing loss.
 3. **Idea 74 adds its own ray tool**, because idea 62's tool refuses every mesh but the bunny. Idea 62 stays unedited.
 4. [ambigious] [need revision] The audit found that the bar's panel clause does not bind (any ratio below 1 already beats at least 5 of 8 members on the cap of all nine meshes), that the bar has no fixed-plane check, and that the cap has only 36 directions. The gate is kept as the owner set it. Every summary reports the best constant, the rank against every member and the oracle.
+
+## Owner decisions, round 16 (2026-11-09): the win bar, idea 75's timing and graduation
+
+Asked as multiple choice; the choices are the owner's. These settle `bar-owner-decision`.
+
+1. **Win bar for new gates:** for every mesh, worst of 3 seeds where the idea has seeds, on the held-out unseen directions: pooled cost / pooled default SAH cost < 1, the upper end of its 95 % CI < 1, the pooled cost below that of more than half of the measured panel members, and the pooled cost below both the best fixed plane (chosen on training views only) and bvh-index, on the same views and rays. Recorded verdicts stand, and no existing gate changes.
+2. **Meshes:** every mesh, at least 8. One narrowly failing mesh still fails the gate.
+3. **Idea 75's timing test runs next:** paired tree differences against time, and the per-frame pick and memory cost (`run-proxy-vs-time`, `run-per-frame-budget`).
+4. **Idea 75 is not graduated yet.** Decide once the timing test and the wider mesh test are in.
+
+## Owner decisions, round 17 (2026-11-09): timing idea 75 and the wider mesh test, ideas 77 and 78 (declared before any code or run)
+
+Set by the owner's goal of 2026-11-09. Recipes are in `.ignore/implementation/plan_root_bvh_timing.md` and `plan_root_bvh_wider_meshes.md`.
+
+1. **Idea 77 gate:** for every mesh (bunny, dragon_res4, dragon_res3, crytek_sponza), on the held-out unseen directions (cap_holdout): pooled median traversal time of idea 75's per-view pick / pooled median traversal time of the default SAH tree < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, and the same two conditions against plain bvh-index. An A/A control of the same tree against itself must have a CI half-width of at most 0.5 %; if it does not, the machine was too noisy and the verdict is INCOMPLETE, recorded BLOCKED.
+2. **Idea 78 gate:** for every mesh measured, at least 20 meshes, on the held-out unseen directions (cap_holdout): pooled cost / pooled default SAH cost < 1, the upper end of its 95 % bootstrap CI over whole directions < 1, pooled cost below more than half of the measured panel members, and pooled cost below both bvh-index and the better of the two fixed-plane arms (the best constant over SAH trees and the best static root over bvh-index, each chosen on training views only), on the same views and rays. Interleaved is reported, not gated.
+3. **Meshes:** 24 from Objaverse 1.0, CC0 and CC-BY only, four per category, plus one generated uneven-detail scene.
+4. [ambigious] [need revision] Choices taken by the main session on the conservative side: a rejected pick is timed as plain bvh-index, matching how it is priced; the A/A control traces the same tree object twice; the uneven-detail scene is open on top, because orbit cameras are exterior and a closed box would hide its contents.

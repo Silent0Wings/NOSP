@@ -10,7 +10,7 @@
 
 | Dependency | Location / Fetch Mode | Version / Tag | Purpose |
 |---|---|---|---|
-| **Raylib** | FetchContent / Submodule | 5.0+ | Window management, OpenGL 3.3 abstraction, `DrawMeshInstanced`, math primitives. |
+| **Raylib** | FetchContent (root `CMakeLists.txt`) | `debc1f6b1f86ca12119824f15974758d2d875394` (6.5-dev) | Window management, OpenGL 3.3 abstraction, `DrawMeshInstanced`, math primitives. |
 | **ONNX Runtime C++** | `external/onnxruntime` | 1.30.0 (fetched by scripts/setup/setup_dependencies.ps1) | Low-latency CPU/DirectML neural inference engine (`Ort::Env`, `Ort::Session`). |
 | **attcs/Octree** | `external/Octree` (include: `external/Octree/include`, `external/Octree/single_include`) | `082c9304ea477a7f723e53b3d90f4106717d4ca8` (commit) | High-performance OrthoTree octree baseline adapter (`OctreeIndex`). |
 | **madmann91/bvh** | `external/bvh` (include: `external/bvh/src`) | `ad9f7ee3fa54014cef8e789a8d45a3c2e7a117d0` (commit) | Fast SAH BVH builder and linear traversal baseline (`BVHIndex`). |
@@ -19,8 +19,7 @@
 | **tinybvh (jbikker)** | `external/tinybvh` | `53076ad6` (commit, abbreviated) | Binned-SAH BVH ray-query backend (`TinyBVHIndex`, `sbvh-ray-cost-baseline`). |
 | **nlohmann/json** | `external/nlohmann/json.hpp` | v3.11.3 (single header, SHA-256 pinned) | Config parsing, pose serialization, and manifest input/output. |
 | **Google Benchmark** | FetchContent (`nosp_benchmark`) | v1.8.3 | Headless microbenchmark runner and metrics collection. |
-| **Google Test** | FetchContent (`tests`) | v1.14.0 | Unit test framework and allocation regression testing. |
-| **Tracy Profiler** | FetchContent (opt-in) | v0.10 | Zero-overhead CPU/GPU frame profiling and timeline inspection. |
+| **Tracy Profiler** | FetchContent (opt-in, `NOSP_ENABLE_TRACY=ON`) | v0.11.1 | Zero-overhead CPU/GPU frame profiling and timeline inspection. |
 
 **Pin notes** (these mirror `scripts/setup_dependencies.ps1`; a pin change must be made in both places):
 
