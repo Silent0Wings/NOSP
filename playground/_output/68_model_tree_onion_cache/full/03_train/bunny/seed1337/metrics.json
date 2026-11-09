@@ -18,8 +18,8 @@
   "quick": false,
   "seed": 1337,
   "timing": {
-    "feature_build_seconds": 4.830845,
-    "train_seconds": 265.164442
+    "feature_build_seconds": 17.592537,
+    "train_seconds": 357.33028
   },
   "train": {
     "first_epoch": {

@@ -4,11 +4,9 @@
 
 **Abstract:** An onion cache stores idea 09's depth-2 trees for training views. A held-out view reuses the nearest stored tree when its neighbours agree and it is close enough, and runs the model otherwise. It is tested on the bunny and two dragons against SAH. The design review expected it to fail, because a cache can only reuse trees that already cost more than SAH.
 
-**Current status:** **FAIL** (0/3 units, full run 2026-11-08).
+**Current status:** **FAIL** (0/3 units, full run 2026-11-09).
 
-**Integrity check (2026-11-08):** BROKEN: verdict-is-legitimate: model-scored gate, but no predictions with a model_sha256 were recorded (was the trained model actually evaluated?)
-
-Under rule 10, this verdict does not count until the flow is re-run.
+**Integrity check (2026-11-09):** REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)
 
 Status comes from `verdict.json`. Text below this card may be older; if they disagree, this card is current.
 
@@ -88,4 +86,4 @@ The CI resamples whole direction cells (the 96 cells of idea 65), with the three
 
 **Outcome (2026-11-08):** old verdict none; new verdict **FAIL 0/3**, pooled merged / SAH: bunny 1.02000, dragon_res4 1.00069 (CI upper 1.00345), dragon_res3 1.00689. The cache hit on 58-82 % of views at the same cost as running the model (model only: 1.02021, 1.00054, 1.00699), but the model's trees lose to SAH. Details: `.ignore/implementation/plan_merge_ideas_66_70.md`.
 
-**Integrity (2026-11-08):** BROKEN, recording gap only. Integrity says BROKEN (verdict-is-legitimate): the gate is model-scored, but `_score_tree` in `scripts/run_flow.py` drops the provenance that `po.write_predictions_csv` returns, so `verdict.json` has no `predictions` block. The trained models were evaluated: every prediction CSV carries its `model_sha256`. The FAIL is flow-written, but the docs do not count it until the provenance is recorded. Fix: return `prov.__dict__` from `_score_tree` and pass `prediction_provenance` out of the `cache` stage, as idea 67 does. Any change to the flow invalidates every stage, so the fix means a full re-run with retraining, about 85 minutes. That replaces a verdict ruled final, so it was left to the owner: not re-run, no code changed, verdict not edited. [ambigious] [need revision]
+**Integrity (2026-11-09):** One authorised re-run (owner round 13) recorded the model provenance: new verdict FAIL 0/3, finished 2026-11-09T03:54:48Z, 108 prediction records, each with its model hash. All 30 key metrics match the earlier run exactly, so training and scoring reproduced. Integrity is now REVIEW (the shared grandfathered no-fake-data note), no longer BROKEN.
