@@ -1,0 +1,70 @@
+{
+  "_comment": "Fixed before any run: plan_baseline_panel.md section 3 and owner_decisions.md round 13. Do not change after the first full run. A null mesh is the tools' own SHA-checked bunny.",
+  "meshes": {
+    "high_depth_complexity": {
+      "path": "assets/models/high_depth_complexity.obj.txt",
+      "sha256": "8c44b1312f28ba8cc5e298357888559a45ed50a995ab4ee473097ca28d2cf2d8"
+    },
+    "elongated_diagonal": {
+      "path": "assets/models/elongated_diagonal.obj.txt",
+      "sha256": "27054315dd4443b34ea9357d8908c983362d2ac1bbcc20942efa7ce33c129419"
+    },
+    "ellipsoid_cluster": {
+      "path": "assets/models/ellipsoid_cluster.obj.txt",
+      "sha256": "df22af448905169039904b8efa040e5126faee18e33a6227766d1302d47b239d"
+    },
+    "curved_torus": {
+      "path": "assets/models/curved_torus.obj.txt",
+      "sha256": "14ceb731fbf2b9db10bb3e23b727657b27b58c60dac7782d63cba7721534ab3c"
+    },
+    "suzane_lvl_1": {
+      "path": "assets/canonical/suzane_lvl_1.obj",
+      "sha256": "07449af5bf9dd0712e545fac4f7fa52f68b89a6f71b92a0b29d17dcfabb68d49"
+    },
+    "bunny": null,
+    "dragon_res4": {
+      "path": "external/3d/dragon_res4.obj.txt",
+      "sha256": "11a9ab798e58bed0fca93b9f64968fde9fc98961293a8c33762cc8f026456313"
+    },
+    "dragon_res3": {
+      "path": "external/3d/dragon_res3.obj.txt",
+      "sha256": "125311bc4a43e5c7c0ff1693e692727283674d8d06af5a72c11d54507baf9eed"
+    },
+    "crytek_sponza": {
+      "path": "external/downloads/crytek_sponza/unpacked/sponza.obj",
+      "sha256": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493"
+    },
+    "rungholt": {
+      "path": "external/downloads/rungholt/unpacked/rungholt.obj",
+      "sha256": "15ac8bf4f0e35d2bd4802202cf4a9d8d66b5b5873592a2a3d1cc1a8cabc5ba37"
+    }
+  },
+  "triangles": {
+    "high_depth_complexity": 192,
+    "elongated_diagonal": 260,
+    "ellipsoid_cluster": 720,
+    "curved_torus": 768,
+    "suzane_lvl_1": 1968,
+    "bunny": 4968,
+    "dragon_res4": 11102,
+    "dragon_res3": 47794,
+    "crytek_sponza": 262000,
+    "rungholt": 6704264
+  },
+  "quick_meshes": 3,
+  "min_free_gb": 5,
+  "max_projected_seconds": 7200,
+  "shells": "0.4,0.6,1,2,4,8",
+  "datagen_seed": 1337,
+  "directions": 240,
+  "rays": 64,
+  "ct": 1.0,
+  "ci": 1.2,
+  "configs": {
+    "A": {"bucket": 8, "depth": 12, "bins": 16},
+    "B": {"bucket": 4, "depth": 48, "bins": 16}
+  },
+  "table_members": ["default-sah", "flatbvh-sah", "tinybvh", "bvh-index", "uniform-grid", "rtree", "pca-oriented", "lbvh"],
+  "not_measured_members": ["octree", "kdtree"],
+  "min_meshes": 8
+}

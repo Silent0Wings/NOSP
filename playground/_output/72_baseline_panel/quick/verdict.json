@@ -1,0 +1,198 @@
+{
+  "idea": "72_baseline_panel",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "gate": "for every mesh measured, at least 8 meshes: every countable panel member has a counted cost on every view, on the same poses and rays; the default SAH tree counted here reproduces the dataset's sahCost (pooled ratio within 0.001 of 1, worst view within 0.01 of 1); and the LBVH tool's own flatbvh-sah column equals nosp_structsel's within 1e-6 of the pooled cost.",
+  "passed": 3,
+  "total": 3,
+  "key_metrics": {
+    "meshes_measured": 3,
+    "meshes_skipped": 0,
+    "panel_ratio_flatbvh_sah_high_depth_complexity": 1.029121774,
+    "panel_ratio_tinybvh_high_depth_complexity": 1.0,
+    "panel_ratio_bvh_index_high_depth_complexity": 1.030483836,
+    "panel_ratio_uniform_grid_high_depth_complexity": 6.140709186,
+    "panel_ratio_rtree_high_depth_complexity": 3.613500863,
+    "panel_ratio_pca_oriented_high_depth_complexity": 2.080407304,
+    "panel_ratio_lbvh_high_depth_complexity": 1.226287338,
+    "members_missing_views_high_depth_complexity": 0.0,
+    "default_sah_pooled_error_high_depth_complexity": 0.0,
+    "default_sah_worst_view_error_high_depth_complexity": 5.3e-08,
+    "flatbvh_tool_pooled_error_high_depth_complexity": 0.0,
+    "panel_ratio_flatbvh_sah_elongated_diagonal": 1.092666148,
+    "panel_ratio_tinybvh_elongated_diagonal": 0.965689027,
+    "panel_ratio_bvh_index_elongated_diagonal": 0.991412787,
+    "panel_ratio_uniform_grid_elongated_diagonal": 1.468896635,
+    "panel_ratio_rtree_elongated_diagonal": 3.626980372,
+    "panel_ratio_pca_oriented_elongated_diagonal": 1.136031578,
+    "panel_ratio_lbvh_elongated_diagonal": 1.214895026,
+    "members_missing_views_elongated_diagonal": 0.0,
+    "default_sah_pooled_error_elongated_diagonal": 7e-09,
+    "default_sah_worst_view_error_elongated_diagonal": 5.3e-08,
+    "flatbvh_tool_pooled_error_elongated_diagonal": 0.0,
+    "panel_ratio_flatbvh_sah_ellipsoid_cluster": 1.091465465,
+    "panel_ratio_tinybvh_ellipsoid_cluster": 0.984471943,
+    "panel_ratio_bvh_index_ellipsoid_cluster": 0.991455495,
+    "panel_ratio_uniform_grid_ellipsoid_cluster": 1.10037381,
+    "panel_ratio_rtree_ellipsoid_cluster": 4.994994208,
+    "panel_ratio_pca_oriented_ellipsoid_cluster": 1.250124544,
+    "panel_ratio_lbvh_ellipsoid_cluster": 1.049524919,
+    "members_missing_views_ellipsoid_cluster": 0.0,
+    "default_sah_pooled_error_ellipsoid_cluster": 8e-09,
+    "default_sah_worst_view_error_ellipsoid_cluster": 5.6e-08,
+    "flatbvh_tool_pooled_error_ellipsoid_cluster": 0.0
+  },
+  "mode": "quick",
+  "dataset": null,
+  "report": "04_summary/gate_summary.md",
+  "detail": "every mesh must satisfy members_missing_views == 0 and default_sah_pooled_error <= 0.001 and default_sah_worst_view_error <= 0.01 and flatbvh_tool_pooled_error <= 1e-06: 3/3 pass; Gate declared before any code or run (plan_baseline_panel.md section 2; owner_decisions.md round 13)",
+  "finished_utc": "2026-11-09T03:57:04+00:00",
+  "provenance": {
+    "flow_sha256": "d5ad983f8f2542862e92e0e34b8fb8ad48e06dff09e4888677da9b19fe7922a4",
+    "shared_sha256": "072c8a5de9c36a2acc64791e5e793683daaab082d753e8ad2f4403344ee955a2",
+    "imported_sha256": {
+      "tools/training/dataset_preprocessor.py": "fe55f231b7f8a926474c8538d699dd5cb0fbb9666230116afecabc2f589ab6f0",
+      "tools/training/nosp_schema.py": "09f63659c182a0c251c3ed7678c19d37e667b479657c21e0a621e58009eced6d",
+      "tools/training/nosp_struct_schema.py": "60438a5397e825548e35bdbadd2d17f0cda05c7f449b9199a36ad1b5a6e75c52",
+      "tools/training/onnx_provenance.py": "11f699af2323b1e19f5441bb0b12eea45961380bf69e7267ae930e050cb8b56a"
+    },
+    "git_commit": "45d2c21964ed9532747053d4698c8cb7548c19d4",
+    "git_dirty": true,
+    "hardware": {
+      "machine_id": "amd-5900hs-laptop",
+      "cpu": "AMD Ryzen 9 5900HS with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31.4,
+      "os": "Microsoft Windows 11 Pro 10.0.26200",
+      "gpus": [
+        {
+          "name": "Meta Virtual Monitor",
+          "driver": "11.1.45.729"
+        },
+        {
+          "name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+          "driver": "32.0.16.1088"
+        },
+        {
+          "name": "AMD Radeon(TM) Graphics",
+          "driver": "31.0.21924.61"
+        }
+      ],
+      "power_plan": "Performance",
+      "battery_status": 2
+    },
+    "binaries": [
+      {
+        "path": "build/bin/nosp_datagen.exe",
+        "sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/high_depth_complexity_8c44b131_v10_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "e435074eea1c23bb80b875656378a1d1897d02f28c2c745d4ffbfb2064fccfd2",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "path": "build/bin/nosp_structsel.exe",
+        "sha256": "bbe89e9d701482a2df6dacf2fc2f985325047d174460b1bc3b00c6fe04f523b1",
+        "stage": "measure"
+      },
+      {
+        "path": "build-variants/x72/bin/nosp_x72_lbvh.exe",
+        "sha256": "267fe83933bd76aef44fbe95090e0d6315c174ca29779e00dc7739d000c968f2",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/elongated_diagonal_27054315_v10_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "4e700d5e9b174873ce721e4cf8daf1436340ba943c8074bb673d9df8c783d2fe",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      },
+      {
+        "kind": "dataset",
+        "path": "playground/_cache/datasets/ellipsoid_cluster_df22af44_v10_r16_seed1337_shells0.4-0.6-1-2-4-8.nospds",
+        "sha256": "b85caac49c449e71ac8296eb303021fdc99046a2d9d073df9c66fdcaeb337384",
+        "generator": "build/bin/nosp_datagen.exe",
+        "generator_sha256": "425c141c75cae0891210c0655d7541c44fc77960fe026352b7f8d1ae41872875",
+        "source": "generated",
+        "stage": "measure"
+      }
+    ],
+    "stages": [
+      {
+        "name": "build",
+        "status": "ran",
+        "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+        "finished_utc": "2026-11-09T03:56:54+00:00"
+      },
+      {
+        "name": "measure",
+        "status": "ran",
+        "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+        "finished_utc": "2026-11-09T03:56:56+00:00"
+      },
+      {
+        "name": "score",
+        "status": "ran",
+        "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+        "finished_utc": "2026-11-09T03:56:56+00:00"
+      },
+      {
+        "name": "summary",
+        "status": "ran",
+        "code_sha256": "28427962fcb285a93f0ca72d03d7e5a75a76b7aeb78897c4724e96fbd5caf068",
+        "finished_utc": "2026-11-09T03:56:56+00:00"
+      }
+    ],
+    "gate_spec": {
+      "quantifier": "every",
+      "unit": "mesh",
+      "criteria": [
+        {
+          "metric": "members_missing_views",
+          "op": "==",
+          "threshold": 0
+        },
+        {
+          "metric": "default_sah_pooled_error",
+          "op": "<=",
+          "threshold": 0.001
+        },
+        {
+          "metric": "default_sah_worst_view_error",
+          "op": "<=",
+          "threshold": 0.01
+        },
+        {
+          "metric": "flatbvh_tool_pooled_error",
+          "op": "<=",
+          "threshold": 1e-06
+        }
+      ],
+      "quantifier_phrase": "for every mesh measured",
+      "at_least": null,
+      "required_units": [],
+      "min_units": 8,
+      "baseline": "none: a measurement check. The default SAH tree is the reference the panel ratios are taken against",
+      "baseline_nested": false,
+      "model_scored": false,
+      "min_views_full": 240,
+      "min_seeds_full": 1,
+      "notes": "counted composite (node tests x 1.0 + triangle tests x 1.2); each error is the absolute difference from 1 of a ratio; which member is best per mesh is reported, never gated; octree and kdtree are not measured (nosp_structsel records them as Uncounted)",
+      "describe": "every mesh: members_missing_views == 0 and default_sah_pooled_error <= 0.001 and default_sah_worst_view_error <= 0.01 and flatbvh_tool_pooled_error <= 1e-06"
+    },
+    "units": {
+      "views": 10,
+      "seeds": null
+    },
+    "predictions": []
+  }
+}
