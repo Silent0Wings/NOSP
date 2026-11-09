@@ -72,6 +72,10 @@
   "69_classifier_onion_cache": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "70_onion_kmeans_fallback": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
   "71_structure_kmeans_swap": "REVIEW: verdict-is-not-trivial: baseline 'the best single structure: the column with the lowest pooled cost over the same training views; the worst of the 3 k-means seeds on cap_holdout is the mesh's row' is nested in the model's choices",
-  "72_baseline_panel": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)"
+  "72_baseline_panel": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "73_direction_distance_table": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "74_averaged_soft_classifier": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)",
+  "75_root_split_bvh_index": "OK",
+  "76_fair_knn_lookup": "REVIEW: no-fake-data: 1 grandfathered rule-9 hit(s) in imported tools module(s): return np.random.default_rng(self.seed).permutation(n)"
  }
 }
