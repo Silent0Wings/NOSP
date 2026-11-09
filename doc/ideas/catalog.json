@@ -361,6 +361,38 @@
       "gate_note": "Declared by the owner on 2026-11-08 (owner_decisions.md, round 13) before any code or run. A measurement check, not a performance claim: which member is best per mesh is reported, never gated. Counted cost only; the meshes are not timed, because spp_build_timer has no mesh option. Octree and kdtree cannot be counted and are reported as not measured."
     },
     {
+      "id": "73_direction_distance_table", "family": "gradient",
+      "one_line": "A camera table keyed by direction and distance band, chosen by pooled cost, with no model.",
+      "abstract": "Idea 57's table ignored camera distance and resolved ties between shells by floating-point rounding. This idea fits a table of direction cells and three distance bands on training views only, each entry being the plane with the lowest pooled cost, and scores it on directions the table never saw, against the default SAH and the baseline panel on nine meshes. It also holds the shared module that computes the win bar.",
+      "plans": ["plan_enhance_top_ideas.md"],
+      "backlog": ["enhance-top-ideas"],
+      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed."
+    },
+    {
+      "id": "74_averaged_soft_classifier", "family": "gradient",
+      "one_line": "Idea 56's classifier retrained on costs averaged over ray grids, with soft targets and a fallback to the best fixed plane.",
+      "abstract": "The audit found that the best-plane label is mostly ray-sampling noise and that the classifier extrapolates badly on unseen directions. This idea trains on costs averaged over four independent ray grids with soft targets, a head that falls back to the best constant plane away from the data, and pose features centred on the rig target, tuned only on an inner cap of training directions. It reports idea 69's unchanged recipe on the same views as that idea's confirmation.",
+      "plans": ["plan_enhance_top_ideas.md"],
+      "backlog": ["enhance-top-ideas"],
+      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed."
+    },
+    {
+      "id": "75_root_split_bvh_index", "family": "gradient",
+      "one_line": "A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes.",
+      "abstract": "Our root-split gains were measured against a SAH tree that bvh-index already beats on most meshes. This idea builds two bvh-index subtrees on either side of each of 153 axis planes, joins them under a root, counts every joined tree on every view, and picks a root per view with a nearest-neighbour lookup trained on those joined-tree costs, against plain bvh-index and the panel on nine meshes.",
+      "plans": ["plan_enhance_top_ideas.md"],
+      "backlog": ["enhance-top-ideas"],
+      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed."
+    },
+    {
+      "id": "76_fair_knn_lookup", "family": "gradient",
+      "one_line": "A nearest-neighbour lookup over measured cost vectors, compared directly with the classifier, with no model.",
+      "abstract": "Idea 70's lookup voted over noisy winners and used a hit rule calibrated on the wrong distances. This idea averages the neighbours' measured cost vectors, keys on direction and distance from the rig target, shrinks far queries to the best fixed plane, and tunes its settings on an inner cap of training directions. It is compared directly with the classifier on the same views, on nine meshes.",
+      "plans": ["plan_enhance_top_ideas.md"],
+      "backlog": ["enhance-top-ideas"],
+      "gate_note": "Declared by the owner on 2026-11-09 (owner_decisions.md, round 15) before any code or run: round 14's win bar, on idea 72's nine meshes. Counted cost only; nothing is timed."
+    },
+    {
       "id": "10_partitioner_gradient_whole_view", "family": "gradient",
       "one_line": "Variant A: the cell is the whole view.",
       "abstract": "Variant A of the partitioner gradient. For every camera pose, orientation and depth level, it records which cached structure is cheapest for the whole mesh, under two separate workloads: ray traversal and frustum culling. A tournament then compares the per-view oracle with the single best global structure, after switching overhead, to decide whether there is anything to learn.",

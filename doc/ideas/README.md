@@ -4,17 +4,17 @@
 
 NOSP tests each research question as one end-to-end experiment under [`playground/`](../../playground/). Each idea declares a pass condition, called its gate, before it has results. Its flow then measures the result and records a verdict.
 
-This index covers all 72 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
+This index covers all 76 ideas. Project overview: [root README](../../README.md). Binding rules: [`PLAYGROUND_RULES.md`](../../playground/PLAYGROUND_RULES.md).
 
 ## Current status
 
 | Status | Ideas |
 |---|---|
-| PASS | 12 |
-| FAIL | 59 |
+| PASS | 13 |
+| FAIL | 62 |
 | INCOMPLETE | 1 |
 
-**0 of the 72 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
+**0 of the 76 recorded full verdicts do not currently count**: their integrity check is BROKEN, usually because the code or a binary changed after the run. Each idea's document gives the reason. They record what was measured then, and need a re-run to count again.
 
 - **Status** is the idea's full-run `verdict.json`. A quick smoke run proves wiring only and is never a verdict (rule 5).
 - **Verdicts are local run outputs**, read when this page was generated. A PASS or FAIL counts only with integrity OK (rule 10).
@@ -95,6 +95,10 @@ Which whole partitioning structure is cheapest per view or per cell, after the c
 | 65 | [structure_bucket_table](../../playground/65_structure_bucket_table/README.md) | A table of view directions picks a whole structure per view, merging ideas 14 and 57, on the bunny and two dragons. | **FAIL** (2/6 units) | OK | [folder](../../playground/65_structure_bucket_table/) | [plan](../../.ignore/implementation/plan_structure_bucket_table.md) |
 | 71 | [structure_kmeans_swap](../../playground/71_structure_kmeans_swap/README.md) | K-means on camera position picks one of several prebuilt structures per view, then swaps, with no model. | **FAIL** (1/3 units) | REVIEW | [folder](../../playground/71_structure_kmeans_swap/) | [plan](../../.ignore/implementation/plan_merge_ideas_66_70.md) |
 | 72 | [baseline_panel](../../playground/72_baseline_panel/README.md) | Measures a panel of partitioners, LBVH included, on ten varied meshes on the same views and rays. | **PASS** (9/9 units) | REVIEW | [folder](../../playground/72_baseline_panel/) | [plan](../../.ignore/implementation/plan_baseline_panel.md) |
+| 73 | [direction_distance_table](../../playground/73_direction_distance_table/README.md) | A camera table keyed by direction and distance band, chosen by pooled cost, with no model. | **FAIL** (8/9 units) | REVIEW | [folder](../../playground/73_direction_distance_table/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
+| 74 | [averaged_soft_classifier](../../playground/74_averaged_soft_classifier/README.md) | Idea 56's classifier retrained on costs averaged over ray grids, with soft targets and a fallback to the best fixed plane. | **FAIL** (8/9 units) | REVIEW | [folder](../../playground/74_averaged_soft_classifier/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
+| 75 | [root_split_bvh_index](../../playground/75_root_split_bvh_index/README.md) | A root split chosen per view, with bvh-index subtrees below it, counted on all 153 planes. | **PASS** (9/9 units) | OK | [folder](../../playground/75_root_split_bvh_index/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
+| 76 | [fair_knn_lookup](../../playground/76_fair_knn_lookup/README.md) | A nearest-neighbour lookup over measured cost vectors, compared directly with the classifier, with no model. | **FAIL** (8/9 units) | REVIEW | [folder](../../playground/76_fair_knn_lookup/) | [plan](../../.ignore/implementation/plan_enhance_top_ideas.md) |
 | 10 | [partitioner_gradient_whole_view](../../playground/10_partitioner_gradient_whole_view/README.md) | Variant A: the cell is the whole view. | **FAIL** (0/2 units) | REVIEW | [folder](../../playground/10_partitioner_gradient_whole_view/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_whole_view.md) |
 | 11 | [partitioner_gradient_mesh_chunks](../../playground/11_partitioner_gradient_mesh_chunks/README.md) | Variant B: each K x K x K mesh chunk picks its own structure. | **FAIL** (2/6 units) | OK | [folder](../../playground/11_partitioner_gradient_mesh_chunks/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_mesh_chunks.md) |
 | 12 | [partitioner_gradient_frustum_cells](../../playground/12_partitioner_gradient_frustum_cells/README.md) | Variant C: screen tiles times view-depth slices. | **FAIL** (0/24 units) | OK | [folder](../../playground/12_partitioner_gradient_frustum_cells/) | [plan](../../.ignore/implementation/plan_partitioner_gradient_frustum_cells.md) |
